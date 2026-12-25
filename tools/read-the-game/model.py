@@ -1,12 +1,12 @@
 """Football sense, in numbers. numpy only. Two things are learned from real football, nothing is guessed:
  - how often a shot from a spot goes in: the weights fitted on Wyscout's 45,287 real shots (data/realmoments README)
- - which team-mate a professional gives it to: fitted on 295 real last passes (choice.py). On passes it had not seen it named the
-   real man first time 45 times in 100, in its first two 65 times; luck gives 13.
+ - which team-mate a professional gives it to: fitted on 255 real last passes in professional matches (choice.py). On passes it
+   had not seen it named the real man first time 44 times in 100, in its first two 66 times; luck gives 13.
 Pitch metres: x 0..68 from the attack's left touchline, y from the attacked goal line. The goal mouth is x 30.34..37.66."""
 import json, os, numpy as np
 REPO = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../.."); G0, G1, GX = 30.34, 37.66, 34.0
 W = (3.2513, -2.0252, 0.2372, -0.956)
-PICK = np.array([-0.649, -0.117, 0.648, -0.175, 1.124, -0.049, 0.466]); MU = np.array([0.4692, 0.6324, 1.3026, -0.4753, -3.5306, -0.2998, 0.3419]); SD = np.array([0.5463, 0.3444, 0.4865, 0.8522, 1.0023, 0.5884, 0.4276])
+PICK = np.array([-0.702, -0.024, 0.707, -0.124, 1.101, 0.009, 0.504]); MU = np.array([0.4851, 0.6411, 1.2964, -0.4603, -3.5485, -0.3036, 0.3575]); SD = np.array([0.542, 0.3435, 0.4896, 0.8556, 0.9942, 0.584, 0.4295])
 
 class Moment:
     def __init__(s, m, t):

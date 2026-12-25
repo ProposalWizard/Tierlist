@@ -1,5 +1,5 @@
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np, model as M, passes as P
-A=M.load(); rng=np.random.default_rng(3)
+A=[m for m in M.load() if m.m["src"] != "soccertrack"]; rng=np.random.default_rng(3)      # professionals only
 def ground(t,react=.4,acc=5.,vmax=6.6):
     u=np.maximum(0,t-react); tv=vmax/acc; return np.where(u<tv,.5*acc*u*u,.5*acc*tv*tv+vmax*(u-tv))
 def lane(a,b,opp,speed,air=False,reach=.6):

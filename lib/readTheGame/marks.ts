@@ -32,7 +32,8 @@ export function bestSpot(m: Moment): Spot {
   // the middle of the squares that are nearly as good and close to the very best one
   const i0 = g.pts.indexOf(b), x0 = i0 % g.n, y0 = Math.floor(i0 / g.n);
   g.pts.forEach((v, i) => { const cx = i % g.n, cy = Math.floor(i / g.n); if (v > b * 0.95 && Math.hypot(cx - x0, cy - y0) < 2.3) { x += cx * v; y += cy * v; w += v; } });
-  return { x: g.c.x + (x / w - h) * 0.8, y: g.c.y + (y / w - h) * 0.8 };
+  const at = (cx: number, cy: number) => ({ x: g.c.x + (cx - h) * 0.8, y: g.c.y + (cy - h) * 0.8 }), q = at(x / w, y / w);
+  return onGrid(m, q).pts >= b * 95 ? q : at(x0, y0);
 }
 /** Pairs your taps with the real men so that the total is the kindest it can be. */
 export function pairUp(taps: Spot[], real: Spot[]): { at: Spot; real: Spot; d: number }[] {
@@ -58,8 +59,9 @@ export function mark(m: Moment, a: Answer): Verdict {
   if (!p) return { pts: 0, why: "Too slow" };
   if (m.kind === "B") { const b = ballAt(m, m.go), d = gap(p, b); return { pts: Math.round(near(d, 1.2, 5)), why: d <= 1.2 ? "Spot on" : `${metres(d)} metres away`, metres: d, pairs: [{ at: p, real: b, d }] }; }
   if (m.kind === "S") {
-    const real = m.find!.map((i) => manAt(m, i, m.go)), pairs = pairUp(a.spots, real), pts = Math.round(pairs.reduce((s, q) => s + near(q.d, 1, 3.2), 0) / real.length), hit = pairs.filter((q) => q.d <= 2.5).length;
-    return { pts, why: hit === real.length ? "You saw every one of them" : `${hit} of ${real.length} right`, pairs };
+    // five to find, but any red on the pitch counts: remembering one more than we asked for is never wrong
+    const n = m.find!.length, side = m.men[m.find![0]].side, real = m.men.flatMap((o, i) => (o.side === side ? [manAt(m, i, m.go)] : [])), pairs = pairUp(a.spots, real), pts = Math.round(pairs.reduce((s, q) => s + near(q.d, 1, 3.2), 0) / n), hit = pairs.filter((q) => q.d <= 2.5).length;
+    return { pts, why: hit === n ? "Nothing gets past you" : `${hit} of ${n} right`, pairs };
   }
   const g = onGrid(m, p), does = g.does === 1 ? "stop" : g.does === 2 ? "block" : undefined, beat = g.pts >= 75 && m.pro !== undefined && m.pro <= g.pts - 10;
   if (m.kind === "D") return { pts: g.pts, does, left: g.left, why: does === "stop" ? "You cut out the real pass" : does === "block" ? "You blocked the real shot" : beat ? "Better than the pro" : g.pts >= 75 ? "Danger covered" : g.pts >= 45 ? "Close, but not close enough" : "You left him free" };
@@ -70,7 +72,7 @@ export function mark(m: Moment, a: Answer): Verdict {
 }
 
 /** 0..500 -> a football IQ. 100 is an ordinary fan's day (tests/readTheGame.mts plays it at every level). */
-const CURVE: [number, number][] = [[0, 55], [120, 78], [240, 100], [340, 118], [420, 134], [470, 147], [500, 160]];
+const CURVE: [number, number][] = [[0, 50], [90, 61], [150, 71], [230, 84], [310, 100], [385, 116], [435, 130], [475, 145], [500, 160]];
 export function iq(total: number): number {
   const i = Math.max(1, CURVE.findIndex(([x]) => x >= total)), [a, p] = CURVE[i - 1], [b, q] = CURVE[i];
   return Math.round(p + ((total - a) / (b - a)) * (q - p));

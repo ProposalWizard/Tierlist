@@ -3583,6 +3583,48 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
     dev: "app/unsaveable, components/unsaveable, lib/unsaveable (rules in rules.ts and game.ts). Players and grids: public/unsaveable, made by tools/unsaveable (README there). The goal, net, keeper and home picture are our own Blender renders: tools/unsaveable/look. Test: npx tsx tests/unsaveable.mts. A version that runs on its own: node tools/play-page/build.mjs unsaveable <folder>.",
   },
+  "/read-the-game": {
+    title: "Read the Game",
+    what: "Knowitball's daily football IQ test. Five moments from real professional matches, one question each, about two minutes. Every answer is marked out of 100 and the five together make your football IQ, where 100 is an ordinary fan's day. Only the team can open it for now.",
+    buttons: [
+      {
+        group: "Front page",
+        items: [
+          ["Kick off", "Starts today's test. Everybody gets the same five moments, and they change at midnight in the UK. It says Carry on if you left half way. Once you have played today it says Play an extra test."],
+          ["Extra test", "Another five moments, any time. It does not count for your streak. Once you have played today, this spot says Today's marks."],
+          ["Your brain", "Your average football IQ, your five skills, how many tests you have played, your best day and your days in a row."],
+          ["How to play", "The five questions, each with a picture from the game, and where the data comes from."],
+          ["Speaker (top right)", "Sound on or off."],
+          ["Arrow (top left)", "Back to the games page."],
+        ],
+      },
+      {
+        group: "The five questions",
+        items: [
+          ["The ball: It's there", "The ball has been taken out of the picture. Tap where you think it is; drag to move your mark."],
+          ["The pass: Pass", "You have the ball. Tap the white shirt who should get it. The professional's own choice is worth 100; a better-looking one he did not pick can still score up to 85."],
+          ["The defender: Go there", "Drag the marked defender inside the ring to where he should be when the pass is played. Then the real move carries on, and if you are in the way you cut it out."],
+          ["The keeper: Set", "Tap where the keeper should stand for the shot, then drag him. You then see whether he saves the real shot from there."],
+          ["Lights out: Lights on", "You get three seconds to look. Then the lights go out: tap where the red shirts were. Any red counts."],
+          ["Yellow bar at the top", "The time left: 10 to 15 seconds a question."],
+          ["Next", "The next moment. After the last one it says See your football IQ."],
+          ["Cross (top left)", "Leaves. Today's marks so far are kept, and you carry on at the next question."],
+        ],
+      },
+      {
+        group: "After an answer, and at the end",
+        items: [
+          ["You, The pro, Best, Free", "Small words on the pitch: where you put him, where the real man stood, the best spot, and the man you left alone."],
+          ["Dare a mate", "Asks your name once, then makes a link with your five marks in it. Your mate takes the same test and the two are laid side by side."],
+          ["Share", "Your football IQ and five coloured squares. No answers in it."],
+          ["Extra test", "Straight into another five moments."],
+        ],
+      },
+    ],
+    saving: ["Your marks, streak and skills are saved in this browser only, after every question. Another phone starts from scratch.", "A dare is carried by the link itself. Nothing is sent to our server."],
+    inGame: ["Nowhere yet. It is not linked from the site; players who type the address are turned away."],
+    dev: "app/read-the-game, components/readTheGame, lib/readTheGame (marks and the IQ scale in marks.ts, the rounds in director.ts). The 700 questions: public/read-the-game, made by tools/read-the-game (README there). The players, the stand and the goal are our own Blender renders: tools/read-the-game/look. Test: npx tsx tests/readTheGame.mts. A version that runs on its own: node tools/play-page/build.mjs read-the-game <folder>.",
+  },
   "/draft-dev": {
     title: "Draft (dev)",
     what: "A copy of the PL Draft game with the V2 setup screen, for trying a new look.",

@@ -1,6 +1,6 @@
 """Where do real keepers stand when the shot is hit? The numbers behind the keeper marks in ask.py. python tools/read-the-game/keepers.py"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np, model as M
-A=M.load(); GX=34.; R=[]
+A=[m for m in M.load() if m.m["src"] != "soccertrack"]; GX=34.; R=[]      # professionals only
 for m in A:
     if m.m["what"]!="shot" or m.keeper is None or m.m.get("type")=="Penalty": continue
     men,ball=m.at(4.0); b=ball[:2]; k=men[m.keeper]; g=np.array([GX,0.]); d=b-g; D=np.hypot(*d); 

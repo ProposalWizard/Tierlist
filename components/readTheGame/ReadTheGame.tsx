@@ -195,16 +195,16 @@ function Brain({ save, today, back }: { save: Save; today: number; back: () => v
   const s = skills(save), any = s[0] !== null, all = Object.values(save.days).map((p) => iq(sum(p))), avg = any ? iq(s.reduce((a: number, b) => a + (b ?? 0), 0)) : 0;
   return <div className="us-page rg-brain">
     <header><button className="us-ic" onClick={back} aria-label="Back"><Arrow /></button><h2>Your football brain</h2></header>
-    {any ? <><Score q={avg} small="Average football IQ" /><Rows pts={s} /><div className="rg-three"><span><b>{played(save)}</b>{played(save) === 1 ? "test" : "tests"}</span><span><b>{all.length ? Math.max(...all) : "–"}</b>best daily</span><span><b>{streak(save, today)}</b>days in a row</span></div></> : <p className="us-empty">Play a test and your five skills show here</p>}
+    {any ? <><Score q={avg} small="Average football IQ" /><Rows pts={s} /><div className="rg-three"><span><b>{played(save)}</b>{played(save) === 1 ? "test" : "tests"}</span><span><b>{all.length ? Math.max(...all) : "–"}</b>best daily</span><span><b>{streak(save, today)}</b>{streak(save, today) === 1 ? "day" : "days"} in a row</span></div></> : <p className="us-empty">Play a test and your five skills show here</p>}
   </div>;
 }
 function How({ go, first, ready }: { go: () => void; first: boolean; ready: boolean }) {
   const L: [string, ReactNode][] = [["b", <>Find the <b>missing ball</b></>], ["p", <>Pick the <b>pass</b></>], ["d", <>Move the <b>defender</b></>], ["k", <>Place the <b>keeper</b></>], ["s", <>Remember <b>the reds</b></>]];
   return <div className="us-page us-how rg-how">
-    <header><span /><h2>Five real moments</h2></header>
+    <header><h2>Five real moments</h2></header>
     {/* eslint-disable-next-line @next/next/no-img-element */}
     <ol>{L.map(([k, say]) => <li key={k}><img src={asset(`/read-the-game/img/how-${k}.webp`)} alt="" /><p>{say}</p></li>)}</ol>
     <button className="us-btn" onClick={go} disabled={first && !ready}><span>{!first ? "Got it" : ready ? "Kick off" : "Loading"}</span></button>
-    {!first && <small className="us-cred">Player positions: DFL and Bassek et al. (CC BY 4.0), SkillCorner Open Data (MIT), SoccerTrack v2 (CC BY 4.0). Shots: Wyscout, Pappalardo et al. (CC BY 4.0). Changes made.</small>}
+    {!first && <small className="us-cred">Player positions: Deutsche Fußball Liga (DFL), Bassek et al. 2025, CC BY 4.0, and SkillCorner Open Data, MIT. Shot marks: Wyscout, Pappalardo et al. 2019, CC BY 4.0. Changes made.</small>}
   </div>;
 }

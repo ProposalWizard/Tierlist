@@ -50,7 +50,7 @@ def give(m):
     see = [i for i in ch if abs(men[i][0] - np.clip((ball[0] + men[real][0]) / 2, 16, 52)) < 19 and men[i][1] < ball[1] + 14]; e = {i: float(np.exp(ch[i]["like"][0])) for i in see}; top = max(e.values()); v0 = float(M.shot(ball[None, :2], men[m.opp])[0]); mark = {}
     if len(see) < 3 or real not in see: return []
     for i in see:
-        x = ch[i]; pts = 100 if i == real else 0 if x["off"] else int(min(85, round(85 * (e[i] / top) ** .7))); why = "off" if x["off"] else "cut" if x["lane"][0] > .35 else "tight" if x["open"][0] < 1.25 else "safe" if x["worth"][0] < .8 * v0 or men[i][1] > ball[1] + 1 else "good"; mark[i] = (pts, why)
+        x = ch[i]; pts = 100 if i == real else 0 if x["off"] else int(min(85, round(85 * (e[i] / top) ** 1.25))); why = "off" if x["off"] else "cut" if x["lane"][0] > .35 else "tight" if x["open"][0] < 1.25 else "safe" if x["worth"][0] < .8 * v0 or men[i][1] > ball[1] + 1 else "good"; mark[i] = (pts, why)
     two = sorted((p for i, (p, _) in mark.items() if i != real), reverse=True)
     return [dict(kind="P", man=lp["by"], t=t, go=t, to=real, mark=mark, lp=lp, fair=float(min(1, e[real] / top) + .08 * min(6, len(see)) + .3 * (two[0] < 75) + .2 * (np.mean(two) < 45)))]
 def look(m):

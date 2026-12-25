@@ -6,11 +6,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model as M, ask
 OUT = M.REPO + "/public/read-the-game"; DAYS, MORE, PER = 120, 20, 10; AB = "".join(chr(c) for c in range(35, 126) if chr(c) not in "\\`|,"); N = len(AB)      # 87 safe letters
 two = lambda v: (lambda k: AB[k // N] + AB[k % N])(int(min(N * N - 1, max(0, round(v * 10) + 400)))); one = lambda v: AB[int(min(N - 1, max(0, v)))]
-SRC = {"dfl": "D", "skillcorner": "S", "soccertrack": "T"}; TASTE = {"dfl": .35, "skillcorner": .0, "soccertrack": -.45}
+SRC = {"dfl": "D", "skillcorner": "S"}; TASTE = {"dfl": .35, "skillcorner": .0}      # professional matches only (Harry, 21 Oct 2026): no university games, and the screen says "the pro"
+APART = 30      # a moment that comes back with another question waits at least this many tests
 # the names a fan here would use (the data's own are clipped or in full German)
 NAMES = {"Brisbane FC": "Brisbane Roar", "Newcastle": "Newcastle Jets", "Wellington P FC": "Wellington Phoenix", "CC Mariners": "Central Coast Mariners", "Melbourne V FC": "Melbourne Victory",
-         "SSV Jahn Regensburg": "Regensburg", "F.C. Hansa Rostock": "Hansa Rostock", "1. FC Nürnberg": "Nuremberg", "FC St. Pauli": "St Pauli", "1. FC Kaiserslautern": "Kaiserslautern", "1. FC Köln": "Cologne", "FC Bayern München": "Bayern Munich", "VfL Bochum 1848": "Bochum", "Bayer 04 Leverkusen": "Leverkusen",
-         "Tsukuba University C1": "Tsukuba Uni C1", "Tsukuba University B": "Tsukuba Uni B", "Tsukuba University": "Tsukuba Uni", "Tsukuba University C3": "Tsukuba Uni C3", "Tsukuba Football Circle": "Tsukuba Circle", "Tsukuba Medical FC": "Tsukuba Medical"}
+         "SSV Jahn Regensburg": "Regensburg", "F.C. Hansa Rostock": "Hansa Rostock", "1. FC Nürnberg": "Nuremberg", "FC St. Pauli": "St Pauli", "1. FC Kaiserslautern": "Kaiserslautern", "1. FC Köln": "Cologne", "FC Bayern München": "Bayern Munich", "VfL Bochum 1848": "Bochum", "Bayer 04 Leverkusen": "Leverkusen"}
 def proper(match):
     a, score, b = re.match(r"(.+) (\d+-\d+) (.+)$", match).groups()
     return f"{NAMES.get(a, a)} {score} {NAMES.get(b, b)}"
@@ -34,20 +34,36 @@ def line(q, flip=False):
     if k == "S": f += [",".join(map(str, q["find"])), two(q["c"][0]) + two(q["c"][1])]
     if k == "B": f += [two(q["c"][0]) + two(q["c"][1])]
     assert not any("|" in x or "\n" in x for x in f), f[:5]; return "|".join(f)
+def lost(q):
+    """The tracking has the ball off the pitch where it cannot be: only a throw-in or a corner may start a step outside."""
+    b = q["m"].ball[:21]; o = np.maximum.reduce([-b[:, 0], b[:, 0] - 68, -b[:, 1]]); f = int(round(q["t"] / q["m"].dt)); return o.max() > 2 or (o[max(1, f - 3):] > .3).any()
 def main():
-    A = M.load(); pool = {}
+    A = [m for m in M.load() if m.m["src"] in SRC]; pool = {}
     for k, fn in ask.KINDS.items():
         L = []
         for m in A:
-            for q in fn(m)[:1]: q["m"] = m; q["rank"] = q["fair"] + TASTE[m.m["src"]]; L.append(q)
+            Q = fn(m); [q.update(m=m) for q in Q]
+            for i, q in enumerate(Q):                              # a second defender of the same moment only if we run short
+                if not lost(q): q["rank"] = q["fair"] + TASTE[m.m["src"]] - 9 * i; L.append(q)
         pool[k] = sorted(L, key=lambda q: -q["rank"]); print(k, len(L))
-    need = DAYS + MORE; used = collections.Counter(); tests = [dict() for _ in range(need)]; rng = np.random.default_rng(11)
-    for k in "DPKBS":                                               # the scarce kinds first; no moment twice in all the tests, no match twice in one test
-        take = [q for q in pool[k] if not used[q["m"].id]][:need]
-        if len(take) < need: take += [q for q in pool[k] if used[q["m"].id] == 1 and q not in take][:need - len(take)]
+    need = DAYS + MORE; at = collections.defaultdict(list); tests = [dict() for _ in range(need)]; rng = np.random.default_rng(11)
+    for k in "DPKSB":                                               # the scarce kinds first; no match twice in one test
+        take = [q for q in pool[k] if not at[q["m"].id] and q["rank"] > -5][:need]
+        for n in (0, 1, 2):                                        # not enough left: a moment again, with another question
+            if len(take) < need: take += [q for q in pool[k] if len(at[q["m"].id]) == n and all(q is not x for x in take)][:need - len(take)]
         first, rest = take[:21], take[21:]; rng.shuffle(first); rng.shuffle(rest); order = first + rest     # the best three weeks come first
         for i, q in enumerate(order):
-            j = next((j for j in range(i, need) if k not in tests[j] and all(x["m"].m["match"] != q["m"].m["match"] for x in tests[j].values())), next(j for j in range(need) if k not in tests[j])); tests[j][k] = q; used[q["m"].id] += 1
+            free = [j for j in [*range(i, need), *range(i)] if k not in tests[j]]; other = [j for j in free if all(x["m"].m["match"] != q["m"].m["match"] for x in tests[j].values())]
+            far = [j for j in other if all(abs(j - u) >= APART for u in at[q["m"].id])]; j = far[0] if far else max(other or free, key=lambda j: min((abs(j - u) for u in at[q["m"].id]), default=0)); tests[j][k] = q; at[q["m"].id].append(j)
+    def fine(j): return len({x["m"].m["match"] for x in tests[j].values()}) == 5 and all(u == j or abs(j - u) >= APART for x in tests[j].values() for u, t in enumerate(tests) for y in t.values() if y["m"].id == x["m"].id)
+    for j in [j for j in range(need) if not fine(j)]:               # swap the last few that came too close
+        for k in "DPKSB":
+            for u in rng.permutation(need):
+                if fine(j): break
+                tests[j][k], tests[u][k] = tests[u][k], tests[j][k]
+                if not (fine(j) and fine(u)): tests[j][k], tests[u][k] = tests[u][k], tests[j][k]
+    at = collections.defaultdict(list); [at[x["m"].id].append(j) for j, t in enumerate(tests) for x in t.values()]
+    used = {k: len(v) for k, v in at.items() if v}; near = [abs(a - b) for v in at.values() for a, b in zip(sorted(v), sorted(v)[1:])]; print("moments again after", sorted(near)[:8], "tests")
     os.makedirs(OUT, exist_ok=True); [os.remove(f"{OUT}/{f}") for f in os.listdir(OUT) if f.startswith("t") and f.endswith(".txt")]; size = 0
     for f in range(0, need, PER): s = "\n".join(line(tests[i][k]) for i in range(f, min(need, f + PER)) for k in "BPDKS"); open(f"{OUT}/t{f // PER:02d}.txt", "w").write(s); size += len(s)
     json.dump(dict(days=DAYS, more=MORE, per=PER, letters=AB), open(M.REPO + "/lib/readTheGame/pack.json", "w")); print("moments used", len(used), "twice", sum(v > 1 for v in used.values()), "KB", size // 1024, "a file", size // 1024 * PER // need)
