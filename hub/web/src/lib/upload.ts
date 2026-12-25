@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 import type { FileUse, Version } from "../../../shared/types";
 import { toast } from "../kit/toast";
 import { call, HubError } from "./api";
-import { factsOf, shotsOf, type Facts } from "./frames";
+import { factsOf, shotsOf, stillsSheet, type Facts } from "./frames";
 import { change, refresh } from "./hub";
 
 export interface Uploading {
@@ -144,7 +144,7 @@ async function go(j: Job) {
     }
     const last = j.out[j.out.length - 1]!, w = items[0]!.what, note = w.to === "version" ? w.note?.trim() : undefined; gone(j); if (last.version) say(last.says); refresh(space, ["files", "videos"]); j.ok(j.out);
     // Picked up again with other words about what changed: the new words win.
-    if (last.version && note && note !== last.version.note) void change(space, "version.note", { id: last.version.id, note }); if (last.version && items[0]!.type.startsWith("video/")) void pictures(space, last.version.id, items[0]!.blob);
+    if (last.version && note && note !== last.version.note) void change(space, "version.note", { id: last.version.id, note }); if (last.version) void pictures(space, last.version.id, items[0]!.type.startsWith("video/") ? items[0]!.blob : items.map((x) => x.blob));
   } catch (e) { if (j.stop.signal.aborted) return; set(j, { state: "failed", offline: false, speed: null, left: null, why: e instanceof Error ? e.message : "The upload stopped." }); next(); }
 }
 function start(space: string, items: Item[], name: string): Promise<Uploaded[]> {
@@ -168,10 +168,10 @@ export async function uploadFiles(space: string, files: Piece[], what: FileUse, 
 
 /* ------------------------------------------------ posters and contact sheets */
 const made = new Set<string>(); let making: Promise<unknown> = Promise.resolve();
-/** Makes and sends the poster and contact sheet of a version, once per visit. Safe to call for one that has them already. */
-export function pictures(space: string, versionId: string, src: Blob | string): Promise<void> {
+/** Makes and sends the poster and contact sheet of a version, once per visit. Safe to call for one that has them already. Several: the pictures of a static, which only need the sheet. */
+export function pictures(space: string, versionId: string, src: Blob | string | (Blob | string)[]): Promise<void> {
   if (made.has(versionId)) return Promise.resolve(); made.add(versionId);
-  const one = async () => { try { const s = await shotsOf(src); await uploadFile(space, s.poster, { to: "poster", versionId }, { name: "poster.jpg", quiet: true }); await uploadFile(space, s.sheet, { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true }); } catch (e) { console.warn("pictures", versionId, e); } };
+  const one = async () => { try { if (Array.isArray(src)) return void (await uploadFile(space, await stillsSheet(src), { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true })); const s = await shotsOf(src); await uploadFile(space, s.poster, { to: "poster", versionId }, { name: "poster.jpg", quiet: true }); await uploadFile(space, s.sheet, { to: "sheet", versionId }, { name: "sheet.jpg", quiet: true }); } catch (e) { console.warn("pictures", versionId, e); } };
   // One video at a time: each needs the device's whole attention for a few seconds.
   const mine = making.then(one); making = mine; return mine;
 }
