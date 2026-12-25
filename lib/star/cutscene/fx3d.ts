@@ -65,14 +65,15 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
     const g = new T.BufferGeometry(); // one bent blade, 1 unit long
     g.setAttribute("position", new T.Float32BufferAttribute([-0.09, 0, 0, 0.09, 0, 0, 0.07, 0.55, 0.06, -0.07, 0.55, 0.06, 0, 1, 0.2], 3));
     g.setIndex([0, 1, 2, 0, 2, 3, 3, 2, 4]); g.computeVertexNormals();
-    const mat = new T.MeshLambertMaterial({ side: T.DoubleSide });
+    // (a little light of their own: a blade turned from the floodlights went black and read as dirt)
+    const mat = new T.MeshLambertMaterial({ side: T.DoubleSide, emissive: "#2c4a1c", emissiveIntensity: 0.9 });
     const blades = new T.InstancedMesh(g, mat, N); blades.frustumCulled = false; blades.castShadow = false; blades.userData.cameraPass = true;
     const col = new T.Color();
     const s = Array.from({ length: N }, (_, i) => {
-      const earth = R.next() < 0.26;
-      col.set(earth ? "#4a3522" : ["#4f8f33", "#6fae45", "#3c7527", "#86bb58"][i % 4]).offsetHSL(0, 0, (R.next() - 0.5) * 0.08);
+      const earth = R.next() < 0.2;
+      col.set(earth ? "#5d4128" : ["#5ba23b", "#7cc04e", "#48882f", "#98cf66"][i % 4]).offsetHSL(0, 0, (R.next() - 0.5) * 0.08);
       blades.setColorAt(i, col);
-      return { u: R.next(), side: i % 2 ? 1 : -1, x: R.next() * 2 - 1, f: R.next(), up: R.next(), out: R.next(), spin: [R.next() * 26 - 13, R.next() * 26 - 13, R.next() * 6.28], len: earth ? 0.012 + 0.014 * R.next() : 0.03 + 0.045 * R.next(), w: earth ? 6 : 1.0 };
+      return { u: R.next(), side: i % 2 ? 1 : -1, x: R.next() * 2 - 1, f: R.next(), up: R.next(), out: R.next(), spin: [R.next() * 26 - 13, R.next() * 26 - 13, R.next() * 6.28], len: earth ? 0.013 + 0.018 * R.next() : 0.036 + 0.055 * R.next(), w: earth ? 6 : 1.15 };
     });
     const mist = Array.from({ length: SPRAY * 2 }, () => { const x = new T.Sprite(new T.SpriteMaterial({ map: glow, depthWrite: false, transparent: true, color: "#e4eee2", fog: true })); x.visible = false; root.add(x); disp.push(x.material); return x; });
     // the marks: a soft-edged strip under each knee, drawn as far as he has slid

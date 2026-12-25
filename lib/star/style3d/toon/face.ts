@@ -63,7 +63,7 @@ export const TOON_EXPRESSIONS: Record<string, Partial<Record<ExpressionName, num
   determined: { determined: 1 }, focused: { determined: 0.6 }, tense: { determined: 0.5, surprised: 0.15 },
   sad: { disappointed: 0.8, emotional: 0.3 }, crying: { emotional: 1 }, angry: { determined: 1, roar: 0.3 },
   shocked: { surprised: 1 }, disappointed: { disappointed: 1 }, smirk: { smile: 0.55 }, talking: { talk: 1 },
-  shout: { roar: 1 }, "eyes-closed": {}, joy: { joy: 1 }, roar: { roar: 1 }, surprised: { surprised: 1 },
+  shout: { roar: 1 }, whoop: { whoop: 1 }, bellow: { bellow: 1 }, "eyes-closed": {}, joy: { joy: 1 }, roar: { roar: 1 }, surprised: { surprised: 1 },
   emotional: { emotional: 1 }, effort: { effort: 1 }, talk: { talk: 1 },
 };
 
@@ -108,7 +108,7 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
     if (drawn) {
       inf[0] = Math.min(1, pos(f.smile) * 0.3 + f.cheek * 0.35);
       inf[1] = pos(-f.smile) * 0.25;
-      inf[2] = open * 0.7;
+      inf[2] = open * 0.7 + f.gape * 0.3;
       inf[3] = f.browUp * 0.25;
       inf[4] = Math.max(f.browAngry, f.browSad * 0.25) * 0.3;
       inf[5] = 0;
@@ -122,12 +122,14 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
     inf[0] = Math.min(1, pos(f.smile) * 0.9 + f.cheek * 0.35);
     inf[1] = pos(-f.smile) * 0.9;
     // no jaw shape: the opening is drawn over the lips (TOON_FACE), where the jaw shape would carry
-    // the drawing down off the lips with the chin
-    inf[2] = 0;
+    // the drawing down off the lips with the chin. A roar (gape) is the exception: there the jaw drops with the
+    // opening, and the shader draws the lower lip again under it
+    inf[2] = f.gape;
     inf[3] = f.browUp;
     inf[4] = Math.max(f.browAngry, f.browSad * 0.25);
     inf[5] = f.press * (1 - Math.min(1, state.talk));
     u.uTfOn.value.set(1, Math.min(1, Math.max(0, state.blink)), open, f.wide);
+    u.uTfMouth.value.w = Math.min(1, Math.max(0, f.gape));
     // the upper lid heavier with a frown or a sad face (lid < 1); a smile lifts the lower lid
     u.uTfGaze.value.set(state.gaze[0], state.gaze[1], Math.min(1, Math.max(0, 1 + (f.lid - 1) * 0.6)), Math.min(0.6, f.lidLow * 0.5 + f.cheek * 0.2));
   };

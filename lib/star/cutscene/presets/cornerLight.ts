@@ -22,7 +22,7 @@ const BASE: LightPatch = { personOutline: true, outlineColor: "#1a1512" };
 const LIGHT: Record<Tod, LightPatch> = {
   night: {
     ...BASE,
-    sky: { top: "#04060c", mid: "#0b1322", horizon: "#1c2840", ground: "#0b0f16", sun: "#000000", sunSize: 0, sunGlow: 0, clouds: 0.12, cloud: "#1d2a44", stars: 0.25 },
+    sky: { top: "#04060c", mid: "#0b1322", horizon: "#1c2840", ground: "#0b0f16", sun: "#000000", sunSize: 0, sunGlow: 0, clouds: 0.12, cloud: "#1d2a44", stars: 0 },
     sunDir: [0.5, 0.78, 0.42], sun: { color: "#f2f5ff", intensity: 3.5 },
     hemi: { sky: "#7f97c8", ground: "#1d2b18", intensity: 0.62 },
     fog: { color: "#101a2b", near: 70, far: 330 },

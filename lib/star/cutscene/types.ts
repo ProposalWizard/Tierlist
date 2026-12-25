@@ -169,7 +169,10 @@ export type HandPose =
 export type Expression =
   | "neutral" | "smile" | "grin" | "elated" | "proud" | "determined" | "focused"
   | "tense" | "sad" | "crying" | "angry" | "shocked" | "disappointed" | "smirk"
-  | "talking" | "shout" | "eyes-closed";
+  | "talking" | "shout" | "eyes-closed"
+  // the loudest there is, the mouth thrown wide open (a goal; the celebrations): whoop is joy, brows up; bellow a
+  // roar, brows down and eyes narrow
+  | "whoop" | "bellow";
 
 /** Procedural whole-body holds the performance layer can lay over a clip. */
 export type PoseHold =
@@ -229,6 +232,8 @@ export interface CameraRail {
   keys: { t: number; pos: Vec3; look: Vec3; lens?: number; roll?: number }[];
   with?: { actor: string; pos?: boolean; look?: boolean; lag?: number };
   kicks?: [number, number][];
+  /** A man holding it: how far the picture drifts (m at the lens; 0.01 a steady hand, 0.03 one running). From t alone. */
+  hand?: number;
 }
 
 /** Optional on every track: only in careers where this is true. */

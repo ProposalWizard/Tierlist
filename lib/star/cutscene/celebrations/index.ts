@@ -47,30 +47,34 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
       tracks: ({ dur, moments: m }) => [
         // the run: a man with a camera on his heels, sinking as he drops; the cut comes with the knees
         shot("On his heels", 0, m.hit, {
-          with: { actor: "you", pos: true, look: true, lag: 0.16 },
+          with: { actor: "you", pos: true, look: true, lag: 0.16 }, hand: 0.022,
           keys: [
-            { t: 0, pos: [-3.3, 0.95, 1.6], look: [0.7, 1.28, -0.25], lens: 40 },
-            { t: m.off, pos: [-2.95, 0.62, 1.65], look: [0.6, 1.2, -0.2], lens: 41 },
-            { t: m.hit, pos: [-2.75, 0.46, 1.65], look: [0.5, 0.86, -0.15], lens: 41 },
+            { t: 0, pos: [-3.3, 0.8, 1.5], look: [0.7, 1.2, -0.25], lens: 52 },
+            { t: m.off - 0.25, pos: [-3.1, 0.62, 1.55], look: [0.65, 1.22, -0.22], lens: 47 },
+            { t: m.hit, pos: [-2.85, 0.4, 1.65], look: [0.5, 0.98, -0.15], lens: 41 },
           ],
         }),
-        // the slide: from the grass by the flag, long lens, opening as he comes at it; then up and round with the others
+        // the slide: from the grass by the flag, one lens: he comes at it and fills it. In a touch for the roar,
+        // then back and up to let the others in
         shot("From the grass by the flag", m.hit, dur, {
-          with: { actor: "you", look: true, lag: 0.1 },
+          with: { actor: "you", look: true, lag: 0.09 }, hand: 0.009,
           keys: [
-            { t: 0, pos: [0.95, 0.34, 4.55], look: [0, 0.98, 0], lens: 104 },
-            { t: 0.85, pos: [0.92, 0.34, 4.5], look: [0, 1.06, 0], lens: 74 },
-            { t: m.stop - m.hit, pos: [0.85, 0.36, 4.42], look: [0, 1.1, 0], lens: 57 },
-            { t: m.hit1 - m.hit, pos: [0.72, 0.42, 4.36], look: [0, 1.12, 0], lens: 54 },
-            { t: m.land2 - m.hit, pos: [0.62, 0.52, 4.6], look: [-0.1, 1.16, 0.02], lens: 49 },
-            { t: dur - m.hit, pos: [0.3, 0.66, 4.7], look: [-0.15, 1.18, 0.02], lens: 49 },
+            { t: 0, pos: [0.98, 0.27, 4.6], look: [0, 1.2, 0], lens: 70 },
+            { t: 0.9, pos: [0.94, 0.28, 4.54], look: [0, 1.14, 0], lens: 69 },
+            { t: m.stop - m.hit, pos: [0.86, 0.32, 4.44], look: [0, 1.06, 0], lens: 64 },
+            { t: m.stop + 0.7 - m.hit, pos: [0.76, 0.36, 4.34], look: [0, 1.02, 0], lens: 66 },
+            { t: m.stop1 - 0.1 - m.hit, pos: [0.7, 0.42, 4.36], look: [-0.08, 1.04, 0.03], lens: 52 },
+            { t: m.land2 - m.hit, pos: [0.62, 0.52, 4.5], look: [-0.1, 1.12, 0.02], lens: 48 },
+            { t: dur - m.hit, pos: [0.32, 0.64, 4.52], look: [-0.15, 1.12, 0.02], lens: 48 },
           ],
-          kicks: [[0.02, 0.012], [m.stop1 - m.hit, 0.006]],
+          kicks: [[0.02, 0.014], [m.stop + 0.44 - m.hit, 0.007], [m.stop1 - m.hit, 0.006]],
         }),
-        ...faces("you", dur, [[0, "elated"], [m.off - 0.1, "determined"], [m.hit + 0.12, "elated"], [m.hit + 0.75, "eyes-closed", 0.8], [m.stop - 0.35, "elated"], [m.stop + 0.38, "shout"], [m.stop1 - 0.2, "grin"], [m.cheer - 0.12, "shout"], [m.cheer + 0.28, "elated"], [m.cheer + 0.36, "shout"], [m.cheer + 0.72, "elated"], [m.cheer + 0.8, "shout"]]),
-        ...hands("you", "L", dur, [[0, "relax"], [m.off - 0.5, "spread"], [m.stop + 0.2, "fist"]]),
-        ...hands("you", "R", dur, [[0, "relax"], [m.off - 0.5, "spread"], [m.stop + 0.2, "fist"], [m.stop1 - 0.3, "open"], [m.stop1 + 0.1, "flat"]]),
-        ...faces("mate1", dur, [[0, "elated"], [m.stop1, "shout"], [m.stop1 + 0.4, "elated"], [m.cheer - 0.1, "shout"]]),
+        ...faces("you", dur, [[0, "whoop", 0.6], [m.off - 0.1, "determined"], [m.hit + 0.1, "whoop"], [m.stop + 0.1, "whoop", 0.5], [m.stop + 0.32, "bellow"], [m.stop1 - 0.05, "whoop", 0.8], [m.cheer - 0.12, "bellow"], [m.cheer + 0.28, "whoop", 0.8], [m.cheer + 0.34, "bellow"], [m.cheer + 0.7, "whoop", 0.8], [m.cheer + 0.78, "bellow"]]),
+        // he shuts his eyes and lets it wash over him for half a second, in the middle of the slide
+        { type: "face", at: m.hit + 0.7, actor: "you", expression: "eyes-closed", amount: 0.85, dur: 0.75, blendIn: 0.2 },
+        ...hands("you", "L", dur, [[0, "relax"], [m.off - 0.5, "spread"], [m.hit + 0.86, "fist"]]),
+        ...hands("you", "R", dur, [[0, "relax"], [m.off - 0.5, "spread"], [m.hit + 0.86, "fist"], [m.stop1 - 0.22, "open"], [m.stop1 + 0.1, "flat"]]),
+        ...faces("mate1", dur, [[0, "elated"], [m.stop1, "shout"], [m.stop1 + 0.4, "elated"], [m.cheer - 0.1, "whoop"]]),
         ...hands("mate1", "L", dur, [[0, "open"], [m.stop1 - 0.2, "flat"]]),
         ...hands("mate1", "R", dur, [[0, "relax"], [m.hit1 - 0.8, "fist"]]),
         ...faces("mate2", dur, [[0, "elated"], [m.land2, "shout"], [m.land2 + 0.35, "grin"], [m.cheer - 0.1, "shout"]]),

@@ -87,10 +87,12 @@ export interface FaceParams {
   lidLow: number;
   /** Wet eyes and a tear (0 … 1). */
   tear: number;
+  /** The mouth thrown wide open, past anything speech does: the joy and the roar after a goal (0 … 1; only "whoop" and "bellow" ask for it). */
+  gape: number;
 }
 
 export const NEUTRAL_FACE: FaceParams = {
-  smile: 0.04, open: 0, wide: 0, teeth: 0, press: 0, cheek: 0, browUp: 0, browSad: 0, browAngry: 0, lid: 1, lidLow: 0, tear: 0,
+  smile: 0.04, open: 0, wide: 0, teeth: 0, press: 0, cheek: 0, browUp: 0, browSad: 0, browAngry: 0, lid: 1, lidLow: 0, tear: 0, gape: 0,
 };
 
 /** The named expressions (Harry's list, plus effort for the goal run). */
@@ -99,6 +101,8 @@ export const EXPRESSIONS = {
   smile: { ...NEUTRAL_FACE, smile: 0.6, cheek: 0.55, browUp: 0.12, lid: 0.95, lidLow: 0.3 },
   joy: { ...NEUTRAL_FACE, smile: 1, open: 0.85, wide: 0.55, teeth: 0.15, cheek: 1, browUp: 0.7, lid: 0.85, lidLow: 0.55 },
   roar: { ...NEUTRAL_FACE, smile: 0.55, open: 1, wide: 0.75, teeth: 0.45, cheek: 0.8, browUp: 0.35, browAngry: 0.25, lid: 0.8, lidLow: 0.5 },
+  whoop: { ...NEUTRAL_FACE, smile: 1, open: 0.95, wide: 0.8, teeth: 0.2, cheek: 1, browUp: 1.7, lid: 0.95, lidLow: 0.5, gape: 0.75 },
+  bellow: { ...NEUTRAL_FACE, smile: 0.4, open: 1, wide: 1, teeth: 0.3, cheek: 1, browUp: 0.5, browAngry: 1.6, lid: 0.5, lidLow: 0.9, gape: 1 },
   determined: { ...NEUTRAL_FACE, smile: -0.1, press: 0.8, browAngry: 0.85, lid: 0.82, lidLow: 0.35 },
   effort: { ...NEUTRAL_FACE, smile: 0.25, open: 0.32, wide: 0.9, teeth: 1, browAngry: 1, cheek: 0.45, lid: 0.7, lidLow: 0.6 },
   proud: { ...NEUTRAL_FACE, smile: 0.5, cheek: 0.4, browUp: 0.25, press: 0.15, lid: 0.92, lidLow: 0.25 },

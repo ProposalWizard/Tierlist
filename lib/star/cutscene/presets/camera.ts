@@ -255,9 +255,12 @@ export function railPose(rail: CameraRail, local: number, base: { pos: Vec3; loo
     const e = Math.exp(-s * 9) * amt;
     jy += -Math.sin(s * 2 * Math.PI * 7.5) * e; jr += Math.sin(s * 2 * Math.PI * 6.1 + 0.6) * e * 9;
   }
+  // the operator's hands: slow drifts that never repeat, his breath and his steps
+  const hd = rail.hand ?? 0, w = (a: number, b: number, c: number) => (Math.sin(local * a + b) + 0.6 * Math.sin(local * a * 1.73 + c) + 0.3 * Math.sin(local * a * 3.31 + b + c)) * hd;
   return {
-    pos: v3.add(base.pos, [out[0], out[1] + jy, out[2]]), look: v3.add(base.look, [out[3], out[4] + jy * 1.8, out[5]]),
-    fov: lensToFov(Math.exp(out[6]), o.aspect), roll: out[7] + jr,
+    pos: v3.add(base.pos, [out[0] + w(1.9, 0.4, 2.1), out[1] + jy + w(2.7, 1.3, 0.2) * 0.8, out[2] + w(2.1, 3.7, 1.1)]),
+    look: v3.add(base.look, [out[3] + w(2.3, 2.2, 0.9) * 1.6, out[4] + jy * 1.8 + w(3.1, 0.8, 4.0) * 1.3, out[5] + w(1.7, 5.1, 2.6) * 1.6]),
+    fov: lensToFov(Math.exp(out[6]), o.aspect), roll: out[7] + jr + w(1.3, 0.1, 3.3) * 14,
   };
 }
 
