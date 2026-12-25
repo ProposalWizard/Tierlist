@@ -39,7 +39,7 @@ export const today = tool({
   about: "What went out today, what needs a yes, what to post by hand, what failed, what is next, what to review, who makes what, jobs left. Start here for \"what are we posting today?\", \"what should I do next?\".",
   run: (d) => {
     const t = d.ask("today", {}), r = d.ask("calendar.range", { from: d.today, to: d.today }), w = week(d), review = new Set(t.toReview.map((v) => v.id)), asks = t.waitingForClaude ? jobsInOrder(d, d.ask("asks.list", { open: true, limit: 200 })) : [];
-    const soon = d.ask("videos.list", { from: addDays(d.today, -7), to: addDays(d.today, 4), limit: 100 }).filter((v) => stageIndex(v.stage) < stageIndex("scheduled") && v.postState !== "approved"), making = d.ask("videos.list", { stage: "making", limit: 60 }), now = d.ask("videos.doing", {}), mine = d.who.via === "bot" ? [] : d.ask("notes.for", { who: d.who.personId });
+    const soon = d.ask("videos.list", { from: addDays(d.today, -7), to: addDays(d.today, 4), limit: 100 }).filter((v) => stageIndex(v.stage) < stageIndex("scheduled") && v.postState !== "approved"), making = d.ask("videos.list", { stage: "making", limit: 60 }), now = d.ask("videos.doing", {}), open = d.ask("notes.for", { who: d.who.via === "bot" ? null : d.who.personId }), mine = open.mine;
     // One that is booked already and then got another version: the old one goes out, unless somebody looks at the new one.
     const older = (v: T.VideoCard) => { const p = [...t.needYes, ...t.next, ...t.byHand].find((x) => x.video.id === v.id && x.newer); return p ? `version ${p.version.n} is ${p.state === "draft" ? "in the post for" : "booked for"} ${p.at ? d.when(p.at) : "the moment of the yes"}` : v.out > 0 && "an older one is out"; };
     const works = [...new Map([...now, ...making, ...soon].map((v) => [v.id, v])).values()].filter((v) => !review.has(v.id)).sort((a, b) => Number(!!b.working) - Number(!!a.working) || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || b.changedAt - a.changedAt);
@@ -55,6 +55,7 @@ export const today = tool({
       part("COMING UP", t.next.map((p) => postLine(d, p, { state: false })), 8, "calendar"),
       part("TO REVIEW", t.toReview.map((v) => dots(called(v, 60), `version ${v.latest!.n} by ${d.name(v.latest!.by)}, ${d.ago(v.latest!.at)}`, older(v) || due(d, v), v.openNotes > 0 && n(v.openNotes, "open note"), doing(d, v), v.id)), 8, "find with stage review"),
       part(`OPEN NOTES ON WHAT ${line(d.who.name, 40).toUpperCase()} MAKES (${d.has("notes") ? "use notes" : "open the video, part notes"})`, mine.map((x) => dots(called(x, 60), n(x.n, "note"), `the newest ${quote(x.text, 100)} (${d.by(x)}, ${d.ago(x.last)})`)), 5),
+      open.all.videos > mine.length && `OPEN NOTES${mine.length ? " IN ALL" : ""}: ${open.all.notes} on ${n(open.all.videos, "video")}${d.has("notes") ? " (notes without a video lists them)" : ""}`,
       part("IN THE WORKS", works.map((v) => dots(called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), due(d, v), doing(d, v), v.id)), 12, "find with stage making"),
       part("BEHIND THIS WEEK", w.behind, 8, "calendar"),
       part(`JOBS LEFT FOR CLAUDE${d.has("jobs") ? " (use jobs)" : ""}`, asks.map((q) => jobLine(d, q, 120)), 6, d.has("jobs") ? "jobs" : undefined),

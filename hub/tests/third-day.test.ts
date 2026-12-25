@@ -288,3 +288,25 @@ describe("finding things without guessing", () => {
     const phone = d.key({ kind: "claude", label: "Harry-phone" }, [d.ids.harry, "harry"]); await say(phone, "write", { to: "page", title: "Boot money", text: "Who pays for them" }); expect(await say(me, "find", { what: "pages", search: "boot money" })).toMatch(/· Harry \(through Harry-phone\), /); expect(await say(me, "find", { by: "Harry", what: "pages" })).toMatch(/^Added by Harry \(1\).*\n- page "Boot money"/); expect(await say(me, "find", { by: "Harry-phone" })).toMatch(/\n- page "Boot money"/);
   });
 });
+
+describe("\"which notes are still open?\", over all videos", () => {
+  const newest = (i: number) => f.r.as(H(), "video.get", { id: f.videos[i]! }).versions[0]!.id, left = (i: number, text: string, atS?: number) => (f.r.as(H(), "note.add", { videoId: f.videos[i]!, versionId: newest(i), text, ...(atS !== undefined ? { atS } : {}) }) as { id: string }).id;
+  it("the one something happened on last comes first, by video, and today has the number", async () => {
+    expect(await say(me, "notes")).toBe("No open notes on anything that is still being made."); expect(await say(me, "today")).not.toMatch(/OPEN NOTES/);
+    const a = left(0, "The caption covers the ball", 7); d.clock.now += HOUR; const b = left(2, "Too loud", 3); d.clock.now += MIN; const c = left(2, "Cut the last second"); d.clock.now += MIN; f.r.answers.forget();
+    expect((await say(me, "notes")).split("\n").filter(Boolean)).toEqual([`Open notes (3) on 2 videos, newest first. ${SITE}/knowitball/video/ID?tab=review`, expect.stringMatching(/^short 003 "[^"]+" · review · Mikey makes it · v\w+$/), `- ${c} · The whole video: "Cut the last second" (Harry, 1 min ago)`, `- ${b} · 0:03.0: "Too loud" (Harry, 2 min ago)`, expect.stringMatching(/^short 001 .* · Harry makes it · /), `- ${a} · 0:07.0: "The caption covers the ball" (Harry, 1 hour ago)`]);
+    // An answer brings the older one up. No video has to be named for it: the note knows where it is.
+    expect(await say(me, "notes", { answer: [{ note: a, text: "Moved it up" }] })).toMatch(new RegExp(`^short 001 [^]*\\nAnswered ${a}\\.\\n`.replace("\\nAnswered", "\\n+Answered"))); d.clock.now += MIN; f.r.answers.forget(); expect((await say(plain, "notes")).split("\n\n")[1]).toMatch(/^short 001 [^]*\n {2}answer "Moved it up" \(Mikey's Claude, 1 min ago\)$/);
+    // Mikey's own part names what he makes, the last line all of it. The page about today stays short.
+    const t = await say(me, "today"); expect(t).toMatch(/\nOPEN NOTES ON WHAT MIKEY MAKES \(use notes\)\n- short 003 [^\n]* · 2 notes · [^\n]*\n\nOPEN NOTES IN ALL: 3 on 2 videos \(notes without a video lists them\)\n/); expect(await say(grok, "today")).toMatch(/\n\nOPEN NOTES: 3 on 2 videos \(notes without a video lists them\)\n/); expect(await say(d.key({ kind: "bot", label: "Screen", job: "look" }), "today")).toMatch(/\n\nOPEN NOTES: 3 on 2 videos\n/);
+    // Ticked off in one go, whatever they are on.
+    expect(await say(me, "notes", { done: [a, b] })).toMatch(/^Ticked off 2 notes\.\n\nOpen notes \(1\) on 1 video, newest first\./); expect(await no(me, "notes", { done: ["nabcdefghj"] })).toBe('The hub has no note "nabcdefghj". Ask for the open notes first, and use their ids.'); expect(await no(me, "notes", { add: [{ text: "Louder" }] })).toBe("Say which video."); expect(await say(me, "today")).not.toMatch(/OPEN NOTES IN ALL/);
+  });
+  it("what is out or put away doesn't ask for anything any more, and the answer says so", async () => {
+    left(0, "Next time, start with the save"); left(1, "Wrong year"); await say(me, "mark_posted", { video: "short 1", accounts: ["Harry"], link: "https://www.facebook.com/reel/123456789012345", day: "today" }); await say(me, "save_video", { video: "short 2", away: true }); f.r.answers.forget();
+    expect(await say(me, "notes")).toBe("No open notes on anything that is still being made.\n\n1 open note on videos that are out already is not in this list."); expect(await say(me, "today")).not.toMatch(/OPEN NOTES/); expect(await say(me, "notes", { video: "short 1" })).toMatch(/Open notes \(1\):/);
+  });
+  it("many of them still fit in one answer", async () => {
+    for (let i = 0; i < 6; i++) for (let k = 0; k < 30; k++) left(i, `Note ${k}: ${"the names come in too late and nobody can read them ".repeat(6)}`, k % 12); f.r.answers.forget(); const t = await say(me, "notes"); expect(t.length).toBeLessThan(16_000); expect(t).toMatch(/^Open notes \(180\) on 6 videos, newest first\./); expect(t).toMatch(/\n- and 22 more: notes with video short 006\n/); expect(t).toMatch(/\nMore on: short 00\d \(30\).*\. Ask with one of them as video\.$/);
+  });
+});

@@ -28,7 +28,7 @@ export const AREAS_OF: Record<QueryName, readonly (Area | `~${Area}`)[]> = {
   "file.links": ["files"],
   "file.look": ["files"],
   "file.way": [],
-  "notes.for": ["notes", "videos"],
+  "notes.for": ["notes", "videos"], "notes.open": ["notes", "videos", "files", "posts", "results", "numbers"],
   "out.find": ["results", "numbers"],
   "videos.doing": ["videos", "files", "notes", "posts", "results", "~numbers"],
   find: ["~videos", "~swipes", "~docs", "~partners", "~boards"],

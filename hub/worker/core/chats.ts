@@ -12,6 +12,8 @@ import { each, urlOf } from "./views";
 export interface Found { what: "version" | "note" | "answer" | "file" | "target" | "history"; id: string; videoId: string | null; /** The post, the note or the page it is part of. */ in: string | null; n: number | null }
 export interface Look { id: string; name: string; type: string; kind: T.FileRow["kind"]; bytes: number | null; width: number | null; height: number | null; seconds: number | null; state: T.FileRow["state"]; url: string | null; download: string | null; /** What it is: "frames", "cover", "version", "example"… */ as: string; n: number | null; videoId: string | null; swipeId: string | null }
 
+/** A note that somebody still has to do something about: open, on a video that is neither out nor put away. */
+const WAITS = "n.doneAt IS NULL AND n.parentId IS NULL AND v.archivedAt IS NULL AND v.stage<>'posted'";
 /** One thing somebody put into the hub. What came of it is told by its videos: the one it belongs to, or the ones an example was used for. */
 export interface Added { what: "video" | "version" | "clip" | "example" | "page" | "script" | "whiteboard" | "partner"; id: string; title: string; /** Which version. */ n: number | null; at: number; /** Put away since. */ gone: boolean; videoIds: string[]; by: string; via: T.Via; label: string | null }
 
@@ -58,9 +60,21 @@ export const chatRules = {
   /** The videos somebody says they are working on right now, the newest line first. */
   "videos.doing": query(["videos", "files", "notes", "posts", "results", "numbers"], z.object({}).strict(), (c) => allCards(c)((v) => !v.archivedAt && !!v.said).filter((v) => v.working).sort((x, y) => y.working!.at - x.working!.at)),
 
-  /** Open notes on the videos one person makes, the newest first: how many, and the last one. */
-  "notes.for": query(["notes", "videos"], z.object({ who: zId }).strict(), (c, a) => c.db.all<{ id: string; kind: Kind; code: string; title: string; n: number; text: string; by: string; via: T.Via; label: string | null; last: number }>(
-    "SELECT v.id, v.kind, v.code, v.title, count(*) n, max(n.at) last, n.text, n.by, n.via, n.label FROM notes n JOIN videos v ON v.id=n.videoId WHERE n.doneAt IS NULL AND n.parentId IS NULL AND v.who=? AND v.archivedAt IS NULL AND v.stage<>'posted' GROUP BY v.id ORDER BY last DESC LIMIT 20", a.who)),
+  /** Open notes on the videos one person makes, the newest first: how many, and the last one. And how many there are on all videos that are still being made. */
+  "notes.for": query(["notes", "videos"], z.object({ who: zId.nullable() }).strict(), (c, a) => ({
+    mine: a.who === null ? [] : c.db.all<{ id: string; kind: Kind; code: string; title: string; n: number; text: string; by: string; via: T.Via; label: string | null; last: number }>(
+      `SELECT v.id, v.kind, v.code, v.title, count(*) n, max(n.at) last, n.text, n.by, n.via, n.label FROM notes n JOIN videos v ON v.id=n.videoId WHERE ${WAITS} AND v.who=? GROUP BY v.id ORDER BY last DESC LIMIT 20`, a.who),
+    all: c.db.all<{ notes: number; videos: number }>(`SELECT count(*) notes, count(DISTINCT v.id) videos FROM notes n JOIN videos v ON v.id=n.videoId WHERE ${WAITS}`)[0]!,
+  })),
+  /** Every open note on the videos that are still being made, the one something happened on last first. `out`: how many more stand on videos that went out already. */
+  "notes.open": query(["notes", "videos", "files", "posts", "results", "numbers"], z.object({}).strict(), (c) => {
+    const ids = c.db.all<{ id: string; last: number }>(`SELECT n.id, max(n.at, coalesce((SELECT max(x.at) FROM notes x WHERE x.videoId=n.videoId AND x.parentId=n.id), 0)) last FROM notes n JOIN videos v ON v.id=n.videoId WHERE ${WAITS} ORDER BY last DESC, n.rowid DESC LIMIT 200`).map((r) => r.id);
+    const notes = c.t.notes.many(ids), answers = each<{ id: string }>(c, ids, (l) => `SELECT id FROM notes WHERE parentId IN (${l}) ORDER BY at`).map((r) => r.id), said = c.t.notes.many(answers), rows = ids.map((id) => notes.get(id)!), vs = c.t.versions.many(rows.map((n) => n.versionId)), on = new Set(rows.map((n) => n.videoId));
+    return {
+      notes: rows.map((n) => ({ ...n, version: vs.get(n.versionId)?.n ?? 0, answers: answers.map((id) => said.get(id)!).filter((x) => x.parentId === n.id) })) as (T.Note & { version: number; answers: T.Note[] })[], videos: allCards(c)((v) => on.has(v.id)),
+      out: c.count("SELECT count(*) n FROM notes n JOIN videos v ON v.id=n.videoId WHERE n.doneAt IS NULL AND n.parentId IS NULL AND v.archivedAt IS NULL AND v.stage='posted'"),
+    };
+  }),
 
   /** Posts that are out and tied to no video, by words of their title or caption. That is how somebody names them: they have no number. */
   "out.find": query(["results", "numbers"], z.object({ q: z.string().trim().min(1).max(300) }).strict(), (c, a) => c.t.published.where(`videoId IS NULL AND goneAt IS NULL AND ${has("title", "caption")} ORDER BY at DESC LIMIT 12`, needle(a.q), needle(a.q))),
