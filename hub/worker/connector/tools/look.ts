@@ -2,6 +2,7 @@
 import BOOKS from "../../../shared/rulebooks.json";
 import { Oops, z } from "../../core/kit";
 import { EVENTS, HOW_NAMES, KINDS, KIND_NAMES, PLATFORM, STAGES, STAGE_NAMES, stageIndex, type Kind, type Platform } from "../../../shared/lists";
+import { SITE_NAMES } from "../../../shared/link";
 import { bookId } from "../../../shared/post";
 import { addDays, bytes, clip, dayOf, short, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
@@ -61,8 +62,8 @@ export const calendar = tool({
       const day = addDays(from, i), on = (ms: number | null) => ms != null && dayOf(ms, d.space.tz) === day, gone = wentOut(d, r, day), posts = r.posts.filter((p) => on(p.at) && p.state !== "done"), plans = r.plans.filter((v) => v.planDate === day);
       const lines = [...gone.map((x) => `out: ${x.replace(/ \((today|yesterday)\)/, "")}`), ...posts.map((p) => postLine(d, p)), ...plans.map((v) => `planned: ${dots(v.planTime, called(v, 60), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), v.id)}`)]; if (lines.length) out.push(part(d.day(day), lines, many > 14 ? 8 : 15)!); else empty.push(d.day(day));
     }
-    // The week that was asked about, not always this one. And with empty days ahead, what is nearly finished and could fill them.
-    const w = week(d, from > d.today ? from : d.today), this_ = w.day === weekStart(d.today), ahead = to >= d.today && empty.length > 0, ready = ahead ? d.ask("videos.list", { stage: "review", limit: 60 }).filter((v) => v.postState == null && !v.out && v.latest).sort((x, y) => Number(!!y.approved) - Number(!!x.approved) || x.openNotes - y.openNotes) : [];
+    // The week that was asked about, not always this one. And with empty days ahead, what is nearly finished and could fill them, without what is planned in these days already.
+    const w = week(d, from > d.today || to < d.today ? from : d.today), this_ = w.day === weekStart(d.today), ahead = to >= d.today && empty.length > 0, ready = ahead ? d.ask("videos.list", { stage: "review", limit: 60 }).filter((v) => v.postState == null && !v.out && v.latest && !r.plans.some((p) => p.id === v.id)).sort((x, y) => Number(!!y.approved) - Number(!!x.approved) || x.openNotes - y.openNotes) : [];
     const text = parts(`${line(d.space.name, 40)}, ${d.day(from)} to ${d.day(to)}. London time.`, ...out, empty.length ? `Nothing on: ${empty.join(", ")}` : null, part("Made, with no post yet (could fill an empty day):", ready.map((v) => dots(called(v, 60), v.approved ? `v${v.approved.n} approved` : `v${v.latest!.n} needs a yes`, v.planDate && `planned ${d.day(v.planDate)}`, v.openNotes > 0 && n(v.openNotes, "open note"), v.who && d.name(v.who), v.id)), 6), part("Drafts with no time yet:", r.loose.map((p) => postLine(d, p)), 10), part(`${this_ ? "This week" : "That week"} (${d.day(w.day)} to ${d.day(w.to)}), out or booked against the target:`, w.lines, 16), `The calendar: ${d.url("calendar")}`);
     return text.length <= MOST ? text : `${text.slice(0, MOST).replace(/\n[^\n]*$/, "")}\n\nThe rest is left out. Ask for fewer days.`;
   },
@@ -94,7 +95,7 @@ export const find = tool({
   },
 });
 export const whoIs = (d: Desk, s: string): string => (/^(me|i|myself)$/i.test(s.trim()) ? d.who.personId : s.trim());
-export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && line(p.platform, 20), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
+export const partnerLine = (d: Desk, p: T.Partner): string => dots(p.id, quote(p.name, 60), p.platform && (SITE_NAMES[p.platform] ?? line(p.platform, 20)), p.followers != null && `${short(p.followers)} followers`, p.state, p.who && `with ${d.name(p.who)}`, p.idea && quote(p.idea, 100), p.link && line(p.link, 120));
 type Acc = Desk["accounts"][number];
 const accountLine = (d: Desk, x: Acc): string => dots(x.id, place(x), line(d.groups.find((g) => g.id === x.groupId)?.name, 40), HOW_NAMES[x.how].toLowerCase(), x.state !== "ok" && x.how !== "hand" && (x.state === "lost" ? "needs connecting again" : "not connected yet"), x.followers != null && `${short(x.followers)} followers`, kindsSaid(x.target) && `wants ${kindsSaid(x.target)} a week, ${kindsSaid(x.thisWeek) ?? "nothing"} out this week`, x.lastPostAt && `last post ${d.ago(x.lastPostAt)}`);
 
