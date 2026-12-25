@@ -294,7 +294,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moments.length, moveOn]);
 
-  const sinceT = useRef(0), stuck = useRef(() => {});
+  const played = useRef({ s: 0, t: 0 }), stuck = useRef(() => {});
   stuck.current = startOver;
 
   // ── the frame: looked at, then dressed ──
@@ -309,8 +309,10 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     if (inJoy.current && !joy && settled.current && !choice.current && f.phase === "result") { inJoy.current = false; leave.current(); }
     else inJoy.current = joy;
     // a kick that is neither being taken nor over for 12 seconds OF THE MATCH (a ball stuck behind the goal; a slow phone is only slow): the same kick again
-    if (f.phase !== was || f.t < sinceT.current) sinceT.current = f.t;
-    if (f.phase !== "aim" && f.phase !== "contact" && !settled.current && viewRef.current.stage === "live" && f.t - sinceT.current > 12) { sinceT.current = f.t; stuck.current(); }
+    // (f.t is the clock on the wall: a frame counts for what the match itself moves on in it, a twentieth of a second at most)
+    const go = played.current, step = Math.max(0, Math.min(0.05, f.t - go.t));
+    go.t = f.t; go.s = f.phase === was ? go.s + step : 0;
+    if (f.phase !== "aim" && f.phase !== "contact" && !settled.current && viewRef.current.stage === "live" && go.s > 12) { go.s = 0; stuck.current(); }
     if (f.phase === was) return;
     setPhase(f.phase);
     if (f.phase === "flight") {
