@@ -34,6 +34,8 @@ export interface ClothOpts {
   /** 0..1: how much of a lamp's colour the cloth leaves out (a camera's white balance). A warm room turned a grey
    *  hoodie khaki and white trainers beige; the house and garden use 0.6. 0 (cut scenes): the light as it is. */
   whiteBalance?: number;
+  /** A kit's whole back in one picture (signing3dTextures.ts drawShirtBack), in place of the plain number. */
+  back?: THREE.Texture | null;
 }
 
 const CACHE = new Map<string, Built & { names: string[] }>();
@@ -71,7 +73,7 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   }
   const slots = OUTFITS[kind].slots(u, variant, T.Color, p.meta);
   if (opts.colours) recolour(T, slots, built.names, kind, opts.colours);
-  const mat = clothMaterial(T, slots, decalsFor(T, kind, u, p.meta, slots), opts.whiteBalance ?? 0);
+  const mat = clothMaterial(T, slots, decalsFor(T, kind, u, p.meta, slots, opts.back), opts.whiteBalance ?? 0);
   const cloth = new T.SkinnedMesh(built.cloth, mat);
   cloth.name = "Cloth"; cloth.frustumCulled = false; cloth.castShadow = p.body.castShadow;
   const ink = new T.SkinnedMesh(built.ink, people3dOutline(T, 0.0055 * 1.3));
@@ -188,7 +190,7 @@ function detail(T: Three, key: string, w: number, h: number, draw: (x: CanvasRen
 }
 const hex = (c: THREE.Color, k = 1) => `#${c.clone().multiplyScalar(k).convertLinearToSRGB().getHexString()}`;
 
-function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[]): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
+function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[], back?: THREE.Texture | null): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const sh = meta.joints.LeftArm, chestY = sh[1] - 0.09, hipsY = meta.joints.Hips[1];
   const collarY = (meta.kit as { collarY?: number }).collarY ?? meta.joints.neck[1] - 0.03, hem = hipsY - 0.025;
   const out: Decal[] = [];
@@ -204,7 +206,8 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
   };
   if (kind === "kit" || kind === "gym") {
     out.push({ tex: crest, slot: 0, at: [0.085, chestY], size: [0.075, 0.075] });
-    if (u.uNumOn?.value && u.uNum?.value) out.push({ tex: u.uNum.value, slot: 0, at: [0, chestY - 0.04], size: [0.24, 0.24], back: true });
+    if (back) out.push({ tex: back, slot: 0, at: [0, chestY - 0.055], size: [0.335, 0.335], back: true });
+    else if (u.uNumOn?.value && u.uNum?.value) out.push({ tex: u.uNum.value, slot: 0, at: [0, chestY - 0.04], size: [0.24, 0.24], back: true });
     // the gym's trainers: a tongue and crossed laces down the instep of each (the shoes are the last slot)
     if (kind === "gym") {
       const si = slots.length - 1, fx = Math.abs(meta.joints.LeftFoot?.[0] ?? 0.1), top = meta.kit.bootY + 0.004;

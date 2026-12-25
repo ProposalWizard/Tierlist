@@ -89,6 +89,9 @@ export interface CrowdLookIn {
   /** Photographed only from behind: the shirt the coat's colour (a white shirt's edges, at a card's few
    *  pixels, speckle through the coat's back). */
   rear?: boolean;
+  /** Fans the camera comes close to: the club's shirt as a plain top (never a collar and tie), some in its second
+   *  colour, some in their own coat, a scarf on a few. */
+  plain?: boolean;
 }
 
 /** 0..1 from an id and a word (the same id, the same answer). */
@@ -108,7 +111,11 @@ function manLook(i: CrowdLookIn) {
   }
   const dress = { ...L.dress };
   const r = u01(i.id, "crowd-dress");
-  if (i.dress === "fan" && i.group) {
+  if (i.dress === "fan" && i.group && i.plain) {
+    const own = dress.suit?.coat ?? "#22314f", top = r < 0.74 ? i.group.shirt : r < 0.83 ? i.group.trim : own;
+    dress.suit = { ...(dress.suit ?? {}), coat: top, shirt: top, tie: top, trousers: dress.suit?.trousers ?? "#22314f", shoes: dress.suit?.shoes ?? "#f2f2ef" };
+    if (u01(i.id, "crowd-scarf") < 0.36) dress.accessories = [...(dress.accessories ?? []), { slot: "neck", color: top === i.group.shirt ? i.group.trim : i.group.shirt }];
+  } else if (i.dress === "fan" && i.group) {
     // most fans in the shirt (the replica top over jeans), some in their own coat
     if (r < 0.82) dress.suit = { ...(dress.suit ?? {}), coat: i.group.shirt, shirt: i.group.trim, tie: i.group.shirt, trousers: dress.suit?.trousers ?? "#22314f", shoes: dress.suit?.shoes ?? "#f2f2ef" };
   } else if (i.dress === "smart") {

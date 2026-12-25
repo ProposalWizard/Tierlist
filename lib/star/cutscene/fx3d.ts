@@ -133,7 +133,7 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
         const x = U.mist[m0]; x.visible = true;
         x.position.set(A.p[0] + s.side * half * c + (vx * 0.55 + sideV * c) * age, 0.05 + 0.5 * k * (0.5 + s.up), A.p[2] - s.side * half * sn + (vz * 0.55 - sideV * sn) * age);
         const w = 0.16 + 0.55 * k; x.scale.set(w, w * 0.8, 1);
-        x.material.opacity = 0.2 * a.amount * (1 - k) * (1 - 0.6 * te / Math.max(per, 0.01));
+        x.material.opacity = 0.42 * a.amount * (1 - k) * (1 - 0.6 * te / Math.max(per, 0.01));
       }
       // the two marks on the grass, as far as he has gone
       if (travels) {

@@ -66,6 +66,8 @@ export interface ActorLook {
   /** What he wears over or instead of the kit. */
   outfit?: "kit" | "tracksuit" | "suit" | "casual" | "keeper" | "training-bib";
   number?: number | null;
+  /** The back of the shirt is in the picture: his surname over a full-size number (cloth shirts; default the plain number). */
+  back?: boolean;
   accessories?: { slot: string; color: string; color2?: string; stripes?: string[] }[];
   /** A fitted face picture (faceFit.ts): passed straight to the people layer. */
   face?: unknown;

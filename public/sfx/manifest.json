@@ -975,6 +975,22 @@
       "kb": 22.5,
       "purpose": "Cut scenes: a spoken line (Honestly? I've dreamt about this since I was six.)",
       "prompt": "(Kokoro bm_daniel, speed 0.95) Honestly? I've dreamt about this since I was six. — scripts/cutscene/voice.py"
+    },
+    {
+      "name": "cut-turf-slide",
+      "file": "/sfx/cut-turf-slide.mp3",
+      "duration": 1.93,
+      "kb": 15.3,
+      "purpose": "Goal celebrations: a slide on the knees over wet grass",
+      "prompt": "Made in code: scripts/sfx/cutscene_cues.py (own work, CC0)."
+    },
+    {
+      "name": "cut-turf-land",
+      "file": "/sfx/cut-turf-land.mp3",
+      "duration": 0.6,
+      "kb": 4.9,
+      "purpose": "Goal celebrations: both boots landing on the grass",
+      "prompt": "Made in code: scripts/sfx/cutscene_cues.py (own work, CC0)."
     }
   ]
 }

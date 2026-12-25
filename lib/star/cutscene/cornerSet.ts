@@ -161,7 +161,7 @@ export function buildCornerSet(T: any, kit: StyleKit, tier: Quality3d, o: SetOpt
     for (const [list, group, mood, n] of [[mine, ours, "cheer", near], [other, theirs, "idle", 0]] as const) {
       if (!list.length || dead) continue;
       const crowd = await buildCrowd(T, o.renderer, {
-        seed: o.seed + (mood === "idle" ? 5 : 0), tier, spots: list, groups: [group], dress: "fan", focus: [fx, 1.4, fz], near: n, nearMenOnly: true, light, tint, mood,
+        seed: o.seed + (mood === "idle" ? 5 : 0), tier, spots: list, groups: [group], dress: "fan", focus: [fx, 1.4, fz], near: n, nearMenOnly: true, plainTops: true, light, tint, mood,
         nearCut: 1.5,
       });
       if (dead) { crowd.dispose(); return; }

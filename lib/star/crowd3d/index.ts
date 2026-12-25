@@ -75,6 +75,8 @@ export interface CrowdOptions {
   /** Far stands: the real people are men only, without a separate hair piece (one draw each; a woman is three:
    *  body, clothes, hair). The cards still show women and kids. */
   nearMenOnly?: boolean;
+  /** Fans in plain club tops, some with a scarf (people.ts CrowdLookIn.plain): a stand the camera comes close to. */
+  plainTops?: boolean;
 }
 
 export interface CrowdStats {
@@ -135,7 +137,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   const SK = SKm.default ?? SKm;
   const loader = await withMeshopt(new GLTFLoader());
   const groupOf = (s: CrowdSpot) => (groups.length === 1 ? 0 : Math.min(groups.length - 1, s.group ?? 0));
-  const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g], heads, women: B.women });
+  const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g], heads, women: B.women, plain: o.plainTops });
   // the looks to photograph: per group, its share of men, women and kids
   const variantIns: CrowdLookIn[][] = groups.map((_, g) => variantKinds(o.seed, g, share[g], mix, o.dress).map((k, v) => ({ ...lookIn(`crowd-${o.seed}-g${g}v${v}`, k, g), rear: o.side === "rear" })));
   const nearIns = nearIdx.map((i) => ({ ...lookIn(members[i].id, o.nearMenOnly ? "man" : members[i].kind, groupOf(o.spots[i])), noHair: !!o.nearMenOnly }));

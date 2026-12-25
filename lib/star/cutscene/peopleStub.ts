@@ -27,7 +27,8 @@ import { addClips, loadAnims3d, loadClipFile } from "../three3d/footballAnims";
 import { addPerformance } from "../three3d/performanceFit";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "../signing3dRig";
 import { basisTurn } from "./hold";
-import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
+import { newNumberCanvas, drawShirtBack, drawShirtNumber } from "../signing3dTextures";
+import { toonYou } from "../style3d/toon/bodies";
 import { addToonFace, toonFaceFor, type ToonFaceRig } from "../style3d/toon/face";
 import { applyToonFaceId } from "../style3d/toon/faceIdApply";
 import { wearToonHair, type ToonHairOn } from "../style3d/toon/hair";
@@ -140,10 +141,10 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const kind = clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id);
+        if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec) });
         applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
-      } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id); }
+      } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec) }); }
       const actor = new StubActor(T, spec.id, p);
       // the face that moves (a Style A head with measured spots; anything else stays as painted)
       actor.face = addToonFace(T, p);
@@ -175,6 +176,20 @@ function clothKindFor(spec: ActorSpec, out: string): ClothKind | null {
   if (out === "tracksuit") return "tracksuit";
   if (out === "kit" || out === "keeper") return "kit";
   return null;
+}
+
+/** The back of a shirt the camera follows (ActorLook.back): his surname over a full-size number, in the trim, or in
+ *  white or navy on a shirt the trim would not be read on. Null: the plain number, as every other scene has it. */
+function shirtBack(T: Three, p: Person3D, spec: ActorSpec): THREE.Texture | null {
+  const L = spec.look, u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!L.back || L.number == null || typeof document === "undefined") return null;
+  const shirt = u.uShirt?.value as THREE.Color | undefined, trim = u.uTrim?.value as THREE.Color | undefined;
+  const lum = (k?: THREE.Color) => (k ? 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b : 0), ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const ls = lum(shirt), ink = trim && ratio(lum(trim), ls) >= 2.6 ? `#${trim.getHexString()}` : ls > 0.32 ? "#101828" : "#ffffff";
+  const c = document.createElement("canvas"); c.width = c.height = 512;
+  drawShirtBack(c, spec.role === "you" || spec.id === "you" ? toonYou().name : null, L.number, ink);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+  return t;
 }
 
 /** A people preset's clothes (presets.ts `dress`), plus the scene's kit and shirt number. */

@@ -20,7 +20,7 @@ function play(P: Performance): { cast: CastMember[]; tracks: Track[] } {
   let far = 0;
   for (const [id, m] of Object.entries(P.men)) {
     // a man who comes in later waits far up the pitch, out of every shot
-    cast.push({ id, role: id === "you" ? "you" : "teammate", mark: m.at > 0 ? [-30 - 2 * far++, 0, 80] : [m.p[0][0], 0, m.p[0][1]], face: m.p[0][2] });
+    cast.push({ id, role: id === "you" ? "you" : "teammate", look: { back: true }, mark: m.at > 0 ? [-30 - 2 * far++, 0, 80] : [m.p[0][0], 0, m.p[0][1]], face: m.p[0][2] });
     tracks.push({ type: "clip", at: m.at, actor: id, clip: m.clip, raw: true, blendIn: 0 });
     tracks.push({ type: "travel", at: m.at, actor: id, dur: P.dur - m.at, fps: m.fps, p: m.p });
   }
@@ -33,6 +33,7 @@ const faces = (actor: string, end: number, list: [number, Expression, number?][]
 /** A hand's shapes through the scene, the same way. */
 const hands = (actor: string, hand: "L" | "R" | "both", end: number, list: [number, HandPose][]): Track[] =>
   list.map(([at, pose], i) => ({ type: "hand", at, actor, hand, pose, dur: (list[i + 1]?.[0] ?? end) - at + 0.1, blendIn: 0.14 }));
+const sounds = (list: [number, string, number][]): Track[] => list.map(([at, cue, volume]) => ({ type: "sound", at, dur: 0, cue, volume }));
 /** One operator, from `at` to `to`. */
 const shot = (name: string, at: number, to: number, rail: CameraRail): Track =>
   ({ type: "camera", at, dur: to - at, cut: "cut", name, shot: { preset: "full", subject: { actor: "you" }, rail } });
@@ -61,11 +62,11 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
           keys: [
             { t: 0, pos: [0.98, 0.27, 4.6], look: [0, 1.2, 0], lens: 70 },
             { t: 0.9, pos: [0.94, 0.28, 4.54], look: [0, 1.14, 0], lens: 69 },
-            { t: m.stop - m.hit, pos: [0.86, 0.32, 4.44], look: [0, 1.06, 0], lens: 64 },
-            { t: m.stop + 0.7 - m.hit, pos: [0.76, 0.36, 4.34], look: [0, 1.02, 0], lens: 66 },
-            { t: m.stop1 - 0.1 - m.hit, pos: [0.7, 0.42, 4.36], look: [-0.08, 1.04, 0.03], lens: 52 },
-            { t: m.land2 - m.hit, pos: [0.62, 0.52, 4.5], look: [-0.1, 1.12, 0.02], lens: 48 },
-            { t: dur - m.hit, pos: [0.32, 0.64, 4.52], look: [-0.15, 1.12, 0.02], lens: 48 },
+            { t: m.stop - m.hit, pos: [0.86, 0.32, 4.44], look: [0, 1.14, 0], lens: 65 },
+            { t: m.stop + 0.7 - m.hit, pos: [0.76, 0.36, 4.34], look: [0, 1.12, 0], lens: 68 },
+            { t: m.stop1 - 0.1 - m.hit, pos: [0.7, 0.42, 4.36], look: [-0.08, 1.16, 0.03], lens: 53 },
+            { t: m.land2 - m.hit, pos: [0.62, 0.52, 4.5], look: [-0.1, 1.25, 0.02], lens: 49 },
+            { t: dur - m.hit, pos: [0.32, 0.64, 4.46], look: [-0.15, 1.25, 0.02], lens: 50 },
           ],
           kicks: [[0.02, 0.014], [m.stop + 0.44 - m.hit, 0.007], [m.stop1 - m.hit, 0.006]],
         }),
@@ -84,6 +85,7 @@ const SCENES: Record<CelebrationId, { data: Performance; beats: Beats }> = {
         ...hands("mate3", "both", dur, [[0, "relax"], [4.3, "spread"]]),
         { type: "fx", fx: "turf", at: m.hit, dur: m.stop - m.hit, around: { actor: "you", local: [0, 0, 0.2] }, width: 0.26 },
         { type: "fx", fx: "turf", at: m.hit1, dur: m.stop1 - m.hit1, around: { actor: "mate1", local: [0, 0, 0.2] }, width: 0.26, amount: 0.6 },
+        ...sounds([[0.01, "crowd-roar", 0.85], [m.hit, "turf-slide", 0.9], [m.stop + 0.3, "crowd-roar", 1], [m.hit1, "turf-slide", 0.35], [m.cheer - 1.1, "fans-chant", 0.8]]),
       ],
     },
   },
