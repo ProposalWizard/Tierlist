@@ -56,7 +56,7 @@ await page.evaluate(() => { const g = window.club, o = g.test.club.obstacles.fin
 await press(".cb-side:nth-child(2)"); await wait(250); await snap("14-goals"); await page.locator(".cb-shade").tap({ position: { x: 100, y: 60 } }); assert.equal((await S()).sheet, null);
 // Away for eight hours, and after a reload.
 await page.evaluate(() => window.club.put?.call); const money = await S(); await jump(8 * 3600); await wait(500); assert((await S()).away); await snap("15-away"); await press(".cb-away .cb-go"); await wait(1500); s = await S(); assert(s.cash > money.cash); await snap("16-collected"); ok("eight hours away, then collect it all");
-const kept = await S(); await page.reload(); await page.waitForFunction(() => window.club?.get().up); s = await S(); assert.equal(s.kinds.length, kept.kinds.length); assert(s.cash >= kept.cash); ok("still there after closing the page");
+const kept = await S(); await page.reload(); await page.waitForFunction(() => window.club?.get().up); s = await S(); assert.equal(s.kinds.length, kept.kinds.length); assert(s.cash >= kept.cash); await wait(500); assert((await page.evaluate(() => window.club.test.view.stats().draws)) > 25, "the land came back empty"); await snap("16b-back"); ok("still there after closing the page");
 // Text sizes, contrast and speed.
 const small = await page.evaluate(() => [...document.querySelectorAll(".cb *")].filter((e) => e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 14).map((e) => e.textContent)); assert.deepEqual(small, []);
 console.log("    picture:", JSON.stringify(await page.evaluate(() => window.club.test.view.stats())));
