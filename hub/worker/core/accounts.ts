@@ -25,7 +25,7 @@ export function accountViews(c: Ctx, as: T.Account[]): AccountView[] {
   const week = c.db.all<{ accountId: string; kind: (typeof KINDS)[number]; n: number }>("SELECT accountId, kind, count(*) n FROM published WHERE at>=? AND goneAt IS NULL GROUP BY accountId, kind", from);
   const last = new Map(c.db.all<{ accountId: string; at: number }>("SELECT accountId, max(at) at FROM published WHERE goneAt IS NULL GROUP BY accountId").map((r) => [r.accountId, r.at]));
   const fol = new Map(c.db.all<{ accountId: string; followers: number }>("SELECT d.accountId, d.followers FROM days d JOIN (SELECT accountId, max(day) day FROM days WHERE followers IS NOT NULL GROUP BY accountId) m ON m.accountId=d.accountId AND m.day=d.day").map((r) => [r.accountId, r.followers]));
-  return as.map((a) => ({ ...a, picture: urlOf(c, pics.get(a.pictureId ?? "")) ?? null, lastPostAt: last.get(a.id) ?? null, followers: fol.get(a.id) ?? null, thisWeek: Object.fromEntries(week.filter((w) => w.accountId === a.id).map((w) => [w.kind, w.n])) }));
+  return as.map((a) => ({ ...a, /** Its own picture there, fresh from every reading. */ picture: urlOf(c, pics.get(a.pictureId ?? "")) ?? a.pictureUrl, lastPostAt: last.get(a.id) ?? null, followers: fol.get(a.id) ?? null, thisWeek: Object.fromEntries(week.filter((w) => w.accountId === a.id).map((w) => [w.kind, w.n])) }));
 }
 
 export const accountRules = {
@@ -72,10 +72,13 @@ export const accountRules = {
   "account.joined": action(z.object({ id: zId.optional(), groupId: zId.optional(), platform: z.enum(PLATFORMS), how: z.enum(["own", "service"]), externalId: z.string().min(1).max(200), name: z.string().min(1).max(200), handle: z.string().max(200).nullable().optional(), url: z.string().max(500).nullable().optional(), pictureUrl: z.string().max(2000).nullable().optional(), can: z.record(z.string(), z.unknown()).optional(), personId: zId, sealed: z.string().max(20_000), endsAt: z.number().nullable().optional() }).strict(), { hub: true }, (c, a) => {
     const same = c.t.accounts.first("platform=? AND externalId=?", a.platform, a.externalId), asked = a.id ? c.t.accounts.get(a.id) : null;
     if (asked?.externalId && asked.externalId !== a.externalId) throw oops("clash", `You signed in to ${a.name}, but this card is for ${asked.name}. Sign in to ${asked.name} instead, or add ${a.name} as a new account.`);
+    // The browser was still signed in to another account of ours. Folding the two cards together would point this one's prepared posts at it.
+    if (same && asked && same.id !== asked.id && !same.archivedAt) throw oops("clash", `You signed in to ${same.name}, and that one is connected already. Sign in to the other one on ${PLATFORM[a.platform].name} first, then connect ${asked.name} again.`);
     const to = same ?? (asked && asked.platform === a.platform ? asked : null);
     const facts = { how: a.how, externalId: a.externalId, handle: a.handle ?? null, url: a.url ?? null, pictureUrl: a.pictureUrl ?? null, state: "ok" as const, can: a.can ?? null, connectedBy: a.personId, connectedAt: c.now };
     const row = to ? c.t.accounts.patch(to.id, facts) : c.t.accounts.insert({ id: newId("a"), groupId: group(c, a.groupId).id, platform: a.platform, name: a.name, pictureId: null, stateNote: null, target: null, times: null, words: null, sort: nextSort(c, "accounts"), by: a.personId, at: c.now, syncedAt: null, syncNote: null, archivedAt: null, ...facts });
     c.db.run("UPDATE accounts SET stateNote=NULL, archivedAt=NULL WHERE id=?", row.id); home(c, row);
+    // The same account came back from being put away: it keeps its own card with its results, and takes over what waited on the new one.
     if (same && asked && asked.id !== same.id && !asked.externalId) { c.db.run("UPDATE OR IGNORE targets SET accountId=? WHERE accountId=?", same.id, asked.id); c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", c.now, asked.id); }
     c.db.run("INSERT INTO secrets (name,sealed,hint,by,at,endsAt) VALUES (?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, by=excluded.by, at=excluded.at, endsAt=excluded.endsAt", `account:${row.id}`, a.sealed, null, a.personId, c.now, a.endsAt ?? null);
     c.dropJob("account.bye", row.id); wakeTargets(c, row.id); c.job("account.sync", row.id); c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name}) connected` }); c.touch("accounts", "posts"); return c.t.accounts.get(row.id)!;
@@ -95,5 +98,5 @@ export const accountRules = {
     if (looks) c.setMeta("service.heard", [a.message, ...seen].slice(0, 60)); return { looks };
   }),
 
-  "accounts.list": query(["accounts", "results"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => ({ groups: c.t.groups.where("1=1 ORDER BY sort"), accounts: accountViews(c, c.t.accounts.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY sort`)) })),
+  "accounts.list": query(["accounts", "results", "numbers"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => ({ groups: c.t.groups.where("1=1 ORDER BY sort"), accounts: accountViews(c, c.t.accounts.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY sort`)) })),
 };

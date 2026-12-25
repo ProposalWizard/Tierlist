@@ -93,7 +93,7 @@ describe("messages out", () => {
 
 /* ------------------------------------------------ the address book */
 const PW = "purple lemon train";
-const memory = (): Db => { const d = new DatabaseSync(":memory:"); let deep = 0; return { all: (s, ...a) => d.prepare(s).all(...(a as never[])) as never, run: (s, ...a) => { d.prepare(s).run(...(a as never[])); }, tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}; RELEASE ${n}`); throw e; } finally { deep--; } } }; };
+const memory = (): Db => { const d = new DatabaseSync(":memory:"); let deep = 0; return { all: (s, ...a) => d.prepare(s).all(...(a as never[])) as never, each: (s, row, ...a) => { for (const r of d.prepare(s).iterate(...(a as never[]))) row(r as never); }, run: (s, ...a) => { d.prepare(s).run(...(a as never[])); }, tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}; RELEASE ${n}`); throw e; } finally { deep--; } } }; };
 describe("people and profiles", () => {
   let b: Book, now: number, kib: string, own: string, ids: Record<string, string>, T: Record<string, string>;
   /** The same steps the live address book takes: count first, then all or nothing. */

@@ -2,7 +2,7 @@
 import { around, boardText, layOut, mergeWords, NOTE_COLOURS, noteHeight, noteWidth, numbered, type Found, type Names } from "../../shared/board";
 import { SITE_NAMES } from "../../shared/link";
 import type * as T from "../../shared/types";
-import { action, newId, oops, query, readArgs, z, zId, zText, type Ctx } from "./kit";
+import { action, has, newId, oops, query, readArgs, z, zId, zText, type Ctx } from "./kit";
 import { findVideo } from "./videos";
 import { each, urlOf } from "./views";
 
@@ -11,7 +11,7 @@ const live = (c: Ctx, id: string) => c.t.boardItems.where("boardId=? AND goneAt 
 const ofVideo = (c: Ctx, videoId: string) => c.t.boards.first("videoId=? AND archivedAt IS NULL ORDER BY at", videoId);
 function open(c: Ctx, videoId: string): T.Board {
   const v = findVideo(c, videoId), b = ofVideo(c, v.id); if (b) return b;
-  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: c.who.personId, at: c.now, changedAt: c.now, archivedAt: null });
+  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null });
 }
 const MOST = 3000, n = z.number().finite().min(-1e6).max(1e6), side = z.number().finite().min(0).max(1e5);
 /** What each kind of thing carries (BoardData in shared/board.ts). Nonsense would lie on the whiteboard for everybody, so it is turned away here. null takes a field off. */
@@ -89,10 +89,21 @@ function namesOf(c: Ctx, items: T.BoardItem[]): Names {
 }
 const zWhich = { boardId: zId.optional(), /** The whiteboard of this video. */ videoId: zId.optional() };
 
+/** The words round what was looked for, on one line. */
+const near = (w: string, q: string) => { const s = w.replace(/\s+/g, " ").trim(), at = Math.max(0, s.toLowerCase().indexOf(q)), from = at > 40 ? Math.min(at, s.indexOf(" ", at - 40) + 1 || at) : 0, to = from + 140; return (from ? "… " : "") + (to < s.length ? `${s.slice(from, to).replace(/\s\S*$/, "")} …` : s.slice(from)); };
+/** For the search box of the whole site: whiteboards with this in their name or in the words on them. `thing` is the highest one that says it, `words` what it says. One or two letters are in nearly every note, so those look at names only. */
+export function boardsWith(c: Ctx, q: string): { id: string; title: string; videoId: string | null; code: string | null; thing: string | null; words: string | null }[] {
+  const on = ["text", "title", "found.title"].map((k) => `json_extract(i.data,'$.${k}')`), deep = q.length > 2;
+  return c.db.all<{ id: string; title: string; videoId: string | null; code: string | null; y: number | null; thing: string | null; data: string | null }>(`SELECT b.id, coalesce(v.title, b.title) title, b.videoId, v.code, ${deep ? "min(i.y) y, i.id thing, i.data" : "NULL y, NULL thing, NULL data"} FROM boards b LEFT JOIN videos v ON v.id=b.videoId ${deep ? `LEFT JOIN boardItems i ON i.boardId=b.id AND i.goneAt IS NULL AND ${has(...on)}` : ""}
+    WHERE b.archivedAt IS NULL AND v.archivedAt IS NULL AND ((b.videoId IS NULL AND ${has("b.title")})${deep ? " OR i.id IS NOT NULL" : ""}) GROUP BY b.id ORDER BY b.changedAt DESC LIMIT 8`, ...(deep ? on.map(() => q) : []), q).map(({ data, y: _, ...b }) => {
+    const d = data ? JSON.parse(data) as { text?: string; title?: string; found?: Found } : null; return { ...b, words: d ? near([d.text, d.title, d.found?.title].find((x) => x?.toLowerCase().includes(q)) ?? "", q) : null };
+  });
+}
+
 export const boardRules = {
   /** Opens a video's whiteboard, making it the first time. */
   "board.open": action(z.object({ videoId: zId }).strict(), {}, (c, a) => open(c, a.videoId)),
-  "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, at: c.now, changedAt: c.now, archivedAt: null }); }),
+  "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null }); }),
   "board.rename": action(z.object({ id: zId, title: zText(120) }).strict(), {}, (c, a) => { board(c, a.id); c.touch("boards"); return c.t.boards.patch(a.id, { title: a.title, changedAt: c.now }); }),
   "board.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { board(c, a.id); c.db.run("UPDATE boards SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("boards"); return { ok: true }; }),
   /** Adds things and changes things. A thing with an id that exists is changed (and comes back if it was taken off), everything else is new. A key in `data` sent as null is cleared. */

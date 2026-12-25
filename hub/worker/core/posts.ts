@@ -8,13 +8,13 @@ import { stops } from "../../shared/checks";
 import { alike, cantSet, fullOptions, TOO_LATE, usualOf } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, type Words } from "../../shared/words";
-import { niceWhen } from "../../shared/time";
+import { midWhen, niceWhen } from "../../shared/time";
 import { idFromLink } from "../../shared/link";
 import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
 import { findVideo, label, pushStage, setStage, zKind } from "./videos";
 import { markOf, printOf } from "./print";
-import { postViews, there, videoCards } from "./views";
+import { elsewhere, postViews, there, videoCards } from "./views";
 import { typedNumbers } from "./readings";
 import { firstWords, onlyDifferent, ownWords, saveOwn, wordsFor, zOptions } from "./words";
 
@@ -178,7 +178,7 @@ export function sameAsLogged(c: Ctx, row: T.Published): T.Published {
 /** The link of a post that was logged without one, so its numbers can be read from now on. */
 export function giveLink(c: Ctx, p: T.Published, link: string): T.Published {
   const ext = idFromLink(link), was = c.t.published.first("accountId=? AND id<>? AND (link=? OR externalId=?)", p.accountId, p.id, link, ext ?? "-");
-  if (was) { if ((was.videoId && was.videoId !== p.videoId) || Math.abs(was.at - p.at) >= SAME) throw oops("clash", `That link belongs to another post: "${was.title}", ${niceWhen(was.at, c.tz, c.now)}.`); return becomeOne(c, c.t.published.patch(was.id, { link: was.link ?? link, externalId: was.externalId ?? ext }), p); }
+  if (was) { if ((was.videoId && was.videoId !== p.videoId) || Math.abs(was.at - p.at) >= SAME) throw oops("clash", `That link belongs to another post: "${was.title}", ${midWhen(was.at, c.tz, c.now)}.`); return becomeOne(c, c.t.published.patch(was.id, { link: was.link ?? link, externalId: was.externalId ?? ext }), p); }
   if (p.targetId) c.t.targets.patch(p.targetId, { link, ...(ext ? { externalId: ext } : {}) }); c.touch("posts", "results"); return c.t.published.patch(p.id, { link, ...(ext ? { externalId: ext } : {}) });
 }
 export function targetFailed(c: Ctx, t: T.Target, error: string) {
@@ -210,7 +210,7 @@ function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
 }
 const freshStart = (c: Ctx, t: T.Target) => { c.t.targets.patch(t.id, { state: t.step ? "preparing" : "waiting", tries: 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); };
 /** Since these failed, the video may have gone there through another post. Then trying again would put it there twice. */
-function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { if (!p.repeatOk) for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
+function notTwice(c: Ctx, p: T.Post, ts: T.Target[]) { const e = p.repeatOk ? null : elsewhere(c, p); if (e) for (const t of ts) { const why = there(c, p, t, c.t.accounts.get(t.accountId)!.name, e); if (why) throw oops("no", `${why} Leave it out here, or make a new post if you want it there twice.`); } }
 /** Failed accounts go again at another time. If others in the post are out already, these move to a post of their own, so what happened stays true. */
 function goAgain(c: Ctx, p: T.Post, ts: T.Target[], at: number): T.Post {
   const out = targetsOf(c, p.id).some((x) => x.state !== "cancelled" && x.state !== "failed" && !ts.some((t) => t.id === x.id)); let q = p;
@@ -278,7 +278,7 @@ export const postRules = {
     const stood = p.state === "draft" || yesStands(c, p); if (p.state === "failed" || p.state === "sending") { for (const t of ts) if (t.state === "failed" || t.state === "hand") freshStart(c, t); c.t.posts.patch(p.id, { state: "approved" }); }
     for (const t of ts) lookAgain(c, t);
     c.db.run("UPDATE posts SET at=? WHERE id=?", at, p.id);
-    c.event("post_moved", { videoId: v.id, postId: p.id, text: `${label(v)} to ${at ? niceWhen(at, c.tz, c.now) : "no time yet"}` });
+    c.event("post_moved", { videoId: v.id, postId: p.id, text: `${label(v)} to ${at ? midWhen(at, c.tz, c.now) : "no time yet"}` });
     if (at != null) c.job("post.missed", p.id, at + 60_000); else c.dropJob("post.missed", p.id);
     if (stood) changed(c, p.id, "the time changed"); else sendBack(c, c.t.posts.patch(p.id, { changedAt: c.now }), "it was changed after the yes"); return view(c, p.id);
   }),
@@ -362,21 +362,25 @@ export const postRules = {
   "cover.clear": action(z.object({ videoId: zId }).strict(), {}, (c, a) => { const v = findVideo(c, a.videoId); if (v.coverId) { c.t.videos.patch(v.id, { coverId: null, changedAt: c.now }); coverChanged(c, v.id, c.who); c.touch("videos"); } return { ok: true }; }),
 
   /** What needs a person, and what is about to happen. */
-  today: query(["posts", "videos", "notes", "accounts", "asks", "results"], z.object({}).strict(), (c) => {
+  today: query(["posts", "videos", "notes", "accounts", "asks", "results", "numbers"], z.object({}).strict(), (c) => {
     const start = c.moment(c.today, "00:00"), end = start + 86_400_000 + 7_200_000, inDay = (ms: number | null) => ms != null && c.day(ms) === c.today;
     const drafts = postViews(c, c.t.posts.where("state='draft' ORDER BY coalesce(at, 9e15) LIMIT 60")), live = postViews(c, c.t.posts.where("state IN ('approved','sending') ORDER BY at LIMIT 80")), bad = postViews(c, c.t.posts.where("state IN ('failed','part') AND changedAt>? ORDER BY changedAt DESC LIMIT 20", c.now - 7 * 86_400_000));
     const out = c.t.published.where("at>=? AND at<? AND goneAt IS NULL ORDER BY at", start, end).filter((p) => inDay(p.at));
-    const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id));
+    const pract = new Set(c.t.accounts.where("platform='practice'").map((a) => a.id)), nothingToday = !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice"));
     return {
       needYes: drafts, failed: [...bad, ...live].filter((p) => p.targets.some((t) => t.state === "failed")), byHand: live.filter((p) => p.targets.some((t) => t.state === "hand")), next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
       // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
-      toReview: videoCards(c, c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")),
-      outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday: !out.some((p) => !pract.has(p.accountId)) && !live.some((p) => inDay(p.at) && p.targets.some((t) => t.account.platform !== "practice")),
+      toReview: videoCards(c, [...c.t.videos.where("archivedAt IS NULL AND stage IN ('review','scheduled','posted') AND latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId AND (stage<>'posted' OR (SELECT at FROM versions WHERE id=latestVersionId)>stageAt) ORDER BY changedAt DESC LIMIT 40")].sort(dueFirst)),
+      outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday, /** What was meant for today while nothing is booked: nobody would hear otherwise that it is not going out. */
+      planned: nothingToday ? videoCards(c, c.t.videos.where("archivedAt IS NULL AND planDate=? AND stage<>'posted' AND id NOT IN (SELECT videoId FROM posts WHERE state='draft' AND at IS NOT NULL) ORDER BY coalesce(planTime,'99') LIMIT 20", c.today)) : [],
       /** 0.72 once 72% of the day's free allowance is gone. Null while there is plenty. */ allowance: spent(c),
       waitingForClaude: c.count("SELECT count(*) n FROM asks WHERE state IN ('waiting','taken')"), lost: c.t.accounts.where("state='lost' AND archivedAt IS NULL").map((a) => ({ id: a.id, name: a.name, note: a.stateNote })),
     };
   }),
 };
+
+/** What is due first stands first, and what is out already comes last. */
+const dueFirst = (a: T.Video, b: T.Video) => Number(a.stage === "posted") - Number(b.stage === "posted") || (a.planDate ?? "9999").localeCompare(b.planDate ?? "9999") || (a.planTime ?? "99").localeCompare(b.planTime ?? "99") || b.changedAt - a.changedAt || a.num - b.num;
 
 /** Used by the clock: a draft whose time came and went. */
 export function postMissed(c: Ctx, id: string) { const p = c.t.posts.get(id); if (!p || p.state !== "draft" || p.at == null || p.at > c.now) return; const v = c.t.videos.get(p.videoId)!; c.event("post_missed", { videoId: v.id, postId: p.id, text: `${label(v)}: nobody said yes in time` }); c.touch("posts"); }

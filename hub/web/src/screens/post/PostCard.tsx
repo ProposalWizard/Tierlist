@@ -15,7 +15,7 @@ import { usePostAct } from "./acts";
 import { ByHand } from "./ByHand";
 import { Cover } from "./Cover";
 import css from "./post.module.css";
-import { canMove, canSayYes, sayPost, sayTarget } from "./say";
+import { canMove, canSayYes, maybeOut, sayPost, sayTarget } from "./say";
 import { useNow } from "./typing";
 import { AccountsWindow, MoveWindow, PostedWindow, WordsWindow } from "./Windows";
 
@@ -37,7 +37,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
         <div><h2 tabIndex={-1}>{p.at ? when.at(p.at) : "No time yet"}</h2><p><b className={css[said.tone]}>{said.word}</b><span className="dim"> · Version {p.version.n}{yes && ` · ${yes}`}</span></p></div>
         {may.edit && live && (
           <div className="row">
-            {failed.length > 1 && mayRetry && <Button go icon={RotateCw} busy={retry.busy} onClick={() => again(failed[0]!, true)}>Try all {failed.length} again</Button>}
+            {failed.length > 1 && mayRetry && <Button go={!failed.some(maybeOut)} icon={RotateCw} busy={retry.busy} onClick={() => again(failed[0]!, true)}>Try all {failed.length} again</Button>}
             {canMove(p, now) && <Button icon={CalendarClock} onClick={() => setWin({ is: "move" })}>Move it</Button>}
             {!sending && <Menu end items={[
               p.state === "approved" && !due && { label: "Add or take out accounts", icon: ListPlus, onPick: () => setWin({ is: "accounts" }) },
@@ -51,6 +51,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
       {newer && <div className={css.newer}><p>{`Version ${newer.n} is ${newer.approved ? "approved too" : "newer"}. `}{p.state === "failed" ? `This tried version ${p.version.n}.` : `This goes out with version ${p.version.n}.`}</p><span className="row">{!newer.approved && <ButtonLink small href={`/video/${p.videoId}?tab=review`}>Watch it</ButtonLink>}{may.edit && <Button small busy={version.busy} onClick={() => void use(newer.n, newer.id)}>Use version {newer.n}</Button>}</span></div>}
       <ul>{ts.map((t) => {
         const s = sayTarget(t, p, (ms) => (p.at != null && when.dayOf(ms) === when.dayOf(p.at) ? when.clock(ms) : when.at(ms))), n = numbers.get(t.id), done = t.state === "done", busy = t.state === "sending" || t.state === "checking", fix = !done && !busy && may.edit;
+        /* It may be out: the sentence says to look there first, so what comes after looking is right under it. */ const look = may.edit && maybeOut(t), retryOne = t.state === "failed" && may.edit && mayRetry && failed.length === 1;
         return (
           <li key={t.id} className={css.acc}>
             <div className={css.head} data-out={done || undefined}>
@@ -71,7 +72,10 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
             {t.state === "failed" && old && <p className={css.changed}>{old}</p>}
             {!done && <Shown platform={t.account.platform} kind={p.kind} words={t.words} whole={t.state === "failed" && !!old} />}
             {t.error && !done && <p className={t.state === "failed" ? css.stopline : css.warnline}>{t.error}{t.state !== "failed" && t.tries > 0 && !/again\.$/.test(t.error) && " The hub tries again by itself."}</p>}
-            {t.state === "failed" && may.edit && mayRetry && failed.length === 1 && <Button go small icon={RotateCw} className={css.start} busy={retry.busy} onClick={() => again(t)}>{late ? "Post it now" : "Try again"}</Button>}
+            {(look || retryOne) && <div className={cx("row", css.start)}>
+              {look && <Button small icon={Hand} onClick={() => setWin({ is: "mine", target: t.id })}>I posted it myself</Button>}
+              {retryOne && <Button go={!look} small icon={RotateCw} busy={retry.busy} onClick={() => again(t)}>{late ? "Post it now" : "Try again"}</Button>}
+            </div>}
             {t.state === "failed" && may.edit && !mayRetry && <p className="dim s">Ask {canSayYes(people.list)} to {late ? "pick a new time" : "try it again"}.</p>}
             {t.state === "hand" && may.edit && <Button go icon={Hand} className={css.start} onClick={() => byHand(t.id)}>Post it by hand</Button>}
           </li>

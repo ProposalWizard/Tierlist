@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { HANDLERS, nextJobAt, tick } from "./index";
+import { afterStop, HANDLERS, nextJobAt, tick } from "./index";
 import { CALLS, Engine } from "./engine";
-import { world } from "../../tests/world";
+import { harry, world } from "../../tests/world";
 
 afterEach(() => { vi.unstubAllGlobals(); delete HANDLERS["test.calls"]; delete HANDLERS["test.slow"]; });
 const engine = (w: ReturnType<typeof world>) => new Engine({ HUB_SECRET: "x".repeat(32) } as never, w.db, w.out, () => undefined, {} as never);
@@ -42,4 +42,17 @@ test("a run that may start nothing more doesn't wait for something slow: that go
 test("work that isn't a post never takes the last free place, so a post whose time comes goes out", async () => {
   const w = world(), e = engine(w), slow: (() => void)[] = []; w.db.run("DELETE FROM jobs"); open(slow); w.in((c) => { for (let i = 0; i < 6; i++) c.job("test.slow", String(i)); c.job("post.step", "a target that is gone", w.clock.now + 50); });
   const steps = () => w.jobs().filter((j) => j.kind === "post.step").length, run = tick(e); await soon(); expect(slow).toHaveLength(3); expect(steps()).toBe(1); w.clock.now += 60; await soon(150); expect(steps()).toBe(0); while (slow.length) { slow.shift()!(); await soon(); } await run; expect(nextJobAt(w.db)).toBe(null);
+});
+test("work that stops the whole profile is left alone after a few tries: the nightly copy for six hours, anything else for good", async () => {
+  const was = { daily: HANDLERS.daily!, "test.calls": HANDLERS["test.calls"]! }, w = world(), ran = { daily: 0, "test.calls": 0 }; w.db.run("DELETE FROM jobs"); w.in((c) => { c.job("daily", "night"); c.job("test.calls", "one"); });
+  // It runs, the object dies in the middle, and starts again.
+  try { for (const k of ["daily", "test.calls"] as const) HANDLERS[k] = () => { ran[k]++; return new Promise<void>(() => undefined); };
+    for (let i = 0; i < 40; i++) { void tick(engine(w)); await new Promise((r) => setTimeout(r, 0)); afterStop(w.db, w.clock.now); w.clock.now += 60_000; }
+    expect(ran).toEqual({ daily: 6, "test.calls": 6 }); expect(w.jobs().map((j) => j.kind)).toEqual(["daily"]); w.clock.now += 6 * 3_600_000; void tick(engine(w)); await new Promise((r) => setTimeout(r, 0)); expect(ran.daily).toBe(7);
+  } finally { Object.assign(HANDLERS, was); }
+});
+test("a reading of numbers wakes no open page, unless somebody pressed the button and is waiting", async () => {
+  const w = world(), g = w.as(harry, "group.save", { name: "Main" }), a = w.as(harry, "account.add", { groupId: g.id, platform: "practice", name: "Practice" }), told: string[] = [], e = new Engine({} as never, w.db, w.out, (r) => void told.push(...r.changed), {} as never);
+  const read = async (asked: boolean) => { told.length = 0; await HANDLERS["account.sync"]!(e, { id: "one", kind: "account.sync", key: a.id, runAt: w.clock.now, tries: 0, data: asked ? { asked } : null }); return [...new Set(told)].sort(); };
+  expect(await read(false)).toEqual(["numbers"]); expect(await read(true)).toEqual(["accounts", "numbers", "results"]);
 });

@@ -34,6 +34,7 @@ describe("saving a script", () => {
     rev = w.as(harry, "doc.save", { id: d.id, body: "mine", rev }).rev; rev = w.as(harry, "doc.save", { id: d.id, body: "mine too", rev, keep: true }).rev; expect(kept(w, d.id)).toEqual(["mine", long]);
     w.as(harry, "doc.restore", { id: d.id, revId: w.as(harry, "doc.history", { id: d.id })[1]!.id }); expect(kept(w, d.id)).toEqual(["mine too", "mine", long]);
   });
+  it("keeps even a short text that is emptied a moment after it was written", () => { const w = world(), { d } = script(w); w.as(harry, "doc.save", { id: d.id, body: "one two", rev: 1 }); expect(kept(w, d.id)).toEqual([]); w.as(harry, "doc.save", { id: d.id, body: " ", rev: 2 }); expect(kept(w, d.id)).toEqual(["one two"]); });
   it("brings an older version back without losing the one it replaces, even a minute old", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(claude, "doc.save", { id: d.id, body: "two and a bit", rev: 2 });
     const h = w.as(claude, "doc.history", { id: d.id }); expect(w.as(claude, "doc.restore", { id: d.id, revId: h[0]!.id }).body).toBe("one"); expect(kept(w, d.id)).toEqual(["two and a bit", "one"]);
@@ -44,6 +45,16 @@ describe("saving a script", () => {
     expect(now).toMatchObject({ body: "one by Mikey", rev: 4 }); expect(kept(w, d.id)).toEqual(["one by Harry", "one by Mikey", "one"]); expect(w.as(harry, "doc.history", { id: d.id })[0]).toMatchObject({ by: "u_harry", rev: 3 });
     expect(w.as(harry, "doc.aside", { id: d.id, body: "one by Mikey" }).rev).toBe(4); expect(w.as(harry, "doc.aside", { id: d.id, body: " " }).rev).toBe(4); expect(kept(w, d.id)).toHaveLength(3); expect(() => w.as(viewer, "doc.aside", { id: d.id, body: "x" })).toThrow(/look and leave notes/);
   });
+  it("never keeps an empty end, and never takes one for a change", () => {
+    const w = world(), v = w.as(harry, "video.create", { title: "Quiz", script: "Hook\n\n" }), d = w.as(harry, "doc.get", { videoId: v.id })!; expect(d.body).toBe("Hook"); const said = () => w.db.all<{ n: number }>("SELECT count(*) n FROM events WHERE kind='script_saved'")[0]!.n, was = said();
+    w.clock.now += 40 * MIN; for (const body of ["Hook\n", "Hook  ", "Hook\n\n\n", "Hook"]) for (const who of [mikey, claude, harry]) expect(w.as(who, "doc.save", { id: d.id, body, rev: 1 })).toMatchObject({ rev: 1, body: "Hook", changedBy: d.changedBy, changedAt: d.changedAt });
+    expect(said()).toBe(was); expect(w.as(harry, "doc.history", { id: d.id })).toEqual([]);
+    expect(w.as(claude, "doc.save", { id: d.id, body: "  Hook\n\nBeats\n", rev: 1 })).toMatchObject({ rev: 2, body: "  Hook\n\nBeats" }); expect(said()).toBe(was + 1); expect(w.as(harry, "doc.save", { kind: "page", title: "Plan", body: "January\n" }).body).toBe("January");
+    // One that is in there from before, with an empty end: opened and saved by somebody else, it is still nobody's change. The next real change tidies it.
+    w.db.run("UPDATE docs SET body=? WHERE id=?", "Hook\n\nBeats\n", d.id); expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats", rev: 2 })).toMatchObject({ rev: 2, changedVia: "claude" }); expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats", rev: 1 }).rev).toBe(2); // the same words are no quarrel either
+    expect(w.as(harry, "doc.save", { id: d.id, body: "Hook\n\nBeats\n\nEnd\n", rev: 2 })).toMatchObject({ rev: 3, body: "Hook\n\nBeats\n\nEnd", changedBy: "u_harry" }); expect(kept(w, d.id)[0]).toBe("Hook\n\nBeats\n");
+    const old = w.as(harry, "doc.history", { id: d.id })[0]!; expect(w.as(harry, "doc.restore", { id: d.id, revId: old.id })).toMatchObject({ rev: 4, body: "Hook\n\nBeats" }); expect(w.as(harry, "doc.restore", { id: d.id, revId: old.id }).rev).toBe(4);
+  });
   it("shows a version with the one before it", () => {
     const w = world(), { d } = script(w); w.as(claude, "doc.save", { id: d.id, body: "two", rev: 1 }); w.as(harry, "doc.save", { id: d.id, body: "three", rev: 2 });
     const h = w.as(viewer, "doc.history", { id: d.id }); expect(w.as(viewer, "doc.version", { id: d.id })).toMatchObject({ body: "three", before: "two", by: "u_harry", label: null, rev: 3 });
@@ -53,7 +64,8 @@ describe("saving a script", () => {
   it("typing wakes the Plan when a script begins or is emptied, not at every save: an open Plan reads every video again each time", () => {
     const w = world(), v = w.as(harry, "video.create", { title: "Real Madrid 2018" }); let rev = 0;
     const wakes = (body: string) => { const r = run(w.db, harry, w.out, "doc.save", { videoId: v.id, body, rev }); rev = r.result.rev; expect(r.changed).toContain("docs"); return r.changed.includes("videos"); }, has = () => w.as(harry, "videos.list", {})[0]!.hasScript;
-    expect([wakes("They"), has()]).toEqual([true, true]); expect([wakes("They won"), wakes("They won it"), wakes("They won it three times")]).toEqual([false, false, false]); expect([wakes(" "), has()]).toEqual([true, false]); expect([wakes("  "), has()]).toEqual([false, false]); expect([wakes("Again"), has()]).toEqual([true, true]);
+    expect([wakes("They"), has()]).toEqual([true, true]); expect([wakes("They won"), wakes("They won it"), wakes("They won it three times")]).toEqual([false, false, false]); expect([wakes(" "), has()]).toEqual([true, false]); expect(run(w.db, harry, w.out, "doc.save", { videoId: v.id, body: "  ", rev }).changed).toEqual([]); expect([wakes("Again"), has()]).toEqual([true, true]);
+    const d = w.as(harry, "doc.get", { videoId: v.id })!, old = w.as(harry, "doc.history", { id: d.id })[0]!; expect([wakes(""), has()]).toEqual([true, false]); expect(run(w.db, harry, w.out, "doc.restore", { id: d.id, revId: old.id }).changed.sort()).toEqual(["docs", "videos"]); expect(has()).toBe(true); // brought back, the Plan knows there is a script again
   });
   it("an empty script is a place to put a picture, not a script", () => {
     const w = world(), v = w.as(harry, "video.create", { title: "Ten questions" }); const d = w.as(harry, "doc.save", { videoId: v.id, body: "", rev: 0 }); expect(w.as(harry, "video.get", { id: v.id }).video).toMatchObject({ stage: "idea", hasScript: false });

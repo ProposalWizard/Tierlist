@@ -68,7 +68,9 @@ await save.run({ id, title });                                    // null when i
 - `useBook("people.list", …)` / `changeBook(…)` for people, keys, phones and profiles.
 - `useSpace().may.edit | approve | own` hides what this person can't do. The server checks again anyway.
 - `useWhen()` formats every time and day. `usePeople().name(id)`, `<Who id label/>` for people.
-- Files: `uploadFile(file, { to: "version", videoId })` in `lib/upload.ts` does parts, retries, poster and sheet. Watch with `useUploads()`.
+- Files: `uploadFile(space.id, file, { to: "version", videoId })` in `lib/upload.ts` does parts, retries, poster and sheet; `uploadFiles` takes several. Watch
+  with `useUploads()`. `useMissing(space.id, versions)` quietly makes the pictures of versions that have none.
+- Files dropped on a page: `useDrop(take)` in `screens/library/files.ts`; the part that opened last gets them. Which video a file name means: `shared/names.ts`.
 - Filters: `useFilters` + `FilterBar` (kit/filters.tsx) keep filters in the address and give saved views for free.
 - Anything Claude could do for the person: `<ForClaude kind video job more/>`.
 - A page sets its own name with `useTitle("…")`.

@@ -10,7 +10,7 @@ import { Engine } from "./engine/engine";
 import { afterStop, nextJobAt, tick } from "./engine/index";
 import { directory, type Env } from "./env";
 import { WARN } from "./core/usage";
-import { take, turn, usedOf, type Meter, type Tally } from "./core/meter";
+import { ALLOWED, take, turn, usedOf, type Meter, type Tally } from "./core/meter";
 import { durableDb } from "./lib/durable";
 import { attempt, attemptLater, type Reply } from "./lib/reply";
 import { linkTo, openUpload } from "./media";
@@ -78,7 +78,7 @@ export class Space extends DurableObject<Env> {
   async restore(day: string): Promise<Reply<unknown>> {
     return attemptLater(async () => {
       const space = this.engine.space, o = await this.env.MEDIA.get(`backups/${space.id}/${day}.json.gz`); if (!o) throw oops("gone", `There is no copy of ${space.name} from ${day}.`); const gz = new Uint8Array(await o.arrayBuffer());
-      const did = this.db.tx(() => { const was = beforeRestore(this.db); unpack(this.db, gz); return this.engine.within((c) => afterRestore(c, day, was)); }); await this.wake(); return did;
+      const did = this.db.tx(() => { const was = beforeRestore(this.db); unpack(this.db, gz, this.out.paid ? Infinity : ALLOWED.wrote - this.out.meter!().wrote); return this.engine.within((c) => afterRestore(c, day, was)); }); await this.wake(); return did;
     });
   }
 

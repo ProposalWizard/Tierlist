@@ -124,8 +124,8 @@
 .finished .words { color: var(--dim); }
 .doneby { color: var(--good); font-size: 14px; padding-top: 3px; }
 .answer { margin-top: 7px; padding-left: 2px; }
-.answer .words { padding-left: 25px; }
-.bin.bin { width: 30px; min-height: 30px; margin: -3px 0; border-color: transparent; background: none; color: var(--dim); }
+.answer .words, .answer .small { padding-left: 25px; }
+.more.more { width: 30px; min-height: 30px; margin: -3px 0; border-color: transparent; background: none; color: var(--dim); }
 .acts { display: flex; align-items: center; gap: 16px; }
 .acts > :last-child { margin-left: auto; }
 .acts button { min-height: 32px; }
@@ -210,7 +210,7 @@
   .acts button { min-height: 44px; }
   .dots.dots { width: 44px; }
   .notes .seg button { min-height: 42px; padding: 4px 13px; }
-  .bin.bin { width: 44px; min-height: 44px; margin: -9px 0; }
+  .more.more { width: 44px; min-height: 44px; margin: -9px 0; }
   .tick { width: 26px; height: 26px; }
   .write .when { min-height: 40px; }
   .inks button { width: 44px; height: 44px; }

@@ -2,12 +2,13 @@
 export const MIGRATIONS: string[] = [
   /* 1 */ `
 CREATE TABLE people (id TEXT PRIMARY KEY, name TEXT NOT NULL, colour TEXT NOT NULL, role TEXT NOT NULL, canApprove INTEGER NOT NULL DEFAULT 0, goneAt INTEGER);
-CREATE TABLE lists (kind TEXT NOT NULL, value TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (kind, value)) WITHOUT ROWID;
+/* auto: a video or an example brought the word in, nobody put it on the list. It goes again with the last one that uses it. */
+CREATE TABLE lists (kind TEXT NOT NULL, value TEXT NOT NULL, sort INTEGER NOT NULL DEFAULT 0, auto INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (kind, value)) WITHOUT ROWID;
 
 CREATE TABLE videos (id TEXT PRIMARY KEY, kind TEXT NOT NULL, num INTEGER NOT NULL, code TEXT NOT NULL, title TEXT NOT NULL, stage TEXT NOT NULL, who TEXT,
   hook TEXT, series TEXT, audience TEXT, note TEXT, planDate TEXT, planTime TEXT, planAccounts TEXT, words TEXT,
   approvedVersionId TEXT, latestVersionId TEXT, coverId TEXT, swipeId TEXT,
-  by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL, changedAt INTEGER NOT NULL, stageAt INTEGER NOT NULL, archivedAt INTEGER);
+  by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, changedAt INTEGER NOT NULL, stageAt INTEGER NOT NULL, archivedAt INTEGER);
 CREATE UNIQUE INDEX videos_code ON videos (kind, num);
 CREATE INDEX videos_plan ON videos (planDate);
 
@@ -17,12 +18,12 @@ CREATE TABLE versions (id TEXT PRIMARY KEY, videoId TEXT NOT NULL, n INTEGER NOT
   by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, approvedBy TEXT, approvedAt INTEGER, approvedVia TEXT);
 CREATE UNIQUE INDEX versions_n ON versions (videoId, n);
 
-CREATE TABLE docs (id TEXT PRIMARY KEY, videoId TEXT, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, rev INTEGER NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL,
+CREATE TABLE docs (id TEXT PRIMARY KEY, videoId TEXT, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, rev INTEGER NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL,
   changedBy TEXT NOT NULL, changedVia TEXT NOT NULL, changedAt INTEGER NOT NULL, archivedAt INTEGER, changedLabel TEXT);
 CREATE INDEX docs_video ON docs (videoId);
 CREATE TABLE docRevs (id TEXT PRIMARY KEY, docId TEXT NOT NULL, rev INTEGER NOT NULL, body TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL, label TEXT);
 CREATE INDEX docRevs_doc ON docRevs (docId, rev);
-CREATE TABLE boards (id TEXT PRIMARY KEY, videoId TEXT, title TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, changedAt INTEGER NOT NULL, archivedAt INTEGER);
+CREATE TABLE boards (id TEXT PRIMARY KEY, videoId TEXT, title TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL DEFAULT 'site', label TEXT, at INTEGER NOT NULL, changedAt INTEGER NOT NULL, archivedAt INTEGER);
 CREATE INDEX boards_video ON boards (videoId);
 CREATE TABLE boardItems (id TEXT PRIMARY KEY, boardId TEXT NOT NULL, kind TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL, z REAL NOT NULL, data TEXT NOT NULL,
   by TEXT NOT NULL, changedAt INTEGER NOT NULL, goneAt INTEGER);
@@ -31,7 +32,7 @@ CREATE INDEX boardItems_board ON boardItems (boardId, changedAt);
 /* joinedTo: where a joined example went. lookAt: when its link is next looked up, lookedAt: when that last happened. titleGuess: the line in the
    activity log that still holds the hub's own guess at its title. swipeLinks: every link that leads to one example, short ones too. */
 CREATE TABLE swipes (id TEXT PRIMARY KEY, url TEXT, platform TEXT NOT NULL, title TEXT NOT NULL, author TEXT, authorUrl TEXT, externalId TEXT, thumbId TEXT, thumbUrl TEXT, fileId TEXT, sheetId TEXT, note TEXT, tags TEXT,
-  kind TEXT, hook TEXT, seconds REAL, views INTEGER, state TEXT NOT NULL, stateNote TEXT, read TEXT, readBy TEXT, readAt INTEGER, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL, archivedAt INTEGER, joinedTo TEXT,
+  kind TEXT, hook TEXT, seconds REAL, views INTEGER, state TEXT NOT NULL, stateNote TEXT, read TEXT, readBy TEXT, readAt INTEGER, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, archivedAt INTEGER, joinedTo TEXT,
   lookAt INTEGER, lookTries INTEGER, lookedAt INTEGER, titleGuess INTEGER);
 CREATE INDEX swipes_url ON swipes (url);
 CREATE INDEX swipes_post ON swipes (platform, externalId);
@@ -59,6 +60,7 @@ CREATE TABLE targets (id TEXT PRIMARY KEY, postId TEXT NOT NULL, accountId TEXT 
   tries INTEGER NOT NULL DEFAULT 0, error TEXT, externalId TEXT, link TEXT, doneAt INTEGER, changedAt INTEGER NOT NULL);
 CREATE UNIQUE INDEX targets_one ON targets (postId, accountId);
 CREATE INDEX targets_account ON targets (accountId);
+CREATE INDEX targets_step ON targets (accountId) WHERE step IS NOT NULL;
 
 /* post: one account's own words and settings for a video, kept before there is a post */
 CREATE TABLE videoWords (videoId TEXT NOT NULL, accountId TEXT NOT NULL, words TEXT, options TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, PRIMARY KEY (videoId, accountId)) WITHOUT ROWID;
@@ -77,10 +79,12 @@ CREATE TABLE comments (id TEXT PRIMARY KEY, publishedId TEXT NOT NULL, externalI
   replies INTEGER NOT NULL DEFAULT 0, replied INTEGER NOT NULL DEFAULT 0, hiddenAt INTEGER);
 CREATE UNIQUE INDEX comments_ext ON comments (publishedId, externalId);
 
-CREATE TABLE partners (id TEXT PRIMARY KEY, name TEXT NOT NULL, platform TEXT, link TEXT, followers INTEGER, idea TEXT, state TEXT NOT NULL, who TEXT, by TEXT NOT NULL, via TEXT NOT NULL, at INTEGER NOT NULL,
+CREATE TABLE partners (id TEXT PRIMARY KEY, name TEXT NOT NULL, platform TEXT, link TEXT, contact TEXT, followers INTEGER, idea TEXT, state TEXT NOT NULL, who TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL,
   changedAt INTEGER NOT NULL, archivedAt INTEGER);
 CREATE TABLE reads (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, data TEXT, fromDay TEXT, toDay TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL);
-CREATE TABLE asks (id TEXT PRIMARY KEY, kind TEXT NOT NULL, videoId TEXT, swipeId TEXT, text TEXT NOT NULL, state TEXT NOT NULL, by TEXT NOT NULL, at INTEGER NOT NULL, takenBy TEXT, takenAt INTEGER, doneAt INTEGER, answer TEXT);
+/* forId: left for the Claude of this person. forLabel: left for one chat or bot, by its name. */
+CREATE TABLE asks (id TEXT PRIMARY KEY, kind TEXT NOT NULL, videoId TEXT, swipeId TEXT, forId TEXT, forLabel TEXT, text TEXT NOT NULL, state TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL DEFAULT 'site', label TEXT, at INTEGER NOT NULL, takenBy TEXT, takenAt INTEGER, doneAt INTEGER, answer TEXT);
+CREATE INDEX asks_state ON asks (state);
 CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, text TEXT, videoId TEXT, postId TEXT, accountId TEXT, data TEXT);
 CREATE INDEX events_video ON events (videoId);
 CREATE INDEX events_at ON events (at);
@@ -93,5 +97,17 @@ CREATE INDEX jobs_busy ON jobs (busyUntil) WHERE busyUntil IS NOT NULL;
 
 /* service: what has been let out to phones, so nobody hears about one thing twice (worker/core/push.ts) */
 CREATE TABLE buzzes (eventId INTEGER PRIMARY KEY, at INTEGER NOT NULL);
+`,
+  /* 2: ways to look things up. Without them a question asked all day long reads a list that grows for years from end to end (tests/usage.test.ts
+     holds that each one is used). After a year of work, opening one video read the whole activity log: 79,000 rows, now 350. */ `
+CREATE INDEX events_kind ON events (kind, at);
+CREATE INDEX notes_version ON notes (versionId);
+CREATE INDEX versions_at ON versions (at);
+CREATE INDEX posts_state ON posts (state);
+CREATE INDEX published_account ON published (accountId, at);
+CREATE INDEX comments_at ON comments (at);
+CREATE INDEX swipes_at ON swipes (at);
+/* A version nobody has looked at yet. The question in today (posts.ts) says it in the same words, or this one isn't used. */
+CREATE INDEX videos_look ON videos (changedAt) WHERE latestVersionId IS NOT NULL AND approvedVersionId IS NOT latestVersionId;
 `,
 ];
