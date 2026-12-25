@@ -23,7 +23,7 @@ function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardI
     const old = id ? c.t.boardItems.get(id) : null, now = { by: c.who.personId, changedAt: c.now, goneAt: null };
     if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard.");
     if (old) {
-      const d = data && Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null));
+      const d = data && Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null)); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
       if (d && began !== undefined && typeof data?.text === "string" && typeof old.data.text === "string") d.text = mergeWords(began, old.data.text, data.text);
       out.push(c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now })); continue;
     }
