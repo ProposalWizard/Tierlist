@@ -50,8 +50,9 @@ q = 80
 while True:
     im.save(out, "WEBP", quality=q, method=6)
     import os
-    if os.path.getsize(out) < 80_000 or q < 34: break
+    if os.path.getsize(out) < 80_000 or im.width < 500: break
     q -= 4
+    if q < 38: q = 62; im = im.resize((im.width * 4 // 5, im.height * 4 // 5), Image.LANCZOS)
 print(out.split("/")[-1], im.size, round(os.path.getsize(out) / 1024), "KB")
 `;
 const tmp = arg.raw ? path.resolve(arg.raw) : fs.mkdtempSync(path.join(os.tmpdir(), "places-")); // --raw=<folder>: the big pictures are kept there, and used again if they are there

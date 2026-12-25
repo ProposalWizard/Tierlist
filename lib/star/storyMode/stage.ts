@@ -51,6 +51,8 @@ interface Body {
   /** On his way: the points still to come, when he gets there, and what he does then. */
   walk: { from: Vec3; way: Vec3[]; yaw: number | null; end: number; speed: number; gone: boolean; start: number } | null;
   things: string[]; seated: boolean;
+  /** The camera is his eyes: he is not drawn. */
+  hid?: boolean;
   /** What he wears now (0: what he came in), and where each of his other outfits waits (the cast id). */
   on: number; spare: Map<number, string>;
 }
@@ -266,7 +268,17 @@ export class StoryPlace implements Show {
     if (!this.dir) return;
     this.rig.tick(t, this.dir);
     this.cam.tick(t, this.dir, w, h);
+    this.throughHisEyes();
     if (this.cam.since !== this.roomAt) { this.roomAt = this.cam.since; this.makeRoom(); }
+  }
+
+  /** What he sees: his own head and shirt are not in it. He is back with the next cut. */
+  private unseen: string | null = null;
+  private throughHisEyes() {
+    const a = this.cam.ask, who = a?.on === "eyes" ? a.who : null;
+    if (who === this.unseen) return;
+    for (const [id, gone] of [[this.unseen, false], [who, true]] as const) { const b = id ? this.bodies.get(id) : null; if (b && !b.stand.off) { b.hid = gone; this.write(b); } }
+    this.unseen = who;
   }
 
   /** On a cut: whoever plays or runs about in this place is clear of the picture and of the people in it (room.ts). */
@@ -330,7 +342,7 @@ export class StoryPlace implements Show {
     this.tools.swap?.(id, spare);
     b.spare.delete(n); b.spare.set(b.on, spare); b.on = n;
   }
-  private write(b: Body) { b.at.to = this.floor(b.stand); b.at.yaw = b.stand.yaw; b.move.at = FAR; b.move.gait = "none"; b.turn.at = FAR + 1; }
+  private write(b: Body) { b.at.to = this.floor(b.hid ? { ...b.stand, off: true } : b.stand); b.at.yaw = b.stand.yaw; b.move.at = FAR; b.move.gait = "none"; b.turn.at = FAR + 1; }
   private sitting(b: Body) {
     const on = !!b.stand.seat;
     if (on === b.seated) return;
@@ -608,7 +620,7 @@ export class StoryPlace implements Show {
     const up = this.t - this.cam.since, on = this.cam.coming;
     if (on?.on === "spot" && up < 9) return;
     if (this.cuts >= 3 || this.t - this.placeSeen > 12) { this.wide(); return; }
-    if (about && !(on?.on === "one" && on.who === about) && !(on?.on === "two" && on.who.includes(about))) this.cut({ on: "one", who: about, size: "over", other: this.with(about) });
+    if (about && !(on?.on === "one" && on.who === about) && !(on?.on === "two" && on.who.includes(about))) this.cut({ on: "one", who: about, size: "over", other: null }); // (nobody talks: nobody's shoulder in the way)
   }
   /** [wait]: the silence is the acting. The camera goes to whoever it landed on, and stays. */
   private silence(ahead: Ahead) {

@@ -262,11 +262,11 @@ export class StoryCamera {
         const at = () => { const f = this.place?.partAt(a.who, "feet"); return f ? [f[0] + Math.sin(y0) * 0.12, f[1] + 0.16, f[2] + Math.cos(y0) * 0.12] as Vec3 : null; };
         return this.thing({ on: "thing", at, span: 0.8, from: y0 / RAD + 180, rise: 0.42 });
       }
-      case "eyes": return () => {
-        const h = this.place ? headAt(this.place, a.who) : null, at = a.at();
+      case "eyes": { const h = this.place ? headAt(this.place, a.who) : null; return () => {
+        const at = a.at(); // (where his eyes were when it was cut to: his body is out of the way from then on)
         if (!h || !at) return null;
         return { pos: [h.eyes[0], h.eyes[1] + 0.02, h.eyes[2]], look: at, fov: fovOf(a.lens ?? 34, this.aspect()) };
-      };
+      }; }
       case "walk": {
         const me = this.heads.get(a.who);
         if (!me) return null;
