@@ -1,9 +1,11 @@
 "use client";
 
-/** THE CARDS ROUND THE KICKS: the kick-off, the cut between two moments, who you are now, the final score. And the small pieces over the pitch: the score, your foot, the line. No football here. */
-import type { ReactNode } from "react";
+/** THE CARDS ROUND THE KICKS: the score card (before a kick, and after one that changed it), the cut between two moments, who you are now. And the small pieces over the pitch: the score, your foot, the line. No football here. */
+import { useEffect, useState, type ReactNode } from "react";
 import type { Score } from "@/lib/star/storyMode/match/score";
 import type { Board, Side } from "@/lib/star/storyMode/match/teams";
+import type { StoryMood, StoryPlace } from "@/lib/star/storyMode/types";
+import { Picture } from "../pictures";
 
 export type Foot = "left" | "right";
 const isMin = (m: string) => /^\d+$/.test(m);
@@ -47,60 +49,73 @@ export function Boots({ foot, onPick }: { foot: Foot; onPick?: (f: Foot) => void
   return <div className="sm-boots" data-pick={onPick ? "" : undefined}>{one("left")}{one("right")}</div>;
 }
 
-export function KickOffCard({ us, them, score, minute, where, board, title, ready, onSkip }: { us: Side; them: Side; score: Score; minute: string; where: string; board: Board; title: string; ready: boolean; onSkip: () => void }) {
+/** What a card says. */
+export interface CardWords {
+  board: Board; us: Side; them: Side; score: Score;
+  minute: string;
+  /** Where: "The Rec". And the script's own name for a kick-about, when nobody keeps score. */
+  where: string; title?: string;
+  /** Instead of the minute: "Full time". */
+  words?: string;
+  /** One line, only when the script has one. */
+  said?: string;
+  place: StoryPlace; mood: StoryMood;
+}
+const pad = (list: Score) => Math.max(...list.map((n) => String(n).length));
+
+/** The place itself, a still of it (public/star/story), a slow step towards it. Only as dark as the words need. */
+function Place({ place, mood }: { place: StoryPlace; mood: StoryMood }) {
+  return <><span className="sm-still"><Picture name={`place-${place}-${mood}`} mood={mood} now /></span><span className="sm-dusk" /></>;
+}
+/** Two sides, two numbers: yours in the amber of HALF, theirs in the paper of EACH. */
+function Rows({ us, them, score, was }: { us: Side; them: Side; score: Score; was?: Score }) {
+  const [turned, setTurned] = useState(() => !was || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => { if (turned) return; const t = window.setTimeout(() => setTurned(true), TURN_MS); return () => window.clearTimeout(t); }, [turned]);
+  const now = turned || !was ? score : was;
+  return <>{[us, them].map((s, i) => (
+    <span key={i} className="sm-row" data-half={i}><i style={{ background: s.shirt }} /><b>{s.name}</b><em style={{ minWidth: `${pad(score) * 0.56}em` }}><span key={now[i]} data-turn={was && turned && was[i] !== score[i] ? "" : undefined}>{now[i]}</span></em></span>
+  ))}</>;
+}
+const TURN_MS = 550;
+
+/**
+ * THE SCORE CARD: before a kick, and on the way back when the score has changed (`was`: the old number turns over).
+ * It holds the screen while the match, or the place, gets ready behind it. No ring: it moves, and it leaves when it can.
+ */
+export function ScoreCard({ card, was, kind, onSkip }: { card: CardWords; was?: Score; kind: "kickoff" | "back"; onSkip: () => void }) {
+  const { board, us, them, score, where, title, said } = card;
+  const own = title && title !== where ? title.slice(title.indexOf(": ") + 2 * Number(title.includes(": "))) : "";
   const two = board === "score" || board === "pens";
   return (
-    <button type="button" className="sm-card sm-kickoff" data-sm-card="kickoff" data-ready={ready} onClick={onSkip}>
-      <span className="sm-half" style={{ background: us.shirt }} /><span className="sm-half sm-half2" style={{ background: them.shirt }} />
-      <span className="sm-shade" />
-      <span className="sm-col">
-        <span className="sm-where">{where}</span>
-        {two ? (
-          <>
-            <span className="sm-team">{us.name}</span>
-            <span className="sm-big">{score[0]}<i>-</i>{score[1]}</span>
-            <span className="sm-team">{them.name}</span>
-            <span className="sm-min">{minuteWords(minute)}</span>
-          </>
-        ) : <span className="sm-team sm-one">{board === "duel" ? `${us.name} v ${them.name}` : title}</span>}
+    <button type="button" className="sm-card sm-score-card" data-sm-card={kind} onClick={onSkip}>
+      <Place place={card.place} mood={card.mood} />
+      <span className="sm-low">
+        {two ? <><span className="sm-head"><b>{where}</b><u>{card.words || minuteWords(card.minute)}</u></span><Rows us={us} them={them} score={score} was={was} /></>
+          : <><span className="sm-here">{where}</span>{own ? <span className="sm-own">{own}</span> : null}</>}
+        {said ? <span className="sm-said">{said}</span> : null}
       </span>
-      <span className="sm-wait" data-ready={ready}>{ready ? "" : <i />}</span>
     </button>
   );
 }
 
 /** Between two kicks. `who`: you are somebody else now. */
-export function CutCard({ minute, said, score, us, them, board, who, onSkip }: { minute: string; said?: string; score: Score; us: Side; them: Side; board: Board; who?: { name: string; number: number; colour: string; line: string }; onSkip: () => void }) {
+export function CutCard({ card, who, onSkip }: { card: CardWords; who?: { name: string; number: number; colour: string; line: string }; onSkip: () => void }) {
+  const { said, score, us, them, board } = card;
   return (
     <button type="button" className="sm-card sm-cut" data-sm-card="cut" onClick={onSkip}>
+      <Place place={card.place} mood={card.mood} />
       {who ? (
-        <span className="sm-col sm-you">
+        <span className="sm-low sm-you">
           <span className="sm-where">You are</span>
           <span className="sm-name" style={{ ["--c" as string]: who.colour }}>{who.name}{who.number ? <i>{who.number}</i> : null}</span>
           <span className="sm-said">{who.line}</span>
         </span>
       ) : (
-        <span className="sm-col">
-          <span className="sm-clock">{minuteWords(minute)}</span>
+        <span className="sm-low">
+          <span className="sm-clock">{minuteWords(card.minute)}</span>
           {said ? <><span className="sm-said">{said}</span>{board === "score" ? <span className="sm-mini"><b>{us.short}</b>{score[0]} - {score[1]}<b>{them.short}</b></span> : null}</> : null}
         </span>
       )}
-    </button>
-  );
-}
-
-export function EndCard({ words, us, them, score, said, onSkip }: { words: string; us: Side; them: Side; score: Score; said?: string; onSkip: () => void }) {
-  return (
-    <button type="button" className="sm-card sm-kickoff sm-end" data-sm-card="end" onClick={onSkip}>
-      <span className="sm-half" style={{ background: us.shirt }} /><span className="sm-half sm-half2" style={{ background: them.shirt }} />
-      <span className="sm-shade" />
-      <span className="sm-col">
-        <span className="sm-where">{words}</span>
-        <span className="sm-team">{us.name}</span>
-        <span className="sm-big">{score[0]}<i>-</i>{score[1]}</span>
-        <span className="sm-team">{them.name}</span>
-        {said ? <span className="sm-said">{said}</span> : null}
-      </span>
     </button>
   );
 }

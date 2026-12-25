@@ -12,7 +12,6 @@ import { CLUB } from "@/lib/star/storyMode/cast";
 import { headsOnScreen } from "../talk/talkHeads";
 import type { HeadOnStage } from "../talk/talkText";
 import type { StageLike } from "./player";
-import type { HeldPicture } from "./held";
 
 export interface LiveStage extends StageLike { headOf(who: string): HeadOnStage | null; dispose(): void }
 
@@ -47,7 +46,7 @@ export class StoryStage implements LiveStage {
   /** (one place is built at a time) */
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(private readonly el: HTMLElement, private readonly o: { onFail?(why: string): void; onReady?(on: boolean): void; /** Where a last picture is held while something else gets ready. */ hold?: HeldPicture | null } = {}) {
+  constructor(private readonly el: HTMLElement, private readonly o: { onFail?(why: string): void; onReady?(on: boolean): void; } = {}) {
     this.calm = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.raf = requestAnimationFrame(this.loop);
   }
@@ -130,8 +129,7 @@ export class StoryStage implements LiveStage {
     this.ahead = { key: keyOf(scene), made: this.build(scene, st.flags) };
   }
   /** A match takes the screen: the place goes, everybody's spot is remembered. */
-  leave(hold = false) {
-    if (hold && this.on) { this.draw(this.on, performance.now()); this.o.hold?.take(this.on.dbg.renderer.domElement); }
+  leave() {
     if (this.on) this.away = { scene: this.on.place.scene, flags: this.flags, was: this.on.place.snapshot() };
     this.scrap(); this.drop();
   }

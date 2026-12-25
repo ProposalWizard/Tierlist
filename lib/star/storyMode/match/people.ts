@@ -10,7 +10,7 @@
  * Jamie, Marv or Ellis, one kick after another; each keeps his own body.
  */
 import type { ToonPick } from "../../style3d/toon/bodies";
-import type { ToonHair } from "../../style3d/toon/hair";
+import type { ToonHair } from "../../style3d/toon/hairStyles";
 
 export type CastId = "jamie" | "marv" | "ellis" | "garrity";
 
