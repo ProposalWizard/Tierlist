@@ -6,11 +6,12 @@
  * with real wheel arches, glass you can see through, seats, a dashboard and (if asked) somebody at the wheel.
  *
  * Every vehicle stands at 0 on the ground, facing +z, its driver on his own right (−x). `group` is moved about by
- * the place it is in; `set` works its switches live. A car is 2 draws (body, glass), 3 with its wipers.
+ * the place it is in; `set` works its switches live. A car is 2 draws (body, glass), 3 with its wipers; one that is
+ * only parked (`parkedCar`) is none: it is painted into the place's own bag.
  */
 import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { StyleKit } from "../style3d/kit";
-import { Bag, bodyRings, cv, litBank, mixHex, paintMat, rand, tex, tone, type LitBank, type P3, type Paint } from "./storyOutKit";
+import { Bag, bodyRings, cv, litBank, loftGeo, mixHex, paintMat, rand, tex, tone, type LitBank, type P3, type Paint, type PieceOpts, type Put } from "./storyOutKit";
 
 /** The switches: 0 off .. 1 on. dirt: how filthy; steam: windows steamed up; window: the driver's window down. */
 export type VehicleSwitch = "lamps" | "tail" | "brake" | "wipers" | "dirt" | "steam" | "inside" | "driver" | "writing" | "wet" | "window";
@@ -61,8 +62,8 @@ function rounded(pts: [number, number, number][]): [number, number][] {
   return out.sort((a, b) => a[0] - b[0]);
 }
 
-interface Shell { body: any; glass: any; liner: any; sideX(z: number, y: number): number; top(z: number): number; bottom(z: number): number }
-function shell(T: any, s: Spec, o: { solidBack?: boolean } = {}): Shell {
+interface Shell { body: any; glass: any; /** the driver's front side window, by itself */ pane: any; liner: any; sideX(z: number, y: number): number; top(z: number): number; bottom(z: number): number }
+function shell(T: any, s: Spec, o: { solidBack?: boolean; coarse?: boolean } = {}): Shell {
   const line = rounded(s.top), top = table(line), belt0 = table(s.belt), plan = table(s.plan);
   const bottom = (z: number) => { for (const w of s.wheelZ) { const d = Math.abs(z - w); if (d < s.arch) return Math.max(s.sill, s.wheelR + Math.sqrt(s.arch * s.arch - d * d)); } return s.sill; };
   // half of the car's cross-section at z, from under the sill up to the middle of the roof
@@ -73,10 +74,10 @@ function shell(T: any, s: Spec, o: { solidBack?: boolean } = {}): Shell {
     return [[W * 0.9, Math.min(yb + 0.015, mid - 0.02)], [W * 0.966, Math.min(yb, mid - 0.03)], [W, mid], [xw, bl], at(Math.min(0.45, 0.028 / Math.max(gh, 1e-3))), at(Math.max(0.55, 1 - 0.055 / Math.max(gh, 1e-3))), [xr, yr], [Math.max(0.02, xr - 0.062), yr + (t - yr) * 0.55], [xr * 0.5, yr + (t - yr) * 0.9], [0, t]];
   };
   const zs = [s.zf, s.zb, ...line.map((p) => p[0]), ...s.plan.map((p) => p[0]), s.cowl - 0.025, s.head + 0.03, s.backHead - 0.03, s.backFoot + 0.03, ...s.side.flat()];
-  for (const w of s.wheelZ) for (const a of [0, 0.15, 0.4, 0.75, 1.15, Math.PI / 2]) zs.push(w + s.arch * Math.cos(a), w - s.arch * Math.cos(a));
+  for (const w of s.wheelZ) for (const a of o.coarse ? [0, 0.5, 1.1] : [0, 0.15, 0.4, 0.75, 1.15, Math.PI / 2]) zs.push(w + s.arch * Math.cos(a), w - s.arch * Math.cos(a));
   for (const w of s.wheelZ) zs.push(w + s.arch + 0.004, w - s.arch - 0.004);
-  const Z = zs.filter((z) => z >= s.zb && z <= s.zf).sort((a, b) => a - b).filter((z, i, a) => i === 0 || z - a[i - 1] > 0.0035);
-  const R = Z.map(rows), body: number[] = [], glass: number[] = [], liner: number[] = [];
+  const Z = zs.filter((z) => z >= s.zb && z <= s.zf).sort((a, b) => a - b).filter((z, i, a) => i === 0 || z - a[i - 1] > 0.0035).filter((z, i, a) => !o.coarse || i === 0 || i === a.length - 1 || z - a[i - 1] > 0.02);
+  const R = Z.map(rows), body: number[] = [], glass: number[] = [], pane: number[] = [], liner: number[] = [];
   const tri = (out: number[], ...p: P3[]) => { const [a, b, c] = p; const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 2e-6) return; out.push(...a, ...b, ...c); };
   const isGlass = (j: number, z: number) => {
     if (j === 4) return s.side.some(([a, b]) => z > a && z < b) && top(z) - belt0(z) > 0.1;
@@ -84,12 +85,13 @@ function shell(T: any, s: Spec, o: { solidBack?: boolean } = {}): Shell {
     return false;
   };
   for (let i = 0; i < Z.length - 1; i++) for (let j = 0; j < 9; j++) {
-    const zm = (Z[i] + Z[i + 1]) / 2, out = isGlass(j, zm) ? glass : body;
+    const zm = (Z[i] + Z[i + 1]) / 2, isG = isGlass(j, zm), mine = isG && j === 4 && zm > s.side[0][0] && zm < s.side[0][1];
     for (const q of [1, -1]) {
+      const out = !isG ? body : mine && q < 0 ? pane : glass;
       const a: P3 = [R[i][j][0] * q, R[i][j][1], Z[i]], b: P3 = [R[i][j + 1][0] * q, R[i][j + 1][1], Z[i]], c: P3 = [R[i + 1][j + 1][0] * q, R[i + 1][j + 1][1], Z[i + 1]], d: P3 = [R[i + 1][j][0] * q, R[i + 1][j][1], Z[i + 1]];
       if (q > 0) { tri(out, a, b, c); tri(out, a, c, d); } else { tri(out, a, c, b); tri(out, a, d, c); }
       // the inside of the cabin, a finger's width in
-      if (out === body && j >= 2 && zm < s.cowl + 0.04 && zm > s.zb + 0.1) {
+      if (out === body && !o.coarse && j >= 2 && zm < s.cowl + 0.04 && zm > s.zb + 0.1) {
         const n = (p: P3): P3 => [p[0] * 0.955, p[1] - (j >= 6 ? 0.03 : 0.004), p[2]];
         if (q > 0) { tri(liner, n(a), n(c), n(b)); tri(liner, n(a), n(d), n(c)); } else { tri(liner, n(a), n(b), n(c)); tri(liner, n(a), n(c), n(d)); }
       }
@@ -101,7 +103,7 @@ function shell(T: any, s: Spec, o: { solidBack?: boolean } = {}): Shell {
   }
   const geo = (p: number[]) => { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return toCreasedNormals(g, 0.62); };
   const sideX = (z: number, y: number) => { const r = rows(z); for (let j = 1; j < r.length - 1; j++) if (y <= r[j + 1][1]) { const k = Math.max(0, (y - r[j][1]) / Math.max(1e-6, r[j + 1][1] - r[j][1])); return r[j][0] + (r[j + 1][0] - r[j][0]) * k; } return 0; };
-  return { body: geo(body), glass: geo(glass), liner: geo(liner), sideX, top, bottom };
+  return { body: geo(body), glass: geo(glass), pane: geo(pane), liner: geo(liner), sideX, top, bottom };
 }
 
 // ═════════════════════════════════ its painted skin ═════════════════════════════════
@@ -154,7 +156,9 @@ interface Look {
   glass: [string, string]; plate: string;
   heads: { x: number; y: number; w: number; h: number; round?: boolean }; tails: { x: number; y: number; w: number; h: number };
   bumper: { y: number; h: number; out: number };
-  driver?: "len" | "man" | null;
+  driver?: Sitter | null;
+  /** His window winds down (`window` 0..1): a draw of its own. */
+  winds?: boolean;
   /** Fits it out further. */
   extra?(b: Bag, s: Spec, sh: Shell, white: { uv: () => [number, number] }): void;
   wipers?: boolean;
@@ -171,30 +175,53 @@ function wheel(T: any, b: Bag, x: number, y: number, z: number, r: number, w: nu
   b.add(g, (_x, py, pz) => { const q = Math.hypot(py, pz) / r; if (q > 0.65) return q > 0.97 ? "#26272a" : "#1b1c1e"; if (q < 0.16) return dark; const a = (Math.atan2(pz, py) / (Math.PI * 2)) * 18; return q > 0.3 && q < 0.58 && Math.round(a) % 3 === 0 ? dark : hub; }, { at: [x, y, z] }, uv);
 }
 
-/** Somebody at the wheel. Len: flat cap, glasses, beige mac, a notebook on the wheel. man: a neat man in a dark coat. */
-function atWheel(T: any, b: Bag, who: "len" | "man", x: number, y: number, z: number, uv: { uv: () => [number, number] }) {
-  const coat = who === "len" ? "#c9b48c" : "#2c3140", skinC = "#d9a68a", o = { ...uv, lit: G.inside };
+/** Who can be drawn sitting: Len (flat cap, glasses, beige mac, his notebook), a neat man in a dark coat, a customer, Baz (cap, apron, his paper). */
+export type Sitter = "len" | "man" | "customer" | "baz";
+const WHO: Record<Sitter, { coat: string; skin: string; hair: string; front?: string; glasses?: boolean; cap?: string; brow: string }> = {
+  len: { coat: "#c9b48c", skin: "#d6a083", hair: "#e4e0d8", front: "#3d4a3a", glasses: true, cap: "#6b5f4c", brow: "#d8d2c6" },
+  man: { coat: "#2c3140", skin: "#d3a083", hair: "#4a4038", front: "#eef0f2", glasses: true, brow: "#4a4038" },
+  customer: { coat: "#4b5a6c", skin: "#cf9a7c", hair: "#2d2622", front: "#c9cdd2", brow: "#2d2622" },
+  baz: { coat: "#5f6f52", skin: "#c98f70", hair: "#5a5148", front: "#c7472f", cap: "#22324d", brow: "#5a5148" },
+};
+/** Somebody sitting, from the hips up, at x, y, z facing +z. `hold`: his hands on a wheel, or a paper held up. */
+export function sitter(T: any, b: Bag, who: Sitter, x: number, y: number, z: number, uv: Partial<PieceOpts> = {}, o: { lit?: number; hold?: "wheel" | "paper"; down?: number } = {}) {
+  const W = WHO[who], skinC: Paint = (_x, py, pz) => { const low = Math.max(0, 0.66 - py) * 1.6, side = Math.max(0, 0.06 - pz) * 1.4; return tone(W.skin, -Math.min(0.42, low + side + (W.cap && py > 0.715 ? 0.22 : 0))); }, q0 = { ...uv, lit: o.lit ?? 0 }, dn = o.down ?? 0;
   b.in({ at: [x, y, z] }, () => {
-    b.add(bodyRings(T, [[0, 0.17, 0.13], [0.2, 0.185, 0.13], [0.42, 0.205, 0.12], [0.5, 0.15, 0.1], [0.55, 0.06, 0.065]], 10), coat, {}, o);
-    b.add(bodyRings(T, [[0.5, 0.055, 0.06], [0.58, 0.058, 0.066, 0.01]], 8), skinC, {}, o);
-    b.add(bodyRings(T, [[0.56, 0.05, 0.05, 0.02], [0.62, 0.075, 0.088, 0.02], [0.7, 0.083, 0.1, 0.018], [0.79, 0.07, 0.085, 0.005], [0.83, 0.03, 0.04]], 10), skinC, {}, o);
-    if (who === "len") {
-      b.add(bodyRings(T, [[0.6, 0.082, 0.07, -0.035], [0.7, 0.088, 0.075, -0.035], [0.745, 0.086, 0.07, -0.03]], 10), "#e4e0d8", {}, o);
-      // the cap: a flat drum pulled forward, and its peak
-      b.add(bodyRings(T, [[0.735, 0.094, 0.105, 0.0], [0.775, 0.112, 0.128, 0.012], [0.81, 0.1, 0.115, 0.02], [0.83, 0.05, 0.06, 0.02]], 12), "#6b5f4c", {}, o);
-      b.add(new T.CylinderGeometry(0.088, 0.092, 0.012, 12, 1, false, -Math.PI / 2, Math.PI), "#5b5040", { at: [0, 0.745, 0.075], rot: [0.12, 0, 0] }, o);
-      for (const q of [-1, 1]) b.add(new T.TorusGeometry(0.026, 0.0045, 4, 10), "#1d1b19", { at: [q * 0.034, 0.69, 0.112] }, o);
-      b.box(0.2, 0.25, 0.02, 0, 0.36, 0.13, "#3d4a3a", o); // a dark jumper in the mac
-    } else {
-      b.add(bodyRings(T, [[0.68, 0.088, 0.075, -0.03], [0.76, 0.092, 0.1, -0.008], [0.83, 0.072, 0.085, -0.004], [0.85, 0.03, 0.04]], 10), "#4a4038", {}, o);
-      b.add(bodyRings(T, [[0.38, 0.05, 0.02, 0.118], [0.5, 0.055, 0.02, 0.095]], 6), "#eef0f2", {}, o);
-      for (const q of [-1, 1]) b.add(new T.TorusGeometry(0.024, 0.004, 4, 10), "#17181a", { at: [q * 0.033, 0.7, 0.112] }, o);
+    b.add(bodyRings(T, [[0, 0.17, 0.13], [0.2, 0.185, 0.13], [0.42, 0.205, 0.12], [0.5, 0.15, 0.1], [0.55, 0.06, 0.065]], 10), (_x, py) => tone(W.coat, -0.25 + py * 0.5), {}, q0);
+    if (W.front) b.add(bodyRings(T, [[0.06, 0.1, 0.03, 0.108], [0.34, 0.1, 0.03, 0.1], [0.5, 0.062, 0.022, 0.088]], 8), W.front, {}, q0);
+    if (who === "baz") { b.box(0.2, 0.3, 0.012, 0, 0.18, 0.142, W.front!, q0); for (const q of [-1, 1]) b.rod([q * 0.09, 0.33, 0.14], [q * 0.06, 0.52, 0.06], 0.008, W.front!, 4, q0); }
+    // the head tips about the neck
+    b.in({ at: [0, 0.56, 0.01], rot: [dn, 0, 0] }, () => b.in({ at: [0, -0.56, -0.01] }, () => {
+      b.add(bodyRings(T, [[0.5, 0.055, 0.06], [0.6, 0.058, 0.066, 0.01]], 8), tone(W.skin, -0.3), {}, q0);
+      b.add(bodyRings(T, [[0.555, 0.03, 0.034, 0.052], [0.575, 0.05, 0.062, 0.036], [0.615, 0.068, 0.085, 0.024], [0.66, 0.076, 0.094, 0.02], [0.7, 0.081, 0.098, 0.018], [0.74, 0.08, 0.096, 0.014], [0.79, 0.07, 0.085, 0.005], [0.83, 0.03, 0.04]], 14), skinC, {}, q0);
+      b.add(new T.ConeGeometry(0.019, 0.055, 5), tone(W.skin, 0.06), { at: [0, 0.668, 0.12], rot: [-0.32, 0, 0] }, q0); b.ball(0.0155, 0, 0.648, 0.124, tone(W.skin, -0.04), 7, 1, q0);
+      b.box(0.046, 0.007, 0.012, 0, 0.61, 0.107, "#8c4f43", q0);
+      for (const q of [-1, 1]) {
+        b.ball(0.024, q * 0.083, 0.672, 0.012, tone(W.skin, -0.12), 7, [0.5, 1.2, 0.85], q0);
+        b.ball(0.0135, q * 0.033, 0.694, 0.103, "#f2eee6", 7, [1.25, 0.8, 0.6], q0); b.ball(0.0085, q * 0.033, 0.692, 0.1105, "#241b17", 6, 1, q0);
+        b.box(0.036, 0.008, 0.012, q * 0.034, 0.718, 0.108, W.brow, { ...q0, rot: [0, 0, q * -0.12] });
+        if (W.glasses) { b.add(new T.TorusGeometry(0.027, 0.0038, 4, 12), "#1d1b19", { at: [q * 0.034, 0.69, 0.117] }, q0); b.rod([q * 0.06, 0.692, 0.112], [q * 0.082, 0.692, 0.02], 0.003, "#1d1b19", 4, q0); }
+      }
+      if (W.glasses) b.rod([-0.009, 0.694, 0.119], [0.009, 0.694, 0.119], 0.0032, "#1d1b19", 4, q0);
+      if (W.cap) {
+        b.add(bodyRings(T, [[0.62, 0.079, 0.066, -0.032], [0.7, 0.087, 0.076, -0.034], [0.74, 0.085, 0.07, -0.03]], 10), W.hair, {}, q0);
+        // a flat cap: a flat drum pulled forward, and its peak (Baz's is a baseball cap: rounder, a longer peak)
+        const flat = who === "len";
+        b.add(bodyRings(T, flat ? [[0.735, 0.094, 0.105, 0.0], [0.775, 0.112, 0.128, 0.012], [0.81, 0.1, 0.115, 0.02], [0.83, 0.05, 0.06, 0.02]] : [[0.735, 0.09, 0.104, 0.0], [0.79, 0.09, 0.103, -0.002], [0.835, 0.066, 0.076, -0.004], [0.855, 0.02, 0.026]], 14), (_x, py) => tone(W.cap!, py < 0.75 ? -0.25 : (py - 0.78) * 1.4), {}, q0);
+        b.add(new T.CylinderGeometry(flat ? 0.088 : 0.084, flat ? 0.092 : 0.088, 0.012, 14, 1, false, -Math.PI / 2, Math.PI), tone(W.cap, -0.2), { at: [0, 0.745, flat ? 0.075 : 0.085], rot: [0.14, 0, 0], scale: flat ? 1 : [1, 1, 1.25] }, q0);
+      } else b.add(bodyRings(T, [[0.68, 0.085, 0.072, -0.032], [0.745, 0.091, 0.1, -0.01], [0.8, 0.084, 0.096, -0.004], [0.845, 0.055, 0.065], [0.86, 0.02, 0.026]], 12), (_x, py) => tone(W.hair, (py - 0.78) * 1.6), {}, q0);
+    }));
+    for (const q of [-1, 1]) {
+      b.rod([q * 0.19, 0.44, 0], [q * 0.25, 0.2, 0.14], 0.05, tone(W.coat, -0.1), 7, q0);
+      if (who === "len" && q < 0) continue; // his writing arm is a piece of its own
+      const [hx, hy, hz] = o.hold === "paper" ? [q * 0.2, 0.3, 0.36] : [q * 0.13, 0.28, 0.41];
+      b.rod([q * 0.25, 0.2, 0.14], [hx, hy - 0.01, hz - 0.03], 0.042, W.coat, 7, q0); b.ball(0.042, hx, hy, hz, tone(W.skin, -0.05), 7, 1, q0);
     }
-    // his arms to the wheel
-    for (const q of [-1, 1]) { b.rod([q * 0.19, 0.44, 0], [q * 0.25, 0.2, 0.14], 0.05, coat, 7, o); if (who === "len" && q < 0) continue; b.rod([q * 0.25, 0.2, 0.14], [q * 0.14, 0.27, 0.38], 0.042, coat, 7, o); b.ball(0.042, q * 0.13, 0.28, 0.41, skinC, 7, 1, o); }
-    if (who === "len") b.box(0.17, 0.008, 0.21, 0.02, 0.33, 0.4, "#f4f0e4", { ...o, rot: [0.9, 0, 0] });
+    if (who === "len") { b.box(0.17, 0.008, 0.21, 0.02, 0.33, 0.4, "#f4f0e4", { ...q0, rot: [0.9, 0, 0] }); for (let i = 0; i < 6; i++) b.box(0.12, 0.003, 0.006, 0.01, 0.4 - i * 0.022, 0.352 + i * 0.0175, "#7c86a8", { ...q0, rot: [0.9, 0, 0] }); }
+    if (o.hold === "paper") for (const q of [-1, 1]) { b.quad([0, 0.12, 0.33], [q * 0.27, 0.13, 0.38], [q * 0.26, 0.47, 0.36], [0, 0.46, 0.31], "#e6e2d6", q0); b.quad([q * 0.27, 0.13, 0.381], [0, 0.12, 0.331], [0, 0.46, 0.311], [q * 0.26, 0.47, 0.361], "#efece2", q0); for (let i = 0; i < 5; i++) b.box(0.2, 0.012, 0.003, q * 0.135, 0.19 + i * 0.05, 0.372 - i * 0.004, i === 4 ? "#22242a" : "#8b8b86", { ...q0, rot: [0.06, q * -0.18, 0] }); }
   });
 }
+const atWheel = (T: any, b: Bag, who: Sitter, x: number, y: number, z: number, uv: { uv: () => [number, number] }) => sitter(T, b, who, x, y, z, uv, { lit: G.inside, hold: "wheel", down: who === "len" ? 0.12 : 0 });
 
 function makeCar(T: any, kit: StyleKit, s: Spec, k: Look, art: Art, o: { dirty?: number; /** muck that washes off */ muck?: Art } = {}): Vehicle {
   const own: any[] = [], lit: LitBank = litBank(), group = new T.Group(), sh = shell(T, s, { solidBack: k.solidBack }), b = new Bag(T), W = { uv: WHITE };
@@ -221,7 +248,12 @@ function makeCar(T: any, kit: StyleKit, s: Spec, k: Look, art: Art, o: { dirty?:
     const H = k.heads, L = k.tails;
     b.cbox(H.w + 0.03, H.h + 0.03, 0.04, 0.01, q * H.x, H.y, hz - 0.012, "#1b1c1e", W);
     if (H.round) { b.add(new T.CylinderGeometry(H.h / 2, H.h / 2, 0.03, 14), "#f4f0e2", { at: [q * H.x, H.y, hz + 0.005], rot: [Math.PI / 2, 0, 0] }, { ...W, lit: G.head }); }
-    else b.cbox(H.w, H.h, 0.04, 0.012, q * H.x, H.y, hz + 0.004, "#f2efe4", { ...W, lit: G.head });
+    else {
+      // ribbed glass with the bulb's bowl showing through it
+      b.cbox(H.w, H.h, 0.04, 0.012, q * H.x, H.y, hz + 0.004, (_x, y) => (y > 0 ? "#e9e5d6" : "#cfcab9"), { ...W, lit: G.head });
+      b.add(new T.CylinderGeometry(H.h * 0.4, H.h * 0.4, 0.004, 12), "#fffbee", { at: [q * (H.x - H.w * 0.14), H.y, hz + 0.0255], rot: [Math.PI / 2, 0, 0] }, { ...W, lit: G.head });
+      for (let i = 1; i < 7; i++) b.box(0.0035, H.h * 0.9, 0.003, q * H.x - H.w / 2 + (i * H.w) / 7, H.y, hz + 0.0275, "#a5a193", { ...W, lit: G.head });
+    }
     b.cbox(0.05, H.h * 0.92, 0.05, 0.01, q * (H.x + H.w / 2 + 0.045), H.y, hz - 0.012, "#d07a26", W);
     b.cbox(L.w, L.h, 0.05, 0.012, q * L.x, L.y, s.zb - 0.008, (_x, y) => (y > L.h * 0.18 ? "#c9781f" : y < -L.h * 0.3 ? "#e6e0d6" : "#b01f1c"), { ...W, lit: G.tail });
     heads.push([q * H.x, H.y, hz + 0.05]); tails.push([q * L.x, L.y, s.zb - 0.06]);
@@ -251,9 +283,11 @@ function makeCar(T: any, kit: StyleKit, s: Spec, k: Look, art: Art, o: { dirty?:
   }
   // the glass: dark low down, the sky in it high up
   const gb = new Bag(T), gl = sh.glass; gl.computeBoundingBox(); const y0 = gl.boundingBox.min.y, y1 = gl.boundingBox.max.y;
-  gb.add(gl, (_x, y) => mixHex(k.glass[0], k.glass[1], Math.pow((y - y0) / (y1 - y0), 1.6)));
+  const tint: Paint = (_x, y) => mixHex(k.glass[0], k.glass[1], Math.pow(Math.max(0, Math.min(1, (y - y0) / (y1 - y0))), 1.6)), pb = new Bag(T);
+  gb.add(gl, tint); (k.winds ? pb : gb).add(sh.pane, tint);
   const clear = 0.27, gm = paintMat(kit, lit, { transparent: true, opacity: clear }); gm.depthWrite = false;
   const glass = gb.mesh(gm, { cast: false, receive: false, order: 3 }); own.push(gm, glass.geometry); group.add(glass);
+  const pane = k.winds ? pb.mesh(gm, { cast: false, receive: false, order: 3, pass: true }) : null; if (pane) { own.push(pane.geometry); group.add(pane); }
   // rain on the windscreen, wiped clear in two fans, and the wipers
   let blades: any = null, drops: any = null;
   const foot = new T.Vector3(0, sh.top(s.cowl - 0.03), s.cowl - 0.03), hd = new T.Vector3(0, sh.top(s.head + 0.04), s.head + 0.04), up = hd.clone().sub(foot), gLen = up.length(); up.normalize();
@@ -275,6 +309,7 @@ function makeCar(T: any, kit: StyleKit, s: Spec, k: Look, art: Art, o: { dirty?:
   const apply = () => {
     lit.value[G.head] = 1.05 * v.lamps!; lit.value[G.tail] = 0.7 * Math.max(v.tail!, v.lamps! * 0.6) + 1.6 * v.brake!; lit.value[G.inside] = v.inside!;
     dirt.value = v.dirt!; gm.opacity = clear + (0.86 - clear) * v.steam!; gm.color.copy(base).lerp(fogged, v.steam!); gm.emissive.set("#8d979c").multiplyScalar(0.55 * v.steam!);
+    if (pane) { pane.position.y = -0.5 * v.window!; pane.visible = v.window! < 0.97; }
     if (driver) driver.visible = v.driver! > 0.5;
     if (drops) drops.visible = v.wet! > 0.02; if (drops) drops.material.opacity = 0.8 * v.wet!;
   };
@@ -308,7 +343,7 @@ export function oldHatch(T: any, kit: StyleKit, o: { driver?: boolean } = {}): V
   return makeCar(T, kit, HATCH, {
     paint: "#d3bf95", trim: "#2b2c2e", seat: "#5b4a3a", hub: "#8d8f8e", hubs: ["#8d8f8e", "#8d8f8e", "#4a4b4d", "#8d8f8e"], glass: ["#1d2529", "#8fa0a6"], plate: "E471 KMR",
     heads: { x: 0.53, y: 0.665, w: 0.25, h: 0.145 }, tails: { x: 0.64, y: 0.76, w: 0.13, h: 0.24 }, bumper: { y: 0.44, h: 0.15, out: 0.07 },
-    driver: o.driver === false ? null : "len", wipers: true, seatY: 0.47, wheelY: 0.83, seatZ: -0.1,
+    driver: o.driver === false ? null : "len", winds: true, wipers: true, seatY: 0.47, wheelY: 0.83, seatZ: -0.1,
     extra(b, s, sh, W) {
       // a rubbing strip, door handles, an aerial with a bend in it, a tartan blanket on the back shelf
       for (const q of [1, -1]) { for (const [a, z] of [[0.72, 0.38], [-0.74, -0.24]]) b.box(0.014, 0.035, Math.abs(a - z), q * (sh.sideX((a + z) / 2, 0.6) + 0.004), 0.6, (a + z) / 2, "#2b2c2e", W); b.box(0.022, 0.03, 0.13, q * (sh.sideX(-0.16, 0.86) + 0.008), 0.855, -0.14, "#1e1f21", W); }
@@ -364,14 +399,14 @@ const bigArt = (paint: string, pl: string): Art => ({
   back(g, X, Y, M) { g.strokeStyle = "rgba(6,6,8,0.7)"; g.lineWidth = 2; g.strokeRect(X(-0.7), Y(1.1), 1.4 * M, 0.52 * M); plate(g, X(0), Y(0.82), 0.52 * M, "#e8c53a", pl); },
   front(g, X, Y, M) { g.fillStyle = "#0d0e10"; g.beginPath(); g.moveTo(X(-0.46), Y(0.84)); g.lineTo(X(0.46), Y(0.84)); g.lineTo(X(0.38), Y(0.54)); g.lineTo(X(-0.38), Y(0.54)); g.fill(); g.strokeStyle = "#5a5e64"; g.lineWidth = 1.6; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(X(-0.44 + i * 0.01), Y(0.84 - i * 0.05)); g.lineTo(X(0.44 - i * 0.01), Y(0.84 - i * 0.05)); g.stroke(); } plate(g, X(0), Y(0.46), 0.52 * M, "#ece9df", pl); },
 });
-/** A big new car. Black: Tull's. White: the car-wash customer's. */
-export function bigCar(T: any, kit: StyleKit, colour: "black" | "white", o: { driver?: boolean } = {}): Vehicle {
-  const paint = colour === "black" ? "#1d2026" : "#e9ebec";
+/** A big new car. Black: Tull's. White: the car-wash customer's (he sits in it). Blue: yours, by the end. */
+export function bigCar(T: any, kit: StyleKit, colour: "black" | "white" | "blue", o: { driver?: boolean; /** wipers and a window that winds down */ works?: boolean } = {}): Vehicle {
+  const paint = { black: "#1d2026", white: "#e9ebec", blue: "#27466e" }[colour];
   return makeCar(T, kit, BIG, {
-    paint, shine: colour === "black" ? 0.42 : 0.2, trim: colour === "black" ? "#101114" : "#33363a", seat: "#2a2b30", hub: "#c3c7cb", glass: ["#0d1114", "#8fa3ad"], plate: "", heads: { x: 0.66, y: 0.82, w: 0.3, h: 0.1 }, tails: { x: 0.72, y: 0.98, w: 0.26, h: 0.13 },
-    bumper: { y: 0.46, h: 0.13, out: 0.03 }, driver: o.driver ? "man" : null, seatY: 0.62, wheelY: 0.98, seatZ: 0.12,
+    paint, shine: colour === "white" ? 0.2 : 0.42, trim: colour === "white" ? "#33363a" : "#101114", wipers: o.works, winds: o.works, seat: "#2a2b30", hub: "#c3c7cb", glass: ["#0d1114", "#8fa3ad"], plate: "", heads: { x: 0.66, y: 0.82, w: 0.3, h: 0.1 }, tails: { x: 0.72, y: 0.98, w: 0.26, h: 0.13 },
+    bumper: { y: 0.46, h: 0.13, out: 0.03 }, driver: o.driver ? (colour === "white" ? "customer" : "man") : null, seatY: 0.62, wheelY: 0.98, seatZ: 0.12,
     extra(b, s, sh, W) { for (const q of [1, -1]) { b.rod([q * 0.62, 1.6, 0.2], [q * 0.62, 1.58, -1.4], 0.016, "#8e9398", 6, W); void sh; void s; } },
-  }, bigArt(paint, colour === "black" ? "KM23 RTX" : "KM24 BGG"));
+  }, bigArt(paint, { black: "KM23 RTX", white: "KM24 BGG", blue: "KM24 RKY" }[colour]));
 }
 
 const SALOON: Spec = {
@@ -432,9 +467,9 @@ export function dadsVan(T: any, kit: StyleKit, o: { dirty?: number; driver?: boo
     back(g, X, Y, M) { g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(2.1)); g.lineTo(X(0), Y(0.5)); g.stroke(); g.strokeRect(X(-0.88), Y(2.08), 1.76 * M, 1.56 * M); plate(g, X(-0.42), Y(0.72), 0.5 * M, "#e8c53a", "KM09 GRK"); },
     front(g, X, Y, M) { g.fillStyle = "#1a1b1d"; g.fillRect(X(-0.5), Y(0.96), 1.0 * M, 0.19 * M); g.fillStyle = "#44474a"; for (let i = 0; i < 4; i++) g.fillRect(X(-0.5), Y(0.93 - i * 0.045), 1.0 * M, 1.8); plate(g, X(0), Y(0.5), 0.52 * M, "#ece9df", "KM09 GRK"); },
   }, { dirty: o.dirty ?? 1, muck: {
-    top: "rgba(120,104,82,0.5)",
+    top: "rgba(120,104,82,0.62)",
     side(g, X, Y, M) {
-      muck(g, 0, 0, 512, 192, 1, 15, [X(1.6), X(-1.42)], 0.7);
+      muck(g, 0, 0, 512, 192, 1.1, 15, [X(1.6), X(-1.42)], 0.85);
       // a hand's swipe by the handle: the paint shows through
       g.globalCompositeOperation = "destination-out"; g.strokeStyle = "rgba(0,0,0,0.85)"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(X(0.44), Y(1.0)); g.quadraticCurveTo(X(0.3), Y(0.92), X(0.12), Y(0.98)); g.stroke(); g.globalCompositeOperation = "source-over";
     },
@@ -444,6 +479,95 @@ export function dadsVan(T: any, kit: StyleKit, o: { dirty?: number; driver?: boo
       g.globalCompositeOperation = "destination-out"; g.font = `700 ${Math.round(0.155 * M)}px "Comic Sans MS", "Segoe Print", cursive`; g.textAlign = "center"; g.fillStyle = "rgba(0,0,0,0.95)";
       ["ALSO", "AVAILABLE", "IN WHITE"].forEach((w, i) => { g.save(); g.translate(X(0.43), Y(1.24 - i * 0.18)); g.rotate(-0.05); g.fillText(w, 0, 0, 0.8 * M); g.restore(); }); g.globalCompositeOperation = "source-over";
     },
-    front(g) { muck(g, 256, 192, 256, 256, 0.75, 23, [], 0.55); },
+    front(g) { muck(g, 256, 192, 256, 256, 1.05, 23, [], 0.95); },
   } });
+}
+
+/**
+ * A car that is only parked: the same shapes, no inside, painted straight into a place's own bag (no draws of its own,
+ * about 1,300 triangles). `frost`: how white with it.
+ */
+export function parkedCar(T: any, b: Bag, put: Put, kind: "hatch" | "saloon" | "big" | "van", paint: string, o: { frost?: number; lit?: number } = {}) {
+  const s = { hatch: HATCH, saloon: SALOON, big: BIG, van: VAN }[kind], sh = shell(T, s, { solidBack: kind === "van", coarse: true }), fr = o.frost ?? 0, ice = (c: string, k: number) => (fr ? mixHex(c, "#dfe9f2", fr * k) : c), belt = table(s.belt);
+  b.in(put, () => {
+    b.add(sh.body, (_x, y, z, nx, ny, nz) => { const seam = Math.abs(nx) > 0.5 && y < belt(z) - 0.03 && y > s.sill + 0.05 && s.side.some(([p, q]) => Math.abs(z - (p + q) / 2) < 0.02); return seam ? tone(paint, -0.5) : ice(tone(mixHex(paint, "#2a2622", Math.max(0, 0.3 - y * 0.36)), Math.max(0, ny) * 0.16 - Math.max(0, -ny) * 0.4 + (Math.abs(nz) > 0.6 ? -0.06 : 0)), 0.15 + Math.max(0, ny) * 0.75); });
+    for (const g of [sh.glass, sh.pane]) b.add(g, (_x, y, _z, _nx, ny) => ice(mixHex("#171d21", "#7f929c", Math.pow(Math.max(0, Math.min(1, (y - belt(0)) / Math.max(0.1, s.h - belt(0)))), 1.5) * 0.75 + Math.max(0, ny) * 0.2), 0.8));
+    b.box(s.w * 1.75, 0.2, s.zf - s.zb - 0.4, 0, s.sill + 0.02, (s.zf + s.zb) / 2, "#101012");
+    for (const z of s.wheelZ) for (const q of [1, -1]) { b.cyl(s.wheelR, s.wheelR, s.wheelW, q * s.track, s.wheelR, z, "#191a1c", 12, { rot: [0, 0, Math.PI / 2] }); b.cyl(s.wheelR * 0.6, s.wheelR * 0.6, 0.02, q * (s.track + s.wheelW / 2), s.wheelR, z, "#8f9294", 9, { rot: [0, 0, Math.PI / 2] }); }
+    for (const [z, f] of [[s.zf, 1], [s.zb, -1]]) { b.box(s.w * 1.86, 0.12, 0.1, 0, s.wheelR + 0.14, z, "#26282b"); b.box(0.5, 0.1, 0.012, 0, s.wheelR + 0.15, z + f * 0.056, f > 0 ? "#e2dfd4" : "#d8b83c"); for (const q of [1, -1]) b.box(0.27, 0.12, 0.05, q * s.w * 0.7, belt(z) - 0.09, z, f > 0 ? "#e4e2d6" : "#9c1f1c", { lit: f > 0 ? 0 : o.lit ?? 0 }); }
+  });
+}
+
+// ═════════════════════════════════ the bus ═════════════════════════════════
+
+/** A row of lit bus windows, painted: seats, poles, and the people on it. `door` near its front end. */
+function deck(g: CanvasRenderingContext2D, w: number, h: number, seed: number, who: number, door: 0 | 1 | -1, day: boolean) {
+  const r = rand(seed), l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, day ? "#aebabd" : "#fff3cf"); l.addColorStop(0.3, day ? "#8d9a9e" : "#f7d891"); l.addColorStop(1, day ? "#57646a" : "#c9954a"); g.fillStyle = l; g.fillRect(0, 0, w, h);
+  g.fillStyle = day ? "#c9d2d2" : "#fffdf0"; g.fillRect(0, h * 0.06, w, h * 0.05);
+  // the far side's windows, dark
+  g.fillStyle = day ? "rgba(214,226,230,0.55)" : "rgba(58,44,40,0.5)"; for (let x = 6; x < w; x += 47) g.fillRect(x, h * 0.22, 39, h * 0.42);
+  for (let x = 14; x < w; x += 23) { g.fillStyle = x % 2 ? "#8c2f2c" : "#7a2826"; g.beginPath(); g.moveTo(x, h); g.lineTo(x + 1, h * 0.6); g.quadraticCurveTo(x + 8, h * 0.52, x + 15, h * 0.6); g.lineTo(x + 16, h); g.fill(); g.fillStyle = "#e0b04a"; g.fillRect(x + 1, h * 0.57, 14, 2); }
+  g.strokeStyle = "#e8a92e"; g.lineWidth = 1.8; for (let x = 36; x < w; x += 69) { g.beginPath(); g.moveTo(x, h * 0.1); g.lineTo(x, h); g.stroke(); }
+  for (let i = 0; i < who; i++) {
+    const x = 26 + ((i + r() * 0.7) / who) * (w - 60), y = h * (0.42 + r() * 0.05), c = ["#26303c", "#4a3a34", "#3d4a3a", "#5a2f33", "#2c2c33"][Math.floor(r() * 5)], sk = ["#c99272", "#a56f52", "#d8a88a", "#6d4a38"][Math.floor(r() * 4)];
+    g.fillStyle = c; g.beginPath(); g.moveTo(x - 11, h); g.quadraticCurveTo(x - 11, y + 10, x, y + 8); g.quadraticCurveTo(x + 11, y + 10, x + 11, h); g.fill(); g.fillStyle = sk; g.beginPath(); g.ellipse(x, y, 5.4, 6.8, 0, 0, 7); g.fill(); g.fillStyle = r() > 0.4 ? "#2a211c" : "#c9c4ba"; g.beginPath(); g.ellipse(x, y - 3.4, 6, 4.6, 0, 0, 7); g.fill();
+  }
+  // pillars, and the doors
+  g.fillStyle = "#15181a"; for (let x = 0; x < w; x += 58) g.fillRect(x - 2, 0, 5, h); g.fillRect(0, 0, w, 2.5); g.fillRect(0, h - 3, w, 3);
+  if (door) { const x = door > 0 ? w - 54 : 8; g.fillStyle = "#15181a"; g.fillRect(x - 3, 0, 48, h); g.fillStyle = day ? "#9fb0b4" : "#ffe9b4"; g.fillRect(x + 1, 3, 18, h - 5); g.fillRect(x + 23, 3, 18, h - 5); g.strokeStyle = "#e8a92e"; g.lineWidth = 2; for (const q of [x + 6, x + 36]) { g.beginPath(); g.moveTo(q, h * 0.3); g.lineTo(q, h * 0.85); g.stroke(); } }
+}
+/** The club's badge: a shield, a rook on a bar (the same bird as on the team sheet: storyProps.ts). */
+export function clubBadge(g: CanvasRenderingContext2D, x: number, y: number, r: number, a: string, d: string) {
+  g.save(); g.translate(x, y); g.scale(r / 34, r / 34);
+  g.beginPath(); g.moveTo(-28, -32); g.lineTo(28, -32); g.lineTo(28, 2); g.quadraticCurveTo(26, 24, 0, 36); g.quadraticCurveTo(-26, 24, -28, 2); g.closePath(); g.fillStyle = a; g.fill(); g.lineWidth = 5; g.strokeStyle = d; g.stroke();
+  g.fillStyle = d; g.beginPath(); g.moveTo(-15, 10); g.quadraticCurveTo(-13, -10, 4, -12); g.quadraticCurveTo(8, -20, 15, -14); g.lineTo(21, -11); g.lineTo(14, -8); g.quadraticCurveTo(14, 8, -4, 10); g.lineTo(-20, 17); g.closePath(); g.fill(); g.fillRect(-16, 16, 32, 5); g.restore();
+}
+
+/**
+ * The bus: a double-decker in green and cream, its windows lit, people on it, and the club's advert all over its back.
+ * Two draws. It faces +z with its doors on its left (+x). `number`, `to`: what the blind says.
+ */
+export function theBus(T: any, kit: StyleKit, o: { number?: string; to?: string; day?: boolean } = {}): Vehicle {
+  const own: any[] = [], lit = litBank(), group = new T.Group(), b = new Bag(T), pic = new Bag(T), day = o.day ?? false;
+  const X = 1.24, F = 5.1, B = -5.3, H = 4.3, green = "#23564a", cream = "#e6dcc0", W = { uv: (): [number, number] => [0, 0] };
+  // the shell: the same rounded box all the way up, closing over the top
+  const ring = (y: number, x: number, f: number, k: number, c = 0.24): P3[] => { const p: P3[] = []; for (const [sx, sz, a0] of [[1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI], [1, -1, Math.PI * 1.5]]) for (let i = 0; i <= 3; i++) { const a = a0 + (i / 3) * (Math.PI / 2); p.push([sx * (x - c) + Math.cos(a) * c, y, (sz > 0 ? f - c : k + c) + Math.sin(a) * c]); } return p.reverse(); };
+  const at: [number, number, number, number, number?][] = [[0.3, X - 0.03, F - 0.02, B + 0.02], [0.44, X, F, B], [1.02, X, F, B], [1.021, X, F, B], [2.06, X, F, B], [2.061, X, F, B], [2.5, X, F, B], [2.501, X, F, B], [3.46, X - 0.02, F - 0.07, B + 0.02], [3.461, X - 0.02, F - 0.07, B + 0.02], [3.72, X - 0.05, F - 0.12, B + 0.04], [4.0, X - 0.14, F - 0.24, B + 0.12, 0.3], [4.18, X - 0.34, F - 0.46, B + 0.32, 0.34], [H, X - 0.72, F - 0.95, B + 0.8, 0.3]];
+  b.add(loftGeo(T, at.map(([y, x, f, k, c]) => ring(y, x, f, k, c))), (_x, y, _z, _nx, ny) => (y < 1.0205 ? tone(green, y < 0.5 ? -0.25 : 0) : y < 2.0605 ? "#1b2022" : y < 2.5005 ? cream : y < 3.4605 ? "#1b2022" : tone(cream, ny > 0.6 ? -0.06 : 0)), {}, W);
+  b.quad([-X + 0.95, H - 0.004, F - 1.2], [X - 0.95, H - 0.004, F - 1.2], [X - 0.95, H - 0.004, B + 1], [-X + 0.95, H - 0.004, B + 1], cream, W);
+  b.box(2.3, 0.3, 9.6, 0, 0.32, -0.1, "#101213", W); b.box(2.5, 0.05, 10.42, 0, 1.03, -0.1, "#c9a94a", W);
+  for (const z of [3.15, -2.95]) for (const q of [1, -1]) { b.cyl(0.66, 0.66, 0.05, q * (X - 0.01), 0.52, z, "#0c0d0e", 18, { ...W, rot: [0, 0, Math.PI / 2] }); wheel(T, b, q * (X - 0.13), 0.49, z, 0.49, 0.3, "#8f9596", q, W); }
+  // lamps front and back, mirrors, number plates
+  const heads: P3[] = [], tails: P3[] = [];
+  for (const q of [1, -1]) { b.cbox(0.3, 0.2, 0.05, 0.02, q * 0.86, 0.72, F + 0.005, "#f4efdf", { ...W, lit: G.head }); b.cbox(0.12, 0.12, 0.05, 0.02, q * 1.08, 0.72, F - 0.015, "#d07a26", W); heads.push([q * 0.86, 0.72, F + 0.06]); b.cbox(0.13, 0.42, 0.05, 0.02, q * 1.05, 1.32, B - 0.005, "#c0211c", { ...W, lit: G.tail }); b.cbox(0.13, 0.15, 0.05, 0.02, q * 1.05, 0.98, B - 0.005, "#d07a26", W); tails.push([q * 1.05, 1.32, B - 0.06]); b.rod([q * (X - 0.05), 2.2, F - 0.12], [q * (X + 0.2), 2.02, F + 0.16], 0.02, "#17191a", 5, W); b.cbox(0.07, 0.36, 0.2, 0.02, q * (X + 0.2), 1.86, F + 0.16, "#17191a", W); }
+  b.box(2.36, 0.24, 0.07, 0, 0.44, F + 0.0, "#1a2f2a", W); b.box(2.36, 0.26, 0.07, 0, 0.44, B - 0.0, "#17191a", W); for (let i = 0; i < 5; i++) b.box(1.3, 0.03, 0.03, 0, 0.62 + i * 0.075, B - 0.004, "#0f1112", W);
+  // the pictures: both decks both sides, front and back
+  const [c, g] = cv(512, 512); g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 512);
+  const cell = (x: number, y: number, w: number, h: number, fn: (w: number, h: number) => void): [number, number, number, number] => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); fn(w, h); g.restore(); return [(x + 0.5) / 512, 1 - (y + h - 0.5) / 512, (x + w - 0.5) / 512, 1 - (y + 0.5) / 512]; };
+  const up = cell(0, 0, 512, 48, (w, h) => deck(g, w, h, 4, 5, 0, day)), lowL = cell(0, 50, 512, 52, (w, h) => deck(g, w, h, 9, 6, 1, day)), lowR = cell(0, 104, 512, 52, (w, h) => deck(g, w, h, 14, 7, 0, day));
+  const side = cell(0, 158, 512, 24, (w, h) => { g.fillStyle = cream; g.fillRect(0, 0, w, h); g.fillStyle = "#23564a"; g.font = "700 15px Georgia, 'Times New Roman', serif"; g.textBaseline = "middle"; g.textAlign = "center"; g.fillText("KINGSMOOR CORPORATION BUSES", w * 0.44, h / 2 + 1); g.fillStyle = "#12110d"; g.fillRect(w - 92, 2, 60, h - 4); g.fillStyle = "#ffab2a"; g.font = "700 13px Arial, sans-serif"; g.fillText(`${o.number ?? "9"}  ${o.to ?? "MILL LANE"}`, w - 62, h / 2 + 1, 56); });
+  const wind = cell(0, 184, 170, 84, (w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, day ? "#b9c6c9" : "#6d5a3c"); l.addColorStop(1, day ? "#4c585d" : "#2a241e"); g.fillStyle = l; g.fillRect(0, 0, w, h); g.fillStyle = day ? "rgba(230,240,244,0.5)" : "rgba(255,226,160,0.5)"; g.fillRect(10, 6, w - 20, 5); g.fillStyle = "#1c2026"; g.beginPath(); g.moveTo(18, h); g.quadraticCurveTo(20, 46, 38, 44); g.quadraticCurveTo(56, 46, 60, h); g.fill(); g.fillStyle = "#b98465"; g.beginPath(); g.ellipse(39, 35, 7.5, 9.5, 0, 0, 7); g.fill(); g.fillStyle = "#3a3a3e"; g.beginPath(); g.ellipse(39, 28, 8.4, 5, 0, 0, 7); g.fill(); g.strokeStyle = "#0d0e10"; g.lineWidth = 3; g.beginPath(); g.ellipse(46, 74, 18, 7, 0, 0, 7); g.stroke(); g.fillStyle = "#15181a"; g.fillRect(w / 2 - 2, 0, 4, h); g.fillRect(0, h - 5, w, 5); });
+  const upF = cell(172, 184, 170, 70, (w, h) => { deck(g, w, h, 21, 2, 0, day); g.fillStyle = "#15181a"; g.fillRect(w / 2 - 2, 0, 5, h); });
+  const blind = cell(172, 256, 170, 40, (w, h) => { g.fillStyle = "#0e0d0b"; g.fillRect(0, 0, w, h); g.fillStyle = "#ffab2a"; g.textBaseline = "middle"; g.font = "900 32px Arial, sans-serif"; g.textAlign = "left"; g.fillText(o.number ?? "9", 7, h / 2 + 2); g.font = "700 21px Arial, sans-serif"; g.textAlign = "right"; g.fillText(o.to ?? "MILL LANE", w - 7, h / 2 + 2, 112); });
+  const back = cell(0, 300, 200, 210, (w, h) => {
+    g.fillStyle = "#f0a11f"; g.fillRect(0, 0, w, h); g.fillStyle = "#17181b"; g.fillRect(0, h - 52, w, 52); clubBadge(g, w / 2, 58, 44, "#f0a11f", "#17181b"); g.textAlign = "center"; g.fillStyle = "#17181b"; g.font = "900 25px 'Arial Black', Arial, sans-serif"; g.fillText("KINGSMOOR", w / 2, 132, w - 16); g.fillText("CITY", w / 2, 153, w - 16); g.fillStyle = "#f7efdd"; g.font = "900 21px 'Arial Black', Arial, sans-serif"; g.fillText("IT'S ONLY RAIN.", w / 2, h - 27, w - 20); g.font = "700 11px Arial, sans-serif"; g.fillText("SATURDAY, 3 O'CLOCK", w / 2, h - 11);
+  });
+  const backUp = cell(202, 300, 170, 60, (w, h) => { deck(g, w, h, 33, 2, 0, day); g.fillStyle = "#15181a"; g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); });
+  const plateC = cell(202, 362, 100, 24, (w, h) => plate(g, w / 2, h / 2, w - 6, "#e8c53a", "KM56 BUS"));
+  const I = { lit: G.inside }, e = 0.012;
+  for (const q of [1, -1]) {
+    const run = (y0: number, y1: number, x0: number, x1: number, u: [number, number, number, number], lo: PieceOpts) => { const zA = q > 0 ? F - 0.24 : B + 0.24, zB = q > 0 ? B + 0.24 : F - 0.24; pic.quad([q * (x0 + e), y0, zA], [q * (x0 + e), y0, zB], [q * (x1 + e), y1, zB], [q * (x1 + e), y1, zA], "#ffffff", { ...lo, cell: u } as any); };
+    // from outside, the left side's front is on the left of the picture; the painted front is on the right: turn it round
+    const turn = (u: [number, number, number, number]): [number, number, number, number] => (q > 0 ? [u[2], u[1], u[0], u[3]] : u);
+    run(1.05, 2.04, X, X, turn(q > 0 ? lowL : lowR), I); run(2.53, 3.44, X, X - 0.02, turn(up), I); run(2.075, 2.48, X, X, side, { lit: G.brake });
+  }
+  const face = (f: number, z: number, w: number, y0: number, y1: number, u: [number, number, number, number], lo: PieceOpts, lean = 0) => pic.quad([-f * w, y0, z], [f * w, y0, z], [f * w, y1, z - f * lean], [-f * w, y1, z - f * lean], "#ffffff", { ...lo, cell: u } as any);
+  face(1, F + e, 1.02, 1.0, 2.05, wind, I); face(1, F + e, 1.02, 2.08, 2.47, blind, { lit: G.head }); face(1, F + e, 1.02, 2.53, 3.44, upF, I, 0.07);
+  face(-1, B - e, 0.95, 0.98, 2.56, back, { lit: G.brake }); face(-1, B - e, 0.98, 2.6, 3.42, backUp, I, 0.02); face(-1, B - 0.04, 0.27, 0.38, 0.51, plateC, {});
+  const map = tex(T, c, { aniso: 8 }), pm = paintMat(kit, lit), im = paintMat(kit, lit, { map }), body = b.mesh(pm, { name: "bus", pass: true }), pics = pic.mesh(im, { name: "bus-windows", pass: true, cast: false });
+  own.push(map, pm, im, body.geometry, pics.geometry); group.add(body, pics);
+  const v: Partial<Record<VehicleSwitch, number>> = { lamps: 1, tail: 1, brake: 0, inside: 1 };
+  const apply = () => { lit.value[G.head] = 1.0 * v.lamps!; lit.value[G.tail] = 0.8 * v.tail! + 1.3 * v.brake!; lit.value[G.inside] = (day ? 0.12 : 0.95) * v.inside!; lit.value[G.brake] = day ? 0.1 : 0.42; };
+  apply();
+  return { group, heads, tails, size: [X * 2, H, F - B], set(k, x) { v[k] = x; apply(); }, get: (k) => v[k] ?? 0, update() {}, dispose() { for (const x of own) x.dispose(); } };
 }

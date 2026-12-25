@@ -94,6 +94,8 @@ const SPOTS: Record<LocationId, Spot> = {
   // the story mode's places outside (25 Dec 2026), on their marks (you -2.6, 2.4 and him -3.6, 1.6). No career story
   // uses them yet: not looked at through this camera.
   rec: { at: [-3.1, 2], side: 141, gap: 1.28 },
+  carwash: { at: [-1.7, 3.35], side: 192, gap: 1.25 },
+  busstop: { at: [-1.75, 2.5], side: 205, gap: 1.25 },
 };
 /** How far each of you turns from the other towards the camera (degrees): two people square on to each other show it
  *  only the sides of their heads. */
