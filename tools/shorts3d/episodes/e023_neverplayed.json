@@ -1,0 +1,55 @@
+{
+ "code": "023",
+ "slug": "neverplayed",
+ "title": "The Footballer Who Never Played",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE COULDN'T",
+  "PLAY"
+ ],
+ "caption": "ten years of this, ten #football #brazil #footballstories",
+ "lines": [
+  [
+   "l1",
+   "He was a professional footballer for ten years. And he never played a match."
+  ],
+  [
+   "l2",
+   "He had one problem. He couldn't play."
+  ],
+  [
+   "l3",
+   "So at every new club, he said that he wasn't fit yet."
+  ],
+  [
+   "l4",
+   "Then, in his first proper training session, he fell over, and held his leg."
+  ],
+  [
+   "l5",
+   "While he was injured, he walked around on his phone, turning down offers from huge clubs."
+  ],
+  [
+   "l6",
+   "The phone was a toy."
+  ],
+  [
+   "l7",
+   "One day, a manager told him to warm up."
+  ],
+  [
+   "l8",
+   "So he got himself sent off, before he came on."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

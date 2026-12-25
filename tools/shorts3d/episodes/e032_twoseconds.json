@@ -1,0 +1,51 @@
+{
+ "code": "032",
+ "slug": "twoseconds",
+ "title": "Sent Off After Two Seconds",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "2 SECONDS",
+  "RED CARD"
+ ],
+ "caption": "to be fair have you heard one of those up close #football #sundayleague #redcard",
+ "lines": [
+  [
+   "l1",
+   "He got sent off after two seconds. And he hadn't touched the ball."
+  ],
+  [
+   "l2",
+   "He was standing right next to the referee, waiting for kick-off."
+  ],
+  [
+   "l3",
+   "The referee blew his whistle, right in his ear."
+  ],
+  [
+   "l4",
+   "And it was so loud that he swore."
+  ],
+  [
+   "l5",
+   "Red card."
+  ],
+  [
+   "l6",
+   "The match was two seconds old."
+  ],
+  [
+   "l7",
+   "He got a fine, and a ban for thirty-five days."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

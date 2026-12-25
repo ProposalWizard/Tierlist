@@ -1,0 +1,54 @@
+{
+ "code": "005",
+ "slug": "own-goal-on-purpose",
+ "title": "The Own Goal That Won The Match",
+ "settings": {
+  "speed": 0.97
+ },
+ "samples": 5,
+ "cover": [
+  "OWN GOAL",
+  "ON PURPOSE"
+ ],
+ "caption": "maths teachers watching this like it's a cup final #football #owngoal #footballstories",
+ "lines": [
+  [
+   "hook",
+   "This team is about to score an own goal, on purpose. And it's the smartest thing they'll ever do."
+  ],
+  [
+   "need",
+   "They were winning two one, with three minutes left. But to go through, they had to win by two."
+  ],
+  [
+   "rule",
+   "And this tournament had a very strange rule. In extra time, the first goal didn't count as one. It counted as two."
+  ],
+  [
+   "turn",
+   "So they stopped attacking, passed it back, and kicked it into their own net."
+  ],
+  [
+   "even",
+   "Two two. Now they just had to hang on for extra time."
+  ],
+  [
+   "twist",
+   "But the other team worked it out. If they lost by one, they were through. So now, they didn't care which goal they scored in."
+  ],
+  [
+   "both",
+   "And for the last three minutes, one team had to defend both ends of the pitch."
+  ],
+  [
+   "end",
+   "They held on. And in extra time, they scored. One goal. And they won by two."
+  ]
+ ],
+ "spell": {},
+ "facts": [
+  "Wikipedia, Barbados 4-2 Grenada (Caribbean Cup qualifying, 27 January 1994): Barbados led 2-0, Grenada scored in the 83rd minute, Barbados needed a two-goal win; the first goal in extra time won the match and counted double",
+  "The own goal came in the 87th minute after the defender and the keeper passed it between them; Grenada then tried to score in either goal and Barbados defended both nets until full time",
+  "Barbados scored in extra time and won 4-2"
+ ]
+}

@@ -1,0 +1,51 @@
+{
+ "code": "022",
+ "slug": "fan",
+ "title": "The Fan Who Got Put On",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "GO ON THEN",
+  "YOU PLAY"
+ ],
+ "caption": "every sunday league dad thinks this could be him #football #westham #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This fan wouldn't stop shouting. So the manager put him on the pitch."
+  ],
+  [
+   "l2",
+   "It was a friendly, and he'd been moaning about the striker all day."
+  ],
+  [
+   "l3",
+   "Then the manager turned round, and asked him if he could do any better."
+  ],
+  [
+   "l4",
+   "They gave him a shirt, and some boots."
+  ],
+  [
+   "l5",
+   "He came on for the striker he'd been shouting at."
+  ],
+  [
+   "l6",
+   "And the ball landed right in front of him."
+  ],
+  [
+   "l7",
+   "And he scored."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}
