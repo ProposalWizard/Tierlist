@@ -395,7 +395,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "\"It's not the same one,\" she says. \"The police have got that one.\" Her dad's shaking your hand. He hasn't said anything. He hasn't let go, either. The gaffer's shouting for you.",
+        "text": "\"Nah, it's not the same one,\" she says. \"The police have got that one.\" Her dad's shaking your hand. He hasn't said anything. He hasn't let go, either. The gaffer's shouting for you.",
         "effects": {
          "boss": -1,
          "fans": 2,

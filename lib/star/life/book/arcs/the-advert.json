@@ -459,8 +459,8 @@
      ]
     },
     "setup": [
-     "{if arc.path=='line'}There's eight kids at the car park gate, in a row. Nobody shouts. They're all staring at you, and not one of them's blinking. The smallest one's got tears running down his face.{/if}",
-     "{if arc.path=='feet'}There's eight kids at the car park gate. They're not looking at your face. \"It IS him,\" says one of them. \"It's his feet.\" Then they all shout. \"SAY IT!\"{/if}"
+     "{if arc.path=='line'}There's nine kids at the car park gate, in a row. Nobody shouts. They're all staring at you, and not one of them's blinking. The smallest one's got tears running down his face.{/if}",
+     "{if arc.path=='feet'}There's nine kids at the car park gate. They're not looking at your face. \"It IS him,\" says one of them. \"It's his feet.\" Then they all shout. \"SAY IT!\"{/if}"
     ],
     "choices": [
      {
@@ -542,7 +542,7 @@
       "outcomes": [
        {
         "if": "arc.path=='line'",
-        "text": "You sign eight programmes. They stare at you the whole time. You can see them in the mirror, all the way down the road.",
+        "text": "You sign nine programmes. They stare at you the whole time. You can see them in the mirror, all the way down the road.",
         "effects": {
          "fans": 2
         },
@@ -555,7 +555,7 @@
         }
        },
        {
-        "text": "You sign eight programmes. One of them wants it doing with your foot.",
+        "text": "You sign nine programmes. One of them wants it doing with your foot.",
         "effects": {
          "fans": 2
         },

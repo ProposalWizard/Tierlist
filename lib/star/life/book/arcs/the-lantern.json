@@ -1007,6 +1007,37 @@
       "tone": "reckless",
       "outcomes": [
        {
+        "if": "!promise(p-first-word)",
+        "text": "Two weeks' wages for an hour. They've got you saying \"gutted\" seven times. The {reporter.outlet} runs the bowls.",
+        "effects": {
+         "moneyWeeks": 2,
+         "fans": -4,
+         "reputation": -4
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -8,
+          "respect": -4,
+          "grudge": 6
+         },
+         {
+          "slot": "tabloid",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "sold-the-interview-elsewhere",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "burned"
+        }
+       },
+       {
         "text": "Two weeks' wages for an hour. They've got you saying \"gutted\" seven times. The {reporter.outlet} runs the bowls.",
         "effects": {
          "moneyWeeks": 2,

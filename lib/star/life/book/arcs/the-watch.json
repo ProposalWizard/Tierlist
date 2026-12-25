@@ -844,7 +844,7 @@
      ]
     },
     "setup": [
-     "{if !sameClub}You don't play here any more. They've asked you to pop in.{/if}",
+     "{if !sameClub}You don't play here any more. They've asked you to pop in.{/if}{if sameClub && !vet.overall>=1}{vet.short}'s finished playing now. He's come in specially.{/if}",
      "Somebody has worked out how to play back the corridor camera. {vet.short} has been in the office since nine with a tea, watching himself walk past.",
      "He comes in and shuts the door."
     ],
