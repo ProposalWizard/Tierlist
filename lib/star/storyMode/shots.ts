@@ -345,7 +345,7 @@ export class StoryCamera {
         let lap = 0;
         for (let i = 0; i < q.length; i++) for (let j = i + 1; j < q.length; j++) if (Math.abs(q[i]!.x - q[j]!.x) < 0.34 * Math.min(q[i]!.k, q[j]!.k)) lap += 2;
         // nobody talks with the back of his head
-        const back = who.reduce((sum, i, n) => sum + Math.max(0, this.turned(i, p.pos) - (n ? 2 : 1.15)) * (n ? 1 : 2.4), 0);
+        const back = who.reduce((sum, i, n) => sum + Math.max(0, this.turned(i, p.pos) - (n ? 1.65 : 1.15)) * (n ? 1.8 : 2.4), 0);
         const c = this.cost(p, H, who) + lap + back + (S.most - size) * 12 + wide * 0.02 + Math.abs(off) * 0.004 + (1 - Math.cos(yaw - this.side)) * 0.4;
         if (c < low) { low = c; best = { yaw, fov, size }; }
         break;

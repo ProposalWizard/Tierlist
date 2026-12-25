@@ -178,6 +178,10 @@ function buildRec(S: Stage) {
   S.switch("car2", gold ? 1 : 0, (v) => { b2.group.visible = v > 0.5; blob2.visible = v > 0.5; });
   S.lit.value[1] = 1.15 * lampOn; S.lit.value[2] = gold ? 0 : 0.35;
 
+  // a white van on the road (switch "van", 0: not there; set("van", 1, 2.4) and it comes along and stops short of a ball in the road)
+  { const vb = new Bag(T); parkedCar(T, vb, { at: [0, 0, 0] }, "van", "#dfe3e2"); const van = S.add(vb.mesh(S.keep(paintMat(kit, S.lit)), { name: "van" })); S.keep(van.geometry); van.position.set(-26.2, 0, -60); van.visible = false;
+    S.switch("van", 0, (v) => { van.visible = v > 0; van.position.z = -60 + 41.2 * (1 - (1 - v) * (1 - v)); }); }
+
   // ── ten of them, a ball, and a dog that is nobody's ──
   const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#33406a", "#7c2531"]); S.add(squad.mesh); S.keep(squad);
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
