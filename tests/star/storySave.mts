@@ -7,14 +7,14 @@ import raw from "../../lib/star/storyMode/book.json";
 import type { StoryBook, StoryState } from "../../lib/star/storyMode/types";
 import { nextChapter, startStory, step } from "../../lib/star/storyMode/run";
 import { atChapter, atEnding, atScene, chapterIs, emptySave, endingIds, forkFor, forks, mend, readSave, writeSave, type StorySave, type StoryStore } from "../../lib/star/storyMode/save";
-import { NO_CLOCK, StoryPlayer, TIME_UP, clockFor, upcoming, type StageLike, type StoryView } from "../../components/star/storyMode/player";
+import { StoryPlayer, clockFor, joins, upcoming, type StageLike, type StoryView } from "../../components/star/storyMode/player";
 
 let bad = 0;
 const ok = (yes: boolean, what: string) => { if (!yes) { bad++; console.log("  FAIL", what); } };
 const book = raw as unknown as StoryBook;
 
 const sound = { scene() {}, play() {}, hush() {}, match() {} };
-const stage = (log: string[]): StageLike => ({ open: async (s) => { log.push(`open ${s.id}`); }, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, pause() {} });
+const stage = (log: string[]): StageLike => ({ open: async (s) => { log.push(`open ${s.id}`); }, begin() {}, dir() {}, line() {}, choice() {}, answered() {}, next() {}, leave() {}, back: async () => {}, pause() {} });
 
 /** Plays from `st` to an ending, chapter by chapter, with these answers (the first answer for the rest). */
 async function go(want: Record<string, string>, from: StoryState = startStory(book), goals = true) {
@@ -91,17 +91,20 @@ ok(mend(book, { v: 1, chapter: 2, scene: book.chapters[4].scenes[0] })?.scene ==
 ok(["done", "done", "now", "next", "locked"].every((w, i) => chapterIs(book, { ...emptySave(), starts: { 1: s, 2: s, 3: startStory(book, 3) }, now: startStory(book, 3) }, i + 1) === w), "the chapter cards");
 ok(chapterIs(book, saves.each, 8) === "done" && chapterIs(book, emptySave(), 1) === "next", "the last and the first chapter cards");
 
-// ── the clock ──
+// ── the clock: only where "say nothing" is one of the answers, because that is all it ever picks ──
 let clocks = 0;
 for (const sc of Object.values(book.scenes)) for (const x of sc.steps) {
   if (x.t !== "choice") continue;
-  const c = clockFor(x.id, x.clock, x.options);
-  if (x.clock && c === null) ok(NO_CLOCK.includes(x.id), `${x.id} has a clock in the script and nothing happens at zero`);
-  if (c !== null) { clocks++; ok(x.options.some((o) => o.silent || o.id === TIME_UP[x.id]), `${x.id}: nothing happens at zero`); }
+  const c = clockFor(x.clock, x.options);
+  if (c !== null) clocks++;
+  ok(!x.clock === (c === null), `${sc.id}/${x.id} has a clock in the script and no answer for it to pick`);
 }
-for (const [id, o] of Object.entries(TIME_UP)) { const x = Object.values(book.scenes).flatMap((a) => a.steps).find((a) => a.t === "choice" && a.id === id); ok(!!x && x.t === "choice" && x.options.some((y) => y.id === o && !y.when), `time up: ${id} has no answer ${o}`); }
 ok(clocks >= 15, `only ${clocks} answers have a clock`);
-ok(clockFor("nerves", 8, [{ id: "yeah", text: "a", effects: [], to: 0 }], "long") === 16 && clockFor("nerves", 8, [{ id: "yeah", text: "a", effects: [], to: 0 }], "off") === null, "the device's own clock setting is not kept");
+const quiet = [{ id: "a", text: "a", effects: [], to: 0 }, { id: "b", text: "...", silent: true, effects: [], to: 0 }];
+ok(clockFor(8, quiet, "long") === 16 && clockFor(8, quiet, "off") === null && clockFor(8, quiet.slice(0, 1)) === null, "the device's own clock setting is not kept");
+
+// ── a kick that starts where you stand is the next shot, not a new screen ──
+ok(joins(book.scenes["rec-late"], book.matches.firsthalf) && !joins(book.scenes["rec-half"], book.matches.sunday) && !joins(book.scenes.tunnel1, book.matches.debut), "which matches open on a card");
 
 const up = upcoming(book, step(book, startStory(book)).st);
 ok(up?.scene.id === "rec-half" && up.left > 5, `after the first scene comes ${up?.scene.id} in ${up?.left} lines`);

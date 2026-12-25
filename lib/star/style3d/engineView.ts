@@ -559,7 +559,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const list: Body[] = [];
   const info = (n: string) => clipInfo(fb as any, n);
   /** Your dribble run: the move your thumb made and the run's marks (skillPlay.ts; asked below in frame, moveMocap and the ball). */
-  const skills = createSkillPlay(THREE, root, loader, (n) => info(n)?.plants);
+  const skills = createSkillPlay(THREE, root, loader, (n) => info(n));
   const loopSpeed: Record<string, number> = { jog: 3.2, sprint: 7.4, run: 5.2, walk: 1.4 };
   for (const n of Object.keys(loopSpeed)) { const s = info(n)?.speed; if (typeof s === "number") loopSpeed[n] = s; }
   /** Motion: Mocap (Settings → Look). Off (Old): every body moves exactly as it did before 9 Oct 2026. */
@@ -1719,7 +1719,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const r = container.getBoundingClientRect(), v = tmpV.set(f.grabAt.x - CX, 0, f.grabAt.y).project(camera);
       return Math.hypot(e.clientX - (r.left + (v.x + 1) / 2 * r.width), e.clientY - (r.top + (1 - v.y) / 2 * r.height)) <= BALL_GRAB.px;
     })();
-    const mate = f?.phase === "aim" && !onLiveSpot ? mateOnGlass(e.clientX, e.clientY) : null;
+    const mate = (f?.phase === "aim" || f?.phase === "tdDribble") && !onLiveSpot ? mateOnGlass(e.clientX, e.clientY) : null;
     const m2 = mate && to2dClient(mate);
     touch.mate = !!m2;
     if (m2 && mate) {
@@ -1785,6 +1785,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (dl < 1e-6) return touch.start2;
     return { x: touch.start2.x + (dx / dl) * len, y: touch.start2.y + (dy / dl) * len };
   };
+  /** A dribble run takes the thumb's own travel, as the 2D glass does: a flick is the same flick from any camera. */
+  const thumbTarget = (e: PointerEvent) => (lastFrame?.phase === "tdDribble"
+    ? { x: touch.start2.x + e.clientX - touch.start3.x, y: touch.start2.y + e.clientY - touch.start3.y } : moveTarget(e));
   /**
    * A held-back press on the grass handed to the 2D game late (it was neither a turn nor a tilt).
    * The 2D canvas takes the pointer's capture on its own pointerdown when the press lands in its
@@ -1819,7 +1822,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       orbit.tiltTarget = clampTilt(orbit.t0 + (dy / h) * TILT.degPerHeight); // finger down → higher, up → lower
       return;
     }
-    const at = moveTarget(e);
+    const at = thumbTarget(e);
     if (at) send("pointermove", e, at);
   };
   const onUp = (e: PointerEvent) => {
@@ -1836,7 +1839,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (touch.pend) { touch.tapAt = performance.now(); touch.tapX = e.clientX; touch.tapY = e.clientY; }
     // a held-back tap on the grass: handed over now, down and up at its start (as before)
     if (touch.pend && touch.ev0) { touch.pend = false; send("pointerdown", touch.ev0, touch.start2); }
-    const at = moveTarget(e) ?? touch.start2;
+    const at = thumbTarget(e) ?? touch.start2;
     touch.id = -1;
     send(e.type === "pointercancel" ? "pointercancel" : "pointerup", e, at);
   };

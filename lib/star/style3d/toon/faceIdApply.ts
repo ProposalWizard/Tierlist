@@ -19,12 +19,17 @@ import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
 import { applyToonFaceShapeRaw } from "./faceShapeApply";
 import { cleanToonFace } from "./faceClean";
 import { HEAD_LEAN, type FaceId } from "./faceId";
+import { BEARD_AXIS, BEARD_FIT, wearBeard } from "./beardShell";
 import type { FaceShape } from "./faceShape";
+import { evenScalp } from "./scalp";
 
 type Three = typeof THREE;
 
 /** The heads whose own picture has a beard painted in (it is painted out under a FaceId; his own is drawn). */
 export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h3", "h6", "m1", "m2", "h7", "h8", "h9", "m3"];
+
+/** Of those, the close haircuts that end above the ear: any hair their picture has in front of it is that beard's sideburn. */
+const TOON_HIGH_FADE: readonly ToonHead[] = ["h3", "h7", "h8", "h9", "m2", "m3"];
 
 const LIP_SCALE = 1.45;
 
@@ -37,6 +42,23 @@ export function setToonFaceDetail(p: Person3D, detail: number): void {
   if (u.uFiLm3) u.uFiLm3.value.w = Math.max(0, Math.min(1, detail));
 }
 
+type BeardOf = Pick<FaceId, "beardStyle" | "beardCheek" | "beardChin" | "beardMous" | "beardDensity" | "beardLine" | "beardStrap" | "beardSoul" | "beardLen">;
+/**
+ * His facial hair: a beard is sewn on as hair that stands off the face (beardShell.ts); stubble is painted. Also
+ * called on its own when only the beard changes (your barber, with a place open).
+ */
+export function setToonBeard(T: Three, p: Person3D, b: BeardOf): void {
+  const u = p.u as Record<string, { value: THREE.Vector4 }>;
+  if (!u.uFiBeard || !p.toonHead) return;
+  const m = u.uFiMouth.value, fit = BEARD_FIT[p.toonHead];
+  const sewn = wearBeard(T, p, { ...b, mouthW: 0, lipUp: 0, lipLow: 0, mouthDy: u.uFiMole.value.z }, { w: m.x, up: m.y, low: m.z });
+  // under a sewn-on beard only the shadow of stubble round its edge is painted (and all of it, on a painted one)
+  if (!sewn) u.uFiBeard.value.set(b.beardCheek, b.beardChin, b.beardMous, b.beardDensity);
+  else u.uFiBeard.value.set(b.beardCheek, b.beardChin, b.beardMous, b.beardStyle === "moustache" ? 0.42 : 0.24);
+  u.uFiBeard2.value.set(b.beardLine, b.beardStrap, b.beardSoul, sewn ? 0 : b.beardLen);
+  u.uFiBeard3.value.set((fit?.ear ?? 0.045) - BEARD_AXIS, fit?.chin ?? u.uFiLm2.value.w, sewn ? b.beardLen : 0, sewn && b.beardCheek > 0.4 && ((u as Record<string, { value: { x: number } }>).uHairCut?.value.x ?? 0) < 0.5 ? 1 : 0);
+}
+
 export interface FaceIdOptions {
   /** Fine detail (hairs, freckles, folds): 1 full (a computer, a close-up), 0.5 a phone, 0 none. */
   detail?: number;
@@ -46,6 +68,8 @@ export interface FaceIdOptions {
   keepPaint?: boolean;
   /** The drawn eye this much bigger than the head's own size says (women v2: a woman 1.18, a girl 1.35). Unset: 1. */
   eyeScale?: number;
+  /** The eye's lengths and the mouth's half width are metres on this very head (your own face, yourFace.ts): not scaled by the head's own. */
+  exact?: boolean;
 }
 
 export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOptions = {}): boolean {
@@ -63,34 +87,41 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
     applyToonFaceShapeRaw(T, p, shape, TOON_SHAPE_HEADS.includes(p.toonHead) ? 1 / 0.6 : 1);
   }
 
+  // a bald or shaved man: the ledge his haircut was modelled with is smoothed away
+  if ((u.uHairCut?.value.x ?? 0) >= 0.5) evenScalp(T, p, lm);
+
   const cx = (lm.eyes[0][0] + lm.eyes[1][0]) / 2, eyeDX = (lm.eyes[1][0] - lm.eyes[0][0]) / 2, eyeY = (lm.eyes[0][1] + lm.eyes[1][1]) / 2;
   // the head's own eye size, part of the way (the big-eyed heads keep a bigger eye)
-  const es = 1.1 * Math.pow(Math.min(1.05, Math.max(0.85, (lm.eyes[0][2] + lm.eyes[1][2]) / 2 / 0.0185)), 0.6) * (opts.eyeScale ?? 1);
-  const mouthW = Math.min(0.031, Math.max(0.024, lm.mouth[2])) * f.mouthW;
-  const eyeUp = f.eyeUp * es;
+  const es = opts.exact ? 1 : 1.1 * Math.pow(Math.min(1.05, Math.max(0.85, (lm.eyes[0][2] + lm.eyes[1][2]) / 2 / 0.0185)), 0.6) * (opts.eyeScale ?? 1);
+  const mouthW = opts.exact ? f.mouthW : Math.min(0.031, Math.max(0.024, lm.mouth[2])) * f.mouthW;
+  // THE IRIS FILLS THE OPENING: it stands on the lower lid and the upper lid rests on its top fifth (faceIdShader.ts),
+  // so a wide-open eye has a bigger iris, and an eye that would still show white above it opens a little less
+  const hoodK = 1 - 0.34 * f.hood, eyeLow = f.eyeLow * es;
+  const irisR = Math.max(f.irisR * es, Math.min(0.64 * (f.eyeUp * es * hoodK + eyeLow), 0.66 * f.eyeW * es));
+  const eyeUp = Math.min(f.eyeUp * es, (1.58 * irisR - eyeLow) / hoodK);
   // the brow sits on the head's own modelled ridge
   const browH = Math.max(eyeUp + f.browT * 1.3 + 0.004, lm.browY - eyeY - 0.0073 + (f.browH - 0.0212));
   u.uFiLm1.value.set(cx, eyeDX, eyeY, lm.browY);
   u.uFiLm2.value.set(lm.nose[1], lm.nose[2], lm.mouth[1], lm.chinY);
-  u.uFiLm3.value.set(mouthW, p.meta.joints.Head?.[2] ?? 0.045, TOON_PAINTED_BEARD.includes(p.toonHead) ? 1 : 0, opts.detail ?? 1);
-  u.uFiEye.value.set(f.eyeW * es, eyeUp, f.eyeLow * es, f.eyeTilt);
-  u.uFiEye2.value.set(f.eyeGap, f.eyeDy, f.irisR * es, f.crease);
+  u.uFiLm3.value.set(mouthW, p.meta.joints.Head?.[2] ?? 0.045, TOON_HIGH_FADE.includes(p.toonHead) ? 2 : TOON_PAINTED_BEARD.includes(p.toonHead) ? 1 : 0, opts.detail ?? 1);
+  u.uFiEye.value.set(f.eyeW * es, eyeUp, eyeLow, f.eyeTilt);
+  u.uFiEye2.value.set(f.eyeGap, f.eyeDy, irisR, f.crease);
   u.uFiEye3.value.set(f.hood, f.socket, f.lash, f.underEye);
-  u.uFiEye4.value.set(f.eyeRound, f.eyeInner, f.lashFlick ?? 0, 0);
+  u.uFiEye4.value.set(f.eyeRound, f.eyeInner, f.lashFlick ?? 0, f.rest ?? 0);
   u.uFiBrowA.value.set(browH, f.browT, f.browArch, f.browTilt);
   u.uFiBrowB.value.set(f.browLen, f.browGap, f.browTaper, f.browPeak);
   // (a toon head is about 1.3 times a real one: the lips drawn to its scale)
   u.uFiMouth.value.set(mouthW, f.lipUp * LIP_SCALE, f.lipLow * LIP_SCALE, f.lipTone);
   u.uFiMarks.value.set(f.freckles, f.age, f.blush, f.mole);
   u.uFiMole.value.set(f.moleX, f.moleY, f.mouthDy, f.browDensity);
-  u.uFiBeard.value.set(f.beardCheek, f.beardChin, f.beardMous, f.beardDensity);
-  u.uFiBeard2.value.set(f.beardLine, f.beardStrap, f.beardSoul, f.beardLen);
   u.uFiIris.value = new T.Color(f.iris);
   u.uFiLip.value = new T.Color(f.lip);
   u.uFiBrowC.value = new T.Color(f.brow);
   // the drawn face goes on a clean head: the file's own painted face swapped for even skin (faceClean.ts)
   const keepPaint = opts.keepPaint ?? (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("faceclean") === "0");
   if (!keepPaint) cleanToonFace(T, p, lm);
+  // (after the clean head: that one is painted through the body's own triangles, and the beard is no part of them)
+  setToonBeard(T, p, f);
   const mat = p.body.material as THREE.MeshStandardMaterial;
   if (!mat.defines || mat.defines.TOON_FACEID === undefined) {
     mat.defines = { ...(mat.defines ?? {}), TOON_FACEID: "" };

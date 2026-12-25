@@ -100,17 +100,25 @@ const SWING_VERT = `
 }`;
 export interface SwingUniforms { uSwing: { value: THREE.Vector3 }; uSwingC: { value: THREE.Vector3 }; uSwingTop: { value: THREE.Vector2 }; uShA: { value: THREE.Vector4[] }; uShB: { value: THREE.Vector4[] } }
 
-/** The hair's ink line (people3d's own, plus the swing). */
-function hairOutline(T: Three, width: number, sw: SwingUniforms | null): THREE.MeshBasicMaterial {
+/** The hair's ink line (people3d's own, plus the swing; `near`: thinner still the nearer the camera is, as the body's is). */
+function hairOutline(T: Three, width: number, sw: SwingUniforms | null, near?: number): THREE.MeshBasicMaterial {
   const m = new T.MeshBasicMaterial({ color: 0x15171c, side: T.BackSide });
   m.onBeforeCompile = (sh) => {
     if (sw) Object.assign(sh.uniforms, sw);
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", `#include <common>${sw ? SWING_PARS : ""}`)
-      .replace("#include <begin_vertex>", `vec3 transformed = vec3(position) + normalize(normal) * ${width.toFixed(4)};${sw ? SWING_VERT : ""}`)
-      .replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.z -= 0.015;\ngl_Position = projectionMatrix * mvPosition;");
+      .replace("#include <begin_vertex>", near ? `vec3 transformed = vec3(position);${sw ? SWING_VERT : ""}` : `vec3 transformed = vec3(position) + normalize(normal) * ${width.toFixed(4)};${sw ? SWING_VERT : ""}`)
+      .replace("#include <project_vertex>", near ? `vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+float hoK = min(1.0, -mvPosition.z / ${near.toFixed(3)});
+vec3 hoN = normalize(transformedNormal);
+#ifdef FLIP_SIDED
+hoN = -hoN;
+#endif
+mvPosition.xyz += hoN * ${width.toFixed(4)} * hoK;
+mvPosition.z -= 0.015 * hoK;
+gl_Position = projectionMatrix * mvPosition;` : "#include <project_vertex>\nmvPosition.z -= 0.015;\ngl_Position = projectionMatrix * mvPosition;");
   };
-  m.customProgramCacheKey = () => `toon-hair-outline-${width.toFixed(4)}-${sw ? 1 : 0}`;
+  m.customProgramCacheKey = () => `toon-hair-outline-${width.toFixed(4)}-${sw ? 1 : 0}-${near ?? 0}`;
   return m;
 }
 
@@ -213,9 +221,12 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   mesh.castShadow = opts.castShadow ?? p.body.castShadow;
   put(mesh);
   let outline: THREE.SkinnedMesh | null = null;
-  const w = opts.outline ?? (p.outline.visible ? 0.0045 : 0);
+  // the head's own ink, a touch bolder (it is the head's outer edge): a fixed 4.5 mm was three times the face's own line
+  // in a talk, a thick black rim with the hair floating inside it
+  const ink = (p.outline.material as THREE.Material).userData.ink as { width: number; near?: number } | undefined;
+  const w = p.outline.visible || opts.outline !== undefined ? Math.min(opts.outline ?? 0.0045, ink ? ink.width * 1.3 : 0.0045) : 0;
   if (w > 0) {
-    outline = new T.SkinnedMesh(geo, hairOutline(T, w, sw));
+    outline = new T.SkinnedMesh(geo, hairOutline(T, w, sw, ink?.near));
     outline.name = "ToonHairOutline";
     put(outline);
   }

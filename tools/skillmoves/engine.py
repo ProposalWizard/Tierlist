@@ -14,7 +14,7 @@ Accents are keys over that running layer; a key of None hands the part back to i
 """
 import importlib, os
 import numpy as np
-from body import body, BR, D2R, qrot, qmul, qinv, qaxis, euler, to_euler, share, HERE
+from body import body, BR, D2R, qrot, qmul, qinv, qaxis, euler, to_euler, frame_q, share, HERE
 from solve import solve, foot_turn, lean_of, SX
 
 RATE = 120                       # samples a second while working
@@ -593,8 +593,69 @@ class Clip:
         ps["armL"], ps["armR"] = ps["armL"], ps["armR"]
         self.ps = ps
         self.loc, self.hipsT, self.Q, self.Pw = solve(self.bd, ps)
+        if self.hands():
+            self.loc, self.hipsT, self.Q, self.Pw = solve(self.bd, ps)
         a, b = self.at(0), self.at(self.dur)
         self.a, self.b = a, b
+
+    def hands(self):
+        """HAND_L / HAND_R (t0, t1, x, z): that palm is on the grass at (x, z) from t0 to t1 and stays there, as a boot does;
+        the arm reaches for it a moment before and lets go a moment after. A list [(t, x, z) ...] in place of x, z is a palm
+        that drags along with him as he slides."""
+        bd, t, any_ = self.bd, self.t, False
+        base = qmul(self.Q["spine3"], qinv(np.broadcast_to(bd.rQ["spine3"], self.Q["spine3"].shape)))
+        from solve import arm_dirs
+        for s in "LR":
+            for q in getattr(self.m, "HAND_" + s, []):
+                any_ = True
+                t0, t1 = q[:2]
+                way = q[2] if isinstance(q[2], list) else [(t0, *q[2:4]), (t1, *q[2:4])]
+                x, z = (spline([k[0] for k in way], [k[i] for k in way], t) for i in (1, 2))
+                w = ease((t - (t0 - 0.16)) / 0.16) * (1 - ease((t - t1) / 0.18))
+                S = self.Pw["arm" + s]
+                L1 = np.linalg.norm(bd.rP["fore" + s] - bd.rP["arm" + s])
+                L2 = np.linalg.norm(bd.rP["hand" + s] - bd.rP["fore" + s])
+                W = np.stack([x, np.full(len(t), 0.052), z], -1)
+                v = W - S
+                d = np.linalg.norm(v, axis=-1)
+                al = v / d[:, None]
+                d = np.minimum(d, 0.985 * (L1 + L2))
+                c = np.clip((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)
+                yw = self.che[:, 1] * D2R                          # the elbow points out and back
+                out = SX[s] * np.stack([np.cos(yw), np.zeros(len(t)), -np.sin(yw)], -1)
+                pole = 0.7 * out - np.stack([np.sin(yw), np.zeros(len(t)), np.cos(yw)], -1)
+                pp = pole - al * np.sum(pole * al, -1, keepdims=True)
+                pp /= np.maximum(1e-6, np.linalg.norm(pp, axis=-1, keepdims=True))
+                El = S + al * (L1 * c)[:, None] + pp * (L1 * np.sqrt(1 - c * c))[:, None]
+                En = S + al * d[:, None]
+                inv = qinv(base)
+                unit = lambda a: a / np.maximum(1e-9, np.linalg.norm(a, axis=-1, keepdims=True))
+                di, fi = qrot(inv, unit(El - S)), qrot(inv, unit(En - El))
+                d0, _, f0, _ = arm_dirs(self.ps["arm" + s], s)
+                dm, fm = unit(d0 * (1 - w)[:, None] + di * w[:, None]), unit(f0 * (1 - w)[:, None] + fi * w[:, None])
+                self.ps["arm" + s] = self._angles(dm, fm, s)
+                # the wrist bends back until the palm is flat, the fingers pointing away from him, the thumb on the inside
+                at = lambda n: bd.fk({}, bd.T[bd.b["hips"]][None], all_nodes=True)[1][bd.idx[n]][0]
+                side = "Left" if s == "L" else "Right"
+                wrist = bd.rP["hand" + s]
+                fing = unit(v * [1, 0, 1] / np.maximum(1e-6, d)[:, None] + 0.35 * out)
+                thumb = SX[s] * np.stack([-fing[:, 2], np.zeros(len(t)), fing[:, 0]], -1)
+                flat = frame_q(at(side + "HandMiddle1") - wrist, at(side + "HandThumb1") - wrist, fing, thumb)
+                _, _, fo, fb = arm_dirs(self.ps["arm" + s], s)
+                fd = qmul(base, frame_q(wrist - bd.rP["fore" + s], np.array([0, 0, 1.0]), fo, fb))
+                q0, hr = euler(*np.moveaxis(self.ps["hand" + s], -1, 0)), qmul(qinv(fd), flat)
+                self.ps["hand" + s] = to_euler(qmul(share(qmul(hr, qinv(q0)), w[:, None]), q0))
+        return any_
+
+    def _angles(self, d, f, s):
+        """The upper arm's and the forearm's directions (in the chest's frame) → fwd, out, twist, bend."""
+        o, fw = np.arcsin(np.clip(SX[s] * d[:, 0], -1, 1)), np.arctan2(d[:, 2], -d[:, 1])
+        be = np.arccos(np.clip(np.sum(d * f, -1), -1, 1))
+        b = f - d * np.sum(d * f, -1, keepdims=True)
+        b /= np.maximum(1e-9, np.linalg.norm(b, axis=-1, keepdims=True))
+        b0 = np.stack([np.zeros_like(fw), np.sin(fw), np.cos(fw)], -1)
+        tw = np.arctan2(np.sum(np.cross(b0, b) * d, -1), np.sum(b0 * b, -1)) * SX[s]
+        return np.stack([fw, o, tw, be], -1) / D2R
 
     def _drag(self, a, back, s):
         """Turn an arm's angles by a small turn of the chest (in the chest's own frame), and read the angles again."""

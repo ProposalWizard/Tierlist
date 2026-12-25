@@ -6,5 +6,5 @@ export default [
   { name: "kitchen-stool", set: "kitchen", mood: "interior-warm", options: { tap: 0 },
     cast: [at("mum", "stool-back"), sit("marv", "stool"), sit("jamie", "table"), sit("dad", "chair")],
     words: [{ id: "paper", word: "newspaper", where: "open" }, { id: "bag", word: "bag", at: "put.bag" }], holds: [{ actor: "dad", prop: "paper", seated: true }],
-    shots: [{ name: "wide", pos: [-0.1, 1.62, 3.75], look: [-0.04, 1.02, 0], lens: 25 }, { name: "two", face: "marv", preset: "medium", pos: [-0.35, 1.42, 2.35], look: [-0.66, 1.12, 0.2], lens: 34 }, { name: "table", face: "dad", preset: "medium", pos: [-0.62, 1.5, 1.55], look: [0.86, 0.98, 0.1], lens: 30 }] },
+    shots: [{ name: "wide", pos: [-1.55, 1.4, 2.62], look: [0.5, 0.94, -0.75], lens: 23 }, { name: "two", face: "marv", preset: "medium", pos: [-1.25, 1.4, 2.3], look: [-0.72, 1.14, 0.3], lens: 32 }, { name: "table", face: "dad", preset: "medium", pos: [-0.75, 1.4, 1.75], look: [0.95, 0.98, 0.1], lens: 30 }] },
 ];
