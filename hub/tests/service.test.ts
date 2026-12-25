@@ -34,7 +34,7 @@ interface Life { left: number; after: boolean; dead: boolean; seen: number }
 const forever = (): Life => ({ left: Infinity, after: false, dead: false, seen: 0 });
 function mortal(db: Db, l: Life): Db {
   let deep = 0; const moment = <R>(fn: () => R): R => { if (l.dead) throw new Dead(); if (deep) return fn(); l.seen++; const last = --l.left === 0; if (last && !l.after) { l.dead = true; throw new Dead(); } const r = fn(); if (last) { l.dead = true; throw new Dead(); } return r; };
-  return { all: (sql, ...a) => (l.dead ? [] : db.all(sql, ...a)), run: (sql, ...a) => (l.dead ? 0 : moment(() => db.run(sql, ...a))), tx: (fn) => moment(() => db.tx(() => { deep++; try { return fn(); } finally { deep--; } })) };
+  return { all: (sql, ...a) => (l.dead ? [] : db.all(sql, ...a)), each: (sql, row, ...a) => { if (!l.dead) db.each(sql, row, ...a); }, run: (sql, ...a) => (l.dead ? 0 : moment(() => db.run(sql, ...a))), tx: (fn) => moment(() => db.tx(() => { deep++; try { return fn(); } finally { deep--; } })) };
 }
 
 /* ------------------------------------------------ one profile, two accounts, one video, one pretend service */
