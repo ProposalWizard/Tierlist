@@ -8,7 +8,7 @@ import { postMissedJob, postStep, postTidy } from "./post";
 import { pushSend } from "./push";
 import { accountSync } from "./sync";
 import { SAVE } from "../core/usage";
-import { usedOf } from "../lib/durable";
+import { usedOf } from "../core/meter";
 
 /** Work that can wait does wait, once most of the day's free allowance is gone, so there is enough left for the posts. It goes on after midnight UTC. */
 const canWait = (h: Handler): Handler => async (e, j) => (!e.out.paid && e.out.meter && usedOf(e.out.meter()) >= SAVE ? { again: (Math.floor(e.now / 86_400_000) + 1) * 86_400_000 + 10 * 60_000 } : h(e, j));

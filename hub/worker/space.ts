@@ -9,7 +9,8 @@ import { Engine } from "./engine/engine";
 import { nextJobAt, tick } from "./engine/index";
 import type { Env } from "./env";
 import { WARN } from "./core/usage";
-import { durableDb, turn, usedOf, type Meter } from "./lib/durable";
+import { turn, usedOf, type Meter } from "./core/meter";
+import { durableDb } from "./lib/durable";
 import { attempt, attemptLater, type Reply } from "./lib/reply";
 import { linkTo } from "./media";
 

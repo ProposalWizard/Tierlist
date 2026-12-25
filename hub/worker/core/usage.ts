@@ -1,6 +1,6 @@
 /** How much of the daily allowance is gone, so nobody finds out by a post that didn't go. */
 import { query, z, type Ctx } from "./kit";
-import { ALLOWED, usedOf } from "../lib/durable";
+import { ALLOWED, usedOf } from "./meter";
 
 /** From here people are told, and work that can wait (reading numbers, looking up links) waits for the new day. */
 export const WARN = 0.7, SAVE = 0.85;

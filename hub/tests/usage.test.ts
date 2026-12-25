@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALLOWED, turn, usedOf, type Meter } from "../worker/lib/durable";
+import { ALLOWED, turn, usedOf, type Meter } from "../worker/core/meter";
 import { harry, world } from "./world";
 
 const meter = (): Meter => ({ day: "", read: 0, wrote: 0, days: [] }), at = (s: string) => Date.parse(s);

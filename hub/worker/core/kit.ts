@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Role } from "../../shared/lists";
 import type * as T from "../../shared/types";
-import type { Meter } from "../lib/durable";
+import type { Meter } from "./meter";
 import { clockOf, dayOf, isClock, isDay, momentOf } from "../../shared/time";
 import { one, Table, type Db, type Val } from "./db";
 
