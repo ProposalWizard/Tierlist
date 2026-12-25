@@ -100,8 +100,9 @@
        "who": "legend",
        "say": [
         "\"{if magpie}{magpie.short}{/if}{if !magpie}Their old number nine{/if} says you'll go soft,\" he says. \"Against your old lot.\"",
-        "{if told(arc-the-lap:race-you-round)}\"I said, he wanted to race me round a pitch. He had to sit down, laughing.\"{/if}",
-        "{if told(arc-the-lap:walk-it-with-you) || told(arc-the-lap:the-twelfth)}\"I said, he goes for walks with old men, what d'you expect.\"{/if}",
+        "{if mem(legend,'walked-my-lap')}\"I said, he's all right. He came and did my counting for me.\"{/if}",
+        "{if mem(legend,'missed-my-lap')}\"I said, well, he never came and did my counting.\"{/if}",
+        "{if told(arc-the-lap:race-you-round)}\"I said, he wanted to RACE me.\"{/if}",
         "{if told(arc-the-lap:physio-that-day) || told(arc-the-lap:see-the-gaffer)}\"And don't tell me you've got something on.\"{/if}"
        ],
        "replies": [

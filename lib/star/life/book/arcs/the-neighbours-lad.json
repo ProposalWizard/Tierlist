@@ -1,8 +1,8 @@
 {
  "id": "arc-the-neighbours-lad",
- "title": "Over the fence",
+ "title": "Is it bothering you?",
  "owner": "neighbour",
- "summary": "Your neighbour's son is fifteen and kicks a ball against your fence every night. Your neighbour asks you to get him a trial. You've seen him play. A season on, he's somewhere.",
+ "summary": "Thump. Thump. Thump. It's the lad next door, and it's your fence. His mum's come round with some rhubarb, to see if it's bothering you. It goes on till ten. She only wondered, if somebody was any good, whether you'd be able to hear it.",
  "size": "small",
  "about": {
   "who": [
@@ -39,27 +39,27 @@
  "ends": [
   {
    "id": "the-trial",
-   "title": "The trial",
-   "text": "You got your neighbour's lad a trial. He was good, but not good enough, and he says you were the only one who told him why."
+   "title": "Till ten",
+   "text": "It goes on till ten, every night. You've asked for it to go on till half past. You sleep better."
   },
   {
    "id": "the-fence",
-   "title": "The fence",
-   "text": "Your neighbour's lad still kicks a ball against your fence every night. You still haven't said anything about it, either way."
+   "title": "A very good fence",
+   "text": "You've had a new fence put in since. It's a very good fence. There's not a mark on it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "nbl-1-ask",
-   "title": "The fence",
+   "title": "Thump",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nbl-1-ask",
-    "title": "The fence",
+    "title": "Thump",
     "category": "neighbours",
-    "place": "training:corridor",
+    "place": "home:door",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -71,7 +71,7 @@
      ]
     },
     "setup": [
-     "Every night, ten till half nine: thump, thump, thump. Your neighbour's son against your fence. {neighbour.name} knocks at your door. \"He's fifteen. He's mad about it. Could you get him a trial? Just a look.\""
+     "Thump. Thump. Thump. It's your fence. {neighbour.name}'s on your doorstep. She's brought you some rhubarb."
     ],
     "talk": {
      "start": "n1",
@@ -79,48 +79,108 @@
       "n1": {
        "who": "neighbour",
        "say": [
-        "\"I know it's a lot to ask. He doesn't know I'm asking. He'd die.\""
+        "\"Is it bothering you?\" she says. \"The noise.\""
        ],
        "replies": [
         {
-         "id": "trial",
-         "label": "\"I'll ask the academy to have a look.\"",
+         "id": "what",
+         "label": "\"What noise?\"",
          "tone": "kind",
-         "end": "trial",
-         "told": "ask-academy"
+         "goto": "n1a"
         },
         {
-         "id": "watch",
-         "label": "\"Let me watch him first.\"",
+         "id": "bit",
+         "label": "\"It is a bit, yeah.\"",
          "tone": "honest",
-         "goto": "n2",
-         "told": "watch-first"
+         "goto": "n1b"
+        }
+       ]
+      },
+      "n1a": {
+       "who": "neighbour",
+       "say": [
+        "\"The thumping,\" she says. Thump. \"That.\" She's still got hold of the rhubarb."
+       ],
+       "replies": [
+        {
+         "id": "oh",
+         "label": "\"Oh, THAT. Is that your lad?\"",
+         "tone": "kind",
+         "goto": "n2"
         },
         {
-         "id": "no",
-         "label": "\"I can't do that, sorry.\"",
+         "id": "sleep",
+         "label": "\"I wear earplugs.\"",
+         "tone": "honest",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n1b": {
+       "who": "neighbour",
+       "say": [
+        "\"No. No, it would,\" she says. \"Only he's very keen. He's fifteen.\" She's still got hold of the rhubarb."
+       ],
+       "replies": [
+        {
+         "id": "oh",
+         "label": "\"What time does he stop?\"",
+         "tone": "calm",
+         "goto": "n2"
+        },
+        {
+         "id": "sleep",
+         "label": "\"I've got to be up at seven.\"",
          "tone": "cold",
-         "end": "no",
-         "told": "cant"
+         "goto": "n2"
         }
        ]
       },
       "n2": {
        "who": "neighbour",
        "say": [
-        "You watch through the fence on Wednesday. He's quick. His first touch goes everywhere. He never stops."
+        "\"You'd know, though, wouldn't you?\" she says. \"Well, if somebody was any good. If you were only stood in your kitchen, and you could hear it.\""
        ],
        "replies": [
         {
          "id": "trial",
-         "label": "Ask the academy anyway.",
+         "label": "\"Has he ever had a trial?\"",
+         "tone": "kind",
+         "end": "trial",
+         "told": "ask-academy"
+        },
+        {
+         "id": "watch",
+         "label": "Go and look over the fence.",
+         "tone": "honest",
+         "goto": "n3",
+         "told": "watch-first"
+        },
+        {
+         "id": "no",
+         "label": "\"I can't tell from in here.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "cant"
+        }
+       ]
+      },
+      "n3": {
+       "who": "neighbour",
+       "say": [
+        "He's quick. He never stops. It hits his knee, and it hits his shin, and it hits the shed. He's not seen you. She's stood behind you. She's not breathing."
+       ],
+       "replies": [
+        {
+         "id": "trial",
+         "label": "\"Is he free Thursday?\"",
          "tone": "kind",
          "end": "trial"
         },
         {
          "id": "tell",
-         "label": "Go round and tell him what you saw. All of it.",
-         "tone": "honest",
+         "label": "\"TAKE A TOUCH!\"",
+         "tone": "brave",
          "end": "told"
         }
        ]
@@ -129,11 +189,14 @@
      "ends": {
       "trial": [
        {
-        "text": "The academy says yes, as a favour to you. He doesn't sleep for a week. Neither does your neighbour.",
+        "text": "\"Oh, I couldn't ask you to do THAT,\" she says. She gives you the rhubarb. \"He's got no school Thursday.\" He's got clean boots on, and all. You can see them from here.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 8,
+          "bond": 6,
           "respect": 2
          }
         ],
@@ -153,18 +216,21 @@
       ],
       "told": [
        {
-        "text": "You tell him: quick, never stops, first touch everywhere. He listens with his mouth open. The thumping changes. It's two touches now: control, then hit.",
+        "text": "He looks all round to see who said it. The next night it's different. It's tap, thump. Tap, thump. It's a lot worse, to sleep through.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 6,
+          "bond": 4,
           "respect": 6
          }
         ],
         "remember": [
          {
           "slot": "neighbour",
-          "tag": "told-my-lad-the-truth",
+          "tag": "told-my-lad-to-take-a-touch",
           "strength": 3
          }
         ],
@@ -177,7 +243,7 @@
       ],
       "no": [
        {
-        "text": "\"No, course.\" The thumping goes on, every night.",
+        "text": "\"Oh. No,\" she says. \"No, you wouldn't.\" She takes the rhubarb home with her. Thump. Thump.",
         "npc": [
          {
           "slot": "neighbour",
@@ -204,26 +270,26 @@
      }
     ]
    },
-   "hint": "Your neighbour wants a favour",
+   "hint": "Next door's come round with some rhubarb",
    "cutscene": "cs-doorstep"
   },
   {
    "id": "nbl-2-later",
-   "title": "A season on",
+   "title": "It's gone quiet",
    "stage": "3d",
    "after": {
     "beat": "nbl-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-nbl-2-later",
-    "title": "A season on",
+    "title": "It's gone quiet",
     "category": "neighbours",
-    "place": "training:corridor",
+    "place": "home:garden",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -235,23 +301,27 @@
      ]
     },
     "setup": [
-     "A season on. It's quiet over the fence tonight. {neighbour.short} is in her front garden. \"He's got a trial result,\" she says. Or: \"He's at college now,\" depending on how you look at it.",
-     "{if told(ask-academy)}\"You said you'd ask the academy. You did.\"{/if}{if told(watch-first)}\"You wanted to watch him first. He knew you were there.\"{/if}{if told(cant)}\"You said you couldn't. I understood.\"{/if}"
+     "Half past nine. There's no thumping. There's been none all week. You can't get to sleep.",
+     "{neighbour.short}'s out the back, getting her washing in. {if arc.path=='trial'}\"Oh, they were ever so nice about it,\" she says. \"They said he was very keen.\"{/if}{if arc.path=='told'}\"He says he can't do two touches,\" she says.{/if}",
+     "{if arc.path=='no'}\"Oh, he's packed it in,\" she says. \"You'll be glad of the peace.\"{/if} There's a ball in the wet, on your side."
     ],
     "choices": [
      {
       "id": "ask",
-      "label": "\"How did he get on?\"",
+      "label": "Kick it at the fence yourself.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='trial' || arc.path=='told'",
-        "text": "\"Not good enough, they said. But he said you were the only one who told him why. He's doing a sports science course. He wants to be a physio.\" The thumping starts again at ten. Control, then hit.",
+        "if": "arc.path=='told'",
+        "text": "Thump. Nothing. Thump. You feel daft. You're out there twenty minutes, in your slippers. Then there's one comes back. Tap, thump.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 4,
-          "respect": 2
+          "bond": 6,
+          "respect": 3
          }
         ],
         "arc": {
@@ -260,16 +330,26 @@
         "cutscene": "cs-physio-room"
        },
        {
-        "text": "\"He's fine.\" The thumping starts again at ten past.",
+        "text": "Thump. Nothing. Thump. You feel daft. You're out there twenty minutes, in your slippers. Then there's one comes back.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": -2,
-          "grudge": 2
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "thumped-it-back-to-my-lad",
+          "strength": 3
          }
         ],
         "arc": {
-         "end": "the-fence"
+         "end": "the-trial"
         },
         "cutscene": "cs-physio-room"
        }
@@ -277,38 +357,18 @@
      },
      {
       "id": "nod",
-      "label": "Nod, and go in.",
+      "label": "Chuck it back over.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='told'",
-        "text": "At ten the thumping starts. Two touches. Control, then hit. You smile at your own wall.",
-        "npc": [
-         {
-          "slot": "neighbour",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "neighbour",
-          "tag": "got-my-lad-a-trial",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-trial"
+        "text": "You hear it land. You hear it roll. It's still there on the Sunday. The grass has got longer round it.",
+        "effects": {
+         "energy": 4
         },
-        "cutscene": "cs-car-park"
-       },
-       {
-        "text": "At ten the thumping starts. You put the telly up.",
         "npc": [
          {
           "slot": "neighbour",
-          "bond": -1,
-          "grudge": 2
+          "bond": -1
          }
         ],
         "arc": {
@@ -327,7 +387,7 @@
      }
     ]
    },
-   "hint": "A season on, the lad next door"
+   "hint": "You can't get to sleep"
   }
  ]
 }

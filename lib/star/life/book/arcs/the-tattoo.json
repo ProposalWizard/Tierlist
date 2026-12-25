@@ -1,8 +1,8 @@
 {
  "id": "arc-the-tattoo",
- "title": "The tattoo",
+ "title": "Who's that?",
  "owner": "mum",
- "summary": "You get your first tattoo, your mum's name and a date, and it's spelt wrong. You have to show her. A season on, the tattoo artist wants a photo for his window.",
+ "summary": "You've had your first tattoo. It's your mum. It's her face, on your arm. It's meant to be a surprise. She gets her glasses out, and she has a good look at it, and she wants to know who it is.",
  "size": "small",
  "about": {
   "who": [
@@ -40,27 +40,27 @@
  "ends": [
   {
    "id": "spelt-wrong",
-   "title": "Spelt wrong",
-   "text": "Your first tattoo is your mum's name, spelt wrong. She loves it. She shows people."
+   "title": "It's the chin",
+   "text": "Everybody who knows your mum says it's lovely. Everybody who knew Graham says something else."
   },
   {
    "id": "covered-up",
-   "title": "Covered",
-   "text": "Your first tattoo was spelt wrong. There's a rose over it now. Your mum still knows what's under there."
+   "title": "The rose",
+   "text": "Your dad says roses are his favourite. He'd never mentioned a flower before."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "tat-1-arm",
-   "title": "The tattoo",
+   "title": "Is it?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tat-1-arm",
-    "title": "The tattoo",
+    "title": "Is it?",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "Your first tattoo: your mum's name and the day you signed, on the inside of your arm. It's healing. It's also missing a letter. You noticed in the car."
+     "Your mum's come round with a pie. You've had something done, on your arm. It's her. It's her face. She doesn't know yet."
     ],
     "talk": {
      "start": "m1",
@@ -80,45 +80,120 @@
       "m1": {
        "who": "mum",
        "say": [
-        "{mum.short} has come round with a lasagne. \"Go on, then. Your brother says you've had something done.\""
+        "\"What have you got your sleeve like that for?\" she says."
        ],
        "replies": [
         {
          "id": "show",
-         "label": "Roll your sleeve up.",
+         "label": "Roll it up.",
          "tone": "brave",
-         "end": "show"
+         "goto": "m2"
         },
         {
          "id": "hide",
-         "label": "Keep your sleeve down. \"It's nothing, Mum.\"",
+         "label": "\"It's cold.\"",
          "tone": "lie",
-         "end": "hide"
+         "goto": "m2",
+         "set": [
+          "cold"
+         ]
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "{if said:cold}\"It's not cold.\" She's got hold of your wrist.{/if}",
+        "She looks at it. She goes and gets her glasses, and she looks at it again. \"Who's that?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"It's YOU, Mum.\"",
+         "tone": "honest",
+         "goto": "m3"
         },
         {
-         "id": "warn",
-         "label": "\"Before I show you: it's spelt wrong.\"",
+         "id": "guess",
+         "label": "\"Who d'you think it is?\"",
+         "tone": "calm",
+         "goto": "m2b"
+        }
+       ]
+      },
+      "m2b": {
+       "who": "mum",
+       "say": [
+        "\"Is it a footballer?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"It's YOU, Mum.\"",
+         "tone": "honest",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mum",
+       "say": [
+        "\"Is it?\" she says. \"Oh. Is that me? Well. Did it hurt? He's done the collar ever so well.\""
+       ],
+       "replies": [
+        {
+         "id": "like",
+         "label": "\"You don't like it.\"",
          "tone": "honest",
          "end": "warn"
+        },
+        {
+         "id": "shading",
+         "label": "\"That's only shading, that.\"",
+         "tone": "lie",
+         "end": "show"
+        },
+        {
+         "id": "off",
+         "label": "\"I can have it taken off.\"",
+         "tone": "humble",
+         "end": "hide"
         }
        ]
       }
      },
      "ends": {
-      "show": [
+      "warn": [
        {
-        "text": "She reads it. She reads it again. She sits down on the arm of the sofa and laughs until she cries. Then she takes a photo for your nan.",
+        "text": "\"I DO like it,\" she says. \"I like the collar.\" She goes and has a look at it from the door. \"It's only, he's given me a beard.\"",
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "warned"
+         }
+        }
+       }
+      ],
+      "show": [
+       {
+        "text": "\"Oh, it's SHADING,\" she says. \"I thought it was a beard.\" She takes a picture of it, for your nan. She takes about nine. She's trying to find a good one.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
          }
         ],
         "remember": [
          {
           "slot": "mum",
-          "tag": "saw-the-spelling-mistake",
-          "strength": 3
+          "tag": "had-me-done-on-his-arm",
+          "strength": 2
          }
         ],
         "arc": {
@@ -130,33 +205,23 @@
       ],
       "hide": [
        {
-        "text": "\"Nothing.\" She pulls your sleeve up herself, like you're six. \"Oh, love.\"",
+        "text": "\"You'll do no such thing,\" she says. \"You had that done for me.\" She pulls your sleeve down for you. She does the button up.",
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "had-me-done-on-his-arm",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
           "path": "shown"
-         }
-        }
-       }
-      ],
-      "warn": [
-       {
-        "text": "\"How wrong?\" You show her. \"That's very wrong.\" She's delighted.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "warned"
          }
         }
        }
@@ -172,11 +237,11 @@
      }
     ]
    },
-   "hint": "You've got something to show Mum"
+   "hint": "You've got something to show your mum"
   },
   {
    "id": "tat-1d-deep",
-   "title": "Sunday lunch",
+   "title": "Who wants gravy?",
    "stage": "3d",
    "after": {
     "beat": "tat-1-arm",
@@ -187,7 +252,7 @@
    },
    "event": {
     "id": "arc-tat-1d-deep",
-    "title": "Sunday lunch",
+    "title": "Who wants gravy?",
     "category": "family",
     "place": "home:mums",
     "size": "small",
@@ -201,7 +266,7 @@
      ]
     },
     "setup": [
-     "Sunday lunch at your mum's, and your auntie is there. \"Go on,\" says your mum. \"Show her.\" Your sleeve is down."
+     "Sunday dinner at your mum's. Your auntie's here. \"Go on, show her,\" says your mum. \"He's had me done.\""
     ],
     "talk": {
      "start": "a",
@@ -209,25 +274,45 @@
       "a": {
        "who": "mum",
        "say": [
-        "Your mum is smiling the smile she uses at the doctor's."
+        "Your auntie has a look. She puts her fork down. \"That's GRAHAM,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "mum",
+         "label": "\"It's MUM.\"",
+         "tone": "fiery",
+         "goto": "a2"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's Graham?\"",
+         "tone": "honest",
+         "goto": "a2"
+        }
+       ]
+      },
+      "a2": {
+       "who": "mum",
+       "say": [
+        "\"Nobody,\" says your mum. \"Who wants gravy?\" Everybody's got gravy. Your dad's looking at your arm."
        ],
        "replies": [
         {
          "id": "show",
-         "label": "Roll your sleeve up.",
+         "label": "\"No, go on. Who IS he?\"",
          "tone": "brave",
          "end": "show"
         },
         {
          "id": "plaster",
-         "label": "\"It's under a plaster. It's healing.\"",
-         "tone": "lie",
+         "label": "Put your sleeve down.",
+         "tone": "kind",
          "end": "plaster"
         },
         {
          "id": "joke",
-         "label": "\"It's a limited edition.\"",
-         "tone": "confident",
+         "label": "\"He's not a bad-looking lad.\"",
+         "tone": "reckless",
          "end": "joke"
         }
        ]
@@ -236,18 +321,11 @@
      "ends": {
       "show": [
        {
-        "text": "Your auntie reads it out loud, spelling and all. Your mum laughs till she has to sit down.",
+        "text": "\"He'd a carpet shop,\" says your auntie. \"That'll DO,\" says your mum. Your dad goes out to look at the car. He's out there twenty minutes. There's nothing wrong with the car.",
         "npc": [
          {
           "slot": "mum",
-          "bond": 5
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "showed-auntie-the-tattoo",
-          "strength": 2
+          "bond": -3
          }
         ],
         "arc": {
@@ -260,11 +338,11 @@
       ],
       "plaster": [
        {
-        "text": "Your mum knows. She passes you the gravy without a word.",
+        "text": "\"It's the chin,\" says your auntie. \"That'll DO,\" says your mum. She gives you hers off her own plate. She's never done that before.",
         "npc": [
          {
           "slot": "mum",
-          "grudge": 2
+          "bond": 4
          }
         ],
         "arc": {
@@ -277,11 +355,12 @@
       ],
       "joke": [
        {
-        "text": "Your auntie says that's what your uncle said about his.",
+        "text": "\"He WASN'T,\" says your auntie. \"Not at all.\" Your dad puts his knife and fork together.",
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": -1,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -303,23 +382,23 @@
      }
     ]
    },
-   "hint": "Your mum wants to see the tattoo again"
+   "hint": "Your auntie's coming for her dinner"
   },
   {
    "id": "tat-2-window",
-   "title": "The window",
+   "title": "Your dad's gone quiet",
    "stage": "phone",
    "after": {
-    "beat": "tat-1-arm",
-    "seasons": [
-     1,
-     1
+    "beat": "tat-1d-deep",
+    "weeks": [
+     3,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-tat-2-window",
-    "title": "The window",
+    "title": "Your dad's gone quiet",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -333,21 +412,34 @@
      ]
     },
     "setup": [
-     "A season on, the tattoo artist texts. He wants a photo of your arm for his window. \"Famous client. I'll fix the spelling for free first, obviously.\" Your mum sends a text a minute later: \"Don't you dare fix it.\"",
-     "{if arc.deep=='show'}Your auntie still calls you by the wrong spelling.{/if}"
+     "\"its your mum\"",
+     "\"ive been thinking about your arm\"",
+     "\"its lovely\" \"its only your dads gone a bit quiet\"",
+     "\"that man at the shop does a very nice rose\""
     ],
     "choices": [
      {
       "id": "keep",
-      "label": "Keep it as it is.",
-      "tone": "kind",
+      "label": "\"It's staying, Mum. It's YOU\"",
+      "tone": "brave",
       "outcomes": [
        {
-        "text": "It goes in his window, spelt wrong. Your mum goes past it on the bus twice a week and tells whoever's next to her.",
+        "text": "\"yes\" \"no\" \"your right\" It's on the telly at the weekend, your arm. There's a card comes for your mum on the Thursday. It's got a carpet shop on the front.",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 4
+          "bond": -2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "kept-me-on-his-arm",
+          "strength": 2
          }
         ],
         "arc": {
@@ -358,21 +450,24 @@
      },
      {
       "id": "rose",
-      "label": "Have a rose done over it.",
-      "tone": "calm",
+      "label": "\"What colour rose?\"",
+      "tone": "kind",
       "outcomes": [
        {
-        "text": "A rose, very good. Your mum looks at it and says, \"I know what's under there,\" every time.",
+        "text": "\"red\" \"or whatever they do\" It takes four hours, and it hurts more than she did. It's a very good rose. You can still see the chin, if you know.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": 5
          }
         ],
         "remember": [
          {
           "slot": "mum",
-          "tag": "what-is-under-the-rose",
+          "tag": "had-the-rose-done",
           "strength": 2
          }
         ],
@@ -395,7 +490,7 @@
      }
     ]
    },
-   "hint": "A season on, the tattoo artist"
+   "hint": "Your mum's been thinking about your arm"
   }
  ]
 }

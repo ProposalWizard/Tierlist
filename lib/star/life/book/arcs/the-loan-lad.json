@@ -1,8 +1,8 @@
 {
  "id": "arc-the-loan-lad",
- "title": "Out on loan",
+ "title": "It's only Tuesday",
  "owner": "kid",
- "summary": "The youngest lad in the squad is going out on loan to a club in the sixth tier. He's scared of it. A season on, he's back.",
+ "summary": "The youngest lad in the squad's been lent out for one game. It's only Tuesday. It's a long way down the leagues, and it's on a slope, and they've got a tree. It's not on the pitch. It's near it. Their centre half's forty-four, and he's a bailiff. He's not bothered. He's been packed since Sunday.",
  "size": "small",
  "about": {
   "who": [
@@ -41,25 +41,25 @@
  "ends": [
   {
    "id": "came-back",
-   "title": "Came back",
-   "text": "The youngest lad went on loan to a club on a slope and came back a footballer."
+   "title": "Kept getting up",
+   "text": "They want him back. They've sent him a card, with the whole team on. They've sent him a photo of the tree."
   },
   {
    "id": "just-back",
-   "title": "Back",
-   "text": "The loan lad came back. He has his own peg now."
+   "title": "Only Tuesday",
+   "text": "He's got the boot on his shelf, with the leaf in. If anybody asks, he says it was only a Tuesday."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lnl-1",
-   "title": "The sixth tier",
+   "title": "They've got a tree",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lnl-1",
-    "title": "The sixth tier",
+    "title": "They've got a tree",
     "category": "squad",
     "place": "compound:dressing-room",
     "size": "small",
@@ -76,7 +76,7 @@
      ]
     },
     "setup": [
-     "{kid.name} is going on loan for the rest of the season, to a club with a stand that holds four hundred and a pitch on a slope. He's packing his peg into a carrier bag."
+     "{kid.name}'s sat next to your peg with his bag on his knee. He's all packed. He's got his coat on."
     ],
     "talk": {
      "start": "l1",
@@ -84,24 +84,78 @@
       "l1": {
        "who": "kid",
        "say": [
-        "\"They play every Tuesday on a slope and the centre halves are about forty. Mum's crying. Is it bad? You can tell me if it's bad.\""
+        "\"Well, they've got a tree,\" he says."
        ],
        "replies": [
         {
-         "id": "good",
-         "label": "\"It's the best thing that'll happen to you.\"",
-         "tone": "confident",
+         "id": "who",
+         "label": "\"Who have?\"",
+         "tone": "calm",
+         "goto": "l1a"
+        },
+        {
+         "id": "pitch",
+         "label": "\"What, on the pitch?\"",
+         "tone": "honest",
+         "goto": "l1b"
+        }
+       ]
+      },
+      "l1a": {
+       "who": "kid",
+       "say": [
+        "\"Where I'm going. They've got nobody, so I'm lent. It's only Tuesday.\" It's Monday. \"It's on a slope and all. It's got a tree.\""
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"You'll be all right.\"",
+         "tone": "kind",
          "goto": "l2"
         },
         {
-         "id": "honest",
-         "label": "\"It's hard. Then it's brilliant.\"",
+         "id": "pads",
+         "label": "\"Right. Who's their centre half?\"",
          "tone": "honest",
          "goto": "l2"
+        }
+       ]
+      },
+      "l1b": {
+       "who": "kid",
+       "say": [
+        "\"NEAR it,\" he says. \"They've got nobody, so I'm lent. It's only Tuesday.\" It's Monday."
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"You'll be all right.\"",
+         "tone": "kind",
+         "goto": "l2"
+        },
+        {
+         "id": "pads",
+         "label": "\"Right. Who's their centre half?\"",
+         "tone": "honest",
+         "goto": "l2"
+        }
+       ]
+      },
+      "l2": {
+       "who": "kid",
+       "say": [
+        "\"Their centre half's forty-four,\" he says. \"He's a bailiff.\" He does his zip up. He undoes it. \"I'm not bothered. It's on a camera. It's up a ladder. My mum can't get it on hers.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"What time's kick-off?\"",
+         "tone": "kind",
+         "end": "watch"
         },
         {
          "id": "joke",
-         "label": "\"Take shin pads. Big ones.\"",
+         "label": "\"Have you got shin pads?\"",
          "tone": "calm",
          "end": "joke"
         },
@@ -109,27 +163,7 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "joke"
-        }
-       ]
-      },
-      "l2": {
-       "who": "kid",
-       "say": [
-        "\"Will you watch? They stream it. It's one camera on a ladder.\""
-       ],
-       "replies": [
-        {
-         "id": "yes",
-         "label": "\"I'll watch the first one.\"",
-         "tone": "kind",
-         "end": "watch"
-        },
-        {
-         "id": "busy",
-         "label": "\"If I can.\"",
-         "tone": "calm",
-         "end": "joke"
+         "end": "quiet"
         }
        ]
       }
@@ -137,18 +171,21 @@
      "ends": {
       "watch": [
        {
-        "text": "Tuesday night, one camera on a ladder. He scores with his shin in the eightieth minute. You text him before he's off the pitch.",
+        "text": "You find it, in the end. It's very dark. There's a tree, and something small going past it, very fast. Then it rains on the camera. You text him. \"was that you\" \"YES\"",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "kid",
-          "respect": 4,
-          "bond": 10
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "watched-my-first-loan-game",
+          "tag": "watched-my-tuesday",
           "strength": 2
          }
         ],
@@ -161,16 +198,39 @@
       ],
       "joke": [
        {
-        "text": "He laughs, which is what he needed. He takes your old shin pads.",
+        "text": "He shows you them. They're about that big. You give him yours. You get them back on the Wednesday, and one of them's got teeth marks in it.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "kid",
-          "bond": 4
+          "bond": 5,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
           "path": "joked"
+         }
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "He waits a bit. \"Anyway,\" he says. He's got as far as the door when he comes back for his bag.",
+        "effects": {
+         "energy": 1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "quiet"
          }
         }
        }
@@ -190,25 +250,25 @@
      }
     ]
    },
-   "hint": "The youngest lad is going on loan"
+   "hint": "The youngest lad's sat by your peg"
   },
   {
    "id": "lnl-2",
-   "title": "Back",
+   "title": "It was up the tree",
    "stage": "3d",
    "after": {
     "beat": "lnl-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     5
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-lnl-2",
-    "title": "Back",
+    "title": "It was up the tree",
     "category": "squad",
-    "place": "compound:dressing-room",
+    "place": "club:reception",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -220,29 +280,35 @@
      ]
     },
     "setup": [
-     "A season on. {kid.short} is back. He's broader and quieter, and he's got a scar on his eyebrow from a forty-year-old centre half.",
-     "{if arc.path=='watched'}He's still got the text you sent him from the first game, saved.{/if}"
+     "{if !sameClub}You've gone back for your boots.{/if}",
+     "There's a man in reception. He's about as big as the door. He's got a boot in his hand, a small one. It's got a leaf in it. \"It was up the tree,\" he says.",
+     "{if arc.path=='watched'}\"He said you'd be watching,\" he says. \"He told EVERYBODY. He told the ref.\"{/if}{if arc.path=='joked'}\"Right. Whose were them shin pads?\" he says. He's got a tooth missing.{/if}",
+     "{if arc.path=='quiet'}\"He said there'd be nobody watching,\" he says. \"There's three hundred of us.\"{/if}",
+     "{if kid.age>=1}There's a bit of {kid.short} sticking out from behind the drinks machine.{/if}"
     ],
     "choices": [
      {
       "id": "ask",
-      "label": "\"Go on, then. Tell me about it.\"",
+      "label": "\"What was he like?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='watched'",
-        "text": "Forty-one games, nine goals, two broken noses, not his. He talks for an hour. That afternoon he nutmegs you in training and doesn't say sorry.",
+        "if": "kid.age>=1",
+        "text": "\"Oh, RAPID,\" says the man. He pulls his trouser leg up, and he shows you. \"I kicked him nine times. He kept getting UP.\" {kid.short}'s come out a bit further.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "kid",
-          "respect": 4,
-          "bond": 6
+          "bond": 6,
+          "respect": 3
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "came-back-from-loan-a-man",
+          "tag": "asked-the-bailiff-about-me",
           "strength": 2
          }
         ],
@@ -252,11 +318,22 @@
         "cutscene": "cs-bench"
        },
        {
-        "text": "He tells you about the slope and the Tuesdays. He's not scared of anything now. You can see it.",
+        "text": "\"Oh, RAPID,\" says the man. He pulls his trouser leg up, and he shows you. \"I kicked him nine times. He kept getting UP.\" He leaves the boot on the desk.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "kid",
-          "bond": 4
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "asked-the-bailiff-about-me",
+          "strength": 2
          }
         ],
         "arc": {
@@ -268,15 +345,35 @@
      },
      {
       "id": "train",
-      "label": "Nod and get changed.",
+      "label": "{if sameClub}Go and get changed.{/if}{if !sameClub}Go and get your boots.{/if}",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He nods back. He's got his own peg now, two along from yours.",
+        "if": "kid.age>=1",
+        "text": "They're still there at dinner, the two of them, on the little chairs. The man's doing him a drawing. It's a slope.",
+        "effects": {
+         "energy": 1
+        },
         "npc": [
          {
           "slot": "kid",
           "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "just-back"
+        },
+        "cutscene": "cs-kit-room"
+       },
+       {
+        "text": "He leaves it on the desk. It's there about a month. Somebody waters it.",
+        "effects": {
+         "energy": 1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -1
          }
         ],
         "arc": {
@@ -299,7 +396,7 @@
      }
     ]
    },
-   "hint": "A season on, the loan lad is back"
+   "hint": "There's a very big man in reception"
   }
  ]
 }

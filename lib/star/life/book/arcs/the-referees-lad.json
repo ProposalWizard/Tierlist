@@ -1,8 +1,8 @@
 {
  "id": "arc-the-referees-lad",
- "title": "The referee's lad",
+ "title": "What's he doing with his arms?",
  "owner": "referee",
- "summary": "The referee's son, the one you signed a shirt for, is a referee himself now. Tonight he's in the middle of your game, his first in the league, and his dad is in the stand.",
+ "summary": "There's a practice match, and there's a lad in to referee it, on work experience. He's got his elbows stuck to his sides, and nobody can tell what he's giving. The ball's gone in the hedge. You go in after it, and there's somebody in there. He was only passing.",
  "size": "small",
  "about": {
   "who": [
@@ -18,7 +18,7 @@
   "tier": "uncommon",
   "stage": "any",
   "when": [
-   "ended(arc-the-referees-son:his-sons-shirt)"
+   "book('the-shirt-two-sizes-small')"
   ]
  },
  "shape": {
@@ -38,27 +38,27 @@
  "ends": [
   {
    "id": "good-game",
-   "title": "A good game",
-   "text": "The referee's son refereed your game and got every big call right. His dad framed the team sheet."
+   "title": "Some lad",
+   "text": "The team sheet's in a frame, in their hall. It was only a practice match. It says REFEREE: SOME LAD."
   },
   {
    "id": "the-big-call",
-   "title": "The big call",
-   "text": "The referee's son gave a penalty against you in his first game. It was right. You told him so."
+   "title": "Wear a vest",
+   "text": "There was a bit on the form for him to fill in himself. WHAT DID YOU LEARN? He's put: wear a vest."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rld-1-tunnel",
-   "title": "The tunnel",
+   "title": "I was only passing",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rld-1-tunnel",
-    "title": "The tunnel",
+    "title": "I was only passing",
     "category": "life",
-    "place": "ground:tunnel",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -66,11 +66,12 @@
     "speaker": "referee",
     "trigger": {
      "when": [
-      "walkout"
+      "arrive:training"
      ]
     },
     "setup": [
-     "In the tunnel the referee is twenty-three, very nervous and very tidy. You signed a shirt for him when he was a boy. He doesn't mention it, so you can tell he's thinking about it."
+     "There's a practice match. The gaffer's got a lad in to referee it, on work experience. He's got his dad's kit on. You can see your own name through the back.",
+     "The ball's gone in the hedge. You go in after it. {referee.name}'s in there."
     ],
     "talk": {
      "start": "a",
@@ -78,80 +79,142 @@
       "a": {
        "who": "referee",
        "say": [
-        "His dad, {referee.short}, is in the main stand in a suit, holding his programme with both hands.",
-        "{if told(arc-the-referees-son:give-his-name)}He catches your eye and mouths it: \"You asked his name.\"{/if}{if told(arc-the-referees-son:bring-it-next)}He catches your eye and mouths it: \"Thanks for the post.\"{/if}"
+        "\"Oh. I was only passing,\" he says. He's got a leaf in his ear. \"Look, what's he doing with his ARMS?\" You have a look. The lad's got one arm out, about that high. He could be giving a free kick. He could be waiting for a bus."
+       ],
+       "replies": [
+        {
+         "id": "shirt",
+         "label": "\"Is that my shirt he's got on?\"",
+         "tone": "honest",
+         "goto": "b",
+         "told": "still-got-shirt"
+        },
+        {
+         "id": "who",
+         "label": "\"Who is he?\"",
+         "tone": "calm",
+         "goto": "c"
+        }
+       ]
+      },
+      "b": {
+       "who": "referee",
+       "say": [
+        "\"What, under his KIT?\" he says. He puts his face in the hedge. \"It's two sizes too small, that. I've told him. He can't lift his arms up.\""
        ],
        "replies": [
         {
          "id": "wish",
-         "label": "\"Have a good one, ref.\"",
+         "label": "Go and get him out of it.",
          "tone": "kind",
-         "end": "wish",
-         "told": "good-one-ref"
-        },
-        {
-         "id": "shirt",
-         "label": "\"Still got the shirt?\"",
-         "tone": "confident",
-         "end": "shirt",
-         "told": "still-got-shirt"
+         "end": "help"
         },
         {
          "id": "quiet",
-         "label": "Say nothing. Let him do his job.",
+         "label": "\"Nah, he's managing.\"",
          "tone": "calm",
-         "silent": true,
-         "end": "quiet",
-         "told": "let-him-work"
+         "end": "let"
+        },
+        {
+         "id": "shout",
+         "label": "\"LIFT YOUR ARMS UP, REF!\"",
+         "tone": "reckless",
+         "end": "rip"
+        }
+       ]
+      },
+      "c": {
+       "who": "referee",
+       "say": [
+        "\"Dunno,\" he says. \"He's my lad.\" He has another look. \"He's got your shirt on, under that. It's two sizes too small. He can't lift his ARMS up.\""
+       ],
+       "replies": [
+        {
+         "id": "wish",
+         "label": "Go and get him out of it.",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "quiet",
+         "label": "\"Nah, he's managing.\"",
+         "tone": "calm",
+         "end": "let"
+        },
+        {
+         "id": "shout",
+         "label": "\"LIFT YOUR ARMS UP, REF!\"",
+         "tone": "reckless",
+         "end": "rip"
         }
        ]
       }
      },
      "ends": {
-      "wish": [
+      "help": [
        {
-        "text": "He nods. In the seventy-first minute he gives a penalty against you, and it's right.",
+        "text": "You get him behind the dugout. It's stuck. It takes you, and the physio, and a pair of scissors. He has a look at what's left of it. Then he puts his whistle back in, and he books you for leaving the pitch.",
+        "effects": {
+         "energy": -3,
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 3
+          "bond": 7,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "got-my-lad-out-of-it",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "pen"
+          "path": "cut"
          }
         }
        }
       ],
-      "shirt": [
+      "let": [
        {
-        "text": "He goes red. \"In a frame.\" Then he books you for a late one in the first half and doesn't look sorry.",
+        "text": "He does the whole hour with his elbows in. He gives the corners with his foot. He gives the throw-ins with his chin. You get kicked four times, and he nods at it.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "referee",
-          "bond": 4
+          "bond": 1,
+          "respect": 1
          }
         ],
         "arc": {
          "set": {
-          "path": "book"
+          "path": "let"
          }
         }
        }
       ],
-      "quiet": [
+      "rip": [
        {
-        "text": "He has a good game. You don't notice him once, which is the best thing you can say about a referee.",
+        "text": "So he does. You can hear it go from there. It goes all the way down the back. He's stood in the middle with a sleeve hanging off, and his arm right up. \"Free kick,\" he says.",
+        "effects": {
+         "team": 2
+        },
         "npc": [
          {
           "slot": "referee",
-          "respect": 4
+          "bond": -2,
+          "grudge": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "good"
+          "path": "rip"
          }
         }
        }
@@ -167,29 +230,29 @@
      }
     ]
    },
-   "hint": "The referee's son is refereeing your game"
+   "hint": "The ball's gone in the hedge"
   },
   {
    "id": "rld-2-later",
-   "title": "His letter",
+   "title": "There was a lot of hedge",
    "stage": "phone",
    "after": {
     "beat": "rld-1-tunnel",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     6
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rld-2-later",
-    "title": "His letter",
+    "title": "There was a lot of hedge",
     "category": "life",
-    "place": "home",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "phone-call",
+    "screen": "telltale",
     "speaker": "referee",
     "trigger": {
      "when": [
@@ -197,142 +260,181 @@
      ]
     },
     "setup": [
-     "A season on. A letter from {referee.short}, the dad, on headed paper from the referees' society.",
-     "{if told(good-one-ref)}The letter starts: \"You told him to have a good one. He did.\"{/if}",
-     "{if told(still-got-shirt)}The letter starts: \"You asked if he'd still got the shirt. It's in the frame.\"{/if}",
-     "{if told(let-him-work)}The letter starts: \"You let him do his job. That's all a ref asks.\"{/if}"
+     "{referee.name}'s on the phone."
     ],
-    "choices": [
-     {
-      "id": "read",
-      "label": "Read it.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='pen'",
-        "text": "\"He said you shook his hand after he gave the penalty. He talks about it at every course.\"",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "effects": {
-         "reputation": 2
-        },
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "shook-my-lads-hand-after-the-penalty",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-big-call"
-        },
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "\"He's on the list for the top league now. He says you were the first to wish him luck.\"",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "effects": {
-         "reputation": 1
-        },
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "wished-my-lad-luck",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "good-game"
-        },
-        "cutscene": "cs-sofa-text",
-        "book": {
-         "tag": "team-sheet-in-their-hall",
-         "strength": 2
-        }
-       }
-      ]
-     },
-     {
-      "id": "keep",
-      "label": "Keep it for later.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "!arc.path=='pen'",
-        "text": "You read it a week later: his son is on the top list. The team sheet from that night is framed in their hall.",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "effects": {
-         "reputation": 1
-        },
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "wished-my-lad-luck",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "good-game"
-        },
-        "cutscene": "cs-hand-over",
-        "book": {
-         "tag": "team-sheet-in-their-hall",
-         "strength": 2
-        }
-       },
-       {
-        "text": "You read it a week later. The penalty was right, and the lad still thinks about your handshake.",
-        "npc": [
-         {
-          "slot": "referee",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "effects": {
-         "reputation": 2
-        },
-        "remember": [
-         {
-          "slot": "referee",
-          "tag": "shook-my-lads-hand-after-the-penalty",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-big-call"
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "referee",
       "pick": "referee"
      }
-    ]
+    ],
+    "talk": {
+     "start": "p",
+     "nodes": {
+      "p": {
+       "who": "referee",
+       "say": [
+        "\"Right, he's had his form back, for school,\" he says.",
+        "{if sameClub}\"Your gaffer's filled it in.\"{/if}{if !sameClub}\"Your old gaffer's filled it in.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's he put?\"",
+         "tone": "calm",
+         "goto": "q"
+        },
+        {
+         "id": "hedge",
+         "label": "\"Are you out of the hedge?\"",
+         "tone": "confident",
+         "goto": "q",
+         "set": [
+          "hedge"
+         ]
+        }
+       ]
+      },
+      "q": {
+       "who": "referee",
+       "say": [
+        "{if said:hedge}\"I was PASSING,\" he says.{/if}",
+        "{if arc.path=='cut'}\"He's put, 'Very punctual. Short arms.'\"{/if}{if arc.path=='let'}\"He's put, 'Very quiet lad. Short arms.'\"{/if}{if arc.path=='rip'}\"He's put, 'Nice manners. Wants a bigger shirt.'\"{/if}",
+        "He has a cough. \"Oh, and was he any good? I couldn't see. There was a lot of hedge.\""
+       ],
+       "replies": [
+        {
+         "id": "booked",
+         "label": "\"He booked me.\"",
+         "tone": "honest",
+         "end": "booked",
+         "requires": [
+          "arc.path=='cut'"
+         ]
+        },
+        {
+         "id": "none",
+         "label": "\"He never gave me a thing.\"",
+         "tone": "honest",
+         "end": "none",
+         "requires": [
+          "arc.path=='let'"
+         ]
+        },
+        {
+         "id": "still",
+         "label": "\"It ripped, and he still gave it.\"",
+         "tone": "honest",
+         "end": "still",
+         "requires": [
+          "arc.path=='rip'"
+         ]
+        },
+        {
+         "id": "good",
+         "label": "\"Oh, he was very good.\"",
+         "tone": "kind",
+         "end": "good"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "booked": [
+       {
+        "text": "\"He never,\" he says. \"What for?\" For leaving the pitch. \"Well, you can't,\" he says. \"Not without asking.\" He's put the phone down on the side, and he's forgot to hang up. You can hear him going upstairs. \"You booked HIM?\"",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 6,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "told-me-he-booked-you",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-big-call"
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "none": [
+       {
+        "text": "\"What? Not one?\" he says. You can hear him turn his telly off. \"Good lad,\" he says. He doesn't mean you.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "told-me-he-was-fair",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-big-call"
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "still": [
+       {
+        "text": "\"He still GAVE it?\" he says. \"With it all hanging off him?\" You can hear him turn his telly off. \"Good lad,\" he says. He doesn't mean you.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 7,
+          "respect": 2,
+          "grudge": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "told-me-he-was-fair",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-big-call"
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "good": [
+       {
+        "text": "\"Very good, he says,\" he says, to somebody else in the room. \"He's only being nice,\" says the somebody else.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "good-game"
+        },
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, a letter from the referee"
+   "hint": "The referee's on the phone, about a form"
   }
  ]
 }
