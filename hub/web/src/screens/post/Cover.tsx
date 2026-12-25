@@ -49,7 +49,7 @@ export function Cover({ video, src, platforms, onClose, onMoment, at, warn }: Pr
     catch { setWhy("The cover didn't save. Check your connection and try again."); setBusy(false); }
   };
   return (
-    <Dialog wide title={onMoment ? "Pick the cover moment" : "Cover"} onClose={onClose} foot={<>
+    <Dialog wide={video.kind === "long"} className={css.fullphone} title={onMoment ? "Pick the cover moment" : "Cover"} onClose={onClose} foot={<>
       {!onMoment && video.coverId && !own && <Button busy={clear.busy} onClick={() => void clear.run({ videoId: video.id })}>Use the video's own picture</Button>}
       {!onMoment && <Button icon={ImageUp} onClick={() => pick.current?.click()}>{own ? "Pick another picture" : "Pick a picture"}</Button>}
       {(src || own) && <Button go busy={busy} disabled={!own && !len} onClick={() => void save()}>{onMoment ? `Use ${clip(now, true)}` : own ? "Use this picture" : "Use this frame"}</Button>}

@@ -1,6 +1,7 @@
 /** A post that has had its yes: each account with where it is, and what can still be done about it. */
 import { ArrowUpRight, CalendarClock, Ellipsis, Hand, ImageIcon, ListPlus, Pencil, RotateCw, SkipForward, X } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "wouter";
 import { TOO_LATE } from "../../../../shared/post";
 import type { PostView, Published, TargetView } from "../../../../shared/types";
 import { Button, ButtonLink, cx, IconButton, Menu, PlatformMark, sure } from "../../kit";
@@ -18,9 +19,11 @@ import { canSayYes, sayPost, sayTarget } from "./say";
 import { useNow } from "./typing";
 import { AccountsWindow, MoveWindow, PostedWindow, WordsWindow } from "./Windows";
 
-type Win = { is: "move" | "accounts" | "cover" } | { is: "words" | "hand" | "mine" | "later"; target: string } | { is: "numbers"; id: string } | null;
+type Win = { is: "move" | "accounts" | "cover" } | { is: "words" | "mine" | "later"; target: string } | { is: "numbers"; id: string } | null;
 export function PostCard({ post: p, data }: { post: PostView; data: VideoData }) {
   const space = useSpace(), when = useWhen(), people = usePeople(), now = useNow(), [win, setWin] = useState<Win>(null), said = sayPost(p), ts = p.targets.filter((t) => t.state !== "cancelled"), over = p.state === "done", { may } = space;
+  // Posting by hand is in the address, so it is still open after the phone went to another app and loaded this page again.
+  const [search, setSearch] = useSearchParams(), hand = ts.find((t) => t.id === search.get("hand"))?.id, byHand = (id: string | null) => setSearch({ tab: "post", ...(id ? { hand: id } : {}) }, { replace: true });
   const cancel = useAct("post.cancel", { says: "Cancelled. The words are kept with the video." }), retry = usePostAct(space.id, "post.retry", { says: "Trying again" }), skip = usePostAct(space.id, "post.handSkip"), version = usePostAct(space.id, "post.version", { says: (r) => (r.state === "draft" ? "It needs a new yes now." : `It uses version ${r.version.n} now.`) });
   const failed = ts.filter((t) => t.state === "failed"), out = ts.some((t) => t.state === "done"), sending = ts.some((t) => t.state === "sending" || t.state === "checking"), late = p.at != null && now > p.at + TOO_LATE, due = p.at != null && p.at <= now, needs = may.approve ? null : `needs a new yes from ${canSayYes(people.list)}`, live = p.state === "approved" || p.state === "sending" || p.state === "failed" || p.state === "part";
   const yes = p.approvedBy ? `${people.name(p.approvedBy)} said yes ${when.ago(p.approvedAt!)}${p.approvedHow && !p.approvedHow.startsWith("on the site") ? `, ${p.approvedHow}` : ""}` : "", numbers = new Map(data.published.filter((x) => x.targetId).map((x) => [x.targetId!, x]));
@@ -54,7 +57,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
               {done && t.link ? <ButtonLink small bare href={t.link} icon={ArrowUpRight} aria-label={`Open it on ${t.account.name}`}>Open</ButtonLink> : done && may.edit && t.account.how === "hand" ? <Button small bare onClick={() => setWin({ is: "mine", target: t.id })}>Add its link</Button> : null}
               {fix && live && <Menu end items={[
                 { label: "Change the words", icon: Pencil, off: p.state === "sending" && !may.approve, onPick: () => setWin({ is: "words", target: t.id }) },
-                t.state === "waiting" && t.account.how === "hand" && { label: "Post it by hand now", icon: Hand, onPick: () => setWin({ is: "hand", target: t.id }) },
+                t.state === "waiting" && t.account.how === "hand" && { label: "Post it by hand now", icon: Hand, onPick: () => byHand(t.id) },
                 t.state === "failed" && { label: "Try at another time", icon: CalendarClock, off: !may.approve, onPick: () => setWin({ is: "later", target: t.id }) },
                 (t.state === "failed" || t.state === "hand") && { label: "I posted it myself", icon: Hand, onPick: () => setWin({ is: "mine", target: t.id }) },
                 { label: "Leave it out", icon: SkipForward, danger: true, onPick: () => void skip.run({ targetId: t.id }) },
@@ -64,7 +67,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
             {t.error && !done && <p className={t.state === "failed" ? css.stopline : css.warnline}>{t.error}{t.state !== "failed" && t.tries > 0 && !/again\.$/.test(t.error) && " The hub tries again by itself."}</p>}
             {t.state === "failed" && may.edit && (may.approve || !late) && failed.length === 1 && <Button go small icon={RotateCw} className={css.start} busy={retry.busy} onClick={() => again(t)}>{late ? "Post it now" : "Try again"}</Button>}
             {t.state === "failed" && may.edit && !may.approve && late && <p className="dim s">Ask {canSayYes(people.list)} to pick a new time.</p>}
-            {t.state === "hand" && may.edit && <Button go icon={Hand} className={css.start} onClick={() => setWin({ is: "hand", target: t.id })}>Post it by hand</Button>}
+            {t.state === "hand" && may.edit && <Button go icon={Hand} className={css.start} onClick={() => byHand(t.id)}>Post it by hand</Button>}
           </li>
         );
       })}</ul>
@@ -74,7 +77,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
       {win?.is === "accounts" && <AccountsWindow post={p} data={data} needs={needs} onClose={() => setWin(null)} />}
       {win?.is === "words" && <WordsWindow post={p} targetId={win.target} data={data} needs={p.state === "approved" ? needs : null} onClose={() => setWin(null)} />}
       {win?.is === "mine" && <PostedWindow post={p} targetId={win.target} onClose={() => setWin(null)} />}
-      {win?.is === "hand" && <ByHand post={p} targetId={win.target} onClose={() => setWin(null)} />}
+      {hand && <ByHand key={hand} post={p} targetId={hand} onClose={() => byHand(null)} />}
       {win?.is === "cover" && <Cover video={data.video} src={data.versions.find((x) => x.id === p.versionId)?.urls[0]?.url ?? null} platforms={ts.map((t) => t.account.platform)} warn={needs && `Changing the cover ${needs}.`} onClose={() => setWin(null)} />}
       {win?.is === "numbers" && <PostNumbers id={win.id} onClose={() => setWin(null)} />}
     </section>

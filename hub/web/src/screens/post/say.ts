@@ -28,6 +28,8 @@ export function sayTarget(t: TargetView, p: Pick<PostView, "at" | "state">, cloc
   if (t.state === "ready") return { word: "Ready", tone: "" };
   return { word: p.state === "draft" ? "" : "Waiting", tone: "" };
 }
+/** "Tomorrow, 18:00" in the middle of a sentence. */
+export const low = (s: string) => s.replace(/^(To|Yes)/, (x) => x.toLowerCase());
 /** "Harry or Mikey" */
 export const orList = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`);
 export const andList = (names: string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);

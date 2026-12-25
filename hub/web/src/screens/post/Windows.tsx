@@ -14,7 +14,7 @@ import { usePostAct } from "./acts";
 import { Cover } from "./Cover";
 import css from "./post.module.css";
 import { Preview } from "./Preview";
-import { howSaid, linkOf, ready, toAccounts } from "./say";
+import { howSaid, linkOf, low, ready, toAccounts } from "./say";
 import { useSlots } from "./times";
 import { rawOf, useNow, wordsOf, type Raw } from "./typing";
 import { When, type Time } from "./When";
@@ -22,11 +22,11 @@ import { When, type Time } from "./When";
 /** Another day or time. With `retry` it is for one failed account only. `day` starts it on another day (the calendar). */
 export function MoveWindow({ post: p, retry, needs, day, onClose }: { post: PostView; retry?: string; /** "needs a new yes from Harry", when it does. */ needs: string | null; day?: string; onClose: () => void }) {
   const space = useSpace(), when = useWhen(), now = useNow(), { accounts } = useAccounts(), ids = p.targets.filter((t) => (retry ? t.id === retry : t.state !== "cancelled" && t.state !== "done")).map((t) => t.accountId).join(), accs = useMemo(() => accounts.filter((a) => ids.split(",").includes(a.id)), [accounts, ids]), slots = useSlots(accs, p.kind, { n: 3, skip: p.id, from: day });
-  const [time, setTime] = useState<Time>(() => ({ day: day ?? (p.at && p.at > Date.now() ? when.dayOf(p.at) : null), clock: p.at ? when.clock(p.at) : null })), [why, setWhy] = useState<string | null>(null), said = (r: PostView) => { toast(r.state === "draft" && p.state !== "draft" ? "Moved. It needs a new yes now." : time.now ? "Going out now" : `Moved to ${when.at(r.at!)}`); onClose(); };
+  const [time, setTime] = useState<Time>(() => ({ day: day ?? (p.at && p.at > Date.now() ? when.dayOf(p.at) : null), clock: p.at ? when.clock(p.at) : null })), [why, setWhy] = useState<string | null>(null), said = (r: PostView) => { toast(r.state === "draft" && p.state !== "draft" ? "Moved. It needs a new yes now." : time.now ? "Going out now" : `Moved to ${low(when.at(r.at!))}`); onClose(); };
   const move = usePostAct(space.id, "post.move", { failed: setWhy, done: said }), again = usePostAct(space.id, "post.retry", { failed: setWhy, done: said }), at = time.now ? now : time.day && time.clock ? when.moment(time.day, time.clock) : null, gone = at != null && at < now - 60_000, t = time.now ? { now: true as const } : { day: time.day!, time: time.clock! };
-  const go = () => { if (at == null) { setWhy("Pick a day and a time."); return; } if (gone) { setWhy("That time has gone by."); return; } void (retry ? again.run({ targetId: retry, ...t }) : move.run({ id: p.id, ...t })); };
+  const go = () => { if (at == null) { setWhy("Pick a day and a time."); return; } if (gone) { setWhy("That time has gone by."); return; } if (!retry && at === p.at) { setWhy("That is when it goes out already."); return; } void (retry ? again.run({ targetId: retry, ...t }) : move.run({ id: p.id, ...t })); };
   return (
-    <Dialog title={retry ? "Try at another time" : "Move this post"} onClose={onClose} onSubmit={go} foot={<><Button onClick={onClose}>Close</Button><Button go submit busy={move.busy || again.busy}>{time.now ? "Post it now" : at != null && !gone ? `Move it to ${when.at(at)}` : "Move it"}</Button></>}>
+    <Dialog title={retry ? "Try at another time" : "Move this post"} onClose={onClose} onSubmit={go} foot={<><Button onClick={onClose}>Close</Button><Button go submit busy={move.busy || again.busy}>{time.now ? "Post it now" : at != null && !gone && (retry || at !== p.at) ? `${retry ? "Try it" : "Move it to"} ${low(when.at(at))}` : retry ? "Try it then" : "Move it"}</Button></>}>
       <When value={time} slots={slots} bad={gone} onValue={(x) => { setWhy(null); setTime(x); }} />
       {why && <Err>{why}</Err>}{needs && p.state !== "draft" && <p className="dim">Moving it {needs}.</p>}
     </Dialog>
