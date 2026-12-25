@@ -1,8 +1,8 @@
 {
  "id": "arc-the-passport",
- "title": "The passport",
+ "title": "Somebody sensible",
  "owner": "mate",
- "summary": "Pre-season tour, the airport, and a team-mate has left his passport in a taxi. The squad is boarding. Somebody has to stay behind with him, and the gaffer is looking at you. A season on, the same airport.",
+ "summary": "The coach is running. You're all off for three days somewhere warm. There's a lad with his whole bag out on the floor, and he's lost his passport. He gave it somebody to look after, because he only loses things. He can't remember who. It was somebody sensible, he says. Everybody's looking in their bags. You've not looked in yours yet.",
  "size": "small",
  "about": {
   "who": [
@@ -44,27 +44,27 @@
  "ends": [
   {
    "id": "stayed-behind",
-   "title": "Stayed behind",
-   "text": "You stayed at the airport with a team-mate who'd lost his passport. You got the next day's flight. He's kept your seat on every coach since."
+   "title": "Look after that",
+   "text": "He rings you before he goes anywhere, to see if you've got it. It's always in his hand."
   },
   {
    "id": "boarded",
-   "title": "Boarded",
-   "text": "You got on the plane. Your team-mate found his passport in his other jacket, at home, the next morning."
+   "title": "On a chain",
+   "text": "He keeps it on a chain now. He won't give it to anybody. He won't even give it to the man at the desk."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "psp-1-taxi",
-   "title": "Gate closing",
+   "title": "The coach is running",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-psp-1-taxi",
-    "title": "Gate closing",
+    "title": "The coach is running",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "away:coach",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -76,7 +76,7 @@
      ]
     },
     "setup": [
-     "Pre-season tour, the airport, the gate's closing. {mate.name} has left his passport in a taxi. He's ringing the taxi firm with shaking hands. {manager.short} looks at the squad, then at you."
+     "The coach is running. You're all off for three days somewhere warm. {mate.name}'s got his whole bag out on the floor. He's lost his passport."
     ],
     "talk": {
      "start": "m1",
@@ -84,65 +84,117 @@
       "m1": {
        "who": "manager",
        "say": [
-        "\"Somebody stays with him. Next flight's tomorrow at six. Anyone?\""
+        "\"Where did you last have it?\" says {manager.short}. \"Breakfast,\" says {mate.short}. \"I gave it somebody. I said, look after that, I'll only lose it.\"",
+        "The gaffer shuts his eyes. \"Gave it WHO?\" {mate.short} can't remember. \"Somebody sensible,\" he says. They all have a look round for somebody sensible."
        ],
        "replies": [
         {
-         "id": "stay",
-         "label": "\"I'll stay.\"",
-         "tone": "kind",
-         "end": "stay"
+         "id": "shoes",
+         "label": "\"Have you looked in your shoes?\"",
+         "tone": "calm",
+         "goto": "m2"
         },
         {
-         "id": "board",
-         "label": "Get on the plane.",
-         "tone": "calm",
-         "end": "board"
+         "id": "coat",
+         "label": "\"It'll be in your other coat.\"",
+         "tone": "confident",
+         "goto": "m2"
+        },
+        {
+         "id": "bag",
+         "label": "Have a look in your bag.",
+         "tone": "honest",
+         "goto": "m2"
+        }
+       ]
+      },
+      "m2": {
+       "who": "manager",
+       "say": [
+        "It's in your bag. It's under your toothbrush. He gave you it at breakfast. You were on your phone.",
+        "\"Right,\" says {manager.short}. \"We go without him.\""
+       ],
+       "replies": [
+        {
+         "id": "own",
+         "label": "\"I've got it. It's me.\"",
+         "tone": "honest",
+         "end": "own"
+        },
+        {
+         "id": "shoe",
+         "label": "Get it into his shoe.",
+         "tone": "lie",
+         "end": "shoe"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "gone"
         }
        ]
       }
      },
      "ends": {
-      "stay": [
+      "own": [
        {
-        "text": "Twenty hours in an airport hotel. The taxi brings the passport at midnight. You play cards with the driver. {mate.short} buys you a breakfast the size of a door.",
+        "text": "He looks at it. Then he looks at you. \"SENSIBLE,\" he says. He says it again at the airport. He says it to the pilot.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 10,
-          "respect": 4
-         },
-         {
-          "slot": "manager",
-          "respect": 4
+          "bond": 8,
+          "respect": 3
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "stayed-at-the-airport-with-me",
-          "strength": 3
+          "tag": "had-my-passport-all-along",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "stayed"
+          "path": "own"
          }
         }
        }
       ],
-      "board": [
+      "shoe": [
        {
-        "text": "You get on. He waves at the window like it's a ship. Somebody from the club's office stays with him.",
+        "text": "\"It was in my SHOE!\" says {mate.short}. \"I LOOKED in there!\" He's put up at the front, where they can keep an eye on him. He doesn't say anything else all day.",
         "npc": [
          {
           "slot": "mate",
-          "bond": -2
+          "respect": 1
          }
         ],
         "arc": {
          "set": {
-          "path": "boarded"
+          "path": "shoe"
+         }
+        }
+       }
+      ],
+      "gone": [
+       {
+        "text": "He's stood in the car park with a shoe in each hand, getting smaller. He rings you that night. You're having your tea by the pool. \"It's not at home,\" he says. \"I've had the floor up.\"",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "gone"
          }
         }
        }
@@ -162,11 +214,11 @@
      }
     ]
    },
-   "hint": "Someone's lost something at the airport"
+   "hint": "Somebody's bag's all over the floor"
   },
   {
    "id": "psp-1d-deep",
-   "title": "The hotel",
+   "title": "First thing",
    "stage": "3d",
    "after": {
     "beat": "psp-1-taxi",
@@ -177,9 +229,9 @@
    },
    "event": {
     "id": "arc-psp-1d-deep",
-    "title": "The hotel",
+    "title": "First thing",
     "category": "teammates",
-    "place": "away:hotel",
+    "place": "training:physio-room",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -187,70 +239,157 @@
     "speaker": "mate",
     "trigger": {
      "when": [
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "Your team-mate's passport is still lost. At the tour hotel he's sharing your room, three days behind everyone else, sunburnt from the airport car park."
+     "The physio room, first thing. {mate.short}'s waiting for you."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='own'",
+      "then": "o",
+      "else": "n"
+     },
      "nodes": {
-      "a": {
+      "o": {
        "who": "mate",
        "say": [
-        "\"The lads are calling me Passport. They've had a T-shirt made.\""
+        "\"Here,\" he says. \"Look after these.\" It's his car keys, his watch, and one glove. \"You're good at it.\""
        ],
        "replies": [
         {
-         "id": "shirt",
-         "label": "Wear the T-shirt to dinner.",
-         "tone": "confident",
-         "end": "shirt"
+         "id": "take",
+         "label": "\"I'm not, you know.\"",
+         "tone": "honest",
+         "end": "minder"
         },
         {
-         "id": "stop",
-         "label": "Tell the lads to drop it.",
-         "tone": "kind",
-         "end": "stop"
+         "id": "drawer",
+         "label": "\"Get yourself a drawer, mate.\"",
+         "tone": "calm",
+         "end": "drawer"
+        }
+       ]
+      },
+      "n": {
+       "who": "mate",
+       "say": [
+        "{if arc.path=='shoe'}\"I've been to the doctor,\" he says. \"I LOOKED in that shoe. She's got me doing crosswords.\"{/if}",
+        "{if arc.path=='gone'}\"I've sent off for a new one,\" he says. \"There's a form. It says, how did you lose it? I've put DUNNO.\"{/if}",
+        "{if arc.path=='gone'}You've still got his old one. It's been to the pool and back.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "told",
+         "label": "\"It was me. I had it.\"",
+         "tone": "honest",
+         "end": "told"
         },
         {
-         "id": "join",
-         "label": "\"Passport,\" you say. \"Pass the salt.\"",
-         "tone": "reckless",
-         "end": "join"
+         "id": "sleep",
+         "label": "\"You want to get some sleep, mate.\"",
+         "tone": "lie",
+         "end": "sleep"
         }
        ]
       }
      },
      "ends": {
-      "shirt": [
+      "minder": [
        {
-        "text": "He laughs so hard he has to leave the table. The T-shirt goes round the whole squad.",
+        "text": "\"No, you ARE,\" he says. You've got a carrier bag with his name on it now. He rings you at eleven at night. \"Have you got my other glove?\" You have.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 5
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "minder"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "drawer": [
+       {
+        "text": "\"A drawer,\" he says. He writes it on his hand. The next day he comes to ask you which one.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "drawer"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "told": [
+       {
+        "if": "arc.path=='shoe'",
+        "text": "\"You put it in my SHOE?\" He's got to sit down. \"I've been doing crosswords,\" he says. \"I HATE crosswords.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "respect": 3,
+          "grudge": 4
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "wore-the-passport-shirt",
-          "strength": 1
+          "tag": "had-my-passport-all-along",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "shirt"
+          "deep": "told"
          }
         },
-        "cutscene": "cs-kit-room"
+        "cutscene": "cs-physio-room"
+       },
+       {
+        "text": "He has a look at the photo. He has a look at you. \"You were on the back seat,\" he says. \"I WAVED at you.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -8,
+          "respect": 2,
+          "grudge": 9
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "had-my-passport-all-along",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "told"
+         }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
-      "stop": [
+      "sleep": [
        {
-        "text": "They drop it to his face. Behind his back it gets worse.",
+        "if": "arc.path=='shoe'",
+        "text": "\"That's what SHE said.\" He's got a bell on his keys now, so he can find them. You can hear him coming.",
         "npc": [
          {
           "slot": "mate",
@@ -259,27 +398,25 @@
         ],
         "arc": {
          "set": {
-          "deep": "stop"
+          "deep": "sleep"
          }
         },
-        "cutscene": "cs-dressing-room"
-       }
-      ],
-      "join": [
+        "cutscene": "cs-drive-past"
+       },
        {
-        "text": "He doesn't pass the salt.",
+        "text": "\"I can't,\" he says. \"I'm up all night looking for it.\" You put it down the back of his peg. It's a week before anybody finds it.",
         "npc": [
          {
           "slot": "mate",
-          "grudge": 3
+          "bond": 1
          }
         ],
         "arc": {
          "set": {
-          "deep": "join"
+          "deep": "sleep"
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -297,25 +434,25 @@
      }
     ]
    },
-   "hint": "Your team-mate's passport is still lost"
+   "hint": "The lad who lost his passport is waiting for you"
   },
   {
    "id": "psp-2-again",
-   "title": "The same airport",
+   "title": "The coach is running again",
    "stage": "3d",
    "after": {
-    "beat": "psp-1-taxi",
-    "seasons": [
-     1,
-     1
+    "beat": "psp-1d-deep",
+    "weeks": [
+     8,
+     20
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-psp-2-again",
-    "title": "The same airport",
+    "title": "The coach is running again",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "away:coach",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -327,31 +464,103 @@
      ]
     },
     "setup": [
-     "A season on, the same airport. {mate.short} is holding his passport up above his head at the check-in desk, for you to see.",
-     "{if arc.deep=='shirt'}He's still called Passport. He doesn't mind any more.{/if}"
+     "The coach is running. It's another three days away. {mate.short}'s last on.",
+     "{if sameClub && mate.age>=1 && arc.path=='own'}He comes all the way down to you. He gives you his passport. \"Look after that,\" he says.{/if}",
+     "{if sameClub && mate.age>=1 && arc.deep=='told'}He's got it round his neck, on a string. He sits as far off you as he can get.{/if}",
+     "{if sameClub && mate.age>=1 && arc.deep=='sleep'}He's got it in a plastic wallet, in a zip pocket, on a chain. He keeps patting it.{/if}"
     ],
     "choices": [
      {
       "id": "laugh",
-      "label": "Hold yours up too.",
+      "label": "{if sameClub && mate.age>=1}Give him yours to look after.{/if}{if !sameClub || !mate.age>=1}\"I don't play for you any more.\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='stayed'",
-        "text": "He's saved you the seat next to him. He always does now. He has his passport in a little pouch round his neck, like a child.",
-        "effects": {
-         "team": 2
-        },
+        "if": "!sameClub && arc.path=='own' || !sameClub && arc.deep=='told' || !mate.age>=1 && arc.path=='own' || !mate.age>=1 && arc.deep=='told'",
+        "text": "\"I KNOW that,\" he says. \"I'm only asking. I always ask you.\" It goes quiet. \"It's in my hand,\" he says.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "stayed-behind"
         }
        },
        {
-        "text": "He laughs. He sits with someone else.",
+        "if": "!sameClub || !mate.age>=1",
+        "text": "\"I know you don't,\" he says. \"I'm ringing everybody.\" You can hear him patting himself. You can hear the chain.",
+        "effects": {
+         "energy": 1
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": -2
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "boarded"
+        }
+       },
+       {
+        "if": "arc.path=='own'",
+        "text": "\"What, ME?\" He doesn't put it down the whole way. He's got it in his teeth when he does his belt up.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-his-to-look-after",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "stayed-behind"
+        }
+       },
+       {
+        "if": "arc.deep=='told'",
+        "text": "\"Is this a joke?\" he says. He puts it in his bag. When you get to the desk he can't find it. He looks for a very long time. It's in his other hand.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "grudge": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-his-to-look-after",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "stayed-behind"
+        }
+       },
+       {
+        "text": "\"I can't,\" he says. \"I'm not well. I lose things.\" He gives you it back with both hands.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
          }
         ],
         "arc": {
@@ -362,26 +571,16 @@
      },
      {
       "id": "check",
-      "label": "\"Got your other jacket?\"",
-      "tone": "reckless",
+      "label": "{if sameClub && mate.age>=1}Keep hold of your own.{/if}{if !sameClub || !mate.age>=1}\"Have you looked in your shoes?\"{/if}",
+      "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='stayed'",
-        "text": "\"Never again,\" he says. He's got two passports' worth of photocopies in his bag, just in case.",
-        "effects": {
-         "team": 2
-        },
+        "if": "!sameClub && arc.path=='own' || !sameClub && arc.deep=='told' || !mate.age>=1 && arc.path=='own' || !mate.age>=1 && arc.deep=='told'",
+        "text": "It goes quiet. There's a shoe coming off. \"No,\" he says. \"It's in my hand.\"",
         "npc": [
          {
           "slot": "mate",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "stayed-at-the-airport-with-me",
-          "strength": 3
+          "bond": 3
          }
         ],
         "arc": {
@@ -389,12 +588,57 @@
         }
        },
        {
-        "text": "He doesn't find it funny. It was his other jacket.",
+        "if": "!sameClub || !mate.age>=1",
+        "text": "\"Don't,\" he says. \"Don't say shoes.\" He's gone very quiet.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "boarded"
+        }
+       },
+       {
+        "if": "arc.path=='own'",
+        "text": "You get the two of them mixed up at the desk. You go through as him. \"You've had your hair cut,\" says the lady.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "stayed-behind"
+        }
+       },
+       {
+        "if": "arc.deep=='told'",
+        "text": "He's through the gate before you are. He turns round and holds it up over his head, so you can see it.",
         "npc": [
          {
           "slot": "mate",
           "bond": -3,
-          "grudge": 2
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "end": "boarded"
+        }
+       },
+       {
+        "text": "He gets to the desk. He pats one pocket, and he pats the other one. There's eleven people behind him. It's on the chain. It's round the back of him.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
          }
         ],
         "arc": {
@@ -414,9 +658,16 @@
       "slot": "manager",
       "pick": "manager"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub || !mate.age>=1",
+      "place": "home:sofa",
+      "setupSwap": "It's {mate.name}, ringing you. He's on a coach. You can hear it running. \"Have you got my passport?\" he says."
+     }
     ]
    },
-   "hint": "A season on, the airport again"
+   "hint": "It's the lad who lost his passport"
   }
  ]
 }
