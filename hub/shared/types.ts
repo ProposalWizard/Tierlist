@@ -30,7 +30,7 @@ export interface FileRow {
 }
 /** What a file is for. When the upload finishes the hub puts it there by itself. */
 export type FileUse =
-  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number }
+  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number }
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
   | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
@@ -83,6 +83,7 @@ export interface Published extends Numbers {
   /** Views when the post was 1, 3, 7 and 28 days old, so posts are compared at the same age. */
   v1: number | null; v3: number | null; v7: number | null; v28: number | null;
   numbersAt: number | null; hitAt: number | null; goneAt: number | null; by: string | null;
+  /** 1: someone said it has no video here, so nobody needs to ask again. */ alone?: number | null;
 }
 export interface Snap { publishedId: string; at: number; views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null; reach: number | null; avgPct: number | null }
 export interface DayStat { accountId: string; day: string; followers: number | null; views: number | null; reach: number | null; minutes: number | null }
@@ -110,6 +111,7 @@ export interface VideoCard extends Video {
 }
 export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
 export interface PostView extends Post {
+  /** Changes with everything a yes covers. Give it back as `seen` with the yes, so it only counts for what was on the screen. */ print: string;
   targets: TargetView[]; problems: Problem[]; missed: boolean;
   video: { id: string; code: string; title: string; kind: Kind; poster: string | null; who: string | null };
   version: { id: string; n: number; approved: boolean };

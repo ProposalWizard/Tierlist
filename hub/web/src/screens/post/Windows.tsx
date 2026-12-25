@@ -14,7 +14,7 @@ import { usePostAct } from "./acts";
 import { Cover } from "./Cover";
 import css from "./post.module.css";
 import { Preview } from "./Preview";
-import { howSaid, linkOf, ready, toAccounts } from "./say";
+import { howSaid, linkOf, low, ready, toAccounts } from "./say";
 import { useSlots } from "./times";
 import { rawOf, useNow, wordsOf, type Raw } from "./typing";
 import { When, type Time } from "./When";
@@ -22,11 +22,11 @@ import { When, type Time } from "./When";
 /** Another day or time. With `retry` it is for one failed account only. `day` starts it on another day (the calendar). */
 export function MoveWindow({ post: p, retry, needs, day, onClose }: { post: PostView; retry?: string; /** "needs a new yes from Harry", when it does. */ needs: string | null; day?: string; onClose: () => void }) {
   const space = useSpace(), when = useWhen(), now = useNow(), { accounts } = useAccounts(), ids = p.targets.filter((t) => (retry ? t.id === retry : t.state !== "cancelled" && t.state !== "done")).map((t) => t.accountId).join(), accs = useMemo(() => accounts.filter((a) => ids.split(",").includes(a.id)), [accounts, ids]), slots = useSlots(accs, p.kind, { n: 3, skip: p.id, from: day });
-  const [time, setTime] = useState<Time>(() => ({ day: day ?? (p.at && p.at > Date.now() ? when.dayOf(p.at) : null), clock: p.at ? when.clock(p.at) : null })), [why, setWhy] = useState<string | null>(null), said = (r: PostView) => { toast(r.state === "draft" && p.state !== "draft" ? "Moved. It needs a new yes now." : time.now ? "Going out now" : `Moved to ${when.at(r.at!)}`); onClose(); };
+  const [time, setTime] = useState<Time>(() => ({ day: day ?? (p.at && p.at > Date.now() ? when.dayOf(p.at) : null), clock: p.at ? when.clock(p.at) : null })), [why, setWhy] = useState<string | null>(null), said = (r: PostView) => { toast(r.state === "draft" && p.state !== "draft" ? "Moved. It needs a new yes now." : time.now ? "Going out now" : `Moved to ${low(when.at(r.at!))}`); onClose(); };
   const move = usePostAct(space.id, "post.move", { failed: setWhy, done: said }), again = usePostAct(space.id, "post.retry", { failed: setWhy, done: said }), at = time.now ? now : time.day && time.clock ? when.moment(time.day, time.clock) : null, gone = at != null && at < now - 60_000, t = time.now ? { now: true as const } : { day: time.day!, time: time.clock! };
-  const go = () => { if (at == null) { setWhy("Pick a day and a time."); return; } if (gone) { setWhy("That time has gone by."); return; } void (retry ? again.run({ targetId: retry, ...t }) : move.run({ id: p.id, ...t })); };
+  const go = () => { if (at == null) { setWhy("Pick a day and a time."); return; } if (gone) { setWhy("That time has gone by."); return; } if (!retry && at === p.at) { setWhy("That is when it goes out already."); return; } void (retry ? again.run({ targetId: retry, ...t }) : move.run({ id: p.id, ...t })); };
   return (
-    <Dialog title={retry ? "Try at another time" : "Move this post"} onClose={onClose} onSubmit={go} foot={<><Button onClick={onClose}>Close</Button><Button go submit busy={move.busy || again.busy}>{time.now ? "Post it now" : at != null && !gone ? `Move it to ${when.at(at)}` : "Move it"}</Button></>}>
+    <Dialog title={retry ? "Try at another time" : "Move this post"} onClose={onClose} onSubmit={go} foot={<><Button onClick={onClose}>Close</Button><Button go submit busy={move.busy || again.busy}>{time.now ? "Post it now" : at != null && !gone && (retry || at !== p.at) ? `${retry ? "Try it" : "Move it to"} ${low(when.at(at))}` : retry ? "Try it then" : "Move it"}</Button></>}>
       <When value={time} slots={slots} bad={gone} onValue={(x) => { setWhy(null); setTime(x); }} />
       {why && <Err>{why}</Err>}{needs && p.state !== "draft" && <p className="dim">Moving it {needs}.</p>}
     </Dialog>
@@ -45,16 +45,16 @@ export function AccountsWindow({ post: p, data, needs, onClose }: { post: PostVi
 }
 
 /** One account's words on a post that already has its yes. Nothing changes until "Save" is pressed. */
-export function WordsWindow({ post: p, targetId, data, needs, onClose }: { post: PostView; targetId: string; data: VideoData; needs: string | null; onClose: () => void }) {
+export function WordsWindow({ post: p, targetId, data, needs, again, onClose }: { post: PostView; targetId: string; data: VideoData; needs: string | null; /** It failed, and this person can send it once more straight after. */ again?: boolean; onClose: () => void }) {
   const space = useSpace(), { get } = useAccounts(), t = p.targets.find((x) => x.id === targetId)!, a = get(t.accountId), saved = useQ("words.get", { videoId: p.videoId }), [typed, setTyped] = useState<Partial<Raw>>({}), [opts, setOpts] = useState<PostOptions>({}), [reset, setReset] = useState(false), [moment, setMoment] = useState(false), [why, setWhy] = useState<string | null>(null);
-  const save = usePostAct(space.id, "post.words", { failed: setWhy, done: (r) => { toast(r.state === "draft" && p.state !== "draft" ? "Saved. It needs a new yes now." : "Saved"); onClose(); } });
+  const retry = usePostAct(space.id, "post.retry", { failed: setWhy, says: "Trying again", done: onClose }), save = usePostAct(space.id, "post.words", { failed: setWhy, done: (r) => { if (again) { void retry.run({ targetId }); return; } toast(r.state === "draft" && p.state !== "draft" ? "Saved. It needs a new yes now." : "Saved"); onClose(); } });
   if (!a || !saved.data) return <Dialog title={`Words for ${t.account.name}`} onClose={onClose}><Wait /></Dialog>;
   const usual = fitWords({ ...saved.data.words, title: saved.data.words.title || data.video.title }, a.platform, p.kind, a.words ?? {}), from = reset ? usual : t.words, words = clean({ ...from, ...wordsOf(typed) }), ver = data.versions.find((x) => x.id === p.versionId), files = (ver?.urls ?? []).map((f) => ({ bytes: f.bytes, seconds: ver!.seconds, width: ver!.width, height: ver!.height, type: f.type }));
   const problems = checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: true, words, files }), bad = stops(problems).filter((x) => x.where !== "video" && x.where !== "account"), nothing = !reset && !Object.keys(typed).length && !Object.keys(opts).length;
   const some = Object.keys(typed).length > 0, sends = reset ? (some ? { words: { title: words.title ?? "", caption: words.caption ?? "", hashtags: words.hashtags ?? [], tags: words.tags ?? [], link: words.link ?? "", firstComment: words.firstComment ?? "" } } : { reset: true }) : some ? { words: wordsOf(typed) } : {};
-  const go = () => { if (nothing) onClose(); else if (bad.length) setWhy(bad[0]!.text); else void save.run({ targetId, ...sends, ...(Object.keys(opts).length ? { options: opts } : {}) }); };
+  const go = () => { if (nothing) { if (again) void retry.run({ targetId }); else onClose(); } else if (bad.length) setWhy(bad[0]!.text); else void save.run({ targetId, ...sends, ...(Object.keys(opts).length ? { options: opts } : {}) }); };
   return (
-    <Dialog wide title={`Words for ${a.name}`} onClose={onClose} foot={<><Button onClick={onClose}>Close</Button><Button go busy={save.busy} onClick={go}>{needs ? "Save and ask for a new yes" : "Save"}</Button></>}>
+    <Dialog wide title={`Words for ${a.name}`} onClose={onClose} foot={<><Button onClick={onClose}>Close</Button><Button go busy={save.busy || retry.busy} onClick={go}>{again ? "Save and try again" : needs ? "Save and ask for a new yes" : "Save"}</Button></>}>
       <Editor account={a} kind={p.kind} raw={{ ...rawOf(from), ...typed }} words={words} options={fullOptions(a.platform, p.kind, a.how, { ...t.options, ...opts })} problems={problems.filter((x) => x.where !== "video" && x.where !== "account")} changed={!reset && t.edited} onType={(k, v) => { setWhy(null); setTyped((x) => ({ ...x, [k]: v })); }} onOption={(k, v) => setOpts((x) => ({ ...x, [k]: v }))} onReset={() => { setReset(true); setTyped({}); }} onMoment={data.video.coverId ? null : () => setMoment(true)} preview={<Preview account={a} kind={p.kind} words={words} poster={p.video.poster} />} />
       {why && <Err>{why}</Err>}{needs && <p className="dim">Changing the words {needs}.</p>}
       {moment && <Cover video={data.video} src={ver?.urls[0]?.url ?? null} platforms={[a.platform]} at={opts.coverAt ?? t.options?.coverAt} onMoment={(s) => setOpts((x) => ({ ...x, coverAt: s }))} onClose={() => setMoment(false)} />}

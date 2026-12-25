@@ -130,7 +130,7 @@ describe("scripts, notes, swipes, boards", () => {
   });
   it("one card per saved link, however it was shared", () => {
     const { w } = ready(); const a = w.as(harry, "swipe.save", { url: "https://www.tiktok.com/@guy/video/7301112223334445556?is_from_webapp=1&sender_device=pc", note: "good hook", tags: ["#Quiz"] }), b = w.as(claude, "swipe.save", { url: "Look! https://m.tiktok.com/@guy/video/7301112223334445556?_t=abc", tags: ["ending"] });
-    expect(b.id).toBe(a.id); expect(b.already).toBe(true); expect(b.tags).toEqual(["ending", "quiz"]); expect(w.jobs().filter((j) => j.kind === "swipe.look").length).toBe(1);
+    expect(b.id).toBe(a.id); expect(b.already).toBe(true); expect(b.tags).toEqual(["ending", "Quiz"]); expect(w.jobs().filter((j) => j.kind === "swipe.look").length).toBe(1);
     const r = w.as(claude, "swipe.write", { id: a.id, read: { hook: "Asks a question", beats: ["0:00 question"], why: "It is quick", copy: "Start with the question" }, hook: "question" }); expect(r).toMatchObject({ state: "read", hook: "Question", readBy: "Mikey's Claude" });
   });
   it("moves whiteboard things without losing what is inside them", () => {

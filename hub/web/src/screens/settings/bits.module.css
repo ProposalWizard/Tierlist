@@ -3,12 +3,14 @@
 .saved svg { width: 16px; height: 16px; }
 
 .part { display: grid; gap: 16px; align-content: start; }
-.part > header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; min-height: 44px; }
+.part > header { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; justify-content: space-between; }
 .part > header > div { flex: 1 1 260px; }
+/* The heading is as tall as a button, so a button beside it sits on the same line. */
+.part > header h2, .part > header[data-act] h3 { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; }
 .part > header h2 { font-size: 24px; }
-.part > header p { color: var(--dim); margin-top: 5px; max-width: 60ch; }
+.part > header p { color: var(--dim); max-width: 60ch; }
 .inner { gap: 10px; padding-top: 26px; }
-.inner > header { min-height: 0; }
+.inner > header:not([data-act]) p { margin-top: 5px; }
 
 .news { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
 .news > div { flex: 1 1 230px; overflow-wrap: anywhere; }
