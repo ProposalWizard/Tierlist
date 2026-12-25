@@ -3,7 +3,7 @@
 /**
  * A STORY MATCH: a few kicks out of ninety minutes, each one a picture and a line of the story.
  *
- *   kick-off card → a kick → what came of it → a cut → the next kick → … → the final score → onDone(results)
+ *   score card → a kick → what came of it → a cut → the next kick → … → onDone(results, the card if the score changed)
  *
  * Football is the real match (EngineFeature, RUL-ENG-002) in its 3D view. This file only decides which picture it is
  * handed, whose foot it is, and what is written over it:
@@ -38,7 +38,7 @@ import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMod
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
 import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyMode/match/teams";
-import { Boots, CutCard, EndCard, KickOffCard, ScoreBoard } from "./Cards";
+import { Boots, CutCard, ScoreBoard, ScoreCard, type CardWords } from "./Cards";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { attachFinger, letItGo, type Finger } from "./finger";
 import { FrameTap, type Picture, type Tap } from "./frameTap";
@@ -50,13 +50,15 @@ export interface StoryMatchProps {
   match: Match;
   /** What the story remembers so far (the score of a later match can depend on an earlier one). */
   flags?: Record<string, FlagValue>;
-  /** By moment id: did it go in, or get to him? */
-  onDone: (results: Record<string, boolean>) => void;
+  /** By moment id: did it go in, or get to him? And the score card to show on the way back, when the score has changed. */
+  onDone: (results: Record<string, boolean>, back?: BackCard) => void;
   /** The test page only: play this one kick, then stop on it. */
   only?: string;
 }
 
-type Stage = "card" | "live" | "after" | "cut" | "end";
+export interface BackCard { card: CardWords; was: Score }
+
+type Stage = "card" | "live" | "after" | "cut";
 interface View {
   stage: Stage;
   i: number;
@@ -66,11 +68,12 @@ interface View {
   won?: boolean;
   /** Go again, or carry on? */
   ask?: boolean;
-  /** On the cut, or under the final score. */
+  /** On the cut. */
   said?: string;
 }
 
-const CARD_MS = 2000, CUT_MS = 560, CUT_SAID_MS = 2100, WHO_MS = 1500, END_MS = 3200;
+/** The card is up at least this long, and never longer than the match needs. */
+const CARD_MS = 1200, CUT_MS = 560, CUT_SAID_MS = 2100, WHO_MS = 1500;
 const NO_FLAGS: Record<string, FlagValue> = {};
 const whoOf = (q: StoryMoment): CastId => { const w = whoIs(q.as); return w === "you" ? "jamie" : w; };
 /** What a result means, whoever finished it. */
@@ -114,7 +117,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   const strikeT = useRef(-1);
   const crossed = useRef<{ x: number; z: number } | null>(null);
   const lastBall = useRef<{ x: number; y: number; z: number } | null>(null);
-  const timer = useRef<number | null>(null);
 
   const q = moments[Math.min(view.i, moments.length - 1)] as StoryMoment | undefined;
   const who: CastId = q ? whoOf(q) : "jamie";
@@ -149,23 +151,22 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   const first = useRef(false);
   if (!first.current && moments.length) { first.current = true; foot.current = footOf(0); skills.current = { ...foot.current.skills }; scene.current.keeper = planFor(match.id, moments[0].id).keeper === "off" ? false : undefined; }
 
-  const later = useCallback((ms: number, fn: () => void) => { if (timer.current !== null) window.clearTimeout(timer.current); timer.current = window.setTimeout(() => { timer.current = null; fn(); }, ms); }, []);
-
-  const finish = useCallback(() => {
+  const cardOf = useCallback((minute: string, score: Score, said?: string): CardWords => ({ board: setup.board, us: setup.us, them: setup.them, where: setup.where, title: match.title, place: match.place, mood: match.mood, minute, score, said }), [setup, match]);
+  const finish = useCallback((end?: { score: Score; said?: string }) => {
     if (finished.current) return;
     finished.current = true;
     const out: Record<string, boolean> = {};
     for (const m of moments) out[m.id] = !!kicks.current[m.id]?.ok;
-    doneRef.current(out);
-  }, [moments]);
+    const turned = end && (setup.board === "score" || setup.board === "pens") && end.score.some((n, i) => n !== firstBoard.score[i]);
+    doneRef.current(out, turned ? { was: firstBoard.score, card: { ...cardOf(moments[moments.length - 1].minute, end.score, end.said), words: setup.end || undefined } } : undefined);
+  }, [moments, setup, firstBoard, cardOf]);
 
   /** On from kick `i`: the cut to the next one, or the end. */
   const moveOn = useCallback(() => {
     const i = at.current, n = i + 1;
     if (n >= moments.length) {
       const b = boardAt(match, kicks.current, null, flags);
-      if (!setup.end || only) { finish(); return; }
-      setView({ stage: "end", i, score: b.score, said: b.said });
+      finish(only ? undefined : b);
       return;
     }
     const b = boardAt(match, kicks.current, moments[n].id, flags);
@@ -173,7 +174,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     setUp(n);
     setSide(sideOf(moments[n]));
     setView({ stage: "cut", i: n, score: b.score, said: b.said });
-  }, [moments, match, flags, setup.end, only, finish, setUp]);
+  }, [moments, match, flags, only, finish, setUp]);
 
   // ── the match asks for a picture: at the start, and a second or two after every result ──
   const openOn = useCallback((): Scenario => {
@@ -305,13 +306,12 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     document.documentElement.setAttribute("data-story-match", "");
     setMatchView3d("on");
     setStoryGround(placeFor(match.id));
-    setPlaceLive({ shot: "wide" });
+    setPlaceLive({ shot: "match" }); // (the wide look at the ground is the card's: a still of it)
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
     void Promise.all([loadPictures(), import("three"), import("@/lib/star/storyMode/match/castMen")]).then(([, T, c]) => { if (dead) return; c.putStoryMen(T, match.id, match.number, setup.ground); if (moments.length) setUp(0); setOpen(true); });
     return () => {
       dead = true;
-      if (timer.current !== null) window.clearTimeout(timer.current);
       document.documentElement.removeAttribute("data-story-match");
       setMssFlags(null); resetMssHud(); setStoryGround(null); setStoryYou(null); setStoryMen(null); setActiveFoot(kicker); unhush();
       setMatchView3d(prev);
@@ -358,8 +358,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const t = window.setInterval(() => box.current?.querySelector<HTMLButtonElement>('[aria-label="Turn on Touch Mode"]')?.click(), 120);
     return () => window.clearInterval(t);
   });
-  // the wide look at the ground is the card's; play has the match's own camera
-  useEffect(() => { setPlaceLive({ shot: view.stage === "card" ? "wide" : "match" }); }, [view.stage]);
 
   // which foot: yours to choose, on the ones where the script says so
   const pick = useCallback((s: FootSide) => {
@@ -370,8 +368,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
 
   // ── the clock of the cards ──
   const newPerson = view.stage === "cut" && view.i > 0 && moments[view.i - 1] && moments[view.i - 1].as !== q?.as;
-  const [cardUp, setCardUp] = useState(false); // its two seconds are over, or it was tapped
-  useEffect(() => { if (view.stage !== "card" || !built) return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage, built]); // two seconds of the place itself, not of a dark card
+  const [cardUp, setCardUp] = useState(false); // it has been read, or it was tapped
+  useEffect(() => { if (view.stage !== "card") return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage]);
   useEffect(() => { if (view.stage === "card" && cardUp && open && built) setView((v) => ({ ...v, stage: "live" })); }, [view.stage, cardUp, open, built]);
   const [cutUp, setCutUp] = useState(false);
   useEffect(() => {
@@ -386,7 +384,6 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     if (!built || skipping.current) { const t = window.setTimeout(() => setTick((n) => n + 1), 80); return () => window.clearTimeout(t); }
     setView((v) => ({ ...v, stage: "live", said: undefined }));
   }, [view.stage, cutUp, built, tick]);
-  useEffect(() => { if (view.stage === "end") later(END_MS, finish); }, [view.stage, later, finish]);
   // the last kick has been taken and the match never asks again: the story still goes on
   useEffect(() => {
     if (view.stage !== "after" || view.ask) return;
@@ -407,7 +404,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   if (!q) return <div className="sm" data-story-match-root />;
 
   const live = view.stage === "live", aim = phase === "aim", plan = planFor(match.id, q.id), man = CAST[who];
-  const marks = moments.map((m, i): "in" | "out" | null => (kicks.current[m.id] && (i < view.i || view.stage === "after" || view.stage === "end") ? (kicks.current[m.id].ok ? "in" : "out") : null));
+  const marks = moments.map((m, i): "in" | "out" | null => (kicks.current[m.id] && (i < view.i || view.stage === "after") ? (kicks.current[m.id].ok ? "in" : "out") : null));
   const quiet = nameless(match.id);
   return (
     <div className={`sm ${pitchFont.variable}`} data-story-match-root data-match={match.id} data-moment={q.id} data-stage={view.stage} data-phase={phase} data-picture={picture} data-as={q.as}>
@@ -440,10 +437,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
           ) : null}
         </div>
       ) : null}
-      {view.stage === "card" ? <KickOffCard us={setup.us} them={setup.them} score={view.score} minute={q.minute} where={setup.where} board={setup.board} title={match.title} ready={built && open} onSkip={() => setCardUp(true)} /> : null}
-      {view.stage === "cut" ? <CutCard minute={q.minute} said={view.said} score={view.score} us={setup.us} them={setup.them} board={setup.board} onSkip={() => setCutUp(true)}
+      {view.stage === "card" ? <ScoreCard kind="kickoff" card={cardOf(q.minute, view.score, firstBoard.said)} onSkip={() => setCardUp(true)} /> : null}
+      {view.stage === "cut" ? <CutCard card={cardOf(q.minute, view.score, view.said)} onSkip={() => setCutUp(true)}
         who={newPerson ? { name: man.first, number: you, colour: setup.board === "duel" && q.as === "marv" ? setup.them.shirt : setup.us.shirt, line: q.what } : undefined} /> : null}
-      {view.stage === "end" ? <EndCard words={setup.end} us={setup.us} them={setup.them} score={view.score} said={view.said} onSkip={finish} /> : null}
     </div>
   );
 }

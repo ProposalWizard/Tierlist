@@ -27,7 +27,7 @@ export class Oops extends Error { readonly code: Trouble; constructor(code: Trou
 export const oops = (code: Trouble, message: string) => new Oops(code, message);
 
 /* ---------------------------------------------------------------- areas a screen can watch */
-export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
+export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | /* views and the like as the clock reads them, every hour for every account; a question that shows them lists "results" too */ "numbers" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
 
 /** What the outside world gives the rules. */
 export interface Outside {
@@ -46,9 +46,9 @@ export interface Tables {
   partners: Table<T.Partner>; reads: Table<T.Read>; asks: Table<T.Ask>; events: Table<T.EventRow>; savedViews: Table<T.SavedView>;
 }
 export const tables = (db: Db): Tables => ({
-  people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what"]),
+  people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what", "up"]),
   docs: new Table(db, "docs"), docRevs: new Table(db, "docRevs"), boards: new Table(db, "boards"), boardItems: new Table(db, "boardItems", ["data"]), swipes: new Table(db, "swipes", ["tags", "read"]), notes: new Table(db, "notes", ["drawing"]),
-  groups: new Table(db, "groups"), accounts: new Table(db, "accounts", ["can", "target", "times", "words"]), posts: new Table(db, "posts", [], ["repeatOk"]), targets: new Table(db, "targets", ["words", "options", "step"], ["edited"]),
+  groups: new Table(db, "groups"), accounts: new Table(db, "accounts", ["can", "target", "times", "words"]), posts: new Table(db, "posts", [], ["repeatOk", "pinned"]), targets: new Table(db, "targets", ["words", "options", "step"], ["edited"]),
   published: new Table(db, "published"), comments: new Table(db, "comments", [], ["replied"]), partners: new Table(db, "partners"), reads: new Table(db, "reads", ["data"]), asks: new Table(db, "asks"),
   events: new Table(db, "events", ["data"]), savedViews: new Table(db, "savedViews", ["data"]),
 });
@@ -80,16 +80,17 @@ export class Ctx {
 
   /* what changed */
   touch(...a: Area[]) { for (const x of a) this.changed.add(x); }
-  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null; /** Who did it, when it isn't who is asking: the person whose upload just finished. */ who?: T.EventBy } = {}) {
+  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null; /** Who did it, when it isn't who is asking: the person whose upload just finished. */ who?: T.EventBy; /** One of many at once: it stands in the history, and nobody gets a message about it. */ quiet?: boolean } = {}) {
     const by = e.who ?? this.who, row: NewEvent = { at: this.now, kind, by: by.personId, via: by.via, label: by.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
     const id = one<{ id: number }>(this.db, "INSERT INTO events (at,kind,by,via,label,text,videoId,postId,accountId,data) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
       row.at, row.kind, row.by, row.via, row.label, row.text, row.videoId, row.postId, row.accountId, row.data ? JSON.stringify(row.data) : null)!.id;
-    this.events.push({ id, ...row }); this.touch("events");
+    if (!e.quiet) this.events.push({ id, ...row }); this.touch("events");
   }
 
   /* work for later, done outside the action */
   job(kind: string, key: string, runAt = this.now, data: Record<string, unknown> | null = null) {
-    this.db.run("INSERT INTO jobs (id,kind,key,runAt,tries,data) VALUES (?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET runAt=excluded.runAt, tries=0, data=excluded.data", `${kind}:${key}`, kind, key, Math.round(runAt), data ? JSON.stringify(data) : null);
+    // One that is running tells by its time that it was asked for again, so that is never the same time twice.
+    this.db.run("INSERT INTO jobs (id,kind,key,runAt,tries,data) VALUES (?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET runAt=excluded.runAt+(jobs.busyUntil IS NOT NULL AND jobs.runAt=excluded.runAt), tries=0, data=excluded.data", `${kind}:${key}`, kind, key, Math.round(runAt), data ? JSON.stringify(data) : null);
   }
   dropJob(kind: string, key: string) { this.db.run("DELETE FROM jobs WHERE id=?", `${kind}:${key}`); }
 
@@ -134,12 +135,13 @@ export function guard(name: string, d: Pick<Def, "type" | "opts">, who: Actor) {
   if (may === "approve" && !who.canApprove) throw oops("no", who.via === "site" ? "You can't approve posts here. Ask someone who can." : "A person has to say yes to that on the site.");
 }
 
+const KINDLY: Record<string, string> = { string: "text", array: "a list", tuple: "a pair, like [1, 2]", number: "a number", int: "a whole number", boolean: "true or false", object: "a set of named things", record: "a set of named things", date: "a date", null: "empty" };
 /** Turns a failed check into one plain sentence. */
 export function readArgs<S extends z.ZodType>(schema: S, raw: unknown): z.output<S> {
   const r = schema.safeParse(raw ?? {});
   if (r.success) return r.data;
   const i = r.error.issues[0]!, where = i.path.length ? `"${i.path.join(".")}"` : "What was sent";
-  if (i.code === "invalid_type") throw oops("bad", /undefined/.test(i.message) ? `${where} is missing.` : `${where} should be ${i.expected === "string" ? "text" : i.expected === "array" ? "a list" : `a ${i.expected}`}.`);
+  if (i.code === "invalid_type") throw oops("bad", /undefined/.test(i.message) ? `${where} is missing.` : `${where} should be ${KINDLY[i.expected] ?? "something else"}.`);
   if (i.code === "invalid_value") throw oops("bad", `${where} should be one of: ${(i.values as unknown[]).join(", ")}.`);
   if (i.code === "unrecognized_keys") throw oops("bad", `This does not take ${i.keys.map((k) => `"${k}"`).join(", ")}.`);
   if (i.code === "too_small") throw oops("bad", i.origin === "string" ? (Number(i.minimum) > 1 ? `${where} is too short. It needs at least ${i.minimum} letters.` : `${where} is empty.`) : i.origin === "array" ? `${where} is an empty list.` : `${where} is too small.`);

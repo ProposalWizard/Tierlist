@@ -1,16 +1,18 @@
 /** Settings: a short list of parts on the left, the open part on the right. On a phone the list comes first. */
 import { BookOpen, ChevronRight, KeyRound, ListOrdered, MessagesSquare, Send, SlidersHorizontal, UserRound, UsersRound, type LucideIcon } from "lucide-react";
-import { lazy, Suspense, useEffect, type ComponentType } from "react";
+import { Suspense, useEffect, type ComponentType } from "react";
 import { Link, useSearchParams } from "wouter";
 import { Back, Empty, Wait } from "../../kit";
+import { Boundary } from "../../kit/boundary";
 import { useBook } from "../../lib/hub";
 import { useMe, usePeople, useSpace } from "../../lib/me";
+import { soon } from "../../lib/soon";
 import { useTitle } from "../../lib/title";
 import { and } from "./bits";
 import css from "./settings.module.css";
 import { You } from "./You";
 
-const page = (get: () => Promise<{ default: ComponentType }>) => Object.assign(lazy(get), { get });
+const page = (get: () => Promise<{ default: ComponentType }>) => soon(get);
 const People = page(() => import("./People")), Chats = page(() => import("./Chats")), Lists = page(() => import("./Lists")), Rulebooks = page(() => import("./Rulebooks")), Messages = page(() => import("./Messages")), Profile = page(() => import("./Profile")), Apps = page(() => import("./Apps"));
 
 interface PartInfo { id: string; label: string; icon: LucideIcon; is: ComponentType; for?: "edit" | "own" | "admin" }
@@ -36,7 +38,7 @@ export default function Settings() {
   return (
     <div className={css.page} data-open={tab ? "" : undefined}>
       <div className={css.list}><h1>Settings</h1><nav aria-label="Settings">{row(YOU)}<p>{name}</p>{HERE.map(row)}{can(HUB) && <><p>The whole hub</p>{row(HUB)}</>}</nav></div>
-      <div className={css.body}><div className={css.back}><Back href="/settings" label="Settings" /></div><Suspense fallback={<Wait lines={6} />}>{P ? <P key={shown!.id} /> : <Empty title={asked ? "That part isn't yours to open" : "There is no such part"}>{asked ? <Ask hub={asked === HUB} /> : "Pick one from the list."}</Empty>}</Suspense></div>
+      <div className={css.body}><div className={css.back}><Back href="/settings" label="Settings" /></div><Boundary of={shown?.id ?? ""}><Suspense fallback={<Wait lines={6} />}>{P ? <P key={shown!.id} /> : <Empty title={asked ? "That part isn't yours to open" : "There is no such part"}>{asked ? <Ask hub={asked === HUB} /> : "Pick one from the list."}</Empty>}</Suspense></Boundary></div>
     </div>
   );
 }

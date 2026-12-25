@@ -290,7 +290,7 @@ if (isMain) {
     const mv = ev4.slice(ev4.indexOf("const onMove = "), ev4.indexOf("const onUp = "));
     const up = ev4.slice(ev4.indexOf("const onUp = "), ev4.indexOf("// PINCH ZOOM"));
     const dn = ev4.slice(ev4.indexOf("const onDown = "), ev4.indexOf("const moveTarget = "));
-    const orbitBranch = mv.slice(mv.indexOf("if (touch.orbit) {"), mv.indexOf("const at = moveTarget(e);"));
+    const orbitBranch = mv.slice(mv.indexOf("if (touch.orbit) {"), mv.indexOf("const at = thumbTarget(e);"));
     ok(dn.includes("touch.pend = !touch.shot && f?.phase === \"aim\";") && dn.indexOf("if (touch.pend) return;") > dn.indexOf("touch.pend =") && dn.indexOf("if (touch.pend) return;") < dn.indexOf("send(\"pointerdown\", e, touch.start2)") && dn.indexOf("if (m2 && mate)") < dn.indexOf("touch.pend ="),
       "camera swipe: only a press on open grass can become one (the ball and a team-mate are taken first), and nothing is sent to the 2D game until it shows what it is");
     ok(orbitBranch.length > 0 && !orbitBranch.includes("send(") && orbitBranch.includes("return;") && /if \(touch\.orbit \|\| touch\.tilt\) \{ touch\.orbit = false; touch\.tilt = false; orbit\.drag = false; orbit\.tiltDrag = false; touch\.id = -1; return; \}/.test(up),
@@ -313,7 +313,7 @@ if (isMain) {
     const wh = ev4.slice(ev4.indexOf("const onWheel = "), ev4.indexOf("// the floating camera button"));
     ok(wh.length > 0 && wh.includes("setCamZoom(") && !wh.includes("orbit.") && !wh.includes("clampOrbit") && !wh.includes("clampTilt") && wh.includes("if (camLock.on) return;"), "wheel: every wheel event zooms and never turns or tilts the camera; locked = nothing");
     ok(dn.includes("const in2dGrab =") && dn.includes("in2dGrab ||"), "a press inside the 2D ball zone always kicks");
-    const tiltBranch = mv.slice(mv.indexOf("if (touch.tilt) {"), mv.indexOf("const at = moveTarget(e);"));
+    const tiltBranch = mv.slice(mv.indexOf("if (touch.tilt) {"), mv.indexOf("const at = thumbTarget(e);"));
     ok(tiltBranch.length > 0 && !tiltBranch.includes("send(") && tiltBranch.includes("return;"), "camera tilt: an up/down swipe sends nothing to the 2D game");
   }
   // A TURNED CAMERA KEEPS THE GOAL AND THE PITCH, SMOOTHLY (Harry, 13 Oct 2026: "the goal should always be

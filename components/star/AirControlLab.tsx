@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * The aerials test page's four other ways to hit a header or volley
- * (lib/star/airControl.ts). Drawn OVER the real match (CanvasMatch mounts it
- * while you aim at an air chance, test page only); it reads the cross where
+ * Hitting a header or volley on the pitch, as the cross comes in
+ * (lib/star/airControl.ts: the game's control for each kind, and the test
+ * page's others). Drawn OVER the real match (CanvasMatch mounts it from the
+ * moment the cross is struck); it reads the cross where
  * the match draws it (getFrame) and hands the hit back to the match's own
  * handleContact (onStrike). No football here: no physics, no canvas, only the
  * thumb's input and the marks that read it (SVG).
@@ -11,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CX, GOAL_W } from "@/lib/star/pitch";
 import {
-  AIR_CONTROL_INFO, airStrike, airSweetS, airWhiffS, beatStrike, ghostStrike, preaimStrike, preaimTimingSd, swipeStrike,
+  AIR_CONTROL_INFO, tooSoon, airStrike, airSweetS, airWhiffS, beatStrike, ghostStrike, preaimStrike, preaimTimingSd, swipeStrike,
   BEAT_TAKEOFF_S, type AirControlMode, type AirKind, type AirStrikeOut,
 } from "@/lib/star/airControl";
 import { mulberry32 } from "@/lib/star/season";
@@ -29,8 +30,8 @@ export interface AirLabFrame {
 
 const gauss = (r: () => number) => { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
-export default function AirControlLab({ mode, getFrame, onStrike }: {
-  mode: AirControlMode; getFrame: () => AirLabFrame | null; onStrike: (out: AirStrikeOut) => void;
+export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
+  mode: AirControlMode; getFrame: () => AirLabFrame | null; onHold?: (held: boolean) => void; onStrike: (out: AirStrikeOut) => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [, setTick] = useState(0);
@@ -80,6 +81,7 @@ export default function AirControlLab({ mode, getFrame, onStrike }: {
     try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* fine */ }
     const p = performance.now();
     down.current = { x: e.clientX, y: e.clientY, t: p, pts: [{ x: e.clientX, y: e.clientY, t: p }] };
+    if (mode === "beat") onHold?.(true);
     if (mode === "preaim") {
       const ff = fRef.current;
       const goalW = Math.max(1, ff.postR.x - ff.postL.x), barPx = 2.44 * ff.pxPerM;
@@ -103,6 +105,8 @@ export default function AirControlLab({ mode, getFrame, onStrike }: {
     const p = performance.now();
     d.pts.push({ x: e.clientX, y: e.clientY, t: p });
     const dt = tAt(p) - ff.D;
+    // Let go long before it gets here: it does not count, try again.
+    if ((mode === "ghost" || mode === "beat") && tooSoon(dt, ff.aerial, ff.kind)) { onHold?.(false); return; }
     if (mode === "ghost") {
       strike(ghostStrike(ff.kind, ff.meetPitch, { dx: e.clientX - d.x, dy: e.clientY - d.y }, dt, ff.aerial));
     } else if (mode === "swipe") {
@@ -150,21 +154,23 @@ export default function AirControlLab({ mode, getFrame, onStrike }: {
     <div ref={rootRef} data-air-lab={mode} data-t={f ? f.t.toFixed(3) : ""} data-d={f ? f.D.toFixed(3) : ""}
       data-meet={m ? `${Math.round(f!.meet.x)},${Math.round(f!.meet.y)}` : ""} data-goal={gl && gr ? `${Math.round(f!.postL.x)},${Math.round(f!.postL.y)},${Math.round(f!.postR.x)}` : ""}
       className="absolute inset-0 z-30 select-none" style={{ touchAction: "none" }}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { down.current = null; }}>
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { down.current = null; onHold?.(false); }}>
       {/* Under the play, never over the goal (it hid the goal you tap in B). */}
-      <div className={`pointer-events-none absolute left-2 right-2 ${mode === "beat" ? "bottom-[88px]" : "bottom-3"} rounded-xl px-3 py-1.5 text-center text-white`}
-        style={{ background: "rgba(5,8,15,.78)", boxShadow: "inset 0 0 0 1.5px rgba(253,224,71,.85)" }}>
-        <div className="text-[11px] font-black uppercase tracking-wide text-amber-300">{info.name} · {f?.kind === "header" ? "header" : "volley"}</div>
-        <div className="text-[12px] font-bold leading-tight">{info.how}</div>
-      </div>
+      {f && (
+        <div className={`pointer-events-none absolute left-4 right-4 ${mode === "beat" ? "bottom-[92px]" : "bottom-4"} rounded-xl px-3 py-2 text-center text-white`}
+          style={{ background: "rgba(5,16,12,.86)", boxShadow: "inset 0 0 0 1.5px rgba(253,224,71,.9)" }}>
+          <div className="text-[15px] font-black uppercase leading-tight tracking-wide text-amber-300">{f.kind === "header" ? "Header" : "Volley"}</div>
+          <div className="text-[14px] font-bold leading-tight">{info.how}</div>
+        </div>
+      )}
       {f && m && b && gl && gr && (
         <svg className="pointer-events-none absolute inset-0" width={Wd} height={Hd}>
           {/* A: the ghost ring closes onto the ball's meeting spot. */}
           {mode === "ghost" && !doneRef.current && (
             <>
               <circle cx={m.x} cy={m.y} r={ballR + 2} fill="none" stroke="rgba(255,255,255,.9)" strokeWidth={1.5} />
-              <circle cx={m.x} cy={m.y} r={ballR + 2 + Math.min(1.1, Math.max(0, -dtNow)) * 60} fill="none"
-                stroke={inSweet ? "#4ade80" : "#fde047"} strokeWidth={3} opacity={dtNow > W ? 0.3 : 0.95} />
+              <circle cx={m.x} cy={m.y} r={ballR + 2 + Math.min(1.3, Math.max(0, -dtNow)) * 60} fill="none"
+                stroke={inSweet ? "#4ade80" : "#fde047"} strokeWidth={4} opacity={dtNow > W ? 0.3 : 0.95} />
               {aimLine && <line x1={aimLine.from.x} y1={aimLine.from.y} x2={aimLine.to.x} y2={aimLine.to.y} stroke="#fde047" strokeWidth={2.5} strokeDasharray="6 4" />}
             </>
           )}
@@ -191,13 +197,13 @@ export default function AirControlLab({ mode, getFrame, onStrike }: {
           {/* D: the rhythm bar, and where your thumb aims across the goal. */}
           {mode === "beat" && (
             <>
-              <rect x={24} y={Hd - 58} width={Wd - 48} height={14} rx={7} fill="rgba(5,8,15,.72)" />
-              <rect x={beatX(f.D - 0.75, Wd)} y={Hd - 58} width={beatX(f.D - BEAT_TAKEOFF_S, Wd) - beatX(f.D - 0.75, Wd)} height={14} fill="rgba(96,165,250,.65)" />
-              <rect x={beatX(f.D - W, Wd)} y={Hd - 62} width={beatX(f.D + W, Wd) - beatX(f.D - W, Wd)} height={22} fill="rgba(74,222,128,.85)" />
-              <circle cx={beatX(Math.min(f.t, f.D + 0.8), Wd)} cy={Hd - 51} r={8} fill="#fff" stroke="#111" strokeWidth={1.5} />
-              <text x={beatX(f.D - 0.5, Wd)} y={Hd - 66} fill="#bfdbfe" fontSize={10} fontWeight={800} textAnchor="middle">UP</text>
-              <text x={beatX(f.D, Wd)} y={Hd - 66} fill="#bbf7d0" fontSize={10} fontWeight={800} textAnchor="middle">HIT</text>
-              {d && <rect x={24} y={Hd - 38} width={(Wd - 48) * Math.min(1, hold / 0.55)} height={6} rx={3} fill="#fb923c" />}
+              <rect x={24} y={Hd - 50} width={Wd - 48} height={16} rx={8} fill="rgba(5,16,12,.86)" />
+              <rect x={beatX(f.D - 0.75, Wd)} y={Hd - 50} width={beatX(f.D - BEAT_TAKEOFF_S, Wd) - beatX(f.D - 0.75, Wd)} height={16} fill="rgba(70,130,200,.85)" />
+              <rect x={beatX(f.D - W, Wd)} y={Hd - 58} width={beatX(f.D + W, Wd) - beatX(f.D - W, Wd)} height={32} rx={4} fill="rgba(74,222,128,.95)" />
+              <circle cx={beatX(Math.min(f.t, f.D + 0.8), Wd)} cy={Hd - 42} r={10} fill={d ? "#fde047" : "#fff"} stroke="#111" strokeWidth={2} />
+              <text x={(beatX(f.D - 0.75, Wd) + beatX(f.D - BEAT_TAKEOFF_S, Wd)) / 2} y={Hd - 64} fill="#fff" stroke="rgba(0,0,0,.6)" strokeWidth={3} paintOrder="stroke" fontSize={15} fontWeight={900} textAnchor="middle">UP</text>
+              <text x={beatX(f.D, Wd)} y={Hd - 64} fill="#86efac" stroke="rgba(0,0,0,.6)" strokeWidth={3} paintOrder="stroke" fontSize={15} fontWeight={900} textAnchor="middle">HIT</text>
+              {d && <rect x={24} y={Hd - 18} width={(Wd - 48) * Math.min(1, hold / 0.55)} height={6} rx={3} fill="#fb923c" />}
               {d && (() => { const last = d.pts[d.pts.length - 1]; const u = ((last.x - (R?.left ?? 0)) / Wd) * 2 - 1; const x = gl.x + ((Math.max(-1.15, Math.min(1.15, u * 1.15)) + 1) / 2) * (gr.x - gl.x); return <line x1={x} y1={gl.y - barPx} x2={x} y2={gl.y + 4} stroke="#fde047" strokeWidth={3} />; })()}
             </>
           )}

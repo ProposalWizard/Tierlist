@@ -6,7 +6,8 @@
 import { RULES, type ActionName, type ArgsOf, type ResultOf, type RuleName } from "../../core/areas";
 import { guard, oops, type Actor, type Def, type z } from "../../core/kit";
 import { KIND_NAMES, PLATFORM, STAGE_NAMES, type Kind, type Platform } from "../../../shared/lists";
-import { ago, clockOf, dayOf, daysBetween, niceDay, short } from "../../../shared/time";
+import type { JOB_WORDS } from "../../../shared/jobs";
+import { ago, clockOf, dayOf, daysBetween, midWhen, niceDay, short } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 
 /** Where to send a file that a chat asked to upload. */
@@ -30,14 +31,33 @@ export class Desk {
   /** May this chat use this rule? The same check as the rule itself makes. */
   may(name: RuleName): boolean { try { guard(name, RULES[name] as unknown as Def, this.who); return true; } catch { return false; } }
   name(id: string | null | undefined): string { return !id ? "nobody" : id === "hub" ? "the hub" : line(this.basics.people.find((p) => p.id === id)?.name ?? "someone", 40); }
+  /** This key stands for its person: their own Claude, or the one that makes their videos. Any other bot only belongs to whoever made its key, so what is meant for that person isn't meant for the bot. */
+  get own(): boolean { return this.who.via !== "bot" || (this.can("script") && !this.team); }
   /** "Mikey", "Mikey's Claude", "Grok" */
   by(x: { by: string; via: T.Via; label?: string | null }): string { return x.label ? line(x.label, 60) : x.via === "claude" ? `${this.name(x.by)}'s Claude` : this.name(x.by); }
+  /** Has its job this word (shared/jobs.ts)? A chat that may do everything has them all. */
+  can(word: Exclude<(typeof JOB_WORDS)[number], "team">): boolean { return !this.who.only || this.who.only.includes(word); }
+  /** Does this chat have this tool? An answer never names one that it doesn't have. */
+  has(name: string): boolean { const t = TOOLS.get(name); return !!t && sees(t, this); }
+
+  private get sayers(): T.Person[] { return this.basics.people.filter((x) => x.canApprove && x.role !== "viewer" && !x.goneAt); }
   /** Who can say yes: "Harry or Mikey" */
-  get yes(): string { const p = this.basics.people.filter((x) => x.canApprove && !x.goneAt).map((x) => line(x.name, 40)); return p.length ? either(p) : "Someone who may approve"; }
+  get yes(): string { const p = this.sayers.map((x) => line(x.name, 40)); return p.length ? either(p) : "Someone who may approve"; }
+  /** This is a bot that works for the whole team: it may pass on the yes of anybody who can say yes, and has to say whose it is. */
+  get team(): boolean { return !!this.who.only?.includes("team"); }
+  /** Who can say yes right here in the chat. Null: nobody, it has to be on the site. */
+  get here(): string | null { return !this.may("post.approve") ? null : this.team ? this.yes : line(this.who.name, 40); }
+  /** Who can say yes, but only on the site. */
+  get there(): string | null { const p = this.sayers.filter((x) => !this.here || (!this.team && x.id !== this.who.personId)).map((x) => line(x.name, 40)); return p.length ? either(p) : null; }
+
+  /** Who does on the site what this chat can't: its own person when that one works on things here, else anybody who does. */
+  get hands(): string { const all = this.basics.people.filter((x) => x.role !== "viewer" && !x.goneAt), me = this.own ? all.find((x) => x.id === this.who.personId) : null, p = (me ? [me] : all).map((x) => line(x.name, 40)); return !p.length ? "Somebody who works on this" : p.length > 4 ? "Anybody who works on this" : either(p); }
 
   url(path = ""): string { return `${this.site}/${this.space.handle}${path ? `/${path}` : ""}`; }
   /** "Thu 31 Dec 18:00", and which day that is when it is close. */
   when(ms: number): string { const day = dayOf(ms, this.space.tz); return `${niceDay(day, this.today)} ${clockOf(ms, this.space.tz)}${this.near(day)}`; }
+  /** The same in the middle of a sentence: "today, 18:00". */
+  mid(ms: number): string { return midWhen(ms, this.space.tz, this.now); }
   day(day: string): string { return niceDay(day, this.today) + this.near(day); }
   private near(day: string) { const n = daysBetween(this.today, day); return n === 0 ? " (today)" : n === 1 ? " (tomorrow)" : n === -1 ? " (yesterday)" : ""; }
   ago(ms: number): string { return ago(ms, this.now); }
@@ -47,10 +67,14 @@ export class Desk {
 /** Signs nobody sees, and signs that turn the reading direction round. The flags of England, Scotland and Wales are made of such signs, so those stay. */
 const HIDDEN = /(\u{1F3F4}\u{E0067}\u{E0062}(?:\u{E0065}\u{E006E}\u{E0067}|\u{E0073}\u{E0063}\u{E0074}|\u{E0077}\u{E006C}\u{E0073})\u{E007F})|[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u061c\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb]|[\u{E0000}-\u{E0FFF}]/gu;
 export const seen = (s: string | null | undefined): string => (s ?? "").replace(/\r\n?/g, "\n").replace(HIDDEN, (_, flag?: string) => flag ?? "");
+/** What somebody typed, with every run of white space as one space. Do this first: a pattern that looks for "some spaces, then a word" takes minutes on a very long run of spaces. */
+export const tidy = (s: string): string => s.replace(/\s+/g, " ").trim();
 /** Any words as one line, cut to a length. */
-export function line(s: string | null | undefined, most = 90): string { const one = seen(s).replace(/\s+/g, " ").trim(), l = [...one]; return l.length <= most ? one : `${l.slice(0, most - 1).join("").trimEnd()}…`; }
+export function line(s: string | null | undefined, most = 90): string { const one = tidy(seen(s)), l = [...one]; return l.length <= most ? one : `${l.slice(0, most - 1).join("").trimEnd()}…`; }
 /** Somebody's own words inside a sentence: one line, in quotes that the words themselves can't close. */
 export const quote = (s: string | null | undefined, most = 90): string => `"${line(s, most).replace(/["“”]/g, "'")}"`;
+/** The same for something of several lines, like a note more than one hand has written in: a slash stands where a new line began, or nobody can tell who said what. */
+export const quoteLines = (s: string | null | undefined, most = 90): string => quote(seen(s).trim().replace(/\s*\n\s*/g, " / "), most);
 /** Somebody's own words exactly as they are, every line marked, so they can't be taken for the hub's own words. */
 export const block = (s: string, most = 9000): string => { const l = [...seen(s).trim()], cut = l.length > most; return `${(cut ? l.slice(0, most).join("") : l.join("")).split("\n").map((x) => `| ${x}`).join("\n")}${cut ? `\n(${n(l.length - most, "letter")} more left out)` : ""}`; };
 /** "1 note", "3 notes" */
@@ -83,26 +107,35 @@ export const called = (v: { kind: Kind; code: string; title: string }, most = 80
 /** "KnowItBall (YouTube)", or just "Knowitball TikTok" when the name says it already. */
 export function place(a: { name: string; platform: Platform }): string { const p = PLATFORM[a.platform].name, name = line(a.name, 40); return name.toLowerCase().includes(p.split(" ")[0]!.toLowerCase()) && p !== "X" ? name : `${name} (${p})`; }
 export const places = (as: { name: string; platform: Platform }[], most = 5): string => (as.length > most ? `${as.slice(0, most - 1).map(place).join(", ")} and ${as.length - most + 1} more` : as.map(place).join(", "));
+/** The day and time of a plan: "Sun 3 Jan 18:00". A plan is not a booking, so wherever this stands, the word "planned" stands with it. */
+export const planOf = (d: Desk, v: Pick<T.Video, "planDate" | "planTime">): string | null => (v.planDate ? `${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}` : null);
+/** Its next post, when that one is on another day than the plan. The post is what counts, but somebody who reads only the plan would tell the person the wrong day. */
+export const otherDay = (d: Desk, v: T.VideoCard): string | null => (v.planDate && v.stage !== "posted" && v.nextPostAt && ["draft", "approved", "sending"].includes(v.postState ?? "") && dayOf(v.nextPostAt, d.space.tz) !== v.planDate ? `its post is ${v.postState === "draft" ? "for" : "booked for"} ${d.when(v.nextPostAt)}` : null);
 /** One video as one line, for lists. */
 export function videoLine(d: Desk, v: T.VideoCard, most = 60): string {
-  const when = v.nextPostAt && v.postState !== "done" ? d.when(v.nextPostAt) : v.planDate && v.stage !== "posted" ? `${d.day(v.planDate)}${v.planTime ? ` ${v.planTime}` : ""}` : null;
-  const state = v.postState === "draft" ? "post needs a yes" : v.postState === "failed" || v.postState === "part" ? "did not go out everywhere" : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
-  return dots(called(v, most), STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), when, state, v.openNotes > 0 && v.stage !== "posted" && n(v.openNotes, "open note"), v.out > 0 && `out on ${v.out}${v.views != null ? `, ${views(v.views)}` : ""}`, v.id);
+  const at = v.nextPostAt && v.postState !== "done" ? d.when(v.nextPostAt) : null, draft = v.postState === "draft", failed = v.postState === "failed" || v.postState === "part";
+  const when = at ? (draft ? `post for ${at} needs a yes` : `${failed ? "post of" : "booked for"} ${at}`) : draft ? "its post has no time yet" : v.planDate && v.stage !== "posted" ? `planned ${planOf(d, v)}` : null;
+  const state = draft ? null : failed ? "did not go out everywhere" : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
+  return dots(called(v, most), v.archivedAt && "put away", STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), when, state, v.openNotes > 0 && v.stage !== "posted" && n(v.openNotes, "open note"), v.out > 0 && `out on ${v.out}${v.views != null ? `, ${views(v.views)}` : ""}`, v.id);
 }
+/** One name, however it was typed. */
+export const sameName = (x: string, y: string): boolean => tidy(x).toLowerCase() === tidy(y).toLowerCase();
 export const kindWord = (k: Kind | null | undefined): string | null => (k ? KIND_NAMES[k].toLowerCase() : null);
 
 /* ---------------------------------------------------------------- declaring a tool */
 /** How a video is named in an input. */
-export const VIDEO = "\"047\", \"long 14\", id, title or link";
+export const VIDEO = "047, long 14, its id, title or link";
 /** An input whose parts are said in its description, not spelled out: every letter of a tool is paid for in every chat. What is sent is checked all the same. */
 export const BRIEF = { brief: true } as const;
 export interface Tool {
-  name: string; title: string; about: string; args: z.ZodObject;
+  name: string; title: string; /** When to use it. One that not every key can use in the same way says it differently for each. */ about: string | ((d: Desk) => string); args: z.ZodObject;
+  /** What this chat can't use is left out of what it is shown: whole inputs, and choices of one. It costs nothing there, and nobody is sent to something that will be refused. */ fits?: (d: Desk) => { hide?: string[]; only?: Record<string, readonly string[]> };
   /** The actions it can use. None: it only reads. A chat sees the tool when it may use at least one of them. */
   uses: readonly ActionName[];
-  /** Seen by a chat that may not do it, because the answer then says who can. */
-  tells?: boolean;
   run: (d: Desk, a: never) => Said;
 }
-export const tool = <S extends z.ZodObject>(t: Omit<Tool, "args" | "run"> & { args: S; run: (d: Desk, a: z.output<S>) => Said }): Tool => t as unknown as Tool;
+const TOOLS = new Map<string, Tool>();
+export const tool = <S extends z.ZodObject>(t: Omit<Tool, "args" | "run"> & { args: S; run: (d: Desk, a: z.output<S>) => Said }): Tool => { const it = t as unknown as Tool; TOOLS.set(it.name, it); return it; };
+/** Seen when this chat may use at least one of the things it does. So a chat that may not pass on a yes has no yes tool: what it gets ready says who can, and where. A key that can't look around (the save button's) only gets to save. */
+export const sees = (t: Tool, d: Desk): boolean => (!d.may("videos.list") ? t.name === "save_example" && d.may("swipe.save") : !t.uses.length || t.uses.some((u) => d.may(u)));
 export { oops };

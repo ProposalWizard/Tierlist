@@ -18,7 +18,7 @@ const PLACES: Record<StoryPlace, string[]> = {
   rec: ["rec"], cage: ["cage", "training-ground"], carwash: ["carwash", "street"], busstop: ["busstop", "street"],
   street: ["terrace", "street"], "car-park": ["carpark", "street"], van: ["van", "car"], kitchen: ["kitchen", "lounge"],
   office: ["gaffer-office", "office"], lounge: ["front-room", "lounge"], pub: ["feathers", "pub"],
-  tunnel: ["city-tunnel", "tunnel"], pitch: ["pitch"], "dressing-room": ["city-dressing-room", "dressing-room"], "press-room": ["city-press-room", "press-room"], "training-ground": ["training-ground"], canteen: ["city-canteen", "canteen"],
+  tunnel: ["city-tunnel", "tunnel"], pitch: ["pitch"], "dressing-room": ["city-dressing-room", "dressing-room"], "press-room": ["city-press-room", "press-room"], "training-ground": ["city-training", "training-ground"], canteen: ["city-canteen", "canteen"],
 };
 const INSIDE = new Set<StoryPlace>(["kitchen", "office", "lounge", "pub", "dressing-room", "press-room", "canteen"]);
 

@@ -6,7 +6,7 @@
  * with WHEN you hit the ball … just make that into a test page, will come
  * back to that soon").
  *
- * 1 · How you hit it: today's ball screen, or one of five ideas. Ideas 1-4
+ * 1 · How you hit it: the old ball screen, or one of five ideas. Ideas 1-4
  * play in the real match (EnginePlay, the one engine) with the whole cross on
  * the pitch (lib/star/airControl.ts, components/star/AirControlLab.tsx). Idea
  * 5 (the first-person pro camera) is not built: its drawn frames and the
@@ -15,15 +15,18 @@
  * chance. 3 · The move: one aerial move forced, or Random.
  *
  * The switches (setTestAirControl, setTestAerialMove) are set by this page
- * while it is open and cleared when it closes. The game keeps the ball screen
- * and picks its own move. Nothing here touches a career.
+ * while it is open and cleared when it closes. The game uses idea 4 for a
+ * header and idea 1 for a volley (GAME_AIR_CONTROL) and picks its own move. Nothing here touches a career.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Pill, Btn, Label, Note } from "@/components/admin/broadcast/BroadcastPage";
 import EnginePlay from "@/components/star/EnginePlay";
 import { buildScenario, initDefenders, type Scenario } from "@/lib/star/canvasEngine";
 import { mulberry32 } from "@/lib/star/season";
+import type { LeadIn } from "@/lib/star/leadIn";
+import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
+import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { AERIAL_MOVES, AERIAL_SPECS, setTestAerialMove, type AerialMove } from "@/lib/star/aerialMoves";
 import { AIR_CONTROL_INFO, AIR_CONTROL_MODES, AIR_CONTROL_NUMBERS, GROUND_NUMBERS, setTestAirControl, type AirControlMode } from "@/lib/star/airControl";
 
@@ -36,11 +39,11 @@ const PROCAM = {
   line: "The camera drops to your eyes as the ball is crossed: you see it fly at you, aim on the goal you can see, and time it by a ring (idea 1) or the bar (idea 4).",
 };
 const SUITS: Record<Pick, string> = {
-  screen: "both (the game today)",
-  ghost: "volleys: where it drops IS the volley",
+  screen: "both (the old way)",
+  ghost: "volleys (in the game): where it drops IS the volley",
   preaim: "headers: easiest, but you have no say in WHEN",
   swipe: "volleys: feels like a leg swing, least accurate",
-  beat: "headers: jump, hang, nod (volleys work too)",
+  beat: "headers (in the game): jump, hang, nod (volleys work too)",
   procam: "headers, then volleys: a showcase for big moments",
 };
 
@@ -56,7 +59,11 @@ export default function AerialsDevPage() {
   const [round, setRound] = useState(0);
   const [replay, setReplay] = useState(0);
   const n = useRef(0);
-  const [pick, setPick] = useState<Pick>("screen");
+  const [pick, setPick] = useState<Pick>("beat");
+  // As in a match: a chance the match serves, after its own build-up. Off: a made-up one, just the cross.
+  const [built, setBuilt] = useState(true);
+  const [pool, setPool] = useState<ServedChance[]>([]);
+  useEffect(() => { setPool(servedChances({ count: 120, seed: 29 }).filter((c) => c.sc.kind === "header" || c.sc.kind === "volley")); }, []);
   const control: AirControlMode = pick === "procam" ? "screen" : pick;
   // ?control=ghost|preaim|swipe|beat|procam opens on one.
   useEffect(() => {
@@ -85,7 +92,13 @@ export default function AerialsDevPage() {
   const doReplay = () => { n.current = 0; setReplay((x) => x + 1); };
   const doNew = () => setRound((r) => r + 1);
 
+  const served = useMemo(() => {
+    const list = built ? pool.filter((c) => c.sc.kind === kind) : [];
+    return list.length ? list[round % list.length] : null;
+  }, [built, pool, kind, round]);
+  const leadIn = useCallback((sc: Scenario): LeadIn | null => (served ? fhrBuildUpFor(sc, served.moment) : null), [served]);
   const openOn = useCallback((): Scenario => {
+    if (served) return JSON.parse(JSON.stringify(served.sc)) as Scenario;
     n.current += 1;
     const rng = mulberry32((round * 7919 + n.current * 104729) >>> 0);
     const sc = buildScenario(kind, rng, 62, 60, 55);
@@ -93,13 +106,13 @@ export default function AerialsDevPage() {
     return sc;
     // replay is in the deps so a Replay rebuilds the same first chance.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, round, replay]);
+  }, [kind, round, replay, served]);
 
   const info = pick === "procam" ? PROCAM : AIR_CONTROL_INFO[pick];
   const nums = pick === "procam" ? null : AIR_CONTROL_NUMBERS[pick];
 
   return (
-    <BroadcastPage title="Headers and volleys" sub="Test page: five ways to decide WHEN and HOW you hit a header or volley, side by side on the real match. The game keeps today's ball screen until one is picked." width={480}>
+    <BroadcastPage title="Headers and volleys" sub="Test page: five ways to decide WHEN and HOW you hit a header or volley, side by side on the real match. The game uses 4 for headers and 1 for volleys." width={480}>
       <PageGuide page="/star-aerials-dev" />
       <div className="flex flex-col gap-4">
         <Panel title="1 · How you hit it" note={`Suits: ${SUITS[pick]}`}>
@@ -142,12 +155,14 @@ export default function AerialsDevPage() {
               <Pill on={kind === "volley"} onClick={() => pickKind("volley")}>Volley chance</Pill>
               <Btn onClick={doReplay}>Replay</Btn>
               <Btn onClick={doNew}>New chance</Btn>
+              <Pill on={built} onClick={() => setBuilt(true)}>With its build-up</Pill>
+              <Pill on={!built} onClick={() => setBuilt(false)}>Just the cross</Pill>
             </div>
             {round === 0 ? (
               <Note>Press Header chance or Volley chance to play it.</Note>
             ) : (
               <div data-aerials-play>
-                <EnginePlay key={`${kind}-${move}-${round}-${control}-${replay}`} seed={round} openOn={openOn} bare />
+                <EnginePlay key={`${kind}-${move}-${round}-${control}-${replay}-${!!served}`} seed={round} openOn={openOn} leadIn={served ? leadIn : undefined} bare />
               </div>
             )}
           </Panel>
@@ -169,7 +184,7 @@ export default function AerialsDevPage() {
           <div className="flex flex-wrap gap-1.5">
             <Pill on={move === "random"} onClick={() => pickMove("random")}>🎲 Random (game picks)</Pill>
           </div>
-          <Note>The move is drawn with today&apos;s ball screen. The five ideas strike through the same engine but do not play the move&apos;s clip yet.</Note>
+          <Note>The move plays with every way of hitting it.</Note>
         </Panel>
       </div>
     </BroadcastPage>

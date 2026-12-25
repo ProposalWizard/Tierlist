@@ -92,6 +92,8 @@ export interface EngineView {
   setTopBar(px: number): void;
   /** Still holds the one shared renderer, its canvas in this view (false: another 3D place took it; rebuild). */
   holdsRenderer(): boolean;
+  /** Where a spot on the pitch (metres, z up) is on the glass now, client px. Null: behind the camera. */
+  project(x: number, y: number, z: number): { x: number; y: number } | null;
   dispose(): void;
 }
 
@@ -2468,6 +2470,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     setTod(t) { hTod = t; h?.setTod(t); },
     setTilt() { /* one camera: it takes its tilt from the 2D frame (f.cam.tilt) */ },
     holdsRenderer: () => holdsRenderer(renderer, container, isOwner),
+    project: (x, y, z) => {
+      const r = container.getBoundingClientRect(), v = tmpV.set(x - CX, z, y).project(camera);
+      return v.z > 1 ? null : { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+    },
     setVisible(on) {
       // the 2D | 3D switch mid-gesture: a pinch or a camera swipe ends here (a drag already handed to
       // the 2D game is left to finish, so a pull-back in progress still kicks)

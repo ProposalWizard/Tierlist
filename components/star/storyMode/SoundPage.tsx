@@ -27,7 +27,7 @@ const SCENES: [string, string, string[], Record<string, string | number | boolea
   ["The first lie", "call", ["call"], {}],
   ["The chip shop, and the two halves clash", "chippy", ["chippy"], {}],
   ["The empty cage", "cage-empty", ["cage-empty"], {}],
-  ["The window goes down an inch", "box", ["box"], {}],
+  ["The window goes down an inch", "box", ["box"], { marvClub: "city" }],
 ];
 
 const deaf: StageLike = new Proxy({}, { get: (_, k) => (k === "open" ? async () => {} : () => {}) }) as StageLike;
