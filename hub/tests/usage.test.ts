@@ -28,6 +28,14 @@ describe("the daily allowance", () => {
     w.as(harry, "today", {}); w.as(harry, "posts.list", {}); w.as(harry, "calendar.range", { from: "2026-12-20", to: "2027-01-10" }); w.as(harry, "video.get", { id: ids[0]! });
     expect(how.size).toBeGreaterThan(10); expect([...how].filter(([, x]) => x.includes("targets_account"))).toEqual([]);
   });
+  it("what piles up for years is looked up, never read from end to end: with a year of the activity log in here, opening one video read all 70,000 lines of it", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), a = w.as(harry, "account.add", { groupId: g.id, platform: "youtube", name: "KnowItBall" }), v = w.as(harry, "video.create", { title: "The slip", kind: "short" }); w.upload(harry, v.id); const p = w.as(harry, "post.log", { accountId: a.id, title: "By hand", videoId: v.id });
+    const all = w.db.all, how: string[] = []; w.db.all = (sql, ...x) => { how.push(...all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...x).map((l) => l.detail)); return all(sql, ...x); };
+    w.as(harry, "today", {}); w.as(harry, "video.get", { id: v.id }); w.as(harry, "videos.list", {}); w.as(harry, "library.list", {}); w.as(harry, "swipes.list", {}); w.as(harry, "comments.list", {}); w.as(harry, "asks.list", { open: true }); w.as(harry, "published.get", { id: p.id });
+    // Every one of these was put there for a question that is asked all day long. An index nobody uses only costs written rows.
+    for (const name of ["events_kind", "notes_version", "posts_state", "asks_state", "published_account", "comments_at", "swipes_at", "versions_at", "videos_look"]) expect(how.some((x) => x.includes(name)), name).toBe(true);
+    expect(how.filter((x) => /^SCAN (events|notes|n|asks|posts|targets|comments|m)$/.test(x))).toEqual([]);
+  });
   it("says nothing until most of it is gone, and nothing at all on the paid plan", () => {
     const w = world(), m = meter(); w.out.meter = () => m; m.day = "2026-12-28"; m.read = ALLOWED.read * 0.5; expect(w.as(harry, "today", {}).allowance).toBeNull(); m.read = ALLOWED.read * 0.724; expect(w.as(harry, "today", {}).allowance).toBe(0.72);
     expect(w.as(harry, "usage", {})).toMatchObject({ used: 0.724, most: ALLOWED }); w.out.paid = true; expect(w.as(harry, "today", {}).allowance).toBeNull(); expect(w.as(harry, "usage", {})).toMatchObject({ used: 0, most: null });
