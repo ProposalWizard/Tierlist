@@ -8,7 +8,7 @@
  * stay scene.ts's own, with the numbers of recLook.ts.
  */
 import { brickTile, footballer, Glows, Greens, Limbs, litBank, Loop, mongrel, paintMat, rainField, skyDome, slateTile, tex } from "../cutscene/storyOutKit";
-import { Bag, Decals } from "../cutscene/storyOutKit";
+import { Bag, Decals, mixHex } from "../cutscene/storyOutKit";
 import type { Quality3d } from "../three3d/quality";
 import type { BushAt, TreeAt } from "./plantZones";
 import { recGround, type RecGround } from "./recGround";
@@ -18,10 +18,13 @@ import { recCarry, recPeople, type RecPeople, type RecPeopleKit } from "./recPeo
 import { ballUv, HOLD, recThings, SOLIDS } from "./recThings";
 import { LIT, PaintBag, recTown } from "./recTown";
 
+type CasualWorn = Extract<import("../home3d/outfits").Worn, { kind: "casual" }>;
 export interface RecGarden {
   look: RecLook;
   /** The numbers scene.ts puts on its own sky, light and haze. */
   sky: { top: string; mid: string; low: string; fog: string; sun: string; sunI: number; hemi: [string, string, number]; exp: number; dir: [number, number, number]; env: number; hill: string };
+  /** What he has on: the wardrobe's plain grey hoodie is the colour of the path, so here it comes in the club's colour. */
+  wear(w: CasualWorn): CasualWorn;
   /** What the back fence is painted. */
   fence: string; post: string;
   /** How lit the shop's windows, the lanterns and the flat over the shop are, in daylight. */
@@ -73,6 +76,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
     g.putImageData(d, 0, 0); const t = map.clone(); t.image = c; t.source = new T.Source(c); t.needsUpdate = true; return t;
   };
   return {
+    wear: (w) => (w.set.id !== "hoodie" ? w : { ...w, set: { ...w.set, colours: (k: any) => ({ ...w.set.colours(k), main: mixHex(o.kit.shirt, "#1a1420", 0.3), trousers: "#27324c" }) } }),
     look: L, group, solids: SOLIDS, fence: "#94744e", post: "#6b5238",
     glow: { shop: 0.06 + 0.66 * L.lit.window, lamp: 0.15 + 1.4 * L.lit.lamp, up: 0.62 * L.lit.window },
     sky: { top: L.sky.top, mid: L.sky.mid, low: L.sky.low, fog: L.fog.color, sun: L.sun.color, sunI: L.sun.intensity, hemi: L.hemi, exp: L.exposure, dir: L.sun.dir, env: L.env, hill: L.sky.low },

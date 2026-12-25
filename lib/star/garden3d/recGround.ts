@@ -147,7 +147,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uStone: { value: new T.Color(L.stone) }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
   const m = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.95, metalness: 0 });
@@ -179,7 +179,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number): RecG
           sh.fragmentShader = `varying vec3 vMirror;\nuniform sampler2D rtM, rtN, rtC;\nuniform vec4 ruRect, ruSc;\nuniform float ruWet;\n${sh.fragmentShader}`.replace("#include <opaque_fragment>", MIRROR_FRAG);
         };
         mat.customProgramCacheKey = () => `${key}-rec-mirror`;
-        const m = new T.SkinnedMesh(thinSkin(T, x, 0.03) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
+        const m = new T.SkinnedMesh(thinSkin(T, x, 0.055) ?? x.geometry, mat); m.name = "rec-mirror"; m.renderOrder = -4 + out.length * 0.1; m.frustumCulled = false; m.castShadow = m.receiveShadow = false;
         m.position.copy(x.position); m.quaternion.copy(x.quaternion); m.scale.copy(x.scale); x.parent.add(m); m.bind(x.skeleton, x.bindMatrix); out.push(m);
       }
       return out;

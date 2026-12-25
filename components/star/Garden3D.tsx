@@ -93,7 +93,7 @@ export interface Garden3DProps {
   onRide?: (r: RideReport) => void;
   /** Test page only (/star-garden3d-dev?rec=1, lib/star/garden3d/rec.ts): level 1's garden made like the Rec's picture,
    *  in the weather of this month. Absent = the garden as it is. */
-  rec?: { month: number } | null;
+  rec?: { month: number; weather?: "sun" | "rain" } | null;
 }
 
 export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide, rec }: Garden3DProps) {

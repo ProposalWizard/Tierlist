@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * THE GARDEN "LIKE THE REC": WHO IS IN IT (recLook.ts says why). The game's own people (people3d.ts), the game's own
- * clips, no new download: one sits out the shower on the bench under a club umbrella, one is getting the washing in.
+ * clips, no new download: one is on the bench (in the rain under a club umbrella, in the sun behind the sports paper), one is getting the washing in.
  * Their arms are set each frame by the signing scene's own arm solver (signing3dRig.ts), on top of the clip, so nobody
  * stands with his arms hanging. Off screen they cost nothing.
  */
@@ -12,7 +12,7 @@ import type { PaintBag } from "./recTown";
 import { SPOTS } from "./recThings";
 import { thinSkin } from "./recThin";
 
-export interface RecPeopleKit { /** Low quality: only the man on the bench. */ low?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
+export interface RecPeopleKit { /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
 export interface RecPeople { roots: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
 
 /**
@@ -53,11 +53,24 @@ function umbrella(T: any, P: PaintBag, at: any, lean: any, kit: { shirt: string;
   });
 }
 
+/** The pink sports paper, open in his hands: two leaves to a shallow V, a headline, a picture, columns. */
+function paper(P: PaintBag, B: { x: number; z: number; yaw: number }, kit: { shirt: string; trim: string }) {
+  P.in({ at: [B.x, 0, B.z], rot: [0, B.yaw, 0] }, () => P.in({ at: [-0.36, 1.03, 0.43], rot: [-0.24, 0, 0] }, () => {
+    const pink = "#e8b698", ink = "#3a2c2a", W = 0.31, H = 0.215, line = "#8a6a5c";
+    for (const s of [-1, 1]) P.in({ at: [0, 0, 0], rot: [0, s * 0.3, 0] }, () => {
+      const q = (x0: number, x1: number, y0: number, y1: number, col: string, z: number) => { const a = s > 0 ? x0 : -x1, b = s > 0 ? x1 : -x0; P.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], col); };
+      q(0, W, -H, H, pink, 0);
+      if (s > 0) { q(0.02, 0.29, 0.12, 0.185, kit.shirt, 0.002); q(0.02, 0.29, 0.075, 0.105, ink, 0.002); q(0.02, 0.18, -0.09, 0.06, "#4f8a3a", 0.002); q(0.03, 0.17, 0.0, 0.05, "#8fb4d0", 0.003); q(0.075, 0.105, -0.06, 0.035, kit.shirt, 0.004); for (let i = 0; i < 6; i++) q(0.195, 0.29, 0.045 - i * 0.03, 0.05 - i * 0.03, line, 0.002); }
+      else { q(0.02, 0.29, 0.14, 0.18, ink, 0.002); q(0.15, 0.29, -0.19, -0.02, "#d8a23a", 0.002); for (let i = 0; i < 9; i++) q(0.02, 0.135, 0.11 - i * 0.034, 0.115 - i * 0.034, line, 0.002); }
+    });
+  }));
+}
+
 export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
   const looks: { root: any; mesh: any; full: any; far: any }[] = [];
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
-    const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
+    const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: !c.rain && !c.low, who });
     dressPerson3d(T, m, { skin, hair, kit: c.kit, number: null }); dressCloth(T, m, kind, who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
     m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; const far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.06 : 0.035) * (c.low ? 2 : 1)); if (far) { looks.push({ root: m.root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
     return m;
@@ -67,16 +80,18 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
 
   // ── on the bench, under the umbrella ──
   const B = { ...SPOTS.bench }, sitAt = local(-0.36, 0, 0, B);
-  const sat = make("garden-bench-4", "#c68642", "#6a6660", "hoodie", { top: "#5a6470", trousers: "#33383f", shoes: "#d9d6cc" }); cull(sat);
+  const sat = make("garden-bench-4", "#c68642", "#6a6660", "hoodie", { top: "#2f5fa8", trousers: "#33383f", shoes: "#d9d6cc" }); cull(sat);
   sat.root.rotation.y = B.yaw; sat.root.position.set(sitAt.x, 0, sitAt.z);
   const sit = sat.actions.sitidle ?? sat.actions.idle; sit.setEffectiveWeight(1); sit.timeScale = 0; sit.time = 0.45; sat.mixer.update(0); sat.root.updateMatrixWorld(true);
   { const hp = new T.Vector3(), want = local(-0.36, 0, -0.05, B); sat.bones.Hips.getWorldPosition(hp); sat.root.position.x += want.x - hp.x; sat.root.position.z += want.z - hp.z; sat.root.position.y += 0.56 - hp.y; sat.root.updateMatrixWorld(true); sat.bones.Hips.getWorldPosition(hp); const u = seatUnder(T, sat, hp); if (isFinite(u)) sat.root.position.y += 0.472 - u; sat.root.updateMatrixWorld(true); }
   // his right hand has the handle, in front of his chest; the canopy sits over him, a little back
   const grip = local(-0.36 - 0.12, 1.03, 0.27, B), lean = local(0.05, 0, -0.16, { x: 0, z: 0, yaw: B.yaw });
-  umbrella(T, P, grip, lean, c.kit);
+  const page = [local(-0.36 - 0.3, 1.0, 0.36, B), local(-0.36 + 0.3, 1.0, 0.36, B)];
+  // (the canopy's second colour is gold, never white: under cloud half the umbrella went grey)
+  if (c.rain) umbrella(T, P, grip, lean, { shirt: c.kit.shirt, trim: "#f2bf32" }); else paper(P, B, c.kit);
 
   // ── getting the washing in ──
-  const W = SPOTS.washer, wash = make("garden-bench-3", "#8d5524", "#2b1b10", "hoodie", { top: "#a3987a", trousers: "#6b6452", shoes: "#cfccc2" }); cull(wash);
+  const W = SPOTS.washer, wash = make("garden-bench-3", "#8d5524", "#2b1b10", "hoodie", { top: "#c98a2c", trousers: "#5a6a86", shoes: "#cfccc2" }); cull(wash);
   wash.root.rotation.y = W.yaw; wash.root.position.set(W.x, 0, W.z);
   const idle = wash.actions.idle, pick = wash.actions.pickup; idle.setEffectiveWeight(1); idle.time = 0.8; if (pick) { pick.setEffectiveWeight(0); pick.timeScale = 0; }
   const ROUND = 9.5, tmp = new T.Vector3(), pole = new T.Vector3();
@@ -85,7 +100,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
     solveArm(T, b[`${side}Arm`], b[`${side}ForeArm`], b[`${side}Hand`], target, pole, w);
   };
   const ease = (k: number) => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
-  const poseSat = (t: number) => { sit.time = 0.45 + 0.05 * Math.sin(t * 0.9); sat.mixer.update(0); sat.root.updateMatrixWorld(true); arm(sat, "Right", tmp.copy(grip), 0.7, B, 1); };
+  const poseSat = (t: number) => { sit.time = 0.45 + 0.05 * Math.sin(t * 0.9); sat.mixer.update(0); sat.root.updateMatrixWorld(true); if (c.rain) arm(sat, "Right", tmp.copy(grip), 0.7, B, 1); else { arm(sat, "Right", page[0], 0.7, B, 1); arm(sat, "Left", page[1], 0.7, B, 1); } };
   const poseWash = (t: number, dt: number) => {
     // two pegs off with both hands up at the line, the thing comes down to his chest, he drops it in the basket, up again
     const u = t % ROUND, down = ease((u - 4.6) / 0.8), away = ease((u - 5.6) / 0.6) * (1 - ease((u - 8.2) / 0.7)), up = 1 - ease((u - 5.4) / 0.5) + ease((u - 8.5) / 0.8);
