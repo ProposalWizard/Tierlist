@@ -1,25 +1,26 @@
 /**
- * PICTURES OF A TALK, step by step, at any screen size (Harry, 25 Dec 2026). Needs a local site running.
+ * PICTURES OF A TALK, step by step, at any screen size (Harry, 25 Dec 2026). No website needed: it opens the talk
+ * bench (scripts/talk/bench/bench.mjs) by itself; SITE=http://localhost:3000 uses a running site instead.
  *
- *   node scripts/talk/stills.mjs http://localhost:3123 <out folder> "<what> <width>x<height> <answer>[ <steps>]" …
+ *   flock -w 600 /home/user/wt/gl.lock nice -n 10 node scripts/talk/stills.mjs <out folder> "<what> <width>x<height> <answer>[ <steps>]" …
  *
  * <what>   a number: the test page's button (/star-talk3d-dev ?play=n); or arc:beat, any beat of any story.
  * <answer> which answer is picked each time, 1 to 9, 0 says nothing.
  * <steps>  which pictures, joined with commas: line, answers, you, next, end (default: line,answers,you,next).
  * Each picture is <out>/<what>-<size>-<n>-<step>.png, and one line of JSON says where the head and the words were.
  */
-import { createRequire } from "node:module";
 import fs from "node:fs";
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+import { openBench, openBrowser } from "./bench/bench.mjs";
 
-const [base, out, ...jobs] = process.argv.slice(2);
-if (!base || !out || !jobs.length) { console.log("usage: stills.mjs <site> <out> \"<what> <w>x<h> <answer>[ steps]\" …"); process.exit(1); }
+const [out, ...jobs] = process.argv.slice(2);
+if (!out || !jobs.length) { console.log("usage: stills.mjs <out> \"<what> <w>x<h> <answer>[ steps]\" …"); process.exit(1); }
+const bench = process.env.SITE ? null : await openBench();
+const base = process.env.SITE ?? bench.base;
 fs.mkdirSync(out, { recursive: true });
 const Q = process.env.Q ?? "medium", WAIT = Number(process.env.WAIT ?? 90);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--mute-audio"] });
+const browser = await openBrowser();
 let bad = 0;
 for (const job of jobs) {
   const [what, size, ans, steps = "line,answers,you,next"] = job.split(" ");
@@ -98,4 +99,5 @@ for (const job of jobs) {
   await ctx.close();
 }
 await browser.close();
+bench?.close();
 process.exit(bad ? 1 : 0);
