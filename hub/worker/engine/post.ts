@@ -14,7 +14,7 @@ import { clockOf } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type * as T from "../../shared/types";
 import type { After, Engine, Handler, Job } from "./engine";
-import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
+import { LATE_WORDS, Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
 import { adapterFor } from "./platforms";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -22,7 +22,6 @@ const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const EARLY = [20 * SEC, MIN, 2 * MIN, 5 * MIN, 10 * MIN, 20 * MIN], DUE = [20 * SEC, 40 * SEC, MIN, 2 * MIN, 5 * MIN];
 /** After its time it is tried for this long. Something that may be live is looked for much longer: that can't do any harm. */
 const KEEP_TRYING = HOUR, KEEP_LOOKING = DAY;
-export const LATE_WORDS = "It was more than 3 hours late, so it was not sent. Pick a new time.";
 const AGAIN = " The hub will try again.", OVER: ReadonlySet<TargetState> = new Set<TargetState>(["done", "cancelled", "failed", "hand"]);
 const busy = (t: T.Target) => t.state === "sending" || t.state === "checking", same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const nth = (l: number[], n: number) => l[Math.min(n, l.length - 1)]!, bare = (why: string) => (why.endsWith(AGAIN) ? why.slice(0, -AGAIN.length) : why);
@@ -52,8 +51,14 @@ async function step(e: Engine, id: string): Promise<After> {
 
   let seen = t.step;
   const g: Going = {
-    e, post: p, target: t, account: a, video: v, version: ver, files, text: sentText(a.platform, p.kind, t.words), options: t.options ?? {}, login: {}, step: t.step ?? {}, at, now: e.now, late: e.now > at + TOO_LATE,
-    leave: (s) => e.within((c) => leave(c, s)),
+    e, post: p, target: t, account: a, video: v, version: ver, files, text: sentText(a.platform, p.kind, t.words), options: t.options ?? {}, login: {}, step: t.step ?? {}, at, now: e.now, late: e.now > at + TOO_LATE, yes: p.at != null && e.within((c) => yesStands(c, p)),
+    leave(s) {
+      const no = e.within((c) => {
+        const x = c.t.targets.get(t.id); leave(c, s); if (!x || !same(x.step, seen) || OVER.has(x.state)) return new Stopped();
+        c.t.targets.patch(x.id, { state: "preparing", changedAt: c.now }); c.db.run("UPDATE targets SET step=NULL WHERE id=?", x.id); seen = null; if (x.state !== "preparing") settle(c, x.postId); return null;
+      });
+      if (no) throw no; g.step = {};
+    },
     save(next, state) {
       const no = e.within((c): Error | null => {
         const x = c.t.targets.get(t.id), q = x && c.t.posts.get(x.postId), asks = (live(next) && !live(seen)) || (state === "sending" && !!x && !busy(x)), sets = goes(next) !== goes(seen) && goes(next) != null;
@@ -66,7 +71,7 @@ async function step(e: Engine, id: string): Promise<After> {
         if (!mine && !(live(seen) && live(next))) { if (known) c.t.targets.patch(x.id, { step: known, ...(busy(x) && !live(known) ? { state: "preparing" as const } : {}), changedAt: c.now }); settle(c, q.id); return new Stopped(); }
         if (asks && c.now < q.at!) return new Error(`${a.platform} asked to go live before its time`); if (sets && goes(next) !== q.at) return new Error(`${a.platform} set a timer for another time than was approved`);
         if ((asks || sets) && c.now > q.at! + TOO_LATE) return new Plain(LATE_WORDS);
-        const to = state ?? (asks ? "sending" : x.state === "waiting" ? "preparing" : x.state); c.t.targets.patch(x.id, { step: next, state: to, changedAt: c.now }); seen = next; if (to !== x.state) { settle(c, q.id); c.touch("posts"); } return null;
+        const to = state ?? (asks ? "sending" : x.state === "waiting" || (busy(x) && live(seen) && !live(next)) ? "preparing" : x.state); c.t.targets.patch(x.id, { step: next, state: to, changedAt: c.now }); seen = next; if (to !== x.state) { settle(c, q.id); c.touch("posts"); } return null;
       });
       if (no) throw no; g.step = next;
     },
@@ -78,7 +83,9 @@ async function step(e: Engine, id: string): Promise<After> {
   // It went live while somebody took it out: that is for the clean-up to see.
   if (x.state === "cancelled") { if (n && "done" in n) e.within((c) => clearAway(c, { ...x, step: x.step ?? seen })); return; }
   if (n && "done" in n) return finished(e, x.id, n.done);
-  if (OVER.has(x.state)) return; if (!n || !same(x.step, seen)) return { again: now + SEC };
+  if (OVER.has(x.state)) return;
+  // Stopped at the gate: start again with what is true now. When nothing at all has changed, not every second.
+  if (!n || !same(x.step, seen)) return { again: now + (same(x.step, t.step) && x.state === t.state && q.approvedPrint === p.approvedPrint ? 30 * SEC : SEC) };
   const still = live(x.step), mine = goes(x.step), held = still || busy(x) || mine != null, moved = !same(x.step, t.step), tries = moved ? 0 : x.tries;
   const wait = (again: number, note: string | null, more: { state?: TargetState; tries?: number } = {}): After => {
     const state = more.state ?? x.state; if (state !== x.state || note !== x.error || (more.tries ?? 0) !== x.tries) e.within((c) => { c.t.targets.patch(x.id, { state, tries: more.tries ?? 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=? WHERE id=?", note, x.id); if (state !== x.state) settle(c, x.postId); c.touch("posts"); });

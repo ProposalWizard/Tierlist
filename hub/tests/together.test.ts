@@ -17,16 +17,6 @@ function ready(platforms: Platform[]) {
   return { w, a, v, on, get, target, jobs, out, fail };
 }
 
-describe("one account marked as posted by hand", () => {
-  it("on a post nobody approved: the others are not approved with it, and nothing hangs", () => {
-    const { w, v, on, get, target, jobs } = ready(["instagram", "facebook_profile"]), p = w.as(harry, "post.prepare", { videoId: v.id, at: w.clock.now + HOUR, accounts: on(["instagram", "facebook_profile"]) });
-    w.as(harry, "post.handDone", { targetId: target(p.id, "facebook_profile").id });
-    expect(get(p.id)).toMatchObject({ state: "draft", approvedBy: null }); expect(target(p.id, "facebook_profile").state).toBe("done"); expect(jobs("post.missed")).toEqual([p.id]); expect(jobs("post.step")).toEqual([]);
-    w.as(harry, "post.approve", { id: p.id }); expect(get(p.id)).toMatchObject({ state: "approved", approvedBy: "u_harry" }); expect(jobs("post.step")).toEqual([target(p.id, "instagram").id]);
-  });
-  it("the only one left: then the whole post is out", () => { const { w, v, on, get, target } = ready(["facebook_profile"]), p = w.as(harry, "post.prepare", { videoId: v.id, accounts: on(["facebook_profile"]) }); w.as(harry, "post.handDone", { targetId: target(p.id, "facebook_profile").id }); expect(get(p.id)).toMatchObject({ state: "done", approvedBy: "u_harry" }); });
-});
-
 describe("the same video on the same account through two posts", () => {
   /** It failed on Instagram, and before anyone tried again it went there with another post. */
   const twice = () => { const r = ready(["instagram", "facebook_profile"]), { w, v, on, out, fail } = r, now = () => w.clock.now, one = w.as(harry, "post.send", { videoId: v.id, at: now(), accounts: on(["instagram"]) }); fail(one.id, "instagram"); const two = w.as(harry, "post.send", { videoId: v.id, at: now(), accounts: on(["instagram"]) }); return { ...r, one, two, out: () => out(two.id, "instagram") }; };

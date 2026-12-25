@@ -102,7 +102,7 @@ function Page() {
       <Answer of={q} lines={8}>{(l) => (
         !l.length && !f.away ? <Empty title="Nothing planned yet" action={may.edit && <Button go icon={Plus} onClick={() => setMaking(start)}>New video</Button>}>{may.edit ? "Start with an idea. A title is enough." : "Videos show here as soon as someone adds one."}</Empty>
         : !rows.length ? <Empty title={f.q ? `Nothing matches "${f.q.trim()}"` : f.away && fl.n === 1 ? "Nothing has been put away" : "No video fits these filters"} action={<div className="row"><Button onClick={fl.clear}>{f.away && fl.n === 1 ? "Back to the plan" : "Clear the filters"}</Button>{may.edit && f.q && !f.away && <Button icon={Plus} onClick={() => setMaking({ ...start, title: f.q.trim() })}>Add it as a new video</Button>}</div>}>{f.q ? "Titles, numbers, series, notes and scripts were searched." : f.away && fl.n === 1 ? "What you put away can be brought back from here." : "Take one off, or clear them all."}</Empty>
-        : view === "board" ? <Board rows={wanted} edits={edits} details={details} open={looking || f.older === "1"} unfolded={unfolded} onFold={list.onFold} moved={moved} side={side.current} onSide={(x) => { side.current = x; }} />
+        : view === "board" ? <Board rows={wanted} edits={edits} details={details} open={looking || f.older === "1"} unfolded={unfolded} onFold={list.onFold} moved={moved} first={back ? Math.ceil((back.y + innerHeight) / 120) : 0} side={side.current} onSide={(x) => { side.current = x; }} />
         : narrow ? <PlanCards {...list} group={f.group} />
         : <PlanTable {...list} sort={f.sort} onSort={(sort) => fl.set({ sort })} group={f.group} onGroup={(group) => fl.set({ group })} ticked={ticked} onTicked={setTicked} onHold={setHeld} />
       )}</Answer>

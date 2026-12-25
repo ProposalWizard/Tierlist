@@ -4,6 +4,7 @@ import type * as T from "../../shared/types";
 import { niceDay, niceWhen } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type { Ctx } from "./kit";
+import { markOf, printOf } from "./print";
 
 const marks = (n: number) => Array(n).fill("?").join(",");
 /** Runs a query over many ids, 80 at a time (the database takes 100 values at once). */
@@ -62,11 +63,6 @@ export function fileName(v: Pick<T.Video, "code" | "title">, n: number, ext: str
 }
 export const extOf = (name: string, type: string) => (/\.([a-z0-9]{2,5})$/i.exec(name)?.[1] ?? type.split("/")[1]?.replace("quicktime", "mov").replace("jpeg", "jpg") ?? "bin").toLowerCase();
 
-/** A short sign for exactly what a yes would cover right now. A screen sends back the one it showed, so nobody says yes to something that has just changed. */
-function markOf(p: T.Post, cover: string | null, ts: readonly T.Target[]): string {
-  const s = JSON.stringify([p.versionId, cover, p.at, p.repeatOk, ts.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, t.words, t.options])]); let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36);
-}
 export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
   if (!posts.length) return [];
   const ids = posts.map((p) => p.id);
@@ -83,7 +79,7 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
         problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
-    return { ...p, approvedPrint: null, mark: markOf(p, v.coverId, tv), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+    return { ...p, approvedPrint: null, print: markOf(printOf(p, targets.filter((t) => t.postId === p.id), v.coverId)), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
       video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
@@ -101,9 +97,11 @@ function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts:
   if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
   if (!ts.length) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
-  if (!p.repeatOk) for (const t of ts) {
+  // A chat can ask for "post it again" too, so whoever says yes still sees that it is a second time.
+  const level = p.repeatOk ? "warn" as const : "stop" as const, end = p.repeatOk ? "This puts it there once more." : 'Tick "post it again" if you mean to.';
+  if (!p.repeatOk || p.state === "draft") for (const t of ts) {
     if (t.state === "done" || t.state === "cancelled") continue;
-    const why = there(c, p, t, t.account.name); if (why) out.push({ level: "stop", where: "account", accountId: t.accountId, text: `${why} Tick "post it again" if you mean to.` });
+    const why = there(c, p, t, t.account.name); if (why) out.push({ level, where: "account", accountId: t.accountId, text: `${why} ${end}` });
   }
   return out;
 }

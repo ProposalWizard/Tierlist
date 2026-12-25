@@ -52,6 +52,8 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
     if (p.state === "approved") { c.t.posts.patch(p.id, { changedAt: c.now }); sendBack(c, p, `the hub was brought back from its copy of ${day}`); }
     else for (const t of left) targetFailed(c, t, ASK);
   }
+  // "Try again" on one that failed or was half way out may be a second time: it takes a new yes.
+  c.db.run("UPDATE posts SET approvedPrint=NULL WHERE state IN ('sending','failed','part')");
   // The list of jobs isn't in a copy either: a draft that nobody approves in time still has to say so.
   for (const p of c.t.posts.where("state='draft' AND at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM events e WHERE e.kind='post_missed' AND e.postId=posts.id AND e.at>=posts.at)")) c.job("post.missed", p.id, p.at! + 60_000);
   // Logins are never in a copy. An account whose login is still here keeps working.
