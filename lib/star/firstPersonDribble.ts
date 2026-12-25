@@ -1,6 +1,7 @@
 import { CX } from "./pitch";
 import { getTuning } from "./tuningStore";
 import { STICK } from "./three3d/gait";
+import { stepLegs, CARRY_SPEED_K, type Legs } from "./legs";
 
 /**
  * FIRST-PERSON DRIBBLING — THREE WAVES, ONE TO THREE MEN EACH, THROUGH HIS
@@ -364,6 +365,10 @@ export interface FpRunState {
   stick?: FpStick;
   /** Forward m/s you are actually running at (the stick builds and eases it). */
   fwd?: number;
+  /** Your own legs (lib/star/legs.ts): your pace sets your speeds and sprinting drains the stamina bar, as in the run after a pass. Absent = the run's one speed. */
+  legs?: Legs;
+  /** Sprint held (Shift). With legs only. */
+  sprintHeld?: boolean;
   // ── Knock-on only (training Pace) — see "THE KNOCK-ON" below. ──
   knockOn?: boolean;
   /** Your pace, 0-100: how far a good knock carries you on. */
@@ -766,6 +771,16 @@ export function applyStick(s: FpRunState, x: number, y: number): void {
   if (s.fwd === undefined) s.fwd = 0;
 }
 
+/** Run on your own legs (M29): your pace, slower with the ball at your feet, and the stamina bar. */
+export function giveLegs(s: FpRunState, legs: Legs): void {
+  s.legs = legs;
+  s.speed = legs.speeds.run * CARRY_SPEED_K;
+}
+/** With the ball a small push already jogs (the 3D games' walk is skipped): share of the push added. */
+export const LEGS_PUSH_FROM = 0.5;
+/** A key (W A S D), and the fullest push before Sprint opens: a run, short of a sprint. */
+export const TD_KEY_PUSH = 0.8;
+
 /** How fast this push asks you to go (m/s), from your run speed. */
 export function stickSpeed(mag: number, run: number): number {
   const m = clamp(mag, 0, 1);
@@ -780,6 +795,16 @@ export function stickSpeed(mag: number, run: number): number {
 function stickMotion(s: FpRunState, sdt: number): number {
   const st = s.stick!;
   const mag = Math.hypot(st.x, st.y);
+  if (s.legs) {
+    const L = s.legs, m = mag < STICK.dead ? 0 : LEGS_PUSH_FROM + (1 - LEGS_PUSH_FROM) * Math.min(1, mag);
+    // Each man beaten takes a little off your pace (stepDefender), as on the run's own speed.
+    const tired = s.speed / (L.speeds.run * CARRY_SPEED_K), k = m > 0 ? m / mag : 0;
+    stepLegs(L, { x: 0, y: 0 }, { x: st.x * k, y: st.y * k }, !!s.sprintHeld, sdt, { carry: true, bounds: false });
+    s.fwd = L.vel.y * tired;
+    s.x = clamp(s.x + clamp(L.vel.x * tired, -STICK_LAT, STICK_LAT) * sdt, s.minX, s.maxX);
+    s.laneTarget = s.x;
+    return s.fwd;
+  }
   const want = stickSpeed(mag, s.speed);
   const ux = mag > 1e-6 ? st.x / mag : 0, uy = mag > 1e-6 ? st.y / mag : 0;
   const wantFwd = want * uy;

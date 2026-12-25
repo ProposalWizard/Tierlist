@@ -79,8 +79,8 @@ export const MECHANICS: MechanicDef[] = [
   {
     id: "dribble", released: true, when: "After your fourth game",
     opens: (c) => games(c) >= DRIBBLE_AFTER_GAMES,
-    guide: { icon: "⚽", title: "Moving with the ball", line: "Sometimes the ball comes to you with space to run into. Flick to run with it, tap a team-mate to pass, and shoot when you're through." },
-    firstUse: "Space to run into! Flick to run with the ball, tap a team-mate to pass",
+    guide: { icon: "⚽", title: "Moving with the ball", line: "Sometimes the ball comes to you with space to run into. Left thumb runs (W A S D on a computer), a flick sideways knocks it past a man, and a tap on a team-mate passes." },
+    firstUse: "Space to run into! Left thumb: run. Tap a team-mate: pass",
   },
   {
     id: "powerShot", released: false, when: "Power 60",

@@ -36,7 +36,7 @@ import WeatherLayer from "@/components/star/WeatherLayer";
 import {
   newDribble, stepDribble, flick, dribbleProgress, dribbleViewport, type DribbleState,
 } from "@/lib/star/dribble";
-import { passBand, pickWaveSizes, duelWaveSizes, newRun as newFpRun, stepRun as stepFpRun, applySteer as fpSteer, applyBurst as fpBurst, applyFeint as fpFeint, applyPass as fpPass, applyStick as fpStick, stickBallLead, wavesBeaten as fpWavesBeaten, carryLead, BURST_T as FP_BURST_T, type FpRunState, type RunPhase as FpRunPhase, type DuelEvent } from "@/lib/star/firstPersonDribble";
+import { passBand, pickWaveSizes, duelWaveSizes, newRun as newFpRun, stepRun as stepFpRun, applySteer as fpSteer, applyBurst as fpBurst, applyFeint as fpFeint, applyPass as fpPass, applyStick as fpStick, giveLegs as fpLegs, TD_KEY_PUSH, stickBallLead, wavesBeaten as fpWavesBeaten, carryLead, BURST_T as FP_BURST_T, type FpRunState, type RunPhase as FpRunPhase, type DuelEvent } from "@/lib/star/firstPersonDribble";
 import { classifyRelease } from "@/lib/star/dribbleGesture";
 import { PASS_RING } from "@/lib/star/firstPersonRender";
 import FirstPersonDribble, { type FpDribbleResult } from "./FirstPersonDribble";
@@ -58,7 +58,7 @@ import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
 import { panToKeep, followStep, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
-import { takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys } from "@/lib/star/legs";
+import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
 import { afterPassStickOn } from "@/lib/star/afterPass";
 import { mechanicOpen, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
 import { dealDribble, dribbleLevelFor, newDribbleDeal, type DribbleDeal } from "@/lib/star/dribbleDeal";
@@ -174,6 +174,7 @@ import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
+import DribbleStick from "./DribbleStick";
 import { aerialMovesOn, forcedAerialMove, pickAerialMove, aerialFacing, aerialRise, aerialFollow, aerialStrikeTint, liftToMeet, AERIAL_SPECS, CONTACT_SHOW_S, type AerialMove } from "@/lib/star/aerialMoves";
 import { spritePoints, type SpritePoint } from "@/lib/star/sprites";
 import { type BannerSide } from "./ArcadeBanner";
@@ -1486,12 +1487,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdTouchRef = useRef<{ x: number; y: number; t: number; anchorLane: number; anchorPitchX: number; samples: { x: number; t: number }[] } | null>(null);
   /** Top-down on the stick (the `dribbleControl` prop): the stick's thumb (client px origin,
    *  canvas-fraction origin for drawing, its push now, recent x for a flick) and a right-hand tap. */
-  const dribbleControlRef = useRef(dribbleControl);
-  dribbleControlRef.current = dribbleControl;
+  const dribbleControlRef = useRef(dribbleControl ?? "stick");
+  // The thumb stick is how you run with the ball everywhere (M29, 25 Dec 2026); a test page can still ask for the swipe.
+  dribbleControlRef.current = dribbleControl ?? "stick";
   const dribbleOnlyRef = useRef(dribbleOnly);
   dribbleOnlyRef.current = dribbleOnly;
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
+  const tdStickLook = useCallback(() => tdStickRef.current, []);
+  /** W A S D is driving the run with the ball. */
+  const tdKeysRef = useRef(false);
   /** Development only: when a push from rest first moves you (input to moved, ms). */
   const tdLatRef = useRef<{ t: number; x: number; y: number } | null>(null);
   const [tdNote, setTdNote] = useState<DuelEvent | null>(null);
@@ -1682,12 +1687,22 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (!k) return;
       keysRef.current[k] = down;
       // Only while your run is live do the keys belong to the match (no page scroll under it).
-      if (playOnRef.current?.stick && phaseRef.current === "flight") {
+      if ((playOnRef.current?.stick && phaseRef.current === "flight") || (phaseRef.current === "tdDribble" && tdRef.current?.stick)) {
         e.preventDefault();
         if (down && k !== "sprint") setKeysSeen(true);
       }
     };
-    const onDown = (e: KeyboardEvent) => set(e, true);
+    const onDown = (e: KeyboardEvent) => {
+      // Running with the ball: Space knocks it past him, the way you are pressing (else away from him).
+      const run = tdRef.current;
+      if (e.code === "Space" && !e.repeat && phaseRef.current === "tdDribble" && run?.stick && run.phase === "running" && !typing(e.target)) {
+        e.preventDefault();
+        const k = keysRef.current, man = run.defenders.find((d) => d.round === run.activeRound && d.phase !== "beaten");
+        fpBurst(run, k.left !== k.right ? (k.right ? 1 : -1) : !man || run.x >= man.x ? 1 : -1);
+        return;
+      }
+      set(e, true);
+    };
     const onUp = (e: KeyboardEvent) => set(e, false);
     const clear = () => { keysRef.current = noKeys(); };
     window.addEventListener("keydown", onDown);
@@ -4432,27 +4447,6 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         figureQueue.push({ py: toPx(bx, by).py, draw: drawTdBall });
       }
       flushFigures();
-      // The stick (dribbleControl "stick"): where your thumb is, or where to put it.
-      if (td.stick && phaseRef.current === "tdDribble") {
-        const st = tdStickRef.current;
-        const rr = Math.min(W, H) * 0.13;
-        // Resting above the commentary box, which covers the bottom of the pitch.
-        const ox = st ? st.fx * W : W * 0.22, oy = st ? st.fy * H : H * 0.7;
-        ctx.beginPath(); ctx.arc(ox, oy, rr, 0, Math.PI * 2);
-        ctx.fillStyle = st ? "rgba(0,0,0,0.28)" : "rgba(0,0,0,0.18)"; ctx.fill();
-        ctx.lineWidth = Math.max(2, rr * 0.06); ctx.strokeStyle = st ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.35)"; ctx.stroke();
-        const kx = ox + (st ? st.vx : 0) * rr, ky = oy + (st ? st.vy : 0) * rr;
-        ctx.beginPath(); ctx.arc(kx, ky, rr * 0.42, 0, Math.PI * 2);
-        ctx.fillStyle = st ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.4)"; ctx.fill();
-        if (!st) {
-          ctx.fillStyle = "rgba(255,255,255,0.75)";
-          ctx.font = `700 ${Math.max(11, Math.round(W * 0.03))}px system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.fillText("Move", ox, oy - rr - 8);
-          ctx.fillText("Tap a mate", W * 0.74, oy);
-          ctx.textAlign = "left";
-        }
-      }
       // How far up the pitch you are.
       const prog = Math.max(0, Math.min(1, (td.startY - td.y) / Math.max(1, td.startY - td.clearY)));
       ctx.fillStyle = "rgba(0,0,0,0.45)";
@@ -7415,10 +7409,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
       // Top-down dribble (Dribble style: Top-down): the duel's own sim, stepped
       // here in the match's one loop — no loop of its own.
-      if (phaseRef.current === "tdDribble" && tdRef.current) stepTopDownPicture(tdRef.current, dt);
+      if (phaseRef.current === "tdDribble" && tdRef.current) { applyTdKeys(tdRef.current); stepTopDownPicture(tdRef.current, dt); }
       if (phaseRef.current === "tdDribble" && tdRef.current && !tdReadyRef.current) {
         const run = tdRef.current;
         const out = stepFpRun(run, dt);
+        if (run.legs) noteLegs(run.legs, false);
         const lat = tdLatRef.current;
         if (lat && (run.x !== lat.x || run.y !== lat.y)) {
           tdLatRef.current = null;
@@ -9024,7 +9019,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       mates: Math.round(getTuning("dribble.mates")),
       ...(fp.duels ? { duels: true, dribbling: car?.skills.technique ?? 55 } : {}),
     });
-    if (dribbleControlRef.current === "stick") fpStick(run, 0, 0);
+    if (dribbleControlRef.current === "stick") {
+      // Your own legs and stamina bar, the run after a pass's (lib/star/legs.ts).
+      const energy = liveEnergyAt(matchMinuteRef.current);
+      fpLegs(run, newLegs({ pace: car?.skills.pace, energy, bar: barRef.current }));
+      fpStick(run, 0, 0);
+      setStamUi({ v: Math.min(barRef.current, barCap(energy)), cap: barCap(energy), sprint: false, auto: false });
+    }
+    tdKeysRef.current = false;
     tdStickRef.current = null;
     tdTapRef.current = null;
     tdRef.current = run;
@@ -10374,6 +10376,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * flick does. Right half: a tap on a team-mate passes, a sideways swipe
    * knocks it past. Several fingers at once, told apart by pointer id.
    */
+  /** On a computer: W A S D and Shift run with the ball, as in the run after a pass. Up the screen is up the pitch. */
+  const applyTdKeys = (run: FpRunState) => {
+    if (!run.stick || tdStickRef.current) return;
+    const k = keysRef.current, d = keysScreenDir(k);
+    if (d.x === 0 && d.y === 0) { if (tdKeysRef.current) { tdKeysRef.current = false; run.sprintHeld = false; fpStick(run, 0, 0); } return; }
+    if (tdReadyRef.current) { tdReadyRef.current = false; setTdReady(false); }
+    tdKeysRef.current = true;
+    run.sprintHeld = k.sprint && mechOpen("sprint");
+    // A key runs; Shift sprints (a full push would).
+    fpStick(run, d.x * TD_KEY_PUSH, -d.y * TD_KEY_PUSH);
+  };
   const tdStickInput = (kind: "down" | "move" | "up", e: React.PointerEvent) => {
     const run = tdRef.current, c = canvasRef.current;
     if (!run || !c) return;
@@ -10409,7 +10422,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (ml > 1) { dx /= ml; dy /= ml; }
       const wasRest = Math.hypot(st.vx, st.vy) < 0.08 && (run.fwd ?? 0) < 0.05;
       st.vx = dx; st.vy = dy;
-      fpStick(run, dx, -dy);
+      // Before Sprint opens (Pace 65 in a new career) a full push runs.
+      const lim = mechOpen("sprint") ? 1 : Math.min(1, TD_KEY_PUSH / Math.max(1e-6, Math.hypot(dx, dy)));
+      fpStick(run, dx * lim, -dy * lim);
       if (wasRest && Math.hypot(dx, dy) >= 0.08) tdLatRef.current = { t: now, x: run.x, y: run.y };
       st.hist.push({ vx: dx, t: now });
       while (st.hist.length > 1 && now - st.hist[0].t > 140) st.hist.shift();
@@ -10507,8 +10522,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   };
   /** B14: after each substep of the run, sprinting's cost comes off your match energy, and the bar on screen follows (10 a second). */
   const noteRunStep = (po: PlayOn) => {
-    const legs = po.stick?.legs;
-    if (!legs) return;
+    if (po.stick?.legs) noteLegs(po.stick.legs, !!po.stick.autoOn);
+  };
+  const noteLegs = (legs: Legs, auto: boolean) => {
     const spent = takeEnergySpent(legs);
     if (spent > 0 && !hookedRef.current && !farewellRef.current) {
       energyRef.current = clampEnergy(energyRef.current - spent);
@@ -10517,7 +10533,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (now - stamUiAtRef.current > 100) {
       stamUiAtRef.current = now;
       setLegsEnergy(legs, liveEnergyAt(matchMinuteRef.current));
-      setStamUi({ v: legs.stamina.v, cap: legs.cap, sprint: legs.sprinting, auto: !!po.stick?.autoOn });
+      setStamUi({ v: legs.stamina.v, cap: legs.cap, sprint: legs.sprinting, auto });
       setLiveEnergy(energyRef.current);
     }
   };
@@ -11507,17 +11523,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             (the dim part past the line is energy you no longer have); drains as
             you sprint, refills as you ease off. B14b: in the first corner of the
             pitch clear of the goal, the ball and every man (lib/star/barSpot.ts). */}
-        {stamUi && mechOpen("sprint") && !leadInOn && phase !== "feed" && phase !== "postmatch" && (runLive || ((phase === "aim" || phase === "result") && goalInView(scenarioRef.current.kind) && acceptsCaptainOrders(scenarioRef.current.kind))) && (
+        {stamUi && mechOpen("sprint") && !leadInOn && phase !== "feed" && phase !== "postmatch" && (runLive || (phase === "tdDribble" && !!tdRef.current?.legs) || ((phase === "aim" || phase === "result") && goalInView(scenarioRef.current.kind) && acceptsCaptainOrders(scenarioRef.current.kind))) && (
           <div
             data-stamina={stamUi.v.toFixed(2)}
             data-stamina-cap={stamUi.cap.toFixed(2)}
             data-stamina-corner={barCorner}
             className="pointer-events-none absolute z-30 w-[124px] rounded-md bg-black/60 px-1.5 py-1"
-            style={barCornerStyle(barCorner, ADDED > 0 && matchMinute > MATCH_DURATION)}
+            style={phase === "tdDribble" ? { right: 8, top: 44 } : barCornerStyle(barCorner, ADDED > 0 && matchMinute > MATCH_DURATION)}
           >
             <div className="flex items-center justify-between gap-2 text-[9px] font-black uppercase tracking-wider leading-none text-white">
               <span>Stamina</span>
-              {runLive && <span className={stamUi.sprint ? "text-amber-300" : "text-white/80"}>{stamUi.sprint ? "Sprint" : stamUi.auto ? "Auto run" : "Run"}</span>}
+              {(runLive || phase === "tdDribble") && <span className={stamUi.sprint ? "text-amber-300" : "text-white/80"}>{stamUi.sprint ? "Sprint" : stamUi.auto ? "Auto run" : "Run"}</span>}
             </div>
             <div className="relative mt-1 h-2 w-full overflow-hidden rounded-sm bg-white/15">
               <div className="absolute inset-y-0 right-0 bg-black/55" style={{ width: `${(1 - stamUi.cap) * 100}%`, backgroundImage: "repeating-linear-gradient(135deg, rgba(255,255,255,.18) 0 2px, transparent 2px 5px)" }} />
@@ -11526,7 +11542,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 style={{ width: `${stamUi.v * 100}%`, transition: "width 100ms linear" }}
               />
             </div>
-            {runLive && pcKeys && (
+            {(runLive || phase === "tdDribble") && pcKeys && (
               <div className="mt-1 text-[9px] font-bold leading-none text-white/85">W A S D move · Shift sprint</div>
             )}
           </div>
@@ -11591,6 +11607,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         {/* The top-down dribble (Dribble style: Top-down): words over the
             canvas only — the run itself is drawn on the canvas. Never takes
             a touch (the canvas does). */}
+        {phase === "tdDribble" && tdRef.current?.stick && <DribbleStick get={tdStickLook} keys={pcKeys} />}
         {phase === "tdDribble" && (
           <div className="pointer-events-none absolute inset-0 z-20" data-td-dribble>
             {tdNote && !tdReady && (
@@ -11605,7 +11622,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 <span className="bg-emerald-500 px-6 py-3 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
                 <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white">
                   {tdRef.current?.stick
-                    ? "Left thumb: push the stick to run with it. Flick it sideways to knock it past him. Right side: tap a team-mate to pass."
+                    ? (pcKeys ? "W A S D: run with the ball. Space: knock it past him. Click a team-mate: pass."
+                      : "Left thumb: run. Small push jogs, full push sprints. Flick it sideways to knock it past him. Tap a team-mate: pass.")
                     : tdRef.current?.duels
                     ? (mechOpen("skillMoves")
                       ? "He backs off and shows you one way. Sell him a step-over or a dropped shoulder, then go the other way — or flick past him the moment he plants."
