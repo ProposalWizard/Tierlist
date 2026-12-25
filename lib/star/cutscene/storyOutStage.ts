@@ -130,7 +130,7 @@ export const out = (p: P3, at: P3, yaw: number): P3 => { const c = Math.cos(yaw)
  */
 export function traffic(S: Stage, v: Vehicle | null, o: { in: [number, number][]; out: [number, number][]; start?: number; lamps?: number; wipers?: number; shade?: [number, number]; back?: boolean; halo?: number; ground?: Ground; slots?: [number, number]; streak?: number }) {
   const { T } = S, curve = (p: [number, number][]) => new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))), cin = curve(o.in), cout = curve(o.out), halo = S.glows(6), H = (v?.heads ?? []).map(() => halo.add([0, -20, 0], o.halo ?? 0.6, "#ffe9b8", 0));
-  const sh = new Decals(T); sh.floor("blob", 0, 0, ...(o.shade ?? [2.6, 5.2]) as [number, number], "#0b0c0d", 0.85); const sm = sh.mesh(); S.add(sm); S.keep(sh); if (v) S.vehicle(v, [0, 0, 0], 0);
+  const sh = new Decals(T); sh.under(0, 0, ...(o.shade ?? [2.6, 5.2]) as [number, number], "#0b0c0d", 0.85); const sm = sh.mesh(); S.add(sm); S.keep(sh); if (v) S.vehicle(v, [0, 0, 0], 0);
   const place = () => {
     if (!v) { sm.visible = false; return; }
     const at = S.value("car"), on = at > 0.004 && at < 1.996; v.group.visible = sm.visible = on; const l = on ? Math.max(S.value("lamps"), S.value("horn")) : 0;

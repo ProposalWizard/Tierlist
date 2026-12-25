@@ -153,7 +153,7 @@ function buildRec(S: Stage) {
   P.in({ at: [-32.1, 0.1, -27.5], rot: [0, Math.PI / 2, 0] }, () => busShelter(P, null, {}, { lit: 2 })); glass.in({ at: [-32.1, 0.1, -27.5], rot: [0, Math.PI / 2, 0] }, () => busShelter(new Bag(T), glass, {}));
   P.box(0.07, 3, 0.07, -31.5, 1.5, -24.6, "#4b5450"); P.box(0.05, 0.62, 0.52, -31.5, 2.9, -24.3, "#d9a12c"); P.box(0.06, 0.2, 0.4, -31.5, 2.92, -24.3, "#22303a");
   // parked along the far kerb
-  const parked = (z: number, c: string, kind: "hatch" | "saloon" | "big" | "van" = "hatch", yaw = 0) => { parkedCar(T, P, { at: [-30.1, 0, z], rot: [0, yaw, 0] }, kind, c); marks.floor("blob", -30.1, z, 2.6, 5.4, "#0e0e0e", 0.6); };
+  const parked = (z: number, c: string, kind: "hatch" | "saloon" | "big" | "van" = "hatch", yaw = 0) => { parkedCar(T, P, { at: [-30.1, 0, z], rot: [0, yaw, 0] }, kind, c); marks.under(-30.1, z, 2.6, 5.4, "#0e0e0e", 0.6); };
   parked(-7.5, "#5b7488"); parked(-13.6, "#8a3b33", "saloon", Math.PI); parked(-36, "#a8a79e", "big"); parked(4.6, "#3d5a4a", "hatch", Math.PI); parked(-52, "#d9d7cf", "van");
 
   // ── far off: the town going up its hill, a mill chimney, pylons walking away ──
@@ -168,8 +168,8 @@ function buildRec(S: Stage) {
   const cAt = REC.carAt, cYaw = REC.carYaw, old = S.vehicle(oldHatch(T, kit), cAt, cYaw), b2 = S.vehicle(bigCar(T, kit, "black"), REC.car2At, REC.car2Yaw);
   const halo = S.glows(12), beam = S.beams([0, 1].map((i) => ({ at: out(old.heads[i], cAt, cYaw), dir: out([0, -0.05, 1], [0, 0, 0], cYaw), len: 7.5, r0: 0.09, r1: 1.15, color: "#ffeec4", k: 0 })));
   const heads = old.heads.map((h) => halo.add(out(h, cAt, cYaw), 0.62, "#ffe9b8", 0)), tails = old.tails.map((h) => halo.add(out(h, cAt, cYaw), 0.4, "#ff4a30", 0));
-  marks.floor("blob", cAt[0], cAt[2], 2.3, 4.3, "#0c0b0a", 0.8, cYaw); 
-  let blob2: any = null; { const d = new Decals(T); d.floor("blob", REC.car2At[0], REC.car2At[2], 2.6, 5.2, "#0c0b0a", 0.85, REC.car2Yaw); blob2 = d.mesh(); S.add(blob2); S.keep(d); }
+  marks.under(cAt[0], cAt[2], 2.3, 4.3, "#0c0b0a", 0.8, cYaw); 
+  let blob2: any = null; { const d = new Decals(T); d.under(REC.car2At[0], REC.car2At[2], 2.6, 5.2, "#0c0b0a", 0.85, REC.car2Yaw); blob2 = d.mesh(); S.add(blob2); S.keep(d); }
   // tyre marks from the gate to where he always parks
   marks.line("tyre", -22.6, -5.2, -18.2, -3.9, 0.17, "#1a1613", 0.5); marks.line("tyre", -22.6, -3.8, -18.4, -2.6, 0.17, "#1a1613", 0.5);
   const carOn = () => S.value("car") > 0.5, relamp = () => { const k = carOn() ? S.value("lamps") : 0; old.set("lamps", k); heads.forEach((h) => (h.k = k * 0.85)); tails.forEach((h) => (h.k = k * 0.4)); beam.k[0] = beam.k[1] = k * (gold ? 0.05 : 0.11); old.heads.forEach((h, i) => ground.lamp(i, out(h, cAt, cYaw), 0.1, "#ffe6b4", k * (gold ? 0.3 : 0.75))); halo.flush(); };
@@ -342,7 +342,7 @@ function buildWash(S: Stage) {
   // ── the van, and the other car ──
   const van = S.vehicle(dadsVan(T, kit, { dirty: S.opt("dirt", grey ? 1 : 0) }), vanAt, 0), kind = word("other", gold ? "old" : day ? "blue" : "white");
   const other: Vehicle | null = kind === "none" ? null : kind === "old" ? oldHatch(T, kit) : kind === "blue" ? bigCar(T, kit, "blue", { works: true }) : kind === "white" ? bigCar(T, kit, "white", { driver: true }) : oldHatch(T, kit, { driver: false });
-  const vShade = new Decals(T); vShade.floor("blob", vanAt[0], vanAt[2], 2.9, 6.2, "#0b0c0d", 0.85); const vs = vShade.mesh(); S.add(vs); S.keep(vShade);
+  const vShade = new Decals(T); vShade.under(vanAt[0], vanAt[2], 2.9, 6.2, "#0b0c0d", 0.85); const vs = vShade.mesh(); S.add(vs); S.keep(vShade);
   S.switch("van", grey ? 1 : 0, (v) => { van.group.visible = v > 0.5; vs.visible = v > 0.5; }); S.switch("dirt", grey ? 1 : 0, (v) => van.set("dirt", v)); van.set("wet", grey ? 0.25 : 0);
   const halo = S.glows(4); traffic(S, other, { in: WASH.wayIn, out: WASH.wayOut, start: kind === "old" && gold ? 0 : 1, lamps: kind === "old" ? 1 : 0, wipers: kind === "old" ? 1 : 0 });
   if (other) { other.set("inside", 0.16); if (kind === "old") other.set("writing", 0); }
@@ -479,7 +479,7 @@ function buildStop(S: Stage) {
 
   // ── the other side of your road ──
   town.in({ at: [7.5, 0, -3.4], rot: [0, -Math.PI / 2, 0] }, () => { town.row(-18, 4, { seed: 27, plain: true, lit: (i) => (night ? ({ 1: { group: FLAT, which: ["down"] as const }, 2: { group: FLAT, which: ["up"] as const } } as any)[i] : undefined) }); });
-  for (const [z, k, c] of [[-1.9, "saloon", night ? "#39465a" : "#46566d"], [13.4, "hatch", night ? "#5c2b2b" : "#7c3a36"]] as [number, "saloon" | "hatch", string][]) { parkedCar(T, P, { at: [4.25, 0, z], rot: [0, Math.PI, 0] }, k, c); marks.floor("blob", 4.25, z, 2.6, 5.4, "#08090a", 0.8); }
+  for (const [z, k, c] of [[-1.9, "saloon", night ? "#39465a" : "#46566d"], [13.4, "hatch", night ? "#5c2b2b" : "#7c3a36"]] as [number, "saloon" | "hatch", string][]) { parkedCar(T, P, { at: [4.25, 0, z], rot: [0, Math.PI, 0] }, k, c); marks.under(4.25, z, 2.6, 5.4, "#08090a", 0.8); }
 
   // ── the shelter ──
   const put: Put = { at: shelter, rot: [0, Math.PI / 2, 0] }; busShelter(P, glass, put, { lit: STRIP, frame: night ? "#2c463f" : "#34564d", seat: "#a83a30", end: 1, open: true });
@@ -527,7 +527,7 @@ function buildStop(S: Stage) {
   passers(S, hood ? { brolly: night ? "#3d4a63" : "#5b6b8a" } : { hat: "#4a4038", bag: "#d8d6cc" }, [{ from: [19, -12.7], to: [-23, -12.9], off: 21, coat: coats[0] }, { from: [-21, -13.1], to: [21, -12.8], off: 15.5, v: 1.4, coat: coats[1], size: 0.95 }, { from: [6.35, -4.2], to: [6.5, 30], off: 3, v: 1.2, wait: 14, coat: coats[2] }]);
 
   // ── the bus ──
-  const bus = S.vehicle(theBus(T, kit, { day: !night }), [0, -60, 0], 0), bl = S.keepLight(new T.PointLight("#ffdd9c", 0, 11, 1.4)), bh = [...bus.heads, ...bus.tails].map((_, i) => halo.add([0, -20, 0], i < 2 ? 0.95 : 0.5, i < 2 ? "#fff0c8" : "#ff2a1a", 0)), bs = new Decals(T); bs.floor("blob", 0, 0, 3.6, 12, "#050607", 0.9); const bm = bs.mesh(); S.add(bm); S.keep(bs);
+  const bus = S.vehicle(theBus(T, kit, { day: !night }), [0, -60, 0], 0), bl = S.keepLight(new T.PointLight("#ffdd9c", 0, 11, 1.4)), bh = [...bus.heads, ...bus.tails].map((_, i) => halo.add([0, -20, 0], i < 2 ? 0.95 : 0.5, i < 2 ? "#fff0c8" : "#ff2a1a", 0)), bs = new Decals(T); bs.under(0, 0, 3.6, 12, "#050607", 0.9); const bm = bs.mesh(); S.add(bm); S.keep(bs);
   const ways = Object.fromEntries(Object.entries(STOP.ways).map(([k, w]) => { const c = new T.CatmullRomCurve3(w.pts.map(([x, z]) => new T.Vector3(x, 0, z)), false, "centripetal"), len = c.getLength(); let zero = 0, best = 1e9; for (let i = 0; i <= 400; i++) { const p = c.getPointAt(i / 400), d = Math.hypot(p.x - w.stop[0], p.z - w.stop[1]); if (d < best) { best = d; zero = (i / 400) * len; } } return [k, { c, len, zero, seconds: w.seconds }]; })) as Record<string, { c: any; len: number; zero: number; seconds: number }>;
   const usual = night || wet ? "cross" : "street";
   let trip: { way: string; from: number; to: number; at: number; dur: number } | null = S.opt("bus", 0) ? { way: usual, from: 0, to: 0, at: 0, dur: 0.01 } : null;
