@@ -32,7 +32,7 @@ By hand instead: one file per line in `.recordings/v81-devlog-shorts/harry/s1/L1
 - **REAL** = today's game, running, filmed picture by picture.
 - **BEFORE + a date + "that version, run again"** = the game exactly as it was saved on that day, started again and filmed. Its own code, its own look. Never an old date on today's graphics (Harry, 25 Dec).
 - **ILLUSTRATION** is printed on screen when it is a drawing, or when something on a real screen was typed in.
-- No club badges, no real faces. The old versions wear their own made-up stand-in faces. Where a face would still be a real one, the game's grey silhouette is used.
+- No club badges, no real faces. In short 1 the men wear that version's own made-up stand-in faces. In short 2 we took the faces out: every man on the awards screen has the game's own grey silhouette, and nothing else on that screen was changed.
 - How it was filmed and what the copy changes: `build/film/README.md`.
 
 ## The three shorts, line by line
@@ -57,7 +57,7 @@ Day 155. 36.0 s with the guide voice.
 
 ### Short 2: a centre-back won the Golden Boot
 <!-- table s2 -->
-Day 156. 40.6 s with the guide voice.
+Day 156. 40.5 s with the guide voice.
 
 | Time | Voice | On screen | Real? | Source |
 |---|---|---|---|---|
@@ -68,8 +68,8 @@ Day 156. 40.6 s with the guide voice.
 | 17.9 | City didn't have a second real striker, so the squad builder called him one, and he scored like one. | Drawn striker places: Haaland, then nobody, then Khusanov, and his label turns from CB to ST. | ILLUSTRATION: drawn | `:10240`: "called him their second striker because no second real striker filled the slot"; "scored like one": `leagueSquads.ts:166` |
 | 23.4 | Now a player keeps his own position, even when he's filling in. | The label turns back to CB, in green. | ILLUSTRATION: drawn | `:10240`: "A player now keeps his own position" |
 | 27.1 | Run a season now and it's Igor Thiago on twenty-two, who actually plays up front. | Today's awards night, the whole phone first, then in. Igor Thiago walks up, lifts the trophy, then stops: ring, arrow, STRIKER. | REAL: today's game | MEASURED: one season played by today's game (seed 7, `build/film/sim.mts.txt`): Igor Thiago 22, Doku 17, Szoboszlai 15 |
-| 32.7 | We checked nineteen seasons, and every winner's been a proper attacker. | 19 ticks, one per season. | ILLUSTRATION: drawn | `:10240`: "19 real-data seasons: every Golden Boot winner a real attacker" |
-| 36.7 | So what should I fix next? | End card: the question, Discord, knowitball.co.uk. | Drawn | RUL-KIB-009 |
+| 32.6 | We checked nineteen seasons, and every winner's been a proper attacker. | 19 ticks, one per season. | ILLUSTRATION: drawn | `:10240`: "19 real-data seasons: every Golden Boot winner a real attacker" |
+| 36.5 | So what should I fix next? | End card: the question, Discord, knowitball.co.uk. | Drawn | RUL-KIB-009 |
 <!-- /table s2 -->
 
 ### Short 3: we forgot to draw the grass
@@ -106,7 +106,7 @@ No whooshes, dings or music. Each sound is the game's own file (`public/sfx/`) o
 | 1 | 26.23 | `goal-net` | the ball goes in the net |
 | 1 | 26.28 | `crowd-cheer-stadium` | the crowd, on the goal |
 | 1 | 0.0 to 27.5 | `match-crowd`, very low | the real match picture is up |
-| 2 | 0.00 | `match-crowd` | the room cheers his name, as in the game |
+| 2 | 0.00 | `match-crowd` | a cheer. Ours: the old screen was silent |
 | 2 | 27.08 | `match-crowd` | the same cheer, the same night again |
 | 3 | 0.40 | `kick-hard` | the shot is struck |
 | 3 | 2.02 | `keeper-save` | the full-stretch save |
