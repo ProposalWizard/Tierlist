@@ -77,7 +77,7 @@ if (setup) {
       step("People and profiles"); const s = await set({ do: "setup", with: { admin: "Harry", people: ["Mikey", "Leo"], spaces, links: (after("links") ?? "").split(",").map((x) => x.trim()).filter(Boolean) } }); console.log(`${Object.keys(s.spaces).join(", ")} are there.`);
       if (has("content")) {
         step("Moving in"); const { gather } = await import("./content.mjs"), all = gather(), space = s.spaces.Knowitball, by = "Harry", send = async (what, rows, size) => { let n = 0; for (let i = 0; i < rows.length; i += size) { await set({ do: "load", space, with: { by, [what]: rows.slice(i, i + size) } }); n += Math.min(size, rows.length - i); } console.log(`${n} ${what} looked at. What was there already is untouched.`); };
-        await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
+        await send("accounts", all.accounts, 40); await send("videos", all.videos, 25); await send("published", all.published, 60); await send("swipes", all.swipes, 25); await send("pages", all.pages, 2);
       }
       if (has("frameio")) {
         step("Copying from Frame.io"); const i = process.argv.indexOf("--"), r = spawnSync("node", [join(ROOT, "scripts/frameio.mjs"), "--site", SITE, "--space", s.spaces.Knowitball, "--as", "Harry", ...(i < 0 ? [] : process.argv.slice(i + 1))], { stdio: "inherit", env: { ...process.env, HUB_SETUP_KEY: setup } });

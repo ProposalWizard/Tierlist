@@ -28,7 +28,7 @@ export function ByAccount({ s: { g, r }, onOpen }: { s: Seen; onOpen: (id: strin
         <span className={css.aposts}>{l.want ? <><Meter at={l.posts / l.want} label={goalSays(l.posts, l.want)} /><small>{goalSays(l.posts, l.want)}</small></> : l.posts ? <small>{posts(l.posts)}, no goal</small> : null}</span>
         <span className={css.agrow}>{l.growth != null && <Change of={l.growth} />}</span>
         <span className={css.aend}>{l.followers ? <span className={css.afol}><Spark values={from} w={60} h={20} /><small><b>{l.followers.n >= 0 ? "+" : "-"}{full(Math.abs(l.followers.n))}</b> to {full(l.followers.now)} followers{l.followers.since ? ` since ${fromTo(l.followers.since, l.followers.since, when.today).slice(4)}` : ""}</small></span> : null}
-        <small className={css.aread}>{a.state === "lost" ? <><TriangleAlert size={14} aria-hidden />Needs connecting again</> : hand ? <><Keyboard size={14} aria-hidden />Numbers typed in</> : a.syncedAt ? `Read ${when.ago(a.syncedAt)}` : "Not connected yet"}{a.syncNote && a.state !== "lost" ? `. ${a.syncNote}` : ""}</small></span>
+        <small className={css.aread}>{a.state === "lost" ? <><TriangleAlert size={14} aria-hidden />Needs connecting again</> : hand ? <><Keyboard size={14} aria-hidden />Numbers typed in</> : a.syncedAt ? `${a.state === "ok" ? "Read" : "Public views, read"} ${when.ago(a.syncedAt)}` : "Not connected yet"}{a.syncNote && a.state !== "lost" ? `. ${a.syncNote}` : ""}</small></span>
       </button></li>
     );
   };

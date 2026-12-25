@@ -37,7 +37,7 @@ export function shorts() {
 /* ------------------------------------------------ "Where are they now": 48 made on 24 and 25 December, finished, with their caption. They have no code yet */
 export function whereNow() {
   const d = `${DOCS}/videos/wn50`, said = read(`${d}/captions.py`), asks = Object.fromEntries([...said.matchAll(/(?:^|;)([ABC])="([^"]*)"/gm)].map((m) => [m[1], m[2]])), text = (s) => s.replace(/\\(["'\\])/g, "$1");
-  const caps = new Map([...said.matchAll(/^"(\w+)":\("((?:[^"\\]|\\.)*)",([ABC]),"([^"]*)"\)/gm)].map((m) => [m[1], { caption: `${text(m[2])}\n\n${asks[m[3]]}`, hashtags: m[4].split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean) }]));
+  const caps = new Map([...said.matchAll(/^"(\w+)":\("((?:[^"\\]|\\.)*)",([ABC]|"[^"]*"),"([^"]*)"\)/gm)].map((m) => [m[1], { caption: `${text(m[2])}\n\n${asks[m[3]] ?? m[3].slice(1, -1)}`, hashtags: m[4].split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean) }]));
   // Spurs 2019 is short 076 already.
   return [...read(`${d}/choose.py`).matchAll(/"(\w+)":\((?:None|"[^"]*"),(?:None|\d+),"([^"]+)","(now|ended)"\)/g)].filter((m) => caps.has(m[1]) && m[1] !== "spurs19")
     .map(([, slug, team, how]) => ({ kind: "short", key: `wn50:${slug}`, title: `${team} ${how === "now" ? "Where Are They Now" : "Where Did They End Up"}`, stage: "review", who: "Harry", series: "Where Are They Now", note: "The finished file and its cover are on Frame.io, in Short Form, Bank, Where Are They Now.", words: caps.get(slug) })).sort((a, b) => a.title.localeCompare(b.title, "en"));
