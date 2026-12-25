@@ -23,7 +23,7 @@ import { shopDisplays, type DisplayId, type ShopPrices } from "@/lib/star/shop3d
 import { look3dStyle } from "@/lib/star/look3dStyle";
 import type { ShopController, KitColours } from "@/lib/star/shop3d/scene";
 import { CLUB_KITS, kitsOf } from "@/lib/star/kits";
-import { formatMoney, formatWallet, MONEY_SIGN } from "@/lib/star/money";
+import { formatMoneyPrecise, formatWallet, MONEY_SIGN } from "@/lib/star/money";
 import { SHOP_ITEMS, ownsAsGood, baseIdOf, kibCanPrice, KIB_CANS } from "@/lib/star/shopData";
 import { hasBootDeal, bootPrice } from "@/lib/star/sponsorDeals";
 import { SHOP_TIERS } from "@/lib/star/economy";
@@ -378,7 +378,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
           </div>
           {/* one of each: just its price. Boots and cans: pick which one. */}
           {item.levels.length === 1 ? (
-            <div data-one-price style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 900, color: "#fde047", textAlign: "center" }}>{MONEY_SIGN}{formatMoney(level.price)}</div>
+            <div data-one-price style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 900, color: "#fde047", textAlign: "center" }}>{MONEY_SIGN}{level.price.toLocaleString("en-GB")}</div>
           ) : <div style={{ display: "grid", gridTemplateColumns: `repeat(${item.levels.length}, 1fr)`, gap: 6 }}>
             {item.levels.map((l, i) => {
               const on = i === Math.min(levelIx, item.levels.length - 1);
@@ -389,7 +389,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
                   background: on ? "rgba(250,204,21,0.12)" : "rgba(255,255,255,0.04)", color: INK,
                 }}>
                   <div style={{ fontSize: 13, fontWeight: 900 }}>{l.label}</div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "#fde047" }}>{MONEY_SIGN}{formatMoney(l.price)}</div>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: "#fde047" }}>{MONEY_SIGN}{formatMoneyPrecise(l.price)}</div>
                 </button>
               );
             })}
@@ -404,7 +404,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
               &#10003; Bought (test only)
             </div>
           ) : (
-            <button onClick={buy} style={cta}>Buy{level.label ? ` ${level.label}` : ""} · {MONEY_SIGN}{formatMoney(level.price)} (test)</button>
+            <button onClick={buy} style={cta}>Buy{level.label ? ` ${level.label}` : ""} · {MONEY_SIGN}{level.price.toLocaleString("en-GB")} (test)</button>
           )}
         </div>
       )}

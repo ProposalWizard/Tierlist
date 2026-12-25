@@ -18,7 +18,7 @@
  */
 import type { CareerState } from "../types";
 import { SHOP_ITEMS, baseIdOf } from "../shopData";
-import { formatMoney, MONEY_SIGN } from "../money";
+import { formatMoneyPrecise, MONEY_SIGN } from "../money";
 
 /** Half the road's width (kerb to kerb). */
 export const ROAD = 3.3;
@@ -186,7 +186,7 @@ export interface WindowItem { id: string; name: string; price: number; priceText
 function shopItem(id: string): WindowItem | null {
   const it = SHOP_ITEMS.find((x) => baseIdOf(x) === id);
   if (!it) return null;
-  return { id, name: it.name, price: it.price, priceText: `${MONEY_SIGN}${formatMoney(it.price)}` };
+  return { id, name: it.name, price: it.price, priceText: `${MONEY_SIGN}${formatMoneyPrecise(it.price)}` };
 }
 
 /** The showroom's car: the cheapest family you do not own yet (all owned: the dearest). */
