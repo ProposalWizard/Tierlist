@@ -16,6 +16,7 @@ file store). Nothing here touches the game, its database or its site.
 3. **Profiles never mix.** Each profile (Knowitball, Harry) is its own database object. A key belongs to one profile.
 4. **Never offered to a chat or a bot:** deleting for good, connecting accounts, seeing logins, people, keys. Putting something away is
    not deleting: everything is kept and it can be brought back, so a chat may do that with what it may change.
+   Two things can go for good, by an owner and on the site only: a page's older versions (`doc.forget`) and a video's old names and dates (`video.forget`).
    **One connector, one key each, and every key has a job** (`shared/jobs.ts`): Runs the posting (Grok), Makes videos (a creator bot), Brings game
    news (a game dev bot), Finds ideas and people, Only looks. A person's own Claude does everything a helper does. A bot is shown only the tools of its job. The game's bot and the one that
    looks around can change only what they brought themselves, and an idea only until somebody else has worked on it.
