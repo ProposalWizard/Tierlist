@@ -261,6 +261,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
     strike3d, celebrate, pressSlow, hitStop,
+    project: (x, y, z) => ev.current?.project(x, y, z) ?? null,
     get flightRate() { return flightSlow && shotNow.current ? SHOT_RATE : undefined; },
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightSlow, celebrate, pressSlow, hitStop]);

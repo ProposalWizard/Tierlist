@@ -3,6 +3,7 @@
  * The Settings page uses the first three; the service worker is web/public/sw.js, and worker/core/push.ts says what is worth a message.
  */
 import { navigate } from "wouter/use-browser-location";
+import type { News } from "../../../worker/core/push";
 import { call } from "./api";
 import { askBook, cache } from "./hub";
 import type { Me } from "./me";
@@ -15,10 +16,13 @@ const who = () => cache.getQueryData<Me>(["me"])?.person.id ?? null;
 /** Who switched messages on here, and the address they come in at. Somebody else who signs in on the same browser starts with them off. */
 interface Here { person: string; endpoint: string }
 const box = () => new Promise<IDBDatabase>((ok, no) => { const r = indexedDB.open("hub-phone", 1); r.onupgradeneeded = () => { r.result.createObjectStore("kept"); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error ?? new Error("nothing can be kept in this browser")); });
-async function here(set?: Here | null): Promise<Here | null> {
+/** Messages it has shown, and when. */
+type Seen = Record<string, number>;
+async function kept<V>(key: "here" | "seen", set?: V | null): Promise<V | null> {
   const d = await box();
-  try { return await new Promise((ok, no) => { const t = d.transaction("kept", set === undefined ? "readonly" : "readwrite"), s = t.objectStore("kept"), r = set === undefined ? (s.get("here") as IDBRequest<Here | null | undefined>) : null; if (set !== undefined) s.put(set, "here"); t.oncomplete = () => ok(r ? (r.result ?? null) : set!); t.onerror = t.onabort = () => no(t.error ?? new Error("nothing can be kept in this browser")); }); } finally { d.close(); }
+  try { return await new Promise((ok, no) => { const t = d.transaction("kept", set === undefined ? "readonly" : "readwrite"), s = t.objectStore("kept"), r = set === undefined ? (s.get(key) as IDBRequest<V | null | undefined>) : null; if (set !== undefined) s.put(set, key); t.oncomplete = () => ok(r ? (r.result ?? null) : set!); t.onerror = t.onabort = () => no(t.error ?? new Error("nothing can be kept in this browser")); }); } finally { d.close(); }
 }
+const here = (set?: Here | null) => kept<Here>("here", set);
 
 /* ------------------------------------------------ the browser's side */
 const worker = async () => (can() ? ((await navigator.serviceWorker.getRegistration()) ?? null) : null);
@@ -52,7 +56,9 @@ export async function pushState(): Promise<PushState> {
 export async function turnOnPush(): Promise<PushState> {
   if (!can()) return "cant"; const said = await Notification.requestPermission(); if (said !== "granted") return said === "denied" ? "blocked" : "off";
   const person = who(); if (!person) return "off"; const sub = await address(await ready()); await here({ person, endpoint: sub.endpoint });
-  try { await askBook("phones.add", { endpoint: sub.endpoint }); } catch (e) { await here(null); throw e; } going = Promise.resolve(true); return "on";
+  try { await askBook("phones.add", { endpoint: sub.endpoint }); } catch (e) { await here(null); throw e; } going = Promise.resolve(true);
+  // What was going on before is no news: the first message is about the first new thing.
+  const old = await call<News[]>("/api/push/news").catch(() => null), now = Date.now(); if (old) await kept<Seen>("seen", Object.fromEntries(old.value.flatMap((n) => n.ids.map((id) => [id, now])))); return "on";
 }
 export async function turnOffPush(): Promise<PushState> {
   const r = await worker(), sub = await r?.pushManager.getSubscription(), h = await here().catch(() => null); await here(null).catch(() => null);

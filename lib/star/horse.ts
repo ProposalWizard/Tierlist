@@ -1,5 +1,6 @@
 import type { CareerState, Horse } from "./types";
 import { getTuning } from "./tuningStore";
+import { cutText } from "./cleanText";
 
 /**
  * OWNING A RACEHORSE, NOT BETTING ON ONE.
@@ -45,7 +46,7 @@ export function horseUpkeep(horse: Horse): number {
  *  the same way every other free-text name field in this game is (see
  *  facilities.ts's `renameStadium`). */
 export function renameHorse(career: CareerState, name: string): CareerState {
-  const trimmed = name.trim().slice(0, 24);
+  const trimmed = cutText(name.trim(), 24);
   if (!career.horse || !trimmed) return career;
   return { ...career, horse: { ...career.horse, name: trimmed } };
 }

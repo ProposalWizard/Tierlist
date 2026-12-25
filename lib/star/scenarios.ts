@@ -120,6 +120,12 @@ export interface MatchScenario {
      * Absent on a hand-picked base version, which has no plan.
      */
     planId?: string | null;
+    /**
+     * A drawing Claude made that Harry has not picked yet: the list item it was
+     * made for ("M18"). In the game only while that item is on in
+     * authoredScenarios.ts's NEW_DRAWINGS. Approved = delete this field.
+     */
+    newFrom?: string;
   };
 }
 
