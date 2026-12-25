@@ -1,2 +1,7 @@
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/inter-tight/index.css";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-createRoot(document.getElementById("root")!).render(<p>Content hub</p>);
+import "./kit/base.css";
+import { App } from "./shell/App";
+createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
