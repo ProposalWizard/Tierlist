@@ -265,8 +265,14 @@ export interface SaveFailure {
    *  THIS device worked; only the online copy was kept as it was. */
   reason: "quota" | "other" | "slot-taken" | "cloud";
   signedIn: boolean;
+  /** This device is not saving AND the last upload failed: there is no safe
+   *  copy of what is being played now, so the warning is the strong one. */
+  onlineToo?: boolean;
   message: string;
 }
+
+/** The last upload of a signed-in save failed and none has worked since. */
+let uploadsFailing = false;
 
 let saveFailure: SaveFailure | null = null;
 let failureCount = 0;
@@ -337,6 +343,7 @@ export function saveCareer(state: CareerState, scope: string): boolean {
       id: failureCount,
       reason,
       signedIn,
+      ...(signedIn && uploadsFailing ? { onlineToo: true } : {}),
       message: signedIn
         ? "Couldn't save on this device — your cloud save is still safe."
         : reason === "quota"
@@ -1077,7 +1084,13 @@ export function pendingUploadRetry(scope: string): boolean {
 function cloudFailed(job: RetryJob | null): void {
   // Signed out (and the packed app) never saves online: nothing to say.
   if (!job?.opts.scope || !isSignedInScope(job.opts.scope)) return;
-  // A failing save on THIS device is the bigger news: that message stays.
+  uploadsFailing = true;
+  // A failing save on THIS device is the bigger news: that message stays,
+  // but it may no longer say the online save is safe.
+  if (saveFailure && (saveFailure.reason === "quota" || saveFailure.reason === "other") && !saveFailure.onlineToo) {
+    failureCount += 1;
+    setSaveFailure({ ...saveFailure, id: failureCount, onlineToo: true });
+  }
   if (!saveFailure || saveFailure.reason === "slot-taken") {
     failureCount += 1;
     setSaveFailure({ id: failureCount, reason: "cloud", signedIn: true, message: "Couldn't save online — will retry. Your save on this device is safe." });
@@ -1098,6 +1111,8 @@ function cloudFailed(job: RetryJob | null): void {
 
 function cloudWorked(job: RetryJob | null): void {
   if (job) retryDelay.delete(job.key);
+  uploadsFailing = false;
+  if (saveFailure?.onlineToo) setSaveFailure({ ...saveFailure, onlineToo: undefined });
   if (saveFailure?.reason === "cloud") setSaveFailure(null);
 }
 
@@ -1405,7 +1420,7 @@ export function getDeviceId(): string {
   }
 }
 
-function thisDeviceKind(): DeviceKind {
+export function thisDeviceKind(): DeviceKind {
   try { return deviceKindFromUA(navigator.userAgent); } catch { return "computer"; }
 }
 
