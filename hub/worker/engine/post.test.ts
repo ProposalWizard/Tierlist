@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { afterStop, nextJobAt, tick } from "./index";
 import { Engine } from "./engine";
-import { Lost, Plain, type Adapter, type Going, type Next, type Step } from "./platform";
+import { Lost, Plain, Stopped, type Adapter, type Going, type Next, type Step } from "./platform";
 import { targetsOf } from "../core/posts";
 import { afterRestore, beforeRestore, pack, unpack } from "../core/copies";
 import type { Platform } from "../../shared/lists";
@@ -123,6 +123,27 @@ describe("the gate: something changes in the middle of a step", () => {
   it("refuses to go live before the time, or with a timer for another time", async () => {
     const s = stage(); let said: unknown; const a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => { try { g.save({ asked: 1 }); } catch (x) { said = x; } return { wait: AT + HOUR }; }; await s.to(AT - HOUR); expect(String(said)).toMatch(/before its time/); expect(s.t().step).toBe(null);
     a.advance = async (g) => { try { g.save({ box: "x", goes: g.at - 1 }); } catch (x) { said = x; } return { wait: AT + HOUR }; }; s.w.in((c) => c.job("post.step", s.t().id)); await s.to(AT - HOUR); expect(String(said)).toMatch(/another time/); a.advance = was;
+  });
+});
+
+describe("what a platform file is told, and what it may leave behind", () => {
+  it("knows when nobody's yes covers it any more, while it looks whether it went out", async () => {
+    const s = stage({ timed: false }); await s.to(AT - MIN); const seen: { yes: boolean; late: boolean }[] = [], a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => { seen.push({ yes: g.yes, late: g.late }); return was(g); };
+    const ask = s.place.ask.bind(s.place); s.place.ask = async (fn) => { const r = await ask(fn); if (s.t().state === "sending") { s.place.down = true; throw new Error("cut"); } return r; }; await s.to(AT + SEC); expect(seen.at(-1)).toEqual({ yes: true, late: false });
+    // As if something in the post had changed in the meantime: what was approved is not what is there now.
+    s.w.db.run("UPDATE posts SET approvedPrint='something else'"); s.place.ask = ask; s.place.down = false; await s.to(AT + 10 * MIN); expect(seen.at(-1)!.yes).toBe(false); expect(s.place.went.length).toBe(1); expect(s.t().state).toBe("done");
+  });
+  it("an upload that is no use any more: cleared away by a job of its own, and the step starts empty again", async () => {
+    const s = stage(), a = now.adapter as Adapter, was = a.advance; let once = false;
+    a.advance = async (g) => { if (once || !g.step.text) return was(g); once = true; g.leave(g.step); expect(g.step).toEqual({}); expect(s.t()).toMatchObject({ step: null, state: "preparing" }); expect(s.jobs("post.tidy").length).toBe(1); g.save({ box: "fresh", text: g.text.text }); s.place.boxes.push({ id: "fresh", text: g.text.text, timer: null, live: null }); return { wait: g.now }; };
+    await s.to(AT - 2 * HOUR); expect(once).toBe(true); expect(s.place.boxes.map((b) => b.id)).toEqual(["fresh"]); await s.to(AT + MIN); expect(s.place.went.map((x) => x.box)).toEqual(["fresh"]);
+  });
+  it("asked for, looked, and it is certainly not out: it is being prepared again, not half sent", async () => {
+    const s = stage({ timed: false }); await s.to(AT - MIN); const ask = s.place.ask.bind(s.place); let lost = 0; s.place.ask = async (fn) => { if (s.t().state === "sending" && !lost++) throw new Error("it never arrived"); return ask(fn); };
+    const states: string[] = [], a = now.adapter as Adapter, was = a.advance; a.advance = async (g) => { const had = !!g.step.asked, n = await was(g); if (had && !g.step.asked) states.push(s.t().state); return n; }; await s.to(AT + 5 * MIN); expect(states).toEqual(["preparing"]); expect(s.place.went.length).toBe(1);
+  });
+  it("stopped at the gate over and over with nothing changed: not every second", async () => {
+    const s = stage(); await s.to(AT - 2 * HOUR); let n = 0; const a = now.adapter as Adapter; a.advance = async () => { n++; throw new Stopped(); }; s.w.in((c) => c.job("post.step", s.t().id)); await s.to(AT - 110 * MIN); expect(n).toBeLessThan(25);
   });
 });
 

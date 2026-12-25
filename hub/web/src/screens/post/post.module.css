@@ -14,6 +14,7 @@
 .box { display: grid; gap: 5px; }
 .box > div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim); }
 .box label { font-weight: 500; }
+.box textarea { max-height: 46dvh; }
 .over, .bad, .stopline { color: var(--bad); }
 .over { font-weight: 600; }
 .good { color: var(--good); }
@@ -73,6 +74,8 @@ dialog .editor { margin-left: 0; }
 .file > div { display: grid; justify-items: start; }
 .pic { flex: none; border-radius: 9px; }
 .pic > span { display: block; width: 66px; aspect-ratio: 9 / 16; }
+.pic[data-kind="static"] > span { width: 78px; aspect-ratio: 4 / 5; }
+.pic[data-kind="long"] > span { width: 132px; aspect-ratio: 16 / 9; }
 .ver { display: inline-flex; gap: 4px; align-items: center; font-weight: 600; min-height: 32px; }
 .ver svg { width: 17px; height: 17px; }
 .when { display: grid; gap: 10px; }
@@ -101,8 +104,8 @@ dialog .editor { margin-left: 0; }
 .picks > h3 { margin-top: 6px; }
 
 /* the cover window */
-.cover { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 26px; align-items: start; }
-.cover[data-long] { grid-template-columns: minmax(0, 1fr); }
+.cover { display: grid; grid-template-columns: minmax(0, auto) minmax(126px, 1fr); gap: 26px; align-items: start; }
+.cover[data-long], .cover[data-alone] { grid-template-columns: minmax(0, 1fr); }
 .film { display: block; max-height: min(56vh, 520px); max-width: 100%; border-radius: 10px; background: #000; margin-inline: auto; }
 .scrub { display: grid; gap: 12px; }
 .slide { display: flex; gap: 12px; align-items: center; }

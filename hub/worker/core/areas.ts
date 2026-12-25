@@ -2,6 +2,7 @@
 import type { z } from "zod";
 import { accountRules } from "./accounts";
 import { boardRules } from "./boards";
+import { chatRules } from "./chats";
 import type { Db } from "./db";
 import { docRules, findRules } from "./docs";
 import { fileRules } from "./files";
@@ -17,7 +18,7 @@ import { firstLists, videoRules } from "./videos";
 import { wordRules } from "./words";
 import type { EventRow } from "../../shared/types";
 
-export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules, ...usageRules };
+export const RULES = { ...videoRules, ...fileRules, ...postRules, ...wordRules, ...docRules, ...findRules, ...boardRules, ...swipeRules, ...noteRules, ...accountRules, ...settingRules, ...partnerRules, ...askRules, ...resultRules, ...usageRules, ...chatRules };
 export type Rules = typeof RULES;
 export type RuleName = keyof Rules;
 export type QueryName = { [K in RuleName]: Rules[K]["type"] extends "query" ? K : never }[RuleName];

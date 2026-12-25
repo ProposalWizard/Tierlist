@@ -1,5 +1,5 @@
 /** Whiteboards: notes, pictures, links, boxes and arrows you can move about. One row per thing, so two people can work at once. */
-import { boardText, layOut, mergeWords, NOTE_COLOURS, numbered, type Names } from "../../shared/board";
+import { boardText, layOut, mergeWords, NOTE_COLOURS, numbered, type Found, type Names } from "../../shared/board";
 import { SITE_NAMES } from "../../shared/link";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zId, zText, type Ctx } from "./kit";
@@ -25,14 +25,20 @@ function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardI
     if (old) {
       const d = data && Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null)); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
       if (d && began !== undefined && typeof data?.text === "string" && typeof old.data.text === "string") d.text = mergeWords(began, old.data.text, data.text);
-      out.push(c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now })); continue;
+      const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); if (old.goneAt || data?.url !== undefined) look(c, t); out.push(t); continue;
     }
     if (!rest.kind) throw oops("bad", "Say what kind of thing it is."); made++;
-    out.push(c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind: rest.kind, x: rest.x ?? 0, y: rest.y ?? 0, w: rest.w ?? 220, h: rest.h ?? 140, z: rest.z ?? next(), data: data ?? {}, ...now }));
+    out.push(c.t.boardItems.insert({ id: id && /^[a-z0-9]{6,40}$/i.test(id) ? id : newId("i"), boardId, kind: rest.kind, x: rest.x ?? 0, y: rest.y ?? 0, w: rest.w ?? 220, h: rest.h ?? 140, z: rest.z ?? next(), data: data ?? {}, ...now })); look(c, out.at(-1)!);
   }
   if (made && c.count("SELECT count(*) n FROM boardItems WHERE boardId=? AND goneAt IS NULL", boardId) > MOST) throw oops("bad", "This whiteboard is full. Start another one.");
   mark(c, boardId, made > 0); return out;
 }
+/** A link that was not looked up yet: its name and picture follow in a moment. */
+function look(c: Ctx, t: T.BoardItem) { if ((t.kind === "link" || t.kind === "video") && typeof t.data.url === "string" && !t.data.found) c.job("board.look", t.id); }
+/** What a link turned out to be. It belongs to the thing itself: nobody's name goes on it, and undo does not see it as a change. */
+export function linkFound(c: Ctx, id: string, found: Found): boolean { const t = c.t.boardItems.get(id); if (!t || t.goneAt) return false; c.t.boardItems.patch(id, { data: { ...t.data, found }, changedAt: c.now }); c.touch("things"); return true; }
+/** The files a thing shows: its own, and the picture of a link. */
+const filesOf = (items: readonly T.BoardItem[]) => items.flatMap((i) => [i.data.fileId, (i.data.found as Found | undefined)?.picId]).filter((x): x is string => typeof x === "string");
 /** Someone is busy on this whiteboard. Its own row (and with it every list of whiteboards) is only written once a minute: Cloudflare counts every written row, and people save here all the time. */
 function mark(c: Ctx, boardId: string, now: boolean) { c.touch("things"); if (now || c.now - (c.t.boards.get(boardId)?.changedAt ?? 0) >= 60_000) { c.t.boards.patch(boardId, { changedAt: c.now }); c.touch("boards"); } }
 /** What the examples and our own videos on it are called, for the plain text. */
@@ -69,7 +75,7 @@ export const boardRules = {
   "boards.list": query(["boards"], z.object({ all: z.boolean().optional() }).strict(), (c, a) => c.db.all<T.Board & { items: number; code: string | null; videoTitle: string | null; /** Who changed it last. */ changedBy: string }>(`SELECT b.*, (SELECT count(*) FROM boardItems i WHERE i.boardId=b.id AND i.goneAt IS NULL) items, coalesce((SELECT i.by FROM boardItems i WHERE i.boardId=b.id ORDER BY i.changedAt DESC LIMIT 1), b.by) changedBy, v.code code, v.title videoTitle FROM boards b LEFT JOIN videos v ON v.id=b.videoId WHERE b.archivedAt IS NULL ${a.all ? "" : "AND b.videoId IS NULL"} ORDER BY b.changedAt DESC LIMIT 300`)),
   /** The whole whiteboard, or with `since` (the `at` of an earlier answer) only what changed after that, and what went. */
   "board.get": query(["boards", "things"], z.object({ id: zId, since: z.number().int().min(0).optional() }).strict(), (c, a) => {
-    const b = board(c, a.id), rows = a.since === undefined ? live(c, b.id) : c.t.boardItems.where("boardId=? AND changedAt>=? ORDER BY z", b.id, a.since), items = rows.filter((i) => !i.goneAt), files = c.t.files.many(items.map((i) => (typeof i.data.fileId === "string" ? i.data.fileId : null)));
+    const b = board(c, a.id), rows = a.since === undefined ? live(c, b.id) : c.t.boardItems.where("boardId=? AND changedAt>=? ORDER BY z", b.id, a.since), items = rows.filter((i) => !i.goneAt), files = c.t.files.many(filesOf(items));
     return { board: b, items, gone: rows.filter((i) => i.goneAt).map((i) => i.id), at: c.now, links: Object.fromEntries([...files].map(([id, f]) => [id, urlOf(c, f)])) as Record<string, string | null> };
   }),
   /** For the chats: the whiteboard as words in reading order, and the pictures on it with links to look at. */
