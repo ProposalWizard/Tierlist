@@ -540,6 +540,23 @@ def v66():
         txt(im, "EPISODE 0", 640, 24, size=150, anchor="tc", stroke=13)
         arrow(im, (850, 440), (640, 500), YELLOW, 30, 30); txt(im, "ME", 880, 380, size=110, color=YELLOW, stroke=11); return im
 
+    def july(box, w=W):         # the real game of 24 July 2026, run again: the keeper dives by stretching into an oval
+        a = Image.open(W66 + "july_keeper.jpg").convert("RGB").crop(box).resize((w, 720), Image.LANCZOS)
+        im = flat(BLACK); im.paste(a, (0, 0)); return im
+
+    def today(**kw):            # today's game, its own goalkeeper mode: the same dive, filmed at eight times the sharpness
+        return cover(W66 + "now_keeper.jpg", box=(50, 905, 1330, 1625), **kw)
+
+    @opt("d21", "R4 real July", "The same man five months apart: July's keeper diving, and today's. Both are real frames of the game", "JULY / NOW")
+    def _():
+        im = split(july((640, 60, 1340, 780), 700), today(sat=1.1, bright=1.06), slant=50); shade(im, "top", 230, 150)
+        txt(im, "JULY", 34, 20, size=150, stroke=12); txt(im, "NOW", 1246, 20, size=150, color=YELLOW, anchor="tr", stroke=12); return im
+
+    @opt("d22", "R4 real July", "July's keeper on his own, with one arrow and the joke", "OUR KEEPER")
+    def _():
+        im = july((130, 215, 1430, 946)); shade(im, "bottom", 260, 190)
+        txt(im, "OUR KEEPER", 40, 566, size=130, stroke=12, w=900); arrow(im, (700, 560), (800, 440), YELLOW, 26, 30); return im
+
     @opt("d12", "Control", "Control: no game picture, Harry and words on black", "ZERO CODE")
     def _():
         im = flat(BLACK); put(im, harry("excited"), 660, 950); txt(im, "ZERO|CODE", 60, 150, size=210, stroke=0, w=640); return im

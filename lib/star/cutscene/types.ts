@@ -42,7 +42,7 @@ export type LocationId =
   // training compound, your house's front door and hallway (set.options: car, tier)
   | "driveway" | "car-bay" | "front-door"
   // the story mode's places outside (25 Dec 2026: storySetsOut.ts, presets/storyLocationsOut.ts)
-  | "rec" | "cage" | "carwash" | "busstop" | "terrace"
+  | "rec" | "cage" | "carwash" | "busstop" | "terrace" | "city-training" | "carpark"
   // story mode's inside places (storySetsIn.ts)
   | "kitchen" | "city-dressing-room" | "gaffer-office" | "feathers" | "front-room" | "city-press-room" | "city-tunnel" | "city-canteen";
 
@@ -198,7 +198,7 @@ export type PoseHold =
   | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
   | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in"
   // how a man stands with a feeling, under whatever else he does (lib/star/life/talkFace.ts BEARING)
-  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "fold-arms";
+  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "uneven-left" | "uneven-right" | "fold-arms";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =
@@ -358,7 +358,7 @@ export interface PropTrack extends TrackBase {
 export interface FaceTrack extends TrackBase {
   type: "face"; actor: string; expression: Expression; dur?: number; amount?: number; blendIn?: number;
   /** A live talk's own face, number by number (lib/star/life/talkFace.ts): takes the place of the named ones while it is there. */
-  numbers?: import("../style3d/toon/faceId").FaceEmotion;
+  numbers?: import("../style3d/toon/faceId").FaceEmotion & import("./presets/talkSkin").FaceExtras;
 }
 export interface LookTrack extends TrackBase { type: "look"; actor: string; target: Target; dur: number; amount?: number; blendIn?: number; blendOut?: number }
 export interface SpeakTrack extends TrackBase { type: "speak"; actor: string; dur: number; line?: string; /** A recorded line (voiceLines.ts): the mouth and head move with its loudness. */ cue?: string }

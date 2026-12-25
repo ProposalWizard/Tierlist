@@ -64,7 +64,7 @@ export const STORY_LOCATIONS_IN = {
       // Nicky on the settle with the clean square behind him, Clive round the side, your back to the room
       table: m(-1.62, 0, -2.74, 0), table2: m(-2.36, 0, -1.4, 82), chair: m(-1.34, 0, -0.68, 194),
       // the bar: Dad on a high stool, you next to him, Keith behind it; both of them can see the telly
-      bar: m(0.94, PUB.stool, -1.0, 100), bar2: m(0.78, 0, -0.12, 118), behind: m(2.14, 0, -0.9, 262), door: m(-0.1, 0, 1.75, 180),
+      bar: m(0.94, PUB.stool, -1.0, 100), bar2: m(0.86, 0, 0.16, 140), behind: m(2.14, 0, -0.9, 262), door: m(-0.1, 0, 1.75, 180),
       "put.table": m(-1.52, PUB.table.top + 0.003, -1.28, 180), "put.coat": m(-1.34, 0.92, -0.45, 0), "put.bar": m(1.34, PUB.bar.top + 0.003, -0.72, 90), "put.square": m(-1.62, 1.72, -3.08, 0),
     },
     establish: { pos: [-0.12, 1.42, 2.0], look: [-0.3, 1.04, -1.6], lens: 23 },
@@ -90,7 +90,7 @@ export const STORY_LOCATIONS_IN = {
     marks: {
       // your line down the left, Garrity at the front of it; the other line comes in on the right; Vic by the bell
       line: m(-0.36, 0, 0.62, 176), line2: m(-0.6, 0, -0.42, 168), front: m(-0.44, 0, -1.35, 182), off: m(0.52, 0, 0.42, 182), wall: m(1.3, 0, -0.5, 285),
-      steps: m(0.12, 0, -2.56, 4), door: m(0.1, 0, 2.3, 180), "put.floor": m(0.3, 0.002, -2.0, 30),
+      steps: m(0.12, 0, -2.42, 4), door: m(0.1, 0, 2.3, 180), "put.floor": m(0.3, 0.002, -2.0, 30),
     },
     establish: { pos: [0.22, 1.5, 2.75], look: [-0.04, 1.32, -2.4], lens: 23 },
     bounds: { min: [-1.4, 0.3, -2.1], max: [1.4, 2.0, 4.6] },

@@ -17,7 +17,9 @@ import { Screen, Rays, Kicker, SectionLabel } from "./ui/Screen";
 /**
  * WHAT THE SEASON HANDED OUT.
  *
- * Shown once, right after a season rolls over — trophies first (every
+ * Shown once, the first thing when a season ends, before the Ballon d'Or and
+ * the transfer window (card K3; the page hands it `seasonReviewCareer`,
+ * careerFlow.ts, since the season has not rolled over yet) — trophies first (every
  * competition this game actually has, whoever won them), then the
  * individual awards, then a Team of the Season. Requested directly, after a
  * first Ballon d'Or ceremony: "I'd also like to see some more awards and

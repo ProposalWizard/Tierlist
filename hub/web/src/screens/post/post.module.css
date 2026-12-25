@@ -1,0 +1,136 @@
+/* The Post part of a video, and the windows that belong to it. */
+.all { display: grid; gap: 30px; padding-top: 22px; }
+.tab { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 0 clamp(28px, 4vw, 56px); align-items: start; }
+.left { display: grid; gap: 30px; }
+.side { position: sticky; top: 20px; display: grid; gap: 16px; }
+.sec { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.sec > :last-child { margin-left: auto; }
+.sec > span { flex: none; }
+.words1 { display: grid; gap: 13px; }
+.from { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; background: var(--soft); border-radius: var(--r2); }
+.from > span:first-child { flex: 1; }
+
+/* one box with its label, its count and what is wrong with it */
+.box { display: grid; gap: 5px; }
+.box > div:first-child { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim); }
+.box label { font-weight: 500; }
+.box textarea { max-height: 46dvh; }
+.over, .bad, .stopline { color: var(--bad); }
+.over { font-weight: 600; }
+.good { color: var(--good); }
+.warn { color: var(--warn); }
+.go { color: var(--act); }
+.warnline { font-size: 14px; color: var(--dim); }
+.changed { color: var(--warn); font-weight: 500; }
+.stopline { font-size: 14px; }
+.start { justify-self: start; }
+/* a small button that is only words lines up with the words around it */
+.link { justify-self: start; margin-left: -11px; }
+
+/* accounts */
+.group + .group { margin-top: 20px; }
+.ghead { border-bottom: 1px solid var(--line); font-weight: 600; font-family: var(--head); font-size: 17px; }
+.acc { border-bottom: 1px solid var(--line); padding: 5px 0; display: grid; gap: 4px; }
+.group .acc:last-child { border-bottom: 0; }
+.head { display: flex; align-items: center; gap: 4px 12px; min-height: 44px; }
+.head > .tick, .head > .name { flex: 1; }
+.name { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; }
+.name b { font-weight: 600; overflow-wrap: anywhere; }
+.picks .name { flex-wrap: wrap; gap: 0 9px; }
+.name svg { flex: none; }
+.name small { margin-left: 4px; white-space: nowrap; }
+.head a { text-underline-offset: 3px; }
+.peek { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin-left: 33px; padding: 9px 12px; border-radius: var(--r); background: var(--soft); min-height: 44px; }
+.peek > svg { width: 16px; height: 16px; flex: none; color: var(--dim); margin-top: 4px; }
+@media (hover: hover) { .peek:hover { background: var(--soft2); } }
+.shown { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.45; overflow-wrap: anywhere; }
+.shown > b { font-weight: 600; display: block; }
+.shown > span { white-space: pre-line; }
+.shown i { font-style: normal; color: var(--dim); }
+.whole { -webkit-line-clamp: none; display: block; }
+.acc > .stopline, .acc > .warnline, .acc > .changed { margin-left: 45px; padding-bottom: 6px; }
+.editor { margin-left: 33px; padding: 4px 0 6px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; }
+dialog .editor { margin-left: 0; }
+.done { justify-self: start; margin: 0 0 10px 33px; }
+
+/* things that fold away */
+.fold > summary { display: flex; align-items: center; gap: 7px; min-height: 44px; cursor: pointer; font-weight: 500; list-style: none; width: fit-content; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary svg { width: 17px; height: 17px; color: var(--dim); transform: rotate(-90deg); }
+.fold[open] > summary svg { transform: none; }
+.fold > div { padding: 4px 0 8px 24px; gap: 6px; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+.setting small { display: block; color: var(--dim); line-height: 1.35; }
+.setting > label:first-child:not(:last-child) { flex: none; }
+.setting > :nth-child(2) { flex: 0 1 210px; }
+.setting > button { flex: none !important; }
+.tips { display: grid; gap: 12px; }
+.tips li { line-height: 1.45; }
+.tips small { display: block; color: var(--dim); }
+.tips a { display: inline-flex; gap: 4px; align-items: center; }
+.tips svg { width: 13px; height: 13px; }
+
+/* when, what is in the way, the button */
+.file { display: flex; gap: 14px; align-items: center; }
+.file > div { display: grid; justify-items: start; }
+.pic { flex: none; border-radius: 9px; }
+.pic > span { display: block; width: 66px; aspect-ratio: 9 / 16; }
+.pic[data-kind="static"] > span { width: 78px; aspect-ratio: 4 / 5; }
+.pic[data-kind="long"] > span { width: 132px; aspect-ratio: 16 / 9; }
+.ver { display: inline-flex; gap: 4px; align-items: center; font-weight: 600; min-height: 32px; }
+.ver svg { width: 17px; height: 17px; }
+.when { display: grid; gap: 10px; }
+.dayclock { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; }
+.dayclock[data-off] input { color: var(--dim); background: var(--soft); }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.fixes { display: grid; gap: 12px; padding: 13px 14px; border-radius: var(--r2); background: var(--warnwash); scroll-margin: 80px; }
+.fixes li { display: flex; gap: 10px; }
+.fixes li > svg { width: 18px; height: 18px; flex: none; color: var(--warn); margin-top: 3px; }
+.fixes li > div { flex: 1; display: grid; gap: 7px; overflow-wrap: anywhere; }
+.fixes b { font-weight: 600; }
+.do { display: grid; gap: 4px; }
+.send { width: 100%; min-height: 52px; }
+.two { display: grid; white-space: normal; }
+.two b { font-weight: 600; }
+.two small { font-weight: 500; }
+
+/* a post that is on its way, or out */
+.phead { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.phead p { margin-top: 4px; }
+.phead b { font-weight: 600; }
+.post > h2 { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.post .acc > .shown { margin: 0 0 8px 27px; -webkit-line-clamp: 2; color: var(--dim); }
+.post .acc > .shown > b { color: var(--ink); font-weight: 500; }
+.post .acc > .whole { -webkit-line-clamp: none; display: block; color: var(--ink); }
+.post .acc > .stopline, .post .acc > .warnline, .post .acc > .changed, .post .acc > .start { margin-left: 27px; margin-bottom: 8px; }
+.picks > h3 { margin-top: 6px; }
+
+/* the cover window */
+.cover { display: grid; grid-template-columns: minmax(0, auto) minmax(126px, 1fr); gap: 26px; align-items: start; }
+.cover[data-long], .cover[data-alone] { grid-template-columns: minmax(0, 1fr); }
+.film { display: block; max-height: min(56vh, 520px); max-width: 100%; border-radius: 10px; background: #000; margin-inline: auto; }
+.scrub { display: grid; gap: 12px; }
+.slide { display: flex; gap: 12px; align-items: center; }
+.slide input { flex: 1; min-width: 0; height: 44px; accent-color: var(--act); }
+.cuts { display: flex; flex-wrap: wrap; gap: 18px; }
+.cuts figure { display: grid; gap: 7px; justify-items: start; align-content: end; }
+.cuts canvas { width: 150px; height: auto; border-radius: 8px; background: var(--soft2); }
+.cuts canvas[data-tall] { width: 120px; }
+.cuts figcaption { font-size: 14px; color: var(--dim); max-width: 150px; }
+
+@media (max-width: 1040px) { .tab { display: flex; flex-direction: column; gap: 26px; align-items: stretch; } .side { order: -1; position: static; } }
+@media (max-width: 860px) {
+  .all { padding-top: 16px; padding-bottom: 76px; }
+  .do { position: fixed; inset: auto 0 var(--foot); z-index: 15; padding: 9px 16px; background: var(--bg); border-top: 1px solid var(--line); }
+  .do:has(> :nth-child(2)) { grid-template-columns: 1fr auto; align-items: center; }
+  .editor { margin-left: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .peek { margin-left: 0; }
+  .acc > .stopline, .acc > .warnline, .acc > .changed { margin-left: 0; }
+  .done { margin-left: 0; }
+  .fold > div { padding-left: 0; }
+  .cover { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .film { max-height: 42vh; }
+  .cuts canvas { width: 104px; } .cuts canvas[data-tall] { width: 78px; }
+  .phead .row { width: 100%; }
+  .fullphone { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+}

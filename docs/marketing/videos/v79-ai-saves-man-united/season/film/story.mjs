@@ -7,6 +7,7 @@ export function story(R, after = {}) {
   S.place = {}; S.pts = {}; S.dots = {}; S.right = {}; S.exact = {}; S.gain = {}; S.table = {};
   const t0 = R.start.map(r => [S.ti[r.team], r.pts, r.gf - r.ga, r.gf]);
   for (const s of S.sides) { const g = R.shown[s.key].games; S.place[s.key] = [20, ...g.map(q => q.place)]; S.pts[s.key] = [11, ...g.map(q => q.pts)]; S.dots[s.key] = g.map(q => q.us > q.them ? "w" : q.us === q.them ? "d" : "l"); S.table[s.key] = [t0, ...g.map(q => q.table)]; let r = 0, e = 0; S.right[s.key] = [0, ...g.map(q => r += q.right ? 1 : 0)]; S.exact[s.key] = [0, ...g.map(q => e += q.exact ? 1 : 0)]; }
+  S.gap = Object.fromEntries(S.sides.map(s => [s.key, S.table[s.key].map(rows => gapOf(S, rows))]));
   for (const k of ["a", "b"]) S.gain[k] = S.pts[k].map((v, i) => v - S.pts.n[i]);
   // a game "splits" the saves when the points are not the same for all three
   S.split = R.games.map((_, i) => { const p = S.sides.map(s => { const g = R.shown[s.key].games[i]; return pts(g.us, g.them); }); return new Set(p).size > 1; });
@@ -18,6 +19,8 @@ export function story(R, after = {}) {
   S.level = R.shown.a.place === R.shown.b.place && R.shown.a.points === R.shown.b.points && R.shown.a.gd === R.shown.b.gd;
   S.winner = R.verdict.winner; S.loser = S.winner ? (S.winner === "a" ? "b" : "a") : null; return S;
 }
+/** Points from safety: clear of 18th when safe, behind 17th when not. Half a point is added so that "level on points" still shows which side of the line it is */
+export const gapOf = (S, rows) => { const n = rows.findIndex(r => r[0] === S.me); return n <= 16 ? .5 + rows[n][1] - rows[17][1] : -.5 - (rows[16][1] - rows[n][1]); };
 /** The live table on the last day in one save, after minute m */
 export function lastDay(S, key, m) {
   const R = S.R, prev = S.table[key][21], P = Object.fromEntries(prev.map(r => [r[0], r.slice(1)])), g = R.shown[key].games[21], add = (i, a, b) => { P[i][0] += pts(a, b); P[i][1] += a - b; P[i][2] += a; }; const L = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, v.slice()])); for (const k in L) P[k] = L[k];

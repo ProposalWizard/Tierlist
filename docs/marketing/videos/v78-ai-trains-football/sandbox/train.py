@@ -1,7 +1,7 @@
 """Self-play training (PPO). python3 train.py coaches/direct.py out_dir --games 50000
 The same for both sides: number of practice games, pitch, method, seed. The coach file only sets the rewards and the learning settings.
-Stopped half way? Run the same line again, it carries on from last.pt."""
-import argparse, copy, json, os, time, numpy as np, torch
+Stopped half way? Run the same line again: it carries on from last.pt and ends with exactly the same team as a run that was never stopped (test: test_restart.py)."""
+import argparse, copy, json, os, pickle, time, numpy as np, torch
 from pitch import Pitch, STEPS, OBS, norm
 from brain import Brain, load_coach
 torch.set_num_threads(1)
@@ -19,17 +19,24 @@ LAST = f'{A.out}/last.pt'
 if os.path.exists(LAST):
     d = torch.load(LAST, weights_only=False); net.load_state_dict(d['net']); opt.load_state_dict(d['opt']); games, it, rms, cpu0, wall0 = d['games'], d['it'], d['rms'], d['cpu'], d['wall']
     pool = [copy.deepcopy(net) for _ in d['pool']]; [p.load_state_dict(q) for p, q in zip(pool, d['pool'])]
-    env = Pitch(N, A.seed + it, C.random_start, stagger=True); torch.manual_seed(A.seed + it); np.random.seed(A.seed + it)
+    if 'env' in d: env.__dict__.update(d['env']); ret = d['ret']; torch.set_rng_state(d['torch']); np.random.set_state(d['numpy']); C.__dict__.update(d['coach'] or {})      # every match, every dice roll, as it was
+    else: env = Pitch(N, A.seed + it, C.random_start, stagger=True); torch.manual_seed(A.seed + it); np.random.seed(A.seed + it)
 t0 = time.time(); log = open(f'{A.out}/log.jsonl', 'a')
 learn = np.ones((N, 6), bool); learn[-OLD:, 3:] = False; L = torch.from_numpy(learn.ravel())
 cpu = lambda: cpu0 + time.process_time(); wall = lambda: wall0 + time.time() - t0
+
+
+def memory():
+    """what the coach's own object remembers between two calls, if it can be saved"""
+    try: return pickle.loads(pickle.dumps(C.__dict__))
+    except Exception: return None
 
 
 def save(tag):
     torch.save(dict(net=net.state_dict(), hidden=net.hidden, games=int(games), name=C.name, players=list(C.players), lines=list(C.lines), rule_check=C.rule_check, minutes=wall() / 60, cpu_min=cpu() / 60), f'{A.out}/{tag}.pt')
 
 
-obs = torch.from_numpy(env.observe()); zero = lambda: dict(goal=0, own=0, shot=0, passed=0, won=0, steps=0, rew=0, near=0); tot = zero()
+obs = torch.from_numpy(env.observe()); zero = lambda: dict(goal=0, own=0, shot=0, passed=0, won=0, steps=0, rew=0, near=0); tot = d['tot'] if it and 'env' in d else zero()
 while True:
     for s in SAVE:
         if s <= games < s * 1.2 + 200 and not os.path.exists(f'{A.out}/g{s}.pt'): save(f'g{s}')
@@ -72,11 +79,11 @@ while True:
             opt.zero_grad(); loss.backward()
             torch.nn.utils.clip_grad_norm_(net.pi.parameters(), .5); torch.nn.utils.clip_grad_norm_(net.v.parameters(), .5); opt.step()
     it += 1
-    if it % 25 == 0:
-        pool.append(copy.deepcopy(net)); pool = pool[-40:]
-        torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), games=games, it=it, rms=rms, cpu=cpu(), wall=wall(), pool=[p.state_dict() for p in pool]), LAST + '.tmp'); os.replace(LAST + '.tmp', LAST)
     if it % 10 == 0:
         g = tot['steps'] / STEPS
         rec = dict(it=it, games=int(games), min=round(wall() / 60, 2), cpu_min=round(cpu() / 60, 2), **{k: round(tot[k] / g, 2) for k in ('goal', 'own', 'shot', 'passed', 'won')}, near=round(tot['near'] / 10, 2), rew=round(tot['rew'] / 10 / T, 5), ent=round(float(ent.detach()), 2))
         print(json.dumps(rec), file=log, flush=True); tot = zero()
+    if it % 25 == 0:
+        pool.append(copy.deepcopy(net)); pool = pool[-40:]
+        torch.save(dict(net=net.state_dict(), opt=opt.state_dict(), games=games, it=it, rms=rms, cpu=cpu(), wall=wall(), pool=[p.state_dict() for p in pool], env=env.__dict__, ret=ret, tot=tot, torch=torch.get_rng_state(), numpy=np.random.get_state(), coach=memory()), LAST + '.tmp'); os.replace(LAST + '.tmp', LAST)
 save('final')

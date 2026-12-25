@@ -76,7 +76,7 @@ export function realMixRound(): ScenarioKind[] {
  * Defensive (3 in 22), where the deeper, midfield chances come too.
  */
 export const DECK_STYLE: Record<string, Partial<Record<ScenarioKind, number>>> = {
-  attacking: { byline_cross: 0, one_on_one: 3, cutback: 3, tight_angle: 3, buildup: 1, midfield_pass: 1 },
+  attacking: { byline_cross: 0, one_on_one: 3, cutback: 2, tight_angle: 3, buildup: 1, midfield_pass: 1 },
   balanced: { byline_cross: 1 },
   defensive: { byline_cross: 3, midfield_pass: 3, buildup: 3, through_ball: 3, long_range: 3, one_on_one: 1, tight_angle: 1 },
 };

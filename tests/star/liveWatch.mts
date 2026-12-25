@@ -87,7 +87,7 @@ try {
       const b = share("nice"), w = b.watch();
       b.say("Putting it on the live site.", "claude", bigger(true));
       await Promise.race([w.end, wait(20_000)]);
-      ok("“push it live” is passed on, with how long it takes", w.out.includes("LIVE SITE: YES, Harry said so.") && /--ship "<commit>"/.test(w.out) && /about 50 minutes, because every test runs first/.test(w.out), w.out);
+      ok("“push it live” is passed on, with how long it takes", w.out.includes("LIVE SITE: YES, Harry said so.") && /--ship "<commit>"/.test(w.out) && /when it is there: about 10 minutes \(with --full every test runs first: about 50\)/.test(w.out), w.out);
     })(),
     (async () => {
       const c = share("the shop is slow", "the menu is too small", "okay plan"), w = c.watch();

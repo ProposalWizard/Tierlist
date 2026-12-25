@@ -218,7 +218,7 @@ export function buildCage(S: Stage) {
     S.lit.value[LAMP] = 0.12 + k * 2.6 + (on < 0.5 ? ember * 0.5 : 0); lamp.intensity = 165 * k; key.intensity = 38 * k; core.k = k; big.k = 0.5 * k + (on < 0.5 ? ember * 0.12 : 0); beam.k[0] = 0.17 * k; ground.lamp(0, L, 0.16, "#dbe7ff", 1.5 * k); ground.lamp(1, OL, 0.1, "#ffa550", 0.3);
     for (const m of moth) { const a = t * m.v + m.q; m.s.at = [L[0] - 0.15 + Math.cos(a) * m.d + Math.sin(a * 2.7) * 0.08, L[1] - 0.16 + Math.sin(a * 1.7 + m.q) * 0.26, L[2] + 0.3 + Math.sin(a) * m.d * 0.7]; m.s.k = k * 0.85; }
     fag.k = 0.25 + Math.max(0, Math.sin(t * 0.8)) * 0.6;
-    for (const p of puffs) { const q = (t - p.t0) / 1.9; p.s.k = q >= 0 && q < 1 ? 0.34 * Math.sin(Math.min(1, q * 5) * 1.57) * (1 - q) : 0; p.s.size = 0.05 + q * 0.26; const d = 0.1 + q * 0.42; p.s.at = [p.at[0] + Math.sin(p.yaw) * d, p.at[1] + q * 0.12, p.at[2] + Math.cos(p.yaw) * d]; }
+    for (const p of puffs) { const q = (t - p.t0) / 1.9; p.s.k = q >= 0 && q < 1 ? 0.62 * Math.sin(Math.min(1, q * 5) * 1.57) * (1 - q) : 0; p.s.size = 0.07 + q * 0.34; const d = 0.1 + q * 0.42; p.s.at = [p.at[0] + Math.sin(p.yaw) * d, p.at[1] + q * 0.12, p.at[2] + Math.cos(p.yaw) * d]; }
     halo.flush();
   });
 

@@ -27,7 +27,7 @@ import { wander } from "../cutscene/fluid";
 import { hashStr, rng, smooth, type Rng } from "../cutscene/math";
 import { TALK_STEP } from "../cutscene/perform3d";
 import { headAt } from "./talkHeads";
-import { BEARING, blendFace, FACE_NUMBERS, type FaceNumbers } from "./talkFace";
+import { BEARING, blendFace, FACE_NUMBERS, FACE_PACE, type FaceNumbers } from "./talkFace";
 import type { ActName, FaceName, TalkFeel } from "./talkFeel";
 
 /** Something that happens in a talk (components/star/talk/talkStage.ts sends them; the story mode sends its own). */
@@ -45,6 +45,8 @@ export interface TalkCue {
   feel: TalkFeel | null;
   /** The line this whole moment turns on: closer, slower. */
   big?: boolean;
+  /** What the listener is about to make of it (say): it starts to show on him before the line is over. */
+  takes?: TalkFeel | null;
   /** The first cue of a new exchange (he has just heard your answer, or it is the start). */
   first?: boolean;
 }
@@ -74,16 +76,18 @@ const FAR = 1e7, EVER = 1e8;
 /** How a listener's face answers the speaker's: weaker, and not always the same one. */
 const MIRROR: Partial<Record<FaceName, [FaceName, number]>> = {
   smile: ["smile", 0.7], grin: ["grin", 0.65], laughing: ["laughing", 0.7], elated: ["elated", 0.65], proud: ["smile", 0.75], smirk: ["smirk", 0.45],
-  sad: ["worried", 0.7], crying: ["sad", 0.8], disappointed: ["worried", 0.55], worried: ["worried", 0.6], angry: ["tense", 0.85], shout: ["shocked", 0.7],
+  sad: ["worried", 0.7], crying: ["sad", 0.8], disappointed: ["worried", 0.55], worried: ["worried", 0.6], hurt: ["worried", 0.7], embarrassed: ["smile", 0.4], fibbing: ["doubt", 0.3], angry: ["tense", 0.85], shout: ["shocked", 0.7],
   shocked: ["worried", 0.65], tense: ["focused", 0.7], determined: ["focused", 0.8], focused: ["focused", 0.5], doubt: ["tense", 0.6],
 };
 /** The faces nobody can hold: what each settles into. */
 const SETTLES: Partial<Record<FaceName, FaceName>> = { laughing: "grin", elated: "grin", shocked: "worried", shout: "angry", crying: "sad" };
 /** News that is taken with a start before the feeling comes. */
-const STARTLES = new Set<FaceName>(["elated", "sad", "crying", "angry", "disappointed", "worried"]);
+const STARTLES = new Set<FaceName>(["elated", "sad", "crying", "angry", "disappointed", "worried", "hurt"]);
+/** Feelings that are swallowed. */
+const GULPS = new Set<FaceName>(["sad", "crying", "hurt", "embarrassed", "fibbing", "worried"]);
 /** How he stands (BEARING), and the hold of the body each part of it is. */
 const STANCE = { open: "bear-open", low: "bear-low", hard: "bear-hard", shy: "bear-shy" } as const;
-type Stance = Record<keyof typeof STANCE | "turn" | "up" | "tip" | "ex" | "ey", number>;
+type Stance = Record<keyof typeof STANCE | "turn" | "up" | "tip" | "sway" | "ex" | "ey", number>;
 
 /** What each act is on the body: a hold, how long (0: as long as he speaks, "hold": until he does something else). */
 const HOLD: Partial<Record<ActName, { pose: PoseHold; dur: number | "line" | "hold"; amount?: number; in?: number; out?: number; hands?: boolean; legs?: boolean }>> = {
@@ -118,11 +122,13 @@ interface Person {
   who: RigPerson; dice: Rng;
   clips: ClipTrack[]; poses: PoseTrack[]; moves: MoveTrack[]; speak: SpeakTrack; head: LookTrack; eyes: LookTrack;
   /** The faces on him now and how strong; and all of them together, as the drawn head takes it. */
-  faces: Map<FaceName, number>; numbers: FaceNumbers; faceSeed: number;
+  faces: Map<FaceName, number>; numbers: FaceNumbers; goal: FaceNumbers; faceSeed: number;
+  /** The next swallow starts at. */
+  gulp: number;
   /** The face he is making: since when, how strong while it holds, until when, what it falls to; a start before it until … */
   face: { name: FaceName; at: number; peak: number; until: number; rest: number; start: number };
   /** How he stands with it, and the body's holds that show it. */
-  stance: Stance; bear: PoseTrack[]; tips: [PoseTrack, PoseTrack];
+  stance: Stance; bear: PoseTrack[]; tips: PoseTrack[];
   /** Who or what he looks at; the head's own point follows it slowly. */
   on: string | Vec3 | null; aim: Vec3 | null;
   /** The eyes leave: from, to, which way (−1..1 his left, up), how much of it the head joins in with. */
@@ -171,11 +177,11 @@ export class TalkRig {
       const numbers: FaceNumbers = { ...FACE_NUMBERS.neutral };
       const face: FaceTrack = { type: "face", actor: id, at: 0, dur: EVER, expression: "neutral", amount: 0, blendIn: 0.01, numbers };
       const always = (pose: PoseHold): PoseTrack => ({ type: "pose", actor: id, at: 0, dur: EVER, pose, amount: 0, blendIn: 0.001, blendOut: 0.001 });
-      const bear = Object.values(STANCE).map(always), tips: [PoseTrack, PoseTrack] = [always("tip-left"), always("tip-right")];
+      const bear = Object.values(STANCE).map(always), tips = (["tip-left", "tip-right", "uneven-left", "uneven-right"] as const).map(always);
       this.tracks.push(base, head, eyes, face, ...bear, ...tips, ...moves, ...clips, ...poses, speak);
       this.people.set(id, {
-        who, dice, clips, poses, moves, speak, head, eyes, numbers, bear, tips, faces: new Map(), faceSeed: hashStr(id) % 97,
-        stance: { open: 0, low: 0, hard: 0, shy: 0, turn: 0, up: 0, tip: 0, ex: 0, ey: 0 },
+        who, dice, clips, poses, moves, speak, head, eyes, numbers, goal: { ...FACE_NUMBERS.neutral }, gulp: FAR, bear, tips, faces: new Map(), faceSeed: hashStr(id) % 97,
+        stance: { open: 0, low: 0, hard: 0, shy: 0, turn: 0, up: 0, tip: 0, sway: 0, ex: 0, ey: 0 },
         face: { name: "neutral", at: 0, peak: 0, until: 0, rest: 0, start: 0 }, on: who.eyesOn ?? null, aim: null,
         away: null, nextAway: dice.range(2, 4.5), gx: 0, gy: 0, speaks: [-1, -1],
         leg: dice.chance(0.5) ? 1 : -1, nextShift: dice.range(0.6, 4), back: 0, lastAct: "none", held: null, root: who.at ? [...who.at] as Vec3 : null,
@@ -214,8 +220,10 @@ export class TalkRig {
         p.nextAway = Math.max(p.nextAway, t + 1.2);
         const m = MIRROR[f.face];
         this.soon(t + p.dice.range(0.35, 0.6), () => this.setFace(p, m?.[0] ?? "focused", (m?.[1] ?? 0.3) * Math.min(1, f.amount + 0.35), this.t, long));
+        // he sees where it is going before the line is over: half of what he is about to feel, in his eyes and his brows
+        if (c.takes && c.takes.face !== "neutral") { const T = c.takes; this.soon(t + long * p.dice.range(0.5, 0.65), () => { this.setFace(p, T.face, T.amount * 0.5, this.t, long); p.nextAway = Math.max(p.nextAway, this.t + 1.6); }); }
         // he is heard: a small nod late in a longer line
-        if (long > 2.2 && !["angry", "shout", "sad", "crying"].includes(f.face) && p.dice.chance(0.55)) this.soon(t + long * p.dice.range(0.62, 0.8), () => this.pose(p, "nod", this.t, 1.3, { amount: 0.55 }));
+        if (long > 2.2 && !c.takes && !["angry", "shout", "sad", "crying"].includes(f.face) && p.dice.chance(0.55)) this.soon(t + long * p.dice.range(0.62, 0.8), () => this.pose(p, "nod", this.t, 1.3, { amount: 0.55 }));
         if (f.how === "shout" && p.dice.chance(0.6)) this.soon(t + 0.25, () => this.pose(p, "lean-back", this.t, 1.6, { amount: 0.45, in: 0.2, out: 0.8 }));
       });
       return;
@@ -227,6 +235,8 @@ export class TalkRig {
       if (f) {
         me.on = this.addressed(c.who);
         this.setFace(me, f.face, f.amount * 1.15, t, 2.4, true);
+        // strong news: the breath he takes is held for a moment, and let go
+        if (me.face.start > t) { this.pose(me, "bear-open", t, 1.2, { amount: 0.45, in: 0.18, out: 0.5 }); if (f.act !== "sigh" && f.act !== "laugh") this.soon(t + 1.05, () => this.pose(me, "sigh", this.t, 2.4, { amount: 0.6, in: 0.1, out: 0.4 })); }
         this.play(me, f, t, 1.9);
         if (f.act !== "look-away") me.nextAway = Math.max(me.nextAway, t + 1.6);
       }
@@ -261,7 +271,7 @@ export class TalkRig {
     this.people.forEach((p) => {
       [...p.clips, ...p.poses, ...p.moves].forEach((x, i) => { x.at = FAR * 2 + i; });
       p.speak.at = FAR * 2; p.head.amount = 0; p.eyes.amount = 0; [...p.bear, ...p.tips].forEach((x) => { x.amount = 0; });
-      p.faces.clear(); blendFace(p.numbers, p.faces);
+      p.faces.clear(); blendFace(p.numbers, p.faces); p.gulp = FAR;
     });
     this.parked = true;
   }
@@ -295,33 +305,43 @@ export class TalkRig {
       const goal = k === name ? want : 0, next = now + (goal - now) * ease(dt, goal > now ? 0.1 : starts ? 0.08 : 0.2);
       if (next < 0.004 && !goal) p.faces.delete(k); else p.faces.set(k, next);
     });
-    const n = blendFace(p.numbers, p.faces), since = t - f.at, talks = t < p.speaks[1];
+    const n = blendFace(p.goal, p.faces), since = t - f.at, talks = t < p.speaks[1];
     // an open mouth is a moment, not a mask: a laugh goes on and off, a gasp closes
     if (!talks && n.open > 0.3) n.open *= f.name === "laughing" && holds ? 0.62 + 0.38 * Math.abs(Math.sin(t * 8.2)) : 0.45 + 0.55 * Math.exp(-Math.max(0, since - 0.5) / 0.7);
     // brows are never still: a little drift, and up on the words that matter
     n.browUp += 0.1 * wander(t * 0.55, p.faceSeed) + (talks ? 0.5 * Math.pow(Math.max(0, wander(t * 1.5, p.faceSeed + 5)), 2) : 0);
     n.smile += 0.05 * wander(t * 0.4, p.faceSeed + 11);
+    // no real face is the same on both sides
+    n.browAsym += 0.16 * Math.sin(p.faceSeed) * Math.min(1, n.browUp + n.browAngry); n.smirk += 0.14 * Math.sin(p.faceSeed * 2.3) * Math.min(1.2, Math.abs(n.smile));
+    const g = (t - p.gulp) / 0.75;
+    n.swallow = g > 0 && g < 1 ? Math.sin(Math.PI * g) : 0;
+    if (g > 0 && g < 1) n.press = Math.max(n.press, 0.7 * n.swallow);
+    if (g >= 1) p.gulp = FAR;
+    // the parts of it arrive one after the other (FACE_PACE)
+    const N = p.numbers;
+    (Object.keys(n) as (keyof FaceNumbers)[]).forEach((k) => { N[k] += (n[k] - N[k]) * ease(dt, FACE_PACE[k]); });
   }
 
   /** The chest, the shoulders and the way he holds his head go with his face, a little behind it. */
   private standOn(p: Person, dt: number, see: RigEyes) {
-    const to: Stance = { open: 0, low: 0, hard: 0, shy: 0, turn: 0, up: 0, tip: 0, ex: 0, ey: 0 };
+    const to: Stance = { open: 0, low: 0, hard: 0, shy: 0, turn: 0, up: 0, tip: 0, sway: 0, ex: 0, ey: 0 };
     p.faces.forEach((w, name) => {
       const b = BEARING[name];
       if (!b) return;
-      for (const k of ["open", "low", "hard", "shy", "turn", "up", "tip"] as const) to[k] += (b[k] ?? 0) * w;
+      for (const k of ["open", "low", "hard", "shy", "turn", "up", "tip", "sway"] as const) to[k] += (b[k] ?? 0) * w;
       // his eyes stay on whoever he looks at while the head goes off him, unless the feeling takes them too
       to.ex += (b.eyes ? b.eyes[0] : -(b.turn ?? 0) / 0.45) * w; to.ey += (b.eyes ? b.eyes[1] : -(b.up ?? 0) / 0.3) * w;
     });
     // which side of him the camera is on: his left (+1) or his right
     const sl = see.partAt(p.who.id, "shoulder.L"), sr = see.partAt(p.who.id, "shoulder.R");
     const side = this.lens && sl && sr && (this.lens[0] - (sl[0] + sr[0]) / 2) * (sl[0] - sr[0]) + (this.lens[2] - (sl[2] + sr[2]) / 2) * (sl[2] - sr[2]) < 0 ? -1 : 1;
-    to.turn *= side; to.tip *= side; to.ex *= side;
+    to.turn *= side; to.tip *= side; to.sway *= side; to.ex *= side;
     const S = p.stance;
     (Object.keys(S) as (keyof Stance)[]).forEach((k) => { S[k] += (to[k] - S[k]) * ease(dt, k === "ex" || k === "ey" ? 0.08 : Math.abs(to[k]) > Math.abs(S[k]) ? 0.17 : 0.4); });
     const free = p.who.seated ? 0.6 : 1;
     (Object.keys(STANCE) as (keyof typeof STANCE)[]).forEach((k, i) => { p.bear[i].amount = S[k] * free; });
     p.tips[0].amount = Math.max(0, S.tip); p.tips[1].amount = Math.max(0, -S.tip);
+    p.tips[2].amount = Math.max(0, S.sway); p.tips[3].amount = Math.max(0, -S.sway);
   }
 
   private eyesOn(p: Person, t: number, dt: number, eyes: Map<string, Vec3>, see: RigEyes) {
@@ -397,15 +417,16 @@ export class TalkRig {
 
   private setFace(p: Person, name: FaceName, amount: number, t: number, hold: number, news = false) {
     // on a phone a face is about 3 cm high: what the story calls 0.5 has to be seen
-    const peak = name === "neutral" ? 0 : name === "talking" ? 1 : Math.min(1, 0.42 + amount * 0.7);
+    const peak = name === "neutral" ? 0 : name === "talking" ? 1 : Math.min(1, 0.14 + Math.pow(amount, 1.25) * 1.06);
     const start = news && amount >= 0.55 && STARTLES.has(name) ? 0.3 : 0;
     p.face = { name, at: t + start, peak, until: t + start + hold, rest: peak * (SETTLES[name] ? 0.6 : 0.45), start: t + start };
+    if (GULPS.has(name) && peak > 0.55) p.gulp = t + start + p.dice.range(0.9, 1.5);
   }
 
   private lookAway(p: Person, t: number, secs: number, head: number) {
     const side = p.dice.chance(0.5) ? 1 : -1;
     // thinking goes up or aside, feeling goes down
-    const low = ["sad", "crying", "disappointed", "tense", "worried"].includes(p.face.name);
+    const low = ["sad", "crying", "disappointed", "tense", "worried", "hurt", "embarrassed"].includes(p.face.name);
     p.away = { from: t, to: t + secs, x: side * p.dice.range(0.55, 0.95), y: low ? -p.dice.range(0.5, 0.9) : p.dice.range(-0.35, 0.35), head };
   }
 
@@ -433,7 +454,7 @@ export class TalkRig {
     if (name === "lean-back" && f.amount >= 0.45) this.step(p, t, -1);
     if (name === "lean-in" && p.back) this.step(p, t, 1);
     // the body's own clip: talking with the arms, or quiet on his idle while a hold does the hands
-    const quiet = f.how === "quiet" || ["sad", "crying", "disappointed"].includes(f.face);
+    const quiet = f.how === "quiet" || ["sad", "crying", "disappointed", "hurt", "embarrassed"].includes(f.face);
     const calm = !talking || usesHands || quiet || !!p.held;
     const rest = p.who.rest ?? (p.who.seated ? "sit-listen" : "idle");
     const talk = p.who.talk ?? (p.who.seated ? ["sit-talk"] : ["talk", "idle-talk"]);

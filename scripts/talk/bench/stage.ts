@@ -7,6 +7,7 @@ import { ACTS, FACES, feelingOf, reactionTo, type ActName, type FaceName } from 
 import { headAt, headOnScreen, project } from "@/lib/star/life/talkHeads";
 import type { LiveTalk } from "@/lib/star/life/talkLive";
 import type { ShotWish } from "@/lib/star/life/talkCamera";
+import { castMember } from "@/lib/star/storyMode/cast";
 import { sampleCareer } from "@/app/star-talk3d-dev/sample";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -38,15 +39,26 @@ W.__stage = {
     live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: reactionTo({ ...h, seed: 1 }) }, t);
     live!.want({ size: on, who: him }); go(after);
   },
+  /** He hears it, as it happens in a talk: `begin`, then `go` from frame to frame. */
+  begin(what: string, on: ShotWish["size"]) {
+    const h = HEARS[what], him = ids.find((i) => i !== "you")!, takes = reactionTo({ ...h, seed: 1 });
+    live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: { face: "neutral", amount: 0.6, act: "none" } }, t);
+    live!.want({ size: on, who: him }); go(3);
+    live!.rig.cue({ n: ++n, kind: "say", who: "you", text: h.text, seconds: 1.9, feel: feelingOf({ text: h.text, tone: h.tone, seed: 1 }), takes, first: true }, t);
+    W.__stageAfter = () => live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: takes }, t);
+    live!.want({ size: on, who: him });
+  },
   /** One face, as it is worn in a talk. */
   face(name: FaceName, on: ShotWish["size"], who?: string) {
     const him = who ?? ids.find((i) => i !== "you")!;
     live!.rig.cue({ n: ++n, kind: "react", who: him, text: "", seconds: 1, feel: { face: name, amount: 0.8, act: "none", how: "say" } }, t);
     live!.want({ size: on, who: him }); go(1.3);
   },
-  async open(o: { set: LocationId; mood?: MoodId; who?: string; skin?: string; light?: "soft" | "hard"; still?: boolean }) {
+  async open(o: { set: LocationId; mood?: MoodId; who?: string; skin?: string; light?: "soft" | "hard"; still?: boolean; as?: string }) {
     d?.dispose(); d = null;
     const t0 = performance.now(), talk = talk3dIn(sampleCareer(o.skin as never), o.who ?? "mgr", { location: o.set, mood: o.mood ?? LOCATIONS[o.set].mood });
+    // (--as=vic: one of the story mode's people in his place)
+    if (o.as) { const m = talk.script.cast.find((c) => c.id !== "you")!, w = castMember(o.as, { id: "bench", chapter: 3, place: "office" }); m.look = w.look; m.role = w.role; talk.people.forEach((p) => { if (p.id === m.id) p.jacket = false; }); }
     const made = liveTalk(talk, { still: o.still });
     live = made.live; ids = talk.script.cast.map((m) => m.id);
     d = await createDirector(el, made.script, { career: talk.career, camera: "old", light: o.light ?? "soft", youWear: (talk as any).wear });
@@ -99,7 +111,8 @@ W.__stage = {
   async tune(patch: Record<string, unknown>) {
     const m = (await import("@/lib/star/cutscene/presets/talkLight").catch(() => null)) as any;
     if (!m) return false;
-    for (const [k, v] of Object.entries(patch)) { const path = k.split("."); let o = m.TALK_LIGHT; for (const p of path.slice(0, -1)) o = o[p]; o[path[path.length - 1]] = v; }
+    const skin = (await import("@/lib/star/cutscene/presets/talkSkin")) as any;
+    for (const [k, v] of Object.entries(patch)) { const path = k.replace(/^skin\./, "").split("."); let o = k.startsWith("skin.") ? skin.TALK_SKIN : m.TALK_LIGHT; for (const p of path.slice(0, -1)) o = o[p]; o[path[path.length - 1]] = v; }
     // (the key and the meter are read every frame; colours and the picture's finish need the place built again)
     if (Object.keys(patch).some((k) => /^(white|post)/.test(k))) { d!.setEdit({ mood: "spotlight" } as never); d!.setEdit(null as never); }
     return true;
