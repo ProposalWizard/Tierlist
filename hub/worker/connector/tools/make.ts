@@ -13,7 +13,7 @@ import { readTags } from "../../../shared/words";
 import { BRIEF, called, dots, either, line, n, oops, otherDay, part, parts, places, quote, quoteLines, sameName, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, rowLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo, theWord } from "./pick";
-import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
+import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, toSay, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 /** The words that go with a post, the way a chat gives them. */
@@ -69,7 +69,13 @@ function videoAway(d: Desk, v: Pick<T.Video, "id" | "kind" | "code" | "title">):
     const on = d.ask("posts.list", { videoId: v.id, states: ["approved", "sending"], limit: 20 }); if (!(e instanceof Oops) || !on.length) throw e;
     throw oops("no", `${e.message} ${d.may("post.cancel") ? `If the person wants that too: change_post with post ${either(on.map((p) => p.id))} and cancel, then put the video away.` : `${d.hands} can do that here: ${d.url(`video/${v.id}?tab=post`)}`}`);
   }
-  const open = d.ask("posts.list", { videoId: v.id, states: ["draft"], limit: 20 }); return awayWords(`${called(v, 120)}, ${v.id}`, open.length > 0 && `Its ${open.length === 1 ? "post" : `${open.length} posts`}${open.length === 1 && open[0]!.at ? ` for ${d.mid(open[0]!.at)}` : ""} without a yes ${open.length === 1 ? "is" : "are"} hidden with it and can't go out.` || null, `save_video with video "${v.kind} ${v.code}"`, d.url(`video/${v.id}`));
+  const open = d.ask("posts.list", { videoId: v.id, states: ["draft"], limit: 20 }), posts = open.length > 0 && `Its ${open.length === 1 ? "post" : `${open.length} posts`}${open.length === 1 && open[0]!.at ? ` for ${d.mid(open[0]!.at)}` : ""} without a yes ${open.length === 1 ? "is" : "are"} hidden with it and can't go out.`; return awayWords(`${called(v, 120)}, ${v.id}`, [posts, jobsOn(d, v.id)].filter(Boolean).join("\n") || null, `save_video with video "${v.kind} ${v.code}"`, d.url(`video/${v.id}`));
+}
+
+/** The jobs that still wait on a video that was just put away. Without this, the next Claude writes a script nobody wants any more. */
+function jobsOn(d: Desk, videoId: string): string | null {
+  const l = jobsInOrder(d, d.ask("asks.list", { open: true, videoId, limit: 20 })), one = l.length === 1; if (!l.length) return null;
+  return `${one ? "A job still waits" : `${l.length} jobs still wait`} on it: ${l.slice(0, 5).map((q) => { const f = jobFor(d, q); return `${q.id} ${quote(q.text || ASK_NAMES[q.kind], 100)}${f ? ` for ${f}` : ""}${q.state === "taken" ? ` (${line(q.takenBy, 40)} is on it)` : ""}`; }).join(", ")}${l.length > 5 ? " and more" : ""}.${d.may("ask.done") ? ` ${one ? "End it" : "End them"} with jobs done, or leave ${one ? "it" : "them"}.` : ""}`;
 }
 
 /* ---------------------------------------------------------------- writing */
@@ -105,7 +111,7 @@ export const write = tool({
     if (a.to === "page" && !was && !a.new) { const same = onlyOne(d, "page", a.title!, v, body); if (same) return same; }
     if (a.text !== undefined && was?.body.trim() && a.rev === undefined && was.body.trim() !== a.text.trim()) throw oops("clash", `There is a text there already (rev ${was.rev}, last changed by ${d.by({ by: was.changedBy, via: was.changedVia, label: was.changedLabel })} ${d.ago(was.changedAt)}). Open it first, then send the new text with its rev, or change a part with swap.`);
     let x = d.ask("doc.save", { ...(was ? { id: was.id } : {}), ...(!was && v ? { videoId: v.id, kind: a.to } : !was ? { kind: "page" } : {}), ...(a.title?.trim() && (was?.kind ?? a.to) === "page" ? { title: a.title } : {}), ...(body !== undefined ? { body } : {}), ...(was && body !== undefined ? { rev: a.text !== undefined ? a.rev! : was.rev } : {}) }); if (was && v && x.kind === "page" && x.videoId !== v.id) x = d.ask("doc.belong", { id: x.id, videoId: v.id });
-    const of = x.videoId ? (v?.id === x.videoId ? v : d.ask("video.find", { q: x.videoId }).video) : null, where = x.kind === "script" && of ? d.url(`video/${of.id}?tab=script`) : d.url(`page/${x.id}`); return `${was ? "Saved" : "Made"} ${x.kind === "script" ? `the script of ${of ? called(of) : "the video"}` : `page ${x.id} ${quote(x.title, 100)}${of ? ` for ${called(of)}` : ""}`}: ${n(x.body.length, "letter")}, rev ${x.rev}. ${where}${x.archivedAt ? "\nIt is put away, so nobody sees it. away false brings it back." : ""}`;
+    const of = x.videoId ? (v?.id === x.videoId ? v : d.ask("video.find", { q: x.videoId }).video) : null, where = x.kind === "script" && of ? d.url(`video/${of.id}?tab=script`) : d.url(`page/${x.id}`); return `${was ? "Saved" : "Made"} ${x.kind === "script" ? `the script of ${of ? called(of) : "the video"}` : `page ${x.id} ${quote(x.title, 100)}${of ? ` for ${called(of)}` : ""}`}: ${[n(x.body.length, "letter"), toSay(x, of)].filter(Boolean).join(", ")}, rev ${x.rev}. ${where}${x.archivedAt ? "\nIt is put away, so nobody sees it. away false brings it back." : ""}`;
   },
 });
 /**
@@ -235,18 +241,25 @@ export const savePartner = tool({
 
 /* ---------------------------------------------------------------- jobs */
 const JOBS = Object.keys(ASK_NAMES) as T.Ask["kind"][];
+/** Takes a job. For a finished one it says how to open it again. */
+const takeJob = (d: Desk, id: string): T.Ask => { try { return d.ask("ask.take", { id }); } catch (e) { throw e instanceof Oops && /already finished/.test(e.message) ? oops(e.code, `${e.message} reopen opens it again.`) : e; } };
 export const jobs = tool({
-  name: "jobs", title: "Jobs for Claude", uses: ["ask.create", "ask.take", "ask.done"],
-  about: "Jobs left for a Claude: \"write the script for 047\", \"ask Mikey's Claude for a part two\". Empty: the open ones. With text: leaves one. take it before you start, so two chats don't do the same; done with a short answer ends it.",
-  args: z.strictObject({ do: z.enum(["list", "add", "take", "done", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("What you want done, or the answer"), for: z.string().optional().describe("Whose Claude, or a bot. Left out: any"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
+  name: "jobs", title: "Jobs for Claude", uses: ["ask.create", "ask.take", "ask.done", "ask.open"],
+  about: "Jobs left for a Claude: \"write the script for 047\", \"ask Mikey's Claude for a part two\". Empty: the open ones. With text: leaves one. take it before you start, so two chats don't do the same; done with a short answer ends it, reopen opens it again.",
+  args: z.strictObject({ do: z.enum(["list", "add", "take", "done", "reopen", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("What you want done, or the answer"), for: z.string().optional().describe("Whose Claude, or a bot. Left out: any"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
   run: (d, a) => {
     const id = a.id?.trim(), text = a.text?.trim(), to = a.for?.trim(), whom = to && /^(me|myself|you)$/i.test(to) ? (d.own ? d.who.personId : d.who.label ?? d.who.personId) : to;
-    if (a.do === "take" || a.do === "done") { if (!id) throw oops("bad", "Nothing was saved. Say which job, by its id."); const q = a.do === "take" ? d.ask("ask.take", { id }) : d.ask("ask.done", { id, answer: text ?? "" }), f = jobFor(d, q); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees ${text ? "your answer" : "that it is finished"}.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${f && f !== "you" ? `\nIt was left for ${f}, so tell the person if they didn't ask you to do it.` : ""}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }
+    if (a.do === "take" || a.do === "done") { if (!id) throw oops("bad", "Nothing was saved. Say which job, by its id."); const q = a.do === "take" ? takeJob(d, id) : d.ask("ask.done", { id, answer: text ?? "" }), f = jobFor(d, q); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees ${text ? "your answer" : "that it is finished"}.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${f && f !== "you" ? `\nIt was left for ${f}, so tell the person if they didn't ask you to do it.` : ""}${q.answer ? `\nIt was done before and opened again. The answer last time: ${quote(q.answer, 2000)}` : ""}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }
     if (id && !a.do) { const q = d.ask("asks.list", { limit: 200 }).find((x) => x.id === id); if (!q) throw oops("gone", `There is no job ${quote(id, 20)}.`); if (text) throw oops("bad", `Nothing was saved. Say what to do with ${q.id}: take before you start on it, or done with ${quote(text, 60)} as its answer.`); return jobFull(d, q); }
-    const v = a.video ? theVideo(d, a.video) : null;
+    const v = a.video ? theVideo(d, a.video) : null, forWhom = (q: T.Ask) => { const f = jobFor(d, q); return { f, who: !f ? "whichever Claude looks next" : f === "you" ? "yourself" : q.forId ? `${f}'s Claude` : f, told: f && f !== "you" ? ` ${f} sees it first in today and in jobs. Nobody gets a message about it.` : "" }; };
+    if (a.do === "reopen") {
+      const over = id ? [] : d.ask("asks.list", { limit: 200, ...(v ? { videoId: v.id } : {}) }).filter((q) => (q.state === "done" || q.state === "dropped") && (!a.kind || q.kind === a.kind)).sort((x, y) => (y.doneAt ?? 0) - (x.doneAt ?? 0)), at = id || (v && over.length === 1 ? over[0]!.id : null);
+      if (!at) return part("Nothing was changed. Say which one, by its id. Finished last:", over.slice(0, 6).map((q) => jobLine(d, q, 200))) ?? `Nothing was changed: there is no finished job${v ? ` on ${called(v)}` : ""}${a.kind ? " of that kind" : ""}.`;
+      const q = d.ask("ask.open", { id: at, ...(text ? { text } : {}) }), { who, told } = forWhom(q); return `Open again for ${who}: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${q.videoId ? `, ${called(v ?? d.ask("video.find", { q: q.videoId }).video!)}` : ""}.${told}`;
+    }
     if (a.do === "add" || a.do === "leave" || (!a.do && text)) {
-      if (!text && !a.kind) throw oops("bad", "Nothing was saved. Say in text what you want done."); const q = d.ask("ask.create", { kind: a.kind ?? "other", text: text ?? "", ...(v ? { videoId: v.id } : {}), ...(a.example ? { swipeId: a.example.trim() } : {}), ...(whom ? { for: whom } : {}) }), f = jobFor(d, q), who = !f ? "whichever Claude looks next" : f === "you" ? "yourself" : q.forId ? `${f}'s Claude` : f;
-      return `${d.now - q.at > 1000 ? `That job was there already, so nothing was doubled. It is for ${who}` : `Left for ${who}`}: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${v ? `, ${called(v)}` : ""}.${q.state === "taken" ? ` ${line(q.takenBy, 40)} is on it already.` : f && f !== "you" ? ` ${f} sees it first in today and in jobs. Nobody gets a message about it.` : ""}`;
+      if (!text && !a.kind) throw oops("bad", "Nothing was saved. Say in text what you want done."); const q = d.ask("ask.create", { kind: a.kind ?? "other", text: text ?? "", ...(v ? { videoId: v.id } : {}), ...(a.example ? { swipeId: a.example.trim() } : {}), ...(whom ? { for: whom } : {}) }), { who, told } = forWhom(q);
+      return `${d.now - q.at > 1000 ? `That job was there already, so nothing was doubled. It is for ${who}` : `Left for ${who}`}: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${v ? `, ${called(v)}` : ""}.${q.state === "taken" ? ` ${line(q.takenBy, 40)} is on it already.` : told}`;
     }
     const mine = whom === d.who.personId || whom === d.who.label, all = jobsInOrder(d, d.ask("asks.list", { open: true, limit: 200, ...(v ? { videoId: v.id } : {}), ...(whom && !mine ? { for: whom } : {}) })), open = all.filter((q) => (!a.kind || q.kind === a.kind) && (!a.example || q.swipeId === a.example.trim()) && (!mine || jobFor(d, q) === "you"));
     return part(`Jobs waiting (${open.length}):`, open.map((q) => jobLine(d, q)), 40) ?? `No jobs are waiting${to ? ` for ${mine ? "you" : quote(to, 40)}` : ""}${v ? ` on ${called(v)}` : ""}${a.kind && all.length ? " of that kind" : ""}.`;

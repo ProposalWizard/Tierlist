@@ -111,7 +111,7 @@ export interface VideoCard extends Video {
   poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null } | null;
   /** The newest approved version. This is what "the latest video" means. */
   approved: { id: string; n: number } | null;
-  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
+  versions: number; openNotes: number; hasScript: boolean; /** At least one account has words of its own for it. */ ownWords?: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
   /** When it last went out somewhere. */ outAt: number | null;
   /** What somebody said they are doing on it right now. Gone after a day, or as soon as a post of it is made or a new version comes in. */ working?: Doing | null;
 }

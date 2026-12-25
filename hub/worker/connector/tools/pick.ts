@@ -2,7 +2,7 @@
 import type { ArgsOf } from "../../core/areas";
 import { PLATFORM, type Kind, type Platform } from "../../../shared/lists";
 import { takes } from "../../../shared/post";
-import { addDays, clockOf, dayOf, daysBetween, isDay, momentOf, weekday, weekStart } from "../../../shared/time";
+import { addDays, clockOf, dayOf, daysBetween, isDay, momentOf, monthStart, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { called, either, line, list, oops, part, place, quote, tidy, videoLine, type Desk } from "./kit";
 
@@ -35,10 +35,19 @@ export function readTime(s: string): string {
   }
   throw oops("bad", `${quote(s, 40)} is not a time the hub can read. Use a time like 18:00 or 9pm.`);
 }
-/** "last week", "this month", "monday", "2026-12-01" as days that have been: the first and the last of them. */
+const MANY = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+/**
+ * Some days in a row, the way people say them: "next week", "last 7 days", "the next two weeks", "this weekend", "this month". A week starts on a Monday, and the last or the next 7 days
+ * have today in them. Null: that is not what it says, so it is one day.
+ */
+export function readDays(d: Desk, s: string): { from: string; to: string } | null {
+  const x = tidy(s).toLowerCase().replace(/^((in|over|for|on) )?(the )?/, ""), t = d.today, m = /^(?:(this|last|next|coming) )?(week|weekend|month)$/.exec(x), k = /^(last|past|next|coming) (\d{1,3}|[a-z]{3,5}) (day|week)s?$/.exec(x), move = m?.[1] === "last" ? -1 : m?.[1] === "next" ? 1 : 0;
+  if (k) { const word = MANY.indexOf(k[2]!), many = (word >= 0 ? word : Number(k[2])) * (k[3] === "week" ? 7 : 1); return !many ? null : k[1] === "last" || k[1] === "past" ? { from: addDays(t, 1 - many), to: t } : { from: t, to: addDays(t, many - 1) }; }
+  if (m?.[2] === "month") { const first = monthStart(addDays(`${t.slice(0, 7)}-15`, move * 30)); return { from: first, to: addDays(monthStart(addDays(first, 32)), -1) }; } if (!m) return null; const mon = addDays(weekStart(t), move * 7); return { from: m[2] === "week" ? mon : addDays(mon, 5), to: addDays(mon, 6) };
+}
+/** The same for days that have been, up to today: "last week", "this month", "monday", "2026-12-01". */
 export function readSpan(d: Desk, s: string): { from: string; to: string } {
-  const m = /^(this|last) (week|month)$/i.exec(tidy(s)), t = d.today; if (!m) { const day = readDay(d, s, true); return { from: day, to: day }; } const last = m[1]!.toLowerCase() === "last";
-  if (m[2]!.toLowerCase() === "week") { const from = addDays(weekStart(t), last ? -7 : 0); return { from, to: last ? addDays(from, 6) : t }; } const first = `${t.slice(0, 7)}-01`; if (!last) return { from: first, to: t }; const to = addDays(first, -1); return { from: `${to.slice(0, 7)}-01`, to };
+  const x = readDays(d, s); if (!x) { const day = readDay(d, s, true); return { from: day, to: day }; } if (x.from > d.today) throw oops("bad", `${quote(s, 40)} hasn't happened yet.`); return { from: x.from, to: x.to > d.today ? d.today : x.to };
 }
 type When = Pick<ArgsOf<"post.move">, "at" | "day" | "time" | "now">;
 /** The day and the time something has already: a post's own, else what its video is planned for. */

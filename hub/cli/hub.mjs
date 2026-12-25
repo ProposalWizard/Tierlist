@@ -314,7 +314,7 @@ async function sendPictures(pairs) {
 }
 async function sendAll(o, pairs) {
   const all = pairs.every(({ f }) => PICTURE.test(f.path)) ? [await sendPictures(pairs)] : []; if (!all.length) for (const p of pairs) all.push(await sendFilm(p));
-  if (o.json) asJson(all.length === 1 ? all[0].r : all.map((x) => x.r)); else for (const { r } of all) say(r.says); for (const { extra } of all) if (extra) tell(extra); return all[0].r;
+  if (o.json) asJson(all.length === 1 ? all[0].r : all.map((x) => x.r)); else for (const { r } of all) say(r.long ? `${r.says} ${r.long}` : r.says); for (const { extra } of all) if (extra) tell(extra); return all[0].r;
 }
 
 /* ------------------------------------------------ keys */
