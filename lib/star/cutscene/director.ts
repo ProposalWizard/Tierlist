@@ -17,7 +17,7 @@
 import type { MoodId, ShotSpec, CameraTrack, CareerContext, CutsceneActor, CutsceneScript, FxTrack, LightTrack, PoseTrack, PropTrack, ReachTrack, Target, TraceTrack, Vec3, HandTrack, LookTrack, FaceTrack, SpeakTrack } from "./types";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
 import { governScene } from "../three3d/governThree";
-import { acquireRenderer } from "../three3d/perf";
+import { acquireRenderer, flushReleased } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
 import { people3dLook } from "../look3d";
 import { createStyleKit, type StyleKit } from "../style3d/kit";
@@ -111,6 +111,14 @@ export interface Director {
   openTo(from: Vec3, dir: Vec3): number;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
+  /**
+   * SET ASIDE, NOT THROWN AWAY (25 Dec 2026: a story place was built from nothing again after every match). rest()
+   * leaves the screen and lets the graphics memory go, but keeps the place, its people and their shaders; wake() puts
+   * it back and is ready to draw (frameSeek) when it resolves. False: it cannot come back (the graphics were lost
+   * meanwhile, or it has its own canvas): dispose it and build it again.
+   */
+  rest(): void;
+  wake(): Promise<boolean>;
   dispose(): void;
 }
 
@@ -194,7 +202,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const C: Compiled = compileScript(script, career, script.source?.event);
   const club = career?.club ?? DEFAULT_CLUB;
 
-  const { renderer, release } = o.ownRenderer || o.cutout ? ownRenderer(T, container, prof, !!o.cutout) : acquireRenderer(T, container, prof);
+  const shares = !(o.ownRenderer || o.cutout);
+  let hold: { renderer: any; release: (root?: any, keep?: Set<unknown>) => void } = shares ? acquireRenderer(T, container, prof) : ownRenderer(T, container, prof, !!o.cutout);
+  const renderer = hold.renderer;
   const scene = new T.Scene();
   const root = new T.Group();
   scene.add(root);
@@ -1266,7 +1276,8 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     }
   };
   resize();
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+  let resting = false, over = false; // (set aside: rest() below. Somebody else has the picture then: its size is theirs.)
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!resting) resize(); }) : null;
   ro?.observe(container);
 
   const duration = script.duration;
@@ -1323,7 +1334,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   // the governor (three3d/governor.ts): slow for 2.5 s → one rung down; the people keep their shadows in a cut scene
   const castLights: any[] = [];
   scene.traverse((x: any) => { if (x.isDirectionalLight && x.castShadow) castLights.push(x); });
-  const governed = governScene(T, { name: "cut scene", start: tier, renderer, scene, camera, lights: castLights, basePR: renderer.getPixelRatio(), litePeopleCast: true });
+  const govern = () => governScene(T, { name: "cut scene", start: tier, renderer, scene, camera, lights: castLights, basePR: renderer.getPixelRatio(), litePeopleCast: true });
+  let governed = govern();
+  const RENDER_AS = { on: renderer.shadowMap.enabled, type: renderer.shadowMap.type };
   let nFrame = 0;
   renderer.setAnimationLoop(frame);
 
@@ -1364,20 +1377,48 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       if (moodChanged) restyle();
     },
     frameSeek(s, now) {
+      if (resting) return;
       renderer.setAnimationLoop(null); held = clamp(s, 0, duration);
       if (now !== undefined) { governed.frame(now); if ((nFrame++ % 30) === 0) governed.refreshPeople(); }
       draw(held);
     },
-    dispose() {
-      ro?.disconnect();
-      renderer.setAnimationLoop(null);
+    rest() {
+      if (resting || over || !shares) return;
+      resting = true;
       governed.dispose();
+      kit.setActive(false);
+      // (the shaders stay: small, and slow to build)
+      const keep = new Set<unknown>();
+      scene.traverse((x: any) => { for (const m of Array.isArray(x.material) ? x.material : x.material ? [x.material] : []) keep.add(m); });
+      hold.release(scene, keep);
+    },
+    async wake() {
+      if (!resting) return !over;
+      if (over || !shares) return false;
+      flushReleased(); // (gone already, or now: never a few seconds into the scene)
+      const again = acquireRenderer(T, container, prof);
+      if (again.renderer !== renderer) { again.release(); return false; }
+      hold = again;
+      renderer.shadowMap.enabled = RENDER_AS.on; renderer.shadowMap.type = RENDER_AS.type;
+      kit.setActive(true);
+      resize();
+      await kit.compile(scene, camera).catch(() => {});
+      if (over) return false;
+      governed = govern();
+      resting = false; last = performance.now();
+      return true;
+    },
+    dispose() {
+      if (over) return;
+      over = true;
+      ro?.disconnect();
+      if (!resting) { renderer.setAnimationLoop(null); governed.dispose(); }
       fx.dispose(); people.dispose();
       blobGeo.dispose(); blobMat.dispose(); blobTex.dispose();
       for (const p of Array.from(props.values())) p.dispose();
       set.dispose(); kit.dispose(); talk?.dispose();
       if (propKey) void import("./carProp").then((m) => m.dropCarParts(propKey));
-      release(root);
+      hold.release(root);
       const w = window as any;
       if (w.__frameStep?.owner === api) delete w.__frameStep;
     },

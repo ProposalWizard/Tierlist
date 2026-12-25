@@ -7,6 +7,7 @@
  *   node scripts/perf3d/opening.mjs --base=http://localhost:3129 --scene=rec-half [--net=4g|wifi|none] [--rate=1] [--draw=0]
  *
  * --again: then the match takes the screen for 8 s and the same place is built again (a story place only).
+ * --rest: the place is set aside for 8 s and woken (director rest and wake). --pics=PATH with --draw=1: its picture before and after.
  * --part=people: what the processor did in that part, by function (needs a build with names or short code to read).
  * --net: a phone's line (4g = 12 Mbit/s, 60 ms away). --rate: a slower processor. --draw=0 passes over the drawing
  * itself, which this machine does without a graphics chip (a phone does not).
@@ -31,7 +32,16 @@ await p.goto(base + url, { waitUntil: "commit", timeout: 90000 });
 await p.waitForFunction(() => window.__gl.firstBig !== null && performance.getEntriesByName("place:asked").length, null, { timeout: 150000, polling: 100 });
 await p.waitForTimeout(300);
 const one = await cdp.send("Profiler.stop"), pr = one.profile;
-let again = null;
+let again = null, rested = null;
+if (process.argv.includes("--rest")) rested = await p.evaluate(async () => {
+  const s = window.__story.stage, d = s.on.dir, g = window.__gl, m = (x) => +(x / 1048576).toFixed(1), mem = () => ({ pictures: m(g.tex), shapes: m(g.buf), shaders: g.progs });
+  s.pause(true); d.frameSeek(1, performance.now()); const was = d && window.__cutsceneDebug.renderer.domElement.toDataURL("image/jpeg", 0.9), on = mem();
+  d.rest(); await new Promise((r) => setTimeout(r, 8000)); const away = mem(), n = g.progs, t = performance.now();
+  const ok = await d.wake(), ready = performance.now(); d.frameSeek(1, performance.now()); const end = performance.now();
+  window.__pics = [was, window.__cutsceneDebug.renderer.domElement.toDataURL("image/jpeg", 0.9)];
+  return { ok, on, away, back: mem(), newShaders: g.progs - n, wakeMs: Math.round(ready - t), firstPictureMs: Math.round(end - ready) };
+});
+if (rested && flag("pics", "")) { const fs = await import("node:fs"); (await p.evaluate(() => window.__pics)).forEach((x, i) => fs.writeFileSync(`${flag("pics", "")}-${i ? "after" : "before"}.jpg`, Buffer.from(x.split(",")[1], "base64"))); }
 if (process.argv.includes("--again")) {
   again = await p.evaluate(async () => {
     const s = window.__story.stage, g = window.__gl, m = (x) => +(x / 1048576).toFixed(1), was = { pictures: m(g.tex), shapes: m(g.buf), shaders: g.progs, heap: m(performance.memory?.usedJSHeapSize ?? 0) };
@@ -54,6 +64,7 @@ let at = 0; const rows = [];
 for (const [n, t] of [...first.filter(([, t]) => t <= got.first), ["first picture", got.first]]) { const files = got.files.filter(([, , e]) => e > at && e <= t); rows.push({ part: n, s: +((t - at) / 1000).toFixed(2), working: +(work(at, t) / 1000).toFixed(2), files: files.length, KB: Math.round(files.reduce((x, f) => x + f[3], 0) / 1024) }); at = t; }
 console.table(rows); console.log("tap to first picture", (got.first / 1000).toFixed(2), "s;", got.files.length, "files", Math.round(got.files.reduce((x, f) => x + f[3], 0) / 1024), "KB");
 if (process.argv.includes("--files")) console.log(got.files.sort((a, c) => c[3] - a[3]).slice(0, 25).map((f) => `${Math.round(f[3] / 1024)} KB ${f[0]} ${Math.round(f[1])}-${Math.round(f[2])}`).join("\n"));
+if (rested) console.log("\nSET ASIDE 8 s, then back:", JSON.stringify(rested));
 if (wantPart) {
   const k = first.findIndex(([n]) => n === wantPart), a = first[k - 1][1], z = first[k][1];
   const node = new Map(pr.nodes.map((n) => [n.id, n])), up = new Map(); for (const n of pr.nodes) for (const c of n.children ?? []) up.set(c, n.id);
