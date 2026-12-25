@@ -9,8 +9,8 @@ import { coverChanged } from "./posts";
 export const MAX_BYTES = 20 * 1024 ** 3;
 const kindOf = (type: string): T.FileRow["kind"] => (/^video\//.test(type) ? "video" : /^image\//.test(type) ? "image" : /^audio\//.test(type) ? "audio" : /pdf|text|document|sheet|json/.test(type) ? "doc" : "other");
 const TYPES: Record<string, string> = { mp4: "video/mp4", mov: "video/quicktime", webm: "video/webm", m4v: "video/mp4", mkv: "video/x-matroska", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", pdf: "application/pdf", srt: "text/plain", txt: "text/plain" };
-/** Files a browser could run as a page are stored, but only ever handed back as a download. */
-export const typeFor = (name: string, type: string) => { const t = (type || "").toLowerCase().split(";")[0]!.trim(); return t && t !== "application/octet-stream" ? t : (TYPES[/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? ""] ?? "application/octet-stream"); };
+/** Files a browser could run as a page are stored, but only ever handed back as a download. A type that isn't one would break every download, so then the name decides. */
+export const typeFor = (name: string, type: string) => { const t = (type || "").toLowerCase().split(";")[0]!.trim(); return /^[\w.+-]+\/[\w.+-]+$/.test(t) && t !== "application/octet-stream" ? t : (TYPES[/\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? ""] ?? "application/octet-stream"); };
 
 const zUse = z.discriminatedUnion("to", [
   z.object({ to: z.literal("version"), videoId: zId, note: z.string().max(1000).optional(), group: z.string().max(40).optional(), of: z.number().int().min(1).max(35).optional(), index: z.number().int().min(0).max(34).optional(), n: z.number().int().min(1).max(99).optional() }).strict(),
