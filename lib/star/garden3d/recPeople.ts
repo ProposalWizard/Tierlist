@@ -13,7 +13,7 @@ import { SPOTS } from "./recThings";
 import { layers, thinSkin } from "./recThin";
 
 export interface RecPeopleKit { /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
-export interface RecPeople { roots: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
+export interface RecPeople { roots: any[]; /** Somebody the garden put here itself (the team-mates on the bench): lighter from a distance too. */ lighten(root: any, hoodie: boolean, outline?: any): void; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
 
 /**
  * You, with the ball under your arm: it sits on the hip (it rides with the Hips bone, so it is there as you walk), the
@@ -69,10 +69,13 @@ function paper(P: PaintBag, B: { x: number; z: number; yaw: number }, kit: { shi
 export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
   const looks: { root: any; mesh: any; full: any; far: any }[] = [];
+  const lighten = (root: any, hoodie: boolean, outline?: any) => {
+    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.07 : 0.04) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+  };
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
     const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
     dressPerson3d(T, m, { skin, hair, kit: c.kit, number: null }); dressCloth(T, m, kind, who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
-    m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; const q = c.low ? null : layers(x.geometry), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.07 : 0.04) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root: m.root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    lighten(m.root, kind === "hoodie", m.outline);
     return m;
   };
   const local = (x: number, y: number, z: number, at: { x: number; z: number; yaw: number }) => new T.Vector3(at.x + x * Math.cos(at.yaw) + z * Math.sin(at.yaw), y, at.z - x * Math.sin(at.yaw) + z * Math.cos(at.yaw));
@@ -119,7 +122,7 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   poseSat(0); poseWash(0.6, 0);
   let on = [true, true];
   return {
-    roots: [sat.root, wash.root],
+    roots: [sat.root, wash.root], lighten,
     update(t, dt, seen) {
       on = [seen(sat.root.position.x, 0.9, sat.root.position.z, 1.2), seen(W.x, 1.1, W.z, 1.3)];
       sat.root.visible = on[0]; if (c.low) on[1] = false; wash.root.visible = on[1];

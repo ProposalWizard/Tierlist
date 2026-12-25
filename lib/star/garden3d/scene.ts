@@ -2119,7 +2119,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // material in the same group, so the garden draws in far fewer calls. The
   // picture is exactly the same.
   rec?.build(scene, newPerson ? { SK: SkeletonUtils.default ?? SkeletonUtils, charG, animG, outline: 0, you: personRef } : null);
-  rec?.join(shopG);
+  rec?.join(shopG); rec?.mates(mates);
   const frozen = dbg.has("nofreeze") ? { before: 0, after: 0 } : freezeStatic(THREE, mergeGeometries, scene, new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, dome, sunSprite, plants.group, ...mates.map((m) => m.root), ...(ext?.movers ?? []), ...(rec ? [rec.group] : [])]));
   // the soft patch under every person's feet (three3d/contactShadows.ts, audit fix 1, Dec 2026): you and the
   // team-mates; it follows the feet, so your old blob under the root is off (the sun streak below stays)

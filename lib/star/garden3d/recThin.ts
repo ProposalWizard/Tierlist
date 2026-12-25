@@ -40,10 +40,12 @@ export function thinSkin(T: any, mesh: any, cube: number, keep?: (i: number) => 
   o.setIndex(out); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o;
 }
 
-/** What of a man's clothes must stay as fine as it is (the hem over his belt, the trouser ends over his shoes: joined up, one came
- *  through the other), and what nobody can see (the top of his trousers, under the hoodie). For thinSkin's `keep` and `hidden`. */
-export function layers(g: any): { keep: (i: number) => boolean; hidden: (i: number) => boolean } | null {
+/** What of a man's clothes must stay as fine as it is, for thinSkin's `keep`: where one garment lies over another (joined up,
+ *  one came through the other). In a hoodie that is its hem and the trouser ends, and the top of his trousers, which nobody
+ *  can see, is left out (`hidden`). In anything else, a kit or a tee: every hem from the socks to the belt, nothing left out. */
+export function layers(g: any, hoodie: boolean): { keep: (i: number) => boolean; hidden?: (i: number) => boolean } | null {
   const R = g.attributes.aRest, G = g.attributes.aGarment; if (!R || !G) return null;
+  if (!hoodie) return { keep: (i) => { const y = R.getY(i); return y < 0.2 || (y > 0.38 && y < 0.68) || (y > 0.76 && y < 1.04); } };
   return {
     keep: (i) => { const y = R.getY(i), k = Math.round(G.getX(i)); return k === 0 ? y < 0.86 : k === 1 ? (y > 0.8 && y < 0.88) || y < 0.14 : false; },
     hidden: (i) => Math.round(G.getX(i)) === 1 && R.getY(i) > 0.88,
