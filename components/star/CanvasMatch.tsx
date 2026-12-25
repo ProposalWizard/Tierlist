@@ -86,7 +86,9 @@ import { playLateGoalCall, preloadLateGoalCalls } from "@/lib/star/lateCommentar
 import { finaliseMatch, liveRating, regressForMinutes, fairRating } from "@/lib/star/matchStats";
 import { goalZone, passGrade, missKind } from "@/lib/star/chanceRating";
 import { runStretch } from "@/lib/star/stretchRun";
-import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, type HookReason } from "@/lib/star/selection";
+import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLOOR, type HookReason } from "@/lib/star/selection";
+import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
+import SubBoard from "./SubBoard";
 import type { ChanceEntry, ChanceOutcome } from "@/lib/star/chanceLog";
 import { GOAL_LINES, ASSIST_LINES } from "@/lib/star/commentaryExtra";
 
@@ -1436,6 +1438,15 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /** The minute you came off. The rest of the match is played without you, so
    *  the clock runs on to ninety and this is what you were actually on for. */
   const hookedAtRef = useRef<number | null>(null);
+  /** M9: the match decides a stretch ahead that you come off. Until the
+   *  commentary gets there the bar falls from here as usual, and changing
+   *  your energy can still save you (takeBackHook). */
+  const hookAheadRef = useRef<{ energy: number; minute: number; perMin: number } | null>(null);
+  /** …the board that goes up when the commentary reaches the line `text`. */
+  const hookBoardRef = useRef<{ text: string; board: SubBoardInfo } | null>(null);
+  const [subBoard, setSubBoard] = useState<SubBoardInfo | null>(null);
+  const [youAreOff, setYouAreOff] = useState(false);
+  const tiredWarnedRef = useRef(false);
   const dutiesRef = useRef(duties);
   dutiesRef.current = duties;
   // Fixed for the whole match: every scenario is played in the same conditions,
@@ -1817,13 +1828,26 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       energyClockRef.current = Math.floor(minute / every) * every;
     }
     chargeEnergyTo(minute);
+    const ahead = hookAheadRef.current;
+    if (ahead && minute < (hookedAtRef.current ?? 0)) setLiveEnergy(clampEnergy(ahead.energy - (minute - ahead.minute) * ahead.perMin));
     matchMinuteRef.current = minute;
     setMatchMinute(minute);
+  };
+  /** Taken off later in this stretch, but the commentary is not there yet:
+   *  forget it (the stretch is about to be played again) and carry on. */
+  const takeBackHook = (): boolean => {
+    const a = hookAheadRef.current, now = matchMinuteRef.current;
+    if (!a || !stretchRef.current || phaseRef.current !== "feed" || now >= (hookedAtRef.current ?? 0)) return false;
+    energyRef.current = clampEnergy(a.energy - (now - a.minute) * a.perMin);
+    energyClockRef.current = now;
+    hookedRef.current = null; hookedAtRef.current = null; hookAheadRef.current = null; hookBoardRef.current = null;
+    return true;
   };
   /** v0.26: switch playstyle. Like the energy mode, it takes over from the
    *  next minute of the stretch already being read out. */
   const setPlaystyle = (ps: Playstyle) => {
     if (ps === playstyleRef.current) return;
+    takeBackHook();
     playstyleRef.current = ps;
     setPlaystyleState(ps);
     const stretch = stretchRef.current;
@@ -1834,6 +1858,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   };
   const setEnergyMode = (mode: EnergyMode) => {
     if (mode === energyModeRef.current) return;
+    takeBackHook();
     // Bank what the old mode cost up to now before the new rate applies.
     chargeEnergyTo(matchMinuteRef.current);
     energyModeRef.current = mode;
@@ -1850,11 +1875,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const KIB_HALF_TIME_RESTORE = KIB_CANS.find(c => c.id === "basic")?.restore ?? 65;
   const drinkHalfTimeKib = () => {
     const owned = (careerRef.current?.kibCans?.basic ?? 0) - kibUsedRef.current;
-    if (owned <= 0 || energyRef.current >= 100) return;
+    if (owned <= 0) return;
+    const again = takeBackHook();
+    if (energyRef.current >= 100) { if (again) startSimulation(true); return; }
     kibUsedRef.current += 1;
     setKibUsed(kibUsedRef.current);
     energyRef.current = clampEnergy(energyRef.current + KIB_HALF_TIME_RESTORE);
     setLiveEnergy(energyRef.current);
+    if (again) startSimulation(true);
   };
 
   /**
@@ -2558,6 +2586,25 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     }, dwellFor(next.tone, speed));
     return () => clearTimeout(t);
   }, [queue, pause, heldByScreen, speed, matchMinute]);
+
+  // ── Coming off (M9) ── The board goes up as its line is read out, and holds the match until you tap.
+  useEffect(() => {
+    const h = hookBoardRef.current;
+    if (!h || !log.some(l => l.text === h.text)) return;
+    hookBoardRef.current = null; hookAheadRef.current = null;
+    setYouAreOff(true);
+    setSubBoard(h.board);
+    setPause({ cta: "Watch the rest", onContinue: () => { setSubBoard(null); setPause(null); } });
+  }, [log]);
+  // …and one warning line first, when your energy drops to where it can happen.
+  const tiredFloor = subOnRef.current ? SUB_TIRED_FROM : HOOK_LEGS_FLOOR;
+  useEffect(() => {
+    if (liveEnergy >= tiredFloor + 15) tiredWarnedRef.current = false;
+    if (!matchMode || phase !== "feed" || farewell || youAreOff || neverHookedRef.current || tiredWarnedRef.current || liveEnergy >= tiredFloor || matchMinute <= 0) return;
+    if (matchMinute >= (hookedAtRef.current ?? Infinity)) return;
+    tiredWarnedRef.current = true;
+    setLog(l => [...l, logLine(tiredWarning(tiredFloor, energyModeRef.current), "warn", matchMinuteRef.current)]);
+  }, [liveEnergy, phase, matchMinute]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Other scores, revealed as the clock passes each goal (item 35) ──
   // Only clubs you have ticked get a commentary line and a card, and only
@@ -9272,7 +9319,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         : legsGone && plannedOff
         ? { hooked: true, reason: "rested" as HookReason, message: `${st.minute}' — a planned change. The manager wants a look at someone else; you come off.` }
         : legsGone
-        ? { hooked: true, reason: "legs" as HookReason, message: `Out on your feet at ${Math.round(liveEnergyAt(st.minute))}% energy — you are taken off.` }
+        ? { hooked: true, reason: "legs" as HookReason, message: `Out on your feet at ${Math.round(liveEnergyAt(st.minute))}% energy. You are taken off.` }
         : hookCheck({
           minute: st.minute,
           startMinute: enteredAtRef.current,
@@ -9287,9 +9334,23 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // liveEnergyAt stops counting the moment hookedRef is set, and the
         // commentary has not reached this minute yet (filmed: off "at 11%"
         // while the bar and the saved energy stayed on 21).
+        const nowMin = matchMinuteRef.current;
+        const ahead = { energy: liveEnergyAt(nowMin), minute: nowMin, perMin: energyPerMinute(energyModeRef.current, energyFactorRef.current) };
         chargeEnergyTo(st.minute);
         hookedRef.current = decision.reason;
         hookedAtRef.current = st.minute;
+        // The bar does not fall early, and the board waits for its line (M9). The farewell has its ovation instead.
+        if (!fw) {
+          hookAheadRef.current = ahead;
+          setLiveEnergy(ahead.energy);
+          const car = careerRef.current, yours = car?.squadNumber ?? 9;
+          hookBoardRef.current = { text: decision.message, board: {
+            minute: st.minute, yourNumber: yours, on: car && fixture ? replacementFor(car, fixture, yours) : null,
+            ...subWords({ reason: decision.reason!, planned: legsGone && plannedOff, energy: energyRef.current, mode: energyModeRef.current, factor: energyFactorRef.current,
+              startEnergy: subOnRef.current ? subFitnessRef.current : startEnergyRef.current, minutesToPlay: MATCH_DURATION - enteredAtRef.current,
+              rating: ratingSoFar(t, st.userScore, st.oppScore), lead: st.userScore - st.oppScore }),
+          } };
+        }
         events.push({ minute: st.minute, text: decision.message });
         if (fw) setOvation(st.minute);
         // The rest of the match is played without you, exactly as the hour
@@ -10228,6 +10289,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     flickStartRef.current = null;
     hookedRef.current = null;
     hookedAtRef.current = null;
+    hookAheadRef.current = null; hookBoardRef.current = null; tiredWarnedRef.current = false;
+    setSubBoard(null); setYouAreOff(false);
     chainRef.current = null;
     setStats({ shots: 0, goals: 0, passes: 0, passesCompleted: 0, chances: 0, assists: 0, misses: 0, lost: 0, dribbles: 0, goalsPen: 0, goalsTap: 0, goalsOut: 0, passesSafe: 0, passesAmb: 0, missesOn: 0, missesPen: 0, misses1v1: 0 });
     setFinalStats(null);
@@ -11689,11 +11752,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             stats={stats}
             speed={speed}
             onSpeed={cycleSpeed}
-            pause={pause}
+            pause={subBoard ? null : pause}
             energy={liveEnergy}
             energyMode={energyMode}
             // The farewell match has no energy: no energy panel, no cans.
             onEnergyMode={farewell ? undefined : setEnergyMode}
+            off={youAreOff}
             energyEnds={matchMinute >= (hookedAtRef.current ?? Infinity) ? undefined : extraTimeStageRef.current > 0
               ? energyForecasts(liveEnergy, matchMinute - ADDED, energyFactorRef.current, MATCH_DURATION + 30)
               : energyForecasts(liveEnergy, matchMinute, energyFactorRef.current, MATCH_DURATION)}
@@ -11708,14 +11772,21 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             onSkip={queue.length > 0 && !pause ? () => {
               // Never past the interval: stop there and show half time at 45.
               const split = halfTimeSplit(queue, halfTimeShownRef.current);
-              const now = split < 0 ? queue : queue.slice(0, split);
-              setLog(l => [...l, ...now]);
-              setQueue(split < 0 ? [] : queue.slice(split));
+              // …nor past the board that takes you off (M9).
+              const offLine = split < 0 && hookBoardRef.current ? queue.findIndex(l => l.text === hookBoardRef.current!.text) : -1;
+              const cut = split >= 0 ? split : offLine >= 0 ? offLine + 1 : queue.length;
+              setLog(l => [...l, ...queue.slice(0, cut)]);
+              setQueue(queue.slice(cut));
               if (split >= 0) { setClock(HALF_TIME_MINUTE); showHalfTime(); return; }
+              if (offLine >= 0) { setClock(hookedAtRef.current ?? matchMinuteRef.current); return; }
               const last = queue[queue.length - 1];
               if (last?.minute !== undefined) setClock(last.minute);
             } : undefined}
           />
+        )}
+
+        {subBoard && phase === "feed" && (
+          <SubBoard board={subBoard} minuteText={minuteLabel(subBoard.minute, ADDED, MATCH_DURATION)} onContinue={() => pause?.onContinue()} />
         )}
 
         {/* New view: the sandbox's commentary and hint, on the pitch. One thing at a time down there (25 Dec 2026):

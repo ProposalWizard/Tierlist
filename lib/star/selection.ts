@@ -375,7 +375,7 @@ export type HookReason = "form" | "rested" | "legs";
 
 /** Below this live, in-match energy, tired legs start to become a real risk
  *  of being hooked — see hookCheck's `args.liveEnergy`. */
-const HOOK_LEGS_FLOOR = getTuning("energy.hookLegsFloor");
+export const HOOK_LEGS_FLOOR = getTuning("energy.hookLegsFloor");
 
 export interface HookDecision {
   hooked: boolean;
@@ -414,7 +414,7 @@ export function hookCheck(args: {
   // 0% he is off.
   if (args.cameo) {
     const energy = args.liveEnergy ?? 100;
-    const off = { hooked: true, reason: "legs" as HookReason, message: `Out on your feet at ${Math.round(energy)}% energy — you are taken off.` };
+    const off = { hooked: true, reason: "legs" as HookReason, message: `Out on your feet at ${Math.round(energy)}% energy. You are taken off.` };
     if (energy <= SUB_OFF_ENERGY) return off;
     if (energy < SUB_TIRED_FROM && args.rng() < 0.5 * (1 - energy / SUB_TIRED_FROM)) return off;
     return none;
@@ -433,7 +433,7 @@ export function hookCheck(args: {
   if (liveEnergy < HOOK_LEGS_FLOOR) {
     const p = (0.16 + late * 0.3) * (1 - liveEnergy / HOOK_LEGS_FLOOR);
     if (args.rng() < p) {
-      return { hooked: true, reason: "legs", message: "Legs gone — you are withdrawn before you get injured." };
+      return { hooked: true, reason: "legs", message: "Your legs have gone. You are taken off." };
     }
   }
 
@@ -455,7 +455,7 @@ export function hookCheck(args: {
   // Game won, legs saved for the next one. A compliment, not a hook.
   if (args.scoreDiff >= 3 && args.minute >= 72) {
     if (args.rng() < 0.14 + late * 0.2) {
-      return { hooked: true, reason: "rested", message: "Job done — you get a standing ovation as you come off." };
+      return { hooked: true, reason: "rested", message: "Job done. You come off to a standing ovation." };
     }
   }
 

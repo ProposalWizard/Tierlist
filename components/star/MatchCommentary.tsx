@@ -60,6 +60,8 @@ interface Props {
   /** M7: under each button, where your energy ends up if you stay on it
    *  (lib/star/energyForecast.ts). Absent: names only. */
   energyEnds?: Record<EnergyMode, EnergyForecast>;
+  /** M9: you have been taken off. The energy and playstyle buttons go grey. */
+  off?: boolean;
   /** v0.26: Defensive / Balanced / Attacking, floating just above the
    *  energy panel. Absent `onPlaystyle`: no playstyle buttons. */
   playstyle?: Playstyle;
@@ -83,7 +85,7 @@ interface Props {
 
 export default function MatchCommentary({
   lines, minute, homeTeam, awayTeam, homeScore, awayScore, userKit, oppKit,
-  speed, onSpeed, pause, onSkip, energy = 100, energyMode = "medium", onEnergyMode, energyEnds, playstyle = "balanced", onPlaystyle, kibCans = 0, onUseKib,
+  speed, onSpeed, pause, onSkip, energy = 100, energyMode = "medium", onEnergyMode, energyEnds, off = false, playstyle = "balanced", onPlaystyle, kibCans = 0, onUseKib,
   minuteLabel, added = 0, regulation = 90, onOpenScores, userIsHome = true, radar,
 }: Props) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -255,7 +257,8 @@ export default function MatchCommentary({
                   aria-label={`${PLAYSTYLE_WORD[ps]} playstyle`}
                   title={PLAYSTYLE_WORD[ps]}
                   onClick={() => onPlaystyle(ps)}
-                  className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full transition active:scale-90"
+                  disabled={off}
+                  className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full transition active:scale-90 disabled:opacity-40 disabled:grayscale"
                 >
                   <span
                     className="grid place-items-center rounded-full transition-all duration-150"
@@ -350,7 +353,8 @@ export default function MatchCommentary({
                   aria-label={`${m} energy`}
                   title={`${m[0].toUpperCase()}${m.slice(1)} energy`}
                   onClick={() => onEnergyMode(m)}
-                  className={`grid place-items-center rounded-lg py-0.5 transition active:scale-[0.95] ${
+                  disabled={off}
+                  className={`grid place-items-center rounded-lg py-0.5 transition active:scale-[0.95] disabled:opacity-40 disabled:grayscale ${
                     on ? `bg-white/[0.08] ring-2 ${ring}` : "bg-gray-800 hover:bg-gray-700"}`}
                 >
                   <EnergyModeIcon mode={m} active={on} size={46} />
@@ -406,6 +410,16 @@ function Line({ l, userKit, oppKit, added = 0, regulation = 90 }: { l: LogLine; 
       <div className="kib-line flex items-baseline gap-2 bg-sky-950/90 px-3 py-1.5 text-sky-100">
         <span className="min-w-6 shrink-0 rounded bg-black/70 px-0.5 py-0.5 text-center text-[10px] font-black tabular-nums text-white">{shownMinute}</span>
         <span className="flex-1 text-[11px] font-bold leading-snug">{l.text}</span>
+      </div>
+    );
+  }
+
+  // A warning about you (M9): amber, so it is never read as play.
+  if (l.tone === "warn") {
+    return (
+      <div data-warn-line className="kib-line flex items-baseline gap-2 bg-amber-400 px-3 py-2 text-gray-950">
+        <span className="min-w-6 shrink-0 rounded bg-black/80 px-0.5 py-0.5 text-center text-[10px] font-black tabular-nums text-white">{shownMinute}</span>
+        <span className="flex-1 text-[13px] font-black leading-snug">⚠ {l.text}</span>
       </div>
     );
   }
