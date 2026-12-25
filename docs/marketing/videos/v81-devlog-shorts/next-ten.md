@@ -165,4 +165,4 @@ How to run one: `build/film/` (old copy, serve, film) and `DEVLOG-EPISODES.md`, 
 | 14 | `77c55ae8a`, 31 March 15:03. SEEN in its code, and the 31 March site has been SEEN to crash | A dark page called Tierlist Maker | Yes, 23 March to 19 June |
 
 **Faces:** from mid September to 25 October the players had real photos for faces. Never show those in a short: use stand-in faces, as the first three do. The March site is the same problem: its rows are full of real player photos, so 14 needs drawn pictures in the list.
-**Script 8, reworded 25 Dec:** it is the other team's wall, not "my own", and they only go about 1.7 metres, so it no longer says "massive gap".
+**Script 8, reworded 25 Dec:** it is the other team's wall, not "my own", and they only go about 1.7 metres, so it no longer says "massive gap". Watch the film before keeping "school playground".
