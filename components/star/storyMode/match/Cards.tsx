@@ -28,7 +28,7 @@ export function ScoreBoard({ us, them, score, minute, board, marks, name }: { us
         )}
         {board === "score" || board === "pens" ? <u>{minuteShort(minute)}</u> : null}
       </div>
-      <small key={name} className="sm-who">{name}</small>
+      {name ? <small key={name} className="sm-who">{name}</small> : null}
     </div>
   );
 }
