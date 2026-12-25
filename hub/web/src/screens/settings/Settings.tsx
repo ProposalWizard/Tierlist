@@ -3,6 +3,7 @@ import { BookOpen, ChevronRight, KeyRound, ListOrdered, MessagesSquare, Send, Sl
 import { lazy, Suspense, useEffect, type ComponentType } from "react";
 import { Link, useSearchParams } from "wouter";
 import { Back, Empty, Wait } from "../../kit";
+import { Boundary } from "../../kit/boundary";
 import { useBook } from "../../lib/hub";
 import { useMe, usePeople, useSpace } from "../../lib/me";
 import { useTitle } from "../../lib/title";
@@ -36,7 +37,7 @@ export default function Settings() {
   return (
     <div className={css.page} data-open={tab ? "" : undefined}>
       <div className={css.list}><h1>Settings</h1><nav aria-label="Settings">{row(YOU)}<p>{name}</p>{HERE.map(row)}{can(HUB) && <><p>The whole hub</p>{row(HUB)}</>}</nav></div>
-      <div className={css.body}><div className={css.back}><Back href="/settings" label="Settings" /></div><Suspense fallback={<Wait lines={6} />}>{P ? <P key={shown!.id} /> : <Empty title={asked ? "That part isn't yours to open" : "There is no such part"}>{asked ? <Ask hub={asked === HUB} /> : "Pick one from the list."}</Empty>}</Suspense></div>
+      <div className={css.body}><div className={css.back}><Back href="/settings" label="Settings" /></div><Boundary of={shown?.id ?? ""}><Suspense fallback={<Wait lines={6} />}>{P ? <P key={shown!.id} /> : <Empty title={asked ? "That part isn't yours to open" : "There is no such part"}>{asked ? <Ask hub={asked === HUB} /> : "Pick one from the list."}</Empty>}</Suspense></Boundary></div>
     </div>
   );
 }

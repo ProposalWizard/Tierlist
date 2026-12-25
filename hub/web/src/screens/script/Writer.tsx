@@ -20,7 +20,7 @@ import { PickExamples } from "../swipe/Example";
 import { extras, heldAt, hold, letGo, type Desk } from "./extras";
 import { Keeper, turnInto } from "./keeper";
 import { placedIn, placedNode, put, takeOut } from "./moves";
-import { blocksFrom, plainText } from "./paste";
+import { blocksFrom, plainText, withEnds } from "./paste";
 import { PickOne, type Picked } from "./PickOne";
 import { PlacedLive } from "./Placed";
 import { Saver, type Draft, type Saved, type SaveArgs, type SaveState } from "./saving";
@@ -79,7 +79,7 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
       has: first.has, text, show, send, look: () => ask(space.id, "doc.get", about.current), tell: (x) => { tell(x); setClean(false); },
       draft: { get: () => { try { return JSON.parse(keep.get(draftKey) ?? "null") as Draft | null; } catch { return null; } }, set: (d) => keep.set(draftKey, d && JSON.stringify(d)) },
     });
-    saver.current = s; const was = text(), kept = s.open(); if (kept === "back") toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(was); s.typed(); } });
+    saver.current = s; const kept = s.open(); if (kept === "back") toast("What you wrote last time wasn't saved. It is back.", { label: "Take it out", go: () => { show(first.body); s.typed(); } });
     const away = () => { if (document.visibilityState === "hidden") void s.save({ closing: true }); }, bye = () => void s.save({ closing: true }), back = () => s.online();
     document.addEventListener("visibilitychange", away); addEventListener("pagehide", bye); addEventListener("online", back);
     return () => { document.removeEventListener("visibilitychange", away); removeEventListener("pagehide", bye); removeEventListener("online", back); void s.leave(); };
@@ -118,16 +118,16 @@ export function Writer({ has, of, label, shape, side, onVideoFile }: WriterProps
     if (whole && !sel.empty && sel.$from.sameParent(sel.$to)) { add(state.tr.addMark(sel.from, sel.to, state.schema.marks.link!.create({ href: whole }))); return true; }
     const ours = whole && fromHere(whole, space.handle); if (ours && sel.empty && !sel.$from.parent.content.size) { void nameOf(ours.what, ours.id).then((name) => { if (name) place({ ...ours, name }); else view.dispatch(view.state.tr.insertText(said)); }); return true; }
     if (html.includes("data-pm-slice")) return false; // from a page of ours: the editor knows its own shapes
-    const list = (html ? blocksFrom(new DOMParser().parseFromString(html, "text/html").body as never) : []), got = list.length ? list : said ? read(words).content! : []; if (!got.length) return !!html;
+    const list = (html ? blocksFrom(new DOMParser().parseFromString(html, "text/html").body as never) : []), got = withEnds(list.length ? list : said ? read(words).content! : [], words); if (!got.length) return !!html;
     const nodes = got.map((b) => state.schema.nodeFromJSON(b) as Node), open = (n: Node) => (n.type.name === "paragraph" ? 1 : 0); add(state.tr.replaceSelection(new Slice(Fragment.from(nodes), open(nodes[0]!), open(nodes.at(-1)!)))); return true;
   };
 
   /* ---------------------------------------- on the screen */
   const focus = useEditorState({ editor, selector: ({ editor: e }) => e.isFocused }), blank = useEditorState({ editor, selector: ({ editor: e }) => (start && !text(true).trim() ? (e.state.doc.childCount > 1 ? "shape" : "nothing") : null) }); useKeyboard(phone && focus, editor);
-  const pen: Pen = { editor, text, blank: !!blank, save: async () => { await saver.current?.save(); return saver.current?.id ?? null; }, clear: blank === "shape" ? () => { editor.commands.setContent([{ type: "paragraph" }]); editor.commands.focus("start"); } : null };
-  const theirs = state.is === "clash" ? state.theirs : null, status = <Status s={state} none={clean && !first.has} />;
-  const bar = theirs ? <div className={css.bar}><Notice tone="warn" action={<div className={css.acts}><Button small onClick={() => setSeeing(true)}>See theirs</Button><Button small go onClick={() => void saver.current?.keepMine()}>Keep mine</Button></div>}><By d={theirs} /> changed the same words {when.ago(theirs.changedAt)}.</Notice></div>
-    : state.is === "stopped" ? <div className={css.bar}><Notice tone="bad" action={<div className={css.acts}><Button small onClick={() => void copy(text(), "Copied")}>Copy it all</Button><Button small icon={RotateCw} onClick={() => void saver.current?.save()}>Try again</Button></div>}>This isn't saved. {state.why}</Notice></div> : null;
+  const pen: Pen = { editor, text, blank: !!blank, save: async () => { await saver.current?.save(); return saver.current?.id ?? null; }, clear: blank === "shape" ? () => { editor.commands.setContent([{ type: "paragraph" }], { emitUpdate: false }); editor.commands.focus("start"); } : null };
+  const theirs = state.is === "clash" ? state.theirs : null, status = <Status s={state} none={(clean && !first.has) || blank === "shape"} />;
+  const bar = theirs ? <div className={css.bar}><Notice tone="warn" action={<span className={css.acts}><Button small onClick={() => setSeeing(true)}>See theirs</Button><Button small go onClick={() => void saver.current?.keepMine()}>Keep mine</Button></span>}><By d={theirs} /> changed the same words {when.ago(theirs.changedAt)}.</Notice></div>
+    : state.is === "stopped" ? <div className={css.bar}><Notice tone="bad" action={<span className={css.acts}><Button small onClick={() => void copy(text(), "Copied")}>Copy it all</Button><Button small icon={RotateCw} onClick={() => void saver.current?.save()}>Try again</Button></span>}>This isn't saved. {state.why}</Notice></div> : null;
   return (
     <section className={css.writer} aria-label={label}>
       <div className={css.head}>

@@ -1,4 +1,5 @@
-/** Groups of accounts and the accounts in them. Logins are never here: they are sealed in their own table and no query reads it. */
+/** Groups of accounts and the accounts in them. Logins are never here: they are sealed in their own table and no answer has them in it. */
+import { goalsWith, timesWith, wordsWith } from "../../shared/account";
 import { KINDS, PLATFORM, PLATFORMS } from "../../shared/lists";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zClock, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
@@ -42,12 +43,13 @@ export const accountRules = {
     const row = c.t.accounts.insert({ id: newId("a"), groupId: g.id, platform: a.platform, name: a.name, handle: a.handle ?? null, url: a.url ?? null, pictureId: null, pictureUrl: null, how, externalId: null, state: how === "hand" || how === "practice" ? "ok" : "off", stateNote: null, can: null, target: a.target ?? null, times: null, words: null, sort: nextSort(c, "accounts"), by: c.who.personId, at: c.now, connectedBy: null, connectedAt: null, syncedAt: null, syncNote: null, archivedAt: null });
     c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name})` }); c.touch("accounts"); if (how === "practice") c.job("account.sync", row.id); return row;
   }),
-  "account.update": action(z.object({ id: zId, name: zText(80).optional(), handle: zMaybe(80).optional(), url: zUrl.nullable().optional(), groupId: zId.optional(), byHand: z.boolean().optional(), target: zTarget.nullable().optional(), times: z.array(zClock).max(12).nullable().optional(), words: zAccWords.nullable().optional() }).strict(), { site: true }, (c, a) => {
-    const was = acc(c, a.id), { id, byHand, ...rest } = a; if (a.groupId) group(c, a.groupId);
+  "account.update": action(z.object({ id: zId, name: zText(80).optional(), handle: zMaybe(80).optional(), url: zUrl.nullable().optional(), groupId: zId.optional(), byHand: z.boolean().optional(), target: zTarget.nullable().optional(), times: z.array(zClock).max(12).nullable().optional(), addTime: zClock.optional(), dropTime: zClock.optional(), words: zAccWords.nullable().optional() }).strict(), { site: true }, (c, a) => {
+    const was = acc(c, a.id), { id, byHand, addTime, dropTime, ...rest } = a; if (a.groupId) group(c, a.groupId);
     const set: Record<string, unknown> = { ...rest };
     if (byHand !== undefined) { const how = byHand ? "hand" : PLATFORM[was.platform].how; set.how = how; // Back to posting by itself: only "connected" when its login is still here and still good.
       set.state = how === "hand" || how === "practice" ? "ok" : !hasLogin(c, id) ? "off" : was.stateNote ? "lost" : "ok"; if (set.state === "ok" && how !== "hand") c.job("account.sync", id); }
-    if (a.times) set.times = [...new Set(a.times)].sort();
+    if (a.target !== undefined) set.target = goalsWith(was.target, a.target); if (a.words !== undefined) set.words = wordsWith(was.words, a.words);
+    if (a.times) set.times = timesWith(a.times); if (addTime || dropTime) { const ts = timesWith(was.times, addTime, dropTime); if ((ts?.length ?? 0) > 12) throw oops("bad", "That is 12 times already. Take one out first."); set.times = ts; }
     for (const [k, v] of Object.entries(set)) if (v !== undefined) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v === null ? null : typeof v === "object" ? JSON.stringify(v) : (v as string), id);
     if (byHand !== undefined && byHand !== (was.how === "hand")) wakeTargets(c, id);
     if (a.words !== undefined) refitAccount(c, id);
@@ -59,7 +61,9 @@ export const accountRules = {
     const x = acc(c, a.id);
     if (a.on) { if (c.count("SELECT count(*) n FROM targets t JOIN posts p ON p.id=t.postId WHERE t.accountId=? AND t.state IN ('waiting','preparing','ready','sending','checking') AND p.state IN ('approved','sending')", x.id)) throw oops("no", `${x.name} has a post on its way. Cancel it first.`);
       // Something is still being taken back there, and that needs the login.
-      if (x.state === "ok" && takingBack(c, x.id)) throw oops("no", `The hub is still taking a post back from ${x.name}. Try again in a few minutes.`); c.db.run("DELETE FROM secrets WHERE name=?", `account:${x.id}`); c.dropJob("account.sync", x.id); c.db.run("UPDATE accounts SET state=? WHERE id=?", x.how === "hand" || x.how === "practice" ? "ok" : "off", x.id); }
+      if (x.state === "ok" && takingBack(c, x.id)) throw oops("no", `The hub is still taking a post back from ${x.name}. Try again in a few minutes.`);
+      // The platform may have to be told as well. That takes the login, so the job keeps it, sealed, until it is done (worker/engine/bye.ts).
+      const kept = c.db.all<{ sealed: string }>("SELECT sealed FROM secrets WHERE name=?", `account:${x.id}`)[0]; if (kept) c.job("account.bye", x.id, c.now, { sealed: kept.sealed }); c.db.run("DELETE FROM secrets WHERE name=?", `account:${x.id}`); c.dropJob("account.sync", x.id); c.db.run("UPDATE accounts SET state=? WHERE id=?", x.how === "hand" || x.how === "practice" ? "ok" : "off", x.id); }
     c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", a.on ? c.now : null, x.id); if (!a.on) { home(c, x); if (x.how === "practice") c.job("account.sync", x.id); } c.touch("accounts", "posts"); return { ok: true };
   }),
   "account.sync": action(z.object({ id: zId.optional() }).strict(), {}, (c, a) => { const as = a.id ? [acc(c, a.id)] : c.t.accounts.where("archivedAt IS NULL AND state='ok' AND how<>'hand'"); for (const x of as) c.job("account.sync", x.id, c.now, { asked: true }); return { ok: true, accounts: as.length }; }),
@@ -74,13 +78,13 @@ export const accountRules = {
     c.db.run("UPDATE accounts SET stateNote=NULL, archivedAt=NULL WHERE id=?", row.id); home(c, row);
     if (same && asked && asked.id !== same.id && !asked.externalId) { c.db.run("UPDATE OR IGNORE targets SET accountId=? WHERE accountId=?", same.id, asked.id); c.db.run("UPDATE accounts SET archivedAt=? WHERE id=?", c.now, asked.id); }
     c.db.run("INSERT INTO secrets (name,sealed,hint,by,at,endsAt) VALUES (?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, by=excluded.by, at=excluded.at, endsAt=excluded.endsAt", `account:${row.id}`, a.sealed, null, a.personId, c.now, a.endsAt ?? null);
-    wakeTargets(c, row.id); c.job("account.sync", row.id); c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name}) connected` }); c.touch("accounts", "posts"); return c.t.accounts.get(row.id)!;
+    c.dropJob("account.bye", row.id); wakeTargets(c, row.id); c.job("account.sync", row.id); c.event("account_added", { accountId: row.id, text: `${row.name} (${PLATFORM[row.platform].name}) connected` }); c.touch("accounts", "posts"); return c.t.accounts.get(row.id)!;
   }),
   "account.lost": action(z.object({ id: zId, why: z.string().max(500) }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state === "lost") return { ok: true }; c.t.accounts.patch(x.id, { state: "lost", stateNote: a.why }); c.event("account_lost", { accountId: x.id, text: `${x.name}: ${a.why}` }); c.touch("accounts", "posts"); return { ok: true }; }),
 
   /* service: the posting service (worker/engine/platforms/service.ts, worker/connect/service.ts) */
   /** A lost login works again without joining: the posting service lets a person mend it on its own website. */
-  "account.back": action(z.object({ id: zId }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state !== "lost") return { ok: true }; c.db.run("UPDATE accounts SET state='ok', stateNote=NULL WHERE id=?", x.id); c.touch("accounts", "posts"); return { ok: true }; }),
+  "account.back": action(z.object({ id: zId }).strict(), { hub: true }, (c, a) => { const x = c.t.accounts.get(a.id); if (!x || x.archivedAt || x.state !== "lost") return { ok: true }; c.db.run("UPDATE accounts SET state='ok', stateNote=NULL WHERE id=?", x.id); wakeTargets(c, x.id); c.touch("accounts", "posts"); return { ok: true }; }),
   /** The posting service sent a message about a post or an account. All it does is make the hub look now instead of in a while: nothing in the message is believed. */
   "service.heard": action(z.object({ message: z.string().min(1).max(200), targetId: zId.optional(), platform: z.enum(PLATFORMS).optional(), externalId: z.string().max(200).optional() }).strict(), { hub: true }, (c, a) => {
     const seen = c.meta<string[]>("service.heard") ?? []; if (seen.includes(a.message)) return { looks: 0 }; let looks = 0;

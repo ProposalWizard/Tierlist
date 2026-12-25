@@ -31,17 +31,19 @@ function useBack() {
 
 function Page({ groups, accounts }: ResultOf<"accounts.list">) {
   const { may, name: place } = useSpace(), doors = useDoors(), back = useBack(), [open, setOpen, shut] = useOpen("open"), [add, setAdd] = useState<{ to?: string } | null>(null), [naming, setNaming] = useState<Group | "new" | null>(null), [sorting, setSorting] = useState<Group | null>(null), one = accounts.find((a) => a.id === open);
-  const waiting = accounts.filter((a) => a.state !== "ok").map((a) => a.platform), told = useRef(false);
+  const waiting = accounts.filter((a) => a.state !== "ok").map((a) => a.platform), told = useRef(false), was = useRef<View | null>(null), empty = !accounts.length && groups.length < 2;
+  // Someone else put it away while you had it open, or the link is an old one: say so, don't just close.
+  useEffect(() => { if (one) was.current = one; else if (open) { toast(was.current?.id === open ? `Someone just put ${was.current.name} away` : "That account isn't here any more"); shut(); } }, [open, one]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const a = accounts.find((x) => x.id === back.fresh[0]); if (!a || told.current) return; told.current = true; toast(back.fresh.length > 1 ? `${back.fresh.length} accounts connected` : `${a.name} is connected`); document.getElementById(`account-${a.id}`)?.scrollIntoView({ block: "center" }); }, [back.fresh, accounts]);
   return (
     <>
-      <Top title="Accounts">{may.edit && <><Button onClick={() => setNaming("new")}>New group</Button><Button go icon={Plus} onClick={() => setAdd({})}>Add an account</Button></>}</Top>
+      <Top title="Accounts">{may.edit && <><Button onClick={() => setNaming("new")}>New group</Button>{!empty && <Button go icon={Plus} onClick={() => setAdd({})}>Add an account</Button>}</>}</Top>
       <div className={css.news}>
         {back.said && <Notice tone="bad" action={<IconButton icon={X} small label="Close this message" onClick={() => back.setSaid(null)} />}>{back.said}</Notice>}
         {may.edit && <KeysFirst platforms={waiting} doors={doors} />}
       </div>
-      {!accounts.length && groups.length < 2 && <Empty title="No accounts yet" action={may.edit && <Button go icon={Plus} onClick={() => setAdd({ to: groups[0]?.id })}>Add an account</Button>}>{may.edit ? "Add the places you post to. They sit in groups, so one video can go to a whole group." : `Someone who works on ${place} can add them.`}</Empty>}
-      {(accounts.length > 0 || groups.length > 1) && groups.map((g, i) => <Section key={g.id} group={g} all={groups} at={i} accounts={accounts.filter((a) => a.groupId === g.id)} doors={doors} fresh={back.fresh} onOpen={setOpen} onAdd={() => setAdd({ to: g.id })} onName={() => setNaming(g)} onSort={() => setSorting(g)} />)}
+      {empty && <Empty title="No accounts yet" action={may.edit && <Button go icon={Plus} onClick={() => setAdd({ to: groups[0]?.id })}>Add an account</Button>}>{may.edit ? "Add the places you post to. They sit in groups, so one video can go to a whole group." : `Someone who works on ${place} can add them.`}</Empty>}
+      {!empty && groups.map((g, i) => <Section key={g.id} group={g} all={groups} at={i} accounts={accounts.filter((a) => a.groupId === g.id)} doors={doors} fresh={back.fresh} onOpen={setOpen} onAdd={() => setAdd({ to: g.id })} onName={() => setNaming(g)} onSort={() => setSorting(g)} />)}
       <PutAway />
       {one && may.edit && <One key={one.id} account={one} onClose={shut} />}
       {add && <Add groupId={add.to} onClose={() => setAdd(null)} onAdded={(id) => { setAdd(null); back.setFresh([id]); told.current = true; setTimeout(() => document.getElementById(`account-${id}`)?.scrollIntoView({ block: "center" }), 300); }} />}

@@ -1,12 +1,13 @@
 /** Small pieces of the Results pages. */
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { PLATFORM, type Platform } from "../../../../shared/lists";
 import { timesShort, type Acc, type ResultRow, type Score } from "../../../../shared/results";
 import { cx, PlatformMark, Thumb } from "../../kit";
 import css from "./results.module.css";
 
-const PHONE = "(max-width: 860px)";
-export const useNarrow = () => useSyncExternalStore((f) => { const m = matchMedia(PHONE); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, () => matchMedia(PHONE).matches);
+/** The same function for as long as the page is open, doing what the newest one does: a part that is given it isn't drawn again for nothing. */
+export function useSame<A extends unknown[], R>(fn: (...a: A) => R): (...a: A) => R { const now = useRef(fn); useLayoutEffect(() => { now.current = fn; }); return useCallback((...a: A) => now.current(...a), []); }
+export function useNarrow(most = 860) { const q = `(max-width: ${most}px)`, tell = useCallback((f: () => void) => { const m = matchMedia(q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, [q]); return useSyncExternalStore(tell, () => matchMedia(q).matches); }
 
 /** The colour of a result: green above normal, amber below, grey in between. The number always stands beside it, so colour is never the only sign. */
 export const heat = (t: number | null | undefined) => (t == null ? css.none : t >= 1.9 ? css.u3 : t >= 1.4 ? css.u2 : t > 1.1 ? css.u1 : t >= 0.9 ? css.u0 : t > 0.7 ? css.d1 : t > 0.5 ? css.d2 : css.d3);
@@ -33,7 +34,10 @@ export function Hint({ says, children, className }: { says: ReactNode; children:
   );
 }
 
-/** The platform's mark and the account's name, cut short with the whole name on hover. */
-export const AccountName = ({ a }: { a: Pick<Acc, "name" | "platform"> | null | undefined }) => <span className={css.acc} title={a ? `${a.name}, ${PLATFORM[a.platform as Platform]?.name}` : undefined}>{a && <PlatformMark platform={a.platform} size={17} />}<span>{a?.name ?? "An old account"}</span></span>;
+/** What the marks of a chart mean. A mark and its words never part. */
+export const Key = ({ of, figure }: { of: (readonly [string | undefined, string] | false)[]; figure?: boolean }) => { const T = figure ? "figcaption" : "p"; return <T className={css.key}>{of.map((x) => x && <span key={x[1]}><i className={x[0]} />{x[1]}</span>)}</T>; };
+
+/** The platform's mark and the account's name, cut short with the whole name on hover. `as`: a shorter name, for tight places. */
+export const AccountName = ({ a, as }: { a: Pick<Acc, "name" | "platform"> | null | undefined; as?: string }) => <span className={css.acc} title={a ? `${a.name}, ${PLATFORM[a.platform as Platform]?.name}` : undefined}>{a && <PlatformMark platform={a.platform} size={17} />}<span>{as ?? a?.name ?? "An old account"}</span></span>;
 /** The picture of a post: the video's own one from the hub, else the platform's. */
 export const Pic = ({ r, pictures, className }: { r: Pick<ResultRow, "videoId" | "thumb" | "title" | "kind">; pictures: Record<string, string>; className?: string }) => <Thumb src={(r.videoId && pictures[r.videoId]) || r.thumb} title={r.title} kind={r.kind} words={false} className={cx(css.pic, className)} />;

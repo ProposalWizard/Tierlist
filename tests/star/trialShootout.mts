@@ -24,7 +24,7 @@ import { planPenalty, takerSkills, aimFor } from "../../lib/star/penaltyTaking";
 import { techniqueDrill } from "../../lib/star/trainingDrills";
 import { startTrial, difficultyFor, keeperBonusFor, SHARP_KEEPER_BONUS, type TrialProgress } from "../../lib/star/trial";
 import {
-  REPS, ladderLevel, techniqueSetup, shootoutKeeperFor, shootoutOurKeeperFor, shootoutQuality,
+  REPS, ladderLevel, techniqueSetup, FIRST_GATE, shootoutKeeperFor, shootoutOurKeeperFor, shootoutQuality,
   shootoutTheirRating, penaltyRampFor, PENALTY_RAMP_FIRST, PENALTY_RAMP_LAST, COLD_KEEPER_READ_BONUS,
 } from "../../lib/star/trialStages";
 
@@ -37,13 +37,14 @@ const withDay = (d: number, extra: Partial<TrialProgress> = {}): TrialProgress =
 // ── The gate is training's gate ──────────────────────────────────────────
 for (const d of [0, 0.34, 0.8]) {
   const t = withDay(d);
-  for (let rep = 0; rep < REPS.technique; rep++) {
+  check(JSON.stringify(techniqueSetup(t, 0)) === JSON.stringify(FIRST_GATE), `the first gate is close and wide whatever the day (${d})`);
+  for (let rep = 1; rep < 4; rep++) {
     const a = techniqueSetup(t, rep);
     const b = techniqueDrill(ladderLevel(difficultyFor(t, "technique")), rep);
     check(JSON.stringify(a) === JSON.stringify(b), `the trial's gate is training's gate (day ${d}, rep ${rep})`);
   }
 }
-check(techniqueSetup(withDay(0.9), 0).gateWidth < techniqueSetup(withDay(0), 0).gateWidth,
+check(techniqueSetup(withDay(0.9), 1).gateWidth < techniqueSetup(withDay(0), 1).gateWidth,
   "a harder day narrows the gate");
 
 // ── The shootout keepers ─────────────────────────────────────────────────

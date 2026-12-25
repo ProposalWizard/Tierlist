@@ -1,6 +1,6 @@
 /**
  * THE VISION CURVE — how often the modelled good player (tests/star/visionBot.ts)
- * passes each of the 30 Vision levels, on the level's own three pictures,
+ * passes each of the 90 Vision levels, on the level's own three pictures,
  * with every kick played by the real engine.
  *
  *   npx tsx scripts/vision/curve.mts            every level, 200 goes a picture
@@ -10,16 +10,16 @@
  * pictures), the level within three tries, and why the misses missed.
  */
 import { readFileSync } from "node:fs";
-import { levelConfig, levelSeedOf } from "../../lib/star/trainingLevelData";
-import { TRAINING_LEVELS } from "../../lib/star/trainingLevels";
+import { levelConfig, levelSeedOf, visionTurned } from "../../lib/star/trainingLevelData";
+import { LADDER_LEVELS } from "../../lib/star/trainingLevels";
 import { setVisionMoments, setVisionChecks, visionLevelPictures, visionAsk } from "../../lib/star/visionRound";
 import { botTry, GOOD_PLAYER } from "../../tests/star/visionBot";
 import { mulberry32 } from "../../lib/star/season";
 
 setVisionMoments(JSON.parse(readFileSync("lib/star/data/visionMoments.json", "utf8")));
 setVisionChecks(JSON.parse(readFileSync("lib/star/data/visionChecks.json", "utf8")));
-const only = process.argv.slice(2).map(Number).filter((n) => n >= 1 && n <= TRAINING_LEVELS);
-const levels = only.length ? only : Array.from({ length: TRAINING_LEVELS }, (_, i) => i + 1);
+const only = process.argv.slice(2).map(Number).filter((n) => n >= 1 && n <= LADDER_LEVELS);
+const levels = only.length ? only : Array.from({ length: LADDER_LEVELS }, (_, i) => i + 1);
 const GOES = 200;
 
 export function levelRates(n: number, goes = GOES) {
@@ -28,7 +28,7 @@ export function levelRates(n: number, goes = GOES) {
   // The pictures a player climbing from level 1 meets at this level.
   const pics = visionLevelPictures(n, (k) => {
     const c = levelConfig("vision", k, {});
-    return { ask: visionAsk(c), seed: levelSeedOf("vision", k, c) };
+    return { ask: visionAsk(c), seed: levelSeedOf("vision", k, c), turned: visionTurned(k) };
   }, 3);
   const why: Record<string, number> = {};
   const rates = pics.map((p, t) => {

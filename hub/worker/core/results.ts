@@ -6,7 +6,7 @@ import { AGES, DIMS, LENGTHS, scores, spanOf, usualCurve, type Acc, type Look, t
 import { read, summary, type Given } from "../../shared/reading";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zDay, zId, zText, type Ctx } from "./kit";
-import { NO_AGES, NO_NUMBERS } from "./posts";
+import { NO_AGES, NO_NUMBERS, wentWithout } from "./posts";
 import { fillAges, keepReading, readingsOf, typedNumbers } from "./readings";
 import { each, posterOf, postViews, urlOf, videoCards } from "./views";
 import { addDays } from "../../shared/time";
@@ -84,7 +84,7 @@ export const resultRules = {
       if (!p) {
         const kind = x.kind ?? "short", text = x.title || (x.caption ?? "").split("\n")[0]!.slice(0, 200) || "Untitled", mine = videos.filter((v) => v.kind === kind), vid = sureVideo(text, mine) ?? (x.caption ? sureVideo(x.caption.slice(0, 200), mine) : null);
         p = c.t.published.insert({ id: newId("p"), accountId: acc.id, videoId: vid, versionId: null, targetId: null, source: "found", externalId: x.externalId, link: x.link ?? null, kind, title: text, caption: x.caption ?? null, thumb: x.thumb ?? null, seconds: x.seconds ?? null, at: x.at ?? c.now, ...NO_NUMBERS, ...NO_AGES, numbersAt: null, hitAt: null, goneAt: null, by: null }); found++;
-        if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); }
+        if (vid) { const v = c.t.videos.get(vid)!; pushStage(c, v, "posted"); wentWithout(c, vid, acc.id); }
       } else c.t.published.patch(p.id, { ...(x.link && !p.link ? { link: x.link } : {}), ...(x.thumb ? { thumb: x.thumb } : {}), ...(x.seconds && !p.seconds ? { seconds: x.seconds } : {}), ...(p.externalId !== x.externalId && !c.t.published.first("accountId=? AND externalId=?", acc.id, x.externalId) ? { externalId: x.externalId } : {}), ...(p.source === "found" && x.title ? { title: x.title } : {}), ...(x.at && p.source !== "hub" ? { at: x.at } : {}) });
       for (const h of x.history ?? []) if (h.at >= p.at && h.at <= c.now) c.db.run("INSERT OR IGNORE INTO snaps (publishedId,at,views) VALUES (?,?,?)", p.id, h.at, Math.round(h.views));
       if (x.numbers) saveNumbers(c, p, x.numbers); if (x.history?.length) fillAges(c, c.t.published.get(p.id)!);
