@@ -1922,7 +1922,7 @@
   "title": "v82 · Football, But I Secretly Control The Game With My Voice",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-25T09:30:37Z",
+  "updated": "2026-12-25T10:40:00Z",
   "postOn": null,
   "line": "Harry builds his own Skydive in Claude, then uses it to change the football game by talking while a mate plays it.",
   "script": "docs/marketing/videos/v82-skydive-in-claude/concept.md",
@@ -1934,7 +1934,8 @@
    "2026-12-25 Harry: \"I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that\".",
    "2026-12-25 Research: 94 searches, 1,552 videos. Rebuilding Skydive is crowded (35 in 10 days, middle one 7k). Secretly changing a football game by talking: nobody yet.",
    "2026-12-25 Waiting on Harry's yes to the angle. Instant changes have to be built before filming.",
-   "2026-12-25 Harry said yes: start it. Next: a test page where the football changes about 2 seconds after he speaks, then a 10-minute try. Script only after that. No date yet."
+   "2026-12-25 Harry said yes: start it. Next: a test page where the football changes about 2 seconds after he speaks, then a 10-minute try. Script only after that. No date yet.",
+   "2026-12-25 The test page is built: whisper, and the goal, ball or keeper changes in about 2 s (pretend AI). Next: put it on the live site when Harry says yes, then the 10-minute try."
   ]
  },
  {

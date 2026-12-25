@@ -59,6 +59,7 @@ CREATE TABLE targets (id TEXT PRIMARY KEY, postId TEXT NOT NULL, accountId TEXT 
   tries INTEGER NOT NULL DEFAULT 0, error TEXT, externalId TEXT, link TEXT, doneAt INTEGER, changedAt INTEGER NOT NULL);
 CREATE UNIQUE INDEX targets_one ON targets (postId, accountId);
 CREATE INDEX targets_account ON targets (accountId);
+CREATE INDEX targets_step ON targets (accountId) WHERE step IS NOT NULL;
 
 /* post: one account's own words and settings for a video, kept before there is a post */
 CREATE TABLE videoWords (videoId TEXT NOT NULL, accountId TEXT NOT NULL, words TEXT, options TEXT, by TEXT NOT NULL, via TEXT NOT NULL, label TEXT, at INTEGER NOT NULL, PRIMARY KEY (videoId, accountId)) WITHOUT ROWID;

@@ -68,6 +68,6 @@ function ask() {
     pop(x, go(t, 1.1, .25), W / 2, 960, () => { box(x, -470, -70, 940, 190, 26, "#ffffff"); say(x, "The last day is in the full video.", 0, 8, { size: 50, font: "P8", align: "center", color: C.ink, max: 860 }); say(x, "Knowitball on YouTube", 0, 80, { size: 50, font: "P8", align: "center", color: C.red, max: 860 }); });
     const e = E.out(go(t, 2, .35)); x.globalAlpha = e; if (logo) { const w = 560, h = w * logo.height / logo.width; x.drawImage(logo, (W - w) / 2, 1140, w, h); } say(x, "Join the Discord", W / 2, 1362, { size: 60, font: "P9", align: "center" }); box(x, 190, 1396, 700, 100, 22, "#5865f2"); say(x, "discord.gg/4kvXDZRBnh", W / 2, 1462, { size: 48, font: "P8", align: "center", quiet: true }); x.globalAlpha = 1; } };
 }
-const file = process.argv[2], { DIR, R, S, clips, goals } = load(file, +flag("max", "20"));
-await render({ list: [open(S), two(S), first(S, "a"), first(S, "b"), goal(S, goals, clips), race(S), ask()].filter(Boolean), DIR: `${DIR}/short`, W, H, test: R.test, file, clips, goals, code: ["short"], markY: 1610 });
+const file = process.argv[2], { DIR, R, S, clips, goals, salt, late } = load(file, +flag("max", "20"));
+await render({ list: [open(S), two(S), first(S, "a"), first(S, "b"), goal(S, goals, clips), race(S), ask()].filter(Boolean), DIR: `${DIR}/short`, W, H, test: R.test, file, clips, goals, salt, late, code: ["short"], markY: 1610 });
 process.exit(0);   // a goal clip that is still open would keep the program alive

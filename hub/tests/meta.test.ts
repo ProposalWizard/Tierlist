@@ -5,6 +5,7 @@ import { sentText } from "../shared/words";
 import type { Found } from "../worker/connect/door";
 import type { Kind } from "../shared/lists";
 import type * as T from "../shared/types";
+import { Oops } from "../worker/core/kit";
 import { harry, helper } from "./world";
 import { AT, closeStage, DAY, HOUR, MIN, most, said, shaOf, stage, STEP_CALLS, type Stage, type Trouble } from "./stage";
 
@@ -124,6 +125,35 @@ describe("the hub dies, the line drops or Meta hiccups at any request, and it st
     const go = async () => { const a = await begin(x.on); s.how.meta = { ...x.how }; return x.set(a); }; let p = await go(), from = s.sent; await s.to(x.until); const n = s.sent - from; x.check(p, "without trouble");
     for (const how of HOWS) for (let k = 1; k <= n; k++) { if (!FULL && (k + nth) % HOWS.length !== HOWS.indexOf(how)) continue; p = await go(); s.trouble({ at: k, how }); await s.to(x.until); const what = `${how} request ${k} of ${n}`; expect(s.struck, what).toBe(true); x.check(p, what); expect(s.leaks(), what).toEqual([]); expect(s.meta.oops, what).toEqual([]); }
   }, 300_000));
+});
+
+/** Many days in the life of a post, each one different: people change their minds, requests go wrong, Meta is slow. SWEEP=full does five hundred of them. */
+describe("days that go wrong in every way at once", () => {
+  const days = FULL ? 500 : 24, parts = FULL ? 10 : 2; for (let part = 0; part < parts; part++) it(`days ${1 + (part * days) / parts} to ${((part + 1) * days) / parts}`, async () => { for (let seed = 1 + (part * days) / parts; seed <= ((part + 1) * days) / parts; seed++) await life(seed); }, 300_000);
+  async function life(seed: number) {
+    let x = (seed * 2654435761) % 2 ** 32; const rnd = () => { x = (Math.imul(x ^ (x >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return ((x ^ (x >>> 13)) >>> 0) / 2 ** 32; }, one = <V>(...l: V[]) => l[Math.floor(rnd() * l.length)]!, upTo = (n: number) => Math.floor(rnd() * n), what: string[] = [`seed ${seed}`], note = () => what.join("\n");
+    const [on, kind] = one<[On, Kind]>(["instagram", "short"], ["instagram", "static"], ["facebook_page", "short"], ["facebook_page", "long"], ["facebook_page", "static"]), n = one(1, 3), a = await begin(on); s.how.meta = { processing: one(12 * SEC_, 12 * SEC_, 5 * MIN, 40 * MIN), pictures: one(2 * SEC_, 30 * SEC_), laggy: one(0, 0, MIN, 3 * MIN), hides: one(0, 0, MIN), noCovers: one<unknown>(false, false, false, "early"), noShow: rnd() < 0.15, ...small };
+    const p = s.post({ accounts: [a], kind, pictures: n, ...(kind === "long" ? { file: longFile } : {}), options: on === "instagram" || kind === "short" ? one<T.PostOptions>({}, {}, { ai: true }) : {} }); what.push(`${on} ${kind} ${n} ${JSON.stringify(s.how.meta)}`);
+    /** Which time had a yes, from when on. */ const yes: { from: number; at: number | null }[] = [], keep = () => { const q = p.get(); yes.push({ from: s.w.clock.now, at: q.state === "approved" || q.state === "sending" ? q.at : null }); what.push(`${new Date(s.w.clock.now).toISOString()} ${q.state} ${q.at && new Date(q.at).toISOString()} ${JSON.stringify(p.t().step)}`); }; keep();
+    const clock = (ms: number) => { const d = new Date(Math.ceil(ms / MIN) * MIN).toISOString(); return { day: d.slice(0, 10), time: d.slice(11, 16) }; };
+    for (let i = 0, m = 2 + upTo(6); i < m; i++) {
+      const q = p.get(); if (q.state === "done" || q.state === "cancelled") break; const now = s.w.clock.now; if (rnd() < 0.6) { const t = { at: 1 + upTo(9), how: one(...HOWS) }; s.trouble(t); what.push(`trouble ${t.how} ${t.at}`); }
+      const until = q.at != null && q.at > now ? now + (rnd() < 0.5 ? upTo(q.at - now + 5 * MIN) : upTo(HOUR)) : now + upTo(HOUR); await s.to(until); const r = p.get(), t = r.targets[0]!; if (r.state === "done") break;
+      const act = one("move", "move", "words", "sam", "version", "cover", "cancel", "yes", "yes", "soon"), at = s.w.clock.now, may = (f: () => unknown) => { try { f(); } catch (e) { if (!(e instanceof Oops)) throw e; what.push(`no: ${e.message}`); } }; what.push(act);
+      if (act === "move") may(() => s.w.as(harry, "post.move", { id: p.id, ...clock(at + 4 * MIN + upTo(30 * HOUR)) })); else if (act === "soon") may(() => s.w.as(harry, "post.move", { id: p.id, ...clock(at + upTo(4 * MIN)) }));
+      else if (act === "words") may(() => s.w.as(harry, "post.words", { targetId: t.id, words: { caption: `Words ${i}.` } })); else if (act === "sam") may(() => s.w.as(helper, "post.words", { targetId: t.id, words: { caption: `Sam ${i}.` } }));
+      else if (act === "version") may(() => { const ver = kind === "static" ? s.pictures(p.v.id, one(1, 2, 4)) : s.version(p.v.id, kind === "long" ? { ...longFile, size: 180_000 + i } : { size: 80_000 + i }); s.w.as(harry, "post.version", { id: p.id, versionId: ver.id }); p.ver = ver; }); else if (act === "cover") may(() => { if (kind !== "static") p.cover = s.picture(p.v.id, `cover${i}.jpg`); });
+      else if (act === "cancel") may(() => s.w.as(helper, "post.cancel", { id: p.id })); else if (r.state === "draft") may(() => s.w.as(harry, "post.approve", { id: p.id, ...(r.at == null || r.at < at ? clock(at + 5 * MIN + upTo(5 * HOUR)) : {}) })); else if (t.state === "failed") may(() => s.w.as(harry, "post.retry", { targetId: t.id, seen: r.print, ...clock(at + 5 * MIN) }));
+      keep();
+    }
+    await s.to(Math.max(s.w.clock.now, p.get().at ?? 0) + 2 * DAY); const q = p.get(), t = p.t(), out = went(); what.push(`end: ${q.state} ${t.state} ${t.error}`, JSON.stringify(out), ...s.told().map((e) => e.text));
+    expect(out.length, note()).toBeLessThanOrEqual(1); for (const w of out) { const had = [...yes].reverse().find((y) => y.from <= w.at)!; expect(had.at, note()).not.toBe(null); expect(w.at, note()).toBeGreaterThanOrEqual(had.at!); }
+    // Facebook that shows no hidden posts, and an answer that got lost: the hub doesn't know, doesn't send it again, and says so.
+    if (s.how.meta.noShow && t.state === "failed") { expect(t.error, note()).toMatch(/may have gone out anyway, so look on/); return; }
+    if (q.state === "cancelled") { expect(out, note()).toEqual([]); expect(made(), note()).toEqual([]); } else if (q.state === "draft") { expect(out, note()).toEqual([]); for (const v of made()) expect(v.publicAt, note()).toBe(null); }
+    else { expect(q.state, note()).toBe("done"); expect(out.length, note()).toBe(1); const w = out[0]!; expect(q.versionId, note()).toBe(p.ver.id); expect(w.sha, note()).toEqual(p.ver.files.map(shaFile)); expect(w.text, note()).toBe(sentText(on, kind, t.words).text); expect(t, note()).toMatchObject({ externalId: w.id, step: null }); if (kind !== "static") expect(w.cover, note()).toBe(p.cover!.sha); if (on === "facebook_page") expect(made().map((v) => v.id), note()).toEqual([w.id]); }
+    expect(s.told(), note()).toEqual([]); expect(s.leaks(), note()).toEqual([]); expect(s.meta.oops, note()).toEqual([]);
+  }
 });
 
 describe("when it isn't that easy", () => {

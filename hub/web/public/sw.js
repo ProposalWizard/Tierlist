@@ -44,20 +44,22 @@ async function ask(path, body) {
 }
 
 /* ------------------------------------------------ messages */
-// Two wake-ups at the same moment take turns, so neither shows what the other just did.
-let turn = Promise.resolve(); const inTurn = (fn) => (turn = turn.then(fn, fn));
+/** A small thing never holds up a message: what breaks or takes too long counts as not there. */
+const soon = (p, ms = 2000) => Promise.race([p, new Promise((ok) => setTimeout(ok, ms))]).catch(() => undefined);
+// Two wake-ups at the same moment take turns, so neither shows what the other just did. One that hangs doesn't stop the next for good.
+let turn = Promise.resolve(); const inTurn = (fn) => (turn = soon(turn, 30_000).then(fn));
 self.addEventListener("push", (e) => { e.waitUntil(inTurn(wake)); });
 
 /** A wake-up says nothing itself. Every one has to end in a message on the screen, or the browser takes the permission away. */
 async function wake() {
   let r = null; for (const wait of [0, 1500]) { if (r) break; if (wait) await new Promise((ok) => setTimeout(ok, wait)); r = await ask("/api/push/news").catch(() => null); }
   if (!r || r.out) return say({ title: "Content hub", line: r ? "Something needs you. Sign in to see it." : "Something needs you in the hub.", to: "/", tag: "hub", ids: [] });
-  const all = r.value, seen = (await kept("seen").catch(() => null)) ?? {}, fresh = all.filter((n) => n.ids.some((id) => !seen[id])); await tidy(all);
+  const all = r.value, seen = (await soon(kept("seen"))) ?? {}, fresh = all.filter((n) => n.ids.some((id) => !seen[id])); await soon(tidy(all));
   // Nothing new since the last one: that one stays, without a sound.
   if (!fresh.length) return say(all[0] ?? { title: "Content hub", line: "Nothing needs you right now.", to: "/", tag: "hub", ids: [] }, true);
   // What can't wait comes last, so it ends up on top, and only that one makes a sound.
   const of = (now) => [fresh.filter((n) => !!n.now === now), all.filter((n) => !!n.now === now)], now = pack(...of(true), 3), rest = pack(...of(false), Math.max(1, 3 - now.length)), out = [...rest, ...now]; for (const n of out) await say(n, n !== out.at(-1));
-  const at = Date.now(); await kept("seen", Object.fromEntries([...Object.entries(seen).filter(([, when]) => at - when < 3 * DAY), ...fresh.flatMap((n) => n.ids.map((id) => [id, at]))])).catch(() => undefined);
+  const at = Date.now(); await soon(kept("seen", Object.fromEntries([...Object.entries(seen).filter(([, when]) => at - when < 3 * DAY), ...fresh.flatMap((n) => n.ids.map((id) => [id, at]))])));
 }
 /** The new ones, the most urgent last. More than a few become one message about all of them, and the ones it covers go. */
 function pack(fresh, all, most) {
@@ -67,7 +69,7 @@ function pack(fresh, all, most) {
 }
 async function say(n, quiet = false) {
   await self.registration.showNotification(n.title, { body: n.line, tag: n.tag, icon: "/icon-192.png", badge: "/icon-badge.png", lang: "en-GB", data: { to: n.to, ids: n.ids }, timestamp: n.at, renotify: !quiet, silent: quiet, requireInteraction: !!n.now });
-  if (n.ids.length > 1) for (const s of await self.registration.getNotifications()) if (s.tag !== n.tag && s.data?.ids?.length && s.data.ids.every((id) => n.ids.includes(id))) s.close();
+  if (n.ids.length > 1) for (const s of (await soon(self.registration.getNotifications())) ?? []) if (s.tag !== n.tag && s.data?.ids?.length && s.data.ids.every((id) => n.ids.includes(id))) s.close();
 }
 /** Takes away what is no longer true. */
 async function tidy(all) { const live = new Set(all.flatMap((n) => n.ids)); for (const s of await self.registration.getNotifications()) if (!(s.data?.ids ?? []).some((id) => live.has(id))) s.close(); }
@@ -84,7 +86,7 @@ async function open(to) {
 const tell = (w, at) => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => ok(true); setTimeout(() => ok(false), 1500); w.postMessage({ hub: "go", at }, [c.port2]); });
 
 /** The hub was opened (web/src/lib/push.ts): messages that were sorted out go away, and all of them when nobody is signed in any more. */
-self.addEventListener("message", (e) => { if (e.data?.hub === "tidy") e.waitUntil(inTurn(async () => { const r = await ask("/api/push/news").catch(() => null); if (r) await tidy(r.out ? [] : r.value); })); });
+self.addEventListener("message", (e) => { if (e.data?.hub === "tidy") e.waitUntil(inTurn(async () => { const r = await ask("/api/push/news").catch(() => null); if (r) await soon(tidy(r.out ? [] : r.value)); })); });
 
 /** The browser gave this phone a new address. Without this the messages would simply stop. */
 self.addEventListener("pushsubscriptionchange", (e) => {

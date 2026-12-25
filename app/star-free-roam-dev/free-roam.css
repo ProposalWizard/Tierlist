@@ -1,0 +1,30 @@
+/* The mate's screen: the game and nothing else. Anything else on the page (the admin menu tab, the chat bubble, the
+   live share pill) is put straight into <body>, so everything there that is not the game's own branch is hidden. */
+body:has([data-secret-game]) > :not(:has([data-secret-game])) { display: none !important; }
+body:has([data-secret-game]) .lv-dock, body:has([data-secret-game]) .kb-recpill, body:has([data-secret-game]) [data-cookie-box] { display: none !important; }
+.fr-game [data-back3d] { display: none !important; }
+.fr-game { touch-action: none; user-select: none; -webkit-user-select: none; }
+/* For photos: no words at all. */
+.fr-game[data-bare] [data-play3d] > :not(:first-child):not([data-play3d-pad]) { visibility: hidden; }
+
+.fr-url { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.fr-code { font-size: 44px; font-weight: 900; letter-spacing: .14em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+/* Harry's screen */
+.fr-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; font-weight: 800; }
+.fr-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--bc-red); margin-right: 6px; }
+.fr-dot[data-on] { background: #35d07f; }
+.fr-talk { width: 100%; min-height: 132px; border: 0; border-radius: 14px; background: var(--bc-amber); color: #1a1300; font-size: 24px; font-weight: 900; cursor: pointer;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: 12px; }
+.fr-talk[data-down] { background: #35d07f; }
+.fr-talk:disabled { opacity: .45; cursor: not-allowed; }
+.fr-talk small { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.fr-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.fr-in { flex: 1 1 180px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--bc-line); border-radius: 6px; background: transparent; color: var(--bc-ink); font-size: 16px; }
+.fr-in.fr-codein { text-transform: uppercase; letter-spacing: .14em; font-weight: 900; }
+.fr-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fr-log li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--bc-line); }
+.fr-log b { font-size: 15px; overflow-wrap: anywhere; }
+.fr-log span { grid-column: 1; font-size: 13px; color: var(--bc-ink2); overflow-wrap: anywhere; }
+.fr-log time { grid-column: 2; grid-row: 1; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.fr-err { font-size: 14px; font-weight: 800; color: var(--bc-red); }

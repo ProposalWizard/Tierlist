@@ -23,7 +23,7 @@ export function Versions({ data, news, onUpload, onCompare }: { data: VideoData;
   const back = useAct("version.unapprove", { says: "The yes is taken back." }), remove = useAct("version.remove", { says: `Version ${v.n} is removed.` }), swap = useAct("post.version", { says: (r) => `The post now has version ${v.n}${r.state === "approved" ? "" : " and waits for a yes"}.` });
   const newest = versions[0]!, best = versions.find((x) => x.approved), used = data.posts.filter((p) => p.version.id === v.id && p.state !== "cancelled"), stuck = v.approved && best?.id === v.id ? data.posts.filter((p) => p.state === "approved" && p.version.n < v.n && !p.targets.some((t) => t.state === "done")) : [];
   // What comes after watching: a yes, or a better version. A phone has room for the first; the other is in the menu there.
-  const next = !phone && may.edit && v.id === newest.id && (!v.approved || v.openNotes > 0), yes = !v.approved && may.approve && <Button go small={!phone} icon={Check} busy={approve.busy} onClick={() => void approve.run({ id: v.id })}>Approve</Button>;
+  const old = v.id !== newest.id, next = !phone && may.edit && !old && (!v.approved || v.openNotes > 0), yes = !v.approved && may.approve && <Button go={!old} small={!phone} icon={Check} busy={approve.busy} onClick={() => void approve.run({ id: v.id })}>Approve{old && ` ${phone ? "v" : "version "}${v.n}`}</Button>;
   return (
     <section className={css.versions} aria-label="Version">
       <div className={css.vrow}>
@@ -45,7 +45,7 @@ export function Versions({ data, news, onUpload, onCompare }: { data: VideoData;
       {v.note && <p className={css.vnote}>{v.note}</p>}
       {v.approved && <p className={css.yes}><CircleCheck aria-hidden />Approved by {people.name(v.approvedBy)}, {when.at(v.approvedAt!)}</p>}
       {!phone && (yes || next) && <div className={css.next}>{yes}{next && <Button small icon={Upload} onClick={onUpload}>Upload version {newest.n + 1}</Button>}</div>}
-      {v.id !== newest.id && !news && <p className={cx(css.vsub, "dim")}>This is an older version. <Button text small onClick={() => open(newest.id)}>Watch version {newest.n}</Button></p>}
+      {old && !news && <p className={cx(css.vsub, "dim")}>This is an older version. <Button text small onClick={() => open(newest.id)}>Watch version {newest.n}</Button></p>}
       {/* A post without a yes moves to the newest approved version by itself. One with a yes keeps what the yes was for. */ may.edit && stuck.map((p) => <Notice key={p.id} tone="warn" action={<Button small busy={swap.busy} onClick={() => void swap.run({ id: p.id, versionId: v.id })}>Use version {v.n}</Button>}>The post{p.at ? ` for ${when.at(p.at)}` : ""} still has version {p.version.n}.</Notice>)}
       {noting && <WhatChanged v={v} onClose={() => setNoting(false)} />}
     </section>

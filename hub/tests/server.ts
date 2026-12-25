@@ -31,7 +31,7 @@ export function pail() {
 const read = async (r: IncomingMessage) => { const all: Buffer[] = []; for await (const c of r) all.push(c as Buffer); return Buffer.concat(all); };
 
 export async function server() {
-  const http = createServer(), media = pail(), asked: string[] = []; await new Promise<void>((ok) => http.listen(0, "127.0.0.1", ok)); const site = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
+  const http = createServer(), media = pail(), asked: string[] = []; http.keepAliveTimeout = 600_000; await new Promise<void>((ok) => http.listen(0, "127.0.0.1", ok)); const site = `http://127.0.0.1:${(http.address() as AddressInfo).port}`;
   const env: Env = { SITE: site, HUB_SECRET: "a-secret-only-for-the-tests-0123456789", MEDIA: media, SPACE: { idFromName: (x: string) => x, get: (id: string) => ({ run: async (who: never, name: never, args: never) => attempt(() => d.rooms.get(id)!.answers.run(who, name, args).result) }) } };
   // The same as in worker/space.ts: a chat's link is short and takes any size.
   const d = door({ site, upload: (space, f) => openUpload(env, space, f.kind === "image" ? f : { ...f, bytes: null }, f.kind === "image", false, (up) => d.rooms.get(space)!.db.run("UPDATE files SET up=? WHERE id=?", JSON.stringify(up), f.id)), link: (key, download) => linkTo(env, key, Date.now(), { download }) });
