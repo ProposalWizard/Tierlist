@@ -1,0 +1,248 @@
+{
+ "tab": "UCL Imperialism",
+ "video": "Champions League Imperialism (posts 18 Jan)",
+ "slug": "ucl-imperialism",
+ "media": ".recordings/thumbs/ucl-imperialism/lab",
+ "note": "First round. All 36 real league-phase clubs, or four equal ones. No winner is hinted: no crown on a club, and the cup's ribbons are made white.",
+ "titles": [
+  {
+   "text": "Champions League Imperialism: Last Club Standing Wins!",
+   "note": ""
+  },
+  {
+   "text": "36 Champions League Clubs, 1 Winner (Imperialism)",
+   "note": ""
+  }
+ ],
+ "niche": {
+  "pools": [
+   "ucl",
+   "exact_views"
+  ],
+  "per_pool": [
+   23,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "champions league imperialism",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "ucl": "Champions League imperialism videos"
+  },
+  "findings": [
+   "468 videos shared with the PL search; only 23 are Champions League imperialism, median 98K.",
+   "A map: 22 of 23.",
+   "A person's face: 11 of 23 creators.",
+   "The cup: 7 of 23.",
+   "Big words: 3 of 23.",
+   "Rival ifTMWicR4tI (Russian): 36 badges on a map, two stars holding it, shocked host, '36 КЛУБОВ' on top."
+  ],
+  "brief": [
+   "Face on one side, map on the other.",
+   "36 is the one number worth writing.",
+   "Four big badges beat 36 small ones at phone size.",
+   "Never make one club look like the winner."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "u05",
+   "reason": "Closest to the rival's 36-club shape, in English, with two stars. Weak: busy; 36 badges are dots at phone size."
+  },
+  {
+   "id": "u03",
+   "reason": "Cleanest at phone size: four badges, the cup, Harry. Weak: looks like many Pazjor videos."
+  },
+  {
+   "id": "u16",
+   "reason": "Night-blue ground stands out in a row of sky-blue rivals. Weak: no rival proof for dark ground."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "u01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg, the trophy in the player's place.",
+   "text": [
+    {
+     "t": "36 CLUBS / 1 WINNER"
+    }
+   ]
+  },
+  {
+   "id": "u02",
+   "idea": "R1 Cunha: Cunha layout with Harry.",
+   "text": [
+    {
+     "t": "UCL IMPERIALISM"
+    }
+   ]
+  },
+  {
+   "id": "u03",
+   "idea": "R2 copies: Copy Pazjor / FC27 Imperialism: sky, 4 lands, arrows, trophy, host right.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u04",
+   "idea": "R2 copies: Copy Pazjor 9.5M: huge face left with crown, map right.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u05",
+   "idea": "R2 copies: Copy the Russian rival ifTMWicR4tI (227k, 38k a day): 36-land map, two stars holding it, host right, 36 CLUBS on top.",
+   "text": [
+    {
+     "t": "36 CLUBS"
+    }
+   ]
+  },
+  {
+   "id": "u06",
+   "idea": "R2 copies: Copy 156 TEAMS: whole 36-club map, giant count, host right.",
+   "text": [
+    {
+     "t": "36 CLUBS"
+    }
+   ]
+  },
+  {
+   "id": "u07",
+   "idea": "R2 copies: Copy Parrins Calcio (1.1M): face left, badges round the cup on flat colours.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u08",
+   "idea": "R2 copies: Copy Ghiellini (1.1M): giant cup in the middle of a blurred map, face right.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u09",
+   "idea": "R2 copies: Copy 'only the winners' (894k): a row of stars around the cup, face right.",
+   "text": [
+    {
+     "t": "WHO WINS?"
+    }
+   ]
+  },
+  {
+   "id": "u10",
+   "idea": "R2 copies: Copy Goodwin FC26 Imperialism: one star with the cup left, four lands right (no crown, so no winner is hinted).",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u11",
+   "idea": "R2 copies: Copy MoreCrunch heads in lands: four stars, arrows to the cup.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u12",
+   "idea": "R2 copies: Copy RF10 (Imperialismo Champions League): name banner on top, map, giant cup right.",
+   "text": [
+    {
+     "t": "IMPERIALISM"
+    }
+   ]
+  },
+  {
+   "id": "u13",
+   "idea": "R3 words: u03 layout, words LAST CLUB WINS.",
+   "text": [
+    {
+     "t": "LAST CLUB WINS"
+    }
+   ]
+  },
+  {
+   "id": "u14",
+   "idea": "R3 words: u06 layout, words 36 to 1.",
+   "text": [
+    {
+     "t": "36 → 1"
+    }
+   ]
+  },
+  {
+   "id": "u15",
+   "idea": "R3 words: u03 layout, a question.",
+   "text": [
+    {
+     "t": "WHO TAKES EUROPE?"
+    }
+   ]
+  },
+  {
+   "id": "u16",
+   "idea": "R3 look: Night-match colours instead of the niche's sky blue (to stand out in a sky-blue row).",
+   "text": [
+    {
+     "t": "LAST CLUB WINS"
+    }
+   ]
+  },
+  {
+   "id": "u17",
+   "idea": "R3 mystery: Copy the '?' land (Niche Football Hub): every badge round one empty crown.",
+   "text": [
+    {
+     "t": "?"
+    }
+   ]
+  },
+  {
+   "id": "u18",
+   "idea": "control: CONTROL: no face, the four-land map and the cup.",
+   "text": [
+    {
+     "t": "no words"
+    }
+   ]
+  },
+  {
+   "id": "u19",
+   "idea": "control: CONTROL: face and cup, no map.",
+   "text": [
+    {
+     "t": "36 CLUBS"
+    }
+   ]
+  },
+  {
+   "id": "u20",
+   "idea": "R2 copies: Copy MaxWell 'ЛЧ ИМПЕРИАЛИЗМ': face left, Europe map, huge name along the bottom.",
+   "text": [
+    {
+     "t": "UCL IMPERIALISM"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225.py"
+}

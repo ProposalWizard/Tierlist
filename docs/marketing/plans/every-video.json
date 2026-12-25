@@ -1,0 +1,637 @@
+{
+ "made": "25 Dec 2026",
+ "videos": [
+  {
+   "id": "v55-slip-part2",
+   "img": "bell",
+   "date": "Sat 26 Dec",
+   "title": "Why Is Bellingham Always On The Floor?",
+   "len": "3:37 long, plus a short",
+   "state": "ready",
+   "stateText": "Finished. Waiting for your voice.",
+   "you": "20 min",
+   "youDo": "Read 38 lines off the teleprompter. No camera.",
+   "open": "He shoots, he goes down, and the question is on screen from the first frame. The red card at 0:13. Then your line: \"So is it cheating, or the reason he's one of the best players in the world?\"",
+   "beats": [
+    [
+     "The charge",
+     29
+    ],
+    [
+     "The case against",
+     37
+    ],
+    [
+     "The case for",
+     58
+    ],
+    [
+     "The doubters",
+     16
+    ],
+    [
+     "Terry's penalty",
+     40
+    ],
+    [
+     "The verdict",
+     37
+    ]
+   ],
+   "build": "All of it is built: our 3D, the comments, the view count, sound effects and a guide voice. Your voice drops in and the picture moves to fit it.",
+   "why": "Your Cunha video got 235,000 views. This is the follow-up its comments asked for.",
+   "links": [
+    [
+     "Teleprompter",
+     "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v55-slip-part2/long/prompter/teleprompter.html"
+    ],
+    [
+     "Watch it on Frame.io",
+     "https://f.io/4-z83W5M"
+    ]
+   ],
+   "nextDo": "It only needs your voice: 38 lines, about 20 minutes.",
+   "sheet": "all-bell",
+   "sheetNote": "The three for YouTube to test against each other. The top one goes first."
+  },
+  {
+   "id": "v79-ai-saves-man-united",
+   "img": "v79",
+   "date": "Sun 27 Dec, midday",
+   "title": "I Gave Claude and ChatGPT the Man United Job",
+   "len": "About 9 minutes, no voice",
+   "state": "paste",
+   "stateText": "Being built. Your paste comes next.",
+   "you": "12 min",
+   "youDo": "Paste one message into ChatGPT and send me its answer. After the season, paste one more.",
+   "open": "The real table at Christmas. The camera drops to the bottom row. \"Man United are bottom. Their mission? Keep them up.\" Then the number to beat: do nothing, and they stay up 59 times in 100.",
+   "beats": [
+    [
+     "The job",
+     40
+    ],
+    [
+     "The two plans",
+     80
+    ],
+    [
+     "First games",
+     100
+    ],
+    [
+     "January signings",
+     60
+    ],
+    [
+     "February to April",
+     110
+    ],
+    [
+     "Last day",
+     70
+    ],
+    [
+     "The same plans, 1,000 seasons",
+     60
+    ],
+    [
+     "Last word",
+     20
+    ]
+   ],
+   "build": "A full season from Christmas, United's real run of games, 3D goals, one live table chart with three lines: Claude, ChatGPT and Nobody.",
+   "why": "United play Forest that day at 4.30pm, so \"bottom at Christmas\" is still the story.",
+   "took": "Pazjor already did \"save Tottenham from relegation\" with five AIs and got 449,000 views, so the idea is not brand new. In his, all five stayed up and nobody was ever in danger. Ours has a real crisis, a team with no manager to beat, 22 games instead of 5, and 1,000 seasons to prove who was better. From him we take the short mission line, each AI guessing the score before every match, and hiding the last number at the end."
+  },
+  {
+   "id": "v77-gpt-vs-claude-fm27",
+   "img": "fm",
+   "date": "Tue 29 Dec",
+   "title": "ChatGPT vs Claude Make Football Manager 27",
+   "len": "About 13 minutes",
+   "state": "film",
+   "stateText": "Script and guide ready. You film.",
+   "you": "4.5 hours, mostly waiting",
+   "youDo": "One day at the laptop with both AIs building, then half an hour of lines. Three judges play for 30 minutes each.",
+   "open": "Both games' match screens, side by side. \"This is Football Manager 27, made by ChatGPT. And this one's made by Claude. Same prompt, two hours each, and I didn't write a line of code.\"",
+   "beats": [
+    [
+     "Both games",
+     45
+    ],
+    [
+     "The prompt",
+     60
+    ],
+    [
+     "An hour of building",
+     90
+    ],
+    [
+     "First play",
+     75
+    ],
+    [
+     "Rounds 2 and 3",
+     60
+    ],
+    [
+     "Eight challenges",
+     270
+    ],
+    [
+     "Blind judges",
+     120
+    ],
+    [
+     "The reveal",
+     60
+    ]
+   ],
+   "build": "The edit, the scoreboard, the locked eighth challenge and the captions. A private test build is running now to check the prompt works.",
+   "why": "The only straight copy we found is Turkish and has 4,700 views. The FC 27 version got 1.7 million.",
+   "links": [
+    [
+     "Filming guide",
+     "https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/FILM.md"
+    ],
+    [
+     "Teleprompter",
+     "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/teleprompter.html"
+    ]
+   ],
+   "took": "Tikoco's FIFA 27 shows both finished games by second 5, puts a padlock on the last challenge, and lets one chase fail for minutes. We do all three. His version ends on a four-second opinion. Ours ends on blind scores.",
+   "sheet": "all-fm",
+   "sheetNote": "21 tries. The one above works today. The best one, f21, needs a real picture from each finished game."
+  },
+  {
+   "id": "v78-ai-trains-football",
+   "img": "v78",
+   "date": "Thu 31 Dec",
+   "title": "I Made ChatGPT Play Football Against Claude",
+   "len": "About 10 minutes, no voice",
+   "state": "paste",
+   "stateText": "Pitch built. Test teams are training now.",
+   "you": "7 min",
+   "youDo": "Paste one message into ChatGPT, send me the file it writes. After the final, paste one more.",
+   "open": "Game 1: six little robots fall over the ball. The counter runs to game 50,000 and the same robots pass it round and score. Orange is coached by Claude, green by ChatGPT.",
+   "beats": [
+    [
+     "Game 1",
+     40
+    ],
+    [
+     "To game 1,000",
+     120
+    ],
+    [
+     "To game 10,000",
+     180
+    ],
+    [
+     "To game 50,000",
+     120
+    ],
+    [
+     "Best of five",
+     120
+    ]
+   ],
+   "build": "The pitch, the training, every match, the robots, the sound and the full cut. Each AI's own words are the captions.",
+   "why": "The best gap we found. The big AI-learns-football video has 9 million views and nobody has made two AIs coach against each other.",
+   "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking."
+  },
+  {
+   "id": "pl-past-present-imperialism",
+   "img": "pl",
+   "date": "Sat 2 Jan",
+   "title": "Premier League Past & Present Imperialism",
+   "len": "About 27 minutes",
+   "state": "film",
+   "stateText": "Being remade with the new opening. Then you film.",
+   "you": "50 min",
+   "youDo": "One take, blind: watch it once on the DJI and talk when a YOUR CALL card comes up. No green screen. Don't open the file from 18 December.",
+   "open": "Every club against its own old self. Rules by 0:15, title at 0:21, the first spin at 0:24, your first call at 0:33, first goal at about 0:42.",
+   "beats": [
+    [
+     "Rules and first game",
+     60
+    ],
+    [
+     "Quick early games",
+     540
+    ],
+    [
+     "Middle",
+     480
+    ],
+    [
+     "Last six, longer goals",
+     300
+    ],
+    [
+     "The final",
+     240
+    ]
+   ],
+   "build": "The island, 40 sides, the 3D goals and the steals. New this week: a PAST v PRESENT score all the way through, and a true fact about every side for you to talk about.",
+   "why": "Pazjor's Premier League one has 1.25 million views, and his Past & Present world one 4.5 million. Nobody keeps a past against present score.",
+   "took": "From Pazjor's Premier League one: he always has something true to say about a club, and the middle never sits still. So ours now has a fact on every match card, a score between past and present, and shorter early games.",
+   "sheet": "all-pl",
+   "sheetNote": "20 tries. The pick is p10. Next best are p03 and p05."
+  },
+  {
+   "id": "v80-ai-football-ad",
+   "img": "v80",
+   "date": "Tue 5 Jan",
+   "title": "ChatGPT vs Claude: Who Makes the Better Football Advert?",
+   "len": "About 6 minutes, no voice",
+   "state": "paste",
+   "stateText": "The film kit is built. One last check, then your paste.",
+   "you": "15 min",
+   "youDo": "Open our folder in the Codex app, paste two messages, zip the folder and send it back.",
+   "open": "Both adverts play in full, as Film A and Film B. \"One of these was made by ChatGPT. Which one?\"",
+   "beats": [
+    [
+     "Film A, Film B",
+     70
+    ],
+    [
+     "The same message",
+     40
+    ],
+    [
+     "How each one built it",
+     90
+    ],
+    [
+     "Each fixes its worst three moments",
+     60
+    ],
+    [
+     "Five checks",
+     60
+    ],
+    [
+     "The reveal",
+     40
+    ]
+   ],
+   "build": "3D footballers, 88 moves, a stadium, music and sounds, the same for both AIs. A made-up boot called HALFTURN, so no brand trouble.",
+   "why": "Nike's own AI advert is the reference. A gap, but a wildcard: nobody has proved people search for it.",
+   "took": "From Nike's AI advert: people keep looking for the moment the AI gives itself away. So both films play blind, with half a second of near silence before each one."
+  },
+  {
+   "id": "v64-ai-skill-move",
+   "img": "v64",
+   "date": "Fri 8 Jan",
+   "title": "An AI Invented This Skill Move. I Didn't Tell the Defender.",
+   "len": "About 9 minutes",
+   "state": "film",
+   "stateText": "Script ready. Needs you, Mikey and a ball.",
+   "you": "3 hours",
+   "youDo": "Ask the AI for five moves, learn one, use it on Mikey ten times. Then he finds out, and you go again. Mikey must not know what it is about.",
+   "open": "You on the grass with your phone, the question typed out beside you. \"An AI made up this skill move a few hours ago, and I'm about to try it on Mikey. I haven't told him.\"",
+   "beats": [
+    [
+     "The secret",
+     30
+    ],
+    [
+     "Five invented moves",
+     80
+    ],
+    [
+     "Can I do it?",
+     75
+    ],
+    [
+     "The plan, drawn on paper",
+     10
+    ],
+    [
+     "Round 1, he has no idea",
+     120
+    ],
+    [
+     "He finds out",
+     45
+    ],
+    [
+     "Round 2, he knows",
+     120
+    ],
+    [
+     "Marks out of ten",
+     75
+    ]
+   ],
+   "build": "The move in our 3D world on the same day, so Mikey can see it, plus the full edit.",
+   "why": "Kieran Brown got 1.2 million asking AI for moves. In his, no defender turns up in the first minute. Ours is about the defender.",
+   "links": [
+    [
+     "Filming guide",
+     "https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v64-ai-skill-move/kit/FILM.md"
+    ],
+    [
+     "Teleprompter",
+     "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v64-ai-skill-move/kit/teleprompter.html"
+    ]
+   ],
+   "took": "From Kieran Brown: he stands on the grass and the question types itself out beside him, one fixed spot shows every try so you trust the count, and he draws the trick before he does it. From the skateboarder: prove it's new in the first minute, and give one reason for every fail. A tag stays on screen the whole time, GO 3 / 10 and HE DOESN'T KNOW, so it works with the sound off."
+  },
+  {
+   "id": "v66-series-ep0-trailer",
+   "img": "v66",
+   "date": "Tue 12 Jan",
+   "title": "I'm Making My Own Football Game (I Can't Code)",
+   "len": "About 6 minutes",
+   "state": "film",
+   "stateText": "Script rewritten today. You film.",
+   "you": "45 min",
+   "youDo": "Talk to the DJI at your desk, read the voice lines, then play one match and stop on the worst thing in it.",
+   "open": "A real goal from the game. \"This is my football game. I've never written a line of code in my life.\" July and today side by side before 0:30.",
+   "beats": [
+    [
+     "July and today",
+     30
+    ],
+    [
+     "How it started",
+     75
+    ],
+    [
+     "Three daft bugs",
+     80
+    ],
+    [
+     "One live match",
+     85
+    ],
+    [
+     "What gets fixed next",
+     60
+    ]
+   ],
+   "build": "The before and after shots, the bug freezes with a red ring, the edit and the short.",
+   "why": "GAFFER made this exact video with 6,150 subscribers and got 93,000, then 127,000.",
+   "links": [
+    [
+     "Filming guide",
+     "https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v66-series-ep0-trailer/kit/FILM.md"
+    ],
+    [
+     "Teleprompter",
+     "https://htmlpreview.github.io/?https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/videos/v66-series-ep0-trailer/kit/teleprompter.html"
+    ]
+   ],
+   "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute."
+  },
+  {
+   "id": "014-ucl-imperialism",
+   "img": "ucl",
+   "date": "Mon 18 Jan",
+   "title": "Champions League Imperialism",
+   "len": "About 26 minutes",
+   "state": "later",
+   "stateText": "Practice version done. Gets the new opening after the Premier League one.",
+   "you": "50 min",
+   "youDo": "One take, blind, same as the Premier League one.",
+   "open": "36 clubs, one island, last one standing. Same quick start: first spin inside 30 seconds.",
+   "beats": [
+    [
+     "Rules and first game",
+     60
+    ],
+    [
+     "Quick early games",
+     540
+    ],
+    [
+     "Middle",
+     420
+    ],
+    [
+     "Last eight",
+     300
+    ],
+    [
+     "The final",
+     240
+    ]
+   ],
+   "build": "Everything but your face. A fact for each of the 36 clubs, like the Premier League one.",
+   "why": "It goes out the day before matchday 7. The Russian version has 224,000 views.",
+   "took": "The same changes as the Premier League one, plus the map of 36 badges from the Russian version.",
+   "sheet": "all-ucl",
+   "sheetNote": "20 tries. The pick is u05. Next best are u03 and u16."
+  }
+ ],
+ "shorts": {
+  "img": "v81",
+  "title": "Devlog shorts: one daft bug at a time",
+  "len": "About 35 seconds each",
+  "you": "5 min each",
+  "youDo": "Read nine short lines.",
+  "list": [
+   [
+    "Sat 26 Dec",
+    "My Team-mates Were Blocking My Shots",
+    "34% of long shots, now 0%"
+   ],
+   [
+    "Sun 27 Dec",
+    "A Centre-back Won The Golden Boot",
+    "24 goals, from a defender"
+   ],
+   [
+    "Mon 28 Dec",
+    "We Forgot To Draw The Grass",
+    "\"It looks like an ice rink\""
+   ]
+  ],
+  "shape": "The broken thing, frozen with a red ring. Why it broke. The same shot, fixed. One number. One question. Ten more are being listed after these."
+ },
+ "fix": {
+  "img": "mb",
+  "title": "Mbappé chop: new title and thumbnail",
+  "you": "2 min",
+  "youDo": "Change both in YouTube Studio. The video stays as it is.",
+  "words": "New title: \"Why Defenders Always Fall For The Mbappé Chop\". Same title without the brackets at the end."
+ },
+ "intro": "Nine long videos and a run of shorts, from 26 December to 18 January.",
+ "jobs": [
+  {
+   "id": "bell-voice",
+   "do": "Read the Bellingham lines",
+   "time": "20 min",
+   "for": "38 lines on the teleprompter, no camera. For Saturday 26 December."
+  },
+  {
+   "id": "united-paste",
+   "do": "Paste the Man United message into ChatGPT",
+   "time": "12 min",
+   "for": "I'll send the message as soon as its rules are locked. For Sunday 27 December."
+  },
+  {
+   "id": "robots-paste",
+   "do": "Paste the football robots message into ChatGPT",
+   "time": "7 min",
+   "for": "You send me the file it writes. For Thursday 31 December."
+  },
+  {
+   "id": "advert-paste",
+   "do": "Paste the advert messages into the Codex app",
+   "time": "15 min",
+   "for": "Two messages, then send the folder back. For Tuesday 5 January."
+  },
+  {
+   "id": "shorts-voice",
+   "do": "Read the first three devlog shorts",
+   "time": "15 min",
+   "for": "Nine short lines each. They have a stand-in voice until you do."
+  },
+  {
+   "id": "mbappe",
+   "do": "Swap the Mbappé title and thumbnail",
+   "time": "2 min",
+   "for": "In YouTube Studio, any time."
+  },
+  {
+   "id": "stills",
+   "do": "Take two photos of your face",
+   "time": "5 min",
+   "for": "Shocked with both hands on your head, then worried with a hand over your mouth. Plain wall, facing a window. For the thumbnails."
+  },
+  {
+   "id": "fm27",
+   "do": "Film the Football Manager 27 day",
+   "time": "4.5 hours",
+   "for": "Mostly waiting while the AIs build. For Tuesday 29 December."
+  },
+  {
+   "id": "pl",
+   "do": "Film the Premier League one, blind",
+   "time": "50 min",
+   "for": "One take on the DJI. For Saturday 2 January."
+  },
+  {
+   "id": "mikey",
+   "do": "One afternoon with Mikey and a ball",
+   "time": "3 hours",
+   "for": "Only tell him you need him for a video. For Friday 8 January."
+  },
+  {
+   "id": "ep1",
+   "do": "Film Episode 1 at your desk",
+   "time": "45 min",
+   "for": "For Tuesday 12 January."
+  },
+  {
+   "id": "ucl",
+   "do": "Film the Champions League one, blind",
+   "time": "50 min",
+   "for": "Before Monday 18 January."
+  }
+ ],
+ "decided": [
+  [
+   "Man United gets saved in our own season first, not in the real game",
+   "It costs nothing and it can go out on Sunday. If it does well, we do it again in the real Football Manager 27, which is £39.99, and that stays your call."
+  ],
+  [
+   "Two AIs in the football match, not three",
+   "Gemini stays out of the first one, so it is a clean Claude against ChatGPT."
+  ],
+  [
+   "FC 27 stays parked",
+   "At least four videos already did it, up to 1.7 million views. Football Manager has one small copy."
+  ],
+  [
+   "The Man United job goes out before the Football Manager 27 video",
+   "Both say \"save Man United\", but only the first is tied to this weekend's news."
+  ],
+  [
+   "Episode 1 ends on a promise",
+   "It asks viewers for the worst thing in the game and says we will fix one. If you don't want to promise that, cut line E18."
+  ],
+  [
+   "Both AIs run on High",
+   "Opus 5.6 against GPT-6.3 Astra, and it says so on screen."
+  ]
+ ],
+ "missingNote": "Seventeen videos are in the folder and working. Fourteen never arrived, or stopped halfway. The one I need most is AI Warehouse, AI Learns to Play Soccer.",
+ "missing": [
+  [
+   "AI Warehouse, AI Learns to Play Soccer",
+   "The one I need most, for the robots video.",
+   "https://youtu.be/ta99S6Fh53c"
+  ],
+  [
+   "Kieran Brown, I Asked AI to Invent New Football Moves",
+   "Only the first minute came through.",
+   "https://youtu.be/-wMupYCVklw"
+  ],
+  [
+   "Kieran Brown, the iconic moves one",
+   "Only the first minute came through.",
+   "https://youtu.be/LKl34d4wgWM"
+  ],
+  [
+   "Kieran Brown, I Tricked a Pro Keeper",
+   "",
+   "https://youtu.be/aPrY3WkdGQc"
+  ],
+  [
+   "Pazjor, Past & Present Football Imperialism",
+   "",
+   "https://youtu.be/KK8ejrLXljU"
+  ],
+  [
+   "Nike, Rip The Script",
+   "",
+   "https://youtu.be/IyZ1WIua_1s"
+  ],
+  [
+   "7 devs compete to make the smartest racing AI",
+   "",
+   "https://youtu.be/5a5O8yQpQu8"
+  ],
+  [
+   "BIPN AI, Astra makes FC 27 three ways",
+   "",
+   "https://youtu.be/sH6rDfnnLYY"
+  ],
+  [
+   "Zealand, Someone Made Their Own Football Manager",
+   "",
+   "https://youtu.be/gFDexhGb3Ro"
+  ],
+  [
+   "France 24, why footballers fall down to stay ahead",
+   "",
+   "https://youtu.be/BcYVqG6KVY4"
+  ],
+  [
+   "Rocket Sledge, every rank invents a mechanic",
+   "",
+   "https://youtu.be/LCx3e1kSUp4"
+  ],
+  [
+   "b2studios, AI invents bowling techniques",
+   "",
+   "https://youtu.be/EWjUY_3ubf4"
+  ],
+  [
+   "McEw, Nerd Plays Soccer",
+   "",
+   "https://youtu.be/EWXSgA024_U"
+  ],
+  [
+   "TFVGaming, 21 impossible skills",
+   "",
+   "https://youtu.be/nkGxtIL97bA"
+  ]
+ ],
+ "foot": "Dates are my plan and move if a job on your list moves. Made 25 December 2026."
+}
