@@ -47,7 +47,7 @@ export class MiniPath { constructor(readonly d = "") {} }
 class Ctx2 {
   private along(p: MiniPath) {
     const saved = this.subs; this.subs = []; let x = 0, y = 0;
-    for (const m of p.d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    for (const m of Array.from(p.d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g))) {
       const up = m[1].toUpperCase(), rel = m[1] !== up, n = (m[2].match(/-?\d*\.?\d+(?:e-?\d+)?/g) ?? []).map(Number), size = { M: 2, L: 2, H: 1, V: 1, Q: 4, C: 6, Z: 0 }[up] ?? 2;
       if (up === "Z") { this.closePath(); continue; }
       for (let i = 0; i + size <= n.length; i += size) { const a = n.slice(i, i + size).map((v, j) => (rel ? v + (up === "V" ? y : up === "H" ? x : j % 2 ? y : x) : v)); if (up === "M") { if (i) this.lineTo(a[0], a[1]); else this.moveTo(a[0], a[1]); [x, y] = a; } else if (up === "L") { this.lineTo(a[0], a[1]); [x, y] = a; } else if (up === "H") { x = a[0]; this.lineTo(x, y); } else if (up === "V") { y = a[0]; this.lineTo(x, y); } else if (up === "Q") { this.quadraticCurveTo(a[0], a[1], a[2], a[3]); x = a[2]; y = a[3]; } else if (up === "C") { this.bezierCurveTo(a[0], a[1], a[2], a[3], a[4], a[5]); x = a[4]; y = a[5]; } }
