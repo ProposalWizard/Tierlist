@@ -64,7 +64,7 @@ Day 156: A Centre-back Won the Golden Boot #Shorts
 ```
 **YouTube description**
 ```
-A defender finished top scorer in my football game. The squad builder had called him a striker, so he scored like one.
+A defender finished top scorer in my football game. The squad builder had called him a striker, so he scored like one. He won it in 63 of 2,098 test seasons.
 
 Which defender would you put up front?
 
