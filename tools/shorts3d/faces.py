@@ -3,11 +3,13 @@ import numpy as np
 #        left eye x,y  right eye x,y  half w,h   mouth x,y,half w   brow height over the eye
 HEAD={'toon-p1':((-5.0,16.5),(4.4,16.5),(2.3,1.33),(-.4,8.3,3.8),2.75),'toon-p2':((-4.5,16.5),(4.2,16.6),(2.3,1.27),(0,9.05,3.8),2.75),'toon-p3':((-4.83,16.4),(4.33,16.4),(2.3,1.07),(-.3,7.35,4.2),2.6),
 'toon-p4':((-4.0,14.7),(4.07,14.7),(1.75,.8),(.1,7.0,2.7),2.0),'toon-p5':((-4.33,14.7),(4.4,14.6),(1.95,.95),(0,6.9,3.5),2.3),'toon-p6':((-4.5,16.3),(4.07,16.2),(2.0,1.0),(-.4,8.25,3.6),2.35)}
+HEAD.update({'toon-mgr':((-5.3,17.9),(5.0,17.9),(2.5,1.15),(.1,7.8,5.0),3.0),'toon-mgr2':((-4.7,17.0),(4.8,17.2),(2.2,1.2),(0,8.0,4.2),2.7),'toon-k1':((-4.45,13.65),(4.3,13.65),(2.0,1.2),(.3,7.0,3.9),2.9),'toon-k2':((-4.1,14.1),(4.13,14.2),(1.9,1.15),(-.1,6.8,3.8),2.9)});HEAD['toon-mgr3']=HEAD['toon-mgr2']
 for a,b in (('toon-p7','toon-p3'),('toon-p8','toon-p3'),('toon-p9','toon-p3')): HEAD[a]=HEAD[b]
 FACE={'blink':'shut,,','talk':',,talk','talk2':',,small','oh':'wide,up,oh','shock':'wide,up,gasp','laugh':'happy,up,laugh','grin':',up,laugh','worry':',worry,frown','sad':'half,worry,frown','angry':',angry,flat','shout':',angry,laugh','think':'side,one,flat','flat':',,flat','look_l':'left,,','look_r':'right,,','happy':'happy,,','stare':'wide,,flat','smug':'half,one,smirk'}
 def paint(out,B,face,skin,hair):
     f=FACE.get(face,face).split(',');f+=['']*(3-len(f));h=HEAD.get(B['meta'].get('model','toon-p2'))
-    if h is None: return out
+    if h is None:   # the same heads on other bodies, a little bigger or smaller
+        m=B['meta'];b0,g={True:('toon-p3',.1432),False:('toon-p1',.1398)}[m['model'].endswith('h3')];h=HEAD[b0];q=(m['face']['eyeY']-m['face']['chinY'])/g;P=lambda a:(a[0]*q,(a[1]-2)*q+2);h=(P(h[0]),P(h[1]),(h[2][0]*q,h[2][1]*q),(*P(h[3][:2]),h[3][2]*q),h[4]*q)
     p=B['pos'];n=B['nor'];x=p[...,0]*100;y=(p[...,1]-B['meta']['face']['chinY'])*100+2;on=(n[...,2]>.03)&(p[...,2]>B['meta']['face']['frontZ']-.115);out=out.copy();M=B['mask']
     def aa(d,w=.05): return np.clip(.5-d/w,0,1)*on              # signed distance (cm) -> soft edge
     def put(m,c): m=m[...,None];out[:]=out*(1-m)+np.asarray(c,np.float32)*m
@@ -17,7 +19,7 @@ def paint(out,B,face,skin,hair):
     (lx,ly),(rx,ry),(ew,eh),(mx,my,mw),bh=h;eyes,brow,mouth=f;dark=np.array([.012,.008,.008])
     if brow:
         for s,cx,cy in ((-1,lx,ly),(1,rx,ry)):
-            X=(x-cx)*s;c=near(cx,cy+bh+.9,3.,1.2);reg=on&(M[...,2]>.12)&(abs(X)<4.)&(y>cy+eh+.25)&(y<cy+bh+2.4)&(y<18.9+(1 if bh>2.5 else 0))
+            X=(x-cx)*s;c=near(cx,cy+bh+.9,3.,1.2);reg=on&(M[...,2]>.12)&(abs(X)<4.)&(y>cy+eh+.25)&(y<cy+bh+2.4)&(y<cy+bh+1.7)
             put(reg*1.,c)
             up,tilt={'up':(.75,0),'worry':(.35,-.28),'angry':(-.45,.33),'one':(.9 if s>0 else -.2,.0)}.get(brow,(0,0));u=np.clip((X+2.5)/5.,0,1);yy=cy+bh+up+.55*np.sin(u*np.pi*.8)+tilt*(X)*1.;th=.52*(1-.55*u);d=abs(y-yy)-th;d=np.maximum(d,abs(X)-2.6);put(aa(d,.12),hair*1.05)
     if eyes:
