@@ -1,7 +1,7 @@
 /** One profile: its whole database, its open screens and its clock. */
 import { DurableObject } from "cloudflare:workers";
 import { migrate, run, type Ran, type RuleName } from "./core/areas";
-import type { Db } from "./core/db";
+import { one, type Db } from "./core/db";
 import type { Actor, Outside } from "./core/kit";
 import { dailyJobs, unpack } from "./engine/daily";
 import { Engine } from "./engine/engine";
@@ -40,6 +40,10 @@ export class Space extends DurableObject<Env> {
   }
   override async webSocketMessage() { /* screens only listen */ }
   override async webSocketClose(ws: WebSocket, code: number) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch { /* already closed */ } }
+  /* Sealed notes the sign-in pages need for a few minutes. Only the front door can reach these: they are not rules. */
+  async keep(name: string, sealed: string, endsAt: number) { this.db.run("INSERT INTO secrets (name,sealed,hint,by,at,endsAt) VALUES (?,?,NULL,'hub',?,?) ON CONFLICT(name) DO UPDATE SET sealed=excluded.sealed, at=excluded.at, endsAt=excluded.endsAt", name, sealed, Date.now(), endsAt); }
+  async kept(name: string): Promise<string | null> { return one<{ sealed: string }>(this.db, "SELECT sealed FROM secrets WHERE name=? AND substr(name,1,8)<>'account:' AND endsAt>?", name, Date.now())?.sealed ?? null; }
+  async forget(name: string) { this.db.run("DELETE FROM secrets WHERE name=? AND substr(name,1,8)<>'account:'", name); }
   /** Someone left the profile: their open screens stop hearing about it. */
   async drop(personId: string) { for (const ws of this.ctx.getWebSockets(personId)) { try { ws.close(4001, "signed out"); } catch { /* closed */ } } }
 }
