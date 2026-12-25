@@ -379,7 +379,7 @@ export class StoryPlace implements Show {
     const others = Array.from(this.bodies.values()).filter((x) => x !== b && !x.stand.off).map((x) => (x.walk ? x.walk.way[x.walk.way.length - 1] : x.stand.pos));
     if (!o.gone && others.some((p) => far(p, s!.pos) < 0.6)) s = beside(s, from, others, side);
     if (b.seated) { b.stand.seat = undefined; this.sitting(b); }
-    const way = wayRound(this.location, from, s.pos), long = lengthOf(from, way);
+    const way = wayRound(this.location, from, s.pos, undefined, others), long = lengthOf(from, way);
     // at the end: turned to whoever he came to talk to
     const him = !o.gone && o.yaw === undefined ? this.here().filter((x) => x !== id && far(this.rootOf(x).pos, s!.pos) < 2.6)[0] : null;
     const yaw = o.gone ? null : o.yaw ?? (him ? towards(s.pos, this.rootOf(him).pos, s.yaw) : s.yaw);

@@ -139,6 +139,8 @@ export class StoryCamera {
       this.own = this.solve(n.ask);
     }
     this.talk.tick(t, this.soon, w, h);
+    // (the talk's camera keeps to its side of the two of them: when that is behind the one who speaks, he is filmed from in front)
+    if (!this.own && fresh && this.ask?.on === "one" && this.track.shot.fixed?.pos && this.back(this.ask.who, this.track.shot.fixed.pos as Vec3) > 1) this.own = this.alone(this.ask.who, this.ask.size);
     if (!this.own) { this.tidy(dt, fresh); return; }
     const k = 1 + (this.push.to - 1) * smooth((t - this.push.at) / Math.max(0.1, this.push.dur));
     const p = this.own(t, k);
@@ -296,6 +298,8 @@ export class StoryCamera {
     const h = this.heads.get(id), f = this.faceYaw(id) ?? this.bodyYaw(id);
     return h && f !== null ? Math.abs(wrap(f - yawOf(h, from))) : 0;
   }
+  /** Nobody talks with the back of his head: what a camera behind his ear costs. */
+  private back(id: string, from: Vec3): number { return Math.max(0, this.turned(id, from) - 1.35) * 9; }
   /** May a camera stand here: in the place, in nobody's ear, and does it see these heads past everybody else's? */
   private cost(p: CamPose, see: Vec3[], whose: string[]): number {
     if (!this.inside(p.pos)) return 100;
@@ -333,13 +337,14 @@ export class StoryCamera {
         // how much of each face there is: they look at each other
         const face = (h: Vec3, o: Vec3) => { const u = Math.hypot(o[0] - h[0], o[2] - h[2]) || 1, v = Math.hypot(c.pos[0] - h[0], c.pos[2] - h[2]) || 1; return ((o[0] - h[0]) * (c.pos[0] - h[0]) + (o[2] - h[2]) * (c.pos[2] - h[2])) / (u * v); };
         const lap = Math.abs(P.x - Q.x) < 0.36 * Math.min(P.k, Q.k) ? 4 : 0;
-        const cost = this.cost(c, [p, q], [a, b]) + lap + (S.most - size) * (0.9 / S.most) + Math.abs(off) * 0.003 + wide * 0.022 + Math.max(0, 0.24 - face(p, q)) * 1.6 + Math.max(0, -0.5 - face(q, p)) * 3;
+        const cost = this.cost(c, [p, q], [a, b]) + this.back(a, c.pos) + lap + (S.most - size) * (0.9 / S.most) + Math.abs(off) * 0.003 + wide * 0.022 + Math.max(0, 0.24 - face(p, q)) * 1.6 + Math.max(0, -0.5 - face(q, p)) * 3;
         if (cost < low) { low = cost; best = { yaw, fov, size }; }
         break;
       }
     }
     if (!best || low > 7) return null;
     const g = best;
+    if (this.back(a, aimAt(M, { x: S.x, y: S.y, size: g.size, yaw: g.yaw, fov: g.fov, aspect: A }).pos) > 1.5) return this.alone(a, "over");
     return (_t, k) => { const x = this.heads.get(a) ?? p, y = this.heads.get(b) ?? q; return aimAt(mix(x, y, 0.5), { x: S.x, y: S.y, size: g.size * (1 + (k - 1) * 0.6), yaw: g.yaw, fov: g.fov, aspect: this.aspect() }); };
   }
 
@@ -351,22 +356,24 @@ export class StoryCamera {
     if (!head) return null;
     const by = this.bodyYaw(id) ?? this.side + Math.PI, fy = this.faceYaw(id) ?? by, look = him ? yawOf(head, him) : by + wrap(fy - by) * 0.6;
     const rise = him ? Math.max(-0.34, Math.min(0.2, Math.atan2(head[1] - him[1], Math.hypot(head[0] - him[0], head[2] - him[2]) + 0.6))) : 0;
-    let best: { yaw: number; fov: number; x: number } | null = null, low = Infinity;
+    let best: { yaw: number; fov: number; x: number; near: number } | null = null, low = Infinity;
     // (filmed twice running from one side: the third time from the other)
     const past = this.stood.get(id) ?? [], again = past.length > 1 && Math.abs(wrap(past[0] - past[1])) < 0.3 ? past[1] : 0;
-    for (const wide of [0, 6, 12, 20]) {
-      for (const off of [-24, 24, -34, 34, -14, 14, -46, 46, -60, 60, 0, -76, 76]) {
+    // (his face to a wall: nearer, and if need be further round)
+    for (const near of [1, 1.3]) for (const wide of [0, 6, 12, 20]) {
+      if (near > 1 && low < 3) break;
+      for (const off of [-24, 24, -34, 34, -14, 14, -46, 46, -60, 60, 0, -76, 76, -95, 95]) {
         const yaw = look + Math.PI + off * RAD, fov = Math.min(62, F.fov + wide);
         // he looks across the picture: more room in front of his nose
         const across = Math.sin(look - (yaw + Math.PI)), x = Math.abs(across) < 0.1 ? 0.5 : across > 0 ? F.x : 1 - F.x;
-        const p = aimAt(head, { x, y: F.y, size: scr === "tall" ? F.size * A : F.size, yaw, rise, fov, aspect: A });
-        const c = this.cost(p, [head], [id]) + wide * 0.03 + Math.abs(Math.abs(off) - 26) * 0.012 + (1 - Math.cos(yaw - this.side)) * 0.5 + (again && Math.abs(wrap(yaw - again)) < 0.3 ? 0.16 : 0);
-        if (c < low) { low = c; best = { yaw, fov, x }; }
+        const p = aimAt(head, { x, y: F.y, size: (scr === "tall" ? F.size * A : F.size) * near, yaw, rise, fov, aspect: A });
+        const c = this.cost(p, [head], [id]) + (near - 1) + this.back(id, p.pos) + wide * 0.03 + Math.abs(Math.abs(off) - 26) * 0.012 + (1 - Math.cos(yaw - this.side)) * 0.5 + (again && Math.abs(wrap(yaw - again)) < 0.3 ? 0.16 : 0);
+        if (c < low) { low = c; best = { yaw, fov, x, near }; }
       }
     }
     if (!best) return null;
     const b = best; this.stood.set(id, [...past, b.yaw].slice(-2));
-    return (_t, k) => { const h = this.heads.get(id) ?? head, a = this.aspect(); return aimAt(h, { x: b.x, y: F.y, size: (this.tall ? F.size * a : F.size) * k, yaw: b.yaw, rise, fov: b.fov, aspect: a }); };
+    return (_t, k) => { const h = this.heads.get(id) ?? head, a = this.aspect(); return aimAt(h, { x: b.x, y: F.y, size: (this.tall ? F.size * a : F.size) * b.near * k, yaw: b.yaw, rise, fov: b.fov, aspect: a }); };
   }
 
   /** Two or more who sit side by side, or stand about: all their faces in one picture. */
@@ -396,13 +403,17 @@ export class StoryCamera {
         break;
       }
     }
-    if (who.length === 2 && low > 2) return this.alone(who[0], "over"); // (no way to have both faces: him who speaks, then)
+    if (who.length === 2 && (low > 2 || (best && this.behind(who[0], best, M, S, A)))) return this.alone(who[0], "over"); // (no way to have both faces: him who speaks, then)
     if (!best) return null;
     const b = best;
     return (_t, k) => {
       const h = who.map((i) => this.heads.get(i)!), m: Vec3 = [0, 1, 2].map((i) => h.reduce((s, x) => s + x[i], 0) / h.length) as Vec3;
       return aimAt(m, { x: (S.l + S.r) / 2, y: S.y, size: b.size * (1 + (k - 1) * 0.6), yaw: b.yaw, fov: b.fov, aspect: this.aspect() });
     };
+  }
+
+  private behind(id: string, g: { yaw: number; fov: number; size: number }, at: Vec3, S: { l: number; r: number; y: number }, aspect: number): boolean {
+    return this.back(id, aimAt(at, { x: (S.l + S.r) / 2, y: S.y, size: g.size, yaw: g.yaw, fov: g.fov, aspect }).pos) > 1.5;
   }
 
   /** A thing, big enough to read, a little from above. */
