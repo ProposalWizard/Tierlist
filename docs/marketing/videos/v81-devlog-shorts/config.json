@@ -1,0 +1,10 @@
+{
+  "_how_to_change_the_day": "Change 'post' to the day the short goes up. The day number is worked out from day1 (25 Jul 2026 = Day 1). To force a number, put it in 'day' (for example 160). Then run: python3 build/make.py s1   (or s2, s3, all). The voice, the captions, the chip on screen and the teleprompter all follow.",
+  "day1": "2026-07-25",
+  "shorts": {
+    "s1": { "post": "2026-12-26", "day": null, "title": "My Team-mates Were Blocking My Shots" },
+    "s2": { "post": "2026-12-27", "day": null, "title": "A Centre-back Won The Golden Boot" },
+    "s3": { "post": "2026-12-28", "day": null, "title": "We Forgot To Draw The Grass" }
+  },
+  "voice": { "engine": "kokoro", "name": "bm_george", "speed": 1.2, "lang": "en-gb", "gap": 0.16 }
+}

@@ -310,6 +310,13 @@ if __name__ == "__main__":
     if "--list" in ARGS:
         for a, b, nm in SH: print(f"{a:7.2f} {b - a:5.2f}s {'<1.2 !!' if b - a < 1.2 else '':7s} {nm}")
         sys.exit()
+    if "--shots" in ARGS:                                      # for fit55.py: every shot, and what starts the next one (line key, index of its word)
+        out = []
+        for a, b, nm in SH:
+            nx = next((s for s in SCENES if abs(s["start"] - b) < 1e-3), None); wd = next((x[2] for x in getattr(SC, "SHOTS", []) if nx and x[1] is nx["fn"] and x[0] == nx["key"]), None)
+            i = next((i for i, w in enumerate(L[nx["key"]]["words"]) if _nw(w[0]).startswith(_nw(wd))), None) if wd else None
+            out.append(dict(start=a, dur=b - a, name=nm, next=nx["key"] if nx else None, word=i, last=line_at(b - 0.02)))
+        json.dump(out, open(ARGS[ARGS.index("--shots") + 1], "w")); sys.exit()
     if "--cuts" in ARGS:
         short = [(a, b, nm) for a, b, nm in SH if b - a < 1.2]
         print(f"CUT SWEEP: {len(SH)} shots, shortest {min(b - a for a, b, _ in SH):.2f} s, {len(short)} under 1.2 s")
@@ -350,13 +357,14 @@ if __name__ == "__main__":
     if "--patch" in ARGS:
         i = ARGS.index("--patch"); patch(ARGS[i + 1], ARGS[i + 2], [tuple(map(float, x.split("-"))) for x in ARGS[i + 3].split(",")], int(_arg("--procs", "4"))); sys.exit()
     if "--final" in ARGS:
-        mixf, outf = ARGS[ARGS.index("--final") + 1], ARGS[ARGS.index("--final") + 2]; N = int(round(TOTAL * FPS)); procs = int(_arg("--procs", "4"))
-        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mixf,
+        mixf, outf = ARGS[ARGS.index("--final") + 1], ARGS[ARGS.index("--final") + 2]; N = int(round(TOTAL * FPS)); procs = int(_arg("--procs", "4")); ev = int(_arg("--every", "1")); sc = _arg("--width"); rng = range(0, N, ev)      # --every 6 --width 640: a quick small copy, to prove a new voice runs
+        if os.path.exists(outf): raise SystemExit(outf + " is there already: never overwrite a cut")
+        cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", f"{FPS}/{ev}", "-i", "-", "-i", mixf, *(["-vf", f"scale={sc}:-2"] if sc else []),
                "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-g", "60",
                "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", outf + ".part.mp4"]
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         with Pool(procs) as pool:
-            for n, by in enumerate(pool.imap(render_frame, range(N), chunksize=3)):
+            for n, by in enumerate(pool.imap(render_frame, rng, chunksize=3)):
                 p.stdin.write(by)
-                if n % 600 == 0: print(f"   frame {n}/{N}", flush=True)
+                if n % 600 == 0: print(f"   frame {n}/{len(rng)}", flush=True)
         p.stdin.close(); p.wait(); os.replace(outf + ".part.mp4", outf); print("final ->", outf)

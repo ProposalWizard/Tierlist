@@ -1363,18 +1363,6 @@
     "yr": 2027
    },
    {
-    "name": "Matheus França",
-    "pos": [
-     "CAM",
-     "LW",
-     "RW"
-    ],
-    "ovr": 69,
-    "age": 22,
-    "nat": null,
-    "yr": 2027
-   },
-   {
     "name": "Zavier Gozo",
     "pos": [
      "RM",
@@ -1382,6 +1370,16 @@
      "RW"
     ],
     "ovr": 68,
+    "age": 19,
+    "nat": null,
+    "yr": 2027
+   },
+   {
+    "name": "Mofe Jemide",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 62,
     "age": 19,
     "nat": null,
     "yr": 2027
@@ -2938,16 +2936,6 @@
     "ovr": 71,
     "age": 30,
     "nat": "Brazil",
-    "yr": 2027
-   },
-   {
-    "name": "Tyler Bindon",
-    "pos": [
-     "CB"
-    ],
-    "ovr": 71,
-    "age": 21,
-    "nat": "New Zealand",
     "yr": 2027
    },
    {
@@ -5713,15 +5701,6 @@
     "yr": 2020
    },
    {
-    "name": "Callum Wilson",
-    "pos": [
-     "ST"
-    ],
-    "ovr": 80,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "R. Fraser",
     "pos": [
      "LM",
@@ -5888,6 +5867,16 @@
     "age": 23,
     "nat": "Congo DR",
     "yr": 2017
+   },
+   {
+    "name": "K. Moore",
+    "pos": [
+     "ST"
+    ],
+    "ovr": 73,
+    "age": 29,
+    "nat": "Wales",
+    "yr": 2023
    },
    {
     "name": "J. Zemura",
@@ -6201,16 +6190,6 @@
     "est": true
    },
    {
-    "name": "Lee Bowyer",
-    "pos": [
-     "CM",
-     "RM"
-    ],
-    "ovr": 83,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "Raphinha",
     "pos": [
      "RM",
@@ -6359,6 +6338,17 @@
     "age": 30,
     "nat": "Scotland",
     "yr": 2023
+   },
+   {
+    "name": "S. Dallas",
+    "pos": [
+     "CM",
+     "LB"
+    ],
+    "ovr": 75,
+    "age": 30,
+    "nat": "Northern Ireland",
+    "yr": 2022
    }
   ]
  },
@@ -6451,15 +6441,13 @@
     "yr": 2017
    },
    {
-    "name": "C. Doucouré",
+    "name": "Eric Young",
     "pos": [
-     "CDM",
-     "CM"
+     "CB"
     ],
     "ovr": 79,
-    "age": 23,
-    "nat": "Mali",
-    "yr": 2024
+    "yr": null,
+    "est": true
    },
    {
     "name": "Attilio Lombardo",
@@ -6469,16 +6457,6 @@
     "ovr": 79,
     "yr": null,
     "est": true
-   },
-   {
-    "name": "J. Tomkins",
-    "pos": [
-     "CB"
-    ],
-    "ovr": 78,
-    "age": 29,
-    "nat": "England",
-    "yr": 2019
    },
    {
     "name": "G. Cahill",
@@ -6491,6 +6469,17 @@
     "yr": 2020
    },
    {
+    "name": "C. Kouyaté",
+    "pos": [
+     "CDM",
+     "CB"
+    ],
+    "ovr": 78,
+    "age": 30,
+    "nat": "Senegal",
+    "yr": 2021
+   },
+   {
     "name": "A. Townsend",
     "pos": [
      "RM",
@@ -6500,15 +6489,6 @@
     "age": 26,
     "nat": "England",
     "yr": 2019
-   },
-   {
-    "name": "Chris Armstrong",
-    "pos": [
-     "ST"
-    ],
-    "ovr": 78,
-    "yr": null,
-    "est": true
    },
    {
     "name": "J. McArthur",
@@ -6531,6 +6511,17 @@
     "age": 26,
     "nat": "Congo DR",
     "yr": 2016
+   },
+   {
+    "name": "J. Ayew",
+    "pos": [
+     "ST",
+     "RM"
+    ],
+    "ovr": 77,
+    "age": 27,
+    "nat": "Ghana",
+    "yr": 2020
    },
    {
     "name": "J. Speroni",
@@ -6746,6 +6737,17 @@
     "yr": 2017
    },
    {
+    "name": "Y. Barbet",
+    "pos": [
+     "LB",
+     "CB"
+    ],
+    "ovr": 72,
+    "age": 24,
+    "nat": null,
+    "yr": 2018
+   },
+   {
     "name": "M. Roerslev",
     "pos": [
      "RB",
@@ -6820,16 +6822,6 @@
     "age": 21,
     "nat": null,
     "yr": 2021
-   },
-   {
-    "name": "J. Bidwell",
-    "pos": [
-     "LB"
-    ],
-    "ovr": 67,
-    "age": 22,
-    "nat": null,
-    "yr": 2016
    }
   ]
  },
@@ -7114,6 +7106,16 @@
     "yr": 2022
    },
    {
+    "name": "Robert Sánchez",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 24,
+    "nat": "Spain",
+    "yr": 2023
+   },
+   {
     "name": "L. Trossard",
     "pos": [
      "LW",
@@ -7273,16 +7275,6 @@
     "age": 26,
     "nat": "France",
     "yr": 2019
-   },
-   {
-    "name": "J. Steele",
-    "pos": [
-     "GK"
-    ],
-    "ovr": 75,
-    "age": 32,
-    "nat": "England",
-    "yr": 2024
    },
    {
     "name": "L. Balogun",
@@ -7607,16 +7599,6 @@
     "est": true
    },
    {
-    "name": "N. Pope",
-    "pos": [
-     "GK"
-    ],
-    "ovr": 84,
-    "age": 31,
-    "nat": "England",
-    "yr": 2024
-   },
-   {
     "name": "Robert Lee",
     "pos": [
      "CM"
@@ -7725,6 +7707,16 @@
     "yr": 2013
    },
    {
+    "name": "T. Krul",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 79,
+    "age": 26,
+    "nat": "Netherlands",
+    "yr": 2015
+   },
+   {
     "name": "Warren Barton",
     "pos": [
      "RB"
@@ -7783,16 +7775,6 @@
      "ST"
     ],
     "ovr": 83,
-    "yr": null,
-    "est": true
-   },
-   {
-    "name": "Bryan Roy",
-    "pos": [
-     "LM",
-     "ST"
-    ],
-    "ovr": 82,
     "yr": null,
     "est": true
    },
@@ -7921,19 +7903,28 @@
     "est": true
    },
    {
-    "name": "S. Aurier",
+    "name": "Alf-Inge Haaland",
     "pos": [
-     "RB"
+     "RB",
+     "CM"
     ],
     "ovr": 78,
-    "age": 29,
-    "nat": "CôTe D'Ivoire",
-    "yr": 2023
+    "yr": null,
+    "est": true
    },
    {
     "name": "Scot Gemmill",
     "pos": [
      "CM"
+    ],
+    "ovr": 78,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Kingsley Black",
+    "pos": [
+     "LM"
     ],
     "ovr": 78,
     "yr": null,
@@ -8071,6 +8062,25 @@
     "est": true
    },
    {
+    "name": "John Wark",
+    "pos": [
+     "CB"
+    ],
+    "ovr": 77,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Chris Kiwomya",
+    "pos": [
+     "ST",
+     "LM"
+    ],
+    "ovr": 77,
+    "yr": null,
+    "est": true
+   },
+   {
     "name": "Craig Forrest",
     "pos": [
      "GK"
@@ -8108,15 +8118,6 @@
     "age": 28,
     "nat": "Republic Of Ireland",
     "yr": 2025
-   },
-   {
-    "name": "David Johnson",
-    "pos": [
-     "ST"
-    ],
-    "ovr": 76,
-    "yr": null,
-    "est": true
    },
    {
     "name": "Neil Thompson",
@@ -8167,16 +8168,6 @@
     "ovr": 74,
     "age": 26,
     "nat": "Congo DR",
-    "yr": 2025
-   },
-   {
-    "name": "L. Woolfenden",
-    "pos": [
-     "CB"
-    ],
-    "ovr": 74,
-    "age": 25,
-    "nat": "England",
     "yr": 2025
    },
    {
@@ -8641,17 +8632,6 @@
     "yr": 2019
    },
    {
-    "name": "B. Davies",
-    "pos": [
-     "LB",
-     "CB"
-    ],
-    "ovr": 81,
-    "age": 24,
-    "nat": "Wales",
-    "yr": 2018
-   },
-   {
     "name": "V. Čorluka",
     "pos": [
      "RB",
@@ -8661,6 +8641,16 @@
     "age": 22,
     "nat": "Croatia",
     "yr": 2009
+   },
+   {
+    "name": "B. Assou-Ekotto",
+    "pos": [
+     "LB"
+    ],
+    "ovr": 78,
+    "age": 28,
+    "nat": "Cameroon",
+    "yr": 2013
    }
   ]
  },
@@ -9251,6 +9241,17 @@
     "est": true
    },
    {
+    "name": "P. Diop",
+    "pos": [
+     "CDM",
+     "CB"
+    ],
+    "ovr": 79,
+    "age": 28,
+    "nat": "Senegal",
+    "yr": 2007
+   },
+   {
     "name": "L. Boa Morte",
     "pos": [
      "LW",
@@ -9315,16 +9316,6 @@
     "est": true
    },
    {
-    "name": "J. Pantsil",
-    "pos": [
-     "RB"
-    ],
-    "ovr": 77,
-    "age": 29,
-    "nat": "Ghana",
-    "yr": 2011
-   },
-   {
     "name": "C. Bocanegra",
     "pos": [
      "LB",
@@ -9336,14 +9327,14 @@
     "yr": 2008
    },
    {
-    "name": "D. Etuhu",
+    "name": "S. Riether",
     "pos": [
-     "CDM"
+     "RB"
     ],
-    "ovr": 76,
-    "age": 27,
-    "nat": "Nigeria",
-    "yr": 2010
+    "ovr": 75,
+    "age": 30,
+    "nat": "Germany",
+    "yr": 2014
    },
    {
     "name": "M. Volz",
@@ -9763,16 +9754,6 @@
     "est": true
    },
    {
-    "name": "Paul Ince",
-    "pos": [
-     "CM",
-     "CDM"
-    ],
-    "ovr": 86,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "M. Carrick",
     "pos": [
      "CDM",
@@ -9791,6 +9772,17 @@
     "ovr": 84,
     "yr": null,
     "est": true
+   },
+   {
+    "name": "D. Fletcher",
+    "pos": [
+     "CM",
+     "CDM"
+    ],
+    "ovr": 81,
+    "age": 27,
+    "nat": "Scotland",
+    "yr": 2012
    },
    {
     "name": "Rafael",
@@ -9875,21 +9867,21 @@
     "est": true
    },
    {
-    "name": "Magnus Hedman",
-    "pos": [
-     "GK"
-    ],
-    "ovr": 79,
-    "yr": null,
-    "est": true
-   },
-   {
     "name": "Craig Bellamy",
     "pos": [
      "ST",
      "LM"
     ],
     "ovr": 79,
+    "yr": null,
+    "est": true
+   },
+   {
+    "name": "Chris Kirkland",
+    "pos": [
+     "GK"
+    ],
+    "ovr": 78,
     "yr": null,
     "est": true
    },

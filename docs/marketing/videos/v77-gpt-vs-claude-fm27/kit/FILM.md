@@ -6,7 +6,7 @@
 - If United have played again before you film, change nothing. It is "the table at Christmas".
 
 Nothing is faked: every build, message and play happens once, on camera (RUL-KIB-002, RUL-KIB-004). A broken game stays in.
-Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Space = start, C and G = done, R = rules card).
+Teleprompter: `teleprompter.html`. Round timer: `timer.html` (1/2/3 = round, Space = start, C and G = done, R = rules card). It also shows the real time each round started and stopped, and counts any pause. Keep that line in shot: HollowWolf's FIFA video stopped and started its clock, and you can see it (`ref-breakdowns/A6.md`).
 
 ## 1. Before the first Enter
 - [ ] ChatGPT Plus + Codex app, and the Claude Code desktop app, both signed in.
@@ -108,7 +108,7 @@ Last round. Make me want to play one more game: more drama on match day, a releg
 |---|---|---|---|---|
 | 1 | Take the job | It opens, I am Man United's manager, and the table says 20th, 16 played, 11 points | | |
 | 2 | Take the mick | I bid £1 for the league's best player and get told no | | |
-| 3 | Make a signing | A real bid is accepted and he is in my squad | | |
+| 3 | Make a signing | A real bid is accepted, and he starts my next game | | |
 | 4 | Watch a goal | I see the ball go in, and it matches the score | | |
 | 5 | Be an idiot | My striker goes in goal and I lose that game | | |
 | 6 | The mission | I play all 22 games, trying to win. The game says if United stayed up, and the final table agrees | | |

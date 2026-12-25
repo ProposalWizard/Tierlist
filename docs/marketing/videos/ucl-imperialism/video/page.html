@@ -7,6 +7,7 @@
   #stage * { box-sizing: border-box; }
   .abs { position: absolute; }
   .fill { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  html.unseen #stage, html.unseen #stage * { visibility: hidden !important; }   /* while a live screen is being built (animatic.mjs) */
 </style>
 <div id="stage"></div>
 <script src="../style/lib.js"></script>
