@@ -11,6 +11,10 @@
  * never goes live. On a small machine (under 12 GB or 4 cores) the real build
  * waits for the checks: together they ran out of memory on Vercel's old 8 GB
  * machine (28 Nov 2026, next.config.mjs).
+ *
+ * The type check uses tsconfig.check.json: tsconfig.json without .next/types.
+ * The real build throws that folder away and writes it again while the check
+ * runs, so the check would trip over files that are gone (25 Dec 2026).
  */
 import { spawn } from "node:child_process";
 import os from "node:os";
@@ -20,7 +24,7 @@ const node = (...a) => a;
 const PREPARE = [node("scripts/build-start.mjs"), node("scripts/patch-notes/build-headlines.mjs"), node("scripts/brain/bundle-for-site.mjs")];
 const CHECKS = [
   node("scripts/one-engine-guard.mjs"), node("scripts/size-guard.mjs"), node("scripts/admin-look-guard.mjs"), node("scripts/marketing/private-names-guard.mjs"),
-  node("--max-old-space-size=4096", "node_modules/typescript/bin/tsc", "--noEmit", "-p", ".", ...process.argv.slice(2).filter((a) => a !== "--checks")),
+  node("--max-old-space-size=4096", "node_modules/typescript/bin/tsc", "--noEmit", "-p", "tsconfig.check.json", ...process.argv.slice(2).filter((a) => a !== "--checks")),
 ];
 const BUILD = [node("--max-old-space-size=6144", "node_modules/next/dist/bin/next", "build"), node("scripts/size-guard.mjs", "--first-load")];
 
