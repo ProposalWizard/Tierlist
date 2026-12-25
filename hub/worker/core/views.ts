@@ -79,8 +79,9 @@ export function postViews(c: Ctx, posts: T.Post[]): T.PostView[] {
         problems: live && t.state !== "done" && t.state !== "cancelled" ? checkTarget({ platform: a.platform, name: a.name, kind: p.kind, how: a.how, connected: a.state === "ok" || a.how === "hand" || a.how === "practice", words: t.words, files: facts }).map((x) => ({ ...x, accountId: a.id })) : [] };
     });
     const missed = p.state === "draft" && p.at != null && p.at < c.now;
-    return { ...p, approvedPrint: null, print: markOf(printOf(p, targets.filter((t) => t.postId === p.id), v.coverId)), targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
-      video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
+    const print = printOf(p, targets.filter((t) => t.postId === p.id), v.coverId);
+    return { ...p, approvedPrint: null, print: markOf(print), yesGone: !!p.approvedPrint && p.approvedPrint !== print, targets: tv, missed, problems: postProblems(c, p, ver, vf, tv, missed),
+      video: { id: v.id, code: v.code, title: v.title, kind: v.kind, poster: urlOf(c, files.get(v.coverId ?? "")) ?? posterOf(c, ver, files), coverId: v.coverId, who: v.who }, version: { id: ver.id, n: ver.n, approved: !!ver.approvedAt },
       files: vf.map((f, i) => { const name = fileName(v, ver.n, extOf(f.name, f.type), vf.length > 1 ? i + 1 : undefined); return { name, type: f.type, url: c.out.link(f), download: c.out.link(f, { download: true, as: name }) }; }) };
   });
 }
