@@ -256,13 +256,16 @@ def academy(L):
     m.football(.3, 2.0, .18, .1); L > 2 and m.bench(3.8, 1.6, -90); L > 3 and m.planter(3.8, 3.6, 1.4, .5, 90); L > 1 and m.flagpole(4.1, .3, 3.2 + L * .35); L > 5 and mast(m, -4.5, 4.4, 5, 135, L); lit(m, 4.3, 4.3, L); return m, (5, 5)
 
 def cannon(L):
-    m = Model(14); m.M = m.M @ np.diag([S := (.72 + .04 * L), .85 + .05 * L, S, 1.]); k = {1: .85, 2: 1.0, 3: 1.2, 4: 1.45, 5: 1.35, 6: 1.6, 7: 1.6, 8: 2.0}[L]; N = 1 if L < 5 else 2 if L < 7 else 3 if L == 7 else 1; c = {1: "#6b6f73", 2: "#55595e", 3: KIT1, 4: KIT1, 5: KIT1, 6: KIT1, 7: "#e9eff1", 8: GOLD}[L]; band = {1: "#3b3f44", 2: KIT1, 3: KIT2, 4: GOLD, 5: GOLD, 6: GOLD, 7: KIT1, 8: KIT1}[L]
+    m = Model(14); m.M = m.M @ np.diag([S := (.72 + .04 * L), .85 + .05 * L, S, 1.]); k = {1: .85, 2: 1.0, 3: 1.2, 4: 1.45, 5: 1.35, 6: 1.6, 7: 1.8, 8: 2.5}[L]; N = 1 if L < 5 else 2 if L < 7 else 3 if L == 7 else 1; c = {1: "#6b6f73", 2: "#55595e", 3: KIT1, 4: KIT1, 5: KIT1, 6: KIT1, 7: "#e9eff1", 8: GOLD}[L]; band = {1: "#3b3f44", 2: KIT1, 3: KIT2, 4: GOLD, 5: GOLD, 6: GOLD, 7: KIT1, 8: KIT1}[L]
     if L == 1: m.poly([(math.cos(i / 10 * 6.28) * 1.2, math.sin(i / 10 * 6.28) * 1.1) for i in range(10)], 0, .05, "soil", "#a98a5e"); base = .05
     elif L == 2: m.tube(0, 0, 0, 1.6, .16, 1.5, 12, "soil", "#9c8055"); base = .16; [m.box(math.cos(a) * 1.3, .12, math.sin(a) * 1.3, .5, .32, .7, "cloth", "#cdb98d", .1, 9, ry=-math.degrees(a)) for a in [i / 10 * 6.2832 + .3 for i in range(10)] if abs(a - 1.0) > .5]
     else:
-        mt, cc, hb = {3: ("plank", TIMBER, .45), 4: ("brick", BRICK, .6), 5: ("brick", "#a8573e", .9), 6: ("stone", PALE, 1.2), 7: ("paint", "#6d7780", 1.5), 8: ("paint", "#fbf8ef", 1.8)}[L]; m.tube(0, 0, 0, 1.78, hb, 1.62, 14, mt, cc); m.tube(0, hb - .02, 0, 1.72, .16, 1.72, 14, "stone" if L < 7 else "paint", {3: "#8f6540", 4: STONE, 5: STONE, 6: KIT1, 7: WHITE, 8: GOLD}[L], gloss=.6 if L == 8 else 0, vary=0); base = hb + .14
+        mt, cc, hb = {3: ("plank", TIMBER, .8), 4: ("brick", BRICK, 1.3), 5: ("brick", "#a8573e", 2.0), 6: ("stone", PALE, 2.7), 7: ("paint", "#4f97b5", 3.4), 8: ("paint", "#fbf8ef", 4.3)}[L]; m.tube(0, 0, 0, 1.78, hb, 1.62, 14, mt, cc); m.tube(0, hb - .02, 0, 1.72, .16, 1.72, 14, "stone" if L < 7 else "paint", {3: "#8f6540", 4: STONE, 5: STONE, 6: KIT1, 7: WHITE, 8: GOLD}[L], gloss=.6 if L == 8 else 0, vary=0); base = hb + .14
+        if L > 4: m.tube(0, 0, 0, 1.95, .4, 1.9, 14, "stone", STONE if L < 7 else WHITE if L == 7 else GOLD, gloss=.5 if L == 8 else 0); m.tube(0, hb * .55, 0, 1.76, .32, 1.75, 14, col=[KIT1, KIT1, WHITE, GOLD][L - 5], top=False, gloss=.4)
+        if L > 3: m.shut(0, .1, 1.72, .9, 1.1); m.box(0, .1, 1.66, .8, min(1.5, hb * .5), .12, "plank" if L < 7 else "paint", KIT1, .03, 9)
+        if L in (6, 8): m.flagpole(-1.35, -.9, 2.6, KIT1, base, 1.3)
         if L in (5, 6): [m.box(math.cos(a) * 1.5, base, math.sin(a) * 1.5, .3, .35, .5, mt, cc, .03, 9, ry=-math.degrees(a)) for a in [i / 10 * 6.2832 for i in range(10)] if abs(a - 1.0) > .5]
-        if L == 7: m.tube(0, base, 0, 1.2, .3, 1.0, 14, col=WHITE); m.tube(0, .5, 0, 1.76, .3, 1.74, 14, col="#4f97b5", glow=1, top=False)
+        if L == 7: m.tube(0, base, 0, 1.2, .3, 1.0, 14, col=WHITE); [m.box(math.cos(a) * 1.72, .4, math.sin(a) * 1.72, .14, 2.9, .14, "paint", WHITE, .02, 9, ry=-math.degrees(a)) for a in [i / 10 * 6.2832 for i in range(10)]]
         if L == 8: [m.ball(math.cos(a) * 1.6, base + .1, math.sin(a) * 1.6, .2, col=GOLD, n=8, gloss=.9) for a in [i / 8 * 6.2832 for i in range(8)]]
     with m.at(0, base, 0, 35):
         W = .42 * k + (N - 1) * .4; [m.box(q * W, 0, 0, .14, .75 * k + .1, .8 * k, "plank" if L < 7 else "paint", "#8f6540" if L < 7 else STEEL, .04, 9) for q in (-1, 1)]; L < 3 and [m.tube(q * (W + .12), .36, 0, .4, .1, .4, 10, "plank", "#6e4a2e") if False else m.stick((q * (W + .06), .38, 0), (q * (W + .2), .38, 0), .4, "plank", "#6e4a2e", 10) for q in (-1, 1)]
