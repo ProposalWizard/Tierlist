@@ -1,7 +1,7 @@
 /**
  * THE TALK BENCH: the real talk screen, 3D places, words and all, without running the website (about 0.5 GB instead of
- * 3, ready in seconds). Used by stills.mjs and screen-check.mjs; `node scripts/talk/bench/bench.mjs [port]` just keeps
- * it open to look at in a browser.
+ * 3, ready in seconds). Used by stills.mjs, sheet.mjs and screen-check.mjs; `node scripts/talk/bench/bench.mjs [port]`
+ * just keeps it open to look at in a browser. /stage is a place and its two people alone (stage.ts), no words.
  *
  * It bundles the test page with esbuild (the copy `npx tsx` brings), makes the Tailwind styles for the screens it
  * shows (kept in the temp folder until a screen changes), and serves /public as the site does.
@@ -48,7 +48,7 @@ export async function openBench(port = 0) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), "talkbench-"));
   const shim = path.join(here, "shims.tsx");
   await esbuild().build({
-    entryPoints: [path.join(here, "main.tsx")], bundle: true, splitting: true, format: "esm", outdir: out, logLevel: "error", jsx: "automatic", target: "es2022",
+    entryPoints: [path.join(here, "main.tsx"), path.join(here, "stage.ts")], bundle: true, splitting: true, format: "esm", outdir: out, logLevel: "error", jsx: "automatic", target: "es2022",
     tsconfig: path.join(root, "tsconfig.json"), nodePaths: [path.join(root, "node_modules")], define: { "process.env.NODE_ENV": '"development"' },
     loader: { ".mp3": "dataurl", ".png": "dataurl", ".webp": "dataurl", ".woff2": "dataurl", ".svg": "dataurl" },
     plugins: [{ name: "no-next", setup(b) {
@@ -62,9 +62,11 @@ export async function openBench(port = 0) {
   });
   const css = tailwind();
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/__b/tw.css"><link rel="stylesheet" href="/__b/main.css"><body class="font-sans bg-gray-950 text-gray-100" style="margin:0;min-height:100vh"><div id="root"></div><script>window.process={env:{}}</script><script type="module" src="/__b/main.js"></script></body></html>`;
+  const stage = `<!doctype html><meta charset="utf-8"><style>html,body,#stage{margin:0;width:100%;height:100%;background:#0b0d10;overflow:hidden}#stage{position:fixed;inset:0}</style><div id="stage"></div><script>window.process={env:{}}</script><script type="module" src="/__b/stage.js"></script>`;
   const server = http.createServer((q, r) => {
     const u = decodeURIComponent(new URL(q.url, "http://x").pathname);
     if (/^\/(?:star-talk3d-dev(?:\/ui)?\/?)?$/.test(u)) { r.setHeader("content-type", "text/html"); return r.end(html); }
+    if (u === "/stage") { r.setHeader("content-type", "text/html"); return r.end(stage); }
     const f = u === "/__b/tw.css" ? css : u.startsWith("/__b/") ? path.join(out, u.slice(5)) : path.join(root, "public", u);
     if (f !== css && !f.startsWith(out) && !f.startsWith(path.join(root, "public"))) { r.statusCode = 403; return r.end(); }
     fs.readFile(f, (e, b) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader("content-type", TYPES[path.extname(f)] ?? "application/octet-stream"); r.end(b); });

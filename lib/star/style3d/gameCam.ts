@@ -273,6 +273,9 @@ const band = (v: number, a: number, b: number, s: number) => { const d = v < a ?
 /** The free glass under the ball a full-power drag back needs, share of the screen's height. */
 export function dragShare(W: number, H: number, dragPx?: number): number { return (dragPx ?? SET_PIECE_CAM.dragRoomW * W) / Math.max(1, H); }
 
+/** 0 on an upright phone, 1 on a screen clearly wider than it is tall. */
+const wideOf = (W: number, H: number) => clamp(W / Math.max(1, H) - 0.6, 0, 1);
+
 /** How bad a framing is for a chance (0 = everything asked for). */
 function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof passMen>, P = GAME_CAM): number {
   const { W, H, ball } = ch, you = youSpot(ch, s.yaw);
@@ -286,7 +289,7 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
   k += ((s.yaw - yaw0) / (20 * RAD)) ** 2 * 0.45 + (s.nx / 0.35) ** 2 * 0.2 + ((s.fr - 0.68) / 0.03) ** 2 * 0.1;
   // you: all of you on the screen, the ball clear of you
   const y = manOnGlass(c, W, H, you);
-  k += band(Math.abs(y.nx) + y.half, 0, 0.95, 0.06) * 3 + band(y.bottom, 0, 0.955, 0.02) * 1.5;
+  k += band(Math.abs(y.nx) + y.half * 1.5, 0, 0.94, 0.06) * 3 + band(y.bottom, 0, 0.955, 0.02) * 1.5; // 1.5: his arms hang wide of his body
   const gap = ballGap(c, W, H, ball, you);
   k += band(gap, 0.045, 9, 0.03) * 2;
   // the line from the ball towards the goal stays clear of you too
@@ -310,6 +313,8 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
     if (off > 0) k += near * (3 + off * 10);
     k += near * band(bar, P.bar[0], P.bar[1], 0.035) * 1.2;
     k += near * band((hi - lo) / 2, 0.27, 0.72, 0.08) * 0.6;
+    // a wide screen has room for everybody without turning: a shot looks at the goal, not past it
+    if (shoot) k += near * wideOf(W, H) * band(Math.abs(hi + lo) / 2, 0, 0.22, 0.12) * 0.8;
   }
   // no wall of crowd
   const ground = ch.ground ?? STADIUM_GROUND;
@@ -344,7 +349,7 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
 /** The limits of a spec for a chance (the ball's spot leaves room for a full drag). */
 function limits(ch: CamChance, yaw0: number, P = GAME_CAM): { lo: number[]; hi: number[] } {
   const frMax = Math.min(P.ballFr[1], 1 - dragShare(ch.W, ch.H, ch.dragPx));
-  const wide = clamp(ch.W / Math.max(1, ch.H) - 0.6, 0, 1);
+  const wide = wideOf(ch.W, ch.H);
   return {
     lo: [yaw0 - P.yawMax * RAD, P.elev[0], P.fov[0] - 8 * wide, 0.07, -P.ballNx, Math.min(P.ballFr[0], frMax)],
     hi: [yaw0 + P.yawMax * RAD, P.elev[1], P.fov[1], 0.24, P.ballNx, frMax],
@@ -432,6 +437,10 @@ export function pickMan(men: PickMan[], X: number, Y: number, px: number): strin
   return best;
 }
 
+/** Your run at them: the men of theirs still in front of you and near enough to matter (an arrow on the edge of the picture for one it does not show). */
+export const closingMen = <M extends { sid: string; x: number; y: number; team: string }>(you: BcPoint, men: readonly M[]): M[] =>
+  men.filter((m) => m.team === "them" && you.y - m.y > -0.5 && you.y - m.y < 14).sort((a, b) => Math.abs(you.y - a.y) - Math.abs(you.y - b.y));
+
 /** Room kept clear at the glass's edges for the match's own buttons and lines, CSS px: sides, top, bottom. */
 export const EDGE_MARK = { side: 15, top: 60, bottom: 118, size: 9 };
 /**
@@ -495,6 +504,8 @@ export interface DirectorIn {
   goal: "us" | "them" | null;
   /** The first frame of a new chance after a break: the picture cuts to it. */
   cut: boolean;
+  /** Your dribble run, on or just over (phase "result"): the line to reach (its y), the run's own clock against real time, and your latest skill move's number (0: none yet). `men` "you" is the match's own spot for you. */
+  run?: { line: number; rate: number; move: number } | null;
 }
 
 export const DIRECTOR = {
@@ -508,14 +519,42 @@ export const DIRECTOR = {
   fingerS: 0.07,
   /** The slow drift while nothing happens: degrees either way, share of the size, and how long it takes to start (s). */
   driftDeg: 0.55, driftSize: 0.01, driftInS: 1.6,
-  /** A shot is followed no nearer the goal line than this (m), looking a little flatter. */
-  shotStopY: 10.5, shotElev: 21,
+  /** A shot is followed no nearer the goal line than this (m), from a little steeper: grass and goal, not a wall of crowd. */
+  shotStopY: 11.5, shotElev: 26, shotFr: 0.65,
   /** The build-up: further back, a little steeper, so the passes read. */
   leadShare: 0.095, leadElev: 29, leadFov: 48,
   /** A pass: this much of the way from you to the ball is the middle of the picture; the size it may shrink to. */
   passMid: 0.62, passMin: 0.062, passElev: 28,
   /** A goal: the whole goal across the screen. */
-  netElev: 15, netShare: 0.098,
+  netElev: 21, netShare: 0.114, netFr: 0.44,
+};
+
+/**
+ * THE DRIBBLE RUN: low and close behind you, because your feet are the whole point. It hangs on the match's own spot
+ * for you, never on the drawn man: during a skill move he is drawn up to 2 m behind that spot and a step to the side
+ * of it, then catches it up. So the camera goes sideways to the spot on a soft spring, and gives way a little for the
+ * second a move lasts, always by the same curve. Both were measured over real runs with the real moves on a body: he
+ * is a quarter to a third of the height all the way, and off the edge of a phone never (tests/star/gameCam.mts keeps
+ * it so). It looks up the pitch and never turns with a move.
+ */
+export const RUN_CAM = {
+  /** An upright phone and a wide screen: degrees down, the lens, your share of the height, how far down your boots are. */
+  tall: { elevDeg: 20, fov: 54, share: 0.3, fr: 0.7 },
+  wide: { elevDeg: 18, fov: 56, share: 0.28, fr: 0.69 },
+  /** Steeper by this much by the time you reach the line (degrees): grass and goal, not a wall of crowd. */
+  nearElev: 3,
+  /** Sideways it gets to you this late (s). Up the pitch it keeps your pace, but takes this long (s) to pick it up or lose it, so it never starts or stops with a jerk. */
+  sideS: 0.24, paceS: 0.22,
+  /** A move costs him about this much time (s); the camera gives him that room: this fast in, this fast out, for this long (s). */
+  giveS: 0.14, giveIn: 0.36, giveOut: 0.6, giveFor: 0.5,
+  /** The men in front of you, within these metres ahead and to the side, are kept in the picture: it comes back for them, to this size at least. */
+  menAhead: 14, menSide: 6.5, minShare: 0.245, sizeS: 0.9,
+  /** Turned towards the goal by at most this (degrees), and only slowly (s). */
+  yawMax: 7, yawS: 1.6,
+  /** In from the chance's camera (s). From further away than this (m): a cut to the high view behind you, and down from there. */
+  inS: 0.46, glideMax: 26, over: { elevDeg: 27, share: 0.115, fr: 0.66 },
+  /** The run is over: up and back over this long (s), to see where you have got to. */
+  endS: 1.1, end: { elevDeg: 24, share: 0.185, fr: 0.68 },
 };
 
 /** `v` as it is inside [a, b]; outside, it bends over and never gets more than `r` past. */
@@ -527,6 +566,19 @@ export function isShotBall(b: DirectorBall | null): boolean {
   const sp = Math.hypot(b.vx, b.vy, b.vz);
   if (sp < 11 || b.vy > -2 || b.y > 42) return false;
   return Math.abs(b.x + (b.vx / -b.vy) * b.y - CX) <= 8;
+}
+
+/** One step of a soft spring (critically damped, stable for any step: the usual game "smooth damp"): the number and its speed. */
+function damp(v: number, d: number, want: number, T: number, dt: number): [number, number] {
+  if (dt <= 0) return [v, d];
+  const om = 2 / Math.max(0.01, T), x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  const e = v - want, tmp = (d + om * e) * dt;
+  return [want + (e + tmp) * ex, (d - om * tmp) * ex];
+}
+/** A number that goes where it is sent on that spring. */
+class Soft {
+  constructor(public v: number, public d = 0) {}
+  to(want: number, T: number, dt: number): number { [this.v, this.d] = damp(this.v, this.d, want, T, dt); return this.v; }
 }
 
 const KEYS = ["x", "y", "yaw", "elevDeg", "fov", "share", "nx", "fr"] as const;
@@ -553,12 +605,15 @@ export class GameDirector {
   private settleT = 0;
   private mode = "";
   private modeT = 0;
+  /** The dribble run: its place sideways and up the pitch, the room it gives, its size, its turn and your pace, each on a soft spring; your last spot; the move on and since when; the run over since when; how far the picture still is from the run's own view, and how fast that shrinks. */
+  private run: { x: Soft; up: Soft; give: Soft; size: Soft; yaw: Soft; pace: Soft; y: number; move: number; since: number; over: number; off: number[]; offV: number[] } | null = null;
+  private ran = false;
   /** The spec on the screen this frame, drift and all (for tests and the test page). */
   now: CamSpec | null = null;
 
   /** The chance's own camera (held through the aim), or null before the first chance. */
   get chance(): CamSpec | null { return this.aim; }
-  reset(): void { this.cur = null; this.aim = null; this.aimKey = ""; this.struck = null; this.shot = false; this.idle = 0; this.settleT = 0; this.mode = ""; this.modeT = 0; this.now = null; }
+  reset(): void { this.cur = null; this.aim = null; this.aimKey = ""; this.struck = null; this.shot = false; this.idle = 0; this.settleT = 0; this.mode = ""; this.modeT = 0; this.now = null; this.run = null; this.ran = false; }
 
   /** The camera for this chance: worked out once, held until the ball or the screen is somewhere else. */
   private solve(i: DirectorIn, ball: BcPoint, men: CamChance["men"], keeper: BcPoint | null): CamSpec {
@@ -571,8 +626,11 @@ export class GameDirector {
   }
 
   update(i: DirectorIn): CamSpec | null {
-    const dt = this.cur ? clamp(i.t - this.lastT, 0, 0.1) : 0;
+    const gap = i.t - this.lastT, dt = this.cur ? clamp(gap, 0, 0.1) : 0;
     this.lastT = i.t;
+    if (i.run) return this.runUpdate(i, i.run, dt, gap);
+    if (this.run) { this.run = null; this.ran = true; }
+    if (gap > 0.6) this.ran = false; // something else was on in between
     const b = i.ball;
     const aiming = i.phase === "aim" || i.phase === "runup" || i.phase === "contact";
     let want: CamSpec | null = null, T = DIRECTOR.glideS, mode = "aim";
@@ -586,8 +644,12 @@ export class GameDirector {
       const at = i.grabAt ?? (i.phase === "aim" || !this.aim ? b : null);
       want = at ? this.solve(i, at, i.men, i.keeper) : this.aim;
       this.struck = null; this.shot = false; this.flightT = 0;
-      if (i.cut && want) { this.cur = null; }
+      // after a break the picture cuts to the new chance; out of a run it carries on into it, if it is not too far
+      const on = this.ran && !!this.cur && !!want && Math.hypot(this.cur[0] - want.x, this.cur[1] - want.y) < RUN_CAM.glideMax;
+      if (on) this.settleT = 2 * DIRECTOR.cutS;
+      else if (i.cut && want) this.cur = null;
       if (i.cut) T = DIRECTOR.cutS;
+      this.ran = false;
     } else if (i.phase === "flight" || i.phase === "result") {
       this.flightT += dt;
       if (b && !this.struck) this.struck = { x: b.x, y: b.y };
@@ -646,16 +708,61 @@ export class GameDirector {
     return out;
   }
 
-  /** Critically damped, stable for any step (the usual game "smooth damp"). */
   private spring(want: number[], T: number, dt: number): void {
     const cur = this.cur!;
     if (dt <= 0) return;
-    const om = 2 / Math.max(0.01, T), x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
-    for (let k = 0; k < cur.length; k++) {
-      const d = cur[k] - want[k], tmp = (this.vel[k] + om * d) * dt;
-      this.vel[k] = (this.vel[k] - om * tmp) * ex;
-      cur[k] = want[k] + (d + tmp) * ex;
+    for (let k = 0; k < cur.length; k++) [cur[k], this.vel[k]] = damp(cur[k], this.vel[k], want[k], T, dt);
+  }
+
+  /** The dribble run's own view this frame (RUN_CAM), and the way into it from wherever the picture was. */
+  private runUpdate(i: DirectorIn, run: NonNullable<DirectorIn["run"]>, dt: number, gap: number): CamSpec {
+    const R = RUN_CAM, first = !this.run;
+    const w = toV(this.runSpec(i, run, dt)), r = this.run!;
+    if (first) {
+      if (!this.cur || gap > 0.6 || Math.hypot(this.cur[0] - w[0], this.cur[1] - w[1]) > R.glideMax) {
+        const o = fromV(w);
+        this.cur = toV({ ...o, ...R.over }); this.vel = this.vel.map(() => 0);
+      }
+      while (w[2] - this.cur[2] > Math.PI) this.cur[2] += 2 * Math.PI;
+      while (w[2] - this.cur[2] < -Math.PI) this.cur[2] -= 2 * Math.PI;
+      r.off = this.cur.map((v, k) => v - w[k]); r.offV = this.vel.slice();
     }
+    const was = this.cur!;
+    this.cur = w.map((v, k) => { [r.off[k], r.offV[k]] = damp(r.off[k], r.offV[k], 0, R.inS, dt); return v + r.off[k]; });
+    if (dt > 0 && !first) this.vel = this.cur.map((v, k) => (v - was[k]) / dt);
+    this.mode = "run"; this.modeT = 0; this.idle = 0; this.struck = null; this.shot = false;
+    this.now = fromV(this.cur);
+    return this.now;
+  }
+  private runSpec(i: DirectorIn, run: NonNullable<DirectorIn["run"]>, dt: number): CamSpec {
+    const R = RUN_CAM, k = clamp((i.W / Math.max(1, i.H) - 0.62) / 0.9, 0, 1), P = R.tall, Q = R.wide;
+    const base = { elevDeg: P.elevDeg + (Q.elevDeg - P.elevDeg) * k, fov: P.fov + (Q.fov - P.fov) * k, share: P.share + (Q.share - P.share) * k, fr: P.fr + (Q.fr - P.fr) * k };
+    const you = i.men.find((m) => m.sid === "you") ?? { x: this.run?.x.v ?? CX, y: this.run?.y ?? 48 };
+    const goalYaw = (x: number, y: number) => clamp(Math.atan2(CX - x, y + 8) * 0.6, -R.yawMax * RAD, R.yawMax * RAD);
+    if (!this.run) this.run = { x: new Soft(you.x), up: new Soft(you.y), give: new Soft(0), size: new Soft(base.share), yaw: new Soft(goalYaw(you.x, you.y)), pace: new Soft(0), y: you.y, move: run.move, since: 9, over: 0, off: [], offV: [] };
+    const r = this.run, clock = dt * run.rate; // it slows with the run
+    if (clock > 0) r.pace.to(clamp((r.y - you.y) / clock, 0, 9), R.paceS, clock);
+    r.y = you.y;
+    r.up.to(you.y - r.pace.v * R.paceS, R.paceS, clock); // the spring alone would trail you by your pace times its time
+    r.since += clock;
+    if (run.move !== r.move) { r.move = run.move; r.since = 0; }
+    const giving = r.since < R.giveFor;
+    r.give.to(giving ? r.pace.v * R.giveS : 0, giving ? R.giveIn : R.giveOut, clock);
+    r.x.to(you.x, R.sideS, clock);
+    r.yaw.to(goalYaw(r.x.v, you.y), R.yawS, clock);
+    const elevDeg = base.elevDeg + R.nearElev * smooth((run.line + 18 - you.y) / 18);
+    const at = (share: number): CamSpec => ({ x: r.x.v, y: r.up.v + r.give.v, yaw: r.yaw.v, elevDeg, fov: base.fov, share, nx: 0, fr: base.fr });
+    // back a little when the men coming at you stand wide of each other
+    const front = i.men.filter((m) => m.team === "them" && m.y < you.y - 1 && m.y > you.y - R.menAhead && Math.abs(m.x - r.x.v) < R.menSide);
+    let share = base.share;
+    const fits = () => { const c = camFromSpec(at(share), i.W, i.H); return front.every((m) => { const g = manOnGlass(c, i.W, i.H, m); return Math.abs(g.nx) + g.half < 0.97; }); };
+    while (share > R.minShare && !fits()) share -= 0.01;
+    r.size.to(share, R.sizeS, clock);
+    const s = at(r.size.v);
+    if (i.phase !== "result") return s;
+    // it is over: up and back, turning to the goal
+    r.over = Math.min(1, r.over + dt / R.endS);
+    return mixSpec(s, { ...s, ...R.end, y: Math.max(6, you.y - 1), yaw: clamp(Math.atan2(CX - s.x, you.y + 2), -0.5, 0.5) }, smooth(r.over));
   }
 
   /** The build-up: behind the ball, further back, looking the way we attack. */
@@ -663,7 +770,7 @@ export class GameDirector {
     const g = Math.atan2(CX - b.x, Math.max(14, b.y));
     return { x: clamp(b.x, 8, 60), y: Math.max(4, b.y), yaw: g * 0.55, elevDeg: DIRECTOR.leadElev, fov: DIRECTOR.leadFov, share: DIRECTOR.leadShare, nx: 0, fr: 0.62 };
   }
-  /** A shot: after it, behind and above, stopping short of the goal line, a little flatter so the goal comes down into the picture. */
+  /** A shot: after it, behind and above, stopping short of the goal line, the goal growing across the picture. */
   private shotSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
     const a = this.aim ?? this.leadSpec(i, b ?? { x: CX, y: 20, z: 0, vx: 0, vy: 0, vz: 0, live: false });
     const s0 = this.struck ?? { x: a.x, y: a.y };
@@ -675,7 +782,7 @@ export class GameDirector {
     const x = s0.x + (bx - s0.x) * 0.6 * gone;
     const yaw = Math.atan2(CX - x, Math.max(6, y));
     const far = clamp((s0.y - 8) / 10, 0, 1); // struck from close to the line: keep the angle it was struck from
-    return { x, y, yaw: a.yaw + (yaw - a.yaw) * 0.75 * far, elevDeg: a.elevDeg + (DIRECTOR.shotElev - a.elevDeg) * (0.35 + 0.65 * far), fov: a.fov, share: Math.max(a.share, 0.14), nx: a.nx * (1 - 0.8 * gone), fr: a.fr };
+    return { x, y, yaw: a.yaw + (yaw - a.yaw) * 0.75 * far, elevDeg: a.elevDeg + (DIRECTOR.shotElev - a.elevDeg) * (0.35 + 0.65 * far), fov: a.fov, share: Math.max(a.share, 0.14), nx: a.nx * (1 - 0.8 * gone), fr: a.fr + (DIRECTOR.shotFr - a.fr) * gone };
   }
   /** A pass, a cross, a loose ball: the ball and you both stay on the screen, from further back when they are far apart. */
   private passSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
@@ -711,9 +818,12 @@ export class GameDirector {
   private netSpec(i: DirectorIn, b: DirectorBall | null): CamSpec {
     const a = this.cur ? fromV(this.cur) : this.aim!;
     const wide = clamp(i.W / Math.max(1, i.H), 0.4, 2.2);
-    const share = Math.min(0.2, DIRECTOR.netShare * (wide / 0.528));
     const yaw = clamp(a.yaw, -50 * RAD, 50 * RAD);
     const bx = b ? clamp(b.x, CX - 3, CX + 3) : CX;
-    return { x: CX + (bx - CX) * 0.25, y: 0, yaw, elevDeg: DIRECTOR.netElev, fov: a.fov, share, nx: 0, fr: 0.56 };
+    const out: CamSpec = { x: CX + (bx - CX) * 0.2, y: 0, yaw, elevDeg: DIRECTOR.netElev, fov: a.fov, share: Math.min(0.2, DIRECTOR.netShare * (wide / 0.528)), nx: 0, fr: DIRECTOR.netFr };
+    // as near as it can be with both posts on the screen (turned, the near post is the one that leaves)
+    const posts: BcPoint[] = [-1, 1].flatMap((k) => [{ x: CX + k * 3.75, y: 0, z: 0 }, { x: CX + k * 3.75, y: 0, z: 2.5 }]);
+    for (let k = 0; k < 12 && !posts.every((p) => Math.abs(bcProject(camFromSpec(out, i.W, i.H), i.W, i.H, p).nx) <= 0.93); k++) out.share *= 0.97;
+    return out;
   }
 }

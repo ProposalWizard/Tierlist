@@ -28,6 +28,8 @@ import { shotPose, mixPose, keepInside, PHONE_FRAMING_ON, type Anchor, type Shot
 import { resolvePoint } from "./presets/locations";
 import { createCutscenePeople } from "./peopleAdapter";
 import { castAll, DEFAULT_CLUB } from "./casting";
+import { TalkLight, type LitFace } from "./presets/talkLight";
+import { moveSkin } from "./presets/talkSkin";
 import { buildSet, type BuiltSet } from "./locations3d";
 import { buildProp, type PropObj, type PropText } from "./props3d";
 import { createFx, type FxActive } from "./fx3d";
@@ -37,7 +39,7 @@ import { makeSignature, signatureAt } from "./signature";
 import { VOICE_LINES } from "./voiceLines";
 import { clamp, lerpAngle, noise1, smooth } from "./math";
 import { filmPass } from "./cinema";
-import { blinkAt, wanderGaze } from "../style3d/toon/face";
+import { blinkAt, toonFaceOf, wanderGaze } from "../style3d/toon/face";
 import { cutsceneCameraLook, type CutsceneCameraLook } from "./look";
 import { gripTo, heldPropOf, twoHandPlace, type HeldProp } from "./hold";
 import { PROP_GRIPS } from "../people/grip";
@@ -56,8 +58,9 @@ export interface DirectorOptions {
   def?: StyleDef;
   /** Settings → Look → "Cut-scene camera": New runs the film pass (cinema.ts) over the script; Old plays it as written. Default: the phone's setting. */
   camera?: CutsceneCameraLook;
-  /** The light: "soft" = the cut scenes' lifted shadows and held highlights (CUT_LIGHT), "hard" = the mood as written.
-   *  Default: soft with the New camera, hard with the Old one (25 Dec 2026: a talk in the pub was a dark orange murk). */
+  /** The light. Not given: the cut scenes' own (lifted shadows and held highlights with the New camera, CUT_LIGHT; the mood
+   *  as written with the Old one). "hard": the mood as written. "soft": A CONVERSATION's (presets/talkLight.ts): near-white
+   *  rooms, a light meter on the faces, one soft key on whoever the shot is about. */
   light?: "soft" | "hard";
   /**
    * Its own WebGL renderer, not the one every place shares (three3d/perf.ts acquireRenderer): the transition
@@ -92,8 +95,8 @@ export interface Director {
   setStyle(id: StyleId): void;
   /** A ready-made style (the mood is still laid over it). */
   setStyleDef(def: StyleDef): void;
-  /** Frame stepping: stop the real-time loop and draw exactly t. */
-  frameSeek(t: number): void;
+  /** Frame stepping: stop the real-time loop and draw exactly t. `now` (performance.now(), a live talk's own clock): the quality governor watches these frames too. */
+  frameSeek(t: number, now?: number): void;
   /** The 3D scene editor's live edits (preview only, never saved). null = play the script as written. */
   setEdit(e: DirectorEdit | null): void;
   /** The camera tracks as played (after conditions), in the order `DirectorEdit.shots` keys them. */
@@ -102,6 +105,10 @@ export interface Director {
   cameraPose(): { pos: Vec3; look: Vec3; fov: number };
   /** Where a part of somebody is at the last drawn frame, world metres (the talk's bubble and camera follow his head); null: nobody by that id. */
   partAt(id: string, part: import("./types").BodyPart): Vec3 | null;
+  /** Does anything solid of the set stand between two points, or is the first one inside it? (The live talk's camera asks before it stands there.) */
+  blocked(from: Vec3, to: Vec3): boolean;
+  /** How many metres of air there are from a point in a direction, before the first thing of the set (60: nothing there). */
+  openTo(from: Vec3, dir: Vec3): number;
   /** An overhead read of the set for the editor's mini-map: people at the last frame, the key light's direction. */
   layout(): { people: { id: string; x: number; z: number }[]; sunDir: Vec3; bounds?: { min: Vec3; max: Vec3 } };
   dispose(): void;
@@ -190,6 +197,8 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const camera = new T.PerspectiveCamera(40, 1, 0.03, 600);
   let styleId: StyleId = o.style ?? script.set.look ?? "golden";
   let given: StyleDef | null = o.def ?? null;
+  // a conversation's own light (talks and the story mode ask for it by name)
+  const talk = o.light === "soft" ? new TalkLight(T, script.set.mood) : null;
   const resolveDef = () => {
     const d = structuredClone(applyMood(given ?? resolveStyle(styleId, "cut"), edit?.mood ?? script.set.mood));
     // Cut-scene camera New: a much softer bloom (it drew a red-orange halo round every body edge)
@@ -208,7 +217,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       d.post.lift = [d.post.lift[0] + CUT_LIGHT.lift, d.post.lift[1] + CUT_LIGHT.lift, d.post.lift[2] + CUT_LIGHT.lift];
       d.post.vignette *= 0.7;
     }
-    return d;
+    return talk ? TalkLight.look(d) : d;
   };
   let edit: DirectorEdit | null = null;
   let def: StyleDef = resolveDef();
@@ -216,7 +225,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   let mood = MOODS[script.set.mood];
 
   // ── the set ──
-  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options });
+  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: talk ? TalkLight.setLamps(mood.lamps) : mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options });
   root.add(set.group);
   /**
    * THE CAMERA-CLEAR RULE'S VIEW OF THE SET (20 Nov 2026: the signing's handshake insert sat inside the
@@ -315,7 +324,25 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   // close-up lighting (a cinematographer's three points): the sun is the key; a cool fill from the
   // other side of the lens so the shadow side of a face keeps its shape; a warm rim from behind
   const faceFill = new T.DirectionalLight("#a9c2ff", 0), faceRim = new T.DirectionalLight("#ffd09a", 0);
-  root.add(faceFill, faceFill.target, faceRim, faceRim.target);
+  if (talk) root.add(talk.key); else root.add(faceFill, faceFill.target, faceRim, faceRim.target);
+  /** Does the sun reach him there? (Only what casts a shadow stops it, as in the picture.) */
+  const sunSeen = new Map<string, boolean>();
+  const sunlit = (f: LitFace) => {
+    if (!prof.shadows) return true;
+    const k = `${f.id} ${Math.round(f.at[0] * 4)} ${Math.round(f.at[2] * 4)}`;
+    if (!sunSeen.has(k)) {
+      sightRay.set(v(f.at), v(def.sunDir).normalize()); sightRay.near = 0.3; sightRay.far = 40;
+      sunSeen.set(k, !sightRay.intersectObjects(setSolids.filter((x) => x.mesh.castShadow).map((x) => x.mesh), false).length);
+    }
+    return sunSeen.get(k)!;
+  };
+  /** The talk's light for this shot: whose it is, and who stands by. */
+  const lightTalk = (shot: ShotSpec | null, look: Vec3) => {
+    talk!.people(persons());
+    const faces: LitFace[] = [];
+    for (const c of Array.from(cast.values())) { const h = c.actor.point("head"); if (Math.hypot(h.x - look[0], h.z - look[2]) < 4) faces.push({ id: c.id, at: [h.x, h.y - 0.1, h.z], yaw: c.actor.root.rotation.y }); }
+    return talk!.frame({ faces, on: shot && "actor" in shot.subject ? shot.subject.actor : null, camera: camera.position.toArray() as Vec3, sunDir: def.sunDir, sunlit });
+  };
 
   // overlay: letterbox bars and fades, drawn after the style pass
   const ovScene = new T.Scene();
@@ -559,6 +586,9 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       const [gx, gy] = wanderGaze(t, seed);
       a.setGaze?.(gx, gy, sp || looking ? 0.3 : 0.75);
       a.endFrame();
+      // a live talk's own face: every brow, lid and lip by number, over the named ones
+      const own2 = (tracksOf(c.id, "face") as FaceTrack[]).find((ft) => ft.numbers && t >= ft.at);
+      if (own2 && a.person) { toonFaceOf(a.person as never)?.set({ face: own2.numbers }); if (talk) moveSkin(a.person, own2.numbers!); }
     }
     // 5. props in hands
     placeProps(t, "held");
@@ -1120,6 +1150,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     const { flash } = fx.update(act, camera, def.sunDir);
     // close shots: the face lights on, the cel bands softened (a face in hard bands reads as orange paint)
     let closeK = 0;
+    const talkGain = talk ? lightTalk(cs?.cur.shot ?? null, lastPose.look) : 1;
     if (cs) {
       const pr = cs.cur.shot.preset;
       closeK = ["close", "extreme-close", "medium-close"].includes(pr) ? 1 : ["medium", "ots", "profile"].includes(pr) ? 0.6 : 0;
@@ -1136,7 +1167,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         faceRim.target.position.copy(head);
       }
     }
-    faceFill.intensity = (softLight ? 1.1 : 0.9) * closeK; faceRim.intensity = (softLight ? 0.3 : 1.8) * closeK;
+    if (!talk) { faceFill.intensity = (softLight ? 1.1 : 0.9) * closeK; faceRim.intensity = (softLight ? 0.3 : 1.8) * closeK; }
     def.post.posterMix = basePoster * (1 - 0.65 * closeK);
     // lights
     let expo = 1, sunK = 1;
@@ -1154,7 +1185,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       const p = cast.get(edit.spot.actor)!.actor.point("head");
       spot.intensity = edit.spot.intensity * 40; spot.color.set("#fff1dc"); spot.position.set(p.x + 1.5, p.y + 5, p.z + 3); spot.target.position.copy(p);
     }
-    def.post.exposure = baseExposure * expo * (1 + flash) * (edit?.exposure ?? 1);
+    def.post.exposure = baseExposure * talkGain * expo * (1 + flash) * (edit?.exposure ?? 1);
     void sunK;
     // the editor's key light: the sun(s) scaled from their styled strength (untouched with no edit)
     if (edit?.keyLight !== undefined || keyEdited) {
@@ -1199,14 +1230,16 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     kit.apply(def);
     keyBase.clear(); keyCol.clear(); baseSun = null;
     root.remove(set.group); set.dispose();
-    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night"), options: script.set.options });
+    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: talk ? TalkLight.setLamps(mood.lamps) : mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night"), options: script.set.options });
     measureSolids();
     root.add(set.group);
     buildProps();
     kit.stylePeople(persons());
     kit.setBurst(0); kit.setImpact(0);
+    sunSeen.clear(); talk?.bind(scene);
   };
   kit.stylePeople(persons());
+  talk?.bind(scene); talk?.people(persons());
 
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
@@ -1289,6 +1322,18 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     cameras: () => C.cameras,
     cameraPose: () => ({ pos: [...lastPose.pos] as Vec3, look: [...lastPose.look] as Vec3, fov: lastPose.fov }),
     partAt: (id, part) => { const a = cast.get(id)?.actor; if (!a) return null; const p = a.point(part as never); return [p.x, p.y, p.z]; },
+    openTo: (from, dir) => {
+      sightRay.set(v(from), v(dir).normalize()); sightRay.near = 0.05; sightRay.far = 60;
+      return sightRay.intersectObjects(setSolids.map((x) => x.mesh), true)[0]?.distance ?? 60;
+    },
+    blocked: (from, to) => {
+      const cam = v(from);
+      if (setSolids.some((x) => x.small && x.box.clone().expandByScalar(0.05).containsPoint(cam))) return true;
+      const d = v(to).sub(cam), L = d.length();
+      if (L < 0.3) return false;
+      sightRay.set(cam, d.normalize()); sightRay.near = 0; sightRay.far = L - 0.1;
+      return sightRay.intersectObjects(setSolids.map((x) => x.mesh), true).length > 0;
+    },
     layout: () => ({
       people: Array.from(cast.values()).map((c) => { const p = c.actor.point("head"); return { id: c.id, x: p.x, z: p.z }; }),
       sunDir: [...def.sunDir] as Vec3,
@@ -1299,7 +1344,11 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       edit = e;
       if (moodChanged) restyle();
     },
-    frameSeek(s) { renderer.setAnimationLoop(null); held = clamp(s, 0, duration); draw(held); },
+    frameSeek(s, now) {
+      renderer.setAnimationLoop(null); held = clamp(s, 0, duration);
+      if (now !== undefined) { governed.frame(now); if ((nFrame++ % 30) === 0) governed.refreshPeople(); }
+      draw(held);
+    },
     dispose() {
       ro?.disconnect();
       renderer.setAnimationLoop(null);
@@ -1307,7 +1356,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       fx.dispose(); people.dispose();
       blobGeo.dispose(); blobMat.dispose(); blobTex.dispose();
       for (const p of Array.from(props.values())) p.dispose();
-      set.dispose(); kit.dispose();
+      set.dispose(); kit.dispose(); talk?.dispose();
       if (propKey) void import("./carProp").then((m) => m.dropCarParts(propKey));
       release(root);
       const w = window as any;

@@ -32,4 +32,5 @@ chatgpt vs claude, football manager 27, fm27, ai football manager, ai makes foot
 Which one would you play, A or B?
 
 ## Shorts from it
-Did I keep United up? Both endings side by side · the £1 bid in both games · the striker in goal · getting sacked twice · each judge's guess.
+Same day: "£1 for the best player in the league" (`../short.md`: shots, title, caption).
+Later, once people have seen the ending: both of United's final tables side by side · the striker in goal · getting sacked twice · each judge's guess.

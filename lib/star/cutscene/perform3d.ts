@@ -263,8 +263,133 @@ function oldKneeSlide(a: CutsceneActor, c: PoseCtx, w: number, sh: number, t: nu
   a.hand("L", roar > 0.5 ? "fist" : "spread", w); a.hand("R", roar > 0.5 ? "fist" : "spread", w);
 }
 
+/** How far a step in a talk goes (m), and how long it takes (s): talkRig.ts moves his root by the same sums. */
+export const TALK_STEP = { far: 0.3, dur: 0.85 } as const;
+
+/**
+ * WHAT PEOPLE DO WHILE THEY TALK (Harry, 25 Dec 2026: "faces never react", talks are "screenshots while people are
+ * talking"). Small moves, waist to head, sized off a standing man (shoulders 1.39 m, chin 1.53, hands hanging at 0.9);
+ * each starts, does its thing and ends by itself inside its track. True when it was one of these.
+ */
+function talkPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx): boolean {
+  const T = c.T, t = c.local, sd = c.seed ?? 0;
+  const up = (p: Parameters<CutsceneActor["point"]>[0]) => a.point(p).y - c.root[1];
+  const turn = (bone: string, x: number, y: number, z: number, rad: number) => { const b = a.bone(bone); if (b && rad) rotateBoneWorld(T, b, new T.Quaternion().setFromAxisAngle(actorDir(T, c, x, y, z), rad)); };
+  // + nods down, + turns to his left, + tips to his right
+  const nod = (r: number) => turn("neck", 1, 0, 0, r), shake = (r: number) => turn("neck", 0, 1, 0, r), tip = (r: number) => turn("neck", 0, 0, 1, r);
+  const shoulders = (r: number) => { turn("LeftShoulder", 0, 0, 1, r); turn("RightShoulder", 0, 0, 1, -r); };
+  /** Shoulders back (+) or rolled forward (−). */
+  const round = (r: number) => { turn("LeftShoulder", 0, 1, 0, r); turn("RightShoulder", 0, 1, 0, -r); };
+  /** 0 → 1 → 0 over `d` seconds from `at`. */
+  const bump = (at: number, d: number) => { const u = (t - at) / d; return u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0; };
+  /** One hand: x out to its own side, fingers along, palm towards (its own side positive too). */
+  const one = (h: "L" | "R", x: number, y: number, z: number, along: Vec3, palm: Vec3, pole: Vec3, k = w) => {
+    const s = h === "L" ? 1 : -1, d = liveDrift(c.t, sd + (h === "L" ? 0.3 : 0.47), FLUID_ON.on ? 0.7 : 0);
+    a.reach(h, actorPoint(T, c, s * x + d[0], y + d[1], z + d[2]), actorDir(T, c, s * along[0], along[1], along[2]), actorDir(T, c, s * palm[0], palm[1], palm[2]), k, actorDir(T, c, s * pole[0], pole[1], pole[2]), c.lag);
+  };
+  /** The stresses of what he is saying: a hand comes down on them, never like a clock. */
+  const beat = (per: number, shift = 0) => { const h = humanBeat(t + shift, per, sd + shift); return Math.pow(0.5 + 0.5 * Math.sin(h.phase * Math.PI * 2), 2) * h.size; };
+  switch (pose) {
+    case "shrug": {
+      shoulders(0.2 * w); tip(0.09 * w); nod(-0.04 * w);
+      for (const h of ["L", "R"] as const) { one(h, 0.4, up("hips") + 0.24, 0.24, [0.75, 0.1, 0.65], [0.1, 1, 0.1], [0.35, -1, -0.5]); a.hand(h, "open", w); }
+      return true;
+    }
+    case "open-hands": {
+      const y = up("hips") + 0.26;
+      for (const [h, sh] of [["L", 0], ["R", 0.35]] as const) { const b = beat(1.15, sh); one(h, 0.2 + 0.05 * b, y + 0.05 - 0.07 * b, 0.34 + 0.05 * b, [0.12, 0.3, 1], [-0.75, 0.65, 0], [0.7, -0.8, -0.2]); a.hand(h, "open", w); }
+      nod(0.05 * beat(1.15) * w);
+      return true;
+    }
+    case "palm-out":
+      one("R", 0.15, up("chest") + 0.17, 0.4 + 0.03 * beat(1.4), [0, 1, 0.12], [0, -0.05, 1], [0.6, -1, -0.1]); a.hand("R", "flat", w);
+      return true;
+    case "neck-rub": {
+      const r = 0.016 * Math.sin(t * Math.PI * 2 * 1.3);
+      nod(0.16 * w); tip(0.12 * w);
+      one("R", 0.15, up("shoulder.R") + 0.13 + r, -0.03, [-0.8, 0.1, -0.55], [-0.45, 0, 0.9], [1, 0.35, 0.35]); a.hand("R", "flat", w);
+      return true;
+    }
+    case "chin-rub": {
+      nod(0.07 * w); tip(-0.05 * w);
+      const r = 0.006 * Math.sin(t * Math.PI * 2 * 0.9);
+      one("L", -0.12, up("chest") - 0.06, 0.2, [-1, 0.05, 0.1], [0, 0.6, -1], [0.5, -1, 0.1]);
+      one("R", 0.045, up("shoulder.R") + 0.055 + r, 0.18, [-0.15, 1, -0.12], [-0.25, 0.1, -1], [0.35, -1, 0.35]); a.hand("R", "fist", w);
+      return true;
+    }
+    case "jab": {
+      const b = beat(1.5);
+      a.lean(0.05 * w);
+      one("R", 0.13, up("chest") + 0.1 - 0.03 * b, 0.36 + 0.07 * b, [-0.1, 0.12, 1], [-1, -0.15, 0.1], [0.7, -1, -0.2]); a.hand("R", "point", w);
+      nod(0.06 * b * w);
+      return true;
+    }
+    case "one-finger":
+      one("R", 0.2, up("shoulder.R") - 0.02 + 0.025 * beat(1.3), 0.33, [-0.05, 1, 0.18], [-0.35, 0, 1], [0.6, -1, -0.1]); a.hand("R", "point", w);
+      return true;
+    case "fold-arms": {
+      // the right forearm over the left one, high on the chest, a hand round each upper arm
+      const y = up("chest");
+      one("L", -0.115, y - 0.065, 0.2, [-0.9, 0.2, -0.38], [0.15, 0.1, -1], [0.75, -1, -0.05]); a.hand("L", "grip", w * 0.55);
+      one("R", -0.125, y + 0.045, 0.245, [-0.86, 0.26, -0.5], [0.2, 0, -1], [0.75, -1, -0.05]); a.hand("R", "grip", w * 0.7);
+      return true;
+    }
+    case "hand-on-heart":
+      nod(0.05 * w);
+      one("R", 0.0, up("chest") + 0.09, 0.155, [-1, 0.3, 0.02], [0, 0, -1], [0.8, -0.75, 0.15]); a.hand("R", "flat", w);
+      return true;
+    case "laugh": {
+      const fade = Math.max(0, 1 - t / 2.4), q = Math.abs(Math.sin(t * Math.PI * 2.5)) * fade;
+      a.lean((-0.06 + 0.03 * q) * w); nod((-0.12 + 0.09 * q) * w); shoulders(0.1 * q * w);
+      return true;
+    }
+    case "sigh": {
+      const inn = bump(0, 1.1), out = bump(0.7, 1.7);
+      shoulders((0.11 * inn - 0.07 * out) * w); a.lean((-0.05 * inn + 0.07 * out) * w); nod((-0.05 * inn + 0.2 * out) * w);
+      return true;
+    }
+    // how he stands with a feeling: chest and shoulders only (his look aims the head afterwards, a tip of it stays)
+    case "bear-open": a.lean(-0.085 * w); round(0.2 * w); shoulders(-0.05 * w); return true;
+    case "bear-low": a.lean(0.13 * w); round(-0.2 * w); shoulders(-0.12 * w); return true;
+    case "bear-hard": a.lean(0.1 * w); round(-0.06 * w); shoulders(0.07 * w); return true;
+    case "bear-shy": a.lean(-0.09 * w); round(-0.1 * w); shoulders(0.17 * w); return true;
+    case "tip-left": case "tip-right": { const r = pose === "tip-left" ? -w : w; tip(r * 0.6); turn("Head", 0, 0, 1, r * 0.4); return true; }
+    case "uneven-left": case "uneven-right": { const r = pose === "uneven-left" ? w : -w; turn("Spine1", 0, 0, 1, r * 0.3); turn("neck", 0, 0, 1, -r * 0.3); turn("LeftShoulder", 0, 0, 1, r * 0.7); turn("RightShoulder", 0, 0, 1, r * 0.7); return true; }
+    case "head-shake": nod(0.05 * w); shake(0.24 * Math.sin(t * Math.PI * 2 * 1.35) * Math.max(0, 1 - t / 2.1) * w); return true;
+    // while he speaks: the head is never still, and comes down on the word that matters
+    case "talk-head": nod((0.05 * wander(t * 1.6, sd + 3) + 0.06 * beat(1.05)) * w); shake(0.09 * wander(t * 0.9, sd + 9) * w); tip(0.06 * wander(t * 0.7, sd + 15) * w); return true;
+    case "weight-left": case "weight-right": {
+      // his hips go over one leg and the other knee softens; his feet stay where they stand, his head too
+      const s = pose === "weight-left" ? 1 : -1;
+      a.root.updateMatrixWorld(true);
+      const feet = (["L", "R"] as const).map((f) => { const b = a.bone(f === "L" ? "LeftFoot" : "RightFoot"), v = new T.Vector3(); b?.getWorldPosition(v); return [f, v] as const; });
+      a.root.position.add(actorDir(T, c, 1, 0, 0).multiplyScalar(0.045 * s * w)); a.root.position.y -= 0.008 * w;
+      a.root.updateMatrixWorld(true);
+      a.lean(0, 0.06 * s * w); turn("Hips", 0, 0, 1, 0.045 * s * w); a.lean(0, -0.045 * s * w);
+      for (const [f, v] of feet) a.reachFoot(f, v, 1);
+      return true;
+    }
+    case "step-back": case "step-in": {
+      // his root slides `far` over `dur` (talkRig.ts, eased by smooth); his feet do not: one goes, then the other
+      const { far, dur } = TALK_STEP, s = pose === "step-in" ? 1 : -1, u = Math.max(0, Math.min(1, t / dur)), gone = far * smooth(u);
+      a.root.updateMatrixWorld(true);
+      const first = ((sd * 10) | 0) % 2 ? "L" : "R";
+      for (const f of ["L", "R"] as const) {
+        const b = a.bone(f === "L" ? "LeftFoot" : "RightFoot"), v = new T.Vector3(); b?.getWorldPosition(v);
+        const v0 = f === first ? 0.02 : 0.45, k = smooth(Math.max(0, Math.min(1, (u - v0) / 0.5)));
+        v.add(actorDir(T, c, 0, 0, 1).multiplyScalar(s * (far * k - gone))); v.y += 0.055 * Math.sin(Math.PI * k);
+        a.reachFoot(f, v, 1);
+      }
+      a.lean(0.04 * s * Math.sin(Math.PI * u));
+      return true;
+    }
+  }
+  return false;
+}
+
 export function applyPose(a: CutsceneActor, pose: PoseHold, w: number, c: PoseCtx) {
   if (w <= 0 && !(c.lag && c.lag.lower > 0)) return;
+  if (talkPose(a, pose, w, c)) return;
   const T = c.T;
   const sh = a.point("shoulder.L").y - c.root[1];
   const head = a.point("head").y - c.root[1];

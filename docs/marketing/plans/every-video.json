@@ -193,9 +193,9 @@
    "title": "I Made ChatGPT Play Football Against Claude",
    "len": "About 7 minutes, no voice",
    "state": "paste",
-   "stateText": "Pitch built. Rules get locked next.",
+   "stateText": "Rules locked. Claude's coach is in and sealed. ChatGPT's is next.",
    "you": "7 min",
-   "youDo": "Paste one message into ChatGPT, send me the file it writes. After the final, paste one more.",
+   "youDo": "In the Codex app: new chat in an empty folder, GPT-6.3 Astra on High. Paste the message below, then send me the file it writes and a screenshot with the model name showing. After the final, paste one more.",
    "open": "Game 1: six little robots fall over the ball. The counter runs to game 50,000 and the same robots pass it round and score. Orange is coached by Claude, green by ChatGPT.",
    "beats": [
     [
@@ -223,6 +223,12 @@
    "why": "The best gap we found. The big AI-learns-football video has 9 million views and nobody has made two AIs coach against each other.",
    "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking.",
    "short": "\"50,000 games in 30 seconds\": game 1, game 1,000, game 10,000 and game 50,000 from the same camera, then kick-off. I think this is the strongest short of the lot.",
+   "prompts": [
+    [
+     "The message for ChatGPT",
+     "docs/marketing/videos/v78-ai-trains-football/THE-PROMPT.txt"
+    ]
+   ],
    "sheet": "all-v78",
    "sheetNote": "My pick is the one above. The number on it has to match the number of games they really train."
   },
@@ -399,7 +405,7 @@
    "title": "I'm Making My Own Football Game (I Can't Code)",
    "len": "About 6 minutes",
    "state": "film",
-   "stateText": "Script rewritten today. You film.",
+   "stateText": "Script ready, and the real old game is already filmed. You film your part.",
    "you": "45 min",
    "youDo": "Talk to the DJI at your desk, read the voice lines, then play one match and stop on the worst thing in it.",
    "open": "A real goal from the game. \"This is my football game. I've never written a line of code in my life.\" July and today side by side before 0:30.",
@@ -425,7 +431,7 @@
      60
     ]
    ],
-   "build": "The before and after shots, the bug freezes with a red ring, the edit and the short.",
+   "build": "Done: the real March, June and July versions, run again and filmed. Left: the three bugs frozen with a red ring, the edit and the short.",
    "why": "GAFFER made this exact video with 6,150 subscribers and got 93,000, then 127,000.",
    "links": [
     [
@@ -438,9 +444,10 @@
     ]
    ],
    "took": "From the GAFFER devlogs: open on the game, not the story, and show then and now side by side inside 30 seconds. His long play-throughs got 1,000 to 8,000 views, so our live match is cut to about a minute.",
-   "short": "\"July against today\": six short lines over before and after shots.",
+   "look": {"img": "old-v66", "title": "See the real old versions", "note": "Every old version is still saved, so we ran them again and filmed them. Nothing here is a drawing. That yellow oval is the July goalkeeper, diving.", "alt": "Four old versions: the March ranking website, the June draft game, the first match on 22 July and the first diving goalkeeper on 24 July"},
+      "short": "\"July against today\": six short lines over before and after shots.",
    "sheet": "all-v66",
-   "sheetNote": "My pick is the one above. \"I can't code\" is also there, but it repeats the title."
+   "sheetNote": "New today. Both halves are real frames of the game: the goalkeeper of 24 July diving, and today's one diving. \"IT CODES. I PLAY.\" with your face is second, and YouTube can test the two against each other."
   },
   {
    "id": "014-ucl-imperialism",
@@ -486,7 +493,7 @@
  "shorts": {
   "img": "v81",
   "title": "Devlog shorts: one daft bug at a time",
-  "len": "About 35 seconds each",
+  "len": "About 40 seconds each",
   "you": "5 min each",
   "youDo": "Read nine short lines.",
   "list": [
@@ -543,7 +550,7 @@
    "id": "robots-paste",
    "do": "Paste the football robots message into ChatGPT",
    "time": "7 min",
-   "for": "You send me the file it writes. For Thursday 31 December."
+   "for": "The message is ready: open the video below and tap Copy. Best straight after the Man United one, because the robots practise for hours. For Thursday 31 December."
   },
   {
    "id": "stills",
@@ -624,7 +631,8 @@
   [
    "One score runs across all the Claude v ChatGPT videos",
    "Each one ends on the series score and what they do next, so there's a reason to watch the next one."
-  ]
+  ],
+  ["Devlogs are full videos as well as shorts, and they come last", "Each one is made from the patch notes and the real old versions of the game, run again and filmed. We start on the next full one when every video above is done."]
  ],
  "missingNote": "Seventeen videos are in the folder and working. Fourteen never arrived, or stopped halfway. The one I need most is AI Warehouse, AI Learns to Play Soccer.",
  "missing": [

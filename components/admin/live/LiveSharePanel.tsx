@@ -99,7 +99,7 @@ export default function LiveSharePanel({ full = false }: { full?: boolean }) {
             </p>
             <button className={`ash-btn${s.chatAt ? " ghost" : ""}`} onClick={copy} disabled={!s.key}>{copied ? "Copied" : s.key ? "Copy for Claude" : "One moment…"}</button>
           </div>
-          {s.hearing && <p className="lv-hear">“{s.hearing}…”</p>}
+          {s.hearing && <p className="lv-hear">“{s.hearing.length > 220 ? `…${s.hearing.slice(-220)}` : s.hearing}…”</p>}
           {t?.reply && <p className="lv-say2" role="status">{t.reply} <span>{t.by === "chat" ? "From your Claude chat." : t.firstWordMs != null ? `Started talking ${(t.firstWordMs / 1000).toFixed(1)} s after you.` : ""}</span></p>}
           {(t?.error || s.error) && <p className="lv-err">{t?.error || s.error}</p>}
           {MIC_TEXT[s.voice] && <p className="lv-hint">{MIC_TEXT[s.voice]}</p>}

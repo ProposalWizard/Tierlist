@@ -1,10 +1,17 @@
-// The order of the film.
-import { planGame, gameScene, febScene, beforeLast, lastDayScene } from "./scenes-season.mjs";
-import { hook, nobody, rules, plan, compare, january } from "./scenes-start.mjs";
-import { results, verdict, why, asked, ending } from "./scenes-end.mjs";
+// The order of the film. Football by the sixth second, game 1 at about 0:43. How long each game is on the screen is cut-rule.txt.
+import { cutRule } from "./cutrule.mjs"; import { managers, gustGame, planGame, gameScene, planCard, cardScene, febScene, beforeLast, lastDayScene } from "./scenes-season.mjs";
+import { hook, flash, nobody, rules, split, style, january, turn } from "./scenes-start.mjs";
+import { results, verdict, series, why, asked, ending } from "./scenes-end.mjs";
 export function scenes(S, o) {
-  const shouted = new Set(), games = []; let prev = ""; for (let i = 0; i < 21; i++) { const p = planGame(S, i, { ...o, shouted, slow: i < 3, prev, cap: S.caps[i] }); games.push(gameScene(S, p)); prev = S.caps[i]; }
-  const last = lastDayScene(S, { ...o, shouted }), v = verdict(S), g = o.goals.find(j => j.us && j.game < 21) || o.goals[0], c = g && o.clips[g.id];   // three quick looks at what is coming, none of them shows how it ends
-  const teaser = [c ? { big: "22 GAMES", need: t => [{ file: c.file, n: Math.floor((c.strike - .35 + t) * 30), frames: c.frames }], draw: (x, t, img) => { const f = img?.[c.file]; if (f) x.drawImage(f, 0, 0, 1920, 1080); }, cues: [{ t: .35, s: "kick-hard", v: .5 }] } : { big: "22 GAMES", draw: (x, t) => games[3].draw(x, 1.2 + t * 2) }, { big: "ONE LAST DAY", draw: (x, t) => last.draw(x, 9 + t * 1.5) }, { big: "10,000 SEASONS", draw: (x, t) => v.draw(x, 11 + t * 3.4) }];
-  return [hook(S, { teaser }), nobody(S), rules(S), plan(S, "a"), plan(S, "b"), compare(S), ...games.slice(0, 3), january(S, "a"), january(S, "b"), ...games.slice(3, 7), febScene(S), ...games.slice(7), beforeLast(S), last, results(S), v, why(S), asked(S), ending(S)].filter(Boolean);
+  const { parts } = cutRule(S.R), bots = managers(S), shouted = new Set(), out = []; let T = 0, turnOf = 0; S.gust = gustGame(S); S.bots = bots;
+  const put = (src, ...list) => { for (const s of list.flat()) if (s) { s.src = src; out.push(s); T += Math.round(s.d * 30) / 30; } }, start = (...l) => put("scenes-start", ...l), season = (...l) => put("scenes-season", ...l), end = (...l) => put("scenes-end", ...l);
+  // the pictures behind the rules: three goals from three different games, never one of the last day
+  const back = [], film = o.goals.filter(j => j.game < 21 && o.clips[j.id]?.file); for (const j of film) if (back.length < 3 && !back.some(b => b.game === j.game)) back.push(j);
+  // football behind an AI's words: a goal United scored in that AI's own save, one we haven't used yet if there is one
+  const seen = new Set(back.map(j => j.id)), behind = k => { const l = film.filter(j => j.us), j = l.find(q => q.side === k && !seen.has(q.id)) || l.find(q => !seen.has(q.id)) || l.find(q => q.side === k) || l[0]; if (!j) return null; seen.add(j.id); return o.clips[j.id]; };
+  start(hook(S), flash(S, o.clips.open?.file ? o.clips.open : null), nobody(S), rules(S, back.map(j => o.clips[j.id])), split(S));
+  for (const p of parts) { const first = p.card ? p.card[0] : p.game;
+    if (first === 1) start(style(S, "a", behind("a"))); if (first === 2) start(style(S, "b", behind("b"))); if (first === 3) start(turn("january", "JANUARY", "The transfer window is open."), january(S, "a", behind("a")), january(S, "b", behind("b"))); if (first === 7) season(febScene(S));
+    season(p.card ? cardScene(S, planCard(S, p.card, { ...o, bots, T, turn: turnOf++ })) : gameScene(S, planGame(S, p.game, { ...o, bots, T, shouted }))); }
+  start(turn("the last day", "THE LAST DAY")); season(beforeLast(S)); season(lastDayScene(S, { ...o, bots, T, shouted })); end(results(S), verdict(S), series(S), why(S), asked(S), ending(S)); return out;
 }

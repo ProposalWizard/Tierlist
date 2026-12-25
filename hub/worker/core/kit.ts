@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import type { Role } from "../../shared/lists";
 import type * as T from "../../shared/types";
+import type { Meter } from "./meter";
 import { clockOf, dayOf, isClock, isDay, momentOf } from "../../shared/time";
 import { one, Table, type Db, type Val } from "./db";
 
@@ -15,7 +16,7 @@ export interface Actor {
   personId: string; name: string; via: T.Via; role: Role; canApprove: boolean;
   /** "Mikey's Claude", "Grok in Slack". Empty for a person on the site. */
   label: string | null;
-  /** A key can be cut down to a few actions. null means everything a chat may do. */
+  /** A key can be cut down to a job (shared/jobs.ts): names of actions, and "look" for every question. null means everything a chat may do. */
   only: string[] | null;
 }
 export const HUB: Actor = { personId: "hub", name: "The hub", via: "system", role: "owner", canApprove: false, label: null, only: null };
@@ -26,15 +27,17 @@ export class Oops extends Error { readonly code: Trouble; constructor(code: Trou
 export const oops = (code: Trouble, message: string) => new Oops(code, message);
 
 /* ---------------------------------------------------------------- areas a screen can watch */
-export type Area = "videos" | "files" | "docs" | "boards" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
+export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
 
 /** What the outside world gives the rules. */
 export interface Outside {
   now(): number;
   /** The site's address, without a slash at the end. */
   site: string;
-  /** A signed link to a file that runs out. */
-  link(f: { key: string }, o?: { download?: boolean }): string;
+  /** A signed link to a file that runs out. `as`: the name the file gets when it is downloaded. */
+  link(f: { key: string }, o?: { download?: boolean; as?: string }): string;
+  /** What the database has cost today, and whether the account is on Cloudflare's paid plan, which has no daily stop. */
+  meter?(): Meter; paid?: boolean;
 }
 
 export interface Tables {
@@ -57,10 +60,13 @@ export function newId(prefix: string): string { let s = prefix; for (const b of 
 export type NewEvent = Omit<T.EventRow, "id">;
 
 export class Ctx {
-  readonly db: Db; readonly who: Actor; readonly out: Outside; readonly t: Tables; readonly now: number;
+  readonly db: Db; readonly out: Outside; readonly t: Tables; readonly now: number;
   readonly changed = new Set<Area>(); readonly events: T.EventRow[] = [];
-  private _space: T.SpaceInfo | null = null;
-  constructor(db: Db, who: Actor, out: Outside) { this.db = db; this.who = who; this.out = out; this.t = tables(db); this.now = out.now(); }
+  /** True once a rule has looked at who is asking. Its answer is then only for them, and is never kept for anyone else. */
+  personal = false;
+  private readonly _who: Actor; private _space: T.SpaceInfo | null = null;
+  constructor(db: Db, who: Actor, out: Outside) { this.db = db; this._who = who; this.out = out; this.t = tables(db); this.now = out.now(); }
+  get who(): Actor { this.personal = true; return this._who; }
 
   /* the profile */
   meta<V>(key: string): V | null { const r = one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key=?", key); return r ? (JSON.parse(r.value) as V) : null; }
@@ -74,8 +80,8 @@ export class Ctx {
 
   /* what changed */
   touch(...a: Area[]) { for (const x of a) this.changed.add(x); }
-  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null } = {}) {
-    const row: NewEvent = { at: this.now, kind, by: this.who.personId, via: this.who.via, label: this.who.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
+  event(kind: string, e: { text?: string | null; videoId?: string | null; postId?: string | null; accountId?: string | null; data?: Record<string, unknown> | null; /** Who did it, when it isn't who is asking: the person whose upload just finished. */ who?: T.EventBy } = {}) {
+    const by = e.who ?? this.who, row: NewEvent = { at: this.now, kind, by: by.personId, via: by.via, label: by.label, text: e.text ?? null, videoId: e.videoId ?? null, postId: e.postId ?? null, accountId: e.accountId ?? null, data: e.data ?? null };
     const id = one<{ id: number }>(this.db, "INSERT INTO events (at,kind,by,via,label,text,videoId,postId,accountId,data) VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id",
       row.at, row.kind, row.by, row.via, row.label, row.text, row.videoId, row.postId, row.accountId, row.data ? JSON.stringify(row.data) : null)!.id;
     this.events.push({ id, ...row }); this.touch("events");
@@ -107,18 +113,22 @@ export interface Opts {
   site?: true;
   /** Only the hub's own clock and server. */
   hub?: true;
+  /** A question that is cheap and moves by itself: its answer is never kept for the next one who asks. */
+  fresh?: true;
 }
 export interface Def<S extends z.ZodType = z.ZodType, R = unknown> { type: "action" | "query"; args: S; opts: Opts; run: (c: Ctx, a: z.output<S>) => R; areas: Area[] }
 export function action<S extends z.ZodType, R>(args: S, opts: Opts, run: (c: Ctx, a: z.output<S>) => R): Def<S, R> & { type: "action" } { return { type: "action", args, opts, run, areas: [] }; }
 /** `areas`: when one of these changes, screens showing this query fetch it again. */
 export function query<S extends z.ZodType, R>(areas: Area[], args: S, run: (c: Ctx, a: z.output<S>) => R, opts: Opts = {}): Def<S, R> & { type: "query" } { return { type: "query", args, opts, run, areas }; }
 
+/** May a key cut down to `only` use this? The connector uses it too, to leave out tools a bot can't use. */
+export const allowed = (only: string[] | null, name: string, type: "action" | "query") => !only || only.includes(name) || (type === "query" && only.includes("look"));
 export function guard(name: string, d: Pick<Def, "type" | "opts">, who: Actor) {
   if (who.via === "system") return;
   const may = d.opts.may ?? (d.type === "query" ? "look" : "edit");
   if (d.opts.hub) throw oops("no", "Only the hub itself does that.");
   if (d.opts.site && who.via !== "site") throw oops("no", "Only a person can do that, on the website.");
-  if (who.only && !who.only.includes(name)) throw oops("no", `${who.label ?? "This key"} isn't allowed to do that.`);
+  if (!allowed(who.only, name, d.type)) throw oops("no", `${who.label ?? "This key"} isn't allowed to do that. Its job is set where the key was made, under Settings.`);
   if (who.role === "viewer" && may !== "look" && may !== "note") throw oops("no", "You can look and leave notes here. Ask someone who runs this profile to let you change things.");
   if (may === "own" && who.role !== "owner") throw oops("no", "Only someone who runs this profile can do that.");
   if (may === "approve" && !who.canApprove) throw oops("no", who.via === "site" ? "You can't approve posts here. Ask someone who can." : "A person has to say yes to that on the site.");

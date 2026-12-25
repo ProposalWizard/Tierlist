@@ -14,5 +14,7 @@ export const hookSend: Handler = async (e, j) => {
   const who = ev.label ?? (e.t.people.get(ev.by)?.name ?? "The hub"), title = EVENTS[ev.kind] ?? "Test", link = eventLink(e, ev), esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const body = JSON.stringify(h.format === "slack" ? { text: `*${esc(title)}*: ${esc(ev.text ?? "")}\n<${link}|Open in the hub> · ${esc(who)}` } : { id: `${e.space.id}-${ev.id}`, profile: e.space.handle, event: ev.kind, title, text: ev.text, who, at: new Date(ev.at).toISOString(), link, videoId: ev.videoId, postId: ev.postId });
   const r = await e.fetch(h.url, { method: "POST", headers: { "content-type": "application/json", "x-hub-event": ev.kind, "x-hub-signature": `sha256=${createHmac("sha256", createHmac("sha256", e.env.HUB_SECRET).update(`hook/${id}`).digest("hex")).update(body).digest("hex")}` }, body, redirect: "manual" }, 15).catch(() => null);
-  await r?.body?.cancel(); if (!r?.ok && j.tries < 4) throw new Error(`hook ${r?.status ?? "no answer"}`); e.do("hook.sent", { id, state: r?.ok ? "Delivered" : `Not delivered (${r?.status ?? "no answer"})` });
+  const said = r?.status ?? "no answer"; await r?.body?.cancel();
+  // A test says at once how it went. A real message is tried again for half an hour, and the settings page says so meanwhile.
+  if (!r?.ok && n !== "0" && j.tries < 4) { e.do("hook.sent", { id, state: `Trying again (${said})` }); throw new Error(`hook ${said}`); } e.do("hook.sent", { id, state: r?.ok ? "Delivered" : `Not delivered (${said})` });
 };

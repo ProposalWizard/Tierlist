@@ -1,0 +1,95 @@
+{
+ "code": "007",
+ "slug": "washing",
+ "title": "The Manager In The Washing",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE HID IN",
+  "THE WASHING"
+ ],
+ "caption": "he would do it again tomorrow as well #football #mourinho #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This manager was banned from the stadium. So he hid in the washing."
+  ],
+  [
+   "l2",
+   "He got into the dressing room hours early, and gave his team talk."
+  ],
+  [
+   "l3",
+   "But then, the officials came looking for him."
+  ],
+  [
+   "l4",
+   "So the kit man put him in the laundry basket, and wheeled him out."
+  ],
+  [
+   "l5",
+   "He left the lid open a little, so he could breathe."
+  ],
+  [
+   "l6",
+   "Then somebody stopped them. And the kit man panicked, and shut it."
+  ],
+  [
+   "l7",
+   "By the time they let him out, he could hardly breathe."
+  ],
+  [
+   "l8",
+   "His team won four two."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "door_wood",
+   "at": "hid",
+   "off": 0.78,
+   "to": "hid",
+   "toff": 0.4,
+   "lufs": -24,
+   "duck": 2,
+   "out": 0.2
+  },
+  {
+   "f": "door_wood",
+   "at": "shut",
+   "off": 0.12,
+   "lufs": -19,
+   "duck": 1,
+   "to": "shake",
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "win",
+   "lufs": -23,
+   "duck": 6,
+   "to": "end",
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

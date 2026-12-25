@@ -1,0 +1,161 @@
+{
+ "code": "021",
+ "slug": "triangle",
+ "title": "Why He Had This Haircut",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "IT WAS A",
+  "TRICK"
+ ],
+ "caption": "every kid at school had it by the monday #football #ronaldo #worldcup",
+ "lines": [
+  [
+   "l1",
+   "He shaved his head like this on purpose."
+  ],
+  [
+   "l2",
+   "He was injured, and it was the World Cup semi-final."
+  ],
+  [
+   "l3",
+   "It was all anybody asked him about."
+  ],
+  [
+   "l4",
+   "So he shaved everything off, except a triangle at the front."
+  ],
+  [
+   "l5",
+   "And nobody asked about his leg any more."
+  ],
+  [
+   "l6",
+   "They only talked about his hair."
+  ],
+  [
+   "l7",
+   "He won the semi-final. Then he scored both goals in the final."
+  ],
+  [
+   "l8",
+   "And then he said sorry to every mum whose kid had copied it."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "lufs": -28,
+   "loop": true,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "mics",
+   "lufs": -32,
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "men_laugh",
+   "at": "hair",
+   "to": "hair",
+   "lufs": -29,
+   "duck": 3,
+   "in": 0.1,
+   "out": 0.25
+  },
+  {
+   "f": "crowd_hum",
+   "at": "mics",
+   "to": "mics",
+   "lufs": -32,
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.1
+  },
+  {
+   "f": "crowd_hum",
+   "at": "turn",
+   "to": "hair",
+   "lufs": -32,
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_roar",
+   "at": "won",
+   "to": "won",
+   "lufs": -24,
+   "duck": 5,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "one",
+   "off": 0.22,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "one",
+   "off": 0.46,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "two",
+   "off": 0.26,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "two",
+   "off": 0.5,
+   "lufs": -20,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "two",
+   "off": 0.5,
+   "to": "cup",
+   "lufs": -22,
+   "duck": 6,
+   "in": 0.08,
+   "out": 0.3
+  },
+  {
+   "f": "street_day",
+   "at": "kids",
+   "to": "end",
+   "lufs": -31,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.4
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

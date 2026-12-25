@@ -48,7 +48,7 @@ function pixels(img: CanvasImageSource & { width: number; height: number }): { d
  */
 export function faceCleanAt(
   r: [number, number, number], m: [number, number, number], c: [number, number, number],
-  F: { chinY: number; eyeY: number; browY: number; noseY: number; noseZ: number; headZ: number; neckZ: number; collarY: number; suitLow?: number; seamX?: number },
+  F: { chinY: number; eyeY: number; browY: number; noseY: number; noseZ: number; headZ: number; neckZ: number; collarY: number; suitLow?: number; seamX?: number; lined?: boolean },
 ): number {
   const [x, y, z] = r, ax = Math.abs(x);
   // A SUIT HEAD (round 3, Harry on the mentor: "his skin color is bleeding into his suit"): the head file has a
@@ -74,7 +74,10 @@ export function faceCleanAt(
     return hair && warm > -0.2 ? 1 : -4;
   }
   // the forehead: its skin even (the wrinkles drawn in the older head's picture), the hair kept
-  if (y > F.browY + 0.016) return !hair && z > F.headZ - 0.02 && ax < 0.085 ? 1 : 0;
+  // (only on a head whose picture needs it: m3's wrinkles, and the women's and kids' heads, whose hair is a
+  // modelled style over a scalp painted with stubble. On the others the shade there is the hair's own shadow on the skin,
+  // and an even forehead right up to the hair mask left a hard saw-tooth hairline)
+  if (y > F.browY + 0.016) return F.lined && !hair && z > F.headZ - 0.02 && ax < 0.085 ? 1 : 0;
   // the ears keep their own paint (their shape is painted, not drawn)
   const ear = ax > 0.066 && z < F.headZ + 0.018 && y > F.noseY - 0.02 && y < F.browY + 0.012;
   if (ear && !hair) return -5;
@@ -168,17 +171,24 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
   const tri = (a: number, b: number, cc: number, img: { w: number; h: number }, onPx: (i: number, r: [number, number, number], px: number, py: number) => void) => {
     const u0 = uv.getX(a) * img.w, v0 = uv.getY(a) * img.h, u1 = uv.getX(b) * img.w, v1 = uv.getY(b) * img.h, u2 = uv.getX(cc) * img.w, v2 = uv.getY(cc) * img.h;
     const den = (v1 - v2) * (u0 - u2) + (u2 - u1) * (v0 - v2);
-    if (Math.abs(den) < 1e-9) return;
+    if (Math.abs(den) < 0.2) return;
+    // A STITCH IS NOT SKIN: where the clothes cut the body (clothes/), a few triangles join points that lie far apart
+    // in the picture. Painted, each one drew a line of bare skin clean across it: the "crack with a red dot" up the
+    // front of every short haircut (Harry's lead, 25 Dec 2026)
+    const e0 = Math.hypot(u1 - u2, v1 - v2), e1 = Math.hypot(u2 - u0, v2 - v0), e2 = Math.hypot(u0 - u1, v0 - v1);
+    const far = (i: number, j: number) => Math.hypot(rest.getX(i) - rest.getX(j), rest.getY(i) - rest.getY(j), rest.getZ(i) - rest.getZ(j));
+    if (Math.max(e0, e1, e2) > 6 + (6 * img.w * Math.max(far(b, cc), far(cc, a), far(a, b))) / 1.2) return;
     // a texel and a half past each edge, so the seam's filtering never reads the old paint
     const x0 = Math.max(0, Math.floor(Math.min(u0, u1, u2) - 2)), x1 = Math.min(img.w - 1, Math.ceil(Math.max(u0, u1, u2) + 2));
     const y0 = Math.max(0, Math.floor(Math.min(v0, v1, v2) - 2)), y1 = Math.min(img.h - 1, Math.ceil(Math.max(v0, v1, v2) + 2));
-    const per = Math.sqrt(Math.abs(den)) || 1, tol = -1.6 / per;
+    // (measured across each edge in texels: a thin triangle's tolerance was as long as the triangle)
+    const k0 = -1.6 * e0 / Math.abs(den), k1 = -1.6 * e1 / Math.abs(den), k2 = -1.6 * e2 / Math.abs(den);
     for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
       const qx = px + 0.5, qy = py + 0.5;
       const w0 = ((v1 - v2) * (qx - u2) + (u2 - u1) * (qy - v2)) / den;
       const w1 = ((v2 - v0) * (qx - u2) + (u0 - u2) * (qy - v2)) / den;
       const w2 = 1 - w0 - w1;
-      if (w0 < tol || w1 < tol || w2 < tol) continue;
+      if (w0 < k0 || w1 < k1 || w2 < k2) continue;
       const r: [number, number, number] = [
         rest.getX(a) * w0 + rest.getX(b) * w1 + rest.getX(cc) * w2,
         rest.getY(a) * w0 + rest.getY(b) * w1 + rest.getY(cc) * w2,

@@ -16,6 +16,8 @@
  * Pure data — no browser or server imports — so both sides can use it.
  */
 import { allCommentaryLines } from "./goalClip/commentary";
+import { STORY_FILES } from "./storyMode/soundFiles";
+import { whereHeard } from "./storyMode/sound";
 
 export interface SfxCatalogEntry {
   /** File name without .mp3 — also the key in the override list. */
@@ -23,7 +25,7 @@ export interface SfxCatalogEntry {
   /** What the sound is, as it is named on the Sound Board. */
   label: string;
   /** Section on the page. */
-  group: "The match" | "The crowd" | "The referee" | "Goal video commentator" | "Cut-scene music" | "Rewards" | "Menus, phone and news";
+  group: "The match" | "The crowd" | "The referee" | "Goal video commentator" | "Cut-scene music" | "Story mode" | "Rewards" | "Menus, phone and news";
   /** Where the player hears it. Plain English. */
   where: string;
   /** True when the game plays it today. */
@@ -68,6 +70,8 @@ export const SFX_CATALOG: SfxCatalogEntry[] = [
   { name: "cut-music-walkout", label: "Music: the walk-out (building tension)", group: "Cut-scene music", wired: true, where: "Under the tunnel walk-out, debut and rivalry cut scenes (Cut-scene camera: New)." },
   { name: "cut-music-press", label: "Music: press room and bad news (low tension)", group: "Cut-scene music", wired: true, where: "Under the press conference, the manager's office with bad news, injuries and the mentor (Cut-scene camera: New)." },
   { name: "cut-music-farewell", label: "Music: the farewell (emotional)", group: "Cut-scene music", wired: true, where: "Under the farewell cut scene at the end of a career (Cut-scene camera: New)." },
+  // Story mode, "Half Each" (lib/star/storyMode/sound.ts, made by tools/story-sound): places, things, the score.
+  ...Object.keys(STORY_FILES).map((name): SfxCatalogEntry => ({ name, label: `${{ place: "Place", thing: "Sound", music: "Music" }[STORY_FILES[name].kind]}: ${STORY_FILES[name].label}`, group: "Story mode", wired: true, where: whereHeard(name) })),
   { name: "coin-in", label: "Money paid in", group: "Rewards", wired: true, where: "After a match when your pay comes in. Also when you sell a stake in a club or sell a player." },
   { name: "star-tick", label: "Star bar filling, one tick", group: "Rewards", wired: true, where: "After a match, as the star bar starts to fill." },
   { name: "level-up", label: "Star rating goes up", group: "Rewards", wired: true, where: "After a match when your star rating goes up. Also when a new star banner shows." },
@@ -81,7 +85,7 @@ export const SFX_CATALOG: SfxCatalogEntry[] = [
   { name: "can-open", label: "Opening an energy drink", group: "Menus, phone and news", wired: true, where: "When you use an energy can." },
 ];
 
-export const SFX_GROUPS: SfxCatalogEntry["group"][] = ["The match", "The crowd", "The referee", "Goal video commentator", "Cut-scene music", "Rewards", "Menus, phone and news"];
+export const SFX_GROUPS: SfxCatalogEntry["group"][] = ["The match", "The crowd", "The referee", "Goal video commentator", "Cut-scene music", "Story mode", "Rewards", "Menus, phone and news"];
 
 export const SFX_NAMES: string[] = SFX_CATALOG.map((s) => s.name);
 

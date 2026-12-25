@@ -1,0 +1,145 @@
+{
+ "code": "014",
+ "slug": "sock",
+ "title": "The Answers In His Sock",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "CHECK YOUR",
+  "SOCK"
+ ],
+ "caption": "the way he just stands there reading it #football #worldcup #penalties",
+ "lines": [
+  [
+   "l1",
+   "He had the answers in his sock."
+  ],
+  [
+   "l2",
+   "It was a World Cup shoot-out, and somebody had written down where every player shoots."
+  ],
+  [
+   "l3",
+   "Before a kick, he pulled out the paper, and read it."
+  ],
+  [
+   "l4",
+   "And he kept going the right way."
+  ],
+  [
+   "l5",
+   "Then came the last one. And the man wasn't on the list."
+  ],
+  [
+   "l6",
+   "So he looked at it anyway. For ages."
+  ],
+  [
+   "l7",
+   "The man watched him do it. And he thought, he knows."
+  ],
+  [
+   "l8",
+   "He saved it."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "note",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 0,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "read",
+   "to": "notlist",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 3,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "crowd_night",
+   "at": "anyway",
+   "to": "save",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "from": 6,
+   "in": 0.1,
+   "out": 0.15
+  },
+  {
+   "f": "kick_ball",
+   "at": "dive1",
+   "off": 0.22,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "dive1",
+   "off": 0.72,
+   "lufs": -21,
+   "duck": 1
+  },
+  {
+   "f": "keeper-save",
+   "at": "dive2",
+   "off": 0.52,
+   "lufs": -18,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "save",
+   "off": 0.16,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "keeper-save",
+   "at": "save",
+   "off": 0.62,
+   "lufs": -17,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "save",
+   "off": 0.68,
+   "to": "end",
+   "lufs": -22,
+   "duck": 6,
+   "in": 0.1,
+   "out": 0.5
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

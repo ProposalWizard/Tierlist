@@ -28,6 +28,19 @@ def band(fr, y):
     fr[:min(H, y)] = (12, 17, 22); g = np.linspace(.62, 0, 26)[:, None, None]; k = min(26, H - y); fr[y:y + k] = (fr[y:y + k] * (1 - g[:k])).astype(np.uint8); return fr
 
 
+def strip(fr, y, a):
+    """the same strip, fading in and out"""
+    if a <= .01 or y <= 0: return fr
+    return cv2.addWeighted(band(fr.copy(), y), a, fr, 1 - a, 0)
+
+
+def haze(fr, a, y=600):
+    """the top of the picture goes soft and dark behind the captions, so the game's own small words there do not fight with them"""
+    if a <= .01: return fr
+    t = fr[:y]; q = cv2.GaussianBlur(cv2.resize(t, (W // 8, y // 8), interpolation=cv2.INTER_AREA), (0, 0), 5); q = cv2.resize(q, (W, y), interpolation=cv2.INTER_LINEAR) * .5
+    m = (np.clip((y - np.arange(y)) / 90, 0, 1) * a)[:, None, None]; fr[:y] = (t * (1 - m) + q * m).astype(np.uint8); return fr
+
+
 BLUE, BLUE2, SKIN, KIT2 = (31, 70, 168), (20, 46, 118), (104, 66, 44), (244, 196, 48)
 
 
@@ -65,7 +78,7 @@ def lines_px(d, pts, col, w): d.line(pts, fill=col, width=w, joint="curve")
 
 
 class Base:
-    pause, tail, cap_y, clips = {}, 2.4, 470, []
+    pause, tail, cap_y, clips, cap_size = {}, 2.4, 470, [], {}   # cap_size: (line, part) -> a smaller size, to keep a caption on one line
 
     def __init__(self, T, clip): self.T, self.on, self.part, self.clip = T, T.on, T.part, clip; self.setup()
 
@@ -74,6 +87,10 @@ class Base:
         s = tag(kind, date); paste(fr, s, 64 - 20, 1286 - 20, alpha=a)
         if illo_why: paste(fr, illo(illo_why), 64 - 16, 1366 - 16, alpha=a)
 
+    def was(self, fr, date):
+        """a real old version of the game, run again: BEFORE, its true date, and the plain line under it"""
+        self.foot(fr, "BEFORE", date); paste(fr, note(), 64 - 16, 1366 - 16); return fr
+
     def L9(self, t): fr = dim_blur(self.last(), .34); end_card(fr, t - self.on["L9"], self.like); return fr
 
     def draw(self, line, t): return getattr(self, line)(t)
@@ -81,118 +98,113 @@ class Base:
 
 # ================================================================ s1: my own team-mates were blocking my shots
 class S1(Base):
-    clips = ["s1-before", "s1-now", "s1-hook1", "s1-hook2", "s1-aim"]; pause = {"L7": 0.75, "L6": 0.1}; like = "if your mates do this too"
-    B, N = "SEP 2026", "25 DEC 2026"; WHY = "old bug put back"
-    RING = (257.6, 306.6)   # the middle of the man, in css px; the same spot in both clips
-    FREEZE, BALL = 48, (285.1, 384.4)   # the ball is on its way; both clips have the same kick and the same ball path up to frame 60
-    HIM = (163.5, 218.4)    # where the game puts him now
+    """BEFORE is the real match of 21 Sep 2026 (15fd6a297), run again: three chances it dealt itself, three shots its own team-mates stopped.
+    NOW is today's real match: a long shot from about the same place, dealt by today's own chance maker. Nobody is placed by hand in either."""
+    clips = ["s1-old", "s1-new", "s1-old1", "s1-old2"]; pause = {"L7": 0.75, "L6": 0.1}; like = "if your mates do this too"
+    B, N = "21 SEP 2026", "25 DEC 2026"
+    HIM, BALL, PASS = (217, 461), (218, 548), (195, 334)   # css px on the old page: the man in the way, the ball in the frozen picture, the game's own word
+    KICK, FREEZE, HIT, HOLD = 117, 126, 135, 139           # s1-old: ball leaves, frozen in the air, his own man has it, the word has settled
+    HIM2, BALL2, GOAL2 = (276, 349), (210, 456), (213, 158); KICK2, FREEZE2, NET2 = 122, 134, 194   # s1-new
 
     def setup(self):
-        k = lambda n: self.clip(n, 14, 10, 5); self.b, self.a, self.h1, self.h2, self.aim = map(k, self.clips); o, p = self.on, self.part
-        near = lambda x, y, s, X=560, Y=735: (x + (540 - X) / s, y + (960 - Y) / s, s)   # puts the spot (x, y) at (X, Y) on screen, under the captions and clear of the tags
-        self.close = near(*self.RING, 5.8); self.wide = (195, 331.8, 2.984); self.spotA, self.spotB = (175.9, 337.4), (246.8, 301.2); self.camA, self.camB = near(*self.spotA, 5.8, 790), near(*self.spotB, 5.8)
-        f = 1 / FPS   # footage after the kick is 60 pictures a second, so one a frame = half speed, always smooth
-        self.t2 = 1.60; self.m1 = [(0, 43), (12 * f, 55), (41 * f, 84)]; self.m2 = [(self.t2, 38), (self.t2 + 17 * f, 55), (self.t2 + 46 * f, 84)]
-        k0 = o["L3"] - 12 * f; self.m3 = [(k0, 36), (o["L3"], self.FREEZE)]; self.kick3 = k0
-        self.m4 = [(o["L4"], 36), (o["L4"] + 24 * f, 60), (o["L4"] + 72 * f, 84)]   # it stops at his feet; at 86 he would play it on
-        self.t7 = p["L7"][2] + .72 - 66 * f; self.m7 = [(self.t7, self.FREEZE), (self.t7 + 66 * f, 114), (self.t7 + 132 * f, 180)]
+        k = lambda n: self.clip(n, 0, 0, 3); self.b, self.a, self.h1, self.h2 = map(k, self.clips); o, p = self.on, self.part; f = 1 / FPS   # footage is 60 pictures a second, so one a frame = half speed
+        put = lambda x, y, s, X=540, Y=735: (x + (540 - X) / s, y + (960 - Y) / s, s)   # puts the spot (x, y) at (X, Y) on screen
+        self.wide = put(195, 121, 2.0, 540, 592); self.wide2 = put(195, 18, 2.0, 540, 592)   # the whole phone; the scoreboard sits just under the captions, in the same place in both
+        self.close = put(*self.HIM, 4.7, 560, 760); self.tight = put(*self.HIM, 7.4, 560, 742); self.word = put(*self.PASS, 4.5, 540, 742)
+        self.h1in = put(198, 333, 3.3, 540, 690); self.h2in = put(195, 334, 2.4, 540, 600); self.lane = put(197, 158, 2.96, 540, 690)
+        self.t2 = 1.85; self.m1 = [(0, 78), (16 * f, 94), (46 * f, 118)]; self.m2 = [(self.t2, 75), (self.t2 + 7 * f, 82), (self.t2 + 35 * f, 106)]
+        self.k0 = o["L3"] - (self.FREEZE - self.KICK) * f; self.m3 = [(self.k0 - 117 * f, 0), (o["L3"], self.FREEZE)]
+        self.m4 = [(o["L4"], self.KICK), (o["L4"] + 18 * f, self.HIT), (o["L4"] + 26 * f, self.HOLD)]
+        self.aim6 = o["L6"] + 38 * f; self.m6 = [(o["L6"], 50), (self.aim6, 88)]; self.m6b = [(self.aim6, 118), (self.aim6 + 16 * f, self.FREEZE2)]
+        self.t7 = p["L7"][2] + .72 - 60 * f; self.m7 = [(self.t7, self.FREEZE2), (self.t7 + 60 * f, self.NET2), (self.t7 + 140 * f, 274)]
 
     # ---- pictures
-    def hook(self, c, f, cam, spot, u):
-        fr = c.view(f, cam); x, y = at(cam, *spot)
-        if u > 0: ring(fr, x, y, 98 * cam[2] / 5.8, p=u / .22)
-        self.foot(fr, "BEFORE", self.B, self.WHY); return fr
-
     def L1(self, t):
-        if t < self.t2: c, m, cam, spot = self.h1, self.m1, self.camA, self.spotA
-        else: c, m, cam, spot = self.h2, self.m2, self.camB, self.spotB
-        hit = when(55, m); push = mix(cam, (cam[0] + (spot[0] - cam[0]) * .12, cam[1] + (spot[1] - cam[1]) * .12, cam[2] * 1.13), (t - hit) / 2.2); return self.hook(c, lin(t, m), push, spot, t - hit)
+        """two long shots, two of his own men: the whole phone first, then in"""
+        if t < self.t2: c, m, spot, hit = self.h1, self.m1, (198, 470), 94; cam = mix(self.wide, self.h1in, (t - 1.0) / .4)
+        else: c, m, spot, hit = self.h2, self.m2, (147, 577), 82; v = t - self.t2; cam = (self.h2in[0], self.h2in[1], self.h2in[2] * (1 + .03 * v))
+        fr = phone(c.view(lin(t, m), cam), cam); u = t - when(hit, m)
+        if u > 0: ring(fr, *at(cam, *spot), 31 * cam[2], p=u / .2)
+        return self.was(fr, self.B)
 
     def L2(self, t):
-        """the whole game first, somebody aiming; then in close for the kick"""
-        if t < self.kick3: f = len(self.aim) - 1 - (self.kick3 - t) * FPS; fr = self.aim.view(f, mix(self.wide, self.close, (t - self.part["L2"][2] + .1) / .8))
-        else: fr = self.b.view(lin(t, self.m3), self.close)
-        self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+        """the whole phone of that day: the scoreboard, somebody aiming, the ball screen; then in for the kick"""
+        if t < self.k0: q = (t - self.on["L2"]) / (self.k0 - self.on["L2"]); cam = (195, self.wide[1] - 6 * q, 2.0 + .1 * q)
+        else: cam = self.close
+        return self.was(phone(self.b.view(lin(t, self.m3), cam), cam), self.B)
 
-    def marks(self, fr, cam, r=1.0, a=1.0, dark=1.0):
-        """the ring on the spot and the arrow along the shot: the same two marks, in the same place, in both clips"""
-        rx, ry = at(cam, *self.RING); bx, by = at(cam, *self.BALL); s = cam[2] / 5.8; fr = light(fr, [(rx, ry, 150 * s), (bx, by, 110 * s), (*at(cam, 275, 412), 150 * s)] + self.extra(cam), dark)
-        ux, uy = rx - bx, ry - by; n = float(np.hypot(ux, uy)); ux, uy = ux / n, uy / n
-        arrow(fr, bx + ux * 40 * s, by + uy * 40 * s, rx - ux * 116 * s, ry - uy * 116 * s, a, 15, 44); ring(fr, rx, ry, 98 * s, p=r); return fr
-
-    def extra(self, cam): return []
+    def marks(self, fr, cam, him, ball, r=1.0, a=1.0, dark=1.0):
+        hx, hy = at(cam, *him); bx, by = at(cam, *ball); s = cam[2] / 4.7; fr = light(fr, [(hx, hy, 170 * s), (bx, by, 110 * s), (*at(cam, 236, 604), 150 * s)], dark)
+        arrow(fr, bx, by - 58 * s, hx, hy + 148 * s, a, 15, 44); ring(fr, hx, hy, 122 * s, p=r); return fr
 
     def L3(self, t):
         u = t - self.on["L3"]; v = t - self.part["L3"][1]; fr = self.b.view(self.FREEZE, self.close)
-        fr = self.marks(fr, self.close, v / .3, u / .3, ease(u / .25)); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+        return self.was(self.marks(fr, self.close, self.HIM, self.BALL, v / .3, u / .3, ease(u / .25)), self.B)
 
     def L4(self, t):
-        """the same kick once more, all the way: it hits him in the back and stops there"""
-        u = t - self.on["L4"]; cam = mix(self.close, (259, 329.0, 7.4), (u - .05) / .8); cam = (cam[0], cam[1], cam[2] * (1 + .05 * clip01((u - .85) / 2.5)))   # close by the time the game's own banner comes up, which would be cut in half
-        fr = self.b.view(lin(t, self.m4), cam); k = t - when(60, self.m4) - .06
-        if k > 0: x, y = at(cam, *self.RING); paste(fr, text("BLOCKED", 92, RED, "Black", 8), x, y + 190, 1.25 - .25 * out(k / .14), out(k / .08), "c")
-        self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+        """the same shot once more, all the way: it stops at his own man. In close, so the game's own word stays off the screen until L5"""
+        u = t - self.on["L4"]; cam = mix(self.close, self.tight, u / .5); cam = (cam[0], cam[1], cam[2] * (1 + .05 * clip01((u - .6) / 2.7)))
+        fr = self.b.view(lin(t, self.m4), cam); k = u - 18 / FPS - .08
+        if k > 0: x, y = at(cam, *self.HIM); paste(fr, text("BLOCKED", 92, RED, "Black", 8), x, y + 330, 1.25 - .25 * out(k / .14), out(k / .08), "c")
+        return self.was(fr, self.B)
 
-    def L5(self, t): return self.why(t)
+    def L5(self, t):
+        """held on the block; then up to the word the old game put on it"""
+        p = self.part["L5"]; c0 = (self.tight[0], self.tight[1], self.tight[2] * 1.05); q = (t - p[2] + .12) / .34; cam = mix(c0, self.word, q); w = max(0, t - p[2] - .22); cam = (cam[0], cam[1], cam[2] * (1 + .025 * w))
+        fr = self.b.view(self.HOLD, cam); hx, hy = at(cam, *self.HIM)
+        if q < 1: ring(fr, hx, hy, 26 * cam[2], p=(t - p[0]) / .25)
+        else: ring(fr, hx, hy, 26 * cam[2])
+        u = t - p[2] - .45
+        if u > 0: x, y = at(cam, *self.PASS); ring(fr, x, y, 86 * cam[2], 33 * cam[2], p=u / .3)
+        return self.was(fr, self.B)
 
     def L6(self, t):
-        u = t - self.on["L6"]; w = t - self.part["L6"][2]; cam = mix(self.close, (221, 304.0, 4.15), (w + .1) / .55); hx, hy = at(cam, *self.HIM)
-        self.extra = lambda c: [(*at(c, *self.HIM), 130 * clip01(w / .3))] if w > 0 else []
-        fr = self.marks(self.a.view(self.FREEZE, cam), cam, 1, 1, 1); self.extra = lambda c: []
-        if w > .15:
-            rx, ry = at(cam, *self.RING); n = float(np.hypot(hx - rx, hy - ry)); ux, uy = (hx - rx) / n, (hy - ry) / n; s = cam[2] / 5.8
-            dashed(fr, rx + ux * 104 * s, ry + uy * 104 * s, hx - ux * 74, hy - uy * 74, (w - .15) / .4)
-            if w > .45: cv2.circle(fr, (int(hx), int(hy)), 58, (11, 15, 20), 12, cv2.LINE_AA); cv2.circle(fr, (int(hx), int(hy)), 58, GREEN, 7, cv2.LINE_AA)
+        """today's game, the whole phone first: aim, shoot, freeze; then in on the man, who is off to the side of the shot"""
+        u = t - self.on["L6"]; w = t - self.part["L6"][2] + .1; cam = mix(self.wide2, self.lane, w / .5); f = lin(t, self.m6) if t < self.aim6 else lin(t, self.m6b)
+        fr = strip(phone(self.a.view(f, cam), cam), at(cam, 0, 104)[1], ease(w / .5)); v = t - self.m6b[-1][0]
+        if v > 0: fr = self.lane_marks(fr, cam, v / .3, (w - .35) / .3, ease(v / .25))
         if u < .1: fr = cv2.addWeighted(fr, 1 - .55 * (1 - u / .1), np.full_like(fr, 255), .55 * (1 - u / .1), 0)
         self.foot(fr, "NOW", self.N); return fr
 
+    def lane_marks(self, fr, cam, a, r, dark):
+        """the arrow goes all the way to the goal; the ring is on the team-mate"""
+        s = cam[2]; bx, by = at(cam, *self.BALL2); gx, gy = at(cam, *self.GOAL2); hx, hy = at(cam, *self.HIM2); fr = light(fr, [(hx, hy, 40 * s), (bx, by, 30 * s), (gx, gy, 52 * s), ((bx + gx) / 2, (by + gy) / 2, 60 * s)], dark)
+        arrow(fr, bx, by - 14 * s, gx, gy + 14 * s, a, 13, 40, GREEN)
+        if r > 0: ring(fr, hx, hy, 25 * s, p=r, col=GREEN)
+        return fr
+
     def follow(self, t):
-        """the camera goes with the ball, up to the goal; the goal ends up under the captions"""
-        p = (t - self.t7 - .35) / 1.55; return mix((221, 304.0, 4.15), (205, 78.0, 5.5), p)
+        """with the ball up to the goal; then back out, so the scoreboard is in the picture when it says 1 1"""
+        a = mix(self.lane, (214, 158 + 200 / 4.2, 4.2), (t - self.t7 - .3) / 1.2); return mix(a, (195, 18 + 368 / 2.45, 2.45), (t - self.t7 - 2.35) / .5)
 
     def L7(self, t):
-        u = t - self.on["L7"]; cam = self.follow(t); fr = self.a.view(lin(t, self.m7), cam); k = 1 - ease((t - self.t7 + .25) / .25); fr = band(fr, at(cam, 0, 12.4)[1])
-        if k > .02: fr = self.marks(fr, cam, 1, 1, k) if k > .5 else light(fr, [], 0)
+        u = t - self.on["L7"]; cam = self.follow(t); fr = strip(phone(self.a.view(lin(t, self.m7), cam), cam), at(cam, 0, 104)[1], 1 - ease((t - self.t7 - 2.35) / .4)); k = 1 - ease((t - self.t7 + .25) / .25)
+        if k > .02: fr = self.lane_marks(fr, cam, 1, 1, k) if k > .5 else light(fr, [], 0)
         al = 1 - ease((t - self.part["L7"][2] + .05) / .2)
         if al > 0: self.stat(fr, u, al)
         self.foot(fr, "NOW", self.N); return fr
 
     def stat(self, fr, u, al):
         v = t0 = self.part["L7"][1] - self.on["L7"]; k = out((u - .15) / .25) * al
-        paste(fr, self.box(), CX, 1140, .94 + .06 * k, k, "c"); a, b = text("34%", 118, RED, "Black", 0, False), text("0%", 118, GREEN, "Black", 0, False)
-        paste(fr, a, CX - 216, 1118, alpha=k, anchor="c"); q = u - t0 - .55
-        if q > 0: arrow(fr, CX - 44, 1122, CX + 66, 1122, q / .2, 12, 34, WHITE); paste(fr, b, CX + 204, 1118, .7 + .3 * pop(q / .25), out(q / .1) * al, "c")
+        paste(fr, self.box(), CX, 1130, .94 + .06 * k, k, "c"); a, b = text("34%", 118, RED, "Black", 0, False), text("0%", 118, GREEN, "Black", 0, False)
+        paste(fr, a, CX - 216, 1088, alpha=k, anchor="c"); q = u - t0 - .55
+        if q > 0: arrow(fr, CX - 44, 1092, CX + 66, 1092, q / .2, 12, 34, WHITE); paste(fr, b, CX + 204, 1088, .7 + .3 * pop(q / .25), out(q / .1) * al, "c")
 
     @staticmethod
     @functools.lru_cache(None)
     def box():
-        im = panel(760, 250); d = ImageDraw.Draw(im); f = F("SemiBold", 33); s = "long shots blocked by your own man"; d.text(((760 - f.getlength(s)) / 2, 184), s, font=f, fill=WHITE + (255,)); return Sprite(shadowed(im, 14, 8, 130, 30))
+        im = panel(800, 288); d = ImageDraw.Draw(im); f, g = F("SemiBold", 34), F("Medium", 29)
+        for s, y, q, c in (("team-mate in the line of a long shot", 180, f, WHITE), ("our own test", 226, g, (190, 199, 210))): d.text(((800 - q.getlength(s)) / 2, y), s, font=q, fill=c + (255,))
+        return Sprite(shadowed(im, 14, 8, 130, 30))
 
     def L8(self, t): return self.angle(t)
 
-    def last(self): return self.a.view(150, self.follow(1e9))
+    def last(self): return self.a.view(236, self.follow(1e9))
 
-    # ---- drawn cards (ILLUSTRATION)
-    def why(self, t):
-        """one-on-ones: he moves. long shots: nobody ever told him to."""
-        u = t - self.on["L5"]; p = self.part["L5"]; fr = dim_blur(self.b.view(90, self.close), .30); w, h, y0 = 424, 640, 600
-        for i, x0 in enumerate((64, 516)):
-            t0 = p[1] - .2 if i == 0 else p[2] + .1; k = out(u / .25) * (1 if i == 0 else .34 + .66 * out((t - p[2] + .1) / .25))
-            im = grass(w, h).copy(); d = ImageDraw.Draw(im); goal(d, w / 2, 128, 230, 66); lines_px(d, [(20, 128), (w - 20, 128)], (255, 255, 255, 200), 5); lines_px(d, [(60, 128), (60, 330 if i == 0 else 300), (w - 60, 330 if i == 0 else 300), (w - 60, 128)], (255, 255, 255, 150), 4)
-            by, my = (430, 280) if i == 0 else (560, 372); v = t - t0; mv = ease(v / .35) if i == 0 else 0; mx = w / 2 + 118 * mv; fly = clip01((v - .45) / .45); end = 96 if i == 0 else my + 56; yb = by + (end - by) * out(fly) if v > .45 else by
-            lay = Image.new("RGBA", (w, h)); ld = ImageDraw.Draw(lay)
-            for q in range(0, int(by - 128 - 40), 30): ld.line([(w / 2, by - 30 - q), (w / 2, by - 46 - q)], fill=(255, 255, 255, 170), width=6)
-            im.alpha_composite(lay)
-            if i == 0 and mv > 0: d.line([(w / 2 + 20, my), (mx - 46, my)], fill=(255, 255, 255, 120), width=5)
-            m = man(); im.alpha_composite(m, (int(mx - 46), int(my - 46))); b = ball(); im.alpha_composite(b, (int(w / 2 - 19), int(yb - 19)))
-            if (i == 0 and fly >= 1) or (i == 1 and fly >= .95): mk = mark(i == 0); im.alpha_composite(mk, (w - 104, h - 104))
-            f = F("Bold", 34); s = "he moves" if i == 0 else "he stays"; d.text((24, h - 70), s, font=f, fill=WHITE + (255,)); paste(fr, Sprite(im), x0, y0, 1, k)
-            paste(fr, text(("ONE-ON-ONES", "LONG SHOTS")[i], 42, WHITE, "ExtraBold", 0), x0 + w / 2, y0 + h + 40, alpha=k, anchor="c")
-        paste(fr, illo(""), 64 - 16, 1366 - 16); return fr
-
+    # ---- drawn card (ILLUSTRATION)
     def angle(self, t):
         """tight angle: he is in the way, and the only free spot is offside"""
-        p = self.part["L8"]; u = t - self.on["L8"]; fr = dim_blur(self.a.view(150, self.follow(1e9)), .30); w, h, y0 = 876, 520, 610; im = grass(w, h).copy(); d = ImageDraw.Draw(im); Y = 120
+        p = self.part["L8"]; u = t - self.on["L8"]; fr = dim_blur(self.last(), .30); w, h, y0 = 876, 520, 610; im = grass(w, h).copy(); d = ImageDraw.Draw(im); Y = 120
         off = ease((t - p[3] + .5) / .35); z = Image.new("RGBA", (w, h)); zd = ImageDraw.Draw(z); zd.rectangle([300, Y, w - 14, 262], fill=RED + (int(118 * off),)); im.alpha_composite(z); d = ImageDraw.Draw(im)
         goal(d, 560, Y, 300, 78); lines_px(d, [(14, Y), (w - 14, Y)], (255, 255, 255, 220), 6); lines_px(d, [(250, Y), (250, 400), (w - 14, 400)], (255, 255, 255, 150), 4)
         b0 = (118, 236); aim = (470, Y - 26); mid = (300, 190)
@@ -207,14 +219,14 @@ class S1(Base):
 
     # ---- sound: only what is on screen
     def events(self):
-        o = self.on; net = when(116, self.m7)
-        return [("match-pass", when(55, self.m1), 1.0, "first long shot hits his own man"), ("kick-hard", when(43, self.m2), .5, "second long shot is struck"), ("match-pass", when(55, self.m2), 1.0, "it hits his own man"),
-                ("kick-hard", when(43, self.m3), .55, "the main shot is struck"), ("kick-hard", when(43, self.m4), .55, "the same shot again"), ("match-pass", when(60, self.m4), 1.0, "it hits his own man"),
+        o = self.on; net = when(self.NET2, self.m7); hit = o["L4"] + 18 / FPS
+        return [("kick-hard", 0.0, .5, "first long shot is struck"), ("match-pass", when(94, self.m1), 1.0, "it hits his own man"), ("kick-hard", when(77, self.m2), .5, "second long shot is struck"), ("match-pass", when(82, self.m2), 1.0, "it hits his own man"),
+                ("kick-hard", self.k0, .55, "the main shot is struck"), ("kick-hard", o["L4"], .55, "the same shot again"), ("match-pass", hit, 1.0, "it hits his own man"), ("kick-hard", self.aim6 + 4 / FPS, .5, "today's long shot is struck"),
                 ("goal-net", net, .8, "the ball goes in the net"), ("crowd-cheer-stadium", net + .05, .32, "the crowd, on the goal")]
 
     def sounds(self): return [(n, t, g) for n, t, g, _ in self.events()]
 
-    def crowd(self): o = self.on; return [(0, o["L5"], .10), (o["L6"], o["L8"], .10)]
+    def crowd(self): o = self.on; return [(0, o["L8"], .10)]
 
 
 # ================================================================ s2: a centre-back won the Golden Boot
@@ -226,8 +238,8 @@ class S2(Base):
     def setup(self):
         self.b, self.a, self.lst = (self.clip(n, 0, 0, W / 390) for n in self.clips); o, p = self.on, self.part
         self.hb, self.ha = len(self.b) - 1, len(self.a) - 1   # the frozen picture = the last one in each clip: the same moment of the same night
-        self.full = (195, 346.6, W / 390); self.start = (191.7, 319.2, 3.184)   # the whole phone picture, one to one; and a bit closer for the walk
-        self.stop = (207.7, 336.7, 3.1); self.near = (178, 330, 3.3)               # the frozen picture: he stands left of the middle, the word goes on his right
+        self.full = (195, 346.6, W / 390); self.start = (174, 316.5, 3.184)   # the whole phone picture, one to one; and a bit closer for the walk (far left, so the day tag never covers GOLDEN BOOT)
+        self.stop = (207.7, 333.4, 3.1); self.near = (178, 330, 3.3)               # the frozen picture: he stands left of the middle, the word goes on his right
 
     # ---- pictures: the awards room, one filmed picture for every picture here
     def L1(self, t): return self.walk(t)
@@ -235,7 +247,7 @@ class S2(Base):
     def L2(self, t): return self.walk(t)
 
     def walk(self, t):
-        o = self.on["L2"]; cam = mix(self.start, self.full, (t - 1.5) / 1.9) if t < o + .2 else mix(self.full, self.stop, (t - o - .2) / (self.on["L3"] - o - .2))
+        o = self.on["L2"]; cam = mix(self.start, self.full, t / 1.3) if t < o + .2 else mix(self.full, self.stop, (t - o - .2) / (self.on["L3"] - o - .2))
         fr = self.b.view(min(self.hb, t * FPS), cam); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
 
     def marks(self, fr, word, col, r=1.0, a=1.0, dark=1.0):
@@ -259,7 +271,7 @@ class S2(Base):
 
     def listing(self, t, t0):
         """the game's own list of the three nominees, up on the stage"""
-        cam = mix((204.5, 357, 3.3), (204.5, 353, 3.62), (t - t0) / 2.6); fr = self.lst.view(0, cam); x, y = at(cam, 193.5, 308.6); ring(fr, x, y, 268, 46, (t - t0 - .25) / .3, 9); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+        cam = mix((204.5, 357, 3.3), (204.5, 353, 3.62), (t - t0) / 2.6); fr = self.lst.view(0, cam); x, y = at(cam, 193.5, 308.6); ring(fr, x, y + 6, 292, 37, (t - t0 - .25) / .3, 8); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
 
     def L7(self, t):
         """the same night with today's game: the same moment, the same ring, the same arrow, another man"""
@@ -292,7 +304,7 @@ class S2(Base):
         q = (t - p[2] - .42) / .3; b = self.boot(); by = (yy if v < .42 else y1) + 88
         if v < .42: paste(fr, b, 152, by, pop((t - p[1] - .6) / .25) if t > p[1] + .6 else 0, 1, "c")
         else: z = ease(q); paste(fr, b, 152, y1 + 88 + (y0 - y1) * z, 1 + .25 * np.sin(np.pi * clip01(q)), 1, "c")
-        if t > p[3] + .1: ring(fr, 408, y0 + 128, 178, 44, (t - p[3] - .1) / .3, 9)
+        if t > p[3] + .1: ring(fr, 328, y0 + 129, 158, 34, (t - p[3] - .1) / .3, 8)
         paste(fr, illo("what it means for you"), 64 - 16, 1366 - 16); return fr
 
     @staticmethod
@@ -302,7 +314,7 @@ class S2(Base):
         w, h = 820, 190; im = panel(w, h, 26, (30, 38, 49, 255)); d = ImageDraw.Draw(im); d.text((34, 14), top, font=F("SemiBold", 34), fill=GREY + (255,))
         d.text((34, 66), name, font=F("ExtraBold", 66), fill=(WHITE if lab else GREY) + (255,))
         if lab:
-            f = F("Black", 64); bw = 150; d.rounded_rectangle([w - 34 - bw, 50, w - 34, 142], 20, fill=col + (255,)); d.text((w - 34 - bw / 2 - f.getlength(lab) / 2, 46), lab, font=f, fill=(INK if col != RED else WHITE) + (255,))
+            f = F("Black", 64); bw = 150; d.rounded_rectangle([w - 34 - bw, 50, w - 34, 142], 20, fill=col + (255,)); d.text((w - 34 - bw / 2 - f.getlength(lab) / 2, 51), lab, font=f, fill=(INK if col != RED else WHITE) + (255,))
         return Sprite(shadowed(im, 12, 7, 120, 26))
 
     def sheet(self, t):
@@ -327,11 +339,11 @@ class S2(Base):
         """19 seasons, 19 ticks"""
         p, u = self.part["L8"], t - self.on["L8"]; fr = dim_blur(self.a.view(self.ha, self.near), .30); n = int(np.clip((u - .1) / 1.35 * 19, 0, 19)); c = 5; sz = 104; gx = (876 - c * sz) / (c - 1); x0, y0 = 64, 410
         for i in range(19):
-            r, k = divmod(i, c); w = 876 - 0; off = (sz + gx) / 2 if r == 3 else 0; x, y = x0 + k * (sz + gx) + sz / 2 + off, y0 + r * (sz + 22) + sz / 2
+            r, k = divmod(i, c); w = 876 - 0; off = (sz + gx) / 2 if r == 3 else 0; x, y = x0 + k * (sz + gx) + sz / 2 + off, y0 + r * (sz + 14) + sz / 2
             if i < n: paste(fr, self.tick(), x, y, .6 + .4 * pop((u - .1 - i * 1.35 / 19) / .18), 1, "c")
             else: cv2.rectangle(fr, (int(x - sz / 2), int(y - sz / 2)), (int(x + sz / 2), int(y + sz / 2)), (70, 80, 92), 3, cv2.LINE_AA)
-        paste(fr, text(f"{n} of 19", 116, YEL, "Black", 7), CX, 976, alpha=out(u / .2), anchor="c"); k = out((t - p[1]) / .2)
-        if k > 0: paste(fr, text("Golden Boots won by an attacker", 40, WHITE, "SemiBold", 4), CX, 1066, alpha=k, anchor="c")
+        paste(fr, text(f"{n} of 19", 116, YEL, "Black", 7), CX, 946, alpha=out(u / .2), anchor="c"); k = out((t - p[1]) / .2)
+        if k > 0: paste(fr, text("Golden Boots won by an attacker", 40, WHITE, "SemiBold", 4), CX, 1034, alpha=k, anchor="c")
         paste(fr, illo("our own test seasons"), 64 - 16, 1366 - 16); return fr
 
     @staticmethod
@@ -348,24 +360,24 @@ class S2(Base):
 
 # ================================================================ s3: we forgot to draw the grass
 class S3(Base):
-    clips = ["s3-before", "s3-now"]; pause = {"L7": 0.12, "L8": 0.45}; like = "if you'd still play it"
-    B, N = "21 SEP 2026", "25 DEC 2026"; WHY = "old bug put back"
-    KEEPER, LINE = (195, 382), 424.6    # css px: the middle of the keeper, and where the goal line is drawn now
-    STAND, HIT = 60, 121                # frozen stance; the last picture before the save. Both clips are the same shots, picture for picture
+    """BEFORE is the real goalkeeper mode of 21 Sep 2026 (4f3ce12de), run again. NOW is today's. The first shot is the same shot and the same dive in both, picture for picture."""
+    clips = ["s3-old", "s3-new"]; pause = {"L7": 0.12, "L8": 0.45}; like = "if you'd still play it"; cap_size = {("L1", 0): 57, ("L7", 1): 56, ("L8", 0): 66}
+    B, N = "21 SEP 2026", "25 DEC 2026"; UP = 102   # today's page has no site menu on top, so everything sits 102 css px higher
+    KEEPER, LINE = (194, 387), 431      # css px on the old page: the middle of the keeper, and where the goal line is drawn now
+    STAND, HIT, SAVE = 70, 165, 168     # first shot: stood waiting; the last picture before the save; the save
 
     def setup(self):
-        self.b, self.a = (self.clip(n, 14, 67, 4) for n in self.clips); o, p = self.on, self.part; f = 1 / FPS
-        self.wide = (195, 388.8, 3.1); self.near = (195, 372.0, 4.0); self.m1 = [(0, 226), (o["L2"], 226 + o["L2"] * FPS)]
-        self.cut = o["L2"] + 76 * f; self.m2a = [(o["L2"], 11), (self.cut, 87)]; self.m2b = [(self.cut, 184), (self.cut + 56 * f, 240)]
-        self.m4 = [(o["L4"], 80), (o["L4"] + 41 * f, self.HIT)]; self.m8 = [(o["L8"], 62), (o["L8"] + 119 * f, 181)]
+        self.b, self.a = (self.clip(n, 0, 0, 3) for n in self.clips); o, p = self.on, self.part; f = 1 / FPS; now = lambda c: (c[0], c[1] - self.UP, c[2])
+        self.wide = (195, 114 + 382 / 2.0, 2.0); self.wide2 = now(self.wide); self.near = (195, 378.4, 4.0); self.near2 = now(self.near); self.dive2 = now((176, 388, 3.4))
+        self.m1 = [(0, 310), (o["L2"], 310 + o["L2"] * FPS)]; self.m2 = [(o["L2"], 0), (o["L3"] - 131 * f, 0), (o["L3"], 131)]
+        self.m4 = [(o["L4"], 112), (o["L4"] + 53 * f, self.HIT)]; self.m8 = [(o["L8"], self.STAND), (o["L8"] + 200 * f, self.STAND + 200)]
 
-    def L1(self, t): fr = self.b.view(lin(t, self.m1), mix(self.wide, (204, 394.0, 3.3), t / 3)); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+    def L1(self, t):
+        q = (t - 1.05) / .45; cam = mix(self.wide, (208, 398, 3.05), q); return self.was(haze(phone(self.b.view(lin(t, self.m1), cam), cam), ease(q)), self.B)
 
     def L2(self, t):
-        q = t - self.part["L2"][3] + .1
-        if t < self.cut: fr = self.b.view(lin(t, self.m2a), mix(self.wide, (195, 384.0, 3.5), (t - self.on["L2"]) / 2.6))
-        else: fr = self.b.view(lin(t, self.m2b), mix((195, 388.0, 3.3), (195, 380.0, 3.75), (t - self.cut) / 2.8))
-        self.foot(fr, "BEFORE", self.B, self.WHY)
+        """the whole phone of that day: the bank, the stake, the start button, then a shot"""
+        q = (t - self.part["L2"][1] - .4) / 1.1; cam = mix(self.wide, (195, 384, 2.95), q); fr = self.was(haze(phone(self.b.view(lin(t, self.m2), cam), cam), ease(q)), self.B)
         if t > self.part["L2"][2] - .05: v = t - self.part["L2"][2] + .05; paste(fr, self.bubble(), CX, 1112, .86 + .14 * pop(v / .22), out(v / .12), "c")
         return fr
 
@@ -383,15 +395,15 @@ class S3(Base):
         x, y = at(self.near, *self.KEEPER); fr = light(fr, [(x, y, 280), (590, 1262, 200)], dark, .56); ring(fr, x, y, 268, 240, p=r, th=14); arrow(fr, 838, 1412, 618, 1272, a, 17, 56); return fr
 
     def L3(self, t):
-        u = t - self.on["L3"]; fr = self.marks(self.b.view(self.STAND, self.near), u / .35, (t - self.part["L3"][1] + .75) / .3, ease(u / .25)); self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+        u = t - self.on["L3"]; return self.was(self.marks(haze(self.b.view(self.STAND, self.near), 1), u / .35, (t - self.part["L3"][1] + .75) / .3, ease(u / .25)), self.B)
 
     def L4(self, t):
         """the dive, then stop: the dashes are where the goal line should be"""
-        u = t - self.on["L4"]; cam = mix(self.wide, (226, 374.0, 4.0), (u - .2) / 1.2); fr = self.b.view(lin(t, self.m4), cam); q = t - self.part["L4"][1]
+        u = t - self.on["L4"]; cam = mix((195, 384, 3.0), (163, 392, 3.5), (u - .2) / 1.3); fr = haze(self.b.view(lin(t, self.m4), cam), 1); q = t - self.part["L4"][1] - .1
         if q > 0:
-            fr = light(fr, [(*at(cam, 226, self.LINE), 420)], ease(q / .3) * .8, .6); x0, y = at(cam, 112, self.LINE); x1, _ = at(cam, 340, self.LINE); dashed(fr, x0, y, x1, y, q / .5, 9, 34, 24, YEL)
-            if q > .45: paste(fr, text("no goal line", 52, YEL, "ExtraBold", 5), 330, y + 58, alpha=out((q - .45) / .15), anchor="c")
-        self.foot(fr, "BEFORE", self.B, self.WHY); return fr
+            fr = light(fr, [(*at(cam, 160, self.LINE), 420)], ease(q / .3) * .8, .6); x0, y = at(cam, 34, self.LINE); x1, _ = at(cam, 306, self.LINE); dashed(fr, x0, y, x1, y, q / .5, 9, 34, 24, YEL)
+            if q > .45: paste(fr, text("no goal line", 52, YEL, "ExtraBold", 5), 752, y + 58, alpha=out((q - .45) / .15), anchor="c")
+        return self.was(fr, self.B)
 
     def side(self, t, gone):
         """from the side: the camera, the 35 cm it ignores, and the pitch that started 5 cm away"""
@@ -440,22 +452,22 @@ class S3(Base):
     def L6(self, t): return self.side(t, self.part["L6"][0] + .42)
 
     def L7(self, t):
-        """the same frozen moment; the grass comes up from the bottom of the screen"""
-        u = t - self.part["L7"][0]; w = ease((u - .15) / .95); b, a = self.b.view(self.STAND, self.near), self.a.view(self.STAND, self.near); y = int(H - w * (H - at(self.near, 0, 340)[1])) if w < 1 else 0; fr = b.copy(); fr[y:] = a[y:]
-        fr = self.marks(fr); 
-        if 0 < w < 1: fr[max(0, y - 5):y + 5] = (240, 255, 240)
-        if w < .5: self.foot(fr, "BEFORE", self.B, self.WHY)
-        else: self.foot(fr, "NOW", self.N)
-        return fr
+        """the same moment on both phones; the grass comes up from the bottom of the screen"""
+        u = t - self.part["L7"][0]; w = ease((u - .2) / 1.0); b = phone(self.b.view(self.STAND, self.wide), self.wide); a = phone(self.a.view(self.STAND, self.wide2), self.wide2); y = int(1532 - w * (1532 - 340)); fr = b
+        if w > 0: fr[y:] = a[y:]
+        if 0 < w < 1: fr[max(0, y - 4):y + 4, 172:908] = (240, 255, 240)
+        if w >= 1: fr = a
+        if w < .5: return self.was(fr, self.B)
+        self.foot(fr, "NOW", self.N); return fr
 
     def L8(self, t):
-        u = t - self.on["L8"]; fr = self.a.view(lin(t, self.m8), mix(self.near, (222, 380.0, 3.6), (u - .15) / .9)); self.foot(fr, "NOW", self.N); return fr
+        u = t - self.on["L8"]; cam = mix(self.wide2, self.dive2, (u - .25) / .9); fr = haze(phone(self.a.view(lin(t, self.m8), cam), cam), ease((u - .25) / .9)); self.foot(fr, "NOW", self.N); return fr
 
-    def last(self): return self.a.view(100, self.wide)
+    def last(self): return phone(self.a.view(self.STAND, self.wide2), self.wide2)
 
     def events(self):
-        return [("keeper-save", when(286, self.m1) - .045, .8, "the full-stretch save"), ("kick-hard", when(241, self.m1), .45, "the shot is struck"), ("kick-hard", when(87, self.m4), .5, "the shot is struck"),
-                ("kick-hard", when(87, self.m8), .5, "the same shot is struck"), ("keeper-save", when(123, self.m8) - .045, .85, "the save"), ("crowd-cheer-small", when(123, self.m8) + .08, .3, "the crowd, on the save")]
+        return [("kick-hard", when(322, self.m1), .45, "the shot is struck"), ("keeper-save", when(372, self.m1) - .045, .8, "the full-stretch save"), ("kick-hard", when(130, self.m4), .5, "the shot is struck"),
+                ("kick-hard", when(130, self.m8), .5, "the same shot is struck"), ("keeper-save", when(self.SAVE, self.m8) - .045, .85, "the save"), ("crowd-cheer-small", when(self.SAVE, self.m8) + .08, .3, "the crowd, on the save")]
 
     def sounds(self): return [(n, t, g) for n, t, g, _ in self.events()]
 

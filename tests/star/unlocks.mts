@@ -7,7 +7,7 @@ import { makeInitialCareer } from "../../lib/star/careerFlow";
 import { saveCareer, loadCareer } from "../../lib/star/storage";
 import {
   isOpen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, markSeen, hasSeen,
-  styleUnlockStar, styleLock, appInstalled, installApp, STARTER_APPS, APP_STORE, type Feature,
+  styleUnlockStar, styleLock, appLock, gardenGiftDue, giveGarden, casinoShut, appInstalled, installApp, STARTER_APPS, APP_STORE, type Feature,
   recordMatchPlayed, pendingAnnouncements, markAnnounced, hasSponsorOffer, LOCK_HINT,
   FIRST_STEPS, nextStep, stepDone, firstStepsDone, bottomLeft, slotQuestionDue, setBottomLeft,
   gameFirst, managerTalkDue, stepsFor, phonePrice, phoneShortfall, phoneStepLine, SHOP_AFTER_GAMES,
@@ -266,15 +266,37 @@ const ALL: Feature[] = ["league", "stats", "play", "shop", "achievements", "rela
 // ── The phone ──
 {
   let c = fresh();
+  c = { ...c, player: { ...c.player, age: 18 } };
   check(STARTER_APPS.every(a => appInstalled(c, a)) && ["league", "settings"].every(a => appInstalled(c, a)), "League, Settings and the dock apps start on the phone");
   check(APP_STORE.every(a => !appInstalled(c, a.id)), "Shop, Store, Casino, Sponsors, Owner, Garden, Awards are in the App Store");
   const broke = installApp(c, "casino-menu");
   check(broke === c && !appInstalled(broke, "casino-menu"), "an app you cannot afford does not install (P71: apps cost real money)");
-  check(APP_STORE.every(a => a.price >= 1000), "every app costs at least ★1,000");
+  check(APP_STORE.every(a => a.id === "garden" || a.price >= 1000), "every app costs at least ★1,000, but the garden (free, card K7)");
   c = installApp({ ...c, money: 5000 }, "casino-menu");
   check(appInstalled(c, "casino-menu") && !appInstalled(c, "store"), "getting one app adds only that one");
   check(c.money === 5000 - APP_STORE.find(a => a.id === "casino-menu")!.price, "…and charges its price");
   check(APP_STORE.every(a => appInstalled({ unlocks: undefined }, a.id)), "an existing career has every app");
+}
+
+// ── The free garden, and the casino at 18 (card K7) ──
+{
+  const at = (age: number, season = 1): CareerState => { const c = fresh(); return { ...c, season, money: 9000, player: { ...c.player, age } }; };
+  const s1 = at(17);
+  check(!gardenGiftDue(s1) && appLock(s1, "garden") !== null, "season 1: no garden yet, and the App Store says when");
+  check(installApp(s1, "garden") === s1, "the garden is never bought");
+  const s2 = at(17, 2);
+  check(gardenGiftDue(s2), "season 2: the agent has a garden for you");
+  const g = giveGarden(s2);
+  check(appInstalled(g, "garden") && g.money === s2.money && !gardenGiftDue(g), "it is yours, free, and offered once");
+  check(casinoShut(g) !== null && installApp(g, "casino-menu") === g, "17: the garden's casino doors and the app are shut");
+  const g18 = { ...g, player: { ...g.player, age: 18 } };
+  check(casinoShut(g18) !== null, "18 with no app: the free garden is not a free casino");
+  const app = installApp(g18, "casino-menu");
+  check(app.money === 9000 - 3500 && casinoShut(app) === null, "18 with the app (★3,500): the doors open");
+  const paid = { ...at(18, 3) }; paid.unlocks = { ...paid.unlocks!, apps: ["garden"] };
+  check(casinoShut(paid) === null && !gardenGiftDue(paid), "a garden paid for before keeps its casino doors, and gets no gift");
+  const old = { ...at(16, 4), unlocks: undefined };
+  check(casinoShut(old) === null && !gardenGiftDue(old), "a save from before the unlocks keeps everything open");
 }
 
 // ── Old saves: everything open, no tutorial ──

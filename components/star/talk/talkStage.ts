@@ -11,26 +11,10 @@
  * only call `setReady(true)`; the words then use the subtitle.
  */
 import { useEffect, useRef, useState } from "react";
-import type { TalkFeel } from "@/lib/star/life/talkFeel";
+import type { TalkCue } from "@/lib/star/life/talkRig";
 import type { HeadOnStage } from "./talkText";
 
-export interface TalkCue {
-  /** Counts up. */
-  n: number;
-  /** tell: a caption, nobody speaks · say: `who` speaks · ask: your answers are up · react: `who` takes what was
-   *  just said · after: it is over, the last picture of it. */
-  kind: "tell" | "say" | "ask" | "react" | "after";
-  /** "you", a person's id, or "" (nobody). */
-  who: string;
-  text: string;
-  /** How long the words will be up at a slow reader's speed. */
-  seconds: number;
-  feel: TalkFeel | null;
-  /** The line this whole moment turns on: closer, slower. */
-  big?: boolean;
-  /** The first cue of a new exchange (he has just heard your answer, or it is the start). */
-  first?: boolean;
-}
+export type { TalkCue };
 
 export class TalkStage {
   private up: boolean | null = null;
@@ -54,6 +38,8 @@ export class TalkStage {
   cue(c: Omit<TalkCue, "n">) { this.last = { ...c, n: ++this.n }; const l = this.last; this.ears.forEach((f) => f(l)); }
   /** Hear the cues; the last one is played at once, so a place that comes up late starts where the words are. */
   onCue(f: (c: TalkCue) => void) { this.ears.add(f); if (this.last) f(this.last); return () => { this.ears.delete(f); }; }
+  /** Somebody acts the cues: the 3D place has live people. */
+  get acted(): boolean { return this.ears.size > 0; }
   head(who: string): HeadOnStage | null { return this.headOf?.(who) ?? null; }
 }
 

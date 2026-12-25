@@ -1,0 +1,122 @@
+{
+ "code": "049",
+ "slug": "ice",
+ "title": "Football On Ice",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "FOOTBALL",
+  "ON ICE"
+ ],
+ "caption": "five a side in january basically #football #whatif #ice",
+ "lines": [
+  [
+   "l1",
+   "What if they played the World Cup final on ice?"
+  ],
+  [
+   "l2",
+   "Nobody could stop."
+  ],
+  [
+   "l3",
+   "You'd run for the ball, and go straight past it."
+  ],
+  [
+   "l4",
+   "You'd kick it, and you'd go backwards."
+  ],
+  [
+   "l5",
+   "Slide tackles would take out the referee."
+  ],
+  [
+   "l6",
+   "The goalkeeper would dive once. And you'd never see him again."
+  ],
+  [
+   "l7",
+   "So there's only one way to win."
+  ],
+  [
+   "l8",
+   "Everybody sits down."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "02-working-it-out",
+   "at": 0,
+   "lufs": -28,
+   "to": "end",
+   "loop": true,
+   "duck": 4,
+   "in": 0.3,
+   "out": 0.6
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "lufs": -31,
+   "to": "end",
+   "loop": true,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.5
+  },
+  {
+   "f": "run_one",
+   "at": "spot",
+   "lufs": -22,
+   "to": "spot",
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "lufs": -17,
+   "off": 0.62,
+   "duck": 0
+  },
+  {
+   "f": "crowd-groan",
+   "at": "ref",
+   "lufs": -25,
+   "off": 0.46,
+   "duck": 4,
+   "to": "ref",
+   "out": 0.2
+  },
+  {
+   "f": "net_ripple",
+   "at": "dive",
+   "lufs": -21,
+   "off": 1.2,
+   "duck": 1
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "gone",
+   "lufs": -27,
+   "duck": 3
+  },
+  {
+   "f": "men_laugh",
+   "at": "sit",
+   "lufs": -28,
+   "off": 0.8,
+   "to": "sit",
+   "duck": 4,
+   "out": 0.4
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

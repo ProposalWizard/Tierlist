@@ -1,0 +1,55 @@
+{
+ "code": "026",
+ "slug": "prince",
+ "title": "The Prince Who Cancelled A Goal",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "CANCELLED BY",
+  "A PRINCE"
+ ],
+ "caption": "imagine doing this in 2026 #football #worldcup #footballstories",
+ "lines": [
+  [
+   "l1",
+   "This goal got cancelled by a prince."
+  ],
+  [
+   "l2",
+   "It was the World Cup, and the striker was through."
+  ],
+  [
+   "l3",
+   "Then somebody in the crowd blew a whistle."
+  ],
+  [
+   "l4",
+   "The defenders thought it was the referee. So they stopped."
+  ],
+  [
+   "l5",
+   "And he scored."
+  ],
+  [
+   "l6",
+   "Up in the stands, the prince waved at his team to walk off."
+  ],
+  [
+   "l7",
+   "Then he came down onto the pitch, and told the referee what he thought."
+  ],
+  [
+   "l8",
+   "And the referee changed his mind."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

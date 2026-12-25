@@ -31,6 +31,12 @@
  * once and the stats bar's 3D button turns amber "3D ↻": a tap builds the 3D again. If
  * the phone hands the 3D back by itself, it is rebuilt by itself (twice at most
  * a match, so a phone that keeps losing it stays on 2D until tapped).
+ *
+ * THE WHOLE WINDOW (`wide`, 25 Dec 2026; Harry: "every scene needs to be able to work full screen on PC and mobile"):
+ * on a computer, a tablet and a phone on its side the 3D picture fills the window and the match's words lie over it.
+ * The 2D match stays the size it was, unseen in the middle: it still takes every touch, at the grass under the finger
+ * (engineView to2dClient), and a pull is still measured against its width, so a kick is exactly as hard. An upright
+ * phone keeps its layout. Without 3D (2D chosen, or lost) the page is the column it always was.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
@@ -43,7 +49,7 @@ import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
-import { mssFlags } from "@/lib/star/style3d/mss/flags";
+import { mssFlags, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
 import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { SetCard, SetToggle } from "./settingsKit";
@@ -54,11 +60,64 @@ const CAREER_3D_TILT = 45;
 const GLOW = "#10b981";
 /** The 3D picture failing this many frames in a row hands the match back to 2D. */
 export const MAX_FRAME_ERRORS = 3;
+/** A shot's flight plays at this share of real speed, so its bend and the keeper's dive can be read. */
+const SHOT_RATE = 0.85;
+/** From this window width the picture fills the window (`wide`): a phone on its side, a tablet, a computer. */
+const WIDE_FROM_PX = 540;
+/**
+ * The match over a picture as wide as the window. Only places and widths: every part is CanvasMatch's own (its
+ * data-match-* names). The score and the stats go to the top corners, so the goal, which is top middle, stays clear;
+ * words keep a phone's width, in the middle; buttons keep their corner. The pitch box stays where it was, unseen,
+ * at the size it was measured (the space above it too: a new size would be a new 2D frame). On a phone on its side the
+ * coach's lines (LINES) sit on the very bottom, under the ball and your boots.
+ */
+const LINES = ":is([data-first-chance-coach],[data-first-header-coach],[data-first-use-coach],[data-live-hint],[data-match-lines])";
+const STAGE_CSS = `
+[data-match-stage]{position:fixed;inset:0;overflow:hidden;background:#07130d;--bar:112px}
+[data-match-stage] [data-real3d]{position:fixed!important;inset:0!important}
+[data-match-stage] [data-match-root]{padding-top:10px}
+[data-match-stage] [data-match-pitch]{border-color:transparent;border-radius:0;box-shadow:none;overflow:visible}
+[data-match-stage] :is([data-match-score],[data-match-plate],[data-farewell-ovation]){position:relative;z-index:10}
+[data-match-stage] [data-match-overlays]{display:block;position:fixed;left:0;right:0;top:var(--bar);bottom:0;pointer-events:none}
+:where([data-match-stage] [data-match-overlays] > *){pointer-events:auto}
+[data-match-stage] [data-match-overlays] > *{max-width:440px;margin-inline:auto}
+[data-match-stage] [data-match-overlays] > :is([data-weather-layer],[data-celebration],[data-td-dribble]){max-width:none}
+[data-match-stage] [data-td-dribble] p{max-width:460px;margin-inline:auto}
+[data-match-stage] [data-contact-screen]{max-width:min(384px,calc((100vh - var(--bar)) * 1.02))}
+[data-match-stage] [data-match-feed]{max-width:480px;overflow:hidden;border-radius:14px 14px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 100vmax rgba(3,8,14,.6)}
+[data-match-stage] [data-match-captain]{position:fixed;left:0;right:0;bottom:8px;z-index:10;width:min(440px,92vw);margin:0 auto;background:rgba(24,16,4,.78);pointer-events:none}
+[data-match-stage] [data-cam-lock]{top:calc(var(--bar) + 6px)!important}
+[data-match-stage] ${LINES}{text-wrap:balance}
+@media (min-width:800px),(orientation:landscape){
+[data-match-stage]{--bar:58px}
+[data-match-stage] :is([data-match-score],[data-match-plate]){position:absolute;top:10px;margin:0;width:min(384px,40vw)}
+[data-match-stage] [data-match-score]{left:12px}
+[data-match-stage] [data-match-plate]{right:12px}
+[data-match-stage] [data-match-pitch]{margin-top:92px}
+}
+@media (max-height:500px){
+[data-match-stage] [data-match-overlays] > ${LINES}{max-width:540px;bottom:6px;top:auto;padding-block:6px}
+[data-match-stage] [data-td-ready]{flex-direction:row;justify-content:center;gap:10px}
+}`;
+/** The window is wide enough for the picture to fill it. */
+function useWideWindow(want: boolean): boolean {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    if (!want) { setWide(false); return; }
+    const q = window.matchMedia(`(min-width: ${WIDE_FROM_PX}px)`);
+    const read = () => setWide(q.matches);
+    read();
+    q.addEventListener("change", read);
+    return () => q.removeEventListener("change", read);
+  }, [want]);
+  return wide;
+}
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false, ground }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround }) {
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground, wide = false }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
   const on = useMatchView3d() === "on";
+  const wideWindow = useWideWindow(wide);
   const ev = useRef<EngineView | null>(null);
   // the fixture's light (lib/star/style3d/matchTod.ts), read when the 3D is built
   const todRef = useRef(tod);
@@ -141,6 +200,8 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, status, build, boxN]);
   const checkAt = useRef(0);
+  /** A shot is in the air (SHOT_RATE). */
+  const shotNow = useRef(false);
   // Lost (the phone took the 3D away, or it kept failing to draw) or failed to build: it builds
   // itself again on a fresh renderer, twice a minute at most, with the 2D match showing meanwhile;
   // only then the amber "3D ↻" (Harry, 27 Nov 2026: "we should never have a feature where we have
@@ -157,6 +218,9 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
 
   const onFrame = useCallback((f: EngineFrame) => {
     const v = ev.current;
+    // a shot in the air (quick, and going at the goal): only that plays at SHOT_RATE, never a pass
+    const b = f.ball;
+    shotNow.current = f.phase === "flight" && !!b && (shotNow.current || (b.live && Math.hypot(b.vx, b.vy) > 14 && Math.min(b.y, 105 - b.y) < 38 && Math.abs(b.vy) > Math.abs(b.vx)));
     if (!v || statusRef.current === "lost") return;
     // once a second: still holding the renderer? (a 3D place left loading behind can take it) — build again, never a blank pitch
     const now = performance.now();
@@ -241,22 +305,40 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const curtainOn = kickOff3d.current && on && !firstDone.current && (status === "idle" || status === "loading");
 
   // Until the 3D picture is ready the 2D match shows, so the screen is never blank.
-  // Mini Soccer Star kick screen and slow flight (./mss flags: test pages only, off in the game)
+  // How the 3D match feels (style3d/mss/flags.ts): the kick screen from the ball and a shot's flight a little slower.
+  // Looks only: the match steps the same ball through the same steps, on a slower clock. Whether you celebrate a goal
+  // is the match's own choice (Settings); only the test page asks for it in a single chance.
   const mf = mssFlags();
   const strike3d = on && status === "ready" && mf.kickScreen;
-  const flightRate = on && status === "ready" && mf.flightSlow ? 0.85 : undefined;
-  const celebrate = on && status === "ready" && mf.celebCam;
-  const hitStop = on && status === "ready" && mf.impactFx;
+  const flightSlow = on && status === "ready" && mf.flightSlow;
+  const celebrate = on && status === "ready" && mssTestPage() && mf.celebCam;
+  const hitStop = on && status === "ready" && mf.thump;
   const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
     hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
-    strike3d, flightRate, celebrate, pressSlow, hitStop,
+    strike3d, celebrate, pressSlow, hitStop,
+    get flightRate() { return flightSlow && shotNow.current ? SHOT_RATE : undefined; },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate, celebrate, pressSlow, hitStop]);
+  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightSlow, celebrate, pressSlow, hitStop]);
 
+  const stage = wideWindow && on && status === "ready";
+  const rootEl = useRef<HTMLDivElement>(null);
+  // the camera is set for the glass below the score line (STAGE_CSS --bar); in the corners the score leaves the top middle, where the goal is, free
+  useEffect(() => {
+    if (!stage) return;
+    const read = () => {
+      const over = rootEl.current?.querySelector("[data-match-overlays]"), score = rootEl.current?.querySelector("[data-match-plate]");
+      const bar = over?.getBoundingClientRect().top ?? 0, corners = !!score && getComputedStyle(score).position === "absolute";
+      ev.current?.setTopBar(corners ? Math.min(bar, 0.08 * window.innerHeight) : bar);
+    };
+    read();
+    window.addEventListener("resize", read);
+    return () => { window.removeEventListener("resize", read); ev.current?.setTopBar(0); };
+  }, [stage]);
   return (
-    <div className="relative" data-career-3d={on ? status : "2d"}>
+    <div ref={rootEl} className={stage ? undefined : "relative"} data-career-3d={on ? status : "2d"} data-match-stage={stage ? "" : undefined}>
+      {stage && <style>{STAGE_CSS}</style>}
       <EngineFrameContext.Provider value={obs}>{children}</EngineFrameContext.Provider>
       <LoadingCurtain section="match" loading={curtainOn} />
       {settingsOpen && <MatchSettings onClose={() => {

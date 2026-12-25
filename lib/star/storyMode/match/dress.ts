@@ -1,0 +1,26 @@
+/**
+ * A FRAME OF THE REAL MATCH, DRESSED FOR THE STORY: whose shirts these are, which of them is Marv, who is standing
+ * about, the run he is making. A copy: the match never sees it, so nothing here can change where a ball goes.
+ */
+import type { EngineFrame, EngineFrameFigure } from "../../engineFrame";
+import type { StoryMoment } from "../types";
+import { planFor } from "./moments";
+import { extraSid, namesOf } from "./pictures";
+import { setupFor } from "./teams";
+
+export function dressFrame(f: EngineFrame, matchId: string, m: StoryMoment): EngineFrame {
+  const setup = setupFor(matchId), plan = planFor(matchId, m.id), names = namesOf(plan);
+  // the cage, his go; or his penalty, against your own keeper
+  const other = (setup.board === "duel" || matchId === "hispen") && m.as === "marv";
+  const us = other ? setup.them : setup.us, them = other ? setup.us : setup.them;
+  const figures: EngineFrameFigure[] = f.figures.map((g) => ({ ...g, shirt: g.team === "us" ? us.shirt : them.shirt, shorts: g.team === "us" ? us.shorts : them.shorts, sid: names[g.sid] ?? g.sid }));
+  (plan.extras ?? []).forEach((e, i) => { const k = e.side === "us" ? us : them; figures.push({ sid: extraSid(e, i), x: e.x, y: e.y, shirt: k.shirt, shorts: k.shorts, team: e.side, kick: false, kickFoot: 1, drawn: true }); });
+  const gk = plan.keeperKit ?? them.keeper;
+  // the run he is making, drawn on the grass while you aim
+  const runs = f.phase === "aim" ? (plan.mates ?? []).flatMap((r, i) => { const g = f.figures.find((x) => x.sid === `run${i}`); return r.go && g ? [{ from: { x: g.x, y: g.y }, to: { x: r.go[0], y: r.go[1] } }] : []; }) : [];
+  return {
+    ...f, figures,
+    keeper: f.keeper && { ...f.keeper, shirt: gk.shirt, shorts: gk.shorts },
+    ...(runs.length ? { orders: { pickable: [], runs, relay: null, drag: null } } : {}),
+  };
+}

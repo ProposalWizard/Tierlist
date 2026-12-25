@@ -18,6 +18,7 @@
 import type * as THREE from "three";
 import type { Person3D } from "../../../people3d";
 import { people3dOutline } from "../../../people3d";
+import { bareFace, keepBeard } from "../beardShell";
 import { buildClothes, rigOf, type GarmentSpec, type Built } from "./build";
 import { OUTFITS, type ClothKind } from "./outfits";
 
@@ -57,6 +58,8 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   const pat = u.uPattern?.value?.x ?? 0;
   const near = (a?: THREE.Color, b?: THREE.Color) => !!a && !!b && Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.05;
+  // (a beard already sewn on comes off first, so the clothes are cut from the body alone and shared; it goes back below)
+  bareFace(T, p);
   const variant = kind === "kit" && Math.round(pat) === 4 ? "kit-sleeves" : kind === "gym" && Math.round(pat) === 4 ? "gym-sleeves" : kind === "suit" && (!u.uSuit?.value || near(u.uSuitTie?.value, u.uSuitShirt?.value)) ? "suit-open" : kind;
   const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}`;
   let built = CACHE.get(key);
@@ -84,6 +87,7 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   cloth.onBeforeRender = (r, sc, cam, g, m, gr) => { prevBR(r, sc, cam, g, m, gr); cloth.getWorldPosition(wp); ink.visible = inkOn && wp.distanceTo(cam.position) < CLOTH_INK_FAR; };
   cloth.bind(p.body.skeleton, p.body.bindMatrix); ink.bind(p.body.skeleton, p.body.bindMatrix);
   p.body.geometry = built.body; p.outline.geometry = built.body;
+  keepBeard(T, p);
   (p.body as THREE.SkinnedMesh & { userData: { cloth?: boolean } }).userData.cloth = true;
   // the body's painted clothes are switched off: what is left of them is skin of his own even tone (never another
   // tone under a hem), boots stay boots under a kit, and the painted crest, number and name go

@@ -1,0 +1,112 @@
+{
+ "code": "008",
+ "slug": "dog",
+ "title": "The Dog Who Found The World Cup",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "A DOG",
+  "FOUND IT"
+ ],
+ "caption": "best signing england ever made #football #worldcup #dog",
+ "lines": [
+  [
+   "l1",
+   "The World Cup was stolen. And the police couldn't find it."
+  ],
+  [
+   "l2",
+   "It was taken from a glass case, four months before the tournament."
+  ],
+  [
+   "l3",
+   "Somebody asked for fifteen thousand pounds to give it back."
+  ],
+  [
+   "l4",
+   "Then, a week later, a man took his dog for a walk."
+  ],
+  [
+   "l5",
+   "The dog stopped by a parked car, and wouldn't move."
+  ],
+  [
+   "l6",
+   "By the wheel, there was something wrapped in newspaper."
+  ],
+  [
+   "l7",
+   "It was the World Cup."
+  ],
+  [
+   "l8",
+   "He got a silver medal, a year of free dog food, and an invitation to the winners' dinner."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "duck": 4,
+   "out": 0.6,
+   "in": 0.2
+  },
+  {
+   "f": "run_one",
+   "at": "stolen",
+   "to": "stolen",
+   "lufs": -23,
+   "duck": 2,
+   "out": 0.15
+  },
+  {
+   "f": "street_day",
+   "at": "police",
+   "to": "police",
+   "lufs": -34,
+   "duck": 3,
+   "out": 0.2,
+   "in": 0.1
+  },
+  {
+   "f": "street_day",
+   "at": "walk",
+   "to": "gold",
+   "lufs": -32,
+   "duck": 3,
+   "loop": true,
+   "out": 0.4,
+   "in": 0.2
+  },
+  {
+   "f": "crowd-cheer-stadium",
+   "at": "dinner",
+   "to": "end",
+   "lufs": -29,
+   "duck": 5,
+   "out": 0.6,
+   "in": 0.2
+  },
+  {
+   "f": "men_laugh",
+   "at": "dinner",
+   "off": 0.5,
+   "to": "end",
+   "lufs": -27,
+   "duck": 5,
+   "out": 0.4,
+   "in": 0.1
+  }
+ ],
+ "spell": {},
+ "world": "block",
+ "size": [
+  648,
+  1152
+ ]
+}

@@ -1,0 +1,173 @@
+{
+ "code": "017",
+ "slug": "lastminute",
+ "title": "The Goalkeeper Who Went Up",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "TEN SECONDS",
+  "LEFT"
+ ],
+ "caption": "imagine being on loan and doing that #football #goalkeeper #carlisle",
+ "lines": [
+  [
+   "l1",
+   "There were ten seconds left, and the goalkeeper ran up the pitch."
+  ],
+  [
+   "l2",
+   "If they didn't score, the club was out of the league."
+  ],
+  [
+   "l3",
+   "He wasn't even their player. They'd borrowed him, for three matches."
+  ],
+  [
+   "l4",
+   "The corner came in. The other keeper saved it."
+  ],
+  [
+   "l5",
+   "And the ball fell to him."
+  ],
+  [
+   "l6",
+   "He hit it as hard as he could."
+  ],
+  [
+   "l7",
+   "And the whole crowd ran onto the pitch."
+  ],
+  [
+   "l8",
+   "They stayed up. And he never played for them again."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "from": 0.5,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "to": "above",
+   "loop": true,
+   "lufs": -30,
+   "duck": 4,
+   "in": 0.15,
+   "out": 0.25
+  },
+  {
+   "f": "crowd_night",
+   "at": "who",
+   "to": "who",
+   "loop": true,
+   "lufs": -33,
+   "duck": 4,
+   "in": 0.15,
+   "out": 0.25,
+   "from": 3
+  },
+  {
+   "f": "crowd_night",
+   "at": "corner",
+   "to": "kick",
+   "loop": true,
+   "lufs": -30,
+   "duck": 4,
+   "in": 0.15,
+   "out": 0.25,
+   "from": 5
+  },
+  {
+   "f": "run_grass",
+   "at": "run",
+   "to": "above",
+   "loop": true,
+   "lufs": -23,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": "corner",
+   "off": 0.26,
+   "lufs": -18,
+   "duck": 0
+  },
+  {
+   "f": "keeper-save",
+   "at": "save",
+   "off": 0.72,
+   "lufs": -20,
+   "duck": 1
+  },
+  {
+   "f": "gasp_crowd",
+   "at": "save",
+   "off": 0.8,
+   "lufs": -26,
+   "duck": 3
+  },
+  {
+   "f": "kick_ball",
+   "at": "kick",
+   "off": 0.44,
+   "lufs": -14,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "net",
+   "off": 0.16,
+   "lufs": -19,
+   "duck": 1
+  },
+  {
+   "f": "crowd_roar",
+   "at": "net",
+   "off": 0.22,
+   "to": "pile",
+   "toff": 0.1,
+   "lufs": -21,
+   "duck": 6,
+   "in": 0.08,
+   "out": 0.4
+  },
+  {
+   "f": "run_grass",
+   "at": "fans",
+   "to": "fans",
+   "loop": true,
+   "lufs": -26,
+   "duck": 2,
+   "out": 0.1
+  },
+  {
+   "f": "crowd-cheer-stadium",
+   "at": "bye",
+   "to": "end",
+   "loop": true,
+   "lufs": -29,
+   "duck": 5,
+   "in": 0.2,
+   "out": 0.6
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

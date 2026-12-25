@@ -1,0 +1,56 @@
+{
+ "code": "052",
+ "slug": "bigger",
+ "title": "Every Time He Scores",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "HE GETS",
+  "BIGGER"
+ ],
+ "caption": "his boots must cost a fortune #football #animation #goals",
+ "lines": [
+  [
+   "l1",
+   "Every time he scores, he gets a bit bigger."
+  ],
+  [
+   "l2",
+   "One goal. Nobody notices."
+  ],
+  [
+   "l3",
+   "Five goals. He needs new boots."
+  ],
+  [
+   "l4",
+   "Ten goals. He can't fit through the door."
+  ],
+  [
+   "l5",
+   "Twenty goals. He carries the team bus."
+  ],
+  [
+   "l6",
+   "By the final, he's bigger than the stadium."
+  ],
+  [
+   "l7",
+   "But now he can't see the ball."
+  ],
+  [
+   "l8",
+   "So he picks up his little brother. And he lets him take it."
+  ]
+ ],
+ "sounds": [],
+ "spell": {},
+ "world": "block",
+ "voice": "JBFqnCBsd6RMkjVDRZzb",
+ "size": [
+  648,
+  1152
+ ]
+}

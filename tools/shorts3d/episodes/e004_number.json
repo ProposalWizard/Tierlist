@@ -1,0 +1,250 @@
+{
+ "code": "004",
+ "slug": "born-with-a-number",
+ "title": "Born With A Number On Your Back",
+ "voice": "JBFqnCBsd6RMkjVDRZzb",
+ "settings": {
+  "speed": 0.97,
+  "stability": 0.45,
+  "style": 0.35
+ },
+ "lines": [
+  [
+   "born",
+   "In this town, you're born with a number on your back."
+  ],
+  [
+   "job",
+   "And that's your job for life."
+  ],
+  [
+   "ones",
+   "Ones guard the doors."
+  ],
+  [
+   "fives",
+   "Fives don't let anyone past."
+  ],
+  [
+   "nines",
+   "Nines get the statues."
+  ],
+  [
+   "tens",
+   "And everyone wants to be a ten."
+  ],
+  [
+   "me",
+   "I was born a twelve."
+  ],
+  [
+   "bench",
+   "Twelves sit on the bench."
+  ],
+  [
+   "school",
+   "At school."
+  ],
+  [
+   "party",
+   "At parties."
+  ],
+  [
+   "bday",
+   "Even at my own birthday."
+  ],
+  [
+   "final",
+   "Then came the final."
+  ],
+  [
+   "quiet",
+   "We were losing, and the whole town went quiet."
+  ],
+  [
+   "stand",
+   "So I stood up. And I started to sing."
+  ],
+  [
+   "row",
+   "The man next to me stood up. Then the whole row. Then the whole end."
+  ],
+  [
+   "backs",
+   "And that's when I saw their backs."
+  ],
+  [
+   "twelve",
+   "Twelve. Twelve. Twelve."
+  ],
+  [
+   "won",
+   "We won it in the last minute."
+  ],
+  [
+   "since",
+   "And since that night, no player has ever worn number twelve."
+  ],
+  [
+   "us",
+   "Because it belongs to us."
+  ]
+ ],
+ "facts": [
+  "Real clubs keep the number 12 for their fans, the twelfth man: Bayern Munich, Feyenoord, PSV, Zenit and others (Wikipedia: Retired numbers in association football)"
+ ],
+ "cover": [
+  "HE WAS BORN",
+  "A TWELVE"
+ ],
+ "sounds": [
+  {
+   "f": "07-find-a-way",
+   "at": 0,
+   "to": "final",
+   "toend": 0,
+   "toff": 1.4,
+   "lufs": -27,
+   "duck": 4,
+   "in": 0.05,
+   "out": 1.3
+  },
+  {
+   "f": "babies",
+   "at": "born",
+   "to": "born",
+   "lufs": -31,
+   "duck": 3
+  },
+  {
+   "f": "street_day",
+   "at": "job",
+   "to": "bench",
+   "lufs": -35,
+   "duck": 3,
+   "in": 0.2,
+   "out": 0.4
+  },
+  {
+   "f": "class_room",
+   "at": "school",
+   "to": "school",
+   "lufs": -30,
+   "duck": 3
+  },
+  {
+   "f": "crowd_night",
+   "at": "final",
+   "to": "quiet",
+   "toend": 0,
+   "toff": 1.7,
+   "loop": true,
+   "lufs": -25,
+   "duck": 5,
+   "in": 0.3,
+   "out": 1.5
+  },
+  {
+   "f": "field_still",
+   "at": "quiet",
+   "off": 1.0,
+   "to": "sing",
+   "toend": 0,
+   "toff": 0.2,
+   "lufs": -37,
+   "loop": true,
+   "in": 0.5,
+   "out": 0.2
+  },
+  {
+   "f": "sing_one",
+   "at": "sing",
+   "off": 0.05,
+   "to": "row",
+   "toend": 0,
+   "toff": 1.1,
+   "lufs": -21,
+   "duck": 3,
+   "in": 0.05,
+   "out": 0.7
+  },
+  {
+   "f": "sing_few",
+   "at": "row",
+   "off": 0.55,
+   "to": "row",
+   "toend": 0,
+   "toff": 3.0,
+   "lufs": -20,
+   "duck": 4,
+   "in": 0.6,
+   "out": 0.7
+  },
+  {
+   "f": "sing_all",
+   "at": "row",
+   "off": 2.2,
+   "to": "won",
+   "toend": 0,
+   "toff": 0.95,
+   "lufs": -18,
+   "duck": 6,
+   "in": 0.8,
+   "out": 0.25
+  },
+  {
+   "f": "kick_ball",
+   "at": "won",
+   "off": 0.42,
+   "lufs": -16,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "won",
+   "off": 0.74,
+   "lufs": -22,
+   "duck": 0
+  },
+  {
+   "f": "crowd_roar",
+   "at": "won",
+   "off": 0.72,
+   "to": "since",
+   "toend": 0,
+   "toff": 1.2,
+   "lufs": -17,
+   "duck": 6,
+   "in": 0.08,
+   "out": 1.0
+  },
+  {
+   "f": "07-find-a-way",
+   "at": "since",
+   "off": 0.1,
+   "to": "end",
+   "lufs": -27,
+   "duck": 4,
+   "from": 22,
+   "in": 0.6,
+   "out": 0.9
+  },
+  {
+   "f": "sing_all",
+   "at": "us",
+   "off": -0.4,
+   "to": "end",
+   "lufs": -22,
+   "duck": 5,
+   "from": 1.0,
+   "in": 0.8,
+   "out": 0.7
+  }
+ ],
+ "caption": "be honest, what number were you born with #football #animation #footballtiktok",
+ "samples": 4,
+ "size": [
+  648,
+  1152
+ ]
+}

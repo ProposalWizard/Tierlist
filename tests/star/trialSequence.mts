@@ -84,7 +84,7 @@ function playFive(seed: number, touches = Infinity): FiveMatchState {
   t = noteReload(JSON.parse(JSON.stringify(t)) as TrialProgress);
   t = recordStage(t, "penalties", 1);
   check(t.results.penalties!.score === bad, "a bad stage stays bad however many times you re-open the app");
-  check(nextStage(t) === "freeKicks", "…and you carry on from the next stage, not that one");
+  check(nextStage(t) === TRIAL_STAGES[0], "…and you carry on from the next stage, not that one");
 }
 
 // ── A five-a-side left half-played comes back where it was ──────────────

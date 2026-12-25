@@ -26,6 +26,7 @@
  *   --picture <file>       a picture of it
  *   --ship "<commit …>"    check these commits and put them on the live site
  *                          (scripts/live-ship.mjs, by itself in the background)
+ *   --full                 with --ship: every test first (about 50 minutes)
  *
  * Other ways to run it:
  *   --last [seconds]       print the last 30 s (or more) once and stop: for
@@ -54,13 +55,15 @@ const LOCAL_PORT = 3100;
 /** After a change is asked for, wait for "and make it green too" before waking the chat. */
 const SETTLE_MS = 2500, SETTLE_MAX_MS = 9000;
 /**
- * How much "push it live" checks first. false = everything (every test: about
- * 40 minutes, PRO-TEAM-001). true = the guards, the type check and only the
- * tests that use a changed file (about 2 minutes); Vercel's build is the last
- * check either way, and a build that fails never replaces the live site.
- * Harry decides (asked 25 Dec 2026).
+ * How much "push it live" checks first. Harry, 25 Dec 2026: quick checks, yes
+ * (RUL-TEAM-037). The guards, the type check and the tests that use a changed
+ * file (about 2 minutes); Vercel's build is the last check, and a build that
+ * fails never replaces the live site. When the share is over, every test runs
+ * once on all that went live that way.
  */
-const QUICK_PUSH = false;
+const quickPush = !process.argv.includes("--full");
+/** There is one when something went live with only the quick checks (scripts/live-ship.mjs). */
+const UNCHECKED = path.join(os.tmpdir(), "kib-ship", "unchecked");
 /** Pictures on the one sheet at the end. */
 const SHEET_PICTURES = 12;
 
@@ -84,7 +87,7 @@ const readFile = <T,>(f: string): T | null => { try { return JSON.parse(readFile
 const mem: Memory = { line: 0, planned: 0, big: [], ...readFile<Partial<Memory>>(memFile) };
 const remember = () => writeFileSync(memFile, JSON.stringify(mem));
 /** Pushes this chat started, one file each. One that stopped without a word has failed. */
-interface Push { file: string; state: string; why?: string; job?: number; pid?: number }
+interface Push { file: string; state: string; why?: string; job?: number; pid?: number; quick?: boolean }
 const alive = (pid?: number) => { try { process.kill(pid ?? 0, 0); return !!pid; } catch { return false; } };
 const pushes = (): Push[] => readdirSync(out).filter((f) => /^ship-\d+\.json$/.test(f)).map((f) => path.join(out, f)).map((file) => {
   const p = { state: "told", ...readFile<Omit<Push, "file">>(file), file };
@@ -202,7 +205,7 @@ async function printJobs(jobs: JobView[], lines: LiveLine[], s: LiveState) {
   print(`3. Commit it.${ship ? "" : " Don't put it on the live site."}${undo ? " To undo one: git revert --no-edit <its commit>. If it is live already, ask before you ship the undo, unless the words above say so." : ""}`);
   print(`4. Say so and wait for the next thing, in ONE command in the background (timeout 2 hours), then end your turn:`);
   print(`   ${again} --done ${n} --picture <file> --say "<what changed, one short spoken sentence, no coder words>"${ship ? ` --ship "<commit>"` : ""}`);
-  if (ship) print(`   --ship checks the commit (or commits, oldest first), puts only that on the live site and tells ${name(s)} when it is there: ${QUICK_PUSH ? "about 10 minutes" : "about 50 minutes, because every test runs first"}. Say how long, and name any shared file, in --say. You are woken only if it fails.`);
+  if (ship) print(`   --ship checks the commit (or commits, oldest first), puts only that on the live site and tells ${name(s)} when it is there: ${quickPush ? "about 10 minutes (with --full every test runs first: about 50)" : "about 50 minutes, because every test runs first"}. Say how long, and name any shared file, in --say. You are woken only if it fails.`);
   if (!one) print(`   One at a time: for each change but the last, the same command with --once.`);
 }
 
@@ -210,6 +213,7 @@ async function printSession(why: string, lines: LiveLine[], s: LiveState) {
   const said = linesAfter(lines, mem.planned), since = said[0]?.at ?? 0, jobs = jobViews(lines, await says()).filter((j) => j.line > mem.planned);
   const going = pushes().find((p) => p.state === "running");
   if (going && isOver(s, Date.now())) print(`A push to the live site is still running${going.job ? ` (change ${going.job})` : ""}. Be told how it ends, in the background (timeout 2 hours): node scripts/live-ship.mjs --wait ${going.file}\n`);
+  if (isOver(s, Date.now()) && (going?.quick || existsSync(UNCHECKED))) print(`What went live in this share had the quick checks only. Now run every test on it, in the background (timeout 2 hours), and tell ${name(s)} if one fails: node scripts/live-ship.mjs --after\n`);
   if (!said.length && mem.planned) { print(`LIVE SHARE ${code} is over. ${why} Nothing was said since the plan, so there is nothing new to do.`); return; }
   print(`LIVE SHARE ${code}. ${why}`);
   print(`${name(s)} shared for ${clock((s.stoppedAt ?? Date.now()) - s.startedAt)}. ${said.length} lines${mem.planned ? " since the last plan" : ""}, ${s.lastFrame} pictures.${s.voice === "on" ? "" : ` Voice: ${s.voice}.`}`);
@@ -245,8 +249,8 @@ if (sending) {
 }
 if (opt("ship")) {
   const file = path.join(out, `ship-${Date.now()}.json`), log = openSync(file.replace(/json$/, "log"), "a");
-  const child = spawn("node", ["scripts/live-ship.mjs", ...opt("ship")!.split(/[\s,]+/).filter(Boolean), "--share", liveRef(code, key), "--job", String(jobN), "--status", file, "--site", site, ...(QUICK_PUSH || has("quick") ? ["--quick"] : [])], { detached: true, stdio: ["ignore", log, log] });
-  writeFileSync(file, JSON.stringify({ state: "running", at: Date.now(), job: jobN, pid: child.pid }));
+  const child = spawn("node", ["scripts/live-ship.mjs", ...opt("ship")!.split(/[\s,]+/).filter(Boolean), "--share", liveRef(code, key), "--job", String(jobN), "--status", file, "--site", site, ...(quickPush ? ["--quick"] : [])], { detached: true, stdio: ["ignore", log, log] });
+  writeFileSync(file, JSON.stringify({ state: "running", at: Date.now(), job: jobN, quick: quickPush, pid: child.pid }));
   child.unref(); closeSync(log);
 }
 if (has("once")) process.exit(0);

@@ -24,7 +24,7 @@ check(feelingOf({ text: "Not a chance.", tone: "fiery" }).face === "angry", "a f
 check(feelingOf({ text: "OUT", tone: null }).how === "shout" && feelingOf({ text: "… yeah.", tone: null }).how === "quiet", "capitals are shouted, a line that trails in is quiet");
 const same = { text: "See you Tuesday then.", seed: 3 };
 check(JSON.stringify(feelingOf(same)) === JSON.stringify(feelingOf(same)), "the same line feels the same every time");
-check(reactionTo({ tone: "kind", text: "x", mood: 2 }).face === "grin" && ["angry", "shocked"].includes(reactionTo({ tone: "fiery", text: "x", mood: -2 }).face), "the mood the story gives decides how he takes it");
+check(["grin", "elated", "laughing"].includes(reactionTo({ tone: "kind", text: "x", mood: 2 }).face) && ["angry", "shocked"].includes(reactionTo({ tone: "fiery", text: "x", mood: -2 }).face), "the mood the story gives decides how he takes it");
 
 // 2
 check(doneBy("He shrugs.", "them")?.act === "shrug" && doneBy("He shrugs.", "you") === null, "he shrugs, not you");

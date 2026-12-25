@@ -1,5 +1,5 @@
 {
- "_why": "Likeness table for the PL Past and Present sides (skin tone, hair, facial hair, preferred foot, height) so the 3D players resemble the real footballers. Every man in squads.json. Skin, hair and facial hair are judged by eye from Wikipedia/Wikimedia photos on labelled contact sheets; a man whose photo is from after his playing days is judged as he looked at that club (confidence medium); low = no photo or a very old or small one, judged from knowledge. Men already in the UCL table reuse that entry. skinTone uses the game's ids (lib/star/playerIdentity.ts SKIN_TONES). Foot was checked man by man on 25 Dec 2026 against two football game data sets, Wikipedia and other pages: source.footHeight says which, and says so when it is knowledge only.",
+ "_why": "Likeness table for the PL Past and Present sides (skin tone, hair, facial hair, preferred foot, height) so the 3D players resemble the real footballers. Every man in squads.json. Skin, hair and facial hair are judged by eye on labelled contact sheets, from Wikipedia/Wikimedia photos, photos of the man in that club's shirt (sporting-heroes.net), and club or fotmob.com portraits for a few of today's men; a man whose photo is from after his playing days is judged as he looked at that club (confidence medium); low = no photo or a very old or small one, judged from knowledge. Men already in the UCL table reuse that entry. skinTone uses the game's ids (lib/star/playerIdentity.ts SKIN_TONES). Foot was checked man by man on 25 Dec 2026 against two football game data sets, Wikipedia and other pages: source.footHeight says which, and says so when it is knowledge only.",
  "_built": "2026-12-25",
  "Arsenal Present": {
   "Gabriel": {
@@ -270,17 +270,17 @@
   },
   "Kepa": {
    "skinTone": "light",
-   "hairColour": "black",
-   "hairStyle": "short",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 189,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Kepa_Arrizabalaga_2021_%28cropped%29.jpg/330px-Kepa_Arrizabalaga_2021_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Kepa_Arrizabalaga",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Myles Lewis-Skelly": {
    "skinTone": "deep",
@@ -293,6 +293,34 @@
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Myles_Lewis-Skelly_2026_%28cropped%29.jpg/330px-Myles_Lewis-Skelly_2026_%28cropped%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Myles_Lewis-Skelly",
     "footHeight": "height: Wikidata Q118571844 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Cristhian Mosquera": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 191,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/2_Cristhian_Mosquera.jpg/330px-2_Cristhian_Mosquera.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Cristhian_Mosquera",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Illan Meslier": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "left",
+   "heightCm": 197,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Illan_Meslier_April_2019.jpg/330px-Illan_Meslier_April_2019.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Illan_Meslier",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   }
@@ -320,11 +348,11 @@
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00452/45087-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/bournemouth/alex-scott-16863/league-appearances_a45087/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Justin Kluivert": {
    "skinTone": "brown",
@@ -369,18 +397,18 @@
    "confidence": "high"
   },
   "Evanilson": {
-   "skinTone": "brown",
+   "skinTone": "tan",
    "hairColour": "black",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Evanilson_2024.jpg/330px-Evanilson_2024.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Evanilson_%28footballer%2C_born_1999%29",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Bafode Diakité": {
    "skinTone": "deep",
@@ -439,18 +467,18 @@
    "confidence": "medium"
   },
   "Rayan": {
-   "skinTone": "tan",
+   "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "left",
    "heightCm": 187,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00473/47188-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/bournemouth/rayan-18565/league-appearances_a47188/",
     "footHeight": "height: Wikipedia infobox; foot: web: fourfourtwo.com, premierleague.com"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "António Silva": {
    "skinTone": "light",
@@ -577,22 +605,106 @@
     "footHeight": "height: Wikidata Q59065 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "medium"
+  },
+  "M. Aarons": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 178,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Max_Aarons_2021-08-07_1.jpg/330px-Max_Aarons_2021-08-07_1.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Max_Aarons",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "medium"
+  },
+  "A. Tóth": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 181,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00480/47851-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/bournemouth/alex-toth-18831/2026-europa-league-victory-over-ac-milan_a47851/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "F. Forster": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 201,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Fraser_Forster_09052026_%281%29.jpg/330px-Fraser_Forster_09052026_%281%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Fraser_Forster",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "V. Milosavljević": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 192,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Veljko_Milosavljevi%C4%87_with_AFC_Bournemouth.png/330px-Veljko_Milosavljevi%C4%87_with_AFC_Bournemouth.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Veljko_Milosavljevi%C4%87",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "B. Gannon-Doak": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 173,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Ben_Gannon-Doak_Scotland_v_Bolivia_6_June_2026-68_%28cropped%29.jpg/330px-Ben_Gannon-Doak_Scotland_v_Bolivia_6_June_2026-68_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ben_Gannon-Doak",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "D. Jebbison": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Daniel_Jebbison_2024.jpg/330px-Daniel_Jebbison_2024.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Daniel_Jebbison",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
   }
  },
  "Liverpool Present": {
   "Alisson": {
-   "skinTone": "tan",
-   "hairColour": "black",
-   "hairStyle": "long",
-   "facialHair": "beard",
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 193,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Alisson_%28disambiguation%29",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00386/38457-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/alisson-14453/premier-league-appearances_a38457/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Virgil van Dijk": {
    "skinTone": "brown",
@@ -848,15 +960,29 @@
   },
   "Kostas Tsimikas": {
    "skinTone": "light",
-   "hairColour": "dyed-blonde",
-   "hairStyle": "quiff",
-   "facialHair": "stubble",
+   "hairColour": "dark-brown",
+   "hairStyle": "bun-or-ponytail",
+   "facialHair": "goatee",
    "foot": "left",
    "heightCm": 179,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2184_by_Stepro.jpg/330px-2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2184_by_Stepro.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kostas_Tsimikas",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/214285.png",
+    "photoPage": "https://www.premierleague.com/en/players/214285",
     "footHeight": "height: Wikidata Q22005877 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Jérémy Jacquet": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Jacquet_asse_srfc_2425.png/330px-Jacquet_asse_srfc_2425.png",
+    "photoPage": "https://en.wikipedia.org/wiki/J%C3%A9r%C3%A9my_Jacquet",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -873,6 +999,62 @@
     "footHeight": "height: Wikidata Q131466230 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
    },
    "confidence": "low"
+  },
+  "Freddie Woodman": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Freddie_Woodman_2022.png/330px-Freddie_Woodman_2022.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Freddie_Woodman",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Lewis Koumas": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 182,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00474/47341-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/hull-city-fc/lewis-koumas-18243/league-appearances_a47341/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Giovanni Leoni": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 196,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00468/46688-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/giovanni-leoni-18373/premier-league-appearances_a46688/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Jack McConnell": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 175,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00471/46998-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/ajax/james-mcconnell-18482/2025-2026-champions-league-games_a46998/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
   }
  },
  "Leeds Present": {
@@ -938,11 +1120,11 @@
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": 180,
+   "heightCm": 193,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Joe_Rodon_Leeds_v_Sunderland_30_July_2026-076.jpg/330px-Joe_Rodon_Leeds_v_Sunderland_30_July_2026-076.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Joe_Rodon",
-    "footHeight": "height: Wikidata Q47658470 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "footHeight": "height: fotmob.com and football game data set (checked 25 Dec 2026); foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -1155,6 +1337,34 @@
     "footHeight": "height: Wikidata Q116052667 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "low"
+  },
+  "I. Gruev": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "left",
+   "heightCm": 185,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Ilia_Gruev_15032025_%281%29.jpg/330px-Ilia_Gruev_15032025_%281%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ilia_Gruev_%28footballer%2C_born_2000%29",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Mateo Joseph": {
+   "skinTone": "olive",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Mateo_Joseph_15032025_%282%29.jpg/330px-Mateo_Joseph_15032025_%282%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Mateo_Joseph",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "medium"
   }
  },
  "Palace Present": {
@@ -1257,18 +1467,18 @@
    "confidence": "high"
   },
   "Chris Richards": {
-   "skinTone": "olive",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "afro",
+   "facialHair": "moustache",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00480/47887-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/crystal-palace/chris-richards-17248/league-appearances_a47887/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "T. Mitchell": {
    "skinTone": "brown",
@@ -1435,6 +1645,90 @@
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/1_Eddie_Nketiah_2018.jpg/330px-1_Eddie_Nketiah_2018.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Eddie_Nketiah",
     "footHeight": "height: Wikidata Q41259115 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "J. Canvot": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00480/47879-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/crystal-palace/jaydee-canvot-18847/league-appearances_a47879/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Darío Osorio": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 184,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00480/47885-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/crystal-palace/dario-osorio-18844/league-appearances_a47885/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "Honest Ahanor": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 184,
+   "source": {
+    "photo": "https://media-cdn.cortextech.io/6tC8rLfgRb1/1BSdBWIjCjnOJn/02d00d12-f73d-4d0e-b7c2-3509b5132a92.png",
+    "photoPage": "https://www.cpfc.co.uk/teams/first-team/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "C. Riad": {
+   "skinTone": "olive",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": "left",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Chadi_Riad_France_v_Morocco_9_July_2026-079.jpg/330px-Chadi_Riad_France_v_Morocco_9_July_2026-079.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Chadi_Riad",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Zavier Gozo": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://media-cdn.cortextech.io/6tC8rLfgRb1/1BSdBWIjCiezvo/70dc0efd-5ffb-4b38-8e34-923c15c8eb00.png",
+    "photoPage": "https://www.cpfc.co.uk/teams/first-team/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Mofe Jemide": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1667547.png",
+    "photoPage": "https://www.fotmob.com/players/1667547/mofe-jemide",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
    "confidence": "high"
   }
@@ -1709,16 +2003,44 @@
   "Fábio Carvalho": {
    "skinTone": "tan",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 170,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00460/45877-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/brentford-f-c/fabio-carvalho-16333/league-appearances_a45877/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
+  },
+  "Antoni Milambo": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 179,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/MCI_VS_FER_2024_%283%29_%28Antoni_Milambo%29.jpg/330px-MCI_VS_FER_2024_%283%29_%28Antoni_Milambo%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Antoni_Milambo",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Hákon Valdimarsson": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 193,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/H%C3%A1kon_Rafn_Valdimarsson_%28Elfsborg_vs_AIK%2C_23_October_2023%29.jpg/330px-H%C3%A1kon_Rafn_Valdimarsson_%28Elfsborg_vs_AIK%2C_23_October_2023%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/H%C3%A1kon_Valdimarsson",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
   }
  },
  "Hull Present": {
@@ -1793,18 +2115,18 @@
    "confidence": "high"
   },
   "T. Iroegbunam": {
-   "skinTone": "brown",
+   "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "beard",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00471/47009-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/everton-fc/tim-iroegbunam-17719/premier-league-appearances_a47009/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "O. McBurnie": {
    "skinTone": "fair",
@@ -1880,15 +2202,15 @@
    "skinTone": "fair",
    "hairColour": "dark-brown",
    "hairStyle": "short",
-   "facialHair": "beard",
+   "facialHair": "none",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00398/39695-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/sheffield-united/john-egan-15294/league-appearances_a39695/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "M. Crooks": {
    "skinTone": "light",
@@ -1950,15 +2272,15 @@
    "skinTone": "fair",
    "hairColour": "dark-brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00474/47339-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/hull-city-fc/charlie-hughes-18620/league-appearances_a47339/",
     "footHeight": "height: Wikidata Q116413058 (P2048); foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Lucas Herrington": {
    "skinTone": "tan",
@@ -1999,6 +2321,90 @@
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Matt_Targett_v_Augsburg_2017.jpg/330px-Matt_Targett_v_Augsburg_2017.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Matt_Targett",
     "footHeight": "height: Wikidata Q18128628 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Ryan Giles": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Ryan_Giles_17102026_%282%29.jpg/330px-Ryan_Giles_17102026_%282%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ryan_Giles",
+    "footHeight": "height: Wikidata Q59914064 (P2048); foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "K. Dowell": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 186,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Kieran_Dowell_2021-08-07_1.jpg/330px-Kieran_Dowell_2021-08-07_1.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Kieran_Dowell",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "medium"
+  },
+  "Lucas Gourna-Douath": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 185,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/FC_Salzburg_gegen_Real_Sociedad_%28Championsleague_Gruppe_D_2023-10-03%29_32.jpg/330px-FC_Salzburg_gegen_Real_Sociedad_%28Championsleague_Gruppe_D_2023-10-03%29_32.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Lucas_Gourna-Douath",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "medium"
+  },
+  "Mohamed Belloumi": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "moustache",
+   "foot": "left",
+   "heightCm": 174,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Mohamed_Belloumi_2026.jpg/330px-Mohamed_Belloumi_2026.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Mohamed_Belloumi",
+    "footHeight": "height: football game data set; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Regan Slater": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 173,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Regan_Slater_17102026_%282%29.jpg/330px-Regan_Slater_17102026_%282%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Regan_Slater",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Eliot Matazo": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 170,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1178514.png",
+    "photoPage": "https://www.fotmob.com/players/1178514/eliot-matazo",
+    "footHeight": "height: Wikipedia infobox; foot: web: sofascore.com"
    },
    "confidence": "high"
   }
@@ -2180,11 +2586,11 @@
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Diego_G%C3%B3mez_%28footballer%2C_born_2004%29",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00469/46826-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/brighton-hove-albion/diego-gomez-18114/league-appearances_a46826/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Matt O'Riley": {
    "skinTone": "fair",
@@ -2215,18 +2621,18 @@
    "confidence": "high"
   },
   "Costinha": {
-   "skinTone": "tan",
-   "hairColour": "black",
-   "hairStyle": "short",
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "quiff",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 182,
+   "heightCm": 181,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Costinha_%28footballer_born_1974%29.jpg/330px-Costinha_%28footballer_born_1974%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Costinha",
-    "footHeight": "height: Wikidata Q311087 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1079456.png",
+    "photoPage": "https://www.fotmob.com/players/1079456/costinha",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Jack Hinshelwood": {
    "skinTone": "fair",
@@ -2281,6 +2687,62 @@
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Femi_Azeez_12042025_%282%29.jpg/330px-Femi_Azeez_12042025_%282%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Femi_Azeez",
     "footHeight": "height: Wikidata Q105789835 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Michael Svoboda": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 195,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/951921.png",
+    "photoPage": "https://www.fotmob.com/players/951921/michael-svoboda",
+    "footHeight": "height: Wikipedia infobox; foot: web: squawka.com"
+   },
+   "confidence": "high"
+  },
+  "Charalampos Kostoulas": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 185,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00469/46825-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/brighton-hove-albion/charalampos-kostoulas-18400/league-appearances_a46825/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Stefanos Tzimas": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 184,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00469/46824-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/brighton-hove-albion/stefanos-tzimas-18399/league-appearances_a46824/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Zadok Yohanna": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 181,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1782648.png",
+    "photoPage": "https://www.fotmob.com/players/1782648/zadok-yohanna",
+    "footHeight": "height: Wikipedia infobox; foot: web: fotmob.com"
    },
    "confidence": "high"
   }
@@ -2476,11 +2938,11 @@
    "foot": "right",
    "heightCm": 195,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00480/47870-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/everton-fc/thierno-barry-18485/league-appearances_a47870/",
     "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "C. Alcaraz": {
    "skinTone": "light",
@@ -2526,17 +2988,17 @@
   },
   "H. Armstrong": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00480/47869-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/everton-fc/harrison-armstrong-18843/league-appearances_a47869/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "M. Travers": {
    "skinTone": "fair",
@@ -2672,11 +3134,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 173,
+   "heightCm": 182,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Tino_Livramento_07112026_%285%29.jpg/330px-Tino_Livramento_07112026_%285%29.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Tino_Livramento",
-    "footHeight": "height: Wikidata Q107930811 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "footHeight": "height: fotmob.com and football game data set (checked 25 Dec 2026); foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "medium"
   },
@@ -2847,6 +3309,48 @@
     "footHeight": "height: Wikidata Q111464601 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
+  },
+  "Aladji Bamba": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 193,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Aladji_Bamba.png/330px-Aladji_Bamba.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Aladji_Bamba",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "Ewen Jaouen": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 197,
+   "source": {
+    "photo": "https://contentfulproxy.stadion.io/9ec6988xevcz/69EZceQxDmL1qmjy55qYPy/4e0aab9b038df01a4c32cf89774a5007/Ewen_Jaouen-02-removebg-preview.png",
+    "photoPage": "https://www.newcastleunited.com/en/teams/mens-team",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Sean Steur": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Sean_Steur_07112026_%281%29.jpg/330px-Sean_Steur_07112026_%281%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Sean_Steur",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
   }
  },
  "Forest Present": {
@@ -2880,17 +3384,17 @@
   },
   "Chris Wood": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "light-brown",
    "hairStyle": "short",
-   "facialHair": "stubble",
+   "facialHair": "none",
    "foot": "right",
    "heightCm": 191,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00446/44541-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/nottingham-forest/chris-wood-5563/league-appearances_a44541/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "M. Gibbs-White": {
    "skinTone": "brown",
@@ -3007,16 +3511,16 @@
   "Ibrahim Sangaré": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "beard",
    "foot": "right",
    "heightCm": 191,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00461/45977-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/nottingham-forest/ibrahim-sangare-16689/league-appearances_a45977/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Nicolás Domínguez": {
    "skinTone": "light",
@@ -3034,14 +3538,14 @@
   },
   "C. Hudson-Odoi": {
    "skinTone": "brown",
-   "hairColour": "dyed-blonde",
+   "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 182,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Callum_Hudson-Odoi_for_Nottingham_Forest_vs_AS_Monaco_by_Sebastian_Alston_%28cropped%29.jpg/330px-Callum_Hudson-Odoi_for_Nottingham_Forest_vs_AS_Monaco_by_Sebastian_Alston_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Callum_Hudson-Odoi",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/209046.png",
+    "photoPage": "https://www.premierleague.com/en/news/4771479/glasner-provides-early-team-news-and-latest-on-hudson-odoi",
     "footHeight": "height: Wikidata Q42396622 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -3127,6 +3631,62 @@
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Nicol%C3%B2_Savona.jpg/330px-Nicol%C3%B2_Savona.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Nicol%C3%B2_Savona",
     "footHeight": "height: Wikidata Q115751484 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "J. McAtee": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00474/47305-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/nottingham-forest/james-mcatee-17615/league-appearances_a47305/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Luca Netz": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 184,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00474/47307-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/nottingham-forest/luca-netz-18613/league-appearances_a47307/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "John Victor": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 197,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00471/47015-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/nottingham-forest/john-victor-18546/league-appearances_a47015/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "S. Benda": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 192,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Fulham_Goalkeepers_training_Steven_Benda.jpg/330px-Fulham_Goalkeepers_training_Steven_Benda.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Steven_Benda",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   }
@@ -3358,17 +3918,17 @@
   },
   "Jack Clarke": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairColour": "light-brown",
+   "hairStyle": "long",
+   "facialHair": "moustache",
    "foot": "right",
    "heightCm": 181,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00461/46047-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/ipswich-town-fc/jack-clarke-16146/league-appearances_a46047/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Jacob Greaves": {
    "skinTone": "fair",
@@ -3409,6 +3969,90 @@
     "photo": null,
     "photoPage": "https://en.wikipedia.org/wiki/Anis_Mehmeti",
     "footHeight": "height: Wikidata Q101310788 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "low"
+  },
+  "A. Ouattara": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00491/48991-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/ipswich-town-fc/abdoul-ouattara-19884/league-appearances_a48991/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "Christian Walton": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 196,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00442/44098-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/ipswich-town-fc/christian-walton-17340/league-appearances_a44098/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Jack Taylor": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 185,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00452/45127-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/ipswich-town-fc/jack-taylor-17771/league-appearances_a45127/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Kasey McAteer": {
+   "skinTone": "tan",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 177,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00473/47247-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/ipswich-town-fc/kasey-mcateer-16566/league-appearances_a47247/",
+    "footHeight": "height: Wikidata Q110086287 (P2048); foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Sindre Walle Egeli": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 182,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Sindre_Walle_Eghli.png/330px-Sindre_Walle_Eghli.png",
+    "photoPage": "https://en.wikipedia.org/wiki/Sindre_Walle_Egeli",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "Nick Hayes": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 195,
+   "source": {
+    "photo": null,
+    "photoPage": "https://en.wikipedia.org/wiki/Nick_Hayes_(footballer)",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
    "confidence": "low"
   }
@@ -3693,6 +4337,20 @@
     "footHeight": "height: Wikidata Q113509374 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
+  },
+  "Vitor Reis": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 186,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00479/47833-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-city/vitor-reis-18823/2026-uefa-champions-league-games_a47833/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
   }
  },
  "Spurs Present": {
@@ -3866,17 +4524,17 @@
   },
   "Jan-Paul van Hecke": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "blonde",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 189,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00478/47687-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur/jan-paul-van-hecke-16828/league-appearances_a47687/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Dominic Solanke": {
    "skinTone": "brown",
@@ -3973,6 +4631,90 @@
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Lucas_Bergvall_France_v_Sweden_6.30.26-050.jpg/330px-Lucas_Bergvall_France_v_Sweden_6.30.26-050.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Lucas_Bergvall",
     "footHeight": "height: Wikidata Q115371638 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Tosin Adarabioyo": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 196,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00459/45830-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/tosin-adarabioyo-14087/premier-league-appearances_a45830/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Mathys Tel": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00461/46005-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur/mathys-tel-18123/premier-league-appearances_a46005/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Wilson Odobert": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 182,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00457/45591-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur/wilson-odobert-17761/premier-league-appearances_a45591/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Archie Gray": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00463/46190-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur/archie-gray-17500/premier-league-appearances_a46190/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Mykhailo Mudryk": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 175,
+   "source": {
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/465920.png",
+    "photoPage": "https://www.premierleague.com/en/players/465920",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Antonin Kinský": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00478/47683-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur/antonin-kinsky-18194/premier-league-appearances_a47683/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   }
@@ -4208,11 +4950,11 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 183,
+   "heightCm": 193,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Bizot_asse_sb_2425.png/330px-Bizot_asse_sb_2425.png",
     "photoPage": "https://en.wikipedia.org/wiki/Marco_Bizot",
-    "footHeight": "height: Wikidata Q218937 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "medium"
   },
@@ -4258,6 +5000,20 @@
    },
    "confidence": "high"
   },
+  "Lamar Bogarde": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 183,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Lamare_Bogarde_July_2025.jpg/330px-Lamare_Bogarde_July_2025.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Lamare_Bogarde",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
   "Taylor Harwood-Bellis": {
    "skinTone": "fair",
    "hairColour": "dark-brown",
@@ -4299,19 +5055,33 @@
     "footHeight": "height: Wikidata Q132719377 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
    },
    "confidence": "low"
+  },
+  "Alysson": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "buzz",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 182,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00472/47112-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/aston-villa/alysson-edward-18536/league-appearances_a47112/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
   }
  },
  "Chelsea Present": {
   "Moises Caicedo": {
    "skinTone": "deep",
-   "hairColour": "dyed-blonde",
+   "hairColour": "black",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Moises_Caicedo_Ecuador_v_Germany_25_June_2026-051_%28cropped%29.jpg/330px-Moises_Caicedo_Ecuador_v_Germany_25_June_2026-051_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Mois%C3%A9s_Caicedo",
+    "photo": "https://icdn.caughtoffside.com/2026/12/COS-FeaturedHero-Image-Templates-2026-12-05T180712.125.jpg",
+    "photoPage": "https://www.caughtoffside.com/2026/12/05/moises-caicedo-incredible-stats-chelsea-liverpool-midfield-masterclass/",
     "footHeight": "height: Wikidata Q87715532 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -4373,18 +5143,18 @@
    "confidence": "high"
   },
   "João Pedro": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "braids",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 186,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Jo%C3%A3o_Pedro_%28footballer%2C_born_2002%29",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00467/46649-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/joao-pedro-15996/premier-league-appearances_a46649/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Pedro Neto": {
    "skinTone": "light",
@@ -4581,6 +5351,90 @@
     "footHeight": "height: Wikidata Q111627959 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "low"
+  },
+  "Emanuel Emegha": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 196,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00490/48947-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/emmanuel-emegha-19868/league-appearances_a48947/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Geovany Quenda": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 172,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00490/48950-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/geovany-quenda-19865/league-appearances_a48950/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Marco Palestra": {
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
+   "hairStyle": "long",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 186,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00490/48948-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/marco-palestra-19867/league-appearances_a48948/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Josh Acheampong": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00468/46706-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/josh-acheampong-18378/2025-26-champions-league-games_a46706/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Aarón Anselmino": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 186,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Aar%C3%B3n_Anselmino_FIFA_Club_World_Cup_final_extraction.jpg/330px-Aar%C3%B3n_Anselmino_FIFA_Club_World_Cup_final_extraction.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Aar%C3%B3n_Anselmino",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Kendry Páez": {
+   "skinTone": "tan",
+   "hairColour": "dyed-blonde",
+   "hairStyle": "buzz",
+   "facialHair": "goatee",
+   "foot": "left",
+   "heightCm": 178,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Kendry_Paez_Cote_D%27Ivoire_v_Ecuador_14_June_2026-37_%28cropped%29.jpg/330px-Kendry_Paez_Cote_D%27Ivoire_v_Ecuador_14_June_2026-37_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Kendry_P%C3%A1ez",
+    "footHeight": "height: Wikipedia infobox; foot: web: livesoccertv.com, fut.gg"
+   },
+   "confidence": "high"
   }
  },
  "Fulham Present": {
@@ -4756,15 +5610,15 @@
    "skinTone": "tan",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00491/48981-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/fulham-fc/rodrigo-muniz-16599/league-appearances_a48981/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Gonzalo García": {
    "skinTone": "light",
@@ -4851,18 +5705,32 @@
    "confidence": "high"
   },
   "César Palacios": {
-   "skinTone": "tan",
-   "hairColour": "black",
+   "skinTone": "fair",
+   "hairColour": "dark-brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 182,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00491/48982-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/fulham-fc/cesar-palacios-19881/league-appearances_a48982/",
     "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
+  },
+  "Jonah Kusi-Asare": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 196,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Jonah_Kusi-Asare_09052026_%286%29.jpg/330px-Jonah_Kusi-Asare_09052026_%286%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Jonah_Kusi-Asare",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
   }
  },
  "Sunderland Present": {
@@ -5133,18 +6001,74 @@
    "confidence": "high"
   },
   "N. Angulo": {
-   "skinTone": "tan",
-   "hairColour": "black",
-   "hairStyle": "short",
+   "skinTone": "deep",
+   "hairColour": "dyed-blonde",
+   "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 184,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Nilson_Angulo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-32.jpg/330px-Nilson_Angulo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-32.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Nilson_Angulo",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Jocelin Ta Bi": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 175,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1690655.png",
+    "photoPage": "https://www.fotmob.com/players/1690655/jocelin-ta-bi",
+    "footHeight": "height: Wikipedia infobox; foot: web: fotmob.com, sofascore.com"
+   },
+   "confidence": "high"
+  },
+  "M. Ellborg": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 191,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Melker_Ellborg_05092026_%281%29.jpg/330px-Melker_Ellborg_05092026_%281%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Melker_Ellborg",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "A. Ba": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Abdoullah_Ba.jpg/330px-Abdoullah_Ba.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Abdoullah_Ba",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "low"
+  },
+  "A. Abdullahi": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://images.fotmob.com/image_resources/playerimages/1439393.png",
+    "photoPage": "https://www.fotmob.com/players/1439393/ahmed-abdullahi",
+    "footHeight": "height: ESPN player page; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
   }
  },
  "Man United Present": {
@@ -5276,14 +6200,14 @@
   },
   "Amad Diallo": {
    "skinTone": "deep",
-   "hairColour": "dyed-blonde",
+   "hairColour": "dark-brown",
    "hairStyle": "curly-short",
    "facialHair": "goatee",
    "foot": "left",
    "heightCm": 173,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Amad_Diallo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-256_%28cropped_2%29.jpg/330px-Amad_Diallo_Cote_D%27Ivoire_v_Ecuador_14_June_2026-256_%28cropped_2%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Amad_Diallo",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/493250.png",
+    "photoPage": "https://www.premierleague.com/en/players/493250",
     "footHeight": "height: Wikidata Q72603655 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -5364,11 +6288,11 @@
    "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 175,
+   "heightCm": 184,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Kobbie_Mainoo_England_v_Ghana_23_June_2026-042.jpg/330px-Kobbie_Mainoo_England_v_Ghana_23_June_2026-042.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Kobbie_Mainoo",
-    "footHeight": "height: Wikidata Q114703020 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "footHeight": "height: fotmob.com and EA player data agree (checked 25 Dec 2026); foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -5441,6 +6365,76 @@
     "footHeight": "height: Wikidata Q121903982 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "low"
+  },
+  "Joshua Zirkzee": {
+   "skinTone": "brown",
+   "hairColour": "black",
+   "hairStyle": "afro",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 193,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00459/45846-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-united/joshua-zirkzee-18040/premier-league-appearances_a45846/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Karl Darlow": {
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "short",
+   "facialHair": "stubble",
+   "foot": "right",
+   "heightCm": 190,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00467/46638-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/leeds-united/karl-darlow-12495/league-appearances_a46638/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Ayden Heaven": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "braids",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 189,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00462/46063-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-united/ayden-heaven-18144/premier-league-appearances_a46063/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "Harry Amass": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 181,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00462/46061-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-united/harry-amass-18145/premier-league-appearances_a46061/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Chido Obi": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00461/46004-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-united/chido-obi-martin-18121/premier-league-appearances_a46004/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
   }
  },
  "Coventry Present": {
@@ -5723,50 +6717,134 @@
     "footHeight": "height: Wikidata Q104733764 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "low"
+  },
+  "Joel Latibeaudiere": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "curly-short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 180,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00473/47236-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/coventry-city/joel-latibeaudiere-18581/league-appearances_a47236/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Josh Eccles": {
+   "skinTone": "fair",
+   "hairColour": "light-brown",
+   "hairStyle": "short",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 181,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00440/43926-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/coventry-city/josh-eccles-17266/league-appearances_a43926/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Oliver Dovin": {
+   "skinTone": "tan",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "goatee",
+   "foot": "right",
+   "heightCm": 187,
+   "source": {
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00460/45926-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/coventry-city/oliver-dovin-18082/league-appearances_a45926/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Min Hyeok Yang": {
+   "skinTone": "light",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "right",
+   "heightCm": 176,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/240626_FC_%EC%84%9C%EC%9A%B8_vs_%EA%B0%95%EC%9B%90_%28%EC%96%91%EB%AF%BC%ED%98%81%29.jpg/330px-240626_FC_%EC%84%9C%EC%9A%B8_vs_%EA%B0%95%EC%9B%90_%28%EC%96%91%EB%AF%BC%ED%98%81%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Yang_Min-hyeok",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "high"
+  },
+  "D. Bentley": {
+   "skinTone": "fair",
+   "hairColour": "brown",
+   "hairStyle": "buzz",
+   "facialHair": "beard",
+   "foot": "right",
+   "heightCm": 188,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Daniel_Bentley_28-01-2017_1.jpg/330px-Daniel_Bentley_28-01-2017_1.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Dan_Bentley_%28footballer%29",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+   },
+   "confidence": "high"
+  },
+  "Stephen Mfuni": {
+   "skinTone": "deep",
+   "hairColour": "black",
+   "hairStyle": "short",
+   "facialHair": "none",
+   "foot": "left",
+   "heightCm": 193,
+   "source": {
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/ManCity20240722-044.jpg/330px-ManCity20240722-044.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Stephen_Mfuni",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
+   },
+   "confidence": "low"
   }
  },
  "Arsenal Past": {
   "T. Henry": {
    "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "stubble",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Thierry_Henry_%2851649035951%29_%28cropped%29.jpg/330px-Thierry_Henry_%2851649035951%29_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Thierry_Henry",
-    "footHeight": "height: Wikidata Q45901 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00219/21786-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/arsenal-fc/thierry-henry-10773/uefa-champions-league-2005-06-final_a21786/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Patrick Vieira": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 192,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Patrick_Vieira_NYCFC_%28cropped%29.JPG/330px-Patrick_Vieira_NYCFC_%28cropped%29.JPG",
-    "photoPage": "https://en.wikipedia.org/wiki/Patrick_Vieira",
-    "footHeight": "height: Wikidata Q46347 (P2048), same data as Wikipedia infobox; foot: web: statscrew.com"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00189/18777-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/arsenal-fc/patrick-vieira-9493/league-appearances-for-arsenal-football-club_a18777/",
+    "footHeight": "height: Wikipedia infobox; foot: web: statscrew.com"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Dennis Bergkamp": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "light-brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/7/75/Dennis_Bergkamp_2014_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Dennis_Bergkamp",
-    "footHeight": "height: Wikidata Q185389 (P2048), same data as Wikipedia infobox; foot: web: statscrew.com"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00130/12925-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/arsenal-fc/dennis-bergkamp-6109/league-appearances-for-the-gunners_a12925/",
+    "footHeight": "height: Wikipedia infobox; foot: web: statscrew.com"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "M. Özil": {
    "skinTone": "olive",
@@ -5784,45 +6862,45 @@
   },
   "J. Lehmann": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 191,
+   "heightCm": 193,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Jens_Lehmann_-_2019202184453_2019-07-21_Champions_for_Charity_-_3017_-_B70I3052_%28cropped%29.jpg/330px-Jens_Lehmann_-_2019202184453_2019-07-21_Champions_for_Charity_-_3017_-_B70I3052_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Jens_Lehmann",
-    "footHeight": "height: Wikidata Q57114 (P2048), same data as Wikipedia infobox; foot: web: statscrew.com"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00162/16134-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/jens-lehmann-7456/premiership-appearances_a16134/",
+    "footHeight": "height: Wikipedia infobox; foot: web: statscrew.com"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Tony Adams": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 191,
+   "heightCm": 190,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Tony_Adams_2017_portrait_%28cropped%29.jpg/330px-Tony_Adams_2017_portrait_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Tony_Adams",
-    "footHeight": "height: Wikidata Q299391 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00126/12516-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/tony-adams-10890/league-appearances-for-arsenal_a12516/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Robert Pires": {
-   "skinTone": "olive",
+   "skinTone": "light",
    "hairColour": "black",
    "hairStyle": "long",
-   "facialHair": "none",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Robert_Pires_2011.jpg/330px-Robert_Pires_2011.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Robert_Pires",
-    "footHeight": "height: Wikidata Q113156 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00175/17410-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/robert-pires-10019/premiership-appearances-for-arsenal_a17410/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "F. Fabregas": {
    "skinTone": "olive",
@@ -5846,11 +6924,11 @@
    "foot": "right",
    "heightCm": 175,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Ian_Wright_at_SXSW_London_June_2025_%28cropped%29.jpg/330px-Ian_Wright_at_SXSW_London_June_2025_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Ian_Wright",
-    "footHeight": "height: Wikidata Q312595 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00193/19154-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/ian-wright-7182/premiership-appearances-for-the-gunners_a19154/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "A. Sánchez": {
    "skinTone": "tan",
@@ -5874,11 +6952,11 @@
    "foot": "right",
    "heightCm": 193,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/David_Seaman.jpg/330px-David_Seaman.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/David_Seaman",
-    "footHeight": "height: Wikidata Q214498 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00181/18005-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/david-seaman-6032/league-appearances_a18005/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Sol Campbell": {
    "skinTone": "deep",
@@ -5888,11 +6966,11 @@
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Sol_Campbell_%2854921202604%29_%28cropped%29.jpg/330px-Sol_Campbell_%2854921202604%29_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Sol_Campbell",
-    "footHeight": "height: Wikidata Q214734 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00203/20196-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/sol-campbell-10435/2006-uefa-champions-league-final_a20196/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "K. Touré": {
    "skinTone": "deep",
@@ -5910,17 +6988,17 @@
   },
   "Marc Overmars": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "dark-brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "both",
    "heightCm": 173,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/2/20/Marc_Overmars.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Marc_Overmars",
-    "footHeight": "height: Wikidata Q219248 (P2048), same data as Wikipedia infobox; foot: Wikipedia page text"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00121/12022-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/marc-overmars-8501/premiership-appearances_a12022/",
+    "footHeight": "height: Wikipedia infobox; foot: Wikipedia page text"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "F. Ljungberg": {
    "skinTone": "fair",
@@ -5965,18 +7043,18 @@
    "confidence": "high"
   },
   "W. Gallas": {
-   "skinTone": "brown",
+   "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "stubble",
    "foot": "right",
    "heightCm": 181,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/William_Gallas_2018_%282%29.jpg/330px-William_Gallas_2018_%282%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/William_Gallas",
-    "footHeight": "height: Wikidata Q1937 (P2048), same data as Wikipedia infobox; foot: web: statscrew.com"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00266/26479-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal-fc/william-gallas-11137/uefa-champions-league-seasons-3-2006-07-2009-10_a26479/",
+    "footHeight": "height: Wikipedia infobox; foot: web: statscrew.com"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Gilberto Silva": {
    "skinTone": "olive",
@@ -6082,15 +7160,15 @@
    "skinTone": "fair",
    "hairColour": "light-brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 163,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Ryan_Fraser",
-    "footHeight": "height: Wikidata Q44527 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00379/37799-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/ryan-fraser-14609/league-appearances_a37799/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "M. Gradel": {
    "skinTone": "deep",
@@ -6108,31 +7186,31 @@
   },
   "S. Cook": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Steve_Cook_15032025_%282%29.jpg/330px-Steve_Cook_15032025_%282%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Steve_Cook",
-    "footHeight": "height: Wikidata Q7612264 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00379/37798-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/steve-cook-13531/league-appearances_a37798/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "I. Zabarnyi": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
-   "hairStyle": "short",
+   "hairColour": "brown",
+   "hairStyle": "quiff",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 189,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00452/45093-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/illia-zabarnyi-17749/league-appearances_a45093/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "D. Huijsen": {
    "skinTone": "fair",
@@ -6182,13 +7260,13 @@
    "hairStyle": "short",
    "facialHair": "stubble",
    "foot": "right",
-   "heightCm": 191,
+   "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Simon_Francis_2015.jpg/330px-Simon_Francis_2015.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Simon_Francis_%28footballer%29",
-    "footHeight": "height: Wikidata Q7518777 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00401/40009-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/simon-francis-13675/league-appearances_a40009/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "A. Boruc": {
    "skinTone": "fair",
@@ -6206,31 +7284,31 @@
   },
   "H. Arter": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
    "foot": "left",
    "heightCm": 176,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Harry_Arter",
-    "footHeight": "height: Wikidata Q10413488 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00343/34225-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/harry-arter-13532/league-appearances_a34225/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "A. Surman": {
    "skinTone": "fair",
    "hairColour": "dark-brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "beard",
    "foot": "left",
    "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Andrew_Surman_2015.jpg/330px-Andrew_Surman_2015.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Andrew_Surman",
-    "footHeight": "height: Wikidata Q507852 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00354/35274-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/andrew-surman-4945/league-appearances_a35274/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "J. Stanislas": {
    "skinTone": "brown",
@@ -6240,11 +7318,11 @@
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Junior_Stanislas",
-    "footHeight": "height: Wikidata Q1093695 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00350/34877-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/bournemouth/junior-stanislas-7930/league-appearances_a34877/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "D. Gosling": {
    "skinTone": "fair",
@@ -6418,15 +7496,15 @@
   },
   "Fernando Torres": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "blonde",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 186,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/57/Fernando_Torres_2017.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Fernando_Torres",
-    "footHeight": "height: Wikidata Q42731 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00262/26055-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/fernando-torres-6521/uefa-champions-league-2009-10-2008-09-2007-08_a26055/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -6461,16 +7539,16 @@
   "Fabinho": {
    "skinTone": "tan",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "bald",
+   "facialHair": "goatee",
    "foot": "right",
-   "heightCm": 180,
+   "heightCm": 188,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Fabinho_%28footballer%2C_born_1994%29",
-    "footHeight": "height: Wikidata Q16230110 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00389/38805-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/liverpool-fc/fabinho-14109/premier-league-appearances_a38805/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Robbie Fowler": {
    "skinTone": "fair",
@@ -6503,16 +7581,16 @@
   "Pepe Reina": {
    "skinTone": "light",
    "hairColour": "dark-brown",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "stubble",
    "foot": "right",
-   "heightCm": 183,
+   "heightCm": 188,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Pepe_Reina_2017.jpg/330px-Pepe_Reina_2017.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Pepe_Reina",
-    "footHeight": "height: Wikidata Q163666 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00265/26427-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/pepe-reina-7848/premiership-appearances_a26427/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "X. Alonso": {
    "skinTone": "fair",
@@ -6531,41 +7609,41 @@
   "J. Mascherano": {
    "skinTone": "light",
    "hairColour": "dark-brown",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "stubble",
    "foot": "right",
    "heightCm": 174,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Javier_Mascherano_NE_Revolution_Inter_Miami_7.9.25-040_%28cropped%29.jpg/330px-Javier_Mascherano_NE_Revolution_Inter_Miami_7.9.25-040_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Javier_Mascherano",
-    "footHeight": "height: Wikidata Q161571 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00262/26052-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/javier-mascherano-7408/uefa-champions-league-seasons-3-2009-10-to-2007-08_a26052/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Steve McManaman": {
    "skinTone": "fair",
    "hairColour": "light-brown",
-   "hairStyle": "short",
+   "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/1_steve_mcmanaman_2017_%28cropped%29.jpg/330px-1_steve_mcmanaman_2017_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Steve_McManaman",
-    "footHeight": "height: Wikidata Q294501 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00167/16620-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/steve-mcmanaman-10597/premiership-appearances_a16620/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "J. Matip": {
-   "skinTone": "olive",
+   "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "short",
    "facialHair": "goatee",
    "foot": "right",
    "heightCm": 195,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2092_by_Stepro_%28cropped%29.jpg/330px-2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2092_by_Stepro_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Jo%C3%ABl_Matip",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00360/35932-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/liverpool-fc/joel-matip-7595/premiership-appearances_a35932/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -6678,53 +7756,53 @@
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Mark_Viduka_2005_WCQ.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Mark_Viduka",
-    "footHeight": "height: Wikidata Q239513 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00189/18771-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/leeds-united-fc/mark-viduka-8678/league-appearances_a18771/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Nigel Martyn": {
    "skinTone": "fair",
-   "hairColour": "blonde",
+   "hairColour": "dark-brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Nigel_Martyn",
-    "footHeight": "height: Wikidata Q291022 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00165/16416-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/leeds-united-fc/nigel-martyn-9278/league-appearances_a16416/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Lucas Radebe": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "bald",
+   "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 186,
+   "heightCm": 180,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Lucas_Radebe",
-    "footHeight": "height: Wikidata Q349473 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00177/17557-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/leeds-united-fc/lucas-radebe-8366/league-appearances-for-leeds-united_a17557/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Tony Yeboah": {
-   "skinTone": "brown",
+   "skinTone": "deep",
    "hairColour": "black",
    "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 179,
+   "heightCm": 180,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Tony_Yeboah",
-    "footHeight": "height: Wikidata Q379603 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00193/19199-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/leeds-united-fc/tony-yeboah-10944/league-appearances_a19199/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Olivier Dacourt": {
    "skinTone": "brown",
@@ -6776,11 +7854,11 @@
    "foot": "right",
    "heightCm": 172,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00160/15866-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/leeds-united/garry-1974-kelly-6701/league-appearances_a15866/",
     "footHeight": "height: Wikidata Q455972 (P2048); foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "David Batty": {
    "skinTone": "fair",
@@ -6811,16 +7889,16 @@
    "confidence": "high"
   },
   "K. Phillips": {
-   "skinTone": "fair",
-   "hairColour": "dyed-blonde",
-   "hairStyle": "mohawk",
-   "facialHair": "none",
+   "skinTone": "tan",
+   "hairColour": "light-brown",
+   "hairStyle": "bun-or-ponytail",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/5/5d/2022_FIFA_World_Cup_England_6%E2%80%932_Iran_-_%2833%29_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kalvin_Phillips",
-    "footHeight": "height: Wikidata Q20641319 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00370/36922-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/leeds-united/kalvin-phillips-14297/league-appearances_a36922/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -6910,31 +7988,31 @@
   },
   "R. Koch": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
-   "hairStyle": "short",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
    "facialHair": "stubble",
    "foot": "right",
-   "heightCm": 190,
+   "heightCm": 192,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Robin_Koch",
-    "footHeight": "height: Wikidata Q27077869 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00426/42503-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/leeds-united/robin-koch-16586/league-appearances_a42503/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "J. Harrison": {
-   "skinTone": "fair",
-   "hairColour": "light-brown",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "skinTone": "light",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
    "foot": "left",
    "heightCm": 175,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00390/38884-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/leeds-united/jack-harrison-15021/league-appearances_a38884/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "L. Cooper": {
    "skinTone": "fair",
@@ -6997,16 +8075,16 @@
   "M. Sakho": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "mohawk",
    "facialHair": "none",
    "foot": "left",
    "heightCm": 187,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Mamadou_Sakho_2014.jpg/330px-Mamadou_Sakho_2014.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Mamadou_Sakho",
-    "footHeight": "height: Wikidata Q312183 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00381/37992-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/crystal-palace/mamadou-sakho-13095/premier-league-appearances_a37992/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "C. Benteke": {
    "skinTone": "deep",
@@ -7024,17 +8102,17 @@
   },
   "Guaita": {
    "skinTone": "light",
-   "hairColour": "dark-brown",
+   "hairColour": "light-brown",
    "hairStyle": "short",
-   "facialHair": "beard",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 190,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00429/42849-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/crystal-palace/vicente-guaita-11033/league-appearances_a42849/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "L. Milivojević": {
    "skinTone": "fair",
@@ -7100,11 +8178,11 @@
    "foot": "right",
    "heightCm": 175,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Attilio_Lombardo.JPG/330px-Attilio_Lombardo.JPG",
-    "photoPage": "https://en.wikipedia.org/wiki/Attilio_Lombardo",
-    "footHeight": "height: Wikidata Q758145 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00163/16222-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/crystal-palace/attilio-lombardo-5112/league-appearances_a16222/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "G. Cahill": {
    "skinTone": "fair",
@@ -7220,15 +8298,15 @@
   },
   "M. Jedinák": {
    "skinTone": "light",
-   "hairColour": "dark-brown",
+   "hairColour": "black",
    "hairStyle": "curly-short",
-   "facialHair": "none",
+   "facialHair": "beard",
    "foot": "right",
-   "heightCm": 191,
+   "heightCm": 189,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Mile_Jedinak_Antalyaspor.JPG/330px-Mile_Jedinak_Antalyaspor.JPG",
-    "photoPage": "https://en.wikipedia.org/wiki/Mile_Jedinak",
-    "footHeight": "height: Wikidata Q321330 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00302/30119-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/crystal-palace-fc/mile-jedinak-9059/league-appearances_a30119/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -7296,11 +8374,11 @@
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": 179,
+   "heightCm": 185,
    "source": {
     "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Ivan_Toney_England_v_Ghana_23_June_2026-051.jpg/330px-Ivan_Toney_England_v_Ghana_23_June_2026-051.jpg",
     "photoPage": "https://en.wikipedia.org/wiki/Ivan_Toney",
-    "footHeight": "height: Wikidata Q16239819 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "footHeight": "height: fotmob.com and football game data set (checked 25 Dec 2026); foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -7392,13 +8470,13 @@
    "skinTone": "light",
    "hairColour": "dark-brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "beard",
    "foot": "left",
    "heightCm": 180,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Jos%C3%A9_Ignacio_Peleteiro_Ramallo.jpg/330px-Jos%C3%A9_Ignacio_Peleteiro_Ramallo.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Jota_%28footballer%2C_born_1991%29",
-    "footHeight": "height: Wikidata Q3391399 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00398/39685-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/aston-villa/jota-14537/league-appearances_a39685/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "medium"
   },
@@ -7410,67 +8488,67 @@
    "foot": "right",
    "heightCm": 175,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/1_reiss_nelson_arsenal_2025.jpg/330px-1_reiss_nelson_arsenal_2025.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Reiss_Nelson",
-    "footHeight": "height: Wikidata Q35039261 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00381/38027-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/arsenal/reiss-nelson-14437/premier-league-appearances_a38027/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "H. Dalsgaard": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "dark-brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 192,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Henrik_Dalsgaard",
-    "footHeight": "height: Wikidata Q429044 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00416/41515-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/brentford-f-c/henrik-dalsgaard-16185/league-appearances_a41515/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Zanka": {
-   "skinTone": "fair",
-   "hairColour": "light-brown",
+   "skinTone": "brown",
+   "hairColour": "black",
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
    "heightCm": 191,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00424/42261-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/brentford-f-c/mathias-jorgensen-11644/league-appearances_a42261/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "A. Judge": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "beard",
    "foot": "right",
    "heightCm": 169,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Alan_Judge%2C_Brentford_FC%2C_December_2015.jpg/330px-Alan_Judge%2C_Brentford_FC%2C_December_2015.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Alan_Judge_%28Irish_footballer%29",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "L. Vibe": {
    "skinTone": "fair",
-   "hairColour": "blonde",
-   "hairStyle": "short",
+   "hairColour": "light-brown",
+   "hairStyle": "bun-or-ponytail",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 181,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Lasse_Vibe%2C_Dinamarca_x_%C3%81frica_do_Sul_-_Olimp%C3%ADadas_Rio_2016_%28cropped%29.jpg/330px-Lasse_Vibe%2C_Dinamarca_x_%C3%81frica_do_Sul_-_Olimp%C3%ADadas_Rio_2016_%28cropped%29.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Lasse_Vibe",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Y. Barbet": {
    "skinTone": "fair",
@@ -7502,17 +8580,17 @@
   },
   "R. Woods": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "ginger",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 173,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Ryan_Woods%2C_Brentford_FC%2C_December_2015.jpg/330px-Ryan_Woods%2C_Brentford_FC%2C_December_2015.jpg",
+    "photoPage": "https://en.wikipedia.org/wiki/Ryan_Woods_%28footballer%2C_born_1993%29",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "K. Mokotjo": {
    "skinTone": "deep",
@@ -7657,32 +8735,32 @@
    "confidence": "high"
   },
   "D. Cousin": {
-   "skinTone": "deep",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 187,
+   "heightCm": 186,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Daniel_Cousin_Hull_City_v._Aberdeen_1.png/330px-Daniel_Cousin_Hull_City_v._Aberdeen_1.png",
-    "photoPage": "https://en.wikipedia.org/wiki/Daniel_Cousin",
-    "footHeight": "height: Wikidata Q381515 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00139/13761-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/hull-city-fc/daniel-cousin-5776/league-appearances_a13761/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "K. Zayatte": {
-   "skinTone": "deep",
+   "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "beard",
    "foot": "right",
    "heightCm": 187,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Kamil_Zayatte-Zitouni.jpg/330px-Kamil_Zayatte-Zitouni.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kamil_Zayatte",
-    "footHeight": "height: Wikidata Q518309 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00193/19239-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/hull-city-fc/kamil-zayatte-7960/league-appearances_a19239/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "M. Figueroa": {
    "skinTone": "brown",
@@ -7727,18 +8805,18 @@
    "confidence": "high"
   },
   "A. Hernández": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "twists-or-dreads",
    "facialHair": "stubble",
    "foot": "left",
    "heightCm": 185,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Abel_Hern%C3%A1ndez.jpg/330px-Abel_Hern%C3%A1ndez.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Abel_Hern%C3%A1ndez",
-    "footHeight": "height: Wikidata Q318456 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00340/33855-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/hull-city-fc/abel-hernandez-12425/league-appearances_a33855/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "A. McGregor": {
    "skinTone": "fair",
@@ -7840,17 +8918,17 @@
   },
   "I. Ashbee": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ian_Ashbee.jpg/330px-Ian_Ashbee.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Ian_Ashbee",
-    "footHeight": "height: Wikidata Q606743 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00128/12674-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/hull-city-fc/ian-ashbee-7121/league-appearances_a12674/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Dean Windass": {
    "skinTone": "fair",
@@ -8051,18 +9129,18 @@
    "confidence": "high"
   },
   "J. Izquierdo": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "braids",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 171,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00378/37650-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/brighton-hove-albion/jos-heriberto-izquierdo-14076/premier-league-appearances_a37650/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Glenn Murray": {
    "skinTone": "fair",
@@ -8079,18 +9157,18 @@
    "confidence": "high"
   },
   "Igor": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "curly-short",
+   "facialHair": "stubble",
    "foot": "left",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00450/44931-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/brighton-hove-albion/igor-julio-17666/league-appearances_a44931/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "A. Mooy": {
    "skinTone": "fair",
@@ -8214,11 +9292,11 @@
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Neville_Southall",
-    "footHeight": "height: Wikidata Q436650 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00184/18262-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/everton-fc/neville-southall-9230/premiership-appearances_a18262/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "L. Baines": {
    "skinTone": "fair",
@@ -8312,11 +9390,11 @@
    "foot": "right",
    "heightCm": 191,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Tim_Howard_2023.jpg/330px-Tim_Howard_2023.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Tim_Howard",
-    "footHeight": "height: Wikidata Q200785 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00297/29619-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/everton-fc/tim-howard-10812/premiership-appearances_a29619/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Mikel Arteta": {
    "skinTone": "light",
@@ -8531,18 +9609,18 @@
    "confidence": "high"
   },
   "David Ginola": {
-   "skinTone": "fair",
+   "skinTone": "light",
    "hairColour": "dark-brown",
    "hairStyle": "long",
    "facialHair": "none",
    "foot": "both",
    "heightCm": 186,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/David_Ginola_Deauville_2014_2.jpg/330px-David_Ginola_Deauville_2014_2.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/David_Ginola",
-    "footHeight": "height: Wikidata Q42601 (P2048), same data as Wikipedia infobox; foot: web: thesefootballtimes.co"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00116/11476-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/newcastle-united-fc/david-ginola-5958/biography-of-his-football-career-at-newcastle-united_a11476/",
+    "footHeight": "height: Wikipedia infobox; foot: web: thesefootballtimes.co"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Les Ferdinand": {
    "skinTone": "brown",
@@ -8552,11 +9630,11 @@
    "foot": "right",
    "heightCm": 180,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/LesFerdinandMay2015_%28cropped%29.JPG/330px-LesFerdinandMay2015_%28cropped%29.JPG",
-    "photoPage": "https://en.wikipedia.org/wiki/Les_Ferdinand",
-    "footHeight": "height: Wikidata Q311709 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00115/11388-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/newcastle-united-fc/les-ferdinand-8294/biography_a11388/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Shay Given": {
    "skinTone": "fair",
@@ -8594,11 +9672,11 @@
    "foot": "both",
    "heightCm": 173,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Beardsley%2C_Peter.jpg/330px-Beardsley%2C_Peter.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Peter_Beardsley",
-    "footHeight": "height: Wikidata Q344989 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00129/12833-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/newcastle-united-fc/peter-beardsley-9654/football-career-at-st-james-park_a12833/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Andy Cole": {
    "skinTone": "deep",
@@ -8622,11 +9700,11 @@
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00119/11789-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/newcastle-united-fc/robert-lee-10013/biography-part-two-1996-2002_a11789/",
     "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Philippe Albert": {
    "skinTone": "fair",
@@ -8685,18 +9763,18 @@
    "confidence": "high"
   },
   "F. Coloccini": {
-   "skinTone": "light",
-   "hairColour": "black",
-   "hairStyle": "bun-or-ponytail",
+   "skinTone": "olive",
+   "hairColour": "light-brown",
+   "hairStyle": "afro",
    "facialHair": "stubble",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Coloccini_2015.jpg/330px-Coloccini_2015.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Fabricio_Coloccini",
-    "footHeight": "height: Wikidata Q215831 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00272/27053-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/newcastle-united-fc/fabricio-coloccini-6473/premiership-appearances_a27053/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Y. Cabaye": {
    "skinTone": "fair",
@@ -8841,18 +9919,18 @@
    "confidence": "high"
   },
   "Stan Collymore": {
-   "skinTone": "brown",
+   "skinTone": "tan",
    "hairColour": "black",
    "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Stan_Collymore%2C_July_2018-2.jpg/330px-Stan_Collymore%2C_July_2018-2.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Stan_Collymore",
-    "footHeight": "height: Wikidata Q444975 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00113/11226-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/nottingham-forest-fc/stan-collymore-10452/biography-of-stan-s-forest-career_a11226/",
+    "footHeight": "height: Wikidata Q444975 (P2048); foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Pierre van Hooijdonk": {
    "skinTone": "tan",
@@ -8870,17 +9948,17 @@
   },
   "Steve Stone": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 175,
+   "heightCm": 173,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Steve_Stone_22122025_%281%29.jpg/330px-Steve_Stone_22122025_%281%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Steve_Stone_%28footballer%29",
-    "footHeight": "height: Wikidata Q555292 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00124/12286-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/nottingham-forest-fc/steve-stone-10617/short-biography-of-his-forest-career_a12286/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Colin Cooper": {
    "skinTone": "fair",
@@ -9108,17 +10186,17 @@
   },
   "Jota Silva": {
    "skinTone": "light",
-   "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
    "foot": "right",
    "heightCm": 179,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Jota_Silva",
-    "footHeight": "height: Wikidata Q105945662 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00458/45697-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/nottingham-forest/jota-silva-17981/league-appearances_a45697/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "O. Mangala": {
    "skinTone": "deep",
@@ -9138,17 +10216,17 @@
  "Ipswich Past": {
   "Marcus Stewart": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "stubble",
    "foot": "right",
-   "heightCm": 177,
+   "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Marcus_Stewart_30-04-2016_1.jpg/330px-Marcus_Stewart_30-04-2016_1.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Marcus_Stewart",
-    "footHeight": "height: Wikidata Q600732 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00185/18357-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/ipswich-town-fc/marcus-stewart-8566/league-appearances_a18357/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Matt Holland": {
    "skinTone": "fair",
@@ -9242,11 +10320,11 @@
    "foot": "right",
    "heightCm": 173,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/KeironDyerWHU21082010.jpg/330px-KeironDyerWHU21082010.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kieron_Dyer",
-    "footHeight": "height: Wikidata Q299455 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00115/11370-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/ipswich-town-fc/kieron-dyer-8126/biography-of-ipswich-career_a11370/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Jamie Clapham": {
    "skinTone": "fair",
@@ -9410,11 +10488,11 @@
    "foot": "left",
    "heightCm": 168,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Conor_Chaplin_040524.jpg/330px-Conor_Chaplin_040524.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Conor_Chaplin",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00442/44089-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/ipswich-town-fc/conor-chaplin-16145/league-appearances_a44089/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "A. Tuanzebe": {
    "skinTone": "deep",
@@ -9478,15 +10556,15 @@
    "skinTone": "light",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "stubble",
+   "facialHair": "beard",
    "foot": "left",
    "heightCm": 170,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/David_Silva_2017.jpg/330px-David_Silva_2017.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/David_Silva",
-    "footHeight": "height: Wikidata Q161069 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00361/36040-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/manchester-city-fc/david-silva-6035/premier-league-appearances-part-2_a36040/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "S. Agüero": {
    "skinTone": "tan",
@@ -9573,30 +10651,30 @@
    "confidence": "high"
   },
   "Fernandinho": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 179,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00423/42214-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/manchester-city/fernandinho-6502/2021-2022-champions-league_a42214/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "V. Kompany": {
-   "skinTone": "tan",
+   "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": 193,
+   "heightCm": 192,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_Kompany_Bayern_Munich_%28cropped%29.jpg/330px-Vincent_Kompany_Bayern_Munich_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Vincent_Kompany",
-    "footHeight": "height: Wikidata Q201381 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00392/39129-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-city-fc/vincent-kompany-11053/2018-19-champions-league_a39129/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -9657,16 +10735,16 @@
    "confidence": "high"
   },
   "K. Walker": {
-   "skinTone": "light",
+   "skinTone": "tan",
    "hairColour": "black",
    "hairStyle": "short",
    "facialHair": "beard",
    "foot": "right",
-   "heightCm": 178,
+   "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Kyle_Walker.jpg/330px-Kyle_Walker.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kyle_Walker",
-    "footHeight": "height: Wikidata Q59108 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00374/37310-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-city/kyle-walker-8173/premier-league-appearances_a37310/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -9701,16 +10779,16 @@
   "İ. Gündoğan": {
    "skinTone": "light",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "stubble",
+   "hairStyle": "quiff",
+   "facialHair": "beard",
    "foot": "right",
    "heightCm": 180,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00374/37341-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/manchester-city/ilkay-gundogan-12234/2017-18-champions-league_a37341/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "J. Hart": {
    "skinTone": "fair",
@@ -9788,15 +10866,15 @@
    "skinTone": "fair",
    "hairColour": "dark-brown",
    "hairStyle": "short",
-   "facialHair": "beard",
+   "facialHair": "none",
    "foot": "left",
-   "heightCm": 185,
+   "heightCm": 186,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/2022_FIFA_World_Cup_United_States_1%E2%80%931_Wales_-_%2832%29_%28cropped%29.jpg/330px-2022_FIFA_World_Cup_United_States_1%E2%80%931_Wales_-_%2832%29_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Gareth_Bale",
-    "footHeight": "height: Wikidata Q184586 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00297/29576-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur/gareth-bale-6663/premiership-appearances_a29576/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "H. Lloris": {
    "skinTone": "light",
@@ -9834,11 +10912,11 @@
    "foot": "right",
    "heightCm": 181,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/J%C3%BCrgen_Klinsmann_14021113000678638425063004371092_64131.jpg/330px-J%C3%BCrgen_Klinsmann_14021113000678638425063004371092_64131.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/J%C3%BCrgen_Klinsmann",
-    "footHeight": "height: Wikidata Q57079 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00161/15983-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/tottenham-hotspur/jurgen-klinsmann-7934/biography-of-tottenham-career_a15983/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "J. Vertonghen": {
    "skinTone": "fair",
@@ -9897,18 +10975,18 @@
    "confidence": "high"
   },
   "L. King": {
-   "skinTone": "brown",
+   "skinTone": "deep",
    "hairColour": "black",
    "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Ledley_King",
-    "footHeight": "height: Wikidata Q207401 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00161/15951-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/tottenham-hotspur-fc/ledley-king-8212/league-appearances-for-spurs_a15951/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "R. van der Vaart": {
    "skinTone": "fair",
@@ -9956,15 +11034,15 @@
    "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "beard",
    "foot": "left",
    "heightCm": 185,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00308/30681-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/tottenham-hotspur/mousa-dembele-9134/premiership-appearances_a30681/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "A. Lennon": {
    "skinTone": "tan",
@@ -10051,15 +11129,15 @@
    "confidence": "high"
   },
   "B. Assou-Ekotto": {
-   "skinTone": "olive",
+   "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "afro",
-   "facialHair": "beard",
+   "facialHair": "stubble",
    "foot": "left",
    "heightCm": 178,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Assou-ekotto_tottenham-arsenal.jpg/330px-Assou-ekotto_tottenham-arsenal.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Beno%C3%AEt_Assou-Ekotto",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00297/29575-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/tottenham-hotspur-fc/benoit-assou-ekotto-5185/premiership-appearances_a29575/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -10070,15 +11148,15 @@
    "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "goatee",
+   "facialHair": "none",
    "foot": "right",
-   "heightCm": 184,
+   "heightCm": 185,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/0/06/McGrath%2C_Paul.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Paul_McGrath_%28footballer%29",
-    "footHeight": "height: Wikidata Q380200 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00167/16571-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/aston-villa-fc/paul-mcgrath-9572/league-appearances-for-villa_a16571/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Dwight Yorke": {
    "skinTone": "brown",
@@ -10110,17 +11188,17 @@
   },
   "Gareth Southgate": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
+   "hairColour": "brown",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Southgate_2023.jpg/330px-Southgate_2023.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Gareth_Southgate",
-    "footHeight": "height: Wikidata Q316681 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00184/18266-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/aston-villa-fc/gareth-southgate-6670/premiership-appearances_a18266/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "G. Barry": {
    "skinTone": "fair",
@@ -10182,29 +11260,29 @@
    "skinTone": "brown",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "goatee",
    "foot": "right",
-   "heightCm": 193,
+   "heightCm": 195,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/John_Carew",
-    "footHeight": "height: Wikidata Q192986 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00263/26177-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/aston-villa-fc/john-carew-7625/premiership-appearances_a26177/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "B. Friedel": {
    "skinTone": "fair",
    "hairColour": "dark-brown",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 188,
+   "heightCm": 193,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Brad_Friedel_entrance_Brighton_v_Spurs_Amex_Opening_30711.jpg/330px-Brad_Friedel_entrance_Brighton_v_Spurs_Amex_Opening_30711.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Brad_Friedel",
-    "footHeight": "height: Wikidata Q241378 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00280/27865-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/aston-villa-fc/brad-friedel-5300/premiership-appearances_a27865/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Ugo Ehiogu": {
    "skinTone": "deep",
@@ -10421,28 +11499,28 @@
   "N. Kanté": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 171,
+   "heightCm": 168,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/N%27Golo_Kante_France_v_Senegal_16_June_2026-397.jpg/330px-N%27Golo_Kante_France_v_Senegal_16_June_2026-397.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/N%27Golo_Kant%C3%A9",
-    "footHeight": "height: Wikidata Q16665941 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00360/35925-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/n-golo-kante-13590/premier-league-appearances_a35925/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
   "D. Drogba": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "beard",
+   "hairStyle": "braids",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 189,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Didier_Drogba_%282019%29_%28cropped2%29.jpg/330px-Didier_Drogba_%282019%29_%28cropped2%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Didier_Drogba",
-    "footHeight": "height: Wikidata Q48892 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00143/14186-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/didier-drogba-6152/premiership-appearances-part-1_a14186/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -10491,14 +11569,14 @@
   "M. Essien": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 177,
+   "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Chelsea_Legends_1_Inter_Forever_4_%2828453496098%29_%28cropped%29.jpg/330px-Chelsea_Legends_1_Inter_Forever_4_%2828453496098%29_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Michael_Essien",
-    "footHeight": "height: Wikidata Q969520 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00212/21109-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/michael-essien-8913/uefa-champions-league-seasons-2007-08-to-2005-06_a21109/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
   },
@@ -10510,11 +11588,11 @@
    "foot": "left",
    "heightCm": 180,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/2019147183036_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_0196_-_B70I8495_%28cropped%29.jpg/330px-2019147183036_2019-05-27_Fussball_1.FC_Kaiserslautern_vs_FC_Bayern_M%C3%BCnchen_-_Sven_-_1D_X_MK_II_-_0196_-_B70I8495_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Arjen_Robben",
-    "footHeight": "height: Wikidata Q43913 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00241/24018-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/chelsea-fc/arjen-robben-5070/uefa-champions-league-2004-05_a24018/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Gianfranco Zola": {
    "skinTone": "light",
@@ -10524,11 +11602,11 @@
    "foot": "right",
    "heightCm": 168,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Gianfrancobigcoa.jpg/330px-Gianfrancobigcoa.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Gianfranco_Zola",
-    "footHeight": "height: Wikidata Q9354 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00126/12495-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/chelsea-fc/gianfranco-zola-6835/biography-of-his-football-career-at-chelsea_a12495/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Marcel Desailly": {
    "skinTone": "deep",
@@ -10602,17 +11680,17 @@
   },
   "Azpilicueta": {
    "skinTone": "light",
-   "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "beard",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00423/42197-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/chelsea-fc/cesar-azpilicueta-11751/2021-2022-champions-league_a42197/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Ricardo Carvalho": {
    "skinTone": "light",
@@ -10631,16 +11709,16 @@
   "Alex": {
    "skinTone": "tan",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 173,
+   "heightCm": 188,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Alex_%28footballer%2C_born_1983%29",
-    "footHeight": "height: Wikidata Q210119 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00127/12559-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/chelsea-fc/alex-ridrigo-dias-da-costa-4788/premiership-appearances_a12559/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Willian": {
    "skinTone": "olive",
@@ -10702,31 +11780,31 @@
   },
   "Palhinha": {
    "skinTone": "light",
-   "hairColour": "black",
-   "hairStyle": "short",
+   "hairColour": "dark-brown",
+   "hairStyle": "quiff",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 190,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00434/43310-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/fulham-fc/joao-palhinha-16958/league-appearances_a43310/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "B. Hangeland": {
    "skinTone": "fair",
    "hairColour": "blonde",
-   "hairStyle": "short",
-   "facialHair": "none",
+   "hairStyle": "buzz",
+   "facialHair": "stubble",
    "foot": "right",
-   "heightCm": 199,
+   "heightCm": 195,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Norway_Italy_-_June_2025_A_04_%28cropped%29.jpg/330px-Norway_Italy_-_June_2025_A_04_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Brede_Hangeland",
-    "footHeight": "height: Wikidata Q310705 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00273/27232-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/fulham-fc/brede-hangeland-5317/premiership-appearances_a27232/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "C. Dempsey": {
    "skinTone": "fair",
@@ -10745,16 +11823,16 @@
   "Louis Saha": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "beard",
+   "hairStyle": "twists-or-dreads",
+   "facialHair": "none",
    "foot": "both",
    "heightCm": 185,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Louis_Saha_-_53821556907_%28cropped%29.jpg/330px-Louis_Saha_-_53821556907_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Louis_Saha",
-    "footHeight": "height: Wikidata Q484968 (P2048), same data as Wikipedia infobox; foot: web: skysports.com, fotmob.com"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00180/17902-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/fulham-fc/louis-saha-8350/premiership-appearances_a17902/",
+    "footHeight": "height: Wikipedia infobox; foot: web: skysports.com, fotmob.com"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Steed Malbranque": {
    "skinTone": "fair",
@@ -10801,14 +11879,14 @@
   "J. Bullard": {
    "skinTone": "fair",
    "hairColour": "light-brown",
-   "hairStyle": "short",
+   "hairStyle": "curly-short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Jimmy_Bullard_-_Ipswich.jpg/330px-Jimmy_Bullard_-_Ipswich.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Jimmy_Bullard",
-    "footHeight": "height: Wikidata Q382052 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00134/13261-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/fulham-fc/jimmy-bullard-7525/premiership-appearances_a13261/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
    "confidence": "high"
   },
@@ -10871,30 +11949,30 @@
   "L. Boa Morte": {
    "skinTone": "deep",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "none",
    "foot": "left",
    "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Lu%C3%ADs_Boa_Morte_crop.jpg/330px-Lu%C3%ADs_Boa_Morte_crop.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Lu%C3%ADs_Boa_Morte",
-    "footHeight": "height: Wikidata Q316512 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00131/13032-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/fulham-fc/luis-boa-morte-x-8388/premiership-appearances-for-fulham_a13032/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "B. Zamora": {
-   "skinTone": "light",
-   "hairColour": "dark-brown",
+   "skinTone": "tan",
+   "hairColour": "black",
    "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "left",
-   "heightCm": 185,
+   "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Bobby_Zamora_14092024_%281%29.jpg/330px-Bobby_Zamora_14092024_%281%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Bobby_Zamora",
-    "footHeight": "height: Wikidata Q152286 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00283/28245-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/fulham-fc/bobby-zamora-5278/premiership-appearances_a28245/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "A. Mitrović": {
    "skinTone": "light",
@@ -10998,17 +12076,17 @@
  "Sunderland Past": {
   "Kevin Phillips": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
-   "hairStyle": "short",
+   "hairColour": "dark-brown",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 170,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Kevin_Phillips_2014.jpg/330px-Kevin_Phillips_2014.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Kevin_Phillips_%28English_footballer%29",
-    "footHeight": "height: Wikidata Q256875 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00175/17388-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/sunderland-fc/kevin-phillips-8098/league-appearances_a17388/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Niall Quinn": {
    "skinTone": "fair",
@@ -11030,13 +12108,13 @@
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
-   "heightCm": 193,
+   "heightCm": 196,
    "source": {
-    "photo": "https://upload.wikimedia.org/wikipedia/commons/e/e8/S%C3%B8rensen%2C_Thomas.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Thomas_S%C3%B8rensen",
-    "footHeight": "height: Wikidata Q211120 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00183/18247-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/sunderland-fc/thomas-sorensen-10796/part-2-2001-02-202-03_a18247/",
+    "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "C. Gordon": {
    "skinTone": "fair",
@@ -11182,15 +12260,15 @@
    "skinTone": "deep",
    "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "goatee",
    "foot": "right",
-   "heightCm": 177,
+   "heightCm": 184,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/John_Mensah",
-    "footHeight": "height: Wikidata Q310730 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00263/26231-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/sunderland-fc/john-mensah-7684/league-appearances_a26231/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Gavin McCann": {
    "skinTone": "fair",
@@ -11342,11 +12420,11 @@
    "foot": "right",
    "heightCm": 192,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00375/37430-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/manchester-united/david-de-gea-5944/premier-league-appearances_a37430/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Cristiano Ronaldo": {
    "skinTone": "light",
@@ -11363,18 +12441,18 @@
    "confidence": "high"
   },
   "Eric Cantona": {
-   "skinTone": "fair",
+   "skinTone": "light",
    "hairColour": "dark-brown",
-   "hairStyle": "short",
-   "facialHair": "beard",
+   "hairStyle": "buzz",
+   "facialHair": "stubble",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Eric_Cantona_Cannes_2009.jpg/330px-Eric_Cantona_Cannes_2009.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Eric_Cantona",
-    "footHeight": "height: Wikidata Q170328 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00135/13414-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/manchester-united-fc/eric-cantona-6399/league-appearances-for-man-utd_a13414/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Roy Keane": {
    "skinTone": "fair",
@@ -11420,15 +12498,15 @@
   },
   "David Beckham": {
    "skinTone": "fair",
-   "hairColour": "light-brown",
+   "hairColour": "blonde",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 183,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/David_Beckham_UNICEF_%28cropped2%29.jpg/330px-David_Beckham_UNICEF_%28cropped2%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/David_Beckham",
-    "footHeight": "height: Wikidata Q10520 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00129/12849-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/manchester-united-fc/david-beckham-5926/premiership-appearances_a12849/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
    "confidence": "high"
   },
@@ -11619,44 +12697,44 @@
   "Gary McAllister": {
    "skinTone": "fair",
    "hairColour": "dark-brown",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 185,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Gary_McAllister_in_Singapore%2C_2023.jpg/330px-Gary_McAllister_in_Singapore%2C_2023.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Gary_McAllister",
-    "footHeight": "height: Wikidata Q353678 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00166/16460-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/coventry-city-fc/gary-mcallister-6705/league-appearances_a16460/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Dion Dublin": {
    "skinTone": "brown",
    "hairColour": "black",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 188,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Dion_hillsborough_2008_05_04_%28cropped%29.jpg/330px-Dion_hillsborough_2008_05_04_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Dion_Dublin",
-    "footHeight": "height: Wikidata Q531093 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00143/14199-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/coventry-city/dion-dublin-6196/league-appearances_a14199/",
+    "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Mustapha Hadji": {
-   "skinTone": "light",
-   "hairColour": "black",
-   "hairStyle": "short",
-   "facialHair": "stubble",
+   "skinTone": "olive",
+   "hairColour": "dark-brown",
+   "hairStyle": "long",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 182,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Mustapha_Hadji.jpg/330px-Mustapha_Hadji.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Mustapha_Hadji",
-    "footHeight": "height: Wikidata Q311344 (P2048), same data as Wikipedia infobox; foot: general football knowledge, not checked"
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00151/15022-product.jpg",
+    "photoPage": "https://www.sporting-heroes.net/football/coventry-city/mustapha-hadji-9153/league-appearances_a15022/",
+    "footHeight": "height: Wikidata Q311344 (P2048); foot: general football knowledge, not checked"
    },
-   "confidence": "medium"
+   "confidence": "high"
   },
   "Peter Ndlovu": {
    "skinTone": "deep",
@@ -11680,11 +12758,11 @@
    "foot": "right",
    "heightCm": 193,
    "source": {
-    "photo": null,
-    "photoPage": "https://en.wikipedia.org/wiki/Steve_Ogrizovic",
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00172/17080-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/coventry-city-fc/steve-ogrizovic-10603/league-appearances_a17080/",
     "footHeight": "height: Wikipedia infobox; foot: general football knowledge, not checked"
    },
-   "confidence": "low"
+   "confidence": "high"
   },
   "Roland Nilsson": {
    "skinTone": "fair",
@@ -11912,17 +12990,17 @@
   },
   "M. Doyle": {
    "skinTone": "fair",
-   "hairColour": "dark-brown",
-   "hairStyle": "short",
+   "hairColour": "brown",
+   "hairStyle": "buzz",
    "facialHair": "none",
    "foot": "left",
    "heightCm": 178,
    "source": {
-    "photo": null,
-    "photoPage": null,
+    "photo": "https://www.sporting-heroes.net/content/thumbnails/00143/14172-product.jpg",
+    "photoPage": "http://www.sporting-heroes.net/football/coventry-city-fc/michael-doyle-8909/league-appearances-for-the-sky-blues_a14172/",
     "footHeight": "height: Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
-   "confidence": "low"
+   "confidence": "high"
   }
  }
 }

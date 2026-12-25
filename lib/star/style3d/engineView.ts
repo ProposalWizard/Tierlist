@@ -25,7 +25,7 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
-import { mssAny, mssFlags, mssKickBall } from "./mss/flags";
+import { mssDraws, mssFlags, mssKickBall, mssTestPage } from "./mss/flags";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
 import { setMssHud } from "./mss/hud";
@@ -67,13 +67,17 @@ import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { SMALL_MEN } from "./smallMen";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera } from "./camZoom";
-import { GameDirector, STADIUM_GROUND, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
 import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
 
 /** The small arrows for team-mates off the screen: at most this many, and only for men within this many metres. */
 const EDGE_MAX = 3, EDGE_FAR = 34;
+/** The ball in flight changes speed by more than this (m/s) from one frame to the next: a glove, a post, a body or the net. */
+const KNOCK_MS = 8;
+/** From the match camera down to the ball as the kick screen comes up (s). */
+const KICK_IN_S = 0.3;
 
 export interface EngineView {
   /** Every frame the 2D picture draws (EngineFrameObserver.onFrame). */
@@ -83,6 +87,8 @@ export interface EngineView {
   /** The TV camera's angle, degrees from straight down. */
   setTilt(deg: number): void;
   setVisible(on: boolean): void;
+  /** The top strip of the picture (px) that the score lies over (Match3DLayer `wide`): the camera is set for the glass below it, and the picture runs on behind it. */
+  setTopBar(px: number): void;
   /** Still holds the one shared renderer, its canvas in this view (false: another 3D place took it; rebuild). */
   holdsRenderer(): boolean;
   dispose(): void;
@@ -225,7 +231,7 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
     o.def.real ? import("./real/look").catch(() => null) : Promise.resolve(null),
   ]);
   const SK = SkU.default ?? SkU;
-  if (lookMod && o.def.real) lookMod.preloadRealLook(THREE, o.tod ?? o.def.real);
+  if (lookMod && o.def.real) lookMod.preloadRealLook(THREE, o.tod ?? o.def.real, { play: true });
   if (o.def.real) void import("./real/ball").catch(() => null);
   // the goal frame: real size (SIZE3D.goal) with every camera, set before the stadium is built
   if (o.def.real && SIZE3D.goal !== 1) await import("./real/arena").then((m) => m.setArenaGoalScale(SIZE3D.goal)).catch(() => {});
@@ -456,7 +462,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mssGoalPic = false;
   let mssPrevPhase = "";
   let mssShakeT = 9, mssShakeP = 0.6;
+  let mssVel: { x: number; y: number; z: number } | null = null; // the ball's speed last frame of its flight: a sudden change is a knock
+  /** This phone asks for less movement: no shake. */
+  const calm = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
+  let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
   for (let i = 0; i < GOLD_POOL; i++) {
@@ -1084,8 +1094,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           lift = (clip.endsWith("_high") ? 0.3 : 0.55) * Math.sin(s * Math.PI) * (mssFlags().keeperFx ? 1.5 : 1);
         } else if (mssFlags().keeperFx) {
           // Mini Soccer Star: every dive throws him off the ground, flat out, not only the high ones
+          // (a low one barely: his hands must stay down by the ball)
           const s = Math.max(0, Math.min(1, (a.time - launch) / (land - launch)));
-          lift = 0.28 * Math.sin(s * Math.PI);
+          lift = (k.saveKind === "low" ? 0.07 : 0.28) * Math.sin(s * Math.PI);
         }
         // a new chance: he gets up now (the clip's own get-up), not a slide from lying to standing
         if (!diving && k.saveLunge === 0 && k.saveKind === null) {
@@ -1350,7 +1361,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit.setActive(false);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
-      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, pack: worldPack() }))
+      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, pack: worldPack(), play: true }))
         .then((made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
@@ -1401,7 +1412,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   if (def.real) {
     // the ball's look H dressing, kept across style changes
     const { dressHBall } = await import("./real/ball");
-    hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real" });
+    hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real", air: false });
   }
   /**
    * Settings → Texture pack changed (texturePack.ts): the world (pitch, stadium, sky, light, ball)
@@ -1418,7 +1429,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     hball?.dispose(); hball = null;
     void import("./real/ball").then(({ dressHBall }) => {
       if (!def.real) return;
-      if (!hball) hball = dressHBall(THREE, ball, root, { classic: packNow !== "real" });
+      if (!hball) hball = dressHBall(THREE, ball, root, { classic: packNow !== "real", air: false });
       restyle();
     }).catch(() => {});
   });
@@ -1488,16 +1499,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       for (const m of Array.isArray(raw) ? raw : raw ? [raw] : []) { m.clippingPlanes = [(m as { userData?: { overhead?: boolean } }).userData?.overhead ? arenaClip : seatClip]; m.clipping = true; m.needsUpdate = true; }
     });
   }
+  /** The strip under the score at the top of the picture, px (EngineView.setTopBar). */
+  let topBar = 0;
   const placeCamera = (f: EngineFrame) => {
     const { viewport: vp, facing, tilt, W: W2, H: H2 } = f.cam;
     if (!(W2 > 0 && H2 > 0)) return;
-    // the 3D picture's own box: on a wide screen it is wider than the 2D canvas under it
-    const W = size.w > 1 ? size.w : W2, H = size.h > 1 ? size.h : H2;
+    // the 3D picture's own box: on a wide screen it is wider than the 2D canvas under it, and what lies under the score does not count
+    const W = size.w > 1 ? size.w : W2, H = size.h > 1 ? Math.max(1, size.h - topBar) : H2;
     const fr2 = { viewport: vp, facing, tilt, W: W2, H: H2 };
     const key = `${f.kind}|${facing}|${tilt ? tilt.deg : 0}|${Math.round(W2)}|${Math.round(H2)}`;
     // a full-power drag is a length on the glass that follows from the 2D canvas's own width, whatever the picture's
     const dragPx = SET_PIECE_CAM.dragRoomW * W2, S = W === W2 ? SET_PIECE_CAM : { ...SET_PIECE_CAM, dragRoomW: dragPx / W };
-    const zoom = camZoom();
+    const zoom = f.run ? 0 : camZoom(); // your dribble run has its own view (gameCam.ts RUN_CAM): no zoom, no turning
     let def: Match2DCamera | null = null;
     if (gameCam) {
       // while the build-up plays, the chance's own camera is worked out from where the CHANCE has everybody
@@ -1509,6 +1522,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         foot: f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1,
         lead: lead ? { lock: lead.lock, ball: lead.ball, men: spots(lead.at), keeper: lead.keeper } : null,
         finger: touch.id !== -1 || pinch.on, goal: f.goalSide, cut: camCut,
+        run: f.run ? { line: f.run.line.y, rate: f.run.rate, move: f.figures.find((g) => g.sid === "you")?.skill?.n ?? 0 } : null,
       });
       if (spec) def = camFromSpec(spec, W, H);
     }
@@ -1550,7 +1564,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       orbit.centre += (want - orbit.centre) * Math.min(1, dt / ORBIT.centreS * 3);
       if (Math.abs(orbit.centre - want) < 0.002) orbit.centre = want;
     }
-    const pivot = m2.aimBall ?? (f.ball ? { x: f.ball.x, y: f.ball.y } : null);
+    const pivot = f.run ? null : m2.aimBall ?? (f.ball ? { x: f.ball.x, y: f.ball.y } : null);
     const cTurned = pivot && orbit.deg ? orbitCamera(cKept, pivot, orbit.deg) : cKept;
     const cTilted = pivot && orbit.tilt ? tiltCamera(cTurned, pivot, orbit.tilt, W, H) : cTurned;
     // turned or tilted: framed round our player (match2dCam.ts frameTurned): the ball near the middle with its
@@ -1579,6 +1593,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     camera.aspect = W / H;
     camera.near = Math.max(0.4, Math.min(8, c.minDepth * 0.3));
     camera.far = c.D + 500;
+    // the same picture below the score, running on behind it (kept by every later change of lens this frame)
+    if (topBar > 0) camera.setViewOffset(W, H, 0, -topBar, W, H + topBar);
+    else if (camera.view) camera.clearViewOffset();
     camera.updateProjectionMatrix();
     down3.set(c.ax, 0, c.az);
     camNow = c;
@@ -1623,10 +1640,17 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (!ray.ray.intersectPlane(plane, hit)) return null;
     return { x: hit.x + CX, y: hit.z };
   };
+  /** The 2D match's own box (client px): this picture may be wider than it (Match3DLayer `wide`), and the 2D measures every touch inside it. */
+  const box2d = (): { left: number; top: number } => {
+    const b = o.canvas2d?.parentElement;
+    if (!b) return container.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    return { left: r.left + b.clientLeft, top: r.top + b.clientTop };
+  };
   const to2dClient = (p: { x: number; y: number }): { x: number; y: number } | null => {
     const f = lastFrame;
     if (!f) return null;
-    const v = f.cam.viewport, fc = f.cam.facing, r = container.getBoundingClientRect();
+    const v = f.cam.viewport, fc = f.cam.facing, r = box2d();
     const fx = (p.x - v.x1) / (v.x2 - v.x1), fy = (p.y - v.y1) / (v.y2 - v.y1);
     const sx = fc === "right" ? 1 - fy : fc === "left" ? fy : fx;
     const sy = fc === "right" ? fx : fc === "left" ? 1 - fx : fy;
@@ -2032,21 +2056,26 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   }
   if (gameCam) container.appendChild(edgeSvg);
   const drawEdges = (f: EngineFrame) => {
-    const on = gameCam && !!camNow && !!f.ball && f.phase === "aim" && !f.leadIn && f.kind !== "penalty";
-    edgeSvg.style.opacity = on ? "0.85" : "0";
-    if (!on || !camNow || !f.ball) return;
-    const at = f.grabAt ?? f.ball;
+    const aim = f.phase === "aim" && !f.leadIn && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
+    const at = !gameCam || !camNow ? null : aim ? f.grabAt ?? f.ball : run ? f.figures.find((q) => q.sid === "you") ?? null : null;
+    edgeSvg.style.opacity = at ? "0.85" : "0";
+    if (!at || !camNow) return;
     let n = 0;
-    for (const m of passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
+    for (const m of run ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
       if (n >= EDGE_MAX) break;
       if (Math.hypot(m.x - at.x, m.y - at.y) > EDGE_FAR) continue;
-      const g = edgeMark(camNow, size.w, size.h, m);
+      const g = edgeMark(camNow, size.w, size.h - topBar, m);
       if (!g) continue;
       const el = edgeEls[n++];
       el.style.display = "";
-      el.setAttribute("transform", `translate(${g.X.toFixed(1)} ${g.Y.toFixed(1)}) rotate(${((g.ang * 180) / Math.PI).toFixed(1)})`);
+      el.setAttribute("transform", `translate(${g.X.toFixed(1)} ${(g.Y + topBar).toFixed(1)}) rotate(${((g.ang * 180) / Math.PI).toFixed(1)})`);
       const shirt = f.figures.find((q) => q.sid === m.sid)?.shirt ?? "#ffffff";
-      if (el.getAttribute("fill") !== shirt) el.setAttribute("fill", shirt);
+      if (el.getAttribute("fill") !== shirt) {
+        el.setAttribute("fill", shirt);
+        // a dark shirt's arrow is lost on dark grass: a white edge
+        const v = parseInt(shirt.slice(1, 7), 16), lum = 0.3 * (v >> 16) + 0.59 * ((v >> 8) & 255) + 0.11 * (v & 255);
+        el.setAttribute("stroke", lum < 120 ? "rgba(255,255,255,0.9)" : "rgba(8,15,28,0.75)");
+      }
     }
     for (; n < edgeEls.length; n++) edgeEls[n].style.display = "none";
   };
@@ -2126,6 +2155,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     return null;
   };
+  /** The stands wear the two clubs' colours (until 25 Dec 2026 every crowd was red and white, whoever played). */
+  let worn: { look: RealLook; clubs: NonNullable<EngineFrame["clubs"]> } | null = null;
+  const dressStands = (clubs: NonNullable<EngineFrame["clubs"]>) => {
+    if (!h || (worn?.look === h && worn.clubs === clubs)) return;
+    worn = { look: h, clubs };
+    h.setColours({ home: clubs.home.shirt, home2: clubs.home.trim, away: clubs.away.shirt, away2: clubs.away.trim });
+  };
   return {
     frame(f) {
       frameNo++;
@@ -2138,6 +2174,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = { x: f.ball.x, y: f.ball.y };
       else if (f.phase !== "contact") takerBall = null;
       if (!visible) return;
+      if (f.clubs) dressStands(f.clubs);
       gov.frame(performance.now());
       topUpSpares();
       const cw = container.clientWidth, ch = container.clientHeight;
@@ -2145,7 +2182,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       { const db = renderer.getDrawingBufferSize(outlineRes); setPeople3dOutlineRes(THREE, db.x, db.y); } // the ink line keeps its screen pixels (smallMen.ts)
       lastFrame = f;
       placeCamera(f);
-      // Mini Soccer Star kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
+      // the kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
       // looking down your aim (the screen over it is see-through: ContactBall `see3d`)
       mssKick = false;
       if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } };
@@ -2158,17 +2195,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         mssCamObj.position.set(kb.x - CX - kx * 1.0, 0.85, kb.y - kz * 1.0);
         mssCamObj.up.set(0, 1, 0);
         mssCamObj.lookAt(kb.x - CX + kx * 30, 1.35, kb.y + kz * 30);
-        camera.position.copy(mssCamObj.position);
-        camera.quaternion.copy(mssCamObj.quaternion);
-        camera.fov = 58; camera.near = 0.1; camera.far = 700;
+        // down to it in one quick move, not a cut (you are not drawn meanwhile, so nothing stands in the way)
+        kickIn = calm ? 1 : Math.min(1, kickIn + dt / KICK_IN_S);
+        const kw = kickIn * kickIn * (3 - 2 * kickIn);
+        camera.position.lerp(mssCamObj.position, kw);
+        camera.quaternion.slerp(mssCamObj.quaternion, kw);
+        camera.fov += (58 - camera.fov) * kw; camera.near = 0.1; camera.far = 700;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
         arenaClip.constant = 1e6; seatClip.constant = 1e6;
         lean = 0;
         mssKick = true;
-      }
-      // Mini Soccer Star celebration close-up (./mss/celebCam.ts): after your goal the match camera comes in
-      // on his head along its own line of sight.
+      } else kickIn = 0;
+      // your celebration (./mss/celebCam.ts): the ball in the net first, then the camera comes in on you, level
       if (mssFlags().celebCam) {
         const yb = f.celebrating ? bodies.get("you") : undefined;
         const hb = yb?.p.bones.Head;
@@ -2178,7 +2217,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
         }
         const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
-        if (cp) {
+        if (cp && cp.w > 0) {
           mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
           mssCamObj.up.set(0, 1, 0);
           mssCamObj.lookAt(cp.look[0], cp.look[1], cp.look[2]);
@@ -2203,9 +2242,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         rimLight.target.position.set(tx, 1, tz);
         rimLight.intensity = def.real ? 0.9 : 0.5;
       }
-      // Mini Soccer Star impact: a thump and a short shake as the boot meets the ball (test page only)
-      if (mssFlags().impactFx) {
-        if (mssPrevPhase !== "flight" && f.phase === "flight" && f.ball) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(f.ball.vx, f.ball.vy, f.ball.vz) / 28); kickThump(mssShakeP); }
+      // a small shake as the boot meets the ball, and again when a glove, a post or the net stops it (./mss/impact.ts)
+      if (mssFlags().impactFx && !calm) {
+        const b = f.ball, struck = mssPrevPhase !== "flight" && f.phase === "flight";
+        const knock = b && mssVel && f.phase === "flight" && !struck ? Math.hypot(b.vx - mssVel.x, b.vy - mssVel.y, b.vz - mssVel.z) : 0;
+        if (b && struck) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(b.vx, b.vy, b.vz) / 28); if (mssFlags().thump) kickThump(mssShakeP); }
+        else if (knock > KNOCK_MS) { mssShakeT = 0; mssShakeP = Math.min(1, knock / 40); }
+        mssVel = b && (struck || f.phase === "flight") ? { x: b.vx, y: b.vy, z: b.vz } : null;
         mssShakeT += dt;
         const sh = shakeAmount(mssShakeT, mssShakeP);
         if (sh > 0) { camera.position.x += (Math.random() - 0.5) * sh; camera.position.y += (Math.random() - 0.5) * sh; camera.position.z += (Math.random() - 0.5) * sh; camera.updateMatrixWorld(); }
@@ -2315,14 +2358,15 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         ball.visible = false; ballShadow.visible = false;
         const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
         if (mssKickBall.ball3d) {
-          // the real ball model where the screen's ball sits (bottom centre, 56% of the width), turning slowly
-          const asp = camera.aspect, th = Math.tan((camera.fov * Math.PI) / 360), dd = 1.3;
-          const rpx = 0.28 * asp; // the ball's radius as a share of the screen height
-          const cyN = 2 * (0.1 + rpx) - 1;
-          mssV.set(0, cyN * dd * th, -dd);
+          // the real ball model exactly where the screen's own ball sits (the box a tap is measured on), turning slowly
+          const q = container.getBoundingClientRect(), k = mssKickBall.el?.getBoundingClientRect(), dd = 1.3;
+          const on = !!k && k.width > 0 && q.height > 0, wide = on ? k!.width : 0.56 * size.w;
+          const cx = on ? k!.left + wide / 2 - q.left : size.w / 2, cy = on ? k!.top + wide / 2 - q.top : size.h - 0.1 * size.w - wide / 2;
+          mssV.set((cx / Math.max(1, size.w)) * 2 - 1, 1 - (cy / Math.max(1, size.h)) * 2, 0.5).unproject(camera); // a point under its middle...
+          camera.worldToLocal(mssV); mssV.multiplyScalar(-dd / mssV.z); // ...brought to 1.3 m from the lens
           camera.localToWorld(mssV);
           ball.position.copy(mssV);
-          ball.scale.setScalar((rpx * 2 * dd * th) / BALL_R);
+          ball.scale.setScalar(((wide / Math.max(1, size.h - topBar)) * 2 * dd * Math.tan((camera.fov * Math.PI) / 360)) / BALL_R);
           ball.rotation.y = nowT * 0.5;
           ball.visible = true; ballShadow.visible = false;
         }
@@ -2343,7 +2387,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       placeOrders(f);
       placeGoldTrail(f);
-      if (mssAny() && !mss) mss = createMssFx(THREE, root, camera);
+      if (mssDraws() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
@@ -2369,7 +2413,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         };
         for (const b of list) if (b.p.root.visible) feet(b.p.root.position.x, b.p.root.position.z, 0);
         if (fb0) feet(fb0.x - CX, fb0.y, 0);
-        (window as unknown as { __engineView3dFrame?: unknown }).__engineView3dFrame = { emptyBelow: on ? 1 - low : 1, onScreen: on, offScreen: off, kind: f.kind, phase: f.phase, ballTo2d: fb0 ? to2dClient(fb0) : null, orders: f.orders ?? null, mates: matesOnGlass(f) };
+        (window as unknown as { __engineView3dFrame?: unknown }).__engineView3dFrame = { emptyBelow: on ? 1 - low : 1, onScreen: on, offScreen: off, kind: f.kind, phase: f.phase, ballTo2d: fb0 ? to2dClient(fb0) : null, orders: f.orders ?? null, mates: matesOnGlass(f), aim: f.aim };
       }
       // frame-stepped filming (lib/star/virtualClock.ts) draws only the frames it films
       if ((window as unknown as { __view3dSkipDraw?: boolean }).__view3dSkipDraw) { leanAll(); return; }
@@ -2377,9 +2421,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (h) h.render(scene, camera, { beforeShadows: () => {}, afterShadows: leanAll });
       else { leanAll(); kit?.render(scene, camera); }
       // Mini Soccer Star: tell the test page's overlay where we are; take a picture of the goal moment
-      if (mssAny()) {
+      if (mssTestPage()) {
         setMssHud({ phase: f.phase, kind: f.kind, power: f.aim && f.phase === "aim" ? f.aim.power : 0 });
-        if (mss && mssFlags().goal && mss.goalAge() > 0.9 && !mssGoalPic) {
+        if (mss && mssFlags().goalWord && mss.goalAge() > 0.9 && !mssGoalPic) {
           mssGoalPic = true;
           try { setMssHud({ goalPic: canvas3d.toDataURL("image/jpeg", 0.85) }); } catch { /* a phone that will not hand the picture over */ }
         } else if (!f.goalSide && mssGoalPic) { mssGoalPic = false; setMssHud({ goalPic: null }); }
@@ -2390,7 +2434,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       def = d;
       restyle();
       if (!!d.real !== wasReal) {
-        if (d.real && !hball) void import("./real/ball").then(({ dressHBall }) => { if (def.real && !hball) hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real" }); });
+        if (d.real && !hball) void import("./real/ball").then(({ dressHBall }) => { if (def.real && !hball) hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real", air: false }); });
         if (!d.real && hball) { hball.dispose(); hball = null; }
       }
     },
@@ -2402,6 +2446,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the 2D game is left to finish, so a pull-back in progress still kicks)
       if (on !== visible) { pinch.pts.clear(); pinch.on = false; if (touch.pend || touch.orbit || touch.tilt) endTouch(); }
       visible = on; gov.setPaused("hidden", !on); if (!on) (window as unknown as { __engineView3dBall?: unknown }).__engineView3dBall = null; container.style.pointerEvents = on && o.canvas2d ? "auto" : "none"; canvas3d.style.visibility = on ? "" : "hidden"; svg.style.visibility = edgeSvg.style.visibility = on ? "" : "hidden"; },
+    setTopBar(px) { topBar = Math.max(0, Math.min(px, 0.4 * (size.h || px * 3))); },
     dispose() {
       hToken++;
       offPack();

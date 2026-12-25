@@ -1,0 +1,170 @@
+{
+ "code": "036",
+ "slug": "refscored",
+ "title": "The Referee Scored",
+ "samples": 4,
+ "settings": {
+  "speed": 0.97
+ },
+ "cover": [
+  "THE REF",
+  "SCORED"
+ ],
+ "caption": "put him on penalties #football #referee #footballstories",
+ "lines": [
+  [
+   "l1",
+   "The referee scored. And the goal counted."
+  ],
+  [
+   "l2",
+   "The ball was bouncing around the box, and everybody was swinging at it."
+  ],
+  [
+   "l3",
+   "Then it hit the referee on the leg."
+  ],
+  [
+   "l4",
+   "And it went in."
+  ],
+  [
+   "l5",
+   "In the rules, he was just like a goalpost."
+  ],
+  [
+   "l6",
+   "So he had to give it."
+  ],
+  [
+   "l7",
+   "The players went mad. And he couldn't do anything about it."
+  ],
+  [
+   "l8",
+   "One week later, they changed the rule."
+  ]
+ ],
+ "sounds": [
+  {
+   "f": "10-good-spell",
+   "at": 0,
+   "to": "end",
+   "loop": true,
+   "lufs": -28,
+   "in": 0.3,
+   "out": 0.6,
+   "duck": 4,
+   "from": 0.5
+  },
+  {
+   "f": "crowd_hum",
+   "at": 0,
+   "to": "in",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_hum",
+   "at": "give",
+   "to": "none",
+   "loop": true,
+   "lufs": -31,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.3
+  },
+  {
+   "f": "crowd_hum",
+   "at": "dodge",
+   "to": "end",
+   "loop": true,
+   "lufs": -32,
+   "duck": 4,
+   "in": 0.2,
+   "out": 0.4
+  },
+  {
+   "f": "kick_ball",
+   "at": "shin",
+   "off": 0.38,
+   "lufs": -18,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "shin",
+   "off": 0.98,
+   "lufs": -20,
+   "duck": 1
+  },
+  {
+   "f": "kick_ball",
+   "at": "swing",
+   "off": 0.35,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "swing",
+   "off": 0.95,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "swing",
+   "off": 1.6,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": "leg",
+   "off": 1.08,
+   "lufs": -15,
+   "duck": 0
+  },
+  {
+   "f": "net_ripple",
+   "at": "in",
+   "off": 0.62,
+   "lufs": -19,
+   "duck": 1
+  },
+  {
+   "f": "crowd-groan",
+   "at": "in",
+   "off": 0.8,
+   "to": "in",
+   "lufs": -24,
+   "duck": 4,
+   "out": 0.4
+  },
+  {
+   "f": "post_clang",
+   "at": "equal",
+   "off": 0.55,
+   "peak": -12,
+   "duck": 0
+  },
+  {
+   "f": "crowd-cheer-stadium",
+   "at": "give",
+   "to": "give",
+   "lufs": -27,
+   "duck": 4,
+   "out": 0.3
+  }
+ ],
+ "spell": {},
+ "world": "cast",
+ "size": [
+  648,
+  1152
+ ]
+}

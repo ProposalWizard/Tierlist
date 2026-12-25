@@ -3,6 +3,8 @@ import { FIRST_CHOICES, KINDS, KIND_NAMES, STAGES, STAGE_NAMES, stageIndex, type
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zClock, zDay, zId, zMaybe, zText, zWords, type Ctx } from "./kit";
 import { postViews, versionViews, videoCards } from "./views";
+import { refit } from "./words";
+import { niceWhen } from "../../shared/time";
 
 export const zKind = z.enum(KINDS), zStage = z.enum(STAGES);
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -37,8 +39,31 @@ export function setStage(c: Ctx, v: T.Video, stage: Stage, quiet = false) {
 /** Moves a video forward, never back. */
 export const pushStage = (c: Ctx, v: T.Video, stage: Stage) => { if (stageIndex(stage) > stageIndex(v.stage)) setStage(c, v, stage); };
 
+/**
+ * Once a post with a time is waiting for a yes, booked or going out, the day belongs to that post. Changing only the plan
+ * would look like a move while the post still goes out at its old time, so it is refused and the reason names the post.
+ */
+const ownsDay = (c: Ctx, videoId: string) => c.t.posts.first("videoId=? AND state IN ('draft','approved','sending') AND at IS NOT NULL ORDER BY at", videoId);
+const movesDay = (c: Ctx, p: T.Post, a: { planDate?: string | null; planTime?: string | null }) => (a.planDate !== undefined && a.planDate !== c.day(p.at!)) || (a.planTime !== undefined && a.planTime !== c.clock(p.at!));
+function keepDay(c: Ctx, v: T.Video, a: { planDate?: string | null; planTime?: string | null }) {
+  const p = a.planDate === undefined && a.planTime === undefined ? null : ownsDay(c, v.id); if (!p || !movesDay(c, p, a)) return;
+  throw oops("no", `${label(v)} has a post ${p.state === "draft" ? "waiting for a yes" : "booked"} for ${niceWhen(p.at!, c.tz, c.now).replace(/^(To|Yes)/, (x) => x.toLowerCase())}. Move that post instead.`);
+}
+
 export const card = (c: Ctx, id: string) => videoCards(c, [c.t.videos.get(id)!])[0]!;
 export const label = (v: Pick<T.Video, "code" | "title">) => `${v.code} ${v.title}`;
+
+/** A video by name, for telling a person which ones were left alone. */
+interface Named { id: string; code: string; title: string }
+const named = (v: T.Video): Named => ({ id: v.id, code: v.code, title: v.title });
+/** The first words of a page, line after line, without the marks for headings, ticks and links. */
+const firstWords = (body: string) => body.slice(0, 900).replace(/!?\[([^\]\n]*)\]\([^)\n]*\)/g, "$1").split("\n").map((l) => l.replace(/^\s*(#{1,6}|>|[-*+]( \[[ xX]\])?|\d+[.)])\s+/, "").replace(/[*_~`|]+/g, "").replace(/\s+/g, " ").trim()).filter((l) => /[\p{L}\p{N}]/u.test(l)).join(" · ").slice(0, 180);
+
+/** One line of the notebook: a page, a script or a whiteboard. */
+export interface NotebookRow {
+  id: string; type: "page" | "script" | "board"; title: string; /** Its first words. */ start: string; /** How many things are on a whiteboard. */ things: number;
+  video: Named | null; by: string; via: T.Via; /** Whose chat or bot wrote it: "Mikey's Claude". */ label: string | null; at: number;
+}
 
 const fields = {
   title: zText(200).optional(), kind: zKind.optional(), stage: zStage.optional(), who: z.string().max(60).nullable().optional(),
@@ -65,7 +90,7 @@ export const videoRules = {
   }),
 
   "video.update": action(z.object({ id: zId, ...fields }).strict(), {}, (c, a) => {
-    const v = findVideo(c, a.id), p: Partial<T.Video> = { changedAt: c.now };
+    const v = findVideo(c, a.id), p: Partial<T.Video> = { changedAt: c.now }; keepDay(c, v, a);
     if (a.title !== undefined) p.title = a.title;
     if (a.kind !== undefined && a.kind !== v.kind) {
       if (c.count("SELECT count(*) n FROM published WHERE videoId=?", v.id)) throw oops("no", "This has already been posted, so its format can't change.");
@@ -81,25 +106,39 @@ export const videoRules = {
     if (a.planAccounts !== undefined) p.planAccounts = a.planAccounts;
     if (a.words !== undefined) p.words = a.words;
     c.t.videos.patch(v.id, p); c.touch("videos", "posts");
+    if (a.title !== undefined || a.words !== undefined) refit(c, c.t.videos.get(v.id)!);
     if (a.stage && a.stage !== v.stage) setStage(c, { ...v, ...p }, a.stage);
     return card(c, v.id);
   }),
 
-  /** Change many at once: the table's ticked rows. */
-  "video.many": action(z.object({ ids: z.array(zId).min(1).max(200), set: z.object({ stage: zStage.optional(), who: z.string().max(60).nullable().optional(), hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), planDate: zDay.nullable().optional() }).strict() }).strict(), {}, (c, a) => {
-    for (const id of a.ids) {
+  /** Change many at once: the table's ticked rows. A video whose day belongs to a post keeps that day, and is named in `kept`. */
+  "video.many": action(z.object({ ids: z.array(zId).min(1).max(200), set: z.object({ stage: zStage.optional(), who: z.string().max(60).nullable().optional(), hook: zMaybe(60).optional(), series: zMaybe(80).optional(), audience: zMaybe(60).optional(), planDate: zDay.nullable().optional(), planTime: zClock.nullable().optional() }).strict() }).strict(), {}, (c, a) => {
+    const { stage, planDate, planTime, ...x } = a.set, kept: Named[] = []; let changed = 0;
+    const p: Partial<T.Video> = { ...(x.who !== undefined ? { who: x.who ? c.person(x.who) : null } : {}), ...(x.hook !== undefined ? { hook: useChoice(c, "hook", x.hook) } : {}), ...(x.series !== undefined ? { series: useChoice(c, "series", x.series) } : {}), ...(x.audience !== undefined ? { audience: useChoice(c, "audience", x.audience) } : {}) };
+    for (const id of new Set(a.ids)) {
       const v = c.t.videos.get(id); if (!v) continue;
-      const { stage, who, ...rest } = a.set;
-      c.t.videos.patch(id, { ...rest, ...(rest.hook !== undefined ? { hook: useChoice(c, "hook", rest.hook) } : {}), ...(rest.series !== undefined ? { series: useChoice(c, "series", rest.series) } : {}), ...(who !== undefined ? { who: who ? c.person(who) : null } : {}), changedAt: c.now });
+      const post = planDate !== undefined || planTime !== undefined ? ownsDay(c, id) : null, stays = !!post && movesDay(c, post, a.set); if (stays) kept.push(named(v));
+      if (stays && !stage && !Object.keys(p).length) continue;
+      c.t.videos.patch(id, { ...p, ...(stays ? {} : { planDate, planTime }), changedAt: c.now }); changed++;
       if (stage) setStage(c, v, stage, a.ids.length > 3);
     }
-    c.touch("videos"); return { changed: a.ids.length };
+    c.touch("videos", "posts"); return { changed, kept };
   }),
 
   "video.archive": action(z.object({ id: zId }).strict(), { site: true }, (c, a) => {
     const v = findVideo(c, a.id);
     if (c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending')", v.id)) throw oops("no", "This has a post on its way. Cancel the post first.");
     c.t.videos.patch(v.id, { archivedAt: c.now }); c.touch("videos"); return { ok: true };
+  }),
+  /** Puts many away, or brings them back. One with a post on its way stays where it is, and is named in `kept`. */
+  "video.archiveMany": action(z.object({ ids: z.array(zId).min(1).max(200), on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => {
+    const changed: string[] = [], kept: Named[] = [];
+    for (const id of new Set(a.ids)) {
+      const v = c.t.videos.get(id); if (!v || !!v.archivedAt === a.on) continue;
+      if (a.on && c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending')", id)) { kept.push(named(v)); continue; }
+      c.t.videos.patch(id, { archivedAt: a.on ? c.now : null }); changed.push(id);
+    }
+    c.touch("videos"); return { changed, kept };
   }),
   "video.restore": action(z.object({ id: zId }).strict(), {}, (c, a) => { const v = findVideo(c, a.id); c.t.videos.patch(v.id, { archivedAt: null }); c.touch("videos"); return card(c, v.id); }),
 
@@ -118,6 +157,27 @@ export const videoRules = {
     if (a.to) { w.push("planDate<=?"); v.push(a.to); }
     if (a.q?.trim()) { const q = needle(a.q); w.push(`(${has("title", "code", "note", "series")} OR id IN (SELECT videoId FROM docs WHERE ${has("body")} AND videoId IS NOT NULL))`); v.push(q, q, q, q, q); }
     return videoCards(c, c.t.videos.where(`${w.join(" AND ")} ORDER BY changedAt DESC LIMIT ${a.limit ?? 2000}`, ...v));
+  }),
+
+  /** Which videos have these words in their script or pages. The plan finds titles by itself, as you type; this adds the rest. */
+  "scripts.find": query(["docs"], z.object({ q: z.string().trim().min(1).max(200) }).strict(), (c, a) => c.db.all<{ videoId: string }>(`SELECT DISTINCT videoId FROM docs WHERE videoId IS NOT NULL AND archivedAt IS NULL AND ${has("body")}`, needle(a.q)).map((r) => r.videoId)),
+
+  /** Pages and whiteboards in one list, last changed first. `inside`: also the ones that belong to a video. */
+  /**
+   * The notebook: pages and whiteboards that belong to no video, the last changed first. `inside` adds the ones that do, `archived` shows what was put away instead.
+   * `inside` and `gone` in the answer say how many more there are to look at that way.
+   */
+  "notebook.list": query(["docs", "boards", "videos"], z.object({ q: zMaybe(200).optional(), inside: z.boolean().optional(), archived: z.boolean().optional() }).strict(), (c, a) => {
+    const q = a.q ? needle(a.q) : null, not = a.archived ? "NOT " : "", kept = "(t.kind='page' OR length(trim(t.body))>0)";
+    const own = `t.archivedAt IS ${not}NULL AND ${a.inside ? "(t.videoId IS NULL OR v.archivedAt IS NULL)" : "t.videoId IS NULL"}`;
+    type Raw = { id: string; title: string; at: number; by: string; label: string | null; videoId: string | null; code: string | null; vtitle: string | null };
+    const row = (r: Raw, x: Pick<NotebookRow, "type" | "start" | "things" | "via">): NotebookRow => ({ id: r.id, title: r.title, ...x, video: r.videoId ? { id: r.videoId, code: r.code ?? "", title: r.vtitle ?? "" } : null, by: r.by, label: r.label, at: r.at });
+    const docs = c.db.all<Raw & { kind: "page" | "script"; body: string; via: T.Via }>(`SELECT t.id, t.kind, t.title, substr(t.body,1,900) body, t.changedBy "by", t.changedVia via, t.changedLabel label, t.changedAt at, t.videoId, v.code, v.title vtitle FROM docs t LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} AND ${kept}${q ? ` AND ${has("t.title", "t.body", "v.title")}` : ""} ORDER BY t.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: r.kind, start: firstWords(r.body), things: 0, via: r.via }));
+    // Every thing on these whiteboards is read once: how many there are, their words in reading order, and who changed one last.
+    const things = `SELECT boardId, sum(gone IS NULL) things, max(changedAt) last, "by", group_concat(w, ' · ') words FROM (SELECT i.boardId, i.goneAt gone, i.changedAt, i.by, CASE WHEN i.goneAt IS NULL AND i.kind<>'arrow' THEN substr(coalesce(json_extract(i.data,'$.text'), json_extract(i.data,'$.title')),1,400) END w FROM boardItems i JOIN boards t ON t.id=i.boardId LEFT JOIN videos v ON v.id=t.videoId WHERE ${own} ORDER BY i.boardId, round(i.y/120), i.x) GROUP BY boardId`;
+    const boards = c.db.all<Raw & { things: number; words: string | null }>(`SELECT t.id, t.title, t.changedAt at, coalesce(n."by", t.by) "by", NULL label, t.videoId, v.code, v.title vtitle, coalesce(n.things,0) things, n.words FROM boards t LEFT JOIN videos v ON v.id=t.videoId LEFT JOIN (${things}) n ON n.boardId=t.id WHERE ${own}${q ? ` AND ${has("t.title", "n.words", "v.title")}` : ""} ORDER BY t.changedAt DESC LIMIT 400`, ...(q ? [q, q, q] : [])).map((r) => row(r, { type: "board", start: (r.words ?? "").replace(/\s+/g, " ").trim().slice(0, 180), things: r.things, via: "site" }));
+    const both = (d: string, b: string) => c.count(`SELECT (SELECT count(*) FROM docs t LEFT JOIN videos v ON v.id=t.videoId WHERE ${d}) + (SELECT count(*) FROM boards t LEFT JOIN videos v ON v.id=t.videoId WHERE ${b}) n`), used = "t.archivedAt IS NULL AND t.videoId IS NOT NULL AND v.archivedAt IS NULL", gone = "t.archivedAt IS NOT NULL AND t.videoId IS NULL";
+    return { rows: [...docs, ...boards].sort((x, y) => y.at - x.at), inside: both(`${used} AND ${kept}`, used), gone: both(gone, gone) };
   }),
 
   "video.get": query(["videos", "files", "notes", "posts", "docs", "boards", "swipes", "results", "events"], z.object({ id: zId }).strict(), (c, a) => {
