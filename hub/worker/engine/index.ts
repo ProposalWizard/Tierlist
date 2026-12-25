@@ -7,8 +7,12 @@ import { swipeLook } from "./look";
 import { postMissedJob, postStep, postTidy } from "./post";
 import { pushSend } from "./push";
 import { accountSync } from "./sync";
+import { SAVE } from "../core/usage";
+import { usedOf } from "../lib/durable";
 
-export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.tidy": postTidy, "account.sync": accountSync, "swipe.look": swipeLook, "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
+/** Work that can wait does wait, once most of the day's free allowance is gone, so there is enough left for the posts. It goes on after midnight UTC. */
+const canWait = (h: Handler): Handler => async (e, j) => (!e.out.paid && e.out.meter && usedOf(e.out.meter()) >= SAVE ? { again: (Math.floor(e.now / 86_400_000) + 1) * 86_400_000 + 10 * 60_000 } : h(e, j));
+export const HANDLERS: Record<string, Handler> = { "post.step": postStep, "post.missed": postMissedJob, "post.tidy": postTidy, "account.sync": canWait(accountSync), "swipe.look": canWait(swipeLook), "hook.send": hookSend, "push.send": pushSend, "file.remove": fileRemove, daily };
 const HOLD = 12 * 60_000, AT_ONCE = 5, TRIES = 6, BACK = [20_000, 90_000, 5 * 60_000, 20 * 60_000, 3_600_000];
 /** Posts go first: a slow reading of numbers must never make one late. */
 const ORDER = "CASE kind WHEN 'post.step' THEN 0 WHEN 'push.send' THEN 1 WHEN 'post.missed' THEN 1 WHEN 'hook.send' THEN 2 WHEN 'account.sync' THEN 4 ELSE 3 END, runAt";

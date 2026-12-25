@@ -8,29 +8,36 @@ import { dailyJobs } from "./engine/daily";
 import { Engine } from "./engine/engine";
 import { nextJobAt, tick } from "./engine/index";
 import type { Env } from "./env";
-import { durableDb } from "./lib/durable";
+import { WARN } from "./core/usage";
+import { durableDb, turn, usedOf, type Meter } from "./lib/durable";
 import { attempt, attemptLater, type Reply } from "./lib/reply";
 import { linkTo } from "./media";
 
 export class Space extends DurableObject<Env> {
-  private db: Db; private out: Outside; private engine: Engine; private answers: Answers; private wakeAt: number | null = null; private working = false; /** Put away: its clock stands still. */ private closed = false;
+  private db: Db; private out: Outside; private engine: Engine; private answers: Answers; private wakeAt: number | null = null; private working = false; private m: Meter & { warned?: string } = { day: "", read: 0, wrote: 0, days: [] }; private savedAt = 0; /** Put away: its clock stands still. */ private closed = false;
   constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env); this.db = durableDb(ctx.storage);
-    this.out = { now: () => Date.now(), site: env.SITE, link: (f, o) => linkTo(env, f.key, Date.now(), o) };
+    super(ctx, env); this.db = durableDb(ctx.storage, this.m);
+    this.out = { now: () => Date.now(), site: env.SITE, link: (f, o) => linkTo(env, f.key, Date.now(), o), meter: () => { turn(this.m, Date.now()); return this.m; }, paid: env.PLAN === "paid" };
     this.answers = new Answers(this.db, this.out); this.engine = new Engine(env, this.db, this.out, (r) => this.told(r), env.MEDIA);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
-    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); this.closed = !!one(this.db, "SELECT 1 FROM meta WHERE key='closed'"); this.wakeAt = await ctx.storage.getAlarm(); });
+    void ctx.blockConcurrencyWhile(async () => { migrate(this.db); const m = one<{ value: string }>(this.db, "SELECT value FROM meta WHERE key='meter'"); if (m) Object.assign(this.m, JSON.parse(m.value)); this.closed = !!one(this.db, "SELECT 1 FROM meta WHERE key='closed'"); this.wakeAt = await ctx.storage.getAlarm(); });
   }
   /** Tells every open screen which areas changed. They fetch what they need again. */
   private told(r: Ran) { if (r.type === "action") this.answers.forget(); if (!r.changed.length) return; const m = JSON.stringify({ changed: r.changed }); for (const ws of this.ctx.getWebSockets()) { try { ws.send(m); } catch { /* it closed */ } } }
+  /** Writes down now and then what today cost, and tells people once when the free allowance is nearly gone: past it nothing goes out until midnight UTC. */
+  private count() {
+    const now = Date.now(), turned = turn(this.m, now), warn = !this.out.paid && usedOf(this.m) >= WARN && this.m.warned !== this.m.day;
+    if (warn) { this.m.warned = this.m.day; this.engine.within((c) => c.event("allowance", { text: `The hub has used ${Math.round(usedOf(this.m) * 100)}% of today's free allowance at Cloudflare. If it runs out, everything stops until midnight, posts too. The $5 a month plan has no such limit.` })); }
+    if (turned || warn || now - this.savedAt > 5 * 60_000) { this.savedAt = now; this.db.run("INSERT OR REPLACE INTO meta (key,value) VALUES ('meter',?)", JSON.stringify(this.m)); }
+  }
   private async arm() { if (this.working || this.closed) return; const at = nextJobAt(this.db); if (at == null) return; const want = Math.max(at, Date.now() + 50); if (this.wakeAt == null || Math.abs(this.wakeAt - want) > 20) { this.wakeAt = want; await this.ctx.storage.setAlarm(want); } }
 
   async run(who: Actor, name: string, args: unknown): Promise<Reply<unknown>> {
-    const r = attempt(() => this.answers.run(who, name, args)); if (!r.ok) return r;
+    const r = attempt(() => this.answers.run(who, name, args)); this.count(); if (!r.ok) return r;
     if (r.value.type === "action") { this.told(r.value); await this.arm(); } return { ok: true, value: r.value.result, changed: r.value.changed };
   }
   /** Several questions in one go, for a screen that is opening. */
-  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { return asks.map((a) => attempt(() => { const r = this.answers.run(who, a.do, a.with); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); }
+  async many(who: Actor, asks: { do: string; with: unknown }[]): Promise<Reply<unknown>[]> { const all = asks.map((a) => attempt(() => { const r = this.answers.run(who, a.do, a.with); if (r.type === "action") { this.told(r); void this.arm(); } return r.result; })); this.count(); return all; }
   async wake() { if (this.closed) return; dailyJobs(this.engine); this.wakeAt = await this.ctx.storage.getAlarm(); await this.arm(); }
   /** Puts the copy of one day back. Nothing that was waiting to go out goes out again without a new yes. */
   async restore(day: string): Promise<Reply<unknown>> {
@@ -40,7 +47,7 @@ export class Space extends DurableObject<Env> {
     });
   }
 
-  override async alarm() { this.wakeAt = null; if (this.working || this.closed) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; await this.arm(); } }
+  override async alarm() { this.wakeAt = null; if (this.working || this.closed) return; this.working = true; try { dailyJobs(this.engine); await tick(this.engine); } finally { this.working = false; this.count(); await this.arm(); } }
   override async fetch(req: Request): Promise<Response> {
     if (req.headers.get("upgrade") !== "websocket") return new Response("This address is for live updates.", { status: 426 });
     const pair = new WebSocketPair(); this.ctx.acceptWebSocket(pair[1], [req.headers.get("x-hub-person") ?? "?"]); return new Response(null, { status: 101, webSocket: pair[0] });
