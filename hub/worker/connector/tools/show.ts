@@ -7,6 +7,8 @@ import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
 import { refsIn, saySeconds } from "../../../shared/page";
 import { goalsOf, settingsFor } from "../../../shared/post";
+import { earlier } from "../../../shared/reading";
+import { timesShort, type Score } from "../../../shared/results";
 import { addDays, bytes, clip, short, weekday, weekStart } from "../../../shared/time";
 import type * as T from "../../../shared/types";
 import { cleanTags } from "../../../shared/words";
@@ -81,14 +83,14 @@ export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
   const at = d.url(`video/${p.video.id}?tab=post`), { here, there } = d; if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${!here ? `${d.yes} can say it on the site` : there ? `${here} can say it here in the chat, or ${there} on the site` : `${here} can say it here in the chat or on the site`}: ${at}`; if (!here) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
   return `Nothing goes out until a person says yes. When ${here} says it here in the chat to exactly this, use approve with ${d.team ? "their own words, and from for who it was" : `${here}'s own words`}. ${there ? `${there} can say it on the site` : "It can be said on the site too"}: ${at}`;
 };
-/** One live post with its numbers. */
-export function outLine(d: Desk, p: T.Published, o: { title?: boolean; /** Times normal, from `scoresOf`. */ times?: number | null } = {}): string {
+/** One live post with its numbers. A post can grow a lot after the last age it could be compared at. Then the x is about an older, smaller number, and that one is named, or "0.2x" beside "12K views" reads like a mistake. */
+export function outLine(d: Desk, p: T.Published, o: { title?: boolean; /** From `scoresOf`. */ score?: Score | null } = {}): string {
   const a = d.accounts.find((x) => x.id === p.accountId), num = ([["likes", p.likes], ["comments", p.comments], ["shares", p.shares], ["saves", p.saves]] as const).filter(([, v]) => v != null).map(([k, v]) => `${short(v)} ${k}`);
-  return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [views(p.views), ...num].join(", "), o.times != null && `${o.times.toFixed(1)}x normal for its age`, p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
+  const s = o.score, then = earlier(s, p.views); return dots(p.id, a ? place(a) : "an old account", o.title && quote(p.title, 60), `out ${d.when(p.at)}`, p.views == null ? "no numbers yet" : [`${views(p.views)}${then ? " now" : ""}`, ...num].join(", "), s?.times != null && `${timesShort(s.times)} normal ${then ? `(${then})` : "for its age"}`, p.numbersAt && `read ${d.ago(p.numbersAt)}`, p.link && line(p.link, 200));
 }
 
 /** How the live posts of one video did against each account's own normal. One question for all of them. */
-export function scoresOf(d: Desk, ps: readonly T.Published[]): Map<string, number | null> { if (!ps[0]) return new Map(); const r = d.ask("published.get", { id: ps[0].id }); return new Map([[ps[0].id, r.score?.times ?? null], ...r.sameVideo.map((x) => [x.id, x.score?.times ?? null] as const)]); }
+export function scoresOf(d: Desk, ps: readonly T.Published[]): Map<string, Score | null> { if (!ps[0]) return new Map(); const r = d.ask("published.get", { id: ps[0].id }); return new Map([[ps[0].id, r.score], ...r.sameVideo.map((x) => [x.id, x.score] as const)]); }
 
 /* ---------------------------------------------------------------- the week */
 export type Week = { day: string; to: string; lines: string[]; behind: string[] };
