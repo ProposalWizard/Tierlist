@@ -651,7 +651,10 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         const blind = !!(renderer as any).__shadowCache && !shadowCacheOff();
         blindCam.layers.set(blind ? BLIND_LAYER : 0);
         blindCam.userData.shadowLayers = blind ? camera.layers.mask : undefined;
-        for (const l of [sun, ...floods]) { if (blind) l.layers.enable(BLIND_LAYER); else l.layers.disable(BLIND_LAYER); }
+        // Every light, also those that cast nothing: a draw that sees fewer lights than the picture made three
+        // work out the shader of every material again, every frame (25 Dec 2026).
+        const seen = (x: any) => { if (x.isLight) { if (blind) x.layers.enable(BLIND_LAYER); else x.layers.disable(BLIND_LAYER); } };
+        for (const g of sc.children) { seen(g); for (const x of g.children) seen(x); }
         renderer.setRenderTarget(shadowOnly);
         renderer.render(sc, blindCam);
         renderer.setRenderTarget(null);
