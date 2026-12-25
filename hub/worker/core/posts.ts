@@ -102,6 +102,7 @@ export function wakeTargets(c: Ctx, accountId: string) {
   for (const t of c.t.targets.where("accountId=? AND state IN ('waiting','preparing','ready','sending','checking') AND (step IS NOT NULL OR error IS NOT NULL) AND postId IN (SELECT id FROM posts WHERE state IN ('approved','sending'))", accountId)) c.job("post.step", t.id);
 }
 export function sendBack(c: Ctx, p: T.Post, what: string, who?: T.EventBy) {
+  c.touch("posts", "videos");
   c.db.run("UPDATE posts SET state='draft', approvedBy=NULL, approvedAt=NULL, approvedHow=NULL, approvedPrint=NULL, again=NULL WHERE id=?", p.id);
   // One that may be live already keeps being looked at, or nobody would ever hear how it ended.
   for (const t of targetsOf(c, p.id)) if (t.state !== "done" && t.state !== "cancelled" && !busyNow(t)) { c.dropJob("post.step", t.id); hold(c, t); if (t.state !== "failed") c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); }
@@ -164,6 +165,8 @@ export function usualAccounts(c: Ctx, v: T.Video): T.Account[] {
 /* ------------------------------------------------------------ used by the clock that sends */
 export function settle(c: Ctx, postId: string) {
   const p = post(c, postId), ts = targetsOf(c, postId).filter((t) => t.state !== "cancelled"), has = (...s: T.Target["state"][]) => ts.some((t) => s.includes(t.state));
+  // One account of it has just changed, also when the post itself stays what it is.
+  c.touch("posts", "videos");
   // The yes was taken back a second after it went out everywhere: then it is simply out.
   if (p.state === "draft") { if (ts.length && ts.every((t) => t.state === "done")) { c.t.posts.patch(p.id, { state: "done", changedAt: c.now, doneAt: c.now }); c.dropJob("post.missed", p.id); pushStage(c, c.t.videos.get(p.videoId)!, "posted"); } return; }
   if (p.state === "cancelled") { if (has("done")) c.t.posts.patch(p.id, { state: "done", changedAt: c.now, doneAt: c.now }); return; }
@@ -171,7 +174,6 @@ export function settle(c: Ctx, postId: string) {
   const v = c.t.videos.get(p.videoId)!;
   if (state !== p.state) c.t.posts.patch(p.id, { state, changedAt: c.now, ...(state === "done" ? { doneAt: c.now } : {}) });
   if (has("done")) pushStage(c, v, "posted"); if (state === "cancelled") unplan(c, v.id);
-  c.touch("posts", "videos");
 }
 export function targetDone(c: Ctx, t: T.Target, o: { externalId: string | null; link: string | null; at: number; source: "hub" | "hand"; note?: string }): T.Published {
   const p = post(c, t.postId), v = c.t.videos.get(p.videoId)!, ver = c.t.versions.get(p.versionId), a = c.t.accounts.get(t.accountId)!;
