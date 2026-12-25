@@ -28,7 +28,7 @@ export function addVersion(c: Ctx, v: T.Video, files: T.FileRow[], o: { note?: s
   const n = Math.max(o.n ?? 0, c.count("SELECT coalesce(max(n),0)+1 n FROM versions WHERE videoId=?", v.id));
   const row = c.t.versions.insert({ id: newId("r"), videoId: v.id, n, files: files.map((x) => x.id), posterId: o.posterId ?? null, sheetId: null, note: o.note?.trim() || null, seconds: f.seconds, width: f.width, height: f.height, by: o.by, via: o.via, label: o.label, at: c.now, approvedBy: null, approvedAt: null, approvedVia: null });
   c.t.videos.patch(v.id, { latestVersionId: row.id, changedAt: c.now });
-  c.event("version_added", { videoId: v.id, text: `${label(v)}, version ${n}`, data: { versionId: row.id, n } });
+  c.event("version_added", { videoId: v.id, text: `${label(v)}, version ${n}`, data: { versionId: row.id, n }, who: { personId: o.by, via: o.via, label: o.label } });
   pushStage(c, { ...v, latestVersionId: row.id }, "review");
   c.touch("videos", "files"); return row;
 }
@@ -50,7 +50,7 @@ function place(c: Ctx, f: T.FileRow) {
   if (w.to === "poster") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { posterId: f.id }); c.touch("videos"); }
   if (w.to === "sheet") { if (c.t.versions.get(w.versionId)) c.t.versions.patch(w.versionId, { sheetId: f.id }); c.touch("videos"); }
   if (w.to === "swipe-sheet") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { sheetId: f.id }); c.touch("swipes"); }
-  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via }); } c.touch("videos"); }
+  if (w.to === "cover") { if (c.t.videos.get(w.videoId)) { c.t.videos.patch(w.videoId, { coverId: f.id, changedAt: c.now }); coverChanged(c, w.videoId, { personId: f.by, via: f.via, label: f.label }); } c.touch("videos"); }
   if (w.to === "swipe") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { fileId: f.id }); c.touch("swipes"); }
   if (w.to === "swipe-thumb") { if (c.t.swipes.get(w.swipeId)) c.t.swipes.patch(w.swipeId, { thumbId: f.id }); c.touch("swipes"); }
   if (w.to === "account") { if (c.t.accounts.get(w.accountId)) c.t.accounts.patch(w.accountId, { pictureId: f.id }); c.touch("accounts"); }

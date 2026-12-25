@@ -4,6 +4,7 @@ import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zClock, zId, zMaybe, zText, zUrl, type Ctx } from "./kit";
 import { takingBack, wakeTargets } from "./posts";
 import { urlOf } from "./views";
+import { refitAccount } from "./words";
 import { weekStart } from "../../shared/time";
 
 const acc = (c: Ctx, id: string) => { const a = c.t.accounts.get(id); if (!a) throw oops("gone", "That account is gone."); return a; };
@@ -49,6 +50,7 @@ export const accountRules = {
     if (a.times) set.times = [...new Set(a.times)].sort();
     for (const [k, v] of Object.entries(set)) if (v !== undefined) c.db.run(`UPDATE accounts SET ${k}=? WHERE id=?`, v === null ? null : typeof v === "object" ? JSON.stringify(v) : (v as string), id);
     if (byHand !== undefined && byHand !== (was.how === "hand")) wakeTargets(c, id);
+    if (a.words !== undefined) refitAccount(c, id);
     c.touch("accounts", "posts"); return acc(c, id);
   }),
   "account.order": action(z.object({ ids: z.array(zId).max(200) }).strict(), { site: true }, (c, a) => { a.ids.forEach((id, i) => c.db.run("UPDATE accounts SET sort=? WHERE id=?", i + 1, id)); c.touch("accounts"); return { ok: true }; }),
