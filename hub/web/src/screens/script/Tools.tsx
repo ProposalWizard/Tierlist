@@ -11,6 +11,7 @@ import { Button, cx, Dialog, Field, IconButton, Input, Menu, type MenuItem } fro
 import { PLACED_NAMES, placeOf } from "../../kit/md";
 import { addressesOf, closeSlash, slashOf, type Desk } from "./extras";
 import { putTable } from "./moves";
+import { mayLink } from "./schema";
 import css from "./script.module.css";
 
 /** Something that can be added. `pick`: a window opens to choose which one. */
@@ -111,7 +112,7 @@ export function LinkBar({ editor, box, onChange }: { editor: Editor; box: RefObj
   if (!l) return null; const place = to && placeOf(to.what, to.id), says = to ? PLACED_NAMES[to.what] : l.href.replace(/^(https?:\/\/(www\.)?|mailto:)/, "").replace(/\/$/, "");
   return (
     <div ref={ref} className={css.linkbar} {...stay}>
-      {place ? <Link href={place} onClick={(e) => { e.preventDefault(); go(place); }}><span>{says}</span></Link> : <a href={l.href} target="_blank" rel="noreferrer nofollow"><span>{says}</span><ExternalLink aria-hidden /></a>}
+      {place ? <Link href={place} onClick={(e) => { e.preventDefault(); go(place); }}><span>{says}</span></Link> : mayLink(l.href) ? <a href={l.href} target="_blank" rel="noreferrer nofollow"><span>{says}</span><ExternalLink aria-hidden /></a> : <span className={css.dead}>{says}</span>}
       {!l.bare && !to && <IconButton small icon={Pencil} label="Change the link" onClick={onChange} />}
       {!l.bare && <IconButton small icon={Unlink} label="Take the link off" onClick={() => { editor.view.dispatch(editor.state.tr.removeMark(l.from, l.to, editor.schema.marks.link!)); editor.view.focus(); }} />}
     </div>

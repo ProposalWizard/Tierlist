@@ -2,21 +2,24 @@
  * TikTok and X through the posting service: the real rules, the real clock and the real adapter against the pretend service
  * (scripts/pretend/service.mjs), on a clock we move by hand. Nothing here can reach the outside: any other address is an error.
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Engine } from "../worker/engine/engine";
 import { afterStop, HANDLERS, nextJobAt, tick } from "../worker/engine/index";
-import { cannot, numbersOf, theirs } from "../worker/engine/platforms/service";
+import { cannot, numbersOf, service, theirs } from "../worker/engine/platforms/service";
 import { serveMedia } from "../worker/media";
 import { seal } from "../worker/lib/secret";
 import { one, type Db } from "../worker/core/db";
 import { targetsOf } from "../worker/core/posts";
 import type { Env } from "../worker/env";
+import { checkTarget } from "../shared/checks";
 import type { Platform, TargetState } from "../shared/lists";
 import type * as T from "../shared/types";
 import type { Words } from "../shared/words";
 import { harry, START, world, type World } from "./world";
 
-const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR, SECRET = "a secret that only exists in this test, long enough", KEY = "sk_pretend_0123456789", AT = START + 2 * HOUR;
+const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR, SECRET = "a secret that only exists in this test, long enough", KEY = "sk_pretend_0123456789", AT = START + 2 * HOUR, ROBOTS = readFileSync(fileURLToPath(new URL("../web/public/robots.txt", import.meta.url).href), "utf8");
 interface Ctx { still: true; base: string; save: Record<string, unknown>; how: { service?: Record<string, unknown> }; log: { method: string; path: string; q: Record<string, string>; body: Record<string, unknown> | null; key: string | null; status: number }[]; now(): number; fetch(url: string, init?: RequestInit): Promise<Response> }
 interface Live { platform: string; user: string; id: string; url: string; text: string; ref: string; postId: string; media: string[]; options: Record<string, unknown> }
 interface PostThere { id: string; status: string; externalId: string; platforms: { status: string }[]; deleted?: boolean; content: string }
@@ -31,7 +34,7 @@ interface Life { left: number; after: boolean; dead: boolean; seen: number }
 const forever = (): Life => ({ left: Infinity, after: false, dead: false, seen: 0 });
 function mortal(db: Db, l: Life): Db {
   let deep = 0; const moment = <R>(fn: () => R): R => { if (l.dead) throw new Dead(); if (deep) return fn(); l.seen++; const last = --l.left === 0; if (last && !l.after) { l.dead = true; throw new Dead(); } const r = fn(); if (last) { l.dead = true; throw new Dead(); } return r; };
-  return { all: (sql, ...a) => (l.dead ? [] : db.all(sql, ...a)), run: (sql, ...a) => (l.dead ? 0 : moment(() => db.run(sql, ...a))), tx: (fn) => moment(() => db.tx(() => { deep++; try { return fn(); } finally { deep--; } })) };
+  return { all: (sql, ...a) => (l.dead ? [] : db.all(sql, ...a)), each: (sql, row, ...a) => { if (!l.dead) db.each(sql, row, ...a); }, run: (sql, ...a) => (l.dead ? 0 : moment(() => db.run(sql, ...a))), tx: (fn) => moment(() => db.tx(() => { deep++; try { return fn(); } finally { deep--; } })) };
 }
 
 /* ------------------------------------------------ one profile, two accounts, one video, one pretend service */
@@ -40,7 +43,7 @@ let b: Bench;
 function open(): Bench {
   const w = world(), key = { service: KEY } as Record<string, string>, types = (k: string) => one<{ type: string }>(w.db, "SELECT type FROM files WHERE key=?", k)?.type ?? null;
   const env = { HUB_SECRET: SECRET, SITE: "https://hub.test", MEDIA: { head: async (k: string) => (types(k) ? { size: 5000, httpMetadata: { contentType: types(k)! }, httpEtag: '"e"', uploaded: new Date(START), customMetadata: {} } : null), get: async () => ({ body: new Response("x".repeat(100)).body }) }, DIRECTORY: { idFromName: () => "d", get: () => ({ appSealed: async (n: string) => (key[n] ? seal(SECRET, `app/${n}`, { key: key[n] }) : null) }) } } as unknown as Env;
-  const ctx: Ctx = { still: true, base: "https://pretend.test", save: {}, how: {}, log: [], now: () => w.clock.now, fetch: async (url, init) => { const u = new URL(url); if (u.origin !== "https://hub.test") throw new Error(`the service was sent to ${u.origin}`); return serveMedia(new Request(u, init), env, u); } };
+  const ctx: Ctx = { still: true, base: "https://pretend.test", save: {}, how: {}, log: [], now: () => w.clock.now, fetch: async (url, init) => { const u = new URL(url); if (u.origin !== "https://hub.test") throw new Error(`the service was sent to ${u.origin}`); if (u.pathname === "/robots.txt") return new Response(ROBOTS); return serveMedia(new Request(u, init), env, u); } };
   const there = pretend.stateOf(ctx); there.profiles.push({ id: "prof_kib", name: "Knowitball", externalId: "sp1" });
   const acc = (id: string, platform: string, user: string): AccountThere => ({ id, platform, profileId: "prof_kib", platformUserId: user, username: "teamclips", displayName: "Team Clips", profileUrl: platform === "tiktok" ? "https://www.tiktok.com/@teamclips" : "https://x.com/teamclips", profilePicture: null, status: "connected", followersCount: 1200, tokenExpiresAt: new Date(START - HOUR).toISOString(), ...(platform === "twitter" ? { xCapabilities: { analytics: false } } : {}), since: START });
   there.accounts.push(acc("acc_tt", "tiktok", "tt-1001"), acc("acc_x", "twitter", "x-2001"));
@@ -82,14 +85,15 @@ function send(o: Pick = {}) {
   const target = (k: "tiktok" | "x" = on[0]!) => w.in((c) => { const t = targetsOf(c, p.id).find((x) => x.accountId === b.a[k].id); return t ?? c.t.targets.first("accountId=? ORDER BY changedAt DESC", b.a[k].id)!; }); return { v, p, target };
 }
 /** What a person does comes a few seconds after what they read. */
-const press: World["as"] = (who, name, input) => { b.w.clock.now += 3 * SEC; return b.w.as(who, name, input); };
+/** Somebody presses, as fast as a hand can. */
+const press: World["as"] = (who, name, input) => { b.w.clock.now += 0.3 * SEC; return b.w.as(who, name, input); };
 const live = () => pretend.liveAfter(b.ctx), how = (o: Record<string, unknown> | null) => { b.ctx.how.service = o ?? {}; }, made = () => b.ctx.log.filter((x) => x.method === "POST" && x.path === "/posts"), states = (...s: TargetState[]) => s;
 /** The goes about which a person has read "it may have gone out, look on …". */
 let told = new Set<string>();
 /** What must hold whatever happened: nothing twice, and what the hub says is true. */
 function honest(t: T.Target, most = 1) {
-  if (t.state === "failed" && /look on /.test(t.error ?? "")) told.add((t.step as { ref: string }).ref); const out = live().filter((x) => x.ref.includes(`-${t.id}-`)); expect(out.length, `live ${out.length} times`).toBeLessThanOrEqual(most);
-  if (t.state === "done") expect(out.map((x) => x.id)).toContain(t.externalId); if (out.length && t.state === "failed") expect(t.error).toMatch(/look on /); const secret = out.filter((x) => !told.has(x.ref)).map((x) => x.ref); if (states("waiting", "cancelled").includes(t.state)) expect(secret, "live, and nobody was told").toEqual([]);
+  if (t.state === "failed" && /look on /i.test(t.error ?? "")) told.add((t.step as { ref: string }).ref); const out = live().filter((x) => x.ref.includes(`-${t.id}-`)); expect(out.length, `live ${out.length} times`).toBeLessThanOrEqual(most);
+  if (t.state === "done") expect(out.map((x) => x.id)).toContain(t.externalId); if (out.length && t.state === "failed") expect(t.error).toMatch(/look on /i); const secret = out.filter((x) => !told.has(x.ref)).map((x) => x.ref); if (states("waiting", "cancelled").includes(t.state)) expect(secret, "live, and nobody was told").toEqual([]);
   // Without a yes nothing is on its way, so nothing says "the hub will try again".
   if (states("waiting", "preparing", "ready").includes(t.state) && b.w.in((c) => c.t.posts.get(t.postId))!.state === "draft") { expect(secret, "live, and nobody was told").toEqual([]); expect(t.error).toBe(null); }
 }
@@ -137,13 +141,18 @@ describe("an answer that gets lost", () => {
     // It answers again, and someone presses Try again: the same post is found, not made a second time.
     gone = false; press(harry, "post.retry", { targetId: t.id, now: true }); await run(); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().length).toBe(1);
   });
+  it("nobody can tell for an hour: phones hear it once, and it is gone from them as soon as the hub knows", async () => {
+    const { v, target } = send(), kinds = ["post.step", "post.hold", "post.tidy", "push.send"], news = () => b.w.as(harry, "push.news", {}); let gone = false; how({ cut: true }); b.net.before = () => { if (gone) throw new TypeError("fetch failed"); }; b.net.after = (m, p) => { if (m === "POST" && p === "/posts") gone = true; };
+    await run({ to: AT + 59 * MIN, kinds }); expect(news()).toEqual([]); await run({ to: AT + 3 * HOUR, kinds }); const now = news(); expect(now).toMatchObject([{ title: "Not sure if a post went out", line: "Guess the player from three clubs on TikTok", now: false }]); expect(now[0]!.to).toMatch(new RegExp(`/video/${v.id}\\?tab=post$`)); expect(now[0]!.ids.length).toBe(1);
+    gone = false; await run({ to: AT + 5 * HOUR, kinds }); expect(target().state).toBe("done"); expect(news()).toEqual([]); expect(live().length).toBe(1);
+  });
   it("down from the start: gives up after an hour with nothing sent, and Try again starts afresh", async () => {
     const { target } = send(); how({ refuse: "down", all: true }); const notes = new Set<string>(); await run({ to: AT + 5 * HOUR, each: () => { const t = target(); if (t.state !== "failed" && t.error) notes.add(t.error); } }); const t = target(); expect([...notes]).toEqual(["The posting service didn't answer, so this has not gone out. The hub will try again."]); expect(t).toMatchObject({ state: "failed", error: "The posting service didn't answer, so this has not gone out." }); expect(live()).toEqual([]);
     how(null); press(harry, "post.retry", { targetId: t.id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
   });
-  it("only making a post fails, for an hour: nothing was sent, and it says so", async () => { const { target } = send(); how({ refuse: "error" }); await run({ to: AT + 5 * HOUR }); expect(target()).toMatchObject({ state: "failed", error: "The posting service didn't answer, so this has not gone out." }); expect(live()).toEqual([]); expect(b.w.clock.now - AT).toBeLessThan(2 * HOUR); expect(new Set(made().map((x) => x.key)).size).toBe(1); });
+  it("only making a post fails, for an hour: nobody can be sure that nothing came of it, and it says so", async () => { const { target } = send(); how({ refuse: "error" }); await run({ to: AT + 5 * HOUR }); expect(target()).toMatchObject({ state: "failed", error: `The posting service didn't answer, and it doesn't have this post. Look on TikTok first: if it is there, press "I posted it myself" and paste its link. If not, press Try again.` }); expect(live()).toEqual([]); expect(b.w.clock.now - AT).toBeLessThan(2 * HOUR); expect(new Set(made().map((x) => x.key)).size).toBe(1); });
   it("TikTok's own no while the post is being made: looked for before it is believed, and never sent again by itself", async () => {
-    const { target } = send(); how({ refuse: "platform" }); await run(); expect(target()).toMatchObject({ state: "failed", error: "TikTok refused it: TikTok refused the request. Change it, or post it by hand." }); expect(made().length).toBe(1); expect(b.w.clock.now - AT).toBeGreaterThan(5 * MIN); expect(live()).toEqual([]);
+    const { target } = send(); how({ refuse: "platform" }); await run(); expect(target()).toMatchObject({ state: "failed", error: "TikTok refused it: TikTok refused the request. Change it, or post it by hand." }); expect(made().length).toBe(1); expect(b.w.clock.now - AT).toBeGreaterThanOrEqual(15 * MIN); expect(live()).toEqual([]);
     how(null); press(harry, "post.retry", { targetId: target().id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
   });
   it("a lost answer, and then money runs out: the first one is looked for before anybody hears 'needs a payment method'", async () => {
@@ -187,9 +196,18 @@ describe("a clear no", () => {
   it("taken out over there", async () => { const { target } = send(); b.there.accounts.length = 0; await run({ to: AT + HOUR }); expect(target().error).toBe("Clips on tiktok isn't at the posting service any more. Connect it again on Accounts."); expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))!.state).toBe("lost"); });
   it("an account that sits in another profile's folder is never used", async () => { const { target } = send(); b.there.accounts[0]!.profileId = "prof_harry"; await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed" }); expect(made()).toEqual([]); });
   it("without a key the hub says where to put one", async () => { const { target } = send(); b.env = { ...b.env, DIRECTORY: { idFromName: () => "d", get: () => ({ appSealed: async () => null }) } } as unknown as Env; await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed", error: "The hub doesn't have its posting service key. Add it on Settings, App keys." }); });
+  it("a link makes a post on X cost ten times more: the hub says so before the yes, and only there", () => {
+    const says = (platform: Platform, how: "service" | "hand", words: Words) => checkTarget({ platform, name: "Clips", kind: "short", how, connected: true, words, files: [] }).filter((x) => /\$/.test(x.text)).map((x) => [x.level, x.text]), price = [["warn", "X charges about $0.20 for a post with a link. Without one it is less than $0.02."]];
+    expect(says("x", "service", { caption: "Play it at https://knowitball.co.uk/draft" })).toEqual(price); expect(says("x", "service", { caption: "Play it at knowitball.co.uk" })).toEqual(price); expect(says("x", "service", { caption: "Play it", link: "https://knowitball.co.uk" })).toEqual(price);
+    expect(says("x", "service", { caption: "2.5 goals a game. Is that good?" })).toEqual([]); expect(says("x", "hand", { caption: "https://knowitball.co.uk" })).toEqual([]); expect(says("tiktok", "service", { caption: "https://knowitball.co.uk" })).toEqual([]);
+  });
   it("the same words and video twice in a day", async () => {
     const one = send(); await run(); expect(one.target().state).toBe("done"); const at = b.w.clock.now + HOUR, again = b.w.as(harry, "post.send", { videoId: one.v.id, at, repeatOk: true, accounts: [{ accountId: b.a.tiktok.id }] }); await run(); const t = b.w.in((c) => targetsOf(c, again.id)[0]!);
     expect(t.state).toBe("failed"); expect(t.error).toMatch(/^The same video with the same words went to Clips on tiktok in the last 24 hours/); expect(live().length).toBe(1);
+  });
+  it("the same pictures twice on TikTok, with new words but the old title: it says that the title has to change", async () => {
+    const one = send({ kind: "static", files: [{ name: "1.jpg", type: "image/jpeg" }] }); await run(); expect(one.target().state).toBe("done"); const again = (words: Words) => { const p = b.w.as(harry, "post.send", { videoId: one.v.id, at: b.w.clock.now + HOUR, repeatOk: true, accounts: [{ accountId: b.a.tiktok.id, words }] }); return () => b.w.in((c) => targetsOf(c, p.id)[0]!); };
+    const two = again({ caption: "Other words" }); await run(); expect(two().error).toBe("The same pictures with the same title went to Clips on tiktok in the last 24 hours, and the posting service takes that only once a day. Look on TikTok first: if it is there, press \"I posted it myself\" and paste its link. If not, change the title a little, or wait a day."); const three = again({ title: "Another title", caption: "Other words" }); await run(); expect(three().state).toBe("done"); expect(live().length).toBe(2);
   });
   it("choices the service would quietly ignore, or refuse late, are stopped before anything is sent", () => {
     const f = (name: string, type: string) => ({ name, type, kind: type.startsWith("image/") ? "image" : "video" }) as T.FileRow, why = (platform: Platform, kind: string, options: T.PostOptions, ...files: T.FileRow[]) => cannot({ account: { ...b.a.tiktok, platform }, post: { kind } as T.Post, options, files, version: { files: files.map((x) => x.name) } as T.Version });
@@ -207,10 +225,10 @@ describe("what becomes of it over there", () => {
   });
   it("the video can't be fetched: a sentence, not a riddle", async () => { const { target } = send(); (b.env as unknown as { MEDIA: { head(): Promise<null> } }).MEDIA.head = async () => null; await run(); expect(target().state).toBe("failed"); expect(target().error).toBe("TikTok refused it: We could not download the media file (answer 404). Change it, or post it by hand."); });
   it("signed out in the middle", async () => { const { target } = send(); how({ end: "failed", why: ["auth_expired", "The access token expired."] }); await run(); expect(target().error).toMatch(/signed the hub out/); expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))!.state).toBe("lost"); });
-  const ASK = `If it is on TikTok, pick "I posted it myself" and paste its link. It may have gone out anyway, so look on Clips on tiktok before you try again.`;
+  const ASK = `If it is on TikTok, press "I posted it myself" and paste its link. It may have gone out anyway, so look on Clips on tiktok before you try again.`;
   it("nobody knows if it is out: a person looks. Someone who presses Try again without looking is asked once more, with the time it went up", async () => {
     const { target } = send(); how({ end: "unsure", isLive: true }); await run(); const t = target(); expect(t).toMatchObject({ state: "failed", error: `TikTok didn't say whether this went out. ${ASK}` }); expect(live().length).toBe(1);
-    how(null); press(harry, "post.retry", { targetId: t.id }); await run(); expect(target().state).toBe("failed"); expect(target().error).toBe(`TikTok has a post with these words since 12:00. If that is this one, pick "I posted it myself" and paste its link. It may have gone out anyway, so look on Clips on tiktok before you try again.`); expect(live().length).toBe(1); expect(made().length).toBe(1);
+    how(null); press(harry, "post.retry", { targetId: t.id }); await run(); expect(target().state).toBe("failed"); expect(target().error).toBe(`TikTok has a post with these words since 12:00. If that is this one, press "I posted it myself" and paste its link. It may have gone out anyway, so look on Clips on tiktok before you try again.`); expect(live().length).toBe(1); expect(made().length).toBe(1);
     const asked = b.ctx.log.map((x) => `${x.method} ${x.path.replace(/_\w+$/, "")}`), at = asked.indexOf("POST /accounts/acc_tt/external-posts/syncs"); expect(at).toBeGreaterThan(0); expect(asked.slice(at).filter((x) => /jobs|external-posts$/.test(x))).toEqual(["GET /jobs/job", "GET /jobs/job", "GET /external-posts"]);
     // They look, find it, and say so.
     b.w.as(harry, "post.handDone", { targetId: t.id, link: live()[0]!.url }); await run(); expect(target()).toMatchObject({ state: "done", externalId: live()[0]!.id }); expect(live().length).toBe(1); expect(b.w.jobs()).toEqual([]);
@@ -250,12 +268,99 @@ describe("what becomes of it over there", () => {
   it("words from outside are shown short, plain and without the service's name", () => { expect(theirs("Zernio's server said <b>no</b>\u0000 see https://zernio.com/x?token=abc")).toBe("the posting service's server said b no /b see"); expect(theirs("x".repeat(999)).length).toBe(240); expect(theirs(null)).toBe(""); });
 });
 
+/* ------------------------------------------------ the rules for every platform file about a post that was asked for (14 to 17 of the posting checks) */
+describe("asked for, and nobody said a clear no", () => {
+  const FIRST = (at: string, then: string) => `Look on ${at} first: if it is there, press "I posted it myself" and paste its link. If not, ${then}`, on = ["tiktok", "x"] as const, called = { tiktok: "TikTok", x: "X" };
+  /** What a new post of the same video for the same account says to whoever makes it. */
+  const warns = (videoId: string, k: "tiktok" | "x") => { const p = b.w.as(harry, "post.prepare", { videoId, at: b.w.clock.now + HOUR, accounts: [{ accountId: b.a[k].id }] }), said = p.problems.map((x) => x.text).join(" "); b.w.as(harry, "post.cancel", { id: p.id }); return said; };
+  /** Runs until `to`, and collects every sentence about a failure on the way. */
+  const until = async (target: () => T.Target, to: number) => { const bad = new Set<string>(); await run({ to, each: () => { const t = target(); if (t.state === "failed") bad.add(t.error!); } }); return [...bad]; };
+
+  for (const k of on) for (const behind of [1, 6, 10, 14]) {
+    it(`${called[k]}: it says yes, and then doesn't know the post for ${behind} minutes: nobody is alarmed, and there is one`, async () => { const { target } = send({ platforms: [k] }); how({ behind }); expect(await until(target, AT + 2 * HOUR)).toEqual([]); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().length).toBe(1); expect(made().length).toBe(1); });
+    it(`${called[k]}: the answer gets lost, a second try is refused for money, and the first isn't known for ${behind} minutes: there is one, and nobody hears about money`, async () => {
+      const { target } = send({ platforms: [k] }); how({ behind, cut: 1 }); let n = 0; b.net.after = (m, p) => { if (m === "POST" && p === "/posts" && ++n === 1) how({ refuse: "payment" }); }; expect(await until(target, AT + 2 * HOUR)).toEqual([]); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().length).toBe(1); expect(made().map((x) => x.status)).toEqual([504, 402]);
+    });
+    it(`${called[k]}: taken back right after it was asked for, while the service doesn't know it for ${behind} minutes: that is "I don't know", so it looks again`, async () => {
+      for (const cut of [false, true]) { b = open(); const { target } = send({ platforms: [k] }); how({ behind, cut }); await run({ to: AT + SEC }); const t = target(), acc = b.w.in((c) => c.t.accounts.get(t.accountId)!), tidy = () => service.tidy!(engine(), acc, { accountId: k === "x" ? "acc_x" : "acc_tt", profileId: "prof_kib" }, t.step!, false); expect(live().length).toBe(0); b.w.clock.now = AT + behind * MIN - 5 * SEC; await expect(tidy()).rejects.toMatchObject({ name: "Plain", retry: true }); b.w.clock.now = AT + behind * MIN + 5 * SEC; expect(await tidy()).toMatchObject({ live: { externalId: live()[0]!.id } }); }
+    });
+  }
+  it.each(on)("%s: a post that the service took and then doesn't know any more: after a quarter of an hour a person looks, and Try again looks before it sends", async (k) => {
+    const { target, v } = send({ platforms: [k] }); how({ behind: 40 }); await run({ to: AT + 14 * MIN }); expect(target().state).toBe("checking"); await run({ to: AT + 20 * MIN }); expect(target()).toMatchObject({ state: "failed", error: `Someone took this out at the posting service, so the hub can't tell whether it went out. If it is on ${called[k]}, press "I posted it myself" and paste its link. It may have gone out anyway, so look on Clips on ${k} before you try again.` });
+    expect(warns(v.id, k)).toMatch(/may have gone out anyway, so look there first/); b.w.clock.now = AT + 41 * MIN; press(harry, "post.retry", { targetId: target().id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1); expect(made().length).toBe(1);
+  });
+  it.each(on)("%s: no answer for an hour, and it isn't there: it says where to look, a new post of the same video warns too, and Try again looks before it sends", async (k) => {
+    const { target, v } = send({ platforms: [k] }); b.net.before = (m, p) => { if (m === "POST" && p === "/posts") throw new TypeError("fetch failed"); }; await run({ to: AT + 3 * HOUR }); const says = `The posting service didn't answer, and it doesn't have this post. ${FIRST(called[k], "press Try again.")}`; expect(target()).toMatchObject({ state: "failed", error: says }); expect(b.w.clock.now - AT).toBeLessThan(80 * MIN); expect(warns(v.id, k)).toMatch(/may have gone out anyway, so look there first/);
+    // The very first request turns up after all, an hour late. Whoever presses Try again without looking doesn't make a second one.
+    const { ref, body } = b.calls.length ? (target().step as { ref: string; body: Record<string, unknown> }) : null!; b.net = {}; await fetch("https://api.zernio.com/v2/posts", { method: "POST", headers: { authorization: `Bearer ${KEY}`, "content-type": "application/json", "idempotency-key": "somewhere-on-its-way" }, body: JSON.stringify(body) }); b.w.clock.now += MIN; expect(live().map((x) => x.ref)).toEqual([ref]); const n = made().length;
+    b.w.as(harry, "post.words", { targetId: target().id, words: { caption: "Other words" } }); press(harry, "post.retry", { targetId: target().id }); await run(); expect(target()).toMatchObject({ state: "done", externalId: live()[0]!.id }); expect(live().length).toBe(1); expect(made().length).toBe(n);
+  });
+  it("tried again after that, and refused at once: the reason, and still where to look. Then it goes out, once, under its old name", async () => {
+    const { target } = send(); b.net.before = (m, p) => { if (m === "POST" && p === "/posts") throw new TypeError("fetch failed"); }; await run({ to: AT + 2 * HOUR }); const { ref } = target().step as { ref: string }; b.net = {};
+    for (const [mood, says] of [[{ refuse: "payment" }, "The posting service needs a payment method. Harry can add one on its website."], [{ lost: ["teamclips"] }, "TikTok signed the hub out of Clips on tiktok. Connect it again on Accounts."]] as const) { how(mood); press(harry, "post.retry", { targetId: target().id }); await run({ to: b.w.clock.now + 5 * MIN }); expect(target()).toMatchObject({ state: "failed", error: `${says} An earlier try got no answer, so look on TikTok before you try again.` }); }
+    expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))!.stateNote).toBe("TikTok signed the hub out of Clips on tiktok. Connect it again on Accounts."); how(null); b.w.hub("account.back", { id: b.a.tiktok.id }); press(harry, "post.retry", { targetId: target().id }); await run(); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().map((x) => x.ref)).toEqual([ref]);
+  });
+  /** An hour without any answer. Then a person has read where to look, and presses. */
+  const lostHour = async () => { const x = send(); b.net.before = (m, p) => { if (m === "POST" && p === "/posts") throw new TypeError("fetch failed"); }; await run({ to: AT + 90 * MIN }); expect(x.target().error).toMatch(/Look on TikTok first/); return x; };
+  it("tried again after that, and the service is still away for a few minutes: it goes on trying by itself, and it goes out once", async () => {
+    const { target } = await lostHour(), t0 = b.w.clock.now; b.net.before = (m, p) => { if (m === "POST" && p === "/posts" && b.w.clock.now < t0 + 4 * MIN) throw new TypeError("fetch failed"); }; press(harry, "post.retry", { targetId: target().id }); expect(await until(target, t0 + 12 * MIN)).toEqual([]); expect(target().state).toBe("done"); expect(live().length).toBe(1);
+  });
+  it("tried again after that, and TikTok says no: its reason, and still where to look, because nobody ever answered the first one", async () => {
+    const { target, v } = await lostHour(); b.net = {}; how({ refuse: "platform" }); press(harry, "post.retry", { targetId: target().id }); await run({ to: b.w.clock.now + 30 * MIN }); expect(target()).toMatchObject({ state: "failed", error: "TikTok refused it: TikTok refused the request. Change it, or post it by hand. An earlier try got no answer, so look on TikTok before you try again." }); expect(warns(v.id, "tiktok")).toMatch(/look there first/); expect(live()).toEqual([]);
+  });
+  it("tried again after that, while the whole service is away: it says so without calling it not sent", async () => {
+    const { target } = await lostHour(), t0 = b.w.clock.now, notes = new Set<string>(); b.net.before = () => { if (b.w.clock.now < t0 + 20 * MIN) throw new TypeError("fetch failed"); }; press(harry, "post.retry", { targetId: target().id }); await run({ to: t0 + HOUR, each: () => { if (target().error) notes.add(target().error!); } });
+    const says = "The posting service didn't answer. An earlier try got no answer, so look on TikTok before you try again."; expect([...notes]).toEqual([`${says} The hub will try again.`, says]); expect(target().state).toBe("failed"); expect(live()).toEqual([]); b.w.clock.now = t0 + 21 * MIN; press(harry, "post.retry", { targetId: target().id }); await run(); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().length).toBe(1);
+  });
+  it("a no from TikTok that comes with \"maybe later\": the hub looks for a quarter of an hour before it believes it", async () => {
+    const { target } = send(); how({ refuse: "later" }); await run({ to: AT + 14 * MIN }); expect(target().state).toBe("sending"); await run({ to: AT + 20 * MIN }); expect(target()).toMatchObject({ state: "failed", error: "TikTok refused it: Not right now. Change it, or post it by hand." }); expect(made().length).toBe(1);
+  });
+  it.each(on)("%s says no, because it has the same already: that may be this very post", async (k) => {
+    const { target, v } = send({ platforms: [k] }); how({ refuse: "twice" }); await run({ to: AT + 20 * MIN }); expect(target()).toMatchObject({ state: "failed", error: `${called[k]} refused it: Status is a duplicate. ${FIRST(called[k], "change the words a little.")}` }); expect(warns(v.id, k)).toMatch(/look there first/);
+  });
+  it("the old request turns up late, and fails over there: its name is used up, so Try again takes a new one", async () => {
+    const { target } = send(); b.net.before = (m, p) => { if (m === "POST" && p === "/posts") throw new TypeError("fetch failed"); }; await run({ to: AT + 2 * HOUR }); const { ref, body } = target().step as { ref: string; body: Record<string, unknown> }; b.net = {}; how({ end: "failed" });
+    await fetch("https://api.zernio.com/v2/posts", { method: "POST", headers: { authorization: `Bearer ${KEY}`, "content-type": "application/json", "idempotency-key": ref }, body: JSON.stringify(body) }); b.w.clock.now += MIN; how(null); press(harry, "post.retry", { targetId: target().id }); await run(); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().length).toBe(1); expect(live()[0]!.ref).not.toBe(ref);
+  });
+  it("more than three hours late by then: it says where to look, and to pick a new time", async () => {
+    const { target } = send(); b.net.before = (m, p) => { if (m === "POST" && p === "/posts") throw new TypeError("fetch failed"); }; await run({ to: AT + SEC }); expect(target().state).toBe("sending"); b.w.clock.now = AT + 4 * HOUR; await run(); expect(target()).toMatchObject({ state: "failed", error: `The posting service didn't answer, and it doesn't have this post. ${FIRST("TikTok", "pick a new time.")}` });
+  });
+  it("a lost answer, and then a refusal that has nothing to do with it: the reason, and where to look", async () => {
+    for (const [why, says] of [["payment", "The posting service needs a payment method. Harry can add one on its website."], ["disconnected", "TikTok signed the hub out of Clips on tiktok. Connect it again on Accounts."]] as const) {
+      b = open(); const { target, v } = send(); let n = 0; b.net.before = (m, p) => { if (m === "POST" && p === "/posts" && ++n === 1) { how({ refuse: why }); throw new TypeError("fetch failed"); } }; await run({ to: AT + 14 * MIN }); expect(target().state).toBe("sending"); await run({ to: AT + HOUR }); expect(target()).toMatchObject({ state: "failed", error: `${says} An earlier try got no answer, so look on TikTok before you try again.` }); expect(warns(v.id, "tiktok")).toMatch(/look there first/);
+      // The account's own note is about the account, not about this post.
+      if (why === "disconnected") expect(b.w.in((c) => c.t.accounts.get(b.a.tiktok.id))).toMatchObject({ state: "lost", stateNote: says }); how(null); b.w.hub("account.back", { id: b.a.tiktok.id }); press(harry, "post.retry", { targetId: target().id }); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
+    }
+  });
+  it.each(on)("%s: something went wrong on the way, but it is out: a person looks. Try again pressed at once waits a quarter of an hour and looks again, and by then the service knows", async (k) => {
+    const { target, v } = send({ platforms: [k] }); how({ end: "trouble", isLive: true }); await run({ to: AT + 10 * MIN }); expect(target()).toMatchObject({ state: "failed", error: `${called[k]} had a problem with it: Something went wrong. If it is on ${called[k]}, press "I posted it myself" and paste its link. It may have gone out anyway, so look on Clips on ${k} before you try again.` }); expect(warns(v.id, k)).toMatch(/look there first/); how(null);
+    b.w.clock.now = AT + MIN; press(harry, "post.retry", { targetId: target().id }); const notes = new Set<string>(); await run({ to: AT + 14 * MIN, each: () => { const e = target().error; if (e) notes.add(e); } }); expect([...notes]).toEqual([`The hub makes sure first that it isn't on ${called[k]}.`]); expect(made().length).toBe(1);
+    const p = b.there.posts[0]!, l = live()[0]!; p.status = "published"; Object.assign(p.platforms[0]!, { status: "published", platformPostId: l.id, platformPostUrl: l.url, publishedAt: new Date(AT).toISOString(), error: null }); await run(); expect(target()).toMatchObject({ state: "done", error: null, externalId: l.id }); expect(live().length).toBe(1); expect(made().length).toBe(1);
+  });
+  it("something went wrong, and it isn't out: Try again sends it once the quarter of an hour is over", async () => {
+    for (const k of on) { b = open(); const { target } = send({ platforms: [k] }); how({ end: "trouble" }); await run({ to: AT + 2 * MIN }); expect(target().state).toBe("failed"); how(null); press(harry, "post.retry", { targetId: target().id }); await run({ to: AT + 14 * MIN }); expect(made().length).toBe(1); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1); expect(made().length).toBe(2); }
+  });
+  it.each([["trouble", 1], ["failed", 2]] as const)("Try again pressed the moment it failed (%s) is heard, and the old sentence doesn't come back", async (end, sent) => {
+    const { target } = send(); how({ end }); while (target().state !== "failed") { b.w.clock.now += 250; await run({ to: b.w.clock.now }); expect(b.w.clock.now).toBeLessThan(AT + 5 * MIN); } const says = target().error; how(null); press(harry, "post.retry", { targetId: target().id }); await run({ to: b.w.clock.now + MIN }); expect(target().error).not.toBe(says); expect(target().state).not.toBe("failed"); expect(made().length).toBe(sent); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
+  });
+  it("the service itself had the problem: it doesn't blame TikTok", async () => { const { target } = send(); how({ end: "failed", why: ["system_error", "Worker crashed."] }); await run(); expect(target().error).toMatch(/^The posting service had a problem with it: Worker crashed\. If it is on TikTok, press/); });
+  it.each(on)("%s says that it has this already: that may be this very post", async (k) => {
+    const { target, v } = send({ platforms: [k] }); how({ end: "failed", why: ["platform_rejected", "Duplicate content detected."] }); await run(); expect(target()).toMatchObject({ state: "failed", error: `${called[k]} says that it has this already: Duplicate content detected. If it is on ${called[k]}, press "I posted it myself" and paste its link. If not, change the words a little. It may have gone out anyway, so look on Clips on ${k} before you try again.` }); expect(warns(v.id, k)).toMatch(/look there first/);
+  });
+  it("the service says that it went there already: first where to look, then what to change", async () => {
+    const one = send({ platforms: ["x"] }); await run(); const again = b.w.as(harry, "post.send", { videoId: one.v.id, at: b.w.clock.now + HOUR, repeatOk: true, accounts: [{ accountId: b.a.x.id }] }); await run(); expect(b.w.in((c) => targetsOf(c, again.id)[0]!)).toMatchObject({ state: "failed", error: `The same video with the same words went to Clips on x in the last 24 hours, and the posting service takes that only once a day. ${FIRST("X", "change the words a little, or wait a day.")}` }); expect(live().length).toBe(1);
+  });
+  it("a clear no needs nobody to look, and doesn't send anybody looking", async () => {
+    for (const mood of [{ refuse: "payment" }, { refuse: "platform" }, { refuse: "restricted" }, { end: "failed" }, { end: "failed", why: ["quota_exhausted", "You have created too many posts in the last 24 hours via the API."] }, { end: "cancelled" }, { end: "held", why: "insufficient_balance" }, { end: "queued", wait: 600 }]) { b = open(); const { target, v } = send(); how(mood); await run({ to: AT + 12 * HOUR }); expect(target().state, JSON.stringify(mood)).toBe("failed"); expect(target().error, JSON.stringify(mood)).not.toMatch(/look on/i); expect(warns(v.id, "tiktok"), JSON.stringify(mood)).not.toMatch(/look there first/); expect(live()).toEqual([]); }
+  });
+});
+
 /* ------------------------------------------------ numbers */
 describe("the numbers", () => {
   /** One whole reading of one account, part by part. Gives the calls each part made. */
-  async function sync(k: "tiktok" | "x", asked = false): Promise<{ parts: number[]; paths: string[] }> {
+  async function sync(k: "tiktok" | "x", asked = false, each?: () => void): Promise<{ parts: number[]; paths: string[] }> {
     const id = b.a[k].id, parts: number[] = [], from = b.calls.length; let data: Record<string, unknown> | null = asked ? { asked: true } : null;
-    for (;;) { const n = b.calls.length, r = await HANDLERS["account.sync"]!(engine(), { id: `account.sync:${id}`, kind: "account.sync", key: id, runAt: b.w.clock.now, tries: 0, data } as never); parts.push(b.calls.length - n); if (!r?.data) return { parts, paths: b.calls.slice(from).map((c) => c.url.pathname.slice(3)) }; data = r.data; b.w.clock.now = r.again; }
+    for (;;) { const n = b.calls.length, r = await HANDLERS["account.sync"]!(engine(), { id: `account.sync:${id}`, kind: "account.sync", key: id, runAt: b.w.clock.now, tries: 0, data } as never); parts.push(b.calls.length - n); each?.(); if (!r?.data) return { parts, paths: b.calls.slice(from).map((c) => c.url.pathname.slice(3)) }; data = r.data; b.w.clock.now = r.again; }
   }
   const rows = (k: "tiktok" | "x") => b.w.in((c) => c.t.published.where("accountId=? ORDER BY at DESC", b.a[k].id)), acc = (k: "tiktok" | "x") => b.w.in((c) => c.t.accounts.get(b.a[k].id)!);
 
@@ -265,6 +370,17 @@ describe("the numbers", () => {
     const days = b.w.db.all<{ day: string; followers: number }>("SELECT day,followers FROM days WHERE accountId=? ORDER BY day", b.a.tiktok.id); expect(days.length).toBe(21); expect(days.at(-1)).toEqual({ day: "2026-12-28", followers: 1200 }); expect(days[0]!.followers).toBe(1140);
     // After that a reading is small, and the older days come round bit by bit.
     b.w.clock.now += HOUR; const next = await sync("tiktok"); expect(next.parts.length).toBe(1); expect(next.parts[0]).toBeLessThanOrEqual(8); expect(rows("tiktok").length).toBe(3); b.w.clock.now += HOUR; expect((await sync("tiktok", true)).parts.length).toBeGreaterThan(1);
+  });
+  it("a reading in several parts is finished at its end and not before, and until then the account keeps what it says", async () => {
+    for (const asked of [false, true]) {
+      const was = asked ? acc("tiktok").syncedAt : null, seen: unknown[][] = []; b.w.clock.now += HOUR; b.w.db.run("UPDATE accounts SET syncNote='From before' WHERE id=?", b.a.tiktok.id); await sync("tiktok", asked, () => seen.push([acc("tiktok").syncedAt, acc("tiktok").syncNote]));
+      expect(seen.length).toBeGreaterThan(1); for (const s of seen.slice(0, -1)) expect(s).toEqual([was, "From before"]); expect(seen.at(-1)).toEqual([b.w.clock.now, null]);
+    }
+  });
+  it("numbers switched off over there: the account says so, also at the end of a reading in several parts", async () => {
+    const says = "The numbers for this account are switched off at the posting service. Harry can switch them on at its website."; how({ off: ["acc_tt"] });
+    for (const [asked, many] of [[false, true], [false, false], [true, true]] as const) { b.w.clock.now += HOUR; const { parts } = await sync("tiktok", asked); expect(parts.length > 1).toBe(many); expect(acc("tiktok").syncNote).toBe(says); expect(rows("tiktok").every((x) => x.views === null)).toBe(true); }
+    how(null); b.w.clock.now += HOUR; await sync("tiktok", true); expect(acc("tiktok").syncNote).toBe(null); expect(rows("tiktok").every((x) => x.views! > 0)).toBe(true);
   });
   it("our own post is recognised, also before TikTok gave its link, and is never listed twice", async () => {
     const { target } = send(); how({ linkAfter: 5 * HOUR }); await run(); const t = target(); expect(t).toMatchObject({ state: "done", link: null }); await sync("tiktok"); const mine = rows("tiktok").filter((x) => x.targetId === t.id); expect(mine.length).toBe(1); expect(mine[0]!.link).toBe(null); expect(rows("tiktok").length).toBe(4);
@@ -279,6 +395,13 @@ describe("the numbers", () => {
     const { target } = send({ platforms: ["x"] }); await run(); const { paths } = await sync("x"); expect(paths).toEqual(["/accounts", "/posts", "/metrics/accounts"]); expect(acc("x").syncNote).toBe("X charges for reading numbers, so they are off. Harry can switch them on at the posting service's website."); expect(rows("x")).toMatchObject([{ targetId: target().id, views: null, likes: null }]); expect(b.w.db.all("SELECT 1 FROM days WHERE accountId=?", b.a.x.id).length).toBe(21);
     // Switched on by a person over there: then they are read. What X calls views on its site is called impressions here.
     b.there.accounts[1]!.xCapabilities = { analytics: true }; b.w.clock.now += DAY; await sync("x", true); expect(acc("x").syncNote).toBe(null); const m = rows("x").find((x) => x.targetId === target().id)!; expect(m.views).toBeGreaterThan(0); expect(m.views).toBe(m.impressions); expect(m.reach).toBe(null);
+  });
+  it("what isn't public is no post: a draft in TikTok's inbox, a private one, one that is still to come. Nothing of ours stops because of them", async () => {
+    const { target } = send(), t0 = b.w.clock.now, words = "Guess the player from three clubs", there = (id: string, o: { link?: string | null; at?: number; options?: Record<string, unknown> }) => ({ id, status: "published", content: words, externalId: null, mediaItems: [{ type: "video", url: "https://media.test/a.mp4" }], platforms: [{ id: `leg_${id}`, platform: "tiktok", accountId: "acc_tt", status: "published", publishedAt: new Date(o.at ?? t0 - MIN).toISOString(), platformPostId: `99000000000000${id}`, platformPostUrl: o.link === undefined ? `https://www.tiktok.com/@teamclips/video/99000000000000${id}` : o.link, error: null, platformOptions: o.options ?? {} }], madeMs: t0 - MIN, plan: { behind: 0, end: "out", pace: 700, linkAfter: 9 * DAY } });
+    // Made by hand on the service's own website: only the first one is really out for everybody.
+    b.there.posts.push(there("00001", { options: { privacyLevel: "PUBLIC_TO_EVERYONE" } }) as never, there("00002", { link: null, options: { draft: true } }) as never, there("00003", { link: null }) as never, there("00004", { options: { privacyLevel: "SELF_ONLY" } }) as never, there("00005", { at: t0 + DAY }) as never);
+    b.there.live.push({ ...LATER, id: "7499999999999999001", url: "https://www.tiktok.com/@teamclips/video/7499999999999999001", text: words, at: t0 + DAY } as never); await sync("tiktok"); expect(rows("tiktok").map((x) => x.externalId).filter((x) => /^(99|74)/.test(x!))).toEqual(["9900000000000000001"]);
+    b.w.db.run("DELETE FROM published WHERE externalId='9900000000000000001'"); await run(); expect(target()).toMatchObject({ state: "done", error: null }); expect(live().filter((x) => x.postId).length).toBe(1);
   });
   it("taken down on TikTok: it stays in the results, marked as gone", async () => { const { target } = send(); await run(); (b.there.posts[0] as unknown as { platforms: { removedFromPlatformAt?: string }[] }).platforms[0]!.removedFromPlatformAt = new Date(b.w.clock.now).toISOString(); await sync("tiktok"); const p = rows("tiktok").find((x) => x.targetId === target().id)!; expect(p.goneAt).toBeGreaterThan(p.at); expect(p.goneAt).toBeLessThanOrEqual(b.w.clock.now); });
   it("the hub gave up, and later it turns out to be up: it becomes a post that went out", async () => {
@@ -350,13 +473,13 @@ describe("a very bad week, made up at random", () => {
   /** Lost calls, errors, crashes, odd endings, and people who cancel, move, rewrite and try again. In the end: never twice, and the hub never says anything untrue. */
   async function week(seed: number) {
     b = open(); told = new Set(); const d = dice(seed), on = d.one(["tiktok", "x"] as const), s = send({ platforms: [on], cover: d.r() < 0.3 }), log: string[] = [], bad = d.r() * 0.35; let calm = false;
-    const mood = () => { const end = d.one(["out", "out", "out", "out", "failed", "unsure", "held", "queued", "cancelled"]); how(calm ? null : { end, isLive: d.r() < 0.5, ...(end === "held" ? { why: d.one(["account_inactive", "payment_required", "account_parked"]) } : {}), wait: d.one([5, 60, 600]), linkAfter: d.one([0, 1500, 5 * MIN, 9 * DAY]), ...(d.r() < 0.3 ? { refuse: d.one(["busy", "down", "error", "payment", "platform"]), times: 1 + d.n(4) } : {}), ...(d.r() < 0.3 ? { cut: 1 + d.n(2) } : {}) }); };
+    const mood = () => { const end = d.one(["out", "out", "out", "out", "failed", "unsure", "trouble", "held", "queued", "cancelled"]); how(calm ? null : { end, isLive: d.r() < 0.5, ...(end === "held" ? { why: d.one(["account_inactive", "payment_required", "account_parked"]) } : {}), wait: d.one([5, 60, 600]), linkAfter: d.one([0, 1500, 5 * MIN, 9 * DAY]), behind: d.one([0, 0, 0, 1, 7, 14]), ...(d.r() < 0.3 ? { refuse: d.one(["busy", "down", "error", "payment", "platform", "later", "twice"]), times: 1 + d.n(4) } : {}), ...(d.r() < 0.3 ? { cut: 1 + d.n(2) } : {}) }); };
     b.net.before = () => { if (!calm && d.r() < bad) throw new TypeError("fetch failed"); }; b.net.after = () => { if (!calm && d.r() < bad) throw new TypeError("fetch failed"); };
     const person = () => {
       const t = s.target(), act = <V,>(what: string, fn: () => V) => { try { fn(); log.push(what); } catch (x) { if ((x as Error).name !== "Oops") throw x; log.push(`${what} (not allowed)`); } }, w = b.w, at = w.clock.now + d.one([MIN, HOUR, 5 * HOUR]);
       if (t.state === "failed") {
-        // Told to look first, a person looks. When TikTok itself didn't know, some press Try again without looking: the hub looks for them and asks once more. Then they do look.
-        const there = live().find((x) => x.ref.includes(`-${t.id}-`)), blind = on === "tiktok" && /didn't say/.test(t.error ?? "") && d.r() < 0.5; if (/look on /.test(t.error ?? "") && there && !blind) return act("it is there", () => w.as(harry, "post.handDone", { targetId: t.id, link: there.url }));
+        // Told to look first, a person looks. Some press Try again without looking. When nobody ever answered, the hub looks once more by the old name. When TikTok itself didn't know, the hub looks there for them and asks once more. Then they do look.
+        const there = live().find((x) => x.ref.includes(`-${t.id}-`)), blind = d.r() < 0.5 && (!!(t.step as { gone?: boolean } | null)?.gone || (on === "tiktok" && /didn't say|had a problem|has this already/.test(t.error ?? ""))); if (/look on /i.test(t.error ?? "") && there && !blind) return act("it is there", () => w.as(harry, "post.handDone", { targetId: t.id, link: there.url }));
         return act("try again", () => press(harry, "post.retry", { targetId: t.id, ...(d.r() < 0.4 ? { at } : {}) }));
       }
       const k = d.n(10); if (k < 2) act("move", () => w.as(harry, "post.move", { id: t.postId, at })); else if (k < 4) act("words", () => w.as(harry, "post.words", { targetId: t.id, words: { caption: `Words ${d.n(99)}` } })); else if (k === 4) act("cancel", () => w.as(harry, "post.cancel", { id: t.postId })); else if (k === 5) act("new version", () => { const v = w.upload(harry, s.v.id, { seconds: 30 + d.n(20) }); w.as(harry, "post.version", { id: t.postId, versionId: v.id }); });

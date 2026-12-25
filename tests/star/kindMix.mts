@@ -17,9 +17,9 @@ function mulberry32(a: number) {
 
 check(EVEN_KIND_MIX, "the even mix is on");
 // B10 (20 Oct 2026) put headers and volleys back in the bag; Mikey, 30 Nov
-// 2026, took them out again (lib/star/switchedOffKinds.ts).
-check(!EVEN_KINDS.includes("volley") && !EVEN_KINDS.includes("header"), "headers and volleys are out of the even mix");
-check(EVEN_KINDS.length === 8, "a round of the even mix is 8 kinds (10 less header and volley)");
+// 2026, took them out; back 25 Dec 2026, hit on the pitch (M25, M26).
+check(EVEN_KINDS.includes("volley") && EVEN_KINDS.includes("header"), "headers and volleys are in the even mix");
+check(EVEN_KINDS.length === 10, "a round of the even mix is 10 kinds");
 
 // The bag: each kind once per round, never twice in a row.
 const bag = newKindBag(), rng = mulberry32(7);
@@ -61,17 +61,19 @@ const corner = makeChance({
 });
 check(corner.sc.kind === "corner", "a corner request still gives a corner");
 
-// ── The real mix (free Wyscout central forwards, REAL_MIX) — not dealt live yet ──
+// ── The real mix (free Wyscout central forwards, REAL_MIX); live through roleMix.ts, tests/star/roleMix.mts ──
 {
   const round = realMixRound();
-  check(round.length === 17, `a real-mix round is 17 deals (${round.length})`);
+  // 17, and one more each for the header and the volley when they are switched on.
+  const len = 17 + EVEN_KINDS.filter((k) => k === "header" || k === "volley").length;
+  check(round.length === len, `a real-mix round is ${len} deals (${round.length})`);
   const bag = newKindBag(), dealt: Record<string, number> = {};
   const rr = mulberry32(11);
-  for (let i = 0; i < 17 * 40; i++) { const k = nextEvenKind(bag, rr, true); dealt[k] = (dealt[k] ?? 0) + 1; }
+  for (let i = 0; i < len * 40; i++) { const k = nextEvenKind(bag, rr, true); dealt[k] = (dealt[k] ?? 0) + 1; }
   for (const k of EVEN_KINDS) check((dealt[k] ?? 0) === (REAL_MIX[k] ?? 1) * 40, `real mix: ${k} ${dealt[k] ?? 0}, wanted ${(REAL_MIX[k] ?? 1) * 40}`);
   const deep = (dealt.midfield_pass ?? 0) + (dealt.buildup ?? 0) + (dealt.through_ball ?? 0);
-  check(deep / (17 * 40) > 0.45, "about half the real mix is deep");
-  check(dealt.one_on_one! * 8 < 17 * 40, "fewer one-on-ones than the even mix's one in 8");
+  check(deep / (len * 40) > 0.45, "about half the real mix is deep");
+  check(dealt.one_on_one! * 8 < len * 40, "fewer one-on-ones than the even mix's one in 8");
 }
 
 // Deep touches: about 9 highlights a striker, and none of it without the switch.

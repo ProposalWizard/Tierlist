@@ -8,9 +8,9 @@
  *  2. Before that request, its exact words and our own name for it (`ref`) are written down. The name is also the request's
  *     Idempotency-Key, so asking again is answered with the same post, not with a second one.
  *  3. When an answer got lost, we look for our name there, never for words that look like ours. Until it is found, only the very same
- *     request may go again. "Not there" counts as a no only when nothing has been sent for a while.
- *  4. A new go, with a new name, starts only when the service says the last one failed, was cancelled or never came in. If even TikTok
- *     or X doesn't know, a person looks.
+ *     request may go again. "Not there" counts as a no only a quarter of an hour after the last time it was asked for.
+ *  4. A new go, with a new name, never starts by itself once something was asked for, only when a person says so. Unless there was a clear
+ *     no, the sentence they read says where to look first, and the hub looks once more itself before it sends.
  *  5. What has to be stopped (a held post, a day's limit used up) is taken back there before the hub calls it failed.
  * One step makes 4 calls at the most, and one reading of the numbers 8 (Cloudflare's free plan, see ../engine.ts).
  */
@@ -25,8 +25,8 @@ import type { Engine } from "../engine";
 import { Lost, Plain, type Adapter, type Going, type Next, type Step, type Syncing, type Undone } from "../platform";
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, BASE = "https://api.zernio.com/v2";
-/** A request that got no answer may still be on its way in for this long. Until then "not there" is no answer. */
-const SETTLED = 6 * MIN;
+/** What was asked for counts as out for this long, unless somebody clearly refused it: the service and the platforms can be minutes behind. Until then "not there" and "something went wrong" are no answer. */
+const SETTLED = 15 * MIN;
 /** The service remembers a request's name for 24 hours. After that the same name could make a second post. */
 const NAME_LIVES = 23 * HOUR;
 /** The service's word for each place. */
@@ -37,7 +37,7 @@ type J = Record<string, unknown>;
 export interface No { ok: false; status: number; code: string; message: string; details: J; /** Milliseconds it asks us to wait. */ wait: number | null; /** It says that the same request may work later. */ retry?: boolean }
 export type Said<V> = { ok: true; status: number; v: V; at: string | null } | No;
 export interface Line { key: string; host(real: string): string; fetch(url: string, init?: RequestInit, seconds?: number): Promise<Response> }
-export interface Leg { platform?: string; accountId?: string; status?: string; publishedAt?: string | null; platformPostId?: string | null; platformPostUrl?: string | null; error?: { message?: string; category?: string } | null; hold?: { reason?: string } | null; deferral?: { reason?: string; estimatedPublishAt?: string } | null; removedFromPlatformAt?: string | null }
+export interface Leg { platform?: string; accountId?: string; status?: string; publishedAt?: string | null; platformPostId?: string | null; platformPostUrl?: string | null; error?: { message?: string; category?: string; source?: string } | null; hold?: { reason?: string } | null; deferral?: { reason?: string; estimatedPublishAt?: string } | null; removedFromPlatformAt?: string | null; platformOptions?: { draft?: boolean; privacyLevel?: string } | null }
 export interface There { id: string; status: string; externalId?: string | null; content?: string | null; mediaItems?: { type?: string }[]; platforms?: Leg[] }
 export interface AccountThere { id: string; platform: string; profileId: string; platformUserId?: string | null; username?: string | null; displayName?: string | null; profilePicture?: string | null; profileUrl?: string | null; status: string; needsReconnection?: boolean; followersCount?: number | null; xCapabilities?: { analytics?: boolean } | null }
 export interface Page<R> { data?: R[]; pagination?: { nextCursor?: string | null; hasMore?: boolean }; meta?: { analyticsOff?: string[] } }
@@ -69,7 +69,14 @@ const QUIET = "The posting service didn't answer.", BUSY = "The posting service 
 /** Words from outside, short enough to show and without the service's name. They are shown as text, never as a page. */
 export const theirs = (s: unknown) => (typeof s === "string" ? s : "").replace(/[\u0000-\u001f\u007f<>]+/g, " ").replace(/https?:\/\/\S+/g, "").replace(/\bzernio('s)?\b/gi, (_m, own?: string) => `the posting service${own ?? ""}`).replace(/\s+/g, " ").trim().slice(0, 240);
 const signedOut = (at: string, name: string) => `${at} signed the hub out of ${name}. Connect it again on Accounts.`, parked = (name: string) => `The posting service has parked ${name}. Harry can switch it on again on its website.`;
-const ifThere = (at: string) => `If it is on ${at}, pick "I posted it myself" and paste its link.`, unseen = "Until then the hub can't see whether this is out.", NOT_OUT = "The posting service didn't answer, so this has not gone out.";
+const ifThere = (at: string) => `If it is on ${at}, press "I posted it myself" and paste its link.`, unseen = "Until then the hub can't see whether this is out.", NOT_SENT = ", so this has not gone out", NOT_OUT = `The posting service didn't answer${NOT_SENT}.`;
+/**
+ * For everything that was asked for and that nobody clearly refused: it may be about this very post, so looking comes before any other advice. While
+ * a step may be live the engine adds "look on …" itself. The hub also searches for those words: with them a new post of the same video warns people.
+ */
+const lookFirst = (at: string, then: string) => `Look on ${at} first: if it is there, press "I posted it myself" and paste its link. If not, ${then}`;
+/** They have it already. Somebody tries again by themselves on the way there, and the first try may have worked. */
+const HAS_IT = /duplicate/i;
 interface Bad { fail: string; lost?: boolean }
 /** What a clear no means for a person. Money and keys wait for one: they are never tried again by themselves. */
 export function refusal(r: No, a: { platform: Platform; name: string }): Bad {
@@ -82,14 +89,14 @@ export function refusal(r: No, a: { platform: Platform; name: string }): Bad {
     case "insufficient_balance": return { fail: BALANCE };
     case "free_tier_exceeded": return { fail: "The posting service has 2 accounts for free. For one more it needs a payment method. Harry can add one on its website." };
     case "insufficient_permissions": case "account_read_only": return { fail: "The hub's key isn't allowed to do this at the posting service. Make a key with all rights on its website, and put it in on Settings, App keys." };
-    case "platform_api_error": return { fail: said ? `${at} refused it: ${said}. ${change}` : `${at} refused it. ${change}` };
+    case "platform_api_error": return { fail: `${at} refused it${said ? `: ${said}` : ""}. ${HAS_IT.test(said) ? lookFirst(at, "change the words a little.") : change}` };
   }
   if (r.status === 401) return { fail: BAD_KEY }; if (r.status === 402 || r.code === "payment_required" || r.code === "usage_limit_reached" || r.code === "workspace_billing_required") return { fail: PAY };
   if (r.status === 429) return { fail: BUSY }; if (unclear(r)) return { fail: QUIET };
   return { fail: said ? `The posting service refused it: ${said}. ${change}` : `The posting service refused it. ${change}` };
 }
 /** The same, before anything was sent. No answer, or "come back later", is worth another try by itself. */
-const refused = (g: Going, r: No): Bad & { retry?: boolean; again?: number } => (unclear(r) || r.status === 429 ? { fail: r.status === 429 ? "The posting service was too busy, so this has not gone out." : NOT_OUT, retry: true, ...(r.wait ? { again: g.e.now + r.wait } : {}) } : refusal(r, g.account));
+const refused = (g: Going, r: No): Bad & { retry?: boolean; again?: number } => (unclear(r) || r.status === 429 ? { fail: r.status === 429 ? `The posting service was too busy${NOT_SENT}.` : NOT_OUT, retry: true, ...(r.wait ? { again: g.e.now + r.wait } : {}) } : refusal(r, g.account));
 
 /* ------------------------------------------------ one post */
 interface Way {
@@ -97,10 +104,10 @@ interface Way {
   /** Our own name for this go, and exactly what was sent under it, so that sending it again is the very same request. */ ref?: string; body?: J;
   /** How its words start, as sent. A photo post has two: the short title and the words under it. */ say?: string[];
   /** When it was first sent. From here on it may be live, until the service says otherwise. */ asked?: number;
-  /** When it was last sent, how often, and the last time that nobody answered. */ last?: number; sent?: number; open?: number;
-  /** A later try of the same go got a clear no, but an earlier one may still have come in. This is what the person reads then. */ no?: Bad;
+  /** When it was last sent, how often, and the last time that nobody answered. Whoever presses Try again starts a new round (`from`) of the same request. */ last?: number; sent?: number; open?: number; from?: number;
+  /** A later try of the same go got a clear no, but an earlier one may still have come in. This is what the person reads then. `clear`: there was no earlier one that nobody answered. */ no?: Bad & { clear?: boolean };
   /** The service knows this name, but doesn't show the post: never send it again. */ stuck?: boolean;
-  /** Looked for, long enough after the last try: it never came in. */ gone?: boolean;
+  /** Looked for, long enough after the last try: it never came in. */ gone?: boolean; /** …but nobody ever said no to it. So whatever goes wrong next, the sentence says where to look. */ doubt?: boolean;
   /** The service's own number for the post. */ id?: string;
   /** Since when it is out, but without its link. */ out?: number;
   /** It is being taken back there. Then this is what the person reads. */ back?: Bad;
@@ -168,33 +175,43 @@ async function start(g: Going, l: Line, s: Way): Promise<Next> {
   const r = await accountThere(l, g.account.platform, g.login), now = g.e.now; if (!r.ok) return refused(g, r);
   const bad = broken(r.v, g.account); if (bad) return bad; if (g.account.state === "lost") g.e.do("account.back", { id: g.account.id });
   if (now < g.at) { g.save(without(s), "ready"); return { wait: g.at }; }
-  // Still the same post as the last time it was tried: the very same request under the same name. Anything else gets a new one.
-  if (s.gone && s.ref && now - s.asked! < NAME_LIVES && same(s.body, bodyOf(g, s.ref))) return send(g, l, s);
+  // It was asked for before. Did it turn up after all? One more look, by its old name, before anything is sent.
+  const old = s.gone && s.ref ? await thePost(l, s) : null; if (old && !old.ok) return refused(g, old);
+  if (old?.v && !DEAD.test(legOf(old.v, g).status ?? old.v.status)) { g.save({ ...without(s, "body", "open", "gone", "doubt"), id: old.v.id }, "checking"); return { wait: g.e.now, state: "checking" }; }
+  // Still the same post as the last time it was tried: the very same request under the same name. Anything else gets a new one, and so does one that failed over there: its name is used up.
+  if (old && !old.v && now - s.asked! < NAME_LIVES && same(s.body, bodyOf(g, s.ref!))) return send(g, l, { ...s, sent: 0, from: now });
   const n = (s.n ?? 0) + 1, ref = `hub-${g.e.space.id}-${g.target.id}-${n}-${newId("g")}`; return send(g, l, { n, ref, body: bodyOf(g, ref), say: [...new Set([start60(g.text.text), start60(g.text.title)])].filter(Boolean) });
 }
 async function send(g: Going, l: Line, was: Way): Promise<Next> {
   const t = g.e.now, s: Way = { ...was, gone: undefined, no: undefined, asked: was.asked ?? t, last: t, open: t, sent: (was.sent ?? 0) + 1 }; g.save(without(s), "sending");
   const r = await ask(l, "POST", "/posts", { key: s.ref, body: s.body }), now = g.e.now;
-  if (r.ok) { const id = idIn(r); if (!id) return { wait: now + pause(1) }; g.save({ ...without(s, "body", "open"), id }, "checking"); return { wait: now + 5 * SEC, state: "checking" }; }
+  if (r.ok) { const id = idIn(r); if (!id) return { wait: now + pause(1) }; g.save({ ...without(s, "body", "open", "doubt"), id }, "checking"); return { wait: now + 5 * SEC, state: "checking" }; }
   if (r.code === "idempotency_conflict") return { wait: now + (r.wait ?? 10 * SEC) };
   if (r.code === "duplicate_content") return twin(g, l, s, was.open, r); if (r.code === "idempotency_key_reused") { g.save(without({ ...s, stuck: true })); return { wait: now + pause(1) }; }
   // TikTok or X itself said no, through the service. How far it had come by then nobody says, so we look before we believe it.
-  if (r.code === "platform_api_error" && !r.retry) return clearNo(g, s, t, refusal(r, g.account));
+  if (r.code === "platform_api_error" && !(r.retry && unclear(r))) return clearNo(g, s, t, { ...refusal(r, g.account), clear: was.open == null && !was.doubt });
   // Nobody said anything: it may have come in all the same. The next step looks first.
   if (unclear(r)) return { wait: now + Math.max(r.wait ?? 0, pause(s.sent!)), ...(now - s.asked! > 2 * MIN ? { note: "The posting service isn't answering. The hub keeps trying." } : {}) };
   return clearNo(g, s, was.open, refused(g, r));
 }
 /** This try got a clear no, so it made nothing. But an earlier try of the same go (`before`) that nobody answered may still have worked: then we look first. */
-function clearNo(g: Going, s: Way, before: number | undefined, no: Bad & { retry?: boolean; again?: number }): Next {
+function clearNo(g: Going, s: Way, before: number | undefined, no: Bad & { retry?: boolean; again?: number; clear?: boolean }): Next {
   if (before == null) { g.save(without({ ...s, open: undefined, gone: true }), "ready"); return no; }
-  g.save(without({ ...s, open: before, ...(no.retry ? {} : { no: { fail: no.fail, lost: no.lost } }) })); return { wait: Math.max(no.again ?? 0, g.e.now + pause(s.sent!)) };
+  g.save(without({ ...s, open: before, ...(no.retry ? {} : { no: { fail: no.fail, lost: no.lost, clear: no.clear } }) })); return { wait: Math.max(no.again ?? 0, g.e.now + pause(s.sent!)) };
+}
+/** An earlier try of this go was never answered and never found. Whatever stops it now, somebody looks before it is tried again. The account's own note stays about the account. */
+function doubtful<B extends Bad>(g: Going, b: B): B {
+  if (/look on /i.test(b.fail)) return b; if (b.lost) g.e.do("account.lost", { id: g.account.id, why: b.fail });
+  return { ...b, lost: undefined, fail: `${b.fail.replace(NOT_SENT, "")} An earlier try got no answer, so look on ${nameOf(g)} before you try again.` };
 }
 /** The service has seen these words and this video on this account in the last day. Is that ours? */
 async function twin(g: Going, l: Line, s: Way, before: number | undefined, no: No): Promise<Next> {
   const id = typeof no.details.existingPostId === "string" ? no.details.existingPostId : null, r = id ? await ask<There>(l, "GET", `/posts/${encodeURIComponent(id)}`) : null, now = g.e.now;
   if (r && !r.ok && r.status !== 404) return { wait: now + (r.wait ?? 30 * SEC) };
-  if (r?.ok && r.v.externalId?.startsWith(`hub-${g.e.space.id}-${g.target.id}-`) && !DEAD.test(legOf(r.v, g).status ?? r.v.status)) { g.save({ ...without(s, "body", "open"), id: id!, ref: r.v.externalId }, "checking"); return { wait: now, state: "checking" }; }
-  return clearNo(g, s, r?.ok ? before : s.open, { fail: `The same ${g.post.kind === "static" ? "pictures" : "video"} with the same words went to ${g.account.name} in the last 24 hours, and the posting service takes that only once a day. Change the words a little, or wait a day.` });
+  if (r?.ok && r.v.externalId?.startsWith(`hub-${g.e.space.id}-${g.target.id}-`) && !DEAD.test(legOf(r.v, g).status ?? r.v.status)) { g.save({ ...without(s, "body", "open", "doubt"), id: id!, ref: r.v.externalId }, "checking"); return { wait: now, state: "checking" }; }
+  // Of a photo post on TikTok they compare the title, because that is what we send as its words (bodyOf).
+  const still = g.post.kind === "static", what = still && g.account.platform === "tiktok" ? "title" : "words";
+  return clearNo(g, s, r?.ok ? before : s.open, { fail: `The same ${still ? "pictures" : "video"} with the same ${what} went to ${g.account.name} in the last 24 hours, and the posting service takes that only once a day. ${lookFirst(nameOf(g), `change the ${what} a little, or wait a day.`)}` });
 }
 
 /** These never go out any more by themselves. */
@@ -212,21 +229,23 @@ function silent(g: Going, s: Way, r: No): Next {
 
 /** The answer got lost. Is our post there? */
 async function find(g: Going, l: Line, s: Way): Promise<Next> {
-  const r = await thePost(l, s), now = g.e.now; if (!r.ok) return silent(g, s, r); if (r.v) { g.save({ ...without(s, "body", "open", "no", "stuck"), id: r.v.id }, "checking"); return { wait: now, state: "checking" }; }
+  const r = await thePost(l, s), now = g.e.now; if (!r.ok) return silent(g, s, r); if (r.v) { g.save({ ...without(s, "body", "open", "no", "stuck", "doubt"), id: r.v.id }, "checking"); return { wait: now, state: "checking" }; }
   // Not there yet. Until that is certain only the very same request may go again, and only while the yes for it stands: its name makes sure of one post a day.
-  const sent = s.sent ?? 1, last = s.last ?? s.asked!, age = now - s.asked!, enough = g.late || age > NAME_LIVES || (age > HOUR && sent >= 6);
+  const sent = s.sent ?? 1, last = s.last ?? s.asked!, age = now - s.asked!, enough = g.late || age > NAME_LIVES || (now - (s.from ?? s.asked!) > 40 * MIN && sent >= 6);
   if (!enough && !s.no && !s.stuck && same(s.body, bodyOf(g, s.ref!)) && wanted(g)) return now - last >= pause(sent) ? send(g, l, s) : { wait: last + pause(sent) };
   const sure = (s.open ?? last) + SETTLED; if (now < sure) return { wait: Math.min(sure, now + 2 * MIN), ...(age > 2 * MIN && wanted(g) ? { note: "The hub makes sure that nothing went out." } : {}) };
   if (s.stuck) return ask1st(g, s, `The posting service knows this post, but doesn't show what became of it. ${ifThere(nameOf(g))}`);
-  g.save(without({ ...s, open: undefined, no: undefined, gone: true }), "ready"); return s.no ?? (enough && !g.late ? { fail: NOT_OUT } : { wait: now });
+  // Looked for long enough. The hub still doesn't put another one in its place by itself, not even with new words: a person looks first.
+  const { no } = s; g.save(without({ ...s, open: undefined, no: undefined, gone: true, doubt: !no?.clear || undefined }), "ready"); if (no) return no.clear ? { fail: no.fail, lost: no.lost } : doubtful(g, { fail: no.fail, lost: no.lost });
+  return { fail: `The posting service didn't answer, and it doesn't have this post. ${lookFirst(nameOf(g), g.late ? "pick a new time." : "press Try again.")}` };
 }
 /** Nobody can tell. The hub never guesses here: a person looks first (the engine adds that to the sentence, because this step stays "maybe live"). */
 function ask1st(g: Going, s: Way, why: string): Next { return over(g, { ...s, unsure: true }, { fail: why }, "checking"); }
 /** This go is over, and nothing went out. A person can try again, and that is a new go. */
 const end = (g: Going, s: Way, b: Bad): Next => over(g, s, b, "preparing");
 function over(g: Going, s: Way, b: Bad, state: TargetState): Next { g.save({ ...without(s, "back", "body", "open"), over: { fail: b.fail, ...(b.lost ? { lost: true } : {}), at: g.e.now } }, state); return b; }
-/** Has anyone asked for another go since? If the hub stopped before it could say how this one ended, nobody has: then the sentence comes first. */
-const pressed = (g: Going, s: Way) => g.target.changedAt > s.over!.at + 2 * SEC || (g.post.approvedAt ?? 0) >= s.over!.at;
+/** Has anyone asked for another go since? If the hub stopped before it could say how this one ended, nobody has: then the sentence comes first. Both times are taken together, so anything later than a moment is a press. */
+const pressed = (g: Going, s: Way) => g.target.changedAt > s.over!.at + 100 || (g.post.approvedAt ?? 0) >= s.over!.at;
 
 const legOf = (p: There, g: Pick<Going, "login">): Leg => p.platforms?.find((x) => x.accountId === g.login.accountId) ?? p.platforms?.[0] ?? {};
 const linkOf = (l: string | null | undefined, p: Platform): string | null => (l && /^https:\/\//.test(l) && siteOf(l) === p ? l.slice(0, 500) : null);
@@ -239,7 +258,7 @@ async function look(g: Going, l: Line, s: Way): Promise<Next> {
   const r = await thePost(l, s), at = nameOf(g), now = g.e.now, since = now - (s.asked ?? now); if (!r.ok) return silent(g, s, r);
   if (!r.v) {
     // Either we took it out ourselves, or the service is a moment behind. After that nobody can say what became of it.
-    if (s.back) return end(g, s, s.back); if (now - (s.last ?? 0) < SETTLED) return { wait: now + 20 * SEC, state: "checking" };
+    if (s.back) return end(g, s, s.back); if (now - (s.last ?? 0) < SETTLED) return { wait: now + soon(since), state: "checking" };
     return ask1st(g, s, `Someone took this out at the posting service, so the hub can't tell whether it went out. ${ifThere(at)}`);
   }
   const p = r.v, leg = legOf(p, g), st = leg.status ?? p.status;
@@ -272,9 +291,12 @@ function failed(g: Going, s: Way, leg: Leg): Next {
   if (/(did|does|could|can)( ?n[o']t|not) confirm|unconfirmed|may (already )?(be|have been) (live|published|posted)/i.test(said)) {
     return ask1st(g, s, `${at} didn't say whether this went out. ${ifThere(at)}`);
   }
+  if (HAS_IT.test(said)) return ask1st(g, s, `${at} says that it has this already${words} ${ifThere(at)} If not, change the words a little.`);
   if (kind === "auth_expired") return end(g, s, { fail: signedOut(at, g.account.name), lost: true });
   if (kind === "platform_rate_limit" || kind === "quota_exhausted") return end(g, s, { fail: `${at} didn't take more posts from ${g.account.name}${words} Try it at another time.` });
-  return end(g, s, { fail: /^(user_content|user_abuse|account_issue|platform_rejected)$/.test(kind) ? `${at} refused it${words} Change it, or post it by hand.` : `${at} had a problem with it${words} Press Try again.` });
+  if (/^(user_content|user_abuse|account_issue|platform_rejected)$/.test(kind)) return end(g, s, { fail: `${at} refused it${words} Change it, or post it by hand.` });
+  // Something broke on the way. That is no clear no: it may be out all the same.
+  return ask1st(g, s, `${kind === "system_error" || leg.error?.source === "system" ? "The posting service" : at} had a problem with it${words} ${ifThere(at)}`);
 }
 /** Someone wants another go after one that is over. Did it go out after all, or did someone start it again over there? */
 async function again(g: Going, l: Line, s: Way): Promise<Next> {
@@ -282,6 +304,8 @@ async function again(g: Going, l: Line, s: Way): Promise<Next> {
   const r = await thePost(l, s), now = g.e.now; if (!r.ok) return silent(g, s, r); const leg = r.v && legOf(r.v, g), st = leg?.status ?? r.v?.status ?? "";
   if (r.v && leg && st === "published") return { done: outAs({ ...s, id: r.v.id }, leg, g.account.platform, now) };
   if (r.v && !DEAD.test(st)) { if (now < g.at && !s.unsure) return { wait: Math.min(g.at, now + 5 * MIN) }; g.save({ ...without(s, "over", "unsure", "shown", "look"), id: r.v.id }, "checking"); return { wait: now + 5 * SEC, state: "checking" }; }
+  // Nobody refused it, and it isn't long ago: what is still on its way over there must be able to show up first.
+  const sure = (s.last ?? s.asked!) + SETTLED; if (s.unsure && now < sure) return { wait: Math.min(sure, now + 2 * MIN), note: `The hub makes sure first that it isn't on ${nameOf(g)}.` };
   // Only for TikTok: there reading is free, and there it happens that nobody can say. On X every post that is read costs money, so a person looks.
   if (s.unsure && g.account.platform === "tiktok") { const n = await onTikTok(g, l, s); if (n) return n; }
   g.save(without({ n: s.n }), "preparing"); return { wait: g.e.now };
@@ -303,14 +327,18 @@ async function onTikTok(g: Going, l: Line, s: Way): Promise<Next | null> {
   const x = await ask<Page<Outside>>(l, "GET", "/external-posts", { q: { accountId: id, fromDate: dayOf(s.asked! - 24 * HOUR, "UTC"), limit: 100 } }); if (!x.ok) return silent(g, s, x);
   const other = (ext: string) => g.e.t.published.first("accountId=? AND externalId=? AND targetId IS NOT NULL AND targetId<>?", g.account.id, ext, g.target.id), says = s.say ?? [], like = (t: string) => !says.length || !t || says.some((w) => w === t || (t.length > 11 && (w.startsWith(t) || t.startsWith(w))));
   const hit = rowsOf(x.v).find((v) => v.platformPostId && v.platformPostId !== s.shown && Date.parse(v.publishedAt ?? "") > s.asked! - 5 * MIN && like(start60(v.content)) && !other(v.platformPostId)); if (!hit) return null;
-  return ask1st(g, { ...s, look: undefined, shown: hit.platformPostId! }, `TikTok has a post ${says.length && start60(hit.content) ? "with these words" : "that the hub doesn't know"} since ${clockOf(Date.parse(hit.publishedAt!), g.e.space.tz)}. If that is this one, pick "I posted it myself" and paste its link.`);
+  return ask1st(g, { ...s, look: undefined, shown: hit.platformPostId! }, `TikTok has a post ${says.length && start60(hit.content) ? "with these words" : "that the hub doesn't know"} since ${clockOf(Date.parse(hit.publishedAt!), g.e.space.tz)}. If that is this one, press "I posted it myself" and paste its link.`);
 }
 /** Nobody wants it any more. What hasn't gone out is taken back. What is out stays: the hub can't delete from TikTok, and says so. */
 async function tidy(e: Engine, a: T.Account, login: Record<string, unknown>, step: Step): Promise<Undone | void> {
   const s = step as Way; if (!s.asked || (s.over && !s.unsure)) return; const l = await line(e); if (!l) throw new Plain(NO_KEY, true);
-  const r = await thePost(l, s); if (!r.ok) throw speak(r, a); if (!r.v) { if (!s.gone && !s.id && e.now - (s.last ?? s.asked) < SETTLED) throw new Plain(QUIET, true); return; }
+  const r = await thePost(l, s); if (!r.ok) throw speak(r, a);
+  // "Not there" is an answer only when it was looked for long enough. And what the service had taken, and then doesn't know any more, may be out: then the engine keeps at it, and in the end says so.
+  if (!r.v) { if (s.gone || s.unsure || (!s.id && e.now - (s.last ?? s.asked) >= SETTLED)) return; throw new Plain(QUIET, true); }
   const leg = legOf(r.v, { login }), st = leg.status ?? r.v.status; if (st === "published") return { live: outAs({ ...s, id: r.v.id }, leg, a.platform, e.now) }; if (DEAD.test(st)) return;
-  const d = await ask(l, "DELETE", `/posts/${encodeURIComponent(r.v.id)}`); if (!d.ok && d.status !== 404) throw d.status === 409 ? new Plain("It is going out right now.", true) : speak(d, a);
+  const d = await ask(l, "DELETE", `/posts/${encodeURIComponent(r.v.id)}`); if (d.ok || d.status === 404) return;
+  // The answer got lost: gone is gone.
+  if (unclear(d)) { const x = await thePost(l, { id: r.v.id }); if (x.ok && !x.v) return; } throw d.status === 409 ? new Plain("It is going out right now.", true) : speak(d, a);
 }
 
 /* ------------------------------------------------ numbers */
@@ -334,8 +362,8 @@ const speak = (r: No, a: T.Account): Error => { const n = refusal(r, a); return 
  */
 const NEW = 30, SPAN = 60, YEAR = 365;
 interface Spot { from: string; to: string; cursor?: string }
-/** Where the older days are: `m` the numbers, `x` the posts made outside the hub. Null: read to the end. */
-interface Place { m: Spot | null; x: Spot | null }
+/** Where the older days are: `m` the numbers, `x` the posts made outside the hub. Null: read to the end. `off` is what only the first part sees and the last one says: the numbers are switched off over there. */
+interface Place { m: Spot | null; x: Spot | null; off?: true }
 const begin = (today: string): Place => { const s = { from: addDays(today, -NEW - SPAN), to: addDays(today, -NEW) }; return { m: s, x: s }; };
 async function older<R>(l: Line, path: string, accountId: string, s: Spot, today: string): Promise<Said<{ rows: R[]; next: Spot | null }>> {
   const r = await ask<Page<R>>(l, "GET", path, { q: { accountId, fromDate: s.from, toDate: s.to, limit: 100, cursor: s.cursor } });
@@ -351,7 +379,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
     const q = { ...p }; for (let i = 0; i < pages && (q.m || q.x); i++) if (q.m && (i % 2 === 0 || !q.x)) { const o = ok(await older<Row>(l, "/metrics/posts", id, q.m, today)); rows.push(...o.rows); q.m = o.next; } else { const o = ok(await older<Outside>(l, "/external-posts", id, q.x!, today)); elsewhere.push(...o.rows); q.x = o.next; }
     return q.m || q.x ? q : null;
   };
-  if (next) next = await more(next, 6);
+  if (next) { off = !!next.off; next = await more(next, 6); }
   else {
     me = ok(await accountThere(l, a.platform, login)); const bad = broken(me, a); if (bad) throw bad.lost ? new Lost(bad.fail) : new Plain(bad.fail); if (a.state === "lost") e.do("account.back", { id: a.id });
     // X charges for every post that is read, so its numbers stay off unless a person switches them on over there. The hub never does.
@@ -361,7 +389,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
     if (!paid) {
       const one = ok(await ask<Page<Row>>(l, "GET", "/metrics/posts", { q })), cursor = nextOf(one); rows.push(...rowsOf(one)); off = !!one.meta?.analyticsOff?.includes(id);
       if (cursor) rows.push(...rowsOf(ok(await ask<Page<Row>>(l, "GET", "/metrics/posts", { q: { ...q, cursor } })))); elsewhere.push(...rowsOf(ok(await ask<Page<Outside>>(l, "GET", "/external-posts", { q }))));
-      if (asked || !a.syncedAt) next = begin(today); else { const key = `service.older:${a.id}`, spot = await more(e.within((c) => c.meta<Place>(key)) ?? begin(today), 2); e.within((c) => c.setMeta(key, spot ?? begin(today))); }
+      if (asked || !a.syncedAt) next = { ...begin(today), ...(off ? { off: true } : {}) }; else { const key = `service.older:${a.id}`, spot = await more(e.within((c) => c.meta<Place>(key)) ?? begin(today), 2); e.within((c) => c.setMeta(key, spot ?? begin(today))); }
     }
   }
 
@@ -373,13 +401,16 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
     o.link ??= link; if (serviceId && !o.otherIds.includes(`service:${serviceId}`)) o.otherIds.push(`service:${serviceId}`); if (when > 0) o.at ??= when; found.set(k, o); return o;
   };
   const words = (o: Found, text: string | null | undefined) => { const t = (text ?? "").slice(0, 10_000); o.title = t.split("\n")[0]!.slice(0, 200) || undefined; o.caption = t || undefined; };
+  // Only what is out for everybody is a post. A draft in TikTok's inbox counts as "published" over there, and has no link until somebody posts it. If the hub took one of those for a post that somebody made by hand, it would stop its own.
+  const passed = (at: string | null | undefined) => Date.parse(at ?? "") <= e.now + 5 * MIN, open = (g: Leg) => { const o = g.platformOptions; return !!linkOf(g.platformPostUrl, a.platform) && passed(g.publishedAt) && !o?.draft && (o?.privacyLevel ?? "PUBLIC_TO_EVERYONE") === "PUBLIC_TO_EVERYONE"; };
   for (const p of made) {
     const leg = p.platforms?.find((x) => x.accountId === id); if (!leg) continue; const t = p.externalId?.startsWith(mine) ? e.t.targets.get(p.externalId.slice(mine.length).split("-")[0] ?? "") : null, ours = known({ externalId: leg.platformPostId ?? "", otherIds: [`service:${p.id}`] });
     // One of our own that the hub hasn't finished yet belongs to its post, not in the list of found ones. One that nobody wanted any more does belong there: it is up.
     if (!ours && t && t.state !== "cancelled" && t.state !== "done") { wait.add(p.id); afterAll(e, t.id, p); continue; }
+    if (!ours && !t && !open(leg)) continue;
     const o = add(leg.platformPostId, leg.platformPostUrl, leg.publishedAt, p.id); if (!o) continue; if (leg.removedFromPlatformAt) gone.push(o.externalId); if (!ours) { words(o, p.content); o.kind = p.mediaItems?.[0]?.type === "video" ? "short" : "static"; }
   }
-  for (const x of elsewhere) { const o = add(x.platformPostId, x.platformPostUrl, x.publishedAt); if (!o) continue; words(o, x.content); o.kind = /photo|image|carousel|text/i.test(x.mediaType ?? "") || /\/photo\//.test(o.link ?? "") ? "static" : "short"; o.thumb = x.thumbnailUrl && /^https:\/\//.test(x.thumbnailUrl) ? x.thumbnailUrl.slice(0, 2000) : null; }
+  for (const x of elsewhere) { if (!passed(x.publishedAt)) continue; const o = add(x.platformPostId, x.platformPostUrl, x.publishedAt); if (!o) continue; words(o, x.content); o.kind = /photo|image|carousel|text/i.test(x.mediaType ?? "") || /\/photo\//.test(o.link ?? "") ? "static" : "short"; o.thumb = x.thumbnailUrl && /^https:\/\//.test(x.thumbnailUrl) ? x.thumbnailUrl.slice(0, 2000) : null; }
   for (const r of rows) { const o = add(r.platformPostId, r.platformPostUrl, r.publishedAt, r.postId); if (!o || !r.metrics || r.syncStatus === "unavailable") continue; const n = numbersOf(a.platform, r.metrics, known(o)?.seconds ?? null); if (r.syncStatus !== "pending" || n.views) o.numbers = n; }
   // Numbers of a post the hub has never heard of say nothing. Its words come with another page.
   const list = [...found.values()].filter((o) => o.kind || known(o)).map(({ otherIds, ...o }) => ({ ...o, otherIds: otherIds.slice(0, 6) }));
@@ -387,6 +418,7 @@ async function read({ e, account: a, login, posts, asked, place }: Syncing): Pro
   const days = new Map<string, number>(), from = asked || !a.syncedAt ? "2000-01-01" : addDays(today, -4);
   if (fol?.ok) for (const d of rowsOf(fol.v)) { const day = (d.date ?? "").slice(0, 10), n = num(d.metrics?.followers); if (/^\d{4}-\d\d-\d\d$/.test(day) && day >= from && n != null) days.set(day, Math.round(n)); } if (me && num(me.followersCount) != null) days.set(dayOf(e.now, e.space.tz), Math.round(me.followersCount!));
   const profile = me && { ...(me.username ? { handle: `@${me.username}`.slice(0, 200) } : {}), ...(linkOf(me.profileUrl, a.platform) ? { url: me.profileUrl!.slice(0, 500) } : {}), ...(me.profilePicture && /^https:\/\//.test(me.profilePicture) ? { pictureUrl: me.profilePicture.slice(0, 2000) } : {}) };
+  // Only the very last save of the very last part is the end of a reading: that one sets the time, and says or clears the note.
   for (let i = 0; i === 0 || i < list.length; i += 400) { const last = i + 400 >= list.length; e.do("sync.save", { accountId: a.id, posts: list.slice(i, i + 400), done: last && !next, ...(last && me ? { days: [...days].slice(-800).map(([day, followers]) => ({ day, followers })), profile: profile! } : {}), ...(last ? { gone: gone.slice(0, 200), note: !off ? null : a.platform === "x" ? "X charges for reading numbers, so they are off. Harry can switch them on at the posting service's website." : "The numbers for this account are switched off at the posting service. Harry can switch them on at its website." } : {}) }); }
   if (next) return { place: next as unknown as Step };
 }
@@ -399,7 +431,8 @@ function afterAll(e: Engine, targetId: string, p: There) {
 export const service: Adapter = {
   async advance(g) {
     const s = g.step as Way, l = await line(g.e); if (!l) return { fail: mayBeLive(s) ? `${NO_KEY} ${unseen}` : NO_KEY, retry: true };
-    return s.over ? again(g, l, s) : s.id ? look(g, l, s) : s.asked && !s.gone ? find(g, l, s) : start(g, l, s);
+    if (s.over) return again(g, l, s); if (s.id) return look(g, l, s); if (s.asked && !s.gone) return find(g, l, s);
+    const n = await start(g, l, s); return s.doubt && "fail" in n ? doubtful(g, n) : n;
   },
   maybeLive: (step) => mayBeLive(step as Way), tidy,
   /** The real sign-in is kept over there, and every account there counts on its bill. The service waits an hour before it really forgets it. */

@@ -609,7 +609,7 @@ function StrikeDrill({
   // Your Aerial rides on the kick skills, so the strike screen can show your jump.
   const kickSkills = useMemo(() => ({ power: skills.power, technique: skills.technique, aerial: skills.aerial }), [skills.power, skills.technique, skills.aerial]);
   const instruction = kind === "aerial"
-    ? "The cross comes in and you meet it: tap the ball before the ring runs out. Hit its left side to send it right; head it on top, volley it as it drops."
+    ? "Header: hold to jump, slide to aim, let go on the green. Volley: drag back to aim, let go as the ring closes."
     : kind === "technique"
     ? "Drag back to aim and set power. Pick a spot on the ball to bend it through the cones."
     : kind === "freeKick"

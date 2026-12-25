@@ -1,7 +1,7 @@
 /** A whiteboard: the stage you work on, its toolbar, and the way to the hub. Used on its own page and inside a video's page. */
 import { ArrowLeft, Plus, Scan } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { NOTE_COLOURS, type NoteColour } from "../../../../shared/board";
 import { cleanLink } from "../../../../shared/link";
 import { Button, cx, Menu, Notice, toast, type MenuItem } from "../../kit";
@@ -28,6 +28,10 @@ export function useTop(whole = false) {
   return [hole, top] as const;
 }
 
+const tall = (f: () => void) => { addEventListener("resize", f); return () => removeEventListener("resize", f); };
+/** Too little height is left on the page, like on a phone lying on its side. Then the whiteboard takes the whole screen. `head`: what stands above it. */
+export function useLow(top: number | null, head = 0) { const phone = useWide(), high = useSyncExternalStore(tall, () => innerHeight); return top !== null && high - top - head - (phone ? 120 : 58) < 180; }
+
 /** Everything once, after that only what changed since. The live line says when to ask. */
 function useNews(store: Store) {
   const id = useSyncExternalStore(store.onAny, () => store.id), [since, setSince] = useState<number | undefined>(() => (store.loaded && store.at ? store.at : undefined)), q = useQ("board.get", { id: id ?? "none", ...(since === undefined ? {} : { since }) }, { on: !!id });
@@ -35,7 +39,7 @@ function useNews(store: Store) {
   return q;
 }
 
-export interface BoardProps { boardId: string | null; videoId?: string | null; /** Above the toolbar: where you are, the name. */ head?: (store: Store) => ReactNode; full?: boolean; onFull?: (on: boolean) => void; claude?: ReactNode; claudeItems?: MenuItem[]; className?: string; top: number | null }
+export interface BoardProps { boardId: string | null; videoId?: string | null; /** Above the toolbar: where you are, the name. */ head?: (store: Store) => ReactNode; full?: boolean; onFull?: (on: boolean) => void; claude?: (short: boolean) => ReactNode; claudeItems?: MenuItem[]; className?: string; top: number | null }
 export function Board({ boardId, videoId = null, head, full = false, onFull, claude, claudeItems, top }: BoardProps) {
   const space = useSpace(), me = useMe(), people = usePeople(), [, go] = useLocation(), phone = useWide(), store = useMemo(() => storeFor(space.id, me.person.id, boardId, videoId), [space.id, me.person.id, boardId, videoId]);
   const far = useRef<Host>(null!), desk = useMemo(() => new Desk(store, space.id, new Proxy({} as Host, { get: (_, k) => far.current[k as keyof Host] })), [store, space.id]), stale = useRef(0), files = useRef<HTMLInputElement>(null), [ask, setAsk] = useState<Ask | null>(null);
@@ -70,10 +74,11 @@ function ours(url: string): ReturnType<Host["link"]> | null {
 }
 function Examples({ onClose }: { onClose: () => void }) {
   const desk = useDesk(), { store } = desk; useSyncExternalStore(store.onAny, store.stampAny); const on = new Map([...store.shown.values()].filter((t) => typeof t.data.swipeId === "string").map((t) => [t.data.swipeId as string, t.id]));
-  return <PickExamples picked={[...on.keys()]} onClose={onClose} onPick={(id, yes) => { const was = on.get(id); if (yes && !was) desk.addThing("video", SIZE.tall, cardTall(SIZE.tall, 9 / 16), { swipeId: id }); else if (!yes && was) store.act(() => store.drop([was])); }} />;
+  const added = useRef<string[]>([]), close = () => { onClose(); const all = added.current.filter((i) => store.shown.has(i)); if (all.length > 1) desk.arrived(all); };
+  return <PickExamples picked={[...on.keys()]} onClose={close} onPick={(id, yes) => { const was = on.get(id); if (yes && !was) added.current.push(desk.addThing("video", SIZE.tall, cardTall(SIZE.tall, 9 / 16), { swipeId: id })); else if (!yes && was) store.act(() => store.drop([was])); }} />;
 }
 /** The menu of the right mouse button, at the mouse. */
-function RightClick({ onAsk }: { onAsk: (w: Ask) => void }) { const desk = useDesk(), at = useSyncExternalStore(desk.on, () => desk.menu); return at ? <Popped key={`${at.x} ${at.y}`} at={at} onAsk={onAsk} /> : null; }
+function RightClick({ onAsk }: { onAsk: (w: Ask) => void }) { const desk = useDesk(), at = useSyncExternalStore(desk.on, () => desk.menu); return at ? <Popped key={at.n} at={at} onAsk={onAsk} /> : null; }
 function Popped({ at, onAsk }: { at: { x: number; y: number }; onAsk: (w: Ask) => void }) {
   const desk = useDesk(), el = useRef<HTMLElement | null>(null), items = useDeeds(desk, onAsk); useEffect(() => { el.current?.click(); }, []);
   return <Menu items={items} button={({ ref, ...p }) => <button type="button" data-board-tools tabIndex={-1} aria-label="What you can do here" ref={(e) => { el.current = e; ref(e); }} style={{ position: "fixed", left: at.x, top: at.y, width: 0, height: 0 }} {...p} />} />;
@@ -87,9 +92,15 @@ function Stage({ phone, trouble }: { phone: boolean; trouble: ReactNode }) {
   const spot = `at:${desk.space}:`;
   useLayoutEffect(() => {
     if (!loaded) return; const [x, y, k] = (keep.get(spot + (store.id ?? "new")) ?? "").split(",").map(Number); if (x !== undefined && y !== undefined && k && [x, y, k].every(Number.isFinite)) view.set(view.w / 2 - x * k, view.h / 2 - y * k, k);
-    const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) { desk.everything(true); } });
+    const see = view.sight(); if (!store.size) view.fit(null, { now: true }); else if (!k || ![...store.shown.keys()].some((id) => { const r = store.rect(id)!; return r.x < see.x + see.w && r.y < see.y + see.h && r.x + r.w > see.x && r.y + r.h > see.y; })) requestAnimationFrame(() => { const t = view.byHand; if (!t) desk.opening(); });
     let wait = 0; const save = () => { clearTimeout(wait); wait = window.setTimeout(() => { if (store.id && view.byHand) keep.set(spot + store.id, [(view.w / 2 - view.x) / view.k, (view.h / 2 - view.y) / view.k, view.k].map((n) => Math.round(n * 1000) / 1000).join()); }, 400); }; return view.on(save);
   }, [desk, store, view, loaded, spot]);
+  // Somebody searched for words and came here from what was found: straight to the thing that says them.
+  // It leaves the address again, so Back comes back to where you were, and finding the same words twice works twice.
+  const search = useSearch(), [path, nav] = useLocation(); useEffect(() => {
+    const sp = new URLSearchParams(search), id = sp.get("thing"); if (!loaded || !id) return; const r = store.rect(id); if (r) { view.hand(); desk.pick([id]); view.fit(r, { now: true }); }
+    sp.delete("thing"); const rest = sp.toString(); nav(path + (rest && `?${rest}`), { replace: true });
+  }, [desk, store, view, loaded, search, path, nav]);
   return (
     <div ref={stage} className={css.stage} tabIndex={0} role="application" aria-label="Whiteboard" data-tool={desk.space_ ? "hand" : desk.tool} data-busy={desk.busy ?? undefined} data-look={desk.edit ? undefined : true}>
       <div ref={dots} className={css.dots} />

@@ -13,15 +13,20 @@ No game to buy and no voice. Harry pastes one message, we do the rest. Everythin
 
 | Time | Picture | Words on screen |
 |---|---|---|
-| 0:00 | The real table, down to the bottom row | "Man United are bottom at Christmas. Their mission? Keep them up." |
-| 0:12 | Three saves: Claude, ChatGPT, nobody | "Do nothing and they stay up 59 times in 100." |
-| 0:30 | Both plans | Their real words, then both teams on a pitch |
-| 2:00 | First games | Each AI's score guess, then the result |
-| 3:00 | January | Bid, yes or no, fee, player |
-| 4:00 | The run of games | Live table, three-line chart, result dots, right results out of 22 |
-| 6:30 | Last day | Live table, goals from every ground |
-| 7:45 | Nobody, then the loser, then the winner | Final places |
-| 8:15 | 10,000 seasons | The dots fill in, and the last number is held back |
+| 0:00 | The real table, down to the bottom row. Both AIs with their model names | "Man United are bottom at Christmas. Their mission? Keep them up." |
+| 0:06 | The last day in 3D, stopped as the ball leaves the boot | "ONE LAST DAY" |
+| 0:11 | Nobody gets the job too: 100 little seasons, 59 green | "That's the number to beat." |
+| 0:18 | Three rules over moving football | "Our own season. One plan each. Same luck in all three." |
+| 0:30 | Both teams side by side, the men they disagree on lit up | Their real words |
+| 0:42 | Game 1, first goal over the whole screen | Each AI's score guess, then the result |
+| 1:00 | Games 2 and 3, each AI's style, then January | Why this style, why these signings, bid, yes or no |
+| 2:00 | The run of games. Games that split the three saves are shown in full, the rest go by on cards | Table, three-line chart, result dots, right results out of 22 |
+| last 3 minutes | The last day, nobody first. Then what they wrote for this moment | Final places |
+| the end | PICK NOW, then 10,000 seasons, what each choice did, the series score | The last number is held back |
+
+How long each game is on screen is a written rule, locked before either plan was played: `season/film/cut-rule.txt`.
+
+**To finish it:** save ChatGPT's whole reply as `season/plans/chatgpt.txt`, then run `bash season/make-film.sh`. It plays the seasons, films the goals, draws the film and the short, adds the sound and checks both. It can be stopped and started again.
 
 ---
 

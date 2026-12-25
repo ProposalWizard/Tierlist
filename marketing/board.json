@@ -1746,9 +1746,9 @@
  {
   "id": "idea-build-football-game-series",
   "title": "Building a football game: the series, from day 1",
-  "stage": "idea",
+  "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T05:06:00Z",
+  "updated": "2026-12-25T12:43:05Z",
   "postOn": "2027-01-12",
   "line": "Retold from patch notes zero (v0.1) up to the beta, so viewers feel they built it with us. Long-form series + 50-100 shorts. Harry to send indie dev references.",
   "script": "docs/marketing/plans/series-how-we-made-the-game.md",
@@ -1762,7 +1762,8 @@
    "2026-12-17 Outline: 13 episodes (0-12), 72 shorts in 7 groups, ep 1 beat sheet. Waiting on Harry's indie-dev refs.",
    "2026-12-24 Trailer dropped for a full episode 1 (GAFFER, 6,150 subs, 93k and 127k). New teleprompter in the v66 kit.",
    "2026-12-25 Devlogs analysed. First 5 \"Day N\" shorts listed.",
-   "2026-12-25 Date in the new plan: 2027-01-12 (moves if a job on Harry's list moves)"
+   "2026-12-25 Date in the new plan: 2027-01-12 (moves if a job on Harry's list moves)",
+   "2026-12-25 Episode 1: picture edit started with a guide voice, real July game next to today. Harry films his parts Fri 8 Jan."
   ]
  },
  {
@@ -1847,7 +1848,7 @@
   "title": "v78 · I Made ChatGPT Play Football Against Claude",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T05:06:00Z",
+  "updated": "2026-12-25T12:43:05Z",
   "postOn": "2026-12-31",
   "line": "No voice. Each AI coaches a team that starts knowing nothing and practises tens of thousands of games, then a best of five.",
   "script": "docs/marketing/videos/v78-ai-trains-football/",
@@ -1858,7 +1859,8 @@
   "log": [
    "2026-12-25 Harry: \"i MADE chat gpt play football against claude is a banger\".",
    "2026-12-25 Test pitch works: 3 v 3, both test teams learning (from 0.04 to 3 goals a game). Real coaches still to come: one from ChatGPT, one from a fresh Claude.",
-   "2026-12-25 Date in the new plan: 2026-12-31 (moves if a job on Harry's list moves)"
+   "2026-12-25 Date in the new plan: 2026-12-31 (moves if a job on Harry's list moves)",
+   "2026-12-25 Whole test cut (7:23) and a 30 s short done with stand-in teams. Waiting for ChatGPT's robot team."
   ]
  },
  {
@@ -1885,7 +1887,7 @@
   "title": "v80 · ChatGPT vs Claude Make a Football Advert",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T05:06:00Z",
+  "updated": "2026-12-25T12:43:05Z",
   "postOn": "2027-01-05",
   "line": "Both direct a 30-second boot advert for a made-up brand from the same folder of 3D parts. Viewers vote blind.",
   "script": "docs/marketing/videos/v80-ai-football-ad/kit/PROMPT.md",
@@ -1895,7 +1897,8 @@
   "links": [],
   "log": [
    "2026-12-25 Harry: \"Making a nike ad with claude vs astra\". Made-up brand, so no real logo is copied. No Higgsfield: everything is built in our 3D.",
-   "2026-12-25 Date in the new plan: 2027-01-05 (moves if a job on Harry's list moves)"
+   "2026-12-25 Date in the new plan: 2027-01-05 (moves if a job on Harry's list moves)",
+   "2026-12-25 Film and short built with an empty place for ChatGPT's advert."
   ]
  },
  {
@@ -1922,7 +1925,7 @@
   "title": "v82 · Football, But I Secretly Control The Game With My Voice",
   "stage": "idea",
   "owner": "Claude",
-  "updated": "2026-12-25T06:31:15Z",
+  "updated": "2026-12-25T10:40:00Z",
   "postOn": null,
   "line": "Harry builds his own Skydive in Claude, then uses it to change the football game by talking while a mate plays it.",
   "script": "docs/marketing/videos/v82-skydive-in-claude/concept.md",
@@ -1933,7 +1936,9 @@
   "log": [
    "2026-12-25 Harry: \"I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that\".",
    "2026-12-25 Research: 94 searches, 1,552 videos. Rebuilding Skydive is crowded (35 in 10 days, middle one 7k). Secretly changing a football game by talking: nobody yet.",
-   "2026-12-25 Waiting on Harry's yes to the angle. Instant changes have to be built before filming."
+   "2026-12-25 Waiting on Harry's yes to the angle. Instant changes have to be built before filming.",
+   "2026-12-25 Harry said yes: start it. Next: a test page where the football changes about 2 seconds after he speaks, then a 10-minute try. Script only after that. No date yet.",
+   "2026-12-25 The test page is built: whisper, and the goal, ball or keeper changes in about 2 s (pretend AI). Next: put it on the live site when Harry says yes, then the 10-minute try."
   ]
  },
  {

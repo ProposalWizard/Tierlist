@@ -21,7 +21,7 @@ import { PlanCards, PlanTable } from "./Table";
 const START = { q: "", stage: "", kind: "", who: "", hook: "", series: "", audience: "", from: "", to: "", away: "", view: "", sort: "", group: "", older: "", saved: "" };
 const VIEWS = [{ value: "table", label: "Table", icon: TableProperties }, { value: "board", label: "Board", icon: Columns3 }, { value: "notebook", label: "Notebook", icon: BookOpen }] as const;
 type View = (typeof VIEWS)[number]["value"];
-const SORTS: Record<SortBy, string> = { title: "Title", stage: "Stage", who: "Responsible", kind: "Format", hook: "Hook", date: "Date" };
+const SORTS: Record<SortBy, string> = { title: "Title", stage: "Stage", who: "Responsible", kind: "Format", series: "Series", date: "Date" };
 
 /** The bare address opens the way of looking this device used last. */
 export default function Plan() {

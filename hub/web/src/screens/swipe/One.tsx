@@ -6,12 +6,12 @@ import { embedOf } from "../../../../shared/link";
 import { clip } from "../../../../shared/time";
 import type { SwipeView } from "../../../../shared/types";
 import { Button, ChoicePick, cx, Dialog, Field, ForClaude, IconButton, Input, KindPick, Menu, Notice, TextBox, toast, Wait } from "../../kit";
-import { useAct, useQ, type ArgsOf } from "../../lib/hub";
+import { change, useAct, useQ, type ArgsOf } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
-import { short } from "../../lib/words";
+import { cutText, short } from "../../lib/words";
 import { NewVideo } from "../plan/NewVideo";
-import { choose, framesOf, From, Picture, sendFile, Tags, useDraft } from "./bits";
-import { beatOf, choicesIn, pointsOf } from "./find";
+import { choose, framesOf, From, Picture, readFile, sendFile, Tags, useDraft } from "./bits";
+import { beatOf, choicesIn, formatFrom, pointsOf } from "./find";
 import css from "./swipe.module.css";
 
 const web = (l: string | null | undefined) => (l && /^https:\/\//.test(l) ? l : null);
@@ -22,7 +22,7 @@ export function OneExample({ id, first, onClose, onMoved }: { id: string; first?
   if (!s) return <Dialog title="Example" wide onClose={onClose}>{q.error ? <Notice tone="bad">{q.error.message}</Notice> : <Wait lines={6} />}</Dialog>;
   const flat = !isTall(s), play = (at: number) => setFrom(at);
   return (
-    <Dialog title={s.title} wide onClose={onClose} foot={<><More s={s} onClose={onClose} /><AskClaude s={s} />{space.may.edit && <Button go icon={WandSparkles} onClick={() => setOurs(true)}>Make ours</Button>}</>}>
+    <Dialog title={cutText(s.title, 120)} wide onClose={onClose} foot={<><More s={s} onClose={onClose} /><AskClaude s={s} />{space.may.edit && <Button go icon={WandSparkles} onClick={() => setOurs(true)}>Make ours</Button>}</>}>
       <div className={cx(css.one, flat && css.flat, !s.read && css.bare)}>
         <div className={css.play}><Player s={s} from={from} onPlay={play} /><About s={s} /></div>
         <Saw s={s} onBeat={canJump(s) ? play : undefined} />
@@ -74,8 +74,8 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   const r = s.read, space = useSpace(), people = usePeople(), look = canLook(s);
   if (!r) return (
     <section className={css.saw} style={{ gap: 10 }}><h3 style={{ margin: 0 }}>What Claude saw</h3>
-      <p className="dim">{look ? `Not read yet. Press For Claude: it looks at the ${isPicture(s) ? "picture" : "frames"} and writes it up.` : `Not read yet. ${s.stateNote ?? "Claude often can't open a link like this, so add the video or a screenshot first."}`}</p>
-      {!look && space.may.edit && <p><Button icon={Upload} onClick={() => void add(space.id, s.id)}>Add the video or a picture</Button></p>}
+      <p className="dim">{look ? `Not read yet. Press For Claude: it looks at the ${isPicture(s) ? "picture" : "frames"} and writes it up.` : `Not read yet. ${s.stateNote ?? `${s.url ? "Claude often can't open a link like this, so add" : "Add"} the video or a screenshot first.`}`}</p>
+      {!look && space.may.edit && <p><Button icon={Upload} onClick={() => void add(space.id, s)}>Add the video or a picture</Button></p>}
     </section>
   );
   const hook = beatOf(r.hook);
@@ -92,19 +92,22 @@ function Saw({ s, onBeat }: { s: SwipeView; onBeat?: (at: number) => void }) {
   );
 }
 function Points({ text }: { text: string }) { return <ul className={css.points}>{pointsOf(text).map((p, i) => <li key={i} className={p.point ? css.dot : undefined}>{p.words}</li>)}</ul>; }
-async function add(space: string, id: string) { const [f] = await choose(); if (f) { void sendFile(space, id, f); toast("Sending it. You can carry on."); } }
+async function add(space: string, s: SwipeView) {
+  const [f] = await choose(); if (!f) return; void sendFile(space, s.id, f, !!s.file); toast("Sending it. You can carry on.");
+  const kind = formatFrom((await readFile(f).catch(() => null))?.kind ?? null, s); if (kind) void change(space, "swipe.update", { id: s.id, kind });
+}
 
 /* ------------------------------------------------ ours */
 function Ours({ s }: { s: SwipeView }) {
   const { may } = useSpace(), all = useQ("swipes.list", {}, { on: may.edit }).data ?? [];
   const save = useAct("swipe.update", { first: (see, a) => { const { id: _, url: _u, ...p } = a, up = <X extends SwipeView>(x: X): X => (x.id === s.id ? ({ ...x, ...p } as X) : x); see("swipes.list", (l) => l.map(up)); see("swipe.get", up); } });
-  const put = (p: Omit<ArgsOf<"swipe.update">, "id">) => save.run({ id: s.id, ...p }), note = useDraft(s.note ?? "", (v) => put({ note: v || null })), name = useDraft(s.title, (v) => (v ? put({ title: v }) : Promise.resolve(true)));
+  const put = (p: Omit<ArgsOf<"swipe.update">, "id">) => save.run({ id: s.id, ...p }), note = useDraft(`${s.id} note`, s.note ?? "", (v) => put({ note: v || null }), () => toast("Someone else wrote a note at the same time. Both are kept.")), name = useDraft(`${s.id} name`, s.title, (v) => (v ? put({ title: v }) : Promise.resolve(true)));
   const used = s.usedIn.length > 0 && <div className={css.used}><h3>Used in</h3>{s.usedIn.map((v) => <Link key={v.id} href={`/video/${v.id}`}><b>{v.code}</b><span className="cut">{v.title}</span></Link>)}</div>;
   if (!may.edit) return <div className={css.mine}>{s.note && <div><h3>Our note</h3><p>{s.note}</p></div>}{!!s.tags?.length && <p className="dim">{s.tags.join(", ")}</p>}{used}</div>;
   return (
     <div className={css.mine}>
       <Field label="Our note"><TextBox {...note} maxLength={2000} rows={2} placeholder="What do you like about it?" /></Field>
-      <Field label="Tags"><Tags value={s.tags ?? []} known={choicesIn(all, (x) => x.tags ?? [])} onValue={(tags) => void put({ tags })} /></Field>
+      <Tags value={s.tags ?? []} known={choicesIn(all, (x) => x.tags ?? [])} onValue={(tags) => void put({ tags })} />
       <div className={css.two}><Field label="Format"><KindPick value={s.kind} empty="Not set" onValue={(kind) => void put({ kind })} /></Field><Field label="Hook"><ChoicePick list="hook" value={s.hook} empty="Not set" onValue={(hook) => void put({ hook })} /></Field></div>
       <Field label="Name"><Input {...name} maxLength={300} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} /></Field>
       {used}
@@ -115,7 +118,7 @@ function Ours({ s }: { s: SwipeView }) {
 /* ------------------------------------------------ the buttons at the bottom */
 const JOB = "Write up this saved example in the swipe file: what the hook is, the beats with their times, why it works, what we should copy, the sound, and the words on screen.";
 function AskClaude({ s }: { s: SwipeView }) {
-  const from = s.sheet ? "The hub has a contact sheet of it: many frames in one picture, each with its time. Look at that first." : isPicture(s) ? "The hub has a picture of it. Look at that." : s.url ? `There are no frames of it in the hub yet, only this link: ${s.url} . If you can't open it, say so and ask for the video or a screenshot.` : "";
+  const from = isPicture(s) ? "The hub has a picture of it. Look at that." : s.sheet ? "The hub has a contact sheet of it: many frames in one picture, each with its time. Look at that first." : s.url ? `There are no frames of it in the hub yet, only this link: ${s.url} . If you can't open it, say so and ask for the video or a screenshot.` : "";
   return <ForClaude kind="swipe" job={JOB} swipe={{ id: s.id, title: s.title }} more={[from, s.note && `Our own note on it: ${s.note}`].filter(Boolean).join("\n")} />;
 }
 function More({ s, onClose }: { s: SwipeView; onClose: () => void }) {
@@ -123,8 +126,8 @@ function More({ s, onClose }: { s: SwipeView; onClose: () => void }) {
   const putAway = async () => { if (!(await away.run({ id: s.id, on: !s.archivedAt }))) return; if (s.archivedAt) toast("It's back in the swipe file."); else { onClose(); toast("Put away.", { label: "Undo", go: () => void away.run({ id: s.id, on: false }) }); } };
   const items = [
     s.file && { label: isVideo(s) ? "Download the video" : "Download the picture", icon: Download, href: s.file.download },
-    s.sheet && { label: "See its frames", note: "The picture Claude looks at", icon: Images, href: s.sheet },
-    space.may.edit && { label: s.file ? "Change the video or picture" : "Add the video or a picture", icon: Upload, onPick: () => void add(space.id, s.id) },
+    s.sheet && !isPicture(s) && { label: "See its frames", note: "The picture Claude looks at", icon: Images, href: s.sheet },
+    space.may.edit && { label: s.file ? "Change the video or picture" : "Add the video or a picture", icon: Upload, onPick: () => void add(space.id, s) },
     space.may.edit && s.url && { label: "Look at the link again", icon: RotateCw, onPick: () => void look.run({ id: s.id }) },
     space.may.edit && { label: s.archivedAt ? "Bring it back" : "Put away", icon: s.archivedAt ? ArchiveRestore : Archive, onPick: () => void putAway() },
   ].filter((x) => !!x);

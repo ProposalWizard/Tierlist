@@ -27,3 +27,6 @@ d790f5b4439a2a51178c93c61128f4b468464b8af001372b5e7a8b1b93d7fbb3  plan.mjs
 
 # Claude's answer, word for word as it came in. The program stops if a letter of it changes.
 62bd4f629c9b804aaa4f37cbbec3b9cb1612feef0ee159ba28ebddc7a0923b9e  plans/claude.txt
+
+# 25 December 2026, 07:50 UTC: how the film spends its time (which games are shown in full, which goals are filmed). Written before either plan was played. It changes no result.
+8612d60e0e501ea527686d0d95b69dadb3a72fbab9a41677b04bd0877f1867ba  film/cut-rule.txt
