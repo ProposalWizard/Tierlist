@@ -88,6 +88,8 @@ interface Props {
    *  no door on purpose, so Home says when the summer window comes. Only in
    *  the season's last four weeks (J1, 25 Dec 2026); null the rest of the year. */
   windowLine?: string | null;
+  /** A pop-up is over Home: he celebrates your win once it has gone, not behind it. */
+  busy?: boolean;
 }
 
 export const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
@@ -664,7 +666,7 @@ function BootsLine({ career }: { career: CareerState }) {
   );
 }
 
-function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, hallChase }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
+function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
   const [skin] = useFigureSkin();
   const style = useAvatarStyle();
   const look = skin === "classic" ? "A1" : style;
@@ -672,7 +674,7 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
   const last = [...lastFive(career), ...lastFive(career, true)].sort((a, b) => a.ts - b.ts).at(-1);
   const [celebrate, setCelebrate] = useState(false);
   useEffect(() => {
-    if (!last || last.res !== "W") return;
+    if (busy || !last || last.res !== "W") return;
     const key = `kib-celebrated-${career.season}-${last.week}`;
     try { if (sessionStorage.getItem(key)) return; } catch { /* ignore */ }
     const on = setTimeout(() => {
@@ -682,7 +684,7 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
     const off = setTimeout(() => setCelebrate(false), 2100);
     return () => { clearTimeout(on); clearTimeout(off); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [career.season, last?.week, last?.res]);
+  }, [career.season, last?.week, last?.res, busy]);
   // No goal. The stadium picture still lines its hoardings up with the same
   // marker the Old look used, so the set behind him does not move.
   const marker = goalBoxFor(figW, figH, 0).hoardings;
