@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 25 Dec 2026 — Secret Free Roam: the football changes while your mate plays (Harry branch, not live)
+
+For video v82. `/star-free-roam-dev` is the mate's game (3D Free Roam, no clock, nothing else on screen); `/star-free-roam-dev/remote` is Harry's phone: hold and whisper, or "Claude, …". Words → `/api/admin/secret-game` (same key, pass and £5 limit as Talk back, now shared in `lib/liveSpend.ts`) → 15 numbers inside fixed limits (`lib/star/play3d/tricks.ts`) → the Gaffers live line (`wireFor(code, "secret")`) → `World.setTricks`. Back-up words after 2.5 s. Measured with a pretend AI of 0.9 s: 1.9 and 2.1 s. 20 seeded ordinary games are the same to the last number as before. Two faults found by looking at the pictures, not by a test: the page changed a second, unseen game; the stadium merges its goalposts (`looseGoal` keeps the near goal apart). Not tried with a real voice or the real AI. Test: `tests/star/tricks.mts`.
+
 ## 25 Dec 2026 — A career that stopped saving: half an emoji (Harry branch, not live)
 
 `[star/career] cloud save failed: Empty or invalid json`: the database refuses the whole save for one half of an emoji. `initialsOf` cut names like "Goals Ranked 🔢" in half, so every match with Football Twitter on (admins only) made a save that could never upload. The log showed far more than one week's 18: 151 failures since 31 Oct. On 24 Dec all of them were one admin, two save slots; the request log shows which upload first failed. Fixed: every upload is cleaned (`lib/star/cleanText.ts`), initials and other cuts keep whole characters. Test: `tests/star/saveCleanText.mts`. Brain: FACT-DAT-020. Once live, a stuck career uploads at its next save. Not done: the slot 1 log can name the wrong reason (the second try's error).

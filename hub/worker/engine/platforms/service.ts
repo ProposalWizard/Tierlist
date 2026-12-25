@@ -244,8 +244,8 @@ function ask1st(g: Going, s: Way, why: string): Next { return over(g, { ...s, un
 /** This go is over, and nothing went out. A person can try again, and that is a new go. */
 const end = (g: Going, s: Way, b: Bad): Next => over(g, s, b, "preparing");
 function over(g: Going, s: Way, b: Bad, state: TargetState): Next { g.save({ ...without(s, "back", "body", "open"), over: { fail: b.fail, ...(b.lost ? { lost: true } : {}), at: g.e.now } }, state); return b; }
-/** Has anyone asked for another go since? If the hub stopped before it could say how this one ended, nobody has: then the sentence comes first. */
-const pressed = (g: Going, s: Way) => g.target.changedAt > s.over!.at + 2 * SEC || (g.post.approvedAt ?? 0) >= s.over!.at;
+/** Has anyone asked for another go since? If the hub stopped before it could say how this one ended, nobody has: then the sentence comes first. Both times are taken together, so anything later than a moment is a press. */
+const pressed = (g: Going, s: Way) => g.target.changedAt > s.over!.at + 100 || (g.post.approvedAt ?? 0) >= s.over!.at;
 
 const legOf = (p: There, g: Pick<Going, "login">): Leg => p.platforms?.find((x) => x.accountId === g.login.accountId) ?? p.platforms?.[0] ?? {};
 const linkOf = (l: string | null | undefined, p: Platform): string | null => (l && /^https:\/\//.test(l) && siteOf(l) === p ? l.slice(0, 500) : null);

@@ -1,11 +1,12 @@
 /** Videos: the plan. One row per video from idea to posted. */
 import { sayChange, type Changed, type Facts } from "../../shared/changes";
 import { FIRST_CHOICES, KINDS, KIND_NAMES, STAGES, STAGE_NAMES, stageIndex, type ChoiceList, type Kind, type Stage } from "../../shared/lists";
+import { tidyEnd } from "../../shared/page";
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zClock, zDay, zId, zMaybe, zText, zWords, type Ctx } from "./kit";
 import { postViews, versionViews, videoCards } from "./views";
 import { refit } from "./words";
-import { niceWhen } from "../../shared/time";
+import { midWhen } from "../../shared/time";
 
 export const zKind = z.enum(KINDS), zStage = z.enum(STAGES);
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -61,7 +62,7 @@ const ownsDay = (c: Ctx, videoId: string) => c.t.posts.first("videoId=? AND stat
 const movesDay = (c: Ctx, p: T.Post, a: { planDate?: string | null; planTime?: string | null }) => (a.planDate !== undefined && a.planDate !== c.day(p.at!)) || (a.planTime !== undefined && a.planTime !== c.clock(p.at!));
 function keepDay(c: Ctx, v: T.Video, a: { planDate?: string | null; planTime?: string | null }) {
   const p = a.planDate === undefined && a.planTime === undefined ? null : ownsDay(c, v.id); if (!p || !movesDay(c, p, a)) return;
-  throw oops("no", `${label(v)} has a post ${p.state === "draft" ? "waiting for a yes" : "booked"} for ${niceWhen(p.at!, c.tz, c.now).replace(/^(To|Yes)/, (x) => x.toLowerCase())}. Move that post instead.`);
+  throw oops("no", `${label(v)} has a post ${p.state === "draft" ? "waiting for a yes" : "booked"} for ${midWhen(p.at!, c.tz, c.now)}. Move that post instead.`);
 }
 
 export const card = (c: Ctx, id: string) => videoCards(c, [c.t.videos.get(id)!])[0]!;
@@ -98,7 +99,7 @@ export const videoRules = {
       by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, stageAt: c.now, archivedAt: null,
     });
     if (swipe) c.db.run("INSERT OR IGNORE INTO videoSwipes (videoId,swipeId,at) VALUES (?,?,?)", v.id, swipe.id, c.now);
-    if (a.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: v.id, kind: "script", title: "Script", body: a.script, rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now, archivedAt: null });
+    if (a.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: v.id, kind: "script", title: "Script", body: tidyEnd(a.script), rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now, archivedAt: null });
     c.event("video_made", { videoId: v.id, text: label(v) }); c.touch("videos", "swipes");
     return card(c, v.id);
   }),

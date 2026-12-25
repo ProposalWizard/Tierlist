@@ -41,7 +41,7 @@ export const KIND_ICON: Record<Kind, LucideIcon> = { short: Smartphone, long: Cl
 export function Thumb({ src, title, kind, seconds, words = true, className, style }: { src: string | null | undefined; title: string; kind?: Kind | null; seconds?: number | null; /** false for small ones: no title on the tile. */ words?: boolean; className?: string; style?: CSSProperties }) {
   const [bad, setBad] = useState<string | null>(null), K = KIND_ICON[kind ?? "short"], c = TILES[hash(title) % TILES.length]!;
   return (
-    <span className={cx(css.thumb, className)} style={{ containerType: "inline-size", ...(src && bad !== src ? {} : { background: `linear-gradient(150deg, ${c}, color-mix(in oklab, ${c} 62%, #000))` }), ...style }}>
+    <span className={cx(css.thumb, className)} data-small={!words || undefined} style={{ containerType: "inline-size", ...(src && bad !== src ? {} : { background: `linear-gradient(150deg, ${c}, color-mix(in oklab, ${c} 62%, #000))` }), ...style }}>
       {src && bad !== src ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBad(src)} /> : <><K aria-hidden />{words && <b>{title}</b>}</>}
       {seconds != null && <u>{clip(seconds)}</u>}
     </span>

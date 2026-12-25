@@ -1,7 +1,7 @@
 /** Joined-up rows for the screens and the chats: a video with its picture, versions with links, posts with their accounts. */
 import { checkTarget, type Problem } from "../../shared/checks";
 import type * as T from "../../shared/types";
-import { niceDay, niceWhen } from "../../shared/time";
+import { midWhen, niceDay } from "../../shared/time";
 import { sentText } from "../../shared/words";
 import type { Ctx } from "./kit";
 import { markOf, printOf } from "./print";
@@ -111,7 +111,7 @@ export function there(c: Ctx, p: T.Post, t: Pick<T.Target, "id" | "accountId">, 
   if (c.t.targets.first("accountId=? AND id<>? AND state='failed' AND error LIKE '%ook on %' AND postId IN (SELECT id FROM posts WHERE videoId=?)", t.accountId, t.id, p.videoId)) return `The last try to put this on ${name} may have gone out anyway, so look there first.`;
   // CROSS JOIN: the video's own few posts first. Left to choose, SQLite goes through everything the account ever posted, and this is asked for every post on every list.
   const next = c.db.all<{ at: number }>("SELECT p.at FROM posts p CROSS JOIN targets t ON t.postId=p.id WHERE p.videoId=? AND p.id<>? AND p.state IN ('approved','sending') AND t.accountId=? AND t.state NOT IN ('done','failed','cancelled') LIMIT 1", p.videoId, p.id, t.accountId)[0];
-  return next ? `This video is already set to go to ${name}, ${niceWhen(next.at, c.tz, c.now)}.` : null;
+  return next ? `This video is already set to go to ${name}, ${midWhen(next.at, c.tz, c.now)}.` : null;
 }
 function postProblems(c: Ctx, p: T.Post, ver: T.Version, files: T.FileRow[], ts: T.TargetView[], missed: boolean): Problem[] {
   if (p.state !== "draft" && p.state !== "approved") return [];

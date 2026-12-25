@@ -85,7 +85,8 @@ function send(o: Pick = {}) {
   const target = (k: "tiktok" | "x" = on[0]!) => w.in((c) => { const t = targetsOf(c, p.id).find((x) => x.accountId === b.a[k].id); return t ?? c.t.targets.first("accountId=? ORDER BY changedAt DESC", b.a[k].id)!; }); return { v, p, target };
 }
 /** What a person does comes a few seconds after what they read. */
-const press: World["as"] = (who, name, input) => { b.w.clock.now += 3 * SEC; return b.w.as(who, name, input); };
+/** Somebody presses, as fast as a hand can. */
+const press: World["as"] = (who, name, input) => { b.w.clock.now += 0.3 * SEC; return b.w.as(who, name, input); };
 const live = () => pretend.liveAfter(b.ctx), how = (o: Record<string, unknown> | null) => { b.ctx.how.service = o ?? {}; }, made = () => b.ctx.log.filter((x) => x.method === "POST" && x.path === "/posts"), states = (...s: TargetState[]) => s;
 /** The goes about which a person has read "it may have gone out, look on …". */
 let told = new Set<string>();
@@ -320,6 +321,9 @@ describe("asked for, and nobody said a clear no", () => {
   });
   it("something went wrong, and it isn't out: Try again sends it once the quarter of an hour is over", async () => {
     for (const k of on) { b = open(); const { target } = send({ platforms: [k] }); how({ end: "trouble" }); await run({ to: AT + 2 * MIN }); expect(target().state).toBe("failed"); how(null); press(harry, "post.retry", { targetId: target().id }); await run({ to: AT + 14 * MIN }); expect(made().length).toBe(1); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1); expect(made().length).toBe(2); }
+  });
+  it.each([["trouble", 1], ["failed", 2]] as const)("Try again pressed the moment it failed (%s) is heard, and the old sentence doesn't come back", async (end, sent) => {
+    const { target } = send(); how({ end }); while (target().state !== "failed") { b.w.clock.now += 250; await run({ to: b.w.clock.now }); expect(b.w.clock.now).toBeLessThan(AT + 5 * MIN); } const says = target().error; how(null); press(harry, "post.retry", { targetId: target().id }); await run({ to: b.w.clock.now + MIN }); expect(target().error).not.toBe(says); expect(target().state).not.toBe("failed"); expect(made().length).toBe(sent); await run(); expect(target().state).toBe("done"); expect(live().length).toBe(1);
   });
   it("the service itself had the problem: it doesn't blame TikTok", async () => { const { target } = send(); how({ end: "failed", why: ["system_error", "Worker crashed."] }); await run(); expect(target().error).toMatch(/^The posting service had a problem with it: Worker crashed\. If it is on TikTok, press/); });
   it.each(on)("%s says that it has this already: that may be this very post", async (k) => {
