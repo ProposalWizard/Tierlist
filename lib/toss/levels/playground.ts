@@ -66,7 +66,7 @@ export const PLAYGROUND_LEVELS: Level[] = [
     id: "p06", name: "Top of the World", set: "playground",
     cam: { at: [-1.9, 1.6, 7.3], look: [-5.4, 1.45, 1.4], fov: 60 },
     ball: [-3.3, 0, 4.6], reach: [2, 6.2], loft: [68, 58], spin: false,
-    toys: [{ kind: "mat", id: "mat", at: [-5.75, 1.7, 1.55], yaw: 0, w: 1.26, d: 1.26 }, { kind: "goal", id: "goal", at: [3.6, 0, 0.35], yaw: -90, w: 2.5, h: 1.4 }, { kind: "hopper", id: "hopper", at: [1.2, 0, -0.2] }],
+    toys: [{ kind: "mat", id: "mat", at: [-5.75, 1.7, 1.55], yaw: 0, w: 1.26, d: 1.26 }, { kind: "goal", id: "goal", at: [3.6, 0, 0.1], yaw: -90, w: 2.5, h: 1.4 }, { kind: "hopper", id: "hopper", at: [1.2, 0, -0.75] }],
     target: "mat", par: 5,
     stars: [{ icon: "in", say: "All the way to the goal", need: [] }, { icon: "slide", say: "Down the slide and in", need: [{ off: "slide" }] }, { icon: "straight", say: "No bounce", need: [{ straight: true }] }],
     then: [{ cam: { at: [-7.35, 3.6, 1.65], look: [0.6, 0.2, 1.4], fov: 60 }, ball: [-5.7, 1.7, 1.55], reach: [1.2, 9], loft: [30, 40], target: "goal", ride: [{ by: [-2.2, 0.5, 1.55], at: [-4.6, 2.7, 1.7], fov: 60 }, { by: [3.4, 0.3, 1.55], at: [-0.4, 1.7, 1.9], look: [3.6, 0.5, 0.6], hold: 0.4, fov: 58 }], toys: [{ kind: "mat", id: "mat", at: [-5.75, -3, 1.55], yaw: 0, w: 1.26, d: 1.26 }], secs: 1.3 }],
