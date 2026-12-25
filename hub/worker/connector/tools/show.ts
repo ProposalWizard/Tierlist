@@ -1,5 +1,6 @@
 /** How things look in words: a post with its exact words, notes, versions, an example, a page. Used by the tools that look and by the ones that change something. */
 import type { ResultOf } from "../../core/areas";
+import { ASK_NAMES } from "../../core/settings";
 import { KINDS, PLATFORM, POST_STATE_NAMES, TARGET_STATE_NAMES, type Kind } from "../../../shared/lists";
 import { SITE_NAMES } from "../../../shared/link";
 import { markWords, momentWords } from "../../../shared/notes";
@@ -32,6 +33,15 @@ export function newerLine(d: Desk, p: T.PostView): string | null {
 export function openOn(d: Desk, v: { id: string; kind: Kind }, versionId: string, most = 3): string[] {
   const all = d.ask("notes.list", { videoId: v.id, versionId }).filter((x) => !x.doneAt); return [...all.slice(0, most).map((x) => `${[x.id, momentWords(x, v.kind === "static")].filter(Boolean).join(", ")}: ${quote(x.text, 160)} (${d.by(x)})`), ...(all.length > most ? [`and ${all.length - most} more`] : [])];
 }
+export type Job = ResultOf<"asks.list">[number];
+/** Whom a job was left for, seen from this chat. Null: for any Claude. */
+export const jobFor = (d: Desk, q: Pick<T.Ask, "forId" | "forLabel">): string | null => (q.forLabel ? (q.forLabel.toLowerCase() === d.who.label?.toLowerCase() ? "you" : line(q.forLabel, 40)) : q.forId ? (q.forId === d.who.personId && d.own ? "you" : d.name(q.forId)) : null);
+/** What was left for this chat first, then what anybody may take, then what others are meant to do. */
+export const jobsInOrder = (d: Desk, qs: Job[]): Job[] => { const rank = (q: Job) => { const f = jobFor(d, q); return f === "you" ? 0 : f ? 2 : 1; }; return [...qs].sort((a, b) => rank(a) - rank(b)); };
+export function jobLine(d: Desk, q: Job, most = 400): string {
+  const f = jobFor(d, q); return dots(q.id, f && `for ${f}`, q.kind !== "other" && q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, most), q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`, q.state === "taken" && `${line(q.takenBy, 40)} is on it`);
+}
+export const jobFull = (d: Desk, q: Job): string => { const f = jobFor(d, q); return [`Job ${q.id}: ${quote(q.text || ASK_NAMES[q.kind], 3000)}`, dots(q.kind !== "other" && ASK_NAMES[q.kind], q.state === "taken" ? `${line(q.takenBy, 40)} is on it` : q.state === "done" ? `done by ${line(q.takenBy, 40)}` : q.state === "dropped" ? "taken off the list" : "nobody is on it yet", f && `for ${f}`, q.video && `${called(q.video)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.by(q)}, ${d.ago(q.at)}`), q.answer && `Answer: ${quote(q.answer, 2000)}`].filter(Boolean).join("\n"); };
 const OFF = /isn't connected/;
 /** What stops a post, one sentence each. Accounts that aren't connected are said together: with eight of them that is one thing to do, not eight. */
 export function inTheWay(d: Desk, p: T.PostView, how = false): string[] {

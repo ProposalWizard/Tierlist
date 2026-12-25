@@ -12,7 +12,7 @@ import { readTags } from "../../../shared/words";
 import { BRIEF, called, dots, line, n, oops, part, parts, places, quote, tidy, tool, VIDEO, videoLine, type Desk, type Plan } from "./kit";
 import { partnerLine, whoIs } from "./look";
 import { pickAccounts, readDay, readLink, readTime, theVersion, theVideo } from "./pick";
-import { exampleFull, notesPart, wordsLines } from "./show";
+import { exampleFull, jobFor, jobFull, jobLine, jobsInOrder, notesPart, wordsLines } from "./show";
 
 const zKind = z.enum(KINDS).optional();
 /** The words that go with a post, the way a chat gives them. */
@@ -167,12 +167,19 @@ export const savePartner = tool({
 const JOBS = Object.keys(ASK_NAMES) as T.Ask["kind"][];
 export const jobs = tool({
   name: "jobs", title: "Jobs for Claude", uses: ["ask.create", "ask.take", "ask.done"],
-  about: "Jobs people left for any Claude (\"write the script for 047\"). Without do: the open ones. Take one before you start, so two chats don't do the same; done with a short answer ends it; leave gives one to another chat.",
-  args: z.strictObject({ do: z.enum(["list", "take", "done", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("The answer, or what you want done"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
+  about: "Jobs left for a Claude: \"write the script for 047\", \"ask Mikey's Claude for a part two\". Empty: the open ones. With text: leaves one. take it before you start, so two chats don't do the same; done with a short answer ends it.",
+  args: z.strictObject({ do: z.enum(["list", "add", "take", "done", "leave"]).optional(), id: z.string().optional(), text: z.string().optional().describe("What you want done, or the answer"), for: z.string().optional().describe("Whose Claude, or a bot. Left out: any"), kind: z.enum(JOBS as [T.Ask["kind"], ...T.Ask["kind"][]]).optional(), video: z.string().optional(), example: z.string().optional() }),
   run: (d, a) => {
-    if (a.do === "take" || a.do === "done") { if (!a.id) throw oops("bad", "Say which job, by its id."); const q = a.do === "take" ? d.ask("ask.take", { id: a.id }) : d.ask("ask.done", { id: a.id, answer: a.text ?? "" }); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees your answer.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }
-    if (a.do === "leave") { const v = a.video ? theVideo(d, a.video) : null, q = d.ask("ask.create", { kind: a.kind ?? "other", text: a.text ?? "", ...(v ? { videoId: v.id } : {}), ...(a.example ? { swipeId: a.example } : {}) }); return `Left for whichever Claude looks next: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${v ? `, for ${called(v)}` : ""}.`; }
-    const open = d.ask("asks.list", { open: true, limit: 60 }); return part(`Jobs waiting (${open.length}):`, open.map((q) => dots(q.id, q.text !== ASK_NAMES[q.kind] && ASK_NAMES[q.kind], q.text && quote(q.text, 400), q.video && `${q.video.code} ${quote(q.video.title, 60)} (${q.video.id})`, q.swipe && `example ${q.swipe.id} ${quote(q.swipe.title, 60)}`, `left by ${d.name(q.by)}, ${d.ago(q.at)}`, q.state === "taken" && `${line(q.takenBy, 40)} is on it`)), 40) ?? "No jobs are waiting.";
+    const id = a.id?.trim(), text = a.text?.trim(), to = a.for?.trim(), whom = to && /^(me|myself|you)$/i.test(to) ? (d.own ? d.who.personId : d.who.label ?? d.who.personId) : to;
+    if (a.do === "take" || a.do === "done") { if (!id) throw oops("bad", "Nothing was saved. Say which job, by its id."); const q = a.do === "take" ? d.ask("ask.take", { id }) : d.ask("ask.done", { id, answer: text ?? "" }), f = jobFor(d, q); return a.do === "done" ? `Done: ${q.id}. Whoever left it sees ${text ? "your answer" : "that it is finished"}.` : `It is yours: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 3000)}${f && f !== "you" ? `\nIt was left for ${f}, so tell the person if they didn't ask you to do it.` : ""}${q.videoId ? `\nVideo: ${q.videoId}` : ""}${q.swipeId ? `\nExample: ${q.swipeId}` : ""}`; }
+    if (id && !a.do) { const q = d.ask("asks.list", { limit: 200 }).find((x) => x.id === id); if (!q) throw oops("gone", `There is no job ${quote(id, 20)}.`); if (text) throw oops("bad", `Nothing was saved. Say what to do with ${q.id}: take before you start on it, or done with ${quote(text, 60)} as its answer.`); return jobFull(d, q); }
+    const v = a.video ? theVideo(d, a.video) : null;
+    if (a.do === "add" || a.do === "leave" || (!a.do && text)) {
+      if (!text && !a.kind) throw oops("bad", "Nothing was saved. Say in text what you want done."); const q = d.ask("ask.create", { kind: a.kind ?? "other", text: text ?? "", ...(v ? { videoId: v.id } : {}), ...(a.example ? { swipeId: a.example.trim() } : {}), ...(whom ? { for: whom } : {}) }), f = jobFor(d, q), who = !f ? "whichever Claude looks next" : f === "you" ? "yourself" : q.forId ? `${f}'s Claude` : f;
+      return `${d.now - q.at > 1000 ? `That job was there already, so nothing was doubled. It is for ${who}` : `Left for ${who}`}: ${q.id} ${quote(q.text || ASK_NAMES[q.kind], 300)}${v ? `, ${called(v)}` : ""}.${q.state === "taken" ? ` ${line(q.takenBy, 40)} is on it already.` : f && f !== "you" ? ` ${f} sees it first in today and in jobs. Nobody gets a message about it.` : ""}`;
+    }
+    const mine = whom === d.who.personId || whom === d.who.label, all = jobsInOrder(d, d.ask("asks.list", { open: true, limit: 200, ...(v ? { videoId: v.id } : {}), ...(whom && !mine ? { for: whom } : {}) })), open = all.filter((q) => (!a.kind || q.kind === a.kind) && (!a.example || q.swipeId === a.example.trim()) && (!mine || jobFor(d, q) === "you"));
+    return part(`Jobs waiting (${open.length}):`, open.map((q) => jobLine(d, q)), 40) ?? `No jobs are waiting${to ? ` for ${mine ? "you" : quote(to, 40)}` : ""}${v ? ` on ${called(v)}` : ""}${a.kind && all.length ? " of that kind" : ""}.`;
   },
 });
 export const MAKING = [saveVideo, write, upload, notes, saveExample, savePartner, jobs];

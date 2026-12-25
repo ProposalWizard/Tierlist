@@ -31,6 +31,8 @@ export class Desk {
   /** May this chat use this rule? The same check as the rule itself makes. */
   may(name: RuleName): boolean { try { guard(name, RULES[name] as unknown as Def, this.who); return true; } catch { return false; } }
   name(id: string | null | undefined): string { return !id ? "nobody" : id === "hub" ? "the hub" : line(this.basics.people.find((p) => p.id === id)?.name ?? "someone", 40); }
+  /** This key stands for its person: their own Claude, or the one that makes their videos. Any other bot only belongs to whoever made its key, so what is meant for that person isn't meant for the bot. */
+  get own(): boolean { return this.who.via !== "bot" || (this.can("script") && !this.team); }
   /** "Mikey", "Mikey's Claude", "Grok" */
   by(x: { by: string; via: T.Via; label?: string | null }): string { return x.label ? line(x.label, 60) : x.via === "claude" ? `${this.name(x.by)}'s Claude` : this.name(x.by); }
   /** Has its job this word (shared/jobs.ts)? A chat that may do everything has them all. */

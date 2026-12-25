@@ -107,7 +107,7 @@ export const partnerRules = {
 /** Whom a job is for: "Mikey" and "Mikey's Claude" are the same, his chats see it first. A bot is known by its name once it has done something here. */
 function askedOf(c: Ctx, x: string): Pick<T.Ask, "forId" | "forLabel"> {
   const name = x.trim(), own = /^(.+?)(?:['\u2019]s?)?\s+(?:claude|chat|ai|assistant)$/i.exec(name)?.[1], who = [name, own, own?.replace(/s$/i, "")].find((q) => q && c.t.people.first("lower(name)=lower(?) AND goneAt IS NULL", q)); if (who) return { forId: c.person(who), forLabel: null };
-  const bot = c.t.events.first("label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot }; return { forId: c.person(name), forLabel: null };
+  const bot = c.who.label?.toLowerCase() === name.toLowerCase() ? c.who.label : c.t.events.first("label IS NOT NULL AND lower(label)=lower(?) ORDER BY id DESC", name)?.label; if (bot) return { forId: null, forLabel: bot }; return { forId: c.person(name), forLabel: null };
 }
 export const askRules = {
   /** Leaves a job for whichever Claude looks next, or for the Claude of one person (`for`). The same job left twice is one job. */
@@ -121,10 +121,10 @@ export const askRules = {
   "ask.take": action(z.object({ id: zId }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "There is no job like that."); if (q.state === "done" || q.state === "dropped") throw oops("gone", "That job is already finished."); if (q.state === "taken" && q.takenBy !== (c.who.label ?? c.who.name) && c.now - q.takenAt! < 30 * 60_000) throw oops("clash", `${q.takenBy} is already on that.`); c.touch("asks"); return c.t.asks.patch(q.id, { state: "taken", takenBy: c.who.label ?? c.who.name, takenAt: c.now }); }),
   "ask.done": action(z.object({ id: zId, answer: z.string().trim().max(4000).default("") }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "That job is gone."); const r = c.t.asks.patch(q.id, { state: "done", doneAt: c.now, answer: a.answer, takenBy: c.who.label ?? c.who.name }); c.event("ask_done", { videoId: q.videoId, text: a.answer || ASK_NAMES[q.kind] }); c.touch("asks"); return r; }),
   "ask.drop": action(z.object({ id: zId }).strict(), {}, (c, a) => { if (!c.t.asks.get(a.id)) throw oops("gone", "That job is gone."); c.touch("asks"); return c.t.asks.patch(a.id, { state: "dropped", doneAt: c.now }); }),
-  "asks.list": query(["asks", "videos", "swipes"], z.object({ open: z.boolean().optional(), videoId: zId.optional(), limit: z.number().int().min(1).max(200).optional() }).strict(), (c, a) => {
-    const w = ["1=1"], v: string[] = []; if (a.open) w.push("state IN ('waiting','taken')"); if (a.videoId) { w.push("videoId=?"); v.push(a.videoId); }
+  "asks.list": query(["asks", "videos", "swipes"], z.object({ open: z.boolean().optional(), videoId: zId.optional(), /** Left for this person's Claude, or this bot. */ for: z.string().trim().min(1).max(60).optional(), limit: z.number().int().min(1).max(200).optional() }).strict(), (c, a) => {
+    const w = ["1=1"], v: string[] = []; if (a.open) w.push("state IN ('waiting','taken')"); if (a.videoId) { w.push("videoId=?"); v.push(a.videoId); } if (a.for) { const to = askedOf(c, a.for); w.push(to.forId ? "forId=?" : "forLabel=?"); v.push((to.forId ?? to.forLabel)!); }
     const qs = c.t.asks.where(`${w.join(" AND ")} ORDER BY state IN ('waiting','taken') DESC, at DESC LIMIT ${a.limit ?? 60}`, ...v), vs = c.t.videos.many(qs.map((q) => q.videoId)), ss = c.t.swipes.many(qs.map((q) => q.swipeId));
-    return qs.map((q) => ({ ...q, video: q.videoId && vs.get(q.videoId) ? { id: q.videoId, code: vs.get(q.videoId)!.code, title: vs.get(q.videoId)!.title } : null, swipe: q.swipeId && ss.get(q.swipeId) ? { id: q.swipeId, title: ss.get(q.swipeId)!.title } : null }));
+    return qs.map((q) => ({ ...q, video: q.videoId && vs.get(q.videoId) ? { id: q.videoId, kind: vs.get(q.videoId)!.kind, code: vs.get(q.videoId)!.code, title: vs.get(q.videoId)!.title } : null, swipe: q.swipeId && ss.get(q.swipeId) ? { id: q.swipeId, title: ss.get(q.swipeId)!.title } : null }));
   }),
 };
 export const ASK_NAMES: Record<T.Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", cover: "Make the cover", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };

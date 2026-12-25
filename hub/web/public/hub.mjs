@@ -456,7 +456,7 @@ Files     upload cut.mp4 --video 047 --note "New ending"
           upload 1.png 2.png 3.png --video 012              one static, in this order
           upload cover.jpg --video 047 --cover              also --example ID, --board ID, --page ID
           upload cut.mp4 --new "Title"                      makes the video first
-A job     ask "Write the script" --video 047                for whichever Claude looks next
+A job     ask "Write the script" --video 047 [--for Mikey]   for whichever Claude looks next, or for Mikey's
 The rest  tools                              everything a Claude can do in the hub. Each works as a command:
           prepare_post 047 --time 21:00 --accounts "main accounts"
           use TOOL '{"video":"047"}'         the same with JSON (- reads what is piped in, @file reads a file)
@@ -491,7 +491,7 @@ async function main(argv) {
     case "script": case "page": { const [o, rest] = take("save", "from", "rev"); return text(o, need(rest, cmd === "page" ? "Say which page, by its id. This lists them: hub find --what pages" : "Say which video, for example: hub script 047"), cmd === "page"); }
     case "notes": return notes(...take("version", "add", "at", "picture", "answer", "done", "reopen", "all"));
     case "upload": return upload(...take("video", "new", "kind", "note", "cover", "example", "board", "page"));
-    case "ask": { const [o, rest] = take("video", "example", "kind"); return tool(myKey(o), o, "jobs", { do: "leave", text: need(rest, 'Say what you want done: hub ask "Write the script" --video 047'), ...Object.fromEntries(["video", "example", "kind"].filter((x) => o[x]).map((x) => [x, String(o[x])])) }); }
+    case "ask": { const [o, rest] = take("video", "example", "kind", "for"); return tool(myKey(o), o, "jobs", { do: "add", text: need(rest, 'Say what you want done: hub ask "Write the script" --video 047'), ...Object.fromEntries(["video", "example", "kind", "for"].filter((x) => o[x]).map((x) => [x, String(o[x])])) }); }
     case "tools": { const [o] = take(), l = await toolsOf(myKey(o)); return o.json ? asJson(l) : say(l.map((t) => `${t.name}\n  ${t.description}\n  ${Object.keys(t.inputSchema.properties ?? {}).map((x) => `--${x}`).join(" ") || "takes nothing"}`).join("\n\n")); }
     case "use": { const [o, [name, s]] = take(); if (!name) throw new Sorry("Say which tool. This lists them: hub tools", 2); return tool(myKey(o), o, name, await json(s)); }
     case "run": { const [o, [name, s]] = take(); if (!name) throw new Sorry(`Say which rule, for example: hub run videos.list '{"stage":"review"}'`, 2); return asJson(await rule(myKey(o), name, await json(s), false)); }
