@@ -32,6 +32,8 @@ export interface ClothColours { top?: string; trim?: string; inner?: string; tro
 /** The house and garden's white balance for cloth (ClothOpts.whiteBalance). */
 export const HOME_WB = 0.6;
 export interface ClothOpts {
+  /** Fill the outer side of the shorts, where the old shorts modelled into some bodies left a second hem (story mode only: on a match player it puffs them out). */
+  fullShorts?: boolean;
   colours?: ClothColours;
   /** 0..1: how much of a lamp's colour the cloth leaves out (a camera's white balance). A warm room turned a grey
    *  hoodie khaki and white trainers beige; the house and garden use 0.6. 0 (cut scenes): the light as it is. */
@@ -66,11 +68,11 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   // (a beard already sewn on comes off first, so the clothes are cut from the body alone and shared; it goes back below)
   bareFace(T, p);
   const variant = kind === "kit" && Math.round(pat) === 4 ? "kit-sleeves" : kind === "gym" && Math.round(pat) === 4 ? "gym-sleeves" : kind === "suit" && (!u.uSuit?.value || near(u.uSuitTie?.value, u.uSuitShirt?.value)) ? "suit-open" : kind;
-  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}${opts.armsUp ? "|up" : ""}`;
+  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}${opts.armsUp ? "|up" : ""}${opts.fullShorts ? "|full" : ""}`;
   let built = CACHE.get(key);
   if (!built) {
     const t0 = performance.now();
-    const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant);
+    const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant).map((g) => (opts.fullShorts && g.name === "shorts" ? { ...g, tube: true } : g));
     try { built = { ...buildClothes(T, p.body, rigOf(T, p.body, j as Record<string, [number, number, number]>), specs, opts.armsUp), names: specs.map((g) => g.name) }; }
     catch (e) { return fail(`build failed: ${String(e)}`); }
     OUTFITS[kind].body?.(built.body, p.meta);
