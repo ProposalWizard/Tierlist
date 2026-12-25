@@ -2,7 +2,7 @@
  "id": "arc-the-gaffers-last-season",
  "title": "The gaffer's last season",
  "owner": "manager",
- "summary": "Pre-season, and the gaffer tells the squad the board has given him one more year. The chairman asks you what you think of him at the Christmas do. If January goes badly, his office empties. The last day says the rest.",
+ "summary": "The gaffer's wife has booked a cruise for May. He mentions it to the whole squad and won't say why. The chairman has heard about it too, and at the Christmas do he asks you. The boat goes at six on the last day of the season.",
  "size": "medium",
  "about": {
   "who": [
@@ -56,37 +56,37 @@
  "ends": [
   {
    "id": "saved",
-   "title": "Saved",
-   "text": "The gaffer got his new deal on the last day. He shook every hand in the dressing room, yours twice."
+   "title": "He missed the boat",
+   "text": "It went without him at six. He's got a photo of his wife waving from the back of it, and he shows it to everybody, including the ref."
   },
   {
    "id": "sacked-in-january",
-   "title": "Sacked in January",
-   "text": "The gaffer went in January. He watched the last day from the away end, in a woolly hat, on his own ticket."
+   "title": "Officially",
+   "text": "They sacked him on a Monday. Nobody's ever told him he's got the job back, and he's never asked. The kettle's still in the car."
   },
   {
    "id": "he-walked",
-   "title": "He walked",
-   "text": "He saw the season out and then went himself, before they could. A note on the tactics board: \"Thanks lads.\""
+   "title": "Fish",
+   "text": "He got the boat with four minutes to go. He never asked if he'd still got a job. He rings you most nights and tells you what he's had for his tea."
   },
   {
    "id": "you-told-them",
-   "title": "You told them",
-   "text": "You told the chairman the dressing room had gone. The gaffer found out who said it. He never rang you again."
+   "title": "By the quiche",
+   "text": "You said it at Christmas, by the quiche. The gaffer heard it in May, through a door. Everybody else has had a photo of a fjord."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "glt-1-meeting",
-   "title": "One more year",
+   "title": "Norway",
    "stage": "3d",
-   "hint": "The gaffer calls a meeting",
+   "hint": "The gaffer's got everybody in the dressing room",
    "n": 1,
    "cutscene": "cs-dressing-room",
    "event": {
     "id": "arc-glt-1-meeting",
-    "title": "One more year",
+    "title": "Norway",
     "category": "story",
     "place": "training:dressing-room",
     "size": "medium",
@@ -100,7 +100,7 @@
      ]
     },
     "setup": [
-     "Pre-season. You walk in late and the gaffer is already halfway through it, standing on the bench in his flip-flops."
+     "You're late. The gaffer's already up on the bench in his flip-flops with a bit of paper, and he isn't reading off it."
     ],
     "talk": {
      "start": "g1",
@@ -108,20 +108,42 @@
       "g1": {
        "who": "manager",
        "say": [
-        "\"…so the board's given me this season. Get it right and I stay. Get it wrong and someone else is standing on this bench in May. That's it. Questions?\""
+        "\"…so that's the car park. Right. What else. My wife's booked a cruise.\" Nobody knows what to do with that. \"It's in May. Two weeks.\""
+       ],
+       "replies": [
+        {
+         "id": "nice",
+         "label": "\"Sounds nice, gaffer.\"",
+         "tone": "kind",
+         "goto": "g2"
+        },
+        {
+         "id": "where",
+         "label": "\"Right. Where to?\"",
+         "tone": "calm",
+         "goto": "g2"
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "\"Norway.\" He turns the paper over. There's nothing on the back. \"I said, look, what if they want me in May? She said, do they?\"",
+        "\"Anyway. The board have been very supportive.\" Somebody at the back goes, \"Oh no.\""
        ],
        "replies": [
         {
          "id": "back",
-         "label": "\"We're with you, gaffer.\"",
+         "label": "\"Tell her to get her money back.\"",
          "tone": "brave",
          "end": "back"
         },
         {
          "id": "time",
-         "label": "\"Maybe it's time for something new.\"",
+         "label": "\"Norway's meant to be lovely.\"",
          "tone": "cold",
-         "end": "time"
+         "end": "time",
+         "told": "norways-lovely"
         },
         {
          "id": "quiet",
@@ -135,7 +157,7 @@
      "ends": {
       "back": [
        {
-        "text": "A couple of the lads say it too. He gets down off the bench and pats your shoulder on the way past.",
+        "text": "\"It's refundable till January,\" he says, to nobody. He gets down off the bench and pats you on the head on his way past, and it's quite hard.",
         "effects": {
          "boss": 4,
          "team": 2
@@ -151,13 +173,12 @@
          "set": {
           "said": "back"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "time": [
        {
-        "text": "Nobody laughs. The gaffer looks at you for a second too long. \"Noted.\"",
+        "text": "\"Is it,\" he says. He gets down off the bench one leg at a time.",
         "effects": {
          "boss": -6
         },
@@ -180,13 +201,12 @@
          "set": {
           "said": "time"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "quiet": [
        {
-        "text": "He gets down off the bench. Training starts five minutes early.",
+        "text": "\"Right,\" he says. \"Car park.\" He's not even out of the door when the goalie goes, \"Is he getting the sack?\"",
         "npc": [
          {
           "slot": "manager",
@@ -226,9 +246,9 @@
   },
   {
    "id": "glt-2-office",
-   "title": "The office",
+   "title": "Green dots",
    "stage": "3d",
-   "hint": "The gaffer wants you",
+   "hint": "The gaffer wants a word",
    "n": 2,
    "after": {
     "beat": "glt-1-meeting",
@@ -243,7 +263,7 @@
    ],
    "event": {
     "id": "arc-glt-2-office",
-    "title": "The office",
+    "title": "Green dots",
     "category": "story",
     "place": "club:office",
     "size": "medium",
@@ -257,7 +277,7 @@
      ]
     },
     "setup": [
-     "Autumn. You're {season.position}. {if form>=10}Four wins from five. He's put the kettle on for you.{/if}{if form<=4}One point in five games. The kettle is cold.{/if}"
+     "You're {season.position}. {if form>=10}He's got the window open and the radio on.{/if}{if form<=4}There's a dent in his filing cabinet. It's a new one.{/if}"
     ],
     "talk": {
      "start": "m1",
@@ -265,7 +285,33 @@
       "m1": {
        "who": "manager",
        "say": [
-        "\"I need the young ones to stop panicking. They listen to you. Will you have a word?\""
+        "\"You sleeping? Good.\" He's eating grapes out of the bag. \"Them young lads aren't. Look.\" He shows you his phone. \"Little green dots. Three in the morning, that is. All of 'em.\""
+       ],
+       "replies": [
+        {
+         "id": "up",
+         "label": "\"What are you doing up at three?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "yes",
+         "label": "\"Yeah. Leave it with me.\"",
+         "tone": "brave",
+         "end": "yes"
+        },
+        {
+         "id": "you",
+         "label": "\"That's your job, gaffer.\"",
+         "tone": "cold",
+         "end": "you"
+        }
+       ]
+      },
+      "m2": {
+       "who": "manager",
+       "say": [
+        "\"Shoulder.\" He's rubbing his knee. \"Look, have a word, will you? They don't… it's better from you.\""
        ],
        "replies": [
         {
@@ -286,10 +332,11 @@
      "ends": {
       "yes": [
        {
-        "text": "You get the young lads in the canteen at lunch. You talk about one game at a time. One of them writes it on his hand.",
+        "text": "You do it at lunch. \"Go to bed,\" you tell them, and one of them writes it on his hand. You check at three in the morning. There's one green dot, and it's the gaffer's.",
         "effects": {
          "team": 4,
-         "boss": 2
+         "boss": 2,
+         "energy": -2
         },
         "npc": [
          {
@@ -303,7 +350,7 @@
       ],
       "you": [
        {
-        "text": "\"It is,\" he says. \"Thanks for reminding me.\"",
+        "text": "\"It is,\" he says, and offers you a grape. By the morning there's a sign up in the dressing room. It just says BED.",
         "effects": {
          "boss": -3
         },
@@ -313,8 +360,7 @@
           "bond": -4,
           "respect": -2
          }
-        ],
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -343,9 +389,9 @@
   },
   {
    "id": "glt-3-party",
-   "title": "The Christmas do",
+   "title": "By the quiche",
    "stage": "3d",
-   "hint": "The chairman has a question",
+   "hint": "It's the Christmas do",
    "n": 3,
    "after": {
     "beat": "glt-1-meeting",
@@ -360,7 +406,7 @@
    ],
    "event": {
     "id": "arc-glt-3-party",
-    "title": "The Christmas do",
+    "title": "By the quiche",
     "category": "story",
     "place": "town:hotel",
     "size": "medium",
@@ -374,7 +420,7 @@
      ]
     },
     "setup": [
-     "The Christmas do, a hotel function room. You're {season.position}. The chairman steers you into a corner by the buffet, paper hat on."
+     "The Christmas do. You're {season.position}. {chairman.short} has a paper hat on and he's got you in the corner by the quiche. Behind him the gaffer's trying to start a conga with the kit man."
     ],
     "talk": {
      "start": "c1",
@@ -382,24 +428,24 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"Between us. Has the dressing room gone? Is he still the man?\""
+        "\"Between us.\" He's shouting it, over the music. \"What sort of a man books a cruise for May?\""
        ],
        "replies": [
         {
          "id": "back",
-         "label": "\"He's the man. Give him the season.\"",
+         "label": "\"His wife booked it. He hates boats.\"",
          "tone": "brave",
          "end": "back"
         },
         {
          "id": "gone",
-         "label": "\"Honestly? The lads have stopped listening.\"",
+         "label": "\"Honestly? One nobody listens to.\"",
          "tone": "honest",
          "end": "gone"
         },
         {
          "id": "dodge",
-         "label": "\"Not my call. Ask him.\"",
+         "label": "\"Have you tried the quiche?\"",
          "tone": "calm",
          "end": "dodge"
         }
@@ -409,7 +455,7 @@
      "ends": {
       "back": [
        {
-        "text": "He nods slowly and eats a sausage roll. \"Good. Good.\"",
+        "text": "\"Does he?\" He has a think with his mouth full. \"Good. No, that's very good.\" He goes round telling everybody the gaffer hates boats.",
         "npc": [
          {
           "slot": "chairman",
@@ -432,13 +478,12 @@
          "set": {
           "told": "backed"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "gone": [
        {
-        "text": "He puts his paper hat in his pocket. Across the room, the gaffer is dancing with the kit man and doesn't see.",
+        "text": "He takes the paper hat off and folds it up small. The conga comes past. The gaffer holds his hand out for you to get on the end.",
         "npc": [
          {
           "slot": "chairman",
@@ -450,13 +495,12 @@
          "set": {
           "told": "gone"
          }
-        },
-        "cutscene": "cs-quiet-moment"
+        }
        }
       ],
       "dodge": [
        {
-        "text": "\"Coward,\" he says, cheerfully, and goes to find someone braver.",
+        "text": "\"I haven't,\" he says, and has some, and goes. A minute later he's got the physio in the other corner.",
         "npc": [
          {
           "slot": "chairman",
@@ -496,9 +540,9 @@
   },
   {
    "id": "glt-cs-office",
-   "title": "The empty office",
+   "title": "Just having a tidy",
    "stage": "3d",
-   "hint": "The gaffer's office",
+   "hint": "There's a car in the wrong space with its boot up",
    "after": {
     "beat": "glt-1-meeting",
     "weeks": [
@@ -511,16 +555,15 @@
     "phase:january",
     "inDropZone || form<=3 || arc.told=='gone' && form<=6"
    ],
-   "cutscene": "cs-drive-past",
    "event": {
     "id": "arc-glt-cs-office",
-    "title": "The empty office",
+    "title": "Just having a tidy",
     "category": "story",
-    "place": "club:office",
+    "place": "compound:car-park",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -528,34 +571,9 @@
      ]
     },
     "setup": [
-     "January. You drive in and his car isn't in its space. The office blinds are up. The desk is clear except for a mug."
+     "The gaffer's car's in the wrong space with the boot up. There's a kettle in it, and a plant, and he's coming out backwards with the end of a lamp."
     ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "The chairman's statement is on the noticeboard by lunch. \"We thank him for his service.\"",
-        "effects": {
-         "team": -3
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "fate": "sacked"
-         }
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -574,14 +592,124 @@
       ],
       "optional": true
      }
-    ]
+    ],
+    "talk": {
+     "start": "o1",
+     "nodes": {
+      "o1": {
+       "who": "manager",
+       "say": [
+        "\"Oh. Morning. Just having a bit of a tidy.\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "Get the other end of the lamp.",
+         "tone": "kind",
+         "goto": "o2"
+        },
+        {
+         "id": "ask",
+         "label": "\"Have they sacked you?\"",
+         "tone": "honest",
+         "goto": "o2"
+        },
+        {
+         "id": "in",
+         "label": "\"See you in there, gaffer.\"",
+         "tone": "cold",
+         "end": "in"
+        }
+       ]
+      },
+      "o2": {
+       "who": "manager",
+       "say": [
+        "\"It was refundable till Friday, that cruise.\" It's Monday. \"Anyway. Watch that lead.\""
+       ],
+       "replies": [
+        {
+         "id": "lovely",
+         "label": "\"Norway's meant to be lovely.\"",
+         "tone": "kind",
+         "end": "on"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's doing training?\"",
+         "tone": "calm",
+         "end": "who"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "on": [
+       {
+        "text": "{if told(norways-lovely)}\"So you said.\" {/if}{if !told(norways-lovely)}\"It's all boiled fish.\" {/if}He beeps and goes. By Thursday nobody can find the cones, and they have to ring him. He comes in to show them, and stays.",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "fate": "sacked"
+         }
+        }
+       }
+      ],
+      "who": [
+       {
+        "text": "\"Some lad in shorts.\" He puts the plant up front and does its belt up. On Thursday the lad in shorts can't find the cones. They ring the gaffer. By Friday there's only one of them, and he's not in shorts.",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "fate": "sacked"
+         }
+        }
+       }
+      ],
+      "in": [
+       {
+        "text": "\"Yep,\" he says, to the lamp. There's a lad in shorts doing training. By Thursday he can't find the cones, and they have to ring the gaffer. You see him carrying the lamp back in on his own.",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "fate": "sacked"
+         }
+        }
+       }
+      ]
+     }
+    }
    }
   },
   {
    "id": "glt-4-runin",
-   "title": "The run-in",
+   "title": "Ten to eleven",
    "stage": "phone",
-   "hint": "Eight games left",
+   "hint": "There's a message from the gaffer",
    "n": 4,
    "after": {
     "beat": "glt-1-meeting",
@@ -595,16 +723,15 @@
     "phase:run-in",
     "!phase:last-day"
    ],
-   "cutscene": "cs-sofa-text",
    "event": {
     "id": "arc-glt-4-runin",
-    "title": "The run-in",
+    "title": "Ten to eleven",
     "category": "story",
     "place": "home:sofa",
     "size": "medium",
     "rarity": "follow-up",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -612,44 +739,9 @@
      ]
     },
     "setup": [
-     "{if arc.fate=='sacked'}{manager.short}, from his garden: \"Watched Saturday on the telly. You're {season.position}. Keep your shape. Not my business any more.\"{/if}",
-     "{if arc.fate=='on'}{manager.short}: \"{season.gamesLeft} left. We're {season.position}. I need you at your best. Are you?\"{/if}"
+     "A text from the gaffer, at ten to eleven at night."
     ],
-    "choices": [
-     {
-      "id": "yes",
-      "label": "\"Always, gaffer.\"",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "text": "He sends a thumbs-up. He's never sent a thumbs-up before.",
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "thanks",
-      "label": "\"Thanks for everything.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "Three dots for a long time. Then: \"Get on with it.\"",
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 3,
-          "respect": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -668,14 +760,208 @@
       ],
       "optional": true
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.fate=='sacked'",
+      "then": "s1",
+      "else": "r1"
+     },
+     "nodes": {
+      "s1": {
+       "who": "manager",
+       "say": [
+        "\"did anyone ever say im back\"",
+        "\"officially\""
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"no\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "lamp",
+         "label": "\"your lamp's back\"",
+         "tone": "kind",
+         "goto": "s3"
+        },
+        {
+         "id": "leave",
+         "label": "Leave it.",
+         "silent": true,
+         "end": "leave"
+        }
+       ]
+      },
+      "s2": {
+       "who": "manager",
+       "say": [
+        "\"yeah thought so\"",
+        "\"dont say anything\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"who to\"",
+         "tone": "calm",
+         "end": "door"
+        },
+        {
+         "id": "ask",
+         "label": "\"I'm asking him\"",
+         "tone": "confident",
+         "end": "door"
+        }
+       ]
+      },
+      "s3": {
+       "who": "manager",
+       "say": [
+        "\"kettles still in the car\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"bring it in then\"",
+         "tone": "kind",
+         "end": "kettle"
+        },
+        {
+         "id": "tea",
+         "label": "\"so that's why there's no tea\"",
+         "tone": "calm",
+         "end": "kettle"
+        }
+       ]
+      },
+      "r1": {
+       "who": "manager",
+       "say": [
+        "\"{season.gamesLeft} left\"",
+        "\"were {season.position}\"",
+        "\"you sleeping\""
+       ],
+       "replies": [
+        {
+         "id": "baby",
+         "label": "\"like a baby\"",
+         "tone": "confident",
+         "goto": "r2"
+        },
+        {
+         "id": "are",
+         "label": "\"are you\"",
+         "tone": "honest",
+         "goto": "r3"
+        },
+        {
+         "id": "leave",
+         "label": "Leave it.",
+         "silent": true,
+         "end": "leave"
+        }
+       ]
+      },
+      "r2": {
+       "who": "manager",
+       "say": [
+        "\"babies are up every two hours\"",
+        "\"come on bed\""
+       ],
+       "replies": [
+        {
+         "id": "bed",
+         "label": "\"going\"",
+         "tone": "calm",
+         "end": "yes"
+        },
+        {
+         "id": "you",
+         "label": "\"you first\"",
+         "tone": "kind",
+         "end": "yes"
+        }
+       ]
+      },
+      "r3": {
+       "who": "manager",
+       "say": [
+        "\"shoulder\""
+       ],
+       "replies": [
+        {
+         "id": "knee",
+         "label": "\"thought it was your knee\"",
+         "tone": "confident",
+         "end": "yes"
+        },
+        {
+         "id": "bed",
+         "label": "\"go to bed gaffer\"",
+         "tone": "kind",
+         "end": "yes"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "The green dot next to his name goes out. It comes back on about a minute later.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ]
+       }
+      ],
+      "door": [
+       {
+        "text": "He sends you a photo of his office door. It's still got the lad in shorts's name on it.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "kettle": [
+       {
+        "text": "\"not yet\", he puts. Then \"in case\".",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "leave": [
+       {
+        "text": "\"ignore that\", he puts. Then \"night\".",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   },
   {
    "id": "glt-5-last",
-   "title": "The last day",
+   "title": "Six o'clock boat",
    "stage": "3d",
-   "hint": "The last day",
+   "hint": "It's the last day",
    "n": 5,
    "after": {
     "beat": "glt-1-meeting",
@@ -691,7 +977,7 @@
    "cutscene": "cs-tunnel",
    "event": {
     "id": "arc-glt-5-last",
-    "title": "The last day",
+    "title": "Six o'clock boat",
     "category": "story",
     "place": "stadium:tunnel",
     "size": "small",
@@ -705,16 +991,16 @@
      ]
     },
     "setup": [
-     "The last day. You're {season.position}. {if arc.fate=='sacked'}In the away end, a man in a woolly hat. It's him.{/if}{if arc.fate=='on'}He's in the tunnel in his good suit, the one for funerals and cup finals.{/if}"
+     "You're {season.position}. The gaffer's in the tunnel in his good suit, with his passport sticking out of the top pocket. The boat goes at six."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Look for him before kick-off.",
+      "label": "Give him a nod.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He raises a hand, small, so nobody else sees.",
+        "text": "\"Tuck your shirt in,\" he says.",
         "npc": [
          {
           "slot": "manager",
@@ -726,11 +1012,11 @@
      },
      {
       "id": "focus",
-      "label": "Eyes on the ball.",
+      "label": "Look at the pitch.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You don't look. He'd want you not to look.",
+        "text": "He's looking at it as well. He pushes the passport down so it doesn't show.",
         "npc": [
          {
           "slot": "manager",
@@ -765,9 +1051,9 @@
   },
   {
    "id": "glt-6-end",
-   "title": "The verdict",
+   "title": "A plate of biscuits",
    "stage": "3d",
-   "hint": "What the board decides",
+   "hint": "{chairman.short} has got the senior lads in",
    "n": 6,
    "after": {
     "beat": "glt-1-meeting",
@@ -778,7 +1064,7 @@
    },
    "event": {
     "id": "arc-glt-6-end",
-    "title": "The verdict",
+    "title": "A plate of biscuits",
     "category": "story",
     "place": "club:office",
     "size": "medium",
@@ -792,135 +1078,18 @@
      ]
     },
     "setup": [
-     "The season's done. You finished {season.position}. The chairman has called the senior players in."
+     "It's done. You finished {season.position}. {chairman.short} has the senior lads in his office, with a plate of biscuits nobody's touching. You can see the gaffer's shoes under the door.",
+     "{if arc.fate=='on'}\"Between us,\" says {chairman.short}. \"Him. What do we think?\"{/if}{if arc.fate=='sacked'}\"Between us. Did anybody ever tell him he'd got the job back?\"{/if}"
     ],
     "choices": [
      {
       "id": "speak",
-      "label": "Speak up for the gaffer.",
+      "label": "\"He's the best we've had.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.fate=='sacked'",
-        "text": "He's already gone, since January. You speak up anyway. The chairman says it's noted. Somebody tells the gaffer.",
-        "effects": {
-         "boss": -2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 6,
-          "respect": 6
-         },
-         {
-          "slot": "chairman",
-          "bond": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "spoke-up-after-i-went",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "sacked-in-january",
-         "next": "glt-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-drive-call"
-       },
-       {
-        "if": "position<=10 || topOfLeague || inPromotion",
-        "text": "You finished {season.position} and the chairman knows it. \"New deal. Two years.\" The gaffer is outside the door, listening, and comes in crying.",
-        "effects": {
-         "boss": 8,
-         "team": 4
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 10,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "kept-me-in-the-job",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "saved",
-         "next": "glt-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "book": "saved-the-gaffer",
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "You say your piece. It isn't enough. The gaffer gets in first and resigns, so they can't sack him.",
-        "effects": {
-         "boss": 2,
-         "team": -2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "he-walked",
-         "next": "glt-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-quiet-moment"
-       }
-      ]
-     },
-     {
-      "id": "quiet",
-      "label": "Let the chairman talk.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.fate=='sacked'",
-        "text": "Gone since January. The chairman talks about the new man's plans. You think about the woolly hat.",
-        "effects": {
-         "team": -1
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "sacked-in-january",
-         "next": "glt-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-drive-past"
-       },
-       {
         "if": "arc.told=='gone'",
-        "text": "\"You told me at Christmas the lads had stopped listening.\" He says it in front of everyone. The gaffer is in the doorway.",
+        "text": "\"Is he?\" says {chairman.short}. \"Nobody listens to him, you said. At Christmas. By the quiche.\" The shoes turn round and go.",
         "effects": {
          "team": -4,
          "boss": -6
@@ -944,15 +1113,140 @@
          "end": "you-told-them",
          "next": "glt-7-after",
          "afterWeeks": [
-          5,
-          8
+          2,
+          4
          ]
+        }
+       },
+       {
+        "if": "arc.fate=='sacked'",
+        "text": "\"So that's a no,\" says {chairman.short}. Nobody had. Everybody looks at the biscuits. Under the door the shoes go up on their toes.",
+        "effects": {
+         "boss": -2
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 6
+         },
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "spoke-up-after-i-went",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "sacked-in-january"
+        }
        },
        {
         "if": "position<=10 || topOfLeague || inPromotion",
-        "text": "{season.position}. Enough. \"Another year for the gaffer.\" He shakes every hand. Yours twice.",
+        "text": "\"Two years, then,\" says {chairman.short}, and has a biscuit. The shoes go away from the door. Then they come back and do a little run on the spot.",
+        "effects": {
+         "boss": 8,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "kept-me-in-the-job",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "saved"
+        },
+        "book": "saved-the-gaffer"
+       },
+       {
+        "text": "\"It's a results business,\" says {chairman.short}. It's twenty to six. When you look at the door the shoes have gone.",
+        "effects": {
+         "boss": 2,
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "he-walked"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     },
+     {
+      "id": "quiet",
+      "label": "Have a biscuit.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.told=='gone'",
+        "text": "\"Like you said at Christmas,\" {chairman.short} says to you, in front of everybody. \"Nobody listens to him.\" The shoes turn round and go.",
+        "effects": {
+         "team": -4,
+         "boss": -6
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -15,
+          "respect": -10,
+          "grudge": 12
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "told-the-chairman-on-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "you-told-them",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          2,
+          4
+         ]
+        }
+       },
+       {
+        "if": "arc.fate=='sacked'",
+        "text": "They're soft. Nobody says anything, so nobody had. \"Well, I'm not doing it,\" says {chairman.short}. The shoes go off to find some cones.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "sacked-in-january"
+        }
+       },
+       {
+        "if": "position<=10 || topOfLeague || inPromotion",
+        "text": "They're soft. \"Another year for him, then,\" {chairman.short} tells the plate. The gaffer's in before he's finished. He shakes everybody's hand and does yours twice.",
         "effects": {
          "boss": 5,
          "team": 3
@@ -965,17 +1259,11 @@
          }
         ],
         "arc": {
-         "end": "saved",
-         "next": "glt-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-handshake"
+         "end": "saved"
+        }
        },
        {
-        "text": "The gaffer stands up before the chairman can finish. \"I'll save you the trouble.\" A note on the tactics board: \"Thanks lads.\"",
+        "text": "They're soft. \"It's a results business,\" {chairman.short} tells the plate. It's twenty to six. When you look at the door the shoes have gone.",
         "effects": {
          "team": -2
         },
@@ -986,12 +1274,7 @@
          }
         ],
         "arc": {
-         "end": "he-walked",
-         "next": "glt-7-after",
-         "afterWeeks": [
-          5,
-          8
-         ]
+         "end": "he-walked"
         },
         "cutscene": "cs-quiet-moment"
        }
@@ -1021,26 +1304,26 @@
   },
   {
    "id": "glt-7-after",
-   "title": "A season on",
+   "title": "All right, gaffer",
    "stage": "phone",
-   "hint": "A text from the old gaffer",
+   "hint": "You've typed the gaffer a message. You've not sent it",
    "n": 7,
    "after": {
     "beat": "glt-6-end",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     4
     ]
    },
    "event": {
     "id": "arc-glt-7-after",
-    "title": "A season on",
+    "title": "All right, gaffer",
     "category": "story",
     "place": "home:sofa",
     "size": "small",
     "rarity": "follow-up",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -1048,43 +1331,9 @@
      ]
     },
     "setup": [
-     "A new season. {manager.short}: {if ended(arc-the-gaffers-last-season:saved)}\"Year two of the year I wasn't meant to have. Pre-season Monday. Don't be late.\"{/if}",
-     "{if !ended(arc-the-gaffers-last-season:saved)}\"Watching you Saturday. Still keep your shape, mind.\"{/if}"
+     "You text the gaffer on the Sunday, just to say all right. It goes blue straight away."
     ],
-    "choices": [
-     {
-      "id": "reply",
-      "label": "\"Will do, gaffer.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "He reads it. No reply. That's his reply.",
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Leave it on read.",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "text": "You leave it. He'll understand, or he won't.",
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": -2
-         }
-        ]
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -1103,8 +1352,99 @@
       ],
       "optional": true
      }
-    ]
-   }
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "manager",
+       "say": [
+        "\"who is this\""
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"it's {you.short}\"",
+         "tone": "calm",
+         "goto": "t2"
+        },
+        {
+         "id": "know",
+         "label": "\"you know who it is\"",
+         "tone": "confident",
+         "goto": "t2"
+        },
+        {
+         "id": "leave",
+         "label": "Leave it.",
+         "silent": true,
+         "end": "leave"
+        }
+       ]
+      },
+      "t2": {
+       "who": "manager",
+       "say": [
+        "\"cant help you\"",
+        "\"nobody listens to me\""
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"sorry gaffer\"",
+         "tone": "honest",
+         "end": "sorry"
+        },
+        {
+         "id": "quiche",
+         "label": "\"I'd had some wine\"",
+         "tone": "confident",
+         "end": "wine"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sorry": [
+       {
+        "text": "It says he's typing. It says it for twenty minutes. Then you get a photo of a fish.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "grudge": -4
+         }
+        ]
+       }
+      ],
+      "wine": [
+       {
+        "text": "It goes blue. That's it, it just goes blue.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -1
+         }
+        ]
+       }
+      ],
+      "leave": [
+       {
+        "text": "On the Monday it's still sat there. \"who is this\".",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ]
+       }
+      ]
+     }
+    }
+   },
+   "requires": [
+    "ended(arc-the-gaffers-last-season:you-told-them)"
+   ]
   }
  ]
 }

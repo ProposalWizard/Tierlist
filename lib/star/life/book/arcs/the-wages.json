@@ -2,7 +2,7 @@
  "id": "arc-the-wages",
  "title": "The wages",
  "owner": "capt",
- "summary": "The wages haven't gone in. The captain calls a meeting: do you train? The canteen staff aren't paid either. Fans shake buckets at the turnstiles. A fans' meeting with a buyer in the room. A season on, you find out who owns the club.",
+ "summary": "Payday was Friday and nobody's been paid. The captain wants somebody else to say the word strike. The canteen lady's bringing in her own bread. There's a girl on the turnstiles with a bucket, and a man in a good suit who might buy the club. A few months on, somebody owns it. Who depends on you.",
  "size": "big",
  "about": {
   "who": [
@@ -66,31 +66,31 @@
  "ends": [
   {
    "id": "saved-by-the-buckets",
-   "title": "Saved by the buckets",
-   "text": "The fans bought the club a bucket at a time. Your name is on the wall by the turnstiles with everyone else who stayed."
+   "title": "A bucket at a time",
+   "text": "The fans own it now. They have a meeting on the first Tuesday of the month. The last one went on for four hours, and it was about the pies."
   },
   {
    "id": "the-new-man",
    "title": "The new man",
-   "text": "A businessman bought the club. The wages go in on time now. Nobody in the boardroom remembers that winter, and you don't remind them."
+   "text": "He owns it. The wages go in on the twenty-eighth, every month. He's had the buckets thrown out."
   },
   {
    "id": "your-speech",
-   "title": "Your speech",
-   "text": "You stood up at the fans' meeting and said what you knew. It's painted on the wall of the social club now, spelling mistake and all."
+   "title": "In quotes",
+   "text": "The fans own it now. What you said's up on the wall by the turnstiles, with somebody else's name on it. People ask you if you knew him."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "wag-1-late",
-   "title": "The wages",
+   "title": "On the physio bench",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-wag-1-late",
-    "title": "The wages",
+    "title": "On the physio bench",
     "category": "club",
     "place": "training:corridor",
     "size": "big",
@@ -108,7 +108,7 @@
      ]
     },
     "setup": [
-     "Payday was Friday. Nothing's gone in. Not yours, not anyone's. {capt.name} has shut the dressing room door and is standing on the physio bench."
+     "Payday was Friday. It's Tuesday. {capt.name} has shut the door and got up on the physio bench to say something. He's hit his head on the light."
     ],
     "talk": {
      "start": "c1",
@@ -116,32 +116,54 @@
       "c1": {
        "who": "capt",
        "say": [
-        "\"Right. No wages, no word from upstairs. Some of the lads want to not train today. I want to hear from everyone. You first.\""
+        "\"Right. Has anybody's gone in? Anybody's?\" Twenty lads look at their phones again.",
+        "Two men carry the vending machine past the window and put it in a van. \"…I had a pound in that.\""
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"Mine hasn't. Yours?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "say",
+         "label": "\"Go on, then. Say it.\"",
+         "tone": "fiery",
+         "goto": "c2"
+        }
+       ]
+      },
+      "c2": {
+       "who": "capt",
+       "say": [
+        "Nobody says anything. He's looking at you. \"Look, I'm not saying don't train. I never said that. I'm just asking if anybody wants to say it.\""
        ],
        "replies": [
         {
          "id": "train",
-         "label": "\"We train. It's not the kids in the stand's fault.\"",
+         "label": "\"Come on. We'll be late out.\"",
          "tone": "brave",
          "end": "train"
         },
         {
          "id": "no",
-         "label": "\"No wages, no training. That's how they'll listen.\"",
+         "label": "\"I'll say it. I'm not going out there.\"",
          "tone": "fiery",
          "end": "strike"
         },
         {
          "id": "chair",
-         "label": "\"Get the chairman down here to tell us himself.\"",
-         "tone": "calm",
+         "label": "\"Where's {chairman.short}? Get him down.\"",
+         "tone": "confident",
          "end": "chair"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "train"
+         "end": "train",
+         "told": "good-chat"
         }
        ]
       }
@@ -149,7 +171,7 @@
      "ends": {
       "train": [
        {
-        "text": "You train. It's the best session of the season, for some reason. The staff watch from the canteen window.",
+        "text": "{if told(good-chat)}\"Good,\" he says. \"Good chat.\" {/if}It's the best session you've had all month, which is annoying. When you come in there are four holes in the wall where the machine was.",
         "effects": {
          "team": 2
         },
@@ -169,7 +191,7 @@
       ],
       "strike": [
        {
-        "text": "You sit in the dressing room for an hour in your kit. The local paper has it by lunchtime: \"PLAYERS DOWN TOOLS.\"",
+        "text": "You sit there in your socks for an hour. The paper's got it by dinner: PLAYERS DOWN TOOLS. They've used a photo of you laughing.",
         "effects": {
          "fans": -2,
          "team": 2
@@ -197,7 +219,7 @@
       ],
       "chair": [
        {
-        "text": "{chairman.name} comes down in his coat and says \"cash flow\" eleven times. The capt counts them out loud.",
+        "text": "He comes down in his coat. \"Between us,\" he says, to twenty lads, \"it's a cash flow thing.\" He says cash flow eleven times. {capt.short} counts them out loud.",
         "effects": {
          "team": 1
         },
@@ -246,12 +268,12 @@
      }
     ]
    },
-   "hint": "Something's wrong with the wages",
+   "hint": "The captain's shut the dressing room door",
    "cutscene": "cs-dressing-room"
   },
   {
    "id": "wag-2-staff",
-   "title": "The canteen",
+   "title": "Her own bread",
    "stage": "3d",
    "after": {
     "beat": "wag-1-late",
@@ -262,13 +284,13 @@
    },
    "event": {
     "id": "arc-wag-2-staff",
-    "title": "The canteen",
+    "title": "Her own bread",
     "category": "club",
     "place": "training:corridor",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "capt",
     "trigger": {
      "when": [
@@ -276,16 +298,103 @@
      ]
     },
     "setup": [
-     "{canteen.name} is still coming in at six to do the breakfasts, unpaid, with her own bread. {capt.short} has an envelope. \"The lads are paying the staff this month out of their own pockets. Kit man, canteen, laundry. You in?\""
+     "The canteen lights are off to save money. {canteen.short} is doing toast by the window. It's her own bread. It's her own toaster."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "in",
-      "label": "\"I'm in. Put me down for double.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ]
+     },
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ],
+    "talk": {
+     "start": "e1",
+     "nodes": {
+      "e1": {
+       "who": "capt",
+       "say": [
+        "{capt.short} walks you round the corner. \"Come on. Don't look at her. Did you look at her?\" He's got an envelope. \"They've had nothing either. Her, the kit man, the laundry.\"",
+        "\"The lads are putting something in. Some of them have put in quite a lot. I'm not saying who.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"Right. How much have you put in?\"",
+         "tone": "calm",
+         "goto": "e2"
+        },
+        {
+         "id": "in",
+         "label": "\"Go on. Put me down for double.\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "share",
+         "label": "\"Same as everyone.\"",
+         "tone": "calm",
+         "end": "share"
+        },
+        {
+         "id": "no",
+         "label": "\"That's the club's job.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "e2": {
+       "who": "capt",
+       "say": [
+        "\"Look, it's not about what I've put in.\" The envelope's getting smaller. He's folding it. \"I'm going to put in. I've got the boiler man Thursday.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"I'll do yours and mine.\"",
+         "tone": "kind",
+         "end": "in",
+         "told": "his-too"
+        },
+        {
+         "id": "share",
+         "label": "\"I'll do mine, then.\"",
+         "tone": "calm",
+         "end": "share"
+        },
+        {
+         "id": "no",
+         "label": "\"So it's you and the club.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "in": [
        {
-        "text": "The envelope goes round twice. {canteen.short} finds hers in her apron pocket and has to go and stand in the walk-in fridge for a bit.",
+        "text": "{if told(his-too)}He puts the envelope in one pocket, then the other pocket. {/if}{canteen.short} finds hers under the toaster and goes and stands in the walk-in fridge. After that you get two eggs. Nobody else gets two eggs.",
         "effects": {
          "moneyWeeks": -2,
          "team": 3
@@ -315,15 +424,10 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "share",
-      "label": "\"I'm in. Same as everyone.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "share": [
        {
-        "text": "Your share goes in. Nobody says anything about it, which is right.",
+        "text": "She counts hers twice and writes down who. She's paying it back, she says. She has you down for a poached egg and you don't get a say in it.",
         "effects": {
          "moneyWeeks": -1,
          "team": 2
@@ -341,15 +445,10 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "no",
-      "label": "\"That's the club's job, not ours.\"",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "no": [
        {
-        "text": "\"It is,\" says {capt.short}. \"They're not doing it.\" He moves on to the next peg.",
+        "text": "\"It is the club's job,\" he says. \"They're not doing it, though.\" He goes and stops the goalie. You have two slices of toast. It's her bread.",
         "effects": {
          "team": -2
         },
@@ -369,7 +468,40 @@
        }
       ]
      }
+    }
+   },
+   "hint": "The canteen lights are off"
+  },
+  {
+   "id": "wag-3-bucket",
+   "title": "The one by the tunnel",
+   "stage": "3d",
+   "after": {
+    "beat": "wag-1-late",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-wag-3-bucket",
+    "title": "The one by the tunnel",
+    "category": "club",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "There's somebody with a bucket at every turnstile. {kidfan.name} and her dad have got the one by the tunnel. It says SAVE OUR CLU. She ran out of bucket."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -395,49 +527,76 @@
       "slot": "reporter",
       "pick": "reporter"
      }
-    ]
-   },
-   "hint": "Not everyone at the club has been paid"
-  },
-  {
-   "id": "wag-3-bucket",
-   "title": "The buckets",
-   "stage": "3d",
-   "after": {
-    "beat": "wag-1-late",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "event": {
-    "id": "arc-wag-3-bucket",
-    "title": "The buckets",
-    "category": "club",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "kidfan",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "Fans are shaking buckets at every turnstile. {kidfan.name} and her dad are on the one by the tunnel, with a bucket she has written SAVE OUR CLUB on in felt tip."
     ],
-    "choices": [
-     {
-      "id": "stand",
-      "label": "Go and hold a bucket with him for half an hour before the warm-up.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "kidfan",
+       "say": [
+        "\"No buttons,\" she says. \"A man put a button in.\" She has a good look at you. \"My dad says all the good ones'll go now.\" Her dad looks at the sky. \"Are you going?\""
+       ],
+       "replies": [
+        {
+         "id": "one",
+         "label": "\"Am I a good one?\"",
+         "tone": "confident",
+         "goto": "b2"
+        },
+        {
+         "id": "stand",
+         "label": "\"Budge up. Give us the bucket.\"",
+         "tone": "kind",
+         "end": "stand"
+        },
+        {
+         "id": "money",
+         "label": "Put a week's wages in.",
+         "tone": "kind",
+         "end": "money"
+        },
+        {
+         "id": "past",
+         "label": "\"I've not been paid either.\"",
+         "tone": "cold",
+         "end": "past"
+        }
+       ]
+      },
+      "b2": {
+       "who": "kidfan",
+       "say": [
+        "She has a think. \"You're all right,\" she says. \"You're not {capt.short}.\""
+       ],
+       "replies": [
+        {
+         "id": "stand",
+         "label": "\"Budge up. Give us the bucket.\"",
+         "tone": "kind",
+         "end": "stand"
+        },
+        {
+         "id": "money",
+         "label": "Put a week's wages in.",
+         "tone": "kind",
+         "end": "money"
+        },
+        {
+         "id": "past",
+         "label": "\"I've not been paid either.\"",
+         "tone": "cold",
+         "end": "past"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "stand": [
        {
-        "text": "You stand there in your tracksuit. People put in twenties when they see who's holding it. {kidfan.short} counts every note out loud. Her dad keeps shaking your hand.",
+        "text": "You miss the warm-up. People put twenties in when it's you holding it, and she counts them all out loud. The gaffer comes out to shout at you, sees what it is, and has to find a fiver.",
         "effects": {
-         "fans": 3
+         "fans": 3,
+         "energy": -3
         },
         "npc": [
          {
@@ -459,15 +618,10 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "money",
-      "label": "Put a week's wages in, quietly.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "money": [
        {
-        "text": "You fold it small. She sees it go in and her eyes go very wide, and her dad puts his hand on her shoulder so she doesn't shout.",
+        "text": "You fold it small and slip it in. She fishes it out and unfolds it. \"Dad,\" she says. \"DAD.\"",
         "effects": {
          "moneyWeeks": -1,
          "fans": 2
@@ -485,56 +639,28 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "past",
-      "label": "Walk past. You're not being paid either.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "past": [
        {
-        "text": "Her dad nods. He knows. She shakes the bucket at the next man, a bit harder.",
+        "text": "\"Oh,\" she says. She looks in the bucket. She holds it out to you.",
         "arc": {
          "set": {
           "bucket": "past"
          }
+        },
+        "effects": {
+         "fans": -1
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "capt",
-      "pick": "squad",
-      "where": [
-       "veteran"
-      ]
-     },
-     {
-      "slot": "canteen",
-      "pick": "canteen"
-     },
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     },
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     },
-     {
-      "slot": "reporter",
-      "pick": "reporter"
-     }
-    ]
+    }
    },
-   "hint": "Something at the turnstiles"
+   "hint": "There's somebody with a bucket at every turnstile"
   },
   {
    "id": "wag-4-forum",
-   "title": "The fans' meeting",
+   "title": "The man at the back",
    "stage": "3d",
    "after": {
     "beat": "wag-1-late",
@@ -546,7 +672,7 @@
    "n": 2,
    "event": {
     "id": "arc-wag-4-forum",
-    "title": "The fans' meeting",
+    "title": "The man at the back",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -559,38 +685,39 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "The social club. Three hundred people, one microphone. {reporter.short}'s in the front row with two pens. {chairman.short} has just told them all your name. It isn't your name."
+    ],
     "talk": {
      "start": "m1",
      "nodes": {
       "m1": {
        "who": "chairman",
-       "screen": "dial",
        "say": [
-        "The social club, three hundred people, a man in a good suit at the back who might buy the club. {chairman.short} asks you to say a few words. He's hoping you'll say everything's fine. {reporter.name} is in the front row."
+        "He's got you by the elbow. \"Between us, that's the chap who might buy us. Good suit. Don't look.\" Everybody's looking. \"Anyway. Just say something nice. You know. Nice.\""
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"We just want to play. We'll keep turning up.\"",
+         "label": "\"We just want to play, really.\"",
          "tone": "humble",
          "end": "humble"
         },
         {
          "id": "calm",
-         "label": "\"We're owed two months. We're still turning up. That's all I know.\"",
+         "label": "\"We've not been paid. Nor has the canteen.\"",
          "tone": "calm",
          "end": "calm"
         },
         {
          "id": "confident",
-         "label": "\"Whoever buys this club gets a squad that stayed.\"",
+         "label": "\"Hello at the back. We come with it.\"",
          "tone": "confident",
          "end": "confident"
         },
         {
          "id": "fiery",
-         "label": "\"We've had the excuses. Where's the money gone?\"",
+         "label": "\"Where's the money gone?\"",
          "tone": "fiery",
          "end": "fiery"
         }
@@ -600,7 +727,7 @@
      "ends": {
       "humble": [
        {
-        "text": "They clap. The man at the back writes something down. {chairman.short} looks relieved, which you notice.",
+        "text": "Somebody's nan goes \"aah\". {chairman.short} is still clapping after everyone else has stopped.",
         "effects": {
          "fans": 3,
          "boss": 2
@@ -609,13 +736,12 @@
          "set": {
           "said": "humble"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "calm": [
        {
-        "text": "There's a silence, and then three hundred people stand up. {reporter.short} uses it word for word.",
+        "text": "You can hear the ice machine. Then one chair goes back, then all of them, three hundred people on their feet. The man at the back has a look round and stands up too.",
         "effects": {
          "fans": 6,
          "reputation": 3
@@ -650,7 +776,7 @@
       ],
       "confident": [
        {
-        "text": "Somebody shouts \"get him signed up\" and the room laughs. The man at the back laughs too.",
+        "text": "\"He's keen!\" somebody shouts, and the whole room goes. The man at the back turns red and gives you a little wave.",
         "effects": {
          "fans": 4,
          "fame": 2
@@ -659,13 +785,12 @@
          "set": {
           "said": "squad"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "fiery": [
        {
-        "text": "The room goes up. {chairman.short} walks out. It's on the front page, and the man at the back rings his solicitor.",
+        "text": "{chairman.short} goes out for some air. It's raining. WHERE'S IT GONE? is the whole front page in the morning, and the man in the good suit isn't answering his phone.",
         "effects": {
          "fans": 6,
          "boss": -6
@@ -722,23 +847,23 @@
      }
     ]
    },
-   "hint": "A meeting at the social club"
+   "hint": "There's a meeting at the social club"
   },
   {
    "id": "wag-5-summer",
-   "title": "Who owns it",
+   "title": "A man up a ladder",
    "stage": "3d",
    "after": {
     "beat": "wag-1-late",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     14,
+     20
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-wag-5-summer",
-    "title": "Who owns it",
+    "title": "A man up a ladder",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -752,19 +877,17 @@
      ]
     },
     "setup": [
-     "A season on. The wages go in on the twenty-eighth now, every month. There's a new sign by the turnstiles.",
-     "{if arc.bucket=='held'}{kidfan.short} is at the tunnel again, no bucket. Her dad has a badge on his coat: FAN OWNER. So does she.{/if}"
+     "The wages went in on the twenty-eighth. All of them, even the canteen's. The vending machine's back on its four holes. By the turnstiles there's a man up a ladder with a drill, and the sign's not straight."
     ],
     "choices": [
      {
       "id": "sign",
-      "label": "Go and read the sign.",
+      "label": "Go and look at the sign.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.said=='truth' || arc.said=='fiery'",
-        "chance": 0.5,
-        "text": "It's the fans' trust's sign. Under the list of names there's a line in quotes, from the meeting. It's what you said. Someone has spelt \"owed\" wrong.",
+        "text": "OWNED BY ITS SUPPORTERS. Under that, in quotes, it's what you said at the social club. Under that, it's the name {chairman.short} said you were called.",
         "effects": {
          "fans": 3
         },
@@ -773,8 +896,8 @@
         }
        },
        {
-        "if": "arc.bucket=='held' || arc.bucket=='money' || arc.staff=='paid'",
-        "text": "\"OWNED BY ITS SUPPORTERS.\" Two thousand names in small writing. Yours is in there, between a plumber and a dinner lady.",
+        "if": "arc.bucket=='held' || arc.bucket=='money'",
+        "text": "OWNED BY ITS SUPPORTERS, then two thousand names, very small. You're in there, between a dentist's and somebody's dog. {kidfan.short} is up on her dad's shoulders, reading them all out.",
         "effects": {
          "fans": 3
         },
@@ -790,7 +913,7 @@
         "book": "name-by-the-turnstiles"
        },
        {
-        "text": "\"WELCOME TO THE NEW ERA.\" The man in the good suit owns it. He's nice enough. He's never heard of the buckets.",
+        "text": "A NEW ERA, it says. The rest of it is a photo of the man in the good suit.",
         "effects": {
          "fans": -2
         },
@@ -812,12 +935,15 @@
      },
      {
       "id": "train",
-      "label": "Go in and train.",
+      "label": "Put a pound in the machine.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.said=='truth' || arc.said=='fiery'",
-        "text": "In the canteen there's a framed cutting from the local paper on the wall, your words from the meeting. {canteen.short} put it there.",
+        "text": "It eats your pound. When you come back out the sign's up: OWNED BY ITS SUPPORTERS, then what you said at the social club, then somebody else's name.",
+        "effects": {
+         "fans": 3
+        },
         "npc": [
          {
           "slot": "canteen",
@@ -829,10 +955,10 @@
         }
        },
        {
-        "if": "arc.bucket=='held'",
-        "text": "{kidfan.short} waves at you from the turnstile, with her badge. The fans own it now.",
+        "if": "arc.bucket=='held' || arc.bucket=='money'",
+        "text": "There's a sticker on it: THIS MACHINE BELONGS TO THE FANS. Under that, in biro, in {capt.short}'s writing: ONE POUND OF IT IS MINE.",
         "effects": {
-         "fans": 6
+         "fans": 4
         },
         "npc": [
          {
@@ -857,7 +983,7 @@
         "book": "name-by-the-turnstiles"
        },
        {
-        "text": "The man in the good suit owns it now. The wages go in. You train.",
+        "text": "It only takes cards now. There's a photo on the front of the man in the good suit.",
         "effects": {
          "fans": -1
         },
@@ -905,7 +1031,7 @@
      }
     ]
    },
-   "hint": "A season on, the club's new owner"
+   "hint": "There's a man with a drill by the turnstiles"
   }
  ]
 }

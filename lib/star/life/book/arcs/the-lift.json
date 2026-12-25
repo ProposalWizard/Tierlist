@@ -1,8 +1,8 @@
 {
  "id": "arc-the-lift",
- "title": "Can you give us a lift?",
+ "title": "Which way d'you go home?",
  "owner": "kid",
- "summary": "The youngest lad's mum can't drive, and the bus takes an hour and a half. He asks if you'd give him a lift in every day. You drive him in, and what you talk about in the car is the story. A season on, he's passed his test.",
+ "summary": "The youngest lad in the squad wants a lift and can't make himself say it. Take him and you find out roughly where he lives. Don't, and he's at the bus stop when you drive past. A few months on it's your car that won't start, and his that will.",
  "size": "small",
  "about": {
   "who": [
@@ -44,25 +44,30 @@
   {
    "id": "the-car-pool",
    "title": "The car pool",
-   "text": "You drove a kid in every morning for a season. Now he drives the young lads in, and he plays your music."
+   "text": "Your car's been fixed since Friday. You haven't told him."
+  },
+  {
+   "id": "a-thing",
+   "title": "Got a thing",
+   "text": "You ask him again on the Wednesday. He can't. He's got a thing."
   },
   {
    "id": "the-bus",
    "title": "The bus",
-   "text": "You said no to the lift. He got the bus, and then a moped, and then a car, without you."
+   "text": "He's got four of the young lads in that car now, knees up by their ears. You pull up next to them at the lights. They've all seen you."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lft-1-ask",
-   "title": "The bus stop",
+   "title": "By the car door",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-lft-1-ask",
-    "title": "The bus stop",
+    "title": "By the car door",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "small",
@@ -80,7 +85,7 @@
      ]
     },
     "setup": [
-     "{kid.name} is the last one in again, red-faced, with his bag still on. The bus from his estate takes an hour and a half."
+     "You've got one foot out of the car. {kid.name}, the youngest in the squad, is stood by the door with his bag on both shoulders."
     ],
     "talk": {
      "start": "l1",
@@ -88,49 +93,135 @@
       "l1": {
        "who": "kid",
        "say": [
-        "\"You go past the end of my road. My mum can't drive. Could you… I'll put in for petrol.\""
+        "\"Which way d'you go home?\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Half seven at the end of your road. Don't be late.\"",
-         "tone": "kind",
-         "goto": "l2",
-         "told": "half-seven"
-        },
-        {
-         "id": "music",
-         "label": "\"Only if I pick the music.\"",
-         "tone": "confident",
-         "goto": "l2",
-         "told": "music"
-        },
-        {
-         "id": "no",
-         "label": "\"I like driving on my own, mate. Sorry.\"",
+         "id": "why",
+         "label": "\"Why?\"",
          "tone": "calm",
-         "end": "no",
-         "told": "drive-alone"
+         "goto": "l2"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "no",
-         "told": "no-answer"
+         "id": "hello",
+         "label": "\"Morning.\"",
+         "tone": "confident",
+         "goto": "l2"
         }
        ]
       },
       "l2": {
        "who": "kid",
        "say": [
-        "Half seven the next morning he's at the end of his road with two bacon rolls."
+        "\"No reason.\"",
+        "He doesn't leave.",
+        "\"D'you go past the retail park?\""
        ],
        "replies": [
         {
-         "id": "drive",
-         "label": "Drive him in.",
+         "id": "ask",
+         "label": "\"Are you asking me for a lift?\"",
          "tone": "calm",
+         "goto": "l3"
+        },
+        {
+         "id": "what",
+         "label": "\"What's at the retail park?\"",
+         "tone": "confident",
+         "goto": "l2b"
+        }
+       ]
+      },
+      "l2b": {
+       "who": "kid",
+       "say": [
+        "\"Nothing. There's a sofa place. I don't need a sofa.\" He swaps shoulders. \"It's just near me. Well. It's nearer than here.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"Are you asking me for a lift?\"",
+         "tone": "calm",
+         "goto": "l3"
+        },
+        {
+         "id": "right",
+         "label": "\"Right. Well.\"",
+         "tone": "cold",
+         "goto": "l3"
+        }
+       ]
+      },
+      "l3": {
+       "who": "kid",
+       "say": [
+        "\"…Only if you're going that way.\""
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"Can't tonight. Got a thing.\"",
+         "tone": "cold",
+         "goto": "l4"
+        },
+        {
+         "id": "yes",
+         "label": "\"Five o'clock. Don't touch the radio.\"",
+         "tone": "kind",
+         "goto": "drive"
+        },
+        {
+         "id": "far",
+         "label": "\"It's miles out of my way.\"",
+         "tone": "honest",
+         "goto": "l3b"
+        }
+       ]
+      },
+      "l3b": {
+       "who": "kid",
+       "say": [
+        "\"No, I know. I looked on a map.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Five o'clock. Don't touch the radio.\"",
+         "tone": "kind",
+         "goto": "drive"
+        },
+        {
+         "id": "no",
+         "label": "\"Can't tonight. Got a thing.\"",
+         "tone": "cold",
+         "goto": "l4"
+        }
+       ]
+      },
+      "l4": {
+       "who": "kid",
+       "say": [
+        "\"Yeah, no, course. What thing?\""
+       ],
+       "replies": [
+        {
+         "id": "dentist",
+         "label": "\"Dentist.\"",
+         "tone": "lie",
+         "end": "no",
+         "told": "dentist"
+        },
+        {
+         "id": "thing",
+         "label": "\"Just a thing.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "thing"
+        },
+        {
+         "id": "oh",
+         "label": "\"Oh, five o'clock. Don't touch the radio.\"",
+         "tone": "kind",
          "goto": "drive"
         }
        ]
@@ -138,14 +229,14 @@
       "drive": {
        "activity": {
         "mode": "drive",
-        "name": "The drive in",
-        "intro": "Half an hour into training with the kid in the passenger seat. He talks when you let him.",
+        "name": "The long way home",
+        "intro": "Five past five. His bag's on his knees. He talks when you slow down.",
         "dials": {
-         "route": "his estate to the training ground",
+         "route": "the training ground to his end of town",
          "passenger": {
           "slot": "kid"
          },
-         "talk": "his mum, his digs, his finishing"
+         "talk": "his mum, his finishing"
         },
         "score": "how the drive went (arrived on time, what you talked about)",
         "canAbandon": true,
@@ -172,13 +263,19 @@
       "d-good": {
        "who": "kid",
        "say": [
-        "By the training ground he's told you about his mum's two jobs and asked you how to go near post. He's never asked a first-teamer anything before."
+        "\"Here's fine.\" It's a petrol station. \"It's two minutes from here. It's one minute.\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "\"Same time tomorrow.\"",
+         "id": "door",
+         "label": "\"I'll take you to the door.\"",
          "tone": "kind",
+         "goto": "d-door"
+        },
+        {
+         "id": "out",
+         "label": "\"Right. Out you get.\"",
+         "tone": "calm",
          "end": "lift"
         }
        ]
@@ -186,28 +283,62 @@
       "d-quiet": {
        "who": "kid",
        "say": [
-        "He sleeps most of the way with his head on the window."
+        "He's had hold of the door handle since the roundabout. \"Here's fine. Anywhere's fine.\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "\"Same time tomorrow.\"",
+         "id": "door",
+         "label": "\"I'll take you to the door.\"",
          "tone": "kind",
+         "goto": "d-door"
+        },
+        {
+         "id": "out",
+         "label": "\"Right. Out you get.\"",
+         "tone": "calm",
          "end": "lift"
+        }
+       ]
+      },
+      "d-door": {
+       "who": "kid",
+       "say": [
+        "\"Left. Left again. Then it's… no, keep going.\" You stop at a green door. \"That's not our sofa.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What sofa?\"",
+         "tone": "kind",
+         "end": "lift",
+         "told": "sofa"
+        },
+        {
+         "id": "man",
+         "label": "\"There's a man asleep on it.\"",
+         "tone": "honest",
+         "end": "lift",
+         "told": "man-on-sofa"
         }
        ]
       },
       "d-late": {
        "who": "kid",
        "say": [
-        "You hit the roadworks and you're both late. The gaffer fines you both and the kid looks like he might cry."
+        "You pull in halfway. It's a bus stop. \"No, this is good,\" he says. \"This is loads better.\""
        ],
        "replies": [
         {
-         "id": "pay",
-         "label": "\"I'll pay his.\"",
+         "id": "back",
+         "label": "\"Shut the door. Which street?\"",
          "tone": "kind",
-         "end": "lift"
+         "goto": "d-door"
+        },
+        {
+         "id": "leave",
+         "label": "\"Sorry. Got a thing.\"",
+         "tone": "cold",
+         "end": "half"
         }
        ]
       }
@@ -215,7 +346,8 @@
      "ends": {
       "lift": [
        {
-        "text": "It becomes every morning. By Christmas he's sorted out the radio buttons for you.",
+        "if": "told(man-on-sofa)",
+        "text": "\"He's not ours either.\" He's out before you've stopped. By Friday it's every day, there and back, and all the buttons on your radio have been changed. He says they were like that.",
         "npc": [
          {
           "slot": "kid",
@@ -234,12 +366,89 @@
          "set": {
           "path": "lift"
          }
+        },
+        "effects": {
+         "energy": -2
+        }
+       },
+       {
+        "if": "told(sofa)",
+        "text": "\"Exactly,\" he says, and gets out. By Friday it's every day, there and back, and all the buttons on your radio have been changed. He says they were like that.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 12,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "drove-me-in-every-morning",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "lift"
+         }
+        },
+        "effects": {
+         "energy": -2
+        }
+       },
+       {
+        "text": "He waits for you to go before he starts walking. By Friday it's every day, there and back, and all the buttons on your radio have been changed. He says they were like that.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 12,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "drove-me-in-every-morning",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "lift"
+         }
+        },
+        "effects": {
+         "energy": -2
+        }
+       }
+      ],
+      "half": [
+       {
+        "text": "The board says fifty-one minutes. He gives you a thumbs up.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "wouldnt-give-me-a-lift",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "half"
+         }
         }
        }
       ],
       "no": [
        {
-        "text": "He nods and gets the bus.",
+        "text": "Later you're at the lights, music on. He's at the bus stop. He's seen you.",
         "npc": [
          {
           "slot": "kid",
@@ -258,7 +467,10 @@
           "path": "bus"
          }
         },
-        "snub": "kid"
+        "snub": "kid",
+        "effects": {
+         "energy": 2
+        }
        }
       ]
      }
@@ -276,29 +488,29 @@
      }
     ]
    },
-   "hint": "The youngest lad has a favour to ask"
+   "hint": "Someone's stood by your car"
   },
   {
    "id": "lft-2-test",
-   "title": "He passed",
+   "title": "The small red thing",
    "stage": "3d",
    "after": {
     "beat": "lft-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-lft-2-test",
-    "title": "He passed",
+    "title": "The small red thing",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kid",
     "trigger": {
      "when": [
@@ -306,91 +518,10 @@
      ]
     },
     "setup": [
-     "A season on. {kid.short} pulls into the car park in a tiny car with L plates still in the back window and two of the academy lads in the back.",
-     "{if told(half-seven)}\"Half seven! Don't be late!\" he shouts.{/if}{if told(music)}\"My car, my music!\" he shouts.{/if}{if told(drive-alone)}\"I drive on my own too now!\" he shouts.{/if}{if told(no-answer)}\"You never answered!\" he shouts.{/if}"
+     "Your car makes a noise like a duck and stops, right in the way. There's a small red thing behind you with half an L plate on it. It beeps.",
+     "It's {kid.short}. The window comes down. He has to wind it, so it takes a while."
     ],
-    "choices": [
-     {
-      "id": "beep",
-      "label": "Beep at him.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='lift'",
-        "text": "He beeps back twice and turns his music up. It's your music.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-car-pool"
-        },
-        "cutscene": "cs-physio-room"
-       },
-       {
-        "text": "He waves, politely.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-bus"
-        },
-        "cutscene": "cs-physio-room"
-       }
-      ]
-     },
-     {
-      "id": "park",
-      "label": "Park and go in.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='lift'",
-        "text": "There's a bacon roll on your peg with a note: \"Petrol money, a year late.\"",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "drove-me-in-every-morning",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-car-pool"
-        },
-        "cutscene": "cs-park-walk"
-       },
-       {
-        "text": "You hear him laughing in the car park with the young lads.",
-        "npc": [
-         {
-          "slot": "kid",
-          "bond": 2
-         }
-        ],
-        "effects": {
-         "team": 1
-        },
-        "arc": {
-         "end": "the-bus"
-        },
-        "cutscene": "cs-park-walk"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -401,9 +532,262 @@
       ],
       "order": "youngest"
      }
-    ]
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "town:street",
+      "setupSwap": "You're only back in town for the day. Your car makes a noise like a duck and stops outside the retail park. There's a small red thing behind you with half an L plate on it. It beeps."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='lift'",
+      "then": "a1",
+      "else": "b1"
+     },
+     "nodes": {
+      "a1": {
+       "who": "kid",
+       "say": [
+        "He gets out and has a look under your bonnet. \"That's your battery, that.\" He's pointing at the washer bottle. \"Which way d'you go home?\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why?\"",
+         "tone": "calm",
+         "goto": "a2"
+        },
+        {
+         "id": "man",
+         "label": "\"I've got a man for this.\"",
+         "tone": "confident",
+         "goto": "a3"
+        }
+       ]
+      },
+      "a2": {
+       "who": "kid",
+       "say": [
+        "\"Are you asking me for a lift?\""
+       ],
+       "replies": [
+        {
+         "id": "only",
+         "label": "\"…Only if you're going that way.\"",
+         "tone": "calm",
+         "end": "home"
+        },
+        {
+         "id": "man",
+         "label": "\"I've got a man for this.\"",
+         "tone": "cold",
+         "goto": "a3"
+        }
+       ]
+      },
+      "a3": {
+       "who": "kid",
+       "say": [
+        "\"What man?\""
+       ],
+       "replies": [
+        {
+         "id": "none",
+         "label": "\"…There's no man.\"",
+         "tone": "honest",
+         "end": "home"
+        },
+        {
+         "id": "taxi",
+         "label": "\"A taxi man.\"",
+         "tone": "cold",
+         "end": "taxi"
+        }
+       ]
+      },
+      "b1": {
+       "who": "kid",
+       "say": [
+        "He looks at your car. He looks at you."
+       ],
+       "replies": [
+        {
+         "id": "which",
+         "label": "\"Which way d'you go home?\"",
+         "tone": "calm",
+         "goto": "b2"
+        },
+        {
+         "id": "fine",
+         "label": "\"It's fine. It does this.\"",
+         "tone": "cold",
+         "end": "walk"
+        }
+       ]
+      },
+      "b2": {
+       "who": "kid",
+       "say": [
+        "\"Why?\""
+       ],
+       "replies": [
+        {
+         "id": "reason",
+         "label": "\"No reason.\"",
+         "tone": "calm",
+         "goto": "b3"
+        },
+        {
+         "id": "need",
+         "label": "\"It won't start. I need a lift.\"",
+         "tone": "honest",
+         "goto": "b4"
+        }
+       ]
+      },
+      "b3": {
+       "who": "kid",
+       "say": [
+        "{if arc.path=='half'}\"I can do you half of it.\"{/if}{if told(dentist)}\"Can't tonight. Dentist.\"{/if}{if told(thing)}\"Can't tonight. Got a thing.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "half",
+         "label": "\"Half's good.\"",
+         "tone": "calm",
+         "end": "halfway",
+         "requires": [
+          "arc.path=='half'"
+         ]
+        },
+        {
+         "id": "course",
+         "label": "\"Yeah, no, course.\"",
+         "tone": "calm",
+         "end": "walk",
+         "requires": [
+          "arc.path=='bus'"
+         ]
+        },
+        {
+         "id": "sorry",
+         "label": "\"There wasn't a thing.\"",
+         "tone": "honest",
+         "end": "ride"
+        }
+       ]
+      },
+      "b4": {
+       "who": "kid",
+       "say": [
+        "He's got his phone up. \"Say it again.\""
+       ],
+       "replies": [
+        {
+         "id": "again",
+         "label": "\"I need a lift.\"",
+         "tone": "confident",
+         "end": "clip"
+        },
+        {
+         "id": "no",
+         "label": "\"Forget it.\"",
+         "tone": "cold",
+         "end": "walk"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "home": [
+       {
+        "text": "He does twenty-four the whole way, both hands on the wheel. A tractor overtakes you. Nobody touches the radio.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-car-pool"
+        }
+       }
+      ],
+      "taxi": [
+       {
+        "text": "Forty quid, and it smells of chips. The small red thing sits behind you all the way to your road, then beeps and goes home.",
+        "arc": {
+         "end": "the-car-pool"
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ],
+      "ride": [
+       {
+        "text": "\"I know. I was at the bus stop.\" He takes his bag off the front seat. He does twenty-four the whole way, and past the bus stop he slows right down.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "a-thing"
+        }
+       }
+      ],
+      "clip": [
+       {
+        "text": "He takes his bag off the front seat. It's in the squad chat before you've got your belt on. {if sameClub}Someone's put it to music by Tuesday.{/if}{if !sameClub}Your old squad chat. You're still in it.{/if}",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "a-thing"
+        }
+       }
+      ],
+      "walk": [
+       {
+        "text": "It's an hour and ten if you cut behind the sofa place. The 42 goes past you twice.",
+        "effects": {
+         "energy": -4
+        },
+        "arc": {
+         "end": "the-bus"
+        }
+       }
+      ],
+      "halfway": [
+       {
+        "text": "He stops at a bus stop. \"This is good, isn't it?\" he says. The board says fifty-one minutes.",
+        "effects": {
+         "energy": -3
+        },
+        "arc": {
+         "end": "the-bus"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, he's passed his test"
+   "hint": "Your car's started making a noise"
   }
  ]
 }
