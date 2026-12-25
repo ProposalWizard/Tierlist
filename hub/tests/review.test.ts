@@ -159,6 +159,11 @@ describe("which video a file is", () => {
       expect(whichVideo(name, one, "long")).toMatchObject({ id: "s", sure: false, maybe: ["s", "l"], why: 'The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and this file is wide.' });
       expect(whichVideo("001 - Where are they now Real Madrid 2018 - Long - v1.mp4", one, "short").why).toBe('The name fits 001 "Where are they now: Real Madrid 2018", but that is a short and the name says long video.');
     });
+    it("doesn't take one plain word for a title", () => {
+      const all = [V("a", 1, "short", "Where are they now: Real Madrid 2018"), V("b", 2, "short", "What if Messi had stayed?"), V("c", 3, "short", "Who am I?")];
+      for (const f of ["where.mp4", "what if.mp4", "who.mp4"]) expect(whichVideo(f, all, "short"), f).toMatchObject({ id: null, sure: false, maybe: [] });
+      expect(whichVideo("who am i v2.mp4", all, "short")).toMatchObject({ id: "c", sure: true }); expect(whichVideo("madrid.mp4", all, "short")).toMatchObject({ id: "a", sure: false });
+    });
     it("offers nothing that only shares words every title has", () => { expect(whichVideo("003 - The Footballer Who Never Played - v1.mp4", [V("a", 3, "short", "The slip that cost the title"), V("b", 7, "short", "Penalty kings: who never misses")], "short").maybe).toEqual(["a"]); expect(fit("What if you were born as Cristiano", "What if you were born as Messi").how).toBe("near"); });
     it("goes by the title when it belongs to another video, and still asks", () => {
       expect(go("011 - Premier League Relegation (Arsenal) - v1.mp4")).toMatchObject({ id: "s12", sure: false, maybe: ["s12", "s11"], why: "The name says 011, but this title is 012." });
