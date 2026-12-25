@@ -14,7 +14,7 @@
  */
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { SPEED_GOALS, momentWords, screenWords, type SpeedSummary } from "@/lib/star/speedTest";
+import { SPEED_GOALS, SPEED_TOUR, momentWords, screenWords, type SpeedSummary } from "@/lib/star/speedTest";
 import {
   closeSpeedTest, resumeSpeedTest, skipGoal, speedCost, speedSubscribe, speedWhere, speedText, speedView, startSpeedTest, stopSpeedTest,
 } from "@/lib/star/speedTestRun";
@@ -87,7 +87,7 @@ function spotCost(i: number, bw: number, bh: number, inMatch: boolean): number {
 
 function RecPill() {
   const v = useSyncExternalStore(speedSubscribe, speedView, serverView);
-  const [open, setOpen] = useState(v.mode === "guided" && v.elapsed < 3);
+  const [open, setOpen] = useState(v.mode === "guided" && !v.tour && v.elapsed < 3);
   const [spot, setSpot] = useState(0);
   const manual = useRef(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -120,7 +120,7 @@ function RecPill() {
       >
         {/* blinks with the once-a-second timer, no animation of its own (a CSS animation made a slow phone draw every frame) */}
         <span aria-hidden className="inline-block h-[7px] w-[7px] rounded-full" style={{ background: "#ef4444", opacity: v.elapsed % 2 ? 0.45 : 1 }} />
-        {mmss(v.elapsed)}{guided && <span className="font-bold text-white/80">· {done}/{SPEED_GOALS.length}</span>}
+        {mmss(v.elapsed)}{guided && <span className="font-bold text-white/80">· {v.tour ? `${v.tour}/${SPEED_TOUR.length}` : `${done}/${SPEED_GOALS.length}`}</span>}
       </button>
       {v.toast && !open && (
         <div role="status" className="rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: "rgba(22,163,74,.92)" }}>{v.toast}</div>
@@ -128,7 +128,7 @@ function RecPill() {
       {open && (
         <div data-speedtest-menu className="w-[240px] rounded-xl p-2 text-white shadow-2xl" style={{ background: panel, boxShadow: "0 0 0 1px rgba(255,255,255,.14), 0 10px 30px rgba(0,0,0,.5)" }}>
           <div className="px-1 text-[11px] font-black">Speed test{guided ? " · guided" : ""}</div>
-          <div className="px-1 text-[10px] font-semibold text-white/75">Just play. It stops by itself at 15:00.</div>
+          <div className="px-1 text-[10px] font-semibold text-white/75">{v.tour ? "Just play what you see. It moves on and ends by itself, about 3 minutes." : "Just play. It stops by itself at 15:00."}</div>
           {guided && (
             <ul className="mt-1.5 grid gap-0.5">
               {SPEED_GOALS.map((g, i) => {
