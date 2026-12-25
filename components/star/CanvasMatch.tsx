@@ -89,6 +89,8 @@ import { runStretch } from "@/lib/star/stretchRun";
 import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLOOR, type HookReason } from "@/lib/star/selection";
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
+import SecondLegLine from "./SecondLegLine";
+import { firstLegOf, aggregateWords, firstLegScore } from "@/lib/star/secondLeg";
 import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
 import type { ChanceEntry, ChanceOutcome } from "@/lib/star/chanceLog";
 import { GOAL_LINES, ASSIST_LINES } from "@/lib/star/commentaryExtra";
@@ -11244,6 +11246,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         seed: (career?.week ?? 0) * 7 + (career?.season ?? 0) }),
     };
   };
+  /** M55: the first leg behind this match, if it is a second leg. */
+  const firstLeg = matchMode ? firstLegOf(career, fixture) : null;
   const passPct = stats.passes > 0 ? Math.round((stats.passesCompleted / stats.passes) * 100) : 0;
 
   // A crisp black outline around white club-name text, so it stays legible
@@ -11329,6 +11333,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {shortClub(awayTeam).toUpperCase()}
           </div>
         </div>
+      )}
+
+      {firstLeg && (
+        <SecondLegLine
+          words={aggregateWords(firstLeg, displayScore.user, displayScore.opp, ...((fixture!.home ? [homeTeam, awayTeam] : [awayTeam, homeTeam]).map(shortClub) as [string, string]))}
+          firstLeg={firstLegScore(firstLeg, !!fixture!.home)}
+        />
       )}
 
       {/* The farewell: you have come off, and the whole ground stands. */}

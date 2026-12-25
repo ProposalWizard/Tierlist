@@ -39,6 +39,8 @@ import { matchdayFor } from "@/lib/star/teamsheet";
 import { internationalCareer } from "@/lib/star/international";
 import { fixtureDateLabel, divisionOf, leagueNameFor } from "@/lib/star/calendar";
 import VersusScreen from "./VersusScreen";
+import { firstLegOf, firstLegScore } from "@/lib/star/secondLeg";
+import { shortClub } from "@/lib/star/media/grammar";
 import KibCanIcon from "./KibCanIcon";
 import { PressButton, SquareBar, KitStyles, levelColors, useClubTheme } from "./ui";
 import dynamic from "next/dynamic";
@@ -113,6 +115,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [career.player.club, nextFixture, preMatchSelection?.status, playAs, intlCareer],
   );
+  /** M55: before a second leg, the first leg's score under the competition. */
+  const firstLeg = firstLegOf(career, nextFixture);
   const teamsReady = !!matchday && (matchday.home.yours ? matchday.home : matchday.away).xi.length >= 9;
   // "Skip the line-up" in Settings (v0.23.1, P30/P75): straight into the match.
   const skipIt = useRef(typeof window !== "undefined" && getSkipLineup());
@@ -304,6 +308,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
               ? `${leagueNameFor(divisionOf(career))} · Matchday ${nextFixture.week}`
               : `${nextFixture.competition}${nextFixture.round ? ` · ${nextFixture.round}` : ""}`
           }
+          note={firstLeg ? `First leg: ${shortClub(matchday.home.club)} ${firstLegScore(firstLeg, nextFixture.home)} ${shortClub(matchday.away.club)}` : undefined}
           onKickOff={go}
           onBack={onBack}
           pitchCorner={playAsPicker}
