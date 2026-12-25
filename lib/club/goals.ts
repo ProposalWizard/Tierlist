@@ -5,6 +5,7 @@ export interface Goal { id: string; name: string; want: number; tickets: number;
 const best = (type: BuildingId) => (c: Club) => c.buildings.reduce((n, b) => (b.type === type ? Math.max(n, b.level) : n), 0);
 const many = (type: BuildingId) => (c: Club) => c.buildings.filter((b) => b.type === type && b.level > 0).length;
 const squad = (c: Club) => PLAYER_IDS.reduce((n, p) => n + c.players[p], 0) + c.resting.reduce((n, r) => n + r.n, 0);
+const stars = (c: Club) => Object.values(c.stars).reduce((n, k) => n + k, 0);
 const g = (id: string, name: string, want: number, tickets: number, have: Goal["have"]): Goal => ({ id, name, want, tickets, have });
 export const GOALS: Goal[] = [
   g("clear5", "Clear 5 things off your land", 5, 2, (c) => c.tally.cleared),
@@ -22,5 +23,19 @@ export const GOALS: Goal[] = [
   g("cannon4", "Ball cannon to level 4", 4, 5, best("cannon")),
   g("clear50", "Clear 50 things off your land", 50, 10, (c) => c.tally.cleared),
   g("stadium4", "Stadium to level 4", 4, 15, best("stadium")),
+  g("stars6", "Win 6 stars away", 6, 3, stars),
+  g("stars20", "Win 20 stars away", 20, 6, stars),
+  g("squad40", "Have 40 players", 40, 6, squad),
+  g("stadium5", "Stadium to level 5", 5, 15, best("stadium")),
+  g("stars45", "Win 45 stars away", 45, 10, stars),
+  g("stadium6", "Stadium to level 6", 6, 15, best("stadium")),
+  g("cash10m", "Collect 10 million cash", 10000000, 12, (c) => c.tally.cash),
+  g("cannon6", "Ball cannon to level 6", 6, 10, best("cannon")),
+  g("stadium7", "Stadium to level 7", 7, 20, best("stadium")),
+  g("squad80", "Have 80 players", 80, 10, squad),
+  g("stadium8", "Stadium to level 8", 8, 20, best("stadium")),
+  g("stars90", "Win every star there is", 90, 40, stars),
+  g("stadium9", "Stadium to level 9", 9, 25, best("stadium")),
+  g("stadium10", "The biggest stadium in the world", 10, 50, best("stadium")),
 ];
 export const ready = (c: Club) => GOALS.filter((k) => !c.claimed.includes(k.id) && k.have(c) >= k.want);

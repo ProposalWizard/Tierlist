@@ -5,7 +5,7 @@
  * the game also runs as a plain folder (tools/club/page.mjs).
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { BUILDINGS, BUILDING_IDS, CLEAR, KICKS, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
+import { BUILDINGS, BUILDING_IDS, CLEAR, KICKS, OPEN, PLAYERS, PLAYER_IDS, STADIUM_NAMES, STADIUM_WANTS, type BuildingId, type Coin, type Price } from "../../lib/club/data";
 import { GOALS, ready } from "../../lib/club/goals";
 import { boostOf, buildersOf, openFoes, pot, byId, countOf, holds, hourly, limitOf, priceOf, squadRoom, squadSize, standing, stadiumLevel, ticketsFor, waiting, whyNotClear, whyNotPlace, whyNotTrain, whyNotUpgrade, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
 import type { CreateClubView } from "../../lib/club/view-api";
@@ -192,6 +192,6 @@ function FullTime({ g, s }: { g: Game; s: Shot }) {
 const RunUp = ({ n }: { n: number }) => { const [v, set] = useState(0); useEffect(() => { const k = window.setTimeout(() => set(n), 500); return () => clearTimeout(k); }, [n]); return <Count n={v} />; };
 /** The stadium has gone up: the one big moment. */
 function Party({ g, level }: { g: Game; level: number }) {
-  const fresh = BUILDING_IDS.filter((k) => BUILDINGS[k].limit[level - 1] > 0 && BUILDINGS[k].limit[level - 2] === 0);
-  return <button className="cb-party" onClick={() => g.shut()}><small>Stadium level {level}</small><b>{STADIUM_NAMES[level - 1]}</b><span>New land{fresh.length > 0 && `, ${fresh.map((k) => BUILDINGS[k].name.toLowerCase()).join(", ")}`}</span></button>;
+  const at = (k: BuildingId, l: number) => BUILDINGS[k].limit[l - 1], fresh = BUILDING_IDS.filter((k) => at(k, level) > 0 && at(k, level - 1) === 0), more = BUILDING_IDS.filter((k) => at(k, level) > at(k, level - 1)), land = OPEN[level - 1] > OPEN[level - 2], list = (fresh.length ? fresh : more).slice(0, 4).map((k) => BUILDINGS[k].name.toLowerCase());
+  return <button className="cb-party" onClick={() => g.shut()}><small>Stadium level {level}</small><b>{STADIUM_NAMES[level - 1]}</b><span>{[...(land ? ["New land"] : []), ...(fresh.length || !land ? [fresh.length ? list.join(", ") : `More to build: ${list.join(", ")}`] : [])].join(", ")}</span></button>;
 }

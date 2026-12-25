@@ -18,14 +18,14 @@ export function paths(all: Put[], open: Box): [number, number][] {
   /** The squares along the two sides that face you, where the doors are. */
   const doors = (b: Put) => { const [w, h] = FOOT[b.type], out: number[] = []; for (let i = 0; i < w; i++) if (fine(b.x + i, b.y + h)) out.push((b.y + h) * LAND + b.x + i); for (let i = 0; i < h; i++) if (fine(b.x + w, b.y + i)) out.push((b.y + i) * LAND + b.x + w); return out; };
   /** Shortest way from any of `from` to any of `to`; walking on a path that is there already is nearly free, and corners cost. */
-  const way = (from: Iterable<number>, to: Set<number>) => {
+  const way = (from: number[], to: Set<number>) => {
     const cost = new Float32Array(LAND * LAND * 4).fill(Infinity), back = new Int32Array(LAND * LAND * 4).fill(-1), queue: number[][] = []; const add = (k: number, c: number, b: number) => { if (c >= cost[k]) return; cost[k] = c; back[k] = b; const q = Math.round(c * 4); (queue[q] ??= []).push(k); };
     for (const s of from) for (let d = 0; d < 4; d++) add(s * 4 + d, 0, -1);
     for (let q = 0; q < queue.length; q++) for (let i = 0; i < (queue[q]?.length ?? 0); i++) { const k = queue[q][i]; if (Math.round(cost[k] * 4) !== q) continue; const s = k >> 2; if (to.has(s)) { for (let j = k; j >= 0; j = back[j]) road.add(j >> 2); return; } const x = s % LAND, y = (s - x) / LAND; for (let d = 0; d < 4; d++) { const i2 = x + WAYS[d][0], j2 = y + WAYS[d][1]; if (fine(i2, j2)) { const n = j2 * LAND + i2; add(n * 4 + d, cost[k] + (road.has(n) ? 0.25 : 1) + (d === (k & 3) ? 0 : 0.75), k); } } }
   };
   const [w, h] = FOOT.stadium, mid = [home.x + w / 2, home.y + h / 2], seen = all.filter((b) => b.type in FOOT && b !== home && !NO_PATH.has(b.type) && FOOT[b.type][0] > 2 && b.type !== "allotment").sort((a, b) => Math.hypot(a.x - mid[0], a.y - mid[1]) - Math.hypot(b.x - mid[0], b.y - mid[1]));
   const out = new Set<number>(); for (let i = open.x0; i < open.x1; i++) if (fine(i, open.y1 - 1)) out.add((open.y1 - 1) * LAND + i); const start = doors(home); if (!start.length || !out.size) return []; way(start, out);
-  for (const b of seen) { const d = new Set(doors(b)); if (d.size) way(road.size ? road : start, d); }
+  for (const b of seen) { const d = new Set(doors(b)); if (d.size) way(road.size ? Array.from(road) : start, d); }
   return Array.from(road, (k) => [k % LAND, Math.floor(k / LAND)] as [number, number]);
 }
 const tile = (kind: Kind, x: number, y: number, id: string): Thing => ({ id, kind, level: 1, x, y, w: FOOT[kind][0], h: FOOT[kind][1] });
