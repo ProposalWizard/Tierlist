@@ -20,7 +20,7 @@ const sameChoice = (c: Ctx, list: ChoiceList, value: string, not = "") => c.db.a
 interface OwnRules { notes?: string[]; off?: string[]; times?: string[]; cadence?: string }
 
 export const settingRules = {
-  "choice.add": action(z.object({ list: zList, value: zText(60) }).strict(), {}, (c, a) => { useChoice(c, a.list, a.value); return choicesOf(c); }),
+  "choice.add": action(z.object({ list: zList, value: zText(60) }).strict(), {}, (c, a) => { useChoice(c, a.list, a.value, true); return choicesOf(c); }),
   /** A new spelling changes it everywhere. Renaming to one that exists joins the two. */
   "choice.rename": action(z.object({ list: zList, from: zText(60), to: zText(60) }).strict(), { site: true }, (c, a) => {
     const was = c.db.all<{ sort: number }>("SELECT sort FROM lists WHERE kind=? AND value=?", a.list, a.from)[0]; if (!was) throw oops("gone", `"${a.from}" isn't on the list any more. Someone may have just renamed it.`); if (a.from === a.to) return choicesOf(c);
@@ -98,7 +98,7 @@ export const partnerRules = {
     const name = a.name ?? (a.id ? undefined : at?.name); if (!a.id && !name) throw oops("bad", "Give the partner a name.");
     const same = c.t.partners.where("archivedAt IS NULL AND id<>?", a.id ?? "").find((p) => (name && p.name.toLowerCase() === name.toLowerCase()) || (link && p.link && linkKey(p.link) === linkKey(link))); if (same) throw oops("clash", `${same.name} is already on the list.`); c.touch("partners");
     if (was) return c.t.partners.patch(was.id, { name, platform, link, followers: a.followers, idea: a.idea, state: a.state, who, changedAt: c.now });
-    const p = c.t.partners.insert({ id: newId("m"), name: name!, platform: platform ?? at?.platform ?? null, link: link ?? null, followers: a.followers ?? null, idea: a.idea ?? null, state: a.state ?? "idea", who: who ?? null, by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, archivedAt: null }); c.event("partner_added", { text: p.name }); return p;
+    const p = c.t.partners.insert({ id: newId("m"), name: name!, platform: platform ?? at?.platform ?? null, link: link ?? null, contact: null, followers: a.followers ?? null, idea: a.idea ?? null, state: a.state ?? "idea", who: who ?? null, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null }); c.event("partner_added", { text: p.name }); return p;
   }),
   "partner.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { c.db.run("UPDATE partners SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("partners"); return { ok: true }; }),
   "partners.list": query(["partners"], z.object({ archived: z.boolean().optional() }).strict(), (c, a) => c.t.partners.where(`archivedAt IS ${a.archived ? "NOT " : ""}NULL ORDER BY name COLLATE NOCASE LIMIT 500`)),
@@ -106,11 +106,11 @@ export const partnerRules = {
 
 export const askRules = {
   /** Leaves a job for whichever Claude looks next. */
-  "ask.create": action(z.object({ kind: z.enum(["script", "words", "swipe", "notes", "read", "other"]), videoId: zId.optional(), swipeId: zId.optional(), text: z.string().trim().max(3000).default("") }).strict(), {}, (c, a) => {
+  "ask.create": action(z.object({ kind: z.enum(["script", "words", "cover", "swipe", "notes", "read", "other"]), videoId: zId.optional(), swipeId: zId.optional(), text: z.string().trim().max(3000).default("") }).strict(), {}, (c, a) => {
     const v = a.videoId ? findVideo(c, a.videoId) : null, s = a.swipeId ? c.t.swipes.get(a.swipeId) : null; if (a.swipeId && !s) throw oops("gone", "That example is gone.");
     if (a.kind === "other" && !a.text) throw oops("bad", "Say what you want done.");
     const was = c.t.asks.first("kind=? AND coalesce(videoId,'')=? AND coalesce(swipeId,'')=? AND text=? AND state IN ('waiting','taken')", a.kind, v?.id ?? "", s?.id ?? "", a.text); if (was) return was;
-    const q = c.t.asks.insert({ id: newId("j"), kind: a.kind, videoId: v?.id ?? null, swipeId: s?.id ?? null, text: a.text, state: "waiting", by: c.who.personId, at: c.now, takenBy: null, takenAt: null, doneAt: null, answer: null });
+    const q = c.t.asks.insert({ id: newId("j"), kind: a.kind, videoId: v?.id ?? null, swipeId: s?.id ?? null, forId: null, forLabel: null, text: a.text, state: "waiting", by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, takenBy: null, takenAt: null, doneAt: null, answer: null });
     c.event("ask", { videoId: v?.id, text: a.text || `${ASK_NAMES[a.kind]}${v ? `: ${label(v)}` : s ? `: ${s.title}` : ""}` }); c.touch("asks"); return q;
   }),
   "ask.take": action(z.object({ id: zId }).strict(), {}, (c, a) => { const q = c.t.asks.get(a.id); if (!q) throw oops("gone", "There is no job like that."); if (q.state === "done" || q.state === "dropped") throw oops("gone", "That job is already finished."); if (q.state === "taken" && q.takenBy !== (c.who.label ?? c.who.name) && c.now - q.takenAt! < 30 * 60_000) throw oops("clash", `${q.takenBy} is already on that.`); c.touch("asks"); return c.t.asks.patch(q.id, { state: "taken", takenBy: c.who.label ?? c.who.name, takenAt: c.now }); }),
@@ -122,4 +122,4 @@ export const askRules = {
     return qs.map((q) => ({ ...q, video: q.videoId && vs.get(q.videoId) ? { id: q.videoId, code: vs.get(q.videoId)!.code, title: vs.get(q.videoId)!.title } : null, swipe: q.swipeId && ss.get(q.swipeId) ? { id: q.swipeId, title: ss.get(q.swipeId)!.title } : null }));
   }),
 };
-export const ASK_NAMES: Record<T.Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };
+export const ASK_NAMES: Record<T.Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", cover: "Make the cover", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };

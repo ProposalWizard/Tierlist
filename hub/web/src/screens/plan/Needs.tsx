@@ -82,7 +82,7 @@ function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClos
 }
 
 /* ------------------------------------------------ what waits for a Claude */
-const JOBS: Record<Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };
+const JOBS: Record<Ask["kind"], string> = { script: "Write the script", words: "Write the words for each account", cover: "Make the cover", swipe: "Write up this example", notes: "Work through the notes", read: "Read the results", other: "Something else" };
 function Jobs({ onClose }: { onClose: () => void }) {
   const space = useSpace(), when = useWhen(), q = useQ("asks.list", { open: true }), drop = useAct("ask.drop", { says: "Taken off the list." }), [, go] = useLocation();
   const text = (a: ResultOf<"asks.list">[number]) => jobText(space, { kind: a.kind, job: a.text || `${JOBS[a.kind]}.`, video: a.video, swipe: a.swipe });

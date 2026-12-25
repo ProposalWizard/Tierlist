@@ -25,12 +25,12 @@ export function findVideo(c: Ctx, x: string): T.Video {
 }
 export const nextNum = (c: Ctx, kind: Kind) => c.count("SELECT coalesce(max(num),0)+1 n FROM videos WHERE kind=?", kind);
 
-/** A new word in a list (a new series, a new hook) is added to the list, so it can be picked next time. */
-export function useChoice(c: Ctx, kind: ChoiceList, value: string | null | undefined): string | null {
+/** A new word in a list (a new series, a new hook) is added to the list, so it can be picked next time. `own`: somebody put it on the list by hand, so it stays there when nothing uses it. */
+export function useChoice(c: Ctx, kind: ChoiceList, value: string | null | undefined, own = false): string | null {
   if (!value) return null;
-  const was = c.db.all<{ value: string }>("SELECT value FROM lists WHERE kind=? AND lower(value)=lower(?)", kind, value)[0];
-  if (was) return was.value;
-  c.db.run("INSERT INTO lists (kind,value,sort) VALUES (?,?,0)", kind, value); c.touch("settings");
+  const was = c.db.all<{ value: string; auto: number }>("SELECT value, auto FROM lists WHERE kind=? AND lower(value)=lower(?)", kind, value)[0];
+  if (was) { if (own && was.auto) c.db.run("UPDATE lists SET auto=0 WHERE kind=? AND value=?", kind, was.value); return was.value; }
+  c.db.run("INSERT INTO lists (kind,value,sort,auto) VALUES (?,?,0,?)", kind, value, own ? 0 : 1); c.touch("settings");
   return value;
 }
 export function setStage(c: Ctx, v: T.Video, stage: Stage, quiet = false) {
@@ -96,10 +96,10 @@ export const videoRules = {
       id: newId("v"), kind, num, code: pad(num), title: a.title, stage: a.stage ?? (a.script?.trim() ? "script" : "idea"), who: a.who ? c.person(a.who) : a.who === null ? null : (c.t.people.get(c.who.personId)?.id ?? null),
       hook: useChoice(c, "hook", a.hook ?? swipe?.hook), series: useChoice(c, "series", a.series), audience: useChoice(c, "audience", a.audience), note: a.note ?? null,
       planDate: a.planDate ?? null, planTime: a.planTime ?? null, planAccounts: a.planAccounts ?? null, words: a.words ?? null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: swipe?.id ?? null,
-      by: c.who.personId, via: c.who.via, at: c.now, changedAt: c.now, stageAt: c.now, archivedAt: null,
+      by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, stageAt: c.now, archivedAt: null,
     });
     if (swipe) c.db.run("INSERT OR IGNORE INTO videoSwipes (videoId,swipeId,at) VALUES (?,?,?)", v.id, swipe.id, c.now);
-    if (a.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: v.id, kind: "script", title: "Script", body: tidyEnd(a.script), rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now, archivedAt: null });
+    if (a.script?.trim()) c.t.docs.insert({ id: newId("d"), videoId: v.id, kind: "script", title: "Script", body: tidyEnd(a.script), rev: 1, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null });
     c.event("video_made", { videoId: v.id, text: label(v) }); c.touch("videos", "swipes");
     return card(c, v.id);
   }),

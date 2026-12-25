@@ -11,7 +11,7 @@ const live = (c: Ctx, id: string) => c.t.boardItems.where("boardId=? AND goneAt 
 const ofVideo = (c: Ctx, videoId: string) => c.t.boards.first("videoId=? AND archivedAt IS NULL ORDER BY at", videoId);
 function open(c: Ctx, videoId: string): T.Board {
   const v = findVideo(c, videoId), b = ofVideo(c, v.id); if (b) return b;
-  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: c.who.personId, at: c.now, changedAt: c.now, archivedAt: null });
+  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null });
 }
 const MOST = 3000, n = z.number().finite().min(-1e6).max(1e6), side = z.number().finite().min(0).max(1e5);
 /** What each kind of thing carries (BoardData in shared/board.ts). Nonsense would lie on the whiteboard for everybody, so it is turned away here. null takes a field off. */
@@ -92,7 +92,7 @@ const zWhich = { boardId: zId.optional(), /** The whiteboard of this video. */ v
 export const boardRules = {
   /** Opens a video's whiteboard, making it the first time. */
   "board.open": action(z.object({ videoId: zId }).strict(), {}, (c, a) => open(c, a.videoId)),
-  "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, at: c.now, changedAt: c.now, archivedAt: null }); }),
+  "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null }); }),
   "board.rename": action(z.object({ id: zId, title: zText(120) }).strict(), {}, (c, a) => { board(c, a.id); c.touch("boards"); return c.t.boards.patch(a.id, { title: a.title, changedAt: c.now }); }),
   "board.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), { site: true }, (c, a) => { board(c, a.id); c.db.run("UPDATE boards SET archivedAt=? WHERE id=?", a.on ? c.now : null, a.id); c.touch("boards"); return { ok: true }; }),
   /** Adds things and changes things. A thing with an id that exists is changed (and comes back if it was taken off), everything else is new. A key in `data` sent as null is cleared. */
