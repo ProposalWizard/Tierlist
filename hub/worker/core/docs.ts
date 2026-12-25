@@ -1,5 +1,6 @@
 /** Scripts and pages. Text is Markdown. Every change keeps the one before it, so nothing written is ever lost. */
 import type * as T from "../../shared/types";
+import { tidyEnd } from "../../shared/page";
 import { ago } from "../../shared/time";
 import { action, has, needle, newId, oops, query, z, zId, zMaybe, type Ctx } from "./kit";
 import { findVideo, label, pushStage } from "./videos";
@@ -14,14 +15,14 @@ const whoWrote = (c: Ctx, d: T.Doc) => d.changedLabel ?? (d.changedVia === "clau
 
 /** Somebody's own typing is one version for ten minutes. Everything else keeps what it replaces: another person's words, a big cut, a version brought back, or when asked to. */
 function write(c: Ctx, d: T.Doc, set: { title?: string; body?: string }, keep = false) {
-  const text = set.body !== undefined && set.body !== d.body;
+  const body = tidyEnd(set.body ?? d.body), text = body !== tidyEnd(d.body);
   if (text && d.body.trim()) {
     const last = c.db.all<{ at: number; body: string }>("SELECT at,body FROM docRevs WHERE docId=? ORDER BY rev DESC LIMIT 1", d.id)[0];
-    if (last?.body !== d.body && (keep || notMine(c, d) || d.body.length - set.body!.length > BIG_CUT || c.now - Math.max(last?.at ?? 0, d.at) > KEEP_EVERY)) c.t.docRevs.insert({ id: newId("h"), docId: d.id, rev: d.rev, body: d.body, by: d.changedBy, via: d.changedVia, label: d.changedLabel ?? null, at: d.changedAt });
+    if (last?.body !== d.body && (keep || notMine(c, d) || d.body.length - body.length > BIG_CUT || c.now - Math.max(last?.at ?? 0, d.at) > KEEP_EVERY)) c.t.docRevs.insert({ id: newId("h"), docId: d.id, rev: d.rev, body: d.body, by: d.changedBy, via: d.changedVia, label: d.changedLabel ?? null, at: d.changedAt });
   }
   if (!text && (set.title === undefined || set.title === d.title)) return d;
   c.db.run("UPDATE docs SET changedLabel=? WHERE id=?", c.who.label, d.id);
-  const n = c.t.docs.patch(d.id, { ...(set.title !== undefined ? { title: set.title } : {}), ...(text ? { body: set.body, rev: d.rev + 1 } : {}), changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now });
+  const n = c.t.docs.patch(d.id, { ...(set.title !== undefined ? { title: set.title } : {}), ...(text ? { body, rev: d.rev + 1 } : {}), changedBy: c.who.personId, changedVia: c.who.via, changedAt: c.now });
   c.touch("docs"); return n;
 }
 
@@ -35,15 +36,16 @@ export const docRules = {
     const v = a.videoId ? findVideo(c, a.videoId) : null, kind = a.kind ?? (v ? "script" : "page");
     let d = a.id ? doc(c, a.id) : v && kind === "script" ? c.t.docs.first("videoId=? AND kind='script' AND archivedAt IS NULL ORDER BY at", v.id) : null;
     if (c.who.only && !c.who.only.includes("script") && (v || d?.videoId)) throw oops("no", `${c.who.label ?? "This key"} can write pages, not a video's script. Leave a note on the video instead.`);
+    const was = tidyEnd(d?.body ?? ""), other = a.body !== undefined && tidyEnd(a.body) !== was;
     if (d) {
-      if (a.rev !== undefined && a.rev !== d.rev && a.body !== undefined && a.body !== d.body) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
-      if (a.rev === undefined && a.body !== undefined && a.body !== d.body && c.who.via !== "site" && notMine(c, d) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
+      if (a.rev !== undefined && a.rev !== d.rev && other) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. ${c.who.via === "site" ? "Open it again to see the new version, then put your change in." : 'Read it again, then save with its "rev" number.'}`);
+      if (a.rev === undefined && other && c.who.via !== "site" && notMine(c, d) && d.changedAt > c.now - 5 * 60_000 && d.body.trim()) throw oops("clash", `${whoWrote(c, d)} changed this ${ago(d.changedAt, c.now)}. Read it again, then save with its "rev" number.`);
       d = write(c, d, a, a.keep);
     } else {
-      d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: a.body ?? "", rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); c.touch("docs");
+      d = c.t.docs.insert({ id: newId("d"), videoId: v?.id ?? null, kind, title: a.title || (kind === "script" ? "Script" : "Untitled page"), body: tidyEnd(a.body ?? ""), rev: 1, by: c.who.personId, via: c.who.via, at: c.now, changedBy: c.who.personId, changedVia: c.who.via, changedLabel: c.who.label, changedAt: c.now, archivedAt: null }); c.touch("docs");
     }
     const vid = d.videoId ? c.t.videos.get(d.videoId) : null;
-    if (vid && d.kind === "script" && d.body.trim() && a.body !== undefined) {
+    if (vid && d.kind === "script" && d.body.trim() && other) {
       pushStage(c, vid, "script"); c.touch("videos");
       if (!c.count("SELECT count(*) n FROM events WHERE kind='script_saved' AND videoId=? AND by=? AND via=? AND at>?", vid.id, c.who.personId, c.who.via, c.now - 30 * 60_000)) c.event("script_saved", { videoId: vid.id, text: label(vid) });
     }

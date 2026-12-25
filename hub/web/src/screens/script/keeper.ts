@@ -9,9 +9,14 @@ import { matches } from "./changes";
 
 const empty = (n: Node) => n.type.name === "paragraph" && !n.content.size;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** How many blocks there are, without the empty lines at the end: those are never saved, and the editor puts one there by itself. */
+const filled = (d: Node) => { let n = d.childCount; while (n && empty(d.child(n - 1))) n--; return n; };
+const alike = (a: Node, b: Node) => { let n = filled(a); if (n !== filled(b)) return false; while (n--) if (!a.child(n).eq(b.child(n))) return false; return true; };
 
 export class Keeper {
   private kept = new WeakMap<Node, Written>();
+  /** The whole page as it was read. As long as it looks like this, its text is exactly what it was, down to a line break at the end. */
+  private whole: { doc: Node; text: string } | null = null;
   constructor(readonly schema: Schema) {}
 
   /** Saved text as a page for the editor. */
@@ -21,11 +26,12 @@ export class Keeper {
   }
   /** These blocks were written like this. Asked again after somebody else's change has been put in the page. */
   remember(doc: Node, text: string) {
-    let last: Written | null = null; const parts = readParts(text); if (doc.childCount < parts.length) return;
+    let last: Written | null = null; const parts = readParts(text); if (doc.childCount < parts.length) return; this.whole = { doc, text };
     parts.forEach((p, i) => { if (!p.text && !p.of) { if (p.text === null) last = null; return; } const w: Written = { text: p.text ?? writeBlock(p.block), gap: p.gap, of: p.of, at: p.at }; if (last) last.next = w; last = w; this.kept.set(doc.child(i), w); });
   }
   /** The page as the text to save. `quick` leaves out the last check, for a copy that is made while somebody types. */
   text(doc: Node, quick = false): string {
+    if (this.whole && alike(this.whole.doc, doc)) return this.whole.text;
     const list: (Written | null)[] = []; doc.forEach((n) => list.push(empty(n) ? null : this.of(n)));
     const out = joinBlocks(list, (i, not) => writeBlock(doc.child(i).toJSON() as Block, not)); if (quick) return out; const page = doc.toJSON() as Block;
     // The words as they were typed can mean something else next to a new neighbour. Then the whole page is written afresh.
