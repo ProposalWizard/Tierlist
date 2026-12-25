@@ -3538,14 +3538,14 @@
   },
   "C. Hudson-Odoi": {
    "skinTone": "brown",
-   "hairColour": "dyed-blonde",
+   "hairColour": "black",
    "hairStyle": "short",
-   "facialHair": "none",
+   "facialHair": "goatee",
    "foot": "right",
    "heightCm": 182,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Callum_Hudson-Odoi_for_Nottingham_Forest_vs_AS_Monaco_by_Sebastian_Alston_%28cropped%29.jpg/330px-Callum_Hudson-Odoi_for_Nottingham_Forest_vs_AS_Monaco_by_Sebastian_Alston_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Callum_Hudson-Odoi",
+    "photo": "https://resources.premierleague.com/premierleague25/photos/players/500x500/209046.png",
+    "photoPage": "https://www.premierleague.com/en/news/4771479/glasner-provides-early-team-news-and-latest-on-hudson-odoi",
     "footHeight": "height: Wikidata Q42396622 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"
@@ -5074,14 +5074,14 @@
  "Chelsea Present": {
   "Moises Caicedo": {
    "skinTone": "deep",
-   "hairColour": "dyed-blonde",
+   "hairColour": "black",
    "hairStyle": "short",
    "facialHair": "none",
    "foot": "right",
    "heightCm": 178,
    "source": {
-    "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Moises_Caicedo_Ecuador_v_Germany_25_June_2026-051_%28cropped%29.jpg/330px-Moises_Caicedo_Ecuador_v_Germany_25_June_2026-051_%28cropped%29.jpg",
-    "photoPage": "https://en.wikipedia.org/wiki/Mois%C3%A9s_Caicedo",
+    "photo": "https://icdn.caughtoffside.com/2026/12/COS-FeaturedHero-Image-Templates-2026-12-05T180712.125.jpg",
+    "photoPage": "https://www.caughtoffside.com/2026/12/05/moises-caicedo-incredible-stats-chelsea-liverpool-midfield-masterclass/",
     "footHeight": "height: Wikidata Q87715532 (P2048), same data as Wikipedia infobox; foot: the football game data sets (FIFA 15 to 23, FC 25)"
    },
    "confidence": "high"

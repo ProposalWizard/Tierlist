@@ -174,7 +174,7 @@
 8 13 D bk short n H
 8 14 D bk twists-or-dreads b H
 8 15 L db short s L
-8 16 B dy-blonde short n H
+8 16 B bk short g H
 8 17 T bk short n M
 8 18 F bl short n H
 8 19 T bk short n H
@@ -223,7 +223,7 @@
 11 2 F bl short n H
 11 3 L bk short s H
 11 4 T db short n M
-11 5 D dy-blonde short n H
+11 5 D bk short n H
 11 6 L lb short n H
 11 7 L db short s H
 11 8 B bk short s H
