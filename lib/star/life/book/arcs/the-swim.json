@@ -641,63 +641,6 @@
     ]
    },
    "hint": "A season on, it's New Year's Day again"
-  },
-  {
-   "id": "the-swim-cs-seen",
-   "title": "The sea front",
-   "stage": "3d",
-   "hint": "The sea front",
-   "after": {
-    "beat": "sm-1-beach",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-drive-past",
-   "event": {
-    "id": "arc-the-swim-cs-seen",
-    "title": "The sea front",
-    "category": "story",
-    "place": "driving",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "legend",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "On the way in you drive along the front. Grey sea, grey sky, and one pink head out past the groyne, going steady along the line of the buoys."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You'd know that stroke anywhere now.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
-   }
   }
  ]
 }

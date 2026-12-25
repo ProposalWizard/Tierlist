@@ -1,0 +1,374 @@
+// Chapter 5. It comes out. The question everybody asks is the one the crowd sings.
+
+CHAPTER 5 | Rooked | February
+NEXT: Don't come in Monday. Marv's on your front wall.
+
+MATCH derby1 | pitch | floodlit | Kingsmoor City v Stanmere | 0-1 | #39
+* boo | 62 | you | left | 0.4 | You are on as a sub and every touch is booed, by both ends. It comes to your left foot.
+* run | 71 | you | dribble | 0.45 | One man to beat on the touchline, right in front of the end that is singing at you.
+
+MATCH derby2 | pitch | floodlit | Kingsmoor City v Stanmere: the penalty | 0-1 | #39
+* penyou | 84 | you | penalty | 0.45 | Your penalty, in front of the Stanmere end. They are singing WHO ARE YA. ?(picked.pen=take)
+* penellis | 84 | ellis | penalty | 0.35 | You play as ELLIS. He puts the ball down and lines the badge up. ?(picked.pen=give)
+
+SCENE shop | kitchen | dawn | February. Ten past six.
+cast: you@table, mum@door, dad@kettle
+[sound phone]
+IF told
+MARV (phone): Don't go to the shop.
+YOU: What shop?
+MARV (phone): Any shop.
+ELSE
+> It's Marv. He doesn't say anything. You can hear a hose.
+YOU: Marv?
+> He hangs up.
+ENDIF
+[enter mum]
+> Mum's already been to the shop.
+[cam prop newspaper]
+> It's your face. It's one word. ROOKED.
+[wait 1.6]
+MUM: "City's new hero is not the lad they scouted."
+IF !told
+MUM: It's by Cass.
+> She's given you till Stanmere. It's Stanmere.
+SET source=cass
+ELSIF ellisRefused
+MUM: "Documents seen by this newspaper." What documents?
+> You know what documents. They'll have had dividers in.
+SET source=ellis
+ELSE
+MUM: It's Keith.
+YOU: Keith from the pub?
+MUM: Two hundred pounds, it says. And a photo.
+> In the photo he's holding a pint and pointing at a wall.
+SET source=keith
+ENDIF
+MUM: "Rooked." That's quite good.
+YOU: Mum.
+MUM: I'm just saying. Somebody's sat down and thought of that.
+[cam dad]
+> Dad's filling the kettle. It's full. He's still filling it.
+MUM: Is it true?
+CHOICE istrue
+- Some of it. -> some
+- It was a mistake. -> mistake
+- Ask Dad. -> dad
+= some
+MUM: Which bit?
+YOU: Most of it.
+= mistake
+MUM: Whose?
+[wait 1]
+= dad
+MUM: Gary?
+JOIN
+[wait 1]
+DAD: I'll get the van.
+[exit dad]
+> He's left the tap on.
+
+SCENE meeting | office | indoor-cool | Nine o'clock. Everyone's in early.
+cast: vic@desk, clive@window, len@corner, you@chair
+[pose vic sit]
+[pose you sit]
+CLIVE: Between us, Jason. How bad is it?
+VIC: It's Jamie.
+CLIVE: That's what I said.
+> Len's in the corner. He's got his coat on. He's had it on since he came in.
+CLIVE: I've had the tyre people on. They want their name off his back.
+[wait 1]
+VIC: Len. Who did you see?
+[cam close len]
+LEN: I saw the nine.
+VIC: I know you saw the nine, Len.
+[wait 1.4]
+IF saidIt
+LEN: He told me. On the phone, first day. He said that wasn't me. I laughed.
+ENDIF
+IF anotherLad
+VIC: You sat there and you said there's another lad.
+YOU: Yeah.
+VIC: And I told you to sit still.
+ELSIF toldVicLeft
+VIC: You told me your left was no good. In front of everybody.
+ELSIF coveredLen
+VIC: You said he must've caught you on a good day.
+YOU: Yeah.
+VIC: Whose good day?
+ELSE
+VIC: And you never thought to mention it.
+ENDIF
+CHOICE blame 12
+- I knew. | I knew. The whole time. -> me {blame=me, trust+1}
+- It was my dad's sheet. | It was my dad's team sheet. -> dad {blame=dad}
+- Len should've checked. -> len {blame=len, lenGone}
+- Put the sheet on the desk. | - -> sheet {blame=sheet} ?sheet=pocket
+- ... -> quiet {blame=none}
+= me
+VIC: How long's the whole time?
+YOU: Since the phone rang.
+[look vic you]
+VIC: Hm.
+> It's the first time he's looked at you all morning.
+= dad
+CLIVE: So it's the father.
+> He writes it down.
+LEN: It's an easy mistake. A team sheet.
+[look len you]
+> He doesn't take his eyes off you when he says it.
+= len
+[wait 1.6]
+LEN: That's right. I should.
+[clip len pass-off]
+> He takes his pass off from round his neck. It gets caught on his ear. He puts it on the desk, next to the stapler.
+VIC: Len.
+LEN: No, he's right.
+= sheet
+> You put it on the desk. It's still folded in four. Vic opens it out.
+VIC: "Twelve. M. Devlin. If he turns up."
+[wait 1.2]
+LEN: He turned up.
+= quiet
+CLIVE: Well, he's not denying it.
+VIC: He's not doing anything.
+JOIN
+CLIVE: Right. Here's what happened. You got your three, then you swapped shirts, then your mate came on.
+CLIVE: Somebody's written it down wrong. It's Sunday football. Nobody can write.
+VIC: There were fourteen people there, Clive.
+LEN: And a dog.
+[wait 0.8]
+CLIVE: Whose dog?
+> Nobody knows.
+CLIVE: Press room, two minutes. You got your three, Jason. That's all you know.
+
+SCENE press | press-room | indoor-cool | -
+cast: you@table, clive@side, rep1@front, rep2@front2
+[sound cameras]
+> There's normally one bloke and a plate of biscuits. There are thirty.
+REP1: Jamie. Did you score the three goals?
+CHOICE q1 8
+- It was a team effort. -> team
+- I scored one. -> one ?sunday.winner
+- Which three? -> which
+= team
+REP1: Did you score the three goals yourself?
+= one
+REP1: Out of three?
+YOU: Out of four.
+= which
+REP1: The three in the first half.
+YOU: Right.
+REP1: Is that right you did, or right as in go on?
+JOIN
+REP2: Did you score any goals in the first half?
+[cam clive]
+> Clive's nodding at you. He's nodding quite hard.
+REP1: Who's Marvin Devlin?
+[slow]
+CHOICE press 10
+- He's my best mate. | He's my best mate. They were his goals. -> named {named, trust+3}
+- There's no other nine. -> denied {denied, trust-3}
+- Can we talk about Stanmere? -> dodge {dodged}
+- Get up and go. | - -> walk {walked}
+= named
+[sound cameras]
+> Thirty phones go up. Clive puts his head in his hands. Then he remembers the cameras and takes it out again.
+REP2: So what have you been doing here since October?
+[wait 1]
+YOU: Practising.
+= denied
+> Clive stops nodding.
+REP2: He's on the team sheet, Jamie.
+YOU: He's always on the team sheet. He never turns up.
+[wait 1.4]
+= dodge
+REP1: Are you playing against Stanmere?
+YOU: I hope so.
+REP1: As who?
+> Everybody laughs. Somebody writes it down.
+= walk
+[pose you stand]
+> You get up. The chair's on wheels. It comes with you a bit.
+REP1: Is that a no?
+JOIN
+
+SCENE hut | carwash | overcast | -
+cast: marv@hut
+[cam wide]
+> Baz has got a telly in the hut. Marv's watching it through the window.
+[cam marv]
+> The hose is running on his own foot. He hasn't noticed.
+[wait 2]
+
+SCENE tunnel2 | tunnel | floodlit | Stanmere. Quarter to eight.
+cast: you@line, garrity@front, ellis@line2, vic@wall
+[sound crowd]
+IF ellisDeal
+VIC: How's the hamstring?
+YOU: What hamstring?
+VIC: Ellis says you've done your hamstring.
+[look you ellis]
+[wait 1]
+ELLIS (tense): I must've got that wrong.
+ELSIF toldEllis
+ELLIS: It wasn't me.
+YOU: I know.
+ELLIS: I'd bought the stamps.
+ELSIF source=ellis
+ELLIS: I sent it second class.
+YOU: You what?
+ELLIS: I thought it might not get there.
+ELSE
+ELLIS: I hadn't posted mine yet.
+YOU: Were you going to?
+ELLIS: I'd put the stamp on.
+ENDIF
+VIC: You're on the bench. If I put you on, you'll hear it.
+YOU: Hear what?
+VIC: You'll hear it.
+[cam wide]
+[sound chant-who-are-ya]
+> Eight thousand people. They've all got a paper. They're all singing the same thing.
+> WHO ARE YA? WHO ARE YA?
+[wait 1.4]
+GARRITY: To be fair, it's a good question.
+PLAY derby1
+
+SCENE spot | pitch | floodlit | 84 minutes.
+cast: ellis@spot, you@box
+[sound chant-who-are-ya]
+> Penalty. Ellis has got the ball under his arm.
+ELLIS: I take them.
+CHOICE pen 7
+- Give it here. -> take
+- You have it. -> give {ellis+1}
+= take
+[wait 1]
+> He looks at it. He gives it to you. He wipes it on his shirt first.
+= give
+ELLIS: I know.
+[wait 0.8]
+ELLIS: Thanks.
+JOIN
+PLAY derby2
+IF derby2.goals>=1
+IF picked.pen=take
+> The end that was singing has stopped singing. Garrity's stood in front of them with his hand behind his ear.
+ELSE
+> Ellis doesn't celebrate. He goes and gets the ball and puts it back on the spot, in the middle.
+ENDIF
+ELSE
+> It starts up again. It's louder.
+ENDIF
+
+SCENE spell | van | rain | -
+cast: dad@driver, you@passenger
+> The van's by the bins. He hasn't got the radio on.
+DAD: D'you want the heat on?
+YOU: It doesn't work.
+DAD: No.
+[wait 1.6]
+DAD: They had you down as a nine. On the telly. They put a little nine next to your name.
+[cam two dad you]
+YOU: Dad. What did he want?
+DAD: Who?
+YOU: The man with the flask.
+[cam hands dad]
+> The wipers don't stay on. He's doing them with the stick, one at a time.
+[wait 1.6]
+DAD: He didn't want the toilet.
+[wait 1.4]
+DAD: He came over with his book out. He goes, who's your nine?
+[wait 1]
+DAD: I've been doing that sheet since you were eleven. Nine, J. Rook. I don't even look. Somebody says who's your nine, I say Jamie Rook. It's what I say.
+YOU: And then what?
+DAD: He wrote it down.
+YOU: And you watched him write it down.
+[slow]
+[wait 1.4]
+DAD: He asked me how to spell it.
+YOU: It's four letters.
+DAD: I know.
+[wait 1.2]
+DAD: I went slow.
+[wait 2]
+YOU: Could you see Marv?
+DAD: He was at the bus stop. He had his socks on.
+[wait 1.4]
+DAD: He waved.
+IF sheet=bin
+[wait 1.4]
+DAD: I knew you'd found it. The glovebox shuts now.
+ENDIF
+CHOICE dad1 14
+- Why didn't you say? -> why
+- Would you do it again? -> again
+- Get out of the van. | - -> out {dadWalk}
+- ... -> quiet
+= why
+DAD: I was going to. I was going to say it when he'd finished writing.
+[wait 1.4]
+DAD: Then he'd finished writing.
+= again
+[wait 2]
+DAD: There's roadworks on the ring road.
+YOU: Dad.
+DAD: He's had his tea at ours since he was six, that lad.
+YOU: That's not what I asked.
+DAD: I know it's not.
+= out
+[exit you]
+> You get out. It's chucking it down. You get as far as the bins.
+[cam wide]
+> The van comes along next to you with its hazards on. He does that all the way home.
+= quiet
+> The rain's coming in the gap. He takes his coat off, leans across, and holds it up against the window. He drives like that.
+JOIN
+
+SCENE monday | street | night | -
+cast: you@pavement, marv@wall
+[sound phone]
+> It's Vic. He's never rung you before.
+VIC (phone): Are you asleep?
+YOU: No.
+VIC (phone): No.
+[wait 1.4]
+VIC (phone): Don't come in Monday.
+YOU: What about Tuesday?
+> He sneezes. He's gone.
+[cam wide]
+> There's somebody sat on your front wall. He's got a paper.
+[wait 1.4]
+IF told and named
+MARV: You said my name on the telly.
+ELSIF told and denied
+MARV: "There's no other nine."
+ELSIF told and walked
+MARV: Nice chair.
+ELSIF told
+MARV: "Can we talk about Stanmere."
+ELSE
+MARV: Good photo.
+ENDIF
+[black]
+
+RECAP blame | In Vic's office
+- me | You said you knew the whole time.
+- dad | You said it was your dad's team sheet.
+- len | You said Len should have checked. He took his pass off.
+- sheet | You put the team sheet on the desk.
+- quiet | You said nothing.
+RECAP press | In front of the cameras
+- named | You said the goals were Marv's.
+- denied | You said there was no other nine. He heard you.
+- dodge | You changed the subject.
+- walk | You walked out. The chair came with you.
+RECAP pen | The penalty
+- take | You took it off Ellis.
+- give | You let Ellis have it.
+RECAP dad1 | In the van
+- why | You asked him why he didn't say.
+- again | You asked him if he'd do it again. He told you about the roadworks.
+- out | You got out and walked. He drove next to you.
+- quiet | You said nothing. He held his coat up to the window.
