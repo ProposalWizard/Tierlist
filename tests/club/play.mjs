@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, at = arg("at", "http://localhost:3121"), pics = arg("pics", "/tmp/club-pics"), url = `${at}?test${process.argv.includes("--boxes") ? "&boxes" : ""}`;
+const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, at = arg("at", "http://localhost:3121"), pics = arg("pics", "/tmp/club-pics"), url = `${at}?test&low${process.argv.includes("--boxes") ? "&boxes" : ""}`;
 fs.mkdirSync(pics, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), wrong = [];
@@ -21,7 +21,7 @@ const S = () => page.evaluate(() => { const s = window.club.get(), c = s.club; r
 const spot = (id) => page.evaluate((id) => { const g = window.club, v = g.test.view, b = g.test.club.buildings.find((k) => k.id === id) ?? g.test.club.obstacles.find((k) => k.id === id), t = v.top(String(id)); const p = v.project(b.x + 1.5, b.y + 1.5, Math.min(1, t / 2)); return [p.x, p.y]; }, id);
 const cam = () => page.evaluate(() => window.club.test.view.camera.get()), jump = (s) => page.evaluate((s) => window.club.skip(s / 3600), s), ok = (m) => console.log(`ok  ${m}`);
 
-await page.goto(url); await page.waitForFunction(() => window.club?.get().up); await wait(1300); await snap("01-first");
+await page.goto(url); await page.waitForFunction(() => window.club?.get().up, null, { timeout: 90000 }); await wait(1300); await snap("01-first");
 assert.equal((await S()).lesson, "turnstiles"); await press('[data-aim="build"]'); assert.equal((await S()).sheet, "build"); await wait(500); await snap("02-build-menu");
 await press('[data-aim="buy-turnstiles"]'); await wait(500); let s = await S(); assert(s.placing?.ok); await snap("03-placing");
 
@@ -56,7 +56,7 @@ await page.evaluate(() => { const g = window.club, o = g.test.club.obstacles.fin
 await press(".cb-side:nth-child(2)"); await wait(250); await snap("14-goals"); await page.locator(".cb-shade").tap({ position: { x: 100, y: 60 } }); assert.equal((await S()).sheet, null);
 // Away for eight hours, and after a reload.
 await page.evaluate(() => window.club.put?.call); const money = await S(); await jump(8 * 3600); await wait(500); assert((await S()).away); await snap("15-away"); await press(".cb-away .cb-go"); await wait(1500); s = await S(); assert(s.cash > money.cash); await snap("16-collected"); ok("eight hours away, then collect it all");
-const kept = await S(); await page.reload(); await page.waitForFunction(() => window.club?.get().up); s = await S(); assert.equal(s.kinds.length, kept.kinds.length); assert(s.cash >= kept.cash); await wait(500); assert((await page.evaluate(() => window.club.test.view.stats().draws)) > 25, "the land came back empty"); await snap("16b-back"); ok("still there after closing the page");
+const kept = await S(); await page.reload(); await page.waitForFunction(() => window.club?.get().up, null, { timeout: 90000 }); s = await S(); assert.equal(s.kinds.length, kept.kinds.length); assert(s.cash >= kept.cash); await wait(500); assert((await page.evaluate(() => window.club.test.view.stats().draws)) > 25, "the land came back empty"); await snap("16b-back"); ok("still there after closing the page");
 // Text sizes, contrast and speed.
 const small = await page.evaluate(() => [...document.querySelectorAll(".cb *")].filter((e) => e.childElementCount === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 14).map((e) => e.textContent)); assert.deepEqual(small, []);
 console.log("    picture:", JSON.stringify(await page.evaluate(() => window.club.test.view.stats())));

@@ -2,10 +2,12 @@
  * THE GAME BEHIND THE SCREEN. Holds the club, its time and its save, reads the fingers, and tells the picture and
  * the menus what to show. It decides nothing about prices or times: every change goes through act() in lib/club/rules.ts.
  */
-import { BUILDINGS, FOOT, LAND, type BuildingId, type Coin, type PlayerId } from "../../lib/club/data";
+import { BUILDING_IDS, BUILDINGS, FOOT, LAND, type BuildingId, type Coin, type PlayerId } from "../../lib/club/data";
 import { gameTime, pack, unpack } from "../../lib/club/clock";
 import { lesson, type Lesson } from "../../lib/club/lessons";
 import { act, advance, boostAt, buildersOf, byId, clashes, nextTime, openLand, spotFor, stadiumLevel, waiting, whyNotPlace, type Action, type Building, type Club, type Happening, type No } from "../../lib/club/rules";
+import { asset } from "./asset";
+import { lookOf } from "./view/set";
 import type { ClubState, ClubView, CreateClubView, Quality, Thing } from "../../lib/club/view-api";
 import { Sound } from "./sound";
 
@@ -49,7 +51,7 @@ export class Game {
   }
   broke() { if (!this.gone && !this.shot.up) this.tell({ broke: true }); }
   /** Phones start in the middle. Two and a half slow seconds and the picture steps down one. */
-  private quality: Quality = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "mid" : "high"; private pace = 16; private slow = 0;
+  private boxes = new URLSearchParams(location.search).has("boxes"); private quality: Quality = new URLSearchParams(location.search).has("low") ? "low" : typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches ? "mid" : "high"; private pace = 16; private slow = 0;
   private govern(dt: number) { if (document.hidden || dt > 0.25) return; this.pace += (dt * 1000 - this.pace) * 0.05; this.slow = this.pace > 25 ? this.slow + dt : 0; if (this.slow > 2.5 && this.quality !== "low") { this.quality = this.quality === "high" ? "mid" : "low"; this.view?.setQuality(this.quality); this.slow = 0; this.pace = 16; } }
   private middle(): XY { const { from, to } = openLand(this.club), k = 0.55; return { x: from + (to - from) * k, y: from + (to - from) * k }; }
 
@@ -113,7 +115,8 @@ export class Game {
   pick(id: number | null) { if (id !== null && id !== this.shot.sel) this.sound.play("tap", 0.35); this.view?.select(id === null ? null : String(id)); if (this.shot.sel !== id) this.tell({ sel: id }); if (id !== null) this.reveal(id); }
   /** The panel covers the bottom of the screen: bring what you tapped up above it. */
   private reveal(id: number) { const p = this.spot(id), v = this.view; if (!p || !v) return; const W = this.canvas.clientWidth, H = this.canvas.clientHeight, x = Math.min(W - 60, Math.max(60, p.x)), y = W < 700 && p.y > H - 300 ? H * 0.34 : Math.max(110, p.y); if (x === p.x && y === p.y) return; const g = v.pick(W / 2 + p.x - x, H / 2 + p.y - y); v.camera.set({ x: g.fx, y: g.fy }, 260); }
-  picture(type: BuildingId, level: number) { const k = `${type}${level}`; let p = this.pictures.get(k); if (!p && this.view) this.pictures.set(k, (p = this.view.picture(type, level))); return p; }
+  /** The ready-made picture (tools/club/pictures.mjs), or one taken now if there is none. */
+  picture(type: BuildingId, level: number) { const k = `${type}.${lookOf(type, level)}`; let p = this.pictures.get(k); if (!p && this.view) this.pictures.set(k, (p = this.boxes ? this.view.picture(type, level) : new Promise<string>((ok) => { const i = new Image(), src = asset(`/club/menu/${k}.webp`); i.onload = () => ok(src); i.onerror = () => void this.view?.picture(type, level).then(ok); i.src = src; }))); return p; }
   /** For testing: jump on in time, or start from nothing. */
   skip(hours: number) { this.wall -= hours * 36e5; this.tell({ sheet: null }); this.comeBack(); this.save(); }
   again() { const u = unpack(null, Date.now(), Math.floor(Math.random() * 1e9)); this.club = u.club; this.wall = u.wall; this.saidLesson = ""; this.save(); this.drop(); this.pick(null); this.show(); this.tell({ sheet: null, away: null }); this.view?.camera.set({ ...this.middle(), zoom: 0.2 }, 600); }
@@ -175,7 +178,7 @@ export class Game {
   down(e: PointerEvent) {
     if (!this.view || this.shot.away || (e.pointerType === "mouse" && e.button !== 0)) return; this.sound.wake(); const p = this.xy(e); try { this.canvas.setPointerCapture(e.pointerId); } catch { /* already up */ } this.touches.set(e.pointerId, p); clearTimeout(this.longer);
     if (this.touches.size > 1) { this.pinched = true; this.grab = null; this.drag = null; return; } // a second finger is always the camera
-    this.view.camera.pan(0, 0); this.moved = this.pinched = false; this.speed = { x: 0, y: 0, at: performance.now() }; const hit = this.view.pick(p.x, p.y), bub = this.bubbleAt(e.clientX, e.clientY), id = bub ?? (hit.id === null ? null : Number(hit.id)); this.from = { ...p, at: performance.now(), id, bub: bub !== null }; this.grab = this.onGhost(p);
+    this.view.camera.set({}); this.moved = this.pinched = false; this.speed = { x: 0, y: 0, at: performance.now() }; const hit = this.view.pick(p.x, p.y), bub = this.bubbleAt(e.clientX, e.clientY), id = bub ?? (hit.id === null ? null : Number(hit.id)); this.from = { ...p, at: performance.now(), id, bub: bub !== null }; this.grab = this.onGhost(p);
     if (!this.grab && !this.shot.placing && !this.shot.sheet && id !== null && byId(this.club, id)) this.longer = window.setTimeout(() => { if (this.moved || this.pinched || !this.from) return; this.lift(id); buzz(20); }, 340);
   }
   /** A bubble is part of its building: tap it to collect, but hold it or drag from it like the rest of the picture. */
@@ -211,11 +214,11 @@ export class Game {
     if (b) { this.pick(this.shot.sel === id ? null : id); return; }
     const o = c.obstacles.find((k) => k.id === id), { from, to } = openLand(c); this.pick(o && o.x + FOOT[o.type][0] > from && o.y + FOOT[o.type][1] > from && o.x < to && o.y < to ? o.id : null);
   }
-  wheel(e: WheelEvent) { e.preventDefault(); const p = this.xy(e); this.view?.camera.zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }
+  wheel(e: WheelEvent) { e.preventDefault(); const p = this.xy(e); this.view?.camera.set({}); this.view?.camera.zoomBy(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? 0.012 : 0.004)), p.x, p.y); }
   key(e: KeyboardEvent) { if (e.key === "Escape") { if (this.shot.placing) this.drop(); else { this.tell({ sheet: null, away: null }); this.pick(null); } } if (e.key === "Enter" && this.shot.placing && !(e.target instanceof HTMLButtonElement)) this.put(); }
   fit() { this.view?.resize(); }
   dispose() { this.save(); this.gone = true; cancelAnimationFrame(this.raf); clearTimeout(this.toastOff); clearTimeout(this.partyOff); clearTimeout(this.longer); this.view?.dispose(); this.sound.dispose(); }
   /** For tests. */
-  get test() { return { view: this.view, club: this.club, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
+  get test() { return { view: this.view, club: this.club, looks: () => { const seen = new Set<string>(); return BUILDING_IDS.flatMap((kind) => BUILDINGS[kind].cost.map((_, i) => ({ kind, level: i + 1, look: lookOf(kind, i + 1) }))).filter((k) => { const n = `${k.kind}.${k.look}`; return seen.has(n) ? false : !!seen.add(n); }); }, put: (p: Partial<Club>) => { this.club = { ...this.club, ...p }; this.show(); this.tell(); this.save(); } }; }
 }
 const buzz = (ms: number) => { try { navigator.vibrate?.(ms); } catch { /* not on this phone */ } };
