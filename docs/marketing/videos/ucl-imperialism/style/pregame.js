@@ -12,26 +12,38 @@ const topLine = (stage, t) => html(stage, `<div class="abs" style="left:0;top:30
 function cardU(stage) {
   const D = cardData(), { m } = D; pgBg(stage, { beams: 0.75, quiet: true });
   const ca = brightU(club(m.att).col), cd = brightU(club(m.def).col);
-  const side = (id, lands, home) => `<div style="position:relative;width:600px;display:flex;flex-direction:column;align-items:center">
-      <div style="width:300px;height:300px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:drop-shadow(0 18px 26px rgba(0,0,10,.7))"></div>
-      <div style="font-weight:800;font-size:${NAME(id).length > 9 ? 70 : 84}px;line-height:1.1;margin-top:16px;letter-spacing:2px;white-space:nowrap;${FRINGE}">${NAME(id)}</div>
-      <div style="${capS};font-size:20px;margin-top:4px">${lands} lands${home ? " · home land" : ""}</div></div>`;
+  // one line under each name (25 Dec 2026): a fact about the side, or later in the war what it has done so far (video/facts.mjs).
+  // The badges make room for it; with no line on either side the card is exactly the one before
+  const F = !!(m.factAtt || m.factDef), bz = F ? 196 : 300;
+  const side = (id, lands, home, fact) => `<div style="position:relative;width:${F ? 660 : 600}px;display:flex;flex-direction:column;align-items:center">
+      <div style="width:${bz}px;height:${bz}px;display:flex;align-items:center;justify-content:center"><img src="${badge(id)}" style="max-width:100%;max-height:100%;filter:drop-shadow(0 18px 26px rgba(0,0,10,.7))"></div>
+      <div style="font-weight:800;font-size:${NAME(id).length > 9 || F ? 70 : 84}px;line-height:1.1;margin-top:${F ? 8 : 16}px;letter-spacing:2px;white-space:nowrap;${FRINGE}"><span class="nm">${NAME(id)}</span></div>
+      <div style="${capS};font-size:20px;margin-top:4px">${landsWord(lands)}${home ? " · home land" : ""}</div>${fact ? `
+      <div class="fact" style="box-sizing:border-box;width:650px;height:108px;margin-top:12px;display:flex;align-items:center;justify-content:center;background:rgba(2,4,28,.5);border-radius:12px;padding:0 18px"><span class="ft" style="display:block;text-align:center;text-wrap:balance;font-weight:700;font-size:40px;line-height:1.14;color:#fff">${fact}</span></div>` : ""}</div>`;
   // the dugout: manager, shape and style. No team rating on screen (Harry, 16 Dec 2026: "hide ratings")
   const sur = n => (n || "").split(" ").slice(-1)[0].toUpperCase();
   const dug = (coach, form, tag, right, home) => `<div style="flex:1;display:flex;flex-direction:column;align-items:${right ? "flex-start" : "flex-end"};gap:4px">
       <div style="display:flex;align-items:center;gap:14px;flex-direction:${right ? "row" : "row-reverse"}"><span style="font-weight:800;font-size:54px;line-height:1;letter-spacing:2px;white-space:nowrap">${sur(coach)}</span>${home ? `<span style="font-weight:800;font-size:18px;letter-spacing:2px;color:${UC.deep};background:#fff;padding:5px 11px;border-radius:4px;white-space:nowrap">HOME CROWD</span>` : ""}</div>
       <div style="${capS};font-size:20px;letter-spacing:3px;white-space:nowrap">${form}${tag ? " · " + tag : ""}</div></div>`;
-  topLine(stage, `GAME ${m.n} &nbsp;·&nbsp; ${m.alive.length} CLUBS LEFT`);
+  if (hasEras()) { const [p, q] = eraLeft(m.left || m.alive), n = (w, v, c) => `<span style="color:${c}">${w}</span> <span style="font-weight:900;font-size:56px;letter-spacing:0;color:#fff">${v}</span>`;   // the title's own question, as a score
+    html(stage, `<div class="abs" data-hud="score" style="left:0;top:14px;width:1920px;height:76px;line-height:76px;text-align:center;font-family:U;font-weight:800;font-size:40px;letter-spacing:4px;white-space:nowrap;color:#dfe9ff;text-shadow:0 4px 12px rgba(2,4,28,.8)">GAME ${m.n}<span style="margin:0 20px">·</span>${n("PAST", p, ERA[0][1])}<span style="margin:0 20px">·</span>${n("PRESENT", q, ERA[1][1])}</div>`); }
+  else topLine(stage, `GAME ${m.n} &nbsp;·&nbsp; ${m.alive.length} CLUBS LEFT`);
   html(stage, `<div class="abs" style="left:150px;top:100px;width:1620px;height:622px;${glassU}">
     <div class="abs" style="left:-140px;top:-120px;width:900px;height:700px;background:radial-gradient(closest-side,${rgba(ca, 0.62)},transparent)"></div>
     <div class="abs" style="right:-140px;top:-120px;width:900px;height:700px;background:radial-gradient(closest-side,${rgba(cd, 0.42)},transparent)"></div>
     <svg class="abs" style="left:560px;top:20px" width="500" height="460">${prismStar(250, 222, 205, -90, 0.2, 3)}${prismStar(250, 222, 250, -90, 0.1, 3)}</svg>
-    <div class="abs" style="left:0;top:36px;width:100%;display:flex;justify-content:space-between;padding:0 40px">${side(m.att, m.landsAtt, false)}${side(m.def, m.landsDef, m.homeLand)}</div>
-    <div class="abs" style="left:710px;top:96px;width:200px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div class="abs" style="left:0;top:${F ? 22 : 36}px;width:100%;display:flex;justify-content:space-between;padding:0 ${F ? 24 : 40}px">${side(m.att, m.landsAtt, false, m.factAtt)}${side(m.def, m.landsDef, m.homeLand, m.factDef)}</div>
+    <div class="abs" style="left:710px;top:${F ? 30 : 96}px;width:200px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center">
       <svg width="200" height="60" viewBox="0 0 200 60">${[-2, -1, 0, 1, 2].map(i => `<path d="${star(100 + i * 38, 34 - (2 - Math.abs(i)) * 7, 11)}" fill="#eef3ff" opacity="${1 - Math.abs(i) * 0.22}"/>`).join("")}</svg>
       <div style="font-weight:800;font-size:176px;line-height:1.05;text-shadow:-5px 0 rgba(25,224,255,.9),5px 0 rgba(255,43,214,.9),0 8px 30px rgba(60,110,255,.8)">V</div></div>
     <div class="abs" style="left:0;bottom:0;width:100%;height:136px;border-top:1.5px solid rgba(200,215,255,.3);background:rgba(2,4,28,.42);display:flex;align-items:center;padding:0 60px 4px;gap:26px">
       ${dug(m.coachAtt, m.formAtt, m.tagAtt, false, false)}<div style="${capS};font-size:19px;text-align:center;line-height:1.3;padding:0 18px">the<br>dugout</div>${dug(m.coachDef, m.formDef, m.tagDef, true, m.homeLand)}</div>${prismLine(5)}</div>`);
+  // long names (CHELSEA PRESENT, BOURNEMOUTH PRESENT) shrink until 40 px is free on both sides of them; both names the same size
+  const nm = [...stage.querySelectorAll(".nm")], wide = F ? 628 : 600;
+  for (let f = Math.min(...nm.map(t => parseFloat(getComputedStyle(t).fontSize))); f > 30; f--) { nm.forEach(t => (t.style.fontSize = f + "px")); if (nm.every(t => t.offsetWidth <= wide)) break; }
+  // the lines fill their boxes: as big as they can be in two rows, both the same size
+  const ft = [...stage.querySelectorAll(".ft")], big = t => t.offsetHeight > 98 || t.scrollWidth > 616;
+  for (let f = 40; f > 26 && ft.some(big); f--) ft.forEach(t => (t.style.fontSize = f - 1 + "px"));
   html(stage, `<div class="abs" style="left:150px;top:742px;width:1620px;height:84px;${glassU};display:flex;align-items:center;justify-content:center;gap:28px">
     <span style="${capS};font-size:21px">Winner takes all</span><span style="font-weight:800;font-size:56px;letter-spacing:1px;${FRINGE}">${D.total} LANDS</span><span style="width:2px;height:40px;background:rgba(200,215,255,.35)"></span><span style="${capS};font-size:21px;color:#ff9fb0">Loser is out</span></div>`);
   const risk = (x, id, list, other, n) => html(stage, `<div class="abs" style="left:${x}px;top:846px;width:800px;height:206px;${glassU};padding:14px 26px">

@@ -51,7 +51,7 @@ const svg = f => new Path2D(/ d="([^"]+)"/.exec(fs.readFileSync(LOGO + f, "utf8"
 export function badge(x, side, X, Y, r, o = {}) {
   x.save(); x.beginPath(); x.arc(X, Y, r, 0, 7); x.fillStyle = o.flat || side.color; x.fill(); if (o.ring) { x.lineWidth = o.ring; x.strokeStyle = o.ringColor || "#fff"; x.stroke(); }
   const m = side.name === "CLAUDE" ? MARK.claude : side.name === "CHATGPT" ? MARK.openai : null;
-  if (m) { const s = r * 1.24 / 24; x.translate(X - 12 * s, Y - 12 * s); x.scale(s, s); x.fillStyle = "#fff"; x.fill(m); } else if (side.key === "n") { x.strokeStyle = "#fff"; x.lineWidth = r * .16; x.lineCap = "round"; x.beginPath(); x.arc(X, Y - r * .24, r * .24, 0, 7); x.stroke(); x.beginPath(); x.arc(X, Y + r * .62, r * .48, Math.PI * 1.08, Math.PI * 1.92); x.setLineDash([r * .2, r * .24]); x.stroke(); x.setLineDash([]); } else say(x, side.name.replace(/\D/g, "") || "?", X, Y + r * .42, { size: r * 1.15, font: "Anton", align: "center", quiet: true });
+  if (m) { const s = r * 1.24 / 24; x.translate(X - 12 * s, Y - 12 * s); x.scale(s, s); x.fillStyle = "#fff"; x.fill(m); } else if (side.key === "n") { x.strokeStyle = "#fff"; x.lineWidth = r * .15; x.lineCap = "round"; x.beginPath(); x.arc(X, Y - r * .26, r * .25, 0, 7); x.stroke(); x.beginPath(); x.arc(X, Y + r * .62, r * .5, Math.PI * 1.04, Math.PI * 1.96); x.stroke(); } else say(x, side.name.replace(/\D/g, "") || "?", X, Y + r * .42, { size: r * 1.15, font: "Anton", align: "center", quiet: true });
   x.restore();
 }
 /** A plain shirt */

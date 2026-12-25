@@ -1,0 +1,163 @@
+--- a/components/star/GoalieMode.tsx
++++ b/components/star/GoalieMode.tsx
+@@ -343,6 +343,7 @@
+   const sizeRef = useRef({ w: 360, h: 480 });
+   const rngRef = useRef<(() => number) | null>(null);
+   const animRef = useRef<ShotAnim | null>(null);
++  if (typeof window !== "undefined") (window as any).__gm = animRef;
+   const pointerRef = useRef<{ x: number; y: number } | null>(null);
+   const draggingRef = useRef(false);
+   const rafRef = useRef<number | null>(null);
+@@ -362,11 +363,11 @@
+     if (!el) return;
+     const applySize = (boxWidth: number) => {
+       const w = Math.max(240, boxWidth);
+-      const h = Math.max(320, w * 1.15);
++      const h = Math.max(320, w * ((window as any).__v81?.tall ? 16 / 9 : 1.15));
+       sizeRef.current = { w, h };
+       const c = canvasRef.current;
+       if (c) {
+-        const dpr = Math.min(2, window.devicePixelRatio || 1);
++        const dpr = Math.min(8, window.devicePixelRatio || 1);
+         c.width = Math.round(w * dpr);
+         c.height = Math.round(h * dpr);
+         c.style.width = `${w}px`;
+@@ -390,7 +391,7 @@
+   /** Start a brand-new shot sequence — the striker steps up, the timeline
+    *  resets to t=0, no commit yet. */
+   const beginShot = useCallback((s: number, dealt?: GoalieShot) => {
+-    if (!rngRef.current) rngRef.current = mulberry32((Date.now() ^ 0x9e3779b9) >>> 0);
++    if (!rngRef.current) rngRef.current = mulberry32(7);
+     const shot = dealt ?? pickShot(s, rngRef.current);
+     // A real penalty is struck from dead in front of goal — never offset to
+     // one side the way an open-play strike naturally is.
+@@ -496,7 +497,7 @@
+     const c = canvasRef.current;
+     if (!c) return null;
+     const rect = c.getBoundingClientRect();
+-    const dpr = Math.min(2, window.devicePixelRatio || 1);
++    const dpr = Math.min(8, window.devicePixelRatio || 1);
+     const px = (clientX - rect.left) * dpr;
+     const py = (clientY - rect.top) * dpr;
+     const cam = buildCamera(sizeRef.current.w * dpr, sizeRef.current.h * dpr);
+@@ -509,6 +510,11 @@
+     return { x: clamp(u, -MAX_REACH_X, MAX_REACH_X), z: clamp(z, 0, MAX_REACH_Z) };
+   }, []);
+ 
++  if (typeof window !== "undefined") (window as any).__gmpt = (x: number, z: number) => {
++    const c = canvasRef.current!; const rect = c.getBoundingClientRect(); const dpr = Math.min(8, window.devicePixelRatio || 1);
++    const cam = buildCamera(sizeRef.current.w * dpr, sizeRef.current.h * dpr);
++    return [rect.left + (cam.W / 2 + x * cam.focal / CAM_Y) / dpr, rect.top + (cam.horizon + (cam.eye - z) * cam.focal / CAM_Y) / dpr];
++  };
+   const commitAt = useCallback((clientX: number, clientY: number) => {
+     const anim = animRef.current;
+     if (!anim || anim.commit || anim.result) return;
+@@ -588,7 +594,7 @@
+           </div>
+         </div>
+ 
+-        <div ref={wrapRef} className="relative w-full rounded-2xl overflow-hidden border-2 border-gray-700" style={{ aspectRatio: "1 / 1.15" }}>
++        <div ref={wrapRef} className="relative w-full rounded-2xl overflow-hidden border-2 border-gray-700" style={{ aspectRatio: (typeof window !== "undefined" && (window as any).__v81?.tall) ? "9 / 16" : "1 / 1.15" }}>
+           <canvas
+             ref={canvasRef}
+             className="absolute inset-0 w-full h-full touch-none"
+@@ -597,7 +603,7 @@
+             onPointerUp={handlePointerUp}
+             onPointerCancel={handlePointerCancel}
+           />
+-          {phase === "facing" && animRef.current && (
++          {phase === "facing" && animRef.current && !(window as any).__v81?.tall && (
+             <div className="absolute top-2 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
+               <div className="bg-black/60 rounded-full px-3 py-0.5 text-[9px] font-black text-cyan-300 tracking-wide">
+                 {shotLabel(animRef.current.shot)}
+@@ -820,7 +826,7 @@
+   // never drew at all. Reported directly: "i dont even see any green...
+   // wheres the pitch it looks like im on an ice rink".
+   const nearDepth = Math.max(0.5, (cam.focal * cam.eye) / (H - cam.horizon));
+-  const FAR = -26, NEAR_Y = cam.y - nearDepth, HALF = 11;
++  const FAR = -26, NEAR_Y = (window as any).__v81?.bug ? cam.y - 0.05 : cam.y - nearDepth, HALF = 11;
+   const corners = [
+     project(cam, -HALF, NEAR_Y, 0), project(cam, HALF, NEAR_Y, 0),
+     project(cam, HALF, FAR, 0), project(cam, -HALF, FAR, 0),
+--- a/components/star/CanvasMatch.tsx
++++ b/components/star/CanvasMatch.tsx
+@@ -2892,7 +2892,7 @@
+       // at 2×, 2.25× the work every frame, for a difference nobody can see
+       // at arm's length. Everything here is drawn in proportion to
+       // canvas.width, so only sharpness changes, never size or position.
+-      const dpr = Math.min(2, window.devicePixelRatio || 1);
++      const dpr = Math.min(8, window.devicePixelRatio || 1);
+       canvas.width = Math.round(rect.width * dpr);
+       canvas.height = Math.round(rect.height * dpr);
+       canvas.style.width = `${rect.width}px`;
+--- a/lib/star/canvasEngine.ts
++++ b/lib/star/canvasEngine.ts
+@@ -5821,6 +5821,7 @@
+  * in for a rebound). Until then he steps off its line, or stands still.
+  */
+ function sidestepShot(p: { x: number; y: number }, ball: Ball, dt: number): boolean {
++  if (typeof window !== "undefined" && (window as any).__v81?.bug) return false;
+   const sp = Math.hypot(ball.vel.x, ball.vel.y) || 1;
+   const ux = ball.vel.x / sp, uy = ball.vel.y / sp;
+   const rx = p.x - ball.pos.x, ry = p.y - ball.pos.y;
+--- a/lib/star/leagueSquads.ts
++++ b/lib/star/leagueSquads.ts
+@@ -164,7 +164,7 @@
+       // Labelled with the slot, Man City's centre-back Khusanov became their
+       // second striker on day one (no second real striker to fill it) and
+       // scored like one: Golden Boot, 24 goals (Mikey's playtest, 8 Oct 2026).
+-      id: best.id, name: best.name, position: bestFit > OUT_OF_POSITION_FIT ? slot : naturalPosition(best.positions),
++      id: best.id, name: best.name, position: (globalThis as any).__v81bug || bestFit > OUT_OF_POSITION_FIT ? slot : naturalPosition(best.positions),
+       overall: best.overall || 65, goals: 0, assists: 0,
+       // Left genuinely absent, not backfilled with a fake face here —
+       // `shouldUpgradeLeagueSquads` below reads exactly this field's real
+--- a/components/star/SeasonAwardsNight.tsx
++++ b/components/star/SeasonAwardsNight.tsx
+@@ -26,6 +26,7 @@
+ import { shortClub } from "@/lib/star/media/grammar";
+ import { playCrowdSwell, primeMatchSound } from "@/lib/star/matchSound";
+ import { PHOTO_FACES } from "@/lib/star/faceStyle";
++import { SILHOUETTE_SRC } from "@/lib/silhouette";
+ import { faceOrFake } from "@/lib/star/fakeFaces";
+ import ImageWithFallback from "@/components/ImageWithFallback";
+ import SeasonAwardsScreen from "./SeasonAwardsScreen";
+@@ -254,10 +255,11 @@
+   const idOf = useHeadshotId();
+   if (!PHOTO_FACES) {
+     const kit = kitsOf(w.club).home;
++    if ((window as any).__v81?.head !== "game") return <img src={SILHOUETTE_SRC} alt="" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size, backgroundColor: kit.shirt, boxShadow: `0 0 0 3px ${ring}` }} />;
+     return <Headshot3D id={idOf(w.name, w.club, w.isYou)} you={w.isYou} kit={kit} size={size} zoom={1.4} className="rounded-full" style={{ backgroundColor: kit.shirt, boxShadow: `0 0 0 3px ${ring}` }} />;
+   }
+   return (
+-    <ImageWithFallback src={faceOrFake(w.image, w.name)} fallbackSrc={faceOrFake(null, w.name)} alt=""
++    <ImageWithFallback src={SILHOUETTE_SRC} fallbackSrc={faceOrFake(null, w.name)} alt=""
+       className="shrink-0 rounded-full object-cover" style={{ width: size, height: size, boxShadow: `0 0 0 3px ${ring}` }} />
+   );
+ }
+@@ -276,7 +278,7 @@
+             <Face w={n} size={46} ring={n.isYou ? GOLD : kitsOf(n.club).home.trim} />
+             <div className="mt-1.5 w-full truncate text-[12px] font-black leading-tight" style={{ color: n.isYou ? GOLD : "#fff" }}>{n.isYou ? "You" : n.name}</div>
+             <div className="flex max-w-full items-center gap-1">
+-              <ClubBadge club={n.club} size={12} />
++              
+               <span className="truncate text-[10px] font-bold text-white/80">{shortClub(n.club)}</span>
+             </div>
+             <div className="text-[11px] font-black tabular-nums text-amber-300">{n.value} <span className="text-[9px] uppercase text-white/70">{award.unit}</span></div>
+@@ -292,7 +294,7 @@
+   return (
+     <div className="kib-an-name text-center" data-awards-winner={w.isYou ? "you" : "other"}>
+       <div className="flex items-center justify-center gap-1.5">
+-        <ClubBadge club={w.isYou ? career.player.club : w.club} size={18} />
++        
+         <span className="text-[12px] font-black uppercase tracking-widest text-amber-200">{shortClub(w.club)}</span>
+       </div>
+       <div className="text-[36px] font-black uppercase leading-none" style={{ color: GOLD, textShadow: "0 0 22px rgba(251,191,36,.6), 0 2px 4px #000" }}>
+@@ -344,7 +346,7 @@
+           ]);
+         }
+         const crests: Record<string, string> = {};
+-        for (const [id, club] of Object.entries(clubs)) crests[id] = (logos && lookupClubLogo(logos, club)) || drawnBadgeUrl(club, badgeOverrides[club]);
++        for (const [id, club] of Object.entries(clubs)) void id, void club;
+         const h = await createAwardsScene(el, { plan, you, kits, crests, seed: seedOf(career), seasonLabel: seasonLabelOf(career.player.startYear ?? 0, plan.season), clock });
+         if (disposed) { h.dispose(); return; }
+         handle = h;
