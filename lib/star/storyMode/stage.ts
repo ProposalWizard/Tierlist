@@ -145,7 +145,7 @@ export class StoryPlace implements Show {
     });
     this.cam = new StoryCamera(ids, { side, still: o.still, outside: !this.loc.indoor, bounds: this.loc.bounds ?? null });
     this.cam.on = () => this.here();
-    this.cam.goal = (id) => { const w = this.bodies.get(id)?.walk; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
+    this.cam.goal = (id) => { const b = this.bodies.get(id), w = b?.walk; if (b && !w && this.t - (this.placed.get(id) ?? -9) < 0.06) return { pos: b.stand.pos, yaw: b.stand.yaw }; return w && !w.gone ? { pos: w.way[w.way.length - 1], yaw: w.yaw ?? wayTo(w.way[w.way.length - 2] ?? w.from, w.way[w.way.length - 1]) } : null; };
     this.cam.gaze = (id) => this.eyes.get(id) ?? null;
     tracks.push(...this.rig.tracks, this.cam.track);
     this.script = {
@@ -311,10 +311,12 @@ export class StoryPlace implements Show {
   feel(id: string, face: FaceName, amount = 0.8, seconds = 2) { this.rig.feel(id, face, amount, this.t, seconds); }
 
   /** He is somewhere else at once (do it behind a cut). */
+  /** When somebody was last put somewhere behind a cut: the shot of that cut is framed on where he is now, not where he was. */
+  private readonly placed = new Map<string, number>();
   put(id: string, to: string | Vec3, yaw?: number, seat?: Seat | null) {
     const b = this.bodies.get(id), s = typeof to === "string" ? spotOf(this.location, to) : { pos: to, yaw: yaw ?? b?.stand.yaw ?? 0 };
     if (!b || !s) return;
-    b.walk = null;
+    b.walk = null; this.placed.set(id, this.t);
     b.stand = { pos: [...s.pos] as Vec3, yaw: yaw ?? s.yaw, seat: seat === null ? undefined : seat ?? (s as Spot).seat, off: false, mark: typeof to === "string" ? to : b.stand.mark };
     this.write(b);
     this.sitting(b);
@@ -572,6 +574,7 @@ export class StoryPlace implements Show {
   /** Is he in the picture now, with his face to us? */
   private seen(id: string): boolean { const s = this.cam.sees(id); return !!s && s.face > 0.05; }
 
+  private readonly framed = new Map<string, { size: string; n: number }>();
   /** Which shot for this line? */
   private shoot(l: Spoken, ahead: Ahead) {
     if (this.held === "line") return;
@@ -586,13 +589,16 @@ export class StoryPlace implements Show {
     if (walking && walking.end - t > 1) { if (!(on?.on === "walk" && on.who === X)) this.cut(other ? { on: "two", who: [X, other] } : { on: "walk", who: X, from: "front" }); return; }
     // both in the picture and the words are quick: a film stays on the two of them
     if (on?.on === "two" && on.who.includes(X) && this.seen(X) && up < 9 && (short || up < 1.6)) return;
-    if (on?.on === "one" && on.who === X) { if (up > 6 && on.size === "over" && !short) this.cam.creep(1.1, 6); return; }
+    if (on?.on === "one" && on.who === X && up < 7) { if (up > 5 && on.size === "over" && !short) this.cam.creep(1.1, 6); return; }
     if (!other) { this.cut({ on: "one", who: X, size: "single", other: null }); return; }
     // the place comes back now and then: never more than five shots of faces in a row
     if (this.cuts >= 5 || t - this.placeSeen > 16 || (short && ahead.who === other && this.cuts >= 1 && up < 2.4)) { this.cut({ on: "two", who: [X, other] }); return; }
     if (this.spoken === 0 && !this.scene.steps.some((s) => s.t === "choice" && this.spoken > 2)) { this.cut({ on: "two", who: [X, other] }); return; }
     this.deep++;
-    this.cut({ on: "one", who: X, size: this.deep > 4 && !short ? "single" : "over", other });
+    // (never a third time from the same spot: the size changes when the talk comes back to him, or stays with him long)
+    const usual = this.deep > 4 && !short ? "single" : "over", was = this.framed.get(X), size = was && was.size === usual && (was.n >= 2 || (on?.on === "one" && on.who === X)) ? (usual === "over" ? "single" : "over") : usual;
+    this.framed.set(X, { size, n: was?.size === size ? was.n + 1 : 1 });
+    this.cut({ on: "one", who: X, size, other });
   }
   /** Nobody speaks: words over a picture. */
   private caption(l: Spoken, _ahead: Ahead) {

@@ -97,6 +97,8 @@ function fly(s: Show, from: Vec3, to: Vec3, secs: number, high: number, then?: (
   });
 }
 
+/** The white car's windscreen, at the car wash. */
+const CAR: Vec3 = [2.35, 1.15, 0.4];
 const up = (p: Vec3, y: number): Vec3 => [p[0], p[1] + y, p[2]];
 /** At the Rec: where you stand on the touchline, and the one who talks to you: the car, the road and the terraces are behind the two of you. */
 const YOU: Vec3 = [-5.2, 0, -0.35], BY_YOU: Vec3 = [-5.75, 0, -1.6];
@@ -260,6 +262,52 @@ const NOTES: Record<string, SceneNotes> = {
       "Who was that?": (s) => { s.thing("handset", null); s.look("you", "mum"); s.look("mum", "you"); },
       "He's looking for his keys": (s) => { s.look("dad", up(s.rootOf("dad").pos, 0.8)); s.cut({ on: "one", who: "dad", size: "over", other: null }); s.after(1.8, () => s.look("dad", null)); },
       "He goes out to start": (s) => { s.look("you", "mum"); s.look("mum", "you"); s.cut({ on: "two", who: ["you", "mum"] }); },
+    },
+  },
+  /**
+   * Tuesday. You tell him, and he is glad: it is all over his face before the question is. Then he washes the van for
+   * nothing, gets the phone out of the freezer bag it has been turned up loud in, and turns the sound down.
+   */
+  carwash: {
+    things: ["sponge"],
+    options: { other: "white", baz: 1, dirt: 1 },
+    on: {
+      "He turns the hose down": (s) => { s.switch("hose", 0.12, 0.7); s.look("marv", "you"); },
+      // two words each, and nobody moves
+      "Rang who?": (s) => { s.look("marv", "you"); s.cut({ on: "one", who: "marv", size: "single", other: "you" }); },
+      "They want a look at me": (s) => { s.cut({ on: "one", who: "marv", size: "over", other: "you" }); s.after(1.7, () => s.cut({ on: "one", who: "marv", size: "close", other: "you" }, { push: 1.05 })); },
+      "GET IN!": (s) => { s.pose("marv", "arms-up", 1.3, { in: 0.18, out: 0.35 }); s.feel("you", "smile", 0.9, 5); s.cut({ on: "two", who: ["marv", "you"] }); },
+      // over their shoulders: the hut, and Baz in it
+      "BAZ!": (s) => { s.look("marv", [1, 1.4, -4.8]); s.look("you", "marv"); s.cut(spot([-2.75, 1.68, 6.1], [0.35, 1.15, -4.7], 34)); },
+      "Baz doesn't look up": (s) => {
+        s.cut(spot([0.75, 1.55, -1.7], [1.05, 1.42, -5.2], 34));
+        s.after(2.1, () => s.cut(spot([3.55, 1.42, 3.9], [2.2, 0.98, -0.1], 34)));
+      },
+      "City! What'd they like": (s) => { s.look("marv", "you"); s.look("you", "marv"); },
+      "He nods": (s) => { s.act("marv", "nod", 3.4); s.after(1.6, () => s.look("marv", up(s.rootOf("marv").pos, 0.5))); s.cut({ on: "one", who: "marv", size: "close", other: "you" }); },
+      "The man in the white car leans": (s) => { s.call("horn"); s.look("marv", CAR); s.look("you", CAR); s.cut(spot([3.55, 1.42, 3.9], [2.2, 0.98, -0.1], 34)); },
+      // one picture that never moves: you waiting, him at one wheel, then the other, then the first again
+      "He does the whole car": (s) => {
+        const wheel = (z: number) => { s.put("marv", [0.86, 0, z], 88); s.stance("marv", "stand"); s.pose("marv", "kneel", 9, { in: 0.01 }); s.look("marv", [1.5, 0.35, z]); };
+        s.put("you", [-0.55, 0, 3.7], 150); s.hold("marv", "sponge"); s.look("you", null); wheel(1.0);
+        s.cut(spot([-1.75, 1.5, 6.3], [1.15, 0.95, 0.2], 34));
+        s.after(1.5, () => { wheel(-1.6); s.look("you", CAR); }); s.after(3, () => { wheel(1.0); s.look("you", up(s.rootOf("you").pos, 0.4)); });
+      },
+      "So what are you wearing": (s) => { s.thing("sponge", null); s.put("marv", "bay"); s.put("you", "van"); s.pose("marv", "stand", 0.1, { in: 0.01 }); s.look("marv", "you"); s.look("you", "marv"); s.cut({ on: "two", who: ["marv", "you"] }); },
+      // the van comes up white under his hand, and he is still at the stuck window with a finger in a cloth
+      "He does the whole van": (s) => {
+        s.switch("hose", 1, 0.5); s.switch("dirt", 0, 5); s.put("you", [-0.35, 0, 3.9], 215); s.look("you", "marv");
+        s.put("marv", [-1.02, 0, 0.95], 262); s.hold("marv", "sponge"); s.look("marv", [-1.6, 1.25, 0.8]);
+        s.cut(spot([1.15, 1.6, 6.2], [-1.7, 1.05, 0.4], 34));
+      },
+      "When he's done he gets the phone": (s) => { s.switch("hose", 0, 0.3); s.switch("dirt", 0, 0.1); s.put("marv", "bay"); s.thing("sponge", null); s.off("you"); s.hold("marv", "phone"); s.look("marv", up(s.rootOf("marv").pos, 1)); s.feel("marv", "neutral", 1, 8); s.cut({ on: "one", who: "marv", size: "single", other: null }); },
+    },
+    do: {
+      "exit marv": () => {}, "enter marv": () => {},
+      "clip marv hug": (s) => {
+        const you = s.rootOf("you").pos, me = s.rootOf("marv").pos, d = Math.hypot(me[0] - you[0], me[2] - you[2]) || 1;
+        s.go("marv", [you[0] + ((me[0] - you[0]) / d) * 0.62, 0, you[2] + ((me[2] - you[2]) / d) * 0.62], { speed: 2.4, then: () => s.clip("marv", "hug", { dur: 2.4 }) });
+      },
     },
   },
 };

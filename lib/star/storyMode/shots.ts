@@ -345,24 +345,27 @@ export class StoryCamera {
 
   /** Somebody on his own, or not looking at the one he talks to: from in front of him, a little to one side. `him`: the one
    *  he talks to is much higher or lower, and it is seen from nearer his height. */
+  private readonly stood = new Map<string, number[]>();
   private alone(id: string, size: Size, him?: Vec3): Draw | null {
     const head = this.heads.get(id), scr = talkScreen(this.box.w, this.box.h), A = this.aspect(), F = ALONE[scr][size];
     if (!head) return null;
     const by = this.bodyYaw(id) ?? this.side + Math.PI, fy = this.faceYaw(id) ?? by, look = him ? yawOf(head, him) : by + wrap(fy - by) * 0.6;
     const rise = him ? Math.max(-0.34, Math.min(0.2, Math.atan2(head[1] - him[1], Math.hypot(head[0] - him[0], head[2] - him[2]) + 0.6))) : 0;
     let best: { yaw: number; fov: number; x: number } | null = null, low = Infinity;
+    // (filmed twice running from one side: the third time from the other)
+    const past = this.stood.get(id) ?? [], again = past.length > 1 && Math.abs(wrap(past[0] - past[1])) < 0.3 ? past[1] : 0;
     for (const wide of [0, 6, 12, 20]) {
       for (const off of [-24, 24, -34, 34, -14, 14, -46, 46, -60, 60, 0]) {
         const yaw = look + Math.PI + off * RAD, fov = Math.min(62, F.fov + wide);
         // he looks across the picture: more room in front of his nose
         const across = Math.sin(look - (yaw + Math.PI)), x = Math.abs(across) < 0.1 ? 0.5 : across > 0 ? F.x : 1 - F.x;
         const p = aimAt(head, { x, y: F.y, size: scr === "tall" ? F.size * A : F.size, yaw, rise, fov, aspect: A });
-        const c = this.cost(p, [head], [id]) + wide * 0.03 + Math.abs(Math.abs(off) - 26) * 0.012 + (1 - Math.cos(yaw - this.side)) * 0.5;
+        const c = this.cost(p, [head], [id]) + wide * 0.03 + Math.abs(Math.abs(off) - 26) * 0.012 + (1 - Math.cos(yaw - this.side)) * 0.5 + (again && Math.abs(wrap(yaw - again)) < 0.3 ? 0.16 : 0);
         if (c < low) { low = c; best = { yaw, fov, x }; }
       }
     }
     if (!best) return null;
-    const b = best;
+    const b = best; this.stood.set(id, [...past, b.yaw].slice(-2));
     return (_t, k) => { const h = this.heads.get(id) ?? head, a = this.aspect(); return aimAt(h, { x: b.x, y: F.y, size: (this.tall ? F.size * a : F.size) * k, yaw: b.yaw, rise, fov: b.fov, aspect: a }); };
   }
 
