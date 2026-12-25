@@ -5,6 +5,7 @@ import { Book, BOOK, type Allowed, type BookName, type ChatTokens, type Client, 
 import { one, type Row, type Val } from "./core/db";
 import { addDays, clockOf, dayOf } from "../shared/time";
 import { HUB, oops, readArgs, z } from "./core/kit";
+import { take, type Meter, type Tally } from "./core/meter";
 import { seal } from "./lib/secret";
 import { durableDb } from "./lib/durable";
 import { attempt, got, type Reply } from "./lib/reply";
@@ -19,8 +20,8 @@ export const APPS = {
 export type AppKind = keyof typeof APPS;
 
 export class Directory extends DurableObject<Env> {
-  private book: Book;
-  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); this.book = new Book(durableDb(ctx.storage), () => Date.now()); void ctx.blockConcurrencyWhile(async () => this.book.migrate()); }
+  private book: Book; private since: Tally = { read: 0, wrote: 0 };
+  constructor(ctx: DurableObjectState, env: Env) { super(ctx, env); this.book = new Book(durableDb(ctx.storage, this.since), () => Date.now()); void ctx.blockConcurrencyWhile(async () => this.book.migrate()); }
   private async tell(ids: string[]) { for (const id of ids) { const s = this.book.sheet(id); if (s) got(await spaceOf(this.env, id).run(HUB, "people.set", s)); } }
 
   async me(t: string): Promise<Me | null> { return this.book.me(t); }
@@ -59,6 +60,8 @@ export class Directory extends DurableObject<Env> {
   async apps(t: string): Promise<Reply<{ name: string; hint: string | null; at: number }[]>> { const me = this.book.me(t); return attempt(() => { if (!me) throw oops("login", "You're signed out. Sign in again."); if (!me.person.admin) throw oops("no", "Only the person who runs the hub can see these."); return this.book.db.all("SELECT name,hint,at FROM apps WHERE name<>'push' ORDER BY name"); }); }
   async appSealed(name: string): Promise<string | null> { return one<{ sealed: string }>(this.book.db, "SELECT sealed FROM apps WHERE name=?", name)?.sealed ?? null; }
 
+  /** A profile says what it used since last time and hears what the whole hub used today. This book adds its own. */
+  async tally(t: Tally): Promise<Meter> { const own = take(this.since); return this.book.tally({ read: t.read + own.read, wrote: t.wrote + own.wrote }); }
   async allSpaces() { return this.book.allSpaces(); }
   /** Phones of the people in a profile. */
   async phonesOf(spaceId: string): Promise<{ id: string; personId: string; endpoint: string }[]> { return this.book.db.all("SELECT f.id,f.personId,f.endpoint FROM phones f JOIN members m ON m.personId=f.personId WHERE m.spaceId=?", spaceId); }

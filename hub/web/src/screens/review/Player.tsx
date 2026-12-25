@@ -30,12 +30,14 @@ function Film({ version, deck, side = 0, start = 0, onShape }: { version: Versio
 
 export interface Screen { full: boolean; onFull: () => void; /** The notes beside the picture in full screen. */ side: boolean; onSide: () => void }
 export function Player({ start, screen, ratio, onShape, other, onOther, onKeys, children }: { start: number; screen: Screen; ratio: number; onShape: (r: number) => void; /** A second version beside it. */ other: VersionView | null; onOther: (id: string | null) => void; onKeys: () => void; /** Under the buttons. */ children?: ReactNode }) {
-  const room = useRoom(), { deck, version, versions, picked, tool, ink, video } = room, s = useDeck(deck), draft = useDraft(video.id), [box, size] = useSize<HTMLDivElement>(), [wide, setWide] = useState<number | null>(null);
+  const room = useRoom(), { deck, version, versions, picked, tool, ink, video } = room, s = useDeck(deck), draft = useDraft(video.id), [box, size] = useSize<HTMLDivElement>(), [wide, setWide] = useState<number | null>(null), [bar, { w: across }] = useSize<HTMLDivElement>();
+  // The extras leave the bar one after another when it gets narrow. What is left out is in the menu or on the keyboard.
+  const short = room.phone || across < 690, tight = room.phone || across < 512, tiny = across < 345;
   const mine = draft.shapes.length > 0 || draft.x !== null, own: { shapes: readonly Shape[]; x: number | null; y: number | null } = mine ? draft : picked ? { shapes: readDrawing(picked.drawing)?.shapes ?? [], x: picked.x, y: picked.y } : { shapes: [], x: null, y: null };
   const press = () => { if (!tool && !s.broken) deck.toggle(); }, cap = (v: VersionView, i: 0 | 1) => (
     <div className={css.cap}><PickVersion versions={versions} value={v.id} onPick={(id) => (i ? (id === version.id ? undefined : onOther(id)) : id === other?.id ? undefined : room.open(id))} /><span>{!s.muted && s.heard === i ? <em className="s"><Volume2 aria-hidden />You hear this one</em> : <Button small bare icon={VolumeX} onMouseDown={(e) => e.preventDefault()} onClick={() => { deck.hear(i); if (s.muted) deck.mute(false); }}>Hear this one</Button>}{i === 1 && <Quick icon={X} label="Stop comparing (Esc)" onClick={() => onOther(null)} />}</span></div>);
   return (
-    <section className={css.player} aria-label="Player">
+    <section className={css.player} aria-label="Player" data-low>
       <div className={css.face}>
         <div className={cx(css.stage, !!other && css.two)}>
           {other && <div key="other" className={css.half}>{cap(other, 1)}<div className={css.fit}><div className={css.picture} style={{ "--ratio": wide ?? shapeOf(other, video.kind) } as CSSProperties} onClick={press}><Film key={other.id} version={other} deck={deck} side={1} onShape={setWide} /></div></div></div>}
@@ -54,17 +56,17 @@ export function Player({ start, screen, ratio, onShape, other, onOther, onKeys, 
         </div>
         <div className={css.under}>
         <Timeline />
-        <div className={css.bar}>
-          <span className={css.keys}>
-            <Quick icon={StepBack} label="One picture back ( , )" onClick={() => deck.step(-1)} /><Quick big icon={s.playing || s.back ? Pause : Play} label={s.playing || s.back ? "Stop (space)" : "Play (space)"} onClick={() => deck.toggle()} /><Quick icon={StepForward} label="One picture on ( . )" onClick={() => deck.step(1)} />
+        <div ref={bar} className={css.bar}>
+          <span className={cx(css.keys, css.first)}>
+            {!tiny && <Quick icon={StepBack} label="One picture back ( , )" onClick={() => deck.step(-1)} />}<Quick big icon={s.playing || s.back ? Pause : Play} label={s.playing || s.back ? "Stop (space)" : "Play (space)"} onClick={() => deck.toggle()} />{!tiny && <Quick icon={StepForward} label="One picture on ( . )" onClick={() => deck.step(1)} />}
             <Now deck={deck} />
           </span>
           <span className={css.keys}>
-            <Quick className={css.wide} icon={Repeat} label={s.loop ? "Stop repeating" : s.part ? "Repeat this part" : "Repeat"} on={s.loop} onClick={() => deck.loop()} />
-            <Menu end items={[{ heading: "Speed" }, ...RATES.map((r) => ({ label: `${r}x`, on: r === s.rate, onPick: () => deck.rate(r) })), room.phone && "line", room.phone && { label: s.part ? "Repeat this part" : "Repeat", icon: Repeat, on: s.loop, onPick: () => deck.loop() }]} button={(p) => <Button bare className={cx(css.quick, css.rate)} title="Speed" aria-label={`Speed: ${s.rate}x`} {...p}>{s.rate}x</Button>} />
+            {!tight && <Quick icon={Repeat} label={s.loop ? "Stop repeating" : s.part ? "Repeat this part" : "Repeat"} on={s.loop} onClick={() => deck.loop()} />}
+            <Menu end items={[{ heading: "Speed" }, ...RATES.map((r) => ({ label: `${r}x`, on: r === s.rate, onPick: () => deck.rate(r) })), tight && "line", tight && { label: s.part ? "Repeat this part" : "Repeat", icon: Repeat, on: s.loop, onPick: () => deck.loop() }]} button={(p) => <Button bare className={cx(css.quick, css.rate)} title="Speed" aria-label={`Speed: ${s.rate}x`} {...p}>{s.rate}x</Button>} />
             <Quick icon={s.muted ? VolumeX : Volume2} label={s.muted ? "Sound on" : "Sound off"} onClick={() => deck.mute()} />
-            <input className={cx(css.vol, css.wide)} type="range" min={0} max={1} step={0.05} value={s.muted ? 0 : s.volume} aria-label="How loud" title="How loud" onChange={(e) => deck.volume(Number(e.target.value))} style={{ "--at": s.muted ? 0 : s.volume } as CSSProperties} />
-            <Quick className={css.wide} icon={Keyboard} label="Keys" onClick={onKeys} />
+            {!short && <input className={css.vol} type="range" min={0} max={1} step={0.05} value={s.muted ? 0 : s.volume} aria-label="How loud" title="How loud" onChange={(e) => deck.volume(Number(e.target.value))} style={{ "--at": s.muted ? 0 : s.volume } as CSSProperties} />}
+            {!tight && <Quick icon={Keyboard} label="Keys" onClick={onKeys} />}
             {screen.full && room.phone && <Quick icon={MessageSquarePlus} label="Write a note" onClick={room.start} />}{screen.full && !room.phone && <Quick icon={PanelRight} label={screen.side ? "Hide the notes" : "Show the notes"} on={screen.side} onClick={screen.onSide} />}
             <Quick icon={screen.full ? Minimize : Maximize} label={screen.full ? "Leave full screen (F)" : "Full screen (F)"} onClick={screen.onFull} />
           </span>

@@ -43,6 +43,8 @@ export interface OnlineSlot {
   slot: number;
   /** False for a deleted slot (a tombstone): nothing to open. */
   live: boolean;
+  /** A save is there online, but this version of the game cannot open it. */
+  wontOpen?: boolean;
   updatedAt: number;
   playerName?: string;
   club?: string;
@@ -87,7 +89,12 @@ export function onlineSlotFromRow(row: Record<string, unknown>, slotFallback = 1
   const updatedAt = Number.isFinite(at) ? at : 0;
   const tomb = row.tomb === true || row.tomb === "true";
   const isCareer = String(row.version ?? "") === "2" && !!str(row.first);
-  if (tomb || !isCareer) return { slot, live: false, updatedAt };
+  if (tomb) return { slot, live: false, updatedAt };
+  if (!isCareer) {
+    // Something is saved here that will not open (too old, or damaged): said so, never called empty.
+    const there = str(row.first) || str(row.version);
+    return { slot, live: false, updatedAt, ...(there ? { wontOpen: true, playerName: [str(row.first), str(row.last)].filter(Boolean).join(" ") || undefined } : {}) };
+  }
   const club = str(row.club);
   const device = row.device === "phone" || row.device === "tablet" || row.device === "computer" ? row.device : undefined;
   return {
@@ -143,6 +150,8 @@ export interface LocalSlotLike {
   slot: number;
   empty: boolean;
   playerName?: string;
+  /** A save is there and will not open (storage.ts unopenedSave). */
+  wontOpen?: boolean;
 }
 
 /**
@@ -161,6 +170,8 @@ export type SaveCardKind =
   | "online"
   /** Empty here AND online (or device-only mode): "Start career". */
   | "empty"
+  /** A save is there (here or online) and will not open: never "empty". */
+  | "wont-open"
   /** Empty here; online not known yet, or the check failed. */
   | "unknown";
 
@@ -181,6 +192,9 @@ export function mergeSaveCards<L extends LocalSlotLike>(
   return local.map((l): SaveCard<L> => {
     const o = byslot.get(l.slot);
     const liveOnline = o && o.live ? o : undefined;
+    // The copy here will not open. A good one online: "Open" brings that one down.
+    if (l.wontOpen) return { slot: l.slot, kind: liveOnline ? "online" : "wont-open", local: l, online: liveOnline };
+    if (l.empty && o?.wontOpen) return { slot: l.slot, kind: "wont-open", local: l, online: o };
     if (!l.empty) {
       const differs = !!liveOnline && !!liveOnline.playerName && !!l.playerName && liveOnline.playerName !== l.playerName;
       return { slot: l.slot, kind: "here", local: l, online: liveOnline, ...(differs ? { onlineDiffers: true } : {}) };
@@ -201,6 +215,7 @@ export function mergeSaveCards<L extends LocalSlotLike>(
 export function startCareerAllowed(card: Pick<SaveCard, "kind">): { ok: boolean; why?: string } {
   if (card.kind === "empty" || card.kind === "unknown") return { ok: true };
   if (card.kind === "online") return { ok: false, why: "This slot has a career on another device. Open it, or choose an empty slot." };
+  if (card.kind === "wont-open") return { ok: false, why: "This slot holds a save that won't open. Choose an empty slot." };
   return { ok: false, why: "This slot already has a career. Delete it first, or choose an empty slot." };
 }
 

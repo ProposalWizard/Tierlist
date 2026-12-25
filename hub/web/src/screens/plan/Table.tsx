@@ -15,7 +15,7 @@ import css from "./plan.module.css";
 export interface ListProps {
   /** In order. */ rows: readonly Row[]; /** The same rows in groups, when a grouping is on. */ groups: readonly Part[] | null;
   edits: Edits; details: (v: VideoCard) => void;
-  /** Older ones folded away under the last row. */ folded: number; onUnfold: () => void;
+  /** Older ones folded away under the last row, or how many of them were asked for and can fold away again. */ folded: number; unfolded: number; onFold: (open: boolean) => void;
   /** How many rows to draw at first, and where to say how many are drawn now: Back brings the same number back. */ first: number; onDrawn: (n: number) => void;
   /** What a title typed in the last row takes with it from the filters, and whether a video shows in this list. */ start: Start; shows: (v: VideoCard) => boolean;
   /** The one that just moved to another place in the list. */ moved: string | null;
@@ -39,10 +39,13 @@ function useRoom(box: RefObject<HTMLElement | null>): number {
   return room;
 }
 
+/** "Show 41 older" under the last row, and the way back. */
+export const Older = ({ folded, unfolded, onFold }: Pick<ListProps, "folded" | "unfolded" | "onFold">) => (folded > 0 ? <Button text small onClick={() => onFold(true)}>Show {folded} older</Button> : unfolded > 0 ? <Button text small onClick={() => onFold(false)}>Hide the older ones</Button> : null);
+
 /* ------------------------------------------------ the table */
 const HEADS: { by: SortBy; name: string; room: number }[] = [{ by: "title", name: "Video", room: 0 }, { by: "stage", name: "Stage", room: 0 }, { by: "who", name: "Responsible", room: 0 }, { by: "kind", name: "Format", room: 1 }, { by: "hook", name: "Hook", room: 2 }, { by: "date", name: "Date", room: 0 }];
 
-export function PlanTable({ rows, groups, edits, details, folded, onUnfold, first, onDrawn, start, shows, moved, sort, onSort, group, onGroup, ticked, onTicked, onHold }: ListProps & {
+export function PlanTable({ rows, groups, edits, details, folded, unfolded, onFold, first, onDrawn, start, shows, moved, sort, onSort, group, onGroup, ticked, onTicked, onHold }: ListProps & {
   sort: string; onSort: (s: string) => void; group: string; onGroup: (g: string) => void; ticked: ReadonlySet<string>; onTicked: (s: ReadonlySet<string>) => void;
   /** True while a day window is open: the rows must not move under it. */ onHold: (on: boolean) => void;
 }) {
@@ -71,7 +74,7 @@ export function PlanTable({ rows, groups, edits, details, folded, onUnfold, firs
           )}
         </thead>
         {groups ? cut(groups, n).map((g) => <tbody key={g.key || "none"}><tr className={css.group}><th colSpan={wide} scope="rowgroup"><GroupName by={group} part={groups.find((x) => x.key === g.key)!} /></th></tr>{g.rows.map(line)}</tbody>) : <tbody>{rows.slice(0, n).map(line)}</tbody>}
-        {(n < rows.length || folded > 0) && <tbody>{n < rows.length ? <tr ref={end} key={n} className={css.rest}><td colSpan={wide} /></tr> : <tr className={css.rest}><td colSpan={wide}><Button text small onClick={onUnfold}>Show {folded} older</Button></td></tr>}</tbody>}
+        {(n < rows.length || folded + unfolded > 0) && <tbody>{n < rows.length ? <tr ref={end} key={n} className={css.rest}><td colSpan={wide} /></tr> : <tr className={css.rest}><td colSpan={wide}><Older {...{ folded, unfolded, onFold }} /></td></tr>}</tbody>}
         {may.edit && !away && <tfoot><tr><td colSpan={wide}><QuickAdd start={start} shows={shows} /></td></tr></tfoot>}
       </table>
     </div>
@@ -122,7 +125,7 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
       <td>{edit ? <span className={css.dotted}><Dot stage={v.stage} /><StagePick quiet aria-label={`Stage of ${v.code}`} value={v.stage} onValue={(stage) => stage && edits.set(v, { stage })} /></span> : <StageMark stage={v.stage} />}</td>
       <td>{edit ? <span className={css.dotted}>{v.who && <Who id={v.who} bare />}<PersonPick quiet aria-label={`Responsible for ${v.code}`} value={v.who} onValue={(who) => edits.set(v, { who })} /></span> : <Who id={v.who} />}</td>
       {room > 0 && <td><span className={css.dotted}><KindMark kind={v.kind} /></span></td>}
-      {room > 1 && <td>{edit ? <ChoicePick list="hook" quiet aria-label={`Hook of ${v.code}`} value={v.hook} onValue={(hook) => edits.set(v, { hook })} /> : v.hook ?? <span className="dim">No hook</span>}</td>}
+      {room > 1 && <td className={cx(edit && css.hook)}>{edit ? <ChoicePick list="hook" quiet aria-label={`Hook of ${v.code}`} value={v.hook} onValue={(hook) => edits.set(v, { hook })} /> : v.hook ?? <span className="dim">No hook</span>}</td>}
       <td><WhenOf r={r} edits={edits} onOpen={onHold} /></td>
       {edit && <td><Menu end items={menuFor(v, handle, edits, details)} button={(p) => <IconButton small icon={Ellipsis} label={`More for ${v.code}`} {...p} />} /></td>}
     </tr>
@@ -130,13 +133,13 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
 });
 
 /* ------------------------------------------------ the same list on a phone */
-export function PlanCards({ rows, groups, edits, details, folded, onUnfold, first, onDrawn, start, shows, moved, group }: ListProps & { group: string }) {
+export function PlanCards({ rows, groups, edits, details, folded, unfolded, onFold, first, onDrawn, start, shows, moved, group }: ListProps & { group: string }) {
   const { may } = useSpace(), [n, end] = useDraw(first, onDrawn), away = !!rows[0]?.v.archivedAt;
   const line = (r: Row) => <CardRow key={r.v.id} r={r} edit={may.edit} edits={edits} details={details} moved={moved === r.v.id} />;
   return (
     <>
       {groups ? cut(groups, n).map((g) => <section key={g.key || "none"} aria-label={g.name}><h2 className={css.ghead}><GroupName by={group} part={groups.find((x) => x.key === g.key)!} /></h2><ul className={css.cards}>{g.rows.map(line)}</ul></section>) : <ul className={css.cards} aria-label="Videos">{rows.slice(0, n).map(line)}</ul>}
-      {n < rows.length ? <div ref={end} key={n} className={css.rest} /> : folded > 0 && <Button text onClick={onUnfold}>Show {folded} older</Button>}
+      {n < rows.length ? <div ref={end} key={n} className={css.rest} /> : <Older {...{ folded, unfolded, onFold }} />}
       {may.edit && !away && <QuickAdd start={start} shows={shows} />}
     </>
   );

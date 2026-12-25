@@ -1,6 +1,6 @@
 /** The Review part of a video: watch a version, leave notes on moments, approve it. */
 import { Upload as UploadIcon } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useSearchParams } from "wouter";
 import type { Ink } from "../../../../shared/notes";
@@ -25,16 +25,21 @@ const PHONE = matchMedia("(max-width: 860px)");
 const usePhone = () => { const [p, setP] = useState(PHONE.matches); useEffect(() => { const f = () => setP(PHONE.matches); PHONE.addEventListener("change", f); return () => PHONE.removeEventListener("change", f); }, []); return p; };
 
 export default function Review({ data }: VideoPart) {
-  const { video, versions } = data, { may } = useSpace(), [files, setFiles] = useState<File[] | null>(null), over = useDrop(may.edit && !files ? setFiles : null), coming = useUploads().find((u) => u.videoId === video.id);
+  const { video, versions } = data, { may } = useSpace(), [files, setFiles] = useState<File[] | null>(null), over = useDrop(may.edit && !files ? setFiles : null);
   const pick = () => void pickFiles().then((f) => { if (f.length) setFiles(f); });
   return (
     <>
-      {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : coming ? <div className={css.empty}><p>{coming.state === "failed" ? "The upload stopped. Press Try again in the corner." : `Uploading ${coming.name}. You can leave this page.`}</p><Meter at={coming.bytes ? coming.sent / coming.bytes : 0} label="Upload" /></div>
-        : <div className={css.empty}><Empty action={may.edit && <Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button>}>{may.edit ? "Or drop it anywhere on this page." : "Nothing has been uploaded yet."}</Empty></div>}
+      {versions.length ? <Screening key={video.id} data={data} onUpload={pick} /> : <Nothing videoId={video.id}><Empty action={may.edit && <><Button go icon={UploadIcon} onClick={pick}>{video.kind === "static" ? "Upload the picture" : "Upload the video"}</Button><p className={css.dropit}>Or drop it anywhere on this page.</p></>}>Nothing has been uploaded yet.</Empty></Nothing>}
       {over && <div className={css.drop}><p>Drop it to upload{versions.length ? ` version ${versions[0]!.n + 1}` : ""}</p></div>}
       {files && <Suspense><Upload files={files} video={{ id: video.id, code: video.code, title: video.title }} onClose={() => setFiles(null)} /></Suspense>}
     </>
   );
+}
+
+/** No file yet. While the first one is on its way, that. */
+function Nothing({ videoId, children }: { videoId: string; children: ReactNode }) {
+  const u = useUploads().find((x) => x.videoId === videoId); if (!u) return <div className={css.empty}>{children}</div>;
+  return <div className={css.empty}><p>{u.state === "failed" ? "The upload stopped. Press Try again in the corner." : `Uploading ${u.name}. You can leave this page.`}</p><Meter at={u.bytes ? u.sent / u.bytes : 0} label="Upload" /></div>;
 }
 
 function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () => void }) {
