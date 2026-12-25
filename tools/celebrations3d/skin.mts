@@ -4,8 +4,8 @@
  *   npx tsx tools/celebrations3d/skin.mts out.json [body.glb ...]     (default: the six player heads)
  *
  * For each body, exactly as the game builds it (people3d.ts: its hip joints fitted, three3d/hipFit.ts):
- * every bone's place at rest, and skin points per bone (place and facing, measured from that bone, the body
- * standing at rest).
+ * every bone's place at rest, and every skin point of the standing body (place, facing) with the bones it
+ * hangs on and how much on each, so a bent knee is as thick here as it is in the game.
  * The performances are solved on these bones, stood on the grass with this skin, and checked for one body
  * part inside another with it (RUL-3D-005).
  */
@@ -32,22 +32,22 @@ for (const f of files) {
   nb.root.updateMatrixWorld(true);
   const geo = nb.body.geometry, pos = geo.getAttribute("position"), nor = geo.getAttribute("normal"), si = geo.getAttribute("skinIndex"), sw = geo.getAttribute("skinWeight");
   const names = nb.body.skeleton.bones.map((b) => b.name);
-  const bones: Record<string, { p: number[]; q: number[]; pts: number[][] }> = {};
+  const bones: Record<string, { p: number[]; q: number[] }> = {};
+  const skin: number[][] = [];
   for (const [n, b] of Object.entries(nb.bones)) {
     const p = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld), q = b.getWorldQuaternion(new THREE.Quaternion());
-    bones[n] = { p: p.toArray().map((v) => +v.toFixed(5)), q: q.toArray().map((v) => +v.toFixed(6)), pts: [] };
+    bones[n] = { p: p.toArray().map((v) => +v.toFixed(5)), q: q.toArray().map((v) => +v.toFixed(6)) };
   }
   const v = new THREE.Vector3(), n3 = new THREE.Vector3(), NM = new THREE.Matrix3().getNormalMatrix(nb.body.matrixWorld);
   for (let i = 0; i < pos.count; i++) {
-    let best = 0, bw = -1;
-    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
     v.fromBufferAttribute(pos as THREE.BufferAttribute, i); nb.body.applyBoneTransform(i, v); v.applyMatrix4(nb.body.matrixWorld);
-    const b = bones[names[best]];
     n3.fromBufferAttribute(nor as THREE.BufferAttribute, i).applyMatrix3(NM).normalize();
-    b.pts.push([+(v.x - b.p[0]).toFixed(4), +(v.y - b.p[1]).toFixed(4), +(v.z - b.p[2]).toFixed(4), +n3.x.toFixed(2), +n3.y.toFixed(2), +n3.z.toFixed(2)]);
+    const row = [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4), +n3.x.toFixed(2), +n3.y.toFixed(2), +n3.z.toFixed(2)];
+    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > 0.004) row.push(si.getComponent(i, k), +w.toFixed(3)); }
+    skin.push(row);
   }
   const meta = nb.meta as { hands?: unknown; kit?: unknown; face?: unknown };
-  res[f.split("/").pop()!.replace(".glb", "")] = { bones, hands: meta.hands, kit: meta.kit, face: meta.face, fit: report };
+  res[f.split("/").pop()!.replace(".glb", "")] = { bones, names, skin, hands: meta.hands, kit: meta.kit, face: meta.face, fit: report };
   console.log(f, "points", pos.count, "hips", JSON.stringify(report));
 }
 writeFileSync(out, JSON.stringify(res));

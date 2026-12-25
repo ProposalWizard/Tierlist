@@ -17,31 +17,27 @@ SUN = unit(np.array([0.55, 0.8, 0.35]))
 def paint(body, which, kit):
     """A colour for every skin point, by where it is on the standing body."""
     k0 = body.skin[which]["kit"]
-    B = body.skin[which]["bones"]
-    from rig import NAMES
-    cols = {}
+    S = body.surface(which)
+    x, y, z = S["x"].T
+    main = np.array(CANON)[S["main"]]
+    c = np.zeros((len(x), 3))
     for k in CANON:
-        p = np.array(B[NAMES["p3"][k]]["p"]) + body.points(which, k)[:, :3]
-        y = p[:, 1]
-        c = np.zeros((len(p), 3))
-        if k == "head" or k == "neck":
-            c[:] = kit["skin"]
-            c[(y > 1.735) | ((p[:, 2] < 0.02) & (y > 1.60))] = kit["hair"]
-            c[y < k0["collarY"] - 0.005] = kit["shirt"]
+        m = main == k
+        yy = y[m, None]
+        if k in ("head", "neck"):
+            v = np.tile(np.array(kit["skin"], float), (m.sum(), 1))
+            v[(y[m] > 1.735) | ((z[m] < 0.02) & (y[m] > 1.60))] = kit["hair"]
+            v[y[m] < k0["collarY"] - 0.005] = kit["shirt"]
         elif k[:-1] in ("fore", "hand"):
-            c[:] = kit["skin"]
+            v = np.array(kit["skin"], float)
         elif k[:-1] == "arm":
-            al = np.abs(p[:, 0]) + 0
-            lo = B[NAMES["p3"][k]]["p"][1] - 0.243 * k0["sleeveT"]
-            c[:] = np.where((y > lo)[:, None], kit["shirt"], kit["skin"])
-        elif k[:-1] in ("foot", "toe"):
-            c[:] = np.where((y < k0["bootY"])[:, None], kit["boots"], kit["socks"])
-        elif k[:-1] == "shin":
-            c[:] = np.where((y < k0["bootY"])[:, None], kit["boots"], np.where((y < k0["sockY"])[:, None], kit["socks"], kit["skin"]))
+            v = np.where(yy > S["rest"][k][1] - 0.243 * k0["sleeveT"], kit["shirt"], kit["skin"])
+        elif k[:-1] in ("foot", "toe", "shin"):
+            v = np.where(yy < k0["bootY"], kit["boots"], np.where(yy < k0["sockY"], kit["socks"], kit["skin"]))
         else:
-            c[:] = np.where((y > k0["hemY"])[:, None], kit["shirt"], np.where((y > k0["shortsLoY"])[:, None], kit["shorts"], kit["skin"]))
-        cols[k] = c
-    return cols
+            v = np.where(yy > k0["hemY"], kit["shirt"], np.where(yy > k0["shortsLoY"], kit["shorts"], kit["skin"]))
+        c[m] = v
+    return c
 
 
 SIZE = {"fore": 0.026, "hand": 0.017, "head": 0.016, "neck": 0.018, "arm": 0.021, "thigh": 0.020, "shin": 0.020, "foot": 0.018, "toe": 0.016}
@@ -52,19 +48,16 @@ class Man:
         self.t, self.which, self.name = take, which, name
         self.kit = {**KIT, **(kit or {})}
         self.cols = paint(take.b, which, self.kit)
-        self.D, self.P = take.on(which)
+        self.on = take.on(which)
+        S = take.b.surface(which)
+        self.rad = np.array([SIZE.get(k[:-1] if k[-1] in "LR" else k, 0.028) for k in CANON])[S["main"]]
 
     def points(self, i):
         i = min(max(i, 0), self.t.n - 1)
-        pos, nor, col, rad = [], [], [], []
-        for k in CANON:
-            s = self.t.b.points(self.which, k)
-            q = self.D[k][i]
-            pos.append(self.P[k][i] + qr(q, s[:, :3]))
-            nor.append(qr(q, s[:, 3:]))
-            col.append(self.cols[k])
-            rad.append(np.full(len(s), SIZE.get(k.rstrip("LR") if k[-1] in "LR" else k, 0.028)))
-        return np.concatenate(pos), np.concatenate(nor), np.concatenate(col), np.concatenate(rad)
+        S, D = self.t.b.surface(self.which), self.on[0]
+        pos = self.t.skin(self.which, frames=[i], on=self.on)[0]
+        q = np.stack([D[k][i] for k in CANON])[S["main"]]
+        return pos, qr(q, S["n"]), self.cols, self.rad
 
 
 def view(cam, w, h):

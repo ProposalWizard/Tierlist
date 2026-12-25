@@ -327,6 +327,130 @@ class Take:
         hinge = np.cross(fr, t)
         self.put("shin" + s, limb(O["foot" + s], [0, 0, 1], h, np.cross(h, unit(hinge))), w)
 
+    def plant(self, fade=6, only=None, slow=0.5, near=0.05, heel=True):
+        """Boots that meet the grass stay where they landed. While the ball of a foot is down and nearly still it is
+        fixed to its spot, the toes flat, the heel free to rise; the leg reaches for it. -> [(side, first, last frame)]"""
+        D, P = self.fk()
+        n, b = self.n, self.b
+        flat = b.restP["toeL"][1]
+        way = soften(speed(self.h[:, [0, 2]]), 8)
+        v = np.maximum(np.linalg.norm(way, axis=-1), 0.8)
+        done = []
+        for s in "LR":
+            ball = P["toe" + s]
+            still = np.linalg.norm(speed(ball[:, [0, 2]]), axis=-1) < slow * v + 0.25
+            down = still & (ball[:, 1] < flat + near)
+            if only is not None:
+                down &= only
+            # short gaps close, short touches go
+            runs, i = [], 0
+            while i < n:
+                if down[i]:
+                    j = i
+                    while j + 1 < n and (down[j + 1] or (j + 3 < n and down[j + 2:j + 4].any())):
+                        j += 1
+                    if j - i >= 3:
+                        runs.append((i, j))
+                    i = j + 1
+                else:
+                    i += 1
+            if not runs:
+                continue
+            fD = D["foot" + s]
+            fw = qr(fD, np.array([0, 0, 1.0]))
+            yaw = np.unwrap(np.arctan2(fw[:, 0], fw[:, 2]))
+            pitch = -np.arcsin(np.clip(fw[:, 1], -1, 1))
+            ank, foot = P["foot" + s].copy(), fD.copy()
+            w = np.zeros(n)
+            want_a, want_f = ank.copy(), foot.copy()
+            for i, j in runs:
+                m = slice(i, j + 1)
+                spot = ball[m][: max(2, (j - i) // 2 + 1)].mean(0)
+                y0 = np.median(yaw[m])
+                lift = np.maximum(pitch[m], 0) if heel else np.zeros(j - i + 1)
+                lift = np.maximum.accumulate(soften(lift, 1)) if (j - i) < 40 else soften(lift, 2)
+                q = qm(qx([0, 1, 0], np.full(j - i + 1, y0)), qx([1, 0, 0], lift))
+                want_f[m] = q
+                want_a[m] = np.array([spot[0], flat, spot[2]]) - qr(q, b.O["toe" + s])
+                w[m] = 1
+                done.append((s, i, j))
+            # what the plant changed fades out either side, so nothing jumps
+            da, df = want_a - ank, qlog(qm(want_f, qi(foot)))
+            oa, of, tot = np.zeros((n, 3)), np.zeros((n, 3)), np.zeros(n)
+            for i, j in runs:
+                t = np.arange(n)
+                k = np.where(t < i, ramp(t, i - fade, i), np.where(t > j, 1 - ramp(t, j, j + fade), 1.0))
+                hold = np.clip(t, i, j)
+                oa += k[:, None] * da[hold]
+                of += k[:, None] * df[hold]
+                tot += k
+            c = np.maximum(tot, 1)[:, None]
+            self.leg(s, ank + oa / c, qm(qexp(of / c), foot))
+            # the toes lie flat while the heel comes up
+            D2, _ = self.fk()
+            lev = qx([0, 1, 0], yaw)
+            tw = np.zeros(n)
+            for i, j in runs:
+                t = np.arange(n)
+                tw = np.maximum(tw, np.where(t < i, ramp(t, i - 3, i), np.where(t > j, 1 - ramp(t, j, j + 4), 1.0)))
+            for i, j in runs:
+                lev[i:j + 1] = qx([0, 1, 0], np.full(j - i + 1, np.median(yaw[i:j + 1])))
+            r = qm(qi(D2["foot" + s]), lev)
+            self.r["toe" + s] = mix(self.r["toe" + s], r, tw)
+        return done
+
+    def weight(self, dh=0.0, tilt=None, only=None):
+        """Shift his weight: hips moved by dh (scene, (n, 3)) and turned by `tilt` (his own frame), boots staying put."""
+        D, P = self.fk()
+        ank = {s: P["foot" + s] for s in "LR"}
+        foot = {s: D["foot" + s] for s in "LR"}
+        front = {s: qr(D["thigh" + s], np.array([0, 0, 1.0])) for s in "LR"}
+        self.h = self.h + dh
+        if tilt is not None:
+            self.r["hips"] = qm(self.r["hips"], tilt)
+        for s in "LR":
+            self.leg(s, ank[s], foot[s], front[s])
+        return self
+
+    def bend(self, pitch=0.0, yaw=0.0, roll=0.0, head=0.0):
+        """Lay an extra bend over the back (degrees, shared by its three joints) and `head` over the neck and head."""
+        for i, f in zip((1, 2, 3), (0.3, 0.35, 0.35)):
+            k = f"spine{i}"
+            self.r[k] = qm(self.r[k], turn(np.asarray(pitch) * f, np.asarray(yaw) * f, np.asarray(roll) * f))
+        if np.ndim(head) or head:
+            for k, f in (("neck", 0.4), ("head", 0.6)):
+                self.r[k] = qm(self.r[k], turn(np.asarray(head) * f, 0, 0))
+        return self
+
+    def face(self, target, w=1.0, most=70.0, share=0.45):
+        """Turn the head (and a little of the neck) to look at a place (scene, (3,) or (n, 3)), by share w."""
+        D, P = self.fk()
+        eyes = P["head"] + qr(D["head"], np.array([0, 0.08, 0.08]))
+        v = unit(np.broadcast_to(np.asarray(target, float), eyes.shape) - eyes)
+        C = D["spine3"]
+        l = qr(qi(C), v)
+        yaw = np.arctan2(l[:, 0], l[:, 2]) / RAD
+        pitch = -np.arcsin(np.clip(l[:, 1], -1, 1)) / RAD
+        yaw, pitch = np.clip(yaw, -most, most), np.clip(pitch, -45, 45)
+        want = {"neck": turn(pitch * share, yaw * share, 0), "head": turn(pitch * (1 - share), yaw * (1 - share), 0)}
+        for k, q in want.items():
+            self.r[k] = mix(self.r[k], q, np.broadcast_to(np.asarray(w, float), (self.n,)))
+        return self
+
+    def clear(self, which="toon-p1", floor=0.0, only=None):
+        """No boot under the grass: the ankle comes up by whatever is below `floor`."""
+        on = self.on(which)
+        for s in "LR":
+            lo = self.low(["foot" + s, "toe" + s], which, on=on)
+            up = np.maximum(floor - lo, 0)
+            if only is not None:
+                up = up * only
+            if up.max() < 1e-4:
+                continue
+            up = np.maximum(up, soften(up, 3))
+            D, P = self.fk()
+            self.leg(s, P["foot" + s] + np.stack([0 * up, up, 0 * up], -1), D["foot" + s])
+
     # ── arms ──
     def arm(self, s, out, up, swivel=0.0, bend=0.0, palm=None, twist=0.0, wrist=0.0, side=0.0, w=1.0, world_dir=None, carry=0.35):
         """The arm from the chest: `out` 0 = straight out to his side, 90 = straight in front, -40 = behind;
@@ -374,6 +498,40 @@ class Take:
         hD = qm(qx(W, tw), FD)
         hD = qm(hD, qm(qx(H["side"], -A(wrist)), qx(H["palm"], A(side) * sg)))
         self.put("hand" + s, hD, w)
+
+    def reach(self, s, wrist, pole, palm=None, along=None, w=1.0, soft=0.985):
+        """The wrist at `wrist` (scene, (n, 3)), the elbow bending towards `pole` (a direction in the scene).
+        along / palm: the way the fingers lie and the palm faces (scene). What it cannot reach it leaves short."""
+        b, n = self.b, self.n
+        D, P = self.fk()
+        H = P["arm" + s]
+        L1, L2 = b.L["fore" + s], b.L["hand" + s]
+        v = np.asarray(wrist, float) - H
+        d = np.clip(np.linalg.norm(v, axis=-1, keepdims=True), 0.32 * (L1 + L2), soft * (L1 + L2))
+        u = unit(v)
+        a = np.clip((L1**2 + d**2 - L2**2) / (2 * L1 * d), -1, 1)
+        f = np.broadcast_to(np.asarray(pole, float), u.shape)
+        f = unit(f - u * np.sum(f * u, -1, keepdims=True))
+        K = u * L1 * a + f * L1 * np.sqrt(1 - a * a)
+        au, fu = unit(K), unit(u * d - K)
+        e0 = unit(f - au * np.sum(f * au, -1, keepdims=True))
+        fe = np.cross(np.cross(au, e0), fu)
+        self.put("arm" + s, limb(b.O["fore" + s], [0, 0, -1], au, e0), w)
+        FD = limb(b.O["hand" + s], [0, 0, -1], fu, fe)
+        R = b.hand[s]
+        if palm is None:
+            self.put("fore" + s, FD, w)
+            return
+        al = np.broadcast_to(np.asarray(along, float), fu.shape) if along is not None else fu
+        pa = np.broadcast_to(np.asarray(palm, float), fu.shape)
+        HD = limb(R["along"], R["palm"], al, pa)
+        # the forearm turns with the hand as far as it can (a wrist only bends)
+        pa0, pa1 = qr(FD, R["palm"]), qr(HD, R["palm"])
+        x, y = unit(pa0 - fu * np.sum(pa0 * fu, -1, keepdims=True)), unit(pa1 - fu * np.sum(pa1 * fu, -1, keepdims=True))
+        tw = np.unwrap(np.arctan2(np.sum(np.cross(x, y) * fu, -1), np.sum(x * y, -1)))
+        tw = np.clip(tw - 2 * np.pi * np.round(np.median(tw) / (2 * np.pi)), -95 * RAD, 95 * RAD)
+        self.put("fore" + s, qm(qx(fu, tw * 0.6), FD), w)
+        self.put("hand" + s, HD, w)
 
     def swing(self, s, dir_world, w=1.0):
         """Only the upper arm's direction in the scene, everything below it riding along."""
@@ -440,36 +598,132 @@ class Take:
                 D[k] = qm(D["thigh" + k[-1] + "+"], self.r[k])
         return {k: v for k, v in D.items() if not k.endswith("+")}, P
 
-    def skin(self, which="toon-p1", parts=None, every=1):
-        """Where one real head's skin is: {bone: (n, m, 3)}."""
-        D, P = self.on(which)
-        out = {}
-        for k in parts or CANON:
-            s = self.b.points(which, k)[::every, :3]
-            out[k] = P[k][:, None] + qr(D[k][:, None], np.broadcast_to(s, (self.n,) + s.shape))
+    def skin(self, which="toon-p1", parts=None, frames=None, on=None):
+        """Where one real head's skin is, as the game bends it (every point hangs on up to four bones):
+        (frames, points, 3). parts: only the points that hang mostly on these bones. on: a self.on(which) to reuse."""
+        D, P = on or self.on(which)
+        S = self.b.surface(which)
+        pick = np.arange(len(S["x"])) if parts is None else np.flatnonzero(np.isin(S["main"], [CANON.index(k) for k in parts]))
+        fr = np.arange(self.n) if frames is None else np.asarray(frames)
+        at = np.full(len(S["x"]), -1)
+        at[pick] = np.arange(len(pick))
+        out = np.zeros((len(fr), len(pick), 3))
+        for k in CANON:
+            i, w = S["on"][k]
+            m = at[i] >= 0
+            if not m.any():
+                continue
+            i, w = i[m], w[m]
+            out[:, at[i]] += w[None, :, None] * (P[k][fr][:, None] + qr(D[k][fr][:, None], np.broadcast_to(S["x"][i] - S["rest"][k], (len(fr), len(i), 3))))
         return out
 
-    def low(self, parts, which="toon-p1", every=1):
+    def mark(self, rest, parts, which="toon-p1"):
+        """A spot on his skin (given as a place on the standing body), through the whole take -> place, facing (n, 3)."""
+        S = self.b.surface(which)
+        ok = np.isin(S["main"], [CANON.index(k) for k in parts])
+        d = ((S["x"] - np.asarray(rest)) ** 2).sum(1) + np.where(ok, 0, 9)
+        near = np.argsort(d)[:14]
+        on = self.on(which)
+        pos = np.zeros((self.n, 3))
+        nor = np.zeros((self.n, 3))
+        for i in near:
+            for k in CANON:
+                j, w = S["on"][k]
+                a = np.flatnonzero(j == i)
+                if len(a):
+                    pos += w[a[0]] / len(near) * (on[1][k] + qr(on[0][k], np.broadcast_to(S["x"][i] - S["rest"][k], (self.n, 3))))
+            nor += qr(on[0][CANON[S["main"][i]]], np.broadcast_to(S["n"][i], (self.n, 3)))
+        return pos, unit(nor)
+
+    def hold(self, s, spot, nor, along, pole, w=1.0, gap=0.024, palm=0.088, press=None):
+        """The palm on a spot of somebody's skin: fingers `along` (scene), the elbow towards `pole`. gap: palm to skin."""
+        al = np.broadcast_to(np.asarray(along, float), spot.shape)
+        al = unit(al - nor * np.sum(al * nor, -1, keepdims=True))
+        g = gap if press is None else gap + np.asarray(press)[:, None]
+        self.reach(s, spot + nor * g - al * palm, pole, palm=-nor, along=al, w=w)
+
+    def low(self, parts, which="toon-p1", frames=None, on=None):
         """The lowest skin of these parts, per frame (m over the grass)."""
-        return np.min([v[..., 1].min(1) for v in self.skin(which, parts, every).values()], 0)
+        return self.skin(which, parts, frames, on)[..., 1].min(1)
 
 
-def _points(self, which, k):
-    """Skin points of one body on one bone, the fingers counted with their hand: (m, 6) place and facing."""
-    cache = self.__dict__.setdefault("_pts", {})
-    if (which, k) not in cache:
-        B = self.skin[which]["bones"]
-        n = NAMES["p3"][k]
-        own = np.array(B[n]["p"])
-        rows = [np.array(B[n]["pts"], float).reshape(-1, 6)]
-        if k.startswith("hand"):
-            for m, d in B.items():
-                if m.startswith(n) and m != n and d["pts"]:
-                    q = np.array(d["pts"], float).reshape(-1, 6)
-                    q[:, :3] += np.array(d["p"]) - own
-                    rows.append(q)
-        cache[(which, k)] = np.concatenate(rows)
-    return cache[(which, k)]
+def _surface(self, which):
+    """One body's skin at rest: places x, facings n, the bone each point hangs on most (main, an index into CANON),
+    each bone's points and shares (on), and the bones' rest places. Fingers count with their hand."""
+    cache = self.__dict__.setdefault("_surf", {})
+    if which not in cache:
+        d = self.skin[which]
+        n2c = {n: k for k, n in NAMES["p3"].items()}
+        def canon(n):
+            if n in n2c:
+                return n2c[n]
+            for s, w in (("L", "Left"), ("R", "Right")):
+                if n.startswith(w + "Hand"):
+                    return "hand" + s
+                if n.startswith(w + "Toe"):
+                    return "toe" + s
+            return "head"
+        bone = [CANON.index(canon(n)) for n in d["names"]]
+        rows = d["skin"]
+        x = np.array([r[:3] for r in rows])
+        nn = np.array([r[3:6] for r in rows])
+        W = np.zeros((len(rows), len(CANON)))
+        for i, r in enumerate(rows):
+            for j in range(6, len(r), 2):
+                W[i, bone[int(r[j])]] += r[j + 1]
+        W /= W.sum(1, keepdims=True)
+        rest = {k: np.array(d["bones"][NAMES["p3"][k]]["p"]) for k in CANON}
+        on = {k: (np.flatnonzero(W[:, c] > 0), W[W[:, c] > 0, c]) for c, k in enumerate(CANON)}
+        cache[which] = dict(x=x, n=nn, main=W.argmax(1), on=on, rest=rest)
+    return cache[which]
 
 
-Body.points = _points
+Body.surface = _surface
+
+
+def inside(pts, skin, nor, reach=0.09, cell=0.05):
+    """How deep each point is inside a skin (m, 0 = outside): against the nearest skin point's own facing.
+    pts (m, 3); skin, nor (k, 3). Quick, for one pair of men at one moment."""
+    pts, skin = np.asarray(pts), np.asarray(skin)
+    lo, hi = pts.min(0) - reach, pts.max(0) + reach
+    near = np.all((skin > lo) & (skin < hi), 1)
+    skin, nor = skin[near], nor[near]
+    out = np.zeros(len(pts))
+    if not len(skin):
+        return out
+    sel = np.flatnonzero(np.all((pts > skin.min(0) - 0.001) & (pts < skin.max(0) + 0.001), 1))
+    for a in range(0, len(sel), 400):
+        i = sel[a:a + 400]
+        d2 = ((pts[i][:, None] - skin[None]) ** 2).sum(-1)
+        j = np.argpartition(d2, 6, 1)[:, :6]
+        v = pts[i][:, None] - skin[j]
+        dd = -(v * nor[j]).sum(-1)
+        ok = (dd > 0).mean(1) > 0.8
+        dist = np.sqrt(np.take_along_axis(d2, j, 1).min(1))
+        out[i] = np.where(ok & (dist < reach), np.minimum(dist, np.abs(dd).min(1) + 0.02), 0)
+    return out
+
+
+def touch(men, frames, which=None, every=2):
+    """The deepest any two of these takes are inside each other -> [(mm, frame, who, whose part, whom, part)], deepest first."""
+    which = which or ["toon-p1"] * len(men)
+    ons = [m.on(w) for m, w in zip(men, which)]
+    res = []
+    for f in frames:
+        S = []
+        for m, w, on in zip(men, which, ons):
+            sf = m.b.surface(w)
+            q = np.stack([on[0][k][f] for k in CANON])[sf["main"]]
+            S.append((m.skin(w, frames=[f], on=on)[0], qr(q, sf["n"]), sf["main"]))
+        for a in range(len(men)):
+            for b in range(len(men)):
+                if a == b:
+                    continue
+                if np.linalg.norm(men[a].h[f] - men[b].h[f]) > 2.2:
+                    continue
+                d = inside(S[a][0][::every], S[b][0], S[b][1])
+                if d.max() > 0.004:
+                    i = int(d.argmax())
+                    j = int(((S[b][0] - S[a][0][::every][i]) ** 2).sum(1).argmin())
+                    res.append((round(float(d.max()) * 1000), f, a, CANON[S[a][2][::every][i]], b, CANON[S[b][2][j]]))
+    return sorted(res, reverse=True)
