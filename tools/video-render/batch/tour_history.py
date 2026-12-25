@@ -31,7 +31,7 @@ def src(p,y):
     return os.path.basename(f)[:-4],dict(src=f'{W}/{f}')
 FORCE={'Dragan Džajić','Hakan Yakin'} # poor UEFA picture
 def build(k,out):
-    R=S[k];y=int(k[2:]);days=sorted({e[0] for r in R for e in r['ev']});nd=len(days);per=min(1.5,max(.75,8.5/nd));m=len(R);pl=[]
+    R=S[k];y=int(k[2:]);days=sorted({e[0] for r in R for e in r['ev']});nd=len(days);per=1.3 if k=='EU1976' else min(1.5,max(.75,8.5/nd));m=len(R);pl=[]
     for r in R:
         f=flag(r['team'],y);pl.append(dict(name=NAME.get(r['p'],r['p']).upper(),color=COL[f],badge=f'{W}/fl/{f}.png',face=f'{W}/face/{src(r["p"],y)[0]}.png'));assert os.path.exists(pl[-1]['face']) and os.path.exists(pl[-1]['badge']),pl[-1]
         assert sum(g for _,g in r['ev'])==r['goals']
