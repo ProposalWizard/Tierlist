@@ -63,7 +63,9 @@ for (const [w, h] of SIZES) {
     };
     try {
       await page.evaluate((q) => { window.__talk3dReady = false; window.__talkTest.open(q.arc, q.beat); }, p);
-      await page.waitForFunction(() => window.__talk3dReady && ["line", "answers"].includes(document.querySelector("[data-talkui]")?.dataset.phase), null, { timeout: 45000 });
+      // (a beat can open with a cut scene: skip it)
+      await page.waitForFunction(() => { const b = [...document.querySelectorAll("button")].find((x) => /^Skip/.test(x.textContent ?? "")); if (b) { b.click(); return false; } return true; }, null, { timeout: 45000, polling: 500 });
+      await page.waitForFunction(() => { [...document.querySelectorAll("button")].find((x) => /^Skip/.test(x.textContent ?? ""))?.click(); return window.__talk3dReady && ["line", "answers"].includes(document.querySelector("[data-talkui]")?.dataset.phase); }, null, { timeout: 60000, polling: 500 });
       const on = (secs) => page.evaluate((s) => new Promise((done) => { window.__talkSkip(s); requestAnimationFrame(() => requestAnimationFrame(done)); }), secs);
       await on(1.6); await say("line");
       for (let k = 0; k < 40; k++) {

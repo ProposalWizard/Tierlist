@@ -314,7 +314,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
         <div ref={bubble} className={`tk-bubble ${you ? "you" : ""} ${line.how ?? "say"}`} data-talk-words data-talk-bubble onClick={again}
           style={{ width: tight + 30, fontSize: fs, fontWeight: weight, "--who": colour } as CSSProperties}>
           <svg aria-hidden className="tk-edge"><path ref={shade} className="s" /><path ref={edge} className="e" /></svg>
-          <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name}</b>
+          <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name.charAt(0).toUpperCase() + line.name.slice(1)}</b>
           {wordsOf}
           {dots}{more && <i className="tk-more" aria-hidden />}
         </div>
@@ -323,7 +323,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
         <div ref={under} className={`tk-under ${line?.how ?? "say"}`} style={{ bottom: upright && stage ? Math.max(stage.h * ANSWERS_SHARE, endH) + 6 : 0 }} data-show={shown ? 1 : 0}>
           {shown && line && (
             <div className="tk-sub" data-talk-words data-talk-subtitle onClick={again} style={{ maxWidth: upright ? undefined : size.bubble + 24, fontSize: fs, fontWeight: weight, "--who": colour } as CSSProperties}>
-              {!narr && <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name}</b>}
+              {!narr && <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name.charAt(0).toUpperCase() + line.name.slice(1)}</b>}
               {wordsOf}
               {dots}
             </div>
