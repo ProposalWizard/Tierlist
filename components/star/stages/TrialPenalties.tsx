@@ -87,7 +87,9 @@ export const OUTCOME_LINE: Partial<Record<Outcome, string>> = {
   wide: "Wide.",
   over: "Over the bar.",
   post: "Off the post!",
-  short: "Not enough on it.",
+  // "short" is also a loose ball a defender gets to first, so it never blames
+  // your power (Harry's playtest, 25 Dec 2026: 100% power, "Not enough on it").
+  short: "It never got there.",
   blocked: "Into the wall.",
   tackled: "Charged down.",
   offside: "Flag up.",

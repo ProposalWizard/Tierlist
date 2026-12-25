@@ -87,7 +87,6 @@ import { refreshXpConfig } from "@/lib/star/xpStore";
 import { DEFAULT_FORMATION, formationOf, type Role } from "@/lib/star/formations";
 import { aisleFor, type StyleGroup } from "@/lib/star/lifestyleLevels";
 import { spendAction, rest, canAct, projectedEnergy, startNewWeek, trainingLeft, spendTrainingSession } from "@/lib/star/week";
-import { sleepNight } from "@/lib/star/home3d/sleep";
 import { passTime, sleepClock } from "@/lib/star/life/clock";
 import { withInvite } from "@/lib/star/life/dayPlan";
 import { applyThing } from "@/lib/star/life/houseActs";
@@ -139,9 +138,8 @@ import { DrillIntroOff, DrillTutorial, DrillHelpButton } from "@/components/star
 import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
-import BreakingNews from "@/components/star/BreakingNews";
 import ManagerChat from "@/components/star/ManagerChat";
-import { signingNews, newsForMatch, type BreakingNews as News } from "@/lib/star/breakingNews";
+import { signingNews, newsForMatch, rivalNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
 import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
 import { computeStarRating, growthMultiplier } from "@/lib/star/rating";
@@ -326,6 +324,11 @@ const OwnershipScreen = lazyScreen(() => import("@/components/star/OwnershipScre
 const VoteCeremony = lazyScreen(() => import("@/components/star/VoteCeremony"));
 const RuleBookScreen = lazyScreen(() => import("@/components/star/RuleBookScreen"));
 const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
+// What the account paid for: loaded just after the first screen (size guard).
+const PaidThings = lazyScreen(() => import("@/components/star/PaidThings"));
+// Only when a story arrives: not in the first download (size guard).
+const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"));
+const DailyGoal = lazyScreen(() => import("@/components/star/DailyGoal"), { fallback: loadingCover("training") });
 const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"), { fallback: loadingCover("garden") });
 const Home3D = lazyScreen(() => import("@/components/star/Home3D"), { fallback: loadingCover("house") });
 const Casino3D = lazyScreen(() => import("@/components/star/Casino3D"), { fallback: loadingCover("casino") });
@@ -704,7 +707,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [lockNote, setLockNote] = useState<string | null>(null);
   const showLock = useCallback((msg: string) => {
     setLockNote(msg);
-    setTimeout(() => setLockNote((n) => (n === msg ? null : n)), 2600);
+    setTimeout(() => setLockNote((n) => (n === msg ? null : n)), /gems/.test(msg) ? 5000 : 2600);
   }, []);
   // "See all achievements" on any achievement pop-up (v0.24, P2-67).
   const seeAllAchievements = useCallback(() => {
@@ -716,6 +719,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // tour), not at the first full time. The full time shows the numbers only.
   // Breaking-news pop-ups waiting for the dashboard (lib/star/breakingNews.ts).
   const [newsQueue, setNewsQueue] = useState<News[]>([]);
+  /** Today's goal, opened from Home (components/star/DailyGoal.tsx). */
+  const [dailyOpen, setDailyOpen] = useState(false);
   // One pop-up at a time on Home (lib/star/homeQueue.ts, J6 + K24): the one that is up now.
   const popTurnRef = useRef<PopTurn | null>(null);
   useEffect(() => () => { popTurnRef.current = null; }, [phase]);
@@ -847,6 +852,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * left it.
    */
   const [titleOpen, setTitleOpen] = useState(true);
+  // What the account paid for, put into the career on Home (lib/star/gemShop.ts). Never behind the opening or the main menu.
   // The Load Game list shows this device's copies. Opening it brings every
   // other slot up to the cloud's version (storage.ts syncSlotsFromCloud), then
   // this makes the list draw again (Mikey, 27 Nov 2026).
@@ -2346,6 +2352,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     next.seasonRecords = [];
     toastAchievements(newlyUnlocked);
     toastRatingChange(starsNow(from), starsNow(next));
+    // Your first Premier League season: the rival for the Golden Ball arrives (goldenRival.ts).
+    if (next.goldenRival && !from.goldenRival) { const n = rivalNews(next); if (n) pushNews(n); }
     // ── A club you just SIGNED for is not "promoted" ──
     //
     // Getting here via a forced relegation move means `from.player.club` is
@@ -2389,7 +2397,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setCareer(next);
     // The season awards were already shown, first of all (endSeason; card K3).
     continueAfterRollover(next);
-  }, [continueAfterRollover]);
+  }, [continueAfterRollover, pushNews]);
 
   const handleSeasonAwardsContinue = useCallback(() => {
     if (!career) return;
@@ -4259,7 +4267,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         seasonOver={seasonOver}
         onPlayWeek={handleYouthWeek}
         onTrain={handleTrain}
-        onRest={handleRest}
         onPromote={handleYouthPromotion}
         onLeague={() => { setActiveNav(null); setPhase("league"); }}
         onSettings={() => openSettings()}
@@ -5510,7 +5517,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           // a thing used in the house: its time on the clock, its energy/mood within the day's caps (life/houseActs.ts)
           onUse: (thing, e) => setCareer((c) => (c ? applyThing(c, thing, e).career : c)),
           // the night: the week's Rest (once a gap) and the clock to 07:00 next morning
-          onSleep: () => setCareer((c) => (c ? sleepClock(c, sleepNight(c).career) : c)),
+          onSleep: () => setCareer((c) => (c ? sleepClock(c) : c)),
           // the home gym (gym/homeGym.ts): the gym of this house's level, back to the house after
           onGym: (tier) => { setGymHome(tier); setPhase("gym-3d"); },
           // the bathroom mirror's Shave / Trim beard / Tidy hair (lib/star/barber.ts applyMirror): free, 10 minutes
@@ -5896,6 +5903,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         </div>
   );
 
+  // Today's goal, in place of Home while it is open: its film and its chance get the whole phone.
+  if (dailyOpen && phase === "dashboard") {
+    return (
+      <DailyGoal
+        dailyGoalDay={career.dailyGoalDay}
+        onClaim={(claim) => setCareer(c => (c ? claim(c) : c))}
+        onClose={() => setDailyOpen(false)}
+      />
+    );
+  }
+
   return (
     <PitchScope on={phase === "skills" && trainingTab === "training" && wearsOld("training")}>
     <DashboardShell
@@ -5944,8 +5962,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       {/* ── The pointer tutorial (PointerTour.tsx, lib/star/tours.ts): one
           tour at a time, in order, pointing at the real screen. ── */}
       {tour && (up === "help" || up === "tour") && <PointerTour forced={!!career?.unlocks?.story} key={tour.key} steps={tour.steps} skippable={tour.skippable} onDone={tour.onDone} />}
+      <PaidThings career={career} setCareer={setCareer} atHome={hydrated && !titleOpen && phase === "dashboard"} say={showLock} />
       {up === "news" && newsQueue.length > 0 && (
-        <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} onClose={() => setNewsQueue(q => q.slice(1))} />
+        <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} career={career} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}
       {up === "setpiece" && setPieceChat && (
         <ManagerChat
@@ -5999,7 +6018,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       )}
       {lockNote && (
         <div className="pointer-events-none fixed inset-x-3 bottom-[86px] z-[90] mx-auto flex max-w-sm items-center gap-2 rounded-xl bg-gray-950/95 px-3 py-2 text-[12px] font-black text-white ring-1 ring-amber-300/40 shadow-lg">
-          <span>🔒</span><span>{lockNote}</span>
+          <span>{/gems|Golden Pass/.test(lockNote) ? "💎" : "🔒"}</span><span>{lockNote}</span>
         </div>
       )}
       {up === "star" && newStar !== null && (
@@ -6111,6 +6130,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
               onOpen={openHub}
               onLeague={isOpen(career, "league") ? () => handleNavigate("league") : undefined}
               needs={needList.length > 0 ? { need: needList[0], more: needList.length - 1, onClick: needGo[needList[0].id] } : null}
+              onDaily={() => setDailyOpen(true)}
               windowLine={homeWindowLine(career)}
               busy={up !== null && up !== "energy"}
             />,

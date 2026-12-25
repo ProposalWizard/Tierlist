@@ -21,6 +21,7 @@ import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { kitsOf } from "@/lib/star/kits";
 import CareerOverview from "./CareerOverview";
 import { ShareLinkSheet, CompareFlow } from "./LegendShare";
+import LegendBoard from "./LegendBoard";
 import ClubBadge from "./ClubBadge";
 import TrophyImage from "./TrophyImage";
 import { BestGoalsSheet } from "./CareerGoalsGallery";
@@ -55,6 +56,8 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
   /** Share link open for the career being looked at; the compare screen. */
   const [linkOpen, setLinkOpen] = useState(false);
   const [comparing, setComparing] = useState<{ start?: string } | null>(null);
+  /** The leaderboard of everyone's retired careers (24 Dec 2026). */
+  const [board, setBoard] = useState(false);
   /** The career's best 10 goals, over its overview (Leo, 22 Oct 2026). */
   const [goalsOpen, setGoalsOpen] = useState(false);
   // Best goals: Leo's 24 Oct update only (lib/star/leoUpdate.ts).
@@ -76,6 +79,7 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
   if (comparing) {
     return <CompareFlow mine={entries ?? []} start={comparing.start} onClose={() => { setComparing(null); window.scrollTo({ top: 0 }); }} />;
   }
+  if (board) return <LegendBoard mine={entries ?? []} onBack={() => { setBoard(false); window.scrollTo({ top: 0 }); }} />;
   const opened = open ? entries?.find(e => e.id === open) : undefined;
   if (opened) {
     return (
@@ -116,12 +120,13 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
       onBack={onBack}
       backLabel={backLabel}
       onCompare={() => { setComparing({}); window.scrollTo({ top: 0 }); }}
+      onBoard={() => { setBoard(true); window.scrollTo({ top: 0 }); }}
     />
   );
 }
 
 /** The list itself: no storage, no network. */
-export function HallOfFameList({ entries, loading = false, note, onOpen, onBack, backLabel = "Back", onCompare }: {
+export function HallOfFameList({ entries, loading = false, note, onOpen, onBack, backLabel = "Back", onCompare, onBoard }: {
   entries: HallEntry[];
   loading?: boolean;
   /** One line under the title when the Hall is not in the account yet. */
@@ -131,6 +136,8 @@ export function HallOfFameList({ entries, loading = false, note, onOpen, onBack,
   backLabel?: string;
   /** Compare with a friend (their code). */
   onCompare?: () => void;
+  /** The leaderboard. */
+  onBoard?: () => void;
 }) {
   const goals = entries.reduce((n, e) => n + e.card.goals, 0);
   const trophies = entries.reduce((n, e) => n + e.card.trophies, 0);
@@ -143,6 +150,7 @@ export function HallOfFameList({ entries, loading = false, note, onOpen, onBack,
       bottomBar={(
         <BottomBar>
           <BarButton icon="‹" label={backLabel} onClick={onBack} />
+          {onBoard && <BarButton icon="🏅" label="Leaderboard" onClick={onBoard} />}
           {onCompare && <BarButton icon="⚖️" label="Compare" onClick={onCompare} />}
         </BottomBar>
       )}

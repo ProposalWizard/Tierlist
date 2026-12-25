@@ -2207,20 +2207,24 @@ export const ADMIN_GUIDES = {
         ["Try to cheat", "Writes 99,999 gems and the boots into this browser, the way someone with dev tools would, then asks the server again. A small table shows this browser's fake values next to what the server says, and the line under it shows nothing changed."],
         ["Clear it", "Takes those fake values back out of this browser."],
       ] },
+      { group: "The Gems tab (preview)", items: [
+        ["The Gems tab (panel)", "A picture of the Store's Gems tab with made-up numbers, so you can see it before payments are switched on. Its buttons do nothing here: nothing is bought and nothing is charged."],
+      ] },
     ],
     saving: [
       "Shared, at once, on the server: gems in the Supabase table star_wallet, every gem change in star_wallet_ledger (never edited), and what each account owns in star_entitlements. The items for sale and their prices are in star_paid_items.",
       "Nothing is kept in this browser or in the career save. Nobody can change these tables from a browser — only the server can.",
     ],
     inGame: [
-      "Nowhere yet: there are no paid items in the game. This is the base they will be built on.",
+      "Store → Gems: gem packs for real money, looks bought with gems, and the Golden Pass. The tab shows only once payments are switched on.",
       "When there are, the game asks the server whether you own one, never the save. Match money (★) can never buy a paid item.",
     ],
     needs: [
       "supabase/migrations/star_wallet.sql must be run in the Supabase SQL Editor. Until then the page says \"Gems aren't switched on yet\" and nothing can be bought or given.",
-      "No payment provider yet (Apple, Google or Stripe). The payments address refuses everything, so the only source of gems is the admin button.",
+      "supabase/migrations/star_gems_shop.sql must be run too, before the Stripe keys go in.",
+      "Payments come from Stripe. Until STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are set in Vercel, the payments address refuses everything and the only source of gems is the admin button. A test key = admins only.",
     ],
-    dev: "app/star-wallet-dev/ · lib/star/wallet.ts, lib/star/useWallet.ts · app/api/star/wallet (GET), /buy, /webhook (refuses all) · app/api/admin/wallet/grant · supabase/migrations/star_wallet.sql (spend_gems, grant_gems, grant_item) · tests/star/wallet.mts · PAID_ITEMS.md",
+    dev: "app/star-wallet-dev/ · lib/star/wallet.ts, lib/star/useWallet.ts · app/api/star/wallet (GET), /buy, /webhook (Stripe; refuses all until its keys are set) · app/api/star/gems/checkout · components/star/store/GemsTab.tsx · app/api/admin/wallet/grant · supabase/migrations/star_wallet.sql (spend_gems, grant_gems, grant_item) · tests/star/wallet.mts · PAID_ITEMS.md",
   },
   "/star-phone3d-dev": {
     title: "3D phone (test)",
