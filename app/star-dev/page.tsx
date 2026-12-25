@@ -188,6 +188,8 @@ import { pressureForDivision } from "@/lib/star/pressure";
 import PostMatch, { achievementToastDelay } from "@/components/star/PostMatch";
 import { type DrawRound } from "@/components/star/CupDrawReveal";
 import { shortClub } from "@/lib/star/media/grammar";
+import { useMatchMark } from "@/lib/star/useMatchMark";
+import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
@@ -1119,6 +1121,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Ordered by week, not by array position — a knockout round earned mid-season
   // is appended to the fixture list and would otherwise sort to the very end.
   const nextFixture = career ? nextFixtureFor(career) : null;
+  // A refresh mid-match says so on the next load (lib/star/matchMark.ts).
+  useMatchMark(phase, career, nextFixture, () => slotScope(scopeRef.current, activeSlotRef.current));
   // The matchday programme the match's loading screen shows (lib/star/loading/programme.ts).
   const programmeKey = career && nextFixture ? `${career.season}|${nextFixture.week}|${nextFixture.opponent}|${nextFixture.competition ?? ""}|${career.fixtures?.length ?? 0}` : "";
   useEffect(() => {
@@ -5930,6 +5934,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           <p className="mt-1 text-xs text-white">{career.managerNews}</p>
         </div>
         </ManagerNewsInOffice>
+      )}
+      {swipeActive && (
+        <MatchNotFinished scope={slotScope(scopeRef.current, activeSlot)} career={career} next={nextFixture} onKickOff={() => setPhase("pre-match")} />
       )}
       {phase === "dashboard" && !career.managerNews && captainMomentDue(career) && (
         // Made captain: the manager tells you, once (lib/star/managerMoments.ts).
