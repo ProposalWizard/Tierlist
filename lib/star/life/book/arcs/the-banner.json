@@ -51,17 +51,17 @@
   {
    "id": "your-face",
    "title": "King-size",
-   "text": "{if told(in-the-loft)}You're in your own loft, eight feet high and orange. You gave the man who came about the boiler a fright.{/if}{if !told(in-the-loft)}They've had to put you back on the bed. His wife has you face down.{/if}"
+   "text": "You're eight feet high, and you're orange. It takes two people to fold you up. They do it face down."
   },
   {
    "id": "thank-you",
    "title": "Elastic",
-   "text": "{if told(in-the-loft)}It's in your loft with the others. It smells of paint up there, and a bit of somebody else's washing powder.{/if}{if !told(in-the-loft)}THANK YOU's back on their bed. His wife says it's about time somebody did.{/if}"
+   "text": "THANK YOU's been folded up and put away. It won't stay folded. It's the elastic."
   },
   {
    "id": "we-go-again",
    "title": "Hay fever",
-   "text": "{if told(in-the-loft)}They're all in your loft but one. He's taken the sleeping bag camping.{/if}{if !told(in-the-loft)}He took WE GO AGAIN camping. It rained.{/if}"
+   "text": "He took WE GO AGAIN camping. It rained."
   },
   {
    "id": "banned-banner",

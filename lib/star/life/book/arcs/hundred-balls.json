@@ -98,13 +98,13 @@
  "ends": [
   {
    "id": "the-bag-moves-on",
-   "title": "The bag moves on",
-   "text": "{if arc.fed==1}There's a lad on pitch two on Thursdays now. You can hear the counting from the car park.{/if}{if !arc.fed==1}The bag's at the academy. Somebody's written PROPERTY OF on it, and stopped.{/if}"
+   "title": "Thursdays",
+   "text": "There's a lad out on pitch two on Thursdays now. You can hear the counting from the car park."
   },
   {
    "id": "the-empty-chair",
    "title": "The empty chair",
-   "text": "{if promise(p-dens-night)}You said you'd be there. {/if}It's in the back of all the photos: a chair, with your name on it."
+   "text": "It's in the back of all the photos: a chair, with your name on it and somebody else's things."
   },
   {
    "id": "went-in",

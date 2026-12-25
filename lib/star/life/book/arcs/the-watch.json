@@ -673,8 +673,7 @@
           "helped": 1,
           "how": "paid"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "paid-strict": [
@@ -699,8 +698,7 @@
           "helped": 2,
           "how": "strict"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "gaffer-with-him": [

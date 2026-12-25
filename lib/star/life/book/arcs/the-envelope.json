@@ -334,8 +334,7 @@
          "set": {
           "have": 2
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
         "text": "It's thicker than the last one. It goes in your sock drawer. You're up at four, counting it.",
@@ -364,8 +363,7 @@
         "harm": {
          "kind": "scandal",
          "clue": "env-1-cash"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "back": [

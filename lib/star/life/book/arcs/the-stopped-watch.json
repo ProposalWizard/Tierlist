@@ -859,8 +859,7 @@
         },
         "book": "gave-watch-away",
         "unlock": "legends-lounge",
-        "noteSquad": "gave-the-lad-the-watch",
-        "cutscene": "cs-hand-over"
+        "noteSquad": "gave-the-lad-the-watch"
        },
        {
         "text": "He gets up and does it himself. \"It's stopped,\" says the lad. {legend.short} pulls a chair out for him. It takes half an hour.{if arc.bath=='yes'} Nobody mentions the bath.{/if}",
@@ -887,8 +886,7 @@
         },
         "book": "gave-watch-away",
         "unlock": "legends-lounge",
-        "noteSquad": "gave-the-lad-the-watch",
-        "cutscene": "cs-hand-over"
+        "noteSquad": "gave-the-lad-the-watch"
        }
       ],
       "keep": [

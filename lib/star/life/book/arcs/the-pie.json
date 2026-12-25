@@ -42,12 +42,12 @@
   {
    "id": "the-pie-man",
    "title": "She's not had a bad season",
-   "text": "{if sameClub}It's steak pie on a Friday, whatever else there is.{/if}{if !sameClub}There's a pie on your step, every Friday. It's come forty miles.{/if} She's not had a bad season, she says. She's well clear of the goalkeeper."
+   "text": "There's a pie for you every Friday, wherever you are. She's not had a bad season, she says. She's well clear of the goalkeeper."
   },
   {
    "id": "no-pie",
    "title": "HIM",
-   "text": "It says HIM, on the wall by the hatch{if !sameClub}, at your old place{/if}. It's a lot smaller than ME. She says that first one went in off a defender."
+   "text": "It says HIM, on the wall by the hatch. It's a lot smaller than ME. She says that first one went in off a defender."
   }
  ],
  "promises": {},

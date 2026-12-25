@@ -53,7 +53,7 @@
   {
    "id": "the-studio",
    "title": "Just before the news",
-   "text": "It's on every night. {if told(other-mum)}People stop you in the street and tell you to look after that mum of yours.{/if}{if !told(other-mum)}Your mum's had a man round about the damp. He couldn't find any.{/if}"
+   "text": "It's on every night. Your mum rings you up, every night, to tell you it's on."
   },
   {
    "id": "her-own-advert",

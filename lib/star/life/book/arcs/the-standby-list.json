@@ -59,7 +59,7 @@
   {
    "id": "next-time",
    "title": "It's just a dish",
-   "text": "{if arc.soap==3}There's a posh soap on the side of your mum's bath. It's got a sticker on the bottom. She's never said.{/if}{if !arc.soap==3}There's a little dish on the side of your mum's bath. It's just a dish, she says.{/if}"
+   "text": "There's a little dish on the side of your mum's bath. It's just a dish, she says. You're not allowed to move it."
   },
   {
    "id": "used-it",

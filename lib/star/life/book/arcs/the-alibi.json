@@ -46,7 +46,7 @@
   {
    "id": "kept-out-of-it",
    "title": "Ham and pineapple",
-   "text": "{if arc.mid=='kept'}He's at yours every Thursday, if anybody asks. You can't go out on a Thursday now. She might see you.{/if}{if !arc.mid=='kept'}He's at the goalie's every Thursday, if anybody asks. The goalie's never met his dad. He's gone off pizza.{/if}"
+   "text": "He's round at somebody's every Thursday, if anybody asks. It's always ham and pineapple."
   },
   {
    "id": "the-lie",

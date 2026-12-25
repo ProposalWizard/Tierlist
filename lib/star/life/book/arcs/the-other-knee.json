@@ -39,12 +39,12 @@
   {
    "id": "the-pool-at-six",
    "title": "The pool at six",
-   "text": "{if arc.mid=='told'}The lad's playing again. He calls you Grass. It's on your birthday card.{/if}{if !arc.mid=='told'}He was longer in the pool the second time. The hippo's on his fourth plaster.{/if}"
+   "text": "There's somebody in that pool at six, most mornings. It's not you. The hippo's on his fourth plaster."
   },
   {
    "id": "the-letter",
    "title": "The letter",
-   "text": "Your letter's still up at the pool, laminated, next to NO RUNNING.{if arc.mid=='told'} Somebody's written GRASS on it in biro.{/if}{if !arc.mid=='told'} He knows it off by heart. He's been back in there since.{/if}"
+   "text": "Your letter's still up at the pool, laminated, next to NO RUNNING. Somebody's drawn a hippo on it."
   },
   {
    "id": "not-at-six",

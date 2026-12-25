@@ -45,7 +45,7 @@
   {
    "id": "back-on-the-wall",
    "title": "Over the cooker",
-   "text": "It's back up over the cooker. The square fits.{if arc.night=='boots'} His wife says you can get orange out. He won't have it.{/if}"
+   "text": "It's back up over the cooker. The square fits. Nobody's allowed to wash it."
   },
   {
    "id": "two-tea-towels",

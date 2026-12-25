@@ -49,7 +49,7 @@
   {
    "id": "spoke-up",
    "title": "Laps",
-   "text": "{if arc.mid=='laps'}You and {kid.short} still do a lap together on a Monday. Nobody's told you to.{/if}{if !arc.mid=='laps'}When the gaffer asks who had him, two hands go up now. One of them's usually lying.{/if}"
+   "text": "When the gaffer asks who had him, two hands go up now. One of them's usually lying. They both do the laps."
   },
   {
    "id": "the-tea-stain",

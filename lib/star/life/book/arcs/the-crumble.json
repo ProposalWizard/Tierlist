@@ -73,12 +73,12 @@
   {
    "id": "crumble-saved",
    "title": "Fridays",
-   "text": "{if arc.ended=='van'}The van still comes on a Friday. Two o'clock, round the back. The new woman's in the queue.{/if}{if !arc.ended=='van'}It's still on, every Friday. The new woman puts sultanas in it. Nobody's told {canteen.short}.{/if}"
+   "text": "There's still crumble on a Friday. {canteen.short} rings up every week, to ask if there's sultanas in it."
   },
   {
    "id": "crumble-gone",
    "title": "The hatch",
-   "text": "{if arc.ended=='crumble-gone'}It's seeds on Fridays. The plate's still on the side, upside down. There's nothing under it.{/if}{if !arc.ended=='crumble-gone'}You signed her card. You had to do it up the side, next to the boiler man.{/if}"
+   "text": "{canteen.short}'s finished now. Her plate's still on the side, upside down. There's nothing under it. You've looked."
   },
   {
    "id": "her-recipe",

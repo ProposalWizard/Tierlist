@@ -43,7 +43,7 @@
   {
    "id": "paid-him-back",
    "title": "Ten o'clock",
-   "text": "{if arc.path=='reported'}The bank gave him his money back, and he's spent it on a better phone. {/if}He writes to you every night at ten. It's mostly the hip. You've started looking at your phone at five to."
+   "text": "He writes to you every night at ten. It's mostly the hip. You've started looking at your phone at five to."
   },
   {
    "id": "the-account",

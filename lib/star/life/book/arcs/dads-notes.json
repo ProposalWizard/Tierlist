@@ -44,8 +44,8 @@
  "ends": [
   {
    "id": "he-said-it",
-   "title": "No notes",
-   "text": "{if !arc.mid=='hungup'}One night after a game your dad rang up and he hadn't got any notes. {/if}The box is in your loft now. He says you want to do something about the insulation."
+   "title": "The insulation",
+   "text": "Your dad's notes are in your loft now, all of them. He says you want to do something about the insulation."
   },
   {
    "id": "the-calls-stopped",
@@ -961,7 +961,6 @@
         "arc": {
          "end": "the-notebooks"
         },
-        "cutscene": "cs-hand-over",
         "book": "dads-notebooks"
        }
       ],

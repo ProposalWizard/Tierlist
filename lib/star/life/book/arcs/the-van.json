@@ -808,7 +808,6 @@
         "arc": {
          "end": "his-name-on-the-van"
         },
-        "cutscene": "cs-hand-over",
         "book": "number-on-the-van"
        },
        {
@@ -830,7 +829,6 @@
         "arc": {
          "end": "his-name-on-the-van"
         },
-        "cutscene": "cs-hand-over",
         "book": "number-on-the-van"
        }
       ]

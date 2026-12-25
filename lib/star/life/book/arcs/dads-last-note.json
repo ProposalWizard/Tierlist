@@ -46,7 +46,7 @@
   {
    "id": "still-writing",
    "title": "Still writing",
-   "text": "{if arc.path=='told'}He's bought another one. With the glasses on, he's found a lot more wrong with you.{/if}{if !arc.path=='told'}He's bought another one. It's nearly all about the keeper.{/if}"
+   "text": "He's bought another one. You're on every page. So's the keeper."
   }
  ],
  "promises": {},
@@ -429,8 +429,7 @@
         ],
         "arc": {
          "end": "the-last-page"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "keys": [
@@ -455,8 +454,7 @@
         ],
         "arc": {
          "end": "the-last-page"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "mad": [

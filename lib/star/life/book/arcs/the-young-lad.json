@@ -77,7 +77,7 @@
   {
    "id": "kept-it",
    "title": "Sideways",
-   "text": "{if arc.path=='yes'}He still comes down the stairs like you. If people ask him, he says it's his hip.{/if}{if !arc.path=='yes'}He worked it all out for himself, from behind the ice machine. He's got most of it right.{/if}"
+   "text": "He still comes down the stairs like you. If people ask him, he says it's his hip."
   }
  ],
  "promises": {},

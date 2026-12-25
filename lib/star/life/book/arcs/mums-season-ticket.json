@@ -58,7 +58,7 @@
   {
    "id": "she-gave-it-up",
    "title": "A man in her seat",
-   "text": "{if told(waved-anyway)}There's a man in Row G who can't work out why you wave at him. Your mum watches it on the telly.{/if}{if !told(waved-anyway)}There's a man in her seat. He leaves ten minutes early. She's told you twice.{/if}"
+   "text": "There's a man in her seat. He leaves ten minutes early. She's told you twice."
   }
  ],
  "promises": {

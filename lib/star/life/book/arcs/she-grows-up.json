@@ -84,7 +84,7 @@
   {
    "id": "she-stopped",
    "title": "Off the sign",
-   "text": "{if arc.quit==1}She straps ankles for a Sunday side. She's got a season ticket now, and a lot to say about right backs.{/if}{if !arc.quit==1}She plays for somebody. You heard it off one of the coaches. He said she never stops talking.{/if}"
+   "text": "You hear about her now and then, off one of the coaches. He says she's got a lot to say about right backs."
   },
   {
    "id": "the-ticket",

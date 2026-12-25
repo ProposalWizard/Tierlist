@@ -970,7 +970,7 @@
         "arc": {
          "end": "in-his-place"
         },
-        "cutscene": "cs-hand-over",
+        "cutscene": "cs-hand-over-scarf",
         "book": "walked-up-the-hill",
         "give": "item-old-scarf",
         "giveWords": [

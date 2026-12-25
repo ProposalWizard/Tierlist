@@ -43,7 +43,7 @@
   {
    "id": "on-the-board",
    "title": "Bin bags",
-   "text": "It's up in his kitchen. BENCH, SQUAT, ROW, PLANK.{if arc.path=='won'} You're still on it.{/if} Underneath it says MILK, BREAD, BIN BAGS, and that's somebody else's writing."
+   "text": "It's up in his kitchen. BENCH, SQUAT, ROW, PLANK. Underneath it says MILK, BREAD, BIN BAGS, and that's somebody else's writing."
   },
   {
    "id": "his-board",

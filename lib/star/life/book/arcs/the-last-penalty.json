@@ -61,7 +61,7 @@
   {
    "id": "gave-it-away",
    "title": "The point",
-   "text": "There's a lad in one flip-flop over the youth team's door, pointing. {if arc.taught==1}He still does your stutter. He does it in boots now.{/if}{if !arc.taught==1}Nobody who goes under it knows what at.{/if}"
+   "text": "There's a lad in one flip-flop over the youth team's door, pointing. They all do it back to him on the way out. Nobody's ever asked what at."
   }
  ],
  "promises": {
@@ -739,8 +739,7 @@
          "set": {
           "pen": "his"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
         "text": "He just hits it. The flip-flop goes further than the ball. The ball goes in off {coach.short}. He's off down the touchline in the other one, pointing at you.",
@@ -765,8 +764,7 @@
          "set": {
           "pen": "his"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }

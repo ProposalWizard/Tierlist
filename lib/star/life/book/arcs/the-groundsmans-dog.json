@@ -330,8 +330,7 @@
         ],
         "arc": {
          "end": "her-ball"
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "tell": [

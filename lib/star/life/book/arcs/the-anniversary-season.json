@@ -409,8 +409,7 @@
          "set": {
           "speech": "yes"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "capt": [
@@ -1014,7 +1013,7 @@
          "end": "the-shirt-in-the-case"
         },
         "book": "shirt-in-the-125th-case",
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over-shirt"
        }
       ]
      },

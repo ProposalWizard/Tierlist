@@ -49,7 +49,7 @@
   {
    "id": "the-clang",
    "title": "Did you see that?",
-   "text": "{if sameClub}You can hear it from your car, most nights. There's a big clang. Then it's \"DID YOU SEE THAT?\"{/if}{if !sameClub}He rings you up, most nights, and he puts the phone on the grass. There's a big clang. Then it's \"DID YOU HEAR THAT?\"{/if}"
+   "text": "He's still at it, most nights. There's a big clang. Then it's \"DID YOU SEE THAT?\" You've not seen it yet."
   }
  ],
  "promises": {},

@@ -464,8 +464,7 @@
         },
         "promiseBroken": [
          "p-clap"
-        ],
-        "cutscene": "cs-hand-over"
+        ]
        },
        {
         "text": "You take the throw. It's that quiet for the last twenty minutes you can hear the linesman running.",
@@ -483,8 +482,7 @@
          "set": {
           "min": "play"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },

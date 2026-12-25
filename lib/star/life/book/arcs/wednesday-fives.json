@@ -44,8 +44,8 @@
  "ends": [
   {
    "id": "one-of-the-lads",
-   "title": "Morning, Malcolm",
-   "text": "{if arc.path=='played'}You're down as Malcolm on a Wednesday. You've got his locker. You've had a letter about his hip.{/if}{if arc.path=='ref'}You go down on a Wednesday, now and then. You're not allowed a whistle.{/if}{if arc.path=='no'}You go down on a Wednesday, now and then. You sit next to the coat.{/if}{if arc.path=='none'}You go down on a Wednesday, now and then. You sit next to the coat.{/if}"
+   "title": "On the sheet",
+   "text": "You go down on a Wednesday, now and then. You're not down on the sheet as anybody."
   },
   {
    "id": "too-good-for-us",

@@ -57,7 +57,7 @@
   {
    "id": "your-own-time",
    "title": "Behind the mower",
-   "text": "It's in the garage with a bend in it. {if arc.watch=='slow'}Your watch is still two minutes slow.{/if}{if arc.watch=='set'}Your watch is bang on. It has been since Munich.{/if}"
+   "text": "It's in the garage with a bend in it. You've got to climb over it to get to the mower."
   }
  ],
  "promises": {

@@ -51,7 +51,7 @@
   {
    "id": "locked",
    "title": "It's mainly the door",
-   "text": "{if arc.path=='locked'}There's a padlock on your bins. {/if}He still does you, from over the road. It's mainly the door."
+   "text": "He still does you, from over the road. It's mainly the door."
   }
  ],
  "promises": {},

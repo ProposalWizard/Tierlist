@@ -57,7 +57,7 @@
   {
    "id": "under-the-chair",
    "title": "It's still under there",
-   "text": "Your contract's still under that chair. {if sameClub}You get sat on it about twice a year.{/if}{if !sameClub}He's rung you about it twice.{/if}"
+   "text": "Your contract's still under that chair. They keep offering him a new chair. There's nothing wrong with it, he says."
   }
  ],
  "promises": {

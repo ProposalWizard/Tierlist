@@ -42,7 +42,7 @@
   {
    "id": "covered",
    "title": "Ten past five",
-   "text": "It's a girl. He rang you at ten past five, and he didn't say anything. You could hear her. {if arc.deep=='hall'}Your mum's given them the cardigans. She's been very good about it.{/if}"
+   "text": "It's a girl. He rang you at ten past five, and he didn't say anything. You could hear her."
   },
   {
    "id": "the-knock",

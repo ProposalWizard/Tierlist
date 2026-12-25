@@ -797,7 +797,7 @@
         "arc": {
          "end": "the-away-end"
         },
-        "cutscene": "cs-hand-over",
+        "cutscene": "cs-hand-over-shirt",
         "book": {
          "tag": "last-away-end",
          "strength": 3,
@@ -833,7 +833,7 @@
         "arc": {
          "end": "the-away-end"
         },
-        "cutscene": "cs-hand-over",
+        "cutscene": "cs-hand-over-shirt",
         "book": {
          "tag": "last-away-end",
          "strength": 2

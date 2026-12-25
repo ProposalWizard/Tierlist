@@ -1001,7 +1001,7 @@
          "end": "the-medal-yours"
         },
         "give": "item-grandads-medal",
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over-medal"
        }
       ],
       "museum": [

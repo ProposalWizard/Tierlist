@@ -51,8 +51,8 @@
   },
   {
    "id": "the-card",
-   "title": "Miles off",
-   "text": "{if told(said-offside)}There's been no card since. The old fella in the tie's been out to reception twice, to ask.{/if}{if !told(said-offside)}There's one every year. The old fella in the tie puts it in a drawer. He locks the drawer.{/if}"
+   "title": "The drawer",
+   "text": "The old fella in the club tie's got his card in a drawer. He locks the drawer."
   },
   {
    "id": "no-page",

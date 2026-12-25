@@ -706,7 +706,6 @@
         "arc": {
          "end": "green-boots"
         },
-        "cutscene": "cs-hand-over",
         "book": {
          "tag": "first-session",
          "echo": {
@@ -741,7 +740,6 @@
         "arc": {
          "end": "the-keeper"
         },
-        "cutscene": "cs-hand-over",
         "book": "first-session"
        }
       ],

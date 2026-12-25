@@ -419,8 +419,7 @@
          "set": {
           "sent": 1
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
         "text": "There's nine by the end. Number nine's \"Take that coat off, you won't feel the benefit.\" You fold him a swan to go in with it. It hasn't got a neck.",
@@ -448,8 +447,7 @@
          "set": {
           "sent": 1
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },

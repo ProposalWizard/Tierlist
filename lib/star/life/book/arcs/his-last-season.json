@@ -245,8 +245,7 @@
          "set": {
           "path": "promised"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "lads": [

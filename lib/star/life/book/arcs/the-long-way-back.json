@@ -56,7 +56,7 @@
   {
    "id": "back",
    "title": "Back",
-   "text": "The hippo lives on top of {physio.short}'s fridge now{if arc.best>=50}, with {arc.best} on its side{/if}. Her youngest has stopped asking for it back."
+   "text": "The hippo lives on top of {physio.short}'s fridge now. Her youngest has stopped asking for it back."
   },
   {
    "id": "back-angry",

@@ -46,7 +46,7 @@
   {
    "id": "got-you-back",
    "title": "Comfy",
-   "text": "{if told(kept-filming)}There's eleven chairs, and they're all somebody's. You have your dinner on the kerb.{/if}{if !told(kept-filming)}You had to leave your shorts on the chair. They're up on his wall at home, by the patio door.{/if}"
+   "text": "There's eleven chairs out there, and he won't say what he's done to them. You have your dinner stood up."
   },
   {
    "id": "the-tip-off",

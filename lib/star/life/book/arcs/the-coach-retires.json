@@ -750,8 +750,7 @@
          "set": {
           "last": "speech"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
