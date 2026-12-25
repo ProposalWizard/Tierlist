@@ -131,7 +131,7 @@ export const MOMENTS: StoryMoment[] = [
       { at: 4.2, do: "shot", shot: "fixed", cam: [1.15, 1.3, -0.35], look: [3.55, 1.12, -0.6], fov: 50 },
       { at: 7.2, do: "shot", shot: "close-him", a: "kitman", b: "you" },
       { at: 7.4, do: "face", who: "kitman", to: "you" },
-      { at: 7.8, do: "line", who: "kitman", text: "Don't let it go to your head." },
+      { at: 7.8, do: "line", who: "kitman", text: "It's chalk. It comes off." },
     ],
   },
   {
@@ -189,7 +189,7 @@ export const MOMENTS: StoryMoment[] = [
       { at: 13.0, do: "shot", shot: "fixed", cam: [2.7, 1.7, 0.4], look: [0.3, 1.25, -3.1], fov: 54 },
       // turn him only once he is there (a turn stops a walk)
       { at: 16.6, do: "face", who: "legend", to: "you" },
-      { at: 16.9, do: "line", who: "legend", text: "Forty years nobody's been in. It's yours as much as mine now." },
+      { at: 16.9, do: "line", who: "legend", text: "Forty years nobody's been in. Smells the same." },
     ],
   },
   {

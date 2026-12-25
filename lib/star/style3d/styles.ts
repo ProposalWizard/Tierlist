@@ -55,6 +55,8 @@ export interface PostLook {
   /** What stands behind a talk's people (cutscene/presets/talkLight.ts): metres from the lens where it starts and is full,
    *  how dark (1 = as it is), how soft (share of the picture's height). Not there = the picture as it always was. */
   behind?: { from: number; to: number; dim: number; soft: number };
+  /** A mood's own colour under a talk's light (RUL-3D-014): its colour strength, contrast, and how light the place behind stays (close, both). */
+  talk?: { sat: number; contrast: number; dim: [number, number] };
 }
 
 export interface StyleDef {

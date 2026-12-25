@@ -249,7 +249,7 @@ export function replyThread(
 // ── Quote posts ───────────────────────────────────────────────────────────
 
 const QUOTES: Record<string, Record<string, string[]>> = {
-  hype: { goodYou: ["{short} is HIM 😭", "this is the {short} appreciation post", "levels 🥶 {short} different breed", "say it with me: {short} is HIM", "{short} doing {short} things again 👑", "the rest of the league is playing for second best young player 😮‍💨"] },
+  hype: { goodYou: ["{short} is HIM 😭", "this is the {short} appreciation post", "levels 🥶 {short} different breed", "say it with me: {short} is HIM", "{short} doing {short} things again 👑", "the rest of the league is playing for second best 😮‍💨"] },
   quiz: { goodYou: ["ball knowledge check: who called {short} first? 🧠👇", "be honest, did you know {short} before this season? 👇", "rate {short}'s season so far out of 10 👇", "one word for {short} right now 👇"] },
   edits: { goodYouVideo: ["edit incoming 🎧", "this needs a slow-mo edit and i'm doing it", "saving this clip for the end-of-season edit 📈", "the edit writes itself 🥶"] },
   pov: { goodYouVideo: ["pov: you watched this live 😭", "pov: you're the defender in this video 🫨", "pov: this is on loop in your head all week 🔁"] },
@@ -258,8 +258,8 @@ const QUOTES: Record<string, Record<string, string[]>> = {
   meme: { goodYou: ["{oppS} defenders after this: 🧍", "absolute cinema 🎬", "{short} woke up and chose violence"], badClub: ["{loserS} fans opening the app today 🧍", "this is fine 🔥🐶", "{loserS} fans reading this: 🫠"] },
   ratio: { badClub: ["imagine posting this after that 😭", "{loserS} admin really pressed send 💀", "ratio + the disrespect 😭", "{loserS} you have to log off 😭"], badYou: ["'generational' 😭", "who's telling {short}? 💀", "{short} stans are quiet today 🤫"] },
   journalist: {
-    goodYou: ["Worth saying: this is no fluke. The underlying work has been there for weeks.", "Told you in August.", "The most important thing here is how calm he looks doing it."],
-    badClub: ["For what it's worth, this has been coming. Nobody inside {clubS} is surprised.", "Understand this result has caused real concern at board level.", "This is the third warning sign this season. The board know it."],
+    goodYou: ["Worth saying: I was down to write about somebody else today.", "Told you in August.", "He looked bored doing it. I was shaking, and I had a coat on."],
+    badClub: ["For what it's worth, I rang {clubS}. They'd like it known that they are fine.", "Understand there is a board meeting. Understand there will be sandwiches.", "Another one of these to write. I've started reusing the first line."],
     transfer: ["Understand this was agreed earlier than reported.", "Fair fee. Strong business for both clubs.", "The key detail is the add-ons. They are achievable."],
   },
   takes: { goodYou: ["Unpopular opinion: still overrated.", "Calm down. One good game.", "Hot take: the goal was the keeper's fault."], badClub: ["Unpopular opinion: they deserve this.", "Hot take: this is the real {loserS}."] },

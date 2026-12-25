@@ -27,7 +27,7 @@ export class Oops extends Error { readonly code: Trouble; constructor(code: Trou
 export const oops = (code: Trouble, message: string) => new Oops(code, message);
 
 /* ---------------------------------------------------------------- areas a screen can watch */
-export type Area = "videos" | "files" | "docs" | "boards" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | /* views and the like as the clock reads them, every hour for every account; a question that shows them lists "results" too */ "numbers" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
+export type Area = "videos" | "files" | "docs" | "boards" | /* a page, script or whiteboard was made, named, moved or put away: for the lists of them, which need not hear of every word that is typed */ "pages" | /* what lies on a whiteboard; changes often */ "things" | "swipes" | "notes" | "posts" | "accounts" | "results" | /* views and the like as the clock reads them, every hour for every account; a question that shows them lists "results" too */ "numbers" | "partners" | "asks" | "people" | "settings" | "events" | "comments";
 
 /** What the outside world gives the rules. */
 export interface Outside {
@@ -48,7 +48,7 @@ export interface Tables {
 export const tables = (db: Db): Tables => ({
   people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what", "up"]),
   docs: new Table(db, "docs"), docRevs: new Table(db, "docRevs"), boards: new Table(db, "boards"), boardItems: new Table(db, "boardItems", ["data"]), swipes: new Table(db, "swipes", ["tags", "read"]), notes: new Table(db, "notes", ["drawing"]),
-  groups: new Table(db, "groups"), accounts: new Table(db, "accounts", ["can", "target", "times", "words"]), posts: new Table(db, "posts", [], ["repeatOk", "pinned"]), targets: new Table(db, "targets", ["words", "options", "step"], ["edited"]),
+  groups: new Table(db, "groups"), accounts: new Table(db, "accounts", ["can", "target", "times", "words"]), posts: new Table(db, "posts", ["again"], ["repeatOk", "pinned"]), targets: new Table(db, "targets", ["words", "options", "step"], ["edited"]),
   published: new Table(db, "published"), comments: new Table(db, "comments", [], ["replied"]), partners: new Table(db, "partners"), reads: new Table(db, "reads", ["data"]), asks: new Table(db, "asks"),
   events: new Table(db, "events", ["data"]), savedViews: new Table(db, "savedViews", ["data"]),
 });

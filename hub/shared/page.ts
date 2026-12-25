@@ -84,3 +84,5 @@ export function saySeconds(body: string): number {
   const lines = scriptLines(body), times = timesOf(lines), last = times.at(-1), said = saidLines(lines, times);
   return last ? last.to ?? Math.round(last.from + secondsOf(inOne(said.filter((x) => x.i >= last.i)))) : Math.round(secondsOf(inOne(said)));
 }
+/** That time in words, for after "about": "29 seconds", "1 min 40 s", "7 minutes". It is an estimate, so it gets rounder as it gets longer. */
+export function sayTime(s: number): string { if (s < 60) return `${s} second${s === 1 ? "" : "s"}`; const r = s >= 300 ? Math.round(s / 60) * 60 : Math.round(s / 5) * 5, m = Math.floor(r / 60); return r % 60 ? `${m} min ${r % 60} s` : `${m} minute${m === 1 ? "" : "s"}`; }

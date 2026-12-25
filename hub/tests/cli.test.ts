@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { pictureSize } from "../shared/picture";
-import { sheetOf, stillsOf } from "../shared/sheet";
+import { SHEET_MOST, sheetOf, stillsOf } from "../shared/sheet";
 import { clip } from "../shared/time";
 import { film, png } from "./files";
 import { server, type Server } from "./server";
@@ -59,9 +59,9 @@ describe("signing in", () => {
 
 describe("looking and asking", () => {
   it("gives the answers every Claude gets, in one call where that is enough", async () => {
-    const v = make("short", "The Cunha slip"); expect(await yes(["today"])).toMatch(/^Knowitball, Mon 28 Dec 10:00 \(today\) in London\./); expect(s.asked).toEqual(["POST /mcp"]); const t = await yes(["video", v.code.replace(/^0+/, "")]); expect(t).toContain("The Cunha slip"); expect(await yes(["find", "cunha", "slip"])).toContain(v.id); expect(await yes(["find", "--stage", "idea", "--who=Harry"])).toMatch(/^Videos at Idea by Harry/); expect(await yes(["calendar", "this week"])).toMatch(/28 Dec/);
+    const v = make("short", "The Cunha slip"); expect(await yes(["today"])).toMatch(/^Knowitball, Mon 28 Dec 10:00 \(today\) in London\./); expect(s.asked).toEqual(["POST /mcp"]); const t = await yes(["video", v.code.replace(/^0+/, "")]); expect(t).toContain("The Cunha slip"); expect(await yes(["find", "cunha", "slip"])).toContain(v.id); expect(await yes(["find", "--stage", "idea", "--who=Harry"])).toMatch(/^Videos at Idea that Harry makes/); expect(await yes(["calendar", "this week"])).toMatch(/28 Dec/);
     expect(await yes(["results", "--short", "--days", "7"])).toBeTruthy(); expect(JSON.parse(await yes(["video", v.id, "--json"]))).toMatchObject({ text: expect.stringContaining("The Cunha slip") }); expect(JSON.parse(await yes(["run", "video.get", `{"id":"${v.id}"}`]))).toMatchObject({ video: { title: "The Cunha slip" } }); expect(await yes(["use", "open", "-"], { input: JSON.stringify({ what: v.id }) })).toContain("The Cunha slip");
-    expect(await yes(["tools"])).toMatch(/^today\n {2}Today:[\s\S]*\nprepare_post\n/m); expect(await yes(["save-video", v.id, "--stage", "script", "--working", "Writing the hook"])).toMatch(/^Changed: .* · script · /); expect(get(v).video.stage).toBe("script");
+    expect(await yes(["tools"])).toMatch(/^today\n {2}What went out today,[\s\S]*\nprepare_post\n/m); expect(await yes(["save-video", v.id, "--stage", "script", "--working", "Writing the hook"])).toMatch(/^Changed: .* · script · /); expect(get(v).video.stage).toBe("script");
   });
   it("says what is wrong with a command before it asks the hub anything", async () => {
     expect(await no(["fly"], {}, 2)).toBe("There is no command fly. See: hub help"); s.asked.length = 0; expect(await no(["today", "--fast", "yes"], {}, 2)).toBe("today has no --fast. See: hub help"); expect(await no(["use", "open", "{what:1}"], {}, 2)).toMatch(/^That isn't right JSON/); expect(await no(["video"], {}, 2)).toMatch(/^Say which video/); expect(await no(["ask"], {}, 2)).toMatch(/^Say what you want done/); expect(await no(["video", "047", "--parts"], {}, 2)).toBe("--parts needs something after it."); expect(s.asked).toEqual([]);
@@ -92,11 +92,28 @@ describe("a script in a file", () => {
   it("does the same for a page", async () => { const d = room().as(H, "doc.save", { kind: "page", title: "Plans", body: "One" }), f = join(dir, "page.md"); await yes(["page", d.id, "--save", f]); writeFileSync(f, "Two"); expect(await yes(["page", d.id, "--from", f])).toMatch(/^Saved "Plans": 3 letters/); expect(room().as(H, "doc.get", { id: d.id })!.body).toBe("Two"); });
 });
 
+describe("a network that lets nothing out", () => {
+  // What a Claude chat in the cloud meets: every address that isn't on its list is refused, by the proxy or in its place.
+  const HOW = "In a cloud chat: open the cloud menu in the title bar, Edit, Network access, and add hub.example.test under Allowed domains. Then try again.", listening = async (h: ReturnType<typeof createServer>) => { await new Promise<void>((ok) => h.listen(0, "127.0.0.1", ok)); return (h.address() as AddressInfo).port; };
+  it("says what to do in a cloud chat, with the hub's own address", async () => {
+    let code = 403; const h = createServer().on("connect", (_, line) => { line.end(`HTTP/1.1 ${code} No\r\n\r\n`); }), env = { HUB_KEY: key, HUB_SITE: "https://hub.example.test", HTTPS_PROXY: `http://127.0.0.1:${await listening(h)}` };
+    try {
+      for (code of [403, 407]) expect(await no(["today"], { env })).toBe(`The proxy of this computer doesn't let it reach hub.example.test (it answered ${code}). ${HOW}`);
+      code = 502; expect(await no(["today"], { env })).toBe("The proxy of this computer doesn't let it reach hub.example.test (it answered 502)."); expect(await no(["today"], { env: { ...env, CLAUDE_CODE_REMOTE: "true" } })).toBe(`The proxy of this computer doesn't let it reach hub.example.test (it answered 502). ${HOW}`);
+      code = 403; const f = save("cloud.mp4", film({ seconds: 5, width: 1080, height: 1920 })); expect(await no(["put", f, "https://hub.example.test/u/abc"], { env })).toContain(HOW);
+    } finally { h.close(); }
+  });
+  it("also when the network answers in the hub's place", async () => {
+    const h = createServer((_, r) => { r.statusCode = 403; r.end("request blocked: no rule allows host"); }), port = await listening(h); try { expect(await no(["run", "today"], { env: { HUB_KEY: key, HUB_SITE: `http://127.0.0.1:${port}` } })).toBe(`127.0.0.1:${port} gave an answer that isn't from the hub (403). ${HOW.replace("hub.example.test", "127.0.0.1")}`); } finally { h.close(); }
+  });
+});
+
 describe("sending files", () => {
   it.skipIf(!ffmpeg)("sends a video with its length, a still and a sheet of frames", async () => {
-    const v = make(), p = real("Harry's 100% cut.mp4", 13, "360x640"), r = await hub(["upload", p, "--video", v.id, "--note", "New ending"]); expect(r.code, r.err).toBe(0); expect(r.out).toMatch(/^Uploaded as version 1 of \d+ "Clip \d+"\. It is waiting for review\.\n$/); expect(r.err).toMatch(/^With a still and a sheet of 20 frames, so a chat can look at it\.$/m);
+    const v = make(), p = real("Harry's 100% cut.mp4", 13, "360x640"), r = await hub(["upload", p, "--video", v.id, "--note", "New ending"]); expect(r.code, r.err).toBe(0); expect(r.out).toMatch(/^Uploaded as version 1 of \d+ "Clip \d+"\. It is waiting for review\. It is 0:13 long\.\n$/); expect(r.err).toMatch(/^With a still and a sheet of 20 frames, so a chat can look at it\.$/m);
     const k = get(v).versions[0]!; expect(k).toMatchObject({ n: 1, note: "New ending", width: 360, height: 640, via: "claude" }); expect(k.seconds).toBeCloseTo(13, 0); expect(pictureSize(stored(k.posterId))).toMatchObject({ width: 360, height: 640 }); const plan = sheetOf(13, 360, 640); expect(pictureSize(stored(k.sheetId))).toMatchObject({ width: plan.width, height: plan.height }); expect(readdirSync(join(home, ".knowitball", "uploads"))).toEqual([]);
   });
+  it.skipIf(!ffmpeg)("saves the sheet of a busy video a little coarser, so it still fits in one answer of the Claude app", async () => { const v = make(); await yes(["upload", real("busy.mp4", 3, "270x480", "-vf", "noise=alls=30:allf=t"), "--video", v.id]); const sheet = stored(get(v).versions[0]!.sheetId); expect(sheet.length).toBeLessThan(SHEET_MOST); expect(sheet.length).toBeGreaterThan(SHEET_MOST / 3); expect(sheet.toString("base64").length + 1500).toBeLessThan(150_000); });
   it.skipIf(!ffmpeg)("knows a phone's video that lies on its side", async () => { const p = real("side.mp4", 2, "640x360"), q = join(dir, "turned.mp4"); expect(spawnSync("ffmpeg", ["-v", "error", "-y", "-display_rotation", "90", "-i", p, "-c", "copy", q]).status).toBe(0); old(q); const v = make(); await yes(["upload", q, "--video", v.id]); const k = get(v).versions[0]!; expect(k).toMatchObject({ width: 360, height: 640 }); expect(pictureSize(stored(k.posterId))).toMatchObject({ width: 360, height: 640 }); });
   it("sends a big file in parts, gets over a bad connection, and leaves nothing out", async () => {
     const v = make(), body = Buffer.concat([film({ seconds: 20, width: 1080, height: 1920 }), Buffer.alloc(70 * 1024 ** 2, 7)]); body[33 * 1024 ** 2] = 1; body[body.length - 1] = 2; const p = save("big.mp4", body), wrong = new Map([["PUT /u/LINK/2", 2], ["PUT /u/LINK/3", 1], ["POST /u/LINK/done", 1]]); s.trouble = (w) => { const left = wrong.get(w) ?? 0; if (!left) return null; wrong.set(w, left - 1); return left > 1 ? 503 : "drop"; };
@@ -148,7 +165,7 @@ describe("a link a chat was given", () => {
 });
 
 it("has the same numbers as the site for a sheet of frames, and the same times", async () => {
-  const c = (await import("../cli/hub.mjs" as string)) as { sheetOf: typeof sheetOf; stillsOf: typeof stillsOf; clip: typeof clip };
+  const c = (await import("../cli/hub.mjs" as string)) as { SHEET_MOST: number; sheetOf: typeof sheetOf; stillsOf: typeof stillsOf; clip: typeof clip }; expect(c.SHEET_MOST).toBe(SHEET_MOST);
   for (const [a, w, h] of [[3, 1080, 1920], [12, 1080, 1920], [40, 1920, 1080], [61, 1080, 1080], [299, 1920, 1080], [301, 1080, 1920], [900, 1920, 1080]] as const) expect(c.sheetOf(a, w, h)).toEqual(sheetOf(a, w, h)); for (const k of [1, 2, 4, 5, 12, 13, 20, 21, 35]) expect(c.stillsOf(k, 1080, 1350)).toEqual(stillsOf(k, 1080, 1350)); for (const t of [0, 0.44, 7.38, 59.99, 61, 3723.5]) for (const x of [true, false]) expect(c.clip(t, x)).toBe(clip(t, x));
 });
 it("is the same file the site gives out", () => { expect(readFileSync(new URL("../web/public/hub.mjs", import.meta.url), "utf8") === readFileSync(HUB, "utf8"), "run: cp cli/hub.mjs web/public/hub.mjs").toBe(true); });

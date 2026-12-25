@@ -55,6 +55,7 @@ export function recThings(b: ThingBags, L: RecLook, kit: { shirt: string; trim: 
   for (const [x, z, s] of [[1.66, 10.7, 1], [1.95, 11.05, 0.72], [-1.72, 11.1, 0.85], [-1.6, 2.6, 0.9]] as [number, number, number][]) { pot(P, x, z, s); blob(x, z, 0.62 * s, 0.62 * s, 0.6); shrub(b.green, r() < 0.5 ? "lavender" : "fern", x, 0.3 * s, z, 0.62 * s, 0.5 * s, r() * 3, L.season === "winter" ? "#8f8b6c" : "#ffffff"); }
   // the pole outside the back fence, and its wires out over everything
   pole(P, L.fog.color);
+  if (L.weather === "sun") brolly(P, kit, blob); // shut and stood against the bench till the next shower
   greens(b, L, low);
 }
 
@@ -121,6 +122,15 @@ function boot(P: PaintBag, x: number, y: number, z: number, yaw: number, roll: n
     P.cyl(0.032, 0.036, 0.012, 0, 0.133, -0.066, "#17181a", 8); for (const [a, c] of [[-0.03, 0.09], [0.03, 0.09], [-0.03, 0.03], [0.03, 0.03], [-0.028, -0.09], [0.028, -0.09]]) P.box(0.012, 0.016, 0.012, a, 0.004, c, "#c7ccd0"); P.cbox(0.094, 0.018, 0.15, 0.007, 0, 0.034, 0.05, "#5a4430");
   });
 }
+/** The club umbrella, shut: leaning on the free end of the bench. */
+function brolly(P: PaintBag, kit: { shirt: string; trim: string }, blob: (x: number, z: number, w: number, d: number, k?: number, yaw?: number) => void) {
+  const B = SPOTS.bench; blob(B.x + 0.6, B.z - 0.64, 0.4, 0.4, 0.6);
+  P.in({ at: [B.x, 0, B.z], rot: [0, B.yaw, 0] }, () => P.in({ at: [0.72, 0.02, 0.5], rot: [-0.33, 0, -0.06] }, () => {
+    P.rod([0, 0, 0], [0, 0.12, 0], 0.007, "#9da2a2", 5); const n = 8, at = (i: number, y: number, r: number): P3 => { const a = (i / n) * Math.PI * 2 + y * 1.1; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+    for (let i = 0; i < n; i++) { const c = tone(kit.shirt, i % 2 ? -0.22 : 0); P.quad(at(i + 1, 0.1, 0.014), at(i, 0.1, 0.014), at(i, 0.42, 0.042), at(i + 1, 0.42, 0.042), c); P.quad(at(i + 1, 0.42, 0.042), at(i, 0.42, 0.042), at(i, 0.8, 0.03), at(i + 1, 0.8, 0.03), c); }
+    P.rod([0, 0.78, 0], [0, 0.86, 0], 0.01, "#9da2a2", 5); P.rod([0, 0.85, 0], [0, 1.0, 0], 0.017, "#2a241f", 7);
+  }));
+}
 function pot(P: PaintBag, x: number, z: number, s: number) { P.add(new P.T.CylinderGeometry(0.19 * s, 0.13 * s, 0.3 * s, 11, 1, true), "#a85f42", { at: [x, 0.15 * s, z] }, { shade: [0.62, 1] }); P.add(new P.T.CylinderGeometry(0.215 * s, 0.205 * s, 0.06 * s, 11, 1, true), "#b56a4b", { at: [x, 0.29 * s, z] }); P.add(new P.T.CircleGeometry(0.21 * s, 9), "#2f2419", { at: [x, 0.3 * s + 0.012, z], rot: [-Math.PI / 2, 0, 0] }); }
 function sleepers(P: PaintBag, x: number, z: number, w: number, d: number, h: number) {
   for (const s of [-1, 1]) { for (const y of [h * 0.25, h * 0.75]) { P.box(0.13, h * 0.47, d, x + s * (w / 2 - 0.06), y, z, y < h / 2 ? "#5c4a37" : "#6d5842"); P.box(w - 0.26, h * 0.47, 0.13, x, y, z + s * (d / 2 - 0.065), y < h / 2 ? "#57462f" : "#6a553d"); } }
@@ -160,7 +170,7 @@ function shrub(g: Bag, n: GrowName, x: number, y: number, z: number, w: number, 
 }
 function greens(b: ThingBags, L: RecLook, low: boolean) {
   const G = b.green, r = rand(41), T3: GrowName[] = ["tuft0", "tuft1", "tuft2"], less = low ? 0.55 : 1, jit = (k: number) => (r() - 0.5) * k;
-  const tint = () => tone(mixHex("#ffffff", L.grass.base, 0.12 + r() * 0.2), -r() * 0.12);
+  const tint = () => tone(mixHex("#ffffff", L.grass.base, 0.08 + r() * 0.16), -r() * 0.1);
   // the grass standing up along every path's edge, never in a row
   const edge = (x0: number, z0: number, x1: number, z1: number, every: number, size = 1) => { const len = Math.hypot(x1 - x0, z1 - z0), n = Math.round((len / every) * less), nx = -(z1 - z0) / len, nz = (x1 - x0) / len; for (let i = 0; i < n; i++) { const t = (i + r()) / n, off = jit(0.34), h = (0.1 + r() * r() * 0.3) * size; shrub(G, T3[Math.floor(r() * 3)], x0 + (x1 - x0) * t + nx * off, -0.01, z0 + (z1 - z0) * t + nz * off, h * (0.8 + r() * 0.5), h, r() * 3, tint()); } };
   edge(-1.4, 0.6, -1.4, 18.4, 0.24); edge(1.4, 0.6, 1.4, 18.4, 0.24); edge(-4.3, -9, -4.3, -2.6, 0.4); edge(4.3, -5.2, 4.3, -2.6, 0.4); edge(1.5, 1.25, 7, 1.25, 0.4); edge(1.5, 3.15, 7, 3.15, 0.4); edge(1.4, 5.85, 16, 5.85, 0.5); edge(1.4, 7.35, 16, 7.35, 0.5); edge(4.4, -5.2, 12, -5.2, 0.5); edge(-10.8, -1.0, -2.8, -1.0, 0.45); edge(-10.8, -2.6, -2.8, -2.6, 0.45);
@@ -172,6 +182,13 @@ function greens(b: ThingBags, L: RecLook, low: boolean) {
   // borders: a few shrubs, lavender, ferns, in clumps with gaps you can see through
   const S = L.shrubs, faded = L.season === "winter" ? "#8f8b6c" : L.season === "autumn" ? "#c2b594" : "#ffffff", clump = (n: GrowName, x: number, z: number, w: number, h: number) => { shrub(G, n, x, -0.03, z, w, h, r() * 3, n === "shrub" ? S[Math.floor(r() * S.length)] : n === "fern" ? "#ffffff" : faded); b.marks.floor("blob", x, z, w * 0.95, w * 0.8, "#10140c", 0.5, 0, 0.011); };
   for (const [n, x, z, w, h] of [["shrub", 2.55, 14.75, 1.5, 0.98], ["lavender", 1.95, 15.75, 0.72, 0.56], ["lavender", 1.92, 14.2, 0.66, 0.5], ["fern", 2.05, 16.9, 0.8, 0.62], ["shrub", -2.5, 15.2, 1.4, 0.9], ["fern", -1.95, 14.0, 0.8, 0.6], ["lavender", -1.95, 13.4, 0.62, 0.5], ["daisy", -1.85, 12.4, 0.6, 0.4], ["shrub", 2.3, 1.0 - 0.35, 1.05, 0.72], ["lavender", 1.9, 4.45, 0.7, 0.54], ["fern", -1.95, 1.55, 0.8, 0.62], ["shrub", -6.6, -7.9, 1.6, 1.1], ["fern", -5.6, -8.4, 0.9, 0.7], ["shrub", 7.4, -8.6, 1.5, 1.05], ["lavender", 6.9, 4.9, 0.8, 0.55], ["shrub", 16.6, 3.0, 1.6, 1.3], ["shrub", 16.8, 9.0, 1.3, 1.0]] as [GrowName, number, number, number, number][]) clump(n, x, z, w, h);
+  // flower beds down both sides of the path, by the back door and under the shop's windows: red, gold and purple in drifts
+  const beds: [number, number, number, number, number][] = [[-2.02, 12.5, 0.62, 3.0, 15], [2.02, 14.9, 0.7, 2.6, 14], [2.0, 9.9, 0.5, 1.7, 8], [-1.98, 6.5, 0.5, 1.7, 8], [1.98, 4.2, 0.6, 2.4, 11], [-1.98, 2.3, 0.6, 2.2, 10], [2.7, 0.2, 2.0, 0.5, 8], [-3.1, -0.4, 1.4, 0.45, 6], [6.6, 4.3, 0.7, 2.0, 8], [-18.0, 14.6, 0.9, 5.0, 12], [18.0, 14.6, 0.9, 5.0, 12], [-3.4, -8.2, 1.6, 0.4, 7], [3.4, -8.2, 1.6, 0.4, 7]];
+  if (L.flowers) for (const [x, z, w, d, n] of beds) {
+    b.marks.floor("blob", x, z, w * 1.7, d * 1.35, "#2a1c10", 0.72, 0, 0.0105);
+    const first = Math.floor(r() * 3), many = Math.round(n * L.flowers * (low ? 0.6 : 1)), long = d > w;
+    for (let i = 0; i < many; i++) { const t = (i + r() * 0.8) / many, u = jit(0.8), px = long ? x + u * w : x - w / 2 + t * w, pz = long ? z - d / 2 + t * d : z + u * d, h = 0.3 + r() * 0.2; shrub(G, (["red", "gold", "purple"] as GrowName[])[(first + Math.floor(t * 3.2 + r() * 0.5)) % 3], px, -0.03, pz, h * 1.15, h, r() * 3, tone("#ffffff", -r() * 0.1)); }
+  }
   // beans up the canes, greens in the bed, weeds in the barrow
   for (let i = 0; i < 5; i++) shrub(G, i % 2 ? "ivy" : "shrub", 2.8 + jit(0.1), 0.34, 7.45 + i * 0.44, 0.66, 0.95 + r() * 0.35, 0.3 + jit(0.5), S[i % S.length]); for (let i = 0; i < 7; i++) shrub(G, i % 3 ? "fern" : "shrub", 2.45 + r() * 0.75, 0.33, 7.35 + r() * 1.9, 0.34, 0.24, r() * 3, "#dfeac4"); shrub(G, "tuft2", 2.7, 0.5, 5.55, 0.36, 0.26, 1, "#ffffff");
   // the foot of every fence: long grass, nettles, ferns; ivy over the top here and there

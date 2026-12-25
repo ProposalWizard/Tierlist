@@ -123,7 +123,7 @@ const MUM = {
     "You won it! Dance all night. Then sleep.",
   ],
   quiet: [
-    "Proud of you. Eat something green.",
+    "Have you eaten? Something green. The crisp packet doesn't count x",
     "Your cousin wants a signed shirt. And so does your cousin's teacher.",
     "Are you sleeping enough? You looked tired on the telly.",
     "I found your first boots in the loft. They're tiny.",
@@ -197,7 +197,7 @@ const GAFFER = {
     "{opp} for your country, a rest for you. Come back sharp.",
   ],
   home: [
-    "Here's the scout report for {opp}. Read it before we play.",
+    "Scout report. {opp}. Read it. I'll be asking.",
     "{opp} are coming to our place. Here's how they play.",
     "{opp} at home. Two minutes with this report, then rest.",
     "Our fans, our grass. {opp} next. Read the report.",
@@ -225,7 +225,7 @@ const PHYSIO = {
     "I can see it in your running. {energy}%. Take a day off.",
   ],
   low: [
-    "Energy's at {energy}%. Rest up or drink a can.",
+    "You're at {energy}%. I've had better phones. Rest, or drink a can.",
     "{energy}%. A rest day would do you good.",
     "Legs feeling heavy? You're at {energy}%.",
     "You're on {energy}%. Go easy in training.",

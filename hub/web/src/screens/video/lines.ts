@@ -1,6 +1,6 @@
 /** What happened to one video, as plain sentences, newest first. The hub's log names the video in every line; on its own page that is left out. */
 import { sayChange, type Changed } from "../../../../shared/changes";
-import { EVENTS, STAGE_NAMES, type Stage } from "../../../../shared/lists";
+import { EVENTS, isTakingBack, STAGE_NAMES, type Stage } from "../../../../shared/lists";
 import { addDays, dayOf, niceDay } from "../../../../shared/time";
 import type { EventRow, VersionView } from "../../../../shared/types";
 
@@ -19,7 +19,7 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
     case "video_made": return ["Made this video", null];
     case "stage": return [`Moved it from ${STAGE_NAMES[d.from as Stage] ?? "one stage"} to ${STAGE_NAMES[d.to as Stage] ?? "another"}`, null];
     case "changed": { const s = d.was && d.now ? sayChange(d as unknown as Changed, n.person) : null; return s ? [s.says, s.more] : [EVENTS.changed!, null]; }
-    case "working": return ["Is working on it", String(d.text ?? "") || null];
+    case "working": return d.text ? ["Is working on it", String(d.text)] : ["Said that nobody is working on it any more", null];
     case "script_saved": return ["Changed the script", null];
     case "version_added": return [`Uploaded${ver}`, null];
     case "version_approved": return [`Approved${ver}`, typeof d.how === "string" ? cap(d.how) : null];
@@ -35,7 +35,8 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
     case "post_out": return [`It went out${on}`, null];
     case "hand_due": return [`Time to post it by hand${on}`, null];
     case "hand_done": return [`Posted it${on} by hand`, null];
-    case "post_failed": { const i = on ? t.lastIndexOf(`${on}: `) : -1; return [`It did not go out${on}`, i >= 0 ? t.slice(i + on.length + 2) : null]; }
+    case "hand_undone": return [`Took back that it went up${on} by hand`, null];
+    case "post_failed": { const i = on ? t.lastIndexOf(`${on}: `) : -1; return [isTakingBack(e) ? `Taking it back${named ? ` from ${named}` : ""}` : `It did not go out${on}`, i >= 0 ? cap(t.slice(i + on.length + 2)) : null]; }
     case "hit": return [`${typeof d.times === "number" ? `${d.times.toFixed(1)} times the usual views` : "Many more views than usual"}${on}`, null];
     case "put_away": return [t || "Put something away", null];
     case "ask": return ["Left a job for Claude", t || null];

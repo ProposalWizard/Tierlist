@@ -100,7 +100,7 @@ function lightOf(g: PlaceSpec, base: TodLook): TodLook {
     sunDir: [-0.46, 0.78, 0.42], sunColor: "#eaf0ea", sunIntensity: 1.9, sunDisc: 0,
     env: 0.72, hemi: { sky: "#cfdad8", ground: "#77806a", intensity: 4.2 },
     fog: { color: "#b3beb9", near: 18, far: 150 },
-    exposure: 1, contrast: 0.94, sat: 0.9, tint: [0.975, 1.005, 1], lift: [0.012, 0.015, 0.018], bloom: 0.12, vignette: 0.16,
+    exposure: 1, contrast: 1, sat: 1.12, tint: [0.985, 1.005, 1], lift: [0.012, 0.015, 0.018], bloom: 0.12, vignette: 0.16,
   };
 }
 

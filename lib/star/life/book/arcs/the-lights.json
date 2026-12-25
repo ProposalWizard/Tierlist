@@ -2,7 +2,7 @@
  "id": "arc-the-lights",
  "title": "The night the lights went out",
  "owner": "groundsman",
- "summary": "A cup tie under the lights, one-nil up in the seventieth minute, and every floodlight goes at once. Twenty minutes in the dark with eight thousand phones lit. A week later the local reporter says it wasn't the fuse box. A season on, the new lights need switching on.",
+ "summary": "There's a bang behind the main stand and every light in the ground goes out. {groundsman.short} says it's a fuse. His nephew says it's a fuse as well. His nephew's got a spade.",
  "size": "big",
  "about": {
   "who": [
@@ -46,31 +46,32 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ground": "none"
+  "ground": "none",
+  "neph": "here"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-kickabout",
-   "title": "The kickabout",
-   "text": "The night the lights went, you played ten balls by phone light with the kids from the front row. They still talk about it more than the replay."
+   "title": "All black",
+   "text": "There's a photo of it in the club shop window. It's completely black. People stop and point at bits of it."
   },
   {
    "id": "the-switch",
-   "title": "The switch",
-   "text": "You and the groundsman switched the new lights on together. He kept his hand on the lever a second longer than he needed to."
+   "title": "One key",
+   "text": "There's a padlock on the box now. There's one key, and {groundsman.short} wears it round his neck."
   },
   {
    "id": "the-dark",
-   "title": "In the dark",
-   "text": "The groundsman retired that summer. Nobody at the club talks about the night the lights went out, and the replay was a draw."
+   "title": "New grass",
+   "text": "There's a square of new grass behind the main stand. Everybody walks round it. Nobody's ever said why."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lgt-1-dark",
-   "title": "Seventy minutes",
+   "title": "Fuse",
    "stage": "screen",
    "gameScreen": "game",
    "requires": [
@@ -79,7 +80,7 @@
    "n": 1,
    "event": {
     "id": "arc-lgt-1-dark",
-    "title": "Seventy minutes",
+    "title": "Fuse",
     "category": "life",
     "place": "ground:pitch",
     "size": "big",
@@ -93,8 +94,8 @@
      ]
     },
     "setup": [
-     "Seventieth minute, one-nil up in the cup, and there's a bang somewhere behind the main stand. Every floodlight goes at once. The ball lands near you in the dark and nobody can see it.",
-     "Eight thousand phones come on, one stand at a time, like the ground is waking up."
+     "The night after the game. The youth team have got a cup tie at your place, and you've gone along. You're stood behind the goal in your coat with some chips.",
+     "There's a bang behind the main stand. Every light in the ground goes out. Then the phones come on. Down the front there's a row of kids, and they're all pointing theirs at you."
     ],
     "talk": {
      "start": "a",
@@ -102,35 +103,39 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "{groundsman.short} comes past at a jog with a torch in his teeth, heading for the box under the stand. \"Twenty minutes,\" he says round the torch. \"Maybe forty.\"",
-        "The ref takes the teams off. The front row of the family stand is full of kids holding their phones up at you."
+        "{groundsman.short} comes past at a jog, or what he calls one, with a torch in his mouth. \"Fuse,\" he says. His nephew's behind him, walking. \"Yeah, fuse,\" says his nephew. He's got a spade."
        ],
        "replies": [
         {
-         "id": "kids",
-         "label": "Take a bag of balls to the front row.",
-         "tone": "kind",
-         "goto": "g"
+         "id": "spade",
+         "label": "\"What's the spade for?\"",
+         "tone": "confident",
+         "goto": "a2"
         },
         {
          "id": "help",
-         "label": "Go with the groundsman.",
+         "label": "\"Give us that torch.\"",
          "tone": "brave",
          "end": "help"
         },
         {
+         "id": "kids",
+         "label": "Go and find a bag of balls.",
+         "tone": "kind",
+         "goto": "g"
+        },
+        {
          "id": "in",
-         "label": "Go in with the others.",
-         "tone": "calm",
+         "label": "Go and find your car.",
          "silent": true,
          "end": "in"
         }
        ]
       },
       "g": {
-       "who": "groundsman",
+       "who": "kidfan",
        "say": [
-        "A steward lets six kids over the hoardings. They stand in a line by the post with their torches on the goal and shout which corner."
+        "A steward lets six of them over the boards. They stand round the goal holding their phones up. One of them's only got a watch. \"Left!\" says {kidfan.short}. \"No, my left!\""
        ],
        "activity": {
         "mode": "challenge",
@@ -140,7 +145,7 @@
           {
            "kind": "lights-out",
            "balls": 2,
-           "line": "The phones are the only light. The kids shout the corner."
+           "line": "\"Left!\" \"No, MY left!\""
           },
           {
            "kind": "call-it",
@@ -160,16 +165,16 @@
           },
           {
            "kind": "double",
-           "line": "The whole stand counts you in."
+           "line": "The whole end counts you in. They don't all start together."
           }
          ],
          "lines": {
           "hit": "The front row screams.",
-          "wide": "\"Unlucky!\" from about forty kids at once."
+          "wide": "\"Ow,\" says somebody."
          }
         },
         "caller": {
-         "slot": "groundsman",
+         "slot": "kidfan",
          "lines": [
           "\"Ten.\"",
           "\"Twenty.\"",
@@ -207,44 +212,88 @@
        ]
       },
       "r-stop": {
-       "who": "groundsman",
+       "who": "kidfan",
        "say": [
-        "You stop there and hand the ball back."
+        "\"Is that it?\" says {kidfan.short}."
        ],
        "replies": [
         {
-         "id": "on",
-         "label": "Walk off.",
-         "tone": "calm",
+         "id": "feet",
+         "label": "\"I can't see my feet.\"",
+         "tone": "honest",
+         "end": "stop"
+        },
+        {
+         "id": "you",
+         "label": "\"Your go.\"",
+         "tone": "kind",
          "end": "stop"
         }
        ]
       },
       "r-good": {
-       "who": "groundsman",
+       "who": "kidfan",
        "say": [
-        "{activity.score} out of ten. Not bad at all."
+        "\"{activity.score} out of ten,\" says {kidfan.short}. \"And that's with no lights on.\""
        ],
        "replies": [
         {
-         "id": "on",
-         "label": "Pick the balls up.",
-         "tone": "calm",
+         "id": "you",
+         "label": "\"Go on, then. Your go.\"",
+         "tone": "kind",
+         "end": "good"
+        },
+        {
+         "id": "see",
+         "label": "\"Could you see any of that?\"",
+         "tone": "confident",
          "end": "good"
         }
        ]
       },
       "r-poor": {
-       "who": "groundsman",
+       "who": "kidfan",
        "say": [
-        "{activity.score} out of ten."
+        "\"{activity.score},\" says {kidfan.short}. \"To be fair, we couldn't see some of them.\""
        ],
        "replies": [
         {
-         "id": "on",
-         "label": "Pick the balls up.",
-         "tone": "calm",
+         "id": "count",
+         "label": "\"Count the ones you couldn't see.\"",
+         "tone": "confident",
          "end": "poor"
+        },
+        {
+         "id": "you",
+         "label": "\"Go on, then. Your go.\"",
+         "tone": "kind",
+         "end": "poor"
+        }
+       ]
+      },
+      "a2": {
+       "who": "groundsman",
+       "say": [
+        "\"What spade?\" says {groundsman.short}. The nephew looks at it. He puts it behind his back."
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"Give us that torch.\"",
+         "tone": "brave",
+         "end": "help"
+        },
+        {
+         "id": "kids",
+         "label": "Go and find a bag of balls.",
+         "tone": "kind",
+         "goto": "g"
+        },
+        {
+         "id": "in",
+         "label": "Go and find your car.",
+         "silent": true,
+         "end": "in"
         }
        ]
       }
@@ -252,7 +301,7 @@
      "ends": {
       "good": [
        {
-        "text": "The stand counts every one. When the ref says the game's off, the kids are still chanting your name in the dark.",
+        "text": "They all have a go. The lights never come back on, and nobody goes home. Somebody gets a photo of it. It's completely black.",
         "effects": {
          "fans": 6
         },
@@ -278,7 +327,7 @@
       ],
       "poor": [
        {
-        "text": "You miss more than you hit, and the kids cheer every miss louder than the goals. The game is called off at twenty to ten.",
+        "text": "They all have a go. Most of them are better than you in the dark. Somebody gets a photo of it. It's completely black.",
         "effects": {
          "fans": 4
         },
@@ -304,20 +353,33 @@
       ],
       "stop": [
        {
-        "text": "A steward says the insurance won't stand it, and the kids go back over the hoardings. The game's called off.",
+        "text": "They all have a go instead. It's very loud, and nobody knows if any of them went in. Somebody gets a photo of it. It's completely black.",
         "effects": {
-         "fans": 1
+         "fans": 2
         },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "the-night-the-lights-went",
+          "strength": 3
+         }
+        ],
         "arc": {
          "set": {
-          "path": "in"
+          "path": "kickabout"
          }
         }
        }
       ],
       "help": [
        {
-        "text": "You hold the torch while {groundsman.short} swears at a box of burnt wires. He gets one tower back on, and it's not enough. The game is called off.",
+        "text": "You hold the torch for him. There isn't a fuse. There's a hole, with a cable in it, and the cable's got two ends. \"Fuse,\" says {groundsman.short}.",
         "npc": [
          {
           "slot": "groundsman",
@@ -341,12 +403,18 @@
       ],
       "in": [
        {
-        "text": "Forty minutes in the dressing room with the heating off. The game's called off and the replay is a fortnight Tuesday.",
+        "text": "It takes you twenty minutes to find your car. You have to do it by the beep. On your way out there's a lad putting a spade in a skip.",
         "arc": {
          "set": {
           "path": "in"
          }
-        }
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 1
+         }
+        ]
        }
       ]
      }
@@ -368,11 +436,11 @@
      }
     ]
    },
-   "hint": "The floodlights have gone in the middle of a cup tie"
+   "hint": "Every light in the ground's gone out"
   },
   {
    "id": "lgt-1b-reporter",
-   "title": "Not the fuse box",
+   "title": "A hole",
    "stage": "phone",
    "after": {
     "beat": "lgt-1-dark",
@@ -383,7 +451,7 @@
    },
    "event": {
     "id": "arc-lgt-1b-reporter",
-    "title": "Not the fuse box",
+    "title": "A hole",
     "category": "media",
     "place": "club:car-park",
     "size": "medium",
@@ -398,8 +466,7 @@
      ]
     },
     "setup": [
-     "{reporter.name} rings. \"The cable was cut, not burnt. Two other grounds lost their lights this season in the seventieth minute. Somebody abroad had money on all three being called off.\"",
-     "\"I need somebody at the club to say it out loud. Nobody else will.\""
+     "The club's put a statement out about the lights. It says FUSE."
     ],
     "talk": {
      "start": "a",
@@ -407,25 +474,57 @@
       "a": {
        "who": "reporter",
        "say": [
-        "\"You were on the pitch. Did you see anybody by the box under the stand?\""
+        "\"Hi. Sorry about the noise. I'm in a hole,\" says {reporter.short}. \"It's behind your main stand. Did you see anybody with anything, that night?\""
        ],
        "replies": [
         {
-         "id": "say",
-         "label": "\"I'll say it. On the record.\"",
-         "tone": "brave",
+         "id": "like",
+         "label": "\"Anything like what?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "spade",
+         "label": "\"There was a lad with a spade.\"",
+         "tone": "honest",
          "end": "say"
         },
         {
-         "id": "off",
-         "label": "\"Off the record, yes. Don't use my name.\"",
+         "id": "fuse",
+         "label": "\"It was a fuse.\"",
+         "tone": "lie",
+         "end": "no"
+        },
+        {
+         "id": "who",
+         "label": "\"Does anybody know you're in there?\"",
+         "tone": "confident",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "reporter",
+       "say": [
+        "\"Did you see anybody with anything you'd dig with,\" she says. \"If you were digging.\""
+       ],
+       "replies": [
+        {
+         "id": "spade",
+         "label": "\"There was a spade.\"",
+         "tone": "honest",
+         "end": "say"
+        },
+        {
+         "id": "dark",
+         "label": "\"It was dark.\"",
          "tone": "calm",
          "end": "off"
         },
         {
-         "id": "no",
-         "label": "\"Talk to the club.\"",
-         "tone": "cold",
+         "id": "fuse",
+         "label": "\"It was a fuse.\"",
+         "tone": "lie",
          "end": "no"
         }
        ]
@@ -434,16 +533,20 @@
      "ends": {
       "say": [
        {
-        "text": "Her piece runs with your name in the second paragraph. The league opens an inquiry by Friday. The chairman doesn't speak to you for a week.",
+        "text": "It's on the front page. WHO DUG THE HOLE? There's an arrow pointing at the hole. On Thursday you stay out to do some free kicks, and the sprinklers come on. They come on the next Thursday as well.",
         "effects": {
-         "reputation": 3,
-         "boss": -2
+         "reputation": 3
         },
         "npc": [
          {
           "slot": "reporter",
           "bond": 8,
           "respect": 6
+         },
+         {
+          "slot": "groundsman",
+          "bond": -8,
+          "grudge": 6
          }
         ],
         "remember": [
@@ -462,7 +565,7 @@
       ],
       "off": [
        {
-        "text": "\"A source in the dressing room.\" Everyone in the dressing room knows it was you, and most of them are glad.",
+        "text": "She prints it. IT WAS DARK, it says, next to a big photo of you. By Friday somebody's had it put on a mug.",
         "effects": {
          "team": 2
         },
@@ -481,10 +584,14 @@
       ],
       "no": [
        {
-        "text": "The club says it was a fault. The groundsman reads it and says nothing at all.",
+        "text": "She prints it. There's a photo of the fuse, and it's a hole. The next morning there's a cabbage on your bonnet, and nobody says anything about it.",
         "npc": [
          {
           "slot": "groundsman",
+          "bond": 8
+         },
+         {
+          "slot": "reporter",
           "grudge": 3
          }
         ],
@@ -514,23 +621,23 @@
      }
     ]
    },
-   "hint": "The local reporter says the lights were cut on purpose"
+   "hint": "Somebody's rung from inside a hole"
   },
   {
    "id": "lgt-2-ground",
-   "title": "The groundsman",
+   "title": "I slipped",
    "stage": "3d",
    "after": {
     "beat": "lgt-1-dark",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-lgt-2-ground",
-    "title": "The groundsman",
+    "title": "I slipped",
     "category": "life",
     "place": "club:shed",
     "size": "medium",
@@ -544,8 +651,7 @@
      ]
     },
     "setup": [
-     "A season on. A man in Leeds has been charged. {groundsman.short} has his letter written: he's finishing in the summer. \"It was my box. My cable. Thirty years and somebody walked past me with a pair of cutters.\"",
-     "{if arc.mid=='say'}He knows you were the one who said it out loud.{/if}"
+     "{groundsman.short}'s shed. There's a letter on the bench. The envelope says MR CHAIRMAN. Out of the window his nephew's painting a line, and it isn't straight."
     ],
     "talk": {
      "start": "a",
@@ -553,18 +659,52 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "He's got the letter in an envelope on the bench, not sealed."
+        "{if arc.mid=='say'}\"Well, it was in the paper. Somebody's got to have done it.\"{/if}",
+        "{if arc.mid=='no'}\"Did you have that cabbage?\"{/if}",
+        "\"I've put that it was me,\" says {groundsman.short}. \"I've put I slipped.\""
        ],
        "replies": [
         {
-         "id": "stay",
-         "label": "\"Stay. Who else is going to switch the new ones on?\"",
-         "tone": "kind",
+         "id": "slip",
+         "label": "\"You slipped. With a spade.\"",
+         "tone": "confident",
+         "goto": "b"
+        },
+        {
+         "id": "who",
+         "label": "\"They'll never believe that.\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "stamp",
+         "label": "\"D'you want a stamp?\"",
+         "tone": "cold",
+         "end": "go"
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "\"It's my back,\" he says. Outside, his nephew's just walked through the line. \"He's only just got the flat, look.\""
+       ],
+       "replies": [
+        {
+         "id": "moles",
+         "label": "\"Say it was moles.\"",
+         "tone": "reckless",
          "end": "stay"
         },
         {
-         "id": "go",
-         "label": "\"Thirty years. You've earned it.\"",
+         "id": "him",
+         "label": "\"Let him tell them.\"",
+         "tone": "honest",
+         "end": "own"
+        },
+        {
+         "id": "stamp",
+         "label": "\"D'you want a stamp?\"",
          "tone": "calm",
          "end": "go"
         }
@@ -574,11 +714,15 @@
      "ends": {
       "stay": [
        {
-        "text": "He licks the envelope and seals it and puts it in the bin. \"One more season, then.\"",
+        "text": "He looks at the letter. \"Moles,\" he says. There's a man comes every Tuesday now, with traps. The club's paying him by the day. He's not caught one yet.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 6
+          "bond": 10,
+          "respect": 2
          }
         ],
         "arc": {
@@ -588,13 +732,32 @@
         }
        }
       ],
-      "go": [
+      "own": [
        {
-        "text": "He posts it on the way home. The club gives him a clock.",
+        "text": "He does tell them. He's at the garden centre now. {groundsman.short} paints the lines on his own, on his knees, and it takes him till dinner.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 2
+          "bond": -2,
+          "respect": 6,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "ground": "stay",
+          "neph": "gone"
+         }
+        }
+       }
+      ],
+      "go": [
+       {
+        "text": "He's got a tin of them. He posts it on his way home. The club gives him a spade with his name on it.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
          }
         ],
         "arc": {
@@ -623,23 +786,23 @@
      }
     ]
    },
-   "hint": "A season on, the groundsman wants to finish"
+   "hint": "There's a letter in the groundsman's shed"
   },
   {
    "id": "lgt-3-switch",
-   "title": "The new lights",
+   "title": "A red button",
    "stage": "3d",
    "after": {
     "beat": "lgt-2-ground",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     20,
+     40
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-lgt-3-switch",
-    "title": "The new lights",
+    "title": "A red button",
     "category": "life",
     "place": "ground:pitch",
     "size": "medium",
@@ -654,8 +817,8 @@
      ]
     },
     "setup": [
-     "New floodlights, white and quiet, a big red lever in a box with a padlock. The club wants a photo of somebody pulling it before the first home game.",
-     "{if arc.path=='kickabout'}A girl from the front row that night is holding a sign: I WAS THERE WHEN THEY WENT OUT.{/if}"
+     "New lights. There's a red button on a box by the tunnel, and a rope, and a man with a ribbon. You've had them on the back of a lorry till now.",
+     "{if arc.path=='kickabout'}{kidfan.short}'s down the front holding a sign up. It's just black.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -663,27 +826,39 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "\"They want you on the lever,\" says {groundsman.short}{if arc.ground=='go'}, who has come back for the day in his good coat{/if}."
+        "{if arc.ground=='go'}{groundsman.short}'s come back for it. He's in his good coat, on the wrong side of the rope. \"They want you to press it, look,\" he says.{/if}",
+        "{if !arc.ground=='go' && !arc.neph=='gone'}\"They want you to press it,\" says {groundsman.short}. \"Not him. Don't let him near it.\" His nephew's got his hands in his pockets.{/if}",
+        "{if !arc.ground=='go' && arc.neph=='gone'}\"They want you to press it,\" says {groundsman.short}. He's polished it.{/if}"
        ],
        "replies": [
         {
          "id": "both",
-         "label": "\"Both of us. His hand and mine.\"",
+         "label": "\"Nah. Come here. You do it.\"",
          "tone": "kind",
          "end": "both"
         },
         {
          "id": "kid",
-         "label": "Give the lever to the girl with the sign.",
+         "label": "Give it to the girl with the sign.",
          "tone": "kind",
+         "end": "kid",
          "requires": [
           "arc.path=='kickabout'"
-         ],
-         "end": "kid"
+         ]
+        },
+        {
+         "id": "neph",
+         "label": "\"Let the lad do it.\"",
+         "tone": "reckless",
+         "end": "neph",
+         "requires": [
+          "!arc.ground=='go'",
+          "!arc.neph=='gone'"
+         ]
         },
         {
          "id": "me",
-         "label": "Pull it yourself for the photo.",
+         "label": "Press it.",
          "tone": "confident",
          "end": "me"
         }
@@ -693,8 +868,22 @@
      "ends": {
       "both": [
        {
-        "if": "arc.ground=='stay' || arc.path=='help'",
-        "text": "The lights come on over a full stand, one tower at a time. He keeps his hand on the lever after.",
+        "if": "arc.ground=='go'",
+        "text": "He ducks under the rope. It takes him a while, with his back. He presses it like a doorbell. Then he goes back round and stands on the other side again.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 10
+         }
+        ],
+        "arc": {
+         "end": "the-switch"
+        },
+        "cutscene": "cs-bench",
+        "book": "the-night-the-lights-went"
+       },
+       {
+        "text": "He wipes his hand down his trousers. He presses it. Everything goes white, and he looks up at it for quite a long time. \"Fuse,\" he says.",
         "npc": [
          {
           "slot": "groundsman",
@@ -704,34 +893,13 @@
         "arc": {
          "end": "the-switch"
         },
-        "cutscene": "cs-bench"
-       },
-       {
-        "text": "The lights come on. He shakes your hand and goes back to his car before the game.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 4,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "held-the-torch",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-dark"
-        },
         "cutscene": "cs-bench",
         "book": "the-night-the-lights-went"
        }
       ],
       "kid": [
        {
-        "text": "She pulls it with both hands and the ground goes white. Her sign ends up in the club shop window.",
+        "text": "She presses it with both hands. Everything goes white. She turns her sign round. It's white on the back.",
         "effects": {
          "fans": 4
         },
@@ -748,17 +916,36 @@
         "book": "the-kickabout-in-the-dark"
        }
       ],
+      "neph": [
+       {
+        "text": "He presses it. Everything goes white. He's so pleased he presses it again.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-switch"
+        },
+        "cutscene": "cs-quiet-moment",
+        "book": "the-night-the-lights-went"
+       }
+      ],
       "me": [
        {
         "if": "arc.path=='kickabout'",
-        "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
+        "text": "It's a good photo. You can see {groundsman.short} at the edge of it. He's looking at your thumb.",
         "effects": {
          "fans": 4
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6
+          "bond": 4
          }
         ],
         "remember": [
@@ -771,31 +958,24 @@
         "arc": {
          "end": "the-kickabout"
         },
-        "cutscene": "cs-drive-past",
+        "cutscene": "cs-quiet-moment",
         "book": "the-kickabout-in-the-dark"
        },
        {
-        "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
+        "text": "It's a good photo. You can see {groundsman.short} at the edge of it. He's looking at your thumb.",
         "effects": {
          "fans": 3
         },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "held-the-torch",
-          "strength": 3
+          "bond": -2
          }
         ],
         "arc": {
          "end": "the-dark"
         },
-        "cutscene": "cs-drive-past",
+        "cutscene": "cs-quiet-moment",
         "book": "the-night-the-lights-went"
        }
       ]
@@ -818,7 +998,7 @@
      }
     ]
    },
-   "hint": "Two seasons on, the new lights go on"
+   "hint": "There's a ribbon across the tunnel"
   }
  ]
 }

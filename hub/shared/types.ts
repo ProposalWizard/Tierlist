@@ -66,7 +66,9 @@ export interface PostOptions {
   shareToFeed?: boolean; coverAt?: number; trial?: boolean; comments?: boolean; duet?: boolean; stitch?: boolean;
 }
 export interface Post {
-  id: string; videoId: string; versionId: string; kind: Kind; state: PostState; at: number | null; note: string | null; repeatOk: boolean; /** Somebody chose this version over the one the hub uses by itself. Then it stays, also when a newer one is approved. */ pinned: boolean;
+  id: string; videoId: string; versionId: string; kind: Kind; state: PostState; at: number | null; note: string | null; /** Somebody ticked "post it again". */ repeatOk: boolean;
+  /** What they were asked about then, by account: everything that was there at that moment (`at`), and what these other posts of the video put there. Whatever turns up later nobody was asked about, so it does stop this post. Read it with askedAbout (worker/core/views.ts). */ again: Record<string, { at: number; posts: string[] }> | null;
+  /** Somebody chose this version over the one the hub uses by itself. Then it stays, also when a newer one is approved. */ pinned: boolean;
   approvedBy: string | null; approvedAt: number | null; approvedHow: string | null; approvedPrint: string | null;
   by: string; via: Via; label: string | null; madeAt: number; changedAt: number; doneAt: number | null;
 }
@@ -109,12 +111,15 @@ export interface VideoCard extends Video {
   poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null } | null;
   /** The newest approved version. This is what "the latest video" means. */
   approved: { id: string; n: number } | null;
-  versions: number; openNotes: number; hasScript: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
+  versions: number; openNotes: number; hasScript: boolean; /** At least one account has words of its own for it. */ ownWords?: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
   /** When it last went out somewhere. */ outAt: number | null;
   /** What somebody said they are doing on it right now. Gone after a day, or as soon as a post of it is made or a new version comes in. */ working?: Doing | null;
 }
 export interface Doing { text: string; by: string; via: Via; label: string | null; at: number }
-export interface TargetView extends Target { account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string } }
+export interface TargetView extends Target {
+  account: Pick<Account, "id" | "name" | "platform" | "how" | "handle" | "state" | "url">; problems: Problem[]; text: { title: string; text: string };
+  /** While something is wrong with it (`error`) and the hub goes on by itself: when. Null: the hub does nothing more with it by itself. */ again: number | null;
+}
 /** `takes`: the post still waits for a yes and moves to this version by itself once somebody approves it. A post that has its yes never swaps by itself: what was approved is what goes out. */
 export interface NewerVersion { id: string; n: number; approved: boolean; takes: boolean; by: string; via: Via; label: string | null; at: number; note: string | null }
 export interface PostView extends Post {

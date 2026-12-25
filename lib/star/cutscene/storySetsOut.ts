@@ -17,7 +17,7 @@
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { BuiltSet, SetOpts } from "./locations3d";
-import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Put as Way, type Sheet, type StoryOutId } from "./storyOutStage";
+import { SKIES, Signs, Stage, mirrorCloud, mirrorRoofs, mirrorTrees, out, passers, railCanvas, smear, traffic, type Put as Shift, type Sheet, type StoryOutId } from "./storyOutStage";
 import { bigCar, dadsVan, oldHatch, parkedCar, sitter, theBus, type Vehicle } from "./storyVehicles";
 import { Town, busShelter, flats, pylon, shop, streetLamp, wheelieBin, wires, type Panes } from "./storyOutTown";
 import { Bag, Decals, Greens, Limbs, Loop, Water, cv, footballer, grassTile, groundMat, hardTile, maskCanvas, mixHex, mongrel, mudTile, paintMat, panorama, patch, rand, tex, tone, type P3, type PieceOpts, type Put } from "./storyOutKit";
@@ -162,7 +162,14 @@ function buildRec(S: Stage) {
   P.cyl(1.3, 2.3, 34, -112, 28, -64, mixHex(gold ? "#8a5a48" : "#6d6f6e", far, 0.45), 12); P.cyl(1.6, 1.6, 0.9, -112, 43.5, -64, far, 12);
   { const pc = gold ? "#8d6c64" : "#7d8887", py = [{ x: -78, z: 22, h: 30, yaw: 1.2 }, { x: -86, z: -26, h: 33, yaw: 1.35 }, { x: -104, z: -84, h: 36, yaw: 1.5 }]; for (const p of py) pylon(P, p.x, p.z, p.h, p.yaw, pc); wires(P, py[0], py[1], pc); wires(P, py[1], py[2], pc); }
 
-  { const c0 = mixHex(gold ? "#96705f" : "#7a8584", far, 0.35); for (const [x, z, w, h, yaw] of [[104, -34, 22, 27, 0.35], [118, -3, 20, 33, 0.2], [96, 24, 24, 24, -0.15]] as number[][]) P.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => { P.box(11, h, w, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) P.box(0.3, 1.1, w - 1.2, -5.5, y, 0, tone(c0, -0.14)); P.box(4, 2.6, 6, 0, h + 1.2, 0, tone(c0, -0.08)); }); }
+  // the tower blocks: the mist would take all of it (110 m off), so they carry their own: blue-grey with rows of windows, gone to mist at the foot
+  { const b = new Bag(T), top = gold ? "#9a7468" : "#6c7b82", mist = gold ? "#dba47f" : "#b9c5c4";
+    for (const [x, z, w, h, yaw] of [[104, -34, 22, 27, 0.35], [118, -3, 20, 33, 0.2], [96, 24, 24, 24, -0.15]] as number[][]) b.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => {
+      const n = Math.round(h / 2.7), s = h / n;
+      for (let j = 0; j < n; j++) { const k = Math.max(0, 1 - (j + 0.5) / (n * 0.85)) ** 0.9, c = mixHex(top, mist, k), y = j * s; b.box(11, s, w, 0, y + s / 2, 0, c); for (let i = -4; i <= 4; i++) { const Z = (i * (w - 2)) / 9; b.quad([-5.6, y + 0.8, Z - 0.7], [-5.6, y + 0.8, Z + 0.7], [-5.6, y + 2.1, Z + 0.7], [-5.6, y + 2.1, Z - 0.7], (i * 7 + j * 5 + Math.round(x)) % 13 === 0 ? mixHex("#e8c27c", c, 0.25 + k * 0.6) : mixHex(gold ? "#6f4f4c" : "#4a5d68", c, 0.25 + k * 0.7)); } }
+      b.box(4, 2.6, 6, 0, h + 1.2, 0, tone(top, -0.05));
+    });
+    const m = S.add(b.mesh(S.keep(new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide })), { cast: false, receive: false, name: "towers" })); S.keep(m.geometry); }
 
   // ── the old car by the gate, and the new one ──
   const cAt = REC.carAt, cYaw = REC.carYaw, old = S.vehicle(oldHatch(T, kit), cAt, cYaw), b2 = S.vehicle(bigCar(T, kit, "black"), REC.car2At, REC.car2Yaw);
@@ -188,10 +195,10 @@ function buildRec(S: Stage) {
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
   // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out
-  const put: Way[] = mans.map(() => [0, 0]); let dogPut: Way = [0, 0];
+  const put: Shift[] = mans.map(() => [0, 0]); let dogPut: Shift = [0, 0];
   const round = (l: Loop) => Array.from({ length: 28 }, (_, k): [number, number] => { const p = l.at((k / 28) * l.len); return [p.x, p.z]; });
   S.room((move) => { mans.forEach((m, i) => { put[i] = move(round(m.loop), put[i]); }); dogPut = move(round(way), dogPut); });
-  const moved = <P extends { x: number; z: number }>(p: P, o: Way): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
+  const moved = <P extends { x: number; z: number }>(p: P, o: Shift): P => (o && (o[0] || o[1]) ? { ...p, x: p.x + o[0], z: p.z + o[1] } : p);
   const pos = (i: number, t: number) => moved(mans[i].loop.at(gone(mans[i], t)), put[i]);
   const shade = S.add(new T.InstancedMesh(S.keep(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), S.keep(new T.MeshBasicMaterial({ map: S.keep(blobTex(T)), transparent: true, depthWrite: false, color: "#1a140e", opacity: 0.5 })), N + 2)); shade.renderOrder = 2; shade.frustumCulled = false; shade.userData.cameraPass = true; S.keep({ dispose: () => shade.dispose() });
   const ball = S.add(new T.Mesh(S.keep(new T.SphereGeometry(0.11, 12, 9)), S.keep(kit.mat("#f1efe6", { rough: 0.6 })))); ball.castShadow = true; ball.userData.cameraPass = true;

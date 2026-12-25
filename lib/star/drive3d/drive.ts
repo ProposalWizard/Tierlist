@@ -402,14 +402,14 @@ export function cycleCam(S: DriveSession) { S.cam = S.cam === "chase" ? "bumper"
 export function arrivalLine(carId: string, mate: string, level = 1): string {
   const fancy = ["super", "sports"].includes(carId) || level >= 4;
   const L: Record<string, string> = {
-    hatch: `${mate}: "Here he is. Sensible little motor, that."`,
-    family: `${mate}: "Room for the whole back four in that."`,
-    suv: `${mate}: "Look at the size of it! Parking that's a skill."`,
-    classic: `${mate}: "Proper old school. Where'd you find that?"`,
+    hatch: `${mate}: "Here he is. My nan's got that one. She loves hers."`,
+    family: `${mate}: "You could get the whole back four in that. And the shopping."`,
+    suv: `${mate}: "Did you park that or land it?"`,
+    classic: `${mate}: "Does it go? Did you have to push it?"`,
     sports: `${mate}: "Easy, easy! Who d'you think you are?"`,
-    super: `${mate}: "No way. NO WAY. Give us a go after training!"`,
+    super: `${mate}: "No way. No. Give us a go. Give us the keys."`,
   };
-  return L[carId] ?? (fancy ? `${mate}: "Someone's been paid!"` : `${mate}: "Morning. Nice wheels."`);
+  return L[carId] ?? (fancy ? `${mate}: "Somebody's been paid."` : `${mate}: "Morning. You've left your lights on."`);
 }
 
 /** The route's time from gate to gate on auto with no traffic (the tests' number). */

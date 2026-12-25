@@ -1,8 +1,8 @@
 {
  "id": "arc-the-standby-list",
- "title": "The standby list",
+ "title": "Not that soap",
  "owner": "manager",
- "summary": "You're on the under-21 standby list. A lad has a tight hamstring, and if he's out by Friday you're on the plane. You promise your mum a shirt from the camp. A season on, the list comes out again.",
+ "summary": "You're on standby for the under-21s. It's only standby. There's a lad with a tight hamstring, and if it gets any tighter you're on a plane. Your mum hopes he's all right. She doesn't hope he's TOO all right. She'd like one of them little soaps.",
  "size": "medium",
  "about": {
   "who": [
@@ -23,7 +23,8 @@
   "when": [
    "age>=19",
    "age<=23",
-   "age<=21"
+   "age<=21",
+   "caps<1"
   ]
  },
  "shape": {
@@ -37,30 +38,40 @@
   {
    "slot": "mum",
    "pick": "mum"
+  },
+  {
+   "slot": "rival",
+   "pick": "rival"
   }
  ],
  "vars": {
   "path": "none",
-  "went": 0
+  "went": 0,
+  "soap": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-shirt",
-   "title": "The shirt on her wall",
-   "text": "You went with the under-21s. Your mum has the shirt in a frame in the hall."
+   "title": "Use the other one",
+   "text": "There's a soap on the side of your mum's bath with a badge on it. You've got to use the other one."
   },
   {
    "id": "next-time",
-   "title": "Next time",
-   "text": "You were on the standby list and the plane went without you. Your mum still says next time."
+   "title": "It's just a dish",
+   "text": "There's a little dish on the side of your mum's bath. It's just a dish, she says. You're not allowed to move it."
+  },
+  {
+   "id": "used-it",
+   "title": "Is that what it smells like?",
+   "text": "It did nine days, that soap. She's kept the dish."
   }
  ],
  "promises": {
   "p-mums-shirt": {
    "id": "p-mums-shirt",
    "to": "mum",
-   "text": "Bring Mum a shirt from the under-21 camp",
+   "text": "Get your mum one of them little soaps, from the hotel",
    "due": {
     "weeks": [
      1,
@@ -70,39 +81,33 @@
    "keptBy": {
     "beat": "sbl-2",
     "ends": [
-     "pack"
+     "go",
+     "soap"
     ]
    },
-   "dueText": "If you go, by the end of the camp",
-   "remind": "\"Don't forget my shirt. Medium. Your auntie wants one and all but she's not getting one.\"",
+   "dueText": "If you go",
+   "remind": "\"I've been on the internet. They're shaped like a shell.\"",
    "kept": {
-    "text": "You said you'd bring her a shirt.",
+    "text": "You said you'd get her a soap, and she got a soap.",
     "npc": [
      {
       "slot": "mum",
       "bond": 4
      }
-    ],
-    "remember": [
-     {
-      "slot": "mum",
-      "tag": "kept-the-camp-shirt-promise",
-      "strength": 2
-     }
     ]
    },
    "broken": {
-    "text": "You said you'd bring her a shirt.",
+    "text": "You said you'd get her a soap.",
     "npc": [
      {
       "slot": "mum",
-      "bond": -4
+      "bond": -3
      }
     ],
     "remember": [
      {
       "slot": "mum",
-      "tag": "no-shirt-from-the-camp",
+      "tag": "said-id-get-her-a-soap",
       "strength": 2
      }
     ]
@@ -112,19 +117,19 @@
  "beats": [
   {
    "id": "sbl-1",
-   "title": "Standby",
+   "title": "Get excited",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "n": 1,
    "event": {
     "id": "arc-sbl-1",
-    "title": "Standby",
+    "title": "Get excited",
     "category": "career",
     "place": "compound:office",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -135,7 +140,7 @@
      ]
     },
     "setup": [
-     "The gaffer calls you into his office and shuts the door. He has a printed email on the desk with the national badge at the top and your name on the second page."
+     "The gaffer's shut the door. He's got an email. He's had it printed out, and it's two pages. You're on the second one."
     ],
     "talk": {
      "start": "s1",
@@ -143,65 +148,123 @@
       "s1": {
        "who": "manager",
        "say": [
-        "\"Under-21 standby. One of their lads has a tight hamstring. If he fails a test on Friday, you're on a plane Monday. Don't tell the world yet.\""
+        "\"Under-21s,\" he says. \"Don't get excited. It's only standby.\""
        ],
        "replies": [
         {
-         "id": "great",
-         "label": "\"Brilliant. I'll be ready.\"",
-         "tone": "confident",
-         "goto": "s2"
+         "id": "excited",
+         "label": "Get excited.",
+         "tone": "reckless",
+         "goto": "s3",
+         "set": [
+          "excited"
+         ]
         },
         {
-         "id": "club",
-         "label": "\"What about Saturday here?\"",
+         "id": "do",
+         "label": "\"What do I do?\"",
          "tone": "humble",
-         "goto": "s3"
+         "goto": "s3",
+         "set": [
+          "do"
+         ]
         },
         {
-         "id": "calm",
-         "label": "\"Okay.\"",
-         "tone": "calm",
-         "goto": "s2"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "s2"
+         "id": "who",
+         "label": "\"Who's hurt?\"",
+         "tone": "honest",
+         "goto": "s4",
+         "set": [
+          "who"
+         ]
         }
        ]
       },
       "s3": {
        "who": "manager",
        "say": [
-        "\"Saturday you play for me. Monday you might play for them. Both, if you behave.\""
+        "{if said:excited}\"That's enough,\" he says.{/if}{if said:do}\"You stand by,\" he says.{/if} \"There's a lad with a tight hamstring. If it gets any tighter, you're on a plane Monday. Don't tell anybody.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Then both.\"",
-         "tone": "confident",
+         "id": "mum",
+         "label": "\"Can I tell my mum?\"",
+         "tone": "kind",
+         "goto": "s5"
+        },
+        {
+         "id": "tight",
+         "label": "\"How tight is it?\"",
+         "tone": "honest",
+         "goto": "s4",
+         "set": [
+          "tight"
+         ]
+        }
+       ]
+      },
+      "s4": {
+       "who": "manager",
+       "say": [
+        "{if said:who}\"Nobody's hurt,\" he says. \"There's a lad with a tight hamstring. If it gets any tighter, you're on a plane Monday.\"{/if}{if said:tight}\"I don't KNOW how tight,\" he says. He turns it over. \"It doesn't say.\"{/if}",
+        "\"And don't tell anybody.\""
+       ],
+       "replies": [
+        {
+         "id": "mum",
+         "label": "\"Can I tell my mum?\"",
+         "tone": "kind",
+         "goto": "s5"
+        },
+        {
+         "id": "nobody",
+         "label": "\"I won't say a word.\"",
+         "tone": "calm",
+         "end": "nobody"
+        }
+       ]
+      },
+      "s5": {
+       "who": "manager",
+       "say": [
+        "\"Does she talk?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "lie",
          "goto": "s2"
+        },
+        {
+         "id": "yes",
+         "label": "\"Well. Yeah.\"",
+         "tone": "honest",
+         "goto": "s2",
+         "set": [
+          "yes"
+         ]
         }
        ]
       },
       "s2": {
        "who": "mum",
        "say": [
-        "You ring your mum in the car park before you've told anyone else. She screams. Then she says, \"Bring me a shirt. Promise me.\""
+        "{if said:yes}\"Friday, then,\" he says. \"Tell her Friday.\"{/if} You ring her from the car park.",
+        "\"Is he badly hurt?\" says your mum. It's just tight, you say. \"Oh, good,\" she says. She has a think. \"Not TOO good, though.\"",
+        "\"Get us one of them little soaps. From the hotel. They do lovely soaps.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I promise. If I go.\"",
+         "label": "\"I'll get you a soap.\"",
          "tone": "kind",
          "end": "promised",
          "promise": "p-mums-shirt"
         },
         {
          "id": "maybe",
-         "label": "\"Mum, I might not even go.\"",
+         "label": "\"I might not even go, Mum.\"",
          "tone": "honest",
          "end": "maybe"
         }
@@ -211,22 +274,14 @@
      "ends": {
       "promised": [
        {
-        "text": "She's told her sister before you've hung up. You can hear her sister through the phone.",
+        "text": "She doesn't tell a soul. On the Thursday the gaffer's stood in the queue at the bank. \"I hear he's on standby,\" says the woman behind the glass.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "mum",
           "bond": 6
-         },
-         {
-          "slot": "manager",
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "promised-a-camp-shirt",
-          "strength": 2
          }
         ],
         "arc": {
@@ -238,7 +293,7 @@
       ],
       "maybe": [
        {
-        "text": "\"You'll go,\" she says. She says it three more times before she lets you go.",
+        "text": "\"No. No, course,\" she says. On the Thursday there's a little dish on the side of her bath, next to the taps. There's nothing in it yet.",
         "npc": [
          {
           "slot": "mum",
@@ -252,6 +307,26 @@
         "arc": {
          "set": {
           "path": "maybe"
+         }
+        }
+       }
+      ],
+      "nobody": [
+       {
+        "text": "Your mum rings at teatime. She's had to hear it off next door. It's on the internet, both pages. \"I hope he's all right,\" she says. \"Not ALL right. And get us one of them little soaps, if you go.\"",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 4
+         },
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "nobody"
          }
         }
        }
@@ -271,11 +346,11 @@
      }
     ]
    },
-   "hint": "You're on the under-21 standby list"
+   "hint": "The gaffer's had an email"
   },
   {
    "id": "sbl-2",
-   "title": "Friday",
+   "title": "It's only tight",
    "stage": "phone",
    "after": {
     "beat": "sbl-1",
@@ -287,14 +362,14 @@
    "n": 2,
    "event": {
     "id": "arc-sbl-2",
-    "title": "Friday",
+    "title": "It's only tight",
     "category": "career",
     "place": "home:kitchen",
     "size": "medium",
     "rarity": "follow-up",
     "template": "phone-call",
-    "screen": "card",
-    "speaker": "manager",
+    "screen": "telltale",
+    "speaker": "rival",
     "trigger": {
      "when": [
       "arrive:training",
@@ -302,100 +377,9 @@
      ]
     },
     "setup": [
-     "Friday. The under-21 coach rings at half four. The lad with the hamstring took his test this morning."
+     "It's Friday. It's {rival.name}. He's never rung you in his life."
     ],
-    "choices": [
-     {
-      "id": "pack",
-      "label": "Pack your bag and wait for the word.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "chance": 0.5,
-        "text": "He failed it. You fly Monday, train four days at a hotel with very good grass and come on for the last eleven minutes. You keep your shirt on the plane home in a carrier bag.",
-        "effects": {
-         "fame": 3,
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 4
-         },
-         {
-          "slot": "mum",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "brought-me-the-camp-shirt",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "went": 1
-         }
-        }
-       },
-       {
-        "chance": 0.5,
-        "text": "He passed it. You unpack. The coach says you're next on the list and he means it.",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "went": 0
-         }
-        },
-        "promiseBroken": [
-         "p-mums-shirt"
-        ]
-       }
-      ]
-     },
-     {
-      "id": "dont",
-      "label": "Don't get your hopes up. Go to bed.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "He passed it. You're asleep before the coach rings to say so.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -1
-         },
-         {
-          "slot": "manager",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "set": {
-          "went": 0
-         }
-        },
-        "promiseBroken": [
-         "p-mums-shirt"
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "went-to-bed-on-the-standby-call",
-          "strength": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -405,15 +389,253 @@
      {
       "slot": "mum",
       "pick": "mum"
+     },
+     {
+      "slot": "rival",
+      "pick": "rival"
      }
-    ]
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "rival",
+       "say": [
+        "\"Mate! How ARE you?\" he says. \"It's a lot better, by the way. The hamstring. If anybody's asking.\""
+       ],
+       "replies": [
+        {
+         "id": "is-you",
+         "label": "\"Is that YOU?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
+         "id": "great",
+         "label": "\"That's great. That's really great.\"",
+         "tone": "lie",
+         "goto": "p3"
+        },
+        {
+         "id": "how",
+         "label": "\"How much better?\"",
+         "tone": "calm",
+         "goto": "p3"
+        }
+       ]
+      },
+      "p2": {
+       "who": "rival",
+       "say": [
+        "\"Who did you think it was?\" he says. \"I'm on the first page.\"",
+        "You can hear him going up some stairs. \"It's only tight when I run. They're testing it at four. What would you do? If it was yours?\""
+       ],
+       "replies": [
+        {
+         "id": "rest",
+         "label": "\"I'd rest it.\"",
+         "tone": "honest",
+         "end": "go"
+        },
+        {
+         "id": "why",
+         "label": "\"Why are you asking ME?\"",
+         "tone": "cold",
+         "goto": "p5"
+        },
+        {
+         "id": "fine",
+         "label": "\"You'll be fine, mate.\"",
+         "tone": "kind",
+         "goto": "p4"
+        }
+       ]
+      },
+      "p3": {
+       "who": "rival",
+       "say": [
+        "\"It's great. It's only tight when I run,\" he says. You can hear him going up some stairs. \"They're testing it at four. What would you do? If it was yours?\""
+       ],
+       "replies": [
+        {
+         "id": "rest",
+         "label": "\"I'd rest it.\"",
+         "tone": "honest",
+         "end": "go"
+        },
+        {
+         "id": "why",
+         "label": "\"Why are you asking ME?\"",
+         "tone": "cold",
+         "goto": "p5"
+        },
+        {
+         "id": "fine",
+         "label": "\"You'll be fine, mate.\"",
+         "tone": "kind",
+         "goto": "p4"
+        }
+       ]
+      },
+      "p5": {
+       "who": "rival",
+       "say": [
+        "He's stopped on the stairs. \"Dunno,\" he says. \"They all just keep asking how tight it is.\""
+       ],
+       "replies": [
+        {
+         "id": "rest",
+         "label": "\"Rest it. Honestly.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "fine",
+         "label": "\"Look, you'll be fine.\"",
+         "tone": "calm",
+         "goto": "p4"
+        }
+       ]
+      },
+      "p4": {
+       "who": "rival",
+       "say": [
+        "\"Yeah?\" he says. \"Yeah. Cheers.\" He's still there. \"D'you want anything bringing back?\" He says it quite fast."
+       ],
+       "replies": [
+        {
+         "id": "soap",
+         "label": "\"One of the little soaps.\"",
+         "tone": "humble",
+         "end": "soap"
+        },
+        {
+         "id": "nothing",
+         "label": "\"No. You're all right.\"",
+         "tone": "calm",
+         "end": "stay"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
+       {
+        "text": "\"Well, you WOULD say that,\" he says. He rings them at ten to four, though. You get four days in a hotel, on the bench, in a very big coat. You come home with eleven soaps and a shower cap.",
+        "effects": {
+         "fame": 2,
+         "reputation": 1,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -2,
+          "respect": 4
+         },
+         {
+          "slot": "mum",
+          "bond": 6
+         },
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 1,
+          "soap": 1
+         }
+        }
+       }
+      ],
+      "stay": [
+       {
+        "if": "promise(p-mums-shirt)",
+        "text": "You watch it at your mum's. He comes on near the end. \"He's not even LIMPING,\" says your mum. When you go up to wash your hands, the little dish has got her earrings in it.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "grudge": -6,
+          "respect": 2
+         },
+         {
+          "slot": "mum",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 0,
+          "soap": 0
+         }
+        },
+        "promiseBroken": [
+         "p-mums-shirt"
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "said-id-get-her-a-soap",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "text": "You watch it at your mum's. He comes on near the end. \"He's not even LIMPING,\" says your mum.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "grudge": -6,
+          "respect": 2
+         },
+         {
+          "slot": "mum",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 0,
+          "soap": 0
+         }
+        }
+       }
+      ],
+      "soap": [
+       {
+        "text": "\"A what?\" he says. The week after, there's a jiffy bag on your mat. It's a soap. It's got a hair on it. You get it off, and you take it round your mum's.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "grudge": -6
+         },
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 0,
+          "soap": 2
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "Friday: the fitness test"
+   "hint": "It's a lad who never rings you"
   },
   {
    "id": "sbl-3",
-   "title": "The list again",
-   "stage": "phone",
+   "title": "Not THAT one",
+   "stage": "3d",
    "after": {
     "beat": "sbl-1",
     "seasons": [
@@ -424,13 +646,13 @@
    "n": 3,
    "event": {
     "id": "arc-sbl-3",
-    "title": "The list again",
+    "title": "Not THAT one",
     "category": "career",
-    "place": "home:hall",
+    "place": "home:mums",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -439,74 +661,10 @@
      ]
     },
     "setup": [
-     "A season on. The under-21 squad is announced on the radio while you're in the car.",
-     "{if arc.went==1}Your mum's hall has a frame in it now, with a shirt that's too big for her.{/if}",
-     "{if arc.went==0}You're on the standby list again. Second page.{/if}"
+     "{if arc.soap>=1}You're washing your hands at your mum's. \"Not THAT one!\" she shouts, up the stairs. It's on its own little dish. It's got a badge on it. It's been a year.{/if}",
+     "{if !arc.soap>=1}You're washing your hands at your mum's. There's a little dish next to the taps. There's nothing in it. It's been a year.{/if}"
     ],
-    "choices": [
-     {
-      "id": "ring",
-      "label": "Ring your mum.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.went==1",
-        "text": "She's already heard. \"Next time,\" she says, \"I'm coming with you.\"",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "the-shirt"
-        },
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "\"Next time,\" she says. She's said it every time since you were nine.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "next-time"
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     },
-     {
-      "id": "train",
-      "label": "Turn it off and go to training.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.went==1",
-        "text": "You train well. The shirt in her hall is still the first thing anyone sees.",
-        "effects": {
-         "boss": 1
-        },
-        "arc": {
-         "end": "the-shirt"
-        },
-        "cutscene": "cs-kit-room"
-       },
-       {
-        "text": "You train well, and the gaffer notices.",
-        "effects": {
-         "boss": 1
-        },
-        "arc": {
-         "end": "next-time"
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -517,9 +675,164 @@
       "slot": "mum",
       "pick": "mum"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.soap>=1",
+      "then": "m1",
+      "else": "m2"
+     },
+     "nodes": {
+      "m1": {
+       "who": "mum",
+       "say": [
+        "She's come up with your coat. \"That list's out again,\" she says.",
+        "{if caps>=1}\"I know. You're on the proper one now. I'm only saying.\"{/if}{if caps<1 && age>=22}\"You're too old for it, it says.\"{/if}{if caps<1 && age<22}\"You're on the second page. I'm only saying.\"{/if}",
+        "{if arc.soap==2}She's looking at the soap. \"It's got smaller, that,\" she says. \"Have you been at it?\"{/if}{if !arc.soap==2}She turns the soap round, so the badge is at the front.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "use",
+         "label": "Use the soap.",
+         "tone": "reckless",
+         "end": "use"
+        },
+        {
+         "id": "other",
+         "label": "Use the other one.",
+         "tone": "kind",
+         "end": "other"
+        },
+        {
+         "id": "more",
+         "label": "\"I can get you another one.\"",
+         "tone": "confident",
+         "end": "more"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "She's come up with your coat. \"That list's out again,\" she says.",
+        "{if caps>=1}\"I know. You're on the proper one now. I'm only saying.\"{/if}{if caps<1 && age>=22}\"You're too old for it, it says.\"{/if}{if caps<1 && age<22}\"You're on the second page. I'm only saying.\"{/if}",
+        "She moves the dish along a bit."
+       ],
+       "replies": [
+        {
+         "id": "shop",
+         "label": "Get her a posh one, from the shops.",
+         "tone": "lie",
+         "end": "shop"
+        },
+        {
+         "id": "what",
+         "label": "\"What's the dish for?\"",
+         "tone": "honest",
+         "end": "dish"
+        },
+        {
+         "id": "coat",
+         "label": "\"Right. Where's my coat?\"",
+         "tone": "calm",
+         "end": "dish"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "use": [
+       {
+        "text": "\"You've USED it,\" she says. She gets hold of your hands, and she has a smell. \"Is that what it smells like?\" She shuts the door. You can hear the taps going.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "used-the-soap",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "used-it"
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "other": [
+       {
+        "text": "It's green, the other one. It's got a crack in it. \"There,\" she says. She does your coat up at the door. She's not done your coat up since you were nine.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-shirt"
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "more": [
+       {
+        "text": "\"Can you?\" she says. She has a think. \"No,\" she says. \"Then there'd be two.\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-shirt"
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "shop": [
+       {
+        "text": "It's got gold paper on. You leave it on the dish, and you don't say anything. \"Is that from the hotel?\" she says. \"Yeah,\" you say. It's still got the sticker on the bottom.",
+        "effects": {
+         "moneyWeeks": -0.05
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "soap": 3
+         },
+         "end": "next-time"
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ],
+      "dish": [
+       {
+        "text": "\"Nothing,\" she says. \"It's just a dish.\" She does your coat up at the door. She puts an apple in the pocket.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "next-time"
+        },
+        "cutscene": "cs-doorstep"
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the list comes out again"
+   "hint": "You're washing your hands at your mum's"
   }
  ]
 }

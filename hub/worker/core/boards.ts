@@ -12,7 +12,7 @@ const ofVideo = (c: Ctx, videoId: string) => c.t.boards.first("videoId=? AND arc
 /** The whiteboard of a video, made when it has none. `who`: whose it is then, when that isn't who is asking. */
 export function boardOf(c: Ctx, videoId: string, who?: T.EventBy): T.Board {
   const v = findVideo(c, videoId), b = ofVideo(c, v.id); if (b) return b; const by = who ?? c.who;
-  c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: by.personId, via: by.via, label: by.label, at: c.now, changedAt: c.now, archivedAt: null });
+  c.touch("boards", "pages"); return c.t.boards.insert({ id: newId("b"), videoId: v.id, title: v.title, by: by.personId, via: by.via, label: by.label, at: c.now, changedAt: c.now, archivedAt: null });
 }
 const MOST = 3000, n = z.number().finite().min(-1e6).max(1e6), side = z.number().finite().min(0).max(1e5);
 /** What each kind of thing carries (BoardData in shared/board.ts). Nonsense would lie on the whiteboard for everybody, so it is turned away here. null takes a field off. */
@@ -47,9 +47,10 @@ function put(c: Ctx, boardId: string, items: z.output<typeof zItem>[]): T.BoardI
     if (old && old.boardId !== boardId) throw oops("bad", "That thing is on another whiteboard."); if (old && rest.kind && rest.kind !== old.kind) throw oops("bad", "One kind of thing can't become another kind.");
     if (!kind) throw oops("bad", "Say what kind of thing it is."); const data = sent && fits(kind, own); if (kind !== "arrow" && kind !== "pen") { if (rest.w !== undefined) rest.w = Math.max(40, rest.w); if (rest.h !== undefined) rest.h = Math.max(20, rest.h); }
     if (old) {
-      const d = data && whole(kind, Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null))); if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
+      const d = data && whole(kind, Object.fromEntries(Object.entries({ ...old.data, ...data }).filter(([, v]) => v !== null)));
       if (d && data.url !== undefined && data.url !== old.data.url) delete d.found;
       if (d && began !== undefined && typeof data?.text === "string" && typeof old.data.text === "string") d.text = mergeWords(began, old.data.text, data.text);
+      if (d && JSON.stringify(d).length > 60_000) throw oops("bad", "One thing on the whiteboard is too big.");
       const t = c.t.boardItems.patch(old.id, { ...rest, ...(d ? { data: d } : {}), ...now }); out.push(old.goneAt || data?.url !== undefined ? look(c, t, known) : t); continue;
     }
     made++; const said = String(data?.text ?? ""), wide = rest.w ?? (kind === "note" ? noteWidth(said) : 220);
@@ -107,10 +108,10 @@ export function boardsWith(c: Ctx, q: string): { id: string; title: string; vide
 export const boardRules = {
   /** Opens a video's whiteboard, making it the first time. */
   "board.open": action(z.object({ videoId: zId }).strict(), {}, (c, a) => boardOf(c, a.videoId)),
-  "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null }); }),
-  "board.rename": action(z.object({ id: zId, title: zText(120) }).strict(), {}, (c, a) => { board(c, a.id); c.touch("boards"); return c.t.boards.patch(a.id, { title: a.title, changedAt: c.now }); }),
+  "board.create": action(z.object({ title: zText(120) }).strict(), {}, (c, a) => { c.touch("boards", "pages"); return c.t.boards.insert({ id: newId("b"), videoId: null, title: a.title, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, changedAt: c.now, archivedAt: null }); }),
+  "board.rename": action(z.object({ id: zId, title: zText(120) }).strict(), {}, (c, a) => { board(c, a.id); c.touch("boards", "pages"); return c.t.boards.patch(a.id, { title: a.title, changedAt: c.now }); }),
   /** Puts a whiteboard away, or brings it back (`on: false`). */
-  "board.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), {}, (c, a) => { const b = board(c, a.id); if (!!b.archivedAt === a.on) return { ok: true }; c.db.run("UPDATE boards SET archivedAt=? WHERE id=?", a.on ? c.now : null, b.id); putAway(c, `whiteboard "${b.title}"`, a.on, b.videoId); c.touch("boards"); return { ok: true }; }),
+  "board.archive": action(z.object({ id: zId, on: z.boolean().default(true) }).strict(), {}, (c, a) => { const b = board(c, a.id); if (!!b.archivedAt === a.on) return { ok: true }; c.db.run("UPDATE boards SET archivedAt=? WHERE id=?", a.on ? c.now : null, b.id); putAway(c, `whiteboard "${b.title}"`, a.on, b.videoId); c.touch("boards", "pages"); return { ok: true }; }),
   /** Adds things and changes things. A thing with an id that exists is changed (and comes back if it was taken off), everything else is new. A key in `data` sent as null is cleared. */
   "board.put": action(z.object({ boardId: zId, items: z.array(zItem).min(1).max(300) }).strict(), {}, (c, a) => { board(c, a.boardId); return put(c, a.boardId, a.items); }),
   /** Writes words on a whiteboard without having to see it: every line becomes a note in a free place. `under` puts a line below, or inside, something: its number in board.read, or its words. */
@@ -127,7 +128,7 @@ export const boardRules = {
     for (const id of all) c.db.run("UPDATE boardItems SET goneAt=?, changedAt=?, by=? WHERE id=? AND boardId=?", a.back ? null : c.now, c.now, c.who.personId, id, a.boardId);
     mark(c, a.boardId, true); return { ok: true, at: c.now };
   }),
-  "boards.list": query(["boards"], z.object({ all: z.boolean().optional() }).strict(), (c, a) => c.db.all<T.Board & { items: number; code: string | null; videoTitle: string | null; /** Who changed it last. */ changedBy: string }>(`SELECT b.*, (SELECT count(*) FROM boardItems i WHERE i.boardId=b.id AND i.goneAt IS NULL) items, coalesce((SELECT i.by FROM boardItems i WHERE i.boardId=b.id ORDER BY i.changedAt DESC LIMIT 1), b.by) changedBy, v.code code, v.title videoTitle FROM boards b LEFT JOIN videos v ON v.id=b.videoId WHERE b.archivedAt IS NULL ${a.all ? "" : "AND b.videoId IS NULL"} ORDER BY b.changedAt DESC LIMIT 300`)),
+  "boards.list": query(["boards", "pages", "videos"], z.object({ all: z.boolean().optional() }).strict(), (c, a) => c.db.all<T.Board & { items: number; code: string | null; videoTitle: string | null; /** Who changed it last. */ changedBy: string }>(`SELECT b.*, (SELECT count(*) FROM boardItems i WHERE i.boardId=b.id AND i.goneAt IS NULL) items, coalesce((SELECT i.by FROM boardItems i WHERE i.boardId=b.id ORDER BY i.changedAt DESC LIMIT 1), b.by) changedBy, v.code code, v.title videoTitle FROM boards b LEFT JOIN videos v ON v.id=b.videoId WHERE b.archivedAt IS NULL ${a.all ? "" : "AND b.videoId IS NULL"} ORDER BY b.changedAt DESC LIMIT 300`)),
   /** The whole whiteboard, or with `since` (the `at` of an earlier answer) only what changed after that, and what went. */
   "board.get": query(["boards", "things"], z.object({ id: zId, since: z.number().int().min(0).optional() }).strict(), (c, a) => {
     const b = board(c, a.id), rows = a.since === undefined ? live(c, b.id) : c.t.boardItems.where("boardId=? AND changedAt>=? ORDER BY z", b.id, a.since), items = rows.filter((i) => !i.goneAt), files = c.t.files.many(filesOf(items));

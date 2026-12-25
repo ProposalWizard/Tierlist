@@ -3,12 +3,13 @@
 STORY SHAPES (job L, 28 Nov 2026): give every story in lib/star/life/book/arcs/ its shape.
 
 The shapes are in lib/star/life/shapes.ts and lib/star/life/README.md ("Story shapes"). This file is the
-record of which story got which shape and why it fits, and it applies them. Run it again any time: it is
+record of which story got which shape and why it fits, and it applies them. It is
 idempotent (a story keeps the shape written here). Story text is never changed, except the one new line
 each earned gate needs (its `else`, when you never earned the big moment); those lines are all below.
 
-    python3 scripts/life/story-shapes.py          # apply
-    python3 scripts/life/story-shapes.py --check  # list what would change, write nothing
+    python3 scripts/life/story-shapes.py          # list what would change, write nothing
+    python3 scripts/life/story-shapes.py --apply  # write. DON'T, unless you have read every change: since the
+                                                  # 25 Dec 2026 rewrite the story files are right and this is old
 
 Then: npx tsx tests/star/lifeArcs.mts && npx tsx scripts/life/shape-report.mts
 """
@@ -256,7 +257,7 @@ def apply(name, arc, notes):
 
 
 def main():
-    check = "--check" in sys.argv
+    check = "--apply" not in sys.argv  # looks only, unless you say --apply: its old lines are out of date (25 Dec 2026)
     notes, changed = [], 0
     for f in sorted(glob.glob(os.path.join(ARCS, "*.json"))):
         name = os.path.basename(f)[:-5]

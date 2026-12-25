@@ -25,7 +25,7 @@ export const PREVIEW_POSTS: StoredPost[] = [
   base("p2", { handle: "@TheStarBack", name: "The Star — Back Page", archetype: "tabloid", platform: "news", verified: true, initials: "TS", tint: "#15803d", tint2: "#22c55e", glyph: "flag" },
     "NS DIED DOES IT AGAIN! ⚽", { replies: 95, reposts: 351, likes: 1500 }),
   base("p3", { handle: "@Barnet", name: "Barnet FC", archetype: "club", platform: "x", verified: true, initials: "BF", tint: "#b45309", tint2: "#f59e0b" },
-    "Days like that are why you support a football club. 2-1! 💛", { replies: 180, reposts: 529, likes: 3400 }),
+    "2-1. Everybody all right? Somebody check on the kit man. 💛", { replies: 180, reposts: 529, likes: 3400 }),
   base("p4", { handle: "@MatchdayMirror", name: "Matchday Mirror", archetype: "broadsheet", platform: "news", verified: true, initials: "MM", tint: "#3b82f6", tint2: "#60a5fa", glyph: "flag" },
     "BARNET 2-1 CARDIFF CITY 👑", { replies: 181, reposts: 207, likes: 1200 },
     { graphic: { type: "scoreline", home: "Barnet", away: "Cardiff City", hs: 2, as: 1, competition: "National League", homeScorers: ["NS Died 23'", "K. Dempsey 71'"], awayScorers: ["R. Colwill 58'"] } }),

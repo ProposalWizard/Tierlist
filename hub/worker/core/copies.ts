@@ -61,14 +61,14 @@ export function unpack(db: Db, gz: Uint8Array, room = Infinity) {
 
 const LOOK = "Look on the account first, then mark it as posted or try again.", ASK = `This was on its way out when the copy was made. ${LOOK}`, LOST = `The hub was brought back from an older copy, so it can't know whether this went out. ${LOOK}`;
 /** What is out, half made or still being taken back on the platforms, read just before a copy goes over it. The copy is older than that, and forgetting it is how a post goes out twice, or without a yes. */
-export interface Was { open: T.Target[]; done: T.Target[]; out: T.Published[]; back: { key: string; data: Record<string, unknown> }[]; /** Every post it had heard of. */ posts: Set<string> }
+export interface Was { open: T.Target[]; done: T.Target[]; out: T.Published[]; back: { key: string; data: Record<string, unknown> }[]; /** Every post it had heard of. */ posts: Set<string>; /** The posts of which something was going out that very minute. */ going: T.Post[] }
 export function beforeRestore(db: Db): Was | undefined {
   // The profile may be broken: that must never stop its copy from being put back.
   try { return known(db); } catch (x) { console.warn("bringing back a copy: what was there can't be read", x instanceof Error ? x.message : String(x)); return undefined; }
 }
 function known(db: Db): Was {
   const t = tables(db), done = t.targets.where("state='done' ORDER BY changedAt DESC LIMIT 2000");
-  return { open: t.targets.where("step IS NOT NULL AND state<>'done'"), done, out: t.published.where("1=1 ORDER BY at DESC LIMIT 5000"), back: db.all<{ key: string; data: string | null }>("SELECT key,data FROM jobs WHERE kind='post.tidy' AND data IS NOT NULL").map((j) => ({ key: j.key, data: JSON.parse(j.data!) as Record<string, unknown> })).filter((j) => j.data.step), posts: new Set(db.all<{ id: string }>("SELECT id FROM posts").map((p) => p.id)) };
+  return { open: t.targets.where("step IS NOT NULL AND state<>'done'"), done, out: t.published.where("1=1 ORDER BY at DESC LIMIT 5000"), back: db.all<{ key: string; data: string | null }>("SELECT key,data FROM jobs WHERE kind='post.tidy' AND data IS NOT NULL").map((j) => ({ key: j.key, data: JSON.parse(j.data!) as Record<string, unknown> })).filter((j) => j.data.step), posts: new Set(db.all<{ id: string }>("SELECT id FROM posts").map((p) => p.id)), going: t.posts.where("id IN (SELECT postId FROM targets WHERE state IN ('sending','checking'))") };
 }
 /** It was being sent this very minute. */
 const going = (t: T.Target) => t.state === "sending" || t.state === "checking";
@@ -83,7 +83,10 @@ function carryOver(c: Ctx, was: Was) {
   }
   for (const t of was.open) {
     const x = c.t.targets.get(t.id); if (x?.state === "done") continue;
-    // The post was made after the copy: nobody can say yes to it any more. What is live stays, the rest is cleared away.
+    // The post was made after the copy, and this part of it was going out just then. It comes along: how that ends has to be written down, or the video could go there again without a question.
+    const p = x || !going(t) ? undefined : was.going.find((q) => q.id === t.postId);
+    if (p && c.t.videos.get(p.videoId) && c.t.versions.get(p.versionId) && c.t.accounts.get(t.accountId)) { if (!c.t.posts.get(p.id)) c.t.posts.insert({ ...p, state: "sending", changedAt: c.now }); c.t.targets.insert({ ...t, changedAt: c.now }); c.job("post.step", t.id); continue; }
+    // Of any other one: nobody can say yes to it any more. What is live stays, the rest is cleared away.
     if (!x) { c.job("post.tidy", `${t.id}/${newId("")}`, c.now, { step: t.step, accountId: t.accountId, postId: t.postId, keepLive: true }); continue; }
     // Whatever the copy says about it: the hub goes on looking how that ended. It never sends it again, because the yes is gone.
     if (going(t)) { c.t.targets.patch(x.id, { step: t.step, state: t.state, changedAt: c.now }); c.job("post.step", x.id); continue; }
@@ -111,5 +114,5 @@ export function afterRestore(c: Ctx, day: string, was?: Was) {
     c.t.accounts.patch(a.id, { state: "lost", stateNote: "The hub was brought back from a copy. Join this account again." }); did.accounts++;
   }
   for (const a of c.t.accounts.where("archivedAt IS NULL").filter(canRead)) c.job("account.sync", a.id);
-  c.touch("posts", "videos", "accounts", "files", "docs", "boards", "swipes", "notes", "results", "partners", "asks", "settings", "events", "comments"); return did;
+  c.touch("posts", "videos", "accounts", "files", "docs", "boards", "pages", "swipes", "notes", "results", "partners", "asks", "settings", "events", "comments"); return did;
 }

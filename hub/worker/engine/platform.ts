@@ -51,6 +51,7 @@ export interface Undone {
   /** It had gone live without anyone wanting it, and it is private again. */ hidden?: boolean;
   /** From `hold`: what there is now, without a timer. */ step?: Step;
   /** The platform doesn't show it, and one such answer proves nothing. Look again then. `step`: what there is to remember until that. */ again?: number;
+  /** It has said so for long enough: it must be gone. But there was a time on it, and if it is there after all it goes out then. So the engine keeps an eye on it: `tidy` gets this back now and then, until a day after that time, and people only hear of it when it is found. */ left?: Step;
 }
 export interface Adapter {
   advance(g: Going): Promise<Next>;
@@ -82,3 +83,5 @@ export class Lost extends Error { constructor(message = "The sign-in has run out
 export class Plain extends Error { readonly retry: boolean; readonly again?: number; constructor(message: string, retry = false, again?: number) { super(message); this.name = "Plain"; this.retry = retry; this.again = again; } }
 /** Thrown by `g.save()`: whatever was about to happen must not happen. Never catch it. */
 export class Stopped extends Error { constructor() { super("stopped"); this.name = "Stopped"; } }
+/** What the log may say about an error: its name and its own words, but no address (the one of a running upload is as good as a key) and no piece of a broken answer. */
+export const forLog = (x: unknown): string => (x instanceof SyntaxError ? x.name : x instanceof Error ? `${x.name}: ${x.message.slice(0, 300).replace(/\S*:\/\/\S*/g, "(address)")}` : "trouble");

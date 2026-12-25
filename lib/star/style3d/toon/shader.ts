@@ -60,7 +60,7 @@ uniform float uSuit;
 uniform vec3 uSuitCoat, uSuitTrousers, uSuitShirt, uSuitTie, uShoes;
 uniform vec3 uBoot2, uBoot3, uBoot4; // the boot's sole, accent (heel + flash), studs (lib/star/wearables.ts BootLook)
 uniform vec4 uBootK;      // heel on, flash on, the ankle joint's rest z, on (0: one colour, as every boot before 28 Nov 2026)
-uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, -
+uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, no stripe down the shorts (0/1)
 uniform vec4 uHairCut;    // people presets (lib/star/people/presets.ts): scalp hair → skin, beard → skin, stubble, scalp pattern (1 waves, 2 cornrows); 0 = as modelled
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
@@ -495,7 +495,7 @@ ${TOON_FACE}
     trim = max(trim, socksW * step(uLines.y - 0.03, r.y));
     // the shorts' side stripe: down the outside of each leg
     float outS = (r.x > 0.0 ? vRestN.x : -vRestN.x);
-    trim = max(trim, shortsW * smoothstep(0.78, 0.86, outS) * step(abs(r.x), 0.3));
+    trim = max(trim, shortsW * smoothstep(0.78, 0.86, outS) * step(abs(r.x), 0.3) * (1.0 - uKit2.w));
     part = mix(part, uTrim, trim);
     // the cloth: a fine weave (fading out where it would shimmer) and stitched seams
     vec2 wv = vec2(r.x + r.z, r.y) * 420.0;

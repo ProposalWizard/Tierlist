@@ -1,8 +1,8 @@
 {
  "id": "arc-your-first-coach",
- "title": "Your first coach",
+ "title": "That van",
  "owner": "dad",
- "summary": "Your first coach, the under-tens man with a whistle on a bootlace, is eighty, and he's coming to Saturday's game. Dad wants you to meet him at the door. Then a parcel with the whistle in it. A season on, the under-tens awards.",
+ "summary": "Your first coach is eighty on Saturday, and his son's bringing him to your game. He had you in goal a whole season, for sulking. He drove you to every match in a van with a door you had to hold shut. Your dad was on nights.",
  "size": "medium",
  "about": {
   "who": [
@@ -43,25 +43,25 @@
  "ends": [
   {
    "id": "his-whistle",
-   "title": "The whistle",
-   "text": "Your first coach sent you his whistle on its bootlace. It hangs on your peg. Nobody touches it, not even the kit man."
+   "title": "On a bootlace",
+   "text": "It's on your peg, on its bootlace. Somebody blows it about once a week, and everybody sits up straight. The gaffer wants to know where you get them."
   },
   {
    "id": "the-awards",
-   "title": "The awards",
-   "text": "You gave out the under-tens awards at your first club, with your first coach in a folding chair beside you, telling you what to say."
+   "title": "Four good doors",
+   "text": "His son's car's got four good doors. He held his shut, all the way out of the car park."
   },
   {
    "id": "a-wave",
-   "title": "A wave",
-   "text": "Your first coach came to watch you once, at eighty. You waved at him from the pitch. He waved back with a programme."
+   "title": "Mostly thumb",
+   "text": "There's a photo on your dad's fridge from the under-tens' awards. It's mostly thumb. You're not in it."
   }
  ],
  "promises": {
   "p-first-coach": {
    "id": "p-first-coach",
    "to": "dad",
-   "text": "Meet your first coach at the door on Saturday",
+   "text": "Meet your first coach after the game, yourself",
    "due": {
     "weeks": [
      2,
@@ -76,7 +76,7 @@
    },
    "dueText": "Saturday, after the game",
    "kept": {
-    "text": "You told your dad you'd meet your first coach at the door, and you did.",
+    "text": "You said you'd meet him yourself. You went up in your kit.",
     "npc": [
      {
       "slot": "dad",
@@ -93,7 +93,7 @@
     ]
    },
    "broken": {
-    "text": "You told your dad you'd meet your first coach at the door.",
+    "text": "You said you'd meet him yourself. He kept his coat on for forty minutes.",
     "npc": [
      {
       "slot": "dad",
@@ -115,7 +115,7 @@
   "p-coach-seat": {
    "id": "p-coach-seat",
    "to": "dad",
-   "text": "Get your first coach a good seat on Saturday",
+   "text": "Leave your first coach a ticket for Saturday",
    "due": {
     "weeks": [
      1,
@@ -131,7 +131,7 @@
    },
    "dueText": "Saturday",
    "kept": {
-    "text": "Your dad says he had the best seat in the house and told everyone near him who he was.",
+    "text": "You left him a ticket. He's still got it. He gets it out and shows people.",
     "npc": [
      {
       "slot": "dad",
@@ -148,7 +148,7 @@
     ]
    },
    "broken": {
-    "text": "\"He sat in the away end, son. Nobody had his name on a list.\"",
+    "text": "\"It was behind a pillar, son,\" your dad says. \"He never said anything. I'm just saying.\"",
     "npc": [
      {
       "slot": "dad",
@@ -159,7 +159,7 @@
     "remember": [
      {
       "slot": "dad",
-      "tag": "forgot-my-first-coachs-ticket",
+      "tag": "sat-my-first-coach-behind-a-pillar",
       "strength": 2
      }
     ],
@@ -170,12 +170,12 @@
  "beats": [
   {
    "id": "yfc-1-call",
-   "title": "Eighty",
+   "title": "Eighty on Saturday",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-yfc-1-call",
-    "title": "Eighty",
+    "title": "Eighty on Saturday",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -195,12 +195,12 @@
       "d1": {
        "who": "dad",
        "say": [
-        "{dad.short}: \"Your first coach. Under-tens. The whistle on the bootlace. He's eighty Saturday, and his son's bringing him to your game. Can you get him into the lounge after?\""
+        "\"D'you remember that van?\" says {dad.short}. He's not said hello. \"You had to hold the door shut.\" Something's boiling over behind him. \"Anyway, he's eighty on Saturday. His lad's fetching him to your game.\""
        ],
        "replies": [
         {
          "id": "door",
-         "label": "\"I'll meet him at the door myself.\"",
+         "label": "\"I'll meet him myself.\"",
          "tone": "kind",
          "end": "door",
          "promise": "p-first-coach",
@@ -208,7 +208,7 @@
         },
         {
          "id": "ticket",
-         "label": "\"I'll sort him a ticket.\"",
+         "label": "\"I'll leave him a ticket.\"",
          "tone": "calm",
          "end": "ticket",
          "promise": "p-coach-seat",
@@ -216,7 +216,7 @@
         },
         {
          "id": "who",
-         "label": "\"Remind me which one he was?\"",
+         "label": "\"Who's eighty?\"",
          "tone": "honest",
          "goto": "d2"
         }
@@ -225,12 +225,12 @@
       "d2": {
        "who": "dad",
        "say": [
-        "\"Made you go in goal for a season because you sulked. Drove you to every game in his van when I was on nights. That one.\""
+        "\"Your COACH. Under-tens. He had you in goal a whole season, for sulking. He took you to every game in that van.\" The boiling stops. \"I was on nights,\" he says."
        ],
        "replies": [
         {
          "id": "door",
-         "label": "\"Him. I'll meet him at the door.\"",
+         "label": "\"I'll meet him myself.\"",
          "tone": "kind",
          "end": "door",
          "promise": "p-first-coach",
@@ -238,7 +238,7 @@
         },
         {
          "id": "ticket",
-         "label": "\"I'll get him a good seat.\"",
+         "label": "\"Right. I'll get him a good seat.\"",
          "tone": "calm",
          "end": "ticket",
          "promise": "p-coach-seat",
@@ -250,7 +250,7 @@
      "ends": {
       "door": [
        {
-        "text": "\"He'll pretend he doesn't care,\" your dad says. \"He'll care.\"",
+        "text": "\"He says he's not bothered,\" says {dad.short}. \"He's had his hair cut.\"",
         "npc": [
          {
           "slot": "dad",
@@ -266,7 +266,7 @@
       ],
       "ticket": [
        {
-        "text": "\"Lovely.\" Your dad sounds like he wanted more, and won't say so.",
+        "text": "\"Right. Lovely,\" he says. He doesn't put the phone down. \"Only he can't do stairs.\"",
         "arc": {
          "set": {
           "path": "ticket"
@@ -285,12 +285,12 @@
      }
     ]
    },
-   "hint": "Dad has news about an old face",
+   "hint": "Your dad's on the phone",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "yfc-2-game",
-   "title": "Saturday",
+   "title": "A club coat",
    "stage": "3d",
    "after": {
     "beat": "yfc-1-call",
@@ -302,9 +302,9 @@
    "n": 2,
    "event": {
     "id": "arc-yfc-2-game",
-    "title": "Saturday",
+    "title": "A club coat",
     "category": "family",
-    "place": "training:corridor",
+    "place": "stadium:lounge",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -316,18 +316,19 @@
      ]
     },
     "setup": [
-     "Your first coach is in the stand, in a club coat from forty years ago, with his son holding his arm. {if lastGoals>=1}You scored. You saw him stand up for it.{/if}"
+     "After the game. He's up in the lounge with his son, in a club coat that's older than you are.{if lastGoals>=1} You got one today. He's told the whole room he taught you that.{/if}"
     ],
     "choices": [
      {
       "id": "lounge",
-      "label": "Go up to the lounge in your kit.",
+      "label": "Go up in your kit.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He's in a corner chair with a cup of tea. He looks you up and down. \"You still sulk?\" \"Sometimes.\" \"Good. Means you care.\" He holds your hand longer than a handshake.",
+        "text": "\"D'you still sulk?\" he says. \"Sometimes.\" \"A whole SEASON, he was in goal,\" he tells everybody. He's got hold of your sleeve. He's still got hold of it when they come round to put the chairs up.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -4
         },
         "npc": [
          {
@@ -353,11 +354,11 @@
      },
      {
       "id": "wave",
-      "label": "Wave to him from the pitch.",
+      "label": "Wave from the pitch.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "He waves back with his programme. His son takes a photo. It's blurry and it's the best photo anyone's taken of you this season.",
+        "text": "He waves back with his programme. His son takes a photo of it and sends it to your dad. It's mostly thumb.",
         "arc": {
          "set": {
           "game": "wave"
@@ -368,11 +369,11 @@
      },
      {
       "id": "skip",
-      "label": "Get straight on the bus.",
+      "label": "Get straight off.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "Your dad texts a photo of him, alone, in the corner of the lounge. He waited forty minutes.",
+        "text": "{dad.short} sends you a photo. It's the lounge, and there's nobody in it but him. He's still got his coat on.",
         "npc": [
          {
           "slot": "dad",
@@ -395,7 +396,8 @@
         "promiseBroken": [
          "p-first-coach",
          "p-coach-seat"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -408,11 +410,11 @@
      }
     ]
    },
-   "hint": "Your first coach is at the game"
+   "hint": "He's up in the lounge with his son"
   },
   {
    "id": "yfc-3-parcel",
-   "title": "A parcel",
+   "title": "DON'T SULK",
    "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
@@ -423,9 +425,9 @@
    },
    "event": {
     "id": "arc-yfc-3-parcel",
-    "title": "A parcel",
+    "title": "DON'T SULK",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -437,7 +439,7 @@
      ]
     },
     "setup": [
-     "A parcel at the training ground, addressed in shaky capitals. Inside: a whistle on a bootlace. A note: \"Don't need it any more. You might. Don't sulk.\""
+     "There's a jiffy bag on the mat, addressed in capitals. It's his whistle, on its bootlace. There's a note in with it. DON'T NEED IT ANY MORE. YOU MIGHT. DON'T SULK."
     ],
     "choices": [
      {
@@ -446,7 +448,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "It hangs on your peg. The lads ask. You tell them. Nobody touches it after that.",
+        "text": "Somebody's blown it by the Wednesday. The whole dressing room sits up straight. The gaffer comes in to see what he's done.",
         "effects": {
          "team": 2
         },
@@ -454,40 +456,37 @@
          "set": {
           "whistle": "peg"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ]
      },
      {
       "id": "back",
-      "label": "Send it back with a signed shirt.",
+      "label": "Send it back, with a shirt.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "His son sends a photo: the shirt on the back of his chair, the whistle back round his neck.",
+        "text": "His son sends a photo. He's got the shirt on, and the whistle on over the shirt, and he's pointing at the telly.",
         "arc": {
          "set": {
           "whistle": "back"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "drawer",
-      "label": "Put it in a drawer.",
+      "label": "Put it somewhere safe.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "It goes in the drawer with your first boots. You know where it is.",
+        "text": "It goes in the kitchen drawer, with the batteries and the takeaway menus.",
         "arc": {
          "set": {
           "whistle": "drawer"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -500,23 +499,23 @@
      }
     ]
    },
-   "hint": "Something in the post"
+   "hint": "There's a jiffy bag on the mat"
   },
   {
    "id": "yfc-4-awards",
-   "title": "The awards",
+   "title": "Under-tens",
    "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-yfc-4-awards",
-    "title": "The awards",
+    "title": "Under-tens",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -531,21 +530,46 @@
      ]
     },
     "setup": [
-     "A season on. Your first club, the one in the park, wants someone to give out the under-tens awards. Your first coach is eighty-one. He's asked if it could be you.",
-     "{if mem(dad,'left-my-first-coach-waiting')}\"Don't leave him in a corner this time,\" your dad says.{/if}",
-     "{if told(meet-door)}\"Last time you said you'd meet him at the door,\" your dad says.{/if}{if told(ticket)}\"Last time you sorted him a ticket. This time, go,\" your dad says.{/if}"
+     "{dad.short} rings. It's the under-tens' awards on Sunday, in the park, and they want somebody to give them out. \"He asked for you,\" he says. \"I said you'd be busy.\"",
+     "{if mem(dad,'left-my-first-coach-waiting')}\"Forty minutes he had his coat on, last time.\"{/if}",
+     "{if told(meet-door) && !mem(dad,'left-my-first-coach-waiting')}\"He's still going on about last time,\" he says.{/if}{if told(ticket)}\"He's still got that ticket you left him,\" he says.{/if}"
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go.",
+      "label": "\"What time Sunday?\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.game=='lounge' || arc.whistle=='peg'",
-        "text": "He sits next to you in a folding chair and tells you what to say to each kid. Most of it's \"don't sulk\". You bring the whistle and blow it once for the last award, and he laughs till he coughs.",
+        "if": "arc.whistle=='peg'",
+        "text": "You've brought his whistle. He blows it for every name, and once at a dog, and he gives it you back. {dad.short} walks him to the car after, and shuts the door for him. Then he tries it, to see if it's shut.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "gave-out-the-under-tens-awards",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-whistle"
+        },
+        "book": "his-whistle",
         "effects": {
-         "fans": 2
+         "energy": -6
+        }
+       },
+       {
+        "if": "arc.whistle=='back'",
+        "text": "He's got his whistle on, and he's telling you what to say. \"Tackles,\" he says. \"Tackles. Sulks.\" {dad.short} walks him to the car after, and shuts the door for him. Then he tries it, to see if it's shut.",
+        "effects": {
+         "fans": 2,
+         "energy": -6
         },
         "npc": [
          {
@@ -559,55 +583,57 @@
         }
        },
        {
-        "if": "arc.whistle=='peg' || arc.whistle=='drawer'",
-        "text": "You go. He's poorly and can't come. You give out the awards with his whistle round your neck.",
+        "if": "arc.whistle=='drawer'",
+        "text": "\"Where's my whistle?\" he says. \"It's safe,\" you say. \"I don't want it SAFE.\" He shouts all the names himself. {dad.short} walks him to the car after, and shuts the door for him. Then he tries it, to see if it's shut.",
+        "effects": {
+         "fans": 2,
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "saw-me-meet-my-first-coach",
-          "strength": 3
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "his-whistle"
-        },
-        "book": "his-whistle"
+         "end": "the-awards"
+        }
        },
        {
-        "text": "You go. He waves at you from his son's car, with a programme, the way he did in the stand.",
+        "text": "He's in a folding chair, telling you what to say. \"Tackles,\" he says. \"Tackles. Sulks.\" {dad.short} walks him to the car after, and shuts the door for him. Then he tries it, to see if it's shut.",
+        "effects": {
+         "fans": 2,
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "dad",
-          "bond": 4
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "a-wave"
+         "end": "the-awards"
         }
        }
       ]
      },
      {
       "id": "busy",
-      "label": "\"I've got a game, Dad.\"",
+      "label": "\"I can't, Sunday.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.whistle=='peg' || arc.whistle=='drawer'",
-        "text": "You get his whistle out and blow it at the start of training that day, once, for him. The kit man asks why. You tell him.",
+        "if": "arc.whistle=='peg'",
+        "text": "{dad.short} goes instead. He rings you from the park, at the end. \"He wants to know if you've got his whistle on you,\" he says. You haven't. It's at work.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "dad",
-          "bond": 4
+          "bond": -1
          }
         ],
         "arc": {
@@ -616,7 +642,7 @@
         "book": "his-whistle"
        },
        {
-        "text": "Your dad goes instead. He sends a photo of the old man in a folding chair, waving.",
+        "text": "{dad.short} goes instead. He sends you a photo, and it's mostly thumb. Behind the thumb there's an old man in a folding chair, waving at somebody.",
         "npc": [
          {
           "slot": "dad",
@@ -638,7 +664,7 @@
      }
     ]
    },
-   "hint": "A season on, your first club asks a favour"
+   "hint": "Your dad's rung about Sunday"
   }
  ]
 }

@@ -271,13 +271,13 @@ export function managerAfterClubMatch(career: CareerState, rating: number | null
 export function managerLine(career: CareerState): string {
   const s = intlOf(career);
   const n = s.nation;
-  if (s.manager >= SURE_START) return `${n}'s manager builds the team around you.`;
-  if (s.manager >= START_AT) return `${n}'s manager sees you as a starter.`;
-  if (s.manager >= SQUAD_AT) return `${n}'s manager has you in his squad plans.`;
-  if (s.manager >= 20) return `${n}'s manager is watching you.`;
+  if (s.manager >= SURE_START) return `${n}'s manager writes you down first, then the other ten.`;
+  if (s.manager >= START_AT) return `${n}'s manager has you down to start.`;
+  if (s.manager >= SQUAD_AT) return `${n}'s manager has you in his squad. For now.`;
+  if (s.manager >= 20) return `${n}'s manager has been to see you.`;
   const gap = squadBar(career) - effectiveLevel(career);
-  if (gap > 6) return `${n}'s manager doesn't know your name yet. Their squad is picked at about ${Math.round(squadBar(career))}.`;
-  return `${n}'s manager has heard of you. Keep playing well.`;
+  if (gap > 6) return `${n}'s manager hasn't heard of you. You'd need to be about ${Math.round(squadBar(career))} to get in.`;
+  return `${n}'s manager has got your name written down somewhere.`;
 }
 
 // ── Periods: a window or a tournament ───────────────────────────────────────
@@ -454,10 +454,10 @@ export function decide(career: CareerState, period: Period): IntlDecision {
   const roll = rngFor(`callup|${career.player.firstName} ${career.player.lastName}|${period.key}`)();
   const called = roll < chance;
   const starter = s.manager >= START_AT;
-  const reason = career.injury ? "You're injured, so the manager leaves you out."
-    : called ? (starter ? "You're one of his first names on the team sheet." : "You're in the squad. Earn a start.")
+  const reason = career.injury ? "You're injured, so he's left you out."
+    : called ? (starter ? "You're one of the first names he writes down." : "You're in the squad. Now get in the team.")
     : s.manager < 15 ? `${s.nation}'s manager isn't looking at you yet.`
-    : "Close, but not this time. Keep playing well.";
+    : "Close. Not this time. Keep playing like that.";
   return { period, nation: s.nation, called, chance, starter, reason, manager: s.manager, line: managerLine(career) };
 }
 
@@ -695,13 +695,13 @@ export function intlSelection(career: CareerState, f: Fixture): { status: "1st T
   if (plan) {
     const of = plan.of > 1 ? ` (friendly ${plan.nth + 1} of ${plan.of})` : "";
     return plan.start
-      ? { status: "1st Team", onAt: 0, offAt: plan.offAt, reason: `A friendly${of}: you start, and the manager plans to change you around ${plan.offAt}'.` }
-      : { status: "Substitute", onAt: plan.onAt, reason: `A friendly${of}: the manager is looking at other players. You come on around ${plan.onAt}'.` };
+      ? { status: "1st Team", onAt: 0, offAt: plan.offAt, reason: `A friendly${of}. You start. He'll get you off around ${plan.offAt}'.` }
+      : { status: "Substitute", onAt: plan.onAt, reason: `A friendly${of}. He wants a look at some others first. You're on around ${plan.onAt}'.` };
   }
   let start = bar >= START_AT;
-  let why = start ? `In the ${nation} side — you start.` : `On the ${nation} bench.`;
+  let why = start ? `You're in the ${nation} side. You start.` : `On the ${nation} bench.`;
   if (start && bar < SURE_START && !tournament && s.last?.lost && s.last.rating < 6.0) {
-    start = false; why = "Dropped to the bench after the last defeat.";
+    start = false; why = "On the bench. He wasn't happy with the last one.";
   }
   if (start) return { status: "1st Team", onAt: 0, reason: why };
   const onAt = bar >= 47 ? 60 : bar >= 40 ? 70 : 80;

@@ -1746,12 +1746,12 @@
  {
   "id": "idea-build-football-game-series",
   "title": "Building a football game: the series, from day 1",
-  "stage": "making",
+  "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-25T12:43:05Z",
-  "postOn": "2027-01-12",
-  "line": "Retold from patch notes zero (v0.1) up to the beta, so viewers feel they built it with us. Long-form series + 50-100 shorts. Harry to send indie dev references.",
-  "script": "docs/marketing/plans/series-how-we-made-the-game.md",
+  "updated": "2026-12-25T14:20:03Z",
+  "postOn": null,
+  "line": "About 10 devlogs. Each shows a past build as the game right now, built alongside the audience, up to the closed beta.",
+  "script": "docs/marketing/videos/DEVLOG-SERIES.md",
   "cover": null,
   "video": null,
   "seconds": null,
@@ -1763,7 +1763,8 @@
    "2026-12-24 Trailer dropped for a full episode 1 (GAFFER, 6,150 subs, 93k and 127k). New teleprompter in the v66 kit.",
    "2026-12-25 Devlogs analysed. First 5 \"Day N\" shorts listed.",
    "2026-12-25 Date in the new plan: 2027-01-12 (moves if a job on Harry's list moves)",
-   "2026-12-25 Episode 1: picture edit started with a guide voice, real July game next to today. Harry films his parts Fri 8 Jan."
+   "2026-12-25 Episode 1: picture edit started with a guide voice, real July game next to today. Harry films his parts Fri 8 Jan.",
+   "2026-12-25 Harry: no then against now, no intro about who we are or AI. First cut of Episode 1 dropped, back to script. No date."
   ]
  },
  {
@@ -1904,10 +1905,10 @@
  {
   "id": "v81-devlog-shorts",
   "title": "v81 · How we made the game: the \"Day N\" shorts",
-  "stage": "making",
+  "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-25T05:06:00Z",
-  "postOn": "2026-12-26",
+  "updated": "2026-12-25T14:20:03Z",
+  "postOn": null,
   "line": "One broken thing, one fix, one number, 20 to 35 seconds. First three being built with no voice.",
   "script": "docs/marketing/plans/series-how-we-made-the-game.md",
   "cover": null,
@@ -1917,7 +1918,8 @@
   "log": [
    "2026-12-25 Harry: \"how we made the game devlogs - let's analyse the videos u found and how to make shorts out of it for facebook/youtube\".",
    "2026-12-25 Two devlogs broken down (Josh Day 64, GAFFER 2). First three shorts in the build.",
-   "2026-12-25 Date in the new plan: 2026-12-26 (moves if a job on Harry's list moves)"
+   "2026-12-25 Date in the new plan: 2026-12-26 (moves if a job on Harry's list moves)",
+   "2026-12-25 On hold: the shorts jump to the current game. They will follow the episode whose build they show."
   ]
  },
  {

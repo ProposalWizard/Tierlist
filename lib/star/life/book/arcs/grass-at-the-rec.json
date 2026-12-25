@@ -1,8 +1,8 @@
 {
  "id": "arc-grass-at-the-rec",
- "title": "Grass at the Rec",
+ "title": "It's not ready",
  "owner": "groundsman",
- "summary": "The groundsman who lost his job when the pitch went plastic works for the council now, and he's laid a real grass pitch at the Rec, the best in the county. He wants you to play the first ball on it.",
+ "summary": "The groundsman's on the council now, and they've let him do the Rec. It's the best grass in the county. He wants you there on Sunday to kick the first ball on it, with the under-tens. Then Sunday comes, and he's put a rope round it.",
  "size": "small",
  "about": {
   "who": [
@@ -18,7 +18,8 @@
   "tier": "uncommon",
   "stage": "any",
   "when": [
-   "ended(arc-the-grass:plastic)"
+   "ended(arc-the-grass:plastic)",
+   "!ended(arc-the-rec:flats-on-the-rec)"
   ]
  },
  "shape": {
@@ -38,25 +39,25 @@
  "ends": [
   {
    "id": "his-pitch",
-   "title": "His pitch",
-   "text": "You played the first ball on the groundsman's new grass at the Rec. He mows it in stripes you can see from the bypass."
+   "title": "Left of the hole",
+   "text": "He fills the holes in on a Sunday night, with a bucket and a spoon. He's not done yours. The under-tens kick off from just to the left of it."
   },
   {
    "id": "the-plastic-still",
-   "title": "The plastic",
-   "text": "You didn't go to the Rec. The groundsman still asks after the plastic pitch, like it's an old dog."
+   "title": "Keep off",
+   "text": "You can see it from the main road. It's perfect. There's still a rope round it. The under-tens play on the school one, and that's plastic."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "gar-1-ask",
-   "title": "The Rec",
+   "title": "What's wrong with that",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gar-1-ask",
-    "title": "The Rec",
+    "title": "What's wrong with that",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -70,7 +71,7 @@
      ]
     },
     "setup": [
-     "A text with a photo: grass so flat it looks painted. {groundsman.short}, who went with the old pitch when it went plastic, works for the council now. \"Best in the county. First ball's yours, Sunday, if you want it.\""
+     "A text from {groundsman.short}, who used to do the pitches. It's a photo. It's green, right up to the edges."
     ],
     "talk": {
      "start": "a",
@@ -78,25 +79,68 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "\"Bring your old boots. Studs. Proper ones.\"",
-        "{if told(arc-the-grass:say-grass)}\"You said you'd say grass. Doesn't matter now. This is grass.\"{/if}",
-        "{if told(arc-the-grass:cant-go-against)}\"You couldn't go against the chairman. He's not chairman here.\"{/if}",
-        "{if told(arc-the-grass:think-about-it)}\"You said you'd think about it. Come and think on this.\"{/if}"
+        "\"whats wrong with that\""
+       ],
+       "replies": [
+        {
+         "id": "nothing",
+         "label": "\"Nothing?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "grass",
+         "label": "\"Is it grass?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "thumb",
+         "label": "\"Is that your thumb?\"",
+         "tone": "confident",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "\"yeah. nothing. NOTHING wrong with it\" \"thats the Rec that is. council let me do it proper\"",
+        "\"theres a match on it sunday. under tens. first one ever\"",
+        "{if told(arc-the-grass:say-grass)}\"you said youd say grass for me once\" \"you can say it sunday\"{/if}{if !told(arc-the-grass:say-grass)}\"you about\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "boots",
+         "label": "\"Go on then. What boots?\"",
+         "tone": "kind",
+         "goto": "c"
+        },
+        {
+         "id": "busy",
+         "label": "\"I can't Sunday. Sorry.\"",
+         "tone": "calm",
+         "end": "busy"
+        }
+       ]
+      },
+      "c": {
+       "who": "groundsman",
+       "say": [
+        "\"studs\" \"not blades\" \"actually have you got any plimsolls\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"I'll bring studs.\"",
+         "label": "\"What time?\"",
          "tone": "kind",
-         "end": "go",
-         "told": "bring-studs"
+         "end": "go"
         },
         {
-         "id": "busy",
-         "label": "\"Sunday's tough. Send me a photo.\"",
-         "tone": "calm",
-         "end": "busy",
-         "told": "send-photo"
+         "id": "busy2",
+         "label": "\"I can't. I've got a thing.\"",
+         "tone": "cold",
+         "end": "busy"
         }
        ]
       }
@@ -104,11 +148,11 @@
      "ends": {
       "go": [
        {
-        "text": "Sunday, the Rec, forty kids and their dads. You put the first ball through the middle of his stripes and he looks like he might cry.",
+        "text": "\"10\" Then he sends you six more photos. You go through all of them. It's the same photo.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 8
+          "bond": 6
          }
         ],
         "arc": {
@@ -120,7 +164,7 @@
       ],
       "busy": [
        {
-        "text": "He sends a photo of a kid taking the first ball. It's a good photo.",
+        "text": "\"no your alright\" Then he sends the photo again. \"in case you missed it\"",
         "npc": [
          {
           "slot": "groundsman",
@@ -131,8 +175,7 @@
          "set": {
           "path": "busy"
          }
-        },
-        "snub": "groundsman"
+        }
        }
       ]
      }
@@ -146,24 +189,23 @@
      }
     ]
    },
-   "hint": "The groundsman has laid a new grass pitch at the Rec",
-   "cutscene": "cs-sofa-text"
+   "hint": "The groundsman's sent you a photo"
   },
   {
    "id": "gar-2-later",
-   "title": "The stripes",
+   "title": "Which Sunday",
    "stage": "3d",
    "after": {
     "beat": "gar-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     0,
+     2
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-gar-2-later",
-    "title": "The stripes",
+    "title": "Which Sunday",
     "category": "life",
     "place": "town:rec",
     "size": "small",
@@ -174,116 +216,194 @@
     "trigger": {
      "when": [
       "home:evening",
-      "driving"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. You drive past the Rec on the bypass.",
-     "{if told(bring-studs)}His last text is still on your phone: \"You brought proper studs. Bring them back.\"{/if}{if told(send-photo)}His last text is still on your phone: \"You said send a photo. Here's another.\"{/if}"
+     "{if arc.path=='go'}Sunday, ten o'clock, the Rec.{/if}{if arc.path=='busy'}Sunday. You're only driving past the Rec, but {groundsman.short}'s seen the car. So you've had to stop.{/if}",
+     "It's like a snooker table on a slope. There's twenty-two kids in bibs, and twenty-two cups of squash on a little table. They're all stood on the path, because there's a rope round it. KEEP OFF THE GRASS, it says."
     ],
-    "choices": [
-     {
-      "id": "look",
-      "label": "Look over.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='go'",
-        "text": "Stripes you can see from the road. A man on a mower in a council jacket waves without looking up.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "played-the-first-ball-at-the-rec",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "his-pitch"
-        },
-        "cutscene": "cs-handshake",
-        "book": {
-         "tag": "first-ball-at-the-rec",
-         "strength": 2
-        }
-       },
-       {
-        "text": "Stripes you can see from the road. You still haven't been.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "the-plastic-still"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     },
-     {
-      "id": "stop",
-      "label": "Pull in.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='go'",
-        "text": "He's mowing. He turns the mower off to shake your hand and asks how the plastic's playing.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "played-the-first-ball-at-the-rec",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "his-pitch"
-        },
-        "cutscene": "cs-drive-past",
-        "book": {
-         "tag": "first-ball-at-the-rec",
-         "strength": 2
-        }
-       },
-       {
-        "text": "He's mowing. He asks how the plastic's playing, like it's an old dog.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "the-plastic-still"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "groundsman",
       "pick": "groundsman"
      }
-    ]
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "groundsman",
+       "say": [
+        "{if arc.path=='busy'}\"I thought you couldn't,\" says {groundsman.short}. \"Anyway, it's not ready.\"{/if}{if arc.path=='go'}\"It's not ready,\" says {groundsman.short}.{/if}",
+        "He's stood in front of the rope with his arms out. \"I said Sunday,\" he says. \"I never said which Sunday.\""
+       ],
+       "replies": [
+        {
+         "id": "when",
+         "label": "\"When will it be ready?\"",
+         "tone": "calm",
+         "goto": "g2"
+        },
+        {
+         "id": "kids",
+         "label": "\"They've got their boots on, mate.\"",
+         "tone": "honest",
+         "goto": "g3"
+        },
+        {
+         "id": "rope",
+         "label": "Lift the rope up.",
+         "tone": "brave",
+         "end": "rope"
+        }
+       ]
+      },
+      "g2": {
+       "who": "groundsman",
+       "say": [
+        "\"Three years,\" he says. He looks down the line of them. \"Only they'll be heavier by then.\" One of them's eating a crisp very slowly."
+       ],
+       "replies": [
+        {
+         "id": "feet",
+         "label": "\"What if they wiped their feet?\"",
+         "tone": "kind",
+         "end": "mat"
+        },
+        {
+         "id": "rope2",
+         "label": "Lift the rope up.",
+         "tone": "brave",
+         "end": "rope"
+        },
+        {
+         "id": "home",
+         "label": "\"Sorry, lads. He says no.\"",
+         "tone": "cold",
+         "end": "home"
+        }
+       ]
+      },
+      "g3": {
+       "who": "groundsman",
+       "say": [
+        "\"I can see they have,\" he says. \"I can see what's ON them.\" A lad at the front lifts his foot up to have a look."
+       ],
+       "replies": [
+        {
+         "id": "feet2",
+         "label": "\"What if they wiped their feet?\"",
+         "tone": "kind",
+         "end": "mat"
+        },
+        {
+         "id": "rope3",
+         "label": "Lift the rope up.",
+         "tone": "brave",
+         "end": "rope"
+        },
+        {
+         "id": "home2",
+         "label": "\"Sorry, lads. Not today.\"",
+         "tone": "cold",
+         "end": "home"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "rope": [
+       {
+        "text": "They all go under it at once. Somebody rolls you the ball, and you kick it off. There's a hole where your foot was. {groundsman.short} makes a noise. He's got his back to it. \"Tell me when it's finished,\" he says.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "played-the-first-ball-at-the-rec",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "rope"
+         },
+         "end": "his-pitch"
+        },
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
+        }
+       }
+      ],
+      "mat": [
+       {
+        "text": "There's a doormat in his van. He's had it in there all along. They all queue up and wipe their feet, and he checks. He sends you back. It's twenty to twelve when you kick off. \"That's all right,\" he says. He's looking at the hole.",
+        "effects": {
+         "energy": -6,
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "played-the-first-ball-at-the-rec",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "mat"
+         },
+         "end": "his-pitch"
+        },
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
+        }
+       }
+      ],
+      "home": [
+       {
+        "text": "They go home with their boots round their necks. It looks lovely. {groundsman.short} gets the squash, and he pours it back in the bottle. He does it one cup at a time. There's twenty-two.",
+        "effects": {
+         "fans": -3
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "home"
+         },
+         "end": "the-plastic-still"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the Rec"
+   "hint": "It's Sunday, at the Rec"
   }
  ]
 }

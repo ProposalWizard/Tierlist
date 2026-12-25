@@ -4,7 +4,7 @@ import { ALLOWED, take, turn, usedOf, type Meter } from "../worker/core/meter";
 import { run } from "../worker/core/areas";
 import { HUB } from "../worker/core/kit";
 import { AREAS_OF } from "../web/src/lib/areas";
-import { harry, memoryDb, START, world } from "./world";
+import { claude, harry, memoryDb, START, world } from "./world";
 
 const meter = (): Meter => ({ day: "", read: 0, wrote: 0, days: [] }), at = (s: string) => Date.parse(s);
 describe("the daily allowance", () => {
@@ -43,6 +43,13 @@ describe("the daily allowance", () => {
     expect(w.as(harry, "today", {}).needYes[0]!.problems.map((x) => x.text)).toContainEqual(expect.stringMatching(/already went to Channel 2/)); w.as(harry, "video.get", { id: v.id }); w.as(harry, "posts.list", {}); w.as(harry, "calendar.range", { from: "2026-12-28", to: "2027-01-03" }); w.as(harry, "post.get", { id: p.id });
     expect(asked.length).toBeGreaterThan(8); expect(asked.length).toBeLessThan(40); expect(asked.filter((x) => /\(accountId=\?\)/.test(x))).toEqual([]);
   });
+  it("the pretend posts are looked up by their account, and a bot's name in the newest part of the history: both went through everything there is", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), [p, y] = (["practice", "youtube"] as const).map((platform) => w.as(harry, "account.add", { groupId: g.id, platform, name: platform })); for (const a of [p!, y!]) w.as(harry, "post.log", { accountId: a.id, title: `On ${a.name}` });
+    const all = w.db.all, how: string[][] = []; w.db.all = (sql, ...x) => { how.push([sql, ...all<{ detail: string }>(`EXPLAIN QUERY PLAN ${sql}`, ...x).map((l) => l.detail)]); return all(sql, ...x); };
+    expect(w.as(harry, "results.data", {}).practice).toEqual([w.clock.now]); const pretend = how.find(([sql]) => sql!.includes("platform='practice' AND"))!; expect(pretend.some((x) => x.includes("published_account"))).toBe(true); expect(pretend.filter((x) => /^SCAN p\b/.test(x))).toEqual([]);
+    const grok = { ...claude, via: "bot" as const, label: "Grok" }; w.as(grok, "video.create", { kind: "short", title: "By a bot" }); expect(w.as(harry, "ask.create", { kind: "other", text: "Look at this", for: "grok" })).toMatchObject({ forId: null, forLabel: "Grok" });
+    how.length = 0; expect(() => w.as(harry, "asks.list", { for: "Nobody at all" })).toThrow(/Nobody at all/); expect(how.filter(([sql]) => sql!.includes("FROM events") && !/id>\(SELECT max\(id\) FROM events\)-/.test(sql!))).toEqual([]);
+  });
   it("says nothing until most of it is gone, and nothing at all on the paid plan", () => {
     const w = world(), m = meter(); w.out.meter = () => m; m.day = "2026-12-28"; m.read = ALLOWED.read * 0.5; expect(w.as(harry, "today", {}).allowance).toBeNull(); m.read = ALLOWED.read * 0.724; expect(w.as(harry, "today", {}).allowance).toBe(0.72);
     expect(w.as(harry, "usage", {})).toMatchObject({ used: 0.724, most: ALLOWED }); w.out.paid = true; expect(w.as(harry, "today", {}).allowance).toBeNull(); expect(w.as(harry, "usage", {})).toMatchObject({ used: 0, most: null });
@@ -60,5 +67,25 @@ describe("the hourly reading of numbers", () => {
     expect(read({ note: "Read slowly" })).toEqual(["accounts", "numbers"]); expect(read({ note: "Read slowly" })).toEqual(["numbers"]); expect(read({ gone: ["p1"], note: "Read slowly" })).toEqual(["numbers", "results"]); expect(read({ gone: ["p1"], note: "Read slowly" })).toEqual(["numbers"]);
     const fails = () => run(w.db, HUB, w.out, "sync.failed", { accountId: yt.id, note: "YouTube is busy." }).changed; expect([fails(), fails()]).toEqual([["accounts"], []]);
     for (const q of ["today", "videos.list", "calendar.range", "library.list", "posts.list", "basics"] as const) expect(AREAS_OF[q], q).not.toContain("numbers"); for (const q of ["results.data", "published.get", "accounts.list"] as const) expect(AREAS_OF[q], q).toContain("numbers");
+  });
+  it("looks at the newest posts of one format, not at all an account ever posted, and finds the same hit", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), yt = w.as(harry, "account.add", { groupId: g.id, platform: "youtube", name: "KnowItBall" }), DAY = 24 * HOUR, id = (kind: string, i: number) => `${kind}${i}`;
+    // A year of a short nearly every day, a long one once a month, all followed from the start. Then one of each does far better.
+    const made = [...Array.from({ length: 320 }, (_, i) => ({ kind: "short" as const, i, at: START - (i + 3) * DAY })), ...Array.from({ length: 11 }, (_, i) => ({ kind: "long" as const, i, at: START - (i * 30 + 3) * DAY - HOUR }))].map((x) => ({ externalId: id(x.kind, x.i), title: `${x.kind} number ${x.i}`, kind: x.kind, at: x.at, history: [1, 2, 3].map((d) => ({ at: x.at + d * DAY, views: 100 * d + (x.i % 7) })) }));
+    w.hub("sync.save", { accountId: yt.id, posts: made }); w.events.length = 0; w.clock.now += HOUR; const all = w.db.all; let rows = 0; w.db.all = (q, ...a) => { const r = all(q, ...a); if (/FROM published p WHERE/.test(q)) rows += r.length; return r as never; };
+    w.hub("sync.save", { accountId: yt.id, posts: [{ externalId: id("short", 0), numbers: { views: 4000 } }, { externalId: id("long", 0), numbers: { views: 9000 } }] }); expect(rows).toBe(150 + 11); w.db.all = all;
+    const hits = w.db.all<{ text: string }>("SELECT text FROM events WHERE kind='hit' ORDER BY id").map((x) => x.text); expect(hits).toHaveLength(2); for (const k of ["short", "long"]) { const p = w.db.all<{ id: string }>("SELECT id FROM published WHERE externalId=?", id(k, 0))[0]!; expect(hits).toContain(`${k} number 0: ${w.as(harry, "published.get", { id: p.id }).score!.times!.toFixed(1)} times normal on KnowItBall`); }
+  });
+  it("writes down only what changed: 50 posts and 100 comments read again every hour, for ten accounts, were over half of what is free in a day", () => {
+    const w = world(), g = w.as(harry, "group.save", { name: "Main" }), ig = w.as(harry, "account.add", { groupId: g.id, platform: "instagram", name: "KnowItBall" }), DAY = 24 * HOUR; let round = 0;
+    const wrote = (fn: () => void) => { const n = () => w.db.all<{ n: number }>("SELECT total_changes() n")[0]!.n, was = n(); fn(); return n() - was; };
+    // Meta signs the links of its pictures anew at every question. The end stands in them.
+    const pic = (i: number, ends: number) => `https://cdn.pictures.test/${i}.jpg?_nc_gid=${++round}&oe=${Math.floor(ends / 1000).toString(16).toUpperCase()}`, views = new Map<number, number>();
+    const read = (o: { comment?: number } = {}) => w.hub("sync.save", { accountId: ig.id, posts: Array.from({ length: 50 }, (_, i) => ({ externalId: `x${i}`, title: `Post ${i}`, kind: "short" as const, at: START - (5 + i) * DAY, thumb: pic(i, w.clock.now + 4 * DAY), numbers: { views: views.get(i) ?? 900 + i, likes: 9 } })), comments: Array.from({ length: 50 }, (_, i) => ({ externalId: `x${i}`, list: [0, 1].map((n) => ({ externalId: `c${i}-${n}`, author: "@fan", text: "Great", likes: i === 0 && n === 0 ? (o.comment ?? 0) : 0, at: START - DAY })) })), days: [{ day: "2026-12-28", followers: 900 }], profile: { handle: "@knowitball", url: "https://www.instagram.com/knowitball/", pictureUrl: pic(99, w.clock.now + 4 * DAY) } });
+    read(); w.as(harry, "videos.list", {}); w.clock.now += HOUR; expect(wrote(() => read())).toBe(1);
+    // What did change is written: views, likes on a comment.
+    views.set(3, 5000); w.clock.now += HOUR; expect(wrote(() => read({ comment: 2 }))).toBeLessThan(6); const row = (i: number) => w.db.all<{ id: string; views: number; numbersAt: number; thumb: string }>("SELECT id,views,numbersAt,thumb FROM published WHERE externalId=?", `x${i}`)[0]!; expect(row(3)).toMatchObject({ views: 5000, numbersAt: w.clock.now }); expect(w.db.all("SELECT likes FROM comments WHERE externalId='c0-0'")).toEqual([{ likes: 2 }]);
+    // A post that stands still is still written down once a day, and a picture gets its new link well before the old one ends.
+    const first = row(9); w.clock.now += 21 * HOUR; read(); expect(row(9).numbersAt).toBe(w.clock.now); expect(row(9).thumb).toBe(first.thumb); w.clock.now += 2 * DAY; read(); expect(row(9).thumb).not.toBe(first.thumb); expect(w.db.all<{ n: number }>("SELECT count(*) n FROM snaps WHERE publishedId=?", row(9).id)[0]!.n).toBe(3);
   });
 });

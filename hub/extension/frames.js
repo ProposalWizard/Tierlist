@@ -59,12 +59,12 @@
     const cols = ratio < 1 ? 4 : n > 20 ? 6 : n > 12 ? 5 : 4, gap = 6, w = Math.floor((1000 - gap * (cols + 1)) / cols), h = Math.max(1, Math.round(w * ratio));
     return { width: Math.min(n, cols) * (w + gap) + gap, height: Math.ceil(n / cols) * (h + gap) + gap, w, h, at: Array.from({ length: n }, (_, i) => ({ x: gap + (i % cols) * (w + gap), y: gap + Math.floor(i / cols) * (h + gap) })) };
   }
-  /** All the frames in one picture, each with its time. `ratio` is a frame's height over its width. */
+  /** All the frames in one picture, each with its time. `ratio` is a frame's height over its width. Never more than 140,000 letters: with that it still fits in one answer of the Claude app, so a busy one is saved a little coarser (SHEET_MOST in shared/sheet.ts). */
   function sheet(got, ratio, fine) {
     const p = grid(got.length, ratio), c = canvas(p.width, p.height), g = c.getContext("2d");
     g.fillStyle = "#111"; g.fillRect(0, 0, c.width, c.height); g.font = "600 16px sans-serif"; g.textBaseline = "top";
     got.forEach((f, i) => { const { x, y } = p.at[i], t = clock(f.t, fine), w = g.measureText(t).width; g.drawImage(f.c, x, y, p.w, p.h); g.fillStyle = "#000c"; g.fillRect(x, y, w + 10, 23); g.fillStyle = "#fff"; g.fillText(t, x + 5, y + 4); });
-    return c.toDataURL("image/jpeg", 0.76);
+    let s = ""; for (const q of [0.76, 0.6, 0.45, 0.32, 0.22, 0.15]) { s = c.toDataURL("image/jpeg", q); if (s.length <= 140_000) break; } return s;
   }
   globalThis.HubFrames = { take, moments, clock, grid };
 })();

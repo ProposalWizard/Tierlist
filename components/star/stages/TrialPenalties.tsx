@@ -732,9 +732,9 @@ export function buildPenaltyScenario(trial: TrialProgress, rep: number, rng: () 
 
 /** What the ramp's keeper is like on this kick, said plainly (v0.15 item 7b). */
 function rampLine(rep: number): string {
-  const words = rep === 0 ? "A fair keeper — he's guessing."
+  const words = rep === 0 ? "A fair keeper. He's guessing."
     : rep >= REPS.penalties - 1 ? "His best: he reads you and goes almost every time."
-      : "Sharper now — he's reading you better.";
+      : "Sharper now. He's reading you better.";
   return `Kick ${rep + 1}: ${words}`;
 }
 

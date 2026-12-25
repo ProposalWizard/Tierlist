@@ -2,7 +2,7 @@
  "id": "arc-his-last-season",
  "title": "His last season",
  "owner": "vet",
- "summary": "The club's best old pro tells only you: this is his last season, and he wants no fuss. Penalties after training, him in goal. A reporter who's heard something. His last home game, and a penalty in the eighty-ninth minute. A season on, he's coaching the kids.",
+ "summary": "The club's best old pro shuts you in the boot room and tries to give you his hairdryer. He's finishing in May and he doesn't want a fuss. Penalties after training with him in goal, a reporter who's heard something, one evening before they dig the pitch up, and then a whistle and thirty lads who think he's somebody's dad.",
  "size": "big",
  "about": {
   "who": [
@@ -17,13 +17,14 @@
   ]
  },
  "start": {
-  "chance": 0.0061,
+  "chance": 0.015,
   "careers": 0.45,
   "tier": "uncommon",
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "phase:pre-season || phase:opening-day || phase:autumn"
   ]
  },
  "shape": {
@@ -58,17 +59,17 @@
   {
    "id": "his-last-penalty",
    "title": "His last penalty",
-   "text": "You gave him the penalty in his last home game. He scored it, just. He says it's the only goal of his he remembers."
+   "text": "Nobody was there but you and his kids. He tells it most weeks. It goes in a bit harder every time."
   },
   {
    "id": "kept-his-secret",
-   "title": "Kept it",
-   "text": "He told you first that it was his last season, and you told nobody. He told the dressing room himself, in May, and looked at you while he did."
+   "title": "Quietly",
+   "text": "He told everyone himself, in the end. The hairdryer's in the boot room now. It's got his name on it, in tape."
   },
   {
    "id": "the-leak",
-   "title": "It got out",
-   "text": "His last season got into the papers before he could tell anyone. He knows it wasn't you. He doesn't know for sure."
+   "title": "Back page",
+   "text": "Everybody read it before he'd said it. He's never asked you who it was."
   }
  ],
  "promises": {
@@ -88,7 +89,7 @@
    },
    "dueText": "Until he tells everyone himself",
    "kept": {
-    "text": "You said you'd keep it quiet, and you did.",
+    "text": "\"You've not said anything, have you? No. Right.\" He looks a bit put out.",
     "npc": [
      {
       "slot": "vet",
@@ -105,7 +106,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd keep his last season quiet.",
+    "text": "\"I read it at my peg,\" he says. \"Stood up.\"",
     "npc": [
      {
       "slot": "vet",
@@ -127,15 +128,15 @@
  "beats": [
   {
    "id": "hls-1-told",
-   "title": "His last season",
+   "title": "The hairdryer",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hls-1-told",
-    "title": "His last season",
+    "title": "The hairdryer",
     "category": "teammates",
-    "place": "training:corridor",
-    "size": "big",
+    "place": "compound:boot-room",
+    "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "telltale",
@@ -149,7 +150,7 @@
      ]
     },
     "setup": [
-     "{vet.name} has played four hundred games for this club. He catches you alone in the boot room and shuts the door with his foot."
+     "{vet.short} catches you in the boot room and shuts the door with his foot. He's holding a hairdryer."
     ],
     "talk": {
      "start": "v1",
@@ -157,7 +158,33 @@
       "v1": {
        "who": "vet",
        "say": [
-        "\"This is my last season. I'm telling you because somebody has to know, and you won't make a fuss. I don't want a fuss. Not till I say.\""
+        "\"D'you want this? It's a good one. I've had it years.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why, what's wrong with it?\"",
+         "tone": "calm",
+         "goto": "v2"
+        },
+        {
+         "id": "clear",
+         "label": "\"Are you clearing out?\"",
+         "tone": "honest",
+         "goto": "v2"
+        },
+        {
+         "id": "take",
+         "label": "Take the hairdryer.",
+         "silent": true,
+         "goto": "v2"
+        }
+       ]
+      },
+      "v2": {
+       "who": "vet",
+       "say": [
+        "\"No, it works. I just won't be needing it.\" He looks at the door. \"After May. All right? That's all it is. Don't go making a thing of it.\""
        ],
        "replies": [
         {
@@ -169,40 +196,34 @@
         },
         {
          "id": "sure",
-         "label": "\"Are you sure? You're still the best we've got.\"",
+         "label": "\"You're the best we've got, though.\"",
          "tone": "honest",
-         "goto": "v2"
+         "goto": "v3"
         },
         {
          "id": "lads",
-         "label": "\"The lads should know.\"",
+         "label": "\"You should tell the lads.\"",
          "tone": "honest",
          "end": "lads"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "v2"
         }
        ]
       },
-      "v2": {
+      "v3": {
        "who": "vet",
        "say": [
-        "\"My knees are sure. My wife's very sure.\" He laughs. \"I want to go while people still say that. Keep it quiet for me?\""
+        "\"Yeah, well. Tell my knees.\" He's winding the lead round and round it. \"I'd sooner go while somebody's still saying it. So. Between us?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Course. Till you say.\"",
+         "label": "\"Till you say.\"",
          "tone": "kind",
          "end": "promise",
          "promise": "p-his-secret"
         },
         {
-         "id": "lads",
-         "label": "\"I'll try. You should tell them.\"",
+         "id": "no",
+         "label": "\"I'm hopeless with secrets, me.\"",
          "tone": "honest",
          "end": "lads"
         }
@@ -212,7 +233,7 @@
      "ends": {
       "promise": [
        {
-        "text": "He nods once and goes out to train. He's the best player on the pitch, again, and only you know why he keeps looking at the stand.",
+        "text": "He goes out to train. You're left holding the hairdryer. The kit man walks in and looks at it, and looks at your hair.",
         "npc": [
          {
           "slot": "vet",
@@ -229,7 +250,7 @@
       ],
       "lads": [
        {
-        "text": "\"When I'm ready.\" He goes out. He's quieter with you after that, for a bit.",
+        "text": "\"When I'm ready,\" he says. He takes the hairdryer back.",
         "npc": [
          {
           "slot": "vet",
@@ -267,11 +288,11 @@
      }
     ]
    },
-   "hint": "The old pro wants a word"
+   "hint": "An old pro is giving things away"
   },
   {
    "id": "hls-2-pens",
-   "title": "One more",
+   "title": "Ten",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -283,9 +304,9 @@
    },
    "event": {
     "id": "arc-hls-2-pens",
-    "title": "One more",
+    "title": "Ten",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -297,7 +318,7 @@
      ]
     },
     "setup": [
-     "After training {vet.short} goes and stands in goal on pitch one, in his gloves from twenty years ago. \"I want to beat a young lad at penalties one last time. Ten. Go on.\""
+     "After training {vet.short}'s in goal on pitch one. He's found some gloves."
     ],
     "talk": {
      "start": "p1",
@@ -305,18 +326,18 @@
       "p1": {
        "who": "vet",
        "say": [
-        "\"I played in goal for a season when I was sixteen. Nobody remembers. I do.\""
+        "\"I was a keeper, you know. One season, under-sixteens. Nobody ever believes me.\" He claps the gloves together and a bit comes off. \"Ten. Go on.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Ten, then.\"",
+         "label": "\"Go on, then. Ten.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "no",
-         "label": "\"I'm not putting your knees through that.\"",
+         "label": "\"What about your knees?\"",
          "tone": "kind",
          "end": "knees"
         }
@@ -326,40 +347,40 @@
        "activity": {
         "mode": "challenge",
         "name": "Ten past {vet.short}",
-        "intro": "Ten penalties and a few from further out. Him in goal, in gloves from twenty years ago.",
+        "intro": "Ten balls. Him in goal, in gloves that are coming to bits.",
         "dials": {
          "rounds": [
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Penalty spot. Pick a side and mean it.\""
+           "line": "\"Penalty spot. No, further back. That's it.\""
           },
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Corners. I'll not dive for these. My knees.\""
+           "line": "\"Corners. I'm not diving for these. Look at the state of that mud.\""
           },
           {
            "kind": "keeper",
            "balls": 2,
-           "line": "\"Two more. I've got your number now.\""
+           "line": "\"Two more. I know what you do now. You look at it first.\""
           },
           {
            "kind": "lights-out",
            "balls": 2,
-           "line": "\"Lights. Let's see you in the dark.\""
+           "line": "\"Lights off. Right. Where are you?\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. For four hundred games.\""
+           "line": "\"Last one. Loser tells the lads.\""
           }
          ],
          "keeperSlot": "vet",
          "lines": {
-          "keeper:saved": "\"Ha! Still got it. {name} still has it.\"",
-          "hit": "\"Good pen.\"",
-          "streak3": "\"Don't you dare.\"",
-          "double:miss": "\"There it is. One last time.\""
+          "keeper:saved": "\"Ha! Did anyone see that? Did anyone see that?\"",
+          "hit": "\"Lucky.\"",
+          "streak3": "\"All right. All right.\"",
+          "double:miss": "\"Ha! Tell the lads.\""
          }
         },
         "score": "balls that count (0-10)",
@@ -402,12 +423,12 @@
       "p-good": {
        "who": "vet",
        "say": [
-        "\"{activity.score}.\" He takes the gloves off and looks at them. \"You'd have scored them against me at twenty-five as well.\""
+        "\"{activity.score}. Lucky.\" He pulls the gloves off a finger at a time. \"Here. They're no good to me.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Not a chance.\"",
+         "label": "\"You'll want to keep them.\"",
          "tone": "kind",
          "end": "beat"
         }
@@ -416,7 +437,7 @@
       "p-poor": {
        "who": "vet",
        "say": [
-        "\"{activity.score}!\" He does a lap of the six-yard box with his arms up. \"One last time. Told you.\""
+        "\"{activity.score}!\" He does a lap of the six-yard box with his arms up. He has to stop halfway round."
        ],
        "replies": [
         {
@@ -430,14 +451,14 @@
       "p-stop": {
        "who": "vet",
        "say": [
-        "You stop. He looks almost relieved. \"Probably for the best. My knees.\""
+        "\"Good. No, good. That'll do.\" He's sat down on the goal line. \"Give us a hand up.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Your knees.\"",
-         "tone": "calm",
-         "end": "lost"
+         "label": "Give him a hand up.",
+         "tone": "kind",
+         "end": "stopped"
         }
        ]
       }
@@ -445,7 +466,7 @@
      "ends": {
       "beat": [
        {
-        "text": "He gives you the gloves. \"Don't wear them. Just have them.\"",
+        "text": "\"What for?\" He puts them in your bag himself. They smell like a wet dog. By the end of the week, so does everything else.",
         "npc": [
          {
           "slot": "vet",
@@ -469,7 +490,7 @@
       ],
       "lost": [
        {
-        "text": "He walks off happier than you've seen him all season.",
+        "text": "He tells everybody at dinner. He tells the man who's come to read the meter.",
         "npc": [
          {
           "slot": "vet",
@@ -486,7 +507,30 @@
       ],
       "knees": [
        {
-        "text": "\"Fair,\" he says, and stays in goal on his own for a while, catching nothing.",
+        "text": "\"What about them?\" You look back from the door. He's still in goal. He dives for one. There's nobody taking them.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "pens": 0
+         }
+        }
+       }
+      ],
+      "stopped": [
+       {
+        "text": "He weighs more than he looks. He hangs on to your arm as far as the door, and then he lets go.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "pens": 0
@@ -521,7 +565,7 @@
   },
   {
    "id": "hls-3-paper",
-   "title": "A phone call",
+   "title": "May",
    "stage": "phone",
    "after": {
     "beat": "hls-1-told",
@@ -533,7 +577,7 @@
    "n": 2,
    "event": {
     "id": "arc-hls-3-paper",
-    "title": "A phone call",
+    "title": "May",
     "category": "teammates",
     "place": "home:sofa",
     "size": "medium",
@@ -547,19 +591,20 @@
      ]
     },
     "setup": [
-     "{reporter.name} rings. \"I'm hearing he's finishing at the end of the season. Four hundred games. Can you give me anything? Off the record.\""
+     "{reporter.short} rings. \"I'm hearing {vet.short}'s finishing. Is he finishing? I'm not asking if. I'm asking if it's May.\""
     ],
     "choices": [
      {
       "id": "hold",
-      "label": "\"It's not my news to tell.\"",
+      "label": "\"You'd have to ask him.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "\"So it's news.\" She's clever. But she doesn't print it, because you didn't give her anything to print.",
+        "text": "\"So there's something to ask him.\" You can hear her waiting. You can hear her still waiting. She doesn't print it.",
         "npc": [
          {
           "slot": "reporter",
+          "bond": -2,
           "respect": 4
          }
         ],
@@ -567,18 +612,17 @@
          "set": {
           "told": "held"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "ring",
-      "label": "\"Give me ten minutes.\" Ring him first.",
+      "label": "\"Give me ten minutes.\" Then ring him.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He rings her himself, from his kitchen. She gets the story, the right way round. He texts you: \"Cheers.\"",
+        "text": "He's in the car. He rings her himself and it goes in his way, with a nice picture. He texts you after. \"is that how you do it\" \"i went on a bit\"",
         "npc": [
          {
           "slot": "vet",
@@ -602,20 +646,26 @@
      },
      {
       "id": "tell",
-      "label": "\"Off the record? Yes.\"",
-      "tone": "honest",
+      "label": "\"May. You didn't get that off me.\"",
+      "tone": "reckless",
       "outcomes": [
        {
         "if": "arc.path=='promised'",
-        "text": "It's the back page in the morning. He reads it at his peg, folds it in half and puts it in the bin by the door, and goes out to train without a word to anyone.",
+        "text": "Back page. He reads it stood up at his peg. He folds it in four and puts it in his boot bag, and goes out to train. She owes you one, she says.",
         "effects": {
-         "team": -3
+         "team": -3,
+         "fame": 1
         },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 2,
+          "bond": 8,
           "respect": 4
+         },
+         {
+          "slot": "vet",
+          "bond": -8,
+          "respect": -8
          }
         ],
         "arc": {
@@ -626,12 +676,19 @@
         "promiseBroken": [
          "p-his-secret"
         ],
-        "cutscene": "cs-handshake"
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "let-my-last-season-out",
+          "strength": 3
+         }
+        ]
        },
        {
-        "text": "It's the back page. He tells the dressing room himself that morning, early, before you're in.",
+        "text": "Back page. He was in at seven to tell the lads before they saw it. You get in at nine. She owes you one, she says.",
         "effects": {
-         "team": -2
+         "team": -2,
+         "fame": 1
         },
         "npc": [
          {
@@ -639,14 +696,18 @@
           "bond": -4,
           "respect": -2,
           "grudge": 4
+         },
+         {
+          "slot": "reporter",
+          "bond": 8,
+          "respect": 4
          }
         ],
         "arc": {
          "set": {
           "told": "told"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -675,22 +736,21 @@
   },
   {
    "id": "hls-4-last",
-   "title": "His last home game",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "Before they dig it up",
+   "stage": "3d",
    "after": {
     "beat": "hls-1-told",
     "weeks": [
-     14,
-     22
+     10,
+     14
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-hls-4-last",
-    "title": "His last home game",
+    "title": "Before they dig it up",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -698,25 +758,25 @@
     "speaker": "vet",
     "trigger": {
      "when": [
-      "after-match"
+      "season-end"
      ]
     },
     "setup": [
-     "His last home game. A guard of honour before kick-off, his kids as mascots. Eighty-ninth minute, two-nil, and you win a penalty. You're on them.",
-     "{vet.short} is standing at the edge of the box with his hands on his hips, not asking."
+     "The season's done and they're digging the pitch up in the morning. The lights are going off one stand at a time. {vet.short}'s still out there in his socks, with his two kids and a ball.",
+     "\"I never took one here,\" he says. \"A pen. All that time. Nobody ever let me.\" He's stood on the spot. You're in your going-out shoes."
     ],
     "choices": [
      {
       "id": "give",
-      "label": "Give him the ball.",
+      "label": "\"Go on, then. I'll go in goal.\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.pens==2",
-        "text": "He takes it like it's heavy. He scores it, just, under the keeper. He runs to his kids. You're the second one to reach him.",
+        "text": "You go the right way. You get a hand to it and it goes in off your wrist. His kids go mad. He does the whole lap this time. Your shoes are finished.",
         "effects": {
-         "fans": 6,
-         "team": 3
+         "fans": 1,
+         "team": 2
         },
         "npc": [
          {
@@ -740,10 +800,10 @@
        },
        {
         "chance": 0.75,
-        "text": "He scores it, off the post and in. Forty thousand people stand up. He points at you with both hands.",
+        "text": "Top corner. You're flat on your back in your going-out shoes. He's just stood there, looking at it. \"Did that go in?\" he says.",
         "effects": {
-         "fans": 6,
-         "team": 3
+         "fans": 1,
+         "team": 2
         },
         "npc": [
          {
@@ -766,11 +826,7 @@
         }
        },
        {
-        "text": "He misses. The whole ground groans, and then claps him anyway, louder than for any goal. He laughs at you all the way back.",
-        "effects": {
-         "fans": 4,
-         "team": 2
-        },
+        "text": "Over the bar, over the adverts, row K. One of his kids goes up for it. It takes ages, because all the seats are up. \"That's that, then,\" he says.",
         "npc": [
          {
           "slot": "vet",
@@ -788,24 +844,45 @@
      },
      {
       "id": "take",
-      "label": "Take it yourself.",
+      "label": "\"Give it here. I'll show you.\"",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "You score. He's the first to you, and he means it. But you see him look at the spot afterwards.",
+        "text": "You put it in the corner. His kids clap. He rolls it back to the centre spot with the bottom of his foot, and picks up his boots.",
         "effects": {
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "vet",
-          "bond": 2,
-          "respect": 4
+          "bond": -2,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
           "last": "took"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave them to it.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You're in the tunnel when you hear it hit something. The net, or the board behind. Somebody cheers. It might be one of the kids.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "left"
          }
         }
        }
@@ -832,25 +909,25 @@
      }
     ]
    },
-   "hint": "His last game at home"
+   "hint": "One evening left on the pitch"
   },
   {
    "id": "hls-5-coach",
-   "title": "The under-eighteens",
+   "title": "The whistle",
    "stage": "3d",
    "after": {
     "beat": "hls-4-last",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     14
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-hls-5-coach",
-    "title": "The under-eighteens",
+    "title": "The whistle",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:car-park",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -858,23 +935,26 @@
     "speaker": "vet",
     "trigger": {
      "when": [
-      "arrive:training",
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. {vet.short} coaches the under-eighteens now, in a tracksuit with his initials on. He asks you to come and talk to them on a Tuesday.",
-     "{if arc.told=='told'}It's the first thing he's asked you for since the back page.{/if}"
+     "{vet.short} does the under-eighteens now. He's got a tracksuit with his initials on and a whistle. {if !sameClub}They've got a game at your new place today. {/if}He's parked in your space.",
+     "{if arc.told=='told'}The back page is on his dashboard, folded in four. It's gone yellow.{/if}",
+     "\"You busy Tuesday? They don't listen to me. They think I'm somebody's dad.\""
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go on Tuesday.",
+      "label": "\"Go on, then. Tuesday.\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.last=='gave'",
-        "text": "He introduces you: \"This one gave me my last goal.\" Thirty kids look at you like you've done something brave. You tell them it was just a pass.",
+        "text": "\"This is who I put my last one past,\" he tells them. \"Only one of mine I remember.\" Thirty lads look at you. One puts his hand up. \"Are you a keeper?\"",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "vet",
@@ -885,12 +965,14 @@
         "arc": {
          "end": "his-last-penalty"
         },
-        "cutscene": "cs-guard-of-honour",
         "book": "his-last-penalty"
        },
        {
         "if": "arc.told=='told'",
-        "text": "You talk to them for twenty minutes. On the way out he says, \"I know it wasn't you,\" and you're not sure he does.",
+        "text": "Twenty minutes. They ask about cars. He holds the door for you after. \"I know it wasn't you,\" he says. He doesn't let go of the door.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "vet",
@@ -910,7 +992,27 @@
         }
        },
        {
-        "text": "You talk for twenty minutes. On the way out he says, \"You never told a soul,\" and that's all he says about it.",
+        "if": "arc.told=='rang'",
+        "text": "Twenty minutes. They ask about cars. \"That picture in the paper,\" he says, after. \"Did you see it? Nobody's said if they saw it.\"",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "kept-his-secret"
+        }
+       },
+       {
+        "text": "Twenty minutes. They ask about cars. \"You never told a soul, did you?\" he says, after. \"I was dying for you to tell someone. I'd have quite liked a bit of a fuss.\"",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "vet",
@@ -926,12 +1028,12 @@
      },
      {
       "id": "busy",
-      "label": "\"I'm busy Tuesday. Another time.\"",
+      "label": "\"Can't Tuesday. Sorry.\"",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.told=='told'",
-        "text": "\"Another time.\" He doesn't ask again.",
+        "text": "\"Another day,\" he says. He doesn't say which.",
         "npc": [
          {
           "slot": "vet",
@@ -953,12 +1055,12 @@
        },
        {
         "if": "arc.last=='gave'",
-        "text": "He sends you a photo of the under-eighteens' dressing room. Above the door: a photo of him scoring that penalty, and your back, in the corner of it.",
+        "text": "He sends you a photo on the Tuesday. Thirty lads, and a goal with a traffic cone stood in it. \"thats you\"",
         "npc": [
          {
           "slot": "vet",
-          "bond": 6,
-          "respect": 4
+          "bond": 2,
+          "respect": 2
          }
         ],
         "remember": [
@@ -975,12 +1077,11 @@
         "snub": "vet"
        },
        {
-        "text": "He understands. He sends you a thumbs up and a photo of his kids in your shirt.",
+        "text": "\"No, yeah. Course.\" He blows his whistle at somebody. He's still in your space. You have to wait.",
         "npc": [
          {
           "slot": "vet",
-          "bond": 4,
-          "respect": 4
+          "bond": -2
          }
         ],
         "remember": [
@@ -1018,7 +1119,7 @@
      }
     ]
    },
-   "hint": "A season on, he's got a new job"
+   "hint": "He's got a whistle now"
   }
  ]
 }

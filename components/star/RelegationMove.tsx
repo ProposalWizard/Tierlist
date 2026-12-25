@@ -43,8 +43,8 @@ export default function RelegationMove({ career, offers, onAccept }: Props) {
           </h1>
           <p data-why-move className="mt-1 text-[13px] font-bold leading-snug text-white">
             {released
-              ? "Your contract is up and they did not offer a new one, so pick one of these clubs to play on."
-              : `They finished in the bottom four and drop to a league this game does not play, so you must join a new club to play on.`}
+              ? "Your contract's up and they haven't offered you a new one. Pick one of these to play on."
+              : `They finished in the bottom four, and the game doesn't go any lower than this. Pick a new club to play on.`}
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export default function RelegationMove({ career, offers, onAccept }: Props) {
                     <div className="mt-2 space-y-0.5">
                       {clauses.map(c => (
                         <div key={c.label} className="text-[10px] text-white">
-                          <span className="font-black text-white">{c.label}</span> — {c.detail}
+                          <span className="font-black text-white">{c.label}</span>: {c.detail}
                         </div>
                       ))}
                     </div>
@@ -102,9 +102,9 @@ export default function RelegationMove({ career, offers, onAccept }: Props) {
         <div className="kit-card mt-4 p-3">
           <div className="text-[10px] font-black uppercase tracking-widest text-white">What a move costs</div>
           <p className="mt-1 text-[11px] text-white">
-            A new dressing room does not know you and a new manager has not picked you before.
+            New dressing room. Somebody&apos;s already sat where you were going to sit.
             Team-mates start at {MOVE_RESET.team}, the manager at {MOVE_RESET.boss}, and you lose a
-            little sharpness settling in. Your place in the side is earned again.
+            little sharpness settling in. You&apos;ll have to win your place again.
           </p>
         </div>
       </div>

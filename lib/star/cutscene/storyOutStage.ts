@@ -7,7 +7,7 @@
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import type { BuiltSet, SetOpts } from "./locations3d";
-import { MOODS } from "./presets/moods";
+import type { MoodId } from "./types";
 import { type Vehicle } from "./storyVehicles";
 import { Town } from "./storyOutTown";
 import { Bag, Beams, Decals, Glows, Greens, Limbs, Mirror, cv, litBank, mixHex, paintMat, passer, rainField, skyDome, tex, tone, type SkySpec, type Ground, type P3 } from "./storyOutKit";
@@ -64,7 +64,7 @@ export class Stage {
   constructor(readonly T: any, readonly kit: StyleKit, tier: Quality3d, readonly id: StoryOutId, readonly o: SetOpts) {
     this.G = new T.Group(); this.G.name = `set:${id}`; this.low = tier === "low"; this.mirror = this.low ? null : this.keep(new Mirror(T));
     // the director hands a set its mood's lamps: that is how a place knows its mood
-    this.mood = Object.values(MOODS).find((m) => m.lamps === o.lamps)?.id ?? "overcast";
+    const m = (o.lamps as { mood?: MoodId }).mood ?? "overcast"; this.mood = m === "low-sun" ? "golden-hour" : m;
   }
   keep<X>(x: X): X { this.own.push(x); return x; }
   add(...m: any[]) { for (const x of m) if (x) this.G.add(x); return m[0]; }

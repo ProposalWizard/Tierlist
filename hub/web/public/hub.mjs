@@ -76,6 +76,8 @@ function myKey(o) {
 /* ------------------------------------------------ the line to the hub */
 /** The tests don't want to wait. */
 const TRIES = 7, WAIT = process.env.HUB_WAIT_MS ? Number(process.env.HUB_WAIT_MS) : 1000, pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+/** A Claude chat in the cloud only reaches the addresses on its own list, and only its person can add one. */
+const cloud = (host) => `In a cloud chat: open the cloud menu in the title bar, Edit, Network access, and add ${host} under Allowed domains. Then try again.`, refused = (n) => n === 403 || n === 407;
 /** Work computers, and every Claude session in the cloud, often reach the internet only through a proxy. */
 function proxyFor(u) {
   const e = process.env, p = u.protocol === "https:" ? e.HTTPS_PROXY || e.https_proxy || e.ALL_PROXY || e.all_proxy : null, h = u.hostname; if (!p) return null;
@@ -89,7 +91,7 @@ class Tunnel extends https.Agent {
     const q = lib.request({ host: p.hostname.replace(/^\[|\]$/g, ""), port: p.port || (lib === https ? 443 : 80), method: "CONNECT", path: to, headers: { host: to, ...who }, agent: false, timeout: 30_000 });
     q.once("connect", (r, socket) => {
       if (r.statusCode === 200) return done(null, tls.connect({ ...o, socket, servername: o.servername || (isIP(o.host) ? undefined : o.host) }));
-      socket.destroy(); return done(new Sorry(`The proxy of this computer doesn't let it reach ${o.host} (it answered ${r.statusCode}).`));
+      socket.destroy(); return done(new Sorry(`The proxy of this computer doesn't let it reach ${o.host} (it answered ${r.statusCode}).${process.env.CLAUDE_CODE_REMOTE || refused(r.statusCode) ? ` ${cloud(o.host)}` : ""}`));
     });
     q.once("timeout", () => q.destroy(slow())); q.once("error", (e) => done(e)); q.end();
   }
@@ -144,7 +146,7 @@ const read = (r) => { try { return JSON.parse(r.text); } catch { return null; } 
 function valueOf(r, url) {
   const a = read(r); if (r.status < 300 && a && "value" in a) return a.value;
   if (a?.message) throw new Sorry(r.status === 401 ? `${a.message} Make a new one (${WHERE}), then run: hub login` : a.message);
-  throw new Sorry(r.status >= 500 || r.status === 429 ? `The hub can't answer right now (${r.status}). Try again in a minute.` : `${new URL(url).host} gave an answer that isn't from the hub (${r.status}). Is that the right address?`);
+  throw new Sorry(r.status >= 500 || r.status === 429 ? `The hub can't answer right now (${r.status}). Try again in a minute.` : `${new URL(url).host} gave an answer that isn't from the hub (${r.status}). ${refused(r.status) ? cloud(new URL(url).hostname) : "Is that the right address?"}`);
 }
 /** The hub's own door for keys. */
 async function door(k, verb, body, sure = true) { const url = `${k.site}/api/s/key/${verb}`; return valueOf(await send({ method: "POST", url, headers: { "x-hub-key": k.key, "content-type": "application/json" }, body: JSON.stringify(body), sure }), url); }
@@ -239,9 +241,11 @@ async function frame(src, at, w, h) {
   if (b.length !== w * h * 4) throw new Error("there is no picture there"); return b;
 }
 const jpeg = (p, q) => run("ffmpeg", ["-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", `${p.w}x${p.h}`, "-i", "pipe:0", "-frames:v", "1", "-c:v", "mjpeg", "-pix_fmt", "yuvj420p", "-q:v", String(q), "-f", "image2pipe", "pipe:1"], p.b);
+/** As good as fits in one answer to a chat: grass and a crowd in every frame make a sheet three times as heavy as plain colours do. */
+const light = async (p, q) => { let b = await jpeg(p, q); for (const x of [8, 12, 18, 24, 31]) { if (b.length <= SHEET_MOST) break; b = await jpeg(p, x); } return b; };
 
 /** The same numbers as shared/sheet.ts, because the site makes these sheets too. A test holds them together. */
-export const SHEET_WIDE = 1000, SHEET_GAP = 6;
+export const SHEET_WIDE = 1000, SHEET_GAP = 6, SHEET_MOST = 105_000;
 function grid(n, cols, ratio) {
   const rows = Math.ceil(n / cols), w = Math.floor((SHEET_WIDE - SHEET_GAP * (cols + 1)) / cols), h = Math.max(1, Math.round(w / ratio));
   return { width: cols * (w + SHEET_GAP) + SHEET_GAP, height: rows * (h + SHEET_GAP) + SHEET_GAP, cols, rows, w, h, at: Array.from({ length: n }, (_, i) => ({ x: SHEET_GAP + (i % cols) * (w + SHEET_GAP), y: SHEET_GAP + Math.floor(i / cols) * (h + SHEET_GAP) })) };
@@ -283,7 +287,7 @@ async function shotsOf(path, { width, height, seconds }) {
   if (!best) throw new Error("it has no picture"); const still = new Paper(w, h); still.put(best, 0, 0, w, h);
   const plan = sheetOf(seconds, width, height), sheet = new Paper(plan.width, plan.height); let seen = 0;
   await eachOf(plan.times, HANDS, async (s, i) => { const { x, y } = plan.at[i], pic = await frame(path, s, plan.w, plan.h).catch(() => null); if (pic) { seen++; sheet.put(pic, x, y, plan.w, plan.h); } sheet.label(x, y, clip(s, seconds < 20)); });
-  if (seen < plan.times.length / 2) throw new Error("most of its frames can't be read"); return { frames: plan.times.length, poster: await jpeg(still, 3), sheet: await jpeg(sheet, 5) };
+  if (seen < plan.times.length / 2) throw new Error("most of its frames can't be read"); return { frames: plan.times.length, poster: await jpeg(still, 3), sheet: await light(sheet, 5) };
 }
 /** The pictures of a static, small and numbered on one sheet: the real ones are often far too heavy for a chat to look at. */
 async function stillsSheet(paths) {
@@ -292,7 +296,7 @@ async function stillsSheet(paths) {
   await eachOf(all, HANDS, async (b, i) => {
     const s = sizes[i], { x, y } = plan.at[i], k = Math.min(plan.w / s.width, plan.h / s.height), w = Math.max(1, Math.round(s.width * k)), h = Math.max(1, Math.round(s.height * k));
     sheet.put(await frame(b, null, w, h), x + Math.floor((plan.w - w) / 2), y + Math.floor((plan.h - h) / 2), w, h); if (all.length > 1) sheet.label(x, y, String(i + 1));
-  }); return jpeg(sheet, 4);
+  }); return light(sheet, 4);
 }
 
 /* ------------------------------------------------ sending, with everything around it */
@@ -314,7 +318,7 @@ async function sendPictures(pairs) {
 }
 async function sendAll(o, pairs) {
   const all = pairs.every(({ f }) => PICTURE.test(f.path)) ? [await sendPictures(pairs)] : []; if (!all.length) for (const p of pairs) all.push(await sendFilm(p));
-  if (o.json) asJson(all.length === 1 ? all[0].r : all.map((x) => x.r)); else for (const { r } of all) say(r.says); for (const { extra } of all) if (extra) tell(extra); return all[0].r;
+  if (o.json) asJson(all.length === 1 ? all[0].r : all.map((x) => x.r)); else for (const { r } of all) say(r.long ? `${r.says} ${r.long}` : r.says); for (const { extra } of all) if (extra) tell(extra); return all[0].r;
 }
 
 /* ------------------------------------------------ keys */

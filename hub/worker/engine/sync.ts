@@ -1,7 +1,7 @@
 /** Reads the numbers. Often while a post is young, less often later. */
 import { isPublic } from "../../shared/account";
 import type { Handler } from "./engine";
-import { Lost, Plain } from "./platform";
+import { Lost, Plain, forLog } from "./platform";
 import { adapterFor } from "./platforms";
 import { openNumbers } from "./platforms/youtube-open";
 
@@ -17,7 +17,7 @@ export const accountSync: Handler = async (e, j) => {
   try { const more = await ad.numbers({ e, account: a, login, posts, asked: !!j.data?.asked, place: (j.data?.place ?? null) as Record<string, unknown> | null }); if (more && part < 40) return { again: e.now + 1000, data: { ...j.data, place: more.place, part: part + 1 } }; }
   catch (x) {
     if (x instanceof Lost) { e.do("account.lost", { id: a.id, why: x.message }); return { again: e.now + (isPublic(a) ? 60_000 : DAY), data: null }; }
-    e.do("sync.failed", { accountId: a.id, note: x instanceof Plain ? x.message : "The numbers could not be read. The hub will try again." }); if (!(x instanceof Plain)) console.warn("sync", a.platform, x instanceof Error ? `${x.name}: ${x.message}` : String(x)); return { again: Math.max(e.now + 2 * HOUR, x instanceof Plain ? (x.again ?? 0) : 0), data: null };
+    e.do("sync.failed", { accountId: a.id, note: x instanceof Plain ? x.message : "The numbers could not be read. The hub will try again." }); if (!(x instanceof Plain)) console.warn("sync", a.platform, forLog(x)); return { again: Math.max(e.now + 2 * HOUR, x instanceof Plain ? (x.again ?? 0) : 0), data: null };
   }
   // Somebody pressed "Read the numbers now" and is waiting for them. Readings by the clock wake nobody up.
   if (j.data?.asked) e.within((c) => c.touch("accounts", "results")); return next;
