@@ -46,8 +46,9 @@ export function keeperFingerprint(): { hash: string; n: number } {
  *  Then dedaca27 to 949e583e with the new drawings (cards M18 to M20, NEW_DRAWINGS
  *  in authoredScenarios.ts); switched off, dedaca27 again. */
 /*  Re-recorded 25 Dec 2026 (was 949e583e): headers (M25) and volleys (M26) are
- *  back. With both switched off, 949e583e again. */
-export const KEEPER_FINGERPRINT_BEFORE = "7f232cd3";
+ *  back. With both switched off, 949e583e again.
+ *  Then 99fc0ee9 with the new corners (card M22): with NEW_DRAWINGS.M22 off, 7f232cd3. */
+export const KEEPER_FINGERPRINT_BEFORE = "99fc0ee9";
 
 if (process.argv[1]?.endsWith("fingerprint.mts")) {
   const store = new Map<string, string>();

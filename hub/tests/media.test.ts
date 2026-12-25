@@ -35,6 +35,12 @@ describe("files coming in", () => {
     const { b, start, send, versions } = setup(), up = await start(70 * 1024 ** 2, false); expect(up.parts).toBe(3); const p = [await send(`${up.url}/1`, "aa"), await send(`${up.url}/3`, "cc")];
     const r = await send(`${up.url}/done`, JSON.stringify({ parts: p.map((x, i) => ({ part: i ? 3 : 1, etag: x.value!.etag })) }), "POST"); expect(r.status).toBe(409); expect(r.message).toMatch(/never arrived/); expect(b.all.size).toBe(0); expect(versions()).toHaveLength(0);
   });
+  it("the letter that says an upload is finished is read up to a limit, and a list that is no list is turned away", async () => {
+    const { env, start, send } = setup(), up = await start(70 * 1024 ** 2, false), url = new URL(`${up.url}/done`); let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({ pull(c) { sent += 1_000_000; if (sent > 30_000_000) c.close(); else c.enqueue(new Uint8Array(1_000_000).fill(32)); } });
+    expect((await takeUpload(new Request(url, { method: "POST", body: endless, duplex: "half" } as RequestInit), env, url)).status).toBe(400); expect(sent).toBeLessThan(5_000_000);
+    for (const parts of ["abc", { length: 3 }, [null], [{ part: "x" }], 7, null]) expect((await send(url.href, JSON.stringify({ parts }), "POST")).status, JSON.stringify(parts)).toBeGreaterThanOrEqual(400);
+  });
   it("a wrong hint about the length doesn't lose the upload", async () => { const { start, send, versions } = setup(), up = await start(4); expect((await send(`${up.url}?seconds=1e9&width=0.2&height=90000`, "good")).status).toBe(200); expect(versions()[0]).toMatchObject({ seconds: null, width: null, height: null }); });
   it("a type that makes no sense never breaks a file: its name decides then", async () => {
     const w = world(), start = (name: string, type: string) => w.as(harry, "file.start", { name, type, what: { to: "loose" } }).type;
@@ -43,7 +49,7 @@ describe("files coming in", () => {
   it("a link asked for by someone who has been taken out since brings nothing in any more", async () => {
     const { w, env, v, send, versions } = setup(), ask = (to: "version" | "cover", name: string, type: string) => openUpload(env, "sp1", w.as(mikey, "file.start", { name, type, bytes: 4, what: { to, videoId: v.id } }), true), film = await ask("version", "a.mp4", "video/mp4"), cover = await ask("cover", "c.png", "image/png"), before = await ask("version", "b.mp4", "video/mp4");
     expect((await send(before.url, "good")).status).toBe(200); const people = w.hub("basics", {}).people; w.hub("people.set", { space: w.hub("basics", {}).space, people: people.filter((p) => p.id !== mikey.personId).map((p) => ({ id: p.id, name: p.name, colour: p.colour, role: p.role, canApprove: p.canApprove })) });
-    for (const up of [film, cover]) await expect(send(up.url, "late")).rejects.toThrow("isn't in this profile any more"); expect(versions()).toHaveLength(1); expect(w.as(harry, "video.get", { id: v.id }).video.coverId ?? null).toBeNull();
+    for (const url of [film.url, cover.url, `${before.url}/poster`]) await expect(send(url, "RIFF....WEBP late")).rejects.toThrow("isn't in this profile any more"); expect(versions()).toHaveLength(1); expect(w.db.all("SELECT id FROM files WHERE key LIKE '%poster%'")).toEqual([]); expect(w.as(harry, "video.get", { id: v.id }).video.coverId ?? null).toBeNull();
   });
   it("a changed link opens nothing", async () => {
     const { env, start, send, b } = setup(), up = await start(4), t = up.url.split("/u/")[1]!, [data, mark] = t.split("."); await send(up.url, "good"); const other = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(data!, "base64url").toString()), sp: "sp2" })).toString("base64url");

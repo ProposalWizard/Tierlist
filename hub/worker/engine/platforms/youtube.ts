@@ -27,6 +27,8 @@ export const PIECE = { size: 48 * 1024 ** 2, atOnce: 2 };
 const CLOSE = 3 * MIN;
 /** A new video can take this long to show up. */
 const SLOW = 10 * MIN;
+/** YouTube has to say for this long that a video isn't there before the hub believes it. Its list can be wrong for a while, and with a time on it the video goes out all the same. */
+const SURE = 15 * MIN;
 /** YouTube is given this long to put it out at its time, before the hub does it itself. */
 const GRACE = 5 * MIN;
 
@@ -136,9 +138,9 @@ async function advance(g: Going): Promise<Next> {
   const goes = s.asked ? null : goesAt(s); if (goes != null && !g.yes) return { wait: now + 20 * SEC, hold: true };
   const v = await look(yt, s.id), age = now - (s.made ?? 0);
   if (!v) {
-    // A new video takes a moment to show up, and a list can be wrong for once. So it is only gone when YouTube keeps saying so.
-    if (age < SLOW) return { wait: now + 20 * SEC }; if (!s.gone) g.save({ ...s, gone: now }); if (now - (s.gone ?? now) < 2 * MIN) return { wait: now + 30 * SEC };
-    g.leave(g.step); throw new Plain("This video isn't on YouTube any more. Somebody may have deleted it there. Try again to put it up once more.");
+    // A new video takes a moment to show up, and a list can be wrong for once. So it is only gone when YouTube keeps saying so. Trying again puts up a second one, so people look first.
+    if (age < SLOW) return { wait: now + 20 * SEC }; if (!s.gone) g.save({ ...s, gone: now }); if (now - (s.gone ?? now) < SURE) return { wait: now + 30 * SEC, note: "YouTube doesn't show this video at the moment. The hub keeps looking." };
+    g.leave(g.step); throw new Plain(`This video isn't on YouTube any more. Somebody may have deleted it there. Look on ${g.account.name} first, then try again to put it up once more.`);
   }
   if (s.gone) { g.save({ ...s, gone: undefined }); s = g.step as S; }
   if (isOut(v, w.see === "unlisted")) {
@@ -200,8 +202,8 @@ async function advance(g: Going): Promise<Next> {
   const soon = now + (age < 3 * MIN ? 10 : age < 15 * MIN ? 30 : 120) * SEC, slow = age > 20 * MIN ? "YouTube is still working on this video." : undefined;
   if (now < at) {
     if (!ready) return { wait: Math.min(timer ? at + 3 * SEC : at, soon), state: "ready", note: slow ?? note };
-    // One last look ten minutes before, so there is still time when something is wrong.
-    return { wait: timer ? (at - now > 12 * MIN ? at - SLOW : at + 3 * SEC) : at - now > DAY ? at - 3 * HOUR : at, state: "ready", note };
+    // Two last looks, so there is still time when something is wrong: the first is early enough to be sure that a video is really gone.
+    return { wait: timer ? (at - now > SURE + 12 * MIN ? at - SURE - SLOW : at - now > 12 * MIN ? at - SLOW : at + 3 * SEC) : at - now > DAY ? at - 3 * HOUR : at, state: "ready", note };
   }
   /* Its time, and the hub is the one who puts it out. */
   if (w.see === "private") return finish(g, yt, s, v, w);

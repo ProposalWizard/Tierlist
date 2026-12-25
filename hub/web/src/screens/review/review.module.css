@@ -5,7 +5,7 @@
 .versions, .news, .notes, .write { grid-column: 2; }
 
 /* ---- the picture ---- */
-.face { color-scheme: dark; color: var(--ink); background: #0b0e0c; border-radius: 14px; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
+.face { color: var(--ink); background: #0b0e0c; border-radius: 14px; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; }
 .stage { display: grid; min-height: 0; padding-top: 10px; }
 .two { grid-template-columns: 1fr 1fr; gap: 10px; padding-inline: 10px; }
 .half { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
@@ -96,9 +96,11 @@
 
 /* ---- notes ---- */
 .notes { grid-row: 3; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.nhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 8px; }
-.nend { display: flex; align-items: center; gap: 2px; }
-.notes .seg button { min-height: 34px; padding: 4px 11px; font-size: 14px; }
+.nhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 4px; padding: 12px 0 8px; }
+.nend { display: flex; flex: none; align-items: center; }
+.nend > * { flex: none; }
+.notes .seg button { min-height: 34px; padding: 4px 8px; font-size: 14px; }
+@media (min-width: 861px) { .nend .dots.dots { width: 30px; } }
 .dots.dots { width: 36px; padding: 0; flex: none; }
 .list { grid-row: 2; overflow-y: auto; overscroll-behavior: contain; margin: 0 -10px; padding: 0 10px 12px; scrollbar-width: thin; }
 .none { color: var(--dim); padding: 14px 0; max-width: 40ch; }
@@ -140,6 +142,9 @@
 .write:focus-within { border-color: var(--act); box-shadow: 0 0 0 1px var(--act); }
 .write textarea { border: 0; background: none; min-height: 56px; max-height: 170px; padding: 6px 8px; resize: none; }
 .write textarea:focus-visible { outline: none; }
+.flat { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.flat .tools:first-child, .flat .send { display: none; }
+.write.flat textarea { min-height: 36px; height: 36px; white-space: nowrap; overflow: hidden; }
 .tools { display: flex; align-items: center; gap: 2px; }
 .tools button { border-color: transparent; background: none; }
 .tools button[aria-pressed="true"] { background: var(--wash); border-color: var(--act); }
@@ -155,7 +160,7 @@
 .shut { display: none; }
 
 /* ---- full screen ---- */
-.full { color-scheme: dark; height: 100dvh; margin: 0; padding: 0 20px 14px 0; background: #0b0e0c; }
+.full { height: 100dvh; margin: 0; padding: 0 20px 14px 0; background: #0b0e0c; }
 .full .face { border-radius: 0; }
 .full .versions { padding-top: 14px; }
 .pretend { position: fixed; inset: 0; z-index: 60; }
@@ -170,13 +175,11 @@
 .alone.idle { cursor: none; }
 .alone.idle .under { opacity: 0; pointer-events: none; }
 
-/* ---- nothing there yet, and a file held over the page ---- */
+/* ---- nothing there yet ---- */
 .empty { margin-top: 18px; }
 .empty > p { margin-bottom: 10px; }
 .dropit { font-size: 14px; }
 @media (max-width: 860px), (hover: none) { .dropit { display: none; } }
-.drop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 82%, transparent); pointer-events: none; }
-.drop p { padding: 34px 44px; border: 3px dashed var(--act); border-radius: 18px; background: var(--raise); font: 700 24px/1.2 var(--head); }
 .keylist { display: grid; gap: 4px; }
 .keylist > div { display: flex; align-items: center; gap: 14px; min-height: 38px; }
 .keylist dt { width: 130px; display: flex; gap: 5px; }
@@ -198,6 +201,12 @@
   .writebar svg { width: 20px; height: 20px; flex: none; }
   .versions { padding-top: 14px; }
   .list { overflow: visible; }
+  /* A note that is brought into sight stops between the picture and the bar at the foot. */
+  .item, .older { scroll-margin: calc(var(--bar, 52px) + var(--least, 230px) + var(--rest, 200px) + 6px) 0 calc(var(--foot) + 10px); }
+  .small { scroll-margin: calc(var(--bar, 52px) + 216px) 0 calc(var(--foot) + 10px); }
+  /* The keyboard is up for an answer: the picture gives way, so you can read what you are answering. */
+  .room:not(.full, .writing):has(.small :focus) .stage { height: min(110px, calc(var(--high, 300px) - var(--gone, 0px))); }
+  .room:has(.small :focus) .writebar { display: none; }
   .acts button { min-height: 44px; }
   .dots.dots { width: 44px; }
   .notes .seg button { min-height: 42px; padding: 4px 13px; }

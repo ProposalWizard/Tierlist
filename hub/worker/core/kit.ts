@@ -46,7 +46,7 @@ export interface Tables {
   partners: Table<T.Partner>; reads: Table<T.Read>; asks: Table<T.Ask>; events: Table<T.EventRow>; savedViews: Table<T.SavedView>;
 }
 export const tables = (db: Db): Tables => ({
-  people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what"]),
+  people: new Table(db, "people", [], ["canApprove"]), videos: new Table(db, "videos", ["planAccounts", "words"]), versions: new Table(db, "versions", ["files"]), files: new Table(db, "files", ["what", "up"]),
   docs: new Table(db, "docs"), docRevs: new Table(db, "docRevs"), boards: new Table(db, "boards"), boardItems: new Table(db, "boardItems", ["data"]), swipes: new Table(db, "swipes", ["tags", "read"]), notes: new Table(db, "notes", ["drawing"]),
   groups: new Table(db, "groups"), accounts: new Table(db, "accounts", ["can", "target", "times", "words"]), posts: new Table(db, "posts", [], ["repeatOk", "pinned"]), targets: new Table(db, "targets", ["words", "options", "step"], ["edited"]),
   published: new Table(db, "published"), comments: new Table(db, "comments", [], ["replied"]), partners: new Table(db, "partners"), reads: new Table(db, "reads", ["data"]), asks: new Table(db, "asks"),
@@ -89,7 +89,8 @@ export class Ctx {
 
   /* work for later, done outside the action */
   job(kind: string, key: string, runAt = this.now, data: Record<string, unknown> | null = null) {
-    this.db.run("INSERT INTO jobs (id,kind,key,runAt,tries,data) VALUES (?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET runAt=excluded.runAt, tries=0, data=excluded.data", `${kind}:${key}`, kind, key, Math.round(runAt), data ? JSON.stringify(data) : null);
+    // One that is running tells by its time that it was asked for again, so that is never the same time twice.
+    this.db.run("INSERT INTO jobs (id,kind,key,runAt,tries,data) VALUES (?,?,?,?,0,?) ON CONFLICT(id) DO UPDATE SET runAt=excluded.runAt+(jobs.busyUntil IS NOT NULL AND jobs.runAt=excluded.runAt), tries=0, data=excluded.data", `${kind}:${key}`, kind, key, Math.round(runAt), data ? JSON.stringify(data) : null);
   }
   dropJob(kind: string, key: string) { this.db.run("DELETE FROM jobs WHERE id=?", `${kind}:${key}`); }
 

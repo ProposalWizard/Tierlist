@@ -1,6 +1,6 @@
 /** Review and library: notes on a moment, versions, reading a video file's own frames, reading file names. */
 import { describe, expect, it } from "vitest";
-import { frameOf, middleOf, readFilm } from "../shared/film";
+import { frameOf, middleOf, readFilm, readParts, wayTo } from "../shared/film";
 import { aboutName, fit, inOrder, inTurn, noteFrom, readName, versionsOf, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
 import { fixList, markWords, readDrawing, thin } from "../shared/notes";
 import { layOut, rowsIn } from "../web/src/screens/library/list";
@@ -74,11 +74,12 @@ describe("the frames of a video file", () => {
   /** A tiny real MP4 head: one picture track, with whatever times the test needs. */
   const u32 = (...n: number[]) => n.flatMap((x) => [(x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255]), u16 = (...n: number[]) => n.flatMap((x) => [(x >> 8) & 255, x & 255]), text = (s: string) => [...s].map((c) => c.charCodeAt(0));
   const b = (name: string, ...inside: number[][]) => { const body = inside.flat(); return [...u32(body.length + 8), ...text(name), ...body]; };
-  function film(o: { stts: [number, number][]; ctts?: [number, number][]; edit?: [number, number][]; scale?: number; four?: string; turned?: boolean; sound?: boolean }) {
+  function film(o: { stts: [number, number][]; ctts?: [number, number][]; edit?: [number, number][]; scale?: number; four?: string; turned?: boolean; sound?: boolean; parts?: { sizes: number[]; runs: [number, number][]; chunks: number[]; whole?: number[] } }) {
     const scale = o.scale ?? 30000, long = o.stts.reduce((a, [n, d]) => a + n * d, 0), flat = (l: [number, number][]) => [...u32(0, l.length), ...l.flatMap(([a, c]) => u32(a, c))];
     const matrix = o.turned ? u32(0, 65536, 0, -65536, 0, 0, 0, 0, 0x40000000) : u32(65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000);
     const track = b("trak", b("tkhd", u32(0, 0, 0, 1, 0, long), u32(0, 0, 0, 0), matrix, u32(1920 * 65536, 1080 * 65536)), o.edit ? b("edts", b("elst", u32(0, o.edit.length), o.edit.flatMap(([d, at]) => u32(d, at, 65536)))) : [],
-      b("mdia", b("mdhd", u32(0, 0, 0, scale, long, 0)), b("hdlr", u32(0, 0), text("vide"), u32(0, 0, 0, 0)), b("minf", b("stbl", b("stsd", u32(0, 1), b(o.four ?? "avc1", u32(0, 1, 0, 0, 0, 0), u16(1920, 1080), u32(0, 0))), b("stts", flat(o.stts)), o.ctts ? b("ctts", flat(o.ctts)) : []))));
+      b("mdia", b("mdhd", u32(0, 0, 0, scale, long, 0)), b("hdlr", u32(0, 0), text("vide"), u32(0, 0, 0, 0)), b("minf", b("stbl", b("stsd", u32(0, 1), b(o.four ?? "avc1", u32(0, 1, 0, 0, 0, 0), u16(1920, 1080), u32(0, 0), o.parts ? [...Array(42).fill(0), ...b("avcC", [1, 100, 0, 40, 255, 225, 0, 0])] : [])), b("stts", flat(o.stts)), o.ctts ? b("ctts", flat(o.ctts)) : [],
+        ...(o.parts ? [b("stsz", u32(0, 0, o.parts.sizes.length, ...o.parts.sizes)), b("stsc", u32(0, o.parts.runs.length), o.parts.runs.flatMap(([a, n]) => u32(a, n, 1))), b("stco", u32(0, o.parts.chunks.length, ...o.parts.chunks)), o.parts.whole ? b("stss", u32(0, o.parts.whole.length, ...o.parts.whole)) : []] : [])))));
     const moov = b("moov", b("mvhd", u32(0, 0, 0, 1000, 0)), track, o.sound ? b("trak", b("mdia", b("hdlr", u32(0, 0), text("soun"), u32(0, 0, 0)))) : []);
     const all = new Uint8Array([...b("ftyp", text("isom"), u32(0)), ...b("mdat", Array(200_000).fill(7)), ...moov]); let read = 0; return { all, bytes: async (from: number, to: number) => { read += to - from; return all.slice(from, to); }, read: () => read };
   }
@@ -94,8 +95,34 @@ describe("the frames of a video file", () => {
     for (const stts of [[[200, 1001]], [[30, 1000], [1, 1900], [40, 700], [10, 1000]]] as [number, number][][]) { const t = (await load({ stts })).times!; let s = middleOf(t, 0); for (let i = 1; i < t.length; i++) { s = middleOf(t, frameOf(t, s) + 1); expect(frameOf(t, s)).toBe(i); } for (let i = t.length - 2; i >= 0; i--) { s = middleOf(t, frameOf(t, s) - 1); expect(frameOf(t, s)).toBe(i); } }
     const t = (await load({ stts: [[30, 1000]] })).times!; expect(frameOf(t, 0)).toBe(0); expect(frameOf(t, 99)).toBe(29); expect(middleOf(t, -5)).toBeCloseTo(1 / 60, 5); expect(middleOf(t, 99)).toBeCloseTo(29.5 / 30, 5);
   });
+  it("knows which bytes are one picture, and reads no more than it needs", async () => {
+    const parts = { sizes: [900, 10, 20, 30, 40, 50, 800, 60, 70, 80], runs: [[1, 4], [3, 2]] as [number, number][], chunks: [1000, 5000, 9000], whole: [1, 7] }, f = film({ stts: [[10, 15000]], parts }), p = (await readParts(f.bytes, f.all.length))!;
+    expect(p.codec).toBe("avc1.640028"); expect([...p.about.slice(0, 4)]).toEqual([1, 100, 0, 40]); expect([...p.from]).toEqual([1000, 1900, 1910, 1930, 5000, 5040, 5090, 5890, 9000, 9070]); expect([...p.whole]).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0, 0]); expect(p.at[3]).toBeCloseTo(1.5, 5);
+    // Exactly this one: from the last whole picture up to it. When one close by will do: the whole one, if it is near enough.
+    expect(wayTo(p, 2.5)).toEqual({ first: 0, last: 5 }); expect(wayTo(p, 2.6, 0.6)).toEqual({ first: 6, last: 6 }); expect(wayTo(p, 1.8, 0.4)).toEqual({ first: 0, last: 4 }); expect(wayTo(p, 99, 0.1)).toEqual({ first: 6, last: 9 }); expect(wayTo(p, 0, 1)).toEqual({ first: 0, last: 0 });
+    // Every picture stands by itself in a file without that list. Turned, or of another kind: the player has to show it.
+    const all = film({ stts: [[10, 15000]], parts: { ...parts, whole: undefined } }); expect([...(await readParts(all.bytes, all.all.length))!.whole]).toEqual(Array(10).fill(1));
+    for (const o of [{ turned: true }, { four: "hvc1" }, { parts: undefined }, { parts: { ...parts, sizes: [1, 2] } }, { parts: { ...parts, chunks: [1000] } }]) { const x = film({ stts: [[10, 15000]], parts, ...o }); expect(await readParts(x.bytes, x.all.length)).toBeNull(); }
+  });
   it("says nothing about a file it can't read", async () => {
     const no = async (a: number[]) => readFilm(async (x, y) => new Uint8Array(a).slice(x, y), a.length); expect(await no([])).toBeNull(); expect(await no(text("RIFF....WEBPVP8 "))).toBeNull(); expect(await no([...u32(16), ...text("ftypisom"), ...u32(0), ...u32(9999), ...text("moov")])).toBeNull(); expect(await no([...u32(8), ...text("ftyp"), ...u32(3), ...text("mdat")])).toBeNull();
+  });
+});
+
+describe("who makes the poster and the contact sheet", () => {
+  const put = (w: ReturnType<typeof world>, versionId: string, to: "poster" | "sheet") => { const f = w.as(mikey, "file.start", { name: `${to}.jpg`, type: "image/jpeg", bytes: 900, what: { to, versionId } }); w.hub("file.ready", { id: f.id, bytes: 900 }); };
+  it("gives the job to one device, and to nobody once they are there", () => {
+    const { w, v } = ready(), r = w.upload(claude, v.id), ask = (who = harry, o: { failed?: true; soon?: true } = {}) => w.as(who, "version.shoot", { id: r.id, ...o }), ours = { poster: true, sheet: true, facts: false };
+    expect(ask()).toMatchObject(ours); expect(ask(mikey)).toEqual({ wait: 240_000 }); w.clock.now += 60_000; expect(ask()).toEqual({ wait: 180_000 });
+    // The first one couldn't read the film: the other may try at once. A device that just went away blocks it for four minutes, no longer.
+    expect(ask(harry, { failed: true })).toBeNull(); expect(ask(mikey)).toMatchObject(ours); w.clock.now += 240_000; expect(ask()).toMatchObject(ours); ask(harry, { failed: true });
+    // The one who uploaded it has the film at hand, so a minute is plenty.
+    expect(ask(mikey, { soon: true })).toMatchObject(ours); expect(ask()).toEqual({ wait: 60_000 }); w.clock.now += 60_000;
+    put(w, r.id, "poster"); expect(ask()).toMatchObject({ poster: false, sheet: true }); put(w, r.id, "sheet"); expect(ask()).toBeNull(); w.clock.now += H; expect(ask()).toBeNull();
+  });
+  it("is for people who may edit, on the website; a static only needs the sheet", () => {
+    const { w, v } = ready(), r = w.upload(claude, v.id); expect(() => w.as(viewer, "version.shoot", { id: r.id })).toThrow(/look and leave notes/); expect(() => w.as(claude, "version.shoot", { id: r.id })).toThrow(/on the website/);
+    const s = ready("static"), p = pictures(s.w, s.v.id, 3); expect(s.w.as(harry, "version.shoot", { id: p.id })).toMatchObject({ film: false, poster: false, sheet: true, facts: false, urls: { length: 3 } }); expect(w.as(harry, "version.shoot", { id: "r_gone_long_ago" })).toBeNull();
   });
 });
 

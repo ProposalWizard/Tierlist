@@ -161,6 +161,7 @@ check("he still shoots most of the time", (["still", "drift", "jog", "sprint"] a
   check("every call is answered: a pass, or 'no lane'", passed + noLane >= n * 0.98, { passed, noLane, n });
   check("a call while he is shooting is too late", late === lateN && lateN > 0);
   check("Call for it shows only when you are captain", callForItShown({ captain: true, stickLive: true, layOffLive: false }) && !callForItShown({ captain: false, stickLive: true, layOffLive: false }));
+  check("…or when your one-twos are open (Vision 60, M35)", callForItShown({ captain: false, oneTwo: true, stickLive: true, layOffLive: false }) && !callForItShown({ captain: false, oneTwo: true, stickLive: false, layOffLive: false }));
   check("…only while the joystick is live and nothing is on its way", !callForItShown({ captain: true, stickLive: false, layOffLive: false }) && !callForItShown({ captain: true, stickLive: true, layOffLive: true }));
 }
 

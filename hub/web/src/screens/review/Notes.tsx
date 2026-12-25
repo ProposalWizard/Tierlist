@@ -74,6 +74,12 @@ const Item = memo(function Item({ n, on, still, hold, tick }: { n: NoteRow; on: 
   );
 });
 function Small({ text, onText, label, yes, onSave, onStop }: { text: string; onText: (t: string) => void; label: string; yes: string; onSave: () => void; onStop: () => void }) {
-  const box = useRef<HTMLTextAreaElement>(null); useEffect(() => { const b = box.current; b?.focus(); b?.setSelectionRange(b.value.length, b.value.length); }, []);
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const b = box.current!; b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length);
+    // All of it stays in sight, the button too, also when a phone's keyboard comes up.
+    const view = window.visualViewport, see = () => { if (view && view.scale > 1.01) return; b.form!.scrollIntoView({ block: "nearest" }); const over = b.form!.getBoundingClientRect().bottom + 10 - (view ? view.offsetTop + view.height : innerHeight); if (over > 0) scrollBy(0, over); };
+    see(); view?.addEventListener("resize", see); return () => view?.removeEventListener("resize", see);
+  }, []);
   return <form className={css.small} onSubmit={(e) => { e.preventDefault(); onSave(); }}><TextBox ref={box} rows={2} aria-label={label} placeholder={label} value={text} maxLength={4000} onValue={onText} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover: hover)").matches && !e.nativeEvent.isComposing) { e.preventDefault(); onSave(); } if (e.key === "Escape") { e.stopPropagation(); onStop(); } }} /><div className="row"><Button small go submit disabled={!text.trim()}>{yes}</Button><Button small bare onClick={onStop}>Cancel</Button></div></form>;
 }

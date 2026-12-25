@@ -63,7 +63,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .switch input::after, .switch input:checked::after { opacity: 1; width: 17px; height: 17px; margin: 0; border: 0; border-radius: 50%; background: var(--dim); transform: none; transition: transform 70ms; }
 .switch input:checked::after { background: var(--onact); transform: translateX(16px); }
 
-.seg { display: inline-flex; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); overflow: hidden; }
+.seg { display: inline-flex; min-height: 44px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); overflow: hidden; }
 .seg button { min-height: 42px; padding: 6px 15px; font-weight: 500; display: inline-flex; gap: 7px; align-items: center; justify-content: center; flex: 1 1 auto; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
@@ -100,7 +100,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .dialog::backdrop { background: #0009; }
 .wide { width: min(94vw, 880px); margin-top: 7vh; max-height: 86dvh; }
 .dhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 10px 10px 20px; }
-.dbody { overflow-y: auto; padding: 4px 20px 20px; display: grid; gap: 14px; align-content: start; overscroll-behavior: contain; }
+.dbody { position: relative; overflow-y: auto; padding: 4px 20px 20px; display: grid; gap: 14px; align-content: start; overscroll-behavior: contain; }
 .dbody > .btn { justify-self: start; }
 .dfoot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--raise); }
 @media (max-width: 860px) {
@@ -152,7 +152,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .thumb b { align-self: end; margin: 8% 0 calc(8% - .08em); padding: 0 7% .08em; overflow-wrap: anywhere; font: 700 clamp(13px, 11cqw, 26px)/1.08 var(--head); text-wrap: balance; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; text-shadow: 0 1px 6px #0007; z-index: 1; }
 .thumb u { position: absolute; right: 5px; top: 5px; padding: 1px 6px; border-radius: 5px; background: #000c; font: 600 13px/1.45 var(--body); text-decoration: none; font-variant-numeric: tabular-nums; z-index: 2; }
 .thumb > svg { position: absolute; right: -8%; top: -10%; width: 62%; height: 62%; opacity: .16; }
-.who { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.who { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-width: 0; max-width: 100%; }
 .who svg { width: 17px; height: 20px; flex: none; }
 .plat { display: inline-block; width: 18px; height: 18px; flex: none; }
 .stage { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }

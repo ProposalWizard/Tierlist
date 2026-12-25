@@ -1,0 +1,33 @@
+{
+ "_help": {"kind": "screen = OBS, face = the DJI camera, judge = a judge's clip (judge: 1 Mikey, 2 Leo, 3 the mate). Fix any null by hand.", "marks": "Only if the plan asks. File name and time in it, like \"obs-1300 04:12\". play1/play2: when each game comes on. second_game: when he starts the 8 challenges on the second game. same1 to same3: the two seconds to show after each round. goal: when the ball goes in, in the game he did the challenges on first, and second. short: answer1 = the first game's answer to the £1 bid shows, click2 = the last moment before the second game's answer shows (the short stops there).", "best": "To force a take: \"L2\": \"obs-1300 04:12\" (or \"V3\", \"L6b game 2\", \"J3 judge 1\").", "screen": "Where things sit on the 1920x1080 OBS picture: his camera, the part of each app to zoom into, the game. x, y, width, height."},
+ "test": true,
+ "folder": "",
+ "files": [
+  {"id": "obs-0950", "kind": "screen", "start": "2026-01-01 09:50:00", "secs": 33.36, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 09-50-00.mp4"},
+  {"id": "obs-1000", "kind": "screen", "start": "2026-01-01 10:00:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 10-00-00.mp4"},
+  {"id": "obs-1010", "kind": "screen", "start": "2026-01-01 10:10:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 10-10-00.mp4"},
+  {"id": "obs-1020", "kind": "screen", "start": "2026-01-01 10:20:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 10-20-00.mp4"},
+  {"id": "obs-1030", "kind": "screen", "start": "2026-01-01 10:30:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 10-30-00.mp4"},
+  {"id": "obs-1040", "kind": "screen", "start": "2026-01-01 10:40:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 10-40-00.mp4"},
+  {"id": "obs-1050", "kind": "screen", "start": "2026-01-01 10:50:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 10-50-00.mp4"},
+  {"id": "obs-1100", "kind": "screen", "start": "2026-01-01 11:00:00", "secs": 81.97, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-00-00.mp4"},
+  {"id": "obs-1105", "kind": "screen", "start": "2026-01-01 11:05:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-05-00.mp4"},
+  {"id": "obs-1115", "kind": "screen", "start": "2026-01-01 11:15:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-15-00.mp4"},
+  {"id": "obs-1125", "kind": "screen", "start": "2026-01-01 11:25:00", "secs": 300.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-25-00.mp4"},
+  {"id": "obs-1132", "kind": "screen", "start": "2026-01-01 11:32:00", "secs": 61.17, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-32-00.mp4"},
+  {"id": "obs-1140", "kind": "screen", "start": "2026-01-01 11:40:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-40-00.mp4"},
+  {"id": "obs-1150", "kind": "screen", "start": "2026-01-01 11:50:00", "secs": 600.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 11-50-00.mp4"},
+  {"id": "obs-1200", "kind": "screen", "start": "2026-01-01 12:00:00", "secs": 590.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 12-00-00.mp4"},
+  {"id": "obs-1250", "kind": "screen", "start": "2026-01-01 12:50:00", "secs": 36.58, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 12-50-00.mp4"},
+  {"id": "obs-1300", "kind": "screen", "start": "2026-01-01 13:00:00", "secs": 144.3, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 13-00-00.mp4"},
+  {"id": "obs-1312", "kind": "screen", "start": "2026-01-01 13:12:00", "secs": 137.55, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/2026-01-01 13-12-00.mp4"},
+  {"id": "face-1", "kind": "face", "start": "2026-01-01 15:00:00", "secs": 137.0, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/DJI_20260101150000_0001_D.MP4"},
+  {"id": "face-2", "kind": "face", "start": "2026-01-01 15:30:00", "secs": 15.56, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/DJI_20260101153000_0002_D.MP4"},
+  {"id": "judge-2", "kind": "judge", "judge": 2, "start": "", "secs": 17.96, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/judge-leo.mp4"},
+  {"id": "judge-1", "kind": "judge", "judge": 1, "start": "", "secs": 18.94, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/judge-mikey.mp4"},
+  {"id": "judge-3", "kind": "judge", "judge": 3, "start": "", "secs": 17.11, "file": ".recordings/v77-gpt-vs-claude-fm27/test/raw/judge-tester.mp4"}
+ ],
+ "screen": {"cam": [1440, 810, 480, 270], "claude": [0, 400, 960, 540], "chatgpt": [960, 270, 960, 540], "wide": [118, 200, 1683, 880], "game": [0, 0, 1920, 1080]},
+ "marks": {"round1": null, "round2": null, "round3": null, "play1": {"claude": null, "chatgpt": null}, "play2": {"claude": null, "chatgpt": null}, "same1": {"claude": null, "chatgpt": null}, "same2": {"claude": null, "chatgpt": null}, "same3": {"claude": null, "chatgpt": null}, "second_game": null, "goal": {"first": null, "second": null}, "short": {"answer1": null, "click2": null}},
+ "best": {}
+}
