@@ -1,10 +1,10 @@
-"""The ground, level 1 to 6 (7 to 10 come later). 12 x 12 squares = 24 units. The camera sits at +x +z, so the
+"""The ground, level 1 to 10. 12 x 12 squares = 24 units. The camera sits at +x +z, so the
 tall stands are at -z and -x and the near ones stay low: you always see the pitch."""
 import math
 import numpy as np
 from kit import Model, KIT1, KIT2
 from things import CREAM, WHITE, TIMBER, DARK, BRICK, STONE, GREEN, STEEL, GOLD, TILE, goal, crate, cone
-PW, PD = 15.4, 10.2
+PW, PD = 15.4, 10.2; NIGHT = "#3d5166"
 def pitch(m, a="#6fa03a", b="#5c8c2f", worn=0., x=0, z=0, stripes=12):
     with m.at(x, 0, z):
         m.box(0, 0, 0, PW + 1.8, .1, PD + 1.8, "lawn", b, .04, 1.4)
@@ -154,9 +154,9 @@ def gates(m, x, z, ry):
     with m.at(x, 0, z, ry): [m.box(s * 1.0, 0, 0, .5, 3.0, .5, "brick", BRICK, .05, 1.2) or m.box(s * 1.0, 3.0, 0, .66, .2, .66, "stone", STONE, .04, 9) for s in (-1, 1)]; [m.stick((-.7 + i * .23, .1, 0), (-.7 + i * .23, 2.2, 0), .03, col=DARK, n=4) for i in range(7)]; m.sign("PLAYERS", 0, 2.5, 1.9, .5, 0, frame=GOLD)
 def l5():
     m = Model(5); slab(m); pitch(m, "#66aa36", "#53952b", 0)
-    with m.at(0, 0, -6.2): stand(m, 18.4, 11, word="HOME END", sit=.35, rise=.58, tread=.44, clear=2.1)
-    with m.at(-8.9, 0, 0, 90): stand(m, 12.2, 7, KIT2, KIT1, sit=.35, rise=.66, tread=.38, rcol="#7f9aa3", clear=2.0, over=.9)
-    with m.at(0, 0, 6.4, 180): stand(m, 16.6, 5, sit=.35, roof=None, rise=.34, y0=.5)
+    with m.at(0, 0, -6.2): stand(m, 18.4, 11, word="HOME END", sit=.35, rise=.58, tread=.44, clear=2.1, rcol=NIGHT, stripe=KIT1)
+    with m.at(-8.9, 0, 0, 90): stand(m, 12.2, 7, KIT2, KIT1, sit=.35, rise=.66, tread=.38, rcol=NIGHT, stripe="#5b7286", clear=2.0, over=.9)
+    with m.at(0, 0, 6.4, 180): stand(m, 16.6, 5, sit=.35, rise=.34, y0=.5, clear=1.35, over=.5, rcol=NIGHT, stripe="#5b7286", tread=.5)
     with m.at(8.9, 0, 0, -90): stand(m, 11.6, 3, KIT2, KIT1, sit=.35, roof=None, rise=.36, y0=.5)
     lights(m, -10.9, -10.9, 13.5, 45); lights(m, 10.9, -10.9, 13.5, -45); lights(m, -10.9, 10.9, 12, 135); gates(m, 10.6, 8.0, 90); gates(m, 8.2, 11.4, 0); return m
 def l6():
@@ -169,4 +169,86 @@ def l6():
     for x, z in ((9.9, 7.6), (-9.9, 7.6), (9.9, -7.6)):
         q = 5.2 if x > 0 and z > 0 else 9.4; m.tube(x, 0, z, 1.15, q, 1.15, 14, "brick", BRICK, rows=3); m.tube(x, q, z, 1.4, 1.9, .08, 14, "slate", "#5f7482"); m.flagpole(x, z, 1.6, KIT1, q + 1.8, 1.1); m.tube(x, q - .1, z, 1.42, .16, 1.42, 14, "stone", STONE); m.tube(x, 1.6, z, 1.18, 2.6, 1.18, 14, "paint", "#2a4a5e", top=False, glow=.6, gloss=1); m.tube(x, 2.7, z, 1.22, .2, 1.22, 14, col=WHITE, top=False)
     [m.planter(-7 + i * 3.5, 11.6, 1.6, .5) for i in range(5)]; return m
-LEVELS = {1: l1, 2: l2, 3: l3, 4: l4, 5: l5, 6: l6}
+def tower(m, x, z, h, top=GOLD, wall=("paint", "#e9eff1"), r=1.1, glow=False):
+    m.tube(x, 0, z, r, h, r * .92, 14, *wall, rows=3); m.tube(x, h, z, r * 1.2, .3, r * 1.2, 14, col=WHITE); m.ball(x, h + .3, z, r * 1.02, col=top, n=14, half=True, gloss=.8); m.flagpole(x, z, 1.9, KIT1, h + .2 + r, 1.3)
+    for i in range(1, int(h / 2)): m.tube(x, i * 2, z, r * 1.03, .7, r * 1.03, 14, col="#4f97b5", glow=.9, gloss=1, top=False)
+def screen(m, x, y, z, ry, w=4.6, h=2.5):
+    with m.at(x, y, z, ry): m.box(0, 0, 0, w + .3, h + .3, .4, "paint", DARK, .05, 9); m.box(0, .15, .2, w, h, .08, "paint", "#2f8fd0", .02, 9, glow=1); m.sign("HOME END", 0, h * .58, w * .8, h * .3, .24, back=None); m.sign("123", 0, h * .1, w * .8, h * .42, .24, back=None, ink="#ffe25a")
+def l7():
+    """A second tier on the two far sides, glass between, and a big screen."""
+    m = Model(7); slab(m, "#c9cfd2"); pitch(m, "#5fad33", "#4c9828", 0, stripes=14); R = dict(rcol=WHITE, stripe=KIT1, wall=("paint", "#dfe6e9"), sit=.2)
+    for ry, z, w, a, b, s1, s2 in ((0, -6.1, 18.6, 6, 10, KIT1, KIT2), (90, -8.6, 13.2, 4, 7, KIT2, KIT1)):
+        with m.at(*((0, 0, z) if ry == 0 else (z, 0, 0)), ry):
+            t = .36 if ry == 0 else .3; D, y = stand(m, w, a, s1, s2, roof=None, rise=.5, tread=t, y0=.6, sit=.24, wall=R["wall"]); y -= .2
+            m.box(0, y, -D + .55, w, 1.1, .3, "paint", "#4f97b5", .02, 1.6, glow=1, gloss=1); [m.box(-w / 2 + i * w / 12, y, -D + .72, .1, 1.1, .1, "paint", WHITE, .01, 9) for i in range(13)]; m.box(0, y + 1.05, -D + .75, w + .2, .3, .5, "paint", WHITE, .03, 3)
+            with m.at(0, y + 1.0, -D + .7): stand(m, w + .4, b, s1, s2, rise=.66, tread=.3 if ry == 0 else .24, y0=.4, clear=2.3, over=1.0, masts=3 if ry == 0 else 2, glass=True, word="HOME END" if ry == 0 else None, posts=False, **R)
+            m.box(0, 0, -D - 1.1, w, y + 1.4, 2.0, "paint", "#4f97b5", .02, 2, glow=.7, gloss=1)
+    with m.at(0, 0, 6.3, 180): stand(m, 18.2, 6, rise=.34, y0=.5, clear=1.5, over=.55, glass=True, **R)
+    with m.at(8.7, 0, 0, -90): stand(m, 12.4, 4, KIT2, KIT1, rise=.36, y0=.5, clear=1.5, over=.62, glass=True, **R)
+    screen(m, -9.6, 7.2, -9.6, 45, 5.4, 3.2); [m.stick((-9.6 + a, 0, -9.6 - a), (-9.6 + a, 7.3, -9.6 - a), .2, col=WHITE, n=8) for a in (-1.4, 1.4)]
+    lights(m, 11.1, -11.1, 17, -45, 4); lights(m, -11.1, 11.1, 15, 135, 4); tower(m, 10.2, 9.8, 5.0, KIT1); return m
+# ── the bowls
+def curve(t, n, y, a=(8.75, 11.75), b=(6.15, 11.75), p=3.2):
+    """A rounded oblong round the pitch, n points, t = 0 at the grass to 1 at the street. y = height, or a height for each point's far-ness."""
+    out = []
+    for i in range(n + 1):
+        q = i / n * 2 * math.pi; c, s = math.cos(q), math.sin(q); A, B = a[0] + (a[1] - a[0]) * t, b[0] + (b[1] - b[0]) * t; e = p + (1 - t) * 1.6; x, z = math.copysign(abs(c) ** (2 / e), c) * A, math.copysign(abs(s) ** (2 / e), s) * B; out.append((x, y(far(q)) if callable(y) else y, z))
+    return out
+def far(q): v = .5 - .5 * (math.cos(q) + math.sin(q)) / math.sqrt(2); return v * v * (3 - 2 * v)  # 1 behind the pitch, 0 on the side you look over
+def band(m, C0, C1, want, mat, col, glow=0, gloss=0, vary=0, only=None):
+    """A strip between two curves. col may be a colour for each piece."""
+    n = len(C0) - 1; by = {}; L = 0; k = {"seats": 3.6}.get(mat, 3)
+    for i in range(n):
+        a, b, c, d = map(np.array, (C0[i], C0[i + 1], C1[i + 1], C1[i])); l = np.linalg.norm(b - a); g = np.cross(b - a, d - a); mid = (a + c) / 2; w = dict(up=np.array([0, 1, 0]), out=np.array([mid[0], 0, mid[2]]), inn=np.array([-mid[0], 0, -mid[2]]))[want]; h = np.linalg.norm(d - a)
+        if (only is None or only(i)) and np.linalg.norm(g) > 1e-6:
+            flip = g @ w < 0; g = g / np.linalg.norm(g) * (-1 if flip else 1); v = (.098, .242) if mat == "seats" else (0, h / k); P, N, U, F = by.setdefault(col(i) if callable(col) else col, ([], [], [], [])); o = len(P); P += [a, b, c, d]; N += [g] * 4; U += [(L / k, v[0]), ((L + l) / k, v[0]), ((L + l) / k, v[1]), (L / k, v[1])]; f = [(o, o + 1, o + 2), (o, o + 2, o + 3)]; F += [t[::-1] for t in f] if flip else f
+        L += l
+    for c, (P, N, U, F) in by.items(): m.add(P, N, U, F, mat, c, glow, gloss, vary)
+def bowl(m, low, high, rows, n=64, sit=.24, tiers=(.42,), seats=KIT1, alt=KIT2, wall="#4f97b5", frame=WHITE, skin=None, roof=WHITE, reach=.62, lift=2.4, t1=.93, edge=KIT1):
+    """Seats all the way round, tall behind and low in front, a skin outside and a roof that sweeps down towards you."""
+    H = lambda t: (lambda f: .7 + (low + (high - low) * f) * (t + sum(.055 for q in tiers if t > q)) * (.75 + .25 * t)); T = [t1 * i / rows for i in range(rows + 1)]; C0 = curve(0, n, 0.); band(m, C0, curve(0, n, .75), "inn", "paint", KIT2)
+    for i in range(rows):
+        a, b = T[i], T[i + 1]; step = any(a <= q < b for q in tiers); y = H(a); c = (lambda k, i=i: alt if (i % 5 == 3) else seats)
+        if step: band(m, curve(a, n, y), curve(a + .01, n, lambda f: H(b)(f) - .05), "inn", "paint", "#4f97b5", .35, 1); a += .01; y = H(b)
+        band(m, curve(a, n, y), curve(b, n, y), "up", "stone", "#a7a196"); band(m, curve((a + b) / 2, n, y), curve((a + b) / 2 + .012, n, lambda f: y(f) + .46), "inn", "seats", c, 0, .25); band(m, curve(b, n, y), curve(b, n, H(b)), "inn", "stone", "#c2bbae")
+        P = curve((a + b) / 2 - .02, 150, y)
+        for x, yy, z in P[:-1]:
+            if m.r.random() < sit * (1 if yy > 1.4 else .8): m.fans.append([x, yy, z, math.degrees(math.atan2(-x, -z * 1.3)), 1])
+    top = lambda f: H(t1)(f) + lift * (.25 + .75 * f); band(m, curve(1, n, 0.), curve(1, n, 1.0), "out", "stone", "#6d7780"); parts = 5
+    for j in range(parts):  # the skin, in courses
+        y0, y1 = (lambda f, j=j: 1 + (top(f) - 1) * j / parts), (lambda f, j=j: 1 + (top(f) - 1) * (j + 1) / parts); band(m, curve(1, n, y0), curve(1, n, y1), "out", "paint", (lambda i, j=j: skin(i, j)) if skin else wall, .8 if skin else .35, 1); band(m, curve(1.012, n, lambda f: y1(f) - .14), curve(1.012, n, y1), "out", "paint", frame)
+    band(m, curve(t1, n, H(t1)), curve(t1, n, top), "inn", "paint", "#38424c")
+    if roof:  # wide behind, almost nothing in front
+        inner = lambda k: None; A, B = curve(1.03, n, top), []
+        for i in range(n + 1): f = far(i / n * 2 * math.pi); t = 1 - reach * (.12 + .88 * f); B.append(curve(t, n, lambda f_: top(f_) + .5 + .5 * f_)[i])
+        band(m, A, B, "up", "paint", roof if not callable(roof) else roof, 0, .3); B2 = [(x, y - .45, z) for x, y, z in B]; band(m, B2, B, "inn", "paint", edge, .3); band(m, B2, [(x, y - .3, z) for x, y, z in A], "up", "paint", "#dfe6e9"); band(m, [(x, y - .5, z) for x, y, z in A], A, "out", "paint", edge)
+        for i in range(0, n, 2): f = far(i / n * 2 * math.pi); f > .25 and m.box(B2[i][0], B2[i][1] - .16, B2[i][2], .5, .16, .5, "paint", "#fff3cf", .01, 9, glow=1)
+        return top, A, B
+    return top, None, None
+def doors(m, xs, side, h=2.6):
+    for x in xs:
+        with m.at(*((x, 0, 11.75) if side == "z" else (11.75, 0, x)), 0 if side == "z" else 90): m.box(0, 0, 0, 1.7, h, .3, "paint", DARK, .03, 9, glow=.5); m.box(0, h, .3, 2.1, .2, .9, "paint", KIT1, .03, 9, vary=0); m.shut(0, 0, .25, 1.7, h)
+def l8():
+    """The corners are filled: one ground, glass all round."""
+    m = Model(8); slab(m, "#c3ccd1"); pitch(m, "#5cb030", "#499a26", 0, stripes=14); bowl(m, 2.6, 11.5, 11, wall="#4f97b5", roof=lambda i: WHITE if i % 8 else KIT1, reach=.6); doors(m, (-5, 0, 5), "z"); doors(m, (-5, 0, 5), "x"); screen(m, -8.1, 11.2, -7.6, 45, 5.2, 2.7); m.sign("UP THE CLUB", 0, 2.3, 7, 1.5, 11.85, back=None)
+    for x, z, h in ((11.1, -11.1, 15), (-11.1, 11.1, 12), (11.1, 11.1, 5.4), (-11.1, -11.1, 19)): tower(m, x, z, h, KIT1, r=.95)
+    return m
+def l9():
+    """A bowl with a lit skin: diamonds in the club's colours."""
+    m = Model(9); slab(m, "#aab4bc"); pitch(m, "#58b22e", "#469c24", 0, stripes=16); skin = lambda i, j: [KIT1, "#ff8a5c", KIT1, KIT2][(i + (j if j < 3 else 5 - j) * 1) % 4]; top, A, B = bowl(m, 3.2, 14.8, 14, n=72, tiers=(.34, .66), sit=.24, skin=skin, roof="#eef2f4", reach=.72, lift=3.2, edge="#ffd98a"); doors(m, (-6, -2, 2, 6), "z", 2.4); doors(m, (-6, -2, 2, 6), "x", 2.4); screen(m, -8.3, 15.2, -7.2, 45, 6, 3)
+    for i in range(0, 72, 3): f = far(i / 72 * 6.2832); f > .2 and m.stick(A[i], B[i], .1, col="#8b98a2", n=4)
+    for i in range(2, 72, 6): m.flagpole(A[i][0], A[i][2], 2.2, [KIT1, KIT2][i // 6 % 2], A[i][1], 1.3)
+    return m
+def l10():
+    """The giant: gold ribs, two great arches, a roof that slides open."""
+    m = Model(10); slab(m, "#f0e7d4"); pitch(m, "#54b52b", "#429e22", 0, stripes=16); n = 80; skin = lambda i, j: "#2f7fa6" if (i + j) % 5 else GOLD; top, A, B = bowl(m, 4.0, 18.6, 17, n=n, tiers=(.3, .6), sit=.22, skin=skin, frame=GOLD, roof="#fbf8ef", reach=.8, lift=4.0, edge=GOLD); doors(m, (-7, -3.5, 0, 3.5, 7), "z", 3.0); doors(m, (-7, -3.5, 0, 3.5, 7), "x", 3.0); screen(m, -8.2, 18.0, -7.0, 45, 7, 3.6)
+    for i in range(0, n, 4): m.stick(A[i], B[i], .15, col=GOLD, n=5, gloss=.8); m.stick((A[i][0] * 1.01, 0, A[i][2] * 1.01), (A[i][0] * 1.01, A[i][1], A[i][2] * 1.01), .17, col=GOLD, n=5, gloss=.8)
+    for z, h, y0 in ((-5.4, 14, 14.5), (-9.4, 12, 18)):  # the arches the roof hangs from
+        P = [(math.cos(a) * 11.3, y0 * (.55 + .45 * min(1, math.sin(a) * 2)) + math.sin(a) * h * .72, z) for a in np.linspace(0, math.pi, 21)]
+        for u, v in zip(P, P[1:]): m.stick(u, v, .3, col=GOLD, n=7, gloss=.9); m.stick((u[0], u[1] - .9, u[2] + .5), (v[0], v[1] - .9, v[2] + .5), .14, col=WHITE, n=5)
+        for i in range(3, 18, 2): m.stick(P[i], (P[i][0], 19.8 if z < -6 else 20.6, z - .4), .05, col=WHITE, n=4)
+    for i in range(3): m.box(0, 21.3 + i * .35, -8.2 + i * 1.1, 12.5 - i * .8, .22, 2.6, "paint", [WHITE, KIT1, WHITE][i], .04, 3, rx=7, gloss=.4, vary=0)  # the sliding roof, parked open
+    for x, z, h in ((11.1, 11.1, 7.5), (11.1, -11.1, 21), (-11.1, 11.1, 17)): tower(m, x, z, h, GOLD, r=1.05)
+    for i in range(1, n, 8): m.flagpole(A[i][0], A[i][2], 2.6, [KIT1, KIT2][i // 8 % 2], A[i][1], 1.6)
+    return m
+LEVELS = {1: l1, 2: l2, 3: l3, 4: l4, 5: l5, 6: l6, 7: l7, 8: l8, 9: l9, 10: l10}

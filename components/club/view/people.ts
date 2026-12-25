@@ -7,7 +7,7 @@ import type { Shared } from "./skin";
 const SKIN = ["#f0c4a0", "#e0a878", "#c68a5c", "#9a6440", "#6e4429", "#f4d2b4"], HAIR = ["#2a1c14", "#51341f", "#7c5230", "#15120f", "#b98a4c", "#8d8a86"], COAT = ["#3f5d7a", "#6a7f58", "#8a5a48", "#d9c7a0", "#4c4f57", "#b0713e", "#7a6a8a", "#3a6a68"], LEGS = ["#2f3b4d", "#4a4a48", "#6a5a48", "#23262c", "#59687c"];
 export const enum Act { Walk, Jog, Stand, Hammer, Cheer, Sit, Kick, Off }
 export interface Man { x: number; y: number; z: number; ry: number; act: Act; ph: number; sp: number; k: number; kick?: (m: Man, dt: number) => void }
-const MOST = 420;
+const MOST = 420, MUD = new THREE.Color("#4d4032");
 /** how each kind of man is built: wide, tall */
 const BUILD: Partial<Record<Player, [number, number]>> = { sunday: [1.12, 1], winger: [0.88, 0.96], centrehalf: [1.26, 1.2], nine: [1.1, 1.12], keeper: [1.08, 1.14], captain: [1.12, 1.08] };
 export interface Cast { id: number; kind: Player; x: number; z: number; ry: number; act: Act; ph: number }
@@ -19,11 +19,11 @@ export class People {
     this.looks = new Float32Array(N * 15); this.most = N;
     const g = geo.clone(); this.col = ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].map((n) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); g.setAttribute(n, a); return a; }); this.move = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2).setUsage(THREE.DynamicDrawUsage); g.setAttribute("iMove", this.move); this.thin = thin.clone(); this.thin.setAttribute("iMove", this.move); ["iShirt", "iLegs", "iSkin", "iHair", "iSock"].forEach((n, i) => this.thin.setAttribute(n, this.col[i])); this.full = g;
     const swing = `
-      float part = aExt.z, act = iMove.y, ph = iMove.x, sn = sin(ph), a = 0., pv = 0.; float amp = act < .5 ? .55 : act < 1.5 ? .95 : act > 6.5 ? .38 : 0.;
+      float part = aExt.z, act = iMove.y, ph = iMove.x, sn = sin(ph), a = 0., pv = 0.; float amp = act < .5 ? .55 : act < 1.5 ? .95 : act > 6.5 ? .3 : 0.;
       if (part > .5 && part < 1.5) { a = sn * amp; pv = .88; } else if (part > 1.5 && part < 2.5) { a = -sn * amp; pv = .88; } else if (part > 2.5 && part < 3.5) { a = -sn * amp * .85; pv = 1.37; } else if (part > 3.5) { a = sn * amp * .85; pv = 1.37; }
-      if (part > 2.5) { if (act > 2.5 && act < 3.5 && part > 3.5) a = -1.5 - sin(ph) * .9; if (act > 3.5 && act < 4.5) a = -2.7 + sin(ph + part) * .25; if (act > 1.5 && act < 2.5) a = sin(ph * .3 + part) * .12; if (act > 4.5 && act < 5.5) a = -.7; if (act > 5.5 && act < 6.5) a = sn * .8 * (part > 3.5 ? 1. : -1.); if (act > 6.5) a = a * .3 - .12; } else if (part > .5 && act > 4.5 && act < 5.5) a = -1.35; else if (part > 1.5 && act > 5.5 && act < 6.5) a = sn > 0. ? -1.45 * sn : -.75 * sn; else if (part > .5 && act > 5.5 && act < 6.5) a = .12;
+      if (part > 2.5) { if (act > 2.5 && act < 3.5 && part > 3.5) a = -1.5 - sin(ph) * .9; if (act > 3.5 && act < 4.5) a = -2.7 + sin(ph + part) * .25; if (act > 1.5 && act < 2.5) a = sin(ph * .3 + part) * .12; if (act > 4.5 && act < 5.5) a = -.7; if (act > 5.5 && act < 6.5) a = sn * .8 * (part > 3.5 ? 1. : -1.); if (act > 6.5) a = a * .15 + .3; } else if (part > .5 && act > 4.5 && act < 5.5) a = -1.5; else if (part > 1.5 && act > 5.5 && act < 6.5) a = sn > 0. ? -1.45 * sn : -.75 * sn; else if (part > .5 && act > 5.5 && act < 6.5) a = .12;
       if (part > .5) { float c = cos(a), s = sin(a); vec3 q = transformed - vec3(0., pv, 0.); transformed = vec3(q.x, c * q.y - s * q.z + pv, s * q.y + c * q.z); NORMALTURN }
-      transformed.y += amp * abs(cos(ph)) * .10 + (act > 3.5 && act < 4.5 ? abs(sin(ph)) * .16 : 0.); if (act > .5 && act < 1.5) transformed.z += (transformed.y - .8) * .14; if (act > 6.5) { float up = max(0., transformed.y - .9); transformed.z += up * up * .42; transformed.y -= up * .08; }`;
+      transformed.y += amp * abs(cos(ph)) * .10 + (act > 3.5 && act < 4.5 ? abs(sin(ph)) * .45 : 0.); if (act > .5 && act < 1.5) transformed.z += (transformed.y - .8) * .14; if (act > 6.5) { float up = max(0., transformed.y - .82), hd = max(0., transformed.y - 1.42); transformed.z += up * .30 + up * up * .52 + hd * .55; transformed.y -= up * up * .30 + hd * .35; } else if (act > 4.5 && act < 5.5 && ph < -5.) { float up = max(0., transformed.y - .82), hd = max(0., transformed.y - 1.42); transformed.z += up * .22 + up * up * .3 + hd * .75; transformed.y -= up * up * .16 + hd * .45; }`;
     const head = "attribute vec4 aCol, aExt; attribute vec3 iShirt, iLegs, iSkin, iHair, iSock; attribute vec2 iMove;";
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85 });
     m.onBeforeCompile = (s) => {
@@ -46,15 +46,16 @@ export class People {
     const loyal = R() < 0.45; put(0, who === "player" ? k1 : who === "builder" ? hex("#f07818") : who === "staff" ? k2 : loyal ? (R() < 0.75 ? k1 : k2) : hex(pick(COAT))); put(1, who === "player" ? k2 : hex(pick(LEGS))); put(2, hex(pick(SKIN))); put(3, who === "builder" ? hex("#ffd021") : R() < 0.25 && who === "fan" ? k1 : hex(pick(HAIR))); put(4, who === "player" ? k1 : hex(pick(LEGS)));
     const q: Man = { y: 0, ry: R() * 6.28, act: Act.Stand, ph: R() * 6.28, sp: 1, k: 0.96 + R() * 0.14, ...m }; this.men.push(q); return q;
   }
+  private mud = new THREE.Color();
   /** An attack's men: exactly these, in these colours. The same id always looks the same. */
   cast(list: Cast[], k1: THREE.Color, k2: THREE.Color) {
     const o = this.o, mv = this.move.array as Float32Array, im = this.mesh.instanceMatrix, cols = this.col.map((c) => c.array as Float32Array);
     list.forEach((m, i) => {
       let l = this.seen.get(m.id); if (!l) { const R = rng(m.id * 7919 + 5); R(); const pick = (a: string[]) => new THREE.Color(a[(R() * a.length) | 0]); l = new Float32Array(6); pick(SKIN).toArray(l, 0); pick(HAIR).toArray(l, 3); this.seen.set(m.id, l); }
-      const [w, h] = BUILD[m.kind] ?? [1, 1]; o.position.set(m.x, 0.04, m.z); o.rotation.set(0, m.ry, 0); o.scale.set(1.2 * w, 1.2 * h, 1.2 * w); o.updateMatrix(); o.matrix.toArray(im.array, i * 16); mv[i * 2] = m.ph; mv[i * 2 + 1] = m.act;
-      k1.toArray(cols[0], i * 3); k2.toArray(cols[1], i * 3); for (let c = 0; c < 3; c++) { cols[2][i * 3 + c] = l[c]; cols[3][i * 3 + c] = l[3 + c]; } k1.toArray(cols[4], i * 3);
+      const [w, h] = BUILD[m.kind] ?? [1, 1]; o.position.set(m.x, 0.04, m.z); o.rotation.set(0, m.ry, 0); o.scale.set(1.6 * w, 1.6 * h, 1.6 * w); o.updateMatrix(); o.matrix.toArray(im.array, i * 16); mv[i * 2] = m.ph; mv[i * 2 + 1] = m.act;
+      const sad = m.act === Act.Off || m.act === Act.Sit; if (m.act === Act.Sit) { o.position.y = -1.22 * h; o.updateMatrix(); o.matrix.toArray(im.array, i * 16); } const put = (c: THREE.Color, k: number) => (sad ? this.mud.copy(c).lerp(MUD, 0.5) : c).toArray(cols[k], i * 3); put(k1, 0); put(k2, 1); put(k1, 4); for (let c = 0; c < 3; c++) { cols[2][i * 3 + c] = l[c]; cols[3][i * 3 + c] = l[3 + c]; }
     });
-    (this.dark.instanceMatrix.array as Float32Array).set((im.array as Float32Array).subarray(0, list.length * 16)); im.needsUpdate = this.dark.instanceMatrix.needsUpdate = this.move.needsUpdate = true; this.col.forEach((c) => (c.needsUpdate = true)); this.mesh.count = this.dark.count = list.length;
+    (this.dark.instanceMatrix.array as Float32Array).set((im.array as Float32Array).subarray(0, list.length * 16)); { const d = this.dark.instanceMatrix.array as Float32Array; list.forEach((m, i) => { if (m.act === Act.Sit) { d[i * 16 + 13] = 0; d[i * 16 + 5] *= 0.55; } }); } im.needsUpdate = this.dark.instanceMatrix.needsUpdate = this.move.needsUpdate = true; this.col.forEach((c) => (c.needsUpdate = true)); this.mesh.count = this.dark.count = list.length;
   }
   /** Fill the paths, the training pitch and the queues from what stands on the land. */
   settle(s: ClubState, watching: number[][] = []) {
