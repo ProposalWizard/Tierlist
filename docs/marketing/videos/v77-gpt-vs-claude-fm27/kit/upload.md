@@ -23,6 +23,7 @@ Claude Code on Opus 5.6, Codex on GPT-6.3 Astra, both set to High. Time-lapses s
 chatgpt vs claude, football manager 27, fm27, ai football manager, ai makes football manager, ai builds a game, claude code, codex, opus 5.6, gpt 6.3 astra, vibe coding, ai game from scratch, football manager 2027, save man united, man united relegation, which ai is better, knowitball
 
 ## Thumbnails (real frames only)
+**First pick now: f22, "2 HOURS EACH"** (both games, both logos, Harry in the middle, no United). The Man United job goes out two days earlier with a Man United picture, and two near-equal thumbnails fight each other. To make it: put one real match screen from each game in `.recordings/thumbs/v77-gpt-vs-claude-fm27/frames/` as `gpt.png` and `claude.png`, then `python3 docs/marketing/videos/_shared/thumb_rounds_1225.py fm`. Test it against f15 (A or B?) and f21.
 0. The real Christmas table's bottom row, "20TH" big on the left, both logos, Harry on the right. No club badge.
 1. Two real match screens, A and B, "BLIND TEST" on the left, Harry on the right with a hand over his eyes.
 2. The sacked screen big, Harry head in hands, the two logos on top.
