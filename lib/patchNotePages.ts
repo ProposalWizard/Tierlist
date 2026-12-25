@@ -21,6 +21,11 @@
  */
 export const PATCH_NOTE_PAGES: Record<string, string> = {
   "0.148": "pages/0.148/index.html",
+  "0.158": "pages/0.158/index.html",
+  "0.166": "pages/0.166/index.html",
+  "0.154": "pages/0.154/index.html",
+  "0.153": "pages/0.153/index.html",
+  "0.152": "pages/0.152/index.html",
   "0.151": "pages/0.151/index.html",
   "0.150": "pages/0.150/index.html",
   "0.149": "pages/0.149/index.html",

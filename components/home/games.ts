@@ -37,6 +37,18 @@ const ALL_MORE_GAMES: HomeGame[] = [
 /** The tiles shown. Rankings and Blind Rankings drop out while paused (lib/rankingsPaused.ts). */
 export const MORE_GAMES: HomeGame[] = withoutPaused(ALL_MORE_GAMES);
 
+/**
+ * Games only the team and testers can open (TeamGames.tsx shows them to those
+ * people only). Picture: public/home/thumbs/<id>.webp, 600 x 600.
+ */
+export const TEAM_GAMES: { name: string; href: string; art: string }[] = [
+  { name: "Unsaveable", href: "/unsaveable", art: "/home/thumbs/unsaveable.webp" },
+  { name: "Read the Game", href: "/read-the-game", art: "/home/thumbs/readthegame.webp" },
+  { name: "Mind the Window", href: "/mind-the-window", art: "/home/thumbs/mindthewindow.webp" },
+  { name: "Gaffers", href: "/gaffers", art: "/home/thumbs/gaffers.webp" },
+  { name: "Moss & Bramble", href: "/mb", art: "/home/thumbs/mossbramble.webp" },
+];
+
 export type HomeLook = "a" | "b" | "c" | "d";
 export const HOME_LOOKS: { id: HomeLook; name: string }[] = [
   { id: "a", name: "Stadium night" },

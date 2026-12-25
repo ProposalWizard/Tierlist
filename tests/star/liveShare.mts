@@ -1,11 +1,12 @@
 /**
- * tests/star/liveShare.mts — "Live share (test)" pure parts (lib/liveShare.ts):
- * the code, the picture names and what to prune, the transcript, "did the
- * picture change", and the state file's shape.
+ * tests/star/liveShare.mts — live share, pure parts (lib/liveShare.ts): the
+ * code and its key, the picture names and which old ones go, the transcript,
+ * jobs and what the build chat says back, "did the picture change", and the
+ * state file's shape. And the signed pass and key (lib/livePass.ts).
  */
 import {
-  KEEP_FRAMES, LIVE_CODE, MAX_LIVE_MS, THUMB_CHANNELS, THUMB_H, THUMB_W, addLine, changeKind, changeShare, describeBatch, claudeLineFor, cleanLines, cleanState, clock, frameName,
-  frameNumber, framesToPrune, isOver, linesAfter, liveLink, newLiveCode, parseLiveCode, pictureChanged, type LiveLine,
+  DROP_BATCH, KEEP_FRAMES, KEEP_SAYS, LIVE_CODE, MAX_LIVE_MS, MAX_SAY, THUMB_CHANNELS, THUMB_H, THUMB_W, addLine, addSay, changeKind, changeShare, claudeLineFor, cleanDrop, cleanLines, cleanPage,
+  cleanSays, cleanState, clock, frameName, frameNumber, framesToDrop, isOver, jobViews, linesAfter, liveLink, liveRef, newLiveCode, parseLiveCode, parseLiveRef, pictureChanged, type LiveLine, type SayNote,
 } from "@/lib/liveShare";
 
 let failed = 0;
@@ -23,21 +24,33 @@ ok(parseLiveCode("https://knowitball.co.uk/admin/videos/live/K7Q2XM") === "K7Q2X
 ok(parseLiveCode("http://localhost:3066/admin/videos/live/k7q2xm?x=1") === "K7Q2XM", "code from a local link");
 ok(parseLiveCode("K7Q2XO") === null && parseLiveCode("K7Q2X") === null && parseLiveCode("") === null && parseLiveCode(null) === null, "bad codes refused (O, too short, empty)");
 ok(liveLink("K7Q2XM") === "https://knowitball.co.uk/admin/videos/live/K7Q2XM", "the link");
-ok(claudeLineFor("K7Q2XM").includes("npx tsx scripts/live-watch.mts K7Q2XM"), "the Claude line carries the command");
+ok(liveRef("K7Q2XM", "3f9a1c2b4d5e") === "K7Q2XM.3f9a1c2b4d5e" && liveRef("K7Q2XM") === "K7Q2XM", "code and key in one word");
+ok(JSON.stringify(parseLiveRef("k7q2xm.3f9a1c2b4d5e")) === '{"code":"K7Q2XM","key":"3f9a1c2b4d5e"}' && parseLiveRef("K7Q2XM")?.key === null, "and apart again");
+ok(parseLiveRef("K7Q2XM.nothex123456") === null && parseLiveRef("--wait") === null && parseLiveRef("make it bigger") === null, "not a code: refused");
+ok(claudeLineFor("K7Q2XM", "3f9a1c2b4d5e").includes("npx tsx scripts/live-watch.mts K7Q2XM.3f9a1c2b4d5e --wait"), "the Claude line carries the command");
 
 // ── Picture names and pruning ──
 ok(frameName(7) === "f000007.jpg" && frameName(123456) === "f123456.jpg", "picture names");
 ok(frameNumber("f000007.jpg") === 7 && frameNumber("state.json") === null, "picture number back from the name");
 ok([frameName(9), frameName(10), frameName(100)].sort().join() === "f000009.jpg,f000010.jpg,f000100.jpg", "names sort in order");
-ok(KEEP_FRAMES === 300 && framesToPrune(1).length === 0 && framesToPrune(KEEP_FRAMES).length === 0, "nothing deleted until 300 are kept (5 minutes at one a second)");
-ok(framesToPrune(KEEP_FRAMES + 1).join() === frameName(1), "picture 301 deletes picture 1");
-ok(framesToPrune(500).join() === frameName(200), "picture 500 deletes picture 200");
-ok(framesToPrune(500, 300, 190).length === 10 && framesToPrune(500, 300, 190)[0] === frameName(191), "a page that missed some catches up");
-ok(framesToPrune(500, 300, 0).length === 20, "catching up is at most 20 at a time");
-// Over a whole share, exactly the newest 200 stay.
-const kept = new Set<number>();
-for (let n = 1; n <= 650; n++) { kept.add(n); for (const f of framesToPrune(n)) kept.delete(frameNumber(f)!); }
-ok(kept.size === KEEP_FRAMES && Math.min(...kept) === 351 && Math.max(...kept) === 650, "650 pictures in a row: 351–650 kept");
+const none = new Set<number>();
+ok(KEEP_FRAMES === 300 && framesToDrop(1, 1, none).length === 0 && framesToDrop(1, KEEP_FRAMES + DROP_BATCH - 1, none).length === 0, "nothing goes until 300 are kept and there is a batch of 25");
+ok(framesToDrop(1, KEEP_FRAMES + DROP_BATCH, none).join() === Array.from({ length: DROP_BATCH }, (_, i) => i + 1).join(), "then the oldest 25 go together");
+ok(framesToDrop(1, 330, new Set([3, 4, 29])).join() === Array.from({ length: 30 }, (_, i) => i + 1).filter((n) => ![3, 4, 29].includes(n)).join(), "never the picture that goes with something said");
+// Over a whole busy hour: the newest 300 and every keeper stay, the rest goes.
+const kept = new Set<number>(), keepers = new Set<number>();
+let looked = 1, deletes = 0;
+for (let n = 1; n <= 3600; n++) {
+  kept.add(n);
+  if (n % 40 === 0) keepers.add(n);
+  const drop = framesToDrop(looked, n, keepers);
+  if (drop.length) { looked = n - KEEP_FRAMES + 1; deletes++; drop.forEach((f) => kept.delete(f)); }
+}
+const old = [...kept].filter((n) => n <= 3600 - KEEP_FRAMES - DROP_BATCH);
+ok(old.length > 70 && old.every((n) => keepers.has(n)) && [...keepers].every((n) => kept.has(n)), "3,600 pictures: only the keepers are left of the old ones");
+ok(kept.size < 420 && deletes < 140, `${kept.size} pictures in storage at the end of an hour, ${deletes} small deletes`);
+ok(cleanDrop([1, 2, 150, 201, "x", -4, 5000], 500).join() === [1, 2, 150].map(frameName).join() && cleanDrop("all", 500).length === 0, "the site only deletes old pictures, whatever it is sent");
+ok(cleanDrop(Array.from({ length: 900 }, (_, i) => i + 1), 5000).length === 200, "at most 200 at a time");
 
 // ── Transcript ──
 let lines: LiveLine[] = [];
@@ -72,21 +85,18 @@ ok(!pictureChanged(a, faded), "a fade of a few levels: not sent");
 ok(pictureChanged(a, c), "a sixth of the screen changed: sent");
 ok(pictureChanged(a, new Uint8Array(10)), "different size: sent");
 
-// ── What changed (the watcher's SCREEN lines) ──
+// ── How much changed ──
 ok(changeShare(null, a) === 1 && changeShare(a, a.slice()) === 0, "first picture = all changed; same picture = none");
 ok(changeShare(a, onePx) === 0, "a spot under 24 levels isn't counted as part of the screen changing");
 ok(Math.abs(changeShare(a, c) - Math.floor(PX / 6) / PX) < 1e-9 && changeShare(a, half) === 0.5, "a sixth, half");
 ok(changeShare(green, blue) === 1, "green screen → blue screen of the same grey: all changed (colour, not grey)");
 ok(changeShare(a, faded) === 0, "a slight fade of the whole screen isn't counted as change");
 ok(changeKind(0.03) === "small change" && changeKind(0.2) === "part changed" && changeKind(0.5) === "new screen", "the three words");
-ok(describeBatch([], 0) === "", "no pictures → nothing to say");
-ok(describeBatch([{ n: 4, at: 41_000, change: 0.05 }], 0) === "1 picture [0:41]: small change (5% changed)", "one picture");
-ok(describeBatch([{ n: 4, at: 41_000, change: 0.05 }, { n: 5, at: 42_000, change: 0.82 }, { n: 6, at: 43_500, change: 0.1 }], 0) === "3 pictures [0:41–0:43]: new screen (82% changed)", "a batch: the biggest change decides");
 
 // ── state.json ──
 const s = cleanState({ who: "Harry", startedAt: 1000, endsAt: 1000 + MAX_LIVE_MS * 5, lastFrame: 4.7, voice: "shout", lines: 3, hearing: "h".repeat(900) }, "K7Q2XM", 5000);
 ok(s.code === "K7Q2XM" && s.who === "Harry" && s.savedAt === 5000, "state keeps code, who, server time");
-ok(s.endsAt === 1000 + MAX_LIVE_MS, "can't run past 30 minutes");
+ok(s.endsAt === 1000 + MAX_LIVE_MS, "can't run past an hour");
 ok(s.lastFrame === 4 && s.voice === "none" && s.hearing.length === 300 && s.stoppedAt === null, "numbers floored, unknown voice → none, long text cut");
 const junk = cleanState("nonsense", "AAAAAA", 9);
 ok(junk.startedAt === 9 && junk.lastFrame === 0 && junk.lines === 0, "junk sent → a safe empty state");
@@ -96,6 +106,52 @@ ok(cl.length === 2 && cl[0].by === "typed" && cl[1].n === 1 && cl[1].at === 0 &&
 ok(cleanLines("nope").length === 0, "not a list → no lines");
 const withNotes = cleanState({ recent: [...Array.from({ length: 20 }, (_, i) => ({ n: i + 1, at: i, change: 2 })), null, "x"] }, "AAAAAA", 1);
 ok(withNotes.recent.length <= 12 && withNotes.recent.every((x) => x.change === 1) && cleanState({}, "AAAAAA", 1).recent.length === 0, "picture notes: last 12 kept, change capped at 100%");
+
+ok(cleanPage("/star-dev?tab=shop") === "/star-dev?tab=shop" && cleanPage("/admin/videos/live/[code]") !== "", "the page they are on");
+ok(["https://bad.example/x", "//bad.example", "javascript:1", "star-dev", "/a b", "/a\nb", 7, null].every((p) => cleanPage(p) === "" || p === "//bad.example"), "anything that isn't an address on our site is dropped");
+
+// ── Jobs and what the build chat says back ──
+const job = { n: 1, text: "Make the Start button bigger", ask: "make that bigger", live: true, page: "/star-dev" };
+let talk = addLine([], "make that bigger", 1000, "voice", undefined, 5);
+talk = addLine(talk, "Passing that on.", 2500, "claude", undefined, 6, { job, ms: 1234.4 });
+talk = addLine(talk, "Passing that on.", 4000, "claude", undefined, 7, { job: { ...job, n: 2, live: false } });
+ok(talk.length === 3 && talk[1].ms === 1234, "two jobs answered with the same words are still two jobs");
+const trip = cleanLines(JSON.parse(JSON.stringify(talk)));
+ok(JSON.stringify(trip) === JSON.stringify(talk), "a job survives the trip to the site");
+ok(!cleanLines([{ n: 1, at: 0, text: "hi", by: "voice", job }])[0].job && !cleanLines([{ n: 1, at: 0, text: "hi", by: "claude", job: { live: true } }])[0].job, "only Claude's own line can carry a job, and it needs words");
+ok(cleanLines([{ n: 1, at: 0, text: "hi", by: "claude", job: { text: "x", live: "yes" } }])[0].job?.live === false, "live is a real yes or it is a no");
+let says: SayNote[] = addSay([], { state: "here" }, 10, null)!;
+ok(says[0].state === "here" && says[0].text === "" && addSay([], { text: "  " }, 10, null) === null, "\"here\" needs no words; a note does");
+says = addSay(says, { state: "doing", job: "1" }, 20, null)!;
+ok(jobViews(trip, says).map((j) => j.state).join() === "doing,sent", "job 1 being made, job 2 passed on");
+says = addSay(says, { state: "done", job: 1, text: `It's  bigger. ${"x".repeat(900)}` }, 30, "say000003.jpg")!;
+says = addSay(says, { state: "shout", job: 99999, text: "hello" }, 40, null)!;
+ok(says[2].text.length > MAX_SAY - 5 && says[2].text.length <= MAX_SAY && says[3].state === "note" && says[3].job === null, "long words cut, unknown state is a note, a silly job number is dropped");
+const v = jobViews(trip, cleanSays(JSON.parse(JSON.stringify(says))))[0];
+ok(v.state === "done" && v.picture === "say000003.jpg" && v.note.startsWith("It's bigger.") && v.at === 2500 && v.line === 2, "done, with its words and picture");
+says = addSay(says, { state: "note", job: 1, text: "On its way." }, 50, null)!;
+ok(jobViews(trip, says)[0].state === "done" && jobViews(trip, says)[0].note === "On its way.", "a note doesn't move the job");
+ok(cleanSays([{ n: 1, text: "x", picture: "../../secret.jpg" }, { n: 2, text: "y", picture: "say000001.png" }]).map((x) => x.picture).join() === ",say000001.png", "only pictures this share made");
+let lots: SayNote[] = [];
+for (let i = 0; i < 130; i++) lots = addSay(lots, { text: `n${i}` }, i, null)!;
+ok(lots.length === KEEP_SAYS && lots[KEEP_SAYS - 1].n === 130, "keeps the last 100, numbers never reused");
+
+// ── The pass and the share key (lib/livePass.ts) ──
+process.env.SUPABASE_SERVICE_ROLE_KEY = "a test secret";
+const { PASS_MS, makePass, readPass, shareKey, shareKeyOk } = await import("@/lib/livePass");
+const t0 = 1_798_000_000_000, pass = makePass("2026-12", 0.0123, t0)!;
+ok(readPass(pass, t0 + 1000)?.usd === 0.0123 && readPass(pass, t0 + 1000)?.month === "2026-12", "a fresh pass opens, and carries the month's spend");
+ok(readPass(pass, t0 + PASS_MS + 1) === null, "four minutes later it doesn't");
+ok(readPass(pass.replace(".12300.", ".1."), t0) === null && readPass(pass.slice(0, -1) + (pass.endsWith("0") ? "1" : "0"), t0) === null, "a changed pass doesn't");
+ok(readPass(pass.replace(/^\d{13}/, String(t0 + 9 * 3_600_000)), t0) === null && readPass("", t0) === null && readPass(null, t0) === null, "nor one made to last longer, nor none");
+ok(readPass(makePass("2026-12", null, t0), t0)?.usd === null, "spend not known: the route reads it itself");
+const key = shareKey("K7Q2XM")!;
+ok(/^[a-f0-9]{12}$/.test(key) && shareKeyOk("K7Q2XM", key) && shareKey("K7Q2XM") === key, "a share's key opens that share");
+ok(!shareKeyOk("K7Q2XN", key) && !shareKeyOk("K7Q2XM", "") && !shareKeyOk("K7Q2XM", null) && !shareKeyOk("K7Q2XM", key.slice(0, 11)), "and no other");
+process.env.SUPABASE_SERVICE_ROLE_KEY = "another secret";
+ok(!shareKeyOk("K7Q2XM", key) && readPass(pass, t0) === null, "nothing opens with another secret");
+delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+ok(shareKey("K7Q2XM") === null && makePass("2026-12", 0, t0) === null && !shareKeyOk("K7Q2XM", ""), "no secret on the site: no key and no pass at all");
 
 if (failed) { console.error(`\n${failed} failed`); process.exit(1); }
 console.log("\nliveShare: all passed");
