@@ -107,25 +107,27 @@ const DRAW: Record<TattooDesign, (g: C2, text: string) => void> = {
     leaf(g, 0, 40, 0, 22, 0.2); leaf(g, 0, 40, Math.PI, 22, 0.2);
   },
   mumFace(g) {
-    // her portrait: dark hair, kind eyes, a smile, MUM on a ribbon … and a jaw the man with the needle should never have shaded
-    soft(g, 0, 0, 58, 60, 0.4);
-    const hair = () => { g.moveTo(-32, 30); g.bezierCurveTo(-56, -14, -40, -56, 0, -54); g.bezierCurveTo(40, -56, 56, -14, 32, 30); g.closePath(); };
-    body(g, hair, 0, 30, 0, -54, 1, 0.9);
-    g.save(); g.globalCompositeOperation = "destination-out"; g.lineWidth = 1.5; for (const q of [-1, 1]) for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(q * (4 + i * 2), -50 + i); g.bezierCurveTo(q * (24 + i * 4), -46 + i * 3, q * (34 + i * 2.4), -16, q * (30 + i * 2), 22); g.stroke(); } g.restore();
-    body(g, () => { g.moveTo(-25, -20); g.bezierCurveTo(-30, 16, -17, 38, 0, 40); g.bezierCurveTo(17, 38, 30, 16, 25, -20); g.bezierCurveTo(14, -36, -10, -38, -25, -20); }, 24, 0, -20, 0, 0.3, 0);
+    // her portrait: long hair parted at the side and falling past her jaw in waves, kind eyes, full lips, earrings, MUM on a ribbon
+    soft(g, 0, 0, 58, 60, 0.35);
+    const cut = (f: () => void) => { g.save(); g.globalCompositeOperation = "destination-out"; f(); g.restore(); };
+    // the hair: a full shape, then the face cut clean out of it so it is bare skin
+    body(g, () => { g.moveTo(-30, 44); g.bezierCurveTo(-52, 38, -42, 20, -46, 4); g.bezierCurveTo(-52, -34, -30, -58, 2, -56); g.bezierCurveTo(36, -56, 50, -32, 45, 2); g.bezierCurveTo(42, 20, 53, 36, 30, 44); g.closePath(); }, 0, 44, 0, -56, 1, 0.85);
+    const face = () => { g.beginPath(); g.moveTo(-23, -20); g.bezierCurveTo(-26, 8, -15, 28, 0, 34); g.bezierCurveTo(15, 28, 26, 8, 23, -14); g.bezierCurveTo(12, -20, -4, -30, -8, -40); g.bezierCurveTo(-10, -30, -18, -24, -23, -20); g.closePath(); };
+    cut(() => { face(); g.fill(); g.fillRect(-8, 28, 16, 18); });
+    g.lineWidth = 2; face(); g.stroke();
+    // locks of light in the hair
+    cut(() => { g.lineWidth = 1.7; for (const q of [-1, 1]) for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-6 + q * (5 + i * 3), -51 + i * 2); g.bezierCurveTo(q * (30 + i * 4), -40 + i * 3, q * (29 + i * 4), -4, q * (32 + i * 3), 14); g.bezierCurveTo(q * (30 + i * 3), 26, q * (38 + i * 2), 32, q * (32 + i * 2), 41); g.stroke(); } });
     for (const q of [-1, 1]) {
-      soft(g, q * 11, -12, 9, 6, 0.55);
-      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(q * 11, -8, 6, 3.4, 0, 0, TAU); g.fill(); g.restore();
-      g.lineWidth = 2.2; g.beginPath(); g.ellipse(q * 11, -8, 6, 3.4, 0, Math.PI, TAU); g.stroke(); g.beginPath(); g.arc(q * 11, -8, 2.4, 0, TAU); g.fill();
-      g.lineWidth = 2.6; g.beginPath(); g.moveTo(q * 4, -16); g.quadraticCurveTo(q * 12, -21, q * 19, -15); g.stroke();
+      g.lineWidth = 2.4; g.beginPath(); g.moveTo(q * 5, -7); g.quadraticCurveTo(q * 11, -13.5, q * 19, -8.5); g.lineTo(q * 21.5, -11); g.stroke();
+      g.beginPath(); g.arc(q * 11.5, -7.4, 2.7, 0, TAU); g.fill();
+      g.lineWidth = 1.1; g.beginPath(); g.moveTo(q * 6, -5); g.quadraticCurveTo(q * 12, -3, q * 17, -6); g.stroke();
+      g.lineWidth = 1.7; g.beginPath(); g.moveTo(q * 5, -16); g.quadraticCurveTo(q * 13, -21, q * 20, -15.5); g.stroke();
+      g.beginPath(); g.arc(q * 25, 15, 2.6, 0, TAU); g.fill();
     }
-    g.lineWidth = 2; line(g, [[-1, -6], [-4, 5], [1, 7], [4, 5]]);
-    // the beard that is not one: a full one, moustache and all
-    g.save(); g.beginPath(); g.moveTo(-26, 2); g.bezierCurveTo(-26, 20, -16, 39, 0, 41); g.bezierCurveTo(16, 39, 26, 20, 26, 2); g.bezierCurveTo(20, 14, 13, 9, 0, 9); g.bezierCurveTo(-13, 9, -20, 14, -26, 2); g.clip();
-    const b = g.createLinearGradient(0, 4, 0, 40); b.addColorStop(0, "rgba(0,0,0,0.6)"); b.addColorStop(1, "rgba(0,0,0,0.95)"); g.fillStyle = b; g.fillRect(-30, 0, 60, 44);
-    g.globalCompositeOperation = "destination-out"; g.lineWidth = 0.9; for (let i = 0; i < 40; i++) { const x = -24 + ((i * 0.618) % 1) * 48, y = 10 + ((i * 0.38) % 1) * 28; line(g, [[x, y], [x * 0.95, y + 4]]); } g.restore();
-    g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); g.ellipse(0, 19, 11, 4.6, 0, 0, TAU); g.fill(); g.restore();
-    g.lineWidth = 2; g.beginPath(); g.moveTo(-11, 17); g.quadraticCurveTo(0, 25, 11, 17); g.stroke(); g.beginPath(); g.moveTo(-6, 22); g.quadraticCurveTo(0, 26, 6, 22); g.stroke();
+    g.lineWidth = 1.5; line(g, [[3, -4], [4.6, 6], [1, 8]]); line(g, [[-3, 7], [-1.4, 8]]);
+    // her lips: a bow above, fuller below, a line between
+    g.beginPath(); g.moveTo(-9, 17); g.quadraticCurveTo(-4, 12.5, 0, 14.5); g.quadraticCurveTo(4, 12.5, 9, 17); g.quadraticCurveTo(0, 26, -9, 17); g.fill();
+    cut(() => { g.lineWidth = 1.2; g.beginPath(); g.moveTo(-8, 17); g.quadraticCurveTo(0, 19.4, 8, 17); g.stroke(); });
     // the ribbon
     g.lineWidth = 2.6; body(g, () => { g.moveTo(-40, 46); g.quadraticCurveTo(0, 56, 40, 46); g.lineTo(40, 64); g.quadraticCurveTo(0, 74, -40, 64); g.closePath(); }, 0, 70, 0, 50, 0.2, 0);
     g.font = "800 17px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("MUM", 0, 61);

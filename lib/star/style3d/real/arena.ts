@@ -620,6 +620,9 @@ export function buildArena(T: any, tier: Quality3d, maps: { crowd: any; led: any
   const postMat = keep(new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.28, metalness: 0.05, emissive: new T.Color("#ffffff"), emissiveIntensity: 0.55 }));
   const netTex = canvasTex(play ? playNetCanvas() : netCanvas());
   const netMat = keep(new T.MeshStandardMaterial({ map: netTex, color: "#ffffff", roughness: 0.8, alphaTest: 0.02, side: T.DoubleSide, transparent: true, depthWrite: false, emissive: new T.Color("#ffffff"), emissiveMap: netTex, emissiveIntensity: play ? PLAY_VIEW.netGlow : 0.3 }));
+  // one draw a piece, not two: each is a single flat sheet, so its back and its front are never one behind the other
+  // (two also made three look up the net's shader eight times a frame; 25 Dec 2026)
+  netMat.forceSinglePass = true;
   // (play view: the see-through part is the picture's own alpha; a second reading as a mask would thin the veil)
   if (!play) netMat.alphaMap = netTex;
   // 3D quality look New, round 3 (Harry: the Medium net "shimmers"): a mesh cell under ~8 px aliases into

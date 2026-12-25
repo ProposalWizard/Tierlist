@@ -28,8 +28,8 @@ export { xp, setXpConfig, DEFAULT_XP, achievementXp } from "./xpConfig";
  *  1. Everything earns Star Points (SP). Match points are multiplied by the
  *     stage they were earned on (National League ×1 … Champions League ×5).
  *  2. SP turn into levels on a curve (LEVEL_COST): about a match a level up
- *     to 4, then each level dearer than the last, so 60→61 takes 14-20× the
- *     matches 4→5 does (see STAR_CURVES).
+ *     to 4, then each level dearer than the last, so 60→61 costs 16
+ *     times what 4→5 does (see STAR_CURVES).
  *  3. Star gates: you can't pass 29 / 39 / 49 / 59 until you've played 10
  *     league games at that level OR HIGHER (so jumping straight from the
  *     National League to the Championship opens three gates at once), and
@@ -102,9 +102,8 @@ export interface StarLedger {
   tiers: Partial<Record<StarTier, TierTally>>;
   /** Champions League matches played (a gate reads it). */
   uclApps: number;
-  /** Poor form (2c): Star Points lost to poor matches, and how many poor
-   *  matches in a row without a good one. Absent until the first poor match. */
-  slump?: { debt: number; streak: number };
+  /** Poor form (2c). Absent until the first poor match. */
+  form?: FormLedger;
   promotions: number;
   /** The divisions you went up from WITHOUT winning them (2nd, 3rd, play-offs).
    *  Each pays the XP Book's promotionShare of that league's title. */
@@ -114,6 +113,17 @@ export interface StarLedger {
   maxRep?: number;
   /** Your Ballon d'Or finish each year you were on the shortlist (1 = won). */
   ballonRanks: number[];
+}
+
+/** What poor form is holding back (2c). */
+export interface FormLedger {
+  /** Poor matches in a row without a good one. */
+  streak: number;
+  /** What the poor matches themselves would have paid: they earn nothing, for good. */
+  unpaid: number;
+  /** What runs of them took off you, and how much of it one good match brings back. */
+  lost: number;
+  back: number;
 }
 
 export interface StarBest {
@@ -216,7 +226,7 @@ export function ledgerAfterMatch(career: CareerState, fixture: Fixture, stats: M
     ...led,
     tiers: { ...led.tiers, [tier]: now },
     uclApps: led.uclApps + (fixture.competition === "Champions League" ? 1 : 0),
-    ...slumpAfterMatch(career, led, stats, Math.round(tallySp(add) * tierMult(tier))),
+    ...formAfterMatch(career, led, stats, Math.round(tallySp(add) * tierMult(tier))),
   };
 }
 
@@ -323,25 +333,39 @@ export const POINTS_CAP_LEVEL = 90;
  * level 4 to go more than 1 level and the curve should rapidly change so that
  * say level 60-61 is exponentially longer than 4-5").
  *
- * Levels 1→4 are cheap, about one a match. From 4 on every level costs
- * `grow` times the one before up to 60, then `growTop` times from 60 to 90.
- * Because a career earns more per match as it climbs, what matters is
- * MATCHES per level; measured on played-out careers (60 careers, 3 player
- * types, tests/star/starPoints.mts header) the recommended curve gives:
- *   1→4 about one a match, 4→5 in 1-2 matches, 10→11 in ~4, 30→31 in
- *   ~6, 60→61 in 20-27, 80→81 in ~28 — 60→61 is 14-20× 4→5. After level 4
- *   a match alone pays for a whole level 0.2-0.5% of the time. A riser is
- *   ~65 after twelve seasons, a star ~73; 9 of 20 stars reach 90 by season 20.
- *   11→20 is 304,000 SP and 81→90 is 12.7 million (Harry's earlier anchors
- *   were ~100,000 and ~10 million: the low one had to rise, or a level in the
- *   teens would still come every match or two).
+ * Every level costs more than the one before, all the way: `grow` times up to
+ * CURVE_KNEE, then `growTop` times to 90. 60→61 is 16 times 4→5.
+ *
+ * TOP HALF RE-MEASURED, 25 Dec 2026. The levels above 30 were priced on 1 Oct
+ * for a career that earned about three times what one earns now (the XP Book
+ * was cut on 3 Oct, training slowed on 25 Dec). Level 90 cost 46 million; a
+ * robot's whole career earns 7 to 13 million. So nobody could pass 49, and the
+ * penthouse, the supercar, the jet and the golden set could never be won.
+ * Levels 1 to 30 cost exactly what they did; level 90 is 17.2 million.
+ *
+ * What the points alone pay for at the end of a season, 20 seasons a career.
+ * The first three are robots on the real match (scripts/soak/robotCareer.mts,
+ * six careers); the last two are the played-out careers of
+ * tests/star/starPoints.mts, for somebody who is very good at the game:
+ *
+ *                                      season 1   5     10     15     20
+ *   average robot                         13     37     48     58     66
+ *   star robot                         14-16  34-35  44-52  60-63  68-71
+ *   keenest robot (a can every week)      16     44     61     74     81
+ *   wins 55%, 0.4 goals a match           11     36     55     75     87
+ *   wins 62-70%, 0.55-0.9 goals        12-19  40-57  74-85     90     90
+ *   (robots before)                    12-15  28-38  37-46  41-49  45-49
+ *
+ * The gates still hold on top of that (section 3). From 90 on it is the
+ * Legend tasks.
+ *
  * The other two curves are a one-word switch (STAR_CURVE).
  */
 export const STAR_CURVES = {
   /** 60→61 ~9-16× 4→5; a riser ~77 after twelve seasons, every star reaches 90 by season 14. */
   gentle: { start: 12_000, grow: 1.065, growTop: 1.04 },
   /** The one in the game. */
-  recommended: { start: 15_000, grow: 1.075, growTop: 1.02 },
+  recommended: { start: 15_000, grow: 1.075, growTop: 1.03 },
   /** 60→61 ~22-48× 4→5; nobody reaches 70 in twelve seasons. */
   brutal: { start: 20_000, grow: 1.085, growTop: 1.02 },
 } as const;
@@ -354,7 +378,7 @@ export const STAR_CURVE: StarCurve = "recommended";
  *  about 9 matches and level 10 after about 30 (simulated, 1,000 careers). */
 export const EARLY_LEVEL_COST: number[] = [];
 /** Where the steeper climb gives way to the gentler top one. */
-export const CURVE_KNEE = 60;
+export const CURVE_KNEE = 30;
 
 /** Rounded to two significant figures, so the numbers read cleanly. */
 const twoFigures = (n: number) => { const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
@@ -423,37 +447,48 @@ export function matchesPlayed(led: StarLedger): number {
  * If you're having poor performances, eventually maybe you can even go down
  * a whole level."
  *
- * The rule (its numbers are on the question list):
- *  - A POOR match is a match rating under POOR_MATCH_RATING (5.5). It earns
- *    nothing — whatever it would have paid is taken straight back — and it
- *    costs SLUMP_SHARE (a fifth) of what your current level costs to climb.
- *    So five poor matches in a row cost about a whole level of points.
- *  - The points go at once, so the bar falls straight away. The LEVEL only
- *    drops once you have strung SLUMP_MATCHES (5) poor matches together,
- *    with no good match (GOOD_MATCH_RATING, 6.5+) in between. A match between
- *    the two neither adds to the run nor breaks it.
- *  - Never more than one level a match, never below level 1, and after a
- *    drop the run starts again — so a long slump costs about a level every
- *    five poor matches, not one a match.
+ * The rule:
+ *  - A POOR match is a match rating under POOR_MATCH_RATING (5.5). One on its
+ *    own earns nothing, and that is all it does.
+ *  - A RUN of them costs more each time (RUN_COST): the second a tenth of what
+ *    your level costs to climb, then two, three and four tenths. Five in a row
+ *    is a whole level, and that is when the LEVEL drops (SLUMP_MATCHES).
+ *    A match between poor and good neither adds to the run nor breaks it.
+ *  - A GOOD match (GOOD_MATCH_RATING, 6.5+) ends the run and brings some of it
+ *    back: a whole level takes WIN_BACK good matches, whatever level you are.
+ *  - Never more than one level a match, never below level 1, and after a drop
+ *    the run starts again, so a long slump is a level every five poor matches.
  *  - The Legend levels (90 and up) are tasks you have done, not points, so
  *    form never touches them.
- * Good matches climb exactly as before: the lost points are simply a hole
- * the next good matches fill first.
+ *
+ * REPLACED, 25 Dec 2026: every poor match, even one on its own, used to cost a
+ * fifth of a level for good. It was tested at level 8, where three good games
+ * won that back. A level costs twenty times more at 48, so there it took about
+ * thirty: three 20-season robot careers lost 4.0m of 9.2m, 4.0m of 8.5m and
+ * 8.7m of 13.2m points to it, and every one of them stood still at 47 to 49
+ * from about season 10 on. A save from then gets back what it lost: its old
+ * `slump` is not read any more.
  */
 export const POOR_MATCH_RATING = 5.5;
 export const GOOD_MATCH_RATING = 6.5;
-export const SLUMP_SHARE = 0.2;
 export const SLUMP_MATCHES = 5;
+/** What the 1st, 2nd … 5th poor match of a run costs, as a share of your level's cost. */
+export const RUN_COST = [0, 0.1, 0.2, 0.3, 0.4] as const;
+/** Good matches it takes to win back a whole level lost to a run. */
+export const WIN_BACK = 3;
 
-function slumpAfterMatch(career: CareerState, led: StarLedger, stats: MatchStats, matchSp: number): Pick<StarLedger, "slump"> | null {
-  const was = led.slump ?? { debt: 0, streak: 0 };
+function formAfterMatch(career: CareerState, led: StarLedger, stats: MatchStats, matchSp: number): Pick<StarLedger, "form"> | null {
+  const was = led.form ?? { streak: 0, unpaid: 0, lost: 0, back: 0 };
   const level = starLevel(career);
   if (stats.rating < POOR_MATCH_RATING && level < POINTS_CAP_LEVEL) {
     const cost = LEVEL_COST[Math.max(1, Math.min(POINTS_CAP_LEVEL - 1, level))];
-    return { slump: { debt: was.debt + matchSp + Math.round(cost * SLUMP_SHARE), streak: was.streak + 1 } };
+    const lost = was.lost + Math.round(cost * RUN_COST[Math.min(was.streak, RUN_COST.length - 1)]);
+    return { form: { streak: was.streak + 1, unpaid: was.unpaid + matchSp, lost, back: Math.ceil(cost / WIN_BACK) } };
   }
-  if (stats.rating >= GOOD_MATCH_RATING && was.streak > 0) return { slump: { ...was, streak: 0 } };
-  return led.slump ? { slump: was } : null;
+  if (stats.rating >= GOOD_MATCH_RATING && (was.streak > 0 || was.lost > 0)) {
+    return { form: { ...was, streak: 0, lost: Math.max(0, was.lost - was.back) } };
+  }
+  return led.form ? { form: was } : null;
 }
 
 // ── 3. Star gates ───────────────────────────────────────────────────────────
@@ -571,7 +606,7 @@ export function starStatus(career: CareerState): StarStatus {
   const carry = converting
     ? Math.max(0, pointsForLevel(Math.min(POINTS_CAP_LEVEL, best?.stars ?? 1)) - earned)
     : (best?.carry ?? 0);
-  const total = Math.max(0, earned + carry - (led.slump?.debt ?? 0));
+  const total = Math.max(0, earned + carry - (led.form ? led.form.unpaid + led.form.lost : 0));
   const ungated = levelFromPoints(total);
 
   const gate = STAR_GATES.find(g => !g.open(career, led)) ?? null;
@@ -604,7 +639,7 @@ export function starStatus(career: CareerState): StarStatus {
   // match, when a run of SLUMP_MATCHES poor ones lets it slip one level (2c).
   const banked = best?.stars ?? 1;
   const slipping = newWindow && !converting && banked < POINTS_CAP_LEVEL
-    && (led.slump?.streak ?? 0) >= SLUMP_MATCHES;
+    && (led.form?.streak ?? 0) >= SLUMP_MATCHES;
   stars = Math.min(MAX_LEVEL, Math.max(stars, Math.max(1, banked - (slipping ? 1 : 0))));
   const held = Math.max(0, reach - stars);
 
@@ -672,7 +707,7 @@ export function withStars(career: CareerState): CareerState {
   const st = starStatus(next);
   // A level just slipped (2c): the run of poor matches starts again.
   const dropped = st.stars < (bestOf(career)?.stars ?? st.stars);
-  if (dropped && led.slump) next.starLedger = { ...led, slump: { ...led.slump, streak: 0 } };
+  if (dropped && led.form) next.starLedger = { ...led, form: { ...led.form, streak: 0 } };
   return {
     ...next, stars: st.stars,
     starBest: { ...st.points, stars: st.stars, legend: st.legendDone, scale: MAX_LEVEL, ...(st.carry > 0 ? { carry: st.carry } : {}), win: st.win },

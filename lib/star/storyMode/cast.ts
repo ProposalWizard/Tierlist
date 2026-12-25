@@ -55,7 +55,7 @@ export const PEOPLE: Record<string, Who> = {
   },
   marv: {
     role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 1, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
-    face: { freckles: 1, mouthW: 1.12, eyeShape: "round", iris: "#4c84bc", blush: 0.6, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
+    face: { freckles: 1, mouthW: 1.02, mouthDy: 0, eyeShape: "round", iris: "#4c84bc", blush: 0.6, shape: { chinLen: 0.003, faceLen: -0.001, chinW: 0.06, chinZ: 0.004, full: 0.001, lips: 0 }, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
     wear: (s) => {
       if (redLion(s)) return kit("redlion", 9);
       if (s.place === "rec") return kit("feathers", 9);
@@ -72,7 +72,7 @@ export const PEOPLE: Record<string, Who> = {
   },
   dad: {
     role: "family", man: { heritage: "white", texture: "wavy", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.28, cut: "cleanStubble", hairMesh: "thinning", age: 48 },
-    face: { underEye: 0.6, beardStyle: "stubble", beardCheek: 0.7, beardChin: 0.9, beardMous: 0.8, beardDensity: 0.5, beardLen: 0, iris: "#5a3518" },
+    face: { underEye: 0.6, beardStyle: "stubble", beardCheek: 0.7, beardChin: 0.95, beardMous: 0.85, beardDensity: 0.95, beardLen: 0, iris: "#6b4424", eyeUp: 0.0089, eyeLow: 0.0056, eyeW: 0.0176, hood: 0.5, socket: 0.45, shape: { skullW: 0.03, skullH: -0.01, faceW: -0.035, taper: 0, chinW: 0.05, full: -0.001 } },
     wear: () => ({ ...suit("#1f2738", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#1f2738", shirt: "#7d8794", long: 0.45 }] }),
   },
   mum: {
@@ -80,7 +80,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "tee", colours: { top: "#1b1c20", trousers: "#1b1c20", shoes: "#e9e7e1" } }),
   },
   cass: {
-    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#9c4a22", face: { freckles: 0.9, iris: "#4c84bc" },
+    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
     wear: () => ({ cloth: "hoodie", colours: { top: "#4f5c3c", trousers: "#22314f", shoes: "#2a2c31" }, on: [{ kind: "coat", color: "#4f5c3c", hood: true, zipped: true, trim: "#c2a57a", long: 0.2 }, { kind: "lanyard", color: "#3f7fb0" }] }),
   },
   len: {

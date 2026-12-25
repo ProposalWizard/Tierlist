@@ -838,13 +838,16 @@ void main() {
 type DecalKind = "blob" | "chalk" | "tyre" | "streak" | "foam" | "spots" | "paint" | "grime";
 const DECAL: Record<DecalKind, [number, number, number, number]> = Object.fromEntries((["blob", "chalk", "tyre", "streak", "foam", "spots", "paint", "grime"] as DecalKind[]).map((k, i) => { const x = (i % 2) * 0.5, y = 1 - (Math.floor(i / 2) + 1) / 4, q = k === "blob" ? 0.004 : 0.008; return [k, [x + q, y + q, x + 0.5 - q, y + 1 / 4 - q]]; })) as Record<DecalKind, [number, number, number, number]>;
 function decalCanvas(): HTMLCanvasElement {
-  const [c, g] = cv(256, 512), r = rand(8);
+  const [c, g] = cv(512, 1024), r = rand(8); g.scale(2, 2);
   const b = g.createRadialGradient(64, 64, 0, 64, 64, 62); b.addColorStop(0, "rgba(255,255,255,1)"); b.addColorStop(0.45, "rgba(255,255,255,0.72)"); b.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = b; g.fillRect(0, 0, 128, 128);
-  // chalk: along x, worn through
-  g.fillStyle = "rgba(255,255,255,0.86)"; g.fillRect(128, 22, 128, 84);
+  // chalk: along x, worn through. (A square of it lies 0.7 m long and 0.11 m wide, so its wear is drawn five times narrower along
+  // the line than across it: on the ground a worn patch is as long as it is wide. It was a smear of long white streaks.)
+  g.save(); g.beginPath(); g.rect(128, 0, 128, 128); g.clip();
+  g.fillStyle = "rgba(255,255,255,0.94)"; g.fillRect(128, 20, 128, 88);
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.5})`; g.beginPath(); g.ellipse(128 + r() * 128, i % 2 ? 20 : 108, 0.6 + r() * 1.6, 2 + r() * 7, 0, 0, 7); g.fill(); }
   g.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 210; i++) { g.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.75})`; g.beginPath(); g.ellipse(128 + r() * 128, 8 + r() * 112, 2 + r() * 9, 1 + r() * 7, r() * 3, 0, 7); g.fill(); }
-  g.globalCompositeOperation = "source-over";
+  for (let i = 0; i < 620; i++) { const big = r() * r(), y = 12 + r() * 104, edge = Math.abs(y - 64) / 52; g.fillStyle = `rgba(0,0,0,${0.2 + r() * 0.5 + 0.3 * edge * edge})`; g.beginPath(); g.ellipse(128 + r() * 128, y, 0.35 + big * 2.6, 1.6 + big * 13, 0, 0, 7); g.fill(); }
+  g.restore();
   // tyre: two edges and a tread, along x
   for (let i = 0; i < 32; i++) { g.fillStyle = `rgba(255,255,255,${0.5 + r() * 0.3})`; g.save(); g.translate(i * 4, 192); g.transform(1, 0, 0.35, 1, 0, 0); g.fillRect(0, -26, 2.4, 22); g.fillRect(0, 4, 2.4, 22); g.restore(); }
   const l = g.createLinearGradient(0, 128, 0, 256); l.addColorStop(0.1, "rgba(255,255,255,0)"); l.addColorStop(0.3, "rgba(255,255,255,0.35)"); l.addColorStop(0.7, "rgba(255,255,255,0.35)"); l.addColorStop(0.9, "rgba(255,255,255,0)"); g.fillStyle = l; g.fillRect(0, 128, 128, 128);
@@ -882,9 +885,12 @@ export class Decals {
     return this;
   }
   /** Along the floor from one point to another, in pieces so the picture does not stretch. */
-  line(kind: "chalk" | "tyre" | "paint", x0: number, z0: number, x1: number, z1: number, wide: number, color: string, k = 1, step = 2.4, y = 0.012) {
+  line(kind: "chalk" | "tyre" | "paint", x0: number, z0: number, x1: number, z1: number, wide: number, color: string, k = 1, step = kind === "chalk" ? wide * 6.4 : 2.4, y = 0.012) {
     const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / step)), yaw = Math.atan2(-(z1 - z0), x1 - x0);
-    for (let i = 0; i < n; i++) { const q = (i + 0.5) / n; this.floor(kind, x0 + (x1 - x0) * q, z0 + (z1 - z0) * q, L / n, wide, color, k, i % 2 ? yaw + Math.PI : yaw, y); }
+    for (let i = 0; i < n; i++) { const q = (i + 0.5) / n; this.floor(kind, x0 + (x1 - x0) * q, z0 + (z1 - z0) * q, L / n, wide, color, k, i % 2 ? yaw + Math.PI : yaw, y);
+      // chalk goes where boots go: strong here, half gone there, never the same twice
+      if (kind === "chalk") { const worn = (j: number) => { const s = j * 0.61 + x0 * 1.7 + z0; return k * (0.78 + 0.16 * Math.sin(s * 1.3) + 0.14 * Math.sin(s * 3.1 + 1)); }, a = worn(i), b = worn(i + 1), at = this.alphas.length - 4; [0, 1, 2, 3].forEach((e) => { this.alphas[at + e] = (e === 0 || e === 3) === !(i % 2) ? a : b; }); }
+    }
     return this;
   }
   /** On an upright wall: its bottom left, along `ux, uz` for w, up h. */

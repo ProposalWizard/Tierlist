@@ -47,6 +47,7 @@ import { BallonDorCeremony } from "@/components/star/BallonDorNight";
 import { computeBallonDorShortlist, type BallonDorEntry, type BallonDorResult } from "@/lib/star/ballonDor";
 import SeasonAwardsScreen from "@/components/star/SeasonAwardsScreen";
 import { computeSeasonAwardStats } from "@/lib/star/seasonAwards";
+import { PASS_THINGS, handOver } from "@/lib/star/passThings";
 
 type Source = { kind: "shape"; shape: PreviewShape } | { kind: "save"; key: string };
 type View = "menu" | "notice" | "whistle" | "overview" | "hall" | "hall-entry" | "seasons" | "card"
@@ -120,7 +121,12 @@ export default function RetirementPreviewPage() {
 
   const save = source.kind === "save" ? saves.find(s => s.key === source.key)?.career ?? null : null;
   const beforeLast = useMemo(() => careerAt(source, seed, save, LAST - 1), [source, seed, save]);
-  const lastSeason = useMemo(() => careerAt(source, seed, save, LAST), [source, seed, save]);
+  // ?won=1 on the address: he has won everything on the Star Pass (his night suit on Golden Ball night)
+  const lastSeason = useMemo(() => {
+    const c = careerAt(source, seed, save, LAST);
+    const won = c && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("won");
+    return c && won ? handOver({ ...c, ownedRewards: Object.keys(PASS_THINGS) }) : c;
+  }, [source, seed, save]);
   const midway = useMemo(() => careerAt(source, seed, save, 12), [source, seed, save]);
   // The finished version: a made-up career already is; a real save is
   // retired IN MEMORY only (never written back).

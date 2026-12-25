@@ -141,7 +141,7 @@ function buildRec(S: Stage) {
 
   // ── the road and the terraces over it ──
   P.box(0.16, 0.13, 140, -24.42, 0.045, -30, "#8f8d86"); P.box(0.16, 0.13, 140, -31.08, 0.045, -30, "#8f8d86"); P.box(1.6, 0.1, 140, -23.55, 0.05, -30, "#77776f"); P.box(4.7, 0.1, 140, -33.5, 0.05, -30, "#7c7b74");
-  marks.line("chalk", -27.75, 12, -27.75, -80, 0.12, "#dcdcd2", 0.6, 4);
+  marks.line("chalk", -27.75, 12, -27.75, -80, 0.12, "#dcdcd2", 0.6);
   const lampOn = gold ? 0 : 1, wash: [string, number] | undefined = gold ? ["#8f8170", 0.24] : undefined;
   // the sun is low behind the trees: their shade lies over the ground floors, the upstairs and the roofs keep the light, a house here and there has it all
   if (gold) for (const [z, w, h] of [[8, 11, 4.4], [2.5, 9, 5.2], [-10, 9, 4.8], [-14.5, 10, 6.3], [-19, 8, 5], [-29, 10, 5.4], [-33.5, 9, 6.6], [-45.6, 12, 6], [-54, 11, 5], [-66, 16, 6]]) for (const q of [0, 1]) marks.wall("blob", -35.94 + q * 0.02, 0.1 - h * 0.42 - q * 0.3, z + q * 1.7, 0, -1, w, h, "#2b2138", 0.6);

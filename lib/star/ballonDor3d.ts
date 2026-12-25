@@ -33,6 +33,7 @@ import { makeWalkClip } from "./walkClip";
 import { SKIN_TONES, HAIR_COLOURS } from "./playerIdentity";
 import { guardRand } from "./guardOfHonour";
 import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot, type CrowdMood } from "./crowd3d";
+import { dressCloth } from "./style3d/toon/clothes";
 import { beatAt, finalistXAt, podiumHeightAt, podiumX, PODIUM, type NightPlan, type Finalist } from "./ballonDorNight";
 import type { SigningYou } from "./signing3dScene";
 
@@ -388,10 +389,13 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
       : { outline, outlineNear, castShadow: prof.shadows, who: `bdor-${f.entry.name}` });
     const kit = opts.kits[f.rank] ?? { shirt: "#e5e7eb", trim: "#111827" };
     if (mine) {
+      // the night suit you won on the Star Pass (list item O37): the painted suit's colours, then the cloth one over it
+      const suit = p.toon ? opts.you.suit : undefined;
       dressPerson3d(T, p, {
-        skin: opts.you.skin, hair: opts.you.hair, kit, number: null, badge: crestTex.get(f.rank) ?? null,
-        face: opts.you.face ?? null, faceSkin: opts.you.face?.skin, accessories: opts.you.accessories,
+        skin: opts.you.skin, hair: opts.you.hair, kit, number: null, badge: suit ? null : crestTex.get(f.rank) ?? null,
+        face: opts.you.face ?? null, faceSkin: opts.you.face?.skin, accessories: suit ? [] : opts.you.accessories, suit,
       });
+      if (suit) dressCloth(T, p, "suit", "you", { colours: { top: suit.coat, trousers: suit.trousers, shoes: suit.shoes } });
     } else {
       const k = f.rank * 7 + opts.seed;
       dressPerson3d(T, p, {

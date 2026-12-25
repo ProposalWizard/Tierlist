@@ -253,6 +253,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   root.name = "h-look";
   scene.add(root);
   /** A story match's own place instead of the stadium (storyMode/match/ground.ts); null in the real game. */
+  const born = performance.now();
   const own = o.arena === false ? null : storyGround();
   const withArena = o.arena !== false && !own;
   const [maps, crowdTex, ledTex, bgu] = await Promise.all([
@@ -333,8 +334,15 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     const an = Math.min(tier === "low" && !o.sharp ? 4 : 8, renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
     for (const t of [maps.col, maps.nrm, maps.orh, crowdTex, ledTex]) if (t && t.anisotropy < an) { t.anisotropy = an; t.needsUpdate = true; }
   }
+  // A MATCH is built in short steps: the page gets a turn between the grass, the ground, the light and the men. All of it
+  // used to run as one block, and the card or picture shown meanwhile stood still for seconds (lag, 25 Dec 2026).
+  // Only in the first 3 s: the match waits 4 s for this look (engineView H_WAIT_MS) before it opens on the plain one, and a
+  // slow phone must not get there because of these turns. The drills and test pages build as before.
+  const turn = (): Promise<unknown> | void => { if (o.play && performance.now() - born < 3000) return new Promise((r) => setTimeout(r, 0)); };
+  await turn();
   const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
   if (arena) root.add(arena.group);
+  await turn();
   if (arena && o.vivid) arena.setVivid?.(true);
   // the crowd keeps a neutral, lifted shade under the baked light (lib/star/look/bakedLight.ts)
   arena?.group.traverse((x: any) => { if (x.name === "h-crowd" && x.material) x.material.userData.bakeNeutral = true; });
@@ -493,7 +501,9 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     lut = lt;
     applyDials();
   };
+  await turn();
   await applyTod();
+  await turn();
   // the stadium's baked light (the training patch has no stadium to bake)
   if (withArena && !flat) {
     // Patched NOW, its pictures arriving in the background (lag pass 3, 9 Oct 2026): patched
@@ -641,7 +651,10 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         const blind = !!(renderer as any).__shadowCache && !shadowCacheOff();
         blindCam.layers.set(blind ? BLIND_LAYER : 0);
         blindCam.userData.shadowLayers = blind ? camera.layers.mask : undefined;
-        for (const l of [sun, ...floods]) { if (blind) l.layers.enable(BLIND_LAYER); else l.layers.disable(BLIND_LAYER); }
+        // Every light, also those that cast nothing: a draw that sees fewer lights than the picture made three
+        // work out the shader of every material again, every frame (25 Dec 2026).
+        const seen = (x: any) => { if (x.isLight) { if (blind) x.layers.enable(BLIND_LAYER); else x.layers.disable(BLIND_LAYER); } };
+        for (const g of sc.children) { seen(g); for (const x of g.children) seen(x); }
         renderer.setRenderTarget(shadowOnly);
         renderer.render(sc, blindCam);
         renderer.setRenderTarget(null);

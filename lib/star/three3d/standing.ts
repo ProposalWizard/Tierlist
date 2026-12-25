@@ -42,6 +42,13 @@ export const STANCES: Record<StanceId, Stance> = {
 export const STANDING_CLIPS = new Set(["idle", "idle_relaxed", "idle_relaxed_m", "idle_talk", "talk", "nod", "applause", "shirt_hold", "wave", "boss-idle", "boss-talk", "boss-wave"]);
 /** Clips that move his feet: hips and feet stay exactly as they are, only the knees are turned to where the feet point. */
 export const KNEES_ONLY_CLIPS = new Set(["frustrated"]);
+/**
+ * A man sat smartly (the boss at his desk, both men signing): his knees over his feet. The capture sat on a bench, knees
+ * 42 cm apart; on a bench that is a man at ease, in an office it is not. The hips and everything above stay as they are.
+ */
+export const SMART_SEAT_CLIPS = new Set(["boss-sit"]);
+/** Smartly sat: each ankle from the middle, as a share of the hips' width, and its toes out (degrees). */
+const SEAT_FOOT = { x: 0.66, yaw: 12 };
 /** Where the feet stand, metres in front of the person's own spot (the capture stood them 14 cm behind it). */
 const FEET_Z = -0.08;
 /** The trunk may lean this much more than the body's own rest (degrees). */
@@ -71,12 +78,13 @@ export type RestPose = Map<THREE.Bone, [THREE.Vector3, THREE.Quaternion]>;
  * Stand one clip (a person's own copy, its hips' position still in the clip file's size). `k`: that position's scale on
  * this body. `key`: the body file (stride.ts strideKey). Works in the person's own unscaled frame from the rest pose.
  */
-export function standClip(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, key: string, stance: StanceId): boolean {
+export function standClip(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, key: string, stance: StanceId, smart = false): boolean {
+  const seat = SMART_SEAT_CLIPS.has(clip.name) || (smart && clip.name === "sitidle");
   const kneesOnly = KNEES_ONLY_CLIPS.has(clip.name);
-  if (!(kneesOnly || STANDING_CLIPS.has(clip.name)) || !standingOn()) return false;
-  const ck = `${key}|${clip.name}|${clip.duration.toFixed(4)}|${kneesOnly ? "" : stance}`;
+  if (!(seat || kneesOnly || STANDING_CLIPS.has(clip.name)) || !standingOn()) return false;
+  const ck = `${key}|${clip.name}|${clip.duration.toFixed(4)}|${seat ? "seat" : kneesOnly ? "" : stance}`;
   let made = CACHE.get(ck);
-  if (made === undefined) { made = solve(T, inner, bones, rest, clip, k, STANCES[stance], kneesOnly); CACHE.set(ck, made); }
+  if (made === undefined) { made = solve(T, inner, bones, rest, clip, k, STANCES[stance], seat ? "seat" : kneesOnly ? "knees" : "stand"); CACHE.set(ck, made); }
   if (!made) return false;
   const names = new Set(made.map((t) => t.name));
   clip.tracks = clip.tracks.filter((t) => !names.has(t.name));
@@ -84,7 +92,7 @@ export function standClip(T: Three, inner: THREE.Object3D, bones: Record<string,
   return true;
 }
 
-function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, S: Stance, kneesOnly: boolean): Made[] | null {
+function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, S: Stance, how: "stand" | "knees" | "seat"): Made[] | null {
   const SP = ["Spine02", "Spine01", "Spine", "neck"]; // (the rig runs Hips, Spine02, Spine01, Spine, neck)
   const need = ["Hips", ...SP, "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"];
   if (need.some((n) => !bones[n] || !rest.get(bones[n]))) return null;
@@ -132,14 +140,34 @@ function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone
     const along = (L.l1 * L.l1 - L.l2 * L.l2 + d * d) / (2 * d);
     const K = H.clone().addScaledVector(n, along).addScaledVector(pole, Math.sqrt(Math.max(0, L.l1 * L.l1 - along * along)));
     const td = K.clone().sub(H).normalize(), sd = A.clone().sub(K).normalize();
-    const qT = basis(td, front).multiply(basis(L.K.clone().sub(L.H).normalize(), L.fw).invert()).multiply(L.qT);
-    const qK = basis(sd, front).multiply(basis(L.A.clone().sub(L.K).normalize(), L.fw).invert()).multiply(L.qK);
+    const qT = basis(td, pole).multiply(basis(L.K.clone().sub(L.H).normalize(), L.fw).invert()).multiply(L.qT);
+    const qK = basis(sd, pole).multiply(basis(L.A.clone().sub(L.K).normalize(), L.fw).invert()).multiply(L.qK);
     write(L.t, i, qHips.clone().invert().multiply(qT));
     write(L.s, i, qT.clone().invert().multiply(qK));
     write(L.f, i, qK.clone().invert().multiply(qF));
   };
 
-  if (kneesOnly) {
+  if (how === "seat") {
+    // the feet still, where they are on average, brought in under the knees (measured at the clip's upright part, which every scene holds)
+    const mid = Math.round(N * 0.45), V0 = V(), at = LEGS.map(() => V()), F = LEGS.map(() => [] as THREE.Quaternion[]), Hs: [THREE.Vector3, THREE.Quaternion][] = [];
+    for (let i = 0; i <= N; i++) {
+      const t = times[i], h = hipsAt(t), q = qA.clone().multiply(local("Hips", t));
+      Hs.push([h, q]); if (i === mid) V0.copy(h);
+      LEGS.forEach((L, s) => { const H = step(h, q, L.t), qT = q.clone().multiply(local(L.t, t)), K = step(H, qT, L.s), qK = qT.multiply(local(L.s, t)); if (i === mid) at[s].copy(step(K, qK, L.f)); F[s].push(qK.multiply(local(L.f, t))); });
+    }
+    const z = (at[0].z + at[1].z) / 2, y = Math.min(at[0].y, at[1].y);
+    const feet = LEGS.map((L, s) => {
+      const q0 = F[s][mid], f = step(V(), q0, L.toe);
+      return { A: V().set(V0.x + L.sg * SEAT_FOOT.x * hipW, y, z + (s ? 0.01 : -0.01)), q: turn(0, 1, 0, L.sg * SEAT_FOOT.yaw - Math.atan2(f.x, f.z) / d2r).multiply(q0) };
+    });
+    for (let i = 0; i <= N; i++) LEGS.forEach((L, s) => {
+      const [h, q] = Hs[i], H = step(h, q, L.t), A = feet[s].A;
+      // the knee straight up from its foot: the plane through the hip, the ankle and the upright
+      const up = V().set(0, 1, 0), n = A.clone().sub(H).normalize();
+      up.addScaledVector(n, -up.y).normalize();
+      leg(i, L, H, A, up, q, feet[s].q);
+    });
+  } else if (how === "knees") {
     for (let i = 0; i <= N; i++) {
       const t = times[i], h = hipsAt(t), q = qA.clone().multiply(local("Hips", t));
       for (const L of LEGS) {

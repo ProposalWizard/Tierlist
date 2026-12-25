@@ -1,5 +1,6 @@
 import type { CareerState, OwnedItem } from "./types";
 import type { CareerDivision } from "./calendar";
+import { afterBuying, isPassGift } from "./shopDefaults";
 
 /**
  * FAME — HOW MANY PEOPLE KNOW YOUR NAME. 0-100, SIX LEVELS.
@@ -67,6 +68,7 @@ const ITEM_LIFE_BY_ID: Record<string, number | null> = {
 };
 
 export function itemLifeSeasons(item: Pick<OwnedItem, "id" | "category" | "baseId">): number | null {
+  if (isPassGift(item)) return null; // a Star Pass prize is yours for good
   const id = item.baseId ?? item.id;
   if (id in ITEM_LIFE_BY_ID) return ITEM_LIFE_BY_ID[id];
   if (item.category === "property") return null;
@@ -107,9 +109,8 @@ export function ownedFame(items: OwnedItem[] | undefined): number {
  *  have). */
 export function fameGainFromBuying(items: OwnedItem[] | undefined, item: OwnedItem): number {
   const before = ownedFame(items);
-  // Buying a level replaces any other level of the same item you own.
-  const base = item.baseId ?? item.id;
-  const after = ownedFame([...(items ?? []).filter(i => (i.baseId ?? i.id) !== base), { ...item, seasonsLeft: undefined }]);
+  // Buying one replaces any other of the same item you bought (a Star Pass prize stays).
+  const after = ownedFame(afterBuying(items, { ...item, seasonsLeft: undefined }));
   return Math.max(0, after - before);
 }
 

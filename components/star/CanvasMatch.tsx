@@ -172,7 +172,7 @@ import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
 import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
-import { AIR } from "@/lib/star/style3d/gameCam";
+import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
 import DribbleStick from "./DribbleStick";
@@ -244,6 +244,7 @@ import {
   playZoom, playZoomOf, playZoomProbe, figureDivFor,
 } from "@/lib/star/matchView";
 import { drawMatchFigure, SPRITE_HEIGHT_K } from "@/lib/star/matchFigure";
+import { unseenPaint } from "@/lib/star/unseenPaint";
 import {
   animFromAction, outfieldAnimFrame, keeperAnimFrame, keeperLeanWithAnim, STRIKE_S, HEADER_S,
   type ActorAnim, type OutfieldAnimFrame,
@@ -3776,8 +3777,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const render = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const real2d = canvas.getContext("2d");
+    if (!real2d) return;
+    // The 3D match covers this picture: everything below is worked out as always, only the paint is skipped (unseenPaint.ts).
+    const ctx = frameObsRef.current?.hide2D ? unseenPaint(real2d) : real2d;
     const W = canvas.width, H = canvas.height;
     const sc = scenarioRef.current;
     const vp = viewportRef.current;
@@ -7408,6 +7411,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     L.t = L.live ? Math.max(L.t, L.live.handT) : L.lead.durS;
     stepLeadIn(0);
   };
+
+  // Back from the 3D match to this picture: painted before it is shown, also while the match is held (Settings open).
+  const unseen2dRef = useRef(false);
+  useIsoLayoutEffect(() => {
+    const was = unseen2dRef.current;
+    unseen2dRef.current = !!frameObs?.hide2D;
+    if (was && !frameObs?.hide2D && phaseRef.current !== "feed") render();
+  }, [frameObs?.hide2D, render]);
 
   // --- Main animation loop ---
   useEffect(() => {

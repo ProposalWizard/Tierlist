@@ -214,7 +214,7 @@ export type PoseHold =
   | "shrug" | "open-hands" | "palm-out" | "neck-rub" | "chin-rub" | "jab" | "laugh" | "sigh" | "one-finger" | "hand-on-heart"
   | "head-shake" | "talk-head" | "weight-left" | "weight-right" | "step-back" | "step-in"
   // how a man stands with a feeling, under whatever else he does (lib/star/life/talkFace.ts BEARING)
-  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "uneven-left" | "uneven-right" | "fold-arms";
+  | "bear-open" | "bear-low" | "bear-hard" | "bear-shy" | "tip-left" | "tip-right" | "uneven-left" | "uneven-right" | "fold-arms" | "hands-behind";
 
 /** The camera's framing presets (presets/camera.ts turns these into a lens and a place). */
 export type ShotPreset =
@@ -606,6 +606,10 @@ export interface CutsceneActor {
   reach(hand: "L" | "R", wrist: THREE.Vector3, along: THREE.Vector3 | null, palm: THREE.Vector3 | null, weight: number, pole?: THREE.Vector3, lag?: ReachLag): void;
   /** B5c: turn any arm that went inside his own body (torso, legs, head) back out about the shoulder. Optional. */
   clearArms?(weight: number, skip?: { L?: boolean; R?: boolean }): void;
+  /** He wears a coat or the like over his clothes. */
+  readonly coat?: boolean;
+  /** Where his own trunk is met coming at `p` from in front (metres from `p` along `out`), as he sits or stands now. */
+  trunkFront?(p: THREE.Vector3, out: THREE.Vector3): number | undefined;
   /** Leg IK: the ankle to `ankle`, the knee bending towards `pole`. */
   reachFoot(foot: "L" | "R", ankle: THREE.Vector3, weight: number, pole?: THREE.Vector3): void;
   /** Finger shape (a name, or the people layer's own numbers). */
