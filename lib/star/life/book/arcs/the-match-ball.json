@@ -114,7 +114,7 @@
        "replies": [
         {
          "id": "that",
-         "label": "\"That one. I got three.\"",
+         "label": "\"Yeah, that one. I got three.\"",
          "tone": "confident",
          "goto": "r3"
         },
@@ -129,7 +129,7 @@
       "r3": {
        "who": "referee",
        "say": [
-        "\"Did you?\" he says. \"Three?\" He has a think. \"I had a very good game as well. I've got one from every game I've done. Four hundred and twelve. They're in the shed.\""
+        "\"Did you?\" he says. \"Three?\" He has a think. \"Well, I had a very good game as well. I've got one from every game I've done. Four hundred and twelve. They're in the shed.\""
        ],
        "replies": [
         {
@@ -288,7 +288,7 @@
         },
         {
          "id": "take",
-         "label": "Put some in her car when he turns round.",
+         "label": "Put some in her car.",
          "tone": "reckless",
          "end": "took"
         }
@@ -314,7 +314,7 @@
         },
         {
          "id": "go",
-         "label": "\"I'd better get off.\"",
+         "label": "\"Right. I'd better get off.\"",
          "tone": "calm",
          "end": "left"
         }
@@ -351,7 +351,7 @@
       ],
       "took": [
        {
-        "text": "You get eleven of them in the boot. She drives off with it still open. She's giving them to the infants, she says. He counts them on Sundays.",
+        "text": "You get seven of them in the boot. She drives off with it still open. She's giving them to the infants, she says. He counts them on Sundays.",
         "effects": {
          "fans": 2
         },
@@ -426,7 +426,7 @@
     },
     "setup": [
      "{referee.short}'s got your game today. He's stood in the tunnel, and he looks like he's not slept.",
-     "{if arc.deep=='took'}\"I'm eleven short,\" he says. He has a good look at you.{/if}{if arc.deep=='stay'}\"My wife says you can come again,\" he says. \"She says bring a van.\"{/if}"
+     "{if arc.deep=='took'}\"I'm seven short,\" he says. He has a good look at you.{/if}{if arc.deep=='stay'}\"My wife says you can come again,\" he says. \"She says bring a van.\"{/if}"
     ],
     "choices": [],
     "callbacks": [],

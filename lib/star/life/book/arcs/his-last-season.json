@@ -158,7 +158,7 @@
       "v1": {
        "who": "vet",
        "say": [
-        "\"D'you want this? It's a good one. I've had it nine years.\""
+        "\"D'you want this? It's a good one. I've had it years.\""
        ],
        "replies": [
         {
@@ -752,7 +752,7 @@
     },
     "setup": [
      "The season's done and they're digging the pitch up in the morning. The lights are going off one stand at a time. {vet.short}'s still out there in his socks, with his two kids and a ball.",
-     "\"I never took one here,\" he says. \"A pen. All that time. Nobody ever let me.\" He's stood on the spot. You're in your good shoes."
+     "\"I never took one here,\" he says. \"A pen. All that time. Nobody ever let me.\" He's stood on the spot. You're in your going-out shoes."
     ],
     "choices": [
      {
@@ -789,7 +789,7 @@
        },
        {
         "chance": 0.75,
-        "text": "Top corner. You're flat on your back in your good shoes. He's just stood there, looking at it. \"Did that go in?\" he says.",
+        "text": "Top corner. You're flat on your back in your going-out shoes. He's just stood there, looking at it. \"Did that go in?\" he says.",
         "effects": {
          "fans": 1,
          "team": 2

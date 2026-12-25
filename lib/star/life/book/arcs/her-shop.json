@@ -393,7 +393,7 @@
       ],
       "stay": [
        {
-        "text": "You sit at her counter and you sign things. You've got to book a nail to get one. That's her rule, she's only just made it up. She gets eleven bookings. You get to the ground at ten past eleven, and the meeting was at eleven.",
+        "text": "You sit at her counter and you sign things. You've got to book a nail to get one. That's her rule, she's only just made it up. She gets nineteen bookings. You get to the ground at ten past eleven, and the meeting was at eleven.",
         "effects": {
          "boss": -5
         },
@@ -556,7 +556,7 @@
         },
         {
          "id": "new",
-         "label": "\"I'll buy you another one.\"",
+         "label": "\"Get a new one. I'm paying.\"",
          "tone": "kind",
          "end": "new",
          "cost": {
@@ -584,7 +584,7 @@
       ],
       "new": [
        {
-        "text": "She picks it herself. It's only got her name on, and it's tiny. You have to cross the road to read it. She's crossed the road about nine times.",
+        "text": "She picks it herself. It's only got her name on, and it's tiny. You have to cross the road to read it. She keeps crossing the road.",
         "npc": [
          {
           "slot": "sister",

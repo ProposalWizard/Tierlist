@@ -305,7 +305,7 @@
         },
         {
          "id": "more",
-         "label": "\"All right. I'll ring more.\"",
+         "label": "\"All right. I should ring more.\"",
          "tone": "kind",
          "end": "ring"
         }
@@ -428,7 +428,7 @@
         },
         {
          "id": "ring",
-         "label": "\"I'll ring him. He can ask them.\"",
+         "label": "\"Shall I ring him? He can ask them.\"",
          "tone": "kind",
          "end": "ring"
         },
@@ -448,7 +448,7 @@
        "replies": [
         {
          "id": "ring2",
-         "label": "\"I'll ring him. He can ask them.\"",
+         "label": "\"Shall I ring him? He can ask them.\"",
          "tone": "kind",
          "end": "ring"
         },

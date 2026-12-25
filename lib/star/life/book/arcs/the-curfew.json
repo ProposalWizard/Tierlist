@@ -308,7 +308,7 @@
         },
         {
          "id": "half",
-         "label": "\"I'll go halves on the fine.\"",
+         "label": "\"Let me go halves on it.\"",
          "tone": "kind",
          "end": "half",
          "cost": {
@@ -317,7 +317,7 @@
         },
         {
          "id": "rules",
-         "label": "\"You were out of a window.\"",
+         "label": "\"Mate, you were out of a window.\"",
          "tone": "honest",
          "end": "rules"
         }
@@ -367,7 +367,7 @@
       ],
       "mums": [
        {
-        "text": "\"She'd tell the bus driver,\" he says, about his mum. He takes it home again. He puts a sheet over it.",
+        "text": "\"Nah, she'd tell the bus driver,\" he says, about his mum. He takes it home again. He puts a sheet over it.",
         "npc": [
          {
           "slot": "roomie",

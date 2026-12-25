@@ -237,7 +237,7 @@
       "c-stop": {
        "who": "kitman",
        "say": [
-        "\"Rubbing, is it?\" he says. \"It always rubbed him.\""
+        "\"Oh, is it rubbing?\" he says. \"It always rubbed him.\""
        ],
        "replies": [
         {
@@ -301,7 +301,7 @@
       ],
       "no": [
        {
-        "text": "\"Suit yourself,\" he says. He gets back up the steps with it. It takes him a while, with a boot in his hand.",
+        "text": "\"Please yourself,\" he says. He gets back up the steps with it. It takes him a while, with a boot in his hand.",
         "npc": [
          {
           "slot": "kitman",

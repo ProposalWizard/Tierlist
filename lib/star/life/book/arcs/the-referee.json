@@ -109,7 +109,7 @@
       "t1": {
        "who": "referee",
        "say": [
-        "\"Pardon?\" {referee.short}'s right behind you. There's a small woman stood next to him, in a good coat and a visitor's pass. \"Say that again,\" he says. \"Only this is my mum.\""
+        "\"Pardon?\" {referee.short}'s right behind you. There's a small woman stood next to him, with a big handbag and a visitor's pass. \"Say that again,\" he says. \"Only this is my mum.\""
        ],
        "replies": [
         {
@@ -161,7 +161,7 @@
       "t3": {
        "who": "referee",
        "say": [
-        "\"He didn't,\" says his mum. \"He said cheat.\" {referee.short}'s looking at the floor. \"Which one was it, then?\" he says. \"Which decision?\""
+        "\"He didn't,\" says his mum. \"He said cheat.\" {referee.short} shuts his eyes. \"Which one was it, then?\" he says. \"Which decision?\""
        ],
        "replies": [
         {
@@ -360,7 +360,7 @@
      "ends": {
       "go": [
        {
-        "text": "He opens the door in his slippers. He goes to shut it. \"Let him in,\" she says. She's got the game recorded, and you watch it with your plates on your knees. She keeps stopping it. \"That's not a foul,\" she says. \"No, Mum,\" he says.",
+        "text": "He opens the door in his mum's apron. He goes to shut it. \"Let him in,\" she says. She's got the game recorded, and you watch it with your plates on your knees. She keeps stopping it. \"That's not a foul,\" she says. \"No, Mum,\" he says.",
         "effects": {
          "energy": -2
         },
@@ -393,7 +393,7 @@
       ],
       "letter": [
        {
-        "text": "You get one back by the Friday. \"He says you were right about the second half. He won't tell you that himself.\" There's a recipe in with it. It's for gammon.",
+        "text": "You get one back in two days. \"He says you were right about the second half. He won't tell you that himself.\" There's a recipe in with it. It's for gammon.",
         "npc": [
          {
           "slot": "referee",
@@ -510,7 +510,7 @@
       "outcomes": [
        {
         "if": "arc.said=='sorry' || arc.said=='half'",
-        "text": "She waves back with her whole arm. He's gone red. \"Pull your socks up,\" he says.",
+        "text": "She waves back with her whole arm. \"Pull your socks up,\" he says.",
         "npc": [
          {
           "slot": "referee",
@@ -607,7 +607,7 @@
        "who": "referee",
        "say": [
         "\"Pardon?\" says {referee.short}. The lad's gone white.",
-        "{if arc.deep=='go'}\"Hello, love,\" his mum says to you.{/if}{if arc.deep=='letter'}\"Did you try it?\" his mum says to you. She means the gammon.{/if}{if arc.deep=='bin'}\"I wrote to him twice,\" his mum tells the wall.{/if}"
+        "{if arc.deep=='go'}\"Hello, love,\" his mum says to you.{/if}{if arc.deep=='letter'}\"Did you try it?\" his mum says to you. She means the gammon.{/if}{if arc.deep=='bin'}\"I wrote to him twice,\" his mum tells the lad.{/if}"
        ],
        "replies": [
         {

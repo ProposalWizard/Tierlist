@@ -754,7 +754,7 @@
      ]
     },
     "setup": [
-     "The last day. You're {season.position}. {kitman.short} is at the tunnel door with the spare shirts over his arm. He's got his good shoes on.",
+     "The last day. You're {season.position}. {kitman.short} is at the tunnel door with the spare shirts over his arm. He's polished his shoes.",
      "{if inDropZone}{season.gapSafety} off safety, and ninety minutes.{/if}{if clearOfDrop>=1 && clearOfDrop<=3}{season.clearOfDrop} clear. It could still go.{/if}"
     ],
     "choices": [
@@ -776,7 +776,7 @@
      },
      {
       "id": "hug",
-      "label": "Get him in a hug, in front of everyone.",
+      "label": "Hug him, in front of everyone.",
       "tone": "kind",
       "outcomes": [
        {

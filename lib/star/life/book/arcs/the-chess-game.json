@@ -42,7 +42,7 @@
   {
    "id": "by-post",
    "title": "By post",
-   "text": "Forty-one postcards, in a box that had boots in it. You can't tell who was winning. You can tell which ones the dog's had."
+   "text": "Forty-odd postcards, in a box that had boots in it. You can't tell who was winning. You can tell which ones the dog's had."
   },
   {
    "id": "the-tin",
@@ -234,7 +234,7 @@
       ],
       "lost": [
        {
-        "text": "It takes him nine minutes. He writes it all down on the back of a team sheet and gives it to you. There's a little cross by every bad move. There's a lot of crosses.",
+        "text": "It takes him six minutes. He writes it all down on the back of a team sheet and gives it to you. There's a little cross by every bad move. There's a lot of crosses.",
         "npc": [
          {
           "slot": "host",
@@ -358,7 +358,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You've got a draughts board, eleven bottle tops and a salt pot. The salt's the king. You're there till midnight, and then you knock it with your elbow and have to start again.",
+        "text": "You've got a draughts board, a load of bottle tops and a salt pot. The salt's the king. You're there till midnight, and then you knock it with your elbow and have to start again.",
         "effects": {
          "energy": -3
         },
@@ -448,7 +448,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "He's doing the wheels separately. You're late in, and the gaffer's stood there with his watch. The woman behind the glass had asked if it was urgent. You'd had a look at it. \"It's a horse,\" you said.",
+        "text": "He's doing the wheels separately. You get there in the end. \"Is it urgent?\" says the woman behind the glass. You have a look at it. \"It's a horse,\" you say. You're late in, and you're on cones all week.",
         "effects": {
          "boss": -2
         },
@@ -653,7 +653,7 @@
       ],
       "outcomes": [
        {
-        "text": "You put \"SORRY. KNIGHT TO F3.\" It takes nine days to come back. \"TOO LATE. I WON ON SUNDAY. YOU PLAYED WELL.\"",
+        "text": "You put \"SORRY. KNIGHT TO F3.\" It takes eight days to come back. \"TOO LATE. I WON ON SUNDAY. YOU PLAYED WELL.\"",
         "npc": [
          {
           "slot": "host",

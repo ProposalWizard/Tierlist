@@ -396,7 +396,7 @@
       "s2": {
        "who": "manager",
        "say": [
-        "\"What karts?\" he says. He does his coat up. He's got it on the wrong button."
+        "\"What karts?\" he says. He puts the pen in his top pocket. He's not put the lid on."
        ],
        "replies": [
         {
@@ -423,7 +423,7 @@
      "ends": {
       "left": [
        {
-        "text": "\"It WAS,\" he says. \"I said that. I said it at the time.\" He gets the lid off his pen. You're back in the eleven. {mate.short}'s behind you. He heard all of it.",
+        "text": "\"It WAS,\" he says. \"I said that. I said it at the time.\" He gets the pen back out. There's ink all down his pocket. You're back in the team. {mate.short}'s behind you. He heard all of it.",
         "effects": {
          "team": -2
         },

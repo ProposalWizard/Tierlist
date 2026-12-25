@@ -337,7 +337,7 @@
         },
         {
          "id": "sorry",
-         "label": "\"You're probably fine.\"",
+         "label": "\"Mate, you're probably fine.\"",
          "tone": "calm",
          "end": "sorry"
         }
@@ -650,7 +650,7 @@
        "replies": [
         {
          "id": "page",
-         "label": "\"I'll do it.\"",
+         "label": "\"Give it here.\"",
          "tone": "honest",
          "end": "page",
          "requires": [
@@ -668,7 +668,7 @@
         },
         {
          "id": "tell",
-         "label": "\"It wasn't coffee.\"",
+         "label": "\"It wasn't coffee. Sorry.\"",
          "tone": "honest",
          "end": "late",
          "requires": [

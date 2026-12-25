@@ -164,7 +164,7 @@
       ],
       "mine": [
        {
-        "text": "\"Right. No, right. Fair enough.\" He's told nine people by the time you've found your socks.",
+        "text": "\"Right. No, right. Fair enough.\" He's told half the showers by the time you've found your socks.",
         "effects": {
          "team": -2
         },
@@ -243,7 +243,7 @@
      ]
     },
     "setup": [
-     "{coach.short}'s in goal on pitch one in his good glasses. The whole squad's sat on the bank with crisps. {striker.short}'s got his boots off already.",
+     "{coach.short}'s in goal on pitch one in his reading glasses. The whole squad's sat on the bank with crisps. {striker.short}'s got his boots off already.",
      "{if arc.path=='fine'}He's telling people you said he could have them.{/if}{if arc.path=='mine'}Somebody's running a book on it.{/if}"
     ],
     "talk": {
@@ -252,7 +252,7 @@
       "c1": {
        "who": "coach",
        "say": [
-        "\"Ten each. He's been. He got five.\" There's a shout off the bank that it was windy. It isn't windy. \"Most gets them, and I don't want to hear about it again.\""
+        "\"Ten each. He's been. He got five.\" There's a shout off the bank that it was windy. The corner flag's not moving. \"Most gets them, and I don't want to hear about it again.\""
        ],
        "replies": [
         {
@@ -505,7 +505,7 @@
       ],
       "gave": [
        {
-        "text": "There's a groan off the bank. Somebody had a tenner on you. {striker.short} says ta. He says it twice.",
+        "text": "There's a groan off the bank. Somebody had a tenner on you. \"Ta,\" says {striker.short}. He's already got the ball.",
         "effects": {
          "team": -1
         },
@@ -596,7 +596,7 @@
        "who": "striker",
        "say": [
         "\"She's got an electric one now. She said I could have it.\" Bang. It goes nowhere near the dent. \"You can hear it from the main road, somebody said.\"",
-        "{if arc.shootout==2}\"I'm not after them back. I'm just keeping my hand in.\"{/if}{if arc.shootout==1}\"Whose go is it? Is it me? I think it's me.\"{/if}{if arc.shootout==0}\"That's eleven I've missed. Don't tell anyone it's eleven.\"{/if}"
+        "{if arc.shootout==2}\"I'm not after them back. I'm just keeping my hand in.\"{/if}{if arc.shootout==1}\"Whose go is it? Is it me? I think it's me.\"{/if}{if arc.shootout==0}\"That's seventeen I've missed. Don't tell anyone it's seventeen.\"{/if}"
        ],
        "replies": [
         {
@@ -646,7 +646,7 @@
         },
         {
          "id": "eleven",
-         "label": "\"Eleven? I'll have them, then.\"",
+         "label": "\"Seventeen? I'll have them, then.\"",
          "tone": "brave",
          "end": "swap",
          "requires": [
@@ -755,7 +755,7 @@
       ],
       "swap": [
        {
-        "text": "\"I said don't tell anyone.\" He picks the ball up and puts it under his arm. \"Turns,\" he says. \"And you never heard eleven.\"",
+        "text": "\"I said don't tell anyone.\" He picks the ball up and puts it under his arm. \"Turns,\" he says. \"And you never heard seventeen.\"",
         "npc": [
          {
           "slot": "striker",

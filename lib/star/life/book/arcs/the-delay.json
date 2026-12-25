@@ -100,7 +100,7 @@
         },
         {
          "id": "air",
-         "label": "\"I'm going to stretch my legs.\"",
+         "label": "\"I'm just stretching my legs.\"",
          "tone": "calm",
          "goto": "g4"
         }

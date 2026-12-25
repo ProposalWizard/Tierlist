@@ -195,9 +195,9 @@
       "t2": {
        "who": "legend",
        "say": [
-        "{if arc.took=='red'}\"They all take the red,\" he tells the door.{/if}{if arc.took=='lemon'}\"Oh, you took the lemon. Nobody takes the lemon.\" He moves the others up to fill the gap.{/if}",
+        "{if arc.took=='red'}\"They all take the red,\" he says.{/if}{if arc.took=='lemon'}\"Oh, you took the lemon. Nobody takes the lemon.\" He moves the others up to fill the gap.{/if}",
         "{if arc.took=='any'}\"That's blackcurrant. That's bad luck, that.\"{/if}",
-        "\"Now, don't eat it. When you score, you give it to the kit man. He loves them. He's had one off everybody who's ever scored for us.\""
+        "\"Right. Don't eat it. When you score, you give it to the kit man. He loves them. He's had one off everybody who's ever scored for us.\""
        ],
        "replies": [
         {
@@ -482,7 +482,7 @@
       ],
       "drawer": [
        {
-        "text": "He has a look at the door first. It's full to the top. It's every sweet he's ever been given, and they've all turned into the one sweet. \"I can't stand them,\" he says. \"I said I liked the first one. I was being polite.\"",
+        "text": "He has a look at the door first. It's full to the top. It's every sweet he's ever been given, and they've all turned into the one sweet. \"Look, I can't stand them,\" he says. \"I said I liked the first one. I was being polite.\"",
         "npc": [
          {
           "slot": "kitman",
@@ -534,7 +534,7 @@
       ],
       "forget": [
        {
-        "text": "You're singing in the bath when he turns the big light off. He's left you a towel. He's left the drawer open and all, just in case.",
+        "text": "You're singing in the bath when he turns the big light off. He's left you a towel. He's left the drawer open and all.",
         "effects": {
          "team": 2
         },
@@ -603,7 +603,7 @@
       "e1": {
        "who": "legend",
        "say": [
-        "\"The shop's shut. I went in for some more and it's a nail bar. They were very nice about it.\"",
+        "\"Well, the shop's shut. I went in for some more and it's a nail bar. They were very nice about it.\"",
         "{if mem(legend,'gave-the-kitman-his-sweet')}\"He's still got yours, you know. He says he's saving it.\"{/if}{if mem(legend,'forgot-the-sweet')}\"He never got yours, did he? He's not said anything.\"{/if}",
         "\"The man who made them's gone to live by the sea. So that's your lot.\""
        ],
@@ -647,7 +647,7 @@
      "ends": {
       "find": [
        {
-        "text": "It's three hours each way. He's eighty-one, he lives over a chip shop, and he's still got the moulds. He won't take any money. He won't stop talking either. You get home at midnight with nine tins. There's icing sugar in your gearstick.",
+        "text": "It's three hours each way. He's eighty-one, he lives over a chip shop, and he's still got the moulds. He won't take any money. He won't stop talking either. You get home at midnight with a dozen tins. There's icing sugar in your gearstick.",
         "effects": {
          "reputation": 3
         },
@@ -690,7 +690,7 @@
       ],
       "drawer": [
        {
-        "text": "The three of you look in the drawer. The kit man's gone red. \"I know you don't like them,\" says {legend.short}. \"You went green.\" He's getting them out with the handle of a spoon. \"It gets somebody in to see you, that's all.\"",
+        "text": "The three of you look in the drawer. There's nowhere for the kit man to look. \"I know you don't like them,\" says {legend.short}. \"You went green.\" He's getting them out with a spoon handle. \"It gets somebody in to see you, that's all.\"",
         "effects": {
          "team": 3
         },
@@ -728,7 +728,7 @@
       ],
       "last": [
        {
-        "text": "\"There's only the three,\" he says. He thinks about it. He gives you one of them. \"Two, then.\" You don't know where to put it. It goes back in your wash bag.",
+        "text": "\"There's only the three,\" he says. He counts them. He gives you one. \"Two, then.\" You don't know where to put it. It goes back in your wash bag.",
         "npc": [
          {
           "slot": "legend",
@@ -749,7 +749,7 @@
       ],
       "let": [
        {
-        "text": "\"Mints,\" he says. He puts the lid on. He's got mints in it by the Friday. He gives one to the goalkeeper, and the goalkeeper has to go and sit down.",
+        "text": "\"Mints,\" he says. He puts the lid on. He's got mints in it by the Friday. He gives one to the new lad, and the new lad has to go and sit down.",
         "npc": [
          {
           "slot": "legend",

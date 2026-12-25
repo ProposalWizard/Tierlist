@@ -50,7 +50,7 @@
   {
    "id": "the-class",
    "title": "Wednesdays, four o'clock",
-   "text": "{if arc.class==2}There's eleven of them now. He's had to put chairs away.{/if}{if !arc.class==2}There's five of them now. The girl's mum's stopped working Wednesdays, so she's got to want to come.{/if}"
+   "text": "{if arc.class==2}There's twelve of them now. He's had to put chairs away.{/if}{if !arc.class==2}There's five of them now. The girl's mum's stopped working Wednesdays, so she's got to want to come.{/if}"
   },
   {
    "id": "two-left-feet",
@@ -146,7 +146,7 @@
       "d1": {
        "who": "legend",
        "say": [
-        "\"Come on, come on, come on!\" {legend.short}'s {legend.age} and he's on the floor already. \"Everybody who scores! I don't make the rules!\" He does make the rules.",
+        "\"Come on, come on, come on!\" {legend.short}'s {legend.age} and he's on the floor already. \"Everybody who scores! I don't make the rules!\" Everybody tells him he does.",
         "{if book('conducted-the-crowd')}\"I heard about you and that crowd. Conduct this!\"{/if}"
        ],
        "replies": [
@@ -317,7 +317,7 @@
      ]
     },
     "setup": [
-     "Wednesday, five to four. You're outside the community centre, with a signed ball in the car just in case."
+     "Wednesday, five to four. You're outside the community centre, with a signed ball in the car."
     ],
     "choices": [],
     "callbacks": [],
@@ -407,7 +407,7 @@
       ],
       "where": [
        {
-        "text": "\"Half-term,\" he says. It isn't half-term. You do the hour, and you're rubbish. When he thinks you're not looking he puts some of the chairs away.",
+        "text": "\"Half-term,\" he says. The biggest one's got her school jumper on. You do the hour, and you're rubbish. When he thinks you're not looking he puts some of the chairs away.",
         "effects": {
          "energy": -3
         },
@@ -641,7 +641,7 @@
      ]
     },
     "setup": [
-     "They've pushed the tables back. It's not for you. {legend.short}'s brought his class in, and they're stood by the chips in their coats. There's {if arc.class==2}eleven of them now.{/if}{if !arc.class==2}four of them.{/if}"
+     "They've pushed the tables back. It's not for you. {legend.short}'s brought his class in, and they're stood by the chips in their coats. There's {if arc.class==2}twelve of them now.{/if}{if !arc.class==2}four of them.{/if}"
     ],
     "choices": [],
     "callbacks": [],

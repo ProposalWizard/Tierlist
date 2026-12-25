@@ -343,7 +343,7 @@
         },
         {
          "id": "back",
-         "label": "\"I'll get it back for you.\"",
+         "label": "\"Right. Where is he?\"",
          "tone": "kind",
          "end": "back"
         }
@@ -357,7 +357,7 @@
        "replies": [
         {
          "id": "back2",
-         "label": "\"I'll get it back for you.\"",
+         "label": "\"Right. Where is he?\"",
          "tone": "kind",
          "end": "back"
         },
@@ -383,7 +383,7 @@
         },
         {
          "id": "back3",
-         "label": "\"Right. I'll go and find him.\"",
+         "label": "\"Where is he now, this man?\"",
          "tone": "kind",
          "end": "back"
         }

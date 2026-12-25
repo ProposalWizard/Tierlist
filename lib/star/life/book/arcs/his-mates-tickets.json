@@ -247,7 +247,7 @@
         },
         {
          "id": "name",
-         "label": "\"I'll give them his name, then.\"",
+         "label": "\"Right. They're getting his name.\"",
          "tone": "cold",
          "end": "gaz"
         }
@@ -261,7 +261,7 @@
        "replies": [
         {
          "id": "pay2",
-         "label": "\"I'll pay for it. This once.\"",
+         "label": "\"Fine, I'm paying. This once.\"",
          "tone": "kind",
          "end": "pay",
          "cost": {
@@ -284,7 +284,7 @@
        "replies": [
         {
          "id": "pay3",
-         "label": "\"I'll pay for the head.\"",
+         "label": "\"Fine. I'm paying for the head.\"",
          "tone": "kind",
          "end": "pay",
          "cost": {
@@ -603,7 +603,7 @@
         },
         {
          "id": "one2",
-         "label": "\"I'm giving Gaz a ticket. You're not getting one.\"",
+         "label": "\"Gaz gets a ticket. You don't.\"",
          "tone": "cold",
          "end": "gaz"
         }
@@ -637,7 +637,7 @@
        "replies": [
         {
          "id": "one4",
-         "label": "\"I'll ring Gaz myself.\"",
+         "label": "\"Give me Gaz's number.\"",
          "tone": "calm",
          "end": "gaz"
         },

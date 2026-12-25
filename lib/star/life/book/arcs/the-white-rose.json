@@ -142,7 +142,7 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name}. Eleven years in the midfield, here. The captain who visits, he gets a rose from us. It goes on the old bench in your dressing room.\""
+        "\"{host.name}. Twelve years in the midfield, here. The captain who visits, he gets a rose from us. It goes on the old bench in your dressing room.\""
        ],
        "replies": [
         {
@@ -159,7 +159,7 @@
         },
         {
          "id": "cap",
-         "label": "\"I'm not the captain.\"",
+         "label": "\"I'm not the captain, mate.\"",
          "tone": "honest",
          "goto": "n-cap",
          "requires": [
@@ -168,7 +168,7 @@
         },
         {
          "id": "no",
-         "label": "\"I'm not really a flowers person.\"",
+         "label": "\"Sorry. I'm not really a flowers person.\"",
          "tone": "cold",
          "end": "refused"
         }
@@ -222,7 +222,7 @@
         },
         {
          "id": "keep3",
-         "label": "\"I'll see how I feel.\"",
+         "label": "\"Yeah. I'll see how I feel.\"",
          "tone": "calm",
          "end": "keep"
         }
@@ -590,7 +590,7 @@
     "choices": [
      {
       "id": "swap",
-      "label": "\"Swap? You've only got a tie.\"",
+      "label": "\"D'you want to swap? Shirt for tie?\"",
       "tone": "confident",
       "outcomes": [
        {
@@ -686,7 +686,7 @@
     "choices": [
      {
       "id": "frame",
-      "label": "Go and see him.",
+      "label": "Get on a plane.",
       "tone": "kind",
       "cost": {
        "moneyWeeks": 2

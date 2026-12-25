@@ -224,7 +224,7 @@
       "p2": {
        "who": "manager",
        "say": [
-        "The gaffer rings two minutes after. \"Have you had your tea?\" he says. He waits. \"Nothing on your phone. Nothing to anybody. Not till after the game. Say it back to me.\""
+        "The gaffer rings two minutes after. \"Have you had your tea?\" he says. He waits. \"Right. Nothing on your phone. Nothing to anybody. Not till after the game. Say it back to me.\""
        ],
        "replies": [
         {
@@ -650,13 +650,13 @@
       "q2": {
        "who": "tabloid",
        "say": [
-        "{if arc.path=='posted'}\"I rang his mum. He gets it off his whole class. Every morning, she said.\"{/if}{if !arc.path=='posted'}\"I rang his mum. He thinks he got you told off.\"{/if}",
+        "{if arc.path=='posted'}\"Oh, I rang his mum. He gets it off his whole class. Every morning, she said.\"{/if}{if !arc.path=='posted'}\"Oh, I rang his mum. He thinks he got you told off.\"{/if}",
         "{if arc.head=='mum'}\"She never bought that shirt, by the way.\"{/if}"
        ],
        "replies": [
         {
          "id": "ring",
-         "label": "\"I'll give him a ring.\"",
+         "label": "\"Have you got his number?\"",
          "tone": "kind",
          "end": "ring"
         },

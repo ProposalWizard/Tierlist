@@ -81,7 +81,7 @@
      ]
     },
     "setup": [
-     "Your first proper wage has gone in. You've looked at it eleven times."
+     "Your first proper wage has gone in. You've looked at it about twenty times."
     ],
     "talk": {
      "start": "w1",
@@ -169,7 +169,7 @@
       ],
       "save": [
        {
-        "text": "\"I've got my big cardigan on,\" she says. You put half of it away. The other half goes on trainers, and on a curry for nine people. Two of them you don't know.",
+        "text": "\"I've got my big cardigan on,\" she says. You put half of it away. The other half goes on trainers, and on a curry for seven people. Two of them you don't know.",
         "npc": [
          {
           "slot": "mum",
@@ -390,7 +390,7 @@
       ],
       "garden": [
        {
-        "text": "\"What garden?\" says your dad. Your mum's very busy with the gravy. He looks at the box. \"It was the right part,\" he tells it.",
+        "text": "\"What garden?\" says your dad. Your mum's very busy with the gravy. He looks at the box. \"It was the right part,\" he says.",
         "npc": [
          {
           "slot": "dad",

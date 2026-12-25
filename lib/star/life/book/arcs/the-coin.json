@@ -97,7 +97,7 @@
         },
         {
          "id": "bin",
-         "label": "\"Bin it.\"",
+         "label": "\"Nah. Bin it.\"",
          "tone": "cold",
          "end": "binned"
         }
@@ -245,7 +245,7 @@
        "replies": [
         {
          "id": "reply",
-         "label": "\"What's his address?\"",
+         "label": "\"Go on, what's his address?\"",
          "tone": "kind",
          "end": "reply"
         },
@@ -386,7 +386,7 @@
     },
     "setup": [
      "Open training. Forty people along the rail and a burger van. There's a man looking at his shoes, and a girl looking at you. She's holding up a pound.",
-     "{if arc.deep=='sent'}\"Your pen pal's in,\" says the gaffer. He's gone and got his good coat on.{/if}{if !arc.deep=='sent'}You never did send any tickets. This one's free.{/if}"
+     "{if arc.deep=='sent'}\"Your pen pal's in,\" says the gaffer. He's gone and put a tie on.{/if}{if !arc.deep=='sent'}You never did send any tickets. This one's free.{/if}"
     ],
     "choices": [
      {
@@ -547,7 +547,10 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "The barrier comes down behind you. In the mirror, she's writing something.",
+        "text": "The barrier comes down behind you. You're the first one in. In the mirror, she's writing something.",
+        "effects": {
+         "boss": 1
+        },
         "arc": {
          "end": "the-ban"
         }

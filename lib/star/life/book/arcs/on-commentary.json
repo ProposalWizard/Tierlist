@@ -729,7 +729,7 @@
       "outcomes": [
        {
         "if": "arc.path=='asked' && lastGoals>=1",
-        "text": "\"He's turned. He's turned, and he's put it in! Good enough? Course he is. I've always said that.\" Your mum's put eleven exclamation marks.",
+        "text": "\"He's turned. He's turned, and he's put it in! Good enough? Course he is. I've always said that.\" Your mum's put a whole line of exclamation marks.",
         "effects": {
          "fans": 3
         },
@@ -761,7 +761,7 @@
        },
        {
         "if": "arc.path=='asked'",
-        "text": "\"See that? He's turned there. Good enough? Course he is. I've always said that.\" Your mum's put eleven exclamation marks.",
+        "text": "\"See that? He's turned there. Good enough? Course he is. I've always said that.\" Your mum's put a whole line of exclamation marks.",
         "effects": {
          "fans": 2
         },

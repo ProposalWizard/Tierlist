@@ -156,7 +156,7 @@
         },
         {
          "id": "back",
-         "label": "\"I'll pop it back over.\"",
+         "label": "\"Shall I pop it back over?\"",
          "tone": "calm",
          "goto": "n3"
         },
@@ -171,12 +171,12 @@
       "n2": {
        "who": "neighbour",
        "say": [
-        "\"Is it? They're under-twelves now. They've got very rude.\" She's looking at your bins. \"The league wants a name by Sunday. It doesn't matter whose. I said I didn't know anybody.\""
+        "\"Oh, is it? They're under-twelves now. They've got very rude.\" She's looking at your bins. \"The league wants a name by Sunday. It doesn't matter whose. I said I didn't know anybody.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Put my name.\"",
+         "label": "\"Go on. Put my name.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-sunday"
@@ -198,7 +198,7 @@
       "k2": {
        "who": "neighbour",
        "say": [
-        "\"Both of them. He says I'm not to do the slope. I said was there a flat one.\" She's looking at the bag. \"The league wants a name by Sunday. I said I didn't know anybody.\""
+        "\"Oh, both of them. He says I'm not to do the slope. I said was there a flat one.\" She's looking at the bag. \"The league wants a name by Sunday. I said I didn't know anybody.\""
        ],
        "replies": [
         {
@@ -365,7 +365,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "Eleven of them on a slope, with one ball and somebody's dog. \"You're late,\" says one. You're not late. {neighbour.short}'s car's at the top with the wipers going. She doesn't get out. She does beep.",
+        "text": "Eleven of them on a slope, with one ball and somebody's dog. \"You're late,\" says one. {neighbour.short}'s car's at the top with the wipers going. She doesn't get out. She does beep.",
         "effects": {
          "energy": -6
         },
@@ -385,7 +385,7 @@
      },
      {
       "id": "bed",
-      "label": "Text the dads. One of them can do it.",
+      "label": "Text the dads. Stay in bed.",
       "tone": "cold",
       "outcomes": [
        {
@@ -421,7 +421,7 @@
      }
     ]
    },
-   "hint": "Sunday, half past nine"
+   "hint": "It's Sunday morning, and it's raining"
   },
   {
    "id": "kt-2-kit",
@@ -494,7 +494,7 @@
       ],
       "outcomes": [
        {
-        "text": "He goes red. \"How much?\" he says. You say nothing, it's nothing. \"No, how much?\" They've got his phone number on their chests by the weekend. He's had nine calls. They're all from the left back.",
+        "text": "He goes red. \"How much?\" he says. You say nothing, it's nothing. \"No, how much?\" They've got his phone number on their chests by the weekend. He's had twelve calls. They're all from the left back.",
         "effects": {
          "fans": 2
         },

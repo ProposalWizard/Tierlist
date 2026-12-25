@@ -151,7 +151,7 @@
         },
         {
          "id": "fine",
-         "label": "\"It's only two minutes.\"",
+         "label": "\"It's only two minutes, mate.\"",
          "tone": "cold",
          "end": "slow"
         },
@@ -203,7 +203,7 @@
         },
         {
          "id": "no5",
-         "label": "\"I like it slow.\"",
+         "label": "\"Nah. I like it slow.\"",
          "tone": "cold",
          "end": "slow"
         }
@@ -378,7 +378,7 @@
       "e2": {
        "who": "manager",
        "say": [
-        "He says it's five minutes. You can hear lorries. \"It might be a different garage,\" he says."
+        "He says it's five minutes. You can hear lorries. \"It might be a different garage, mate,\" he says."
        ],
        "replies": [
         {

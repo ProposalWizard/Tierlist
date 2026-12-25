@@ -503,7 +503,7 @@
      ]
     },
     "setup": [
-     "Home. The cleaner says {legend.short}'s been stood by that shelf since nine."
+     "Home. The cleaner says {legend.short}'s been stood by that shelf since they opened up."
     ],
     "choices": [],
     "callbacks": [],
@@ -583,7 +583,7 @@
       "w2": {
        "who": "legend",
        "say": [
-        "He looks to see who's in the corridor. \"Two yellow cards,\" he says. \"The semi-final. The second one was for a throw-in.\" He holds two fingers up, in case. \"It was our throw-in and all.\""
+        "He looks to see who's in the corridor. \"Two yellow cards,\" he says. \"The semi-final. The second one was for a throw-in.\" He holds two fingers up, so you've got it. \"It was our throw-in and all.\""
        ],
        "replies": [
         {
@@ -644,7 +644,7 @@
       ],
       "sorry": [
        {
-        "text": "\"No, no. You were busy.\" He looks at both sides of it. He puts it away. \"It's been on a plane, anyway,\" he tells the shelf.",
+        "text": "\"No, no. You were busy.\" He looks at both sides of it. He puts it away. \"It's been on a plane, anyway,\" he says.",
         "npc": [
          {
           "slot": "legend",

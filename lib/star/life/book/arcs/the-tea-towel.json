@@ -164,7 +164,7 @@
         },
         {
          "id": "no",
-         "label": "\"I'm flat out on Sunday.\"",
+         "label": "\"Sorry, I'm flat out on Sunday.\"",
          "tone": "calm",
          "end": "no"
         }
@@ -355,7 +355,7 @@
       ],
       "who": [
        {
-        "text": "He does nine of them. One's got a pub. One's got a new hip. \"And them two,\" he says, and he has some more tea. On your way out he gives you it in a carrier bag. \"It could do with an airing.\"",
+        "text": "He does eight of them. One's got a pub. One's got a new hip. \"And them two,\" he says, and he has some more tea. On your way out he gives you it in a carrier bag. \"It could do with an airing.\"",
         "npc": [
          {
           "slot": "legend",
@@ -387,7 +387,7 @@
       ],
       "cancel": [
        {
-        "text": "\"no problem at all\" Then there's one from a number you've not got. \"hes had his good shirt on since two love dont worry about it\"",
+        "text": "\"no problem at all\" Then there's one from a number you've not got. \"hes had a shirt and tie on since two love dont worry about it\"",
         "npc": [
          {
           "slot": "legend",
@@ -572,7 +572,7 @@
        "replies": [
         {
          "id": "bring",
-         "label": "\"I'll bring it round now.\"",
+         "label": "\"Are you in now?\"",
          "tone": "kind",
          "end": "bring"
         },

@@ -140,7 +140,7 @@
       "p1": {
        "who": "legend",
        "say": [
-        "\"That one's you.\" It's on its own at the end. It's got its back to you. \"I've put your name on his ring and everything.\"",
+        "\"That one's you, look.\" It's on its own at the end. It's got its back to you. \"I've put your name on his ring and everything.\"",
         "{if book('derby-winner')}\"I had six of them up over that other ground when you scored. They know what to do.\"{/if}"
        ],
        "replies": [
@@ -207,7 +207,7 @@
         },
         {
          "id": "bed",
-         "label": "\"I'll be in bed, mate.\"",
+         "label": "\"Nobody's up at half five, mate.\"",
          "tone": "honest",
          "end": "no",
          "told": "in-bed"
@@ -455,7 +455,7 @@
         },
         {
          "id": "look",
-         "label": "\"I'll come and sit with you.\"",
+         "label": "\"Hang on. I'm on my way.\"",
          "tone": "kind",
          "end": "look",
          "cost": {
@@ -507,7 +507,7 @@
       ],
       "shrug": [
        {
-        "text": "\"No, I know,\" he says. \"I know it is.\" You can hear him go and turn the light off.",
+        "text": "\"Yeah, no, I know,\" he says. \"I know it is.\" You can hear him go and turn the light off.",
         "npc": [
          {
           "slot": "legend",
@@ -571,7 +571,7 @@
       "h1": {
        "who": "legend",
        "say": [
-        "You ring {legend.short}. \"Is he?\" he says. \"Is he all right? What's he doing?\""
+        "You ring {legend.short}. \"You what?\" he says. \"Is he all right? What's he doing?\""
        ],
        "replies": [
         {
@@ -601,12 +601,12 @@
        "who": "legend",
        "say": [
         "{if arc.bird=='shrugged'}\"I thought it was only a pigeon.\"{/if}",
-        "\"I've told everybody it was a hawk. I said he put up a fight.\" It goes quiet. \"Is he fat?\""
+        "\"Well, I've told everybody it was a hawk. I said he put up a fight.\" It goes quiet. \"Is he fat?\""
        ],
        "replies": [
         {
          "id": "home",
-         "label": "\"I'll bring him home.\"",
+         "label": "\"Shall I drive him home?\"",
          "tone": "kind",
          "end": "home",
          "cost": {
@@ -631,7 +631,7 @@
      "ends": {
       "home": [
        {
-        "text": "He's sick on your back seat at the lights. When you turn in, {legend.short}'s out on the pavement in his slippers. \"Look at the state of you,\" he says. He's talking to the pigeon.",
+        "text": "He's sick on your back seat at the lights. When you turn in, {legend.short}'s out on the pavement in his socks. \"Look at the state of you,\" he says. He's talking to the pigeon.",
         "npc": [
          {
           "slot": "legend",

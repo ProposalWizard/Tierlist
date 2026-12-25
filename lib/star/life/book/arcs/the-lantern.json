@@ -744,7 +744,7 @@
      "ends": {
       "found-it": [
        {
-        "text": "The driver's got a nephew at the {tabloid.outlet}. He'd had that minibus eleven years. There's a new man on Monday, and he can't do the gate.",
+        "text": "The driver's got a nephew at the {tabloid.outlet}. He'd had that minibus since it was new. There's a new man on Monday, and he can't do the gate.",
         "effects": {
          "boss": 6
         },
@@ -1007,7 +1007,7 @@
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "Two weeks' wages for an hour. They've got you saying \"gutted\" nine times. The {reporter.outlet} runs the bowls.",
+        "text": "Two weeks' wages for an hour. They've got you saying \"gutted\" seven times. The {reporter.outlet} runs the bowls.",
         "effects": {
          "moneyWeeks": 2,
          "fans": -4,

@@ -102,7 +102,7 @@
       "a1": {
        "who": "agent",
        "say": [
-        "\"Champ! What are you like with fish? No, eating it. It's a loan. Six months. It's their top division, it's thirty-one degrees, and the ground's on a cliff.\" He sends you a photo. It's a ground on a cliff."
+        "\"Champ! What are you like with fish? No, eating it. Right, it's a loan. Six months. It's their top division, it's thirty-one degrees, and the ground's on a cliff.\" He sends you a photo. It's a ground on a cliff."
        ],
        "replies": [
         {
@@ -207,7 +207,7 @@
       ],
       "no": [
        {
-        "text": "\"You're mad. It's on a cliff.\" He sends you the photo again. He sends you one of the hat.",
+        "text": "\"You what? It's on a CLIFF.\" He sends you the photo again. He sends you one of the hat.",
         "npc": [
          {
           "slot": "agent",
@@ -294,7 +294,7 @@
        "who": "mum",
        "say": [
         "{if arc.path=='no'}\"That man's been on here. He says you don't know what's good for you.\"{/if}{if !arc.path=='no'}\"That man's been on here. He asked your dad what size hat he was.\"{/if}",
-        "\"Is there a rail? On this cliff? Your dad's got the map out.\" She's got a tap running. \"I've not got a passport,\" she says. \"I'm only saying.\""
+        "\"Is there a rail, d'you know? On this cliff? Your dad's got the map out.\" She's got a tap running. \"I've not got a passport,\" she says. \"I'm only saying.\""
        ],
        "replies": [
         {
@@ -347,7 +347,7 @@
       ],
       "stay": [
        {
-        "text": "\"Well, don't stop here for me.\" She turns the tap off. There's a pie on your step in the morning. It's still warm. She'd have had to get two buses.",
+        "text": "\"Well, don't stop here for me.\" She turns the tap off. There's a pie on your step in the morning. It's still warm. She doesn't drive.",
         "npc": [
          {
           "slot": "mum",
@@ -456,7 +456,7 @@
       ],
       "stay": [
        {
-        "text": "\"Go where?\" he says. He rings your agent there and then, in the corridor, so you can hear it. It takes nine seconds.",
+        "text": "\"Go where?\" he says. He rings your agent there and then, in the corridor, so you can hear it. It takes about ten seconds.",
         "effects": {
          "boss": 4
         },
@@ -494,7 +494,7 @@
       ],
       "deal": [
        {
-        "text": "\"A game,\" he says. He thinks about it all the way to the end of the corridor. \"Get some sleep, then.\" He's told them no by dinner.",
+        "text": "\"A game,\" he says. He thinks about it all the way to the end of the corridor. \"Right. Get some sleep, then.\" He's told them no by dinner.",
         "npc": [
          {
           "slot": "manager",
@@ -566,7 +566,7 @@
     },
     "setup": [
      "There's a postcard on your mat. It's a ground on a cliff. It's off the lad your agent sent instead.",
-     "\"We lost nine balls Saturday. The man in the boat is called Stavros and he hates me. There isnt a rail.\"",
+     "\"We lost six balls Saturday. The man in the boat is called Stavros and he hates me. There isnt a rail.\"",
      "{if told(plane)}\"Your agent says you wanted this one. You didnt.\"{/if}",
      "{if told(ask-first)}\"Your agent says you asked your mum first. I should of asked mine.\"{/if}{if told(not-going)}\"Your agent says you said no straight off. How did you know\"{/if}",
      "\"Hes here now. Hes got a hat on.\""

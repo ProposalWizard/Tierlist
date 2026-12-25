@@ -383,7 +383,7 @@
         },
         {
          "id": "mum",
-         "label": "\"Mum. Let him have a go on the till.\"",
+         "label": "\"Mum, let him do the till.\"",
          "tone": "brave",
          "end": "till"
         }
@@ -469,7 +469,7 @@
       ],
       "till": [
        {
-        "text": "She lets him do one. He gives a man eleven pounds change from a fiver. \"See?\" says your mum. The man's gone.",
+        "text": "She lets him do one. He gives a man eight pounds change from a fiver. \"See?\" says your mum. The man's gone.",
         "npc": [
          {
           "slot": "pal",
@@ -615,7 +615,7 @@
         },
         {
          "id": "lift2",
-         "label": "\"Mum. Come on. I'll run you home.\"",
+         "label": "\"Mum. Come on. Get in mine.\"",
          "tone": "cold",
          "end": "lift"
         }

@@ -94,7 +94,7 @@
         },
         {
          "id": "home",
-         "label": "\"Come on. I'll run you home.\"",
+         "label": "\"Come on. Let's get you home.\"",
          "tone": "kind",
          "goto": "c4"
         }
