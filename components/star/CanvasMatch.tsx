@@ -105,6 +105,12 @@ const NET_BULGE_ON = false;
 const RECEIVE_GLIDE_S = 0.32;
 const RECEIVE_LEAD_M = 0.45;
 
+/** A new career's first three chances: one thing to learn in each, while aiming and on the strike screen. */
+const COACH_LINES: { aim: string; strike: string }[] = [
+  { aim: "Drag back from the ball to aim and control your power, then let go", strike: "Tap the part of the ball you want to kick" },
+  { aim: "Pull further back to hit it harder", strike: "Tap low on the ball to lift it, high to keep it down" },
+  { aim: "You can pass too: aim at a team-mate", strike: "Tap one side of the ball to bend it" },
+];
 /**
  * How the ball moves on the contact screen for this chance (Mikey, 27 Sep
  * 2026): a header floats across in the air, a volley bounces across, and a
@@ -2171,6 +2177,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     : runLive && mechOpen("steer") && !coached.steer ? { key: "steer", text: mechanicDef("steer").firstUse ?? "" }
     : runLive && mechOpen("sprint") && !coached.sprint ? { key: "sprint", text: mechanicDef("sprint").firstUse ?? "" }
     : null;
+  // Chances two and three of that first match teach one more thing each (25 Dec 2026, COACH_LINES),
+  // unless a header's line or a new move's own line is due. Display only.
+  const coachLines = coachFirstChance ? COACH_LINES[0]
+    : isStoryCareer && (career?.careerStats?.appearances ?? 0) === 0 && !coachFirstHeader && !firstUse && !runLive
+      && !(scenarioRef.current && isAirKind(scenarioRef.current.kind)) ? COACH_LINES[coachChanceNow - 1] : undefined;
   const firstUseShown = useRef<string | null>(null);
   useEffect(() => {
     const was = firstUseShown.current;
@@ -11131,6 +11142,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // so they sit ON it as compact translucent strips — at the bottom, or at
   // the top when the ball is down at the bottom (a corner). Never shown in a
   // real match (see below), only while learning the game.
+  const coachLineUp = !!firstUse || (phase === "aim" && liveHint && !leadInOn) || ((coachFirstHeader || !!coachLines) && (phase === "aim" || phase === "contact"));
   const commentaryBox = (overlay: boolean) => (
     <div className={overlay
       ? `rounded-lg bg-gray-950/55 px-2.5 py-1.5 backdrop-blur-[2px] ${phase === "feed" ? "hidden" : ""}`
@@ -11503,7 +11515,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             {phase === "aim" ? "A header! Watch him go up for the cross" : "A header! Tap the ball before the ring runs out. Its left side sends it right"}
           </div>
         )}
-        {coachFirstChance && (phase === "aim" || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
+        {coachLines && (phase === "aim" || phase === "contact") && !(isAirKind(scenarioRef.current.kind) && airControlMode() !== "screen") && (
           <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-[64px]" : "left-3 right-14 top-[40%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
@@ -11511,7 +11523,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
               ? (phase === "aim"
                 ? (scenarioRef.current.kind === "header" ? "A header! Watch him go up for the cross" : "A volley! Watch him meet the ball")
                 : "Tap the ball before the ring runs out. Its left side sends it right")
-              : phase === "aim" ? "Drag back from the ball to aim and control your power, then let go" : "Tap the part of the ball you want to kick"}
+              : phase === "aim" ? coachLines.aim : coachLines.strike}
           </div>
         )}
         {liveHint && phase === "aim" && !leadInOn && (
@@ -11654,9 +11666,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           />
         )}
 
-        {/* New view: the sandbox's commentary and hint, on the pitch. */}
-        {newView && !matchMode && !bare && phase !== "feed" && phase !== "contact" && phase !== "fpDribble" && (
-          <div className={`pointer-events-none absolute inset-x-1.5 z-20 flex flex-col gap-1 ${overlayTop ? "top-1.5" : "bottom-1.5"}`}>
+        {/* New view: the sandbox's commentary and hint, on the pitch. One thing at a time down there (25 Dec 2026):
+            while a coach line is up they wait. data-match-lines: a page with its own button there hides them the same way. */}
+        {newView && !matchMode && !bare && !coachLineUp && phase !== "feed" && phase !== "contact" && phase !== "fpDribble" && (
+          <div data-match-lines className={`pointer-events-none absolute inset-x-1.5 z-20 flex flex-col gap-1 ${overlayTop ? "top-1.5" : "bottom-1.5"}`}>
             {commentaryBox(true)}
             {hintBox(true)}
           </div>
