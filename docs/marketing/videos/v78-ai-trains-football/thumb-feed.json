@@ -1,0 +1,205 @@
+{
+ "tab": "AI v AI football",
+ "video": "I Made ChatGPT Play Football Against Claude",
+ "slug": "v78-ai-trains-football",
+ "media": ".recordings/thumbs/v78-ai-trains-football/lab",
+ "note": "Our own robots and pitch, rendered from a copy of the match viewer. GAME 1 is a real frame of two untrained teams; every other robot picture is posed.",
+ "titles": [
+  {
+   "text": "I Made ChatGPT Play Football Against Claude",
+   "note": "locked by Harry"
+  }
+ ],
+ "niche": {
+  "pools": [
+   "learns",
+   "versus"
+  ],
+  "per_pool": [
+   30,
+   20
+  ],
+  "n": 4,
+  "search": "raw/search.json",
+  "query": "ai learns to play football",
+  "at": 3,
+  "rows": 10,
+  "sheets": {
+   "learns": "AI learns to play / AI v AI, by views a day"
+  },
+  "findings": [
+   "Top 30 of the new pull, counted by hand, roughly: an AI logo or name about 9, a real face about 11, a game picture about 17, a versus split about 8, four words or fewer about 24.",
+   "GothamChess GPT v Claude: 4.8M. Orange half, teal half, big logos, shocked face.",
+   "AI Warehouse, AI learns to play soccer: 9.1M. A clean 3D pitch, simple bodies, a counter."
+  ],
+  "brief": [
+   "Orange is Claude, teal is ChatGPT.",
+   "Two or three big things, not six small robots.",
+   "A face in the middle.",
+   "The words never say the title again."
+  ],
+  "date": "25 Dec",
+  "source": "free YouTube search, views and age only, no subscriber counts"
+ },
+ "top3": [
+  {
+   "id": "a07",
+   "reason": "Game 1 against game 50,000 with big robots: the only picture that says they learned, the unusual part of the video. Weak: both halves are posed, and 50,000 must be true when posted."
+  },
+  {
+   "id": "a06",
+   "reason": "The niche's biggest shape (face in the middle, one side each) with our robots. Weak: says nothing about learning."
+  },
+  {
+   "id": "a15",
+   "reason": "Big eyes close up on the ball. Weak: the pose is staged and it says nothing about learning."
+  }
+ ],
+ "thumbs": [
+  {
+   "id": "a01",
+   "idea": "R1 Cunha: Pixel layout of thumb_C.jpg (6.2%), a Claude robot where Cunha stands.",
+   "text": [
+    {
+     "t": "50,000 GAMES / LATER"
+    }
+   ]
+  },
+  {
+   "id": "a02",
+   "idea": "R2 copies: Copy of GothamChess GPT-6 v Claude (4.8M): two colour halves, big logos, the face in the middle.",
+   "text": [
+    {
+     "t": "WHO WINS?"
+    }
+   ]
+  },
+  {
+   "id": "a03",
+   "idea": "R2 copies: Copy of Bears Gaming Den AI vs AI (1.6M): a game picture, two name tags, three words on top.",
+   "text": [
+    {
+     "t": "AI vs AI"
+    }
+   ]
+  },
+  {
+   "id": "a04",
+   "idea": "R2 copies: Copy of AI Warehouse AI Learns to Play Soccer (9.1M): pitch from above, clean, a game counter.",
+   "text": [
+    {
+     "t": "GAME 1"
+    }
+   ]
+  },
+  {
+   "id": "a05",
+   "idea": "R3 ideas: Two big robots face to face, the ball between, logos on the shirts.",
+   "text": [
+    {
+     "t": "50,000 GAMES LATER"
+    }
+   ]
+  },
+  {
+   "id": "a06",
+   "idea": "R3 ideas: The same face to face with Harry between them.",
+   "text": [
+    {
+     "t": "WHO WINS?"
+    }
+   ]
+  },
+  {
+   "id": "a07",
+   "idea": "R3 ideas: Game 1 against game 50,000, two big robots a side: lost and looking away, then both going for the ball (posed).",
+   "text": [
+    {
+     "t": "GAME 1 / GAME 50,000"
+    }
+   ]
+  },
+  {
+   "id": "a08",
+   "idea": "R3 ideas: The goal: Claude's man celebrating, ChatGPT's two beaten, both logos.",
+   "text": [
+    {
+     "t": "THEY LEARNED THIS"
+    }
+   ]
+  },
+  {
+   "id": "a09",
+   "idea": "R3 ideas: No words: two huge heads nose to nose.",
+   "text": [
+    {
+     "t": "(no words)"
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "idea": "R3 ideas: Logos huge, small robots under them: who is playing is read first.",
+   "text": [
+    {
+     "t": "3 v 3"
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "idea": "R3 ideas: The heap: all six on the ball (posed), a counter.",
+   "text": [
+    {
+     "t": "GAME 1"
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "idea": "R3 ideas: Big number first, Harry pointing at it with his face.",
+   "text": [
+    {
+     "t": "50,000 / GAMES"
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "idea": "Control: Control: no robots at all, Harry and the two logos.",
+   "text": [
+    {
+     "t": "THEY PLAYED"
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "idea": "R3 words: The face to face with a question the video answers.",
+   "text": [
+    {
+     "t": "BEST OF 5"
+    }
+   ]
+  },
+  {
+   "id": "a15",
+   "idea": "R4 close-up: Big eyes close up, orange against teal, crowding the ball.",
+   "text": [
+    {
+     "t": "WHO WINS?"
+    }
+   ]
+  },
+  {
+   "id": "a16",
+   "idea": "R4 close-up: Robots falling over each other on the ball (posed).",
+   "text": [
+    {
+     "t": "STILL LEARNING"
+    }
+   ]
+  }
+ ],
+ "made_by": "_shared/thumb_rounds_1225b.py"
+}

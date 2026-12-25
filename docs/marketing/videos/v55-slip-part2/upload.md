@@ -1,7 +1,7 @@
 # v55 YouTube upload: "Why Is Bellingham Always On The Floor?" (The Slip, Part 2)
 
 Written 17 Dec 2026 with the `youtube-upload-copy` skill; description, chapters and sources redone 24 Dec 2026 for v6.
-Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.mp4` (guide voice, 3:37). When Harry records, the
+Video: `.recordings/v55-slip2/knowitball-v55-slip2-long-v6.1.mp4` (guide voice, 3:37; v6's picture with sound effects; v6 itself has voice and music only). When Harry records, the
 chapter times below change: `long/drop_in.py` prints the new ones (or `python3 long/chapters55.py`).
 
 ## Title research (from `saturation.md`, 293 niche videos, 14 Dec)
@@ -25,9 +25,9 @@ chapter times below change: `long/drop_in.py` prints the new ones (or `python3 l
 Thumbnails: `.recordings/thumbs/v55-slip-part2/recommended/` (also in Frame.io `008 The Slip Part 2/Thumbnails`). The thumbnail words never repeat the whole title.
 | | Title | Thumbnail | Why this pair |
 |---|---|---|---|
-| A | Why Is Bellingham Always On The Floor? | `3_q2.png` (FLOOR behind his head) | The script's title, a question fans already ask; one word in the thumbnail, the title carries the why |
-| B | Why Is Bellingham Always On The Floor? (It's Not Diving) | `1_k2.png` (our Cunha layout: ALWAYS ON THE FLOOR / EXPLAINED) | Part 1's shape (question + claim in brackets); takes on the Alavés dive story head-on |
-| C | Why The Best Players Fall Over On Purpose | `2_q1.png` (ALWAYS / DOWN, face huge) | Wider, no name needed for the words; the face carries the name |
+| A | Why Is Bellingham Always On The Floor? | `1_q2.png` (FLOOR behind his head) | The script's title, a question fans already ask; one word in the thumbnail, the title carries the why |
+| B | Why Is Bellingham Always On The Floor? (It's Not Diving) | `2_k2.png` (our Cunha layout: ALWAYS ON THE FLOOR / EXPLAINED) | Part 1's shape (question + claim in brackets); takes on the Alavés dive story head-on |
+| C | Why The Best Players Fall Over On Purpose | `3_q1.png` (ALWAYS / DOWN, face huge) | Wider, no name needed for the words; the face carries the name |
 
 ## Description
 ```
@@ -63,6 +63,30 @@ Play our football games: https://knowitball.co.uk
 
 ## Tags
 Jude Bellingham, Bellingham, Bellingham dive, Bellingham diving, Bellingham red card, Bellingham Alaves, Bellingham always on the floor, why does Bellingham fall, Bellingham falls, Bellingham overhead kick, Real Madrid, footballers falling over, why do footballers fall when they shoot, Cunha slip, Matheus Cunha, John Terry slip, John Terry penalty Moscow, football explained, football analysis, Knowitball
+
+## The short on Facebook: one A/B test, A against B (25 Dec 2026)
+Script and both versions: `short-v2.md`. One A/B test in Business Suite with two versions (explainer skill, section 6b). Only the opening is different, so the winner tells us which hook works.
+| | File (`.recordings/v55-slip2/`) | Opens with | Length |
+|---|---|---|---|
+| A | `knowitball-v55-slip2-short-harry-A.mp4` | "Jude Bellingham is always on the floor. So is it cheating, or the reason he's one of the best players in the world?" | about 40 s |
+| B | `knowitball-v55-slip2-short-harry-B.mp4` | "Is Jude Bellingham cheating? The case for and against, in forty seconds." + the stopwatch | exactly 40.0 s |
+
+Caption, the same for both:
+```
+Bellingham got sent off for diving in November. But watch when he goes down: after a shot, a pass, a tackle, an interception. He's already played the ball.
+
+So is he cheating or not? Our answer's in the full video on YouTube.
+
+#Bellingham #RealMadrid #England
+Discord: discord.gg/4kvXDZRBnh
+```
+First comment, on both (put the long video's link in once it is public):
+```
+Full video, the case for and against: <link to the long video>
+Cheating or not? Join the Discord: discord.gg/4kvXDZRBnh
+```
+- Cover, the same for both, so it does not decide the test: `.recordings/v55-slip2/covers/` (`python3 short/cover55.py <out.jpg>`).
+- Post the long video first: both versions send people to it.
 
 ## Settings
 - Category: Sports. Language: English. Made for kids: No.

@@ -5,7 +5,11 @@ import { buildPlan, fmt } from "./plan.mjs"; import { OPENING } from "./opening.
 // Another war (PL Past & Present): IMP_CFG as in animatic.mjs (out folder, plan patch, words to swap on the page)
 const CFG = process.env.IMP_CFG ? (await import(process.env.IMP_CFG)).default : {};
 const OUT = CFG.out || "/home/user/Tierlist/.recordings/ucl-imperialism/video", OLD = OPENING === "old", ST = path.join(OUT, OLD ? "stills" : "stills-o5-board"), GF = path.join(OUT, OLD ? "guide-files" : "guide-files-o5");   // the short opening has its own page: guide-o5.html (guide.html stays the old one)
-fs.mkdirSync(GF, { recursive: true });
+// BLIND (a locked war, or BLIND=1 to look at the same page on a practice war): Harry films with it, so it must not give
+// anything away. No game rows, no clubs, no scores, no counts of games or goals, and every talking card is just "you talk".
+const BLIND = !!CFG.clean || process.env.BLIND === "1", PAGE = process.env.GUIDE_OUT || path.join(OUT, OLD ? "guide.html" : "guide-o5.html");
+if (BLIND && CFG.clean && !process.env.GUIDE_OUT) throw new Error("a locked guide needs GUIDE_OUT (run.sh sets it)");
+if (!BLIND) fs.mkdirSync(GF, { recursive: true });
 const PLAN = buildPlan(+(process.argv[2] || 5001)); CFG.patchPlan?.(PLAN); const { segments, summary, run, clubs } = PLAN;
 const real = fs.existsSync(path.join(OUT, "real3d.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "real3d.json"))) : [];
 const clean = n => n.normalize("NFD").replace(/[^A-Za-z0-9-]+/g, "_");
@@ -23,6 +27,11 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 // the opening's rows show the drawn video itself (the live cut), a third of the way into the line
 const openThumb = s => { const src = path.join(OUT, "final-o5/segs", s.id + ".mp4"), dst = path.join(GF, `open-${s.line + 1}.jpg`); if (!fs.existsSync(src)) return null;
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", (s.dur * 0.85).toFixed(2), "-i", src, "-frames:v", "1", "-vf", "scale=480:-1", "-q:v", "5", dst]); return `guide-files-o5/open-${s.line + 1}.jpg`; };
+// the times on a blind page are the finished film's own (cues.json: the real length of every segment), not the plan's
+const FDIR = path.join(OUT, process.env.IMP_FINAL || "final-o5"), openPic = s => { const src = path.join(process.env.IMP_SEGS || path.join(FDIR, "segs"), s.id + ".mp4"); if (!fs.existsSync(src)) return "";
+  return `<img alt="" src="data:image/jpeg;base64,${execFileSync("ffmpeg", ["-loglevel", "error", "-ss", (s.dur * 0.85).toFixed(2), "-i", src, "-frames:v", "1", "-vf", "scale=480:-1", "-q:v", "5", "-f", "image2pipe", "-c:v", "mjpeg", "-"]).toString("base64")}">`; };
+if (BLIND && fs.existsSync(path.join(FDIR, "cues.json"))) { const at = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(FDIR, "cues.json"), "utf8")).map(c => [c.seg, c]));
+  for (const s of segments) if (at[s.id]) { s.t = at[s.id].t; s.dur = at[s.id].dur; } }
 const LINES = segments.filter(s => s.kind === "open"), firstWheel = segments.find(s => s.kind === "wheel")?.t || 0, preCall = segments.find(s => s.tag === "pre-war" && s.game === 1);
 // rows: every non-game segment on its own; each game is one row with its speaking slots inside
 const rows = []; let cur = null;
@@ -34,7 +43,17 @@ for (const s of segments) {
 }
 const phaseName = { teach: "Learning the loop", quick: "Fast games", middle: "The middle", build: "Clubs dropping out", last: "The last few", final: "THE FINAL" };
 let lastPhase = "", html = "";
-for (const r of rows) {
+const N8 = segments.findIndex(s => s.kind === "after" && / 8 clubs left/.test(s.label));
+if (BLIND) {
+  const say = s => s.kind === "open" ? [`Opening line ${s.line + 1}`, esc(s.prompt)] : s.tag === "pre-war" ? ["You talk", "Who wins the whole thing? One side, and one dark horse."] : s.kind === "outro" ? ["The outro", "Your verdict, best moment, who you'd have bet on, what we do next."]
+    : s.tag === "winner" ? ["You talk: the winner", "Your reaction. The best bit: take your time."] : s.phase === "final" ? ["You talk: before the final", "Who wins it, and what's the score?"] : ["You talk", ""];
+  segments.forEach((s, i) => {
+    if (s.kind === "windowIntro") html += `<div class="row"><div class="time">${fmt(s.t)}</div><div class="body"><div class="lbl">Safe pause 1: the transfer window (20 sides left)</div></div></div>`;
+    if (i === N8 + 1 && N8 >= 0) html += `<div class="row"><div class="time">${fmt(s.t)}</div><div class="body"><div class="lbl">Safe pause 2: 8 sides left</div></div></div>`;
+    if (!s.speak) return; const [a, b] = say(s);
+    html += `<div class="row ${s.separate ? "sep" : "talk"}"><div class="time">${fmt(s.t)}</div><div class="body">${s.kind === "open" ? openPic(s) : ""}<div class="say"><b>${a} · ${s.dur.toFixed(s.kind === "open" ? 1 : 0)} s${s.separate ? (s.separate === "before" ? " · record BEFORE" : " · record AFTER") : ""}</b>${b ? `<br>${b}` : ""}</div></div></div>`; });
+}
+for (const r of BLIND ? [] : rows) {
   if (r.one) {
     const s = r.one, sp = s.speak;
     const img = s.kind === "open" ? openThumb(s) : s.kind === "call" ? thumb(`call-${s.id}`, s.id) : s.kind === "rule" ? thumb(`rule-${s.head}`, s.id) : s.kind === "winner" ? thumb("winner", s.id) : thumb(s.kind, s.id);
@@ -78,12 +97,13 @@ ol li,ul li{margin:6px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
 .key span{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 </style></head><body><main>
-<div class="banner">PRACTICE WAR — NOT THE REAL RESULT</div>
+<div class="banner">${BLIND ? "THE REAL WAR. NO SPOILERS ON THIS PAGE" : "PRACTICE WAR — NOT THE REAL RESULT"}</div>
 <h1>Champions League Imperialism: how you record it</h1>
-<p>This page is the whole video, start to finish, built on a practice war (seed ${S.seed}). The real war is locked and nobody has seen it. The real video has the same shape, so the times here are close, not exact.</p>
-<div class="nums"><div><b>${S.totalMin}</b>whole video while you record</div><div><b>${S.games}</b>games</div>
+${BLIND ? `<p>This page goes with one file: <b>${esc(process.env.GUIDE_FILM || "the locked film")}</b>. Every time below is that film's own time. It says when you talk, and nothing about who wins, who plays or what happens.</p>
+<p>Do not open any other file in that folder, and do not skip through the film: the picture itself is the spoiler.</p>` : `<p>This page is the whole video, start to finish, built on a practice war (seed ${S.seed}). The real war is locked and nobody has seen it. The real video has the same shape, so the times here are close, not exact.</p>`}
+<div class="nums"><div><b>${S.totalMin}</b>whole video while you record</div>${BLIND ? "" : `<div><b>${S.games}</b>games</div>`}
 <div><b>${S.speakingLive} · ${liveMin} min</b>times you talk during the video</div><div><b>${Math.round(S.separateTalk)} s</b>recorded before and after</div>
-<div><b>${S.slot3d}</b>3D moments (${Math.round(S.slot3dSeconds / 60)} min)</div><div><b>~${Math.round((S.total - S.cuttable * 0.5) / 60)} min</b>after the edit trims your pauses</div></div>
+${BLIND ? "" : `<div><b>${S.slot3d}</b>3D moments (${Math.round(S.slot3dSeconds / 60)} min)</div>`}<div><b>~${Math.round((S.total - S.cuttable * 0.5) / 60)} min</b>after the edit trims your pauses</div></div>
 <p class="key"><span style="background:var(--talk)"></span>you talk during the video &nbsp; <span style="background:var(--sep)"></span>you record it on its own</p>
 
 <h2>How to record</h2>
@@ -127,18 +147,21 @@ These are safe to do first: they say nothing about who wins.</div>
 <li>Start the DJI and the clip-on mic.</li>
 <li>Clap once, in view of the camera. Then press play.</li>
 <li>The edit lines the camera up with OBS by the clap, and OBS shows exactly what you saw. If you pause at a safe point, clap again when you start.</li></ol></div>
-<div class="box"><b>6. The practice war is only a rehearsal</b><ol>
+${BLIND ? `<div class="box"><b>6. Play it full screen, once</b><ol>
+<li>Open the film, pause on the first frame, go full screen, then clap and press play.</li>
+<li>Your four opening lines are already recorded, so stay quiet and watch until the first wheel (${fmt(firstWheel)}). A smile or a nod is fine: the edit may use your face there.</li>
+<li>The edit puts this same film under your take, so nothing has to line up by hand.</li></ol></div>` : `<div class="box"><b>6. The practice war is only a rehearsal</b><ol>
 <li>Everything on this page is a practice war. It is a different war with a different winner. Watch it to learn the rhythm, not the results.</li>
 <li>On the day, the real war is made the same way (same screens, same 3D, same pace), straight from the locked file. Claude checks it by measuring and by checking the pictures; you never see it.</li>
 <li>Your take is filmed against the real video, so the edit uses the real video under your take. The practice video is thrown away; nothing from it goes in.</li>
-<li>The real video has a different length, so the times on this page will move a little. The cards, the rules and the pace stay the same.</li></ol></div>
+<li>The real video has a different length, so the times on this page will move a little. The cards, the rules and the pace stay the same.</li></ol></div>`}
 <div class="box"><b>After (straight after the winner, or later)</b><ol><li>The outro: your verdict, best moment, biggest shock, who you would have bet on, what we do next (about 40 seconds).</li></ol></div>
 <div class="box"><b>What the edit can cut</b><br>Every YOUR CALL and REACT card says what the edit may trim (for example "trim to 4 s, or cut"). In total the edit can shorten your pauses by up to ${Math.round(S.cuttable)} seconds, so the video you post is about ${Math.round((S.total - S.cuttable * 0.5) / 60)} to ${Math.round(S.total / 60)} minutes.</div>
 
-<h2>The whole video</h2>
+<h2>${BLIND ? "When you talk" : "The whole video"}</h2>
 ${html}
 
-<h2>Everything the video needs (generations)</h2>
+${BLIND ? "" : `<h2>Everything the video needs (generations)</h2>
 <div class="box"><table><tr><th>What</th><th>How it is made</th><th>Count / time</th></tr>
 <tr><td>Island, wheel, arrow, land captures, match card, line-ups, result, steal, window, Golden Boot, YOUR CALL / REACT</td><td>Coded and animated (17 Dec, live 2D): every screen is drawn frame by frame at 30 fps, not stills with zooms. The wheel spins and slows, the arrow draws, the winner's colour spreads border by border, the score counts up, the sea moves. Rules, wildcards, rebellions and the window intro are captions over the island, not full-screen text cards.</td><td>about 31,000 frames, measured 0.35 s a frame (2 at a time on a busy shared machine): about 2 hours</td></tr>
 <tr><td>3D moments</td><td>Our own 3D match (same engine as the game), filmed by the camera director</td><td>${S.slot3d} moments: ${Object.entries(S.slot3dByType).map(([k, v]) => `${v} ${k}`).join(", ")}</td></tr>
@@ -146,8 +169,8 @@ ${html}
 <tr><td>Music and sound</td><td>Our own game music (public/star/music, 11 original tracks) and the game's own sound effects (wheel ticks, kicks, net, crowd, whistles). Already mixed into the practice video. Nothing paid.</td><td>whole video</td></tr>
 <tr><td>Your voice and face</td><td>You: before (the opening), during (cards), after (outro)</td><td>${Math.round((S.liveTalk + S.separateTalk) / 60)} min of talking in total</td></tr>
 <tr><td>Render time</td><td>Measured on the practice war (17 Dec): all 176 3D clips at 960x540, 2 at a time on a shared machine, in about 2 hours. The live 2D (17 Dec) in about 2 hours on 2 processes, the 3D segments and the cut in about 15 minutes, the sound mix in about 10 minutes. 1080p would be about 4 times the 3D time (a guess, not measured).</td><td>about 4 to 5 hours from war to finished video at 720p</td></tr>
-<tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>
-<p style="color:var(--dim);font-size:13px">Made ${new Date().toISOString().slice(0, 10)} from video/plan.mjs. Practice war only.</p>
+<tr><td>AI or paid tools</td><td>None needed. AI could help with the thumbnail only (an image tool). Price not checked: we ask you first, we never spend.</td><td>0</td></tr></table></div>`}
+<p style="color:var(--dim);font-size:13px">Made ${new Date().toISOString().slice(0, 10)} from video/plan.mjs. ${BLIND ? "" : "Practice war only."}</p>
 </main></body></html>`;
-fs.writeFileSync(path.join(OUT, OLD ? "guide.html" : "guide-o5.html"), (CFG.guideWords || []).reduce((pg, [x, y]) => pg.split(x).join(y), page));
-console.log("guide", path.join(OUT, OLD ? "guide.html" : "guide-o5.html"), rows.length, "rows");
+fs.writeFileSync(PAGE, (CFG.guideWords || []).reduce((pg, [x, y]) => pg.split(x).join(y), page));
+console.log("guide", PAGE, BLIND ? "(blind)" : `${rows.length} rows`);

@@ -58,7 +58,10 @@ await Promise.all(Array.from({ length: Math.min(jobs, files.length) }, worker));
 const failed = results.filter((r) => !r.ok).sort((a, b) => a.file.localeCompare(b.file));
 for (const f of failed) {
   console.log(`\n── ${f.file} ──`);
-  console.log(f.out.trim().split("\n").slice(-15).join("\n"));
+  const lines = f.out.trim().split("\n");
+  // The lines that failed further up come first: the tail alone would hide them.
+  for (const l of lines.slice(0, -15)) if (/^\s*(FAIL|✗|✘|not ok)/.test(l)) console.log(l);
+  console.log(lines.slice(-15).join("\n"));
 }
 const mins = ((Date.now() - started) / 60000).toFixed(1);
 console.log(`\n${results.length - failed.length} passed, ${failed.length} failed, in ${mins} min${failed.length ? ": " + failed.map((f) => f.file).join(", ") : ""}`);

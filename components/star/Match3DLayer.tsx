@@ -43,7 +43,8 @@ import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
-import { mssFlags } from "@/lib/star/style3d/mss/flags";
+import { mssFlags, mssTestPage } from "@/lib/star/style3d/mss/flags";
+import type { CamGround } from "@/lib/star/style3d/gameCam";
 import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { SetCard, SetToggle } from "./settingsKit";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -53,15 +54,19 @@ const CAREER_3D_TILT = 45;
 const GLOW = "#10b981";
 /** The 3D picture failing this many frames in a row hands the match back to 2D. */
 export const MAX_FRAME_ERRORS = 3;
+/** A shot's flight plays at this share of real speed, so its bend and the keeper's dive can be read. */
+const SHOT_RATE = 0.85;
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean }) {
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround }) {
   const on = useMatchView3d() === "on";
   const ev = useRef<EngineView | null>(null);
   // the fixture's light (lib/star/style3d/matchTod.ts), read when the 3D is built
   const todRef = useRef(tod);
   todRef.current = tod;
+  const groundRef = useRef(ground);
+  groundRef.current = ground;
   const box = useRef<{ wrap: HTMLDivElement; canvas: HTMLCanvasElement } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "off" | "lost">("idle");
   const statusRef = useRef(status);
@@ -104,7 +109,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
       rebuildRef.current?.();
     };
     void import("@/lib/star/style3d/engineView").then(({ createEngineView }) =>
-      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, onContextLost, onContextRestored }))
+      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }
         ev.current = v;
@@ -138,6 +143,8 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, status, build, boxN]);
   const checkAt = useRef(0);
+  /** A shot is in the air (SHOT_RATE). */
+  const shotNow = useRef(false);
   // Lost (the phone took the 3D away, or it kept failing to draw) or failed to build: it builds
   // itself again on a fresh renderer, twice a minute at most, with the 2D match showing meanwhile;
   // only then the amber "3D ↻" (Harry, 27 Nov 2026: "we should never have a feature where we have
@@ -154,6 +161,9 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
 
   const onFrame = useCallback((f: EngineFrame) => {
     const v = ev.current;
+    // a shot in the air (quick, and going at the goal): only that plays at SHOT_RATE, never a pass
+    const b = f.ball;
+    shotNow.current = f.phase === "flight" && !!b && (shotNow.current || (b.live && Math.hypot(b.vx, b.vy) > 14 && Math.min(b.y, 105 - b.y) < 38 && Math.abs(b.vy) > Math.abs(b.vx)));
     if (!v || statusRef.current === "lost") return;
     // once a second: still holding the renderer? (a 3D place left loading behind can take it) — build again, never a blank pitch
     const now = performance.now();
@@ -238,19 +248,22 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
   const curtainOn = kickOff3d.current && on && !firstDone.current && (status === "idle" || status === "loading");
 
   // Until the 3D picture is ready the 2D match shows, so the screen is never blank.
-  // Mini Soccer Star kick screen and slow flight (./mss flags: test pages only, off in the game)
+  // How the 3D match feels (style3d/mss/flags.ts): the kick screen from the ball and a shot's flight a little slower.
+  // Looks only: the match steps the same ball through the same steps, on a slower clock. Whether you celebrate a goal
+  // is the match's own choice (Settings); only the test page asks for it in a single chance.
   const mf = mssFlags();
   const strike3d = on && status === "ready" && mf.kickScreen;
-  const flightRate = on && status === "ready" && mf.flightSlow ? 0.85 : undefined;
-  const celebrate = on && status === "ready" && mf.celebCam;
-  const hitStop = on && status === "ready" && mf.impactFx;
+  const flightSlow = on && status === "ready" && mf.flightSlow;
+  const celebrate = on && status === "ready" && mssTestPage() && mf.celebCam;
+  const hitStop = on && status === "ready" && mf.thump;
   const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
     hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
-    strike3d, flightRate, celebrate, pressSlow, hitStop,
+    strike3d, celebrate, pressSlow, hitStop,
+    get flightRate() { return flightSlow && shotNow.current ? SHOT_RATE : undefined; },
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate, celebrate, pressSlow, hitStop]);
+  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightSlow, celebrate, pressSlow, hitStop]);
 
   return (
     <div className="relative" data-career-3d={on ? status : "2d"}>

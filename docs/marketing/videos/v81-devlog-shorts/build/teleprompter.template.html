@@ -1,0 +1,85 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, a studio prompter
+   IDEA a broadcast teleprompter: black glass, big white words, a reading line
+   PICTURE the script itself, scrolling, the current line lit
+   COLOUR night #07090c, ink #f4f4f2, chapter gold #f5c542, live green #3ddc84
+   TYPE Inter 800 for the script, Inter 500 for controls
+   LAYOUT script fills the screen, reading band at 38%, one control bar at the bottom */
+:root{color-scheme:dark;--bg:#07090c;--ink:#f4f4f2;--dim:#5d646e;--gold:#f5c542;--go:#3ddc84;--bar:#12161c;--edge:#262c35}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow-y:scroll;scrollbar-width:none;padding-left:max(6vw,16px,env(safe-area-inset-left,0px));padding-right:max(6vw,16px,env(safe-area-inset-right,0px))}
+#stage::-webkit-scrollbar{display:none}
+#stage.mirror{transform:scaleX(-1)}
+#script{max-width:1100px;margin:0 auto;padding-top:38vh;padding-bottom:70vh}
+.ch{color:var(--gold);font-weight:800;font-size:calc(var(--fs)*.42);letter-spacing:.02em;margin:1.6em 0 .5em}
+.ln{display:flex;gap:.6em;font-weight:800;font-size:var(--fs);line-height:1.28;margin:0 0 .9em;color:var(--dim);transition:color .2s}
+.ln .n{flex:none;font-size:.32em;font-weight:700;padding-top:.9em;width:2.6em;color:var(--dim)}
+.ln.on{color:var(--ink)}
+.ln.on .n{color:var(--go)}
+#band{position:fixed;left:0;right:0;top:38vh;height:0;pointer-events:none}
+#band::before,#band::after{content:"";position:absolute;top:-6px;border:14px solid transparent}
+#band::before{left:4px;border-left-color:var(--go)}
+#band::after{right:4px;border-right-color:var(--go)}
+#help{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(6vw,16px) 10px;background:linear-gradient(var(--bg) 70%,transparent);font-size:14px;color:#aab1ba}
+#help b{color:var(--ink)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:#1d232b;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#262d37}
+button:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+button.pri{background:var(--go);color:#062b16;border-color:var(--go);min-width:96px}
+.grp{display:flex;align-items:center;gap:6px}
+.val{font:600 15px Inter;min-width:5.5em;text-align:center;color:#cfd4da;white-space:nowrap}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--go);width:0}
+@media(max-width:600px){.val{min-width:4.2em}button{padding:0 10px}#help{font-size:13px}}
+.cue{display:block;color:#ffd600;font-size:.42em;font-weight:800;line-height:1.3;margin:0 0 .35em;letter-spacing:.01em}
+.ln.on .cue{color:#ffe14d}
+</style>
+<div id="stage"><div id="script"></div></div>
+<div id="band"></div>
+<div id="prog"></div>
+<div id="help">__HELP__</div>
+<div id="bar">
+  <button class="pri" id="play">Start</button>
+  <div class="grp"><button id="back" aria-label="Previous line">◀ Line</button><button id="next" aria-label="Next line">Line ▶</button></div>
+  <div class="grp"><button id="slow" aria-label="Slower">−</button><span class="val" id="spd"></span><button id="fast" aria-label="Faster">+</button></div>
+  <div class="grp"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
+  <button id="mir">Mirror</button>
+  <button id="top">Top</button>
+</div>
+<script>
+{
+const LINES=__LINES__;
+const st=document.getElementById('stage'),sc=document.getElementById('script');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last='';
+sc.innerHTML=LINES.map((l,i)=>{const h=l.c!==last?`<div class="ch">${esc(l.c)}</div>`:'';last=l.c;return h+`<div class="ln" data-i="${i}"><span class="n">${l.k}</span><span>${l.q?`<span class="cue">${esc(l.q)}</span>`:''}${esc(l.t)}</span></div>`}).join('');
+const lns=[...sc.querySelectorAll('.ln')];
+const words=LINES.reduce((a,l)=>a+((l.t.match(/\S+/g)||[]).length||1),0);
+let wpm=150,fs=48,playing=false,mirror=false,acc=0,lastT=0;
+try{const s=JSON.parse(localStorage.getItem('v81-devlog-shorts-teleprompter')||'{}');if(s.wpm)wpm=s.wpm;if(s.fs)fs=s.fs;if(s.mirror)mirror=true}catch(e){}
+const save=()=>{try{localStorage.setItem('v81-devlog-shorts-teleprompter',JSON.stringify({wpm,fs,mirror}))}catch(e){}};
+const bandY=()=>window.innerHeight*0.38;
+function applyFs(){const m=Math.min(fs,Math.max(26,window.innerWidth/11));document.documentElement.style.setProperty('--fs',m+'px')}
+function show(){document.getElementById('spd').textContent=wpm+' wpm';st.classList.toggle('mirror',mirror);document.getElementById('mir').textContent=mirror?'Mirror on':'Mirror';document.getElementById('play').textContent=playing?'Stop':'Start'}
+function cur(){const y=bandY();let best=0,bd=1e9;lns.forEach((el,i)=>{const r=el.getBoundingClientRect();const d=r.top<=y&&r.bottom>=y?0:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y));if(d<bd){bd=d;best=i}});return best}
+function mark(){const c=cur();lns.forEach((el,i)=>el.classList.toggle('on',i===c));const mx=st.scrollHeight-st.clientHeight;document.getElementById('prog').style.width=(mx>0?100*st.scrollTop/mx:0)+'%'}
+function go(i){i=Math.max(0,Math.min(lns.length-1,i));const el=lns[i];st.scrollTop+=el.getBoundingClientRect().top-bandY()+4}
+function tick(t){if(!playing){lastT=0;return}if(lastT){const dt=(t-lastT)/1000;const pxPerWord=(sc.scrollHeight-window.innerHeight*1.08)/words;acc+=wpm/60*pxPerWord*dt;const step=Math.floor(acc);if(step){st.scrollTop+=step;acc-=step}if(st.scrollTop>=st.scrollHeight-st.clientHeight-1){playing=false;show()}}lastT=t;requestAnimationFrame(tick)}
+function toggle(){playing=!playing;show();if(playing)requestAnimationFrame(tick)}
+const on=(id,f)=>document.getElementById(id).addEventListener('click',f);
+on('play',toggle);on('next',()=>go(cur()+1));on('back',()=>go(cur()-1));
+on('slow',()=>{wpm=Math.max(80,wpm-10);show();save()});on('fast',()=>{wpm=Math.min(260,wpm+10);show();save()});
+on('small',()=>{fs=Math.max(26,fs-4);applyFs();save()});on('big',()=>{fs=Math.min(96,fs+4);applyFs();save()});
+on('mir',()=>{mirror=!mirror;show();save()});on('top',()=>{playing=false;show();st.scrollTop=0});
+st.addEventListener('click',toggle);
+document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowUp'){e.preventDefault();wpm=Math.min(260,wpm+10);show();save()}else if(e.key==='ArrowDown'){e.preventDefault();wpm=Math.max(80,wpm-10);show();save()}else if(e.key==='ArrowRight'){go(cur()+1)}else if(e.key==='ArrowLeft'){go(cur()-1)}});
+st.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',()=>{applyFs();mark()});
+applyFs();show();mark();
+}
+</script>

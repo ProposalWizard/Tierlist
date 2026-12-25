@@ -334,7 +334,7 @@ export function CabinetGrid({ items, onOpen }: { items: { competition: string; c
     <div key={h.competition} className="relative flex flex-col items-center px-1 pb-1.5 pt-2" style={{ background: "linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.3))", boxShadow: "inset 0 -3px 0 rgba(120,72,24,.85), inset 0 0 0 1px rgba(255,255,255,.07)" }}>
       <TrophyImage name={h.competition} height={40} />
       <span className="absolute right-1 top-1 px-1 text-[11px] font-black leading-[15px] text-gray-950" style={{ background: GOLD, borderRadius: 2 }}>×{h.count}</span>
-      <span className="mt-1 w-full truncate text-center text-[9px] font-black uppercase tracking-wide text-white/80">{tileName(h.competition)}</span>
+      <span className="mt-1 line-clamp-2 w-full text-balance text-center text-[9px] font-black uppercase leading-[11px] tracking-wide text-white/80">{tileName(h.competition)}</span>
     </div>
   ));
   return onOpen

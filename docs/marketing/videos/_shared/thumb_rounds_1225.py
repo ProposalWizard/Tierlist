@@ -729,6 +729,19 @@ def fm():
         txt(im, "SAVE MAN UNITED", 640, 24, size=112, anchor="tc"); put(im, harry("worry"), 540, 640, halo=BLACK); utd(im, 640, 625, 140, True)
         icon(im, "openai", 90, 250, 70, GPT); icon(im, "claude", 1190, 250, 70, CLAUDE); return im
 
+    def real(im, box, who, label, tint, lx):
+        """The real match screen when .recordings/thumbs/v77-gpt-vs-claude-fm27/frames/<who>.png is there, a marked empty slot until then."""
+        f = T + "v77-gpt-vs-claude-fm27/frames/" + who + ".png"
+        if not os.path.exists(f):
+            return slot(im, box, label, tint, lx, 340)
+        im.paste(ImageOps.fit(Image.open(f).convert("RGB"), (box[2] - box[0], box[3] - box[1]), Image.LANCZOS), box[:2])
+
+    @opt("f22", "R4 combine", "f21 without the mission: the Man United job (v79) goes out two days before with that picture, so this one sells the build", "2 HOURS EACH")
+    def _():
+        im = flat(BLACK); real(im, (8, 170, 630, 712), "gpt", "REAL CHATGPT|GAME FRAME", "#17332b", 190); real(im, (650, 170, 1272, 712), "claude", "REAL CLAUDE|GAME FRAME", "#3a2a22", 1090)
+        txt(im, "2 HOURS EACH", 640, 18, size=124, anchor="tc"); put(im, harry("ooh"), 540, 640, halo=BLACK)
+        icon(im, "openai", 104, 266, 88, GPT); icon(im, "claude", 1176, 266, 88, CLAUDE); return im
+
     return O
 
 

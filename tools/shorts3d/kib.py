@@ -22,8 +22,8 @@ def start(w=720,h=1280,samples=12,dof=True):
     import addon_utils;addon_utils.enable('io_scene_gltf2')
     S=bpy.context.scene;r=S.render;r.engine='BLENDER_EEVEE';r.resolution_x=w;r.resolution_y=h;r.fps=FPS;r.image_settings.file_format='JPEG';r.image_settings.quality=96;e=S.eevee
     e.taa_render_samples=samples;e.use_gtao=True;e.gtao_distance=.35;e.gtao_factor=1.1;e.use_soft_shadows=True;e.shadow_cube_size='512';e.shadow_cascade_size='2048';e.light_threshold=.02;e.use_bloom=False;e.use_shadow_high_bitdepth=False;e.bokeh_max_size=28
-    S.view_settings.view_transform='Filmic';S.view_settings.look='Medium High Contrast';S.view_settings.exposure=0.;S.view_settings.gamma=1.
-    S.world=D.worlds.new('w');S.world.use_nodes=True;FOG[0]=None;_MATS.clear();_LIB.clear();MEN.clear()
+    S.view_settings.view_transform='Standard';S.view_settings.look='None';S.view_settings.exposure=0.;S.view_settings.gamma=1.
+    S.world=D.worlds.new('w');S.world.use_nodes=True;FOG[0]=None;_MATS.clear();_LIB.clear();MEN.clear();_FN.clear()
     c=D.cameras.new('cam');o=D.objects.new('cam',c);S.collection.objects.link(o);S.camera=o;c.sensor_fit='VERTICAL';c.sensor_height=24;c.clip_start=.02;c.clip_end=900;c.dof.use_dof=dof;return S
 def sky(low,high=None,strength=1.,sun=None):
     n=S.world.node_tree;n.nodes.clear();o=n.nodes.new('ShaderNodeOutputWorld');b=n.nodes.new('ShaderNodeBackground');b.inputs[1].default_value=strength;n.links.new(b.outputs[0],o.inputs[0])
@@ -37,12 +37,17 @@ def cam(pos,tgt,lens=35,roll=0,focus=None,f=2.8,shake=0,t=0):
     if roll: q=q@Quaternion((0,0,1),math.radians(roll))
     o.rotation_mode='QUATERNION';o.rotation_quaternion=q;o.data.lens=lens;d=o.data.dof;d.focus_distance=focus if isinstance(focus,(int,float)) else ((Vector(focus) if focus is not None else g)-p).length;d.aperture_fstop=f
 # ---------------------------------------------------------------- materials
-_MATS={};_LIB={}
+_MATS={};_LIB={};_FN=[]
 def _fog(nt,sh):
     """far things fade into the fog colour; cheap, and the same on every material"""
     if not FOG[0]: return sh
     c,den,st=FOG[0];cd=nt.nodes.new('ShaderNodeCameraData');a=nt.nodes.new('ShaderNodeMath');a.operation='SUBTRACT';a.inputs[1].default_value=st;b=nt.nodes.new('ShaderNodeMath');b.operation='MULTIPLY';b.inputs[1].default_value=-den;e=nt.nodes.new('ShaderNodeMath');e.operation='EXPONENT';k=nt.nodes.new('ShaderNodeMath');k.operation='SUBTRACT';k.inputs[0].default_value=1;k.use_clamp=True
-    nt.links.new(cd.outputs['View Distance'],a.inputs[0]);nt.links.new(a.outputs[0],b.inputs[0]);nt.links.new(b.outputs[0],e.inputs[0]);nt.links.new(e.outputs[0],k.inputs[1]);em=nt.nodes.new('ShaderNodeEmission');em.inputs[0].default_value=col(c);m=nt.nodes.new('ShaderNodeMixShader');nt.links.new(k.outputs[0],m.inputs[0]);nt.links.new(sh,m.inputs[1]);nt.links.new(em.outputs[0],m.inputs[2]);return m.outputs[0]
+    nt.links.new(cd.outputs['View Distance'],a.inputs[0]);nt.links.new(a.outputs[0],b.inputs[0]);nt.links.new(b.outputs[0],e.inputs[0]);nt.links.new(e.outputs[0],k.inputs[1]);em=nt.nodes.new('ShaderNodeEmission');em.inputs[0].default_value=col(c);m=nt.nodes.new('ShaderNodeMixShader');nt.links.new(k.outputs[0],m.inputs[0]);nt.links.new(sh,m.inputs[1]);nt.links.new(em.outputs[0],m.inputs[2]);_FN.append((a,b,em));return m.outputs[0]
+def fog(c,den,start=0.):
+    """set or move the fog: colour, how fast it thickens per metre, how far away it starts"""
+    if not FOG[0]: FOG[0]=(c,den,start)
+    FOG[0]=(c,den,start)
+    for a,b,e in _FN: a.inputs[1].default_value=start;b.inputs[1].default_value=-den;e.inputs[0].default_value=col(c)
 def mat(c='#ffffff',rough=.6,metal=0,glow=0,tex=None,alpha=None,spec=.35,name=None,uvscale=None,key=None,clip=False,rim=0,fog=True,bump=None):
     k=key or json.dumps([c,rough,metal,glow,tex,alpha,spec,uvscale,clip,rim,fog,bump]);
     if k in _MATS: return _MATS[k]
@@ -192,18 +197,33 @@ class Man:
         """put an object in his hand: off in metres along (fingers, palm, thumb)"""
         bpy.context.view_layer.update();h=s.meta.get('hands',{}).get(side);n='RightHand' if side=='R' else 'LeftHand';pb=s.arm.pose.bones[n];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones[n].matrix_local.to_quaternion().inverted();v=lambda a:(R@Vector((a[0],-a[2],a[1]))).normalized()
         al,pa,th=v(h['along']),v(h['palm']),v(h['thumb']);p=s.arm.matrix_world@pb.head;o.location=p+al*(off[0]+.09)*s.scale+pa*(off[1]+.03)*s.scale+th*off[2]*s.scale;M=Matrix((th,al,th.cross(al))).transposed().to_4x4();o.rotation_mode='QUATERNION';o.rotation_quaternion=M.to_quaternion()@Matrix.Rotation(math.radians(rot[2]),4,'Z').to_quaternion()@Matrix.Rotation(math.radians(rot[1]),4,'Y').to_quaternion()@Matrix.Rotation(math.radians(rot[0]),4,'X').to_quaternion()
-    def head(s,o,off=(0,0,0),rot=(0,0,0)):
-        """stick an object to his head (hats): off in metres from the head joint, his own x right, y back, z up"""
-        bpy.context.view_layer.update();pb=s.arm.pose.bones['Head'];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones['Head'].matrix_local.to_quaternion().inverted();o.location=s.arm.matrix_world@pb.head+R@(Vector(off)*s.scale);o.rotation_mode='QUATERNION';o.rotation_quaternion=R@Matrix.Rotation(math.radians(rot[0]),4,'X').to_quaternion()
+    def on(s,o,bone,off=(0,0,0),rot=(0,0,0)):
+        """fix an object to one of his bones: off in metres from the joint, his own x (his left), y back, z up"""
+        bpy.context.view_layer.update();pb=s.arm.pose.bones[bone];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones[bone].matrix_local.to_quaternion().inverted();o.location=s.arm.matrix_world@pb.head+R@(Vector(off)*s.scale);o.rotation_mode='QUATERNION';o.rotation_quaternion=R@Matrix.Rotation(math.radians(rot[0]),4,'X').to_quaternion()
+    def head(s,o,off=(0,0,0),rot=(0,0,0)): s.on(o,'Head',off,rot)   # hats, whistles, glasses
+    def near(s,n,off=(0,0,0)):
+        """a point beside one of his bones: off in metres, his own x (his left), y back, z up, turning with the bone"""
+        bpy.context.view_layer.update();pb=s.arm.pose.bones[n];R=(s.arm.matrix_world@pb.matrix).to_quaternion()@s.arm.data.bones[n].matrix_local.to_quaternion().inverted();return s.arm.matrix_world@pb.head+R@(Vector(off)*s.scale)
+    def reach(s,side,T,pole=(0,0,-1)):
+        """bend an arm so the wrist gets to T (world). pole: which way the elbow points (world). call after pose()"""
+        A='Left' if side=='L' else 'Right';pb=s.arm.pose.bones;M=s.arm.matrix_world;up=bpy.context.view_layer.update;up();w=lambda n:M@pb[n].head
+        def turn(n,o,a,b): R=Matrix.Translation(o)@a.rotation_difference(b).to_matrix().to_4x4()@Matrix.Translation(-o);pb[n].matrix=M.inverted()@(R@(M@pb[n].matrix));up()
+        S_,E,H=w(A+'Arm'),w(A+'ForeArm'),w(A+'Hand');a=(E-S_).length;b=(H-E).length;d=Vector(T)-S_;L=max(abs(a-b)+.01,min(d.length,(a+b)*.997));u=d.normalized();c=(a*a+L*L-b*b)/(2*a*L);p=Vector(pole);p=p-u*p.dot(u);p=p.normalized() if p.length>1e-4 else u.orthogonal().normalized()
+        turn(A+'Arm',S_,E-S_,u*(a*c)+p*(a*math.sqrt(max(0,1-c*c))));E=w(A+'ForeArm');turn(A+'ForeArm',E,w(A+'Hand')-E,S_+u*L-E);return s
+    def mouth(s,out=.0):
+        """where his mouth is, for m.head(): the painted mouth, just in front of the lips"""
+        j=s.meta['joints']['Head'];f=s.meta['face'];return (0,-(f['frontZ']-j[2]+out),f['chinY']+.062-j[1])
     def feel(s,f):
         """swap the painted face (faces.py)"""
         if f not in s.faces: s.faces[f]=D.images.load(dress_out(s.body,{**s.wear,'face':f}),check_existing=True) if f else D.images.load(s.tex0,check_existing=True)
         s.mat.node_tree.nodes['TEX'].image=s.faces[f];return s
     def see(s,on): s.me.hide_render=not on
+DRY=None;import re as _re;_VER=_re.search(r"N,'(v\d+)'",open(HERE+'/dress.py').read())[1]
 def dress_out(body,wear):
     """painting needs OpenCV: done by the normal python (prepaint.py) before Blender starts; here we only look it up"""
-    p=W+'/tex/index.json';I=json.load(open(p)) if os.path.exists(p) else {};k=body+'|'+json.dumps(wear,sort_keys=True)
-    if k in I: return I[k]
+    p=W+'/tex/index.json';I=json.load(open(p)) if os.path.exists(p) else {};k=_VER+body+'|'+json.dumps(wear,sort_keys=True)
+    if k in I and os.path.exists(I[k]): return I[k]
+    if DRY is not None: (DRY.append([body,wear]) if [body,wear] not in DRY else None);return W+'/surf/tiles.png'
     import subprocess;o=subprocess.run(['/usr/local/bin/python3' if os.path.exists('/usr/local/bin/python3') else 'python3',HERE+'/paint1.py',body,json.dumps(wear)],capture_output=True,text=True,env={**os.environ,'PYTHONPATH':'','PYTHONHOME':''});r=o.stdout.strip().split('\n')[-1]
     if not r.endswith('.png'): raise RuntimeError(o.stderr[-900:])
     I=json.load(open(p)) if os.path.exists(p) else {};I[k]=r;json.dump(I,open(p,'w'));return r

@@ -56,6 +56,23 @@ export interface EngineFrameFigure {
    * plays exactly this frame of it; the 2D already moves him along the grass.
    */
   celeb?: { clip: string; t: number; loop: boolean };
+  /**
+   * You, on a dribble run: the skill move your last flick showed (lib/star/skillMoves.ts), the side it went
+   * (+1 to a higher x, -1 to a lower) and which flick of the run it was. The 3D view plays it once per `n`.
+   */
+  skill?: { id: string; dir: 1 | -1; n: number } | null;
+}
+
+/** The marks the 2D picture lays on the grass during a dribble run, for a 3D view to lay on its own. */
+export interface EngineFrameRun {
+  /** The line to reach, across the pitch at `y`, from x0 to x1. */
+  line: { y: number; x0: number; x1: number };
+  /** By each man's feet: the side he shows you (`tell` null), or the one he is about to go (0, just starting, to 1, now). */
+  arrows: { x: number; y: number; dir: 1 | -1; tell: number | null }[];
+  /** Under each team-mate you can pass to: the colour says how hard the ball is. */
+  rings: { x: number; y: number; color: string }[];
+  /** The run's own clock against real time (it slows while a man winds up). */
+  rate: number;
 }
 
 export interface EngineFrameKeeper {
@@ -180,6 +197,8 @@ export interface EngineFrame {
   celebrating?: boolean;
   /** Seconds left of the celebration (only while `celebrating`). */
   celebLeft?: number;
+  /** A dribble run is on (or has just ended): its marks on the grass. */
+  run?: EngineFrameRun | null;
 }
 
 export interface EngineFrameLeadIn {

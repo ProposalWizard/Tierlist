@@ -6,6 +6,7 @@
 import { practiceWar } from "./war.mjs";
 import { bestXI, RULES } from "../engine.mjs";
 import { OPENING, theOpening, checkOpening } from "./opening.mjs";
+import { loadFacts, cardLines, readTime } from "./facts.mjs";
 
 const NICE = {
   placed: "placed finish", power: "powered finish", tap_in: "tap-in", header: "header", diving_header: "diving header", volley: "volley",
@@ -47,13 +48,31 @@ const PACE = {
 export const MUSIC = { pre: { track: "01-turning-point", bpm: 86 }, teach: { track: "08-lobby", bpm: 92 }, quick: { track: "04-dribble", bpm: 103 },
   middle: { track: "10-good-spell", bpm: 118 }, build: { track: "02-working-it-out", bpm: 72 }, last: { track: "09-last-attack", bpm: 103 },
   final: { track: "11-final-boss", bpm: 92 }, end: { track: "03-winning", bpm: 103 } };
+// a scorer with a story: his goal is against a club he was stolen from (either of its sides), or he has four or more in this war
+function heroOf(ev, clubs, tally, stolen) {
+  const same = (a, b) => a === b || (clubs[a].clubKey != null && clubs[a].clubKey === clubs[b].clubKey), out = [];
+  for (const g of ev.scorers) if (!g.og && !out.some(h => h.name === g.name)) { const me = g.side === "att" ? ev.att : ev.def, opp = me === ev.att ? ev.def : ev.att;
+    const ex = (stolen[g.name] || []).some(id => same(id, opp) && !same(me, opp)), n = tally[g.name].n;
+    if (ex || n >= 4) out.push({ name: g.name, n, old: ex ? clubs[opp].clubShort || clubs[opp].short : null }); }
+  return out.sort((a, b) => !!b.old - !!a.old || b.n - a.n)[0] || null;
+}
+const heroLine = h => (h.old ? `${sur(h.name)} scores against ${h.old}, the club he was stolen from.` : `${sur(h.name)} again: ${h.n} goals in this war.`);
 // which non-goal moments a big game keeps when only a few fit: red first, then funny, then the rest by time
 const rankExtra = m => (m.type === "red" ? 0 : m.funny ? 1 : m.type === "woodwork" || m.type === "offTheLine" ? 2 : 3);
 
 // 17 Dec: the kick-off and full-time cards are gone by default (three stadium screens in a row read as one shot)
 // 24 Dec: opening "new" = four spoken lines, then the wheel; "old" = 20 s of island, title, six rule pages, a 25 s YOUR CALL
 // (IMP_OPENING=old, for anything filmed against a cut made before 24 Dec 2026)
-export const OPTS = { kickoffCards: false, opening: OPENING };
+// 25 Dec (breakdown of Pazjor's PL video, research/ref-breakdowns/D2.md): a war turns these on from its config (usePlan).
+//   late:  the time goes to the end. Ordinary early games with a score two or more clear show one goal, the wheel is short
+//          after game 5, and the final runs FINAL_MIN seconds or more, with a REACT after its goals and a question at half-time
+//   facts: a file with two lines for each side, for the match card (facts.mjs)     unit: what one of them is called ("side")
+export const OPTS = { kickoffCards: false, opening: OPENING, late: false, facts: null, unit: "club" };
+export const usePlan = o => Object.assign(OPTS, o);
+const LATE = { quick: { wheel: 1.17 }, middle: { wheel: 1.5 }, build: { wheel: 1.7 }, final: { card: 7, lineups: 6.5 } }, FINAL_MIN = 244;
+// a screen's length on the beat of the music under it
+export const onBeat = s => { const beat = 60 / MUSIC[s.music].bpm, q = (beat > 0.75 ? beat / 2 : beat) / (s.kind === "open" ? 2 : 1);   // the spoken opening may cut on a half beat: a line needs its own length
+  return +Math.max(q, Math.round(s.dur / q) * q).toFixed(3); };
 export function buildPlan(seed = 5001) {
   const opening = theOpening();
   const { run, clubs, adj, drama } = practiceWar(seed);
@@ -63,7 +82,7 @@ export function buildPlan(seed = 5001) {
   // ---- board snapshots (the same replay as style/build-scene.mjs, plus wildcards and the window)
   const state = { owner: clubs.map((_, i) => i), squad: clubs.map(c => c.squad.map(p => ({ ...p }))), alive: clubs.map(() => true) };
   const lands = id => state.owner.filter(o => o === id).length;
-  const snaps = [], tally = {}, boots = [];
+  const snaps = [], tally = {}, boots = [], stolen = {};
   for (const ev of run.events) {
     const mine = state.owner.map((o, t) => o === ev.att ? t : -1).filter(t => t >= 0);
     const from = ev.wildcard ? ev.targetLand : mine.filter(t => adj[t].includes(ev.targetLand))[0] ?? mine[0];
@@ -73,6 +92,7 @@ export function buildPlan(seed = 5001) {
       targetLand: ev.targetLand, fromLand: from, homeLand: ev.homeLand, sA: ev.sA, sD: ev.sD, landsAtt: lands(ev.att), landsDef: lands(ev.def),
       riskAtt: risk(ev.att), riskDef: risk(ev.def), giant: Math.abs(ev.sA - ev.sD) >= RULES.giantKiller, xiAtt: xi(ev.att), xiDef: xi(ev.def),
       formAtt: clubs[ev.att].formation, formDef: clubs[ev.def].formation, coachAtt: clubs[ev.att].coach, coachDef: clubs[ev.def].coach, wildcard: !!ev.wildcard };
+    snap.left = snap.alive.slice();   // who is in the count: a wildcard side is not, until it wins
     if (ev.wildcard) { snap.alive = [...new Set([...snap.alive, ev.att])]; }
     for (const t of ev.landsTaken) state.owner[t] = ev.winner;
     if (ev.loser != null) state.alive[ev.loser] = false;
@@ -84,8 +104,14 @@ export function buildPlan(seed = 5001) {
     snap.ownerAfter = state.owner.slice(); snap.aliveAfter = state.alive.map((a, i) => a ? i : -1).filter(i => i >= 0);
     for (const g of ev.scorers) if (!g.og) { const k = g.name; tally[k] = tally[k] || { name: g.name, club: g.side === "att" ? ev.att : ev.def, n: 0 }; tally[k].n++; tally[k].club = g.side === "att" ? ev.att : ev.def; }
     boots.push(Object.values(tally).sort((a, b) => b.n - a.n).slice(0, 5).map(x => ({ ...x })));
+    // the man to name on the REACT card: a scorer with four or more in this war, or one who scored against the side he came from
+    snap.hero = OPTS.late ? heroOf(ev, clubs, tally, stolen) : null;
+    for (const x of ev.steals) (stolen[x.name] ||= []).push(ev.loser);
     snaps.push(snap);
   }
+
+  const lines = cardLines(run, clubs, loadFacts(OPTS.facts), OPTS.unit);
+  snaps.forEach((sn, i) => { sn.factAtt = lines[i].att; sn.factDef = lines[i].def; });
 
   // ---- segments
   const segs = []; let t = 0, bigCount = 0;
@@ -114,8 +140,9 @@ export function buildPlan(seed = 5001) {
     call("Before a ball is kicked: who wins the whole thing? Pick one club, and one dark horse.", 25, "trim to 15 s", { tag: "pre-war" });
   }
 
+  const heroes = new Set(), war = {};   // every scorer's goals so far, counted goal by goal (a goal that is not shown still counts)
   for (const ev of run.events) {
-    const g = ev.turn, ph = phaseOf(g, N, windowGame), P = PACE[ph], sn = snaps[g - 1];
+    const g = ev.turn, ph = phaseOf(g, N, windowGame), late = OPTS.late, P = late && g > 5 && !ev.wildcard ? { ...PACE[ph], ...LATE[ph] } : PACE[ph], sn = snaps[g - 1];
     const A = short(ev.att), D = short(ev.def);
     // big game (our own rule; Harry 17 Dec: the engine's top-12 rule fired 37 of 39 times). A small side is outside the
     // top 8 at the start and holds 3 lands or fewer. Small v small (no wildcard, not the last 4 games) shows goals only.
@@ -123,7 +150,7 @@ export function buildPlan(seed = 5001) {
     const big = !(smallSide(ev.att, sn.landsAtt) && smallSide(ev.def, sn.landsDef)) || !!ev.wildcard || ph === "last" || ph === "final";
     const gs = { game: g, phase: ph };
     if (ev.wildcard) { const tell = first("wildcard", true);
-      add({ ...gs, kind: "wild", dur: tell ? 5.5 : ph === "quick" ? 4 : 5, label: `WILDCARD: ${A} comes back for its home city`, ...(tell && { explain: "A beaten club gets one shot at its home." }) }); }
+      add({ ...gs, kind: "wild", dur: tell ? 5.5 : ph === "quick" ? 4 : 5, label: `WILDCARD: ${A} comes back for its home city`, ...(tell && { explain: `A beaten ${OPTS.unit} gets one shot at its home.` }) }); }
     if (ph !== "final") add({ ...gs, kind: "wheel", dur: P.wheel, label: ev.wildcard ? `Wheel lands on WILDCARD` : `Wheel: ${A} attacks` });
     const stretched = Math.max(sn.landsAtt, sn.landsDef) >= RULES.overstretchFrom;
     const tip = first("home", ev.homeLand) ? { head: "HOME CROWD", body: `${D} are at home: +${RULES.homeBonus} to their rating` }
@@ -132,7 +159,7 @@ export function buildPlan(seed = 5001) {
     // YOUR CALL before the result: which games get one
     const top8 = id => rankOf[id] < 8, bothBig = top8(ev.att) && top8(ev.def);
     const preCall = ph === "teach" ? g === 1 : ph === "quick" ? (bothBig || ev.wildcard) : ph === "middle" ? g % 3 === 0 || ev.wildcard : ph === "build" ? g % 2 === 0 || ev.wildcard : ph !== "final";
-    add({ ...gs, kind: "card", dur: P.card, label: `Match card: ${A} v ${D} (${sn.landsAtt + sn.landsDef} lands at stake)` });
+    add({ ...gs, kind: "card", dur: sn.factAtt || sn.factDef ? Math.max(P.card + 2.5, readTime([sn.factAtt, sn.factDef])) : P.card, label: `Match card: ${A} v ${D} (${sn.landsAtt + sn.landsDef} lands at stake)` });
     if (P.lineups) { add({ ...gs, kind: "lineup", side: "att", dur: P.lineups, label: `Line-up: ${A}` }); add({ ...gs, kind: "lineup", side: "def", dur: P.lineups, label: `Line-up: ${D}` }); }
     if (ph === "final") call("THE FINAL. Who wins it, and what's the score?", 30, "keep", gs);
     else if (preCall) call(ev.wildcard ? `Wildcard! Can ${A} take its home back from ${D}?` : ph === "last" ? `${sn.alive.length} left. ${A} or ${D}? Who goes through?` : `${A} v ${D}: who wins this?`, ph === "last" ? 12 : ph === "build" ? 7 : 5, ph === "last" ? "keep" : "trim to 4 s, or cut", gs);
@@ -142,28 +169,41 @@ export function buildPlan(seed = 5001) {
     const goals = ev.moments.filter(m => m.type === "goal" || m.type === "ownGoal");
     let extras = big ? ev.moments.filter(m => !["goal", "ownGoal", "shootout"].includes(m.type)) : [];
     extras = extras.slice().sort((a, b) => rankExtra(a) - rankExtra(b) || a.min - b.min).slice(0, P.extras);
-    const shown = [...goals, ...extras].sort((a, b) => a.min - b.min);
-    let sc = [0, 0];
-    for (const m of shown) {
+    let shown = [...goals, ...extras].sort((a, b) => a.min - b.min);
+    // an ordinary early game that was never close: the goal that says it (the hero's, else the winner's last)
+    const derby = clubs[ev.att].clubKey != null && clubs[ev.att].clubKey === clubs[ev.def].clubKey, plain = late && ["quick", "middle"].includes(ph) && !ev.wildcard && !ev.pens && !derby && ev.upsetBy < 6 && Math.abs(ev.score[0] - ev.score[1]) >= 2;
+    if (plain) { const own = goals.filter(m => (m.side === "att" ? ev.att : ev.def) === ev.winner), one = goals.filter(m => sn.hero && m.name === sn.hero.name && m.type === "goal").at(-1) || own.at(-1) || goals.at(-1); shown = one ? [one] : shown; }
+    let sc = [0, 0], half = false;
+    const F = late && ph === "final", lead = x => Math.sign(x[0] - x[1]);
+    for (const m of plain ? goals : shown) {
+      if (F && !half && m.min > 45 && m !== shown[0]) { half = true; call(`Half time: ${A} ${sc[0]}-${sc[1]} ${D}. Who wins it from here?`, 18, "keep", { ...gs, tag: "half-time" }); }
+      const before = lead(sc);
       if (m.type === "goal") sc[m.side === "att" ? 0 : 1]++;
       if (m.type === "ownGoal") sc[m.side === "att" ? 0 : 1]++;
       const isGoal = m.type === "goal" || m.type === "ownGoal";
+      if (m.type === "goal") war[m.name] = (war[m.name] || 0) + 1;
+      if (!shown.includes(m)) continue;   // not shown, but it counts on the score board
       const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "var_check" ? 6 : m.type === "red" ? Math.max(4.5, P.other) : P.other;   // VAR: the review and the signal need 6 s   // a red needs time for the card to show
       const who = m.name ? sur(m.name) : "";
       const desc = m.type === "var_check" ? `VAR checks ${who}'s goal for ${NICE[m.check] || m.check}: it stands` : m.type === "injury" ? `${who} down injured (${NICE[m.finish] || m.finish}), ${m.outcome === "limps_off" ? "limps off" : "plays on"}`
         : m.type === "yellow_bad_tackle" ? `${who} booked (${NICE[m.finish] || m.finish}${m.on ? ` on ${sur(m.on)}` : ""})` : m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
         : m.type === "offTheLine" ? `${sur(m.by || "defender")} clears ${who}'s shot (${NICE[m.finish] || m.finish})` : `${who}: ${NICE[m.finish] || m.finish}${m.foot && m.foot !== "head" && isGoal ? `, ${m.foot} foot` : ""}`;
       add({ ...gs, kind: "slot3d", dur, label: `3D: ${desc}, ${m.min}'`, slot3d: { type: m.type, what: TYPE3D[m.type], name: m.name, finish: m.finish, foot: m.foot, buildUp: m.buildUp, passes: m.passes, check: m.check, outcome: m.outcome, on: m.on,
-        min: m.min, side: m.side, club: m.side === "att" ? ev.att : ev.def, score: sc.slice(), replay: ph === "last" || ph === "final", key: `${g}|${m.type}|${m.min}|${m.name}` } });
+        min: m.min, side: m.side, club: m.side === "att" ? ev.att : ev.def, score: sc.slice(), replay: ph === "last" || ph === "final", key: `${g}|${m.type}|${m.min}|${m.name}`, ...(m.type === "goal" && { war: war[m.name] }) } });
+      // the final: his face after its goals (all of them up to four; in a wild one, those that change who is ahead, and the last)
+      if (F && isGoal && (goals.length <= 4 || lead(sc) !== before || m === goals.at(-1))) add({ ...gs, kind: "react", speak: true, dur: 5, label: "React", cut: "keep",
+        prompt: `${sc[0]}-${sc[1]}. ${m.type === "ownGoal" ? "An own goal, in the final!" : war[m.name] >= 4 ? `${who} again: ${war[m.name]} goals in this war.` : `${who} scores.`} Your reaction.` });
     }
     if (OPTS.kickoffCards) add({ ...gs, kind: "fulltime", dur: ph === "quick" ? 0.8 : 1.2, label: `Full time ${ev.score.join("-")}` });
     if (ev.pens) add({ ...gs, kind: "slot3d", dur: P.shootout, label: `3D: penalty shootout ${ev.pens.join("-")}`, slot3d: { type: "shootout", what: "shootout", score: ev.pens, club: ev.winner, key: `${g}|shootout` } });
     add({ ...gs, kind: "result", dur: P.result, label: `Result: ${short(ev.winner)} win${ev.pens ? " on penalties" : ""}${ev.loser != null ? `, ${short(ev.loser)} out` : ""}` });
     // full-screen face moments (agreed list): the first knock-out, every giant that falls, penalties, a wildcard, big last games
     const shock = g === 1 || ev.upsetBy >= 6 || ev.pens || ev.wildcard || (ph === "last" && ev.score[0] + ev.score[1] >= 4);
-    if (shock && ph !== "final") add({ ...gs, kind: "react", speak: true, dur: ph === "quick" ? 4 : ph === "last" ? 7 : 5, label: "React", prompt: g === 1 ? "The first club is gone. Your reaction." : ev.pens ? "Penalties! Your reaction." : ev.upsetBy >= 6 ? "A giant just fell. Your reaction." : ev.wildcard ? "The wildcard is done. Your reaction." : "What a game. Your reaction.", cut: "trim to what you said" });
+    const named = sn.hero && !heroes.has(sn.hero.name + (sn.hero.old || "")) && !!heroes.add(sn.hero.name + (sn.hero.old || ""));   // the first time a man gets a line, he gets a REACT card of his own if the game has none
+    if (!shock && named && ph !== "final") add({ ...gs, kind: "react", speak: true, dur: 4, label: "React", prompt: `${heroLine(sn.hero)} Your reaction.`, cut: "trim to what you said" });
+    if (shock && ph !== "final") add({ ...gs, kind: "react", speak: true, dur: ph === "quick" ? 4 : ph === "last" ? 7 : 5, label: "React", prompt: `${g === 1 ? `The first ${OPTS.unit} is gone.` : ev.pens ? "Penalties!" : ev.upsetBy >= 6 ? "A giant just fell." : ev.wildcard ? "The wildcard is done." : "What a game."}${sn.hero ? " " + heroLine(sn.hero) : ""} Your reaction.`, cut: "trim to what you said" });
     const giant = first("giant", ev.steals.length > 1);
-    for (const [k, s] of ev.steals.entries()) add({ ...gs, kind: "steal", ...(giant && !k && { tip: { head: "GIANT-KILLER", body: `Beat a far better side, steal two: ${s.name} first` } }), dur: giant && !k ? Math.max(3.4, P.steal) : k ? Math.max(1.4, P.steal * 0.6) : P.steal, label: `Steal: ${short(ev.winner)} take ${s.name} from ${short(ev.loser)}`, steal: s });
+    for (const [k, s] of F ? [] : ev.steals.entries()) add({ ...gs, kind: "steal", ...(giant && !k && { tip: { head: "GIANT-KILLER", body: `Beat a far better side, steal two: ${s.name} first` } }), dur: giant && !k ? Math.max(3.4, P.steal) : k ? Math.max(1.4, P.steal * 0.6) : P.steal, label: `Steal: ${short(ev.winner)} take ${s.name} from ${short(ev.loser)}`, steal: s });
     if (ev.wildcard?.reclaimed?.length) add({ ...gs, kind: "reclaim", dur: 4, label: `${A} takes back ${ev.wildcard.reclaimed.length} stolen players` });
     if (ph !== "final") add({ ...gs, kind: "after", dur: P.after, label: `Board: ${ev.landsTaken.length} land${ev.landsTaken.length === 1 ? "" : "s"} to ${short(ev.winner)} · ${ev.alive} clubs left` });
     if (g === 1 && fresh) call("One down. Who wins the whole thing? Pick one club, and one dark horse.", 8, "trim to 6 s", { ...gs, tag: "pre-war" });
@@ -171,7 +211,7 @@ export function buildPlan(seed = 5001) {
       call(`${short(ev.rebellion.club)} are back. Can they last?`, 8, "trim to 5 s", gs); }
     if (ev.window) {
       add({ ...gs, kind: "windowIntro", dur: 5, label: `HALFWAY: transfer window, ${ev.alive} clubs left, weakest picks first` });
-      call("Halfway. Who's your favourite now? And who should the weakest club sign?", 18, "trim to 10 s", gs);
+      call(`Halfway. Who's your favourite now? And who should the weakest ${OPTS.unit} sign?`, 18, "trim to 10 s", gs);
       const per = 6; for (let i = 0; i < ev.window.length; i += per) add({ ...gs, kind: "window", dur: 7, label: `Window picks ${i + 1}-${Math.min(ev.window.length, i + per)}`, picks: ev.window.slice(i, i + per) });
       add({ ...gs, kind: "boot", dur: 4, label: "Golden Boot so far" });
     }
@@ -179,9 +219,14 @@ export function buildPlan(seed = 5001) {
     if (ev.alive === 8 && ph !== "final") call("8 clubs left. Rank them: who's winning this now?", 20, "trim to 12 s", gs);
     if (g === N - 1) { add({ ...gs, kind: "boot", dur: 5, label: "Golden Boot before the final" }); }
   }
+  // the final gets its time (FINAL_MIN from its arrow to the end of his reaction to the winner): what it is short of goes to
+  // the question at half-time, the prediction, the two line-ups and the last reaction, in that order, each up to its limit
+  const stretch = () => { if (!OPTS.late) return; const fs = segs.filter(s => s.game === N), sum = () => segs.filter(s => s.game === N && s.kind !== "recap" && s.kind !== "boot").reduce((a, s) => a + s.dur, 0);
+    for (const [test, max] of [[s => s.tag === "half-time", 28], [s => s.kind === "call" && !s.tag, 38], [s => s.kind === "lineup", 9], [s => s.tag === "winner", 40]]) for (const s of fs.filter(test)) { const need = FINAL_MIN - sum(); if (need > 0) s.dur = Math.min(max, s.dur + need); } };
   const fin = run.events.at(-1);
   add({ game: N, kind: "winner", dur: 10, label: `WINNER: ${short(run.champion)}` });
   call("They've done it. Your reaction.", 30, "keep (the best bit)", { game: N, tag: "winner" });
+  stretch();
   add({ game: N, kind: "recap", dur: 14, label: "Recap: the island game by game (fast replay of the board)" });
   add({ game: N, kind: "boot", dur: 6, label: "Final Golden Boot" });
   add({ kind: "outro", dur: 40, speak: true, label: "Outro: your verdict + what next", prompt: "(recorded AFTER) Your verdict, best moment, who you'd have bet on, what we do next.", separate: "after", cut: "keep" });
@@ -192,8 +237,7 @@ export function buildPlan(seed = 5001) {
   let seen = false;
   for (const s of segs) { if (s.game) seen = true;
     s.music = ["winner", "recap", "outro", "end"].includes(s.kind) || s.tag === "winner" ? "end" : s.phase || (seen ? "end" : "pre");
-    const beat = 60 / MUSIC[s.music].bpm, q = (beat > 0.75 ? beat / 2 : beat) / (s.kind === "open" ? 2 : 1);   // the spoken opening may cut on a half beat: a line needs its own length
-    s.dur = +Math.max(q, Math.round(s.dur / q) * q).toFixed(3); }
+    s.dur = onBeat(s); }
   t = 0; for (const s of segs) { s.t = +t.toFixed(3); t += s.dur; }
   const speak = segs.filter(s => s.speak);
   const live = speak.filter(s => !s.separate), sep = speak.filter(s => s.separate);

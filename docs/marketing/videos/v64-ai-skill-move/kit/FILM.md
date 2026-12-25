@@ -10,7 +10,7 @@ Nothing is faked (RUL-KIB-002): one prompt, once, on camera. The real numbers go
 | Time | Shot | What you do | Lines |
 |---|---|---|---|
 | 12:55 | K0 phone on the grass | Stand on the grass, phone in your hands, type for 5 seconds. Do it twice: once looking down, once looking up at the end. We add the words beside you | none |
-| 13:00 | K1 the ask | Prompt, five names, pick one. **Search it on YouTube for two minutes, on screen**, and say the closest real move you found. **Then paste the whole answer into our chat** so the 3D build starts | A1-A6 |
+| 13:00 | K1 the ask | Prompt, five names. **Before you pick, 30 seconds on your phone with [the FC 27 list](https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/research/ref-breakdowns/C10.md): all 142 moves, by what the ball does.** Pick one. **Search it on YouTube for two minutes, on screen**, and say the closest real move you found. **Then paste the whole answer into our chat** so the 3D build starts | A1-A6 |
 | 13:20 | K3 can I do it? | First hold your phone over the ball for 10 seconds and point at where each foot goes. Then ten tries, side-on, **camera on one spot, never moved**. After tries 3, 6 and 9 say one thing you are changing. **Then three more, close on your feet.** Keep a bad one: it goes in the first 10 seconds. **Send your best try too** (one clip, by phone): we film the 3D man from the same side | B0-B2 |
 | 13:45 | K3b the plan | Pen and paper on the grass: you, Mikey, the ball, an arrow for the way he should go, an arrow for the way it really goes. 10 seconds. The viewer has to know what Mikey doesn't | P1 |
 | 13:50 | K2 intro | To the lens, before Mikey arrives | I1, I2 |
@@ -59,7 +59,9 @@ Claude (in our chat) must not guess the move before this, or help the answer.
 
 ## 4. How to pick the one move (say the reason on camera, A5)
 1. **You can try it:** at least the first steps, with a ball.
-2. **It looks new:** Claude's "what makes yours different" line holds up. Search its steps on YouTube for two minutes, on screen.
+2. **It looks new:** Claude's "what makes yours different" line holds up. Check it against the FC 27 list first (30 seconds, on your phone), then search its steps on YouTube for two minutes, on screen.
+   - Same feet and same ball path as one on the list: it's an old move. Say its real name on camera and take the next one.
+   - Nothing close: say "it's not in FC 27". Don't say "nobody has ever done it": the list is one game's moves.
 3. **You can see it from the side in 1 to 3 seconds.**
 If two pass, take the one with the sillier name.
 
