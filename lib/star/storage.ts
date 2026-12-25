@@ -1,4 +1,5 @@
 import { gzipText, SAVE_BODY_HEADER } from "./saveBody";
+import { fetchAccountCopy, sendToAccount } from "./accountBackups";
 import { withStars, isOldStarScale, starLevel } from "./starPoints";
 import { INJURIES_ON, isRolledInjury } from "./injurySwitch";
 import { migrateReputation } from "./reputation";
@@ -1246,7 +1247,7 @@ export function keepCareerBackup(accountScope: string, slot: number, career: Car
   const have = listCareerBackups(accountScope);
   const fp = backupProgress(form);
   const same = fp ? have.find((b) => b.slot === slot && (b.progress ?? backupProgress(b.career)) === fp) : undefined;
-  if (same) return same;
+  if (same) { sendBackup(accountScope, slot, why, form); return same; }
   const entry: CareerBackup = {
     id: `b-${now.toString(36)}-${randomId()}`,
     ...(fp ? { progress: fp } : {}),
@@ -1255,7 +1256,19 @@ export function keepCareerBackup(accountScope: string, slot: number, career: Car
     season: career.season,
     career: form,
   };
-  return writeBackups(accountScope, [...have, entry], now) ? entry : null;
+  if (!writeBackups(accountScope, [...have, entry], now)) return null;
+  sendBackup(accountScope, slot, why, form);
+  return entry;
+}
+
+/** The same copy goes to the account too, when it keeps them (accountBackups.ts). Never waited for. */
+function sendBackup(accountScope: string, slot: number, why: string, form: unknown): void {
+  if (isSignedInScope(accountScope)) void sendToAccount(slot, why, form);
+}
+
+/** This device could not keep a copy (it is full): can the account? Waits for the answer (card D8). */
+export async function backupCareerOnline(accountScope: string, slot: number, career: CareerState, why: string): Promise<boolean> {
+  return isSignedInScope(accountScope) ? sendToAccount(slot, why, toSavedForm(withStars(career))) : false;
 }
 
 /** Store the list; when it will not fit, once more without the ones older than 30 days. */
@@ -1306,6 +1319,19 @@ export function restoreCareerBackup(
 ): RestoreResult {
   const b = listCareerBackups(accountScope).find((x) => x.id === backupId);
   if (!b) return { ok: false, why: "That backup is not on this device any more. Nothing was changed." };
+  return restoreCopy(accountScope, b, current, now);
+}
+
+/** The same restore, for a backup kept with the account: fetched first, then exactly the steps above. */
+export async function restoreAccountBackup(
+  accountScope: string, a: { id: string; slot: number; at: number; why: string }, current?: CareerState | null, now = Date.now(),
+): Promise<RestoreResult> {
+  const form = await fetchAccountCopy(a.id);
+  if (!form) return { ok: false, why: "Couldn't get that backup. Check your signal and try again. Nothing was changed." };
+  return restoreCopy(accountScope, { ...a, playerName: "", season: 0, career: form }, current, now);
+}
+
+function restoreCopy(accountScope: string, b: CareerBackup, current: CareerState | null | undefined, now: number): RestoreResult {
   const career = careerFromBackup(b);
   if (!career) return { ok: false, why: "That backup could not be read. Nothing was changed." };
   const scope = slotScope(accountScope, b.slot);

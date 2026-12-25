@@ -32,7 +32,7 @@ import {
   clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
   syncSlotsFromCloud, cloudIsAheadOfDevice,
-  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected, backupCareer, WHY_DELETED,
+  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
 } from "@/lib/star/storage";
 import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/lib/star/hallOfFame";
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
@@ -189,6 +189,7 @@ import PostMatch, { achievementToastDelay } from "@/components/star/PostMatch";
 import { type DrawRound } from "@/components/star/CupDrawReveal";
 import { shortClub } from "@/lib/star/media/grammar";
 import { useMatchMark } from "@/lib/star/useMatchMark";
+import { keepCopyThen } from "@/lib/star/keepCopyThen";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
@@ -3050,7 +3051,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     keepRetiredThen(slot, () => {
       // Kept as a backup first (Settings → Saves → Backups), never just lost.
       const gone = slot === activeSlotRef.current && career ? career : peekSlotCareer(scopeRef.current, slot);
-      if (gone) backupCareer(scopeRef.current, slot, gone, WHY_DELETED);
+      keepCopyThen(scopeRef.current, slot, gone, () => {
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot === activeSlotRef.current) {
@@ -3064,6 +3065,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // to show this slot empty.
         bumpSaves(v => v + 1);
       }
+      });
     });
   }, [career, resetTransientState, keepRetiredThen]);
 
@@ -3146,15 +3148,16 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [settingsFromTitle, career]);
 
   const handleFullReset = useCallback(() => {
-    const reset = () => {
-      // Kept as a backup first (Settings → Saves → Backups), never just lost.
-      if (career) backupCareer(scopeRef.current, activeSlotRef.current, career, WHY_DELETED);
-      clearCareer(slotScope(scopeRef.current, activeSlotRef.current));
-      clearCareerFromCloud(activeSlotRef.current);
+    // Kept as a backup first (Settings → Saves → Backups), never just lost.
+    const slot = activeSlotRef.current;
+    const reset = () => keepCopyThen(scopeRef.current, slot, career, () => {
+      clearCareer(slotScope(scopeRef.current, slot));
+      clearCareerFromCloud(slot);
+      if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
       resetTransientState();
       setCareer(null);
       setPhase("profile-setup");
-    };
+    });
     // In-app, not confirm(): a browser box throws the player out of full screen.
     // A retired career is kept in the Hall of Fame, so nothing is lost.
     if (career?.retired) keepRetiredThen(activeSlotRef.current, reset);
