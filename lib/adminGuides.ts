@@ -3508,16 +3508,16 @@ export const ADMIN_GUIDES = {
   },
 
   "/mb": {
-    title: "Moss & Bramble",
+    title: "Mo and Barry",
     what: "A two-player run-and-jump game to play online with a friend. Our own characters, places and music. Only the team and testers can open it.",
     buttons: [
       { group: "Start", items: [
-        ["Play with a friend", "Opens your own room with a five-letter code. One of you is Moss, the other Bramble."],
+        ["Play with a friend", "Opens your own room with a five-letter code. One of you is Mo, the other Barry."],
         ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
         ["Got their code? / Join", "Type a friend's code to go into their room instead."],
         ["Pick a place", "Shows the map once your friend is in. Either of you can choose; you both go."],
         ["Two on this screen", "Computers only: two people on one keyboard, or with controllers."],
-        ["Play alone", "Just you, as Moss."],
+        ["Play alone", "Just you, as Mo."],
         ["Sound and music buttons", "Turn each on or off."],
         ["Wide view (the wide screen button)", "Shows more of the way ahead and keeps your friend in the picture when they are near. Best with the phone on its side. Also on the pause screen."],
         ["The wood / Far places", "The two halves of the map. The wood opens one place at a time. The four far places are open from the start."],
@@ -3535,9 +3535,9 @@ export const ADMIN_GUIDES = {
       { group: "Playing on a computer", items: [
         ["A D or arrows", "Move. Shift runs. Hold it next to your friend to carry them, let go to throw. With the sling it throws a leaf."],
         ["W, Space or up", "Jump. Again in the air: a twirl that slows your fall. S or down ducks, and slams in the air."],
-        ["Q", "Puff up. On a shared keyboard, Bramble uses Backspace or right Ctrl."],
+        ["Q", "Puff up. On a shared keyboard, Barry uses Backspace or right Ctrl."],
         ["Esc or P", "Pause."],
-        ["Two on this screen", "Moss: A D W S and left Shift. Bramble: arrows and right Shift. Controllers work too."],
+        ["Two on this screen", "Mo: A D W S and left Shift. Barry: arrows and right Shift. Controllers work too."],
       ] },
       { group: "Lives and continues", items: [
         ["The number after ×", "Lives left. You start with 5. Every 50 dewdrops gives you both one more."],

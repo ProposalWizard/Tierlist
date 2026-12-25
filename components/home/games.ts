@@ -46,7 +46,7 @@ export const TEAM_GAMES: { name: string; href: string; art: string }[] = [
   { name: "Read the Game", href: "/read-the-game", art: "/home/thumbs/readthegame.webp" },
   { name: "Mind the Window", href: "/mind-the-window", art: "/home/thumbs/mindthewindow.webp" },
   { name: "Gaffers", href: "/gaffers", art: "/home/thumbs/gaffers.webp" },
-  { name: "Moss & Bramble", href: "/mb", art: "/home/thumbs/mossbramble.webp" },
+  { name: "Mo and Barry", href: "/mb", art: "/home/thumbs/mossbramble.webp" },
 ];
 
 export type HomeLook = "a" | "b" | "c" | "d";
