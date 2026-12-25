@@ -69,10 +69,10 @@ export function makerFromLink(link: string): { platform: Platform | "web"; name:
 
 /** The first link in some text. Phones share "Look at this https://…", and people paste "youtu.be/abc" without the start. */
 export function linkIn(text: string): string | null {
-  const m = /https?:\/\/[^\s<>"'“”]+/i.exec(text)?.[0] ?? /(?:^|[\s(])((?:www\.[a-z0-9-]+\.[a-z.]{2,}|(?:[a-z]+\.)?(?:youtube|tiktok|instagram|facebook|twitter|x)\.com|youtu\.be|fb\.watch|t\.co)\/[^\s<>"'“”]*)/i.exec(text)?.[1]; if (!m) return null;
+  const m = /https?:\/\/[^\s<>"'“”]+/i.exec(text)?.[0] ?? /(?:^|[\s(])((?:www\.[a-z0-9-]+\.[a-z.]{2,}|(?:[a-z]+\.)?(?:youtube|tiktok|instagram|facebook|twitter|x)\.com|youtu\.be|fb\.watch|t\.co)\/[^\s<>"'“”]*)/i.exec(text)?.[1]; if (!m || m.length > 4000) return null;
   let l = /^https?:/i.test(m) ? m : `https://${m}`; l = l.replace(/[.,!?;:…]+$/, "");
-  // "(see https://example.com/a)" ends with a bracket that isn't part of the link; /wiki/Panenka_(penalty) has one that is.
-  while (/[)\]}]$/.test(l) && l.split(/[([{]/).length <= l.split(/[)\]}]/).length - 1) l = l.slice(0, -1).replace(/[.,!?;:]+$/, "");
+  // "(see https://example.com/a)" ends with a bracket that isn't part of the link; /wiki/Panenka_(penalty) has one that is. They are counted once: text that was made to be slow would hold up a whole profile.
+  for (let extra = l.split(/[)\]}]/).length - l.split(/[([{]/).length; extra > 0 && ")]}".includes(l.at(-1)!); extra--) l = l.slice(0, -1).replace(/[.,!?;:]+$/, "");
   try { return new URL(l).hostname.includes(".") ? l : null; } catch { return null; }
 }
 
