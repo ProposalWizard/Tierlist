@@ -1,8 +1,8 @@
 {
  "id": "arc-the-charity-match",
- "title": "Captain for the day",
+ "title": "Is it finished?",
  "owner": "reporter",
- "summary": "The local paper is organising a charity match for a lad from the town who needs an operation abroad, and they want you to captain one side. Say yes and you play it. Weeks later the money is counted, and a season on the lad walks out with you.",
+ "summary": "There's a lad in the town who's got to go abroad for an operation, so the paper's putting a match on. They want you to be captain. The lad doesn't like football. He wants to know about the plane.",
  "size": "medium",
  "about": {
   "who": [
@@ -42,25 +42,25 @@
  "ends": [
   {
    "id": "the-walk-out",
-   "title": "He walked out with you",
-   "text": "You captained a charity game. A season later the lad it was for walked out holding your hand."
+   "title": "They had a pasta",
+   "text": "He got the window, both ways. He doesn't remember the operation. He can tell you everything they had to eat."
   },
   {
    "id": "short-of-the-target",
-   "title": "Short",
-   "text": "You didn't play, and they fell short. He had the operation in the end, a year late."
+   "title": "The aisle",
+   "text": "They got there in the end, a year late. They'd put him in the aisle. He's written to them about it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "chm-1-ask",
-   "title": "Captain for the day",
+   "title": "Would you be a captain?",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-chm-1-ask",
-    "title": "Captain for the day",
+    "title": "Would you be a captain?",
     "category": "press",
     "place": "home",
     "size": "medium",
@@ -74,7 +74,7 @@
      ]
     },
     "setup": [
-     "{reporter.name} from the {reporter.outlet} rings. There's a lad in the town, eight, who needs an operation abroad, and the paper is putting on a charity match."
+     "{reporter.name} rings, from the {reporter.outlet}. She's typing."
     ],
     "talk": {
      "start": "c1",
@@ -82,26 +82,26 @@
       "c1": {
        "who": "reporter",
        "say": [
-        "\"Locals against old pros, at the ground, on a Sunday. We need someone to captain the locals. You'd bring in two thousand people on your own.\""
+        "\"There's a lad on the estate, he's eight, and he's got to go abroad for an operation. We're doing a match for it. Locals against the old pros. Would you be a captain? Are you any good at being a captain?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'm in. Put me down as captain.\"",
+         "label": "\"Go on. Put me down as captain.\"",
          "tone": "kind",
          "goto": "c2",
          "told": "captain"
         },
         {
          "id": "mate",
-         "label": "\"I'll do it if {mate.short} plays as well.\"",
+         "label": "\"Only if {mate.short} has to do it as well.\"",
          "tone": "confident",
          "goto": "c2",
          "told": "mate-too"
         },
         {
          "id": "no",
-         "label": "\"I can't risk an injury, sorry.\"",
+         "label": "\"I can't be getting injured. Sorry.\"",
          "tone": "honest",
          "end": "no",
          "told": "injury"
@@ -118,7 +118,7 @@
       "c2": {
        "who": "reporter",
        "say": [
-        "\"Brilliant. I'll put it on the front.\""
+        "\"Oh, lovely. Oh, that's lovely.\" She's stopped typing. \"I should say. He doesn't like football, the lad. He's not bothered about it at all. He just wants to go on the plane.\""
        ],
        "replies": [
         {
@@ -164,12 +164,12 @@
       "m-won": {
        "who": "reporter",
        "say": [
-        "\"You won, and we've taken nineteen thousand on the gate. Guess which one's going on the front page.\""
+        "\"Well done. That's nineteen thousand on the gate. I asked him what he thought of the match. He said, is it finished?\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Nineteen?\"",
+         "label": "\"Where is he?\"",
          "tone": "calm",
          "end": "played"
         }
@@ -178,12 +178,12 @@
       "m-lost": {
        "who": "reporter",
        "say": [
-        "\"You lost to a team of fifty-year-olds, which the paper will mention. Nineteen thousand on the gate, though.\""
+        "\"You've been marked out of it by a man of sixty-three. I'll have to put that in. It's nineteen thousand on the gate, though.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Fair.\"",
+         "label": "\"Has the lad seen it?\"",
          "tone": "humble",
          "end": "played"
         }
@@ -192,12 +192,12 @@
       "m-off": {
        "who": "reporter",
        "say": [
-        "You come off with a tight hamstring after ten minutes. The crowd claps you off anyway."
+        "\"They're still clapping you. They think you're coming back on.\" She's looking at your leg. \"It's nineteen thousand on the gate. Are you coming back on?\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "Watch the rest from the bench.",
+         "label": "\"Where's the lad?\"",
          "tone": "calm",
          "end": "played"
         }
@@ -207,7 +207,7 @@
      "ends": {
       "played": [
        {
-        "text": "The {reporter.outlet} prints a photo of you holding a giant cheque the wrong way up.",
+        "text": "He's in the dugout, with a book about planes. He looks up when they bring the big cheque out. It's as long as a door. \"Will that fit on it?\" he says.",
         "effects": {
          "fans": 6,
          "fame": 3
@@ -240,7 +240,7 @@
       ],
       "no": [
        {
-        "text": "\"I understand.\" They get a weather presenter to captain it. It raises nine thousand.",
+        "text": "\"No, I understand,\" she says. \"I do understand.\" They get the man who does the weather. It makes nine thousand. It rains.",
         "npc": [
          {
           "slot": "reporter",
@@ -279,12 +279,12 @@
      }
     ]
    },
-   "hint": "The local paper has a favour",
+   "hint": "It's the local paper, and they want a captain",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "chm-2-count",
-   "title": "The count",
+   "title": "He wants to know",
    "stage": "phone",
    "after": {
     "beat": "chm-1-ask",
@@ -295,7 +295,7 @@
    },
    "event": {
     "id": "arc-chm-2-count",
-    "title": "The count",
+    "title": "He wants to know",
     "category": "press",
     "place": "home",
     "size": "small",
@@ -309,17 +309,17 @@
      ]
     },
     "setup": [
-     "{reporter.short} texts. \"Final total from the match and the online page.\"",
-     "{if told(captain)}\"Captain, like you said. Front page.\"{/if}{if told(mate-too)}\"You wanted {mate.short} in. He's still on about it.\"{/if}{if told(injury)}\"No injury risk on a page.\"{/if}{if told(silent)}\"You never got back to me.\"{/if}"
+     "{reporter.short} texts. \"right thats everything counted. were two thousand short\"",
+     "{if arc.played==1}\"he wants to know do you get a window or do you have to ask\"{/if}{if arc.played==0}\"thats nine off the weather man and ten off the page. he rained on his own match\"{/if}"
     ],
     "choices": [
      {
       "id": "top",
-      "label": "Top it up to the target yourself.",
+      "label": "Put the two thousand in.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "\"Are you serious?\" They hit the target on a Tuesday. The lad's mum writes you a card with a drawing on it.",
+        "text": "\"are you serious\" \"are you actually serious\" \"his mums had to go and sit in the car\" Then, a bit later on, \"he says is it a big plane\"",
         "effects": {
          "fans": 3,
          "moneyWeeks": -2
@@ -348,11 +348,11 @@
      },
      {
       "id": "share",
-      "label": "Share the page again.",
+      "label": "Send the page round everybody again.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "Another four thousand comes in. They're close.",
+        "text": "\"thats another 900\" \"somebody in norway\" \"its not going to do it though is it\"",
         "npc": [
          {
           "slot": "reporter",
@@ -376,11 +376,11 @@
      }
     ]
    },
-   "hint": "Weeks later, the money is counted"
+   "hint": "The paper's counted the money"
   },
   {
    "id": "chm-3-walk",
-   "title": "The walk out",
+   "title": "Arms out",
    "stage": "3d",
    "after": {
     "beat": "chm-1-ask",
@@ -392,7 +392,7 @@
    "n": 2,
    "event": {
     "id": "arc-chm-3-walk",
-    "title": "The walk out",
+    "title": "Arms out",
     "category": "fans",
     "place": "stadium:tunnel",
     "size": "medium",
@@ -406,17 +406,19 @@
      ]
     },
     "setup": [
-     "A season on. The club's mascot today is nine, and he's holding a toy plane, and he had his operation in the summer."
+     "There's a mascot next to you in the tunnel. He's nine. He's got his arms out. He's being a plane.",
+     "{if arc.played==1 || arc.raised==1}You know him. He's been and come back. There's a badge on his bobble hat that says CABIN CREW.{/if}",
+     "{if arc.played==0 && arc.raised==0}You know him, off the paper. His mum's next to him. She's got the tickets out. \"Thursday. We go on Thursday. At LAST.\"{/if}"
     ],
     "choices": [
      {
       "id": "hand",
-      "label": "Hold his hand on the walk out.",
+      "label": "Hold his hand on the way out.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.played==1 || arc.raised==1",
-        "text": "He doesn't let go at the halfway line. You have to walk him back to the tunnel yourself.",
+        "text": "He's not having it. Planes don't. He goes out in front of you, and he does the whole centre circle, and you have to go and get him.",
         "effects": {
          "fans": 4
         },
@@ -434,7 +436,7 @@
         "unlock": "cs-testimonial-walkout"
        },
        {
-        "text": "He holds your hand. He had the operation a year later than he should have, his mum says.",
+        "text": "He lets you have the one wing. He asks you if you've ever been sick on one. He asks you what sort of sick.",
         "npc": [
          {
           "slot": "reporter"
@@ -442,19 +444,18 @@
         ],
         "arc": {
          "end": "short-of-the-target"
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      },
      {
       "id": "nod",
-      "label": "High-five him and get in the line.",
+      "label": "Put your arms out as well.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.played==1",
-        "text": "He high-fives you so hard it stings.",
+        "if": "arc.played==1 || arc.raised==1",
+        "text": "You both go out like that. {if mate.overall>=1}So does {mate.short}, behind you. {/if}So does the whole line, in the end. It's on the telly. The gaffer's got his hand over his eyes.",
         "effects": {
          "fans": 4
         },
@@ -479,11 +480,10 @@
         "arc": {
          "end": "the-walk-out"
         },
-        "cutscene": "cs-tunnel",
         "unlock": "cs-testimonial-walkout"
        },
        {
-        "text": "He high-fives the next player as well.",
+        "text": "You both go out like that. \"You're too low,\" he says.",
         "npc": [
          {
           "slot": "mate",
@@ -496,8 +496,7 @@
         ],
         "arc": {
          "end": "short-of-the-target"
-        },
-        "cutscene": "cs-tunnel"
+        }
        }
       ]
      }
@@ -508,9 +507,15 @@
       "slot": "reporter",
       "pick": "reporter"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "There's a mascot next to you in the tunnel. He's come sixty miles to do it, and he's got his arms out. He's nine. He's being a plane."
+     }
     ]
    },
-   "hint": "A season on, the lad"
+   "hint": "You've got a mascot with you today"
   }
  ]
 }

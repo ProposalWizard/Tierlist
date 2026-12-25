@@ -127,7 +127,7 @@
       "a2": {
        "who": "mate",
        "say": [
-        "\"Out. Just out. It's not… it's not THAT. Honestly. Look, she's going to ring you.\""
+        "\"Out. Just out. Oh, come on, it's not… it's not THAT. Honestly. Look, she's going to ring you.\""
        ],
        "replies": [
         {
@@ -483,7 +483,7 @@
       "outcomes": [
        {
         "if": "arc.mid=='kept'",
-        "text": "\"He's not got a dad,\" she says. She puts her plate down. {mate.short}'s coming over with two drinks. He looks at her, and he looks at you.",
+        "text": "\"You what? He's not got a dad,\" she says. She puts her plate down. {mate.short}'s coming over with two drinks. He looks at her, and he looks at you.",
         "npc": [
          {
           "slot": "mate",

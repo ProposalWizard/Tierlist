@@ -1,8 +1,8 @@
 {
  "id": "arc-the-godfather",
- "title": "The godfather",
+ "title": "Don't tell our kid",
  "owner": "pal",
- "summary": "Your oldest mate, whose best man you were, has a baby girl. He wants you to be godfather. The christening is a Sunday morning after an away game at the other end of the country.",
+ "summary": "{pal.short}'s got a little girl, and he wants you to be godfather. He's whispering. He's asked his brother as well, and he's not told either of you.",
  "size": "small",
  "about": {
   "who": [
@@ -39,20 +39,20 @@
  "ends": [
   {
    "id": "her-godfather",
-   "title": "Her godfather",
-   "text": "You're godfather to your oldest mate's daughter. She calls you by your squad number."
+   "title": "Two of them",
+   "text": "She's got two. She can say no now, and she says it to the both of you."
   },
   {
    "id": "the-card",
-   "title": "The card",
-   "text": "You missed the christening and sent a card. You've been to every birthday since."
+   "title": "The flowers",
+   "text": "He's very good with her, the man who does the flowers. She knows eleven of them. She knows a freesia."
   }
  ],
  "promises": {
   "p-christening": {
    "id": "p-christening",
    "to": "pal",
-   "text": "Be at the christening of {pal.short}'s baby",
+   "text": "Be at the christening of {pal.short}'s little girl",
    "due": {
     "weeks": [
      1,
@@ -65,9 +65,9 @@
      "drive"
     ]
    },
-   "dueText": "Sunday the fourteenth, half ten",
+   "dueText": "Sunday, half ten",
    "kept": {
-    "text": "You stand at the font in yesterday's suit. {pal.short} keeps mouthing \"you came\" over the vicar.",
+    "text": "You said you'd be at the church for half ten, and you were outside it at four.",
     "npc": [
      {
       "slot": "pal",
@@ -84,7 +84,7 @@
     ]
    },
    "broken": {
-    "text": "\"We held it ten minutes for you. Vicar had a wedding after.\"",
+    "text": "\"We held it ten minutes for you.\"",
     "npc": [
      {
       "slot": "pal",
@@ -102,18 +102,18 @@
     ],
     "snub": "pal"
    },
-   "remind": "\"Half ten Sunday. She's got a dress and everything. {pal.short}\""
+   "remind": "\"half ten sunday. its the church not the bowls club\""
   }
  },
  "beats": [
   {
    "id": "gdf-1-ask",
-   "title": "The baby",
+   "title": "Shut the door",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gdf-1-ask",
-    "title": "The baby",
+    "title": "Shut the door",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -127,7 +127,7 @@
      ]
     },
     "setup": [
-     "{pal.short} brings the baby round in a car seat and puts her on your kitchen table like a trophy. \"Godfather. Sunday the fourteenth, half ten.\""
+     "{pal.name}'s in your hall with a baby in a car seat. He's whispering. He looks behind him, and there's nobody there."
     ],
     "talk": {
      "start": "a",
@@ -135,33 +135,77 @@
       "a": {
        "who": "pal",
        "say": [
-        "You check the fixtures in your head. Saturday the thirteenth, away, five hours up the motorway.",
-        "{if told(arc-the-best-man:short-speech)}\"Keep it short, like at the wedding. She's only small.\"{/if}",
-        "{if told(arc-the-best-man:bag-story)}\"You can tell her the bag story one day. Not yet.\"{/if}",
-        "{if told(arc-the-best-man:the-jokes)}\"No jokes this time. My nan still talks about the one.\"{/if}",
-        "{if told(arc-the-best-man:under-twelves)}\"And not one word about the under-twelves.\"{/if}"
+        "\"Shut the door. Right. Do you want to be her godfather?\"",
+        "{if told(arc-the-best-man:short-speech)}\"You don't have to say anything. You're good at that.\"{/if}{if told(arc-the-best-man:bag-story)}\"And you're not telling her about the bag. I was in TOWN.\"{/if}",
+        "{if told(arc-the-best-man:the-jokes)}\"No jokes, though. My nan's coming.\"{/if}{if told(arc-the-best-man:under-twelves)}\"Only nobody's to say SHORTS. It's a church.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there if I have to drive all night.\"",
+         "label": "\"Yeah, course. Why are you whispering?\"",
+         "tone": "kind",
+         "goto": "b"
+        },
+        {
+         "id": "brother",
+         "label": "\"What about your brother?\"",
+         "tone": "honest",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "pal",
+       "say": [
+        "\"I'm not whispering,\" he whispers. \"Look, it's the Sunday, half ten. It's at her mum's church. It's about five hours. I asked the vicar for a Tuesday. He won't do Tuesdays.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll drive all night, then.\"",
          "tone": "brave",
          "end": "yes",
-         "told": "drive-all-night"
+         "told": "drive-all-night",
+         "promise": "p-christening"
         },
         {
          "id": "try",
          "label": "\"I'll try. You know what Saturdays are.\"",
          "tone": "honest",
          "end": "try",
-         "told": "ill-try"
+         "told": "ill-try",
+         "promise": "p-christening"
         },
         {
          "id": "speech",
-         "label": "\"Do I have to do a speech? Last time...\"",
+         "label": "\"Have I got to say anything?\"",
          "tone": "confident",
-         "end": "speech",
+         "goto": "c",
          "told": "no-speech"
+        }
+       ]
+      },
+      "c": {
+       "who": "pal",
+       "say": [
+        "\"You just say 'I do'. No, that's the other one. You say 'I will'.\" He's thinking. \"It's on a card. It's half ten. Can you do half ten?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll drive all night, then.\"",
+         "tone": "brave",
+         "end": "yes",
+         "told": "drive-all-night",
+         "promise": "p-christening"
+        },
+        {
+         "id": "try",
+         "label": "\"I'll try.\"",
+         "tone": "honest",
+         "end": "try",
+         "told": "ill-try",
+         "promise": "p-christening"
         }
        ]
       }
@@ -169,7 +213,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He says the vicar is a fan of the other lot, so wear something plain.",
+        "text": "\"Brilliant. Brilliant,\" he says. He's at the door. \"Don't say anything to our kid.\"",
         "npc": [
          {
           "slot": "pal",
@@ -186,13 +230,12 @@
           2
          ]
         },
-        "promise": "p-christening",
-        "cutscene": "cs-car-park"
+        "promise": "p-christening"
        }
       ],
       "try": [
        {
-        "text": "\"Try,\" he says, and picks up the car seat.",
+        "text": "\"Try,\" he says. He picks the car seat up. \"He said that as well,\" he says, to her. Then he goes a bit red.",
         "npc": [
          {
           "slot": "pal",
@@ -209,25 +252,7 @@
           2
          ]
         },
-        "promise": "p-christening",
-        "cutscene": "cs-tunnel"
-       }
-      ],
-      "speech": [
-       {
-        "text": "\"No speeches,\" he says. \"She heard about the last one.\"",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "yes"
-         }
-        },
-        "cutscene": "cs-sofa-text"
+        "promise": "p-christening"
        }
       ]
      }
@@ -241,17 +266,17 @@
      }
     ]
    },
-   "hint": "Your oldest mate wants you as godfather"
+   "hint": "Your oldest mate's brought the baby round"
   },
   {
    "id": "gdf-1b-sunday",
-   "title": "Five hours up the motorway",
+   "title": "Guess who",
    "stage": "3d",
    "event": {
     "id": "arc-gdf-1b-sunday",
-    "title": "Five hours up the motorway",
+    "title": "Guess who",
     "category": "life",
-    "place": "road",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -263,16 +288,16 @@
      ]
     },
     "setup": [
-     "Saturday night, after the game, a hotel car park five hours from home. The christening is at half ten in the morning."
+     "It's gone eleven, and you've only just sat down. It's half ten tomorrow, the christening, and it's five hours away. There's a text off {pal.short}'s brother. guess whos godfather tomorrow. Then there's another one. ITS ME"
     ],
     "choices": [
      {
       "id": "drive",
-      "label": "Drive back through the night.",
+      "label": "Get up. Set off now.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You get in at four, sleep three hours in the car outside the church and go in with your tie in your pocket.",
+        "text": "You're at the church for four in the morning, and you go to sleep in the porch. Somebody gives you a kick at ten. It's his brother. He's got a suit on, and his work boots. \"What are YOU doing here?\" he says.",
         "effects": {
          "energy": -10
         },
@@ -292,11 +317,11 @@
      },
      {
       "id": "sleep",
-      "label": "Sleep at the hotel. Text him in the morning.",
+      "label": "Leave it to his brother.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You wake at ten past ten with the phone on the floor. Four missed calls from {pal.short}.",
+        "text": "You wake up at ten past ten, and there's eleven missed calls. His brother's gone to the wrong church. In the end they do it with the man who's in to do the flowers.",
         "npc": [
          {
           "slot": "pal",
@@ -332,11 +357,11 @@
      }
     ]
    },
-   "hint": "The christening, Sunday half ten"
+   "hint": "It's half ten tomorrow, and it's five hours away"
   },
   {
    "id": "gdf-2-later",
-   "title": "Her first birthday",
+   "title": "She's one",
    "stage": "3d",
    "after": {
     "beat": "gdf-1-ask",
@@ -348,9 +373,9 @@
    "n": 2,
    "event": {
     "id": "arc-gdf-2-later",
-    "title": "Her first birthday",
+    "title": "She's one",
     "category": "life",
-    "place": "home",
+    "place": "town:function-room",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -362,21 +387,21 @@
      ]
     },
     "setup": [
-     "A season on. A birthday party in a church hall, a cake shaped like a one, and a little girl in a football shirt.",
-     "{if mem(pal,'missed-the-christening'|'slept-through-the-christening')}There's a photo of the christening on the wall. You're not in it.{/if}",
-     "{if told(drive-all-night)}{pal.short}'s text that morning: \"You said you'd drive all night for her. It's only cake today.\"{/if}",
-     "{if told(ill-try)}{pal.short}'s text that morning: \"You said you'd try, last time. Try today.\"{/if}",
-     "{if told(no-speech)}{pal.short}'s text that morning: \"Still no speeches. Just turn up.\"{/if}"
+     "She's one. It's the hall behind the bowls club, and there's a cake. {if arc.path=='yes'}She's got your number on her back. She's got his brother's on the front. It's his phone number, off the van.{/if}",
+     "{if arc.path=='yes'}There's two big parcels on the table, and they're the same shape. One's off you. The other one's off his brother. You've both got her a drum.{/if}",
+     "{if arc.path=='missed'}Her godfather's here. He does the flowers at the church. He's done the flowers. {pal.short}'s not looking at you.{/if}",
+     "{if mem(pal,'missed-the-christening'|'slept-through-the-christening')}There's a photo up of the christening. You can see his brother in it, running.{/if} {if told(no-speech)}Somebody's put a card on your plate. It says I WILL.{/if}",
+     "{if told(drive-all-night) && arc.path=='yes'}You can hear {pal.short}'s nan from here. \"He drove all NIGHT, you know.\"{/if}{if told(ill-try) && arc.path=='yes'}You can hear {pal.short}'s nan from here. \"He said he'd TRY.\"{/if}"
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go to the party.",
+      "label": "Get down on the floor with her.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "She's in your shirt, with your number. She points at you and says it, the number, not your name.",
+        "text": "She has a look at your drum. She has a look at his. She hits yours with her head. \"That's a goal, that,\" you say. \"It's NOT,\" says his brother.",
         "npc": [
          {
           "slot": "pal",
@@ -396,7 +421,7 @@
         "book": "godfather"
        },
        {
-        "text": "You weren't at the christening. You're at this. She sits on your knee for the photo.",
+        "text": "She lets you hold her for a bit. Then she wants the man who does the flowers. She's got a daffodil. She can say it.",
         "npc": [
          {
           "slot": "pal",
@@ -411,12 +436,12 @@
      },
      {
       "id": "send",
-      "label": "Send a present.",
+      "label": "Put some money in a card.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='yes'",
-        "text": "A ball as big as she is. {pal.short} sends a video of her sitting on it.",
+        "text": "His brother's put money in as well. You can see him having a look at how much. He goes back out to his van, and he's got his wallet with him.",
         "npc": [
          {
           "slot": "pal",
@@ -436,7 +461,7 @@
         "book": "godfather"
        },
        {
-        "text": "A ball and a card. Same as the christening.",
+        "text": "The man who does the flowers reads it out to her. He does it very nicely. He does your name twice.",
         "npc": [
          {
           "slot": "pal",
@@ -458,7 +483,7 @@
      }
     ]
    },
-   "hint": "A season on, your goddaughter"
+   "hint": "Somebody's going to be one"
   }
  ]
 }

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-coach-leaves",
- "title": "He's got a job",
+ "title": "I'm leaving you out",
  "owner": "coach",
- "summary": "The first-team coach has been offered his first manager's job, two leagues down. He asks you to put a word in with the chairman so they let him go. A season later he's a manager, and he wants you.",
+ "summary": "The coach has been asked to be a manager, for the first time in his life. He's got to be able to drop people. He's never dropped anybody. He's practising on you.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,13 +46,13 @@
  "ends": [
   {
    "id": "his-first-signing",
-   "title": "His first call",
-   "text": "You helped a coach get his first job. He rings you before anyone else every summer."
+   "title": "One more",
+   "text": "He's dropped nineteen now, on a Sunday. He rings you after. He says sorry to you instead."
   },
   {
    "id": "he-went-without-you",
-   "title": "He went without you",
-   "text": "He left without your word, and he's never asked you for anything since."
+   "title": "The other one",
+   "text": "There's two of you in his phone now. You're the one with FOOTBALL after it."
   }
  ],
  "promises": {
@@ -105,12 +105,12 @@
  "beats": [
   {
    "id": "cch-1-news",
-   "title": "First job",
+   "title": "How was that?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cch-1-news",
-    "title": "First job",
+    "title": "How was that?",
     "category": "staff",
     "place": "compound:car-park",
     "size": "medium",
@@ -124,7 +124,7 @@
      ]
     },
     "setup": [
-     "{coach.name} is leaning on your car. He's been a coach for nine years and never a manager."
+     "{coach.name}'s stopped you in the car park. He's got his hands behind his back."
     ],
     "talk": {
      "start": "c1",
@@ -132,25 +132,24 @@
       "c1": {
        "who": "coach",
        "say": [
-        "\"A club two leagues down wants me as manager. {chairman.short} won't let me out of my contract. He listens to you lot. Would you put a word in?\""
+        "\"I'm leaving you out.\" He waits. \"How was that? Was that all right?\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll see him this week.\"",
-         "tone": "kind",
-         "goto": "c2",
-         "promise": "p-word"
+         "id": "what",
+         "label": "\"Out of WHAT?\"",
+         "tone": "honest",
+         "goto": "c2"
         },
         {
          "id": "stay",
-         "label": "\"Stay. You're the best coach here.\"",
-         "tone": "honest",
-         "goto": "c-stay"
+         "label": "\"You said that to my shoes.\"",
+         "tone": "confident",
+         "goto": "c2"
         },
         {
          "id": "no",
-         "label": "\"Not my business, coach.\"",
+         "label": "\"I've got to get in, coach.\"",
          "tone": "cold",
          "end": "no"
         },
@@ -158,42 +157,55 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "goto": "c-stay"
-        }
-       ]
-      },
-      "c-stay": {
-       "who": "coach",
-       "say": [
-        "\"I'm forty-four. If I don't go now I'll be a coach until they carry me out.\""
-       ],
-       "replies": [
-        {
-         "id": "yes",
-         "label": "\"Then I'll talk to him.\"",
-         "tone": "brave",
-         "goto": "c2",
-         "promise": "p-word"
-        },
-        {
-         "id": "no",
-         "label": "\"I'd rather you stayed. Sorry.\"",
-         "tone": "honest",
-         "end": "no-honest"
+         "goto": "c2"
         }
        ]
       },
       "c2": {
        "who": "coach",
        "say": [
-        "\"Don't tell him I asked you. Make it sound like your idea.\""
+        "\"I'm only practising. I've been asked to be a manager. Of a CLUB.\" His ears have gone red. \"It's a Sunday side. Only it says in my contract I can't. I've been up to see {chairman.short} three times.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"My idea.\"",
-         "tone": "calm",
-         "end": "will"
+         "id": "yes",
+         "label": "\"I'll go up and see him.\"",
+         "tone": "kind",
+         "end": "will",
+         "promise": "p-word"
+        },
+        {
+         "id": "hate",
+         "label": "\"You'd never drop anybody.\"",
+         "tone": "honest",
+         "goto": "c-stay"
+        },
+        {
+         "id": "no",
+         "label": "\"What's wrong with being coach?\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "c-stay": {
+       "who": "coach",
+       "say": [
+        "\"I would! I dropped our lad on Sunday. He's seven.\" He has a look at the floor. \"He's asked for a transfer.\" He laughs. \"Nine years, I've been a coach. Nobody's ever asked me before.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then. I'll go up and see him.\"",
+         "tone": "brave",
+         "end": "will",
+         "promise": "p-word"
+        },
+        {
+         "id": "no",
+         "label": "\"We need you here, though.\"",
+         "tone": "honest",
+         "end": "no-honest"
         }
        ]
       }
@@ -201,7 +213,7 @@
      "ends": {
       "will": [
        {
-        "text": "He shakes your hand like you've already done it.",
+        "text": "\"Don't say I asked,\" he says. \"Say it was you. Say you want rid of me.\" He shakes your hand. He goes off, and then he comes back and shakes it again.",
         "npc": [
          {
           "slot": "coach",
@@ -220,7 +232,7 @@
       ],
       "no": [
        {
-        "text": "He gets off your car. \"Fair enough.\"",
+        "text": "\"No. Course. Sorry,\" he says. He goes and sits in his car for a bit. You can see him doing it in the mirror.",
         "npc": [
          {
           "slot": "coach",
@@ -241,11 +253,11 @@
       ],
       "no-honest": [
        {
-        "text": "\"That's kind. It's also no use to me.\" He laughs, a bit.",
+        "text": "\"That's nice,\" he says. \"That's really nice, that.\" He has a think about it. \"It's no good to me, though, is it?\"",
         "npc": [
          {
           "slot": "coach",
-          "respect": 4
+          "bond": -1
          }
         ],
         "snub": "coach"
@@ -266,12 +278,12 @@
      }
     ]
    },
-   "hint": "The coach has news",
+   "hint": "The coach wants to try something on you",
    "cutscene": "cs-car-park"
   },
   {
    "id": "cch-1d-deep",
-   "title": "His first squad",
+   "title": "Gone eleven",
    "stage": "phone",
    "after": {
     "beat": "cch-2-chair",
@@ -282,7 +294,7 @@
    },
    "event": {
     "id": "arc-cch-1d-deep",
-    "title": "His first squad",
+    "title": "Gone eleven",
     "category": "staff",
     "place": "home",
     "size": "small",
@@ -296,7 +308,7 @@
      ]
     },
     "setup": [
-     "{coach.name} rings late. He's been offered the job, or he's still waiting to hear. He's got a squad list for a club two leagues down on his kitchen table and he can't stop looking at it."
+     "{coach.name} rings. It's gone eleven, and he's whispering."
     ],
     "talk": {
      "start": "a",
@@ -304,25 +316,26 @@
       "a": {
        "who": "coach",
        "say": [
-        "\"Who would you keep? Be honest. I don't know any of them yet.\""
+        "{if arc.word==1}\"I've got to drop the goalie. He's forty-one. He's the wife's brother. He's sat in my KITCHEN.\"{/if}",
+        "{if arc.word==0}\"They've got the goalie doing it now. Being manager. He's picked HIMSELF. He's forty-one. I'd have dropped him.\"{/if}"
        ],
        "replies": [
         {
          "id": "help",
-         "label": "Go through it with him, player by player.",
+         "label": "\"Go on. Do it on me.\"",
          "tone": "kind",
          "end": "help"
         },
         {
          "id": "joke",
-         "label": "\"Keep the keeper. Sell the rest.\"",
+         "label": "\"Do it by text.\"",
          "tone": "confident",
          "end": "joke"
         },
         {
          "id": "nope",
-         "label": "\"You'll know. That's the job.\"",
-         "tone": "calm",
+         "label": "\"It's only a Sunday side, coach.\"",
+         "tone": "cold",
          "end": "nope"
         }
        ]
@@ -331,7 +344,7 @@
      "ends": {
       "help": [
        {
-        "text": "Two hours on the phone. He writes your notes in the margin in green pen.",
+        "text": "He does it eleven different ways. He says sorry in ten of them. It's gone one when he rings off.",
         "npc": [
          {
           "slot": "coach",
@@ -351,12 +364,15 @@
           "deep": "help"
          }
         },
-        "cutscene": "cs-sofa-text"
+        "effects": {
+         "energy": -4
+        }
        }
       ],
       "joke": [
        {
-        "text": "He laughs for the first time in a week.",
+        "if": "arc.word==1",
+        "text": "\"Can you DO that?\" he says. He does it while you're on the phone. You can hear it go off, in the kitchen.",
         "npc": [
          {
           "slot": "coach",
@@ -367,13 +383,27 @@
          "set": {
           "deep": "joke"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
+       },
+       {
+        "text": "\"I've got nobody to text,\" he says. You get one at ten to one. It says you're dropped. Then there's another one, and it says sorry.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "joke"
+         }
+        }
        }
       ],
       "nope": [
        {
-        "text": "\"Right,\" he says, and you can hear he wanted more.",
+        "if": "arc.word==1",
+        "text": "\"Right,\" he says. \"Yeah.\" Somebody's asking him where he keeps the biscuits.",
         "npc": [
          {
           "slot": "coach",
@@ -384,8 +414,21 @@
          "set": {
           "deep": "nope"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
+       },
+       {
+        "text": "\"Right,\" he says. \"Yeah, no.\" You can hear him rubbing something out.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "nope"
+         }
+        }
        }
       ]
      }
@@ -403,11 +446,11 @@
      }
     ]
    },
-   "hint": "The coach wants you to look at his first squad list"
+   "hint": "The coach is on the phone, and he's whispering"
   },
   {
    "id": "cch-2-chair",
-   "title": "The directors' lounge",
+   "title": "Is it about the parking?",
    "stage": "3d",
    "after": {
     "beat": "cch-1-news",
@@ -418,9 +461,9 @@
    },
    "event": {
     "id": "arc-cch-2-chair",
-    "title": "The directors' lounge",
+    "title": "Is it about the parking?",
     "category": "club",
-    "place": "stadium:directors-box",
+    "place": "club:office",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -435,16 +478,16 @@
      ]
     },
     "setup": [
-     "{chairman.name} is in the lounge with the fish tank, reading the paper."
+     "{chairman.name}'s having his dinner at his desk, with his tie over his shoulder. He's trying to think of your first name. \"Come in, come in. Sit down… son.\""
     ],
     "choices": [
      {
       "id": "speak",
-      "label": "\"Let {coach.short} go. He's earned it.\"",
+      "label": "\"I want you to let {coach.short} do that Sunday job.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "He folds the paper. \"Did he put you up to this?\" \"No.\" He lets him go on Friday, with a small fee.",
+        "text": "\"Is THAT what he wanted?\" he says. \"He's been in three times. I thought it was about the parking.\" He signs it. Then he rings the gaffer. You're putting the cones out for a month, Sundays.",
         "effects": {
          "boss": -1
         },
@@ -476,11 +519,11 @@
      },
      {
       "id": "bottle",
-      "label": "Ask about the parking instead.",
+      "label": "Ask him about the parking.",
       "tone": "humble",
       "outcomes": [
        {
-        "text": "You talk about the car park for ten minutes and leave. {coach.short} is waiting by the door.",
+        "text": "He's very good about it. You have ten minutes on it. You come away with a space by the door, and it's {coach.short}'s. He's sat in it.",
         "npc": [
          {
           "slot": "coach",
@@ -515,11 +558,11 @@
      }
     ]
    },
-   "hint": "You said you'd see the chairman"
+   "hint": "You said you'd go up and see the chairman"
   },
   {
    "id": "cch-3-call",
-   "title": "The manager rings",
+   "title": "Friday",
    "stage": "phone",
    "after": {
     "beat": "cch-1-news",
@@ -531,7 +574,7 @@
    "n": 2,
    "event": {
     "id": "arc-cch-3-call",
-    "title": "The manager rings",
+    "title": "Friday",
     "category": "staff",
     "place": "home",
     "size": "medium",
@@ -546,18 +589,18 @@
      ]
     },
     "setup": [
-     "{coach.name} rings. It's his first summer as a manager. His team stayed up on the last day.",
-     "{if arc.deep=='help'}He still has his first squad list with your notes in green.{/if}"
+     "{if arc.word==1}{coach.name} rings. His Sunday lot have got their do on Friday, and you're giving the medals out. You've had your suit cleaned. \"I'm leaving you out,\" he says. He doesn't say anything after it.{/if}",
+     "{if arc.word==0}{coach.name} rings. \"I'm leaving you out, {you.short},\" he says. \"I've got a lad who can run.\" Then it goes quiet. \"Hang on. Who's this?\" He's got the wrong one. He's got another {you.short}.{/if}"
     ],
     "choices": [
      {
       "id": "listen",
-      "label": "Hear him out.",
+      "label": "{if arc.word==1}\"Was that a real one?\"{/if}{if arc.word==0}\"You got the job, then.\"{/if}",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.word==1",
-        "text": "\"I'm not ringing to sign you. You're too good for us. I'm ringing to say thank you, and to ask about a left-back.\" You talk for an hour.",
+        "text": "\"It was, yeah,\" he says. \"The goalie's mum's doing it. She does all the shirts.\" He's quiet for a bit. \"I didn't say sorry,\" he says. \"Did you hear?\"",
         "npc": [
          {
           "slot": "coach",
@@ -577,7 +620,7 @@
         }
        },
        {
-        "text": "He's polite and quick. He wanted the number of your physio, not you.",
+        "text": "\"…Yeah,\" he says. \"I went up again. I asked him myself, in the end.\" You can hear a whistle going. \"It took about a minute,\" he says.",
         "npc": [
          {
           "slot": "coach"
@@ -595,7 +638,7 @@
            4
           ],
           "who": "coach",
-          "line": "\"Second season as a manager and we're top at Christmas. Did it without anyone's word in the end. All the best, {you.short}.\""
+          "line": "\"Dropped four on Sunday. Didn't say sorry to any of them. One of them was me.\""
          }
         }
        }
@@ -603,12 +646,12 @@
      },
      {
       "id": "busy",
-      "label": "\"Can I ring you back?\"",
-      "tone": "calm",
+      "label": "{if arc.word==1}\"I've had my suit cleaned.\"{/if}{if arc.word==0}\"Wrong number, coach.\"{/if}",
+      "tone": "cold",
       "outcomes": [
        {
         "if": "arc.word==1",
-        "text": "He rings back himself the next day, from a motorway services.",
+        "text": "\"I know,\" he says. \"I know you have.\" It goes quiet. You can hear him breathing. \"It's a nice suit,\" he says.",
         "npc": [
          {
           "slot": "coach",
@@ -621,7 +664,7 @@
         }
        },
        {
-        "text": "You don't ring back. Neither does he.",
+        "text": "\"Right,\" he says. \"Sorry. Sorry.\" That's twice.",
         "npc": [
          {
           "slot": "coach",
@@ -648,7 +691,7 @@
            4
           ],
           "who": "coach",
-          "line": "\"Second season as a manager and we're top at Christmas. Did it without anyone's word in the end. All the best, {you.short}.\""
+          "line": "\"Dropped four on Sunday. Didn't say sorry to any of them. One of them was me.\""
          }
         }
        }
@@ -663,7 +706,7 @@
      }
     ]
    },
-   "hint": "A season on, he's a manager now"
+   "hint": "It's the coach, and he's not saying sorry"
   }
  ]
 }

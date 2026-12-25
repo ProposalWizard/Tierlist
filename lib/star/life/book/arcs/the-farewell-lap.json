@@ -654,6 +654,18 @@
         ],
         "arc": {
          "end": "the-lap"
+        },
+        "book": {
+         "tag": "farewell-lap",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "mum",
+          "line": "\"Your dad's had the lap on again. He says he waved too much. He's put it on again. Mum x\""
+         }
         }
        },
        {
@@ -707,6 +719,10 @@
         ],
         "arc": {
          "end": "first-lap"
+        },
+        "book": {
+         "tag": "farewell-lap",
+         "strength": 2
         }
        }
       ]

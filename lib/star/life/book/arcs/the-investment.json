@@ -1,8 +1,8 @@
 {
  "id": "arc-the-investment",
- "title": "Student flats",
+ "title": "It's a big lad",
  "owner": "agent",
- "summary": "Your agent's friend has a scheme: student flats in a town you've never been to, money back in a year. You put some in, or you don't. Then he wants more. A season on, you find out what the flats are.",
+ "summary": "Your agent's got a friend, and the friend's got some student flats. He's got a photo of one. There's a bed in it with a lad stood next to it, and the lad's enormous. Your dad wants to know where it is, exactly.",
  "size": "medium",
  "about": {
   "who": [
@@ -45,25 +45,25 @@
  "ends": [
   {
    "id": "the-car-park",
-   "title": "A car park",
-   "text": "You put money into student flats. They were a car park, and they still are."
+   "title": "Four pounds",
+   "text": "It's four pounds for two hours, your car park. You still have to pay."
   },
   {
    "id": "kept-it",
-   "title": "Kept it",
-   "text": "You didn't put your money in the flats. Your dad says that was the best save you ever made."
+   "title": "You look enormous",
+   "text": "Your dad's got the photo on his phone. It's you and a little bed. He shows people it at the lights."
   },
   {
    "id": "got-out",
-   "title": "Got out",
-   "text": "You put money in the flats and got most of it back out before the end."
+   "title": "The tape measure",
+   "text": "You got most of it back. Your dad's still got the tape measure in the car. He's done every bed in your house."
   }
  ],
  "promises": {
   "p-ask-dad": {
    "id": "p-ask-dad",
    "to": "dad",
-   "text": "Show Dad the paperwork before putting in any more",
+   "text": "Send your dad the paperwork before you put any more in",
    "due": {
     "weeks": [
      1,
@@ -76,9 +76,9 @@
      "dad"
     ]
    },
-   "dueText": "Before the next payment",
+   "dueText": "Before they ask for any more",
    "kept": {
-    "text": "You said you'd show your dad first, and you did.",
+    "text": "You said you'd send your dad the paperwork first, and you did.",
     "npc": [
      {
       "slot": "dad",
@@ -88,7 +88,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd show your dad first.",
+    "text": "You said you'd send your dad the paperwork first.",
     "npc": [
      {
       "slot": "dad",
@@ -109,13 +109,13 @@
  "beats": [
   {
    "id": "inv-1",
-   "title": "The brochure",
+   "title": "The show flat",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-inv-1",
-    "title": "The brochure",
+    "title": "The show flat",
     "category": "money",
     "place": "home:sofa",
     "size": "medium",
@@ -132,7 +132,7 @@
      ]
     },
     "setup": [
-     "{agent.name} brings a man to your flat called Clive, with a glossy brochure. Student flats in a town two hours away, twelve per cent a year, the first ones open in September."
+     "{agent.name}'s brought a man round called Roland. Roland's got some student flats in a cake box. He puts them down on your table, and a tree falls off."
     ],
     "talk": {
      "start": "i1",
@@ -140,30 +140,30 @@
       "i1": {
        "who": "agent",
        "say": [
-        "\"Four weeks' wages in, and you're on the ground floor. Half the lads at your last club are in. I'm in.\""
+        "\"Right, look. Four weeks' money, champ. You get it all back in a year, with a bit on top. I'm in. My MUM'S in.\""
        ],
        "replies": [
         {
          "id": "in",
-         "label": "\"Go on. I'm in.\"",
+         "label": "\"Go on, then. I'm in.\"",
          "tone": "reckless",
          "goto": "i2"
         },
         {
          "id": "show",
-         "label": "\"Can I see where it is?\"",
+         "label": "\"Is there a photo?\"",
          "tone": "honest",
          "goto": "i3"
         },
         {
          "id": "no",
-         "label": "\"I'll keep it in the bank.\"",
+         "label": "\"I'll leave it where it is, thanks.\"",
          "tone": "calm",
          "end": "no"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Pick the tree up.",
          "silent": true,
          "goto": "i3"
         }
@@ -172,32 +172,58 @@
       "i3": {
        "who": "agent",
        "say": [
-        "Clive shows you a drawing. It's a lot of grass and some trees and a building that hasn't been built yet."
+        "Roland's got a photo on his phone. It's the show flat. There's a bed in it, and a lad stood next to the bed. He's enormous. \"Look at that,\" {agent.short} says. \"Look at the ROOM in there.\""
        ],
        "replies": [
         {
-         "id": "no",
-         "label": "\"I'll leave it.\"",
-         "tone": "calm",
-         "end": "no"
+         "id": "bed",
+         "label": "\"Is that a small bed?\"",
+         "tone": "honest",
+         "goto": "i4"
         },
         {
          "id": "in",
-         "label": "\"Fine. Four weeks.\"",
+         "label": "\"Go on, then. I'm in.\"",
          "tone": "reckless",
          "goto": "i2"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll leave it, thanks.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      },
+      "i4": {
+       "who": "agent",
+       "say": [
+        "Roland's put his phone away. \"It's a big lad, champ.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Go on, then. I'm in.\"",
+         "tone": "reckless",
+         "goto": "i2"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll leave it, thanks.\"",
+         "tone": "calm",
+         "end": "no"
         }
        ]
       },
       "i2": {
        "who": "dad",
        "say": [
-        "You ring your dad after they've gone. \"Before you put any more in, show me the paperwork. Promise me.\""
+        "You ring your dad, once they've gone. \"You what? Off the ring road? There's nothing THERE. I've parked there.\" You can hear him getting the map out. \"You're not putting any more in till I've seen some paper. All right?\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I promise.\"",
+         "label": "\"I'll send you whatever they send me.\"",
          "tone": "humble",
          "end": "in",
          "promise": "p-ask-dad"
@@ -214,7 +240,7 @@
      "ends": {
       "in": [
        {
-        "text": "You transfer it. Clive sends you a picture of a spade going into the grass.",
+        "text": "You send it on the Monday. Roland sends you a photo of a hole.",
         "effects": {
          "moneyWeeks": -4
         },
@@ -241,7 +267,7 @@
       ],
       "no": [
        {
-        "text": "Clive keeps smiling all the way to his car. {agent.short} doesn't.",
+        "text": "Roland puts the tree back on. He's still smiling. \"You'll be kicking yourself, champ,\" {agent.short} says. He's forgotten his coat, and he won't come back in for it.",
         "npc": [
          {
           "slot": "agent",
@@ -274,11 +300,11 @@
      }
     ]
    },
-   "hint": "Your agent has a friend with a scheme"
+   "hint": "Your agent's brought a friend round"
   },
   {
    "id": "inv-2",
-   "title": "The second payment",
+   "title": "The stairs",
    "stage": "phone",
    "after": {
     "beat": "inv-1",
@@ -290,7 +316,7 @@
    "n": 2,
    "event": {
     "id": "arc-inv-2",
-    "title": "The second payment",
+    "title": "The stairs",
     "category": "money",
     "place": "home:sofa",
     "size": "medium",
@@ -307,16 +333,16 @@
      ]
     },
     "setup": [
-     "Clive rings. \"Slight delay with the foundations. We need the second payment to keep your place. Same again.\""
+     "{agent.short} rings. You can hear Roland behind him, telling him what to say. \"It's only the stairs, champ. They've forgotten the stairs. Same again, and you've got the top floor.\""
     ],
     "choices": [
      {
       "id": "dad",
-      "label": "Send the paperwork to your dad first.",
+      "label": "Send it all to your dad first.",
       "tone": "humble",
       "outcomes": [
        {
-        "text": "Your dad rings back at midnight. \"There's no planning permission. There's no anything. Get out.\" You ask for your money back and get most of it.",
+        "text": "Your dad goes over there on the Sunday, with a tape measure. \"It's a kiddie's bed,\" he says. \"I couldn't get my leg in it.\" He rings Roland every day, at his tea time. You get most of it back.",
         "effects": {
          "moneyWeeks": 3
         },
@@ -342,18 +368,18 @@
          "set": {
           "path": "out"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "stop",
-      "label": "Ask for your money back.",
+      "label": "\"I'll have my money back, please.\"",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "Clive says he'll look into it. He looks into it for eleven weeks. You get half back.",
+        "if": "promise(p-ask-dad)",
+        "text": "Roland says he'll look into it. He looks into it for eleven weeks, and you get half. Your dad hears about it off {agent.short}'s mum.",
         "effects": {
          "moneyWeeks": 2
         },
@@ -375,7 +401,6 @@
         "promiseBroken": [
          "p-ask-dad"
         ],
-        "if": "promise(p-ask-dad)",
         "remember": [
          {
           "slot": "dad",
@@ -385,7 +410,7 @@
         ]
        },
        {
-        "text": "Clive says he'll look into it. He looks into it for eleven weeks. You get half back.",
+        "text": "Roland says he'll look into it. He looks into it for eleven weeks. You get half.",
         "effects": {
          "moneyWeeks": 2
         },
@@ -402,8 +427,7 @@
         },
         "promiseBroken": [
          "p-ask-dad"
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ]
      },
@@ -413,7 +437,8 @@
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "You pay it. Clive sends a picture of the same spade.",
+        "if": "promise(p-ask-dad)",
+        "text": "You get a photo of some stairs. They're not going up to anything. Your dad rings. \"Have you sent me that paper yet?\" he says.",
         "effects": {
          "moneyWeeks": -4
         },
@@ -435,7 +460,6 @@
         "promiseBroken": [
          "p-ask-dad"
         ],
-        "if": "promise(p-ask-dad)",
         "remember": [
          {
           "slot": "dad",
@@ -445,7 +469,7 @@
         ]
        },
        {
-        "text": "You pay it. Clive sends a picture of the same spade.",
+        "text": "You get a photo of some stairs. They're not going up to anything.",
         "effects": {
          "moneyWeeks": -4
         },
@@ -462,8 +486,7 @@
         },
         "promiseBroken": [
          "p-ask-dad"
-        ],
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -480,12 +503,12 @@
      }
     ]
    },
-   "hint": "Clive wants more"
+   "hint": "Your agent rings about the stairs"
   },
   {
    "id": "inv-3",
-   "title": "The flats",
-   "stage": "phone",
+   "title": "Two hours",
+   "stage": "3d",
    "after": {
     "beat": "inv-1",
     "seasons": [
@@ -496,9 +519,9 @@
    "n": 3,
    "event": {
     "id": "arc-inv-3",
-    "title": "The flats",
+    "title": "Two hours",
     "category": "money",
-    "place": "driving:coach",
+    "place": "driving",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -511,23 +534,25 @@
      ]
     },
     "setup": [
-     "A season on. You're on the coach to an away game and it goes through the town from the brochure.",
-     "{if arc.in==1}Where the flats should be is a car park with a sign that says the flats are coming soon. The sign has faded.{/if}",
-     "{if arc.in==0}There's a car park where the brochure said the flats would be. A left back from another club is in the paper about it.{/if}"
+     "Your dad's driving, and he's gone the long way round. He pulls in off the ring road. It's a car park. There's a hut with a man in it doing the tickets, and there's a little bed in the window."
     ],
     "choices": [
      {
       "id": "look",
-      "label": "Look out of the window.",
+      "label": "Go and pay the man.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='deeper'",
-        "text": "You look at the car park until the coach turns the corner. You never see the money again.",
+        "text": "\"Four pounds,\" he says. \"It was going to be flats, this. Some footballers got done.\" He has a look at you. He doesn't take anything off.",
         "npc": [
          {
           "slot": "agent",
           "grudge": 6
+         },
+         {
+          "slot": "dad",
+          "bond": 2
          }
         ],
         "arc": {
@@ -536,7 +561,7 @@
        },
        {
         "if": "arc.path=='out'",
-        "text": "You look at the car park. You got most of yours out. Half the lads at your old club didn't.",
+        "text": "\"Four pounds,\" he says. \"It was going to be flats, this. Some footballers got done.\" Your dad gets him to take a photo. It's you, next to the bed. You look enormous.",
         "effects": {
          "moneyWeeks": -1
         },
@@ -555,7 +580,7 @@
         }
        },
        {
-        "text": "You look at the car park and text your dad a picture of it.",
+        "text": "\"Four pounds,\" he says. \"It was going to be flats, this. Some footballers got done.\" Your dad can't stop smiling. He gets a photo of you next to the bed. You look enormous.",
         "npc": [
          {
           "slot": "dad",
@@ -570,12 +595,12 @@
      },
      {
       "id": "agent",
-      "label": "Ring your agent.",
+      "label": "Ring {agent.short}.",
       "tone": "fiery",
       "outcomes": [
        {
         "if": "arc.path=='deeper'",
-        "text": "{agent.short} doesn't pick up. He hasn't picked up since Christmas.",
+        "text": "It rings out. Then there's a text. cant talk champ. at mums. shes still not speaking to me",
         "npc": [
          {
           "slot": "agent",
@@ -588,7 +613,7 @@
        },
        {
         "if": "arc.path=='out'",
-        "text": "\"I lost more than you,\" he says. It's probably true.",
+        "text": "\"Don't,\" he says. \"Don't, champ. I'm at my mum's. She's not said a word to me since May.\"",
         "npc": [
          {
           "slot": "agent",
@@ -600,7 +625,7 @@
         }
        },
        {
-        "text": "\"I know,\" he says, before you've said anything. \"I know.\"",
+        "text": "\"I know,\" he says, before you've said anything. \"I know, champ. I'm at my mum's. She's had to sell the caravan.\"",
         "npc": [
          {
           "slot": "agent",
@@ -626,7 +651,7 @@
      }
     ]
    },
-   "hint": "A season on, the student flats"
+   "hint": "Your dad's gone the long way round"
   }
  ]
 }
