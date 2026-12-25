@@ -238,6 +238,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've gone back to your old place, to see the under-nines.{/if}",
      "{if arc.path=='out'}The under-nines have got the other lot today. There's a lad on their side in a scarf. It's come up lovely.{/if}{if !arc.path=='out'}The under-nines are on, and then the sprinklers come on.{/if}",
      "{if arc.path=='in'}They all run in, except one. He's got both arms round his scarf.{/if}{if arc.path=='both'}They all run in, except two of them. One's got goggles. The other one's got both arms round his scarf.{/if}"
     ],
@@ -332,7 +333,7 @@
       ],
       "coat": [
        {
-        "text": "You can hear him in there. \"Is it still coming out?\" he says. It's coming out on you. You've got to go and see the gaffer after, and it's all down your front.",
+        "text": "\"Is it still coming out?\" says your coat. It's coming out on you. You've got to go and see the gaffer after, and it's all down your front.",
         "effects": {
          "boss": -2,
          "fans": 2

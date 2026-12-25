@@ -57,7 +57,7 @@
   {
    "id": "his-boot",
    "title": "By his count",
-   "text": "By his count he got nine more than you. The disallowed ones have gone back in."
+   "text": "By his count he got eight more than you. The disallowed ones have gone back in."
   },
   {
    "id": "you-gave-it",
@@ -906,7 +906,7 @@
       "outcomes": [
        {
         "if": "!arc.bet=='none'",
-        "text": "\"What, all of 'em?\" He puts them on. He looks round the room, and he puts three more on. Now he's nine ahead. You pay up on the bench, and he goes round shaking hands.",
+        "text": "\"What, all of 'em?\" He puts them on. He looks round the room, and he puts three more on. Now he's eight ahead. You pay up on the bench, and he goes round shaking hands.",
         "effects": {
          "fame": -1,
          "team": 3
@@ -930,7 +930,7 @@
         }
        },
        {
-        "text": "\"What, all of 'em?\" He puts them on. He looks round the room, and he puts three more on. Now he's nine ahead. He goes round shaking hands. He shakes yours last, for quite a long time.",
+        "text": "\"What, all of 'em?\" He puts them on. He looks round the room, and he puts three more on. Now he's eight ahead. He goes round shaking hands. He shakes yours last, for quite a long time.",
         "effects": {
          "fame": -1,
          "team": 2

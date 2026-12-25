@@ -47,7 +47,7 @@
   {
    "id": "on-the-mantel",
    "title": "Next door's ball",
-   "text": "Next door's kids have got it now. It comes over the fence all night, and he goes out in his slippers and chucks it back. He says he's not counting. It was nine, last night."
+   "text": "Next door's kids have got it now. It comes over the fence all night, and he goes out in his slippers and chucks it back. He says he's not counting. It was seven, last night."
   },
   {
    "id": "still-in-the-loft",
@@ -456,7 +456,7 @@
       "outcomes": [
        {
         "if": "arc.derby=='won' && arc.down==1",
-        "text": "He drops it in, and he shuts the lid. Then he opens it and has a look, and he shuts it again. \"D'you want a tea?\" he says.",
+        "text": "He drops it in, and he shuts the lid. Then he opens it again, to see, and he shuts it. \"D'you want a tea?\" he says.",
         "effects": {
          "fans": 4,
          "reputation": 3
@@ -494,7 +494,7 @@
        },
        {
         "if": "arc.derby=='won'",
-        "text": "It's behind a fish tank and a fold-up bed. You pass it down, and he drops it in, and shuts the lid. Then he opens it and has a look, and he shuts it again. \"D'you want a tea?\" he says.",
+        "text": "It's behind a fish tank and a fold-up bed. You pass it down, and he drops it in, and shuts the lid. Then he opens it again, to see, and he shuts it. \"D'you want a tea?\" he says.",
         "effects": {
          "fans": 4,
          "reputation": 3,

@@ -2,7 +2,7 @@
  "id": "arc-your-grandad",
  "title": "Is it about the radiator?",
  "owner": "mum",
- "summary": "Your grandad's in a home now. Some days he knows your mum, and some days she's the new girl. She rings you from outside. She's not asking you to come. She's only saying Wednesdays.",
+ "summary": "Your grandad's in a home now. Some days he knows your mum, and some days she's the new girl. She rings you from outside. They do a sponge on a Wednesday, she says. She says it twice.",
  "size": "medium",
  "about": {
   "who": [
@@ -171,7 +171,7 @@
       "g2": {
        "who": "mum",
        "say": [
-        "\"He asks about somebody,\" she says. \"There's your dad. He's parked on the grass.\" She's still on the phone. \"I'm there Wednesdays,\" she says."
+        "\"He asks about somebody,\" she says. \"There's your dad. He's parked on the grass.\" She's still on the phone. \"They do a sponge, Wednesdays,\" she says."
        ],
        "replies": [
         {
@@ -193,7 +193,7 @@
       "g3": {
        "who": "mum",
        "say": [
-        "\"Are you there?\" she says. \"I'm not asking. I'm only saying Wednesdays.\""
+        "\"Are you there?\" she says. \"Only, they do a sponge, Wednesdays. With custard.\""
        ],
        "replies": [
         {
@@ -350,7 +350,7 @@
       "tone": "lie",
       "outcomes": [
        {
-        "text": "\"Hang on, you've not looked at it,\" says your grandad. You've been there nine minutes.",
+        "text": "\"Hang on, you've not looked at it,\" says your grandad. You've been there four minutes. They've not even brought the sponge round.",
         "npc": [
          {
           "slot": "mum",
@@ -459,7 +459,7 @@
       "outcomes": [
        {
         "if": "arc.went==1",
-        "text": "The spanner's only for show. He holds the torch. Then he gives you a pound for your trouble, and he makes you sign for it, and he has a look at it. \"That's our lad's name, that,\" he says.",
+        "text": "The spanner's only for show. He holds the torch. Then he gives you a pound for your trouble, and he makes you sign for it. He reads it out. \"That's our lad's name, that,\" he says.",
         "effects": {
          "boss": -2,
          "energy": -3

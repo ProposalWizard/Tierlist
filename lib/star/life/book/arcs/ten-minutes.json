@@ -197,7 +197,7 @@
       "a-gaffer": {
        "who": "vet",
        "say": [
-        "He takes the key out and puts it back in. \"He'll sack me.\" He has a look at his face in the mirror. \"What do I say? Morning, gaffer?\""
+        "He takes the key out and puts it back in. \"He'll sack me.\" He pulls the mirror down and looks at his face. \"What do I say? Morning, gaffer?\""
        ],
        "replies": [
         {
@@ -638,7 +638,7 @@
       ],
       "sent-back": [
        {
-        "text": "Thursday there's an envelope behind your number plate. You put it on {vet.short}'s seat. He puts it in his boot bag, zips it up, unzips it and has a look.",
+        "text": "Thursday there's an envelope behind your number plate. You put it on {vet.short}'s seat. He puts it in his boot bag, zips it up, unzips it, and counts it.",
         "effects": {
          "fans": -2
         },
@@ -869,7 +869,8 @@
     },
     "setup": [
      "Two people from the league are in the gaffer's office. Their laptop's doing an update. Sixty-one per cent. One of them offers you a mint.",
-     "{if arc.told==1}The gaffer's in the corner with his arms folded. \"Just tell them what you told me.\"{/if}{if arc.told==0}The gaffer's at the window. He hasn't turned round.{/if}"
+     "{if arc.told==1 && sameClub}The gaffer's in the corner with his arms folded. \"Just tell them what you told me.\"{/if}{if arc.told==0}The gaffer's at the window. He hasn't turned round.{/if}",
+     "{if arc.told==1 && !sameClub}The new gaffer's in the corner with his arms folded. He only signed you in the summer. \"Just tell them what you told the last fella,\" he says.{/if}"
     ],
     "talk": {
      "start": "l1",

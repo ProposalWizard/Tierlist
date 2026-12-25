@@ -331,7 +331,7 @@
   },
   {
    "id": "eni-2-later",
-   "title": "Page forty-one",
+   "title": "Page fifty-two",
    "stage": "phone",
    "after": {
     "beat": "eni-1-list",
@@ -343,7 +343,7 @@
    "n": 2,
    "event": {
     "id": "arc-eni-2-later",
-    "title": "Page forty-one",
+    "title": "Page fifty-two",
     "category": "life",
     "place": "home",
     "size": "small",
@@ -377,7 +377,7 @@
       "p": {
        "who": "agent",
        "say": [
-        "\"Big man! Don't read. Page forty-one,\" he says. \"Don't. Even. Look at it.\""
+        "\"Big man! Don't read. Page fifty-two,\" he says. \"Don't. Even. Look at it.\""
        ],
        "replies": [
         {
@@ -388,7 +388,7 @@
         },
         {
          "id": "what",
-         "label": "\"What's on page forty-one?\"",
+         "label": "\"What's on page fifty-two?\"",
          "tone": "calm",
          "goto": "q"
         }

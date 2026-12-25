@@ -232,7 +232,7 @@
      "ends": {
       "together": [
        {
-        "text": "\"Well, if you've GOT to,\" he says. You put them on table one. You're on nineteen now, by the kitchen, and so's your mum. She's had her hair done.",
+        "text": "\"Well, if you've GOT to,\" he says. You put them on table one. You're on twenty-two now, by the kitchen, and so's your mum. She's had her hair done.",
         "npc": [
          {
           "slot": "blue",
@@ -247,7 +247,7 @@
       ],
       "apart": [
        {
-        "text": "\"Good,\" he says. \"Good. Well. Tell him to bring a scarf.\" He puts the phone down, and he misses, and you can hear him having another go.",
+        "text": "\"Good,\" he says. \"Good. Well. Tell him to bring a scarf.\" He puts the phone down, and he misses, and he has another go.",
         "npc": [
          {
           "slot": "blue",
@@ -316,7 +316,7 @@
      ]
     },
     "setup": [
-     "{if arc.table=='together'}You and your mum are on nineteen. The door gets the back of your chair, every time they bring a plate out. \"You can see everybody from here,\" says your mum.{/if}",
+     "{if arc.table=='together'}You and your mum are on twenty-two. The door gets the back of your chair, every time they bring a plate out. \"You can see everybody from here,\" says your mum.{/if}",
      "{if arc.table=='together'}They've got their hearing aids out, up on table one. They think they're whispering. \"IS THAT A WIG?\" says {red.short}. The auctioneer stops.{/if}",
      "{if arc.table=='apart'}They've got their hearing aids out. \"WHAT'S THE SOUP?\" shouts {blue.short}, from nine. \"IT'S SOUP,\" shouts {red.short}, from fourteen. The auctioneer stops.{/if}",
      "\"Could somebody have a word with them?\" says the lady from the charity. \"We've got a caravan to sell.\""
@@ -353,7 +353,7 @@
         ]
        },
        {
-        "text": "They pick their soup up, and they carry it straight past each other, and they have to come back. You and your mum go on nineteen. The kitchen door gets your chair. \"You can see everybody from here,\" she says.",
+        "text": "They pick their soup up, and they carry it straight past each other, and they have to come back. You and your mum go on twenty-two. The kitchen door gets your chair. \"You can see everybody from here,\" she says.",
         "effects": {
          "fans": 2,
          "energy": -3

@@ -392,7 +392,9 @@
      ]
     },
     "setup": [
-     "Another Tuesday, another friendly at {mate.short}'s old place. It's for the roof, this time. You've just scored, and you're twenty yards off the far end. They've all stood up."
+     "Another Tuesday, another friendly at {mate.short}'s old place. It's for the roof, this time.",
+     "{if !sameClub}You've moved since, and they've still asked you.{/if}",
+     "You've just scored, and you're twenty yards off the far end. They've all stood up."
     ],
     "choices": [
      {
@@ -433,7 +435,7 @@
         }
        },
        {
-        "text": "There's an old fella come down to the wall. He shakes your hand over it. Then he has a look at {mate.short}. \"You've put weight on,\" he says.",
+        "text": "There's an old fella come down to the wall. He shakes your hand over it. Then he gets to {mate.short}. \"You've put weight on,\" he says.",
         "effects": {
          "reputation": 2
         },
@@ -597,7 +599,7 @@
      ]
     },
     "setup": [
-     "They've not gone under. They've put everybody who chipped in up on the wall by the turnstiles, and {mate.short}'s got a photo of it. He's zooming in."
+     "They've not gone under. They've put everybody who chipped in up on the wall by the turnstiles, and {mate.short}'s got a photo of it. {if !sameClub}He's driven over to show you. {/if}He's zooming in."
     ],
     "choices": [
      {

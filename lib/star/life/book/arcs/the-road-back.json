@@ -468,7 +468,7 @@
       "tone": "lie",
       "outcomes": [
        {
-        "text": "You get them all on before she's finished with the sheep. She puts the phone down and has a look. \"Nine triceratops,\" she says. \"That's a herd.\" She doesn't write it down. She just says it.",
+        "text": "You get them all on before she's finished with the sheep. She puts the phone down and comes over. \"Nine triceratops,\" she says. \"That's a herd.\" She doesn't write it down. She just says it.",
         "npc": [
          {
           "slot": "physio",
@@ -759,7 +759,7 @@
        },
        {
         "if": "arc.gaps==0 && !arc.days=='none'",
-        "text": "\"Sixty. Sixty-one.\" Her phone goes. She takes it in the corridor and you can hear her. \"Hundred and ninety,\" she's telling somebody. \"Hundred and ninety-one.\" She comes back in and puts something on your forehead. It's the stegosaurus.",
+        "text": "\"Sixty. Sixty-one.\" Her phone goes. She takes it out in the corridor. \"Hundred and ninety,\" she's telling somebody. \"Hundred and ninety-one.\" She comes back in and puts something on your forehead. It's the stegosaurus.",
         "effects": {
          "matchFitness": 10,
          "team": 3

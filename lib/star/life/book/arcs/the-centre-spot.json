@@ -323,7 +323,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You get the lawn, from the window. Forty-one years of it. Her husband did round the stones with nail scissors. \"What was his name?\" you say. \"Trevor,\" she says. \"Take it. But he goes where it goes.\"",
+        "text": "You get the lawn, from the window. Thirty-four years of it. Her husband did round the stones with nail scissors. \"What was his name?\" you say. \"Trevor,\" she says. \"Take it. But he goes where it goes.\"",
         "npc": [
          {
           "slot": "legend",
@@ -407,7 +407,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "It takes two hours and both your backs. A square yard of lawn, nineteen white stones and a gnome. You ride back in the trailer, holding Trevor. People wave.",
+        "text": "It takes two hours and both your backs. A square yard of lawn, sixteen white stones and a gnome. You ride back in the trailer, holding Trevor. People wave.",
         "effects": {
          "fans": 6,
          "team": 3,
@@ -463,7 +463,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "\"It's not,\" he says. \"It's theirs on Friday.\" He puts the spade back in the car. She brings two teas out, and they stand there and have a look at it.",
+        "text": "\"It's not,\" he says. \"It's theirs on Friday.\" He puts the spade back in the car. She brings two teas out. They stand one each side of Trevor and drink them.",
         "effects": {
          "team": -1
         },
@@ -521,7 +521,7 @@
     },
     "setup": [
      "Everybody's out on pitch one, first thing, in a ring. {legend.short}'s got the spade.",
-     "{if arc.dug=='turf'}There's a square of different grass in the middle, with nineteen stones round it. Trevor's stood in it.{/if}{if arc.dug=='spade'}There's a bucket on the centre spot. There's a gnome in it.{/if}",
+     "{if arc.dug=='turf'}There's a square of different grass in the middle, with sixteen stones round it. Trevor's stood in it.{/if}{if arc.dug=='spade'}There's a bucket on the centre spot. There's a gnome in it.{/if}",
      "{if arc.dug=='none'}There's nothing in the middle. It's a pitch.{/if}"
     ],
     "choices": [

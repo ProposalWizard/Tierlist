@@ -43,8 +43,8 @@
  "ends": [
   {
    "id": "the-face-of-the-boot",
-   "title": "The number nine",
-   "text": "You're on the side of the number nine, in the boots. {sponsor.short} sent you a photo of it going past. She'd been waiting for it, sat down."
+   "title": "The seventeen",
+   "text": "You're on the side of the seventeen, in the boots. {sponsor.short} sent you a photo of it going past. She'd been waiting for it, sat down."
   },
   {
    "id": "dropped-by-the-brand",
@@ -614,7 +614,7 @@
     },
     "setup": [
      "The boot deal's up. {sponsor.short}'s picked a café with soft chairs, and she's got a folder with her. She's wearing sandals.",
-     "{if arc.deep=='tell'}There's nine pages in there from the man with the tape measure. One of them's just the word HEELS.{/if}{if arc.deep=='old'}The poster's in there. Somebody's put a ring round your feet.{/if}",
+     "{if arc.deep=='tell'}There's ten pages in there from the man with the tape measure. One of them's just the word HEELS.{/if}{if arc.deep=='old'}The poster's in there. Somebody's put a ring round your feet.{/if}",
      "{if arc.deep=='pro'}The moody one's in there. She's in the back of it, if you look, sat on a box.{/if}"
     ],
     "choices": [
@@ -625,7 +625,7 @@
       "outcomes": [
        {
         "if": "arc.boots=='new' && !arc.deep=='old'",
-        "text": "\"Here. And here,\" she says. \"And they still want to do the bus.\" You're on the side of it by the end of the month. It's the number nine.",
+        "text": "\"Here. And here,\" she says. \"And they still want to do the bus.\" You're on the side of it by the end of the month. It's the seventeen.",
         "effects": {
          "moneyWeeks": 2,
          "fame": 3

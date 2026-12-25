@@ -436,7 +436,7 @@
       ],
       "leave": [
        {
-        "text": "\"I've done that half,\" he says. He points at it with the sieve. His nephew's woken up. He has a look round, and he goes back to sleep.",
+        "text": "\"I've done that half,\" he says. He points at it with the sieve. His nephew wakes up, sees what it is, and goes back to sleep.",
         "npc": [
          {
           "slot": "groundsman",
@@ -548,6 +548,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've got a new club. {groundsman.short}'s come over on two buses.{/if}",
      "{if arc.path=='told'}{groundsman.short}'s by your car with his hand shut.{/if}",
      "{if !arc.path=='told'}{groundsman.short}'s having his dinner on the wall by the car park. He's brought his jar out with him.{/if}"
     ],

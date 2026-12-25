@@ -2,7 +2,7 @@
  "id": "arc-players-player",
  "title": "It's only a bedpan",
  "owner": "mate",
- "summary": "End of season do. You're in the cloakroom, counting the votes for players' player out of an ice bucket. The prize is a bedpan somebody sprayed gold in about 1988. {mate.name}'s come in for his coat. He's not bothered who's won.",
+ "summary": "End of season do. You're in the cloakroom, counting the votes for players' player out of an ice bucket. The prize is a bedpan somebody sprayed gold in about 1988. {mate.name}'s come in for his coat. He's got his coat on.",
  "size": "small",
  "about": {
   "who": [
@@ -163,7 +163,7 @@
       "p4": {
        "who": "mate",
        "say": [
-        "\"Have I?\" he says. He has a look down. \"Oh, yeah. Who's winning, though?\"",
+        "\"Have I?\" he says. He looks down. \"Oh, yeah. Who's winning, though?\"",
         "He goes. It's level, him and you, and one of his is in his own writing. There's only yours left to put in, and you've not done it."
        ],
        "replies": [

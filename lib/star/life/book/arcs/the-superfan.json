@@ -474,6 +474,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've got a new club. {fan.short}'s come all this way.{/if}",
      "The whistle's gone. {fan.short}'s down at the front with his leg up on the wall. He's had the nose done again. It's bigger.{if arc.nose==1} \"BETTER?\" he shouts.{/if}"
     ],
     "choices": [

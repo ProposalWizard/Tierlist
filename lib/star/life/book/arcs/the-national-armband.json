@@ -409,7 +409,7 @@
       ],
       "lost": [
        {
-        "text": "She rings him up there and then. \"It's lost,\" she says. You can hear him ask her where. \"It's in my drawer,\" she says.",
+        "text": "She rings him up there and then. \"It's lost,\" she says. He must have asked her where. \"In my drawer,\" she says.",
         "effects": {
          "reputation": -2,
          "fame": 2

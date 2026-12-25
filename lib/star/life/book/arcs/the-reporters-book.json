@@ -42,7 +42,7 @@
   {
    "id": "the-chapter",
    "title": "Which bin?",
-   "text": "You got fifteen pages, in the end. The horse got fourteen. {if arc.did=='sign'}The bin's in a man's front room now, two trains away.{/if}{if arc.did=='book'}People still send you pictures of bins.{/if}{if arc.did=='wrong'}She's doing another one. It's got both bins in.{/if}"
+   "text": "You got seventeen pages, in the end. The horse got sixteen. {if arc.did=='sign'}The bin's in a man's front room now, two trains away.{/if}{if arc.did=='book'}People still send you pictures of bins.{/if}{if arc.did=='wrong'}She's doing another one. It's got both bins in.{/if}"
   },
   {
    "id": "the-footnote",
@@ -141,7 +141,7 @@
       "c": {
        "who": "reporter",
        "say": [
-        "{if said:end}\"Well, all of it,\" she says. \"It's got fourteen pages. You've got half.\"{/if}{if said:pages}\"Half,\" she says. \"The horse has got fourteen.\"{/if} She turns your page round. It's mostly white.",
+        "{if said:end}\"Well, all of it,\" she says. \"It's got sixteen pages. You've got half.\"{/if}{if said:pages}\"Half,\" she says. \"The horse has got sixteen.\"{/if} She turns your page round. It's mostly white.",
         "\"Look, I've rung everybody,\" she says. \"They all say you're very professional.\" She's ever so sorry about it. \"Did you never DO anything?\""
        ],
        "replies": [

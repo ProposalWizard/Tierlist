@@ -47,11 +47,11 @@
   {
    "id": "the-photographs",
    "title": "It was a cup run",
-   "text": "He owes forty-one pounds sixty, from a cup run in 1979. He's told you who drank it. He's told you twice, and the second time it was a different keeper."
+   "text": "He owes fifty-three pounds sixty, from a cup run in 1979. He's told you who drank it. He's told you twice, and the second time it was a different keeper."
   },
   {
    "id": "the-lads-room",
-   "title": "Nine pounds of squash",
+   "title": "Eight pounds forty",
    "text": "The lads are in the old club room every Thursday, and {legend.short} does the slate. The gaffer's on it for three pounds. Nobody's told him."
   },
   {
@@ -158,7 +158,7 @@
       ],
       "his-hand": [
        {
-        "text": "He gets it in upside down. \"It's the light,\" he says. He gets it in upside down again. You have a look at the ceiling till it turns.",
+        "text": "He gets it in upside down. \"It's the light,\" he says. He gets it in upside down again. You read the fire notice till it turns.",
         "useKey": "item-brass-key",
         "npc": [
          {
@@ -250,6 +250,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've gone back to your old place, for the last of your boots.{/if}",
      "{legend.short}'s still at it. He's brought a chair this time, and a can of oil. There's oil on the handle, the door, the carpet and him."
     ],
     "talk": {
@@ -478,7 +479,7 @@
       ],
       "photos": [
        {
-        "text": "\"Forty-one pounds sixty,\" he says. \"It was a cup run, to be fair.\" He takes you along the photos and shows you who had it all. It takes twenty minutes. By the end, it was nearly all the keeper.",
+        "text": "\"Fifty-three pounds sixty,\" he says. \"It was a cup run, to be fair.\" He takes you along the photos and shows you who had it all. It takes twenty minutes. By the end, it was nearly all the keeper.",
         "effects": {
          "team": 2
         },
@@ -505,7 +506,7 @@
       ],
       "lads": [
        {
-        "text": "Thursday there are eleven of them in there with their feet up. Somebody shuts the door and reads the back of it. \"Who's {legend.short}?\" he says. \"Forty-one pounds SIXTY?\"",
+        "text": "Thursday there are eleven of them in there with their feet up. Somebody shuts the door and reads the back of it. \"Who's {legend.short}?\" he says. \"Fifty-three pounds SIXTY?\"",
         "effects": {
          "team": 4
         },
@@ -574,6 +575,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You've called in at your old place. You've still got a locker there.{/if}",
      "There's a light on in the old club room, and somebody's been round with a duster. There's a new name at the bottom of the slate, in fresh chalk. It's yours. Four pounds twenty."
     ],
     "choices": [
@@ -629,7 +631,7 @@
         }
        },
        {
-        "text": "\"Squash,\" says {legend.short}. The whole squad's on there. The big centre-half's had nine pounds of squash.",
+        "text": "\"Squash,\" says {legend.short}. The whole squad's on there. The big centre-half's had eight pounds forty of squash.",
         "effects": {
          "team": 4
         },

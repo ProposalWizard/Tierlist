@@ -568,7 +568,7 @@
       "tone": "lie",
       "outcomes": [
        {
-        "text": "He has a look at it. He has a go at it, to see. \"That's not my teeth,\" he says.",
+        "text": "He has a go at it, to see. \"That's not my teeth,\" he says.",
         "npc": [
          {
           "slot": "capt",

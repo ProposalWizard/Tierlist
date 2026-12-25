@@ -2,7 +2,7 @@
  "id": "arc-the-shirt-swap",
  "title": "It's in the wash",
  "owner": "rival",
- "summary": "You swapped shirts with {rival.name} on a school field when you were both thirteen. He's stood by your car with his hood up. He'd like to know if you've still got his. He's not bothered. He was only passing.",
+ "summary": "You swapped shirts with {rival.name} on a school field when you were both thirteen. He's stood by your car with his hood up, and he'd like to know if you've still got his. He's not here, he says.",
  "size": "small",
  "about": {
   "who": [
@@ -235,7 +235,7 @@
       ],
       "signed": [
        {
-        "text": "\"I'm not bothered,\" he says. \"Only if you find it.\" He's got his number written down for you, on a bit of card.",
+        "text": "\"What? No, there's no rush,\" he says. \"Thursday?\" He's got his number written down for you, on a bit of card.",
         "npc": [
          {
           "slot": "rival",
@@ -434,7 +434,7 @@
       ],
       "bath": [
        {
-        "text": "\"Right,\" he says. He has a think about it. \"Can I have that as well?\"",
+        "text": "\"Right,\" he says. He folds the rest of it up. \"Can I have that as well?\"",
         "npc": [
          {
           "slot": "rival",

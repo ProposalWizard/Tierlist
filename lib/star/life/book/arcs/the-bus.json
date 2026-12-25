@@ -811,7 +811,7 @@
        },
        {
         "if": "arc.keep=='no'",
-        "text": "You haven't gone up. \"Good job we got rid of the bus,\" you say. He shows you a photo they've sent him. Nine women in sashes. \"They had a lovely day, to be fair,\" he says.",
+        "text": "You haven't gone up. \"Good job we got rid of the bus,\" you say. He shows you a photo they've sent him. Thirteen women in sashes. \"They had a lovely day, to be fair,\" he says.",
         "effects": {
          "boss": -2
         },
@@ -958,7 +958,7 @@
        },
        {
         "if": "arc.keep=='no'",
-        "text": "You haven't gone up. On the ring road an open-top bus goes past with nine women on the top deck in sashes. One of them blows you a kiss.",
+        "text": "You haven't gone up. On the ring road an open-top bus goes past with thirteen women on the top deck in sashes. One of them blows you a kiss.",
         "effects": {
          "boss": -2
         },

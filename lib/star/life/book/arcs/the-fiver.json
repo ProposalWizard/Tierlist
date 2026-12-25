@@ -171,7 +171,7 @@
         },
         {
          "id": "quiet",
-         "label": "Have a look at it.",
+         "label": "Unfold it.",
          "silent": true,
          "goto": "f2"
         }
@@ -632,7 +632,7 @@
        },
        {
         "if": "arc.fiver=='double' && arc.met==1",
-        "text": "\"EIGHTY?\" he says. \"What's he been doubling?\" You can hear him looking for a pen.",
+        "text": "\"EIGHTY?\" he says. \"What's he been doubling?\" He's looking for a pen.",
         "effects": {
          "fans": 3
         },

@@ -304,6 +304,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}{legend.short}'s got you back to your old ground. There's something he wants you to see.{/if}",
      "{if arc.path=='told'}It's still only the shorts outside the ground. Somebody's stood a traffic cone on top of them. {legend.short}'s having a look at it with an envelope in his hand.{/if}",
      "{if !arc.path=='told'}Somebody's left flowers at the statue. There's a candle as well, in a cup. {legend.short}'s reading the card.{/if}"
     ],
@@ -513,6 +514,7 @@
      ]
     },
     "setup": [
+     "{if !sameClub}You don't play here any more. You were only driving past.{/if}",
      "{if arc.path=='told'}The ground tour's outside, having its photo done. They've put the new top on.{/if}",
      "{if arc.deep=='fix'}The ground tour's outside. It's {legend.short}'s own head on the statue now, and it's very like. He's got a carrier bag for you.{/if}",
      "{if !arc.path=='told' && !arc.deep=='fix'}The ground tour's outside. They're all giving the statue's nose a rub, for luck, and it's gone gold.{/if}"
@@ -535,7 +537,7 @@
       "u": {
        "who": "legend",
        "say": [
-        "{if !arc.deep=='fix'}\"That's your nose,\" says {legend.short}. He's in the queue for it. He's got a tour sticker on.{/if}{if arc.deep=='fix'}\"It's no use to me,\" he says. You have a look in the bag. You're in it.{/if}"
+        "{if !arc.deep=='fix'}\"That's your nose,\" says {legend.short}. He's in the queue for it. He's got a tour sticker on.{/if}{if arc.deep=='fix'}\"It's no use to me,\" he says. You look in the bag. You're in it.{/if}"
        ],
        "replies": [
         {

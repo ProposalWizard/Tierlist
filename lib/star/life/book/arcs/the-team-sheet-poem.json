@@ -53,7 +53,7 @@
   {
    "id": "the-poem",
    "title": "Not for sale",
-   "text": "There's a shirt of yours in a bookshop in Paris. They've sold nineteen books. They've had thirty people in about the shirt."
+   "text": "There's a shirt of yours in a bookshop in Paris. They've sold seventeen books. They've had thirty people in about the shirt."
   },
   {
    "id": "no-line",
@@ -265,7 +265,7 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name},\" he says. \"On the wing for them, nine years. Now I do the poems.\" He shows you in the bag. \"Two hundred and twelve. They're all nearly finished.\"",
+        "\"{host.name},\" he says. \"On the wing for them, seven years. Now I do the poems.\" He shows you in the bag. \"Two hundred and twelve. They're all nearly finished.\"",
         "{if arc.sheet=='pinned'}\"They tell me you put it on the wall,\" he says. He tells {reporter.short} as well.{/if}{if arc.sheet=='kept'}\"Why is your leg green?\" he says.{/if}",
         "{if arc.sheet=='binned'}\"You put yours in the bin. It's fine. Honestly. They mostly do.\"{/if}"
        ],
@@ -397,7 +397,7 @@
        },
        {
         "if": "arc.words=='dog'",
-        "text": "He has a look at the poem. He looks at it for quite a while. \"It was my dog,\" he says. He writes down what you said.",
+        "text": "He reads it back, right from the top. \"It was my dog,\" he says. He writes down what you said.",
         "npc": [
          {
           "slot": "host",

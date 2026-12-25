@@ -137,7 +137,7 @@
      "ends": {
       "go": [
        {
-        "text": "There's nine of them, and one's in jeans. You do your ten minutes. {chairman.short}'s come. He's stood behind a tree, so his lad can't see him. It's not a very wide tree.",
+        "text": "There's ten of them, and one's in jeans. You do your ten minutes. {chairman.short}'s come. He's stood behind a tree, so his lad can't see him. It's not a very wide tree.",
         "effects": {
          "energy": -5,
          "fans": 1

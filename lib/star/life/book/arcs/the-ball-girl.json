@@ -498,6 +498,7 @@
     },
     "setup": [
      "The game's done. {kidfan.short}'s in the tunnel again, sat on the bag of balls.",
+     "{if !sameClub}You've got a new club. She does the balls here as well, it turns out. She's got both bibs on.{/if}",
      "{if arc.path=='slow' && lastLost}You lost. She brought you every throw in nine elephants. You could hear her doing it.{/if}{if arc.path=='slow' && !lastLost}She did you every throw in nine elephants. You could hear her doing it.{/if}"
     ],
     "choices": [],

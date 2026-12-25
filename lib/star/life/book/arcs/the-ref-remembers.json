@@ -2,7 +2,7 @@
  "id": "arc-the-ref-remembers",
  "title": "You've not seen a whistle?",
  "owner": "referee",
- "summary": "Both teams are lined up in the tunnel, and the referee's going through his pockets. He's been through them all twice. He'd like to know if you've seen a whistle about. He's not lost one. He's only asking.",
+ "summary": "Both teams are lined up in the tunnel, and the referee's going through his pockets. He's been through them all twice. He'd like a word, he says, and he'd like it quietly.",
  "size": "small",
  "about": {
   "who": [
@@ -540,7 +540,7 @@
      "ends": {
       "arm": [
        {
-        "text": "He has a look. \"Yeah, I know,\" he says.",
+        "text": "He looks down. \"Yeah, I know,\" he says.",
         "npc": [
          {
           "slot": "referee",

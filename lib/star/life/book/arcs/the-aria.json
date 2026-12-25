@@ -44,8 +44,8 @@
  "ends": [
   {
    "id": "the-aria",
-   "title": "Nine pages",
-   "text": "He left the pad on the table. It says TEN. He'd leant on it that hard, it's come through on the next nine pages."
+   "title": "Five pages",
+   "text": "He left the pad on the table. It says TEN. He'd leant on it that hard, it's come through on the next five pages."
   },
   {
    "id": "out-of-ten",
@@ -498,7 +498,7 @@
         }
        },
        {
-        "text": "You put something in the gap. \"No,\" he says. He goes back, and he waits for you. It takes nine goes. There's people trying to get past with a skip.",
+        "text": "You put something in the gap. \"No,\" he says. He goes back, and he waits for you. It takes about ten goes. There's people trying to get past with a skip.",
         "effects": {
          "fans": 3
         },

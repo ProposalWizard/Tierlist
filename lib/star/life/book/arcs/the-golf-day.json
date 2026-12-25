@@ -113,7 +113,7 @@
        "who": "sponsor",
        "say": [
         "{if said:sort}\"Any. None. It's more the bowl, really.\"{/if}{if said:why}\"No reason. No, honestly, no reason.\"{/if}",
-        "\"Only, it's Gerald's golf day. He's the boss. He's been doing it fourteen years, and he's never won it.\" She puts her visor straight. \"And he's had the bowl done. It's got his name on.\""
+        "\"Only, it's Gerald's golf day. He's the boss. He's been doing it twenty years, and he's never won it.\" She puts her visor straight. \"And he's had the bowl done. It's got his name on.\""
        ],
        "replies": [
         {
@@ -301,7 +301,7 @@
       "v": {
        "who": "sponsor",
        "say": [
-        "\"It's only me. It's about the bowl. He's not upset,\" she says. \"He's really not upset. He's just gone home.\" You can hear a box of something go over. \"He'd had a shelf put up.\""
+        "\"It's only me. It's about the bowl. He's not upset,\" she says. \"He's really not upset. He's just gone home.\" A box of something goes over. \"He'd had a shelf put up.\""
        ],
        "replies": [
         {
@@ -328,7 +328,7 @@
        "who": "sponsor",
        "say": [
         "{if arc.path=='lost'}\"So somebody filmed it,\" she says. \"And he's watched it back. He says you shut your eyes.\"{/if}{if arc.path=='straight'}\"So he's told everybody,\" she says. \"He's had it put on the bottom of his emails.\"{/if}",
-        "{if arc.path=='lost'}You can hear a door. \"He's not slept. He just wants to know, was it real?\"{/if}{if arc.path=='straight'}You can hear a door. \"It says, beat {you.name} by forty shots. It's got a little picture of a flag.\"{/if}"
+        "{if arc.path=='lost'}Somebody tries the door. \"He's not slept. He just wants to know, was it real?\"{/if}{if arc.path=='straight'}Somebody tries the door. \"It says, beat {you.name} by forty shots. It's got a little picture of a flag.\"{/if}"
        ],
        "replies": [
         {
@@ -416,7 +416,7 @@
       "g3": {
        "who": "sponsor",
        "say": [
-        "\"Hello?\" she says. \"No, that's fine. You don't have to say.\" The door goes again. \"I'll tell him you said well played.\""
+        "\"Hello?\" she says. \"No, that's fine. You don't have to say.\" Somebody tries the door again. \"I'll tell him you said well played.\""
        ],
        "replies": [
         {
