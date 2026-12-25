@@ -319,6 +319,7 @@ class Cut:
         for g in s.seg: print(f"{int(t // 60)}:{t % 60:04.1f}  {g['kind']:5}{g.get('match', g.get('wall', ''))[:14]:15}{g['secs']:5.1f}s  " + ' | '.join(c['text'] for c in g.get('says', [])) + ('  [card]' if g.get('card') else '') + ('  GOAL' if g.get('goal') is not None else '')); t += g['secs']
         print(f'length {int(s.now // 60)}:{s.now % 60:04.1f}, {len(s.seg)} shots', flush=True)
         subprocess.run(['node', str(H / 'cams.mjs'), str(s.w.c)], check=True)          # which way every low shot looks: the side that shows a face
+        subprocess.run(['node', str(H / 'caps.mjs'), str(s.w.c)], check=True)          # a free place for every caption that covers a face or the ball, and a closer camera when its robot is too small
 
 
 def step_cut(w, a):
