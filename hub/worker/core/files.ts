@@ -79,7 +79,8 @@ export const fileRules = {
   }),
   "file.ready": action(z.object({ id: zId, bytes: z.number().int().min(0), ...facts }).strict(), { hub: true }, (c, a) => {
     const f = c.t.files.get(a.id); if (!f) throw oops("gone", "That upload is gone.");
-    if (f.state === "ready") return { file: f, version: null as T.Version | null };
+    // Asked twice, because the first answer got lost on the way: say the same again.
+    if (f.state === "ready") return { file: f, version: f.what?.to === "version" ? (c.t.versions.first("videoId=? AND instr(files, ?)>0", f.what.videoId, f.id) ?? null) : null as T.Version | null };
     const g = c.t.files.patch(f.id, { state: "ready", bytes: a.bytes, readyAt: c.now, ...(a.seconds ? { seconds: a.seconds } : {}), ...(a.width ? { width: a.width } : {}), ...(a.height ? { height: a.height } : {}) });
     c.touch("files"); return { file: g, version: place(c, g) };
   }),

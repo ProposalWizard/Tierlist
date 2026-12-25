@@ -51,10 +51,10 @@ async function api(req: Request, env: Env, url: URL): Promise<Response> {
   }
   return refuse("bad", "There is nothing at that address.");
 }
-/** Makes the file row and opens the upload in one go. `one` keeps it to a single link, for a plain curl. */
+/** Makes the file row and opens the upload in one go. `one` keeps it to a single link, for a plain curl. `small` asks for small parts. */
 export async function upload(env: Env, space: string, actor: Actor, b: Record<string, unknown>): Promise<Reply<unknown>> {
-  const { one, ...args } = b, r = (await spaceOf(env, space).run(actor, "file.start", args)) as Reply<unknown>; if (!r.ok) return r;
-  try { return { ok: true, value: await openUpload(env, space, r.value as T.FileRow, one === true) }; } catch (e) { return sorry(e); }
+  const { one, small, ...args } = b, r = (await spaceOf(env, space).run(actor, "file.start", args)) as Reply<unknown>; if (!r.ok) return r;
+  try { return { ok: true, value: await openUpload(env, space, r.value as T.FileRow, one === true, small === true) }; } catch (e) { return sorry(e); }
 }
 /** Only answers while the deploy script has put a one-time key in place. */
 async function setup(req: Request, env: Env): Promise<Response> {
