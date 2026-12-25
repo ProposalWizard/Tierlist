@@ -12,6 +12,7 @@ import { nodeBody, parse, stripped, type NodeBody } from "../../tools/motionref/
 import { fitHipJoints } from "../../lib/star/three3d/hipFit";
 import { addClips, ClipPlayer } from "../../lib/star/three3d/footballAnims";
 import { HOME_MATCH_BUILD } from "../../lib/star/style3d/toon/shader";
+import { SIZE3D } from "../../lib/star/style3d/size3d";
 import { SKILL_MOVES, SOLD, skillMovesAt, nextSkillMove, manGoingIn, moveForFlick, sellMen, flickKind, type FlickKind, type GoneIn, type ThumbPoint } from "../../lib/star/skillMoves";
 import { applyBurst, newRun, stepRun } from "../../lib/star/firstPersonDribble";
 import { followStep } from "../../lib/star/style3d/figureFollow";
@@ -109,12 +110,13 @@ for (const h of Object.keys(FILE)) {
       a.setEffectiveWeight(1); a.time = t; m.p.mixer.update(0);
       m.b.bones.Hips.position.x = m.p.hipsRest.x; m.b.bones.Hips.position.z = m.p.hipsRest.z;
       const w = skillBallAt(i, t), nd = nudgeAt(i, h, t), S = m.b.inner.scale;
-      const g = gap(m, foot, new THREE.Vector3((w[0] + nd[0]) * S.x, w[1], (w[2] + nd[1]) * S.z), 0.11);
+      const g = gap(m, foot, new THREE.Vector3((w[0] + nd[0]) * S.x, w[1], (w[2] + nd[1]) * S.z), set.ballR);
       touches++;
       if (Math.abs(g) > worst) { worst = Math.abs(g); worstAt = `${n} at ${t} s on ${h}`; }
     }
   }
 }
+ok(Math.abs(set.ballR - 0.11 * SIZE3D.ball) < 1e-6, `the clips are made around the ball the match draws (${(set.ballR * 200).toFixed(0)} cm across)`);
 ok(worst < 3.6, `${touches} touches (${SKILL_MOVES.length} moves, both feet, 6 heads): the boot is at most ${worst.toFixed(1)} cm off the ball (${worstAt})`);
 
 console.log("Played in a run (your man, a flick every 1.4 s, 60 frames a second)");
@@ -145,8 +147,8 @@ for (const move of SKILL_MOVES.filter((m) => m.flick)) for (const dir of [1, -1]
     if (!sk.step(body as never, fig, dt)) { body.play.update(dt); m.p.mixer.update(dt); }
     m.b.bones.Hips.position.x = m.p.hipsRest.x; m.b.bones.Hips.position.z = m.p.hipsRest.z;
     m.b.root.position.set(body.x - 34, 0, body.y); m.b.root.rotation.set(0, body.yaw, 0); m.b.root.updateMatrixWorld(true);
-    ball.set(spot.x + dir * 0.4 - 34, 0.176, spot.y - 0.9);
-    sk.ball(ball, body as never, dt, 1.6);
+    ball.set(spot.x + dir * 0.4 - 34, set.ballR, spot.y - 0.9);
+    sk.ball(ball, body as never, dt, SIZE3D.ball);
     const nowOn = sk.now(body as never);
     if (i > 0) {
       const step = Math.hypot(body.x - last.x, body.y - last.y);
@@ -169,7 +171,7 @@ for (const move of SKILL_MOVES.filter((m) => m.flick)) for (const dir of [1, -1]
         if (k > seenTouch && nowOn.t >= tt && (was?.t ?? 0) < tt) {
           seenTouch = k;
           if (firstTouch < 0) firstTouch = t - flickAt;
-          if (info.touches[k][2] !== "sole") touchGaps.push(gap(m, foot, ball, 0.176));
+          if (info.touches[k][2] !== "sole") touchGaps.push(gap(m, foot, ball, 0.11 * SIZE3D.ball));
           if (k === info.touches.length - 1) latest = Math.max(latest, t - flickAt);
         }
       });
@@ -187,7 +189,7 @@ ok(maxTurn < 24, `his hips never snap: at most ${maxTurn.toFixed(0)} degrees a f
 ok(maxBoneTurn < 60, `nor any other bone: ${maxBoneTurn.toFixed(0)} degrees a frame (${boneAt})`);
 ok(maxBall < 0.45, `the ball never jumps: at most ${maxBall.toFixed(2)} m in a frame (${ballAt})`);
 ok(latest < 0.62 && longest < 0.85, `the last touch comes within ${latest.toFixed(2)} s of the flick, and he is running again within ${longest.toFixed(2)} s`);
-ok(big < 9, `drawn with the match's bigger ball, the boot still meets it: worst ${big.toFixed(1)} cm over ${touchGaps.length} touches`);
+ok(big < 9, `and the boot meets the ball there too: worst ${big.toFixed(1)} cm over ${touchGaps.length} touches`);
 ok(Object.values(set.info).every((i) => !i.touches.length || leaveAt(i).t > i.touches[i.touches.length - 1][0]) && SKILL_MOVES.every((m) => ([1, -1] as const).every((s) => set.info[clipToSide(set, m.id, s)!].side === s)), "every clip has a boot to leave on, and goes out of the side the thumb went");
 
 console.log("The men you sell (real runs of the 2D game, a player who flicks the other way 0.25 s after the arrow)");

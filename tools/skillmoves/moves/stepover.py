@@ -1,29 +1,33 @@
-"""Step-over: the right boot goes round the front of the ball from the inside to the outside and lands wide, the whole
-body sells right, and the outside of the left boot takes it away to the left. (Read off SM1 #7, 1:04 to 1:14.)"""
+"""Step-over: the right boot goes up on the inside of the ball, over it and round the front, and lands wide; the whole
+body sells right; then the outside of the left boot takes the ball away to the left. (Read off SM1 #7, 1:04 to 1:14.)"""
 from engine import P, V, T, run, feet, roll
 NAME, LABEL, ORDER = "stepover", "Step-over", 1
-GO, EXIT = 0.655, 34        # the moment he leaves, and which way (degrees to his left)
-DUR = 1.20
+GO, EXIT = 0.60, 34         # the moment he leaves, and which way (degrees to his left)
+DUR = 1.14
 V_IN, V_OUT = (0.0, 2.2), (2.35, 3.5)
-FACE = [(0.40, 0), (0.70, 10), (0.96, 33)]
+FACE = [(0.34, 0), (0.64, 10), (0.90, 33)]
 FEET = feet(
-    R=[P(-0.40, -0.06, -0.10, -0.42, off=55),
-       V(0.06, -0.09, 0.18, 0.02, yaw=2, pitch=40),
-       V(0.16, -0.02, 0.265, 0.45, yaw=8, pitch=14),        # up and in over the back of the ball
-       V(0.24, 0.05, 0.22, 0.84, yaw=0, pitch=2),         # round the front of it
-       V(0.325, -0.22, 0.13, 0.98, yaw=-24, pitch=-2),
-       P(0.42, 0.71, -0.50, 0.86, yaw=-26, land=-4, off=50, offt=0.17)],
-    L=[P(-0.05, 0.40, 0.14, 0.24, yaw=9, off=44, offt=0.17),
-       V(0.48, 0.12, 0.09, 0.50, yaw=-6, pitch=30),
-       V(0.57, -0.12, 0.07, 0.80, yaw=-34, pitch=8),
-       V(0.655, -0.08, 0.035, 0.94, yaw=-38, pitch=2)],    # the outside of the boot meets it
-    runs=[run(0.80, "L", 0.17, 1.30, heading=34, speed=4.2)])
-BALL = [(-0.3, -0.02, 0.10), (0.0, -0.02, 0.40), (0.40, -0.02, 0.80)] + roll(0.655, -0.02, 1.06, 37, 5.3)
-TOUCHES = [T(0.655, "L", "out")]
-HIPS = [(0.47, -0.10, 0.62, 14)]
-CROUCH = [(-0.1, -0.03), (0.22, -0.05), (0.47, -0.14), (0.62, -0.12), (0.82, -0.05), (1.15, -0.02)]
-CHEST = [(0.10, None), (0.30, (24, -10, 10)), (0.47, (29, -22, 22)), (0.61, (27, 2, 6)), (0.78, (25, 28, -15)), (1.0, None)]
-PELVIS_ADD = [(0.20, (0, 0, 0)), (0.42, (2, -9, 4)), (0.62, (2, 6, 0)), (0.85, (2, 6, -2)), (1.05, (0, 0, 0))]
-LOOK = [(0, 26), (0.28, 27), (0.44, 9), (0.61, 25), (0.76, 12), (0.98, -5)]
-ARM_L = [(0.06, None), (0.28, (8, 60, -14, 58)), (0.44, (4, 80, -22, 40)), (0.57, (-10, 58, -8, 58)), (0.78, None)]
-ARM_R = [(0.06, None), (0.26, (-24, 30, 0, 82)), (0.46, (-46, 46, -10, 90)), (0.61, (-12, 34, 4, 86)), (0.84, None)]
+    R=[P(-0.40, -0.10, -0.11, -0.40, off=56),
+       V(0.0, -0.09, 0.22, -0.02, yaw=2, pitch=44),
+       V(0.0667, -0.06, 0.34, 0.26, yaw=8, pitch=26),       # up on the inside of the ball
+       V(0.1333, -0.07, 0.43, 0.54, yaw=8, pitch=10),       # over it
+       V(0.20, -0.26, 0.42, 0.76, yaw=-6, pitch=4),         # round the front of it
+       V(0.2667, -0.52, 0.27, 0.86, yaw=-22, pitch=-2),
+       P(0.3333, 0.63, -0.60, 0.84, yaw=-28, land=-4, off=50, offt=0.17)],
+    L=[P(-0.05, 0.3333, 0.18, 0.24, yaw=9, off=44, offt=0.15),
+       V(0.40, 0.14, 0.12, 0.34, yaw=-6, pitch=34),
+       V(0.4667, -0.13, 0.09, 0.51, yaw=-30, pitch=16),
+       V(0.5333, -0.23, 0.06, 0.68, yaw=-38, pitch=6),     # the outside of the boot meets it
+       V(0.60, -0.13, 0.06, 0.80, yaw=-38, pitch=4)],      # and takes it away
+    runs=[run(0.74, "L", 0.16, 1.30, heading=34, speed=4.2)])
+BALL = [(-0.3, -0.20, 0.02), (0.0, -0.17, 0.42), (0.3333, -0.14, 0.76), (0.5333, -0.10, 0.94)] + roll(0.60, 0.00, 1.06, 37, 5.3)
+TOUCHES = [T(0.5333, "L", "out"), T(0.60, "L", "out")]
+HOLD = [(0.5333, 0.60, "L", "boot")]
+HIPS = [(0.13, 0.07, None, 8), (0.40, -0.13, 0.49, 18)]
+CROUCH = [(-0.1, -0.05), (0.14, -0.05), (0.36, -0.19), (0.54, -0.17), (0.76, -0.08), (1.08, -0.02)]
+CHEST = [(0.0, None), (0.18, (24, -22, 12)), (0.36, (29, -36, 24)), (0.52, (28, -4, 4)), (0.68, (30, 40, -20)), (0.94, None)]
+PELVIS_ADD = [(0.0, (0, 0, 0)), (0.20, (2, 8, 2)), (0.36, (2, 6, 5)), (0.55, (3, 14, -2)), (0.70, (3, -8, -3)), (0.95, (0, 0, 0))]
+LOOK = [(0, 36), (0.34, 34), (0.54, 32), (0.68, 6), (0.86, -5)]
+ARM_L = [(-0.02, None), (0.18, (18, 74, -14, 44)), (0.35, (18, 84, -22, 38)), (0.5, (-14, 56, -8, 62)), (0.68, (-54, 46, 0, 90)), (0.88, None)]
+ARM_R = [(-0.02, None), (0.18, (-28, 34, 0, 86)), (0.36, (-42, 44, -10, 90)), (0.52, (4, 56, -4, 74)), (0.68, (36, 42, 0, 92)), (0.9, None)]
+KNEE_L = [(0.33, 0), (0.42, -22), (0.48, -14), (0.58, -10), (0.70, 0)]

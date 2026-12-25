@@ -269,14 +269,14 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
       if (P.t >= Math.min(P.leave.t + 0.02, P.info.duration - 0.02) - 1e-6) { P.out = 0; P.turned = turned; handBack(b, P.leave.foot, Math.hypot(b.vx, b.vy) > 5); }
       return true;
     },
-    /** Before the ball is drawn: `at` (three's metres) moves to where his boots have sent it. `size`: the ball's against life. */
+    /** Before the ball is drawn: `at` (three's metres) moves to where his boots have sent it. `size`: how much bigger than life it is. */
     ball(at: THREE.Vector3, b: SkillBody | undefined, dt: number, size: number) {
       if (!run) { have = false; src = "2d"; offT = offS; return; }
       const mv = b && plays.get(b), P = mv && mv.out < 0 ? mv : null;
       if (P && b) {
-        const R = 0.11, w = skillBallAt(P.info, P.t), n = nudgeAt(P.info, b.p.toonHead, P.t, R * (size - 1)), S = across(b);
+        const more = 0.11 * size - set!.ballR, w = skillBallAt(P.info, P.t), n = nudgeAt(P.info, b.p.toonHead, P.t, more), S = across(b);
         const x = (w[0] + n[0]) * S.x, z = (w[2] + n[1]) * S.z, c = Math.cos(P.yaw), s = Math.sin(P.yaw);
-        at.set(P.x - CX + x * c + z * s, w[1] + R * (size - 1), P.y - x * s + z * c);
+        at.set(P.x - CX + x * c + z * s, w[1] + more, P.y - x * s + z * c);
       }
       const from = P ? `clip ${P.n}` : "2d";
       if (from !== src) {
