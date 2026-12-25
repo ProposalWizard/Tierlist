@@ -123,7 +123,8 @@ import { needsYou, barBadges, needsInput, transferWindowWeeks, transferWindowLin
 import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, settingsSpotOk, shopPhaseFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
-import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP } from "@/lib/star/unlocks";
+import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP, gardenGiftDue, giveGarden, casinoShut } from "@/lib/star/unlocks";
+import { gardenGiftText } from "@/lib/star/gardenGift";
 import { applyGameGain } from "@/lib/star/relationshipGame";
 import { mechanicGuideDue, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
 import { AchievementPop, UnlockChallenges, LockedPage, StoryBeatPop, UnlockPop, AchievementToasts, SlotQuestion, type StepGo, type StarStep } from "@/components/star/UnlockChain";
@@ -5161,6 +5162,18 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     );
   }
 
+  if ((phase === "casino-3d" || phase === "casino-menu") && career && casinoShut(career)) {
+    // Not 18 yet, or no Casino app (card K7): any way in that is left (the drive's fork) stops here.
+    return (
+      <div className="min-h-screen bg-[#0b100e] text-white flex flex-col items-center justify-center gap-4 px-6 text-center" data-casino-shut>
+        <div className="text-5xl">🔒</div>
+        <div className="text-2xl font-black">The casino is shut to you</div>
+        <div className="text-base font-bold text-white">{casinoShut(career)}.</div>
+        <button className="mt-2 min-h-[44px] rounded-xl bg-emerald-600 px-6 py-3 font-black" onClick={() => { setActiveNav("home"); setPhase("dashboard"); }}>Back home</button>
+      </div>
+    );
+  }
+
   // The career clock (lib/star/life/clock.ts) in the 3D places: their minutes, and "Go to the match".
   const clockLink = { onTime: (mins: number) => setCareer((c) => (c ? passTime(c, mins) : c)), onMatch: () => handleNavigate("play") };
   if (phase === "casino-3d" || (phase === "casino-menu" && casinoLook === "3d" && casino3dPossible())) {
@@ -5437,7 +5450,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onShop={() => { setGardenArrive("gate"); setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); }}
         onStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         // The packed phone app has no casino: its doors stay shut (Mikey, 5 Nov 2026).
-        onCasino={PACKED_APP ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
+        onCasino={PACKED_APP || casinoShut(career) ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
+        casinoNote={PACKED_APP ? null : casinoShut(career)}
         // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
         onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
         onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setWalkClip(transitionsOn() ? "front-door" : null); setPhase("home-3d"); } : undefined}
@@ -5779,9 +5793,11 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // The first hour as a story (lib/star/story.ts): a person brings the next
   // thing in, on Home, when nothing else is showing.
   const beat: Beat | null = swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? storyBeat(career, starsNow(career)) : null;
+  // The free garden, once season 1 is over (card K7), after any story beat.
+  const gardenGift = !beat && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen && gardenGiftDue(career);
   // A move that just opened (lib/star/mechanics.ts): its guide, once, on Home,
   // after any story beat.
-  const mechGuide: Mechanic | null = !beat && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? mechanicGuideDue(career) : null;
+  const mechGuide: Mechanic | null = !beat && !gardenGift && swipeActive && homePage === 1 && quiet && !tour && !energyToast && !potmWin && !starPassOpen ? mechanicGuideDue(career) : null;
   const goBeat = (b: Beat) => {
     setCareer(c => (c ? ackBeat(c, b) : c));
     const point = (target: string, text: string) => setHelpTour([{ target, text, press: true }]);
@@ -5897,6 +5913,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         />
       )}
       {beat && <StoryBeatPop key={beat} text={beatText(career, beat)} onGo={() => goBeat(beat)} />}
+      {gardenGift && <StoryBeatPop key="garden-gift" text={gardenGiftText(career)} onGo={() => { setCareer(c => (c ? markAppOpened(giveGarden(c), "garden") : c)); setGardenArrive("gate"); openHub("garden"); }} />}
       {mechGuide && (() => {
         const g = mechanicDef(mechGuide).guide;
         // Headers and volleys: try them straight away in the Aerial drill
