@@ -4929,7 +4929,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const openSettings = () => { pushFrom({ phase, nav: activeNav, homePage, trainingTab }, "settings"); setPhase("settings"); };
   const screenHud = (screen: HudScreen, help?: HelpScreen) => (
     <>
-      <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={openSettings} onHelp={help ? () => setHelpTour(HELP_TOURS[help]) : undefined} />
+      <GameBar career={career} onHome={() => handleNavigate("home")} onSettings={openSettings} onHelp={help ? () => setHelpTour(help === "league" ? leagueTour(divisionOf(career)) : HELP_TOURS[help]) : undefined} />
       <TopHud career={career} screen={screen} onUseCan={handleUseCan} onOpenCans={() => setPhase("shop-kib")} onCareer={setCareer} passBar={passBar} />
     </>
   );
@@ -4980,13 +4980,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <>
         <MatchWeek
           career={career}
-          hud={screenHud("league")}
+          // The "?" sits in the top row, as on every screen (J5). Not while the first-visit pointer is up.
+          hud={screenHud("league", career.unlocks && !hasSeen(career, "league-intro") ? undefined : "league")}
           bar={mainBar("league")}
           nextFixture={nextFixture}
           onBack={handleBackToDashboard}
           onPlay={() => handleNavigate("play")}
-          // The "?" replays the League's pointer; not while the first-visit one is up.
-          onHelp={career.unlocks && !hasSeen(career, "league-intro") ? undefined : () => setHelpTour(leagueTour(divisionOf(career)))}
         />
         {helpTour && <PointerTour forced={!!career?.unlocks?.story} key="help-league" steps={helpTour} onDone={() => setHelpTour(null)} />}
         {career.unlocks && !hasSeen(career, "league-intro") && (
