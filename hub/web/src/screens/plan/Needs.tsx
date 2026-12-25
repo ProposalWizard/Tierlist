@@ -9,9 +9,12 @@ import { useSpace, useWhen } from "../../lib/me";
 import { many } from "../../lib/words";
 import css from "./plan.module.css";
 
-interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; more?: ReactNode; act: ReactNode }
+interface Line { key: string; icon: LucideIcon; tone?: "bad" | "warn" | "good"; what: ReactNode; /** Goes on after `what`. On a phone it is a line of its own. */ more?: string; act: ReactNode }
 const Name = ({ v }: { v: { code: string; title: string } }) => <b>{v.code} {v.title}</b>;
 const DAY = 86_400_000;
+const capital = (s: string) => (/^v\d/.test(s) ? s : s.charAt(0).toUpperCase() + s.slice(1));
+/** "tomorrow, 18:00", for in the middle of a sentence. */
+const inside = (at: string) => at.replace(/^(To|Yes)/, (x) => x.toLowerCase());
 
 /** `room`: how many lines show before "Show all". */
 export function Needs({ room, small }: { room: number; /** On a phone. */ small: boolean }) {
@@ -23,7 +26,7 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
     <>
       {lines.length > 0 && (
         <section className={css.needs} aria-label="Needs you">
-          <ul>{shown.map((l) => <li key={l.key}><l.icon aria-hidden className={l.tone && css[l.tone]} /><p>{l.what}{l.more && <span> {l.more}</span>}</p>{l.act}</li>)}</ul>
+          <ul>{shown.map((l) => <li key={l.key}><l.icon aria-hidden className={l.tone && css[l.tone]} /><p>{l.what}{l.more && <span> {small ? capital(l.more) : l.more}</span>}</p>{l.act}</li>)}</ul>
           {lines.length > room + 1 && <Button text small onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${lines.length}`}</Button>}
         </section>
       )}
@@ -43,7 +46,7 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean },
     return { key: `y${p.id}`, icon: stop ? CircleAlert : CircleCheck, tone: p.missed ? "bad" : "warn", what: <Name v={p.video} />, more, soon: p.at != null && p.at < soon, act: may.approve && !stop ? <Button small onClick={() => open.yes(p.id)}>Approve</Button> : <ButtonLink small href={postTab(p.video.id)}>{stop ? "Fix it" : "Open"}</ButtonLink> };
   });
   return [
-    ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `goes up by hand on ${t.account.name}${p.at ? `. Due ${when.at(p.at)}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
+    ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `${small ? "by hand" : "goes up by hand"} on ${t.account.name}${p.at ? `, due ${inside(when.at(p.at))}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
     ...d.failed.map((p): Line => { const bad = p.targets.filter((t) => t.state === "failed"); return { key: `f${p.id}`, icon: CircleAlert, tone: "bad", what: <Name v={p.video} />, more: `did not post on ${bad.map((t) => t.account.name).join(" and ")}. ${bad[0]?.error ?? ""}`, act: <ButtonLink small href={postTab(p.video.id)}>Fix it</ButtonLink> }; }),
     ...yes.filter((l) => l.soon),
     ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>Nothing is going out today.</b>, act: <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
@@ -55,7 +58,7 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean },
 
 /* ------------------------------------------------ saying yes, with everything the yes covers in view */
 function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClose: () => void }) {
-  const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? when.at(r.at).replace(/^(To|Yes)/, (x) => x.toLowerCase()) : "now"}.`, failed: setWhy, done: onClose });
+  const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? inside(when.at(r.at)) : "now"}.`, failed: setWhy, done: onClose });
   const live = p.targets.filter((t) => t.state !== "cancelled"), same = new Map<string, typeof live>(); for (const t of live) { const k = JSON.stringify(t.text); same.set(k, [...(same.get(k) ?? []), t]); }
   const warns = [...new Set([...p.problems, ...live.flatMap((t) => t.problems)].filter((x) => x.level === "warn").map((x) => x.text))];
   return (
