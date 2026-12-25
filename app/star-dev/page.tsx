@@ -61,7 +61,7 @@ import {
 } from "@/lib/star/youth";
 import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
-import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed } from "@/lib/star/careerFlow";
+import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
 import { renameHorse } from "@/lib/star/horse";
 import { addGardenXp, applyRide } from "@/lib/star/gardenLevels";
@@ -1925,9 +1925,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const next = { ...awarded, lastSeasonAwardStats: computeSeasonAwardStats(awarded) };
     setCareer(next);
     setActiveNav(null);
-    // "Your season" first, then the Ballon d'Or (handleReelDone). Leo's 24 Oct
-    // update only: off, straight to the Ballon d'Or as before.
-    setPhase(leoUpdateOn("seasonReel") ? "season-reel" : "ballon-dor");
+    // The season's awards first (card K3): who won what, before you pick a club.
+    // Then handleSeasonAwardsContinue: "Your season", the Ballon d'Or, the window.
+    setPhase("season-awards");
   }, []);
   // The reel was watched or skipped: its recordings may now be pruned
   // (goalLog.ts protectedClipIds), and on to the Ballon d'Or.
@@ -2351,24 +2351,31 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // (lib/star/retirementNews.ts → media/detect/retirements.ts).
     next.media = generateForRollover({ ...next, media: next.media });
     setCareer(next);
-    // The Golden Boot, the trophy cabinet, a Team of the Season — shown
-    // once, right here, before whatever the rollover itself has to say
-    // (the ladder, a forced renewal). `lastSeasonAwardStats` was stashed on
-    // `next` back in endSeason, before any of this touched the numbers it
-    // is built from; see lib/star/seasonAwards.ts for why the trophy half
-    // of that screen is read fresh off `next` instead of also living in
-    // that snapshot.
-    if (next.lastSeasonAwardStats) {
-      setActiveNav(null);
-      setPhase("season-awards");
-      return;
-    }
+    // The season awards were already shown, first of all (endSeason; card K3).
     continueAfterRollover(next);
   }, [continueAfterRollover]);
 
   const handleSeasonAwardsContinue = useCallback(() => {
-    if (career) continueAfterRollover(career);
+    if (!career) return;
+    // "Your season", then the Ballon d'Or (handleReelDone). A save from before
+    // K3 had already rolled over when it showed the awards: on to the new season.
+    if (awardsBeforeRollover(career)) setPhase(leoUpdateOn("seasonReel") ? "season-reel" : "ballon-dor");
+    else continueAfterRollover(career);
   }, [career, continueAfterRollover]);
+  // What the awards screen shows before the rollover has written it (view only).
+  const awardsCareer = useMemo(
+    () => (phase === "season-awards" && career && awardsBeforeRollover(career) ? seasonReviewCareer(career) : career),
+    [phase, career]);
+  // What really comes after the Ballon d'Or, for its button.
+  const afterBallonDor = useMemo<"window" | "move" | null>(() => {
+    if (phase !== "ballon-dor" || !career) return null;
+    const check = retirementCheck(career);
+    if (check.mustRetire || check.finalSeasonNext) return null;
+    const must = mustMove(career);
+    if (must === "relegated") return "move";
+    return withRecall(windowInterest(career, "summer", { step3Promoted: true }), loanRecallOffer(career), career).leagues.length > 0 ? "window"
+      : must === "contract" ? "move" : null;
+  }, [phase, career]);
 
   const openTransferWindowOrRoll = useCallback((from: CareerState, userWon: boolean) => {
     // Bottom four of National League North/South go down to Step 3, which
@@ -4365,8 +4372,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "season-awards" && career?.lastSeasonAwardStats) {
     // The 3D awards night: Leo's 24 Oct update only; off, the awards page as before.
     return leoUpdateOn("awardsNight")
-      ? <SeasonAwardsNight career={career} onContinue={handleSeasonAwardsContinue} />
-      : <SeasonAwardsScreen career={career} onContinue={handleSeasonAwardsContinue} />;
+      ? <SeasonAwardsNight career={awardsCareer ?? career} onContinue={handleSeasonAwardsContinue} />
+      : <SeasonAwardsScreen career={awardsCareer ?? career} onContinue={handleSeasonAwardsContinue} />;
   }
 
   if (phase === "ladder" && career?.ladderNews) {
@@ -4918,7 +4925,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return <SeasonReel career={career} onDone={handleReelDone} better={leoUpdateOn("seasonEnd")} />;
   }
   if (phase === "ballon-dor") {
-    return <BallonDorNight career={career} onContinue={handleBallonDorContinue} />;
+    return <BallonDorNight career={career} next={afterBallonDor} onContinue={handleBallonDorContinue} />;
   }
 
   if (phase === "dilemma" && currentDilemma) {
