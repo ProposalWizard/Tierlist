@@ -807,15 +807,22 @@ if (diffuseColor.a < 0.02) discard;`);
 
 // ── Posing ──────────────────────────────────────────────────────────────────
 
-/** Turn `bone` (in world space) by `q`, keeping its parent where it is. */
-export function rotateBoneWorld(T: Three, bone: THREE.Object3D, q: THREE.Quaternion) {
+/**
+ * Turn `bone` (in world space) by `q`, keeping its parent where it is.
+ * `refresh` false: everything hanging off it is left for the caller to bring up to date (`updateMatrixWorld(true)` on the
+ * highest bone turned), once, after the last of a row of turns: each turn reads only what is above its own bone.
+ */
+export function rotateBoneWorld(T: Three, bone: THREE.Object3D, q: THREE.Quaternion, refresh = true) {
   const pq = new T.Quaternion();
   bone.parent!.getWorldQuaternion(pq);
+  // his own turn in the world, read off the body as it is: the bodies are stretched unevenly, so it is not simply
+  // his parent's turn times his. Everything above him is up to date from the line before: only his own step is worked out.
+  bone.updateWorldMatrix(false, false);
   const wq = new T.Quaternion();
-  bone.getWorldQuaternion(wq);
+  bone.matrixWorld.decompose(new T.Vector3(), wq, new T.Vector3());
   wq.premultiply(q);
   bone.quaternion.copy(pq.invert().multiply(wq));
-  bone.updateMatrixWorld(true);
+  if (refresh) bone.updateMatrixWorld(true);
 }
 
 /** Set `bone`'s world rotation outright. */
