@@ -48,7 +48,8 @@ export default function RewardPreview({ card, level, career, reached, claimed, c
         </div>
         <div className="relative mt-3 grid place-items-center">
           <div aria-hidden className="pointer-events-none absolute inset-x-[8%] bottom-[6%] top-[30%]" style={{ background: `radial-gradient(closest-side, ${theme.accent}55, transparent)`, filter: "blur(16px)" }} />
-          {cfg ? <Podium3D cfg={cfg} /> : <RewardArt card={card} w={w} h={h} live={false} />}
+          {/* (above the glow: painted under it, black boots came out teal) */}
+          <div className="relative">{cfg ? <Podium3D cfg={cfg} /> : <RewardArt card={card} w={w} h={h} live={false} />}</div>
         </div>
         {cfg && <div className="mt-1 text-center text-[11px] font-black uppercase tracking-[0.18em] text-white/70">Drag to spin it</div>}
         <div className="mt-4 space-y-2 text-[14px] font-bold leading-snug">
