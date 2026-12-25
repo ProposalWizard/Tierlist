@@ -153,3 +153,24 @@ export const PLAYER_IDS = Object.keys(PLAYERS) as PlayerId[];
 export const TICKET_SECS = 30 * M;
 
 export const START = { cash: 600, talent: 550, tickets: 5 };
+
+/* ---------- away days ---------- */
+
+/** How a man plays. Distances in squares, times in tenths of a second. `wants` = the buildings he runs at first, `more` = how much harder he hits those. */
+export interface KickDef { hp: number; speed: number; range: number; every: number; hurt: number; /** squares a ball travels in a tenth */ pace: number; /** how high it loops */ high: number; wants?: BuildingId[]; more: number; how: string }
+export const KICKS: Record<PlayerId, KickDef> = {
+  /** Hoofs it at whatever is nearest. */
+  sunday: { hp: 60, speed: 3, range: 2.4, every: 10, hurt: 7, pace: 0.8, high: 2.2, more: 1, how: "Nearest thing" },
+  /** Sprints past everything to the money and flicks it in low from further out. */
+  winger: { hp: 42, speed: 5.6, range: 3.6, every: 6, hurt: 4.5, pace: 1.5, high: 0.5, wants: ["turnstiles", "pies", "shop", "tickets"], more: 2, how: "Cash first" },
+  /** Trudges at the defences, stands right up against them and leathers it. */
+  centrehalf: { hp: 420, speed: 1.9, range: 1.2, every: 16, hurt: 26, pace: 1.3, high: 0.2, wants: ["cannon", "sprinkler"], more: 1.6, how: "Cannons first" },
+};
+/** What it takes to shut each building at level 1. */
+export const SHUTS: Record<BuildingId, number> = { stadium: 420, turnstiles: 110, pies: 110, shop: 170, tickets: 120, scout: 110, academy: 190, vault: 180, training: 150, changing: 130, cannon: 150, sprinkler: 120, hut: 80, statue: 90 };
+/** What hits back. Range in squares from the middle, `every` in tenths of a second. */
+export const GUARDS: Partial<Record<BuildingId, { range: number; every: number; hurt: number; slows?: number }>> = { cannon: { range: 8, every: 11, hurt: 20 }, sprinkler: { range: 5.5, every: 0, hurt: 3, slows: 0.5 } };
+/** Seconds a man puts his feet up: after a good day, and after being beaten. */
+export const REST = { fine: 60, beaten: 180 };
+/** Going back to a club you have beaten on all three counts brings home this much of the usual. */
+export const AGAIN = 0.35;
