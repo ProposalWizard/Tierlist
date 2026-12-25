@@ -15,7 +15,7 @@ import { usePostAct } from "./acts";
 import { ByHand } from "./ByHand";
 import { Cover } from "./Cover";
 import css from "./post.module.css";
-import { canSayYes, sayPost, sayTarget } from "./say";
+import { canMove, canSayYes, sayPost, sayTarget } from "./say";
 import { useNow } from "./typing";
 import { AccountsWindow, MoveWindow, PostedWindow, WordsWindow } from "./Windows";
 
@@ -28,7 +28,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
   const failed = ts.filter((t) => t.state === "failed"), out = ts.some((t) => t.state === "done"), sending = ts.some((t) => t.state === "sending" || t.state === "checking"), late = p.at != null && now > p.at + TOO_LATE, due = p.at != null && p.at <= now, needs = may.approve ? null : `needs a new yes from ${canSayYes(people.list)}`, live = p.state === "approved" || p.state === "sending" || p.state === "failed" || p.state === "part";
   const yes = p.approvedBy ? `${people.name(p.approvedBy)} said yes ${when.ago(p.approvedAt!)}${p.approvedHow && !p.approvedHow.startsWith("on the site") ? `, ${p.approvedHow}` : ""}` : "", numbers = new Map(data.published.filter((x) => x.targetId).map((x) => [x.targetId!, x]));
   const again = (t: TargetView, all?: boolean) => void retry.run({ targetId: t.id, ...(all ? { all: true } : {}) }), stop = async () => { if (await sure({ title: out ? "Stop the rest?" : "Cancel this post?", text: out ? "What is out stays out. The other accounts are left out." : "Nothing goes out. The words are kept with the video.", yes: out ? "Stop the rest" : "Cancel the post", danger: true })) void cancel.run({ id: p.id }); };
-  const canMove = live && !sending && !(due && out), others = data.versions.filter((x) => x.id !== p.versionId);
+  const others = data.versions.filter((x) => x.id !== p.versionId);
   return (
     <section className={css.post} aria-label={`Post, ${p.at ? when.at(p.at) : ""}`}>
       <div className={css.phead}>
@@ -36,7 +36,7 @@ export function PostCard({ post: p, data }: { post: PostView; data: VideoData })
         {may.edit && live && (
           <div className="row">
             {failed.length > 1 && (may.approve || !late) && <Button go icon={RotateCw} busy={retry.busy} onClick={() => again(failed[0]!, true)}>Try all {failed.length} again</Button>}
-            {canMove && <Button icon={CalendarClock} onClick={() => setWin({ is: "move" })}>Move it</Button>}
+            {canMove(p, now) && <Button icon={CalendarClock} onClick={() => setWin({ is: "move" })}>Move it</Button>}
             {!sending && <Menu end items={[
               p.state === "approved" && !due && { label: "Add or take out accounts", icon: ListPlus, onPick: () => setWin({ is: "accounts" }) },
               p.state === "approved" && !due && p.kind !== "static" && { label: "Change the cover", icon: ImageIcon, onPick: () => setWin({ is: "cover" }) },

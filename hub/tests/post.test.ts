@@ -7,6 +7,8 @@ import { clockOf, momentOf } from "../shared/time";
 import type { Kind, Platform } from "../shared/lists";
 import type { Account } from "../shared/types";
 import { fitWords, hashtagsIn, lengthFor, limitsFor, pieces, seenText, sentText, xLength } from "../shared/words";
+import { canMove } from "../web/src/screens/post/say";
+import { daysIn, fits, goalsFor, itemsOf, quietDays, spanOf, step, titleOf } from "../web/src/screens/calendar/days";
 import { targetByHand, targetDone, targetFailed, targetsOf, yesStands } from "../worker/core/posts";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, helper, mikey, START, trusted, viewer, world } from "./world";
@@ -157,6 +159,36 @@ describe("the calendar", () => {
   });
   it("counts what is out, on its way and only planned against the week's target", () => {
     expect(goalsOf([{ id: "a", target: { short: 7, long: 0 } }, { id: "b", target: null }], [{ accountId: "a", kind: "short" }, { accountId: "a", kind: "long" }, { accountId: "b", kind: "short" }], [{ accountId: "a", kind: "short" }])).toEqual([{ accountId: "a", kind: "short", want: 7, have: 1, soon: 1 }]);
+  });
+});
+
+describe("what the calendar draws", () => {
+  const tz = "Europe/London", range = (w: ReturnType<typeof world>, from: string, to: string) => w.as(viewer, "calendar.range", { from, to }), lists = (w: ReturnType<typeof world>) => { const l = w.as(viewer, "accounts.list", {}); return [l.accounts, l.groups.find((g) => l.accounts.some((a) => a.groupId === g.id))?.id] as const; };
+  it("shows whole weeks from Monday, over the clock changes, New Year and a four and a six week month", () => {
+    expect(spanOf("week", "2027-03-28")).toEqual({ from: "2027-03-22", to: "2027-03-28" }); expect(spanOf("week", "2026-10-25")).toEqual({ from: "2026-10-19", to: "2026-10-25" }); expect(daysIn("2027-03-22", "2027-03-28")).toHaveLength(7); expect(daysIn("2026-12-28", "2027-01-03").slice(3, 5)).toEqual(["2026-12-31", "2027-01-01"]);
+    expect(spanOf("month", "2027-02-14")).toEqual({ from: "2027-02-01", to: "2027-02-28" }); expect(spanOf("month", "2027-05-31")).toEqual({ from: "2027-04-26", to: "2027-06-06" }); expect(new Set(daysIn("2027-03-01", "2027-04-04")).size).toBe(35);
+    expect([step("week", "2027-03-28", 1), step("week", "2027-03-28", -1), step("month", "2026-12-31", 1), step("month", "2027-01-31", -1), step("month", "2027-01-31", 1), step("month", "2027-03-31", -1)]).toEqual(["2027-03-29", "2027-03-15", "2027-01-01", "2026-12-01", "2027-02-01", "2027-02-01"]);
+    expect([titleOf("week", "2026-12-30", "2026-12-25"), titleOf("month", "2027-02-01", "2026-12-25")]).toEqual(["Mon 28 Dec to Sun 3 Jan", "February 2027"]);
+  });
+  it("one video on one day is one thing, with its views added up; the same account twice is two things", () => {
+    const { w, a, v } = ready(["tiktok", "youtube", "facebook_profile"]), log = (platform: "tiktok" | "youtube" | "facebook_profile", title: string, more: object = {}) => w.as(harry, "post.log", { accountId: a[platform].id, title, ...more }); w.clock.now = AT_SIX;
+    log("tiktok", "Who is it?"); log("youtube", "who is it? "); log("tiktok", "Who is it?", { at: AT_SIX - MIN, link: "https://example.com/again" }); log("facebook_profile", "Real Madrid", { videoId: v.id }); w.db.run("UPDATE published SET views=100 WHERE accountId<>?", a.youtube.id);
+    const items = itemsOf(range(w, "2026-12-28", "2026-12-28"), ...lists(w), tz, "2026-12-28"), who = items.filter((i) => i.title.toLowerCase().includes("who is it")); expect(who.map((i) => i.accounts.length).sort()).toEqual([1, 2]); expect(who.map((i) => i.views)).toEqual([100, 100]); expect(items.find((i) => i.videoId === v.id)).toMatchObject({ code: "001", views: 100, accounts: [{ platform: "facebook_profile" }] });
+  });
+  it("puts every kind of thing on its day, in order, in plain words, and filters by format, person and account", () => {
+    const { w, a, send } = ready(["tiktok", "facebook_profile"]), post = send(), plan = w.as(harry, "video.create", { title: "An idea", kind: "static", who: mikey.personId, planDate: "2026-12-28", planTime: "09:00", planAccounts: [a.facebook_profile.id] }), any = w.as(harry, "video.create", { title: "Some time", planDate: "2026-12-28" }), done = w.as(harry, "video.create", { title: "Ready", planDate: "2026-12-29" }); w.upload(harry, done.id); w.as(harry, "version.approve", { id: w.as(harry, "video.get", { id: done.id }).versions[0]!.id });
+    const items = itemsOf(range(w, "2026-12-28", "2027-01-03"), ...lists(w), tz, "2026-12-28"); expect(items.map((i) => [i.title, i.day, i.clock, i.said.word])).toEqual([["An idea", "2026-12-28", "09:00", "Idea"], [post.video.title, "2026-12-28", "18:00", "Scheduled"], ["Some time", "2026-12-28", null, "Idea"], ["Ready", "2026-12-29", null, "Not scheduled"]]); expect(items[1]!.hands).toEqual(["My facebook_profile"]);
+    const only = (x: object) => items.filter((i) => fits(i, { kind: "", who: "", acc: null, ...x })).map((i) => i.title); expect(only({ kind: "static" })).toEqual(["An idea"]); expect(only({ who: mikey.personId })).toEqual(["An idea"]); expect(only({ acc: [a.tiktok.id] })).toEqual([post.video.title, "Some time", "Ready"]); expect(only({})).toHaveLength(4);
+    expect(itemsOf(range(w, "2026-12-28", "2026-12-28"), ...lists(w), tz, "2026-12-29").find((i) => i.videoId === plan.id)!.said.word).toBe("Its day has gone by"); expect(any.planTime).toBeNull();
+  });
+  it("counts a week against each target, and names the days when nothing goes out", () => {
+    const { w, a, v, send } = ready(["tiktok"]); w.as(harry, "account.update", { id: a.tiktok.id, target: { short: 7 } }); send(); w.as(harry, "video.create", { title: "Only an idea", planDate: "2026-12-30", planAccounts: [a.tiktok.id] }); const two = w.as(harry, "video.create", { title: "A draft" }); w.upload(harry, two.id); w.as(claude, "post.prepare", { videoId: two.id, day: "2026-12-31", time: "18:00", accounts: [{ accountId: a.tiktok.id }] });
+    const r = range(w, "2026-12-28", "2027-01-03"), goals = () => goalsFor(range(w, "2026-12-28", "2027-01-03"), ...lists(w)); expect(goals()).toEqual([{ accountId: a.tiktok.id, kind: "short", want: 7, have: 1, soon: 2 }]); expect(quietDays(daysIn("2026-12-28", "2027-01-03"), itemsOf(r, ...lists(w), tz, "2026-12-29"), "2026-12-29")).toEqual(["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]);
+    w.as(harry, "post.cancel", { id: w.as(harry, "posts.list", { videoId: v.id })[0]!.id }); expect(goals()[0]).toMatchObject({ have: 0 });
+  });
+  it("a post can be moved until part of it is out, and not in the moment it is sent", () => {
+    const { w, send, get, target, out, fail } = ready(["tiktok", "youtube"]), id = send().id; expect(canMove(get(id), START)).toBe(true); w.in((c) => c.t.targets.patch(target(id, "tiktok").id, { state: "sending" })); expect(canMove(get(id), AT_SIX)).toBe(false);
+    w.clock.now = AT_SIX; w.in((c) => c.t.targets.patch(target(id, "tiktok").id, { state: "waiting" })); fail(id, "youtube"); expect(canMove(get(id), AT_SIX)).toBe(true); out(id, "tiktok"); expect(canMove(get(id), AT_SIX)).toBe(false);
   });
 });
 
