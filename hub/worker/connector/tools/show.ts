@@ -13,6 +13,8 @@ import { block, called, dots, kindWord, line, list, n, part, parts, piece, place
 /* ---------------------------------------------------------------- posts */
 export const live = (p: T.PostView) => p.targets.filter((t) => t.state !== "cancelled");
 export const stopsOf = (p: T.PostView) => [...p.problems, ...live(p).flatMap((t) => t.problems)].filter((x) => x.level === "stop");
+/** Something is in the way that a yes can't settle. A time that has gone by and "post it again" can be said together with the yes. */
+const stuck = (p: T.PostView) => stopsOf(p).some((x) => x.where !== "yes" && x.where !== "time" && !/post it again/.test(x.text));
 const stateOf = (p: T.PostView) => (p.missed ? "missed its time" : POST_STATE_NAMES[p.state].toLowerCase());
 /** Where a post goes, and which of those a person has to post by hand: whoever plans the evening must see that. */
 const goes = (p: T.PostView): string => { const ts = live(p), hand = ts.filter((t) => t.account.how === "hand" && t.state !== "done"), rest = ts.filter((t) => !hand.includes(t)); return [places(rest.map((t) => t.account)), hand.length > 0 && `${places(hand.map((t) => t.account))} by hand`].filter(Boolean).join(", "); };
@@ -51,14 +53,14 @@ export function postFull(d: Desk, p: T.PostView, o: { said?: boolean } = {}): st
     [`Post ${p.id}: ${called(p.video)}, version ${p.version.n}${p.version.approved ? "" : " (not approved yet: a yes to this post approves it too)"}${!newer ? "" : draft && !p.pinned ? `. Version ${newer} is newer: this post takes it once somebody approves that one, or now with change_post version ${newer}` : `. Version ${newer} is newer: to send that one, change_post with version ${newer}`}`, `When: ${p.at ? `${d.when(p.at)}, London time` : draft ? "no time given, so it goes out the moment somebody says yes" : "now"}`, `State: ${stateOf(p)}${p.approvedBy && !draft ? `, yes from ${d.name(p.approvedBy)} ${p.approvedAt ? d.when(p.approvedAt) : ""} ${line(p.approvedHow, 200)}` : ""}${draft ? `, made by ${d.by(p)}` : ""}`, p.note && `Note: ${quote(p.note, 500)}`, p.state !== "done" && `Watch it: ${d.url(`video/${p.video.id}?tab=review`)}`, hand && p.files[0] && `File for posting by hand: ${p.files[0].download}`].filter(Boolean).join("\n"),
     part("Goes to, with these exact words:", exact(p)) ?? "It goes to no account yet.",
     part("In the way (fix before a yes counts):", stop), part("Good to know:", warn.map((x) => x.text), 6),
-    d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
+    d.may("post.approve") && p.state !== "done" && p.state !== "approved" && p.state !== "sending" && !stuck(p) && `Yes code: ${p.print} (stands for exactly this; approve asks for it)`,
   );
 }
 /** The number of a newer version than the one this post sends, or null. */
 const newest = (d: Desk, p: T.PostView): number | null => { const k = d.ask("video.find", { q: p.video.id }).video?.latest?.n ?? 0; return k > p.version.n ? k : null; };
 /** The line at the end of every draft: who has to say yes, and where. A chat that may not pass one on hears that here, before anybody says yes to it in vain. */
-export const askYes = (d: Desk, p: { video: { id: string } }) => {
-  const at = d.url(`video/${p.video.id}?tab=post`); if (!d.may("post.approve")) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
+export const askYes = (d: Desk, p: T.PostView | { video: { id: string } }) => {
+  const at = d.url(`video/${p.video.id}?tab=post`); if ("targets" in p && stuck(p)) return `A yes can't go through before that is fixed. After that ${d.yes} can say it ${d.may("post.approve") ? "here in the chat, or " : ""}on the site: ${at}`; if (!d.may("post.approve")) return `Nothing goes out until a person says yes on the site. A yes in this chat doesn't count. ${d.yes} can say it here: ${at}`;
   return `Nothing goes out until a person says yes. ${d.yes} can do that here: ${at}\nOr, when ${line(d.who.name, 40)} says yes here in the chat to exactly this, use approve with their own words.`;
 };
 /** One live post with its numbers. */
