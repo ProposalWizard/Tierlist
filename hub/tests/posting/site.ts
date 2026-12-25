@@ -98,7 +98,7 @@ export class Site {
   /* ---- Cloudflare's side */
   private sql(sql: string, a: (string | number | null)[]) { let s = this.made.get(sql); if (!s) this.made.set(sql, (s = this.db.prepare(sql))); return s.all(...a); }
   private storage = {
-    sql: { exec: (sql: string, ...a: (string | number | null)[]) => { const rows = this.sql(sql, a); return { toArray: () => rows, rowsRead: rows.length, rowsWritten: /^\s*(insert|update|delete)/i.test(sql) ? 1 : 0 }; } },
+    sql: { exec: (sql: string, ...a: (string | number | null)[]) => { const rows = this.sql(sql, a); return { toArray: () => rows, [Symbol.iterator]: () => rows[Symbol.iterator](), rowsRead: rows.length, rowsWritten: /^\s*(insert|update|delete)/i.test(sql) ? 1 : 0 }; } },
     transactionSync: <R,>(fn: () => R): R => { const n = `s${this.deep++}`; this.db.exec(`SAVEPOINT ${n}`); try { const r = fn(); this.db.exec(`RELEASE ${n}`); return r; } catch (e) { this.db.exec(`ROLLBACK TO ${n}`); this.db.exec(`RELEASE ${n}`); throw e; } finally { this.deep--; } },
     getAlarm: async () => this.alarm, setAlarm: async (at: number) => { this.setAlarm(at); }, deleteAlarm: async () => { this.alarm = null; },
   };
