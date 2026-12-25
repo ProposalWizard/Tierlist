@@ -3,6 +3,7 @@ import { FIRST_CHOICES, KINDS, KIND_NAMES, STAGES, STAGE_NAMES, stageIndex, type
 import type * as T from "../../shared/types";
 import { action, has, needle, newId, oops, query, z, zClock, zDay, zId, zMaybe, zText, zWords, type Ctx } from "./kit";
 import { postViews, versionViews, videoCards } from "./views";
+import { refit } from "./words";
 
 export const zKind = z.enum(KINDS), zStage = z.enum(STAGES);
 const pad = (n: number) => String(n).padStart(3, "0");
@@ -81,6 +82,7 @@ export const videoRules = {
     if (a.planAccounts !== undefined) p.planAccounts = a.planAccounts;
     if (a.words !== undefined) p.words = a.words;
     c.t.videos.patch(v.id, p); c.touch("videos", "posts");
+    if (a.title !== undefined || a.words !== undefined) refit(c, c.t.videos.get(v.id)!);
     if (a.stage && a.stage !== v.stage) setStage(c, { ...v, ...p }, a.stage);
     return card(c, v.id);
   }),
