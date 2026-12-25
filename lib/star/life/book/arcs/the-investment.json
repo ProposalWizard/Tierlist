@@ -610,7 +610,7 @@
        },
        {
         "if": "arc.path=='out'",
-        "text": "\"Don't,\" he says. \"Don't, champ. I'm at my mum's. She's not said a word to me since May.\"",
+        "text": "\"Don't,\" he says. \"Don't, champ. I'm at my mum's. She's not said a word to me since the stairs.\"",
         "npc": [
          {
           "slot": "agent",

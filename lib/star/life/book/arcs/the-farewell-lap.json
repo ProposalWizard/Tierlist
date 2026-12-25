@@ -1,8 +1,8 @@
 {
  "id": "arc-the-farewell-lap",
- "title": "It's only a clock",
+ "title": "Nobody's saying goodbye",
  "owner": "mum",
- "summary": "The chairman wants you to do a lap of the pitch at the end of the season, with your mum and dad. He keeps saying it isn't a goodbye. He's had a clock done, with your name on it and two dates. The second one's this year.",
+ "summary": "The chairman wants you to do a lap of the pitch at the end of the season, with your mum and dad. He keeps saying it isn't a goodbye. He's had a clock done for you, and it says GOODBYE on it.",
  "size": "medium",
  "about": {
   "who": [
@@ -50,8 +50,8 @@
  "ends": [
   {
    "id": "the-lap",
-   "title": "Round the side",
-   "text": "The clock's been done three times now, and they've gone round the side. Your dad's still signing things."
+   "title": "Down to one arm",
+   "text": "Your dad's been working on his wave, in the hall mirror. He's got it down to one arm. Your mum's asked him to do it upstairs."
   },
   {
    "id": "the-quick-lap",
@@ -65,8 +65,8 @@
   },
   {
    "id": "no-lap",
-   "title": "To the wall",
-   "text": "It's on your mum's mantelpiece, the clock. It says you've finished. She turns it to the wall when you come round."
+   "title": "Thank you and",
+   "text": "It's on your mum's mantelpiece, the clock. THANK YOU AND, it says. People ask her about it. She says it's not finished."
   }
  ],
  "promises": {
@@ -181,7 +181,7 @@
       "n2": {
        "who": "chairman",
        "say": [
-        "\"Nothing. Well, it's a clock.\" He gets it out of the tissue paper. It's got your name on the front, and two dates. The second one's this year. \"It's only the one number. They can change that.\""
+        "\"Nothing. Well, it's a clock.\" He gets it out of the tissue paper. It's got your name on it, in brass letters, and then THANK YOU AND GOODBYE. \"It's only the one word,\" he says. \"They can take that off.\""
        ],
        "replies": [
         {
@@ -209,7 +209,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He gives you a big handshake with the wrong hand, because of the box. The clock goes off. It does seven. It's ten past two.",
+        "text": "He gives you a big handshake with the wrong hand, because of the box. It goes off. It does seven. It's ten past two.",
         "npc": [
          {
           "slot": "chairman",
@@ -229,7 +229,7 @@
       ],
       "think": [
        {
-        "text": "\"Course. Course,\" he says. He's trying to get it back in the tissue paper. The clock goes off. It does seven. It's ten past two.",
+        "text": "\"Course. Course,\" he says. He's backing off down the corridor with the box. It goes off. It does seven. It's ten past two.",
         "npc": [
          {
           "slot": "chairman",
@@ -245,7 +245,7 @@
       ],
       "no": [
        {
-        "text": "\"No, no. No. I'll get them to take it off,\" he says. By the time you're home it's on the club website. Your mum's rung. She's bought a coat.",
+        "text": "\"No, no. No. I'll get them to take it off,\" he says. By the time you're home the lap's on the club website. Your mum's rung. She's bought a coat.",
         "npc": [
          {
           "slot": "chairman",
@@ -517,7 +517,7 @@
   },
   {
    "id": "fl-3-another",
-   "title": "Only the one number",
+   "title": "You can hardly tell",
    "after": {
     "beat": "fl-2-lap",
     "seasons": [
@@ -528,7 +528,7 @@
    "n": 3,
    "event": {
     "id": "arc-fl-3-another",
-    "title": "Only the one number",
+    "title": "You can hardly tell",
     "category": "club",
     "place": "stadium:pitch",
     "size": "medium",
@@ -543,17 +543,17 @@
      ]
     },
     "setup": [
-     "You're still playing. {chairman.short}'s by the side of the pitch with the box. You can still see where the old number was. \"They've done it lovely,\" he says. \"You can hardly tell.\""
+     "You're still playing. {chairman.short}'s by the side of the pitch with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell,\" he says."
     ],
     "choices": [
      {
       "id": "laugh",
-      "label": "\"Get them to leave a gap this time.\"",
+      "label": "\"Thank you and WHAT?\"",
       "tone": "confident",
       "outcomes": [
        {
         "if": "arc.walked==2",
-        "text": "He holds it up to the light. \"There isn't one,\" he says. \"They've had to go round the side.\" He's got it as far as next year, if they do it small.",
+        "text": "\"That's it,\" he says. \"Just… thank you and.\" There's an envelope sellotaped to the bottom of it. He's kept the letters.",
         "effects": {
          "fans": 6,
          "reputation": 3
@@ -586,7 +586,7 @@
        },
        {
         "if": "arc.walked==1",
-        "text": "He holds it up to the light. \"There isn't one,\" he says. \"They've had to go round the side.\" It goes off. It does seven.",
+        "text": "\"That's it,\" he says. \"Just… thank you and.\" It goes off. It does seven.",
         "effects": {
          "fans": 4
         },
@@ -601,7 +601,7 @@
         }
        },
        {
-        "text": "He holds it up to the light. \"There isn't one,\" he says. \"Your mum's rung me, by the way. She's asking about the coat.\"",
+        "text": "\"That's it,\" he says. \"Just… thank you and. Your mum's rung me, by the way. She's asking about the coat.\"",
         "effects": {
          "fans": 2
         },
@@ -746,7 +746,7 @@
     "variants": [
      {
       "if": "!sameClub",
-      "setupSwap": "You're still playing. You've got a new club, and {chairman.short}'s turned up at it with the box. You can still see where the old number was. \"They've done it lovely,\" he says. \"You can hardly tell.\""
+      "setupSwap": "You're still playing. You've got a new club, and {chairman.short}'s turned up at it with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell,\" he says."
      }
     ]
    },

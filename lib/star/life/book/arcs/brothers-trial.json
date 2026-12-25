@@ -603,7 +603,7 @@
         },
         {
          "id": "quiet",
-         "label": "… Walk off",
+         "label": "Walk off.",
          "silent": true,
          "end": "didnt-ask"
         }
