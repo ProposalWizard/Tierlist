@@ -6,6 +6,7 @@ import { sortLeague, buildSeasonFixtures } from "@/lib/star/season";
 import { sortEuro } from "@/lib/star/euro";
 import type { CupState } from "@/lib/star/cups";
 import { worldOf, finishWorld, WORLD_LIVE } from "@/lib/star/world";
+import { nextFixtureFor } from "@/lib/star/competitions";
 import { worldRoundResults } from "@/lib/star/world/leagues";
 import { compHistoryFor } from "@/lib/star/world/history";
 import { loadRealHistory, joinHistory, careerFirstYear, type HistoryLine } from "@/lib/star/world/realHistory";
@@ -106,7 +107,7 @@ export default function WorldPane({ career, final = false, last = false, onClose
 
 function NowPane({ career, final, onLast }: { career: CareerState; final: boolean; onLast?: () => void }) {
   const { glow } = useClubTheme(career);
-  const world = useMemo<WorldState>(() => (final ? finishWorld(career) : worldOf(career)), [career, final]);
+  const world = useMemo<WorldState>(() => (final || !nextFixtureFor(career) ? finishWorld(career) : worldOf(career)), [career, final]);
   const yours = divisionOf(career);
   const [key, setKey] = useState<string>(yours);
   const [choosing, setChoosing] = useState(false);

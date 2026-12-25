@@ -1,0 +1,39 @@
+{
+ "requests": [
+  {
+   "index": 0,
+   "name": "Sissoko",
+   "file": "076wn_Sissoko.jpg",
+   "prompt": "Edit this photo. Change ONLY the kit of the man with very short black hair and a beard standing in the back row in the centre of the picture: give him a plain green football shirt, green shorts and green socks, like a Panathinaikos home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the background exactly the same. Keep the framing exactly the same, full bleed, no border.",
+   "media_id": "94f09a1e-834b-457b-8fd8-3871e8fb37e3"
+  },
+  {
+   "index": 1,
+   "name": "Winks",
+   "file": "076wn_Winks.jpg",
+   "prompt": "Edit this photo. Change ONLY the kit of the crouching young man with dark side-parted hair in the front row in the centre of the picture: give him a football shirt split vertically into a red half and a navy blue half, navy blue shorts and navy blue socks, like a Cagliari home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the background exactly the same. Keep the framing exactly the same, full bleed, no border.",
+   "media_id": "9562ee01-315b-41b6-9e5b-7e22899c3ca9"
+  },
+  {
+   "index": 2,
+   "name": "Kane",
+   "file": "076wn_Kane.jpg",
+   "prompt": "Edit this photo. Change ONLY the kit of the crouching man in the centre of the front row holding the pennant: give him a plain red football shirt, red shorts and red socks, like a Bayern Munich home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the background exactly the same. Keep the framing exactly the same, full bleed, no border. Keep the pennant he holds exactly the same.",
+   "media_id": "b65c1e55-a290-4db5-bf0a-bb996d1aa44b"
+  },
+  {
+   "index": 3,
+   "name": "Trippier",
+   "file": "076wn_Trippier.jpg",
+   "prompt": "Edit this photo. Change ONLY the kit of the crouching man with short dark hair and a tattooed forearm in the front row in the centre of the picture: give him a plain gold (orange-yellow) football shirt, black shorts and gold socks, like a Wolves home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the background exactly the same. Keep the framing exactly the same, full bleed, no border.",
+   "media_id": "a27170b8-4729-4782-9c66-8ac7a14ce8af"
+  },
+  {
+   "index": 4,
+   "name": "Son",
+   "file": "076wn_Son.jpg",
+   "prompt": "Edit this photo. Change ONLY the kit of the man with black hair on the right of the picture, leaning forward with his hands on his knees: give him a plain black football shirt with thin gold trim, black shorts and black socks, like an LAFC home kit, with no sponsor, no badge, no logos, no writing and no numbers. Keep his face, hair, skin, hands, pose, boots and body shape exactly the same. Keep everyone else and the background exactly the same. Keep the framing exactly the same, full bleed, no border.",
+   "media_id": "6fb945b4-c418-4a66-8ce3-f8b158ef943d"
+  }
+ ]
+}

@@ -2782,6 +2782,17 @@
      "bad": "No score and no reward, so there is no reason to come back. Likely: played once and forgotten.",
      "first": "Play Kickabout for five minutes. Say what would make you open it again: a score, a streak or a small reward.",
      "image": "shots/Z11.jpg"
+    },
+    {
+     "id": "O48",
+     "name": "Store run-ups named real players",
+     "what": "Seven free-kick run-ups you pay for used names such as Messi and Ronaldo.",
+     "state": "unknown",
+     "check": "Names taken out. The run-ups are the same.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Seven free-kick run-ups you pay for used names such as Messi and Ronaldo.",
+     "first": "Names taken out. The run-ups are the same."
     }
    ],
    "key": "O"
@@ -2980,6 +2991,39 @@
      "good": "The rivalries were given by the team, not guessed. One table feeds the feed, transfers and selection.",
      "bad": "The same note still says \"Not wired into anything yet\", so the notes are behind the game. Nobody has said a derby feels different to play.",
      "first": "Read the rivals for five clubs you know well. Then play one derby and say if it felt different."
+    },
+    {
+     "id": "P16",
+     "name": "England pick National League players",
+     "what": "Measured: 2 of 3 average England players were called up in season 1 or 2 while in non-league.",
+     "state": "unknown",
+     "check": "Pick: a big nation needs a player from League One or higher.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Measured: 2 of 3 average England players were called up in season 1 or 2 while in non-league.",
+     "first": "Pick: a big nation needs a player from League One or higher."
+    },
+    {
+     "id": "P17",
+     "name": "Two games on back-to-back days",
+     "what": "Measured: a Premier League club in the European knockout play-off always plays an FA Cup tie the next day, twice.",
+     "state": "unknown",
+     "check": "Pick: move those two FA Cup ties.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Measured: a Premier League club in the European knockout play-off always plays an FA Cup tie the next day, twice.",
+     "first": "Pick: move those two FA Cup ties."
+    },
+    {
+     "id": "P18",
+     "name": "National League play-offs take the wrong clubs",
+     "what": "The game takes 2nd to 5th. In real life it is 2nd to 7th.",
+     "state": "unknown",
+     "check": "Next: use the real rule, as the North and South leagues already do.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "The game takes 2nd to 5th. In real life it is 2nd to 7th.",
+     "first": "Next: use the real rule, as the North and South leagues already do."
     }
    ],
    "key": "P"
@@ -3127,6 +3171,17 @@
      "bad": "The checklist reports a possible dead end: if the club does not want you, nothing follows. No release and no free agency was found. No test covers it.",
      "first": "Ask for a test career with a bad player on his last contract season. Play to the end and see where the game sends you.",
      "image": "shots/P10.jpg"
+    },
+    {
+     "id": "Q12",
+     "name": "A new contract loses a year at once",
+     "what": "Sign for three years and the season starts with two left.",
+     "state": "unknown",
+     "check": "Next: start the count at the end of the season.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Sign for three years and the season starts with two left.",
+     "first": "Next: start the count at the end of the season."
     }
    ],
    "key": "Q"
@@ -3247,6 +3302,17 @@
      "bad": "The best-ten-goals part is behind Leo's switch. Nothing found that gives a second career a new goal, such as beating your own records.",
      "first": "Retire one career, start another and see if anything on screen makes you want to beat the first.",
      "image": "shots/R8.jpg"
+    },
+    {
+     "id": "R10",
+     "name": "A loyal player is paid almost nothing",
+     "what": "Measured: a player who stays with a club that climbs to the Premier League earns about £350 a week. A player who transfers in earns £14,000 or more.",
+     "state": "unknown",
+     "check": "Pick: at each renewal the club offers the normal wage for its league.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Measured: a player who stays with a club that climbs to the Premier League earns about £350 a week. A player who transfers in earns £14,000 or more.",
+     "first": "Pick: at each renewal the club offers the normal wage for its league."
     }
    ],
    "key": "R"
@@ -5748,6 +5814,72 @@
      "good": "These are working tools the team uses, and none of them is seen by players.",
      "bad": "They are not on the checklist, so nobody is watching whether they still work.",
      "first": "Nothing to do now. Add them to the list so a broken one gets noticed."
+    },
+    {
+     "id": "X39",
+     "name": "Draft: the first screen can time out",
+     "what": "The club list failed 12 times in 3 days on the live site, after a 30-second wait.",
+     "state": "unknown",
+     "check": "Shows a saved copy after 4 seconds. Fixed.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "The club list failed 12 times in 3 days on the live site, after a 30-second wait.",
+     "first": "Shows a saved copy after 4 seconds. Fixed."
+    },
+    {
+     "id": "X40",
+     "name": "One old test page stops every release",
+     "what": "The first goal-replay test page fails the \"one match engine\" safety check, so nothing on the Harry branch can go live.",
+     "state": "unknown",
+     "check": "Pick: delete the old page. Version 2 replaced it and passes.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "The first goal-replay test page fails the \"one match engine\" safety check, so nothing on the Harry branch can go live.",
+     "first": "Pick: delete the old page. Version 2 replaced it and passes."
+    },
+    {
+     "id": "X41",
+     "name": "Three weeks of game work is not live",
+     "what": "1,131 changes on the Harry branch have not reached players.",
+     "state": "unknown",
+     "check": "Pick: play it for 20 minutes on your phone, then release it in one go.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "1,131 changes on the Harry branch have not reached players.",
+     "first": "Pick: play it for 20 minutes on your phone, then release it in one go."
+    },
+    {
+     "id": "X42",
+     "name": "No test on real phones",
+     "what": "Everything is checked in a computer browser. Real speed data covers only a few phones.",
+     "state": "unknown",
+     "check": "One iPhone and one cheap Android, ten minutes each.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Everything is checked in a computer browser. Real speed data covers only a few phones.",
+     "first": "One iPhone and one cheap Android, ten minutes each."
+    },
+    {
+     "id": "X43",
+     "name": "Fourteen old tests fail",
+     "what": "All failed before this round too. None broke today.",
+     "state": "unknown",
+     "check": "Next on my list. Nothing players see.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "All failed before this round too. None broke today.",
+     "first": "Next on my list. Nothing players see."
+    },
+    {
+     "id": "X44",
+     "name": "Glasses clip into three heads",
+     "what": "Glasses touch 3 of the 17 heads, and headphones touch 1. Small, and there since 3 December.",
+     "state": "unknown",
+     "check": "Next: move them a few millimetres.",
+     "said": "Found 24 Dec 2026 while checking N to Z.",
+     "good": "",
+     "bad": "Glasses touch 3 of the 17 heads, and headphones touch 1. Small, and there since 3 December.",
+     "first": "Next: move them a few millimetres."
     }
    ],
    "key": "X"

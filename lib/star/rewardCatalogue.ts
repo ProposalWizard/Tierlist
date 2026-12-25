@@ -178,7 +178,7 @@ const FROM_GAME: CatalogueItem[] = [
   ...FREE_KICK_RUNUPS.filter((r) => r.id !== DEFAULT_FREE_KICK_RUNUP && !DESIGNED_RUNUPS.has(r.id)).map((r): CatalogueItem => ({
     id: `runup-${r.id}`, name: r.name, category: "freekick-runup", status: "in-game", builtIn: true,
     grant: { kind: "freeKickRunup", id: r.id }, art: { icon: "🎯", color: "#38bdf8" },
-    note: r.player ? `${r.player}: ${r.blurb}` : r.blurb,
+    note: r.blurb,
   })),
   ...ACCESSORIES.map((a): CatalogueItem => ({
     id: `acc-${a.id}`, name: a.name, category: ACCESSORY_CATEGORY(a.slot), status: "in-game", builtIn: true,

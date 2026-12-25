@@ -154,7 +154,7 @@ export default function SigningScene3D(props: SigningScene3DProps) {
     if (stage !== "talk" || !current) return;
     setTyped(0);
     let n = 0;
-    const id = window.setInterval(() => { n += 2; setTyped(n); if (n >= current.text.length) window.clearInterval(id); }, 28);
+    const id = window.setInterval(() => { n += 2; const at = n; setTyped((t) => Math.max(t, at) /* a tap shows the whole line: never type back over it */); if (n >= current.text.length) window.clearInterval(id); }, 28);
     return () => window.clearInterval(id);
   }, [line, stage, current]);
 

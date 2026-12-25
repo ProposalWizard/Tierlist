@@ -113,6 +113,8 @@
   border-top: 1px solid rgba(255, 255, 255, .28) !important;
   border-radius: 22px 22px 0 0;
 }
+/* On the League page the last rows of the table read through the glass and mixed with the buttons: solid there. */
+.star-skin-glass .sk-nav[data-solid] { background: #0f2038 !important; }
 .star-skin-glass .sk-nav button:not([data-tour="nav-play"]) { background: transparent !important; box-shadow: none !important; border-color: transparent !important; border-radius: 14px; color: rgba(255, 255, 255, .88) !important; }
 .star-skin-glass .sk-nav button[aria-current="page"]:not([data-tour="nav-play"]),
 .star-skin-glass .sk-nav button[data-active="true"]:not([data-tour="nav-play"]) { background: rgba(255, 255, 255, .18) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34) !important; color: #fff !important; }

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CareerState } from "@/lib/star/types";
-import { ACHIEVEMENTS, ACHIEVEMENT_GROUPS, type Achievement, type AchievementTier } from "@/lib/star/achievements";
+import { ACHIEVEMENTS, achievementsOn, ACHIEVEMENT_GROUPS, type Achievement, type AchievementTier } from "@/lib/star/achievements";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import { achievementXp } from "@/lib/star/xpConfig";
 import { ClubCard, useClubTheme } from "./ui";
@@ -114,13 +114,15 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<Achievement | null>(null);
   const done = useMemo(() => new Set(career.achievements ?? []), [career.achievements]);
-  const got = ACHIEVEMENTS.filter(a => done.has(a.id)).length;
-  const near = useMemo(() => ACHIEVEMENTS
+  // Only what can be earned today, plus anything already won.
+  const LIST = useMemo(() => achievementsOn(career.achievements ?? []), [career.achievements]);
+  const got = LIST.filter(a => done.has(a.id)).length;
+  const near = useMemo(() => LIST
     .filter(a => !done.has(a.id))
     .map(a => ({ a, p: progressOf(a, career) }))
     // "Nearly there" means at least half-way (one rule for the strip and the filter).
     .filter((x): x is { a: Achievement; p: [number, number] } => !!x.p && x.p[0] < x.p[1] && x.p[0] / x.p[1] >= NEAR)
-    .sort((x, y) => y.p[0] / y.p[1] - x.p[0] / x.p[1]), [career, done]);
+    .sort((x, y) => y.p[0] / y.p[1] - x.p[0] / x.p[1]), [career, done, LIST]);
   const nearIds = new Set(near.map(x => x.a.id));
   const shown = (a: Achievement) =>
     filter === "all" || (filter === "done" ? done.has(a.id) : filter === "todo" ? !done.has(a.id) : nearIds.has(a.id));
@@ -130,10 +132,10 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
       {top}
       {/* The ring and the four tiers. */}
       <ClubCard glow={glow} className="flex items-center gap-4 p-3">
-        <Ring got={got} total={ACHIEVEMENTS.length} />
+        <Ring got={got} total={LIST.length} />
         <div className="grid min-w-0 flex-1 gap-[7px]">
           {TIERS.map(t => {
-            const all = ACHIEVEMENTS.filter(a => a.tier === t);
+            const all = LIST.filter(a => a.tier === t);
             const g = all.filter(a => done.has(a.id)).length;
             return (
               <div key={t} className="flex items-center gap-[7px] text-[12px] font-extrabold text-white" data-ach-tier={t}>
@@ -176,7 +178,7 @@ export default function AchievementWall({ career, top }: { career: CareerState; 
 
       {/* The wall, group by group: a glass panel each, its count on the heading line. */}
       {ACHIEVEMENT_GROUPS.map(g => {
-        const all = ACHIEVEMENTS.filter(a => a.group === g);
+        const all = LIST.filter(a => a.group === g);
         const list = all.filter(shown);
         if (!list.length) return null;
         const n = all.filter(a => done.has(a.id)).length;
@@ -228,7 +230,7 @@ function Detail(props: { a: Achievement; career: CareerState; done: boolean; onC
 function DetailSheet({ a, career, done, onClose }: { a: Achievement; career: CareerState; done: boolean; onClose: () => void }) {
   const p = done ? null : progressOf(a, career);
   const t = TIER[a.tier];
-  const ofTier = ACHIEVEMENTS.filter(x => x.tier === a.tier).length;
+  const ofTier = achievementsOn(career.achievements).filter(x => x.tier === a.tier).length;
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60" onClick={onClose} role="dialog" aria-modal="true" aria-label={a.label} data-ach-detail={a.id}>
       <div className="w-full max-w-md rounded-t-[22px] px-5 pb-10 pt-5 text-center" style={{ background: "linear-gradient(180deg,#15294a,#0a1424)", boxShadow: "0 -10px 40px rgba(0,0,0,.6)" }} onClick={e => e.stopPropagation()}>

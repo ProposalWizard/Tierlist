@@ -44,8 +44,6 @@ export interface RunupStyle<Id extends RunupId = RunupId> {
   name: string;
   /** One line for the shop and Settings. */
   blurb: string;
-  /** The real taker it's modelled on (free kicks). */
-  player?: string;
 }
 
 /** Penalty run-ups, in shop order. */
@@ -65,16 +63,16 @@ export const PENALTY_RUNUPS: RunupStyle<PenaltyRunupId>[] = [
 /** Free-kick run-ups, in shop order — each modelled on an elite free-kick taker. */
 export const FREE_KICK_RUNUPS: RunupStyle<FreeKickRunupId>[] = [
   { id: "fk_standard", name: "Standard", blurb: "A steady jog up to the ball." },
-  { id: "fk_power_stance", name: "Power Stance", player: "Ronaldo", blurb: "Ronaldo's knuckleball set-up: legs wide, a deep breath, then a few strong steps." },
-  { id: "fk_stance_sprint", name: "Stance and Sprint", player: "Bale", blurb: "Bale's: the same wide stance, then a short sprint into it." },
-  { id: "fk_calm_curl", name: "The Calm Curl", player: "Messi", blurb: "Messi's: a short, calm run — the set-up for curling it over the wall." },
-  { id: "fk_stutter_curl", name: "Stutter Curl", player: "Neymar", blurb: "Neymar's: a short run, a little stutter, then the curl." },
-  { id: "fk_angled_whip", name: "The Whip", player: "Maddison", blurb: "Maddison's: a short, angled approach for a whipped curl." },
-  { id: "fk_long_diagonal", name: "Long Diagonal", player: "Trent", blurb: "Trent's: a long diagonal run for a whip that dips." },
+  { id: "fk_power_stance", name: "Power Stance", blurb: "The knuckleball set-up: legs wide, a deep breath, then a few strong steps." },
+  { id: "fk_stance_sprint", name: "Stance and Sprint", blurb: "The same wide stance, then a short sprint into it." },
+  { id: "fk_calm_curl", name: "The Calm Curl", blurb: "A short, calm run, the set-up for curling it over the wall." },
+  { id: "fk_stutter_curl", name: "Stutter Curl", blurb: "A short run, a little stutter, then the curl." },
+  { id: "fk_angled_whip", name: "The Whip", blurb: "A short, angled approach for a whipped curl." },
+  { id: "fk_long_diagonal", name: "Long Diagonal", blurb: "A long diagonal run for a whip that dips." },
   // Star Pass reward (piece 4). The one free-kick style that is more than
   // looks: a kick taken with it flies as a "falling leaf" (leafFlight.ts) —
   // the same aim and power, the bend and dip held back, then given late.
-  { id: "fk_leaf", name: "The Leaf", player: "Juninho", blurb: "Juninho's: the legend's free kick — it dips and swerves late." },
+  { id: "fk_leaf", name: "The Leaf", blurb: "An old master's free kick: it dips and swerves late." },
 ];
 
 /**

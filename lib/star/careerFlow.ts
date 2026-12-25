@@ -590,6 +590,17 @@ export function willingToRenegotiate(career: CareerState): boolean {
   return false;
 }
 
+/**
+ * Your deal ends this summer and your club will not offer a new one (the same
+ * bar as asking for a renewal, `willingToRenegotiate`). You leave in the
+ * summer window: there is no "Stay" (Everything Left Q11). Read at the end of
+ * the season, before advanceSeason. Never on a youth or loan spell, which has
+ * its own ending (youth.ts).
+ */
+export function contractRunOut(career: CareerState): boolean {
+  return career.contract.seasonsRemaining <= 1 && !career.placement && !willingToRenegotiate(career);
+}
+
 // Mark the triggering milestone/season so the same offer doesn't fire again.
 export function markContractOfferUsed(career: CareerState, reason: "form" | "star"): CareerState {
   if (reason === "star") {
@@ -1398,6 +1409,8 @@ export function creditMatchResult(
       : syncIntl(managerAfterClubMatch(next, stats.rating)));
   }
 
+  settleCupsAtSeasonEnd(next);
+
   // Every goal of yours, one small row each (goalLog.ts): the season reel
   // and Stats → Goals read it.
   if (!alreadyPlayed) next.goalLog = logMatchGoals(career, fixture, stats, leagueNameFor(divisionOf(career)));
@@ -1542,6 +1555,16 @@ export function finishedCupsOf(career: CareerState): CupState[] {
   const rated = ratedTeams(career);
   return (career.cupState ?? []).map(st =>
     st.winner ? st : finishCupToWinner(st, rated, career.player.club, rngWinners));
+}
+
+/**
+ * Your season's last match is played: cups you are out of play their finals
+ * NOW, into the save. The FA Cup final is after the last league match, so no
+ * match of yours ever reached its date and the League page showed a final with
+ * no score, while Season Awards named the winner (Everything Left Y2).
+ */
+function settleCupsAtSeasonEnd(next: CareerState): void {
+  if (!nextFixtureFor(next)) next.cupState = finishedCupsOf(next);
 }
 
 export function resolveSeasonWinners(career: CareerState): SeasonWinners {
@@ -2435,6 +2458,8 @@ export function simulateMissedFixture(
       ? creditIntl(next, fixture, { homeScore: userScore, awayScore: oppScore, rating: 6.6 }, { keepManager: true })
       : syncIntl(managerAfterClubMatch(next, null, !!awayOnDuty(career, fixture))));
   }
+
+  settleCupsAtSeasonEnd(next);
 
   const { career: withAchievements, newlyUnlocked } = applyAchievements(next);
   // A cup won from the stands (`cupTrophy`, above) still moves the rating —

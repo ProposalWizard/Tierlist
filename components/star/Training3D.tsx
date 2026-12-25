@@ -42,7 +42,9 @@ import { KICK_DELAY_S, type TrainingController } from "@/lib/star/training3d/sce
 import { EngineFeature, useRealMatchWidth } from "./EnginePlay";
 import { buildStrike, DRILL_SCENE } from "./TrainingMinigame";
 import type { ChanceResolved } from "./CanvasMatch";
-import { ResultPanel, type GameResult } from "./relgames/Shell";
+import { ResultPanel, unpaid, NO_PAY_LINE, type GameResult } from "./relgames/Shell";
+import { drillPays } from "@/lib/star/week";
+import { getTuning } from "@/lib/star/tuningStore";
 import { PLACE_BACKDROP } from "./life/ModeFrame";
 import BackPill3D from "./BackPill3D";
 import DrillViewButton, { useDrillView } from "./DrillViewButton";
@@ -51,6 +53,8 @@ import Play3D from "./Play3D";
 import { DRILLS, drillById, pickRandomDrill, type DrillDef, type DrillId, type DrillTrain } from "@/lib/star/play3d/drills";
 import { makeRng } from "@/lib/star/play3d/rng";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
+import DrawnFace from "./FacePic";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
 
 export interface Training3DResult extends GameResult {
   you: number;
@@ -65,6 +69,7 @@ const HAIRS = ["#1b120c", "#2b1b10", "#4a2e1c", "#0f0b08"];
 
 /** A photo, fitted for the 3D head (null if it can't be read). Gives up after 3 s. */
 async function faceFrom(url: string | undefined): Promise<{ face: FacePic; skin: string } | null> {
+  if (!PHOTO_FACES) return null; // photo faces are off: the drawn head (faceStyle.ts)
   if (!url || typeof createImageBitmap !== "function") return null;
   const job = fetch(url, { mode: "cors" })
     .then((r) => (r.ok ? r.blob() : null))
@@ -101,16 +106,18 @@ export default function Training3D({ career, onExit, onFinish, startDrill, start
   /** The pre-screen's answers; null until it's been through (drills with no options skip it). */
   const [opts, setOpts] = useState<Record<string, string> | null>(null);
   const seed = career.season * 7919 + career.week * 131;
+  // no energy or no weekly actions left: you can still play, for no points
+  const pays = drillPays(career, getTuning("energy.trainingCost"));
   const back = startDrill ? onExit : () => { setPick(null); setOpts(null); };
-  if (pick === "crossbar") return <CrossbarChallenge career={career} onExit={back} onFinish={onFinish} />;
+  if (pick === "crossbar") return <CrossbarChallenge career={career} pays={pays} onExit={back} onFinish={onFinish} />;
   const d = pick ? drillById(pick) : null;
   if (d?.start) {
     const m = mode ?? d.modes?.[0]?.id;
     const asks = d.options?.(m) ?? [];
     if (asks.length && !opts) return <DrillSetup team={career.relationships.team} drill={d} mode={m} onStart={setOpts} onBack={back} />;
-    return <Play3D key={`${pick}-${m}`} career={career} drill={d} seed={seed} mode={m} options={opts ?? undefined} onExit={back} onFinish={onFinish} />;
+    return <Play3D key={`${pick}-${m}`} career={career} pays={pays} drill={d} seed={seed} mode={m} options={opts ?? undefined} onExit={back} onFinish={onFinish} />;
   }
-  return <DrillPicker team={career.relationships.team} seed={seed} onPick={(id, md) => { setPick(id); setMode(md); }} onExit={onExit} />;
+  return <DrillPicker pays={pays} team={career.relationships.team} seed={seed} onPick={(id, md) => { setPick(id); setMode(md); }} onExit={onExit} />;
 }
 
 /** The pre-screen: a drill's choices (Wembley: how many players), then Start. */
@@ -145,10 +152,11 @@ function DrillSetup({ team, drill, mode, onStart, onBack }: { team: number; dril
   );
 }
 
-function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: number; onPick: (id: DrillId, mode?: string) => void; onExit: () => void }) {
+function DrillPicker({ team, pays, seed, onPick, onExit }: { team: number; pays: boolean; seed: number; onPick: (id: DrillId, mode?: string) => void; onExit: () => void }) {
   return (
     <TrainingFrame title="Training pitch" team={team} onBack={onExit}>
       <div className="mb-2 text-[14px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Pick a drill, or let the coach pick one.</div>
+      {!pays && <div data-drill-no-pay className="mb-2 text-[13px] font-bold text-amber-200" style={{ textShadow: "0 1px 4px #000" }}>{NO_PAY_LINE}</div>}
       <button
         data-drill-random
         onClick={() => onPick(pickRandomDrill(makeRng(seed + 7)).id)}
@@ -213,8 +221,10 @@ function TrainingFrame({ title, team, onBack, children }: { title: string; team:
   );
 }
 
-export function CrossbarChallenge({ career, onExit, onFinish }: {
+export function CrossbarChallenge({ career, pays = true, onExit, onFinish }: {
   career: CareerState;
+  /** false: nothing left this week, it moves no points (lib/star/week.ts drillPays). */
+  pays?: boolean;
   onExit: () => void;
   onFinish: (result: Training3DResult) => void;
 }) {
@@ -229,6 +239,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
     const id = p?.id ?? "mate";
     return {
       name: p ? p.name.split(" ").slice(-1)[0] : "Team-mate",
+      id,
       face: p?.imageUrl ?? fakeFaceFor(id),
       overall: p?.overall ?? 65,
       shots: rollMateShots(p?.overall, rng),
@@ -338,9 +349,10 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
     const r = crossbarReward(you, him, team, Math.random());
     const w = crossbarWinner(you, him);
     const line = w === "level" ? `Level at ${you}-${him} with ${mate.name}. Honours even.` : w === "you" ? `You beat ${mate.name} ${you}-${him}.` : `${mate.name} beat you ${him}-${you}.`;
-    setResult({ ...r, line, you, him, mate: mate.name });
+    const res = { ...r, line, you, him, mate: mate.name };
+    setResult(pays ? res : unpaid(res));
     setStep("done");
-  }, [team, mate.name]);
+  }, [team, mate.name, pays]);
 
   // ── His turn (the cut-scene) ──
   const hisTurn = useCallback((r: number, you: number, him: number) => {
@@ -462,7 +474,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
         <div className="mb-1 text-[13px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Hit the crossbar. Five shots each. A post doesn&apos;t count.</div>
         <div className="mb-1 grid grid-cols-2 gap-1 text-center" data-crossbar-score>
           <Strip name="You" score={yourScore} marks={marks.you} active={engineOn && !result} />
-          <Strip name={mate.name} face={mate.face} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
+          <Strip name={mate.name} face={<DrawnFace id={mate.id} src={mate.face} club={career.player.club} className="h-[28px] w-[28px] shrink-0 rounded-full" />} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
         </div>
         <div className="text-center text-[12px] font-black uppercase tracking-wide text-sky-200" style={{ textShadow: "0 1px 4px #000" }}>
           {result ? "Full time" : `Round ${Math.min(round + 1, CROSSBAR_SHOTS)} of ${CROSSBAR_SHOTS} · ${engineOn ? "your shot" : `${mate.name}'s shot`}`}
@@ -483,12 +495,11 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   );
 }
 
-function Strip({ name, score, marks, face, active }: { name: string; score: number; marks: (boolean | null)[]; face?: string; active: boolean }) {
+function Strip({ name, score, marks, face, active }: { name: string; score: number; marks: (boolean | null)[]; face?: React.ReactNode; active: boolean }) {
   return (
     <div className={`px-2 py-1.5 ${active ? "bg-sky-500/25 ring-1 ring-sky-300" : "bg-white/10"}`} style={{ borderRadius: 4 }}>
       <div className="flex items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {face ? <img src={face} alt="" className="h-[28px] w-[28px] rounded-full object-cover object-top" /> : <div className="grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
+        {face ??  <div className="grid h-[28px] w-[28px] place-items-center text-[18px]">⭐</div>}
         <div className="min-w-0 flex-1 truncate text-left text-[12px] font-black uppercase">{name}</div>
         <div className="text-[22px] font-black leading-none">{score}</div>
       </div>

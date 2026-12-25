@@ -132,12 +132,12 @@ export const RECORDS: RecordDef[] = [
   {
     id: "pl-appearances-career",
     label: "Most Premier League Appearances (Career)",
-    holder: "Gareth Barry",
-    achieved: "1998–2017",
-    value: 653,
+    holder: "James Milner",
+    achieved: "2002–2026",
+    value: 658,
     unit: "appearances",
     scope: "career",
-    description: "653 Premier League appearances across a nineteen-season career.",
+    description: "658 Premier League appearances across twenty-four seasons.",
     progress: (c) => plCareer(c).appearances,
   },
   // ── Roadmap #4 (11 Oct 2026) ──

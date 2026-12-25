@@ -25,7 +25,6 @@ import { homeSkyFor } from "@/lib/star/kickoff";
 import { nextFixtureFor } from "@/lib/star/competitions";
 import { baseIdOf } from "@/lib/star/shopData";
 import { shuffle } from "@/lib/star/cups";
-import { fakeFaceFor } from "@/lib/star/fakeFaces";
 import { shop3dPlayerLook } from "@/lib/star/signing3d";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { garden3dLook } from "@/lib/star/garden3d/look";
@@ -45,6 +44,7 @@ import ViewToggle3D from "./ViewToggle3D";
 import type { GardenLevelsOpt, RideReport } from "@/lib/star/garden3d/levelZones";
 import { gardenLevelsOn } from "@/lib/star/garden3d/levelsFlag";
 import { gardenChip, gardenLevelOf, gardenLevelsOptFor } from "@/lib/star/gardenLevels";
+import FacePic from "./FacePic";
 
 const INK = "#f7f1e8";
 /** A query parameter, on the client only. */
@@ -252,7 +252,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
     setTapped(c.pick(x, y)); // the old garden: tap opens the card
   };
 
-  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
+  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
 
   return (
     <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: "#0d1420", color: INK, overflow: "hidden", touchAction: "none", userSelect: "none" }} data-garden3d>
@@ -316,12 +316,28 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
       {status === "ready" && ctrlRef.current?.setView && <ViewToggle3D onChange={(m) => ctrlRef.current?.setView?.(m)} />}
       {status === "ready" && <Stick onMove={(x, y) => ctrlRef.current?.setStick(x, y)} />}
 
-      {status === "ready" && spot && spot !== "fountain" && (
+      {status === "ready" && spot && spot !== "fountain" && spot !== "teqball" && (
         <SpotCard spot={spot} career={career} info={info} visitors={visitors} onClose={tapped ? () => setTapped(null) : undefined} onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} />
       )}
 
       {/* a quick fade as you step into the shop */}
       <div style={{ position: "absolute", inset: 0, background: "#120e0b", opacity: leaving ? 1 : 0, pointerEvents: "none" }} />
+    </div>
+  );
+}
+
+/** The drawn garden has no doors to walk to: the same places as plain buttons, open or locked as the 3D doors are (U27, Dec 2026). */
+function FlatDoors({ onShop, onCasino, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "onTraining" | "onHouse" | "onStreet">) {
+  const b = (label: string, go: (() => void) | undefined, id: string) => (
+    <button key={id} type="button" data-flat-door={id} disabled={!go} onClick={go} style={{ height: 38, padding: "0 12px", borderRadius: 12, border: "1px solid rgba(250,204,21,0.35)", background: "rgba(14,12,10,0.86)", color: INK, fontWeight: 900, fontSize: 14, cursor: go ? "pointer" : "default", opacity: go ? 1 : 0.6 }}>{label}</button>
+  );
+  return (
+    <div data-flat-doors style={{ position: "fixed", left: 12, right: 12, bottom: "calc(max(18px, env(safe-area-inset-bottom)) + 52px)", zIndex: 119, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, pointerEvents: "auto" }}>
+      {onHouse && b("🏠 Your house", onHouse, "house")}
+      {b("🛍️ Shop", onShop, "shop")}
+      {onStreet && b("🛍️ High Street", onStreet, "street")}
+      {onTraining && b("⚽ Training", onTraining, "training")}
+      {onCasino ? b("🎰 Casino", onCasino, "casino") : b("🔒 Casino · Locked", undefined, "casino")}
     </div>
   );
 }
@@ -428,7 +444,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
         {close}
         {visitors.map((p) => (
           <div key={p.id} style={{ display: "grid", justifyItems: "center", gap: 4, width: 64 }}>
-            <img src={p.imageUrl ?? fakeFaceFor(p.id)} alt={p.name} style={{ width: 48, height: 48, borderRadius: 999, objectFit: "cover", background: "#2a2622", border: "2px solid rgba(255,255,255,0.25)" }} />
+            <FacePic id={p.id} src={p.imageUrl} club={career.player.club} style={{ width: 48, height: 48, borderRadius: 999, background: "#2a2622", border: "2px solid rgba(255,255,255,0.25)" }} />
             <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name.split(" ").slice(-1)[0]}</div>
           </div>
         ))}
@@ -460,13 +476,6 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
     return (
       <div style={{ ...card, display: "flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 18 }}>
         {close}<span aria-hidden style={{ fontSize: 22 }}>🚗</span>{n}
-      </div>
-    );
-  }
-  if (spot === "teqball") {
-    return (
-      <div style={{ ...card, display: "flex", alignItems: "center", gap: 8, fontWeight: 900 }}>
-        {close}<span aria-hidden style={{ fontSize: 22 }}>⚽</span>Teqball
       </div>
     );
   }

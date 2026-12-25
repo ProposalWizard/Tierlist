@@ -20,17 +20,19 @@
  * value to the new one with a floating "+4" (or a red "−2") — see useSeen.
  */
 import type React from "react";
+import { lifeInCareer } from "@/lib/star/life/flag";
 import type { CareerState } from "@/lib/star/types";
 import type { RelationshipKind } from "./RelationshipMinigame";
 import { actionsLeft } from "@/lib/star/week";
 import { getTuning } from "@/lib/star/tuningStore";
 import { gamePlayedThisWeek } from "@/lib/star/relationships";
 import { fameOf } from "@/lib/star/fame";
-import { fakeFaceFor, DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
+import { kitsOf } from "@/lib/star/kits";
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { intlOf, managerLine, SQUAD_AT, START_AT } from "@/lib/star/intl/career";
 import { FlatPanel, SquareBar, HelpDot, rgba, useClubTheme } from "./ui";
 import { DeltaBar, useSeen, seenScope } from "./screenKit";
+import FacePic, { SUIT } from "./FacePic";
 
 
 type Open = "reputation" | "sponsors";
@@ -58,7 +60,7 @@ const HELP: Record<RelationshipKind | "reputation" | "fame", string> = {
   sponsors: "Each brand has its own happiness, on the Sponsors screen. It decides whether they renew.",
   happiness: "Happier players get more energy back when they rest. A day off lifts it.",
   reputation: "How the people who run football see you.",
-  fame: "Goals, trophies and what you own make you famous.",
+  fame: "Trophies, awards and what you own make you famous.",
 };
 const NAME: Record<RelationshipKind, string> = { boss: "Boss", team: "Team", fans: "Fans", sponsors: "Sponsors", happiness: "You" };
 
@@ -98,7 +100,7 @@ export default function RelationsPage({ career, onPlayRelationshipGame, onOpen }
         {/* Your manager */}
         <Row
           kind="boss"
-          face={<Face src={m ? managerFace(m.name, career.player.portrait ?? DEFAULT_FAKE_FACE) : undefined} tone={CARD_TONE.boss} />}
+          face={<Face id={m ? `manager:${m.name}` : undefined} kit={SUIT} tone={CARD_TONE.boss} />}
           value={r.boss}
           seenKey={`${scope}:rel:boss`}
           marks={[40, 70]}
@@ -107,7 +109,7 @@ export default function RelationsPage({ career, onPlayRelationshipGame, onOpen }
         {/* The dressing room */}
         <Row
           kind="team"
-          face={<div className="flex -space-x-2">{(mates.length ? mates.slice(0, 2) : []).map((p) => <Face key={p.id} src={p.imageUrl} fallback={fakeFaceFor(p.id)} small tone={CARD_TONE.team} />)}{mates.length === 0 && <div className="grid h-[40px] w-[40px] place-items-center text-[22px]">👥</div>}</div>}
+          face={<div className="flex -space-x-2">{(mates.length ? mates.slice(0, 2) : []).map((p) => <Face key={p.id} id={p.id} src={p.imageUrl} kit={kitsOf(career.player.club, career.clubKits?.[career.player.club]).home} small tone={CARD_TONE.team} />)}{mates.length === 0 && <div className="grid h-[40px] w-[40px] place-items-center text-[22px]">👥</div>}</div>}
           value={r.team}
           seenKey={`${scope}:rel:team`}
           marks={[78]}
@@ -130,8 +132,9 @@ export default function RelationsPage({ career, onPlayRelationshipGame, onOpen }
         <PlainRow icon="🤝" name={activeDeals.length ? `Sponsors · ${activeDeals.length} deal${activeDeals.length === 1 ? "" : "s"}` : "Sponsors"} tone={CARD_TONE.sponsors} help={HELP.sponsors} onClick={() => onOpen("sponsors")} dot={offers > 0} />
         {/* Your own happiness has no row and no game (Mikey, 5 Oct 2026): it
             is the average of boss, team and fans, shown in the top bar. */}
-        {/* A partner slot (blacked out when single) */}
-        <PartnerRow gf={gf} />
+        {/* A partner slot (blacked out when single). Only a story can bring a partner,
+            so with the life stories off an empty slot could never fill: no row. */}
+        {(gf || lifeInCareer()) && <PartnerRow gf={gf} />}
         {/* Standing: reputation + fame, the same row */}
         <PlainRow icon="🌐" name="Reputation" value={career.reputation} tone="#38bdf8" help={HELP.reputation} onClick={() => onOpen("reputation")} />
         <PlainRow icon="✨" name="Fame" value={Math.min(100, fameOf(career))} shown={fameOf(career)} tone="#d946ef" help={HELP.fame} />
@@ -140,24 +143,14 @@ export default function RelationsPage({ career, onPlayRelationshipGame, onOpen }
   );
 }
 
-/** The manager's stand-in face — never the same fake face as yours. */
-function managerFace(name: string, yours: string) {
-  const f = fakeFaceFor(`manager:${name}`);
-  return f === yours ? fakeFaceFor(`gaffer:${name}:2`) : f;
-}
-
-function Face({ src, fallback, small, title, tone }: { src?: string; fallback?: string; small?: boolean; title?: string; tone?: string }) {
+function Face({ id, src, kit, small, tone }: { id?: string; src?: string; kit: { shirt: string; trim: string }; small?: boolean; tone?: string }) {
   const s = small ? 28 : 40;
-  // A stored photo that no longer loads falls back to a fake face, never a
-  // broken-image icon (the game's own rule: always a face).
   return (
     <div
-      title={title}
       className="shrink-0 overflow-hidden rounded-full border-2 border-gray-900 bg-gray-600"
       style={{ width: s, height: s, boxShadow: tone ? `0 0 ${small ? 6 : 12}px ${rgba(tone, 0.6)}` : undefined }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src ? <img src={src} alt="" className="h-full w-full object-cover object-top" onError={(e) => { const im = e.currentTarget; const fb = fallback ?? DEFAULT_FAKE_FACE; if (!im.src.endsWith(encodeURI(fb))) im.src = fb; }} /> : <div className="grid h-full w-full place-items-center text-[18px]">🙂</div>}
+      {id ? <FacePic id={id} src={src} kit={kit} className="h-full w-full" /> : <div className="grid h-full w-full place-items-center text-[18px]">🙂</div>}
     </div>
   );
 }

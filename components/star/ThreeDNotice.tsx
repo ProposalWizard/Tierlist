@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { webglState, type WebglState } from "@/lib/star/three3d/webglProbe";
+import { softwareDrawing, webglState, type WebglState } from "@/lib/star/three3d/webglProbe";
 
 const SEEN_KEY = "star-3d-notice-seen";
 
@@ -71,7 +71,7 @@ export default function ThreeDNotice() {
         <div className="text-[13px] font-black leading-snug">{slow ? "3D is running slowly in this browser" : "3D isn\u2019t running in this browser"}</div>
         <div className="mt-0.5 text-[12px] font-bold leading-snug text-slate-200">
           {slow
-            ? "Your browser has stopped using your graphics chip, so the garden, casino and phone show their flat versions (3D would crawl). The game still works."
+            ? `Your browser has stopped using your graphics chip, so 3D is very slow. ${softwareDrawing() ? "Until that is fixed, the garden, casino and phone open in their flat versions." : "The 3D places still open, slowly."} The game still works.`
             : "The garden, shop and house show their flat versions because your browser has turned its 3D graphics off. The game still works."}
         </div>
         <ol className="mt-1.5 list-decimal pl-5 text-[12px] font-bold leading-snug text-slate-200">

@@ -31,6 +31,10 @@ import { ACCESSORIES } from "@/lib/star/store/catalogue";
 import { usePassLayout } from "@/lib/star/starPassStore";
 import { claimableLevels, claimLevel, equipCard, isClaimed } from "@/lib/star/starPassClaim";
 import { DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import { skinToneHex } from "@/lib/star/playerIdentity";
+import { kitsOf } from "@/lib/star/kits";
+import DrawnHeadChip from "./DrawnHeadChip";
 import Podium3D from "./Podium3D";
 import RewardArt from "./RewardArt";
 import RewardReveal from "./RewardReveal";
@@ -118,6 +122,7 @@ export default function StarRatingSheet({ career, onClose, onCareer, bar }: {
   const frac = lv < MAX_LEVEL && !st.gate ? Math.max(0, Math.min(1, st.toNext)) : 0;
   const hereY = yOf(lv) + frac * (yOf(Math.min(MAX_LEVEL, lv + 1)) - yOf(lv));
   const face = career.player.portrait ?? DEFAULT_FAKE_FACE;
+  const kit = kitsOf(career.player.club, career.clubKits?.[career.player.club]).home;
   const gates = useMemo(() => STAR_GATES.map(g => ({ ...g, isOpen: g.open(career, led) })), [career, led]);
 
   useEffect(() => setMounted(true), []);
@@ -212,7 +217,10 @@ export default function StarRatingSheet({ career, onClose, onCareer, bar }: {
           {/* You. */}
           <div className="absolute z-10 -translate-x-1/2 translate-y-1/2" style={{ left: RAIL_X, bottom: hereY }}>
             <div className="h-[38px] w-[38px] overflow-hidden bg-gray-900" style={{ borderRadius: 4, boxShadow: "0 0 0 2px #fde047, 0 0 14px rgba(253,224,71,.8)" }}>
-              <img src={face} alt="You" className="h-full w-full object-cover" draggable={false} />
+              {/* Photo faces are off (PHOTO_FACES): your drawn head, in your club's shirt. */}
+              {PHOTO_FACES
+                ? <img src={face} alt="You" className="h-full w-full object-cover" draggable={false} />
+                : <DrawnHeadChip id="you" shirt={kit.shirt} shorts={kit.trim} trim={kit.trim} size={38} skin={skinToneHex(career.player.skinTone)} />}
             </div>
           </div>
         </div>

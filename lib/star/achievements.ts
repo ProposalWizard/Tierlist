@@ -1,3 +1,5 @@
+import { SWITCHED_OFF_KINDS } from "./switchedOffKinds";
+import type { ScenarioKind } from "./canvasEngine";
 import type { CareerState } from "./types";
 // calendar.ts imports nothing, so asking it this costs no bundle weight here.
 import { hasClub, divisionOf } from "./calendar";
@@ -76,7 +78,11 @@ const ELITE = new Set([
   "Liverpool", "Arsenal", "Manchester United", "Chelsea", "Juventus", "Inter", "AC Milan",
   "Atlético Madrid", "Borussia Dortmund", "Napoli",
 ]);
-const GOAL_KINDS = ["header", "volley", "free_kick", "penalty", "long_range", "tight_angle", "rebound"];
+const ALL_GOAL_KINDS = ["header", "volley", "free_kick", "penalty", "long_range", "tight_angle", "rebound"] as const;
+const KIND_OFF = (k: string) => SWITCHED_OFF_KINDS.has(k as ScenarioKind);
+/** Only goals a player can score today: switched-off kinds come back by themselves. */
+const GOAL_KINDS = ALL_GOAL_KINDS.filter(k => !KIND_OFF(k));
+const KIND_WORDS: Record<string, string> = { header: "header", volley: "volley", free_kick: "free kick", penalty: "penalty", long_range: "long shot", tight_angle: "tight angle" };
 
 type Progress = (c: CareerState) => [number, number];
 const A = (
@@ -126,7 +132,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   A("goal-free-kick", "Over the Wall", "Score a free kick", "medium", "How it went in", "🧱", (c) => by(c, "free_kick") >= 1),
   A("goal-30m", "Thunderbolt", "Score from 30 metres or more", "hard", "How it went in", "⚡", (c) => by(c, "far30") >= 1 || (c.careerBests?.furthestGoal?.metres ?? 0) >= 30),
   A("free-kicks-5", "Dead-Ball Specialist", "Score 5 free kicks", "hard", "How it went in", "🧱", (c) => by(c, "free_kick") >= 5, (c) => n(by(c, "free_kick"), 5)),
-  A("full-set", "Complete Forward", "Score a header, volley, free kick, penalty, long shot, tight angle and rebound", "hard", "How it went in", "🧩",
+  A("full-set", "Complete Forward", `Score a ${GOAL_KINDS.filter(k => k !== "rebound").map(k => KIND_WORDS[k]).join(", ")} and rebound`, "hard", "How it went in", "🧩",
     (c) => GOAL_KINDS.every(k => by(c, k) >= 1), (c) => n(GOAL_KINDS.filter(k => by(c, k) >= 1).length, GOAL_KINDS.length)),
 
   // ── Making goals ──
@@ -239,4 +245,17 @@ export function checkNewAchievements(career: CareerState): string[] {
     if (ok) unlocked.push(a.id);
   }
   return unlocked;
+}
+
+/** Goal kinds an achievement needs, for the ones that need a single kind. */
+const NEEDS_KIND: Record<string, ScenarioKind> = { "goal-header": "header", "goal-volley": "volley" };
+
+/**
+ * The achievements to SHOW and to count: the ones that can be earned today,
+ * plus any this career already has. Headers and volleys are switched off
+ * (switchedOffKinds.ts), so "Head On" and "Sweet Volley" could never be earned
+ * and "every achievement" could never be finished (Everything Left O8).
+ */
+export function achievementsOn(earned: readonly string[] = []): Achievement[] {
+  return ACHIEVEMENTS.filter(a => !(a.id in NEEDS_KIND && KIND_OFF(NEEDS_KIND[a.id])) || earned.includes(a.id));
 }

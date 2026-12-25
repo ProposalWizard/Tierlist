@@ -38,6 +38,8 @@ import { compositeLit, paintHeroFigure, paintHeroShadow, HERO_W, HERO_H, HERO_TO
 import { fitImage, getFittedHead } from "@/lib/star/faceFit";
 import ClubBadge from "./ClubBadge";
 import { useScannedPortrait } from "./useScannedPortrait";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import { yourDrawnHead } from "@/lib/star/yourDrawnHead";
 
 /** The colour of the rim light on the far side: the shirt, or the trim when
  *  the shirt is white (a white rim on a white shirt is invisible). */
@@ -105,7 +107,7 @@ export default function PlayerAvatar({ career, width, height, ball = true, class
   const scanned = useScannedPortrait(career.player.portrait);
   const faceUrl = scanned ?? career.player.portrait ?? DEFAULT_FAKE_FACE;
   const number = career.squadNumber ?? null;
-  const fitOn = useFaceFit() && look === "A2";
+  const fitOn = useFaceFit() && look === "A2" && PHOTO_FACES; // photo faces off: the drawn head
   // Bumped when the readable copy of the face has loaded, so the fitted
   // head is built and drawn.
   const [fitTick, setFitTick] = useState(0);
@@ -180,7 +182,7 @@ export default function PlayerAvatar({ career, width, height, ball = true, class
       // loaded readably this is null and the plain pasted head is drawn.
       const fitted = fitOn ? getFittedHead(faceUrl) : null;
       lx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (width - HERO_W * s) / 2, dpr * (height - HERO_H * s));
-      const heroLook = { shirt: kit.shirt, shorts: kit.trim, trim: kit.trim, skin: fitted?.skin ?? skin, face, number, fitted };
+      const heroLook = { shirt: kit.shirt, shorts: kit.trim, trim: kit.trim, skin: fitted?.skin ?? skin, face, number, fitted, drawHead: PHOTO_FACES ? undefined : (c: CanvasRenderingContext2D) => yourDrawnHead(c, career.player) };
       if (view === "back") paintHeroBack(lx, { ...heroLook, surname: career.player.lastName, key: `${career.player.firstName} ${career.player.lastName}` });
       else paintHeroFigure(lx, heroLook, faceStyle, fakeFaceStyle, { armsUp: celebrate, shadow: false });
       ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (width - HERO_W * s) / 2, dpr * (height - HERO_H * s));
@@ -202,7 +204,7 @@ export default function PlayerAvatar({ career, width, height, ball = true, class
       face.addEventListener("load", draw, { once: true });
       return () => face.removeEventListener("load", draw);
     }
-  }, [width, height, kit.shirt, kit.trim, skin, faceUrl, ball, look, celebrate, number, fitOn, fitTick, view, career.player.lastName, career.player.firstName]);
+  }, [width, height, kit.shirt, kit.trim, skin, faceUrl, ball, look, celebrate, number, fitOn, fitTick, view, career.player.lastName, career.player.firstName, career.player.hairStyle, career.player.hairColour]);
 
   // A2's crest sits on the chest as a real badge (the game's ClubBadge), not
   // a drawing of one. Hidden while the arms are up — it would float.

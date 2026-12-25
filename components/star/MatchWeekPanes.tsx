@@ -15,13 +15,12 @@ import { fixtureDateLabel, divisionOf, fixtureTimestamp } from "@/lib/star/calen
 import { liveWeekFor } from "@/lib/star/liveScores";
 import { followedClubs, isFixtureFollowed, toggleFollowedFixture } from "@/lib/star/matchDayPrefs";
 import { scoutReportFor, type ScoutReport } from "@/lib/star/scoutReport";
-import { faceOrFake } from "@/lib/star/fakeFaces";
 import { shortNameOf } from "@/lib/star/realSquad";
 import ClubBadge from "./ClubBadge";
-import ImageWithFallback from "@/components/ImageWithFallback";
 import ScoutReportCard from "./ScoutReport";
 import { short } from "./HomeHub";
 import { EmptySlots } from "./ui";
+import FacePic from "./FacePic";
 
 const ordinal = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
 
@@ -203,12 +202,7 @@ export function ScoutPane({ career, fixture }: { career: CareerState; fixture: F
         <>
           <Label>Key man</Label>
           <div className="flex items-center gap-2.5 bg-black/30 px-3 py-2">
-            <ImageWithFallback
-              src={faceOrFake(key.p.image, key.p.name)}
-              fallbackSrc={faceOrFake(null, key.p.name)}
-              alt=""
-              className="h-10 w-10 shrink-0 bg-white/10 object-cover"
-            />
+            <FacePic id={key.p.name} src={key.p.image} club={report.club} className="h-10 w-10 shrink-0 bg-white/10" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[17px] font-black uppercase leading-none text-white">{shortNameOf(key.p.name)}</div>
               <div className="mt-0.5 text-[12px] font-black uppercase text-white/65">{key.p.position} · {key.p.goals}G {key.p.assists}A</div>

@@ -21,7 +21,8 @@ import type { CallMemory } from "@/lib/star/drive3d/calls";
 import type { DriveEffect } from "@/lib/star/drive3d/events";
 import type { ForkChoice } from "@/lib/star/drive3d/drive";
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
-import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
+import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
+import { No3dCard } from "./Reload3d";
 import { unlockDriveSound } from "@/lib/star/drive3d/sound";
 import { MiniMap, FullMap } from "./DriveMap";
 import DriveFootHud from "./DriveFootHud";
@@ -62,11 +63,14 @@ export interface Drive3DProps {
   moving?: { from: TownCard; to: TownCard; old: { area: AreaTypeId; seed: number; kit: { shirt: string; trim: string }; unlocked?: string[]; fog?: FogRec | null }; onDone: () => void };
   /** Visiting an old town: a "Back to …" button. */
   visiting?: { back: string; onBack: () => void };
+  /** The way out when the 3D cannot open (a Back button under "Tap to reload 3D"). */
+  onBack?: () => void;
+  backLabel?: string;
 }
 
 const TAP_MS = 230;
 
-export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting }: Drive3DProps) {
+export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting, onBack, backLabel }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -325,7 +329,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
         </div>
       )}
       <LoadingCurtain section="drive" loading={state === "loading"} box />
-      {state === "failed" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#cbd5e1", fontWeight: 800 }}>3D could not open on this device.</div>}
+      {state === "failed" && <No3dCard onBack={onBack} backLabel={backLabel} onReload={() => { healReset(heal.current); host.current?.replaceChildren(); setBuild((n) => n + 1); }} />}
 
       {/* black for the door moment, the fork and a skip */}
       {ui && ui.fade > 0 && <div style={{ position: "absolute", inset: 0, background: "#000", opacity: ui.fade, pointerEvents: "none" }} />}

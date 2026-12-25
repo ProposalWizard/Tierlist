@@ -42,7 +42,8 @@ import KibCanIcon from "./KibCanIcon";
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { isOpen } from "@/lib/star/unlocks";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
-import { fameOf } from "@/lib/star/fame";
+import { fameOf, fameLevel } from "@/lib/star/fame";
+import { reputationLabel } from "@/lib/star/reputation";
 import { useAvatarStyle } from "./PlayerAvatar";
 import { useFigureSkin } from "./FigureSkinToggle";
 import ClubBadge from "./ClubBadge";
@@ -199,7 +200,7 @@ export default function HomeHub(p: Props) {
         <HomeScene sky={homeSkyFor(career, p.nextFixture)} />
         <RiseIn onPageActive index={0} className="relative z-10"><NextMatch {...p} glow={glow} /></RiseIn>
         {/* The four numbers in a row at the top (Mikey, 23 Oct 2026: no switch, top only). */}
-        <RiseIn onPageActive index={1} className="relative z-10 mt-1 px-3"><StatTiles career={career} /></RiseIn>
+        <RiseIn onPageActive index={1} className="relative z-30 mt-1 px-3"><StatTiles career={career} /></RiseIn>
         <div data-home-league className="relative z-20 mt-1">{duty ? <NationDropdown career={career} duty={duty} onOpen={p.onLeague} /> : <LeagueDropdown career={career} glow={glow} onOpen={p.onLeague} />}</div>
         <NeedsRow needs={urgentOnly(p.needs)} />
         <HeroNew {...p} hallChase={null} glow={glow} kitShirt={shirt} kitTrim={trim} figW={size.w} figH={size.h} />
@@ -559,7 +560,7 @@ function SeasonStat({ label, value }: { label: string; value: number }) {
 /** The stat tiles' height (New look). */
 export const STATS_H = 66;
 
-interface Tile { key: string; label: string; value: number; icon: string; color: string; bar?: number }
+interface Tile { key: string; label: string; value: number; icon: string; color: string; bar?: number; /** What the number means (a tap shows it). */ info: { title: string; text: string } }
 
 /** Reputation, Fame, Goals and Assists: one big number each, a 3D icon and a
  *  short label. Goals and assists are this season's. */
@@ -567,22 +568,46 @@ export function StatTiles({ career }: { career: CareerState }) {
   const fame = fameOf(career);
   const ps = career.seasonStats;
   const tiles: Tile[] = [
-    { key: "rep", label: "Rep", value: Math.round(career.reputation), icon: "/icons3d/world.png", color: "#0ea5e9", bar: career.reputation },
-    { key: "fame", label: "Fame", value: fame, icon: "/icons3d/fame.png", color: "#d946ef", bar: Math.min(100, fame) },
-    { key: "goals", label: "Goals", value: ps.goals, icon: "/star/ball.webp", color: "#22c55e" },
-    { key: "assists", label: "Assists", value: ps.assists, icon: "/shop/boot-control-L1.webp", color: "#f59e0b" },
+    { key: "rep", label: "Rep", value: Math.round(career.reputation), icon: "/icons3d/world.png", color: "#0ea5e9", bar: career.reputation,
+      info: { title: `Reputation · ${reputationLabel(career.reputation)}`, text: "How the people who run football see you. Trophies and clean seasons raise it. Getting caught cheating drops it." } },
+    { key: "fame", label: "Fame", value: fame, icon: "/icons3d/fame.png", color: "#d946ef", bar: Math.min(100, fame),
+      info: { title: `Fame · ${fameLevel(fame).name}`, text: "How many people know your name. Trophies, awards and the things you own raise it. More fame brings more sponsors." } },
+    { key: "goals", label: "Goals", value: ps.goals, icon: "/star/ball.webp", color: "#22c55e",
+      info: { title: "Goals", text: "Goals you have scored this season." } },
+    { key: "assists", label: "Assists", value: ps.assists, icon: "/shop/boot-control-L1.webp", color: "#f59e0b",
+      info: { title: "Assists", text: "Goals you have set up this season." } },
   ];
+  // Tap a tile: what the number means, in the same small box as the "?" dots (ui/Nav.tsx HelpDot).
+  const [open, setOpen] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(null); };
+    document.addEventListener("pointerdown", off);
+    return () => document.removeEventListener("pointerdown", off);
+  }, [open]);
+  const shown = tiles.find((t) => t.key === open);
   return (
-    <div data-home-stats className="grid grid-cols-4 gap-1.5" style={{ height: STATS_H }}>
-      {tiles.map((t) => <StatTile key={t.key} t={t} />)}
+    <div ref={ref} className="relative">
+      <div data-home-stats className="grid grid-cols-4 gap-1.5" style={{ height: STATS_H }}>
+        {tiles.map((t) => <StatTile key={t.key} t={t} open={open === t.key} onTap={() => setOpen((o) => (o === t.key ? null : t.key))} />)}
+      </div>
+      {shown && (
+        <div role="tooltip" data-stat-info={shown.key} onClick={() => setOpen(null)}
+          className="absolute inset-x-0 top-full z-40 mt-1.5 bg-gray-950 px-3 py-2.5 text-left text-white"
+          style={{ borderRadius: 2, boxShadow: `inset 0 0 0 1px ${rgba(shown.color, 0.8)}, 0 8px 18px -6px rgba(0,0,0,.9)` }}>
+          <div className="text-[13.5px] font-black">{shown.info.title}</div>
+          <div className="mt-0.5 text-[12.5px] font-semibold leading-snug">{shown.info.text}</div>
+        </div>
+      )}
     </div>
   );
 }
 
-function StatTile({ t }: { t: Tile }) {
+function StatTile({ t, open, onTap }: { t: Tile; open: boolean; onTap: () => void }) {
   const shown = useCountUp(t.value, 600);
   return (
-    <div data-stat={t.key} className="relative flex min-w-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-xl px-1"
+    <button type="button" data-stat={t.key} onClick={onTap} aria-expanded={open} aria-label={`${t.info.title}: ${t.value}. What is this?`} className="kib-press relative flex min-w-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-xl px-1"
       style={{
         background: `radial-gradient(90% 80% at 50% 0%, ${rgba(t.color, 0.38)} 0%, transparent 75%), rgba(5,8,15,.72)`,
         boxShadow: `inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1.5px ${rgba(t.color, 0.6)}, 0 6px 14px -8px ${rgba(t.color, 0.8)}`,
@@ -598,7 +623,7 @@ function StatTile({ t }: { t: Tile }) {
           <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, t.bar))}%`, background: t.color }} />
         </div>
       )}
-    </div>
+    </button>
   );
 }
 

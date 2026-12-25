@@ -4,7 +4,7 @@ import { clubReputation } from "./clubReputation";
 import { CLUB_DATABASE } from "./data/footballClubDatabase";
 import { RECORDS, recordBeaten } from "./records";
 import { fameOf } from "./fame";
-import { ACHIEVEMENTS } from "./achievements";
+import { ACHIEVEMENTS, achievementsOn } from "./achievements";
 import { starsOf as trainingStarsOf, totalStars } from "./trainingLevels";
 import { xp, achievementXp, type MultKey } from "./xpConfig";
 export { xp, setXpConfig, DEFAULT_XP, achievementXp } from "./xpConfig";
@@ -488,7 +488,7 @@ export const LEGEND_TASKS: LegendTask[] = [
   { id: "trophies", label: `Win ${LEGEND.trophies} trophies`, done: c => c.trophies.length >= LEGEND.trophies, progress: c => `${c.trophies.length} / ${LEGEND.trophies}` },
   { id: "club", label: "Play for one of the world's biggest clubs", done: (_c, l) => (l.maxRep ?? 0) >= LEGEND.clubStature, progress: (_c, l) => `Biggest so far: ${l.maxRep ?? 0} / ${LEGEND.clubStature}` },
   { id: "numbers", label: `${LEGEND.goalsAssists} career goals and assists`, done: c => c.careerStats.goals + c.careerStats.assists >= LEGEND.goalsAssists, progress: c => `${c.careerStats.goals + c.careerStats.assists} / ${LEGEND.goalsAssists}` },
-  { id: "achievements", label: "Unlock every achievement", done: c => ACHIEVEMENTS.every(a => c.achievements.includes(a.id)), progress: c => `${ACHIEVEMENTS.filter(a => c.achievements.includes(a.id)).length} / ${ACHIEVEMENTS.length}` },
+  { id: "achievements", label: "Unlock every achievement", done: c => achievementsOn(c.achievements).every(a => c.achievements.includes(a.id)), progress: c => `${ACHIEVEMENTS.filter(a => c.achievements.includes(a.id)).length} / ${achievementsOn(c.achievements).length}` },
   { id: "records", label: "Beat every record", done: c => RECORDS.every(r => recordBeaten(c, r)), progress: c => `${RECORDS.filter(r => recordBeaten(c, r)).length} / ${RECORDS.length}` },
   { id: "icon", label: "Icon fame and 95 reputation", done: c => fameOf(c) >= LEGEND.fame && c.reputation >= LEGEND.reputation, progress: c => `Fame ${Math.round(fameOf(c))} / ${LEGEND.fame} · Reputation ${Math.round(c.reputation)} / ${LEGEND.reputation}` },
   { id: "owner", label: "Own a club and a level-5 Private Island", done: c => ownsClub(c) && ownsIsland(c), progress: c => `Club ${ownsClub(c) ? "✓" : "✗"} · Island ${ownsIsland(c) ? "✓" : "✗"}` },

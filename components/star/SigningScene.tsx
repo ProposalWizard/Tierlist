@@ -14,6 +14,8 @@ import { Burst, KitStyles } from "./ui";
 import { useScannedPortrait } from "./useScannedPortrait";
 import { SIGNATURE_D, type ContractTerms } from "./TrialReward";
 import { MONEY_SIGN } from "@/lib/star/money";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import { yourDrawnHead } from "@/lib/star/yourDrawnHead";
 
 /**
  * THE SIGNING — you and the manager, sat across a desk, and you sign.
@@ -242,7 +244,7 @@ export default function SigningScene({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(px, 0, 0, px, 0, 0);
-    const youFit = getFittedHead(youFace);
+    const youFit = PHOTO_FACES ? getFittedHead(youFace) : null; // photo faces off: the drawn head
     paintOffice(ctx, {
       club: kit,
       shake,
@@ -250,6 +252,7 @@ export default function SigningScene({
         shirt: kit.shirt, shorts: kit.trim, trim: kit.trim,
         skin: youFit?.skin ?? skinToneHex(career.player.skinTone),
         number, fitted: youFit,
+        drawHead: PHOTO_FACES ? undefined : (c) => yourDrawnHead(c, career.player),
       },
       boss: {
         shirt: "#1d2430", shorts: "#141922", trim: "#e9edf2",

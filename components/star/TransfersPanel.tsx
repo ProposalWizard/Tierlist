@@ -5,7 +5,7 @@ import { FREE_AGENTS_CLUB } from "@/lib/star/leagueSquads";
 import { formatMoneyPrecise } from "@/lib/star/money";
 import ClubBadge from "./ClubBadge";
 import { faceOrFake } from "@/lib/star/fakeFaces";
-import ImageWithFallback from "@/components/ImageWithFallback";
+import FacePic from "./FacePic";
 
 /**
  * THIS WINDOW'S BUSINESS.
@@ -208,12 +208,7 @@ function TransferRow({ row }: { row: Row }) {
         </span>
       )}
 
-      <ImageWithFallback
-        src={faceOrFake(row.imageUrl, row.player)}
-        fallbackSrc={faceOrFake(null, row.player)}
-        alt=""
-        className="h-11 w-11 shrink-0 rounded-full border border-white/15 bg-gray-800 object-cover"
-      />
+      <FacePic id={row.player} src={row.imageUrl} club={row.to} className="h-11 w-11 shrink-0 rounded-full border border-white/15 bg-gray-800" />
 
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-black leading-tight text-white">{row.player}</div>

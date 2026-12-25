@@ -1,0 +1,72 @@
+{
+ "photo": ".recordings/where-now-photos/spurs2019.jpg",
+ "photo_source": "Tottenham v Liverpool, Champions League final, Wanda Metropolitano, Madrid, 1 June 2019. Line-up photo as published by Cartilage Free Captain (SB Nation), 5184x2696, no watermark; scaled to 2592x1348.",
+ "hook": "SPURS 2019|WHERE ARE THEY NOW?",
+ "cover_line1": "SPURS 2019",
+ "n": 11,
+ "order": [],
+ "sub": "WHERE ARE THEY NOW?",
+ "question": "WHO HAD THE BEST CAREER?",
+ "squad": [
+  {
+   "name": "Alderweireld",
+   "badge": "retired"
+  },
+  {
+   "name": "Rose",
+   "badge": "free"
+  },
+  {
+   "name": "Winks",
+   "badge": "cagliari"
+  },
+  {
+   "name": "Sissoko",
+   "badge": "panathinaikos"
+  },
+  {
+   "name": "Lloris",
+   "badge": "retired"
+  },
+  {
+   "name": "Kane",
+   "badge": "bayern"
+  },
+  {
+   "name": "Vertonghen",
+   "badge": "retired"
+  },
+  {
+   "name": "Trippier",
+   "badge": "wolves"
+  },
+  {
+   "name": "Alli",
+   "badge": "free"
+  },
+  {
+   "name": "Eriksen",
+   "badge": "retired"
+  },
+  {
+   "name": "Son",
+   "badge": "lafc"
+  }
+ ],
+ "recordings": ".recordings/v76-spurs-2019-where-now",
+ "crop_y": [
+  0,
+  1348
+ ],
+ "hook_sizes": [
+  80,
+  74
+ ],
+ "hook_until": 0.85,
+ "pan_start": 0.45,
+ "bpm": 160,
+ "beats_per_swap": 3,
+ "first_swap": 0.9,
+ "hold": 1.3,
+ "code": "076"
+}

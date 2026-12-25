@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  CRON_DEFAULTS, MEDIA_TYPES, cronAllowed, decideServe, isMediaRel, isSafeRel, keyOf, planUploads, runBatch, signedGet,
+  CRON_BACKOFF_MS, CRON_DEFAULTS, CRON_IDLE_MS, MEDIA_TYPES, cronAllowed, cronPauseAfter, decideServe, isMediaRel, isSafeRel, keyOf, planUploads, runBatch, signedGet,
   type LocalFile, type MigrateDeps, type ServeDeps,
 } from "@/lib/patchNoteMedia";
 import type { ListedObject, R2Config } from "@/lib/marketing/r2";
@@ -149,6 +149,13 @@ console.log("The timed job (vercel.json crons)");
   ok(cronAllowed({ authorization: "Bearer abc123", userAgent: CRON_UA }, "abc123"), "CRON_SECRET set: the right Bearer gets in");
   ok(!cronAllowed({ userAgent: CRON_UA }, "abc123") && !cronAllowed({ authorization: "Bearer nope", userAgent: CRON_UA }, "abc123"), "CRON_SECRET set: the user agent alone, or a wrong secret, does not");
   ok(CRON_DEFAULTS.budgetMs <= 45_000, "a timed batch stops well inside the route's 60 s");
+  // 17 Dec 2026 (FACT-DAT-018): a stuck move must not run a 40 s batch every 5 minutes for ever.
+  ok(cronPauseAfter({ finished: true, uploaded: 3, failed: [] }) === CRON_IDLE_MS, "timed job: all copied, no failures → quiet for 6 hours");
+  ok(cronPauseAfter({ finished: false, uploaded: 40, failed: [{ rel: "a.jpg" }] }) === CRON_BACKOFF_MS, "timed job: some files failed → wait an hour before trying again");
+  ok(cronPauseAfter({ finished: true, uploaded: 5, failed: [{ rel: "a.jpg" }] }) === CRON_BACKOFF_MS, "timed job: 'finished' with failures is not finished → wait an hour");
+  ok(cronPauseAfter({ finished: false, uploaded: 0, failed: [] }) === CRON_BACKOFF_MS, "timed job: nothing copied but files left (stuck) → wait an hour");
+  ok(cronPauseAfter({ finished: false, uploaded: 400, failed: [] }) === 0, "timed job: progress and more to do → carry on at the next call");
+  ok(CRON_BACKOFF_MS === 3_600_000 && CRON_BACKOFF_MS < CRON_IDLE_MS, "the back-off is 1 hour, shorter than the 6-hour idle");
 }
 
 console.log(failed ? `\n${failed} FAILED` : "\nAll patch-note media checks passed.");

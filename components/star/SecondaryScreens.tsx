@@ -289,7 +289,10 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
   // set) is, by definition, already willing; a player-initiated ask has to
   // clear the same real bar `checkForContractOffer`'s own proactive offer
   // does (see careerFlow.ts's `willingToRenegotiate`).
-  const willing = !!offerReason || willingToRenegotiate(career);
+  // A deal that has run out is always talked about: a club that did not want
+  // you let you go in the summer window, before this screen (relegationOffers.ts mustMove).
+  const runOut = career.contract.seasonsRemaining <= 0;
+  const willing = !!offerReason || runOut || willingToRenegotiate(career);
 
   // Draw a card that is never equal to the current one — a true higher-or-lower has
   // no ties, so a 6 can't be followed by another 6.
@@ -428,8 +431,9 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
               <div className="flex justify-between"><span>Seasons remaining</span><span className="text-white/85 font-black">{career.contract.seasonsRemaining}</span></div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <PressButton variant="secondary" onClick={() => onComplete(null)} className="normal-case">
-                {offerReason ? "Decline offer" : "Not now"}
+              {/* No deal at all is not a choice: turning talks down on a deal that ran out signs one more season as it was. */}
+              <PressButton variant="secondary" onClick={() => onComplete(runOut ? { ...career.contract, seasonsRemaining: 1 } : null)} className="normal-case">
+                {runOut ? "1 season, same pay" : offerReason ? "Decline offer" : "Not now"}
               </PressButton>
               <PressButton variant="primary" pulse onClick={startCard} className="normal-case">Start negotiation</PressButton>
             </div>

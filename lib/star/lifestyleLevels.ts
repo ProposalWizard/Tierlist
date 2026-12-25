@@ -91,6 +91,13 @@ export function styleGroupOf(item: Pick<OwnedItem, "id" | "baseId" | "category">
   return "gadgets";
 }
 
+/** The shop aisle a 3D shop display's item is in ("See it in the shop ›"): boots, cans, or the item's own group.
+ *  U20 (Dec 2026): cars, homes and watches all opened at Drip. */
+export function aisleFor(display: string, itemId: string): "boots" | "cans" | StyleGroup {
+  if (display === "boots" || display === "cans") return display;
+  return styleGroupOf({ id: itemId, baseId: itemId, category: display === "car" ? "vehicle" : display === "homes" ? "property" : "item" });
+}
+
 /** The name to show for one level of one item. Falls back to the stored name. */
 export function levelName(item: Pick<OwnedItem, "id" | "baseId" | "name" | "level">): string {
   const base = item.baseId ?? item.id;

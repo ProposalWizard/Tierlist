@@ -1,8 +1,9 @@
 "use client";
 import type { CareerState } from "@/lib/star/types";
 import type { TransferOffer } from "@/lib/star/transfers";
-import { reputation, MOVE_RESET } from "@/lib/star/transfers";
+import { MOVE_RESET } from "@/lib/star/transfers";
 import { clauseSummary } from "@/lib/star/contracts";
+import { mustMove } from "@/lib/star/relegationOffers";
 import { divisionOf, divisionRank, leagueNameFor } from "@/lib/star/calendar";
 import ClubBadge from "./ClubBadge";
 import { Glow, clubTheme } from "./ui";
@@ -16,6 +17,8 @@ import { MONEY_SIGN } from "@/lib/star/money";
  * North or South: they drop to Step 3, which has no fixtures (Mikey, 2 Oct
  * 2026) — every other boundary is a real division, so the ordinary transfer
  * window (TransferHub.tsx) handles it.
+ * Also when your contract ran out, your club will not renew it and no club is
+ * left in the summer window (mustMove, relegationOffers.ts).
  * Otherwise built the same way: real offers, priced off the same reputation
  * and the same move-cost numbers, so a relegation does not feel like a
  * different game from a normal transfer.
@@ -28,19 +31,20 @@ interface Props {
 }
 
 export default function RelegationMove({ career, offers, onAccept }: Props) {
-  const rep = Math.round(reputation(career));
+  const released = mustMove(career) === "contract";
 
   return (
     <Screen glow="#dc2626" className="max-w-sm px-3 py-5">
       <div className="w-full">
         <div className="text-center">
-          <Kicker color="#fca5a5">Relegated</Kicker>
+          <Kicker color="#fca5a5">{released ? "Contract over" : "Relegated"}</Kicker>
           <h1 className="kit-shake-x mt-2 text-2xl font-black uppercase leading-tight" style={{ textShadow: "0 2px 8px rgba(0,0,0,.6)" }}>
-            {career.player.club} are down. You need a new club.
+            {released ? `${career.player.club} are letting you go.` : `${career.player.club} are down. You need a new club.`}
           </h1>
-          <p className="mt-1 text-xs text-white">
-            Your reputation is <span className="font-black text-white">{rep}</span> — a season the
-            club had, not one you personally have to answer for.
+          <p data-why-move className="mt-1 text-[13px] font-bold leading-snug text-white">
+            {released
+              ? "Your contract is up and they did not offer a new one, so pick one of these clubs to play on."
+              : `They finished in the bottom four and drop to a league this game does not play, so you must join a new club to play on.`}
           </p>
         </div>
 

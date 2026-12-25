@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createPublicReadClient } from "@/lib/supabase/publicRead";
 import { STAR_FIFA_YEAR } from "@/lib/star/edition";
 import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
+import savedClubList from "@/lib/draft/clubListSnapshot.json";
 
 export const maxDuration = 30;
 // Force dynamic: this route reads the live DB, so it must never be frozen into
@@ -89,6 +90,17 @@ const PAGE_SIZE = 1000;
  * ?fresh=1 and always get a new answer (the old "not cached" reason below).
  */
 const KEEP_MS = 5 * 60_000;
+/*
+ * ── Never an error on the Draft's first screen (24 Dec 2026) ──
+ * The CDN copy above is per region, so the first player in a quiet region
+ * still waited on the scan: 12 calls in 3 days hit the 30-second limit and
+ * got nothing. Now a player waits at most this long, then gets the saved copy
+ * (lib/draft/clubListSnapshot.json, the live answer of 24 Dec 2026). Past
+ * seasons never change, so it is right until a new edition is added: refresh
+ * the file then. The scan carries on and the next caller gets the new answer.
+ * Admin pages (?fresh=1) still wait for the real one.
+ */
+const MAX_WAIT_MS = 4_000;
 let kept: { at: number; body: unknown } | null = null;
 let building: Promise<unknown> | null = null;
 
@@ -98,13 +110,28 @@ export async function GET(request: NextRequest) {
   try {
     // One scan at a time: callers that arrive while it runs share it.
     building ??= buildClubList().finally(() => { building = null; });
-    const body = await building;
-    return answer(body, fresh);
+    if (fresh) return answer(await building, true);
+    building.catch(() => {}); // it may fail after we have already answered
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<null>((done) => { timer = setTimeout(() => done(null), MAX_WAIT_MS); });
+    const body = await Promise.race([building, late]);
+    clearTimeout(timer);
+    return body ? answer(body, false) : savedAnswer();
   } catch (e) {
     // The scan failed: an older answer beats an error screen.
-    if (kept) return answer(kept.body, false);
+    if (!fresh) return savedAnswer();
     return NextResponse.json({ error: e instanceof Error ? e.message : "Could not load clubs" }, { status: 500 });
   }
+}
+
+/** The last good answer, else the saved copy. Kept one minute only, so the real one replaces it soon. */
+function savedAnswer() {
+  return NextResponse.json(kept?.body ?? savedClubList, {
+    headers: {
+      "Cache-Control": "public, max-age=60",
+      "Vercel-CDN-Cache-Control": "max-age=60, stale-while-revalidate=86400",
+    },
+  });
 }
 
 function answer(body: unknown, fresh: boolean) {

@@ -11642,10 +11642,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             // to letting them skip it is that they turn the speed up and leave
             // it there.
             onSkip={queue.length > 0 && !pause ? () => {
-              setLog(l => [...l, ...queue]);
+              // Never past the interval: stop there and show half time at 45.
+              const split = halfTimeSplit(queue, halfTimeShownRef.current);
+              const now = split < 0 ? queue : queue.slice(0, split);
+              setLog(l => [...l, ...now]);
+              setQueue(split < 0 ? [] : queue.slice(split));
+              if (split >= 0) { setClock(HALF_TIME_MINUTE); showHalfTime(); return; }
               const last = queue[queue.length - 1];
               if (last?.minute !== undefined) setClock(last.minute);
-              setQueue([]);
             } : undefined}
           />
         )}
