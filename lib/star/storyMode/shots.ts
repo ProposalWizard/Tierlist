@@ -328,7 +328,7 @@ export class StoryCamera {
         const c = aimAt(M, { x: S.x, y: S.y, size, yaw, fov, aspect: A }), P = project(c, A, 1, p), Q = project(c, A, 1, q);
         if (!P || !Q) continue;
         // (upright: his shoulders and what he carries, not his head alone, stay in)
-        const wide2 = this.tall ? 0.3 : 0.2, xs = [P, Q].map((h) => [h.x / A - (wide2 * h.k) / A, h.x / A + (wide2 * h.k) / A]);
+        const wide2 = this.tall ? 0.43 : 0.2, xs = [P, Q].map((h) => [h.x / A - (wide2 * h.k) / A, h.x / A + (wide2 * h.k) / A]);
         if (Math.min(xs[0][0], xs[1][0]) < S.edge || Math.max(xs[0][1], xs[1][1]) > 1 - S.edge || Math.min(P.y, Q.y) < 0.16 || Math.max(P.y, Q.y) > 0.66) continue;
         // how much of each face there is: they look at each other
         const face = (h: Vec3, o: Vec3) => { const u = Math.hypot(o[0] - h[0], o[2] - h[2]) || 1, v = Math.hypot(c.pos[0] - h[0], c.pos[2] - h[2]) || 1; return ((o[0] - h[0]) * (c.pos[0] - h[0]) + (o[2] - h[2]) * (c.pos[2] - h[2])) / (u * v); };

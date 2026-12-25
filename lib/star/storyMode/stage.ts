@@ -18,7 +18,7 @@ import { TalkRig, type TalkCue } from "../life/talkRig";
 import type { TalkPlace } from "../life/talkCamera";
 import { feelingOf, reactionTo, type FaceName, type TalkFeel } from "../life/talkFeel";
 import type { StoryScene } from "./types";
-import { castMember } from "./cast";
+import { castMember, easy } from "./cast";
 import { blocking, lengthOf, restOf, wayOut, wayRound, type Stand } from "./blocking";
 import { beside, far, setFor, sideOf, spotOf, step, towards, turn, wayTo, type Seat, type Spot, type StorySet } from "./marks";
 import { clearOf, inTheWay, type Flat, type Room } from "./room";
@@ -192,6 +192,7 @@ export class StoryPlace implements Show {
     if (l.narr) this.rig.cue({ n: ++this.n, kind: "tell", who: "", text: l.text, seconds: secs, feel: null }, t);
     else {
       const f = feelingOf({ text: l.text, feel: (l.face as FaceName | undefined) ?? undefined, how: l.how === "shout" || l.how === "quiet" ? l.how : undefined, before: this.last?.text, seed: this.n });
+      if (!l.face) Object.assign(f, easy(l.who, this.scene.id, f.face, f.amount));
       const heard = l.how === "phone" || l.how === "telly", cue: TalkCue = { n: ++this.n, kind: "say", who: heard ? `(${l.who})` : l.who, text: l.text, seconds: secs, feel: f, first: this.last?.who !== l.who };
       this.rig.cue(cue, t);
       const to = this.is(l.who) ? this.with(l.who) : null;
