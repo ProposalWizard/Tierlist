@@ -188,7 +188,7 @@ def s_gone(d):
     return fr
 def cover():
     kib.FOG[0]=None;sky('#ff8d7a','#c8202c',.7);cyc('#c81f2b');light('AREA',(-2.6,-3.2,3.6),(0,0,1.3),190,'#fff4e2',2.);light('AREA',(2.8,1.2,2.6),(0,0,1.3),190,'#ffd8d0',1.4,shadow=False);z=bald();a=tall()
-    z.at(-.02,-.35,14).pose('idle',.2,lean=8,look=(-10,8),inplace=True);z.feel('angry');a.at(.55,1.15,-20).pose('idle',.1,inplace=True);a.feel('smug');cam((0,-2.35,1.50),(.0,0,1.60),38,f=4.5,focus=(0,-.35,1.6))
+    z.at(-.02,-.35,14).pose('idle',.2,lean=8,look=(-10,8),inplace=True);z.feel('angry');a.at(.62,.75,-20).pose('idle',.1,inplace=True);a.feel('smug');cam((.10,-2.85,1.52),(.10,0,1.755),38,f=4.5,focus=(0,-.35,1.6))
 def shots(T,word):
     s=lambda i:T[i]['s'];end=T['l9']['e']+.10;w=word;g=T['l6']['e']+.12;hb=w('l1','headbutt')+.04
     C=[('hook',s_hook,0),('hit',s_hit,hb),('final',s_final,s('l2')-.1),('ten',s_ten,w('l2','and')-.06),('scored',s_scored,s('l3')-.12),('pull',s_pull,s('l4')-.1),('said',s_said,w('l4','and')-.05),('away',s_away,s('l5')-.1),('stop',s_stop,w('l5','And')-.06),('turn',s_turn,s('l6')-.1),('charge',s_charge,g),('slam',s_slam,g+1.05),('land',s_land,g+2.42),('ref',s_ref,s('l7')-.02),('official',s_official,w('l7','But')-.06),('red',s_red,s('l8')-.12),('past',s_past,w('l8','straight')-.10),('gone',s_gone,w('l8','And')-.06),('ask',s_ask,s('l9')-.10)]

@@ -82,6 +82,19 @@
    "out": 0.2
   },
   {
+   "f": "crowd_night",
+   "at": "land",
+   "to": "gone",
+   "toend": 0,
+   "toff": 0.4,
+   "loop": true,
+   "from": 3.0,
+   "lufs": -32,
+   "duck": 3,
+   "in": 0.8,
+   "out": 0.6
+  },
+  {
    "f": "run_one",
    "at": "hook",
    "to": "hook",
