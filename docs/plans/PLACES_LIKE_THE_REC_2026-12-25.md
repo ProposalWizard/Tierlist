@@ -5,7 +5,7 @@ looks, the rain, there's raindrops, there's multiple people, the trees". And: "j
 you go and be changing the whole game." The ruling is `RUL-3D-012`.
 
 So this file has three things: **what the Rec picture does** (a recipe anybody can follow), **how every 3D place looks
-today against it**, and **one garden redone** on a test page. Nothing in the real game has changed.
+today against it**, and **one garden redone** on a test page. The garden is in the real game since.
 
 ## 1. What the picture does
 
@@ -145,8 +145,9 @@ something on it, something through the window, and somebody else there. The casi
 
 ## 4. One garden redone: level 1
 
-Only on the test page: `/star-garden3d-dev?rec=1` (add `&month=10` or `&month=1` for autumn or winter). The career's garden
-is untouched. It rains here only by day and only at garden level 1.
+It is the career's garden now (no switch): `components/star/Garden3D.tsx` gives it the career's own month and weather. The test
+page is `/star-garden3d-dev?rec=1` (add `&month=10` or `&month=1`). Levels 2 to 5 have a place, an hour and a first view of
+their own: `lib/star/garden3d/recPlaces.ts` (what is there) and `recLook.ts` PLACES (their light).
 
 ![Before, after, the Rec](../research/pictures/2026-12-25-places/garden-1-before-after-rec.jpg)
 

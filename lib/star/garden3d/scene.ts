@@ -188,9 +188,9 @@ export interface GardenOptions {
   /** Garden levels (lib/star/gardenLevels.ts, ./levelZones.ts; the setting ./levelsFlag.ts). Absent, or level 1:
    *  the garden exactly as before. Level 2+ opens the west gate and the new areas, and you can ride your horse. */
   levels?: GardenLevelsOpt;
-  /** Test page only (/star-garden3d-dev?rec=1, ./rec.ts; Harry, 25 Dec 2026): level 1's garden by day, made like the
-   *  Rec's picture, in the weather of this month (1-12). Absent: the garden exactly as before, and ./rec.ts never loads. */
-  rec?: { month: number; weather?: "sun" | "rain" } | null;
+  /** The day's month (1-12) and weather, for level 1's garden (./rec.ts, recLook.ts recDay). Absent: a summer's day, the sun
+   *  just out after rain. */
+  rec?: { month: number; weather?: "sun" | "rain" };
 }
 
 // ── The plan of the garden (metres; north is -z, the gate is south) ──
@@ -270,8 +270,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // "make the light golden-hour quality"). The day sky's sun was high and near white
   // and the H pass graded it as plain day; now the sun sits lower and warmer (longer
   // shadows, warm fronts) and the H pass uses its golden grade. Old look: as before.
-  const rec: RecGarden | null = opts.rec && gardenLevelOf(opts.levels?.xp ?? 0).level === 1
-    ? (await import("./rec")).makeRec(THREE, { month: opts.rec.month, weather: opts.rec.weather, time: data.sky, tier, kit: data.kit, number: data.number }) : null;
+  const rec: RecGarden = (await import("./rec")).makeRec(THREE, { level: gardenLevelOf(opts.levels?.xp ?? 0).level, month: opts.rec?.month ?? 8, weather: opts.rec?.weather, time: data.sky, tier, kit: data.kit, number: data.number });
   const goldenDay = !rec && data.sky === "day" && look3dStyle() === "h";
   const look = rec ? rec.sky : goldenDay
     ? { ...SKY.day, sun: "#ffc98c", sunI: 3.3, dir: [0.75, 0.26, 0.6] as [number, number, number] /* the golden bake's own sun (tools/bake3d), so baked and live shadows agree */, low: "#f7d39c", fog: "#e8cfa8", hemi: ["#d6e2f0", "#5a4a2a", 0.5] as [string, string, number] }
@@ -752,7 +751,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     for (const [x, z, h] of [[-GATE - 0.3, B, 2.3], [GATE + 0.3, B, 2.3], [-B, -B, 2.1], [B, -B, 2.1], [-B, B, 2.1], [B, B, 2.1]]) {
       bound.box(0.7, h, 0.7, brickM, x, h / 2, z);
       bound.box(0.86, 0.14, 0.86, copeM, x, h + 0.07, z);
-      bound.put(new THREE.SphereGeometry(0.2, 14, 10), copeM, x, h + 0.34, z);
+      bound.put(new THREE.SphereGeometry(0.2, 9, 6), copeM, x, h + 0.34, z);
     }
   } else if (data.tier >= 1) {
     const hedgeT = canvasTex(hedgeCanvas());
@@ -895,7 +894,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // ── Garden levels: the new areas west of the garden (./levelZones.ts; level 1 builds nothing) ──
   const ext: LevelZones | null = gLevel >= 2 && opts.levels
     ? await (await import("./levelZones")).buildLevelZones({
-      THREE, scene, container, tier, load, SkeletonUtils, mergeGeometries, plantStyle: treeStyle, cardMaterial: cardMat, blobTex: blobT, night, dbg,
+      THREE, scene, container, tier, load, SkeletonUtils, mergeGeometries, plantStyle: treeStyle, cardMaterial: cardMat, blobTex: blobT, night, dbg, ground: !rec, extraSolids: rec?.westSolids,
       wallTop: data.tier >= 3 ? 1.85 : data.tier >= 1 ? 1.9 : 1.6,
     }, opts.levels, { onRide: (r) => cb.onRide?.(r), onHouse: cb.onHouseDoor ? () => { if (!doorFired) { doorFired = true; cb.onHouseDoor!(); } } : undefined })
     : null;
@@ -913,7 +912,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const planterM = mat("#e9e1d2", { roughness: 0.7 });
   for (const dz of [-2.4, 2.4]) {
     clipped.box(0.7, 0.6, 0.7, planterM, CABINET.x + 1.0, 0.3, CABINET.z + dz);
-    clipped.put(new THREE.IcosahedronGeometry(0.48, 2), boxHedgeM, CABINET.x + 1.0, 1.05, CABINET.z + dz);
+    clipped.put(new THREE.SphereGeometry(0.48, 12, 8), boxHedgeM, CABINET.x + 1.0, 1.05, CABINET.z + dz);
     clipped.box(0.07, 0.3, 0.07, mat("#5a3b25"), CABINET.x + 1.0, 0.7, CABINET.z + dz);
     CIRCLES.push([CABINET.x + 1.0, CABINET.z + dz, 0.45]);
   }
@@ -1064,7 +1063,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     sb.box(0.56, 0.56, 0.56, greenM, px, 0.28, pz);
     sb.box(0.62, 0.05, 0.62, goldM, px, 0.58, pz);
     sb.box(0.05, 0.7, 0.05, mat("#5a3b25"), px, 0.95, pz);
-    sb.put(new THREE.IcosahedronGeometry(0.42, 2), boxHedgeM, px, 1.55, pz);
+    sb.put(new THREE.SphereGeometry(0.42, 12, 8), boxHedgeM, px, 1.55, pz);
   }
   sb.done();
   // a glow on the forecourt from the door
@@ -1085,7 +1084,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     scene.add(g);
     lampHeads.push(g);
     CIRCLES.push([x, z, 0.2]);
-    if (night) {
+    if (night && !rec) {
       const gl = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: canvasTex(glowCanvas()), transparent: true, depthWrite: false, opacity: 0.45 }));
       gl.rotation.x = -Math.PI / 2;
       gl.position.set(x, 0.03, z);
@@ -1211,7 +1210,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
       if (px < CASINO.x0 - 0.2 || px > CASINO.x1 + 0.2) continue;
       cb2.box(0.6, 0.6, 0.6, blackM, px, 0.3, F + 0.6);
       cb2.box(0.66, 0.05, 0.66, gold2M, px, 0.62, F + 0.6);
-      cb2.put(new THREE.IcosahedronGeometry(0.45, 2), boxHedgeM, px, 1.1, F + 0.6);
+      cb2.put(new THREE.SphereGeometry(0.45, 12, 8), boxHedgeM, px, 1.1, F + 0.6);
       CIRCLES.push([px, F + 0.6, 0.4]);
     }
     cb2.done();
@@ -1264,7 +1263,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     hb.box(0.06, HOUSE_DOOR.h, 0.9, doorM, X - 0.35, HOUSE_DOOR.h / 2, Z - HOUSE_DOOR.half - 0.42);
     const hall = new THREE.Mesh(new THREE.PlaneGeometry(HOUSE_DOOR.half * 2, HOUSE_DOOR.h), new THREE.MeshBasicMaterial({ color: night ? "#ffcf8a" : "#e9c79a" }));
     hall.rotation.y = -Math.PI / 2;
-    hall.position.set(X + 0.01, HOUSE_DOOR.h / 2, Z);
+    hall.position.set(X - 0.012, HOUSE_DOOR.h / 2, Z); // (in front of the wall: a centimetre inside it, the open door was a blank brown one)
     houseG.add(hall);
     // two windows either side, lit after dark
     const winM = new THREE.MeshStandardMaterial({ color: "#2a3646", emissive: "#ffcf8a", emissiveIntensity: night ? 1.2 : rec ? rec.glow.shop : 0.05, roughness: 0.1, metalness: 0.4 });
@@ -1333,7 +1332,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     for (let k = 0; k < 4; k++) cone(x1 - 1.4, z1 - 1.0 - k * 0.9);
     // balls waiting by the box
     const tBallM = mat("#f6f6f6", { roughness: 0.5 });
-    for (const [bx, bz] of [[mx - 0.6, z0 + ins + 3.4], [mx + 0.4, z0 + ins + 3.7], [mx + 1.2, z0 + ins + 3.3]]) pb.put(new THREE.IcosahedronGeometry(0.11, 2), tBallM, bx, 0.11, bz);
+    for (const [bx, bz] of [[mx - 0.6, z0 + ins + 3.4], [mx + 0.4, z0 + ins + 3.7], [mx + 1.2, z0 + ins + 3.3]]) pb.put(new THREE.SphereGeometry(0.11, 9, 6), tBallM, bx, 0.11, bz);
     // the fence: green posts, two rails, a see-through mesh; a gap for the gate
     const fenceGreen = mat("#1f4d2c", { roughness: 0.6, metalness: 0.3 });
     const meshM = new THREE.MeshStandardMaterial({ color: "#1d3b25", transparent: true, opacity: 0.32, roughness: 0.9, side: THREE.DoubleSide, depthWrite: false });
@@ -1826,7 +1825,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   /** Motion: Mocap: walk → jog → run → sprint (three3d/gait.ts). Null: Motion: Old, the walk/jog blend. */
   let gaitBlend: GaitBlend | null = null;
   let personRef: Person3D | null = null;
-  const st0 = data.arrive === "shop" ? START_SHOP : data.arrive === "casino" ? START_CASINO : data.arrive === "training" ? START_TRAINING : data.arrive === "house" ? START_HOUSE : START_GATE;
+  const st0 = data.arrive === "shop" ? START_SHOP : data.arrive === "casino" ? START_CASINO : data.arrive === "training" ? START_TRAINING : data.arrive === "house" ? START_HOUSE : data.arrive === "street" ? START_GATE : rec?.start ?? START_GATE;
   // three team-mates, sitting and chatting; one has a can and drinks from it
   const HAIR = ["#1b120c", "#4a2e1c", "#2b1b10"];
   /** The people's outlines (hidden if the scene steps down to Low). */
@@ -2121,7 +2120,8 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // draw: here every still piece is joined with the others of the same
   // material in the same group, so the garden draws in far fewer calls. The
   // picture is exactly the same.
-  rec?.build(scene, newPerson ? { SK: SkeletonUtils.default ?? SkeletonUtils, charG, animG, outline: 0, you: personRef } : null);
+  rec?.build(scene, newPerson ? { SK: SkeletonUtils.default ?? SkeletonUtils, charG, animG, outline: 0, you: personRef, eye: camera } : null);
+  rec?.join(shopG); rec?.mates(mates);
   const frozen = dbg.has("nofreeze") ? { before: 0, after: 0 } : freezeStatic(THREE, mergeGeometries, scene, new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, dome, sunSprite, plants.group, ...mates.map((m) => m.root), ...(ext?.movers ?? []), ...(rec ? [rec.group] : [])]));
   // the soft patch under every person's feet (three3d/contactShadows.ts, audit fix 1, Dec 2026): you and the
   // team-mates; it follows the feet, so your old blob under the root is off (the sun streak below stays)
@@ -3032,7 +3032,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   if (edit) { lightEdit(edit); shadowDirty = true; }
   /** Where the editor stands him to look at the walking camera. */
   const EDIT_STANDS: Record<string, { x: number; z: number; yaw: number }> = {
-    gate: START_GATE, fountain: { x: 0, z: 1.6, yaw: Math.PI }, shop: START_SHOP, casino: START_CASINO, training: START_TRAINING, house: START_HOUSE,
+    gate: rec?.start ?? START_GATE, fountain: { x: 0, z: 1.6, yaw: Math.PI }, shop: START_SHOP, casino: START_CASINO, training: START_TRAINING, house: START_HOUSE,
   };
   const ctrl: GardenController = {
     setEdit: (e) => {

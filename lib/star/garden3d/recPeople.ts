@@ -10,26 +10,29 @@ import { dressCloth, HOME_WB } from "../style3d/toon/clothes";
 import { handWorldQuat, setBoneWorldQuat, solveArm } from "../signing3dRig";
 import type { PaintBag } from "./recTown";
 import { SPOTS } from "./recThings";
-import { thinSkin } from "./recThin";
+import { layers, thinSkin } from "./recThin";
 
-export interface RecPeopleKit { /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
-export interface RecPeople { roots: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
+export interface RecPeopleKit { /** The garden's level: from 2 there is a groom at the stable. */ level?: number; /** Low quality: only the man on the bench. */ low?: boolean; /** Raining: the man on the bench has his umbrella up, else he is reading the paper. */ rain?: boolean; /** The camera: he is only drawn in the water when there is water between him and it. */ eye?: any; SK: any; charG: any; animG: any; outline: number; kit: { shirt: string; trim: string }; /** You, as scene.ts built you. */ you?: Person3D | null }
+export interface RecPeople { roots: any[]; /** Somebody the garden put here itself (the team-mates on the bench): lighter from a distance too. */ lighten(root: any, hoodie: boolean, outline?: any): void; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean): void }
 
 /**
  * You, with the ball under your arm: it sits on the hip (it rides with the Hips bone, so it is there as you walk), the
  * right arm goes round the outside of it and the hand comes in under it. Run each frame, after the clips.
  */
 export function recCarry(T: any, p: Person3D, ball: any): () => void {
-  const at = new T.Vector3(), wrist = new T.Vector3(), pole = new T.Vector3(), along = new T.Vector3(), palm = new T.Vector3(), b = p.bones, h = p.hand.R;
+  const at = new T.Vector3(), wrist = new T.Vector3(), pole = new T.Vector3(), along = new T.Vector3(), palm = new T.Vector3(), free = new T.Vector3(), b = p.bones, h = p.hand.R;
   const axes = { along: h.along, palm: h.palm, side: new T.Vector3().crossVectors(h.along, h.palm).normalize() };
   p.root.add(ball);
   return () => {
     p.root.updateMatrixWorld(true); const q = p.root.quaternion;
-    b.Hips.getWorldPosition(at); p.root.worldToLocal(at); at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
-    p.root.localToWorld(at); wrist.set(-0.146, -0.05, 0.055).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
+    b.Hips.getWorldPosition(at); p.root.worldToLocal(at); const at0 = at.y; at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
+    p.root.localToWorld(at); wrist.set(-0.142, -0.036, 0.027).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
     solveArm(T, b.RightArm, b.RightForeArm, b.RightHand, wrist, pole, 1);
-    along.set(0.62, -0.62, 0.22).applyQuaternion(q).normalize(); palm.set(0.85, 0.5, -0.1).applyQuaternion(q).normalize();
+    along.set(0.779, -0.615, 0.123).applyQuaternion(q).normalize(); palm.set(0.62, 0.72, -0.3).applyQuaternion(q).normalize();
     setBoneWorldQuat(T, b.RightHand, handWorldQuat(T, axes, along, palm));
+    // with a ball under one arm the other swings low, by the hip: the run's own swing brought the hand up to his chin
+    b.LeftHand.getWorldPosition(free); p.root.worldToLocal(free); const top = at0 + 0.02, k = Math.max(0, Math.min(1, (free.y - top) / 0.12));
+    if (k > 0) { free.y = top + (free.y - top) * 0.28; free.x = Math.max(free.x, 0.27); free.z = Math.min(free.z, 0.24); p.root.localToWorld(free); pole.set(0.55, -0.1, -1).applyQuaternion(q).normalize(); solveArm(T, b.LeftArm, b.LeftForeArm, b.LeftHand, free, pole, k * k * (3 - 2 * k)); }
   };
 }
 
@@ -69,10 +72,13 @@ function paper(P: PaintBag, B: { x: number; z: number; yaw: number }, kit: { shi
 export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   // the lighter man from a distance, all of him when you walk up (recThin.ts)
   const looks: { root: any; mesh: any; full: any; far: any }[] = [];
+  const lighten = (root: any, hoodie: boolean, outline?: any) => {
+    root.updateMatrixWorld(true); root.traverse((x: any) => { if (!x.isSkinnedMesh || x === outline) return; const q = c.low ? null : layers(x.geometry, hoodie), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.14 : 0.09) * (c.low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+  };
   const make = (who: string, skin: string, hair: string, kind: any, colours: any) => {
-    const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: !c.rain && !c.low, who });
+    const m: Person3D = makePerson3d(T, c.SK, c.charG, c.animG, { outline: c.outline, castShadow: false, who });
     dressPerson3d(T, m, { skin, hair, kit: c.kit, number: null }); dressCloth(T, m, kind, who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
-    m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; const far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.06 : 0.035) * (c.low ? 2 : 1)); if (far) { looks.push({ root: m.root, mesh: x, full: x.geometry, far }); x.geometry = far; } });
+    lighten(m.root, kind === "hoodie", m.outline);
     return m;
   };
   const local = (x: number, y: number, z: number, at: { x: number; z: number; yaw: number }) => new T.Vector3(at.x + x * Math.cos(at.yaw) + z * Math.sin(at.yaw), y, at.z - x * Math.sin(at.yaw) + z * Math.cos(at.yaw));
@@ -86,13 +92,20 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
   { const hp = new T.Vector3(), want = local(-0.36, 0, -0.05, B); sat.bones.Hips.getWorldPosition(hp); sat.root.position.x += want.x - hp.x; sat.root.position.z += want.z - hp.z; sat.root.position.y += 0.56 - hp.y; sat.root.updateMatrixWorld(true); sat.bones.Hips.getWorldPosition(hp); const u = seatUnder(T, sat, hp); if (isFinite(u)) sat.root.position.y += 0.472 - u; sat.root.updateMatrixWorld(true); }
   // his right hand has the handle, in front of his chest; the canopy sits over him, a little back
   const grip = local(-0.36 - 0.12, 1.03, 0.27, B), lean = local(0.05, 0, -0.16, { x: 0, z: 0, yaw: B.yaw });
-  const page = [local(-0.36 - 0.3, 1.0, 0.36, B), local(-0.36 + 0.3, 1.0, 0.36, B)];
+  const page = [local(-0.36 - 0.35, 1.0, 0.27, B), local(-0.36 + 0.35, 1.0, 0.27, B)];
   // (the canopy's second colour is gold, never white: under cloud half the umbrella went grey)
+  // his shadow, for next to nothing: two plain blocks well inside him, part of the things around him (a second drawing of
+  // the whole man for the sun's shadow cost 4,000 triangles a frame, for somebody who does not move)
+  if (!c.low && !c.rain) P.in({ at: [B.x, 0, B.z], rot: [0, B.yaw, 0] }, () => {
+    const b = (w: number, h: number, d: number, x: number, y: number, z: number) => P.add(new T.BoxGeometry(w, h, d), "#2f5fa8", { at: [-0.36 + x, y, z] });
+    b(0.2, 0.42, 0.08, 0, 0.84, -0.04); b(0.09, 0.12, 0.08, 0, 1.3, -0.01);
+  });
   if (c.rain) umbrella(T, P, grip, lean, { shirt: c.kit.shirt, trim: "#f2bf32" }); else paper(P, B, c.kit);
 
   // ── getting the washing in ──
   const W = SPOTS.washer, wash = make("garden-bench-3", "#8d5524", "#2b1b10", "hoodie", { top: "#c98a2c", trousers: "#5a6a86", shoes: "#cfccc2" }); cull(wash);
   wash.root.rotation.y = W.yaw; wash.root.position.set(W.x, 0, W.z);
+  if (!c.low && !c.rain) for (const q of [-1, 1]) { const at = local(q * 0.09, 0.42, 0, W); P.add(new T.BoxGeometry(0.05, 0.7, 0.05), "#5a6a86", { at: [at.x, at.y, at.z] }); } // (his legs' shadow, the same way)
   const idle = wash.actions.idle, pick = wash.actions.pickup; idle.setEffectiveWeight(1); idle.time = 0.8; if (pick) { pick.setEffectiveWeight(0); pick.timeScale = 0; }
   const ROUND = 9.5, tmp = new T.Vector3(), pole = new T.Vector3();
   const arm = (m: Person3D, side: "Left" | "Right", target: any, out: number, at: { x: number; z: number; yaw: number }, w: number) => {
@@ -110,14 +123,21 @@ export function recPeople(T: any, c: RecPeopleKit, P: PaintBag): RecPeople {
     arm(wash, "Right", local(-spread, y + fid, f, W), 0.75, W, w); arm(wash, "Left", local(spread - 0.03, y - fid - 0.03, f - 0.02, W), 0.75, W, w);
   };
   poseSat(0); poseWash(0.6, 0);
+  // ── level 2 up: the groom at the first stall, a hand on the horse's neck ──
+  const G = { x: -33.35, z: -6.62, yaw: -2.3 }, groom = (c.level ?? 1) >= 2 ? make("garden-groom", "#e0b48c", "#7a4a26", "hoodie", { top: "#2f7a56", trousers: "#c9a878", shoes: "#3a2a20" }) : null;
+  const gIdle = groom?.actions.idle, stroke = new T.Vector3();
+  if (groom) { cull(groom); groom.root.position.set(G.x, 0, G.z); groom.root.rotation.y = G.yaw; gIdle!.setEffectiveWeight(1); gIdle!.time = 1.4; }
+  const poseGroom = (t: number, dt: number) => { groom!.mixer.update(dt); groom!.root.updateMatrixWorld(true); const q = 0.5 + 0.5 * Math.sin(t * 1.1); arm(groom!, "Right", stroke.set(-33.98, 1.5 - 0.16 * q, -7.02 - 0.05 * q), 0.7, G, 1); };
+  if (groom) poseGroom(0, 0);
   let on = [true, true];
   return {
-    roots: [sat.root, wash.root],
+    roots: groom ? [sat.root, wash.root, groom.root] : [sat.root, wash.root], lighten,
     update(t, dt, seen) {
       on = [seen(sat.root.position.x, 0.9, sat.root.position.z, 1.2), seen(W.x, 1.1, W.z, 1.3)];
       sat.root.visible = on[0]; if (c.low) on[1] = false; wash.root.visible = on[1];
+      if (groom && (groom.root.visible = seen(G.x, 1, G.z, 1.3))) poseGroom(t, dt);
       const e = c.you?.root.matrixWorld.elements;
-      for (const l of looks) { const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 3.2; l.mesh.geometry = near ? l.full : l.far; }
+      for (const l of looks) { const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 4; l.mesh.geometry = near ? l.full : l.far; }
       if (on[0]) poseSat(t); if (on[1]) poseWash(t + 0.6, dt);
     },
   };

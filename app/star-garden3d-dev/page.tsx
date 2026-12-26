@@ -10,8 +10,8 @@
  * training pitch still open full screen over the page. Approved 3D Scene
  * Editor edits ticked for "the test page" play here.
  * ?skin=porcelain|…|dark and ?head=h1..h6: your look (the skin sheet, scripts/bench3d/skin.mjs).
- * ?rec=1: level 1's garden made like the Rec's picture (Harry, 25 Dec 2026, lib/star/garden3d/rec.ts), on a brand-new
- * career; &month=1..12 its season (8 = August, when a career starts), &weather=rain for the shower instead of the sun after it. Only here: the career's garden is unchanged.
+ * &month=1..12 its season (8 = August, when a career starts), &weather=rain for the shower instead of the sun after it; the
+ * career itself takes both from its own date (lib/star/garden3d/recLook.ts recDay). ?new=1: a brand-new career.
  */
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -41,7 +41,7 @@ import type { GardenController } from "@/lib/star/garden3d/scene";
 import { lensToFov } from "@/lib/star/cutscene/math";
 
 type Sky = "day" | "sunset" | "night";
-/** Where he stands, and where the camera stands and looks, for the picture taken like the Rec's (?rec=1): at head height, through its 30 mm lens. */
+/** Where he stands, and where the camera stands and looks, for the picture taken like the Rec's (the Low camera button): at head height, through its 30 mm lens. */
 const REC_SPOT: [number, number, number] = [0.65, 12.9, Math.PI + 0.1];
 const REC_CAMERA: [[number, number, number], [number, number, number]] = [[0.9, 1.75, 17.4], [-2.9, 0.07, -2.2]];
 const TROPHIES = [
@@ -62,14 +62,11 @@ function Garden3DTest() {
   const [place, setPlace] = useState<"garden" | "casino" | "training">(params.get("place") === "casino" ? "casino" : "garden");
   const [money, setMoney] = useState(250000);
   const [sky, setSky] = useState<Sky>("day");
-  // ?rec=1: the garden made like the Rec, and two buttons to hold it against today's from the same spot
-  const recAsked = params.get("rec") === "1";
   const month = Math.min(12, Math.max(1, Math.round(Number(params.get("month") ?? 8)) || 8));
-  const [recOn, setRecOn] = useState(recAsked);
   // its weather: the sun just out after the rain (the everyday one), or the rain itself (&weather=rain)
   const [rainy, setRainy] = useState(params.get("weather") === "rain");
   const [lowCam, setLowCam] = useState(false);
-  const [full, setFull] = useState(!recAsked);
+  const [full, setFull] = useState(params.get("new") !== "1" && params.get("rec") !== "1");
   const [key, setKey] = useState(0);
 
   const career = useMemo(() => {
@@ -129,9 +126,9 @@ function Garden3DTest() {
     if (on) { g?.place(...REC_SPOT); g?.debugCamera?.(...REC_CAMERA, lensToFov(30, window.innerWidth / window.innerHeight)); } else g?.debugCamera?.(null);
     setLowCam(on);
   };
-  const recBtns: [string, () => void][] = recAsked ? [[recOn ? "Like the Rec" : "Today's garden", () => { setRecOn((v) => !v); setLowCam(false); }], [rainy ? "Raining" : "Sun after rain", () => { setRainy((v) => !v); setLowCam(false); }], [lowCam ? "Low camera" : "Walking camera", () => setLow(!lowCam)]] : [];
+  const recBtns: [string, () => void][] = [[rainy ? "Raining" : "Sun after rain", () => { setRainy((v) => !v); setLowCam(false); }], [lowCam ? "Low camera" : "Walking camera", () => setLow(!lowCam)]];
   const garden = (
-    <Garden3D key={`${key}-${sky}-${full}-${arrive}-${recOn}-${rainy}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare} rec={recOn ? { month, weather: rainy ? "rain" : "sun" } : null}
+    <Garden3D key={`${key}-${sky}-${full}-${arrive}-${rainy}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare} rec={{ month, weather: rainy ? "rain" : "sun" }}
       onBack={() => router.push("/admin/star/g/places3d")} onShop={() => router.push("/star-shop3d-dev?door=1")} onCasino={() => setPlace("casino")} onTraining={() => setPlace("training")} onHouse={() => router.push("/star-home3d-dev")} onStreet={() => router.push("/star-street-dev")} />
   );
   if (bare) {

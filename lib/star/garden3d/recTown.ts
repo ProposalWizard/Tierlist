@@ -13,7 +13,7 @@ import type { RecLook } from "./recLook";
 const BRICK: [number, number] = [1 / 1.8, 1 / 1.2], SLATE: [number, number] = [1 / 1.6, 1 / 1.6];
 const REDS = ["#a5644e", "#9a5a47", "#ad7058", "#94604f", "#a86a4c", "#9f6a58"], SLATES = ["#6d747a", "#646b72", "#767a7c", "#5f676e"];
 /** Light groups of the bank: 1 lamps and lit windows, 2 the shed's own bulb, 3 the crane's red lamps. */
-export const LIT = { window: 1, shed: 2, red: 3 };
+export const LIT = { window: 1, shed: 2, red: 3, balloon: 4, flame: 5, bulb: 6 };
 
 const WHITE: [number, number] = [(cell("plain")[0] + cell("plain")[2]) / 2, (cell("plain")[1] + cell("plain")[3]) / 2];
 /** A bag whose pieces are plain paint unless they ask for a cell of the picture (recPaint.ts townPicture). */
@@ -43,7 +43,7 @@ function backs(b: TownBags, put: Put, n: number, seed: number, o: { lit?: number
       b.slate.quad([x, H - 0.05, 0.3], [x + W, H - 0.05, 0.3], [x + W, H + R, -D / 2], [x, H + R, -D / 2], sl, { metre: SLATE, shade: [0.86, 1.04] });
       // the chimney on the party wall, its pots
       const cx = x + (flip ? 0 : W);
-      if (i % 2 === 0 || o.far) { b.brick.box(0.66, 1.7, 1.2, cx, H + R + 0.35, -D / 2 + 0.5, tone(br, -0.14), { metre: BRICK }); if (!o.far) for (const q of [-0.32, 0.12]) b.paint.cyl(0.11, 0.14, 0.44, cx, H + R + 1.4, -D / 2 + 0.5 + q, q > 0 ? "#b1654a" : "#c0a986", 6); }
+      if (i % 2 === 0 || o.far) { b.brick.box(0.66, 1.7, 1.2, cx, H + R + 0.35, -D / 2 + 0.5, tone(br, -0.14), { metre: BRICK }); if (!o.far) for (const q of [-0.32, 0.12]) b.paint.rod([cx, H + R + 1.18, -D / 2 + 0.5 + q], [cx, H + R + 1.62, -D / 2 + 0.5 + q], 0.125, q > 0 ? "#b1654a" : "#c0a986", 5); }
       const win = (n2: CellName, wx: number, wy: number, w: number, h: number, z: number, sill = true) => { const lit = n2.startsWith("lit") || n2 === "bathLit" || n2 === "doorLit" || n2 === "kitchen"; b.paint.panel(w, h, wx, wy, z + 0.03, lit ? "#ffffff" : "#d8dcda", { cell: cell(n2), lit: lit ? LIT.window : 0 }); if (sill && !o.far) b.paint.quad([wx - w / 2 - 0.08, wy - h / 2 - 0.12, z + 0.1], [wx + w / 2 + 0.08, wy - h / 2 - 0.12, z + 0.1], [wx + w / 2 + 0.08, wy - h / 2, z + 0.1], [wx - w / 2 - 0.08, wy - h / 2, z + 0.1], "#b9b1a3", {}); };
       const pick = (): CellName => { const q = r(), l = o.lit ?? 0.2; return q < l * 0.45 ? "lit0" : q < l * 0.75 ? "lit1" : q < l ? "lit2" : (["dark0", "dark1", "dark2"] as CellName[])[Math.floor(r() * 3)]; };
       // the wing, on the side away from the chimney: half the width, a slope of its own
@@ -81,6 +81,9 @@ function yourHouse(b: TownBags) {
   b.paint.box(0.12, 0.12, z1 - z0 + 0.4, x - 0.36, H - 0.1, (z0 + z1) / 2, "#33383a"); b.paint.rod([x - 0.14, 0, z0 + 0.5], [x - 0.14, H, z0 + 0.5], 0.05, "#33383a", 6);
   b.brick.box(1.1, 1.9, 0.7, x + D / 2, H + 3.1, z1 - 0.9, tone(br, -0.1), { metre: BRICK }); for (const q of [-0.26, 0.26]) b.paint.cyl(0.12, 0.15, 0.46, x + D / 2 + q, H + 4.25, z1 - 0.9, "#b1654a", 7);
   const win = (c: CellName, z: number, y: number, w: number, h: number) => { const lit = c.startsWith("lit") || c === "bathLit"; b.paint.add(new b.paint.T.PlaneGeometry(w, h), lit ? "#ffffff" : "#d8dcda", { at: [x - 0.04, y, z], rot: [0, -Math.PI / 2, 0] }, { lit: lit ? LIT.window : 0, uv: (px, py) => { const [u0, v0, u1, v1] = cell(c); return [u0 + (u1 - u0) * (px / w + 0.5), v0 + (v1 - v0) * (py / h + 0.5)]; } }); b.paint.box(0.16, 0.12, w + 0.24, x - 0.08, y - h / 2 - 0.06, z, "#c5bdae"); };
+  // the kitchen at the back, round the door you go in by (scene.ts HOUSE): the same brick, not a plain brown slab
+  const f = 17.942, zd = 6.6, q = (a: number, c: number, y0: number, y1: number) => b.brick.quad([f, y0, a], [f, y0, c], [f, y1, c], [f, y1, a], tone(br, 0.06), M);
+  q(zd - 2.6, zd - 0.65, 0, 3.4); q(zd + 0.65, zd + 2.6, 0, 3.4); q(zd - 0.65, zd + 0.65, 2.3, 3.4); q(zd - 1.3, zd + 1.3, 3.4, 4.25);
   win("lit1", 3.0, 4.35, 1.25, 1.35); win("bathLit", 6.6, 4.6, 0.75, 0.85); win("dark1", 10.6, 4.35, 1.25, 1.35); win("lit0", 11.0, 1.6, 1.5, 1.3);
 }
 
@@ -118,19 +121,20 @@ function floodlight(b: TownBags, x: number, z: number, h: number, yaw: number, c
 }
 
 /** All of it. North is behind the shop, the gate is south. */
-export function recTown(b: TownBags, L: RecLook) {
-  const haze = L.fog.color;
+/** `level`: from 2 up the west is open country (./recPlaces.ts), so nothing of the town stands there. */
+export function recTown(b: TownBags, L: RecLook, level = 1) {
+  const west = level > 1, haze = L.fog.color;
   yourHouse(b);
   // over the back fence, behind the shop and the training pitch, their own yards between; then the hill, a row and a row above it
-  backs(b, { at: [-45, 0.25, -28] }, 19, 11, { yards: true, lit: 0.3 });
-  const slope = mixHex(L.grass.base, haze, 0.3); b.paint.quad([-120, 0.2, -36], [120, 0.2, -36], [120, 9.5, -72], [-120, 9.5, -72], slope); b.paint.quad([-120, 9.5, -72], [120, 9.5, -72], [120, 10.5, -112], [-120, 10.5, -112], mixHex(slope, haze, 0.4));
+  backs(b, { at: [west ? -21.5 : -45, 0.25, -28] }, west ? 14 : 19, 11, { yards: true, lit: 0.3 });
+  const slope = mixHex(L.grass.base, haze, 0.3); const wx = west ? -24 : -120; b.paint.quad([wx, 0.2, -36], [120, 0.2, -36], [120, 9.5, -72], [wx, 9.5, -72], slope); b.paint.quad([wx, 9.5, -72], [120, 9.5, -72], [120, 10.5, -112], [wx, 10.5, -112], mixHex(slope, haze, 0.4));
   // to the west beyond the stable, and to the east past your own house
-  backs(b, { at: [-40, 0, 26], rot: [0, Math.PI / 2, 0] }, 12, 23, { yards: true, lit: 0.24 });
+  if (!west) backs(b, { at: [-40, 0, 26], rot: [0, Math.PI / 2, 0] }, 12, 23, { yards: true, lit: 0.24 });
   backs(b, { at: [41, 0, -36], rot: [0, -Math.PI / 2, 0] }, 7, 31, { yards: true });
   // across the street from the gate
-  backs(b, { at: [38, 0, 35], rot: [0, Math.PI, 0] }, 16, 47, { lit: 0.26 });
+  backs(b, { at: [38, 0, 35], rot: [0, Math.PI, 0] }, west ? 12 : 16, 47, { lit: 0.26 });
   // more roofs behind, softer and softer
   const far = (put: Put, n: number, seed: number) => backs(b, put, n, seed, { far: true, lit: 0.12 });
-  far({ at: [-60, 3.6, -48] }, 24, 61); far({ at: [-66, 8.2, -66] }, 27, 67); far({ at: [-66, 1.4, 20], rot: [0, Math.PI / 2, 0] }, 13, 71);
-  church(b, -47, -100, 9, haze, 0.12); crane(b, 34, -84, 34, 2.5, mixHex("#b08a3c", haze, 0.2)); floodlight(b, -78, -96, 33, 0.5, mixHex("#59636a", haze, 0.15)); floodlight(b, 9, -110, 35, -0.1, mixHex("#59636a", haze, 0.2));
+  far({ at: [west ? -20 : -60, 3.6, -48] }, west ? 15 : 24, 61); far({ at: [west ? -20 : -66, 8.2, -66] }, west ? 17 : 27, 67); if (!west) far({ at: [-66, 1.4, 20], rot: [0, Math.PI / 2, 0] }, 13, 71);
+  church(b, -47, -100, 9, haze, 0.12); crane(b, 34, -84, 34, 2.5, mixHex("#b08a3c", haze, 0.2)); if (!west) floodlight(b, -78, -96, 33, 0.5, mixHex("#59636a", haze, 0.15)); floodlight(b, 9, -110, 35, -0.1, mixHex("#59636a", haze, 0.2));
 }

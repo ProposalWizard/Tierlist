@@ -68,6 +68,10 @@ export interface ZoneDeps {
   blobTex: any;
   night: boolean;
   dbg: URLSearchParams;
+  /** More places you cannot walk (./recPlaces.ts: tubs, posts, the basket, people at the rope). */
+  extraSolids?: Rect[];
+  /** False: the ground out here is already painted (./recGround.ts). */
+  ground?: boolean;
   /** The garden wall's height (m): what it hides from out in the new areas. */
   wallTop: number;
 }
@@ -196,6 +200,7 @@ export async function buildLevelZones(d: ZoneDeps, opt: GardenLevelsOpt, cb: Zon
       put(g, m, x, y, z, 0, ry);
     };
     const ground = (r: Rect, m: any, y: number, tileM: number) => {
+      if (d.ground === false) return;
       const g = new THREE.PlaneGeometry(r[1] - r[0], r[3] - r[2]);
       tile(g, (r[1] - r[0]) / tileM, (r[3] - r[2]) / tileM);
       put(g, m, (r[0] + r[1]) / 2, y, (r[2] + r[3]) / 2, -Math.PI / 2);
@@ -456,7 +461,7 @@ export async function buildLevelZones(d: ZoneDeps, opt: GardenLevelsOpt, cb: Zon
     // plan UVs (x, z) in 3 m tiles; the shape is drawn in x / y, laid flat below
     const pos = rg.attributes.position, uv = rg.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 3, pos.getY(i) / 3);
-    T4.put(rg, M.dirt, 0, 0.011, 0, Math.PI / 2, 0, 0);
+    if (d.ground !== false) T4.put(rg, M.dirt, 0, 0.011, 0, Math.PI / 2, 0, 0);
     // white rails inside and out, a gap where the axis crosses the track (the way in from the field gate)
     for (const r of [inner - 0.25, outer + 0.25]) {
       const n = Math.round((2 * (cE - cW) + 2 * Math.PI * r) / 3.0);
@@ -509,7 +514,7 @@ export async function buildLevelZones(d: ZoneDeps, opt: GardenLevelsOpt, cb: Zon
 
   // ── Collision and the camera's room ──
   const walk = walkRects(level);
-  const solids = [...solidBoxes(level), ...jumpBoxes(level)];
+  const solids = [...solidBoxes(level), ...jumpBoxes(level), ...(d.extraSolids ?? [])];
   const rideR = rideRects(level);
   const rideSolids = solidBoxes(level);
   const camRects: Rect[] = [...walkRects(level, -0.6), [WEST_GATE.x - 0.5, WEST_GATE.x + 0.5, -18, 18]];

@@ -3,10 +3,12 @@
  * nothing is downloaded: the flagstones, the gravel, the map that says which ground is where, the windows and washing
  * (one picture), and what grows low (one picture). Only pictures here: nothing in this file moves or draws a frame.
  */
-import { cv, grassTile, mixHex, mudTile, panorama, patch, rand, tone } from "../cutscene/storyOutKit";
+import { cv, grassTile, mixHex, mudTile, noiseCanvas, panorama, patch, rand, tone } from "../cutscene/storyOutKit";
 import type { RecLook } from "./recLook";
 
 /** A picture as its bytes: red, green, blue and a fourth number (never multiplied into the colour, as a canvas would). */
+import { BARN, COURSE, LANE, TRACK, trackPoint, YARD, type Rect } from "./levelLayout";
+
 export interface Bytes { data: Uint8Array; w: number; h: number }
 
 /** Draw something that must tile: again at the far side where it hangs over an edge. */
@@ -46,7 +48,7 @@ export function flagTile(S = 1024, seed = 11): Bytes {
   const SHADES = ["#97907f", "#83817a", "#a39985", "#787a75", "#8d8475", "#8f8b84", "#a89d88", "#71746f", "#9a8f7c", "#857f74"];
   for (const [i, j, w, d] of slabs) {
     const base = SHADES[Math.floor(r() * SHADES.length)], jn = (2.6 + r() * 2.6) * k, x0 = i * u + jn, y0 = j * u + jn, W = w * u - jn * 2, D = d * u - jn * 2;
-    const j4 = Array.from({ length: 8 }, () => (r() - 0.35) * 6 * k), rr = (3 + r() * 9) * k, top = 178 + r() * 70, tilt = r() * 6.28, cracked = r() < 0.12, sd = Math.floor(r() * 1e6), lich = r() < 0.35 ? 1 + Math.floor(r() * 4) : 0;
+    const j4 = Array.from({ length: 8 }, () => (r() - 0.35) * 6 * k), rr = (3 + r() * 9) * k, top = 178 + r() * 70, tilt = r() * 6.28, cracked = r() < 0.045, sd = Math.floor(r() * 1e6), lich = r() < 0.35 ? 1 + Math.floor(r() * 4) : 0;
     const path = (q: CanvasRenderingContext2D, x: number, y: number, inset: number) => {
       const p: [number, number][] = [[x + j4[0] + inset, y + j4[1] + inset], [x + W - j4[2] - inset, y + j4[3] + inset], [x + W - j4[4] - inset, y + D - j4[5] - inset], [x + j4[6] + inset, y + D - j4[7] - inset]];
       q.beginPath();
@@ -60,11 +62,11 @@ export function flagTile(S = 1024, seed = 11): Bytes {
       // the stone's own blotches and layers
       for (let n = 0; n < 9 + w * d * 3; n++) { const bx = x + q() * W, by = y + q() * D, br = (8 + q() * 46) * k, e = g.createRadialGradient(bx, by, 0, bx, by, br), dk = q() > 0.45; const col = dk ? "42,40,36" : q() > 0.5 ? "196,184,158" : "150,128,98"; e.addColorStop(0, `rgba(${col},${0.08 + q() * 0.13})`); e.addColorStop(1, `rgba(${col},0)`); g.fillStyle = e; g.fillRect(bx - br, by - br, br * 2, br * 2); }
       g.lineWidth = 1.1 * k;
-      for (let n = 0; n < 3 + w * d; n++) { const by = y + q() * D, am = (3 + q() * 9) * k, ph = q() * 7, a = q() * W * 0.6, len = W * (0.25 + q() * 0.5); g.strokeStyle = q() > 0.5 ? "rgba(30,28,26,0.24)" : "rgba(232,224,204,0.17)"; g.beginPath(); for (let e = 0; e <= 10; e++) { const px = x + a + (len * e) / 10, py = by + Math.sin(ph + e * 0.7) * am; if (e) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); }
+      for (let n = 0; n < w * d * 0.5; n++) { const by = y + q() * D, am = (3 + q() * 9) * k, ph = q() * 7, a = q() * W * 0.6, len = W * (0.25 + q() * 0.5); g.strokeStyle = q() > 0.5 ? "rgba(30,28,26,0.13)" : "rgba(232,224,204,0.12)"; g.beginPath(); for (let e = 0; e <= 10; e++) { const px = x + a + (len * e) / 10, py = by + Math.sin(ph + e * 0.7) * am; if (e) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); }
       for (let n = 0; n < 130 * w * d; n++) { g.fillStyle = q() > 0.5 ? `rgba(24,23,22,${0.08 + q() * 0.2})` : `rgba(238,230,212,${0.05 + q() * 0.14})`; const e = (0.8 + q() * 1.6) * k; g.fillRect(x + q() * W, y + q() * D, e, e); }
       // lichen: pale, ragged rounds
       for (let n = 0; n < lich; n++) { const bx = x + q() * W, by = y + q() * D, br = (5 + q() * 13) * k; for (let m = 0; m < 26; m++) { const a = q() * 7, e = Math.sqrt(q()) * br; g.fillStyle = q() > 0.35 ? "rgba(196,198,170,0.3)" : "rgba(150,158,116,0.3)"; g.beginPath(); g.arc(bx + Math.cos(a) * e, by + Math.sin(a) * e, (1.4 + q() * 2.6) * k, 0, 7); g.fill(); } }
-      if (cracked) { g.strokeStyle = "rgba(22,20,17,0.85)"; g.lineWidth = 1.7 * k; g.beginPath(); let px = x + W * (0.25 + q() * 0.5), py = y - 2; g.moveTo(px, py); while (py < y + D + 2) { px += (q() - 0.5) * 22 * k; py += (8 + q() * 16) * k; g.lineTo(px, py); } g.stroke(); }
+      if (cracked) { g.strokeStyle = "rgba(44,40,32,0.5)"; g.lineWidth = 0.9 * k; g.beginPath(); let px = x + W * (0.25 + q() * 0.5), py = y - 2; g.moveTo(px, py); while (py < y + D + 2) { px += (q() - 0.5) * 22 * k; py += (8 + q() * 16) * k; g.lineTo(px, py); } g.stroke(); }
       // muck comes in from the edges, and the edges are worn: lit along the top and left, dark along the bottom and right
       g.lineJoin = "round"; g.strokeStyle = "rgba(48,46,30,0.2)"; g.lineWidth = 15 * k; path(g, x, y, 0); g.stroke(); g.strokeStyle = "rgba(42,42,26,0.26)"; g.lineWidth = 7 * k; path(g, x, y, 0); g.stroke();
       g.strokeStyle = "rgba(255,250,232,0.3)"; g.lineWidth = 1.6 * k; g.beginPath(); g.moveTo(x + 3 * k, y + D - 5 * k); g.lineTo(x + 3 * k, y + 3 * k); g.lineTo(x + W - 5 * k, y + 3 * k); g.stroke();
@@ -130,7 +132,7 @@ export function groundMap(S = 1024): Bytes {
     // round the gazebo and the table
     p(7.2, 2.2, 0.8, 1.3, 0.62); p(6.6, -1.4, 1.3, 0.8, 0.6); p(6.6, -5.0, 1.2, 0.7, 0.55);
   });
-  layer(1, (g) => { for (const p of PUDDLES) { patch(g, X(p.x), Z(p.z), p.rx * M, p.rz * M, p.k ?? 0.86, 0.34, p.turn ?? 0); patch(g, X(p.x + p.rx * 0.55), Z(p.z + p.rz * 0.4), p.rx * 0.6 * M, p.rz * 0.6 * M, 0.6, 0.3); } });
+  layer(1, (g) => { for (const p of PUDDLES) { patch(g, X(p.x), Z(p.z), p.rx * M, p.rz * M, p.k ?? 0.96, 0.4, p.turn ?? 0); patch(g, X(p.x + p.rx * 0.55), Z(p.z + p.rz * 0.4), p.rx * 0.6 * M, p.rz * 0.6 * M, 0.6, 0.3); } });
   layer(2, (g) => {
     // the way in from the gate to the shop, its sides eaten by the grass; the court round the fountain and in front of the shop
     soft(g, -1.36, -10, 1.36, 20); soft(g, -4.25, -11, 4.25, -2.5); soft(g, -2.75, -5, 2.75, 0.55); soft(g, -7.2, -6.75, 0, -4.85); soft(g, 0, 1.3, 7.15, 3.1);
@@ -143,13 +145,44 @@ export function groundMap(S = 1024): Bytes {
   return { data: out, w: S, h: S };
 }
 
+/** The new areas west of the garden (levelLayout.ts), painted the same way. Red: mud. Green: water. Blue: the yard's setts. Fourth: sand (the lane, the track). */
+export const ZONE_RECT = (level: number): [number, number, number, number] => (level >= 3 ? [-114.5, -23.9, 95.5, 47.75] : [-50, -15.5, 31, 15.5 * 2]);
+export function zoneMap(level: number, S = 1024): Bytes {
+  const [x0, z0, wd, dp] = ZONE_RECT(level), W = level >= 3 ? S : S / 2, H = S / 2, M = W / wd, X = (x: number) => (x - x0) * M, Z = (z: number) => (z - z0) * M, out = new Uint8Array(W * H * 4); void dp;
+  const layer = (n: number, draw: (g: CanvasRenderingContext2D) => void) => { const [, g] = cv(W, H); g.fillStyle = "#000"; g.fillRect(0, 0, W, H); draw(g); const d = g.getImageData(0, 0, W, H).data; for (let i = 0; i < W * H; i++) out[i * 4 + n] = d[i * 4]; };
+  const soft = (g: CanvasRenderingContext2D, a: Rect, v = 1, blur = 0.2) => { g.save(); g.filter = `blur(${blur * M}px)`; g.fillStyle = `rgba(255,255,255,${v})`; g.fillRect(X(a[0]), Z(a[2]), (a[1] - a[0]) * M, (a[3] - a[2]) * M); g.restore(); };
+  const worn = (g: CanvasRenderingContext2D, pts: [number, number][], wide: number, v: number) => { g.save(); g.filter = `blur(${0.3 * M}px)`; g.strokeStyle = `rgba(255,255,255,${v})`; g.lineWidth = wide * M; g.lineCap = g.lineJoin = "round"; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(X(a), Z(b)) : g.moveTo(X(a), Z(b)))); g.stroke(); g.restore(); };
+  layer(0, (g) => {
+    const p = (x: number, z: number, rx: number, rz: number, v: number, core = 0.3) => patch(g, X(x), Z(z), rx * M, rz * M, v, core, 0);
+    p(-37.4, -1.8, 1.8, 1.6, 0.95, 0.4); p(-45.8, -1.8, 1.8, 1.7, 0.9, 0.4); worn(g, [[-37, -1.8], [-41, -1.5], [-46, -1.8]], 1.3, 0.75); p(-41.5, 2.8, 2.4, 1.8, 0.75); p(-39, 6.5, 1.8, 1.3, 0.6); p(-43, -7, 2, 1.5, 0.6);
+    for (const q of [[-25, 5], [-30, 5.4], [-34, 4.6]]) p(q[0], q[1], 1.6, 0.9, 0.5);
+    if (level >= 5) worn(g, [[-50.2, 15.5], [-50, 9], [-49.7, 3], [-49.6, -4], [-50.6, -10], [-51.6, -14.5]], 1.2, 0.8);
+    if (level >= 3) { worn(g, [[-46, -1.8], [-52, -1], [-58, 3], [-62, 5.6]], 1.1, 0.72); worn(g, [[-49, -3.2], [-51.2, -9], [-52, -14]], 0.8, 0.66); for (const j of COURSE) if (j.kind === "jump") { p(j.x0 + 1.5, (j.z0 + j.z1) / 2, 1.4, 1.5, 0.8); p(j.x0 - 1.6, (j.z0 + j.z1) / 2, 1.4, 1.5, 0.8); } }
+  });
+  layer(1, (g) => {
+    for (const [x, z, rx, rz, k] of [[-31.4, -1.1, 1.75, 0.95, 0.9], [-28.6, -4.7, 1.1, 0.6, 0.86], [-34.0, -4.4, 0.9, 0.55, 0.85], [-26.2, 0.9, 1.3, 0.8, 0.86], [-32.9, 1.6, 0.9, 0.5, 0.82], [-37.3, -1.3, 0.8, 0.5, 0.8], [-22, -1.4, 1.0, 0.5, 0.8]] as number[][]) { patch(g, X(x), Z(z), rx * M, rz * M, k, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z + rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.62, 0.3); }
+    if (level >= 4) for (const [t, r] of [[0.105, 14.6], [0.13, 15.8], [0.16, 14.2], [0.185, 15.4], [0.215, 16], [0.25, 14.5], [0.07, 15.6]]) { const q = trackPoint(1 - t, r); patch(g, X(q[0]), Z(q[1]), 1.5 * M, 0.55 * M, 0.84, 0.3, 0.5); }
+  });
+  layer(2, (g) => { soft(g, [YARD[0] - 0.4, YARD[1] + 0.2, BARN.z1 - 0.4, YARD[3] + 0.5]); });
+  layer(3, (g) => {
+    soft(g, [LANE[0] - 0.2, LANE[1] + 0.2, LANE[2] + 0.1, LANE[3] - 0.1], 1, 0.15);
+    if (level >= 4) { g.save(); g.filter = `blur(${0.12 * M}px)`; g.strokeStyle = "#fff"; g.lineWidth = (TRACK.outer - TRACK.inner) * M; const r = ((TRACK.outer + TRACK.inner) / 2) * M; g.beginPath(); g.arc(X(TRACK.cE), Z(0), r, -Math.PI / 2, Math.PI / 2); g.lineTo(X(TRACK.cW), Z(0) + r); g.arc(X(TRACK.cW), Z(0), r, Math.PI / 2, Math.PI * 1.5); g.closePath(); g.stroke(); g.restore(); }
+  });
+  return { data: out, w: W, h: H };
+}
+
 /** What the puddles hold: the grey sky, and roofs and trees all round. */
 export function puddleSky(L: RecLook): HTMLCanvasElement {
-  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","), white = hex(L.sky.light), under = hex(L.sky.dark);
-  return panorama([[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
+  const lift = (h: string, k: number) => mixHex(h, "#ffffff", k), dark = mixHex(L.sky.dark, "#24331f", 0.7), hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",");
+  // `pool`: the blue the water holds at an hour when the sky low down is all gold (you look at it low down: it was cream paper)
+  const pool = L.sky.pool;
+  return panorama(pool ? [[0, L.sky.low], [0.12, mixHex(L.sky.low, pool, 0.6)], [0.24, pool], [1, L.sky.top]] : [[0, L.sky.low], [0.3, lift(L.sky.low, 0.08)], [0.62, L.sky.mid], [1, L.sky.top]], (g, X, Y) => {
     const r = rand(4);
-    // soft cloud
-    for (let i = 0; i < 46; i++) { const x = r() * 512, y = r() * 92, q = 14 + r() * 44, l = g.createRadialGradient(x, y, 0, x, y, q); const col = r() > 0.42 ? white : under; l.addColorStop(0, `rgba(${col},${L.sky.cover > 0.8 ? 0.16 : 0.3})`); l.addColorStop(1, `rgba(${col},0)`); g.fillStyle = l; g.save(); g.translate(x, y); g.scale(2, 0.7); g.translate(-x, -y); g.fillRect(x - q, y - q, q * 2, q * 2); g.restore(); }
+    // the same kind of cloud as overhead, lit along its top: water with nothing in it is a flat pale patch
+    const N = noiseCanvas(128, 5).getContext("2d")!.getImageData(0, 0, 128, 128).data, at = (x: number, y: number, c: number) => { const fx = Math.floor(x), fy = Math.floor(y), tx = x - fx, ty = y - fy, q = (i: number, j: number) => N[((((j % 128) + 128) % 128) * 128 + (((i % 128) + 128) % 128)) * 4 + c] / 255; return (q(fx, fy) * (1 - tx) + q(fx + 1, fy) * tx) * (1 - ty) + (q(fx, fy + 1) * (1 - tx) + q(fx + 1, fy + 1) * tx) * ty; };
+    const n = (x: number, y: number) => at(x / 2, y * 0.9, 2) * 0.62 + at(x, y * 1.9 + 31, 1) * 0.38, d = g.getImageData(0, 0, 512, 128), q = d.data, lo = 0.62 - L.sky.cover * 0.2, C = [hex(L.sky.light), hex(L.sky.dark)].map((h) => h.split(",").map(Number));
+    for (let y = 0; y < 116; y++) for (let x = 0; x < 512; x++) { const v = n(x, y), k = Math.max(0, Math.min(1, (v - lo) / 0.13)) * L.sky.solid * Math.max(0.12, Math.min(1, (104 - y) / 46)), u = Math.max(0, Math.min(1, 0.55 + (v - n(x, y - 5)) * 5)), i = (y * 512 + x) * 4; for (let c = 0; c < 3; c++) q[i + c] = q[i + c] * (1 - k) + (C[1][c] * (1 - u) + C[0][c] * u) * k; }
+    g.putImageData(d, 0, 0);
     g.fillStyle = dark;
     for (let d = -180; d < 180; d += 3) { const t = 0.1 + 0.07 * Math.sin(d * 0.19) + 0.05 * Math.sin(d * 0.53 + 1) + r() * 0.03; g.fillRect(X(d) - 1, Y(t), 6, 128 - Y(t)); }
   });
@@ -252,14 +285,14 @@ export function townPicture(kit: { shirt: string; trim: string; number: number }
   inCell("socks", (w, h) => { for (const x of [4, 38]) { g.beginPath(); g.moveTo(x + 2, 4); g.lineTo(x + 24, 4); g.lineTo(x + 24, 96); g.quadraticCurveTo(x + 30, 130, x + 26, 144); g.lineTo(x + 6, 144); g.quadraticCurveTo(x - 1, 120, x + 3, 98); g.closePath(); g.fillStyle = kit.shirt; g.fill(); g.save(); g.clip(); g.fillStyle = kit.trim; g.fillRect(x - 4, 10, 40, 9); g.restore(); } fold(w, h, 4); });
   inCell("towel", (w, h) => { g.fillStyle = "#c9d3d4"; g.fillRect(3, 3, w - 6, h - 6); g.fillStyle = "#5c7f8e"; for (const y of [h - 60, h - 42, h - 24]) g.fillRect(3, y, w - 6, 10); fold(w, h, 9); });
   inCell("sheet", (w, h) => { g.fillStyle = "#dfe2de"; g.fillRect(3, 3, w - 6, h - 6); fold(w, h, 16); });
-  // ── a ball, unrolled: twelve black patches, seams, and the mud it came in with ──
+  // ── a ball, unrolled: twelve black patches, seams, and a fleck of mud ──
   inCell("ball", (w, h) => {
     const P = (1 + Math.sqrt(5)) / 2, vs: number[][] = []; for (const a of [-1, 1]) for (const b of [-P, P]) vs.push([0, a, b], [a, b, 0], [b, 0, a]); const L = Math.hypot(1, P), id = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const la = Math.PI * (0.5 - y / h), lo = (x / w) * 2 * Math.PI, n = [Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo)]; let a = -1, b = -1;
       for (const v of vs) { const d = (n[0] * v[0] + n[1] * v[1] + n[2] * v[2]) / L; if (d > a) { b = a; a = d; } else if (d > b) b = d; }
-      const ang = Math.acos(Math.min(1, a)), black = ang < 0.35, seam = Math.abs(a - b) < 0.012 && !black || Math.abs(ang - 0.36) < 0.02, m = Math.max(0, Math.min(1, 0.5 - n[1] * 0.55 + 0.42 * Math.sin(lo * 3 + la * 5) * Math.sin(la * 7 + lo * 2) + (r() - 0.5) * 0.25)), mud = m > 0.62 ? 0.85 : m > 0.5 ? 0.35 : 0.06;
-      const col = black ? [38, 38, 40] : seam ? [120, 118, 112] : [226, 223, 212], i = (y * w + x) * 4, md = [88, 64, 42];
+      const ang = Math.acos(Math.min(1, a)), black = ang < 0.35, seam = Math.abs(a - b) < 0.012 && !black || Math.abs(ang - 0.36) < 0.02, m = Math.max(0, Math.min(1, 0.5 - n[1] * 0.55 + 0.42 * Math.sin(lo * 3 + la * 5) * Math.sin(la * 7 + lo * 2) + (r() - 0.5) * 0.25)), mud = m > 0.86 ? 0.35 : 0.03;
+      const col = black ? [38, 38, 40] : seam ? [120, 118, 112] : [238, 236, 228], i = (y * w + x) * 4, md = [88, 64, 42];
       for (let k = 0; k < 3; k++) id.data[i + k] = col[k] * (1 - mud) + md[k] * mud; id.data[i + 3] = 255;
     }
     const [t, q] = cv(w, h); q.putImageData(id, 0, 0); g.drawImage(t, 0, 0);
