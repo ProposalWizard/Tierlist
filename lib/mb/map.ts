@@ -1,20 +1,22 @@
 /**
  * lib/mb/map.ts — the world you walk between places, and the two little games on it (Leo and Mikey, 26 Dec 2026).
  *
- * A map is stepping stones joined by straight paths: one press walks to the next stone. The first player leads and the
- * second follows. A path opens when the place at either end of it is finished. Only pure rules in here: the picture is
- * mapview.ts, and online both phones share `Trip` (duo.ts), which can only ever move forward, so it never gets confused.
+ * A map is stops joined by winding paths. Everybody walks wherever they like on the paths (roam.ts); a path opens when
+ * the place at either end of it is finished. Only pure rules in here: the picture is mapview.ts, and online both phones
+ * share `Trip` (duo.ts), which can only ever move forward, so it never gets confused.
  */
 import { WORLDS } from "./worlds";
 import type { Power } from "./sim";
 export type Stone = "home" | "place" | "castle" | "gift" | "pairs" | "on";
-export interface Node { x: number; z: number; kind: Stone; /** the place's number in LEVELS */ lv?: number }
-export interface MapDef { nodes: Node[]; edges: [number, number][] }
-const N = (x: number, z: number, kind: Stone, lv?: number): Node => ({ x, z, kind, lv });
-/** Paths only ever run straight, left-right or up-down. */
+export interface Node { x: number; z: number; kind: Stone; /** the place's number in LEVELS */ lv?: number; /** where its landmark stands, from the stop */ ox: number; oz: number }
+/** From stop to stop; the third number is how far the path bows out to one side. */
+export interface MapDef { nodes: Node[]; edges: [number, number, number][]; /** the stream (or the embers) the paths cross on bridges */ stream: [number, number][] }
+const N = (x: number, z: number, kind: Stone, lv: number | undefined, ox: number, oz: number): Node => ({ x, z, kind, lv, ox, oz });
 export const MAPS: MapDef[] = [
-  { nodes: [N(0, 4, "home"), N(3, 4, "place", 16), N(3, 1, "place", 17), N(0, 1, "gift"), N(6, 1, "place", 18), N(6, 4, "place", 19), N(9, 1, "place", 20), N(9, 4, "place", 21), N(12, 4, "pairs"), N(9, -2, "place", 22), N(6, -2, "castle", 23), N(3, -2, "on")], edges: [[0, 1], [1, 2], [2, 3], [2, 4], [4, 5], [4, 6], [5, 7], [6, 7], [7, 8], [6, 9], [9, 10], [10, 11]] },
-  { nodes: [N(0, 3, "home"), N(3, 3, "place", 24), N(6, 3, "place", 25), N(6, 0, "place", 26), N(9, 3, "place", 27), N(9, 0, "place", 28), N(12, 3, "gift"), N(3, 0, "pairs"), N(9, -3, "place", 29), N(6, -3, "place", 30), N(3, -3, "castle", 31)], edges: [[0, 1], [1, 2], [2, 3], [2, 4], [3, 5], [4, 5], [4, 6], [3, 7], [5, 8], [8, 9], [9, 10]] },
+  { nodes: [N(0, 12, "home", undefined, -0.2, -4.4), N(10.5, 13.6, "place", 16, 3.8, -2.4), N(15, 3.8, "place", 17, 0.2, -4.4), N(4, 2.4, "gift", undefined, -0.2, -4.2), N(27, 5, "place", 18, -0.2, -4.4), N(30, 15.4, "place", 19, 2.4, -5.0), N(38.5, 4.6, "place", 20, 2.8, -3.4), N(42.5, 15.2, "place", 21, 3.0, -3.4), N(54, 13.4, "pairs", undefined, -0.2, -4.2), N(41, -7, "place", 22, -0.2, -4.4), N(27.5, -9, "castle", 23, 0, -6.2), N(11, -8.6, "on", undefined, -0.2, -4.4)],
+    edges: [[0, 1, 1.6], [1, 2, -2], [2, 3, 1.5], [2, 4, -1.6], [4, 5, 1.6], [4, 6, 1.7], [5, 7, -1.7], [6, 7, 1.7], [7, 8, 1.6], [6, 9, -1.8], [9, 10, 1.5], [10, 11, -1.6]], stream: [[17, -34], [20.5, -20], [18.6, -10], [21.6, -2], [20.4, 6], [22.6, 14], [20, 22], [22, 40]] },
+  { nodes: [N(0, 12, "home", undefined, -0.2, -4.4), N(9.6, 13.8, "place", 24, -0.2, -4.4), N(20, 12.6, "place", 25, -5, -5.2), N(17.6, 2.4, "place", 26, -0.2, -4.4), N(33, 14.2, "place", 27, 4.4, -5.4), N(32.6, 3, "place", 28, 2.6, -3.6), N(45, 12.6, "gift", undefined, -0.2, -4.2), N(6, 3.2, "pairs", undefined, -0.2, -4.2), N(33.4, -8, "place", 29, -0.2, -4.4), N(19.4, -9.4, "place", 30, -0.2, -4.4), N(5, -9, "castle", 31, 0, -6.2)],
+    edges: [[0, 1, 1.5], [1, 2, -1.6], [2, 3, -1.6], [2, 4, 1.7], [3, 5, -1.6], [4, 5, 1.6], [4, 6, -1.6], [3, 7, 1.5], [5, 8, -1.6], [8, 9, 1.6], [9, 10, -1.5]], stream: [[24, -34], [27.6, -20], [25.4, -9], [27.4, 0], [25, 7], [26.4, 14], [28.4, 22], [26, 40]] },
 ];
 /** One shared world: everything you and one friend have done together. */
 export interface Trip { /** places finished, one bit each (bit 0 = LEVELS[16]) */ done: number; /** seeds found: three bits for each of the sixteen */ stars: number[]; /** huts already visited, and how many times they have been filled again */ used: number; fill: number; /** story scenes seen, one bit each */ seen: number; world: number; at: number; /** goes up on every step, so the newest one wins */ n: number }
@@ -27,11 +29,7 @@ export const doneAt = (t: Trip, lv: number) => !!(t.done & (1 << (lv - 16)));
 const through = (t: Trip, n: Node) => (n.lv === undefined ? n.kind === "home" || n.kind === "on" : doneAt(t, n.lv));
 /** Can you walk this path? */
 export const openPath = (t: Trip, w: number, a: number, b: number) => { const m = MAPS[w].nodes; return through(t, m[a]) || (through(t, m[b]) && m[b].kind !== "on"); };
-/** The next stone that way, or -1. `blocked` when there is a path but it is still shut. */
-export function step(t: Trip, dx: number, dz: number): { to: number; blocked: boolean } { const m = MAPS[t.world], c = m.nodes[t.at]; for (const [a, b] of m.edges) { const o = a === t.at ? b : b === t.at ? a : -1; if (o < 0) continue; const n = m.nodes[o]; if (Math.sign(n.x - c.x) === dx && Math.sign(n.z - c.z) === dz) return openPath(t, t.world, t.at, o) ? { to: o, blocked: false } : { to: -1, blocked: true }; } return { to: -1, blocked: false }; }
-/** Ways you can go from here, for the arrows. */
-export const ways = (t: Trip) => ([[-1, 0], [1, 0], [0, -1], [0, 1]] as const).filter(([x, z]) => step(t, x, z).to >= 0);
-/** The stones to pass to get from one to another (never through a shut path). */
+/** The stops to pass to get from one to another (never through a shut path). */
 export function route(t: Trip, w: number, from: number, to: number): number[] { const prev = new Map<number, number>([[from, -1]]), q = [from]; while (q.length) { const c = q.shift()!; if (c === to) break; for (const [a, b] of MAPS[w].edges) { const o = a === c ? b : b === c ? a : -1; if (o >= 0 && !prev.has(o) && openPath(t, w, c, o)) { prev.set(o, c); q.push(o); } } } if (!prev.has(to)) return [to]; const out: number[] = []; for (let c = to; c !== from && c >= 0; c = prev.get(c)!) out.unshift(c); return out; }
 export const worldDone = (t: Trip, w: number) => doneAt(t, WORLDS[w].first + 7);
 export const starCount = (t: Trip) => t.stars.reduce((n, s) => n + (s & 1) + ((s >> 1) & 1) + ((s >> 2) & 1), 0);
