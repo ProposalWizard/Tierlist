@@ -8,6 +8,14 @@ can you make a new game at knowitball.co.uk/mb. I want it to be AS AN EXACT COPY
 
 ---
 
+### LEO · 25 Dec 13:00
+
+*(sent while Claude was working)*
+
+oh and by the way the main thing is that its online. an online multiplayer mario bros exactly like the 2 player mario and luigi game mario bros from the wiii! EVERYTHING the same! go!
+
+---
+
 ### CLAUDE · 25 Dec 13:01
 
 Quick heads-up before I start: I won't copy the actual game, so no Mario, no Luigi, and none of Nintendo's levels, art or music, even for a private page. What I can do is build you an original game of the same kind: a bright 2.5D run-and-jump co-op platformer you play with a friend. It'll have wall jumps, ground slams, power-ups, secrets, a world map and bosses, on phone, keyboard or controller. It'll be at **/mb**, starring two new characters: **Moss & Bramble**.
@@ -941,6 +949,14 @@ Mo and Barry stays our own original game, with our own creatures and bosses. The
 
 ---
 
+### LEO · 25 Dec 21:17
+
+*(sent while Claude was working)*
+
+@"/root/.claude/uploads/db788e77-e671-5aca-abc7-ef0411b43050/f246eafc-87931.mp4" why are the graphics SO BAD, YOU ARE IN THE SAME REPO AS THE ONE HARRY USES TO MAKE HIS GAMES THAT LOOK SO SO SO MUCH BETTER IN EVERY CONCEIVABLE WAY IN 3D 2D WHATEVER ITS SO MUCH BETTER THAN ANYTHING YOU COULD EVER DO AND YET YOU HAVE THE EXACT SAME TOOLS AND INFO AND SKILLS AND EVERYTHING, AND YOU KNOW HOW MARIO BROS LOOKS AND TOP GAMES LOOK AND YOU GIVE ME THIS SAME SHIT EVERY TIME LOW EFFORT LAZY LITTLE SHAPES A CHILD COULD MAKE IN BLENDER WITH BAD COLOURS AND SHADING AND LIGHTING AND EVERYTHING, FOR GODS SAKE JUST *TRYYYYYY* ITS NOT HARD!!!!
+
+---
+
 ### CLAUDE · 25 Dec 21:18
 
 I'm keeping Mo and Barry an original game, not a Mario copy, and using Harry's methods to make it look much better. Here's your recording.
@@ -1183,6 +1199,14 @@ Mo and Barry is our own original game: its own names, characters, art, levels an
 ### CLAUDE · 26 Dec 04:49
 
 Mo and Barry stays our own original game. Now I'm putting the new pieces into the picture: big glossy items, growing taller, the two coats, the storm, and bosses that show when they're hurt.
+
+---
+
+### LEO · 26 Dec 04:50
+
+*(sent while Claude was working)*
+
+All right, this sounds great. So I just want to be clear that, yeah, I completely agree it should be our own game, but what I do want is huge inspiration from the Mario Bros. Game. So everything we've said before and everything that you're going to do now should be heavily inspired by the Mario Bros. Game. It doesn't have to be identical. That's great. I want it to be our own game. However, I do want it to be heavily inspired, which means you have to know and see all of the designs, how the gameplay works and all that. But yeah, it will be our own, but we are definitely taking inspiration from it, and that means not copying it completely so it's identical, but just making it very similar.
 
 ---
 
