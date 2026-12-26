@@ -47,11 +47,12 @@ export const ROAD: Rival[] = [
   { id: "crown", name: "The Crown", short: "CRO", level: 1.8, way: { shadow: true, press: -0.2, line: 9, room: 1.45 }, line: "The champions. They pour forward and leave space behind.", kit: { shirt: "#c62828", trim: "#f4c542", shorts: "#ffffff", socks: "#c62828" }, lean: {}, tod: "night", rain: 0 },
 ];
 
-export function matchFor(o: { seed: number; style: StyleId; name: string; level?: number; rain?: number; wear?: number; playSeconds?: number; rival?: Rival; help?: number; sk?: Skills; perks?: string[]; nemesis?: string }): MatchIn {
+export function matchFor(o: { seed: number; style: StyleId; name: string; level?: number; rain?: number; wear?: number; playSeconds?: number; rival?: Rival; help?: number; sk?: Skills; perks?: string[]; nemesis?: string; mates?: Partial<Skills> }): MatchIn {
   const edge = o.rival ? clamp((o.rival.level - 0.8) / 1, 0, 1) : undefined; // your own side grows with you up the road
   const st = STYLES[o.style], a = makeTeam(o.seed * 7 + 1, 74 + (edge ?? 0) * 5.5), b = makeTeam(o.seed * 13 + 5, 74 + ((o.level ?? 1) - 1) * 28);
   const i = ROLES.indexOf(st.role); a.players[i] = { name: o.name, num: st.role === "ST" ? 9 : st.role === "LW" ? 11 : 10, sk: { ...(o.sk ?? st.sk) }, tall: st.tall, build: st.build };
   if (o.perks?.includes("captain")) a.players.forEach((p, j) => { if (j !== i) for (const k of KEYS) if (p.sk[k] > 20) p.sk[k] = clamp(p.sk[k] + 4, 20, 97); });
+  if (o.mates) a.players.forEach((p, j) => { if (j !== i) for (const k of KEYS) if (p.sk[k] > 20) p.sk[k] = clamp(p.sk[k] + (o.mates![k] ?? 0), 20, 97); });
   if (o.rival) for (const p of b.players) for (const k of Object.keys(o.rival.lean) as (keyof Skills)[]) if (p.sk[k] > 20) p.sk[k] = clamp(p.sk[k] + (o.rival.lean[k] ?? 0), 20, 97);
   if (edge !== undefined) b.players[0].sk.keep = clamp(b.players[0].sk.keep + 18 - edge * 8, 20, 97); // match keepers earn their money, the first clubs' most of all
   return { seed: o.seed, teams: [a, b], help: o.help, you: st.role, rain: o.rain, wear: o.wear, level: o.level, way: o.rival?.way, edge, perks: o.perks, nemesis: o.nemesis, playSeconds: o.playSeconds };

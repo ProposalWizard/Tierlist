@@ -19,7 +19,7 @@ import { daily, goalsFor, points, type Goal } from "./progress";
 import type { LiveView, Marks, Seen } from "./view";
 
 export type Mode = "match" | "moments" | "practice" | "lesson" | "daily";
-export interface Setup { mode: Mode; style: StyleId; name: string; level: number; rain: number; seed: number; cam: CamMode; sit?: SitId; minutes?: number; help?: number; rival?: Rival; goals?: number; day?: string; sk?: Skills; perks?: string[]; nemesis?: string }
+export interface Setup { mode: Mode; style: StyleId; name: string; level: number; rain: number; seed: number; cam: CamMode; sit?: SitId; minutes?: number; help?: number; rival?: Rival; goals?: number; day?: string; sk?: Skills; perks?: string[]; nemesis?: string; /** What your club adds to your team-mates. */ mates?: Partial<Skills> }
 export type Chip = "auto" | "finesse" | "power" | "low" | "chip" | "outside" | "knuckle";
 export const CHIPS: { id: Chip; label: string }[] = [{ id: "auto", label: "Auto" }, { id: "finesse", label: "Curl" }, { id: "low", label: "Low" }, { id: "chip", label: "Chip" }, { id: "power", label: "Power" }, { id: "outside", label: "Outside" }, { id: "knuckle", label: "Knuckle" }];
 export type Btn = "pass" | "through" | "shoot" | "skill";
@@ -62,7 +62,7 @@ export class Session {
 
   constructor(o: Setup) {
     this.setup = o; this.camMode = o.cam; const help = o.help ?? 0.6;
-    if (o.mode === "match") { this.goals = goalsFor(o.goals ?? o.seed); this.S = newMatch(matchFor({ seed: o.seed, style: o.style, name: o.name, level: o.level, rain: o.rain, wear: 0.3, help, rival: o.rival, sk: o.sk, perks: o.perks, nemesis: o.nemesis, playSeconds: (o.minutes ?? 6) * 84 })); this.S.human = true; this.S.help = help; }
+    if (o.mode === "match") { this.goals = goalsFor(o.goals ?? o.seed); this.S = newMatch(matchFor({ seed: o.seed, style: o.style, name: o.name, level: o.level, rain: o.rain, wear: 0.3, help, rival: o.rival, sk: o.sk, perks: o.perks, nemesis: o.nemesis, mates: o.mates, playSeconds: (o.minutes ?? 6) * 84 })); this.S.human = true; this.S.help = help; }
     else if (o.mode === "lesson") this.S = this.teach(0);
     else { const d = o.mode === "daily" ? daily(o.day) : null; this.order = d ? [d.sit, d.sit, d.sit] : o.mode === "practice" && o.sit ? [o.sit] : shuffle(SITS.map((s) => s.id), o.seed).slice(0, 8); if (d) this.setup = { ...o, seed: d.seed }; this.S = this.make(this.order[0]); }
   }

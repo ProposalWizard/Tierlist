@@ -64,7 +64,7 @@ export const NEMESIS = "Marco Vance", meets = (n: number) => n % 4 === 3;
 /** The next club in the league: fixed until you play it, and as good as your trophies say. */
 export function leagueFoe(n: number, cups: number): Rival {
   const h = hash(n), w = WAYS[(h >>> 4) % WAYS.length], c = COL[(h >>> 9) % COL.length], name = `${A[(n * 7 + 3) % A.length]} ${B[(h >>> 14) % B.length]}`, his = meets(n);
-  return { id: `league-${n}`, name, short: name.slice(0, 3).toUpperCase(), level: Math.min(2, 0.8 + cups / 1650 * 0.95), way: his ? { ...w.way, shadow: true } : w.way, line: his ? `${NEMESIS} is playing for them, and he's marking you.` : w.line, kit: { shirt: c[0], trim: c[1], shorts: c[2], socks: c[0] }, lean: {}, tod: (["day", "golden", "night"] as const)[(h >>> 18) % 3], rain: (h >>> 20) % 7 === 0 ? 0.7 : 0 };
+  return { id: `league-${n}`, name, short: name.slice(0, 3).toUpperCase(), level: Math.min(2, 0.88 + cups / 1650 * 0.87), way: his ? { ...w.way, shadow: true } : w.way, line: his ? `${NEMESIS} is playing for them, and he's marking you.` : w.line, kit: { shirt: c[0], trim: c[1], shorts: c[2], socks: c[0] }, lean: {}, tod: (["day", "golden", "night"] as const)[(h >>> 18) % 3], rain: (h >>> 20) % 7 === 0 ? 0.7 : 0 };
 }
 
 // ─────────── what one match gives you ───────────
