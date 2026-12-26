@@ -1,11 +1,12 @@
 /**
  * Two ends of Mo and Barry's voice call in one browser, with pretend mics, broken the ways phones break it:
  *   node scripts/mb/voice-soak.mjs [seconds]     (default 60; 240 for a long one)
+ *   node scripts/mb/voice-soak.mjs 60 block      the direct call never works: only the second route carries sound
  * Fails if either side stays silent for more than 14 seconds.
  */
 import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
 const req = createRequire(import.meta.url), { chromium } = req("playwright"), ts = req("typescript");
-const secs = +(process.argv[2] ?? 60), js = `var V = {}; (function (exports) { ${ts.transpileModule(readFileSync("lib/mb/voice.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText} })(V);`;
+const secs = +(process.argv[2] ?? 60), cut = process.argv[3] === "block", tr = (f) => ts.transpileModule(readFileSync(f, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, js = `var R = {}, V = {}; (function (exports) { ${tr("lib/mb/relay.ts")} })(R); (function (exports, require) { ${tr("lib/mb/voice.ts")} })(V, () => R); V.Voice.block = ${cut};`;
 const b = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required", "--disable-features=WebRtcHideLocalIpsWithMdns"] }), c = await b.newContext({ permissions: ["microphone"] }), p = await c.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); await p.route("http://localhost/**", (r) => r.fulfill({ contentType: "text/html", body: "<body></body>" })); await p.goto("http://localhost/"); await p.addScriptTag({ content: js });
 const out = await p.evaluate(async (secs) => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), ctx = [new AudioContext(), new AudioContext()]; let cut = false; const mk = (i) => { const line = { me: i, pal: { id: "p" + (1 - i) }, voice: (d) => { if (!cut) setTimeout(() => !cut && ends[1 - i].hear(JSON.parse(JSON.stringify(d))), 60); } }; const v = new V.Voice(line, () => ctx[i]); v.line_ = line; return v; }, ends = []; ends[0] = mk(0); ends[1] = mk(1);
