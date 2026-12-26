@@ -295,6 +295,9 @@ function loose(S: State) {
   play(S, m, near.length > 1);
 }
 
+/** You've just got it: how long before anyone dives in. He stands off and sizes you up, for less time the better his club; stand still and it runs out early (step). */
+const sizeUp = (S: State) => 0.45 + S.help * 0.6 + (S.practice || S.lesson ? 0 : 0.25 + rand(S) * (1 - (S.edge ?? 0) * 0.8));
+
 /** He gets to it first: what he does with it. */
 function play(S: State, m: Man, contested: boolean) {
   const b = S.ball, t = m.team;
@@ -308,7 +311,7 @@ function play(S: State, m: Man, contested: boolean) {
     if (q && !q.hold) { const gap = S.t - q.at; hit(S, m, q, clamp((gap - 0.15) / 0.55, 0, 1), true); return; }
     // your touch is good: the ball comes down to your feet and goes the way you are pushing
     const rel = hyp(b.vx - m.vx, b.vy - m.vy);
-    if (rel < 27) { S.owner = m.id; S.ownT = S.t; S.last = m.id; S.lastTeam = t; m.cool = 0; S.lunge = null; S.lungeOk = Math.max(S.lungeOk, S.t + 0.45 + S.help * 0.6); m.act = b.z > 1.4 ? "header" : b.z > 1.0 ? "chest" : b.z > 0.55 ? "thigh" : "touch"; m.actT = 0; S.me.touches++; emit(S, "touch", { who: m.id, team: t }); repath(S); return; }
+    if (rel < 27) { S.owner = m.id; S.ownT = S.t; S.last = m.id; S.lastTeam = t; m.cool = 0; S.lunge = null; S.lungeOk = Math.max(S.lungeOk, S.t + sizeUp(S)); m.act = b.z > 1.4 ? "header" : b.z > 1.0 ? "chest" : b.z > 0.55 ? "thigh" : "touch"; m.actT = 0; S.me.touches++; emit(S, "touch", { who: m.id, team: t }); repath(S); return; }
     firstTouch(S, m, S.ctl.mx, S.ctl.my); repath(S); return;
   }
   const u = U(t, b.y), g = goalY(t), xg = openXg(t, b.x, b.y);
@@ -381,7 +384,7 @@ function onYou(S: State, o: Man) {
   for (const m of S.men) {
     if (m.off || m.keeper || m.team === o.team || m.cool > 0 || m.stun > 0) continue; const d = hyp(m.x - b.x, m.y - b.y);
     // run it straight into a man and it is his
-    if (d < 0.42 && S.t > S.lungeOk - 0.4 && hyp(o.x - b.x, o.y - b.y) > 0.85) { S.owner = -1; repath(S); play(S, m, true); S.me.lost++; emit(S, "tackle", { who: m.id, to: o.id, team: m.team }); return; }
+    if (d < 0.42 && S.t > Math.min(S.lungeOk - 0.4, S.ownT + 0.5) && hyp(o.x - b.x, o.y - b.y) > 0.85) { S.owner = -1; repath(S); play(S, m, true); S.me.lost++; emit(S, "tackle", { who: m.id, to: o.id, team: m.team }); return; }
     if (S.t < S.lungeOk || d > 2.05) continue;
     const T = clamp(0.6 - (S.level - 0.7) * 0.22 + S.help * 0.14, 0.36, 0.8); S.lunge = { by: m.id, t0: S.t, at: S.t + T, vx: o.vx, vy: o.vy }; emit(S, "lunge", { who: m.id, to: o.id }); return;
   }

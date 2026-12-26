@@ -220,7 +220,7 @@ function Play({ o, save, put, onLeave, onAgain, onClub, onLeague, onGrow }: { on
       <canvas ref={map} className={`lm-map${touch ? " t" : ""}`} width={148} height={228} style={{ display: live && full && !paused ? "block" : "none" }} aria-hidden />
       {h && !quiet && h.note && !h.big && !h.cut && <div className="lm-note">{h.note}</div>}
       {h?.big && !h.replay && <div className={`lm-big ${h.big.tone}`}><b>{h.big.text}</b>{h.big.sub && <span>{h.big.sub}</span>}</div>}
-      {h && live && !h.note && h.hint && <div className="lm-hint">{h.hint}</div>}
+      {h && live && !h.note && h.hint && <div className="lm-hint"><span>{h.hint}</span></div>}
       {h && live && h.mates.map((m) => <div key={m.id} className={`lm-mate${m.pick ? " on" : ""}`} style={{ left: m.x, top: m.y, borderColor: m.color }}>{m.num}</div>)}
       {h && live && h.ballOff && <div className="lm-ball" style={{ left: h.ballOff.x, top: h.ballOff.y }}><i style={{ transform: `rotate(${h.ballOff.a}rad)` }} /><b>{h.ballOff.d} m</b></div>}
       {h && live && h.charge >= 0 && <div className={`lm-pow${h.charge > 0.98 ? " over" : h.charge > 0.34 && h.charge < 0.86 ? " good" : ""}`}><i style={{ width: `${Math.min(100, h.charge / 1.12 * 100)}%` }} /></div>}
