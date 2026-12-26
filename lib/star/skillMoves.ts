@@ -44,6 +44,7 @@ export const SKILL_MOVES: SkillMove[] = [
   { id: "stepburst", name: "Step-over and go", technique: 70, flick: "sell", from: 0.03, rate: 1.5, line: "One step-over, then a big push into the space." },
   { id: "cruyff", name: "Cruyff turn", technique: 74, flick: null, from: 0.1, rate: 1.25, line: "Shape to cross, drag it behind your standing leg." },
   { id: "fakeflick", name: "Fake-shot flick", technique: 78, flick: "out", from: 0.1, rate: 1.3, line: "Shape to shoot, flick it with the outside instead." },
+  { id: "heelchop", name: "Heel chop", technique: 81, flick: "cut", from: 0.05, rate: 1.3, line: "Step past the ball, chop it behind you with the heel." },
   { id: "elastico", name: "Elastico", technique: 84, flick: "sell", from: 0.03, rate: 1.2, line: "Out and back in one touch. He has already gone." },
   { id: "roulette", name: "Roulette", technique: 88, flick: "out", from: 0.09, rate: 1.7, line: "Sole, spin, sole: he meets your back." },
 ];

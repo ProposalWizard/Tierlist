@@ -36,7 +36,7 @@ import { footOf as footOfPlan, goodSpots, helpTurn, numberAt, powerFor, sideOf, 
 import { behindYou, cameraGround, setPlaceLive, setStoryGround } from "@/lib/star/storyMode/match/ground";
 import { planFor } from "@/lib/star/storyMode/match/moments";
 import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMode/match/people";
-import { hasParty } from "@/lib/star/storyMode/match/party";
+import { fetchParty, hasParty } from "@/lib/star/storyMode/match/party";
 import { noJoy } from "@/lib/star/storyMode/match/joy";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
@@ -46,6 +46,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { attachFinger, letItGo, type Finger } from "./finger";
 import Party from "./Party";
 import { FrameTap, type Picture, type Tap } from "./frameTap";
+import { later } from "./later";
 import { storySound } from "../storySound";
 import { hush, isSmall, react, unhush, warm } from "./sounds";
 import "./storyMatch.css";
@@ -79,11 +80,18 @@ interface View {
 /** The card is up at least this long, and never longer than the match needs. */
 const CARD_MS = 1200, CUT_MS = 560, CUT_SAID_MS = 2100, WHO_MS = 1500;
 /** The net has moved and he has turned away: then his face. */
-const PARTY_IN_MS = 900, PARTY_WAIT_MS = 3500;
+const PARTY_IN_MS = 900, PARTY_WAIT_MS = 7000;
 const NO_FLAGS: Record<string, FlagValue> = {};
 const whoOf = (q: StoryMoment): CastId => { const w = whoIs(q.as); return w === "you" ? "jamie" : w; };
 /** What a result means, whoever finished it. */
 const isIn = (r: ChanceResolved) => r.outcome === "goal" || r.outcome === "rebound";
+
+/** A side on the score bar: a dark shirt's mark is lifted until it reads on the dark bar (the same hue; the shirts on the grass are not touched). */
+const onBar = <S extends { shirt: string }>(s: S): S => {
+  const n = parseInt(s.shirt.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], top = Math.max(...c, 1);
+  if (s.shirt.length !== 7 || top >= 205) return s;
+  return { ...s, shirt: `#${c.map((x) => Math.round(Math.min(255, 28 + (x * 192) / top)).toString(16).padStart(2, "0")).join("")}` };
+};
 
 export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: StoryMatchProps) {
   const setup = setupFor(match.id);
@@ -176,7 +184,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
       return;
     }
     const b = boardAt(match, kicks.current, moments[n].id, flags);
-    at.current = n; partyWait.current = 0;
+    at.current = n; partyWait.current = 0; setParty(null);
     setUp(n);
     setSide(sideOf(moments[n]));
     setView({ stage: "cut", i: n, score: b.score, said: b.said });
@@ -185,7 +193,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // ── the match asks for a picture: at the start, and a second or two after every result ──
   const openOn = useCallback((): Scenario => {
     if (small) hush(20); // its whistle
-    if (settled.current) {
+    // (his close-up has the screen: a match taken off it can still ask once, on a timer of its own, and that ended him after 3 s)
+    if (settled.current && partyRef.current !== "on") {
       settled.current = false;
       crossed.current = null; lastBall.current = null; strikeT.current = -1;
       if (skipping.current) skipping.current = false;
@@ -244,17 +253,17 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     choice.current = ask ? "ask" : null; redealt.current = false;
     setView((v) => ({ ...v, stage: "after", line, won: good, ask, score: boardAfterKick(v.score, kick, match.id, m.id) }));
     // the match would play on from here: the story does not. The next picture comes on a fresh match behind the cut.
-    if (good && goal && partyRef.current === "ready") window.setTimeout(() => { if (!finished.current && at.current === moments.indexOf(m) && settled.current) setParty((p) => (p === "ready" ? "on" : p)); }, PARTY_IN_MS);
-    if (ran) window.setTimeout(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
+    if (good && goal && partyRef.current === "ready") later(() => { if (!finished.current && at.current === moments.indexOf(m) && settled.current) setParty((p) => (p === "ready" ? "on" : p)); }, PARTY_IN_MS);
+    if (ran) later(() => { if (finished.current || at.current !== moments.indexOf(m)) return; settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); }, good ? 1500 : 1900);
   }, [moments, match.id, small, setup.ground, only, onNumber, moveOn]);
 
   /** His celebration is over: on to the cut there and then, before the camera turns back to an empty pitch. */
   const inJoy = useRef(false);
-  /** The big ones: his close-up is built behind the cut before the kick ("held"), and takes the screen a moment after the net. */
-  const [party, setParty] = useState<null | "held" | "ready" | "on">(null);
+  /** The big ones: his close-up is built behind the cut before the kick ("ready"; "gone": it could not be, the match plays its own), and takes the screen a moment after the net. */
+  const [party, setParty] = useState<null | "gone" | "ready" | "on">(null);
   const partyRef = useRef(party); partyRef.current = party;
   leave.current = () => {
-    if (at.current + 1 < moments.length) setParty(null); // (after the last kick he stays on the screen until the story takes it)
+    // (after the last kick he stays on the screen until the story takes it)
     settled.current = false; const more = at.current + 1 < moments.length; moveOn(); if (more) setMount((k) => k + 1); };
 
   /** The same kick, on a fresh match. */
@@ -273,7 +282,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
       choice.current = "again"; setView((v) => ({ ...v, ask: false }));
       // the match hands over the next picture a moment after a miss; if it does not, a fresh one does
       const n = served.current;
-      window.setTimeout(() => { if (served.current === n && choice.current === "again" && !finished.current) startOver(); }, 3500);
+      later(() => { if (served.current === n && choice.current === "again" && !finished.current) startOver(); }, 3500);
     }
   }, [setUp, startOver]);
   const carryOn = useCallback(() => {
@@ -289,11 +298,11 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     skipping.current = true;
     const n = served.current, c = tap.current.canvas, f = lastFrame.current;
     if (c && f?.ball) { const r = c.getBoundingClientRect(), v = f.cam.viewport; letItGo(c, { x: r.left + ((f.ball.x - v.x1) / (v.x2 - v.x1)) * r.width, y: r.top + ((f.ball.y - v.y1) / (v.y2 - v.y1)) * r.height }); }
-    window.setTimeout(() => { if (served.current === n && !finished.current) { skipping.current = false; settled.current = false; setMount((k) => k + 1); } }, 2600);
+    later(() => { if (served.current === n && !finished.current) { skipping.current = false; settled.current = false; setMount((k) => k + 1); } }, 2600);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moments.length, moveOn]);
 
-  const sinceT = useRef(0), stuck = useRef(() => {});
+  const played = useRef({ s: 0, t: 0 }), stuck = useRef(() => {});
   stuck.current = startOver;
 
   // ── the frame: looked at, then dressed ──
@@ -308,8 +317,10 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     if (inJoy.current && !joy && settled.current && !choice.current && f.phase === "result") { inJoy.current = false; leave.current(); }
     else inJoy.current = joy;
     // a kick that is neither being taken nor over for 12 seconds OF THE MATCH (a ball stuck behind the goal; a slow phone is only slow): the same kick again
-    if (f.phase !== was || f.t < sinceT.current) sinceT.current = f.t;
-    if (f.phase !== "aim" && f.phase !== "contact" && !settled.current && viewRef.current.stage === "live" && f.t - sinceT.current > 12) { sinceT.current = f.t; stuck.current(); }
+    // (f.t is the clock on the wall: a frame counts for what the match itself moves on in it, a twentieth of a second at most)
+    const go = played.current, step = Math.max(0, Math.min(0.05, f.t - go.t));
+    go.t = f.t; go.s = f.phase === was ? go.s + step : 0;
+    if (f.phase !== "aim" && f.phase !== "contact" && !settled.current && viewRef.current.stage === "live" && go.s > 12) { go.s = 0; stuck.current(); }
     if (f.phase === was) return;
     setPhase(f.phase);
     if (f.phase === "flight") {
@@ -336,6 +347,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     setPlaceLive({ shot: "match" }); // (the wide look at the ground is the card's: a still of it)
     setMssFlags({ impactFx: true, flightSlow: true, aimHud: true, keeperFx: true, celebCam: !small || setup.ground === "rec", goal: !small, weather: "clear", kickScreen: window.innerHeight > window.innerWidth * 1.2 });
     warm(["crowd-cheer-small", "match-pass", "keeper-save", "kick-hard", "kick-soft", "goal-net", "crowd-groan"]);
+    if (partyWanted()) fetchParty(match.id, moments.map((m) => m.id));
     void Promise.all([loadPictures(), import("three"), import("@/lib/star/storyMode/match/castMen")]).then(async ([, T, c]) => { if (dead) return; await c.putStoryMen(T, match.id, match.number, setup.ground); if (dead) return; if (moments.length) setUp(0); setOpen(true); });
     return () => {
       dead = true;
@@ -401,17 +413,19 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const m = moments[at.current];
     if (partyRef.current || !built || !m || !hasParty(match.id, m.id) || !partyWanted()) return false;
     if (!partyWait.current) partyWait.current = performance.now();
-    return performance.now() - partyWait.current < PARTY_WAIT_MS;
+    if (performance.now() - partyWait.current < ((window as { __smPartyWait?: number }).__smPartyWait ?? PARTY_WAIT_MS)) return true; // (a slow test machine asks for longer)
+    setParty("gone"); // never still building under the aim
+    return false;
   };
   const [tick, setTick] = useState(0);
   const [cardUp, setCardUp] = useState(false); // it has been read, or it was tapped
-  useEffect(() => { if (view.stage !== "card") return; const t = window.setTimeout(() => setCardUp(true), CARD_MS); return () => window.clearTimeout(t); }, [view.stage]);
+  useEffect(() => { if (view.stage !== "card") return; const t = later(() => setCardUp(true), CARD_MS); return t; }, [view.stage]);
   useEffect(() => { if (view.stage === "card" && cardUp && open && built) { if (partyLate()) { const t = window.setTimeout(() => setTick((n) => n + 1), 80); return () => window.clearTimeout(t); } setView((v) => ({ ...v, stage: "live" })); } }, [view.stage, cardUp, open, built, tick]);
   const [cutUp, setCutUp] = useState(false);
   useEffect(() => {
     if (view.stage !== "cut") { setCutUp(false); return; }
-    const t = window.setTimeout(() => setCutUp(true), newPerson ? WHO_MS : view.said ? CUT_SAID_MS : CUT_MS);
-    return () => window.clearTimeout(t);
+    const t = later(() => setCutUp(true), newPerson ? WHO_MS : view.said ? CUT_SAID_MS : CUT_MS);
+    return t;
   }, [view.stage, view.i, view.said, newPerson]);
   // the cut lifts when its time is up, the 3D is there, and the match has the next picture on
   useEffect(() => {
@@ -422,13 +436,13 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   // the last kick has been taken and the match never asks again: the story still goes on
   useEffect(() => {
     if (view.stage !== "after" || view.ask) return;
-    const t = window.setTimeout(() => { if (viewRef.current === view && settled.current && partyRef.current !== "on") { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
-    return () => window.clearTimeout(t);
+    const t = later(() => { if (viewRef.current === view && settled.current && partyRef.current !== "on") { settled.current = false; choice.current = null; if (at.current + 1 < moments.length) { moveOn(); setMount((k) => k + 1); } else moveOn(); } }, 11000);
+    return t;
   }, [view, moments.length, moveOn]);
   // nobody answers: the story carries on
-  useEffect(() => { if (!view.ask) return; const t = window.setTimeout(carryOn, 20000); return () => window.clearTimeout(t); }, [view.ask, carryOn]);
+  useEffect(() => { if (!view.ask) return; const t = later(carryOn, 20000); return t; }, [view.ask, carryOn]);
   // the question waits a beat, so nobody answers it by accident
-  useEffect(() => { if (!view.ask) { setAsked(false); return; } const t = window.setTimeout(() => setAsked(true), 550); return () => window.clearTimeout(t); }, [view.ask]);
+  useEffect(() => { if (!view.ask) { setAsked(false); return; } const t = later(() => setAsked(true), 550); return t; }, [view.ask]);
 
   if (!q) return <div className="sm" data-story-match-root />;
 
@@ -448,8 +462,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
           </Match3DLayer>
         ) : null}
       </div>
-      {built && hasParty(match.id, q.id) && partyWanted() ? <Party key={`${match.id}.${q.id}`} matchId={match.id} momentId={q.id} as={whoIs(q.as)} yours={match.number} play={party === "on"} onReady={() => setParty("ready")} onDone={() => leave.current()} /> : null}
-      <div className="sm-top"><ScoreBoard us={setup.us} them={setup.them} score={view.score} minute={q.minute} board={setup.board} marks={marks} name={quiet ? "" : you ? `${man.last} ${you}` : man.first} /></div>
+      {built && hasParty(match.id, q.id) && party !== "gone" && partyWanted() ? <Party key={`${match.id}.${q.id}`} matchId={match.id} momentId={q.id} as={whoIs(q.as)} yours={match.number} play={party === "on"} onReady={() => setParty((p) => p ?? "ready")} onFail={() => setParty("gone")} onDone={() => leave.current()} /> : null}
+      <div className="sm-top"><ScoreBoard us={onBar(setup.us)} them={onBar(setup.them)} score={view.score} minute={q.minute} board={setup.board} marks={marks} name={quiet ? "" : you ? `${man.last} ${you}` : man.first} /></div>
       <div className="sm-foot" data-show={live && aim && !pulling} data-won={view.won}>
         {live && (q.kind === "left" || q.kind === "right" || q.kind === "penalty") ? <Boots foot={side} /> : null}
         {live && either ? <Boots foot={side} onPick={pick} /> : null}

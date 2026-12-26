@@ -178,7 +178,7 @@ export function womanFace(f: FaceId, age: number): FaceId {
   const L = FACE_LIMITS, S = L.shape;
   const young = age < 16;
   return {
-    ...f,
+    ...f, soft: 1,
     beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, beardLen: 0, beardStrap: 0, beardSoul: 0,
     eyeUp: clamp(f.eyeUp * 1.22, L.eyeUp), eyeW: clamp(f.eyeW * 1.05, L.eyeW), irisR: clamp(f.irisR * 1.04, L.irisR),
     lash: clamp(f.lash * 1.4 + 0.3, [0.4, 1.6]), lashFlick: young ? 0.45 : 1,

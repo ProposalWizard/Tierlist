@@ -34,6 +34,9 @@ export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h3", "h6", "m1", "m2", 
 /** Of those, the close haircuts that end above the ear: any hair their picture has in front of it is that beard's sideburn. */
 const TOON_HIGH_FADE: readonly ToonHead[] = ["h3", "h7", "h8", "h9", "m2", "m3"];
 
+/** How far out the bare forehead is (metres, the file's own rest shape) on a head whose modelled fringe hangs in front of it. */
+const FOREHEAD_Z: Partial<Record<ToonHead, number>> = { h5: 0.162 };
+
 const LIP_SCALE = 1.45;
 
 /** Fine detail by the game's quality: a computer or a close-up, a phone, the weakest phones. */
@@ -78,7 +81,7 @@ export function setToonHair(T: Three, p: Person3D, f: Pick<FaceId, "hairWeeks" |
 /** Lightness (L*, 0 black … 100 white) of a linear colour, and how far hair and brows must stand from the skin they lie on. */
 const lightOf = (r: number, g: number, b: number) => { const y = 0.2126 * r + 0.7152 * g + 0.0722 * b; return y > 0.008856 ? 116 * Math.cbrt(y) - 16 : 903.3 * y; };
 const yOf = (L: number) => (L > 8 ? ((L + 16) / 116) ** 3 : L / 903.3);
-export const HAIR_GAP = 24, BROW_GAP = 36;
+export const HAIR_GAP = 24, BROW_GAP = 44;
 /**
  * HAIR IS NOT SKIN (25 Dec 2026; Harry: "not enough separation between faces and clothes and hair and stubble and beards").
  * A fair man's hair and a silver beard were painted almost as light as the face behind them. A colour too close to the skin
@@ -124,6 +127,8 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
     const shape: FaceShape = { ...f.shape };
     // (your own face is drawn for the very head you chose: nothing is taken off it)
     if (lean && !opts.exact) for (const [key, v] of Object.entries(lean) as [keyof FaceShape, number][]) shape[key] = (shape[key] ?? 0) + v * (1 - keep);
+    // (a flat, wide top is a haircut's; on a bald head it was a lid)
+    if ((u.uHairCut?.value.x ?? 0) >= 0.85) { shape.skullH = Math.max(shape.skullH ?? 0, -0.03); shape.skullW = Math.min(shape.skullW ?? 0, 0.06); shape.crown = Math.max(shape.crown ?? 0, 0); shape.topIn = Math.max(shape.topIn ?? 0, 0); }
     // (a suit head's collar stands high round the file's own neck: a thicker one came through it, a thinner one left a gap)
     if (/^m/.test(p.toonHead)) shape.neckW = 0;
     // (the suit heads' mouths sit right under the nose: a long nose came down on the lip)
@@ -149,6 +154,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiLm1.value.set(cx, eyeDX, eyeY, lm.browY);
   u.uFiLm2.value.set(lm.nose[1], lm.nose[2], lm.mouth[1], lm.chinY);
   u.uFiLm3.value.set(mouthW, p.meta.joints.Head?.[2] ?? 0.045, TOON_HIGH_FADE.includes(p.toonHead) ? 2 : TOON_PAINTED_BEARD.includes(p.toonHead) ? 1 : 0, opts.detail ?? 1);
+  if (u.uFiFringe) (u.uFiFringe as { value: unknown }).value = FOREHEAD_Z[p.toonHead] ?? 0;
   u.uFiEye.value.set(f.eyeW * es, eyeUp, eyeLow, f.eyeTilt);
   u.uFiEye2.value.set(f.eyeGap, f.eyeDy, irisR, f.crease);
   u.uFiEye3.value.set(f.hood, f.socket, f.lash, f.underEye);
@@ -159,6 +165,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiMouth.value.set(mouthW, f.lipUp * LIP_SCALE, f.lipLow * LIP_SCALE, f.lipTone);
   // (below nought: how young he still is, for softer shades)
   u.uFiMarks.value.set(f.freckles, f.age > 0.005 ? f.age : -(f.ageLook?.young ?? 0), f.blush, f.mole);
+  if (u.uFiSoft) (u.uFiSoft as { value: unknown }).value = f.soft ?? 0;
   if (u.uFiGrey) (u.uFiGrey as { value: unknown }).value = f.temple ?? 0;
   u.uFiMole.value.set(f.moleX, f.moleY, f.mouthDy - (f.beardStyle === "none" || f.beardStyle === "stubble" ? MOUTH_DROP[p.toonHead] ?? 0 : 0), f.browDensity);
   u.uFiIris.value = new T.Color(f.iris);

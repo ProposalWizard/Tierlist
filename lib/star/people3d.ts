@@ -614,6 +614,8 @@ export interface MakePersonOptions {
   /** Style A: who this is (a stable id seeds his body), or `you` for your player (your chosen body). */
   who?: string;
   you?: boolean;
+  /** He sits smartly in the everyday seated clip too, knees over his feet (at a desk; three3d/standing.ts). */
+  smartSeat?: boolean;
   /** Style A: this build exactly (spare bodies built before anyone is known). */
   toonBody?: ToonBody;
   /** Style A: this head exactly. */
@@ -813,7 +815,7 @@ export function makePerson3d(
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of anims.animations) {
     // Style A: the standing idles with relaxed arms (his own copy, baked once per body)
-    const stand = toonHead ? (cl: THREE.AnimationClip) => { standClip(T, inner, bones, rest, cl, k, strideKey(meta, toonHead, prop?.id), stance); } : undefined;
+    const stand = toonHead ? (cl: THREE.AnimationClip) => { standClip(T, inner, bones, rest, cl, SEATED_CLIPS.has(cl.name) ? kSit : k, strideKey(meta, toonHead, prop?.id), stance, opts.smartSeat); } : undefined;
     const c = toonHead && IDLE_POSTURE_CLIPS.has(clip.name) ? toonIdleClip(T, `${prop && prop.id !== "a" ? `${toonHead}:${prop.id}` : toonHead}|${stance}${standingOn() ? "" : "-0"}`, inner, bones, clip, hand, stand) : clip.clone();
     if (stand && !IDLE_POSTURE_CLIPS.has(clip.name)) stand(c);
     const kc = SEATED_CLIPS.has(clip.name) ? kSit : k;

@@ -1280,6 +1280,9 @@ export const ADMIN_GUIDES = {
         ["You told the referee / You kept quiet", "What you did in the story before the last match of the final. It changes that match's score only (2-2 or 1-1 as it opens)."],
         ["Play it again", "The last match once more. The line above it says how each kick went, as the story will hear it."],
       ] },
+      { group: "In the address", items: [
+        ["&career=1", "After a kick's address: the same chance as a career match draws it. Add &matchbody=new or &matchbody=old to see the men each way."],
+      ] },
       { group: "In a match", items: [
         ["Drag back from the ball, let go", "Aim and power, as in the game. A bad foot swings the arrow about: let go as it comes past where you want it."],
         ["Tap the ball", "Where you strike it. Under it lifts it; a bad foot gets further under than you meant."],

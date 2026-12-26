@@ -110,6 +110,9 @@ const side = (s: Show, away: number, high: number, look: number, lens: number): 
   return spot([x + away, high, z - 0.25], [x, look, z], lens);
 };
 
+/** The way one has to turn to face the other. */
+const yawTo = (s: Show, a: string, b: string): number => { const p = s.rootOf(a).pos, q = s.rootOf(b).pos; return (Math.atan2(q[0] - p[0], q[2] - p[2]) * 180) / Math.PI; };
+
 /** The garages at ten to midnight: the lad, the chalk goal, and up the lane the window over the road. */
 const GARAGES: CamSpot = { pos: [-5.8, 1.6, -18.6], look: [-4.85, 0.65, -9.6], lens: 30 };
 /** That window, from the mouth of the lane; and closer. */
@@ -268,8 +271,38 @@ const NOTES: Record<string, SceneNotes> = {
       "That left foot": (s) => { s.feel("you", "worried", 0.7, 5); s.look("you", up(s.rootOf("you").pos, 0.3)); },
       "He's still going under": (s) => { s.look("you", "mum"); s.feel("you", "worried", 0.6, 3); },
       "Who was that?": (s) => { s.thing("handset", null); s.look("you", "mum"); s.look("mum", "you"); },
+      "\"Have they\"? Is that it?": (s) => { s.face("mum", yawTo(s, "mum", "dad") + 30); s.look("mum", "dad"); s.cut({ on: "one", who: "mum", size: "over", other: null }); },
       "He's looking for his keys": (s) => { s.look("dad", up(s.rootOf("dad").pos, 0.8)); s.cut({ on: "one", who: "dad", size: "over", other: null }); s.after(1.8, () => s.look("dad", null)); },
       "He goes out to start": (s) => { s.look("you", "mum"); s.look("mum", "you"); s.cut({ on: "two", who: ["you", "mum"] }); },
+    },
+  },
+  /** The sheet on the door: he congratulates you, and he means the bench. Then the room is empty. */
+  sheet: { on: {
+    "Congratulations.": (s) => { s.look("ellis", "you"); s.face("ellis", yawTo(s, "ellis", "you")); s.look("you", "ellis"); s.cut({ on: "one", who: "ellis", size: "over", other: null }); },
+    "They've gone.": (s) => { s.off("garrity"); s.off("ellis"); s.look("you", null); s.wide(); },
+  } },
+  cass: { on: { "That's my bus.": (s) => { s.look("cass", "you"); s.cut({ on: "one", who: "cass", size: "single", other: "you" }); } } },
+  // ── the goalmouth in March: two cars came for Marv, and he asks the one person he shouldn't have to ──
+  twocars: {
+    // Ray Tull waits by the clean car; the old boy walks out to the goal on his own
+    start: { tull: { at: [-17.4, 0, -8.6], yaw: 150 }, len: { at: [-13.0, 0, -11.2], yaw: 205 }, marv: { at: [-15.0, 0, -15.35], yaw: 70 }, you: { at: [-15.2, 0, -16.85], yaw: 40 } },
+    wide: { tall: { pos: [-8.2, 1.5, -20.6], look: [-15.4, 0.95, -13.8], lens: 30 }, wide: { pos: [-7.6, 1.5, -20.2], look: [-15.6, 1.0, -13.0], lens: 32 } },
+    do: {
+      "move len near": (s) => { s.go("len", [-13.3, 0, -14.6], { yaw: 246, speed: 1.0 }); s.look("marv", "len"); s.look("you", "len"); s.look("tull", "marv"); },
+      "exit len": (s) => { s.go("len", [-16.9, 0, -5.2], { speed: 1.0 }); },
+      "exit tull": (s) => { s.go("tull", [-17.7, 0, -8.9], { speed: 1.2 }); },
+      // the two of them, and behind them the two cars, waiting
+      "cam two you marv": (s) => { s.face("marv", 178); s.face("you", 8); s.look("marv", "you"); s.look("you", "marv"); s.cut({ on: "two", who: ["marv", "you"] }); s.stay(); },
+    },
+    on: {
+      "Marvin.": (s) => { s.look("len", "marv"); s.cut({ on: "two", who: ["len", "marv"] }); },
+      "All right.": (s) => { s.look("marv", "len"); s.cut({ on: "one", who: "marv", size: "over", other: "len" }); },
+      "I came back, you know": (s) => { s.look("len", "marv"); s.cut({ on: "one", who: "len", size: "over", other: "marv" }); },
+      "I was waiting for the phone": (s) => { s.feel("marv", "sad", 0.5, 4); s.cut({ on: "one", who: "marv", size: "single", other: "len" }); s.after(1.4, () => s.look("marv", s.rootOf("len").pos)); },
+      "I had the wrong number": (s) => { s.look("len", "marv"); s.feel("len", "sad", 0.5, 4); s.cut({ on: "one", who: "len", size: "single", other: "marv" }); },
+      "He pours one out": (s) => { s.look("marv", "len"); s.cut({ on: "two", who: ["marv", "len"] }); },
+      "There's one place. I'll": (s) => { s.look("len", "marv"); s.cut({ on: "one", who: "len", size: "single", other: "marv" }); },
+      "Ray Tull": (s) => { s.put("tull", [-14.0, 0, -13.3], 207); s.look("tull", "marv"); s.look("marv", "tull"); s.look("len", "tull"); s.face("marv", 32); s.cut({ on: "one", who: "tull", size: "over", other: "marv" }); },
     },
   },
   // ── the garages, three nights ──

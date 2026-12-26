@@ -39,7 +39,7 @@ export interface GarmentSpec {
   /** legs as a smooth tube: fills the hollow under any bump the body has (the old shorts modelled into its thighs) */
   tube?: boolean;
   /** a tie down the front of this garment (drawn in the material's second trim colour) */
-  tie?: { top: number; bottom: number; w: number };
+  tie?: { top: number; bottom: number; w: number; under?: number };
   /**
    * INNER THIGHS (Harry: "legs like squeezing past each other"): below `belowY`, the side of each leg that faces the
    * other sits only (1 - k) of `offset` off the skin. Two shorts legs 1.4 cm off the skin each went up to 1.6 cm into
@@ -245,6 +245,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     // bones, so it bends with the arm, unlike a rigid tube that poked through a bent elbow)
     if (gm.armSmooth) o.relax(gm.armSmooth, 0.6, 4, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     if (gm.taper) {
+      const boneOf = (part: string) => Math.max(0, Object.values(rig.part).indexOf(part));
       for (const A of [armL, armR]) {
         const sg = Math.sign(A[0][0]) || 1, rec: { i: number; s: number; c: number[]; d: number[]; r: number; w: number }[] = [], at: [number[], number[]] = [[], []];
         for (let i = 0; i < o.n; i++) {
@@ -253,15 +254,27 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
           rp.set(o.pos[i * 3], o.pos[i * 3 + 1], o.pos[i * 3 + 2]);
           const s = along(rp, A[0], A[1], A[2]), k = s <= 1 ? 0 : 1, t = s - k, c = [0, 1, 2].map((q) => A[k][q] + (A[k + 1][q] - A[k][q]) * t), d = [rp.x - c[0], rp.y - c[1], rp.z - c[2]], rr = Math.hypot(d[0], d[1], d[2]);
           if (rr < 1e-4) continue;
-          if (s > 0.42 && s < 0.62) at[0].push(rr); if (s > 1.6 && s < 1.9) at[1].push(rr);
-          rec.push({ i, s, c, d, r: rr, w: ss(0.28, 0.6, s) });
+          if (s > 0.95 && s < 1.2) at[0].push(rr); if (s > 1.6 && s < 1.9) at[1].push(rr);
+          rec.push({ i, s, c, d, r: rr, w: ss(0.16, 0.42, s) });
         }
-        const med = (v: number[]) => { v.sort((x, y) => x - y); return v[Math.floor(v.length / 2)] ?? 0; }, top = med(at[0]), end = med(at[1]) * 1.08;
-        if (top > 0 && end > 0) for (const q of rec) { const want = top + (end - top) * Math.max(0, Math.min(1, (q.s - 0.5) / 1.3)), R = q.r + (want * 0.86 + 0.14 * Math.min(q.r, want * 1.15) - q.r) * q.w; for (let k = 0; k < 3; k++) o.pos[q.i * 3 + k] = q.c[k] + (q.d[k] / q.r) * R; }
+        const med = (v: number[]) => { v.sort((x, y) => x - y); return v[Math.floor(v.length / 2)] ?? 0; }, end = med(at[1]) * 1.08, top = Math.max(end * 1.12, Math.min(end * 1.22, med(at[0]) * 1.1));
+        // (it bends at the elbow over a hand's width, not in a step)
+        for (const q of rec) if (q.s > 0.5 && q.s < 1.5) {
+          let iu = -1, jf = -1, sum = 0;
+          for (let k = 0; k < 4; k++) { const pt = rig.part[o.si[q.i * 4 + k]] ?? "", w = o.sw[q.i * 4 + k]; if (!w) continue; if (/^arm[LR]:u/.test(pt)) { iu = k; sum += w; } else if (/^arm[LR]:f/.test(pt)) { jf = k; sum += w; } }
+          if (iu < 0 && jf < 0) continue;
+          const f = ss(0.78, 1.22, q.s), side = rig.part[o.si[q.i * 4 + (iu >= 0 ? iu : jf)]].slice(0, 4), spare = [0, 1, 2, 3].find((k) => !o.sw[q.i * 4 + k]);
+          if (iu < 0 && f < 1 && spare !== undefined) { iu = spare; o.si[q.i * 4 + iu] = boneOf(`${side}:u`); } else if (jf < 0 && f > 0 && spare !== undefined) { jf = spare; o.si[q.i * 4 + jf] = boneOf(`${side}:f`); }
+          if (iu < 0 || jf < 0) continue;
+          o.sw[q.i * 4 + iu] = sum * (1 - f); o.sw[q.i * 4 + jf] = sum * f;
+        }
+        if (top > 0 && end > 0) for (const q of rec) { const want = top + (end - top) * Math.max(0, Math.min(1, (q.s - 0.5) / 1.3)), R = q.r + (want * 0.95 + 0.05 * Math.min(q.r, want * 1.15) - q.r) * q.w; for (let k = 0; k < 3; k++) o.pos[q.i * 3 + k] = q.c[k] + (q.d[k] / q.r) * R; }
       }
       o.faceNormals(); o.relax(6, 0.5, 8, (i) => { let a = 0; for (let q = 0; q < 4; q++) if ((rig.part[o.si[i * 4 + q]] ?? "").startsWith("arm")) a += o.sw[i * 4 + q]; return a > 0.5; });
     }
     if (gm.shape) shapeGarment(o, gm.shape, { rig, legL, legR, armL, armR, stats: bodyStats ??= bodyProfile() });
+    // (between the legs the two tubes met in a crumple: a dark smudge at the top of the trousers)
+    if (gm.shape?.legs) { const cy = L("LeftUpLeg")[1] - 0.05; o.faceNormals(); o.relax(14, 0.55, 10, (i) => Math.abs(o.pos[i * 3]) < 0.075 && Math.abs(o.pos[i * 3 + 1] - cy) < 0.1); }
     if (gm.tube) {
       // per leg, per slice along the leg: the radius from the leg's own axis; each slice is raised to a smoothed
       // envelope of its neighbours' radii (never lowered), so a step in the body becomes a gentle taper
@@ -284,7 +297,8 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
         for (let b = 0; b < BINS; b++) { const rs = rec.filter((q) => q.b === b).map((q) => q.r).sort((x, y) => x - y); env[b] = rs.length ? rs[Math.floor(rs.length * 0.75)] : 0; }
         const sm = new Float64Array(BINS);
         for (let b = 0; b < BINS; b++) { let m = 0, w = 0; for (let k = -4; k <= 4; k++) { const v = env[b + k]; if (v) { m += v; w++; } } sm[b] = w ? m / w : 0; }
-        for (const q of rec) { const r2 = Math.max(q.r, Math.min(sm[q.b], q.r + 0.018)); o.pos[q.i * 3] += q.d[0] * (r2 - q.r); o.pos[q.i * 3 + 2] += q.d[2] * (r2 - q.r); }
+        // (with innerLegs: never on the side that faces the other leg, where filling put the two shorts legs into each other)
+        for (const q of rec) { const free = gm.innerLegs ? Math.max(0, Math.min(1, 0.5 + q.d[0] * sg * 2)) : 1, r2 = Math.max(q.r, Math.min(sm[q.b], q.r + 0.018 * free)); o.pos[q.i * 3] += q.d[0] * (r2 - q.r); o.pos[q.i * 3 + 2] += q.d[2] * (r2 - q.r); }
       }
     }
     o.shell(gm.offset, gm.lip, gm.collar ? { ...gm.collar, neck: rig.j("neck") } : undefined, gm.innerLegs);
@@ -754,7 +768,7 @@ class Out {
     });
   }
   /** A tie down the centre front, laid on this garment's outer surface (skinned like the surface under it). */
-  addTie(t: { top: number; bottom: number; w: number }) {
+  addTie(t: { top: number; bottom: number; w: number; /** where the coat closes over it: from here down it goes in behind (it came through the coat in torn scraps) */ under?: number }) {
     const rows: number[][] = [], zs: number[] = [];
     const steps = Math.max(6, Math.round((t.top - t.bottom) / 0.012));
     for (let k = 0; k <= steps; k++) {
@@ -771,7 +785,7 @@ class Out {
     // (it hangs in one line: laid on the nearest point of a lumpy shirt it zigzagged seen from the side)
     let Z = zs; for (let it = 0; it < 12; it++) Z = Z.map((v, k) => (k && k + 1 < Z.length ? v * 0.5 + (Z[k - 1] + Z[k + 1]) * 0.25 : v));
     const up = Math.max(0, ...zs.map((v, k) => v - Z[k])) * 0.6;
-    rows.forEach((rw, k) => rw.forEach((d) => { this.pos[d * 3 + 2] = Z[k] + up; }));
+    rows.forEach((rw, k) => rw.forEach((d) => { this.pos[d * 3 + 2] = Z[k] + up - (t.under === undefined ? 0 : 0.016 * (1 - ss(t.under + 0.002, t.under + 0.022, this.pos[d * 3 + 1]))); }));
     // the knot goes up between the collar's points (it hung under them with a slip of shirt in the notch)
     if (rows.length > 2) {
       const top = rows[0].map((d, k) => { const e = this.dup(d); this.pos[e * 3] = (k ? 1 : -1) * t.w * 0.72; this.pos[e * 3 + 1] = this.pos[d * 3 + 1] + 0.017; this.pos[e * 3 + 2] = this.pos[d * 3 + 2] - 0.003; this.nor[e * 3] = 0; this.nor[e * 3 + 1] = 0.3; this.nor[e * 3 + 2] = 0.95; this.band[e * 4] = -1; this.band[e * 4 + 3] = 0.5; this.lip[e] = 0; return e; });

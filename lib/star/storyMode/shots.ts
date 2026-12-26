@@ -217,7 +217,11 @@ export class StoryCamera {
   }
   private faceYaw(id: string): number | null {
     const at = this.gaze(id), me = this.heads.get(id), it = typeof at === "string" ? this.heads.get(at) : at, b = at ? this.bodyYaw(id) : null;
-    if (it && me && b !== null) return b + Math.max(-1.1, Math.min(1.1, wrap(yawOf(me, it) - b)));
+    if (it && me && b !== null) {
+      const by = wrap(yawOf(me, it) - b);
+      // (nearly behind him: his head may go round either way, so he is filmed from where his chest points)
+      return Math.abs(by) > 2.3 ? b : b + Math.max(-1.1, Math.min(1.1, by));
+    }
     if (this.ahead.has(id)) return null;
     const h = this.place ? headAt(this.place, id) : null;
     return h ? Math.atan2(h.face[0], h.face[2]) : null;
@@ -299,7 +303,11 @@ export class StoryCamera {
     return h && f !== null ? Math.abs(wrap(f - yawOf(h, from))) : 0;
   }
   /** Nobody talks with the back of his head: what a camera behind his ear costs. */
-  private back(id: string, from: Vec3): number { return Math.max(0, this.turned(id, from) - 1.35) * 9; }
+  private back(id: string, from: Vec3): number {
+    // (his head comes round a moment after his eyes: the camera must be right for his chest as well)
+    const h = this.heads.get(id), b = this.bodyYaw(id), chest = h && b !== null ? Math.abs(wrap(b - yawOf(h, from))) : 0;
+    return Math.max(0, this.turned(id, from) - 1.35) * 9 + Math.max(0, chest - 1.6) * 5;
+  }
   /** May a camera stand here: in the place, in nobody's ear, and does it see these heads past everybody else's? */
   private cost(p: CamPose, see: Vec3[], whose: string[]): number {
     if (!this.inside(p.pos)) return 100;

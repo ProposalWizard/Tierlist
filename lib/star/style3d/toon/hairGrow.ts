@@ -36,8 +36,12 @@ const lump = (a: number, y: number) => 0.5 + 0.25 * Math.sin(a * 9 + y * 60) + 0
 function move(out: number[], x: number, y: number, z: number, nx: number, ny: number, nz: number, L: number, coily: number, h: number, headZ: number, floor: number) {
   const a = Math.atan2(x, z - headZ), k = lump(a, y), side = 1 - smooth(0.3, 0.85, ny);
   // coily: straight out, evenly. The rest: out a little, and down by its own weight, in locks
-  const push = L * (coily * (0.96 + 0.12 * k) + (1 - coily) * (0.42 + 0.42 * k) * (1 - 0.25 * side));
-  const down = L * (1 - coily) * side * (0.75 + 0.75 * k);
+  // (long enough, it parts into locks with their own ends: some hang far, some short; and it lies out over the ears)
+  const long = smooth(0.014, 0.034, L), lock = Math.pow(Math.abs(Math.sin(a * 6.5 + 0.9 * Math.sin(a * 2.6 + 1) + y * 14)), 0.8), ear = Math.exp(-(((Math.abs(a) - 1.45) / 0.45) ** 2)) * side * long;
+  // (coily hair grows in clumps, a rough outline all round)
+  const clump = Math.sin(x * 210 + y * 95) * Math.sin(y * 230 - z * 120 + 1.3) * Math.sin(z * 205 + x * 90 + 0.7);
+  const push = L * (coily * (0.96 + 0.12 * k + 0.62 * clump * smooth(0.006, 0.02, L)) + (1 - coily) * (0.42 + 0.42 * k) * (1 - 0.25 * side + 0.5 * ear));
+  const down = L * (1 - coily) * side * ((0.75 + 0.75 * k) * (1 - long) + long * (0.55 + 1.75 * lock));
   out[0] = x + nx * push * h; out[1] = y + (ny * push - down) * h; out[2] = z + nz * push * h;
   // (at the nape it lies on the neck: a little longer, never a flap standing off it)
   const nape = 1 - smooth(floor - 0.075, floor - 0.02, y);

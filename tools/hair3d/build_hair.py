@@ -646,18 +646,41 @@ def s_braids(H, M, rnd):
 
 
 def s_curly_top(H, M, rnd):
+    """Tight curls (25 Dec 2026; was 58 separate balls: "a pile of orange berries stuck on a bald head"). ONE soft mass
+    whose surface is clumps with a finer curl on them, thin at the sides so it runs into the fade; its edge goes in and
+    out, and small loose curls break the outline and the hairline. The single curls are drawn by hair.ts (thCurl)."""
     S = H.S
-    fade = lambda az: max(H.hl(az) - RAD(1), RAD(27)) if abs(az) > RAD(38) else H.hl(az) - RAD(2)
-    cap(M, fade, lambda az, el, f, loc: (0.011 + 0.004 * cell(loc, 44)) * S, naz=32, rings=(0, 0.08, 0.3, 0.55, 0.8), shade=lambda az, el, f, p: 0.7 + 0.12 * cell(p, 44))
-    for az, el in even_roots(H, 58, lambda a: fade(a) + RAD(2), rnd, jitter=1.0):
+    q = lambda az, k, o: noise.noise(Vector((math.sin(az) * k, math.cos(az) * k, o)))
+
+    def fade(az):
+        side = lerp(H.hl(az) - RAD(1), RAD(20), smooth(RAD(34), RAD(58), abs(az)))
+        return max(side, H.hl(az) - RAD(2)) + RAD(2.6) * q(az, 5.0, 0.3) + RAD(1.6) * q(az, 13.0, 1.7)
+
+    def h(p):   # -0.1 … 1: clumps about 3 cm across, a curl about 1 cm on them
+        w = Vector((noise.noise(p * 30), noise.noise(p * 30 + Vector((9, 0, 0))), noise.noise(p * 30 + Vector((0, 9, 0))))) * 0.006
+        return 0.52 * cell(p + w, 30) + 0.36 * cell(p + w * 0.6 + Vector((0.3, 0.1, 0.2)), 66) + 0.25 * noise.noise(p * 24)
+
+    def thick(az, el, f, loc):
+        front = smooth(RAD(75), RAD(15), abs(az))
+        body = lerp(0.004, 0.017 + 0.007 * front, smooth(0.0, 0.42, f))            # thin where the fade starts
+        body = lerp(body, 0.012 + 0.012 * smooth(0.0, 0.16, f), front)              # and full straight away over the forehead
+        return (body + 0.019 * h(loc) * smooth(0.0, 0.2, f)) * S
+
+    cap(M, fade, thick, naz=68, rings=(0, 0.035, 0.08, 0.135, 0.2, 0.27, 0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 0.96), blend=0.35,
+        shade=lambda az, el, f, p: 0.66 + 0.42 * max(0.0, h(p)), wall=0.8)
+    # loose curls: a short hook of hair each, half of them along the forehead's edge
+    edge = [(RAD(-52 + 104 * (k + 0.5) / 15 + rnd.uniform(-3, 3)), None) for k in range(15)]
+    for az, el in edge + even_roots(H, 26, lambda a: fade(a) + RAD(9), rnd, jitter=1.0):
+        low = el is None
+        el = fade(az) + RAD(rnd.uniform(2.5, 6)) if low else el
         loc, nor, fi = H.ray(az, el)
-        front = smooth(RAD(80), RAD(20), abs(az))
-        # (smaller and flatter towards the edge, so the curls thin out into the fade instead of ending in a step)
-        low = smooth(RAD(24), RAD(2), el - fade(az))
-        r = rnd.uniform(0.016, 0.026) * S * lerp(0.92, 1.12, front) * lerp(1.0, 0.72, low)
-        c = loc + nor * (0.009 * S + r * 0.22) + Vector((0, 0, 0.008 * S * front))
-        rot = Matrix.Rotation(rnd.uniform(0, 6.28), 3, nor) @ Matrix.Rotation(rnd.uniform(-0.4, 0.4), 3, "X")
-        blob(M, c, (r * rnd.uniform(0.95, 1.25), r * rnd.uniform(0.7, 0.9), r * rnd.uniform(0.9, 1.1)), sub=1, bump=0.3, freq=60, shade=(0.7, 1.0), rot=rot, swirl=0.13, w=H.weights(loc))
+        side = nor.cross(Vector((0, 1, 0))).normalized() * rnd.choice((-1, 1))
+        down = (Vector((0, -1, 0)) - nor * -nor.y).normalized() if low else (side.cross(nor)).normalized() * rnd.choice((-1, 1))
+        R = rnd.uniform(0.0055, 0.0085) * S; o = loc + nor * ((0.012 if low else 0.021) * S)
+        path = [o + (nor * math.sin(a) * 0.9 + down * (1 - math.cos(a)) * 1.05) * R + side * (R * 0.32 * a) for a in (0.2, 1.0, 1.9, 2.8, 3.7)]
+        n0 = len(M.AL)
+        tube(M, [H.push_out(p, 0.002) for p in path], [k * S for k in (0.0048, 0.0052, 0.0046, 0.0036, 0.0022)], sides=5, shade=(0.8, 1.04), w=H.weights(loc))
+        M.AL[n0:] = [1.0] * (len(M.AL) - n0)      # (no roots of its own: hair.ts thins roots out into the skin)
 
 
 def comb(p, n=20.0):
@@ -787,6 +810,7 @@ def s_mullet(H, M, rnd):
 
 def s_thinning(H, M, rnd):
     S = H.S
+    RG = (0, 0.08, 0.3, 0.55, 0.8, 0.93, 1.0)
     a0, a1 = RAD(80), RAD(280)
 
     def az_n(az):   # 50..310 → the same angle in -180..180
@@ -798,9 +822,14 @@ def s_thinning(H, M, rnd):
     def hi(az):
         a = abs(az_n(az))
         top = lerp(RAD(26), RAD(44), smooth(RAD(80), RAD(165), a))
-        return max(lo(az) + RAD(5), lerp(lo(az) + RAD(5), top, smooth(RAD(62), RAD(125), a)))
-    cap(M, lo, lambda az, el, f, loc: (0.0046 + 0.001 * noise.noise(loc * 80)) * S, naz=60, rings=(0, 0.08, 0.3, 0.55, 0.8, 0.93, 1.0), hi=hi, az0=a0, az1=a1,
+        return max(lo(az) + RAD(5), lerp(lo(az) + RAD(5), top, smooth(RAD(62), RAD(125), a)) + RAD(3) * noise.noise(Vector((math.sin(az) * 4, math.cos(az) * 4, 2.2))))
+    cap(M, lo, lambda az, el, f, loc: (0.0046 + 0.001 * noise.noise(loc * 80)) * S, naz=60, rings=RG, hi=hi, az0=a0, az1=a1,
         blend=0.6, shade=lambda az, el, f, p: 0.86 + 0.12 * comb(p, 26), wall=0.75)
+    # how far in from ANY edge (0 at the edge … 1): hair.ts thins the whole edge out into the skin, the front most of all
+    n = 60
+    for i in range(n + 1):
+        for j, f in enumerate(RG):
+            M.AL[i * len(RG) + j] = min(1.0, f / 0.5, (1 - f) / 0.6, min(i, n - i) / 13)
 
 
 def s_receding(H, M, rnd):
