@@ -1,8 +1,7 @@
 import type { SeasonWinners } from "./careerFlow";
 import type { CareerState } from "./types";
-import { poolFor } from "./euro";
-import { seasonQualifiers } from "./competitions";
-import { ruleBookFor } from "./ruleBook";
+import { tieWinner, type CupState } from "./cups";
+import { anyClubRating, worldOf } from "./world";
 import { calendarMonthOf, divisionOf } from "./calendar";
 import { getTuning } from "./tuningStore";
 import { MONEY_SIGN } from "./money";
@@ -42,7 +41,7 @@ import { MONEY_SIGN } from "./money";
  */
 export function canPlaceCompetitionBet(career: CareerState): boolean {
   const month = calendarMonthOf(career.player.startYear, career.season, career.week, divisionOf(career));
-  return month < 7; // before August
+  return month === 7 || month === 8; // August and September (0 = January); it was `< 7`, open January to May instead
 }
 
 export type BetCompetition = "league" | "faCup" | "leagueCup" | "championsLeague" | "europaLeague";
@@ -96,6 +95,10 @@ const MIN_ODDS = 1.15;
  * needs, so a weaker side's genuine chance of lifting a domestic cup is much
  * better than its chance of winning the league — the odds now say so instead
  * of pricing all three competitions off the identical curve.
+ *
+ * 25 Dec 2026: set from who really won 218 played-out seasons
+ * (scripts/soak/betPrices.mts). Backing cup favourites used to pay back £1.40
+ * to £1.80 for every £1, and the Premier League favourite £2.80.
  */
 function winWeight(strength: number, exponent: number): number {
   return Math.pow(Math.max(1, strength - getTuning("betting.strengthBaseline")), exponent);
@@ -117,7 +120,10 @@ function winWeight(strength: number, exponent: number): number {
  */
 export function oddsFor(entrants: { name: string; strength: number }[], competition?: BetCompetition): BetEntrant[] {
   const isCup = competition === "faCup" || competition === "leagueCup";
-  const exponent = getTuning(isCup ? "betting.cupStrengthExponent" : "betting.strengthExponent");
+  // The Premier League and Championship nearly always go to one of the two or
+  // three best sides; lower down it is far more open. Told apart by the field.
+  const topLeague = competition === "league" && Math.max(...entrants.map(e => e.strength)) >= 72;
+  const exponent = getTuning(isCup ? "betting.cupStrengthExponent" : topLeague ? "betting.topLeagueStrengthExponent" : "betting.strengthExponent");
   const maxOdds = getTuning(isCup ? "betting.cupMaxOdds" : "betting.maxOdds");
   const overround = getTuning("betting.overround");
   const byName = new Map<string, number>();
@@ -138,42 +144,45 @@ export function oddsFor(entrants: { name: string; strength: number }[], competit
 }
 
 /**
- * Who's actually in the field for a given market, right now, mid-season —
- * for pricing the book the moment the casino screen opens, not just for
- * settling it at the end.
+ * Who can still win a cup: the clubs in the round being played, the ones with
+ * a bye, and the ones still to join. Every division, not just yours.
+ */
+export function stillInCup(cup: CupState): string[] {
+  if (cup.winner) return [cup.winner];
+  const round = cup.rounds[cup.rounds.length - 1];
+  const names = round ? round.ties.flatMap(t => (t.hs === undefined ? [t.home, t.away] : [tieWinner(t) ?? t.home])) : [];
+  return Array.from(new Set([...names, ...(round?.byes ?? []), ...Object.values(cup.entries ?? {}).flat()]));
+}
+
+const fields = new WeakMap<object, Partial<Record<BetCompetition, { name: string; strength: number }[]>>>();
+
+/**
+ * Who is in the field for a market right now, for pricing the book when the
+ * screen opens.
  *
- * League/FA Cup/League Cup: the real division, all twenty clubs, off their
- * live table strengths — always known, whatever week it is.
- *
- * Champions/Europa League: if you're actually IN that competition this
- * season, its real 36-club field (`career.euroState.clubs`) — the exact
- * same clubs the knockout draw and the live table already use. Otherwise
- * nobody has told this career who else is in it this year (only YOUR club's
- * own European qualification is tracked from season to season, never the
- * other nineteen's), so it falls back to the same estimate
- * `resolveSeasonWinners`'s own `crownWithoutYou` call already leans on for
- * exactly this situation: this season's live table position via
- * `seasonQualifiers` (cup winners unknown mid-season, so passed as null —
- * a table-position-only read, same as every other live standing this
- * screen shows) combined with the competition's fixed foreign+English seed
- * pool (`poolFor`, euro.ts) — the same two ingredients `crownWithoutYou`
- * itself combines to pick a winner when you're not there to watch.
+ * League: your own division. FA Cup and League Cup: every club still in the
+ * real cup. Europe: the real 36. When you are not in a competition it is the
+ * one the world season plays (lib/star/world), which is also the one a bet
+ * settles on. Until 25 Dec 2026 the cups listed only your own division and
+ * Europe was filled from it, so below the Premier League those bets could
+ * hardly win.
  */
 export function entrantsFor(competition: BetCompetition, career: CareerState): { name: string; strength: number }[] {
-  if (competition === "league" || competition === "faCup" || competition === "leagueCup") {
-    return career.league.map(t => ({ name: t.name, strength: t.strength }));
+  const seen = fields.get(career) ?? {};
+  fields.set(career, seen);
+  return (seen[competition] ??= fieldOf(competition, career));
+}
+
+function fieldOf(competition: BetCompetition, career: CareerState): { name: string; strength: number }[] {
+  if (competition === "league") return career.league.map(t => ({ name: t.name, strength: t.strength }));
+  if (competition === "faCup" || competition === "leagueCup") {
+    const id = competition === "faCup" ? "FA Cup" : "League Cup";
+    const cup = career.cupState?.find(c => c.competition === id) ?? (competition === "leagueCup" ? worldOf(career).leagueCup : undefined);
+    return cup ? stillInCup(cup).map(name => ({ name, strength: anyClubRating(career, name) })) : [];
   }
-  const euroId = competition === "championsLeague" ? "Champions League" : "Europa League";
-  if (career.euroState?.competition === euroId) {
-    return career.euroState.clubs.map(c => ({ name: c.name, strength: c.strength }));
-  }
-  const strengthOf = (name: string) => career.league.find(t => t.name === name)?.strength ?? 75;
-  const uefaRules = ruleBookFor(career, "UEFA");
-  const qualifiers = seasonQualifiers(career.league, null, null, null, uefaRules.extraChampionsLeagueSlots, uefaRules.extraEuropaLeagueSlots);
-  const domestic = (competition === "championsLeague" ? qualifiers.champions : qualifiers.europa)
-    .map(name => ({ name, strength: strengthOf(name) }));
-  const foreign = poolFor(euroId, career).map(c => ({ name: c.name, strength: c.strength }));
-  return [...domestic, ...foreign];
+  const id = competition === "championsLeague" ? "Champions League" : "Europa League";
+  const clubs = career.euroState?.competition === id ? career.euroState.clubs : worldOf(career).europe.find(e => e.competition === id)?.clubs ?? [];
+  return clubs.map(c => ({ name: c.name, strength: c.strength }));
 }
 
 export interface BetSettlement {

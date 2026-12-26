@@ -4,7 +4,7 @@
  * match. No React and no 3D in here, so a test can play the whole story in a second (tests/star/storyPlayerMode.mts).
  */
 import type { ChoiceOption, FlagValue, StoryBook, StoryMatch, StoryScene, StoryState } from "@/lib/star/storyMode/types";
-import { answer, played, step, type Beat } from "@/lib/star/storyMode/run";
+import { answer, played, step, type Beat, type Tale } from "@/lib/star/storyMode/run";
 import { STORY_PEOPLE } from "@/lib/star/storyMode/check";
 import type { TalkAnswer, TalkLine } from "../talk/TalkUI";
 
@@ -159,6 +159,7 @@ export class StoryPlayer {
   private open = new Set<() => void>();
   private onRead: (() => void) | null = null;
   private onPick: ((id: string) => void) | null = null;
+  private tale: Tale | undefined;
   private onPlayed: ((r: Record<string, boolean>) => void) | null = null;
   private onTap: (() => void) | null = null;
   /** The score card on the way back: done when it has been read. */
@@ -191,7 +192,7 @@ export class StoryPlayer {
   readonly advance = () => { const f = this.onRead; this.onRead = null; f?.(); };
   readonly pick = (id: string) => { const f = this.onPick; this.onPick = null; f?.(id); };
   /** `read`: something is over the picture on the way back (the score card): nobody talks until it has been read. */
-  readonly matchDone = (r: Record<string, boolean>, read?: Promise<void>) => { this.cover = read; const f = this.onPlayed; this.onPlayed = null; f?.(r); };
+  readonly matchDone = (r: Record<string, boolean>, read?: Promise<void>, tale?: Tale) => { this.cover = read; this.tale = tale; const f = this.onPlayed; this.onPlayed = null; f?.(r); };
   /** A tap (or Space) in a silence. */
   readonly tap = () => { this.onTap?.(); };
 
@@ -339,7 +340,7 @@ export class StoryPlayer {
         this.set({ line: null, speaker: null, heard: null, answers: null, clock: null, silence: false, black: true, match: { match: b.match, flags: this.st.flags } });
         const res = this.o.auto ? this.o.auto.match(b.match) : await this.until<Record<string, boolean>>((ok) => { this.onPlayed = ok; });
         if (!res || gone()) return false;
-        this.st = played(book, this.st, res);
+        this.st = played(book, this.st, res, this.tale); this.tale = undefined;
         sound.match(false);
         this.lastLine = null; this.shown = false;
         this.set({ match: null });

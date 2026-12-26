@@ -107,14 +107,19 @@ export function answer(book: StoryBook, st: StoryState, optionId: string): { st:
   };
 }
 
-/** A match is over. `goals` = the moments that went right, by id. Flags after it: <match>.<moment> = yes/no, <match>.goals. */
-export function played(book: StoryBook, st: StoryState, results: Record<string, boolean>): StoryState {
+/** What the last kick of a match really did: in, saved, bar, post, over, high, wide, stopped (match/came.ts), and where it went in ("Bottom left"). */
+export interface Tale { how: string; at?: string }
+
+/** A match is over. `goals` = the moments that went right, by id. Flags after it: <match>.<moment> = yes/no, <match>.goals; and when the match says what the last kick did, <match>.how and <match>.at. */
+export function played(book: StoryBook, st: StoryState, results: Record<string, boolean>, tale?: Tale): StoryState {
   const s = book.scenes[st.scene].steps[st.at];
   if (s?.t !== "play") throw new Error("no match to finish here");
   const flags = { ...st.flags };
   let good = 0;
   for (const [k, v] of Object.entries(results)) { flags[`${s.match}.${k}`] = v; if (v) good++; }
   flags[`${s.match}.goals`] = good;
+  delete flags[`${s.match}.how`]; delete flags[`${s.match}.at`];
+  if (tale) { flags[`${s.match}.how`] = tale.how; if (tale.at) flags[`${s.match}.at`] = tale.at; }
   return { ...st, at: st.at + 1, flags };
 }
 

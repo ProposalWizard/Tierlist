@@ -106,8 +106,23 @@ const hairs = new Map<string, Promise<GLTF>>();
 export function loadWomanHair(loader: Loader, look: OwnLook): Promise<GLTF> {
   const url = ownBodyOf(look).hairFile;
   let g = hairs.get(url);
-  if (!g) { g = loadGltfCached<GLTF>(loader, url); g.catch(() => hairs.delete(url)); hairs.set(url, g); }
+  if (!g) { g = loadGltfCached<GLTF>(loader, url).then((x) => { if (/longTied/.test(url)) dropLoose(x); return x; }); g.catch(() => hairs.delete(url)); hairs.set(url, g); }
   return g;
+}
+/** The tied-back hair was built with two loose strands down each side of her face: straight thick sticks, off with them. (Its
+ *  small separate pieces: the cap, the band and the tail are the big ones.) */
+function dropLoose(g: GLTF): void {
+  g.scene.traverse((o) => {
+    const geo = (o as unknown as { geometry?: import("three").BufferGeometry }).geometry, ix = geo?.index;
+    if (!geo || !ix) return;
+    const p = geo.getAttribute("position"), up = new Map<string, string>(), key = (i: number) => `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`;
+    const top = (k: string): string => { let q = k; while ((up.get(q) ?? q) !== q) q = up.get(q)!; up.set(k, q); return q; };
+    for (let i = 0; i < ix.count; i += 3) { const a = top(key(ix.getX(i))); up.set(top(key(ix.getX(i + 1))), a); up.set(top(key(ix.getX(i + 2))), a); }
+    const n = new Map<string, number>(), keep: number[] = [];
+    for (let i = 0; i < p.count; i++) { const k = top(key(i)); n.set(k, (n.get(k) ?? 0) + 1); }
+    for (let i = 0; i < ix.count; i += 3) if ((n.get(top(key(ix.getX(i)))) ?? 0) > 30) keep.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+    if (keep.length && keep.length < ix.count) geo.setIndex(keep);
+  });
 }
 
 export interface Woman3D {

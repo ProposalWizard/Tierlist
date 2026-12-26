@@ -12,7 +12,8 @@ import type { Quality3d } from "../three3d/quality";
 export interface FxActive {
   fx: FxKind; t: number; local: number; w: number; around: [number, number, number]; amount: number; colors?: string[];
   /** Turf: how long it is kicked up for, where the contact is `s` seconds in (and which way it faces), and how far apart its two marks are. */
-  dur?: number; at?: (s: number) => { p: [number, number, number]; yaw: number }; width?: number;
+  /** Turf: multiplies the grass (a wet park is duller than a stadium's lawn). */
+  color?: string; dur?: number; at?: (s: number) => { p: [number, number, number]; yaw: number }; width?: number;
 }
 
 export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
@@ -93,6 +94,7 @@ export function createFx(T: any, root: any, tier: Quality3d, seed: number) {
     turf ??= makeTurf();
     const U = turf;
     U.blades.visible = true;
+    { const c = list[0].color, m = U.blades.material as any; m.color.set(c ?? "#ffffff"); m.emissive.set(c ? "#1b210e" : "#2c4a1c"); }
     for (const x of U.mist) x.visible = false;
     for (const m of Array.from(U.marks.values())) m.visible = false;
     let i0 = 0, m0 = 0;

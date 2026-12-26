@@ -21,6 +21,7 @@ type Which = string | { v?: string; label?: string };
 
 /** scene.word → the version (after the @), or a version and the words on it. */
 const HERE: Record<string, Which | ((f: Flags) => Which)> = {
+  "rec-late.bag": "shut", // (carried by its straps: the open one lies by the door)
   "peg.shirt": "foot",
   "note.draw": "draw",
   "wall-named.chips": "half", "reveal-chips.chips": "half",

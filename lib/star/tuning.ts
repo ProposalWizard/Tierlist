@@ -772,6 +772,11 @@ export const TUNABLES: TunableDef[] = [
     default: 4.5, min: 1, max: 8, step: 0.1,
   },
   {
+    key: "betting.topLeagueStrengthExponent", category: "Betting", label: "Premier League/Championship odds — strength exponent",
+    description: "How much shorter the best sides' price is than the rest in the top two divisions. Set from 178 played-out seasons (25 Dec 2026): at 4.5 the favourite paid back about £2.80 for every £1 staked.",
+    default: 12, min: 1, max: 20, step: 0.5,
+  },
+  {
     key: "betting.strengthBaseline", category: "Betting", label: "Competition odds — strength baseline",
     description: "Strength at or below this is treated as having no real chance of winning at all — the zero point the exponent above measures every club's real gap from.",
     default: 50, min: 0, max: 70, step: 1,
@@ -789,7 +794,7 @@ export const TUNABLES: TunableDef[] = [
   {
     key: "betting.cupStrengthExponent", category: "Betting", label: "FA Cup/League Cup odds — strength exponent",
     description: "Reported directly: winning the FA Cup or League Cup only takes 6-7 straight knockout wins, a real, much shorter and more upset-prone ask than winning a 38-game league season needing ~28+ wins — so a weaker side's real chance of lifting a domestic cup is genuinely much better than its chance of winning the league, and the odds should say so. A flatter exponent than the league's keeps the same favourite on top while giving every underdog a noticeably shorter, more realistic price.",
-    default: 2.2, min: 1, max: 6, step: 0.1,
+    default: 7, min: 1, max: 12, step: 0.1,
   },
   {
     key: "betting.cupMaxOdds", category: "Betting", label: "FA Cup/League Cup odds — longest price offered",

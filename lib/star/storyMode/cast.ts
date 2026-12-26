@@ -10,6 +10,7 @@ import { WOMAN_HAIR_INFO, womanLook, type WomanHair, type WomanLookOptions, type
 import type { FaceName } from "../life/talkFeel";
 import type { FaceId } from "../style3d/toon/faceId";
 import type { ClothColours, ClothKind } from "../style3d/toon/clothes";
+import { NUMBER } from "./match/teams";
 import { wearExtras, type Extra } from "./storyWear";
 
 /** The invented clubs' colours, one place for all of them (shirts on people match shirts in hands). */
@@ -38,54 +39,54 @@ const CITY_TOP: Wear = { cloth: "tracksuit", colours: { top: "#1c1e23", trim: CL
 const APRON = { kind: "apron", color: "#1f4632", color2: "#2b5b42" } as const;
 const suit = (coat: string, shirt: string, tie: string, trousers: string, shoes = BLACK): Wear => ({ cloth: "suit", colours: { top: coat, inner: shirt, trim: tie, trousers, shoes } });
 const onPitch = (s: WearScene) => s.place === "tunnel" || s.place === "pitch";
-/** The evening at the Rec in chapter 6: Red Lion's shirts. */
-const redLion = (s: WearScene) => s.place === "rec" && s.chapter === 6;
+/** The evening at the Rec in chapter 6: back in the Feathers' shirts ("He writes one name on the sheet. 9. M. DEVLIN."). */
+const recAgain = (s: WearScene) => s.place === "rec" && s.chapter === 6;
 
 export const PEOPLE: Record<string, Who> = {
   you: {
     role: "you", man: { heritage: "white", texture: "wavy", head: "h5", build: "c1", skin: 2, hair: "darkBrown", age: 19 },
     face: { freckles: 0, eyeShape: "almond", iris: "#5a3518" },
     wear: (s) => {
-      if (redLion(s)) return kit("redlion", 14);
-      if (onPitch(s) || ["nine", "photo", "nobody"].includes(s.id)) return kit("city", 39);
+      if (recAgain(s)) return kit("feathers", NUMBER.recYou);
+      if (onPitch(s) || ["nine", "photo", "nobody"].includes(s.id)) return kit("city", NUMBER.you);
       if (["training-ground", "dressing-room", "canteen", "press-room"].includes(s.place) || ["paper", "meeting", "vic2", "banned"].includes(s.id)) return CITY_TOP;
       if (s.id === "grill") return { cloth: "shirt", colours: { top: "#dfe3e8", trousers: "#20242c", shoes: "#2a1d15" } };
       return hoodie("#8b9097");
     },
   },
   marv: {
-    role: "teammate", man: { heritage: "white", texture: "curly", head: "h8", build: "c3", skin: 1, hair: "ginger", cut: "clean", hairMesh: "curlyTop", age: 19 },
-    face: { freckles: 1, mouthW: 1.12, eyeShape: "round", iris: "#4c84bc", blush: 0.6, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
+    role: "teammate", man: { heritage: "white", texture: "curly", head: "h1", build: "c3", skin: 1, hair: "ginger", cut: "as", age: 19 },
+    face: { freckles: 1, mouthW: 1.02, mouthDy: 0, eyeShape: "round", iris: "#4c84bc", blush: 0.6, shape: { chinLen: 0.003, faceLen: -0.001, chinW: 0.06, chinZ: 0.004, full: 0.001, lips: 0 }, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0 },
     wear: (s) => {
-      if (redLion(s)) return kit("redlion", 9);
-      if (s.place === "rec") return kit("feathers", 9);
+      if (s.place === "rec") return kit("feathers", NUMBER.recMarv);
       // chapter 1: "He's got a clean shirt on under the apron. It's been ironed." His phone's in a freezer bag in its pocket.
       if (s.chapter === 1 && s.place === "carwash") return { cloth: "shirt", colours: { top: "#d6e2ee", trousers: "#2b2f37", shoes: "#2a2c31" }, on: [{ ...APRON, phone: true }] };
       if (s.place === "carwash") return { cloth: "polo", colours: { top: "#24513a", trim: "#e8dcc4", trousers: "#2b2f37", shoes: "#2a2c31" }, on: [APRON] };
-      if (s.id === "end-each") return kit("city", 9);
-      if (s.id === "end-other") return kit("stanmere", 9);
-      if (["quiz", "nine", "five", "secondhalf"].includes(s.id)) return s.id === "quiz" || s.id === "nine" ? CITY_TOP : kit("city", 27);
-      if (["tunnel3", "steps", "book"].includes(s.id)) return kit("stanmere", 21);
+      if (s.id === "end-each") return kit("city", NUMBER.marvCity);
+      if (s.id === "end-other") return kit("stanmere", NUMBER.marvStanmere);
+      if (["quiz", "nine", "five", "secondhalf"].includes(s.id)) return s.id === "quiz" || s.id === "nine" ? CITY_TOP : kit("city", NUMBER.marvCity);
+      // (he is in the tunnel either way: behind you in the new boots, or in the other line)
+      if (["tunnel3", "steps", "book"].includes(s.id)) return s.flags?.marvClub === "city" ? kit("city", NUMBER.marvCity) : kit("stanmere", NUMBER.marvStanmere);
       if (s.chapter >= 6) return hoodie("#3e5c46", JOGGERS, "#9c3b2e");
       return hoodie("#6b4a33", "#31343c", "#3d5f8c");
     },
   },
   dad: {
-    role: "family", man: { heritage: "white", texture: "wavy", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.28, cut: "cleanStubble", hairMesh: "thinning", age: 48 },
-    face: { underEye: 0.6, beardStyle: "stubble", beardCheek: 0.7, beardChin: 0.9, beardMous: 0.8, beardDensity: 0.5, beardLen: 0, iris: "#5a3518" },
-    wear: () => ({ ...suit("#1f2738", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#1f2738", shirt: "#7d8794", long: 0.45 }] }),
+    role: "family", man: { heritage: "white", texture: "wavy", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.28, cut: "as", age: 48 },
+    face: { underEye: 0.6, beardStyle: "full", beardCheek: 1, beardChin: 1, beardMous: 1, beardDensity: 1, beardLen: 0.5, iris: "#6b4424", eyeUp: 0.0089, eyeLow: 0.0056, eyeW: 0.0176, hood: 0.5, socket: 0.45, shape: { skullW: 0.03, skullH: -0.01, faceW: -0.035, taper: 0, chinW: 0.05, full: -0.001 } },
+    wear: () => ({ ...suit("#2b3341", "#7d8794", "#7d8794", "#33363d", "#3a2a1e"), on: [{ kind: "coat", color: "#2b3341", shirt: "#7d8794", long: 0.45 }] }),
   },
   mum: {
     role: "family", woman: "mum", opts: { age: 46, heritage: "white", outfit: "tabard" }, hair: "manBun", colour: "#2b1b12",
     wear: () => ({ cloth: "tee", colours: { top: "#1b1c20", trousers: "#1b1c20", shoes: "#e9e7e1" } }),
   },
   cass: {
-    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#9c4a22", face: { freckles: 0.9, iris: "#4c84bc" },
+    role: "family", woman: "sister", opts: { age: 26, heritage: "white", outfit: "hoodie" }, hair: "highPony", colour: "#865036", face: { freckles: 0.9, iris: "#4c84bc" },
     wear: () => ({ cloth: "hoodie", colours: { top: "#4f5c3c", trousers: "#22314f", shoes: "#2a2c31" }, on: [{ kind: "coat", color: "#4f5c3c", hood: true, zipped: true, trim: "#c2a57a", long: 0.2 }, { kind: "lanyard", color: "#3f7fb0" }] }),
   },
   len: {
-    role: "mentor", man: { heritage: "white", texture: "straight", head: "m3", build: "c1", skin: 1, hair: "fair", grey: 1, cut: "clean", hairMesh: "thinning", age: 71 },
-    face: { age: 1, underEye: 0.9, beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, iris: "#8292a0", hood: 0.8 },
+    role: "mentor", man: { heritage: "white", texture: "straight", head: "m3", build: "c1", skin: 1, hair: "fair", grey: 1, cut: "as", age: 71 },
+    face: { age: 1, underEye: 0.9, iris: "#8292a0", hood: 0.8 },
     wear: () => ({ ...suit("#b7a078", "#e4dcc8", "#6d4a3a", "#5a4c3c", "#3a2a1e"), on: [{ kind: "coat", color: "#b7a078", shirt: "#e4dcc8", belt: "#a68f66", long: 0.48 }, { kind: "flat-cap", color: "#7a6a52" }, { kind: "glasses" }] }),
   },
   vic: {
@@ -96,29 +97,31 @@ export const PEOPLE: Record<string, Who> = {
   ellis: {
     role: "teammate", man: { heritage: "white", texture: "straight", head: "h6", build: "c1", skin: 1, hair: "fair", cut: "clean", age: 20 },
     face: { eyeShape: "narrow", browStyle: "angled", iris: "#7da8cf", freckles: 0 },
-    wear: (s) => (onPitch(s) ? kit("city", 9) : CITY_TOP),
+    wear: (s) => (onPitch(s) ? kit("city", NUMBER.ellis) : CITY_TOP),
   },
   garrity: {
     role: "teammate", man: { heritage: "white", texture: "straight", head: "h7", build: "c2", skin: 1, hair: "brown", cut: "bald", age: 36 },
     face: { beardStyle: "full", beardCheek: 1, beardChin: 1, beardMous: 1, beardDensity: 1, beardLen: 1 },
-    wear: (s) => ({ ...(onPitch(s) ? kit("city", 5) : CITY_TOP), on: [{ kind: "strap", color: "#23262c" }] }),
+    wear: (s) => ({ ...(onPitch(s) ? kit("city", NUMBER.garrity) : CITY_TOP), on: [{ kind: "strap", color: "#23262c" }] }),
   },
   nicky: {
-    role: "agent", man: { heritage: "white", texture: "straight", head: "m3", build: "c1", skin: 2, hair: "black", cut: "cleanStubble", hairMesh: "slickBack", age: 41 },
+    role: "agent", man: { heritage: "white", texture: "straight", head: "h4", build: "c1", skin: 2, hair: "black", cut: "as", age: 41 },
     face: { eyeShape: "narrow", age: 0.2 },
     wear: () => ({ ...suit("#2c5fb8", "#f3f0ec", "#f3f0ec", "#2c5fb8", "#6b3f22"), on: [{ kind: "collar", color: "#2c5fb8", shirt: "#f3f0ec" }, { kind: "sunglasses-up" }] }),
   },
   clive: {
-    role: "chairman", man: { heritage: "white", texture: "straight", head: "m1", build: "c3", skin: 0, hair: "fair", grey: 0.95, cut: "clean", age: 66 },
+    role: "chairman", man: { heritage: "white", texture: "straight", head: "m1", build: "c3", skin: 0, hair: "fair", grey: 0.95, cut: "as", age: 66 },
+    face: { brow: "#6f7074" },
     wear: () => ({ ...suit("#b58a58", "#eef0f2", CLUB.city.shirt, "#2a2c33"), on: [{ kind: "coat", color: "#b58a58", shirt: "#eef0f2", tie: CLUB.city.shirt }] }),
   },
   tull: {
     role: "manager", man: { heritage: "white", texture: "straight", head: "h9", build: "c2", skin: 2, hair: "darkBrown", grey: 0.3, cut: "clean", age: 57 },
-    face: { beardStyle: "moustache", beardMous: 1, beardCheek: 0, beardChin: 0, beardDensity: 1, beardLen: 0.6, age: 0.7 },
+    face: { beardStyle: "full", beardMous: 1, beardCheek: 1, beardChin: 1, beardDensity: 1, beardLen: 0.7, age: 0.7 },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#131417", trim: "#131417", trousers: "#1b1c20", shoes: BLACK }, on: [{ kind: "coat", color: "#131417", zipped: true, padded: true, long: 0.5 }] }),
   },
   keith: {
     role: "fan", man: { heritage: "white", texture: "straight", head: "h9", build: "c2", skin: 0, hair: "fair", grey: 0.5, cut: "bald", age: 58 },
+    face: { beardStyle: "full", beardCheek: 1, beardChin: 1, beardMous: 1, beardDensity: 1, beardLen: 0.6 },
     wear: () => ({ cloth: "polo", colours: { top: "#6d1f26", trim: "#e8dcc4", trousers: "#2b2f37", shoes: BLACK } }),
   },
   baz: {
@@ -134,7 +137,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ cloth: "press", colours: { top: "#efe6d2", trousers: "#33363d", shoes: "#2a1d15" } }),
   },
   ref: {
-    role: "teammate", man: { heritage: "white", texture: "straight", head: "h8", build: "c1", skin: 1, hair: "darkBrown", cut: "clean", age: 40 },
+    role: "teammate", man: { heritage: "white", texture: "straight", head: "h4", build: "c1", skin: 1, hair: "darkBrown", cut: "as", age: 40 },
     wear: () => ({ cloth: "kit", kit: { club: "city" }, colours: { top: "#16181d", trim: "#e9e7e1" } }),
   },
   steward: {

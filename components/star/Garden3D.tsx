@@ -38,7 +38,8 @@ import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal"
 import { Stick, pill } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import ClockPill, { useLiveClock } from "./ClockPill";
-import { leaveAt } from "@/lib/star/life/clock";
+import { clockOf, dateOf, leaveAt } from "@/lib/star/life/clock";
+import { recDay } from "@/lib/star/garden3d/recLook";
 import ViewToggle3D from "./ViewToggle3D";
 import type { GardenLevelsOpt, RideReport } from "@/lib/star/garden3d/levelZones";
 import { gardenLevelsOn } from "@/lib/star/garden3d/levelsFlag";
@@ -88,9 +89,8 @@ export interface Garden3DProps {
   levels?: GardenLevelsOpt | null;
   /** A ride ended: the horse's energy and the laps, to put on the career (gardenLevels.ts applyRide). */
   onRide?: (r: RideReport) => void;
-  /** Test page only (/star-garden3d-dev?rec=1, lib/star/garden3d/rec.ts): level 1's garden made like the Rec's picture,
-   *  in the weather of this month. Absent = the garden as it is. */
-  rec?: { month: number; weather?: "sun" | "rain" } | null;
+  /** Test page only: the month and weather to show (absent: the career's own day, lib/star/garden3d/recLook.ts recDay). */
+  rec?: { month: number; weather?: "sun" | "rain" };
 }
 
 export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide, rec }: Garden3DProps) {
@@ -207,7 +207,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const fixedStep = q.get("film") === "1" ? 1 / 30 : undefined;
         // the Old garden knows only "high" | "low" (sceneOld.ts is frozen)
         const start = (): Promise<GardenController> => newMod
-          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec })
+          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec: rec ?? recDay(dateOf(career, clockOf(career).d)) })
           // (the Old garden has no casino or pitch: it starts at the gate)
           : oldMod!.startGarden(el, cbs, { ...data, cars: data.cars.map((c) => `/star/shop3d/items/${c.id.startsWith("car-") ? c.id : `car-${c.id}`}.glb`), arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;

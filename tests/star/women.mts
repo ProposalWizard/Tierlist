@@ -28,7 +28,7 @@ for (const role of roles) {
     const R = WOMAN_ROLES[role];
     ok(l.age >= R.age[0] && l.age <= R.age[1], `${role} ${i}: age ${l.age} in ${R.age}`);
     ok(l.woman === womanBodyFor(l.id, l.age), `${role} ${i}: body by age`);
-    if (l.age < 16) ok(l.woman === "w3", `${role} ${i}: a girl under 16`);
+    ok((l.woman === "w3") === (l.age < 13) && l.woman !== "w2", `${role} ${i}: ${l.woman} at ${l.age}: a child's face on a woman, or the other way round`);
     // (the same woman keeps her body from 44 on; age.ts fills her out: RUL-3D-016)
     if (l.age >= 45) ok(womanBodyFor(l.id, l.age + 20) === l.woman, `${role} ${i}: one body from 45 to 65 and on`);
     const H = HERITAGE[l.heritage];
@@ -44,7 +44,7 @@ for (const role of roles) {
     seen.bodies.add(l.woman); seen.hairs.add(l.womanHair); seen.heritages.add(l.heritage);
   }
 }
-ok(seen.bodies.size === 3, `all three bodies used (${[...seen.bodies]})`);
+ok(seen.bodies.size === 2, `the woman's and the girl's body used (${[...seen.bodies]})`);
 ok(seen.heritages.size >= 6, `heritages spread (${seen.heritages.size})`);
 ok(seen.hairs.size >= 10, `hairstyles spread (${seen.hairs.size} of ${WOMAN_HAIRS.length})`);
 
@@ -69,5 +69,5 @@ for (const r of NO_3D_BODY) ok(isWomanRole(r), `story role ${r} is a woman's rol
 const eight = castWomen(roles.slice(0, 8).map((role, i) => ({ id: `scene-${i}`, role })));
 ok(new Set(eight.map((l) => `${l.woman}|${l.womanHair}|${l.clothColours.top}|${l.hairId}`)).size === eight.length, "castWomen: no two alike");
 
-console.log(fails ? `women: ${fails} failed` : `women OK: ${roles.length} roles x 120, ${seen.hairs.size} hairstyles, ${seen.heritages.size} heritages, 3 bodies, ${WOMAN_HAIRS.length * 3} hair files`);
+console.log(fails ? `women: ${fails} failed` : `women OK: ${roles.length} roles x 120, ${seen.hairs.size} hairstyles, ${seen.heritages.size} heritages, ${seen.bodies.size} bodies, ${WOMAN_HAIRS.length * 3} hair files`);
 process.exit(fails ? 1 : 0);

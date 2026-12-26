@@ -61,6 +61,8 @@ export interface RigPerson {
   seated?: boolean;
   /** Something in his hands (a phone, a mug): nothing that needs hands. */
   handsFull?: boolean;
+  /** How he stands about while others talk, the likeliest first (story mode). Unset: no habit of his own. */
+  habit?: readonly PoseHold[];
   /** He wears a jacket: his arms stay under his shoulders (it tears at the armpit when they go up). */
   jacket?: boolean;
   /** Where he stands and which way (yaw, degrees), and the free floor behind him (m): he may take a step back. */
@@ -224,6 +226,7 @@ export class TalkRig {
         if (c.takes && c.takes.face !== "neutral") { const T = c.takes; this.soon(t + long * p.dice.range(0.5, 0.65), () => { this.setFace(p, T.face, T.amount * 0.5, this.t, long); p.nextAway = Math.max(p.nextAway, this.t + 1.6); }); }
         // he is heard: a small nod late in a longer line
         if (long > 2.2 && !c.takes && !["angry", "shout", "sad", "crying"].includes(f.face) && p.dice.chance(0.55)) this.soon(t + long * p.dice.range(0.62, 0.8), () => this.pose(p, "nod", this.t, 1.3, { amount: 0.55 }));
+        if (p.who.habit && p.dice.chance(0.3)) this.soon(t + p.dice.range(0.8, 1.6), () => this.stand(p));
         if (f.how === "shout" && p.dice.chance(0.6)) this.soon(t + 0.25, () => this.pose(p, "lean-back", this.t, 1.6, { amount: 0.45, in: 0.2, out: 0.8 }));
       });
       return;
@@ -390,6 +393,12 @@ export class TalkRig {
 
   // ── the parts ──
 
+  /** Something has come into his hands, or left them. */
+  full(id: string, on: boolean, t = this.t) { const p = this.people.get(id); if (!p || !!p.who.handsFull === on) return; p.who.handsFull = on; if (on) this.drop(p, t); }
+
+  /** He goes somewhere: his arms swing again. */
+  loose(id: string, t = this.t) { const p = this.people.get(id); if (p) this.drop(p, t); }
+
   private others(p: Person): Person[] { return Array.from(this.people.values()).filter((x) => x !== p); }
   private nearest(id: string, eyes: Map<string, Vec3>): string | null {
     const me = eyes.get(id);
@@ -469,10 +478,19 @@ export class TalkRig {
   private wait(p: Person) {
     if (p.held || p.who.handsFull || p.who.seated) { this.lookAway(p, this.t, 0.8, 0.3); return; }
     const cold = ["tense", "angry", "disappointed", "determined", "doubt"].includes(p.face.name);
+    if (p.who.habit && p.dice.chance(cold ? 0.8 : 0.6)) { this.stand(p); return; }
     const what = p.dice.weighted<ActName>([{ w: cold ? 3 : 1.2, v: "arms-folded" }, { w: cold ? 2 : 1, v: "hands-on-hips" }, { w: p.face.name === "focused" ? 2 : 0.7, v: "chin" }, { w: 2, v: "none" }]);
     if (what === "none") { this.lookAway(p, this.t, 0.9, 0.3); return; }
     const h = HOLD[what]!;
     p.held = this.pose(p, h.pose, this.t, 60, { in: h.in, out: h.out });
+  }
+
+  /** The way he stands about: his own habit, or another when somebody here already has it. Nobody stands like the one next to him. */
+  private stand(p: Person) {
+    if (!p.who.habit || p.held || p.who.handsFull || p.who.seated) return;
+    const had = new Set<PoseHold>(); this.others(p).forEach((o) => { if (o.held && o.held.at < FAR) had.add(o.held.pose); });
+    const pose = [...p.who.habit].find((h) => !had.has(h));
+    if (pose) p.held = this.pose(p, pose, this.t, 60, { in: 0.7, out: 0.55 });
   }
 
   /** Let go of folded arms and the like. */

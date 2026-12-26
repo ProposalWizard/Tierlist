@@ -99,7 +99,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
   // ── the marks on the grass: the line to reach, which way each man goes, who you can pass to ──
   const marks = new T.Group();
   marks.name = "skill-run-marks"; marks.visible = false; root.add(marks);
-  const mat = (color: string, opacity: number) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: T.DoubleSide });
+  const mat = (color: string, opacity: number) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: T.DoubleSide, forceSinglePass: true });
   const line = new T.Mesh(new T.PlaneGeometry(1, 1), mat("#34d399", 0.3));
   line.rotation.x = -Math.PI / 2; line.renderOrder = 3; marks.add(line);
   const headGeo = new T.BufferGeometry();

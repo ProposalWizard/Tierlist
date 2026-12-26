@@ -244,6 +244,7 @@ import {
   playZoom, playZoomOf, playZoomProbe, figureDivFor,
 } from "@/lib/star/matchView";
 import { drawMatchFigure, SPRITE_HEIGHT_K } from "@/lib/star/matchFigure";
+import { unseenPaint } from "@/lib/star/unseenPaint";
 import {
   animFromAction, outfieldAnimFrame, keeperAnimFrame, keeperLeanWithAnim, STRIKE_S, HEADER_S,
   type ActorAnim, type OutfieldAnimFrame,
@@ -3776,8 +3777,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const render = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const real2d = canvas.getContext("2d");
+    if (!real2d) return;
+    // The 3D match covers this picture: everything below is worked out as always, only the paint is skipped (unseenPaint.ts).
+    const ctx = frameObsRef.current?.hide2D ? unseenPaint(real2d) : real2d;
     const W = canvas.width, H = canvas.height;
     const sc = scenarioRef.current;
     const vp = viewportRef.current;
@@ -7408,6 +7411,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     L.t = L.live ? Math.max(L.t, L.live.handT) : L.lead.durS;
     stepLeadIn(0);
   };
+
+  // Back from the 3D match to this picture: painted before it is shown, also while the match is held (Settings open).
+  const unseen2dRef = useRef(false);
+  useIsoLayoutEffect(() => {
+    const was = unseen2dRef.current;
+    unseen2dRef.current = !!frameObs?.hide2D;
+    if (was && !frameObs?.hide2D && phaseRef.current !== "feed") render();
+  }, [frameObs?.hide2D, render]);
 
   // --- Main animation loop ---
   useEffect(() => {
@@ -11327,11 +11338,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const homeScore = matchMode ? (fixture!.home ? displayScore.user : displayScore.opp) : 0;
   const awayScore = matchMode ? (fixture!.home ? displayScore.opp : displayScore.user) : 0;
 
-  // Labels drop to 9px under 390px wide: at 11px on a 360px phone
-  // "ASSISTS" ran into "PASS" and "AVG RAT" into the 3D/2D pill.
+  // Each box is as wide as its own word (four equal boxes put "ASSISTS" on top of "PASS" at 390 wide, with
+  // the 3D pill and the cog on the bar); the words are a size smaller on a phone, and the competition wraps first.
   const statCell = (label: string, value: string, valueClass: string) => (
-    <div className="min-w-0 px-1 py-1 text-center">
-      <div className="whitespace-nowrap text-[11px] max-[389px]:text-[9px] uppercase tracking-tight text-white font-bold leading-none">{label}</div>
+    <div className="flex-auto px-1.5 max-[389px]:px-1 py-1 text-center">
+      <div className="whitespace-nowrap text-[11px] max-[429px]:text-[10px] max-[389px]:text-[9px] uppercase tracking-tight text-white font-bold leading-none">{label}</div>
       <div className={`text-xs font-black tabular-nums leading-tight ${valueClass}`}>{value}</div>
     </div>
   );
@@ -11439,10 +11450,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       {!bare && (
       <div data-match-plate className="mb-2 rounded-lg overflow-hidden border border-emerald-800/70 bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 shadow-lg">
         <div className="flex items-stretch">
-          <div className="px-2.5 flex items-center border-r border-white/5 text-[11px] font-black uppercase tracking-[0.08em] text-emerald-300/90">
+          <div className="min-w-0 px-2.5 max-[429px]:px-1.5 flex items-center border-r border-white/5 whitespace-normal text-[11px] max-[429px]:text-[10px] leading-tight font-black uppercase tracking-normal text-emerald-300/90">
             {matchMode && career ? (farewell ? "Farewell" : realGoal?.badge ?? competitionAbbrev(fixture!, divisionOf(career))) : "Match Lab"}
           </div>
-          <div className="flex-1 grid grid-cols-4 divide-x divide-white/5">
+          <div data-match-stats className="flex-auto shrink-0 flex divide-x divide-white/5">
             {statCell("Goals", `${stats.goals}`, "text-amber-300")}
             {statCell("Assists", `${stats.assists}`, "text-emerald-300")}
             {statCell("Pass", `${passPct}%`, "text-violet-300")}

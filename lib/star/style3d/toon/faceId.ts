@@ -97,8 +97,16 @@ export interface FaceId {
   /** The outline's build (FACE_BUILDS). */
   faceBuild: FaceBuild;
   /** His age, put on (people/age.ts): his body and beard go by it. Unset: a grown man as drawn. */
+  /** 1 a woman's face: no shade round the mouth, softer hollows. */
+  soft?: number;
   /** 0 … 1 grey at the temples, ahead of the rest of his hair. */
   temple?: number;
+  /** Twenty or less: no heavy stubble on him, whatever his head has painted. */
+  young?: boolean;
+  /** The bun head with his hair combed back instead (noBun.ts). */
+  noBun?: boolean;
+  /** 0 … 1 how far the corners of his hairline have gone back. */
+  recede?: number;
   ageLook?: import("../../people/age").AgeLook;
   /** His tattoos (people/tattoo.ts). Unset or empty: none. */
   ink?: Tattoo[];

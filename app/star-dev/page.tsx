@@ -163,7 +163,6 @@ import GameBar from "@/components/star/ui/GameBar";
 import { PHONE_SEEN_EVENT, phoneUnreadCount } from "@/lib/star/phoneUnread";
 import StatsTabs from "@/components/star/StatsTabs";
 import ShopPage from "@/components/star/ShopPage";
-import PhoneHome from "@/components/star/PhoneHome";
 import HousePhone, { phone3dCan, preloadPhone3d, type PhoneGlass } from "@/components/star/HousePhone";
 import RelationsPage from "@/components/star/RelationsPage";
 import LifeScreen from "@/components/star/LifeScreen";
@@ -270,6 +269,7 @@ import { storyModeHere } from "@/lib/star/storyMode/flag";
 // lib/star/lazyScreen.ts). Home, the title screen and the match stay in the
 // first download; everything else is fetched in the background after Home
 // is up (LAZY_PRELOAD below), so it is already there when tapped. ──
+const PhoneHome = lazyScreen(() => import("@/components/star/PhoneHome")); // the phone and its apps: the first one fetched once Home is up
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
@@ -363,7 +363,7 @@ const CaptainInOffice = lazyScreen(() => import("@/components/star/ManagerMoment
 /** Background download order, most likely next first (the match's team
  *  sheets, the week, settings), the rare and the 3D rooms last. */
 const LAZY_PRELOAD = [
-  VersusScreen, MatchWeek, LineupIntro, StarPassSheet, SettingsScreen, LadderScreen, MediaFeed, PressConference,
+  PhoneHome, VersusScreen, MatchWeek, LineupIntro, StarPassSheet, SettingsScreen, LadderScreen, MediaFeed, PressConference,
   TrainingLevelSelect, TrainingMinigame, TrainingPitchScreen, CupDrawReveal, KnockoutRoundup, PlayOffRoundup,
   DeadlineDayRoundup, SeasonAwardsScreen, SeasonAwardsNight, SeasonReel, BallonDor, BallonDorNight, PotmWinModal, DilemmaModal,
   MenuShop, ShowroomShop, Shop, CareerStore, AchievementsScreen, TrophiesScreen, ReputationScreen, SponsorsScreen,

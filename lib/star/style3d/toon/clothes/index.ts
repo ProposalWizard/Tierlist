@@ -32,6 +32,8 @@ export interface ClothColours { top?: string; trim?: string; inner?: string; tro
 /** The house and garden's white balance for cloth (ClothOpts.whiteBalance). */
 export const HOME_WB = 0.6;
 export interface ClothOpts {
+  /** Fill the outer side of the shorts, where the old shorts modelled into some bodies left a second hem (story mode only: on a match player it puffs them out). */
+  fullShorts?: boolean;
   colours?: ClothColours;
   /** 0..1: how much of a lamp's colour the cloth leaves out (a camera's white balance). A warm room turned a grey
    *  hoodie khaki and white trainers beige; the house and garden use 0.6. 0 (cut scenes): the light as it is. */
@@ -66,11 +68,11 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   // (a beard already sewn on comes off first, so the clothes are cut from the body alone and shared; it goes back below)
   bareFace(T, p);
   const variant = kind === "kit" && Math.round(pat) === 4 ? "kit-sleeves" : kind === "gym" && Math.round(pat) === 4 ? "gym-sleeves" : kind === "suit" && (!u.uSuit?.value || near(u.uSuitTie?.value, u.uSuitShirt?.value)) ? "suit-open" : kind;
-  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}${opts.armsUp ? "|up" : ""}`;
+  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}${opts.armsUp ? "|up" : ""}${opts.fullShorts ? "|full" : ""}`;
   let built = CACHE.get(key);
   if (!built) {
     const t0 = performance.now();
-    const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant);
+    const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant).map((g) => (opts.fullShorts && g.name === "shorts" ? { ...g, tube: true } : g));
     try { built = { ...buildClothes(T, p.body, rigOf(T, p.body, j as Record<string, [number, number, number]>), specs, opts.armsUp), names: specs.map((g) => g.name) }; }
     catch (e) { return fail(`build failed: ${String(e)}`); }
     OUTFITS[kind].body?.(built.body, p.meta);
@@ -188,7 +190,7 @@ function crestOf(T: Three, a: THREE.Color, b: THREE.Color): THREE.Texture {
   if (t) return t;
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const x = c.getContext("2d")!;
-  const css = (k: THREE.Color) => `#${k.clone().convertLinearToSRGB().getHexString()}`;
+  const css = (k: THREE.Color) => `#${k.getHexString()}`;
   x.beginPath(); x.moveTo(14, 10); x.lineTo(114, 10); x.lineTo(114, 60); x.quadraticCurveTo(114, 100, 64, 120); x.quadraticCurveTo(14, 100, 14, 60); x.closePath();
   x.fillStyle = css(b); x.fill(); x.lineWidth = 8; x.strokeStyle = css(a); x.stroke();
   x.beginPath(); x.moveTo(40, 30); x.lineTo(88, 30); x.moveTo(40, 52); x.lineTo(88, 52); x.lineWidth = 8; x.stroke();
@@ -216,7 +218,7 @@ function zip(T: Three, col: THREE.Color): THREE.Texture {
   if (noCanvas()) return blank(T);
   const k = col.getHexString(); let t = ZIP.get(k); if (t) return t;
   const c = document.createElement("canvas"); c.width = 32; c.height = 512;
-  const x = c.getContext("2d")!; x.fillStyle = `#${col.clone().convertLinearToSRGB().getHexString()}`; x.fillRect(13, 0, 6, 512); x.fillRect(9, 6, 14, 30);
+  const x = c.getContext("2d")!; x.fillStyle = `#${col.getHexString()}`; x.fillRect(13, 0, 6, 512); x.fillRect(9, 6, 14, 30);
   t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; ZIP.set(k, t); return t;
 }
 
@@ -231,7 +233,8 @@ function detail(T: Three, key: string, w: number, h: number, draw: (x: CanvasRen
   draw(x, (m) => (m + w / 2) * px, (m) => (h / 2 - m) * px, px);
   t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; DETAIL.set(key, t); return t;
 }
-const hex = (c: THREE.Color, k = 1) => `#${c.clone().multiplyScalar(k).convertLinearToSRGB().getHexString()}`;
+// (getHexString turns it to screen colour itself: done twice, every drawn seam, pocket and button came out pale, and a jacket's closing line looked torn)
+const hex = (c: THREE.Color, k = 1) => `#${c.clone().multiplyScalar(k).getHexString()}`;
 
 function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[], back?: THREE.Texture | null): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const sh = meta.joints.LeftArm, chestY = sh[1] - 0.09, hipsY = meta.joints.Hips[1];
@@ -279,8 +282,11 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
   } else if (kind === "suit") {
     // the coat's fronts: the closing line below the V, two buttons, two pocket flaps, a breast pocket
     const top = collarY - 0.25, bot = hipsY - 0.13, h = top - bot;
-    out.push({ tex: detail(T, `coat-${dark(1)}-${h.toFixed(3)}`, 0.46, h, (x, X, Y, px) => {
-      x.strokeStyle = dark(1, 2.2); x.lineWidth = 0.003 * px;
+    out.push({ tex: detail(T, `coat3-${dark(1)}-${h.toFixed(3)}`, 0.46, h, (x, X, Y, px) => {
+      // (the join is a shadow line with the cloth's edge turned to the light beside it: a pale line alone read as a tear with the shirt behind it)
+      x.strokeStyle = dark(1, 1.9); x.lineWidth = 0.005 * px;
+      x.beginPath(); x.moveTo(X(0.008), Y(h / 2)); x.lineTo(X(0.008), Y(-h / 2)); x.stroke();
+      x.strokeStyle = dark(1, 0.4); x.lineWidth = 0.0035 * px;
       x.beginPath(); x.moveTo(X(0.004), Y(h / 2)); x.lineTo(X(0.004), Y(-h / 2)); x.stroke();
       x.fillStyle = dark(1, 0.4); for (const yy of [h / 2 - 0.05, h / 2 - 0.12]) { x.beginPath(); x.arc(X(0.012), Y(yy), 0.006 * px, 0, Math.PI * 2); x.fill(); }
       x.lineWidth = 0.0025 * px; x.strokeStyle = dark(1, 0.55);

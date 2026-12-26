@@ -1280,6 +1280,9 @@ export const ADMIN_GUIDES = {
         ["You told the referee / You kept quiet", "What you did in the story before the last match of the final. It changes that match's score only (2-2 or 1-1 as it opens)."],
         ["Play it again", "The last match once more. The line above it says how each kick went, as the story will hear it."],
       ] },
+      { group: "In the address", items: [
+        ["&career=1", "After a kick's address: the same chance as a career match draws it. Add &matchbody=new or &matchbody=old to see the men each way."],
+      ] },
       { group: "In a match", items: [
         ["Drag back from the ball, let go", "Aim and power, as in the game. A bad foot swings the arrow about: let go as it comes past where you want it."],
         ["Tap the ball", "Where you strike it. Under it lifts it; a bad foot gets further under than you meant."],
@@ -2814,7 +2817,9 @@ export const ADMIN_GUIDES = {
         ["↻ Restart (above the scene)", "Builds the garden again from the start."],
         ["Scene editor › (above the scene)", "Opens the 3D Scene Editor on the garden: the walking camera (turn, rise, distance, lens) and the sun, Approve, Commit to game."],
         ["?bare=1 (in the address)", "The garden full screen, as before the admin frame (its switches float top left). ?film=1 does the same for the film tools."],
-        ["?rec=1 (in the address)", "The first garden made like the Rec's picture, on a brand-new career: rain, puddles, a shed, washing, people, houses behind the fence. Two more buttons show: Like the Rec / Today's garden, and Walking camera / Low camera. &month=1 is winter, 4 spring, 8 summer, 10 autumn. Only on this page: the garden in a career is not changed."],
+        ["Sun after rain / Raining (above the scene)", "The weather. In a career it comes from the date: rain on about one day in nine in summer and one in four in winter, the same all day; every other day the sun is out."],
+        ["Walking camera / Low camera (above the scene)", "The camera you play with, or one fixed picture from head height for comparing looks."],
+        ["&month= (in the address)", "The season: 1 is winter, 4 spring, 8 summer, 10 autumn. In a career it is the month of the career's own date. ?new=1 starts on a brand-new career."],
         ["?outfit=coat (in the address)", "He walks the garden in that casual set, as if picked at your house's wardrobe: hoodie, tee, shirt, tracksuit or coat. Without it: the club kit."],
         ["The stick (bottom left)", "Drag it to walk. A little way is a walk, all the way is a jog. On a computer, WASD or the arrow keys work too (hold Shift to jog)."],
         ["Drag the view", "Swings the camera round him."],
