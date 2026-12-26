@@ -4,7 +4,9 @@
  * its money are never read or written here.
  */
 import type { State } from "./base";
-import { ROAD } from "./teams";
+import { ROAD, type Rival } from "./teams";
+import { cupsAfter, DIVISIONS, division, earn, levelOf, meets, PERKS, type Gain, type Spent } from "./career";
+import type { Report } from "./session";
 import { SITS, type SitId } from "./situations";
 
 export interface Goal { id: string; text: string; n: number; now: (S: State) => number }
@@ -17,14 +19,16 @@ const PAIRS: [string, string][] = [["score", "pass"], ["beat", "on"], ["score", 
 /** Two things to do besides winning. */
 export const goalsFor = (i: number): Goal[] => PAIRS[((i % 8) + 8) % 8].map((id) => GOALS.find((g) => g.id === id)!);
 
-export interface KitPick { id: string; name: string; stars: number; shirt: string; trim: string; shorts: string; socks: string }
+export interface KitPick { id: string; name: string; stars: number; /** Or: reached this division in the league. */ div?: number; shirt: string; trim: string; shorts: string; socks: string }
 export const KITS: KitPick[] = [
   { id: "royal", name: "Royal", stars: 0, shirt: "#1d4ed8", trim: "#ffffff", shorts: "#ffffff", socks: "#1d4ed8" }, { id: "ember", name: "Ember", stars: 2, shirt: "#e0432f", trim: "#ffffff", shorts: "#ffffff", socks: "#e0432f" }, { id: "forest", name: "Forest", stars: 5, shirt: "#146c43", trim: "#f2d16b", shorts: "#ffffff", socks: "#146c43" },
   { id: "violet", name: "Violet", stars: 8, shirt: "#6d3bd1", trim: "#ffffff", shorts: "#241447", socks: "#6d3bd1" }, { id: "mint", name: "Mint", stars: 12, shirt: "#7ce0c3", trim: "#11342b", shorts: "#11342b", socks: "#7ce0c3" }, { id: "midnight", name: "Midnight", stars: 16, shirt: "#15181f", trim: "#7fd1e8", shorts: "#15181f", socks: "#15181f" }, { id: "gold", name: "Golden Ball", stars: 21, shirt: "#e3b02c", trim: "#1b1b1f", shorts: "#1b1b1f", socks: "#e3b02c" },
+  { id: "sunday", name: "Sunday Best", stars: 0, div: 1, shirt: "#ff7f50", trim: "#1b1b1f", shorts: "#ffffff", socks: "#ff7f50" }, { id: "national", name: "National", stars: 0, div: 3, shirt: "#0e3a5d", trim: "#e9c46a", shorts: "#0e3a5d", socks: "#e9c46a" }, { id: "world", name: "World", stars: 0, div: 5, shirt: "#ffffff", trim: "#d4a017", shorts: "#ffffff", socks: "#ffffff" }, { id: "legend", name: "Legend", stars: 0, div: 6, shirt: "#5b0f1a", trim: "#e3b02c", shorts: "#1b1b1f", socks: "#5b0f1a" },
 ];
+export const owned = (s: Save, k: KitPick) => k.div !== undefined ? division(s.bestCups) >= k.div : total(s) >= k.stars;
 
-export interface Save { v: 2; stars: Record<string, number>; kit: string; learnt: boolean; best: number; day: { d: string; tries: number; best: number }; streak: number; last: string; matches: number; goals: number }
-const KEY = "gb-live-v2", fresh = (): Save => ({ v: 2, stars: {}, kit: "royal", learnt: false, best: 0, day: { d: "", tries: 0, best: 0 }, streak: 0, last: "", matches: 0, goals: 0 });
+export interface Save { v: 2; stars: Record<string, number>; kit: string; learnt: boolean; best: number; day: { d: string; tries: number; best: number }; streak: number; last: string; matches: number; goals: number; /** Your player: experience, points spent, moves chosen. */ xp: number; spent: Spent; perks: string[]; /** The league: trophies, your best, which match is next. */ cups: number; bestCups: number; ln: number; /** You against the rival: matches each has had the better of. */ him: [number, number]; /** Defeats in a row, by club. */ falls: Record<string, number> }
+const KEY = "gb-live-v2", fresh = (): Save => ({ v: 2, stars: {}, kit: "royal", learnt: false, best: 0, day: { d: "", tries: 0, best: 0 }, streak: 0, last: "", matches: 0, goals: 0, xp: 0, spent: {}, perks: [], cups: 0, bestCups: 0, ln: 0, him: [0, 0], falls: {} });
 export function load(): Save { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); return s && s.v === 2 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export function store(s: Save) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: it just isn't kept */ } }
 export const total = (s: Save) => Object.values(s.stars).reduce((a, b) => a + b, 0);
@@ -39,3 +43,22 @@ export function daily(day = today()): { sit: SitId; seed: number; n: number } {
 /** Points for one go at a moment. */
 export function points(S: State, won: boolean, secs: number): number { const m = S.me; return Math.round((won ? 500 + Math.max(0, 15 - secs) * 20 : 0) + m.beaten * 60 + m.passOk * 25 + m.on * 40 + (m.goals ? 150 : 0)); }
 export const shareText = (day: string, n: number, name: string, tries: number[]) => `Golden Ball daily ${n > 0 ? `#${n}` : day}: ${name}\n${tries.map((p) => (p >= 900 ? "🟩" : p >= 500 ? "🟨" : "⬜") + ` ${p}`).join("\n")}\nBest: ${Math.max(0, ...tries)} points`;
+
+// ─────────── growing ───────────
+/** Points you have earned and not spent yet. */
+export const pointsLeft = (s: Save) => levelOf(s.xp).level - 1 - Object.values(s.spent).reduce((a, b) => a + (b ?? 0), 0);
+/** The next signature move waiting to be chosen, if you've reached its level. */
+export const perkWaiting = (s: Save) => PERKS.find((p) => levelOf(s.xp).level >= p.at && !p.pick.some((q) => s.perks.includes(q.id)));
+/** Lost to them twice or more? A little more time on the ball next time, and it says so. Never on Hard. */
+export const lift = (s: Save, id: string, hard: boolean) => (hard ? 0 : Math.min(0.24, Math.max(0, (s.falls[id] ?? 0) - 1) * 0.12));
+
+/** What the after-match screen shows. */
+export interface Paid { gain: Gain; cups?: { from: number; to: number; up: string }; him?: { you: number; he: number; won: boolean; all: [number, number] } }
+/** One finished match, added to the record. */
+export function settle(s: Save, r: Report, foe: Rival, league: boolean): { save: Save; paid: Paid } {
+  const S = r.S, res = Math.sign(S.score[0] - S.score[1]), done = r.goals.filter((g) => g.done).length, his = league && meets(s.ln), [you, he] = S.rivalDuels, beat = his && you > he, gain = earn(S, done, s.xp, beat), key = league ? "league" : foe.id;
+  const n: Save = { ...s, learnt: true, xp: gain.to, matches: s.matches + 1, goals: s.goals + S.me.goals, falls: { ...s.falls, [key]: res < 0 ? (s.falls[key] ?? 0) + 1 : 0 } }, paid: Paid = { gain };
+  if (league) { n.cups = cupsAfter(s.cups, res, done, s.bestCups); n.bestCups = Math.max(s.bestCups, n.cups); n.ln = s.ln + 1; const a = division(s.bestCups), b = division(n.bestCups); paid.cups = { from: s.cups, to: n.cups, up: b > a ? DIVISIONS[b].name : "" }; } else n.stars = { ...s.stars, [foe.id]: Math.max(s.stars[foe.id] ?? 0, r.stars) };
+  if (his) { n.him = you === he ? s.him : [s.him[0] + (beat ? 1 : 0), s.him[1] + (beat ? 0 : 1)]; paid.him = { you, he, won: beat, all: n.him }; }
+  return { save: n, paid };
+}

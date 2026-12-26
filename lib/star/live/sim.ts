@@ -15,7 +15,7 @@ import { aiShoot, duel, makePlan, meet, passOption, shape, shotValue, think, tri
 
 export interface PlayerIn { name: string; num: number; sk: Skills; tall?: number; build?: number }
 export interface TeamIn { players: PlayerIn[] /* eleven, in ROLES order */ }
-export interface MatchIn { seed: number; teams: [TeamIn, TeamIn]; /** Which of your eleven is you. */ you: Role; rain?: number; wear?: number; level?: number; /** How much the game helps you, 0..1. */ help?: number; /** Seconds of play that make a match (about 1000). */ playSeconds?: number; way?: Way }
+export interface MatchIn { seed: number; teams: [TeamIn, TeamIn]; /** Which of your eleven is you. */ you: Role; rain?: number; wear?: number; level?: number; /** How much the game helps you, 0..1. */ help?: number; /** Seconds of play that make a match (about 1000). */ playSeconds?: number; way?: Way; edge?: number; perks?: string[]; /** Your rival's name, when he is playing. */ nemesis?: string }
 
 const zero = (): TeamStats => ({ shots: 0, on: 0, goals: 0, passes: 0, passOk: 0, corners: 0, fouls: 0, poss: 0, xg: 0, saves: 0, tackles: 0, offsides: 0 });
 const plan = () => ({ chase: -1, chase2: -1, cover: -1, line: 52, press: 0, marks: [] as number[], hasBall: false });
@@ -35,13 +35,14 @@ export function newMatch(o: MatchIn): State {
   // your rival: the best defender on the side of the pitch you play
   const right = o.you === "RW", left = o.you === "LW";
   const rival = men.filter((m) => m.team === 1 && (left ? m.role === "RB" : right ? m.role === "LB" : m.role === "LCB" || m.role === "RCB")).sort((a, b) => b.sk.def - a.sk.def)[0];
+  if (o.nemesis) { rival.name = o.nemesis; rival.sk.def = Math.min(97, rival.sk.def + 7); rival.sk.phys = Math.min(97, rival.sk.phys + 5); rival.sk.pace = Math.min(95, rival.sk.pace + 5); }
   const S: State = {
     seed: o.seed, r: o.seed | 0, t: 0, clock: 0, half: 1, added: 0, over: false, rate: 5400 / (o.playSeconds ?? 1000), score: [0, 0], men, ball: newBall(),
     owner: -1, last: -1, lastTeam: 0, prevToucher: -1, ownT: 0, pass: null, shot: null, shotSeq: 0, offs: [], phase: "play", phaseT: 0, restart: null, kickTeam: 0,
     human: false, you, ctl: { mx: 0, my: 0, sprint: false, shield: false }, queued: null, call: null, dummy: 0, adv: null,
     habits: { left: 0, right: 0, skill: 0, fake: 0, shotL: 0, shotR: 0, penL: 0, penR: 0, penC: 0, early: 0 }, rival: rival.id, rivalDuels: [0, 0], momentum: 0, rain: o.rain ?? 0, wear: o.wear ?? 0,
     ev: [], stats: [zero(), zero()], me: { goals: 0, assists: 0, shots: 0, on: 0, passes: 0, passOk: 0, beaten: 0, lost: 0, tackles: 0, xg: 0, keyPasses: 0, duelsWon: 0, duelsLost: 0, touches: 0, dist: 0, top: 0 },
-    plan: [plan(), plan()], planT: 0, scorer: -1, assist: -1, lastPasser: -1, practice: false, level: o.level ?? 1, help: o.help ?? 0.6, lunge: null, lungeOk: 0, slide: null, lastMinute: false, quiet: 0, way: o.way,
+    plan: [plan(), plan()], planT: 0, scorer: -1, assist: -1, lastPasser: -1, practice: false, level: o.level ?? 1, help: o.help ?? 0.6, lunge: null, lungeOk: 0, slide: null, lastMinute: false, quiet: 0, way: o.way, edge: o.edge, perks: o.perks,
   };
   restart(S, "kickoff", 0, CX, L / 2, true);
   return S;
@@ -124,7 +125,7 @@ function tick(S: State, dt: number) {
   }
 }
 function tire(S: State, m: Man, dt: number) {
-  const s = speedOf(m); if (!S.practice) m.energy = Math.max(0.3, m.energy - dt * S.rate * (0.00003 + 0.00026 * (s / 8.5) ** 2) * (1.35 - k01(m.sk.phys) * 0.6) * (m.you ? 0.6 : 1));
+  const s = speedOf(m); if (!S.practice) m.energy = Math.max(0.3, m.energy - dt * S.rate * (0.00003 + 0.00026 * (s / 8.5) ** 2) * (1.35 - k01(m.sk.phys) * 0.6) * (m.you ? S.perks?.includes("engine") ? 0.22 : 0.6 : 1));
   if (m.you) { S.me.dist += s * dt; S.me.top = Math.max(S.me.top, s); }
 }
 
@@ -373,7 +374,7 @@ function onYou(S: State, o: Man) {
     if (away || turned) { m.stun = 0.6 + S.help * 0.25; S.me.beaten++; o.burst = 0.35; duel(S, o, m, true); emit(S, "beaten", { who: o.id, to: m.id, s: "turn", team: o.team }); return; }
     if (d > 1.55) return;
     if (o.shield) { if (rand(S) < 0.3) { foul(S, m, o, 0.3 + rand(S) * 0.4); return; } if (rand(S) > clamp(0.14 - k01(o.sk.phys) * 0.08 + (S.still ?? 0) * 0.13, 0.08, 0.85)) { m.stun = 0.45; duel(S, o, m, true); emit(S, "miss-tackle", { who: m.id, to: o.id, team: m.team }); return; } }
-    const p = clamp(0.62 + (k01(m.sk.def) - k01(o.sk.drib)) * 0.5 + (S.level - 1) * 0.4 - S.help * 0.18 - (s1 > 5 ? 0.12 : 0), 0.2, 0.9);
+    const p = clamp(0.62 + (k01(m.sk.def) - k01(o.sk.drib)) * 0.5 + (S.level - 1) * 0.4 - S.help * 0.18 - (o.you && S.perks?.includes("feet") ? 0.12 : 0) - (s1 > 5 ? 0.12 : 0), 0.2, 0.9);
     if (rand(S) < p) rob(S, m, o, false); else if (rand(S) < 0.16) foul(S, m, o, 0.25 + rand(S) * 0.5); else { m.stun = 0.55; duel(S, o, m, true); emit(S, "miss-tackle", { who: m.id, to: o.id, team: m.team }); }
     return;
   }
@@ -406,8 +407,8 @@ function sliding(S: State) {
 /** One man goes for the ball at another's feet. */
 export function tackle(S: State, m: Man, o: Man, slide: boolean) {
   const b = S.ball, gap = hyp(b.x - o.x, b.y - o.y), mine = hyp(b.x - m.x, b.y - m.y), behind = Math.abs(angDiff(o.face, Math.atan2(m.y - o.y, m.x - o.x))) > 2.1;
-  const lvl = m.team === 1 ? (S.level - 1) * 0.35 : S.human ? S.help * 0.14 : 0, /* your lot win it back quicker */ you = o.id === S.you && S.human;
-  let p = 0.5 + (k01(m.sk.def) - k01(o.sk.drib)) * 0.75 + (gap - mine) * 0.28 - (o.shield ? 0.12 + k01(o.sk.phys) * 0.18 : 0) - (behind ? 0.16 : 0) - (o.burst > 0 ? 0.2 : 0) + lvl - (you ? 0.16 : 0) + (m.you ? 0.14 : 0) + (slide ? 0.08 : 0);
+  const lvl = m.team === 1 ? (S.level - 1) * 0.35 : S.human ? S.help * 0.14 * (1 - (S.edge ?? 0)) : 0, /* your lot win it back quicker */ you = o.id === S.you && S.human;
+  let p = 0.5 + (k01(m.sk.def) - k01(o.sk.drib)) * 0.75 + (gap - mine) * 0.28 - (o.shield ? 0.12 + k01(o.sk.phys) * 0.18 : 0) - (behind ? 0.16 : 0) - (o.burst > 0 ? 0.2 : 0) + lvl - (you ? 0.16 + (S.perks?.includes("feet") ? 0.12 : 0) + (o.shield && S.perks?.includes("wall") ? 0.25 : 0) : 0) + (m.you ? S.perks?.includes("hunter") ? 0.3 : 0.14 : 0) + (slide ? 0.08 : 0);
   p = clamp(p, 0.05, 0.86);
   m.act = slide ? "slide" : "tackle"; m.actT = 0; m.cool = 0.35;
   if (rand(S) < p) {

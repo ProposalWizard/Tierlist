@@ -97,8 +97,9 @@ export function shoot(S: State, m: Man, a: ShotAsk): number {
   const press = a.kind === "penalty" || a.kind === "free-kick" ? 0 : pressure(S, m);
   const run = clamp(speedOf(m) / 9, 0, 1);
   const body = clamp((Math.abs(angDiff(m.face, Math.atan2(a.dy, a.dx))) - 0.7) / 1.6, 0, 1) * (a.kind === "backheel" || a.kind === "overhead" ? 0 : 1);
+  const P = m.you ? S.perks : undefined, mine = P ? (P.includes("curler") && (a.kind === "finesse" || Math.abs(a.curl) > 0.3) ? 0.65 : 1) * (P.includes("clutch") && S.clock > 4500 ? 0.65 : 1) * (P.includes("fox") && f.d < 13 ? 0.6 : 1) : 1;
   // degrees, one standard deviation
-  const sd = (0.75 + (1 - skill) * 3.6) * sp.err * (1 + clamp((f.d - 20) * 0.05, 0, 0.8)) * (1 + press * 1.25 + run * 0.3 + body * 1.1 + a.timing * 1.9 + Math.max(0, a.power - 0.8) * 1.1) * (1 + (1 - m.energy) * 0.35) * (a.steady ?? 1);
+  const sd = (0.75 + (1 - skill) * 3.6) * sp.err * (m.you && S.perks?.includes("rocket") ? 0.9 : 1 + clamp((f.d - 20) * 0.05, 0, 0.8)) * (1 + press * 1.25 + run * 0.3 + body * 1.1 + a.timing * 1.9 + Math.max(0, a.power - 0.8) * 1.1) * (1 + (1 - m.energy) * 0.35) * (a.steady ?? 1) * mine;
   const off = gauss(S) * sd * Math.PI / 180, c = Math.cos(off), n = Math.sin(off);
   const gy = goalY(m.team), xg = openXg(m.team, b.x, b.y) * (air ? 0.62 : 1);
   b.vx = f.vx * c - f.vy * n; b.vy = f.vx * n + f.vy * c;
@@ -149,7 +150,7 @@ export function pass(S: State, m: Man, a: PassAsk) {
   const b = S.ball, sk = k01(m.sk.pass), pr = pressure(S, m);
   const dx = a.x - b.x, dy = a.y - b.y, d = Math.max(0.6, hyp(dx, dy));
   const turn = clamp((Math.abs(angDiff(m.face, Math.atan2(dy, dx))) - 1.2) / 1.6, 0, 1);
-  const sd = (0.7 + (1 - sk) * 3.6) * (1 + pr * 0.7 + turn * 0.9) * (a.exact ? 0.32 : m.team === 1 && S.human ? 1 + S.help * (1.3 + clamp((S.t - (S.seen ?? 0) - 10) / 10, 0, 1.4)) : 1); // the longer they keep it from you, the looser they get
+  const sd = (0.7 + (1 - sk) * 3.6) * (1 + pr * 0.7 + turn * 0.9) * (a.exact ? 0.32 : m.team === 1 && S.human ? 1 + S.help * ((S.edge === undefined ? 1.3 : 0.9 - S.edge * 0.7) + clamp((S.t - (S.seen ?? 0) - 10) / 10, 0, 1.4)) : 1); // the longer they keep it from you, the looser they get
   const off = gauss(S) * sd * Math.PI / 180, len = 1 + gauss(S) * (0.012 + (1 - sk) * 0.07) * (1 + pr * 0.4) * (a.exact ? 0.4 : 1);
   const c = Math.cos(off), n = Math.sin(off), ux = (dx * c - dy * n) / d, uy = (dx * n + dy * c) / d;
   markOffside(S, m);
