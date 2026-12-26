@@ -101,6 +101,10 @@ export interface FaceId {
   soft?: number;
   /** 0 … 1 grey at the temples, ahead of the rest of his hair. */
   temple?: number;
+  /** Twenty or less: no heavy stubble on him, whatever his head has painted. */
+  young?: boolean;
+  /** The bun head with his hair combed back instead (noBun.ts). */
+  noBun?: boolean;
   /** 0 … 1 how far the corners of his hairline have gone back. */
   recede?: number;
   ageLook?: import("../../people/age").AgeLook;

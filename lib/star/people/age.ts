@@ -84,7 +84,7 @@ export function greyAt(id: string, look: AgeLook): number {
   return Math.min(0.95, ramp(from, from + 24, look.looks) * (0.75 + 0.3 * unit(id, "greyk")));
 }
 /** The grey at his temples comes first. */
-export function templeAt(id: string, look: AgeLook): number { const from = 25 + 10 * unit(id, "grey"); return ramp(from, from + 13, look.looks); }
+export function templeAt(id: string, look: AgeLook): number { const from = 32 + 12 * unit(id, "grey"); return ramp(from, from + 13, look.looks); }
 /** His hairline: "as" he had it, "receding", or "thinning" on top; about half the men, from their late thirties on. */
 export function hairlineAt(id: string, look: AgeLook): "as" | "receding" | "thinning" {
   if (unit(id, "line") > 0.62) return "as";

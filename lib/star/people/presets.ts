@@ -236,8 +236,9 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
  * The head-and-haircut looks a player can have: the 6 heads (beards on and off, shaved, stubble,
  * waves, cornrows), the 3 re-shaped kit heads, and the modelled hairstyles on the close-cut heads.
  */
-// (Not the Curls, Bun and Fringe heads, h1, h4 and h5: wide-set eyes over a small jaw, they read as boys beside
-// the others. Harry, 20 Nov 2026: "not many normal looking faces". A few staff and fans still wear them.)
+// (The Curls, Bun and Fringe heads, h1, h4 and h5, are in again since 26 Dec 2026: faces are the heads' own paintings now
+// (RUL-3D-017), and h3, h7, h8 and h9 are one painting between them, so a squad needs every other head there is. The
+// three with a boy's face, h1, h2 and h5, go to the young players.)
 const PLAYER_VARIANTS: readonly [ToonHead, CutId, string, ToonHair?][] = [
   ["h3", "as", "Short Locs & Beard", "locsShort"], ["h8", "clean", "Short Locs", "locsShort"],
   ["h3", "clean", "Shoulder Locs", "locsLong"], ["h7", "as", "Shoulder Locs & Beard", "locsLong"],
@@ -257,7 +258,8 @@ const PLAYER_VARIANTS: readonly [ToonHead, CutId, string, ToonHair?][] = [
   ["h2", "as", "Quiff"], ["h2", "stubble", "Quiff & Stubble"],
   ["h3", "as", "Buzz & Beard"], ["h3", "clean", "Buzz"], ["h3", "bald", "Shaved & Beard"], ["h3", "baldClean", "Shaved Head"],
   ["h3", "waves", "Waves & Beard"], ["h3", "wavesClean", "Waves"], ["h3", "cornrows", "Cornrows & Beard"], ["h3", "cornrowsClean", "Cornrows"],
-  ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"], ["h6", "cleanStubble", "Crop & Stubble"], ["h6", "shaved", "Skin Fade & Beard"],
+  ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"], ["h6", "cleanStubble", "Crop & Stubble"], ["h6", "stubble", "Crop & Shadow"],
+  ["h4", "as", "Bun & Stubble"], ["h4", "clean", "Bun"], ["h5", "as", "Fringe"], ["h5", "stubble", "Fringe & Stubble"], ["h1", "as", "Curls"], ["h1", "stubble", "Curls & Stubble"],
 ];
 const BUILD_WORD: Record<ToonBody, string> = { c1: "Slim", c2: "Strong", c3: "Tall" };
 const EXTRAS: readonly PlayerExtra[] = ["none", "sleeves", "none", "tape", "none", "headband", "none", "snood", "sleevesTape", "none", "tape", "none"];
@@ -272,6 +274,7 @@ export const PLAYER_PRESETS: readonly PeoplePreset[] = (() => {
   const out: PeoplePreset[] = [];
   const seen = new Set<string>();
   const turn = new Map<string, number>();
+  const worn = new Map<ToonHead, number>(), hairs = new Map<string, number>();
   const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
   let i = 0;
   for (const [heritage, n] of SQUAD_HERITAGE) {
@@ -279,23 +282,33 @@ export const PLAYER_PRESETS: readonly PeoplePreset[] = (() => {
     for (let k = 0; k < n; k++, i++) {
       const texture = H.textures[k % H.textures.length];
       const fits = PLAYER_VARIANTS.filter(([h, c, , m]) => styleTextures(h, CUTS[c], m).includes(texture));
-      // walk the fitting looks with a stride that visits every one before any repeats (per heritage and texture)
-      let stride = Math.max(1, Math.round(fits.length * 0.38));
-      while (gcd(stride, fits.length) !== 1) stride++;
+      // the head first: whichever that fits him the squad has fewest of so far (it is most of what tells two men apart),
+      // then the styles on that head in turn (a stride that visits every one before any repeats)
+      // (and a head that can carry a hairstyle nobody has yet is due a little sooner)
+      const due = (h: ToonHead) => (worn.get(h) ?? 0) - (fits.some((v) => v[0] === h && !hairs.has(v[3] ?? v[0])) ? 6 : 0);
+      const heads = fits.map((v) => v[0]).filter((h, j, all) => all.indexOf(h) === j).sort((a, b) => due(a) - due(b) || a.localeCompare(b));
+      const step = (n: number) => { let s = Math.max(1, Math.round(n * 0.38)); while (gcd(s, n) !== 1) s++; return s; };
       const nth = (turn.get(`${heritage}|${texture}`) ?? 0);
       turn.set(`${heritage}|${texture}`, nth + 1);
       const span = H.skin[1] - H.skin[0] + 1;
       for (let bump = 0; ; bump++) {
-        const [head, cut, look, hairMesh] = fits[(nth * stride + SQUAD_HERITAGE.findIndex(([h]) => h === heritage) * 5 + bump) % fits.length];
+        const at = nth + SQUAD_HERITAGE.findIndex(([h]) => h === heritage) * 5;
+        const own = fits.filter((v) => v[0] === heads[Math.floor(bump / 6) % heads.length]);
+        // (a hairstyle nobody has yet comes first)
+        const turnOf = own.map((_, j) => own[(at * step(own.length) + j) % own.length]);
+        const fresh = turnOf.slice().sort((a, b) => (hairs.get(a[3] ?? a[0]) ?? 0) - (hairs.get(b[3] ?? b[0]) ?? 0));
+        const [head, cut, look, hairMesh] = fresh[bump % fresh.length];
         const build = (["c1", "c2", "c3"] as const)[(i + k + bump) % 3];
         const skin = H.skin[0] + ((k + Math.floor(k / span) + bump) % span);
         const hair = H.hair[(k * 5 + i) % H.hair.length];
         const name = `${look} · ${BUILD_WORD[build]} · ${SKIN_TONES[skin].label}`;
         if (seen.has(name) && bump < 30) continue;
         seen.add(name);
+        worn.set(head, (worn.get(head) ?? 0) + 1);
+        hairs.set(hairMesh ?? head, (hairs.get(hairMesh ?? head) ?? 0) + 1);
         out.push({
           id: `ply-${String(i + 1).padStart(2, "0")}`, name, outfit: "kit", roles: ["player"], heritage, texture,
-          head, build, skin, hair, grey: 0, cut, hairMesh, age: 20 + ((i * 7) % 14), extra: EXTRAS[(i * 5 + k) % EXTRAS.length],
+          head, build, skin, hair, grey: 0, cut, hairMesh, age: head === "h1" || head === "h2" || head === "h5" ? 20 + ((i * 7) % 7) : 20 + ((i * 7) % 14), extra: EXTRAS[(i * 5 + k) % EXTRAS.length],
         });
         break;
       }
@@ -511,6 +524,9 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
 
   // his hair's own kind, and how far it and his beard have grown this week (grooming.ts; a labelled card, a story's cast: as written)
   faceId.coily = preset.texture === "coily" ? 1 : preset.texture === "curly" ? 0.55 : 0;
+  faceId.young = aged.beard < 0.65;
+  // (the bun head: a third of them keep the bun, the rest comb it back)
+  if (preset.head === "h4" && (hashId(`${id}#bun`) >>> 4) % 3) faceId.noBun = true;
   faceId.hairRing = hairMesh === "thinning" || hairMesh === "receding" ? 1 : 0;
   // his tattoos: worked out from who he is (a story's cast only when the story says so)
   if (!exact) faceId.ink = tattoosFor(id, age, role === "player");
