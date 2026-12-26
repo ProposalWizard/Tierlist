@@ -9,7 +9,7 @@ put(w, 0, pot.x + 0.5, pot.y - 0.5); go(w, 0.05); assert.equal(w.p[0].lives, LIV
 // Second jump: once, until he lands.
 w = mk(); let p = w.p[0]; p.power = "hopper"; put(w, 0, 6, 9); w.step(() => REST); go(w, 0.05, { jump: true }); assert.ok(p.vy > 12, "hops in the air"); go(w, 0.1); go(w, 0.05, { jump: true }); assert.ok(p.vy < 12, "only once");
 // Pebble coat: thorns do nothing.
-for (const power of ["", "pebble"] as const) { w = mk(9); p = w.p[0]; let t = -1; for (let x = 0; x < w.lv.w && t < 0; x++) if (w.lv.g[4][x] === "^") t = x; p.power = power; put(w, 0, t + 0.5, 4.2); go(w, 0.2); assert.equal(p.hearts, power ? 2 : 1, power || "bare"); }
+for (const power of ["", "pebble"] as const) { w = mk(9); p = w.p[0]; let t = -1; for (let x = 0; x < w.lv.w && t < 0; x++) if (w.lv.g[4][x] === "^") t = x; p.hearts = 2; p.power = power; put(w, 0, t + 0.5, 4.2); go(w, 0.2); assert.equal(p.hearts, power ? 2 : 1, power || "bare"); }
 // Warm wind lifts, and holding down sinks through it.
 w = mk(9); const v = w.lv.winds[0]; put(w, 0, v.x + v.w / 2, v.y + 0.5); go(w, 1); assert.ok(w.p[0].y > v.y + 4, `lifted to ${w.p[0].y}`); go(w, 1, { down: true }); assert.ok(w.p[0].y < v.y + 1, "slams down through it");
 // Standing on a wheel carries you round.
@@ -28,5 +28,5 @@ w = new World({ ...LEVELS[0], foes: LEVELS[0].foes.map((f) => ({ ...f })) }, [0,
 // A friend who joins late is told all of it and ends up the same.
 w = mk(8); w.mark("c0,1,50"); w.mark("e0,1,1"); w.mark(`p${pot.x},${pot.y}`); w.mark(`i${pot.x},${pot.y},0`); w.mark("g0,3"); const z = new World(LEVELS[8], [1], 2); z.t = w.t; z.replay = true; for (const a of w.all()) z.mark(a); z.replay = false; assert.equal(z.drops, w.drops); assert.equal(z.items.size, 1); assert.equal(z.p[0].rang, 3); assert.equal(z.rush[0].got.size, 1); assert.equal(z.p[1].lives, LIVES);
 // Old saves keep everything; the far places never move the first eight on.
-const old = tidy({ open: 5, seeds: [7, 1], best: [60], tally: { net: { lives: 3, conts: 2, bank: 9 } } }); assert.equal(old.seeds.length, 12); assert.equal(old.open, 5); assert.equal(old.tally.net.conts, 2); assert.equal(old.wide, false); assert.equal(finished(fresh(), 10, 1, 50).open, 0); assert.equal(finished(fresh(), 7, 1, 50).open, WALK - 1);
+const old = tidy({ open: 5, seeds: [7, 1], best: [60], tally: { net: { lives: 3, conts: 2, bank: 9 } } }); assert.equal(old.seeds.length, LEVELS.length); assert.equal(old.open, 5); assert.equal(old.tally.net.conts, 2); assert.equal(old.wide, false); assert.equal(finished(fresh(), 10, 1, 50).open, 0); assert.equal(finished(fresh(), 7, 1, 50).open, WALK - 1);
 console.log("mb round 3: ok"); process.exit(0);

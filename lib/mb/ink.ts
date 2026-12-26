@@ -1,0 +1,78 @@
+/**
+ * lib/mb/ink.ts — the drawn look of Mo and Barry (round 7, 26 Dec 2026: "sharp, clear, defined, simple").
+ *
+ * Everything you stand on is a pattern we draw ourselves, once, on a small canvas: packed pebbles in the garden, coiled
+ * roots under the rows, boards in the shed, glazed tiles in the hearth, slate in the flue. Flat colours, one dark line,
+ * one light edge. Behind the path the scene is painted in a few big quiet shapes, so what you can touch is always the
+ * clearest thing in the picture.
+ */
+import * as THREE from "three";
+import { C, rnd } from "./clay";
+import type { Look } from "./view";
+type X = CanvasRenderingContext2D;
+export const css = (c: THREE.Color) => `#${c.getHexString()}`;
+export const mix = (a: string, b: string, k: number) => css(C(a).lerp(C(b), k));
+const sheet = (w: number, h: number, draw: (x: X) => void, wrap = true) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d")!; x.lineJoin = x.lineCap = "round"; draw(x); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.premultiplyAlpha = true; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+/** Draw something nine times so it carries on over the edges. */
+const over = (x: X, s: number, px: number, py: number, r: number, f: () => void) => { for (const a of [-s, 0, s]) for (const b of [-s, 0, s]) { if (px + a + r < 0 || px + a - r > s || py + b + r < 0 || py + b - r > s) continue; x.save(); x.translate(px + a, py + b); f(); x.restore(); } };
+const stone = (x: X, r: number, n: number, seed: number, sq = 0.82) => { const p = Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283, k = r * (0.84 + rnd(seed + i * 3.1) * 0.26); return [Math.cos(a) * k, Math.sin(a) * k * sq]; }); x.beginPath(); p.forEach((q, i) => { const o = p[(i + 1) % n], m = [(q[0] + o[0]) / 2, (q[1] + o[1]) / 2]; if (!i) { const l = p[n - 1]; x.moveTo((l[0] + q[0]) / 2, (l[1] + q[1]) / 2); } x.quadraticCurveTo(q[0], q[1], m[0], m[1]); }); x.closePath(); };
+
+export type Ground = "pebble" | "root" | "board" | "tile" | "slate";
+export const GROUND: Record<string, Ground> = { roots: "root", shed: "board", hearth: "tile", flue: "slate", cave: "slate", frost: "slate", tree: "root" };
+/** Four tiles by four, repeating. */
+export function groundArt(L: Look, kind: Ground, seed: number) {
+  const S = 512, base = L.soil, dk = mix(L.soil, L.soil2, 0.42), lt = mix(L.soil, L.rim, kind === 'pebble' ? 0.2 : 0.24), line = mix(L.soil, L.soil2, 0.8);
+  return sheet(S, S, (x) => {
+    x.fillStyle = kind === "tile" || kind === "slate" ? line : base; x.fillRect(0, 0, S, S);
+    if (kind === "pebble") {
+      // big flat stones in the packed earth, kept well apart so the wall stays calm
+      const put: [number, number, number][] = []; for (let i = 0; i < 900 && put.length < 17; i++) { const px = rnd(seed + i * 1.7) * S, py = rnd(seed + i * 2.9 + 5) * S, r = put.length < 6 ? 46 + rnd(i) * 14 : 20 + rnd(i) * 9; if (put.some(([a, b, q]) => { const dx = Math.min(Math.abs(a - px), S - Math.abs(a - px)), dy = Math.min(Math.abs(b - py), S - Math.abs(b - py)); return Math.hypot(dx, dy * 1.12) < q + r + 26; })) continue; put.push([px, py, r]); }
+      put.forEach(([px, py, r], i) => over(x, S, px, py, r + 6, () => { const n = r > 30 ? 9 : 7; x.translate(0, r * 0.1); x.fillStyle = dk; stone(x, r + 2, n, i); x.fill(); x.translate(0, -r * 0.13); x.fillStyle = mix(base, L.rim, 0.1); stone(x, r, n, i); x.fill(); if (r > 14) { x.clip(); x.fillStyle = lt; x.beginPath(); x.ellipse(-r * 0.2, -r * 0.62, r * 0.62, r * 0.2, -0.12, 0, 7); x.fill(); } }));
+    } else if (kind === "root") {
+      for (let k = 0; k < 5; k++) { const y0 = (k + 0.5) * (S / 5), a = 13 + rnd(seed + k) * 12, w = 20 + rnd(seed + k * 5) * 16, ph = rnd(k * 9) * 6; const path = (dy: number) => { x.beginPath(); for (let i = -1; i <= 33; i++) { const u = i * 16, y = y0 + dy + Math.sin((u / S) * 6.283 + ph) * a + Math.sin((u / S) * 12.566 + ph * 2) * a * 0.35; if (i < 0) x.moveTo(u, y); else x.lineTo(u, y); } x.stroke(); }; x.strokeStyle = dk; x.lineWidth = w + 9; path(4); x.strokeStyle = mix(base, L.rim, 0.12); x.lineWidth = w; path(0); x.strokeStyle = lt; x.lineWidth = 5; path(-w * 0.3); }
+    } else if (kind === "board") {
+      const H = S / 4; for (let k = 0; k < 4; k++) { const y = k * H, off = (k % 2) * 200 + 60; x.fillStyle = mix(base, k % 2 ? L.rim : L.soil2, 0.09); x.fillRect(0, y, S, H); x.fillStyle = lt; x.fillRect(0, y + 5, S, 6); x.fillStyle = line; x.fillRect(0, y + H - 6, S, 8); x.fillRect(off, y, 6, H); x.fillStyle = dk; for (const q of [-18, 24]) for (const v of [32, 94]) { x.beginPath(); x.arc((off + q + S) % S, y + v, 6, 0, 7); x.fill(); } x.strokeStyle = dk; x.lineWidth = 4; for (let i = 0; i < 2; i++) { const cx = (off + 150 + i * 150) % S, yy = y + 48 + i * 34; x.beginPath(); x.moveTo(cx - 46, yy); x.quadraticCurveTo(cx, yy - 10, cx + 46, yy); x.stroke(); } }
+    } else if (kind === "tile") {
+      // round-shouldered tiles, laid like fish scales
+      const W = S / 4, H = S / 4; for (let j = 5; j >= -1; j--) for (let i = -1; i < 5; i++) { const px = i * W + (((j % 2) + 2) % 2) * (W / 2), py = j * H, v = rnd((((i % 4) + 4) % 4) * 3 + (((j % 4) + 4) % 4) * 11 + seed); const shp = (g: number) => { x.beginPath(); x.moveTo(px + g, py - 40); x.lineTo(px + W - g, py - 40); x.lineTo(px + W - g, py + H * 0.45); x.bezierCurveTo(px + W - g, py + H * 1.12, px + g, py + H * 1.12, px + g, py + H * 0.45); x.closePath(); }; x.fillStyle = line; shp(0); x.fill(); x.fillStyle = mix(base, v > 0.5 ? L.rim : L.soil2, v > 0.5 ? 0.04 + v * 0.1 : 0.1 + v * 0.24); shp(5); x.fill(); x.strokeStyle = lt; x.lineWidth = 6; x.beginPath(); x.moveTo(px + 20, py + H * 0.5); x.quadraticCurveTo(px + 26, py + H * 0.74, px + W * 0.4, py + H * 0.84); x.stroke(); }
+    } else {
+      const rows = 5, H = S / rows; for (let j = 0; j < rows; j++) { let px = -(j % 2) * 60; const ws = [150, 96, 128, 138]; for (let i = 0; i < 5; i++) { const w = ws[(i + j) % 4], y = j * H, v = rnd(((i % 4) + j * 4) * 7 + seed), d = (k: number) => rnd(j * 9 + (i % 4) * 5 + k) * 9; x.beginPath(); x.moveTo(px + 6 + d(1), y + 5); x.lineTo(px + w - 6, y + 5 + d(2) * 0.6); x.lineTo(px + w - 5 - d(3) * 0.6, y + H - 6); x.lineTo(px + 5, y + H - 5 - d(4) * 0.6); x.closePath(); x.fillStyle = mix(base, v > 0.5 ? L.rim : L.soil2, 0.05 + v * 0.16); x.fill(); x.save(); x.clip(); x.fillStyle = lt; x.fillRect(px, y + 4, w, 8); x.fillStyle = dk; x.fillRect(px, y + H - 18, w, 14); x.restore(); px += w; } }
+    }
+  });
+}
+/** The trim on top of the ground, seen from the front: round moss cushions with a dark line under them. Four tiles long. */
+export function trimArt(L: Look, hard: boolean) {
+  return sheet(1024, 192, (x) => { const line = mix(L.top, L.soil2, 0.72), mid = L.top, hi = L.top2;
+    if (hard) { x.fillStyle = line; x.fillRect(0, 0, 1024, 92); x.fillStyle = mid; x.fillRect(0, 0, 1024, 80); x.fillStyle = hi; x.fillRect(0, 0, 1024, 26); x.fillStyle = line; for (let i = 0; i < 4; i++) x.fillRect(i * 256 + 2, 0, 7, 88); return; }
+    const W = 128, bumps = Array.from({ length: 8 }, (_, i) => ({ x: i * W + W / 2, r: 72 + (i % 3) * 7, d: [16, 40, 24, 50, 20, 34, 46, 26][i] })); const each = (f: (b: (typeof bumps)[0], px: number) => void) => bumps.forEach((b) => [-1024, 0, 1024].forEach((o) => f(b, b.x + o)));
+    x.fillStyle = line; each((b, px) => { x.beginPath(); x.arc(px, 30 + b.d, b.r + 9, 0, 7); x.fill(); }); x.fillRect(0, 0, 1024, 60);
+    each((b, px) => { x.save(); x.beginPath(); x.arc(px, 28 + b.d, b.r, 0, 7); x.fillStyle = mid; x.fill(); x.clip(); x.fillStyle = mix(mid, hi, 0.45); x.beginPath(); x.arc(px - 8, 6 + b.d, b.r * 0.86, 0, 7); x.fill(); x.restore(); });
+    x.fillStyle = mix(mid, hi, 0.8); x.fillRect(0, 0, 1024, 34); each((b, px) => { x.fillStyle = hi; x.beginPath(); x.ellipse(px - 14, 34 + b.d * 0.4, 30, 12, -0.15, 0, 7); x.fill(); }); }, true);
+}
+/* ── what is behind: painted cards, each a repeating strip ── */
+const leafy = (x: X, px: number, py: number, h: number, w: number, a: number) => { x.save(); x.translate(px, py); x.rotate(a); x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(-w, -h * 0.3, -w * 0.8, -h * 0.8, 0, -h); x.bezierCurveTo(w * 0.8, -h * 0.8, w, -h * 0.3, 0, 0); x.fill(); x.restore(); };
+type Card = { z: number; /** how tall it stands, and where its foot is */ h: number; y: number; w: number; t: THREE.Texture };
+const card = (z: number, w: number, h: number, y: number, draw: (x: X, W: number, H: number) => void): Card => { const W = 2048, H = Math.round((W * h) / w); return { z, w, h, y, t: sheet(W, H, (x) => { for (const o of [-W, 0, W]) { x.save(); x.translate(o, 0); draw(x, W, H); x.restore(); } }) }; };
+export function backArt(L: Look, theme: string): Card[] {
+  const air = L.fog, h = L.hills, S = (k: number, to = 0.5) => mix(h[k], air, to), out: Card[] = [];
+  if (theme === "shed" || theme === "hearth" || theme === "flue" || theme === "roots") {
+    const a = mix(L.sky[1], L.soil2, 0.35), b = mix(a, L.soil2, 0.4), c = mix(a, L.sky[2], 0.1);
+    out.push(card(-22, 48, 36, -8, (x, W, H) => {
+      if (theme === "shed") { const n = 8; for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? a : c; x.fillRect((i * W) / n, 0, W / n + 1, H); x.fillStyle = b; x.fillRect((i * W) / n, 0, 9, H); }
+        // a window with the evening in it, and tools hung on their nails
+        const wx = W * 0.16, wy = H * 0.2, ww = W * 0.25, wh = H * 0.36; x.fillStyle = b; x.fillRect(wx - 26, wy - 26, ww + 52, wh + 52); const g = x.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, mix(L.sky[2], "#ffffff", 0.1)); g.addColorStop(1, mix(L.sky[2], "#ffffff", 0.55)); x.fillStyle = g; x.fillRect(wx, wy, ww, wh); x.fillStyle = mix(L.sky[2], L.sky[1], 0.4); leafy(x, wx + 90, wy + wh, 260, 90, 0.2); leafy(x, wx + 330, wy + wh, 330, 100, -0.15); x.fillStyle = b; x.fillRect(wx + ww / 2 - 10, wy, 20, wh); x.fillRect(wx, wy + wh / 2 - 10, ww, 20);
+        x.fillStyle = b; x.strokeStyle = b; const px = W * 0.62, py = H * 0.2; x.lineWidth = 30; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py + 420); x.stroke(); x.beginPath(); x.moveTo(px - 82, py + 400); x.lineTo(px + 82, py + 400); x.lineTo(px + 70, py + 600); x.quadraticCurveTo(px, py + 700, px - 70, py + 600); x.closePath(); x.fill(); const qx = W * 0.82; x.beginPath(); x.moveTo(qx, py); x.lineTo(qx, py + 500); x.stroke(); x.lineWidth = 22; for (const d of [-90, -30, 30, 90]) { x.beginPath(); x.moveTo(qx + d, py + 500); x.lineTo(qx + d, py + 640); x.stroke(); } x.beginPath(); x.moveTo(qx - 90, py + 500); x.lineTo(qx + 90, py + 500); x.stroke(); }
+      else if (theme === "roots") { x.fillStyle = b; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, mix(L.sky[2], a, 0.5)); g.addColorStop(0.6, a); g.addColorStop(1, b); x.fillStyle = g; for (const [cx, w] of [[0.27, 0.2], [0.76, 0.17]]) { x.beginPath(); x.ellipse(W * cx, H * 0.62, W * w, H * 0.52, 0, 0, 7); x.fill(); } x.strokeStyle = mix(b, L.soil, 0.25); [[0.03, 80], [0.5, 110], [0.98, 70]].forEach(([u, w], i) => { x.lineWidth = w; x.beginPath(); x.moveTo(W * u, -20); x.bezierCurveTo(W * u + 130, H * 0.3, W * u - 150, H * 0.6, W * u + 60, H + 20); x.stroke(); x.lineWidth = w * 0.4; x.beginPath(); x.moveTo(W * u, H * 0.42); x.quadraticCurveTo(W * u + (i % 2 ? 260 : -230), H * 0.5, W * u + (i % 2 ? 300 : -280), H * 0.86); x.stroke(); }); }
+      else { const bh = 112, bw = 256; x.fillStyle = b; x.fillRect(0, 0, W, H); for (let j = 0; j * bh < H; j++) for (let i = 0; i < 9; i++) { const v = rnd((i % 8) * 3 + j * 7); x.fillStyle = mix(a, v > 0.5 ? c : b, 0.12 + v * 0.3); x.beginPath(); x.roundRect(i * bw - (j % 2) * 128 + 5, j * bh + 5, bw - 10, bh - 10, 16); x.fill(); }
+        const arch = (cx: number, w: number, top: number, fill: string | CanvasGradient) => { x.beginPath(); x.moveTo(cx - w, H); x.lineTo(cx - w, top + w); x.arc(cx, top + w, w, Math.PI, 0); x.lineTo(cx + w, H); x.closePath(); x.fillStyle = fill; x.fill(); };
+        if (theme === "hearth") for (const cx of [W * 0.27, W * 0.77]) { arch(cx, 330, H * 0.24, b); const g = x.createRadialGradient(cx, H * 0.86, 40, cx, H * 0.86, 640); g.addColorStop(0, mix(L.sky[2], "#ffe08a", 0.3)); g.addColorStop(0.45, mix(L.sky[2], a, 0.45)); g.addColorStop(1, b); arch(cx, 276, H * 0.27, g); }
+        else for (const cx of [W * 0.3, W * 0.8]) { arch(cx, 120, H * 0.26, b); const g = x.createLinearGradient(0, H * 0.28, 0, H * 0.6); g.addColorStop(0, "#d8d0f4"); g.addColorStop(1, a); x.fillStyle = g; x.beginPath(); x.roundRect(cx - 84, H * 0.3, 168, H * 0.26, 84); x.fill(); } } })); return out; }
+  // Outdoors: a pale far garden, then a middle row, then a near one. Big shapes, few of them, all close to the colour of the air.
+  const row = (x: X, W: number, H: number, foot: number, c: string, d: string) => { x.fillStyle = c; x.beginPath(); x.moveTo(-10, H + 5); for (let i = 0; i <= 64; i++) { const u = i / 64; x.lineTo(u * W, H - foot * (1 + 0.34 * Math.sin(u * 6.283 + 1) + 0.16 * Math.sin(u * 18.85))); } x.lineTo(W + 10, H + 5); x.fill(); void d; };
+  out.push(card(-64, 130, 46, -14, (x, W, H) => { // the glasshouse at the end of the garden, and tall trees round it
+    const c = S(2, 0.62), d = S(2, 0.42); x.fillStyle = c; for (const [u, w, t] of [[0.06, 150, 0.36], [0.17, 110, 0.5], [0.9, 170, 0.32], [0.8, 110, 0.52]]) { x.beginPath(); x.ellipse(W * u, H * (t + 0.34), w, H * 0.34, 0, 0, 7); x.fill(); } if (theme === "plot" || theme === "meadow") { const gx = W * 0.48, gy = H * 0.86, w = 300, wall = 190; x.fillStyle = c; x.beginPath(); x.moveTo(gx - w, gy); x.lineTo(gx - w, gy - wall); x.lineTo(gx, gy - wall - 170); x.lineTo(gx + w, gy - wall); x.lineTo(gx + w, gy); x.fill(); x.strokeStyle = mix(c, "#ffffff", 0.5); x.lineWidth = 9; for (let i = -3; i <= 3; i++) { const q = gx + (i / 3) * w; x.beginPath(); x.moveTo(q, gy); x.lineTo(q, gy - wall); x.lineTo(gx + (q - gx) * 0.12, gy - wall - 160); x.stroke(); } x.beginPath(); x.moveTo(gx - w, gy - wall); x.lineTo(gx + w, gy - wall); x.moveTo(gx - w, gy - wall / 2); x.lineTo(gx + w, gy - wall / 2); x.stroke(); } row(x, W, H, 130, d, c); }));
+  out.push(card(-36, 84, 32, -10, (x, W, H) => { const c = S(1, 0.36), d = S(1, 0.14); [[0.09, 1], [0.38, 0.72], [0.67, 1.12], [0.9, 0.66]].forEach(([u, k], i) => { const px = W * u, foot = H - 90, g = H * 0.56 * k; x.fillStyle = x.strokeStyle = i % 2 ? c : mix(c, d, 0.4); if (theme === "plot" && i % 2 === 0) { x.lineWidth = 22; x.beginPath(); x.moveTo(px, foot); x.lineTo(px, foot - g); x.stroke(); for (let q = 0; q < 12; q++) { x.save(); x.translate(px, foot - g); x.rotate((q / 12) * 6.283); x.beginPath(); x.ellipse(0, -96 * k, 28 * k, 58 * k, 0, 0, 7); x.fill(); x.restore(); } x.beginPath(); x.arc(px, foot - g, 62 * k, 0, 7); x.fillStyle = d; x.fill(); x.fillStyle = c; leafy(x, px, foot - g * 0.35, 190 * k, 60, 1.05); leafy(x, px, foot - g * 0.22, 190 * k, 60, -1.05); } else for (const a of [-0.62, -0.2, 0.22, 0.66]) leafy(x, px, foot + 30, g * (1 - Math.abs(a) * 0.3), 105 * k, a); }); row(x, W, H, 118, d, c); }));
+  return out;
+}
+/** Flat clouds: two sizes, clean edges, a soft underside. */
+export function cloudArt(tint: string) { return sheet(512, 256, (x) => { const puffs: [number, number, number][] = [[118, 158, 54], [196, 116, 74], [292, 126, 66], [380, 160, 50]]; const all = (dy: number) => { x.beginPath(); for (const [a, b, r] of puffs) { x.moveTo(a + r, b + dy); x.arc(a, b + dy, r, 0, 7); } x.rect(110, 150 + dy, 280, 60); x.fill(); }; x.fillStyle = tint; all(0); x.globalCompositeOperation = "source-atop"; x.fillStyle = "#ffffff"; all(-20); }, false); }

@@ -41,6 +41,34 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
+- **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
+  not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
+  picture, controls as faint outlines (jump 96 px to 74 px, the others 66 px to 54 px).
+- **"Sharp clear defined simple graphics" / "the grass, Jesus Christ, just have a look."** One drawn pattern and one
+  clean edge for the ground, a dark line round what you can touch, a pale background of a few big shapes. No
+  photographed surfaces, no scattered random shapes.
+- **"You give me some one click UI bullshit."** A mini-game is played with the character, never a card of buttons.
+- **"Show me you doing it."** Send a before and after of the real screens during the work.
+
+### 26 Dec 2026 — Mo and Barry playtest (Leo and Mikey)
+- **Items must be seen and wanted at once.** "Less than half the size of a block, and a block is tiny … it should be more of a special thing, getting an item." About a block big, bright, with a glow, a pickup moment and a changed look; say what it does the first time.
+- **A boss shows how close it is to losing.** A bar, plus the boss itself changing.
+- **One place, five or six colours.** One palette per world; the HUD is a good size but never distracting.
+- **It should feel like a game, not a website**: a map you walk, both players say ready, a real transition into a place.
+- **Hold is a tap, not a press-and-hold.** Tap to start, tap to stop.
+- **"Every feature should be working fully at all times."** Voice stays on until someone turns it off, and mends itself.
+
+### 25 Dec 2026 — a game world must look rich and alive, never plain shapes (Leo, on Mo and Barry)
+- **"Low effort lazy little shapes … with bad colours and shading and lighting"**, said next to Harry's games in the
+  same repo; and "it doesn't feel alive enough". For any 3D world: real surface detail (photographed or painted, not
+  flat colour), light coming through leaves, reflections on shiny things, shade where things meet, a clear near /
+  middle / far, deep colours and no milky haze. Grass, plants, clouds and creatures move with the music and get out
+  of the player's way.
+- **"The enemies barely look like they're a real part of our game."** Creatures use the same materials, light and
+  size of detail as the heroes and the ground, and stand on it with a soft shadow.
+- Put a new still beside our best-looking game before showing it. (inferred)
+
 ### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
 - **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
   but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic

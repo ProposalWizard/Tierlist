@@ -144,12 +144,12 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
     },
     {
       "version": "0.166",
-      "title": "Leo's patch notes: Moss & Bramble, an online two-player platformer",
+      "title": "Leo's patch notes: Mo and Barry, an online two-player platformer",
       "author": "Leo",
       "publishedAt": "2026-12-25T13:26:05Z",
-      "updatedAt": "2026-12-25T18:32:51Z",
+      "updatedAt": "2026-12-26T17:21:43Z",
       "artifactUrl": null,
-      "updateNote": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together.",
+      "updateNote": "Round 7: a clean new drawn look, small see-through controls, a pairs game you climb about in, and a second route for the voice.",
       "updates": [
         {
           "at": "2026-12-25T13:26:05Z",
@@ -165,6 +165,26 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-25T18:32:51Z",
           "where": "Round 3, top of the page",
           "note": "Round 3: four big new places, hidden rooms, new powers, a wide view and a bell you ring together."
+        },
+        {
+          "at": "2026-12-25T19:47:50Z",
+          "where": "Round 4, top of the page",
+          "note": "Round 4: the game is now called Mo and Barry, and running, jumping and bumping have more weight."
+        },
+        {
+          "at": "2026-12-25T21:52:55Z",
+          "where": "Round 5, top of the page",
+          "note": "Round 5: a completely new look, slopes, swimming, new creatures and bosses, and voice chat."
+        },
+        {
+          "at": "2026-12-26T05:35:14Z",
+          "where": "Round 6, top of the page",
+          "note": "Round 6: two new worlds with a story and a map you walk, bigger items, a boss bar and voice that mends itself."
+        },
+        {
+          "at": "2026-12-26T17:21:43Z",
+          "where": "Round 7, top of the page",
+          "note": "Round 7: a clean new drawn look, small see-through controls, a pairs game you climb about in, and a second route for the voice."
         }
       ],
       "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
@@ -174,11 +194,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "label": "players, online"
         },
         {
-          "value": "12",
-          "label": "places"
+          "value": "16",
+          "label": "new places in two worlds"
         },
         {
-          "value": "36",
+          "value": "48",
           "label": "hidden seeds"
         },
         {
@@ -191,6 +211,102 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "kind": "added",
           "title": "Check these",
           "items": [
+            {
+              "title": "Talk for a whole evening on mobile signal",
+              "detail": "Both turn the mic on once. If the direct call fails, the voice takes a second route by itself."
+            },
+            {
+              "title": "Look at the new style",
+              "detail": "/mb. Refresh first. Any place on the map."
+            },
+            {
+              "title": "Play with the small controls",
+              "detail": "Faint outlines on the picture. Check your thumbs still find them."
+            },
+            {
+              "title": "Play the pairs game",
+              "detail": "The hut on the map. Drag anywhere to climb, tap the hand to knock a disc."
+            },
+            {
+              "title": "Open the gift pot",
+              "detail": "It is on the trellis now too. Knock one disc each."
+            },
+            {
+              "title": "Start a world together",
+              "detail": "/mb. Refresh first. Play with a friend, New world, Send the link. Then you both press I'm ready."
+            },
+            {
+              "title": "Walk the map",
+              "detail": "Mo leads and Barry follows. Walk onto a place, then Go in."
+            },
+            {
+              "title": "Watch a boss's bar",
+              "detail": "Potting Shed Castle, the end of the first world. The bar drops with every hit."
+            },
+            {
+              "title": "Pick up a coat",
+              "detail": "Bean first, then a chilli, a wing or a nut. You grow, then you change."
+            },
+            {
+              "title": "Pick up and throw with one tap",
+              "detail": "Stand next to your friend and tap the hand. Tap again to put them down, or spin to throw."
+            },
+            {
+              "title": "Talk for a whole evening",
+              "detail": "Turn on the mic once and leave it. It should never stay cut out."
+            },
+            {
+              "title": "Hear the place",
+              "detail": "Go under water or into the rain while you talk."
+            },
+            {
+              "title": "Open the gift pot and the pairs game",
+              "detail": "Both are huts on the map. Each opens again when you finish the world."
+            },
+            {
+              "title": "Share one view",
+              "detail": "Settings. Both of you stay on screen at all times."
+            },
+            {
+              "title": "Find the old places",
+              "detail": "Settings, The old places. All sixteen are still there."
+            },
+            {
+              "title": "See the new look",
+              "detail": "/mb. Refresh first. Every place, plant, creature and both heroes have been remade."
+            },
+            {
+              "title": "Slide down a hill",
+              "detail": "Tumbledown Hill, place 13. Run, then hold down on the way downhill."
+            },
+            {
+              "title": "Go for a swim",
+              "detail": "The Sunken Garden, place 14. Press jump to swim up, hold down to dive."
+            },
+            {
+              "title": "Beat the new bosses",
+              "detail": "The ends of Carp Weir, place 15, and The Paper Nest, place 16."
+            },
+            {
+              "title": "Talk to each other",
+              "detail": "In your room, press Talk to each other. Both of you need it on. Try it far apart and inside a puff."
+            },
+            {
+              "title": "Pop your friend's puff",
+              "detail": "It should pop as soon as you touch it."
+            },
+            {
+              "title": "Feel the new running",
+              "detail": "Run, then turn round fast. You skid before you go the other way."
+            },
+            {
+              "title": "Bump your friend at full speed",
+              "detail": "It knocks you both back, and a fast hit pops them off the ground."
+            },
+            {
+              "title": "See the new name",
+              "detail": "/mb. The game is called Mo and Barry."
+            },
             {
               "title": "Play a far place",
               "detail": "Map, Far places. All four are open."
@@ -259,7 +375,7 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "items": [
             {
               "title": "Online for two",
-              "detail": "A room with a five-letter code or a link. One is Moss, the other is Bramble."
+              "detail": "A room with a five-letter code or a link. One is Mo, the other is Barry."
             },
             {
               "title": "You help each other",

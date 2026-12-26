@@ -1,0 +1,70 @@
+/** lib/mb/make.ts — what a place is made of, and the helper that lays one out. The places themselves are in levels.ts (the first sixteen) and worlds.ts. */
+import { SLOPE, type Air } from "./sim";
+export type Theme = "meadow" | "cave" | "tree" | "dusk" | "frost" | "night" | "pond" | "plot" | "roots" | "shed" | "hearth" | "flue";
+export interface Foe { kind: "dozer" | "drip" | "burr" | "moth" | "toad" | "pill" | "fin" | "jelly" | "mole" | "wasp" | "spider" | "chick" | "cinder" | "spud" | "spark"; /** the ground under a pill bug, four a tile, so it can roll over hills */ ys?: number[]; a: number; b: number; y: number; speed: number; phase: number; amp: number; face: 1 | -1 }
+export interface Lift { x: number; y: number; n: number; dx: number; dy: number; every: number; phase: number; /** on a water wheel: x, y is the hub and r how far out */ r?: number }
+export interface Box { x: number; y: number; w: number; h: number }
+/** Comes on and off: a sprinkler lifts you, steam burns. */
+export interface Jet { x: number; y: number; w: number; h: number; every: number; /** the share of the time it is on */ on: number; phase: number; kind: "lift" | "burn" }
+/** Something heavy on a string. Keep clear of the end of it. */
+export interface Swing { x: number; y: number; len: number; arc: number; every: number; phase: number }
+/** Stand on the button and its bridge is there for a few seconds. */
+export interface Plate { x: number; y: number; secs: number; tiles: [number, number][] }
+/** Heat that rises once somebody steps into `on`. */
+export interface Tide { x: number; y: number; w: number; h: number; secs: number; on: Box }
+/** Touch the chime and its drops appear for a few seconds. Catch them all and you both get a life. */
+export interface Chime { x: number; y: number; secs: number; drops: { x: number; y: number }[] }
+export interface Level { id: number; name: string; theme: Theme; ice: boolean; w: number; h: number; g: string[][]; start: { x: number; y: number }; goal: { x: number; y: number }; seeds: { x: number; y: number }[]; lamps: { x: number; y: number }[]; foes: Foe[]; lifts: Lift[]; /** warm wind that carries you up */ winds: Box[]; /** ponds and streams you swim in */ waters: Box[]; /** hidden rooms: look like solid ground until somebody walks in */ hollows: Box[]; rushes: Chime[]; /** the inside of a great tree: a wall of bark behind you */ bark?: Box; boss?: { a: number; b: number; y: number; hops: boolean; kind?: "carp" | "hornet" | "magpie" | "teapot"; hp?: number; name?: string }; jets?: Jet[]; swings?: Swing[]; plates?: Plate[]; tides?: Tide[]; /** glowing pits: touch the glow and you are out */ hots?: { x: number; w: number; y: number }[]; moods?: (Box & { kind: Air })[]; /** what the air is like where no mood says otherwise */ air?: Air; /** only lit round the two of them */ dark?: boolean; /** falling rain, with thunder */ storm?: boolean }
+
+export class Make {
+  constructor(readonly H = 24) { this.g = Array.from({ length: H }, () => []); }
+  g: string[][]; winds: Box[] = []; waters: Box[] = []; hollows: Box[] = []; rushes: Chime[] = []; bark?: Box; at = 0; top = 3; seeds: Level["seeds"] = []; lamps: Level["lamps"] = []; foes: Foe[] = []; lifts: Lift[] = []; goal = { x: 0, y: 0 }; boss?: Level["boss"];
+  private fill(n: number) { for (let y = 0; y < this.H; y++) for (let x = this.at; x < this.at + n; x++) this.g[y][x] ??= " "; }
+  /** Ground, n long, `h` high. Returns where it starts. */
+  land(n: number, h = this.top) { const a = this.at; this.fill(n); for (let x = a; x < a + n; x++) for (let y = 0; y < h; y++) this.g[y][x] = "#"; this.at += n; this.top = h; return a; }
+  gap(n: number) { const a = this.at; this.fill(n); this.at += n; return a; }
+  put(x: number, y: number, c: string) { if (this.g[y] && x >= 0) this.g[y][x] = c; return this; }
+  row(x: number, y: number, s: string) { for (let i = 0; i < s.length; i++) if (s[i] !== " ") this.put(x + i, y, s[i]); return this; }
+  box(x: number, y: number, w: number, h: number, c = "#") { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.put(x + i, y + j, c); return this; }
+  /** An arc of drops, showing a jump. */
+  arc(x: number, y: number, n: number, up = 2) { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0; this.put(x + i, Math.round(y + 4 * up * u * (1 - u)), "d"); } return this; }
+  roof(a: number, b: number, y: number) { for (let x = a; x < b; x++) for (let j = y; j < this.H; j++) if (this.g[j][x] === " ") this.g[j][x] = "#"; return this; }
+  seed(x: number, y: number) { this.seeds.push({ x, y }); return this; }
+  lamp(x: number, y = this.top) { this.lamps.push({ x: x + 0.5, y }); return this; }
+  foe(kind: Foe["kind"], a: number, b: number, y: number, o: Partial<Foe> = {}) { this.foes.push({ kind, a: a + 0.5, b: b + 0.5, y, speed: kind === "moth" ? 2.6 : kind === "drip" ? 1.5 : 2, phase: (this.foes.length * 0.37) % 1, amp: 1.1, face: -1, ...o }); return this; }
+  lift(x: number, y: number, n: number, dx: number, dy: number, every = 5, phase = 0) { this.lifts.push({ x, y, n, dx, dy, every, phase }); return this; }
+  /** A wheel of `k` platforms, each n wide, turning round a hub. */
+  wheel(x: number, y: number, r: number, k = 4, n = 3, every = 14) { for (let i = 0; i < k; i++) this.lifts.push({ x, y, n, dx: 0, dy: 0, every, phase: i / k, r }); return this; }
+  wind(x: number, y: number, w: number, h: number) { this.winds.push({ x, y, w, h }); return this; }
+  /** A room cut out of the ground and hidden behind a false front. */
+  hollow(x: number, y: number, w: number, h: number) { this.box(x, y, w, h, " "); this.hollows.push({ x, y, w, h }); return this; }
+  chime(x: number, y: number, secs: number, drops: [number, number][]) { this.rushes.push({ x, y, secs, drops: drops.map(([a, b]) => ({ x: a, y: b })) }); return this; }
+  jets: Jet[] = []; swings: Swing[] = []; plates: Plate[] = []; tides: Tide[] = []; hots: { x: number; w: number; y: number }[] = []; moods: (Box & { kind: Air })[] = []; extra: Partial<Level> = {};
+  jet(kind: Jet["kind"], x: number, y: number, w: number, h: number, every = 3.6, on = 0.5, phase = 0) { this.jets.push({ kind, x, y, w, h, every, on, phase }); return this; }
+  swing(x: number, y: number, len: number, every = 3, phase = 0, arc = 1.05) { this.swings.push({ x: x + 0.5, y, len, every, phase, arc }); return this; }
+  /** A button at x, y and the bridge it makes: rows of [x, y, length]. */
+  plate(x: number, y: number, secs: number, rows: [number, number, number][]) { const tiles: [number, number][] = []; for (const [a, b, n] of rows) for (let i = 0; i < n; i++) { this.put(a + i, b, "q"); tiles.push([a + i, b]); } this.plates.push({ x, y, secs, tiles }); return this; }
+  tide(x: number, y: number, w: number, h: number, secs: number, on: Box) { this.tides.push({ x, y, w, h, secs, on }); return this; }
+  /** A gap with something glowing at the bottom. */
+  hot(n: number, y = 1.4) { const a = this.gap(n); this.hots.push({ x: a - 0.02, w: n + 0.04, y }); return a; }
+  mood(kind: Air, x: number, y: number, w: number, h: number) { this.moods.push({ kind, x, y, w, h }); return this; }
+  /** Something round that rolls from one end to the other, again and again. */
+  spud(a: number, b: number, face: 1 | -1, k = 1, speed = 5) { this.roll(a, b, speed); const f = this.foes.pop()!; for (let i = 0; i < k; i++) this.foes.push({ ...f, kind: "spud", face, phase: i / k }); return this; }
+  bell(x: number, y = this.top) { this.goal = { x: x + 0.5, y }; return this; }
+  /** A pool `n` long and `deep` tiles deep, its bed at `floor`. The water stops just under the banks. */
+  pool(n: number, floor: number, top = this.top) { const a = this.at; this.land(n, floor); this.top = top; this.waters.push({ x: a, y: floor, w: n, h: top - floor - 0.25 }); return a; }
+  /** Ground that climbs or drops to `h`: gentle (two tiles for each one up) or steep. */
+  hill(h: number, steep = false) { const a = this.at, up = h > this.top, n = Math.abs(h - this.top), base = this.top; for (let i = 0; i < n; i++) { const y = up ? base + i : base - i - 1; for (const c of steep ? [up ? "/" : "\\"] : up ? ["a", "b"] : ["e", "f"]) { this.land(1, y); this.put(this.at - 1, y, c); } } this.top = h; return a; }
+  /** A pill bug rolling between a and b over whatever ground is there. */
+  roll(a: number, b: number, speed = 3.4) { const ys: number[] = []; for (let i = 0; i <= (b - a) * 4; i++) { const x = a + 0.5 + i / 4, tx = Math.floor(x); let y = 0; while (y < this.H && this.g[y][tx] === "#") y++; const s = SLOPE[this.g[y]?.[tx]]; ys.push(s ? y + s[0] + (s[1] - s[0]) * (x - tx) : y); } return this.foe("pill", a, b, ys[0], { speed, ys }); }
+  /** Rounds the steps outdoors into little hills, wherever nothing stands in the way. */
+  soften() {
+    const top = (x: number) => { let y = 0; while (y < this.H && this.g[y][x] === "#") y++; return y; }, clear = (x: number, y: number) => [0, 1, 2].every((k) => (this.g[y + k]?.[x] ?? " ") === " "), used = (a: number, b: number, y: number) => this.foes.some((f) => f.a < b + 1.2 && f.b > a - 0.2 && Math.abs(f.y - y) < 3) || this.lamps.some((l) => l.x > a - 1 && l.x < b + 1) || this.rushes.some((r) => r.x >= a - 1 && r.x <= b);
+    for (let x = 3; x < this.at - 3; x++) { const l = top(x - 1), r = top(x), n = Math.abs(r - l), up = r > l; if (!l || !r || n < 1 || n > 2) continue; const lo = Math.min(l, r), run = Array.from({ length: n * 2 }, (_, i) => (up ? x - 1 - i : x + i)); if (!run.every((c) => top(c) === lo && Array.from({ length: n + 1 }, (_, k) => lo + k).every((y) => clear(c, y)))) continue; if (used(Math.min(...run), Math.max(...run) + 1, lo)) continue;
+      run.forEach((c, i) => { const y = lo + n - 1 - Math.floor(i / 2); for (let j = lo; j < y; j++) this.g[j][c] = "#"; this.g[y][c] = up ? (i % 2 ? "a" : "b") : i % 2 ? "f" : "e"; }); }
+    return this;
+  }
+  done(id: number, name: string, theme: Theme): Level { this.fill(0); if (!["cave", "roots", "shed", "flue", "hearth"].includes(theme)) this.soften(); return { id, name, theme, ice: theme === "frost", w: this.at, h: this.H, g: this.g, start: { x: 4.5, y: this.startY }, goal: this.goal, seeds: this.seeds, lamps: this.lamps, foes: this.foes, lifts: this.lifts, winds: this.winds, waters: this.waters, hollows: this.hollows, rushes: this.rushes, bark: this.bark, boss: this.boss, jets: this.jets, swings: this.swings, plates: this.plates, tides: this.tides, hots: this.hots, moods: this.moods, ...this.extra }; }
+  startY = 3;
+}
+

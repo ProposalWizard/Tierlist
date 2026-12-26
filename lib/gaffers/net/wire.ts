@@ -24,5 +24,5 @@ export function tabWire(code: string, lag = 0, game = "gaffers"): Wire {
   const bc = new BroadcastChannel(game + "-" + code); let shut = false; const w: Wire = { onMessage: () => {}, onState: () => {}, send(m) { const t = JSON.stringify(m); setTimeout(() => { if (!shut) bc.postMessage(t); }, lag * (0.8 + Math.random() * 0.4)); }, wake() {}, close() { setTimeout(() => { shut = true; bc.close(); }, lag * 2 + 50); } };
   bc.onmessage = (e) => { if (!shut) w.onMessage(JSON.parse(e.data as string)); }; setTimeout(() => w.onState("on"), 30); return w;
 }
-/** `game` keeps each game's rooms apart (Moss & Bramble uses "mb"). */
+/** `game` keeps each game's rooms apart (Mo and Barry uses "mb"). */
 export function wireFor(code: string, game = "gaffers"): Wire { const q = new URLSearchParams(location.search); return process.env.NODE_ENV !== "production" && q.get("wire") === "local" ? tabWire(code, +(q.get("lag") ?? 0), game) : liveWire(code, game); }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { LEVELS } from "../../lib/mb/levels";
 import { World, type Input } from "../../lib/mb/sim";
 const only = process.argv[2], FOES = process.argv[3] === "foes", LEG = process.argv[4] === undefined ? -1 : +process.argv[4]; /* "foes 2": only from the second lantern to the next (0 = from the start) */ // "foes": with every enemy in, and never touching one; the bell only
- const T: Input[] = [[1, 1, 1, 0], [1, 0, 1, 0], [-1, 1, 1, 0], [-1, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 0], [1, 1, 0, 0], [0, 0, 0, 1]].map(([x, j, r, d]) => ({ x, jump: !!j, run: !!r, down: !!d })); const N = 12;
+ const T: Input[] = [[1, 1, 1, 0], [1, 0, 1, 0], [-1, 1, 1, 0], [-1, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 0], [1, 1, 0, 0], [0, 0, 0, 1], ...(process.env.SWIM ? [[-1, 0, 0, 1], [1, 0, 0, 1]] : [])].map(([x, j, r, d]) => ({ x, jump: !!j, run: !!r, down: !!d })); const N = 12;
 let bad = 0;
 /** A climb is proved in two halves: the start to its last lantern, then on from there. "11a" and "11b" run one half each. */
 const half = only?.slice(-1), JOBS = LEVELS.flatMap((lv) => (lv.h > 40 ? [{ lv, part: "a" }, { lv, part: "b" }] : [{ lv, part: "" }]));
@@ -19,7 +19,7 @@ for (const { lv, part } of JOBS) {
     if (!s) { for (let i = 0; i <= W && !s; i++) s = q[i].pop(); } if (!s) break; n++;
     for (const k of T) {
       Object.assign(p, s.p); w.t = s.t; w.marks.clear(); w.items.clear(); w.deadAt.clear(); w.lamp = -1; w.won = w.ring = 0; w.both = false; p.rang = 0; for (const m of s.pots) w.marks.add(m); w.seeds = 0; w.falls = 0; const hp = p.hearts;
-      for (let i = 0; i < N && !p.out; i++) w.step(() => k); w.fx.length = 0; w.news.length = 0; seeds |= w.seeds; if (LEG >= 0 && LEG < lv.lamps.length ? w.marks.has("l" + LEG) : part === "a" ? w.marks.has("l" + (lv.lamps.length - 1)) : w.ring) goal = true; if (p.out || p.hearts < hp || w.ring) continue; p.power = ""; p.hopped = false; p.hearts = 3; p.inv = 0; const c = key(); if (seen.has(c)) continue; seen.add(c); if (p.x > far) far = p.x; const cell = Math.max(0, at()); hi = Math.max(hi, cell); q[cell].push({ p: { ...p }, t: w.t, pots: Array.from(w.marks).filter((m) => m[0] === "p") });
+      for (let i = 0; i < N && !p.out; i++) w.step(() => k); w.fx.length = 0; w.news.length = 0; seeds |= w.seeds; if (LEG >= 0 && LEG < lv.lamps.length ? w.marks.has("l" + LEG) : part === "a" ? w.marks.has("l" + (lv.lamps.length - 1)) : w.ring) goal = true; if (p.out || p.hearts < hp || w.ring) continue; p.power = ""; p.hopped = false; p.hearts = process.env.BIG ? 2 : 1; p.inv = 0; const c = key(); if (seen.has(c)) continue; seen.add(c); if (p.x > far) far = p.x; const cell = Math.max(0, at()); hi = Math.max(hi, cell); q[cell].push({ p: { ...p }, t: w.t, pots: Array.from(w.marks).filter((m) => m[0] === "p") });
     }
   }
   const ok = goal && (FOES || (seeds & WANT) === WANT); if (!ok) bad++; console.log(`${ok ? "ok  " : "BAD "} ${lv.id + 1}${part}${LEG >= 0 ? ` leg ${LEG}` : ""} ${lv.name}: ${lv.w} long · ${part === "a" ? "last lantern" : "bell"} ${goal ? "yes" : `NO (got to ${far.toFixed(0)}, step ${hi} of ${W}, bell at ${lv.goal.x})`} · seeds ${[0, 1, 2].filter((i) => WANT & (1 << i)).map((i) => (seeds & (1 << i) ? "✓" : `✗(${lv.seeds[i].x},${lv.seeds[i].y})`)).join(" ")} · ${n} tries`);
