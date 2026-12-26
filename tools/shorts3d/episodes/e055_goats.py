@@ -42,10 +42,11 @@ def mz(t):
     return UH(x)
 def goat(loc,s=1.):
     """a golden goat on its plinth: our own little statue"""
-    au=mat('#f2b52a',.2,.55,glow=.42,spec=.9,rim=(.8,'#fff2b0'),key='gold');o=[sph(.30,au,(0,0,.62),(1.35,.72,.80),seg=20),sph(.17,au,(-.40,0,1.02),(1.25,.72,.85),seg=16),sph(.085,au,(-.58,0,.97),(1.2,.8,.8),seg=12)]
-    n=cyl(.12,.42,au,(-.30,0,.84),(0,-28,0),r2=.10);o.append(n);o+=[cyl(.05,.46,au,(x,y,.23),r2=.045) for x in(-.24,.25) for y in(-.11,.11)]
-    for y in(-.07,.07): o.append(tube([(-.36+.16*math.sin(a*.42)+a*.030,y*(1+a*.12),1.12+.17*math.sin(a*.36)) for a in range(9)],.030,au));o.append(sph(.05,au,(-.33,y*2.2,1.02),(.7,1.7,.5),seg=8))
-    o+=[cyl(.045,.20,au,(-.50,0,.83),(0,14,0),r2=.008),sph(.06,au,(.40,0,.84),(1,.7,1.3),seg=10)];g=under(o,loc=loc);g.scale=(s,)*3;return g
+    au=mat('#f2b52a',.2,.55,glow=.42,spec=.9,rim=(.8,'#fff2b0'),key='gold');ey=mat('#3a2408',.4,key='goateye')
+    o=[sph(.25,au,(0,0,.64),(1.45,.74,.86),seg=20),sph(.25,au,(-.19,0,.69),(.95,.78,1.02),seg=18),sph(.23,au,(.21,0,.66),(.95,.80,.98),seg=18),sph(.15,au,(-.42,0,1.08),(1.15,.74,.88),seg=16),sph(.085,au,(-.56,0,1.02),(1.25,.80,.80),seg=12)]
+    o.append(cyl(.135,.44,au,(-.32,0,.89),(0,-24,0),r2=.095));o+=[cyl(.042,.48,au,(x,y,.27),r2=.062) for x in(-.25,.26) for y in(-.12,.12)]+[cyl(.056,.07,au,(x,y,.035),r2=.046) for x in(-.25,.26) for y in(-.12,.12)]
+    for y in(-.06,.06): o.append(tube([(-.38+.17*(1-math.cos(a*.30)),y*(1+a*.13),1.17+.25*math.sin(a*.30)) for a in range(9)],.030,au));o.append(sph(.06,au,(-.33,y*2.5,1.09),(.7,1.7,.45),seg=8));o.append(sph(.020,ey,(-.50,y*1.55,1.11),(1,.7,1),seg=8))
+    o+=[cyl(.008,.20,au,(-.53,0,.86),r2=.042),sph(.055,au,(.385,0,.84),(.8,.7,1.6),seg=10)];g=under(o,loc=loc);g.scale=(s,)*3;return g
 def gold(r=.17): return sph(r,mat('#f2b52a',.2,.6,glow=.45,spec=.9,rim=(.8,'#fff2b0'),key='gold'),(0,0,-50),seg=16)
 class World:
     def __init__(s):
@@ -247,6 +248,6 @@ def cover():
     """the two of them and the golden goat, close"""
     kib.FOG[0]=None;sky('#0c1230','#2b3b78',.9);m=Man('toon-p6',**MB);r=realkit.head(Man('toon-p4',**RM),'por7r');box((14,9,.1),mat('#2f9444',.8,key='cg'),(0,0,-.05))
     R=terrace(-9,9,4.6,8,crowd=('crowd_blue_0','crowd_mixed_0','crowd_red_0','crowd_mixed_1'),z0=.8,c='#59627a',each=9.,step=(.62,.40));box((20,.02,8),flat('#0a1028',.6,.72),(0,4.2,3.6))
-    g=goat((0,-.10,.98),.86);g.rotation_euler=(0,0,math.radians(38));cyl(.30,.98,mat('#e9edf7',.5,key='pli'),(0,-.10,.49),r2=.27)
+    g=goat((0,.10,1.12),.62);g.rotation_euler=(0,0,math.radians(26));cyl(.23,1.12,mat('#e9edf7',.5,key='pli'),(0,.10,.56),r2=.21)
     light('AREA',(-2.4,-3.2,3.4),(0,0,1.4),240,'#fff1dc',1.8);light('AREA',(2.6,-2.6,3.),(0,0,1.4),170,'#cfe0ff',1.8,shadow=False);light('SPOT',(0,-.4,6),(0,0,1.2),900,'#ffe2a0',.5,spot=46);light('AREA',(0,3,3),(0,0,1.5),200,'#9fb6ff',1.5,shadow=False)
-    r.at(-.74,.10,58).pose('idle',.3,inplace=True,look=(8,0));m.at(.74,.10,-58).pose('idle',.3,inplace=True,look=(-8,0));r.reach('R',(-.40,-.34,1.60),(0,-.6,-.8));m.reach('L',(.40,-.34,1.60),(0,-.6,-.8));r.feel('stare');m.feel('stare');cam((0,-4.6,1.45),(0,0,1.80),36,f=7,focus=(0,-.1,1.5))
+    r.at(-.50,-.10,46).pose('idle',.3,inplace=True,look=(8,0));m.at(.50,-.10,-46).pose('idle',.3,inplace=True,look=(-8,0));r.feel('stare');m.feel('stare');cam((0,-3.7,1.50),(0,0,1.72),36,f=8,focus=(0,-.1,1.5))
