@@ -92,8 +92,10 @@ VIC: The foot.
 PLAY foot2
 IF foot2.his
 > It's stuck in the top corner. Somebody has to go and get it down with a pole. Nobody says anything.
-ELSE
+ELSIF foot2.how=bar
 > It hits the bar. The whole goal moves back a yard. Nobody says anything.
+ELSE
+> The next one's stuck in the top corner. Somebody has to go and get it down with a pole. Nobody says anything.
 ENDIF
 [wait 1.6]
 GARRITY (quiet): Oh, hello.
@@ -366,12 +368,28 @@ IF picked.fifth=ellis
 > In the car park, a very quiet man's leaning on his horn.
 ELSIF picked.fifth=marv
 > He's turned round before it's gone in.
+IF fifth.at
+MARV: {flag.fifth.at}.
+ELSE
 MARV: Bottom left.
+ENDIF
 ELSE
 > You can't hear it. You can hear Garrity.
 ENDIF
 ELSE
+IF fifth.how=bar
 > It hits the bar. You can hear the bar.
+ELSIF fifth.how=post
+> It hits the post. You can hear the post.
+ELSIF fifth.how=saved
+> The keeper saves it. You can hear his gloves.
+ELSIF fifth.how=over
+> It goes over. You can hear it land.
+ELSIF fifth.how=wide
+> It goes wide. You can hear it hit the boards.
+ELSE
+> It doesn't go in. You can hear everybody breathe.
+ENDIF
 [wait 1.8]
 IF picked.fifth=ellis
 > In the car park, a very clean car starts its engine.

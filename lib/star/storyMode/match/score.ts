@@ -33,13 +33,12 @@ const level = (n: number, mine = 0): Beat => ({ score: [n + mine, n] });
 
 const TELL: Record<string, Teller> = {
   firsthalf: (k) => ({ score: [2 + g(k("third")), 0] }),
-  // 3-0 at half-time (Marv's three), pulled back to 3-3, and the pub's page says 4-3: if it isn't yours, it's somebody's.
+  // 3-0 at half-time (Marv's three), pulled back to 3-3: the pub's page says 4-3 if you got the winner, 3-3 if you did not.
   // The half-time kick is Dad in his coat: it does not count.
   sunday: (k, next) => {
     if (next === "first") return { score: [3, 0] };
     if (next === "pass") return { score: [3, 3], said: "The Red Lion get one back. Then two. Then three." };
-    if (next || g(k("winner"))) return { score: [3 + g(k("winner")), 3] };
-    return { score: [4, 3], said: "Their keeper kicks it out. It hits somebody and goes in." };
+    return { score: [3 + g(k("winner")), 3] };
   },
   debut: (k) => ({ score: [1 + g(k("left")) + g(k("last")), 1] }),
   // Neither of these is a goal: a ball to Garrity, and the run that gets you pulled down.

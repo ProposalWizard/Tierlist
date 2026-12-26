@@ -40,13 +40,13 @@ export interface MomentPlan {
   foe?: Record<number, CastId>;
   /** Nobody in goal, or where he stands. */
   keeper?: "off" | XY;
-  /** What he has on, when it is not his team's (Dad's coat). */
   /** How many run to him when it goes in (3). */
   /** It gets to him and he heads it on the bar: shown (joy.ts dressBar). */
   nod?: true;
   crowd?: number;
   /** It is in before he moves: the keeper stands and watches it. For the kick that cannot miss. */
   rooted?: boolean;
+  /** What he has on, when it is not his team's (Dad's coat). */
   keeperKit?: { shirt: string; shorts: string };
   /** A pass: is he the man to finish it (how good he is, 0..100), or is the pass the end of it (0)? */
   finish?: number;
@@ -62,8 +62,10 @@ export interface MomentPlan {
   press?: number;
   /** The words after it, one short line each. None where the script itself says what happened next. */
   good?: string;
+  /** True of ANY miss: it may not say how. */
   bad?: string;
-  over?: string; saved?: string;
+  /** ... and these when it was that (came.ts): off the frame, over and gone, over the bar only, wide (or over the bar, with no word of its own), a man in the way. */
+  saved?: string; post?: string; over?: string; high?: string; wide?: string; stopped?: string;
   /** Your team-mate got there but did not score. */
   got?: string;
 }
@@ -89,12 +91,12 @@ export const MOMENTS: Record<string, MomentPlan> = {
   "trial.left1": {
     from: [376, 2], def: [], keeper: "off",
     extras: [{ x: 41.5, y: 18.5, side: "them" }, { x: 43.4, y: 17.2, side: "them" }],
-    good: "In.", bad: "Wide. There was nobody in goal.", over: "Over the goal. Over the fence.",
+    good: "In.", bad: "There was nobody in goal.", wide: "Wide. There was nobody in goal.", high: "Over. There was nobody in goal.", over: "Over the goal. Over the fence.",
   },
   "trial.left2": {
     from: [376, 2], def: [], keeper: "off",
     extras: [{ x: 38.4, y: 15.6, side: "them" }, { x: 40.2, y: 14.4, side: "them" }, { who: "garrity", x: 42.2, y: 16.4, side: "them" }, { who: "ellis", x: 24.6, y: 13.4, side: "them" }, { x: 22.9, y: 15.2, side: "them" }],
-    good: "In.", bad: "Wide. Everybody saw it.", over: "Over the fence. That's where the cars are.",
+    good: "In.", bad: "Everybody saw it.", wide: "Wide. Everybody saw it.", high: "Over. Everybody saw it.", over: "Over the fence. That's where the cars are.",
   },
   "trial.right1": {
     from: [376, 2], flip: true, def: [], keeper: [34.5, 1.4],
@@ -103,7 +105,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   },
   "trialgame.chance": {
     from: [42, 0], def: [0, 1], mates: [{ at: "sec1", who: "garrity" }], press: 0.7,
-    good: "In. The game stops.", bad: "It's still going.", over: "It's still going up.", saved: "He gets a hand to it. It keeps going.",
+    good: "In. The game stops.", bad: "Everybody has a look at your foot.", wide: "It's still going.", over: "It's still going up.", saved: "He gets a hand to it.",
   },
   // ---- 3. THE CAGE ----
   "cage1.wall1": {
@@ -128,11 +130,11 @@ export const MOMENTS: Record<string, MomentPlan> = {
   },
   "cage2.yours2": {
     ease: -0.13, from: [473, 3], def: [1], put: { 1: [33.4, 8.9] }, keeper: "off", press: 0.45,
-    good: "Past him.", bad: "The fence again.", over: "Over the fence.",
+    good: "Past him.", bad: "The fence again.", stopped: "He gets a foot to it.", over: "Over the fence.",
   },
   "cage2.his2": {
     from: [117, 3], flip: true, def: [2], put: { 2: [35.4, 8.6] }, keeper: "off",
-    good: "In off the painted post.", bad: "A bit better.", over: "Over the fence.",
+    good: "In. With his right.", bad: "A bit better.", over: "Over the fence.",
   },
   // ---- 4. THE DEBUT ----
   "debut.touch": {
@@ -155,7 +157,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   // ---- 6. THE REC, GOLD ----
   "rec2.ball": {
     from: [786, 1], flip: true, def: [5, 1], put: { 5: [38.6, 9.4] }, mates: [{ at: "fol", who: "marv", go: [31.3, 12.6] }], finish: 88,
-    good: "He doesn't break stride.", got: "It gets there. He falls over the ball.", bad: "Too much on it. He goes and gets it.",
+    good: "He doesn't break stride.", got: "It gets there. He falls over the ball.", bad: "It doesn't get to him.", wide: "Too much on it. He goes and gets it.",
   },
   "rec2.marvleft": {
     from: [408, 0], def: [1, 4, 6], mates: [{ at: "sec1", who: "jamie" }],
@@ -167,7 +169,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   },
   "rec2.two": {
     from: [243, 0], def: [1], put: { 1: [32.6, 8.1] }, mates: [{ at: "sec0", who: "marv", put: [33, 10.6] }], finish: 90,
-    good: "In.", got: "He gets it. The keeper gets it off him.", bad: "You each thought it was the other one's.",
+    good: "In.", got: "He gets it. It doesn't go in.", bad: "You each thought it was the other one's.",
   },
   // ---- 7. THE SEMI-FINAL ----
   "semi.semileft": {
@@ -188,7 +190,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   },
   "final1.f2": {
     from: [764, 1], flip: true, def: [0, 1, 2], mates: [{ at: "sec0", who: "garrity" }],
-    good: "With your left.", bad: "Off your left, and out.", over: "You leaned back.",
+    good: "With your left.", bad: "Off your left. Not in.", wide: "Off your left, and out.", over: "You leaned back.",
   },
   "secondmarv.m1": {
     from: [609, 1], flip: true, def: [1, 3, 5, 6], mates: [{ at: "sec0" }],
@@ -200,7 +202,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   },
   "secondpair.p1": {
     from: [247, 0], flip: true, def: [0, 3, 2], put: { 3: [38.4, 9.6] }, mates: [{ at: "sec0", who: "marv", go: [31, 12.6] }], finish: 0,
-    good: "He's through. The keeper gets a foot to it.", bad: "Too much on it.",
+    good: "He's through. The keeper gets a foot to it.", bad: "It doesn't get to him.", wide: "Too much on it.",
   },
   "secondpair.p2": {
     ease: 0.2, from: [478, 2], def: [1, 2, 4], mates: [{ at: "sec0", who: "jamie" }],
@@ -208,9 +210,9 @@ export const MOMENTS: Record<string, MomentPlan> = {
   },
   "lastpair.p3": {
     from: [687, 1], def: [1], put: { 1: [32.4, 8.2] }, mates: [{ at: "sec0", who: "marv", put: [32.8, 10.9] }], finish: 90,
-    good: "In.", got: "He gets it. The keeper gets it off him.", bad: "You each thought it was the other one's.",
+    good: "In.", got: "He gets it. It doesn't go in.", bad: "You each thought it was the other one's.",
   },
-  "secondother.o1": { from: [194, 3], def: [1, 3, 0], put: { 1: [25.6, 20.6] }, you: [22.9, 25], foe: { 1: "marv" }, good: "Past him.", bad: "He's seen that one. It's his." },
+  "secondother.o1": { from: [194, 3], def: [1, 3, 0], put: { 1: [25.6, 20.6] }, you: [22.9, 25], foe: { 1: "marv" }, good: "Past him.", bad: "He's seen that one." },
   "lastother.o2": {
     from: [591, 1], def: [0, 1, 2], mates: [{ at: "sec0" }], extras: [{ who: "marv", x: 34.8, y: 50, side: "them" }],
     good: "With the foot he gave you.", bad: "Garrity puts his hands on his head.",
@@ -242,7 +244,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   "april.r1": { from: [633, 3], def: [0, 1, 2], mates: [{ at: "sec1", who: "garrity" }], good: "Oh, there it is.", bad: "It's been a while." },
   "april.r2": { from: [650, 1], def: [0, 1], mates: [{ at: "sec1" }], good: "Nobody goes ooh. They just get up.", bad: "Not this time." },
   "final1.f0": { from: [532, 3], def: [0, 1, 3], mates: [{ at: "fol", who: "garrity" }], finish: 0, good: "Garrity's got it.", bad: "It doesn't get to him." },
-  "secondmarv.m0": { from: [45, 0], flip: true, def: [0, 1, 4], put: { 0: [34.2, 21.2] }, you: [33.2, 26.4], good: "There was no need for that.", bad: "He gets a foot in." },
+  "secondmarv.m0": { from: [45, 0], flip: true, def: [0, 1, 4], put: { 0: [34.2, 21.2] }, you: [33.2, 26.4], good: "There was no need for that.", bad: "Not past him." },
   "hispen.his": { from: [7, 1], def: [0, 1], ease: -0.1 },
 };
 

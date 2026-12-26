@@ -373,7 +373,19 @@ GARRITY: Well, that's very nice of you.
 [wait 1.4]
 > Garrity goes up for the next corner. He heads it in with his eyes shut. Level.
 ELSE
+IF hispen.how=over
 > He puts it over. He doesn't look at you.
+ELSIF hispen.how=saved
+> Your keeper saves it. He doesn't look at you.
+ELSIF hispen.how=bar
+> He hits the bar. He doesn't look at you.
+ELSIF hispen.how=post
+> He hits the post. He doesn't look at you.
+ELSIF hispen.how=wide
+> He puts it wide. He doesn't look at you.
+ELSE
+> He doesn't score. He doesn't look at you.
+ENDIF
 GARRITY: What's wrong with you two?
 ENDIF
 = quiet
@@ -538,7 +550,19 @@ ELSE
 [pose marv sit]
 MARV: Did you see that?
 YOU: I saw it.
+IF lastmarv.how=post
 MARV: It hit the post.
+ELSIF lastmarv.how=bar
+MARV: It hit the bar.
+ELSIF lastmarv.how=saved
+MARV: He got a hand to it.
+ELSIF lastmarv.how=over
+MARV: It went over.
+ELSIF lastmarv.how=wide
+MARV: It went wide.
+ELSE
+MARV: It was going in.
+ENDIF
 YOU: I saw it, Marv.
 [wait 1.6]
 MARV: It made a brilliant noise, though.

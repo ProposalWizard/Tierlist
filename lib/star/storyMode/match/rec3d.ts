@@ -269,25 +269,25 @@ const WIDE: Record<PlaceLive["end"], Shot> = {
 };
 
 /** Fourteen people and none of them had anything better to do. Nobody stands in the way of a goal. */
-function recCrowd(): Fan[] {
+export function recCrowd(): Fan[] {
   const L = LONG, back = Math.PI, side = Math.PI / 2;
   return [
     // by the road goal
-    { x: 6.3, z: -2.4, yaw: -0.25, h: 1.72, pose: "brolly", brolly: "#3c4f68", top: "cap", topColour: "#5b5648", coat: "#6b6352", legs: "#3a3c42", skin: "#e3b48f", coatTo: "knee", wide: 1.08 },
-    { x: 7.35, z: -2.7, yaw: -0.4, h: 1.63, pose: "mug", top: "bun", topColour: "#8d8a86", coat: "#7b3341", legs: "#2b2e36", skin: "#e8bd9b", coatTo: "thigh", scarf: "#d9cfae" },
-    { x: 8.5, z: -1.9, yaw: -0.5, h: 1.28, pose: "call", top: "beanie", topColour: "#c0452f", coat: "#d9a12c", legs: "#33476b", boots: "#3f7a52", skin: "#f0c8a6", coatTo: "hip" },
+    { x: 6.3, z: -2.4, yaw: -0.25, h: 1.72, pose: "brolly", brolly: "#3f6b52", top: "cap", topColour: "#5b5648", coat: "#6b6352", legs: "#3a3c42", skin: "#e3b48f", coatTo: "knee", wide: 1.08 },
+    { x: 7.35, z: -2.7, yaw: -0.4, h: 1.63, pose: "mug", top: "bun", topColour: "#8d8a86", coat: "#6b4a63", legs: "#2b2e36", skin: "#e8bd9b", coatTo: "thigh", scarf: "#d9cfae" },
+    { x: 8.5, z: -1.9, yaw: -0.5, h: 1.28, pose: "call", top: "beanie", topColour: "#7a8f4e", coat: "#d9a12c", legs: "#4a4f55", boots: "#3f7a52", skin: "#f0c8a6", coatTo: "hip" },
     { x: -6.6, z: -3.1, yaw: 0.35, h: 1.84, pose: "folded", top: "hood", coat: "#3b4a44", legs: "#3d4757", skin: "#d6a27c", coatTo: "thigh", wide: 1.12 },
     { x: -7.7, z: -3.6, yaw: 0.7, h: 1.7, pose: "phone", top: "hair", topColour: "#1f1a18", coat: "#26282d", legs: "#6d7178", boots: "#e4e2dc", skin: "#a8714c", coatTo: "hip" },
-    { x: 12.4, z: -3.3, yaw: -0.5, h: 1.76, pose: "pockets", top: "bald", coat: "#41526e", legs: "#2e3036", skin: "#dfae8c", coatTo: "thigh", wide: 1.1 },
+    { x: 12.4, z: -3.3, yaw: -0.5, h: 1.76, pose: "pockets", top: "bald", coat: "#5b5a52", legs: "#2e3036", skin: "#dfae8c", coatTo: "thigh", wide: 1.1 },
     // by the hedge goal
-    { x: -6.4, z: L + 2.6, yaw: back - 0.2, h: 1.8, pose: "pockets", top: "beanie", topColour: "#2f3b52", coat: "#5a4632", legs: "#30343c", skin: "#e0b08c", coatTo: "thigh" },
-    { x: -7.5, z: L + 2.9, yaw: back - 0.5, h: 1.66, pose: "folded", top: "hood", coat: "#8a3d36", legs: "#2c3038", skin: "#e9c09c", coatTo: "thigh" },
+    { x: -6.4, z: L + 2.6, yaw: back - 0.2, h: 1.8, pose: "pockets", top: "beanie", topColour: "#3a4a3f", coat: "#5a4632", legs: "#30343c", skin: "#e0b08c", coatTo: "thigh" },
+    { x: -7.5, z: L + 2.9, yaw: back - 0.5, h: 1.66, pose: "folded", top: "hood", coat: "#8a6a3e", legs: "#2c3038", skin: "#e9c09c", coatTo: "thigh" },
     { x: 7.1, z: L + 2.3, yaw: back + 0.3, h: 1.78, pose: "hips", top: "hair", topColour: "#5d5a56", coat: "#35503f", legs: "#575048", skin: "#d9a47e", coatTo: "hip", wide: 1.14, scarf: "#c9c2ad" },
-    { x: 8.3, z: L + 3.4, yaw: back + 0.5, h: 1.74, pose: "brolly", brolly: "#7c2c33", top: "hair", topColour: "#2b211b", coat: "#4b4f57", legs: "#26282d", skin: "#8d5a3b", coatTo: "knee" },
-    { x: 12.6, z: L + 1.9, yaw: back + 0.6, h: 1.34, pose: "call", top: "hood", coat: "#3f73a0", legs: "#41444c", boots: "#c0452f", skin: "#eec4a0", coatTo: "hip" },
+    { x: 8.3, z: L + 3.4, yaw: back + 0.5, h: 1.74, pose: "brolly", brolly: "#c9b26a", top: "hair", topColour: "#2b211b", coat: "#4b4f57", legs: "#26282d", skin: "#8d5a3b", coatTo: "knee" },
+    { x: 12.6, z: L + 1.9, yaw: back + 0.6, h: 1.34, pose: "call", top: "hood", coat: "#4f8f86", legs: "#41444c", boots: "#7a8f4e", skin: "#eec4a0", coatTo: "hip" },
     // along the touchline by the path
     { x: -26.3, z: 13.4, yaw: side + 0.2, h: 1.75, pose: "mug", top: "cap", topColour: "#33383f", coat: "#5d6b52", legs: "#3c3a3e", skin: "#ddaa85", coatTo: "thigh", wide: 1.1 },
-    { x: -26.5, z: 14.5, yaw: side + 0.3, h: 1.68, pose: "behind", top: "hair", topColour: "#a5a19b", coat: "#2f3b52", legs: "#4d4a46", skin: "#e7bc98", coatTo: "knee" },
+    { x: -26.5, z: 14.5, yaw: side + 0.3, h: 1.68, pose: "behind", top: "hair", topColour: "#a5a19b", coat: "#3a4a3f", legs: "#4d4a46", skin: "#e7bc98", coatTo: "knee" },
     { x: -26.4, z: 21.5, yaw: side + 0.1, h: 1.82, pose: "pockets", top: "hood", coat: "#6d7178", legs: "#2f3238", skin: "#7d5036", coatTo: "thigh" },
   ];
 }

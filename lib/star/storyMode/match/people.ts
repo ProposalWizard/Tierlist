@@ -62,6 +62,16 @@ export function storyMan(sid: string): StoryMan | null {
   for (const k of Object.keys(CAST) as CastId[]) if (CAST[k].sid === sid) return men[k] ?? null;
   return null;
 }
+/** Everybody else's: no two alike in one side, and never one the story gives to somebody (5, 9, 14, 19, 39: teams.ts NUMBER). */
+const REST: Record<string, number[]> = { run: [11, 7, 17, 20], follower: [10], mate: [8, 6, 4, 3, 2, 15, 16, 23], joy: [12, 18, 21, 22], def: [4, 6, 3, 2, 8, 15, 12, 16], chase: [17, 18, 21, 22], watch: [24, 25, 26, 27, 28] };
+/** The number on this man in a story match. 0: the match's own rule. */
+export function storyNumber(sid: string): number {
+  if (!kits) return 0;
+  const m = storyMan(sid);
+  if (m) return m.number;
+  const [, name, n] = /^([a-z]+)(\d*)$/.exec(sid) ?? [], row = REST[name];
+  return row ? row[Number(n || 0) % row.length] : 0;
+}
 /**
  * How a story match draws its men: like the talking scenes, a thin soft edge, shape in the cloth, no flat two tones.
  * (The stadium's men are drawn for 35 pixels; these are four times that.) `tilt`: degrees the camera comes down.

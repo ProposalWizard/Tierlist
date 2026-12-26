@@ -5,6 +5,7 @@
  */
 import dynamic from "next/dynamic";
 import type { FlagValue, StoryMatch as Match } from "@/lib/star/storyMode/types";
+import type { Tale } from "@/lib/star/storyMode/run";
 import type { BackCard } from "./match/StoryMatch";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { fetchPicture } from "./pictures";
@@ -30,6 +31,6 @@ export const fetchMatch = (m: Match) => { void load().catch(() => {}); fetchMatc
 export interface MatchSlotProps {
   match: Match;
   flags: Record<string, FlagValue>;
-  onDone: (results: Record<string, boolean>, back?: BackCard) => void;
+  onDone: (results: Record<string, boolean>, back?: BackCard, tale?: Tale) => void;
 }
 export default function MatchSlot({ match, flags, onDone }: MatchSlotProps) { return <StoryMatch match={match} flags={flags} onDone={onDone} />; }

@@ -114,7 +114,7 @@ const side = (s: Show, away: number, high: number, look: number, lens: number): 
 const yawTo = (s: Show, a: string, b: string): number => { const p = s.rootOf(a).pos, q = s.rootOf(b).pos; return (Math.atan2(q[0] - p[0], q[2] - p[2]) * 180) / Math.PI; };
 
 /** The garages at ten to midnight: the lad, the chalk goal, and up the lane the window over the road. */
-const GARAGES: CamSpot = { pos: [-5.8, 1.6, -18.6], look: [-4.85, 0.65, -9.6], lens: 30 };
+const GARAGES: CamSpot = { pos: [-4.6, 1.6, -21.2], look: [-3.6, 0.9, -9.6], lens: 26 };
 /** That window, from the mouth of the lane; and closer. */
 const WINDOW: Ask = { on: "spot", from: { pos: [-7.6, 1.6, 1.5], look: [-11.4, 3.3, 11.4], lens: 40 } };
 const WINDOW_NEAR: Ask = { on: "spot", from: { pos: [-9.4, 1.75, 4.6], look: [-11.6, 3.55, 11.4], lens: 34 } };
