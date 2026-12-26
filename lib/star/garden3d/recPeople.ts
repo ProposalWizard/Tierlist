@@ -24,7 +24,7 @@ export function recCarry(T: any, p: Person3D, ball: any): () => void {
   const axes = { along: h.along, palm: h.palm, side: new T.Vector3().crossVectors(h.along, h.palm).normalize() };
   p.root.add(ball);
   // the ball hand spread and bent round it; the free hand loose, each finger a little more shut than the one before
-  if (p.fingers) { poseFingers(T, p, "R", fingersDeg({ thumb: [6, 12, 14], index: [14, 24, 22], middle: [18, 26, 24], ring: [22, 28, 24], little: [26, 30, 26], thumbSwing: 34 })); poseFingers(T, p, "L", fingersDeg({ thumb: [14, 20, 18], index: [26, 36, 22], middle: [36, 44, 28], ring: [44, 50, 32], little: [50, 54, 34], thumbSwing: 16 })); }
+  if (p.fingers) { poseFingers(T, p, "R", fingersDeg({ thumb: [6, 12, 14], index: [14, 24, 22], middle: [18, 26, 24], ring: [22, 28, 24], little: [26, 30, 26], thumbSwing: 34 })); poseFingers(T, p, "L", fingersDeg({ thumb: [8, 12, 10], index: [18, 24, 16], middle: [24, 30, 20], ring: [30, 36, 24], little: [36, 40, 26], thumbSwing: 4 })); }
   return () => {
     p.root.updateMatrixWorld(true); const q = p.root.quaternion;
     b.Hips.getWorldPosition(at); p.root.worldToLocal(at); const at0 = at.y; at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
