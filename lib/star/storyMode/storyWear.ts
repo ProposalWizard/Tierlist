@@ -403,6 +403,8 @@ function strap(r: Rack, e: { color: string }) {
 /** Sliders: a flat sole under each foot and one wide strap over it. (His socks are the boots' own shape in the socks' colour.) */
 function sliders(r: Rack, e: { color: string }) {
   const T = r.T, S = r.solid;
+  // (the sock ends where a boot would begin: up to there the foot is sock too, or a ring of bare skin shows round each ankle)
+  const lines = r.p.u?.uLines as { value: THREE.Vector4 } | undefined; if (lines) { lines.value = lines.value.clone(); lines.value.z += 0.03; }
   for (const leg of [3, 4]) {
     let x0 = 9, x1 = -9, z0 = 9, z1 = -9;
     for (let i = 0; i < S.part.length; i++) if (S.part[i] === leg && S.p[i * 3 + 1] < 0.06) { x0 = Math.min(x0, S.p[i * 3]); x1 = Math.max(x1, S.p[i * 3]); z0 = Math.min(z0, S.p[i * 3 + 2]); z1 = Math.max(z1, S.p[i * 3 + 2]); }

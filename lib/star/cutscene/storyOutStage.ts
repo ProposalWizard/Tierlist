@@ -105,7 +105,7 @@ export class Stage {
   glows(room = 24) { const g = this.keep(new Glows(this.T, room)); this.add(g.mesh); return g; }
   sky(s: SkySpec) { const d = this.keep(skyDome(this.T, s)); this.skyMesh = this.add(d.mesh); this.onTime((t) => d.update(t)); return d; }
   beams(l: ConstructorParameters<typeof Beams>[1]) { const b = this.keep(new Beams(this.T, l)); this.add(b.mesh); return b; }
-  rain(k: number, o: { wind?: [number, number]; color?: string } = {}) { const r = this.keep(rainField(this.T, this.low, { k, ...o })); this.add(r.group); this.onTime((t) => r.update(t)); return r; }
+  rain(k: number, o: { wind?: [number, number]; color?: string; from?: number } = {}) { const r = this.keep(rainField(this.T, this.low, { k, ...o })); this.add(r.group); this.onTime((t) => r.update(t)); return r; }
   vehicle(v: Vehicle, at: P3, yaw: number) { v.group.position.set(...at); v.group.rotation.y = yaw; this.add(v.group); this.keep(v); this.onTime((t) => { if (v.group.visible) v.update(t); }); return v; }
 }
 

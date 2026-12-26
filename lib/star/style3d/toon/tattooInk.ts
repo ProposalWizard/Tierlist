@@ -141,15 +141,15 @@ function stamp(g: C2, d: TattooDesign, x: number, y: number, size: number, turn:
 }
 
 const KEEP = new Map<string, THREE.CanvasTexture>();
-function sheet(T: Three, list: readonly Tattoo[]): THREE.CanvasTexture | null {
+function sheet(T: Three, list: readonly Tattoo[], size = 1): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
-  const key = JSON.stringify(list.map((t) => [t.place, t.design, t.text ?? ""]));
+  const key = `${size}${JSON.stringify(list.map((t) => [t.place, t.design, t.text ?? ""]))}`;
   const had = KEEP.get(key);
   if (had) return had;
-  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 768;
+  const cv = document.createElement("canvas"); cv.width = 1024 * size; cv.height = 768 * size;
   const g = cv.getContext("2d");
   if (!g) return null;
-  g.scale(2, 2);
+  g.scale(2 * size, 2 * size);
   g.fillStyle = g.strokeStyle = "#000";
   const clip = (x: number, y: number, w: number, h: number, f: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); f(); g.restore(); };
   // (round the arm the canvas is 256 for about 28 cm, along it 512 for about 52 cm: near enough square. A design's top points at the shoulder)
@@ -187,10 +187,10 @@ function sheet(T: Three, list: readonly Tattoo[]): THREE.CanvasTexture | null {
 }
 
 /** Give this person these tattoos (an empty list takes them off). Works on a person already standing in a scene. */
-export function setTattoos(T: Three, p: Person3D, list: readonly Tattoo[]): void {
+export function setTattoos(T: Three, p: Person3D, list: readonly Tattoo[], size = 1): void {
   const mat = p.body.material as THREE.MeshStandardMaterial, u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!u.uFiLm1) return;
-  const tex = list.length ? sheet(T, list) : null, on = !!mat.defines && mat.defines.TOON_INK !== undefined;
+  const tex = list.length ? sheet(T, list, size) : null, on = !!mat.defines && mat.defines.TOON_INK !== undefined;
   if (tex) {
     const side = (...of: Tattoo["place"][]) => { const t = list.find((x) => of.includes(x.place)); return t ? (t.side === "right" ? -1 : 1) : 0; };
     u.uInk = u.uInk ?? { value: null }; u.uInkSide = u.uInkSide ?? { value: null }; u.uInkLeg = u.uInkLeg ?? { value: null };

@@ -34,7 +34,7 @@ import { moveSkin } from "./presets/talkSkin";
 import { buildSet, type BuiltSet } from "./locations3d";
 import { buildProp, type PropObj, type PropText } from "./props3d";
 import { createFx, type FxActive } from "./fx3d";
-import { applyPose, actorDir, liveArms, type PoseCtx } from "./perform3d";
+import { applyPose, actorDir, liveArms, seatedLegs, kneeRest, ON_THE_GROUND, HANDS_FREE, type PoseCtx } from "./perform3d";
 import { FLUID_ON, OVERLAP, actorSeed, liveDrift } from "./fluid";
 import { makeSignature, signatureAt } from "./signature";
 import { VOICE_LINES } from "./voiceLines";
@@ -528,7 +528,12 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       let kneelW = 0;
       for (const pt of tracksOf(c.id, "pose") as PoseTrack[]) if (KNEELS.has(pt.pose)) kneelW = Math.max(kneelW, trackWeight(pt, t, 0.3, 0.35) * (pt.amount ?? 1));
       if (sitW < 0.5) groundContact(a, r.pos[1], Math.min(1, kneelW * 1.5));
-      else seatedFeet(a, r.yaw, r.pos[1] < 0.15 ? 0 : r.pos[1], smooth((sitW - 0.5) / 0.4));
+      else {
+        const sat = smooth((sitW - 0.5) / 0.4);
+        seatedLegs(T, a, r.yaw, r.pos[1] < 0.15 ? 0 : r.pos[1], sat);
+        // on the ground (a mark lower than the floor: the story's): his arms rest on his knees whenever no hold has his hands
+        if (r.pos[1] < ON_THE_GROUND) kneeRest(a, ctx, sat * (1 - Math.max(0, ...(tracksOf(c.id, "pose") as PoseTrack[]).filter((pt) => !HANDS_FREE.has(pt.pose)).map((pt) => trackWeight(pt, t, 0.3, 0.35) * (pt.amount ?? 1)))));
+      }
     }
     // 2. props at rest / placed (so reaches for them see where they are)
     placeProps(t, "rest");
@@ -650,50 +655,6 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (low < floorY - 0.004) dy = floorY - low;
     else if (kneelW > 0 && isFinite(knee) && knee > floorY + 0.004) dy = -(knee - floorY) * kneelW;
     if (dy) { a.root.position.y += dy; a.root.updateMatrixWorld(true); }
-  };
-
-  /**
-   * SEATED LEGS (Harry, 20 Nov 2026: "in the press conference, his legs are scrunched up when he sits down").
-   * Whatever the chair's height, each foot goes flat on the floor and the leg is laid out as a seated man's:
-   * a chair at least his shin's height, the shin straight down and the thigh sloping down to the knee; a lower
-   * one, the thigh level and the foot forward. The clip's hip stays where it sat; only the legs move.
-   */
-  const seatedFeet = (a: CutsceneActor, yaw: number, floorY: number, w: number) => {
-    if (w <= 0) return;
-    a.root.updateMatrixWorld(true);
-    const P = (n: string) => { const b = a.bone(n); return b ? new T.Vector3().setFromMatrixPosition(b.matrixWorld) : null; };
-    const fwd = new T.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
-    for (const [S, sg] of [["Left", 1], ["Right", -1]] as const) {
-      const hip = P(`${S}UpLeg`), knee = P(`${S}Leg`), ank = P(`${S}Foot`), toe = P(`${S}ToeBase`);
-      if (!hip || !knee || !ank || !toe) continue;
-      const thigh = hip.distanceTo(knee), shin = knee.distanceTo(ank);
-      // the ankle's height over the floor when the foot is flat (its toe joint just off the floor)
-      const ankleH = Math.max(0.06, ank.y - toe.y) + GROUND.toe;
-      const D = hip.y - (floorY + ankleH);
-      let ahead: number;
-      if (D >= shin) ahead = Math.sqrt(Math.max(0, thigh * thigh - (D - shin) * (D - shin)));
-      else ahead = thigh + Math.sqrt(Math.max(0, shin * shin - D * D)) * 0.6;
-      const side = new T.Vector3(fwd.z, 0, -fwd.x).multiplyScalar(sg);
-      // across: as the clip had it, a little outside the hip (knees apart as a seated man's are)
-      const across = Math.max(0.02, ank.clone().sub(hip).dot(side)) * 0.5 + 0.03;
-      const want = hip.clone().add(fwd.clone().multiplyScalar(ahead)).add(side.clone().multiplyScalar(across));
-      want.y = floorY + ankleH;
-      a.reachFoot(S === "Left" ? "L" : "R", want, w, fwd.clone().add(new T.Vector3(0, 0.6, 0)).normalize());
-      // the foot flat: turned about his left-right line until the toe joint is down on the floor
-      a.root.updateMatrixWorld(true);
-      const fb = a.bone(`${S}Foot`), A2 = P(`${S}Foot`), T2 = P(`${S}ToeBase`);
-      if (fb && A2 && T2) {
-        const len = A2.distanceTo(T2);
-        const drop = Math.asin(clamp((T2.y - (floorY + GROUND.toe)) / Math.max(len, 0.05), -1, 1));
-        const axis = new T.Vector3(fwd.z, 0, -fwd.x);
-        const wq = new T.Quaternion(); fb.getWorldQuaternion(wq);
-        const pq = new T.Quaternion(); fb.parent!.getWorldQuaternion(pq);
-        // + about (fwd.z, 0, -fwd.x) tips the toe down
-        const r = new T.Quaternion().setFromAxisAngle(axis, drop * w);
-        fb.quaternion.copy(pq.invert().multiply(r.multiply(wq)));
-        fb.updateMatrixWorld(true);
-      }
-    }
   };
 
   const traceOne = (c: Cast, tr: TraceTrack, t: number) => {
@@ -1184,7 +1145,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         const tg = x.around;
         if (t < x.at || !tg || !("actor" in tg) || !cast.has(tg.actor)) continue;
         const at = (s: number) => { const q = actorLocal(tg.actor, x.at + s, tg.local ?? [0, 0, 0]); return { p: [q.x, q.y, q.z] as [number, number, number], yaw: rootAt(C, tg.actor, x.at + s).yaw }; };
-        act.push({ fx: "turf", t, local: t - x.at, w: 1, around: at(0).p, amount: x.amount ?? 1, dur: x.dur, at, width: x.width });
+        act.push({ fx: "turf", t, local: t - x.at, w: 1, around: at(0).p, amount: x.amount ?? 1, dur: x.dur, at, width: x.width, color: x.color });
         continue;
       }
       const w = trackWeight({ at: x.at, dur: x.dur, blendIn: 0.3, blendOut: 0.6 }, t);

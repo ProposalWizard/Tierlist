@@ -141,7 +141,7 @@ function buildRec(S: Stage) {
 
   // ── the road and the terraces over it ──
   P.box(0.16, 0.13, 140, -24.42, 0.045, -30, "#8f8d86"); P.box(0.16, 0.13, 140, -31.08, 0.045, -30, "#8f8d86"); P.box(1.6, 0.1, 140, -23.55, 0.05, -30, "#77776f"); P.box(4.7, 0.1, 140, -33.5, 0.05, -30, "#7c7b74");
-  marks.line("chalk", -27.75, 12, -27.75, -80, 0.12, "#dcdcd2", 0.6, 4);
+  marks.line("chalk", -27.75, 12, -27.75, -80, 0.12, "#dcdcd2", 0.6);
   const lampOn = gold ? 0 : 1, wash: [string, number] | undefined = gold ? ["#8f8170", 0.24] : undefined;
   // the sun is low behind the trees: their shade lies over the ground floors, the upstairs and the roofs keep the light, a house here and there has it all
   if (gold) for (const [z, w, h] of [[8, 11, 4.4], [2.5, 9, 5.2], [-10, 9, 4.8], [-14.5, 10, 6.3], [-19, 8, 5], [-29, 10, 5.4], [-33.5, 9, 6.6], [-45.6, 12, 6], [-54, 11, 5], [-66, 16, 6]]) for (const q of [0, 1]) marks.wall("blob", -35.94 + q * 0.02, 0.1 - h * 0.42 - q * 0.3, z + q * 1.7, 0, -1, w, h, "#2b2138", 0.6);
@@ -218,7 +218,7 @@ function buildRec(S: Stage) {
     dog.set(0, { ...dp, gone: dg, go: f < 0.62 ? 0.9 * Math.min(1, Math.sin(mv * Math.PI) * 2.4) : 0, head: 0.15 + still * (0.95 + 0.08 * Math.sin(t * 9)), y: on ? 0 : -30 }, 0.86); flat(N + 1, dp.x, dp.z, 0.8, on);
     shade.instanceMatrix.needsUpdate = true;
   });
-  if (!gold) S.rain(0.4, { wind: [2.1, -1.1], color: "#e6eeee" });
+  if (!gold) S.rain(0.4, { wind: [2.1, -1.1], color: "#e6eeee", from: S.opt("rainFrom", 0) });
 
   S.town(town); S.greens(green); S.decals(marks); S.add(signs.mesh(S)); S.glass(glass, 0.34); S.wire(rails, railCanvas(gold ? "#54483c" : "#3f4d45"));
   void Q; void low;

@@ -102,13 +102,13 @@ export function standAbout(T: Three, a: Actor, how: StoodAbout, t: number, seed:
   } else if (how === "hips") {
     for (const s of ["L", "R"] as const) {
       const g = s === "L" ? 1 : -1, d = s === "L" ? idle : idle2;
-      send(s, from(hips, g * (S.wide[1] + 0.045), 0.13 + breath + d * 0.006, -0.03), dir(-g * 0.28, -0.42, 0.86), dir(-g, -0.1, -0.2), w, dir(g, 0.05, -0.55 + d * 0.12));
+      send(s, from(hips, g * (S.wide[1] + 0.095), 0.17 + breath + d * 0.006, -0.03), dir(-g * 0.28, -0.42, 0.86), dir(-g, -0.1, -0.2), w, dir(g, 0.05, -0.55 + d * 0.12));
       a.hand(s, "relax", w);
     }
   } else {
-    const z = -(S.back[2] + 0.035), y = 0.085 + breath;
-    send("R", from(hips, -0.055, y, z), dir(1, -0.25, -0.05), dir(0, 0.1, -1), w, dir(-0.75, -0.1, -0.65));
-    send("L", from(hips, 0.085, y + 0.015, z - 0.035), dir(-1, -0.3, 0), dir(0, 0, 1), w, dir(0.75, -0.1, -0.65));
+    const z = -(S.back[2] + 0.055), y = 0.085 + breath;
+    send("R", from(hips, -0.08, y, z), dir(1, -0.25, -0.05), dir(0, 0.1, -1), w, dir(-0.75, -0.1, -0.65));
+    send("L", from(hips, 0.12, y + 0.03, z - 0.08), dir(-1, -0.3, 0), dir(0, 0, 1), w, dir(0.75, -0.1, -0.65));
     a.hand("R", "relax", w); a.hand("L", "grip", w);
   }
   for (const [b, was] of own) b.scale.copy(was);

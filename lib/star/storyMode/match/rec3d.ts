@@ -31,6 +31,10 @@ const RAILS = -7.6, HEDGE = LONG + 7.5;
 const RECT: [number, number, number, number] = [-48, -32, 96, 166];
 
 export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): Promise<StoryArena> {
+  // the page gets a turn between the parts, so the card shown meanwhile does not stand still. Only in the first 2 s: the match
+  // waits 4 s for the whole look (engineView H_WAIT_MS) before it opens on the plain one.
+  const born = performance.now();
+  const pause = (): Promise<unknown> | void => { if (performance.now() - born < 2000) return new Promise((r) => setTimeout(r, 0)); };
   const { T, renderer, tier } = o, gold = g.gold, low = tier === "low", kit = plainKit(T), lit = litBank(), r = rand(41);
   const group = new T.Group(); group.name = "story-ground";
   const own: { dispose(): void }[] = [], keep = <X extends { dispose(): void }>(x: X): X => { own.push(x); return x; };
@@ -45,6 +49,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     : { top: "#7b8a90", mid: "#a3afad", low: "#bdc7c1", dark: "#66747b", light: "#b4bfbc", cover: 1.12, solid: 0.9, sun: [-0.46, 0.78, 0.42], drift: 0.012 }));
   add(sky.mesh);
 
+  await pause();
   // ── the ground: grass, mud where everybody runs, water where the mud has sunk ──
   const mask = maskCanvas(RECT, 512, Math.round((512 * RECT[3]) / RECT[2]), {
     b(c, X, Z, M) {
@@ -90,6 +95,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   const envs = { road: ground.u.tE.value, hedge: keep(tex(T, mirror(180), { mips: false })) };
   { const b = new Bag(T); b.quad([-150, 0, 200], [150, 0, 200], [150, 0, -46], [-150, 0, -46], "#ffffff"); const m = add(b.mesh(ground.mat, { cast: false, receive: true, name: "grass" })); keep(m.geometry); }
 
+  await pause();
   // ── chalk ──
   const chalk = gold ? "#f2e6cf" : "#d5dbd6", ln = (x0: number, z0: number, x1: number, z1: number, k = 0.75) => marks.line("chalk", x0, z0, x1, z1, 0.11, chalk, k, 3.4);
   const arc = (x: number, z: number, R: number, a0: number, a1: number, n: number, k: number) => { for (let i = 0; i < n; i++) { const p = a0 + ((a1 - a0) * i) / n, q = a0 + ((a1 - a0) * (i + 1)) / n; marks.line("chalk", x + Math.cos(p) * R, z + Math.sin(p) * R, x + Math.cos(q) * R, z + Math.sin(q) * R, 0.11, chalk, k, 9); } };
@@ -117,6 +123,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   };
   goal(road, 0, -1, 0.012); goal(hedge, LONG, 1, -0.02);
 
+  await pause();
   // ── by the touchline: cones, the bags, a net of balls, bottles, the umbrella nobody has claimed ──
   const cone = (x: number, z: number) => { field.in({ at: [x, 0, z], rot: [0, r() * 6, 0] }, () => { field.cyl(0.025, 0.105, 0.3, 0, 0.165, 0, (_x, y) => (y > -0.02 && y < 0.07 ? "#e6e2d8" : "#d9622b"), 8); field.box(0.27, 0.025, 0.27, 0, 0.013, 0, "#b84e22"); }); marks.floor("blob", x, z, 0.5, 0.5, "#1c1712", 0.5); };
   for (const z of [4.6, 11.5, 19, 27.4, 38, 52, 68]) cone(-HALF - 0.1 + (r() - 0.5) * 0.1, z);
@@ -140,6 +147,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   road.in({ at: [-5.4, 0, -6.8], rot: [0, -0.42, 0] }, () => { for (const s of [-0.62, 0.62]) road.box(0.07, 2.2, 0.07, s, 1.1, -0.05, "#5d6b62"); road.box(1.44, 1.08, 0.04, 0, 1.66, -0.03, "#254a38"); });
   wire.in({ at: [-5.4, 0, -6.8], rot: [0, -0.42, 0] }, () => wire.panel(1.4, 1.05, 0, 1.66, 0, "#ffffff", { cell: CELL_S }));
 
+  await pause();
   // ── the road: kerbs, lamps, the bus stop, whoever has parked there since Friday ──
   road.box(170, 0.13, 0.16, 0, 0.045, -9.42, "#8f8d86"); road.box(170, 0.13, 0.16, 0, 0.045, -16.08, "#8f8d86"); road.box(170, 0.1, 1.6, 0, 0.05, -8.55, "#77776f"); road.box(170, 0.1, 4.7, 0, 0.05, -18.5, "#7c7b74");
   marks.line("chalk", -60, -12.75, 60, -12.75, 0.12, "#dcdcd2", 0.6, 6);
@@ -154,9 +162,10 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     marks.floor("blob", x, -15.1, 5, 2.6, "#0e0e0e", 0.6);
   };
   parked(-8.5, "#5b7488"); parked(-2.4, "#8a3b33"); parked(20, "#a8a79e"); parked(-20.6, "#3d5a4a");
-  const rows = terraces(T, renderer, kit, lit, { panes, lights: !gold, low, z: -21, paint: road }); add(rows.mesh); keep(rows);
+  const rows = terraces(T, renderer, kit, lit, { panes, lights: !gold, low, z: -21, back: LONG + 38, paint: road }); add(rows.mesh); keep(rows);
   lit.value[1] = gold ? 0 : 1.15; lit.value[2] = gold ? 0 : 0.35;
 
+  await pause();
   // ── far off: the town going up its hill, a mill chimney, pylons walking away ──
   const far = gold ? "#a77c6a" : "#8b9694", hill = gold ? "#7d5548" : "#67706f";
   for (const [z, y, k] of [[-53, 3, 0.05], [-77, 9, 0.35], [-107, 16, 0.6]]) for (let x = -92; x < 100; x += 33) {
@@ -167,7 +176,8 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   road.cyl(1.3, 2.3, 34, 48, 28, -97, mixHex(gold ? "#8a5a48" : "#6d6f6e", far, 0.45), 10); road.cyl(1.6, 1.6, 0.9, 48, 43.5, -97, far, 10);
   { const pc = gold ? "#8d6c64" : "#7d8887", py = [{ x: -38, z: -63, h: 30, yaw: -0.37 }, { x: 10, z: -71, h: 33, yaw: -0.22 }, { x: 68, z: -89, h: 36, yaw: -0.07 }]; for (const p of py) pylon(road, p.x, p.z, p.h, p.yaw, pc); wires(road, py[0], py[1], pc); wires(road, py[1], py[2], pc); }
 
-  // ── the other end: over the hedge the allotments, the backs of some gardens, three towers ──
+  await pause();
+  // ── the other end: over the hedge the allotments, the backs of some gardens, two streets ──
   { const shed = (x: number, z: number, w: number, d: number, h: number, c: string, yaw = 0) => hedge.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => { hedge.box(w, h, d, 0, h / 2, 0, c, { shade: [0.75, 1] }); for (const s of [-1, 1]) hedge.quad(...(s < 0 ? [[-w / 2 - 0.1, h, -d / 2 - 0.1], [-w / 2 - 0.1, h, d / 2 + 0.1], [0, h + 0.62, d / 2 + 0.1], [0, h + 0.62, -d / 2 - 0.1]] : [[w / 2 + 0.1, h, d / 2 + 0.1], [w / 2 + 0.1, h, -d / 2 - 0.1], [0, h + 0.62, -d / 2 - 0.1], [0, h + 0.62, d / 2 + 0.1]]) as [P3, P3, P3, P3], tone(c, -0.3)); for (const q of [-1, 1]) hedge.prism([[-w / 2, h], [w / 2, h], [0, h + 0.6]], 0.02, tone(c, -0.06), { at: [0, 0, (q * d) / 2] }); });
     const Z = LONG;
     shed(-19, Z + 12.5, 2.4, 2, 2.1, "#6c5a45", 0.2); shed(-11.6, Z + 15, 2.8, 2.2, 2.2, "#4f6253", -0.15); shed(-4.4, Z + 12.2, 2.2, 1.9, 2.0, "#7a4a3c", 0.1); shed(3.6, Z + 14.4, 3.2, 2.2, 2.25, "#59646a", 0.05); shed(10.8, Z + 12.6, 2.3, 2, 2.1, "#80694c", -0.25); shed(18.5, Z + 15.4, 2.6, 2.1, 2.2, "#526048", 0.12); shed(26, Z + 12.8, 2.4, 2, 2.05, "#6b4b3f", 0);
@@ -176,11 +186,11 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     for (let i = 0; i < 9; i++) { const x = 5.4 + i * 0.62, z = Z + 18 + (i % 2) * 0.9; hedge.rod([x, 0, z], [x + (i % 2 ? -0.2 : 0.2), 2.6, Z + 18.45], 0.018, "#7b6a4c", 3); }
     // the back gardens' fence, and the roofs behind it
     hedge.box(120, 1.8, 0.08, 0, 0.9, Z + 27, "#6e5b48", { shade: [0.75, 1] });
-    for (let x = -58; x < 60; x += 9.4) { const c = ["#9a5a46", "#8d5544", "#a3705a"][Math.abs(Math.round(x)) % 3]; hedge.box(8, 5, 7, x, 2.5, Z + 41, c, { shade: [0.85, 1] }); hedge.quad([x + 4.3, 5, Z + 37.2], [x - 4.3, 5, Z + 37.2], [x - 4.3, 7.6, Z + 41], [x + 4.3, 7.6, Z + 41], "#5d6266"); for (const [q, y] of [[-2.1, 3.4], [1.6, 3.4], [-1.8, 1.2]]) hedge.quad([x + q + 0.7, y, Z + 37.45], [x + q - 0.7, y, Z + 37.45], [x + q - 0.7, y + 1.15, Z + 37.45], [x + q + 0.7, y + 1.15, Z + 37.45], "#3a4448"); }
-    const c0 = mixHex(gold ? "#96705f" : "#7a8584", far, 0.35);
-    for (const [x, z, w, h, yaw] of [[18, 77, 22, 27, 0.35], [-13, 91, 20, 33, 0.2], [-40, 69, 24, 24, -0.15]] as number[][]) hedge.in({ at: [x, 0, Z + z], rot: [0, yaw + Math.PI, 0] }, () => { hedge.box(w, h, 11, 0, h / 2, 0, c0); for (let y = 2.4; y < h - 1; y += 2.7) hedge.quad([-w / 2 + 0.6, y, 5.6], [w / 2 - 0.6, y, 5.6], [w / 2 - 0.6, y + 1.1, 5.6], [-w / 2 + 0.6, y + 1.1, 5.6], tone(c0, -0.14)); hedge.box(6, 2.6, 4, 0, h + 1.2, 0, tone(c0, -0.08)); });
+    // (the houses over the back are the street's own photographed ones: terraces, `back`)
+    // (no towers over the roofs: in the mist they stood in the sky as pale blocks)
   }
 
+  await pause();
   // ── trees, hedges, tufts, leaves ──
   const leaf = gold ? "#ffffff" : "#e9efe6", tree = (x: number, z: number, h: number, y: number, kind?: "A" | "B") => { green.tree(x, z, h, y, leaf, kind); marks.floor("blob", x, z, 1.4, 1.4, "#1c1712", 0.5); };
   for (const [x, z, h, y] of [[-21.2, -6.4, 8.4, 0.4], [-7.1, -6.3, 6.6, 1.1], [7.4, -6.5, 9.6, 0.2], [17, -5.8, 8.8, 2.0], [33, -6.4, 9, 0.8], [30.4, 9, 9, 0.8], [31.6, 24, 10.5, 1.4], [30.8, 39, 8.6, 0.3], [31.4, 57, 10, 1.9], [30.6, 74, 8.4, 0.9], [-33.5, 14, 9.6, 2.2], [-34, 48, 9, 0.6], [-33.6, 70, 7.8, 1.7], [-24, LONG + 8.6, 9.4, 0.5], [-10.4, LONG + 9.3, 8.2, 1.3], [7.2, LONG + 8.8, 10, 0.9], [20, LONG + 9.4, 8.6, 0.2]] as [number, number, number, number][]) tree(x, z, h, y);
@@ -191,6 +201,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
   for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; green.tuft(s * (4.4 + r() * 9), i < 7 ? -1.6 - r() * 4 : LONG + 1.6 + r() * 4, 0.16 + r() * 0.16, r() * 3, leaf); }
   if (!gold) for (let i = 0; i < 40; i++) { const e = i % 3; green.leaves(e === 0 ? -20 + r() * 40 : e === 1 ? -26 - r() * 3 : -20 + r() * 40, e === 0 ? -1 - r() * 5.6 : e === 1 ? 4 + r() * 40 : LONG + 1 + r() * 5, 0.5 + r() * 0.4, r() * 6, 0.014 + r() * 0.004); }
 
+  await pause();
   // ── the people who turned up ──
   // two lots, one at each end: only the lot in the picture is drawn. (They stand 30 m off: seven sides are plenty.)
   const crowds = [recCrowd().filter((f) => f.z < LONG / 2), recCrowd().filter((f) => f.z >= LONG / 2)].map((l) => { const c = keep(crowdMesh(T, kit, l, true)); add(c.mesh); return c; });
@@ -207,6 +218,7 @@ export async function buildRec(g: PlaceSpec, live: PlaceLive, o: GroundBuild): P
     marks.floor("blob", at[0], at[2], 2.3, 4.3, "#0c0b0a", 0.8, yaw);
   }
 
+  await pause();
   // ── all of it onto the graphics card: one draw a bag ──
   const mat = keep(paintMat(kit, lit));
   for (const [b, n] of [[road, "road"], [field, "field"], [hedge, "far end"]] as [Bag, string][]) { const m = add(b.mesh(mat, { cast: false, receive: false, name: n })); keep(m.geometry); }

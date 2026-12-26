@@ -24,7 +24,11 @@
 .sm-party { position: absolute; inset: 0; background: #05070a; }
 .sm-party[data-sm-party="held"] { visibility: hidden; pointer-events: none; }
 .sm-party > div { position: absolute; inset: 0; }
-.sm-party > span { position: absolute; right: 14px; top: calc(var(--t) + 52px); font: 700 11px/1 var(--disp); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); text-shadow: 0 1px 3px #000; animation: sm-in 0.4s 1.6s both; }
+/* the same afternoon as the kick before it, only a touch brighter (measured: the scene's own grass and sky are close to the match's, its sky a little bluer; RUL-3D-014) */
+.sm-party > div[data-light="rain"] canvas { filter: brightness(1.1) sepia(0.09) saturate(1.05); }
+.sm-party > div[data-light="lamps"] canvas { filter: brightness(1.26) contrast(0.98) saturate(1.05); }
+.sm-party > div[data-light="gold"] canvas { filter: brightness(1.05); }
+.sm-party > span { position: absolute; right: 14px; top: calc(var(--t) + 52px); font: 700 11px/1 var(--disp); letter-spacing: 0.08em; text-transform: uppercase; color: #f4ecdc; background: rgba(5, 7, 10, 0.72); border-radius: 6px; padding: 8px 10px; animation: sm-in 0.4s 1.6s both; }
 /* the strike screen: over everything, whatever shape the strip is */
 @media (orientation: portrait) {
   .sm-game .z-30.flex-col.overflow-hidden { position: fixed !important; inset: 0 !important; }
