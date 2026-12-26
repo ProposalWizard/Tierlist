@@ -18,7 +18,7 @@ interface HandDef { thumb: J; index: J; middle: J; ring: J; little: J; thumbSwin
 
 const DEFS = {
   /** Hanging at his side or resting on a desk: a loose curl. */
-  relaxed: { thumb: [5, 10, 8], index: [10, 16, 9], middle: [13, 19, 11], ring: [15, 21, 12], little: [17, 23, 14], thumbSwing: 8, grip: "palm" },
+  relaxed: { thumb: [8, 15, 11], index: [17, 25, 15], middle: [21, 29, 17], ring: [24, 32, 19], little: [27, 34, 21], thumbSwing: 15, grip: "palm" },
   /** Open, fingers together, a little life in them. */
   open: { thumb: [0, 0, 0], index: [4, 6, 4], middle: [5, 7, 5], ring: [7, 9, 6], little: [9, 11, 8], thumbSwing: -12, grip: "palm" },
   /** Flat (on paper, on a table, a pat on the back). */

@@ -48,7 +48,8 @@ function move(out: number[], x: number, y: number, z: number, nx: number, ny: nu
   const nape = 1 - smooth(floor - 0.075, floor - 0.02, y);
   if (nape > 0 && z < headZ) { out[0] = x + (out[0] - x) * (1 - 0.6 * nape); out[1] = y + (out[1] - y) * (1 - 0.45 * nape); out[2] = z + (out[2] - z) * (1 - 0.7 * nape); }
   // a fringe never comes down over the eyes
-  if (z > headZ + 0.05 && y > floor) out[1] = Math.max(out[1], floor);
+  // (and where it is held there its ends are not in one line: each lock stops at its own height)
+  if (z > headZ + 0.05 && y > floor) out[1] = Math.max(out[1], floor + long * (1 - coily) * (0.004 + 0.02 * lump(a * 1.7 + 0.4, 0)));
 }
 
 const HAIR_AT = new Map<string, Float32Array>();

@@ -450,6 +450,11 @@ ${TOON_FACE}
     float v = shirtW * step(0.0, r.z) * step(abs(r.x), (r.y - (uKit2.x - 0.24)) * 0.38) * step(r.y, uKit2.x + 0.02);
     vec3 sh = mix(uSuitShirt, uSuitTie, step(abs(r.x), 0.014) * step(r.y, uKit2.x - 0.03));
     part = mix(part, sh, v);
+    // below the V the coat is closed: the file's own gap down its front let the shirt through in a torn white line. A join and two buttons
+    float shut = shirtW * step(0.0, r.z) * (1.0 - smoothstep(0.05, 0.06, abs(r.x))) * step(r.y, uKit2.x - 0.236) * (1.0 - tnKnot);
+    kit = max(kit, shut); skin *= 1.0 - shut; hairM *= 1.0 - shut;
+    part *= 1.0 - shut * 0.5 * (1.0 - smoothstep(0.0012, 0.003, abs(r.x - 0.004)));
+    for (int k = 0; k < 2; k++) part = mix(part, uSuitCoat * 0.4 + 0.012, shut * (1.0 - smoothstep(0.0066, 0.0078, length(r.xy - vec2(0.016, uKit2.x - 0.262 - 0.085 * float(k))))));
     part = mix(part, uSuitShirt, tnCollar);
     part = mix(part, uSuitTie, tnKnot);
     // the two suit heads' masks call the shirt in the coat's V skin (it showed in his skin colour):
@@ -917,7 +922,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     outgoingLight = min(hl, vec3(uHome.z));
   }
 }
-outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * vec3(0.98, 1.0, 1.05), 0.62 * tnGrey);
+outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) * vec3(0.99, 1.0, 1.015), 0.8 * tnGrey);
 #include <opaque_fragment>
 // the 3D match's men are marked in the picture's alpha (0.5) so Medium's post pass keeps them clean
 // (real/post.ts menClean). Opaque, so the alpha is never blended; nothing else reads it.
