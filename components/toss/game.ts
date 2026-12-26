@@ -278,7 +278,7 @@ export class Toss {
   watch() { if (!this.reel.length || this.reel[this.reel.length - 1].flight.inAt < 0) return; this.show = 0; this.roll(); this.set({ at: "watch" }); }
   private roll() {
     const { level, flight: f } = this.reel[this.show], more = this.show < this.reel.length - 1; if (level !== this.level) { this.level = level; this.sim = f.sim; this.judge = f.judge; this.stage.setLevel(level, f.sim); this.mix = []; } this.flight = f; const m = f.sim.toy(level.target)!.mouth()!;
-    const D = f.seat, by = (p: readonly number[]) => [p[0] + D.x, p[1] + D.y, p[2] + D.z] as [number, number, number]; this.cuts = cutsFor(D.x || D.z ? { ...level, cam: { ...level.cam, at: by(level.cam.at), look: by(level.cam.look) }, ball: by(level.ball) } : level, (t) => f.at(t), f.inAt, m.p, m.n, Math.min(f.end, f.inAt + (more ? 0.3 : 0.75)), this.stage.sunDir); this.play = this.cuts[0].from; this.evi = 0; this.cut = -1; this.bits.clear(); this.fade = more && !this.show ? 0.4 : 0.75; this.cheered = true; this.kicked = false;
+    const D = f.seat, by = (p: readonly number[]) => [p[0] + D.x, p[1] + D.y, p[2] + D.z] as [number, number, number]; this.cuts = cutsFor(D.x || D.z ? { ...level, cam: { ...level.cam, at: by(level.cam.at), look: by(level.cam.look) }, ball: by(level.ball) } : level, (t) => f.at(t), f.inAt, m.p, m.n, Math.min(f.end, f.inAt + (more ? 0.3 : 0.75)), this.stage.sunDir, more ? undefined : this.whole.reveals); this.play = this.cuts[0].from; this.evi = 0; this.cut = -1; this.bits.clear(); this.fade = more && !this.show ? 0.4 : 0.75; this.cheered = true; this.kicked = false;
   }
   private kicked = false;
   private watching(f: Flight): Shot {
