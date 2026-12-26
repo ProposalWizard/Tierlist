@@ -51,7 +51,7 @@ export class Session {
   onBuzz: (hard: number, ms: number) => void = () => {};
   private held: Record<Btn, boolean> = { pass: false, through: false, shoot: false, skill: false }; private buf: { k: "pass" | "through"; until: number } | null = null; private idle = 0;
   private acc = 0; private was: Float64Array = new Float64Array(0); private shown: Seen | null = null; private freeze = 0;
-  private spell = 0; private cut: { t: number; why: string; out: number } | null = null; private cutIn = 0; private tgt: Target | null = null; private ahead: Target | null = null; private tgtT = 0; private open: Map<number, number> = new Map();
+  private spell = 0; private readTip = 0; private cut: { t: number; why: string; out: number } | null = null; private cutIn = 0; private tgt: Target | null = null; private ahead: Target | null = null; private tgtT = 0; private open: Map<number, number> = new Map();
   private snap: State | null = null; private snapAt = -9; private real: { S: State } | null = null; private sandT = 0;
   private frames: Frame[] = []; private rep: { from: number; to: number; t: number; cams: ReplayCam[]; i: number; men: Man[]; ball: Ball; label: string; team: 0 | 1; who: number; first: boolean } | null = null; private repDone = -1; private goalReal = 0;
   private note = ""; private noteT = 0; private big: Hud["big"] = null; private bigT = 0; private time = 0; private wait = 0;
@@ -256,7 +256,7 @@ export class Session {
         case "lunge": if (live) this.snd.play("kick-soft", 0.12, 1.5); break;
         case "wide": if (live) { this.say(e.s === "over" ? "Just over!" : "Inches wide!", 1.8); this.snd.play("crowd-groan", 0.8); this.cam.shake = 0.4; } break;
         case "deflect": if (live) this.say("Deflected!", 1.3); break;
-        case "tackle": this.snd.play("kick-soft", vol * 0.7, 0.8); if (e.who === S.you) this.say("Won it!", 1.4); else if (e.to === S.you) this.say(this.setup.nemesis && e.who === S.rival ? `${S.men[S.rival].name.split(" ").pop()} took it off you` : "He took it off you", 1.4); if (e.who === S.you || e.to === S.you) { this.onBuzz(0.7, 130); this.cam.shake = 0.55; this.cam.kick = 0.5; if (e.who === S.you) { this.freeze = 0.05; this.snd.play("crowd-cheer-small", 0.4); } } break;
+        case "tackle": this.snd.play("kick-soft", vol * 0.7, 0.8); if (e.who === S.you) this.say("Won it!", 1.4); else if (e.to === S.you) this.say(this.setup.nemesis && e.who === S.rival ? `${S.men[S.rival].name.split(" ").pop()} took it off you` : e.s === "read" && this.readTip++ < 2 ? "He read that. Turn, or use a skill" : "He took it off you", e.s === "read" ? 2 : 1.4); if (e.who === S.you || e.to === S.you) { this.onBuzz(0.7, 130); this.cam.shake = 0.55; this.cam.kick = 0.5; if (e.who === S.you) { this.freeze = 0.05; this.snd.play("crowd-cheer-small", 0.4); } } break;
         case "beaten": if (e.who === S.you && live) this.say(this.setup.nemesis && e.to === S.rival ? `Past ${S.men[S.rival].name.split(" ").pop()}!` : e.s === "nutmeg" ? "Through his legs!" : e.s === "drag" ? "Drag back!" : e.s === "cut" ? "Cut inside him!" : e.s === "stepover" ? "Stepover, gone!" : e.s === "turn" ? "Turned him!" : e.to !== undefined && S.men[e.to].keeper ? "Round the keeper!" : "Past him!", 1.3); if (e.who === S.you && live) { this.cam.kick = 0.6; this.snd.play("crowd-cheer-small", 0.3); } break;
         case "miss-tackle": if (e.to === S.you && live) this.say("Rode it!", 1.1); break;
         case "interception": if (e.who === S.you) this.say("Read it!", 1.2); break;
