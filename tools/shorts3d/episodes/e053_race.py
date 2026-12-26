@@ -202,7 +202,7 @@ def cover():
     """face to face over the gold ball, close, under one light"""
     kib.FOG[0]=None;sky('#0c1120','#232d52',.9);m=Man('toon-p6',**MB);r=realkit.head(Man('toon-p4',**RM),'por7r');rg=random.Random(3)
     for i in range(16): box((rg.uniform(.4,.9),.3,14),mat(rg.choice(('#1a2138','#222b47','#2a3454')),.9,key='cp%d'%(i%3)),(-5+i*.68,4.5+rg.uniform(0,1.5),3))
-    box((12,8,.1),mat('#2f8a42',.8,key='cg'),(0,0,-.05));au=mat('#f2b52a',.2,.6,glow=.45,spec=.9,rim=(.8,'#fff2b0'),key='gold');sph(.25,au,(0,-.05,1.36),seg=30);cyl(.20,1.1,mat('#e9edf7',.5,key='pli'),(0,-.05,.55),r2=.17)
+    box((12,8,.1),mat('#2f8a42',.8,key='cg'),(0,0,-.05));au=mat('#f2b52a',.2,.6,glow=.45,spec=.9,rim=(.8,'#fff2b0'),key='gold');sph(.17,au,(0,-.12,1.30),seg=30);cyl(.15,1.12,mat("#e9edf7",.5,key="pli"),(0,-.12,.56),r2=.13)
     light('AREA',(-2.4,-3.2,3.4),(0,0,1.4),260,'#fff1dc',1.8);light('AREA',(2.6,-2.6,3.),(0,0,1.4),170,'#cfe0ff',1.8,shadow=False);light('SPOT',(0,-.4,6),(0,0,1.2),900,'#ffe2a0',.5,spot=46);light('AREA',(0,3,3),(0,0,1.5),160,'#9fb6ff',1.5,shadow=False)
-    r.at(-.66,.05,62).pose('idle',.3,inplace=True,look=(14,4));m.at(.66,.05,-62).pose('idle',.3,inplace=True,look=(-14,4))
-    r.reach('R',(-.24,-.16,1.42),(0,-.5,-.8));r.reach('L',(-.22,.06,1.30),(0,.4,-.8));m.reach('L',(.24,-.16,1.42),(0,-.5,-.8));m.reach('R',(.22,.06,1.30),(0,.4,-.8));r.feel('stare');m.feel('stare');cam((0,-3.5,1.62),(0,0,1.50),40,f=9,focus=(0,-.1,1.5))
+    r.at(-.52,.10,66).pose('idle',.3,inplace=True,look=(14,4));m.at(.52,.10,-66).pose('idle',.3,inplace=True,look=(-14,4))
+    r.reach('R',(-.19,-.20,1.33),(0,-.6,-.8));m.reach('L',(.19,-.20,1.33),(0,-.6,-.8));r.feel('stare');m.feel('stare');cam((0,-3.75,1.55),(0,0,1.66),34,f=9,focus=(0,-.1,1.5))
