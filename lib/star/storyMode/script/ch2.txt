@@ -24,10 +24,10 @@ SCENE roof | street | night | Wednesday. Ten to midnight.
 cast: you@garage
 > The garages behind your house. There's a goal chalked on the wall. You did it when you were nine.
 PLAY roof
-IF roof.g0
-> It hits the wall. You do it again. It goes on the roof.
-ELSE
+IF roof.how=over
 > It goes on the roof.
+ELSE
+> It hits the wall. You do it again. It goes on the roof.
 ENDIF
 > That was your only ball.
 
@@ -188,9 +188,11 @@ VIC: Bibs. Ten minutes. Give him a bib.
 PLAY trialgame
 IF trialgame.chance
 > Nobody says well done. Garrity throws you a water bottle. You catch it.
-ELSE
+ELSIF trialgame.how=over
 > It goes over the fence. Everyone looks at everyone else to see who's getting it.
 ELLIS: I'll go.
+ELSE
+> Nobody says anything. Garrity goes and gets the ball himself.
 ENDIF
 
 SCENE paper | office | indoor-warm | -

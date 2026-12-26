@@ -74,7 +74,7 @@ export function partyFor(matchId: string, momentId: string, as: "you" | "marv" |
   const s = celebrationScene(row[0], { capacity: setup.ground === "national" ? 82000 : 12000, mood, away: setup.them.shirt, away2: setup.them.shorts, seed: 12 });
   const by = rec ? REC_AT : ([0, 0] as [number, number]);
   const shirt = (id: Who): CastMember["look"] => {
-    const n = id === "garrity" ? 8 : numberOf(id, matchId, yours);
+    const n = numberOf(id, matchId, yours);
     const look = castMember(id, { id: "match", chapter: rec ? 1 : 5, place: rec ? "rec" : "pitch" }, { cloth: "kit", kit: { club, number: n }, on: undefined, colours: undefined }).look!;
     return { ...(rec ? look : lit(look)), back: true };
   };

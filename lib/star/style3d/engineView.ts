@@ -50,7 +50,7 @@ import { careerBody, standTall, touchShift, type Touch } from "./matchBody";
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
-import { storyDraw, storyHeads, storyKit, storyMan, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
+import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
@@ -168,7 +168,7 @@ const BALL_R = 0.11;
 
 const hashOf = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 const numberFor = (sid: string): number => {
-  const story = storyMan(sid)?.number;
+  const story = storyNumber(sid);
   if (story) return story;
   if (sid === "you") return 9;
   if (sid === "keeper") return 1;

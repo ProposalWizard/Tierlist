@@ -13,10 +13,18 @@ import { fileURLToPath } from "node:url";
 import { setVisitSalt } from "../../lib/star/chanceMaker";
 import { servedChances } from "../../lib/star/fhr/servedChances";
 import type { Scenario } from "../../lib/star/canvasEngine";
-import type { FlagValue, StoryBook as Book } from "../../lib/star/storyMode/types";
+import type { FlagValue, StoryBook as Book, StoryState } from "../../lib/star/storyMode/types";
 import { MOMENTS, planFor } from "../../lib/star/storyMode/match/moments";
 import { buildPicture, loadPictures, pictureFor, roundPicture, type PictureBook } from "../../lib/star/storyMode/match/pictures";
-import { MATCHES } from "../../lib/star/storyMode/match/teams";
+import { BIBS, FEATHERS, HIS_END, MATCHES, NUMBER, numberOf, RED_LION } from "../../lib/star/storyMode/match/teams";
+import { cameOf, HOWS, lineAfter, type How } from "../../lib/star/storyMode/match/came";
+import { CAST, setStoryMen, setStoryYou, storyNumber } from "../../lib/star/storyMode/match/people";
+import { putStoryMen } from "../../lib/star/storyMode/match/castMen";
+import { recCrowd } from "../../lib/star/storyMode/match/rec3d";
+import { trainingFans } from "../../lib/star/storyMode/match/training3d";
+import { wearOf } from "../../lib/star/storyMode/cast";
+import { notesFor } from "../../lib/star/storyMode/notes";
+import { answer, matchFor, nextChapter, played, startStory, step } from "../../lib/star/storyMode/run";
 import { boardAfterKick, boardAt, counted, type Kick } from "../../lib/star/storyMode/match/score";
 import { footOf, goodSpots, helpTurn, meetAt, numberAt, powerFor, sideOf, targetRate, type Foot } from "../../lib/star/storyMode/match/foot";
 import { humanThumb, rotate, shoot, tapSdFor } from "./shotLab";
@@ -199,7 +207,7 @@ function walk(id: string, flags: Record<string, FlagValue>, see: (kicks: Record<
 const says = (id: string, c: boolean, end: [number, number], what: string) => ok(c, `${id} ends ${end[0]}-${end[1]}: ${what}`);
 for (const m of matches) walk(m.id, {}, (k, e, s) => {
   if (m.id === "firsthalf") says(m.id, s[0] === 2 && s[1] === 0 && e[0] === (k.third.goal ? 3 : 2), e, "two up, then his third");
-  if (m.id === "sunday") says(m.id, e[0] === 4 && e[1] === 3, e, "the pub's page says 4-3");
+  if (m.id === "sunday") says(m.id, e[1] === 3 && e[0] === (k.winner.goal ? 4 : 3), e, "the pub's page says 4-3 if you got it, 3-3 if you did not");
   if (m.id === "derby1") says(m.id, e[0] === 0 && e[1] === 1, e, "still behind when the penalty comes");
   if (m.id === "semi") says(m.id, e[1] === 1 && e[0] === (k.semileft.goal ? 1 : 0), e, "level, or Garrity's knee next");
   if (m.id === "semi2") says(m.id, e[1] === 1 && s[0] === 1, e, "it starts level");
@@ -214,5 +222,150 @@ for (const f of walk("final1", {}, () => {})) {
     for (const h of walk("hispen", g, (k, e) => says("hispen", e[0] === half && e[1] === half + (k.his.goal ? 1 : 0), e, "his goal is theirs"))) last("lastother", h, "o2");
 }
 console.log(`   ${routes} routes`);
+
+console.log("4. Shirts: Marv is 19 for City and 9 for Stanmere, everywhere, and nobody else in his side has it");
+{
+  const script = fs.readdirSync(path.join(DIR, "script")).map((f) => fs.readFileSync(path.join(DIR, "script", f), "utf8")).join("\n");
+  for (const said of ["Get him a shirt. Nineteen.", "9. M. DEVLIN.", "THIRTY-NINE!"]) ok(script.includes(said), `the script no longer says "${said}": check teams.ts NUMBER`);
+  const HIS: Record<string, number> = { city: NUMBER.marvCity, stanmere: NUMBER.marvStanmere, feathers: NUMBER.recMarv };
+  ok(HIS.city === 19 && HIS.stanmere === 9 && HIS.feathers === 9 && NUMBER.you === 39, "the numbers the script reads out");
+  let shirts = 0;
+  // the talking scenes, whichever club he went to
+  for (const scene of Object.values(book.scenes)) for (const marvClub of ["city", "stanmere", "none"]) {
+    if (/marvClub=(\w+)/.exec(scene.when ?? "")?.[1] && !new RegExp(`marvClub=${marvClub}`).test(scene.when!)) continue;
+    const on = new Map<string, string>();
+    for (const who of Array.from(new Set(scene.cast.map((c) => c.id)))) {
+      const w = { ...wearOf(who, { id: scene.id, chapter: scene.chapter, place: scene.place, flags: { marvClub } }), ...notesFor(scene.id).wear?.[who] };
+      if (w.cloth !== "kit" || !w.kit?.number) continue;
+      shirts++;
+      if (who === "marv") ok(w.kit.number === HIS[w.kit.club!], `${scene.id}: Marv is ${w.kit.number} for ${w.kit.club}`);
+      if (scene.place === "rec") ok(w.kit.club === "feathers", `${scene.id}: ${who} is in ${w.kit.club}'s shirt at the Rec`);
+      const key = `${w.kit.club} ${w.kit.number}`;
+      // (the first Sunday there is one number nine shirt, and it goes from him to you)
+      if (!(scene.place === "rec" && scene.chapter === 1)) ok(!on.has(key), `${scene.id}: ${who} and ${on.get(key)} are both ${key}`);
+      on.set(key, who);
+    }
+  }
+  // the matches: everybody the picture can hold, by the code names the match gives them
+  const names = (list: [string, number][]) => list.flatMap(([k, c]) => Array.from({ length: c }, (_, i) => `${k}${i}`));
+  const OURS = [...names([["run", 4], ["mate", 8], ["joy", 4]]), "follower"], THEIRS = names([["def", 8], ["chase", 4]]);
+  for (const m of matches) {
+    const { ground, us } = MATCHES[m.id];
+    void putStoryMen(null as never, m.id, 9, ground); // (who they are is there at once; their hair is a file, and not needed here)
+    const quiet = ground === "cage" || ground === "garages", hisClub = us.name === "The Feathers" ? "feathers" : HIS_END.has(m.id) ? "stanmere" : "city";
+    if (!quiet) ok(storyNumber(CAST.marv.sid) === HIS[hisClub], `${m.id}: Marv is ${storyNumber(CAST.marv.sid)}, not ${HIS[hisClub]}`);
+    for (const q of m.moments) {
+      const mine = numberOf(q.as as "you", m.id, 9);
+      setStoryYou({ key: q.as === "you" ? "jamie" : q.as, number: mine } as never);
+      if (quiet) { ok(mine === 0, `${m.id}.${q.id}: a number at the ${ground}`); continue; }
+      if (q.as === "marv") ok(storyNumber("you") === HIS[hisClub], `${m.id}.${q.id}: Marv takes it in ${storyNumber("you")}`);
+      const plan = planFor(m.id, q.id), foes = Object.values(plan.foe ?? {}), mates = (plan.mates ?? []).map((x) => x.who).filter(Boolean) as (keyof typeof CAST)[];
+      const side = (sids: string[], men: [string, number][]) => {
+        const on = new Map(men.map(([w, v]) => [v, w]));
+        for (const sid of sids) { const v = storyNumber(sid); shirts++; ok(v > 0 && !on.has(v), `${m.id}.${q.id}: ${sid} and ${on.get(v)} are both ${v}`); on.set(v, sid); }
+      };
+      side(OURS, [[q.as, mine], ...mates.filter((w) => w !== q.as).map((w) => [w, storyNumber(CAST[w].sid)] as [string, number])]);
+      side(THEIRS, foes.map((w) => [w, storyNumber(CAST[w as keyof typeof CAST].sid)] as [string, number]));
+    }
+  }
+  setStoryMen(null); setStoryYou(null);
+  ok(storyNumber("run0") === 0, "the real game's numbers are its own");
+  console.log(`   ${shirts} shirts`);
+}
+
+console.log("5. Bystanders are in their own clothes: no colour of either side");
+{
+  const hsl = (c: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; return { s: hi ? d / hi : 0, h: !d ? 0 : 60 * (hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) }; };
+  const near = (a: string, b: string) => { const p = hsl(a), q = hsl(b), d = Math.abs(p.h - q.h); return p.s > 0.2 && q.s > 0.2 && Math.min(d, 360 - d) < 14; };
+  for (const [where, fans, sides] of [["the Rec", recCrowd(), [FEATHERS, RED_LION]], ["training", trainingFans(false), [BIBS]], ["the hedge", trainingFans(true), [BIBS]]] as const) {
+    for (const f of fans) for (const k of [f.coat, f.brolly, f.scarf, f.top === "beanie" || f.top === "cap" ? f.topColour : undefined]) if (k) for (const s of sides) ok(!near(k, s.shirt), `${where}: ${k} on a bystander is ${s.name}'s colour`);
+    if (fans.length > 3) ok(new Set(fans.map((f) => f.coat)).size === fans.length, `${where}: two of them have the same coat`);
+  }
+}
+
+console.log("6. The words after a kick say what happened to it");
+/** Words that name one kind of miss, and when they are true. */
+const NAMES: [RegExp, How[]][] = [
+  [/\b(the|on the) bar\b/i, ["bar"]], [/\bpost\b/i, ["post"]],
+  [/\bover the (goal|fence)|^over the road|\b(it|puts it|went) over\b|goes over\.|\brow [qz]\b|on the roof|still going up|leaned back/i, ["over"]],
+  [/\bsave[sd]?\b|gloves|a hand to it|looks at his hands|fingertips/i, ["saved"]], [/\bwide\b/i, ["wide"]], [/and out\b|too much on it|still going\./i, ["wide", "high"]],
+  [/a foot (to it|in)\b/i, ["stopped"]], [/^in[.,]|^in (off|the (goal|hedge|road))|\bit goes in\b|\bit's in\b(?! the)/i, ["in"]],
+];
+const lies = (text: string, how: How | null) => NAMES.filter(([re, when]) => re.test(text) && !(how && when.includes(how))).map(([re]) => String(re));
+{
+  let lines = 0;
+  for (const m of matches) for (const q of m.moments) {
+    const key = `${m.id}.${q.id}`, plan = planFor(m.id, q.id);
+    for (const how of HOWS) for (const o of [{ good: false }, { good: false, mate: true }, { good: false, pass: true }]) {
+      if (how === "in") continue;
+      const t = lineAfter(plan, how, o); if (!t) continue; lines++;
+      const got = (o.mate || o.pass) && plan.got === t;
+      ok(!lies(t.replace(/doesn't go in/, ""), got ? null : how).length, `${key}: "${t}" after a ball that was ${how}`);
+    }
+  }
+  // the match's own judge: one word for every way it can end
+  const at = (outcome: string, x: number, z: number, o: Partial<Parameters<typeof cameOf>[0]> = {}) => cameOf({ outcome, goal: false, crossed: { x, z }, bar: 9, post: 9, posts: [POST_L, POST_R], ...o }, "small");
+  ok(at("goal", 34, 1, { goal: true }) === "in" && at("saved", 34, 1) === "saved" && at("tipped", 34, 2.6) === "saved" && at("over", 34, 3) === "over" && at("wide", 28, 1) === "wide" && at("blocked", 34, 1, { crossed: null }) === "stopped", "came.ts: the plain ones");
+  ok(at("post", 34, 2.44, { bar: 0.1, post: 3 }) === "bar" && at("post", POST_L, 1, { bar: 1.4, post: 0.1 }) === "post", "came.ts: the bar or a post");
+  ok(cameOf({ outcome: "over", goal: false, crossed: { x: 34, z: 2.8 }, bar: 0.4, post: 4, posts: [POST_L, POST_R] }, "cage") === "high", "came.ts: over the bar is not over the cage");
+  console.log(`   ${lines} lines in the match`);
+}
+
+console.log("7. All of them, to every ending: win, lose, draw, and every way to miss");
+{
+  // where the story really gets to each match from: the first few different roads into it
+  type Ctx = { st: StoryState; road: string };
+  const roads = new Map<string, Ctx[]>(); const rnd = mulberry32(7);
+  for (let k = 0; k < 900; k++) {
+    let st = startStory(book);
+    for (let i = 0; i < 6000; i++) {
+      const r = step(book, st); st = r.st; const b = r.beat;
+      if (b.kind === "choice") st = answer(book, st, b.options[Math.floor(rnd() * b.options.length)].id).st;
+      else if (b.kind === "play") {
+        const l = roads.get(b.match.id) ?? [], road = `${b.match.moments.map((q) => q.id)} ${st.flags.marvClub} ${st.flags.pair} ${st.picked.fifth} ${st.flags["semi.semileft"]} ${st.flags["final1.f1"]} ${st.flags["final1.f2"]}`;
+        if (l.length < 12 && !l.some((x) => x.road === road)) { l.push({ st: structuredClone(st), road }); roads.set(b.match.id, l); }
+        st = played(book, st, Object.fromEntries(b.match.moments.map((q) => [q.id, rnd() < 0.5])));
+      } else if (b.kind === "chapter-end") { const nx = nextChapter(book, st); if (!nx) break; st = nx; } else if (b.kind === "ending") break;
+    }
+  }
+  /** On from here: the words up to the next place, then to the end of the story. */
+  const on = (from: StoryState): { next: string; words: string[]; ending: string } => {
+    let st = from, next = ""; const words: string[] = [];
+    for (let i = 0; i < 6000; i++) {
+      const r = step(book, st); st = r.st; const b = r.beat;
+      if ((b.kind === "line" || b.kind === "narr") && !next) words.push(b.text);
+      if (!next && (b.kind === "scene" || b.kind === "play" || b.kind === "chapter-end" || b.kind === "ending")) next = b.kind === "scene" ? b.scene.id : b.kind === "play" ? `match ${b.match.id}` : b.kind;
+      if (b.kind === "choice") st = answer(book, st, b.options[0].id).st;
+      else if (b.kind === "play") st = played(book, st, Object.fromEntries(b.match.moments.map((q) => [q.id, true])));
+      else if (b.kind === "chapter-end") { const nx = nextChapter(book, st); if (!nx) return { next, words, ending: "" }; st = nx; }
+      else if (b.kind === "ending") return { next, words, ending: b.id };
+    }
+    return { next, words, ending: "" };
+  };
+  // words that are about something else than your kick
+  const OTHER = [/^Theirs /, /off Garrity's/, /small car/, /corner/, /next one/i, /It hits the wall\. You do it again/, /They won it/, /all on its own/];
+  let ends = 0; const seen: string[] = [];
+  for (const m of matches) {
+    const from = roads.get(m.id) ?? []; const got = new Set<string>();
+    ok(from.length > 0, `${m.id}: the story never gets there`);
+    for (const { st } of from) {
+      const ids = matchFor(book, m.id, st).moments.map((q) => q.id), last = ids[ids.length - 1];
+      for (let bits = 0; bits < 1 << ids.length; bits++) {
+        const res = Object.fromEntries(ids.map((id, i) => [id, !!(bits & (1 << i))]));
+        const board = MATCHES[m.id].board, kicks = Object.fromEntries(ids.map((id) => [id, { ok: res[id], goal: res[id] }]));
+        const e = boardAt({ ...m, moments: ids.map((id) => ({ id })) }, kicks, null, st.flags).score;
+        got.add(board === "tries" || board === "duel" ? (bits === (1 << ids.length) - 1 ? "all" : bits ? "some" : "none") : e[0] > e[1] ? "win" : e[0] < e[1] ? "lose" : "draw");
+        for (const how of [undefined, ...HOWS]) {
+          if (how && (how === "in") !== res[last]) continue;
+          const after = played(book, structuredClone(st), res, how ? { how, ...(how === "in" ? { at: "Top right" } : {}) } : undefined), r = on(after); ends++;
+          ok(!!r.next, `${m.id} ${JSON.stringify(res)} ${how}: nothing comes next`); ok(!!book.endings?.[r.ending] || !!r.ending, `${m.id} ${JSON.stringify(res)} ${how}: the story stops`);
+          for (const t of r.words) { ok(!/\{|undefined/.test(t), `${m.id}: a gap in "${t}"`); if (how && how !== "in" && !OTHER.some((x) => x.test(t))) ok(!lies(t, how).length, `${m.id}: the story says "${t}" after a ball that was ${how}`); if (!how && !OTHER.some((x) => x.test(t)) && !res[last]) ok(!lies(t, null).length, `${m.id}: the story guesses: "${t}"`); }
+        }
+      }
+    }
+    seen.push(`${m.id} ${Array.from(got).join("/")}`);
+  }
+  console.log(`   ${ends} endings of ${matches.length} matches, each on to its next scene and to the end of the story`); if (process.argv.includes("--rates")) console.log("   " + seen.join("\n   "));
+}
 console.log(bad ? `✗ ${bad} of ${n} checks failed` : `✓ ${n} checks`);
 process.exit(bad ? 1 : 0);

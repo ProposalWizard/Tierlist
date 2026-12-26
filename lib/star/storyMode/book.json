@@ -196,6 +196,19 @@
      "match": "firsthalf"
     },
     {
+     "t": "if",
+     "cond": "firsthalf.how=saved or firsthalf.how=bar or firsthalf.how=post or firsthalf.how=stopped",
+     "else": 7
+    },
+    {
+     "t": "narr",
+     "text": "Somebody kicks it clear. It's in the road. A van stops for it."
+    },
+    {
+     "t": "jump",
+     "to": 8
+    },
+    {
      "t": "narr",
      "text": "It's in the road. A van stops for it."
     },
@@ -263,19 +276,19 @@
        "id": "shirt",
        "text": "Is that my shirt?",
        "effects": [],
-       "to": 16
+       "to": 19
       },
       {
        "id": "boots",
        "text": "Are they my boots?",
        "effects": [],
-       "to": 20
+       "to": 23
       },
       {
        "id": "stretch",
        "text": "He'll stretch it.",
        "effects": [],
-       "to": 24
+       "to": 27
       }
      ]
     },
@@ -296,7 +309,7 @@
     },
     {
      "t": "jump",
-     "to": 27
+     "to": 30
     },
     {
      "t": "line",
@@ -315,7 +328,7 @@
     },
     {
      "t": "jump",
-     "to": 27
+     "to": 30
     },
     {
      "t": "line",
@@ -1949,12 +1962,12 @@
     },
     {
      "t": "if",
-     "cond": "roof.g0",
+     "cond": "roof.how=over",
      "else": 5
     },
     {
      "t": "narr",
-     "text": "It hits the wall. You do it again. It goes on the roof."
+     "text": "It goes on the roof."
     },
     {
      "t": "jump",
@@ -1962,7 +1975,7 @@
     },
     {
      "t": "narr",
-     "text": "It goes on the roof."
+     "text": "It hits the wall. You do it again. It goes on the roof."
     },
     {
      "t": "narr",
@@ -2797,7 +2810,12 @@
     },
     {
      "t": "jump",
-     "to": 59
+     "to": 62
+    },
+    {
+     "t": "if",
+     "cond": "trialgame.how=over",
+     "else": 61
     },
     {
      "t": "narr",
@@ -2807,6 +2825,14 @@
      "t": "line",
      "who": "ellis",
      "text": "I'll go."
+    },
+    {
+     "t": "jump",
+     "to": 62
+    },
+    {
+     "t": "narr",
+     "text": "Nobody says anything. Garrity goes and gets the ball himself."
     },
     {
      "t": "end"
@@ -6462,7 +6488,7 @@
     },
     {
      "t": "narr",
-     "text": "It goes in off the painted post. He looks at his foot."
+     "text": "It goes in. He looks at his foot."
     },
     {
      "t": "line",
@@ -12132,7 +12158,20 @@
     },
     {
      "t": "jump",
-     "to": 55
+     "to": 58
+    },
+    {
+     "t": "if",
+     "cond": "garages3.how=over",
+     "else": 57
+    },
+    {
+     "t": "narr",
+     "text": "It goes on the roof. The whole row rattles. A light goes on over the road."
+    },
+    {
+     "t": "jump",
+     "to": 58
     },
     {
      "t": "narr",
@@ -12450,11 +12489,24 @@
     },
     {
      "t": "jump",
-     "to": 7
+     "to": 10
+    },
+    {
+     "t": "if",
+     "cond": "cage3.how=over",
+     "else": 9
     },
     {
      "t": "narr",
      "text": "It goes over the fence. You go and get it yourself."
+    },
+    {
+     "t": "jump",
+     "to": 10
+    },
+    {
+     "t": "narr",
+     "text": "It hits the wrong bit of fence. You go and get it yourself."
     },
     {
      "t": "narr",
@@ -13456,8 +13508,21 @@
      "match": "garages2"
     },
     {
+     "t": "if",
+     "cond": "garages2.goals>=3",
+     "else": 6
+    },
+    {
      "t": "narr",
      "text": "It comes back to the same place every time."
+    },
+    {
+     "t": "jump",
+     "to": 7
+    },
+    {
+     "t": "narr",
+     "text": "You do it again. It comes back to the same place every time."
     },
     {
      "t": "narr",
@@ -15016,11 +15081,24 @@
     },
     {
      "t": "jump",
-     "to": 15
+     "to": 18
+    },
+    {
+     "t": "if",
+     "cond": "foot2.how=bar",
+     "else": 17
     },
     {
      "t": "narr",
      "text": "It hits the bar. The whole goal moves back a yard. Nobody says anything."
+    },
+    {
+     "t": "jump",
+     "to": 18
+    },
+    {
+     "t": "narr",
+     "text": "The next one's stuck in the top corner. Somebody has to go and get it down with a pole. Nobody says anything."
     },
     {
      "t": "dir",
@@ -15123,7 +15201,7 @@
     {
      "t": "if",
      "cond": "straight",
-     "else": 34
+     "else": 37
     },
     {
      "t": "line",
@@ -15144,19 +15222,19 @@
          "value": 1
         }
        ],
-       "to": 35
+       "to": 38
       },
       {
        "id": "me",
        "text": "Pick me.",
        "effects": [],
-       "to": 38
+       "to": 41
       },
       {
        "id": "both",
        "text": "Pick both.",
        "effects": [],
-       "to": 40
+       "to": 43
       }
      ]
     },
@@ -15172,7 +15250,7 @@
     },
     {
      "t": "jump",
-     "to": 41
+     "to": 44
     },
     {
      "t": "line",
@@ -15182,7 +15260,7 @@
     },
     {
      "t": "jump",
-     "to": 41
+     "to": 44
     },
     {
      "t": "line",
@@ -16417,7 +16495,7 @@
     {
      "t": "if",
      "cond": "fifth.goals>=1",
-     "else": 52
+     "else": 55
     },
     {
      "t": "dir",
@@ -16448,16 +16526,30 @@
     },
     {
      "t": "jump",
-     "to": 51
+     "to": 54
     },
     {
      "t": "if",
      "cond": "picked.fifth=marv",
-     "else": 50
+     "else": 53
     },
     {
      "t": "narr",
      "text": "He's turned round before it's gone in."
+    },
+    {
+     "t": "if",
+     "cond": "fifth.at",
+     "else": 51
+    },
+    {
+     "t": "line",
+     "who": "marv",
+     "text": "{flag.fifth.at}."
+    },
+    {
+     "t": "jump",
+     "to": 52
     },
     {
      "t": "line",
@@ -16466,7 +16558,7 @@
     },
     {
      "t": "jump",
-     "to": 51
+     "to": 54
     },
     {
      "t": "narr",
@@ -16474,11 +16566,76 @@
     },
     {
      "t": "jump",
-     "to": 59
+     "to": 77
+    },
+    {
+     "t": "if",
+     "cond": "fifth.how=bar",
+     "else": 58
     },
     {
      "t": "narr",
      "text": "It hits the bar. You can hear the bar."
+    },
+    {
+     "t": "jump",
+     "to": 71
+    },
+    {
+     "t": "if",
+     "cond": "fifth.how=post",
+     "else": 61
+    },
+    {
+     "t": "narr",
+     "text": "It hits the post. You can hear the post."
+    },
+    {
+     "t": "jump",
+     "to": 71
+    },
+    {
+     "t": "if",
+     "cond": "fifth.how=saved",
+     "else": 64
+    },
+    {
+     "t": "narr",
+     "text": "The keeper saves it. You can hear his gloves."
+    },
+    {
+     "t": "jump",
+     "to": 71
+    },
+    {
+     "t": "if",
+     "cond": "fifth.how=over",
+     "else": 67
+    },
+    {
+     "t": "narr",
+     "text": "It goes over. You can hear it land."
+    },
+    {
+     "t": "jump",
+     "to": 71
+    },
+    {
+     "t": "if",
+     "cond": "fifth.how=wide",
+     "else": 70
+    },
+    {
+     "t": "narr",
+     "text": "It goes wide. You can hear it hit the boards."
+    },
+    {
+     "t": "jump",
+     "to": 71
+    },
+    {
+     "t": "narr",
+     "text": "It doesn't go in. You can hear everybody breathe."
     },
     {
      "t": "dir",
@@ -16490,7 +16647,7 @@
     {
      "t": "if",
      "cond": "picked.fifth=ellis",
-     "else": 56
+     "else": 74
     },
     {
      "t": "narr",
@@ -18192,7 +18349,7 @@
          "value": 3
         }
        ],
-       "to": 36,
+       "to": 51,
        "silent": true,
        "say": ""
       }
@@ -18248,7 +18405,7 @@
     },
     {
      "t": "jump",
-     "to": 45
+     "to": 60
     },
     {
      "t": "narr",
@@ -18302,11 +18459,76 @@
     },
     {
      "t": "jump",
-     "to": 35
+     "to": 50
+    },
+    {
+     "t": "if",
+     "cond": "hispen.how=over",
+     "else": 36
     },
     {
      "t": "narr",
      "text": "He puts it over. He doesn't look at you."
+    },
+    {
+     "t": "jump",
+     "to": 49
+    },
+    {
+     "t": "if",
+     "cond": "hispen.how=saved",
+     "else": 39
+    },
+    {
+     "t": "narr",
+     "text": "Your keeper saves it. He doesn't look at you."
+    },
+    {
+     "t": "jump",
+     "to": 49
+    },
+    {
+     "t": "if",
+     "cond": "hispen.how=bar",
+     "else": 42
+    },
+    {
+     "t": "narr",
+     "text": "He hits the bar. He doesn't look at you."
+    },
+    {
+     "t": "jump",
+     "to": 49
+    },
+    {
+     "t": "if",
+     "cond": "hispen.how=post",
+     "else": 45
+    },
+    {
+     "t": "narr",
+     "text": "He hits the post. He doesn't look at you."
+    },
+    {
+     "t": "jump",
+     "to": 49
+    },
+    {
+     "t": "if",
+     "cond": "hispen.how=wide",
+     "else": 48
+    },
+    {
+     "t": "narr",
+     "text": "He puts it wide. He doesn't look at you."
+    },
+    {
+     "t": "jump",
+     "to": 49
+    },
+    {
+     "t": "narr",
+     "text": "He doesn't score. He doesn't look at you."
     },
     {
      "t": "line",
@@ -18315,7 +18537,7 @@
     },
     {
      "t": "jump",
-     "to": 45
+     "to": 60
     },
     {
      "t": "narr",
@@ -18372,7 +18594,7 @@
     {
      "t": "if",
      "cond": "!lastother.o2",
-     "else": 48
+     "else": 63
     },
     {
      "t": "narr",
@@ -19068,7 +19290,7 @@
     },
     {
      "t": "jump",
-     "to": 32
+     "to": 47
     },
     {
      "t": "narr",
@@ -19101,9 +19323,79 @@
      "text": "I saw it."
     },
     {
+     "t": "if",
+     "cond": "lastmarv.how=post",
+     "else": 31
+    },
+    {
      "t": "line",
      "who": "marv",
      "text": "It hit the post."
+    },
+    {
+     "t": "jump",
+     "to": 44
+    },
+    {
+     "t": "if",
+     "cond": "lastmarv.how=bar",
+     "else": 34
+    },
+    {
+     "t": "line",
+     "who": "marv",
+     "text": "It hit the bar."
+    },
+    {
+     "t": "jump",
+     "to": 44
+    },
+    {
+     "t": "if",
+     "cond": "lastmarv.how=saved",
+     "else": 37
+    },
+    {
+     "t": "line",
+     "who": "marv",
+     "text": "He got a hand to it."
+    },
+    {
+     "t": "jump",
+     "to": 44
+    },
+    {
+     "t": "if",
+     "cond": "lastmarv.how=over",
+     "else": 40
+    },
+    {
+     "t": "line",
+     "who": "marv",
+     "text": "It went over."
+    },
+    {
+     "t": "jump",
+     "to": 44
+    },
+    {
+     "t": "if",
+     "cond": "lastmarv.how=wide",
+     "else": 43
+    },
+    {
+     "t": "line",
+     "who": "marv",
+     "text": "It went wide."
+    },
+    {
+     "t": "jump",
+     "to": 44
+    },
+    {
+     "t": "line",
+     "who": "marv",
+     "text": "It was going in."
     },
     {
      "t": "line",

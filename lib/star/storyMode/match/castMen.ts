@@ -30,7 +30,7 @@ export function putStoryMen(T: Three, matchId: string, yours: number, ground: Gr
     const L: PersonLookResult | null | undefined = castMember(id === "jamie" ? "you" : id, { id: "match", chapter: 1, place: "pitch" }).look?.people;
     if (!L) continue;
     men[id] = {
-      key: id, number: id === "garrity" ? 8 : numberOf(id === "jamie" ? "you" : id, matchId, yours),
+      key: id, number: numberOf(id === "jamie" ? "you" : id, matchId, yours),
       head: L.head, body: L.build, skin: L.dress.skin, hair: id === "marv" ? GINGER : L.dress.hair, boots: park ? MUDDY : id === "ellis" ? "#f2f3f5" : CLEAN, height: 1,
       ...(own ? { plain: id === "jamie" ? "#7b8188" : "#5b3e2b" } : {}),
       hairCut: L.dress.hairCut, browDark: L.dress.browDark,

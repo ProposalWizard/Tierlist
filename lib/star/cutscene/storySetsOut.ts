@@ -191,7 +191,7 @@ function buildRec(S: Stage) {
     S.switch("van", 0, (v) => { van.visible = v > 0; van.position.z = -60 + 41.2 * (1 - (1 - v) * (1 - v)); }); }
 
   // ── ten of them, a ball, and a dog that is nobody's ──
-  const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#1f2947", "#7c2531"]); S.add(squad.mesh); S.keep(squad); squad.mesh.name = "men";
+  const N = 10, squad = new Limbs(T, kit, footballer(T), N, ["#1f2a41", "#6d1f26"]); S.add(squad.mesh); S.keep(squad); squad.mesh.name = "men";
   const mans = Array.from({ length: N }, (_, i) => { const c = REC.runs[i % REC.runs.length], a = r() * 6.28, q = 2.2 + r() * 2.4; return { loop: new Loop(Array.from({ length: 6 }, (_, k): [number, number] => { const b = a + (k / 6) * Math.PI * 2; return [c[0] + Math.cos(b) * q * (0.8 + r() * 0.7), c[1] + Math.sin(b) * q * (0.7 + r() * 0.6)]; })), v: 1.5 + r() * 1.3, w: 0.5 + r() * 0.5, p: r() * 6.28, off: r() * 30, dir: 1 }; });
   const gone = (m: (typeof mans)[number], t: number) => m.off + m.v * t - ((m.v * 0.72) / m.w) * Math.cos(m.w * t + m.p);
   // calls.room({ move }): story mode puts a man's whole loop, or the dog's, down somewhere else on a cut, so nobody runs through the picture (storyMode/room.ts); null leaves him out

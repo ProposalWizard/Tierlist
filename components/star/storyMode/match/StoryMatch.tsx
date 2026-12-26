@@ -39,6 +39,8 @@ import { CAST, setStoryMen, setStoryYou, type CastId } from "@/lib/star/storyMod
 import { fetchParty, hasParty } from "@/lib/star/storyMode/match/party";
 import { noJoy } from "@/lib/star/storyMode/match/joy";
 import { loadPictures, pictureFor } from "@/lib/star/storyMode/match/pictures";
+import { cameOf, cornerOf, lineAfter } from "@/lib/star/storyMode/match/came";
+import type { Tale } from "@/lib/star/storyMode/run";
 import { boardAfterKick, boardAt, counted, type Kick, type Score } from "@/lib/star/storyMode/match/score";
 import { endOf, nameless, numberOf, placeFor, setupFor } from "@/lib/star/storyMode/match/teams";
 import { Boots, CutCard, ScoreBoard, ScoreCard, type CardWords } from "./Cards";
@@ -55,8 +57,8 @@ export interface StoryMatchProps {
   match: Match;
   /** What the story remembers so far (the score of a later match can depend on an earlier one). */
   flags?: Record<string, FlagValue>;
-  /** By moment id: did it go in, or get to him? And the score card to show on the way back, when the score has changed. */
-  onDone: (results: Record<string, boolean>, back?: BackCard) => void;
+  /** By moment id: did it go in, or get to him? And the score card to show on the way back, when the score has changed. `tale`: what the last kick really did, so the script's next line can be true. */
+  onDone: (results: Record<string, boolean>, back?: BackCard, tale?: Tale) => void;
   /** The test page only: play this one kick, then stop on it. */
   only?: string;
 }
@@ -131,6 +133,9 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   const strikeT = useRef(-1);
   const crossed = useRef<{ x: number; z: number } | null>(null);
   const lastBall = useRef<{ x: number; y: number; z: number } | null>(null);
+  /** How near it has come to the bar and to a post (came.ts), and what became of the last kick. */
+  const near = useRef({ bar: 9, post: 9 });
+  const tale = useRef<Tale | undefined>(undefined);
 
   const q = moments[Math.min(view.i, moments.length - 1)] as StoryMoment | undefined;
   const who: CastId = q ? whoOf(q) : "jamie";
@@ -172,7 +177,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const out: Record<string, boolean> = {};
     for (const m of moments) out[m.id] = !!kicks.current[m.id]?.ok;
     const turned = end && (setup.board === "score" || setup.board === "pens") && end.score.some((n, i) => n !== firstBoard.score[i]);
-    doneRef.current(out, turned ? { was: firstBoard.score, card: { ...cardOf(moments[moments.length - 1].minute, end.score, end.said), words: setup.end || undefined } } : undefined);
+    doneRef.current(out, turned ? { was: firstBoard.score, card: { ...cardOf(moments[moments.length - 1].minute, end.score, end.said), words: setup.end || undefined } } : undefined, tale.current);
   }, [moments, setup, firstBoard, cardOf]);
 
   /** On from kick `i`: the cut to the next one, or the end. */
@@ -196,7 +201,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     // (his close-up has the screen: a match taken off it can still ask once, on a timer of its own, and that ended him after 3 s)
     if (settled.current && partyRef.current !== "on") {
       settled.current = false;
-      crossed.current = null; lastBall.current = null; strikeT.current = -1;
+      crossed.current = null; lastBall.current = null; near.current = { bar: 9, post: 9 }; strikeT.current = -1;
       if (skipping.current) skipping.current = false;
       else if (choice.current === "ask") redealt.current = true;
       else if (choice.current === "again") { choice.current = null; setUp(at.current); setView((v) => ({ ...v, stage: "live", ask: false, line: undefined })); }
@@ -218,7 +223,8 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     return Math.abs(c.x - at.x) < at.hw + grace && Math.abs(c.z - at.z) < at.hh + grace;
   }, []);
   const onBallStep = useCallback((b: { x: number; y: number; z: number }) => {
-    const p = lastBall.current;
+    const p = lastBall.current, n = near.current;
+    if (b.y < 1.2) { if (b.x > POST_L && b.x < POST_R) n.bar = Math.min(n.bar, Math.hypot(b.y, b.z - 2.44)); if (b.z < 2.5) n.post = Math.min(n.post, Math.hypot(b.y, b.x - POST_L), Math.hypot(b.y, b.x - POST_R)); }
     if (p && p.y > 0 && b.y <= 0 && !crossed.current) { const k = p.y / (p.y - b.y); crossed.current = { x: p.x + (b.x - p.x) * k, z: p.z + (b.z - p.z) * k }; if (crossed.current.z < wallHeight(setup.ground)) storySound().hit(); }
     lastBall.current = { x: b.x, y: b.y, z: b.z };
   }, [setup.ground]);
@@ -242,10 +248,11 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
     const goal = isIn(r), ok = m.kind === "dribble" ? ran && (lastFrame.current?.ball?.y ?? 99) < (manInWay.current ?? 0) : m.kind === "pass" ? goal || r.outcome === "delivered" || r.teammateShot : plan.number ? onNumber(plan.number) : goal;
     const kick: Kick = { ok, goal: goal || (plan.number ? ok : false) };
     kicks.current[m.id] = kick;
-    const x = r.ball?.x ?? crossed.current?.x ?? 34, z = crossed.current?.z ?? r.ball?.z ?? 0;
-    const over = r.outcome === "over" || (z > 2.5 && x > POST_L - 3 && x < POST_R + 3 && !goal), saved = r.outcome === "saved" || r.outcome === "caught" || r.outcome === "tipped";
+    const saved = r.outcome === "saved" || r.outcome === "caught" || r.outcome === "tipped";
+    const how = cameOf({ outcome: r.outcome, goal, crossed: crossed.current, ...near.current, posts: [POST_L, POST_R] }, setup.ground);
+    tale.current = { how, ...(goal ? { at: cornerOf(crossed.current) } : {}) };
     const good = m.kind === "pass" ? ok && (goal || plan.finish === 0) : ok;
-    const line = good ? plan.good : m.kind === "pass" && ok ? plan.got ?? plan.bad : over && plan.over ? plan.over : saved && plan.saved ? plan.saved : r.teammateShot && plan.got ? plan.got : plan.bad;
+    const line = lineAfter(plan, how, { good, pass: m.kind === "pass" && ok, mate: r.teammateShot });
     const counts = counted(match.id, m.id);
     react(setup.ground, good ? ((m.kind === "pass" || ran) && !goal ? "pass" : "goal") : r.outcome === "post" ? "post" : saved ? "saved" : "miss", counts);
     if (good) buzz(goal ? [18, 40, 28] : 14);
@@ -269,7 +276,7 @@ export default function StoryMatch({ match, flags = NO_FLAGS, onDone, only }: St
   /** The same kick, on a fresh match. */
   const startOver = useCallback(() => {
     settled.current = false; skipping.current = false; choice.current = null; redealt.current = false;
-    crossed.current = null; lastBall.current = null; strikeT.current = -1;
+    crossed.current = null; lastBall.current = null; near.current = { bar: 9, post: 9 }; strikeT.current = -1;
     setUp(at.current);
     setView((v) => ({ ...v, stage: "live", ask: false, line: undefined }));
     setMount((k) => k + 1);

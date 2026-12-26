@@ -18,7 +18,7 @@ export function staticProblems(book: StoryBook): string[] {
   const used = new Map<string, string>();
   const cond = (c: string | undefined, w: string) => { for (const k of (c ?? "").split(/\s+(?:and|or)\s+/)) { const m = /^!?([\w.-]+)/.exec(k.trim()); if (m && !m[1].startsWith("picked.")) used.set(m[1], w); else if (m) { const id = m[1].slice(7); const v = /=\s*([\w-]+)/.exec(k)?.[1]; const opts = Object.values(book.scenes).flatMap((s) => s.steps).filter((x) => x.t === "choice" && x.id === id).flatMap((x) => (x.t === "choice" ? x.options.map((o) => o.id) : [])); if (!opts.length) bad.push(`${w}: no choice called ${id}`); else if (v && !opts.includes(v)) bad.push(`${w}: ${id} has no answer ${v}`); } } };
   const seenChoice = new Map<string, string>();
-  for (const m of Object.values(book.matches)) { set.add(`${m.id}.goals`); for (const x of m.moments) { set.add(`${m.id}.${x.id}`); cond(x.when, `match ${m.id}/${x.id}`); if (!STORY_PEOPLE[x.as]) bad.push(`match ${m.id}/${x.id}: who is ${x.as}?`); } }
+  for (const m of Object.values(book.matches)) { for (const k of ["goals", "how", "at"]) set.add(`${m.id}.${k}`); for (const x of m.moments) { set.add(`${m.id}.${x.id}`); cond(x.when, `match ${m.id}/${x.id}`); if (!STORY_PEOPLE[x.as]) bad.push(`match ${m.id}/${x.id}: who is ${x.as}?`); } }
   const playedMatches = new Set<string>();
   for (const s of Object.values(book.scenes)) {
     cond(s.when, s.id);

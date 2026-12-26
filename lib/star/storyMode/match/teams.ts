@@ -114,15 +114,20 @@ export function placeFor(matchId: string): PlaceSpec | null {
 /** Nobody has said whose foot it is yet, so nothing on the screen may either. */
 export const nameless = (matchId: string): boolean => matchId === "firsthalf";
 
-/** The number on the back of whoever takes this kick. 0: no number that anybody reads out (the cage, the garages). */
-export function numberOf(as: "you" | "marv" | "ellis", matchId: string, yours: number): number {
+/** Marv is in the other lot: red, at Stanmere. */
+export const HIS_END = new Set(["secondother", "hispen", "lastother"]);
+/** The numbers the script reads out (ch4 "THIRTY-NINE!", ch6 "9. M. DEVLIN.", ch7 "Get him a shirt. Nineteen.", ch8 "The other line comes in next to yours. Number nine."). The talking scenes' shirts are these too (cast.ts). */
+export const NUMBER = { you: 39, marvCity: 19, marvStanmere: 9, ellis: 9, garrity: 5, recYou: 14, recMarv: 9 } as const;
+
+/** The number on his back in this match. 0: no number that anybody reads out (the cage, the garages). */
+export function numberOf(as: "you" | "marv" | "ellis" | "garrity", matchId: string, yours: number): number {
   const ground = MATCHES[matchId]?.ground;
   if (ground === "cage" || ground === "garages") return 0;
-  if (matchId === "rec2") return as === "marv" ? 9 : 14; // "He writes one name on the sheet. 9. M. DEVLIN."
-  if (as === "marv" && ground === "rec") return 9; // the shirt he has on in the scenes at the Rec
-  if (as === "ellis") return 9;
-  if (as === "marv") return matchId === "hispen" || matchId === "firsthalf" ? yours : 19;
-  return yours === 19 ? 39 : yours; // (the match belongs to him, the kick is yours)
+  if (as === "garrity") return NUMBER.garrity;
+  if (as === "ellis") return NUMBER.ellis;
+  if (as === "marv") return ground === "rec" ? NUMBER.recMarv : HIS_END.has(matchId) ? NUMBER.marvStanmere : NUMBER.marvCity;
+  // (at the Rec in October the shirt is his: nine, one after the other)
+  return ground !== "rec" ? NUMBER.you : matchId === "rec2" ? NUMBER.recYou : yours;
 }
 
 /** Which end this kick goes to. Kick-off towards the road; after half-time, towards the hedge. */

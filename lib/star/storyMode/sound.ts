@@ -229,7 +229,7 @@ export const SCENES: Record<string, SceneSound> = {
     { on: "She goes round his ears", cue: "scissors", again: [2.6] },
   ] },
   flask: { at: [{ on: "He's got his car keys in his other hand", cue: "keys" }, { on: "He puts his car keys back", cue: "keys" }] },
-  cage2: { at: [{ on: "off the painted post", cue: "fence" }, { on: "a dog goes mad", cue: "dog-far", again: [1.4, 2.6] }] },
+  cage2: { at: [{ on: "He looks at his foot", cue: "fence" }, { on: "a dog goes mad", cue: "dog-far", again: [1.4, 2.6] }] },
   // 4 ─ Saturday
   tunnel1: { at: [{ on: "Four thousand people", mix: { "crowd-small": at(-3, { low: 1500 }) } }] },
   after: { sounds: { crowd: ["crowd", { db: -8 }] }, at: [{ on: "Up in the stand", mix: { "crowd-small": all(-14) }, over: 3 }] },
@@ -296,6 +296,7 @@ export const SCENES: Record<string, SceneSound> = {
     { on: "You can't hear it", mix: { "crowd-small": all(-24, { low: 600 }) }, over: 0.3 },
     // the whole ground stops breathing, and there it is
     { on: "It hits the bar", mix: { "crowd-small": all(-24) }, over: 0.08, must: true }, { on: "You can hear the bar", cue: "bar", must: true },
+    { on: "It hits the post", mix: { "crowd-small": all(-24) }, over: 0.08, must: true }, { on: "You can hear the post", cue: "bar", must: true },
     { on: "a very clean car starts its engine", cue: ["starter", { db: -19, low: 1500, pan: 0.4 }] },
     { on: "Theirs goes over", mix: { "crowd-small": all(-8) } },
   ] },
