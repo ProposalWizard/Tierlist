@@ -6,9 +6,10 @@
  */
 import { Session, type Report } from "../../lib/star/live/session";
 import { ROAD } from "../../lib/star/live/teams";
+import { mates } from "../../lib/star/live/clubs";
 import { noView, robot } from "./liveSits.mts";
 import { DIVISIONS, earn, grown, leagueFoe, levelOf, meets, NEMESIS, PERKS, type Stat } from "../../lib/star/live/career";
-/** A player as far on as someone who has played this far up the road: his points spread about, and his moves picked in turn. LV sets it for all. CUPS plays the league instead. */
+/** A player as far on as someone who has played this far up the road: his points spread about, and his moves picked in turn. LV sets it for all. CUPS plays the league instead. CLUB (and STAY) is who you play for. */
 const AT = [1, 3, 5, 6, 8, 9, 10, 12], CUPS = process.env.CUPS === undefined ? -1 : Number(process.env.CUPS);
 const built = (level: number, i: number) => { const o: Stat[] = ["shooting", "speed", "dribbling", "passing", "strength", "shooting"], spent: Partial<Record<Stat, number>> = {}; for (let k = 0; k < level - 1; k++) { const s = o[(k + i) % o.length]; spent[s] = Math.min(8, (spent[s] ?? 0) + 1); } return { spent, perks: PERKS.filter((p) => level >= p.at).map((p, j) => p.pick[(i + j) % 3].id) }; };
 let xpSum = 0; void levelOf; void DIVISIONS;
@@ -16,7 +17,7 @@ const N = Number(process.argv[2] ?? 3), from = Number(process.argv[3] ?? 1); let
 const need = (ok: boolean, m: string) => { if (!ok) { console.error("FAIL " + m); process.exitCode = 1; } };
 const clubArg = process.argv[4] === undefined ? -1 : Number(process.argv[4]), sum: Record<string, number> = {};
 for (let i = 0; i < N; i++) {
-  const club = clubArg >= 0 ? clubArg : (from + i) % 8, style = (["striker", "winger", "playmaker"] as const)[(from + i) % 3], foe = CUPS >= 0 ? leagueFoe(from * 10 + i, CUPS) : ROAD[club], me = built(Number(process.env.LV ?? AT[club]), i), s = new Session({ mode: "match", style, name: "You", sk: grown(style, me.spent, me.perks), perks: me.perks, nemesis: CUPS >= 0 && meets(from * 10 + i) ? NEMESIS : undefined, level: foe.level, help: Number(process.env.HELP ?? 0.65), rival: foe, goals: club, rain: foe.rain, seed: from * 100 + i, cam: "close", minutes: Number(process.env.MIN ?? 6) }); s.view = noView();
+  const club = clubArg >= 0 ? clubArg : (from + i) % 8, style = (["striker", "winger", "playmaker"] as const)[(from + i) % 3], foe = CUPS >= 0 ? leagueFoe(from * 10 + i, CUPS) : ROAD[club], me = built(Number(process.env.LV ?? AT[club]), i), s = new Session({ mode: "match", style, name: "You", sk: grown(style, me.spent, me.perks), perks: me.perks, mates: process.env.CLUB ? mates({ id: process.env.CLUB, games: 0, got: 0, stay: Number(process.env.STAY ?? 0) }) : undefined, nemesis: CUPS >= 0 && meets(from * 10 + i) ? NEMESIS : undefined, level: foe.level, help: Number(process.env.HELP ?? 0.65), rival: foe, goals: club, rain: foe.rain, seed: from * 100 + i, cam: "close", minutes: Number(process.env.MIN ?? 6) }); s.view = noView();
   let end: Report | null = null, t = 0, touches = 0, own = false, had = 0, tries = 0, cuts = 0, wasCut = false, cutT = 0, away = 0, far = 0, onBall = 0, slow = 0; s.onEnd = (r) => { end = r; }; const m = { wait: 0.3 }, inn = s as unknown as { real: unknown; cut: unknown; rep: unknown };
   while (!end && t < 1500) {
     robot(s, m, 1 / 60);
