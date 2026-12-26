@@ -159,13 +159,13 @@ export interface State {
   /** A foul on you waiting for your answer (stay up or go down). */
   adv: { by: number; until: number; x: number; y: number; hard: number; box: boolean } | null;
   /** A man going in on you: you can see it coming and get out of the way. */
-  lunge: { by: number; t0: number; at: number; vx: number; vy: number } | null;
+  lunge: { by: number; t0: number; at: number; vx: number; vy: number; /** He was in your path when he went. */ front?: boolean } | null;
   /** No new challenge on you before this. */
   lungeOk: number;
   /** Your slide: until when, and whether it has met anything. */
   slide: { until: number; hit: boolean } | null;
   /** How much the game helps you: 1 plenty .. 0 none. */
-  help: number; /** When you last had the ball (or play stopped). */ seen?: number; /** How the other side plays (see Way). */ way?: Way; /** Which lesson this is: no offside, and your team-mate behaves. */ lesson?: string; /** Seconds you have stood still with the ball. */ still?: number;
+  help: number; /** When you last had the ball (or play stopped). */ seen?: number; /** How the other side plays (see Way). */ way?: Way; /** Which lesson this is: no offside, and your team-mate behaves. */ lesson?: string; /** Seconds you have stood still with the ball. */ still?: number; /** Seconds you have sprinted the same way with it, and which way. */ straight?: number; wayA?: number;
   habits: Habits; rival: number; rivalDuels: [number, number];
   momentum: number; rain: number; wear: number;
   ev: Ev[]; stats: [TeamStats, TeamStats]; me: YouStats;

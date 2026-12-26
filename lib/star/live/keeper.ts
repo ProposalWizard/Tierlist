@@ -179,7 +179,7 @@ function save(S: State, k: Man, clean: boolean, side: number, dived: boolean) {
   if (S.shot && !S.shot.saved) { S.shot.saved = true; if (S.shot.on) S.stats[k.team].saves++; }
   emit(S, S.rain > 0.3 && clean ? "spill" : "save", { who: k.id, team: k.team, s: dived ? "dive" : "block" });
   const out = k.team === 0 ? -1 : 1; // up the pitch from his goal
-  const strong = !parry && rand(S) < 0.4 + r * 0.4;
+  const strong = !parry && rand(S) < (S.practice ? 0.4 + r * 0.4 : 0.66 + r * 0.28);
   // a good hand sends it wide or behind; a weak one drops it in front
   b.vx = side * (strong ? 5 + rand(S) * 6 : 1.5 + rand(S) * 3) + b.vx * 0.12;
   b.vy = strong ? out * (rand(S) * 4 - 3.4) : out * (2 + rand(S) * 4); b.vz = 1 + rand(S) * 3; b.spin = 0; b.knuckle = 0;
