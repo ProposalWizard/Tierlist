@@ -10,6 +10,7 @@ import { clamp, type Skills } from "./base";
 import { COL, DIVISIONS, NEMESIS, TOWNS, ENDS, WAYS } from "./career";
 import { CLUBS, KINDS, type Kind } from "./clubs";
 import type { Rival } from "./teams";
+import type { Tale } from "./story";
 
 // ─────────── the world ───────────
 export interface Team { id: string; name: string; shirt: string; trim: string; shorts: string; kind: Kind; way: number }
@@ -44,6 +45,7 @@ export interface Career {
   world: string[][]; pow: Record<string, number>; slot: number; table: Line[]; last: Score[]; lastName: string;
   cup: { foes: string[]; round: number; out: string; won: boolean }; nat: { foes: string[]; round: number; out: string; won: boolean } | null;
   me: Tally; trust: number; phase: "season" | "summer" | "nations" | "done"; review: Review | null; news: string[]; years: Year[]; hon: Honours; tot: Tally; rank: number;
+  /** The people in it, and what you've said to them (story.ts). Not there in careers from before it. */ tale?: Tale;
 }
 export interface Legend { name: string; nation: string; seasons: number; goals: number; apps: number; assists: number; hon: Honours; top: number; pts: number; club: string }
 const tally = (): Tally => ({ apps: 0, goals: 0, assists: 0, rat: 0, best: 0, league: 0 }), line = (id: string): Line => ({ id, p: 0, w: 0, d: 0, l: 0, f: 0, a: 0 });

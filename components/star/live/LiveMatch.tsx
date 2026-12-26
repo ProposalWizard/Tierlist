@@ -12,15 +12,20 @@ import "./live.css";
 import { CELEB, CHIPS, Session, type Btn, type Hud, type NetIn, type Report, type Setup } from "@/lib/star/live/session";
 import { SITS, type SitId } from "@/lib/star/live/situations";
 import { ROAD, STYLES, type Rival, type StyleId } from "@/lib/star/live/teams";
-import { daily, goalsFor, KITS, lift, kitOf, load, open, owned, perkWaiting, pointsLeft, settle, settleNet, settlePro, shareText, skipPro, store, today, total, type Paid, type Save } from "@/lib/star/live/progress";
+import { daily, goalsFor, KITS, lift, kitOf, load, open, owned, perkWaiting, pointsLeft, settle, settleNet, settlePro, shareText, skipPro, store, today, total, hangUp, type Paid, type Save } from "@/lib/star/live/progress";
 import { DIVISIONS, division, grown, leagueFoe, levelOf, meets, MOST, NEMESIS, overall, PERKS, shown, STATS } from "@/lib/star/live/career";
-import { BENCH, mates, worn, type Fixture } from "@/lib/star/live/season";
+import { BENCH, mates, TEAMS, worn, type Fixture } from "@/lib/star/live/season";
 import { place, swap, type Answer } from "@/lib/star/live/board";
 import Board, { mine } from "./Board";
-import Career from "./Career";
+import Career, { meOf } from "./Career";
+import Opening from "./Opening";
+import { Backdrop } from "./Talk";
+import { LOOK, newTrial, onPitch, taleOf, TRIAL } from "@/lib/star/live/story";
+import { setSfxOn, useSfxOn } from "@/lib/star/sfx";
 import Online from "./Online";
 import { cleanCode, Link, type Game } from "@/lib/star/live/online";
 import { buzz, moveFocus, PAD_NAME, pressFocus, watchPad, type PadKind } from "@/lib/star/live/pad";
+import type { Skills } from "@/lib/star/live/base";
 import type { CamMode } from "@/lib/star/live/camera";
 import type { ViewLook } from "@/lib/star/live/view";
 import { afterLoss, HEAL_DELAY_MS, newHealState } from "@/lib/star/three3d/autoHeal";
@@ -30,7 +35,9 @@ import { detectScheme } from "@/lib/star/play3d/controlScheme";
 type Tod = "golden" | "day" | "night"; type Hard = "easy" | "normal" | "hard";
 interface Prefs { style: StyleId; hard: Hard; cam: CamMode; minutes: number }
 const PREFS: Prefs = { style: "striker", hard: "normal", cam: "close", minutes: 6 }, HELP = { easy: 1, normal: 0.65, hard: 0.25 }, LEVEL = { easy: 0.86, normal: 1, hard: 1.14 };
-interface Start extends Prefs { mode: Setup["mode"]; club: number; /** An endless-league match, not the Road. */ league?: boolean; /** A career match. */ pro?: Fixture; /** Against somebody, live. */ net?: Game; sit: SitId; tod: Tod; rain: number; kit: string }
+type Tab = "title" | "home" | "online" | "more" | "player" | "options";
+const NAME: Record<Tab, string> = { title: "", home: "", online: "Play online", more: "Other games", player: "Your player", options: "Settings" };
+interface Start extends Prefs { mode: Setup["mode"]; club: number; /** An endless-league match, not the Road. */ league?: boolean; /** A career match. */ pro?: Fixture; /** The trial that starts it all. */ trial?: boolean; /** Against somebody, live. */ net?: Game; sit: SitId; tod: Tod; rain: number; kit: string }
 
 /** How different two colours look, near enough. */
 const gap = (a: string, b: string) => { const n = (c: string, i: number) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16); return Math.hypot(...[0, 1, 2].map((i) => (n(a, i) - n(b, i)) * [0.8, 1.2, 0.6][i])); };
@@ -42,8 +49,8 @@ function kitsFor(kit: string, them: Rival): Pick<ViewLook, "kits" | "keepers"> {
   return { kits: [k, foe], keepers: [best[1], best[0]] };
 }
 
-export default function LiveMatch({ onExit }: { onExit?: () => void }) {
-  const [p, setP] = useState<Prefs>(PREFS), [save, setSave] = useState<Save | null>(null), [go, setGo] = useState<Start | null>(null), [run, setRun] = useState(0), [tab, setTab] = useState<"home" | "online" | "more" | "player" | "options">("home"), [padOn, setPadOn] = useState<PadKind | null>(null);
+export default function LiveMatch() {
+  const [p, setP] = useState<Prefs>(PREFS), [save, setSave] = useState<Save | null>(null), [go, setGo] = useState<Start | null>(null), [run, setRun] = useState(0), [tab, setTab] = useState<Tab>("title"), [sure, setSure] = useState(false), sound = useSfxOn(), [padOn, setPadOn] = useState<PadKind | null>(null);
   useEffect(() => { // ?sit=round-keeper, ?play=match|moments|lesson|daily opens one straight away
     const s = load(); setSave(s); let n = PREFS; try { n = { ...PREFS, ...JSON.parse(localStorage.getItem("gb-live-prefs") ?? "{}") }; } catch { /* private */ }
     const q = new URLSearchParams(window.location.search), sit = q.get("sit"), play = q.get("play"), style = q.get("style"), tod = q.get("tod"), cam = q.get("cam"); if (style && style in STYLES) n = { ...n, style: style as StyleId }; if (cam === "high" || cam === "tv" || cam === "close") n = { ...n, cam }; if (q.get("min")) n = { ...n, minutes: Math.max(1, Math.min(15, Number(q.get("min")) || 6)) }; if (!(n.style in STYLES)) n = { ...n, style: "striker" }; setP(n);
@@ -60,18 +67,26 @@ export default function LiveMatch({ onExit }: { onExit?: () => void }) {
   const start = (mode: Setup["mode"], x: Partial<Start> = {}) => { setRun((r) => r + 1); setGo({ ...p, mode, club: 0, sit: "three-two", tod: "golden", rain: 0, kit: save?.kit ?? "royal", ...x }); }, club = (i: number) => start("match", { club: i, tod: ROAD[i].tod, rain: ROAD[i].rain }), league = () => { const s = save ?? load(), f = leagueFoe(s.ln, s.cups); start("match", { league: true, tod: f.tod, rain: f.rain, minutes: 4 }); }, career = (f: Fixture) => { const c = (save ?? load()).pro; if (c) start("match", { pro: f, tod: f.foe.tod, rain: f.foe.rain, minutes: 4, kit: f.kind === "nations" ? `nation-${c.nation}` : c.club }); };
   // a controller works the menus too
   const menu = useRef<HTMLDivElement>(null), playing = !!go; useEffect(() => { if (playing) return; return watchPad({ stick() {}, turn() {}, button() {}, ok: () => { pressFocus(menu.current); return true; }, menu: (n) => { if (n) moveFocus(menu.current, n); return true; }, pause() {}, camera() {}, chosen: (k) => setPadOn(k), defending: () => false }); }, [playing]);
-  if (!save) return null;
-  if (go) return <Play key={run} o={go} save={save} put={put} link={link} onLeave={() => { if (go.net) { shut(); setTab("online"); } setGo(null); }} onAgain={() => (go.league ? league() : setRun((r) => r + 1))} onClub={club} onLeague={league} onGrow={() => { setGo(null); setTab("player"); }} />;
+  // and so do the arrow keys
+  useEffect(() => { if (playing) return; const f = (e: KeyboardEvent) => { const el = e.target as HTMLElement | null; if (el?.tagName === "INPUT") return; const n = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0; if (n) { e.preventDefault(); moveFocus(menu.current, n); } }; window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f); }, [playing]);
+  useEffect(() => { const h = document.documentElement, was = h.style.overflow; h.style.overflow = "hidden"; return () => { h.style.overflow = was; }; }, []);
+  if (!save) return <div className="lm" />;
+  if (go) return <Play key={run} o={go} save={save} put={put} link={link} onTrial={(won) => { put((s) => (s.trial ? { ...s, trial: { ...s.trial, won, at: 4 } } : s)); setGo(null); }} onLeave={() => { if (go.trial && go.mode === "lesson") put((s) => (s.learnt && s.trial ? { ...s, trial: { ...s.trial, at: 3 } } : s)); if (go.net) { shut(); setTab("online"); } setGo(null); }} onAgain={() => (go.league ? league() : setRun((r) => r + 1))} onClub={club} onLeague={league} onGrow={() => { setGo(null); setTab("player"); }} />;
   const got = total(save), next = ROAD.findIndex((c) => !save.stars[c.id]), at = next < 0 ? 7 : next, day = today(), d = daily(day), tries = save.day.d === day ? save.day.tries : 0, dn = SITS.find((s) => s.id === d.sit)!, lv = levelOf(save.xp), left = pointsLeft(save), wait = perkWaiting(save), div = division(save.cups), foe = leagueFoe(save.ln, save.cups), up = DIVISIONS[div + 1];
   const Pick = ({ on, label, sub, act }: { on: boolean; label: string; sub?: string; act: () => void }) => <button type="button" className="lms-o" aria-pressed={on} onClick={act}><b>{label}</b>{sub && <span>{sub}</span>}</button>;
-  return (
-    <div className="lms" ref={menu}>
-      <nav className="lms-tabs">{([["home", "Career"], ["online", "Play online"], ["player", "Your player"], ["more", "Other games"], ["options", "Settings"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{l}{k === "player" && (left > 0 || wait) && <i>{wait ? "New move" : left}</i>}</button>)}</nav>
-      {tab === "home" && <>
-        {!save.learnt && <div className="lms-hero"><div><small>Start here</small><h2>Learn to play</h2><p>Six short lessons on the pitch. Each one waits until you have read it.</p></div><button type="button" className="lms-go" onClick={() => start("lesson")}>Start</button><button type="button" className="lms-skip" onClick={() => put((s) => ({ ...s, learnt: true }))}>Skip the lessons</button></div>}
-        {save.learnt && <Career save={save} put={put} style={p.style} onStyle={(s) => pref({ style: s })} onPlay={career} onPlayer={() => setTab("player")} />}
-        {save.learnt && !save.pro && <section><h3>Play it your way</h3><div className="lms-how"><div><b>Mouse and keyboard</b><span>W A S D to run. Left click passes to whoever you point at. Hold right click to shoot where you point.</span></div><div><b>PS5 or Xbox controller</b><span>{padOn ? "Connected. Up and down to choose, then press " + (padOn === "ps" ? "✕" : "A") + "." : "Plug it in or pair it, then press any button on it."}</span></div><div><b>Phone</b><span>Left thumb runs, right thumb plays. Tap a team-mate to pass to him.</span></div></div></section>}
-      </>}
+  const me = meOf(save), pro = save.pro, busy = !!save.trial, title = () => { setSure(false); setTab("title"); }, fresh = () => { put((s) => ({ ...(s.pro && s.pro.phase !== "done" ? hangUp(s) : s), pro: null, trial: newTrial(Math.floor(Math.random() * 1e9)) })); setSure(false); setTab("home"); };
+  const trial = (mode: "moments" | "lesson") => start(mode, { trial: true, tod: "day", rain: mode === "lesson" ? 0 : 0.75 });
+  const shell = (body: React.ReactNode) => createPortal(<div className="lm lmg" ref={menu}>{body}</div>, document.body);
+  if (tab === "title" || tab === "home" && !pro && !save.trial) return shell(<>
+    <Backdrop me={me} place="night" />
+    <div className="lmg-start"><h1>Pro Career</h1><p>{pro && pro.phase !== "done" ? `${pro.name}, ${pro.age}. ${TEAMS[pro.club].name}.` : busy ? "Trial day. They're waiting for you." : "One player. One life in football."}</p>
+      <nav>{(busy || pro) && <button type="button" className="lms-go" onClick={() => setTab("home")}>{pro?.phase === "done" ? "Your last career" : "Continue"}</button>}
+        {pro && pro.phase !== "done" && sure ? <button type="button" onClick={fresh}>Yes, retire {pro.name} and start again</button> : <button type="button" className={busy || pro ? "" : "lms-go"} onClick={() => (pro && pro.phase !== "done" ? setSure(true) : fresh())}>New career</button>}
+        <button type="button" onClick={() => setTab("online")}>Play online</button><button type="button" onClick={() => setTab("more")}>Other games</button><button type="button" onClick={() => setTab("options")}>Settings</button><a href="/">Leave</a></nav></div>
+  </>);
+  if (tab === "home") return shell(save.trial ? <Opening t={save.trial} save={save} put={put} onStyle={(s) => pref({ style: s })} onLesson={() => trial("lesson")} onTrial={() => trial("moments")} onLeave={title} /> : <Career save={save} put={put} style={p.style} onPlay={career} onPlayer={() => setTab("player")} onLeave={title} onNew={fresh} />);
+  return shell(
+    <div className="lmg-page"><header className="lmg-head"><div><b>{NAME[tab]}</b></div><button type="button" onClick={() => (tab === "player" && pro ? setTab("home") : title())}>Back</button></header><div className="lms">
       {tab === "online" && <Online save={save} put={put} link={link} first={join} onOpen={enter} onLeave={shut} />}
       {tab === "more" && <>
         <div className="lms-hero" style={{ borderColor: ROAD[at].kit.shirt }}>
@@ -94,13 +109,14 @@ export default function LiveMatch({ onExit }: { onExit?: () => void }) {
       {tab === "options" && <>
         <section><h3>How hard</h3><div className="lms-modes"><Pick on={p.hard === "easy"} label="Easy" sub="More time on the ball, more help." act={() => pref({ hard: "easy" })} /><Pick on={p.hard === "normal"} label="Normal" sub="A fair fight." act={() => pref({ hard: "normal" })} /><Pick on={p.hard === "hard"} label="Hard" sub="Quick tackles, little help." act={() => pref({ hard: "hard" })} /></div></section>
         <section><h3>Match length</h3><div className="lms-line">{[4, 6, 10].map((m) => <Pick key={m} on={p.minutes === m} label={`About ${m} minutes`} act={() => pref({ minutes: m })} />)}</div></section>
+        <section><h3>Sound in scenes and films</h3><div className="lms-line"><Pick on={sound} label="On" act={() => setSfxOn(true)} /><Pick on={!sound} label="Off" act={() => setSfxOn(false)} /></div></section>
+        <section><h3>How to play</h3><div className="lms-how"><div><b>Mouse and keyboard</b><span>W A S D to run. Left click passes to whoever you point at. Hold right click to shoot where you point.</span></div><div><b>PS5 or Xbox controller</b><span>{padOn ? "Connected. Up and down to choose, then press " + (padOn === "ps" ? "✕" : "A") + "." : "Plug it in or pair it, then press any button on it."}</span></div><div><b>Phone</b><span>Left thumb runs, right thumb plays. Tap a team-mate to pass to him.</span></div></div></section>
         <section><h3>Camera</h3><div className="lms-line">{([["close", "Behind you"], ["high", "High"], ["tv", "Side on, like TV"]] as const).map(([k, l]) => <Pick key={k} on={p.cam === k} label={l} act={() => pref({ cam: k })} />)}</div></section>
       </>}
-      {onExit && <button type="button" className="lms-o" style={{ justifySelf: "start" }} onClick={onExit}><b>Back</b></button>}
-    </div>
-  );
+    </div></div>);
 }
 
+const plus = (k: Skills, a?: Partial<Skills>): Skills => { const o = { ...k }; for (const q in a) o[q as keyof Skills] = Math.min(99, o[q as keyof Skills] + (a[q as keyof Skills] ?? 0)); return o; }, all = (k: Partial<Skills>, n: number): Partial<Skills> => Object.fromEntries(Object.entries(k).map(([q, v]) => [q, (v ?? 0) + n])) as Partial<Skills>;
 const ORDER: Btn[] = ["through", "skill", "pass", "shoot"], OF: Record<string, Btn> = { e: "pass", q: "through", " ": "shoot", f: "skill" };
 type Dev = "touch" | "keys" | "mouse" | PadKind;
 /** What each job is called on whatever you are playing with. */
@@ -112,18 +128,18 @@ function names(d: Dev): Record<string, string> {
 }
 const say = (t: string, n: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => n[k] ?? k);
 
-function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow }: { link: Link | null; onLeague: () => void; onGrow: () => void; o: Start; save: Save; put: (f: (s: Save) => Save) => void; onLeave: () => void; onAgain: () => void; onClub: (i: number) => void }) {
+function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow, onTrial }: { onTrial: (won: number) => void; link: Link | null; onLeague: () => void; onGrow: () => void; o: Start; save: Save; put: (f: (s: Save) => Save) => void; onLeave: () => void; onAgain: () => void; onClub: (i: number) => void }) {
   const box = useRef<HTMLDivElement>(null), map = useRef<HTMLCanvasElement>(null), ses = useRef<Session | null>(null), stickP = useRef<{ id: number; x: number; y: number } | null>(null), looks = useRef(new Map<number, { x: number; y: number; far: number; aim: boolean }>()), keys = useRef(new Set<string>()), shootP = useRef<{ id: number; x: number; y: number; on: boolean } | null>(null);
   const [hud, setHud] = useState<Hud | null>(null), [ld, setLoad] = useState<{ s: string; k: number } | null>({ s: "Opening the stadium", k: 0.05 }), [err, setErr] = useState(false), [rep, setRep] = useState<Report | null>(null), [paused, setPaused] = useState(false), [mute, setMute] = useState(false), [build, setBuild] = useState(0), [walkOff, setWalkOff] = useState(false);
   const [stick, setStick] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null), [dev, setDev] = useState<Dev>("touch"), [wide, setWide] = useState(false), [day] = useState(today); const touch = dev === "touch", lastTouch = useRef(-1e9), lastMouse = useRef(-1e9), click = useRef(new Map<number, Btn | "look">()), devNow = useRef<Dev>("touch"), nm = names(dev), root = useRef<HTMLDivElement>(null), wasd = useRef(false); const heal = useRef(newHealState()), [club] = useState(() => foeOf(o, save)), kits = useRef(kitsFor(o.kit, club)), [paid, setPaid] = useState<Paid | null>(null), [ranks, setRanks] = useState<Answer | null>(null), sent = useRef(false);
 
   useEffect(() => {
     let dead = false; setDev(detectScheme() === "touch" ? "touch" : "mouse"); setWide(!!document.fullscreenEnabled); const q = new URLSearchParams(window.location.search), full = o.mode === "match";
-    const g = o.net, net = g && link ? { host: g.host, a: g.a, b: g.b, post: (m: Parameters<Link["send"]>[0]) => link.send(m), hear: () => {}, left: () => link.state === "left", direct: () => link.direct } as NetIn : undefined; if (net && link && !ses.current) link.onData = (m) => net.hear(m);
-    if (!ses.current) ses.current = new Session({ net, mode: o.mode, style: o.style, name: "You", level: (full ? club.level : 1) * LEVEL[o.mode === "daily" ? "normal" : o.hard], help: HELP[o.mode === "daily" ? "normal" : o.hard] + (full ? (o.pro ? 0 : lift(save, o.league ? "league" : club.id, o.hard === "hard")) : 0), sk: full ? worn(grown(o.style, save.spent, save.perks), o.pro ? save.pro?.age ?? 0 : 0) : undefined, perks: full ? save.perks : undefined, nemesis: o.pro?.vance || o.league && meets(save.ln) ? NEMESIS : undefined, mates: o.pro && save.pro ? mates(save.pro, o.pro) : undefined, knock: o.pro?.knock, bench: o.pro?.bench ?? undefined, rival: full ? club : undefined, goals: o.pro ? save.matches : o.league ? save.ln : o.club, day, rain: o.rain, seed: g?.seed || Number(q.get("seed")) || Math.floor(Math.random() * 1e6), cam: o.cam, sit: o.sit, minutes: o.minutes });
-    const s = ses.current; s.onHud = (h) => { if (!dead) { setHud(h); radar(map.current, s, kits.current.kits[1].shirt); } }; s.onEnd = (r) => { if (!dead) { setRep(r); keepIt(r); } }; s.onBuzz = (h, ms) => { const d = devNow.current; if (d === "ps" || d === "xbox") buzz("pad", h, ms); else if (d === "touch") buzz("phone", h, ms); };
+    const lift1 = o.pro && save.pro ? onPitch(save.pro, o.pro) : null; const g = o.net, net = g && link ? { host: g.host, a: g.a, b: g.b, post: (m: Parameters<Link["send"]>[0]) => link.send(m), hear: () => {}, left: () => link.state === "left", direct: () => link.direct } as NetIn : undefined; if (net && link && !ses.current) link.onData = (m) => net.hear(m);
+    if (!ses.current) ses.current = new Session({ net, mode: o.mode, style: o.style, name: "You", level: (full ? club.level : 1) * LEVEL[o.mode === "daily" ? "normal" : o.hard], help: HELP[o.mode === "daily" ? "normal" : o.hard] + (full ? (o.pro ? lift1?.help ?? 0 : lift(save, o.league ? "league" : club.id, o.hard === "hard")) : 0), list: o.trial && o.mode === "moments" ? [...TRIAL] : undefined, sk: full ? plus(worn(grown(o.style, save.spent, save.perks), o.pro ? save.pro?.age ?? 0 : 0), lift1?.me) : undefined, perks: full ? save.perks : undefined, nemesis: o.pro?.vance || o.league && meets(save.ln) ? NEMESIS : undefined, mates: o.pro && save.pro ? all(mates(save.pro, o.pro), lift1?.mates ?? 0) : undefined, knock: o.pro?.knock, bench: o.pro?.bench ?? undefined, rival: full ? club : undefined, goals: o.pro ? save.matches : o.league ? save.ln : o.club, day, rain: o.rain, seed: g?.seed || Number(q.get("seed")) || Math.floor(Math.random() * 1e6), cam: o.cam, sit: o.sit, minutes: o.minutes });
+    const s = ses.current; s.onHud = (h) => { if (!dead) { setHud(h); radar(map.current, s, kits.current.kits[1].shirt); } }; s.onEnd = (r) => { if (dead) return; if (o.trial) { keepIt(r); s.stop(); if (r.mode === "lesson") onLeave(); else onTrial(r.won); return; } setRep(r); keepIt(r); }; s.onBuzz = (h, ms) => { const d = devNow.current; if (d === "ps" || d === "xbox") buzz("pad", h, ms); else if (d === "touch") buzz("phone", h, ms); };
     const look: ViewLook = { ...kits.current, tod: o.tod, rain: o.rain, quality: parseQuality3d(q.get("q")) ?? undefined };
-    void import("@/lib/star/live/view").then(({ createLiveView }) => createLiveView(box.current!, s.S, look, { isDead: () => dead, onStep: (t, k) => { if (!dead) setLoad({ s: t, k }); }, onLost: () => { if (dead) return; if (afterLoss(heal.current, Date.now()) === "give-up") { setErr(true); return; } setLoad({ s: "Back in a moment", k: 0.3 }); setTimeout(() => { if (!dead) setBuild((b) => b + 1); }, HEAL_DELAY_MS); } })).then((v) => {
+    const face = save.trial?.look ?? (save.pro ? taleOf(save.pro).look : LOOK); void Promise.all([import("@/lib/star/live/view"), import("@/lib/star/style3d/toon/bodies")]).then(([{ createLiveView }, { setToonYou }]) => { if (save.pro || save.trial) setToonYou({ body: "c1", head: face.head, skin: face.skin, hair: face.hair, hairLook: undefined }); return createLiveView(box.current!, s.S, look, { isDead: () => dead, onStep: (t, k) => { if (!dead) setLoad({ s: t, k }); }, onLost: () => { if (dead) return; if (afterLoss(heal.current, Date.now()) === "give-up") { setErr(true); return; } setLoad({ s: "Back in a moment", k: 0.3 }); setTimeout(() => { if (!dead) setBuild((b) => b + 1); }, HEAL_DELAY_MS); } }); }).then((v) => {
       if (dead) { v.dispose(); return; } s.view = v; v.loop((dt) => s.frame(dt)); setLoad(null);
       // test handle: step the match by hand, as fast as the machine can
       if (process.env.NODE_ENV === "development") (window as unknown as { __live?: unknown }).__live = { s, v, link, go: (sec: number, f?: (s: Session, t: number) => unknown) => { v.loop(null); const n = Math.round(sec * 60), t0 = performance.now(); let worst = 0, i = 0; for (; i < n; i++) { if (f?.(s, i / 60) === false) break; const a = performance.now(); s.frame(1 / 60); worst = Math.max(worst, performance.now() - a); } return { frames: i, ms: Math.round((performance.now() - t0) / Math.max(1, i) * 100) / 100, worst: Math.round(worst) }; }, run: () => v.loop((dt) => s.frame(dt)) };
@@ -132,7 +148,7 @@ function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow }
   }, [build]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Stars, streaks and bests. Only this mode's own record. */
   const keepIt = (r: Report) => { if (o.net) { put((s) => settleNet(s, r.win)); link?.over(r.win); } else if (r.mode === "match") { const d = o.pro ? settlePro(save, r, o.pro) : settle(save, r, club, !!o.league); setPaid(d.paid); put(() => d.save); } else put((s) => {
-    if (r.mode === "lesson") return { ...s, learnt: true }; if (r.mode === "moments") return { ...s, best: Math.max(s.best, r.won) };
+    if (r.mode === "lesson") return { ...s, learnt: true }; if (o.trial) return s; if (r.mode === "moments") return { ...s, best: Math.max(s.best, r.won) };
     if (r.mode === "daily") { const same = s.day.d === day;  return { ...s, day: { d: day, tries: (same ? s.day.tries : 0) + 1, best: Math.max(same ? s.day.best : 0, ...r.pts) }, streak: s.last === day ? s.streak : s.streak + 1, last: day }; }
     return s;
   }); };
@@ -218,7 +234,7 @@ function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow }
       {h && !h.replay && !rep && <div className="lm-top">
         {full ? <div className="lm-sb"><div className="lm-score"><i style={{ background: kits.current.kits[0].shirt }} /><b>YOU</b><span className="n">{h.score[0]} - {h.score[1]}</span><b>{club.short}</b><i style={{ background: kits.current.kits[1].shirt }} /><span className="c">{h.clock}</span></div><ul className="lm-goals">{h.goals.map((g) => <li key={g.text} className={g.now >= g.n ? "ok" : ""}>{g.now >= g.n ? "★" : "☆"} {g.text}{g.n > 1 && g.now < g.n ? ` (${g.now})` : ""}</li>)}{h.duel && <li className="him">You {h.duel.you}, {h.duel.name} {h.duel.he}</li>}</ul></div>
           : L ? L.card ? <div /> : <div className="lm-sit"><em>Lesson {L.n} of {L.of}{L.got && ` · ${L.got}`}</em><b>{L.name}</b><span>{L.line}</span><span className="how">{say((dev === "mouse" && L.mouse || L).short, nm)}</span></div>
-          : h.sit ? <div className="lm-sit"><em>{o.mode === "daily" ? `Try ${h.sit.n} of ${h.sit.of} · ${h.sit.pts} points` : h.sit.of ? `${h.sit.n} of ${h.sit.of} · won ${h.sit.won}` : `Won ${h.sit.won} of ${h.sit.tries}`}</em><b>{h.sit.name}</b>{h.sit.line && <span>{h.sit.line}</span>}</div> : <div />}
+          : h.sit ? <div className="lm-sit"><em>{o.mode === "daily" ? `Try ${h.sit.n} of ${h.sit.of} · ${h.sit.pts} points` : o.trial ? `Chance ${h.sit.n} of ${h.sit.of}` : h.sit.of ? `${h.sit.n} of ${h.sit.of} · won ${h.sit.won}` : `Won ${h.sit.won} of ${h.sit.tries}`}</em><b>{h.sit.name}</b>{h.sit.line && <span>{h.sit.line}</span>}</div> : <div />}
         <div className="lm-tools">{L && !L.card && <button type="button" onClick={() => s?.showCard()}>Help</button>}{L && <button type="button" onClick={() => s?.skipLesson()}>Skip</button>}<button type="button" onClick={() => { if (s) { const c = s.cycleCam(); s.setup.cam = c; } }}>Camera</button><button type="button" aria-label="Pause" onClick={() => pause(true)}>Pause</button></div>
       </div>}
       {L?.card && !paused && !ld && <div className="lm-card"><div><em>Lesson {L.n} of {L.of}</em><h2>{L.name}</h2><p>{L.line}</p><dl>{(dev === "mouse" && L.mouse || L).how.map(([k, t]) => <div key={k + t}><dt><kbd>{nm[k]}</kbd></dt><dd>{t}</dd></div>)}</dl><button type="button" className="lm-solid" onClick={() => s?.ready()}>Start{dev === "keys" || dev === "mouse" ? " (Enter)" : dev === "touch" ? "" : ` (${nm.pass})`}</button></div></div>}
@@ -236,7 +252,7 @@ function Play({ link, o, save, put, onLeave, onAgain, onClub, onLeague, onGrow }
       {h && live && !h.foul && <div className={`lm-btns ${touch ? "t" : "k"} ${h.side}`}>{ORDER.map((k) => { const b = h.btn[k]; return <button key={k} type="button" className={`lm-b ${k}${b.label ? "" : " none"}${b.on ? "" : " dim"}${b.hot ? " hot" : ""}`} onPointerDown={btnDown(k)} onPointerMove={k === "shoot" ? btnMove : undefined} onPointerUp={btnUp(k)} onPointerCancel={btnUp(k)}>{!touch && <kbd>{h.side === "defend" && k === "skill" ? nm.tackle : h.side === "defend" && k === "shoot" ? nm.slide : h.side === "defend" ? nm.press : nm[k]}</kbd>}<span>{b.label}</span></button>; })}</div>}
       {h && h.foul > 0 && <div className="lm-foul"><i style={{ transform: `scaleX(${h.foul})` }} /><button type="button" onClick={() => s?.foul(true)}>Stay up</button><button type="button" onClick={() => s?.foul(false)}>{h.foulBox ? "Take the penalty" : "Take the free kick"}</button></div>}
       {h && !h.replay && !rep && !h.verdict && (h.celebrate || h.whatIf) && <div className="lm-act">{h.celebrate ? CELEB.map((c) => <button key={c.id} type="button" onClick={() => s?.celebrate(c.id)}>{c.label}</button>) : <button type="button" className="q" onClick={() => s?.whatIf()}>What if?{dev === "keys" || dev === "mouse" ? " (R)" : ""}</button>}</div>}
-      {h?.verdict && !rep && <><div className={`lm-big ${h.verdict.won ? "good" : "plain"}`}><b style={{ fontSize: "clamp(34px, 9vw, 72px)" }}>{h.verdict.text}</b>{o.mode === "daily" && <span>{h.verdict.pts} points</span>}</div><div className="lm-act"><button type="button" onClick={() => (o.mode === "practice" ? s?.again() : s?.next())}>{o.mode === "practice" ? "Go again" : h.sit && h.sit.n >= h.sit.of ? "See how you did" : o.mode === "daily" ? "Next try" : "Next moment"}</button>{o.mode !== "daily" && <button type="button" className="q" onClick={() => s?.whatIf()}>What if?</button>}{o.mode === "practice" && <button type="button" className="q" onClick={leave}>Pick another</button>}</div></>}
+      {h?.verdict && !rep && <><div className={`lm-big ${h.verdict.won ? "good" : "plain"}`}><b style={{ fontSize: "clamp(34px, 9vw, 72px)" }}>{h.verdict.text}</b>{o.mode === "daily" && <span>{h.verdict.pts} points</span>}</div><div className="lm-act"><button type="button" onClick={() => (o.mode === "practice" ? s?.again() : s?.next())}>{o.mode === "practice" ? "Go again" : h.sit && h.sit.n >= h.sit.of ? o.trial ? "Walk off" : "See how you did" : o.trial ? "Next chance" : o.mode === "daily" ? "Next try" : "Next moment"}</button>{o.mode !== "daily" && !o.trial && <button type="button" className="q" onClick={() => s?.whatIf()}>What if?</button>}{o.mode === "practice" && <button type="button" className="q" onClick={leave}>Pick another</button>}</div></>}
       {h?.replay && !rep && <div className="lm-replay"><span>Replay</span><small>{h.replay} · {touch ? "tap" : "click"} to skip</small></div>}
       <div className={`lm-cut${h?.cut ? " on" : ""}`} aria-hidden={!h?.cut}><b>{h?.cut}</b><span>{h?.clock}</span></div>
       {ld && !err && <div className="lm-load">{ld.s}<div><i style={{ width: `${ld.k * 100}%` }} /></div></div>}
