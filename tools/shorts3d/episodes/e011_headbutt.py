@@ -1,10 +1,10 @@
-# 011 · The last thing he ever did (the World Cup final, 9 July 2006). Script in e011_headbutt.json. Cartoon only: we cut away before the head lands.
+# 011 · The last thing he ever did (the World Cup final, 9 July 2006). Script in e011_headbutt.json. v2 (Harry, 26 Dec 2026): the head lands, twice: fast in the hook, then slow motion in the story. Cartoon only.
 from sets import *
-ZK=dict(skin='#e2b08a',hair='#43322a',bald='top',shirt='#f5f5f2',trim='#2143a8',shorts='#f5f5f2',socks='#f5f5f2',boots='#d9b04a',number=10,ink='#1c2f7a',chest_ink='#1c2f7a')
-DK=dict(skin='#e6b48c',hair='#1d1512',shirt='#1f56c9',trim='#f5f5f2',shorts='#f5f5f2',socks='#1f56c9',boots='#17181b',number=23,ink='#ffffff')
+ZK=dict(skin='#dca27c',hair='#3b2d25',bald='clean',shirt='#f6f6f4',trim='#f6f6f4',shorts='#f6f6f4',socks='#f6f6f4',boots='#c9982f',chest=None,ink='#24439f',real='fra06z')
+DK=dict(skin='#dca983',hair='#1a1310',shirt='#1b4fb8',trim='#1b4fb8',shorts='#1b4fb8',socks='#1b4fb8',boots='#e9e9ea',number=23,ink='#e2b84a',chest=None)
 RK=dict(skin='#c98e62',hair='#17110f',shirt='#1b1c21',trim='#ffd21c',shorts='#1b1c21',socks='#1b1c21',boots='#17181b',chest=None)
 OK_=dict(skin='#e8bb94',hair='#4a3323',shirt='#1b1c21',trim='#2f3342',shorts='#1b1c21',legs='#1b1c21',socks='#1b1c21',boots='#17181b',long=True,chest=None)
-def bald(): return Man('toon-p3',**ZK)
+def bald(): import realkit;return realkit.head(Man('toon-p3',**ZK))
 def tall(): return Man('toon-p2',scale=1.05,**DK)
 def ref(): return Man('toon-p5',**RK)
 def eve(st='N',fill=1.0,**k):
@@ -37,17 +37,77 @@ def butt(m,k,t,x,y,face,clip='walk'):
     for sd,g in (('L',1),('R',-1)):
         j=m.joint(('Left' if sd=='L' else 'Right')+'Hand');w=m.near('Spine02',(g*.36,.26,.02));m.reach(sd,j.lerp(w,k),(g*math.cos(a)-math.sin(a)*-.6,g*math.sin(a)+math.cos(a)*.6,.2))
     return m
+AX=.50   # where the defender stands
+def ram(z,a,t,k,x=None,clip='walk',push=0.):
+    """he goes in head first; without x he stands exactly where his forehead meets the chest"""
+    butt(z,k,t,0,0,90,clip)
+    if x is None: x=(a.joint('Spine02').x-.13)-(z.joint('Head').x+.13)+push
+    butt(z,k,t,x,0,90,clip);return x
+def fly(a,t,x=AX,y=0.,T=.62,far=.95):
+    """knocked off his feet: t seconds after the hit. Hips go back and down, chest folds, legs come up, then he lands and rocks once"""
+    p=rng(t,0,T);w=t-T;h=mix(.98,.15,p**2.1)+.16*math.sin(3.1416*min(1,p*1.15))*(1-p*.5);rec=mix(-6,66,ease(min(1,p*1.05)))
+    if w>0: h=.15+.10*abs(math.sin(9*w))*math.exp(-6*w);rec=66-16*ease(rng(w,.15,.7))
+    a.root.location=(x,y,0);a.root.rotation_euler=(math.radians(-rec),0,math.radians(-90));a.pose('idle',.4,inplace=True,mixin=[('seated_idle',.2,.92*ease(rng(p,.05,.75)))],look=(0,mix(-4,30,out(p*3)) if w<0 else mix(30,16,rng(w,0,.6))),curl=.1);c=a.joint('Hips');a.root.location=(2*0+x+far*out(p*.9)/out(.9)-(c.x-x),y-(c.y-y),h-c.z)
+    k=out(p*4)*(1-ease(rng(w,-.12,.05)))
+    for sd,g in (('L',1),('R',-1)): a.reach(sd,a.joint(('Left' if sd=='L' else 'Right')+'Hand').lerp(a.near('Spine02',(g*.40,-.46,.22+.05*math.sin(t*14+g))),k),(0,g*.6,-.4))
+    if w>-.05: prop2(a,ease(rng(w,-.05,.10)))
+    a.feel('shock' if w<.75 else 'oh');return p
+def prop2(m,k):
+    for sd,g in (('L',1),('R',-1)):
+        q=m.joint('Spine02');h=m.joint(('Left' if sd=='L' else 'Right')+'Hand');m.reach(sd,h.lerp(Vector((q.x+.26,q.y-g*.46,.06)),k),(.4,-g*.8,.3))
+class Bits:
+    """sweat and grass thrown up where it hits; real falling arcs"""
+    def __init__(s,n=26,seed=4,c='#eef4ff',r=.009,up=1.6,g=9.8): q=random.Random(seed);s.g=g;s.o=[(sph(r*q.uniform(.4,1.3),mat(c,.3,glow=.25,spec=.6,key='bit'+c),(0,0,-9),seg=6),q.uniform(-.6,1.9),q.uniform(-1.5,1.5),q.uniform(-.4,1.)*up) for _ in range(n)]
+    def at(s,p,t):
+        for o,x,y,z in s.o: q=p[2]+z*t-.5*s.g*t*t;o.location=(p[0]+x*(t+.03),p[1]+y*(t+.03)-.03,q if t>0 and q>0 else -9)
+def hook0(z,a,t):
+    """the first picture of the whole video; the last shot walks straight into it (the loop)"""
+    z.at(-1.22+.72*t,0,90).pose('walk',t%1.0333,inplace=True,look=(0,6));z.feel('angry');a.at(AX,0,-90).pose('idle',max(0,t+4)*.4,look=(0,5),inplace=True);a.feel('talk' if int((t+4)*8)%2 else 'smug')
+HC=((-.50,-4.95,1.12),(-.33,0,1.14))
 def s_hook(d):
     R=eve('N');z=bald();a=tall()
     def fr(t):
-        bounce(R,t,.03);q=rng(t,0,d);k=ease(rng(t,.25,d-.12));x=mix(-1.02,-.37,ease(q));butt(z,k,t*1.0,x,0,90,'walk');z.feel('angry');a.at(.50,.0,-90).pose('idle',t*.4,lean=mix(0,-5,ease(rng(t,.5,d))),look=(0,mix(0,8,q)));a.feel('talk' if t<.5 else 'shock')
-        cam(mix((-.75,-5.0,1.25),(-.10,-4.0,1.32),ease(q)),mix((-.22,0,1.22),(.0,0,1.26),ease(q)),30,shake=.014,t=t,f=5,focus=(-.2,-.1,1.3))
+        bounce(R,t,.03);q=t/d;k=ease(rng(t,d*.50,d-.02))
+        if k<=0: hook0(z,a,t)
+        else:
+            a.at(AX,0,-90).pose('idle',(t+4)*.4,lean=-4*k,look=(0,mix(5,16,k)),inplace=True);a.feel('smug' if k<.35 else 'shock');x1=ram(z,a,t%1.0333,1.);u=(t-d*.5)/(d*.5);x=mix(-1.22+.72*d*.5,x1,u**1.35);ram(z,a,t%1.0333,k,x);z.feel('angry')
+        p=ease(rng(q,0,.55));g=rng(q,.5,1)**2;c=mix(HC[0],(-.35,-3.3,1.0),p);c=mix(c,(.16,-2.7,1.10),g);cam(c,mix(HC[1],(.27,0,1.30),max(p*.6,g)),29,roll=-5*g,shake=.012+.02*g,t=t,f=4.5,focus=(mix(-.8,.2,p),-.1,1.4))
     return fr
-def s_down(d):
+def s_hit(d):
+    R=eve('N');z=bald();a=tall();S=Bits()
+    def fr(t):
+        F=3/24;w=max(0,t-F);bounce(R,t,.05)   # three still pictures on the hit
+        if w<=0: a.at(AX,0,-90).pose('idle',.4,lean=-8,look=(0,24),inplace=True);a.feel('shock');x=ram(z,a,.1,1.,push=.05);fr.x=x;fr.p=z.joint('Head')
+        else: fly(a,w);ram(z,a,.1,1-.75*ease(rng(w,.22,.7)),fr.x+.10*out(w/.2))
+        z.feel('angry');S.at((AX-.13,-.1,1.36),w);j=math.exp(-w*7);q=out(w/.6);v=ease(w/.62);cam((mix(.20,.95,v),mix(-2.7,-4.5,v),mix(1.0,.55,v)),(mix(.33,.98,v),0,mix(1.30,.78,v)),28,roll=mix(-5,3,q)+5*j*math.sin(t*60),shake=.02+.13*j,t=t*7,f=5,focus=(.4,0,1.2))
+    fr.x=0;fr.p=None;a.at(AX,0,-90).pose('idle',.4,lean=-8,look=(0,24),inplace=True);fr.x=ram(z,a,.1,1.,push=.05);return fr
+def s_charge(d):
+    """from behind the defender: he comes at us and the head goes down"""
     R=eve('N');z=bald();a=tall()
     def fr(t):
-        bounce(R,t,.07);q=out(rng(t,0,.34));sat(a,mix(.12,.40,q),.1,-62,t,rec=mix(14,44,q),hip=mix(.62,.13,q)+.05*math.sin(3.14*rng(t,.34,.55)));props(a);a.feel('shock' if t<.75 else 'oh')
-        z.at(-.70,1.05,58).pose('idle',t,look=(0,8));z.feel('angry');cam(mix((.15,-4.5,.62),(.05,-4.0,.75),ease(t/d)),(.02,.4,.98),27,shake=.012+.03*math.exp(-abs(t-.3)*8),t=t*1.5,f=5,focus=(.4,0,.7))
+        bounce(R,t,.02);q=t/d;k=ease(rng(q,.45,1));y=mix(3.6,.82,q**1.45);a.at(.34,-.25,172).pose('idle_talk',t,look=(4,0));a.feel('smug');butt(z,k,t*1.45,-.12,y,0,'walk');z.feel('stare' if q<.2 else 'angry');e=ease(q);cam((mix(.02,-.18,e),mix(-1.55,-1.05,e),mix(1.62,1.30,e)),(-.08,2.,mix(1.42,1.22,e)),mix(34,29,e),roll=4*q*q,shake=.012+.03*q*q,t=t*1.6,f=3.2,focus=(-.12,y,1.4))
+    return fr
+SLOW=(.30,.75,.13)   # full speed until the hit, how long the slow motion lasts, how slow
+def s_slam(d):
+    R=eve('N');z=bald();a=tall();S=Bits(60,9);G=Bits(20,12,'#ffd9a0',.010);H,L,V=SLOW
+    a.at(AX,0,-90).pose('idle',.4,lean=-3,look=(0,10),inplace=True);x1=ram(z,a,.1,1.,push=.04)
+    def fr(t):
+        w=0 if t<H else (t-H)*V if t<H+L else L*V+(t-H-L)*mix(V,1.15,rng(t,H+L,H+L+.10));bounce(R,w if t>H else t,.03)
+        if t<H: u=t/H;a.at(AX,0,-90).pose('idle',.4,lean=mix(0,-3,u),look=(0,mix(5,10,u)),inplace=True);a.feel('oh');ram(z,a,.1,mix(.72,1,u),mix(x1-.62,x1,u))
+        else: fly(a,w);ram(z,a,.1,1-.8*ease(rng(w,.25,.8)),x1+.10*out(w/.2))
+        z.feel('angry');S.at((AX-.13,-.12,1.36),w);G.at((AX-.1,-.05,1.30),w*1.3);o=ease(rng(t,0,H+L+.15));A=math.radians(mix(-128,-58,o));r=mix(3.1,2.55,ease(rng(t,0,H)))+1.65*ease(rng(t,H+L-.05,d-.1));cx=AX-.10+.12*ease(rng(t,H,H+L))+.42*ease(rng(t,H+L-.1,d));cz=mix(1.36,.86,ease(rng(t,H+L,d)));j=math.exp(-max(0,t-H)*9)*(t>=H);cam((cx+r*math.cos(A),r*math.sin(A),mix(1.0,1.18,o)-.35*ease(rng(t,H+L,d))),(cx,0,cz),29,roll=mix(-6,4,o)+3*j*math.sin(t*55),shake=.012+.09*j,t=t*(6 if j>.05 else 1),f=4,focus=(AX-.15,-.1,1.35))
+    return fr
+def s_land(d):
+    """grass level: he lands right in front of us, the other one still standing behind"""
+    R=eve('N');z=bald();a=tall();blades(1.0,-1.6,1.9,20000);S=Bits(30,6,'#5fae48',.012,2.2)
+    def fr(t):
+        T0=.42;w=t+T0;bounce(R,t,.02);fly(a,w,x=-.10,y=-.15,far=1.0);z.at(-.12,1.15,40).pose('idle',t*.5,lean=mix(16,2,ease(rng(t,0,.6))),look=(0,14));z.feel('angry');h=t-(.62-T0);S.at((.85,-.3,.05),h);j=math.exp(-max(0,h)*8)*(h>=0);q=ease(t/d);cam((mix(1.25,1.0,q),mix(-3.7,-3.25,q),.16+.12*q),(mix(.80,.74,q),0,mix(.80,.74,q)),28,roll=-3+4*j*math.sin(t*50),shake=.01+.10*j,t=t*(6 if j>.05 else 1),f=4.5,focus=(.6,-.2,.5))
+    return fr
+def s_ask(d):
+    """the question, over the defender's shoulder, then the camera swings round into the very first picture"""
+    R=eve('NW');z=bald();a=tall()
+    def fr(t):
+        bounce(R,t-d,.03);hook0(z,a,t-d);q=ease(rng(t,d*.30,d));z.pose('walk',(t-d)%1.0333,inplace=True,look=(0,6));cam(mix((1.02,-.80,1.74),HC[0],q),mix((-1.22+.72*(t-d),-.02,1.36),HC[1],ease(rng(t,d*.55,d))),mix(32,29,q),shake=.012,t=t-d,f=4.5,focus=mix((-1.9,0,1.5),(-.8,-.1,1.4),q))
     return fr
 def s_final(d):
     R=eve('N');lamps(((-24,74),(24,74)),20);C=cup((0,0,0),1.35);A=[(bald(),-2.0,9.5,0),(tall(),1.7,10.5,0),(ref(),-.2,13,0)]
@@ -127,9 +187,9 @@ def s_gone(d):
         bounce(R,t,.03);y=1.6-t*.62;z.at(0,y,0).pose('slump_walk',t,inplace=True,look=(0,mix(8,-2,ease(rng(t,.6,1.6)))));z.feel('sad' if t<1.5 else 'blink' if t<1.6 else 'flat');cam((.12,mix(-3.3,-3.5,t/d),1.45),(0,1,1.12),28,shake=.01,t=t,f=5,focus=(0,y,1.5))
     return fr
 def cover():
-    kib.FOG[0]=None;sky('#ff8d7a','#c8202c',.85);cyc('#d8242f');light('AREA',(-2.6,-3.2,3.6),(0,0,1.3),250,'#fff4e2',2.);light('AREA',(2.8,1.2,2.6),(0,0,1.3),190,'#ffd8d0',1.4,shadow=False);z=bald();a=tall()
-    butt(z,.8,.1,-.54,-.05,72,'walk');z.feel('angry');a.at(.40,.12,-60).pose('idle',.1,lean=-6,inplace=True);a.feel('shock');cam((0,-3.5,1.50),(-.0,0,1.66),34,f=6,focus=(-.1,-.1,1.4))
+    kib.FOG[0]=None;sky('#ff8d7a','#c8202c',.7);cyc('#c81f2b');light('AREA',(-2.6,-3.2,3.6),(0,0,1.3),190,'#fff4e2',2.);light('AREA',(2.8,1.2,2.6),(0,0,1.3),190,'#ffd8d0',1.4,shadow=False);z=bald();a=tall()
+    z.at(-.02,-.35,14).pose('idle',.2,lean=8,look=(-10,8),inplace=True);z.feel('angry');a.at(.55,1.15,-20).pose('idle',.1,inplace=True);a.feel('smug');cam((0,-2.35,1.50),(.0,0,1.60),38,f=4.5,focus=(0,-.35,1.6))
 def shots(T,word):
-    s=lambda i:T[i]['s'];end=T['l8']['e']+1.35;w=word
-    C=[('hook',s_hook,0),('down',s_down,w('l1','was')-.12),('final',s_final,s('l2')-.1),('ten',s_ten,w('l2','and')-.06),('scored',s_scored,s('l3')-.12),('pull',s_pull,s('l4')-.1),('said',s_said,w('l4','and')-.05),('away',s_away,s('l5')-.1),('stop',s_stop,w('l5','And')-.06),('turn',s_turn,s('l6')-.1),('ref',s_ref,s('l7')-.1),('official',s_official,w('l7','But')-.06),('red',s_red,s('l8')-.12),('past',s_past,w('l8','straight')-.10),('gone',s_gone,w('l8','And')-.06)]
+    s=lambda i:T[i]['s'];end=T['l9']['e']+.10;w=word;g=T['l6']['e']+.12;hb=w('l1','headbutt')+.04
+    C=[('hook',s_hook,0),('hit',s_hit,hb),('final',s_final,s('l2')-.1),('ten',s_ten,w('l2','and')-.06),('scored',s_scored,s('l3')-.12),('pull',s_pull,s('l4')-.1),('said',s_said,w('l4','and')-.05),('away',s_away,s('l5')-.1),('stop',s_stop,w('l5','And')-.06),('turn',s_turn,s('l6')-.1),('charge',s_charge,g),('slam',s_slam,g+1.05),('land',s_land,g+2.42),('ref',s_ref,s('l7')-.02),('official',s_official,w('l7','But')-.06),('red',s_red,s('l8')-.12),('past',s_past,w('l8','straight')-.10),('gone',s_gone,w('l8','And')-.06),('ask',s_ask,s('l9')-.10)]
     return [(n,f,a_,C[i+1][2] if i+1<len(C) else end) for i,(n,f,a_) in enumerate(C)]

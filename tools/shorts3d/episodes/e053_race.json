@@ -1,0 +1,328 @@
+{
+ "code": "053",
+ "slug": "race",
+ "title": "Talent v Hard Work",
+ "samples": 4,
+ "size": [
+  720,
+  1280
+ ],
+ "follow": 0,
+ "silent": 1,
+ "cover": [
+  "TALENT v",
+  "HARD WORK"
+ ],
+ "caption": "who gets there first #messi #ronaldo #football",
+ "lines": [],
+ "sounds": [
+  {
+   "f": "11-final-boss",
+   "at": 0,
+   "lufs": -17,
+   "duck": 0,
+   "to": "end",
+   "loop": true,
+   "from": 1.0,
+   "in": 0,
+   "out": 0,
+   "wrap": [
+    "11-final-boss",
+    1.0,
+    -17
+   ]
+  },
+  {
+   "f": "crowd_night",
+   "at": 0,
+   "lufs": -33,
+   "duck": 0,
+   "to": "end",
+   "loop": true,
+   "out": 0.3
+  },
+  {
+   "f": "run_hard",
+   "at": 0,
+   "lufs": -24,
+   "duck": 0,
+   "to": 1.6,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 2.75,
+   "lufs": -24,
+   "duck": 0,
+   "to": 3.5,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 6.3,
+   "lufs": -24,
+   "duck": 0,
+   "to": 6.85,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 6.85,
+   "lufs": -24,
+   "duck": 0,
+   "to": 10.5,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 10.5,
+   "lufs": -24,
+   "duck": 0,
+   "to": 11.3,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 12.05,
+   "lufs": -24,
+   "duck": 0,
+   "to": 12.9,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 15.75,
+   "lufs": -24,
+   "duck": 0,
+   "to": 18.3,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "run_hard",
+   "at": 21.5,
+   "lufs": -24,
+   "duck": 0,
+   "to": 22.3,
+   "loop": true,
+   "out": 0.08
+  },
+  {
+   "f": "light_dribble",
+   "at": 0,
+   "lufs": -32,
+   "duck": 0,
+   "to": 1.0,
+   "loop": true,
+   "out": 0.1
+  },
+  {
+   "f": "light_dribble",
+   "at": 3.3,
+   "lufs": -32,
+   "duck": 0,
+   "to": 6.4,
+   "loop": true,
+   "out": 0.1
+  },
+  {
+   "f": "light_dribble",
+   "at": 12.9,
+   "lufs": -32,
+   "duck": 0,
+   "to": 13.6,
+   "loop": true,
+   "out": 0.1
+  },
+  {
+   "f": "light_dribble",
+   "at": 14.6,
+   "lufs": -32,
+   "duck": 0,
+   "to": 21.6,
+   "loop": true,
+   "out": 0.1
+  },
+  {
+   "f": "kick_ball",
+   "at": 1.12,
+   "lufs": -22,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": 10.98,
+   "lufs": -22,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": 21.78,
+   "lufs": -22,
+   "duck": 0
+  },
+  {
+   "f": "kick_ball",
+   "at": 13.93,
+   "lufs": -20,
+   "duck": 0
+  },
+  {
+   "f": "chest_thud",
+   "at": 1.95,
+   "lufs": -22,
+   "duck": 0,
+   "peak": -14
+  },
+  {
+   "f": "gate_lift",
+   "at": 3.7,
+   "lufs": -19,
+   "duck": 0,
+   "to": 5.5,
+   "out": 0.15
+  },
+  {
+   "f": "gate_slam",
+   "at": 6.22,
+   "lufs": -13,
+   "duck": 0
+  },
+  {
+   "f": "escalator",
+   "at": 6.4,
+   "lufs": -27,
+   "duck": 0,
+   "to": 10.6,
+   "loop": true,
+   "in": 0.3,
+   "out": 0.3
+  },
+  {
+   "f": "body_fall",
+   "at": 12.0,
+   "lufs": -19,
+   "duck": 0,
+   "peak": -12
+  },
+  {
+   "f": "chest_thud",
+   "at": 13.569999999999999,
+   "lufs": -14,
+   "duck": 0,
+   "peak": -5
+  },
+  {
+   "f": "chest_thud",
+   "at": 14.569999999999999,
+   "lufs": -14,
+   "duck": 0,
+   "peak": -5
+  },
+  {
+   "f": "chest_thud",
+   "at": 15.5,
+   "lufs": -14,
+   "duck": 0,
+   "peak": -5
+  },
+  {
+   "f": "stone_crack",
+   "at": 13.6,
+   "lufs": -19,
+   "duck": 0
+  },
+  {
+   "f": "stone_crack",
+   "at": 14.6,
+   "lufs": -17,
+   "duck": 0
+  },
+  {
+   "f": "stone_burst",
+   "at": 15.53,
+   "lufs": -13,
+   "duck": 0
+  },
+  {
+   "f": "chest_thud",
+   "at": 20.08,
+   "lufs": -12,
+   "duck": 0,
+   "peak": -4
+  },
+  {
+   "f": "winded",
+   "at": 20.2,
+   "lufs": -22,
+   "duck": 0,
+   "from": 0.45,
+   "peak": -12
+  },
+  {
+   "f": "body_fall",
+   "at": 20.42,
+   "lufs": -18,
+   "duck": 0,
+   "peak": -10
+  },
+  {
+   "f": "climb_hands",
+   "at": 22.5,
+   "lufs": -25,
+   "duck": 0,
+   "to": 29.6,
+   "loop": true,
+   "in": 0.1,
+   "out": 0.3
+  },
+  {
+   "f": "lights_out",
+   "at": 25.97,
+   "lufs": -13,
+   "duck": 0
+  },
+  {
+   "f": "steps_grass",
+   "at": 30.2,
+   "lufs": -28,
+   "duck": 0,
+   "to": 31.4,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_hum",
+   "at": 29.6,
+   "lufs": -29,
+   "duck": 0,
+   "to": "end",
+   "loop": true,
+   "in": 0.8,
+   "out": 0.1
+  }
+ ],
+ "world": "cast",
+ "loop": 1,
+ "pop": [
+  31.7,
+  32.95
+ ],
+ "titles": [
+  [
+   30.3,
+   33.1,
+   "WHO GETS IT?",
+   430,
+   104,
+   "#ffd84a"
+  ]
+ ],
+ "logoy": 1600,
+ "smear": []
+}
