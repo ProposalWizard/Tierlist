@@ -41,6 +41,20 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 26 Dec 2026 — Mo and Barry: the map, choosing a character, the keys (Mikey, playtest)
+- **"Allowed to go within the pathway anywhere you want, and then once you step on that button or go close enough …
+  you get the ability to go into the level."** A game map is walked freely, never stop to stop with arrow buttons.
+  Two players are **"not like tied together"**: each walks alone, both come to the same place and both say ready.
+- **"We don't like Claude style designs … we don't want these basic shapes, we want proper designs."** Every place on a
+  map has its own modelled landmark that says which level it is ("maybe the design links to the levels as well"), a
+  boss gets a bigger castle with its doors open, the ground rolls and the paths curve. Leaves, trees and flowers: liked.
+- **"It should say something like choose your character. Maybe they're a bit highlighted, or they have like arrows
+  pointing to them."** Asked after Play alone, standing in the world, never on cards.
+- **"I don't know how to fire things using the keyboard."** On a computer the key is said where it is needed: in the
+  pickup words, in a strip in the first places, and in the pause menu.
+- **"Way jerkier than the real game."** Measure a new screen beside the game's own level before showing it: the map cost
+  4.1 times a level, now 2.4. Getting hit froze the game 0.5 s twice; now no freeze (causes in `tools/mb/README.md`).
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
