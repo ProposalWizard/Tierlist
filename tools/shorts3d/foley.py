@@ -40,6 +40,12 @@ S={ # name: (what a microphone would hear, seconds, how literally)
 'lights_out':('a bank of big stadium floodlights switching off, one loud electrical clunk',1.2,.8),
 'climb_hands':('a man climbing a rock wall with bare hands, grabbing holds, grunts of effort, close microphone',6,.75),
 'light_dribble':('a footballer gently dribbling a ball on grass, soft touches, close microphone',4,.75),
+'rain_street':('steady rain falling on a stone street at night, close, field recording',8,.7),
+'crowd_big':('eighty thousand people in a football stadium singing and cheering, warm and huge, recorded from pitch side',10,.7),
+'wall_smash':('a thick plaster wall being smashed through by a running man, chunks falling, close microphone',1.8,.85),
+'slide_tackle':('a hard sliding tackle on wet grass, boots and bodies colliding, close microphone',1.4,.85),
+'floor_break':('a big concrete floor slab cracking and falling away into a deep hole, close microphone',2.5,.8),
+'crowd_groan':('a football stadium crowd groaning in disappointment together, recorded from the stands',2.5,.8),
 'dust_steps':('soft slow footsteps in deep dry sand, close microphone',5,.7)}
 def one(n):
     f=O+n+'.mp3'
