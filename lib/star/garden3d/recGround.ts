@@ -20,7 +20,7 @@ const HEAD = `
 uniform sampler2D tA, tB, tC, tD, tM, tE, tN;
 uniform vec4 uRect, uSc, uShop;
 uniform vec3 uStone, uWarm;
-uniform float uDeep, uPool, uNight, uMow;
+uniform float uSoft, uDeep, uPool, uNight, uMow;
 uniform float uT, uRain, uWet;
 varying vec3 vGW;
 float gKc = 0.0, gPud = 0.0, gHard = 0.0;
@@ -60,7 +60,7 @@ const COLOUR = `
     vec4 c4 = texture2D(tC, w * uSc.z);
     float h = c4.a;
     vec3 cc = c4.rgb * uStone * (1.0 + big * 0.3), cd = texture2D(tD, w * uSc.w).rgb * (1.0 + mid * 0.4);
-    float kb = smoothstep(0.42, 0.6, mk.r + fine * 0.5 + mid * 0.75);
+    float kb = uSoft > 0.0 ? smoothstep(0.24, 0.74, mk.r + fine * 0.3 + mid * 0.3) : smoothstep(0.42, 0.6, mk.r + fine * 0.5 + mid * 0.75);
     float kd = smoothstep(0.42, 0.6, mk.a + mid * 0.5 + fine * 0.35);
     // at a path's edge the grass comes in along the joints first, and the proud stones go last
     float kc = smoothstep(0.42, 0.56, mk.b + (mid * 0.5 + fine * 0.3) * 0.7 + (h - 0.66) * 0.6 * (1.0 - smoothstep(0.55, 0.97, mk.b)));
@@ -104,6 +104,7 @@ const SHINE = `
     sky = mix(sky, mix(vec3(dot(shop.rgb, vec3(0.2126, 0.7152, 0.0722))), shop.rgb, 0.6), hit * 0.6);
     float shine = max(still * (0.46 + 0.54 * fr), uWet * gHard * fr * 0.5);
     sky *= mix(1.0, 0.92, still) * (1.0 + clamp((rp.x + rp.y) * 0.8, -0.42, 0.6) * still);
+    sky *= 1.0 - 0.3 * still * smoothstep(0.5, 0.95, dot(sky, vec3(0.3, 0.6, 0.1))); // a white cloud is a softer white in water
     outgoingLight = mix(outgoingLight, sky, clamp(shine, 0.0, 1.0));
     vec3 lamp = vec3(0.0);
     float grit = 0.66 + 0.68 * texture2D(tN, vGW.xz * 0.9).r;
@@ -158,7 +159,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
     tM: { value: bytes(groundMap(low ? 512 : 1024), {}) }, tE: { value: pic(mc, { mips: false, aniso: 1, repeat: false }) }, tN: { value: pic(noiseCanvas(), { srgb: false }) },
     uRect: { value: new T.Vector4(MAP_RECT[0], MAP_RECT[1], 1 / MAP_RECT[2], 1 / MAP_RECT[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / FLAG_METRES, 0.7) },
     uShop: { value: new T.Vector4(MIRROR.x, MIRROR.z, MIRROR.half, MIRROR.high) },
-    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uMow: { value: 0 }, uDeep: { value: L.deep }, uNight: { value: L.time === "night" ? 1 : 0 }, uPool: { value: L.time === "night" ? 1.5 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
+    uStone: { value: new T.Vector3(...L.stone) }, uWarm: { value: new T.Vector3(...L.warm) }, uMow: { value: 0 }, uSoft: { value: 0 }, uDeep: { value: L.deep }, uNight: { value: L.time === "night" ? 1 : 0 }, uPool: { value: L.time === "night" ? 1.5 : 0.6 }, uT: { value: 0 }, uRain: { value: Math.min(1, L.rain * 2.6) }, uWet: { value: L.wet },
     uLp: { value: Array.from({ length: lamps }, () => new T.Vector4(0, 1, 0, 0.1)) }, uLc: { value: Array.from({ length: lamps }, () => new T.Vector3()) },
   };
   const make = (vals: typeof u) => {
@@ -176,7 +177,7 @@ export function recGround(T: any, L: RecLook, low: boolean, lamps: number, level
   const mesh = new T.Mesh(flat(level < 2 ? [[-115, 115, -115, 115]] : [[W0, 115, -115, Z[1]], [W0, 115, zz1, 115], [W0, Z[0], Z[1], zz1], [zx1, 115, Z[1], zz1]]), make(u)); mesh.receiveShadow = true; mesh.name = "rec-ground";
   if (level >= 2) {
     // the new areas: a map of their own; its setts are the flagstones at under half the size, its fourth ground is sand
-    const v = { ...u, tM: { value: bytes(zoneMap(level, low ? 512 : 1024), {}) }, uRect: { value: new T.Vector4(Z[0], Z[1], 1 / Z[2], 1 / Z[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / 1.75, 0.5) }, tD: { value: pic(mudTile(21, level >= 4 ? "#d29a58" : "#a98a5e")) }, uMow: { value: level >= 3 ? FIELD[1] : 0 } };
+    const v = { ...u, tM: { value: bytes(zoneMap(level, level >= 3 ? (low ? 1024 : 2048) : low ? 512 : 1024), {}) }, uRect: { value: new T.Vector4(Z[0], Z[1], 1 / Z[2], 1 / Z[3]) }, uSc: { value: new T.Vector4(0.46, 0.34, 1 / 1.75, 0.5) }, tD: { value: pic(mudTile(21, level >= 4 ? "#d29a58" : "#a98a5e")) }, uMow: { value: level >= 3 ? FIELD[1] : 0 }, uSoft: { value: level >= 3 ? 1 : 0 } };
     const zone = new T.Mesh(flat([[Z[0], zx1, Z[1], zz1]]), make(v)); zone.receiveShadow = true; zone.name = "rec-ground-west"; mesh.add(zone);
   }
   return {

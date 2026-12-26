@@ -5,7 +5,7 @@
  * Their arms are set each frame by the signing scene's own arm solver (signing3dRig.ts), on top of the clip, so nobody
  * stands with his arms hanging. Off screen they cost nothing.
  */
-import { makePerson3d, dressPerson3d, relaxHands, type Person3D } from "../people3d";
+import { fingersDeg, poseFingers, makePerson3d, dressPerson3d, relaxHands, type Person3D } from "../people3d";
 import { dressCloth, HOME_WB } from "../style3d/toon/clothes";
 import { handWorldQuat, setBoneWorldQuat, solveArm } from "../signing3dRig";
 import type { PaintBag } from "./recTown";
@@ -23,12 +23,14 @@ export function recCarry(T: any, p: Person3D, ball: any): () => void {
   const at = new T.Vector3(), wrist = new T.Vector3(), pole = new T.Vector3(), along = new T.Vector3(), palm = new T.Vector3(), free = new T.Vector3(), b = p.bones, h = p.hand.R;
   const axes = { along: h.along, palm: h.palm, side: new T.Vector3().crossVectors(h.along, h.palm).normalize() };
   p.root.add(ball);
+  // the ball hand spread and bent round it; the free hand loose, each finger a little more shut than the one before
+  if (p.fingers) { poseFingers(T, p, "R", fingersDeg({ thumb: [6, 12, 14], index: [14, 24, 22], middle: [18, 26, 24], ring: [22, 28, 24], little: [26, 30, 26], thumbSwing: 34 })); poseFingers(T, p, "L", fingersDeg({ thumb: [8, 12, 10], index: [18, 24, 16], middle: [24, 30, 20], ring: [30, 36, 24], little: [36, 40, 26], thumbSwing: 4 })); }
   return () => {
     p.root.updateMatrixWorld(true); const q = p.root.quaternion;
     b.Hips.getWorldPosition(at); p.root.worldToLocal(at); const at0 = at.y; at.x -= 0.292; at.y += 0.115; at.z += 0.02; ball.position.copy(at);
-    p.root.localToWorld(at); wrist.set(-0.142, -0.036, 0.027).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
+    p.root.localToWorld(at); wrist.set(-0.142, -0.036, -0.045).applyQuaternion(q).add(at); pole.set(-1, 0.1, -0.75).applyQuaternion(q).normalize();
     solveArm(T, b.RightArm, b.RightForeArm, b.RightHand, wrist, pole, 1);
-    along.set(0.779, -0.615, 0.123).applyQuaternion(q).normalize(); palm.set(0.62, 0.72, -0.3).applyQuaternion(q).normalize();
+    along.set(0.779, -0.615, -0.115).applyQuaternion(q).normalize(); palm.set(0.62, 0.72, 0.35).applyQuaternion(q).normalize();
     setBoneWorldQuat(T, b.RightHand, handWorldQuat(T, axes, along, palm));
     // with a ball under one arm the other swings low, by the hip: the run's own swing brought the hand up to his chin
     b.LeftHand.getWorldPosition(free); p.root.worldToLocal(free); const top = at0 + 0.02, k = Math.max(0, Math.min(1, (free.y - top) / 0.12));

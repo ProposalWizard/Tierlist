@@ -18,7 +18,7 @@ import { LANTERNS5, PLACE_START, placeSolids, recPlace, type Place } from "./rec
 import { clearedRects, inRect } from "./levelLayout";
 import { recGround, type RecGround } from "./recGround";
 import { recLook, type RecLook, type RecTime, type RecWeather } from "./recLook";
-import { PUDDLES, cell, growPicture, townPicture } from "./recPaint";
+import { hillsPicture, PUDDLES, YARD_PUDDLES, trackPuddles, cell, growPicture, townPicture } from "./recPaint";
 import { recCarry, recPeople, type RecPeople, type RecPeopleKit } from "./recPeople";
 import { footballGeo, HOLD, recThings, SOLIDS } from "./recThings";
 import { LIT, PaintBag, recTown } from "./recTown";
@@ -86,7 +86,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
   // the kit makes its materials through a style; the garden's is the plain one
   const kit: any = { lit, mat: (color: string, k: any = {}) => { const m = new T.MeshStandardMaterial({ color, roughness: k.rough ?? 0.85, metalness: k.metal ?? 0 }); for (const n of ["map", "side", "transparent", "opacity", "alphaTest", "emissive", "emissiveIntensity"]) if (k[n] !== undefined) { if (n === "emissive") m.emissive.set(k[n]); else m[n] = k[n]; } own.push(m); return m; } };
   const wind = { value: 0 };
-  let eye: any = null, hoodie = false, place: Place | null = null, wmarks: Decals | null = null, far: any[] = [], ground: RecGround | null = null, mirror: any[] = [], sky: any = null, rain: any = null, glows: Glows | null = null, marks: Decals | null = null, people: RecPeople | null = null, dog: Limbs | null = null, lads: Limbs | null = null, carry: (() => void) | null = null, inHand: any = null, you: any = null; const shade: [number, number, number][] = [];
+  const water = [...PUDDLES, ...(level > 1 ? YARD_PUDDLES : []), ...trackPuddles(level)]; let yard: any = null, eye: any = null, hoodie = false, place: Place | null = null, wmarks: Decals | null = null, far: any[] = [], ground: RecGround | null = null, mirror: any[] = [], sky: any = null, rain: any = null, glows: Glows | null = null, marks: Decals | null = null, people: RecPeople | null = null, dog: Limbs | null = null, lads: Limbs | null = null, carry: (() => void) | null = null, inHand: any = null, you: any = null; const shade: [number, number, number][] = [];
   const loop = new Loop([[-3.5, 6.5], [-3.3, 9.2], [-4.4, 12.9], [-3.1, 14.6], [-1.75, 12.2], [-1.6, 9.0], [-1.9, 6.4]]); let gone = 1.5, trot = 1;
   // three lads on the training pitch, never far from each other
   const kick = [new Loop([[-15.6, -12.4], [-12.8, -11.6], [-11.2, -13.6], [-13.6, -15.2]]), new Loop([[-13.8, -14.8], [-15.9, -13.8], [-15.2, -16.2], [-12.2, -16.4]]), new Loop([[-10.4, -12.2], [-9.2, -14.4], [-11.4, -16.0], [-12.6, -13.0]])];
@@ -152,14 +152,14 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       recTown(town, L, level); HOLD.color = o.kit.shirt; recThings(things, L, o.kit, low); marks = things.marks;
       things.paint.panel(2.4, 2.8, 0, 1.4, -9.93, "#ffffff", { cell: cell("shopIn"), lit: LIT.window }); // the shop, through its open doors
       for (const [s, c] of [[-1, "lit1"], [1, "lit0"]] as const) things.paint.panel(1.4, 1.6, s * 3.3, 5.15, -8.935, "#ffffff", { cell: cell(c), lit: LIT.window }); // and the flat over it, somebody at the window
-      const west = level > 1 ? { paint: new PaintBag(T), soft: new PaintBag(T), green: new Bag(T), marks: new Decals(T), town } : null;
+      const west = level > 1 ? { yard: new PaintBag(T), hills: new PaintBag(T), land: new Bag(T), paint: new PaintBag(T), soft: new PaintBag(T), green: new Bag(T), marks: new Decals(T), town } : null;
       if (west) place = recPlace(T, kit, level, L, o.kit, low, west);
       const atlas = tex(T, townPicture({ ...o.kit, number: o.number }), { aniso: low ? 2 : 6 }), grown = tex(T, growPicture(L.rich), { aniso: low ? 1 : 4 }), bricks = tex(T, brickTile(), { repeat: true, aniso: low ? 2 : 6 }), slates = tex(T, slateTile(), { repeat: true, aniso: low ? 2 : 6 }); own.push(atlas, grown, bricks, slates);
       if (kitP) people = recPeople(T, { ...kitP, kit: o.kit, low, level, rain: L.rain > 0 }, things.paint);
       const put = (m: any) => { own.push(m.geometry); group.add(m); return m; };
       const paint = paintMat(kit, lit, { map: atlas, side: T.DoubleSide });
       put(town.brick.mesh(paintMat(kit, lit, { map: bricks }), { cast: false, name: "rec-brick" })); put(town.slate.mesh(paintMat(kit, lit, { map: slates, side: T.DoubleSide }), { cast: false, name: "rec-slate" })); put(town.paint.mesh(paint, { cast: false, name: "rec-town" }));
-      far = group.children.filter((m: any) => m.name === "rec-brick" || m.name === "rec-slate");
+      far = group.children.filter((m: any) => m.name === "rec-brick" || m.name === "rec-slate" || (level > 1 && m.name === "rec-town"));
       put(things.paint.mesh(paint, { cast: L.shadow > 0.7 && !low, name: "rec-things" }));
       const move = { key: "rec-wash", head: "uniform float uWind;", body: "  { float k = clamp(1.97 - transformed.y, 0.0, 1.0) * (transformed.z < 8.0 ? 1.0 : 0.1), a = uWind * 1.9 + transformed.x * 1.3; transformed.z += k * (0.16 * sin(a) + 0.07 * sin(a * 2.7 + transformed.y * 3.0) + 0.05); transformed.x += k * 0.05 * sin(a * 1.4 + 2.0); }", uniforms: { uWind: wind } };
       put(things.soft.mesh(paintMat(kit, lit, { map: atlas, side: T.DoubleSide, transparent: true, alphaTest: 0.2, card: true, move }), { cast: false, name: "rec-soft", order: 1 }));
@@ -169,7 +169,7 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
       if (low) { const x = green.geometry.index, a: number[] = []; for (let i = 0; i < x.count; i += 6) if ((i / 6) % 2 === 0) for (let j = i; j < i + 6; j++) a.push(x.getX(j)); green.geometry.setIndex(a); } // Low: every other card
       const N = green.geometry.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0);
       if (west) {
-        put(west.paint.mesh(paint, { cast: L.shadow > 0.7 && !low, name: "west-things" })); if (!west.soft.empty) put(west.soft.mesh(paintMat(kit, lit, { map: atlas, side: T.DoubleSide, card: true, move: { key: "rec-flags", head: "uniform float uWind;", body: "  { float a = uWind * 4.0 + transformed.x * 1.9 + transformed.z * 1.3; transformed.z += 0.05 * sin(a); transformed.x += 0.04 * sin(a * 1.4); }", uniforms: { uWind: wind } } }), { cast: false, name: "west-soft" }));
+        if (!west.paint.empty) put(west.paint.mesh(paint, { cast: L.shadow > 0.7 && !low, name: "west-things" })); yard = put(west.yard.mesh(paint, { cast: L.shadow > 0.7 && !low, name: "west-yard" })); if (!west.hills.empty) put(west.hills.mesh(paint, { cast: false, name: "west-hills" })); const land = tex(T, hillsPicture(L, low), { repeat: true, aniso: low ? 1 : 4 }); own.push(land); put(west.land.mesh(paintMat(kit, lit, { map: land, side: T.DoubleSide, alphaTest: 0.4, card: true }), { cast: false, name: "west-land" })); if (!west.soft.empty) put(west.soft.mesh(paintMat(kit, lit, { map: atlas, side: T.DoubleSide, alphaTest: 0.42, card: true, move: { key: "rec-flags", head: "uniform float uWind;", body: "  { float a = uWind * 4.0 + transformed.x * 1.9 + transformed.z * 1.3; transformed.z += 0.05 * sin(a); transformed.x += 0.04 * sin(a * 1.4); }", uniforms: { uWind: wind } } }), { cast: false, name: "west-soft" }));
         const g = put(west.green.mesh(green.material, { cast: false, name: "west-green" })), n = g.geometry.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
         group.add(west.marks.mesh()); wmarks = west.marks; for (const m of place!.movers) group.add(m);
       }
@@ -195,11 +195,11 @@ export function makeRec(T: any, o: { month: number; weather?: RecWeather; time?:
 
     update(t, dt, seen) {
       carry?.(); wind.value = t; place?.update(t, dt, seen, you ? you.root.position : null);
-      if (level > 1) { const on = seen(5, 4, -40, 26) || seen(45, 4, -5, 26) || seen(0, 4, 38, 22) || seen(-14, 4, -30, 9); for (const m of far) m.visible = on; } // (looking out west, the town behind you is not drawn)
+      if (level > 1) { const on = seen(5, 4, -40, 26) || seen(45, 4, -5, 26) || seen(0, 4, 38, 22) || seen(-14, 4, -30, 9); for (const m of far) m.visible = on; if (yard) yard.visible = seen(-31, 2, -4, 9); } // (looking out west, the town behind you is not drawn)
       if (mirror.length && you && eye) {
         // his reflection lies on the ground from his feet towards the camera: with no puddle there it is not drawn at all
         const f = you.root.matrixWorld.elements, e = eye.position, dx = e.x - f[12], dz = e.z - f[14], l = Math.hypot(dx, dz) || 1;
-        const on = f[12] < -19 || PUDDLES.some((p) => { const k = Math.max(0, Math.min(Math.min(l, 4), ((p.x - f[12]) * dx + (p.z - f[14]) * dz) / l)); return Math.hypot((f[12] + (dx / l) * k - p.x) / (p.rx + 0.25), (f[14] + (dz / l) * k - p.z) / (p.rz + 0.25)) < 1; });
+        const on = water.some((p) => { const k = Math.max(0, Math.min(Math.min(l, 4), ((p.x - f[12]) * dx + (p.z - f[14]) * dz) / l)); return Math.hypot((f[12] + (dx / l) * k - p.x) / (p.rx + 0.25), (f[14] + (dz / l) * k - p.z) / (p.rz + 0.25)) < 1; });
         for (const m of mirror) m.visible = on;
       }
       ground?.update(t); sky?.update(t); rain?.update(t); people?.update(t, dt, seen);

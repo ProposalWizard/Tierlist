@@ -106,7 +106,7 @@ export const MAP_RECT: [number, number, number, number] = [-20, -20, 40, 40];
 export interface Puddle { x: number; z: number; rx: number; rz: number; turn?: number; k?: number }
 /** Where water lies. The first is what you see at your feet as you come in from the gate. */
 export const PUDDLES: Puddle[] = [
-  { x: -0.1, z: 14.1, rx: 1.4, rz: 1.05, turn: 0.2, k: 1 }, { x: 0.75, z: 7.5, rx: 0.9, rz: 0.6, turn: -0.4 }, { x: -0.6, z: 5.0, rx: 1.05, rz: 0.62, turn: 0.2 }, { x: 0.6, z: 2.3, rx: 1.0, rz: 0.6 },
+  { x: -0.1, z: 14.15, rx: 1.12, rz: 0.84, turn: 0.2, k: 1 }, { x: 0.75, z: 7.5, rx: 0.9, rz: 0.6, turn: -0.4 }, { x: -0.6, z: 5.0, rx: 1.05, rz: 0.62, turn: 0.2 }, { x: 0.6, z: 2.3, rx: 1.0, rz: 0.6 },
   { x: -0.9, z: 10.6, rx: 0.55, rz: 0.4, turn: 0.5 }, { x: -2.6, z: -5.2, rx: 1.3, rz: 0.7, turn: 0.2 }, { x: 1.9, z: -7.3, rx: 1.2, rz: 0.6, turn: -0.2 },
   // the worn patch in front of his goal, the paddock's gateway, the car park
   { x: -4.35, z: 10.75, rx: 0.62, rz: 0.98, turn: 0.15 }, { x: -6.5, z: 6.6, rx: 0.95, rz: 0.55, turn: 1.2 }, { x: 7.3, z: 10.9, rx: 1.5, rz: 0.75, turn: 0.3 }, { x: 13.2, z: 11.3, rx: 1.2, rz: 0.8, turn: -0.5 },
@@ -145,6 +145,9 @@ export function groundMap(S = 1024): Bytes {
   return { data: out, w: S, h: S };
 }
 
+/** Water out in the new areas: on the yard's setts, and along the track from level 4. */
+export const YARD_PUDDLES: Puddle[] = ([[-31.4, -1.1, 1.75, 0.95, 0.9], [-28.6, -4.7, 1.1, 0.6, 0.86], [-34.0, -4.4, 0.9, 0.55, 0.85], [-26.2, 0.9, 1.3, 0.8, 0.86], [-32.9, 1.6, 0.9, 0.5, 0.82], [-37.3, -1.3, 0.8, 0.5, 0.8], [-22, -1.4, 1.0, 0.5, 0.8]] as [number, number, number, number, number][]).map(([x, z, rx, rz, k]) => ({ x, z, rx, rz, k }));
+export const trackPuddles = (level: number): Puddle[] => (level < 4 ? [] : ([[0.105, 14.6], [0.13, 15.8], [0.16, 14.2], [0.185, 15.4], [0.215, 16], [0.25, 14.5], [0.07, 15.6]] as [number, number][]).map(([t, r]) => { const q = trackPoint(1 - t, r); return { x: q[0], z: q[1], rx: 1.5, rz: 1.5 }; }));
 /** The new areas west of the garden (levelLayout.ts), painted the same way. Red: mud. Green: water. Blue: the yard's setts. Fourth: sand (the lane, the track). */
 export const ZONE_RECT = (level: number): [number, number, number, number] => (level >= 3 ? [-114.5, -23.9, 95.5, 47.75] : [-50, -15.5, 31, 15.5 * 2]);
 export function zoneMap(level: number, S = 1024): Bytes {
@@ -154,14 +157,23 @@ export function zoneMap(level: number, S = 1024): Bytes {
   const worn = (g: CanvasRenderingContext2D, pts: [number, number][], wide: number, v: number) => { g.save(); g.filter = `blur(${0.3 * M}px)`; g.strokeStyle = `rgba(255,255,255,${v})`; g.lineWidth = wide * M; g.lineCap = g.lineJoin = "round"; g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(X(a), Z(b)) : g.moveTo(X(a), Z(b)))); g.stroke(); g.restore(); };
   layer(0, (g) => {
     const p = (x: number, z: number, rx: number, rz: number, v: number, core = 0.3) => patch(g, X(x), Z(z), rx * M, rz * M, v, core, 0);
+    // hooves: little crescents along a line, two by two; and a cart's or a trailer's two wheels
+    const hooves = (pts: [number, number][], wide: number, every: number, v = 1) => { const R = rand(61 + pts.length * 7 + Math.round(wide * 10)); g.save(); g.strokeStyle = `rgba(255,255,255,${v})`; g.lineWidth = Math.max(1, 0.05 * M); g.lineCap = "round"; for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1], l = Math.hypot(bx - ax, bz - az), a = Math.atan2(bz - az, bx - ax); for (let q = 0; q < l; q += every * (0.7 + R() * 0.6)) { const o = (R() - 0.5) * wide, x = X(ax + Math.cos(a) * q - Math.sin(a) * o), z = Z(az + Math.sin(a) * q + Math.cos(a) * o); g.beginPath(); g.arc(x, z, Math.max(1, 0.075 * M), a + 1.0, a + 5.3); g.stroke(); } } g.restore(); };
+    const wheels = (pts: [number, number][], gauge: number, v: number) => { for (const s of [-1, 1]) { const line = pts.map(([x, z], i): [number, number] => { const [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1; return [x - ((bz - az) / l) * s * gauge / 2, z + ((bx - ax) / l) * s * gauge / 2]; }); g.save(); g.filter = `blur(${0.07 * M}px)`; g.strokeStyle = `rgba(255,255,255,${v})`; g.lineWidth = 0.34 * M; g.lineCap = g.lineJoin = "round"; g.beginPath(); line.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.stroke(); g.restore(); } };
     p(-37.4, -1.8, 1.8, 1.6, 0.95, 0.4); p(-45.8, -1.8, 1.8, 1.7, 0.9, 0.4); worn(g, [[-37, -1.8], [-41, -1.5], [-46, -1.8]], 1.3, 0.75); p(-41.5, 2.8, 2.4, 1.8, 0.75); p(-39, 6.5, 1.8, 1.3, 0.6); p(-43, -7, 2, 1.5, 0.6);
     for (const q of [[-25, 5], [-30, 5.4], [-34, 4.6]]) p(q[0], q[1], 1.6, 0.9, 0.5);
-    if (level >= 5) worn(g, [[-50.2, 15.5], [-50, 9], [-49.7, 3], [-49.6, -4], [-50.6, -10], [-51.6, -14.5]], 1.2, 0.8);
-    if (level >= 3) { worn(g, [[-46, -1.8], [-52, -1], [-58, 3], [-62, 5.6]], 1.1, 0.72); worn(g, [[-49, -3.2], [-51.2, -9], [-52, -14]], 0.8, 0.66); for (const j of COURSE) if (j.kind === "jump") { p(j.x0 + 1.5, (j.z0 + j.z1) / 2, 1.4, 1.5, 0.8); p(j.x0 - 1.6, (j.z0 + j.z1) / 2, 1.4, 1.5, 0.8); } }
+    const jumps = COURSE.filter((j) => j.kind === "jump");
+    // 3, a dry show day: a path trodden thin through the grass, and hooves up to every jump and away
+    if (level === 3) { worn(g, [[-46, -1.8], [-52, -1], [-58, 3], [-62, 5.6]], 0.5, 0.5); hooves([[-47, -1.8], [-52, -1.2], [-58, 2.6], [-62, 5.6], [-74, 5.6]], 0.8, 0.55); hooves([[-49, -3.2], [-53, -8.6], [-62, -8.8], [-74, -8.8]], 0.7, 0.5); }
+    // 4, race day: a string of horses has been led in from the lane and out on to the track
+    if (level === 4) { worn(g, [[-46, -1.8], [-50, -3.4], [-52.4, -6.4]], 1.5, 0.52); hooves([[-46.4, -1.8], [-50, -3.4], [-52.6, -6.6]], 1.9, 0.2); hooves([[-47, -1.6], [-54, 0.4], [-62, 1.2], [-74, 0.4]], 1.2, 0.42); }
+    // 5, after the rain: the balloon came in on a trailer, two wheels down the grass, and people walked after it
+    if (level >= 5) { wheels([[-50.4, 18], [-50.3, 12], [-50, 7], [-49.7, 2], [-49.6, -4], [-50.2, -9.5], [-51.4, -14.4]], 1.55, 0.95); worn(g, [[-50, 9], [-49.7, 2], [-49.6, -4], [-50.4, -10], [-51.4, -14]], 0.45, 0.42); p(-51.6, -13.8, 1.7, 1.0, 0.7); }
+    if (level >= 3) for (const j of jumps) for (const s of [-1.5, 1.5]) p(j.x0 + s, (j.z0 + j.z1) / 2, 1.1, 1.2, level === 3 ? 0.55 : 0.7);
   });
   layer(1, (g) => {
-    for (const [x, z, rx, rz, k] of [[-31.4, -1.1, 1.75, 0.95, 0.9], [-28.6, -4.7, 1.1, 0.6, 0.86], [-34.0, -4.4, 0.9, 0.55, 0.85], [-26.2, 0.9, 1.3, 0.8, 0.86], [-32.9, 1.6, 0.9, 0.5, 0.82], [-37.3, -1.3, 0.8, 0.5, 0.8], [-22, -1.4, 1.0, 0.5, 0.8]] as number[][]) { patch(g, X(x), Z(z), rx * M, rz * M, k, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z + rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.62, 0.3); }
-    if (level >= 4) for (const [t, r] of [[0.105, 14.6], [0.13, 15.8], [0.16, 14.2], [0.185, 15.4], [0.215, 16], [0.25, 14.5], [0.07, 15.6]]) { const q = trackPoint(1 - t, r); patch(g, X(q[0]), Z(q[1]), 1.5 * M, 0.55 * M, 0.84, 0.3, 0.5); }
+    for (const { x, z, rx, rz, k = 0.8 } of YARD_PUDDLES) { patch(g, X(x), Z(z), rx * M, rz * M, k, 0.34, 0); patch(g, X(x + rx * 0.6), Z(z + rz * 0.4), rx * 0.6 * M, rz * 0.6 * M, 0.62, 0.3); }
+    for (const q of trackPuddles(level)) patch(g, X(q.x), Z(q.z), 1.5 * M, 0.55 * M, 0.84, 0.3, 0.5);
   });
   layer(2, (g) => { soft(g, [YARD[0] - 0.4, YARD[1] + 0.2, BARN.z1 - 0.4, YARD[3] + 0.5]); });
   layer(3, (g) => {
@@ -203,11 +215,11 @@ export function shopMirror(half: number, high: number): HTMLCanvasElement {
 
 // ═════════════════════════════════ windows, boards and washing: one picture ═════════════════════════════════
 
-export type CellName = "plain" | "dark0" | "dark1" | "dark2" | "lit0" | "lit1" | "lit2" | "bathLit" | "bathDark" | "doorDark" | "doorLit" | "boards" | "felt" | "kitchen" | "shirt" | "shorts" | "socks" | "towel" | "sheet" | "ball" | "mesh" | "shirt2" | "shopIn";
+export type CellName = "plain" | "dark0" | "dark1" | "dark2" | "lit0" | "lit1" | "lit2" | "bathLit" | "bathDark" | "doorDark" | "doorLit" | "boards" | "felt" | "kitchen" | "shirt" | "shorts" | "socks" | "towel" | "sheet" | "ball" | "mesh" | "shirt2" | "shopIn" | "crowdA" | "crowdB";
 const PX: Record<CellName, [number, number, number, number]> = {
   plain: [2, 2, 28, 28], dark0: [40, 0, 140, 180], dark1: [190, 0, 140, 180], dark2: [340, 0, 140, 180], lit0: [490, 0, 140, 180], lit1: [640, 0, 140, 180], lit2: [790, 0, 140, 180], bathLit: [940, 0, 80, 88], bathDark: [940, 94, 80, 86],
   doorDark: [0, 190, 110, 220], doorLit: [120, 190, 110, 220], boards: [240, 190, 256, 220], felt: [506, 190, 256, 220], kitchen: [772, 190, 250, 170],
-  shirt: [0, 420, 210, 220], shorts: [220, 420, 150, 130], socks: [380, 420, 70, 150], towel: [460, 420, 150, 220], sheet: [620, 420, 260, 220], shirt2: [0, 650, 210, 220], ball: [220, 650, 256, 128], mesh: [490, 650, 160, 160], shopIn: [710, 648, 304, 372],
+  shirt: [0, 420, 210, 220], shorts: [220, 420, 150, 130], socks: [380, 420, 70, 150], towel: [460, 420, 150, 220], sheet: [620, 420, 260, 220], shirt2: [0, 650, 210, 220], ball: [220, 650, 256, 128], mesh: [490, 650, 160, 160], shopIn: [710, 648, 304, 372], crowdA: [0, 878, 700, 70], crowdB: [0, 952, 700, 70],
 };
 /** A cell in picture coordinates: left, bottom, right, top (a hair inside, so nothing next to it bleeds in). */
 export const cell = (n: CellName): [number, number, number, number] => { const [x, y, w, h] = PX[n]; return [(x + 1.5) / 1024, 1 - (y + h - 1.5) / 1024, (x + w - 1.5) / 1024, 1 - (y + 1.5) / 1024]; };
@@ -245,6 +257,22 @@ export function townPicture(kit: { shirt: string; trim: string; number: number }
     const l = g.createLinearGradient(0, 20, 0, 118); if (lit) { l.addColorStop(0, "#fff0c4"); l.addColorStop(1, "#f0b468"); } else { l.addColorStop(0, "#93a3a6"); l.addColorStop(1, "#39444a"); }
     g.fillStyle = l; g.fillRect(20, 22, w - 40, 96); g.fillStyle = lit ? "#39463a" : "#394e43"; g.fillRect(w / 2 - 3, 22, 6, 96); g.fillRect(20, 68, w - 40, 5); g.fillStyle = "rgba(0,0,0,0.22)"; g.fillRect(20, 132, w - 40, 72); g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(24, 136, w - 48, 64); g.fillStyle = "#d8b45c"; g.fillRect(w - 20, 122, 5, 14);
   });
+  // two rows of the race crowd, sat close: shoulders, a face, hair or a hat, an arm up here and there (50 pixels to the metre)
+  (["crowdA", "crowdB"] as CellName[]).forEach((n, v) => { const R = rand(311 + v); inCell(n, (w, h) => {
+    const coats = ["#d8402e", "#2f66b8", "#f0c84a", "#f1ece0", "#3f9a5a", "#86509a", "#e58a4a", "#38405a", kit.shirt, kit.shirt, "#d6c39c", "#e2739a"], hair = ["#2b1b10", "#5a3a22", "#9a7440", "#1a1a1c", "#c4beb2", "#7a3a20"], skin = ["#e2ac88", "#c98e68", "#8a5a3c", "#efc3a2"], N = 27, any = (a: string[]) => a[Math.floor(R() * a.length)];
+    g.fillStyle = "#5b4138"; g.fillRect(0, h - 21, w, 21); // the ones behind are never seen through
+    for (let i = 0; i < N; i++) {
+      if (R() < 0.07) continue; const x = ((i + 0.5 + (R() - 0.5) * 0.35) / N) * w, c = any(coats), s = 0.86 + R() * 0.24, sw = 12.5 * s, y = h - 25 * s, f = any(skin), lean = (R() - 0.5) * 3;
+      if (R() < 0.24) for (const q of R() < 0.4 ? [-1, 1] : [1]) { g.strokeStyle = tone(c, -0.12); g.lineWidth = 5.4 * s; g.lineCap = "round"; g.beginPath(); g.moveTo(x + q * sw * 0.75, y + 5); g.lineTo(x + q * sw * 1.08, y - 21 * s); g.stroke(); g.fillStyle = f; g.beginPath(); g.arc(x + q * sw * 1.1, y - 24 * s, 3 * s, 0, 7); g.fill(); }
+      const l = g.createLinearGradient(x - sw, y, x + sw, h); l.addColorStop(0, tone(c, 0.1)); l.addColorStop(0.6, tone(c, -0.08)); l.addColorStop(1, tone(c, -0.42)); g.fillStyle = l;
+      g.beginPath(); g.moveTo(x - sw, h); g.quadraticCurveTo(x - sw * 1.08, y + 1, x - 4 * s, y - 1); g.lineTo(x + 4 * s, y - 1); g.quadraticCurveTo(x + sw * 1.08, y + 1, x + sw, h); g.fill();
+      g.fillStyle = "rgba(20,16,24,0.28)"; g.fillRect(x - sw * 0.62, y + 9, 1.3, h); g.fillRect(x + sw * 0.62, y + 9, 1.3, h); if (R() < 0.3) { g.fillStyle = R() < 0.6 ? kit.trim : "#f2bf32"; g.fillRect(x - 5.5 * s, y - 1.5, 11 * s, 3.4); }
+      g.fillStyle = tone(f, -0.22); g.fillRect(x - 2.6 * s + lean * 0.5, y - 5, 5.2 * s, 6); const hy = y - 9.5 * s, hx = x + lean, dark = any(hair), hat = R();
+      g.fillStyle = f; g.beginPath(); g.ellipse(hx, hy, 6 * s, 7.2 * s, 0, 0, 7); g.fill(); g.fillStyle = dark; g.beginPath(); g.ellipse(hx, hy - 2.6 * s, 6.6 * s, 5.6 * s, 0, Math.PI * 0.94, Math.PI * 2.06); g.fill();
+      if (hat < 0.24) { g.fillStyle = hat < 0.12 ? "#efe0b4" : any(coats); g.beginPath(); g.ellipse(hx, hy - 3.4 * s, 10 * s, 2.3 * s, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(hx, hy - 6 * s, 5.8 * s, 4.6 * s, 0, 0, 7); g.fill(); }
+      g.fillStyle = "rgba(40,22,18,0.75)"; g.fillRect(hx - 3 * s, hy + 0.2, 1.4, 1.5); g.fillRect(hx + 1.8 * s, hy + 0.2, 1.4, 1.5);
+    }
+  }); });
   // the kitchen: somebody at the sink
   inCell("kitchen", (w, h) => {
     const l = g.createRadialGradient(w * 0.42, h * 0.2, 6, w * 0.5, h * 0.4, w * 0.7); l.addColorStop(0, "#fff8de"); l.addColorStop(0.5, "#ffdf9f"); l.addColorStop(1, "#c98a4b"); g.fillStyle = l; g.fillRect(0, 0, w, h);
@@ -362,5 +390,51 @@ export function growPicture(k = 1): HTMLCanvasElement {
     }
   });
   if (k !== 1) { const d = g.getImageData(0, 0, 512, 512), q = d.data; for (let i = 0; i < q.length; i += 4) if (q[i + 3]) { const l = q[i] * 0.299 + q[i + 1] * 0.587 + q[i + 2] * 0.114; for (let j = 0; j < 3; j++) q[i + j] = Math.max(0, Math.min(255, (l + (q[i + j] - l) * k) * 1.08)); } g.putImageData(d, 0, 0); }
+  return c;
+}
+
+// ═════════════════════════════════ the country past the last hedge ═════════════════════════════════
+
+/** The hills' own picture, 2048 x 768: the slopes from the hedge (row 512) up to the skyline (row 0) with their fields, hedgerows,
+ *  crop lines, lanes and copses, further off the hazier; under it two strips of trees to stand on them, near ones and far ones. */
+export function hillsPicture(L: RecLook, low: boolean): HTMLCanvasElement {
+  const W = 2048, H = 768, K = low ? 0.5 : 1, [c, g] = cv(W * K, H * K), r = rand(97), base = L.grass.base, haze = mixHex(L.fog.color, L.sky.low, 0.3); g.scale(K, K);
+  const fields = [base, mixHex(base, "#c2ae4e", 0.5), mixHex(base, "#2f6a2c", 0.35), mixHex(base, "#e0b85e", 0.7), mixHex(base, "#93bb52", 0.5), mixHex(base, "#a5703f", 0.55)], rows = [512, 430, 338, 240, 140, 58, 0];
+  const far = (y: number) => Math.max(0, Math.min(0.72, 0.06 + 0.7 * (1 - y / 512) ** 1.15));
+  const leaf = (x: number, y: number, s: number, k: number, dark = "#2c4f26", light = "#6f9a3e") => { // one round tree or bush from a way off: dark under, lit on top
+    g.fillStyle = mixHex(dark, haze, k); g.beginPath(); g.ellipse(x, y - s * 0.5, s, s * 0.8, 0, 0, 7); g.fill();
+    for (let i = 0; i < 5; i++) { g.fillStyle = mixHex(mixHex(dark, light, 0.35 + r() * 0.6), haze, k); g.beginPath(); g.ellipse(x + (r() - 0.5) * s * 1.2, y - s * (0.55 + r() * 0.6), s * (0.3 + r() * 0.25), s * (0.22 + r() * 0.2), 0, 0, 7); g.fill(); }
+  };
+  g.fillStyle = mixHex(base, haze, 0.3); g.fillRect(0, 0, W, 512);
+  for (let j = 0; j < rows.length - 1; j++) {
+    const y1 = rows[j], y0 = rows[j + 1], h = y1 - y0, lines: number[] = []; let x = -r() * 120;
+    while (x < W + 40) {
+      const w = (130 + r() * 190) * (1 - j * 0.09), lean = (r() - 0.5) * 46, col = tone(fields[Math.floor(r() * fields.length)], (r() - 0.5) * 0.12), k = far((y0 + y1) / 2), kind = r();
+      g.save(); g.beginPath(); g.moveTo(x, y1 + 2); g.lineTo(x + w, y1 + 2); g.lineTo(x + w + lean, y0 - 2); g.lineTo(x + lean, y0 - 2); g.closePath(); g.clip();
+      const l = g.createLinearGradient(0, y1, 0, y0); l.addColorStop(0, mixHex(tone(col, -0.06), haze, far(y1))); l.addColorStop(1, mixHex(tone(col, 0.1), haze, far(y0))); g.fillStyle = l; g.fillRect(x - 60, y0 - 4, w + 120, h + 8);
+      if (kind < 0.55) { const s = kind < 0.3 ? 7 : 12; g.strokeStyle = `rgba(${kind < 0.3 ? "60,50,20" : "255,240,170"},${0.2 * (1 - k)})`; g.lineWidth = s * 0.45; for (let q = x - 60; q < x + w + 60; q += s) { g.beginPath(); g.moveTo(q, y1 + 2); g.lineTo(q + lean, y0 - 2); g.stroke(); } }
+      for (let q = 0; q < 34; q++) { g.fillStyle = r() < 0.5 ? `rgba(255,248,190,${0.07 * (1 - k)})` : `rgba(20,40,20,${0.09 * (1 - k)})`; g.beginPath(); g.ellipse(x + r() * w, y0 + r() * h, 10 + r() * 30, 3 + r() * 6, 0, 0, 7); g.fill(); }
+      if (kind > 0.8) for (let q = 0; q < 9; q++) { g.fillStyle = mixHex("#f3eee0", haze, k); g.beginPath(); g.ellipse(x + w * (0.15 + r() * 0.7), y0 + h * (0.25 + r() * 0.5), 3.4, 2.3, 0, 0, 7); g.fill(); } // sheep
+      else if (kind > 0.68) for (let q = 0; q < 6; q++) { const bx = x + w * (0.15 + r() * 0.7), by = y0 + h * (0.3 + r() * 0.5); g.fillStyle = mixHex("#7a5a24", haze, k); g.fillRect(bx - 4, by - 2, 9, 4); g.fillStyle = mixHex("#f0cf74", haze, k); g.fillRect(bx - 4, by - 5, 9, 4); } // bales
+      g.restore(); lines.push(x, lean); x += w;
+    }
+    // hedgerows: up between the fields, and along the foot of the next row
+    for (let i = 0; i < lines.length; i += 2) for (let t = 0; t < 1; t += 5 / h) { const y = y1 - h * t, k = far(y); leaf(lines[i] + lines[i + 1] * t + (r() - 0.5) * 2, y, 4.2 - k * 2.2 + (r() < 0.07 ? 5 : 0), k); }
+    for (let q = 0; q < W; q += 5) if (Math.sin(q * 0.02 + j * 2.1) > -0.9) { const k = far(y0); leaf(q, y0 + 3 * Math.sin(q * 0.013 + j), 4.4 - k * 2 + (r() < 0.09 ? 6 : 0), k); }
+  }
+  // a pale lane going up over
+  g.strokeStyle = mixHex("#d9c79a", haze, 0.3); g.lineWidth = 6; g.beginPath(); g.moveTo(700, 512); g.bezierCurveTo(760, 420, 600, 340, 690, 240); g.bezierCurveTo(740, 180, 700, 120, 760, 58); g.stroke();
+  // the trees that stand on it: eight near clumps, eight far ones
+  g.clearRect(0, 512, W, 256);
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 8; i++) {
+    const x0 = i * 256, y1 = 512 + row * 128 + 127, k = row ? 0.46 : 0.14; g.save(); g.beginPath(); g.rect(x0 + 2, y1 - 125, 252, 125); g.clip();
+    const n = 3 + Math.floor(r() * 4), poplar = i % 4 === 3;
+    for (let q = 0; q < n; q++) {
+      const x = x0 + 40 + ((q + 0.5) / n) * 176 + (r() - 0.5) * 14, hh = (poplar ? 96 : 66) + r() * 26, wd = poplar ? 13 + r() * 4 : 30 + r() * 13, dk = L.season === "autumn" && r() < 0.5 ? "#7a4a1c" : "#24451f", lt = L.season === "autumn" && r() < 0.6 ? "#d9983a" : "#86ad48";
+      g.fillStyle = mixHex("#4a3522", haze, k); g.fillRect(x - 3, y1 - hh * 0.5, 6, hh * 0.5);
+      for (let u = 0; u < 46; u++) { const t = u / 46, a = r() * 6.3, m = Math.sqrt(r()), py = y1 - hh * 0.6 + Math.sin(a) * m * hh * 0.4 - t * 3, px = x + Math.cos(a) * m * wd, up = Math.max(0, Math.min(1, (y1 - hh * 0.32 - py) / (hh * 0.68))); g.fillStyle = mixHex(mixHex(dk, lt, up * 0.75 + (px < x ? 0.12 : -0.06) + r() * 0.14), haze, k); g.beginPath(); g.ellipse(px, py, 7 + r() * 5, 5 + r() * 4, 0, 0, 7); g.fill(); }
+    }
+    for (let q = 0; q < 26; q++) leaf(x0 + 14 + (q / 25) * 228, y1 + 1, 7 + r() * 4, k); g.restore();
+  }
   return c;
 }

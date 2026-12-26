@@ -14,6 +14,7 @@
 import { Bag, bodyRings, Decals, Glows, Limbs, loftGeo, Loop, mixHex, passer, rand, tone, type Joint, type LimbAdd, type P3 } from "../cutscene/storyOutKit";
 import { BARN, FIELD, TRACK, trackPoint, ZONE_A } from "./levelLayout";
 import { barrow, shrub } from "./recThings";
+import { cell } from "./recPaint";
 import { LIT, PaintBag } from "./recTown";
 import type { RecLook } from "./recLook";
 
@@ -38,19 +39,19 @@ export function placeSolids(level: number): [number, number, number, number][] {
   if (level >= 5) out.push(...LANTERNS5.map(([x, z]) => at(x, z, 0.14)), ...BULBS5.flat().map(([x, z]) => at(x, z, 0.12)), at(-52.6, -17.6, 1.9), [-55.6, -49.5, -16, -14.3]);
   return out;
 }
-export interface PlaceBags { paint: PaintBag; soft: PaintBag; green: Bag; marks: Decals; town: { brick: Bag; slate: Bag; paint: PaintBag } }
+export interface PlaceBags { /** The yard's own things, apart, so they are not drawn when you look the other way. */ yard: PaintBag; /** The open country past the last hedge. */ hills: PaintBag; land: Bag; paint: PaintBag; soft: PaintBag; green: Bag; marks: Decals; town: { brick: Bag; slate: Bag; paint: PaintBag } }
 export interface Place { movers: any[]; update(t: number, dt: number, seen: (x: number, y: number, z: number, r: number) => boolean, you: { x: number; z: number } | null): void; dispose(): void }
 
-/** Open country past the last hedge: fields going up and off into the haze, dark clumps of trees on them. Nothing but colour: one draw with the town. */
-function country(P: PaintBag, L: RecLook, level: number) {
-  const r = rand(5), far = level >= 3, C = far ? [-80, 0] : [-35, 0], hx = far ? 39 : 17, hz = far ? 27 : 19, N = 26, a0 = far ? 0.2 : 0.3, haze = L.fog.color;
+/** Open country past the last hedge: slopes going up and off into the haze, and trees on them. */
+function country(G: Bag, L: RecLook, level: number) {
+  const r = rand(5), far = level >= 3, C = far ? [-80, 0] : [-35, 0], hx = far ? 39 : 17, hz = far ? 27 : 19, N = 26, a0 = far ? 0.2 : 0.3;
   const R = [0, 7, 16, 28, 44, 66], H = [0, 0.5, 2.4, 5.4, 8.6, 12.5], at = (i: number, j: number): P3 => { const a = (a0 + (2 - 2 * a0) * (i / N)) * Math.PI, w = Math.sin(i * 0.9) * 0.5 + Math.sin(i * 0.37 + j) * 0.5; return [C[0] + Math.cos(a) * (hx + R[j]), H[j] * (1 + 0.32 * w) - (j ? 0 : 0.03), C[1] + Math.sin(a) * (hz + R[j])]; };
-  const base = L.grass.base, pal = [base, mixHex(base, "#b7a84a", 0.45), mixHex(base, "#2f5f2a", 0.3), mixHex(base, "#d6b45a", 0.6), mixHex(base, "#8fb04a", 0.5)];
-  for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < N; i++) {
-    const c = mixHex(tone(j ? pal[Math.abs(Math.floor(i / (2 + (j % 2)) + j * 1.7)) % pal.length] : base, 0.05), haze, 0.05 + 0.11 * j);
-    P.quad(at(i + 1, j), at(i, j), at(i, j + 1), at(i + 1, j + 1), c);
-  }
-  for (let k = 0; k < 46; k++) { const j = 1 + Math.floor(r() * 4), i = Math.floor(r() * N), p = at(i, j), s = 1.6 + r() * 1.5; P.add(new P.T.IcosahedronGeometry(1, 1), mixHex(r() < 0.5 ? "#35562a" : "#47692f", haze, 0.08 + 0.1 * j), { at: [p[0] + (r() - 0.5) * 5, p[1] + s * 0.3, p[2] + (r() - 0.5) * 5], scale: [s * 1.35, s * 0.85, s * 1.25] }, { shade: [0.6, 1.1] }); }
+  // the slopes wear one picture (recPaint.ts hillsPicture): fields, hedgerows, sheep, a lane, all going off into the haze
+  const V = [512, 446, 352, 236, 122, 4].map((v) => 1 - v / 768), U = (i: number) => (i / N) * 2;
+  for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < N; i++) { G.quad(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), "#ffffff", { cell: [U(i), V[j], U(i + 1), V[j + 1]] }); }
+  // and trees stood on them: near clumps low down, hazier ones along the top
+  for (let k = 0; k < 44; k++) { const back = k % 5 < 2, j = back ? 4 + Math.floor(r() * 2) : 1 + Math.floor(r() * 3), i = Math.floor(((k + r() * 0.8) / 44) * N), p = at(i, Math.min(j, 5)), q = at(i + 1, Math.min(j, 5)), t = r(), x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t - 0.25, z = p[2] + (q[2] - p[2]) * t, w = back ? 13 + r() * 5 : 8 + r() * 4, a = Math.atan2(C[0] - x, C[1] - z), dx = Math.cos(a) * w * 0.5, dz = -Math.sin(a) * w * 0.5, c = Math.floor(r() * 8), u0 = (c * 256 + 3) / 2048, u1 = (c * 256 + 253) / 2048, v0 = 1 - (512 + (back ? 128 : 0) + 126) / 768, v1 = 1 - (512 + (back ? 128 : 0) + 3) / 768;
+    G.quad([x - dx, y, z - dz], [x + dx, y, z + dz], [x + dx, y + w * 0.5, z + dz], [x - dx, y + w * 0.5, z - dz], "#ffffff", { cell: [u0, v0, u1, v1] }); }
 }
 
 /** Leaves along a clipped hedge, so its top is not a ruled line. */
@@ -75,9 +76,9 @@ function racer(T: any, coat: string, o: { pony?: boolean } = {}): (add: LimbAdd)
   return (add) => {
     const dark = tone(coat, -0.62), k = o.pony ? 0.8 : 1, silk = "kit";
     const along = (rings: [number, number, number, number][], sides: number, c: string, j?: Joint) => add(loftGeo(T, rings.map(([z, y, rx, ry]) => Array.from({ length: sides }, (_, i) => { const a = (i / sides) * Math.PI * 2; return [Math.cos(a) * rx * k, (y + Math.sin(a) * ry) * k, z * k] as P3; }))), c, j);
-    along([[-0.86, 1.22, 0.1, 0.13], [-0.72, 1.2, 0.24, 0.27], [-0.4, 1.17, 0.28, 0.31], [0, 1.12, 0.29, 0.32], [0.4, 1.14, 0.27, 0.34], [0.66, 1.2, 0.2, 0.28], [0.8, 1.28, 0.12, 0.18]], 10, coat);
-    along([[0.56, 1.3, 0.11, 0.24], [0.86, 1.52, 0.09, 0.19], [1.08, 1.7, 0.075, 0.14], [1.16, 1.78, 0.07, 0.11]], 8, coat); // neck
-    along([[1.06, 1.76, 0.075, 0.1], [1.2, 1.78, 0.088, 0.12], [1.4, 1.68, 0.066, 0.085], [1.58, 1.58, 0.055, 0.062], [1.62, 1.565, 0.03, 0.035]], 8, coat); // head
+    along([[-0.86, 1.22, 0.1, 0.13], [-0.72, 1.2, 0.24, 0.27], [-0.4, 1.17, 0.28, 0.31], [0, 1.12, 0.29, 0.32], [0.4, 1.14, 0.27, 0.34], [0.66, 1.2, 0.2, 0.28], [0.8, 1.28, 0.12, 0.18]], 8, coat);
+    along([[0.56, 1.3, 0.11, 0.24], [0.86, 1.52, 0.09, 0.19], [1.08, 1.7, 0.075, 0.14], [1.16, 1.78, 0.07, 0.11]], 6, coat); // neck
+    along([[1.06, 1.76, 0.075, 0.1], [1.2, 1.78, 0.088, 0.12], [1.4, 1.68, 0.066, 0.085], [1.58, 1.58, 0.055, 0.062], [1.62, 1.565, 0.03, 0.035]], 6, coat); // head
     along([[0.62, 1.52, 0.018, 0.08], [0.9, 1.74, 0.018, 0.08], [1.1, 1.9, 0.018, 0.06]], 5, dark); // mane
     for (const s of [-1, 1]) { const e = new T.ConeGeometry(0.035, 0.13, 4); e.translate(s * 0.05, 1.94, 1.1); e.scale(k, k, k); add(e, coat); }
     const tl = new T.TubeGeometry(new T.CatmullRomCurve3([[0, 1.3, -0.84], [0, 1.3, -1.1], [0.02, 1.12, -1.34], [0.03, 0.9, -1.5]].map((p) => new T.Vector3(p[0] * k, p[1] * k, p[2] * k))), 7, 0.06 * k, 5); add(tl, dark);
@@ -98,16 +99,6 @@ function racer(T: any, coat: string, o: { pony?: boolean } = {}): (add: LimbAdd)
   };
 }
 
-/** Somebody in the stand: a coat and a head. Seen from thirty metres, never walked up to. */
-function sitter(P: PaintBag, x: number, y: number, z: number, coat: string, hair: string, r: () => number) {
-  // shoulders wider than the waist, a neck and a face, knees in dark trousers: a person, not a peg
-  const g = (top: number, foot: number, h: number, yy: number, zz = 0, deep = 0.62) => { const c = new P.T.CylinderGeometry(top, foot, h, 5, 1, true); c.scale(1, 1, deep); c.translate(x, y + yy, z + zz); return c; }, turn = (r() - 0.5) * 0.08;
-  P.add(g(0.245, 0.17, 0.46, 0.27), coat, {}, { shade: [0.62, 1] }); P.add(g(0.075, 0.245, 0.11, 0.553), coat, {}, { shade: [1, 1.08] });
-  const lap = r() < 0.5 ? "#2c3040" : "#54483c"; P.quad([x - 0.17, y, z + 0.4], [x + 0.17, y, z + 0.4], [x + 0.17, y + 0.17, z + 0.38], [x - 0.17, y + 0.17, z + 0.38], lap);
-  P.add(new P.T.SphereGeometry(0.13, 5, 3), ["#d9a27e", "#c48a66", "#8a5a3c", "#e2b090"][Math.floor(r() * 4)], { at: [x + turn, y + 0.74, z + 0.02] }); P.add(new P.T.SphereGeometry(0.146, 5, 2, 0, Math.PI * 2, 0, 1.35), hair, { at: [x + turn, y + 0.765, z - 0.025] });
-  if (r() < 0.3) for (const s of r() < 0.5 ? [-1, 1] : [1]) { P.rod([x + s * 0.2, y + 0.46, z], [x + s * 0.3, y + 0.98, z + 0.06], 0.055, coat, 3); } // arms up
-}
-
 /** One balloon: gores of cloth in the club's colours, a gold band, its skirt, basket and ropes. `lit`: glows from inside. */
 function balloon(P: PaintBag, x: number, y: number, z: number, R: number, cols: string[], n: number, m: number, haze: string, k: number, near = false) {
   const prof = (t: number): [number, number] => { const a = t * Math.PI * 0.86, w = Math.sin(a) ** 0.92; return [Math.max(0.12, w * (t > 0.62 ? 1 - (t - 0.62) * 0.32 : 1)), Math.cos(a)]; };
@@ -120,10 +111,10 @@ function balloon(P: PaintBag, x: number, y: number, z: number, R: number, cols: 
 }
 
 export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt: string; trim: string }, low: boolean, b: PlaceBags): Place {
-  const P = b.paint, S = b.soft, r = rand(410 + level), movers: any[] = [], own: any[] = [], blob = (x: number, z: number, w: number, d: number, k = 0.55, yaw = 0) => b.marks.floor("blob", x, z, w, d, "#12150f", k, yaw, 0.014);
+  let P = b.yard; const S = b.soft, r = rand(410 + level), movers: any[] = [], own: any[] = [], blob = (x: number, z: number, w: number, d: number, k = 0.55, yaw = 0) => b.marks.floor("blob", x, z, w, d, "#12150f", k, yaw, 0.014);
   const gold = "#f2bf32", white = "#f4efe2", trim = c.trim.toLowerCase() === c.shirt.toLowerCase() ? white : c.trim, runs: ((t: number, dt: number, seen: any, you: any) => void)[] = [];
   const put = (o: any) => { own.push(o); movers.push(o.mesh ?? o); return o; };
-  country(b.town.paint, L, level);
+  country(b.land, L, level);
 
   // ── the yard (levels 2 up): a clock turret, roses up the stable's front, tubs, straw, everything a stable has against its wall ──
   const cx = (BARN.x0 + BARN.x1) / 2, fz = BARN.z1;
@@ -144,7 +135,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
   const hens = [[-29.6, -2.4], [-29.0, -1.5], [-32.2, -3.4], [-33.4, -1.2], [-27.6, 0.4]];
   runs.push((t, _dt, seen) => { if ((hen.mesh.visible = seen(-30.5, 0.3, -1.5, 5))) hens.forEach(([x, z], i) => { const q = t * 0.22 + i * 1.7, w = Math.sin(q) + 0.4 * Math.sin(q * 2.3), go = Math.abs(Math.cos(q)) > 0.75 ? 1 : 0; hen.set(i, { x: x + w * 0.5, z: z + Math.cos(q * 0.7 + i) * 0.4, yaw: i * 2.1 + Math.sin(q) * 1.2, gone: go * t * 0.6, go: go * 0.8, head: go ? 0 : Math.max(0, Math.sin(t * 3.1 + i * 2)) * 1.5 }, 0.24); }); });
 
-  const E = FIELD[1];
+  const E = FIELD[1]; P = b.paint; // from here on: the field
   if (level >= 3) { hedgeTop(b.green, FIELD[1], FIELD[2], FIELD[0], FIELD[2], L, 3); hedgeTop(b.green, FIELD[1], FIELD[3], FIELD[0], FIELD[3], L, 4); hedgeTop(b.green, FIELD[0], FIELD[2], FIELD[0], FIELD[3], L, 5); }
   else { for (const [x0, z0, x1, z1] of [[ZONE_A[0] + 0.4, ZONE_A[2], -37, ZONE_A[2]], [ZONE_A[0] + 0.4, ZONE_A[3], -37, ZONE_A[3]]]) for (let i = 0; i < 9; i++) shrub(b.green, i % 2 ? "tuft1" : "tuft2", x0 + ((x1 - x0) * (i + r())) / 9, 0, z0, 0.9, 0.6, r(), "#ffffff"); }
 
@@ -162,7 +153,7 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     for (let i = 0; i < 7; i++) { const x = -58 - i * 3.1, z = -19.1 + Math.sin(i) * 0.3; P.box(1.15, 0.5, 0.55, x, 0.25, z, i % 2 ? "#d9b050" : "#cfa446", { rot: [0, Math.sin(i * 2) * 0.2, 0], shade: [0.65, 1.05] }); blob(x, z, 1.7, 1.1, 0.65); }
     for (const [x, z] of [[-62, -10.8], [-62, -6.7], [-68, 3.7], [-68, 7.8], [-74, -10.8], [-74, -6.7]]) { P.box(0.9, 0.26, 0.4, x + 0.75, 0.13, z, "#fdfaf0"); blob(x + 0.75, z, 1.5, 0.9, 0.6); for (const n2 of ["red", "gold", "purple"] as const) shrub(b.green, n2, x + 0.5 + r() * 0.5, 0.2, z + (r() - 0.5) * 0.15, 0.6, 0.55, r() * 3, "#ffffff"); }
     // the windmill on the hill: its sails go round
-    const wx = -101, wz = -46, wy = 6.4; const W2 = b.town.paint; W2.add(new T.CylinderGeometry(1.9, 3.1, 11, 10), mixHex(white, L.fog.color, 0.1), { at: [wx, wy + 5.5, wz] }, { shade: [0.8, 1] }); W2.add(new T.SphereGeometry(2.15, 10, 6, 0, Math.PI * 2, 0, 1.6), mixHex("#39424a", L.fog.color, 0.12), { at: [wx, wy + 10.9, wz] }); for (const y of [2.5, 6]) W2.box(0.9, 1.2, 0.1, wx + 1.0, wy + y, wz + 2.45 - y * 0.08, mixHex("#3c4a52", L.fog.color, 0.15));
+    const wx = -101, wz = -46, wy = 6.4; const W2 = b.hills; W2.add(new T.CylinderGeometry(1.9, 3.1, 11, 10), mixHex(white, L.fog.color, 0.1), { at: [wx, wy + 5.5, wz] }, { shade: [0.8, 1] }); W2.add(new T.SphereGeometry(2.15, 10, 6, 0, Math.PI * 2, 0, 1.6), mixHex("#39424a", L.fog.color, 0.12), { at: [wx, wy + 10.9, wz] }); for (const y of [2.5, 6]) W2.box(0.9, 1.2, 0.1, wx + 1.0, wy + y, wz + 2.45 - y * 0.08, mixHex("#3c4a52", L.fog.color, 0.15));
     const sb = new PaintBag(T); for (let i = 0; i < 4; i++) sb.in({ rot: [0, 0, (i * Math.PI) / 2] }, () => { sb.box(0.22, 7.6, 0.16, 0, 3.8, 0, "#f3eee2"); sb.panel(1.35, 5.9, 0.75, 4.4, 0.05, "#fbf7ec"); for (let q = 0; q < 6; q++) sb.box(1.4, 0.07, 0.05, 0.75, 1.6 + q * 1.1, 0.1, "#b7a98e"); });
     const sails = sb.mesh(kit.mat("#ffffff", { side: T.DoubleSide }), { cast: false, name: "rec-sails" }); sails.material.vertexColors = true; sails.position.set(wx + 1.1, wy + 10.4, wz + 2.7); sails.rotation.y = 0.45; movers.push(sails); own.push(sails.geometry, sails.material); runs.push((t) => { sails.rotation.z = -t * 0.55; });
     // people along the rope
@@ -178,13 +169,18 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
     const x0 = -84, x1 = -56, len = x1 - x0, mx = (x0 + x1) / 2, z0 = -22.6, rows = 8, up = 0.5, back = 0.85, navy = mixHex(c.shirt, "#1a2234", 0.35);
     P.box(len, 1.5, 0.3, mx, 0.75, z0, navy, { shade: [0.75, 1] }); P.panel(len * 0.62, 0.9, mx, 0.95, z0 + 0.17, white); for (let i = 0; i < 11; i++) P.panel(0.7, 0.62, mx - 6.6 + i * 1.32, 0.95, z0 + 0.19, i % 2 ? gold : c.shirt);
     for (let i = 0; i < rows; i++) { const y = 1.3 + i * up, z = z0 - 0.3 - i * back; P.quad([x0, y - up, z], [x1, y - up, z], [x1, y, z], [x0, y, z], "#a59a8a", { shade: [0.7, 1] }); P.quad([x0, y, z], [x1, y, z], [x1, y, z - back], [x0, y, z - back], "#8a8073"); }
-    const zb = z0 - 0.3 - rows * back, yb = 1.3 + rows * up; P.box(len, 4.4, 0.3, mx, yb + 1.4, zb, "#6e4a38", { shade: [0.8, 1] }); for (const x of [x0, x1]) P.quad([x, 0, z0], [x, 0, zb], [x, yb + 3.6, zb], [x, 1.4, z0], "#7a5442");
+    const zb = z0 - 0.3 - rows * back, yb = 1.3 + rows * up; P.box(len, 4.4, 0.3, mx, yb + 1.4, zb, "#8d6248", { shade: [0.8, 1] });
+    // its back wall: boarded bays between posts, club banners, lit doors in, a rail of lamps along the top
+    for (let i = 0; i < 7; i++) { const x = x0 + (len * (i + 0.5)) / 7, zf = zb + 0.17; P.panel(len / 7 - 0.1, 3.3, x, yb + 1.45, zf, "#d9a57c", { cell: cell("boards") }); P.box(0.22, 3.6, 0.16, x - len / 14, yb + 1.5, zf, "#5a3a2a");
+      if (i % 2) { P.panel(1.15, 2.1, x, yb + 1.05, zf + 0.03, "#ffffff", { cell: cell("doorLit"), lit: LIT.window }); for (const s2 of [-1.25, 1.25]) P.panel(0.85, 1.0, x + s2, yb + 1.5, zf + 0.03, "#ffffff", { cell: cell(s2 < 0 ? "lit0" : "lit1"), lit: LIT.window }); }
+      else { const q = [c.shirt, gold, "#2f5fa8", c.shirt][i / 2]; P.panel(1.7, 2.2, x, yb + 1.75, zf + 0.04, q); P.panel(1.7, 0.18, x, yb + 2.6, zf + 0.06, white); P.panel(1.7, 0.18, x, yb + 0.92, zf + 0.06, white); P.add(new T.CircleGeometry(0.46, 14), i % 4 ? c.shirt : white, { at: [x, yb + 1.76, zf + 0.06] }); P.add(new T.CircleGeometry(0.3, 5), i % 4 ? white : q, { at: [x, yb + 1.76, zf + 0.08] }); } }
+    P.box(len, 0.14, 0.14, mx, yb + 3.2, zb + 0.24, "#f0e6d0"); for (const x of [x0, x1]) P.quad([x, 0, z0], [x, 0, zb], [x, yb + 3.6, zb], [x, 1.4, z0], "#7a5442");
     P.quad([x0 - 0.8, yb + 3.1, z0 + 1.0], [x1 + 0.8, yb + 3.1, z0 + 1.0], [x1 + 0.8, yb + 4.5, zb - 0.6], [x0 - 0.8, yb + 4.5, zb - 0.6], "#55616a"); P.quad([x0 - 0.8, yb + 4.45, zb - 0.6], [x1 + 0.8, yb + 4.45, zb - 0.6], [x1 + 0.8, yb + 3.05, z0 + 1.0], [x0 - 0.8, yb + 3.05, z0 + 1.0], "#8d6a4c");
     const teeth = 40; for (let i = 0; i < teeth; i++) { const a = x0 - 0.8 + ((len + 1.6) * i) / teeth, e = a + (len + 1.6) / teeth; P.quad([a, yb + 2.5, z0 + 1.05], [e, yb + 2.5, z0 + 1.05], [e, yb + 3.2, z0 + 1.05], [a, yb + 3.2, z0 + 1.05], i % 2 ? c.shirt : white); P.quad([a, yb + 2.5, z0 + 1.05], [(a + e) / 2, yb + 2.2, z0 + 1.05], [(a + e) / 2, yb + 2.2, z0 + 1.05], [e, yb + 2.5, z0 + 1.05], i % 2 ? c.shirt : white); }
     for (let i = 0; i <= 7; i++) { const x = x0 + (len * i) / 7; P.rod([x, 1.4, z0 + 0.1], [x, yb + 3.2, z0 + 0.6], 0.09, white, 6); flag(P, x, yb + 4.4, zb, 2.2, [c.shirt, gold, "#2f5fa8"][i % 3], 1.3); }
     for (let i = 0; i < 9; i++) P.add(new T.SphereGeometry(0.17, 8, 5), "#fff0c4", { at: [x0 + 1.6 + i * 3.1, yb + 2.55, z0 - 1.6] }, { lit: LIT.window });
-    const coats = ["#c8402e", "#2f5fa8", "#e8c04a", "#e9e4d6", "#3f8a52", "#7a4a8a", "#d9824a", "#2f3540", c.shirt, c.shirt, "#c9b896"], hairs = ["#2b1b10", "#5a3a22", "#8d6a3a", "#1a1a1c", "#b9b2a6", "#c43a2c", "#efe6d0"];
-    for (let i = 0; i < rows; i++) for (let k = 0; k < 34; k++) { if (r() < (low ? 0.66 : 0.12)) continue; sitter(P, x0 + 0.7 + ((len - 1.4) * (k + 0.25 + r() * 0.5)) / 34, 1.3 + i * up, z0 - 0.75 - i * back, coats[Math.floor(r() * coats.length)], hairs[Math.floor(r() * hairs.length)], r); }
+    // eight rows of them, each a painted strip (they sway a little with the flags); never walked up to
+    for (let i = 0; i < rows; i++) for (const q of [0, 1]) { const n = cell((i + q) % 2 ? "crowdA" : "crowdB"), w2 = (len - 0.7) / 2, u: [number, number, number, number] = (i >> 1) % 2 ? [n[2], n[1], n[0], n[3]] : n; S.panel(w2, w2 * 0.1, x0 + 0.35 + w2 * (q + 0.5) + ((i % 3) - 1) * 0.16, 1.3 + i * up + w2 * 0.05, z0 - 0.72 - i * back, ["#e6ddd8", "#ddd3ce", "#d3c8c4", "#c8bdba"][i >> 1], { cell: u }); }
     // the winning post: a big red and white hoop with the finish line's own colours; the tote board
     P.box(5.2, 2.6, 0.3, -52.2, 4.4, -23.4, "#20302a"); P.box(5.6, 0.22, 0.5, -52.2, 5.8, -23.4, gold); for (const s of [-1, 1]) P.box(0.2, 3.2, 0.2, -52.2 + s * 2, 1.6, -23.4, white); for (let i = 0; i < 5; i++) { P.panel(0.42, 0.36, -54.2, 5.3 - i * 0.45, -23.22, [c.shirt, gold, "#2f5fa8", "#3f9a4a", white][i]); P.panel(2.0, 0.16, -52.7, 5.3 - i * 0.45, -23.22, "#ffe9a8", { lit: LIT.window }); P.panel(0.5, 0.24, -50.6, 5.3 - i * 0.45, -23.22, "#ffb347", { lit: LIT.window }); }
     // hats off by the rail
@@ -198,18 +194,18 @@ export function recPlace(T: any, kit: any, level: number, L: RecLook, c: { shirt
 
   if (level >= 5) {
     // ── the balloon in the north-east corner of the field, outside the track: its cloth lit from inside, breathing with the burner ──
-    const bx = -52.6, bz = -17.6, cols = [c.shirt, mixHex(trim, "#fff3d8", 0.3), gold], hot = balloon(P, bx, 8.7, bz, 4.2, cols, 20, 13, L.fog.color, 0, true);
+    const bx = -52.6, bz = -17.6, cols = [c.shirt, mixHex(trim, "#fff3d8", 0.3), gold], hot = balloon(P, bx, 8.7, bz, 4.2, cols, 16, 10, L.fog.color, 0, true);
     P.box(0.5, 0.16, 0.5, bx, hot.top + 1.35, bz, "#c9ccd1"); for (const s of [-1, 1]) for (const q of [-1, 1]) P.rod([bx + s * 0.8, hot.top, bz + q * 0.8], [bx + s * 0.2, hot.top + 1.3, bz + q * 0.2], 0.025, "#c9ccd1", 4);
     P.add(new T.ConeGeometry(0.2, 1.5, 7), "#ffa23e", { at: [bx, hot.top + 2.1, bz] }, { lit: LIT.flame }); blob(bx, bz, 5.2, 5.2, 0.8);
     for (const [x, z] of [[-48.6, -13.9], [-56.6, -14.4], [-48.4, -20.2], [-57, -20.3]]) { P.rod([bx + Math.sign(x - bx) * 0.8, 1.1, bz + Math.sign(z - bz) * 0.8], [x, 0.05, z], 0.015, "#e2d6b8", 3); P.rod([x, 0, z], [x + 0.05, 0.3, z], 0.03, "#5b3a22", 4); }
     // sandbags, a wicker step, a painted board
     for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.4; P.add(new T.SphereGeometry(0.2, 7, 5), "#b89a68", { at: [bx + Math.cos(a) * 1.75, 0.12, bz + Math.sin(a) * 1.75], scale: [1.15, 0.65, 0.9] }, { shade: [0.6, 1] }); } P.box(0.8, 0.28, 0.45, bx + 0.2, 0.14, bz + 1.45, "#7a5230");
     // more of them, up already
-    for (const [x, y, z, R, k, a] of [[-79, 20, -78, 4.6, 0.12, 0], [-40, 26, -92, 4.8, 0.2, 1], [-62, 32, -118, 5.0, 0.32, 2], [-96, 24, -66, 4.4, 0.18, 3], [-24, 24, -112, 4.8, 0.34, 4]]) balloon(b.town.paint, x, y, z, R, [["#e0512f", "#ffe0a0", "#2f6fa8"], ["#2f8f8a", "#fff0c8", "#e2a02c"], ["#c23a6a", "#ffd9a0", "#5a3a8a"], [c.shirt, "#ffe9b8", "#2f3a6a"], ["#7a4ab0", "#ffd070", "#e0512f"]][a], 12, 8, L.fog.color, k);
+    for (const [x, y, z, R, k, a] of [[-79, 20, -78, 4.6, 0.12, 0], [-40, 26, -92, 4.8, 0.2, 1], [-62, 32, -118, 5.0, 0.32, 2], [-96, 24, -66, 4.4, 0.18, 3], [-24, 24, -112, 4.8, 0.34, 4]]) balloon(b.hills, x, y, z, R, [["#e0512f", "#ffe0a0", "#2f6fa8"], ["#2f8f8a", "#fff0c8", "#e2a02c"], ["#c23a6a", "#ffd9a0", "#5a3a8a"], [c.shirt, "#ffe9b8", "#2f3a6a"], ["#7a4ab0", "#ffd070", "#e0512f"]][a], 10, 6, L.fog.color, k);
     // bulbs on wires: from the field gate along both sides to the balloon
-    const line = (pts: [number, number][]) => { pts.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.1, z], 0.05, "#4a3424", 6); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [ex, ez] = pts[i + 1], n = Math.round(Math.hypot(ex - ax, ez - az) / 0.62), at = (k: number): P3 => [ax + (ex - ax) * k, 3.02 - 1.9 * k * (1 - k), az + (ez - az) * k]; for (let q = 0; q < 8; q++) P.rod(at(q / 8), at((q + 1) / 8), 0.009, "#2a221c", 3); for (let q = 1; q < n; q++) { const p = at(q / n); P.add(new T.IcosahedronGeometry(0.062, 1), q % 4 === 0 ? "#ff9a5a" : "#ffe2a0", { at: [p[0], p[1] - 0.07, p[2]] }, { lit: LIT.bulb }); } } };
+    const line = (pts: [number, number][]) => { pts.forEach(([x, z]) => { P.rod([x, 0, z], [x, 3.1, z], 0.05, "#4a3424", 6); blob(x, z, 0.5, 0.5, 0.7); }); for (let i = 0; i + 1 < pts.length; i++) { const [ax, az] = pts[i], [ex, ez] = pts[i + 1], n = Math.round(Math.hypot(ex - ax, ez - az) / 0.62), at = (k: number): P3 => [ax + (ex - ax) * k, 3.02 - 1.9 * k * (1 - k), az + (ez - az) * k]; for (let q = 0; q < 5; q++) P.rod(at(q / 5), at((q + 1) / 5), 0.009, "#2a221c", 3); for (let q = 1; q < n; q++) { const p = at(q / n); P.add(new T.OctahedronGeometry(0.075, 0), q % 4 === 0 ? "#ff9a5a" : "#ffe2a0", { at: [p[0], p[1] - 0.07, p[2]] }, { lit: LIT.bulb }); } } };
     for (const l of BULBS5) line(l);
-    for (const [x, z] of LANTERNS5) { P.box(0.17, 0.3, 0.17, x, 0.17, z, "#f07a1e", { lit: LIT.bulb }); for (const q of [-1, 1]) for (const w of [-1, 1]) P.box(0.025, 0.32, 0.025, x + q * 0.1, 0.18, z + w * 0.1, "#2b2724"); P.box(0.02, 0.1, 0.12, x, 0.42, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
+    for (const [x, z] of LANTERNS5) { P.box(0.17, 0.3, 0.17, x, 0.17, z, "#f07a1e", { lit: LIT.bulb }); for (const q of [-1, 1]) for (const w of [-1, 1]) P.rod([x + q * 0.1, 0.02, z + w * 0.1], [x + q * 0.1, 0.34, z + w * 0.1], 0.018, "#2b2724", 3); P.box(0.02, 0.1, 0.12, x, 0.42, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.34, z, "#2b2724"); P.box(0.25, 0.04, 0.25, x, 0.02, z, "#2b2724"); }
     const gl = new Glows(T, 12); for (const [x, z] of LANTERNS5) gl.add([x, 0.22, z], 1.7, "#ff8a2c", 1.1); const fl = gl.add([bx, hot.top + 2.1, bz], 3.2, "#ff9a3a", 0.7); gl.flush(); movers.push(gl.mesh); own.push(gl);
     // the ones going up next, and the one on the ropes
     const q = put(new Limbs(T, kit, passer(T, { hair: "#3a2418" }), low ? 3 : 6, [gold, "#2f7fc4", "#e2574a", "#e9e4d6", "#3f9a5a", "#b05a9a"], { lean: 0 })), qp = [[-51.1, -15.2, 3.3], [-50.4, -14.6, 3.6], [-54.4, -15.4, 2.7], [-49.9, -15.6, 4.2], [-55.2, -14.7, 2.4], [-54.7, -14.5, 2.5]];
