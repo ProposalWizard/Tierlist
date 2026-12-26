@@ -135,7 +135,7 @@ const MIRROR_FRAG = `
     if (k < 0.01) discard;
     outgoingLight = mix(diffuseColor.rgb, outgoingLight, 0.12); outgoingLight = mix(vec3(dot(outgoingLight, vec3(0.3, 0.6, 0.1))), outgoingLight, 0.8) * 0.4; if (k < 0.02) discard;
     // solid inside, his colour already half water: what is behind him never shows through him, whichever was drawn first
-    float solid = pud * smoothstep(0.15, 0.6, edge); outgoingLight = mix(outgoingLight, ruPool, solid * 0.2 * (1.0 - fr)); diffuseColor.a = mix(k, 1.0, solid);
+    float solid = pud * smoothstep(0.15, 0.6, edge); outgoingLight = mix(outgoingLight * (1.0 + 0.3 * solid), ruPool, solid * 0.05); diffuseColor.a = mix(k, 1.0, solid);
   }
   gl_FragColor = vec4(outgoingLight, diffuseColor.a);`;
 
