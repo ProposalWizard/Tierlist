@@ -97,11 +97,10 @@ export function womanRoleFor(lifeRole: string): WomanRole {
   return (lifeRole in WOMAN_ROLES ? lifeRole : lifeRole === "groundsman" || lifeRole === "kitman" || lifeRole === "coach" ? "physio" : "fan") as WomanRole;
 }
 
-/** Her body from her age: a girl to 15, the fuller older body for a third of them from 44 (the rest fill
- *  out little by little, age.ts: the same woman at 45 and 65 was two people), else the woman's. */
-export function womanBodyFor(id: string, age: number): WomanBody {
-  if (age < 16) return "w3";
-  if (age >= 44) return hashId(`${id}#wbody`) % 3 === 0 ? "w2" : "w1";
+/** Her body from her age: a girl to 12, else the woman's (she fills out little by little, age.ts). Not the fuller body w2 any
+ *  more (26 Dec 2026): the face painted on it is a child's, under grey hair. */
+export function womanBodyFor(_id: string, age: number): WomanBody {
+  if (age < 13) return "w3";   // (a child's face: never on a woman, whatever her hair)
   return "w1";
 }
 

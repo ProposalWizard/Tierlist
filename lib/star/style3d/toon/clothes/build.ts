@@ -7,6 +7,7 @@
  * pieces on the neck loop. All garments are merged into ONE geometry (aGarment = which slot), so a dressed
  * person is 4 draws: body, body ink, cloth, cloth ink. Pure geometry, no textures; outfits.ts says what to cut.
  */
+import { inkWithout, layUnder, outerOf, tuck, type OuterCloth } from "./layers";
 import type * as THREE from "three";
 
 type Three = typeof import("three");
@@ -38,6 +39,8 @@ export interface GarmentSpec {
   collar?: { kind?: CollarKind; h: number; out: number; fold?: number; color?: string; /** a shirt under a coat: its fold lies flat at the back, inside the coat's own neck */ tuck?: boolean };
   /** legs as a smooth tube: fills the hollow under any bump the body has (the old shorts modelled into its thighs) */
   tube?: boolean;
+  /** a top that hangs over what is under it (a hoodie, a jacket, a coat); not set: tucked in, the waistband lies over it (layers.ts) */
+  over?: boolean;
   /** a tie down the front of this garment (drawn in the material's second trim colour) */
   tie?: { top: number; bottom: number; w: number; under?: number };
   /**
@@ -307,6 +310,16 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     stats[`${gm.name}Tris`] = geo.index!.count / 3;
     geos.push(geo);
   }
+  // which lies over which (layers.ts): the inner one is laid inside the outer and moves with it; the skin inside every open edge too
+  const lower = (q: GarmentSpec) => q.name === "trousers" || q.name === "shorts", upper = (q: GarmentSpec) => !lower(q) && q.name !== "socks" && q.name !== "shoes" && q.name !== "sleeves";
+  const covers = geos.map((q) => new Uint8Array(q.getAttribute("position").count)), outs = garments.map((_, k) => { let O: OuterCloth | undefined; return () => (O ??= outerOf(geos[k])); });
+  const lay = (under: number, over: number) => { tuck(geos[under], geos[over], outs[over](), covers[under]); };
+  const coatAt = garments.findIndex((q) => q.name === "coat");
+  if (coatAt > 0) lay(garments.findIndex((q) => q.name === "shirt"), coatAt);
+  garments.forEach((up, i) => { if (upper(up)) garments.forEach((lo, j) => { if (lower(lo)) { if (up.over) lay(j, i); else if (coatAt < 0) lay(i, j); } }); });
+  { const so = garments.findIndex((q) => q.name === "socks"), sh = garments.findIndex((q) => q.name === "shorts"); if (so >= 0 && sh >= 0) lay(so, sh); }
+  geos.forEach((q, k) => { if (garments[k].name !== "socks" && garments[k].name !== "shoes") layUnder(trimmedBody, q, outs[k](), 0.003, 0, undefined, undefined, 0.015); });
+  const covered = new Uint8Array(covers.reduce((s, q) => s + q.length, 0)); { let at = 0; for (const q of covers) { covered.set(q, at); at += q.length; } }
   const cloth = mergeGarments(T, geos);
   // the ink line skips the collar pieces, the tie and the hem lips: thin strips drew black flecks along every edge
   const ink = cloth.clone();
@@ -314,7 +327,7 @@ export function buildClothes(T: Three, body: THREE.SkinnedMesh, rig: Rig, garmen
     const GI = cloth.getAttribute("aGarment"), under = garments.some((q) => q.name === "coat") ? garments.findIndex((q) => q.name === "shirt") : -1;     // (nor the shirt under a coat: black slits down its front)
     const thin = (v: number) => (GI && GI.getX(v) === under) || B.getX(v) > 0.45 || B.getW(v) > 0.25 || Lp.getX(v) > 0.75;
     for (let t = 0; t < I.length; t += 3) if (!thin(I[t]) && !thin(I[t + 1]) && !thin(I[t + 2])) keep.push(I[t], I[t + 1], I[t + 2]);
-    ink.setIndex(keep); }
+    ink.setIndex(inkWithout(keep, covered)); }
   stats.clothTris = cloth.index!.count / 3;
   return { cloth, ink, body: trimmedBody, stats };
 }

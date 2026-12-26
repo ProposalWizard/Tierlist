@@ -11,6 +11,7 @@
  *
  * Built once per body file and piece (cached), coloured per person.
  */
+import { wearUnder } from "../style3d/toon/clothes/layers";
 import type * as THREE from "three";
 import type { Person3D } from "../people3d";
 import { people3dOutline } from "../people3d";
@@ -30,6 +31,8 @@ const WHOLE = new WeakMap<Person3D, THREE.BufferGeometry>();
 export function keepWholeBody(p: Person3D) { if (!WHOLE.has(p)) WHOLE.set(p, p.body.geometry); }
 
 const CACHE = new Map<string, Built>();
+/** Her own clothes as they lie under a tabard (style3d/toon/clothes/layers.ts), by the clothes they were. */
+const UNDER = new WeakMap<THREE.BufferGeometry, ReturnType<typeof wearUnder>>();
 
 function specs(p: Person3D, kind: "tabard" | "scarf"): GarmentSpec[] {
   const j = (n: string) => (p.meta.joints[n] ?? [0, 0, 0]) as V3;
@@ -72,6 +75,10 @@ function piece(T: Three, p: Person3D, kind: "tabard" | "scarf", slot: ClothSlot)
     const src = { geometry: whole, skeleton: p.body.skeleton } as unknown as THREE.SkinnedMesh;
     built = buildClothes(T, src, rigOf(T, p.body, p.meta.joints as Record<string, V3>), specs(p, kind));
     CACHE.set(key, built);
+  }
+  if (kind === "tabard") {
+    const own = (n: string) => p.body.parent!.children.find((o) => o.name === n) as THREE.SkinnedMesh | undefined, cloth = own("Cloth"), line = own("ClothInk");
+    if (cloth && line) { let u = UNDER.get(cloth.geometry); if (!u) UNDER.set(cloth.geometry, (u = wearUnder(T, cloth.geometry, line.geometry, built.cloth))); cloth.geometry = u.cloth; line.geometry = u.ink; }
   }
   const mat = clothMaterial(T, [slot], []);
   const m = new T.SkinnedMesh(built.cloth, mat);

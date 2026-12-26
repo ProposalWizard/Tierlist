@@ -16,6 +16,7 @@ import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import type { ToonFaceLandmarks } from "./faceLandmarks";
 import { BEARD_FIT } from "./beardFit";
+import { layLocks, LOCKS_FROM, putLocks, roomForLocks } from "./hairLocks";
 
 type Three = typeof THREE;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -27,7 +28,7 @@ export const hairLength = (weeks: number) => HAIR_WEEK * Math.min(HAIR_FULL_WEEK
 
 export interface HairGrown { weeks: number; coily: number }
 type Grown = Person3D & { hairOn?: HairGrown | null };
-interface Kept { n: number; pos: Float32Array; nor: Float32Array; weeks: number }
+interface Kept { n: number; pos: Float32Array; nor: Float32Array; weeks: number; /** The first of the points kept for loose locks (hairLocks.ts); unset: no room for them. */ locks?: number }
 
 /** Lumps: a cheap smooth noise round the head, 0..1. */
 const lump = (a: number, y: number) => 0.5 + 0.25 * Math.sin(a * 9 + y * 60) + 0.15 * Math.sin(a * 17 - y * 110 + 1.7) + 0.1 * Math.sin(a * 31 + y * 190 + 0.6);
@@ -40,14 +41,15 @@ function move(out: number[], x: number, y: number, z: number, nx: number, ny: nu
   const long = smooth(0.014, 0.034, L), lock = Math.pow(Math.abs(Math.sin(a * 6.5 + 0.9 * Math.sin(a * 2.6 + 1) + y * 14)), 0.8), ear = Math.exp(-(((Math.abs(a) - 1.45) / 0.45) ** 2)) * side * long;
   // (coily hair grows in clumps, a rough outline all round)
   const clump = Math.sin(x * 210 + y * 95) * Math.sin(y * 230 - z * 120 + 1.3) * Math.sin(z * 205 + x * 90 + 0.7);
-  const push = L * (coily * (0.96 + 0.12 * k + 0.62 * clump * smooth(0.006, 0.02, L)) + (1 - coily) * (0.42 + 0.42 * k) * (1 - 0.25 * side + 0.5 * ear));
+  const push = L * (coily * (0.96 + 0.12 * k + 0.62 * clump * smooth(0.006, 0.02, L)) + (1 - coily) * (0.42 + 0.42 * k) * (1 - 0.25 * side + 0.35 * ear) * (1 - 0.34 * long));   // (long hair is heavy: it lies down, it does not stand off like a hat)
   const down = L * (1 - coily) * side * ((0.75 + 0.75 * k) * (1 - long) + long * (0.55 + 1.75 * lock));
   out[0] = x + nx * push * h; out[1] = y + (ny * push - down) * h; out[2] = z + nz * push * h;
   // (at the nape it lies on the neck: a little longer, never a flap standing off it)
   const nape = 1 - smooth(floor - 0.075, floor - 0.02, y);
   if (nape > 0 && z < headZ) { out[0] = x + (out[0] - x) * (1 - 0.6 * nape); out[1] = y + (out[1] - y) * (1 - 0.45 * nape); out[2] = z + (out[2] - z) * (1 - 0.7 * nape); }
   // a fringe never comes down over the eyes
-  if (z > headZ + 0.05 && y > floor) out[1] = Math.max(out[1], floor);
+  // (and where it is held there its ends are not in one line: each lock stops at its own height)
+  if (z > headZ + 0.05 && y > floor) out[1] = Math.max(out[1], floor + long * (1 - coily) * (0.004 + 0.02 * lump(a * 1.7 + 0.4, 0)));
 }
 
 const HAIR_AT = new Map<string, Float32Array>();
@@ -105,6 +107,8 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
     if (!rest) geo.setAttribute("aRest", new T.BufferAttribute(f.slice(), 3));
     geo.setAttribute("position", new T.BufferAttribute(f, 3)); geo.setAttribute("normal", new T.BufferAttribute(fn, 3));
     keep = { n, pos, nor, weeks: 0 };
+    // (loose locks: on hair long enough for them, and on yours, which the barber changes while you watch; coily hair has none)
+    if (coily < 0.5 && !beard && (p.you || L > LOCKS_FROM[0]) && /^[hm]\d/.test(p.toonHead ?? "")) { keep.locks = all; roomForLocks(T, geo); }
   }
   // points that share a place move as one
   const at = new Int32Array(n).fill(-1), key = new Map<string, number>(), id: number[] = [], w: number[] = [], N: number[] = [];
@@ -149,6 +153,10 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
     let nx = keep.nor[i * 3] * (1 - k) + (F[v * 3] / l) * k, ny = keep.nor[i * 3 + 1] * (1 - k) + (F[v * 3 + 1] / l) * k, nz = keep.nor[i * 3 + 2] * (1 - k) + (F[v * 3 + 2] / l) * k;
     const q = Math.hypot(nx, ny, nz) || 1; nx /= q; ny /= q; nz /= q;
     nor.setXYZ(i, nx, ny, nz);
+  }
+  if (keep.locks !== undefined) {
+    const lay = layLocks({ P, tris, w, headZ, browY: lm.browY, mouthY: lm.mouth[1], collarY: p.meta.kit.collarY ?? lm.chinY - 0.06 }, coily < 0.5 ? L : 0);
+    putLocks(geo, keep.locks, lay, id, [0, lm.browY + 0.03, headZ]);
   }
   pos.needsUpdate = true; nor.needsUpdate = true;
   geo.userData = { ...geo0.userData, hairKept: { ...keep, weeks } satisfies Kept };
