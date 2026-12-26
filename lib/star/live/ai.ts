@@ -31,7 +31,7 @@ export function makePlan(S: State, path: PathPt[]) {
     // who goes to the ball
     let a = -1, b = -1, ta = 99, tb = 99;
     for (const m of S.men) {
-      if (m.off || m.team !== t || m.keeper || (m.you && S.human)) continue;
+      if (m.off || m.team !== t || m.keeper || (m.you && S.human) || m.id === S.pal?.you) continue;
       let need = 99;
       if (own) need = reachTime(m, own.x + own.vx * 0.3, own.y + own.vy * 0.3) + (own.team !== t && U(t, m.y) > U(t, own.y) + 1 ? 0.7 : 0);
       else {
@@ -60,7 +60,7 @@ export function meet(S: State, m: Man, path: PathPt[], maxZ = 1.9): PathPt {
 function mark(S: State, t: Side) {
   const o = other(t), p = S.plan[t]; p.marks = [];
   const threats = S.men.filter((m) => !m.off && m.team === o && !m.keeper && m.id !== S.owner && U(t, m.y) < 58).sort((a, b) => U(t, a.y) - U(t, b.y)).slice(0, 7);
-  const free = S.men.filter((m) => !m.off && m.team === t && !m.keeper && m.id !== p.chase && !(m.you && S.human) && !isFwd(m.role));
+  const free = S.men.filter((m) => !m.off && m.team === t && !m.keeper && m.id !== p.chase && !(m.you && S.human) && m.id !== S.pal?.you && !isFwd(m.role));
   for (const f of free) f.mark = -1;
   for (const a of threats) {
     let best: Man | null = null, bs = 14;

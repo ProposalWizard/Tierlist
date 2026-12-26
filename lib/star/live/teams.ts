@@ -47,6 +47,13 @@ export const ROAD: Rival[] = [
   { id: "crown", name: "The Crown", short: "CRO", level: 1.8, way: { shadow: true, press: -0.2, line: 9, room: 1.45 }, line: "The champions. They pour forward and leave space behind.", kit: { shirt: "#c62828", trim: "#f4c542", shorts: "#ffffff", socks: "#c62828" }, lean: {}, tod: "night", rain: 0 },
 ];
 
+/** Two people, two sides just as good as each other: the same eleven ability for ability, with other names. Nothing you have earned counts. */
+export interface Who { name: string; style: StyleId }
+export function duelFor(o: { seed: number; a: Who; b: Who; minutes: number }): MatchIn {
+  const base = makeTeam(o.seed * 7 + 1, 77), names = makeTeam(o.seed * 13 + 5, 77), side = (w: Who, t: TeamIn): TeamIn => { const st = STYLES[w.style], i = ROLES.indexOf(st.role); return { players: base.players.map((p, j) => (j === i ? { name: w.name, num: p.num, sk: { ...st.sk }, tall: st.tall, build: st.build } : { ...p, sk: { ...p.sk }, name: t.players[j].name })) }; };
+  return { seed: o.seed, teams: [side(o.a, base), side(o.b, names)], you: STYLES[o.a.style].role, pal: STYLES[o.b.style].role, help: 0.5, level: 1, wear: 0.3, knock: true, playSeconds: o.minutes * 84 };
+}
+
 export function matchFor(o: { seed: number; style: StyleId; name: string; level?: number; rain?: number; wear?: number; playSeconds?: number; rival?: Rival; help?: number; sk?: Skills; perks?: string[]; nemesis?: string; mates?: Partial<Skills>; knock?: boolean; bench?: [number, number] }): MatchIn {
   const edge = o.rival ? clamp((o.rival.level - 0.8) / 1, 0, 1) : undefined; // your own side grows with you up the road
   const st = STYLES[o.style], a = makeTeam(o.seed * 7 + 1, 74 + (edge ?? 0) * 5.5), b = makeTeam(o.seed * 13 + 5, 74 + ((o.level ?? 1) - 1) * 28);

@@ -70,7 +70,7 @@ export function leagueFoe(n: number, cups: number): Rival {
 // ─────────── what one match gives you ───────────
 export interface Gain { lines: [string, number][]; xp: number; from: number; to: number }
 export function earn(S: State, goalsDone: number, xp: number, beatHim = false): Gain {
-  const m = S.me, r = Math.sign(S.score[0] - S.score[1]), l: [string, number][] = [[r > 0 ? "You won" : r === 0 ? "A draw" : "Full match played", r > 0 ? 110 : r === 0 ? 70 : 50]];
+  const m = S.me, r = S.pens !== undefined ? (S.pens === 0 ? 1 : -1) : Math.sign(S.score[0] - S.score[1]), l: [string, number][] = [[r > 0 ? "You won" : r === 0 ? "A draw" : "Full match played", r > 0 ? 110 : r === 0 ? 70 : 50]];
   if (m.goals) l.push([m.goals === 1 ? "1 goal" : `${m.goals} goals`, Math.min(5, m.goals) * 18]); if (m.assists) l.push([m.assists === 1 ? "1 assist" : `${m.assists} assists`, Math.min(4, m.assists) * 22]);
   const work = Math.min(40, m.beaten * 2 + m.tackles * 3 + m.passOk); if (work) l.push(["Good play", work]); if (goalsDone) l.push([goalsDone === 1 ? "1 target hit" : `${goalsDone} targets hit`, goalsDone * 20]); if (beatHim) l.push([`Got the better of ${NEMESIS}`, 50]);
   const sum = l.reduce((a, b) => a + b[1], 0); return { lines: l, xp: sum, from: xp, to: xp + sum };

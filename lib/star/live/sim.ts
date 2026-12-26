@@ -11,11 +11,12 @@ import {
 import { lookAhead, newBall, moveBall, type BallHit, type PathPt } from "./ball";
 import { clear, dribbleTouch, firstTouch, ground, laneMargin, markOffside, nearest, pass, passTime, pickKind, pressure, shoot } from "./kicks";
 import { goesUp, hold, keeperStep, newGk } from "./keeper";
+import { flip, having, played } from "./two";
 import { aiShoot, duel, makePlan, meet, passOption, shape, shotValue, think, trick } from "./ai";
 
 export interface PlayerIn { name: string; num: number; sk: Skills; tall?: number; build?: number }
 export interface TeamIn { players: PlayerIn[] /* eleven, in ROLES order */ }
-export interface MatchIn { seed: number; teams: [TeamIn, TeamIn]; /** Which of your eleven is you. */ you: Role; rain?: number; wear?: number; level?: number; /** How much the game helps you, 0..1. */ help?: number; /** Seconds of play that make a match (about 1000). */ playSeconds?: number; way?: Way; edge?: number; perks?: string[]; /** Your rival's name, when he is playing. */ nemesis?: string; /** A cup tie. */ knock?: boolean; /** You come on at 60 minutes, with the score like this. */ bench?: [number, number] }
+export interface MatchIn { seed: number; teams: [TeamIn, TeamIn]; /** Which of your eleven is you. */ you: Role; rain?: number; wear?: number; level?: number; /** How much the game helps you, 0..1. */ help?: number; /** Seconds of play that make a match (about 1000). */ playSeconds?: number; way?: Way; edge?: number; perks?: string[]; /** Your rival's name, when he is playing. */ nemesis?: string; /** A cup tie. */ knock?: boolean; /** You come on at 60 minutes, with the score like this. */ bench?: [number, number]; /** Somebody is playing one of the other eleven too. */ pal?: Role }
 
 const zero = (): TeamStats => ({ shots: 0, on: 0, goals: 0, passes: 0, passOk: 0, corners: 0, fouls: 0, poss: 0, xg: 0, saves: 0, tackles: 0, offsides: 0 });
 const plan = () => ({ chase: -1, chase2: -1, cover: -1, line: 52, press: 0, marks: [] as number[], hasBall: false });
@@ -44,6 +45,10 @@ export function newMatch(o: MatchIn): State {
     ev: [], stats: [zero(), zero()], me: { goals: 0, assists: 0, shots: 0, on: 0, passes: 0, passOk: 0, beaten: 0, lost: 0, tackles: 0, xg: 0, keyPasses: 0, duelsWon: 0, duelsLost: 0, touches: 0, dist: 0, top: 0 },
     plan: [plan(), plan()], planT: 0, scorer: -1, assist: -1, lastPasser: -1, practice: false, level: o.level ?? 1, help: o.help ?? 0.6, lunge: null, lungeOk: 0, slide: null, lastMinute: false, quiet: 0, way: o.way, edge: o.edge, perks: o.perks, knock: o.knock,
   };
+  if (o.pal) {
+    const p = men.find((m) => m.team === 1 && m.role === o.pal)!, his = men.filter((m) => m.team === 0 && (o.pal === "LW" ? m.role === "RB" : o.pal === "RW" ? m.role === "LB" : m.role === "LCB" || m.role === "RCB")).sort((a, b) => b.sk.def - a.sk.def)[0];
+    S.first = 0; S.human = true; S.pal = { you: p.id, human: true, ctl: { mx: 0, my: 0, sprint: false, shield: false }, queued: null, call: null, dummy: 0, lunge: null, lungeOk: 0, slide: null, seen: 0, still: 0, straight: 0, wayA: undefined, habits: { ...S.habits }, me: { ...S.me }, rival: his.id, rivalDuels: [0, 0], help: S.help };
+  }
   if (o.bench) { S.half = 2; S.clock = 3600; S.score = [...o.bench]; for (const m of men) if (!m.you) m.energy = 0.82; }
   restart(S, "kickoff", 0, CX, L / 2, true);
   return S;
@@ -59,30 +64,38 @@ export function pathOf(S: State): PathPt[] {
   const p = lookAhead(S.ball, ground(S), 3, S.t); paths.set(S, { t: S.t, p }); return p;
 }
 export const repath = (S: State) => { paths.delete(S); };
+/** Turn the match round (two.ts), and what we know about the ball's way with it. */
+export function turn(S: State) { flip(S); const c = paths.get(S); if (c) paths.set(S, { t: c.t, p: c.p.map((q) => ({ ...q, x: W - q.x, y: L - q.y })) }); }
+/** Do this as your friend. */
+export function asPal<T>(S: State, f: () => T): T { turn(S); const v = f(); turn(S); return v; }
+const meOf = (S: State, m: Man) => (m.you ? S.me : S.pal?.you === m.id ? S.pal.me : null);
 
 export function step(S: State, dt = STEP) {
   S.t += dt; S.phaseT += dt;
   if (S.phase === "end") return;
-  const b = S.ball, seq = S.shotSeq, passT = S.pass?.t;
   if (S.phase === "play" || S.phase === "dead") tick(S, dt);
-  if (S.phase === "goal" && S.golden && S.phaseT > 6.5) { S.phase = "end"; S.phaseT = 0; S.over = true; emit(S, "full"); return; }
-  if (S.phase === "goal" && S.phaseT > 6.5) restart(S, "kickoff", S.kickTeam, CX, L / 2);
-  if (S.phase === "break" && S.phaseT > 2.5) { S.half = 2; S.clock = 2700; S.added = 0; for (const m of S.men) m.energy = Math.min(1, m.energy + 0.12); restart(S, "kickoff", 1, CX, L / 2, true); }
+  if (S.phase === "goal" && S.golden && S.phaseT > (S.pal ? 8 : 6.5)) { S.phase = "end"; S.phaseT = 0; S.over = true; emit(S, "full"); return; }
+  if (S.phase === "goal" && S.phaseT > (S.pal ? 8 : 6.5)) restart(S, "kickoff", S.kickTeam, CX, L / 2);
+  if (S.phase === "break" && S.phaseT > 2.5) { S.half = 2; S.clock = 2700; S.added = 0; for (const m of S.men) m.energy = Math.min(1, m.energy + 0.12); restart(S, "kickoff", other(S.first ?? 0), CX, L / 2, true); }
+  // two of you: it is always worked out from the side of whoever has the ball, so it is the same for both
+  const round = !!S.pal && having(S) === 1; if (round) turn(S); live(S, dt); if (round) turn(S);
+}
+
+/** One step of people and ball. */
+function live(S: State, dt: number) {
+  const b = S.ball, seq = S.shotSeq, passT = S.pass?.t;
   if (S.t - S.planT > 0.1) { S.planT = S.t; makePlan(S, pathOf(S)); }
   if (S.phase === "dead") dead(S, dt);
 
   // people
-  const path = pathOf(S), you = S.men[S.you];
+  const path = pathOf(S);
   for (const m of S.men) {
     if (m.off) continue;
     m.actT += dt; m.cool = Math.max(0, m.cool - dt); m.stun = Math.max(0, m.stun - dt); m.burst = Math.max(0, m.burst - dt); m.runCool = Math.max(0, m.runCool - dt);
     if (m.keeper && (S.phase === "play" || S.restart?.kind === "penalty") && !(S.restart && S.restart.taker === m.id)) { keeperStep(S, m, dt); tire(S, m, dt); continue; }
-    if (m.you && S.human && (S.phase !== "goal" || S.kickTeam === 1)) {
-      if (S.phase === "play" || S.restart?.taker !== m.id || !S.restart.ready) {
-        // hands off the controls and nothing coming your way: he finds himself a good place
-        const idle = (S.ctl.idle ?? 0) > 1.1 && !S.practice && S.phase === "play" && S.owner !== m.id && !S.ctl.press && !S.slide && !(S.owner < 0 && (S.pass?.to === m.id || hyp(b.x - m.x, b.y - m.y) < 6));
-        if (idle) { m.think -= dt; if (m.think <= 0) { m.think = 0.2; think(S, m, path); } move(S, m, dt); } else { m.run = null; steer(S, m, S.ctl, dt); } tire(S, m, dt); continue; }
-    } else if (S.phase === "play") { m.think -= dt; if (m.think <= 0) { const near = hyp(m.x - b.x, m.y - b.y); m.think = (near < 14 ? 0.1 : near < 30 ? 0.2 : 0.34) + rand(S) * 0.05; think(S, m, path); } }
+    const his = m.you && S.human ? thumbs(S, m, dt) : S.pal?.you === m.id ? asPal(S, () => thumbs(S, m, dt)) : "no";
+    if (his === "ran") continue;
+    if (his === "wait") { /* over the ball, waiting for you */ } else if (S.phase === "play") { m.think -= dt; if (m.think <= 0) { const near = hyp(m.x - b.x, m.y - b.y); m.think = (near < 14 ? 0.1 : near < 30 ? 0.2 : 0.34) + rand(S) * 0.05; think(S, m, path); } }
     else if (S.phase === "goal") party(S, m);
     move(S, m, dt); tire(S, m, dt);
   }
@@ -101,6 +114,18 @@ export function step(S: State, dt = STEP) {
   }
   if (S.shotSeq !== seq || S.pass?.t !== passT) repath(S);
   if (S.phase === "play") laws(S);
+  mind(S, dt); if (S.pal) asPal(S, () => mind(S, dt));
+}
+
+/** Your man for one step: run by your thumbs, waiting over a dead ball, or (after a goal against you) like the rest. */
+function thumbs(S: State, m: Man, dt: number): "ran" | "wait" | "no" {
+  const b = S.ball; if (S.phase === "goal" && S.kickTeam !== 1) return "no"; if (S.phase !== "play" && S.restart?.taker === m.id && S.restart.ready) return "wait";
+  // hands off the controls and nothing coming your way: he finds himself a good place
+  const idle = (S.ctl.idle ?? 0) > 1.1 && !S.practice && S.phase === "play" && S.owner !== m.id && !S.ctl.press && !S.slide && !(S.owner < 0 && (S.pass?.to === m.id || hyp(b.x - m.x, b.y - m.y) < 6));
+  if (idle) { m.think -= dt; if (m.think <= 0) { m.think = 0.2; think(S, m, pathOf(S)); } move(S, m, dt); } else { m.run = null; steer(S, m, S.ctl, dt); } tire(S, m, dt); return "ran";
+}
+/** Everything that is counted for you alone. */
+function mind(S: State, dt: number) {
   if (S.queued && S.t - S.queued.at > 1.5) S.queued = null;
   if ((S.still ?? 0) > 1.4) S.lungeOk = Math.min(S.lungeOk, S.t + 0.5); // stand about and they come again, and again
   { // flat out in a straight line with it: they see it coming, and stop holding off
@@ -111,7 +136,6 @@ export function step(S: State, dt = STEP) {
   if (S.slide) sliding(S);
   if (S.adv && S.t > S.adv.until) answerFoul(S, false);
   if (S.call && S.t > S.call.until) S.call = null; if (S.owner === S.you || S.phase !== "play") S.seen = S.t; S.still = S.owner === S.you && S.phase === "play" && speedOf(S.men[S.you]) < 1.6 ? (S.still ?? 0) + dt : Math.max(0, (S.still ?? 0) - dt * 3);
-  void you;
 }
 
 function tick(S: State, dt: number) {
@@ -128,7 +152,7 @@ function tick(S: State, dt: number) {
       S.lunge = null; S.slide = null; if (S.half === 1) { S.phase = "break"; S.phaseT = 0; S.restart = null; S.owner = -1; emit(S, "half"); }
       else if (S.knock && !S.golden && S.score[0] === S.score[1]) { S.golden = true; S.clock = 5400; S.added = 0; S.lastMinute = false; for (const m of S.men) m.energy = Math.min(1, m.energy + 0.15); emit(S, "info", { s: "golden" }); restart(S, "kickoff", rand(S) < 0.5 ? 0 : 1, CX, L / 2, true); }
       else {
-        if (S.golden) S.pens = rand(S) < 0.42 + S.help * 0.16 ? 0 : 1;
+        if (S.golden) S.pens = rand(S) < (S.pal ? 0.5 : 0.42 + S.help * 0.16) ? 0 : 1;
         S.phase = "end"; S.phaseT = 0; S.over = true; emit(S, "full"); }
     }
   }
@@ -282,10 +306,11 @@ function loose(S: State) {
     if (m.off || m.keeper || m.cool > 0 || m.stun > 0) continue;
     if (Math.abs(m.x - b.x) > 1.6 || Math.abs(m.y - b.y) > 1.6) continue;
     if (m.id === S.you && S.human && S.t < S.dummy) continue;
+    if (S.pal?.you === m.id && S.t < S.pal.dummy) continue;
     // it's for you, and you're nearly there: your own men leave it
     if (S.human && S.pass?.to === S.you && m.team === S.men[S.you].team && !m.you && S.t > S.dummy && hyp(S.men[S.you].x - b.x, S.men[S.you].y - b.y) < 25 && age < S.pass.eta + 0.6) continue;
     const d = hyp(m.x - b.x, m.y - b.y), hurry = S.shot && sp > 13 && S.men[S.shot.by].team !== m.team;
-    const toYou = S.human && !!S.pass && m.team !== S.men[S.you].team && (S.pass.to === S.you || S.pass.from === S.you), reach = b.z > 1.35 ? (S.human && S.pass?.from === S.you && S.pass.to === m.id ? 1.15 : toYou ? 0.8 - S.help * 0.3 : 0.85) : b.z > 0.7 ? (S.human && S.pass?.from === S.you && S.pass.to === m.id ? 1.2 : toYou ? 0.66 - S.help * 0.24 : m.you && S.human ? 0.95 : 0.7) : m.you && S.human ? (S.pass?.to === m.id ? 1.4 : 1.15) : S.human && S.pass?.from === S.you && S.pass.to === m.id ? 1.25 : (S.pass?.to === S.you || S.pass?.from === S.you) && S.human && m.team !== S.men[S.you].team || S.pass && S.pass.from === S.you && S.human && m.team !== S.men[S.you].team ? 0.76 - S.help * 0.5 : 0.78, tall = m.tall + 0.28 + k01(m.sk.phys) * 0.38;
+    const toYou = S.human && !!S.pass && m.team !== S.men[S.you].team && (S.pass.to === S.you || S.pass.from === S.you), reach = b.z > 1.35 ? (S.human && S.pass?.from === S.you && S.pass.to === m.id ? 1.15 : toYou ? 0.8 - S.help * 0.3 : 0.85) : b.z > 0.7 ? (S.human && S.pass?.from === S.you && S.pass.to === m.id ? 1.2 : toYou ? 0.66 - S.help * 0.24 : m.you && S.human ? 0.95 : 0.7) : m.you && S.human ? (S.pass?.to === m.id ? 1.4 : 1.15) : S.pal?.you === m.id ? 1 : S.human && S.pass?.from === S.you && S.pass.to === m.id ? 1.25 : (S.pass?.to === S.you || S.pass?.from === S.you) && S.human && m.team !== S.men[S.you].team || S.pass && S.pass.from === S.you && S.human && m.team !== S.men[S.you].team ? 0.76 - S.help * 0.5 : 0.78, tall = m.tall + 0.28 + k01(m.sk.phys) * 0.38;
     if (b.z > tall) continue;
     if (hurry) { if (d < 0.72 && b.z < 1.95 && age > 0.05) { block(S, m); return; } continue; }
     if (S.shot && sp > 13 && S.men[S.shot.by].team === m.team) continue;
@@ -311,6 +336,7 @@ const sizeUp = (S: State) => 0.45 + S.help * 0.6 + (S.practice || S.lesson ? 0 :
 
 /** He gets to it first: what he does with it. */
 function play(S: State, m: Man, contested: boolean) {
+  if (S.pal?.you === m.id) { asPal(S, () => play(S, m, contested)); return; }
   const b = S.ball, t = m.team;
   if (S.offs.includes(m.id)) { S.stats[t].offsides++; emit(S, "offside", { who: m.id, team: t }); restart(S, "free-kick", other(t), clamp(m.x, 2, W - 2), clamp(m.y, 2, L - 2)); return; }
   S.offs = [];
@@ -364,7 +390,7 @@ function challenge(S: State) {
   const o = S.men[S.owner]; if (o.keeper) return;
   if (o.you && S.human) { onYou(S, o); return; }
   for (const m of S.men) {
-    if (m.off || m.keeper || m.team === o.team || m.cool > 0 || m.stun > 0 || (m.you && S.human)) continue;
+    if (m.off || m.keeper || m.team === o.team || m.cool > 0 || m.stun > 0 || played(S, m)) continue;
     const db = hyp(m.x - S.ball.x, m.y - S.ball.y); if (db > 1.55) continue;
     // a ball knocked too far ahead is anyone's
     if (db < 0.62 && hyp(o.x - S.ball.x, o.y - S.ball.y) > 1.0 && S.ball.z < 1) { S.owner = -1; repath(S); play(S, m, true); if (o.you) S.me.lost++; return; }
@@ -397,6 +423,7 @@ function onYou(S: State, o: Man) {
     if (m.off || m.keeper || m.team === o.team || m.cool > 0 || m.stun > 0) continue; const d = hyp(m.x - b.x, m.y - b.y);
     // run it straight into a man and it is his
     if (d < 0.42 && S.t > Math.min(S.lungeOk - 0.4, S.ownT + 0.5) && hyp(o.x - b.x, o.y - b.y) > 0.85) { S.owner = -1; repath(S); play(S, m, true); S.me.lost++; emit(S, "tackle", { who: m.id, to: o.id, team: m.team }); return; }
+    if (S.pal?.you === m.id) continue; // your friend goes in when your friend wants to
     const sp = speedOf(o), front = sp > 4.5 && Math.abs(angDiff(Math.atan2(o.vy, o.vx), Math.atan2(m.y - b.y, m.x - b.x))) < 1; // sprint at a man and he times it for when you get there
     if (S.t < S.lungeOk || d > 2.05 + (front && !S.practice && !S.lesson ? sp * 0.24 : 0)) continue;
     const T = clamp(0.6 - (S.level - 0.7) * 0.22 + S.help * 0.14, 0.36, 0.8); S.lunge = { by: m.id, t0: S.t, at: S.t + T, vx: o.vx, vy: o.vy, front }; emit(S, "lunge", { who: m.id, to: o.id }); return;
@@ -404,9 +431,9 @@ function onYou(S: State, o: Man) {
 }
 /** He takes it off him. */
 function rob(S: State, m: Man, o: Man, slide: boolean, clean = false) {
-  const b = S.ball; S.stats[m.team].tackles++; if (m.you) S.me.tackles++; if (o.you) S.me.lost++;
+  const b = S.ball; S.stats[m.team].tackles++; if (m.you) S.me.tackles++; { const q = meOf(S, o); if (q) q.lost++; }
   duel(S, o, m, false); emit(S, "tackle", { who: m.id, to: o.id, team: m.team, s: slide ? "slide" : clean ? "read" : "" });
-  const mine = m.you && S.human, keep = mine ? !slide || rand(S) < 0.6 : rand(S) < (clean ? 0.9 : 0.45 + k01(m.sk.tech) * 0.2) && !slide; o.stun = Math.max(o.stun, mine ? 0.9 : clean ? 0.75 : 0.3); // run straight onto him and he comes away with it o.cool = 0.5; o.act = "stumble"; o.actT = 0; S.last = m.id; S.lastTeam = m.team; S.lastPasser = -1; S.offs = []; S.lunge = null;
+  const mine = m.you && S.human, keep = mine ? !slide || rand(S) < 0.6 : rand(S) < (clean ? 0.9 : 0.45 + k01(m.sk.tech) * 0.2) && !slide; o.stun = Math.max(o.stun, mine ? 0.9 : clean ? 0.75 : 0.3); /* run straight onto him and he comes away with it */ o.cool = 0.5; o.act = "stumble"; o.actT = 0; S.last = m.id; S.lastTeam = m.team; S.lastPasser = -1; S.offs = []; S.lunge = null;
   if (keep) { S.owner = m.id; S.ownT = S.t; m.cool = 0; b.vx = m.vx; b.vy = m.vy; m.think = 0.25; if (mine) S.lungeOk = S.t + 1.1; }
   else { const a = Math.atan2(b.y - m.y, b.x - m.x) + gauss(S) * 0.6, s = 3.5 + rand(S) * 4.5; b.vx = Math.cos(a) * s; b.vy = Math.sin(a) * s; b.vz = rand(S) * 1.6; S.owner = -1; }
   repath(S);
@@ -445,7 +472,7 @@ function foul(S: State, m: Man, o: Man, hard: number) {
   const box = U(m.team, o.y) < BOX_D && Math.abs(o.x - CX) < BOX_HALF;
   S.stats[m.team].fouls++; m.stun = 0.5; o.act = "stumble"; o.actT = 0;
   // PLAY THE REFEREE: stay on your feet, or take the kick
-  if (o.you && S.human && !S.adv) { S.adv = { by: m.id, until: S.t + 0.55, x: o.x, y: o.y, hard, box }; o.stun = 0; emit(S, "foul", { who: m.id, to: o.id, team: m.team, s: "ask" }); return; }
+  if (o.you && S.human && !S.adv && !S.pal) { S.adv = { by: m.id, until: S.t + 0.55, x: o.x, y: o.y, hard, box }; o.stun = 0; emit(S, "foul", { who: m.id, to: o.id, team: m.team, s: "ask" }); return; }
   // the referee waits if they are away anyway
   const u = U(o.team, o.y); if (!box && u > 70 && nearest(S, o).d > 3.5 && rand(S) < 0.4) { emit(S, "info", { s: "advantage" }); return; }
   foulAt(S, m, o, hard, box);
@@ -462,7 +489,7 @@ function foulAt(S: State, m: Man, o: Man, hard: number, box: boolean) {
   if (red || yel && m.yellow) { emit(S, "red", { who: m.id, team: m.team }); sendOff(S, m); } else if (yel) { m.yellow = true; emit(S, "yellow", { who: m.id, team: m.team }); }
   restart(S, box ? "penalty" : "free-kick", o.team, box ? CX : clamp(o.x, 1, W - 1), box ? Yof(o.team, L - PEN_Y) : clamp(o.y, 1, L - 1));
 }
-export function sendOff(S: State, m: Man) { if (m.keeper || m.you) return; m.off = true; m.run = null; m.vx = m.vy = 0; if (S.rival === m.id) { const r = S.men.find((q) => q.team === 1 && !q.off && (q.role === "LCB" || q.role === "RCB")); if (r) S.rival = r.id; } }
+export function sendOff(S: State, m: Man) { if (m.keeper || m.you || S.pal?.you === m.id) return; m.off = true; m.run = null; m.vx = m.vy = 0; if (S.rival === m.id) { const r = S.men.find((q) => q.team === 1 && !q.off && (q.role === "LCB" || q.role === "RCB")); if (r) S.rival = r.id; } }
 
 // ─────────────────────────────── the laws ───────────────────────────────
 
@@ -470,7 +497,7 @@ function goal(S: State) {
   const t: Side = S.ball.y < L / 2 ? 0 : 1, by = S.shot ? S.men[S.shot.by] : S.men[S.last]; const own = by.team !== t;
   S.score[t]++; S.stats[t].goals++; S.scorer = by.id; S.assist = !own && S.lastPasser >= 0 && S.lastPasser !== by.id && S.men[S.lastPasser].team === t ? S.lastPasser : -1;
   if (S.shot && !S.shot.on) { S.stats[t].on++; if (by.you) S.me.on++; }
-  if (by.you && !own) S.me.goals++; if (S.assist === S.you) S.me.assists++;
+  { const q = own ? null : meOf(S, by), a = S.assist >= 0 ? meOf(S, S.men[S.assist]) : null; if (q) q.goals++; if (a) a.assists++; }
   S.momentum = clamp(S.momentum + (t === 0 ? 0.5 : -0.5), -1, 1); S.kickTeam = other(t); S.phase = "goal"; S.phaseT = 0; S.owner = -1; S.pass = null; S.offs = []; S.quiet = 0;
   emit(S, "goal", { who: by.id, team: t, to: S.assist, s: own ? "own" : S.shot?.kind }); S.shot = null; S.queued = null; S.call = null; S.adv = null;
   if (S.practice) { S.phase = "goal"; }
@@ -492,16 +519,16 @@ function miss(S: State) { if (S.shot) { const e = Math.min(Math.abs(S.ball.x - P
 
 export function restart(S: State, kind: RestartKind, team: Side, x: number, y: number, now = false) {
   if (S.practice && S.phase !== "end" && !now) { S.phase = "end"; S.phaseT = 0; S.owner = -1; emit(S, "whistle", { s: kind, team }); return; }
-  const u = U(team, y), you = S.men[S.you];
+  const u = U(team, y), star = S.men.find((m) => m.team === team && !m.off && (m.you || S.pal?.you === m.id));
   // who takes it
   let taker = -1; const pick = (f: (m: Man) => number) => { let bs = -1e9, id = -1; for (const m of S.men) if (!m.off && m.team === team) { const s = f(m); if (s > bs) { bs = s; id = m.id; } } return id; };
   if (kind === "goal-kick") taker = S.men.find((m) => m.team === team && m.keeper)!.id;
-  else if (kind === "kickoff") taker = pick((m) => (m.you ? 20 : m.role === "ST" ? 10 : 0));
-  else if (kind === "penalty") taker = team === you.team && !you.off ? you.id : pick((m) => (m.keeper ? -9 : m.sk.shoot));
-  else if (kind === "free-kick" && u > 68 && team === you.team) taker = you.id;
+  else if (kind === "kickoff") taker = pick((m) => (m === star ? 20 : m.role === "ST" ? 10 : 0));
+  else if (kind === "penalty") taker = star ? star.id : pick((m) => (m.keeper ? -9 : m.sk.shoot));
+  else if (kind === "free-kick" && u > 68 && star) taker = star.id;
   else if (kind === "free-kick" && u > 68) taker = pick((m) => (m.keeper ? -9 : m.sk.tech + m.sk.shoot));
-  else if (kind === "corner") taker = pick((m) => (m.keeper || m.role === "ST" || m.you && m.role !== "LCM" && m.role !== "RCM" ? -99 : m.sk.pass - Math.abs(m.x - x) * 0.4));
-  else taker = pick((m) => (m.keeper ? -99 : -hyp(m.x - x, m.y - y) - (m.you && kind !== "throw-in" ? 0 : m.you ? 8 : 0)));
+  else if (kind === "corner") taker = pick((m) => (m.keeper || m.role === "ST" || m === star && m.role !== "LCM" && m.role !== "RCM" ? -99 : m.sk.pass - Math.abs(m.x - x) * 0.4));
+  else taker = pick((m) => (m.keeper ? -99 : -hyp(m.x - x, m.y - y) - (m === star && kind === "throw-in" ? 8 : 0)));
   const direct = kind === "free-kick" && u > 73 && hyp(x - CX, goalY(team) - y) < 31;
   S.phase = "dead"; S.phaseT = 0; S.owner = -1; S.pass = null; S.shot = null; S.offs = []; S.queued = null; S.call = null; S.adv = null; S.dummy = 0; S.lastPasser = -1; S.lunge = null; S.slide = null;
   S.restart = { kind, team, x, y, taker, t: S.t, ready: false, quick: kind === "free-kick" && !now, wall: [], direct };
@@ -560,10 +587,10 @@ function dead(S: State, dt: number) {
   if (r.quick && S.phaseT > 2.4) r.quick = false;
   if (!r.ready) {
     // hurry: nobody watches men walk back
-    for (const m of S.men) if (!m.off && !(m.you && S.human && r.taker !== m.id)) { m.sp = 7.4; if (hyp(m.tx - m.x, m.ty - m.y) > 14) { const a = Math.atan2(m.ty - m.y, m.tx - m.x); m.x += Math.cos(a) * 5 * STEP; m.y += Math.sin(a) * 5 * STEP; } }
+    for (const m of S.men) if (!m.off && !(played(S, m) && r.taker !== m.id)) { m.sp = 7.4; if (hyp(m.tx - m.x, m.ty - m.y) > 14) { const a = Math.atan2(m.ty - m.y, m.tx - m.x); m.x += Math.cos(a) * 5 * STEP; m.y += Math.sin(a) * 5 * STEP; } }
     if (k.you && S.human && !(S.phaseT < 0.2)) { const dx = k.tx - k.x, dy = k.ty - k.y, d = hyp(dx, dy); if (d > 0.3) { k.x += dx / d * Math.min(d, 7 * STEP); k.y += dy / d * Math.min(d, 7 * STEP); } }
     if (near && S.phaseT > wait || S.phaseT > 7) {
-      r.ready = true; if (S.phaseT > 7) for (const m of S.men) if (!m.off && !(m.you && S.human && r.taker !== m.id)) { m.x = m.tx; m.y = m.ty; }
+      r.ready = true; if (S.phaseT > 7) for (const m of S.men) if (!m.off && !(played(S, m) && r.taker !== m.id)) { m.x = m.tx; m.y = m.ty; }
       r.t = S.t; k.face = Math.atan2(goalY(r.team) - k.y, CX - k.x); k.vx = k.vy = 0; if (k.you) { k.x = k.tx; k.y = k.ty; }
       if (r.kind !== "throw-in" && r.kind !== "goal-kick") emit(S, "whistle", { s: "go", team: r.team });
     }
@@ -764,7 +791,7 @@ function move1(S: State, m: Man, dir: number, pushed: boolean) {
 export function userTackle(S: State): boolean {
   const m = S.men[S.you], b = S.ball, o = S.owner >= 0 ? S.men[S.owner] : null; if (S.phase !== "play" || m.stun > 0 || m.cool > 0.05 || S.slide) return false; const d = hyp(b.x - m.x, b.y - m.y);
   if (!o || o.team === m.team || o.keeper || d > 3.1) return false; const behind = Math.abs(angDiff(o.face, Math.atan2(m.y - o.y, m.x - o.x))) > 2.2;
-  { const a = Math.atan2(b.y - m.y, b.x - m.x), v = Math.max(speedOf(m), 3 + d * 2.2); m.vx = Math.cos(a) * v; m.vy = Math.sin(a) * v; m.face = a; } m.act = "tackle"; m.actT = 0; m.cool = 0.4; const p = clamp(0.68 + (k01(m.sk.def) - k01(o.sk.drib)) * 0.3 + S.help * 0.24 - (behind ? 0.14 : 0) - Math.max(0, d - 1.6) * 0.2 - (S.level - 1) * 0.3, 0.2, 0.93);
+  { const a = Math.atan2(b.y - m.y, b.x - m.x), v = Math.max(speedOf(m), 3 + d * 2.2); m.vx = Math.cos(a) * v; m.vy = Math.sin(a) * v; m.face = a; } m.act = "tackle"; m.actT = 0; m.cool = 0.4; const p = clamp(0.68 + (k01(m.sk.def) - k01(o.sk.drib)) * 0.3 + S.help * 0.24 - (behind ? 0.14 : 0) - (S.pal?.you === o.id ? 0.14 + (o.burst > 0 ? 0.25 : 0) + (o.shield ? 0.12 : 0) : 0) - Math.max(0, d - 1.6) * 0.2 - (S.level - 1) * 0.3, 0.2, 0.93);
   if (rand(S) < p) rob(S, m, o, false); else if (rand(S) < (behind ? 0.4 : 0.14)) foul(S, m, o, 0.3 + rand(S) * 0.3); else { m.stun = 0.35; emit(S, "miss-tackle", { who: m.id, to: o.id, team: m.team }); }
   return true;
 }

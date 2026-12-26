@@ -135,12 +135,16 @@ export interface YouStats {
 export interface Ctl { mx: number; my: number; sprint: boolean; shield: boolean; /** Held: run at the man with the ball and stay in his way. */ press?: boolean; /** Seconds since you last touched a control. */ idle?: number }
 export interface Queued { kind: ShotKind | "auto"; dx: number; dy: number; power: number; curl: number; at: number; hold: boolean }
 
+/** The other person's side of everything that is about "you" (two.ts). */
+export type Pal = Pick<State, "you" | "human" | "ctl" | "queued" | "call" | "dummy" | "lunge" | "lungeOk" | "slide" | "seen" | "still" | "straight" | "wayA" | "habits" | "me" | "rival" | "rivalDuels" | "help">;
 export interface State {
   seed: number; r: number; t: number;
   /** The match clock in seconds (0..5400 plus added time), and which half. */
   clock: number; half: 1 | 2; added: number; over: boolean;
   /** Somebody has to go through: level at full time means extra time, next goal wins; still level, penalties (who won them). */
   knock?: boolean; golden?: boolean; pens?: Side;
+  /** Two people in one match: the other one, and who kicked off first. */
+  pal?: Pal; first?: Side;
   /** Clock seconds a second of play is worth. */
   rate: number;
   score: [number, number]; men: Man[]; ball: Ball;

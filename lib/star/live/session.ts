@@ -11,28 +11,32 @@ import { newCam, newHand, replayCam, REPLAY_CAMS, stepCam, stickWay, type CamMod
 import { back, dull, near } from "./director";
 import { ground, nearest, shotFlight } from "./kicks";
 import { passOption } from "./ai";
-import { answerFoul, canHit, cloneState, mode, newMatch, passTarget, pathOf, repath, skillNow, step, userCall, userCelebrate, userPlay, userShoot, userSkill, userSlide, userTackle, type Side3, type Target } from "./sim";
+import { answerFoul, canHit, cloneState, mode, newMatch, passTarget, pathOf, repath, skillNow, step, turn, type Side3, type Target } from "./sim";
+import { doIt, Guest, Host, type Do, type Down, type Up } from "./net";
 import { LESSONS, SITS, judge, makeLesson, makeSituation, type SitId } from "./situations";
 import { liveSound, type LiveSound } from "./sound";
-import { matchFor, type Rival, type StyleId } from "./teams";
+import { duelFor, matchFor, type Rival, type StyleId, type Who } from "./teams";
 import { daily, goalsFor, points, type Goal } from "./progress";
 import type { LiveView, Marks, Seen } from "./view";
 
 export type Mode = "match" | "moments" | "practice" | "lesson" | "daily";
-export interface Setup { mode: Mode; style: StyleId; name: string; level: number; rain: number; seed: number; cam: CamMode; sit?: SitId; minutes?: number; help?: number; rival?: Rival; goals?: number; day?: string; sk?: Skills; perks?: string[]; nemesis?: string; /** What your club adds to your team-mates. */ mates?: Partial<Skills>; /** A cup tie: somebody has to win. */ knock?: boolean; /** On the bench: you come on at 60 minutes. */ bench?: [number, number] }
+/** The line to a friend, as the match sees it (online.ts keeps it). */
+export interface NetIn { host: boolean; a: Who; b: Who; post(m: Up | Down): void; /** Set by the match. */ hear: (m: Up | Down) => void; left(): boolean; /** Straight from one device to the other: it can talk more often. */ direct(): boolean }
+export interface Setup { mode: Mode; style: StyleId; name: string; level: number; rain: number; seed: number; cam: CamMode; sit?: SitId; minutes?: number; help?: number; rival?: Rival; goals?: number; day?: string; sk?: Skills; perks?: string[]; nemesis?: string; /** What your club adds to your team-mates. */ mates?: Partial<Skills>; /** A cup tie: somebody has to win. */ knock?: boolean; /** On the bench: you come on at 60 minutes. */ bench?: [number, number]; /** Against a friend. */ net?: NetIn }
 export type Chip = "auto" | "finesse" | "power" | "low" | "chip" | "outside" | "knuckle";
 export const CHIPS: { id: Chip; label: string }[] = [{ id: "auto", label: "Auto" }, { id: "finesse", label: "Curl" }, { id: "low", label: "Low" }, { id: "chip", label: "Chip" }, { id: "power", label: "Power" }, { id: "outside", label: "Outside" }, { id: "knuckle", label: "Knuckle" }];
 export type Btn = "pass" | "through" | "shoot" | "skill";
 export interface BtnShow { label: string; on: boolean; hot: boolean }
 
 export interface Hud {
+  /** Playing a friend: what to say about the line, if anything. */ line: string;
   score: [number, number]; clock: string; phase: State["phase"]; side: Side3; sideText: string; btn: Record<Btn, BtnShow>; charge: number; near: string;
   note: string; big: { text: string; sub: string; tone: "good" | "bad" | "plain" } | null; cut: string | null;
   whatIf: boolean; sandbox: boolean; foul: number; foulBox: boolean; replay: string; celebrate: boolean; /** You against the rival today, when he is playing. */ duel: { name: string; you: number; he: number } | null; mates: { id: number; x: number; y: number; num: number; color: string; pick: boolean }[];
   ballOff: { x: number; y: number; a: number; d: number } | null; momentum: number; energy: number; sit: { name: string; line: string; tip: string; n: number; of: number; won: number; tries: number; pts: number } | null; verdict: { won: boolean; text: string; pts: number } | null;
   hint: string; goals: { text: string; now: number; n: number }[]; lesson: { n: number; of: number; name: string; line: string; how: [string, string][]; short: string; mouse?: { how: [string, string][]; short: string }; got: string; done: boolean; card: boolean } | null;
 }
-export interface Report { S: State; mode: Mode; won: number; of: number; rating: number; learnt: string[]; goals: { text: string; done: boolean }[]; stars: number; pts: number[] }
+export interface Report { S: State; mode: Mode; won: number; of: number; rating: number; learnt: string[]; goals: { text: string; done: boolean }[]; stars: number; pts: number[]; /** Did your side win? */ win: boolean; /** Your friend went before the end. */ left?: boolean }
 
 interface Frame { t: number; b: number[]; m: number[]; acts: Act[]; owner: number }
 const CELEB: { id: Act; label: string }[] = [{ id: "knee-slide", label: "Slide" }, { id: "airplane", label: "Plane" }, { id: "roar", label: "Roar" }, { id: "backflip", label: "Flip" }];
@@ -60,9 +64,13 @@ export class Session {
   private les = { n: 0, got: 0, need: 1, done: 0, spot: { x: 34, y: 0 }, lost: 0, card: 0, seen: 0, again: 0 }; private goals: Goal[] = [];
   onHud: (h: Hud) => void = () => {}; onEnd: (r: Report) => void = () => {}; private hudT = 0; perf = { frames: 0, slow: 0, worst: 0, sum: 0 };
 
+  private duel: Host | Guest | null = null; /** How far the picture still is from where they really are. */ private off = new Float64Array(0); private beat = 0; private lag = 0; private walk = false; private heard = -1;
   constructor(o: Setup) {
     this.setup = o; this.camMode = o.cam; const help = o.help ?? 0.6;
-    if (o.mode === "match") { this.goals = goalsFor(o.goals ?? o.seed); this.S = newMatch(matchFor({ seed: o.seed, style: o.style, name: o.name, level: o.level, rain: o.rain, wear: 0.3, help, rival: o.rival, sk: o.sk, perks: o.perks, nemesis: o.nemesis, mates: o.mates, knock: o.knock, bench: o.bench, playSeconds: (o.minutes ?? 6) * 84 })); this.S.human = true; this.S.help = help; if (o.bench) this.banner("You're coming on", `${o.bench[0]} - ${o.bench[1]}, 60 minutes gone`, "plain", 2.8); }
+    if (o.net) {
+      const n = o.net; this.S = newMatch(duelFor({ seed: o.seed, a: n.a, b: n.b, minutes: o.minutes ?? 4 })); if (!n.host) turn(this.S); this.setup.mode = "match";
+      const d = n.host ? new Host(this.S, (m) => n.post(m)) : new Guest(this.S, (m) => n.post(m)); this.duel = d; if (d instanceof Guest) d.onFix = (f) => this.settle(f); n.hear = (m) => { if (!m) return; if (m.k === "up" && d instanceof Host) d.hear(m); else if (m.k === "dn" && d instanceof Guest) d.hear(m); else return; this.heard = this.time; };
+    } else if (o.mode === "match") { this.goals = goalsFor(o.goals ?? o.seed); this.S = newMatch(matchFor({ seed: o.seed, style: o.style, name: o.name, level: o.level, rain: o.rain, wear: 0.3, help, rival: o.rival, sk: o.sk, perks: o.perks, nemesis: o.nemesis, mates: o.mates, knock: o.knock, bench: o.bench, playSeconds: (o.minutes ?? 6) * 84 })); this.S.human = true; this.S.help = help; if (o.bench) this.banner("You're coming on", `${o.bench[0]} - ${o.bench[1]}, 60 minutes gone`, "plain", 2.8); }
     else if (o.mode === "lesson") this.S = this.teach(0);
     else { const d = o.mode === "daily" ? daily(o.day) : null; this.order = d ? [d.sit, d.sit, d.sit] : o.mode === "practice" && o.sit ? [o.sit] : shuffle(SITS.map((s) => s.id), o.seed).slice(0, 8); if (d) this.setup = { ...o, seed: d.seed }; this.S = this.make(this.order[0]); }
   }
@@ -83,17 +91,17 @@ export class Session {
   showCard() { if (this.setup.mode === "lesson" && this.les.done === 0) { this.les.card = 0.01; this.charge = null; this.held.shoot = false; } }
   ready() { if (this.reading && this.les.card > 0.5) { this.les.card = 0; this.wait = 0.5; this.snd.start(); } }
   get replaying() { return !!this.rep; }
-  get playing() { return !this.paused && !this.reading && !this.rep && !this.verdict && !this.cut && this.S.phase !== "end"; }
+  get playing() { return !this.paused && !this.lag && !this.reading && !this.rep && !this.verdict && !this.cut && this.S.phase !== "end"; }
   /** A pass is on its way and about to reach you. */
   private get coming() { const S = this.S; return S.owner < 0 && S.pass?.to === S.you && hyp(S.ball.x - S.men[S.you].x, S.ball.y - S.men[S.you].y) < 13; }
   press(k: Btn, down: boolean) {
     if (this.held[k] === down) return; this.held[k] = down; if (down) { this.idle = 0; if (this.rep) { this.skipReplay(); return; } if (this.verdict) { if (this.verT > 0.8) this.next(); return; } }
     const S = this.S; if (k === "shoot" && !down) { this.fire(); return; } if (!down || !this.playing || S.phase === "goal") return; if (this.wait > 0) this.wait = Math.min(this.wait, 0.01);
     const m = mode(S), mine = m === "ball" && canHit(S);
-    if (k === "shoot") { if (m === "defend" && S.phase === "play") { userSlide(S); return; } if (mine || m !== "defend") this.charge = { t: 0, at: null, early: !mine }; return; }
-    if (k === "skill") { if (m === "defend" && S.phase === "play") { if (!userTackle(S) && S.owner >= 0) this.tackT = 0.7; return; } if (this.charge) { this.chip = "chip"; return; } userSkill(S); return; }
+    if (k === "shoot") { if (m === "defend" && S.phase === "play") { this.act({ k: "slide" }); return; } if (mine || m !== "defend") this.charge = { t: 0, at: null, early: !mine }; return; }
+    if (k === "skill") { if (m === "defend" && S.phase === "play") { if (!this.act({ k: "tackle" }) && S.owner >= 0) this.tackT = 0.7; return; } if (this.charge) { this.chip = "chip"; return; } this.act({ k: "skill" }); return; }
     if (mine) { this.playIt(k === "through"); return; } if (this.coming) { this.buf = { k, until: this.time + 1.4 }; this.say("First time", 0.8); return; } if (m === "defend" || S.phase !== "play") return;
-    if (k === "pass") userCall(S); else if (this.mouse.on && this.pointed()) { const p = this.pointed()!; userCall(S, { x: clamp(p.x, 2, 66), y: clamp(p.y, 5, 103) }); } else { const y = S.men[S.you], a = hyp(S.ctl.mx, S.ctl.my) > 0.2 ? { x: S.ctl.mx, y: S.ctl.my } : { x: (CX - y.x) * 0.02, y: -1 }, n = hyp(a.x, a.y) || 1; userCall(S, { x: clamp(y.x + a.x / n * 11, 2, 66), y: clamp(y.y + a.y / n * 11, 5, 103) }); }
+    if (k === "pass") this.act({ k: "call" }); else if (this.mouse.on && this.pointed()) { const p = this.pointed()!; this.act({ k: "call", x: clamp(p.x, 2, 66), y: clamp(p.y, 5, 103) }); } else { const y = S.men[S.you], a = hyp(S.ctl.mx, S.ctl.my) > 0.2 ? { x: S.ctl.mx, y: S.ctl.my } : { x: (CX - y.x) * 0.02, y: -1 }, n = hyp(a.x, a.y) || 1; this.act({ k: "call", x: clamp(y.x + a.x / n * 11, 2, 66), y: clamp(y.y + a.y / n * 11, 5, 103) }); }
   }
   /** Where on the pitch the pointer is. Above the grass: as far up the pitch as it goes that way. */
   private pointed(): { x: number; y: number } | null {
@@ -112,7 +120,7 @@ export class Session {
     const v = this.view, b = this.S.ball; if (!v || !this.mouse.on) return null; const g = v.goal(this.mouse.x, this.mouse.y), inX = (x: number) => clamp(x, POST1 + 0.32, POST2 - 0.32); if (!g) return null; if (g.z >= 0 || b.y < 5) return { x: inX(g.x), z: g.z >= 0 ? clamp(g.z, 0.2, 2.12) : null };
     const p = v.ground(this.mouse.x, this.mouse.y); if (!p || p.y > b.y - 1) return null; return { x: inX(b.x + (p.x - b.x) * b.y / (b.y - p.y)), z: null };
   }
-  private playIt(through: boolean) { const S = this.S, t = this.find(through, (through ? this.ahead : this.tgt)?.id); if (!t) { this.say("Nobody on", 0.9); return; } this.keep(); this.charge = null; userPlay(S, t); }
+  private playIt(through: boolean) { const S = this.S, t = this.find(through, (through ? this.ahead : this.tgt)?.id); if (!t) { this.say("Nobody on", 0.9); return; } this.keep(); this.charge = null; this.act({ k: "play", t }); }
   private aimed() {
     const S = this.S, b = S.ball, c = this.charge!, k = clamp(c.t / 0.95, 0, 1.12), gk = S.men.find((m) => m.keeper && m.team === 1 && !m.off), openX = gk && gk.x > CX ? POST1 + 0.55 : POST2 - 0.55, mag = hyp(S.ctl.mx, S.ctl.my);
     let x = openX, z = lerp(0.3, 2.02, clamp((k - 0.15) / 0.75, 0, 1));
@@ -121,16 +129,16 @@ export class Session {
     if (kind === "chip") z = 1.7; const over = k > 0.98;
     return { ask: { kind, dx: x - b.x, dy: -b.y, power: over ? 0.94 + (k - 0.98) * 1.6 : 0.36 + k * 0.52, curl: 0, high: over ? z + (k - 0.98) * 6 : z }, x, z, k, d };
   }
-  private fire() { const c = this.charge; if (!c) return; this.charge = { ...c }; const a = this.aimed(); this.charge = null; if (!this.playing) return; const S = this.S; this.keep(); if (userShoot(S, a.ask)) { this.chip = "auto"; } }
+  private fire() { const c = this.charge; if (!c) return; this.charge = { ...c }; const a = this.aimed(); this.charge = null; if (!this.playing) return; const S = this.S; this.keep(); if (this.act({ k: "shoot", a: a.ask })) { this.chip = "auto"; } }
   /** Finger or mouse on the shoot button: slide it to pick the spot (-1..1 across, 0..1 up). */
   aimTo(x: number, up: number) { if (this.charge) this.charge.at = { x: CX + clamp(x, -1, 1) * 3.5, z: 0.3 + clamp(up, 0, 1) * 1.9 }; }
   /** On the picture: in the goal → shoot there while held; a team-mate → pass to him. True: it was taken. */
   point(x: number, y: number, tap: boolean): "aim" | "pass" | null {
     if (tap && this.rep) { this.skipReplay(); return "pass"; } if (tap && this.verdict) { if (this.verT > 0.8) this.next(); return "pass"; } const S = this.S, v = this.view; if (!v || !this.playing) return null; this.idle = 0;
-    if (S.phase === "goal") { if (tap && S.kickTeam === 1) userCelebrate(S, CELEB[Math.floor(Math.random() * CELEB.length)].id); return "pass"; }
+    if (S.phase === "goal") { if (tap && S.kickTeam === 1) this.act({ k: "party", a: CELEB[Math.floor(Math.random() * CELEB.length)].id }); return "pass"; }
     const mine = S.owner === S.you || canHit(S); if (!mine) return null; const g = tap ? null : v.goal(x, y); if (g && Math.abs(g.x - CX) < 4.6 && g.z < 3.2 && S.ball.y < 45) { this.held.shoot = true; this.charge = { t: 0, at: { x: g.x, z: g.z }, early: false }; return "aim"; } if (!tap) return null;
     let id = -1, bd = 46; for (const m of S.men) { if (m.off || m.team !== 0 || m.you) continue; for (const z of [0.3, 1, 1.9]) { const p = v.screen(m.x, m.y, z); if (p.off) continue; const d = hyp(p.x - x, p.y - y); if (d < bd) { bd = d; id = m.id; } } } if (id < 0) for (const q of this.mates) if (hyp(q.x - x, q.y - y) < 34) id = q.id;
-    if (id < 0) return null; const q = S.men[id], o = passOption(S, S.men[S.you], q); this.keep(); userPlay(S, { id, x: o?.x ?? q.x, y: o?.y ?? q.y, p: o?.p ?? 0.4, loft: o?.loft ?? false, through: false }); return "pass";
+    if (id < 0) return null; const q = S.men[id], o = passOption(S, S.men[S.you], q); this.keep(); this.act({ k: "play", t: { id, x: o?.x ?? q.x, y: o?.y ?? q.y, p: o?.p ?? 0.4, loft: o?.loft ?? false, through: false } }); return "pass";
   }
   pointMove(x: number, y: number) { const g = this.view?.goal(x, y); if (g && this.charge) this.charge.at = { x: g.x, z: g.z }; }
   pointUp() { this.press("shoot", false); }
@@ -139,12 +147,12 @@ export class Session {
   zoom(k: number) { this.hand.zoom = clamp(this.hand.zoom * k, 0.6, 1.9); }
   recentre() { this.hand.yaw = this.hand.tilt = 0; this.hand.zoom = 1; }
   setShield(on: boolean) { this.shield = on; }
-  celebrate(a: Act) { if (this.S.phase === "goal" && this.S.kickTeam === 1) userCelebrate(this.S, a); }
+  celebrate(a: Act) { if (this.S.phase === "goal" && this.S.kickTeam === 1) this.act({ k: "party", a }); }
   foul(up: boolean) { answerFoul(this.S, up); }
   cycleCam() { this.camMode = this.camMode === "close" ? "high" : this.camMode === "high" ? "tv" : "close"; this.recentre(); return this.camMode; }
 
   // ───────── What if? ─────────
-  private keep() { if (this.real) return; this.snap = cloneState(this.S); this.snapAt = this.time; }
+  private keep() { if (this.real || this.duel) return; this.snap = cloneState(this.S); this.snapAt = this.time; }
   get canWhatIf() { return !!this.snap && !this.real && !this.rep && !this.cut && this.setup.mode === "match" && this.S.phase !== "end" && this.S.phase !== "break" && this.time - this.snapAt > 1.2 && this.time - this.snapAt < 9 && (this.S.phase !== "play" || this.S.owner >= 0 && this.S.men[this.S.owner].team === 1); }
   whatIf() {
     if (this.real) { this.backToReal(); return; }
@@ -162,8 +170,8 @@ export class Session {
   again() { if (this.setup.mode !== "practice" && this.setup.mode !== "moments") return; if (this.setup.mode === "practice") this.sitN++; this.S = this.make(this.sit!); }
   skipLesson() { if (this.setup.mode !== "lesson") return; if (this.les.n >= LESSONS.length - 1) this.finish(); else this.S = this.teach(this.les.n + 1); }
   private finish() {
-    if (this.ended) return; this.ended = true; const S = this.S, g = this.goals.map((q) => ({ text: q.text, done: q.now(S) >= q.n })), won = S.score[0] > S.score[1] || S.pens === 0;
-    this.onEnd({ S, mode: this.setup.mode, won: this.sitWon, of: this.order.length, rating: rate(S), learnt: learnt(S), goals: g, stars: won ? 1 + g.filter((q) => q.done).length : 0, pts: this.pts });
+    if (this.ended) return; this.ended = true; const S = this.S, g = this.goals.map((q) => ({ text: q.text, done: q.now(S) >= q.n })), won = this.walk || S.score[0] > S.score[1] || S.pens === 0;
+    this.onEnd({ S, mode: this.setup.mode, won: this.sitWon, of: this.order.length, rating: rate(S), learnt: learnt(S), goals: g, stars: won ? 1 + g.filter((q) => q.done).length : 0, pts: this.pts, win: won, left: this.walk });
   }
   private lesson(S: State, dt: number) {
     const L1 = this.les, id = LESSONS[L1.n].id, y = S.men[S.you], own = S.owner === S.you; if (L1.done > 0) { L1.done += dt; if (L1.done > 1.7) { if (L1.n >= LESSONS.length - 1) this.finish(); else this.S = this.teach(L1.n + 1); } return; }
@@ -188,19 +196,47 @@ export class Session {
   private between(S: State, k: number): Seen {
     const w = this.was; let q = this.shown; if (!q || q.men.length !== S.men.length) q = this.shown = { men: S.men.map((m) => ({ ...m })), ball: { ...S.ball }, owner: S.owner };
     for (let i = 0; i < S.men.length; i++) { const m = S.men[i], o = q.men[i]; Object.assign(o, m); if (w.length) { const x = w[i * 3], y = w[i * 3 + 1]; if (Math.abs(m.x - x) + Math.abs(m.y - y) < 1.2) { o.x = lerp(x, m.x, k); o.y = lerp(y, m.y, k); o.face = w[i * 3 + 2] + angDiff(w[i * 3 + 2], m.face) * k; } } }
-    Object.assign(q.ball, S.ball); const j = S.men.length * 3; if (w.length && hyp(w[j] - S.ball.x, w[j + 1] - S.ball.y) < 2) { q.ball.x = lerp(w[j], S.ball.x, k); q.ball.y = lerp(w[j + 1], S.ball.y, k); q.ball.z = lerp(w[j + 2], S.ball.z, k); } q.owner = S.owner; return q;
+    Object.assign(q.ball, S.ball); const j = S.men.length * 3; if (w.length && hyp(w[j] - S.ball.x, w[j + 1] - S.ball.y) < 2) { q.ball.x = lerp(w[j], S.ball.x, k); q.ball.y = lerp(w[j + 1], S.ball.y, k); q.ball.z = lerp(w[j + 2], S.ball.z, k); } q.owner = S.owner; const f = this.off; if (f.length) { q.men.forEach((o, i) => { o.x += f[i * 3]; o.y += f[i * 3 + 1]; }); q.ball.x += f[j]; q.ball.y += f[j + 1]; q.ball.z = Math.max(0.11, q.ball.z + f[j + 2]); } return q;
+  }
+  // ───────── two people ─────────
+  private online(dt: number) {
+    const S = this.S, D = this.duel!, net = this.setup.net!; for (let i = 0; i < this.off.length; i++) this.off[i] *= Math.exp(-dt * 9); if (this.turn.x || this.turn.y) this.look(this.turn.x * dt * 420, this.turn.y * dt * 260);
+    // the menu is only in front: the match goes on behind it
+    const menu = this.paused; this.paused = false; try { this.both(dt, S, D, net); } finally { this.paused = menu; }
+  }
+  private both(dt: number, S: State, D: Host | Guest, net: NetIn) {
+    this.hands(S, dt); D.every = D instanceof Host ? (net.direct() ? 4 : 8) : net.direct() ? 2 : 5; const met = this.heard >= 0, quiet = met ? this.time - this.heard : 0, over = S.phase === "end", guest = D instanceof Guest; this.beat += dt;
+    // the friend's screen went quiet: the match waits a while, then it is yours
+    const still = !over && (guest ? D.stuck : !met || quiet > 1.2); this.lag = still ? this.lag + dt : 0; if (!over && (net.left() || quiet > 25)) { this.walk = true; this.finish(); return; }
+    if (still) { this.acc = 0; if (this.beat > 0.1) { this.beat = 0; D.tell(); } }
+    else { this.acc = Math.min(this.acc + dt * (guest ? D.rate : 1), H * 8); while (this.acc >= H) { this.acc -= H; if (guest && D.stuck) break; this.before(S); const ev = D.step(H); S.ev = ev; this.events(S); this.record(S); } }
+    this.freeze = 0; if (S.phase === "goal") { this.goalReal += dt; const n = S.score[0] + S.score[1] * 100; if (this.goalReal > 2.3 && S.phaseT < 4 && this.repDone !== n && this.frames.length > 40) { this.repDone = n; this.startReplay(S, S.scorer === S.you); this.rep!.cams = ["net"]; } } else { this.goalReal = 0; if (this.rep) this.skipReplay(); }
+    if (over) { this.verT += dt; if (this.beat > 0.1) { this.beat = 0; D.tell(); } if (this.verT > 1.8) this.finish(); } else this.verT = 0;
+    if (this.rep) this.playReplay(dt); else this.picture(S, dt, this.acc / H); this.hud(dt);
+  }
+  /** The real match has arrived: put it in place without anything seeming to jump. */
+  private settle(fix: () => void) {
+    const S = this.S, n = S.men.length, old = new Float64Array(n * 3 + 3), pos = (a: Float64Array) => { S.men.forEach((m, i) => { a[i * 3] = m.x; a[i * 3 + 1] = m.y; }); a[n * 3] = S.ball.x; a[n * 3 + 1] = S.ball.y; a[n * 3 + 2] = S.ball.z; }; if (this.off.length !== old.length) this.off = new Float64Array(old.length);
+    pos(old); fix(); const now = new Float64Array(old.length); pos(now); for (let i = 0; i <= n; i++) { const j = i * 3, big = hyp(old[j] - now[j], old[j + 1] - now[j + 1]) > 4; for (let k = 0; k < 3; k++) { if (i < n && k === 2) continue; const d = old[j + k] - now[j + k]; this.off[j + k] = big ? 0 : this.off[j + k] + d; if (this.was.length > j + k) this.was[j + k] -= d; } }
+  }
+  private act(d: Do): boolean { const did = doIt(this.S, d); if (did && this.duel instanceof Guest) this.duel.did(d); return did; }
+  /** Your thumbs, turned into what your man does. True while you are touching something. */
+  private hands(S: State, dt: number): boolean {
+    const w = this.way(this.stick.x, this.stick.y), touching = hyp(this.stick.x, this.stick.y) > 0.12 || this.held.pass || this.held.shoot || this.held.skill || this.held.through; this.idle = touching ? 0 : this.idle + dt;
+    if (this.tackT > 0) { this.tackT -= 1 / 60; if (mode(S) !== "defend" || S.phase !== "play" || this.act({ k: "tackle" })) this.tackT = 0; }
+    const m = mode(S), c = S.ctl; c.mx = w.x; c.my = w.y; c.sprint = this.sprint; /* stand still with it and you put your body in the way */ c.shield = S.owner === S.you && (this.shield || !this.charge && hyp(w.x, w.y) < 0.12 && nearest(S, S.men[S.you]).d < 3); c.press = this.held.pass && m === "defend"; c.idle = this.idle; if (S.practice) c.idle = 0; S.human = true;
+    if (this.charge) { this.charge.t += dt * (this.setup.mode === "lesson" ? 0.75 : 1); if (this.charge.t > 1.05) { this.held.shoot = false; this.fire(); } else if (this.charge.early && m === "defend") this.charge = null; else if (S.queued && !this.duel) { const a = this.aimed().ask; S.queued.dx = a.dx; S.queued.dy = a.dy; } }
+    if (this.buf) { if (this.time > this.buf.until || m === "defend") this.buf = null; else if (canHit(S) && (S.owner === S.you || S.owner < 0 && hyp(S.ball.x - S.men[S.you].x, S.ball.y - S.men[S.you].y) < 1.2)) { const t = this.buf.k === "through"; this.buf = null; this.playIt(t); } }
+    return touching;
   }
   frame(dtReal: number) {
     const v = this.view; if (!v) return; this.time += dtReal; const P = this.perf; P.frames++; P.sum += dtReal; if (dtReal > 0.034) P.slow++; P.worst = Math.max(P.worst, dtReal);
+    if (this.duel) { this.online(dtReal); return; }
     if (this.rep) { this.playReplay(dtReal); this.hud(dtReal); return; }
     let S = this.S; if (this.cut && !this.paused) { this.away(dtReal); this.hud(dtReal); S = this.S; if (this.cut) { this.picture(S, dtReal, 1); return; } }
     if (this.les.card > 0) this.les.card += dtReal; if (this.turn.x || this.turn.y) this.look(this.turn.x * dtReal * 420, this.turn.y * dtReal * 260);
     if (!this.paused) {
-      const w = this.way(this.stick.x, this.stick.y), touching = hyp(this.stick.x, this.stick.y) > 0.12 || this.held.pass || this.held.shoot || this.held.skill || this.held.through; this.idle = touching ? 0 : this.idle + dtReal;
-      if (this.tackT > 0) { this.tackT -= 1 / 60; if (mode(S) !== "defend" || S.phase !== "play" || userTackle(S)) this.tackT = 0; }
-      const m = mode(S), c = S.ctl; c.mx = w.x; c.my = w.y; c.sprint = this.sprint; /* stand still with it and you put your body in the way */ c.shield = S.owner === S.you && (this.shield || !this.charge && hyp(w.x, w.y) < 0.12 && nearest(S, S.men[S.you]).d < 3); c.press = this.held.pass && m === "defend"; c.idle = this.idle; if (S.practice) c.idle = 0; S.human = true;
-      if (this.charge) { this.charge.t += dtReal * (this.setup.mode === "lesson" ? 0.75 : 1); if (this.charge.t > 1.05) { this.held.shoot = false; this.fire(); } else if (this.charge.early && m === "defend") this.charge = null; else if (S.queued) { const a = this.aimed().ask; S.queued.dx = a.dx; S.queued.dy = a.dy; } }
-      if (this.buf) { if (this.time > this.buf.until || m === "defend") this.buf = null; else if (canHit(S) && (S.owner === S.you || S.owner < 0 && hyp(S.ball.x - S.men[S.you].x, S.ball.y - S.men[S.you].y) < 1.2)) { const t = this.buf.k === "through"; this.buf = null; this.playIt(t); } }
+      const touching = this.hands(S, dtReal);
       this.freeze = Math.max(0, this.freeze - dtReal); this.wait = Math.max(0, this.wait - dtReal); const scale = this.freeze > 0 ? 0.04 : this.wait > 0 || this.reading ? 0 : S.adv ? 0.3 : 1;
       if (!(this.verdict && this.verT > 1.6)) { this.acc = Math.min(this.acc + dtReal * scale, H * 6); while (this.acc >= H) { this.acc -= H; this.before(S); step(S, H); this.events(S); this.record(S); if (this.S !== S || S.phase === "end") break; } }
       this.after(S, dtReal); if (this.S !== S || this.rep) { this.hud(dtReal); return; }
@@ -281,7 +317,7 @@ export class Session {
   // ───────── marks on the picture ─────────
   private marks(S: State, q: Seen, ex: number): Marks {
     const y = q.men[S.you], b = q.ball, on = S.phase !== "goal" && S.phase !== "end" && !this.cut, o = S.owner >= 0 ? S.men[S.owner] : null, own = S.owner === S.you || S.phase === "dead" && canHit(S), mk: Marks = { path: [], pathColor: "#ffffff", rings: [], you: on, rival: -1, excite: ex, trail: !!S.shot || hyp(S.ball.vx, S.ball.vy) > 15 && S.owner < 0 }; if (!on) return mk; if (this.setup.nemesis) { const v = q.men[S.rival]; if (v && !v.off) mk.rings.push({ x: v.x, y: v.y, r: 0.75, color: "#c77dff", a: 0.95 }); }
-    mk.ballMark = S.owner !== S.you && S.phase === "play"; mk.ballColor = !o ? "#ffffff" : o.team === 0 ? "#79b4ff" : "#ff6a55";
+    if (S.pal) { const v = q.men[S.pal.you]; mk.rings.push({ x: v.x, y: v.y, r: 0.75, color: "#c77dff", a: 0.95 }); } mk.ballMark = S.owner !== S.you && S.phase === "play"; mk.ballColor = !o ? "#ffffff" : o.team === 0 ? "#79b4ff" : "#ff6a55";
     if (S.lunge) mk.lunge = { id: S.lunge.by, k: clamp((S.lunge.at - S.t) / Math.max(0.1, S.lunge.at - S.lunge.t0), 0, 1) };
     if (this.setup.mode === "lesson" && LESSONS[this.les.n].id === "run" && !this.les.done) mk.rings.push({ x: this.les.spot.x, y: this.les.spot.y, r: 1.7, color: "#ffe14a", a: 0.95 });
     if (this.charge && (own || this.coming || S.owner < 0)) {
@@ -306,7 +342,7 @@ export class Session {
     const end = S.t - S.phaseT, k = this.setup.mode === "match" && !mine ? 1 : 3, cams = mine ? REPLAY_CAMS.slice(0, k) : (["net"] as ReplayCam[]);
     this.rep = { from: Math.max(this.frames[0].t, end - 3.4), to: end + 0.7, t: 0, cams, i: 0, men: S.men.map((m) => ({ ...m, gk: m.gk ? { ...m.gk } : null })), ball: { ...S.ball }, label: "", team: S.kickTeam === 1 ? 0 : 1, who: S.scorer, first: true }; this.rep.t = this.rep.from; this.charge = null;
   }
-  skipReplay() { const r = this.rep; if (!r) return; this.rep = null; this.cam.ready = false; if (this.S.phase === "goal") this.S.phaseT = Math.max(this.S.phaseT, 6.6); }
+  skipReplay() { const r = this.rep; if (!r) return; this.rep = null; this.cam.ready = false; if (this.S.phase === "goal" && !this.duel) this.S.phaseT = Math.max(this.S.phaseT, 6.6); }
   private playReplay(dt: number) {
     const r = this.rep!, v = this.view!, F = this.frames; const left = r.to - 0.7 - r.t, slow = left < 1.1 && left > -0.25 ? 0.38 : 0.9; if (!this.paused) r.t += dt * slow;
     if (r.t > r.to) { r.i++; r.t = Math.max(r.from, r.to - 2.6); r.first = true; if (r.i >= r.cams.length) { this.skipReplay(); return; } }
@@ -336,6 +372,7 @@ export class Session {
     const hint = !mine || S.phase !== "dead" || !r!.ready && !r!.quick ? (r && r.kind === "corner" && r.team === 0 ? "Get in the box. Hold Shoot as it comes over." : "") : r!.kind === "kickoff" ? "Your kick-off. Pass it, or run with it." : r!.kind === "penalty" ? "Hold Shoot, push left or right to pick the corner, let go in the green." : r!.kind === "throw-in" ? "Push towards a team-mate and pass." : r!.kind === "corner" ? "Pass it short, or Cross." : r!.direct ? "Hold Shoot to go for goal, or pass." : "Pass it, or take it quickly.";
     const sit = this.sit ? SITS.find((q) => q.id === this.sit)! : null, L2 = this.setup.mode === "lesson" ? LESSONS[this.les.n] : null, foe = own ? nearest(S, y).d : 9;
     this.onHud({
+      line: !this.duel || this.lag < 0.25 || S.phase === "end" ? "" : this.heard >= 0 ? "Waiting for the other player" : "Waiting for them to get to the ground",
       score: [...S.score] as [number, number], clock: S.golden ? `ET ${clock}` : clock, phase: S.phase, side: m, sideText: m === "ball" ? "Your ball" : m === "attack" ? "Attacking" : m === "defend" ? "Defending" : "Loose ball", btn, charge: this.charge ? clamp(this.charge.t / 0.95, 0, 1.12) : -1, near: foe < 2.6 ? "tight" : foe > 6 ? "free" : "",
       note: this.noteT > 0 ? this.note : "", big: this.big, cut: this.cut ? this.cut.why : null, whatIf: this.canWhatIf, sandbox: !!this.real, foul: S.adv ? clamp((S.adv.until - S.t) / 0.55, 0, 1) : 0, foulBox: !!S.adv?.box, replay: this.rep?.label ?? "", celebrate: S.phase === "goal" && S.kickTeam === 1 && !this.rep && !this.real && this.setup.mode !== "lesson", duel: this.setup.nemesis ? { name: this.setup.nemesis.split(" ").pop()!, you: S.rivalDuels[0], he: S.rivalDuels[1] } : null, mates: this.mates, ballOff, momentum: S.momentum, energy: y.energy,
       sit: sit ? { name: sit.name, line: this.since < 4 ? sit.line : "", tip: sit.tip, n: this.setup.mode !== "practice" ? this.sitN + 1 : this.sitTries + 1, of: this.setup.mode !== "practice" ? this.order.length : 0, won: this.sitWon, tries: this.sitTries, pts: this.ptsAll } : null, verdict: this.verdict && this.verT > 0.7 ? this.verdict : null,

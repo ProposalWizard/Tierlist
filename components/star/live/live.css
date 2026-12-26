@@ -96,3 +96,11 @@ body:has(.lm) [data-admin-nav], body:has(.lm) [data-cookie-banner], body:has(.lm
 .lmc-res { list-style: none; margin: 0; padding: 6px 12px; border-radius: 12px; background: #16233b; color: #fff; } .lmc-res li { display: grid; grid-template-columns: 1fr 64px 1fr; padding: 8px 0; } .lmc-res li + li { border-top: 1px solid rgba(255, 255, 255, .09); } .lmc-res b { text-align: center; font-variant-numeric: tabular-nums; } .lmc-res span:first-child { text-align: right; } .lmc-res .me { font-weight: 800; color: #ffd84a; }
 .lmc-vote { list-style: none; margin: 0; padding: 0; } .lmc-vote li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; } .lmc-vote li + li { border-top: 1px solid rgba(255, 255, 255, .09); } .lmc-vote .me { font-weight: 900; color: #ffd84a; } .lmc-vote small { display: block; font-size: 14px; color: #c4cede; } .lmc-vote.lmc-card { padding: 8px 18px; }
 .lm-news { margin: 14px 0; padding: 14px 16px; border-radius: 10px; background: rgba(255, 216, 74, .14); } .lm-news b { display: block; font-size: 21px; font-weight: 900; color: #ffd84a; } .lm-news span { line-height: 1.5; }
+
+/* ── online ── */
+.lmo { display: grid; gap: 12px; justify-items: start; padding: 22px; border: 2px solid #24344f; border-radius: 14px; background: #fff; color: #17202f; }
+.lmo h2 { margin: 0; font-size: 26px; } .lmo p { margin: 0; max-width: 46ch; } .lmo strong { font-size: clamp(34px, 11vw, 60px); letter-spacing: .14em; line-height: 1.1; }
+.lmo-b { display: flex; flex-wrap: wrap; gap: 10px; } .lmo-n { margin: 0; }
+.lmo-f { display: grid; gap: 12px; } .lmo-f form { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; } .lmo-f form .lmc-in { width: 170px; letter-spacing: .1em; }
+.lmo-f form button:disabled { opacity: .5; }
+.lm-line { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); padding: 10px 18px; border-radius: 10px; background: rgba(10, 18, 32, .86); color: #fff; font-weight: 700; z-index: 6; pointer-events: none; text-align: center; }
