@@ -175,7 +175,7 @@ export interface State {
   /** Practice: no clock, no half time, ends when the ball is dead. */
   practice: boolean;
   /** How strong the computer is overall (0.8 easy .. 1.2 hard). */
-  level: number;
+  level: number; /** The road's climb: 0 the first club .. 1 the last. Not set in lessons and practice. */ edge?: number; /** Your signature moves (career.ts). */ perks?: string[];
   /** The other side is a man short, or yours: only for the picture and the talk. */
   lastMinute: boolean;
   /** Seconds since the ball was last near a goal, a shot, or changed hands: keeps the game moving. */

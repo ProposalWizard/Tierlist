@@ -235,7 +235,7 @@ function defend(S: State, m: Man, own: Man | null, path: PathPt[]) {
   if (mk && !mk.off) {
     const u = U(t, mk.y), danger = 1 - smooth01((u - 12) / 34), a = Math.atan2(gy - mk.y, gx - mk.x);
     // the poorer the defender, the later he reads the run
-    const shadow = mk.id === S.you && S.way?.shadow && m.id === S.rival, read = 0.12 + (1 - def) * 0.45, mx = mk.x + mk.vx * (0.35 - read), my = mk.y + mk.vy * (0.35 - read), gap = lerp(4.4, 2.1, danger) * (t === 1 ? S.way?.room ?? 1 : 1) * (mk.id === S.you && S.way?.shadow && m.id === S.rival && S.human ? 0.75 : mk.id === S.you ? (S.human ? 1.15 + S.help * 1.05 : m.id === S.rival ? 0.65 : 1) : S.human && S.owner === S.you ? 1 + S.help * 0.45 : 1);
+    const shadow = mk.id === S.you && S.way?.shadow && m.id === S.rival, read = 0.12 + (1 - def) * 0.45, mx = mk.x + mk.vx * (0.35 - read), my = mk.y + mk.vy * (0.35 - read), gap = lerp(4.4, 2.1, danger) * (t === 1 ? S.way?.room ?? 1 : S.edge !== undefined ? 1.3 + S.edge * 0.4 : 1) * (mk.id === S.you && S.way?.shadow && m.id === S.rival && S.human ? 1.3 * (S.perks?.includes("ghost") ? 1.4 : 1) : mk.id === S.you ? (S.human ? (1.15 + S.help * 1.05) * (S.perks?.includes("ghost") ? 1.35 : 1) : m.id === S.rival ? 0.65 : 1) : S.human && S.owner === S.you ? 1 + S.help * 0.45 : 1);
     let x = mx + Math.cos(a) * gap, y = my + Math.sin(a) * gap;
     const w = shadow ? 0.95 : clamp(0.35 + danger * 0.6, 0, 0.95) * (isDef(m.role) ? 1 : 0.75);
     x = lerp(h.x, x, w); y = lerp(h.y, y, w);
@@ -266,7 +266,7 @@ function onBall(S: State, m: Man) {
   // shoot
   if (u > 70) {
     const xg = shotValue(S, m) * (1 + clamp(held - 1.5, 0, 2) * 0.05);
-    if (xg > 0.016) consider(xg * 2 * late * (S.human && t === S.men[S.you].team && S.lastPasser === S.you ? xg > 0.09 ? 3 : xg > 0.05 ? 1.4 : 0.5 : 1) + (u > 88 ? 0.05 : u > 79 ? 0.03 : 0.008), () => aiShoot(S, m, false));
+    if (xg > 0.016) consider(xg * 2 * late * (S.human && t === S.men[S.you].team && S.lastPasser === S.you ? xg > 0.09 ? 3 : xg > 0.05 ? 1.4 : 0.5 : t === 1 && S.edge !== undefined ? t === 1 ? 1.6 : 1 - S.edge * 0.45 : 1) + (u > 88 ? 0.05 : u > 79 ? 0.03 : 0.008), () => aiShoot(S, m, false));
   }
   // pass
   for (const q of S.men) {
@@ -345,12 +345,12 @@ export function passOption(S: State, m: Man, q: Man): PassOption | null {
     if (q.id === S.you && S.human && !cross) { const you1 = reachTime(q, x, y, 0.8), air = loft ? 0.75 + d * 0.036 : passTime(S, d, false); let foe = 9; for (const o of S.men) if (!o.off && o.team !== t && !o.keeper) foe = Math.min(foe, reachTime(o, x, y, 0.5)); const lead = foe - Math.max(you1, air); if (loft && (lead < 0.4 || you1 > air + 0.7) || behind && U(t, y) > U(t, q.y) + 3 && lead < -0.45) continue; }
     let val = threat(t, x, y); if (cross) val = openXg(t, x, y) * 0.5; else if (inBox && !loft) val = Math.max(val, openXg(t, x, y) * 0.95 + 0.02);
     // room to turn, and forward is better than sideways
-    val += clamp(near - 0.5, 0, 1.4) * 0.007 + clamp((U(t, y) - bu) / 30, -1, 1) * (bu < 45 ? 0.022 : 0.016);
+    val += clamp(near - 0.5, 0, 1.4) * 0.007 + clamp((U(t, y) - bu) / 30, -1, 1) * (bu < 45 ? 0.022 : 0.016) * (t === 1 && S.edge !== undefined ? 1.6 : 1); // a club you meet on the road comes at you
     // clean through: nobody left but the keeper
     if (behind && U(t, y) > p.line + 1 && U(t, y) > 70) val += 0.05;
     let s = pr * val - (1 - pr) * loss(t, x, y);
     // you are the man they look for, more so the freer you are
-    if (q.id === S.you) { if (S.practice && !S.human) s += 0.007; else s += (0.065 + clamp(near - 0.35, 0, 1.2) * 0.07) * (S.human ? 1 + clamp((U(t, y) - 60) / 22, 0, 1) * 1.3 : 1) * (0.5 + S.help * 0.6) * pr * (1 + clamp((S.t - (S.seen ?? 0) - 3) / 5, 0, 4.5)); }
+    if (q.id === S.you) { if (S.practice && !S.human) s += 0.007; else s += (0.065 + clamp(near - 0.35, 0, 1.2) * 0.07) * (S.human ? 1 + clamp((U(t, y) - 60) / 22, 0, 1) * (1.3 + (S.edge ?? 0) * 2.2) : 1) * (0.5 + S.help * 0.6) * pr * (1 + clamp((S.t - (S.seen ?? 0) - 3) / 5, 0, 4.5)); }
     // in a set-up move your side goes for goal
     if (S.practice && t === 0 && U(t, y) < bu - 2) s -= 0.03;
     if (q.id === S.you && S.call && S.t < S.call.until) s += 0.3 * pr + 0.05;
@@ -370,7 +370,7 @@ export function aiShoot(S: State, m: Man, first: boolean, forced?: ShotAsk["kind
   let kind: ShotAsk["kind"] = forced ?? (b.z > 1.35 ? "header" : b.z > 0.6 ? "volley" : b.z > 0.24 ? "half-volley" : first ? "first-time" : "normal");
   const r = rand(S), out = k ? hyp(k.x - CX, k.y - gy) : 0;
   if (!forced && kind === "normal") { if (d > 15 && d < 26 && r < 0.4 * k01(m.sk.tech) + 0.08) kind = "finesse"; else if (d > 21 && r > 0.82) kind = r > 0.93 ? "knuckle" : "power"; else if (d < 14 && r < 0.45) kind = "low"; if (out > 4.5 && d < 24 && d > 9 && r < 0.25 + sh * 0.2) kind = "chip"; }
-  shoot(S, m, { kind, dx: x - b.x, dy: gy - b.y, power: clamp(0.5 + d * 0.014 + rand(S) * 0.2, 0.4, 0.98), curl: 0, timing: first ? rand(S) * 0.5 : rand(S) * 0.12, steady: S.human && t === S.men[S.you].team && S.lastPasser === S.you ? 0.62 : undefined });
+  shoot(S, m, { kind, dx: x - b.x, dy: gy - b.y, power: clamp(0.5 + d * 0.014 + rand(S) * 0.2, 0.4, 0.98), curl: 0, timing: first ? rand(S) * 0.5 : rand(S) * 0.12, steady: S.human && t === S.men[S.you].team && S.lastPasser === S.you ? S.perks?.includes("vision") ? 0.42 : 0.62 : t === 1 && S.edge !== undefined ? lerp(0.65, 0.5, S.edge) : undefined });
 }
 
 /**
