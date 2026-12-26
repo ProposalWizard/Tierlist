@@ -127,12 +127,12 @@ const PLACES: Record<number, Weather> = {
   // the last gold of the day, from the far end of the track
   4: { ...SUN, wet: 0.35, stone: [1.55, 1.44, 1.3], warm: [0.3, 0.14, 0.01], deep: 0.62,
     sky: { pool: "#5f78d0", top: "#32509e", mid: "#e08a5c", low: "#ffd078", dark: "#8f5f7a", light: "#ffca86", cover: 0.62, solid: 0.94, drift: 0.004, glow: "#ffa040", glowK: 0.8 },
-    fog: { color: "#f2b478", near: 34, far: 300 }, sun: { color: "#ffac48", intensity: 4.6, dir: [-0.62, 0.46, 0.56] }, hemi: ["#b0b4f4", "#8a7040", 1.35],
+    fog: { color: "#f2b478", near: 34, far: 300 }, sun: { color: "#ffbc62", intensity: 4.3, dir: [-0.62, 0.46, 0.56] }, hemi: ["#b4d0f4", "#7c8040", 1.6],
     lit: { window: 0.7, shed: 0.8, lamp: 0.6 }, env: 0.26, exposure: 0.95 },
   // dusk: the sky does the lighting, and everything with a flame or a bulb in it is the brightest thing there
   5: { ...SUN, wet: 0.6, stone: [1.35, 1.25, 1.3], warm: [0.12, 0.04, 0.02], deep: 0.4,
     sky: { top: "#141d5a", mid: "#6a4696", low: "#ff9460", dark: "#3f2f6e", light: "#f58c78", cover: 0.62, solid: 0.9, drift: 0.004, glow: "#ff7a3a", glowK: 0.5 },
-    fog: { color: "#8a5f92", near: 26, far: 260 }, sun: { color: "#ffb48c", intensity: 2.9, dir: [-0.72, 0.44, 0.42] }, hemi: ["#96b0f4", "#6a5a5c", 1.95], shadow: 0.8,
+    fog: { color: "#8a5f92", near: 26, far: 260 }, sun: { color: "#ffb48c", intensity: 2.9, dir: [-0.72, 0.44, 0.42] }, hemi: ["#a8c0fc", "#786a62", 2.35], shadow: 0.8,
     lit: { window: 1.1, shed: 1.3, lamp: 1.2 }, env: 0.22, exposure: 1.02, balloon: 0.6 },
 };
 
