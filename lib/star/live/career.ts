@@ -52,9 +52,9 @@ export const division = (cups: number) => { let i = 0; while (i + 1 < DIVISIONS.
 export function cupsAfter(cups: number, res: number, goalsDone: number, best: number): number {
   const floor = DIVISIONS[division(best)].at; return Math.max(floor, cups + (res > 0 ? 30 + goalsDone * 5 : res === 0 ? 8 : -(12 + division(cups) * 2)));
 }
-const A = ["Ashby", "Briar", "Calder", "Dunmore", "Eastmoor", "Fenwick", "Glenrock", "Hollin", "Inverley", "Juniper", "Kirkhaven", "Larkhill", "Marlow", "Nettleby", "Oakridge", "Penrose", "Quarry", "Ravens", "Stonefield", "Thornbury", "Upton", "Vexley", "Westbrook", "Yarrow"], B = ["Town", "United", "Athletic", "Rangers", "City", "Albion", "Wanderers", "FC"];
-const COL: [string, string, string][] = [["#c0392b", "#ffffff", "#ffffff"], ["#0f7d57", "#ffffff", "#0b2e22"], ["#f0a020", "#1b1b1f", "#1b1b1f"], ["#6b2fa0", "#f2d16b", "#ffffff"], ["#111418", "#e8e8ea", "#111418"], ["#f3f5f8", "#c0392b", "#1b1b1f"], ["#4fb0d8", "#12324a", "#ffffff"], ["#8a1538", "#7fd1e8", "#ffffff"], ["#e0d12a", "#145c36", "#145c36"], ["#e86aa0", "#2a1030", "#2a1030"]];
-const WAYS: { way: Rival["way"]; line: string }[] = [
+export const TOWNS = ["Ashby", "Briar", "Calder", "Dunmore", "Eastmoor", "Fenwick", "Glenrock", "Hollin", "Inverley", "Juniper", "Kirkhaven", "Larkhill", "Marlow", "Nettleby", "Oakridge", "Penrose", "Quarry", "Ravens", "Stonefield", "Thornbury", "Upton", "Vexley", "Westbrook", "Yarrow"], ENDS = ["Town", "United", "Athletic", "Rangers", "City", "Albion", "Wanderers", "FC"];
+export const COL: [string, string, string][] = [["#c0392b", "#ffffff", "#ffffff"], ["#0f7d57", "#ffffff", "#0b2e22"], ["#f0a020", "#1b1b1f", "#1b1b1f"], ["#6b2fa0", "#f2d16b", "#ffffff"], ["#111418", "#e8e8ea", "#111418"], ["#f3f5f8", "#c0392b", "#1b1b1f"], ["#4fb0d8", "#12324a", "#ffffff"], ["#8a1538", "#7fd1e8", "#ffffff"], ["#e0d12a", "#145c36", "#145c36"], ["#e86aa0", "#2a1030", "#2a1030"]];
+export const WAYS: { way: Rival["way"]; line: string }[] = [
   { way: { room: 1.15 }, line: "An honest, open game." }, { way: { line: 5 }, line: "They stand high up. Run in behind." }, { way: { press: 0.8, line: 2 }, line: "They press in packs. Move it early." },
   { way: { line: -5 }, line: "Packed in deep. Be patient, or shoot from range." }, { way: { keep: 0.9 }, line: "They keep the ball. Win it when you can." }, { way: { line: 3, press: 0.3 }, line: "Quick on the break. Watch behind you." },
 ];
@@ -63,7 +63,7 @@ const hash = (n: number) => { let h = Math.imul(n + 77, 2654435761) >>> 0; h = M
 export const NEMESIS = "Marco Vance", meets = (n: number) => n % 4 === 3;
 /** The next club in the league: fixed until you play it, and as good as your trophies say. */
 export function leagueFoe(n: number, cups: number): Rival {
-  const h = hash(n), w = WAYS[(h >>> 4) % WAYS.length], c = COL[(h >>> 9) % COL.length], name = `${A[(n * 7 + 3) % A.length]} ${B[(h >>> 14) % B.length]}`, his = meets(n);
+  const h = hash(n), w = WAYS[(h >>> 4) % WAYS.length], c = COL[(h >>> 9) % COL.length], name = `${TOWNS[(n * 7 + 3) % TOWNS.length]} ${ENDS[(h >>> 14) % ENDS.length]}`, his = meets(n);
   return { id: `league-${n}`, name, short: name.slice(0, 3).toUpperCase(), level: Math.min(2, 0.88 + cups / 1650 * 0.87), way: his ? { ...w.way, shadow: true } : w.way, line: his ? `${NEMESIS} is playing for them, and he's marking you.` : w.line, kit: { shirt: c[0], trim: c[1], shorts: c[2], socks: c[0] }, lean: {}, tod: (["day", "golden", "night"] as const)[(h >>> 18) % 3], rain: (h >>> 20) % 7 === 0 ? 0.7 : 0 };
 }
 

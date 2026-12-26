@@ -4,7 +4,7 @@
  * table back. Scores come from the player's own browser, so this is for people
  * who know each other; a public table needs matches checked on the server first.
  */
-import { clubOf } from "./clubs";
+import { TEAMS } from "./season";
 
 export interface Row { name: string; cups: number; level: number; club: string | null; day: number; me: boolean }
 export interface Sent { cups: number; level: number; club: string | null; day: string; dayBest: number }
@@ -13,7 +13,7 @@ export type Answer = { rows: Row[] } | { off: "signedOut" | "notReady" | "noAcce
 /** Only sensible numbers get in. */
 export function clean(b: unknown, today: string): Sent | null {
   if (!b || typeof b !== "object") return null; const q = b as Record<string, unknown>, int = (v: unknown, lo: number, hi: number) => typeof v === "number" && Number.isInteger(v) && v >= lo && v <= hi;
-  if (!int(q.cups, 0, 20000) || !int(q.level, 1, 30) || !int(q.dayBest, 0, 10000) || q.club !== null && !(typeof q.club === "string" && clubOf(q.club))) return null;
+  if (!int(q.cups, 0, 20000) || !int(q.level, 1, 30) || !int(q.dayBest, 0, 10000) || q.club !== null && !(typeof q.club === "string" && Object.prototype.hasOwnProperty.call(TEAMS, q.club))) return null;
   return { cups: q.cups as number, level: q.level as number, club: q.club as string | null, day: today, dayBest: q.day === today ? q.dayBest as number : 0 };
 }
 export const byCups = (r: Row[]) => r.filter((x) => x.cups > 0 || x.me).sort((a, b) => b.cups - a.cups || b.level - a.level || a.name.localeCompare(b.name));

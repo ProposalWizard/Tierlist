@@ -19,7 +19,7 @@ import { daily, goalsFor, points, type Goal } from "./progress";
 import type { LiveView, Marks, Seen } from "./view";
 
 export type Mode = "match" | "moments" | "practice" | "lesson" | "daily";
-export interface Setup { mode: Mode; style: StyleId; name: string; level: number; rain: number; seed: number; cam: CamMode; sit?: SitId; minutes?: number; help?: number; rival?: Rival; goals?: number; day?: string; sk?: Skills; perks?: string[]; nemesis?: string; /** What your club adds to your team-mates. */ mates?: Partial<Skills> }
+export interface Setup { mode: Mode; style: StyleId; name: string; level: number; rain: number; seed: number; cam: CamMode; sit?: SitId; minutes?: number; help?: number; rival?: Rival; goals?: number; day?: string; sk?: Skills; perks?: string[]; nemesis?: string; /** What your club adds to your team-mates. */ mates?: Partial<Skills>; /** A cup tie: somebody has to win. */ knock?: boolean; /** On the bench: you come on at 60 minutes. */ bench?: [number, number] }
 export type Chip = "auto" | "finesse" | "power" | "low" | "chip" | "outside" | "knuckle";
 export const CHIPS: { id: Chip; label: string }[] = [{ id: "auto", label: "Auto" }, { id: "finesse", label: "Curl" }, { id: "low", label: "Low" }, { id: "chip", label: "Chip" }, { id: "power", label: "Power" }, { id: "outside", label: "Outside" }, { id: "knuckle", label: "Knuckle" }];
 export type Btn = "pass" | "through" | "shoot" | "skill";
@@ -62,7 +62,7 @@ export class Session {
 
   constructor(o: Setup) {
     this.setup = o; this.camMode = o.cam; const help = o.help ?? 0.6;
-    if (o.mode === "match") { this.goals = goalsFor(o.goals ?? o.seed); this.S = newMatch(matchFor({ seed: o.seed, style: o.style, name: o.name, level: o.level, rain: o.rain, wear: 0.3, help, rival: o.rival, sk: o.sk, perks: o.perks, nemesis: o.nemesis, mates: o.mates, playSeconds: (o.minutes ?? 6) * 84 })); this.S.human = true; this.S.help = help; }
+    if (o.mode === "match") { this.goals = goalsFor(o.goals ?? o.seed); this.S = newMatch(matchFor({ seed: o.seed, style: o.style, name: o.name, level: o.level, rain: o.rain, wear: 0.3, help, rival: o.rival, sk: o.sk, perks: o.perks, nemesis: o.nemesis, mates: o.mates, knock: o.knock, bench: o.bench, playSeconds: (o.minutes ?? 6) * 84 })); this.S.human = true; this.S.help = help; if (o.bench) this.banner("You're coming on", `${o.bench[0]} - ${o.bench[1]}, 60 minutes gone`, "plain", 2.8); }
     else if (o.mode === "lesson") this.S = this.teach(0);
     else { const d = o.mode === "daily" ? daily(o.day) : null; this.order = d ? [d.sit, d.sit, d.sit] : o.mode === "practice" && o.sit ? [o.sit] : shuffle(SITS.map((s) => s.id), o.seed).slice(0, 8); if (d) this.setup = { ...o, seed: d.seed }; this.S = this.make(this.order[0]); }
   }
@@ -162,7 +162,7 @@ export class Session {
   again() { if (this.setup.mode !== "practice" && this.setup.mode !== "moments") return; if (this.setup.mode === "practice") this.sitN++; this.S = this.make(this.sit!); }
   skipLesson() { if (this.setup.mode !== "lesson") return; if (this.les.n >= LESSONS.length - 1) this.finish(); else this.S = this.teach(this.les.n + 1); }
   private finish() {
-    if (this.ended) return; this.ended = true; const S = this.S, g = this.goals.map((q) => ({ text: q.text, done: q.now(S) >= q.n })), won = S.score[0] > S.score[1];
+    if (this.ended) return; this.ended = true; const S = this.S, g = this.goals.map((q) => ({ text: q.text, done: q.now(S) >= q.n })), won = S.score[0] > S.score[1] || S.pens === 0;
     this.onEnd({ S, mode: this.setup.mode, won: this.sitWon, of: this.order.length, rating: rate(S), learnt: learnt(S), goals: g, stars: won ? 1 + g.filter((q) => q.done).length : 0, pts: this.pts });
   }
   private lesson(S: State, dt: number) {
@@ -269,10 +269,10 @@ export class Session {
         case "red": this.banner("Red card", nm(e.who), e.team === 1 ? "good" : "bad", 2.4); break;
         case "kickoff": this.snd.play("whistle-start", 0.6); break;
         case "half": this.snd.play("whistle-half", 0.7); this.banner("Half time", `${S.score[0]} - ${S.score[1]}`, "plain", 2.6); break;
-        case "full": this.snd.play("whistle-full", 0.8); this.banner("Full time", `${S.score[0]} - ${S.score[1]}`, "plain", 3); break;
+        case "full": this.snd.play("whistle-full", 0.8); this.banner(S.pens === undefined ? "Full time" : S.pens === 0 ? "You win on penalties!" : "They win on penalties", `${S.score[0]} - ${S.score[1]}`, S.pens === undefined ? "plain" : S.pens === 0 ? "good" : "bad", 3); break;
         case "call": case "point": this.snd.shout(0); break;
         case "dummy": this.say("Dummy!", 1); break;
-        case "info": if (e.s === "advantage" && live) this.say("Advantage", 1.2); if (e.s === "stayed-up") this.say("Stayed on your feet!", 1.5); break;
+        case "info": if (e.s === "golden") { this.snd.play("whistle-half", 0.7); this.banner("Extra time", "Next goal wins", "plain", 3); } if (e.s === "advantage" && live) this.say("Advantage", 1.2); if (e.s === "stayed-up") this.say("Stayed on your feet!", 1.5); break;
       }
     }
     S.ev.length = 0;
@@ -327,7 +327,7 @@ export class Session {
       if (own) for (const q of S.men) { const p = this.open.get(q.id); if (p === undefined) continue; const e = edge(q.x, q.y, 1); if (e && this.mates.length < 5 && !this.mates.some((k) => hyp(k.x - e.x, k.y - e.y) < 40)) this.mates.push({ id: q.id, x: e.x, y: e.y, num: q.num, color: p > 0.6 ? GO : p > 0.35 ? MAYBE : "#c9d2de", pick: q.id === this.tgt?.id }); }
       else { const e = edge(S.ball.x, S.ball.y, S.ball.z); if (e) ballOff = { ...e, d: Math.round(d) }; }
     }
-    const min = Math.floor(S.clock / 60), base = S.half === 1 ? 45 : 90, clock = S.clock > base * 60 ? `${base}+${Math.max(1, Math.ceil((S.clock - base * 60) / 60))}'` : `${min}'`, no: BtnShow = { label: "", on: false, hot: false };
+    const min = Math.floor(S.clock / 60), base = S.half === 1 ? 45 : S.golden ? 120 : 90, clock = S.clock > base * 60 ? `${base}+${Math.max(1, Math.ceil((S.clock - base * 60) / 60))}'` : `${min}'`, no: BtnShow = { label: "", on: false, hot: false };
     const btn: Hud["btn"] = m === "ball" ? { pass: { label: "Pass", on: hit && r?.kind !== "penalty", hot: false }, through: { label: "Through", on: hit && r?.kind !== "penalty" && r?.kind !== "corner", hot: (this.ahead?.p ?? 0) > 0.62 }, shoot: { label: r?.kind === "corner" ? "Cross" : "Shoot", on: hit && r?.kind !== "throw-in", hot: openXg(0, S.ball.x, S.ball.y) > 0.07 }, skill: play ? { label: S.lunge ? "Skill now!" : c === "knock" ? "Knock on" : "Skill", on: true, hot: !!S.lunge } : no }
       : m === "defend" && play ? { pass: { label: "Press", on: true, hot: d < 14 && !this.held.pass }, through: no, shoot: { label: "Slide", on: d < 7, hot: d > 2.4 && d < 4.6 }, skill: { label: "Tackle", on: d < 3.1, hot: d < 2.8 } }
       : play ? { pass: { label: coming ? "One touch" : "Call", on: true, hot: false }, through: { label: coming ? "First-time through" : "Call long", on: true, hot: false }, shoot: { label: "First time", on: coming || S.owner < 0 && d < 14 || S.pass?.to === S.you, hot: coming && openXg(0, y.x, y.y) > 0.07 }, skill: { label: c === "dummy" ? "Dummy" : "", on: c === "dummy", hot: false } } : { pass: no, through: no, shoot: m === "attack" && S.phase === "dead" && r?.team === 0 ? { label: "First time", on: true, hot: false } : no, skill: no };
@@ -336,7 +336,7 @@ export class Session {
     const hint = !mine || S.phase !== "dead" || !r!.ready && !r!.quick ? (r && r.kind === "corner" && r.team === 0 ? "Get in the box. Hold Shoot as it comes over." : "") : r!.kind === "kickoff" ? "Your kick-off. Pass it, or run with it." : r!.kind === "penalty" ? "Hold Shoot, push left or right to pick the corner, let go in the green." : r!.kind === "throw-in" ? "Push towards a team-mate and pass." : r!.kind === "corner" ? "Pass it short, or Cross." : r!.direct ? "Hold Shoot to go for goal, or pass." : "Pass it, or take it quickly.";
     const sit = this.sit ? SITS.find((q) => q.id === this.sit)! : null, L2 = this.setup.mode === "lesson" ? LESSONS[this.les.n] : null, foe = own ? nearest(S, y).d : 9;
     this.onHud({
-      score: [...S.score] as [number, number], clock, phase: S.phase, side: m, sideText: m === "ball" ? "Your ball" : m === "attack" ? "Attacking" : m === "defend" ? "Defending" : "Loose ball", btn, charge: this.charge ? clamp(this.charge.t / 0.95, 0, 1.12) : -1, near: foe < 2.6 ? "tight" : foe > 6 ? "free" : "",
+      score: [...S.score] as [number, number], clock: S.golden ? `ET ${clock}` : clock, phase: S.phase, side: m, sideText: m === "ball" ? "Your ball" : m === "attack" ? "Attacking" : m === "defend" ? "Defending" : "Loose ball", btn, charge: this.charge ? clamp(this.charge.t / 0.95, 0, 1.12) : -1, near: foe < 2.6 ? "tight" : foe > 6 ? "free" : "",
       note: this.noteT > 0 ? this.note : "", big: this.big, cut: this.cut ? this.cut.why : null, whatIf: this.canWhatIf, sandbox: !!this.real, foul: S.adv ? clamp((S.adv.until - S.t) / 0.55, 0, 1) : 0, foulBox: !!S.adv?.box, replay: this.rep?.label ?? "", celebrate: S.phase === "goal" && S.kickTeam === 1 && !this.rep && !this.real && this.setup.mode !== "lesson", duel: this.setup.nemesis ? { name: this.setup.nemesis.split(" ").pop()!, you: S.rivalDuels[0], he: S.rivalDuels[1] } : null, mates: this.mates, ballOff, momentum: S.momentum, energy: y.energy,
       sit: sit ? { name: sit.name, line: this.since < 4 ? sit.line : "", tip: sit.tip, n: this.setup.mode !== "practice" ? this.sitN + 1 : this.sitTries + 1, of: this.setup.mode !== "practice" ? this.order.length : 0, won: this.sitWon, tries: this.sitTries, pts: this.ptsAll } : null, verdict: this.verdict && this.verT > 0.7 ? this.verdict : null,
       hint, goals: this.goals.map((g) => ({ text: g.text, now: Math.min(g.n, g.now(S)), n: g.n })), lesson: L2 ? { n: this.les.n + 1, of: LESSONS.length, name: L2.name, line: L2.line, how: L2.how, short: L2.short, mouse: L2.mouse, card: this.reading, got: this.les.need > 1 ? `${Math.min(this.les.got, this.les.need)} of ${this.les.need}` : "", done: this.les.done > 0 } : null,
@@ -350,7 +350,7 @@ export class Session {
 function shuffle<A>(a: A[], seed: number) { const o = [...a]; let s = (seed * 9301 + 49297) >>> 0; for (let i = o.length - 1; i > 0; i--) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const j = s % (i + 1); [o[i], o[j]] = [o[j], o[i]]; } return o; }
 /** A mark out of ten, the way a paper would. */
 export function rate(S: State): number {
-  const m = S.me, res = Math.sign(S.score[0] - S.score[1]); return Math.round(clamp(6 + m.goals * 1.05 + m.assists * 0.75 + m.keyPasses * 0.14 + m.on * 0.12 + m.beaten * 0.04 + Math.min(1.2, m.tackles * 0.07) + (m.passes > 3 ? (m.passOk / m.passes - 0.7) * 1.2 : 0) - m.lost * 0.07 + res * 0.3, 3, 10) * 10) / 10;
+  const m = S.me, res = Math.sign(S.score[0] - S.score[1]); return Math.round(clamp(5.6 + m.goals * 0.9 + m.assists * 0.8 + m.keyPasses * 0.14 + m.on * 0.1 + Math.min(0.7, m.beaten * 0.03) + Math.min(0.7, m.tackles * 0.06) + (m.passes > 3 ? (m.passOk / m.passes - 0.7) * 1.2 : 0) - m.lost * 0.07 + res * 0.3, 3, 10) * 10) / 10;
 }
 /** What the other side worked out about you. */
 export function learnt(S: State): string[] {

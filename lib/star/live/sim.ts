@@ -15,7 +15,7 @@ import { aiShoot, duel, makePlan, meet, passOption, shape, shotValue, think, tri
 
 export interface PlayerIn { name: string; num: number; sk: Skills; tall?: number; build?: number }
 export interface TeamIn { players: PlayerIn[] /* eleven, in ROLES order */ }
-export interface MatchIn { seed: number; teams: [TeamIn, TeamIn]; /** Which of your eleven is you. */ you: Role; rain?: number; wear?: number; level?: number; /** How much the game helps you, 0..1. */ help?: number; /** Seconds of play that make a match (about 1000). */ playSeconds?: number; way?: Way; edge?: number; perks?: string[]; /** Your rival's name, when he is playing. */ nemesis?: string }
+export interface MatchIn { seed: number; teams: [TeamIn, TeamIn]; /** Which of your eleven is you. */ you: Role; rain?: number; wear?: number; level?: number; /** How much the game helps you, 0..1. */ help?: number; /** Seconds of play that make a match (about 1000). */ playSeconds?: number; way?: Way; edge?: number; perks?: string[]; /** Your rival's name, when he is playing. */ nemesis?: string; /** A cup tie. */ knock?: boolean; /** You come on at 60 minutes, with the score like this. */ bench?: [number, number] }
 
 const zero = (): TeamStats => ({ shots: 0, on: 0, goals: 0, passes: 0, passOk: 0, corners: 0, fouls: 0, poss: 0, xg: 0, saves: 0, tackles: 0, offsides: 0 });
 const plan = () => ({ chase: -1, chase2: -1, cover: -1, line: 52, press: 0, marks: [] as number[], hasBall: false });
@@ -42,8 +42,9 @@ export function newMatch(o: MatchIn): State {
     human: false, you, ctl: { mx: 0, my: 0, sprint: false, shield: false }, queued: null, call: null, dummy: 0, adv: null,
     habits: { left: 0, right: 0, skill: 0, fake: 0, shotL: 0, shotR: 0, penL: 0, penR: 0, penC: 0, early: 0 }, rival: rival.id, rivalDuels: [0, 0], momentum: 0, rain: o.rain ?? 0, wear: o.wear ?? 0,
     ev: [], stats: [zero(), zero()], me: { goals: 0, assists: 0, shots: 0, on: 0, passes: 0, passOk: 0, beaten: 0, lost: 0, tackles: 0, xg: 0, keyPasses: 0, duelsWon: 0, duelsLost: 0, touches: 0, dist: 0, top: 0 },
-    plan: [plan(), plan()], planT: 0, scorer: -1, assist: -1, lastPasser: -1, practice: false, level: o.level ?? 1, help: o.help ?? 0.6, lunge: null, lungeOk: 0, slide: null, lastMinute: false, quiet: 0, way: o.way, edge: o.edge, perks: o.perks,
+    plan: [plan(), plan()], planT: 0, scorer: -1, assist: -1, lastPasser: -1, practice: false, level: o.level ?? 1, help: o.help ?? 0.6, lunge: null, lungeOk: 0, slide: null, lastMinute: false, quiet: 0, way: o.way, edge: o.edge, perks: o.perks, knock: o.knock,
   };
+  if (o.bench) { S.half = 2; S.clock = 3600; S.score = [...o.bench]; for (const m of men) if (!m.you) m.energy = 0.82; }
   restart(S, "kickoff", 0, CX, L / 2, true);
   return S;
 }
@@ -64,6 +65,7 @@ export function step(S: State, dt = STEP) {
   if (S.phase === "end") return;
   const b = S.ball, seq = S.shotSeq, passT = S.pass?.t;
   if (S.phase === "play" || S.phase === "dead") tick(S, dt);
+  if (S.phase === "goal" && S.golden && S.phaseT > 6.5) { S.phase = "end"; S.phaseT = 0; S.over = true; emit(S, "full"); return; }
   if (S.phase === "goal" && S.phaseT > 6.5) restart(S, "kickoff", S.kickTeam, CX, L / 2);
   if (S.phase === "break" && S.phaseT > 2.5) { S.half = 2; S.clock = 2700; S.added = 0; for (const m of S.men) m.energy = Math.min(1, m.energy + 0.12); restart(S, "kickoff", 1, CX, L / 2, true); }
   if (S.t - S.planT > 0.1) { S.planT = S.t; makePlan(S, pathOf(S)); }
@@ -117,14 +119,17 @@ function tick(S: State, dt: number) {
   S.clock += dt * S.rate; S.quiet += dt;
   if (S.owner >= 0) S.stats[S.men[S.owner].team].poss += dt;
   S.momentum *= Math.exp(-dt / 90);
-  const end = S.half === 1 ? 2700 : 5400;
+  const end = S.half === 1 ? 2700 : S.golden ? 7200 : 5400;
   if (!S.added && S.clock > end - 60) S.added = (S.half === 1 ? 60 : 150) + Math.floor(rand(S) * 3) * 60;
   S.lastMinute = S.half === 2 && S.clock > end + S.added - 200;
   if (S.clock > end + S.added) {
     // never blown up in the middle of an attack
     const u = Math.min(S.ball.y, L - S.ball.y); if ((u > 32 || S.phase === "dead" && S.restart?.kind !== "penalty" && S.restart?.kind !== "corner" || S.clock > end + S.added + 220) && !S.shot) {
       S.lunge = null; S.slide = null; if (S.half === 1) { S.phase = "break"; S.phaseT = 0; S.restart = null; S.owner = -1; emit(S, "half"); }
-      else { S.phase = "end"; S.phaseT = 0; S.over = true; emit(S, "full"); }
+      else if (S.knock && !S.golden && S.score[0] === S.score[1]) { S.golden = true; S.clock = 5400; S.added = 0; S.lastMinute = false; for (const m of S.men) m.energy = Math.min(1, m.energy + 0.15); emit(S, "info", { s: "golden" }); restart(S, "kickoff", rand(S) < 0.5 ? 0 : 1, CX, L / 2, true); }
+      else {
+        if (S.golden) S.pens = rand(S) < 0.42 + S.help * 0.16 ? 0 : 1;
+        S.phase = "end"; S.phaseT = 0; S.over = true; emit(S, "full"); }
     }
   }
 }

@@ -6,7 +6,8 @@
 import type { State } from "./base";
 import { ROAD, type Rival } from "./teams";
 import { cupsAfter, DIVISIONS, division, earn, levelOf, meets, PERKS, type Gain, type Spent } from "./career";
-import { askOf, CLUBS, kept, KEPT_XP, offers, played, SEASON, type Deal } from "./clubs";
+import { CLUBS, type Deal } from "./clubs";
+import { after, legend, NATIONS, nextUp, retire, TEAMS, without, type After, type Career, type Fixture, type Legend } from "./season";
 import type { Report } from "./session";
 import { SITS, type SitId } from "./situations";
 
@@ -28,8 +29,8 @@ export const KITS: KitPick[] = [
 ];
 export const owned = (s: Save, k: KitPick) => k.div !== undefined ? division(s.bestCups) >= k.div : total(s) >= k.stars;
 
-export interface Save { v: 2; stars: Record<string, number>; kit: string; learnt: boolean; best: number; day: { d: string; tries: number; best: number }; streak: number; last: string; matches: number; goals: number; /** Your player: experience, points spent, moves chosen. */ xp: number; spent: Spent; perks: string[]; /** The league: trophies, your best, which match is next. */ cups: number; bestCups: number; ln: number; /** You against the rival: matches each has had the better of. */ him: [number, number]; /** Defeats in a row, by club. */ falls: Record<string, number>; /** Your club and this season; and everyone you have played for. */ deal: Deal | null; been: string[] }
-const KEY = "gb-live-v2", fresh = (): Save => ({ v: 2, stars: {}, kit: "royal", learnt: false, best: 0, day: { d: "", tries: 0, best: 0 }, streak: 0, last: "", matches: 0, goals: 0, xp: 0, spent: {}, perks: [], cups: 0, bestCups: 0, ln: 0, him: [0, 0], falls: {}, deal: null, been: [] });
+export interface Save { v: 2; stars: Record<string, number>; kit: string; learnt: boolean; best: number; day: { d: string; tries: number; best: number }; streak: number; last: string; matches: number; goals: number; /** Your player: experience, points spent, moves chosen. */ xp: number; spent: Spent; perks: string[]; /** The league: trophies, your best, which match is next. */ cups: number; bestCups: number; ln: number; /** You against the rival: matches each has had the better of. */ him: [number, number]; /** Defeats in a row, by club. */ falls: Record<string, number>; /** Not used since the career came in (kept so old saves open); and everyone you have played for. */ deal: Deal | null; been: string[]; /** The career you are in (season.ts), and the ones that are over. */ pro: Career | null; legends: Legend[] }
+const KEY = "gb-live-v2", fresh = (): Save => ({ v: 2, stars: {}, kit: "royal", learnt: false, best: 0, day: { d: "", tries: 0, best: 0 }, streak: 0, last: "", matches: 0, goals: 0, xp: 0, spent: {}, perks: [], cups: 0, bestCups: 0, ln: 0, him: [0, 0], falls: {}, deal: null, been: [], pro: null, legends: [] });
 export function load(): Save { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); return s && s.v === 2 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export function store(s: Save) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private window: it just isn't kept */ } }
 export const total = (s: Save) => Object.values(s.stars).reduce((a, b) => a + b, 0);
@@ -53,22 +54,31 @@ export const perkWaiting = (s: Save) => PERKS.find((p) => levelOf(s.xp).level >=
 /** Lost to them twice or more? A little more time on the ball next time, and it says so. Never on Hard. */
 export const lift = (s: Save, id: string, hard: boolean) => (hard ? 0 : Math.min(0.24, Math.max(0, (s.falls[id] ?? 0) - 1) * 0.12));
 
-/** Your first club to choose, or a season just finished. */
-export const onTable = (s: Save) => offers(s.deal, division(s.bestCups));
 /** Every kit there is: the ones you earn, and the shirts of clubs you've played for. */
-export const kitOf = (id: string): KitPick => { const q = CLUBS.find((c) => c.id === id); return q ? { ...q, stars: 0 } : KITS.find((k) => k.id === id) ?? KITS[0]; };
+export const kitOf = (id: string): KitPick => { const q = CLUBS.find((c) => c.id === id) ?? (TEAMS[id] && { ...TEAMS[id], socks: TEAMS[id].shirt }) ?? NATIONS.filter((c) => `nation-${c.id}` === id).map((c) => ({ ...c, socks: c.shirt }))[0]; return q ? { ...q, stars: 0 } : KITS.find((k) => k.id === id) ?? KITS[0]; };
 
 /** What the after-match screen shows. */
-export interface Paid { gain: Gain; cups?: { from: number; to: number; up: string }; him?: { you: number; he: number; won: boolean; all: [number, number] }; club?: { text: string; got: number; n: number; games: number; done: boolean; over: boolean } }
+export interface Paid { gain: Gain; cups?: { from: number; to: number; up: string }; him?: { you: number; he: number; won: boolean; all: [number, number] }; pro?: After }
 /** One finished match, added to the record. */
 export function settle(s: Save, r: Report, foe: Rival, league: boolean): { save: Save; paid: Paid } {
   const S = r.S, res = Math.sign(S.score[0] - S.score[1]), done = r.goals.filter((g) => g.done).length, his = league && meets(s.ln), [you, he] = S.rivalDuels, beat = his && you > he, gain = earn(S, done, s.xp, beat), key = league ? "league" : foe.id;
   const n: Save = { ...s, learnt: true, xp: gain.to, matches: s.matches + 1, goals: s.goals + S.me.goals, falls: { ...s.falls, [key]: res < 0 ? (s.falls[key] ?? 0) + 1 : 0 } }, paid: Paid = { gain };
   if (league) { n.cups = cupsAfter(s.cups, res, done, s.bestCups); n.bestCups = Math.max(s.bestCups, n.cups); n.ln = s.ln + 1; const a = division(s.bestCups), b = division(n.bestCups); paid.cups = { from: s.cups, to: n.cups, up: b > a ? DIVISIONS[b].name : "" }; } else n.stars = { ...s.stars, [foe.id]: Math.max(s.stars[foe.id] ?? 0, r.stars) };
-  if (league && s.deal && s.deal.games < SEASON) {
-    const d = n.deal = played(s.deal, S.me, res > 0), a = askOf(d), now = kept(d) && !kept(s.deal); paid.club = { text: a.text, got: Math.min(a.n, d.got), n: a.n, games: d.games, done: kept(d), over: d.games >= SEASON };
-    if (now) { gain.lines.push(["Did what your club asked", KEPT_XP]); gain.xp += KEPT_XP; gain.to += KEPT_XP; n.xp = gain.to; }
-  }
   if (his) { n.him = you === he ? s.him : [s.him[0] + (beat ? 1 : 0), s.him[1] + (beat ? 0 : 1)]; paid.him = { you, he, won: beat, all: n.him }; }
   return { save: n, paid };
 }
+
+/** One career match, played: experience for you, and the season moves on. */
+export function settlePro(s: Save, r: Report, f: Fixture): { save: Save; paid: Paid } {
+  const c = s.pro; if (!c) return { save: s, paid: { gain: earn(r.S, 0, s.xp) } }; const S = r.S, done = r.goals.filter((g) => g.done).length, [you, he] = S.rivalDuels, beat = f.vance && you > he, gain = earn(S, done, s.xp, beat);
+  const pro = after(c, { score: [...S.score] as [number, number], pens: S.pens, goals: S.me.goals, assists: S.me.assists, rating: r.rating }), big: [string, number][] = pro.career.review && !c.review ? pro.career.review.won.map((w) => [w, w === "The Golden Ball" ? 600 : 150]) : pro.career.nat?.won ? [["Nations Cup winners", 400]] : [];
+  for (const b of big) { gain.lines.push(b); gain.xp += b[1]; gain.to += b[1]; }
+  const n: Save = { ...s, xp: gain.to, matches: s.matches + 1, goals: s.goals + S.me.goals, pro: pro.career, him: f.vance && you !== he ? [s.him[0] + (beat ? 1 : 0), s.him[1] + (beat ? 0 : 1)] : s.him };
+  return { save: n, paid: { gain, pro, him: f.vance ? { you, he, won: beat, all: n.him } : undefined } };
+}
+/** Rested, or walked off early: your team finishes it without you. */
+export function skipPro(s: Save, from: [number, number] = [0, 0], left = 1): Save { const c = s.pro, f = c && nextUp(c); return !c || !f ? s : { ...s, pro: after(c, without(c, f, from, left)).career }; }
+/** Hang up the boots: into the hall of fame, and a new player starts from nothing. */
+export const hangUp = (s: Save): Save => (s.pro && s.pro.phase !== "done" ? { ...s, pro: retire(s.pro), legends: [legend(s.pro), ...s.legends].slice(0, 12) } : s);
+/** A brand new player: his own experience, points and moves. */
+export const newBoy = (s: Save, c: Career): Save => ({ ...s, pro: c, kit: c.club, been: s.been.includes(c.club) ? s.been : [...s.been, c.club], ...(s.legends.length ? { xp: 0, spent: {}, perks: [] } : {}) });

@@ -139,6 +139,8 @@ export interface State {
   seed: number; r: number; t: number;
   /** The match clock in seconds (0..5400 plus added time), and which half. */
   clock: number; half: 1 | 2; added: number; over: boolean;
+  /** Somebody has to go through: level at full time means extra time, next goal wins; still level, penalties (who won them). */
+  knock?: boolean; golden?: boolean; pens?: Side;
   /** Clock seconds a second of play is worth. */
   rate: number;
   score: [number, number]; men: Man[]; ball: Ball;
