@@ -147,9 +147,9 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Leo's patch notes: Mo and Barry, an online two-player platformer",
       "author": "Leo",
       "publishedAt": "2026-12-25T13:26:05Z",
-      "updatedAt": "2026-12-25T21:52:55Z",
+      "updatedAt": "2026-12-26T05:35:14Z",
       "artifactUrl": null,
-      "updateNote": "Round 5: a completely new look, slopes, swimming, new creatures and bosses, and voice chat.",
+      "updateNote": "Round 6: two new worlds with a story and a map you walk, bigger items, a boss bar and voice that mends itself.",
       "updates": [
         {
           "at": "2026-12-25T13:26:05Z",
@@ -175,6 +175,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-25T21:52:55Z",
           "where": "Round 5, top of the page",
           "note": "Round 5: a completely new look, slopes, swimming, new creatures and bosses, and voice chat."
+        },
+        {
+          "at": "2026-12-26T05:35:14Z",
+          "where": "Round 6, top of the page",
+          "note": "Round 6: two new worlds with a story and a map you walk, bigger items, a boss bar and voice that mends itself."
         }
       ],
       "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
@@ -185,7 +190,7 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
         },
         {
           "value": "16",
-          "label": "places"
+          "label": "new places in two worlds"
         },
         {
           "value": "48",
@@ -201,6 +206,46 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "kind": "added",
           "title": "Check these",
           "items": [
+            {
+              "title": "Start a world together",
+              "detail": "/mb. Refresh first. Play with a friend, New world, Send the link. Then you both press I'm ready."
+            },
+            {
+              "title": "Walk the map",
+              "detail": "Mo leads and Barry follows. Walk onto a place, then Go in."
+            },
+            {
+              "title": "Watch a boss's bar",
+              "detail": "Potting Shed Castle, the end of the first world. The bar drops with every hit."
+            },
+            {
+              "title": "Pick up a coat",
+              "detail": "Bean first, then a chilli, a wing or a nut. You grow, then you change."
+            },
+            {
+              "title": "Pick up and throw with one tap",
+              "detail": "Stand next to your friend and tap the hand. Tap again to put them down, or spin to throw."
+            },
+            {
+              "title": "Talk for a whole evening",
+              "detail": "Turn on the mic once and leave it. It should never stay cut out."
+            },
+            {
+              "title": "Hear the place",
+              "detail": "Go under water or into the rain while you talk."
+            },
+            {
+              "title": "Open the gift pot and the pairs game",
+              "detail": "Both are huts on the map. Each opens again when you finish the world."
+            },
+            {
+              "title": "Share one view",
+              "detail": "Settings. Both of you stay on screen at all times."
+            },
+            {
+              "title": "Find the old places",
+              "detail": "Settings, The old places. All sixteen are still there."
+            },
             {
               "title": "See the new look",
               "detail": "/mb. Refresh first. Every place, plant, creature and both heroes have been remade."

@@ -1,0 +1,17 @@
+/**
+ * Two ends of Mo and Barry's voice call in one browser, with pretend mics, broken the ways phones break it:
+ *   node scripts/mb/voice-soak.mjs [seconds]     (default 60; 240 for a long one)
+ * Fails if either side stays silent for more than 14 seconds.
+ */
+import { createRequire } from "node:module"; import { readFileSync } from "node:fs";
+const req = createRequire(import.meta.url), { chromium } = req("playwright"), ts = req("typescript");
+const secs = +(process.argv[2] ?? 60), js = `var V = {}; (function (exports) { ${ts.transpileModule(readFileSync("lib/mb/voice.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText} })(V);`;
+const b = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required", "--disable-features=WebRtcHideLocalIpsWithMdns"] }), c = await b.newContext({ permissions: ["microphone"] }), p = await c.newPage(), errs = []; p.on("pageerror", (e) => errs.push(e.message)); await p.route("http://localhost/**", (r) => r.fulfill({ contentType: "text/html", body: "<body></body>" })); await p.goto("http://localhost/"); await p.addScriptTag({ content: js });
+const out = await p.evaluate(async (secs) => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), ctx = [new AudioContext(), new AudioContext()]; let cut = false; const mk = (i) => { const line = { me: i, pal: { id: "p" + (1 - i) }, voice: (d) => { if (!cut) setTimeout(() => !cut && ends[1 - i].hear(JSON.parse(JSON.stringify(d))), 60); } }; const v = new V.Voice(line, () => ctx[i]); v.line_ = line; return v; }, ends = []; ends[0] = mk(0); ends[1] = mk(1);
+  const t0 = performance.now(), now = () => (performance.now() - t0) / 1000, last = [0, 0], worst = [0, 0], notes = []; let step = "start"; await ends[0].toggle(); await ends[1].toggle();
+  const iv = setInterval(() => ends.forEach((v, i) => { v.place(3, 0, false, false); if (v.theirs > 0.02 || (v.el && !v.el.muted && v.live)) last[i] = now(); const q = now() - last[i]; if (q > worst[i]) { worst[i] = q; notes[i] = step; } }), 100);
+  const breaks = [["line gone 12 s", async () => { cut = true; ends.forEach((v) => (v.line_.keep = v.line_.pal, v.line_.pal = null)); await wait(6000); ends.forEach((v) => (v.line_.pal = v.line_.keep)); cut = false; }], ["Mo's mic taken", async () => ends[0].hurt("mic")], ["Barry's mic taken", async () => ends[1].hurt("mic")], ["Mo's sound asleep", async () => ends[0].hurt("sound")], ["Barry's call broken", async () => ends[1].hurt("net")], ["Mo's call broken", async () => ends[0].hurt("net")], ["Barry reloads", async () => { ends[1].end(); await ctx[1].close(); ctx[1] = new AudioContext(); ends[1] = mk(1); await ends[1].toggle(); }]];
+  await wait(4500); const res = []; const gap = (secs * 1000 - 6000) / breaks.length; for (const [n, f] of breaks) { step = n; worst[0] = worst[1] = 0; const a = performance.now(); await f(); await wait(Math.max(0, gap - (performance.now() - a))); res.push(`${n}: Mo hears after ${worst[0].toFixed(1)} s, Barry after ${worst[1].toFixed(1)} s, now ${ends.map((v, i) => (now() - last[i] < 2.5 ? "heard" : "SILENT")).join("/")}`); }
+  clearInterval(iv); const logs = ends.map((v) => JSON.stringify(v.log)); return { res, logs };
+}, secs); console.log(out.res.join("\n"), "\n", out.logs.join(" "), errs); await b.close(); process.exit(out.res.some((r) => /SILENT/.test(r)) || errs.length ? 1 : 0);
