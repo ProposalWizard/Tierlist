@@ -104,6 +104,7 @@ const SHINE = `
     sky = mix(sky, mix(vec3(dot(shop.rgb, vec3(0.2126, 0.7152, 0.0722))), shop.rgb, 0.6), hit * 0.6);
     float shine = max(still * (0.46 + 0.54 * fr), uWet * gHard * fr * 0.5);
     sky *= mix(1.0, 0.92, still) * (1.0 + clamp((rp.x + rp.y) * 0.8, -0.42, 0.6) * still);
+    sky *= 1.0 - 0.3 * still * smoothstep(0.5, 0.95, dot(sky, vec3(0.3, 0.6, 0.1))); // a white cloud is a softer white in water
     outgoingLight = mix(outgoingLight, sky, clamp(shine, 0.0, 1.0));
     vec3 lamp = vec3(0.0);
     float grit = 0.66 + 0.68 * texture2D(tN, vGW.xz * 0.9).r;
