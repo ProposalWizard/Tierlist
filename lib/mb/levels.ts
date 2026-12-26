@@ -10,58 +10,10 @@
  * is beaten) · / \ steep slope · a b gentle slope up (low half, high half) ·
  * e f gentle slope down. Ponds are boxes, not tiles (pool).
  */
-import { SLOPE } from "./sim";
-export type Theme = "meadow" | "cave" | "tree" | "dusk" | "frost" | "night" | "pond";
-export interface Foe { kind: "dozer" | "drip" | "burr" | "moth" | "toad" | "pill" | "fin" | "jelly" | "mole" | "wasp" | "spider"; /** the ground under a pill bug, four a tile, so it can roll over hills */ ys?: number[]; a: number; b: number; y: number; speed: number; phase: number; amp: number; face: 1 | -1 }
-export interface Lift { x: number; y: number; n: number; dx: number; dy: number; every: number; phase: number; /** on a water wheel: x, y is the hub and r how far out */ r?: number }
-export interface Box { x: number; y: number; w: number; h: number }
-/** Touch the chime and its drops appear for a few seconds. Catch them all and you both get a life. */
-export interface Chime { x: number; y: number; secs: number; drops: { x: number; y: number }[] }
-export interface Level { id: number; name: string; theme: Theme; ice: boolean; w: number; h: number; g: string[][]; start: { x: number; y: number }; goal: { x: number; y: number }; seeds: { x: number; y: number }[]; lamps: { x: number; y: number }[]; foes: Foe[]; lifts: Lift[]; /** warm wind that carries you up */ winds: Box[]; /** ponds and streams you swim in */ waters: Box[]; /** hidden rooms: look like solid ground until somebody walks in */ hollows: Box[]; rushes: Chime[]; /** the inside of a great tree: a wall of bark behind you */ bark?: Box; boss?: { a: number; b: number; y: number; hops: boolean; kind?: "carp" | "hornet" } }
-
-/** The first eight open one after the other; the rest are open from the start. */
-export const WALK = 8;
-class Make {
-  constructor(readonly H = 24) { this.g = Array.from({ length: H }, () => []); }
-  g: string[][]; winds: Box[] = []; waters: Box[] = []; hollows: Box[] = []; rushes: Chime[] = []; bark?: Box; at = 0; top = 3; seeds: Level["seeds"] = []; lamps: Level["lamps"] = []; foes: Foe[] = []; lifts: Lift[] = []; goal = { x: 0, y: 0 }; boss?: Level["boss"];
-  private fill(n: number) { for (let y = 0; y < this.H; y++) for (let x = this.at; x < this.at + n; x++) this.g[y][x] ??= " "; }
-  /** Ground, n long, `h` high. Returns where it starts. */
-  land(n: number, h = this.top) { const a = this.at; this.fill(n); for (let x = a; x < a + n; x++) for (let y = 0; y < h; y++) this.g[y][x] = "#"; this.at += n; this.top = h; return a; }
-  gap(n: number) { const a = this.at; this.fill(n); this.at += n; return a; }
-  put(x: number, y: number, c: string) { if (this.g[y] && x >= 0) this.g[y][x] = c; return this; }
-  row(x: number, y: number, s: string) { for (let i = 0; i < s.length; i++) if (s[i] !== " ") this.put(x + i, y, s[i]); return this; }
-  box(x: number, y: number, w: number, h: number, c = "#") { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.put(x + i, y + j, c); return this; }
-  /** An arc of drops, showing a jump. */
-  arc(x: number, y: number, n: number, up = 2) { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0; this.put(x + i, Math.round(y + 4 * up * u * (1 - u)), "d"); } return this; }
-  roof(a: number, b: number, y: number) { for (let x = a; x < b; x++) for (let j = y; j < this.H; j++) if (this.g[j][x] === " ") this.g[j][x] = "#"; return this; }
-  seed(x: number, y: number) { this.seeds.push({ x, y }); return this; }
-  lamp(x: number, y = this.top) { this.lamps.push({ x: x + 0.5, y }); return this; }
-  foe(kind: Foe["kind"], a: number, b: number, y: number, o: Partial<Foe> = {}) { this.foes.push({ kind, a: a + 0.5, b: b + 0.5, y, speed: kind === "moth" ? 2.6 : kind === "drip" ? 1.5 : 2, phase: (this.foes.length * 0.37) % 1, amp: 1.1, face: -1, ...o }); return this; }
-  lift(x: number, y: number, n: number, dx: number, dy: number, every = 5, phase = 0) { this.lifts.push({ x, y, n, dx, dy, every, phase }); return this; }
-  /** A wheel of `k` platforms, each n wide, turning round a hub. */
-  wheel(x: number, y: number, r: number, k = 4, n = 3, every = 14) { for (let i = 0; i < k; i++) this.lifts.push({ x, y, n, dx: 0, dy: 0, every, phase: i / k, r }); return this; }
-  wind(x: number, y: number, w: number, h: number) { this.winds.push({ x, y, w, h }); return this; }
-  /** A room cut out of the ground and hidden behind a false front. */
-  hollow(x: number, y: number, w: number, h: number) { this.box(x, y, w, h, " "); this.hollows.push({ x, y, w, h }); return this; }
-  chime(x: number, y: number, secs: number, drops: [number, number][]) { this.rushes.push({ x, y, secs, drops: drops.map(([a, b]) => ({ x: a, y: b })) }); return this; }
-  bell(x: number, y = this.top) { this.goal = { x: x + 0.5, y }; return this; }
-  /** A pool `n` long and `deep` tiles deep, its bed at `floor`. The water stops just under the banks. */
-  pool(n: number, floor: number, top = this.top) { const a = this.at; this.land(n, floor); this.top = top; this.waters.push({ x: a, y: floor, w: n, h: top - floor - 0.25 }); return a; }
-  /** Ground that climbs or drops to `h`: gentle (two tiles for each one up) or steep. */
-  hill(h: number, steep = false) { const a = this.at, up = h > this.top, n = Math.abs(h - this.top), base = this.top; for (let i = 0; i < n; i++) { const y = up ? base + i : base - i - 1; for (const c of steep ? [up ? "/" : "\\"] : up ? ["a", "b"] : ["e", "f"]) { this.land(1, y); this.put(this.at - 1, y, c); } } this.top = h; return a; }
-  /** A pill bug rolling between a and b over whatever ground is there. */
-  roll(a: number, b: number, speed = 3.4) { const ys: number[] = []; for (let i = 0; i <= (b - a) * 4; i++) { const x = a + 0.5 + i / 4, tx = Math.floor(x); let y = 0; while (y < this.H && this.g[y][tx] === "#") y++; const s = SLOPE[this.g[y]?.[tx]]; ys.push(s ? y + s[0] + (s[1] - s[0]) * (x - tx) : y); } return this.foe("pill", a, b, ys[0], { speed, ys }); }
-  /** Rounds the steps outdoors into little hills, wherever nothing stands in the way. */
-  soften() {
-    const top = (x: number) => { let y = 0; while (y < this.H && this.g[y][x] === "#") y++; return y; }, clear = (x: number, y: number) => [0, 1, 2].every((k) => (this.g[y + k]?.[x] ?? " ") === " "), used = (a: number, b: number, y: number) => this.foes.some((f) => f.a < b + 1.2 && f.b > a - 0.2 && Math.abs(f.y - y) < 3) || this.lamps.some((l) => l.x > a - 1 && l.x < b + 1) || this.rushes.some((r) => r.x >= a - 1 && r.x <= b);
-    for (let x = 3; x < this.at - 3; x++) { const l = top(x - 1), r = top(x), n = Math.abs(r - l), up = r > l; if (!l || !r || n < 1 || n > 2) continue; const lo = Math.min(l, r), run = Array.from({ length: n * 2 }, (_, i) => (up ? x - 1 - i : x + i)); if (!run.every((c) => top(c) === lo && Array.from({ length: n + 1 }, (_, k) => lo + k).every((y) => clear(c, y)))) continue; if (used(Math.min(...run), Math.max(...run) + 1, lo)) continue;
-      run.forEach((c, i) => { const y = lo + n - 1 - Math.floor(i / 2); for (let j = lo; j < y; j++) this.g[j][c] = "#"; this.g[y][c] = up ? (i % 2 ? "a" : "b") : i % 2 ? "f" : "e"; }); }
-    return this;
-  }
-  done(id: number, name: string, theme: Theme): Level { this.fill(0); if (theme !== "cave") this.soften(); return { id, name, theme, ice: theme === "frost", w: this.at, h: this.H, g: this.g, start: { x: 4.5, y: this.startY }, goal: this.goal, seeds: this.seeds, lamps: this.lamps, foes: this.foes, lifts: this.lifts, winds: this.winds, waters: this.waters, hollows: this.hollows, rushes: this.rushes, bark: this.bark, boss: this.boss }; }
-  startY = 3;
-}
-
+import { Make, type Level } from "./make"; import { WORLD_PLACES } from "./worlds";
+export * from "./make";
+/** The first sixteen are kept for a rainy day (Settings → First places). The first eight of them open one after the other. */
+export const WALK = 8, OLD = 16;
 /* 1 — running, jumping, pots, the first beetles */
 function dewdrop() {
   const m = new Make(); let a = m.land(24, 3); m.row(9, 3, "ddd").row(13, 6, "o%o").foe("dozer", 17, 22, 3);
@@ -188,4 +140,4 @@ function nest() {
   a = m.land(8, 8); m.foe("spider", a + 4, a + 4, 13.5, { amp: 5 }).row(a + 2, 16, "=====").seed(a + 4, 18); a = m.gap(18); m.lift(a + 1, 6, 3, 0, 6, 5).wind(a + 6, 0, 3, 14).row(a + 11, 13, "===").lift(a + 14, 12, 3, 0, -6, 5).foe("wasp", a + 3, a + 15, 17, { amp: 3 }).seed(a + 7, 16); a = m.land(12, 7); m.roll(a + 1, a + 10, 4).row(a + 3, 11, "%C%").foe("spider", a + 9, a + 9, 13, { amp: 5 }); a = m.gap(6); m.arc(a, 10, 6, 1); a = m.land(8, 7); m.put(a + 5, 7, "S").row(a + 4, 16, "====").seed(a + 6, 18); a = m.land(10, 10); m.lamp(a + 4).row(a + 6, 13, "HLH");
   a = m.land(26, 6); m.row(a + 11, 9, "===="); m.boss = { a, b: a + 26, y: 6, hops: false, kind: "hornet" }; const g = m.land(2, 6); m.box(g, 6, 2, 18, "G"); a = m.land(16, 6); m.bell(a + 8); return m.done(15, "The Paper Nest", "dusk");
 }
-export const LEVELS: Level[] = [dewdrop(), glowroot(), canopy(), kingsburrow(), amber(), frost(), midnight(), crown(), millrace(), breathing(), oldoak(), fair(), tumble(), sunken(), weir(), nest()];
+export const LEVELS: Level[] = [dewdrop(), glowroot(), canopy(), kingsburrow(), amber(), frost(), midnight(), crown(), millrace(), breathing(), oldoak(), fair(), tumble(), sunken(), weir(), nest(), ...WORLD_PLACES()];

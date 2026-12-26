@@ -9,7 +9,7 @@ put(w, 0, pot.x + 0.5, pot.y - 0.5); go(w, 0.05); assert.equal(w.p[0].lives, LIV
 // Second jump: once, until he lands.
 w = mk(); let p = w.p[0]; p.power = "hopper"; put(w, 0, 6, 9); w.step(() => REST); go(w, 0.05, { jump: true }); assert.ok(p.vy > 12, "hops in the air"); go(w, 0.1); go(w, 0.05, { jump: true }); assert.ok(p.vy < 12, "only once");
 // Pebble coat: thorns do nothing.
-for (const power of ["", "pebble"] as const) { w = mk(9); p = w.p[0]; let t = -1; for (let x = 0; x < w.lv.w && t < 0; x++) if (w.lv.g[4][x] === "^") t = x; p.power = power; put(w, 0, t + 0.5, 4.2); go(w, 0.2); assert.equal(p.hearts, power ? 2 : 1, power || "bare"); }
+for (const power of ["", "pebble"] as const) { w = mk(9); p = w.p[0]; let t = -1; for (let x = 0; x < w.lv.w && t < 0; x++) if (w.lv.g[4][x] === "^") t = x; p.hearts = 2; p.power = power; put(w, 0, t + 0.5, 4.2); go(w, 0.2); assert.equal(p.hearts, power ? 2 : 1, power || "bare"); }
 // Warm wind lifts, and holding down sinks through it.
 w = mk(9); const v = w.lv.winds[0]; put(w, 0, v.x + v.w / 2, v.y + 0.5); go(w, 1); assert.ok(w.p[0].y > v.y + 4, `lifted to ${w.p[0].y}`); go(w, 1, { down: true }); assert.ok(w.p[0].y < v.y + 1, "slams down through it");
 // Standing on a wheel carries you round.

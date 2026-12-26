@@ -41,6 +41,14 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 26 Dec 2026 — Mo and Barry playtest (Leo and Mikey)
+- **Items must be seen and wanted at once.** "Less than half the size of a block, and a block is tiny … it should be more of a special thing, getting an item." About a block big, bright, with a glow, a pickup moment and a changed look; say what it does the first time.
+- **A boss shows how close it is to losing.** A bar, plus the boss itself changing.
+- **One place, five or six colours.** One palette per world; the HUD is a good size but never distracting.
+- **It should feel like a game, not a website**: a map you walk, both players say ready, a real transition into a place.
+- **Hold is a tap, not a press-and-hold.** Tap to start, tap to stop.
+- **"Every feature should be working fully at all times."** Voice stays on until someone turns it off, and mends itself.
+
 ### 25 Dec 2026 — a game world must look rich and alive, never plain shapes (Leo, on Mo and Barry)
 - **"Low effort lazy little shapes … with bad colours and shading and lighting"**, said next to Harry's games in the
   same repo; and "it doesn't feel alive enough". For any 3D world: real surface detail (photographed or painted, not
