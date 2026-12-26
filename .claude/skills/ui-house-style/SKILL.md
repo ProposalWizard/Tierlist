@@ -41,6 +41,16 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
+- **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
+  not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
+  picture, controls as faint outlines (jump 96 px to 74 px, the others 66 px to 54 px).
+- **"Sharp clear defined simple graphics" / "the grass, Jesus Christ, just have a look."** One drawn pattern and one
+  clean edge for the ground, a dark line round what you can touch, a pale background of a few big shapes. No
+  photographed surfaces, no scattered random shapes.
+- **"You give me some one click UI bullshit."** A mini-game is played with the character, never a card of buttons.
+- **"Show me you doing it."** Send a before and after of the real screens during the work.
+
 ### 26 Dec 2026 — Mo and Barry playtest (Leo and Mikey)
 - **Items must be seen and wanted at once.** "Less than half the size of a block, and a block is tiny … it should be more of a special thing, getting an item." About a block big, bright, with a glow, a pickup moment and a changed look; say what it does the first time.
 - **A boss shows how close it is to losing.** A bar, plus the boss itself changing.

@@ -3517,7 +3517,7 @@ export const ADMIN_GUIDES = {
         ["Send the link", "Shares the room's link (on a computer it copies it). Your friend must be on the team or a tester."],
         ["Got their code? / Join", "Type a friend's code to go into their world."],
         ["I'm ready", "You both press it, then the map opens."],
-        ["Talk to each other", "Turns your microphone on. Your browser asks first. Your friend turns theirs on too. It stays on until you turn it off, and mends itself if the call drops."],
+        ["Talk to each other", "Turns your microphone on. Your browser asks first. Your friend turns theirs on too. It stays on until you turn it off, and if the direct call cannot get through, the voice takes a second route by itself."],
         ["Play alone", "Just you, as Mo, with your own map."],
         ["Settings (the cog)", "Sound, music, wide view, Share one view (both of you always on screen), two on this screen (computers only), and The old places."],
         ["The old places", "The first sixteen places. They are not part of the story."],
@@ -3525,8 +3525,9 @@ export const ADMIN_GUIDES = {
       { group: "The map", items: [
         ["Arrows", "Walk along the path. Mo leads and Barry follows."],
         ["Go in", "Opens the place you are standing on. You both go."],
-        ["Pick a pot", "The gift pot hut. An item or a life each. Once, until you finish the world."],
-        ["Play (Pairs game)", "Take turns to turn over two pots and keep what you match. Two magpies ends the game. You keep what you have won."],
+        ["Pick a pot", "The gift hut. Climb the trellis and knock one disc each for an item or a life. Once, until you finish the world."],
+        ["Play (Pairs game)", "You both climb about on a trellis. Drag anywhere (or use the arrow keys) to climb. On your turn, the hand (or Space) knocks a disc so it spins round. Find pairs to win them. Two magpies ends the game."],
+        ["Stop and keep / Take them", "Leaves the pairs game with everything you have won."],
       ] },
       { group: "Playing on a phone", items: [
         ["The two arrows", "Slide your thumb: near the middle walks, further out runs."],
@@ -3559,7 +3560,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Your worlds, seeds, lives and continues are kept in this browser only. Another phone starts fresh, but your friend's phone keeps its own copy of a world you share. Rooms are not stored anywhere."],
     inGame: ["Only at /mb. Nothing links to it from the public site."],
-    dev: "app/mb, components/mb, lib/mb (worlds.ts = the story places, map.ts and mapview.ts = the map, voice.ts = the call). Tests: tests/mb/*.mts; worlds.mts proves every bell and seed of the story places, levels.mts the old ones. Voice soak: scripts/mb/voice-soak.mjs. The room line is lib/gaffers/net/wire.ts.",
+    dev: "app/mb, components/mb, lib/mb (worlds.ts = the story places, map.ts and mapview.ts = the map, voice.ts and relay.ts = the call and its second route, trellis.ts = the two hut games, ink.ts = the drawn look). Tests: tests/mb/*.mts; worlds.mts proves every bell and seed of the story places, levels.mts the old ones. Voice soak: scripts/mb/voice-soak.mjs. The room line is lib/gaffers/net/wire.ts.",
   },
   "/gaffers": {
     title: "Gaffers",

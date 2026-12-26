@@ -147,9 +147,9 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "title": "Leo's patch notes: Mo and Barry, an online two-player platformer",
       "author": "Leo",
       "publishedAt": "2026-12-25T13:26:05Z",
-      "updatedAt": "2026-12-26T05:35:14Z",
+      "updatedAt": "2026-12-26T17:21:43Z",
       "artifactUrl": null,
-      "updateNote": "Round 6: two new worlds with a story and a map you walk, bigger items, a boss bar and voice that mends itself.",
+      "updateNote": "Round 7: a clean new drawn look, small see-through controls, a pairs game you climb about in, and a second route for the voice.",
       "updates": [
         {
           "at": "2026-12-25T13:26:05Z",
@@ -180,6 +180,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "at": "2026-12-26T05:35:14Z",
           "where": "Round 6, top of the page",
           "note": "Round 6: two new worlds with a story and a map you walk, bigger items, a boss bar and voice that mends itself."
+        },
+        {
+          "at": "2026-12-26T17:21:43Z",
+          "where": "Round 7, top of the page",
+          "note": "Round 7: a clean new drawn look, small see-through controls, a pairs game you climb about in, and a second route for the voice."
         }
       ],
       "summary": "A new run-and-jump game for two, open to the team and testers only at /mb. Play it online with a friend, on phones or computers. It is our own game: our own characters, places, art and music. It has not been tried on a real phone.",
@@ -206,6 +211,26 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
           "kind": "added",
           "title": "Check these",
           "items": [
+            {
+              "title": "Talk for a whole evening on mobile signal",
+              "detail": "Both turn the mic on once. If the direct call fails, the voice takes a second route by itself."
+            },
+            {
+              "title": "Look at the new style",
+              "detail": "/mb. Refresh first. Any place on the map."
+            },
+            {
+              "title": "Play with the small controls",
+              "detail": "Faint outlines on the picture. Check your thumbs still find them."
+            },
+            {
+              "title": "Play the pairs game",
+              "detail": "The hut on the map. Drag anywhere to climb, tap the hand to knock a disc."
+            },
+            {
+              "title": "Open the gift pot",
+              "detail": "It is on the trellis now too. Knock one disc each."
+            },
             {
               "title": "Start a world together",
               "detail": "/mb. Refresh first. Play with a friend, New world, Send the link. Then you both press I'm ready."
