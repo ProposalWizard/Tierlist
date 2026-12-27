@@ -17,6 +17,7 @@ import { TOON_FACE_TYPES, TOON_FACE_IDS, HERITAGE_FACES, faceFor, faceFrame, fac
 import { TOON_FACE_LANDMARKS } from "../../lib/star/style3d/toon/faceLandmarks";
 import { managerLook } from "../../lib/star/managerFace";
 import { faceIdFor, faceIdKey, FACE_LIMITS, HERITAGE_FEATURES, FACE_EMOTIONS, EMOTION_NAMES, blendEmotions, NEUTRAL_EMOTION } from "../../lib/star/style3d/toon/faceId";
+import { paintedShape } from "../../lib/star/style3d/toon/faceIdApply";
 import { presetById } from "../../lib/star/people/presets";
 
 const problems: string[] = [];
@@ -175,6 +176,14 @@ check(bald >= 15, `only ${bald} of 200 managers bald`);
 const beards = Array.from({ length: 200 }, (_, i) => personLook(`b${i}`, "manager")).filter((l) => l.beard !== "none").length;
 check(beards >= 100, `only ${beards} of 200 managers with a beard or stubble`);
 
+// 4b. No one head on more than one man in six; clean young heads only on the young (RUL-3D-017)
+{
+  const n = new Map<string, number>(), N = 600;
+  for (let i = 0; i < N; i++) { const l = personLook(`player-${i}`, "player", { club: "Arsenal" }); n.set(l.head, (n.get(l.head) ?? 0) + 1); }
+  check(n.size === TOON_PLAYER_HEADS.length || n.size >= 9, `players wear only ${n.size} heads`);
+  for (const [h, k] of n) check(k <= N / 6, `${k} of ${N} players have the head ${h} (want one in six at most)`);
+}
+
 // 5. A typical scene: boss, chairman, agent, journalist, manager never share head + coat
 const scene = (club: string, n: string) => castScene([
   { id: `boss${n}`, role: "manager", club }, { id: `chairman${n}`, role: "staff", club }, { id: `agent${n}`, role: "agent", club },
@@ -211,6 +220,7 @@ for (let i = 0; i < 100; i++) {
   check(m.beard === beardOf(m.head, m.cut), `manager x${i}: beard word disagrees`);
 }
 
+// (his face's proportions are the painted head's own: tests/star/faceTrue.mts holds every one of them to the original)
 // THE FACE SYSTEM (style3d/toon/faceId.ts): the same id → the same face; features only from his heritage's
 // pools and every number inside FACE_LIMITS (RUL-3D-010: never caricature); many different faces; 8 emotions
 {
@@ -221,9 +231,8 @@ for (let i = 0; i < 100; i++) {
     check(JSON.stringify(f) === JSON.stringify(personLook(l.id, "player", { club: "Arsenal" }).faceId), `face ${l.id}: not the same face twice`);
     check(H.eyes.some(([e]) => e === f.eyeShape) && H.brows.some(([b]) => b === f.browStyle), `face ${l.id}: an eye or brow shape outside ${her}'s`);
     check(H.iris.some(([c]) => c === f.irisName) || her === "white", `face ${l.id}: iris ${f.irisName} outside ${her}'s`);
-    for (const k of ["eyeW", "eyeUp", "eyeLow", "eyeTilt", "eyeGap", "irisR", "browH", "browT", "browArch", "browTilt", "browLen", "mouthW", "lipUp", "lipLow"] as const) { const y = f.ageLook?.young ?? 0, r = FACE_LIMITS[k], up = { eyeUp: 0.0012, eyeW: 0.0008, irisR: 0.0006 }[k as string] ?? 0; check(inR(f[k], [k === "browT" ? r[0] * (1 - 0.25 * y) : r[0], r[1] + up * y]), `face ${l.id}: ${k} ${f[k]} outside its limits`); }
-    for (const [k, r] of Object.entries(FACE_LIMITS.shape)) check(inR((f.shape as unknown as Record<string, number>)[k], r), `face ${l.id}: mould ${k} outside its limits`);
-    check((f.beardStyle === "none") === (l.beard === "none"), `face ${l.id}: beard ${f.beardStyle} against the look's ${l.beard}`);
+    // (a week or two without a razor is stubble on a clean-shaven man: grooming.ts)
+    check(l.beard === "none" ? f.beardStyle === "none" || /tubble/.test(f.beardStyle) : f.beardStyle !== "none", `face ${l.id}: beard ${f.beardStyle} against the look's ${l.beard}`);
     check(/^#[0-9a-f]{6}$/.test(f.iris) && /^#[0-9a-f]{6}$/.test(f.lip) && /^#[0-9a-f]{6}$/.test(f.brow), `face ${l.id}: a colour is not a hex`);
   }
   const words = new Set(looks.map((l) => faceIdKey(l.faceId))).size;
@@ -242,12 +251,12 @@ for (let i = 0; i < 100; i++) {
   let most = 0;
   for (const l of looks.slice(0, 60)) for (let x = -0.1; x <= 0.1; x += 0.01) for (let y = lm.chinY - 0.08; y <= lm.browY + 0.06; y += 0.01) for (const z of [F.frontZ - 0.22, F.frontZ - 0.15, F.frontZ - 0.08, F.frontZ - 0.02]) {
     const q: [number, number, number] = [x, y, z];
-    const o = faceShapePoint(q, F, l.faceId.shape, 1);
+    const o = faceShapePoint(q, F, paintedShape(l.faceId.shape), 1);
     const d = Math.hypot(o[0] - q[0], o[1] - q[1], o[2] - q[2]);
     most = Math.max(most, d);
     if (faceZone(q, F) === 0 && faceOutlineZone(q, F) === 0 && faceCheekZone(q, F) === 0) check(d === 0, `face ${l.id}: its mould moved the head outside the face`);
   }
-  check(most > 0.004 && most < 0.05, `the moulds move the face by at most ${(most * 1000).toFixed(1)} mm (want 4 to 58, on a grid that also samples the air round the face)`);
+  check(most > 0.002 && most < 0.02, `the moulds move the face by at most ${(most * 1000).toFixed(1)} mm (want 2 to 20, on a grid that also samples the air round the face)`);
   console.log(`  face system: ${words} of 500 players have a face of their own (${four} on eye shape, iris, brows and beard alone); the mould moves up to ${(most * 1000).toFixed(1)} mm`);
 }
 

@@ -1,14 +1,15 @@
 # comp.py <episode> [out.mp4] : pictures + captions + voice, music and real sounds -> 1080x1920 mp4. Run after render.sh says PARTDONE for every part.
-import sys,os,json,glob,subprocess,numpy as np,cv2
+import sys,os,json,math,glob,subprocess,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 HERE=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(HERE+'/../..');W=os.environ.get('SHORTS3D',REPO+'/.recordings/shorts3d');ep=sys.argv[1];E=json.load(open(f'{HERE}/episodes/{ep}.json'));WD=W+'/'+E['code'];FPS=E.get('fps',24);X,Y=1080,1920
 SH=json.load(open(WD+'/shots.json'));J=json.load(open(WD+'/words.json'));out=sys.argv[2] if len(sys.argv)>2 else f"{WD}/023 - {E['title'].replace('?','').replace(':','')} - Short - v{E.get('v',1)} - 9x16.mp4"
 F=[]
 for i,(n,a,b) in enumerate(SH):
     d=glob.glob(f'{WD}/frames/??_{n}');assert d,('not drawn',n);k=round(b*FPS)-round(a*FPS);P=[f'{d[0]}/{q:04d}.jpg' for q in range(k)];miss=[p for p in P if not os.path.exists(p)];assert not miss,(n,len(miss),'pictures missing');F+=P
-FT=J['lines'][-1]['e']+.15 if E.get('follow',1) else 1e6   # when he says 'Follow for more'
+FT=J['lines'][-1]['e']+.15 if E.get('follow',1) and J['lines'] else 1e6   # when he says 'Follow for more'
 while FT<1e5 and len(F)/FPS<FT+1.2: F.append(F[-1])
 DUR=len(F)/FPS
+LOOP=bool(E.get('loop'));PT=[next(l['s'] for l in J['lines'] if l['id']==E['pop'])+.25,DUR-.10] if isinstance(E.get('pop'),str) else E.get('pop')   # 'pop': the line during which Follow for more is on screen
 # ------------------------------------------------------------ captions: 1 to 3 words, small, white, like his
 font=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-Bold.ttf',E.get('capsize',62))
 def chunks():
@@ -25,18 +26,33 @@ def chunks():
     return R
 def cap(t):
     w=int(font.getlength(t))+80;h=130;m=Image.new('L',(w,h));d=ImageDraw.Draw(m);d.text((w/2,h/2),t,255,font=font,anchor='mm',stroke_width=5,stroke_fill=255);sh=np.asarray(m.filter(ImageFilter.GaussianBlur(7)),np.float32)/255;st=np.asarray(m,np.float32)/255;m2=Image.new('L',(w,h));ImageDraw.Draw(m2).text((w/2,h/2),t,255,font=font,anchor='mm');f=np.asarray(m2,np.float32)/255;a=np.clip(np.maximum(np.clip(sh*1.1,0,.75),st*.85),0,1);return f,np.maximum(a,f)
+SM=[(next(a for n,a,b in SH if n==q[0])+q[1],q[2]) for q in E.get('smear',[])]
 C=chunks();CI=[(s,e,*cap(t),t) for s,e,t in C];CY=E.get('capy',1372)
 sys.path.insert(0,REPO+'/docs/marketing/statics')
+def title(tx,y,sz,c,cx=X/2):   # cx: where its middle sits, left to right
+    f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',sz);im=Image.new('RGBA',(X,Y));sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).text((cx,y+4),tx,(0,0,0,235),font=f,anchor='mm',stroke_width=10,stroke_fill=(0,0,0,235));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(9)));ImageDraw.Draw(im).text((cx,y),tx,c,font=f,anchor='mm',stroke_width=3,stroke_fill=(8,10,18,255));a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);k=a[b[0]:b[1],b[2]:b[3]];return b,k[...,:3][...,::-1].copy(),k[...,3:]/255
+TI=[(q[0],q[1],*title(*q[2:7])) for q in E.get('titles',[])]
 def follow():
-    f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',66);t='Follow for more';w=int(f.getlength(t))+92;im=Image.new('RGBA',(X,Y));d=ImageDraw.Draw(im);y=1150;sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).rounded_rectangle((X/2-w/2,y-58,X/2+w/2,y+70),30,fill=(0,0,0,130));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(14)));d=ImageDraw.Draw(im);d.rounded_rectangle((X/2-w/2,y-62,X/2+w/2,y+62),30,fill=(255,225,74,255));d.text((X/2,y+3),t,(11,28,51,255),font=f,anchor='mm');a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);c=a[b[0]:b[1],b[2]:b[3]];return b,c[...,:3][...,::-1],c[...,3:]/255
+    f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',66);t='Follow for more';w=int(f.getlength(t))+92;im=Image.new('RGBA',(X,Y));d=ImageDraw.Draw(im);y=E.get('popy',1150);sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).rounded_rectangle((X/2-w/2,y-58,X/2+w/2,y+70),30,fill=(0,0,0,130));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(14)));d=ImageDraw.Draw(im);d.rounded_rectangle((X/2-w/2,y-62,X/2+w/2,y+62),30,fill=(255,225,74,255));d.text((X/2,y+3),t,(11,28,51,255),font=f,anchor='mm');a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);c=a[b[0]:b[1],b[2]:b[3]];return b,c[...,:3][...,::-1],c[...,3:]/255
 def logo():
     import kit2;L=Image.new('RGBA',(X,Y));kit2.brand_big(L,cx=X//2,y=E.get('logoy',1560),icon=54,size=31);return np.asarray(L,np.float32)
 FW=follow();LG=logo();ly,lx=np.where(LG[...,3]>0);LB=(ly.min(),ly.max()+1,lx.min(),lx.max()+1);LC=LG[LB[0]:LB[1],LB[2]:LB[3]];la=LC[...,3:]/255*.92;LC=LC[...,:3][...,::-1]
 yy,xx=np.mgrid[0:Y,0:X].astype(np.float32);V=1-.16*np.clip((((xx/X-.5)/.62)**2+((yy/Y-.5)/.66)**2)-.35,0,1)[...,None]
 def picture(p,t):
     i=cv2.resize(cv2.imread(p),(X,Y),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);b=cv2.GaussianBlur(i,(0,0),1.6);i=np.clip(i+(i-b)*.55,0,255);i*=V
+    for q in SM:
+        w=t-q[0]
+        if 0<=w<.21:
+            a=q[1]*(1-w/.21)
+            j=i.copy()
+            for n in(1,2,3,4): z=1+.022*a*n;j+=cv2.warpAffine(i,np.float32([[z,0,X/2*(1-z)],[0,z,Y*.52*(1-z)]]),(X,Y),borderMode=cv2.BORDER_REPLICATE)
+            i=j/5
     c=next((c for c in CI if c[0]-.02<=t<c[1]),None)
     if c: f,a=c[2],c[3];h,w=f.shape;y0=CY-h//2;x0=X//2-w//2;r=i[y0:y0+h,x0:x0+w];r[:]=r*(1-a[...,None])+255*f[...,None]
+    for a_,b_,B,co,al in TI:
+        if a_<=t<b_: k=min(1,(t-a_)/.12);r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
+    if PT and PT[0]<=t<PT[1]:
+        (B,co,al)=FW;w=t-PT[0];k=min(1,w/.10)*min(1,(PT[1]-t)/.08);z=1+.10*math.exp(-w*9)*math.cos(w*26) if w>.06 else .7+w*6.6;hh,ww=co.shape[:2];M_=np.float32([[z,0,ww/2*(1-z)],[0,z,hh/2*(1-z)]]);co=cv2.warpAffine(co,M_,(ww,hh),borderMode=cv2.BORDER_REPLICATE);al=cv2.warpAffine(al,M_,(ww,hh))[...,None];r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
     if t>=FT-.05: (B,co,al)=FW;k=min(1,(t-FT+.05)/.14);dy=int(26*(1-k)**2);r=i[B[0]+dy:B[1]+dy,B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
     r=i[LB[0]:LB[1],LB[2]:LB[3]];r[:]=r*(1-la)+LC*la;return np.clip(i,0,255).astype(np.uint8)
 # ------------------------------------------------------------ sound
@@ -48,7 +64,7 @@ def lufs(a):
     x=lfilter([1.53512485958697,-2.69169618940638,1.19839281085285],[1,-1.69065929318241,.73248077421585],a,axis=0);x=lfilter([1,-2,1],[1,-1.99004745483398,.99007225036621],x,axis=0);n=int(.4*SR);q=np.array([(x[i:i+n]**2).mean(0).sum() for i in range(0,max(1,len(x)-n),n//4)]);l=-.691+10*np.log10(q+1e-12);k=q[l>-70];g=-.691+10*np.log10(k.mean()+1e-12)-10;k=q[(l>-70)&(l>g)];return -.691+10*np.log10(k.mean()+1e-12)
 db=lambda x:10**(x/20)
 def sound():
-    N=int(DUR*SR);v=load(WD+'/vo.mp3');v*=db(-16-lufs(v));M=np.zeros((N,2),np.float32);n=min(N,len(v));M[:n]+=v[:n]
+    N=int(DUR*SR);v=load(WD+'/vo.mp3') if J['lines'] else np.zeros((SR,2),np.float32);v*=db(-16-lufs(v)) if J['lines'] else 0;M=np.zeros((N,2),np.float32);n=min(N,len(v));M[:n]+=v[:n]
     e=np.abs(v).max(1);from scipy.ndimage import uniform_filter1d as avg;e=avg(e.astype(np.float64),int(.12*SR));du=np.zeros(N);du[:n]=np.clip(e[:n]/.05,0,1);du=avg(du,int(.3*SR));st={a:(b,c) for a,b,c in SH};st.update({l['id']:(l['s'],l['e']) for l in J['lines'] if l['id'] not in st});st.setdefault('end',(DUR,DUR))
     if FT<1e5:
         fo=load(W+('/foley/follow_george.mp3' if E.get('voice','').startswith('JBF') else '/foley/follow.mp3'));fo*=db(-16.5-lufs(fo));i0=int(FT*SR);j0=min(N,i0+len(fo));M[i0:j0]+=fo[:j0-i0];du[i0:j0]=1
@@ -63,11 +79,13 @@ def sound():
         if fi: a[:fi]*=np.linspace(0,1,fi)[:,None][:len(a)]
         if fo: a[-fo:]*=np.linspace(1,0,fo)[:,None][-len(a):]
         i=int(t0*SR);j=min(N,i+len(a));a=a[:j-i]
+        if s.get('wrap') and LOOP:   # {'wrap': [file, second where it starts at the top of the video, loudness]}
+            q=s['wrap'];x=int(.5*SR);h=load(next(p for p in (W+f"/foley/{q[0]}.mp3",REPO+f"/public/sfx/{q[0]}.mp3",REPO+f"/public/star/music/{q[0]}.mp3") if os.path.exists(p)));h=h*(db(q[2]-lufs(h)));g=h[int(q[1]*SR)-x:int(q[1]*SR)];r=np.linspace(0,1,len(g))[:,None];a[-len(g):]=a[-len(g):]*np.cos(r*1.571)+g*np.sin(r*1.571)
         if s.get('duck',0): a=a*(1-(1-db(-s['duck']))*du[i:j,None])
         M[i:j]+=a
     M*=db(-14-lufs(M))
     # soft limiter at -1.5 dB
-    M=np.tanh(M/.84*1.0)*.84 if np.abs(M).max()>.84 else M;f=int(.05*SR);M[-f:]*=np.linspace(1,0,f)[:,None];return M.astype(np.float32)
+    M=np.tanh(M/.84*1.0)*.84 if np.abs(M).max()>.84 else M;f=int((.004 if LOOP else .05)*SR);M[-f:]*=np.linspace(1,0,f)[:,None];return M.astype(np.float32)
 if __name__=='__main__':
     a=sound();a.tofile(WD+'/mix.f32');print('sound',round(lufs(a),1),'LUFS, peak',round(20*np.log10(np.abs(a).max()),1),'dB')
     if 'soundonly' in sys.argv: sys.exit()

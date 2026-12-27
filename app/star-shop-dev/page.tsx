@@ -21,7 +21,7 @@ import "@/components/star/ui/glassLook.css";
 import MenuShop, { MENU_CATS, type MenuCat } from "@/components/star/shop/MenuShop";
 import MainBar from "@/components/star/MainBar";
 import { makeInitialCareer } from "@/lib/star/careerFlow";
-import { SHOP_ITEMS, LIFESTYLE_ALL_LEVELS, BOOTS_ALL_LEVELS, KIB_CANS, kibCanPrice, baseIdOf, ownsAsGood, type KibCan } from "@/lib/star/shopData";
+import { SHOP_ITEMS, LIFESTYLE_ALL_LEVELS, BOOTS_ALL_LEVELS, KIB_CANS, kibCanPrice, baseIdOf, ownsAsGood, mineOf, afterBuying, type KibCan } from "@/lib/star/shopData";
 import { blackMarketPrice, LAWYER_FEE, rollCaught, applyGettingCaught } from "@/lib/star/corruption";
 import { freshItem } from "@/lib/star/fame";
 import { mulberry32 } from "@/lib/star/season";
@@ -71,12 +71,10 @@ export default function ShopTestPage() {
     return { ...k, money: k.money - boot.price, currentBoot: stacking ? { ...boot, matches: k.currentBoot.matches + boot.matches } : { ...boot } };
   });
   const buyItem = (item: OwnedItem) => setCareer((k) => {
-    const base = item.baseId ?? item.id;
-    const owned = k.ownedItems.find((o) => (o.baseId ?? o.id) === base);
-    if (k.money < item.price || ownsAsGood(owned, item)) return k;
+    if (k.money < item.price || ownsAsGood(mineOf(k.ownedItems, item.baseId ?? item.id), item)) return k;
     return {
       ...k, money: k.money - item.price,
-      ownedItems: [...k.ownedItems.filter((o) => (o.baseId ?? o.id) !== base), freshItem(item)],
+      ownedItems: afterBuying(k.ownedItems, freshItem(item)),
       happiness: Math.min(100, k.happiness + Math.floor(item.lifestyleValue / 3)),
     };
   });

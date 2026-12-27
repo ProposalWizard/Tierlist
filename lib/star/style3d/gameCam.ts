@@ -23,6 +23,7 @@
  * Pure (no three.js): tests/star/gameCam.mts.
  */
 import { CX, GOAL_H, GOAL_W } from "../pitch";
+import { AIR } from "./airCam";
 import { bcProject, type BcCamera, type BcPoint } from "./broadcastCam";
 import { BOWL, bowlSpot, screenShare, SET_PIECE_CAM, type Match2DCamera, type SpotOf } from "./match2dCam";
 import { clearStance, shotTarget, stanceFor } from "./setPiece3d";
@@ -581,27 +582,7 @@ export const RUN_CAM = {
   endS: 1.1, end: { elevDeg: 24, share: 0.185, fr: 0.68 },
 };
 
-/**
- * A CROSS TO YOU (headers and volleys). The picture opens on the man who crosses it, travels in ahead of the ball and
- * stands still on the chance's own view (you, the goal, room for the ball to come down in) before you hit it. On the
- * way in it stands further back while the ball is still far from you, so the ball is seen coming.
- */
-export const AIR = {
-  /** The chance's own view has the ball in it from this long before it reaches you (s). */
-  lateS: 0.24,
-  /** In a build-up the camera goes to the man who will cross it this long before he does (s); without one there is AIR_LAB_PRE_S (CanvasMatch). */
-  beforeS: 0.7,
-  /** From the crosser to you: done by this share of the cross. */
-  inBy: 0.7,
-  /** The furthest back it stands for the ball: you, share of the height. */
-  minShare: 0.075,
-  /** The crosser stands this far towards his own side of the picture as he strikes it, so it already looks in at the box. */
-  openNx: 0.45, openElev: 37, openFr: 0.56,
-  /** How closely the camera keeps to that way in (s). */
-  s: 0.13,
-  /** Out of the build-up's own view it starts this softly (s), for this long (s). */
-  softS: 0.4, softFor: 0.35,
-};
+export { AIR };
 
 /** `v` as it is inside [a, b]; outside, it bends over and never gets more than `r` past. */
 const soft = (v: number, a: number, b: number, r: number) => (v < a ? a - r * (1 - Math.exp(-(a - v) / r)) : v > b ? b + r * (1 - Math.exp(-(v - b) / r)) : v);

@@ -76,7 +76,7 @@ export default function BreakingNews({ news, career, onClose }: { news: News; ca
 
   const club = news.club ?? career.player.club;
   const kit = kitsOf(club, career.clubKits?.[club]).home;
-  const down = news.kind === "relegated";
+  const down = news.kind === "relegated" || news.kind === "caught"; // a bad day: the colour goes out of it
   // your club's colour, kept readable: a near-black or near-white shirt uses the trim
   const l = luminance(kit.shirt);
   const main = l < 0.09 || l > 0.9 ? kit.trim : kit.shirt;

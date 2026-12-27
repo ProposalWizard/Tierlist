@@ -12,6 +12,7 @@ import { applyEffects, type DilemmaEffect } from "../dilemmas";
 import { happinessOf } from "../relationships";
 import { horseRating } from "../horse";
 import { actionsLeft } from "../week";
+import { isPassGift } from "../shopDefaults";
 import { formatMoney, MONEY_SIGN } from "../money";
 import { cloneLife, cantPay, lifeOf, type LiveEvent } from "./director";
 import { ctxFor, factsOf, weekOfMoney, type FactOverride } from "./facts";
@@ -152,7 +153,8 @@ export function chooseOption(c0: CareerState, live: LiveEvent, choiceId: string,
   if (fx.scandal) changes.push({ kind: "bar", label: "A scandal this season" });
   if (fx.energy) { const e = clampInt(c.energy + fx.energy, 0, 100); changes.push({ kind: "energy", label: "Energy", delta: e - c.energy }); c = { ...c, energy: e }; }
   if (fx.take === "car") {
-    const cars = (c.ownedItems ?? []).filter((i) => i.category === "vehicle").sort((a, b) => (b.level ?? 1) - (a.level ?? 1));
+    // (never one you won on the Star Pass: it is yours for good)
+    const cars = (c.ownedItems ?? []).filter((i) => i.category === "vehicle" && !isPassGift(i)).sort((a, b) => (b.level ?? 1) - (a.level ?? 1));
     if (cars[0]) { c = { ...c, ownedItems: c.ownedItems.filter((i) => i !== cars[0]) }; changes.push({ kind: "item", label: `Your ${cars[0].name} is gone` }); }
   }
   if (fx.kibCans) {

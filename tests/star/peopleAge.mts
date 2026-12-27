@@ -1,5 +1,5 @@
 /** The age layer (lib/star/people/age.ts, RUL-3D-016): the same person at every age; a boy of 16 is not a man of 30. */
-import { ageLook, beardForAge, beardStepCap, greyAt } from "../../lib/star/people/age";
+import { AGE_ROOM, ageLook, beardForAge, beardStepCap, greyAt } from "../../lib/star/people/age";
 import { faceIdFor, FACE_LIMITS, BEARD_STYLES } from "../../lib/star/style3d/toon/faceId";
 import { hairNow, yourHairLook3d } from "../../lib/star/barber";
 
@@ -22,7 +22,7 @@ ok(ids.filter((id) => at(id, 28).beardStyle === "full").length > 590, "at 28 a b
 ok(mean((id) => at(id, 26).age) < 0.1 && mean((id) => at(id, 33).age) > 0.2 && mean((id) => at(id, 45).age) > 0.6 && mean((id) => at(id, 65).age) > 0.95, "lines: none at 26, some at 33, plain at 45, all of them at 65");
 ok(ids.every((id) => ageLook(id, 40, { woman: true }).beard === 0), "a woman grows none");
 ok(mean((id) => greyAt(id, ageLook(id, 25))) === 0 && mean((id) => greyAt(id, ageLook(id, 65))) > 0.5 && mean((id) => greyAt(id, ageLook(id, 46))) > 0.2, "no grey at 25, some at 46, plainly grey at 65");
-ok(ids.every((id) => [16, 20, 26, 33, 45, 65].every((y) => { const s = at(id, y).shape as Record<string, number>; return Object.entries(FACE_LIMITS.shape).every(([k, [a, b]]) => s[k] === undefined || (s[k] >= a - 1e-9 && s[k] <= b + 1e-9)); })), "every face inside the limits at every age");
+ok(ids.every((id) => [16, 20, 26, 33, 45, 65].every((y) => { const s = at(id, y).shape as Record<string, number>; return Object.entries(FACE_LIMITS.shape).every(([k, [a, b]]) => { const r = AGE_ROOM[k as keyof typeof AGE_ROOM] ?? [0, 0]; return s[k] === undefined || (s[k] >= a - r[0] - 1e-9 && s[k] <= b + r[1] + 1e-9); }); })), "every face inside the limits at every age");
 ok(beardForAge(BEARD_STYLES.full, 1) === BEARD_STYLES.full && beardStepCap(0) === 0, "all of it, or none");
 // your own player and the barber: a beard started and left for 20 weeks
 const c = (age: number) => ({ hair: "buzz.s.0.1.1", player: { age }, season: 1, week: 21 }) as never;

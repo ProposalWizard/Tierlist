@@ -499,9 +499,20 @@ export function isOneOfEach(x: { id: string }): boolean {
   return x.id.endsWith(ONE_SUFFIX);
 }
 
-/** A thing at the top of the range: £100,000 or more. An old save's level 5 still counts. */
+/**
+ * A thing won on the Star Pass (lib/star/passThings.ts: "car-3-pass"). It is its own item beside anything you
+ * bought, it never wears out, and nothing you buy takes its place.
+ */
+export const PASS_SUFFIX = "-pass";
+export function isPassGift(x: { id: string }): boolean {
+  return x.id.endsWith(PASS_SUFFIX);
+}
+
+/** A thing at the top of the range: £100,000 or more. An old save's level 5 still counts. A Star Pass prize never
+ *  does: it was paid for in star points, so it must not pay star points back. */
 export const TOP_THING_PRICE = 100_000;
 export function isTopThing(x: Pick<OwnedItem, "id" | "level" | "price">): boolean {
+  if (isPassGift(x)) return false;
   return isOneOfEach(x) ? x.price >= TOP_THING_PRICE : x.level === 5;
 }
 
@@ -514,7 +525,7 @@ export function isTopThing(x: Pick<OwnedItem, "id" | "level" | "price">): boolea
 export function ownsAsGood(mine: OwnedItem | undefined, item: OwnedItem): boolean {
   if (!mine || mine.seasonsLeft === 0) return false;
   if (mine.id === item.id) return true;
-  if (isOneOfEach(item) || isOneOfEach(mine)) return mine.lifestyleValue >= item.lifestyleValue;
+  if (isOneOfEach(item) || isOneOfEach(mine) || isPassGift(mine)) return mine.lifestyleValue >= item.lifestyleValue;
   const level = mine.level ?? LIFESTYLE_LEVELS.find((l) => l.id === mine.id)?.level ?? 0;
   return level > 0 && (item.level ?? 0) <= level;
 }
@@ -522,6 +533,19 @@ export function ownsAsGood(mine: OwnedItem | undefined, item: OwnedItem): boolea
 /** The item or boot a level entry is a level of. */
 export function baseIdOf(x: { id: string; baseId?: string }): string {
   return x.baseId ?? x.id;
+}
+
+/** Which of your things of one kind counts: a working one before a worn-out one, then the one worth more. (You can
+ *  have a bought car and the same kind won on the Star Pass.) */
+export function mineOf(owned: readonly OwnedItem[] | undefined, base: string): OwnedItem | undefined {
+  return (owned ?? []).filter((o) => baseIdOf(o) === base)
+    .sort((a, b) => Number(b.seasonsLeft !== 0) - Number(a.seasonsLeft !== 0) || b.lifestyleValue - a.lifestyleValue)[0];
+}
+
+/** Your things once `item` is bought: it takes the place of what you bought before of its kind. A prize stays. */
+export function afterBuying(owned: readonly OwnedItem[] | undefined, item: OwnedItem): OwnedItem[] {
+  const base = baseIdOf(item);
+  return [...(owned ?? []).filter((o) => baseIdOf(o) !== base || isPassGift(o)), item];
 }
 
 /** Every catalogue's specs, by item id — the tiering the shop UI groups on

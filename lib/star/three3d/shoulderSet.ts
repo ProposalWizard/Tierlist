@@ -785,3 +785,22 @@ export function clearArmsLive(T: Three, sb: ShoulderBody, bones: Record<string, 
   }
   return turned;
 }
+
+/**
+ * Where this body's trunk is met, as it stands now, coming at `p` from `from` metres away along `out`: metres from `p`
+ * towards `out` (undefined: nothing there). For a hand that lies on a chest: on his own, however he bends.
+ */
+export function trunkFrontLive(T: Three, sb: ShoulderBody, bones: Record<string, THREE.Bone>, p: THREE.Vector3, out: THREE.Vector3, from = 0.5): number | undefined {
+  if (!bones.Hips || !bones.Spine || !sb.slices.length) return undefined;
+  const to = (bind: THREE.Matrix4, n: string) => new T.Matrix4().multiplyMatrices(bind, bones[n].matrixWorld.clone().invert());
+  const mid = sb.hipY + (sb.neckY - sb.hipY) * 0.35, s = sb.slices, q = new T.Vector3();
+  const M = [[to(sb.hipsBind, "Hips"), -1, mid + 0.06], [to(sb.chestBind, "Spine"), mid - 0.06, 9]] as const;
+  for (let d = from; d > -0.25; d -= 0.006) for (const [m, lo, hi] of M) {
+    q.copy(p).addScaledVector(out, d).applyMatrix4(m);
+    if (q.y < Math.max(lo, s[0].y) || q.y > Math.min(hi, s[s.length - 1].y)) continue;
+    let k = 0; while (k < s.length - 1 && s[k + 1].y < q.y) k++;
+    const dx = q.x - s[k].cx, dz = q.z - s[k].cz, f = (((Math.atan2(dz, dx) / (2 * Math.PI)) * BINS) + BINS) % BINS, kk = Math.floor(f), u = f - kk;
+    if (Math.hypot(dx, dz) < s[k].r[kk % BINS] * (1 - u) + s[k].r[(kk + 1) % BINS] * u) return d;
+  }
+  return undefined;
+}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ballPicture } from "@/lib/star/ballDesign";
 import { gradeContact } from "@/lib/star/shotModel";
 import { airContactRead, airCentreR, airLateContact, airStrikeTimerS, VOLLEY_SWEET } from "@/lib/star/airborneChance";
 import { headerJump } from "@/lib/star/aerial";
@@ -467,7 +468,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
             style={{ boxShadow: ball3d ? "none" : "0 10px 14px rgba(0,0,0,0.55)" }}
           />
           <img
-            src="/star/ball.webp"
+            src={ballPicture()}
             alt=""
             draggable={false}
             className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"

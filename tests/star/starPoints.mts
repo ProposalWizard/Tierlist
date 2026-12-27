@@ -27,6 +27,14 @@
 //   4 a match alone pays a whole level 0.2-0.5% of the time (was 1.0-1.6%);
 //   with season-end prizes counted, 1.3-1.5%. 9 of 20 star careers reach 90
 //   by season 20 (was all of them, by season 11); the National League stayer is held at 29 either way.
+//   25 Dec 2026: none of that was true any more. The XP Book was cut on 3 Oct
+//   and training slowed on 25 Dec, so six robot careers of 20 seasons
+//   (scripts/soak/robotCareer.mts) all stood still at 45-49. Two causes: levels
+//   above 30 were priced for three times the points a career earns now, and
+//   every single poor match cost a fifth of a level for good. After both fixes
+//   (the points alone): average 66, star 68-71, the keenest 81. The played-out
+//   careers below, very good at the game, reach 90 in season 12 (star) and 15
+//   (riser) of 20.
 import { makeInitialCareer, creditMatchResult, attachClub, advanceSeason } from "../../lib/star/careerFlow.ts";
 import { NATIONAL_LEAGUE_CLUBS, CHAMPIONSHIP_CLUBS, PREMIER_LEAGUE_CLUBS } from "../../lib/star/clubs.ts";
 import {
@@ -34,7 +42,7 @@ import {
   pointLines, starLevel, isOldStarScale, STAR_TITLES, starTitle,
   LEVEL_THRESHOLDS, LEVEL_COST, STAR_CURVE, levelCosts, STAR_GATES, LEGEND_TASKS, tierMult, tierOfFixture, xp, setXpConfig, DEFAULT_XP, achievementXp, SP_SCALE, emptyLedger,
   MAX_RISE_PER_MATCH, POINTS_CAP_LEVEL,
-  POOR_MATCH_RATING, GOOD_MATCH_RATING, SLUMP_MATCHES, SLUMP_SHARE,
+  POOR_MATCH_RATING, GOOD_MATCH_RATING, SLUMP_MATCHES, RUN_COST, WIN_BACK, CURVE_KNEE,
 } from "../../lib/star/starPoints.ts";
 import { ACHIEVEMENTS } from "../../lib/star/achievements.ts";
 import { generateSquad, clubNameSeed } from "../../lib/star/squadData.ts";
@@ -107,9 +115,13 @@ const zero = { apps: 0, starts: 0, wins: 0, draws: 0, goals: 0, assists: 0, hatT
   const low = pointsForLevel(20) - pointsForLevel(11), high = pointsForLevel(90) - pointsForLevel(81);
   // Harry's earlier anchors were ~100,000 and ~10 million. The steeper curve
   // (1 Oct 2026, "60-61 exponentially longer than 4-5") moves the low one to
-  // ~300,000; the high one stays near 10 million.
+  // ~300,000. The high one was 10-13 million, more than a whole career earns
+  // (7 to 13 million), so nobody passed 49: about 4 million since 25 Dec 2026.
   check(low >= 250_000 && low <= 350_000, `11 → 20 is about 300,000 SP (${low.toLocaleString()})`);
-  check(high >= 9_000_000 && high <= 15_000_000, `81 → 90 is about 10-13 million SP (${high.toLocaleString()})`);
+  check(high >= 3_700_000 && high <= 5_000_000, `81 → 90 is about 4 million SP (${high.toLocaleString()})`);
+  check(pointsForLevel(90) >= 15_500_000 && pointsForLevel(90) <= 19_000_000, `90 is more than a robot's whole career (7 to 13 million) and less than a brilliant player's (26 to 36 million) (${pointsForLevel(90).toLocaleString()})`);
+  check(LEVEL_COST[60] / LEVEL_COST[4] >= 14 && LEVEL_COST[60] / LEVEL_COST[4] <= 20, `60→61 costs 14 to 20 times 4→5 (Harry: "exponentially longer") (${(LEVEL_COST[60] / LEVEL_COST[4]).toFixed(1)}×)`);
+  check(CURVE_KNEE === 30 && pointsForLevel(30) === 1_149_000, `levels 1 to 30 cost what they always did (${pointsForLevel(30).toLocaleString()})`);
   check(STAR_CURVE === "recommended" && (["gentle", "recommended", "brutal"] as const).every(k => levelCosts(k).length === 90), "three curves, one switch, the recommended one in the game");
   check(levelFromPoints(1e12) === 90, "points alone stop at 90");
   for (let L = 1; L <= 90; L++) check(levelFromPoints(pointsForLevel(L)) === L && levelFromPoints(pointsForLevel(L) - 1) === Math.max(1, L - 1), `pointsForLevel round-trips at ${L}`);
@@ -297,11 +309,13 @@ const zero = { apps: 0, starts: 0, wins: 0, draws: 0, goals: 0, assists: 0, hatT
   const at = (r: typeof stars[0], L: number) => r.findIndex(m => m.after >= L) + 1;
   const pts = (r: typeof stars[0], L: number) => r.findIndex(m => m.total >= pointsForLevel(L)) + 1;
   const four = med(stars.map(r => at(r, 5) - at(r, 4)));
-  // 3 Oct 2026: with no hat-trick/star-man stacking a star reaches ~60-65 in
-  // ten seasons (was 64-69), so the high stretch is measured over 50→55.
-  const sixty = med(stars.map(r => (pts(r, 55) > 0 && pts(r, 50) > 0 ? (pts(r, 55) - pts(r, 50)) / 5 : NaN)));
-  check(sixty / four >= 6, `50→51 takes at least 6× the matches of 4→5 (the curve is unchanged; 60→61 was the 10× bar) (${sixty} vs ${four} matches: ${(sixty / four).toFixed(0)}×)`);
-  console.log(`  curve: after level 4, ${share.toFixed(2)}% of matches pay a whole level; 4→5 ${four} match(es), 50→51 ${sixty} (${(sixty / four).toFixed(0)}×); level 4 at match ${first4.join("/")}`);
+  // Matches alone, 25 Dec 2026: the level's price over what a match at that level pays. (The season's prizes are left
+  // out: a title and a Golden Ball pay a star several levels at once in May, which says nothing about the climb.)
+  const perMatch = (r: typeof stars[0], L: number) => { const at50 = r.filter(m => m.before >= L && m.before < L + 5).map(m => m.sp); return at50.length ? LEVEL_COST[L] / (at50.reduce((a, b) => a + b, 0) / at50.length) : NaN; };
+  const fifty = med(stars.map(r => perMatch(r, 50))), ratio = fifty / four;
+  void pts;
+  check(fifty >= 3, `50→51 takes three matches or more even for a star in his first Premier League season, on four times the points (${fifty.toFixed(1)}; 4→5 took ${four})`);
+  console.log(`  curve: after level 4, ${share.toFixed(2)}% of matches pay a whole level; 4→5 ${four} match(es), 50→51 ${fifty.toFixed(1)} (${ratio.toFixed(1)}×); level 4 at match ${first4.join("/")}`);
   check(med(risers.map(r => at(r, 5) - at(r, 4))) >= 2, `a riser's 4→5 takes more than one match (${risers.map(r => at(r, 5) - at(r, 4)).join(", ")})`);
 }
 
@@ -313,8 +327,11 @@ const zero = { apps: 0, starts: 0, wins: 0, draws: 0, goals: 0, assists: 0, hatT
 //   5-match slump at level 8  8 → 8 before, 8 → 7 after (20 of 20, on the 5th poor match); won back in a median 3 good matches
 //   15-match slump at level 8 8 → 9 before (still climbing), 8 → 5 after; never more than 1 level in a match
 //   poor from the first match level after 20: 4 before, 1 after; never below 1
+// 25 Dec 2026: one poor match on its own only earns nothing now; a run of them
+// costs more each time, and a good match wins back a third of a level at any level.
 {
-  check(POOR_MATCH_RATING === 5.5 && SLUMP_MATCHES === 5 && SLUMP_SHARE === 0.2 && GOOD_MATCH_RATING === 6.5, "the rule's numbers");
+  check(POOR_MATCH_RATING === 5.5 && SLUMP_MATCHES === 5 && WIN_BACK === 3 && GOOD_MATCH_RATING === 6.5, "the rule's numbers");
+  check(RUN_COST[0] === 0 && Math.abs(RUN_COST.reduce((a, b) => a + b, 0) - 1) < 1e-9 && RUN_COST.length === SLUMP_MATCHES, "one poor match costs nothing you had; five in a row cost one whole level");
   // Climb a National League career to level 8 on good matches.
   let c = fresh();
   while (starStatus(c).stars < 8) c = creditMatchResult(c, leagueFixture(c), stats({ goals: 1, rating: 7.8, homeScore: 1, awayScore: 0 })).career;
@@ -323,7 +340,8 @@ const zero = { apps: 0, starts: 0, wins: 0, draws: 0, goals: 0, assists: 0, hatT
   const levels: number[] = [], totals: number[] = [starStatus(c).total];
   for (let i = 0; i < SLUMP_MATCHES - 1; i++) { c = poor(c); levels.push(starStatus(c).stars); totals.push(starStatus(c).total); }
   check(levels.every(l => l === top), `four poor matches keep the level (${top} → ${levels.join(", ")})`);
-  check(totals.every((t, i) => i === 0 || t < totals[i - 1]), "…but each one takes points off, so the bar falls");
+  check(totals[1] === totals[0], `one poor match on its own only earns nothing (${totals[0]} → ${totals[1]})`);
+  check(totals.slice(2).every((t, i) => t < totals[i + 1]), `…from the second in a row each one takes points off, so the bar falls (${totals.join(", ")})`);
   c = poor(c);
   check(starStatus(c).stars === top - 1, `the fifth poor match in a row drops one level (${top} → ${starStatus(c).stars})`);
   c = poor(c);
@@ -355,7 +373,28 @@ const zero = { apps: 0, starts: 0, wins: 0, draws: 0, goals: 0, assists: 0, hatT
   // Good form climbs as before: a rating of 6.5+ never costs anything.
   let g = fresh();
   for (let i = 0; i < 10; i++) g = creditMatchResult(g, leagueFixture(g), stats({ rating: 6.6 })).career;
-  check(!g.starLedger?.slump || g.starLedger.slump.debt === 0, "a career with no poor matches carries no debt");
+  check(!g.starLedger?.form || (g.starLedger.form.lost === 0 && g.starLedger.form.unpaid === 0), "a career with no poor matches has lost nothing");
+
+  // A drop is won back in three good matches, at level 8 and at level 48 alike
+  // (it used to take about thirty at 48, so nobody ever got past it).
+  for (const want of [8, 48]) {
+    let h = fresh();
+    if (want === 8) { while (starStatus(h).stars < 8) h = creditMatchResult(h, leagueFixture(h), stats({ goals: 1, rating: 7.8, homeScore: 1, awayScore: 0 })).career; }
+    else h = withStars({ ...h, stars: 48, starBest: { match: 0, trophies: 0, awards: 0, milestones: 0, status: 0, stars: 48, legend: [], scale: 100, carry: pointsForLevel(48) + 40_000 }, starLedger: { ...emptyLedger(), firstRep: 20, maxRep: 20, tiers: { championship: { ...zero, apps: 10 } } } });
+    const from = starStatus(h).stars;
+    for (let i = 0; i < SLUMP_MATCHES; i++) h = poor(h);
+    const down = starStatus(h).stars;
+    let good = 0;
+    while (starStatus(h).stars < from && good < 40) { h = creditMatchResult(h, leagueFixture(h), stats({ rating: 7, homeScore: 1 })).career; good++; }
+    check(from === want && down === want - 1 && good <= 3, `level ${want}: five poor matches take one level, ${good} good ones win it back`);
+  }
+
+  // A save from the old rule gets back what single poor matches took for good.
+  const old = fresh();
+  const ledger = { ...emptyLedger(), firstRep: 20, maxRep: 20, tiers: { championship: { ...zero, apps: 10, goals: 500 } } };
+  const held = starStatus({ ...old, starBest: undefined, stars: undefined, starLedger: { ...ledger, slump: { debt: 400_000, streak: 2 } } as never }).total;
+  const clean = starStatus({ ...old, starBest: undefined, stars: undefined, starLedger: ledger }).total;
+  check(held === clean && clean > 400_000, `an old save's lost points come back (${held.toLocaleString()})`);
 }
 
 // ── Names describe the career, never the club or division (Harry: "Non-league regular" in the Prem) ──

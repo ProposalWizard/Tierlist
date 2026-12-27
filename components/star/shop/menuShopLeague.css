@@ -27,6 +27,12 @@
 .lgs-hero-boots .lgs-hero-pic { bottom: 60px; }
 /* (the two pairs with a move of their own have one line more under the table) */
 .lgs-hero-extra { height: clamp(140px, calc(100dvh - 671px), 250px); }
+/* a banned pair: its warning takes two lines under the table */
+.lgs-hero-banned { height: clamp(120px, calc(100dvh - 708px), 250px); }
+.lgs-hero-banned .lgs-hero-pic { bottom: 42px; }
+.lgs-banned { position: absolute; right: 12px; top: 12px; padding: 3px 10px 4px; border: 3px solid #ff4d4d; border-radius: 6px; background: rgba(60, 0, 0, .55); color: #ff6b6b; font-size: 17px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; transform: rotate(7deg); pointer-events: none; }
+.lgs-ban { border-top: 1px solid rgba(255, 90, 90, .45); background: rgba(120, 10, 10, .42); padding: 8px 10px; font-size: 13px; font-weight: 700; color: #ffd9d9; }
+.lgs-ban label { display: flex; align-items: center; gap: 8px; margin-top: 7px; color: #fff; }
 .lgs-hero-pic svg { max-height: 100%; }
 .lgs-cap { position: absolute; left: 12px; bottom: 10px; right: 128px; pointer-events: none; }
 .lgs-name { font-family: var(--lgs-display); font-size: 26px; line-height: 1.02; letter-spacing: .02em; text-transform: uppercase; overflow-wrap: anywhere; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }

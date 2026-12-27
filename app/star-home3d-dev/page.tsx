@@ -29,12 +29,13 @@ if (typeof window !== "undefined") {
   // ?extras=shades,cap-l4: the sunglasses and cap designs the shop does not sell yet, put on (lib/star/wearables.ts)
   setTryOn((new URLSearchParams(window.location.search).get("extras") ?? "").split(",").filter(Boolean));
 }
-import { setTryOn } from "@/lib/star/wearables";
+import { setTryOn, DEFAULT_OUTFIT } from "@/lib/star/wearables";
 import { makeInitialCareer } from "@/lib/star/careerFlow";
 import { generateSquad } from "@/lib/star/squadData";
 import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import { LIFESTYLE_LEVELS, BOOT_LEVELS, baseIdOf } from "@/lib/star/shopDefaults";
 import { SHOP_ITEMS } from "@/lib/star/shopData";
+import { PASS_THINGS, handOver } from "@/lib/star/passThings";
 import { HOME_TIERS, parseHomeTier, type HomeTier } from "@/lib/star/home3d/homes";
 import type { OutfitChoice } from "@/lib/star/home3d/outfits";
 import type { CareerState, StarPlayer } from "@/lib/star/types";
@@ -79,12 +80,20 @@ function Home3DTest() {
     // ?own=tv,console,music: exactly these things from the shop (one of each), to see each one stand in the house
     const mine = params.get("own");
     if (mine !== null) c.ownedItems = SHOP_ITEMS.filter((i) => mine === "all" || mine.split(",").includes(baseIdOf(i))).map((i) => ({ ...i }));
+    // ?won=all or trophy-wall,jet: the things you win on the Star Pass (lib/star/passThings.ts), as if claimed
+    const won = params.get("won");
+    if (won !== null) {
+      c.ownedRewards = Object.keys(PASS_THINGS).filter((id) => won === "all" || won.split(",").includes(PASS_THINGS[id].base));
+      c.ownedItems = handOver(c).ownedItems;
+    }
     c.kibCans = full ? { basic: 6, premium: 3, elite: 1 } : { basic: 0, premium: 0, elite: 0 };
     const boot = BOOT_LEVELS.find((b) => baseIdOf(b) === "elite" && (b.level ?? 1) === 3);
     if (boot) c.currentBoot = { ...boot };
     c.trophies = full ? TROPHIES.flatMap((t) => Array.from({ length: t.n }, (_, i) => ({ season: i + 1, competition: t.competition, club: "Arsenal" }))) : [];
     c.awards = full ? AWARDS.flatMap((a) => Array.from({ length: a.n }, (_, i) => ({ season: i + 1, kind: a.kind, week: a.kind === "Player of the Month" ? 4 + i : undefined, detail: "" }))) : [];
     c.ballonDorWins = full ? 1 : 0;
+    // ?wear=night, designer, hoodie …: the clothes he has on
+    if (params.get("wear")) c.outfit = { ...DEFAULT_OUTFIT, casual: params.get("wear")! };
     if (outfit) c.outfit = outfit;
     c.energy = 60;
     // ?cut=crew.s.3.1.1: your hair and beard (lib/star/barber.ts's save), for the bathroom mirror's Shave / Trim / Tidy

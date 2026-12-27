@@ -212,6 +212,8 @@ MARV: Bins.
 PLAY garages3
 IF garages3.m7
 > It goes in the chalk goal. The whole row of garages rattles. A light goes on over the road.
+ELSIF garages3.how=over
+> It goes on the roof. The whole row rattles. A light goes on over the road.
 ELSE
 > It hits next door's garage. The whole row rattles. A light goes on over the road.
 ENDIF
@@ -268,8 +270,10 @@ when: !named or !told
 PLAY cage3
 IF cage3.empty
 > Straight through the middle of the seven. You look round.
-ELSE
+ELSIF cage3.how=over
 > It goes over the fence. You go and get it yourself.
+ELSE
+> It hits the wrong bit of fence. You go and get it yourself.
 ENDIF
 > You've had your half of the chips. The rest are on the wall, going cold.
 > You wait till ten. The light goes off on its own.
@@ -462,7 +466,11 @@ when: bought
 [cam wide]
 > Ten to midnight. The garages. You, a ball, a wall.
 PLAY garages2
+IF garages2.goals>=3
 > It comes back to the same place every time.
+ELSE
+> You do it again. It comes back to the same place every time.
+ENDIF
 > The light over the road stays off.
 
 SCENE page | lounge | overcast | A Sunday in March.

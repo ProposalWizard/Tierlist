@@ -4,6 +4,7 @@
  * are the game's one talk screen (components/star/talk/TalkUI.tsx); the picture is the 3D stage, or the plain light of
  * the place when a phone cannot run it.
  */
+import type { Tale } from "@/lib/star/storyMode/run";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { StoryBook, StoryState, StoryScene } from "@/lib/star/storyMode/types";
 import { STORY_PEOPLE } from "@/lib/star/storyMode/check";
@@ -91,10 +92,10 @@ export default function ScenePlayer({ book, from, onScene, onChapterEnd, onEndin
     if (kick?.t === "play" && !auto && !noMatch) fetchMatch(book.matches[kick.match]);
   }, [here, auto, noMatch, book]);
   // the way back: the score card stays while the place gets ready behind it, and goes with the black, one clean cut
-  const matchOver = useCallback((r: Record<string, boolean>, b?: BackCard) => {
+  const matchOver = useCallback((r: Record<string, boolean>, b?: BackCard, tale?: Tale) => {
     let read = () => {};
-    if (b) { const p = new Promise<void>((ok) => { read = () => { ok(); setBack((x) => x && { ...x, done: true }); }; }); setBack({ ...b, read, done: false }); window.setTimeout(read, BACK_MS); player.current?.matchDone(r, p); }
-    else player.current?.matchDone(r);
+    if (b) { const p = new Promise<void>((ok) => { read = () => { ok(); setBack((x) => x && { ...x, done: true }); }; }); setBack({ ...b, read, done: false }); window.setTimeout(read, BACK_MS); player.current?.matchDone(r, p, tale); }
+    else player.current?.matchDone(r, undefined, tale);
   }, []);
   const seen = !!view && !view.black && !view.match;
   const talked = seen || !!back?.done && !!view?.line; // (or the next place is there, or somebody speaks out of the black)

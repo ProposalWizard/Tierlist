@@ -14,11 +14,12 @@
  */
 import { dressCloth, layBackPrint, type ClothKind } from "../style3d/toon/clothes";
 import { groundSpeedOf } from "../three3d/stride";
+import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ActorSpec, BodyPart, CutsceneActor, CutscenePeople, CutscenePeopleInit, Expression, HandPose, ReachLag, Vec3 } from "./types";
 import { FLUID_ON, shoulderFollow } from "./fluid";
-import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/shoulderSet";
+import { shoulderBodyOf, clearArmsLive, trunkFrontLive, type ShoulderBody } from "../three3d/shoulderSet";
 
 /** Each body's measures for the arm clearance, once per body file and build (B5c). */
 const clearCache = new Map<string, ShoulderBody | null>();
@@ -38,7 +39,7 @@ type Three = typeof import("three");
 
 /** Finger shapes, degrees per joint (root first). Pen/shake/relax/open/flat are the live signing's own. */
 export const HAND_SHAPES: Record<HandPose, Parameters<typeof fingersDeg>[0]> = {
-  relax: { thumb: [5, 10, 8], index: [10, 16, 9], middle: [13, 19, 11], ring: [15, 21, 12], little: [17, 23, 14], thumbSwing: 8 },
+  relax: RELAXED_FINGERS_DEG, // (the same loose hand as everywhere else in 3D: three3d/runPosture.ts; it was half as curled, a flat hand hanging)
   open: { thumb: [0, 0, 0], index: [4, 6, 4], middle: [6, 8, 5], ring: [8, 10, 6], little: [10, 12, 8], thumbSwing: -10 },
   flat: { thumb: [0, 5, 5], index: [3, 5, 3], middle: [3, 5, 3], ring: [4, 6, 4], little: [5, 7, 5], thumbSwing: 0 },
   spread: { thumb: [0, 0, 0], index: [0, 2, 2], middle: [0, 2, 2], ring: [0, 2, 2], little: [0, 2, 2], thumbSwing: -25 },
@@ -147,7 +148,7 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const kind = spec.look.cloth?.kind ?? clothKindFor(spec, out);
       if (preset && p.toonHead === L!.head) {
         dressPreset(T, p, spec, L!);
-        if (kind) dressCloth(T, p, kind, spec.id, { ...(spec.look.cloth ? { colours: spec.look.cloth.colours } : {}), back: shirtBack(T, p, spec), armsUp: show });
+        if (kind) dressCloth(T, p, kind, spec.id, { ...(spec.look.cloth ? { colours: spec.look.cloth.colours, fullShorts: true } : {}), back: shirtBack(T, p, spec), armsUp: show });
         if (L!.faceId) applyToonFaceId(T, p, L!.faceId, { detail: spec.look.detail ?? 1 });
         if (L!.hairMesh) hair = await wearToonHair(T, loader, p, L!.hairMesh, { outline: spec.outline ? 0.0045 : 0, castShadow: spec.castShadow }).catch(() => null);
       } else { dress(T, p, spec); if (kind) dressCloth(T, p, kind, spec.id, { back: shirtBack(T, p, spec), armsUp: show }); }
@@ -306,6 +307,15 @@ class StubActor implements CutsceneActor {
     clearArmsLive(this.T, this.clear, this.person.bones as Record<string, THREE.Bone>, w, skip);
   }
 
+  get coat() { return !!this.extra; }
+  trunkFront(p: THREE.Vector3, out: THREE.Vector3) {
+    if (!this.clear) return undefined;
+    this.root.updateMatrixWorld(true);
+    const d = trunkFrontLive(this.T, this.clear, this.person.bones as Record<string, THREE.Bone>, p, out);
+    // (the skin's: his clothes lie over it, a coat thicker than a shirt)
+    return d === undefined ? d : d + (this.extra ? 0.032 : 0.012);
+  }
+
   clips() { return Object.keys(this.person.actions); }
   clipDuration(n: string) { return this.person.actions[n]?.getClip().duration ?? 1; }
   groundSpeed(n: string) { return groundSpeedOf(this.person.actions[n]?.getClip()); }
@@ -391,9 +401,11 @@ class StubActor implements CutsceneActor {
     const axF = new this.T.Vector3(0, 1, 0).cross(fwd).normalize();
     for (const b of ["Spine02", "Spine01", "Spine"]) {
       if (!B[b]) continue;
-      if (rad) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(axF, rad / 3));
-      if (side) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(fwd, side / 3));
+      if (rad) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(axF, rad / 3), false);
+      if (side) rotateBoneWorld(this.T, B[b], new this.T.Quaternion().setFromAxisAngle(fwd, side / 3), false);
     }
+    // everything above the hips brought up to date once, after the turns (Spine02 is the lowest of the three)
+    (B.Spine02 ?? B.Spine01 ?? B.Spine)?.updateMatrixWorld(true);
   }
 
   plantFeet(w: number) {

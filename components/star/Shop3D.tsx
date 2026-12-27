@@ -24,7 +24,7 @@ import { look3dStyle } from "@/lib/star/look3dStyle";
 import type { ShopController, KitColours } from "@/lib/star/shop3d/scene";
 import { CLUB_KITS, kitsOf } from "@/lib/star/kits";
 import { formatMoneyPrecise, formatWallet, MONEY_SIGN } from "@/lib/star/money";
-import { SHOP_ITEMS, ownsAsGood, baseIdOf, kibCanPrice, KIB_CANS } from "@/lib/star/shopData";
+import { SHOP_ITEMS, ownsAsGood, mineOf, baseIdOf, kibCanPrice, KIB_CANS } from "@/lib/star/shopData";
 import { hasBootDeal, bootPrice } from "@/lib/star/sponsorDeals";
 import { SHOP_TIERS } from "@/lib/star/economy";
 import { divisionOf } from "@/lib/star/calendar";
@@ -116,7 +116,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
     const b = career.currentBoot;
     if (b && b.matches > 0) o[baseIdOf(b)] = `Wearing L${b.level ?? 1}`;
     // one of each: "Owned" once yours is as good as the shop's (an old career may have a cheaper level of the old list)
-    for (const it of SHOP_ITEMS) if (ownsAsGood(career.ownedItems.find((x) => baseIdOf(x) === baseIdOf(it)), it)) o[baseIdOf(it)] = "Owned";
+    for (const it of SHOP_ITEMS) if (ownsAsGood(mineOf(career.ownedItems, baseIdOf(it)), it)) o[baseIdOf(it)] = "Owned";
     const cans = KIB_CANS.reduce((n, c) => n + (career.kibCans[c.id] ?? 0), 0);
     if (cans > 0) o.kib = `×${cans}`;
     return o;

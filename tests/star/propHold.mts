@@ -136,7 +136,8 @@ for (let f = 0; f <= 54; f++) {
 console.log(`trophy: ${frames} frames, grip to handle worst ${cm(worstGrip)}, cup to head nearest ${cm(worstHead)}; lifted handles at ${topLift.y.toFixed(2)} m up, ${cm(topLift.z)} in front of him`);
 check(worstGrip < 0.01, `a hand left its handle by ${cm(worstGrip)}`);
 check(worstHead >= 0, `the cup passed ${cm(-worstHead)} inside his head`);
-check(topLift.y > 1.85, `the lift is only ${topLift.y.toFixed(2)} m up (his crown is ~1.86)`);
+// (1.84, was 1.85: he used to stand with his boots 1 to 3 cm off the ground; he and his crown are 2 cm lower now, three3d/standing.ts)
+check(topLift.y > 1.84, `the lift is only ${topLift.y.toFixed(2)} m up (his crown is ~1.84)`);
 void worstTarget;
 
 // ── the pen: tip on the paper, barrel ~50° up ──

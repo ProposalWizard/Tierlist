@@ -63,6 +63,24 @@ export function evenScalp(T: Three, p: Person3D, lm: ToonFaceLandmarks): boolean
     }
     for (let i = 0; i < m * 3; i++) { cur[i] += D[i]; D[i] = 0; }
   }
+  // THE CROWN IS ROUND (25 Dec 2026: "his bald head is cut flat on top with a hard edge"): hair hides a flat skull, a bald one
+  // shows it. What is over the forehead's middle is drawn towards the dome that stands on the head's own width and depth there.
+  {
+    const y0 = lm.browY + 0.034; let rx = 0, z0 = Infinity, z1 = -Infinity, top = 0;
+    for (let v = 0; v < m; v++) {
+      if (w[v] < 0.9) continue;
+      const y = cur[v * 3 + 1]; top = Math.max(top, y);
+      if (Math.abs(y - y0) < 0.012) { rx = Math.max(rx, Math.abs(cur[v * 3])); z0 = Math.min(z0, cur[v * 3 + 2]); z1 = Math.max(z1, cur[v * 3 + 2]); }
+    }
+    const zc = (z0 + z1) / 2, rz = (z1 - z0) / 2, ry = Math.max(top - y0 + 0.004, 0.74 * rx);
+    if (rx > 0.04 && rz > 0.04) for (let v = 0; v < m; v++) {
+      const y = cur[v * 3 + 1] - y0, k = 0.8 * w[v] * smooth(0.0, 0.03, y);
+      if (!(k > 0)) continue;
+      const x = cur[v * 3], z = cur[v * 3 + 2] - zc, d = Math.hypot(x / rx, y / ry, z / rz); if (d < 0.3) continue;
+      const g = 1 + (1 / d - 1) * k;
+      cur[v * 3] = x * g; cur[v * 3 + 1] = y0 + y * g; cur[v * 3 + 2] = zc + z * g;
+    }
+  }
   const N = new Float64Array(m * 3);
   for (let t = 0; t < tris.length; t += 3) {
     const [a, b, c] = [tris[t] * 3, tris[t + 1] * 3, tris[t + 2] * 3];

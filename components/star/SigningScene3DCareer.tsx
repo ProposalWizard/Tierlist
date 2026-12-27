@@ -15,7 +15,8 @@ import { DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { fitImage, getFittedHead, type FittedHead } from "@/lib/star/faceFit";
 import { managerLook } from "@/lib/star/managerFace";
-import { AVIATORS_CARD, contractRows, signingLines, wornAccessories } from "@/lib/star/signing3d";
+import { AVIATORS_ITEM, contractRows, signingLines, wornAccessories } from "@/lib/star/signing3d";
+import { wearing } from "@/lib/star/wearables";
 import type { SigningSceneEdit, SigningYou } from "@/lib/star/signing3dScene";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import SigningScene3D from "./SigningScene3D";
@@ -70,12 +71,12 @@ export default function SigningScene3DCareer({
     skin: skinToneHex(career.player.skinTone),
     face: fitted ?? null,
     accessories: wornAccessories(career.equippedAccessories),
-    aviators: career.equippedRewards?.eyes === AVIATORS_CARD,
+    aviators: wearing(career, AVIATORS_ITEM),
     kit,
     number,
     hairStyle: resolveHairStyle(career.player.hairStyle),
     hair: hairColourHex(career.player.hairColour),
-  }), [career.player.skinTone, career.player.hairStyle, career.player.hairColour, fitted, career.equippedAccessories, career.equippedRewards, kit, number]);
+  }), [career.player.skinTone, career.player.hairStyle, career.player.hairColour, fitted, career.equippedAccessories, career.ownedItems, career.outfit, kit, number]);
 
   const look = managerLook(managerName);
   const manager = {

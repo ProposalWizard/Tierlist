@@ -21,8 +21,10 @@
 import { freezeStatic } from "../freezeStatic";
 import { blobCanvas } from "../shop3d/textures";
 import type { Quality3d } from "../three3d/quality";
+import { fitLenWith, parkedCar } from "../three3d/parkedCar";
+export { CAR_PAINT, carPaint } from "../three3d/parkedCar"; // (the street and the training ground paint their cars the same)
 import { roomPreset, type HomeTier, type RoomId, type RoomPreset, type WindowView } from "./homes";
-import { lobbyOf, LOBBY_H, isLiving, roomPlan, carsIn, garageCars, NO_STUFF, ROOM_LABEL, TERRACE_PROPS, JET_LOD, HORSE_MODEL, type DoorPlan, type HomeSpot, type HomeStuff, type RoomPlan, type Wall } from "./rooms";
+import { lobbyOf, LOBBY_H, isLiving, roomPlan, carsIn, garageCars, NO_STUFF, ROOM_LABEL, TERRACE_PROPS, JET_LOD, HORSE_MODEL, GOLDEN_SET, type DoorPlan, type HomeSpot, type HomeStuff, type RoomPlan, type Wall } from "./rooms";
 import type { CabinetSlot } from "./trophies";
 import { trophyGeo } from "./trophyGeo";
 import type { BootChoice, CasualSet, Kit2 } from "./outfits";
@@ -33,7 +35,7 @@ import { furnisher, type Furnisher } from "./furniture";
 import { plantParts, plantAt, type PlantKind } from "./plants";
 import {
   floorCanvas, wallCanvas, floorShadeCanvas, glowCanvas, patchCanvas, viewCanvas,
-  driveBackCanvas, driveCanvas, platesCanvas, signCanvas,
+  driveBackCanvas, driveCanvas, platesCanvas, plaqueCanvas, signCanvas,
 } from "./textures";
 
 /** The mirror's own drawing layer: only what the mirror should show. */
@@ -47,7 +49,8 @@ export interface RoomInput {
   rooms: RoomId[];
   kits: { home: Kit2; away: Kit2 };
   slots: CabinetSlot[];
-  cars: { id: string; model: string; length: number }[];
+  /** (`paint`: a car you won, in its own colour) */
+  cars: { id: string; model: string; length: number; paint?: string }[];
   boots: BootChoice[];
   casual: CasualSet[];
   stuff?: HomeStuff;
@@ -393,13 +396,16 @@ function cabPlan(R: { cabinet: { cols: number; rows: number } }, D2: number) {
   return { CAB, cabW, cabH, cabZ, D2 };
 }
 
-/** The trophy cabinet on the north wall and its trophies (your real ones). */
-function cabinetSet(k: Kit, env: RoomEnv, R: RoomPreset, slots: CabinetSlot[], glassM: any, C: ReturnType<typeof cabPlan>) {
+/** The trophy cabinet on the north wall and its trophies (your real ones); the Star Pass's glass trophy wall and
+ *  Hall of Fame plaque once you have won them. */
+function cabinetSet(k: Kit, env: RoomEnv, R: RoomPreset, slots: CabinetSlot[], glassM: any, C: ReturnType<typeof cabPlan>, stuff: HomeStuff = NO_STUFF) {
   const { THREE } = k;
   const { CAB, cabW, cabH, cabZ, D2 } = C;
   const root = k.root;
   const solids: Box2[] = [];
   const cabWoodM = R.tier === "estate" || R.tier === "villa" ? k.mat("#3b2416", { roughness: 0.4 }) : R.tier === "penthouse" ? k.mat("#1c1c20", { roughness: 0.35 }) : k.mat("#5a4030", { roughness: 0.5 });
+  if (stuff.trophyWall) trophyWallSet(k, C);
+  else {
   k.box(cabW, CAB.base, CAB.depth, cabWoodM, 0, CAB.base / 2, cabZ, { cast: true }); // the cupboard under it
   k.box(cabW + 0.06, 0.05, CAB.depth + 0.04, cabWoodM, 0, cabH, cabZ, { cast: true }); // the top
   k.box(cabW, cabH - CAB.base, 0.03, k.mat("#2a1d14", { roughness: 0.6, emissive: "#3a2410", emissiveIntensity: 0.5 }), 0, (CAB.base + cabH) / 2, -D2 + 0.035); // a warm-lit back
@@ -413,6 +419,9 @@ function cabinetSet(k: Kit, env: RoomEnv, R: RoomPreset, slots: CabinetSlot[], g
     k.box(cabW - 0.14, 0.012, 0.02, k.glowM("#fff1d6", 2.4), 0, y - 0.01, cabZ + CAB.depth / 2 - 0.06);
   }
   k.glow(k.glowT, "#ffe0a8", 0.22, cabW * 1.05, (cabH - CAB.base) * 1.15, 0, (CAB.base + cabH) / 2, -D2 + 0.06, 0, 0);
+  }
+  // (it hangs on the wall over the cabinet, as big as the space under the ceiling lets it be)
+  if (stuff.plaque) plaqueOn(k, 0, cabH + 0.07, -D2 + 0.02, Math.min(0.72, R.h - cabH - 0.2));
   const cabGlass = k.plane(cabW - 0.08, cabH - CAB.base, glassM, 0, (CAB.base + cabH) / 2, cabZ + CAB.depth / 2 + 0.005);
   cabGlass.renderOrder = 3;
   solids.push([-cabW / 2 - 0.05, cabW / 2 + 0.05, -D2, -D2 + CAB.depth + 0.06]);
@@ -458,6 +467,67 @@ function cabinetSet(k: Kit, env: RoomEnv, R: RoomPreset, slots: CabinetSlot[], g
   return { solids, trophies, goldM, silverM, ghostM };
 }
 
+/**
+ * THE GLASS TROPHY WALL (Star Pass level 74): the same cabinet in gold and glass. Dark walnut below, gold posts, rods
+ * and top, a deep blue back, glass shelves with a light along each front edge and one down each side.
+ */
+function trophyWallSet(k: Kit, C: ReturnType<typeof cabPlan>) {
+  const { THREE } = k;
+  const { CAB, cabW, cabH, cabZ, D2 } = C;
+  const h = cabH - CAB.base, mid = (CAB.base + cabH) / 2, front = cabZ + CAB.depth / 2, rear = cabZ - CAB.depth / 2;
+  const gold = k.mat("#d9a83c", { roughness: 0.24, metalness: 1, envMapIntensity: 1.5 });
+  const walnut = k.mat("#2c1a0f", { roughness: 0.32 });
+  const light = k.glowM("#eef4ff", 2.6);
+  k.box(cabW, CAB.base, CAB.depth, walnut, 0, CAB.base / 2, cabZ, { cast: true });
+  for (const y of [0.02, CAB.base]) k.box(cabW + 0.05, 0.04, CAB.depth + 0.04, gold, 0, y, cabZ);
+  // two doors in the cupboard: a gold line round each, a round handle
+  for (const s of [-1, 1]) {
+    const w = cabW / 2 - 0.12, x = s * (w / 2 + 0.04), y0 = 0.09, y1 = CAB.base - 0.07;
+    for (const y of [y0, y1]) k.box(w, 0.012, 0.012, gold, x, y, front + 0.006);
+    for (const e of [-1, 1]) k.box(0.012, y1 - y0, 0.012, gold, x + e * w / 2, (y0 + y1) / 2, front + 0.006);
+    k.box(0.03, 0.03, 0.02, gold, s * 0.1, (y0 + y1) / 2, front + 0.012);
+  }
+  k.box(cabW - 0.04, h, 0.03, k.mat("#101d38", { roughness: 0.7, emissive: "#16305c", emissiveIntensity: 0.55 }), 0, mid, -D2 + 0.035);
+  k.box(cabW + 0.1, 0.07, CAB.depth + 0.08, gold, 0, cabH + 0.01, cabZ, { cast: true });
+  k.box(cabW - 0.1, 0.014, CAB.depth - 0.06, light, 0, cabH - 0.035, cabZ);
+  const sideGlass = new THREE.MeshStandardMaterial({ color: "#cfe0ee", transparent: true, opacity: 0.16, roughness: 0.08, metalness: 0.1, depthWrite: false });
+  for (const s of [-1, 1]) {
+    const x = s * (cabW / 2 - 0.022);
+    for (const z of [front - 0.022, rear + 0.03]) k.box(0.044, h, 0.044, gold, x, mid, z, { cast: true });
+    k.box(0.012, h, CAB.depth - 0.09, sideGlass, x, mid, cabZ);
+    k.box(0.014, h - 0.06, 0.014, light, s * (cabW / 2 - 0.058), mid, front - 0.03);
+  }
+  for (let c = 1; c < CAB.cols; c++) k.box(0.012, h - 0.02, 0.012, gold, -cabW / 2 + 0.1 + c * CAB.cw, mid, front - 0.02);
+  const shelfM = new THREE.MeshStandardMaterial({ color: "#dff0ff", transparent: true, opacity: 0.42, roughness: 0.06, metalness: 0.1 });
+  for (let r = 1; r < CAB.rows; r++) {
+    k.box(cabW - 0.1, 0.02, CAB.depth - 0.07, shelfM, 0, CAB.base + r * CAB.rh, cabZ);
+    k.box(cabW - 0.12, 0.012, 0.012, light, 0, CAB.base + r * CAB.rh, front - 0.034);
+  }
+  k.glow(k.glowT, "#cfe2ff", 0.3, cabW * 1.2, h * 1.25, 0, mid, -D2 + 0.06, 0, 0);
+  k.glow(k.patchT, "#ffe9b8", 0.2, cabW * 1.1, 1.1, 0, 0.009, front + 0.4, -Math.PI / 2, 0);
+}
+
+/** The Hall of Fame plaque (Star Pass level 92) on a wall facing south: `y` its point, `h` its height. */
+function plaqueOn(k: Kit, x: number, y: number, z: number, h: number) {
+  const { THREE } = k;
+  const w = h * 0.8, t = 0.045;
+  const shield = (s: number) => {
+    const p = new THREE.Shape();
+    const hw = (w / 2) * s, top = h / 2 + (h / 2) * s, low = h / 2 - (h / 2) * s, side = h * 0.34 + (1 - s) * h * 0.1;
+    p.moveTo(-hw, top); p.lineTo(hw, top); p.lineTo(hw, side); p.lineTo(0, low); p.lineTo(-hw, side); p.closePath();
+    return p;
+  };
+  const at = (geo: any, m: any, dz: number) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z + dz); k.root.add(me); return me; };
+  // a gold edge, then the walnut board with its picture on it
+  at(new THREE.ExtrudeGeometry(shield(1), { depth: t * 0.7, bevelEnabled: false }), k.mat("#d9a83c", { roughness: 0.25, metalness: 1, envMapIntensity: 1.5 }), 0).castShadow = true;
+  at(new THREE.ExtrudeGeometry(shield(0.93), { depth: t * 0.35, bevelEnabled: false }), k.mat("#3a2012", { roughness: 0.4 }), t * 0.7);
+  const face = new THREE.ShapeGeometry(shield(0.93));
+  const pos = face.attributes.position, uv = face.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h);
+  at(face, k.mat("#ffffff", { map: k.tex(plaqueCanvas()), roughness: 0.38, metalness: 0.15 }), t * 1.06);
+  k.glow(k.glowT, "#ffe0a8", 0.34, w * 2.1, h * 1.7, x, y + h * 0.55, z + 0.012, 0, 0);
+}
+
 function cleanGeo(geo: any) {
   const g2 = geo.index ? geo.toNonIndexed() : geo;
   if (g2 !== geo) geo.dispose();
@@ -468,24 +538,6 @@ function cleanGeo(geo: any) {
 
 /** A trophy's shape, made in code (no real trophy's shape): ./trophyGeo.ts, shared with the main menu. */
 export { trophyGeo };
-
-/** Fit a loaded model to a length, standing on the floor at (0, 0). */
-function fitLenWith(THREE: any) {
-  return (root: any, len: number, alongZ: boolean) => {
-    root.updateMatrixWorld(true);
-    let b = new THREE.Box3().setFromObject(root);
-    const sz = b.getSize(new THREE.Vector3());
-    if (sz.z > sz.x) root.rotation.y = Math.PI / 2; // long side along x first
-    root.updateMatrixWorld(true);
-    b = new THREE.Box3().setFromObject(root);
-    root.scale.multiplyScalar(len / Math.max(b.max.x - b.min.x, 1e-3));
-    if (alongZ) root.rotation.y += Math.PI / 2;
-    root.updateMatrixWorld(true);
-    b = new THREE.Box3().setFromObject(root);
-    const c = b.getCenter(new THREE.Vector3());
-    root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b.min.y;
-  };
-}
 
 /** The drive outside an east window: the ground, the backdrop across it, the kerb. Cars come later. */
 function driveSet(k: Kit, R: RoomPreset, W2: number) {
@@ -500,38 +552,11 @@ function driveSet(k: Kit, R: RoomPreset, W2: number) {
   return [driveG, driveBack];
 }
 
-/**
- * Glossy car paint (Harry, 9 Oct 2026: the cars read as crumpled chrome). The
- * generated models come fully metallic, so every dent in their low-poly body
- * mirrors the room like foil. Paint is mostly a coloured base under a clear
- * coat: little metal, a smooth-ish surface, its own colour kept.
- */
-export const CAR_PAINT = { metalness: 0.18, roughness: 0.3, envMapIntensity: 0.9 };
-export function carPaint(m: any, envTex: any): any {
-  const p = m.clone();
-  p.metalness = Math.min(p.metalness ?? 0, CAR_PAINT.metalness);
-  p.roughness = Math.max(CAR_PAINT.roughness, Math.min(p.roughness ?? 1, 0.45));
-  if (p.metalnessMap) p.metalnessMap = null;
-  if (p.roughnessMap) p.roughnessMap = null;
-  p.envMap = envTex;
-  p.envMapIntensity = CAR_PAINT.envMapIntensity;
-  return p;
-}
-
 /** Your cars on the drive (best first), loaded after the room shows. */
-/** Creased copies made for cars (freed with their room by disposeGroup). */
-const creasedOf = new WeakSet<any>();
-function loadCars(env: RoomEnv, cars: RoomInput["cars"], n: number, place: (i: number, n: number, len: number) => [number, number, number], props: any, fitLen: ReturnType<typeof fitLenWith>, alive: () => boolean, seen: (o: any) => any) {
-  const { THREE } = env;
+function loadCars(env: RoomEnv, cars: RoomInput["cars"], n: number, place: (i: number, n: number, len: number) => [number, number, number], props: any, alive: () => boolean, seen: (o: any) => any) {
   return cars.slice(0, n).map((car, i) => env.glb(car.model).then((g: any) => {
     if (!alive()) return;
-    const holder = new THREE.Group();
-    const root = g.scene.clone(true);
-    root.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material = carPaint(o.material, env.envTex); } });
-    // smooth shading with hard edges only at real creases (the generated meshes' own normals read dented)
-    if (env.creased) root.traverse((o: any) => { if (o.isMesh && !o.isSkinnedMesh && o.geometry?.attributes?.position) { const was = o.geometry; o.geometry = env.creased!(was, 0.75); if (o.geometry !== was) creasedOf.add(o.geometry); } });
-    fitLen(root, car.length, false); // nose towards the house
-    holder.add(root);
+    const holder = parkedCar(env.THREE, g.scene, car, { envTex: env.envTex, creased: env.creased }); // (its shapes are freed with the room: disposeGroup)
     const [x, z, ry] = place(i, Math.min(n, cars.length), car.length);
     holder.position.set(x, 0, z);
     holder.rotation.y = ry;
@@ -771,7 +796,7 @@ function buildMain(env: RoomEnv, inp: RoomInput): BuiltRoom {
       const jobs: Promise<void>[] = [];
       const n = Math.min(R.cars, inp.cars.length);
       const span = 2.7;
-      jobs.push(...loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * span, Math.PI], props, fitLen, () => alive, seen));
+      jobs.push(...loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * span, Math.PI], props, () => alive, seen));
       jobs.push(...ward.loadBoots(props, fitLen, () => alive));
       await Promise.all(jobs);
     },
@@ -1351,7 +1376,7 @@ function buildGarage(c: Ctx) {
   // the opening shot: from the doorway end, up by the ceiling: you below, the row of cars across the middle
   c.intro = { cam: [-W2 + 0.3, H - 0.2, D2 - 0.3], look: [xs[2], 0.4, zc + 0.6] };
   // the cars face out of their bays (towards you), side by side
-  c.propJobs.push(() => loadCars(env, garageCars(inp.cars), nCars, (i) => [xs[i], zc, -Math.PI / 2], c.props, c.fitLen, c.alive, k.seen));
+  c.propJobs.push(() => loadCars(env, garageCars(inp.cars), nCars, (i) => [xs[i], zc, -Math.PI / 2], c.props, c.alive, k.seen));
   // the tool wall (south): a workbench, a pegboard of tools, a red tool chest
   const bl = Math.min(3.0, W2 - 0.4), bx = -0.2, bz = D2 - 0.34;
   P.box(bl, 0.06, 0.64, c.wood, bx, 0.92, bz);
@@ -1676,7 +1701,7 @@ function buildGardenTerrace(c: Ctx) {
   k.plane(1.6, winY1 - 0.7, new THREE.MeshBasicMaterial({ color: new THREE.Color("#f0c58a").multiplyScalar(0.9), toneMapped: false }), winC, (0.7 + winY1) / 2, -D2 - 0.3);
   // the lawn below the terrace and the grounds beyond (one painted picture)
   k.plane(90, 90, k.mat("#6f8f4a", { roughness: 1 }), 0, below, 0, -Math.PI / 2).receiveShadow = true;
-  const groundsM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas("grounds")), fog: false, userData: { daylight: "view" } });
+  const groundsM = new THREE.MeshBasicMaterial({ map: k.tex(viewCanvas("grounds", { open: true })), transparent: true, fog: false, userData: { daylight: "view" } });
   const far = 26;
   k.plane(60, 16, groundsM, 0, below + 5.5, D2 + far, 0, Math.PI);
   k.plane(60, 16, groundsM, W2 + far, below + 5.5, 0, 0, -Math.PI / 2);
@@ -1810,7 +1835,7 @@ function buildPenthouseTerrace(c: Ctx) {
   // the car behind the glass: the light copy (4k triangles; the shop's full model is ~23k and still shows the
   // generated texture's crack this near, so it is not worth the frame cost), smooth-shaded at load
   const best = inp.cars.slice(0, 1);
-  if (best.length) c.propJobs.push(() => loadCars(env, best, 1, () => [gc, gz, 0], c.props, c.fitLen, c.alive, k.seen));
+  if (best.length) c.propJobs.push(() => loadCars(env, best, 1, () => [gc, gz, 0], c.props, c.alive, k.seen));
   else plinth(k, c.plinthM, gc, gz, 0.6, 0.6);
   // the outdoor sofa facing the view, a low table, a rug
   const sx = -0.6, sz = 0.35;
@@ -1973,7 +1998,7 @@ function buildNew(env: RoomEnv, inp: RoomInput, id: RoomId): BuiltRoom {
     stands.drive = () => ({ at: [W2 - 0.95, DRIVE.z], face: [W2 + 3, DRIVE.z] });
     shots.drive = { cam: [W2 - 2.1, 1.65, DRIVE.z + 0.9], look: [W2 + 4, 0.7, DRIVE.z - 0.3] };
     const n = Math.min(carsIn(id, inp.tier), inp.cars.length);
-    propJobs.push(() => loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * 2.7, Math.PI], props, fitLen, () => alive, k.seen));
+    propJobs.push(() => loadCars(env, inp.cars, n, (i, nn, len) => [W2 + 2.2 + len / 2, DRIVE.z + (i - (nn - 1) / 2) * 2.7, Math.PI], props, () => alive, k.seen));
     return { wall: "e" as Wall, c: DRIVE.z, w: DRIVE.w, y0: DRIVE.y0, y1: DRIVE.y1, view: "drive" as const };
   };
 
@@ -1981,9 +2006,11 @@ function buildNew(env: RoomEnv, inp: RoomInput, id: RoomId): BuiltRoom {
   const cabinet = (glassM: any) => {
     const CP = cabPlan(R, D2);
     const { CAB, cabW, cabH, cabZ } = CP;
-    const cab = cabinetSet(k, env, R, inp.slots, glassM, CP);
+    const cab = cabinetSet(k, env, R, inp.slots, glassM, CP, stuff);
     solids.push(...cab.solids);
     for (const t of Object.values(cab.trophies)) if (t) keep.add(t);
+    // the Golden Set stands in the trophy room; a home without one has it on top of the cabinet
+    if (stuff.goldenSet && id !== "trophy") propModel(ctx, GOLDEN_SET, 0.4, cabW / 2 - 0.3, cabH + 0.045, cabZ, 0);
     pickBox("cabinet", cabW, cabH, CAB.depth + 0.1, 0, cabH / 2, cabZ);
     zones.push((x, z) => (z < -D2 + CAB.depth + 1.5 && Math.abs(x) < cabW / 2 + 0.35 ? { spot: "cabinet", front: [Math.max(-cabW / 2, Math.min(cabW / 2, x)), -D2 + CAB.depth] } : null));
     stands.cabinet = (p) => ({ at: [Math.max(-cabW / 2 + 0.3, Math.min(cabW / 2 - 0.3, p[0] * 0.5)), -D2 + CAB.depth + 0.95], face: [0, -D2] });
@@ -2207,6 +2234,18 @@ function buildNew(env: RoomEnv, inp: RoomInput, id: RoomId): BuiltRoom {
     keep.add(ball);
     k.glow(k.glowT, "#ffe9b8", won ? 0.35 : 0.15, 1.6, 1.6, bx, H - 0.02, bz, Math.PI / 2, 0);
     k.glow(k.patchT, "#ffe9b8", won ? 0.22 : 0.1, 1.4, 1.4, bx, 0.008, bz, -Math.PI / 2, 0);
+    // the Golden Set, the Star Pass's last reward: on its own dark stand across from the Golden Ball
+    if (stuff.goldenSet) {
+      const gx = -W2 + 1.25, gz = 0.95, gh = 0.4, gr = 0.62;
+      const drum = (r: number, hh: number, mm: any, y: number) => { const me = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hh, 40), mm); me.position.set(gx, y, gz); me.castShadow = true; me.receiveShadow = true; group.add(me); };
+      drum(gr, gh, k.mat("#1a1a1e", { roughness: 0.3, metalness: 0.4 }), gh / 2);
+      for (const y of [0.02, gh]) drum(gr + 0.02, 0.03, k.mat("#d9a83c", { roughness: 0.25, metalness: 1, envMapIntensity: 1.5 }), y);
+      drum(gr - 0.03, 0.02, k.mat("#7c1622", { roughness: 0.95 }), gh + 0.012);
+      propModel(ctx, GOLDEN_SET, 1.0, gx, gh + 0.022, gz, 0.6);
+      solids.push([gx - gr - 0.03, gx + gr + 0.03, gz - gr - 0.03, gz + gr + 0.03]);
+      k.glow(k.glowT, "#ffe9b8", 0.35, 2.2, 2.2, gx, H - 0.02, gz, Math.PI / 2, 0);
+      k.glow(k.patchT, "#ffe9b8", 0.26, 2.0, 2.0, gx, 0.008, gz, -Math.PI / 2, 0);
+    }
     // a bench by the door to sit and look at it all, plants in the far corners
     k.box(1.3, 0.42, 0.45, k.mat("#3a2c22", { roughness: 0.6 }), -W2 + 1.0, 0.21, D2 - 0.35, { cast: true });
     solids.push([-W2 + 0.3, -W2 + 1.7, D2 - 0.6, D2]);

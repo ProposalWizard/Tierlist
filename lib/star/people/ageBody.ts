@@ -12,7 +12,7 @@ import type { AgeBody } from "./age";
 
 /** `fixedHeight`: a man of the match, whose height never changes (RUL-3D-006). */
 type Aged = Person3D & { ageBody?: AgeBody; fixedHeight?: boolean; slimU?: { value: THREE.Vector4[] } };
-const NONE: AgeBody = { w: 1, h: 1, d: 1, belly: 0, neck: 0, slim: 0, shoulder: 0 };
+const NONE: AgeBody = { w: 1, h: 1, d: 1, belly: 0, neck: 0, slim: 0, shoulder: 0, stoop: 0 };
 
 /** The arms and thighs of this mesh (his body, his clothes, their ink) follow his age. */
 export function slimLimbs(p: Person3D, mat: THREE.Material): void {
@@ -28,7 +28,8 @@ export function slimLimbs(p: Person3D, mat: THREE.Material): void {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nuniform vec4 uSlim[8];")
       .replace("#include <skinning_vertex>", `{ float sl = 0.0;
   for (int k = 0; k < 4; k++) for (int j = 0; j < 4; j++) sl += skinWeight[k] * dot(step(abs(uSlim[j] - skinIndex[k]), vec4(0.5)), uSlim[j + 4]);
-  transformed -= normalize(normal) * sl; }
+  // (nothing above the collar: its two sides moved apart and it stood open round a thin neck)
+  transformed -= normalize(normal) * sl * (1.0 - smoothstep(uSlim[7].w - 0.075, uSlim[7].w - 0.03, position.y)); }
 #include <skinning_vertex>`);
   };
   const key = mat.customProgramCacheKey.bind(mat);
@@ -45,6 +46,7 @@ export function setAgeBody(p: Person3D, body: AgeBody | null): void {
   if (Head) {
     Head.scale.set((Head.scale.x * was.w) / q.w, (Head.scale.y * was.h) / q.h, (Head.scale.z * was.d) / q.d);
     Head.position.multiplyScalar((1 + q.neck) / (1 + was.neck));
+    Head.position.z += (0.024 * (q.stoop - was.stoop)) / p.unit;
     p.rest.get(Head)?.[0].copy(Head.position);
   }
   if (low && high) {
@@ -60,7 +62,7 @@ export function setAgeBody(p: Person3D, body: AgeBody | null): void {
     const vec = (x: number, y: number, z: number, w: number) => ({ x, y, z, w, isVector4: true, toArray(o: number[], at = 0) { o[at] = x; o[at + 1] = y; o[at + 2] = z; o[at + 3] = w; return o; } }) as unknown as THREE.Vector4;
     const side = (s: string) => vec(id(`${s}Arm`), id(`${s}ForeArm`), id(`${s}UpLeg`), id(`${s}Leg`));
     a.slimU.value = [side("Left"), side("Right"), vec(id("Hips"), id("Spine02"), id("Spine01"), id("Spine")), vec(id("LeftShoulder"), id("RightShoulder"), id("neck"), -9),
-      vec(...limb), vec(...limb), vec(s, s * 1.3, s * 1.4, s * 1.3), vec(s, s, s * 0.45, 0)];
+      vec(...limb), vec(...limb), vec(s, s * 1.3, s * 1.4, s * 1.3), vec(s, s, s * 0.45, p.meta.kit.collarY ?? 9)];
     for (const o of [p.body, p.outline, ...(p.body.parent?.children ?? []).filter((c) => (c as THREE.SkinnedMesh).isSkinnedMesh && (c as THREE.SkinnedMesh).skeleton === p.body.skeleton)] as THREE.Mesh[]) if (o?.material && !Array.isArray(o.material)) slimLimbs(p, o.material);
   }
 }
