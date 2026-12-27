@@ -55,6 +55,14 @@ Newest first. Each is something that was actually said.
 - **"Way jerkier than the real game."** Measure a new screen beside the game's own level before showing it: the map cost
   4.1 times a level, now 2.4. Getting hit froze the game 0.5 s twice; now no freeze (causes in `tools/mb/README.md`).
 
+### 27 Dec 2026 — Mo and Barry on the live site (Mikey)
+- **"Basically frozen. That's something that can't happen."** Entering a world took about 10 seconds with nothing moving. A wait always has something moving on it, and no single step may stop the picture (measured on software graphics: 4,297 ms before, about 145 ms after).
+- **"I can't see some of the drops and the holes … wide view … probably a bit better."** A platformer shows what is coming: 17 blocks tall and 30 wide on a computer.
+- **Arms go round the body, never through it**: "like a regular able-bodied person." Shoulders sit outside the body, with an elbow.
+- **Stored items: "easily access, like just by pressing a button almost."** One press on the map puts it on, and you see it happen ("show you getting big, and you would go into that level big").
+- **A bonus game is "a proper part of the game", not "a drawing stuck on there".** A full 3D room you run, jump and climb in. **No turns**: anyone can go at any time.
+- The map may be more of an adventure and a little less sunny (he likes the change; a mild note, not a redo).
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
