@@ -171,15 +171,16 @@ export class World {
     if (k === "t") { const [a, e] = m.slice(1).split(",").map(Number), q = this.lv.plates?.[a]; if (!q || !Number.isFinite(e) || e / 100 < this.plateAt[a] + 0.8) return false; this.plateAt[a] = e / 100; this.say("plate", q.x + 0.5, q.y); this.news.push(m); return true; }
     if (k === "h") { const [a, n, e] = m.slice(1).split(",").map(Number), q = this.lv.tides?.[a]; if (!q || !Number.isFinite(e) || !(n > this.tides[a].n)) return false; this.tides[a] = { n, t0: e / 100 }; this.say("tide", q.x + q.w / 2, q.y); this.news.push(m); return true; }
     if (k === "v") { // how a pot was hit: v<x>,<y>,<way>,<from above>,<when>. If both hit it, the earlier one counts on both phones.
-      const [a, c, way, top, e] = m.slice(1).split(",").map(Number), id = `i${a},${c}`, t = this.lv.g[c]?.[a]; if (!t || !(t in POT) || !Number.isFinite(e) || this.marks.has(m)) return false; const was = this.rolling.get(id); if (was && was.t0 <= e / 100) return false; const r = ROLL[POT[t]], d = way < 0 ? -1 : 1;
-      this.rolling.set(id, { x: a + 0.5, y: c + (top ? -0.05 : 0.2), vx: d * r.v, vy: top ? -3 : r.g < 20 ? 6.5 : 10.5, ground: false, at: e / 100, t0: e / 100 }); this.marks.add(m); this.news.push(m); return true;
+      const [a, c, way, top, e] = m.slice(1).split(",").map(Number), id = `i${a},${c}`, t = this.lv.g[c]?.[a]; if (!t || !(t in POT) || !Number.isFinite(e) || this.marks.has(m)) return false; const id2 = `j${a},${c}`, was = this.rolling.get(id) ?? this.rolling.get(id2); if (was && was.t0 <= e / 100) return false; const r = ROLL[POT[t]], d = way < 0 ? -1 : 1;
+      for (const n of this.p.length > 1 ? [id, id2] : [id]) this.rolling.set(n, { x: a + 0.5, y: c + (top ? -0.05 : 0.2), vx: (n === id ? d : -d) * r.v, vy: top ? -3 : r.g < 20 ? 6.5 : 10.5, ground: false, at: e / 100, t0: e / 100 }); /* one each way */ this.marks.add(m); this.news.push(m); return true;
     }
     if (this.marks.has(m)) return false; const [a, c, e] = m.slice(1).split(",").map(Number); if (!Number.isFinite(a)) return false;
     if (k === "r") { if (a <= this.resets) return false; this.resets = a; this.restart(); }
     else if (k === "d") { this.bankDrops(1); if (by !== undefined && this.mine.includes(by as 0 | 1)) this.p[by].got++; this.say("drop", a + 0.5, c + 0.5); }
     else if (k === "s") { const s = this.lv.seeds[a]; if (!s) return false; this.seeds |= 1 << a; this.say("seed", s.x + 0.5, s.y + 0.5); }
-    else if (k === "p") { const t = this.lv.g[c]?.[a]; if (!t || !(isPot(t) || t === "x")) return false; this.say("pot", a + 0.5, c + 0.5); if (t === "o") { this.bankDrops(3); this.popped.set(m, this.t); } else if (t !== "x") this.items.set(`i${a},${c}`, POT[t]); }
-    else if (k === "i") { const id = `i${a},${c}`; if (this.p.every((q) => `${id},${q.id}` === m || this.marks.has(`${id},${q.id}`))) { this.items.delete(id); this.rolling.delete(id); } }
+    else if (k === "p") { const t = this.lv.g[c]?.[a]; if (!t || !(isPot(t) || t === "x")) return false; this.say("pot", a + 0.5, c + 0.5); if (t === "o") { this.bankDrops(3); this.popped.set(m, this.t); } else if (t !== "x") for (const n of this.p.length > 1 ? ["i", "j"] : ["i"]) { const id = `${n}${a},${c}`; if (!this.p.some((q) => this.marks.has(`${id},${q.id}`))) this.items.set(id, POT[t]); } }
+    else if (k === "i" || k === "j") { // two players: two things come out (i and j), each a real one: whoever touches it has it and it is gone on both screens. Both touching the same one before the word got across: both keep it, and the other one goes instead.
+      const id = `${k}${a},${c}`, gone = [id]; if (this.p.every((q) => `${id},${q.id}` === m || this.marks.has(`${id},${q.id}`))) gone.push(`${k === "i" ? "j" : "i"}${a},${c}`); for (const g of gone) { this.items.delete(g); this.rolling.delete(g); } }
     else if (k === "f") { const f = this.lv.foes[a]; if (!f) return false; this.deadAt.set(a, this.t); const q = foeAt(f, this.t); this.say("stomp", q.x, q.y + 0.4); }
     else if (k === "l") { const l = this.lv.lamps[a]; if (!l) return false; if (a > this.lamp) this.lamp = a; if (!this.replay) for (const i of this.mine) if (this.p[i]?.gone) this.back(this.p[i]); this.say("lamp", l.x, l.y + 1.5); }
     else if (k === "g") { const p = this.p[a], h = Math.max(1, Math.min(3, c || 1)); if (!p || p.rang) return false; p.rang = h; if (!this.ring) this.ring = this.t || 0.001; this.bankDrops(h * 5); this.say("goal", this.lv.goal.x, this.lv.goal.y + 2.5, a, h); if (h === 3 && !this.replay && this.mine.includes(p.id)) this.life(p); if (this.p.length > 1 && this.p.every((q) => q.rang)) { this.both = true; this.bankDrops(10); this.say("both", this.lv.goal.x, this.lv.goal.y + 3); } }
@@ -359,7 +360,7 @@ export class World {
       const c = this.tile(tx, ty); if (c === "d") this.mark(`d${tx},${ty}`, p.id);
       else if (c === "^" && p.power !== "pebble" && Math.abs(tx + 0.5 - p.x) < 0.62 && p.y < ty + 0.55) this.hurt(p, tx + 0.5 + (p.vx > 0 ? 0.2 : -0.2));
       else if (c === "S" && p.vy <= 0 && p.y < ty + 0.6 && Math.abs(tx + 0.5 - p.x) < 0.75) { p.vy = 27; p.slam = 0; p.ground = false; p.coyote = 0; p.held = true; this.say("spring", tx + 0.5, ty, p.id); }
-      if (!this.rolling.has(`i${tx},${ty}`)) this.take(p, `i${tx},${ty}`);
+      if (!this.rolling.has(`i${tx},${ty}`) && !this.rolling.has(`j${tx},${ty}`)) { const a = `i${tx},${ty}`; if (this.items.has(a)) this.take(p, a); else if (!this.marks.has(`${a},${p.id}`)) this.take(p, `j${tx},${ty}`); }
     }
     for (const [id, o] of Array.from(this.rolling)) if (this.t - o.t0 > 0.32 && Math.abs(o.x - p.x) < 0.78 && o.y < p.y + T && o.y + 0.85 > p.y) this.take(p, id);
     this.lv.seeds.forEach((s, i) => { if (!(this.seeds & (1 << i)) && Math.abs(s.x + 0.5 - p.x) < 0.85 && s.y + 0.5 > p.y - 0.3 && s.y + 0.5 < p.y + T + 0.4) this.mark("s" + i); });

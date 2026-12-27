@@ -48,6 +48,8 @@ Newest first. Each is something that was actually said.
 - **"Loading problems, like when you're switching between the main area and the levels."** A change of place closes
   fully before anything behind it changes, and opens only when the new place is ready. Prove it with a film strip of the
   real button press, both ways, not with a timer.
+- **"It's almost like I just ran through it without picking it up"** (an item, online): both screens always show the same
+  things. One pot gives two, one for each of you; taken means gone on both.
 
 ### 27 Dec 2026 — Mo and Barry: looks to pick from, no phone-game buttons (Leo)
 - **"Add a bunch of new texture packs u can choose from. Keep current look default tho … save and load ur preference."**

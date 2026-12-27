@@ -38,3 +38,5 @@ Round 12 (28 Dec 2026, Mikey: "loading problems when you're switching between th
 - A save is a list of worlds; a world holds up to 8 characters, each with its own lives, continues, coat and bag (`lib/mb/save.ts`). The friend picks who they are from the host's world, and what happens to that character is kept on both phones. Nobody goes in before they have picked. Old saves turn into worlds by themselves.
 - Account: `/api/mb/save`, table `mb_saves` (`supabase/migrations/mb_saves.sql`, PENDING). Without the table, or signed out, everything stays on the device. Two devices are put together, never overwritten (`tests/mb/saves.mts`).
 - Still two players. Worlds are ready for more; the levels, camera and link are not.
+- Items, two players (Mikey and Leo playing online: "I just ran through it without picking it up"): every pot gives two real things, one each way (`i` and `j` marks in `sim.ts`). What you see is what is there: whoever touches one has it and it is gone on both screens. Never hide a thing on one screen only. `tests/mb/share.mts`.
+- Known: old places 5 and 13 each have one seed the level check cannot reach (also before this round).
