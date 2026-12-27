@@ -13,6 +13,9 @@ h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:900;margin:0 0 8p
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:18px 0 0}
 button{font:inherit;color:inherit}
 .btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:var(--dark);font-weight:800;cursor:pointer}
+.btn.two{background:var(--row);color:var(--ink)}
+dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:20px;background:var(--panel);color:var(--ink);padding:18px}dialog::backdrop{background:#0a061ee0}
+dialog p{margin:0 0 10px;font-weight:700}textarea{width:100%;height:46vh;border:0;border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:500 16px/1.4 Montserrat,sans-serif;margin-bottom:10px}
 #save{font-size:14px;color:var(--mut)}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:14px 0 10px}
 nav a{flex:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
@@ -47,10 +50,11 @@ body.busy .c{visibility:hidden}
 @media(hover:hover) and (pointer:fine){li{cursor:grab}}
 </style></head><body><div class="wrap">
 <h1>Team of the Year 2026</h1>
-<p class="lead">Drag players into order, or use the arrows. The gold top 4 in each position are your nominees. A red note means he is also in the top 4 somewhere else.</p>
-<div class="bar"><button class="btn" id="copy">Copy the top 4s</button><span id="save" role="status">Loading your order…</span></div>
+<p class="lead">Drag players into order, or use the arrows. The gold top 4 in each position are your nominees. When you are done, copy your full order and send it. A red note means he is also in the top 4 somewhere else.</p>
+<div class="bar"><button class="btn" id="copy">Copy my full order</button><button class="btn two" id="copy4">Copy top 4s only</button><span id="save" role="status">Loading your order…</span></div>
 <nav id="nav" aria-label="Positions"></nav>
 <main class="pitch" id="pitch"></main>
+<dialog id="box"><p>Copy this text and send it</p><textarea id="txt" readonly aria-label="Your order as text"></textarea><button class="btn" id="shut">Done</button></dialog>
 </div>
 <script>
 {
@@ -81,7 +85,7 @@ function show(id){const ol=list(id),li=Object.fromEntries([...ol.children].map(x
 const saving={},again={};
 async function save(id){
  try{localStorage.setItem('toty26-'+id,JSON.stringify(order[id]))}catch(e){}
- if(!db){say('Saved on this device only');return}
+ if(!db){touched=true;say('Kept on this device. Copy it when you are done.');return}
  if(saving[id]){again[id]=true;return}
  saving[id]=true;say('Saving…');
  try{do{again[id]=false;await db.doc('order/'+id).set({players:[...order[id]]})}while(again[id]);say('Saved')}
@@ -110,21 +114,28 @@ $('pitch').addEventListener('pointerdown',e=>{
   li.classList.remove('drag');li.style.transform='';delete li.dataset.t;dragging=false;if(order[id].join()!=before)save(id);for(const k in later){const v=later[k];delete later[k];if(k!=id)take(k,v)}};
  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);tick()});
 
-$('copy').onclick=async()=>{const t='Team of the Year 2026\n\n'+POS.map(p=>p.name+'\n'+order[p.id].slice(0,TOP).map((k,i)=>`${i+1}. ${PLAYERS[k][0]}`).join('\n')).join('\n\n');
- try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Could not copy'}setTimeout(()=>$('copy').textContent='Copy the top 4s',1800)};
+// one line per position, every player numbered: easy for a person to read and for Claude to turn back into an order
+const text=n=>`TEAM OF THE YEAR 2026 (${n?'top 4s':'full order'})\n`+POS.map(p=>`${p.id}: `+order[p.id].slice(0,n||99).map((k,i)=>`${i+1}. ${PLAYERS[k][0]}`).join(', ')).join('\n');
+const copy=(b,n)=>b.onclick=async()=>{const was=b.dataset.t||(b.dataset.t=b.textContent),t=text(n);
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied. Now paste it';setTimeout(()=>b.textContent=was,2500)}
+ catch(e){$('txt').value=t;$('box').showModal();$('txt').focus();$('txt').select()}};
+copy($('copy'),0);copy($('copy4'),TOP);$('shut').onclick=()=>$('box').close();
 
 function take(id,l){if(!order[id])return;if(dragging){later[id]=l;return}if(saving[id])return;order[id]=clean(id,l);show(id);mark()}
 const local=()=>{for(const p of POS)try{const l=JSON.parse(localStorage.getItem('toty26-'+p.id));if(l)take(p.id,l)}catch(e){}};
 const go=t=>{if(ready)return;ready=true;document.body.classList.remove('busy');say(t)};
 document.body.classList.add('busy');mark();
-const timer=setTimeout(()=>{if(!ready){local();go('Cannot reach your saved order. Changes stay on this device.')}},10000);
+// The owner's order lives in the page's database, which only the owner and editors can read. Anyone else keeps an order of their own on their device.
+let touched=false;
+const mine=()=>{clearTimeout(timer);db=null;if(!ready)local();if(!dragging)go('Your order is kept on this device. Copy it when you are done.')};
+const timer=setTimeout(()=>mine(),5000);
 (async()=>{
  let d=null;try{d=await window.claude?.use('db')}catch(e){}
- if(!d){clearTimeout(timer);if(!ready)local();go('Changes are saved on this device only');return}
- try{d.collection('order').onSnapshot(s=>{if(s.metadata?.fromCache&&!ready&&!s.docs.length)return;
-   for(const x of s.docs)take(x.id,x.data().players);db=d;clearTimeout(timer);if(ready){if(!Object.values(saving).some(Boolean))say('Saved')}else go(s.docs.length?'Saved order loaded':'Every move saves by itself')},
-  ()=>{clearTimeout(timer);if(!ready)local();go('Cannot reach your saved order. Changes stay on this device.')})}
- catch(e){clearTimeout(timer);if(!ready)local();go('Cannot reach your saved order. Changes stay on this device.')}
+ if(!d)return mine();
+ try{d.collection('order').onSnapshot(s=>{if((s.metadata?.fromCache&&!db)||(touched&&!db))return;
+   const first=!db;db=d;clearTimeout(timer);for(const x of s.docs)take(x.id,x.data().players);
+   if(!ready)go(s.docs.length?'Saved order loaded':'Every move saves by itself');else if(first)say('Every move saves by itself');else if(!Object.values(saving).some(Boolean))say('Saved')},mine)}
+ catch(e){mine()}
 })();
 }
 </script></body></html>
