@@ -15,3 +15,4 @@ Mo and Barry (/mb, team and testers only) is Leo's two-player platformer, online
 - The look: soil and bark are photographs (`public/mb/tex`, CC0), everything else is made in code. A slow phone drops sharpness, then the glow, then shadows, by itself; a device with no graphics chip starts light. `?q=high` keeps the full picture on for screenshots. Map pictures are `public/mb/places/N.webp`: take them again after a change to the look.
 - Voice goes straight between the two phones (no server of ours in between), so on some strict networks it will not connect; the game carries on without it.
 - Two tabs without the server, on a dev build: `/mb?wire=local&lag=80`.
+- **The sculpted look (28 Dec 2026):** places listed in `lib/mb/art.ts` are built from pictures modelled in Blender (`tools/mb/art/README.md`). No ink lines (`INKED_LINES` in `clay.ts`), glossy surfaces.

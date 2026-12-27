@@ -41,6 +41,17 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — Mo and Barry: glossy clean 3D, and nothing built out of shapes (Mikey)
+- **"This is definitely the correct style"**: clean, plain, glossy 3D like the big console platformers, bright blue sky,
+  no dark ink lines. Replaces the 26 Dec "dark line round what you can touch" for this game. Style only: never another
+  company's characters, places, art or music.
+- **"This game is clearly looking like it's being built with Claude AI … the clouds are basically just circles, the
+  backgrounds like ovals … nothing looks very well designed … it doesn't look like it's built by a human that's put loads
+  of effort into it."** No ball, oval or cone stands in for a real thing. A leaf has a rib, veins and a wavy edge; a tree
+  is thousands of leaves on boughs; a place is a real one (a kitchen garden: greenhouse, shed, fence, farm hills).
+- **How:** sculpt it in Blender with `tools/mb/art/` and hang the pictures up (`lib/mb/art.ts`). One place first, show
+  it, then the rest.
+
 ### 26 Dec 2026 — Mo and Barry: the map, choosing a character, the keys (Mikey, playtest)
 - **"Allowed to go within the pathway anywhere you want, and then once you step on that button or go close enough …
   you get the ability to go into the level."** A game map is walked freely, never stop to stop with arrow buttons.
