@@ -16,3 +16,5 @@ Harry: "still hard work vs talent should be there". TALENT rides next to Messi's
 
 ## v4 (27 Dec 2026): 42 s
 Harry: "cut the start and make it a tiktok style header instead, also let's get it down to 40-43 seconds using a speed ramp". `e056_goats.py`: opening cut, `header` in comp.py (TikTok Sans, white boxes), the ramp is drawn in (SLOW table: about 1.5x between moments, 0.58x on the bicycle kick), camera wider so the header covers nothing.
+
+v5 (27 Dec 2026), Harry: "the header can leave after 11 seconds". The closing question "Who's your GOAT?" stays.
