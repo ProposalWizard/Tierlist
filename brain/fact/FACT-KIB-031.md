@@ -3,7 +3,8 @@ id: FACT-KIB-031
 type: fact
 client: kib
 tags: [engine, team, rule, client-kib]
-status: live
+status: superseded
+superseded_by: FACT-KIB-032
 date: 2026-12-27
 source: "tools/mb/README.md:1-12"
 summary: Mo and Barry (/mb, team and testers only) is Leo's two-player platformer, online by room code; an original game, all made in code, own rules in lib/mb, never the match engine. Two worlds on a walked map, an item game on a gate, a bag of stored items, loading that never freezes.

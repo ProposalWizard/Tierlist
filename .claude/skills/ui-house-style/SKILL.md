@@ -41,6 +41,17 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — Mo and Barry: glossy clean 3D, and nothing built out of shapes (Mikey)
+- **"This is definitely the correct style"**: clean, plain, glossy 3D like the big console platformers, bright blue sky,
+  no dark ink lines. Replaces the 26 Dec "dark line round what you can touch" for this game. Style only: never another
+  company's characters, places, art or music.
+- **"This game is clearly looking like it's being built with Claude AI … the clouds are basically just circles, the
+  backgrounds like ovals … nothing looks very well designed … it doesn't look like it's built by a human that's put loads
+  of effort into it."** No ball, oval or cone stands in for a real thing. A leaf has a rib, veins and a wavy edge; a tree
+  is thousands of leaves on boughs; a place is a real one (a kitchen garden: greenhouse, shed, fence, farm hills).
+- **How:** sculpt it in Blender with `tools/mb/art/` and hang the pictures up (`lib/mb/art.ts`). One place first, show
+  it, then the rest.
+
 ### 26 Dec 2026 — Mo and Barry: the map, choosing a character, the keys (Mikey, playtest)
 - **"Allowed to go within the pathway anywhere you want, and then once you step on that button or go close enough …
   you get the ability to go into the level."** A game map is walked freely, never stop to stop with arrow buttons.
@@ -62,6 +73,18 @@ Newest first. Each is something that was actually said.
 - **Stored items: "easily access, like just by pressing a button almost."** One press on the map puts it on, and you see it happen ("show you getting big, and you would go into that level big").
 - **A bonus game is "a proper part of the game", not "a drawing stuck on there".** A full 3D room you run, jump and climb in. **No turns**: anyone can go at any time.
 - The map may be more of an adventure and a little less sunny (he likes the change; a mild note, not a redo).
+
+### 27 Dec 2026 — Mo and Barry on a phone: no buttons at all (Mikey)
+- **"No controls ui or anything. No buttons!" / "I don't want it to be a mobile game", a console game "but you can play it on the phone."**
+  Left thumb: a "very light faint small transparent" stick where the finger lands (68 px, lines at 30%), "with an option for
+  it to be completely invisible too". It gives an amount, not on or off: still up to 5 points, full run at 34 and anywhere past it.
+  Right thumb: swipe up jump, down slam / duck, sideways spin, tap throws, hold carries, letting go lets go.
+- **"Everything should very easily and clearly do what they're supposed to without accidentally doing anything else."** One
+  gesture, one action; a slow drift is nothing; the way back from a swipe is nothing. Prove it with a test of thousands of
+  wobbly thumbs (0 of 20,000 made-up ones read wrong) before showing it.
+- **Hold is now a real hold here** (replaces "Hold is a tap", 26 Dec, for the swipes; the old buttons keep the tap).
+- The old controls stay as a switch in Settings ("keep the old settings").
+- (inferred) Each move is taught once, by a moving finger and a few words, the first time it is useful, then never again.
 
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
