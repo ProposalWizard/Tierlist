@@ -13,3 +13,6 @@ Harry: "age wise this has to line up, Ronaldo is older", "I don't know if the ho
 
 ## v3 (27 Dec 2026)
 Harry: "still hard work vs talent should be there". TALENT rides next to Messi's name and HARD WORK next to Ronaldo's from the first picture to the last, and on the cover. Put on over the finished pictures (`tags` in comp.py, places from labels.json), nothing redrawn.
+
+## v4 (27 Dec 2026): 42 s
+Harry: "cut the start and make it a tiktok style header instead, also let's get it down to 40-43 seconds using a speed ramp". `e056_goats.py`: opening cut, `header` in comp.py (TikTok Sans, white boxes), the ramp is drawn in (SLOW table: about 1.5x between moments, 0.58x on the bicycle kick), camera wider so the header covers nothing.

@@ -42,7 +42,7 @@ for q in TG: q['one']=pillpic([q['text']],q['colour']);q['two']=pillpic(q['text'
 def tags(i,t):
     for n,q in enumerate(TG):
         L=LAB.get(str(int(round(t*FPS))));x0,x1,y0,y1=L[n];mode=next(m for a,m in reversed(q['when']) if t>=a);co,al=q['two' if mode=='left' else 'one'];z=min(1.,max(.62,(y1-y0)/38));h,w=int(co.shape[0]*z),int(co.shape[1]*z)
-        cx,cy={'left':(x0-10-w/2,y1+4),'right':(x1+10+w/2,(y0+y1)/2),'above':((x0+x1)/2,y0-14-h/2),'below':((x0+x1)/2,y1+86*z+h/2)}[mode];cx=min(1010-w/2,max(60+w/2,cx));a,b=int(cy-h/2),int(cx-w/2);co=cv2.resize(co,(w,h),interpolation=cv2.INTER_AREA);al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None];r=i[a:a+h,b:b+w];r[:]=r*(1-al)+co*al
+        cx,cy={'left':(x0-10-w/2,y1+4),'right':(x1+10+w/2,(y0+y1)/2),'leftone':(x0-10-w/2,(y0+y1)/2),'above':((x0+x1)/2,y0-14-h/2),'below':((x0+x1)/2,y1+86*z+h/2)}[mode];cx=min(1010-w/2,max(60+w/2,cx));a,b=int(cy-h/2),int(cx-w/2);co=cv2.resize(co,(w,h),interpolation=cv2.INTER_AREA);al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None];r=i[a:a+h,b:b+w];r[:]=r*(1-al)+co*al
 def header(lines,y,sz=56):
     """'header' [[from,to,[lines],top y,size]]: TikTok's own caption look, a white box hugging each line. A line may end in one emoji."""
     f=ImageFont.truetype(REPO+'/.recordings/fonts/TikTokSans.ttf',sz)
@@ -80,7 +80,7 @@ def picture(p,t):
     for a_,b_,B,co,al in HD:
         if a_<=t<b_: r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al)+co*al
     for a_,b_,B,co,al in TI:
-        if a_<=t<b_: k=min(1,(t-a_)/.12);r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
+        if a_<=t<b_: k=1 if b_-a_<4 else min(1,(t-a_)/.12);r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
     if PT and PT[0]<=t<PT[1]:
         (B,co,al)=FW;w=t-PT[0];k=min(1,w/.10)*min(1,(PT[1]-t)/.08);z=1+.10*math.exp(-w*9)*math.cos(w*26) if w>.06 else .7+w*6.6;hh,ww=co.shape[:2];M_=np.float32([[z,0,ww/2*(1-z)],[0,z,hh/2*(1-z)]]);co=cv2.warpAffine(co,M_,(ww,hh),borderMode=cv2.BORDER_REPLICATE);al=cv2.warpAffine(al,M_,(ww,hh))[...,None];r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
     if t>=FT-.05: (B,co,al)=FW;k=min(1,(t-FT+.05)/.14);dy=int(26*(1-k)**2);r=i[B[0]+dy:B[1]+dy,B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
