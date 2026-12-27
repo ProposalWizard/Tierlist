@@ -1,6 +1,7 @@
 /** lib/mb/mapplants.ts — what grows in the kitchen garden on the world map. Every one is a single shape in its own colours, ready to be planted many times over. */
 import * as THREE from "three";
 import { C, noise, paint, rnd } from "./clay";
+import { loose } from "./sculpt";
 import { Heap, leaf, set, stem, taper, turned, wob, type V } from "./shape";
 const G1 = "#1f7a52", G2 = "#7fce5e", G3 = "#2f8f4e", G4 = "#b6e36a";
 /** A lumpy cushion: florets, moss, smoke. */
@@ -28,6 +29,8 @@ export const CROP: Record<string, () => THREE.BufferGeometry> = {
   pebble: () => paint(set(puff(0.2, 0.16, 1.6, 10), [0, 0.04, 0], [0, 0, 0], [1.15, 0.62, 0.9]), (_x, y) => C("#a99aa8").lerp(C("#ffffff"), Math.max(0, Math.min(1, y * 5)))),
   coal: () => { const g = new THREE.IcosahedronGeometry(0.3, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.78 + 0.44 * rnd(Math.round(x * 40) + Math.round(y * 40) * 3.1 + Math.round(z * 40) * 7.7); p.setXYZ(i, x * k, y * k * 0.85, z * k); } g.computeVertexNormals(); return paint(g, (x, y, z) => (y < -0.06 && noise(x * 9 + 4, z * 9) > 0.35 ? C("#ff7a2a") : C("#352a40").lerp(C("#8b7f98"), Math.max(0, y * 2.6)))); },
 };
+/* The ones you see most are sculpted (tools/mb/art/crops.py). They come unjoined, like the rest here, so they can be built into a heap. */
+export const MADE_CROPS = new Set(["tree", "bush", "broccoli", "cabbage", "pumpkin", "toadstool", "tuft", "pebble", "coal", "lily"]); MADE_CROPS.forEach((k) => { CROP[k] = () => loose("crops", k); });
 /** A pea pod: a fat curved boat, three peas showing through its open side. */
 export function pod(h: Heap, p: V, a: number, s = 1, open = false) { const g = new Heap(); g.add("leaf", stem([[0, 0, 0], [0.035, -0.14, 0], [0.03, -0.3, 0], [-0.03, -0.44, 0], [-0.07, -0.5, 0]], (u) => 0.012 + 0.055 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.02)), 0.6) * (1 + 0.12 * Math.sin(u * 19)), 10, 6), ["#5fb84a", "#cdf08a"]); if (open) for (let i = 0; i < 4; i++) g.add("leaf", set(new THREE.SphereGeometry(0.052, 10, 8), [0.02 - i * i * 0.006, -0.12 - i * 0.085, 0.045]), ["#7ccb4a", "#e2f79c"]); for (const e of [-1, 0, 1]) g.add("leaf", set(leaf(0.03, 0.09, { n: 3, m: 1, curl: 0.4 }), [0, 0, 0], [2.2, e * 2, 0]), "#3f9a4c"); h.add("leaf", set(g.one("leaf"), [p[0] * 1.12, p[1], p[2] * 1.12], [-0.18, a, 0], s)); }
 export { wob };

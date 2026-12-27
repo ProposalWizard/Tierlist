@@ -1,8 +1,11 @@
-"""Turn the big renders into the game's small files. python pack.py <folder of renders> <public/mb/art/plot>
+"""Turn the big renders into the game's small files. python pack.py <folder of renders> <public/mb/art/plot>  (the last folder name says which place it is)
 Adds air in front of far things, fills the see-through parts with the colour next to them (so no dark fringe), saves WebP."""
 import sys, os, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter
 src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
 AIR = {"far": ("#a9dbff", 0.30, 0.30), "mid": ("#a4dcf6", 0.2, 0.05), "near": ("#8fd6e6", 0.13, 0.0)}  # colour, how much, how much more towards the foot
+DARK = {"roots": ("#26306e", 0.3), "shed": ("#40244e", 0.42), "hearth": ("#4c2048", 0.46), "flue": ("#221f52", 0.38)}  # indoors: the dark in front of far things; the far wall fades into it at the top
+T = os.path.basename(out.rstrip("/"))
+if T in DARK: AIR = {n: (DARK[T][0], DARK[T][1] * k, 0.0) for n, k in (("far", 1), ("mid", 0.55), ("near", 0.25))}
 Q = {"far": 80, "mid": 82, "near": 82, "soil": 84}
 for f in sorted(os.listdir(src)):
     n, e = os.path.splitext(f)
@@ -12,6 +15,10 @@ for f in sorted(os.listdir(src)):
     if n in ("crate", "block"): b = np.array([0.36, 0.2, 0.1] if n == "crate" else [0.75, 0.45, 0.14]); c = c * k[..., None] + b * (1 - k[..., None]); Image.fromarray((c * 255).round().astype("uint8")).save(f"{out}/{n}.webp", quality=88, method=6); continue
     if n in AIR:
         h, m, foot = AIR[n]; h = np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]); y = np.linspace(0, 1, len(c))[:, None, None]; t = m + foot * np.clip((y - 0.55) / 0.45, 0, 1); c = c * (1 - t) + h * t; k = np.where(np.linspace(0, 1, len(c))[:, None] > 0.93, 1 if n != "far" else k, k)
+    if T in DARK and n in AIR:
+        y = np.linspace(0, 1, len(c))[:, None]
+        if n == "far": u = np.clip((0.2 - y) / 0.2, 0, 1)[..., None] ** 1.2; c = c * (1 - u) + h * u; k = np.ones_like(k)
+        elif n == "mid": k = k * np.clip(y / 0.1, 0, 1)  # what hangs from above goes up into the dark
     if n == "side": k = k * (1 - np.clip((np.linspace(0, 1, c.shape[1])[None] - 0.62) / 0.36, 0, 1)) ** 1.5  # melts into the picture of the earth
     if n in ("trim", "cap"):  # the shade the turf throws on the earth below it
         d = round(len(c) * 0.09); up = np.zeros_like(k); up[d:] = k[:-d]; sh = np.clip(gaussian_filter(up, len(c) * 0.045) * 1.15, 0, 1) * 0.55 * (np.linspace(0, 1, len(c))[:, None] > 0.42); 

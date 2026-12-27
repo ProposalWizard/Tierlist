@@ -5,27 +5,36 @@
  * in public/mb/art/<place>. The game only hangs them up, so they cost a phone almost nothing.
  */
 import * as THREE from "three";
+import { carved } from "./sculpt";
 import { C, SWAY, U, rnd } from "./clay";
 import type { Level } from "./levels";
 import type { Look } from "./view";
 
-type Strip = { f: string; z: number; w: number; h: number; y: number; /** what carries on below it */ under?: string };
+type Strip = { f: string; z: number; w: number; h: number; y: number; /** what carries on below it, and above it */ under?: string; over?: string };
+/** A room: a wall that fades into the dark above, what stands and hangs in front of it, and what is close by. */
+function inside(dark: string, mid: string, near: string): Strip[] { return [{ f: "far", z: -40, w: 64, h: 32, y: -11, under: dark, over: dark }, { f: "mid", z: -26, w: 48, h: 22, y: -8.6, under: mid }, { f: "near", z: -14, w: 34, h: 12, y: -8, under: near }]; }
+/** Blocks and jars are the same everywhere, so they are one set of pictures. */
+const SAME = new Set(["crate", "block", "jar", "shelf"]);
 /** Which places have pictures. A place that is not here is still drawn the old way. */
 const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number }>> = {
   plot: { clouds: 3, plants: [["lettuce", 3], ["purple", 2], ["marigold", 3], ["toadstools", 2], ["strawberry", 3], ["sunflower", 1.5], ["pot", 1.5], ["peas", 2]],
     back: [{ f: "far", z: -64, w: 98, h: 34.6, y: -12.5 }, { f: "mid", z: -36, w: 62, h: 23.6, y: -8 }, { f: "near", z: -20, w: 42, h: 13.5, y: -7.4, under: "#2c6b3c" }] },
+  roots: { clouds: 0, plants: [["glowcaps", 3], ["goldcaps", 2], ["fern", 3], ["rocks", 1.5]], back: inside("#26306e", "#123f48", "#0f4a48") },
+  shed: { clouds: 0, plants: [["pots", 2], ["candles", 2], ["crop", 2], ["yarn", 2]], back: inside("#40244e", "#6e3c3c", "#8a4a34") },
+  hearth: { clouds: 0, plants: [["logs", 2], ["candles", 2], ["kettle", 1.5], ["coals", 2]], back: inside("#4c2048", "#6e2c3a", "#7e3032") },
+  flue: { clouds: 0, plants: [["coals", 2], ["candles", 2], ["pipe", 2], ["rocks", 1.5]], back: inside("#221f52", "#3c3870", "#46407c") },
 };
 export const pictured = (theme: string) => !!PLACES[theme];
 
 /* ── fetching ── the cover stays up until every picture a place needs is here (view.ts asks). */
 const got = new Map<string, THREE.Texture>(); let waiting = 0, since = 0;
 export function pic(theme: string, f: string, wrap = false) {
-  const k = `/mb/art/${theme}/${f}.webp`; let t = got.get(k);
+  const k = `/mb/art/${SAME.has(f) ? "plot" : theme}/${f}.webp`; let t = got.get(k);
   if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.TextureLoader().load(k, end, undefined, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
   return t;
 }
 /** All here, or not worth waiting for any longer. */
-export const hung = () => !waiting || performance.now() - since > 15000;
+export const hung = () => (!waiting || performance.now() - since > 15000) && carved();
 
 const flat = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ fog: false, ...o }), cut = { transparent: true, depthWrite: false } as const;
 /** Flat pieces gathered into one mesh: four corners and which part of the picture goes on them. */
@@ -48,18 +57,19 @@ export function dressGround(world: THREE.Group, theme: string, chains: [number, 
   const color = new THREE.Color(dim, dim, dim); lawn.hang(world, { map: pic(theme, "lawn", true), color, side: THREE.DoubleSide }); side.hang(world, { map: pic(theme, "side", true), color, ...cut, side: THREE.DoubleSide }, 1); turf.hang(world, { map: pic(theme, "trim", true), color, ...cut }, 2); caps.hang(world, { map: pic(theme, "cap"), color, ...cut, side: THREE.DoubleSide }, 3);
 }
 
+const GROWS = new Set(["lettuce", "purple", "marigold", "strawberry", "sunflower", "peas", "fern", "crop"]);
 /** A cut-out that stands in the garden and moves with the wind, the music and whoever runs past. */
 function standing(map: THREE.Texture, color: THREE.Color, sway: number) {
   const m = flat({ map, color, ...cut, side: THREE.DoubleSide, alphaTest: 0.02 }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, { uSway: { value: sway } }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform float uSway;\n${SWAY}`).replace("#include <project_vertex>", "vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec4 wpS = modelMatrix * mvPosition; wpS.xyz += swayBy(wpS.xyz, max(0.0, position.y) * uSway); mvPosition = viewMatrix * wpS; gl_Position = projectionMatrix * mvPosition;"); }; m.customProgramCacheKey = () => "standing"; return m;
 }
 export function planted(world: THREE.Group, theme: string, at: { x: number; y: number; n: number; room: number }[], dim: number) {
   const P = PLACES[theme]!, sum = P.plants.reduce((n, l) => n + l[1], 0), sets = new Map<string, THREE.Matrix4[]>(); let was = "";
-  for (const s of at) { let f = "", tries = 0; do { let v = rnd(s.n * 1.31 + 5 + tries) * sum; f = P.plants.find((l) => (v -= l[1]) <= 0)?.[0] ?? P.plants[0][0]; } while (f === was && ++tries < 4); was = f; const k = Math.min(1, s.room / 3) * (1.05 + rnd(s.n * 3) * 0.35), l = sets.get(f) ?? []; sets.set(f, l); l.push(new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y - 0.02, -1.2), new THREE.Quaternion(), new THREE.Vector3(rnd(s.n * 7) > 0.5 && f !== "pot" ? k : -k, k, k))); }
-  for (const [f, l] of Array.from(sets)) { const g = new THREE.PlaneGeometry(2.5, 2.5, 1, 6).translate(0, 1.13, 0), q = new THREE.InstancedMesh(g, standing(pic(theme, f), new THREE.Color(dim, dim, dim), f === "pot" || f === "toadstools" ? 0 : 0.16), l.length); l.forEach((m, i) => q.setMatrixAt(i, m)); q.frustumCulled = false; q.renderOrder = -1; world.add(q); }
+  for (const s of at) { let f = "", tries = 0; do { let v = rnd(s.n * 1.31 + 5 + tries) * sum; f = P.plants.find((l) => (v -= l[1]) <= 0)?.[0] ?? P.plants[0][0]; } while (f === was && ++tries < 4); was = f; const k = Math.min(1, s.room / 3) * (1.05 + rnd(s.n * 3) * 0.35), l = sets.get(f) ?? []; sets.set(f, l); l.push(new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y - 0.02, -1.2), new THREE.Quaternion(), new THREE.Vector3(rnd(s.n * 7) > 0.5 && f !== "pot" && f !== "crop" ? k : -k, k, k))); }
+  for (const [f, l] of Array.from(sets)) { const g = new THREE.PlaneGeometry(2.5, 2.5, 1, 6).translate(0, 1.13, 0), q = new THREE.InstancedMesh(g, standing(pic(theme, f), new THREE.Color(dim, dim, dim), GROWS.has(f) ? 0.16 : 0), l.length); l.forEach((m, i) => q.setMatrixAt(i, m)); q.frustumCulled = false; q.renderOrder = -1; world.add(q); }
 }
 export function backdrop(world: THREE.Group, theme: string, lv: Level, low: boolean, dim: number) {
   const W = lv.w + 260, color = new THREE.Color(dim, dim, dim);
-  PLACES[theme]!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; s.hang(world, { map, color, ...cut }, -9 + i * 2); if (c.under) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(c.under).multiplyScalar(dim) })); m.position.set(a + W / 2, c.y - 29.9, c.z - 0.1); m.renderOrder = -9; world.add(m); } });
+  PLACES[theme]!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; s.hang(world, { map, color, ...cut }, -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = -9; world.add(m); } });
 }
 export const cloudPics = (theme: string, dim: number) => Array.from({ length: PLACES[theme]!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * 0.8, dim * 0.84, dim * 0.9), ...cut }));
 
