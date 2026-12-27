@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 27 Dec 2026 — Mo and Barry: looks to pick from, no phone-game buttons (Leo)
+- **"Add a bunch of new texture packs u can choose from. Keep current look default tho … save and load ur preference."**
+  A Settings row shows the current look's picture and name; it opens a full-screen list of pictures; a tap applies at once.
+- **"Finger off movement stop movement"**: "Stop when I let go" is a switch, off by default. It never touches jumps or falls.
+- **"Why am i hitting an invisible barrier halfway down"**: you are out only once you are below the picture.
+- **The best prize is never reachable by the plain move beside it** (the top of the bell needs its own route).
+
 ### 28 Dec 2026 — Mo and Barry: glossy clean 3D, and nothing built out of shapes (Mikey)
 - **"This is definitely the correct style"**: clean, plain, glossy 3D like the big console platformers, bright blue sky,
   no dark ink lines. Replaces the 26 Dec "dark line round what you can touch" for this game. Style only: never another

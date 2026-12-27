@@ -12,7 +12,7 @@ import { LEVELS } from "./levels";
 import { join, later, newTrip, tidyMoves, tidyTrip, type Game, type Trip } from "./map";
 import { LIVES, POWERS, tallOf, World, type Player, type Power } from "./sim";
 
-export const VERSION = 10;
+export const VERSION = 11;
 const BEAT = 100, HELLO = 1000, LOST = 9000, AWAY = 3500;
 interface State { x: number; y: number; a: number; b: number; f: number; h: number; p: Power; n: number; l: number; c: number; g: number }
 type Msg = { k: "hi"; f: string; to: string; v: number; name: string; open: number; q: number; on: number; l: number; c: number; /** ready to set off */ rdy: number; /** on the world map */ map: number; /** one picture for both: [how often it was changed, on] */ one: [number, number]; tr: Trip; gm: Game | null } | { k: "zero"; f: string; to: string } | { k: "go"; f: string; to: string; q: number; lv: number; all?: string[]; t?: number; n?: number; me?: State } | { k: "s"; f: string; to: string; q: number; t: number; s: State; i: number; m: string[]; g: number; z: number } | { k: "map"; f: string; to: string; q: number } | { k: "need"; f: string; to: string } | { k: "cl"; f: string; to: string; x: number; y: number; /** 0 on the floor, 1 in the air, 2 holding on */ s: number } | { /** walking about on the map: where, in which world, and the stop they are ready to go into (-1 = none) */ k: "mp"; f: string; to: string; x: number; z: number; w: number; r: number; /** what they are wearing: map.ts formNo */ o: number } | { k: "full"; f: string; to: string } | { k: "bye"; f: string; to: string } | { k: "v"; f: string; to: string; d: unknown };
