@@ -3519,7 +3519,9 @@ export const ADMIN_GUIDES = {
         ["I'm ready", "You both press it, then the map opens."],
         ["Talk to each other", "Turns your microphone on. Your browser asks first. Your friend turns theirs on too. It stays on until you turn it off, and if the direct call cannot get through, the voice takes a second route by itself."],
         ["Play alone", "Just you, with your own map. First you choose your character: Mo or Barry. They play the same."],
-        ["Settings (the cog)", "Sound, music, wide view, Share one view (both of you always on screen), on a phone Buttons on screen and Show thumb stick, two on this screen (computers only), and The old places."],
+        ["Look (in Settings)", "Opens the list of looks, each with its picture. Garden is the one the game starts with; Arcade, First Machine, Pocket, Neon Night, Candy, and Ink and Paper are drawn in pixels. A tap puts it on straight away and it is remembered on this device. It only changes your own screen."],
+        ["Stop when I let go (in Settings)", "On: you stop dead the moment your finger or key is up, with no skid. Jumps and falls still work as normal. Off: you skid to a stop."],
+        ["Settings (the cog)", "Look, Stop when I let go, sound, music, wide view, Share one view (both of you always on screen), on a phone Buttons on screen and Show thumb stick, two on this screen (computers only), and The old places."],
         ["The old places", "The first sixteen places. They are not part of the story."],
       ] },
       { group: "The map", items: [
@@ -3535,7 +3537,7 @@ export const ADMIN_GUIDES = {
       { group: "Playing on a phone (no buttons)", items: [
         ["Left side of the screen", "Put your thumb anywhere and slide. A little way walks, further is faster, past the edge of the faint circle is a full run. Slide back to turn round."],
         ["Swipe up (right side)", "Jump. Keep your thumb down to go higher. With the wing coat or the kite, keep it down to float."],
-        ["Swipe down", "In the air: slam. On the ground: duck, for as long as you keep your thumb down, and slide if you were running."],
+        ["Swipe down", "In the air: slam. On the ground: duck, for as long as you keep your thumb down, and slide if you were running. Push the stick while ducking to crawl, also through low tunnels."],
         ["Swipe sideways", "Spin. With the wing coat it flies you up."],
         ["Tap", "Throws a leaf or a hot seed, when you have something to throw. In the water, each tap or swipe up is a stroke."],
         ["Press and hold", "Picks up your friend when they are next to you. Let go to put them down. Swipe up while you hold to jump with them. Flick up as you let go to throw them."],
