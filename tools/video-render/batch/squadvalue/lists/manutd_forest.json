@@ -1,0 +1,115 @@
+{
+ "title": "SQUAD VALUE",
+ "sub": "Starting XI",
+ "hook": [
+  "WHICH XI IS",
+  "WORTH MORE?"
+ ],
+ "bg": "#96d48c",
+ "headNorm": true,
+ "home": {
+  "name": "Man United",
+  "espn": 360,
+  "fill": "#f0707c",
+  "block": "#a3111f",
+  "ink": "#3a0710"
+ },
+ "away": {
+  "name": "Nott'm Forest",
+  "espn": 393,
+  "fill": "#3d3d44",
+  "block": "#111114",
+  "ink": "#ffffff"
+ },
+ "rows": [
+  {
+   "home": "Cunha",
+   "homeM": 65,
+   "homeId": 240243,
+   "away": "Delap",
+   "awayM": 44,
+   "awayId": 259031
+  },
+  {
+   "home": "Mbeumo",
+   "homeM": 60,
+   "homeId": 243014,
+   "away": "Ndoye",
+   "awayM": 40,
+   "awayId": 257980
+  },
+  {
+   "home": "Rashford",
+   "homeM": 15,
+   "homeId": 231677,
+   "away": "Hudson-Odoi",
+   "awayM": 17,
+   "awayId": 240740
+  },
+  {
+   "home": "Fernandes",
+   "homeM": 37,
+   "homeId": 212198,
+   "away": "Gibbs-White",
+   "awayM": 72,
+   "awayId": 236015
+  },
+  {
+   "home": "Mainoo",
+   "homeM": 77,
+   "homeId": 269136,
+   "away": "Schlager",
+   "awayM": 20,
+   "awayId": 233195
+  },
+  {
+   "home": "Tielemans",
+   "homeM": 30,
+   "homeId": 216393,
+   "away": "Sangaré",
+   "awayM": 20,
+   "awayId": 235173
+  },
+  {
+   "home": "Mazraoui",
+   "homeM": 8,
+   "homeId": 236401,
+   "away": "Muñoz",
+   "awayM": 22,
+   "awayId": 237646
+  },
+  {
+   "home": "Maguire",
+   "homeM": 6,
+   "homeId": 203263,
+   "away": "Diomande",
+   "awayM": 39,
+   "awayId": 270531
+  },
+  {
+   "home": "Shaw",
+   "homeM": 5,
+   "homeId": 205988,
+   "away": "Murillo",
+   "awayM": 55,
+   "awayId": 278016
+  },
+  {
+   "home": "Dalot",
+   "homeM": 0,
+   "homeId": 234574,
+   "away": "Netz",
+   "awayM": 9,
+   "awayId": 256781
+  },
+  {
+   "home": "Lammens",
+   "homeM": 42,
+   "homeId": 254803,
+   "away": "Sels",
+   "awayM": 8,
+   "awayId": 199641
+  }
+ ],
+ "rowBeats": 2.5
+}
