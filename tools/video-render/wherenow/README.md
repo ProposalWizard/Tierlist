@@ -30,3 +30,12 @@ Before building: read any pennant or shirt number to confirm which match the pho
 
 ## Man United 2017 (27 Dec 2026)
 `teams/mu17.json` = every setting used. New team folders need `full/`, `ref/` and `mask/` made first (missing ones fail silently). UEFA "Snap shot" photos carry number circles: `helpers/circles.py` paints them out with klein, and only the circle areas are pasted back.
+
+## Card version (27 Dec 2026): any team or award list, no line-up photo needed
+`cards.py <key>` (run in `.recordings/wn`): sliding cards, a black-and-white portrait on the old club's colour turns over to a colour portrait at today's club. Same timing and bells as the line-ups.
+- Lists: `helpers/cards/lists.py` (Kopa Trophy, Premier League young players and Player of the Season nominees) and `teams.py` (line-ups). Order of work: `tpics.py` (UEFA portraits of the right season) -> `now.py` (club today) -> `pick.py` -> `tsheet.py` (LOOK at every then/now pair) -> `cut.py` + `run.py` -> `look.sh` -> `board.py`.
+- UEFA portraits start in 2018. Older teams need the line-up version.
+- Look at every badge (`bsheet.py`): the short code `mil` was Millonarios, not AC Milan.
+- Never guess a UEFA player id; take it from the squad lists. A "then" photo must be within about 2 years of the label, or cut it from one of our own line-ups.
+- "Now" shirt of the wrong club (moved since the photo): use the FotMob face (`FM` list in pick.py).
+- Two men with the same surname, "de Jong", "Di María": give a short name in `clubs.py` SHORT.
