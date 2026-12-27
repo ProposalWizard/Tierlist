@@ -77,10 +77,12 @@ function script(dir) {
 
 /* ------------------------------------------------ the 3D shorts: one video for each script. They never had a code of their own, so the hub gives them one */
 export function threeD() {
-  const d = "tools/shorts3d/episodes"; if (!existsSync(join(REPO, d))) return []; const files = readdirSync(join(REPO, d)).sort(), made = new Set(files.filter((f) => f.endsWith(".py")).map((f) => f.slice(0, 4)));
+  const d = "tools/shorts3d/episodes"; if (!existsSync(join(REPO, d))) return []; const files = readdirSync(join(REPO, d)).sort(), made = new Set(files.filter((f) => f.endsWith(".py")).map((f) => f.slice(0, 4))), names = new Set();
   return files.filter((f) => /^e\d{3}_.*\.json$/.test(f)).flatMap((f) => {
     const e = json(`${d}/${f}`, null); if (!e?.title || !Array.isArray(e.lines)) return []; const said = e.lines.map((l) => l[1]).filter(Boolean), facts = (e.facts ?? []).filter((x) => typeof x === "string");
-    return [{ kind: "short", key: `shorts3d:${e.code}`, title: e.title, stage: made.has(f.slice(0, 4)) ? "making" : "script", who: "Harry", series: "3D Shorts", note: cut([`Episode ${Number(e.code)} of the 3D shorts.`, e.cover?.length && `Cover: ${e.cover.join(" ")}`, e.caption && `Caption: ${e.caption}`].filter(Boolean).join("\n\n"), 1900),
+    // Two episodes can carry one title (53 and 54 do): the later one says which it is.
+    const title = names.has(e.title) ? `${e.title} (episode ${Number(e.code)})` : e.title; names.add(e.title);
+    return [{ kind: "short", key: `shorts3d:${e.code}`, title, stage: made.has(f.slice(0, 4)) ? "making" : "script", who: "Harry", series: "3D Shorts", note: cut([`Episode ${Number(e.code)} of the 3D shorts.`, e.cover?.length && `Cover: ${e.cover.join(" ")}`, e.caption && `Caption: ${e.caption}`].filter(Boolean).join("\n\n"), 1900),
       script: [said.join("\n\n"), ...(facts.length ? ["## Where the facts come from", facts.map((x) => `- ${x}`).join("\n")] : [])].join("\n\n") }];
   });
 }
