@@ -102,12 +102,15 @@ def cup(loc,sc):
     for sd in(-1,1): h=tube([(sd*(.66+.42*math.sin(q))*sc,0,(1.62+.42*(1-math.cos(q)))*sc) for q in np.linspace(.0,math.pi,12)],.07*sc,gd);h.parent=o
     return o
 CP=cup(P3((a+b)/2,0,1.25),1.25)
+GO=[];import gant;HID=gant.near()
 def gantry(s,word,c,w_=None):
+    b4=set(S.objects)
     _,t,r,u,wd=K.fr(s);wd=wd+1.5;pm=mat('#e9edf8',.4,key='gp');a_,b_=P3(s,-wd,.2),P3(s,wd,.2);U_=Vector((0,0,1));H=6.2
     for p in(a_,b_): cyl(.16,H,pm,p+U_*(H/2),seg=10)
     mid=(a_+b_)/2+U_*(H-.2);L_=(b_-a_).length;rz=math.degrees(math.atan2((b_-a_).y,(b_-a_).x));o=box((L_+.6,.3,1.9),mat('#0b1130',.5,key='sg'),mid,(0,0,rz))
     f=min(1.45,L_*1.55/max(4,len(word)))
     for sd in(0,180): words3d(word,f,flat(c,1.6),mid+Vector((math.sin(math.radians(rz+sd)),-math.cos(math.radians(rz+sd)),0))*.18-U_*f*.36,rot=(90,0,rz+sd),depth=0)
+    GO.append([o for o in S.objects if o not in b4])
 gantry(6.4,'KICK OFF','#ffffff');gantry(K.HALF+.6,'HALF TIME','#ffd23a');gantry(120,'MATCHDAY 10','#c9b6ff');gantry(300,'MATCHDAY 30','#ffd2a6');gantry(385,'TITLE RACE','#fff0b0')
 def stripes(w_,h,n=9):
     g=[box((w_*2/n,.18,h),mat('#ffd23a',.4,glow=.2,key='sy') if q%2 else mat('#12141f',.4,key='sk'),(-w_+(q+.5)*w_*2/n,0,h/2)) for q in range(n)];o=D_.objects.new('gate',None);S.collection.objects.link(o)
@@ -131,7 +134,9 @@ key_=light('AREA',(0,0,-90),(0,0,-95),260,'#ffffff',9,shadow=False);key_.rotatio
 out_=O.get('out',WK+'/frames');os.makedirs(out_,exist_ok=True);PRJ={}
 from bpy_extras.object_utils import world_to_camera_view as wv
 def frame(f):
-    v=f/30;t=rt(v);pos,rot_=marbles(t)
+    v=f/30;t=rt(v);pos,rot_=marbles(t);sk=gant.shot(v)
+    for i,g in enumerate(GO):
+        for o in g: o.hide_render=(sk,i) in HID
     for q,o in enumerate(MB): o.location=pos[q];o.rotation_quaternion=rot_[q]
     for o,M_,sp in SP: o.rotation_quaternion=M_@Quaternion((0,0,1),sp*t)
     for o,p,u,tp in GT: o.location=p-u*2.2*ease(rng(t,tp-.02,tp+.14))
@@ -148,6 +153,20 @@ def frame(f):
     cp,tg,ln_,rl=camera(v);cam(cp,tg,ln_,roll=rl,f=11,focus=tg,shake=.03,t=v);fo=Vector(tg);key_.location=fo+Vector((0,0,9))+(Vector(cp)-fo)*.5;key_.rotation_quaternion=(fo-key_.location).to_track_quat('-Z','Y')
     bpy.context.view_layer.update();PRJ[f]=[[round(c,4) for c in wv(S,S.camera,o.location+Vector((0,0,K.R*1.5)))] for o in MB]
 if __name__=='__main__':
+    if 'photo' in O:   # the photo finish: straight down on the goal line at the very moment the winner is on it; and the cover
+        S.render.resolution_x,S.render.resolution_y=1080,1920;S.eevee.taa_render_samples=int(O.get('sm',24))
+        if 'p' in O['photo']:
+            frame(int(VEND*30));t=FIRST;pos,ro=marbles(t)
+            for q,o in enumerate(MB): o.location=pos[q];o.rotation_quaternion=ro[q]
+            c=S.camera;_,t_,r_,u_,_w=K.fr(K.LEN-4.9);g=(pos[RANK[0]]+pos[RANK[1]])/2;c.data.type='ORTHO';c.data.ortho_scale=6.2;c.data.dof.use_dof=False;c.location=Vector((float(K.at(K.LEN-4.9)[0])-.25,g.y,g.z+4.6));c.rotation_mode='QUATERNION';c.rotation_quaternion=Matrix((Vector((0,-1,0)),Vector((1,0,0)),Vector((0,0,1)))).transposed().to_quaternion()
+            bpy.context.view_layer.update();json.dump({NAME[q]:[wv(S,c,MB[q].location).x*1080,(1-wv(S,c,MB[q].location).y)*1920,K.R/6.2*1920] for q in RANK[:4]},open(WK+'/photo.json','w'));shoot(WK+'/photo.jpg');print('PHOTO')
+        if 'c' in O['photo']:
+            c=S.camera;c.data.type='PERSP';frame(int(9*30));s0=196.;_,t_,r_,u_,_w=K.fr(s0);t_,r_,u_=Vector(t_),Vector(r_),Vector(u_);cp=P3(s0+6.6,-.1,2.3);tg=P3(s0-1.6,0,1.35)
+            for q,o in enumerate(MB): o.location=(0,0,-80)
+            for n_,ds,x_,rz in(('ARSENAL',1.9,-.78,.10),('MAN CITY',1.5,.62,-.25),('LIVERPOOL',.15,-1.5,.3),('MAN UNITED',-.05,-.10,-.15),('CHELSEA',.0,1.45,.2),('SPURS',-1.5,-.95,0),('NEWCASTLE',-1.5,.55,.2),('VILLA',-1.6,1.9,0),('LEEDS',-2.9,-.2,.2),('EVERTON',-2.8,1.1,0),('PALACE',-2.8,-1.6,0),('BRIGHTON',-4.2,.6,0),('FULHAM',-4.3,-.8,0)):
+                o=MB[NAME.index(n_)];o.location=P3(s0+ds,x_,.56);d_=(cp-o.location).normalized();y_=Vector((0,0,1)).cross(d_).normalized();z_=d_.cross(y_);o.rotation_quaternion=Matrix((d_,y_,z_)).transposed().to_quaternion()@Quaternion((1,0,0),rz)
+            cam(cp,tg,22,f=9,focus=P3(s0+1.6,0,.5));key_.location=cp+Vector((0,0,5));key_.rotation_quaternion=(tg-key_.location).to_track_quat('-Z','Y');shoot(WK+'/cover_raw.jpg');print('COVER')
+        sys.exit()
     import time;a=[int(x) for x in O['frames'].split(':')] if ':' in O.get('frames','') else None;L_=range(*a) if a else [int(x) for x in O['frames'].split(',') if x];t0=time.time()
     for f in L_:
         fp=f'{out_}/{f:05d}.jpg'

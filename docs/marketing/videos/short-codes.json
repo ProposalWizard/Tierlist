@@ -888,6 +888,10 @@
   "222": {
    "key": "drop:relegation",
    "title": "First To The Bottom Is Relegated"
+  },
+  "223": {
+   "key": "marbles:pl-winner",
+   "title": "Marble Race Who Wins The League"
   }
  }
 }

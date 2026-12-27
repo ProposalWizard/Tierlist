@@ -36,18 +36,42 @@ def header():
         if em: g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),em,font=ef,embedded_color=True);g=g.resize((60,60),Image.LANCZOS);im.alpha_composite(g,(int(x+w-60),int(cy-30)))
     return spr(im)
 POS=None
-def picture(f):
+# the photo finish (Harry, 28 Dec 2026: "I want a photo finish"): PH seconds stand still at the line; the winner is told at PR_
+PH,PR_,CUT=2.9,1.75,.75;FV=int(C.VEND*FPS);FP=int(PH*FPS);NOUT=NF+FP-int(CUT*FPS)
+def photo(w):
+    def base():
+        i=cv2.imread(WK+'/photo.jpg').astype(np.float32);g=cv2.cvtColor(i.astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32);g=np.clip((g-118)*1.35+122,0,255);return i,np.repeat(g[...,None],3,2)
+    col_,bw=cached('ph',base);J=json.load(open(WK+'/photo.json'));A_,B_=J[C.CAST[0]],J[C.CAST[1]];u=min(1,max(0,(w-.55)/.75));u=u*u*(3-2*u);z=1+.36*u;cx,cy=540+((A_[0]+B_[0])/2-540)*u,960+((A_[1]+B_[1])/2-960)*u+40*u;T=lambda x,y:((x-cx)*z+540,(y-cy)*z+960);Mx=np.float32([[z,0,540-cx*z],[0,z,960-cy*z]]);i=cv2.warpAffine(bw,Mx,(X,Y),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    k=min(1,max(0,(w-PR_)/.18))
+    if k>0:   # the winner comes back in colour
+        c=cv2.warpAffine(col_,Mx,(X,Y),flags=cv2.INTER_CUBIC);m=np.zeros((Y,X),np.float32);x,y=T(A_[0],A_[1]);cv2.circle(m,(int(x),int(y)),int(A_[2]*z)+1,1.,-1,cv2.LINE_AA);m=(m*k)[...,None];i=i*(1-m*1.)*(1-.38*k)+np.clip(c*1.12,0,255)*m
+    i+=np.random.default_rng(int(w*30)).normal(0,7,(Y//2,X//2,1)).repeat(2,0).repeat(2,1)[:Y,:X];i=np.clip(i,0,255).astype(np.uint8)
+    ln=min(1,max(0,(w-.95)/.3))
+    if ln>0:
+        yl=T(0,880)[1];cv2.line(i,(0,int(yl)),(int(X*ln),int(yl)),(60,40,255),8,cv2.LINE_AA)      # the goal line itself: his centre is over it, the other's is not
+        [(cv2.circle(i,tuple(int(q) for q in T(*p_[:2])),19,(20,16,14),-1,cv2.LINE_AA),cv2.circle(i,tuple(int(q) for q in T(*p_[:2])),13,c_,-1,cv2.LINE_AA)) for p_,c_ in((A_,(80,230,90)),(B_,(60,170,255)))]
+    t=cached('pf',lambda:Q.txt('PHOTO FINISH',AN(120),(16,18,34,255),(255,255,255,255),pad=(34,4)));put(i,t,540-t[1].shape[1]/2,270)
+    if w<PR_: t=cached(('pw',int(w*3)%3),lambda:Q.txt('CHECKING'+'.'*(1+int(w*3)%3),AN(64),(255,206,58,255),(13,16,34,235),pad=(30,4)));put(i,t,540-t[1].shape[1]/2,1330)
+    else:
+        for n_,(tx,bg,fg,dy) in enumerate(((f'1ST  {C.CAST[0]}',(214,24,40,255),(255,255,255,255),-1),(f'2ND  {C.CAST[1]}',(255,255,255,255),(16,18,34,255),1))):
+            x,y=T(*(A_,B_)[n_][:2]);t=cached(('pr',n_),lambda:Q.txt(tx,AN(66),fg,bg,pad=(26,4)));h,wd=t[1].shape[:2];put(i,t,min(X-wd-30,max(30,x-wd/2)),y-A_[2]*z-h-14 if dy<0 else y+A_[2]*z+10,k)
+        t=cached('pg',lambda:Q.txt('BY 15% OF A MARBLE',AN(60),(16,18,34,255),(255,206,58,255),pad=(28,4)));put(i,t,540-t[1].shape[1]/2,1400,k)
+    if w<.16: i=cv2.addWeighted(i,w/.16,np.full_like(i,255),1-w/.16,0)
+    return i
+def picture(u):
+    return live(u) if u<=FV else photo((u-FV-1)/FPS) if u<=FV+FP else live(u-FP)
+def live(f):
     v=f/FPS;i=cv2.imread(f'{WK}/frames/{f:05d}.jpg')
     i=cv2.resize(i,(X,Y),interpolation=cv2.INTER_LANCZOS4).astype(np.float32);b=cv2.GaussianBlur(i,(0,0),1.5);i=np.clip(i+(i-b)*.5,0,255);i=np.clip((i-128)*1.05+132,0,255).astype(np.uint8)
-    pj=prj(f);r=np.argsort(POS[f]);HE=7.0;end=v>=C.VEND+.55
+    pj=prj(f);r=np.argsort(POS[f]);HE=7.0;end=v>C.VEND
     if pj and v>.9 and not end:   # who the front two are, right above their marbles
         for k in(1,0):
             x,y,z=pj[r[k]]
             if z>0 and -.05<x<1.05 and .06<y<.98: t=cached(('tag',r[k],k==0),lambda k=k:tag(r[k],k==0));h,w=t[1].shape[:2];put(i,t,min(X-w-20,max(20,x*X-w/2)),max(440 if v<HE else 300,(1-y)*Y-h-6))
     a=min(1,max(0,(HE-v)/.2))
     if a>0: put(i,cached('hd',header),0,250,a)
-    if v>HE+.15 and v<C.VEND+.6:
-        aa=min(1,(v-HE-.15)/.3)*min(1,(C.VEND+.6-v)/.2)
+    if v>HE+.15 and v<=C.VEND:
+        aa=min(1,(v-HE-.15)/.3)
         for k in range(5): p=cached(('pl',k),lambda k=k:Q.txt(str(k+1),AN(38),(255,255,255,255),stroke=5));put(i,p,66-p[1].shape[1]/2,270+k*66,aa)
         for q in sorted(range(20),key=lambda q:-POS[f][q]):
             y=POS[f][q]
@@ -55,15 +79,15 @@ def picture(f):
         s=float(C.lerp(C.G,C.rt(v)).max());md=min(38,1+int(37.99*max(0,s-6)/(K.LEN-11)));p=cached(('md',md),lambda:Q.txt(f'MATCHDAY {md}',AN(44),(255,206,58,255) if md>=36 else (255,255,255,255),(13,16,34,228),pad=(22,4),rad=14));put(i,p,X-p[1].shape[1]-40,268,aa)
     lg=cached('lg',Q.logo);put(i,lg,540-lg[1].shape[1]/2,1560)
     w=v-C.VEND
-    if w>.75:
-        for q,(tx,y,fn,cl,bg,dl) in enumerate(((C.CAST[0],470,AN(170),(255,255,255,255),None,.75),('WIN THE LEAGUE',650,AN(104),(16,18,34,255),(255,206,58,255),.95),('BY A FIFTH OF A MARBLE',800,PX(42),(16,18,34,255),(255,255,255,255),1.45),('WHO DID YOU HAVE?',1430,PX(46),(255,255,255,255),(214,24,40,255),2.0))):
+    if w>.03:
+        for q,(tx,y,fn,cl,bg,dl) in enumerate(((C.CAST[0],345,AN(160),(255,255,255,255),None,.05),('WIN THE LEAGUE',508,AN(96),(16,18,34,255),(255,206,58,255),.20),('WHO DID YOU HAVE?',1430,PX(46),(255,255,255,255),(214,24,40,255),1.0))):
             if w>dl: h=min(1,(w-dl)/.18);p=cached(('e',q),lambda:Q.txt(tx,fn,cl,bg,pad=(34,6),stroke=0 if bg else 9));put(i,p,540-p[1].shape[1]/2,y-p[1].shape[0]/2+20*(1-h)**2,h)
     return i
 # ------------------------------------------------------------------ sound
 SR=48000;FO=Q.REPO+'/.recordings/shorts3d/foley/'
 def sound():
     from scipy.signal import butter,sosfilt;from scipy.ndimage import maximum_filter1d as mx,uniform_filter1d as av
-    N=int(C.TOTAL*SR);I=lambda t:int(round(t*SR));tt=lambda d:np.arange(I(d))/SR;rg=np.random.default_rng(3);bp=lambda x,a,b:sosfilt(butter(2,[a,b],btype='band',fs=SR,output='sos'),x,axis=0)
+    N=int(NOUT/FPS*SR);TOT=NOUT/FPS;I=lambda t:int(round(t*SR));tt=lambda d:np.arange(I(d))/SR;rg=np.random.default_rng(3);bp=lambda x,a,b:sosfilt(butter(2,[a,b],btype='band',fs=SR,output='sos'),x,axis=0)
     def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout,np.float32).reshape(-1,2).astype(np.float64)
     M=np.zeros((N+SR*8,2));E=np.zeros((N+SR*8,2));A=np.zeros((N+SR*8,2))
     def put_(o,x,t,g=1.,pan=0.):
@@ -73,26 +97,29 @@ def sound():
     mu=load(D+'/../../../../.recordings/last-to-win/drop/music_race.mp3')
     def cut(a,b,t,g=1.,fi=.01,fo=.02): x=mu[I(a):I(b)].copy()*g;n=I(fi);x[:n]*=np.linspace(0,1,n)[:,None];n=I(fo);x[-n:]*=np.linspace(1,0,n)[:,None];put_(M,x,t)
     on=sosfilt(butter(2,150,fs=SR,output='sos'),np.abs(mu[I(13.5):I(15.6)]).mean(1));w_=np.convolve(np.abs(on),np.ones(960)/960,'same');DR=13.5+int(np.argmax(np.diff(w_[::480])))*.01;print('music drop at',round(DR,2))
-    ko,ho,ve=C.vt(1.6),C.vt(C.HOP),C.VEND;hb=C.vt(C.HARR)-3.6;cut(DR-ko,DR,0,1.,.05);cut(DR,DR+hb-ko,ko,1.,.005,.25);cut(DR-(ho-hb),DR,hb,1.35,.2);cut(DR,DR+ve-ho,ho,1.,.005,.03);cut(55.6,60,ve,1.15,.005,.1)
+    ko,ho,ve=C.vt(1.6),C.vt(C.HOP),C.VEND;hb=C.vt(C.HARR)-3.6;cut(DR-ko,DR,0,1.,.05);cut(DR,DR+hb-ko,ko,1.,.005,.25);cut(DR-(ho-hb),DR,hb,1.35,.2);cut(DR,DR+ve-ho,ho,1.,.005,.03);cut(55.6,60,ve+PR_,1.15,.005,.1)
     s0,s1=I(C.VA),I(ve);x=M[s0:s1].copy();lo=sosfilt(butter(2,420,fs=SR,output='sos'),x,axis=0);k=np.clip(np.arange(len(x))/(.25*SR),0,1)[:,None];M[s0:s1]=x*(1-k)+lo*k*1.1      # under water for the slow motion, then the hit
     P,G=C.P[:,:,:3],C.G;V=np.diff(P,axis=0)*60;J=np.linalg.norm(np.diff(V,axis=0),axis=2);foc=C.FOC;hits=[]
     for q in range(20):
         j=J[:,q]
         for i in np.where((j[1:-1]>1.3)&(j[1:-1]>=j[:-2])&(j[1:-1]>j[2:]))[0]+1:
             t=(i+2)/60;v=C.vt(t);d=abs(G[min(i,len(G)-1),q]-foc[min(i,len(foc)-1)])
-            if 0<v<C.TOTAL-.1 and d<26: hits.append((v,j[i]*(1/(1+(d/7)**2)),q,t))
+            v=v+PH if v>ve else v
+            if 0<v<TOT-.1 and d<26: hits.append((v,j[i]*(1/(1+(d/7)**2)),q,t))
     hits.sort();last=-1;n=0
     def glass(f,d=.10): x=tt(d);return (np.sin(2*np.pi*f*x)*np.exp(-x*70)+.55*np.sin(2*np.pi*f*2.32*x)*np.exp(-x*110)+.3*np.sin(2*np.pi*f*3.9*x)*np.exp(-x*150)+.35*rg.normal(0,1,len(x))*np.exp(-x*420))*np.minimum(1,x/.0006)
     for v,a,q,t in hits:
         if a<.9 or v-last<.012: continue
         last=v;n+=1;sl=.62 if C.VA<v<C.VB else 1.;put_(E,glass(rg.uniform(1500,2500)*sl,.10/sl),v,min(.55,.05+.045*a),rg.uniform(-.5,.5))
     print('clicks',n)
-    sp=np.linalg.norm(V,axis=2);near=1/(1+((G[1:]-foc[1:,None])/6)**2);ro=(sp*near).sum(1)/9;vs=np.arange(0,C.TOTAL,1/60);ra=np.array([ro[min(len(ro)-1,int(C.rt(v)*60))] for v in vs]);ra=av(ra,9);e=np.interp(np.arange(N)/SR,vs,ra);z=rg.normal(0,1,(N,2));roll=bp(z,120,520)*1.0+bp(z,900,2600)*.16;gr=.75+.25*np.sin(2*np.pi*np.cumsum(9+e*2.2)/SR);A[:N]+=roll*(e*gr)[:,None]*.030
-    cb=load(FO+'crowd_big.mp3');cb=np.concatenate([cb]*(1+int(C.TOTAL*SR/len(cb))));lv=np.interp(np.arange(N)/SR,[0,ko,hb,ho,C.VA-6,C.VA,ve,ve+.3,C.TOTAL],[.5,.8,.55,.75,.8,1.35,1.35,2.4,2.0]);A[:N]+=cb[:N]/np.abs(cb).max()*lv[:,None]*.16;cr=load(FO+'crowd_roar.mp3');put_(A,cr/np.abs(cr).max(),ve-.03,.62)
+    sp=np.linalg.norm(V,axis=2);near=1/(1+((G[1:]-foc[1:,None])/6)**2);ro=(sp*near).sum(1)/9;vs=np.arange(0,TOT,1/60);ra=np.array([0. if ve<v<ve+PH else ro[min(len(ro)-1,int(C.rt(v if v<=ve else v-PH)*60))] for v in vs]);ra=av(ra,9);e=np.interp(np.arange(N)/SR,vs,ra);z=rg.normal(0,1,(N,2));roll=bp(z,120,520)*1.0+bp(z,900,2600)*.16;gr=.75+.25*np.sin(2*np.pi*np.cumsum(9+e*2.2)/SR);A[:N]+=roll*(e*gr)[:,None]*.030
+    cb=load(FO+'crowd_big.mp3');cb=np.concatenate([cb]*(1+int(TOT*SR/len(cb))));lv=np.interp(np.arange(N)/SR,[0,ko,hb,ho,C.VA-6,C.VA,ve,ve+.12,ve+PR_-.05,ve+PR_+.2,TOT],[.5,.8,.55,.75,.8,1.35,1.35,.22,.30,2.4,2.0]);A[:N]+=cb[:N]/np.abs(cb).max()*lv[:,None]*.16;cr=load(FO+'crowd_roar.mp3');put_(A,cr/np.abs(cr).max(),ve+PR_-.03,.62)
     def wh(d,f=2850): x=tt(d);tr=.5+.5*np.sign(np.sin(2*np.pi*31*x));p=2*np.pi*np.cumsum(f+90*np.sin(2*np.pi*31*x))/SR;return (np.sin(p)+.3*np.sin(2*p)+.1*rg.normal(0,1,len(x)))*(.35+.65*tr)*np.minimum(1,x/.01)*np.minimum(1,(d-x)/.03)
     sl=load(FO+'gate_slam.mp3');sl/=np.abs(sl).max();put_(E,wh(.38),ko-.10,.17);put_(E,sl,ko,.45);put_(E,wh(.25),C.vt(C.HARR)-2.4,.13);put_(E,wh(.5),C.vt(C.HARR)-2.05,.13);put_(E,wh(.38),ho-.12,.17);put_(E,sl,ho,.5)
-    for i,d in enumerate((.18,.18,.6)): put_(E,wh(d),ve+.35+i*.30,.13)
-    x=tt(1.2);put_(E,np.sin(2*np.pi*np.cumsum(46+130*np.exp(-x*30))/SR)*np.exp(-x*4.5),ve,.9)
+    for i,d in enumerate((.18,.18,.6)): put_(E,wh(d),ve+PH+.1+i*.30,.13)
+    x=tt(1.2);put_(E,np.sin(2*np.pi*np.cumsum(46+130*np.exp(-x*30))/SR)*np.exp(-x*4.5),ve+PR_,.9)
+    x=tt(.09);sh=rg.normal(0,1,len(x))*(np.exp(-x*160)+.8*np.exp(-((x-.045)/.006)**2));put_(E,bp(sh,900,7000),ve+.01,1.1)      # the shutter
+    for q in range(4): x=tt(.35);th=np.sin(2*np.pi*np.cumsum(48+90*np.exp(-x*32))/SR)*np.exp(-x*10);put_(E,th,ve+.30+q*.38,.42);put_(E,th,ve+.42+q*.38,.24)      # a heartbeat while they look at it
     k=np.abs(E[:N]).max(1);k=np.convolve(k[::48],np.ones(60)/60,'same');M[:N]*=(1-.32*np.clip(np.interp(np.arange(N),np.arange(len(k))*48,k)*6,0,1))[:,None];o=M[:N]*.50+E[:N]*1.15+A[:N]
     def lufs(a):
         from scipy.signal import lfilter
@@ -103,11 +130,11 @@ if __name__=='__main__':
     POS=boards()
     if 'sound' in sys.argv: sound();sys.exit()
     if 'still' in sys.argv:
-        T=[int(float(x)*30) for x in sys.argv[sys.argv.index('still')+1:]];I=[cv2.resize(picture(f),(324,576),interpolation=cv2.INTER_AREA) for f in T if os.path.exists(f'{WK}/frames/{f:05d}.jpg')];c=8;I+=[I[0]*0]*(-len(I)%c);cv2.imwrite(Q.REPO+'/.recordings/runnerkao/f/p1.png',np.vstack([np.hstack(I[r:r+c]) for r in range(0,len(I),c)]));sys.exit()
-    UP=int(sys.argv[sys.argv.index('upto')+1]) if 'upto' in sys.argv else NF
-    sound();out=WK+('/preview.mp4' if UP<NF else '/marbles.mp4');p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r','30','-i','-','-f','f32le','-ar','48000','-ac','2','-i',WK+'/mix.f32','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
+        T=[int(float(x)*30) for x in sys.argv[sys.argv.index('still')+1:]];I=[cv2.resize(picture(f),(324,576),interpolation=cv2.INTER_AREA) for f in T ];c=8;I+=[I[0]*0]*(-len(I)%c);cv2.imwrite(Q.REPO+'/.recordings/runnerkao/f/p1.png',np.vstack([np.hstack(I[r:r+c]) for r in range(0,len(I),c)]));sys.exit()
+    UP=int(sys.argv[sys.argv.index('upto')+1]) if 'upto' in sys.argv else NOUT
+    sound();out=WK+('/preview.mp4' if UP<NOUT else '/marbles.mp4');p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r','30','-i','-','-f','f32le','-ar','48000','-ac','2','-i',WK+'/mix.f32','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
     from concurrent.futures import ThreadPoolExecutor as TP
     with TP(4) as ex:
         for a in range(0,UP,24):
             for im in ex.map(picture,range(a,min(UP,a+24))): p.stdin.write(im.tobytes())
-    p.stdin.close();p.wait();print('DONE',out,round(NF/30,1),'s')
+    p.stdin.close();p.wait();print('DONE',out,round(UP/30,1),'s')
