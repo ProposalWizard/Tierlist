@@ -3,14 +3,14 @@
  * as the sculpted picture (sim.ts) and never changes them, so two phones can play together in different looks. Drawings: sprites.ts.
  * Nothing here touches the graphics chip's 3D side, which is also why it runs on a weak phone.
  */
-import { blend, Brush, canvas, dip, ink, tone } from "./brush"; import type { Pack } from "./packs"; import type { Level } from "./make"; import type { Look } from "./view";
+import { TINT, type Hero } from "./who"; import { blend, Brush, canvas, dip, ink, tone } from "./brush"; import type { Pack } from "./packs"; import type { Level } from "./make"; import type { Look } from "./view";
 import { bossAt, BELL_MID, BELL_TOP, bossShots, CRUMB, CRUMB_BACK, foeAt, isHot, isPot, jetOn, jetSoon, liftAt, mudAt, POT, SLOPE, swingAt, type Fx, type Player, type World } from "./sim";
 import * as S from "./sprites";
 const T = 16, DEEP = 9, rnd = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, fl = Math.floor;
 const INSIDE = new Set(["cave", "roots", "shed", "hearth", "flue"]);
 type Pic = HTMLCanvasElement; export interface Speck { x: number; y: number; s: number; t: number; life: number; r: number }
 export class Pixel {
-  el = canvas(4, 4); private g = this.el.getContext("2d", { willReadFrequently: false })!; private art = new Map<string, Pic>(); private lv!: Level; private L!: Look; private chunks = new Map<number, Pic>(); private fill: Pic[] = []; private back: { c: Pic; k: number; y: number }[] = []; private sky!: Pic; private hid: number[] = []; private run: [number, number] = [0, 0]; private spring = new Map<string, number>(); private bellT = 9; private dim = canvas(4, 4); private x0 = 0; private y0 = 0; private W = 4; private H = 4; private roll = new Map<number, number>(); private shake = 0; private hurt = 9; private t = 0;
+  el = canvas(4, 4); private g = this.el.getContext("2d", { willReadFrequently: false })!; private art = new Map<string, Pic>(); private lv!: Level; private L!: Look; private chunks = new Map<number, Pic>(); private fill: Pic[] = []; private back: { c: Pic; k: number; y: number }[] = []; private sky!: Pic; private hid: number[] = []; private run = [0, 0, 0, 0]; private spring = new Map<string, number>(); private bellT = 9; private dim = canvas(4, 4); private x0 = 0; private y0 = 0; private W = 4; private H = 4; private roll = new Map<number, number>(); private shake = 0; private hurt = 9; private t = 0;
   constructor(readonly pack: Pack) { this.el.className = "mb-px"; }
   private pic(k: string, make: () => Pic) { let c = this.art.get(k); if (!c) { dip(this.pack); c = make(); this.art.set(k, c); } return c; }
   private c(h: string) { dip(this.pack); return ink(h); }
@@ -70,7 +70,7 @@ export class Pixel {
   spot(x: number, y: number) { return { x: (x * T - this.x0) / this.W, y: (this.y0 - y * T) / this.H }; }
 
   /** `cx`, `cy`: the middle of the picture; `span`: how many tiles high it is. */
-  draw(w: World, o: { cx: number; cy: number; span: number; as: number; dt: number; time: number; beat: number; bits: Speck[]; talk: [number, number]; pick: number; swapped: boolean; flash: number }) {
+  draw(w: World, o: { cx: number; cy: number; span: number; as: number; dt: number; time: number; beat: number; bits: Speck[]; talk: number[]; pick: number; /** by seat */ who: Hero[]; flash: number }) {
     dip(this.pack); const g = this.g, lv = this.lv, t = w.t, dt = o.dt; this.t = o.time; const H = Math.round(o.span * 4) * 4, W = Math.round((H * o.as) / 2) * 2; if (W !== this.W || H !== this.H) { this.W = this.el.width = W; this.H = this.el.height = H; } g.imageSmoothingEnabled = false; this.shake = Math.max(0, this.shake - dt * 1.4); const q = this.shake * 5; this.x0 = Math.round(o.cx * T - W / 2 + Math.sin(o.time * 61) * q); this.y0 = Math.round(o.cy * T + H / 2 + Math.sin(o.time * 47) * q); const x0 = this.x0, y0 = this.y0, tx0 = fl(x0 / T) - 1, tx1 = fl((x0 + W) / T) + 1, ty1 = fl(y0 / T) + 1, ty0 = fl((y0 - H) / T) - 1, near = (x: number, k = 3) => x > tx0 - k && x < tx1 + k;
     // Far to near.
     g.drawImage(this.sky, 0, 0, 8, 256, 0, 0, W, H); const inside = INSIDE.has(lv.theme), lift = Math.round((o.cy - 7) * T);
@@ -136,11 +136,11 @@ export class Pixel {
     const im = g.getImageData(0, 0, W, H), d = new Uint32Array(im.data.buffer), l = this.lut, k = this.pack.flat ? 26 : 9; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) { const c = d[i], o = ((((x & 1) * 2 + (y & 1) * 3) % 4) - 1.5) * k * 0.33, r = (c & 255) + o, gg = ((c >> 8) & 255) + o, b = ((c >> 16) & 255) + o; d[i] = l[((r < 0 ? 0 : r > 255 ? 31 : r >> 3) << 10) | ((gg < 0 ? 0 : gg > 255 ? 31 : gg >> 3) << 5) | (b < 0 ? 0 : b > 255 ? 31 : b >> 3)]; } g.putImageData(im, 0, 0);
   }
   private hero(p: Player, w: World, o: Parameters<Pixel["draw"]>[1]) {
-    if (p.out > 0 || p.away || p.gone) return; const id = (o.swapped ? 1 - p.id : p.id) as 0 | 1, sp = Math.abs(p.vx), i = p.id; this.run[i] += sp * o.dt * 1.5; if (p.inv > 0 && !p.drift && fl(o.time * 16) % 2) return; const air = !p.ground && !p.swim && !p.up, joy = !!w.won || p.rang > 0 || o.pick === p.id, skid = p.ground && p.vx * p.face < -2.5 && !p.duck, spin = p.twirl > 0, big = p.hearts > 1, run = p.ground && sp > 0.4 && !p.duck && !p.slide;
+    if (p.out > 0 || p.away || p.gone || p.off) return; const id = o.who[p.id] ?? 0, sp = Math.abs(p.vx), i = p.id; this.run[i] += sp * o.dt * 1.5; if (p.inv > 0 && !p.drift && fl(o.time * 16) % 2) return; const air = !p.ground && !p.swim && !p.up, joy = !!w.won || p.rang > 0 || o.pick === p.id, skid = p.ground && p.vx * p.face < -2.5 && !p.duck, spin = p.twirl > 0, big = p.hearts > 1, run = p.ground && sp > 0.4 && !p.duck && !p.slide;
     const s: S.Pose = { step: run ? fl(this.run[i]) % 4 : p.swim ? fl(o.time * (sp > 1 || Math.abs(p.vy) > 2 ? 8 : 3)) % 4 : -1, air: air ? (p.vy > 0 ? 1 : -1) : 0, duck: p.duck, crawl: p.duck && sp > 0.3 ? fl(o.time * 8) % 2 : 0, slide: p.slide, wall: p.wall !== 0, slam: p.slam !== 0, arms: p.carry || (p.up && fl(o.time * 8) % 2 === 0), swim: p.swim, skid, glide: p.glide, blink: p.dizzy > 0 || (o.time + i * 1.3) % 3.1 < 0.12, talk: o.talk[i] > 0.25, joy, breath: !run && !air && !p.duck && Math.sin(o.beat * Math.PI) > 0.4 ? 1 : 0 };
     const k = `h${id}${big ? 1 : 0}${p.power}${Object.values(s).map(Number).join("")}`, pic = this.pic(k, () => S.heroArt(id, big, p.power, s)), flip = (spin ? fl(o.time * 18) % 2 === 0 : p.face > 0) ? false : true, by = joy && p.ground ? Math.abs(Math.sin(o.beat * Math.PI)) * 0.25 : 0;
     // a soft shadow under the feet
     if (!p.swim && !p.drift) for (let d = 0; d < 7; d++) { const ty = fl(p.y - d + 0.02), h = w.surf(p.x, p.y - d + 0.1); if (h || w.solid(fl(p.x), ty) || w.tile(fl(p.x), ty) === "=") { const gy = h ? h.h : ty + 1, r = 0.55 - (p.y - gy) * 0.06; if (gy <= p.y + 0.2 && r > 0.1) this.rect(p.x - r, gy - 0.12, r * 2, 0.12, "#1c1030", 0.35); break; } }
-    this.put(pic, p.x, p.y - 0.09 + by, flip, 1, p.slam > 0 ? o.time * 26 : 0); if (p.drift) { const c = id ? "#ffb4dc" : "#c4ff9a", b = this.pic("puff" + id, () => { const q = new Brush(46, 46); for (let a = 0; a < 48; a++) { const u = (a / 48) * 6.283; q.px(23 + Math.cos(u) * 20, 23 + Math.sin(u) * 20, c).px(23 + Math.cos(u) * 19, 23 + Math.sin(u) * 19, a % 3 ? "#ffffff" : c); } q.oval(15, 13, 3, 2, "#ffffff"); return q.done(false); }); this.put(b, p.x, p.y - 0.85); }
+    this.put(pic, p.x, p.y - 0.09 + by, flip, 1, p.slam > 0 ? o.time * 26 : 0); if (p.drift) { const c = TINT[id][1], b = this.pic("puff" + id, () => { const q = new Brush(46, 46); for (let a = 0; a < 48; a++) { const u = (a / 48) * 6.283; q.px(23 + Math.cos(u) * 20, 23 + Math.sin(u) * 20, c).px(23 + Math.cos(u) * 19, 23 + Math.sin(u) * 19, a % 3 ? "#ffffff" : c); } q.oval(15, 13, 3, 2, "#ffffff"); return q.done(false); }); this.put(b, p.x, p.y - 0.85); }
   }
 }

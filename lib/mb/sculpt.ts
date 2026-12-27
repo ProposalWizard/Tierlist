@@ -31,6 +31,7 @@ function pack(file: string) {
   let p = packs.get(file); if (p) return p; const q: Pack = (p = { ready: false, tries: 0, t: performance.now(), parts: new Map() }); packs.set(file, q); if (typeof window === "undefined") return q;
   const go = () => { get(file).then((b) => fill(q, b)).catch(() => { if (++q.tries < 12) setTimeout(go, Math.min(4000, 300 * q.tries)); }); }; go(); return q;
 }
+/** This file is here (asks for it if nobody has). */ export const got = (file: string) => pack(file).ready;
 /** A sculpted shape out of one of the files. */ export const sculpted = (file: string, name: string) => part(pack(file), name);
 /** The same shape as a loose copy: three corners to a triangle, free to be moved, coloured and joined to others. Only once `carved()`. */
 export function loose(file: string, name: string) { const g = part(pack(file), name), i = g.index!, o = new THREE.BufferGeometry(); o.name = name; for (const k of ["position", "normal", "color"]) { const a = g.attributes[k] as THREE.BufferAttribute, f = new Float32Array(i.count * 3); for (let n = 0; n < i.count; n++) { const v = i.getX(n); f[n * 3] = a.getX(v); f[n * 3 + 1] = a.getY(v); f[n * 3 + 2] = a.getZ(v); } o.setAttribute(k, new THREE.BufferAttribute(f, 3)); } return o; }

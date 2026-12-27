@@ -1,9 +1,9 @@
 /** lib/mb/save.ts — how far you are. Kept on this device and, when signed in, on the account (cloud.ts). A world you share is also on your friend's device, and put together again whenever you meet. */
-import { LEVELS, OLD, WALK } from "./levels"; import { packOf, type PackId } from "./packs"; import { join, KEPT, newTrip, noBag, tidyTrip, type Bag, type Trip } from "./map"; import { LIVES, POWERS, type Power } from "./sim"; import { cleanName, newCode } from "../gaffers/net/room";
+import { LEVELS, OLD, WALK } from "./levels"; import { packOf, type PackId } from "./packs"; import { join, KEPT, newTrip, noBag, tidyTrip, type Bag, type Trip } from "./map"; import { LIVES, POWERS, type Power } from "./sim"; import { isHero, type Hero } from "./who"; import { cleanName, newCode } from "../gaffers/net/room";
 /** One player's count: lives left, continues used, drops towards the next life, and how they are dressed. */
 export interface Tally { lives: number; conts: number; bank: number; h: number; p: Power; /** things kept for later */ bag: Bag }
 /** Somebody in a world: who they are and everything they have (Mikey, 28 Dec 2026: "his character might have 7 continues and might currently have a fire suit"). `n` goes up with every change, so the newest copy is known. */
-export interface Char { id: string; name: string; hero: 0 | 1; t: Tally; n: number }
+export interface Char { id: string; name: string; hero: Hero; t: Tally; n: number }
 /** A saved world. Play it alone, two on one screen, or with a friend: its code is also the room's code, so the same link always works. */
 export interface Shared { code: string; name: string; /** you made it: you lead */ mine: boolean; pal: string; trip: Trip; chars: Char[]; /** who you were last here */ me: string; /** when you last played it */ at: number }
 export const start = (): Tally => ({ lives: LIVES, conts: 0, bank: 0, h: 1, p: "", bag: noBag() });
@@ -12,7 +12,7 @@ const KEY = "kib.mb.save", N = LEVELS.length;
 export const fresh = (): Save => ({ by: "", open: 0, seeds: Array(N).fill(0), best: Array(N).fill(0), name: "", sound: true, music: true, wide: false, one: false, buttons: false, stick: true, halt: false, pack: "garden", knows: 0, worlds: [], gone: {} });
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
 const one = (t: Partial<Tally> | undefined): Tally => { if (!t || typeof t !== "object") return start(); const p = POWERS.includes(t.p as Power) ? (t.p as Power) : ""; return { lives: typeof t.lives === "number" ? int(t.lives, 99) : LIVES, conts: int(t.conts, 9999), bank: int(t.bank, 49), h: p || t.h === 2 ? 2 : 1, p, bag: KEPT.reduce((b, k) => ({ ...b, [k]: int(t.bag?.[k], 99) }), noBag()) }; };
-export function tidyChar(o: unknown): Char | null { const c = o as Partial<Char> | null; return c && typeof c === "object" && typeof c.id === "string" && /^[a-z0-9]{1,12}$/.test(c.id) ? { id: c.id, name: cleanName(c.name), hero: c.hero === 1 ? 1 : 0, t: one(c.t), n: int(c.n, 1e9) } : null; }
+export function tidyChar(o: unknown): Char | null { const c = o as Partial<Char> | null; return c && typeof c === "object" && typeof c.id === "string" && /^[a-z0-9]{1,12}$/.test(c.id) ? { id: c.id, name: cleanName(c.name), hero: isHero(c.hero) ? c.hero : 0, t: one(c.t), n: int(c.n, 1e9) } : null; }
 export const tidyCast = (l: unknown): Char[] => (Array.isArray(l) ? l.slice(0, CAST).map(tidyChar).filter((c): c is Char => !!c) : []);
 const tidyGone = (g: unknown) => { const o: Record<string, number> = {}; if (g && typeof g === "object") for (const [k, v] of Object.entries(g).slice(-60)) if (CODE.test(k)) o[k] = int(v, 1e14); return o; };
 const CODE = /^[A-Z0-9]{5}$/; /** the most characters in one world, and worlds in one save */ const CAST = 8, MOST = 40;
@@ -46,7 +46,7 @@ export function finished(s: Save, lv: number, seeds: number, time: number): Save
 /** Add or change a world, newest first. Progress is only ever added to. */
 export function putWorld(s: Save, code: string, o: Partial<Omit<Shared, "code">>): Save { const w = s.worlds.find((q) => q.code === code) ?? { code, name: "My world", mine: false, pal: "", trip: newTrip(), chars: [], me: "", at: 0 }; return { ...s, worlds: [{ ...w, ...o, trip: o.trip ? join(w.trip, o.trip) : w.trip, at: Date.now() }, ...s.worlds.filter((q) => q.code !== code)].slice(0, MOST) }; }
 export const dropWorld = (s: Save, code: string): Save => ({ ...s, worlds: s.worlds.filter((w) => w.code !== code), gone: { ...s.gone, [code]: Date.now() } });
-export const newChar = (name: string, hero: 0 | 1): Char => ({ id: Math.random().toString(36).slice(2, 10).padEnd(6, "0"), name, hero, t: start(), n: 1 });
+export const newChar = (name: string, hero: Hero): Char => ({ id: Math.random().toString(36).slice(2, 10).padEnd(6, "0"), name, hero, t: start(), n: 1 });
 /** A name for a new world that is not taken yet. */
 export const freeTitle = (s: Save) => { const b = s.name ? `${s.name}'s world` : "My world"; let t = b, i = 2; while (s.worlds.some((w) => w.name === t)) t = `${b} ${i++}`; return t.slice(0, 20); };
 export const count = (bits: number) => (bits & 1) + ((bits >> 1) & 1) + ((bits >> 2) & 1);

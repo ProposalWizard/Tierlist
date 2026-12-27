@@ -2,12 +2,18 @@
  * lib/mb/sprites.ts — our own cast as pixel drawings (Leo, 27 Dec 2026: "the simple classic arcade game pixelated … look").
  * The same Mo, Barry, creatures and villains as in cast.ts, drawn again from nothing at 16 pixels a tile. Every drawing faces right.
  */
-import { Brush, tone, type Tone } from "./brush"; import type { Item, Power } from "./sim";
+import type { Hero } from "./who"; import { Brush, tone, type Tone } from "./brush"; import type { Item, Power } from "./sim";
 const DARK = "#2a1838", WHITE = "#ffffff";
 export interface Pose { /** steps of the run, 0 to 3; -1 standing */ step: number; air: -1 | 0 | 1; duck: boolean; crawl: number; slide: boolean; wall: boolean; slam: boolean; arms: boolean; swim: boolean; skid: boolean; glide: boolean; blink: boolean; talk: boolean; joy: boolean; breath: number }
 /** Mo is a round dew pebble in a leaf cap with a coral scarf. Barry is a raspberry with a crown of berries and a teal scarf. */
-export function heroArt(id: 0 | 1, big: boolean, power: Power, o: Pose) {
-  const b = new Brush(36, 44), X = 18, F = 42, low = o.duck && !o.slide, H = o.slide ? 11 : low ? (big ? 13 : 10) : (big ? 24 : 16) - (o.breath ? 1 : 0), W = o.slide ? 11 : big ? 8.6 : 8, skin: Tone = id ? ["#eeb8ff", "#b868dc", "#6e3aa4"] : ["#f6fbff", "#c4d8ee", "#8496cc"], cap: Tone = id ? ["#ff8fa8", "#d8315f", "#8a1850"] : ["#d8f06a", "#74bf3e", "#2f7f4a"], scarf: Tone = id ? ["#8ff0dc", "#2fb8ac", "#1a7488"] : ["#ffc08a", "#f0714a", "#b03a4a"], shoe: Tone = id ? tone("#5a4aa8") : tone("#a8623a");
+const DRESS: Record<Hero, { skin: Tone; cap: Tone; scarf: Tone; shoe: Tone }> = {
+  0: { skin: ["#f6fbff", "#c4d8ee", "#8496cc"], cap: ["#d8f06a", "#74bf3e", "#2f7f4a"], scarf: ["#ffc08a", "#f0714a", "#b03a4a"], shoe: tone("#a8623a") },
+  1: { skin: ["#eeb8ff", "#b868dc", "#6e3aa4"], cap: ["#ff8fa8", "#d8315f", "#8a1850"], scarf: ["#8ff0dc", "#2fb8ac", "#1a7488"], shoe: tone("#5a4aa8") },
+  2: { skin: ["#ffe0a0", "#f0a03c", "#a8581c"], cap: ["#d8985a", "#96582c", "#55280f"], scarf: ["#ff8a86", "#e02a3a", "#8a1230"], shoe: tone("#3f8a4a") },
+  3: { skin: ["#fff9b0", "#ffd83a", "#d08a10"], cap: ["#ffc0b8", "#ff6a86", "#b82a5a"], scarf: ["#a8dcff", "#3a8af0", "#1a4aa8"], shoe: tone("#e0487a") },
+};
+export function heroArt(id: Hero, big: boolean, power: Power, o: Pose) {
+  const b = new Brush(36, 44), X = 18, F = 42, low = o.duck && !o.slide, H = o.slide ? 11 : low ? (big ? 13 : 10) : (big ? 24 : 16) - (o.breath ? 1 : 0), W = o.slide ? 11 : big ? 8.6 : 8, { skin, cap, scarf, shoe } = DRESS[id], berry = id === 1;
   const up = o.slam ? 3 : 0, foot = F - (o.air || o.swim ? 1 : 0), top = foot - 3 - H - up, cy = foot - 3 - H / 2 - up, run = o.step >= 0, bob = run && o.step % 2 ? 1 : 0, lean = o.skid ? -2 : run ? 1 : 0;
   // legs
   const leg = (dx: number, dy: number) => { b.box(X + dx - 1, foot - 5 - up + Math.min(0, dy), 3, 3, skin[2]); b.oval(X + dx + 1, foot - 1.6 + dy - up * 0.4, 3.2, 2.2, shoe); };
@@ -19,9 +25,11 @@ export function heroArt(id: 0 | 1, big: boolean, power: Power, o: Pose) {
   const arm = (x: number, y: number) => b.oval(X + x, y, 2.4, 2.4, skin); const swing = run ? [3, 0, -3, 0][o.step] : 0; if (o.arms || o.glide || o.joy) arm(-7 + lean, top - 1); else if (!o.slide) arm(-8 + lean - swing * 0.4, cy + 3 - (o.air > 0 ? 7 : Math.abs(swing) * 0.4));
   // body
   const mx = X + lean, my = cy + bob; if (o.slide) b.oval(X, F - 7, W, 6, skin); else b.oval(mx, my, W, H / 2 + 1, skin);
-  if (id) for (let y = Math.floor(my); y < my + H / 2 - 1; y += 3) for (let x = -5; x < 6; x += 3) if (b.at(mx + x, y)) b.px(mx + x + (y % 2), y, skin[2]); // the seeds of a raspberry
+  if (berry) for (let y = Math.floor(my); y < my + H / 2 - 1; y += 3) for (let x = -5; x < 6; x += 3) if (b.at(mx + x, y)) b.px(mx + x + (y % 2), y, skin[2]); // the seeds of a raspberry
   // cap
-  const T = o.slide ? F - 13 : top + bob; if (!id) { b.oval(mx, T + 4, W + 0.4, 5, cap, (_x, y) => y < T + 6); b.box(mx - W, T + 5, 3, 2, cap[2]).box(mx + 3, T + 5, 4, 2, cap[1]).box(mx - 3, T + 6, 3, 1, cap[2]); const fl = o.air ? -o.air * 2 : run ? 1 : 0; b.line(mx - 1, T, mx - 4, T - 4 + fl, cap[1], 3).line(mx - 4, T - 4 + fl, mx - 8, T - 5 + fl * 2, cap[0], 2).px(mx - 9, T - 4 + fl * 2, cap[1]); b.line(mx + 1, T + 1, mx + 5, T + 5, cap[0]); }
+  const T = o.slide ? F - 13 : top + bob; if (id === 2) { /* an acorn cup, its stalk and a leaf */ b.oval(mx, T + 3, W + 1, 6, cap, (_x, y) => y < T + 5); for (let y = 0; y < 3; y++) for (let x = -8; x < 9; x += 3) { const px = mx + x + (y % 2 ? 1 : 0), py = T - 1 + y * 2; if (b.at(px, py)) b.px(px, py, cap[2]); } b.line(mx - 1, T - 3, mx - 3, T - 7, "#8a5230", 2).line(mx, T - 4, mx + 5, T - 7, "#74c83c", 2).px(mx + 6, T - 8, "#b8f25a"); }
+  else if (id === 3) { /* petals */ for (const [x, y] of [[-6, 0], [6, 0], [-4, -4], [4, -4], [0, -5]]) b.oval(mx + x, T + y, 3.2, 3.2, cap); b.oval(mx, T, 3, 2.4, tone("#ffd86a")); b.line(mx - 5, T + 3, mx - 9, T + 1, "#4fae4a", 2); }
+  else if (!id) { b.oval(mx, T + 4, W + 0.4, 5, cap, (_x, y) => y < T + 6); b.box(mx - W, T + 5, 3, 2, cap[2]).box(mx + 3, T + 5, 4, 2, cap[1]).box(mx - 3, T + 6, 3, 1, cap[2]); const fl = o.air ? -o.air * 2 : run ? 1 : 0; b.line(mx - 1, T, mx - 4, T - 4 + fl, cap[1], 3).line(mx - 4, T - 4 + fl, mx - 8, T - 5 + fl * 2, cap[0], 2).px(mx - 9, T - 4 + fl * 2, cap[1]); b.line(mx + 1, T + 1, mx + 5, T + 5, cap[0]); }
   else { for (const [x, y] of [[-6, 4], [6, 4], [-3, 2], [3, 2], [0, 4], [-4, -1], [4, -1], [0, -1], [-1, -4], [2, -4]]) b.oval(mx + x, T + y, 2.7, 2.7, cap); b.line(mx, T - 6, mx - 3, T - 9, "#4fae4a", 2).line(mx + 1, T - 6, mx + 4, T - 8, "#a6e05a", 2); }
   if (power === "pebble") { b.oval(mx, T + 2, W + 1.6, 6, ["#e8b070", "#b06a34", "#6e3a2c"], (_x, y) => y < T + 5); b.box(mx - 1, T - 6, 2, 3, "#6e3a2c"); for (let i = -6; i < 7; i += 4) b.px(mx + i, T, "#6e3a2c"); }
   if (power === "chilli") { b.oval(mx, T + 2, W + 1, 6, ["#ff9a5a", "#e8322c", "#94183c"], (_x, y) => y < T + 5); b.line(mx - 2, T - 3, mx - 6, T - 8, "#4fae4a", 2); }
