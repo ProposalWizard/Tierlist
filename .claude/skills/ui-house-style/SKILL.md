@@ -46,6 +46,8 @@ Newest first. Each is something that was actually said.
   A Settings row shows the current look's picture and name; it opens a full-screen list of pictures; a tap applies at once.
 - **"Finger off movement stop movement"**: "Stop when I let go" is a switch, off by default. It never touches jumps or falls.
 - **"Why am i hitting an invisible barrier halfway down"**: you are out only once you are below the picture.
+- **"Settings button cant even be clicked in the game"** (28 Dec): a full-screen swipe area always sits UNDER the buttons, and Carry on is on the first screen of a pause page, also sideways. Check with a real tap (`elementFromPoint`), not by looking.
+- **"One player pausing pauses for both"** (28 Dec): anything that stops one player online stops both.
 - **The best prize is never reachable by the plain move beside it** (the top of the bell needs its own route).
 
 ### 28 Dec 2026 — Mo and Barry: glossy clean 3D, and nothing built out of shapes (Mikey)

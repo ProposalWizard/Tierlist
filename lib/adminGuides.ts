@@ -3554,7 +3554,8 @@ export const ADMIN_GUIDES = {
         ["Pink hand", "Shows when your friend is next to you. Tap to pick them up, tap again to put them down."],
         ["Pink seed button", "Throws hot seeds. Only there while you wear the chilli coat."],
         ["Small puff button", "Wraps you in a dandelion puff. You float to your friend, who pops you by touching you. It costs no life."],
-        ["Pause (top right)", "Stops the game. Online it can't stop your friend, who keeps playing."],
+        ["Pause (top right)", "Stops the game and opens the settings. Online it stops for both of you, and either of you can press Carry on. Then 3, 2, 1 and you both start together."],
+        ["Play on without them", "Online the game waits by itself when your friend loses signal or leaves. This carries on alone; they join in again when they are back."],
         ["Microphone (under Pause)", "Only when you play online. Green = your friend can hear you. Voices change with distance, under water, up high, in rain and near fire."],
       ] },
       { group: "Playing on a computer", items: [
