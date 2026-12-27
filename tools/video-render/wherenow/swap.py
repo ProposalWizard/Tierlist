@@ -40,6 +40,7 @@ else:
             else:print(k,'align refused',t.round(3).tolist())
         except cv2.error:print(k,'no align')
         q=free>0;df0=u.astype(np.float32)-gb(N,1);q&=np.abs(gb(u,2)-gb(N,2)).max(2)<22;N=np.clip(N.astype(np.float32)+(np.median(df0[q],0) if q.sum()>4000 else 0),0,255)          # same overall light
+        if p.get('fade'):n=p['fade'];r=np.ones(h,np.float32);r[-n:]=np.linspace(1,0,n);N=N*r[:,None,None]+u.astype(np.float32)*(1-r)[:,None,None]      # the edit's bottom edge melts into the photo (an arm that runs on below it)
         V=cur.astype(np.float32).copy();V[sl]=N
         head=rd(i,'head');hd=cv2.morphologyEx(head.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)))>0;f=A[i]['face'];yy=np.arange(H)[:,None]
         d=np.zeros((H,W),bool);d[sl]=np.abs(gb(N,2)-gb(u,2)).sum(2)>42                      # what the edit really changed
@@ -90,7 +91,7 @@ else:
                         l0,r0=[cv2.GaussianBlur(z[:,None],(1,kk),0)[:,0] for z in(l0,r0)];fw=np.percentile(r0-l0,80);cx=(l0+r0)/2;hw=np.maximum((r0-l0)/2,1);part=fw<16*u                                       # a sliver of a leg behind somebody stays plain
                         xx=(np.arange(ww)[None]-cx[:,None])/hw[:,None];sh=1.06-.42*np.clip(np.abs(xx+.12),0,1.15)**2.6
                         lo[Y:Y+hh,X:X+ww][m]=(.88 if part else sh)[m] if not part else .88
-                    hp=gg.astype(np.float32)-cv2.GaussianBlur(gg.astype(np.float32),(0,0),3.2*u);hp[np.abs(gs.astype(np.float32)-gg)>22]=0;hp=cv2.GaussianBlur(np.clip(hp,-14,14),(0,0),1.1*u);rs=np.random.RandomState(4);kn=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.55*u);kn/=kn.std()
+                    hp=gg.astype(np.float32)-cv2.GaussianBlur(gg.astype(np.float32),(0,0),3.2*u);hp[np.abs(gs.astype(np.float32)-gg)>22]=0;hp=cv2.GaussianBlur(np.clip(hp,-14,14),(0,0),1.1*u)*(p.get('sockshade',.22)>=.1);rs=np.random.RandomState(4);kn=cv2.GaussianBlur(rs.randn(H,W).astype(np.float32),(0,0),.55*u);kn/=kn.std()
                     v=v if not p.get('sockshade') else cv2.GaussianBlur(np.where(sk,v,0).astype(np.float32),(0,0),7*u)/np.maximum(cv2.GaussianBlur(sk.astype(np.float32),(0,0),7*u),.01);v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((np.clip(v/np.percentile(v,70),.5 if p.get('sockshade',.22)<.3 else .1,1.15)**p.get('sockshade',.22))*lo[sk]*(1+hp[sk]/150+kn[sk]*.011),.45,1.2)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 22*np.clip(l-.62,0,1)),0,255);use|=sk
                 else:
                     v=v[sk];v[v<1]=np.median(v);c=np.array(p['socks'],np.float32);l=np.clip((v/np.percentile(v,75))**.7,.55,1.12)[:,None];V[sk]=np.clip(l*c+(0 if c.max()>60 else 14*l),0,255);use|=sk

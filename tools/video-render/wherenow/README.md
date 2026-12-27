@@ -41,3 +41,6 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - Two men with the same surname, "de Jong", "Di María": give a short name in `clubs.py` SHORT.
 
 **Socks when the old kit's socks are strongly red** (Arsenal 2019): `extra.json` `"sockred":0.12,"sockflat":1` finds them by colour; `"redpoly"` adds shapes (people.jpg pixels) for legs half hidden behind somebody. Pick thumbnail men who stand next to each other, or legs and boots float.
+
+**Dortmund 2013 lessons:** hooped socks need `sockshade:0.02` (plain colour, no old hoops); `fade` (px) melts the edit's bottom edge into an arm that runs on below it; look at every man's mask before joining (a missing shirt mask moves his badge onto his chin and spoils the thumbnail).
+**Video Board limit:** 256 MiB in all. Preview clips: `-crf 36 -preset veryslow -ac 1 -b:a 32k` is 31% smaller and looks the same; the full-quality files are on R2.

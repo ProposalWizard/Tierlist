@@ -5002,5 +5002,17 @@
   "bytes": 490660,
   "sha256": "7124cfcb6fb85768",
   "ok": true
+ },
+ "board/b-now-bvb13.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-bvb13-51e020.mp4",
+  "bytes": 6544622,
+  "sha256": "1c17eeae4c9f5aaf",
+  "ok": true
+ },
+ "thumbnails/board/b-now-bvb13.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-bvb13-fde464.jpg",
+  "bytes": 497723,
+  "sha256": "12ed322b35c0571b",
+  "ok": true
  }
 }
