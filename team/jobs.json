@@ -350,5 +350,13 @@
   "added": "2026-12-26T19:54:00Z",
   "title": "Progress 26 Dec: Mo and Barry rounds 5 to 7, Pro Career",
   "prompt": "Daily progress update, 25 Dec 19:54 to 26 Dec 19:54 (UK).\n\nLeo (PRs #856, #857, #859 and #862):\n- Moss & Bramble is now called Mo and Barry, with weightier running, jumping and bumping.\n- Round 5: a new look, hills, water, six creatures, two bosses, four places and voice chat, with quick quality steps for slow phones.\n- Round 6: two story worlds, a map you walk, coats, a boss bar and voice chat that mends itself.\n- Round 7: a drawn look, a second voice route and a climbing pairs game.\n\nMikey (PRs #858, #860, #861 and #863):\n- Pro Career at /pro-career (team only): a whole match played as one man. Your player grows, there is an endless league with a rival, clubs make offers (bigger ones too), and a leaderboard against your mates (its table is in the database).\n- Fixes: more time on the ball before a tackle, a clearer kick-off hint, no dead buttons at full time, and running straight at goal no longer beats everyone.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- 0.166 Leo, renamed: Mo and Barry, an online two-player platformer (in Admin, Patch notes)."
+ },
+ {
+  "id": "progress-2026-12-27",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-27T19:54:00Z",
+  "title": "Progress 27 Dec: Mo and Barry sculpted art, phone controls, saved worlds",
+  "prompt": "Daily progress update, 26 Dec 19:54 to 27 Dec 19:54 (UK).\nAll of today's work is on Mo and Barry (team and testers only, at /mb).\n\nMikey (PRs #864, #865, #866 and #869, from a Mo and Barry chat):\n- A walkable map with real landmarks, choose your character, keys on screen, and level 2 fixed.\n- Places load without the game freezing, a wider view, and the item game rebuilt as a gate you climb with a bag of stored items.\n- Sculpted art for the heroes, enemies, bosses, items and all four indoor places, with new ground, lava and honey; it runs as smoothly as the old look and stays on the phone after the first visit.\n- No buttons on a phone: slide on the left, swipe on the right (the old buttons are in Settings).\n- Saved worlds with characters, and a pot that gives two players two real items, the same on both screens.\n\nLeo (PRs #867 and #868):\n- Seven looks, a stop-dead switch, kinder wall jumps, crawling, sliding items, new level pieces and high bells.\n- Pause works on phones, one pause stops both players, and the wide view comes back by itself.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest for this game is 0.166 Leo: Mo and Barry, an online two-player platformer (in Admin, Patch notes)."
  }
 ]
