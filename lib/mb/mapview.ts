@@ -40,7 +40,7 @@ export class MapView {
   prep(w: number) { if (w === this.world) return; this.world = w; this.lay = null; this.sent = false; this.job = this.build(w); }
   private job: Generator<void, void> | null = null; private sent = false;
   /** Do up to `ms` of what is left. True once the world can be drawn. */
-  work(ms: number): boolean { const t0 = performance.now(); while (this.job) { if (this.job.next().done) this.job = null; if (performance.now() - t0 > ms) return false; } if (!this.sent) { this.sent = true; this.view.fetch(this.scene, this.cam); } if (!this.view.ready()) return false; if (!this.done) { this.done = true; this.sun.shadow.needsUpdate = true; } return true; }
+  work(ms: number): boolean { if (this.done && !this.job) return true; const t0 = performance.now(); while (this.job) { if (this.job.next().done) this.job = null; if (performance.now() - t0 > ms) return false; } if (!this.sent) { this.sent = true; this.view.fetch(this.scene, this.cam); } if (!this.view.ready()) return false; if (!this.done) { this.done = true; this.sun.shadow.needsUpdate = true; } return true; }
   /** The picture lost one of its layers (view.settle): get the surfaces ready again. */
   again() { this.sent = this.done = false; }
   private done = false;
@@ -68,6 +68,11 @@ export class MapView {
   stopOf(i: number) { return stopAt(this.world, this.p[i].x, this.p[i].z); }
   /** Where the friend says they are. */
   friend(i: number, x: number, z: number, w: number, r: number) { if (w !== this.world) return; const q = this.p[i], k = keepOn(this.trip!, x, z, this.open); if (!this.met || Math.hypot(k.x - q.x, k.z - q.z) > 9) { q.x = k.x; q.z = k.z; this.met = true; } this.far = { x: k.x, z: k.z, w: i, at: this.t }; if (this.ready[i] !== r) { this.ready[i] = r; this.onReady(); } }
+  /** The level they will most likely go into now: the one tapped or stood at, else the first open one not done yet. -1 = none. */
+  next(): number {
+    const T = this.trip, N = MAPS[this.world]?.nodes; if (!T || !N) return -1; const i = this.mine[0], q = this.p[i], way = this.way[i], e = way[way.length - 1], at = stopAt(this.world, e?.x ?? q.x, e?.z ?? q.z), lvOf = (k: number) => (k >= 0 && this.open.stops[k] ? N[k].lv ?? -1 : -1);
+    if (lvOf(at) >= 0 && (e || this.ready[i] === at || !this.lit(at))) return lvOf(at); let best = -1, d = 1e9; N.forEach((n, k) => { if (lvOf(k) < 0) return; const l = Math.hypot(n.x - q.x, n.z - q.z) + (this.lit(k) ? 60 : 0); if (l < d) { d = l; best = lvOf(k); } }); return best;
+  }
   setReady(i: number, at: number) { if (this.ready[i] === at) return; this.ready[i] = at; this.onReady(); }
   /** Walk to a stop that was tapped. */
   send(i: number, to: number) { const l = wayTo(this.trip!, this.p[i], to).map((q) => ({ ...q })), e = l[l.length - 1]; if (e && this.players > 1) e.x += i ? 0.85 : -0.85; /* side by side, not inside each other */ this.way[i] = l; return l.length > 0; }
