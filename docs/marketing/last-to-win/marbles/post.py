@@ -48,10 +48,10 @@ def picture(f):
     if a>0: put(i,cached('hd',header),0,250,a)
     if v>HE+.15 and v<C.VEND+.6:
         aa=min(1,(v-HE-.15)/.3)*min(1,(C.VEND+.6-v)/.2)
-        for k in range(5): p=cached(('pl',k),lambda k=k:Q.txt(str(k+1),AN(38),(255,255,255,255),stroke=5));put(i,p,44-p[1].shape[1]/2+36,276+k*66,aa)
+        for k in range(5): p=cached(('pl',k),lambda k=k:Q.txt(str(k+1),AN(38),(255,255,255,255),stroke=5));put(i,p,66-p[1].shape[1]/2,270+k*66,aa)
         for q in sorted(range(20),key=lambda q:-POS[f][q]):
             y=POS[f][q]
-            if y<4.6: put(i,cached(('row',q,y<.5),lambda:row(q,y<.5)),40,272+y*66,aa*min(1,max(0,(4.6-y)/.4)))
+            if y<4.6: put(i,cached(('row',q,y<.5),lambda:row(q,y<.5)),92,272+y*66,aa*min(1,max(0,(4.6-y)/.4)))
         s=float(C.lerp(C.G,C.rt(v)).max());md=min(38,1+int(37.99*max(0,s-6)/(K.LEN-11)));p=cached(('md',md),lambda:Q.txt(f'MATCHDAY {md}',AN(44),(255,206,58,255) if md>=36 else (255,255,255,255),(13,16,34,228),pad=(22,4),rad=14));put(i,p,X-p[1].shape[1]-40,268,aa)
     lg=cached('lg',Q.logo);put(i,lg,540-lg[1].shape[1]/2,1560)
     w=v-C.VEND
@@ -104,9 +104,10 @@ if __name__=='__main__':
     if 'sound' in sys.argv: sound();sys.exit()
     if 'still' in sys.argv:
         T=[int(float(x)*30) for x in sys.argv[sys.argv.index('still')+1:]];I=[cv2.resize(picture(f),(324,576),interpolation=cv2.INTER_AREA) for f in T if os.path.exists(f'{WK}/frames/{f:05d}.jpg')];c=8;I+=[I[0]*0]*(-len(I)%c);cv2.imwrite(Q.REPO+'/.recordings/runnerkao/f/p1.png',np.vstack([np.hstack(I[r:r+c]) for r in range(0,len(I),c)]));sys.exit()
-    sound();out=WK+'/marbles.mp4';p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r','30','-i','-','-f','f32le','-ar','48000','-ac','2','-i',WK+'/mix.f32','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
+    UP=int(sys.argv[sys.argv.index('upto')+1]) if 'upto' in sys.argv else NF
+    sound();out=WK+('/preview.mp4' if UP<NF else '/marbles.mp4');p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r','30','-i','-','-f','f32le','-ar','48000','-ac','2','-i',WK+'/mix.f32','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',out],stdin=subprocess.PIPE)
     from concurrent.futures import ThreadPoolExecutor as TP
     with TP(4) as ex:
-        for a in range(0,NF,24):
-            for im in ex.map(picture,range(a,min(NF,a+24))): p.stdin.write(im.tobytes())
+        for a in range(0,UP,24):
+            for im in ex.map(picture,range(a,min(UP,a+24))): p.stdin.write(im.tobytes())
     p.stdin.close();p.wait();print('DONE',out,round(NF/30,1),'s')
