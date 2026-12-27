@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Level, Foe, Jet, Lift, Swing } from "./make";
+import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Swing } from "./make";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit, only when tall): a power. Each hit takes you down one stage.
@@ -19,7 +19,7 @@ export type Power = "" | "kite" | "sling" | "hopper" | "pebble" | "chilli" | "wi
 export const POWERS: Power[] = ["kite", "sling", "hopper", "pebble", "chilli", "wing"];
 export type Item = "kite" | "sling" | "hopper" | "pebble" | "heart" | "clover" | "chilli" | "wing";
 export const POT: Record<string, Item> = { K: "kite", L: "sling", H: "heart", J: "hopper", P: "pebble", C: "clover", B: "heart", F: "chilli", W: "wing" };
-export interface Input { x: number; jump: boolean; run: boolean; down: boolean; /** pick the friend up, put them down again, or throw a seed */ act?: boolean; /** spin: a spinning jump, a lift in the air, and the way to throw a friend */ spin?: boolean; /** wrap yourself in a dandelion puff */ puff?: boolean }
+export interface Input { x: number; jump: boolean; run: boolean; down: boolean; /** pick the friend up, put them down again, or throw a seed */ act?: boolean; /** this act is only for throwing a leaf or a seed: it never picks the friend up */ fire?: boolean; /** spin: a spinning jump, a lift in the air, and the way to throw a friend */ spin?: boolean; /** wrap yourself in a dandelion puff */ puff?: boolean }
 /** How tall somebody is now. */
 export const TALL2 = 1.62; export const tallOf = (p: { hearts: number; duck: boolean }) => (p.hearts > 1 ? (p.duck ? 0.86 : TALL2) : p.duck ? 0.62 : TALL);
 export const REST: Input = { x: 0, jump: false, run: false, down: false };
@@ -143,6 +143,8 @@ export class World {
   /** What the air is like here, for the sound of a voice. */
   air(x: number, y: number): Air { if (this.wet(x, y + 0.5)) return "water"; for (const m of this.lv.moods ?? []) if (x > m.x && x < m.x + m.w && y > m.y && y < m.y + m.h) return m.kind; return this.lv.air ?? "open"; }
   wet(x: number, y: number) { return this.lv.waters.some((v) => x > v.x && x < v.x + v.w && y > v.y && y < v.y + v.h); }
+  /** What somebody can do at this moment, for the swipes (thumbs.ts). */
+  can(p: Player): Now { const pal = this.p.find((q) => q !== p && !down(q)); return { ground: p.ground, slide: p.slide, carry: p.carry, near: !!pal && !p.up && !p.carry && !pal.up && !pal.carry && p.ground && pal.ground && p.cool <= 0 && Math.abs(pal.x - p.x) < GRAB && Math.abs(pal.y - p.y) < 0.6, swim: p.swim, float: p.drift || p.up, power: p.power === "sling" || p.power === "chilli" }; }
   solid(tx: number, ty: number) { return SOLID.has(this.tile(tx, ty)); }
   private say(e: Fx["e"], x: number, y: number, id?: number, v?: number) { this.fx.push({ e, x, y, id, v }); }
 
@@ -249,9 +251,9 @@ export class World {
     if (p.up) { // carried: jump to wriggle free
       p.upT += dt; if (!other || down(other) || (!other.carry && p.upT > 0.6)) { p.up = false; p.vy = 4; } else { p.x = other.x; p.y = other.y + tallOf(other) + 0.02; p.vx = other.vx; p.vy = 0; p.face = other.face; p.ground = false; if (press && p.upT > 0.35) { p.up = false; p.vy = 13; p.buf = 0; if (!this.free(p.x, p.y)) p.y = other.y; this.say("jump", p.x, p.y, p.id); } this.touch(p); return; }
     }
-    if (p.carry) { p.upT += dt; if (!other || down(other) || (!other.up && p.upT > 0.6)) p.carry = false; else if (spin) { this.letGo(p, true); p.twirl = 0.45; } else if (act) { this.letGo(p, false); return; } }
+    let flung = false; if (p.carry) { p.upT += dt; if (!other || down(other) || (!other.up && p.upT > 0.6)) p.carry = false; else if (spin) { this.letGo(p, true); p.twirl = 0.45; flung = true; /* throwing is not also a spinning jump */ } else if (act) { this.letGo(p, false); return; } }
     const near = !!pal && !pal.up && !pal.carry && Math.abs(pal.x - p.x) < GRAB && Math.abs(pal.y - p.y) < 0.6;
-    let used = false; if (act && near && p.ground && pal!.ground && !p.carry && p.cool <= 0) { p.carry = true; p.upT = 0; used = true; this.tell(p.id, "grab"); }
+    let used = false; if (act && !k.fire && near && p.ground && pal!.ground && !p.carry && p.cool <= 0) { p.carry = true; p.upT = 0; used = true; this.tell(p.id, "grab"); }
     // Bodies are solid: walk into each other and you both get pushed.
     if (pal && !p.carry && !pal.up && pal.inv <= 0 && p.inv <= 0) { const dx = p.x - pal.x, ov = 0.64 - Math.abs(dx); if (ov > 0 && Math.abs(p.y - pal.y) < 0.8) { const sd = Math.sign(dx) || (p.id ? 1 : -1); p.x += sd * ov * 9 * dt; const hit = (pal.vx - p.vx) * sd; if (hit > 4 && p.lock <= 0) { p.vx += sd * hit * 0.9; p.lock = 0.13; if (hit > 9 && p.ground) { p.vy = 5.5; p.ground = false; p.lift = -1; } this.say("bump", p.x - sd * 0.3, p.y + 0.5, p.id); } } }
     // Ducking: small, and you slide.
@@ -277,7 +279,7 @@ export class World {
       else if (press && p.twirl <= 0 && p.vy < 9 && p.power !== "kite") { p.twirl = 0.42; p.vy = Math.max(p.vy, p.vy < -4 ? -1 : 2.5); this.say("twirl", p.x, p.y + 0.5, p.id); }
     }
     // Spin: a spinning jump from the ground, one more lift in the air, and with wings, straight up.
-    if (spin && !p.carry && p.slam === 0 && !p.duck) {
+    if (spin && !flung && !p.carry && p.slam === 0 && !p.duck) {
       if (p.swim) { if (p.twirl <= 0) { p.twirl = 0.4; p.vy = Math.max(p.vy, 5); this.say("stroke", p.x, p.y + 0.4, p.id, 6); this.lv.foes.forEach((f, i) => { const q = foeAt(f, this.t); if (f.kind === "fin" && !this.deadAt.has(i) && Math.hypot(q.x - p.x, q.y - p.y) < 1.6) this.mark("f" + i); }); } }
       else if (p.power === "wing" && !p.flown) { p.flown = true; p.whirl = true; p.vy = 24; p.twirl = 0.9; p.ground = false; p.lift = -1; p.coyote = 0; p.landT = this.t; this.say("fly", p.x, p.y + 0.5, p.id); }
       else if (p.ground) { p.vy = 15.5; p.twirl = 0.6; p.whirl = true; p.ground = false; p.lift = -1; p.coyote = 0; this.say("twirl", p.x, p.y + 0.5, p.id); }

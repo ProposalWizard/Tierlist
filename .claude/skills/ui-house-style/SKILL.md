@@ -74,6 +74,18 @@ Newest first. Each is something that was actually said.
 - **A bonus game is "a proper part of the game", not "a drawing stuck on there".** A full 3D room you run, jump and climb in. **No turns**: anyone can go at any time.
 - The map may be more of an adventure and a little less sunny (he likes the change; a mild note, not a redo).
 
+### 27 Dec 2026 — Mo and Barry on a phone: no buttons at all (Mikey)
+- **"No controls ui or anything. No buttons!" / "I don't want it to be a mobile game", a console game "but you can play it on the phone."**
+  Left thumb: a "very light faint small transparent" stick where the finger lands (68 px, lines at 30%), "with an option for
+  it to be completely invisible too". It gives an amount, not on or off: still up to 5 points, full run at 34 and anywhere past it.
+  Right thumb: swipe up jump, down slam / duck, sideways spin, tap throws, hold carries, letting go lets go.
+- **"Everything should very easily and clearly do what they're supposed to without accidentally doing anything else."** One
+  gesture, one action; a slow drift is nothing; the way back from a swipe is nothing. Prove it with a test of thousands of
+  wobbly thumbs (0 of 20,000 made-up ones read wrong) before showing it.
+- **Hold is now a real hold here** (replaces "Hold is a tap", 26 Dec, for the swipes; the old buttons keep the tap).
+- The old controls stay as a switch in Settings ("keep the old settings").
+- (inferred) Each move is taught once, by a moving finger and a few words, the first time it is useful, then never again.
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
