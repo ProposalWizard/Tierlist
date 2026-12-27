@@ -103,6 +103,26 @@ def sculpt(name, f, lo, hi, col, tris=1500, n=96, ao=1.0, reach=0.1, around=None
     c = np.asarray(col(v, nr) if callable(col) else rgb(col) * np.ones((len(v), 1))); s = np.clip(s * 0.9 * ao, 0, 0.85)[:, None]; c = c * (1 - s) + c * rgb(tint) * 2.2 * s * 0.55; add(name, v, nr, c, t); return v, nr, c, t
 def add(name, v, n, c, t):
     p = PARTS.setdefault(name, dict(v=[], n=[], c=[], t=[], k=0)); p["v"].append(v); p["n"].append(n); p["c"].append(np.clip(c, 0, 1)); p["t"].append(np.asarray(t) + p["k"]); p["k"] += len(v)
+def slab(name, mid, half, col, b=0.03):
+    """A box with its edges taken off: 44 triangles, for things there are hundreds of."""
+    m, h = np.array(mid, F), np.array(half, F); V, N, T = [], [], []
+    def face(pts, n):
+        pts = np.array(pts, F); n = np.array(n, F); n = n / np.linalg.norm(n); k = len(V); V.extend(pts); N.extend([n] * len(pts))
+        for i in range(1, len(pts) - 1): T.append((k, k + i, k + i + 1) if np.dot(np.cross(pts[i] - pts[0], pts[i + 1] - pts[0]), n) > 0 else (k, k + i + 1, k + i))
+    for a in range(3):
+        u, w = (a + 1) % 3, (a + 2) % 3
+        for s in (1, -1):
+            q = []
+            for i, j in ((1, 1), (-1, 1), (-1, -1), (1, -1)): p = np.zeros(3, F); p[a] = s * h[a]; p[u] = i * (h[u] - b); p[w] = j * (h[w] - b); q.append(p)
+            n = np.zeros(3); n[a] = s; face(q, n)
+            for r in (1, -1):
+                q = []
+                for e, f in ((1, 0), (-1, 0), (-1, 1), (1, 1)): p = np.zeros(3, F); p[w] = e * (h[w] - b); p[a] = s * (h[a] - (b if f else 0)); p[u] = r * (h[u] - (0 if f else b)); q.append(p)
+                n = np.zeros(3); n[a] = s; n[u] = r; face(q, n)
+    for i in (1, -1):
+        for j in (1, -1):
+            for k in (1, -1): g = np.array((i, j, k), F); face([g * (h - b * (1 - e)) for e in np.eye(3, dtype=F)], g)
+    v, n = np.array(V, F) + m, np.array(N, F); add(name, v, n, np.asarray(col(v, n) if callable(col) else rgb(col) * np.ones((len(v), 1))), T)
 def grid(name, P, c, wrap=False, two=False):
     """A sheet of points (nv, nu, 3): leaves, eyes, cloth."""
     nv, nu = P.shape[:2]; q = kit.quads(nu, nv, wrap); t = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); v = P.reshape(-1, 3).astype(F); fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); n = np.zeros_like(v); [np.add.at(n, t[:, i], fn) for i in range(3)]; n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; add(name, v, n, np.broadcast_to(np.asarray(c, float).reshape(-1, 3) if np.ndim(c) > 1 else c, v.shape), t)

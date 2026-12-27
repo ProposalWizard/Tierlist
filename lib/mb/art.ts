@@ -43,7 +43,7 @@ export function stock(low: boolean) {
 const got = new Map<string, THREE.Texture>(); let waiting = 0, since = 0;
 export function pic(theme: string, f: string, wrap = false) {
   const k = file(theme, f); let t = got.get(k);
-  if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.TextureLoader().load(k, end, undefined, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
+  if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.TextureLoader().load(k, end, undefined, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = f === "lawn" || f === "soil" ? 4 : 1; /* only what lies flat needs more */ if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
   return t;
 }
 /** All here, or not worth waiting for any longer. */
@@ -82,7 +82,7 @@ export function planted(world: THREE.Group, theme: string, at: { x: number; y: n
 }
 export function backdrop(world: THREE.Group, theme: string, lv: Level, low: boolean, dim: number) {
   const W = lv.w + 260, color = new THREE.Color(dim, dim, dim);
-  place(theme)!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; s.hang(world, { map, color, ...cut }, -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = -9; world.add(m); } });
+  place(theme)!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; const solid = !i && !!c.over; /* a solid wall is painted last of the solid things: what the ground hides costs nothing */ s.hang(world, solid ? { map, color } : { map, color, ...cut }, solid ? 1 : -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = 1; world.add(m); } });
 }
 export const cloudPics = (theme: string, dim: number) => Array.from({ length: place(theme)!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * 0.8, dim * 0.84, dim * 0.9), ...cut }));
 
