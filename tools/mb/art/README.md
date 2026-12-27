@@ -16,6 +16,7 @@ Sculpted in code as one skin (no joined-up shapes), with its colours, shade and 
 
 - `body.py`: the tools (soft joins, hair, faces, cloth, packing).
 - `heroes.py`, `foes.py`, `bosses.py`: Mo and Barry, the enemies, the bosses.
+- `heroes2.py`: Pip (acorn) and Dilly (daffodil), about 13 seconds. They wear the same coats as Mo and Barry. Their small faces: `tools/mb/icons.mjs`.
 - `things.py`: items, water drops, lamps, the bell, springs, lifts, swings, everything you touch.
 - `crops.py`: the trees and plants of the map.
 

@@ -105,6 +105,12 @@ Newest first. Each is something that was actually said.
 - The old controls stay as a switch in Settings ("keep the old settings").
 - (inferred) Each move is taught once, by a moving finger and a few words, the first time it is useful, then never again.
 
+### 27 Dec 2026 — Mo and Barry: up to four players (Mikey)
+- **"Make it have up to 4 players … able to be played well."** Four people means four characters you can tell apart at a
+  glance by shape and colour (Mo blue, Barry purple, Pip brown acorn, Dilly yellow flower), never one body recoloured.
+- (inferred) Everything that counted "you and your friend" must hold four at 390x844 and 844x390 without scrolling:
+  the lobby is 2x2 upright and one row of four sideways; lives are four short lines upright, 2x2 sideways.
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the

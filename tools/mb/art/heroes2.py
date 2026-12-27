@@ -35,9 +35,9 @@ def dilly():
         return mix(c, "#ffa83a", 0.6 * smooth(0.055, 0.025, np.linalg.norm(p - A(0.366, 0.15, 0), axis=1)))
     sculpt("di.body", body, (-0.42, -0.45, -0.42), (0.46, 0.62, 0.42), col, 6000, 110, 0.9)
     def petal(a, L, W, out, lo, hi, k):
-        u, v = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(0, 1, 17)); w = W * np.sin(PI * np.clip(0.12 + v * 0.86, 0, 0.985)) ** 0.75; r = 0.04 + out * v ** 1.5 + 0.05 * np.sin(PI * v); y = -0.04 + v * L - 0.07 * v ** 4; x = r - 0.09 * u * u * w / W; z = u * w + 0.008 * np.sin(v * 14 + k); ca, sa = math.cos(a), math.sin(a); c = mix(lo, hi, np.clip(0.1 + 0.85 * v + 0.12 * np.sin(u * 9) * v, 0, 1)); grid("di.berry", np.stack([x * ca - z * sa, y, x * sa + z * ca], -1), c)
-    for i in range(6): petal(i * PI / 3 + 0.26, 0.36, 0.145, 0.22, "#ff9a3a", "#ff4f6e", i)
-    for i in range(5): petal(i * 2 * PI / 5, 0.29, 0.105, 0.08, "#ffc24a", "#ff7f8a", i + 6)
+        u, v = np.meshgrid(np.linspace(1, -1, 11), np.linspace(0, 1, 17)); w = W * np.sin(PI * np.clip(0.12 + v * 0.86, 0, 0.985)) ** 0.75; r = 0.04 + out * v ** 1.5 + 0.05 * np.sin(PI * v); y = -0.04 + v * L - 0.07 * v ** 4; x = r - 0.09 * u * u * w / W; z = u * w + 0.008 * np.sin(v * 14 + k); ca, sa = math.cos(a), math.sin(a); c = mix(lo, hi, np.clip(0.1 + 0.85 * v + 0.12 * np.sin(u * 9) * v, 0, 1)); grid("di.berry", np.stack([x * ca - z * sa, y, x * sa + z * ca], -1), c)
+    for i in range(6): petal(i * PI / 3 + 0.26, 0.44, 0.2, 0.34, "#ff8a5a", "#ff5a86", i)
+    for i in range(5): petal(i * 2 * PI / 5, 0.36, 0.14, 0.15, "#ffc86a", "#ff8fb0", i + 6)
     sculpt("di.berry", join(*[egg((math.cos(i * 2.4) * 0.05 * (i % 3) / 2, 0.1 + 0.02 * (i % 2), math.sin(i * 2.4) * 0.05 * (i % 3) / 2), 0.042) for i in range(7)], k=0.012), (-0.15, 0.0, -0.15), (0.15, 0.22, 0.15), "#fff2a0", 300, 60, 0.4)
     sculpt("di.leaf", blade((0, -0.02, 0), (0, 1, 0), 0.36, 0.085, 0.022, (1, 0, 0), 0.6, 0.3), (-0.25, -0.06, -0.2), (0.12, 0.4, 0.2), lambda p, n: mix("#2f9a3a", "#b8f25a", smooth(0, 0.36, p[:, 1])), 900, 90, 0.5)
     scarf("di", -0.125, 0.34, 0.052, "#1450c8", "#5ab4ff", (-0.12, -0.115, 0.355)); tails("di", "#1450c8", "#5ab4ff")

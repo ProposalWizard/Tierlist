@@ -1,6 +1,6 @@
 /** Saved worlds: an old save opens whole, two devices never undo each other, the account can be away, and a friend's character is kept in your world. */
 import assert from "node:assert/strict";
-import { Cloud } from "../../lib/mb/cloud"; import { Duo } from "../../lib/mb/duo"; import { finish, newTrip } from "../../lib/mb/map"; import type { Wire } from "../../lib/gaffers/net/room";
+import { Cloud } from "../../lib/mb/cloud"; import { Duo, VERSION } from "../../lib/mb/duo"; import { finish, newTrip } from "../../lib/mb/map"; import type { Wire } from "../../lib/gaffers/net/room";
 import { claim, dropWorld, freeTitle, fresh, joinCast, merge, newChar, putWorld, share, start, tidy, type Save } from "../../lib/mb/save";
 const T1 = { ...finish(finish(newTrip(), 16, 5), 17, 1), at: 3, n: 8, seen: 1 }, T2 = { ...finish(finish(newTrip(), 16, 2), 18, 7), at: 5, n: 12, seen: 1 };
 // A save from before there were characters.
@@ -23,5 +23,5 @@ table = false; const early = new Device(s0); await early.c.pull(); assert.equal(
   a.play(16); run(3000); assert.equal(b.w!.p[1].conts, 8); assert.equal(b.w!.p[1].power, "wing");
   // His phone starts again with nothing on it, in the middle of the level: he chooses first, and only then goes in, as himself.
   tins.splice(1, 1); seen = []; b = mk("b1"); b.cast = () => seen; b.onCast = (l) => { seen = joinCast(seen, l); }; let early = 0; b.onLevel = (w) => { if (w && !b.char) early++; }; run(4000); assert.equal(b.w, null, "waits for the choice"); assert.ok(b.told); const again = seen.find((x) => x.id === "leo1")!; assert.equal(again.t.conts, 8); b.setChar(again); run(3000); assert.equal(early, 0); assert.equal(b.w!.p[1].conts, 8); assert.equal(b.w!.p[1].power, "wing"); }
-{ const { formNo } = await import("../../lib/mb/mapview"), { POWERS } = await import("../../lib/mb/sim"); const l: Wire = { onMessage: () => {}, onState: () => {}, send: () => {}, wake() {}, close() {} }, d = new Duo("BCDFG", "a1", l, "a", 0, () => 0); let o = -1; d.onRoam = (_x, _z, _w, _r, f) => { o = f; }; l.onMessage({ k: "hi", f: "b1", to: "a1", v: 0, name: "b" }); for (const p of POWERS) { l.onMessage({ k: "mp", f: "b1", to: "a1", x: 1, z: 1, w: 0, r: -1, o: formNo(2, p) }); assert.equal(o, formNo(2, p), `${p} is seen as ${p} on the friend's map`); } }
+{ const { formNo } = await import("../../lib/mb/mapview"), { POWERS } = await import("../../lib/mb/sim"); const l: Wire = { onMessage: () => {}, onState: () => {}, send: () => {}, wake() {}, close() {} }, d = new Duo("BCDFG", "a1", l, "a", 0, () => 0); let o = -1; d.onRoam = (_x, _z, _w, _r, f) => { o = f; }; l.onMessage({ k: "hi", f: "b1", to: "a1", v: VERSION, hr: ["a1"], se: [1, ["a1", "b1"]], name: "b" }); for (const p of POWERS) { l.onMessage({ k: "mp", f: "b1", to: "a1", x: 1, z: 1, w: 0, r: -1, o: formNo(2, p) }); assert.equal(o, formNo(2, p), `${p} is seen as ${p} on the friend's map`); } }
 console.log("mb saves: ok"); process.exit(0);
