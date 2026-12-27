@@ -3527,9 +3527,10 @@ export const ADMIN_GUIDES = {
         ["Two of you", "Each of you walks where you like. On one computer Mo has W A S D and Barry has the arrows."],
         ["Go in", "Step into the ring at a place and its name comes up. Tap Go in, or press Space."],
         ["I'm ready / Ready?", "With two of you, both stand at the same place and both say ready: Space online, or E for Mo and Enter for Barry on one computer. Then you go in together. Walk away to take it back."],
-        ["Pick a pot", "The gift hut. Climb the trellis and knock one disc each for an item or a life. Once, until you finish the world."],
-        ["Play (Pairs game)", "You both climb about on a trellis. Drag anywhere (or use the arrow keys) to climb. On your turn, the hand (or Space) knocks a disc so it spins round. Find pairs to win them. Two magpies ends the game."],
-        ["Stop and keep / Take them", "Leaves the pairs game with everything you have won."],
+        ["Play (Pilfer's Gate)", "The item game, in both huts. Jump at the gate, hold on to the mesh and smack the 18 panels. Find two the same and you win that item. Two of the 18 are Pilfer and two are the big beetle: find the same one twice and you lose everything. With a friend there are no turns, and you both get whatever is won. Each hut works once, until you finish the world."],
+        ["Keys at the gate", "Space jumps, E holds on or lets go, R smacks. Two on one computer: Mo has W A S D, E and R, Barry has the arrows, full stop and comma. On a phone: drag on the left to move, the up arrow jumps, the hand holds on or lets go, the burst smacks."],
+        ["The door", "Stand by it and press hold on to leave with what you have won."],
+        ["Your bag (bottom left)", "What you won. One tap, or its number key, puts it on there and then, and you go into the next place wearing it. On one computer Mo has 1 to 4 and Barry has 7 to 0."],
       ] },
       { group: "Playing on a phone", items: [
         ["The two arrows", "Slide your thumb: near the middle walks, further out runs."],

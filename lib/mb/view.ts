@@ -61,14 +61,21 @@ export class View {
    * Whoever waits covers the screen (engine.ts `getting`) or does it behind the title.
    */
   private due: { scene: THREE.Scene; cam: THREE.PerspectiveCamera; t0: number; sent: boolean; left: THREE.Object3D[] | null } | null = null;
+  /** The graphics chip does what it is told later. Without asking it, a pile of work builds up and the picture stops until it is through. */
+  private sent: WebGLSync | null = null; private busy() { const g = this.r.getContext() as WebGL2RenderingContext, s = this.sent; if (!s) return false; const k = g.clientWaitSync(s, 0, 0); if (k === g.TIMEOUT_EXPIRED && this.due && performance.now() - this.due.t0 < 20000) return true; g.deleteSync(s); this.sent = null; return false; }
+  private ask() { const g = this.r.getContext() as WebGL2RenderingContext; if (this.sent) g.deleteSync(this.sent); this.sent = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); }
   fetch(scene: THREE.Scene, cam: THREE.PerspectiveCamera) { this.due = { scene, cam, t0: performance.now(), sent: false, left: null }; }
   ready(): boolean {
     const d = this.due; if (!d) return true; const to = this.glass?.main ?? null;
     if (!d.sent) { d.sent = true; this.r.setRenderTarget(to); this.r.compile(d.scene, d.cam); this.r.setRenderTarget(null); this.hold(); return false; }
     if (!d.left) { if (performance.now() - d.t0 < 20000 && (this.r.info.programs as unknown as { isReady(): boolean }[]).some((p) => !p.isReady())) return false; const t0 = performance.now(); for (const p of this.r.info.programs as unknown as { met?: boolean; getUniforms(): unknown }[]) if (!p.met) { p.met = true; p.getUniforms(); if (performance.now() - t0 > 10) return false; } /* a browser that cannot do it on its own does them here, one or two a frame */ d.left = []; d.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) d.left!.push(o); }); return false; }
-    const part = new Set(d.left.splice(0, 28)), back: (() => void)[] = [], lit = new Set<THREE.Object3D>(); d.scene.traverseVisible((o) => { lit.add(o); });
+    if (this.busy()) return false; if (!d.left.length) { this.due = null; this.slow = 0; this.calm = 1.5; return true; }
+    const part = new Set(d.left.splice(0, 20)), back: (() => void)[] = [], lit = new Set<THREE.Object3D>(); d.scene.traverseVisible((o) => { lit.add(o); });
     d.scene.traverse((o) => { const v = o.visible; if ((o as THREE.Light).isLight) { o.visible = lit.has(o); back.push(() => { o.visible = v; }); return; } const f = o.frustumCulled, k = o.layers.mask, m = o as THREE.InstancedMesh, n = m.isInstancedMesh ? m.count : 0; o.visible = true; o.frustumCulled = false; if (!part.has(o)) o.layers.mask = 0; else if (m.isInstancedMesh && !n) m.count = 1; back.push(() => { o.visible = v; o.frustumCulled = f; o.layers.mask = k; if (m.isInstancedMesh) m.count = n; }); }); // a lamp that is off stays off: the number of lamps is part of what gets prepared
-    this.r.setRenderTarget(to); this.r.render(d.scene, d.cam); this.r.setRenderTarget(null); for (const f of back) f(); this.hold(); if (d.left.length) return false; this.due = null; this.slow = 0; this.calm = 1.5; return true;
+    // Only a few dots of it: getting ready is what counts, nobody sees this one.
+    if (to) { to.scissorTest = true; to.scissor.set(0, 0, 16, 16); } else { this.r.setScissorTest(true); this.r.setScissor(0, 0, 16, 16); }
+    this.r.setRenderTarget(to); this.r.render(d.scene, d.cam); if (to) { to.scissorTest = false; to.scissor.set(0, 0, to.width, to.height); } else this.r.setScissorTest(false);
+    this.r.setRenderTarget(null); for (const f of back) f(); this.hold(); this.ask(); return false;
   }
   /** Surfaces stay ready for the whole visit: going back to a place is then quick. */
   private hold() { for (const p of this.r.info.programs as unknown as { usedTimes: number; kept?: boolean }[]) if (!p.kept) { p.kept = true; p.usedTimes++; } }
