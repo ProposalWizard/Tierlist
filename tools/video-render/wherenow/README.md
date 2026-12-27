@@ -27,3 +27,6 @@ Benchmark: Chelsea 2021 (13.9 s). Camera, sound, badges and title rules are abov
 2. **Each edit touches one player only.** When player A changes, nothing on anyone else may move: Mount's shirt and shorts shifted when Rudiger changed, Jorginho's boot and leg when Havertz changed. Clip every change to that man's own mask, minus everyone standing in front of him.
 3. **Check it before sending:** for each player, difference picture before/after his change; every changed pixel must be inside his own outline. Look hardest at legs and boots, where men overlap.
 Before building: read any pennant or shirt number to confirm which match the photo is from, and check the eleven against the match report.
+
+## Man United 2017 (27 Dec 2026)
+`teams/mu17.json` = every setting used. New team folders need `full/`, `ref/` and `mask/` made first (missing ones fail silently). UEFA "Snap shot" photos carry number circles: `helpers/circles.py` paints them out with klein, and only the circle areas are pasted back.

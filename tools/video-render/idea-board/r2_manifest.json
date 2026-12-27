@@ -4618,5 +4618,17 @@
   "bytes": 321077,
   "sha256": "27a48031cd1829e3",
   "ok": true
+ },
+ "board/b-now-mu17.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-mu17-470d5a.mp4",
+  "bytes": 9374167,
+  "sha256": "4a81f22a9d864a13",
+  "ok": true
+ },
+ "thumbnails/board/b-now-mu17.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-mu17-2ebb92.jpg",
+  "bytes": 506403,
+  "sha256": "17473d3dc63b3c6d",
+  "ok": true
  }
 }
