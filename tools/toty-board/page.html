@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Team of the Year 2026</title>
+<meta name="claude:search" content="A football Team of the Year ranking board. Nominees are grouped by position in a pitch-shaped layout, and each list can be dragged into order. The top four in each position are highlighted in gold and the rest sit below a cut-off line. Also called an award shortlist, a nominee ranker or a tier list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1d1166;--panel:#2a1c80;--row:#36279a;--ink:#fff;--mut:#c9c1f5;--gold:#ffd65a;--dark:#24145c;--warn:#ff9d7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Montserrat,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:auto;padding:28px 16px 64px}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:900;margin:0 0 8px;letter-spacing:-.02em}
+.lead{margin:0;color:var(--mut);max-width:62ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:18px 0 0}
+button{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--gold);color:var(--dark);font-weight:800;cursor:pointer}
+#save{font-size:14px;color:var(--mut)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:14px 0 10px}
+nav a{flex:none;min-height:44px;display:grid;place-items:center;padding:0 14px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
+@media(min-width:900px){nav{display:none}.pitch{margin-top:26px}}
+.pitch{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.pitch{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.pitch section[data-p=GK]{grid-column:2}}
+section{background:var(--panel);border-radius:20px;padding:16px 12px 12px}
+h2{margin:0 4px 10px;font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-size:13px;font-weight:700;color:var(--mut)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;user-select:none;-webkit-user-select:none}
+li{display:grid;grid-template-columns:26px 48px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:64px;padding:6px 4px 6px 10px;border-radius:14px;background:var(--row);position:relative}
+li .n{font-weight:900;font-size:20px;text-align:center;color:var(--mut)}
+li img{width:48px;height:48px;border-radius:12px;background:#fff;object-fit:cover;display:block;pointer-events:none}
+li b{display:block;font-weight:800;font-size:15px;line-height:1.2}
+li small{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+li .also{color:var(--warn);font-weight:700}
+li.in{background:var(--gold);color:var(--dark)}
+li.in .n{color:var(--dark)}li.in small{color:#55420c}li.in .also{color:#a01c00}
+li.out img{opacity:.75}
+li.cut{margin-top:20px}
+li.cut::before{content:"Outside the top 4";position:absolute;top:-19px;left:6px;font-size:13px;line-height:16px;font-weight:700;color:var(--mut)}
+.c{display:flex;align-items:center}
+.c button{width:32px;height:44px;border:0;background:none;cursor:pointer;border-radius:10px;display:grid;place-items:center;padding:0}
+.c button:disabled{opacity:.25;cursor:default}
+.c .grip{width:38px;height:52px;touch-action:none;cursor:grab;display:grid;place-items:center}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+li.in :focus-visible{outline-color:var(--dark)}
+li.drag{z-index:4;box-shadow:0 12px 30px #0009;cursor:grabbing}
+body.busy .c{visibility:hidden}
+@media(max-width:480px){li{grid-template-columns:20px 42px minmax(0,1fr) auto;gap:8px;padding-left:8px}li img{width:42px;height:42px}.c button{width:28px}.c .grip{width:34px}}
+@media(hover:hover) and (pointer:fine){li{cursor:grab}}
+</style></head><body><div class="wrap">
+<h1>Team of the Year 2026</h1>
+<p class="lead">Drag players into order, or use the arrows. The gold top 4 in each position are your nominees. A red note means he is also in the top 4 somewhere else.</p>
+<div class="bar"><button class="btn" id="copy">Copy the top 4s</button><span id="save" role="status">Loading your order…</span></div>
+<nav id="nav" aria-label="Positions"></nav>
+<main class="pitch" id="pitch"></main>
+</div>
+<script>
+{
+const PLAYERS=/*PLAYERS*/;
+const POS=/*POS*/;
+const IMG=/*IMG*/;
+const $=i=>document.getElementById(i),TOP=4;
+const order={};for(const p of POS)order[p.id]=[...p.list];
+let db=null,ready=false,dragging=false;
+const later={};
+const icon=d=>`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const say=t=>{$('save').textContent=t};
+// a saved order keeps only players still listed, and adds any new ones at the end
+const clean=(id,l)=>{const all=POS.find(p=>p.id==id).list,k=[...new Set(Array.isArray(l)?l:[])].filter(x=>all.includes(x));return[...k,...all.filter(x=>!k.includes(x))]};
+
+$('nav').innerHTML=POS.map(p=>`<a href="#${p.id}">${p.id}</a>`).join('');
+$('pitch').innerHTML=POS.map(p=>`<section id="${p.id}" data-p="${p.id}"><h2>${p.name}<span>${p.list.length} players</span></h2><ol>${p.list.map(k=>{const[n,c]=PLAYERS[k];return`<li data-k="${k}"><span class="n"></span><img src="${IMG[k]}" alt=""><div><b>${n}</b><small>${c}</small><small class="also" hidden></small></div><div class="c"><button class="up" aria-label="Move ${n} up">${icon('M4 13l6-6 6 6')}</button><button class="dn" aria-label="Move ${n} down">${icon('M4 7l6 6 6-6')}</button><span class="grip" aria-hidden="true">${icon('M4 6h12M4 10h12M4 14h12')}</span></div></li>`}).join('')}</ol></section>`).join('');
+const list=id=>document.querySelector(`#${id} ol`);
+
+function mark(){                                                     // numbers, gold rows and the "also top 4 at" notes
+ for(const p of POS)[...list(p.id).children].forEach((li,i,a)=>{
+  const k=li.dataset.k,on=i<TOP,also=on?POS.filter(q=>q.id!=p.id&&order[q.id].indexOf(k)>-1&&order[q.id].indexOf(k)<TOP).map(q=>q.id):[];
+  li.querySelector('.n').textContent=i+1;li.classList.toggle('in',on);li.classList.toggle('out',!on);li.classList.toggle('cut',i==TOP);
+  const s=li.querySelector('.also');s.hidden=!also.length;s.textContent=also.length?'Also '+also.join(' and '):'';
+  li.querySelector('.up').disabled=i==0;li.querySelector('.dn').disabled=i==a.length-1})}
+function show(id){const ol=list(id),li=Object.fromEntries([...ol.children].map(x=>[x.dataset.k,x]));order[id].forEach((k,i)=>{if(ol.children[i]!==li[k])ol.insertBefore(li[k],ol.children[i])})}
+
+const saving={},again={};
+async function save(id){
+ try{localStorage.setItem('toty26-'+id,JSON.stringify(order[id]))}catch(e){}
+ if(!db){say('Saved on this device only');return}
+ if(saving[id]){again[id]=true;return}
+ saving[id]=true;say('Saving…');
+ try{do{again[id]=false;await db.doc('order/'+id).set({players:[...order[id]]})}while(again[id]);say('Saved')}
+ catch(e){say('Not saved online. Kept on this device; try moving a player again.')}
+ saving[id]=false}
+function moved(id){const o=[...list(id).children].map(x=>x.dataset.k),ch=o.join()!=order[id].join();order[id]=o;mark();if(ch)save(id)}
+
+$('pitch').addEventListener('click',e=>{const b=e.target.closest('.up,.dn');if(!b||!ready)return;const li=b.closest('li'),up=b.classList.contains('up'),s=up?li.previousElementSibling:li.nextElementSibling;if(!s)return;
+ up?li.after(s):li.before(s);moved(li.closest('section').id);if(b.disabled)li.querySelector(up?'.dn':'.up').focus();else b.focus()});
+
+$('pitch').addEventListener('pointerdown',e=>{
+ const li=e.target.closest('li');if(!li||!ready||dragging||e.button||e.target.closest('button'))return;
+ if(!e.target.closest('.grip')&&e.pointerType!='mouse')return;
+ e.preventDefault();dragging=true;const id=li.closest('section').id,pid=e.pointerId;let y=e.clientY,raf;
+ const mid=()=>{const r=li.getBoundingClientRect(),t=parseFloat(li.dataset.t||0);return r.top-t+r.height/2};
+ const grab=y-mid();li.classList.add('drag');
+ const put=()=>{                                                     // neighbours step round the dragged row, so the finger keeps hold of it
+  for(let g=0;g<20;g++){const want=y-grab,p=li.previousElementSibling,n=li.nextElementSibling,c=x=>{const r=x.getBoundingClientRect();return r.top+r.height/2};
+   if(p&&want<c(p)){li.after(p);mark2()}else if(n&&want>c(n)){li.before(n);mark2()}else break}
+  li.dataset.t=y-grab-mid();li.style.transform=`translateY(${li.dataset.t}px)`};
+ const mark2=()=>{order[id]=[...list(id).children].map(x=>x.dataset.k);mark()};
+ const before=order[id].join();
+ const tick=()=>{const v=y<90?-(90-y)/6:y>innerHeight-70?(y-innerHeight+70)/6:0;if(v){scrollBy(0,v);put()}raf=requestAnimationFrame(tick)};
+ const mv=ev=>{if(ev.pointerId!=pid)return;y=ev.clientY;put()};
+ const end=ev=>{if(ev.pointerId!=pid)return;cancelAnimationFrame(raf);for(const[t,f]of[['pointermove',mv],['pointerup',end],['pointercancel',end]])removeEventListener(t,f);
+  li.classList.remove('drag');li.style.transform='';delete li.dataset.t;dragging=false;if(order[id].join()!=before)save(id);for(const k in later){const v=later[k];delete later[k];if(k!=id)take(k,v)}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);tick()});
+
+$('copy').onclick=async()=>{const t='Team of the Year 2026\n\n'+POS.map(p=>p.name+'\n'+order[p.id].slice(0,TOP).map((k,i)=>`${i+1}. ${PLAYERS[k][0]}`).join('\n')).join('\n\n');
+ try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Could not copy'}setTimeout(()=>$('copy').textContent='Copy the top 4s',1800)};
+
+function take(id,l){if(!order[id])return;if(dragging){later[id]=l;return}if(saving[id])return;order[id]=clean(id,l);show(id);mark()}
+const local=()=>{for(const p of POS)try{const l=JSON.parse(localStorage.getItem('toty26-'+p.id));if(l)take(p.id,l)}catch(e){}};
+const go=t=>{if(ready)return;ready=true;document.body.classList.remove('busy');say(t)};
+document.body.classList.add('busy');mark();
+const timer=setTimeout(()=>{if(!ready){local();go('Cannot reach your saved order. Changes stay on this device.')}},10000);
+(async()=>{
+ let d=null;try{d=await window.claude?.use('db')}catch(e){}
+ if(!d){clearTimeout(timer);if(!ready)local();go('Changes are saved on this device only');return}
+ try{d.collection('order').onSnapshot(s=>{if(s.metadata?.fromCache&&!ready&&!s.docs.length)return;
+   for(const x of s.docs)take(x.id,x.data().players);db=d;clearTimeout(timer);if(ready){if(!Object.values(saving).some(Boolean))say('Saved')}else go(s.docs.length?'Saved order loaded':'Every move saves by itself')},
+  ()=>{clearTimeout(timer);if(!ready)local();go('Cannot reach your saved order. Changes stay on this device.')})}
+ catch(e){clearTimeout(timer);if(!ready)local();go('Cannot reach your saved order. Changes stay on this device.')}
+})();
+}
+</script></body></html>
