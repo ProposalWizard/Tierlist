@@ -17,370 +17,113 @@
  "lines": [],
  "sounds": [
   {
-   "f": "goats_music6",
+   "f": "goats_phonk",
    "at": 0,
-   "lufs": -15.5,
+   "lufs": -10,
    "duck": 0,
    "to": "end",
    "out": 0.02,
    "in": 0
   },
   {
-   "f": "rain_street",
-   "at": 0.0,
-   "lufs": -28,
-   "duck": 0,
-   "out": 0.8,
-   "in": 0.05,
-   "to": 6.232,
-   "loop": true
-  },
-  {
-   "f": "crowd_hum",
-   "at": 6.826,
-   "lufs": -35,
-   "duck": 0,
-   "out": 1.0,
-   "in": 0.5,
-   "to": 11.657,
-   "loop": true
-  },
-  {
-   "f": "rain_street",
-   "at": 10.705,
-   "lufs": -30,
-   "duck": 0,
-   "out": 0.8,
-   "in": 0.5,
-   "to": 19.715,
-   "loop": true
-  },
-  {
-   "f": "crowd_big",
-   "at": 10.705,
-   "lufs": -30,
-   "duck": 0,
-   "out": 1.5,
-   "in": 0.5,
-   "to": 27.624,
-   "loop": true
-  },
-  {
-   "f": "rain_street",
-   "at": 33.335,
-   "lufs": -31,
-   "duck": 0,
-   "out": 0.6,
-   "in": 0.5,
-   "to": 36.384,
-   "loop": true
-  },
-  {
-   "f": "run_hard",
-   "at": 0.0,
-   "lufs": -26,
-   "duck": 0,
-   "to": 1.096,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 4.057,
-   "lufs": -26,
-   "duck": 0,
-   "to": 5.177,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 5.639,
-   "lufs": -26,
-   "duck": 0,
-   "to": 9.123,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 11.131,
-   "lufs": -26,
-   "duck": 0,
-   "to": 12.48,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 14.005,
-   "lufs": -26,
-   "duck": 0,
-   "to": 14.636,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 15.478,
-   "lufs": -26,
-   "duck": 0,
-   "to": 15.846,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 18.422,
-   "lufs": -26,
-   "duck": 0,
-   "to": 26.838,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "run_hard",
-   "at": 29.214,
-   "lufs": -26,
-   "duck": 0,
-   "to": 31.357,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "light_dribble",
-   "at": 0.0,
-   "lufs": -30,
-   "duck": 0,
-   "to": 1.056,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "light_dribble",
-   "at": 2.936,
-   "lufs": -30,
-   "duck": 0,
-   "to": 6.957,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "light_dribble",
-   "at": 8.063,
-   "lufs": -30,
-   "duck": 0,
-   "to": 10.573,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "chest_thud",
-   "at": 1.554,
-   "lufs": -24,
-   "duck": 0,
-   "peak": -15
-  },
-  {
-   "f": "body_fall",
-   "at": 1.942,
-   "lufs": -18,
-   "duck": 0,
-   "peak": -9
-  },
-  {
-   "f": "escalator",
-   "at": 5.573,
-   "lufs": -28,
-   "duck": 0,
-   "to": 9.254,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "gate_lift",
-   "at": 9.584,
-   "lufs": -20,
-   "duck": 0,
-   "to": 10.639,
-   "out": 0.12
-  },
-  {
    "f": "gate_slam",
    "at": 11.215,
-   "lufs": -14,
+   "lufs": -15,
    "duck": 0
   },
   {
    "f": "slide_tackle",
    "at": 12.547,
-   "lufs": -14,
+   "lufs": -11,
    "duck": 0
-  },
-  {
-   "f": "winded",
-   "at": 12.88,
-   "lufs": -22,
-   "duck": 0,
-   "peak": -12,
-   "from": 0.45
   },
   {
    "f": "body_fall",
    "at": 13.08,
-   "lufs": -17,
+   "lufs": -15,
    "duck": 0,
-   "peak": -9
-  },
-  {
-   "f": "slide_tackle",
-   "at": 14.846,
-   "lufs": -22,
-   "duck": 0
+   "peak": -7
   },
   {
    "f": "chest_thud",
    "at": 16.341,
-   "lufs": -20,
+   "lufs": -15,
    "duck": 0,
-   "peak": -12
+   "peak": -7
   },
   {
    "f": "stone_crack",
    "at": 16.361,
-   "lufs": -23,
+   "lufs": -15,
    "duck": 0
   },
   {
    "f": "chest_thud",
    "at": 17.0,
-   "lufs": -20,
+   "lufs": -15,
    "duck": 0,
-   "peak": -12
+   "peak": -7
   },
   {
    "f": "stone_crack",
    "at": 17.02,
-   "lufs": -23,
+   "lufs": -15,
    "duck": 0
   },
   {
    "f": "chest_thud",
    "at": 17.797,
-   "lufs": -20,
+   "lufs": -15,
    "duck": 0,
-   "peak": -12
+   "peak": -7
   },
   {
    "f": "stone_burst",
    "at": 17.835,
-   "lufs": -19,
+   "lufs": -12,
    "duck": 0
   },
   {
    "f": "wall_smash",
    "at": 23.086,
-   "lufs": -13,
+   "lufs": -11,
    "duck": 0
   },
   {
    "f": "wall_smash",
    "at": 24.052,
-   "lufs": -13,
+   "lufs": -11,
    "duck": 0
   },
   {
    "f": "wall_smash",
    "at": 25.91,
-   "lufs": -13,
+   "lufs": -11,
    "duck": 0
   },
   {
    "f": "wall_smash",
    "at": 26.618,
-   "lufs": -13,
-   "duck": 0
-  },
-  {
-   "f": "crowd_groan",
-   "at": 23.748,
-   "lufs": -24,
-   "duck": 0
-  },
-  {
-   "f": "crowd_groan",
-   "at": 24.582,
-   "lufs": -24,
-   "duck": 0
-  },
-  {
-   "f": "crowd_groan",
-   "at": 25.89,
-   "lufs": -24,
+   "lufs": -11,
    "duck": 0
   },
   {
    "f": "kick_ball",
    "at": 27.711,
-   "lufs": -15,
+   "lufs": -11,
    "duck": 0
   },
   {
    "f": "wall_smash",
    "at": 27.969,
-   "lufs": -15,
+   "lufs": -12,
    "duck": 0
-  },
-  {
-   "f": "crowd_roar",
-   "at": 28.055,
-   "lufs": -23,
-   "duck": 0,
-   "out": 0.6
-  },
-  {
-   "f": "body_fall",
-   "at": 28.74,
-   "lufs": -20,
-   "duck": 0,
-   "peak": -12
   },
   {
    "f": "floor_break",
    "at": 29.53,
-   "lufs": -14,
+   "lufs": -10,
    "duck": 0
-  },
-  {
-   "f": "climb_hands",
-   "at": 31.489,
-   "lufs": -26,
-   "duck": 0,
-   "to": 37.751,
-   "loop": true,
-   "out": 0.1
-  },
-  {
-   "f": "stone_crack",
-   "at": 34.161,
-   "lufs": -18,
-   "duck": 0
-  },
-  {
-   "f": "stone_crack",
-   "at": 34.714,
-   "lufs": -19,
-   "duck": 0
-  },
-  {
-   "f": "crowd_big",
-   "at": 37.54,
-   "lufs": -25,
-   "duck": 0,
-   "out": 0.05,
-   "in": 1.0,
-   "to": "end",
-   "loop": true
   }
  ],
  "world": "cast",
@@ -700,7 +443,7 @@
  "logoy": 1610,
  "smear": [],
  "popy": 1400,
- "v": 5,
+ "v": 6,
  "tags": [
   {
    "text": "TALENT",
@@ -779,5 +522,6 @@
    290,
    70
   ]
- ]
+ ],
+ "loud": -10
 }

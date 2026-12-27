@@ -114,6 +114,10 @@ def sound():
         if s.get('duck',0): a=a*(1-(1-db(-s['duck']))*du[i:j,None])
         M[i:j]+=a
     M*=db(-14-lufs(M))
+    if E.get('loud'):   # a louder master ('loud': LUFS) with a look-ahead limiter at -1 dB, so heavy bass stays clean
+        from scipy.ndimage import maximum_filter1d as mx
+        for _ in range(3): M*=db(E['loud']-lufs(M));pk=mx(np.abs(M).max(1),int(.006*SR));gr=avg(np.minimum(1,.88/np.maximum(pk,1e-6)).astype(np.float64),int(.003*SR));gr=np.minimum(gr,avg(-mx(-gr,int(.05*SR)),int(.05*SR)));M=(M*gr[:,None]).astype(np.float32)
+        M=np.clip(M,-.891,.891);f=int((.004 if LOOP else .05)*SR);M[-f:]*=np.linspace(1,0,f)[:,None];return M.astype(np.float32)
     # soft limiter at -1.5 dB
     M=np.tanh(M/.84*1.0)*.84 if np.abs(M).max()>.84 else M;f=int((.004 if LOOP else .05)*SR);M[-f:]*=np.linspace(1,0,f)[:,None];return M.astype(np.float32)
 if __name__=='__main__':

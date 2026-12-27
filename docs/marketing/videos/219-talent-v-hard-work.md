@@ -18,3 +18,7 @@ Harry: "still hard work vs talent should be there". TALENT rides next to Messi's
 Harry: "cut the start and make it a tiktok style header instead, also let's get it down to 40-43 seconds using a speed ramp". `e056_goats.py`: opening cut, `header` in comp.py (TikTok Sans, white boxes), the ramp is drawn in (SLOW table: about 1.5x between moments, 0.58x on the bicycle kick), camera wider so the header covers nothing.
 
 v5 (27 Dec 2026), Harry: "the header can leave after 11 seconds". The closing question "Who's your GOAT?" stays.
+
+## v6 (27 Dec 2026): the sound, after measuring the example
+The example: three swells, one drop at 8.4 s (+10 dB), the same 808 beat for 23 s, no effects, -9 LUFS. Ours was an orchestra score with no drop, -14.5.
+Now: our own dark bass track (`episodes/e056_phonk*.py`), three swells, drop at 11.24 s (Ronaldo to United, header leaves), one bar of nothing when the floor breaks (29.6), beat back for the climb (31.6), one note sliding down at the top (38.1). Only the big hits kept: gate, tackle, walls, bicycle kick, floor. -10 LUFS (`loud` in comp.py).
