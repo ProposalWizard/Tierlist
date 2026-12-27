@@ -43,6 +43,22 @@ def tags(i,t):
     for n,q in enumerate(TG):
         L=LAB.get(str(int(round(t*FPS))));x0,x1,y0,y1=L[n];mode=next(m for a,m in reversed(q['when']) if t>=a);co,al=q['two' if mode=='left' else 'one'];z=min(1.,max(.62,(y1-y0)/38));h,w=int(co.shape[0]*z),int(co.shape[1]*z)
         cx,cy={'left':(x0-10-w/2,y1+4),'right':(x1+10+w/2,(y0+y1)/2),'above':((x0+x1)/2,y0-14-h/2),'below':((x0+x1)/2,y1+86*z+h/2)}[mode];cx=min(1010-w/2,max(60+w/2,cx));a,b=int(cy-h/2),int(cx-w/2);co=cv2.resize(co,(w,h),interpolation=cv2.INTER_AREA);al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None];r=i[a:a+h,b:b+w];r[:]=r*(1-al)+co*al
+def header(lines,y,sz=56):
+    """'header' [[from,to,[lines],top y,size]]: TikTok's own caption look, a white box hugging each line. A line may end in one emoji."""
+    f=ImageFont.truetype(REPO+'/.recordings/fonts/TikTokSans.ttf',sz)
+    try: f.set_variation_by_axes([{b'Weight':800}.get(a['name'],a['default']) for a in f.get_variation_axes()])
+    except Exception as e: print('header font',e)
+    ef=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);px,h=int(sz*.42),int(sz*1.36);P=[]
+    for t in lines:
+        em=t[-1] if ord(t[-1])>0x2600 else '';t=t[:-1].rstrip() if em else t;P.append((t,em,f.getlength(t)+(sz*1.30 if em else 0)))
+    S=4;m=Image.new('L',(X,Y));d=ImageDraw.Draw(m)
+    for i,(t,em,w) in enumerate(P): d.rounded_rectangle((X/2-w/2-px,y+i*(h-2),X/2+w/2+px,y+i*(h-2)+h),int(sz*.30),fill=255)
+    m=m.filter(ImageFilter.GaussianBlur(sz*.10)).point(lambda v:max(0,min(255,int((v-128)*6+128))));im=Image.new('RGBA',(X,Y),(255,255,255,0));im.putalpha(m);d=ImageDraw.Draw(im)
+    for i,(t,em,w) in enumerate(P):
+        cy=y+i*(h-2)+h/2;x=X/2-w/2;d.text((x,cy),t,font=f,fill=(12,12,14,255),anchor='lm')
+        if em: g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),em,font=ef,embedded_color=True);k=int(sz*1.08);g=g.resize((k,k),Image.LANCZOS);im.alpha_composite(g,(int(x+w-k),int(cy-k/2)))
+    a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);B=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);a=a[B[0]:B[1],B[2]:B[3]];return B,a[...,:3][...,::-1].copy(),a[...,3:]/255
+HD=[(q[0],q[1],*header(q[2],q[3],q[4])) for q in E.get('header',[])]
 def follow():
     f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',66);t='Follow for more';w=int(f.getlength(t))+92;im=Image.new('RGBA',(X,Y));d=ImageDraw.Draw(im);y=E.get('popy',1150);sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).rounded_rectangle((X/2-w/2,y-58,X/2+w/2,y+70),30,fill=(0,0,0,130));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(14)));d=ImageDraw.Draw(im);d.rounded_rectangle((X/2-w/2,y-62,X/2+w/2,y+62),30,fill=(255,225,74,255));d.text((X/2,y+3),t,(11,28,51,255),font=f,anchor='mm');a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);c=a[b[0]:b[1],b[2]:b[3]];return b,c[...,:3][...,::-1],c[...,3:]/255
 def logo():
@@ -61,6 +77,8 @@ def picture(p,t):
     c=next((c for c in CI if c[0]-.02<=t<c[1]),None)
     if c: f,a=c[2],c[3];h,w=f.shape;y0=CY-h//2;x0=X//2-w//2;r=i[y0:y0+h,x0:x0+w];r[:]=r*(1-a[...,None])+255*f[...,None]
     if TG: tags(i,t)
+    for a_,b_,B,co,al in HD:
+        if a_<=t<b_: r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al)+co*al
     for a_,b_,B,co,al in TI:
         if a_<=t<b_: k=min(1,(t-a_)/.12);r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
     if PT and PT[0]<=t<PT[1]:
