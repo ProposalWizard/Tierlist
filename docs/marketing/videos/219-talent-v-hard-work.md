@@ -25,3 +25,5 @@ Now: our own dark bass track (`episodes/e056_phonk*.py`), three swells, drop at 
 
 ## v7 (27 Dec 2026)
 Harry: "why us the 2000 not in the middle and the seperation between the top and bottom is not clear enough, sounds still not clear enough". A solid bar right across between the lanes with the year in its middle (`bar` in comp.py). Sound: cleaner beat with our own knock, clap and hats on top, less sub and mud, the big hits louder and brighter, the music steps back 8 dB under each (`hit` in comp.py).
+
+v8 (27 Dec 2026), Harry: "too much empty space at the top". The finished picture is pushed in (up to 1.18x) and up, following the top name (`fill` in comp.py), so the stands fill the top.

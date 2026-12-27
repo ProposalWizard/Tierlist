@@ -73,6 +73,17 @@ def bar(i,t):
     al=np.where(d<0,0.,np.where(d<h,.97,np.clip(1-(d-h)/62,0,1)**1.4*.75))*k;co=np.empty(q.shape,np.float32);co[:]=(24,14,10);ln=((d>=0)&(d<6))|((d>=h-6)&(d<h));co[ln]=(255,255,255);q[:]=q*(1-al[...,None])+co*al[...,None]
     n=next((x[2] for x in E['years'] if x[0]<=t<x[1]),None)
     if n: c_,a_=yearpic(n,int(h*.80));cy=int((yl+yr)/2+h/2);r=i[cy-c_.shape[0]//2:cy-c_.shape[0]//2+c_.shape[0],X//2-c_.shape[1]//2:X//2-c_.shape[1]//2+c_.shape[1]];r[:]=r*(1-a_*k)+c_*a_*k
+# 'fill': {...} no dead sky: the finished picture is pushed in and up so the top name sits near the top (read from labels.json), smoothly, like a camera move
+def views():
+    from scipy.ndimage import gaussian_filter1d as gs,minimum_filter1d as mn
+    f=E['fill'];n=len(F);t=np.arange(n)/FPS;L=[LAB[str(min(len(LAB)-1,k))] for k in range(n)];A=np.array(L,float)   # [frame][messi, ronaldo][x0,x1,y0,y1]
+    top=A[:,0,2]-np.where(t>=f['balls'],72,0);tg=np.where(t<f['header'],f['under'],f['top']);far=np.maximum.reduce([540-A[:,0,0],A[:,0,1]+190-540,540-(A[:,1,0]-150),A[:,1,1]-540,np.full(n,200.)])
+    z=np.clip(505/far,1.,f['zoom']);z=np.where(t<f['header'],np.minimum(z,1.10),z);z=gs(mn(z,int(1.2*FPS)),.45*FPS);y=np.maximum(0,top-tg/z);free=1920*(1-1/z);y=np.minimum(y,free+np.where(t>f['floor'],330,0));y=gs(y,.45*FPS)
+    w=np.clip((f['end']-t)/1.3,0,1);w=w*w*(3-2*w);return 1+(z-1)*w,y*w
+VW=views() if E.get('fill') else None
+def push(i,t):
+    k=min(len(VW[0])-1,int(round(t*FPS)));z,y=VW[0][k],VW[1][k]
+    return i if z<1.001 and y<.5 else cv2.warpAffine(i,np.float32([[z,0,X/2*(1-z)],[0,z,-y*z]]),(X,Y),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
 def follow():
     f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',66);t='Follow for more';w=int(f.getlength(t))+92;im=Image.new('RGBA',(X,Y));d=ImageDraw.Draw(im);y=E.get('popy',1150);sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).rounded_rectangle((X/2-w/2,y-58,X/2+w/2,y+70),30,fill=(0,0,0,130));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(14)));d=ImageDraw.Draw(im);d.rounded_rectangle((X/2-w/2,y-62,X/2+w/2,y+62),30,fill=(255,225,74,255));d.text((X/2,y+3),t,(11,28,51,255),font=f,anchor='mm');a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);c=a[b[0]:b[1],b[2]:b[3]];return b,c[...,:3][...,::-1],c[...,3:]/255
 def logo():
@@ -92,6 +103,7 @@ def picture(p,t):
     if c: f,a=c[2],c[3];h,w=f.shape;y0=CY-h//2;x0=X//2-w//2;r=i[y0:y0+h,x0:x0+w];r[:]=r*(1-a[...,None])+255*f[...,None]
     if BA: bar(i,t)
     if TG: tags(i,t)
+    if VW: i=push(i,t)
     for a_,b_,B,co,al in HD:
         if a_<=t<b_: r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al)+co*al
     for a_,b_,B,co,al in TI:
