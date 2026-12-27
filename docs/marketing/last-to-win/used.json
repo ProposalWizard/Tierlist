@@ -169,6 +169,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 614
  },
+ "premier-league-relegated-christmas": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 2345
+ },
  "premier-league-relegated-liverpool": {
   "penalty": 0.96,
   "ring": "N20_BR63_L30-45.json",

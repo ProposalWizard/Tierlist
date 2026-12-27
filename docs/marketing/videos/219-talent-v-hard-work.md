@@ -10,3 +10,6 @@ Harry: "age wise this has to line up, Ronaldo is older", "I don't know if the ho
 - 53.6 s, `tools/shorts3d/episodes/e055_goats.py`. Opens and ends on the face-off over the golden goat (loops).
 - One clock for both lanes: the year on screen, name and age over each head. Ballon d'Or counts go up in the real years.
 - Left out on purpose: Messi at PSG and Miami, Ronaldo's second United spell and Al Nassr.
+
+## v3 (27 Dec 2026)
+Harry: "still hard work vs talent should be there". TALENT rides next to Messi's name and HARD WORK next to Ronaldo's from the first picture to the last, and on the cover. Put on over the finished pictures (`tags` in comp.py, places from labels.json), nothing redrawn.

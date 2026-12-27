@@ -737,5 +737,67 @@
  "logoy": 1610,
  "smear": [],
  "popy": 1400,
- "v": 2
+ "v": 3,
+ "tags": [
+  {
+   "text": "TALENT",
+   "colour": "#ffd84a",
+   "when": [
+    [
+     0,
+     "above"
+    ],
+    [
+     2.6,
+     "right"
+    ],
+    [
+     50.6,
+     "above"
+    ]
+   ]
+  },
+  {
+   "text": "HARD WORK",
+   "colour": "#ffffff",
+   "when": [
+    [
+     0,
+     "above"
+    ],
+    [
+     2.6,
+     "left"
+    ],
+    [
+     43.300000000000004,
+     "below"
+    ],
+    [
+     49.6,
+     "left"
+    ],
+    [
+     50.6,
+     "above"
+    ]
+   ]
+  }
+ ],
+ "covertags": [
+  [
+   "HARD WORK",
+   192,
+   846,
+   42,
+   "#ffffff"
+  ],
+  [
+   "TALENT",
+   905,
+   800,
+   42,
+   "#ffd84a"
+  ]
+ ]
 }

@@ -32,6 +32,17 @@ sys.path.insert(0,REPO+'/docs/marketing/statics')
 def title(tx,y,sz,c,cx=X/2):   # cx: where its middle sits, left to right
     f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',sz);im=Image.new('RGBA',(X,Y));sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).text((cx,y+4),tx,(0,0,0,235),font=f,anchor='mm',stroke_width=10,stroke_fill=(0,0,0,235));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(9)));ImageDraw.Draw(im).text((cx,y),tx,c,font=f,anchor='mm',stroke_width=3,stroke_fill=(8,10,18,255));a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);k=a[b[0]:b[1],b[2]:b[3]];return b,k[...,:3][...,::-1].copy(),k[...,3:]/255
 TI=[(q[0],q[1],*title(*q[2:7])) for q in E.get('titles',[])]
+# 'tags': [{name, side, colour, swap}] small pills that follow a name in the picture (labels.json: where each name is, frame by frame)
+def pillpic(lines,c,sz=40):
+    f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',sz);w=int(max(f.getlength(x) for x in lines))+34;h=int(sz*1.02*len(lines))+16;k=Image.new('RGBA',(w+16,h+16));d=ImageDraw.Draw(k);d.rounded_rectangle((8,11,w+8,h+11),16,fill=(4,8,20,150));k=k.filter(ImageFilter.GaussianBlur(4));d=ImageDraw.Draw(k);d.rounded_rectangle((8,8,w+8,h+8),16,fill=c)
+    for i,x in enumerate(lines): d.text((8+w/2,8+h/2+(i-(len(lines)-1)/2)*sz*1.02),x,font=f,fill=(11,20,44,255),anchor='mm')
+    a=np.asarray(k,np.float32);return a[...,:3][...,::-1].copy(),a[...,3:]/255
+TG=E.get('tags',[]);LAB=json.load(open(WD+'/labels.json')) if TG else {}
+for q in TG: q['one']=pillpic([q['text']],q['colour']);q['two']=pillpic(q['text'].split(' '),q['colour'])
+def tags(i,t):
+    for n,q in enumerate(TG):
+        L=LAB.get(str(int(round(t*FPS))));x0,x1,y0,y1=L[n];mode=next(m for a,m in reversed(q['when']) if t>=a);co,al=q['two' if mode=='left' else 'one'];z=min(1.,max(.62,(y1-y0)/38));h,w=int(co.shape[0]*z),int(co.shape[1]*z)
+        cx,cy={'left':(x0-10-w/2,y1+4),'right':(x1+10+w/2,(y0+y1)/2),'above':((x0+x1)/2,y0-14-h/2),'below':((x0+x1)/2,y1+86*z+h/2)}[mode];cx=min(1010-w/2,max(60+w/2,cx));a,b=int(cy-h/2),int(cx-w/2);co=cv2.resize(co,(w,h),interpolation=cv2.INTER_AREA);al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None];r=i[a:a+h,b:b+w];r[:]=r*(1-al)+co*al
 def follow():
     f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',66);t='Follow for more';w=int(f.getlength(t))+92;im=Image.new('RGBA',(X,Y));d=ImageDraw.Draw(im);y=E.get('popy',1150);sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).rounded_rectangle((X/2-w/2,y-58,X/2+w/2,y+70),30,fill=(0,0,0,130));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(14)));d=ImageDraw.Draw(im);d.rounded_rectangle((X/2-w/2,y-62,X/2+w/2,y+62),30,fill=(255,225,74,255));d.text((X/2,y+3),t,(11,28,51,255),font=f,anchor='mm');a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);c=a[b[0]:b[1],b[2]:b[3]];return b,c[...,:3][...,::-1],c[...,3:]/255
 def logo():
@@ -49,6 +60,7 @@ def picture(p,t):
             i=j/5
     c=next((c for c in CI if c[0]-.02<=t<c[1]),None)
     if c: f,a=c[2],c[3];h,w=f.shape;y0=CY-h//2;x0=X//2-w//2;r=i[y0:y0+h,x0:x0+w];r[:]=r*(1-a[...,None])+255*f[...,None]
+    if TG: tags(i,t)
     for a_,b_,B,co,al in TI:
         if a_<=t<b_: k=min(1,(t-a_)/.12);r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al*k)+co*al*k
     if PT and PT[0]<=t<PT[1]:
