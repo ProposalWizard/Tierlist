@@ -30,6 +30,7 @@
   "premier-league-invincible": 1,
   "premier-league-relegated-christmas": 1,
   "premier-league-winner": 1,
+  "premier-league-winner-christmas": 1,
   "richest-10-clubs": 1,
   "richest-players": 1,
   "saudi-pro-league-winner": 1,
@@ -315,6 +316,13 @@
   "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/4a922a3a-3806-486c-bb4c-31945b149563",
   "name": "024 - Premier League Winner - v1.mp4",
   "seed": 497
+ },
+ "premier-league-winner-christmas": {
+  "last": "MAN CITY",
+  "length": 32.76,
+  "link": "https://next.frame.io/project/79d90870-6d80-479b-b5f5-3f6e778b22ed/view/2d5c385b-df62-466e-bf74-26a4f19cf000",
+  "name": "221 - Premier League Winner Christmas Edition - v1.mp4",
+  "seed": 4854
  },
  "premier-league-winner@FB": {
   "last": "CHELSEA",

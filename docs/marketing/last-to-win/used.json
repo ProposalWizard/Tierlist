@@ -204,6 +204,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 497
  },
+ "premier-league-winner-christmas": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 4854
+ },
  "richest-10-clubs": {
   "penalty": 1.06,
   "ring": "N10_BR63_L30-45_S2.json",

@@ -880,6 +880,14 @@
   "220": {
    "key": "ltw:premier-league-relegated-christmas",
    "title": "Premier League Relegation Christmas Edition"
+  },
+  "221": {
+   "key": "ltw:premier-league-winner-christmas",
+   "title": "Premier League Winner Christmas Edition"
+  },
+  "222": {
+   "key": "drop:relegation",
+   "title": "First To The Bottom Is Relegated"
   }
  }
 }
