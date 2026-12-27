@@ -41,6 +41,70 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — Mo and Barry: saved worlds, and a cover that covers (Mikey)
+- **"Is it possible to have saved worlds? … save profiles of characters … he could join and select his character."**
+  Play opens the list of worlds; a world shows its characters as rows with face, coat, lives and continues; the friend
+  picks one. The corner says where it is saved ("Saved to your account" or "Saved on this device only").
+- **"Loading problems, like when you're switching between the main area and the levels."** A change of place closes
+  fully before anything behind it changes, and opens only when the new place is ready. Prove it with a film strip of the
+  real button press, both ways, not with a timer.
+- **"It's almost like I just ran through it without picking it up"** (an item, online): both screens always show the same
+  things. One pot gives two, one for each of you; taken means gone on both.
+
+### 27 Dec 2026 — Mo and Barry: looks to pick from, no phone-game buttons (Leo)
+- **"Add a bunch of new texture packs u can choose from. Keep current look default tho … save and load ur preference."**
+  A Settings row shows the current look's picture and name; it opens a full-screen list of pictures; a tap applies at once.
+- **"Finger off movement stop movement"**: "Stop when I let go" is a switch, off by default. It never touches jumps or falls.
+- **"Why am i hitting an invisible barrier halfway down"**: you are out only once you are below the picture.
+- **"Settings button cant even be clicked in the game"** (28 Dec): a full-screen swipe area always sits UNDER the buttons, and Carry on is on the first screen of a pause page, also sideways. Check with a real tap (`elementFromPoint`), not by looking.
+- **"One player pausing pauses for both"** (28 Dec): anything that stops one player online stops both.
+- **The best prize is never reachable by the plain move beside it** (the top of the bell needs its own route).
+
+### 28 Dec 2026 — Mo and Barry: glossy clean 3D, and nothing built out of shapes (Mikey)
+- **"This is definitely the correct style"**: clean, plain, glossy 3D like the big console platformers, bright blue sky,
+  no dark ink lines. Replaces the 26 Dec "dark line round what you can touch" for this game. Style only: never another
+  company's characters, places, art or music.
+- **"This game is clearly looking like it's being built with Claude AI … the clouds are basically just circles, the
+  backgrounds like ovals … nothing looks very well designed … it doesn't look like it's built by a human that's put loads
+  of effort into it."** No ball, oval or cone stands in for a real thing. A leaf has a rib, veins and a wavy edge; a tree
+  is thousands of leaves on boughs; a place is a real one (a kitchen garden: greenhouse, shed, fence, farm hills).
+- **How:** sculpt it in Blender with `tools/mb/art/` and hang the pictures up (`lib/mb/art.ts`). One place first, show
+  it, then the rest.
+
+### 26 Dec 2026 — Mo and Barry: the map, choosing a character, the keys (Mikey, playtest)
+- **"Allowed to go within the pathway anywhere you want, and then once you step on that button or go close enough …
+  you get the ability to go into the level."** A game map is walked freely, never stop to stop with arrow buttons.
+  Two players are **"not like tied together"**: each walks alone, both come to the same place and both say ready.
+- **"We don't like Claude style designs … we don't want these basic shapes, we want proper designs."** Every place on a
+  map has its own modelled landmark that says which level it is ("maybe the design links to the levels as well"), a
+  boss gets a bigger castle with its doors open, the ground rolls and the paths curve. Leaves, trees and flowers: liked.
+- **"It should say something like choose your character. Maybe they're a bit highlighted, or they have like arrows
+  pointing to them."** Asked after Play alone, standing in the world, never on cards.
+- **"I don't know how to fire things using the keyboard."** On a computer the key is said where it is needed: in the
+  pickup words, in a strip in the first places, and in the pause menu.
+- **"Way jerkier than the real game."** Measure a new screen beside the game's own level before showing it: the map cost
+  4.1 times a level, now 2.4. Getting hit froze the game 0.5 s twice; now no freeze (causes in `tools/mb/README.md`).
+
+### 27 Dec 2026 — Mo and Barry on the live site (Mikey)
+- **"Basically frozen. That's something that can't happen."** Entering a world took about 10 seconds with nothing moving. A wait always has something moving on it, and no single step may stop the picture (measured on software graphics: 4,297 ms before, about 145 ms after).
+- **"I can't see some of the drops and the holes … wide view … probably a bit better."** A platformer shows what is coming: 17 blocks tall and 30 wide on a computer.
+- **Arms go round the body, never through it**: "like a regular able-bodied person." Shoulders sit outside the body, with an elbow.
+- **Stored items: "easily access, like just by pressing a button almost."** One press on the map puts it on, and you see it happen ("show you getting big, and you would go into that level big").
+- **A bonus game is "a proper part of the game", not "a drawing stuck on there".** A full 3D room you run, jump and climb in. **No turns**: anyone can go at any time.
+- The map may be more of an adventure and a little less sunny (he likes the change; a mild note, not a redo).
+
+### 27 Dec 2026 — Mo and Barry on a phone: no buttons at all (Mikey)
+- **"No controls ui or anything. No buttons!" / "I don't want it to be a mobile game", a console game "but you can play it on the phone."**
+  Left thumb: a "very light faint small transparent" stick where the finger lands (68 px, lines at 30%), "with an option for
+  it to be completely invisible too". It gives an amount, not on or off: still up to 5 points, full run at 34 and anywhere past it.
+  Right thumb: swipe up jump, down slam / duck, sideways spin, tap throws, hold carries, letting go lets go.
+- **"Everything should very easily and clearly do what they're supposed to without accidentally doing anything else."** One
+  gesture, one action; a slow drift is nothing; the way back from a swipe is nothing. Prove it with a test of thousands of
+  wobbly thumbs (0 of 20,000 made-up ones read wrong) before showing it.
+- **Hold is now a real hold here** (replaces "Hold is a tap", 26 Dec, for the swipes; the old buttons keep the tap).
+- The old controls stay as a switch in Settings ("keep the old settings").
+- (inferred) Each move is taught once, by a moving finger and a few words, the first time it is useful, then never again.
+
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,
   not a phone game."** While you play, nothing sits in a box: small outlined lettering and icons straight on the
