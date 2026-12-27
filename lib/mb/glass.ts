@@ -8,7 +8,7 @@ import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 const V = "varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const pass = (f: string, un: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: f, uniforms: un, depthTest: false, depthWrite: false });
 export class Glass {
-  private main: THREE.WebGLRenderTarget; private a: THREE.WebGLRenderTarget; private b: THREE.WebGLRenderTarget; private q = new FullScreenQuad(); private down; private blur; private end;
+  main: THREE.WebGLRenderTarget; private a: THREE.WebGLRenderTarget; private b: THREE.WebGLRenderTarget; private q = new FullScreenQuad(); private down; private blur; private end;
   constructor(private r: THREE.WebGLRenderer) {
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }; this.main = new THREE.WebGLRenderTarget(4, 4, { ...o, samples: 4 }); this.main.depthTexture = new THREE.DepthTexture(4, 4); this.a = new THREE.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }); this.b = this.a.clone();
     this.down = pass("uniform sampler2D t; uniform vec2 px; varying vec2 u; void main(){ vec3 c = (texture2D(t, u + px * vec2(-1.0,-1.0)).rgb + texture2D(t, u + px * vec2(1.0,-1.0)).rgb + texture2D(t, u + px * vec2(-1.0,1.0)).rgb + texture2D(t, u + px).rgb) * 0.25; gl_FragColor = vec4(min(c, vec3(8.0)), 1.0); }", { t: { value: null }, px: { value: new THREE.Vector2() } });

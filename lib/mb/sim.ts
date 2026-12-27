@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Level, Foe, Jet, Lift, Swing } from "./make";
+import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Swing } from "./make";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit, only when tall): a power. Each hit takes you down one stage.
@@ -19,7 +19,7 @@ export type Power = "" | "kite" | "sling" | "hopper" | "pebble" | "chilli" | "wi
 export const POWERS: Power[] = ["kite", "sling", "hopper", "pebble", "chilli", "wing"];
 export type Item = "kite" | "sling" | "hopper" | "pebble" | "heart" | "clover" | "chilli" | "wing";
 export const POT: Record<string, Item> = { K: "kite", L: "sling", H: "heart", J: "hopper", P: "pebble", C: "clover", B: "heart", F: "chilli", W: "wing" };
-export interface Input { x: number; jump: boolean; run: boolean; down: boolean; /** pick the friend up, put them down again, or throw a seed */ act?: boolean; /** spin: a spinning jump, a lift in the air, and the way to throw a friend */ spin?: boolean; /** wrap yourself in a dandelion puff */ puff?: boolean }
+export interface Input { x: number; jump: boolean; run: boolean; down: boolean; /** pick the friend up, put them down again, or throw a seed */ act?: boolean; /** this act is only for throwing a leaf or a seed: it never picks the friend up */ fire?: boolean; /** spin: a spinning jump, a lift in the air, and the way to throw a friend */ spin?: boolean; /** wrap yourself in a dandelion puff */ puff?: boolean }
 /** How tall somebody is now. */
 export const TALL2 = 1.62; export const tallOf = (p: { hearts: number; duck: boolean }) => (p.hearts > 1 ? (p.duck ? 0.86 : TALL2) : p.duck ? 0.62 : TALL);
 export const REST: Input = { x: 0, jump: false, run: false, down: false };
@@ -28,7 +28,7 @@ export interface Player {
   inv: number; /** seconds until he drifts back in; 0 = in play */ out: number; drift: boolean; away: boolean; throws: number; hops: number;
   coyote: number; buf: number; held: boolean; ranHeld: boolean; spinHeld: boolean; /** in a spinning jump: prickly things only bounce him */ whirl: boolean; /** the wing suit has already lifted him since he last stood */ flown: boolean; /** seeds thrown in this burst */ shots: number; lock: number; lift: number; cool: number;
   lives: number; /** how many times he has run out of lives */ conts: number; /** no lives left: sits out until a lantern, a restart or the next place */ gone: boolean; /** drops he picked up himself */ got: number;
-  duck: boolean; /** holding the friend up */ carry: boolean; /** being held up */ up: boolean; upT: number; chain: number; landT: number; twirl: number; dizzy: number; slamT: number; /** the second jump is spent */ hopped: boolean; /** turning at speed */ skid: boolean; /** how well he rang the bell: 0 not yet, 1 to 3 */ rang: number; /** seconds in the puff */ puffT: number; swim: boolean; /** the ground under him: which way is up, 0 = flat */ slope: -1 | 0 | 1; /** sliding on his belly: squashes what he hits */ slide: boolean;
+  /** riding a jet of water */ jet: boolean; duck: boolean; /** holding the friend up */ carry: boolean; /** being held up */ up: boolean; upT: number; chain: number; landT: number; twirl: number; dizzy: number; slamT: number; /** the second jump is spent */ hopped: boolean; /** turning at speed */ skid: boolean; /** how well he rang the bell: 0 not yet, 1 to 3 */ rang: number; /** seconds in the puff */ puffT: number; swim: boolean; /** the ground under him: which way is up, 0 = flat */ slope: -1 | 0 | 1; /** sliding on his belly: squashes what he hits */ slide: boolean;
 }
 /** how near the friend must be to be picked up: the button shows at the same distance */
 export const GRAB = 1.5;
@@ -62,6 +62,7 @@ export function foeAt(f: Foe, t: number): { x: number; y: number; dir: 1 | -1; u
 export const isHot = (f: Foe, t: number) => f.kind === "cinder" && part(t / 3.4 + f.phase) < 0.5;
 const PRICKLY = (f: Foe, t: number) => f.kind === "burr" || f.kind === "spud" || f.kind === "spark" || isHot(f, t);
 /* the workings of the two new worlds, all sums of the clock too */
+/** how far outside the water still counts as in it */ const JET_SIDE = 0.4;
 export const jetOn = (j: Jet, t: number) => { const h = part(t / j.every + j.phase); return h < j.on ? Math.min(1, h / 0.06, (j.on - h) / 0.05) : 0; };
 /** Just before a jet comes on it fizzes, so nobody is caught out. */
 export const jetSoon = (j: Jet, t: number) => part(t / j.every + j.phase) > 1 - 0.7 / j.every;
@@ -130,7 +131,7 @@ export class World {
   lamp = -1; boss: BossState | null = null; won = 0; drops = 0; seeds = 0; /** ledges that gave way: when */ crumbs = new Map<string, number>(); /** when each button was last pressed */ plateAt: number[] = []; /** rising heat: which time, and since when */ tides: { n: number; t0: number }[] = []; /** one screen: how far apart they may be (0 = as far as they like) */ tether = 0; falls = 0; private clock = 0; resets = 0; /** drops carried over towards the next extra life */ bank = 0; /** true while old marks are being handed over */ replay = false; /** numbers the words between the two; Duo starts it somewhere new each time a level is joined */ seq = 0; private said = new Set<string>();
   /** `mine`: which players this phone moves. The rest are puppets. */
   constructor(readonly lv: Level, readonly mine: (0 | 1)[], count: 1 | 2) {
-    this.plateAt = (lv.plates ?? []).map(() => -99); this.tides = (lv.tides ?? []).map(() => ({ n: 0, t0: -99 })); this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.p.push({ id: i as 0 | 1, x: lv.start.x - i * 1.1, y: lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, spinHeld: true, whirl: false, flown: false, shots: 0, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, skid: false, rang: 0, puffT: 0, swim: false, slope: 0, slide: false });
+    this.plateAt = (lv.plates ?? []).map(() => -99); this.tides = (lv.tides ?? []).map(() => ({ n: 0, t0: -99 })); this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.p.push({ id: i as 0 | 1, x: lv.start.x - i * 1.1, y: lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, spinHeld: true, whirl: false, flown: false, shots: 0, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, skid: false, rang: 0, puffT: 0, swim: false, slope: 0, slide: false, jet: false });
   }
   tile(tx: number, ty: number): string { if (tx < 0 || tx >= this.lv.w) return "#"; if (ty < 0 || ty >= this.lv.h) return " "; const c = this.lv.g[ty][tx]; if (c === " " || c === "#") return c; if ((isPot(c) || c === "x") && this.marks.has(`p${tx},${ty}`)) return " "; if (c === "G" && this.boss?.hp === 0) return " "; if (c === "c") { const d = this.t - (this.crumbs.get(`${tx},${ty}`) ?? -99); return d > CRUMB && d < CRUMB_BACK ? " " : c; } if (c === "q") return (this.lv.plates ?? []).some((q, i) => this.plate(i) > 0 && q.tiles.some(([a, b]) => a === tx && b === ty)) ? c : " "; return c; }
   /** The height of the slope under a spot, if there is one. */
@@ -142,9 +143,17 @@ export class World {
   /** What the air is like here, for the sound of a voice. */
   air(x: number, y: number): Air { if (this.wet(x, y + 0.5)) return "water"; for (const m of this.lv.moods ?? []) if (x > m.x && x < m.x + m.w && y > m.y && y < m.y + m.h) return m.kind; return this.lv.air ?? "open"; }
   wet(x: number, y: number) { return this.lv.waters.some((v) => x > v.x && x < v.x + v.w && y > v.y && y < v.y + v.h); }
+  /** What somebody can do at this moment, for the swipes (thumbs.ts). */
+  can(p: Player): Now { const pal = this.p.find((q) => q !== p && !down(q)); return { ground: p.ground, slide: p.slide, carry: p.carry, near: !!pal && !p.up && !p.carry && !pal.up && !pal.carry && p.ground && pal.ground && p.cool <= 0 && Math.abs(pal.x - p.x) < GRAB && Math.abs(pal.y - p.y) < 0.6, swim: p.swim, float: p.drift || p.up, power: p.power === "sling" || p.power === "chilli" }; }
   solid(tx: number, ty: number) { return SOLID.has(this.tile(tx, ty)); }
   private say(e: Fx["e"], x: number, y: number, id?: number, v?: number) { this.fx.push({ e, x, y, id, v }); }
 
+  /** Riding a jet of water (Mikey, 26 Dec 2026: "I can get really close, but I can't actually get it"). It carries you up and holds you at the top; a fresh jump there is a full jump, and going off the side throws you clear. */
+  private ride(p: Player, k: Input, dir: number, g: number, dt: number) {
+    const j = (this.lv.jets ?? []).find((q) => q.kind === "lift" && p.x > q.x - JET_SIDE && p.x < q.x + q.w + JET_SIDE && p.y > q.y - 0.2 && p.y < q.y + q.h + (p.jet ? 1.4 : 0) && jetOn(q, this.t) > 0.5);
+    if (!j) { if (p.jet && !p.ground && dir && p.slam === 0) p.vy = Math.max(p.vy, k.jump ? 16.5 : 12); p.jet = false; return; }
+    p.jet = true; if (p.y >= j.y + j.h) return; p.coyote = 0.12; p.hops = 0; p.hopped = false; const room = j.y + j.h - p.y, up = Math.min(k.jump || p.glide ? 11 : 9, 3 + room * 5); if (p.vy < up) p.vy = Math.min(up, p.vy + (g + 70) * dt); if (!dir) p.vx += (j.x + j.w / 2 - p.x) * 9 * dt;
+  }
   /** Something happened, here or on the other phone. Safe to repeat. */
   mark(m: string, by?: number): boolean {
     const k = m[0];
@@ -220,7 +229,7 @@ export class World {
   private grow(p: Player) { p.hearts = 2; if (!this.free(p.x, p.y, TALL2)) p.duck = true; this.say("grow", p.x, p.y + 0.8, p.id); }
   private lampSpot() { const l = this.lamp >= 0 ? this.lv.lamps[this.lamp] : null; return l ? { x: l.x, y: l.y } : { x: this.lv.start.x, y: this.lv.start.y }; }
   private knock(p: Player) { if (p.out) return; p.out = 1.6; p.hearts = START_HEARTS; if (p.carry) this.letGo(p, false); p.up = false; p.duck = false; p.dizzy = 0; p.lives = Math.max(0, p.lives - 1); if (!p.lives) p.conts++; p.power = ""; p.vx = p.vy = 0; p.slam = 0; p.glide = false; p.lift = -1; this.falls++; this.say("out", p.x, p.y + 0.5, p.id); }
-  hurt(p: Player, from: number) { if (p.inv > 0 || p.out || p.drift || p.gone || p.up || p.rang || this.won) return; const was = p.power; if (p.power) p.power = ""; else if (--p.hearts <= 0) return this.knock(p); p.inv = 1.8; p.vx = p.x < from ? -7 : 7; p.vy = 9; p.lock = 0.22; p.slam = 0; p.ground = false; if (p.carry) this.letGo(p, false); this.say("hurt", p.x, p.y + 0.6, p.id); this.say("shrink", p.x, p.y + 0.6, p.id, was ? 2 : 1); }
+  hurt(p: Player, from: number) { if (p.inv > 0 || p.out || p.drift || p.gone || p.up || p.rang || this.won) return; const was = p.power; if (p.power) p.power = ""; else if (--p.hearts <= 0) return this.knock(p); p.inv = 1.8; p.vx = p.x < from ? -5.5 : 5.5; p.vy = 8; p.lock = 0.2; p.slam = 0; p.ground = false; if (p.carry) this.letGo(p, false); this.say("hurt", p.x, p.y + 0.6, p.id); this.say("shrink", p.x, p.y + 0.6, p.id, was ? 2 : 1); }
   private comeBack(p: Player) {
     if (!p.lives) { p.gone = true; this.say("gone", p.x, Math.max(1, p.y), p.id); return; }
     const pal = this.p.find((q) => q !== p && !down(q)); p.inv = 2; p.vx = p.vy = 0; p.held = true; p.buf = 0; p.drift = true; if (pal) { p.x = Math.max(1, pal.x - 5); p.y = Math.min(this.lv.h + 1, pal.y + 6); this.say("back", p.x, p.y, p.id); } // nobody up: step() restarts them both
@@ -242,9 +251,9 @@ export class World {
     if (p.up) { // carried: jump to wriggle free
       p.upT += dt; if (!other || down(other) || (!other.carry && p.upT > 0.6)) { p.up = false; p.vy = 4; } else { p.x = other.x; p.y = other.y + tallOf(other) + 0.02; p.vx = other.vx; p.vy = 0; p.face = other.face; p.ground = false; if (press && p.upT > 0.35) { p.up = false; p.vy = 13; p.buf = 0; if (!this.free(p.x, p.y)) p.y = other.y; this.say("jump", p.x, p.y, p.id); } this.touch(p); return; }
     }
-    if (p.carry) { p.upT += dt; if (!other || down(other) || (!other.up && p.upT > 0.6)) p.carry = false; else if (spin) { this.letGo(p, true); p.twirl = 0.45; } else if (act) { this.letGo(p, false); return; } }
+    let flung = false; if (p.carry) { p.upT += dt; if (!other || down(other) || (!other.up && p.upT > 0.6)) p.carry = false; else if (spin) { this.letGo(p, true); p.twirl = 0.45; flung = true; /* throwing is not also a spinning jump */ } else if (act) { this.letGo(p, false); return; } }
     const near = !!pal && !pal.up && !pal.carry && Math.abs(pal.x - p.x) < GRAB && Math.abs(pal.y - p.y) < 0.6;
-    let used = false; if (act && near && p.ground && pal!.ground && !p.carry && p.cool <= 0) { p.carry = true; p.upT = 0; used = true; this.tell(p.id, "grab"); }
+    let used = false; if (act && !k.fire && near && p.ground && pal!.ground && !p.carry && p.cool <= 0) { p.carry = true; p.upT = 0; used = true; this.tell(p.id, "grab"); }
     // Bodies are solid: walk into each other and you both get pushed.
     if (pal && !p.carry && !pal.up && pal.inv <= 0 && p.inv <= 0) { const dx = p.x - pal.x, ov = 0.64 - Math.abs(dx); if (ov > 0 && Math.abs(p.y - pal.y) < 0.8) { const sd = Math.sign(dx) || (p.id ? 1 : -1); p.x += sd * ov * 9 * dt; const hit = (pal.vx - p.vx) * sd; if (hit > 4 && p.lock <= 0) { p.vx += sd * hit * 0.9; p.lock = 0.13; if (hit > 9 && p.ground) { p.vy = 5.5; p.ground = false; p.lift = -1; } this.say("bump", p.x - sd * 0.3, p.y + 0.5, p.id); } } }
     // Ducking: small, and you slide.
@@ -270,7 +279,7 @@ export class World {
       else if (press && p.twirl <= 0 && p.vy < 9 && p.power !== "kite") { p.twirl = 0.42; p.vy = Math.max(p.vy, p.vy < -4 ? -1 : 2.5); this.say("twirl", p.x, p.y + 0.5, p.id); }
     }
     // Spin: a spinning jump from the ground, one more lift in the air, and with wings, straight up.
-    if (spin && !p.carry && p.slam === 0 && !p.duck) {
+    if (spin && !flung && !p.carry && p.slam === 0 && !p.duck) {
       if (p.swim) { if (p.twirl <= 0) { p.twirl = 0.4; p.vy = Math.max(p.vy, 5); this.say("stroke", p.x, p.y + 0.4, p.id, 6); this.lv.foes.forEach((f, i) => { const q = foeAt(f, this.t); if (f.kind === "fin" && !this.deadAt.has(i) && Math.hypot(q.x - p.x, q.y - p.y) < 1.6) this.mark("f" + i); }); } }
       else if (p.power === "wing" && !p.flown) { p.flown = true; p.whirl = true; p.vy = 24; p.twirl = 0.9; p.ground = false; p.lift = -1; p.coyote = 0; p.landT = this.t; this.say("fly", p.x, p.y + 0.5, p.id); }
       else if (p.ground) { p.vy = 15.5; p.twirl = 0.6; p.whirl = true; p.ground = false; p.lift = -1; p.coyote = 0; this.say("twirl", p.x, p.y + 0.5, p.id); }
@@ -280,7 +289,7 @@ export class World {
     if (k.down && !p.swim && !p.slide && !p.ground && p.slam === 0 && p.coyote <= 0 && p.vy < 13 && !p.wall) { p.slam = 0.17; p.vx = 0; p.vy = 0; p.glide = false; }
     if (p.slam > 0) { p.slam -= dt; p.vy = 0; if (p.slam <= 0) { p.slam = -1; p.vy = -27; } }
     else if (p.slam < 0) p.vy = -27;
-    else if (!p.swim) { const g = p.vy > 0 ? (k.jump ? (p.vy < 3 ? 31 : 37) : 72) : 54; p.vy -= g * dt; p.glide = (p.power === "kite" || p.power === "wing") && k.jump && p.vy < 0; if (p.glide && p.vy < -2.6) p.vy = -2.6; if (p.wall && p.vy < -4.5) p.vy = -4.5; if (p.vy < -21) p.vy = -21; if (this.wind(p.x, p.y + 0.4) || (this.lv.jets ?? []).some((j) => j.kind === "lift" && p.x > j.x && p.x < j.x + j.w && p.y > j.y - 0.2 && p.y < j.y + j.h && jetOn(j, this.t) > 0.5)) { const up = p.glide || k.jump ? 9 : 6.5; if (p.vy < up) p.vy = Math.min(up, p.vy + (g + 46) * dt); } }
+    else if (!p.swim) { const g = p.vy > 0 ? (k.jump ? (p.vy < 3 ? 31 : 37) : 72) : 54; p.vy -= g * dt; p.glide = (p.power === "kite" || p.power === "wing") && k.jump && p.vy < 0; if (p.glide && p.vy < -2.6) p.vy = -2.6; if (p.wall && p.vy < -4.5) p.vy = -4.5; if (p.vy < -21) p.vy = -21; if (this.wind(p.x, p.y + 0.4)) { const up = p.glide || k.jump ? 9 : 6.5; if (p.vy < up) p.vy = Math.min(up, p.vy + (g + 46) * dt); } this.ride(p, k, dir, g, dt); }
     if (act && !used && !p.carry && p.power === "sling" && p.cool <= 0) { p.cool = 0.32; p.throws++; this.leaf(p.x, p.y, p.face, true); this.say("throw", p.x, p.y + 0.6, p.id); }
     // The chilli coat: two quick seeds, then a breather.
     if (act && !used && !p.carry && p.power === "chilli" && p.cool <= 0) { p.shots = p.shots % 2 + 1; p.cool = p.shots === 2 ? 0.85 : 0.2; p.throws++; this.leaf(p.x, p.y, p.face, true, true); this.say("throw", p.x, p.y + 0.9, p.id); }

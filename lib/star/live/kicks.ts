@@ -99,7 +99,7 @@ export function shoot(S: State, m: Man, a: ShotAsk): number {
   const body = clamp((Math.abs(angDiff(m.face, Math.atan2(a.dy, a.dx))) - 0.7) / 1.6, 0, 1) * (a.kind === "backheel" || a.kind === "overhead" ? 0 : 1);
   const P = m.you ? S.perks : undefined, mine = P ? (P.includes("curler") && (a.kind === "finesse" || Math.abs(a.curl) > 0.3) ? 0.65 : 1) * (P.includes("clutch") && S.clock > 4500 ? 0.65 : 1) * (P.includes("fox") && f.d < 13 ? 0.6 : 1) : 1;
   // degrees, one standard deviation
-  const sd = (0.75 + (1 - skill) * 3.6) * sp.err * (m.you && S.perks?.includes("rocket") ? 0.9 : 1 + clamp((f.d - 20) * 0.05, 0, 0.8)) * (1 + press * 1.25 + run * 0.3 + body * 1.1 + a.timing * 1.9 + Math.max(0, a.power - 0.8) * 1.1) * (1 + (1 - m.energy) * 0.35) * (a.steady ?? 1) * mine;
+  const sd = (0.75 + (1 - skill) * 3.6) * sp.err * (m.you && S.perks?.includes("rocket") ? 0.9 : 1 + clamp((f.d - 20) * 0.05, 0, 0.8)) * (1 + press * 1.25 + run * 0.3 + body * 1.1 + a.timing * 1.9 + Math.max(0, a.power - 0.8) * 1.1) * (1 + (1 - m.energy) * 0.35) * (a.steady ?? 1) * mine * (m.you && !S.practice && !S.lesson ? 1 + clamp((S.straight ?? 0) - 0.5, 0, 1) * 1.1 : 1); // flat out for a while: no time to set himself. Ease off or cut inside first
   const off = gauss(S) * sd * Math.PI / 180, c = Math.cos(off), n = Math.sin(off);
   const gy = goalY(m.team), xg = openXg(m.team, b.x, b.y) * (air ? 0.62 : 1);
   b.vx = f.vx * c - f.vy * n; b.vy = f.vx * n + f.vy * c;
