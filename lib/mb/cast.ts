@@ -63,7 +63,7 @@ export function bugMesh(kind: string): Bug {
   else if (kind === "chick") { body.add(S("shell", shiny), S("body"), S("eyes", wet, false)); feet(2, -0.2, 0.36, 0.25, 0.22); }
   else if (kind === "cinder") { const h = new THREE.Group(), c = new THREE.Group(); h.add(S("hot", hot("#ff5a10", 0.75))); c.add(S("cold", shiny)); body.add(h, c, S("body", skin, false), S("eyes", wet, false)); parts.push(h, c); feet(2, -0.16, 0.32, 0.22, 0.16); }
   else if (kind === "spud") { const b = new THREE.Group(); b.position.y = 0.72; b.add(S("body"), S("eyes", wet, false)); body.add(b); parts.push(b); }
-  else if (kind === "spark") body.add(S("body", hot("#ff6a10", 0.6)), S("eyes", wet, false));
+  else if (kind === "spark") body.add(S("body", hot("#ff4a00", 0.1)), S("eyes", wet, false));
   else if (kind === "burr") body.add(S("body"), S("eyes", wet, false));
   else { kind = "spider"; body.add(S("body"), S("eyes", wet, false)); for (let i = 0; i < 8; i++) hang(S(`leg${i}`), ((i >> 1) - 1.5) * 0.1, 0.45, (i % 2 ? 1 : -1) * 0.28); const th = new THREE.Mesh(paint(at(rod(0.012, 0.012, 1, 4), 0, 0.5, 0), "#f4f0ff"), skin); hang(th, 0, 0.8, 0); }
   g.scale.setScalar(1.1); return { g, body, parts, mats, turn: 0 };

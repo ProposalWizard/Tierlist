@@ -33,9 +33,9 @@ export const pictured = (theme: string) => !!place(theme);
 const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
 let stocked = false;
 /** Brings in the pictures of the other places quietly, one at a time, so walking into one never waits for the line. */
-export function stock() {
+export function stock(low: boolean) {
   const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (stocked || typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return; stocked = true;
-  const list = ["hearth", "roots", "shed", "flue", "plot"].flatMap((t) => [...LAYERS, ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f)));
+  const list = ["hearth", "roots", "shed", "flue", "plot"].flatMap((t) => [...LAYERS.map((f, i) => (low && i < 3 ? `${f}-s` : f)), ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f)));
   const next = () => { if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { soon("bosses"); return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
 }
 

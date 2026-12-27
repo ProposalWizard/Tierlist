@@ -11,7 +11,7 @@ export class Engine {
   /** Which world the map will most likely open on: built behind the title and the choosing screen. */ ahead = 0; private easy = 0;
   private land() { if (!this.map) { this.map = new MapView(this.view); if (this.view.swapped) this.map.swap(); } return this.map; }
   /** True while there is something to wait for. */
-  private wait() { const g = this.getting; if (!g) return false; if (!(g === "map" ? this.land().work(12) : this.view.ready())) return true; this.getting = ""; stock(); this.onReady(); return false; }
+  private wait() { const g = this.getting; if (!g) return false; if (!(g === "map" ? this.land().work(12) : this.view.ready())) return true; this.getting = ""; stock(this.view.size.low); this.onReady(); return false; }
   /** Walk about on the world map. */
   toMap(t: Trip, players: number, mine: number[]) { this.view.sharp(1.5); if (this.view.settle()) this.map?.again(); if (this.playing) this.w = this.scene(); this.playing = false; this.paused = false; this.land(); this.map!.players = players; this.map!.mine = mine; if (this.duo) this.duo.onRoam = (x, z, w, r, o) => { this.map?.friend(1 - this.duo!.me, x, z, w, r); if (this.map) this.map.form[1 - this.duo!.me] = o; }; if (this.onMap) this.map!.set(t); else this.map!.show(t); this.onMap = true; if (!this.map!.work(0)) this.getting = "map"; }
   setTrip(t: Trip) { if (!this.onMap) return; this.map?.set(t); if (!this.map?.work(0)) this.getting = "map"; }
