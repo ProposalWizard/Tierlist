@@ -22,3 +22,6 @@ v5 (27 Dec 2026), Harry: "the header can leave after 11 seconds". The closing qu
 ## v6 (27 Dec 2026): the sound, after measuring the example
 The example: three swells, one drop at 8.4 s (+10 dB), the same 808 beat for 23 s, no effects, -9 LUFS. Ours was an orchestra score with no drop, -14.5.
 Now: our own dark bass track (`episodes/e056_phonk*.py`), three swells, drop at 11.24 s (Ronaldo to United, header leaves), one bar of nothing when the floor breaks (29.6), beat back for the climb (31.6), one note sliding down at the top (38.1). Only the big hits kept: gate, tackle, walls, bicycle kick, floor. -10 LUFS (`loud` in comp.py).
+
+## v7 (27 Dec 2026)
+Harry: "why us the 2000 not in the middle and the seperation between the top and bottom is not clear enough, sounds still not clear enough". A solid bar right across between the lanes with the year in its middle (`bar` in comp.py). Sound: cleaner beat with our own knock, clap and hats on top, less sub and mud, the big hits louder and brighter, the music steps back 8 dB under each (`hit` in comp.py).

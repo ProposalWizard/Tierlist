@@ -42,7 +42,7 @@ for q in TG: q['one']=pillpic([q['text']],q['colour']);q['two']=pillpic(q['text'
 def tags(i,t):
     for n,q in enumerate(TG):
         L=LAB.get(str(int(round(t*FPS))));x0,x1,y0,y1=L[n];mode=next(m for a,m in reversed(q['when']) if t>=a);co,al=q['two' if mode=='left' else 'one'];z=min(1.,max(.62,(y1-y0)/38));h,w=int(co.shape[0]*z),int(co.shape[1]*z)
-        cx,cy={'left':(x0-10-w/2,y1+4),'right':(x1+10+w/2,(y0+y1)/2),'leftone':(x0-10-w/2,(y0+y1)/2),'above':((x0+x1)/2,y0-14-h/2),'below':((x0+x1)/2,y1+86*z+h/2)}[mode];cx=min(1010-w/2,max(60+w/2,cx));a,b=int(cy-h/2),int(cx-w/2);co=cv2.resize(co,(w,h),interpolation=cv2.INTER_AREA);al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None];r=i[a:a+h,b:b+w];r[:]=r*(1-al)+co*al
+        cx,cy={'left':(x0-10-w/2,y1+4),'right':(x1+10+w/2,(y0+y1)/2),'leftone':(x0-10-w/2,(y0+y1)/2),'above':((x0+x1)/2,y0-14-h/2),'below':((x0+x1)/2,y1+86*z+h/2)}[mode];cx=min(1010-w/2,max(60+w/2,cx));cy=max(cy,barlow(t)+h/2+8) if mode=='left' and BA and t<BA['end'] else cy;a,b=int(cy-h/2),int(cx-w/2);co=cv2.resize(co,(w,h),interpolation=cv2.INTER_AREA);al=cv2.resize(al,(w,h),interpolation=cv2.INTER_AREA)[...,None];r=i[a:a+h,b:b+w];r[:]=r*(1-al)+co*al
 def header(lines,y,sz=56):
     """'header' [[from,to,[lines],top y,size]]: TikTok's own caption look, a white box hugging each line. A line may end in one emoji."""
     f=ImageFont.truetype(REPO+'/.recordings/fonts/TikTokSans.ttf',sz)
@@ -59,6 +59,20 @@ def header(lines,y,sz=56):
         if em: g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),em,font=ef,embedded_color=True);k=int(sz*1.08);g=g.resize((k,k),Image.LANCZOS);im.alpha_composite(g,(int(x+w-k),int(cy-k/2)))
     a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);B=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);a=a[B[0]:B[1],B[2]:B[3]];return B,a[...,:3][...,::-1].copy(),a[...,3:]/255
 HD=[(q[0],q[1],*header(q[2],q[3],q[4])) for q in E.get('header',[])]
+# 'bar': {'end': second} the line between the two lanes: a solid strip right across under the top floor (bar.json: where, frame by frame), the year in its middle, a shadow under it
+BA=E.get('bar');BJ=json.load(open(WD+'/bar.json')) if BA else {};YP={}
+def yearpic(t,sz):
+    if (t,sz) not in YP:
+        f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',sz);k=Image.new('RGBA',(int(f.getlength(t))+40,int(sz*1.4)));ImageDraw.Draw(k).text((k.width/2,k.height/2),t,font=f,fill=(255,216,74,255),anchor='mm',stroke_width=2,stroke_fill=(8,10,18,255));a=np.asarray(k,np.float32);YP[t,sz]=(a[...,:3][...,::-1].copy(),a[...,3:]/255)
+    return YP[t,sz]
+def barplace(t): yl,yr,u=BJ[str(min(len(BJ)-1,int(round(t*FPS))))];up=sum(p*max(0,min(1,(t-a_)/.8,(b_-t)/.8)) for a_,b_,p in BA.get('up',[]));return yl-up,yr-up,int(min(96,max(70,u*.60)))
+def barlow(t): p=barplace(t);return max(p[0],p[1])+p[2]
+def bar(i,t):
+    if t>=BA['end']+.3: return
+    yl,yr,h=barplace(t);k=1-max(0.,(t-BA['end'])/.3);y0=int(min(yl,yr))-2;y1=int(max(yl,yr))+h+170;q=i[y0:y1];xs=np.arange(X)[None];ys=np.arange(y0,y0+len(q))[:,None];d=ys-(yl+(yr-yl)*xs/X)
+    al=np.where(d<0,0.,np.where(d<h,.97,np.clip(1-(d-h)/62,0,1)**1.4*.75))*k;co=np.empty(q.shape,np.float32);co[:]=(24,14,10);ln=((d>=0)&(d<6))|((d>=h-6)&(d<h));co[ln]=(255,255,255);q[:]=q*(1-al[...,None])+co*al[...,None]
+    n=next((x[2] for x in E['years'] if x[0]<=t<x[1]),None)
+    if n: c_,a_=yearpic(n,int(h*.80));cy=int((yl+yr)/2+h/2);r=i[cy-c_.shape[0]//2:cy-c_.shape[0]//2+c_.shape[0],X//2-c_.shape[1]//2:X//2-c_.shape[1]//2+c_.shape[1]];r[:]=r*(1-a_*k)+c_*a_*k
 def follow():
     f=ImageFont.truetype(REPO+'/.recordings/fonts/Poppins-ExtraBold.ttf',66);t='Follow for more';w=int(f.getlength(t))+92;im=Image.new('RGBA',(X,Y));d=ImageDraw.Draw(im);y=E.get('popy',1150);sh=Image.new('RGBA',(X,Y));ImageDraw.Draw(sh).rounded_rectangle((X/2-w/2,y-58,X/2+w/2,y+70),30,fill=(0,0,0,130));im=Image.alpha_composite(im,sh.filter(ImageFilter.GaussianBlur(14)));d=ImageDraw.Draw(im);d.rounded_rectangle((X/2-w/2,y-62,X/2+w/2,y+62),30,fill=(255,225,74,255));d.text((X/2,y+3),t,(11,28,51,255),font=f,anchor='mm');a=np.asarray(im,np.float32);q=np.where(a[...,3]>0);b=(q[0].min(),q[0].max()+1,q[1].min(),q[1].max()+1);c=a[b[0]:b[1],b[2]:b[3]];return b,c[...,:3][...,::-1],c[...,3:]/255
 def logo():
@@ -76,6 +90,7 @@ def picture(p,t):
             i=j/5
     c=next((c for c in CI if c[0]-.02<=t<c[1]),None)
     if c: f,a=c[2],c[3];h,w=f.shape;y0=CY-h//2;x0=X//2-w//2;r=i[y0:y0+h,x0:x0+w];r[:]=r*(1-a[...,None])+255*f[...,None]
+    if BA: bar(i,t)
     if TG: tags(i,t)
     for a_,b_,B,co,al in HD:
         if a_<=t<b_: r=i[B[0]:B[1],B[2]:B[3]];r[:]=r*(1-al)+co*al
@@ -112,6 +127,9 @@ def sound():
         if s.get('wrap') and LOOP:   # {'wrap': [file, second where it starts at the top of the video, loudness]}
             q=s['wrap'];x=int(.5*SR);h=load(next(p for p in (W+f"/foley/{q[0]}.mp3",REPO+f"/public/sfx/{q[0]}.mp3",REPO+f"/public/star/music/{q[0]}.mp3") if os.path.exists(p)));h=h*(db(q[2]-lufs(h)));g=h[int(q[1]*SR)-x:int(q[1]*SR)];r=np.linspace(0,1,len(g))[:,None];a[-len(g):]=a[-len(g):]*np.cos(r*1.571)+g*np.sin(r*1.571)
         if s.get('duck',0): a=a*(1-(1-db(-s['duck']))*du[i:j,None])
+        if s.get('hit'):   # a moment you must hear: brighter, and the music steps back under it
+            from scipy.signal import butter,sosfilt
+            a=a+sosfilt(butter(1,2200,btype='high',fs=SR,output='sos'),a,axis=0)*.9;H_=np.zeros(N);L_=min(len(a),int(s['hit']*SR));H_[i:i+L_]=1;H_=np.convolve(H_[::48],np.hanning(60)/np.hanning(60).sum(),'same');M*=(1-(1-db(-8))*np.interp(np.arange(N),np.arange(len(H_))*48,H_))[:,None]
         M[i:j]+=a
     M*=db(-14-lufs(M))
     if E.get('loud'):   # a louder master ('loud': LUFS) with a look-ahead limiter at -1 dB, so heavy bass stays clean
