@@ -85,7 +85,7 @@ function show(id){const ol=list(id),li=Object.fromEntries([...ol.children].map(x
 const saving={},again={};
 async function save(id){
  try{localStorage.setItem('toty26-'+id,JSON.stringify(order[id]))}catch(e){}
- if(!db){touched=true;say('Kept on this device. Copy it when you are done.');return}
+ if(!db){touched.add(id);say('Kept on this device. Copy it when you are done.');return}
  if(saving[id]){again[id]=true;return}
  saving[id]=true;say('Saving…');
  try{do{again[id]=false;await db.doc('order/'+id).set({players:[...order[id]]})}while(again[id]);say('Saved')}
@@ -126,14 +126,16 @@ const local=()=>{for(const p of POS)try{const l=JSON.parse(localStorage.getItem(
 const go=t=>{if(ready)return;ready=true;document.body.classList.remove('busy');say(t)};
 document.body.classList.add('busy');mark();
 // The owner's order lives in the page's database, which only the owner and editors can read. Anyone else keeps an order of their own on their device.
-let touched=false;
+const touched=new Set();                                            // moved before the database answered: sent up as soon as it does
 const mine=()=>{clearTimeout(timer);db=null;if(!ready)local();if(!dragging)go('Your order is kept on this device. Copy it when you are done.')};
 const timer=setTimeout(()=>mine(),5000);
 (async()=>{
  let d=null;try{d=await window.claude?.use('db')}catch(e){}
  if(!d)return mine();
- try{d.collection('order').onSnapshot(s=>{if((s.metadata?.fromCache&&!db)||(touched&&!db))return;
-   const first=!db;db=d;clearTimeout(timer);for(const x of s.docs)take(x.id,x.data().players);
+ try{d.collection('order').onSnapshot(s=>{if(s.metadata?.fromCache&&!db)return;
+   const first=!db;db=d;clearTimeout(timer);for(const x of s.docs)if(!first||!touched.has(x.id))take(x.id,x.data().players);
+   if(first){if(!s.docs.length)for(const p of POS)try{if(localStorage.getItem('toty26-'+p.id)&&!touched.has(p.id)){take(p.id,JSON.parse(localStorage.getItem('toty26-'+p.id)));touched.add(p.id)}}catch(e){}
+    for(const id of touched)save(id);touched.clear()}
    if(!ready)go(s.docs.length?'Saved order loaded':'Every move saves by itself');else if(first)say('Every move saves by itself');else if(!Object.values(saving).some(Boolean))say('Saved')},mine)}
  catch(e){mine()}
 })();
