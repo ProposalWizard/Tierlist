@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { bossMesh, bugMesh, SOFT, WET, elbows, hero, type Body, type Boss, type Bug } from "./cast";
 import { at, ball, C, clay, damp, fade, merge, noise, outline, paint, petal, rnd, rod, spin, surfaces, U } from "./clay";
-import { cloudArt, mix } from "./ink"; import { blockPaint, blockShape, cloudPics, dimmed, hung, jarPaint, jarShape, pic, pictured, shelves } from "./art";
+import { cloudArt, mix } from "./ink"; import { SEEN_AS, blockPaint, blockShape, cloudPics, dimmed, hung, jarPaint, jarShape, pic, pictured, shelves } from "./art";
 import { DEEP, ground, INDOORS, INKED, many, plants, water } from "./garden";
 import { Glass, skyLight } from "./glass";
 import type { Foe, Level, Theme } from "./levels";
@@ -33,6 +33,7 @@ export const LOOKS: Record<Theme, Look> = {
   flue: { sky: ["#1b1a33", "#3b3354", "#8a5a5c"], fog: "#3f3552", sun: "#d8c4ff", sunI: 2.1, amb: "#a9a0d8", gnd: "#5a2f34", ambI: 1.3, top: "#77728c", top2: "#c4bdd4", soil: "#6b4452", soil2: "#28182f", hills: ["#453a5a", "#524566", "#625270"], leaf: ["#6a6280", "#857c9a", "#5a5270"], flower: ["#ff8a3a", "#ffd24a", "#ff8a3a", "#ffb347"], glow: true, rim: "#c9b8ff" },
   night: { sky: ["#0c1040", "#2f3a94", "#9a6cc8"], fog: "#474e9f", sun: "#b4c6ff", sunI: 2.2, amb: "#8f9cf5", gnd: "#4b3a80", ambI: 1.2, top: "#2f9474", top2: "#7fe8a0", soil: "#5f4c94", soil2: "#271c56", hills: ["#38469a", "#4a58a8", "#606cba"], leaf: ["#24787c", "#3fa088", "#6a58c0"], flower: ["#fff2a0", "#90f0ff", "#ff9ae0", "#ffffff"], glow: true, rim: "#b8d4ff" },
 };
+for (const [k, v] of Object.entries(SEEN_AS)) (LOOKS as Record<string, Look>)[k] = (LOOKS as Record<string, Look>)[v];
 const T = (n: string) => sculpted("things", n); /** the same material for all the sculpted things of one kind */
 const WHITE = new THREE.Color("#fff4e0");
 const ITEM: Record<string, string> = { heart: "#7fd04a", kite: "#4ec9c0", sling: "#9ad152", hopper: "#d7e84a", pebble: "#8fa4b4", clover: "#ffc93f", chilli: "#f0402a", wing: "#e0a43e" };

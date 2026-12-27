@@ -5,7 +5,7 @@
  * in public/mb/art/<place>. The game only hangs them up, so they cost a phone almost nothing.
  */
 import * as THREE from "three";
-import { carved } from "./sculpt";
+import { carved, soon } from "./sculpt";
 import { C, SWAY, U, rnd } from "./clay";
 import type { Level } from "./levels";
 import type { Look } from "./view";
@@ -24,12 +24,25 @@ const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]
   hearth: { clouds: 0, plants: [["logs", 2], ["candles", 2], ["kettle", 1.5], ["coals", 2]], back: inside("#4c2048", "#6e2c3a", "#7e3032") },
   flue: { clouds: 0, plants: [["coals", 2], ["candles", 2], ["pipe", 2], ["rocks", 1.5]], back: inside("#221f52", "#3c3870", "#46407c") },
 };
-export const pictured = (theme: string) => !!PLACES[theme];
+/** The old places that wear a new one's pictures. */
+export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", pond: "plot", cave: "roots" };
+const place = (theme: string) => PLACES[SEEN_AS[theme] ?? theme];
+export const pictured = (theme: string) => !!place(theme);
+
+/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 1;
+const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
+let stocked = false;
+/** Brings in the pictures of the other places quietly, one at a time, so walking into one never waits for the line. */
+export function stock() {
+  const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (stocked || typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return; stocked = true;
+  const list = ["hearth", "roots", "shed", "flue", "plot"].flatMap((t) => [...LAYERS, ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f)));
+  const next = () => { if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { soon("bosses"); return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
+}
 
 /* ── fetching ── the cover stays up until every picture a place needs is here (view.ts asks). */
 const got = new Map<string, THREE.Texture>(); let waiting = 0, since = 0;
 export function pic(theme: string, f: string, wrap = false) {
-  const k = `/mb/art/${SAME.has(f) ? "plot" : theme}/${f}.webp`; let t = got.get(k);
+  const k = file(theme, f); let t = got.get(k);
   if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.TextureLoader().load(k, end, undefined, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
   return t;
 }
@@ -63,15 +76,15 @@ function standing(map: THREE.Texture, color: THREE.Color, sway: number) {
   const m = flat({ map, color, ...cut, side: THREE.DoubleSide, alphaTest: 0.02 }); m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U, { uSway: { value: sway } }); s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nuniform float uSway;\n${SWAY}`).replace("#include <project_vertex>", "vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); vec4 wpS = modelMatrix * mvPosition; wpS.xyz += swayBy(wpS.xyz, max(0.0, position.y) * uSway); mvPosition = viewMatrix * wpS; gl_Position = projectionMatrix * mvPosition;"); }; m.customProgramCacheKey = () => "standing"; return m;
 }
 export function planted(world: THREE.Group, theme: string, at: { x: number; y: number; n: number; room: number }[], dim: number) {
-  const P = PLACES[theme]!, sum = P.plants.reduce((n, l) => n + l[1], 0), sets = new Map<string, THREE.Matrix4[]>(); let was = "";
+  const P = place(theme)!, sum = P.plants.reduce((n, l) => n + l[1], 0), sets = new Map<string, THREE.Matrix4[]>(); let was = "";
   for (const s of at) { let f = "", tries = 0; do { let v = rnd(s.n * 1.31 + 5 + tries) * sum; f = P.plants.find((l) => (v -= l[1]) <= 0)?.[0] ?? P.plants[0][0]; } while (f === was && ++tries < 4); was = f; const k = Math.min(1, s.room / 3) * (1.05 + rnd(s.n * 3) * 0.35), l = sets.get(f) ?? []; sets.set(f, l); l.push(new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y - 0.02, -1.2), new THREE.Quaternion(), new THREE.Vector3(rnd(s.n * 7) > 0.5 && f !== "pot" && f !== "crop" ? k : -k, k, k))); }
   for (const [f, l] of Array.from(sets)) { const g = new THREE.PlaneGeometry(2.5, 2.5, 1, 6).translate(0, 1.13, 0), q = new THREE.InstancedMesh(g, standing(pic(theme, f), new THREE.Color(dim, dim, dim), GROWS.has(f) ? 0.16 : 0), l.length); l.forEach((m, i) => q.setMatrixAt(i, m)); q.frustumCulled = false; q.renderOrder = -1; world.add(q); }
 }
 export function backdrop(world: THREE.Group, theme: string, lv: Level, low: boolean, dim: number) {
   const W = lv.w + 260, color = new THREE.Color(dim, dim, dim);
-  PLACES[theme]!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; s.hang(world, { map, color, ...cut }, -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = -9; world.add(m); } });
+  place(theme)!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; s.hang(world, { map, color, ...cut }, -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = -9; world.add(m); } });
 }
-export const cloudPics = (theme: string, dim: number) => Array.from({ length: PLACES[theme]!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * 0.8, dim * 0.84, dim * 0.9), ...cut }));
+export const cloudPics = (theme: string, dim: number) => Array.from({ length: place(theme)!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * 0.8, dim * 0.84, dim * 0.9), ...cut }));
 
 /** A block with a carved face: the picture in front, the same wood on its top and sides. */
 export function blockShape(depth: number) { const g = new THREE.BoxGeometry(1, 1, depth), u = g.attributes.uv as THREE.BufferAttribute, c = new Float32Array(u.count * 3), tone = [0.72, 0.72, 1.12, 0.5, 1, 1]; for (let i = 0; i < u.count; i++) { const f = Math.floor(i / 4); if (f < 4) { const a = u.getX(i), b = u.getY(i); if (f < 2) u.setXY(i, 0.02 + a * 0.06, b); else u.setXY(i, a, 0.93 + b * 0.05); } c.fill(tone[f], i * 3, i * 3 + 3); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; }
