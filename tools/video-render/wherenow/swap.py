@@ -63,6 +63,12 @@ else:
             sk=cv2.morphologyEx(sk.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9)))>0
             _,L,ss,_=cv2.connectedComponentsWithStats(sk.astype(np.uint8));sk&=~np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]<.04*ss[1:,4].max()])        # no loose specks on boots
             if p.get('sockpoly'):t=np.zeros((H,W),np.uint8);[cv2.fillPoly(t,[(np.array(g)*W/1500).astype(int)],1) for g in p['sockpoly']];sk=t>0
+            if p.get('sockred'):                                                               # old socks strongly red: hue finds them (skin is more orange); number = how far down past the ankle, in face heights
+                hr=((hs[...,0]>=167)|(hs[...,0]<=2))&(hs[...,1]>62);z=np.zeros((H,W),bool)
+                for kn,an_ in((13,15),(14,16)):t=np.zeros((H,W),np.uint8);cv2.line(t,tuple(int(q) for q in j[kn,:2]),tuple(int(q) for q in j[an_,:2]+(j[an_,:2]-j[kn,:2])*.12),1,int(1.15*f[2]));z|=(t>0)&(yy<j[an_,1]+p['sockred']*f[3])
+                mm=me
+                for pg in p.get('redpoly',[]):t=np.zeros((H,W),np.uint8);cv2.fillPoly(t,[(np.array(pg)*W/1500).astype(int)],1);z|=t>0;mm=mm|((t>0)&~oth)      # legs half hidden behind somebody: red inside these shapes (people.jpg px) is his sock too
+                hr=(hr&mm&z).astype(np.uint8);hr=cv2.morphologyEx(hr,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)));hr=cv2.morphologyEx(hr&mm.astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9),np.uint8));_,L,ss,_=cv2.connectedComponentsWithStats(hr);sk=np.isin(L,[t for t in range(1,len(ss)) if ss[t,4]>2500])
             if p.get('sockhue'):                                                               # 'p' = pale yellow on grass; [lo,hi]: old sock colour (OpenCV hue): the shape grows to the true edge of the sock wherever that colour shows
                 hv=cv2.cvtColor(gb(up,.8).astype(np.uint8),cv2.COLOR_BGR2HSV);hu=((hv[...,1]<75)&(hv[...,2]>90))|((hv[...,0]>97)&(hv[...,0]<126)&(hv[...,1]>40)&(hv[...,2]>90)) if p['sockhue']=='w' else hv[...,2]<62 if p['sockhue']=='k' else (hv[...,0]>18)&(hv[...,0]<48)&(hv[...,1]<125)&(hv[...,2]>110) if p['sockhue']=='p' else ((hv[...,0]>=p['sockhue'][0])&(hv[...,0]<=p['sockhue'][1]) if p['sockhue'][0]<=p['sockhue'][1] else (hv[...,0]>=p['sockhue'][0])|(hv[...,0]<=p['sockhue'][1]))&(hv[...,1]>38);u=W/1500
                 for g in p['sockpoly']:

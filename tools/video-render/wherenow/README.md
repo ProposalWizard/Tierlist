@@ -39,3 +39,5 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - Never guess a UEFA player id; take it from the squad lists. A "then" photo must be within about 2 years of the label, or cut it from one of our own line-ups.
 - "Now" shirt of the wrong club (moved since the photo): use the FotMob face (`FM` list in pick.py).
 - Two men with the same surname, "de Jong", "Di María": give a short name in `clubs.py` SHORT.
+
+**Socks when the old kit's socks are strongly red** (Arsenal 2019): `extra.json` `"sockred":0.12,"sockflat":1` finds them by colour; `"redpoly"` adds shapes (people.jpg pixels) for legs half hidden behind somebody. Pick thumbnail men who stand next to each other, or legs and boots float.

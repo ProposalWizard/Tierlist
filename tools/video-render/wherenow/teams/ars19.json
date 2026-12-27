@@ -1,0 +1,292 @@
+{
+ "title": "ARSENAL 2019",
+ "out": "b-now-ars19",
+ "old": "red and white Arsenal kit",
+ "give": [],
+ "players": [
+  {
+   "k": "lacazette",
+   "i": 0,
+   "b": "neo",
+   "real": true,
+   "who": "the man in front on the far left, bending forward, with short dark hair and a black beard",
+   "kit": "../k/neox_00.jpg",
+   "shirt": "royal blue Neom football shirt with a fine light blue dotted pattern, plain royal blue sleeves with three white shoulder stripes and white OXAGON lettering across the chest,",
+   "shorts": "royal blue football shorts",
+   "socks": [
+    150,
+    60,
+    20
+   ],
+   "sockred": 0.12,
+   "sockflat": 1
+  },
+  {
+   "k": "torreira",
+   "i": 1,
+   "b": "gal",
+   "real": true,
+   "who": "the man in front, second from the left, with short dark hair, between the bearded man and the man with a flat top haircut",
+   "kit": "../k/gal_00.jpg",
+   "shirt": "dark red and yellow halves Galatasaray football shirt",
+   "shorts": "dark red football shorts",
+   "socks": [
+    35,
+    25,
+    130
+   ],
+   "sockred": 0.12,
+   "sockflat": 1
+  },
+  {
+   "k": "xhaka",
+   "i": 2,
+   "b": "sun",
+   "real": true,
+   "who": "the man standing at the back on the far left with short dark hair",
+   "kit": "../k/sunx_00.jpg",
+   "shirt": "Sunderland football shirt with wide red and white vertical stripes, a red and white polo collar and a black crest, with no sponsor lettering at all,",
+   "shorts": "black football shorts",
+   "socks": [
+    30,
+    28,
+    28
+   ],
+   "sockred": 0.12,
+   "sockflat": 1,
+   "redpoly": [
+    [
+     [
+      354,
+      553
+     ],
+     [
+      411,
+      553
+     ],
+     [
+      411,
+      610
+     ],
+     [
+      397,
+      670
+     ],
+     [
+      389,
+      712
+     ],
+     [
+      352,
+      712
+     ]
+    ],
+    [
+     [
+      478,
+      555
+     ],
+     [
+      504,
+      555
+     ],
+     [
+      504,
+      650
+     ],
+     [
+      498,
+      720
+     ],
+     [
+      486,
+      720
+     ]
+    ],
+    [
+     [
+      450,
+      680
+     ],
+     [
+      470,
+      680
+     ],
+     [
+      470,
+      722
+     ],
+     [
+      450,
+      712
+     ]
+    ]
+   ]
+  },
+  {
+   "k": "maitlandniles",
+   "i": 3,
+   "b": "eve",
+   "real": true,
+   "who": "the man in front, third from the left, with a flat top haircut",
+   "kit": "../k/eveh_03.jpg",
+   "shirt": "royal blue Everton football shirt with white CMC MARKETS lettering",
+   "shorts": "white football shorts",
+   "socks": [
+    238,
+    238,
+    238
+   ],
+   "sockred": 0.12,
+   "sockflat": 1
+  },
+  {
+   "k": "sokratis",
+   "i": 4,
+   "b": "ret"
+  },
+  {
+   "k": "kolasinac",
+   "i": 5,
+   "b": "ata",
+   "real": true,
+   "who": "the man in front in the middle with short dark hair, holding the white pennant",
+   "kit": "../k/atax_00.jpg",
+   "shirt": "Atalanta football shirt with wide bright blue and black vertical stripes and red Lete lettering across the chest,",
+   "shorts": "black football shorts",
+   "socks": [
+    30,
+    28,
+    28
+   ],
+   "sockred": 0.12,
+   "sockflat": 1,
+   "redpoly": [
+    [
+     [
+      684,
+      560
+     ],
+     [
+      745,
+      560
+     ],
+     [
+      745,
+      735
+     ],
+     [
+      690,
+      735
+     ]
+    ]
+   ]
+  },
+  {
+   "k": "cech",
+   "i": 6,
+   "b": "ret"
+  },
+  {
+   "k": "monreal",
+   "i": 7,
+   "b": "ret"
+  },
+  {
+   "k": "ozil",
+   "i": 8,
+   "b": "ret"
+  },
+  {
+   "k": "koscielny",
+   "i": 9,
+   "b": "ret"
+  },
+  {
+   "k": "aubameyang",
+   "i": 10,
+   "b": "dep",
+   "real": true,
+   "who": "the tall man standing at the back on the far right with short dark hair",
+   "kit": "../k/dep_03.jpg",
+   "shirt": "Deportivo La Coruna football shirt with wide royal blue and white vertical stripes and the Estrella Galicia sponsor",
+   "shorts": "royal blue football shorts",
+   "socks": [
+    160,
+    75,
+    20
+   ],
+   "sockred": 0.12,
+   "sockflat": 1,
+   "redpoly": [
+    [
+     [
+      1352,
+      552
+     ],
+     [
+      1412,
+      552
+     ],
+     [
+      1424,
+      620
+     ],
+     [
+      1422,
+      697
+     ],
+     [
+      1386,
+      697
+     ],
+     [
+      1378,
+      640
+     ],
+     [
+      1352,
+      580
+     ]
+    ],
+    [
+     [
+      1248,
+      550
+     ],
+     [
+      1298,
+      550
+     ],
+     [
+      1302,
+      620
+     ],
+     [
+      1304,
+      698
+     ],
+     [
+      1268,
+      698
+     ],
+     [
+      1250,
+      640
+     ]
+    ]
+   ]
+  }
+ ],
+ "thumb": {
+  "men": [
+   "aubameyang",
+   "koscielny",
+   "cech",
+   "ozil",
+   "monreal",
+   "kolasinac"
+  ],
+  "half": "aubameyang"
+ }
+}

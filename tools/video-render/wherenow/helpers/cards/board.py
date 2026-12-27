@@ -2,7 +2,7 @@
 import json,subprocess,sys,os;sys.path.insert(0,'yp');from lists import L;from teams import X
 B='/home/user/Tierlist/tools/video-render/idea-board/';I=json.load(open(B+'ideas.json'));plan={}
 for k in sys.argv[1:]:
-    n='b-now-'+k;s='yp/out/'+n;t=(L.get(k) or X[k])[0];t={'kopa':'Kopa Trophy ','plyp':'Premier League young player nominees '}.get(k[:4],'')+t.split()[-1] if k in L else ' '.join(w if len(w)<4 and w not in('MAN',) else w.title() for w in t.split())
+    n='b-now-'+k;s='yp/out/'+n;t=(L.get(k) or X[k])[0];t={'kopa':'Kopa Trophy ','plyp':'Premier League young player nominees ','pots':'Premier League best player nominees '}.get(k[:4],'')+t.split()[-1] if k in L else ' '.join(w if len(w)<4 and w not in('MAN',) else w.title() for w in t.split())
     subprocess.run(f'ffmpeg -v error -y -i {s}.mp4 -vf scale=540:960 -crf 30 -preset medium -c:a aac -b:a 96k -movflags +faststart {B}clips/{n}.mp4',shell=True,check=True)
     subprocess.run([sys.executable,'-c',f"from PIL import Image;Image.open('{s}.jpg').resize((540,960),Image.LANCZOS).save('{B}img/{n}.jpg',quality=88)"],check=True)
     d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',s+'.mp4'],capture_output=True,text=True).stdout)
