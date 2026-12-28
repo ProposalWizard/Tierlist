@@ -24,3 +24,12 @@ is coming in from and you have to time it - it should always be pov though".
 - A ball at your feet lies still on the kick screen. No sliding ball there.
 - Headers, volleys and first-time shots: the picture starts looking at where the ball comes from, the ball comes to you, you time it.
 - Always seen from your player: never a side-on or outside camera for the strike.
+
+## Kick screens that change with the ball, and looking around (Harry, 28 Dec 2026)
+"different kick screens - usually as you go higher up the divisions but anytime as well - bouncing ball, high, low, if it's a cross
+tracking the ball until you have to hit it". "it might be a bit too zoomed, slightly higher fov and the ability to turn your head a
+certain amount each way (improved by vision stat)".
+
+- One kick screen, many balls: still, rolling, bouncing, dropping, low cross, high cross you track, cut-back, corner.
+- Any of them in any division; more of the harder ones higher up.
+- The kick screen is a little wider. You can turn your head each way; a better Vision turns it further.
