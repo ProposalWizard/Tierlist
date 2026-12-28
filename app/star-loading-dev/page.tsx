@@ -172,6 +172,7 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
         onLoadSlot={(s) => say(`Load save ${s}`)()}
         onDeleteSlot={(s) => say(`Delete save ${s}`)()}
+        onReplaceSlot={async (s) => { say(`Replace save ${s}`)(); return true; }}
         onSettings={say("Settings")}
         onStory={say("Story mode")}
         onTutorial={say("Tutorial")}

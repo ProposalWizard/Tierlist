@@ -8,7 +8,8 @@
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased;
   user-select: none; -webkit-user-select: none; touch-action: manipulation; --mm-menu-h: 300px; }
 .mm-root * { box-sizing: border-box; }
-.mm-root button { font: inherit; color: inherit; }
+/* (not inside the saves list: its own small letters were blown up to 16 px by this) */
+.mm-root button:where(:not(.mm-saves *)) { font: inherit; color: inherit; }
 .mm-display { font-family: var(--font-pitch), Oswald, Impact, "Arial Narrow", sans-serif; text-transform: uppercase; font-weight: 400; letter-spacing: .01em; }
 .mm-caps { font-weight: 900; text-transform: uppercase; letter-spacing: .34em; font-size: 10px; color: #ffe7a8; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
 

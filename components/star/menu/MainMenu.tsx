@@ -38,6 +38,8 @@ import "./mainMenu.css";
 /** The saves list (online slots, Backups) downloads only when Load is opened, and quietly once the menu is up. */
 const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
 
+const ReplaceSaves = lazyScreen(() => import("./ReplaceSaves"));
+
 export interface MainMenuProps {
   /** The save that is open now (the last one played), or null. */
   career: CareerState | null;
@@ -47,6 +49,8 @@ export interface MainMenuProps {
   onNewGameInSlot: (slot: number) => void;
   onLoadSlot: (slot: number) => void;
   onDeleteSlot: (slot: number) => void;
+  /** New career with every save in use: keep a copy, clear this slot, open the new career. False: nothing changed. */
+  onReplaceSlot: (slot: number) => Promise<boolean>;
   /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
   onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
   /** A slot changed on this device: read the saves again (SaveSlotsPanel). */
@@ -85,7 +89,7 @@ export default function MainMenu(p: MainMenuProps) {
   // the saves list: fetched in the background once the menu is up, so Load opens at once
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
@@ -199,9 +203,9 @@ export default function MainMenu(p: MainMenuProps) {
         </nav>
       </div>
 
-      {(sheet === "load" || sheet === "full") && (
-        <Sheet title={sheet === "full" ? "All saves in use" : "Load"} onClose={() => setSheet(null)}>
-          {sheet === "full" && <div className="mm-note">Every save is in use. Delete one to start a new career.</div>}
+      {sheet === "full" && <Sheet title="Choose a save to replace" onClose={() => setSheet(null)}><ReplaceSaves saves={saves} activeSlot={activeSlot} onReplace={p.onReplaceSlot} /></Sheet>}
+      {sheet === "load" && (
+        <Sheet title="Load" onClose={() => setSheet(null)}>
           <div className="mm-saves">
             <SaveSlotsPanel
               saves={saves}
