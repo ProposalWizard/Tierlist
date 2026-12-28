@@ -1,4 +1,6 @@
 "use client";
+import { resetTeamSwitchesOnce } from "@/lib/star/teamSwitches";
+import { surelyNotAdmin } from "@/lib/useIsAdmin";
 import { protectedClipIds } from "@/lib/star/goalLog";
 import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
 import { publishFavourites, unpublishFavourites } from "@/lib/star/favouriteGoalsStore";
@@ -1477,6 +1479,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // an old save (or a new career): its hair and beard start growing from now, looking exactly as before
   const hairUnstarted = !!career && !career.hair;
   useEffect(() => { if (hairUnstarted) setCareer(c => (c && !c.hair ? withHairStarted(c, yourToonHead(c.player)) : c)); }, [hairUnstarted]);
+
+  // test switches are for the team only: a player who changed one goes back to the normal setting, once (lib/star/teamSwitches.ts)
+  useEffect(() => { void resetTeamSwitchesOnce(surelyNotAdmin); }, []);
 
   const handleSetPortrait = useCallback((portrait: string | undefined) => {
     setCareer(c => (c

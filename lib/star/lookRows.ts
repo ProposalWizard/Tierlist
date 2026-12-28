@@ -57,7 +57,7 @@ export const LOOK_ROWS = {
   // Harry, 19 Oct 2026: the Full Highlights Rebuild's test switch, Off by
   // default; On includes Chances: New (lib/star/fhr/toggle.ts). Its own row
   // with a "?" since 20 Oct 2026 (components/star/FhrSwitchRow.tsx): Settings,
-  // the match's ⚙ and the ⚙ before kick-off. Shown to everyone.
+  // the match's ⚙ and the ⚙ before kick-off. The team only (card E4, teamSwitches.ts).
   fhr: row("Full highlights rebuild", "on", "off", "on", fhrMode, setFhrMode),
   ui: row("UI", "new", "old", UI_VERSION_DEFAULT, uiVersion, setUiVersion),
   // Harry, 1 Nov 2026: the New UI's skin, Glass (default) or Pitch (lib/star/uiSkin.ts).
