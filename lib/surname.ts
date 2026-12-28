@@ -22,7 +22,8 @@ export function surnameOf(full: string): string {
   const words = String(full ?? "").trim().split(/\s+/).filter(Boolean);
   if (words.length <= 1) return words[0] ?? "";
   // "V. van Dijk", "A. Mac Allister", "W. Ben Yedder": an initial, so all the rest is the name.
-  if (/^\p{Lu}\.?$/u.test(words[0])) return words.slice(1).join(" ");
+  const first = words[0].replace(/\.$/, "");
+  if (first.length === 1 && first !== first.toLowerCase()) return words.slice(1).join(" ");
   let i = words.length - 1;
   while (i > 0 && PARTICLES.has(words[i - 1].toLowerCase())) i--;
   // The whole name was taken: "De Gea" is a surname on its own, "Ben White" is not.
