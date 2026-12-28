@@ -41,8 +41,6 @@ const todAsked = () => {
 };
 /** ?wide=1: opens with the picture filling the window, as a real match does on a computer or a phone on its side. */
 const wideAsked = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wide") === "1";
-/** ?foot=left: you strike with your left (the kick camera stands on the other side). */
-const leftAsked = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("foot") === "left";
 /** ?lead=1: every chance opens with its build-up, as in a career (a header's cross is the last pass of it). */
 const leadAsked = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("lead") === "1";
 /** Every kind the match serves but throw-ins (corners and penalties are in since 25 Dec 2026: the game camera is checked here). */
@@ -53,7 +51,6 @@ export default function MssDev() {
   const [asGame, setAsGame] = useState(false);
   /** The picture fills the window (a computer, a tablet, a phone on its side), as in a real match. */
   const [full, setFull] = useState(false);
-  useEffect(() => { if (leftAsked()) setActiveFoot("left"); }, []);
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
   // ?foot=left: kick with the left (a career uses the foot on the profile)
   useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);

@@ -29,6 +29,7 @@ RUL-3D-024 | "One set of 3D models everywhere: the original match bodies and hea
 RUL-3D-025 | "The 3D match ball is 1.35 times real size, 16% of a man's height: between 1.05 (too small) and the old 1.6 (too big). Mini Soccer Star is the feel to learn from." | three-d,team
 RUL-3D-026 | "Never a bald skull with a painted beard, or laid-on hair with a stepped hairline, on any 3D person. Only heads with hair and beard sculpted in, like the original heads." | three-d,rule,team
 RUL-3D-027 | "Most chances are standing ones, dribbles are rarer. A ball at your feet stays still on the kick screen; headers, volleys and first-time shots start looking at where the ball comes from and you time it, always seen from your player." | ui,team
+RUL-3D-028 | "Kick screens change with the ball (still, rolling, bouncing, high, low, a cross you track until you hit it), harder ones more often in higher divisions. The view is a little wider and you can turn your head, further with a better Vision." | team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team

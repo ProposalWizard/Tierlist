@@ -32,6 +32,7 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
   const count = (sql: (l: string) => string) => new Map(each<{ k: string; n: number }>(c, ids, sql).map((r) => [r.k, r.n]));
   const nVer = count((l) => `SELECT videoId k, count(*) n FROM versions WHERE videoId IN (${l}) GROUP BY videoId`);
   const open = count((l) => `SELECT videoId k, count(*) n FROM notes WHERE videoId IN (${l}) AND doneAt IS NULL AND parentId IS NULL GROUP BY videoId`);
+  const onNew = count((l) => `SELECT v.id k, count(*) n FROM notes n JOIN videos v ON v.id=n.videoId AND v.latestVersionId=n.versionId WHERE v.id IN (${l}) AND n.doneAt IS NULL AND n.parentId IS NULL GROUP BY v.id`);
   const script = count((l) => `SELECT videoId k, count(*) n FROM docs WHERE videoId IN (${l}) AND kind='script' AND archivedAt IS NULL AND length(trim(body))>0 GROUP BY videoId`);
   const ex = count((l) => `SELECT videoId k, count(*) n FROM videoSwipes WHERE videoId IN (${l}) GROUP BY videoId`);
   const own = count((l) => `SELECT videoId k, count(*) n FROM videoWords WHERE videoId IN (${l}) AND words IS NOT NULL GROUP BY videoId`);
@@ -52,7 +53,7 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
     const l = v.latestVersionId ? vers.get(v.latestVersionId) : null, a = v.approvedVersionId ? vers.get(v.approvedVersionId) : null, p = posts.get(v.id), out = pub.get(v.id);
     return {
       ...v, pic: ready(pics.get(v.coverId ?? "")) ?? ready(picOf(l, pics)), thumb: out?.pic ?? null, said: said.get(v.id) ?? null,
-      latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds } : null, approved: a ? { id: a.id, n: a.n } : null,
+      latest: l ? { id: l.id, n: l.n, at: l.at, by: l.by, approved: !!l.approvedAt, seconds: l.seconds, notes: onNew.get(v.id) ?? 0 } : null, approved: a ? { id: a.id, n: a.n } : null,
       versions: nVer.get(v.id) ?? 0, openNotes: open.get(v.id) ?? 0, hasScript: (script.get(v.id) ?? 0) > 0, ownWords: own.has(v.id), examples: ex.get(v.id) ?? 0,
       nextPostAt: p?.at ?? null, postState: p?.state ?? null, postId: p?.id ?? null, views: out?.v ?? null, out: out?.n ?? 0, outAt: out?.last ?? null,
     };
@@ -62,7 +63,7 @@ export function facts(c: Ctx, vs: T.Video[]): Kept[] {
 /** Where `facts` reads: the table, which video a row belongs to, and what of the row a card shows (left out: any of it). A page that saves itself every few seconds shows only whether it is empty. */
 const SHOWN: [table: string, video: string, shows?: string[]][] = [
   ["videos", "SELECT ROW.id"], ["versions", "SELECT ROW.videoId"], ["videoSwipes", "SELECT ROW.videoId"],
-  ["notes", "SELECT ROW.videoId", ["ROW.videoId", "ROW.doneAt IS NULL", "ROW.parentId IS NULL"]],
+  ["notes", "SELECT ROW.videoId", ["ROW.videoId", "ROW.versionId", "ROW.doneAt IS NULL", "ROW.parentId IS NULL"]],
   ["docs", "SELECT ROW.videoId", ["ROW.videoId", "ROW.kind", "ROW.archivedAt IS NULL", "length(trim(ROW.body))>0"]],
   ["videoWords", "SELECT ROW.videoId", ["ROW.videoId", "ROW.words IS NULL"]],
   ["posts", "SELECT ROW.videoId", ["ROW.videoId", "ROW.state", "ROW.at"]],
