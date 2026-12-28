@@ -88,6 +88,36 @@ function linesOf(e: LifeEvent): string[] {
   return [...e.setup, ...e.choices.flatMap((c) => [c.label, ...c.outcomes.map((o) => o.text)]), ...e.callbacks.map((c) => c.line)];
 }
 
+/**
+ * What is wrong with a line's {if …}{/if} marks, or null. The game reads them in one pass (text.ts
+ * fillLine): an {if} inside an {if}, a missing or early {/if}, an empty or misspelt one, all print raw.
+ */
+export function ifProblem(line: string): string | null {
+  let open = false;
+  for (const m of Array.from(line.matchAll(/\{([^{}]*)\}/g))) {
+    const w = m[1].trim();
+    if (/^if\b/i.test(w)) {
+      if (!/^if [^\s]/.test(m[1])) return "an {if} the game can't read (write it {if something})";
+      if (open) return "an {if} inside another {if}: the game prints it raw";
+      open = true;
+    } else if (/^\/\s*if/i.test(w)) {
+      if (m[1] !== "/if") return "a {/if} the game can't read";
+      if (!open) return "a {/if} with no {if} before it";
+      open = false;
+    } else if (/^(else|elseif|endif|end)\b/i.test(w)) return `{${m[1]}} is not a thing the game knows`;
+  }
+  if (open) return "an {if} without its {/if}";
+  const bare = line.replace(/\{[^{}]*\}/g, "");
+  return /[{}]/.test(bare) ? "a curly bracket on its own" : null;
+}
+
+/** Every {if} problem in every word of a story, an event or any other piece of the book, with where it is. */
+export function ifProblemsIn(x: unknown, where = ""): { where: string; problem: string }[] {
+  if (typeof x === "string") { const p = ifProblem(x); return p ? [{ where, problem: `${p}: "${x.slice(0, 60)}…"` }] : []; }
+  if (!x || typeof x !== "object") return [];
+  return Object.entries(x).flatMap(([k, v]) => ifProblemsIn(v, where ? `${where}.${(v as { id?: string } | null)?.id ?? k}` : ((v as { id?: string } | null)?.id ?? k)));
+}
+
 export function validateEvent(e: LifeEvent, ids: Set<string>, writtenTags: Set<string>): string[] {
   const out: string[] = [];
   const bad = (p: string) => out.push(p);
@@ -120,6 +150,7 @@ export function validateEvent(e: LifeEvent, ids: Set<string>, writtenTags: Set<s
     for (const s of slotsIn(c)) if (!slots.has(s) && !specialSlots.has(s)) bad(`condition "${c}" names slot "${s}" that the cast does not fill`);
     for (const t of tagsIn(c)) if (!writtenTags.has(t)) bad(`condition "${c}" reads the memory "${t}" that no event writes`);
   }
+  for (const p of ifProblemsIn(e)) bad(p.problem);
   for (const line of linesOf(e)) {
     for (const m of Array.from(line.matchAll(/\{if ([^}]+)\}/g))) {
       const k = m[1].trim();

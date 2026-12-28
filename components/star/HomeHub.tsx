@@ -13,7 +13,7 @@
  *   1. Next match, as it was: both crests, VS, the date and your form;
  *   2. the mini league table: you and the clubs either side;
  *   3. you, standing on a football pitch with the goal behind you, its goal
- *      line at your boots (v0.24) — drag to turn him, tap for a celebration
+ *      line at your boots (v0.24) — tap him for a celebration (J2)
  *      — and reputation, fame, goals and assists beside you;
  *   4. the energy cans under you: Basic / Premium / Elite, each with Use and
  *      a price (v0.24, Harry's picture "A on a small phone").
@@ -39,6 +39,10 @@ import { hasDrawnFlag } from "@/lib/star/nationFlags";
 import { nationKits } from "@/lib/star/international";
 import { nationFor } from "@/lib/star/intl/nations";
 import KibCanIcon from "./KibCanIcon";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+// Loaded once Home is on screen, not in the game's first download (the size guard: its goal list is about 7 KB packed).
+const DailyGoalTile = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.DailyGoalTile })));
+const NextBigThing = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.NextBigThing })));
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { isOpen } from "@/lib/star/unlocks";
 import { homeHides } from "@/lib/star/story";
@@ -88,6 +92,10 @@ interface Props {
    *  no door on purpose, so Home says when the summer window comes. Only in
    *  the season's last four weeks (J1, 25 Dec 2026); null the rest of the year. */
   windowLine?: string | null;
+  /** Today's goal (DailyGoalTile.tsx): opens the film and your go. */
+  onDaily?: () => void;
+  /** A pop-up is over Home: he celebrates your win once it has gone, not behind it. */
+  busy?: boolean;
 }
 
 export const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
@@ -225,11 +233,11 @@ export default function HomeHub(p: Props) {
 }
 
 /** Only what stops the season moving on stays on Home (master plan 2): the end
- *  of the season and the boss's word. Sponsor offers, unread messages and the
+ *  of the season, being in the youth team (card K15) and the boss's word. Sponsor offers, unread messages and the
  *  rest are on the Phone. */
 function urgentOnly(needs: Props["needs"]): Props["needs"] {
   if (!needs) return null;
-  return needs.need.id === "season-end" || needs.need.id === "boss-talk" ? { ...needs, more: 0 } : null;
+  return needs.need.id === "season-end" || needs.need.id === "youth-week" || needs.need.id === "boss-talk" ? { ...needs, more: 0 } : null;
 }
 
 // ── "Needs you": one chip, most urgent first (navigation round 1) ─────────
@@ -255,7 +263,7 @@ function NeedsRow({ needs, windowLine }: { needs?: Props["needs"]; windowLine?: 
 }
 
 function NeedsChip({ need, more, onClick }: NonNullable<Props["needs"]>) {
-  const urgent = need.id === "season-end" || need.id === "boss-talk";
+  const urgent = need.id === "season-end" || need.id === "youth-week" || need.id === "boss-talk";
   return (
     <div className="flex items-center gap-1.5">
         <button
@@ -664,7 +672,7 @@ function BootsLine({ career }: { career: CareerState }) {
   );
 }
 
-function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, hallChase }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
+function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, onDaily, onLeague, needs, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
   const [skin] = useFigureSkin();
   const style = useAvatarStyle();
   const look = skin === "classic" ? "A1" : style;
@@ -672,7 +680,7 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
   const last = [...lastFive(career), ...lastFive(career, true)].sort((a, b) => a.ts - b.ts).at(-1);
   const [celebrate, setCelebrate] = useState(false);
   useEffect(() => {
-    if (!last || last.res !== "W") return;
+    if (busy || !last || last.res !== "W") return;
     const key = `kib-celebrated-${career.season}-${last.week}`;
     try { if (sessionStorage.getItem(key)) return; } catch { /* ignore */ }
     const on = setTimeout(() => {
@@ -682,7 +690,7 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
     const off = setTimeout(() => setCelebrate(false), 2100);
     return () => { clearTimeout(on); clearTimeout(off); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [career.season, last?.week, last?.res]);
+  }, [career.season, last?.week, last?.res, busy]);
   // No goal. The stadium picture still lines its hoardings up with the same
   // marker the Old look used, so the set behind him does not move.
   const marker = goalBoxFor(figW, figH, 0).hoardings;
@@ -693,11 +701,9 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
         <div data-tour="player" data-home-player className="relative z-10 shrink-0" style={{ width: figW }}>
           <HomePlayer career={career} width={figW} height={figH} where="home" look={look} kitShirt={kitShirt} kitTrim={kitTrim} glow={glow} celebrate={celebrate} />
         </div>
-        {hallChase && (
-          <div data-hall-chase className="absolute right-0 top-1 z-10 flex max-w-[44%] items-start gap-1 px-1.5 py-1 text-[10px] font-black leading-tight text-amber-200" style={{ background: "rgba(5,8,15,.6)", boxShadow: "inset 0 0 0 1px rgba(251,191,36,.45)", borderRadius: 4, textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>
-            <span aria-hidden>🏛️</span><span>{hallChase}</span>
-          </div>
-        )}
+        {/* What you are close to on his left (an urgent chip has that corner first), today's goal on his right. */}
+        {!urgentOnly(needs) && <NextBigThing career={career} onOpen={onLeague} />}
+        {onDaily && <DailyGoalTile career={career} onOpen={onDaily} />}
       </div>
       <BootsLine career={career} />
       {/* Until you get your first can the row is just grass (I2): the space stays, so he never moves. */}

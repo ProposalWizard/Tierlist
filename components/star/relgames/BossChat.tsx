@@ -49,7 +49,7 @@ export default function BossChat({ career, onFinish, onCancel }: { career: Caree
         setResult({
           won: hits > 0,
           gain: talkGain(g),
-          line: hits === TALK_ROUNDS ? "He liked every answer." : hits > 0 ? "That went well enough." : "You didn't get through to him.",
+          line: hits === TALK_ROUNDS ? "He's still talking to you. That never happens." : hits > 0 ? "He's gone back to his paperwork. He didn't sigh." : "He's already looking at his phone.",
         });
       } else {
         setLog((l) => [...l, { who: boss, text: r.line }, { who: "You", text: rep.text, mine: true }, { who: boss, text: rep.answer }]);

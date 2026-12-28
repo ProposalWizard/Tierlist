@@ -7,8 +7,11 @@
  * Metres, y up, yaw in radians (0 faces +z). Each set's own origin.
  */
 import type { LocationId, MoodId, Vec3 } from "../types";
-import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids } from "../../world3d/roomsPlan";
+import { cornerLight, type LightPatch } from "./cornerLight";
+import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids, RECEPTION, receptionSolids } from "../../world3d/roomsPlan";
 import { STORY_LOCATIONS_OUT } from "./storyLocationsOut";
+import { CAREER_ROOMS } from "../careerRooms";
+import { STORY_LOCATIONS_IN } from "./storyLocationsIn";
 
 export interface Mark { pos: Vec3; yaw: number }
 
@@ -30,6 +33,10 @@ export interface LocationPreset {
    * world metres. tests/star/cutscene.mts walks every scene's people past them.
    */
   solids?: { name: string; min: Vec3; max: Vec3 }[];
+  /** A set with its own light for each mood (look "real" keeps a day sky otherwise). */
+  light?: (mood: MoodId, options?: Record<string, string | number | boolean>) => LightPatch;
+  /** Half the width of the box the sun's shadows are drawn in, metres (default 38): smaller = crisper, for low, near cameras. */
+  shadowHalf?: number;
 }
 
 const m = (x: number, y: number, z: number, yawDeg = 0): Mark => ({ pos: [x, y, z], yaw: (yawDeg * Math.PI) / 180 });
@@ -119,6 +126,16 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
       "crowd.near": m(0, 0, -6, 0),
     },
     establish: { pos: [-26, 10.5, 30], look: [-2, 0.8, 12], lens: 24 },
+  },
+  // THE CORNER (cornerSet.ts): the corner flag at the origin, the pitch x < 0 and z > 0, the goal's middle at x -34
+  corner: {
+    id: "corner", name: "The corner", mood: "floodlit-night", indoor: false,
+    marks: {
+      flag: m(0, 0, 0, 0), centre: m(-3, 0, 3, 135), goal: m(-34, 0, 0, 0),
+      "fans.goal": m(-4, 1.6, -6.5, 0), "fans.side": m(7, 1.6, 4, -90), "fans.corner": m(5, 1.6, -5, -45),
+    },
+    establish: { pos: [-22, 6, 26], look: [-3, 1, 1], lens: 24 },
+    light: cornerLight, shadowHalf: 13,
   },
   tunnel: {
     id: "tunnel", name: "The tunnel", mood: "golden-hour", indoor: true,
@@ -255,6 +272,15 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
       { name: "tv unit", min: [-1.0, 0, 2.6], max: [1.0, 0.55, 2.95] },
     ],
   },
+  reception: {
+    // THE COMPOUND'S OWN FRONT DESK (roomsPlan.ts RECEPTION, built by roomsPlace.ts buildRoom): the crest over the desk,
+    // the cups on the left wall, the next match on the right. For talks (life/talk3d.ts), 25 Dec 2026.
+    id: "reception", name: "Reception", mood: "interior-warm", indoor: true,
+    marks: { clerk: m(RECEPTION.clerk.at[0], 0, RECEPTION.clerk.at[1], 0), door: m(0, 0, RECEPTION.D2 - 0.4, 180), cabinet: m(-4.2, 0, -0.5, -90), centre: m(-0.9, 0, 0.9, 180) },
+    establish: { pos: [1.6, 1.7, 3.6], look: [-0.8, 1.2, -1.6], lens: 24 },
+    bounds: { min: [-RECEPTION.W2 + 0.2, 0.25, -RECEPTION.D2 + 0.2], max: [RECEPTION.W2 - 0.2, RECEPTION.H - 0.2, RECEPTION.D2 - 0.2] },
+    solids: receptionSolids().map(([x0, x1, z0, z1], i) => ({ name: `reception fitting ${i}`, min: [x0, 0, z0] as Vec3, max: [x1, i === 3 ? RECEPTION.cabinet.h : RECEPTION.desk.ledge, z1] as Vec3 })),
+  },
   canteen: {
     // THE COMPOUND'S OWN CANTEEN (lib/star/world3d/roomsPlan.ts CANTEEN, built by roomsPlace.ts buildRoom; the
     // 3D world build, 28 Nov 2026): its tables, chairs, counter and chef. The two of you sit side by side at
@@ -318,7 +344,10 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
     marks: { centre: m(0, 0, 0, 0), door: m(0, 0, -0.6, 0), hall: m(0, 0, 1.8, 0) },
     establish: { pos: [2, 1.6, -4], look: [0, 1.1, 0], lens: 26 },
   },
+  ...CAREER_ROOMS, // the career stories' rooms, for a talk (careerRooms.ts)
   ...STORY_LOCATIONS_OUT, // the story mode's places outside (storyLocationsOut.ts)
+  // story mode's inside places
+  ...STORY_LOCATIONS_IN,
 };
 
 /** A mark's place, or a point as given. */

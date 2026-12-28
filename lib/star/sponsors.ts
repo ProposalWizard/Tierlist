@@ -75,7 +75,7 @@ const SPONSOR_REQUIREMENTS: Record<string, SponsorRequirement> = {
   Food: {
     fame: 10, baseFee: 8,
     extra: c => c.happiness >= 45,
-    describe: "45 happiness — a face people like seeing",
+    describe: "45 happiness. Nobody buys a drink off a sad face",
   },
   // The fan-facing brands — care about being liked, not just good.
   "Sports Clothing": {
@@ -389,7 +389,7 @@ export function progressObjectives(
 
     if (progress >= o.target) {
       earned += o.bonus;
-      completed.push(`${s.category}: ${objectiveLabel(o)} — ${MONEY_SIGN}${o.bonus}`);
+      completed.push(`${s.category}: ${objectiveLabel(o)}. ${MONEY_SIGN}${o.bonus}`);
       // The upgrade: this deal's own fee (see sponsorFee) is permanently
       // higher from here on, capped at upgradeMaxLevel so it can't run away
       // over a very long career. `level` starts at 1 (or is absent, on a
@@ -435,7 +435,7 @@ export function rollSponsorSeason(career: CareerState): {
     // one season, two for the top brands, then have to be earned again).
     // A deal saved before terms existed counts as a one-season deal.
     if (s.active && (s.termLeft ?? 1) <= 1) {
-      ended.push(`${s.category}: deal ended — re-sign if you still qualify`);
+      ended.push(`${s.category}: that deal's run out. Sign again if you still qualify`);
       return { ...s, active: false, objective: undefined, termLeft: undefined };
     }
     if (s.active && typeof s.termLeft === "number") s = { ...s, termLeft: s.termLeft - 1 };
@@ -447,7 +447,7 @@ export function rollSponsorSeason(career: CareerState): {
       // A season tally resets; a multi-season one carries on.
       return { ...s, objective: { ...o, seasonsLeft } };
     }
-    lapsed.push(`${s.category}: ${objectiveLabel(o)} — not delivered`);
+    lapsed.push(`${s.category}: ${objectiveLabel(o)}. You didn't`);
     return { ...s, active: false, objective: undefined };
   });
 

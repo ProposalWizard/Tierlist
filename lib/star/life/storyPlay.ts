@@ -145,9 +145,10 @@ export function setupFor(arc: LifeArc): StorySetup {
   }
   level = Math.max(1, Math.min(6, level));
   if (!club) club = LEVELS[level - 1][1][3] ?? LEVELS[level - 1][1][0];
-  if (has("derby")) opponent = opponent ?? clubSlug(primaryRivalOf(club) ?? "") ?? undefined;
+  if (has("derby") || has("nextDerby") || has("lastDerby")) opponent = opponent ?? clubSlug(primaryRivalOf(club) ?? "") ?? undefined;
   const seasonDef = stage === "first-seasons" ? 1 : Math.max(2, Math.min(16, age - 17));
   const facts: FactOverride = {};
+  if (has("lastDerby")) facts.derby = true;
   if (all.some((s) => /\blastLost\b/.test(s) && !/!lastLost/.test(s))) { facts.lastLost = true; facts.lastWon = false; }
   if (all.some((s) => /\blastWon\b/.test(s) && !/!lastWon/.test(s))) { facts.lastWon = true; facts.lastLost = false; }
   const rLo = ts.find((t) => t.w === "lastRating" && (t.op === "<" || t.op === "<="));

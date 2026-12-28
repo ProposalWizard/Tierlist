@@ -58,8 +58,8 @@ export default function DribbleStickDev() {
           <Panel title="How to play" note={control === "stick" ? "Stick" : "Swipe"}>
             <p className="ds-help">
               {control === "stick"
-                ? "Left thumb: push to move. A small push walks, a full push sprints. Let go to stop. Flick it sideways, or swipe on the right, to knock it past. Tap a team-mate to pass."
-                : "The game's own: drag to pick a lane, flick sideways to knock it past, tap a team-mate to pass."}
+                ? "The game's own. Left thumb: push to move. A small push jogs, a full push sprints (watch the stamina bar). Let go to stop. Flick it sideways, or swipe on the right, to knock it past. Tap a team-mate to pass."
+                : "The old way: drag to pick a lane, flick sideways to knock it past, tap a team-mate to pass."}
             </p>
             <p className="ds-help ds-dim">Each switch starts a new match. Nothing is saved.</p>
           </Panel>

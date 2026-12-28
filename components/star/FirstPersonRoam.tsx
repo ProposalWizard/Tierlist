@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ballPicture } from "@/lib/star/ballDesign";
 import {
   newDribble, flick, stepDribble, dribbleProgress,
   type DribbleState, type DribbleOutcome,
@@ -159,7 +160,7 @@ export default function FirstPersonRoam({
 
   useEffect(() => {
     const img = new Image();
-    img.src = "/star/ball.webp";
+    img.src = ballPicture();
     ballImgRef.current = img;
   }, []);
 

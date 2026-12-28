@@ -558,6 +558,7 @@ def cover():
     cx, cy, r, ln = 540, 1080, 410, 16; gc, gw = math.radians(-38), math.radians(34)
     ring_ = Image.new("RGBA", (W, H)); rd = ImageDraw.Draw(ring_)
     rd.arc([cx - r, cy - r, cx + r, cy + r], math.degrees(gc + gw / 2), math.degrees(gc - gw / 2) + 360, fill=WHITE + (255,), width=ln)
+    if "cover_ring" in globals(): ring_ = cover_ring(cx, cy, r, gc, gw)
     g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([cx - 330, cy - 360, cx + 330, cy + 330], fill=(T3("glow") if MODE == "win" else (220, 20, 50)) + (120,))
     im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90))); im.alpha_composite(ring_.filter(ImageFilter.GaussianBlur(18))); im.alpha_composite(ring_)
     if MODE == "win" and TROPHY is not None:
@@ -590,6 +591,7 @@ def cover():
     brand_big(im, cx=W // 2, y=1790, icon=96, size=54)
     grade(im, 0); out = WK + "/cover.jpg"; im.convert("RGB").save(out, quality=93); print(out)
 
+if CFG and CFG.get("skin"): exec(compile(open(D + f"/skins/{CFG['skin']}.py").read(), CFG['skin'], "exec"))      # a full new look (skins/)
 # ------------------------------------------------------------------ main
 F = None; T_END = None; WIN = None; OUTS = []; HEAD = None; HEAD2 = None
 if __name__ == "__main__":
@@ -597,6 +599,7 @@ if __name__ == "__main__":
     if "--seeds" in a: print(seed_list()[:10]); sys.exit()
     if "--cover" in a: cover(); sys.exit()
     seed = pick_seed(); F, E, order, WIN, T_END, ex_t = simulate(seed)
+    if "post_sim" in globals(): F = post_sim(F)
     print("seed", seed, "watch rule:", watch_ok(ex_t, why=True), "penalty", penalty(ex_t))
     cast(order, WIN)
     tt = [e[0] for e in E if e[1] == "out"]

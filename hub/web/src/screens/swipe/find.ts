@@ -1,5 +1,6 @@
 /** Finding examples, and reading what Claude wrote about them. Pure, so it can be tested. */
 import { linkIn, linkKey, SITE_NAMES } from "../../../../shared/link";
+import type { Kind } from "../../../../shared/lists";
 import type { Swipe } from "../../../../shared/types";
 
 const kept = new WeakMap<Swipe, string>();
@@ -41,3 +42,5 @@ export function followersOf(s: string): number | null {
 
 /** A tall video of three minutes or less is a short, everything else is a long one. Null when we can't tell. */
 export const mostlyTall = (f: { seconds: number | null; width: number | null; height: number | null }): "short" | "long" | null => (!f.width || !f.height ? null : f.height > f.width && (f.seconds ?? 0) <= 180 ? "short" : "long");
+/** The format a file gives an example, or null to leave it alone. What a person chose stays unless it can't be right, and beside a link a picture only stands in for the video. */
+export const formatFrom = (file: Kind | null, s: { url: string | null; kind: Kind | null }): Kind | null => (!file || (s.url ? !!s.kind || file === "static" : !!s.kind && (s.kind === "static") === (file === "static")) ? null : file);

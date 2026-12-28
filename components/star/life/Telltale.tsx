@@ -28,7 +28,7 @@ import { personInfo, roleOf } from "@/lib/star/life/people";
 import { isWomanPerson } from "@/lib/star/life/women";
 import { doneBy, feelingOf, reactionTo, type FeelNote, type TalkFeel } from "@/lib/star/life/talkFeel";
 import TalkUI, { type TalkAnswer, type TalkLine } from "../talk/TalkUI";
-import { answerWords, cutLines, type Piece, type Speaker } from "../talk/talkLines";
+import { CALLED, answerWords, cutLines, type Piece, type Speaker } from "../talk/talkLines";
 import { countWords, readSeconds, type HeadOnStage } from "../talk/talkText";
 import { useWordsMay, type TalkStage } from "../talk/talkStage";
 import LifeFace from "./LifeFace";
@@ -72,33 +72,26 @@ interface Props {
   /** Job P: the world draws its own asking part (the story phone: the messages and replies on the 3D
    *  phone's glass, a call's transcript): Telltale keeps only the strip on top and the result after. */
   hideAsk?: boolean;
+  /** You are on your own in the picture: whatever is quoted is told by the page, never said by a man who is not there. */
+  alone?: boolean;
 }
 
 export interface StoryStrip { title: string; beat: string; round?: number | string; when?: string; noClock?: string; note?: string }
 
-/** The strip over a story's screens (Telltale, the dial, the card). */
+/** The strip over a story's screens (a ringing phone, a letter): its name and when. Never a count ("Beat 1 of 5"): no player knows what a beat is. */
 export function StoryBar({ story }: { story: StoryStrip }) {
   return (
     <>
-      <div className="dd-story" data-story>
-        <span className="t">◆ {story.title}</span>
-        <span className="b">{story.beat}{story.round !== undefined && story.round !== "" ? ` · ${typeof story.round === "number" ? `Round ${story.round}` : story.round}` : ""}</span>
-      </div>
+      <div className="dd-story" data-story><span className="t">◆ {story.title}</span></div>
       {story.when && <div className="dd-when" data-when>{story.when}</div>}
     </>
   );
 }
 
-
-/** What the words may call the person you talk to, so his words are known from somebody else's. */
-const CALLED: Record<string, string[]> = {
-  manager: ["the gaffer", "your gaffer", "the manager", "your manager", "the boss"], dad: ["your dad", "dad"], mum: ["your mum", "mum"], brother: ["your brother"], sister: ["your sister"],
-  partner: ["your partner", "your girlfriend", "your wife"], agent: ["your agent", "the agent"], chairman: ["the chairman", "the owner"], physio: ["the physio"], kitman: ["the kit man"], coach: ["the coach"],
-  groundsman: ["the groundsman"], canteen: ["the chef", "the cook"], legend: ["the old man"], referee: ["the referee", "the ref"], tabloid: ["the reporter"], fan: ["the fan"],
-};
-function speakerOf(career: CareerState, id: string): Speaker {
+function speakerOf(career: CareerState, id: string, cast: Record<string, string> = {}): Speaker {
   const i = id && !id.startsWith("oneoff:") ? personInfo(career, id) : null;
-  return { names: [i?.name, i?.short, i?.name?.split(" ")[0], ...(CALLED[roleOf(id)] ?? [])].filter((x): x is string => !!x), she: id ? isWomanPerson(career, id) : undefined };
+  return { names: [i?.name, i?.short, i?.name?.split(" ")[0], ...(CALLED[roleOf(id)] ?? []), ...Object.keys(cast).filter((k) => cast[k] === id).map((k) => `the ${k}`)].filter((x): x is string => !!x), she: id ? isWomanPerson(career, id) : undefined,
+    others: Object.values(cast).filter((x) => x && x !== id).flatMap((x) => { const o = personInfo(career, x); return [o?.name, o?.short]; }).filter((x): x is string => !!x && x !== i?.short) };
 }
 
 /** The strip over a talk: the story and how it is going, small and quiet. */
@@ -107,13 +100,13 @@ function TalkStrip({ story, kick, pay }: { story?: StoryStrip; kick?: string; pa
   return (
     <>
       {(story || kick) && (
-        <div className="tk-story" data-story={story ? "" : undefined}>
+        // (the name of the story is a title, not a counter: two seconds and it is gone; no player knows what a "beat" is)
+        <div className="tk-story" key={story ? story.title : kick} data-story={story ? "" : undefined}>
           <span className="t">{story ? story.title : kick}</span>
-          {story && <span className="b">{story.beat}</span>}
         </div>
       )}
-      {story?.when && <div className="tk-note gold" data-when>{story.when}</div>}
-      {note && !story?.when && <div className={`tk-note ${/cold|▼|nothing/i.test(note) ? "bad" : ""}`} data-talk-mood>{note}</div>}
+      {story?.when && <div className="tk-note gold" key={story.when} data-when>{story.when}</div>}
+      {note && !story?.when && <div key={note} className={`tk-note ${/cold|▼|nothing/i.test(note) ? "bad" : ""}`} data-talk-mood>{note}</div>}
       {pay}
     </>
   );
@@ -157,7 +150,7 @@ type Mine = { key: string; id: string; timedOut: boolean; line: TalkLine | null;
 /** How long the picture stays on him while he takes it (s). */
 const TAKES = 0.95;
 
-export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour, hideAsk, stage, waits = false, replyFeel, nodeFeel }: Props) {
+export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour, hideAsk, stage, waits = false, replyFeel, nodeFeel, alone }: Props) {
   const reduced = useReducedMotion();
   const [stageRef, size] = useStageSize<HTMLDivElement>();
   const may = useWordsMay(stage, waits && !!world);
@@ -174,14 +167,14 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
   const silent = silentChoice(live);
   const secs = clockSecondsFor(live.event, clock);
   const name = info?.short ?? (live.event.template === "text-thread" ? "Unknown number" : live.event.template === "phone-call" ? "Withheld number" : "Stranger");
-  const speaker = useMemo(() => speakerOf(career, sp), [career, sp]);
+  const speaker = useMemo(() => speakerOf(career, sp, live.cast), [career, sp, live.cast]);
   const onCall = live.event.template === "phone-call";
 
   // ── the lines of this exchange, or of what came of it ──
   const turn = `${live.id}|${story?.round ?? ""}`;
   const key = picked ? `${turn}|end` : turn;
   const text = picked ? picked.result.text : live.lines.filter(Boolean).join("\n\n");
-  const pieces = useMemo<Piece[]>(() => (hideAsk && !picked ? [] : text.split("\n\n").flatMap((t) => cutLines(t, speaker))), [text, speaker, hideAsk, picked]);
+  const pieces = useMemo<Piece[]>(() => (hideAsk && !picked ? [] : text.split("\n\n").flatMap((t) => cutLines(t, speaker)).map((p): Piece => (alone && p.kind === "say" ? { kind: "tell", text: `\u201c${p.text}\u201d` } : p))), [text, speaker, hideAsk, picked, alone]);
   const [at, setAt] = useState({ key: "", i: 0 });
   const i = at.key === key ? Math.min(at.i, Math.max(0, pieces.length - 1)) : 0;
   const [mine, setMine] = useState<Mine | null>(null);
@@ -245,12 +238,14 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
     const later = (s: number, f: () => void) => { timers.current.push(window.setTimeout(f, w.__talkFast ? 30 : s * 1000)); };
     const seed = id.length + live.id.length;
     const shown = does ? doneBy(`You ${does.charAt(0).toLowerCase()}${does.slice(1)}`, "you") : null;
-    stage?.cue({ kind: "say", who: "you", text: words ?? "", seconds: up, feel: shown ?? feelingOf({ text: said ?? "", tone, feel: known?.feel, seed }), first: true });
+    // (how he takes it shows on him before you have finished: TalkCue.takes)
+    const takes = reactionTo({ tone, text: said ?? "", mood: known?.mood, seed });
+    stage?.cue({ kind: "say", who: "you", text: words ?? "", seconds: up, feel: shown ?? feelingOf({ text: said ?? "", tone, feel: known?.feel, seed }), takes: said ? takes : null, first: true });
     // your words first, then him: the picture is on the one who matters, and no line is cut in half by a cut
     const take = () => {
       timers.current.forEach((t) => window.clearTimeout(t)); timers.current = [];
       if (!stage?.acted) { commit(m); return; }
-      stage.cue({ kind: "react", who: sp, text: words ?? "", seconds: TAKES + 0.5, feel: reactionTo({ tone, text: said ?? "", mood: known?.mood, seed }) });
+      stage.cue({ kind: "react", who: sp, text: words ?? "", seconds: TAKES + 0.5, feel: takes });
       setMine({ ...m, line: null, taken: true });
       const done = () => { if (w.__talkHold) later(0.2, done); else commit(m); };
       later(TAKES, done);

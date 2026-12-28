@@ -1,8 +1,8 @@
 {
  "id": "arc-the-team-sheet-poem",
- "title": "The team sheet poem",
+ "title": "Nearly finished",
  "owner": "host",
- "summary": "A European night in Paris. Your team sheet has a line about you on the back in green ink, from their old winger, who writes one for every visitor. After the game he wants a last line from you. Seasons on, his poems are a book.",
+ "summary": "There's a line about you on the back of their team sheet, in green pen. The old winger who wrote it has got two hundred and twelve poems in a carrier bag. They're all nearly finished, he says. He can't do the ends.",
  "size": "medium",
  "about": {
   "who": [
@@ -40,31 +40,42 @@
  ],
  "vars": {
   "sheet": "none",
-  "line": 0
+  "line": 0,
+  "words": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "read-it-out",
-   "title": "Page forty-one",
-   "text": "You read a poem about yourself to forty people in a bookshop in Paris."
+   "title": "Nine people",
+   "text": "You read a poem about yourself to nine people in a bookshop. One of them's been to a game since. He brought a book."
   },
   {
    "id": "the-poem",
-   "title": "Under your shirt",
-   "text": "Page forty-one of an old winger's poems is about you. It's open on a bookshop wall in Paris, under your shirt."
+   "title": "Not for sale",
+   "text": "There's a shirt of yours in a bookshop in Paris. They've sold seventeen books. They've had thirty people in about the shirt."
   },
   {
    "id": "no-line",
-   "title": "The empty chair",
-   "text": "You never answered the old winger from Paris. Someone else read page forty-one for you."
+   "title": "Ten chairs",
+   "text": "Somebody else read page forty-one. He told them all you were stuck in traffic."
+  },
+  {
+   "id": "the-dog",
+   "title": "What happens to the dog?",
+   "text": "Somebody from the bookshop's written to the club about the dog. The club's written back to say it's fine."
+  },
+  {
+   "id": "dads-copy",
+   "title": "There was no heater",
+   "text": "Your dad's not said anything about the poem. He's had the heater on every time you've got in since. You've had to open a window."
   }
  ],
  "promises": {
   "p-line": {
    "id": "p-line",
    "to": "host",
-   "text": "Send {host.short} one line for his poem, by Christmas",
+   "text": "Send {host.short} an end for his poem",
    "due": {
     "weeks": [
      1,
@@ -77,10 +88,10 @@
      "write"
     ]
    },
-   "dueText": "By Christmas",
-   "remind": "The beer mat with his address is still by the telly.",
+   "dueText": "In the next few weeks",
+   "remind": "There's still a card against the telly that says POET?",
    "kept": {
-    "text": "You said you'd send him a line, and you did. Just the first one.",
+    "text": "You said you'd send him an end for it. You sent him one. It was your thumb.",
     "npc": [
      {
       "slot": "host",
@@ -90,7 +101,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd send a line to Paris by Christmas.",
+    "text": "You said you'd send him an end for it. His card's wedging a window.",
     "npc": [
      {
       "slot": "host",
@@ -110,11 +121,11 @@
  "beats": [
   {
    "id": "tp-1-sheet",
-   "title": "A line on the back",
+   "title": "Green pen",
    "n": 1,
    "event": {
     "id": "arc-tp-1-sheet",
-    "title": "A line on the back",
+    "title": "Green pen",
     "category": "club",
     "place": "stadium:dressing-room",
     "size": "medium",
@@ -128,18 +139,17 @@
      ]
     },
     "setup": [
-     "The away dressing room in Paris, an hour before. Their kit man has left a team sheet on every peg. Turn yours over and there's a line in green ink, about you, by number:",
-     "\"Number {you.number}: he looks at the ball like it owes him money.\"",
-     "Their kit man says it's from {host.name}, who played on the wing here for nine years. He does one for every visitor. Nobody has ever asked him to stop."
+     "An hour before kick-off. Their team sheet's come round the dressing room, and there's something on the back of it in green pen. Somebody turns it over and reads it out.",
+     "\"Number {you.number}. He looks at the ball like it owes him money.\""
     ],
     "choices": [
      {
       "id": "pin",
-      "label": "Pin it up on your peg.",
+      "label": "Stick it up on your peg.",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "The lads read it out in silly voices. By kick-off half of them are looking at the ball like it owes them money.",
+        "text": "By kick-off there's a whole row of you looking at a ball like it owes you money. The gaffer asks if somebody's feeling ill.",
         "effects": {
          "team": 3
         },
@@ -159,11 +169,11 @@
      },
      {
       "id": "pocket",
-      "label": "Fold it into your sock.",
+      "label": "Put it down your sock.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "It goes in your left sock, against your shin pad, and comes home soaked through.",
+        "text": "Left sock, behind the shin pad. It's a hot one. By half time your leg's gone green.",
         "npc": [
          {
           "slot": "host",
@@ -187,11 +197,11 @@
      },
      {
       "id": "bin",
-      "label": "Bin it. Head on the game.",
+      "label": "Bin it.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "It goes in the bin by the physio's bag. Their kit man sees, and takes it back out, and smooths it on his knee.",
+        "text": "It goes in the bin with the strapping. Ten minutes later a small man in a long coat comes in, gets it out again, says sorry, and goes.",
         "npc": [
          {
           "slot": "host",
@@ -228,22 +238,22 @@
      }
     ]
    },
-   "hint": "There's writing on the back of the team sheet"
+   "hint": "There's writing on the back of their team sheet"
   },
   {
    "id": "tp-2-back-row",
-   "title": "The back row",
+   "title": "A carrier bag",
    "after": {
     "beat": "tp-1-sheet",
     "weeks": [
      0,
-     1
+     0
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-tp-2-back-row",
-    "title": "The back row",
+    "title": "A carrier bag",
     "category": "club",
     "place": "stadium:tunnel",
     "size": "medium",
@@ -257,7 +267,7 @@
      ]
     },
     "setup": [
-     "The press room after the game. {reporter.name} has come all this way for your club and is asking about the second half. In the back row, a man with a green pen is writing on his knee, not asking anything."
+     "After the game, in the tunnel. {reporter.name} from the {reporter.outlet} has asked you about the second half three times. Behind her there's a small man in a long coat with a carrier bag. He thinks it's a queue."
     ],
     "talk": {
      "start": "n1",
@@ -265,19 +275,21 @@
       "n1": {
        "who": "host",
        "say": [
-        "When the questions stop he comes down the steps. \"{host.name}. I scored against your club, once, in the rain, and I wrote a poem about it. It is not a good poem. Tonight's needs a last line. Give me one. Anything.\""
+        "\"{host.name},\" he says. \"On the wing for them, seven years. Now I do the poems.\" He shows you in the bag. \"Two hundred and twelve. They're all nearly finished.\"",
+        "{if arc.sheet=='pinned'}\"They tell me you put it on the wall,\" he says. He tells {reporter.short} as well.{/if}{if arc.sheet=='kept'}\"Why is your leg green?\" he says.{/if}",
+        "{if arc.sheet=='binned'}\"You put yours in the bin. It's fine. Honestly. They mostly do.\"{/if}"
        ],
        "replies": [
         {
          "id": "now",
-         "label": "Give him a line, there and then.",
-         "tone": "brave",
+         "label": "\"Go on, then. Read us mine.\"",
+         "tone": "kind",
          "goto": "n2"
         },
         {
          "id": "later",
-         "label": "\"I'll send you one. By Christmas.\"",
-         "tone": "kind",
+         "label": "\"I'm in a bit of a rush.\"",
+         "tone": "calm",
          "end": "later",
          "promise": "p-line"
         },
@@ -292,20 +304,35 @@
       "n2": {
        "who": "host",
        "say": [
-        "He holds the pen over the back of the team sheet and waits."
+        "It's about tonight. It's got you in it, and some rain, and a dog. Then it stops. \"I can't do the ends,\" he says. \"What do I put?\""
        ],
        "replies": [
         {
-         "id": "dad",
-         "label": "\"My dad drove me to every game till I was eighteen.\"",
-         "tone": "honest",
-         "end": "now"
+         "id": "rain",
+         "label": "\"What, now?\"",
+         "tone": "calm",
+         "end": "now",
+         "var": {
+          "words": "what"
+         }
         },
         {
-         "id": "rain",
-         "label": "\"It always rains when I score away.\"",
-         "tone": "confident",
-         "end": "now"
+         "id": "dad",
+         "label": "\"My dad drove me everywhere.\"",
+         "tone": "honest",
+         "end": "now",
+         "var": {
+          "words": "dad"
+         }
+        },
+        {
+         "id": "dog",
+         "label": "\"What happens to the dog?\"",
+         "tone": "kind",
+         "end": "now",
+         "var": {
+          "words": "dog"
+         }
         },
         {
          "id": "coach",
@@ -314,7 +341,10 @@
          "requires": [
           "book('his-whistle')"
          ],
-         "end": "now"
+         "end": "now",
+         "var": {
+          "words": "whistle"
+         }
         }
        ]
       }
@@ -322,7 +352,88 @@
      "ends": {
       "now": [
        {
-        "text": "He writes it down without changing a word. {reporter.short} watches from the door and doesn't write any of it down, which you're grateful for later.",
+        "if": "arc.words=='what'",
+        "text": "He writes it down. \"No, hang on,\" you say. He writes that down as well. He reads it all back to himself, and he's very pleased with it.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "gave-me-a-last-line",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 2
+         }
+        }
+       },
+       {
+        "if": "arc.words=='dad'",
+        "text": "\"What car?\" he says. You tell him. \"Was it warm?\" It wasn't, there wasn't a heater. He writes that down. He puts the lid back on the pen.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "gave-me-a-last-line",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 2
+         }
+        }
+       },
+       {
+        "if": "arc.words=='dog'",
+        "text": "He reads it back, right from the top. \"It was my dog,\" he says. He writes down what you said.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "gave-me-a-last-line",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 2
+         }
+        }
+       },
+       {
+        "text": "\"Does it work?\" he says. It does. He writes it down. Then he goes back and crosses out \"once\".",
         "npc": [
          {
           "slot": "host",
@@ -350,7 +461,7 @@
       ],
       "later": [
        {
-        "text": "\"Christmas.\" He gives you his address on the back of a beer mat. \"Do not think too much. The first line is the true one.\"",
+        "text": "\"Then you send it to me,\" he says. He gives you his card. It's got his name on it, and under that, POET?, with the question mark.",
         "npc": [
          {
           "slot": "host",
@@ -366,7 +477,7 @@
       ],
       "no": [
        {
-        "text": "\"Nobody does.\" He nods and finishes it himself. You never find out how.",
+        "text": "\"No,\" he says. \"Nobody does.\" He puts the lid back on the pen. {reporter.short} asks you about the second half.",
         "npc": [
          {
           "slot": "host",
@@ -403,11 +514,11 @@
      }
     ]
    },
-   "hint": "After the game, a man in the back row of the press room"
+   "hint": "There's a queue for you, after the game"
   },
   {
    "id": "tp-2b-christmas",
-   "title": "One line by Christmas",
+   "title": "POET?",
    "after": {
     "beat": "tp-2-back-row",
     "weeks": [
@@ -417,7 +528,7 @@
    },
    "event": {
     "id": "arc-tp-2b-christmas",
-    "title": "One line by Christmas",
+    "title": "POET?",
     "category": "club",
     "place": "home:sofa",
     "size": "small",
@@ -434,16 +545,16 @@
      ]
     },
     "setup": [
-     "The beer mat is propped against the telly. One line. You've had a few goes on your phone and deleted all of them."
+     "His card's propped up against the telly. You've had four goes on your phone. The best one's got the word \"journey\" in it."
     ],
     "choices": [
      {
       "id": "write",
-      "label": "Write the first thing that's true, and post it.",
+      "label": "Just send him something.",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "You write about the car park after your first trial, your dad's engine running. You don't read it back. You post it.",
+        "text": "\"Sorry for the delay\" you put. There was going to be something after it, but your thumb's caught the button. \"IT IS PERFECT\" he puts.",
         "npc": [
          {
           "slot": "host",
@@ -452,7 +563,8 @@
         ],
         "arc": {
          "set": {
-          "line": 2
+          "line": 2,
+          "words": "sorry"
          }
         }
        }
@@ -460,15 +572,15 @@
      },
      {
       "id": "leave",
-      "label": "Leave it till you've got something good.",
+      "label": "Wait till you've got a good one.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You never get something good. The beer mat goes in the drawer with the takeaway menus.",
+        "text": "You never get a good one. Somebody uses the card to wedge the kitchen window.",
         "npc": [
          {
           "slot": "host",
-          "bond": -3
+          "bond": -6
          }
         ],
         "arc": {
@@ -478,6 +590,13 @@
         },
         "promiseBroken": [
          "p-line"
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-my-line",
+          "strength": 3
+         }
         ]
        }
       ]
@@ -500,18 +619,18 @@
   },
   {
    "id": "tp-3-book",
-   "title": "The little book",
+   "title": "Page forty-one",
    "after": {
     "beat": "tp-2-back-row",
-    "seasons": [
-     1,
-     3
+    "weeks": [
+     12,
+     20
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-tp-3-book",
-    "title": "The little book",
+    "title": "Page forty-one",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -525,22 +644,22 @@
      ]
     },
     "setup": [
-     "A small book with a green cover, from Paris: his poems, printed at last. A friend paid. A note says the launch is in a bookshop by the river next month, and could you read one.",
-     "{if arc.line==2}Page forty-one is about the night you played them. The last line is yours.{/if}",
-     "{if !arc.line==2}Page forty-one is about the night you played them. The last line is his.{/if}"
+     "There's a parcel from Paris. It's a small green book with two hundred and twelve poems in it, and hardly any of them have got an end on.",
+     "{if arc.line==2}Page forty-one has. It's the one about you.{/if}{if !arc.line==2}Page forty-one's about you. It stops in the rain.{/if}",
+     "There's a thing in a bookshop on a Tuesday, and he'd like you to read yours. YOU DO NOT HAVE TO, he's put. He's put it twice."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go to Paris and read it.",
+      "label": "Go and read it.",
       "tone": "brave",
       "cost": {
        "weekAction": 1
       },
       "outcomes": [
        {
-        "if": "arc.line==2",
-        "text": "Forty people in a bookshop. You read page forty-one with your accent and your hands shaking. He cries at your line and pretends it's the dust.",
+        "if": "arc.words=='what' && arc.line==2",
+        "text": "There are nine people there, and two of them work in the shop. You get to the end. \"What, now?\" you read. \"No, hang on.\" They think you've lost your place. He's clapping.",
         "effects": {
          "reputation": 6,
          "fame": 3
@@ -570,13 +689,156 @@
            3
           ],
           "who": "host",
-          "line": "\"The bookshop sold out of page forty-one. That is the whole book, but still. {host.signoff}\""
+          "line": "\"We have sold nineteen. My sister has eleven of them. {host.signoff}\""
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
-        "text": "You read his last line, not yours, because you never sent one. It's better than anything you'd have written. He says so, kindly.",
+        "if": "arc.words=='dad' && arc.line==2",
+        "text": "There are nine people there, and two of them work in the shop. \"There was no heater,\" you read, at the end. Nobody moves. A woman in the second row says something to her husband, and he gives her his scarf.",
+        "effects": {
+         "reputation": 6,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "read-my-poem-in-paris",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "dads-copy"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "host",
+          "line": "\"We have sold nineteen. My sister has eleven of them. {host.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.words=='dog' && arc.line==2",
+        "text": "There are nine people there, and two of them work in the shop. You get to the end. \"What happens to the dog?\" you read. You shut the book. \"Well?\" says a woman at the front. \"What DOES happen to the dog?\"",
+        "effects": {
+         "reputation": 6,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "read-my-poem-in-paris",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-dog"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "host",
+          "line": "\"We have sold nineteen. My sister has eleven of them. {host.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.words=='sorry' && arc.line==2",
+        "text": "There are nine people there, and two of them work in the shop. \"Sorry for the delay,\" you read, at the end. They all nod. \"It's about the trains,\" he tells them. He's told everybody it's about the trains.",
+        "effects": {
+         "reputation": 6,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "read-my-poem-in-paris",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "read-it-out"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "host",
+          "line": "\"We have sold nineteen. My sister has eleven of them. {host.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.line==2",
+        "text": "There are nine people there, and two of them work in the shop. You get to the end, and the whistle. They all want to hear it. You haven't got it on you. A man at the back does one with his fingers.",
+        "effects": {
+         "reputation": 6,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "read-my-poem-in-paris",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "read-it-out"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "host",
+          "line": "\"We have sold nineteen. My sister has eleven of them. {host.signoff}\""
+         }
+        }
+       },
+       {
+        "text": "There are nine people there, and two of them work in the shop. You read page forty-one. It's raining, and it stops. They wait. You turn over, and there's nothing there. \"Yes,\" he says. \"They all do that.\"",
         "effects": {
          "reputation": 3
         },
@@ -599,19 +861,18 @@
         "book": {
          "tag": "a-poem-about-you",
          "strength": 2
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
      {
       "id": "post",
-      "label": "Send your best, and stay home.",
+      "label": "Send a signed shirt.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.line==2",
-        "text": "You post a signed shirt for the bookshop wall. He sends a photo: page forty-one, open, under your shirt.",
+        "text": "He sends you a photo. It's up in the window of the bookshop, next to a book about cheese. The book about cheese has got a light on it.",
         "effects": {
          "reputation": 3
         },
@@ -631,11 +892,10 @@
         "arc": {
          "end": "the-poem"
         },
-        "book": "a-poem-about-you",
-        "cutscene": "cs-kit-room"
+        "book": "a-poem-about-you"
        },
        {
-        "text": "You post a shirt. The poem ends with his line. It's about rain.",
+        "text": "He sends you a photo. They've hung it over the door to keep the draught out. \"It is very warm\" he's put.",
         "npc": [
          {
           "slot": "host",
@@ -655,18 +915,17 @@
         "book": {
          "tag": "a-poem-about-you",
          "strength": 2
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ]
      },
      {
       "id": "no",
-      "label": "Don't answer. You're not a book person.",
+      "label": "Don't answer.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "The launch goes ahead. Someone reads page forty-one for you. {reporter.name} is there, it turns out, and mentions your empty chair in a column.",
+        "text": "{reporter.short} went. There's a photo of it in the {reporter.outlet}. It's nine people and ten chairs, and one of the chairs has got your name on it.",
         "effects": {
          "fans": -2,
          "reputation": -3
@@ -691,7 +950,6 @@
         "arc": {
          "end": "no-line"
         },
-        "cutscene": "cs-sofa-text",
         "book": {
          "tag": "missed-the-poem-launch",
          "strength": 2,
@@ -701,7 +959,7 @@
            4
           ],
           "who": "host",
-          "line": "\"My second book. Page nine is about an empty chair in a bookshop. It is a better poem than the first. {host.signoff}\""
+          "line": "\"The second book is finished, nearly. Page nine is a chair. {host.signoff}\""
          }
         }
        }
@@ -721,10 +979,7 @@
      }
     ]
    },
-   "hint": "Seasons later, a parcel from Paris",
-   "look": {
-    "chip": "Seasons later"
-   }
+   "hint": "There's a parcel from Paris"
   }
  ]
 }

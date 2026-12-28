@@ -40,7 +40,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .sp-flip, .sp-pump, .sp-slide { animation: none; } }
 `;
 
-export default function SpinPlayer({ career, width, height, look, kitShirt, kitTrim, autoCelebrate = false, className = "" }: {
+export default function SpinPlayer({ career, width, height, look, kitShirt, kitTrim, autoCelebrate = false, drag = true, className = "" }: {
   career: CareerState;
   width: number;
   height: number;
@@ -49,6 +49,8 @@ export default function SpinPlayer({ career, width, height, look, kitShirt, kitT
   kitTrim: string;
   /** Play a celebration on its own (a win in your last match). */
   autoCelebrate?: boolean;
+  /** false: a drag is left to the page (it turns the page), a tap still celebrates (Home, J2). */
+  drag?: boolean;
   className?: string;
 }) {
   // angle in degrees; 0 = facing you. Velocity keeps a flick turning.
@@ -151,9 +153,9 @@ export default function SpinPlayer({ career, width, height, look, kitShirt, kitT
   return (
     <div
       className={`relative select-none ${className}`}
-      style={{ width, height, touchAction: "pan-y", cursor: "grab" }}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { dragRef.current = null; }}
-      aria-label="Your player. Drag to turn him, tap to celebrate."
+      style={{ width, height, touchAction: "pan-y", cursor: drag ? "grab" : "pointer" }}
+      {...(drag ? { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: () => { dragRef.current = null; } } : { onClick: () => play() })}
+      aria-label={drag ? "Your player. Drag to turn him, tap to celebrate." : "Your player. Tap him to celebrate."}
     >
       <style>{CSS}</style>
       <div key={fx ? `${fx.kind}${fx.n}` : "idle"} className={wrapClass} style={{ width, height }}>

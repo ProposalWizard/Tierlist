@@ -1,8 +1,8 @@
 {
  "id": "arc-the-snorer",
- "title": "The snorer",
+ "title": "Not the blue one",
  "owner": "roomie",
- "summary": "Your room-mate snores like a lawnmower the night before a game. Weeks later the club doctor says it's more than snoring, and he's frightened. A season later it's still a story, and after that you room with him and his machine.",
+ "summary": "Two in the morning in the team hotel. Your room-mate's snoring like somebody's starting a lawnmower in the bath. Then he stops, and there's nothing, and he says, \"Not the blue one.\" A few weeks later he wants to know something. When he stops, does he stop?",
  "size": "small",
  "about": {
   "who": [
@@ -37,18 +37,18 @@
  "ends": [
   {
    "id": "the-recording",
-   "title": "The recording",
-   "text": "The video of him snoring is still the most watched thing in the squad's group chat."
+   "title": "Forty seconds",
+   "text": "There's a video of {roomie.short}, asleep. It's forty seconds long. People turn it off before the gap now."
   },
   {
    "id": "good-sleep",
-   "title": "A good night's sleep",
-   "text": "He got it fixed, and he thinks it was his idea."
+   "title": "It hums",
+   "text": "{roomie.short} sleeps in a mask now, like a fighter pilot. He's stopped stopping. It still isn't the blue one."
   },
   {
    "id": "the-machine",
-   "title": "The fridge",
-   "text": "You sat in a sleep clinic till your room-mate fell asleep with wires on. Now you room with him and a machine that hums like a fridge, and you both sleep."
+   "title": "The blue one",
+   "text": "You room with {roomie.short}, and a machine that hums. You've asked him who the blue one is. He says, what blue one?"
   }
  ],
  "promises": {},
@@ -74,7 +74,7 @@
      ]
     },
     "setup": [
-     "Two in the morning in the team hotel. {roomie.name} is asleep on his back and snoring like someone's starting a lawnmower in the bathroom."
+     "Team hotel, two in the morning. {roomie.name}'s on his back. It sounds like somebody's trying to start a lawnmower in the bath."
     ],
     "talk": {
      "start": "s1",
@@ -82,12 +82,12 @@
       "s1": {
        "who": "roomie",
        "say": [
-        "He stops for about five seconds. Then he starts again, louder."
+        "He stops. There's nothing at all, for a good five seconds. \"Not the blue one,\" he says. Then he's off again."
        ],
        "replies": [
         {
          "id": "film",
-         "label": "Film it for the group chat.",
+         "label": "Film it.",
          "tone": "reckless",
          "goto": "s-film"
         },
@@ -99,13 +99,13 @@
         },
         {
          "id": "towel",
-         "label": "Sleep in the bath with the door shut.",
+         "label": "Go and sleep in the bath.",
          "tone": "humble",
          "end": "bath"
         },
         {
          "id": "quiet",
-         "label": "Lie there and take it.",
+         "label": "Lie there.",
          "silent": true,
          "end": "lay-awake"
         }
@@ -114,7 +114,7 @@
       "s-wake": {
        "who": "roomie",
        "say": [
-        "\"Wha? I wasn't asleep.\" He's asleep again before he's finished saying it."
+        "\"What? I wasn't asleep.\" He's asleep again before he's got to the end of it."
        ],
        "replies": [
         {
@@ -125,7 +125,7 @@
         },
         {
          "id": "tell",
-         "label": "In the morning, tell him straight.",
+         "label": "Tell him at breakfast.",
          "tone": "honest",
          "end": "told"
         }
@@ -134,18 +134,18 @@
       "s-film": {
        "who": "roomie",
        "say": [
-        "Forty seconds of it. At the end he says \"corner\" in his sleep, very clearly."
+        "You get forty seconds. You get the lawnmower, and you get the gap, and then you get \"Not the blue one.\""
        ],
        "replies": [
         {
          "id": "post",
-         "label": "Post it.",
+         "label": "Put it in the group chat.",
          "tone": "reckless",
          "end": "posted"
         },
         {
          "id": "keep",
-         "label": "Keep it for a better day.",
+         "label": "Keep it.",
          "tone": "confident",
          "end": "kept"
         }
@@ -155,14 +155,14 @@
      "ends": {
       "posted": [
        {
-        "text": "It's had four hundred laughing faces by breakfast. He takes it well for about a day.",
+        "text": "It's all round breakfast. Nobody'll pass him the jam without asking him if it's the blue one. He laughs. He has his toast stood up.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "roomie",
-          "bond": 2,
+          "bond": -2,
           "grudge": 4
          }
         ],
@@ -183,10 +183,11 @@
       ],
       "kept": [
        {
-        "text": "You keep it. He doesn't know you've got it, which is the best part.",
+        "text": "\"How did you sleep?\" he says, at breakfast. \"Like a baby,\" you say. \"Me and all,\" he says.",
         "npc": [
          {
-          "slot": "roomie"
+          "slot": "roomie",
+          "bond": 1
          }
         ],
         "arc": {
@@ -198,7 +199,7 @@
       ],
       "told": [
        {
-        "text": "\"I don't snore.\" He goes very quiet when the physio says he does.",
+        "text": "\"I don't snore,\" he says. A woman from room nine puts her spoon down.",
         "npc": [
          {
           "slot": "roomie",
@@ -222,7 +223,7 @@
       ],
       "bath": [
        {
-        "text": "You wake up with a crick in your neck and the shower tap in your ear.",
+        "text": "You've got the tap in your ear all night. \"Why's your hair wet?\" he says, at breakfast.",
         "effects": {
          "energy": -6
         },
@@ -234,20 +235,26 @@
         ],
         "arc": {
          "set": {
-          "path": "told"
+          "path": "quiet"
          }
         }
        }
       ],
       "lay-awake": [
        {
-        "text": "You get about three hours. You're flat on Saturday.",
+        "text": "You get about two hours. \"I slept awful,\" he says, at breakfast.",
         "effects": {
          "energy": -8
         },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
-          "path": "told"
+          "path": "quiet"
          }
         }
        }
@@ -264,11 +271,11 @@
      }
     ]
    },
-   "hint": "Your room-mate is snoring"
+   "hint": "Your room-mate's asleep. You're not"
   },
   {
    "id": "snr-1b-clinic",
-   "title": "The clinic",
+   "title": "When I stop",
    "stage": "3d",
    "after": {
     "beat": "snr-1-night",
@@ -279,7 +286,7 @@
    },
    "event": {
     "id": "arc-snr-1b-clinic",
-    "title": "The clinic",
+    "title": "When I stop",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -293,33 +300,58 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{roomie.short} gets hold of your sleeve by the cars.{if !sameClub || !roomie.goals>=0} You're not even at the same club now.{/if} He's had a look round first."
+    ],
     "talk": {
      "start": "r1",
      "nodes": {
       "r1": {
        "who": "roomie",
        "say": [
-        "{roomie.name} catches you by the cars. He's not joking for once. \"Doc says I stop breathing in my sleep. Twenty times an hour. He wants me in a clinic overnight with wires on. I'm not good with that stuff.\""
+        "\"You know when I'm asleep. Do I stop?\""
        ],
        "replies": [
         {
+         "id": "snore",
+         "label": "\"Stop what?\"",
+         "tone": "honest",
+         "goto": "r2"
+        },
+        {
+         "id": "yeah",
+         "label": "\"Yeah. You stop.\"",
+         "tone": "calm",
+         "goto": "r2",
+         "set": [
+          "yeah"
+         ]
+        }
+       ]
+      },
+      "r2": {
+       "who": "roomie",
+       "say": [
+        "{if said:yeah}\"Right.\" He's nodding.{/if} \"Breathing. The doc says I stop. Twenty times an hour, he says. I've got to go and sleep somewhere with wires on my head. Tonight.\""
+       ],
+       "replies": [
+        {
+         "id": "come",
+         "label": "\"What time are we going?\"",
+         "tone": "kind",
+         "end": "doctor"
+        },
+        {
          "id": "told",
-         "label": "\"Told you you snored.\"",
-         "tone": "cold",
+         "label": "\"Everybody knows you snore, mate.\"",
+         "tone": "calm",
          "end": "told"
         },
         {
          "id": "joke",
-         "label": "Do the lawnmower noise.",
+         "label": "Do the lawnmower.",
          "tone": "reckless",
          "end": "joke"
-        },
-        {
-         "id": "come",
-         "label": "\"Get it checked. I'll come with you.\"",
-         "tone": "kind",
-         "end": "doctor"
         }
        ]
       }
@@ -327,7 +359,7 @@
      "ends": {
       "doctor": [
        {
-        "text": "You sit in a plastic chair till he's asleep with wires on his head. The nurse says you can go. You go at two, after he's stopped stopping.",
+        "text": "You're in a plastic chair till two in the morning. A nurse comes out with a clipboard. \"Can I ask you something?\" she says. \"Who's the blue one?\"",
         "effects": {
          "energy": -6
         },
@@ -349,13 +381,12 @@
          "set": {
           "mid": "doctor"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ],
       "told": [
        {
-        "text": "\"Yeah. Thanks.\" He goes to the clinic on his own.",
+        "text": "\"It's not the noise, though, is it?\" he says. He goes on his own, on the bus, with his pyjamas in his boot bag.",
         "npc": [
          {
           "slot": "roomie",
@@ -365,18 +396,21 @@
         ],
         "arc": {
          "set": {
-          "mid": "told2"
+          "mid": "told"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "joke": [
        {
-        "text": "He laughs because you laugh. Then he stops. \"I'm actually scared, mate.\" You stop too.",
+        "text": "He laughs. He does it back to you. He does it really well. He's still got hold of your sleeve.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "roomie",
+          "bond": -1,
           "grudge": 2
          }
         ],
@@ -384,8 +418,7 @@
          "set": {
           "mid": "joke"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -400,23 +433,23 @@
      }
     ]
    },
-   "hint": "Your room-mate has had some news"
+   "hint": "Your room-mate wants to ask you something"
   },
   {
    "id": "snr-2-later",
-   "title": "Still snoring",
-   "stage": "phone",
+   "title": "Like a fighter pilot",
+   "stage": "3d",
    "after": {
-    "beat": "snr-1-night",
-    "seasons": [
-     1,
-     1
+    "beat": "snr-1b-clinic",
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-snr-2-later",
-    "title": "Still snoring",
+    "title": "Like a fighter pilot",
     "category": "teammates",
     "place": "away:hotel",
     "size": "small",
@@ -431,164 +464,11 @@
      ]
     },
     "setup": [
-     "{if arc.path=='posted'}Somebody has set the snoring video as the ringtone on the physio's phone. {roomie.short} has heard it eleven times this week.{/if}",
-     "{if !arc.path=='posted'}{roomie.short} has had something done to his nose in the summer. He tells everyone it was a boxing injury.{/if}"
+     "Away trip. {if !sameClub || !roomie.goals>=0}{roomie.short}'s lot are in the same hotel. {/if}",
+     "The rooming list's up in the hotel. {roomie.short}'s got a case with him the size of a microwave. \"It's for my sleep,\" he says. \"It's a mask. It's like a fighter pilot's.\" There's nobody's name next to his.",
+     "{if arc.path=='posted'}Somebody's written THE BLUE ONE.{/if}"
     ],
     "choices": [
-     {
-      "id": "more",
-      "label": "{if arc.path=='kept'}Post the old video now.{/if}{if !arc.path=='kept'}Do the lawnmower noise at him.{/if}",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "text": "The dressing room goes up. He laughs, eventually, and chases you round the physio bed.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 2,
-          "grudge": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "roomie",
-          "tag": "never-let-the-snoring-go",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-recording",
-         "set": {
-          "ended": "the-recording"
-         },
-         "next": "snr-3-machine",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Let him have the boxing story.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "\"Boxing,\" you say. \"Tough sport.\" He gives you a look that's half a thank you.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "good-sleep",
-         "set": {
-          "ended": "good-sleep"
-         },
-         "next": "snr-3-machine",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "roomie",
-      "pick": "squad",
-      "order": "bond-desc"
-     }
-    ]
-   },
-   "hint": "A season on, the snoring"
-  },
-  {
-   "id": "snr-3-machine",
-   "title": "The machine",
-   "stage": "3d",
-   "after": {
-    "beat": "snr-2-later",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-snr-3-machine",
-    "title": "The machine",
-    "category": "teammates",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "roomie",
-    "trigger": {
-     "when": [
-      "home:evening",
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "Another season, another away trip. {roomie.short} sleeps with a mask and a machine now that hums like a fridge. The rooming list is up, and nobody's put their name next to his."
-    ],
-    "choices": [
-     {
-      "id": "own",
-      "label": "Ask for your own room.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='posted'",
-        "text": "Somebody else rooms with him. They play the old video on the coach to welcome him.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 2,
-          "grudge": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "roomie",
-          "tag": "never-let-the-snoring-go",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-recording"
-        }
-       },
-       {
-        "text": "He rooms with the young lad, who says the hum is nice.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "good-sleep"
-        }
-       }
-      ]
-     },
      {
       "id": "room",
       "label": "Put your name next to his.",
@@ -596,9 +476,9 @@
       "outcomes": [
        {
         "if": "arc.mid=='doctor'",
-        "text": "The machine hums. He doesn't snore. You both sleep eight hours for the first time in years and play like it.",
+        "text": "He puts it on, and it hums. He doesn't snore. It's that quiet you can't get to sleep. At about two o'clock he says, \"Go on, then. The blue one.\"",
         "effects": {
-         "energy": 6,
+         "energy": -2,
          "team": 2
         },
         "npc": [
@@ -620,35 +500,14 @@
         }
        },
        {
-        "if": "arc.path=='posted'",
-        "text": "The lads ask if you'll film the machine. You don't. They do it anyway, through the door.",
+        "text": "He makes you have a go of it first. You both look like you're off to bomb somewhere. He doesn't snore. At about two o'clock he says, \"Not the blue one,\" like he's ringing you from the moon.",
         "effects": {
-         "team": 2
+         "energy": 4
         },
         "npc": [
          {
           "slot": "roomie",
-          "bond": 1,
-          "grudge": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "roomie",
-          "tag": "never-let-the-snoring-go",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-recording"
-        }
-       },
-       {
-        "text": "He shows you how the mask goes on like he's showing you a car. You sleep fine.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 4,
+          "bond": 6,
           "respect": 2
          }
         ],
@@ -664,6 +523,78 @@
         }
        }
       ]
+     },
+     {
+      "id": "own",
+      "label": "Ask for your own room.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.path=='posted'",
+        "text": "He gets the young lad. The young lad's got his phone out before the light's off. That's in the group chat as well, by breakfast. It's just a hum.",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "the-recording"
+        }
+       },
+       {
+        "text": "He gets the young lad. \"It's quite nice, the hum,\" says the young lad, at breakfast. \"He asked where you were.\"",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "good-sleep"
+        }
+       }
+      ]
+     },
+     {
+      "id": "more",
+      "label": "Get the old video out.",
+      "tone": "reckless",
+      "requires": [
+       "arc.path=='kept'"
+      ],
+      "outcomes": [
+       {
+        "text": "You've been saving it. It goes round the whole table. They're all on the floor at the lawnmower. Then it's the gap. They're all counting it. Nobody's laughing by five.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -4,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "never-let-the-snoring-go",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-recording"
+        }
+       }
+      ]
      }
     ],
     "callbacks": [],
@@ -675,7 +606,7 @@
      }
     ]
    },
-   "hint": "Away trip, the rooming list"
+   "hint": "The rooming list's up"
   }
  ]
 }

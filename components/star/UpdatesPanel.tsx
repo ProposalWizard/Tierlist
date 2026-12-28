@@ -47,8 +47,8 @@ const ALL_UPDATES: Update[] = [
   },
   {
     id: "v015", title: "v0.15 gameplay round", date: "12 Oct 2026",
-    sub: "Keeper pro, shots, knuckleball, ball physics, match flow, radar",
-    rows: ["keeperPro", "shotsPro", "knucklePower", "ballPhysics", "matchFlow", "matchRadar"] as LookRowId[],
+    sub: "Keeper pro, shots, ball physics, match flow, radar",
+    rows: ["keeperPro", "shotsPro", "ballPhysics", "matchFlow", "matchRadar"] as LookRowId[],
   },
   {
     id: "base", title: "Earlier switches", date: "",

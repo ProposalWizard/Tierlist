@@ -10,15 +10,15 @@
  * against the save in that slot today. Restoring is storage.ts
  * restoreCareerBackup; this file never writes anything.
  *
- * Where backups live (28 Nov 2026): on this device only. The account keeps
- * one row per save slot (star_careers), with no history, so there are no
- * account-side backups to list yet. The table that would hold them is
- * written out in docs/plans/star-career-history.sql (not run; needs Harry).
+ * Where backups live: on this device, and (cards D4 and D8, 24 Dec 2026)
+ * with the account once supabase/migrations/star_career_history.sql has run
+ * (PENDING): lib/star/accountBackups.ts. A copy in both places is one row.
  */
 import type { CareerState } from "./types";
 import { hasClub } from "./calendar";
 import { starLevel } from "./starPoints";
 import { differentCareers } from "./storage";
+import type { AccountBackup } from "./accountHistory";
 
 /** One backup as storage.ts keeps it (CareerBackup), minus what we don't read. */
 export interface BackupLike {
@@ -36,7 +36,7 @@ export interface BackupRow {
   slot: number;
   at: number;
   where: "device" | "account";
-  /** "On this device" / "On your account". */
+  /** "On this device" / "On your account" / "On this device and your account". */
   whereWords: string;
   playerName: string;
   /** Null for a trial (no club yet). */
@@ -59,6 +59,9 @@ export function whyWords(why: string): string {
     case "kept the online copy": return "Kept when you chose the online copy";
     case "replaced online from Saves": return "Kept when you replaced the online copy";
     case "before restoring a backup": return "Your save just before you restored a backup";
+    case "would not open": return "Kept because this save would not open";
+    case "a different career was saved here": return "Kept when a different career was saved here";
+    case "an older copy was saved here": return "Kept when an older copy was saved over it";
     case "deleted": return "Kept when you deleted this save";
     default: return why ? why.charAt(0).toUpperCase() + why.slice(1) : "Kept by the game";
   }
@@ -134,7 +137,44 @@ export function backupRows(
     });
 }
 
-/** How many backups a slot has (for the "Backups · 3" button). */
+/** An account backup's headline as just enough of a career to compare (never saved, never played). */
+function headlineCareer(a: AccountBackup): CareerState {
+  return {
+    player: { firstName: a.firstName, lastName: a.lastName, startYear: a.startYear ?? undefined, club: a.club ?? "", age: a.age ?? undefined },
+    league: a.signed ? [{}] : [], season: a.season, week: a.week, careerStats: { goals: a.goals },
+  } as unknown as CareerState;
+}
+
+/** The device sends its copy up as it keeps it, so the pair are minutes apart. */
+const SAME_COPY_MS = 10 * 60_000;
+
+function sameCopy(b: BackupLike, c: CareerState | null, a: AccountBackup): boolean {
+  return !!c && b.slot === a.slot && Math.abs(b.at - a.at) < SAME_COPY_MS && c.season === a.season && (c.week ?? 0) === a.week
+    && c.player.firstName === a.firstName && c.player.lastName === a.lastName && (c.careerStats?.goals ?? 0) === a.goals
+    && (hasClub(c) ? c.player.club : null) === (a.signed ? a.club : null);
+}
+
+/** backupRows, and the account's own for the same slot, newest first. A copy kept in both places is one row. */
+export function allBackupRows(
+  backups: BackupLike[], account: AccountBackup[], slot: number, decode: (b: BackupLike) => CareerState | null, current: CareerState | null,
+): BackupRow[] {
+  const device = backupRows(backups, slot, decode, current);
+  const left = account.filter((a) => a.slot === slot);
+  for (const row of device) {
+    const b = backups.find((x) => x.id === row.id);
+    const i = b ? left.findIndex((a) => sameCopy(b, decode(b), a)) : -1;
+    if (i < 0) continue;
+    left.splice(i, 1);
+    row.whereWords = "On this device and your account";
+  }
+  return [...device, ...left.map((a): BackupRow => ({
+    id: a.id, slot: a.slot, at: a.at, where: "account", whereWords: "On your account", why: whyWords(a.why),
+    playerName: `${a.firstName} ${a.lastName}`.trim(), club: a.signed ? a.club : null, season: a.season, age: a.age, stars: null,
+    change: whatChanged(headlineCareer(a), current), readable: true,
+  }))].sort((x, y) => y.at - x.at);
+}
+
+/** How many backups this device has for a slot (the "Backups · 3" button). */
 export function backupCount(backups: Pick<BackupLike, "slot">[], slot: number): number {
   return backups.filter((b) => b.slot === slot).length;
 }

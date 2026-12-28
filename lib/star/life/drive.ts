@@ -130,11 +130,11 @@ export function driveBot(st: DriveState): { go: boolean; steer: -1 | 0 | 1 } {
 
 /** What he says, by the story's topics ("his mum, his digs, his finishing"); a few of each. */
 const TOPIC_LINES: Record<string, string[]> = {
-  mum: ["Mum's on nights again. She says to say hello.", "She still irons my training kit. I've told her."],
-  digs: ["My landlady does a roast on a Sunday. A proper one.", "There's a lad in my digs who snores like a tractor."],
-  finishing: ["The gaffer says I snatch at it. Do I snatch at it?", "I keep leaning back when I shoot. I know I do."],
+  mum: ["Mum's on nights again. She says hiya. She says, are you eating?", "She irons my training kit. She irons the socks. I've told her."],
+  digs: ["My landlady does a roast Sundays. You've got to eat all of it. She stands there.", "There's a lad in my digs who snores. He says it's me. How can it be me?"],
+  finishing: ["The gaffer says I snatch at it. Do I snatch at it? Don't say if I do.", "I lean back when I shoot. I know I do. I'm leaning back now, look."],
 };
-const ANY_LINES = ["Can I put the radio on?", "Do you still get nervous before games?", "This is a nice car. What is it?"];
+const ANY_LINES = ["Can I put the radio on? Is it this? No, that's the wipers.", "D'you still get nervous before games? I don't. I'm just asking.", "It's nice, this. What is it? Is it the expensive one?"];
 
 export function passengerLines(topics: string | undefined): string[] {
   const words = (topics ?? "").toLowerCase();

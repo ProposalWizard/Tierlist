@@ -37,11 +37,13 @@
 
 /* what came and what went: underlined or struck through as well as coloured */
 .md ins { background: var(--goodwash); text-decoration: underline; text-decoration-color: var(--good); text-decoration-thickness: 2px; text-underline-offset: 3px; border-radius: 3px; box-decoration-break: clone; }
+.md del + ins { margin-left: .15em; }
 .md del { background: var(--badwash); text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; border-radius: 3px; box-decoration-break: clone; }
 .added, .removed { border-left: 3px solid var(--good); background: var(--goodwash); padding: 8px 12px; border-radius: 0 8px 8px 0; }
 .removed { border-color: var(--bad); background: var(--badwash); }
 .removed :is(p, h1, h2, h3, li, td, th) { text-decoration: line-through; text-decoration-thickness: 1px; }
 tr:is(.added, .removed) { border-left: 3px solid var(--good); } tr.removed { border-color: var(--bad); }
+:is(.added, .removed) > .sign ~ * + * { margin-top: .5em; }
 .sign { display: block; font-size: 14px; font-weight: 600; color: var(--good); } .removed .sign { color: var(--bad); }
 .md .ticked { display: inline-block; margin: 0 0 0 8px; padding: 0 6px; font-size: 14px; text-decoration: none; }
 

@@ -18,9 +18,12 @@ export function loadWar() {
   for (let i = 0; i < SIDES.length; i += 2) if (!adj[i].includes(i + 1)) { adj[i].push(i + 1); adj[i + 1].push(i); }
   return { clubs, adj };
 }
+// likeness.json is written side by side, but a stolen man plays for another side: he keeps his own foot, hair and skin there
+// (until 25 Dec 2026 he lost all three the moment he was stolen). No name is in two sides, so one list of all men is exact.
+export const everyMan = lk => Object.assign({}, ...Object.entries(lk).filter(([k]) => !k.startsWith("_")).map(([, men]) => men));
 export function runPL(seed, likeness = null) {
   const { clubs, adj } = loadWar();
-  const lk = likeness || rd("likeness.json");
+  const men = everyMan(likeness || rd("likeness.json")), lk = Object.fromEntries(clubs.map(c => [c.key, men]));
   const run = flavour(runWar(clubs, adj, seed, RULES), clubs, lk);
   return { run, clubs, adj, drama: dramaScore(run, clubs) };
 }

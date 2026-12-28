@@ -18,7 +18,7 @@ import type { CareerState } from "../types";
 import type { LifeActivity, LifeChoice, LifeEvent, TalkNode, TalkReply } from "./types";
 import { arcCtx, openBeat, playEnding, startNode, type ActivityResult, type BeatLive, type PlayOpts } from "./arcs";
 import { allHold, holds } from "./cond";
-import { cantPay, cloneLife, costText, lifeOf, type LiveEvent } from "./director";
+import { cantPay, payCost, cloneLife, costText, lifeOf, type LiveEvent } from "./director";
 import { arcById, beatOf } from "./arcBook";
 import { lifeWeek, meet, nudge, remember } from "./people";
 import { RING_BACK_WEEKS, RING_TAG, callerSlot, goneOutcome } from "./shapes";
@@ -89,9 +89,7 @@ export function reply(c: CareerState, b: BeatLive, replyId: string): { career: C
   const node = talkNode(b);
   const r = node?.replies?.find((x) => x.id === replyId);
   if (!r) return { career: c, step: { kind: "node", live: b } };
-  let career = c;
-  if (r.cost?.weekAction) career = { ...career, weekActions: Math.max(0, actionsLeft(career) - r.cost.weekAction) };
-  if (r.cost?.moneyWeeks) career = { ...career, money: Math.max(0, career.money - Math.round(r.cost.moneyWeeks * weekOfMoney(career))) };
+  const career = payCost(c, r.cost);
   const mood = b.mood + (r.mood ?? 0);
   const next: BeatLive = {
     ...b,
@@ -130,11 +128,9 @@ export function activityDone(c: CareerState, b: BeatLive, res: ActivityResult): 
 export function inviteAnswer(c: CareerState, b: BeatLive, answer: string, opts: PlayOpts): { career: CareerState; live?: BeatLive; ended?: ReturnType<typeof playEnding> } {
   const e = b.event.entry;
   if (answer === "attend") {
-    let career = c;
-    const cost = e?.cost;
-    if (cost?.weekAction) career = { ...career, weekActions: Math.max(0, actionsLeft(career) - cost.weekAction) };
+    let career = payCost(c, e?.cost);
     const clash = e?.clash && holds(e.clash.if, arcCtx(c, b.arc));
-    if (clash && e?.clash?.cost.moneyWeeks) career = { ...career, money: Math.max(0, career.money - Math.round(e.clash.cost.moneyWeeks * weekOfMoney(career))) };
+    if (clash) career = payCost(career, e?.clash?.cost);
     const live: BeatLive = { ...b, stage: "talk" };
     live.node = startNode(career, live);
     return { career, live };
@@ -361,7 +357,6 @@ export function cardLive(c: CareerState, b: BeatLive, facts?: FactOverride): Liv
 export function playCard(c: CareerState, b: BeatLive, choiceId: string, opts: PlayOpts) {
   const ch = b.event.choices.find((x) => x.id === choiceId);
   if (!ch) return null;
-  let career = c;
-  if (ch.cost?.weekAction) career = { ...career, weekActions: Math.max(0, actionsLeft(career) - ch.cost.weekAction) };
+  const career = payCost(c, ch.cost);
   return playEnding(career, { ...b, lastReply: { id: ch.id, label: ch.label, tone: ch.tone } }, choiceId, opts, { choice: { ...(ch as unknown as LifeChoice), cost: undefined }, outs: ch.outcomes });
 }

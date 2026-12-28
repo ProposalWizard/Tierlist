@@ -9,10 +9,13 @@ import { NATIONAL_LEAGUE_NORTH_CLUBS } from "../../lib/star/clubs";
 import { nextFixtureFor } from "../../lib/star/competitions";
 import { starsNow } from "../../lib/star/starPoints";
 import { isOpen, recordFirstMatch, recordBossMeeting, recordDrill, appInstalled, lockHint, recordPhoneBought } from "../../lib/star/unlocks";
-import { firstCanDealPrice, homeHides, storyBeat, ackBeat, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "../../lib/star/story";
+import { firstCanDealPrice, homeHides, beatText, storyMate, storyBeat, ackBeat, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "../../lib/star/story";
 import { buildMessages } from "../../lib/star/phoneUnread";
 import { setPieceTalkDue } from "../../lib/star/setPieceTalk";
 import { setPieceDuties } from "../../lib/star/setPieces";
+import { storyPersonLook } from "../../lib/star/storyPeople";
+import { toonHeadIsSuit } from "../../lib/star/style3d/toon/bodies";
+import { fixtureWeekday } from "../../lib/star/calendar";
 import type { CareerState, StarPlayer } from "../../lib/star/types";
 
 let fails = 0;
@@ -48,6 +51,17 @@ check(c.currentBoot.matches === 5 && (c.currentBoot.power ?? 0) > 0, `his old bo
 check(beat() === null, "then nothing more before the first game");
 check(homeHides(c).stats && homeHides(c).cans, "signing day: Home hides the four boxes and the cans (I2)");
 check(!homeHides({ ...c, unlocks: undefined }).stats && !homeHides({ ...c, unlocks: undefined }).cans, "an old save's Home hides nothing");
+// Who talks (I3): each person has his own look, the team-mate is the man from your squad, and he speaks to you.
+{
+  const f = nextFixtureFor(c)!;
+  const day = fixtureWeekday(c.player.startYear, c.season, f.week, f.kind, "national_league_north");
+  check(beatText(c, "boots", day).line.startsWith(`First game on ${day}?`) && beatText(c, "boots").line.startsWith("First game coming up?"), `he names the day (${day})`);
+  check(storyPersonLook(c, "mate").id === storyMate(c)!.id, "the team-mate has the same face as on his card");
+  const suits = (["gaffer", "chairman", "agent"] as const).map((w) => storyPersonLook(c, w).look.head);
+  check(suits.every(toonHeadIsSuit) && suits[0] !== suits[1], "the gaffer and the chairman wear suits and are two different men");
+  check(!toonHeadIsSuit(storyPersonLook(c, "physio").look.head), "the physio is in kit");
+  check(!beatText(c, "candeal").person && !beatText(c, "starpass").person, "the club shop and the Star Pass are not people");
+}
 check(lockHint(c, "shop") === "After your third game", "Shop lock line says game 3");
 
 // 1 · After game 1 (no goal): straight to training, then the club shop's can

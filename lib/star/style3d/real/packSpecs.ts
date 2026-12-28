@@ -85,7 +85,7 @@ export const PACK_SPECS: Record<ExtraPack, PackSpec> = {
   // always golden hour, warmer: an orange sun, long shadows, a glow
   sunset: {
     tod: "golden", cast: 1,
-    grass: { mul: [1.12, 1.02, 0.72], add: [12, 6, 0] },
+    grass: { mul: [0.98, 1.04, 0.72], add: [4, 6, 0] },
     wet: 1, hemi: 0.95, env: 0.9, sun: 1.08, sunColor: "#ff9a55",
     bake: { ao: 0.85, shade: 0.35 },
     sky: 1.15,

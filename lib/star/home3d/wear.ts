@@ -92,7 +92,7 @@ export async function buildWearer(T: any, SkeletonUtils: any, loader: any, w: We
       const cw = homeSetCloth(w.worn.set.id, c);
       // the smart coat over an open shirt (no tie): the tie colour matches the shirt, so the suit reads as "open"
       const u = p.u as Record<string, { value: any }>;
-      if (cw.kind === "suit" && w.worn.set.id !== "designer" && u.uSuitTie && u.uSuitShirt) u.uSuitTie.value = u.uSuitShirt.value.clone();
+      if (cw.kind === "suit" && w.worn.set.id !== "designer" && w.worn.set.id !== "night" && u.uSuitTie && u.uSuitShirt) u.uSuitTie.value = u.uSuitShirt.value.clone();
       dressCloth(T, p, cw.kind, "you", { colours: cw.colours, whiteBalance: HOME_WB });
     }
     wearExtras(T, p, w.worn);

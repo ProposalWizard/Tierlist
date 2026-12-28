@@ -63,9 +63,9 @@ export function Pick({ value, onValue, options, empty, quiet, className, ...p }:
 export const DayInput = ({ value, onValue, ...p }: { value: string | null | undefined; onValue: (v: string | null) => void } & Quiet & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) => <Input type="date" value={value ?? ""} onValue={(v) => onValue(v || null)} {...p} />;
 export const ClockInput = ({ value, onValue, ...p }: { value: string | null | undefined; onValue: (v: string | null) => void } & Quiet & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value">) => <Input type="time" value={value ?? ""} onValue={(v) => onValue(v || null)} {...p} />;
 
-type Tick = { checked: boolean; onChecked: (v: boolean) => void; children?: ReactNode; disabled?: boolean; className?: string; some?: boolean; label?: string };
-export function Check({ checked, onChecked, children, disabled, className, some, label }: Tick) {
-  return <label className={cx(css.check, className)}><input type="checkbox" checked={checked} disabled={disabled} aria-label={label} ref={(el) => { if (el) el.indeterminate = !!some && !checked; }} onChange={(e) => onChecked(e.target.checked)} />{children != null && <span>{children}</span>}</label>;
+type Tick = { checked: boolean; onChecked: (v: boolean) => void; children?: ReactNode; disabled?: boolean; className?: string; some?: boolean; label?: string; /** Only one of the list can be on: a round one. */ one?: boolean };
+export function Check({ checked, onChecked, children, disabled, className, some, label, one }: Tick) {
+  return <label className={cx(css.check, className)}><input type={one ? "radio" : "checkbox"} checked={checked} disabled={disabled} aria-label={label} ref={(el) => { if (el) el.indeterminate = !!some && !checked; }} onChange={(e) => onChecked(e.target.checked)} />{children != null && <span>{children}</span>}</label>;
 }
 /** On or off, working straight away. */
 export function Switch({ checked, onChecked, children, disabled, className, label }: Tick) {

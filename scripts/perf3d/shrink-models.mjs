@@ -79,6 +79,9 @@ const POLICY = {
   // Motion capture (CMU) on both skeletons (tools/mocap3d/build.py), Settings → Look → Motion: Mocap.
   "star/anims3d/mocap.glb": ANIM,
   "star/anims3d/mocap-ual.glb": ANIM,
+  // The goal celebrations, one file each: the scorer and his team-mates (tools/celebrations3d/build.py).
+  "star/anims3d/celeb-long-slide.glb": ANIM,
+  "star/anims3d/celeb-big-landing.glb": ANIM,
   // Skill moves with the ball, hand-made (tools/skillmoves/build.py).
   "star/anims3d/skills.glb": ANIM,
   // The ovation's hugs, dap-ups, pats and claps (tools/ovation3d/author_greetings.py).
@@ -189,6 +192,8 @@ for (const f of [...["family", "hatch", "suv", "sports", "classic", "super"].map
 // The drive (28 Nov 2026): the six cars with their wheels cut out (tools/cars/cut_wheels.py), full and light
 // copies. Each wheel's mesh sits under its own pivot node, so quantizing the mesh never moves the pivot.
 for (const c of ["family", "hatch", "suv", "sports", "classic", "super"]) for (const f of [`car-${c}`, `car-${c}-lod`]) POLICY[`star/drive3d/${f}.glb`] = { q: /.*/, webp: true };
+// the Star Pass's level 100 reward for the trophy room (tools/home3d/make_golden_set.mjs): fitted at load.
+POLICY["star/home3d/golden-set.glb"] = { q: /.*/ };
 // the garden's props the estate's terrace uses (tools/home3d/make_terrace_props.mjs): the
 // terrace joins its pieces into one draw per material, reading their vertices, so floats stay.
 POLICY["star/home3d/terrace-props.glb"] = { q: null, webp: true };

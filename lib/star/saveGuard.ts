@@ -64,12 +64,14 @@
  * nothing (no wages, no training), so editing the week forward buys nothing.
  */
 
+import { passCansDue } from "./gemShop";
+import { prizeIdsOf } from "./passThings";
 import { DIVISION_BASE_WAGE, PREMIER_WAGE_CAP, REPUTATION_PREMIUM_MAX,
   SIGNING_ON_WEEKS_MAX, WAGE_FLOOR, standingMultiplier, tierWeeklyIncome, typicalWeeklyWage, bootPriceForWage } from "./economy";
-import { TRAINING_LEVELS, SKILL_MAX, skillFromStars, starsFromSkill } from "./trainingLevels";
+import { SKILL_MAX, SKILL_TOP, keepFor, skillFromStars, starsOf as ladderStarsOf, totalStars } from "./trainingLevels";
 import { aerialFromOld } from "./aerial";
-import { BOOT_LEVELS, BOOTS_CATALOGUE_DEFAULT, KIB_CANS_DEFAULT, LIFESTYLE_LEVELS, LIFESTYLE_ITEMS_DEFAULT } from "./shopDefaults";
-import { computeStarRating } from "./rating";
+import { BOOT_LEVELS, BOOTS_CATALOGUE_DEFAULT, KIB_CANS_DEFAULT, LIFESTYLE_LEVELS, LIFESTYLE_ITEMS_DEFAULT, SHOP_ITEMS_DEFAULT } from "./shopDefaults";
+import { computeStarRating, honoursBefore } from "./rating";
 import type { CareerState } from "./types";
 import { MONEY_SIGN } from "./money";
 
@@ -289,10 +291,11 @@ function skillsOf(c: Raw): Record<SkillKey, number> {
  *  with none saved: read them off the number). */
 function starsOf(c: Raw, k: SkillKey, skill: number): number {
   const saved = isObj(c.trainingStars) ? c.trainingStars[k] : undefined;
-  const levels = Array.isArray(saved) && saved.length === TRAINING_LEVELS
-    ? saved.map(x => Math.max(0, Math.min(3, num(x))))
-    : starsFromSkill(skill);
-  return levels.reduce((a, b) => a + b, 0);
+  const levels = ladderStarsOf({
+    skills: { [k]: skill },
+    trainingStars: Array.isArray(saved) ? { [k]: saved.map(x => Math.max(0, Math.min(3, num(x)))) } : undefined,
+  } as unknown as CareerState, k);
+  return totalStars(levels);
 }
 
 function wageOf(c: Raw): number { return num(isObj(c.contract) ? c.contract.wage : 0); }
@@ -396,7 +399,7 @@ const BOOT_PRICE = cheapest([...BOOTS_CATALOGUE_DEFAULT, ...BOOT_LEVELS], b => b
 /** Most matches a pair gives, so a stacked pair is never over-counted. */
 const BOOT_MATCHES = new Map<string, number>();
 for (const b of [...BOOTS_CATALOGUE_DEFAULT, ...BOOT_LEVELS]) BOOT_MATCHES.set(b.id, Math.max(BOOT_MATCHES.get(b.id) ?? 0, b.matches));
-const ITEM_PRICE = cheapest([...LIFESTYLE_ITEMS_DEFAULT, ...LIFESTYLE_LEVELS], i => i.price);
+const ITEM_PRICE = cheapest([...LIFESTYLE_ITEMS_DEFAULT, ...LIFESTYLE_LEVELS, ...SHOP_ITEMS_DEFAULT], i => i.price);
 const KIB_PRICE: Record<string, number> = Object.fromEntries(KIB_CANS_DEFAULT.map(k => [k.id, k.price]));
 
 
@@ -412,7 +415,11 @@ export function requiredSpend(prev: Raw, next: Raw): { spend: number; parts: str
   if (!coinsSpent) {
     const pk = isObj(prev.kibCans) ? prev.kibCans : {}, nk = isObj(next.kibCans) ? next.kibCans : {};
     for (const t of ["basic", "premium", "elite"]) {
-      const more = Math.max(0, num(nk[t]) - num(pk[t]));
+      // Today's goal on Home pays one basic can, and stamps its day (dailyGoal.ts).
+      const free = t === "basic" && /^\d{4}-\d\d-\d\d$/.test(String(next.dailyGoalDay ?? "")) && String(next.dailyGoalDay) > String(prev.dailyGoalDay ?? "") ? 1 : 0;
+      // The Golden Pass pays one for every 5 star levels, and stamps the level (gemShop.ts): 20 in a whole career.
+      const pass = t === "basic" ? passCansDue(num(prev.goldenPassPaid), Math.min(100, num(next.goldenPassPaid))) : 0;
+      const more = Math.max(0, num(nk[t]) - num(pk[t]) - free - pass);
       if (more > 0) { spend += more * (KIB_PRICE[t] ?? 0) * PRICE_FLOOR_SHARE; parts.push("kibCans"); }
     }
     const pb = isObj(prev.currentBoot) ? prev.currentBoot : {}, nb = isObj(next.currentBoot) ? next.currentBoot : {};
@@ -428,9 +435,11 @@ export function requiredSpend(prev: Raw, next: Raw): { spend: number; parts: str
   }
 
   // A new item, or a worn-out one bought again (its seasons left go back up).
+  // A Star Pass prize costs nothing, as long as its card is one of the claimed ones.
   const had = new Map(arr(prev.ownedItems).filter(isObj).map(o => [String(o.id), o]));
+  const prizes = prizeIdsOf(arr(next.ownedRewards).map(String));
   for (const o of arr(next.ownedItems)) {
-    if (!isObj(o)) continue;
+    if (!isObj(o) || prizes.has(String(o.id))) continue;
     const was = had.get(String(o.id));
     if (was && !(o.seasonsLeft !== undefined && num(o.seasonsLeft) > num(was.seasonsLeft, Infinity))) continue;
     const p = ITEM_PRICE.get(String(o.id)) ?? num(o.price);
@@ -690,9 +699,15 @@ export function checkSave(prevIn: unknown, nextIn: unknown, ctx: GuardContext): 
     const ns = starsOf(next, k, skills[k]), ps = starsOf(prev, k, prevSkills[k]);
     starsGained += Math.max(0, ns - ps);
     skillGained += Math.max(0, skills[k] - prevSkills[k]);
-    // Above its stars only by what it was already above them (earlier
-    // dilemmas), plus one more dilemma.
-    const ceiling = Math.max(skillFromStars(ns), prevSkills[k]) + DILEMMA_SKILL;
+    // What a save from before the longer ladder keeps on top of its stars:
+    // written once, never more than the old ladder gave for those stars.
+    const keptMax = isObj(prev.skillKeep) ? num(prev.skillKeep[k]) : keepFor(ns);
+    const kept = isObj(next.skillKeep) ? num(next.skillKeep[k]) : keptMax;
+    if (kept > keptMax) flag(`skillKeep.${k}`, "cheat", isObj(prev.skillKeep) ? keptMax : null, kept, keptMax, "more kept skill points than the old ladder gave");
+    // Above that only by what it was already above it (earlier dilemmas),
+    // plus one more dilemma.
+    const worth = Math.min(SKILL_TOP, skillFromStars(ns) + Math.min(kept, keptMax));
+    const ceiling = Math.max(worth, prevSkills[k]) + DILEMMA_SKILL;
     if (skills[k] > ceiling) {
       flag(`skills.${k}`, "cheat", prevSkills[k], skills[k], ceiling, "a skill above what its training stars give");
     }
@@ -700,9 +715,10 @@ export function checkSave(prevIn: unknown, nextIn: unknown, ctx: GuardContext): 
   const starLimit = STARS_PER_SESSION * sessions, skillLimit = SKILL_PER_SESSION * sessions + DILEMMA_SKILL;
   if (starsGained > starLimit) flag("trainingStars", "cheat", null, starsGained, starLimit, "more training stars than the sessions allow");
   if (skillGained > skillLimit) flag("skills", "cheat", null, skillGained, skillLimit, "skills rose faster than training allows");
-  if (anyCheat(findings, "skills", "trainingStars")) {
+  if (anyCheat(findings, "skills", "trainingStars", "skillKeep")) {
     putBack("skills", prev.skills);
     putBack("trainingStars", prev.trainingStars);
+    putBack("skillKeep", isObj(prev.skillKeep) ? prev.skillKeep : {});
   }
 
   // ── Trophies, awards, Ballon d'Or, achievements, career totals ──
@@ -769,6 +785,15 @@ export function checkSave(prevIn: unknown, nextIn: unknown, ctx: GuardContext): 
   // ── Star rating: worked out from skills and honours, never typed in ──
   const sr = num(next.starRating);
   try {
+    // The points kept from the old honours rule are written once, when an
+    // older save is first loaded (storage.ts): they never grow, and are never
+    // more than the honours were worth then.
+    const kept = typeof prev.honourKeep === "number" ? prev.honourKeep : null;
+    const keep = num(next.honourKeep), keepMax = kept ?? honoursBefore(next as unknown as CareerState);
+    if (keep > keepMax + 0.01) {
+      flag("honourKeep", "cheat", kept, keep, keepMax, "more kept honour points than the career had");
+      putBack("honourKeep", keepMax);
+    }
     const own = computeStarRating(out as unknown as CareerState);
     const allowed = Math.max(num(prev.starRating), own) + STAR_RATING_SLACK;
     if (sr > allowed) {

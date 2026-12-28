@@ -110,8 +110,8 @@ export function startNegotiation(marketValue: number, mode: NegotiationMode, rng
     marketValue, mode, round: 0, yourPosition, theirPosition,
     moodScore: 60, status: "negotiating",
     log: [mode === "buying"
-      ? `Their agent opens at ${MONEY_SIGN}${theirPosition.toLocaleString()}.`
-      : `An interested buyer opens at ${MONEY_SIGN}${theirPosition.toLocaleString()}.`],
+      ? `Their agent says ${MONEY_SIGN}${theirPosition.toLocaleString()}. Then he says nothing.`
+      : `They say ${MONEY_SIGN}${theirPosition.toLocaleString()}. They slide it over on a bit of paper.`],
   };
 }
 
@@ -159,16 +159,16 @@ export function makeOffer(state: NegotiationState, yourNewPosition: number, rng:
   if (meets(mode, yourNewPosition, state.theirPosition)) {
     const finalPrice = yourNewPosition;
     log.push(mode === "buying"
-      ? `Deal — they accept your ${MONEY_SIGN}${finalPrice.toLocaleString()} offer.`
-      : `Deal — the buyer accepts your ${MONEY_SIGN}${finalPrice.toLocaleString()} asking price.`);
+      ? `Deal. They'll take your ${MONEY_SIGN}${finalPrice.toLocaleString()}.`
+      : `Deal. They'll pay your ${MONEY_SIGN}${finalPrice.toLocaleString()}.`);
     return { ...state, yourPosition: yourNewPosition, status: "accepted", finalPrice, log };
   }
 
   // They already said it was their final offer. Anything but taking it ends it.
   if (state.finalOffer) {
     log.push(mode === "buying"
-      ? "They told you it was final. The agent walks away."
-      : "They told you it was final. They walk away.");
+      ? "They did say it was final. The agent walks out."
+      : "They did say it was final. They walk out.");
     return { ...state, yourPosition: yourNewPosition, moodScore: 0, status: "walked_away", log };
   }
 
@@ -195,7 +195,7 @@ export function makeOffer(state: NegotiationState, yourNewPosition: number, rng:
   // Close enough that they'll just take it, no further haggling needed.
   if (!pastLimit && relativeGap <= getTuning("negotiation.acceptTolerance")) {
     const finalPrice = yourNewPosition;
-    log.push(`Close enough — they accept ${MONEY_SIGN}${finalPrice.toLocaleString()}.`);
+    log.push(`Close enough. ${MONEY_SIGN}${finalPrice.toLocaleString()}, then.`);
     return { ...state, yourPosition: yourNewPosition, status: "accepted", finalPrice, log };
   }
 
@@ -224,15 +224,15 @@ export function makeOffer(state: NegotiationState, yourNewPosition: number, rng:
     const r = rng();
     if (r < walkShare) {
       log.push(insult
-        ? `${you} — insulted, ${mode === "buying" ? "the agent walks" : "they walk"} away.`
-        : `${you} — ${mode === "buying" ? "the agent has" : "they've"} had enough and ${mode === "buying" ? "walks" : "walk"} away.`);
+        ? `${you}. ${mode === "buying" ? "The agent laughs, then he walks" : "They laugh, then they walk"} out.`
+        : `${you}. ${mode === "buying" ? "The agent's" : "They've"} had enough and ${mode === "buying" ? "walks" : "walk"} out.`);
       return { ...state, yourPosition: yourNewPosition, moodScore: 0, round, opening, status: "walked_away", log };
     }
     const dropToWorst = r < walkShare + worstShare && worst !== state.theirPosition;
     const final = dropToWorst ? worst : state.theirPosition;
     log.push(dropToWorst
-      ? `${you} — ${insult ? "insulted. " : "annoyed. "}${mode === "buying" ? "Final price" : "Final offer"}: ${MONEY_SIGN}${final.toLocaleString()}, take it or leave it.`
-      : `${you} — they won't budge. ${MONEY_SIGN}${final.toLocaleString()} is final, take it or leave it.`);
+      ? `${you}. ${insult ? "They laugh. " : "They look at each other. "}${mode === "buying" ? "Final price" : "Final offer"}: ${MONEY_SIGN}${final.toLocaleString()}, take it or leave it.`
+      : `${you}. They're not moving. ${MONEY_SIGN}${final.toLocaleString()} is final, take it or leave it.`);
     return { ...state, yourPosition: yourNewPosition, theirPosition: final, moodScore: Math.min(moodScore, 30), round, opening, finalOffer: true, log };
   }
 
@@ -261,12 +261,12 @@ export function makeOffer(state: NegotiationState, yourNewPosition: number, rng:
   const theyActuallyMoved = theirPosition !== state.theirPosition;
   if (theyActuallyMoved) {
     log.push(mode === "buying"
-      ? `You offer ${MONEY_SIGN}${yourNewPosition.toLocaleString()} — they come down to ${MONEY_SIGN}${theirPosition.toLocaleString()}.`
-      : `You ask ${MONEY_SIGN}${yourNewPosition.toLocaleString()} — they raise their offer to ${MONEY_SIGN}${theirPosition.toLocaleString()}.`);
+      ? `You offer ${MONEY_SIGN}${yourNewPosition.toLocaleString()}. They come down to ${MONEY_SIGN}${theirPosition.toLocaleString()}.`
+      : `You ask ${MONEY_SIGN}${yourNewPosition.toLocaleString()}. They go up to ${MONEY_SIGN}${theirPosition.toLocaleString()}.`);
   } else {
     log.push(mode === "buying"
-      ? `You offer ${MONEY_SIGN}${yourNewPosition.toLocaleString()} — they're standing firm at ${MONEY_SIGN}${theirPosition.toLocaleString()}.`
-      : `You ask ${MONEY_SIGN}${yourNewPosition.toLocaleString()} — they're standing firm at ${MONEY_SIGN}${theirPosition.toLocaleString()}.`);
+      ? `You offer ${MONEY_SIGN}${yourNewPosition.toLocaleString()}. They say ${MONEY_SIGN}${theirPosition.toLocaleString()} again.`
+      : `You ask ${MONEY_SIGN}${yourNewPosition.toLocaleString()}. They say ${MONEY_SIGN}${theirPosition.toLocaleString()} again.`);
   }
 
   if (round >= getTuning("negotiation.maxRounds")) {
@@ -282,10 +282,10 @@ export function makeOffer(state: NegotiationState, yourNewPosition: number, rng:
     const finalRelativeGap = finalGap / Math.max(1, theirPosition);
     if (!pastLimit && finalRelativeGap <= getTuning("negotiation.acceptTolerance")) {
       const finalPrice = yourNewPosition;
-      log.push(`Final round — close enough, they accept ${MONEY_SIGN}${finalPrice.toLocaleString()}.`);
+      log.push(`It's late. Close enough. ${MONEY_SIGN}${finalPrice.toLocaleString()}, then.`);
       return { ...state, yourPosition: yourNewPosition, theirPosition, moodScore, round, opening, status: "accepted", finalPrice, log };
     }
-    log.push("Talks run out of time with no deal.");
+    log.push("Everybody's got homes to go to. You've run out of time.");
     return { ...state, yourPosition: yourNewPosition, theirPosition, moodScore, round, opening, status: "rejected", log };
   }
 

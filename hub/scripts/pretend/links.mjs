@@ -7,6 +7,7 @@
 //   https://example.com/story | nopicture | huge | slow | inside | localhost | round | script | shut | gone | broken | latin | ball.png
 // POST /_/set {"links":{"fail":"tiktok"}} makes one of them answer 503.
 import { deflateSync } from "node:zlib";
+import { publicList } from "./google.mjs";
 
 /* ---- small made-up pictures: a pitch, a ball and stripes, different for every number ---- */
 const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
@@ -24,6 +25,7 @@ export function picture(seed, w, h) {
   const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2;
   const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), part("IHDR", head), part("IDAT", deflateSync(raw, { level: 4 })), part("IEND", Buffer.alloc(0))]); made.set(k, png); if (made.size > 200) made.delete(made.keys().next().value); return png;
 }
+const xml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
 const png = (b) => new Response(b, { headers: { "content-type": "image/png" } }), html = (s, status = 200, more = {}) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", ...more } }), no = (status, words = "No") => new Response(words, { status, headers: { "content-type": "text/plain" } }), to = (l) => new Response(null, { status: 302, headers: { location: l } });
 const TITLES = ["He was the best in the world for one season", "Every Ballon d'Or winner's worst miss", "This keeper saved 4 penalties in one night", "Why nobody wears number 6 any more", "I gave an AI one job: build a football game", "The transfer that broke the league", "Guess the club from three clues", "What happened to the 2010 wonderkids?"], MAKERS = [["Tifo Football", "TifoFootball"], ["Pitch Side", "pitchside"], ["Simple Sports", "simplesports"], ["Kieran Brown", "kieranbrown"], ["Zealand", "zealand"]];
 const title = (id) => TITLES[hash(id) % TITLES.length], maker = (id) => MAKERS[hash(`${id}m`) % MAKERS.length], failing = (ctx, what) => ctx.how.links?.fail === what;
@@ -32,16 +34,27 @@ const idOf = (l) => /(?:[?&]v=|\/shorts\/|\/video\/|\/photo\/|\/status\/)([\w-]+
 export const hosts = {
   "www.youtube.com": async (_q, url, ctx) => {
     if (failing(ctx, "youtube")) return no(503);
+    // The public lists of a channel nobody has connected: its newest shorts (UUSH) and long videos (UULF).
+    if (url.pathname === "/feeds/videos.xml") {
+      const l = url.searchParams.get("playlist_id") ?? "", short = l.startsWith("UUSH"); if (!/^UU(SH|LF)[\w-]{22}$/.test(l)) return no(404, "Not Found");
+      const entry = (v) => `<entry><yt:videoId>${v.id}</yt:videoId><title>${xml(v.title)}</title><published>${new Date(v.at).toISOString().slice(0, 19)}+00:00</published><media:group><media:description>${xml(v.words)}</media:description><media:community><media:starRating count="${Math.round(v.views / 40)}" average="5.00" min="1" max="5"/><media:statistics views="${v.views}"/></media:community></media:group></entry>`;
+      const invent = (i) => { const id = `p${hash(`${l}${i}`).toString(36).padStart(10, "0").slice(-10)}`, days = i * (short ? 0.8 : 4) + 0.3; return { id, title: title(id), words: `${title(id)}\n\n#football`, at: Date.now() - days * 864e5, views: Math.round((hash(id) % 9000) * Math.min(1, days / 6) * (hash(`${id}h`) % 11 ? 1 : 14)) + 40 }; };
+      // The channels that can be signed in to (./google.mjs) show what is really on them. Any other one shows made-up videos.
+      const newest = publicList(ctx, l) ?? Array.from({ length: short ? 15 : 5 }, (_, i) => invent(i));
+      return new Response(`<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom"><title>${short ? "Short videos" : "Videos"}</title>${newest.map(entry).join("")}</feed>`, { headers: { "content-type": "text/xml; charset=UTF-8" } });
+    }
     if (url.pathname === "/oembed") { const l = url.searchParams.get("url"), id = idOf(l); if (!id) return no(400, "Bad Request"); if (/^gone/.test(id)) return no(404, "Not Found"); if (/^private/.test(id)) return no(401, "Unauthorized"); if (/^busy/.test(id)) return no(429, "Too many"); const [name, handle] = maker(id); return Response.json({ title: title(id), author_name: name, author_url: `https://www.youtube.com/@${handle}`, type: "video", thumbnail_url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, thumbnail_width: 480, thumbnail_height: 360, html: "<iframe></iframe>" }); }
     const id = idOf(url.href); if (id) return html(`<!doctype html><html><head><title>${title(id)} - YouTube</title><meta property="og:title" content="${title(id)}"></head><body><script>var ytInitialPlayerResponse = {"videoDetails":{"videoId":"${id}","lengthSeconds":"${/shorts/.test(url.pathname) ? 20 + (hash(id) % 35) : 200 + (hash(id) % 900)}"}};</script></body></html>`);
     return no(404);
   },
-  "i.ytimg.com": async (_q, url) => { const [, , id, name] = url.pathname.split("/"); if (/^gone/.test(id)) return no(404); if (/^oar/.test(name)) return png(picture(id, 360, 640)); if (/^maxres/.test(name)) return hash(id) % 3 ? png(picture(id, 640, 360)) : no(404); return png(picture(id, /^hqdef/.test(name) ? 480 : 640, 360)); },
+  "i.ytimg.com": async (_q, url) => { const [, , id, name] = url.pathname.split("/"); if (/^gone/.test(id)) return no(404); if (/^(oar|frame0)/.test(name)) return png(picture(id, 360, 640)); if (/^maxres/.test(name)) return hash(id) % 3 ? png(picture(id, 640, 360)) : no(404); return png(picture(id, /^hqdef/.test(name) ? 480 : 640, 360)); },
   "vm.tiktok.com": async (_q, url) => { const code = url.pathname.split("/")[1]; if (/^gone/i.test(code)) return to("https://www.tiktok.com/"); const id = `73${String(hash(code)).padStart(10, "0")}${String(hash(`${code}x`)).padStart(10, "0")}`.slice(0, 19); return to(`https://www.tiktok.com/@${maker(id)[1]}/video/${id}?_r=1&_t=ZN-${code}&u_code=abc&sec_user_id=xyz`); },
   "www.tiktok.com": async (_q, url, ctx) => {
     if (failing(ctx, "tiktok")) return no(503);
-    if (url.pathname === "/oembed") { const id = idOf(url.searchParams.get("url")); if (!id || /^404/.test(id)) return Response.json({ code: 400, message: "Something went wrong" }, { status: 400 }); const [name, handle] = maker(id); return Response.json({ version: "1.0", type: "video", title: `${title(id)} 😮 #football #fyp #foryou`, author_name: name, author_unique_id: handle, author_url: `https://www.tiktok.com/@${handle}`, thumbnail_url: `https://p16-sign.tiktokcdn-us.com/obj/${id}~tplv-tiktokx-origin.image?x-expires=1`, thumbnail_width: 576, thumbnail_height: 1024, html: "<blockquote></blockquote>" }); }
-    return no(404);
+    // The card for other sites says the same about every video, like the real one since December 2026. The video's own page knows.
+    if (url.pathname === "/oembed") return Response.json({ version: "1.0", type: "video", width: "325", height: "578", html: "<iframe></iframe>", provider_url: "https://www.tiktok.com", provider_name: "TikTok" });
+    const id = idOf(url.href); if (!id) return no(404); const [name, handle] = maker(id), detail = /^404/.test(id) ? { statusCode: 10204, statusMsg: "item doesn't exist" } : { statusCode: 0, statusMsg: "", itemInfo: { itemStruct: { id, desc: `${title(id)} 😮 #football #fyp #foryou`, author: { uniqueId: handle, nickname: name }, video: { duration: 12 + (hash(id) % 70), cover: `https://p16-sign.tiktokcdn-us.com/obj/${id}~tplv-tiktokx-origin.image?x-expires=1` }, stats: { playCount: hash(`${id}v`) % 5_000_000 } } } };
+    return html(`<!DOCTYPE html><html><head><title>TikTok - Make Your Day</title></head><body><script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({ __DEFAULT_SCOPE__: { "webapp.app-context": { language: "en" }, "webapp.video-detail": /^999/.test(id) ? undefined : detail } }).replace(/</g, "\\u003C")}</script></body></html>`);
   },
   "p16-sign.tiktokcdn-us.com": async (_q, url) => png(picture(url.pathname.split("/")[2], 360, 640)),
   "publish.twitter.com": async (_q, url) => { const id = idOf(url.searchParams.get("url")); if (!id || /^404/.test(id)) return no(404); const [name, handle] = maker(id); return Response.json({ url: `https://twitter.com/${handle}/status/${id}`, author_name: name, author_url: `https://twitter.com/${handle}`, html: `<blockquote class="twitter-tweet"><p lang="en" dir="ltr">${title(id).replace(/'/g, "&#39;")}<br><br>Thread &amp; clips <a href="https://t.co/abc123">pic.twitter.com/abc123</a></p>&mdash; ${name} (@${handle}) <a href="https://twitter.com/${handle}/status/${id}">December 1, 2026</a></blockquote>`, type: "rich" }); },

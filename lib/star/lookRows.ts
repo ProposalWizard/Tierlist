@@ -31,7 +31,7 @@ const row = <V extends string>(
   label: string, newValue: V, oldValue: V, standard: V, get: () => V, set: (v: V) => void,
 ): LookRow => ({ label, newValue, oldValue, standard, get, set: (v) => set(v as V) });
 
-const gp = (label: string, s: "keeperPro" | "shotsPro" | "knucklePower" | "ballPhysics" | "matchFlow"
+const gp = (label: string, s: "keeperPro" | "shotsPro" | "ballPhysics" | "matchFlow"
   | "shotPower" | "contactField" | "keeperFeel" | "mateShots" | "hitboxes") =>
   row(label, "new", "old", defaultVersion(s), () => gameplayVersion(s), (v) => setGameplayVersion(s, v));
 
@@ -41,7 +41,6 @@ export const LOOK_ROWS = {
   // The v0.15 gameplay round, still being tested (Old by default).
   keeperPro: gp("Keeper pro", "keeperPro"),
   shotsPro: gp("Shots", "shotsPro"),
-  knucklePower: gp("Knuckleball & power shot", "knucklePower"),
   ballPhysics: gp("Ball physics", "ballPhysics"),
   matchFlow: gp("Match flow", "matchFlow"),
   // The Oct 13 gameplay update, still being tested (Old by default).

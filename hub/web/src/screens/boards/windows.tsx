@@ -11,10 +11,10 @@ import type { Thing } from "./store";
 import { readable, useDesk, useOf } from "./things";
 
 /** As big as fits, in the shape the video has. */
-const sized = (ratio: number): CSSProperties => ({ width: `min(100%, calc((100dvh - 310px) * ${ratio}))`, aspectRatio: String(ratio) });
+const sized = (ratio: number): CSSProperties => ({ width: `min(100%, calc(var(--room) * ${ratio}))`, aspectRatio: String(ratio) });
 const dark = () => matchMedia("(prefers-color-scheme: dark)").matches || document.documentElement.dataset.look === "dark";
 const Player = ({ src, ratio, title }: { src: string; ratio: number; title: string }) => <iframe src={src} title={title} style={sized(ratio)} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />;
-const Film = ({ src, ratio, poster }: { src: string; ratio?: number; poster?: string | null }) => <video src={src} poster={poster ?? undefined} controls autoPlay playsInline style={ratio ? sized(ratio) : { maxWidth: "100%", maxHeight: "calc(100dvh - 310px)" }} />;
+const Film = ({ src, ratio, poster }: { src: string; ratio?: number; poster?: string | null }) => <video src={src} poster={poster ?? undefined} controls autoPlay playsInline style={ratio ? sized(ratio) : { maxWidth: "100%", maxHeight: "var(--room)" }} />;
 
 /** Plays the video, or shows the picture, that is open over the whiteboard. */
 export function Showing() { const desk = useDesk(), id = useOf(desk, () => desk.showing), t = id ? desk.store.shown.get(id) : undefined; return t ? <Shown key={id} t={t} onClose={() => { desk.show(null); desk.back(); }} /> : null; }

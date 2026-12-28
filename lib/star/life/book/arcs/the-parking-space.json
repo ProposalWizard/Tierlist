@@ -1,8 +1,8 @@
 {
  "id": "arc-the-parking-space",
- "title": "The space",
+ "title": "It drips there",
  "owner": "vet",
- "summary": "You park in the space by the door. It's been the club's oldest player's space for eleven years. There's no sign, everyone just knows. A season on, he's gone, and the space is empty.",
+ "summary": "You've parked by the door. There's no sign on it. There's just the oldest lad in the squad, stood behind your car in the rain with his bag, looking up at the gutter. It drips there, he says. It ruins your paint. He's not saying it's his space.",
  "size": "small",
  "about": {
   "who": [
@@ -43,27 +43,27 @@
  "ends": [
   {
    "id": "his-space",
-   "title": "His space",
-   "text": "You parked in the old pro's space once. When he left he gave it to you, with a sign he'd had made: RESERVED. ASK FIRST."
+   "title": "Mind the gutter",
+   "text": "You've still got the sign. It's got a drip on it."
   },
   {
    "id": "the-far-end",
-   "title": "The far end",
-   "text": "You parked in the old pro's space and he never said a word about it. You park at the far end now, by the bins, every day."
+   "title": "No gutter",
+   "text": "You park by the bins. There's no gutter over there. You've looked."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "pkg-1-space",
-   "title": "The space",
+   "title": "It drips there",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pkg-1-space",
-    "title": "The space",
+    "title": "It drips there",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "club:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -78,7 +78,7 @@
      ]
     },
     "setup": [
-     "You park in the space by the door because it's raining. It's {vet.name}'s space. It's been his for eleven years. There's no sign. Everyone knows. He's standing behind your car with his kit bag."
+     "It's chucking it down. You've got the space by the door. There's no sign on it. {vet.name}'s stood behind your car with his bag, getting wet."
     ],
     "talk": {
      "start": "v1",
@@ -86,18 +86,42 @@
       "v1": {
        "who": "vet",
        "say": [
-        "He doesn't say anything. He just looks at the car, then at you, then at the rain."
+        "\"It drips there,\" he says. He's looking up at the gutter. \"It ruins your paint.\""
+       ],
+       "replies": [
+        {
+         "id": "yours",
+         "label": "\"Is this your space?\"",
+         "tone": "honest",
+         "goto": "v2"
+        },
+        {
+         "id": "rain",
+         "label": "\"It's raining, mate. It drips everywhere.\"",
+         "tone": "confident",
+         "goto": "v2",
+         "set": [
+          "rain"
+         ]
+        }
+       ]
+      },
+      "v2": {
+       "who": "vet",
+       "say": [
+        "{if said:rain}\"It's a different sort of drip.\"{/if}{if !said:rain}\"There's no SPACES,\" he says. \"You park where you like.\"{/if}",
+        "\"I'm only telling you about the gutter.\" There's water running off his nose."
        ],
        "replies": [
         {
          "id": "move",
-         "label": "\"Sorry. I'll move it now.\"",
+         "label": "\"Hang on. I'll shift it.\"",
          "tone": "humble",
          "end": "move"
         },
         {
          "id": "joke",
-         "label": "\"First come, first served.\"",
+         "label": "\"I'll risk it.\"",
          "tone": "reckless",
          "end": "joke"
         },
@@ -113,7 +137,10 @@
      "ends": {
       "move": [
        {
-        "text": "You move it in the rain. He nods at you on the way in. \"Manners,\" he says to nobody.",
+        "text": "You go and park by the bins. When you look round he's in it. He's sat there with his wipers going. He gives you a thumbs up.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "vet",
@@ -137,16 +164,17 @@
       ],
       "joke": [
        {
-        "text": "He laughs. The next morning your car has been moved, somehow, with the handbrake on, to the far end by the bins.",
+        "text": "\"Suit yourself,\" he says. The next morning there's water all over your bonnet. It's not rained. There's a watering can behind the kit room door.",
         "effects": {
-         "team": 2
+         "energy": 2,
+         "team": 1
         },
         "npc": [
          {
           "slot": "vet",
-          "bond": 2,
+          "bond": -2,
           "respect": 2,
-          "grudge": 2
+          "grudge": 3
          }
         ],
         "arc": {
@@ -158,11 +186,14 @@
       ],
       "quiet": [
        {
-        "text": "He parks at the far end. He never says a word about it, ever. That's worse.",
+        "text": "You both stand there. He goes in first. He's got wet hair till dinner, and he tells everybody why.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "vet",
-          "bond": -2,
+          "bond": -3,
           "respect": -2,
           "grudge": 4
          }
@@ -188,22 +219,22 @@
      }
     ]
    },
-   "hint": "You've parked somewhere"
+   "hint": "You've parked by the door"
   },
   {
    "id": "pkg-1d-deep",
-   "title": "His last day",
+   "title": "Five to ten",
    "stage": "3d",
    "after": {
     "beat": "pkg-1-space",
     "weeks": [
-     10,
-     30
+     3,
+     8
     ]
    },
    "event": {
     "id": "arc-pkg-1d-deep",
-    "title": "His last day",
+    "title": "Five to ten",
     "category": "teammates",
     "place": "club:car-park",
     "size": "small",
@@ -217,34 +248,55 @@
      ]
     },
     "setup": [
-     "{vet.name}'s last day at the club. He's driven in at six to get the space by the door one last time. He's sitting in his car with the engine off."
+     "{if !sameClub}You've gone back to your old place, to fetch a parcel.{/if}",
+     "{if arc.path=='moved'}It's chucking it down again. It's five to ten, and there's nobody in the space by the door. He's never not in it by nine.{/if}",
+     "{if !arc.path=='moved' && sameClub}You can't get out. {vet.short}'s parked right across the back of you. He's in the shower. He's been in there half an hour, and he's singing.{/if}",
+     "{if !arc.path=='moved' && !sameClub}You can't get out. Him with the gutter's parked right across the back of you. He's in the shower. He's been in there half an hour, and he's singing.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='moved'",
+      "then": "m1",
+      "else": "j1"
+     },
      "nodes": {
-      "a": {
+      "m1": {
        "who": "vet",
        "say": [
-        "He winds the window down. \"Want it? After me?\""
+        "Then he pulls up behind you. He winds his window down about an inch. \"I've had a flat,\" he says. \"You have it. No, go on. You have it.\" He's not moving."
        ],
        "replies": [
         {
          "id": "no",
-         "label": "\"It stays empty. It's yours.\"",
+         "label": "\"Nah, you're all right.\"",
          "tone": "kind",
          "end": "no"
         },
         {
          "id": "yes",
-         "label": "\"I'll look after it.\"",
+         "label": "\"Oh, ta very much.\"",
          "tone": "confident",
          "end": "yes"
+        }
+       ]
+      },
+      "j1": {
+       "who": "vet",
+       "say": [
+        "\"Is that YOURS?\" he shouts. \"I'll be two minutes!\" He starts it again, from the top."
+       ],
+       "replies": [
+        {
+         "id": "wait",
+         "label": "Sit on the bench and wait.",
+         "tone": "calm",
+         "end": "wait"
         },
         {
-         "id": "joke",
-         "label": "\"I've had it since August, mate.\"",
+         "id": "keys",
+         "label": "Get his keys off his hook.",
          "tone": "reckless",
-         "end": "joke"
+         "end": "keys"
         }
        ]
       }
@@ -252,11 +304,15 @@
      "ends": {
       "no": [
        {
-        "text": "He looks at the door for a long time. \"Daft,\" he says, and he's pleased.",
+        "text": "You go by the bins. It's a long way, in that. {if sameClub}There's a towel on your peg when you get in.{/if}{if !sameClub}There's a towel on your bonnet when you come out.{/if} It's his good one.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "vet",
-          "bond": 6
+          "bond": 6,
+          "respect": 3
          }
         ],
         "remember": [
@@ -276,11 +332,16 @@
       ],
       "yes": [
        {
-        "text": "He gives you the parking permit off his windscreen, which nobody knew existed.",
+        "text": "He goes by the bins. He's got to walk past you with his bag. He looks up at the gutter, and he doesn't say anything.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "vet",
-          "bond": 4
+          "bond": -3,
+          "respect": -2,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -291,13 +352,40 @@
         "cutscene": "cs-handshake"
        }
       ],
-      "joke": [
+      "wait": [
        {
-        "text": "He laughs, then he doesn't.",
+        "text": "He does the lot. There's a bit in the middle he does twice. He comes out dry as a bone. \"Oh, are you still here?\" he says.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "vet",
-          "grudge": 2
+          "bond": 2,
+          "respect": 2,
+          "grudge": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "wait"
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "keys": [
+       {
+        "text": "He comes out in a towel. He can't find his car. You've put it by the bins. He goes and gets it like that. There's a school trip going past.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2,
+          "respect": 3,
+          "grudge": 5
          }
         ],
         "arc": {
@@ -322,25 +410,28 @@
      }
     ]
    },
-   "hint": "It's the veteran's last day"
+   "hint": "It's chucking it down again",
+   "requires": [
+    "vet.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "pkg-2-gone",
-   "title": "The empty space",
+   "title": "Reserved",
    "stage": "3d",
    "after": {
     "beat": "pkg-1-space",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     9,
+     22
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-pkg-2-gone",
-    "title": "The empty space",
+    "title": "Reserved",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "club:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -352,104 +443,24 @@
      ]
     },
     "setup": [
-     "A season on. {vet.short} has moved on. The space by the door is empty, and nobody's parked in it all summer.",
-     "{if arc.deep=='no'}He still asks if the space by the door is empty.{/if}"
+     "There's a sign up on the wall, by the door. It's off a cereal box. RESERVED, it says, in felt tip. It doesn't say who for."
     ],
     "choices": [
      {
       "id": "park",
-      "label": "Park in it.",
+      "label": "{if sameClub}Park in it.{/if}{if !sameClub}Put it up at the new place.{/if}",
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.deep=='yes'",
-        "text": "You pull in under the door with his permit on the windscreen. He texts you a thumbs up from somebody else's car park.",
-        "npc": [
-         {
-          "slot": "vet",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "vet",
-          "tag": "looked-after-my-space",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "his-space"
-        }
-       },
-       {
-        "if": "arc.path=='moved' || arc.path=='joke'",
-        "text": "There's a sign on the wall you've never seen before, his handwriting, laminated: RESERVED. ASK FIRST. And under it: \"Asked. It's his. The old man.\"",
-        "effects": {
-         "team": 2
-        },
-        "arc": {
-         "end": "his-space"
-        },
-        "book": {
-         "tag": "reserved-sign",
-         "strength": 2
-        }
-       },
-       {
-        "text": "You park in it. Somebody's left a note on your windscreen: \"He'd have something to say.\" You move it.",
+        "if": "!sameClub && arc.deep=='no' || !sameClub && arc.deep=='wait' || !sameClub && arc.deep=='none' && arc.path=='moved'",
+        "text": "You put it up by the door. Somebody's had it down by dinner. You put it back up. There's a gutter there as well. It drips.",
         "effects": {
          "team": -1
         },
         "npc": [
          {
           "slot": "vet",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "end": "the-far-end"
-        }
-       }
-      ]
-     },
-     {
-      "id": "bins",
-      "label": "Park at the far end.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.deep=='yes'",
-        "text": "His permit sits in your glovebox all season. He hears the space has been empty and rings the kit man to ask why he bothered.",
-        "npc": [
-         {
-          "slot": "vet",
-          "bond": -4,
-          "respect": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "vet",
-          "tag": "gave-him-the-space-for-nothing",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "the-far-end"
-        }
-       },
-       {
-        "if": "arc.path=='moved'",
-        "text": "The kit man comes out in the rain and taps on your window. \"He said it's yours. He's had the sign made since August.\" He never mentioned it to you.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "vet",
-          "bond": 6,
-          "respect": 4
+          "bond": 4
          }
         ],
         "remember": [
@@ -468,11 +479,147 @@
         }
        },
        {
-        "text": "By the bins. Same as always. The space stays empty.",
+        "if": "!sameClub",
+        "text": "There's something on the back of it. NOT YOU, it says. He's paid for a stamp to tell you that.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "vet",
-          "respect": 1
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-far-end"
+        }
+       },
+       {
+        "if": "arc.deep=='no' || arc.deep=='wait' || arc.deep=='none' && arc.path=='moved'",
+        "text": "It drips. It really does. It's got a hole in it about as big as a pound, right over your bonnet. There's a text off him by dinner. \"told you\"",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "gave-me-his-space",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
+        }
+       },
+       {
+        "text": "You've got your bag out of the boot when the wind turns it round. There's something on the back. NOT YOU, it says.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2,
+          "respect": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "the-far-end"
+        }
+       }
+      ]
+     },
+     {
+      "id": "bins",
+      "label": "{if sameClub}Park by the bins.{/if}{if !sameClub}Put it in a drawer.{/if}",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "!sameClub && arc.deep=='no' || !sameClub && arc.deep=='wait' || !sameClub && arc.deep=='none' && arc.path=='moved'",
+        "text": "There's a text off him in the night. \"it was for you\" \"you have to put it UP\"",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "gave-me-his-space",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
+        }
+       },
+       {
+        "if": "!sameClub",
+        "text": "You find out in the summer there's something on the back. NOT YOU, it says.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "the-far-end"
+        }
+       },
+       {
+        "if": "arc.deep=='no' || arc.deep=='wait' || arc.deep=='none' && arc.path=='moved'",
+        "text": "You're halfway across in the rain, and there's a text off him. \"its for YOU\" \"you soft lad\" \"mind the gutter\"",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "gave-me-his-space",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
+        }
+       },
+       {
+        "text": "There's one of the young lads in it in the morning. He's got water all over his bonnet. It's not rained.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "respect": 2
          }
         ],
         "arc": {
@@ -491,9 +638,16 @@
        "veteran"
       ]
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "setupSwap": "There's a bit of cereal box come in the post, from him with the gutter. It's got RESERVED on it, in felt tip."
+     }
     ]
    },
-   "hint": "A season on, the space by the door"
+   "hint": "Somebody's made a sign"
   }
  ]
 }

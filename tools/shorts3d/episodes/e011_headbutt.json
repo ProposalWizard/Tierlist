@@ -10,7 +10,7 @@
   "HIS LAST",
   "TOUCH"
  ],
- "caption": "what do you think he said to him #football #worldcup #zidane",
+ "caption": "would you have walked away #football #worldcup #zidane",
  "lines": [
   [
    "l1",
@@ -43,36 +43,103 @@
   [
    "l8",
    "So he walked off, straight past the World Cup. And he never played again."
+  ],
+  [
+   "l9",
+   "Would you have walked away? Because"
   ]
  ],
  "sounds": [
   {
    "f": "10-good-spell",
    "at": 0,
-   "to": "end",
-   "loop": true,
-   "lufs": -28,
+   "to": "turn",
+   "toff": -0.15,
+   "from": 4.0,
+   "lufs": -27,
    "duck": 4,
-   "in": 0.3,
-   "out": 0.6
+   "in": 0,
+   "out": 0.9
   },
   {
    "f": "crowd_night",
    "at": 0,
-   "to": "gone",
-   "toff": 0,
+   "to": "turn",
    "loop": true,
-   "lufs": -32,
+   "from": 1.0,
+   "lufs": -31,
    "duck": 4,
-   "in": 0.1,
-   "out": 0.5
+   "in": 0,
+   "out": 0.7
   },
   {
-   "f": "gasp_crowd",
-   "at": "down",
+   "f": "steps_grass",
+   "at": "hook",
+   "to": "hook",
+   "toff": -1.0,
+   "lufs": -27,
+   "duck": 2,
+   "out": 0.2
+  },
+  {
+   "f": "crowd_night",
+   "at": "land",
+   "to": "gone",
+   "toend": 0,
+   "toff": 0.4,
+   "loop": true,
+   "from": 3.0,
+   "lufs": -32,
+   "duck": 3,
+   "in": 0.8,
+   "out": 0.6
+  },
+  {
+   "f": "run_one",
+   "at": "hook",
+   "to": "hook",
+   "off": 1.7,
+   "toff": -0.05,
+   "lufs": -24,
+   "duck": 0,
+   "out": 0.05
+  },
+  {
+   "f": "chest_thud",
+   "at": "hit",
+   "off": -0.05,
+   "lufs": -10,
+   "peak": -3,
+   "duck": 0
+  },
+  {
+   "f": "winded",
+   "from": 0.45,
+   "at": "hit",
+   "off": 0.1,
+   "lufs": -20,
+   "peak": -10,
+   "duck": 0
+  },
+  {
+   "f": "body_fall",
+   "at": "hit",
+   "off": 0.72,
+   "lufs": -15,
+   "peak": -8,
+   "duck": 0
+  },
+  {
+   "f": "crowd_shock",
+   "from": 0.1,
+   "at": "hit",
    "off": 0.05,
-   "lufs": -25,
-   "duck": 3
+   "to": "final",
+   "toend": 0,
+   "toff": 0.5,
+   "lufs": -22,
+   "duck": 2,
+   "out": 0.6
   },
   {
    "f": "kick_ball",
@@ -109,27 +176,103 @@
    "out": 0.08
   },
   {
-   "f": "gasp_crowd",
-   "at": "official",
+   "f": "nose_breath",
+   "at": "turn",
    "off": 0.1,
-   "lufs": -29,
-   "duck": 4
+   "to": "charge",
+   "toff": -0.1,
+   "lufs": -24,
+   "duck": 2,
+   "in": 0.2,
+   "out": 0.15
+  },
+  {
+   "f": "run_one",
+   "at": "charge",
+   "to": "slam",
+   "toend": 0,
+   "toff": 0.28,
+   "lufs": -19,
+   "duck": 0,
+   "out": 0.04
+  },
+  {
+   "f": "chest_thud",
+   "at": "slam",
+   "off": 0.25,
+   "lufs": -6,
+   "peak": -1,
+   "duck": 0
+  },
+  {
+   "f": "winded",
+   "from": 0.45,
+   "at": "slam",
+   "off": 0.55,
+   "lufs": -16,
+   "peak": -7,
+   "duck": 0
+  },
+  {
+   "f": "body_fall",
+   "at": "land",
+   "off": 0.19,
+   "lufs": -8,
+   "peak": -3,
+   "duck": 0
+  },
+  {
+   "f": "crowd_shock",
+   "from": 0.1,
+   "at": "slam",
+   "off": 0.95,
+   "to": "official",
+   "toend": 0,
+   "toff": 0.4,
+   "lufs": -18,
+   "duck": 5,
+   "out": 0.8
+  },
+  {
+   "f": "10-good-spell",
+   "at": "official",
+   "to": "end",
+   "from": 20.0,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.5,
+   "out": 0,
+   "wrap": [
+    "10-good-spell",
+    4.0,
+    -27
+   ]
   },
   {
    "f": "whistle-full",
    "at": "red",
    "off": 0.05,
-   "to": "red",
-   "toff": 0.9,
    "lufs": -26,
    "duck": 3,
    "out": 0.2
   },
   {
+   "f": "boo",
+   "at": "red",
+   "off": 0.3,
+   "to": "gone",
+   "toend": 0,
+   "toff": 0.4,
+   "lufs": -28,
+   "duck": 4,
+   "in": 0.4,
+   "out": 0.8
+  },
+  {
    "f": "steps_grass",
    "at": "past",
    "to": "past",
-   "toff": 2.1,
+   "toff": 0,
    "lufs": -27,
    "duck": 3,
    "out": 0.2
@@ -139,16 +282,85 @@
    "at": "gone",
    "to": "end",
    "loop": true,
-   "lufs": -36,
+   "lufs": -33,
    "duck": 4,
-   "in": 0.2,
-   "out": 0.5
+   "in": 0.3,
+   "out": 0,
+   "wrap": [
+    "crowd_night",
+    1.0,
+    -31
+   ]
   }
  ],
  "spell": {},
  "world": "cast",
  "size": [
-  648,
-  1152
+  720,
+  1280
+ ],
+ "voice": "nPczCjzI2devNBz1zQrb",
+ "v": 2,
+ "follow": 0,
+ "read": [
+  [
+   "l1",
+   "The last thing he ever did in football... was a headbutt.",
+   0.45
+  ],
+  [
+   "l2+l3",
+   "[serious] It was the World Cup final, and there were ten minutes left of his career. He'd already scored.",
+   0.4
+  ],
+  [
+   "l4",
+   "[tense] Then a defender pulled his shirt... and said something.",
+   0.35
+  ],
+  [
+   "l5",
+   "[quietly] He walked away. And then... he stopped.",
+   0.45
+  ],
+  [
+   "l6",
+   "[ominous] And he turned round.",
+   3.3
+  ],
+  [
+   "l7",
+   "[matter of fact] The referee didn't see it. But somebody else did.",
+   0.35
+  ],
+  [
+   "l8",
+   "[sad] So he walked off, straight past the World Cup. And he never played again.",
+   0.45
+  ],
+  [
+   "l9",
+   "[curious] Would you have walked away? Because...",
+   0.1
+  ]
+ ],
+ "loop": 1,
+ "pop": "l9",
+ "smear": [
+  [
+   "hit",
+   0.0,
+   1.0
+  ],
+  [
+   "slam",
+   0.3,
+   1.0
+  ],
+  [
+   "land",
+   0.2,
+   0.6
+  ]
  ]
 }

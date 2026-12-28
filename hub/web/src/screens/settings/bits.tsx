@@ -2,7 +2,7 @@
 import { Check, GripVertical } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Button, CopyButton, cx, Field, Input, Notice, TextBox } from "../../kit";
+import { Button, CopyButton, cx, Field, Input, Notice, TextBox, toast } from "../../kit";
 import css from "./bits.module.css";
 
 /* ------------------------------------------------ "Saved" */
@@ -33,20 +33,30 @@ export const CopyLine = ({ label, text, says, go }: { label?: ReactNode; text: s
 
 /* ------------------------------------------------ a field that saves itself */
 interface Auto { label: ReactNode; help?: ReactNode; value: string; /** Saves it. Gives back why it didn't work, or null. */ onSave: (v: string) => Promise<string | null>; /** Wrong before it is even sent? Say why. */ check?: (v: string) => string | null; /** A box for longer words. */ area?: boolean; maxLength?: number; placeholder?: string; inputMode?: ComponentProps<"input">["inputMode"]; disabled?: boolean; className?: string; autoFocus?: boolean }
+/** Words typed without a connection whose page was closed since. They are saved when it is back, and leaving the site before that asks first. */
+const owed = new Set<() => void>();
+addEventListener("online", () => { for (const go of [...owed]) go(); }); addEventListener("beforeunload", (e) => { if (owed.size) e.preventDefault(); });
+function later(words: string, save: Auto["onSave"]) {
+  const go = () => { owed.delete(go); void save(words).then((why) => { if (!why) toast("Saved what you typed without a connection"); else if (navigator.onLine) toast.bad(why); else later(words, save); }); };
+  if (!owed.size) toast("You're offline. What you typed is saved when you're back."); owed.add(go);
+}
 /** Saves a moment after you stop typing, on Enter, and when you leave it. What you typed is never thrown away when saving fails. */
 export function AutoText({ label, help, value, onSave, check, area, className, ...p }: Auto) {
-  const [draft, setDraft] = useState<string | null>(null), [why, setWhy] = useState<string | null>(null), t = useRef(0), here = useRef(false), keep = useKeep(), now = useRef({ draft, value, onSave, check, why }); now.current = { draft, value, onSave, check, why };
+  const [draft, setDraft] = useState<string | null>(null), [why, setWhy] = useState<string | null>(null), t = useRef(0), here = useRef(false), closed = useRef(false), keep = useKeep(), now = useRef({ draft, value, onSave, check, why }); now.current = { draft, value, onSave, check, why };
   /** What was saved last, and what the page showed then: once the page shows something newer, that is what counts. */
   const sent = useRef<{ words: string; from: string; at: number } | null>(null), drop = useCallback(() => { sent.current = null; now.current.draft = null; setDraft(null); }, []);
   const settle = useCallback(() => { const s = sent.current; if (!s || here.current) return; if (now.current.value !== s.from || Date.now() - s.at > 2400) drop(); else setTimeout(settle, 2500); }, [drop]);
   const save = useCallback(async () => {
     clearTimeout(t.current); t.current = 0; const { draft: d, value: v, onSave: go, check: look } = now.current; if (d === null) return; const words = d.trim();
     if (sent.current?.words === words) { settle(); return; } if (words === v.trim()) { setWhy(null); if (!here.current) drop(); return; }
-    const bad = look?.(words) ?? null; if (bad) { setWhy(bad); return; } sent.current = { words, from: v, at: Date.now() }; const w = await keep(go(words), (x) => x === null); if (w) sent.current = null; setWhy(w); if (!w) settle();
+    const bad = look?.(words) ?? null; if (bad) { setWhy(bad); return; } sent.current = { words, from: v, at: Date.now() }; const w = await keep(go(words), (x) => x === null); if (w) sent.current = null; if (w && closed.current) { if (navigator.onLine) toast.bad(w); else later(words, go); return; } setWhy(w); if (!w) settle();
   }, [keep, drop, settle]);
   // A newer value from someone else shows, unless you are in the middle of typing or your own words could not be saved yet.
   useEffect(() => { if (!here.current && !t.current && !now.current.why) drop(); }, [value, drop]);
-  useEffect(() => { const back = () => void save(); addEventListener("online", back); return () => { removeEventListener("online", back); if (t.current) void save(); }; }, [save]);
+  useEffect(() => {
+    const back = () => void save(); closed.current = false; addEventListener("online", back);
+    return () => { const { draft: d, why: w, onSave: go } = now.current; closed.current = true; removeEventListener("online", back); if (t.current) void save(); else if (d !== null && w && !sent.current && !navigator.onLine) later(d.trim(), go); };
+  }, [save]);
   const type = (v: string) => { now.current.draft = v; setDraft(v); setWhy(null); if (sent.current?.words !== v.trim()) sent.current = null; clearTimeout(t.current); t.current = window.setTimeout(() => void save(), 800); };
   const all = { value: draft ?? value, onValue: type, onFocus: () => { here.current = true; }, onBlur: () => { here.current = false; void save(); }, bad: !!why, ...p };
   return <Field label={label} help={help} error={why} className={className}>{area ? <TextBox {...all} rows={2} /> : <Input {...all} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } }} />}</Field>;

@@ -201,8 +201,9 @@ export function menuItems(hasSave: boolean): { id: MenuItem; primary: boolean }[
   ];
 }
 
-/** Which slot a New career goes in: the open one if there is no career on it, else the first empty, else null (all full). */
-export function newCareerSlot(saves: { slot: number; empty: boolean }[], activeSlot: number, hasCareer: boolean): number | null {
-  if (!hasCareer) return activeSlot;
+/** Which slot a New career goes in: the open one if there is no career on it, else the first empty, else null (all full).
+ *  An open slot whose save will not open is not free (card D7). */
+export function newCareerSlot(saves: { slot: number; empty: boolean; wontOpen?: boolean }[], activeSlot: number, hasCareer: boolean): number | null {
+  if (!hasCareer && !saves.find((s) => s.slot === activeSlot)?.wontOpen) return activeSlot;
   return saves.find((s) => s.empty)?.slot ?? null;
 }

@@ -892,8 +892,13 @@ function weighCrosses(ks: readonly ScenarioKind[]): ScenarioKind[] {
   const n = Math.round(10 * NEW_CROSS_WEIGHT);
   return ks.flatMap((k) => Array<ScenarioKind>(CROSS_KINDS.has(k) ? n : 10).fill(k));
 }
-function crossesCapped(dealt: readonly ScenarioKind[]): boolean {
-  return dealt.slice(-7).filter((k) => CROSS_KINDS.has(k)).length >= NEW_CROSS_MAX_IN_8;
+/** On Attacking the only one of the two you get is the cutback, so two in eight
+ *  was a quarter of your chances (28 in 100, and 56 in 100 of them looked like
+ *  one of the last five). One in eight (card M18, Dec 2026): about 14 in 100. */
+export const NEW_CROSS_MAX_IN_8_ATTACKING = 1;
+function crossesCapped(dealt: readonly ScenarioKind[], style?: string): boolean {
+  const max = style === "attacking" ? NEW_CROSS_MAX_IN_8_ATTACKING : NEW_CROSS_MAX_IN_8;
+  return dealt.slice(-7).filter((k) => CROSS_KINDS.has(k)).length >= max;
 }
 
 /**
@@ -924,7 +929,7 @@ function newRequestKind(
   const wider = [zoneKinds(req.zone), Array.from(new Set(near.flatMap(zoneKinds)))];
   const dealt = mem?.dealt ?? [];
   const off = weighCrosses(swap(offered)), wid = wider.map(weighCrosses);
-  if (crossesCapped(dealt)) {
+  if (crossesCapped(dealt, req.deal?.style)) {
     const noCross = (ks: ScenarioKind[]) => ks.filter((k) => !CROSS_KINDS.has(k));
     const offC = noCross(off), widC = wid.map(noCross);
     // The cap gives way to the kind guard: it bites only while something that

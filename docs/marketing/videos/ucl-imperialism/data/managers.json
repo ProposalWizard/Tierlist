@@ -105,7 +105,14 @@
     "standing": 4,
     "why": "Elite tactician, won the 2024 Europa League with Atalanta. Used 3-4-2-1 in 2026/27 opener and vs Inter.",
     "confidence": "high",
-    "source": "https://www.inter.it/en/news/team-news-roma-inter-serie-a-2026-27"
+    "source": "https://www.inter.it/en/news/team-news-roma-inter-serie-a-2026-27",
+    "picks": {
+      "pin": {
+        "Wesley": "LWB"
+      },
+      "bench": [],
+      "why": "5 Champions League games this season (UEFA squad page, 25 Dec 2026)."
+    }
   },
   "Sporting": {
     "coach": "Paulo Fonseca",
@@ -114,7 +121,17 @@
     "standing": 3,
     "why": "Experienced coach but arrived 3 Nov 2026 after leaving Lyon. Shape inferred from one UCL XI (Roma v Sporting, late Nov). | Shape: A Bola 9 Dec 2026 says Fonseca is settling on three centre-backs.",
     "confidence": "low",
-    "source": "https://www.livescore.com/en/news/football/more/champions-league-line-ups-roma-vs-sporting-cp-football-italia/"
+    "source": "https://www.livescore.com/en/news/football/more/champions-league-line-ups-roma-vs-sporting-cp-football-italia/",
+    "picks": {
+      "pin": {
+        "Maximiliano Araújo": "LWB",
+        "Issa Doumbia": "CM",
+        "Nestory Irankunda": "LAM",
+        "Luis Guilherme Lira dos Santos": "RAM"
+      },
+      "bench": [],
+      "why": "The men who play since Pedro Gonçalves left on loan: 6, 6, 3 and 5 Champions League games (UEFA squad page, 25 Dec 2026)."
+    }
   },
   "Aston Villa": {
     "coach": "Unai Emery",
@@ -177,7 +194,14 @@
     "standing": 1,
     "why": "Van Bronckhorst resigned 15 Dec 2026 after 11 winless games; assistant Hulshoff caretaker at least to the winter break. Shape assumed 4-3-3.",
     "confidence": "low",
-    "source": "https://www.fcupdate.nl/voetbalnieuws/2026/12/feyenoord-mogelijke-opvolgers-giovanni-van-bronckhorst-trainer"
+    "source": "https://www.fcupdate.nl/voetbalnieuws/2026/12/feyenoord-mogelijke-opvolgers-giovanni-van-bronckhorst-trainer",
+    "picks": {
+      "pin": {},
+      "bench": [
+        "Tjark Ernst"
+      ],
+      "why": "Kastenmeier took his place at the end of November (january-list.md)."
+    }
   },
   "Lille": {
     "coach": "Davide Ancelotti",
@@ -231,7 +255,15 @@
     "standing": 2,
     "why": "Appointed early Nov 2026 (replacing Kartal); first senior-club top job. 4-2-3-1 in first game, Süper Lig tracker agrees.",
     "confidence": "medium",
-    "source": "https://www.turkiyetoday.com/sports/fenerbahce-names-emre-belozoglu-as-new-head-coach-after-ismail-kartals-departure-3231693"
+    "source": "https://www.turkiyetoday.com/sports/fenerbahce-names-emre-belozoglu-as-new-head-coach-after-ismail-kartals-departure-3231693",
+    "picks": {
+      "pin": {
+        "Archie Brown": "LB",
+        "Oğuz Aydın": "RAM"
+      },
+      "bench": [],
+      "why": "10 and 11 Champions League games (UEFA squad page, 25 Dec 2026)."
+    }
   },
   "Shakhtar": {
     "coach": "Arda Turan",
@@ -240,7 +272,14 @@
     "standing": 2,
     "why": "Young coach, first int'l job (since May 2025). 4-1-4-1 in four 2026/27 UCL games (PSV, AEK, Inter, Slovan).",
     "confidence": "medium",
-    "source": "https://shakhtar.com/en/news/2025/may/27_news/27_arda-turan/"
+    "source": "https://shakhtar.com/en/news/2025/may/27_news/27_arda-turan/",
+    "picks": {
+      "pin": {
+        "Oleg Ocheretko": "CM"
+      },
+      "bench": [],
+      "why": "6 Champions League games this season (UEFA squad page, 25 Dec 2026)."
+    }
   },
   "Galatasaray": {
     "coach": "Okan Buruk",
@@ -258,7 +297,15 @@
     "standing": 3,
     "why": "Slavia coach since 2017, five titles. One lineup (v Arsenal, 4 Nov 2026) shows 4-2-3-1, source not verified.",
     "confidence": "low",
-    "source": "https://sportscafe.in/football/live/international/uefa-champions-league/sla-vs-ars-6717731/lineups"
+    "source": "https://sportscafe.in/football/live/international/uefa-champions-league/sla-vs-ars-6717731/lineups",
+    "picks": {
+      "pin": {
+        "Oskar Kubiak": "LAM",
+        "Wiktor Nowak": "AM"
+      },
+      "bench": [],
+      "why": "6 Champions League games each (UEFA squad page, 25 Dec 2026)."
+    }
   },
   "Slovan Bratislava": {
     "coach": "Yaya Touré",
@@ -285,7 +332,14 @@
     "standing": 3,
     "why": "Experienced, title-winning domestic coach. 4-4-2 only from one projected XI (date inconsistent).",
     "confidence": "low",
-    "source": "https://worldsoccertalk.com/news/aek-athens-vs-real-madrid-projected-lineups-for-the-2026-27-uefa-champions-league-match/"
+    "source": "https://worldsoccertalk.com/news/aek-athens-vs-real-madrid-projected-lineups-for-the-2026-27-uefa-champions-league-match/",
+    "picks": {
+      "pin": {
+        "Mijat Gaćinović": "RM"
+      },
+      "bench": [],
+      "why": "8 Champions League games (UEFA squad page, 25 Dec 2026)."
+    }
   },
   "LASK": {
     "coach": "Dietmar Kühbauer",
@@ -330,6 +384,13 @@
     "standing": 2,
     "why": "First UCL campaign for club and coach. 4-2-3-1 only from a predicted XI (v Barcelona, 25 Nov).",
     "confidence": "low",
-    "source": "https://bolavip.com/en/amp/soccer/lineups-for-sabah-fk-vs-barcelona-today-in-2026-27-uefa-champions-league-on-november-25"
+    "source": "https://bolavip.com/en/amp/soccer/lineups-for-sabah-fk-vs-barcelona-today-in-2026-27-uefa-champions-league-on-november-25",
+    "picks": {
+      "pin": {},
+      "bench": [
+        "Amin Ramazanov"
+      ],
+      "why": "Pokatilov has played all 14 Champions League games, Ramazanov none (UEFA squad page, 25 Dec 2026)."
+    }
   }
 }

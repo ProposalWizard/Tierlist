@@ -24,7 +24,7 @@ import { BOSS_KICKS, SPOTS, askLine, bossGain, pickSpots, spotCentre, spotOf, SP
 import { EngineFeature } from "../EnginePlay";
 import { buildStrike, DRILL_SCENE } from "../TrainingMinigame";
 import type { ChanceResolved } from "../CanvasMatch";
-import { GameShell, ResultPanel, type GameResult } from "./Shell";
+import { PitchShell, PitchFlash, useOnPitch, Pips, type GameResult } from "./Shell";
 import FacePic, { SUIT } from "../FacePic";
 
 export default function BossPenalties({ career, onFinish, onCancel }: { career: CareerState; onFinish: (r: GameResult) => void; onCancel: () => void }) {
@@ -37,6 +37,7 @@ export default function BossPenalties({ career, onFinish, onCancel }: { career: 
     return { spots: s, lines: s.map((sp, i) => askLine(sp, i, rng)) };
   }, [seed]);
 
+  const onPitch = useOnPitch(career);
   const [kick, setKick] = useState(0);
   const [hits, setHits] = useState(0);
   const [last, setLast] = useState<{ x: number; z: number; hit: boolean } | null>(null);
@@ -80,43 +81,44 @@ export default function BossPenalties({ career, onFinish, onCancel }: { career: 
       window.setTimeout(() => setResult({
         won: total > 0,
         gain: bossGain(total),
-        line: total === BOSS_KICKS ? "Every one. He's impressed." : total > 0 ? `${total} of ${BOSS_KICKS} where he asked.` : "None where he asked. He walks off.",
+        line: total === BOSS_KICKS ? "Every one. He writes something down. It's a short word." : total > 0 ? `${total} of ${BOSS_KICKS} where he asked.` : "None where he asked. He walks off.",
       }), 1100);
     } else window.setTimeout(() => { setKick(next); setLast(null); }, 1100);
   }, [hits, kick, target]);
 
   return (
-    <GameShell title="The manager's penalties" who="Boss" current={current} tone="#60a5fa" onBack={kick === 0 && !result ? onCancel : undefined}>
-      {/* The manager, beside you, with what he wants. */}
-      <div className="mb-2 flex items-start gap-2">
-        <FacePic id={`manager:${boss}`} kit={SUIT} className="h-[48px] w-[48px] shrink-0 rounded-full bg-slate-600 ring-2 ring-blue-300/70" />
-        <div className="relative min-w-0 flex-1 bg-slate-700 px-3 py-2" style={{ borderRadius: 6 }} data-boss-ask={target}>
-          <span aria-hidden className="absolute -left-[6px] top-4 h-3 w-3 rotate-45 bg-slate-700" />
-          <div className="text-[11px] font-black uppercase tracking-wider text-blue-200">{boss}</div>
-          <div className="text-[15px] font-black text-white">{result ? "That'll do." : lines[kick]}</div>
+    <PitchShell title="The manager's penalties" sub={`Kick ${Math.min(kick + 1, BOSS_KICKS)} of ${BOSS_KICKS} · Boss ${Math.round(current)}`} who="Boss" current={current}
+      onBack={kick === 0 && !result ? onCancel : undefined} result={result} onContinue={() => result && onFinish(result)}
+      row={
+        // The manager and what he wants, beside the goal with his spot lit up.
+        <div className="flex items-center gap-2">
+          <FacePic id={`manager:${boss}`} kit={SUIT} className="h-[44px] w-[44px] shrink-0 rounded-full bg-slate-600 ring-2 ring-blue-300/70" />
+          <div className="relative min-w-0 flex-1 bg-slate-800 px-2.5 py-2" style={{ borderRadius: 6 }} data-boss-ask={target}>
+            <span aria-hidden className="absolute -left-[6px] top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-slate-800" />
+            <div className="truncate text-[11px] font-black uppercase tracking-wider text-blue-200">{boss}</div>
+            <div className="text-[14px] font-black leading-tight text-white">{result ? "That'll do." : lines[kick]}</div>
+          </div>
+          <div className="w-[150px] shrink-0">
+            <TargetBoard target={result ? null : target} last={last} />
+            <div className="mt-0.5 text-center"><Pips of={BOSS_KICKS} got={hits} mark="◎" /></div>
+          </div>
         </div>
-      </div>
-      <div className="mb-2 flex items-center justify-between text-[13px] font-black uppercase">
-        <span>Kick {Math.min(kick + 1, BOSS_KICKS)} / {BOSS_KICKS}</span>
-        <span>{Array.from({ length: BOSS_KICKS }).map((_, i) => <span key={i} className={i < hits ? "text-emerald-300" : "opacity-30"}>◎</span>)}</span>
-      </div>
-      <TargetBoard target={result ? null : target} last={last} />
-      <div className="relative mt-2">
-        {!result && <EngineFeature
-          key={kick}
-          openOn={openOn}
-          onChanceResolved={onChanceResolved}
-          onBallStep={onBallStep}
-          skills={{ power: career.skills.power, technique: career.skills.technique }}
-          keeperStrength={0}
-          seed={seed + kick}
-          penaltyRunup={careerPenaltyRunup(career)}
-          scene={{ ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
-        />}
-        {flash && <div className="pointer-events-none absolute inset-x-0 top-1/3 z-30 text-center text-[26px] font-black uppercase text-white" style={{ textShadow: "0 2px 6px #000" }}>{flash}</div>}
-      </div>
-      {result && <ResultPanel result={result} who="Boss" current={current} onContinue={() => onFinish(result)} />}
-    </GameShell>
+      }>
+      <EngineFeature
+        key={kick}
+        openOn={openOn}
+        onChanceResolved={onChanceResolved}
+        onBallStep={onBallStep}
+        skills={{ power: career.skills.power, technique: career.skills.technique }}
+        keeperStrength={0}
+        seed={seed + kick}
+        penaltyRunup={careerPenaltyRunup(career)}
+        scene={{ ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
+        {...onPitch}
+        fitParent
+      />
+      {flash && <PitchFlash text={flash} />}
+    </PitchShell>
   );
 }
 
@@ -127,7 +129,7 @@ function TargetBoard({ target, last }: { target: Spot | null; last: { x: number;
   const sy = (z: number) => H - 4 - (z / GOAL_H) * (H - 8);
   const r = (H - 8) / 4.6;
   return (
-    <div className="mx-auto" style={{ maxWidth: W }} data-target-board>
+    <div data-target-board aria-label={target ? `Aim: ${SPOT_LABEL[target]}` : undefined}>
       <svg viewBox={`0 0 ${W} ${H}`} className="block w-full">
         <rect x={pad} y={4} width={W - pad * 2} height={H - 8} fill="rgba(255,255,255,0.06)" />
         {/* the net */}
@@ -150,7 +152,6 @@ function TargetBoard({ target, last }: { target: Spot | null; last: { x: number;
         <path d={`M${pad} ${H} V4 H${W - pad} V${H}`} fill="none" stroke="#ffffff" strokeWidth={4} />
         {last && <circle cx={Math.max(2, Math.min(W - 2, sx(last.x)))} cy={Math.max(2, Math.min(H - 2, sy(last.z)))} r={6} fill={last.hit ? "#34d399" : "#f87171"} stroke="#000" strokeWidth={1.5} />}
       </svg>
-      {target && <div className="mt-1 text-center text-[12px] font-black uppercase tracking-wider text-amber-300">Aim: {SPOT_LABEL[target]}</div>}
     </div>
   );
 }

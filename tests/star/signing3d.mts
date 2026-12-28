@@ -1,4 +1,5 @@
-import { signingLines, contractRows, wornAccessories, AVIATORS_CARD, SIGNING3D_ACCESSORY_SLOTS } from "../../lib/star/signing3d";
+import { signingLines, contractRows, wornAccessories, AVIATORS_ITEM, SIGNING3D_ACCESSORY_SLOTS } from "../../lib/star/signing3d";
+import { passItem } from "../../lib/star/passThings";
 import { ACCESSORIES } from "../../lib/star/store/catalogue";
 import { signing3dOn, shop3dPlayerLook } from "../../lib/star/signing3d";
 import { playerModelFor, PEOPLE3D_FILES } from "../../lib/star/people3d";
@@ -44,7 +45,7 @@ check((rainbow?.stripes?.length ?? 0) === 6, "the rainbow armband keeps its six 
 // Every wearable store slot has a 3D piece in the scene.
 const slots = new Set(ACCESSORIES.map((x) => x.slot).filter((s) => s !== "celebration"));
 for (const s of slots) check((SIGNING3D_ACCESSORY_SLOTS as readonly string[]).includes(s), `slot "${s}" has a 3D piece`);
-check(AVIATORS_CARD === "pass-gold-aviators", "the aviators are the Star Pass Gold Aviators card");
+check(passItem("pass-gold-aviators")?.id === AVIATORS_ITEM, "the aviators are what the Star Pass Gold Aviators card hands over");
 
 // The new characters (people3d.ts): the saved hair style picks the body,
 // "none" (shaved) is the buzz cut, anything unknown the short hair.

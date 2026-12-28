@@ -97,11 +97,10 @@ export function womanRoleFor(lifeRole: string): WomanRole {
   return (lifeRole in WOMAN_ROLES ? lifeRole : lifeRole === "groundsman" || lifeRole === "kitman" || lifeRole === "coach" ? "physio" : "fan") as WomanRole;
 }
 
-/** Her body from her age: a girl to 15, the fuller older body from 58 (and for some from 44), else the woman's. */
-export function womanBodyFor(id: string, age: number): WomanBody {
-  if (age < 16) return "w3";
-  if (age >= 58) return "w2";
-  if (age >= 44) return hashId(`${id}#wbody`) % 3 === 0 ? "w2" : "w1";
+/** Her body from her age: a girl to 12, else the woman's (she fills out little by little, age.ts). Not the fuller body w2 any
+ *  more (26 Dec 2026): the face painted on it is a child's, under grey hair. */
+export function womanBodyFor(_id: string, age: number): WomanBody {
+  if (age < 13) return "w3";   // (a child's face: never on a woman, whatever her hair)
   return "w1";
 }
 
@@ -178,14 +177,15 @@ export function womanFace(f: FaceId, age: number): FaceId {
   const L = FACE_LIMITS, S = L.shape;
   const young = age < 16;
   return {
-    ...f,
+    ...f, soft: 1,
     beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, beardLen: 0, beardStrap: 0, beardSoul: 0,
     eyeUp: clamp(f.eyeUp * 1.22, L.eyeUp), eyeW: clamp(f.eyeW * 1.05, L.eyeW), irisR: clamp(f.irisR * 1.04, L.irisR),
     lash: clamp(f.lash * 1.4 + 0.3, [0.4, 1.6]), lashFlick: young ? 0.45 : 1,
     browT: clamp(f.browT * 0.62, L.browT), browArch: clamp(f.browArch + 0.0026, L.browArch), browH: clamp(f.browH + 0.001, L.browH),
     browTaper: Math.min(1, (f.browTaper ?? 0.5) + 0.2), browDensity: Math.min(1, f.browDensity),
     lipUp: clamp(f.lipUp * 1.3, L.lipUp), lipLow: clamp(f.lipLow * 1.2, L.lipLow), mouthW: clamp(f.mouthW * 0.97, L.mouthW),
-    lipTone: Math.min(1, f.lipTone + (young ? 0.1 : 0.3)), lip: mixHex(f.lip, "#b8505a", young ? 0.15 : 0.4),
+    // (a grown woman's a little rosier than the man's colour for her skin; a girl's close to the skin)
+    lipTone: young ? f.lipTone * 0.65 : Math.min(1, f.lipTone + 0.06), lip: mixHex(f.lip, "#b8505a", young ? 0.1 : 0.3),
     blush: Math.min(0.75, f.blush + 0.12),
     shape: {
       ...f.shape,
@@ -211,7 +211,7 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const skinTone: SkinTone = SKIN_TONES[skinIdx].id;
   const texture = pick(H.textures, unit(key, "wtex"));
   const hairId: HairId = pick(H.hair, unit(key, "whair"));
-  const grey = age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 44 ? 0.1 * unit(key, "wgrey") : 0;
+  const grey = age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 40 ? 0.25 * unit(key, "wgrey") : 0;
   const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#cfcfcf", grey);
   const womanHair = pick(hairsFor(texture, age, role), unit(key, "wstyle"));
   const body = womanBodyFor(id, age);
@@ -220,7 +220,8 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const club = kit?.shirt ?? "#2b4170", clubTrim = kit?.trim ?? "#eef0f2";
   const fc = faceFor(id, heritage);
   const skin = toonSkinHex(skinIdx);
-  const faceId = womanFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard: "none", faceType: fc.face, faceK: fc.k, role: "staff" }), age);
+  const faceId = womanFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age: age < 16 ? undefined : age, woman: true, beard: "none", faceType: fc.face, faceK: fc.k, role: "staff" }), age);
+  const trainers = ["#f2f2ef", "#c98f97", "#7c828a", "#34527e", "#1c1c1e"][Math.floor(unit(key, "wtrainers") * 5)];
   const shoesDark = unit(key, "wshoes") < 0.6 ? "#17181b" : "#4a2e1c";
   const trousers = pick(TROUSER_COLOURS, unit(key, "wtrousers"));
   const top = pick(TOP_COLOURS, unit(key, "wtop"));
@@ -237,7 +238,7 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
       tabard = { color: mixHex(club, "#000000", 0.15), trim: clubTrim };
       break;
     case "physio": // the club polo and training trousers
-      cloth = "polo"; clothColours = { top: club, trim: clubTrim, trousers: "#161a24", shoes: "#f2f2ef" };
+      cloth = "polo"; clothColours = { top: club, trim: clubTrim, trousers: "#161a24", shoes: trainers };
       break;
     case "coat": // a coat over a shirt, trousers, and a scarf
       cloth = "suit"; suit = { coat, trousers, shirt: pick(["#efe6d2", "#e8cfd3", "#c9d9ec", "#eef0f2"], unit(key, "wshirt")), tie: "#eef0f2", shoes: shoesDark };
@@ -252,17 +253,17 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
       clothColours = { top: suit.coat, inner: suit.shirt, trousers, shoes: shoesDark };
       break;
     case "hoodie":
-      cloth = "hoodie"; clothColours = { top: pick(["#6b6f76", "#2b4170", "#9a3b4a", "#3e6b58", "#d8cdb6", "#1b1c1f"], unit(key, "whood")), trousers: "#1b1d22", shoes: "#f2f2ef" };
+      cloth = "hoodie"; clothColours = { top: pick(["#6b6f76", "#2b4170", "#9a3b4a", "#3e6b58", "#d8cdb6", "#1b1c1f"], unit(key, "whood")), trousers: "#1b1d22", shoes: trainers };
       break;
     case "fan": // the club's shirt, jeans and a scarf in its colours
-      cloth = "fan"; clothColours = { top: club, trim: clubTrim, trousers: "#22314f", shoes: "#f2f2ef" };
+      cloth = "fan"; clothColours = { top: club, trim: clubTrim, trousers: "#22314f", shoes: trainers };
       scarf = { color: club, color2: clubTrim };
       break;
     case "scrubs":
-      cloth = "tee"; clothColours = { top: "#3f7f8c", trousers: "#3f7f8c", shoes: "#f2f2ef" };
+      cloth = "tee"; clothColours = { top: "#3f7f8c", trousers: "#3f7f8c", shoes: trainers };
       break;
     default: // casual: a top and jeans or trousers
-      cloth = unit(key, "wcas") < 0.5 ? "tee" : "shirt"; clothColours = { top, trousers: unit(key, "wjeans") < 0.6 ? "#22314f" : trousers, shoes: unit(key, "wtrain") < 0.5 ? "#f2f2ef" : shoesDark };
+      cloth = unit(key, "wcas") < 0.5 ? "tee" : "shirt"; clothColours = { top, trousers: unit(key, "wjeans") < 0.6 ? "#22314f" : trousers, shoes: unit(key, "wtrain") < 0.5 ? trainers : shoesDark };
   }
   const cut = { ...CUTS.clean };
   const dress: PersonLookResult["dress"] = { skin, hair: hairColour, grey: 0, hairCut: cut, browDark: toonBrowDark(hairId, grey), suit, kit: cloth === "fan" || cloth === "polo" ? { shirt: club, trim: clubTrim } : undefined, accessories: [] };

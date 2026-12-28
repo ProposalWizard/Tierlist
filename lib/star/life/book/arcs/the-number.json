@@ -1,8 +1,8 @@
 {
  "id": "arc-the-number",
- "title": "The number",
+ "title": "Is that me?",
  "owner": "mate",
- "summary": "A team-mate wants your shirt number. He's worn it since he was nine, everywhere but here, and he offers you his watch for it. A season on, there's a kid in the stand with that number on his back.",
+ "summary": "One of the lads has got your number tattooed on the back of his leg. It's about the size of a plate. He had it done years before he met you. Everybody thinks it's you.",
  "size": "small",
  "about": {
   "who": [
@@ -39,25 +39,25 @@
  "ends": [
   {
    "id": "gave-it-up",
-   "title": "Gave it up",
-   "text": "You gave your shirt number to a team-mate who'd worn it since he was nine. He scored more in it than you ever did, and he tells everyone why he has it."
+   "title": "So people stop asking",
+   "text": "He's had your name done under it, so people stop asking. They've not stopped asking."
   },
   {
    "id": "kept-it",
-   "title": "Kept it",
-   "text": "A team-mate wanted your number and you kept it. He wears a different one. He mentions it about once a month."
+   "title": "An owl",
+   "text": "It's an owl now. You can still read it, if he's stood on his toes."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "num-1-ask",
-   "title": "The number",
+   "title": "The back of his leg",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-num-1-ask",
-    "title": "The number",
+    "title": "The back of his leg",
     "category": "teammates",
     "place": "training:corridor",
     "size": "small",
@@ -71,7 +71,7 @@
      ]
     },
     "setup": [
-     "{mate.name} catches you by the boot room. He's holding his watch, which is expensive."
+     "{mate.name}'s got you by the boot room, and he's rolling his trouser leg up. It's on the back of his leg, about the size of a plate. It's your number."
     ],
     "talk": {
      "start": "n1",
@@ -79,26 +79,78 @@
       "n1": {
        "who": "mate",
        "say": [
-        "\"Your number. I've worn it since I was nine, everywhere but here. My dad wore it. I'll give you this for it.\" He holds out the watch."
+        "\"I've had that since I was eighteen. It was my dad's number. It was MY number, everywhere but here.\" He's holding his trouser leg. \"They said I could have it this year. Then they gave it to you.\""
        ],
        "replies": [
         {
+         "id": "me",
+         "label": "\"Is that me?\"",
+         "tone": "confident",
+         "goto": "n2"
+        },
+        {
          "id": "free",
-         "label": "\"Have it. Keep the watch.\"",
+         "label": "\"Have it. Go and tell the kit man.\"",
          "tone": "kind",
          "end": "free"
         },
         {
          "id": "watch",
-         "label": "Take the watch.",
+         "label": "\"What'll you give me for it?\"",
          "tone": "reckless",
-         "end": "watch"
+         "goto": "n3"
         },
         {
          "id": "no",
-         "label": "\"Sorry, mate. It's mine.\"",
+         "label": "\"Sorry. It's mine.\"",
          "tone": "honest",
          "end": "no"
+        }
+       ]
+      },
+      "n2": {
+       "who": "mate",
+       "say": [
+        "\"It's NOT you. Everybody thinks it's you. My own nan thinks it's you.\" It's got a shadow on it, and a bit of fire. \"I can't wear shorts.\""
+       ],
+       "replies": [
+        {
+         "id": "free",
+         "label": "\"Have it, then. Go and tell the kit man.\"",
+         "tone": "kind",
+         "end": "free"
+        },
+        {
+         "id": "watch",
+         "label": "\"What'll you give me for it?\"",
+         "tone": "reckless",
+         "goto": "n3"
+        },
+        {
+         "id": "no",
+         "label": "\"Sorry. It's mine.\"",
+         "tone": "honest",
+         "end": "no"
+        }
+       ]
+      },
+      "n3": {
+       "who": "mate",
+       "say": [
+        "He's got his watch off before you've finished. It's a nice one. \"That. You can have that. Go on.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take the watch.",
+         "tone": "cold",
+         "end": "watch"
+        },
+        {
+         "id": "free",
+         "label": "\"Put it back on. You can have the number.\"",
+         "tone": "kind",
+         "end": "free"
         }
        ]
       }
@@ -106,7 +158,7 @@
      "ends": {
       "free": [
        {
-        "text": "He stares at you. Then he hugs you, which he's never done.",
+        "text": "He goes off down the corridor with his trouser leg still up. Then it's the kit man. \"I've IRONED them,\" he's shouting. \"I've ironed SIXTY of them.\" So that's that.",
         "npc": [
          {
           "slot": "mate",
@@ -130,7 +182,7 @@
       ],
       "watch": [
        {
-        "text": "You've got a very nice watch and a new number. The kit man has to do new shirts and says a word about it.",
+        "text": "The kit man's in the corridor. \"I've ironed SIXTY of them,\" he's shouting. So he's not got the number. And you've got his watch on.",
         "npc": [
          {
           "slot": "mate",
@@ -139,14 +191,14 @@
         ],
         "arc": {
          "set": {
-          "path": "gave"
+          "path": "watch"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "\"Fair.\" He takes a number nobody wants. He's fine about it. He says he's fine about it a lot.",
+        "text": "\"No. Fair enough,\" he says. He rolls his trouser leg down. It takes a while. It's a big number.",
         "npc": [
          {
           "slot": "mate",
@@ -173,11 +225,11 @@
      }
     ]
    },
-   "hint": "A team-mate wants something"
+   "hint": "One of the lads has got something to show you"
   },
   {
    "id": "num-1d-deep",
-   "title": "The watch",
+   "title": "What time is it?",
    "stage": "3d",
    "after": {
     "beat": "num-1-ask",
@@ -188,7 +240,7 @@
    },
    "event": {
     "id": "arc-num-1d-deep",
-    "title": "The watch",
+    "title": "What time is it?",
     "category": "teammates",
     "place": "club:dressing-room",
     "size": "small",
@@ -202,7 +254,7 @@
      ]
     },
     "setup": [
-     "{mate.name} puts his watch down on the bench next to you. \"I said I'd give you this. A deal's a deal.\""
+     "{mate.short} sits down next to you. It's the third time he's asked you today. \"What time is it?\""
     ],
     "talk": {
      "start": "a",
@@ -210,24 +262,24 @@
       "a": {
        "who": "mate",
        "say": [
-        "It's his dad's watch. You can see that now."
+        "\"Only my dad's coming in on Saturday. And it's… it was his. The watch.\" He's looking at your wrist. \"If he asks you what time it is. Could you just not look?\""
        ],
        "replies": [
         {
          "id": "back",
-         "label": "Give it back. \"Keep it. It's your dad's.\"",
+         "label": "\"Here. Have it back.\"",
          "tone": "kind",
          "end": "back"
         },
         {
          "id": "keep",
-         "label": "Keep it. A deal's a deal.",
+         "label": "\"You gave it me.\"",
          "tone": "cold",
          "end": "keep"
         },
         {
          "id": "swap",
-         "label": "\"Lend it me for one game. Then it's yours.\"",
+         "label": "\"You have it Saturdays.\"",
          "tone": "confident",
          "end": "swap"
         }
@@ -237,7 +289,7 @@
      "ends": {
       "back": [
        {
-        "text": "He holds it for a long time. Then he puts it on.",
+        "text": "He's got it on before you've let go of it. \"Is that the TIME?\" he says.",
         "npc": [
          {
           "slot": "mate",
@@ -255,13 +307,12 @@
          "set": {
           "deep": "back"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "keep": [
        {
-        "text": "He nods and goes to the gym.",
+        "text": "His dad's by the door on the Saturday. \"Have you got the time, son?\" he says. {mate.short}'s behind him, and he's shaking his head at you. \"It's about three,\" you say.",
         "npc": [
          {
           "slot": "mate",
@@ -272,13 +323,12 @@
          "set": {
           "deep": "keep"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "swap": [
        {
-        "text": "You wear it in the car to the game. He laughs at you for wearing a watch to a game.",
+        "text": "He has it Saturdays. He puts it on in the corridor, and he goes and says hello to his dad, and he gives it back to you in the showers.",
         "npc": [
          {
           "slot": "mate",
@@ -289,8 +339,7 @@
          "set": {
           "deep": "swap"
          }
-        },
-        "cutscene": "cs-pub-corner"
+        }
        }
       ]
      }
@@ -304,11 +353,14 @@
      }
     ]
    },
-   "hint": "Your team-mate has brought the watch back"
+   "hint": "Somebody keeps asking you the time",
+   "requires": [
+    "arc.path=='watch'"
+   ]
   },
   {
    "id": "num-2-kid",
-   "title": "On his back",
+   "title": "In felt tip",
    "stage": "3d",
    "after": {
     "beat": "num-1-ask",
@@ -320,9 +372,9 @@
    "n": 2,
    "event": {
     "id": "arc-num-2-kid",
-    "title": "On his back",
+    "title": "In felt tip",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -334,40 +386,36 @@
      ]
     },
     "setup": [
-     "A season on. There's a boy in the stand by the tunnel with your old number on his back. {if arc.path=='gave'}It's {mate.short}'s name above it.{/if}{if arc.path=='kept'}It's your name above it.{/if}",
-     "{if arc.deep=='back'}He wears his dad's watch on match days. He touches it when he sees you.{/if}",
-     "{if arc.deep=='keep'}He hasn't asked for the watch back, and he hasn't forgotten.{/if}"
+     "There's a lad at the front with his trouser leg rolled up. He's got your number on the back of it, in felt tip. {mate.short}'s next to you. \"Hang on. Is that you, or is it me?\""
     ],
     "choices": [
      {
       "id": "point",
-      "label": "Point him out to {mate.short}.",
+      "label": "\"That's you, that.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='gave'",
-        "text": "{mate.short} goes over and gives the boy his armband for the warm-up. \"He wore it since he was nine,\" he tells the boy's dad, pointing at you. \"Then I did.\"",
+        "if": "arc.path=='gave' || arc.deep=='back' || arc.deep=='swap'",
+        "text": "He goes over, and he gets his sock down. They stand there with their socks down. There's some new writing under his. It's your name. \"It's so people stop asking,\" he says.",
         "effects": {
          "team": 2
         },
         "arc": {
          "end": "gave-it-up"
-        }
-       },
-       {
-        "text": "\"Your number,\" {mate.short} says. \"Lucky number.\" He doesn't look at you.",
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": -3,
-          "grudge": 3
+          "bond": 6
          }
-        ],
-        "remember": [
+        ]
+       },
+       {
+        "text": "He goes over, and he gets his sock down. It's not a number any more. He's had it turned into an owl. The lad looks at it, and he looks at his own.",
+        "npc": [
          {
           "slot": "mate",
-          "tag": "kept-my-number",
-          "strength": 2
+          "bond": 2
          }
         ],
         "arc": {
@@ -378,20 +426,19 @@
      },
      {
       "id": "wave",
-      "label": "Wave at the boy.",
+      "label": "\"That's me.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='gave'",
-        "text": "The boy points at {mate.short}, not you. Fair enough.",
+        "if": "arc.path=='gave' || arc.deep=='back' || arc.deep=='swap'",
+        "text": "\"Yeah,\" he says. \"They always are.\" He gets his sock down. There's some new writing under it. It's your name. \"It was cheaper than getting it off,\" he says.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 6,
-          "respect": 4
+          "bond": -2
          }
         ],
         "remember": [
@@ -406,7 +453,7 @@
         }
        },
        {
-        "text": "He waves back, and turns round to show you your name.",
+        "text": "\"Good,\" he says. He gets his sock down. He's had his turned into an owl. \"That's its feet,\" he says. You can still see your number in its feet.",
         "npc": [
          {
           "slot": "mate",
@@ -434,9 +481,16 @@
       "slot": "mate",
       "pick": "squad"
      }
+    ],
+    "variants": [
+     {
+      "if": "!mate.overall>=1",
+      "place": "away:car-park",
+      "setupSwap": "{mate.short}'s come over to say hello. There's a lad by the barrier with his trouser leg rolled up. He's got your number on the back of it, in felt tip. {mate.short} bends right down. \"Hang on. Is that you, or is it me?\""
+     }
     ]
    },
-   "hint": "A season on, the number in the stand"
+   "hint": "There's a lad at the front with his trouser leg up"
   }
  ]
 }

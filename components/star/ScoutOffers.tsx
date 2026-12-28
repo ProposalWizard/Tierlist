@@ -85,16 +85,15 @@ export default function ScoutOffers({
           </div>
           {youthClub ? (
             <p className="mt-2 text-[12px] font-bold leading-relaxed text-white/70">
-              Nobody put professional terms in front of you, {playerName}. But
-              somebody watched: {youthClub} will take you into their youth
-              team. Scholarship money, and a coach who will look at you every
-              week. Play well enough and you go up.
+              Nobody&apos;s offered you terms, {playerName}. But {youthClub} had a
+              man there, and they&apos;ll take you in their youth team. Scholarship
+              money, a coach, a bus pass. Play well enough and you go up.
             </p>
           ) : (
             <p className="mt-2 text-[12px] font-bold leading-relaxed text-white/70">
-              They thanked you and said they&apos;d be in touch. They won&apos;t be.
-              No club, no contract, not even an academy — just you, a garden and
-              whatever you can make of the next few months, {playerName}.
+              They shook your hand and said they&apos;d be in touch. They didn&apos;t
+              take your number. No club, no academy. You&apos;ve got a garden and a
+              few months, {playerName}.
             </p>
           )}
         </div>

@@ -17214,6 +17214,3199 @@
         "seed": 1942818673,
         "planId": null
       }
+    },
+    "new-m18-cutback-edge": {
+      "id": "new-m18-cutback-edge",
+      "ball": {
+        "x": 20.5,
+        "y": 3.6
+      },
+      "kind": "open_play",
+      "name": "Pulled back to the edge of the box",
+      "camera": {
+        "facing": "up",
+        "centerX": 29.1,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 25.2,
+          "y": 3.2,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 29.6,
+          "y": 4.9,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 33.8,
+          "y": 5.6,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 37.6,
+          "y": 6.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 32.4,
+          "y": 0.9,
+          "id": "i4",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 33.2,
+          "y": 15.2,
+          "id": "i5",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 38.9,
+          "y": 9.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 24.6,
+          "y": 13.8,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 28.8,
+          "y": 19.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 31.4,
+          "y": 7.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 19.3,
+          "y": 4.4,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600000
+    },
+    "new-m18-cutback-break": {
+      "id": "new-m18-cutback-break",
+      "ball": {
+        "x": 46.8,
+        "y": 4.4
+      },
+      "kind": "open_play",
+      "name": "On the break, three against three",
+      "camera": {
+        "facing": "up",
+        "centerX": 38.45,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 42.2,
+          "y": 4.6,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 36.2,
+          "y": 6.9,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 33.0,
+          "y": 12.6,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 35.6,
+          "y": 1.2,
+          "id": "i3",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 33.6,
+          "y": 8.4,
+          "id": "i4",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 39.0,
+          "y": 11.6,
+          "id": "i5",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 28.9,
+          "y": 9.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 48.0,
+          "y": 5.1,
+          "id": "i7",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600001
+    },
+    "new-m18-cutback-nearpost": {
+      "id": "new-m18-cutback-nearpost",
+      "ball": {
+        "x": 50.2,
+        "y": 1.6
+      },
+      "kind": "open_play",
+      "name": "A run to the near post",
+      "camera": {
+        "facing": "up",
+        "centerX": 42.35,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 45.0,
+          "y": 3.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 38.4,
+          "y": 3.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 33.2,
+          "y": 5.0,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 35.0,
+          "y": 13.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 36.3,
+          "y": 0.7,
+          "id": "i4",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 40.6,
+          "y": 5.9,
+          "id": "i5",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 42.8,
+          "y": 12.8,
+          "id": "i6",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.8,
+          "y": 7.8,
+          "id": "i7",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 51.5,
+          "y": 2.0,
+          "id": "i8",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600002
+    },
+    "new-m18-cutback-farpost": {
+      "id": "new-m18-cutback-farpost",
+      "ball": {
+        "x": 18.2,
+        "y": 4.6
+      },
+      "kind": "open_play",
+      "name": "Everyone comes across, free at the far post",
+      "camera": {
+        "facing": "up",
+        "centerX": 27.95,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 22.6,
+          "y": 3.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 26.8,
+          "y": 6.0,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 30.4,
+          "y": 4.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 33.0,
+          "y": 8.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 28.0,
+          "y": 10.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 31.9,
+          "y": 0.8,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 38.9,
+          "y": 6.8,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 23.4,
+          "y": 10.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 35.4,
+          "y": 13.2,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 31.0,
+          "y": 6.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 17.0,
+          "y": 5.4,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600003
+    },
+    "new-m18-cutback-late": {
+      "id": "new-m18-cutback-late",
+      "ball": {
+        "x": 44.0,
+        "y": 0.9
+      },
+      "kind": "open_play",
+      "name": "A late runner to the D",
+      "camera": {
+        "facing": "up",
+        "centerX": 36.2,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 40.9,
+          "y": 2.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 36.9,
+          "y": 4.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 31.6,
+          "y": 4.8,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 28.6,
+          "y": 9.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 38.8,
+          "y": 8.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 35.2,
+          "y": 11.4,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 35.4,
+          "y": 0.4,
+          "id": "i6",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 32.6,
+          "y": 17.4,
+          "id": "i7",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 43.2,
+          "y": 9.8,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 27.0,
+          "y": 13.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 34.2,
+          "y": 6.4,
+          "id": "i10",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 45.4,
+          "y": 1.2,
+          "id": "i11",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600004
+    },
+    "new-m18-cutback-overlap": {
+      "id": "new-m18-cutback-overlap",
+      "ball": {
+        "x": 17.2,
+        "y": 2.4
+      },
+      "kind": "open_play",
+      "name": "Round the outside, winger waiting short",
+      "camera": {
+        "facing": "up",
+        "centerX": 27.0,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 21.0,
+          "y": 4.6,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 25.2,
+          "y": 3.8,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 30.2,
+          "y": 5.4,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 34.6,
+          "y": 4.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 36.2,
+          "y": 9.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 26.8,
+          "y": 12.0,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 32.2,
+          "y": 0.6,
+          "id": "i6",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 28.0,
+          "y": 8.4,
+          "id": "i7",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 18.6,
+          "y": 11.2,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 38.0,
+          "y": 11.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 31.8,
+          "y": 20.4,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 32.8,
+          "y": 7.0,
+          "id": "i11",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 16.0,
+          "y": 2.9,
+          "id": "i12",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600005
+    },
+    "new-m18-cutback-crowd": {
+      "id": "new-m18-cutback-crowd",
+      "ball": {
+        "x": 48.4,
+        "y": 3.2
+      },
+      "kind": "open_play",
+      "name": "A crowd in the six-yard box",
+      "camera": {
+        "facing": "up",
+        "centerX": 40.15,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 44.8,
+          "y": 5.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 39.6,
+          "y": 2.8,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 36.6,
+          "y": 4.6,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 33.4,
+          "y": 3.8,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 30.6,
+          "y": 6.6,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 37.8,
+          "y": 10.6,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 42.0,
+          "y": 13.4,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 35.8,
+          "y": 0.9,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 39.9,
+          "y": 8.4,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 31.9,
+          "y": 8.8,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 41.0,
+          "y": 16.2,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 46.0,
+          "y": 11.0,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 35.0,
+          "y": 6.8,
+          "id": "i12",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 49.7,
+          "y": 3.7,
+          "id": "i13",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600006
+    },
+    "new-m18-cutback-keeperout": {
+      "id": "new-m18-cutback-keeperout",
+      "ball": {
+        "x": 22.6,
+        "y": 5.0
+      },
+      "kind": "open_play",
+      "name": "Keeper off his line, ball across him",
+      "camera": {
+        "facing": "up",
+        "centerX": 29.1,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 27.4,
+          "y": 6.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 33.6,
+          "y": 3.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 36.0,
+          "y": 10.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 24.2,
+          "y": 12.8,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 31.0,
+          "y": 2.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 36.8,
+          "y": 7.0,
+          "id": "i5",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 28.2,
+          "y": 15.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 30.4,
+          "y": 9.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 21.4,
+          "y": 5.8,
+          "id": "i8",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600007
+    },
+    "new-m18-cutback-pinned": {
+      "id": "new-m18-cutback-pinned",
+      "ball": {
+        "x": 45.2,
+        "y": 4.9
+      },
+      "kind": "open_play",
+      "name": "Their line pinned deep, space at the spot",
+      "camera": {
+        "facing": "up",
+        "centerX": 37.9,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "cutback",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M18"
+      },
+      "players": [
+        {
+          "x": 41.0,
+          "y": 6.6,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 38.8,
+          "y": 3.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 35.2,
+          "y": 3.9,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 31.8,
+          "y": 3.6,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 29.4,
+          "y": 6.0,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 42.8,
+          "y": 10.8,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 36.6,
+          "y": 14.6,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 35.2,
+          "y": 0.8,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 34.8,
+          "y": 10.8,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 31.6,
+          "y": 8.2,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 46.0,
+          "y": 13.6,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 32.4,
+          "y": 19.0,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 37.0,
+          "y": 6.6,
+          "id": "i12",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 46.4,
+          "y": 5.7,
+          "id": "i13",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600008
+    },
+    "new-m20-through_ball-middle": {
+      "id": "new-m20-through_ball-middle",
+      "ball": {
+        "x": 34.6,
+        "y": 27.4
+      },
+      "kind": "open_play",
+      "name": "Straight through the middle",
+      "camera": {
+        "facing": "up",
+        "centerX": 34.8,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 29.4,
+          "y": 17.2,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 39.0,
+          "y": 17.8,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 24.2,
+          "y": 18.8,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 45.4,
+          "y": 19.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 33.0,
+          "y": 22.6,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 34.2,
+          "y": 3.8,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 34.4,
+          "y": 18.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 26.2,
+          "y": 21.2,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 41.8,
+          "y": 19.8,
+          "id": "i8",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 34.6,
+          "y": 28.7,
+          "id": "i9",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600000
+    },
+    "new-m20-through_ball-fullback": {
+      "id": "new-m20-through_ball-fullback",
+      "ball": {
+        "x": 24.0,
+        "y": 29.6
+      },
+      "kind": "open_play",
+      "name": "Inside the full-back",
+      "camera": {
+        "facing": "up",
+        "centerX": 26.8,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 18.6,
+          "y": 18.0,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 27.4,
+          "y": 16.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 36.2,
+          "y": 16.8,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 28.6,
+          "y": 25.2,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 33.4,
+          "y": 4.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 22.8,
+          "y": 18.2,
+          "id": "i5",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 38.4,
+          "y": 19.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 15.2,
+          "y": 25.8,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 32.0,
+          "y": 17.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 23.6,
+          "y": 30.9,
+          "id": "i9",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600001
+    },
+    "new-m20-through_ball-channel": {
+      "id": "new-m20-through_ball-channel",
+      "ball": {
+        "x": 43.6,
+        "y": 26.2
+      },
+      "kind": "open_play",
+      "name": "Down the right channel",
+      "camera": {
+        "facing": "up",
+        "centerX": 41.8,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 47.6,
+          "y": 15.8,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 39.4,
+          "y": 14.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 31.2,
+          "y": 15.0,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 38.4,
+          "y": 22.8,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 35.0,
+          "y": 3.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 43.2,
+          "y": 16.0,
+          "id": "i5",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 52.4,
+          "y": 21.6,
+          "id": "i6",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 35.2,
+          "y": 16.4,
+          "id": "i7",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 43.9,
+          "y": 27.5,
+          "id": "i8",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600002
+    },
+    "new-m20-through_ball-break": {
+      "id": "new-m20-through_ball-break",
+      "ball": {
+        "x": 31.0,
+        "y": 31.8
+      },
+      "kind": "open_play",
+      "name": "On the break, two to beat",
+      "camera": {
+        "facing": "up",
+        "centerX": 31.7,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 36.2,
+          "y": 20.8,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 28.2,
+          "y": 21.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 38.6,
+          "y": 28.6,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 34.0,
+          "y": 5.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 32.4,
+          "y": 22.0,
+          "id": "i4",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 21.0,
+          "y": 25.0,
+          "id": "i5",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 42.4,
+          "y": 23.2,
+          "id": "i6",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 30.8,
+          "y": 33.1,
+          "id": "i7",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600003
+    },
+    "new-m20-through_ball-highline": {
+      "id": "new-m20-through_ball-highline",
+      "ball": {
+        "x": 38.2,
+        "y": 32.6
+      },
+      "kind": "open_play",
+      "name": "Behind a high line",
+      "camera": {
+        "facing": "up",
+        "centerX": 37.0,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 25.4,
+          "y": 23.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 31.0,
+          "y": 22.8,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 38.6,
+          "y": 23.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 46.0,
+          "y": 24.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 33.2,
+          "y": 28.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 34.4,
+          "y": 7.4,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 35.0,
+          "y": 24.6,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 27.8,
+          "y": 25.8,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 48.6,
+          "y": 28.0,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 42.2,
+          "y": 24.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 38.5,
+          "y": 33.9,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600004
+    },
+    "new-m20-through_ball-diagonal": {
+      "id": "new-m20-through_ball-diagonal",
+      "ball": {
+        "x": 20.4,
+        "y": 25.4
+      },
+      "kind": "open_play",
+      "name": "A diagonal to the far side",
+      "camera": {
+        "facing": "up",
+        "centerX": 28.4,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 18.6,
+          "y": 15.6,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 25.4,
+          "y": 14.8,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 32.8,
+          "y": 14.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 40.4,
+          "y": 15.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 25.8,
+          "y": 21.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 33.0,
+          "y": 3.4,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 36.8,
+          "y": 15.2,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 16.4,
+          "y": 19.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.4,
+          "y": 24.2,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 29.2,
+          "y": 16.0,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 19.8,
+          "y": 26.6,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600005
+    },
+    "new-m20-through_ball-edge": {
+      "id": "new-m20-through_ball-edge",
+      "ball": {
+        "x": 33.2,
+        "y": 22.6
+      },
+      "kind": "open_play",
+      "name": "Threaded from the edge of the box",
+      "camera": {
+        "facing": "up",
+        "centerX": 34.7,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 30.0,
+          "y": 12.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 36.4,
+          "y": 12.0,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 25.2,
+          "y": 13.4,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 42.2,
+          "y": 13.6,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 36.8,
+          "y": 18.8,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 34.0,
+          "y": 2.2,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 39.2,
+          "y": 13.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 31.4,
+          "y": 15.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 44.2,
+          "y": 19.2,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 27.8,
+          "y": 14.0,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 33.4,
+          "y": 23.9,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600006
+    },
+    "new-m20-through_ball-corner": {
+      "id": "new-m20-through_ball-corner",
+      "ball": {
+        "x": 49.6,
+        "y": 28.0
+      },
+      "kind": "open_play",
+      "name": "Into the corner of the box",
+      "camera": {
+        "facing": "up",
+        "centerX": 41.4,
+        "centerY": 17.3,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "through_ball",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M20"
+      },
+      "players": [
+        {
+          "x": 51.6,
+          "y": 18.4,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 44.0,
+          "y": 17.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 36.0,
+          "y": 17.0,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 30.2,
+          "y": 18.2,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 45.4,
+          "y": 24.6,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 35.2,
+          "y": 3.6,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 47.8,
+          "y": 18.8,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 33.0,
+          "y": 19.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 52.6,
+          "y": 23.4,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 40.0,
+          "y": 18.4,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 50.2,
+          "y": 29.2,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600007
+    },
+    "new-m19-byline_cross-nearpost": {
+      "id": "new-m19-byline_cross-nearpost",
+      "ball": {
+        "x": 56.6,
+        "y": 6.8
+      },
+      "kind": "open_play",
+      "name": "Near post",
+      "camera": {
+        "facing": "up",
+        "centerX": 50,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 37.2,
+          "y": 4.6,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 34.0,
+          "y": 5.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 30.8,
+          "y": 6.8,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 36.4,
+          "y": 10.2,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 46.2,
+          "y": 9.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 28.6,
+          "y": 11.4,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 35.2,
+          "y": 1.2,
+          "id": "i6",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 40.8,
+          "y": 6.2,
+          "id": "i7",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 36.0,
+          "y": 12.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 52.6,
+          "y": 13.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.2,
+          "y": 7.8,
+          "id": "i10",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 57.5,
+          "y": 8.0,
+          "id": "i11",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600000
+    },
+    "new-m19-byline_cross-farpost": {
+      "id": "new-m19-byline_cross-farpost",
+      "ball": {
+        "x": 6.2,
+        "y": 9.6
+      },
+      "kind": "open_play",
+      "name": "Far post",
+      "camera": {
+        "facing": "up",
+        "centerX": 18,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 28.0,
+          "y": 5.8,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 31.6,
+          "y": 6.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 35.0,
+          "y": 6.0,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 24.4,
+          "y": 10.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 33.0,
+          "y": 12.8,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 32.6,
+          "y": 1.0,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 39.4,
+          "y": 7.8,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 34.6,
+          "y": 9.4,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 15.4,
+          "y": 17.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 30.0,
+          "y": 8.4,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 5.2,
+          "y": 10.7,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600001
+    },
+    "new-m19-byline_cross-pullback": {
+      "id": "new-m19-byline_cross-pullback",
+      "ball": {
+        "x": 58.6,
+        "y": 1.8
+      },
+      "kind": "open_play",
+      "name": "Pull it back",
+      "camera": {
+        "facing": "up",
+        "centerX": 50,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 39.4,
+          "y": 3.2,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 36.0,
+          "y": 4.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 32.2,
+          "y": 4.8,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 47.8,
+          "y": 6.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 34.6,
+          "y": 8.6,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 35.6,
+          "y": 0.9,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 38.4,
+          "y": 13.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 30.6,
+          "y": 11.8,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 49.0,
+          "y": 14.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.8,
+          "y": 6.5,
+          "id": "i9",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 59.8,
+          "y": 2.5,
+          "id": "i10",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600002
+    },
+    "new-m19-byline_cross-early": {
+      "id": "new-m19-byline_cross-early",
+      "ball": {
+        "x": 7.4,
+        "y": 15.2
+      },
+      "kind": "open_play",
+      "name": "Early cross from level with the box",
+      "camera": {
+        "facing": "up",
+        "centerX": 18,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 28.6,
+          "y": 11.6,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 33.0,
+          "y": 12.2,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 37.4,
+          "y": 11.4,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 20.2,
+          "y": 13.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 33.2,
+          "y": 3.0,
+          "id": "i4",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 35.2,
+          "y": 13.8,
+          "id": "i5",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 40.4,
+          "y": 13.2,
+          "id": "i6",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 20.8,
+          "y": 19.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 30.6,
+          "y": 13.8,
+          "id": "i8",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 6.4,
+          "y": 16.4,
+          "id": "i9",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600003
+    },
+    "new-m19-byline_cross-early2": {
+      "id": "new-m19-byline_cross-early2",
+      "ball": {
+        "x": 56.8,
+        "y": 14.8
+      },
+      "kind": "open_play",
+      "name": "Early cross, two against two",
+      "camera": {
+        "facing": "up",
+        "centerX": 50,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 36.8,
+          "y": 9.8,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 32.0,
+          "y": 9.2,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 46.4,
+          "y": 13.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 34.8,
+          "y": 2.6,
+          "id": "i3",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 39.0,
+          "y": 11.6,
+          "id": "i4",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 46.8,
+          "y": 18.8,
+          "id": "i5",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.6,
+          "y": 11.4,
+          "id": "i6",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 57.9,
+          "y": 15.9,
+          "id": "i7",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600004
+    },
+    "new-m19-byline_cross-packed": {
+      "id": "new-m19-byline_cross-packed",
+      "ball": {
+        "x": 4.6,
+        "y": 6.6
+      },
+      "kind": "open_play",
+      "name": "Packed box",
+      "camera": {
+        "facing": "up",
+        "centerX": 18,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 26.2,
+          "y": 3.8,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 29.8,
+          "y": 4.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 33.6,
+          "y": 4.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 37.2,
+          "y": 5.2,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 31.2,
+          "y": 9.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 24.2,
+          "y": 9.0,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 35.6,
+          "y": 12.4,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 33.4,
+          "y": 0.8,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 35.4,
+          "y": 7.4,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 28.2,
+          "y": 7.2,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.0,
+          "y": 14.8,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 12.8,
+          "y": 14.0,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 31.6,
+          "y": 6.6,
+          "id": "i12",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 3.9,
+          "y": 8.0,
+          "id": "i13",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600005
+    },
+    "new-m19-byline_cross-midfield": {
+      "id": "new-m19-byline_cross-midfield",
+      "ball": {
+        "x": 62.4,
+        "y": 11.8
+      },
+      "kind": "open_play",
+      "name": "Late run from midfield",
+      "camera": {
+        "facing": "up",
+        "centerX": 50,
+        "centerY": 8.63,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "byline_cross",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M19"
+      },
+      "players": [
+        {
+          "x": 38.8,
+          "y": 6.0,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 34.4,
+          "y": 6.4,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 30.2,
+          "y": 7.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 49.4,
+          "y": 11.6,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 40.8,
+          "y": 11.0,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 35.0,
+          "y": 1.4,
+          "id": "i5",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 35.8,
+          "y": 15.6,
+          "id": "i6",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 31.6,
+          "y": 9.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 46.4,
+          "y": 7.2,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 53.4,
+          "y": 18.8,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 36.6,
+          "y": 7.9,
+          "id": "i10",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 63.4,
+          "y": 13.0,
+          "id": "i11",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600006
+    },
+    "new-m22-corner-nearpost": {
+      "id": "new-m22-corner-nearpost",
+      "ball": {
+        "x": 67.45,
+        "y": 0.55
+      },
+      "kind": "corner",
+      "name": "Near-post flick",
+      "camera": {
+        "facing": "up",
+        "centerX": 53.15,
+        "centerY": 10.59,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "corner",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M22"
+      },
+      "players": [
+        {
+          "x": 37.4,
+          "y": 1.8,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 38.9,
+          "y": 5.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 35.6,
+          "y": 4.6,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 32.4,
+          "y": 5.2,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 36.2,
+          "y": 8.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 30.2,
+          "y": 8.0,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 40.8,
+          "y": 8.6,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 34.6,
+          "y": 0.9,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 40.0,
+          "y": 4.2,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 37.6,
+          "y": 9.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 35.0,
+          "y": 11.8,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 43.4,
+          "y": 18.2,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 45.9,
+          "y": 7.0,
+          "id": "i12",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.9,
+          "y": 6.2,
+          "id": "i13",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 67.0,
+          "y": 1.85,
+          "id": "i14",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600000
+    },
+    "new-m22-corner-farpost": {
+      "id": "new-m22-corner-farpost",
+      "ball": {
+        "x": 0.55,
+        "y": 0.55
+      },
+      "kind": "corner",
+      "name": "Stacked at the far post",
+      "camera": {
+        "facing": "up",
+        "centerX": 14.85,
+        "centerY": 10.59,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "corner",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M22"
+      },
+      "players": [
+        {
+          "x": 30.6,
+          "y": 1.9,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 33.0,
+          "y": 4.8,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 36.4,
+          "y": 4.4,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 38.9,
+          "y": 4.9,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 37.6,
+          "y": 8.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 25.6,
+          "y": 8.8,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 34.6,
+          "y": 8.2,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 33.4,
+          "y": 1.0,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 38.6,
+          "y": 6.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 34.9,
+          "y": 6.4,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 38.6,
+          "y": 9.6,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 24.4,
+          "y": 7.4,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.4,
+          "y": 17.8,
+          "id": "i12",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 36.8,
+          "y": 6.6,
+          "id": "i13",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 1.0,
+          "y": 1.85,
+          "id": "i14",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600001
+    },
+    "new-m22-corner-short": {
+      "id": "new-m22-corner-short",
+      "ball": {
+        "x": 67.45,
+        "y": 0.55
+      },
+      "kind": "corner",
+      "name": "Short one on",
+      "camera": {
+        "facing": "up",
+        "centerX": 53.15,
+        "centerY": 10.59,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "corner",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M22"
+      },
+      "players": [
+        {
+          "x": 57.4,
+          "y": 7.2,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 37.6,
+          "y": 2.0,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 36.8,
+          "y": 5.2,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 33.4,
+          "y": 4.9,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 30.9,
+          "y": 6.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 38.6,
+          "y": 9.2,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 34.8,
+          "y": 1.0,
+          "id": "i6",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 35.0,
+          "y": 6.6,
+          "id": "i7",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 60.2,
+          "y": 4.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 39.8,
+          "y": 7.8,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 37.0,
+          "y": 10.4,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 50.4,
+          "y": 15.8,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 32.2,
+          "y": 8.2,
+          "id": "i12",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 67.0,
+          "y": 1.85,
+          "id": "i13",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600002
+    },
+    "new-m22-corner-edge": {
+      "id": "new-m22-corner-edge",
+      "ball": {
+        "x": 0.55,
+        "y": 0.55
+      },
+      "kind": "corner",
+      "name": "Free man on the edge",
+      "camera": {
+        "facing": "up",
+        "centerX": 14.85,
+        "centerY": 10.59,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "corner",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M22"
+      },
+      "players": [
+        {
+          "x": 29.8,
+          "y": 2.2,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 32.2,
+          "y": 4.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 35.2,
+          "y": 4.7,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 37.7,
+          "y": 4.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 28.9,
+          "y": 8.2,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 33.2,
+          "y": 8.0,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 24.8,
+          "y": 12.4,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 33.5,
+          "y": 1.1,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 31.6,
+          "y": 18.0,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 30.4,
+          "y": 6.0,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 36.4,
+          "y": 6.6,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 22.4,
+          "y": 14.6,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 37.6,
+          "y": 18.6,
+          "id": "i12",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 34.2,
+          "y": 6.1,
+          "id": "i13",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 1.0,
+          "y": 1.85,
+          "id": "i14",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600003
+    },
+    "new-m22-corner-crowd": {
+      "id": "new-m22-corner-crowd",
+      "ball": {
+        "x": 67.45,
+        "y": 0.55
+      },
+      "kind": "corner",
+      "name": "A crowd round the keeper",
+      "camera": {
+        "facing": "up",
+        "centerX": 53.15,
+        "centerY": 10.59,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "corner",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M22"
+      },
+      "players": [
+        {
+          "x": 37.2,
+          "y": 1.9,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 35.8,
+          "y": 5.6,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 32.0,
+          "y": 4.4,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 33.6,
+          "y": 6.4,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 38.0,
+          "y": 7.0,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 30.6,
+          "y": 7.6,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 34.3,
+          "y": 1.2,
+          "id": "i6",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 33.0,
+          "y": 3.0,
+          "id": "i7",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 36.9,
+          "y": 3.9,
+          "id": "i8",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 34.6,
+          "y": 4.6,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 38.9,
+          "y": 8.8,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 31.0,
+          "y": 9.4,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 40.6,
+          "y": 14.2,
+          "id": "i12",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 35.6,
+          "y": 2.5,
+          "id": "i13",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 67.0,
+          "y": 1.85,
+          "id": "i14",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600004
+    },
+    "new-m22-corner-runners": {
+      "id": "new-m22-corner-runners",
+      "ball": {
+        "x": 0.55,
+        "y": 0.55
+      },
+      "kind": "corner",
+      "name": "A line to beat, runners from deep",
+      "camera": {
+        "facing": "up",
+        "centerX": 14.85,
+        "centerY": 10.59,
+        "viewHeight": 42
+      },
+      "source": {
+        "kind": "corner",
+        "seed": null,
+        "tool": "gallery",
+        "planId": null,
+        "newFrom": "M22"
+      },
+      "players": [
+        {
+          "x": 28.9,
+          "y": 5.2,
+          "id": "i0",
+          "side": "opponent",
+          "label": "D1"
+        },
+        {
+          "x": 31.2,
+          "y": 5.0,
+          "id": "i1",
+          "side": "opponent",
+          "label": "D2"
+        },
+        {
+          "x": 33.6,
+          "y": 4.9,
+          "id": "i2",
+          "side": "opponent",
+          "label": "D3"
+        },
+        {
+          "x": 36.0,
+          "y": 5.0,
+          "id": "i3",
+          "side": "opponent",
+          "label": "D4"
+        },
+        {
+          "x": 38.4,
+          "y": 5.4,
+          "id": "i4",
+          "side": "opponent",
+          "label": "D5"
+        },
+        {
+          "x": 32.4,
+          "y": 9.4,
+          "id": "i5",
+          "side": "opponent",
+          "label": "D6"
+        },
+        {
+          "x": 36.4,
+          "y": 9.8,
+          "id": "i6",
+          "side": "opponent",
+          "label": "D7"
+        },
+        {
+          "x": 33.6,
+          "y": 1.0,
+          "id": "i7",
+          "side": "opponent",
+          "label": "GK"
+        },
+        {
+          "x": 35.2,
+          "y": 12.6,
+          "id": "i8",
+          "side": "teammate",
+          "label": "TARGET"
+        },
+        {
+          "x": 38.4,
+          "y": 12.2,
+          "id": "i9",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 29.6,
+          "y": 11.4,
+          "id": "i10",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 33.6,
+          "y": 7.0,
+          "id": "i11",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 30.6,
+          "y": 18.2,
+          "id": "i12",
+          "side": "teammate",
+          "label": "SUP"
+        },
+        {
+          "x": 32.6,
+          "y": 11.8,
+          "id": "i13",
+          "side": "teammate",
+          "label": "POACH"
+        },
+        {
+          "x": 1.0,
+          "y": 1.85,
+          "id": "i14",
+          "side": "you",
+          "label": "YOU"
+        }
+      ],
+      "updatedAt": 1798185600005
     }
   }
 }

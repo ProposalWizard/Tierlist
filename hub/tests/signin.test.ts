@@ -13,7 +13,7 @@ const nope = () => { throw new Error("not in this test"); };
 beforeEach(() => {
   now = Date.parse("2026-12-28T10:00:00Z"); b = new Book(memoryDb(), () => now); b.migrate(); const harry = b.addPerson("Harry", true), sam = b.addPerson("Sam"); kib = b.addSpace({ name: "Knowitball", by: harry }); own = b.addSpace({ name: "Harry", by: harry }); b.setMember(kib, sam, "member", false);
   H = b.acceptInvite(b.inviteFor(harry, harry), { login: "harry", password: PW, device: "Mac" })!; S = b.acceptInvite(b.inviteFor(sam, harry), { login: "sam", password: PW, device: "Phone" })!;
-  hub = { site: SITE, secret: "s".repeat(40), now: () => now, me: async (t) => b.me(t), knock: async (x) => b.knock(x), client: async (id) => b.client(id), addClient: async (o, f) => attempt(() => b.addClient(o, f)), allowChat: async (t, a) => attempt(() => b.allowChat(t, a)), swap: async (a, f) => b.swap(a, f), run: nope, many: nope, upload: nope, picture: nope };
+  hub = { site: SITE, secret: "s".repeat(40), now: () => now, me: async (t) => b.me(t), knock: async (x) => b.knock(x), client: async (id) => b.client(id), addClient: async (o, f) => attempt(() => b.addClient(o, f)), allowChat: async (t, a) => attempt(() => b.allowChat(t, a)), swap: async (a, f) => b.swap(a, f), tool: nope, tools: nope };
 });
 type Q = Record<string, string>;
 const ask = (more: Q = {}): Q => ({ response_type: "code", client_id: CLAUDE, redirect_uri: BACK, state: "st", code_challenge: CHALLENGE, code_challenge_method: "S256", ...more });

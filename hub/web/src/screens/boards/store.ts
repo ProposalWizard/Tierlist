@@ -60,8 +60,10 @@ export class Store {
   private ring(what: string) { if (this.hush) { this.waiting.add(what); return; } this.stamps.set(what, (this.stamps.get(what) ?? 0) + 1); this.ears.get(what)?.forEach((f) => f()); }
   /** Many changes, one time drawing. */
   many<R>(fn: () => R): R { this.hush++; try { return fn(); } finally { if (!--this.hush) { const w = [...this.waiting]; this.waiting.clear(); w.forEach((x) => this.ring(x)); } } }
-  /** Its name was changed here; the hub's answer follows. */
-  named(title: string) { if (this.board) { this.board = { ...this.board, title }; this.ring("board"); } }
+  /** What you did to the whiteboard itself shows at once; the hub's answer follows. */
+  private now(set: Partial<Board>) { if (this.board) { this.board = { ...this.board, ...set }; this.ring("board"); } }
+  named(title: string) { this.now({ title }); }
+  shelved(on: boolean) { this.now({ archivedAt: on ? Date.now() : null }); }
   readonly onAny = this.on("any"); readonly stampAny = this.stamp("any");
   private tell(id: string) { this.ring(id); for (const a of this.ties.get(id) ?? []) if (a !== id) this.ring(a); this.ring("any"); }
 
@@ -122,6 +124,8 @@ export class Store {
   early(id: string, l: Local) { this.notYet.add(id); this.setLocal(id, l); }
   setLocal(id: string, l: Local) { this.local.set(id, l); this.tell(id); }
   isEarly(id: string) { return this.notYet.has(id); }
+  /** Pictures on their way up: only this page has them. */
+  get landing() { return this.notYet.size > 0; }
   /** What it was waiting for is here (the file is up). It is part of how the thing was made, not a change of its own to undo. */
   land(id: string, data: Data) {
     this.notYet.delete(id); const fix = (t: Thing | null) => (t ? { ...t, data: { ...t.data, ...data } } : t); for (const list of [this.past, this.future]) for (const steps of list) for (const s of steps) if (s.id === id) { s.from = fix(s.from); s.to = fix(s.to); }
@@ -218,8 +222,8 @@ export class Store {
   }
   /** More of the same is likely to follow (nudging with the arrow keys): save when it has been quiet for a moment. */
   calm(ms = 600) { this.calmTill = Date.now() + ms; }
-  /** The connection may be back, or the page is closing: send now. */
-  nudge() { if (!this.dirty) { if (this.off) { this.off = false; this.ring("any"); } return; } this.tries = 0; clearTimeout(this.timer); this.timer = 0; void this.push(); }
+  /** The connection may be back, or the page is closing: send now, also the pictures that did not arrive. */
+  nudge() { for (const l of [...this.local.values()]) if (l.bad) l.again?.(); if (!this.dirty) { if (this.off) { this.off = false; this.ring("any"); } return; } this.tries = 0; clearTimeout(this.timer); this.timer = 0; void this.push(); }
   private async push() {
     if (this.busy || !this.due || this.lost || (this.waits && !this.loaded)) return; this.busy = true; this.sentAt = Date.now(); let wait: number | undefined;
     try {

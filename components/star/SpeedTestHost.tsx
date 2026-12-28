@@ -2,7 +2,7 @@
 /**
  * The speed test's host (Harry, 28 Nov 2026). Mounted once in the game's layout; renders nothing and
  * loads nothing until a test starts: Settings → 🛠 Dev → Start speed test, the admin tab's Speed test
- * buttons, ?speedtest=free|guided (team accounts and ?fps=1 phones only), or a test this tab was already
+ * buttons, ?speedtest=free|guided|tour (team accounts and ?fps=1 phones only), or a test this tab was already
  * running before a reload. Then it loads the test (lib/star/speedTestRun.ts) and its dot and card
  * (components/star/SpeedTest.tsx) as a separate file, so the game's first load does not grow.
  */
@@ -22,7 +22,7 @@ export default function SpeedTestHost() {
     if (speedTestStored()) void load().then((m) => m.resume());
     else {
       const q = new URLSearchParams(window.location.search).get("speedtest");
-      if (q === "free" || q === "guided" || q === "1") {
+      if (q === "free" || q === "guided" || q === "tour" || q === "1") {
         // only the team (admins, testers; any local dev build) or a phone with the speed readout on
         void Promise.all([import("@/lib/useIsAdmin"), import("@/lib/star/three3d/frameMeterPref")])
           .then(async ([a, f]) => ((await a.isTesterNow()) || f.frameMeterOn()))
@@ -31,7 +31,8 @@ export default function SpeedTestHost() {
             const u = new URL(window.location.href);
             u.searchParams.delete("speedtest");
             window.history.replaceState(window.history.state, "", u.toString());
-            start(q === "guided" ? "guided" : "free");
+            if (q === "tour") void load().then((m) => m.start("guided", true));
+            else start(q === "guided" ? "guided" : "free");
           })
           .catch(() => { /* not team */ });
       }

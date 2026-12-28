@@ -59,7 +59,7 @@ export function itemsOf(r: Range, accounts: readonly Account[], firstGroup: stri
     const i: Item = { key: `out ${o.id}`, is: "out", day, clock: clockOf(o.at, tz), title: o.title, code: o.code, kind: o.kind, poster: o.poster ?? o.thumb, who: o.who, videoId: o.videoId, accounts: mark(o.accountId), said: { word: "Posted", tone: "good" }, views: o.views, hand: null, hands: [], post: null, plan: null, outs: [o], links: link };
     same.set(key, i); all.push(i);
   }
-  for (const v of r.plans) all.push({ key: `plan ${v.id}`, is: "plan", day: v.planDate!, clock: v.planTime, title: v.title, code: v.code, kind: v.kind, poster: v.poster, who: v.who, videoId: v.id, accounts: usualOf(v, accounts, firstGroup).map((a) => ({ id: a.id, platform: a.platform, name: a.name })), said: sayPlan(v, today), views: null, hand: null, hands: [], post: null, plan: v, outs: [], links: [] });
+  for (const v of r.plans) all.push({ key: `plan ${v.id}`, is: "plan", day: v.planDate!, clock: v.planTime, title: v.title, code: v.code, kind: v.kind, poster: v.poster, who: v.who, videoId: v.id, accounts: usualOf(v, accounts, firstGroup, true).map((a) => ({ id: a.id, platform: a.platform, name: a.name })), said: sayPlan(v, today), views: null, hand: null, hands: [], post: null, plan: v, outs: [], links: [] });
   return all.sort((a, b) => a.day.localeCompare(b.day) || (a.clock ?? "99").localeCompare(b.clock ?? "99") || a.title.localeCompare(b.title));
 }
 /** A video that only has a day. It does not go out by itself, so an approved one says so. */

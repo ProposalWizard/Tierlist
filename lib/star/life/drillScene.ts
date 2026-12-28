@@ -7,8 +7,8 @@
  * own step functions.
  *
  * Each ball is one of the match's own balls (v4):
- *  - on the volley / a header: the match's own volley and header chances (the
- *    strike screen's bouncing and floating ball, its timing ring, its rules);
+ *  - on the volley / a header: the match's own volley and header chances, off
+ *    Den's short throw, hit on the pitch the match's way (airControl.ts);
  *  - the cut-back: a ball at your feet that the strike screen rolls (its own
  *    "bobble"), picked by the chance's seed (seedFor);
  *  - the dummy: one of the match's own defenders, standing still (a "hold"
@@ -90,6 +90,8 @@ export function hundredScenario(f: Feed, rng: () => number): Scenario {
   // Den is short and slow: the engine's own reach multiplier (Scenario.keeperReach).
   if (f.keeper) sc.keeperReach = f.keeper.reach;
   const den = feederSpot(f);
+  // A volley or a header comes off his throw (M28): the ball leaves his hands and drops onto your spot (airLive.ts).
+  if (den && (f.engine === "volley" || f.engine === "header")) (sc as Scenario & { airFrom?: { x: number; y: number } }).airFrom = den;
   const also = den ? [den] : [];
   if (f.target.kind === "skip") also.push({ x: f.target.x + f.target.w, y: f.target.y }, { x: f.target.x - f.target.w, y: f.target.y });
   sc.viewport = closeFrame(sc.ball.x, sc.ball.y, also);

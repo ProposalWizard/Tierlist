@@ -1345,4 +1345,7 @@ def write(only=None):
 
 
 if __name__ == "__main__":
-    write(sys.argv[1] if len(sys.argv) > 1 else None)
+    # Its words are older than the 25 Dec 2026 rewrite: it would put the old stories back. It needs --apply to write.
+    if "--apply" not in sys.argv: sys.exit("Nothing written. The story files are right and this script is old; --apply would overwrite them.")
+    names = [x for x in sys.argv[1:] if x != "--apply"]
+    write(names[0] if names else None)

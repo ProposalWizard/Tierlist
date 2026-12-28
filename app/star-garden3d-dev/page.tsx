@@ -10,6 +10,8 @@
  * training pitch still open full screen over the page. Approved 3D Scene
  * Editor edits ticked for "the test page" play here.
  * ?skin=porcelain|…|dark and ?head=h1..h6: your look (the skin sheet, scripts/bench3d/skin.mjs).
+ * &month=1..12 its season (8 = August, when a career starts), &weather=rain for the shower instead of the sun after it; the
+ * career itself takes both from its own date (lib/star/garden3d/recLook.ts recDay). ?new=1: a brand-new career.
  */
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -35,8 +37,13 @@ import { generateSquad } from "@/lib/star/squadData";
 import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import { LIFESTYLE_LEVELS, baseIdOf } from "@/lib/star/shopDefaults";
 import type { CareerState, StarPlayer } from "@/lib/star/types";
+import type { GardenController } from "@/lib/star/garden3d/scene";
+import { lensToFov } from "@/lib/star/cutscene/math";
 
 type Sky = "day" | "sunset" | "night";
+/** Where he stands, and where the camera stands and looks, for the picture taken like the Rec's (the Low camera button): at head height, through its 30 mm lens. */
+const REC_SPOT: [number, number, number] = [0.65, 12.9, Math.PI + 0.1];
+const REC_CAMERA: [[number, number, number], [number, number, number]] = [[0.9, 1.75, 17.4], [-2.9, 0.07, -2.2]];
 const TROPHIES = [
   { competition: "Premier League", n: 2 }, { competition: "Champions League", n: 1 }, { competition: "FA Cup", n: 3 },
   { competition: "League Cup", n: 1 }, { competition: "Golden Boot", n: 2 }, { competition: "Player of the Month", n: 4 },
@@ -55,7 +62,11 @@ function Garden3DTest() {
   const [place, setPlace] = useState<"garden" | "casino" | "training">(params.get("place") === "casino" ? "casino" : "garden");
   const [money, setMoney] = useState(250000);
   const [sky, setSky] = useState<Sky>("day");
-  const [full, setFull] = useState(true);
+  const month = Math.min(12, Math.max(1, Math.round(Number(params.get("month") ?? 8)) || 8));
+  // its weather: the sun just out after the rain (the everyday one), or the rain itself (&weather=rain)
+  const [rainy, setRainy] = useState(params.get("weather") === "rain");
+  const [lowCam, setLowCam] = useState(false);
+  const [full, setFull] = useState(params.get("new") !== "1" && params.get("rec") !== "1");
   const [key, setKey] = useState(0);
 
   const career = useMemo(() => {
@@ -109,8 +120,15 @@ function Garden3DTest() {
   if (place === "training") return <TrainingPitchScreen onBack={() => { setArrive("training"); setPlace("garden"); }} />;
 
   const bare = params.get("bare") === "1" || params.get("film") === "1";
+  /** The second picture: lower and closer, as the Rec's was taken. Off: the walking camera, untouched. */
+  const setLow = (on: boolean) => {
+    const g = (window as unknown as { __garden3d?: GardenController }).__garden3d;
+    if (on) { g?.place(...REC_SPOT); g?.debugCamera?.(...REC_CAMERA, lensToFov(30, window.innerWidth / window.innerHeight)); } else g?.debugCamera?.(null);
+    setLowCam(on);
+  };
+  const recBtns: [string, () => void][] = [[rainy ? "Raining" : "Sun after rain", () => { setRainy((v) => !v); setLowCam(false); }], [lowCam ? "Low camera" : "Walking camera", () => setLow(!lowCam)]];
   const garden = (
-    <Garden3D key={`${key}-${sky}-${full}-${arrive}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare}
+    <Garden3D key={`${key}-${sky}-${full}-${arrive}-${rainy}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare} rec={{ month, weather: rainy ? "rain" : "sun" }}
       onBack={() => router.push("/admin/star/g/places3d")} onShop={() => router.push("/star-shop3d-dev?door=1")} onCasino={() => setPlace("casino")} onTraining={() => setPlace("training")} onHouse={() => router.push("/star-home3d-dev")} onStreet={() => router.push("/star-street-dev")} />
   );
   if (bare) {
@@ -124,6 +142,7 @@ function Garden3DTest() {
           ))}
           <button onClick={() => setFull((f) => !f)} style={btn}>{full ? "Full career" : "New career"}</button>
           <button onClick={() => setKey((k) => k + 1)} style={btn}>Restart</button>
+          {recBtns.map(([label, on]) => <button key={label} onClick={on} style={btn}>{label}</button>)}
         </div>
         <PageGuide page="/star-garden3d-dev" corner="bottom-left" />
       </>
@@ -138,6 +157,7 @@ function Garden3DTest() {
           <Btn onClick={() => setFull((f) => !f)} title="A career with trophies, a horse and cars, or a brand-new one">{full ? "Full career" : "New career"}</Btn>
           <Btn onClick={() => setKey((k) => k + 1)}>↻ Restart</Btn>
           <Btn href="/star-scene-editor-dev?place=garden" title="Camera and light for the garden">Scene editor ›</Btn>
+          {recBtns.map(([label, on]) => <Btn key={label} onClick={on}>{label}</Btn>)}
         </div>
         <div className="s3-stage">{garden}</div>
       </BroadcastPage>

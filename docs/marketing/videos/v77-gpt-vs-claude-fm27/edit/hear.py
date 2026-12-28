@@ -13,19 +13,31 @@ VOICE = "highpass=f=75,afftdn=nr=10:nf=-45,equalizer=f=420:t=q:w=1.2:g=-2.5,acom
 
 
 # ------------------------------------------------------------------ files
+def cannot(path, err):
+    """Why a raw file could not be read, in plain words."""
+    if path.startswith("http") and re.search(r"40[0-9]|expired|denied", err, re.I): return "The links have run out (they last one hour). Make new ones, put them in links.txt, and run: python3 cut.py in links.txt. Nothing you typed is lost."
+    return f"cannot read {os.path.basename(path.split('?')[0])}: {re.sub(r'https?://[^ ]+', 'the link', err.strip())[:200]}"
 def probe(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path], capture_output=True, text=True)
-    if r.returncode: raise SystemExit(f"cannot read {path}: {r.stderr.strip()[:200]}")
+    if r.returncode: raise SystemExit(cannot(path, r.stderr))
     d = json.loads(r.stdout); v = next((s for s in d["streams"] if s["codec_type"] == "video"), {}); n, m = (v.get("avg_frame_rate") or "0/1").split("/")
     return dict(secs=round(float(d["format"].get("duration", 0)), 2), w=v.get("width"), h=v.get("height"), fps=round(int(n) / max(1, int(m)), 2), sound=any(s["codec_type"] == "audio" for s in d["streams"]))
 def _cache(test, *p): f = os.path.join(MEDIA, "test" if test else "work", *p); os.makedirs(os.path.dirname(f), exist_ok=True); return f
+def forget(fid, test):
+    """This name now belongs to another file (sent again, or one more file came in before it): throw away what was heard and seen in the old one."""
+    for p in (("sound", fid + ".ogg"), ("words", fid + ".json")):
+        if os.path.exists(_cache(test, *p)): os.remove(_cache(test, *p))
+    e = _cache(test, "words", "eyes.json")
+    if os.path.exists(e): d = {k: v for k, v in json.load(open(e)).items() if k.split()[1] != fid}; json.dump(d, open(e, "w"))
 def small_sound(f, test):
     """A small copy of the sound (about 2.4 MB for 10 minutes), so the big file is only read once."""
     out = _cache(test, "sound", f["id"] + ".ogg")
     if not os.path.exists(out):
         src = ["-i", f["path"], "-vn"] if probe(f["path"])["sound"] else ["-f", "lavfi", "-t", str(f["secs"]), "-i", "anullsrc=r=16000:cl=mono"]
         if src[0] != "-i": print(f"  NO SOUND in {f['id']}: nothing he says in it can be found")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", *src, "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "32k", "-f", "ogg", out + ".part"], check=True); os.replace(out + ".part", out)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", *src, "-ac", "1", "-ar", "16000", "-c:a", "libopus", "-b:a", "32k", "-f", "ogg", out + ".part"], capture_output=True, text=True)
+        if r.returncode: raise SystemExit(cannot(f["path"], r.stderr))
+        os.replace(out + ".part", out)
     return out
 @functools.lru_cache(6)
 def _pcm(path): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"], capture_output=True, check=True).stdout, np.int16).astype(np.float32) / 32768
@@ -42,10 +54,23 @@ _MODEL = {}
 def words(f, test, model="base", force=False):
     """[[word, start, end], ...] for one file. Kept on disk, so each file is listened to once. Quiet stretches are skipped."""
     out = _cache(test, "words", f["id"] + ".json")
-    if os.path.exists(out) and not force: return json.load(open(out))
-    from faster_whisper import WhisperModel
-    if model not in _MODEL: _MODEL[model] = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=4)
-    W = _hear(model, pcm(f, test)); _save(out, W); return W
+    if not os.path.exists(out) or force:
+        from faster_whisper import WhisperModel
+        if model not in _MODEL: _MODEL[model] = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=4)
+        _save(out, _hear(model, pcm(f, test)))
+    k = (out, os.path.getmtime(out))
+    if k not in _UNGLUED: _UNGLUED[k] = unglue(names(json.load(open(out))), level(f, test))
+    return _UNGLUED[k]
+_UNGLUED = {}
+def unglue(W, lv):
+    """After a pause, the word finder often sticks the first word of a line onto the end of the line before ("...thirty more. I" [3 seconds] "play eight
+    challenges"). There is no sound at that spot, so the word goes back to where the sound is: right in front of the next word."""
+    out = [list(w) for w in W]
+    for p, w, n in zip(out, out[1:], out[2:]):
+        if w[1] - p[2] > .25 or n[1] - w[2] < .5 or w[0][-1:] in ".?!": continue
+        here, there = lv[int((w[1] + .12) * 100):int(w[2] * 100)], lv[int(n[1] * 100):int(n[2] * 100) + 1]
+        if len(here) >= 3 and len(there) and here.mean() < there.mean() - 12: d = min(.3, w[2] - w[1]); w[1], w[2] = round(n[1] - .02 - d, 2), round(n[1] - .02, 2)
+    return out
 def _save(out, W): open(out, "w").write("[\n" + ",\n".join(json.dumps(w, ensure_ascii=False) for w in W) + "\n]")
 def _hear(model, x, t0=0.0):
     segs, _ = _MODEL[model].transcribe(x, word_timestamps=True, language="en", condition_on_previous_text=False, beam_size=1, vad_filter=True, vad_parameters=dict(min_silence_duration_ms=500, speech_pad_ms=250))
@@ -56,8 +81,13 @@ def listen_again(f, a, b, test, model="base"):
     from faster_whisper import WhisperModel
     if model not in _MODEL: _MODEL[model] = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=4)
     W = words(f, test); new = [w for w in _hear(model, pcm(f, test)[int(max(0, a) * SR):int(b * SR)], max(0, a))]; W = [w for w in W if w[2] <= a + .05 or w[1] >= b - .05] + new; W.sort(key=lambda w: w[1]); _save(_cache(test, "words", f["id"] + ".json"), W); return W
+def inside(f, test, a, b):
+    """The words heard between a and b of a file. The word finder often starts a first word in the silence before it: if the sound is inside, so is the word."""
+    lv = level(f, test); m = lambda p, q: float(lv[int(p * 100):max(int(p * 100) + 1, int(q * 100))].mean())
+    return [w for w in words(f, test) if (w[1] >= a - .12 and (w[1] + w[2]) / 2 <= b and w[1] < b - .04) or (w[1] < a - .12 and w[2] >= a + .06 and m(w[1], a - .04) < m(a, w[2]) - 6)]
 _CLAUDE = {"cloud", "clouds", "claud", "claude", "claudes", "clawed", "clode", "klaud", "klaude", "clod"}
-_GPT = {"gpt", "gbt", "gpts", "gbts", "gpd", "jpt", "gtp", "gpc"}
+_GPT = {"gpt", "gbt", "gpts", "gbts", "gpd", "gpds", "gps", "gp", "jpt", "gtp", "gpc"}
+_GAME_B = {"gambie", "gamby", "gambee", "gameb"}
 def names(W):
     """The computer often writes 'cloud' and 'Chat GPT'. In this video those are the two names, so they are put right."""
     out = []; i = 0
@@ -65,9 +95,10 @@ def names(W):
         w, a, b = W[i]; k = norm(w); tail = re.search(r"[.,?!:;]*$", w)[0]; own = "'s" if re.search(r"['’]s\W*$", w) or k in ("clouds", "claudes") else ""
         if k in _CLAUDE: w = "Claude" + own + tail
         elif k in ("chat", "chats") and i + 1 < len(W) and norm(W[i + 1][0]) in _GPT:
-            n = W[i + 1]; own = "'s" if re.search(r"['’]?s\W*$", n[0].lower()) else ""; w, b = "ChatGPT" + own + re.search(r"[.,?!:;]*$", n[0])[0], n[2]; i += 1
+            n = W[i + 1]; own = "'s" if norm(n[0]).endswith("s") else ""; w, b = "ChatGPT" + own + re.search(r"[.,?!:;]*$", n[0])[0], n[2]; i += 1
         elif k.startswith("chatg") or k in ("chatbt", "chatgbt"): w = "ChatGPT" + ("'s" if k.endswith("s") else "") + tail
         elif k in ("codecs", "codex", "kodak", "codecks"): w = "Codex" + tail
+        elif k in _GAME_B: out.append(["Game", a, round((a + b) / 2, 2)]); w, a = "B" + tail, round((a + b) / 2, 2)
         out.append([w, a, b]); i += 1
     return out
 
@@ -75,6 +106,37 @@ def names(W):
 # ------------------------------------------------------------------ finding a line
 WILD = {"*": 8, "**": 45}                                                        # a blank in the script, and how many words it may be
 FLUFF = {"sorry", "again", "wait", "redo", "oops", "whoops", "fuck", "shit", "bollocks"}
+def nearest(H, texts):
+    """The script line these words come from, if they clearly come from one of them. Else nothing."""
+    t = lambda s: " ".join(said([[w, 0, 0] for w in re.sub(r"\[[^\]]*\]", "", s).split()])[0]); x = t(" ".join(w[0] for w in H)); r = [(difflib.SequenceMatcher(None, x, t(s), autojunk=False).ratio(), s) for s in texts]; return max(r)[1] if r and max(r)[0] >= .6 else ""
+def fixed(H, fix):
+    """Words a person put right by hand: "fix": {"Floor": "Claude"} on a clip. The comma or full stop stays. An empty one leaves the word out."""
+    M = {norm(k): v for k, v in (fix or {}).items()}; out = []
+    for w in H:
+        n = M.get(norm(w[0]))
+        if n is None: out.append(w)
+        elif n: out.append([n + (re.search(r"[.,?!:;]*$", w[0])[0] if n[-1] not in ".,?!:;" else ""), *w[1:]])
+    return out
+def spelled(H, text):
+    """What he said, in the script's spelling and with its commas, wherever it is clearly the same word ("than" for "then", "everyday" for "every day").
+    Anything he really said differently stays as he said it."""
+    G = []
+    for w in H:
+        if re.match(r"[.-]\d", w[0]) and G and G[-1][0][-1:].isdigit(): G[-1] = [G[-1][0] + w[0], G[-1][1], *w[2:]]              # "5 .6" is one number, "1 -0" one score
+        else: G.append(list(w))
+    H = G
+    if not text or not H: return H
+    S = re.sub(r"\[[^\]]*\]", " \u25a1 ", text).split(); flat = lambda ws: "".join(said([[w, 0, 0] for w in ws])[0]); a, b = [flat([w[0]]) for w in H], [flat([w]) or w for w in S]; out = []
+    for op, i0, i1, j0, j1 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        h, s = H[i0:i1], S[j0:j1]; x, y = "".join(a[i0:i1]), "".join(b[j0:j1])
+        if op == "equal": out += [[w, *t[1:]] for w, t in zip(s, h)]
+        elif op == "replace" and "\u25a1" not in s and not re.search(r"\d\.\d", " ".join(w[0] for w in h)) and (difflib.SequenceMatcher(None, x, y, autojunk=False).ratio() >= .65 or len(x) <= 3 and len(y) <= 3 and x[:1] == y[:1]):
+            t0, t1 = h[0][1], h[-1][2]; n = sum(len(w) for w in s); k = 0
+            for w in s: out.append([w, round(t0 + (t1 - t0) * k / n, 2), round(t0 + (t1 - t0) * (k + len(w)) / n, 2)]); k += len(w)
+        else: out += h
+    for p, n in zip(out, out[1:]):
+        if n[0][:1].islower() and p[0][-1:] in ".?!": p[0] = p[0].rstrip(".?!")              # he carried on where the script has a full stop
+    return out
 def script_tokens(text):
     """The line as plain words; every [BLANK] becomes a * ."""
     out = []
@@ -86,6 +148,7 @@ def said(W):
     """What he said as plain words, each pointing back to its word in W (numbers become several words)."""
     T, idx = [], []
     for i, w in enumerate(W):
+        if re.fullmatch(r"\W*3\W*2\W*1\W*", w[0]): T += ["three", "two", "one"]; idx += [i] * 3; continue                      # the countdown, written as one number
         for x, _, _ in spoken_words([[w[0], 0, 0]]):
             for y in re.sub(r"[-/]", " ", x).split():
                 if norm(y): T.append(norm(y)); idx.append(i)

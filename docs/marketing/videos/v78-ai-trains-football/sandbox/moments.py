@@ -89,7 +89,7 @@ def find(films):
                 for a, b in runs(q, 3 * FPS):
                     s, nx = seg(a); e_ = min(nx, b + 5 * FPS); got = np.flatnonzero(own[b:e_] == p); st = [g for g in G if a <= g <= e_]
                     if s > a - 1 or st: continue
-                    add('home', max(s, a - 10), b + int(got[0]) + 30 if len(got) else b + 10, p, (b - a) / FPS * 4 + 40 * bool(len(got)) + 10 * bool(len(got) and abs(P[b + got[0], p, 0]) > 11), team=t, n=round((b - a) / FPS), got=bool(len(got)))
+                    add('home', max(s, a - 10), b + int(got[0]) + 30 if len(got) else b + 10, p, min(8, (b - a) / FPS) * 4 + 50 * float((np.abs(P[a:b, p, 1]) < 2.6).mean()) + 20 * bool(len(got)) + 10 * bool(len(got) and abs(P[b + got[0], p, 0]) > 11), team=t, n=round((b - a) / FPS), got=bool(len(got)))
         # robots on the floor: three or more at the same time
         fl = np.zeros((n, 6), bool); T = int(getattr(pitch, 'DOWN', .6) * FPS)
         for i in np.flatnonzero((own[1:] >= 0) & (own[:-1] >= 0) & (own[1:] // 3 != own[:-1] // 3)): fl[i + 1:i + 1 + T, own[i]] = True

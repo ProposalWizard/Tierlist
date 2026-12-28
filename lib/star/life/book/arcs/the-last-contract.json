@@ -1,8 +1,8 @@
 {
  "id": "arc-the-last-contract",
- "title": "One more year",
+ "title": "Different how?",
  "owner": "manager",
- "summary": "You're past thirty and the gaffer offers one more year, less money, fewer games, and a job with the young lads on Tuesdays. You promise to give the Tuesdays a go. A season on, it's the last day of the deal.",
+ "summary": "The gaffer's only got the one spare chair, and it's got a wobble. It's one more year, he says. It's a different number. He'd like to know what you do on a Tuesday.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,20 +46,25 @@
  "ends": [
   {
    "id": "the-tuesdays",
-   "title": "The Tuesdays",
-   "text": "You signed one more year and spent the Tuesdays with the young lads. You haven't stopped since."
+   "title": "Down two",
+   "text": "There's always a new lad, on a Tuesday. He's always got you on the game. You've gone down two."
   },
   {
    "id": "one-more",
-   "title": "One more",
-   "text": "You signed one more year and played every minute they'd give you."
+   "title": "Two bits of paper",
+   "text": "There's two bits of paper under that chair now. It still wobbles."
+  },
+  {
+   "id": "under-the-chair",
+   "title": "It's still under there",
+   "text": "Your contract's still under that chair. They keep offering him a new chair. There's nothing wrong with it, he says."
   }
  ],
  "promises": {
   "p-tuesdays": {
    "id": "p-tuesdays",
    "to": "coach",
-   "text": "Give the Tuesday sessions with the young lads a go",
+   "text": "Give {coach.short} a hand with the young lads on a Tuesday, for three weeks",
    "due": {
     "weeks": [
      1,
@@ -69,13 +74,14 @@
    "keptBy": {
     "beat": "lct-2",
     "ends": [
-     "go"
+     "go",
+     "blow"
     ]
    },
-   "dueText": "Next Tuesday at four",
-   "remind": "\"Tuesday at four. Pitch three. Bring your boots, not your phone.\"",
+   "dueText": "Tuesday, four o'clock, pitch three",
+   "remind": "\"I don't need a hand. It's four o'clock, though. If anybody's asking.\"",
    "kept": {
-    "text": "You said you'd do the Tuesdays, and you turned up.",
+    "text": "You said three weeks. That was the first one.",
     "npc": [
      {
       "slot": "coach",
@@ -85,7 +91,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd give the Tuesdays a go.",
+    "text": "\"I never wanted a hand,\" says {coach.short}.",
     "npc": [
      {
       "slot": "coach",
@@ -106,19 +112,19 @@
  "beats": [
   {
    "id": "lct-1",
-   "title": "One more year",
+   "title": "The wobble",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-lct-1",
-    "title": "One more year",
+    "title": "The wobble",
     "category": "career",
     "place": "compound:office",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -129,7 +135,7 @@
      ]
     },
     "setup": [
-     "The gaffer has your contract on his desk with a figure crossed out and a smaller one written above it. Next to it is a sheet that says \"Tuesdays: U18s, 4pm\"."
+     "The gaffer's only got the one spare chair, and it's got a wobble. He's on his hands and knees. He's folding up a bit of paper, and he's shoving it under the leg."
     ],
     "talk": {
      "start": "l1",
@@ -137,73 +143,126 @@
       "l1": {
        "who": "manager",
        "say": [
-        "\"One year. Less money. You won't start every week. And Tuesdays with the young lads, with {coach.short}. I think you'd be good at it. I think you'd hate it for a month.\""
+        "\"Go on, sit on that,\" he says. \"Is that better?\" It isn't. \"Right. One more year.\""
        ],
        "replies": [
         {
-         "id": "sign",
-         "label": "\"Where do I sign?\"",
-         "tone": "humble",
-         "goto": "l2"
-        },
-        {
          "id": "money",
-         "label": "\"That's a lot less.\"",
+         "label": "\"For how much?\"",
          "tone": "honest",
-         "goto": "l3"
+         "goto": "l3",
+         "set": [
+          "money"
+         ]
         },
         {
-         "id": "walk",
-         "label": "\"I've got two more years in me somewhere.\"",
-         "tone": "fiery",
-         "end": "walk"
+         "id": "two",
+         "label": "\"I was thinking two.\"",
+         "tone": "confident",
+         "goto": "l3",
+         "set": [
+          "two"
+         ]
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "l3"
+         "id": "better",
+         "label": "\"Yeah, that's better.\"",
+         "tone": "humble",
+         "goto": "l3",
+         "set": [
+          "better"
+         ]
         }
        ]
       },
       "l3": {
        "who": "manager",
        "say": [
-        "\"It is. It's what I can do. Somewhere else will give you two years and a bus to Grimsby every other week.\""
+        "{if said:better}\"Is it?\" he says. He's pleased with that.{/if}{if said:two}\"Were you?\" he says. He's still under there. \"It's one.\"{/if}{if said:money}\"Hang on,\" he says. He's still under there.{/if}",
+        "He gets up. It takes him about four goes. \"It's a different number,\" he says. \"To last time.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"Different how?\"",
+         "tone": "honest",
+         "goto": "l4",
+         "set": [
+          "how"
+         ]
+        },
+        {
+         "id": "less",
+         "label": "\"So it's less.\"",
+         "tone": "fiery",
+         "goto": "l4",
+         "set": [
+          "less"
+         ]
+        }
+       ]
+      },
+      "l4": {
+       "who": "manager",
+       "say": [
+        "{if said:how}\"Well, there's less of it,\" he says.{/if}{if said:less}\"I never said less,\" he says. \"I said different.\"{/if}",
+        "He has a look out of the window. \"What d'you do on a Tuesday? Afternoons.\""
+       ],
+       "replies": [
+        {
+         "id": "nothing",
+         "label": "\"Nothing.\"",
+         "tone": "honest",
+         "goto": "l5",
+         "set": [
+          "nothing"
+         ]
+        },
+        {
+         "id": "lie",
+         "label": "\"I have a lie down.\"",
+         "tone": "humble",
+         "goto": "l5",
+         "set": [
+          "lie"
+         ]
+        },
+        {
+         "id": "why",
+         "label": "\"Why?\"",
+         "tone": "calm",
+         "goto": "l5",
+         "set": [
+          "why"
+         ]
+        }
+       ]
+      },
+      "l5": {
+       "who": "manager",
+       "say": [
+        "{if said:nothing}\"I know. I've seen you doing it.\"{/if}{if said:lie}\"I know. I've heard you.\"{/if}{if said:why}\"No reason,\" he says.{/if}",
+        "\"Look, it's the young lads. Pitch three, four o'clock. {coach.short} doesn't want a hand. He's said. He's said it about nine times.\""
        ],
        "replies": [
         {
          "id": "sign",
-         "label": "\"I'll sign.\"",
-         "tone": "humble",
-         "goto": "l2"
-        },
-        {
-         "id": "walk",
-         "label": "\"Then I'll find two years somewhere else.\"",
-         "tone": "fiery",
-         "end": "walk"
-        }
-       ]
-      },
-      "l2": {
-       "who": "coach",
-       "say": [
-        "{coach.short} is in the doorway. \"Tuesday at four? Give it a go. Three weeks. If you hate it, you hate it.\""
-       ],
-       "replies": [
-        {
-         "id": "promise",
-         "label": "\"Three weeks. I'll give it a go.\"",
+         "label": "\"Go on, then. Three weeks.\"",
          "tone": "kind",
          "end": "signed",
          "promise": "p-tuesdays"
         },
         {
          "id": "play",
-         "label": "\"I'm signing to play, not to coach.\"",
+         "label": "\"Just the football, thanks.\"",
          "tone": "calm",
          "end": "signed-play"
+        },
+        {
+         "id": "walk",
+         "label": "\"I'm not signing that.\"",
+         "tone": "fiery",
+         "end": "walk"
         }
        ]
       }
@@ -211,12 +270,12 @@
      "ends": {
       "signed": [
        {
-        "text": "You sign. The gaffer shakes your hand and holds on to it for a second longer than he needs to.",
+        "text": "\"Where do I sign?\" you say. He has a look on the desk. He has a look in the drawer. \"You're sat on it,\" he says.",
         "npc": [
          {
           "slot": "manager",
-          "respect": 6,
-          "bond": 4
+          "bond": 4,
+          "respect": 6
          },
          {
           "slot": "coach",
@@ -236,7 +295,7 @@
       ],
       "signed-play": [
        {
-        "text": "You sign. {coach.short} shrugs and says the offer stands.",
+        "text": "\"Suit yourself,\" he says. He has a look on the desk, and in the drawer. Then he gets back down on the floor. You sign it on your knee. It's got a dent in it, off the chair. He puts it back under.",
         "npc": [
          {
           "slot": "manager",
@@ -256,21 +315,20 @@
       ],
       "walk": [
        {
-        "text": "\"Then go and find them.\" Nobody gives you two years. A week later you sign his one, and he tears up the sheet about the Tuesdays.",
+        "text": "You get up, and the chair goes over. He gets back down, and he picks up the bit of paper. \"That's it, that,\" he says. \"That's your contract.\" He folds it, and he puts it back under. \"It's there if you want it.\"",
+        "effects": {
+         "boss": -3
+        },
         "npc": [
          {
           "slot": "manager",
-          "respect": -2
+          "respect": -4
          }
         ],
         "arc": {
          "set": {
-          "path": "play"
+          "path": "no"
          }
-        },
-        "contract": {
-         "years": 1,
-         "wagePct": -25
         }
        }
       ]
@@ -289,11 +347,11 @@
      }
     ]
    },
-   "hint": "The gaffer has an offer"
+   "hint": "The gaffer's under his desk"
   },
   {
    "id": "lct-2",
-   "title": "Tuesday at four",
+   "title": "They can hear it",
    "stage": "3d",
    "after": {
     "beat": "lct-1",
@@ -305,13 +363,13 @@
    "n": 2,
    "event": {
     "id": "arc-lct-2",
-    "title": "Tuesday at four",
+    "title": "They can hear it",
     "category": "career",
     "place": "compound:pitch-3",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -322,21 +380,103 @@
      ]
     },
     "setup": [
-     "Tuesday, ten to four. Pitch three. Fourteen sixteen-year-olds in bibs, and one of them is already doing keepy-ups to show off. {coach.short} hands you a whistle."
+     "Pitch three. There's fourteen of them, and they've all got nicer boots than you. {coach.short} blows his whistle. Nobody does anything. He blows it again."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Blow the whistle.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "coach",
+       "say": [
+        "\"They can hear it,\" he says. \"They can definitely hear it.\"",
+        "There's a lad stood in front of you with his foot on a ball. \"I've got you on the game,\" he says. \"You're dead slow.\""
+       ],
+       "replies": [
+        {
+         "id": "pick",
+         "label": "\"D'you still pick me, though?\"",
+         "tone": "humble",
+         "goto": "t2"
+        },
+        {
+         "id": "nick",
+         "label": "Nick the ball off him.",
+         "tone": "confident",
+         "end": "go"
+        },
+        {
+         "id": "scan",
+         "label": "\"Oh. I've got a scan.\"",
+         "tone": "lie",
+         "end": "skip"
+        }
+       ]
+      },
+      "t2": {
+       "who": "coach",
+       "say": [
+        "\"My brother makes me,\" says the lad. He's not being funny. \"What are you DOING here?\""
+       ],
+       "replies": [
+        {
+         "id": "hand",
+         "label": "\"Giving him a hand.\"",
+         "tone": "kind",
+         "goto": "t3"
+        },
+        {
+         "id": "nick",
+         "label": "Nick the ball off him.",
+         "tone": "confident",
+         "end": "go"
+        }
+       ]
+      },
+      "t3": {
+       "who": "coach",
+       "say": [
+        "\"I don't need a hand,\" says {coach.short}. He blows it again. There's two of them lying down now."
+       ],
+       "replies": [
+        {
+         "id": "blow",
+         "label": "\"Give us that whistle.\"",
+         "tone": "confident",
+         "end": "blow"
+        },
+        {
+         "id": "nick",
+         "label": "Nick the lad's ball.",
+         "tone": "brave",
+         "end": "go"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "text": "You take the session. You shout too much and laugh too much and the keepy-up lad does exactly what you say for an hour. You drive home and can't stop thinking about it.",
+        "text": "You nick it off him. He nicks it back. He's very quick. It goes on for an hour, that, and by the end there's fourteen of them at it. {coach.short}'s not blown his whistle once. \"See?\" he says. \"They were LISTENING.\"",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "coach",
-          "respect": 6,
-          "bond": 8
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
@@ -352,28 +492,42 @@
          }
         }
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Tell him you've got a scan.",
-      "tone": "lie",
-      "outcomes": [
+      ],
+      "blow": [
        {
-        "text": "You don't have a scan. You sit in your car in the car park and watch {coach.short} do it on his own.",
+        "text": "You blow it. Nobody does anything. \"SEE?\" says {coach.short}. He's delighted. So you go in goal, and then they all want a shot at you. On the Wednesday you've got the name of the ball on your leg, backwards.",
+        "effects": {
+         "energy": -7
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "took-the-tuesday-session",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "tues": 1
+         }
+        }
+       }
+      ],
+      "skip": [
+       {
+        "text": "You sit in the car with the seat right back. You haven't got a scan. You can hear him blowing it. He blows it for an hour.",
         "npc": [
          {
           "slot": "coach",
           "bond": -6
          }
-        ],
-        "arc": {
-         "set": {
-          "tues": 0
-         }
-        },
-        "promiseBroken": [
-         "p-tuesdays"
         ],
         "remember": [
          {
@@ -382,28 +536,25 @@
           "strength": 2
          }
         ],
-        "snub": "coach"
+        "arc": {
+         "set": {
+          "tues": 0
+         }
+        },
+        "snub": "coach",
+        "promiseBroken": [
+         "p-tuesdays"
+        ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "Tuesday with the young lads"
+   "hint": "It's Tuesday, four o'clock, pitch three"
   },
   {
    "id": "lct-3",
-   "title": "The last day",
+   "title": "Hold that, will you?",
    "stage": "screen",
    "gameScreen": "contract",
    "after": {
@@ -416,13 +567,13 @@
    "n": 3,
    "event": {
     "id": "arc-lct-3",
-    "title": "The last day",
+    "title": "Hold that, will you?",
     "category": "career",
     "place": "compound:office",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -431,26 +582,98 @@
      ]
     },
     "setup": [
-     "A season on, the last day of the deal.",
-     "{if arc.tues==1}The sixteen-year-olds are seventeen now. Three of them have asked if you're doing Tuesdays next season.{/if}"
+     "The gaffer's door's open. He's got a lad in the chair, and the lad's mum's on the radiator. {if arc.tues==1}You said three weeks. That was a year ago.{/if}",
+     "{if sameClub}The chair's going. \"Hold that, will you?\" the gaffer says to you.{/if}{if !sameClub}There's something creaking.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "next",
-      "label": "Say yes to next season.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:sofa",
+      "template": "phone-call",
+      "setupSwap": "It's your old gaffer, on the phone. He doesn't say hello."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "sameClub",
+      "then": "h1",
+      "else": "r1"
+     },
+     "nodes": {
+      "h1": {
+       "who": "manager",
+       "say": [
+        "{if arc.tues==1}It's the lad who's got you on the game. \"That's him,\" he says to his mum. \"He does our Tuesdays.\"{/if}{if !arc.tues==1}\"Does he work here?\" says the lad's mum.{/if}",
+        "You've got hold of it with both hands. \"Three years,\" says the gaffer. The lad turns round and looks at you. \"Is that good?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"Yeah, it's good. Sign it.\"",
+         "tone": "kind",
+         "end": "good"
+        },
+        {
+         "id": "under",
+         "label": "\"Ask him what's under the chair.\"",
+         "tone": "reckless",
+         "end": "under"
+        },
+        {
+         "id": "more",
+         "label": "\"Ask him for a bit more.\"",
+         "tone": "brave",
+         "end": "more"
+        }
+       ]
+      },
+      "r1": {
+       "who": "manager",
+       "say": [
+        "\"What did I put under that chair?\" he says. \"I've got a lad sat in it. He's going up and down.\""
+       ],
+       "replies": [
+        {
+         "id": "new",
+         "label": "\"Get a new chair.\"",
+         "tone": "cold",
+         "end": "newchair"
+        },
+        {
+         "id": "mine",
+         "label": "\"My contract.\"",
+         "tone": "honest",
+         "end": "mine"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "good": [
        {
         "if": "arc.tues==1",
-        "text": "You sign up for Tuesdays, and Thursdays too. {coach.short} buys you a whistle on a cord with your initials on it.",
+        "text": "He signs it. He's got his tongue out. \"You can let go now,\" the gaffer says to you.",
         "npc": [
          {
-          "slot": "coach",
-          "bond": 8
+          "slot": "manager",
+          "bond": 4,
+          "respect": 4
          },
          {
-          "slot": "manager",
-          "respect": 4
+          "slot": "coach",
+          "bond": 6
          }
         ],
         "remember": [
@@ -463,32 +686,112 @@
         "arc": {
          "end": "the-tuesdays"
         },
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-quiet-moment"
        },
        {
-        "text": "You sign another year, as a player. Your knees have a word about it.",
+        "if": "arc.path=='no'",
+        "text": "He signs it. He's got his tongue out. \"You can let go now,\" the gaffer says to you. You let go. It's still going.",
         "npc": [
          {
           "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "under-the-chair"
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "He signs it. He's got his tongue out. There's a spare copy. The gaffer folds it up, and he puts it under the leg, on top of yours. \"You can let go now,\" he says to you.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
           "respect": 2
          }
         ],
         "arc": {
          "end": "one-more"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-quiet-moment"
        }
-      ]
-     },
-     {
-      "id": "think",
-      "label": "\"Let me think about it.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "more": [
        {
         "if": "arc.tues==1",
-        "text": "You think about it for a week, in the car park on a Tuesday, watching pitch three.",
+        "text": "\"How much more?\" says the lad. \"Whose side are you on?\" the gaffer says to you. He rubs it out, and he does another one. \"That's a different number,\" says the lad's mum.",
+        "effects": {
+         "boss": -3
+        },
         "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "respect": 4
+         },
+         {
+          "slot": "coach",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "kept-coming-on-tuesdays",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-tuesdays"
+        }
+       },
+       {
+        "if": "arc.path=='no'",
+        "text": "\"How much more?\" says the lad. \"Don't ask him,\" says the gaffer. \"He's never signed his.\" He rubs it out, though, and he does another one.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "under-the-chair"
+        }
+       },
+       {
+        "text": "\"How much more?\" says the lad. \"Whose side are you on?\" the gaffer says to you. He does him another one. The first one goes under the chair, on top of yours.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "one-more"
+        }
+       }
+      ],
+      "under": [
+       {
+        "if": "arc.tues==1",
+        "text": "\"What IS under the chair?\" says the lad's mum. So the gaffer's got to get it out. \"It's HIM,\" says the lad. \"ONE year?\" says his mum. It goes back under.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
+         },
          {
           "slot": "coach",
           "bond": 4
@@ -496,38 +799,87 @@
         ],
         "arc": {
          "end": "the-tuesdays"
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
-        "text": "You think about it for a fortnight and sign.",
+        "if": "arc.path=='no'",
+        "text": "\"What IS under the chair?\" says the lad's mum. So the gaffer's got to get it out. \"He's not signed it,\" she says. \"No,\" says the gaffer. \"He's having a think.\" He puts it back under.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "manager",
-          "respect": 2
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "under-the-chair"
+        }
+       },
+       {
+        "text": "\"What IS under the chair?\" says the lad's mum. So the gaffer's got to get it out. \"ONE year?\" she says. \"Is that all he got?\" It goes back under, and the lad's goes in on top.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
          }
         ],
         "arc": {
          "end": "one-more"
+        }
+       }
+      ],
+      "mine": [
+       {
+        "if": "arc.path=='no'",
+        "text": "\"That's right,\" he says. \"You never signed it.\" You can hear him getting down on the floor. \"It's still here,\" he says.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "under-the-chair"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "\"That's right,\" he says. You can hear him getting down on the floor. \"It's still here,\" he says. He's not said anything for a bit. \"How's the traffic, down there?\"",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "under-the-chair"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "newchair": [
+       {
+        "text": "\"There's nothing wrong with it,\" he says. You can hear it creaking, the whole time he's not saying anything.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "under-the-chair"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the last day of the deal"
+   "hint": "It's the gaffer. It's about that chair"
   }
  ]
 }

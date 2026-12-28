@@ -121,7 +121,7 @@ export function clauseSummary(contract: Contract): ClauseSummary[] {
     out.push({ label: "Loyalty bonus", detail: `${MONEY_SIGN}${contract.loyaltyBonus} at the end of every season you stay`, amount: `${MONEY_SIGN}${formatMoneyPrecise(contract.loyaltyBonus)} a season` });
   }
   if (contract.releaseClause) {
-    out.push({ label: "Release clause", detail: `${MONEY_SIGN}${contract.releaseClause} — at that price the club cannot refuse`, amount: `${MONEY_SIGN}${formatMoneyPrecise(contract.releaseClause)}` });
+    out.push({ label: "Release clause", detail: `${MONEY_SIGN}${contract.releaseClause}. At that price the club can't say no`, amount: `${MONEY_SIGN}${formatMoneyPrecise(contract.releaseClause)}` });
   }
   return out;
 }

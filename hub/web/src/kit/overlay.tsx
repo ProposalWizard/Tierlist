@@ -3,6 +3,7 @@ import { Check, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { Link } from "wouter";
 import { Button, cx, IconButton } from "./controls";
+import { moveToasts } from "./toast";
 import css from "./kit.module.css";
 
 export interface DialogProps {
@@ -16,7 +17,7 @@ export interface DialogProps {
 }
 export function Dialog({ title, onClose, children, foot, wide, onSubmit, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null), id = useId(), down = useRef(false), Tag = onSubmit ? "form" : "div";
-  useEffect(() => { const d = ref.current!, was = document.activeElement as HTMLElement | null; if (!d.open) d.showModal(); (d.querySelector<HTMLElement>("[data-first]") ?? d).focus({ preventScroll: true }); return () => { d.close(); was?.focus?.({ preventScroll: true }); }; }, []);
+  useEffect(() => { const d = ref.current!, was = document.activeElement as HTMLElement | null; if (!d.open) d.showModal(); (d.querySelector<HTMLElement>("[data-first]") ?? d).focus({ preventScroll: true }); moveToasts(); return () => { d.close(); was?.focus?.({ preventScroll: true }); moveToasts(); }; }, []);
   return (
     <dialog ref={ref} tabIndex={-1} className={cx(css.dialog, wide && css.wide, className)} aria-labelledby={id} onCancel={(e) => { if (e.target !== ref.current) return; e.preventDefault(); onClose(); }} onMouseDown={(e) => { down.current = e.target === ref.current; }} onClick={(e) => { if (e.target === ref.current && down.current) onClose(); }}>
       <div className={css.dhead}><h2 id={id}>{title}</h2><IconButton icon={X} label="Close" onClick={onClose} /></div>

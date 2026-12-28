@@ -25,10 +25,10 @@ function material(T: Three, what: HandProp): THREE.Material {
     : new T.MeshStandardMaterial({ color: "#0d0f13", roughness: 0.25, metalness: 0.4 }));
 }
 
-/** The prop in the grip's frame (metres; the sizes are the old ones: a phone 7.5 × 15 cm, 1 cm thick). */
+/** The prop in the grip's frame (metres; the sizes are the old ones: a phone 7.5 × 15 cm, 1 cm thick, 1 cm further up the fingers since 25 Dec 2026: its bottom corner sat 4 mm in the heel of the hand). */
 function propMesh(T: Three, what: HandProp): THREE.Mesh {
   let g: THREE.BufferGeometry;
-  if (what === "phone") { g = new T.BoxGeometry(0.075, 0.15, 0.01); g.translate(0, 0.01, 0.006); }
+  if (what === "phone") { g = new T.BoxGeometry(0.075, 0.15, 0.01); g.translate(0, 0.021, 0.006); }
   else if (what === "remote") { g = new T.BoxGeometry(0.045, 0.17, 0.02); g.translate(0, 0.01, 0.011); }
   else {
     // a can or a cup: upright across the fingers (its axis along x, the thumb's side), its side in the palm

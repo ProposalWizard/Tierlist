@@ -1,8 +1,8 @@
 {
  "id": "arc-the-first-wage",
- "title": "The first wage",
+ "title": "The part",
  "owner": "mum",
- "summary": "Your first proper wage has gone in. Your mum has an idea what you should do with it, and so do you. A season on, you see where it went.",
+ "summary": "Your first proper wage has gone in, and your mum's ringing from the hall. She's not asking how much. She'd just rather you didn't tell your dad. There's something banging behind her. She says it's nothing, and he's got a part coming.",
  "size": "small",
  "about": {
   "who": [
@@ -32,22 +32,27 @@
   {
    "slot": "mum",
    "pick": "mum"
+  },
+  {
+   "slot": "dad",
+   "pick": "dad"
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "fix": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-boiler",
    "title": "The boiler",
-   "text": "With your first wage you paid for your mum's new boiler. She thinks of you every time it clicks on."
+   "text": "Your dad's still got the part, in its box. He gets it out to show people."
   },
   {
    "id": "the-watch",
    "title": "The watch",
-   "text": "With your first wage you bought a watch. You still have it. It's in a drawer."
+   "text": "You've still got it. Your mum still asks you what time it is. There's a clock right behind her."
   }
  ],
  "promises": {},
@@ -76,7 +81,7 @@
      ]
     },
     "setup": [
-     "Your first proper wage is in your account. You've looked at it eleven times. Your mum is on the phone and the boiler at her house is making the noise again."
+     "Your first proper wage has gone in. You've looked at it about twenty times."
     ],
     "talk": {
      "start": "w1",
@@ -84,13 +89,13 @@
       "w1": {
        "who": "mum",
        "say": [
-        "\"Don't spend it all at once. Put some away. And don't buy a stupid watch, your cousin bought a stupid watch.\""
+        "\"Has it gone in?\" She's whispering. \"I'm in the hall. I'm not asking how much.\" You tell her anyway. It goes quiet. \"Right,\" she says. \"Don't tell your dad.\""
        ],
        "replies": [
         {
          "id": "boiler",
-         "label": "\"I'm getting your boiler fixed.\"",
-         "tone": "kind",
+         "label": "\"What's that banging?\"",
+         "tone": "calm",
          "goto": "w2"
         },
         {
@@ -101,33 +106,33 @@
         },
         {
          "id": "watch",
-         "label": "\"I've already bought a watch.\"",
+         "label": "\"I've bought a watch.\"",
          "tone": "honest",
          "end": "watch"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Have another look at it.",
          "silent": true,
-         "end": "save"
+         "goto": "w2"
         }
        ]
       },
       "w2": {
        "who": "mum",
        "say": [
-        "\"You are not. Don't you dare. It's fine. It only does that in the morning.\""
+        "\"What banging?\" It bangs. \"Oh, that. That's only the boiler. It only does it when it's on.\" It bangs again. \"Your dad's got a part coming.\""
        ],
        "replies": [
         {
          "id": "do",
-         "label": "\"It's booked. Thursday.\"",
+         "label": "\"I'll get you a new one.\"",
          "tone": "kind",
          "end": "boiler"
         },
         {
          "id": "ok",
-         "label": "\"Okay. If you're sure.\"",
+         "label": "\"As long as you're warm.\"",
          "tone": "calm",
          "end": "save"
         }
@@ -137,7 +142,7 @@
      "ends": {
       "boiler": [
        {
-        "text": "Thursday. The boiler man says it's a wonder it hadn't blown up. Your mum doesn't speak for a full minute and then tells everyone at her work.",
+        "text": "She says no four times. The man comes on the Thursday. He turns it off at the wall, and he asks your mum to go and stand in the garden. She rings you from the garden. \"He won't say why,\" she says.",
         "effects": {
          "moneyWeeks": -2
         },
@@ -156,14 +161,15 @@
         ],
         "arc": {
          "set": {
-          "path": "boiler"
+          "path": "boiler",
+          "fix": "new"
          }
         }
        }
       ],
       "save": [
        {
-        "text": "You put half away. The other half goes on trainers and a meal for your mates, and it's a good meal.",
+        "text": "\"I've got my big cardigan on,\" she says. You put half of it away. The other half goes on trainers, and on a curry for seven people. Two of them you don't know.",
         "npc": [
          {
           "slot": "mum",
@@ -179,7 +185,7 @@
       ],
       "watch": [
        {
-        "text": "\"Oh, love.\" It's a very nice watch. You show her on video and she says it's very nice.",
+        "text": "\"Oh, love,\" she says. \"Has it got the date on?\" It's got the date on. \"Well, that's handy.\"",
         "effects": {
          "moneyWeeks": -1
         },
@@ -207,70 +213,250 @@
      }
     ]
    },
-   "hint": "Your first proper wage has gone in",
-   "cutscene": "cs-drive-call"
+   "hint": "Your first proper wage has gone in"
   },
   {
    "id": "fwg-2",
-   "title": "A season on",
+   "title": "Round at theirs",
    "stage": "3d",
    "after": {
     "beat": "fwg-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fwg-2",
-    "title": "A season on",
+    "title": "Round at theirs",
     "category": "family",
     "place": "home:mums-kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "mum",
+    "speaker": "dad",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "A season on, a cold week. You're at your mum's for tea.",
-     "{if arc.path=='boiler'}The boiler clicks on while you're eating and she looks at it, then at you.{/if}",
-     "{if !arc.path=='boiler'}The boiler makes the noise. She bangs it with a shoe and it stops.{/if}"
+     "{if arc.path=='boiler'}You're round at your mum and dad's for your tea. It's like a greenhouse in there. All the windows are open. Your dad's in his shorts, and he's got a little box in his hand.{/if}",
+     "{if !arc.path=='boiler'}You're round at your mum and dad's for your tea. Your mum's doing the potatoes with her coat on. It bangs, and your dad hits it with a shoe. They keep a shoe there for it.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "ok",
-      "label": "Ask if the house is warm enough.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='boiler'",
+      "then": "d1",
+      "else": "c1"
+     },
+     "nodes": {
+      "d1": {
+       "who": "dad",
+       "say": [
+        "\"I'd got the part, you know.\" He turns the box round so you can see it. \"Eleven quid. It came the day after.\" He puts it down by the kettle. He picks it up again."
+       ],
+       "replies": [
+        {
+         "id": "kind",
+         "label": "\"You'd have had it done, Dad.\"",
+         "tone": "kind",
+         "end": "kind"
+        },
+        {
+         "id": "garden",
+         "label": "\"He made Mum stand in the garden.\"",
+         "tone": "honest",
+         "end": "garden"
+        },
+        {
+         "id": "down",
+         "label": "\"Can we turn it down a bit?\"",
+         "tone": "calm",
+         "goto": "d2"
+        }
+       ]
+      },
+      "d2": {
+       "who": "dad",
+       "say": [
+        "\"You can't. It wants the wi-fi.\" He's got the book out. He's got his glasses on his head and he's looking for his glasses. \"What does a boiler want with the wi-fi?\""
+       ],
+       "replies": [
+        {
+         "id": "me",
+         "label": "\"Give it here.\"",
+         "tone": "confident",
+         "end": "me"
+        },
+        {
+         "id": "you",
+         "label": "\"Can't you have a look at it?\"",
+         "tone": "kind",
+         "end": "hands"
+        }
+       ]
+      },
+      "c1": {
+       "who": "dad",
+       "say": [
+        "\"I've got a part coming.\" He's on his knees with his head in the cupboard. He puts his hand out behind him. \"Hold that torch.{if arc.path=='watch'} Is that the watch? How much was that?{/if}\""
+       ],
+       "replies": [
+        {
+         "id": "torch",
+         "label": "Hold the torch.",
+         "tone": "kind",
+         "goto": "c2"
+        },
+        {
+         "id": "buy",
+         "label": "\"Let me get you a new one, Dad.\"",
+         "tone": "confident",
+         "end": "bought",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "time",
+         "label": "\"It's ten past six.\"",
+         "tone": "calm",
+         "end": "time",
+         "requires": [
+          "arc.path=='watch'"
+         ]
+        },
+        {
+         "id": "tea",
+         "label": "\"Is it nearly tea?\"",
+         "tone": "cold",
+         "end": "tea",
+         "requires": [
+          "arc.path=='save'"
+         ]
+        }
+       ]
+      },
+      "c2": {
+       "who": "dad",
+       "say": [
+        "\"No. There. Where I'm looking.\" You move it. \"No. Back where it was.\" It goes on for an hour. He does something with a spanner. \"There,\" he says. \"That's got it.\" It bangs."
+       ],
+       "replies": [
+        {
+         "id": "better",
+         "label": "\"It's a better bang, that.\"",
+         "tone": "kind",
+         "end": "torch"
+        },
+        {
+         "id": "buy2",
+         "label": "\"Dad. I can buy you one.\"",
+         "tone": "honest",
+         "end": "bought",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        }
+       ]
+      }
+     },
+     "ends": {
+      "kind": [
        {
-        "if": "arc.path=='boiler'",
-        "text": "\"Warm as toast. You did that.\" She puts an extra potato on your plate.",
+        "text": "\"It was the right part and all,\" he says. He puts it in the drawer with the batteries. Then he goes back and has another look at it.",
         "npc": [
          {
-          "slot": "mum",
-          "bond": 4
+          "slot": "dad",
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
          "end": "the-boiler"
-        },
-        "cutscene": "cs-sofa-text"
-       },
+        }
+       }
+      ],
+      "garden": [
        {
-        "text": "\"It's fine. It's always been fine.\" You book the boiler man on the way home. She tells you off for a week.",
-        "effects": {
-         "moneyWeeks": -1
-        },
+        "text": "\"What garden?\" says your dad. Your mum's very busy with the gravy. He looks at the box. \"It was the right part,\" he says.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -3,
+          "respect": 2
+         },
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-boiler"
+        }
+       }
+      ],
+      "me": [
+       {
+        "text": "It takes you about a minute. He stands behind you and watches how you did it. \"I'd got as far as that,\" he says.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         },
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-boiler"
+        }
+       }
+      ],
+      "hands": [
+       {
+        "text": "He's got the front off it before you've had your pudding. By nine o'clock it's stone cold in there, and your mum's put her coat back on. He's whistling.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 10
+         },
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "fix": "hands"
+         },
+         "end": "the-boiler"
+        }
+       }
+      ],
+      "bought": [
+       {
+        "text": "He turns the torch off. \"If that's what you want to spend it on,\" he says. The man comes on the Thursday. Your dad shows him where the cupboard is. He shows him the shoe.",
         "npc": [
          {
           "slot": "mum",
           "bond": 8
+         },
+         {
+          "slot": "dad",
+          "bond": -4
          }
         ],
         "remember": [
@@ -281,63 +467,88 @@
          }
         ],
         "arc": {
+         "set": {
+          "fix": "new"
+         },
          "end": "the-boiler"
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
-      ]
-     },
-     {
-      "id": "watch",
-      "label": "Look at your watch.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "torch": [
        {
         "if": "arc.path=='watch'",
-        "text": "It's ten past seven. You've had the watch a year and it's still the best thing you own.",
+        "text": "You're there till nine. Your tea's gone cold, and you've got something on your watch that won't come off. It doesn't bang for two whole days. Then it bangs in a different place.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "bought-the-watch-with-the-first-wage",
-          "strength": 2
+          "slot": "dad",
+          "bond": 8
          }
         ],
         "arc": {
          "end": "the-watch"
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
-        "text": "You check the time on your phone. The watch is in a drawer at home.",
+        "text": "You're there till nine. Your tea's gone cold and your arm's gone dead. It doesn't bang for two whole days. Then it bangs in a different place. \"That's a good sign,\" he says.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "fix": "torch"
+         },
+         "end": "the-boiler"
+        }
+       }
+      ],
+      "time": [
+       {
+        "text": "Nobody asked. \"It's got the date on,\" says your mum. Your dad gets up, and he does the boiler with the shoe. He does it a bit harder than he needs to.",
         "npc": [
          {
           "slot": "mum",
+          "bond": 2
+         },
+         {
+          "slot": "dad",
           "bond": -2
          }
         ],
         "arc": {
          "end": "the-watch"
-        },
-        "cutscene": "cs-hand-over"
+        }
+       }
+      ],
+      "tea": [
+       {
+        "text": "It's sausages. You have them with your coats on, the three of you. He's brought the shoe to the table.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "fix": "old"
+         },
+         "end": "the-boiler"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
+    }
    },
-   "hint": "A season on, your mum's house"
+   "hint": "Tea at your mum and dad's"
   }
  ]
 }

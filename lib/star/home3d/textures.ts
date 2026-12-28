@@ -212,6 +212,13 @@ export function viewCanvas(view: WindowView, o: { open?: boolean } = {}): HTMLCa
   } else {
     g.fillStyle = "#b9a98a"; g.fillRect(0, 470, 1024, 42); // the patio
   }
+  if (o.open) {
+    // out of doors the real sky is above it: the painted one fades away, so there is no edge where the picture stops
+    const f = g.createLinearGradient(0, 10, 0, 225);
+    f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(1, "#000");
+    g.globalCompositeOperation = "destination-in"; g.fillStyle = f; g.fillRect(0, 0, 1024, 512);
+    g.globalCompositeOperation = "source-over";
+  }
   return c;
 }
 
@@ -296,6 +303,36 @@ export function platesCanvas(plates: { name: string; count: number; won: boolean
     }
   });
   return { canvas: c, rows };
+}
+
+/** The front of the Hall of Fame plaque (roomBuild.ts plaqueOn): walnut, a gold wreath and star, a gold plate. */
+export function plaqueCanvas(): HTMLCanvasElement {
+  const W = 512, H = 640;
+  const [c, g] = canvas(W, H);
+  const wood = g.createLinearGradient(0, 0, W, H);
+  wood.addColorStop(0, "#6b4026"); wood.addColorStop(0.5, "#4b2a17"); wood.addColorStop(1, "#331a0d");
+  g.fillStyle = wood; g.fillRect(0, 0, W, H);
+  g.globalAlpha = 0.16;
+  for (let i = 0; i < 46; i++) { g.strokeStyle = i % 2 ? "#1f0f07" : "#96613c"; g.lineWidth = 1 + (i % 3); g.beginPath(); const x = i * 12 - 20; g.moveTo(x, 0); g.bezierCurveTo(x + 14, H * 0.3, x - 12, H * 0.65, x + 8, H); g.stroke(); }
+  g.globalAlpha = 1;
+  const gold = (y0: number, y1: number) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, "#fff0b8"); q.addColorStop(0.45, "#e2b44a"); q.addColorStop(1, "#9a6a18"); return q; };
+  // the wreath: eleven leaves up each side, open at the top
+  const cx = W / 2, cy = 178, R = 112;
+  g.fillStyle = gold(cy - R, cy + R);
+  for (const s of [-1, 1]) for (let i = 0; i < 11; i++) {
+    const a = Math.PI / 2 + s * (0.16 + i * 0.235);
+    g.save(); g.translate(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.rotate(a + s * 1.05);
+    g.beginPath(); g.ellipse(0, 0, 10, 25, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 29 : 68; g.lineTo(cx + Math.cos(a) * q, cy + 4 + Math.sin(a) * q); }
+  g.closePath(); g.fill();
+  // the plate
+  g.fillStyle = gold(330, 440); g.fillRect(58, 330, W - 116, 112);
+  g.strokeStyle = "#7a5212"; g.lineWidth = 3; g.strokeRect(66, 338, W - 132, 96);
+  g.fillStyle = "#2a1906"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `900 50px ${FONT}`; g.fillText("HALL OF FAME", cx, 389, W - 150);
+  return c;
 }
 
 /** A sign over the door out to the garden. */

@@ -1,8 +1,8 @@
 {
  "id": "arc-after-the-casino",
- "title": "Outside the casino",
+ "title": "We've only done the edges",
  "owner": "mate",
- "summary": "Outside the casino at two in the morning a team-mate asks you for money. He's lost his wages for the month and his rent's due. A season on, you find out where it went.",
+ "summary": "Two in the morning, outside the casino, and one of the lads is sat on the kerb. If anybody asks, he's at yours. He's been at yours since eight, doing a jigsaw. It was all he could think of.",
  "size": "small",
  "about": {
   "who": [
@@ -37,27 +37,27 @@
  "ends": [
   {
    "id": "paid-back",
-   "title": "Paid back",
-   "text": "You lent a team-mate his rent outside a casino. He paid you back in tens, every Friday."
+   "title": "Just the sky",
+   "text": "There's a harbour on your kitchen table now. She might come round. He rings you about two in the morning, to ask which bit you're up to."
   },
   {
    "id": "the-meeting",
-   "title": "The meeting",
-   "text": "You told a team-mate you wouldn't lend him money. A season on, he told you where he goes on Tuesdays now."
+   "title": "If anybody asks",
+   "text": "He goes to a thing at the church hall now, Tuesdays and Thursdays. If any of the lads ask, he's doing a jigsaw."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "cas-1",
-   "title": "Two in the morning",
+   "title": "A jigsaw",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cas-1",
-    "title": "Two in the morning",
+    "title": "A jigsaw",
     "category": "squad",
-    "place": "town:casino",
+    "place": "town:high-street",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -69,7 +69,7 @@
      ]
     },
     "setup": [
-     "Two in the morning outside the casino. {mate.short} is sitting on the kerb with his tie in his pocket. He's lost the month's wages and his rent is due on Monday."
+     "Two in the morning. You've just come out of the casino, and {mate.short}'s sat on the kerb outside. His phone keeps lighting up. He's got it face down on his knee."
     ],
     "talk": {
      "start": "c1",
@@ -77,63 +77,118 @@
       "c1": {
        "who": "mate",
        "say": [
-        "\"Two weeks of yours. That's all. I'll pay it back. Don't tell anyone. Please.\""
+        "\"Look, if anybody asks, I'm at yours,\" he says. \"I've been at yours since eight.\" It lights up again. \"We're doing a jigsaw.\""
        ],
        "replies": [
         {
-         "id": "lend",
-         "label": "\"Okay. Just this once.\"",
-         "tone": "kind",
-         "end": "lend"
+         "id": "jig",
+         "label": "\"A JIGSAW?\"",
+         "tone": "confident",
+         "goto": "c2"
         },
         {
-         "id": "why",
-         "label": "\"How much have you lost, really?\"",
+         "id": "lost",
+         "label": "\"How much have you lost?\"",
          "tone": "honest",
-         "goto": "c2"
+         "goto": "c3"
         },
         {
-         "id": "no",
-         "label": "\"No. Get a taxi home.\"",
-         "tone": "cold",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "c2"
+         "id": "home",
+         "label": "\"Come on. Let's get you home.\"",
+         "tone": "kind",
+         "goto": "c4"
         }
        ]
       },
       "c2": {
        "who": "mate",
        "say": [
-        "He looks at the road for a long time. \"This month? All of it. Last month, all of it.\""
+        "\"It was all I could think of,\" he says. \"And then she said, what of? So I said a harbour. I said it was five thousand pieces.\" He's looking at his shoes. \"You couldn't lend us two weeks, could you, mate? Wages.\""
        ],
        "replies": [
         {
          "id": "lend",
-         "label": "\"I'll do the rent. Not the rest.\"",
+         "label": "\"Two weeks. That's it, though.\"",
          "tone": "kind",
-         "end": "lend"
+         "end": "lent",
+         "cost": {
+          "moneyWeeks": 2
+         }
         },
         {
-         "id": "help",
-         "label": "\"I'm not lending. I'll help you, though.\"",
+         "id": "tell",
+         "label": "\"Ring her. I'll sit here with you.\"",
          "tone": "brave",
+         "end": "told"
+        },
+        {
+         "id": "no",
+         "label": "\"No. And I'm not doing a jigsaw.\"",
+         "tone": "cold",
          "end": "no"
+        }
+       ]
+      },
+      "c3": {
+       "who": "mate",
+       "say": [
+        "\"Oh, nothing,\" he says. \"A bit.\" The phone lights up. \"All right, it's the rent. It's only the rent.\" He's got one hand down the lining of his jacket, all the way round to the back."
+       ],
+       "replies": [
+        {
+         "id": "lend3",
+         "label": "\"I'll do the rent. That's it, though.\"",
+         "tone": "kind",
+         "end": "lent",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "tell3",
+         "label": "\"Ring her. I'll sit here with you.\"",
+         "tone": "brave",
+         "end": "told"
+        },
+        {
+         "id": "no3",
+         "label": "\"I can't, mate. Sorry.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "c4": {
+       "who": "mate",
+       "say": [
+        "\"Mate, I can't go home YET,\" he says. \"We've only done the edges.\""
+       ],
+       "replies": [
+        {
+         "id": "edges",
+         "label": "\"The edges of WHAT?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "lost4",
+         "label": "\"How much have you lost?\"",
+         "tone": "honest",
+         "goto": "c3"
+        },
+        {
+         "id": "tell4",
+         "label": "\"Ring her. I'll sit here with you.\"",
+         "tone": "brave",
+         "end": "told"
         }
        ]
       }
      },
      "ends": {
-      "lend": [
+      "lent": [
        {
-        "text": "You transfer it standing on the kerb. He hugs you too hard and gets in a taxi.",
-        "effects": {
-         "moneyWeeks": -2
-        },
+        "text": "You send it him there and then, on the kerb. He looks at it. \"You're a lifesaver,\" he says. He gets up. He says he's going home. He goes round the corner. It's not the corner for his house.",
         "npc": [
          {
           "slot": "mate",
@@ -154,14 +209,40 @@
         }
        }
       ],
-      "no": [
+      "told": [
        {
-        "text": "You put him in a taxi and pay for it. He doesn't speak to you for a week.",
+        "text": "He rings her. You sit there with your feet in the road. He doesn't say much. \"No,\" he says. \"No, there isn't one.\" Then he says it again. You're there till the street sweeper comes.",
+        "effects": {
+         "energy": -10
+        },
         "npc": [
          {
           "slot": "mate",
-          "respect": 4,
-          "bond": -4
+          "bond": -4,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "sat-on-the-kerb-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "told"
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"No, course,\" he says. \"No, you're all right.\" It lights up again, and he answers it. \"We've lost a bit,\" he says. \"We're all looking for it.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -5
          }
         ],
         "remember": [
@@ -190,23 +271,23 @@
      }
     ]
    },
-   "hint": "A team-mate is waiting outside the casino"
+   "hint": "One of the lads is sat on the kerb"
   },
   {
    "id": "cas-2",
-   "title": "Fridays",
+   "title": "How's the harbour?",
    "stage": "3d",
    "after": {
     "beat": "cas-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     7
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-cas-2",
-    "title": "Fridays",
+    "title": "How's the harbour?",
     "category": "squad",
     "place": "compound:car-park",
     "size": "small",
@@ -220,38 +301,247 @@
      ]
     },
     "setup": [
-     "A season on.",
-     "{if arc.path=='lent'}There's an envelope on your peg every Friday with a ten-pound note in it. This is the last one. It says \"square\" on the front.{/if}",
-     "{if arc.path=='no'}{mate.short} catches you in the car park. He's been going to a meeting in a church hall on Tuesdays, every week since that night.{/if}"
+     "The training ground car park. {mate.short}'s getting out of his car on the wrong side. There's a woman driving it.{if !sameClub} You've got a new club. She's still found it.{/if}",
+     "{if arc.path=='lent'}He gives you an envelope, down by his side. \"That's all of it, and a bit on top,\" he says. \"I've been doing overtime.\"{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "talk",
-      "label": "Ask how he is.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mate",
+      "pick": "squad",
+      "order": "random"
+     }
+    ],
+    "talk": {
+     "start": "q1",
+     "nodes": {
+      "q1": {
+       "who": "mate",
+       "say": [
+        "The window comes down. \"So YOU'RE the jigsaw,\" she says. \"How's the harbour?\" {mate.short}'s stood behind her. He's shaking his head at you. Then he's nodding."
+       ],
+       "replies": [
+        {
+         "id": "sky",
+         "label": "\"Nearly there. It's just the sky.\"",
+         "tone": "lie",
+         "end": "lie"
+        },
+        {
+         "id": "what",
+         "label": "\"What harbour?\"",
+         "tone": "honest",
+         "end": "truth"
+        },
+        {
+         "id": "ask",
+         "label": "\"You'd better ask him.\"",
+         "tone": "calm",
+         "goto": "q2"
+        }
+       ]
+      },
+      "q2": {
+       "who": "mate",
+       "say": [
+        "\"Oh, I've asked him,\" she says. \"He says it's Tuesdays, Thursdays and all day Sunday.\" She's turned the engine off. \"I'm asking you.\""
+       ],
+       "replies": [
+        {
+         "id": "sky2",
+         "label": "\"It's a very big harbour.\"",
+         "tone": "lie",
+         "end": "lie"
+        },
+        {
+         "id": "there",
+         "label": "\"There isn't a jigsaw.\"",
+         "tone": "honest",
+         "end": "truth"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lie": [
        {
         "if": "arc.path=='lent'",
-        "text": "\"Skint. Fine. Not been in since.\" He buys you a coffee with the eleventh ten.",
+        "text": "\"He says it's the sky that's hard,\" she says. She drives off. \"She wants to come and see it,\" says {mate.short}. You're in the toy shop by four o'clock. They've got a harbour. It's only two thousand.",
+        "effects": {
+         "moneyWeeks": 2,
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
-          "respect": 4,
-          "bond": 6
+          "bond": 6,
+          "respect": -2
          }
         ],
         "arc": {
          "end": "paid-back"
-        },
-        "cutscene": "cs-car-park"
+        }
        },
        {
-        "text": "\"Eleven months.\" He shows you the key ring they gave him. \"You were the only one who said no.\"",
+        "text": "\"He says it's the sky that's hard,\" she says. She drives off. \"She wants to come and see it,\" says {mate.short}. You're in the toy shop by four o'clock. They've got a harbour. It's only two thousand.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
+          "bond": 6,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "paid-back"
+        }
+       }
+      ],
+      "truth": [
+       {
+        "if": "arc.path=='lent'",
+        "text": "She doesn't shout. She puts her hand out of the window, and he looks at it, and then he puts his phone in it. She drives off with it. \"Cheers,\" he says, to you. He doesn't say anything else till the week after.",
+        "effects": {
+         "moneyWeeks": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
           "respect": 6,
-          "bond": 10
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "the-meeting"
+        }
+       },
+       {
+        "text": "She doesn't shout. She puts her hand out of the window, and he looks at it, and then he puts his phone in it. She drives off with it. \"Cheers,\" he says, to you. He doesn't say anything else till the week after.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "respect": 6,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "the-meeting"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "There's somebody in his car",
+   "requires": [
+    "!arc.path=='told'"
+   ]
+  },
+  {
+   "id": "cas-2b-sky",
+   "title": "A big flat box",
+   "stage": "3d",
+   "after": {
+    "beat": "cas-1",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "event": {
+    "id": "cas-2b-sky",
+    "title": "A big flat box",
+    "category": "squad",
+    "place": "home:door",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The doorbell goes. It's {mate.short}. He's got a big flat box under his arm, with a harbour on it."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "order": "random"
+     }
+    ],
+    "talk": {
+     "start": "h1",
+     "nodes": {
+      "h1": {
+       "who": "mate",
+       "say": [
+        "\"It's five thousand pieces,\" he says. \"Well, I SAID we were doing one, so.\" He's not looking at you. \"I've got a thing on Tuesdays and Thursdays now. At the church hall. It finishes at eight. It's the bit AFTER eight.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Come in. Mind the step.\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "what",
+         "label": "\"After eight till when?\"",
+         "tone": "honest",
+         "goto": "h2"
+        },
+        {
+         "id": "tues",
+         "label": "\"I can do Tuesdays.\"",
+         "tone": "calm",
+         "end": "tues"
+        }
+       ]
+      },
+      "h2": {
+       "who": "mate",
+       "say": [
+        "\"About two,\" he says. \"When it shuts.\" It's raining on the harbour. He puts his coat over it."
+       ],
+       "replies": [
+        {
+         "id": "in2",
+         "label": "\"Come on, then. Get in.\"",
+         "tone": "kind",
+         "end": "in"
+        },
+        {
+         "id": "tues2",
+         "label": "\"I can do Tuesdays.\"",
+         "tone": "calm",
+         "end": "tues"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "in": [
+       {
+        "text": "You do the edges. You're shattered, and he's still going. He's got all the blue bits in a pan. It's gone two when he gets his coat. \"Thursday?\" he says.",
+        "effects": {
+         "energy": -12
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 12,
+          "respect": 6
          }
         ],
         "remember": [
@@ -263,56 +553,41 @@
         ],
         "arc": {
          "end": "the-meeting"
-        },
-        "cutscene": "cs-car-park"
+        }
        }
-      ]
-     },
-     {
-      "id": "fine",
-      "label": "Nod and say it's fine.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "tues": [
        {
-        "if": "arc.path=='lent'",
-        "text": "You put the envelope in your bag. It's still in there.",
+        "text": "\"No, Tuesdays is good,\" he says. \"Tuesdays is great.\" You do half the edges. He asks if you've got a spare key. He asks what you do on a Thursday. He asks what time you go to bed.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": 6,
+          "respect": 3
          }
         ],
-        "arc": {
-         "end": "paid-back"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "He nods. He goes back in to train, early, the way he does now.",
-        "npc": [
+        "remember": [
          {
           "slot": "mate",
-          "bond": 2
+          "tag": "told-me-about-tuesdays",
+          "strength": 2
          }
         ],
         "arc": {
          "end": "the-meeting"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "order": "random"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the team-mate"
+   "hint": "There's somebody at the door",
+   "requires": [
+    "arc.path=='told'"
+   ]
   }
  ]
 }

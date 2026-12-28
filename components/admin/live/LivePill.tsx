@@ -7,6 +7,7 @@
  */
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { currentPage } from "@/lib/adminRegistry";
 import { livePath } from "@/lib/liveShare";
 import type { TalkStatus } from "@/lib/liveTalkBrowser";
 import { useRecorder } from "@/components/admin/recorder/RecorderProvider";
@@ -18,8 +19,14 @@ export const TALK_WORDS: Record<TalkStatus["state"], string> = {
   off: "Sharing", ready: "Listening", hearing: "Go on…", thinking: "Looking…", speaking: "Talking",
 };
 
+/** What it can see, in words: the page's own name when it is one of ours. */
+export function seeing(path: string): string {
+  const name = currentPage(path)?.name ?? (typeof document !== "undefined" ? document.title.split(/\s[|·–-]\s/)[0].trim() : "");
+  return name ? `I can see: ${name}` : "I can see your screen";
+}
+
 export default function LivePill() {
-  const { status, stop } = useLiveShare(), rec = useRecorder(), path = usePathname() ?? "";
+  const { status, stop, hearMe } = useLiveShare(), rec = useRecorder(), path = usePathname() ?? "";
   const talk = status?.talk, news = talk?.by === "chat" ? status?.jobs.filter((j) => j.note === talk.reply).pop() : undefined;
   const [shown, setShown] = useState("");
   const words = talk?.error || talk?.reply || "";
@@ -45,8 +52,9 @@ export default function LivePill() {
           {!busy && <button type="button" onClick={() => setShown("")} aria-label="Close">✕</button>}
         </div>
       )}
+      {talk?.mute && <button type="button" className="lv-tap" onClick={hearMe}>Tap to hear me</button>}
       <div className="kb-recpill lv-pill">
-        <span className="kb-recpill-t"><i aria-hidden /> Live <b>{talk ? TALK_WORDS[talk.state] : ""}</b></span>
+        <span className="kb-recpill-t"><i aria-hidden /> <b className="lv-see">{status.blind ? "Can't see your screen" : !talk || talk.state === "ready" || talk.state === "off" ? seeing(path) : TALK_WORDS[talk.state]}</b></span>
         <button type="button" className="kb-recpill-stop" onClick={stop}>Stop</button>
       </div>
     </div>

@@ -22,6 +22,10 @@ const on = (s: string, v: boolean) => store.set(`star-gameplay-${s}`, v ? "new" 
 const E = await import("../../lib/star/canvasEngine");
 const { makeChance } = await import("../../lib/star/chanceMaker");
 const { mulberry32 } = await import("../../lib/star/season");
+// Part 5 needs a through ball with the space behind the line open, to see him run
+// on. The game's drawn through balls (card M20, Dec 2026) put a marker beside him,
+// so he shoots sooner; this part keeps the pictures it was measured on.
+(await import("../../lib/star/authoredScenarios")).NEW_DRAWINGS.M20 = false;
 const { CX, POST_L, POST_R, GOAL_H } = await import("../../lib/star/pitch");
 const { strikingPower } = await import("../../lib/star/strikePower");
 const F = await import("../../lib/star/shotFeel");

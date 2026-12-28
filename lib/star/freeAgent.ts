@@ -90,14 +90,14 @@ export interface LeisureResult {
  */
 export function spendOn(career: CareerState, what: LeisureAction): LeisureResult {
   if (!canAct(career)) {
-    return { career, note: "Nothing left in you this week." };
+    return { career, note: "You're done in. That's it for this week." };
   }
   const base = spendAction(career);
   switch (what) {
     case "games":
       return {
         career: { ...base, happiness: Math.min(100, base.happiness + 6) },
-        note: "A few hours lost to the console. You needed it.",
+        note: "Four hours on the console. You lost to a ten-year-old. Twice.",
       };
     case "social":
       return {
@@ -109,7 +109,7 @@ export function spendOn(career: CareerState, what: LeisureAction): LeisureResult
           // against a professional's wage.
           money: Math.max(0, base.money - 3),
         },
-        note: "Out with your mates. Cheaper than it used to be.",
+        note: "Out with your mates. You made one drink last four hours.",
       };
     case "gym": {
       // Training alone improves you, slowly, and only to a point — there is no
@@ -127,8 +127,8 @@ export function spendOn(career: CareerState, what: LeisureAction): LeisureResult
           happiness: Math.max(0, base.happiness - 2),
         },
         note: base.skills.technique >= GARDEN_GYM_CAP
-          ? "You are as sharp as a garden gym is going to get you."
-          : "Weights, then the wall. Nobody watching.",
+          ? "That's as sharp as a back garden's going to get you."
+          : "Weights, then the wall. Next door's cat watched all of it.",
       };
     }
   }

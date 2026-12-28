@@ -1,8 +1,8 @@
 {
  "id": "arc-the-food-bank",
- "title": "Tuesday mornings",
+ "title": "Pineapple",
  "owner": "mum",
- "summary": "Your mum volunteers at the food bank on Tuesday mornings and they're short. Stack tins, send a cheque, or say you're training. Somebody takes a photo. A boy you met there turns up at a game. A season on, the van.",
+ "summary": "Your mum does Tuesdays at the food bank, and they're two short. She's not asking. She's only saying. There's a whole table of tinned pineapple there, and nobody ever wants it.",
  "size": "medium",
  "about": {
   "who": [
@@ -39,32 +39,36 @@
  ],
  "vars": {
   "path": "none",
-  "photo": "none",
-  "boy": "none"
+  "photo": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "tuesday-mornings",
-   "title": "Tuesday mornings",
-   "text": "You stack tins at the food bank on Tuesday mornings when you can. Nobody takes photos any more. Your mum says you're slow."
+   "title": "Too many beans",
+   "text": "Your mum's got you down for Tuesdays, when you're not training. She says you're slow, and you give people too many beans."
   },
   {
    "id": "the-photo-op",
-   "title": "The photo",
-   "text": "You stacked tins once and the photo went round the world. The food bank got a lot of tins. You never went back."
+   "title": "Round the back",
+   "text": "They've moved it to another hall, with a door round the back, so nobody can see who's going in. It's up to forty again, your mum says. She didn't say which hall."
   },
   {
    "id": "the-cheque",
-   "title": "The cheque",
-   "text": "You sent the food bank a cheque every year. Your mum stacked the tins."
+   "title": "The shelf",
+   "text": "They got a shelf with it. It's in the hall, in its box. Your mum hangs her coat on it."
+  },
+  {
+   "id": "the-last-tin",
+   "title": "One tin",
+   "text": "There's one tin left. It's on a shelf in your mum's kitchen, with the label at the front. Nobody's allowed to open it."
   }
  ],
  "promises": {
   "p-tins": {
    "id": "p-tins",
    "to": "mum",
-   "text": "Stack tins at the food bank on Tuesday",
+   "text": "Do Tuesday at the food bank with your mum",
    "due": {
     "weeks": [
      3,
@@ -78,10 +82,10 @@
      "desk"
     ]
    },
-   "dueText": "Tuesday morning, at eight",
-   "remind": "\"Tuesday. Eight. Wear something you don't mind getting dusty.\"",
+   "dueText": "Tuesday, eight till twelve",
+   "remind": "\"Tuesday. Eight o'clock. Have something to eat first.\"",
    "kept": {
-    "text": "You told your mum you'd stack tins on Tuesday, and you did.",
+    "text": "You said Tuesday, and you did all of Tuesday. She told next door.",
     "npc": [
      {
       "slot": "mum",
@@ -91,13 +95,13 @@
     ]
    },
    "broken": {
-    "text": "You told your mum you'd be at the food bank on Tuesday.",
+    "text": "You said eight till twelve, on the Tuesday. She did the last of it on her own.",
     "npc": [
      {
       "slot": "mum",
-      "bond": -6,
-      "respect": -4,
-      "grudge": 4
+      "bond": -4,
+      "respect": -2,
+      "grudge": 2
      }
     ],
     "remember": [
@@ -113,12 +117,12 @@
  "beats": [
   {
    "id": "fbk-1-ask",
-   "title": "Tins",
+   "title": "Two short",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fbk-1-ask",
-    "title": "Tins",
+    "title": "Two short",
     "category": "family",
     "place": "home:sofa",
     "size": "medium",
@@ -138,19 +142,20 @@
       "m1": {
        "who": "mum",
        "say": [
-        "{mum.short}: \"We're short at the food bank Tuesday. Two of the regulars have got flu. It's stacking tins in the back, mostly. Nobody will make a fuss.\""
+        "\"Have you had your tea?\" says {mum.short}. \"Only, we're two short on Tuesday, at the food bank. Maureen's had her hip done, and the other one's moved. Anyway.\"",
+        "\"It's only tins,\" she says. \"It's eight till twelve. I'm not asking.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there Tuesday.\"",
+         "label": "\"I'll do it. Eight o'clock.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-tins"
         },
         {
          "id": "cheque",
-         "label": "\"I'll send them a cheque, Mum.\"",
+         "label": "\"I'll send them some money.\"",
          "tone": "calm",
          "end": "cheque"
         },
@@ -166,7 +171,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Eight o'clock. Don't be famous.\"",
+        "text": "\"Wear something old,\" she says. \"Not that coat.\"",
         "npc": [
          {
           "slot": "mum",
@@ -182,7 +187,7 @@
       ],
       "cheque": [
        {
-        "text": "\"That's kind.\" She says it the way she says it about birthday cards with money in.",
+        "text": "\"Oh, that's good of you,\" she says. \"They'll like that.\" There's a bit of a gap. \"Right. So that's still two short,\" she says.",
         "effects": {
          "moneyWeeks": -1
         },
@@ -195,7 +200,7 @@
       ],
       "no": [
        {
-        "text": "\"Training finishes at one.\" She's right. She doesn't push.",
+        "text": "\"No, I know you are,\" she says. \"I told them you would be.\"",
         "npc": [
          {
           "slot": "mum",
@@ -225,13 +230,13 @@
      }
     ]
    },
-   "hint": "Mum needs a hand on Tuesday",
+   "hint": "Your mum's rung, and she's not asking",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "fbk-2-tuesday",
-   "title": "Tuesday",
-   "stage": "phone",
+   "title": "The end table",
+   "stage": "3d",
    "after": {
     "beat": "fbk-1-ask",
     "weeks": [
@@ -242,9 +247,9 @@
    "n": 2,
    "event": {
     "id": "arc-fbk-2-tuesday",
-    "title": "Tuesday",
+    "title": "The end table",
     "category": "family",
-    "place": "training:corridor",
+    "place": "town:church-hall",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -252,22 +257,21 @@
     "speaker": "mum",
     "trigger": {
      "when": [
-      "arrive:training",
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "The food bank is a church hall with a leaking roof. {if arc.path=='yes'}Your mum hands you an apron.{/if}{if !arc.path=='yes'}Your mum texts a photo of the queue, out of the door and round the bins. You go anyway.{/if}",
-     "There's a boy of about ten on a plastic chair in the corner, waiting for his mum, in your shirt from two seasons ago, with the number peeling off."
+     "Tuesday, eight o'clock. It's a church hall, and there's a bucket out for the roof. Your mum gives you an apron. The end table's all tinned pineapple, three hundred of it. Nobody ever wants it.",
+     "\"We had that on toast once,\" says your mum. \"When?\" \"You liked it,\" she says. She turns a tin round, so the label's at the front."
     ],
     "choices": [
      {
       "id": "back",
-      "label": "Stack tins in the back.",
-      "tone": "humble",
+      "label": "\"On TOAST?\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "Four hours of beans. Nobody makes a fuss. The boy in your shirt comes and helps, and doesn't say a word about who you are.",
+        "text": "\"Well, it was a long summer, that,\" she says. \"Come on, pass us them beans.\" You pass her the beans. It's twelve before anybody sits down. You've missed most of training.",
         "npc": [
          {
           "slot": "mum",
@@ -282,50 +286,58 @@
           "strength": 3
          }
         ],
-        "arc": {
-         "set": {
-          "boy": "helped"
-         }
+        "effects": {
+         "boss": -2,
+         "energy": -4
         }
        }
       ]
      },
      {
       "id": "desk",
-      "label": "Do the front desk.",
+      "label": "Do the front table.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "People recognise you, and then pretend they don't, which is kind of them. The boy's mum thanks you three times and won't look up.",
+        "text": "They all know who you are, and they all pretend they don't. One fella takes four tins of pineapple off you. He doesn't want them. He's just being nice. It's twelve before anybody sits down.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "boss": -2,
+         "energy": -4
         },
-        "arc": {
-         "set": {
-          "boy": "desk"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "boy",
-      "label": "Go and sit with the boy.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "You talk about the left back. He thinks the left back is rubbish. He's right. When his mum's ready he says \"see you\" like you'll see him.",
         "npc": [
          {
           "slot": "mum",
           "bond": 4
          }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "boy",
+      "label": "\"I've got to get to training.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"Go on, you'll be late,\" she says. You look round from the door. She's moving the table on her own.",
+        "promiseBroken": [
+         "p-tins"
         ],
-        "arc": {
-         "set": {
-          "boy": "talked"
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -4,
+          "respect": -2
          }
-        }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "missed-the-food-bank",
+          "strength": 2
+         }
+        ]
        }
       ]
      }
@@ -342,11 +354,14 @@
      }
     ]
    },
-   "hint": "Tuesday at the food bank"
+   "hint": "Tuesday, eight o'clock",
+   "requires": [
+    "promise(p-tins)"
+   ]
   },
   {
    "id": "fbk-3-photo",
-   "title": "The photo",
+   "title": "Is it a diet thing?",
    "stage": "phone",
    "after": {
     "beat": "fbk-2-tuesday",
@@ -357,7 +372,7 @@
    },
    "event": {
     "id": "arc-fbk-3-photo",
-    "title": "The photo",
+    "title": "Is it a diet thing?",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -371,16 +386,16 @@
      ]
     },
     "setup": [
-     "Somebody took a photo of you with a box of beans. It's everywhere. {tabloid.name} rings: \"Lovely story. Can we come down next Tuesday with a photographer?\""
+     "There's a photo of you going round, in an apron, with a tin in each hand. {tabloid.name} rings. \"Is it a diet thing?\" he says. \"The pineapple?\""
     ],
     "choices": [
      {
       "id": "no",
-      "label": "\"No. Leave the food bank alone.\"",
-      "tone": "brave",
+      "label": "\"It's a food bank.\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "\"Your loss.\" He runs the old photo anyway, with the food bank's address at the bottom. Two hundred tins turn up that week.",
+        "text": "\"Right. Right,\" he says. \"And is that before a game, or after?\" By Friday there's a lorry outside the hall. It's all pineapple.",
         "effects": {
          "reputation": 2
         },
@@ -388,18 +403,17 @@
          "set": {
           "photo": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      },
      {
       "id": "yes",
-      "label": "\"Come down. Bring tins.\"",
+      "label": "\"Come down. Bring some tins.\"",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "He brings a photographer and four tins. The photos are lovely. The queue is in the back of one of them, and the people in it didn't ask to be.",
+        "text": "He comes down with a photographer and four tins. It's a nice photo. You can see the queue in the back of it. They've all got their hoods up.",
         "effects": {
          "fans": 3,
          "fame": 2
@@ -415,18 +429,17 @@
          "set": {
           "photo": "yes"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
      {
       "id": "own",
-      "label": "Post the food bank's address yourself, no photo.",
+      "label": "Put the address up. No photo.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "Eleven thousand people share it. The church hall runs out of room for tins for the first time ever.",
+        "text": "Forty thousand people share it. By Friday there's a lorry outside the hall, and a man wants your mum to sign for it. It's all pineapple.",
         "effects": {
          "fans": 2
         },
@@ -441,8 +454,7 @@
          "set": {
           "photo": "own"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -459,48 +471,76 @@
      }
     ]
    },
-   "hint": "Somebody took a photo"
+   "hint": "There's a photo of you going round"
   },
   {
    "id": "fbk-4-van",
-   "title": "The van",
-   "stage": "3d",
+   "title": "Nine on a Tuesday",
+   "stage": "phone",
    "after": {
-    "beat": "fbk-2-tuesday",
-    "seasons": [
-     1,
-     1
+    "beat": "fbk-1-ask",
+    "weeks": [
+     10,
+     16
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-fbk-4-van",
-    "title": "The van",
+    "title": "Nine on a Tuesday",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:sofa",
     "size": "medium",
     "rarity": "callback",
-    "template": "talk-scene",
+    "template": "phone-call",
     "screen": "card",
     "speaker": "mum",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. The food bank has a van now, a white one, second hand. Your mum sends a photo of it. The boy from the plastic chair is standing next to it in a new shirt with your number on."
+     "{if arc.photo=='no' || arc.photo=='own'}Your mum rings. \"Look, we've run out of room,\" she says. \"It's up our stairs. Your dad can't get to the boiler.\" It's the pineapple. There's two thousand tins of it.{/if}",
+     "{if arc.photo=='yes'}Your mum rings. \"We only had nine in, Tuesday,\" she says. \"It's normally sixty.\" She's doing something with plates. \"It's that photo, love. I'm not saying anything.\"{/if}",
+     "{if arc.photo=='none'}Your mum rings. \"We're two short again, Tuesday,\" she says. \"I've told them you're training.\"{/if}",
+     "{if arc.path=='cheque'}\"They got a shelf with your money,\" she says. \"Nobody's had time to put it up.\"{/if}"
     ],
     "choices": [
      {
+      "id": "pineapple",
+      "label": "\"I'll have the pineapple.\"",
+      "outcomes": [
+       {
+        "text": "It takes you four trips, and your dad stands at the top of the stairs pointing. It's pineapple with everything at the training ground, for a fortnight. By the second Monday it's in the porridge.",
+        "effects": {
+         "team": -3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-last-tin"
+        }
+       }
+      ],
+      "tone": "confident",
+      "requires": [
+       "arc.photo=='no' || arc.photo=='own'"
+      ]
+     },
+     {
       "id": "tuesday",
-      "label": "\"I'll be in Tuesday.\"",
+      "label": "\"What time Tuesday?\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.photo=='yes'",
-        "text": "You go. A photographer is waiting in the car park, because somebody tipped him off. You go home.",
+        "text": "There's a fella by the bins with a camera when you get there. You go round the block. You go round it again. He's still there, and it's gone ten. You go home.",
         "effects": {
          "reputation": -2
         },
@@ -519,7 +559,8 @@
         }
        },
        {
-        "text": "You stack tins. The boy's there with his mum, helping now. He tells you the left back's still rubbish.",
+        "if": "arc.path=='cheque'",
+        "text": "You put the shelf up. It's not straight. \"That's lovely, that,\" says your mum. The first tin rolls off the end.",
         "npc": [
          {
           "slot": "mum",
@@ -529,21 +570,39 @@
         "arc": {
          "end": "tuesday-mornings"
         },
-        "book": "tuesday-mornings-with-mum"
+        "book": "tuesday-mornings-with-mum",
+        "effects": {
+         "boss": -2,
+         "energy": -4
+        }
+       },
+       {
+        "text": "You do the front table. There's a lad comes in with his mum, and he won't look at you. You ask him if he's had his breakfast.{if arc.path=='yes'} You ask your mum about that toast. \"Have you had your tea?\" she says.{/if}",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "tuesday-mornings"
+        },
+        "book": "tuesday-mornings-with-mum",
+        "effects": {
+         "boss": -2,
+         "energy": -4
+        }
        }
       ]
      },
      {
       "id": "cheque",
-      "label": "Send a cheque for the van's petrol.",
+      "label": "\"Can I not just send some money?\"",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.photo=='yes'",
-        "text": "They thank you on their website. Your photo with the beans is still at the top.",
-        "effects": {
-         "fans": 2
-        },
+        "text": "\"Oh, there's no need,\" she says. \"We've got plenty. There's only nine of them.\"",
         "npc": [
          {
           "slot": "mum",
@@ -555,8 +614,7 @@
         }
        },
        {
-        "if": "arc.path=='cheque'",
-        "text": "\"That's kind,\" your mum says, again. She does the Tuesdays.",
+        "text": "\"They'll like that,\" she says. There's a bit of a gap. \"Have you had your tea?\"",
         "npc": [
          {
           "slot": "mum",
@@ -569,26 +627,6 @@
         "arc": {
          "end": "the-cheque"
         }
-       },
-       {
-        "text": "Your mum tells you they've named the van after you. They haven't. She's joking. You check.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "stacked-tins-with-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "tuesday-mornings"
-        },
-        "book": "tuesday-mornings-with-mum"
        }
       ]
      }
@@ -605,7 +643,7 @@
      }
     ]
    },
-   "hint": "A season on, Tuesday mornings"
+   "hint": "Your mum's rung again"
   }
  ]
 }

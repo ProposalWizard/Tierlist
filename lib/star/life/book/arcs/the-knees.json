@@ -1,8 +1,8 @@
 {
  "id": "arc-the-knees",
- "title": "Stairs in the morning",
+ "title": "Seven was a good one",
  "owner": "physio",
- "summary": "You're past thirty and the physio wants to talk about your knees, and about the stairs in the morning. A season on, she has a sheet of exercises with your name at the top.",
+ "summary": "You're coming down the stairs at the training ground, sideways, one at a time. The physio's at the bottom with her sandwiches. She's counting the clicks. Her two girls do an impression of you, at home. The little one does the noise.",
  "size": "small",
  "about": {
   "who": [
@@ -39,25 +39,25 @@
  "ends": [
   {
    "id": "the-sheet",
-   "title": "The sheet",
-   "text": "Past thirty, you did the physio's sheet every morning. You came down the stairs normally."
+   "title": "That's not him",
+   "text": "It's forty minutes, in the dark, every morning. You come down the stairs like anybody. The physio's girls have had to start doing the goalie."
   },
   {
    "id": "sideways",
-   "title": "Sideways",
-   "text": "Past thirty, you came down the stairs sideways and told nobody."
+   "title": "The little one does the noise",
+   "text": "You come down the stairs sideways. You've told everybody it's quicker. There's two little girls who can do you to the life."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "kne-1",
-   "title": "The stairs",
+   "title": "She's counting",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-kne-1",
-    "title": "The stairs",
+    "title": "She's counting",
     "category": "injury",
     "place": "compound:stairs",
     "size": "small",
@@ -74,8 +74,8 @@
      ]
     },
     "setup": [
-     "{physio.name} catches you on the stairs at the training ground. You're coming down them one at a time, sideways.",
-     "{if mem(physio,'hid-the-hamstring')}The last time you hid something from her it was a hamstring, and her name went on the form.{/if}"
+     "You're coming down the stairs at the training ground. You're doing it sideways, one at a time. {physio.name}'s stood at the bottom with her sandwiches. \"Six,\" she's saying. \"Seven.\"",
+     "{if mem(physio,'hid-the-hamstring')}The last time you didn't tell her something, it was a hamstring, and it was her who had to sign for it.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -83,7 +83,7 @@
       "k1": {
        "who": "physio",
        "say": [
-        "\"How long have you been doing that? Don't lie, I've watched you for a week.\""
+        "\"Ooh, that was a good one, seven,\" she says. \"How long have you been coming down like that?\""
        ],
        "replies": [
         {
@@ -93,20 +93,23 @@
          "goto": "k2"
         },
         {
-         "id": "fine",
-         "label": "\"I'm fine. Long day.\"",
+         "id": "look",
+         "label": "\"I'm looking at the pictures.\"",
          "tone": "lie",
-         "end": "fine"
+         "goto": "k2",
+         "set": [
+          "look"
+         ]
         },
         {
-         "id": "old",
-         "label": "\"Since I turned thirty.\"",
-         "tone": "honest",
+         "id": "quick",
+         "label": "\"It's quicker.\"",
+         "tone": "confident",
          "goto": "k2"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Do another one.",
          "silent": true,
          "goto": "k2"
         }
@@ -115,19 +118,46 @@
       "k2": {
        "who": "physio",
        "say": [
-        "\"It's not the end of anything. It's twenty minutes every morning for the rest of your career. Will you do it?\""
+        "{if said:look}\"There aren't any pictures,\" she says.{/if}",
+        "\"My girls do you, you know. On our stairs. Sideways. The little one does the noise.\" She has a bit of sandwich. \"It's twenty minutes, every morning. D'you want me to print you one off?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Give me the sheet.\"",
+         "label": "\"Go on, then. Print it.\"",
          "tone": "humble",
          "end": "sheet"
         },
         {
-         "id": "later",
-         "label": "\"Next season.\"",
-         "tone": "calm",
+         "id": "noise",
+         "label": "\"What noise?\"",
+         "tone": "honest",
+         "goto": "k3"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm all right. Honestly.\"",
+         "tone": "lie",
+         "end": "fine"
+        }
+       ]
+      },
+      "k3": {
+       "who": "physio",
+       "say": [
+        "\"Eight,\" she says. You'd not even moved. You'd only leaned."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"All right. Print it.\"",
+         "tone": "humble",
+         "end": "sheet"
+        },
+        {
+         "id": "no",
+         "label": "\"That was the stairs.\"",
+         "tone": "lie",
          "end": "fine"
         }
        ]
@@ -136,11 +166,14 @@
      "ends": {
       "sheet": [
        {
-        "text": "She prints you a sheet with nine exercises and draws a stick man doing each one. It goes on your fridge.",
+        "text": "It's two sides, with a stick man doing them. One of her girls has given him some hair. It goes four, five, seven. It's nearer forty minutes than twenty, and you've got to get up in the dark for it.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "physio",
-          "respect": 6,
+          "respect": 4,
           "bond": 6
          }
         ],
@@ -160,11 +193,11 @@
       ],
       "fine": [
        {
-        "text": "\"Course.\" She watches you go down the rest of the stairs. Sideways.",
+        "text": "\"Course you are,\" she says. She stands there with her sandwich till you've got to the bottom. \"Fourteen,\" she says.",
         "npc": [
          {
           "slot": "physio",
-          "respect": -2
+          "respect": -3
          }
         ],
         "arc": {
@@ -185,24 +218,24 @@
      }
     ]
    },
-   "hint": "The physio wants to talk about your knees"
+   "hint": "The physio's at the bottom of the stairs"
   },
   {
    "id": "kne-1d-deep",
-   "title": "The stairs",
+   "title": "One floor",
    "stage": "3d",
    "after": {
     "beat": "kne-1",
     "weeks": [
      3,
-     10
+     6
     ]
    },
    "event": {
     "id": "arc-kne-1d-deep",
-    "title": "The stairs",
+    "title": "One floor",
     "category": "injury",
-    "place": "club:stairs",
+    "place": "compound:corridor",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -214,89 +247,199 @@
      ]
     },
     "setup": [
-     "{physio.short} has timed you going down the training ground stairs with a stopwatch, without telling you. She shows you the number."
+     "{if !sameClub}You've got a new physio. You've come back to the old one.{/if}",
+     "{if arc.path=='sheet'}{physio.short}'s got you up on the bed. She's bending your leg, and she's got her ear next to it.{/if}",
+     "{if arc.path=='fine'}You've found the goods lift. It's only for the bins and the chips. You've not done the stairs for three weeks. The doors open. {physio.short}'s stood in it.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='sheet'",
+      "then": "a",
+      "else": "b"
+     },
      "nodes": {
       "a": {
        "who": "physio",
        "say": [
-        "\"That's a man of fifty. I'm not being funny.\""
+        "\"Have you been doing them?\" she says. \"Every morning? How are you finding number six?\""
        ],
        "replies": [
         {
-         "id": "work",
-         "label": "\"What do I do?\"",
-         "tone": "humble",
-         "end": "work"
-        },
-        {
-         "id": "laugh",
-         "label": "\"Fifty's young.\"",
-         "tone": "confident",
-         "end": "laugh"
-        },
-        {
-         "id": "deny",
-         "label": "\"My knees are fine.\"",
+         "id": "six",
+         "label": "\"Six is a killer.\"",
          "tone": "lie",
-         "end": "deny"
+         "end": "caught"
+        },
+        {
+         "id": "none",
+         "label": "\"There isn't a number six.\"",
+         "tone": "confident",
+         "end": "knows"
+        },
+        {
+         "id": "few",
+         "label": "\"I've missed a few.\"",
+         "tone": "humble",
+         "end": "few"
+        }
+       ]
+      },
+      "b": {
+       "who": "physio",
+       "say": [
+        "\"Going down?\" she says. \"It's one floor.\" She's sat on a crate of potatoes. She's got a magazine. She's been in there a while."
+       ],
+       "replies": [
+        {
+         "id": "stairs",
+         "label": "\"I'll get the stairs.\"",
+         "tone": "humble",
+         "end": "stairs"
+        },
+        {
+         "id": "down",
+         "label": "\"I've got a heavy bag.\"",
+         "tone": "lie",
+         "end": "bag"
+        },
+        {
+         "id": "print",
+         "label": "\"Have you still got that sheet?\"",
+         "tone": "honest",
+         "end": "late"
         }
        ]
       }
      },
      "ends": {
-      "work": [
+      "caught": [
        {
-        "text": "She gives you three exercises and a rubber band. You do them in the kitchen while the kettle boils.",
+        "text": "\"There isn't a number six,\" she says. \"It goes five, seven.\" She writes it down. She's got a bit of paper just for that. There's five names on it, and yours is the only one over twenty-three.",
         "npc": [
          {
           "slot": "physio",
-          "bond": 5
+          "bond": -2,
+          "respect": -5
          }
         ],
         "remember": [
          {
           "slot": "physio",
-          "tag": "asked-about-my-knees",
+          "tag": "made-up-number-six",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "work"
+          "deep": "lie"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "laugh": [
+      "knows": [
        {
-        "text": "She writes FIFTY on the board in the physio room.",
-        "arc": {
-         "set": {
-          "deep": "laugh"
-         }
+        "text": "\"No,\" she says. \"There isn't.\" She puts your leg down ever so carefully. She goes in her drawer, and she gives you a biscuit. It's a good one. It's got a wrapper.",
+        "effects": {
+         "matchFitness": 3
         },
-        "cutscene": "cs-physio-room"
-       }
-      ],
-      "deny": [
-       {
-        "text": "She times you again on Friday. Fifty-one.",
         "npc": [
          {
           "slot": "physio",
-          "grudge": 2
+          "bond": 7,
+          "respect": 6
          }
         ],
         "arc": {
          "set": {
-          "deep": "deny"
+          "deep": "did"
          }
+        }
+       }
+      ],
+      "few": [
+       {
+        "text": "\"How many's a few?\" she says. You have a think. It's all of them. \"Right, well, get up,\" she says. You do them there and then, in front of everybody, off the stick man. It takes an hour. There's a queue.",
+        "effects": {
+         "energy": -4,
+         "matchFitness": 2
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "did"
+         }
+        }
+       }
+      ],
+      "stairs": [
+       {
+        "text": "She comes with you. She's brought the magazine. \"One,\" she says. \"Two.\" She's reading you your stars, in between.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "stairs"
+         }
+        }
+       }
+      ],
+      "bag": [
+       {
+        "text": "She looks in it. It's a banana. You go down together, the pair of you, looking at the numbers. There's only two numbers.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -1,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "lie"
+         }
+        }
+       }
+      ],
+      "late": [
+       {
+        "text": "She's got it on her. She's had it on her three weeks. It's gone soft in the folds. \"Number one,\" she says, and she presses the button to hold the doors.",
+        "effects": {
+         "energy": -3,
+         "matchFitness": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 7,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "took-the-knee-sheet",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "did"
+         }
+        }
        }
       ]
      }
@@ -308,25 +451,31 @@
       "slot": "physio",
       "pick": "physio"
      }
+    ],
+    "variants": [
+     {
+      "if": "arc.path=='sheet'",
+      "place": "compound:physio-room"
+     }
     ]
    },
-   "hint": "The physio has timed you on the stairs"
+   "hint": "The physio wants to know something"
   },
   {
    "id": "kne-2",
-   "title": "Every morning",
+   "title": "They've come to see it",
    "stage": "3d",
    "after": {
-    "beat": "kne-1",
-    "seasons": [
-     1,
-     1
+    "beat": "kne-1d-deep",
+    "weeks": [
+     8,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-kne-2",
-    "title": "Every morning",
+    "title": "They've come to see it",
     "category": "injury",
     "place": "compound:stairs",
     "size": "small",
@@ -340,27 +489,26 @@
      ]
     },
     "setup": [
-     "A season on. The training ground stairs at half eight.",
-     "{if arc.path=='sheet'}The sheet on your fridge has gone soft at the corners from being touched.{/if}",
-     "{if arc.path=='fine'}You've worked out you can use the lift if you get in before the lads.{/if}",
-     "{if arc.deep=='work'}She can tell from the stairs that you've been doing the exercises.{/if}"
+     "{if !sameClub}You're back at your old place, having your leg looked at.{/if}",
+     "There's a burst pipe at the school. {physio.short}'s two girls are sat on the bottom stair with their chins on their knees. They're looking up at you. \"They've come to see you do it,\" says {physio.short}."
     ],
     "choices": [
      {
       "id": "down",
-      "label": "Walk down the stairs.",
+      "label": "Come down the stairs.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='sheet'",
-        "text": "Normally, front on, one foot after the other. {physio.short} sees and doesn't say anything, and goes back into her room smiling.",
+        "if": "arc.deep=='did'",
+        "text": "You come down them like anybody would. It's one foot and then the other foot. \"That's not him,\" says the little one. {physio.short} has to go and look in a cupboard.",
         "effects": {
          "matchFitness": 4
         },
         "npc": [
          {
           "slot": "physio",
-          "bond": 4
+          "bond": 6,
+          "respect": 4
          }
         ],
         "arc": {
@@ -368,7 +516,11 @@
         }
        },
        {
-        "text": "Sideways. {physio.short} hands you a sheet without a word. You put it in your bag.",
+        "text": "You do it sideways. They come up and get behind you, the two of them, and they do it as well, all the way down, with the noise. \"Nineteen,\" says {physio.short}. She's not laughing.",
+        "effects": {
+         "team": 1,
+         "matchFitness": -2
+        },
         "npc": [
          {
           "slot": "physio",
@@ -382,21 +534,28 @@
       ]
      },
      {
-      "id": "lift",
-      "label": "Take the lift.",
-      "tone": "calm",
+      "id": "show",
+      "label": "Do it for them, with the noise.",
+      "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='sheet'",
-        "text": "The lift. You've done the sheet all year and you don't need it, but it's there.",
+        "if": "arc.deep=='did'",
+        "text": "You give them the lot. You do a wobble. You do a \"Cor, me knees\". The little one's got hold of the big one. It's only you and {physio.short} who can hear the real one. \"One,\" she says.",
         "effects": {
-         "matchFitness": 4
+         "team": 2,
+         "matchFitness": -1
         },
         "npc": [
          {
           "slot": "physio",
-          "bond": 4,
-          "respect": 2
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "did-the-knees-for-my-girls",
+          "strength": 3
          }
         ],
         "arc": {
@@ -404,11 +563,58 @@
         }
        },
        {
-        "text": "The lift. The doors close on {physio.short} watching from the corridor.",
+        "text": "You give them the lot. \"He's really good at it,\" says the little one. You have to have a sit down at the bottom, and it takes you a couple of goes to get back up. \"He's still doing it,\" says the little one.",
+        "effects": {
+         "team": 2,
+         "matchFitness": -3
+        },
         "npc": [
          {
           "slot": "physio",
-          "respect": -2
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "did-the-knees-for-my-girls",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "sideways"
+        }
+       }
+      ]
+     },
+     {
+      "id": "lift",
+      "label": "Get the lift.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.deep=='did'",
+        "text": "\"It's one floor,\" says a little voice, as the doors go. You get to the bottom before they do. Your knees are fine. You didn't have to do that.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "the-sheet"
+        }
+       },
+       {
+        "text": "The doors open at the bottom, and they're both stood there. They've run. \"It's one FLOOR,\" says the little one.",
+        "effects": {
+         "matchFitness": -2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -2,
+          "respect": -3
          }
         ],
         "arc": {
@@ -426,7 +632,7 @@
      }
     ]
    },
-   "hint": "A season on, the stairs"
+   "hint": "There's two little girls sat on the stairs"
   }
  ]
 }

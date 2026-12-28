@@ -670,9 +670,10 @@ function stepPlayOnStick(st: PlayOn, stk: PlayOnStick, sc: Scenario, ball: Ball,
   return null;
 }
 
-/** The captain's "Call for it" button: only for the captain, only while the joystick is live and no pass to you is on its way. */
-export function callForItShown(o: { captain: boolean; stickLive: boolean; layOffLive: boolean }): boolean {
-  return o.captain && o.stickLive && !o.layOffLive;
+/** The "Call for it" button (the one-two): the captain, and since M35 (25 Dec 2026) anyone whose one-twos are open
+ *  (Vision 60, lib/star/mechanics.ts). Only while the joystick is live and no pass to you is on its way. */
+export function callForItShown(o: { captain: boolean; oneTwo?: boolean; stickLive: boolean; layOffLive: boolean }): boolean {
+  return (o.captain || !!o.oneTwo) && o.stickLive && !o.layOffLive;
 }
 
 // ─────────────────────────────────────────────────────────────────────────

@@ -57,6 +57,7 @@
 @media (hover: hover) { .grip:hover { background: var(--soft); color: var(--ink); } }
 .sort[data-moving] .grip { cursor: grabbing; }
 
-.add { display: flex; gap: 10px; align-items: flex-end; }
+/* The button stays beside the field, also when a message appears under it. */
+.add { display: flex; gap: 10px; align-items: flex-start; }
 .add > label { flex: 1; }
-.add:has([role="alert"]) { align-items: center; }
+.add > button { margin-top: 26px; }

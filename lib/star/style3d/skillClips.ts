@@ -43,6 +43,8 @@ export interface SkillSet {
   /** Shaped like a clip file, for addClips (three3d/footballAnims.ts): every move and its mirror. */
   gltf: GLTF;
   info: Record<string, SkillInfo>;
+  /** The size of ball the clips were made around (its radius, metres): the one every 3D screen draws. */
+  ballR: number;
 }
 
 export const MIRROR = "~m";
@@ -119,7 +121,7 @@ const flip = (i: SkillInfo): SkillInfo => {
 
 /** Build the set from the loaded file (split out for the test, which has no browser). */
 export function skillSetOf(T: Three, g: GLTF): SkillSet {
-  const raw = (g.scene.userData as { clips?: Record<string, SkillInfo> }).clips ?? {};
+  const file = g.scene.userData as { clips?: Record<string, SkillInfo>; ballR?: number }, raw = file.clips ?? {};
   const info: Record<string, SkillInfo> = {};
   const animations: THREE.AnimationClip[] = [];
   for (const c of g.animations) {
@@ -132,7 +134,7 @@ export function skillSetOf(T: Three, g: GLTF): SkillSet {
     info[c.name + MIRROR] = flip(info[c.name]);
     animations.push(c, mirrorClip(T, g.scene, c, c.name + MIRROR));
   }
-  return { gltf: { ...g, animations } as GLTF, info };
+  return { gltf: { ...g, animations } as GLTF, info, ballR: file.ballR ?? 0.11 };
 }
 
 let once: Promise<SkillSet> | null = null;
@@ -160,7 +162,7 @@ export function skillBallAt(i: SkillInfo, t: number, out: [number, number, numbe
 
 /**
  * How far the ball moves [x, z] on this man at `t`: his own legs' shift (`nudge`), plus `more` metres away from the boot
- * where the ball is drawn bigger than life. Exact at each touch, eased between them and away after the last.
+ * where the ball is drawn bigger than the clips were made with. Exact at each touch, eased between them and away after the last.
  */
 export function nudgeAt(i: SkillInfo, head: string | undefined, t: number, more = 0): [number, number] {
   const own = head ? i.nudge[HEAD_FILE[head] ?? head] : undefined;

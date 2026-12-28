@@ -2844,16 +2844,6 @@
 "yr": 2027
 },
 {
-"name": "Anass Salah-Eddine",
-"pos": [
-"LB,CM"
-],
-"ovr": 75,
-"age": 24,
-"nat": null,
-"yr": 2027
-},
-{
 "name": "Pierluigi Gollini",
 "pos": [
 "GK"
@@ -2960,16 +2950,6 @@
 "yr": 2027
 },
 {
-"name": "Pedro Gonçalves",
-"pos": [
-"LM,CAM,LW"
-],
-"ovr": 82,
-"age": 28,
-"nat": "Portugal",
-"yr": 2027
-},
-{
 "name": "Rui Tiago Dantas da Silva",
 "pos": [
 "GK"
@@ -2997,16 +2977,6 @@
 "ovr": 80,
 "age": 26,
 "nat": null,
-"yr": 2027
-},
-{
-"name": "Marcus Wendel Valle da Silva",
-"pos": [
-"CM"
-],
-"ovr": 79,
-"age": 23,
-"nat": "Brazil",
 "yr": 2027
 },
 {
@@ -3087,36 +3057,6 @@
 "ovr": 77,
 "age": 26,
 "nat": "Greece",
-"yr": 2027
-},
-{
-"name": "Daniel Santos Bragança",
-"pos": [
-"CM,CAM,CDM"
-],
-"ovr": 77,
-"age": 27,
-"nat": "Portugal",
-"yr": 2027
-},
-{
-"name": "Matheus Reis",
-"pos": [
-"LB,CB,LM,LW"
-],
-"ovr": 76,
-"age": 31,
-"nat": "Brazil",
-"yr": 2027
-},
-{
-"name": "Bryan Ruíz",
-"pos": [
-"CAM,ST,RM"
-],
-"ovr": 76,
-"age": 32,
-"nat": null,
 "yr": 2027
 },
 {
@@ -4936,16 +4876,6 @@ null
 "yr": 2027
 },
 {
-"name": "Eran Zahavi",
-"pos": [
-"CAM,LM,RM,ST"
-],
-"ovr": 78,
-"age": 34,
-"nat": null,
-"yr": 2027
-},
-{
 "name": "Alassane Pléa",
 "pos": [
 "CAM,ST,LM"
@@ -5402,16 +5332,6 @@ null
 "yr": 2027
 },
 {
-"name": "Casper Tengstedt",
-"pos": [
-"ST"
-],
-"ovr": 73,
-"age": 26,
-"nat": "Denmark",
-"yr": 2027
-},
-{
 "name": "Jordan Lotomba",
 "pos": [
 "RB"
@@ -5430,6 +5350,16 @@ null
 "age": 24,
 "nat": "Spain",
 "yr": 2027
+},
+{
+"name": "Florian Kastenmeier",
+"pos": [
+"GK"
+],
+"ovr": 72,
+"age": 29,
+"nat": "Germany",
+"yr": 2026
 },
 {
 "name": "Mats Deijl",
@@ -5469,6 +5399,16 @@ null
 "ovr": 71,
 "age": 25,
 "nat": "Portugal",
+"yr": 2027
+},
+{
+"name": "Nacho Ferri",
+"pos": [
+"ST"
+],
+"ovr": 70,
+"age": 22,
+"nat": "Spain",
 "yr": 2027
 },
 {
@@ -5904,6 +5844,16 @@ null
 "yr": 2027
 },
 {
+"name": "Odin Bjørtuft",
+"pos": [
+"CB"
+],
+"ovr": 74,
+"age": 28,
+"nat": "Norway",
+"yr": 2027
+},
+{
 "name": "Fredrik Sjøvold",
 "pos": [
 "RB,RM"
@@ -5931,16 +5881,6 @@ null
 "ovr": 71,
 "age": 23,
 "nat": "Norway",
-"yr": 2027
-},
-{
-"name": "Michal Tomič",
-"pos": [
-"RB,RM"
-],
-"ovr": 70,
-"age": 26,
-"nat": "Slovakia",
 "yr": 2027
 },
 {
@@ -6968,16 +6908,6 @@ null
 "yr": 2027
 },
 {
-"name": "Dušan Tadić",
-"pos": [
-"CAM,LW,RW"
-],
-"ovr": 82,
-"age": 36,
-"nat": "Serbia",
-"yr": 2027
-},
-{
 "name": "Nathan Aké",
 "pos": [
 "CB,LB,CDM"
@@ -7038,16 +6968,6 @@ null
 "yr": 2027
 },
 {
-"name": "Diego Ribas da Cunha",
-"pos": [
-"CAM,LM"
-],
-"ovr": 79,
-"age": 31,
-"nat": "Brazil",
-"yr": 2027
-},
-{
 "name": "Nélson Cabral Semedo",
 "pos": [
 "RB,RM"
@@ -7095,16 +7015,6 @@ null
 "ovr": 75,
 "age": 37,
 "nat": "Türkiye",
-"yr": 2027
-},
-{
-"name": "Luan Peres Petroni",
-"pos": [
-"LB,CB"
-],
-"ovr": 75,
-"age": 30,
-"nat": "Brazil",
 "yr": 2027
 },
 {
@@ -7274,16 +7184,6 @@ null
 "pot": 3,
 "players": [
 {
-"name": "Artem Bondarenko",
-"pos": [
-"CAM,CM,CDM"
-],
-"ovr": 77,
-"age": 25,
-"nat": "Ukraine",
-"yr": 2027
-},
-{
 "name": "Mykola Matviienko",
 "pos": [
 "CB,LB,RB"
@@ -7324,16 +7224,6 @@ null
 "yr": 2027
 },
 {
-"name": "Alan Patrick Lourenço",
-"pos": [
-"CAM,CDM"
-],
-"ovr": 72,
-"age": 30,
-"nat": "Brazil",
-"yr": 2027
-},
-{
 "name": "Pedro Henrique Azevedo Pereira",
 "pos": [
 "LB,LM,RB"
@@ -7354,13 +7244,13 @@ null
 "yr": 2027
 },
 {
-"name": "Yukhym Konoplia",
+"name": "Lassina Traoré",
 "pos": [
-"RB,RM,LB"
+"ST,LM,RW"
 ],
-"ovr": 72,
-"age": 26,
-"nat": "Ukraine",
+"ovr": 71,
+"age": 25,
+"nat": "Burkina Faso",
 "yr": 2027
 },
 {
@@ -7371,16 +7261,6 @@ null
 "ovr": 71,
 "age": 22,
 "nat": null,
-"yr": 2027
-},
-{
-"name": "Bruno Ferreira Bonfim",
-"pos": [
-"ST"
-],
-"ovr": 71,
-"age": 33,
-"nat": "Brazil",
 "yr": 2027
 },
 {
@@ -7441,16 +7321,6 @@ null
 "ovr": 70,
 "age": 24,
 "nat": "Georgia",
-"yr": 2027
-},
-{
-"name": "Andriy Totovytskyi",
-"pos": [
-"CAM,RM"
-],
-"ovr": 69,
-"age": 30,
-"nat": "Ukraine",
 "yr": 2027
 },
 {
@@ -7730,6 +7600,16 @@ null
 "yr": 2027
 },
 {
+"name": "Roland Sallai",
+"pos": [
+"RB,RM"
+],
+"ovr": 78,
+"age": 29,
+"nat": "Hungary",
+"yr": 2027
+},
+{
 "name": "Mario Lemina",
 "pos": [
 "CDM,CM"
@@ -7747,16 +7627,6 @@ null
 "ovr": 78,
 "age": 25,
 "nat": "Côte d'Ivoire",
-"yr": 2027
-},
-{
-"name": "Mariano Ferreira Filho",
-"pos": [
-"RB,RM"
-],
-"ovr": 77,
-"age": 34,
-"nat": null,
 "yr": 2027
 },
 {
@@ -7956,23 +7826,13 @@ null
 "pot": 4,
 "players": [
 {
-"name": "Oscar Dorley",
+"name": "Michal Sadílek",
 "pos": [
-"CDM,CM,LM"
+"CDM,CM"
 ],
-"ovr": 78,
+"ovr": 77,
 "age": 27,
-"nat": "Liberia",
-"yr": 2027
-},
-{
-"name": "Jindřich Staněk",
-"pos": [
-"GK"
-],
-"ovr": 76,
-"age": 30,
-"nat": null,
+"nat": "Czechia",
 "yr": 2027
 },
 {
@@ -7982,16 +7842,6 @@ null
 ],
 "ovr": 76,
 "age": 33,
-"nat": "Czechia",
-"yr": 2027
-},
-{
-"name": "Vasil Kušej",
-"pos": [
-"LW,RW,CAM,LM"
-],
-"ovr": 76,
-"age": 26,
 "nat": "Czechia",
 "yr": 2027
 },
@@ -8026,12 +7876,32 @@ null
 "yr": 2027
 },
 {
+"name": "Jakub Markovič",
+"pos": [
+"GK"
+],
+"ovr": 74,
+"age": 25,
+"nat": "Czechia",
+"yr": 2027
+},
+{
 "name": "Mojmír Chytil",
 "pos": [
 "ST"
 ],
 "ovr": 74,
 "age": 27,
+"nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Tomáš Vlček",
+"pos": [
+"CB,RB"
+],
+"ovr": 73,
+"age": 25,
 "nat": "Czechia",
 "yr": 2027
 },
@@ -8043,26 +7913,6 @@ null
 "ovr": 73,
 "age": 25,
 "nat": null,
-"yr": 2027
-},
-{
-"name": "David Douděra",
-"pos": [
-"RM,RB,RW"
-],
-"ovr": 73,
-"age": 28,
-"nat": "Czechia",
-"yr": 2027
-},
-{
-"name": "Ewerton Paixão da Silva",
-"pos": [
-"LM,RM"
-],
-"ovr": 73,
-"age": 26,
-"nat": "Brazil",
 "yr": 2027
 },
 {
@@ -8086,26 +7936,6 @@ null
 "yr": 2027
 },
 {
-"name": "Eduardo Gonzaga Mendes Santos",
-"pos": [
-"CB,RB"
-],
-"ovr": 71,
-"age": 25,
-"nat": "Brazil",
-"yr": 2027
-},
-{
-"name": "Michal Beran",
-"pos": [
-"CAM,CM"
-],
-"ovr": 69,
-"age": 20,
-"nat": "Czechia",
-"yr": 2027
-},
-{
 "name": "Jan Stejskal",
 "pos": [
 "GK"
@@ -8113,6 +7943,16 @@ null
 "ovr": 69,
 "age": 27,
 "nat": "Czechia",
+"yr": 2027
+},
+{
+"name": "Emmanuel Ayaosi",
+"pos": [
+"RW,LW,LM"
+],
+"ovr": 68,
+"age": 22,
+"nat": "Nigeria",
 "yr": 2027
 },
 {
@@ -8126,16 +7966,6 @@ null
 "yr": 2027
 },
 {
-"name": "Petr Hronek",
-"pos": [
-"CAM,CDM"
-],
-"ovr": 68,
-"age": 30,
-"nat": "Czechia",
-"yr": 2027
-},
-{
 "name": "Lukáš Vorlický",
 "pos": [
 "LM,CAM"
@@ -8143,6 +7973,26 @@ null
 "ovr": 68,
 "age": 24,
 "nat": null,
+"yr": 2027
+},
+{
+"name": "Wiktor Nowak",
+"pos": [
+"CM,CDM,ST"
+],
+"ovr": 66,
+"age": 22,
+"nat": "Poland",
+"yr": 2027
+},
+{
+"name": "Oskar Kubiak",
+"pos": [
+"LM,LB,LW"
+],
+"ovr": 65,
+"age": 20,
+"nat": "Poland",
 "yr": 2027
 },
 {
@@ -8695,16 +8545,6 @@ null
 "pot": 4,
 "players": [
 {
-"name": "Erik Lamela",
-"pos": [
-"RW,CAM"
-],
-"ovr": 78,
-"age": 34,
-"nat": null,
-"yr": 2027
-},
-{
 "name": "O. Zubkov",
 "pos": [
 "RW,CAM,RM"
@@ -9051,6 +8891,16 @@ null
 "yr": 2026
 },
 {
+"name": "Robert Ljubičić",
+"pos": [
+"CM,RM,CAM,CDM"
+],
+"ovr": 72,
+"age": 27,
+"nat": "Austria",
+"yr": 2027
+},
+{
 "name": "Moses Usor",
 "pos": [
 null
@@ -9061,9 +8911,19 @@ null
 "yr": 2026
 },
 {
+"name": "Andrés Andrade",
+"pos": [
+"CB"
+],
+"ovr": 70,
+"age": 28,
+"nat": "Panama",
+"yr": 2027
+},
+{
 "name": "João Victor Tornich",
 "pos": [
-null
+"CB"
 ],
 "ovr": 70,
 "age": 22,
@@ -9079,6 +8939,16 @@ null
 "age": 23,
 "nat": null,
 "yr": 2026
+},
+{
+"name": "Kasper Jørgensen",
+"pos": [
+"RM,RB"
+],
+"ovr": 69,
+"age": 27,
+"nat": "Denmark",
+"yr": 2027
 },
 {
 "name": "George Bello",
@@ -9111,26 +8981,6 @@ null
 "yr": 2026
 },
 {
-"name": "Modou Kéba Cissé",
-"pos": [
-null
-],
-"ovr": 68,
-"age": 19,
-"nat": null,
-"yr": 2026
-},
-{
-"name": "Lukas Kačavenda",
-"pos": [
-null
-],
-"ovr": 67,
-"age": 22,
-"nat": null,
-"yr": 2026
-},
-{
 "name": "Lukas Jungwirth",
 "pos": [
 null
@@ -9157,16 +9007,6 @@ null
 ],
 "ovr": 66,
 "age": 23,
-"nat": null,
-"yr": 2026
-},
-{
-"name": "Jérôme Boateng",
-"pos": [
-null
-],
-"ovr": 65,
-"age": 36,
 "nat": null,
 "yr": 2026
 },
@@ -9859,6 +9699,16 @@ null
 "pot": 4,
 "players": [
 {
+"name": "Zlatko Tripić",
+"pos": [
+"LW,RW,LM,RM"
+],
+"ovr": 78,
+"age": 34,
+"nat": "Norway",
+"yr": 2027
+},
+{
 "name": "Joe Bell",
 "pos": [
 null
@@ -9867,6 +9717,36 @@ null
 "age": 26,
 "nat": null,
 "yr": 2026
+},
+{
+"name": "Peter Christiansen",
+"pos": [
+"ST,RW,LW"
+],
+"ovr": 73,
+"age": 27,
+"nat": "Denmark",
+"yr": 2027
+},
+{
+"name": "Erik Botheim",
+"pos": [
+"ST"
+],
+"ovr": 71,
+"age": 26,
+"nat": "Norway",
+"yr": 2027
+},
+{
+"name": "Kristoffer Askildsen",
+"pos": [
+"CM,CDM"
+],
+"ovr": 70,
+"age": 25,
+"nat": "Norway",
+"yr": 2027
 },
 {
 "name": "Henrik Falchener",
@@ -9889,16 +9769,6 @@ null
 "yr": 2026
 },
 {
-"name": "Edvin Austbø",
-"pos": [
-null
-],
-"ovr": 69,
-"age": 20,
-"nat": null,
-"yr": 2026
-},
-{
 "name": "Martin Ove Roseth",
 "pos": [
 null
@@ -9909,24 +9779,14 @@ null
 "yr": 2026
 },
 {
-"name": "Steinþór Freyr Þorsteinsson",
+"name": "Arild Østbø",
 "pos": [
-null
-],
-"ovr": 67,
-"age": 30,
-"nat": null,
-"yr": 2026
-},
-{
-"name": "Claes Phillip Kronberg",
-"pos": [
-null
+"GK"
 ],
 "ovr": 66,
-"age": 30,
-"nat": null,
-"yr": 2026
+"age": 35,
+"nat": "Norway",
+"yr": 2027
 },
 {
 "name": "Simen Kvia-Egeskog",
@@ -9975,16 +9835,6 @@ null
 ],
 "ovr": 64,
 "age": 30,
-"nat": null,
-"yr": 2026
-},
-{
-"name": "Hilmir Rafn Mikaelsson",
-"pos": [
-null
-],
-"ovr": 63,
-"age": 21,
 "nat": null,
 "yr": 2026
 },
@@ -10099,16 +9949,6 @@ null
 "yr": 2026
 },
 {
-"name": "Trym Sølvberg Ur",
-"pos": [
-"GK"
-],
-"ovr": 52,
-"age": 20,
-"nat": "Norway",
-"yr": 2026
-},
-{
 "name": "Jørgen Galta",
 "pos": [
 null
@@ -10132,16 +9972,6 @@ null
 "ovr": 70,
 "age": 27,
 "nat": "Poland",
-"yr": "est"
-},
-{
-"name": "Carlos Eduardo",
-"pos": [
-"ST"
-],
-"ovr": 70,
-"age": 37,
-"nat": "Brazil",
 "yr": "est"
 },
 {
@@ -10323,6 +10153,16 @@ null
 "age": 28,
 "nat": "Azerbaijan",
 "yr": "est"
+},
+{
+"name": "Carlos Eduardo",
+"pos": [
+"ST"
+],
+"ovr": 64,
+"age": 24,
+"nat": "Brazil",
+"yr": 2027
 },
 {
 "name": "Rahman Dashdamirov",

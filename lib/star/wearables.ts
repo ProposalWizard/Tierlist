@@ -138,6 +138,18 @@ export const WEARABLE_ITEMS: Record<string, { slot: WearSlot; kind: AccessoryKin
   shades: { slot: "eyes", kind: "shades", label: "Sunglasses" },
   cap: { slot: "head", kind: "cap", label: "Cap" },
 };
+/**
+ * Worn things you win on the Star Pass (lib/star/passThings.ts), by the item's own id, best kept apart from the shop's
+ * list above (tests hold that one to the shop). `look`: what is different from the kind's usual look at that level.
+ */
+export const PASS_WEARABLES: Record<string, { slot: WearSlot; kind: AccessoryKind | "suit"; label: string; look?: Partial<AccessoryLook> }> = {
+  "steel-watch-pass": { slot: "wrist", kind: "watch", label: "Steel Watch", look: { main: "#c9ced5", second: "#dfe3e8", detail: "#173a7a", stones: 0, shine: 0.6 } },
+  "gold-pass": { slot: "wrist", kind: "watch", label: "Gold Watch", look: { main: "#d6b35a", second: "#e9cc78", detail: "#15171c" } },
+  "rolex-pass": { slot: "wrist", kind: "luxwatch", label: "Diamond Watch", look: { detail: "#141f42" } },
+  "aviators-pass": { slot: "eyes", kind: "shades", label: "Gold Aviators", look: { main: "#d6b35a", second: "#5a3c17", detail: "#e9cc78" } },
+  "iced-chain-pass": { slot: "neck", kind: "chain", label: "Iced Chain", look: { main: "#eef2f6", second: "#eef2f6", detail: "#ffffff", stones: 9, thick: 0.0021, shine: 1 } },
+  "night-suit-pass": { slot: "outfit", kind: "suit", label: "Golden Ball Night Suit" },
+};
 /** Shop items that are NOT worn (checked by the test: every shop item is in one of the two lists). */
 export const NOT_WORN = ["phone", "console", "music", "tablet", "tv", "gaming-pc", "art"] as const;
 
@@ -174,14 +186,22 @@ const STEEL = "#8f959c", SILV = "#c9ced5", GOLDM = "#d6b35a", BRIGHT = "#e9cc78"
 const L = (level: number, a: string[]) => a[Math.max(0, Math.min(a.length - 1, level - 1))];
 const SHINE = [0.25, 0.4, 0.6, 0.8, 1];
 
-/** An accessory (shop base id, or an unsold design's id) at a level → its look. Null: not an accessory. */
-export function accessoryLook(baseId: string, level: number): AccessoryLook | null {
-  const w = WEARABLE_ITEMS[baseId] ?? UNSOLD_WEARABLES[baseId];
+/** An accessory (shop base id, or an unsold design's id) at a level → its look. Null: not an accessory.
+ *  `id`: the item's own id, for a Star Pass prize with a look of its own (PASS_WEARABLES). */
+export function accessoryLook(baseId: string, level: number, id?: string): AccessoryLook | null {
+  const prize = id ? PASS_WEARABLES[id] : undefined;
+  const w = prize ?? WEARABLE_ITEMS[baseId] ?? UNSOLD_WEARABLES[baseId];
   if (!w || w.kind === "suit" || w.slot === "outfit") return null;
+  const look = kindLook(w.kind, w.slot, level);
+  return look && prize?.look ? { ...look, ...prize.look } : look;
+}
+
+/** A kind of accessory at a level (1 plain to 5 grandest). */
+function kindLook(kind: AccessoryKind, slot: AccessoryLook["slot"], level: number): AccessoryLook | null {
   const lv = Math.max(1, Math.min(5, Math.round(level) || 1));
   const shine = SHINE[lv - 1];
-  const base = { kind: w.kind as AccessoryKind, slot: w.slot as AccessoryLook["slot"], level: lv, shine, stones: 0, thick: 0.0035 };
-  switch (w.kind) {
+  const base = { kind, slot, level: lv, shine, stones: 0, thick: 0.0035 };
+  switch (kind) {
     case "smartwatch": // a rubber strap, a dark screen with a lit dial
       return { ...base, main: L(lv, ["#1d1f24", "#2b3a55", "#f1f1ee", SILV, GOLDM]), second: L(lv, ["#3a3d44", STEEL, SILV, PLAT, BRIGHT]), detail: L(lv, ["#3fb6ff", "#3fb6ff", "#5cf0c8", "#ffffff", "#ffe28a"]) };
     case "watch": // gold: a leather strap (L1-2) then a gold bracelet, a light dial
@@ -229,7 +249,7 @@ export function ownedWearables(career: Pick<CareerState, "ownedItems">): OwnedWe
   const out: OwnedWearable[] = [];
   for (const it of career.ownedItems ?? []) {
     const baseId = baseIdOf(it);
-    const w = WEARABLE_ITEMS[baseId];
+    const w = PASS_WEARABLES[it.id] ?? WEARABLE_ITEMS[baseId];
     if (!w || seen.has(it.id)) continue;
     seen.add(it.id);
     out.push({ id: it.id, baseId, level: levelOf(it), slot: w.slot, label: w.label });
@@ -243,6 +263,38 @@ export type BodySlot = (typeof BODY_SLOTS)[number];
 /** What you picked per body slot: an owned item id, or "none". Absent: the best you own is worn (so a new buy shows). */
 export type ExtrasChoice = Partial<Record<BodySlot, string>>;
 
+/** No choice yet: casual off the pitch, your own boots in the kit. */
+export const DEFAULT_OUTFIT: NonNullable<CareerState["outfit"]> = { wear: "casual", casual: "hoodie", kit: "home", boots: "own" };
+/** The casual set a won suit is (home3d/outfits.ts), by the item's id. */
+const SUIT_SET: Record<string, string> = { "night-suit-pass": "night" };
+/** The Golden Ball Night Suit's colours: a black dinner suit, white shirt, black tie
+ *  (a little lighter than black: true black loses its folds in the game's drawn light). */
+export const NIGHT_SUIT = { coat: "#2a2d38", trousers: "#232630", shirt: "#f7f6f2", tie: "#14151b", shoes: "#15161a" };
+/** The night suit if you have won it (the Star Pass): what you wear on Golden Ball night. */
+export function nightSuitOf(career: Partial<Pick<CareerState, "ownedItems">>): typeof NIGHT_SUIT | null {
+  return (career.ownedItems ?? []).some((i) => i.id === "night-suit-pass") ? NIGHT_SUIT : null;
+}
+
+/** Is this thing of yours on you now (off the pitch)? */
+export function wearing(career: Pick<CareerState, "ownedItems" | "outfit">, itemId: string): boolean {
+  const o = career.outfit ?? DEFAULT_OUTFIT;
+  if (SUIT_SET[itemId]) return o.wear === "casual" && o.casual === SUIT_SET[itemId];
+  const mine = ownedWearables(career).find((w) => w.id === itemId);
+  if (!mine || mine.slot === "outfit") return false;
+  const pick = o.extras?.[mine.slot];
+  return pick !== undefined ? pick === itemId : ownedWearables(career).find((w) => w.slot === mine.slot)?.id === itemId;
+}
+
+/** Put a thing of yours on, or take it off: the same choice the wardrobe at home saves. */
+export function wearNow<C extends Pick<CareerState, "ownedItems" | "outfit">>(career: C, itemId: string, on: boolean): C {
+  const o = career.outfit ?? DEFAULT_OUTFIT;
+  const suit = SUIT_SET[itemId];
+  if (suit) return { ...career, outfit: on ? { ...o, wear: "casual", casual: suit } : { ...o, casual: DEFAULT_OUTFIT.casual } };
+  const mine = ownedWearables(career).find((w) => w.id === itemId);
+  if (!mine || mine.slot === "outfit") return career;
+  return { ...career, outfit: { ...o, extras: { ...(o.extras ?? {}), [mine.slot]: on ? itemId : "none" } } };
+}
+
 /**
  * What you wear on the body. A picked item you no longer own is dropped (sold, or a save from another device).
  * `unsold`: test pages only (UNSOLD_WEARABLES ids, any level 1-5 as "shades-l3").
@@ -255,7 +307,7 @@ export function wornExtras(career: Pick<CareerState, "ownedItems">, choice: Extr
     if (pick === "none") continue;
     const mine = owned.filter((o) => o.slot === slot);
     const it = (pick && mine.find((o) => o.id === pick)) || (pick === undefined ? mine[0] : undefined);
-    const look = it ? accessoryLook(it.baseId, it.level) : null;
+    const look = it ? accessoryLook(it.baseId, it.level, it.id) : null;
     if (look) out.push(look);
   }
   for (const u of unsold) {

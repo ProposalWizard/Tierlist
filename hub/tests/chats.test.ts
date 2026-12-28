@@ -30,6 +30,7 @@ describe("finding what somebody means", () => {
     const v = made("Why Raphinha left"); made("Cunha slips");
     const r = w.as(claude, "video.find", { q: "the raphinha video" }); expect(r.video).toBeNull(); expect(r.close.map((x) => x.id)).toEqual([v.id]); expect(r.why).toMatch(/no video called/);
     expect(w.as(claude, "video.find", { q: "Mbappe" }).close).toEqual([]);
+    const five = w.as(harry, "video.create", { title: "5 clubs that no longer exist" }), three = w.as(harry, "video.create", { title: "Guess the player from 3 clubs, not 5" }); expect(w.as(claude, "video.find", { q: "5 clubs" }).close.map((x) => x.id)).toEqual([five.id]); expect(w.as(claude, "video.find", { q: "clubs 5" }).close.map((x) => x.id).sort()).toEqual([five.id, three.id].sort());
   });
   it("knows what a web link is: an example, one of our posts, or an account", () => {
     const s = w.as(claude, "swipe.save", { url: "https://www.tiktok.com/@someone/video/7400000000000000001?lang=en", title: "A nice one" }), g = w.as(harry, "accounts.list", {}).groups[0]?.id ?? w.as(harry, "group.save", { name: "Main" }).id;

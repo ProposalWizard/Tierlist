@@ -1,8 +1,8 @@
 {
  "id": "arc-the-bins",
- "title": "Bin night",
+ "title": "You haven't got a cat",
  "owner": "tabloid",
- "summary": "Somebody has been through your bins, and on Sunday there's a story about what you eat. You know who. A season on, he wants a favour.",
+ "summary": "You're on the front of the Sunday paper, and it's what's in your bins. It's eleven tins of cat food, a knitting pattern and a caravan magazine. You haven't got a cat. He's done next door's.",
  "size": "small",
  "about": {
   "who": [
@@ -31,6 +31,10 @@
   {
    "slot": "tabloid",
    "pick": "tabloid"
+  },
+  {
+   "slot": "neighbour",
+   "pick": "neighbour"
   }
  ],
  "vars": {
@@ -41,25 +45,25 @@
  "ends": [
   {
    "id": "the-favour",
-   "title": "The favour",
-   "text": "A reporter went through your bins. A season later you let him have the story he wanted, and he owes you."
+   "title": "Page thirty-one",
+   "text": "You were on page thirty-one. It was very nice about your tiles. He gives you a wave now, on bin night."
   },
   {
    "id": "locked",
-   "title": "Locked bins",
-   "text": "Your bins have a lock on them now. The reporter still writes about you, from further away."
+   "title": "It's mainly the door",
+   "text": "He still does you, from over the road. It's mainly the door."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bin-1",
-   "title": "Sunday",
-   "stage": "phone",
+   "title": "Eleven tins",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bin-1",
-    "title": "Sunday",
+    "title": "Eleven tins",
     "category": "media",
     "place": "home:driveway",
     "size": "small",
@@ -73,7 +77,8 @@
      ]
     },
     "setup": [
-     "Sunday's {tabloid.outlet}: \"STAR'S SECRET TAKEAWAY SHAME\", with a photo of a pizza box and four kebab wrappers on your drive. {tabloid.name}'s name is on it. The pizza box was your brother's."
+     "Sunday. STAR'S CAT FOOD SHAME, it says, on the front of the {tabloid.outlet}. There's a photo. It's eleven tins, a knitting pattern and a caravan magazine. You haven't got a cat.",
+     "{tabloid.name}'s on your drive. {neighbour.name} next door's getting her bin in. She's doing it very quietly."
     ],
     "talk": {
      "start": "b1",
@@ -81,7 +86,7 @@
       "b1": {
        "who": "tabloid",
        "say": [
-        "He rings you himself on Monday, cheerful. \"No hard feelings. Want to give me a quote? Say it was a cheat day. Everyone loves a cheat day.\""
+        "\"No hard feelings,\" he says. \"How long have you been on the cat food?\""
        ],
        "replies": [
         {
@@ -91,21 +96,41 @@
          "end": "quote"
         },
         {
-         "id": "brother",
-         "label": "\"It was my brother's.\"",
+         "id": "cat",
+         "label": "\"I haven't got a cat.\"",
          "tone": "honest",
-         "end": "brother"
+         "goto": "b2"
         },
         {
          "id": "bins",
          "label": "\"Stay out of my bins.\"",
          "tone": "fiery",
          "end": "angry"
+        }
+       ]
+      },
+      "b2": {
+       "who": "tabloid",
+       "say": [
+        "\"No. That's the STORY,\" he says. He gets his pen out. \"Unless it's somebody else's.\" The bin's stopped, next door."
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"It's mine. I like the crunchy bits.\"",
+         "tone": "kind",
+         "end": "quote"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "hers",
+         "label": "\"That's her bin, that.\"",
+         "tone": "honest",
+         "end": "hers"
+        },
+        {
+         "id": "bins",
+         "label": "\"Get off my drive.\"",
+         "tone": "cold",
          "end": "angry"
         }
        ]
@@ -114,14 +139,19 @@
      "ends": {
       "quote": [
        {
-        "text": "\"STAR: IT WAS MY CHEAT DAY.\" It goes down well. A pizza place offers you a deal.",
+        "text": "I LOVE IT, SAYS STAR. A cat food firm sends you four hundred tins. They're all up your stairs. {neighbour.short} says she could probably find a home for them.",
         "effects": {
-         "fame": 1
+         "fame": 1,
+         "reputation": -2
         },
         "npc": [
          {
           "slot": "tabloid",
           "bond": 4
+         },
+         {
+          "slot": "neighbour",
+          "bond": 8
          }
         ],
         "arc": {
@@ -131,29 +161,40 @@
         }
        }
       ],
-      "brother": [
+      "hers": [
        {
-        "text": "\"STAR BLAMES BROTHER.\" Your brother rings you, and then the paper, and makes it worse.",
+        "text": "It's her the next Sunday. CAT WOMAN, it says. She goes out in dark glasses. She hasn't got a cat, either. It was for a hedgehog.",
         "effects": {
-         "fame": 1,
-         "reputation": -1
+         "reputation": 1
         },
         "npc": [
          {
           "slot": "tabloid",
           "bond": 2
+         },
+         {
+          "slot": "neighbour",
+          "bond": -8,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "told-the-paper-it-was-my-bin",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "quote"
+          "path": "hers"
          }
         }
        }
       ],
       "angry": [
        {
-        "text": "You buy a bin with a padlock. It's in the paper the next Sunday: \"STAR LOCKS BINS.\"",
+        "text": "You put a padlock on it. STAR LOCKS BINS, it says, the next Sunday. He's still doing hers. Now you've had a perm.",
         "npc": [
          {
           "slot": "tabloid",
@@ -182,14 +223,18 @@
      {
       "slot": "tabloid",
       "pick": "tabloid"
+     },
+     {
+      "slot": "neighbour",
+      "pick": "neighbour"
      }
     ]
    },
-   "hint": "There's a story about your bins"
+   "hint": "You're on the front of the paper"
   },
   {
    "id": "bin-1d-deep",
-   "title": "The bin men",
+   "title": "What d'you want to be?",
    "stage": "3d",
    "after": {
     "beat": "bin-1",
@@ -200,103 +245,117 @@
    },
    "event": {
     "id": "arc-bin-1d-deep",
-    "title": "The bin men",
+    "title": "What d'you want to be?",
     "category": "media",
     "place": "home:driveway",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
     "screen": "telltale",
-    "speaker": "tabloid",
+    "speaker": "neighbour",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "Bin day. The bin men are standing by your drive with your bins. One of them is holding up the padlock{if arc.path=='quote'}, or a newspaper with your cheat day on it{/if}."
+     "It's bin night. {neighbour.short}'s got her bin open, and she's arranging it.",
+     "{if arc.path=='hers'}\"I've had him at my gate all week,\" she says. \"It's your turn.\"{/if}{if !arc.path=='hers'}\"He does mine first,\" she says. \"Then he puts that it's you.\"{/if}"
     ],
     "talk": {
      "start": "a",
      "nodes": {
       "a": {
-       "who": "tabloid",
+       "who": "neighbour",
        "say": [
-        "\"Mate. Are we in the paper now? My missus wants to know.\""
+        "\"What d'you want to be this week?\" she says. She's got a snorkel. She's got a wig. She's got half a wedding cake."
        ],
        "replies": [
         {
-         "id": "sign",
-         "label": "Sign the paper for them.",
-         "tone": "kind",
-         "end": "sign"
-        },
-        {
-         "id": "tea",
-         "label": "\"Tea?\"",
-         "tone": "kind",
-         "end": "tea"
-        },
-        {
-         "id": "laugh",
-         "label": "\"Only on Sundays.\"",
+         "id": "snorkel",
+         "label": "\"Go on. The snorkel.\"",
          "tone": "confident",
-         "end": "laugh"
+         "end": "snorkel"
+        },
+        {
+         "id": "wig",
+         "label": "\"Whose wig is that?\"",
+         "tone": "honest",
+         "end": "wig"
+        },
+        {
+         "id": "stop",
+         "label": "\"Can you not?\"",
+         "tone": "calm",
+         "end": "stop"
         }
        ]
       }
      },
      "ends": {
-      "sign": [
+      "snorkel": [
        {
-        "text": "They take a photo with you and the bins. It does better online than anything the tabloid wrote.",
+        "text": "STAR'S SECRET SNORKEL. The gaffer's got it on his desk. \"Can you not swim?\" he says.",
+        "effects": {
+         "boss": -1,
+         "fans": 2
+        },
         "npc": [
          {
-          "slot": "tabloid",
-          "grudge": 2
-         }
-        ],
-        "remember": [
+          "slot": "neighbour",
+          "bond": 8
+         },
          {
-          "slot": "you",
-          "tag": "posed-with-the-bin-men",
-          "strength": 1
+          "slot": "tabloid",
+          "respect": -2
          }
         ],
         "arc": {
          "set": {
-          "deep": "sign"
+          "deep": "snorkel"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "tea": [
+      "wig": [
        {
-        "text": "Three teas on the wall. They tell you who was in your bins: a man in a white car, two Tuesdays running.",
+        "text": "\"Never you mind,\" she says. She puts it in. IS IT HIS? it says, on the Sunday. There's an arrow. A lad at the lights gets out of his van, and gives it a pull.",
+        "effects": {
+         "reputation": -1,
+         "fans": 1
+        },
         "npc": [
          {
-          "slot": "tabloid",
+          "slot": "neighbour",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "wig"
+         }
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "She gets it all out again. She puts one glove in. On the Sunday it's nine pages, about the glove.",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -2,
           "respect": 2
+         },
+         {
+          "slot": "tabloid",
+          "bond": 1
          }
         ],
         "arc": {
          "set": {
-          "deep": "tea"
+          "deep": "stop"
          }
-        },
-        "cutscene": "cs-canteen"
-       }
-      ],
-      "laugh": [
-       {
-        "text": "They laugh and go.",
-        "arc": {
-         "set": {
-          "deep": "laugh"
-         }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ]
      }
@@ -307,32 +366,36 @@
      {
       "slot": "tabloid",
       "pick": "tabloid"
+     },
+     {
+      "slot": "neighbour",
+      "pick": "neighbour"
      }
     ]
    },
-   "hint": "The bin men have a question"
+   "hint": "Next door's got a bag for him"
   },
   {
    "id": "bin-2",
-   "title": "The favour",
+   "title": "It's got to be true",
    "stage": "phone",
    "after": {
     "beat": "bin-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     20
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bin-2",
-    "title": "The favour",
+    "title": "It's got to be true",
     "category": "media",
     "place": "home:door",
     "size": "small",
     "rarity": "callback",
     "template": "phone-call",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "tabloid",
     "trigger": {
      "when": [
@@ -340,18 +403,87 @@
      ]
     },
     "setup": [
-     "A season on. {tabloid.short} rings. His editor wants a picture of you at home, a real one, for a feature, and he's got a week.",
-     "{if arc.path=='locked'}\"I won't touch the bins. Promise.\"{/if}",
-     "{if arc.deep=='sign'}The bin men photo is still about. The reporter hates it.{/if}"
+     "It's {tabloid.short}. He's whispering. He's got a new editor, and she can hear him."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "yes",
-      "label": "\"Come round Thursday. Bring your own milk.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "tabloid",
+      "pick": "tabloid"
+     },
+     {
+      "slot": "neighbour",
+      "pick": "neighbour"
+     }
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "tabloid",
+       "say": [
+        "\"She says it's got to be TRUE,\" he says. \"I've not done one of them. Can I have a look at your kitchen?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Thursday. Bring your own milk.\"",
+         "tone": "kind",
+         "end": "yes",
+         "told": "come-thursday"
+        },
+        {
+         "id": "what",
+         "label": "\"What d'you mean, true?\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "said-no"
+        }
+       ]
+      },
+      "n2": {
+       "who": "tabloid",
+       "say": [
+        "\"She's CHECKING,\" he says. It's gone quiet. \"Look, what have you got? Have you got tiles?\"",
+        "{if arc.deep=='snorkel'}\"She rang up about the snorkel.\"{/if}{if arc.deep=='wig'}\"She rang up about the wig.\"{/if}{if arc.deep=='stop'}\"She rang up about the glove.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "tiles",
+         "label": "\"Yeah, I've got tiles.\"",
+         "tone": "kind",
+         "end": "yes"
+        },
+        {
+         "id": "sorry",
+         "label": "\"Do next door a sorry first.\"",
+         "tone": "brave",
+         "end": "sorry"
+        },
+        {
+         "id": "no",
+         "label": "\"Leave my tiles out of it.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
        {
-        "text": "He comes round, drinks his own milk and gets a nice photo of you and the dog next door. He sends a bottle at Christmas with a card: \"Owe you.\"",
+        "text": "He takes his shoes off at the door. He's brought a pint of milk, with his name on. He's looked at everything by four o'clock, and there's nothing wrong with any of it. He looks terrible. HE'S GOT NICE TILES, it says.",
+        "effects": {
+         "energy": -1,
+         "reputation": 2
+        },
         "npc": [
          {
           "slot": "tabloid",
@@ -371,38 +503,65 @@
         }
        }
       ],
-      "told": "come-thursday"
-     },
-     {
-      "id": "no",
-      "label": "\"No.\"",
-      "tone": "cold",
-      "outcomes": [
+      "sorry": [
        {
-        "text": "He does the feature anyway, with a photo of your front door from across the road.",
+        "text": "It's four lines, at the bottom, next to the crossword. She's cut it out. It's on her front door, facing out. Then he comes round and does your tiles.",
+        "effects": {
+         "energy": -1,
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "tabloid",
+          "bond": 3,
+          "grudge": -4
+         },
+         {
+          "slot": "neighbour",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "let-me-in-for-the-feature",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-favour"
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "He does it from over the road. STAR'S DOOR, it says. It's all true. It's a door.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": -3,
           "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "told-me-to-stay-out-of-the-bins",
+          "strength": 2
          }
         ],
         "arc": {
          "end": "locked"
         }
        }
-      ],
-      "told": "said-no"
+      ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "tabloid",
-      "pick": "tabloid"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the reporter wants something"
+   "hint": "It's the man from the paper"
   }
  ]
 }

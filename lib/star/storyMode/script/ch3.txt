@@ -447,7 +447,7 @@ YOU: Then forget about it.
 MARV: I look like I'm putting a duvet cover on.
 PLAY cage2
 IF cage2.his2
-> It goes in off the painted post. He looks at his foot.
+> It goes in. He looks at his foot.
 MARV: Did you see that?
 YOU: I saw one.
 ELSE

@@ -1,6 +1,7 @@
 "use client";
 import { happinessOf } from "@/lib/star/relationships";
 import { useState } from "react";
+import { shownSkill } from "@/lib/star/rating";
 import type { CareerState } from "@/lib/star/types";
 import { actionsLeft } from "@/lib/star/week";
 import { formatMoney, formatWallet } from "@/lib/star/money";
@@ -85,9 +86,9 @@ export default function FreeAgentShell({
         {tab === "home" && (
           <div className="space-y-3">
             {trial && !finished && (
-              <Panel title={stage ? `Trial — up next: ${STAGE_LABEL[stage]}` : "Trial"}>
+              <Panel title={stage ? `Trial. Up next: ${STAGE_LABEL[stage]}` : "Trial"}>
                 <p className="text-[12px] font-bold text-white/70">
-                  Somebody is watching. Finish it.
+                  There&apos;s a man with a clipboard. Go and finish it.
                 </p>
                 {onTrial && (
                   <button
@@ -112,8 +113,8 @@ export default function FreeAgentShell({
                 {trialDue(career) ? (
                   <>
                     <p className="mt-2 text-[12px] font-bold leading-relaxed text-emerald-300">
-                      A club down the leagues wants a look at you. Lower bar,
-                      same afternoon.
+                      A club further down wants a look at you. They&apos;re not as
+                      fussy.
                     </p>
                     <button
                       onClick={() => { onCareer(grantTrial(career)); setNote("They want you in on Tuesday."); }}
@@ -124,8 +125,8 @@ export default function FreeAgentShell({
                   </>
                 ) : (
                   <p className="mt-2 text-[12px] font-bold leading-relaxed text-white/60">
-                    out of 100. Nothing this week — keep yourself right.
-                    Somebody usually comes looking within a month.
+                    out of 100. Nobody&apos;s rung this week. Keep yourself fit.
+                    Somebody usually rings within a month.
                     <span className="mt-1 block text-white/40">
                       {Math.max(0, WEEKS_BETWEEN_TRIALS - (career.weeksSinceTrial ?? 0))} week(s) to go
                     </span>
@@ -136,9 +137,8 @@ export default function FreeAgentShell({
 
             <Panel title="Where you are">
               <p className="text-[12px] font-bold leading-relaxed text-white/70">
-                No club, no contract. {formatMoney(FREE_AGENT_WEEKLY_PAY)} a week comes in and that
-                is all of it. Train in the garden, keep yourself right, and wait
-                for somebody to give you a look.
+                No club. {formatMoney(FREE_AGENT_WEEKLY_PAY)} a week comes in and that&apos;s your
+                lot. Train in the garden, keep yourself fit, keep your phone on.
               </p>
             </Panel>
           </div>
@@ -147,12 +147,12 @@ export default function FreeAgentShell({
         {tab === "gym" && (
           <Panel title="The garden gym">
             <p className="text-[12px] font-bold leading-relaxed text-white/70">
-              Weights and a wall. It will get you fit and it will get you sharp,
-              but only so far — nobody is coaching you, and there is a ceiling
-              at {GARDEN_GYM_CAP} on what you can reach on your own.
+              Weights and a wall. It&apos;ll get you fit and it&apos;ll get you sharp,
+              but only up to {shownSkill(GARDEN_GYM_CAP)}. There&apos;s no coach out here, and the
+              wall can only teach you so much.
             </p>
-            <Bar label="Power" value={career.skills.power} cap={GARDEN_GYM_CAP} />
-            <Bar label="Technique" value={career.skills.technique} cap={GARDEN_GYM_CAP} />
+            <Bar label="Power" value={shownSkill(career.skills.power)} cap={shownSkill(GARDEN_GYM_CAP)} />
+            <Bar label="Technique" value={shownSkill(career.skills.technique)} cap={shownSkill(GARDEN_GYM_CAP)} />
             <Do label="Train" disabled={left <= 0} onClick={() => act("gym")} />
           </Panel>
         )}
@@ -160,7 +160,7 @@ export default function FreeAgentShell({
         {tab === "games" && (
           <Panel title="Video games">
             <p className="text-[12px] font-bold leading-relaxed text-white/70">
-              Costs you nothing but the afternoon.
+              It&apos;s free. You will lose the afternoon.
             </p>
             <Do label="Play" disabled={left <= 0} onClick={() => act("games")} />
           </Panel>
@@ -169,7 +169,8 @@ export default function FreeAgentShell({
         {tab === "social" && (
           <Panel title="Out with your mates">
             <p className="text-[12px] font-bold leading-relaxed text-white/70">
-              Does you more good than the console. Costs a bit more too.
+              Better for you than the console. Costs a bit more. It&apos;s always
+              your round.
             </p>
             <Do label="Go out" disabled={left <= 0} onClick={() => act("social")} />
           </Panel>
@@ -188,7 +189,7 @@ export default function FreeAgentShell({
             ever pays the ★10 — it was displayed here and credited by nothing. */}
         {left <= 0 && (
           <div className="mt-3 rounded-xl bg-amber-500/15 p-3">
-            <div className="text-[12px] font-bold text-amber-200">That is the week gone.</div>
+            <div className="text-[12px] font-bold text-amber-200">That&apos;s the week gone.</div>
             <button
               onClick={() => {
                 onCareer(endFreeAgentWeek(career));
@@ -226,8 +227,8 @@ export default function FreeAgentShell({
           active={false}
           onClick={() => setNote(
             left > 0
-              ? `Not yet — you have ${left} day${left === 1 ? "" : "s"} left in the week.`
-              : "That is the week gone. End it from Home.",
+              ? `Not yet. You've got ${left} day${left === 1 ? "" : "s"} left this week.`
+              : "That's the week gone. End it from Home.",
           )}
         />
       </div>

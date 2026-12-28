@@ -2,17 +2,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import {
-  allowReplaceOnline, backupCareer, fetchOnlineSlots, listCareerBackups, loadCareerFromCloud, peekSlotCareer, slotScope, wantsReplaceOnline,
-  type OnlineSlotsAnswer, type SaveSlotSummary,
+  allowReplaceOnline, backupCareer, careerFromBackup, fetchOnlineSlots, listCareerBackups, loadCareerFromCloud, peekSlotCareer, slotScope, wantsReplaceOnline,
+  type CareerBackup, type OnlineSlotsAnswer, type SaveSlotSummary,
 } from "@/lib/star/storage";
 import { mergeSaveCards, startCareerAllowed, type OnlineCheck, type OnlineSlot, type SaveCard } from "@/lib/star/onlineSlots";
 import { timeAgo } from "@/lib/star/saveClash";
 import { PACKED_APP } from "@/lib/app/packed";
 import { PressButton, rgba } from "./ui";
 import { SetCard, SetHead, SetNote } from "./settingsKit";
-import { backupCount } from "@/lib/star/saveBackups";
+import { allBackupRows, backupCount } from "@/lib/star/saveBackups";
 import SaveBackupsView from "./SaveBackupsView";
 import TestCareerCard from "./TestCareerCard";
+import SaveWontOpen from "./SaveWontOpen";
+import SaveTimesLines from "./SaveTimesLines";
+import { fetchAccountBackups, type AccountBackups } from "@/lib/star/accountBackups";
 
 /**
  * SAVES — switch between careers, or start a fresh one, without losing any
@@ -59,8 +62,13 @@ interface Props {
   /** A backup was restored into `slot` (SaveBackupsView). `closed`: the
    *  Backups page has just been shut, so the page may reload the save. */
   onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
+  /** Test pages: the account's backups without a server. */
+  fetchAccount?: () => Promise<AccountBackups>;
   /** For a test page: a fixed clock for the Backups page. */
   backupsNow?: number;
+  /** A slot changed on this device without the career on screen changing:
+   *  read the list again (a save that won't open went to Backups). */
+  onSavesChanged?: () => void;
 }
 
 function isAppleTouch(): boolean {
@@ -79,7 +87,7 @@ function headline(o: OnlineSlot): string {
   return `Season ${o.season ?? 1}, ${o.club}`;
 }
 
-export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew, onDelete, glow = "#10b981", accountScope, fetchOnline, forceIosNote, currentCareer, onRestored, backupsNow }: Props) {
+export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew, onDelete, glow = "#10b981", accountScope, fetchOnline, forceIosNote, currentCareer, onRestored, backupsNow, onSavesChanged, fetchAccount }: Props) {
   // Two taps to delete, on the screen — no browser box, which exits full screen.
   const [armed, setArmed] = useState<number | null>(null);
   const [armedReplace, setArmedReplace] = useState<number | null>(null);
@@ -92,6 +100,20 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
   const [backupsFor, setBackupsFor] = useState<number | null>(null);
   // Read once per change of the list, not on every redraw: backups are big.
   const backupList = useMemo(() => (accountScope ? listCareerBackups(accountScope) : []), [accountScope, saves, backupsFor]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Backups kept with the account (lib/star/accountBackups.ts): asked once the
+  // server says there is an account, so a signed-out player never asks.
+  const [account, setAccount] = useState<AccountBackups | null>(null);
+  const askAccount = useCallback(() => {
+    if (!accountScope || PACKED_APP || (fetchOnline && !fetchAccount)) return;
+    void (fetchAccount ?? fetchAccountBackups)().then(setAccount);
+  }, [accountScope, fetchAccount, fetchOnline]);
+  useEffect(() => { if (check === "ok") askAccount(); }, [check, askAccount]);
+  const countFor = (slot: number) => {
+    const all = account?.backups.some((a) => a.slot === slot)
+      ? allBackupRows(backupList, account.backups, slot, (b) => careerFromBackup(b as CareerBackup), null).length : null;
+    return all ?? backupCount(backupList, slot);
+  };
 
   const refresh = useCallback(() => {
     if (PACKED_APP) return;
@@ -111,6 +133,18 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
   }, [accountScope, saves]);
 
   const cards: SaveCard<SaveSlotSummary>[] = mergeSaveCards(saves, online, check);
+  const counts = useMemo(() => new Map(saves.map((s) => [s.slot, countFor(s.slot)])), [saves, backupList, account]); // eslint-disable-line react-hooks/exhaustive-deps
+  const backupsButton = (slot: number) => accountScope && (counts.get(slot) ?? 0) > 0 && (
+    <button
+      data-save-backups={slot}
+      onClick={() => setBackupsFor(slot)}
+      className="kib-press mt-1.5 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left"
+      style={{ background: "rgba(3,7,18,.35)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.1)" }}
+    >
+      <span className="text-[11px] font-black text-white">Backups · {counts.get(slot)}</span>
+      <span aria-hidden className="text-[12px] font-black text-white/80">›</span>
+    </button>
+  );
 
   return (
     <SetCard tone={glow}>
@@ -138,12 +172,22 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
         </SetNote>
       )}
 
+      {accountScope && currentCareer && <SaveTimesLines accountScope={accountScope} slot={activeSlot} career={currentCareer} />}
+
       <div className="mt-2 space-y-1.5">
         {cards.map((card) => {
           const save = card.local ?? { slot: card.slot, empty: true };
           const isActive = card.slot === activeSlot;
           const o = card.online;
           const onlineOnly = card.kind === "online";
+          if (card.kind === "wont-open") {
+            return (
+              <div key={card.slot}>
+                <SaveWontOpen slot={card.slot} accountScope={accountScope} online={!card.local?.wontOpen} playerName={card.local?.playerName ?? o?.playerName} onMoved={() => onSavesChanged?.()} />
+                {backupsButton(card.slot)}
+              </div>
+            );
+          }
           return (
             <div
               key={card.slot}
@@ -262,17 +306,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
                 </div>
               </div>
 
-              {accountScope && backupCount(backupList, card.slot) > 0 && (
-                <button
-                  data-save-backups={card.slot}
-                  onClick={() => setBackupsFor(card.slot)}
-                  className="kib-press mt-1.5 flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left"
-                  style={{ background: "rgba(3,7,18,.35)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.1)" }}
-                >
-                  <span className="text-[11px] font-black text-white">Backups · {backupCount(backupList, card.slot)}</span>
-                  <span aria-hidden className="text-[12px] font-black text-white/80">›</span>
-                </button>
-              )}
+              {backupsButton(card.slot)}
 
               {warned === card.slot && (
                 <p data-save-warning role="alert" className="mt-1.5 rounded-lg bg-amber-500/20 px-2 py-1.5 text-[11px] font-black leading-snug text-amber-100" style={{ boxShadow: "inset 0 0 0 1px rgba(251,191,36,.5)" }}>
@@ -322,6 +356,8 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
           readSlot={(s) => peekSlotCareer(accountScope, s)}
           glow={glow}
           now={backupsNow}
+          account={account}
+          onAccountChanged={askAccount}
           onRestored={(s, c) => onRestored?.(s, c, false)}
           onClose={(restored) => {
             const s = backupsFor;

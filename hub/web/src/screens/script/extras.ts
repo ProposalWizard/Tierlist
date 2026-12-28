@@ -57,7 +57,7 @@ export const extras = (desk: Desk) => Extension.create({
     return {
       Tab: box(nextBox, 1), "Shift-Tab": box(nextBox, -1), "Shift-Enter": ({ editor }) => isInTable(editor.state) && editor.commands.setHardBreak(),
       Enter: ({ editor }) => { if (isInTable(editor.state)) return boxBelow(editor.state, editor.view.dispatch); const tr = writeAfter(editor.state); if (tr) editor.view.dispatch(tr); return !!tr; },
-      "Mod-s": () => { desk.save(); return true; }, "Mod-Shift-k": () => { desk.link(); return true; }, "Mod-u": () => true, // nothing here is underlined: that would look like a link
+      "Mod-s": () => { desk.save(); return true; }, "Mod-u": () => true, // nothing here is underlined: that would look like a link
     };
   },
   addProseMirrorPlugins() {
@@ -80,6 +80,8 @@ export const extras = (desk: Desk) => Extension.create({
         state: { init: () => DecorationSet.empty, apply(tr, was) { let set = was.map(tr.mapping, tr.doc); const m = tr.getMeta(holes) as { id: string; pos: number; dom: HTMLElement } | { drop: string } | undefined; if (m && "drop" in m) set = set.remove(set.find(undefined, undefined, (x) => x.id === m.drop)); else if (m) set = set.add(tr.doc, [Decoration.widget(m.pos, m.dom, { id: m.id, key: m.id, side: -1, ignoreSelection: true })]); return set; } },
         props: { decorations(s) { return this.getState(s); } },
       }),
+      // With words picked it makes a link of them. Without, it is the hub's own key for finding things.
+      new Plugin({ props: { handleKeyDown(view, e) { const { selection: x } = view.state; if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k" || !(x instanceof TextSelection) || x.empty) return false; e.preventDefault(); e.stopPropagation(); desk.link(); return true; } } }),
       new Plugin({ props: { handleTextInput(view, _f, _t, text) { const tr = view.state.selection instanceof NodeSelection ? writeAfter(view.state, text) : null; if (tr) view.dispatch(tr); return !!tr; } } }),
       tableEditing(),
     ];

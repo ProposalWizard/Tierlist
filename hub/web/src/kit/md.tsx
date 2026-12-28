@@ -3,7 +3,7 @@
  * whatever is in it, it can only ever become words, never web code.
  */
 import { Bookmark, Clapperboard, FileText, Paperclip, Shapes, type LucideIcon } from "lucide-react";
-import { createElement, memo, useMemo, type ReactNode } from "react";
+import { createElement, memo, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { addressesIn, isWeb, read, type Block } from "../../../shared/markdown";
 import { readAddress, type Placed, type Ref } from "../../../shared/page";
@@ -18,10 +18,13 @@ export const PLACED_ICON: Record<Placed, LucideIcon> = { swipe: Bookmark, video:
 export const placeOf = (what: Placed, id: string): string | null => (what === "swipe" ? `/swipe?open=${id}` : what === "file" ? null : `/${what}/${id}`);
 
 const outside = { target: "_blank", rel: "noreferrer nofollow" } as const;
-/** A file's address runs out after a while, so it is asked for when it is shown, and again before it is too old. */
-export function useFile(id: string) { const q = useQ("file.links", { ids: [id] }, { every: 40 * 60_000 }); return { url: q.data?.[id] ?? null, gone: q.data ? !q.data[id] : false, again: () => void q.refetch() }; }
+/** A file's address runs out after a while, so it is asked for when it is shown, and again before it is too old. `again`: it didn't load. A new address is asked for once in a while, so a broken file doesn't ask for ever. */
+export function useFile(id: string) {
+  const q = useQ("file.links", { ids: [id] }, { every: 40 * 60_000 }), last = useRef(0), [bad, setBad] = useState<string | null>(null), url = q.data?.[id] ?? null;
+  return { url, gone: q.data ? !q.data[id] : false, /** This address doesn't work, and there is no newer one. */ broken: !!url && url === bad, again: () => { setBad(url); if (Date.now() - last.current > 30_000) { last.current = Date.now(); void q.refetch(); } } };
+}
 function FileLink({ id, children }: { id: string; children: ReactNode }) { const { url } = useFile(id); return url ? <a href={url} {...outside}>{children}</a> : <>{children}</>; }
-function Picture({ id, name }: { id: string; name: string }) { const { url, gone, again } = useFile(id); return url ? <img src={url} alt={name} loading="lazy" onError={again} /> : <span className={css.hole}>{gone ? `The picture "${name}" is gone.` : ""}</span>; }
+function Picture({ id, name }: { id: string; name: string }) { const { url, gone, broken, again } = useFile(id); return url && !broken ? <img src={url} alt={name} loading="lazy" onError={again} /> : <span className={css.hole}>{gone ? `The picture "${name}" is gone.` : broken ? `The picture "${name}" can't be shown right now.` : ""}</span>; }
 
 /** A placed thing by name, going to where it lives. */
 function Named({ of: { what, id, name } }: { of: Ref }) {
@@ -55,7 +58,7 @@ function plain(text: string, key: number): ReactNode[] {
 /** Draws blocks. `placed` draws an example, a video… its own way (as a card). Without it they are named links. */
 export function Blocks({ of, placed }: { of: readonly Block[]; placed?: (r: Ref) => ReactNode }) {
   const one = (b: Block, i: number): ReactNode => {
-    const all = () => (b.content ?? []).map(one), a = b.attrs ?? {}, change = a.change as "added" | "removed" | undefined;
+    const all = () => run(b.content ?? []), a = b.attrs ?? {}, change = a.change as "added" | "removed" | undefined;
     const block = (): ReactNode => {
       switch (b.type) {
         case "paragraph": return b.content ? <p key={i}>{words(b.content)}</p> : <p key={i} className={css.empty} />;
@@ -75,9 +78,12 @@ export function Blocks({ of, placed }: { of: readonly Block[]; placed?: (r: Ref)
         default: return null;
       }
     };
-    return change && !/^(listItem|taskItem|tableRow)$/.test(b.type) ? <div key={i} className={css[change]}><b className={css.sign}>{change === "added" ? "Added" : "Taken out"}</b>{block()}</div> : block();
+    return block();
   };
-  return <>{of.map(one)}</>;
+  /** Blocks under each other that all came, or all went, stand in one box. */
+  const changeOf = (b: Block) => (/^(listItem|taskItem|tableRow)$/.test(b.type) ? null : (b.attrs?.change as "added" | "removed" | undefined) ?? null);
+  const run = (list: readonly Block[]): ReactNode[] => { const out: ReactNode[] = []; for (let i = 0; i < list.length;) { const c = changeOf(list[i]!), k = i; if (!c) { out.push(one(list[i]!, i++)); continue; } while (i < list.length && changeOf(list[i]!) === c) i++; out.push(<div key={k} className={css[c]}><b className={css.sign}>{c === "added" ? "Added" : "Taken out"}</b>{list.slice(k, i).map(one)}</div>); } return out; };
+  return <>{run(of)}</>;
 }
 /** `page`: the size of a page you came to read, not of a note in a corner. */
 export const Md = memo(function Md({ children, page, placed }: { children: string; page?: boolean; placed?: (r: Ref) => ReactNode }) {

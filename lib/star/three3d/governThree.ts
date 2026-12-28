@@ -17,7 +17,7 @@
 import type * as THREE from "three";
 import { Governor, governedPixelRatio, type GovRung } from "./governor";
 import type { Quality3d } from "./quality";
-import { installShadowCache } from "./shadowCache";
+import { freeShadows, installShadowCache } from "./shadowCache";
 
 /** People further than this from the camera stop casting on the lite rung (metres; 0 = none cast). */
 export const LITE_CAST_M = 0;
@@ -151,6 +151,6 @@ export function governScene(T: typeof import("three"), o: {
       if (!o.ownPixelRatio) o.renderer.setPixelRatio(governedPixelRatio(base, gov.rung, dpr));
     },
     refreshPeople() { people = collectPeople(o.scene); if (shadowMode) limitPeopleCasters(o.scene, o.camera, shadowMode === "full" || (shadowMode === "lite" && o.litePeopleCast) ? Infinity : LITE_CAST_M, people); },
-    dispose() { gov.dispose(); },
+    dispose() { gov.dispose(); freeShadows(o.renderer, o.lights ?? []); },
   };
 }

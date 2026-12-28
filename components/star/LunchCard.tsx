@@ -20,7 +20,12 @@ const C1 = "#f59e0b";
  * `focus` (the 3D canteen, components/star/World3D.tsx): "plates" at the counter (the plates only, no table), "table"
  * sat with one team-mate (`mate`: his row only). Absent: the whole card (the Training page). Same rules either way.
  */
-export default function LunchCard({ career, onCareer, focus, mate }: { career: CareerState; onCareer: (c: CareerState) => void; focus?: "plates" | "table"; mate?: string }) {
+export default function LunchCard({ career, onCareer, focus, mate, folded = false }: {
+  career: CareerState; onCareer: (c: CareerState) => void; focus?: "plates" | "table"; mate?: string;
+  /** One line until it is tapped (the Training page: whole, it is 510 px tall and pushed the drills off the first screen). */
+  folded?: boolean;
+}) {
+  const [open, setOpen] = useState(!folded);
   const hall = hallOf(career);
   const status = lunchStatus(career);
   const had = lunchToday(career);
@@ -44,8 +49,8 @@ export default function LunchCard({ career, onCareer, focus, mate }: { career: C
     setTalk({ id: m.id, line: r.line, extra: bits });
     onCareer(r.career);
   };
-  const mates = focus === "plates" ? [] : (had && had.plate !== "skip" ? lunchMates(career) : []).filter((m) => !mate || m.id === mate);
-  const showPlates = focus !== "table";
+  const mates = !open || focus === "plates" ? [] : (had && had.plate !== "skip" ? lunchMates(career) : []).filter((m) => !mate || m.id === mate);
+  const showPlates = open && focus !== "table";
 
   return (
     <div
@@ -64,13 +69,26 @@ export default function LunchCard({ career, onCareer, focus, mate }: { career: C
             {hall.icon}
           </span>
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-black leading-tight text-white">Lunch <span className="text-[12px] font-bold text-white/55">· {hall.title}</span></div>
-          <div className="mt-0.5 text-[11.5px] font-bold text-white/70" data-lunch-status={status}>{sub}</div>
-        </div>
+        {(() => {
+          const words = (
+            <>
+              <span className="block text-[15px] font-black leading-tight text-white">Lunch <span className="text-[12px] font-bold text-white/55">· {hall.title}</span></span>
+              <span className="mt-0.5 block text-[11.5px] font-bold text-white/70" data-lunch-status={status}>{sub}</span>
+            </>
+          );
+          return folded
+            ? <button className="min-w-0 flex-1 self-stretch text-left" aria-expanded={open} onClick={() => setOpen(!open)}>{words}</button>
+            : <div className="min-w-0 flex-1">{words}</div>;
+        })()}
         {status === "early" && !had && (
-          <button onClick={() => { setMsg(null); onCareer(waitForLunch(career)); }} className="kib-press shrink-0 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 px-3 py-1.5 text-[12px] font-black uppercase tracking-wide text-white">
+          <button onClick={() => { setMsg(null); setOpen(true); onCareer(waitForLunch(career)); }} className="kib-press shrink-0 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 px-3 py-1.5 text-[12px] font-black uppercase tracking-wide text-white">
             Wait till {hhmm(LUNCH_FROM)}
+          </button>
+        )}
+        {folded && (status !== "early" || had) && (
+          <button onClick={() => setOpen(!open)} aria-label={open ? "Close lunch" : "Open lunch"}
+            className={`kib-press shrink-0 rounded-full px-3 py-1.5 text-[12px] font-black uppercase tracking-wide text-white ${canEat && !open ? "bg-gradient-to-b from-amber-400 to-amber-600" : "bg-white/10"}`}>
+            {open ? "Close" : canEat ? "Eat ›" : "Open ›"}
           </button>
         )}
       </div>

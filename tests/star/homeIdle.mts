@@ -8,7 +8,7 @@
  * of the nose, the mouth under the nose, the chin under the mouth); blinks and
  * glances come from t alone and stay in range.
  */
-import { homeIdleAt, homeSway, HOME_IDLE_BEATS, HOME_IDLE_ROUND, HOME_IDLE_FADE } from "../../lib/star/homeIdle";
+import { homeIdleAt, homeSway, homeCheerAt, homeCheerClip, HOME_IDLE_BEATS, HOME_IDLE_ROUND, HOME_IDLE_FADE } from "../../lib/star/homeIdle";
 import { blinkAt, wanderGaze, toonFaceFor, toonFaceLandmarks, TOON_EXPRESSIONS } from "../../lib/star/style3d/toon/face";
 import { TOON_FACE_LANDMARKS } from "../../lib/star/style3d/toon/faceLandmarks";
 import { TOON_HEADS } from "../../lib/star/style3d/toon/bodies";
@@ -20,6 +20,21 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 const LEN: Record<string, number> = { idle: 3.38, juggle: 1.2, talk: 5, stretch: 6 };
 const all = (c: string) => c in LEN;
 const len = (c: string) => LEN[c] ?? 1;
+
+// ── he celebrates (J2) ──
+{
+  check(homeCheerClip(0, () => true) !== homeCheerClip(1, () => true), "two taps, two different celebrations");
+  check(homeCheerClip(0, () => false) === null, "a body with no celebration just goes on");
+  let was = 0;
+  for (let s = 0; s <= 2; s += 1 / 30) {
+    const p = homeCheerAt(homeIdleAt(8 + s, all, len), "celebrate_fist", s, 2);
+    const sum = p.clips.reduce((a, c) => a + c[2], 0), w = p.clips.find((c) => c[0] === "celebrate_fist")?.[2] ?? 0;
+    check(Math.abs(sum - 1) < 1e-3, `cheer ${s.toFixed(2)}: weights add to 1 (${sum.toFixed(3)})`);
+    check(Math.abs(w - was) < 0.35, `cheer ${s.toFixed(2)}: blends in and out, no jump`);
+    was = w;
+  }
+  check(homeCheerAt(homeIdleAt(9, all, len), "celebrate_fist", 1, 2).drop === 1, "his ball is on the grass while he celebrates");
+}
 
 // ── the Home round ──
 {

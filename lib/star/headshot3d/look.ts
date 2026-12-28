@@ -81,7 +81,9 @@ export const CARD_SHOT = {
 export const CARD_SHOT_VERSION = 1;
 
 /** Which picture: the round head-and-shoulders headshot, or the card's head-to-waist portrait. */
-export type HeadshotFrame = "head" | "card";
+/** "talk": the card's framing again, bigger, for the person behind a story card (StoryPerson.tsx, I3). */
+export type HeadshotFrame = "head" | "card" | "talk";
+export const TALK_PX = 580;
 
 export interface HeadshotKit { shirt: string; trim: string; shorts?: string }
 
@@ -98,6 +100,8 @@ export interface HeadshotLook {
   cut?: string;
   /** How much darker than the hair his brows are (playerLook.ts browDark). */
   browDark?: number;
+  /** A man in a suit (the gaffer): how grey his hair is, 0..1. */
+  grey?: number;
 }
 
 export interface HeadshotWho {
@@ -127,7 +131,7 @@ export function headshotLookFor(w: HeadshotWho, youPick?: ToonPick): HeadshotLoo
 
 /** The key his picture is kept under (memory and this device's database): version, his id and his look. */
 export function headshotKey(id: string, look: HeadshotLook, frame: HeadshotFrame = "head"): string {
-  return [frame === "card" ? `hs${HEADSHOT_VERSION}c${CARD_SHOT_VERSION}` : `hs${HEADSHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : [])].join("|");
+  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : [])].join("|");
 }
 
 /** The id a card uses for a man it only knows by name and club (the PotM rule: `${club}|${name}`). */

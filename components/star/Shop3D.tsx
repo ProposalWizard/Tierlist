@@ -23,8 +23,8 @@ import { shopDisplays, type DisplayId, type ShopPrices } from "@/lib/star/shop3d
 import { look3dStyle } from "@/lib/star/look3dStyle";
 import type { ShopController, KitColours } from "@/lib/star/shop3d/scene";
 import { CLUB_KITS, kitsOf } from "@/lib/star/kits";
-import { formatMoney, formatWallet, MONEY_SIGN } from "@/lib/star/money";
-import { baseIdOf, kibCanPrice, KIB_CANS } from "@/lib/star/shopData";
+import { formatMoneyPrecise, formatWallet, MONEY_SIGN } from "@/lib/star/money";
+import { SHOP_ITEMS, ownsAsGood, mineOf, baseIdOf, kibCanPrice, KIB_CANS } from "@/lib/star/shopData";
 import { hasBootDeal, bootPrice } from "@/lib/star/sponsorDeals";
 import { SHOP_TIERS } from "@/lib/star/economy";
 import { divisionOf } from "@/lib/star/calendar";
@@ -115,7 +115,8 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
     if (!career) return o;
     const b = career.currentBoot;
     if (b && b.matches > 0) o[baseIdOf(b)] = `Wearing L${b.level ?? 1}`;
-    for (const it of career.ownedItems) o[baseIdOf(it)] = `Owned L${it.level ?? 1}`;
+    // one of each: "Owned" once yours is as good as the shop's (an old career may have a cheaper level of the old list)
+    for (const it of SHOP_ITEMS) if (ownsAsGood(mineOf(career.ownedItems, baseIdOf(it)), it)) o[baseIdOf(it)] = "Owned";
     const cans = KIB_CANS.reduce((n, c) => n + (career.kibCans[c.id] ?? 0), 0);
     if (cans > 0) o.kib = `×${cans}`;
     return o;
@@ -365,17 +366,20 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
             {open.items.length > 1 && <button onClick={() => step(-1)} aria-label="Previous" style={round}>&#8249;</button>}
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-                <span style={{ width: 14, height: 14, borderRadius: 4, background: item.colour, flex: "none", border: "1px solid rgba(255,255,255,0.3)" }} />
+                {item.levels.length > 1 && <span style={{ width: 14, height: 14, borderRadius: 4, background: item.colour, flex: "none", border: "1px solid rgba(255,255,255,0.3)" }} />}
                 <div style={{ fontSize: 21, fontWeight: 900, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</div>
               </div>
               <div style={{ fontSize: 11, fontWeight: 800, color: MUTED, marginTop: 1 }}>
-                {isModel ? (item.modelLevel != null ? `3D model · level ${item.modelLevel} shown` : "3D model") : item.picture ? `Picture of level ${levelNo}` : `${open.items.length > 1 ? "" : "Three cans"}`}
-                {open.items.length > 1 ? ` · ${Math.min(itemIx, open.items.length - 1) + 1} of ${open.items.length}` : ""}
+                {open.items.length > 1 ? `${Math.min(itemIx, open.items.length - 1) + 1} of ${open.items.length}` : "Three cans"}
+                {dev && isModel && item.modelLevel != null ? ` · 3D model (its level ${item.modelLevel})` : ""}
               </div>
             </div>
             {open.items.length > 1 && <button onClick={() => step(1)} aria-label="Next" style={round}>&#8250;</button>}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: `repeat(${item.levels.length}, 1fr)`, gap: 6 }}>
+          {/* one of each: just its price. Boots and cans: pick which one. */}
+          {item.levels.length === 1 ? (
+            <div data-one-price style={{ fontSize: 26, lineHeight: 1.1, fontWeight: 900, color: "#fde047", textAlign: "center" }}>{MONEY_SIGN}{level.price.toLocaleString("en-GB")}</div>
+          ) : <div style={{ display: "grid", gridTemplateColumns: `repeat(${item.levels.length}, 1fr)`, gap: 6 }}>
             {item.levels.map((l, i) => {
               const on = i === Math.min(levelIx, item.levels.length - 1);
               return (
@@ -385,12 +389,12 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
                   background: on ? "rgba(250,204,21,0.12)" : "rgba(255,255,255,0.04)", color: INK,
                 }}>
                   <div style={{ fontSize: 13, fontWeight: 900 }}>{l.label}</div>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "#fde047" }}>{MONEY_SIGN}{formatMoney(l.price)}</div>
+                  <div style={{ fontSize: 12, fontWeight: 800, color: "#fde047" }}>{MONEY_SIGN}{formatMoneyPrecise(l.price)}</div>
                 </button>
               );
             })}
-          </div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: MUTED, margin: "9px 2px 10px", minHeight: 18 }}>
+          </div>}
+          <div style={{ fontSize: 13, fontWeight: 700, color: MUTED, margin: "9px 2px 10px", minHeight: 18, ...(item.levels.length === 1 ? { textAlign: "center" as const } : {}) }}>
             {level.rung && <span style={{ color: INK }}>{level.rung} · </span>}{level.gives}
           </div>
           {onGoToItem ? (
@@ -400,7 +404,7 @@ export default function Shop3D({ career, dev = false, onBack, backLabel = "Shop"
               &#10003; Bought (test only)
             </div>
           ) : (
-            <button onClick={buy} style={cta}>Buy {level.label} · {MONEY_SIGN}{formatMoney(level.price)} (test)</button>
+            <button onClick={buy} style={cta}>Buy{level.label ? ` ${level.label}` : ""} · {MONEY_SIGN}{level.price.toLocaleString("en-GB")} (test)</button>
           )}
         </div>
       )}

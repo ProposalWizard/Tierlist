@@ -23,14 +23,13 @@ import { kitsOf } from "@/lib/star/kits";
 import { gardenData } from "@/lib/star/gardenLevel";
 import { homeSkyFor } from "@/lib/star/kickoff";
 import { nextFixtureFor } from "@/lib/star/competitions";
-import { baseIdOf } from "@/lib/star/shopData";
 import { shuffle } from "@/lib/star/cups";
 import { shop3dPlayerLook } from "@/lib/star/signing3d";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { garden3dLook } from "@/lib/star/garden3d/look";
 import { quality3dTier, parseQuality3d } from "@/lib/star/three3d/quality";
 import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
-import { wornAt } from "@/lib/star/home3d/outfits";
+import { carsOf, carsOnDrive, wornAt } from "@/lib/star/home3d/outfits";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import type { WalkSceneEdit } from "@/lib/star/sceneEdits/walkEdit";
 import GardenScreen from "./GardenScreen";
@@ -39,7 +38,8 @@ import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal"
 import { Stick, pill } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import ClockPill, { useLiveClock } from "./ClockPill";
-import { leaveAt } from "@/lib/star/life/clock";
+import { clockOf, dateOf, leaveAt } from "@/lib/star/life/clock";
+import { recDay } from "@/lib/star/garden3d/recLook";
 import ViewToggle3D from "./ViewToggle3D";
 import type { GardenLevelsOpt, RideReport } from "@/lib/star/garden3d/levelZones";
 import { gardenLevelsOn } from "@/lib/star/garden3d/levelsFlag";
@@ -50,8 +50,6 @@ const INK = "#f7f1e8";
 /** A query parameter, on the client only. */
 const q0 = (k: string) => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get(k));
 const GOLD = "#facc15";
-/** The car families the shop has a 3D model of (lib/star/shop3d/catalogue.ts). */
-const CAR_MODELS = ["car-1", "car-2", "suv", "car-3", "classic", "car-4"];
 
 export interface Garden3DProps {
   career: CareerState;
@@ -63,6 +61,8 @@ export interface Garden3DProps {
   /** Walked through the casino's doors (8 Oct 2026). Absent: the casino's
    *  doors stay shut. */
   onCasino?: () => void;
+  /** Why the casino is shut, on its door (card K7: "Open to you at 18"). */
+  casinoNote?: string | null;
   /** Walked through the training pitch's gate (8 Oct 2026). */
   onTraining?: () => void;
   /** Walked through your house's back door (9 Oct 2026): your 3D home. Absent: the door stays shut. */
@@ -89,9 +89,11 @@ export interface Garden3DProps {
   levels?: GardenLevelsOpt | null;
   /** A ride ended: the horse's energy and the laps, to put on the career (gardenLevels.ts applyRide). */
   onRide?: (r: RideReport) => void;
+  /** Test page only: the month and weather to show (absent: the career's own day, lib/star/garden3d/recLook.ts recDay). */
+  rec?: { month: number; weather?: "sun" | "rain" };
 }
 
-export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide }: Garden3DProps) {
+export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, casinoNote, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide, rec }: Garden3DProps) {
   // the career clock, top middle (components/star/ClockPill.tsx)
   const live = useLiveClock(career, onTime);
   const holder = useRef<HTMLDivElement>(null);
@@ -205,9 +207,9 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
         const fixedStep = q.get("film") === "1" ? 1 / 30 : undefined;
         // the Old garden knows only "high" | "low" (sceneOld.ts is frozen)
         const start = (): Promise<GardenController> => newMod
-          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt })
+          ? newMod.startGarden(el, cbs, data, { quality: tier, fixedStep, edit: approvedRef.current, isDead: () => dead, levels: levelsOpt, rec: rec ?? recDay(dateOf(career, clockOf(career).d)) })
           // (the Old garden has no casino or pitch: it starts at the gate)
-          : oldMod!.startGarden(el, cbs, { ...data, arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
+          : oldMod!.startGarden(el, cbs, { ...data, cars: data.cars.map((c) => `/star/shop3d/items/${c.id.startsWith("car-") ? c.id : `car-${c.id}`}.glb`), arrive: data.arrive === "shop" ? "shop" : "gate" }, { quality: tier === "low" ? "low" : "high", fixedStep });
         let c: GardenController;
         try {
           c = await start();
@@ -252,7 +254,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
     setTapped(c.pick(x, y)); // the old garden: tap opens the card
   };
 
-  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
+  if (status === "error") return (<><GardenScreen career={career} onBack={onBack} /><FlatDoors onShop={onShop} onCasino={onCasino} casinoNote={casinoNote} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} /><Reload3dPill onReload={() => { healReset(heal.current); setRestarts(0); setStatus("loading"); setRetry((n) => n + 1); }} /></>);
 
   return (
     <div style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? 1 : 80, background: "#0d1420", color: INK, overflow: "hidden", touchAction: "none", userSelect: "none" }} data-garden3d>
@@ -317,7 +319,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
       {status === "ready" && <Stick onMove={(x, y) => ctrlRef.current?.setStick(x, y)} />}
 
       {status === "ready" && spot && spot !== "fountain" && spot !== "teqball" && (
-        <SpotCard spot={spot} career={career} info={info} visitors={visitors} onClose={tapped ? () => setTapped(null) : undefined} onShop={onShop} onCasino={onCasino} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} />
+        <SpotCard spot={spot} career={career} info={info} visitors={visitors} onClose={tapped ? () => setTapped(null) : undefined} onShop={onShop} onCasino={onCasino} casinoNote={casinoNote} onTraining={onTraining} onHouse={onHouse} onStreet={onStreet} />
       )}
 
       {/* a quick fade as you step into the shop */}
@@ -327,7 +329,7 @@ export default function Garden3D({ career, onBack, backLabel = "Home", onShop, o
 }
 
 /** The drawn garden has no doors to walk to: the same places as plain buttons, open or locked as the 3D doors are (U27, Dec 2026). */
-function FlatDoors({ onShop, onCasino, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "onTraining" | "onHouse" | "onStreet">) {
+function FlatDoors({ onShop, onCasino, casinoNote, onTraining, onHouse, onStreet }: Pick<Parameters<typeof SpotCard>[0], "onShop" | "onCasino" | "casinoNote" | "onTraining" | "onHouse" | "onStreet">) {
   const b = (label: string, go: (() => void) | undefined, id: string) => (
     <button key={id} type="button" data-flat-door={id} disabled={!go} onClick={go} style={{ height: 38, padding: "0 12px", borderRadius: 12, border: "1px solid rgba(250,204,21,0.35)", background: "rgba(14,12,10,0.86)", color: INK, fontWeight: 900, fontSize: 14, cursor: go ? "pointer" : "default", opacity: go ? 1 : 0.6 }}>{label}</button>
   );
@@ -337,13 +339,13 @@ function FlatDoors({ onShop, onCasino, onTraining, onHouse, onStreet }: Pick<Par
       {b("🛍️ Shop", onShop, "shop")}
       {onStreet && b("🛍️ High Street", onStreet, "street")}
       {onTraining && b("⚽ Training", onTraining, "training")}
-      {onCasino ? b("🎰 Casino", onCasino, "casino") : b("🔒 Casino · Locked", undefined, "casino")}
+      {onCasino ? b("🎰 Casino", onCasino, "casino") : b(`🔒 Casino · ${casinoNote ?? "Locked"}`, undefined, "casino")}
     </div>
   );
 }
 
 /** The small card for wherever you are standing. */
-function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onTraining, onHouse, onStreet }: {
+function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, casinoNote, onTraining, onHouse, onStreet }: {
   spot: GardenSpot;
   career: CareerState;
   info: ReturnType<typeof gardenData>;
@@ -351,6 +353,8 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
   onClose?: () => void;
   onShop: () => void;
   onCasino?: () => void;
+  /** Why the casino is shut, on its door (card K7: "Open to you at 18"). */
+  casinoNote?: string | null;
   onTraining?: () => void;
   onHouse?: () => void;
   onStreet?: () => void;
@@ -398,7 +402,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
     return (
       <div data-casino-locked style={{ ...card, display: "flex", alignItems: "center", gap: 10 }}>
         <span aria-hidden style={{ fontSize: 24 }}>🔒</span>
-        <div style={{ fontWeight: 900, fontSize: 15 }}>Casino · Locked</div>
+        <div style={{ fontWeight: 900, fontSize: 15 }}>{casinoNote ? <>Casino<div style={{ fontSize: 13, fontWeight: 800, opacity: 0.9 }}>{casinoNote}</div></> : "Casino · Locked"}</div>
         {close}
       </div>
     );
@@ -472,7 +476,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, onT
     );
   }
   if (spot === "cars") {
-    const n = career.ownedItems.filter((it) => CAR_MODELS.includes(baseIdOf(it))).length;
+    const n = carsOf(career).length;
     return (
       <div style={{ ...card, display: "flex", alignItems: "center", gap: 8, fontWeight: 900, fontSize: 18 }}>
         {close}<span aria-hidden style={{ fontSize: 22 }}>🚗</span>{n}
@@ -503,7 +507,6 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
   const info = gardenData(career);
   const yours = career.squadNumber ?? 10;
   const numbers = [7, 4, 9, 11, 6, 8].filter((n) => n !== yours).slice(0, 3);
-  const owned = new Set(career.ownedItems.map((it) => baseIdOf(it)));
   return {
     kit: kitsOf(career.player.club).home,
     number: yours,
@@ -511,7 +514,7 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
     stable: info.stable,
     horse: career.horse ? { name: career.horse.name } : null,
     trophies: info.shelf,
-    cars: CAR_MODELS.filter((id) => owned.has(id)).map((id) => `/star/shop3d/items/${id.startsWith("car-") ? id : `car-${id}`}.glb`),
+    cars: carsOnDrive(career, 3).map((c) => ({ id: c.id, paint: c.paint, url: c.model, length: c.length })),
     sky: sky ?? homeSkyFor(career, nextFixtureFor(career)),
     mates: numbers,
     arrive,

@@ -84,6 +84,14 @@ The pack is safe to re-run: it writes to `mobile/packed.new` and swaps it in
 only when it has worked, and it stops if `sharp` is missing (the app would
 come out 240 MB bigger).
 
+## On launch day: the save code on the website
+
+The app has no sign-in, so the only way to bring a career in is the save code
+(Settings → Saves on the website, Copy code; the same place in the app, Paste
+code). The website hides it until the app is out: set `PHONE_APP_OUT` to `true`
+in `lib/star/moveSavesShown.ts`. It also shows by itself if play without
+Google sign-in is switched on. In the app it always shows.
+
 ## Known limits (5 Nov 2026)
 
 - About 1,460 player photos come from SoFIFA's site, which refuses them

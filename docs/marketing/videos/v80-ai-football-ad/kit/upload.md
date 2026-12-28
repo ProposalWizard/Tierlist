@@ -1,5 +1,5 @@
 # v80 upload words: the football advert
-Written 25 Dec 2026, before either advert exists. Fill the [brackets] from what really happened. Never say which film is whose in the title, the description or the first comment.
+Written 25 Dec 2026. Fill the [brackets] from what really happened. Never say which film is whose in the title, the description or the first comment.
 Autocomplete, 25 Dec: "ai nike ad", "ai nike commercial" and "nike's ai powered commercial" come up on YouTube AND Google. Our boot is made up, so "Nike" may only appear as "Nike-style", never as if Nike made it or asked for it.
 
 ## Titles (3 for Test & Compare)
@@ -21,13 +21,14 @@ Which one did you like more, A or B? Say it before the reveal.
 Come and argue about it: discord.gg/4kvXDZRBnh
 Our football game: knowitball.co.uk/beta
 
-HALFTURN is a made-up brand. ChatGPT on GPT-6.3 Astra, High, in the Codex app. Claude on Opus 5.6, High, in Claude Code. [CHECK both against what was really picked] Not made with or endorsed by Nike, OpenAI or Anthropic.
+HALFTURN is a made-up brand. ChatGPT on GPT-6.3 Astra, High, in the Codex app. Claude on Opus 5.6, High, in Claude Code. [CHECK ChatGPT's model and level against what was really picked. Claude's is checked] Not made with or endorsed by Nike, OpenAI or Anthropic.
 
 Is it fair?
 - A different Claude chat built the folder and wrote the guide and the messages. ChatGPT got every file and the same guide.
 - [CLAUDE LINE: one of the two below]
 - A computer flipped a coin for Film A and Film B before either advert existed.
 - One go each, so luck counts.
+- Both were allowed to change the kit's own code. Claude changed two of its files. [CHATGPT: take-in.mjs prints how many it changed]
 
 The first message, word for word:
 [MESSAGE 1 FROM PROMPT.md]
@@ -35,10 +36,20 @@ The first message, word for word:
 The second message, word for word:
 [MESSAGE 2 FROM PROMPT.md]
 
+What each one said it changed, word for word:
+Film A
+1. "he just stood there, so there was nothing to stop a thumb; now the film starts mid-run, right behind his orange boots pounding through the rain towards the ball and the goal."
+2. "it was dark, with tiny players and the ball a dot; now the camera chases the ball in, the keeper dives, and the ball clangs off the crossbar and flies over into the night."
+3. "the move the boot is named after was two small men on empty green; now we are close, his boots go round, the orange half ring draws itself on the grass, his marker runs past, and the goal opens up in front of him."
+Film B
+[CHATGPT'S THREE LINES]
+
 Movement data from mocap.cs.cmu.edu, funded by NSF EIA-0196217.
 
 #ChatGPT #Claude #AI #Football
 ```
+
+**Do not write what each AI changed in the kit.** Next to the three lines for Film A and Film B, it gives the answer away.
 
 **The Claude line, if the advert came from our helper:**
 > Claude's film was made by a new Claude helper that got the same folder and the same messages. It ran inside our own project, so it could see our general project notes. It was told to ignore them.
@@ -58,15 +69,18 @@ Come and argue about it: discord.gg/4kvXDZRBnh
 ```
 
 ## Thumbnails (13 in the lab, `../thumb-feed.json`)
-1. c06: two overhead kicks, orange against teal, "PICK ONE". The lab's top pick
-2. c03: Harry in the middle, "YOU PICK"
-3. c07: face to face on the pitch, "AD WAR"
+1. c06: two overhead kicks, teal against orange, "PICK ONE". The lab's top pick. Use the copy with the sides swapped: `.recordings/v80-ai-football-ad/thumbnail-1-c06-sides-swapped.png`
+2. c03: Harry in the middle, "YOU PICK". Swapped too: `thumbnail-2-c03-sides-swapped.png`
+3. c07: face to face on the pitch, "AD WAR". ChatGPT is on the left already
 
-**Never put a real frame of an advert next to its maker's logo.** It gives the answer away. Real frames get A and B, and both logos go in the middle.
+**The thumbnail must not give the answer away.**
+- ChatGPT goes on the left, like in the title. Film A stands on the left all through the video and it is Claude's, so Claude on the left would be a clue.
+- Do not use c05, c10 or c13. They tie A or the left side to Claude's orange.
+- Never put a real frame of an advert next to its maker's logo. Real frames get A and B, and both logos go in the middle.
 
 ## Shorts from it
-1. "Which one did ChatGPT make?" The best 12 seconds of each film, A then B. The answer is in the full video.
-2. Before and after: the biggest change each AI made to its own film.
+1. **"A or B?" The same day.** Everything for it is in `../short.md`: the shots, the one command, the title, the caption and the pinned comment.
+2. Before and after: the biggest change each AI made to its own film. A few days later.
 
 ## The AI label box on YouTube
 YouTube asks for it on realistic AI pictures. These are cartoons, so it should not be needed. NOT CHECKED against today's rule.

@@ -24,6 +24,8 @@ export interface LiveApi {
   stop: () => void;
   type: (text: string) => void;
   setTalk: (on: boolean) => void;
+  /** Call from a tap: its voice was blocked. */
+  hearMe: () => void;
   /** Forget the share that ended. */
   clear: () => void;
 }
@@ -78,9 +80,10 @@ export default function LiveShareProvider({ children }: { children: ReactNode })
   const stop = useCallback(() => { void handle.current?.stop(); }, []);
   const type = useCallback((t: string) => handle.current?.type(t), []);
   const setTalk = useCallback((on: boolean) => handle.current?.setTalk(on), []);
+  const hearMe = useCallback(() => handle.current?.hearMe(), []);
   const clear = useCallback(() => { setStatus((s) => (s && !s.over ? s : null)); setError(null); }, []);
 
-  const api = useMemo<LiveApi>(() => ({ status, live, error, start, stop, type, setTalk, clear }), [status, live, error, start, stop, type, setTalk, clear]);
+  const api = useMemo<LiveApi>(() => ({ status, live, error, start, stop, type, setTalk, hearMe, clear }), [status, live, error, start, stop, type, setTalk, hearMe, clear]);
   return (
     <Ctx.Provider value={api}>
       {children}

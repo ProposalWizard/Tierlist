@@ -129,7 +129,7 @@
 .star-skin-glass [data-tour="nav-play"] * { color: #fff !important; text-shadow: 0 1px 2px rgba(0, 60, 25, .6); }
 
 /* 7. Switches: a glass track, a glowing green knob when on. */
-.star-skin-glass [role="switch"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
+.star-skin-glass [role="switch"]:not(.w-full) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3); }
 .star-skin-glass [role="switch"][aria-checked="true"] > span[aria-hidden] { background: #22e36b !important; box-shadow: 0 0 12px rgba(34, 227, 107, .7) !important; }
 
 /* 8. EVERY SCREEN THAT STILL HAD ITS OWN NIGHT LOOK (Harry, 1 Nov 2026: "do

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-young-reporter",
- "title": "Her first interview",
+ "title": "Was it amazing?",
  "owner": "reporter",
- "summary": "The local paper sends its newest reporter, twenty-two, for her first ever interview, and it's you. Her hands are shaking and her recorder isn't on. A season on, she's been promoted, or she hasn't.",
+ "summary": "The paper's sent somebody new. She's done loads of these, she says. She's got nineteen pages of questions and she's answering them herself. Her recorder's on the table. The light's not on.",
  "size": "small",
  "about": {
   "who": [
@@ -34,25 +34,25 @@
  "ends": [
   {
    "id": "her-first",
-   "title": "Her first",
-   "text": "You were a young reporter's first ever interview and you told her the recorder wasn't on. She covers the club now. She always gets the first question."
+   "title": "It's on",
+   "text": "She shows you the light before she starts, every time. Then she asks you something you can't answer."
   },
   {
    "id": "the-press-line",
-   "title": "The press line",
-   "text": "You gave a young reporter her first interview, in press office lines. She writes about someone else's club now."
+   "title": "As it comes",
+   "text": "She's got a page on you, all ready to go. She's only got to change the date."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "yrp-1-first",
-   "title": "The recorder",
+   "title": "Loads of these",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-yrp-1-first",
-    "title": "The recorder",
+    "title": "Loads of these",
     "category": "media",
     "place": "training:corridor",
     "size": "small",
@@ -66,7 +66,7 @@
      ]
     },
     "setup": [
-     "The {reporter.outlet} has sent its newest reporter for her first ever interview. {reporter.name}, twenty-two. Her hands are shaking. Her recorder's on the table. The red light isn't on."
+     "{reporter.name}'s from the {reporter.outlet}. She's twenty-two. She's got nineteen pages of questions, and a recorder on the table. The light's not on."
     ],
     "talk": {
      "start": "r1",
@@ -74,27 +74,76 @@
       "r1": {
        "who": "reporter",
        "say": [
-        "She's asked four questions. They were good questions. She's writing nothing down, because she thinks the recorder's doing it."
+        "\"I've done LOADS of these,\" she says. She's knocked her water over. \"So, what was it like? It must have been amazing. Was it amazing?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Yeah. It was, yeah.\"",
+         "tone": "calm",
+         "goto": "r2"
+        },
+        {
+         "id": "what",
+         "label": "\"What was what like?\"",
+         "tone": "honest",
+         "goto": "r3"
+        }
+       ]
+      },
+      "r2": {
+       "who": "reporter",
+       "say": [
+        "\"Amazing,\" she says. She's nodding at the recorder. \"And how did you feel? You must have felt...\" She turns over. \"Amazing.\""
        ],
        "replies": [
         {
          "id": "tell",
-         "label": "\"Your recorder's not on.\"",
-         "tone": "kind",
+         "label": "\"Is your light meant to be on?\"",
+         "tone": "honest",
          "end": "tell",
          "told": "recorder-off"
         },
         {
          "id": "slow",
-         "label": "Slow down, and repeat the good answers.",
+         "label": "\"Write this down. It's good.\"",
          "tone": "kind",
          "end": "slow",
          "told": "said-it-slow"
         },
         {
          "id": "press",
-         "label": "Give her the press office lines.",
-         "tone": "calm",
+         "label": "\"We take each game as it comes.\"",
+         "tone": "cold",
+         "end": "press",
+         "told": "press-lines"
+        }
+       ]
+      },
+      "r3": {
+       "who": "reporter",
+       "say": [
+        "\"Oh. Er.\" She's looking for it. Page eleven's wet. \"Just, it? Generally?\" She's nodding at the recorder."
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"Is your light meant to be on?\"",
+         "tone": "honest",
+         "end": "tell",
+         "told": "recorder-off"
+        },
+        {
+         "id": "slow",
+         "label": "\"Write this down. It's good.\"",
+         "tone": "kind",
+         "end": "slow",
+         "told": "said-it-slow"
+        },
+        {
+         "id": "press",
+         "label": "\"We take each game as it comes.\"",
+         "tone": "cold",
          "end": "press",
          "told": "press-lines"
         }
@@ -104,7 +153,10 @@
      "ends": {
       "tell": [
        {
-        "text": "She goes bright red, presses it, and asks if you'd mind going back to question one. You go back to question one. You give better answers the second time.",
+        "text": "\"Yeah, it's. No,\" she says. She presses it. You do all nineteen pages again, from the top. You do the water as well.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "reporter",
@@ -123,13 +175,15 @@
          "set": {
           "path": "kind"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "slow": [
        {
-        "text": "You say the good bits again, slowly, at the end, \"in case.\" She looks at the recorder, and goes red, and writes them down.",
+        "text": "You say it all very slowly, like you're ordering abroad. She gets every word down. You're in the corridor when she has a look at the recorder. \"Oh, NO,\" you can hear. Then you can hear her turning the pages over.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "reporter",
@@ -148,19 +202,26 @@
          "set": {
           "path": "kind"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "press": [
        {
-        "text": "She gets her piece. It's three hundred words of the gaffer believing in you. It's on page thirty.",
+        "text": "It's on page thirty. HE TAKES EACH GAME AS IT COMES, it says. That's the headline. That's most of the rest of it, as well.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "path": "press"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ]
      }
@@ -174,25 +235,25 @@
      }
     ]
    },
-   "hint": "A new reporter wants an interview"
+   "hint": "There's a new reporter"
   },
   {
    "id": "yrp-2-later",
-   "title": "The first question",
+   "title": "Front row",
    "stage": "3d",
    "after": {
     "beat": "yrp-1-first",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     22
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-yrp-2-later",
-    "title": "The first question",
+    "title": "Front row",
     "category": "media",
-    "place": "training:corridor",
+    "place": "stadium:lounge",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -200,30 +261,29 @@
     "speaker": "reporter",
     "trigger": {
      "when": [
-      "arrive:training",
       "after-match"
      ]
     },
     "setup": [
-     "A season on, the press room after a game. {reporter.short} is in the front row with a lanyard that says CHIEF FOOTBALL WRITER. Her recorder's red light is on. She checks it twice.",
-     "{if told(recorder-off)}She catches your eye and mouths it: \"It's on.\"{/if}",
-     "{if told(said-it-slow)}She catches your eye and mouths it: \"Slowly, please.\"{/if}",
-     "{if told(press-lines)}She catches your eye and mouths it: \"No press lines today.\"{/if}"
+     "They want you for the press, after the game. {reporter.short}'s in the front row now. She's got three recorders. They've all got a light on.",
+     "{if told(recorder-off)}She holds one up, so you can see.{/if}{if told(said-it-slow)}She's got a pen in each hand as well.{/if}{if told(press-lines)}She's already got something written down.{/if}"
     ],
     "choices": [
      {
       "id": "her",
-      "label": "Point at her for the first question.",
-      "tone": "kind",
+      "label": "Point at her.",
       "outcomes": [
        {
         "if": "arc.path=='kind'",
-        "text": "\"Is it on?\" you ask. The whole room laughs. She's the only one who knows why.",
+        "text": "\"I've done loads of these,\" she says. \"Did you MEAN to do that?\" You don't know what she means. Then you do. Everybody's writing it down, and you've not said anything yet.",
+        "effects": {
+         "reputation": -1
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 4,
-          "respect": 2
+          "bond": 6,
+          "respect": 4
          }
         ],
         "arc": {
@@ -231,32 +291,38 @@
         }
        },
        {
-        "text": "She asks a sharp question. You give her a press office line. She writes it down without looking up.",
+        "text": "\"How are you taking the next one?\" she says. \"Is it as it comes?\" You can hear the gaffer laughing, and he's outside.",
+        "effects": {
+         "reputation": -1
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": -2,
-          "respect": -1
+          "bond": 2,
+          "respect": -2
          }
         ],
         "arc": {
          "end": "the-press-line"
         }
        }
-      ]
+      ],
+      "tone": "kind"
      },
      {
       "id": "any",
-      "label": "Take questions from whoever.",
-      "tone": "calm",
+      "label": "Point at the fella behind her.",
       "outcomes": [
        {
         "if": "arc.path=='kind'",
-        "text": "She doesn't get one in. She waits for you by the door instead and asks it there, recorder on.",
+        "text": "\"What was it like?\" he says. \"He means GENERALLY,\" says {reporter.short}. She gets you in the car park, after, all three of them held up out of the wind.",
+        "effects": {
+         "energy": -1
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 4,
+          "bond": 3,
           "respect": 2
          }
         ],
@@ -272,18 +338,20 @@
         }
        },
        {
-        "text": "She doesn't get one in. She covers a different club by the summer.",
+        "text": "He asks you how you're taking the next one. {reporter.short}'s mouthing it along with you.",
         "npc": [
          {
           "slot": "reporter",
-          "bond": -1
+          "bond": -1,
+          "respect": -1
          }
         ],
         "arc": {
          "end": "the-press-line"
         }
        }
-      ]
+      ],
+      "tone": "calm"
      }
     ],
     "callbacks": [],
@@ -294,7 +362,7 @@
      }
     ]
    },
-   "hint": "A season on, the press room"
+   "hint": "She's got a seat at the front"
   }
  ]
 }

@@ -39,7 +39,9 @@
 .shot { display: block; border-radius: var(--r2); overflow: hidden; background: var(--soft2); }
 .shot img { width: 100%; max-height: 62dvh; object-fit: contain; }
 .by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--dim); }
-.by a { font-weight: 500; }
+.by a { font-weight: 500; padding-block: 7px; margin-block: -7px; }
+.from { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.mark { display: contents; }
 .saw h3 { font-size: 17px; margin-bottom: 6px; }
 .saw h3 + p { white-space: pre-line; }
 .big { font: 600 18px/1.4 var(--body); white-space: pre-line; }
@@ -66,10 +68,13 @@
 .file { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--ink); text-align: left; }
 .file > span:first-of-type { flex: 1; }
 /* ---- tags ---- */
-.tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px 6px; min-height: 44px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); }
+/* A name above something that isn't one box to type in. It looks like the kit's Field, without being a label around buttons. */
+.named { display: grid; gap: 5px; align-content: start; }
+.named > :first-child { font-size: 14px; color: var(--dim); font-weight: 500; }
+.tags { cursor: text; display: flex; flex-wrap: wrap; gap: 6px; padding: 5px 6px; min-height: 44px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--raise); }
 .tags:focus-within { outline: 3px solid var(--act); outline-offset: 0; border-color: transparent; }
 .tags > span { display: inline-flex; align-items: center; gap: 2px; padding-left: 9px; border-radius: 6px; background: var(--soft2); font-size: 15px; min-height: 32px; max-width: 100%; }
-.tags > span > button { width: 30px; height: 32px; display: grid; place-items: center; color: var(--dim); }
+.tags > span > button { cursor: pointer; width: 30px; height: 32px; display: grid; place-items: center; color: var(--dim); }
 .tags > span svg { width: 14px; height: 14px; }
 .tags input { flex: 1 1 90px; min-height: 32px; border: 0; background: none; padding: 0 6px; }
 .tags input:focus-visible { outline: none; }

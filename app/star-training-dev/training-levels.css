@@ -8,6 +8,11 @@
 .tr-tab:hover { color: #fff; }
 .tr-tab[aria-selected="true"] { color: #5fe3ff; border-bottom-color: #5fe3ff; }
 .tr-you { display: flex; align-items: center; gap: 8px; }
+/* Which thirty of the 90 levels (25 Dec 2026). */
+.tr-sets { display: flex; gap: 6px; }
+.tr-sets button { min-height: 40px; padding: 6px 14px; border: 0; cursor: pointer; color: var(--bc-ink2); background: rgba(4, 11, 31, 0.55); font-size: 15px;
+  font-weight: 900; font-style: italic; font-variant-numeric: tabular-nums; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.tr-sets button[aria-pressed="true"] { color: #03122f; background: #5fe3ff; }
 
 .tr-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
 .tr-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
@@ -49,6 +54,7 @@
   .tr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .tr-tabs { gap: 14px; width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tr-tab { font-size: 15px; white-space: nowrap; flex: 0 0 auto; }
+  .tr-sets { width: 100%; } .tr-sets button { flex: 1; }
   .tr-tile { min-height: 66px; padding: 8px 12px 8px 14px; }
   .tr-num { font-size: 22px; }
   .tr-you .bc-label, .tr-facts .bc-label { font-size: 12px; }

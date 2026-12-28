@@ -1,8 +1,8 @@
 {
  "id": "arc-her-charity-game",
- "title": "Her charity game",
+ "title": "Don't be cross",
  "owner": "kidfan",
- "summary": "Years on, the girl from the sign is running a charity game for the girls' team she started, and she wants you up front. Ten balls first, for the crowd, with her in goal.",
+ "summary": "She said come down the Rec and have a look at something. There's two hundred people on the bank. There's ten balls lined up on the edge of the box, and somebody's dad's gone home so she can have his gloves. She may have told them you'd said yes. She only wants a minibus.",
  "size": "small",
  "about": {
   "who": [
@@ -38,32 +38,32 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none"
+  "last": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "in-her-team",
-   "title": "In her team",
-   "text": "You played up front in the charity game for her girls' team. She saved your penalty and they put it on a mug."
+   "title": "A disgrace",
+   "text": "You do the line for them now, when you've not got a match. That dad's still there. He's bought a chair."
   },
   {
    "id": "in-the-stand",
-   "title": "In the stand",
-   "text": "You watched her charity game from the stand with the parents. Her girls won."
+   "title": "It slows down",
+   "text": "It goes past yours on a Sunday, the minibus. It slows down a bit. Then it goes."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hcg-1-ask",
-   "title": "The charity game",
+   "title": "Have a look at something",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-hcg-1-ask",
-    "title": "The charity game",
+    "title": "Have a look at something",
     "category": "life",
     "place": "town:rec",
     "size": "small",
@@ -77,7 +77,7 @@
      ]
     },
     "setup": [
-     "{kidfan.short} has started a girls' team at the Rec, forty of them, and they need a minibus. Charity game on Sunday. \"You up front. Ten balls first, me in goal. The girls are selling tickets on the bus.\""
+     "The Rec. {kidfan.name} said to come and have a look at something. There's two hundred people on the bank. There's ten balls in a line on the edge of the box."
     ],
     "talk": {
      "start": "a",
@@ -85,36 +85,106 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"Say yes before I tell them you already did.\"",
-        "{if told(arc-her-coaching-badge:her-session)}\"You said we'd do my session, not yours. Same rules today.\"{/if}",
-        "{if told(arc-her-coaching-badge:best-drill)}\"You brought your best drill once. Leave it at home this time.\"{/if}",
-        "{if told(arc-her-coaching-badge:cant-thursdays)}\"You couldn't do Thursdays. This is a Sunday. I checked.\"{/if}"
+        "\"Don't be cross,\" says {kidfan.short}. \"I may have told them you'd said yes.\"",
+        "{if told(arc-her-coaching-badge:cant-thursdays)}\"It's a Sunday. You can do Sundays. I've asked your mum.\"{/if}",
+        "{if told(arc-her-coaching-badge:best-drill)}\"And no drills.\"{/if}",
+        "{if told(arc-her-coaching-badge:her-session)}\"It's my session, this. You said you'd do my session.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Yes to what?\"",
+         "tone": "honest",
+         "goto": "a2"
+        },
+        {
+         "id": "boots",
+         "label": "\"I've not brought any boots.\"",
+         "tone": "calm",
+         "goto": "a3"
+        }
+       ]
+      },
+      "a2": {
+       "who": "kidfan",
+       "say": [
+        "\"We need a minibus. The girls have sold tickets.\" She's putting some gloves on. They're too big for her. \"It's only ten balls. I'm in goal. I've told them I'm good.\""
        ],
        "replies": [
         {
          "id": "play",
-         "label": "\"Get your gloves.\"",
+         "label": "\"ARE you good?\"",
          "tone": "confident",
          "goto": "g",
          "told": "get-gloves"
         },
         {
+         "id": "boots",
+         "label": "\"I've not brought any boots.\"",
+         "tone": "calm",
+         "goto": "a3"
+        },
+        {
          "id": "watch",
-         "label": "\"I'll come and watch, and buy the minibus.\"",
-         "tone": "kind",
-         "end": "watch",
+         "label": "\"How much is a minibus?\"",
+         "tone": "cold",
+         "goto": "a4",
          "told": "buy-minibus"
+        }
+       ]
+      },
+      "a3": {
+       "who": "kidfan",
+       "say": [
+        "\"I have.\" She's got a carrier bag. They're yours. \"Your mum let me in,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"Go on, then. Give us them.\"",
+         "tone": "kind",
+         "goto": "g",
+         "told": "get-gloves"
+        },
+        {
+         "id": "watch",
+         "label": "\"How much is a minibus?\"",
+         "tone": "cold",
+         "goto": "a4",
+         "told": "buy-minibus"
+        }
+       ]
+      },
+      "a4": {
+       "who": "kidfan",
+       "say": [
+        "\"That's not the POINT,\" she says. She's stopped putting the gloves on. There's forty girls behind her in the wrong size bibs. They've all gone quiet."
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "\"All right. Ten balls.\"",
+         "tone": "humble",
+         "goto": "g",
+         "told": "get-gloves"
+        },
+        {
+         "id": "pay",
+         "label": "\"No, how much?\"",
+         "tone": "cold",
+         "end": "watch"
         }
        ]
       },
       "g": {
        "who": "kidfan",
        "say": [
-        "The Rec, the old goals with the new nets the girls paid for, two hundred people on the bank."
+        "{kidfan.short}'s in goal. She bangs the gloves together. One of them comes off."
        ],
+       "replies": [],
        "activity": {
         "mode": "challenge",
-        "name": "Ten balls for the minibus",
+        "name": "Ten balls for a minibus",
         "dials": {
          "rounds": [
           {
@@ -124,7 +194,7 @@
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "{kidfan.short} in goal. She was a striker. She's still good."
+           "line": "{kidfan.short}'s in goal. She's got somebody's dad's gloves on."
           },
           {
            "kind": "call-it",
@@ -144,7 +214,7 @@
          ],
          "keeperSlot": "kidfan",
          "lines": {
-          "keeper:saved": "Forty girls scream for {name}.",
+          "keeper:saved": "\"SHE SAVED IT!\" That's forty girls, all at once.",
           "hit": "\"Lucky,\" she shouts."
          }
         },
@@ -165,6 +235,10 @@
          "r-stop"
         ],
         [
+         "activity.score>=10",
+         "r-ten"
+        ],
+        [
          "activity.score>=6",
          "r-good"
         ],
@@ -177,144 +251,170 @@
       "r-stop": {
        "who": "kidfan",
        "say": [
-        "You stop there and hand the ball back.",
-        "\"Mind that bank,\" she shouts. \"It's soaking. A dad went over on it last week.\""
+        "\"Is that it?\" says {kidfan.short}. \"There's still people in the queue for the burgers.\""
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "\"One more, then.\"",
+         "tone": "calm",
+         "goto": "last"
+        },
+        {
+         "id": "on",
+         "label": "\"That's it. I'm done.\"",
+         "tone": "cold",
+         "end": "stop"
+        }
+       ]
+      },
+      "r-ten": {
+       "who": "kidfan",
+       "say": [
+        "Ten out of ten. Nobody's clapping. Somebody's little sister's crying."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Walk off.",
-         "tone": "calm",
-         "end": "stop"
-        },
-        {
-         "id": "sit",
-         "label": "Sit on the girls' bench till it dries.",
-         "tone": "calm",
-         "end": "sit"
+         "label": "\"Sorry.\"",
+         "tone": "humble",
+         "goto": "last"
         }
        ]
       },
       "r-good": {
        "who": "kidfan",
        "say": [
-        "{activity.score} out of ten. Not bad at all."
+        "{activity.score} out of ten. She's got mud all up one side. She's got it in her ear."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
+         "label": "Go and get the balls in.",
          "tone": "calm",
-         "end": "good"
+         "goto": "last"
         }
        ]
       },
       "r-poor": {
        "who": "kidfan",
        "say": [
-        "{activity.score} out of ten."
+        "{activity.score} out of ten. They're singing about it. It's got your name in it, and it isn't very nice."
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
+         "label": "Go and get the balls in.",
          "tone": "calm",
-         "end": "poor"
+         "goto": "last"
+        }
+       ]
+      },
+      "last": {
+       "who": "kidfan",
+       "say": [
+        "\"One more,\" she says. \"For the bus.\" She's put the ball on the spot. She looks up at the bank. \"Hit it properly,\" she says. \"Don't you DARE not.\""
+       ],
+       "replies": [
+        {
+         "id": "soft",
+         "label": "Roll it down the middle.",
+         "tone": "kind",
+         "end": "soft"
+        },
+        {
+         "id": "hard",
+         "label": "Hit it.",
+         "tone": "confident",
+         "end": "hard"
         }
        ]
       }
      },
      "ends": {
-      "good": [
+      "soft": [
        {
-        "text": "You score seven past her and she saves the last one, and the girls only remember the last one.",
+        "text": "She falls on it. There's forty girls on top of her before you've got your foot back down. You get her in the car park after. \"I'd have saved it anyway,\" she says. She's not laughing.",
         "effects": {
-         "fans": 3
+         "fans": 3,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 6
+          "bond": 3,
+          "respect": -3
          }
         ],
         "arc": {
          "set": {
-          "path": "play"
+          "path": "play",
+          "last": "soft"
          }
         }
        }
       ],
-      "poor": [
+      "hard": [
        {
-        "text": "She saves more than you score and the girls chant her name for an hour. She has never been happier.",
+        "text": "She gets a finger to it. It goes in. There's two hundred people booing you, and one of them's your mum. \"Did you SEE that?\" says {kidfan.short}. \"I TOUCHED it!\"",
         "effects": {
-         "fans": 3
+         "fans": -2,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 8
+          "bond": 6,
+          "respect": 5
          }
         ],
         "arc": {
          "set": {
-          "path": "play"
+          "path": "play",
+          "last": "hard"
          }
         }
        }
       ],
       "stop": [
        {
-        "text": "You go over on your ankle on the bank and watch from the side. She still makes you take the last one, on one leg.",
+        "text": "They get you a tea, and they sit you with the grandads. She takes the last one herself. She has to run round and go in goal for it.",
+        "effects": {
+         "fans": -1,
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 4
+          "bond": 1,
+          "respect": -2
          }
         ],
         "arc": {
          "set": {
-          "path": "play"
+          "path": "play",
+          "last": "none"
          }
-        },
-        "harm": {
-         "kind": "injury",
-         "clue": "hcg-1-ask"
         }
        }
       ],
       "watch": [
        {
-        "text": "You buy the minibus. The girls paint SIGN on the side, and nobody explains it to the driver.",
+        "text": "It's a lot. You pay it on your phone, stood on the penalty spot. The girls get their coats on. Somebody has to go round giving two hundred people their pound back.",
         "effects": {
          "moneyWeeks": -2,
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 5
+          "bond": -3,
+          "respect": -4
          }
         ],
         "arc": {
          "set": {
           "path": "watch"
-         }
-        }
-       }
-      ],
-      "sit": [
-       {
-        "text": "You sit on the girls' bench and hand out the water. She still makes you take the last one, from the bench end.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "play"
          }
         }
        }
@@ -334,25 +434,25 @@
      }
     ]
    },
-   "hint": "The girl from the sign wants you in her charity game"
+   "hint": "She wants you to come down the Rec"
   },
   {
    "id": "hcg-2-later",
-   "title": "The mug",
-   "stage": "phone",
+   "title": "There's a horn going",
+   "stage": "3d",
    "after": {
     "beat": "hcg-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-hcg-2-later",
-    "title": "The mug",
+    "title": "There's a horn going",
     "category": "life",
-    "place": "home",
+    "place": "home:driveway",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -364,27 +464,30 @@
      ]
     },
     "setup": [
-     "A season on. A parcel: a mug from the girls' team, and a note from {kidfan.short}.",
-     "{if told(get-gloves)}The note starts: \"Get your gloves, you said. I did.\"{/if}",
-     "{if told(buy-minibus)}The note starts: \"You said you'd buy the minibus. It's done ten thousand miles.\"{/if}"
+     "There's a horn going outside. It's a minibus, with fourteen girls in it.",
+     "{if arc.path=='play'}It's got some other school's name on the side.{/if}{if arc.path=='watch'}It's got KINDLY PAID FOR BY on the side. The rest's come off in the wash.{/if}",
+     "\"We've got a match,\" says {kidfan.short}. She's driving. \"We've not got a linesman.\""
     ],
     "choices": [
      {
-      "id": "open",
-      "label": "Open the note.",
+      "id": "in",
+      "label": "Get in.",
       "tone": "kind",
+      "cost": {
+       "weekAction": 1
+      },
       "outcomes": [
        {
-        "if": "arc.path=='play'",
-        "text": "The mug has a photo of her saving your penalty. The note says: STILL OWE YOU TEN.",
+        "if": "arc.last=='soft'",
+        "text": "There's a tea for you, in a mug with a photo on it. It's her, saving your penalty. \"You can tell,\" she says. \"I can tell. Look at your foot.\" You give four offsides. A dad calls you a disgrace.",
         "effects": {
-         "fans": 2
+         "energy": -6
         },
         "npc": [
          {
           "slot": "kidfan",
           "bond": 6,
-          "respect": 2
+          "respect": 3
          }
         ],
         "remember": [
@@ -404,74 +507,53 @@
         }
        },
        {
-        "text": "The mug has the minibus on it. The note says the girls won the league.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "watched-my-girls-from-the-stand",
-          "strength": 1
-         }
-        ],
-        "arc": {
-         "end": "in-the-stand"
-        },
-        "cutscene": "cs-trophy-parade"
-       }
-      ]
-     },
-     {
-      "id": "shelf",
-      "label": "Put the mug on the shelf.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='play'",
-        "text": "It's her saving your penalty. Visitors always ask.",
+        "text": "You give four offsides. Two of them are right. One of the dads calls you a disgrace. He's got a flag of his own by half time.",
         "effects": {
-         "fans": 2
+         "energy": -6,
+         "fans": 1
         },
         "npc": [
          {
           "slot": "kidfan",
           "bond": 6,
-          "respect": 2
+          "respect": 3
          }
         ],
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "played-in-my-charity-game",
+          "tag": "did-the-line-for-my-girls",
           "strength": 3
          }
         ],
         "arc": {
          "end": "in-her-team"
         },
-        "cutscene": "cs-doorstep",
-        "book": {
-         "tag": "penalty-mug",
-         "strength": 2
-        }
-       },
+        "cutscene": "cs-testimonial-walkout"
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"I've got my tea on.\"",
+      "tone": "cold",
+      "outcomes": [
        {
-        "text": "It's the minibus with SIGN on the side.",
+        "text": "\"All right,\" she says. They're all looking at your house. It takes her about nine goes to turn it round.",
+        "effects": {
+         "energy": 4
+        },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 3
+          "bond": -4
          }
         ],
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "watched-my-girls-from-the-stand",
-          "strength": 1
+          "tag": "wouldnt-do-the-line",
+          "strength": 2
          }
         ],
         "arc": {
@@ -494,7 +576,7 @@
      }
     ]
    },
-   "hint": "A season on, the girls' team"
+   "hint": "Somebody's outside in a minibus"
   }
  ]
 }

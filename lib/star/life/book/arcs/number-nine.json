@@ -2,15 +2,15 @@
  "id": "arc-number-nine",
  "title": "Sort it out between you",
  "owner": "mate",
- "summary": "The gaffer leaves the number nine off the squad list and tells you and the other striker to sort it out. A crossbar challenge decides it. Next season he's injured and asks you to feed him in his comeback, then asks you to back him in the gaffer's office. Seasons on, he's leaving, and years after that a parcel turns up.",
+ "summary": "Next season's shirt numbers go up with nobody's name next to nine and a note: sort it out between you. You and the lad who plays where you play sort it out, or you don't. The gaffer gives the nine to his hole punch. A season on the lad is out on pitch two in a plastic boot, and after that he turns up with two teas and something to ask the gaffer. Then the hole punch goes missing.",
  "size": "big",
  "about": {
   "who": [
-   "team-mate: rival for your shirt",
+   "team-mate: wants the same shirt",
    "gaffer"
   ],
   "tone": [
-   "tense",
+   "petty",
    "warm"
   ]
  },
@@ -44,6 +44,7 @@
  "vars": {
   "shirt": "none",
   "feel": "none",
+  "how": "bar",
   "ally": 0,
   "fed": 0,
   "deep": "none"
@@ -53,24 +54,34 @@
   {
    "id": "brothers-in-arms",
    "title": "Two number nines",
-   "text": "You fought him for the shirt and then you backed him when it counted. His nine is framed in your hallway."
+   "text": "There's one hole punch with NINE on it. Ask either of you whose it is."
+  },
+  {
+   "id": "two-on-the-desk",
+   "title": "Two hole punches",
+   "text": "The gaffer's labelled the new one SPARE. Nobody's ever said a word about it."
   },
   {
    "id": "the-feud",
    "title": "The nine and the grudge",
-   "text": "You and him never sorted it out, and every time you meet it's still about the shirt."
+   "text": "He parks two spaces from you every morning. There's always one between you."
+  },
+  {
+   "id": "some-other-lad",
+   "title": "Some other lad",
+   "text": "He tells the one about the nine on the radio now. You're in it. You're \"some other lad\"."
   },
   {
    "id": "quiet-ending",
    "title": "He kept it to himself",
-   "text": "You got on, more or less. When he left he didn't say much, and neither did you."
+   "text": "Nobody ever found out what happened to the nine."
   }
  ],
  "promises": {
   "p-back-him": {
    "id": "p-back-him",
    "to": "mate",
-   "text": "Back {mate.short} in the gaffer's office",
+   "text": "Back {mate.short} when he says when",
    "due": {
     "beat": "n9-4-office"
    },
@@ -80,9 +91,9 @@
      "backed"
     ]
    },
-   "dueText": "When he's fit",
+   "dueText": "When he says when",
    "kept": {
-    "text": "You said you'd back him, and you did.",
+    "text": "He's told the whole canteen what you said in there.",
     "npc": [
      {
       "slot": "mate",
@@ -92,7 +103,7 @@
     ]
    },
    "broken": {
-    "text": "You said \"say when\". When he said when, you didn't.",
+    "text": "You'd said \"say when\". He said when.",
     "npc": [
      {
       "slot": "mate",
@@ -136,7 +147,7 @@
      ]
     },
     "setup": [
-     "The squad numbers for next season are pinned up outside the gaffer's office. The nine has been left blank, and underneath it {manager.short} has written \"Sort it out between you.\""
+     "Next season's numbers are up outside the gaffer's office already. There's no name next to nine, just a note. {mate.name} got here first. He plays where you play."
     ],
     "talk": {
      "start": "n1",
@@ -144,24 +155,24 @@
       "n1": {
        "who": "mate",
        "say": [
-        "{mate.name} reads it twice. \"I've worn nine since I was eleven. You knew that, didn't you?\""
+        "He's reading it out loud. \"'Sort it out between you.' Sort what out?\""
        ],
        "replies": [
         {
          "id": "give",
-         "label": "\"It's yours. I'm not fussed about a number.\"",
+         "label": "\"Have it. Honestly.\"",
          "tone": "humble",
          "goto": "n-give"
         },
         {
          "id": "bar",
-         "label": "\"Crossbar after training. Five each.\"",
+         "label": "\"Crossbar. After training.\"",
          "tone": "confident",
          "goto": "n2"
         },
         {
          "id": "grab",
-         "label": "\"He's put it up for grabs, so I'm grabbing it.\"",
+         "label": "\"Who's got a pen?\"",
          "tone": "fiery",
          "goto": "n-cold",
          "mood": -1
@@ -177,33 +188,39 @@
       "n-give": {
        "who": "mate",
        "say": [
-        "\"You mean that?\" He looks at you like he's waiting for the catch."
+        "\"I don't even want it.\" He's still looking at it. \"Do you want it?\""
        ],
        "replies": [
         {
          "id": "mean",
-         "label": "\"I mean it. Score in it.\"",
+         "label": "\"It's a number. Have it.\"",
          "tone": "kind",
          "end": "gave-warm"
         },
         {
          "id": "catch",
-         "label": "\"You can carry my boots to the bus for a month.\"",
+         "label": "\"You're carrying my boots, then. A month.\"",
          "tone": "confident",
          "end": "gave-joke",
          "mood": 1
+        },
+        {
+         "id": "want",
+         "label": "\"Yeah, I do, actually. Crossbar?\"",
+         "tone": "honest",
+         "goto": "n2"
         }
        ]
       },
       "n-quiet": {
        "who": "mate",
        "say": [
-        "He waits. \"So that's a no, then. I'll tell him we've sorted it.\""
+        "\"Right. So I'll just put me, then.\" He pats his pockets. No pen."
        ],
        "replies": [
         {
          "id": "walk",
-         "label": "Let him go and tell him.",
+         "label": "Let him go and find one.",
          "tone": "calm",
          "end": "gave-quiet"
         },
@@ -218,24 +235,24 @@
       "n-cold": {
        "who": "mate",
        "say": [
-        "\"Grabbing it.\" He takes the pen off its string and writes his own name next to the nine."
+        "He goes in the gaffer's office and comes out with one. He writes his own name. \"Cheers for that.\""
        ],
        "replies": [
         {
          "id": "rub",
-         "label": "Rub his name out with your thumb.",
+         "label": "Rub it out with your thumb.",
          "tone": "fiery",
          "end": "feud-start"
         },
         {
          "id": "bar",
-         "label": "\"Fine. Crossbar, then, and loser shuts up about it.\"",
+         "label": "\"Crossbar, then.\"",
          "tone": "brave",
          "goto": "n2"
         },
         {
          "id": "leave",
-         "label": "\"Have it, then.\"",
+         "label": "\"Keep it. Suits you.\"",
          "tone": "cold",
          "end": "gave-cold"
         }
@@ -244,7 +261,37 @@
       "n2": {
        "who": "mate",
        "say": [
-        "\"Five each from the edge of the box. Whoever hits the bar most gets nine. You go first, because it was your idea.\""
+        "\"Five each, edge of the box. You go first.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why me first?\"",
+         "tone": "calm",
+         "goto": "n2b"
+        },
+        {
+         "id": "go",
+         "label": "\"Get the balls.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "stake",
+         "label": "\"Loser drives us in. A month.\"",
+         "tone": "reckless",
+         "goto": "play",
+         "mood": 1,
+         "set": [
+          "stake"
+         ]
+        }
+       ]
+      },
+      "n2b": {
+       "who": "mate",
+       "say": [
+        "\"So I know how many I need.\" He's already doing his laces."
        ],
        "replies": [
         {
@@ -255,10 +302,13 @@
         },
         {
          "id": "stake",
-         "label": "\"Loser drives the winner in for a month as well.\"",
+         "label": "\"Loser drives us in. A month.\"",
          "tone": "reckless",
          "goto": "play",
-         "mood": 1
+         "mood": 1,
+         "set": [
+          "stake"
+         ]
         }
        ]
       },
@@ -266,7 +316,7 @@
        "activity": {
         "mode": "crossbar",
         "name": "The nine",
-        "intro": "Five each at the bar from the edge of the box. He goes after you.",
+        "intro": "Five each at the bar, edge of the box. He goes after you.",
         "dials": {
          "shots": 5,
          "from": "16m",
@@ -303,18 +353,18 @@
       "r-won": {
        "who": "mate",
        "say": [
-        "\"{activity.score} to {activity.oppScore}.\" He pulls the shirt off the hook in the kit room and throws it at you. \"Go on, then.\""
+        "\"{activity.score} to {activity.oppScore}.\" He boots the last ball over the fence, then he has to go and get it. \"Wind,\" he says, when he's back."
        ],
        "replies": [
         {
          "id": "shake",
-         "label": "Shake his hand.",
+         "label": "\"Yeah. Swirly.\"",
          "tone": "kind",
          "end": "won-shook"
         },
         {
          "id": "gloat",
-         "label": "\"Told you.\"",
+         "label": "\"What wind?\"",
          "tone": "confident",
          "end": "won-gloat"
         }
@@ -323,18 +373,19 @@
       "r-lost": {
        "who": "mate",
        "say": [
-        "\"{activity.oppScore} to {activity.score}. Nine stays where it is.\" He picks up the last ball. \"You hit it, mind.\""
+        "{if activity.score==activity.oppScore}\"{activity.score} each. Draw goes to whoever saw the list first.\"{/if}{if !activity.score==activity.oppScore}\"{activity.oppScore} to {activity.score}.\"{/if}",
+        "He holds the pen out. \"Go on. You write it.\""
        ],
        "replies": [
         {
          "id": "fair",
-         "label": "\"Fair enough. I'll take eighteen.\"",
+         "label": "\"How d'you spell it?\"",
          "tone": "humble",
          "end": "lost-fair"
         },
         {
          "id": "again",
-         "label": "\"Best of three tomorrow.\"",
+         "label": "\"Best of three.\"",
          "tone": "fiery",
          "end": "lost-again"
         }
@@ -343,18 +394,18 @@
       "r-stop": {
        "who": "mate",
        "say": [
-        "\"You can't walk off halfway through. That's me, then.\""
+        "\"Where are you going? You're not done.\""
        ],
        "replies": [
         {
          "id": "sorry",
-         "label": "\"My calf's tight. It's yours.\"",
+         "label": "\"My calf's gone. You have it.\"",
          "tone": "honest",
          "end": "stopped"
         },
         {
          "id": "whatever",
-         "label": "Walk in without answering.",
+         "label": "Keep walking.",
          "tone": "cold",
          "end": "stopped"
         }
@@ -364,9 +415,10 @@
      "ends": {
       "gave-warm": [
        {
-        "text": "He wears nine on Saturday and scores in it. He points at you on the way back.",
+        "text": "He writes it so hard it goes through to the sheet behind. All week he holds doors open for you. You're not even near some of them.",
         "effects": {
-         "team": 3
+         "team": 3,
+         "boss": -2
         },
         "npc": [
          {
@@ -385,16 +437,18 @@
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "warm"
+          "feel": "warm",
+          "how": "gave"
          }
         }
        }
       ],
       "gave-joke": [
        {
-        "text": "He carries your boots to the bus every away game for a month and complains every time.",
+        "text": "He carries them by the laces, out in front of him, like something's gone off in there. On day four he asks if it's been a month.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "boss": -2
         },
         "npc": [
          {
@@ -413,14 +467,15 @@
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "warm"
+          "feel": "warm",
+          "how": "gave"
          }
         }
        }
       ],
       "gave-quiet": [
        {
-        "text": "He tells the gaffer it's sorted. Nobody asks you what you think.",
+        "text": "He finds a pen. By dinner he's told the physio you begged him to have it.",
         "npc": [
          {
           "slot": "mate",
@@ -438,14 +493,15 @@
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "none"
+          "feel": "none",
+          "how": "gave"
          }
         }
        }
       ],
       "gave-cold": [
        {
-        "text": "He wears nine. He knows you didn't mean it kindly.",
+        "text": "He writes it small. At lunch the only free seat's next to you. He eats standing up.",
         "effects": {
          "team": -2
         },
@@ -466,14 +522,15 @@
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "sour"
+          "feel": "sour",
+          "how": "gave"
          }
         }
        }
       ],
       "feud-start": [
        {
-        "text": "The gaffer sees the smudge and gives nine to neither of you. You play in fourteen, he plays in twenty-two.",
+        "text": "He writes it again. You rub it out again. By lunch there's a hole in the paper and you've both got blue thumbs.",
         "effects": {
          "team": -4,
          "boss": -2
@@ -496,7 +553,8 @@
         "arc": {
          "set": {
           "shirt": "none",
-          "feel": "sour"
+          "feel": "sour",
+          "how": "row"
          }
         },
         "noteSquad": "the-nine-row"
@@ -504,7 +562,7 @@
       ],
       "won-shook": [
        {
-        "text": "You wear nine. He takes eighteen and doesn't make a thing of it.",
+        "text": "You write your name in. He tells the physio about the wind. Then the canteen. Then the bus driver.{if said:stake} Monday, ten past eight, he's outside yours, beeping.{/if}",
         "effects": {
          "team": 2
         },
@@ -525,16 +583,17 @@
         "arc": {
          "set": {
           "shirt": "you",
-          "feel": "warm"
+          "feel": "warm",
+          "how": "bar"
          }
         }
        }
       ],
       "won-gloat": [
        {
-        "text": "You wear nine. He hears you said \"told you\" to the lads as well, and he doesn't laugh.",
+        "text": "You ask him again at lunch. What wind? Everyone laughs. He takes his tray over to the young lads.{if said:stake} He does drive you in, for a month. With the radio off.{/if}",
         "effects": {
-         "team": -1
+         "team": 2
         },
         "npc": [
          {
@@ -554,14 +613,15 @@
         "arc": {
          "set": {
           "shirt": "you",
-          "feel": "sour"
+          "feel": "sour",
+          "how": "bar"
          }
         }
        }
       ],
       "lost-fair": [
        {
-        "text": "You take eighteen. On Saturday he scores and runs past the bench to you first.",
+        "text": "You spell it wrong. He leaves it like that.{if said:stake} Monday, ten past eight, you're outside his. He comes out at twenty to nine with toast.{/if}",
         "effects": {
          "team": 3
         },
@@ -575,21 +635,22 @@
         "remember": [
          {
           "slot": "mate",
-          "tag": "took-eighteen-without-a-fuss",
+          "tag": "took-it-without-a-fuss",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "warm"
+          "feel": "warm",
+          "how": "bar"
          }
         }
        }
       ],
       "lost-again": [
        {
-        "text": "He says no to best of three. You hear him tell the physio you're a sore loser.",
+        "text": "\"Nah.\" At lunch you can hear him telling it. \"Best of three.\" He's doing your voice, and he's good at it.",
         "npc": [
          {
           "slot": "mate",
@@ -608,14 +669,15 @@
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "sour"
+          "feel": "sour",
+          "how": "bar"
          }
         }
        }
       ],
       "stopped": [
        {
-        "text": "He wears nine, and he tells everyone you walked off.",
+        "text": "He puts his own name in. He tells the physio about your calf. \"Which one?\" she says.",
         "effects": {
          "team": -2
         },
@@ -637,7 +699,8 @@
         "arc": {
          "set": {
           "shirt": "him",
-          "feel": "sour"
+          "feel": "sour",
+          "how": "bar"
          }
         }
        }
@@ -661,11 +724,11 @@
      }
     ]
    },
-   "hint": "The other striker wants the nine"
+   "hint": "There's a gap on the squad list"
   },
   {
    "id": "n9-1d-deep",
-   "title": "The car home",
+   "title": "It's the alternator",
    "stage": "3d",
    "after": {
     "beat": "n9-1-shirt",
@@ -676,9 +739,9 @@
    },
    "event": {
     "id": "arc-n9-1d-deep",
-    "title": "The car home",
+    "title": "It's the alternator",
     "category": "teammates",
-    "place": "club:bus-stop",
+    "place": "club:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -691,7 +754,7 @@
      ]
     },
     "setup": [
-     "Rain, a Tuesday. {mate.name}'s car has a flat and he's at the bus stop outside the training ground in his club coat."
+     "Rain. {mate.name}'s got the bonnet up in the club car park and his hood down."
     ],
     "talk": {
      "start": "a",
@@ -699,24 +762,24 @@
       "a": {
        "who": "mate",
        "say": [
-        "He sees your car slow down and looks the other way."
+        "\"Don't worry,\" he says. You haven't said anything. \"It's the alternator.\" He's pointing at the battery."
        ],
        "replies": [
         {
          "id": "lift",
-         "label": "Pull in and open the door.",
+         "label": "\"Get in.\"",
          "tone": "kind",
          "end": "lift"
         },
         {
          "id": "horn",
-         "label": "Beep the horn and drive past.",
-         "tone": "reckless",
+         "label": "\"That's the battery.\"",
+         "tone": "honest",
          "end": "horn"
         },
         {
          "id": "drive",
-         "label": "Keep driving.",
+         "label": "\"Good luck with it.\"",
          "tone": "cold",
          "end": "drive"
         }
@@ -726,7 +789,10 @@
      "ends": {
       "lift": [
        {
-        "text": "Forty minutes in traffic. You talk about everything but the shirt. At his door he says, \"Cheers, nine.\"",
+        "text": "It's forty minutes, the wrong way. He tells you how an alternator works. He leaves his boots in your car.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
@@ -749,11 +815,13 @@
       ],
       "horn": [
        {
-        "text": "In the mirror he gives you a finger, and nearly laughs.",
+        "text": "\"That's what I said.\" In your mirror he's looking at the engine, then his phone, then the engine.",
         "npc": [
          {
           "slot": "mate",
-          "grudge": 3
+          "bond": 1,
+          "respect": 1,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -765,7 +833,13 @@
       ],
       "drive": [
        {
-        "text": "He gets the bus.",
+        "text": "In your mirror he's flagging down the groundsman's tractor. He gets on it.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
         "arc": {
          "set": {
           "deep": "drive"
@@ -792,11 +866,15 @@
      }
     ]
    },
-   "hint": "The other striker needs a lift home"
+   "hint": "Someone's got his bonnet up",
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-2-gaffer",
-   "title": "The gaffer on the nine",
+   "title": "It says NINE",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -808,7 +886,7 @@
    },
    "event": {
     "id": "arc-n9-2-gaffer",
-    "title": "The gaffer on the nine",
+    "title": "It says NINE",
     "category": "manager",
     "place": "compound:office",
     "size": "small",
@@ -823,7 +901,7 @@
      ]
     },
     "setup": [
-     "{manager.name} calls you in. The new squad list is on his desk with the numbers filled in."
+     "The gaffer's got a new label machine. The kettle says KETTLE. The door says DOOR."
     ],
     "talk": {
      "start": "g1",
@@ -831,34 +909,39 @@
       "g1": {
        "who": "manager",
        "say": [
-        "{if arc.shirt=='you'}\"Nine's a big shirt at this club. {mate.short} scored eleven in it last season. I want to see what you do in it.\"{/if}",
-        "{if arc.shirt=='him'}\"You let {mate.short} have nine. I'd like to know whether that's because you're a team player or because you didn't want it.\"{/if}",
-        "{if arc.shirt=='none'}\"Neither of you is wearing nine until you can stand in a corridor without a fight. Do you understand me?\"{/if}"
+        "{if arc.how=='bar'}\"What's all this about a crossbar?\"{/if}",
+        "{if arc.how=='gave'}\"I hear he's got it. I hear you just let him have it.\"{/if}",
+        "{if arc.how=='row'}\"Show me your thumb.\" You show him. It's still a bit blue. \"That was my good list.\"{/if}"
        ],
        "replies": [
         {
          "id": "calm",
-         "label": "\"It's a number. I'll score whatever I'm wearing.\"",
+         "label": "\"You said sort it out.\"",
          "tone": "calm",
-         "goto": "g2"
+         "goto": "g2",
+         "set": [
+          "sort"
+         ]
         },
         {
-         "id": "confident",
-         "label": "\"Give me three games and you'll see.\"",
-         "tone": "confident",
+         "id": "num",
+         "label": "\"It's only a number, gaffer.\"",
+         "tone": "humble",
          "goto": "g2",
-         "mood": 1
+         "set": [
+          "num"
+         ]
         },
         {
          "id": "fiery",
-         "label": "\"Then pick a striker and stop making us scrap for it.\"",
+         "label": "\"Just pick one of us.\"",
          "tone": "fiery",
          "end": "snapped",
          "mood": -1
         },
         {
          "id": "quiet",
-         "label": "… Say nothing",
+         "label": "Say nothing.",
          "silent": true,
          "goto": "g2"
         }
@@ -867,18 +950,20 @@
       "g2": {
        "who": "manager",
        "say": [
-        "\"Right. Score in the next three and we won't need this chat again.\""
+        "{if said:sort}\"Did I? Doesn't sound like me.\"{/if}{if said:num}\"That's what he said.\"{/if}{if !said:sort && !said:num}\"Yeah. He went quiet as well.\"{/if}",
+        "He prints one that says NINE. He holds it up against the clock. He holds it up against the plant. It goes on the hole punch.",
+        "\"Nobody's having it till I see a goal. Next three. Either of you, I'm not fussed.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Three games.\"",
+         "label": "\"And then it's mine?\"",
          "tone": "confident",
          "end": "objective"
         },
         {
          "id": "fine",
-         "label": "\"Fine.\"",
+         "label": "\"It's on your hole punch, gaffer.\"",
          "tone": "calm",
          "end": "objective"
         }
@@ -888,7 +973,7 @@
      "ends": {
       "objective": [
        {
-        "text": "He writes something on the list and doesn't show you what.",
+        "text": "He's printing another one. It says OUT. It's for the tray, he says. You go anyway.",
         "npc": [
          {
           "slot": "manager",
@@ -904,13 +989,13 @@
          "met": "lastGoals>=1",
          "onMet": "n9-2b-scored",
          "onMiss": "n9-2c-blank",
-         "why": "From the gaffer, after the shirt. {mate.short} will be watching."
+         "why": "The gaffer said either of you. {mate.short}'s been told as well."
         }
        }
       ],
       "snapped": [
        {
-        "text": "\"I'll pick when I'm ready. Shut the door on your way out.\"",
+        "text": "He prints one that says NINE and sticks it on the hole punch. \"There. Picked. Shut the door.\"",
         "effects": {
          "boss": -3
         },
@@ -924,7 +1009,7 @@
         "remember": [
          {
           "slot": "manager",
-          "tag": "told-him-to-pick-a-striker",
+          "tag": "told-him-to-pick-one",
           "strength": 2
          }
         ]
@@ -949,18 +1034,22 @@
      }
     ]
    },
-   "hint": "The gaffer has heard how you sorted it"
+   "hint": "The gaffer's heard how you sorted it",
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-2b-scored",
-   "title": "Off the mark",
+   "title": "Took a nick",
    "stage": "3d",
    "after": {
     "objective": "o-n9-three"
    },
    "event": {
     "id": "arc-n9-2b-scored",
-    "title": "Off the mark",
+    "title": "Took a nick",
     "category": "teammates",
     "place": "stadium:dressing-room",
     "size": "small",
@@ -974,27 +1063,58 @@
      ]
     },
     "setup": [
-     "You scored. In the dressing room after, {mate.short} is two pegs down, taking his tape off."
+     "You scored. {mate.short}'s two pegs down, telling his sock about it. \"Took a nick, that.\""
     ],
     "choices": [
      {
-      "id": "nod",
-      "label": "Nod at him.",
-      "tone": "calm",
+      "id": "who",
+      "label": "\"Off who?\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "{if arc.feel=='warm'}He nods back and throws you his spare tape.{/if}{if !arc.feel=='warm'}He looks at his boots instead.{/if}",
+        "text": "\"Off somebody.\" By the time you're out of the shower he's got two witnesses.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 2,
+          "bond": -1,
+          "respect": 1,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "said-it-took-a-nick",
+          "strength": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "nod",
+      "label": "\"Yeah, might've done.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He does his other sock. \"Good run, though,\" he says. By Monday it's an own goal.",
+        "effects": {
+         "fame": -1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
           "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "you-scored-after-the-nine",
+          "tag": "let-him-have-the-nick",
           "strength": 1
          }
         ]
@@ -1003,25 +1123,26 @@
      },
      {
       "id": "joke",
-      "label": "\"That's for the shirt.\"",
-      "tone": "confident",
+      "label": "\"Go and tell the hole punch.\"",
+      "tone": "reckless",
       "outcomes": [
        {
-        "text": "Half the room laughs, and he carries on taking his tape off.",
-        "effects": {
-         "team": 1
-        },
+        "text": "\"I'm going to.\" Monday, it's still got NINE on it. The gaffer says he's never seen that before in his life.",
         "npc": [
          {
           "slot": "mate",
-          "bond": -3,
-          "grudge": 4
+          "bond": 2,
+          "grudge": 1
+         },
+         {
+          "slot": "manager",
+          "respect": 1
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "rubbed-it-in",
+          "tag": "told-him-to-tell-the-hole-punch",
           "strength": 1
          }
         ]
@@ -1044,11 +1165,15 @@
    "hint": "Score in the next three",
    "look": {
     "chip": "Objective met"
-   }
+   },
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-2c-blank",
-   "title": "Three blanks",
+   "title": "What d'you have for breakfast?",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -1056,7 +1181,7 @@
    },
    "event": {
     "id": "arc-n9-2c-blank",
-    "title": "Three blanks",
+    "title": "What d'you have for breakfast?",
     "category": "manager",
     "place": "compound:corridor",
     "size": "small",
@@ -1070,21 +1195,66 @@
      ]
     },
     "setup": [
-     "Three games, no goal. {manager.short} passes you in the corridor and asks the kit man where the new balls are."
+     "Three games and no goal. The gaffer's in the corridor, sticking a label on the fire extinguisher. \"What d'you have for your breakfast?\" he says. He says it to the extinguisher."
     ],
     "choices": [
      {
-      "id": "extra",
-      "label": "Stay out after training on your own.",
-      "tone": "humble",
-      "cost": {
-       "energy": -8
-      },
+      "id": "eggs",
+      "label": "\"Porridge.\"",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "You hit balls at the empty goal until the groundsman turns the sprinklers on.",
+        "text": "\"Try eggs.\" Next morning there's a plate at your place in the canteen with a label on it. EGGS.",
         "effects": {
-         "boss": 2
+         "boss": -1,
+         "energy": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         },
+         {
+          "slot": "mate",
+          "respect": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "go",
+      "label": "\"Is this about the goals?\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "\"What goals?\" he says. He goes in and shuts the door that says DOOR.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 1
+         },
+         {
+          "slot": "mate",
+          "respect": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "extra",
+      "label": "Stay out after training, on your own.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "You hit fifty at an empty net. The sprinklers come on at thirty. There's somebody at the gaffer's window, and then there isn't.",
+        "effects": {
+         "boss": 2,
+         "energy": -8
         },
         "npc": [
          {
@@ -1095,25 +1265,6 @@
         "train": {
          "technique": 1
         }
-       }
-      ]
-     },
-     {
-      "id": "go",
-      "label": "Go home.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "{if arc.shirt=='you'}By Friday there's a rumour the nine is going back to {mate.short}.{/if}{if !arc.shirt=='you'}You go home and watch the game back twice.{/if}",
-        "effects": {
-         "boss": -2
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "respect": 2
-         }
-        ]
        }
       ]
      }
@@ -1137,11 +1288,14 @@
    "hint": "Score in the next three",
    "look": {
     "chip": "Objective missed"
-   }
+   },
+   "requires": [
+    "sameClub"
+   ]
   },
   {
    "id": "n9-3-ankle",
-   "title": "His comeback",
+   "title": "Basically Monday",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -1154,7 +1308,7 @@
    "n": 2,
    "event": {
     "id": "arc-n9-3-ankle",
-    "title": "His comeback",
+    "title": "Basically Monday",
     "category": "teammates",
     "place": "compound:pitch-2",
     "size": "medium",
@@ -1168,10 +1322,9 @@
      ]
     },
     "setup": [
-     "{mate.name} has been out for nine weeks with his ankle. He's on pitch two with a bag of balls, on his own, in a protective boot on the bad foot.",
-     "{if arc.feel=='sour'}You haven't said much to each other since the nine.{/if}",
-     "{if arc.deep=='lift'}He still calls you \"nine\" when nobody's listening.{/if}",
-     "{if arc.deep=='horn'}He hasn't forgotten the horn.{/if}"
+     "Thursday, out on pitch two. A dozen balls in a row on the D. {mate.name}'s got the boot on, the big plastic one.",
+     "{if arc.deep=='lift'}His other boots are still in your car.{/if}{if arc.deep=='horn'}It was the battery, by the way. He's never said.{/if}{if arc.deep=='drive'}The groundsman dropped him off out here. On the tractor.{/if}",
+     "{if arc.feel=='sour'}He sees who it is and picks one of the balls back up.{/if}"
     ],
     "talk": {
      "start": "a1",
@@ -1179,25 +1332,25 @@
       "a1": {
        "who": "mate",
        "say": [
-        "\"The physio says I can shoot on Monday. Nobody else will stay out and feed me. They think I'm done.\""
+        "\"You in a rush?\""
        ],
        "replies": [
         {
          "id": "feed",
-         "label": "\"I'll feed you. Today, if you want.\"",
+         "label": "\"Go on. Where d'you want 'em?\"",
          "tone": "kind",
          "goto": "a2",
          "mood": 1
         },
         {
          "id": "why",
-         "label": "\"Why are you asking me?\"",
+         "label": "\"Does she know you're out here?\"",
          "tone": "honest",
          "goto": "a-why"
         },
         {
          "id": "no",
-         "label": "\"Ask one of the kids.\"",
+         "label": "\"Bit, yeah.\"",
          "tone": "cold",
          "end": "refused"
         },
@@ -1212,19 +1365,19 @@
       "a-why": {
        "who": "mate",
        "say": [
-        "\"Because you're the one who wants my place. If I'm finishing in the corners against your passes, I'm fit.\""
+        "\"She said Monday.\" It's Thursday. \"It's basically Monday.\""
        ],
        "replies": [
         {
          "id": "feed",
-         "label": "\"Get on the D, then.\"",
+         "label": "\"Ten. Then you're going in.\"",
          "tone": "brave",
          "goto": "a2"
         },
         {
          "id": "no",
-         "label": "\"I'm not helping you take it back.\"",
-         "tone": "fiery",
+         "label": "\"I'm telling her.\"",
+         "tone": "calm",
          "end": "refused-hard"
         }
        ]
@@ -1232,12 +1385,12 @@
       "a2": {
        "who": "mate",
        "say": [
-        "\"Ten. Roll them through the cones onto my right foot. If it's a bad ball I'm not chasing it, I've got one ankle.\""
+        "\"On the floor. I'm not chasing 'em, I've only brought the one foot.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Roll the first one.",
+         "label": "Roll him the first one.",
          "tone": "calm",
          "goto": "play"
         }
@@ -1246,8 +1399,8 @@
       "play": {
        "activity": {
         "mode": "feed-drill",
-        "name": "His comeback",
-        "intro": "Ten passes through the cones. A good ball gives him a better chance.",
+        "name": "Basically Monday",
+        "intro": "Ten balls through the cones. A good one gives him a chance.",
         "dials": {
          "balls": 10,
          "shooter": {
@@ -1283,18 +1436,18 @@
       "f-good": {
        "who": "mate",
        "say": [
-        "\"{activity.score} in. Don't tell the physio I hit them that hard.\" He sits down on the bag. \"When I'm right, I'm going to ask the gaffer to play two up top. You and me. Will you back me?\""
+        "\"{activity.score}.\" He sits down on the ball bag. \"You and me, though. Both of us up there. D'you think he'd have it?\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I'll back you. Say when.\"",
+         "label": "\"Say when.\"",
          "tone": "honest",
          "end": "backing"
         },
         {
          "id": "maybe",
-         "label": "\"Get fit first. Then we'll see.\"",
+         "label": "\"Get that off your foot first.\"",
          "tone": "calm",
          "end": "fed-maybe"
         }
@@ -1303,18 +1456,18 @@
       "f-poor": {
        "who": "mate",
        "say": [
-        "\"{activity.score}. That's my ankle, not your passing.\" He doesn't sound sure. \"Same time next week?\""
+        "\"{activity.score}. It's this grass. He's cut it funny.\" He's looking at the boot. \"You about tomorrow?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Same time.\"",
+         "label": "\"Yeah, go on.\"",
          "tone": "kind",
          "end": "fed-maybe"
         },
         {
          "id": "no",
-         "label": "\"I've got my own game to worry about.\"",
+         "label": "\"My legs have gone, mate.\"",
          "tone": "cold",
          "end": "fed-once"
         }
@@ -1323,12 +1476,12 @@
       "f-stop": {
        "who": "mate",
        "say": [
-        "\"That's it? Fine. Thanks, I suppose.\""
+        "\"That's not ten.\""
        ],
        "replies": [
         {
          "id": "sorry",
-         "label": "\"I've got a knock. Monday, properly.\"",
+         "label": "\"Monday. Actual Monday.\"",
          "tone": "honest",
          "end": "fed-once"
         },
@@ -1344,7 +1497,7 @@
      "ends": {
       "backing": [
        {
-        "text": "\"Say when.\" He writes it on the strapping on his wrist.",
+        "text": "You can hear him all the way in. \"When.\" Then again, lower. \"When.\" He's practising.",
         "effects": {
          "team": 4
         },
@@ -1364,7 +1517,8 @@
         ],
         "arc": {
          "set": {
-          "fed": 1
+          "fed": 1,
+          "feel": "warm"
          }
         },
         "promise": "p-back-him"
@@ -1372,7 +1526,7 @@
       ],
       "fed-maybe": [
        {
-        "text": "He limps in with the bag. He's quicker on it than he was this morning.",
+        "text": "He carries the bag in himself, past her window, on the bad foot.",
         "effects": {
          "team": 2
         },
@@ -1392,14 +1546,15 @@
         ],
         "arc": {
          "set": {
-          "fed": 1
+          "fed": 1,
+          "feel": "warm"
          }
         }
        }
       ],
       "fed-once": [
        {
-        "text": "He collects the balls himself.",
+        "text": "He picks the balls up himself. It takes him ages. You can see him from the canteen.",
         "npc": [
          {
           "slot": "mate",
@@ -1422,9 +1577,10 @@
       ],
       "refused": [
        {
-        "text": "One of the academy lads feeds him instead. He makes a point of thanking the kid where you can hear it.",
+        "text": "\"No, yeah, course.\" From the car park you can hear him out there with one of the kids. \"LOVELY ball.\"",
         "effects": {
-         "team": -2
+         "team": -2,
+         "energy": 3
         },
         "npc": [
          {
@@ -1446,25 +1602,35 @@
       ],
       "refused-hard": [
        {
-        "text": "\"Good to know where I stand.\" He tells the dressing room before you're back in it.",
+        "text": "She's locked the balls up by dinner. He eats with his back to you. The gaffer says morning to you twice.",
         "effects": {
-         "team": -4
+         "team": -4,
+         "boss": 3
         },
         "npc": [
          {
           "slot": "mate",
           "bond": -10,
-          "grudge": 14
+          "grudge": 10
+         },
+         {
+          "slot": "manager",
+          "respect": 3
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "wouldnt-feed-him",
+          "tag": "told-the-physio-on-him",
           "strength": 3
          }
         ],
-        "noteSquad": "refused-to-help-the-injured-lad",
+        "arc": {
+         "set": {
+          "feel": "sour"
+         }
+        },
+        "noteSquad": "told-the-physio-on-him",
         "snub": "mate"
        }
       ]
@@ -1483,11 +1649,15 @@
      }
     ]
    },
-   "hint": "Next season, something happens to him"
+   "hint": "Somebody's out on pitch two",
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-4-office",
-   "title": "Two up top",
+   "title": "Two teas",
    "stage": "3d",
    "after": {
     "beat": "n9-3-ankle",
@@ -1499,7 +1669,7 @@
    "n": 3,
    "event": {
     "id": "arc-n9-4-office",
-    "title": "Two up top",
+    "title": "Two teas",
     "category": "manager",
     "place": "compound:office",
     "size": "medium",
@@ -1516,7 +1686,8 @@
      ]
     },
     "setup": [
-     "{mate.short} knocks on the gaffer's door and holds it open for you. \"Come on, then.\""
+     "{mate.short}'s outside the gaffer's office with two teas. One of them's for you. He's never got you a tea.",
+     "{if promise(p-back-him)}\"When,\" he says.{/if}{if !promise(p-back-him)}\"You busy?\" he says. He's already knocked.{/if}"
     ],
     "talk": {
      "start": "o1",
@@ -1524,18 +1695,19 @@
       "o1": {
        "who": "manager",
        "say": [
-        "{manager.name} listens to {mate.short} without looking up. \"Two strikers. And which of my midfielders goes, {you.short}? You tell me.\""
+        "The gaffer listens to all of it. He's got his hand on the hole punch. It's still got NINE on it.",
+        "\"Both of you,\" he says. \"So who's not playing? Go on. Give me a name.\""
        ],
        "replies": [
         {
          "id": "back",
-         "label": "\"Play us both. We work, and I'll run for him.\"",
+         "label": "\"I'll do his running.\"",
          "tone": "brave",
          "goto": "o2"
         },
         {
          "id": "hedge",
-         "label": "\"It's your call, gaffer.\"",
+         "label": "\"Up to you, gaffer.\"",
          "tone": "calm",
          "end": "hedged"
         },
@@ -1547,7 +1719,7 @@
         },
         {
          "id": "quiet",
-         "label": "… Say nothing",
+         "label": "Say nothing.",
          "silent": true,
          "end": "hedged"
         }
@@ -1556,19 +1728,19 @@
       "o2": {
        "who": "manager",
        "say": [
-        "\"You'll run for him. In the eightieth minute at somebody else's ground, in the rain.\""
+        "\"He doesn't do any.\" {mate.short}'s got a tea in each hand. \"I'm stood here,\" he says."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"In the rain.\"",
+         "label": "\"That's why, gaffer.\"",
          "tone": "confident",
          "end": "backed"
         },
         {
          "id": "both",
-         "label": "\"Both of us will.\"",
-         "tone": "humble",
+         "label": "\"He makes a lovely tea, though.\"",
+         "tone": "kind",
          "end": "backed"
         }
        ]
@@ -1577,10 +1749,11 @@
      "ends": {
       "backed": [
        {
-        "text": "\"Two weeks. If it doesn't work I go back to one and I'm not having this chat again.\" You start together on Saturday, and you're still starting together at Easter.",
+        "text": "\"Show me, then.\" It's shuttles till the lights go off. You're sick behind the groundsman's shed. {mate.short}'s already round there.",
         "effects": {
-         "boss": 3,
-         "team": 5
+         "boss": 2,
+         "team": 4,
+         "energy": -14
         },
         "npc": [
          {
@@ -1602,14 +1775,15 @@
         ],
         "arc": {
          "set": {
-          "ally": 1
+          "ally": 1,
+          "feel": "warm"
          }
         }
        }
       ],
       "hedged": [
        {
-        "text": "{mate.short} stops holding the door. In the corridor he says \"Thanks for nothing\" quietly enough that only you hear it.",
+        "text": "{mate.short} drinks his tea. Outside, he drinks yours.",
         "effects": {
          "team": -3
         },
@@ -1628,6 +1802,11 @@
           "strength": 3
          }
         ],
+        "arc": {
+         "set": {
+          "feel": "sour"
+         }
+        },
         "promiseBroken": [
          "p-back-him"
         ]
@@ -1635,16 +1814,16 @@
       ],
       "took-it": [
        {
-        "text": "The gaffer almost smiles. {mate.short} walks out before you do.",
+        "text": "The gaffer puts two holes in something. When you come out there are two full teas on the floor by the door and nobody there.",
         "effects": {
-         "boss": 2,
+         "boss": 3,
          "team": -5
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": -14,
-          "grudge": 16
+          "bond": -12,
+          "grudge": 14
          },
          {
           "slot": "manager",
@@ -1658,6 +1837,11 @@
           "strength": 3
          }
         ],
+        "arc": {
+         "set": {
+          "feel": "sour"
+         }
+        },
         "promiseBroken": [
          "p-back-him"
         ],
@@ -1683,25 +1867,29 @@
      }
     ]
    },
-   "hint": "He's going to ask the gaffer for two strikers"
+   "hint": "He's got something to ask the gaffer",
+   "requires": [
+    "sameClub",
+    "mate.goals>=0"
+   ]
   },
   {
    "id": "n9-5-leaving",
-   "title": "He's leaving",
+   "title": "The hole punch",
    "stage": "3d",
    "after": {
-    "beat": "n9-3-ankle",
+    "beat": "n9-1-shirt",
     "seasons": [
-     1,
-     2
+     2,
+     3
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-n9-5-leaving",
-    "title": "He's leaving",
+    "title": "The hole punch",
     "category": "teammates",
-    "place": "stadium:tunnel",
+    "place": "compound:corridor",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -1712,60 +1900,126 @@
       "if": "!sameClub",
       "template": "phone-call",
       "place": "home",
-      "setupSwap": "A call from {mate.name}. You haven't spoken since you moved."
+      "setupSwap": "It's the other number nine, on the phone. He never rings."
+     },
+     {
+      "if": "!mate.goals>=0",
+      "template": "phone-call",
+      "place": "home",
+      "setupSwap": "It's the other number nine, on the phone. He never rings."
      }
     ],
     "trigger": {
      "when": [
-      "after-match",
       "arrive:training"
      ]
     },
     "setup": [
-     "{if mate.age>=1}{mate.name} has asked to leave in the summer. He asks you to walk out to the car park with him.{/if}{if !mate.age>=1}{mate.name} is in the other team's line in the tunnel, in their colours. He's let his hair grow.{/if}"
+     "{if arc.feel=='sour'}The gaffer's head comes round his door. \"Where's my hole punch?\" {mate.name}'s reading the fire notice. Carefully.{/if}{if !arc.feel=='sour'}{mate.name}'s at your peg with something under his towel.{/if}"
     ],
     "talk": {
-     "start": "l1",
+     "start": {
+      "if": "arc.feel=='sour'",
+      "then": "s1",
+      "else": "l1"
+     },
      "nodes": {
       "l1": {
        "who": "mate",
        "say": [
-        "{if arc.ally==1}\"I owe you for that office. I won't forget that, wherever I end up.\"{/if}",
-        "{if arc.ally==0 && arc.feel=='sour'}\"You got what you wanted, then. The nine, the place, all of it.\"{/if}",
-        "{if arc.ally==0 && !arc.feel=='sour'}\"Funny, I thought we'd be up front together for years.\"{/if}"
+        "{if sameClub && mate.goals>=0}\"Don't say anything.\" It's the gaffer's hole punch. It's still got NINE on it.{/if}",
+        "{if !sameClub || !mate.goals>=0}\"The gaffer's hole punch,\" he says. No hello. \"D'you reckon it's still got NINE on it?\"{/if}"
        ],
        "replies": [
         {
-         "id": "warm",
-         "label": "\"Come back and see us. I mean it.\"",
+         "id": "bar",
+         "label": "\"Crossbar. After training.\"",
+         "tone": "confident",
+         "end": "shared",
+         "requires": [
+          "sameClub",
+          "mate.goals>=0"
+         ]
+        },
+        {
+         "id": "want",
+         "label": "\"You want it, don't you?\"",
          "tone": "kind",
-         "end": "warm-goodbye"
+         "end": "his"
         },
         {
-         "id": "square",
-         "label": "\"We're square. Go and score some goals.\"",
-         "tone": "calm",
-         "end": "square"
-        },
-        {
-         "id": "dig",
-         "label": "\"Nobody's sorry you're going.\"",
+         "id": "grow",
+         "label": "\"It's a hole punch.\"",
          "tone": "cold",
-         "end": "bitter-goodbye"
+         "end": "let-go"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "square"
+         "end": "let-go"
+        }
+       ]
+      },
+      "s1": {
+       "who": "mate",
+       "say": [
+        "{if sameClub && mate.goals>=0}\"Ask him,\" says {mate.short}. He doesn't turn round.{/if}",
+        "{if !sameClub || !mate.goals>=0}\"I've got it, you know,\" he says. \"The gaffer's hole punch. The one with NINE on it. I've had it the whole time.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "cover",
+         "label": "\"I had it. It's at mine.\"",
+         "tone": "lie",
+         "end": "cover",
+         "requires": [
+          "sameClub",
+          "mate.goals>=0"
+         ]
+        },
+        {
+         "id": "him",
+         "label": "\"No. Ask HIM.\"",
+         "tone": "fiery",
+         "end": "feud",
+         "requires": [
+          "sameClub",
+          "mate.goals>=0"
+         ]
+        },
+        {
+         "id": "course",
+         "label": "\"Course you have.\"",
+         "tone": "kind",
+         "end": "let-go",
+         "requires": [
+          "!sameClub || !mate.goals>=0"
+         ]
+        },
+        {
+         "id": "what",
+         "label": "\"What hole punch?\"",
+         "tone": "cold",
+         "end": "feud"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "feud"
         }
        ]
       }
      },
      "ends": {
-      "warm-goodbye": [
+      "shared": [
        {
-        "text": "He hugs you, which he has never done, and tells you the bag of balls is yours.",
+        "text": "It's his till the summer. Then it's yours. The gaffer does his holes with a pencil now.",
+        "effects": {
+         "boss": -2,
+         "team": 2
+        },
         "npc": [
          {
           "slot": "mate",
@@ -1776,61 +2030,164 @@
         "remember": [
          {
           "slot": "mate",
-          "tag": "saw-him-off-properly",
+          "tag": "went-halves-on-the-hole-punch",
           "strength": 3
          }
         ],
         "arc": {
-         "set": {
-          "feel": "warm"
-         }
-        }
+         "end": "brothers-in-arms"
+        },
+        "cutscene": "cs-handshake"
        }
       ],
-      "square": [
+      "his": [
        {
-        "text": "He nods and gets in his car.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "said-we-were-square",
-          "strength": 1
-         }
-        ]
-       }
-      ],
-      "bitter-goodbye": [
-       {
-        "text": "\"Good to know.\" He says it again to the reporter outside, in other words.",
+        "if": "sameClub && mate.goals>=0",
+        "text": "\"No.\" Next time you're round his, it's on the kitchen windowsill. He's put a plant in front of it.",
         "effects": {
-         "fans": -2
+         "boss": -1
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": -10,
-          "grudge": 14
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "glad-he-was-going",
+          "tag": "let-him-keep-the-hole-punch",
           "strength": 3
          }
         ],
         "arc": {
-         "set": {
-          "feel": "sour"
-         }
+         "end": "brothers-in-arms"
         }
+       },
+       {
+        "text": "\"No.\" He's walking about. Every few months now you get a photo of a hole punch in a shop. No message.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "let-him-keep-the-hole-punch",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "brothers-in-arms"
+        },
+        "promiseBroken": [
+         "p-back-him"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "let-go": [
+       {
+        "if": "sameClub && mate.goals>=0",
+        "text": "It's back on the desk in the morning, without the label. {mate.short}'s very busy with his laces.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "end": "quiet-ending"
+        }
+       },
+       {
+        "text": "\"Yeah. No, yeah.\" His telly's on. \"Anyway,\" he says. He doesn't hang up.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "quiet-ending"
+        },
+        "promiseBroken": [
+         "p-back-him"
+        ]
+       }
+      ],
+      "cover": [
+       {
+        "text": "You've not got it. You buy one on the way home. In the morning there are two on the gaffer's desk.",
+        "effects": {
+         "boss": -2,
+         "moneyWeeks": -0.01
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 6,
+          "grudge": -10
+         },
+         {
+          "slot": "manager",
+          "respect": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "took-the-blame-for-the-hole-punch",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "two-on-the-desk"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "feud": [
+       {
+        "if": "sameClub && mate.goals>=0",
+        "text": "The gaffer buys a new one. {mate.short} moves his car.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "respect": -2,
+          "grudge": 8
+         }
+        ],
+        "arc": {
+         "end": "the-feud"
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "The line goes. You ring back, and it's engaged. It's engaged all night.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "grudge": 8
+         }
+        ],
+        "arc": {
+         "end": "some-other-lad"
+        },
+        "promiseBroken": [
+         "p-back-him"
+        ]
        }
       ]
      }
@@ -1845,224 +2202,14 @@
        "samePosition"
       ],
       "order": "best"
-     }
-    ]
-   },
-   "hint": "He wants a word before he goes"
-  },
-  {
-   "id": "n9-6-parcel",
-   "title": "A parcel at the door",
-   "stage": "phone",
-   "after": {
-    "beat": "n9-5-leaving",
-    "seasons": [
-     2,
-     5
-    ]
-   },
-   "n": 5,
-   "event": {
-    "id": "arc-n9-6-parcel",
-    "title": "A parcel at the door",
-    "category": "teammates",
-    "place": "home",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "text-thread",
-    "screen": "card",
-    "speaker": "mate",
-    "trigger": {
-     "when": [
-      "home:evening",
-      "followUp"
-     ]
-    },
-    "setup": [
-     "{if arc.feel=='warm'}A flat parcel, wrapped badly. Inside is a number nine shirt in a cheap frame, the one you played that crossbar for, signed on the back. \"Retiring Saturday. You were the best I played with. Come if you can.\"{/if}",
-     "{if !arc.feel=='warm'}A newspaper cutting with no note. {mate.name} is retiring, and in the interview he names the best striker he played with. It isn't you, and he's made sure it isn't.{/if}"
-    ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Go to his last game.",
-      "tone": "kind",
-      "cost": {
-       "weekAction": 1
-      },
-      "outcomes": [
-       {
-        "if": "arc.feel=='warm'",
-        "text": "You stand in the away end in a coat. He sees you at full time and points, the way he did the first week.",
-        "effects": {
-         "fans": 3,
-         "reputation": 3
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 10,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "came-to-his-last-game",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "brothers-in-arms"
-        },
-        "cutscene": "cs-guard-of-honour"
-       },
-       {
-        "text": "You go anyway. He sees you and looks away, then at full time he walks over and shakes your hand without a word.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 8,
-          "respect": 4,
-          "grudge": -10
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "came-to-his-last-game",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "quiet-ending"
-        },
-        "cutscene": "cs-guard-of-honour"
-       }
-      ]
      },
      {
-      "id": "hang",
-      "label": "Hang it, or bin it, and leave it there.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.feel=='warm'",
-        "text": "It goes up in the hallway, and it's still there now.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "brothers-in-arms"
-        },
-        "snub": "mate",
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "You read it twice and put it in the recycling.",
-        "effects": {
-         "fame": -1
-        },
-        "npc": [
-         {
-          "slot": "mate",
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "end": "the-feud"
-        },
-        "snub": "mate",
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     },
-     {
-      "id": "call",
-      "label": "Ring him.",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.ally==1",
-        "text": "He answers on the first ring. You talk about the crossbar for twenty minutes.",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 8,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "rang-him-when-he-retired",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "brothers-in-arms"
-        },
-        "cutscene": "cs-drive-call"
-       },
-       {
-        "if": "arc.feel=='sour'",
-        "text": "It rings out. Then a text: \"Don't.\"",
-        "npc": [
-         {
-          "slot": "mate",
-          "grudge": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "rang-him-when-he-retired",
-          "strength": 1
-         }
-        ],
-        "arc": {
-         "end": "the-feud"
-        },
-        "cutscene": "cs-drive-call"
-       },
-       {
-        "text": "It rings out. He texts later: \"Saw you rang. Busy week.\"",
-        "npc": [
-         {
-          "slot": "mate",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "quiet-ending"
-        },
-        "cutscene": "cs-drive-call"
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "where": [
-       "samePosition"
-      ],
-      "order": "best"
+      "slot": "manager",
+      "pick": "manager"
      }
     ]
    },
-   "hint": "Years on, something from him",
-   "look": {
-    "chip": "Years later"
-   }
+   "hint": "Something's gone off the gaffer's desk"
   }
  ]
 }

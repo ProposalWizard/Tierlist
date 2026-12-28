@@ -12,6 +12,7 @@
  * training). This checks it frame by frame for every chance kind, through
  * aiming, a shot or pass and its flight, and that the record sits in his goal.
  */
+import { solveGameCam } from "../../lib/star/style3d/gameCam";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -77,8 +78,11 @@ ok(/keeper: rec\.keeper,/.test(cm) && !/keeperInView \? rec\.keeper/.test(cm), "
 ok(/!rec\.keeper && frameHasKeeper\(sceneRef\.current\?\.keeper\)/.test(cm), "CanvasMatch records the undrawn keeper");
 const ev = readFileSync(join(root, "lib/star/style3d/engineView.ts"), "utf8");
 ok(/if \(f\.keeper\) placeKeeper\(/.test(ev), "the 3D view places every keeper in the frame");
-// one camera since 12 Oct 2026: it frames the 2D's own view box, so an undrawn keeper never pulls it (only a penalty / free kick reads the keeper, and the 2D always draws him there)
-ok(/const placeCamera = \(f: EngineFrame\) => placeMatch2D\(f\);/.test(ev), "the 3D camera frames the 2D's view box, never an undrawn keeper");
+// The game camera (gameCam.ts, since 25 Dec 2026) looks for the keeper only when the goal is near: a keeper far off, that the 2D never drew, does not move it.
+{
+  const far = { kind: "midfield_pass", ball: { x: 30, y: 60 }, men: [{ sid: "you", x: 30, y: 61, team: "us" }, { sid: "run0", x: 40, y: 48, team: "us" }], foot: 1, W: 372, H: 704 };
+  ok(JSON.stringify(solveGameCam({ ...far, keeper: { x: 34, y: 1 } })) === JSON.stringify(solveGameCam({ ...far, keeper: null })), "a keeper far from the play does not move the 3D camera");
+}
 
 if (fails) { console.error(`${fails} failed`); process.exit(1); }
 console.log("engineFrameKeeper: all passed");

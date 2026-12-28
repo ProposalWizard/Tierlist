@@ -28,7 +28,7 @@ for (const job of jobs) {
   const [what, size, ans, steps = "line,answers,you,next"] = job.split(" ");
   const [w, h] = size.split("x").map(Number), want = steps.split(",");
   const name = `${what.replace(/[^a-z0-9-]+/gi, "_")}-${size}`;
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 900 ? 2 : 1, isMobile: w < 900, hasTouch: w < 900 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 900 ? 2 : 1, isMobile: w < 900, hasTouch: w < 900, reducedMotion: process.env.CALM ? "reduce" : "no-preference" });
   await ctx.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); localStorage.setItem("cookie-consent", "declined"); } catch {} window.__talkHold = true; window.__talkWait = 120; }, Q);
   const page = await ctx.newPage();
   const errs = [];
@@ -60,10 +60,13 @@ for (const job of jobs) {
     console.log(JSON.stringify({ file, t: Math.round((Date.now() - t0) / 100) / 10, ...info }));
   };
   const ui = "[data-talkui]";
+  // a clip before the talk (you driving when the phone goes): on to the talk
+  const skipCut = () => page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /^Skip/.test(x.textContent.trim())); b?.click(); return !!b; });
   const toPhase = async (p, max = 40) => {
     for (let k = 0; k < max; k++) {
       const now = await page.evaluate((s) => document.querySelector(s)?.dataset.phase, ui);
       if (now === p) return true;
+      await skipCut();
       const on = await page.$("[data-talk-go]");
       if (on) await on.click({ force: true, timeout: 5000 }).catch(() => {});
       await sleep(320);
@@ -72,6 +75,10 @@ for (const job of jobs) {
   };
   try {
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
+    // a story that opens with your phone going: pick it up
+    const ring = await page.waitForSelector(`[data-ring], ${ui}`, { timeout: WAIT * 1000 });
+    if (await ring.evaluate((e) => e.hasAttribute("data-ring"))) { await sleep(1500); await page.evaluate(() => { const b = [...document.querySelectorAll("[data-ring] button")]; b[b.length - 1]?.click(); }); }
+    for (let k = 0; k < 14; k++) { await sleep(1000); if (await skipCut()) { await sleep(1500); break; } if (await page.evaluate((s) => { const u = document.querySelector(s); return !!u && u.dataset.phase !== "hidden"; }, ui)) break; }
     await page.waitForFunction((s) => { const u = document.querySelector(s); return u && u.dataset.phase !== "hidden"; }, ui, { timeout: WAIT * 1000 });
     await sleep(300);
     await shot("line");

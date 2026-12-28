@@ -23,7 +23,7 @@ export const CLUB_TEMPLATES: Template[] = [
   },
   {
     id: "club-ft-win-alt", archetype: "club", events: ["win"], frames: ["celebrate"],
-    body: "That'll do. {us}-{them}. {winVerb|title} {venue}.",
+    body: "That'll do. {us}-{them}. {winVerb|sentence} {venue}.",
     graphic: "scoreline", hashtag: true,
   },
   {
@@ -33,7 +33,7 @@ export const CLUB_TEMPLATES: Template[] = [
   },
   {
     id: "club-ft-loss", archetype: "club", events: ["loss", "hammered"], frames: ["report"],
-    body: "FULL TIME | {homeClub} {hs}-{as} {awayClub}. We go again on Saturday.",
+    body: "FULL TIME | {homeClub} {hs}-{as} {awayClub}. We go again.",
     graphic: "scoreline", hashtag: true,
   },
 
@@ -44,13 +44,13 @@ export const CLUB_TEMPLATES: Template[] = [
   {
     id: "club-derby-win", archetype: "club", events: ["derby-win"], frames: ["celebrate"],
     excludes: ["derbyName"],
-    body: "FULL TIME | {homeClub} {hs}-{as} {awayClub}. Derby day belongs to us. 🔴",
+    body: "FULL TIME | {homeClub} {hs}-{as} {awayClub}. Derby day belongs to us. 👊",
     graphic: "scoreline", hashtag: true, weight: 3,
   },
   {
     id: "club-derby-win-named", archetype: "club", events: ["derby-win"], frames: ["celebrate"],
     requires: ["derbyName"],
-    body: "FULL TIME | {homeClub} {hs}-{as} {awayClub}. The {derbyName} is ours. 🔴",
+    body: "FULL TIME | {homeClub} {hs}-{as} {awayClub}. The {derbyName} is ours. 👊",
     graphic: "scoreline", hashtag: true, weight: 3,
   },
   {
@@ -70,7 +70,7 @@ export const CLUB_TEMPLATES: Template[] = [
   {
     id: "club-hattrick", archetype: "club", events: ["hat-trick", "four-goals", "five-goals"],
     requires: ["goals"],
-    body: "{short|caps}. {short|caps}. {short|caps}. {goals|title} for the number {number}. 🔴",
+    body: "{short|caps}. {short|caps}. {short|caps}. {goals|sentence} for the number {number}. 👏",
     graphic: "hatTrick", hashtag: true, weight: 3,
   },
   {
@@ -86,14 +86,14 @@ export const CLUB_TEMPLATES: Template[] = [
     // team-mate assist detector), but the gate is added defensively so a
     // future one can't reopen the same hole silently.
     id: "club-goal-tag", archetype: "club", tags: ["goal"], subject: "you", requires: ["minute"],
-    body: "{minute}' — {player|caps}!!",
+    body: "{minute}' {player|caps}!!",
     // The goal itself, on the TV pictures, when it was recorded (Leo, 7 Oct 2026).
     graphic: "goalVideo", hashtag: true, weight: 2,
-    threadBody: "{minute}' — {player|caps}! {thread.goals} in {thread.matches} now.",
+    threadBody: "{minute}' {player|caps}! {thread.goals} in {thread.matches} now.",
   },
   {
     id: "club-goal-plain", archetype: "club", tags: ["goal"], subject: "you", requires: ["goals"], excludes: ["matches"],
-    body: "{player} — {goals}. Take a bow, number {number}.",
+    body: "{player}. {goals|sentence}. Take a bow, number {number}.",
     // Your goal (or every one of them, after a brace) on the TV pictures.
     graphic: "goalVideo", hashtag: true,
   },
@@ -112,12 +112,12 @@ export const CLUB_TEMPLATES: Template[] = [
   // ── The run, and the table ────────────────────────────────────────────────
   {
     id: "club-run", archetype: "club", tags: ["streak"], requires: ["matches"],
-    body: "{matches} unbeaten and counting. Onto the next one.",
+    body: "{matches} matches now. We're not saying anything. We're just saying.",
     hashtag: true, weight: 2,
   },
   {
     id: "club-table", archetype: "club", tags: ["table"], requires: ["position"],
-    body: "{position|ordinal} in the table with {left} to play. Every point from here matters.",
+    body: "{position|ordinal} in the table with {left} to play. We've checked it twice.",
     graphic: "tableSnippet", hashtag: true,
   },
   {
@@ -127,19 +127,19 @@ export const CLUB_TEMPLATES: Template[] = [
   },
   {
     id: "club-comeback", archetype: "club", events: ["comeback"], requires: ["deficit"],
-    body: "{deficit} down. {us}-{them} up. Never in doubt. Unbelievable from the lads.",
+    body: "{deficit} down. {us}-{them}. Never in doubt. (It was in doubt.)",
     graphic: "scoreline", hashtag: true,
   },
 
   // ── Milestones and honours ────────────────────────────────────────────────
   {
     id: "club-milestone", archetype: "club", tags: ["milestone"], requires: ["milestone"],
-    body: "{milestone} for {player}. What a story. Congratulations, skipper — the club is proud of you.",
+    body: "{milestone} for {player}. 👏 There was a cake. The lads found it.",
     graphic: "playerCard", hashtag: true,
   },
   {
     id: "club-debut", archetype: "club", events: ["debut", "club-debut"],
-    body: "A day he'll never forget. {player} makes his debut. Welcome to it, son. 👏",
+    body: "{player} makes his debut. His mum has asked for all the photos. 👏",
     graphic: "playerCard", hashtag: true,
   },
   {
@@ -159,12 +159,12 @@ export const CLUB_TEMPLATES: Template[] = [
   },
   {
     id: "club-through", archetype: "club", events: ["through"], requires: ["round"],
-    body: "Through to the {round}. One more step.",
+    body: "Through to the {round}. See you there.",
     hashtag: true,
   },
   {
     id: "club-out", archetype: "club", events: ["knocked-out", "lost-the-final"],
-    body: "Not our night. Thank you to every single one of you who travelled. We'll be back.",
+    body: "Not our night. Thank you to everybody who came.",
     hashtag: true,
   },
   {
@@ -174,22 +174,22 @@ export const CLUB_TEMPLATES: Template[] = [
   },
   {
     id: "club-farewell", archetype: "club", events: ["farewell"],
-    body: "Thank you, {player}. Nothing but respect and nothing but good wishes. Once one of us, always one of us. 👏",
+    body: "Thank you, {player}. All the best. Come and see us. 👏",
     hashtag: true,
   },
   {
     id: "club-contract", archetype: "club", events: ["contract-signed"], requires: ["seasons"],
-    body: "✍️ HE STAYS. {player} commits for another {seasons} years.",
+    body: "✍️ HE STAYS. {player}, {seasons} more year{seasons|plural}.",
     graphic: "transfer", hashtag: true,
   },
   {
     id: "club-armband", archetype: "club", events: ["armband"],
-    body: "Your captain. {player} takes the armband. Nobody has earned it more.",
+    body: "Your captain. {player} has the armband. 👏",
     graphic: "playerCard", hashtag: true,
   },
   {
     id: "club-hall-record", archetype: "club", events: ["hall-record"], subject: "you", requires: ["holder", "now"],
-    body: "📈 RECORD BROKEN. {player} passes {holder} — {recordLower}: {now}. 👏",
+    body: "📈 RECORD BROKEN. {player} passes {holder}. {recordLower|sentence}: {now}. 👏",
     graphic: "breaking", hashtag: true,
   },
   {
@@ -200,17 +200,17 @@ export const CLUB_TEMPLATES: Template[] = [
 
   {
     id: "club-upset", archetype: "club", events: ["upset", "cup-shock"], requires: ["gap"],
-    body: "Nobody gave us a chance. {us}-{them}. That is what this group is made of.",
+    body: "{us}-{them}. Hello to everybody who tipped the other lot. 👋",
     graphic: "scoreline", hashtag: true, weight: 2,
   },
   {
     id: "club-drama", archetype: "club", tags: ["drama"], frames: ["celebrate"],
-    body: "Days like that are why you support a football club. {us}-{them}.",
+    body: "{us}-{them}. Everybody all right? Somebody check on the kit man.",
     hashtag: true,
   },
   {
     id: "club-europe", archetype: "club", tags: ["europe"],
-    body: "European nights are what this club is for. {homeClub} {hs}-{as} {awayClub}.",
+    body: "{homeClub} {hs}-{as} {awayClub}. Thank you, all of you. Get home safe.",
     hashtag: true,
   },
   {
@@ -220,7 +220,7 @@ export const CLUB_TEMPLATES: Template[] = [
   },
   {
     id: "club-milestone-plain", archetype: "club", tags: ["record", "international"],
-    body: "One of our own. {player} — we could not be prouder.",
+    body: "One of our own. {player}. 👏",
     hashtag: true,
   },
 

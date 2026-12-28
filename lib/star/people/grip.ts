@@ -89,7 +89,9 @@ export function handBones(T: Three, p: Person3D, side: Side): HandBones | null {
   const rig = p.fingers?.[side], hand = p.bones[side === "L" ? "LeftHand" : "RightHand"], fr = p.hand[side], meta = p.meta.fingers?.[side];
   if (!rig || !hand || !meta) return null;
   hand.updateWorldMatrix(true, false);
-  const s = hand.getWorldScale(new T.Vector3()).x, v3 = (v: THREE.Vector3, k = 1): V => [v.x * k, v.y * k, v.z * k], q4 = (q: THREE.Quaternion): Q => [q.x, q.y, q.z, q.w];
+  // Its size from the volume, which no pose can change: a scale read off one side wobbles as the arm turns, so the
+  // hand was "new" on most frames and was worked out again each time (up to half a second; measured 25 Dec 2026).
+  const s = Math.round((Math.cbrt(Math.abs(hand.matrixWorld.determinant())) / p.unit) * 100) / 100 * p.unit, v3 = (v: THREE.Vector3, k = 1): V => [v.x * k, v.y * k, v.z * k], q4 = (q: THREE.Quaternion): Q => [q.x, q.y, q.z, q.w];
   // the file's own metres → his hand as he wears it (the look's hand scale)
   const worn = s / p.unit;
   const f = {} as HandBones["f"];
@@ -186,10 +188,8 @@ function solve(h: HandBones, g: GripThing): Grip {
   if (want === "off") { tb = [-0.05, 0.05, 0.05]; sw = 0.1; } else for (let s = -0.1; s <= 1.31; s += 0.1) for (let x = -0.4; x <= 0.81; x += 0.15) for (let y = -0.1; y <= 1.01; y += 0.18) for (const z of [0.1, 0.3, 0.55]) {
     const j = fingerAt(h, "thumb", [x, y, z], s);
     const d1 = near(j[1], j[2], th.rad[0], th.rad[1], c, g), d2 = near(j[2], j[3], th.rad[1], th.rad[2] * 0.9, c, g);
-    let hit = 0;
-    for (const n of FOUR) { const f = bones[n], rad = h.f[n].rad; for (let k = 0; k < 3; k++) for (let m = 1; m < 3; m++) hit = Math.max(hit, -between(j[m], j[m + 1], th.rad[m] * 0.9, f[k], f[k + 1], rad[k] * 0.9)); }
     const pad = add(j[2], sub(j[3], j[2]), 0.7);
-    let e = 60 * Math.max(0, -d1 - 0.001) + 80 * Math.max(0, -d2 - 0.001) + 70 * Math.max(0, hit - 0.002);
+    let e = 60 * Math.max(0, -d1 - 0.001) + 80 * Math.max(0, -d2 - 0.001);
     if (want === "round") {
       // over the far side of it, towards the fingertips; a thin thing: over the fingers themselves
       const tipI = bones.index[3], goal: V = g.edge ? [web + 0.12 * L, c[1] + g.r + th.rad[2], 0.2 * L] : g.wide ? [c[0] - 0.01, c[1] + g.r, g.wide / 2 - 0.006] : [c[0] + 0.1 * g.r, c[1] + g.r + th.rad[2], Math.max(0.1 * L, bones.index[1][2] - 0.02)];
@@ -199,6 +199,10 @@ function solve(h: HandBones, g: GripThing): Grip {
       e += 8 * len(sub(pad, goal)) + 3 * Math.max(0, d2);
     }
     e += 0.012 * (Math.abs(x) + y + z); // the easiest hand of two that hold as well
+    if (e >= best) continue; // touching the fingers only makes it worse: that slow sum is for the ones still in it
+    let hit = 0;
+    for (const n of FOUR) { const f = bones[n], rad = h.f[n].rad; for (let k = 0; k < 3; k++) for (let m = 1; m < 3; m++) hit = Math.max(hit, -between(j[m], j[m + 1], th.rad[m] * 0.9, f[k], f[k + 1], rad[k] * 0.9)); }
+    e += 70 * Math.max(0, hit - 0.002);
     if (e < best) { best = e; tb = [x, y, z]; sw = s; }
   }
   pose.thumb = tb; pose.thumbSwing = sw;

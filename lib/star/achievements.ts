@@ -3,6 +3,7 @@ import type { ScenarioKind } from "./canvasEngine";
 import type { CareerState } from "./types";
 // calendar.ts imports nothing, so asking it this costs no bundle weight here.
 import { hasClub, divisionOf } from "./calendar";
+import { isPassGift, isTopThing } from "./shopDefaults";
 
 /**
  * ACHIEVEMENTS — "did you ever do this at all", checked off for good.
@@ -186,7 +187,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     (c) => (c.player?.age ?? 99) <= 19 && (c.seasonStats?.goals ?? 0) >= 10),
   A("captain", "Captain", "Be made club captain", "hard", "The long career", "©️", (c) => !!c.captain),
   A("star-5", "World Class", "Reach world-class ability", "hard", "The long career", "🌟", (c) => c.starRating >= 5),
-  A("maxed-out", "Maxed Out", "Max out any skill", "hard", "The long career", "📊", (c) => maxSkill(c) >= 100, (c) => n(Math.round(maxSkill(c)), 100)),
+  A("maxed-out", "Maxed Out", "Max out any skill", "hard", "The long career", "📊", (c) => maxSkill(c) >= 99, (c) => n(Math.round(maxSkill(c)), 99)),
   A("apps-500", "500 Games", "Play 500 matches", "hard", "The long career", "👕", (c) => c.careerStats.appearances >= 500, (c) => n(c.careerStats.appearances, 500)),
   A("veteran", "Still Got It", "Play a match aged 35 or over", "hard", "The long career", "🧓",
     (c) => (c.player?.age ?? 0) >= 35 && (c.seasonStats?.appearances ?? 0) >= 1),
@@ -198,9 +199,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   // ── Life ──
   // Money: real savings at each level of the game (★100/★500 until 11 Oct 2026).
   A("rich", "Comfortable Living", "Save £10,000", "easy", "Life", "💷", (c) => c.money >= 10_000, (c) => n(Math.floor(c.money), 10_000), true),
-  A("first-purchase", "Treat Yourself", "Buy something in the shop", "easy", "Life", "🛍️", (c) => (c.ownedItems ?? []).length >= 1),
+  A("first-purchase", "Treat Yourself", "Buy something in the shop", "easy", "Life", "🛍️", (c) => (c.ownedItems ?? []).some((i) => !isPassGift(i))),
   A("millionaire", "Millionaire", "Save £1,000,000", "hard", "Life", "💰", (c) => c.money >= 1_000_000, (c) => n(Math.floor(c.money), 1_000_000), true),
-  A("top-of-range", "Top of the Range", "Own a top-level item", "hard", "Life", "🏎️", (c) => (c.ownedItems ?? []).some(i => i.level === 5)),
+  A("top-of-range", "Top of the Range", "Own something worth £100,000 or more", "hard", "Life", "🏎️", (c) => (c.ownedItems ?? []).some(isTopThing)),
   // Fame levels (lib/star/fame.ts FAME_LEVELS), by name.
   A("fame-icon", "Icon", "Become an Icon", "legendary", "Life", "🌠", (c) => c.fame >= 80, (c) => n(Math.floor(c.fame), 80)),
 ];

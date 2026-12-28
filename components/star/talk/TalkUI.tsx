@@ -157,8 +157,11 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
     // (and window.__talkFast runs through them, for a test that only wants the end)
     const w = window as unknown as { __talkHold?: boolean; __talkFast?: boolean };
     const go = () => { if (w.__talkHold) id = window.setTimeout(go, 200); else next(); };
-    id = window.setTimeout(go, w.__talkFast ? 40 : readSeconds(text) * 1000);
-    return () => window.clearTimeout(id);
+    // Nobody is reading while the tab is away: the clock stops, and the piece gets its whole time again on the way back.
+    const start = () => { window.clearTimeout(id); if (!document.hidden) id = window.setTimeout(go, w.__talkFast ? 40 : readSeconds(text) * 1000); };
+    start();
+    document.addEventListener("visibilitychange", start);
+    return () => { window.clearTimeout(id); document.removeEventListener("visibilitychange", start); };
   }, [line, ready, cur.read, pages.length, text, next]);
   /** A tap or a key: not in the first moment, so the tap that chose the last answer cannot also skip this line. */
   const skip = useCallback(() => { if (performance.now() - shownAt.current > 220) next(); }, [next]);
@@ -314,7 +317,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
         <div ref={bubble} className={`tk-bubble ${you ? "you" : ""} ${line.how ?? "say"}`} data-talk-words data-talk-bubble onClick={again}
           style={{ width: tight + 30, fontSize: fs, fontWeight: weight, "--who": colour } as CSSProperties}>
           <svg aria-hidden className="tk-edge"><path ref={shade} className="s" /><path ref={edge} className="e" /></svg>
-          <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name}</b>
+          <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name.charAt(0).toUpperCase() + line.name.slice(1)}</b>
           {wordsOf}
           {dots}{more && <i className="tk-more" aria-hidden />}
         </div>
@@ -323,7 +326,7 @@ export default function TalkUI({ line, head, answers, clock = null, onAdvance, o
         <div ref={under} className={`tk-under ${line?.how ?? "say"}`} style={{ bottom: upright && stage ? Math.max(stage.h * ANSWERS_SHARE, endH) + 6 : 0 }} data-show={shown ? 1 : 0}>
           {shown && line && (
             <div className="tk-sub" data-talk-words data-talk-subtitle onClick={again} style={{ maxWidth: upright ? undefined : size.bubble + 24, fontSize: fs, fontWeight: weight, "--who": colour } as CSSProperties}>
-              {!narr && <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name}</b>}
+              {!narr && <b className="tk-name">{line.how === "phone" && <span aria-hidden>📱 </span>}{line.name.charAt(0).toUpperCase() + line.name.slice(1)}</b>}
               {wordsOf}
               {dots}
             </div>

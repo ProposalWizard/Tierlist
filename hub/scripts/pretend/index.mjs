@@ -34,6 +34,7 @@ export async function pretend(port) {
       const r = await go(req, url, ctx); if (bad === "cut-after") return void s.destroy(); await send(r);
     } catch (e) { console.warn("pretend", host, e); await send(Response.json({ error: String(e) }, { status: 500 })); }
   });
+  server.keepAliveTimeout = 600_000; // On a busy machine the usual five seconds close a line just as somebody uses it again.
   await new Promise((ok, no) => { server.once("error", no); server.listen(port, "127.0.0.1", ok); }); if (!port) ctx.base = base = `http://127.0.0.1:${server.address().port}`;
   if (port) console.log(`Pretend platforms: ${base} (${Object.keys(hosts).join(", ") || "none yet"})`); return { base, ctx, stop: () => new Promise((ok) => { server.closeAllConnections(); server.close(() => ok()); }) };
 }

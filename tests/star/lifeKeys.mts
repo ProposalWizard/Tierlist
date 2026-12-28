@@ -130,7 +130,8 @@ const give = (c: CareerState, id: string, giver: string): CareerState => {
   check(keyItemProblems(BOOK.ALL_ARCS).length === 0, `the book's key items are clean (${keyItemProblems(BOOK.ALL_ARCS).map((p) => p.problem).join("; ")})`);
   const noOpener = BOOK.ALL_ARCS.filter((a) => a.id !== "arc-the-old-club-room");
   check(keyItemProblems(noOpener).some((p) => p.id === "item-brass-key"), "a key whose story is gone fails (every key must open something)");
-  const noGiver = BOOK.ALL_ARCS.map((a) => JSON.parse(JSON.stringify(a)) as LifeArc).map((a) => { for (const b of a.beats) for (const ch of b.event.choices) for (const o of ch.outcomes) if (o.give === "item-stopped-watch") delete o.give; return a; });
+  // (taken out wherever it is given: a card's answer or the end of a talk)
+  const noGiver = BOOK.ALL_ARCS.map((a) => JSON.parse(JSON.stringify(a), (k, v) => (k === "give" && v === "item-stopped-watch" ? undefined : v)) as LifeArc);
   check(keyItemProblems(noGiver).some((p) => p.id === "item-stopped-watch" && /no story gives/.test(p.problem)), "a key no story gives fails");
   const sneaky = BOOK.ALL_ARCS.map((a) => JSON.parse(JSON.stringify(a)) as LifeArc).map((a) => { if (a.id === "arc-the-old-club-room") { a.start!.when = a.start!.when!.filter((w) => !w.includes("item-brass-key")); } if (a.id === "arc-the-old-club-room") for (const b of a.beats) for (const n of Object.values(b.event.talk?.nodes ?? {})) for (const r of n.replies ?? []) delete r.requires; return a; });
   check(keyItemProblems(sneaky).some((p) => /never checks has/.test(p.problem)), "a story that uses a key it never checks fails");

@@ -770,7 +770,7 @@ function drawEnd(ctx: CanvasRenderingContext2D, W: number, H: number, plan: Reel
   ctx.textAlign = "center";
   ctx.font = `800 ${18 * s}px ${BODY}`;
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(plan.better?.mode === "favourites" ? "The ones you will never forget." : endLine(plan), W / 2, Math.max(y + 16 * s, H * 0.8), W * 0.9);
+  ctx.fillText(plan.better?.mode === "favourites" ? "The ones you tell people about. Twice." : endLine(plan), W / 2, Math.max(y + 16 * s, H * 0.8), W * 0.9);
   ctx.font = `600 ${14 * s}px ${BODY}`;
   ctx.fillStyle = "rgba(255,255,255,0.65)";
   ctx.fillText(plan.player, W / 2, Math.max(y + 42 * s, H * 0.8 + 26 * s), W * 0.9);

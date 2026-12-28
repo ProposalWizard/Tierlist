@@ -23,7 +23,7 @@ export const DATA_TEMPLATES: Template[] = [
     // brace as "{player} — {goals} today. {seasonTotal} this season." using
     // YOUR OWN name and season total from `base()`.
     id: "st-goals", archetype: "stats", tags: ["goal"], subject: "you", requires: ["goals"], excludes: ["matches"],
-    body: "{player} — {goals} today. {seasonTotal} this season.",
+    body: "{player}: {goals} today. {seasonTotal} this season.",
     threadBody: "{player}: {thread.goals} goals in his last {thread.matches} matches.",
     graphic: "statLine", weight: 3,
   },
@@ -36,12 +36,12 @@ export const DATA_TEMPLATES: Template[] = [
   },
   {
     id: "st-hall-record", archetype: "stats", events: ["hall-record"], subject: "you", requires: ["holder", "was", "now", "unit"],
-    body: "{record}: {now} {unit} — {player}. The old record: {was}, {holder}.",
+    body: "{record}: {now} {unit}, {player}. The old record: {was}, {holder}.",
     weight: 3,
   },
   {
     id: "st-milestone", archetype: "stats", tags: ["milestone", "record"], requires: ["milestone"],
-    body: "{milestone} — {player} reaches the mark in {apps} appearances.",
+    body: "{milestone}. {player} gets there in {apps} appearances.",
     graphic: "statLine", weight: 3,
   },
   {
@@ -56,7 +56,7 @@ export const DATA_TEMPLATES: Template[] = [
   },
   {
     id: "st-assists", archetype: "stats", tags: ["assist"], requires: ["assists"], excludes: ["matches"],
-    body: "{player} — {assists} assist{assists|plural} today.",
+    body: "{player}: {assists} assist{assists|plural} today.",
     threadBody: "{player} has {thread.assists} assists in his last {thread.matches}.",
     graphic: "statLine",
   },
@@ -80,7 +80,7 @@ export const DATA_TEMPLATES: Template[] = [
     // striker who had not scored in six was reported as his CLUB not having won
     // in six — a different thing, about different people, and often not true.
     id: "st-drought", archetype: "stats", events: ["drought"], requires: ["matches"],
-    body: "{player} — {matches} matches without a goal.",
+    body: "{player}: {matches} matches without a goal.",
     graphic: "statLine",
   },
   {
@@ -89,7 +89,7 @@ export const DATA_TEMPLATES: Template[] = [
     // Football talks about this for a fortnight and the game used to say nothing
     // until the moment it landed.
     id: "st-potm-race", archetype: "stats", events: ["potm-race"], requires: ["month", "place"],
-    body: "{month} Player of the Month race — {player} sits {place|ordinal}. {goalsN} goal{goalsN|plural}, {assists} assist{assists|plural}.",
+    body: "{month} Player of the Month race: {player} sits {place|ordinal}. {goalsN} goal{goalsN|plural}, {assists} assist{assists|plural}.",
     graphic: "statLine", weight: 2,
   },
   {
@@ -125,22 +125,22 @@ export const DATA_TEMPLATES: Template[] = [
   },
   {
     id: "st-boot", archetype: "stats", events: ["golden-boot-race"], requires: ["goals"],
-    body: "GOLDEN BOOT | {player} — {goals} with {left} to play.",
+    body: "GOLDEN BOOT | {player}: {goals} with {left} to play.",
     graphic: "topScorers", weight: 3,
   },
   {
     id: "st-assist-king", archetype: "stats", events: ["assist-king-race"], requires: ["assists"],
-    body: "ASSIST KING | {player} — {assists} with {left} to play.",
+    body: "ASSIST KING | {player}: {assists} with {left} to play.",
     graphic: "topScorers", weight: 3,
   },
   {
     id: "st-table", archetype: "stats", tags: ["table"], requires: ["position"],
-    body: "{club} — {position|ordinal}, {points} points, {left} to play.",
+    body: "{club}: {position|ordinal}, {points} points, {left} to play.",
     graphic: "tableSnippet",
   },
   {
     id: "st-rating", archetype: "stats", events: ["masterclass", "in-form"], requires: ["average"],
-    body: "{player} — average rating {average} across his last {matches}.",
+    body: "{player}: average rating {average} across his last {matches}.",
     graphic: "statLine",
   },
   {
@@ -177,14 +177,14 @@ export const DATA_TEMPLATES: Template[] = [
     id: "st-run-player", archetype: "stats",
     events: ["scoring-run", "red-hot", "purple-patch", "drought", "creating"],
     requires: ["matches", "goals"],
-    body: "{player} — {goals} in his last {matches}.",
+    body: "{player}: {goals} in his last {matches}.",
     graphic: "statLine", weight: 0.5,
   },
   {
     id: "st-run-club", archetype: "stats",
     events: ["unbeaten-run", "winning-run", "losing-run", "clean-sheet-run", "run-ended"],
     requires: ["matches"],
-    body: "{club} — {matches} matches.",
+    body: "{club}: {matches} matches.",
     graphic: "statLine", weight: 0.4,
   },
   {
@@ -192,7 +192,7 @@ export const DATA_TEMPLATES: Template[] = [
     // combination nobody wrote a line for renders as a blank post — and
     // excluding `matches` from st-generic took the stats account's away.
     id: "st-any", archetype: "stats", requires: ["matches"],
-    body: "{player} — the last {matches} matches, in numbers.",
+    body: "{player}: the last {matches} matches, in numbers.",
     graphic: "statLine", weight: 0.15,
   },
 
@@ -204,19 +204,19 @@ export const DATA_TEMPLATES: Template[] = [
   },
   {
     id: "in-contract", archetype: "insider", events: ["contract-signed"], requires: ["seasons"],
-    body: "🚨 {player} has signed a new deal at {club}. {seasons} more years. Understand talks were straightforward.",
+    body: "🚨 {player} has signed a new deal at {club}. {seasons} more year{seasons|plural}. Understand talks were straightforward.",
     weight: 3,
   },
   {
     id: "in-interest", archetype: "insider", tags: ["rumour"], requires: ["short"],
-    body: "⚠️ Told there is genuine interest in {player}. Nothing agreed, nothing imminent — but it is being looked at. More to follow.",
+    body: "⚠️ Told there is interest in {player}. Nothing agreed. Nothing close. But it is being looked at. More to follow.",
     weight: 2,
   },
   {
     id: "in-form-link", archetype: "insider", events: ["red-hot", "scoring-run", "masterclass"],
     requires: ["short"],
-    body: "⚠️ Scouts were at {club} again tonight for {player}. That is three matches in a row now.",
-    threadBody: "⚠️ {thread.goals} in {thread.matches} — and the phone has started ringing about {player}. Watch this one.",
+    body: "⚠️ Scouts in for {player} again. One of them has got a favourite seat now.",
+    threadBody: "⚠️ {thread.goals} in {thread.matches}. My phone has started going about {player}. Three calls before breakfast.",
     weight: 2,
   },
   {
@@ -226,7 +226,17 @@ export const DATA_TEMPLATES: Template[] = [
   },
   {
     id: "in-wonderkid", archetype: "insider", events: ["wonderkid-hype"], requires: ["player", "club"],
-    body: "⚠️ Been asking around about {player} at {club}. Every scout who's seen him says the same thing — this one's the real deal.",
+    body: "⚠️ Been asking about {player} at {club}. Three people rang me back. People never ring me back.",
+    weight: 3,
+  },
+  {
+    id: "in-hooked", archetype: "insider", events: ["hooked"], subject: "you", requires: ["player", "manager"],
+    body: "⚠️ Told {player} and {manager} did speak afterwards. Told it was short.",
+    weight: 3,
+  },
+  {
+    id: "in-hooked-2", archetype: "insider", events: ["hooked"], subject: "you", requires: ["player"],
+    body: "⚠️ {player} not happy to come off, I'm hearing. He has told three people he is fine.",
     weight: 3,
   },
   {
@@ -239,36 +249,46 @@ export const DATA_TEMPLATES: Template[] = [
   {
     id: "pu-praise", archetype: "pundit", events: ["masterclass", "star-man", "hat-trick", "red-hot"],
     frames: ["analyse"], requires: ["short"],
-    body: "I've been saying it for weeks and nobody wanted to hear it. {player} is the best {role} in this division right now. It isn't close.",
-    threadBody: "{thread.goals} in {thread.matches}. At some point we have to stop calling it a purple patch and start calling it a level.",
+    body: "I said this weeks ago and got laughed at. {player}. Best {role} in this league. Nobody near him.",
+    threadBody: "{thread.goals} in {thread.matches}. I said he would. Nobody ever plays that bit back, do they?",
     weight: 3,
   },
   {
     id: "pu-question", archetype: "pundit", frames: ["question"], tags: ["shame", "form"], requires: ["club"],
-    body: "Serious question about {club}: is that a bad afternoon or is that who they are? Because I know which way I'd bet.",
+    body: "Serious question about {club}. What do they do all week? Genuinely. What do they do?",
     weight: 2,
   },
   {
     id: "pu-lament", archetype: "pundit", frames: ["lament"], tags: ["shame"],
-    body: "I played in sides that lost. I never played in one that looked like it didn't mind.",
+    body: "We lost like that once. Nobody spoke on the bus home. Somebody asked for the radio on and got told.",
     weight: 2,
   },
   {
     id: "pu-manager", archetype: "pundit", tags: ["manager"], requires: ["manager"],
-    body: "Nobody wants to see a manager lose his job. But {manager} lost that dressing room a long time before he lost his job.",
+    body: "I know {manager}. Good man. He'll be on a beach by Thursday and he'll have rung me by Friday. They can't switch off.",
     weight: 2,
   },
   {
     id: "pu-title", archetype: "pundit", events: ["title-race", "went-top", "lost-top"], requires: ["left"],
-    body: "{left} to play and everyone's already writing it off. I've seen bigger gaps closed with less. It's a long way from over.",
+    body: "{left} to go and everybody's telling me it's done. It's not done. I've been top with less than that left, and I've not got a medal.",
   },
   {
     id: "pu-young", archetype: "pundit", events: ["debut", "club-debut", "first-career-goal"],
-    body: "Careful with this one. He's got everything — but the making of him will be the first time it goes badly, not today.",
+    body: "Everybody calm down about him. Let him have a bad one first. He's good, though. He is good.",
+  },
+  {
+    id: "pu-hooked", archetype: "pundit", events: ["hooked"], subject: "you", requires: ["short"],
+    body: "He's took {short} off. He'll say it's tired legs. It's never tired legs.",
+    weight: 3,
+  },
+  {
+    id: "pu-hooked-2", archetype: "pundit", events: ["hooked"], subject: "you", requires: ["short"],
+    body: "I got taken off like that once. Drove home in my kit. Give {short} a day.",
+    weight: 3,
   },
   {
     id: "pu-generic", archetype: "pundit", frames: ["analyse", "question", "lament"],
-    body: "For me? {club} got exactly what they deserved out of that. No more, no less.",
+    body: "For me? {club} got what they deserved there. I only saw the second half.",
     weight: 0.5,
   },
 

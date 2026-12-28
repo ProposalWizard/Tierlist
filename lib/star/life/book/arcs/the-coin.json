@@ -2,7 +2,7 @@
  "id": "arc-the-coin",
  "title": "The coin",
  "owner": "manager",
- "summary": "A coin from the crowd hits you above the eye taking a corner. The police find the man who threw it, and he writes to you. A season on, there's a man in the family stand with his daughter.",
+ "summary": "A pound coin comes out of the crowd and hits you over the eye. The man who threw it writes to you: he was going for the linesman, and his little girl saw. What you do with the letter decides which side of the training ground gate you meet him on.",
  "size": "small",
  "about": {
   "who": [
@@ -37,13 +37,13 @@
  "ends": [
   {
    "id": "the-letter-back",
-   "title": "The letter back",
-   "text": "A man threw a coin at you and wrote to say sorry. You wrote back. He sits in the family stand now with his daughter."
+   "title": "Family stand",
+   "text": "Third row, him and a girl with a pound. He claps everybody. He claps the linesman."
   },
   {
    "id": "the-ban",
-   "title": "The ban",
-   "text": "A man threw a coin and got a three-year ban. You didn't read his letter."
+   "title": "Half a mile",
+   "text": "Three years. He's got a map with a circle drawn on it. Some mornings they're by the bins. She goes to the dentist's a lot. You're averaging five."
   }
  ],
  "promises": {},
@@ -70,8 +70,9 @@
      ]
     },
     "setup": [
-     "Taking a corner in front of the away end, something hits you above the eye. A pound coin. Three stitches at half time.",
-     "On Tuesday {manager.name} hands you a letter the police have passed on. Very neat handwriting. \"I threw the coin. I've got a daughter of eight and she saw. I'm not asking for anything. I wanted to say sorry to your face, and I can't.\""
+     "Something comes out of the crowd and hits you over the eye. A pound coin. The physio puts three stitches in you and the police put the pound in a bag.",
+     "On Tuesday the gaffer's got a letter for you. Blue biro, very neat.",
+     "\"It was me that threw it. I was going for the linesman. My daughter is eight and she said Dad, what was that. I am not asking for anything. I don't throw things. I threw a pie once.\""
     ],
     "talk": {
      "start": "l1",
@@ -79,25 +80,24 @@
       "l1": {
        "who": "manager",
        "say": [
-        "\"Up to you what you do with it. The club's lawyer wants it for court.\"",
-        "\"With that letter in court, he'll get a ban. Years, probably.\""
+        "\"Right. How's your head? I've not read it.\" There's a ring on it from his mug. \"The lawyer wants it for court. He'll get years with that. Anyway. Up to you.\""
        ],
        "replies": [
         {
          "id": "write",
-         "label": "Write back to him.",
+         "label": "\"Have you got a pen?\"",
          "tone": "kind",
          "end": "wrote"
         },
         {
          "id": "court",
-         "label": "Give it to the club's lawyer.",
+         "label": "\"Give it the lawyer.\"",
          "tone": "cold",
          "end": "lawyer"
         },
         {
          "id": "bin",
-         "label": "Don't read the rest. Bin it.",
+         "label": "\"Nah. Bin it.\"",
          "tone": "cold",
          "end": "binned"
         }
@@ -107,9 +107,10 @@
      "ends": {
       "wrote": [
        {
-        "text": "You write four lines. You say the stitches are fine, and that his daughter should come to a game with him, in the family stand. You don't know why you say that.",
+        "text": "It takes you four goes. You put \"bring her to a game, family stand\", and then you can't think how to sign it. You put your number. The fans' page wanted him locked up. Somebody on it calls you soft.",
         "effects": {
-         "reputation": 2
+         "reputation": 2,
+         "fans": -2
         },
         "remember": [
          {
@@ -127,7 +128,10 @@
       ],
       "lawyer": [
        {
-        "text": "The lawyer reads it out in court as proof he knew what he'd done. He gets a three-year ban.",
+        "text": "She reads it out in court, pie and all. He gets a three-year ban. The fans' page puts up a picture of your eye with a flag on it.",
+        "effects": {
+         "fans": 2
+        },
         "arc": {
          "set": {
           "path": "ban"
@@ -141,7 +145,10 @@
       ],
       "binned": [
        {
-        "text": "It goes in the bin in the boot room. He gets a three-year ban. You never read the rest.",
+        "text": "It goes in the bin in the boot room, on top of somebody's orange peel. He gets a three-year ban without it.",
+        "effects": {
+         "fans": 1
+        },
         "arc": {
          "set": {
           "path": "ban"
@@ -164,11 +171,11 @@
      }
     ]
    },
-   "hint": "Something from the crowd"
+   "hint": "There's a letter for you, and it's been opened"
   },
   {
    "id": "con-1d-deep",
-   "title": "The letter",
+   "title": "Same blue biro",
    "stage": "phone",
    "after": {
     "beat": "con-1-corner",
@@ -179,7 +186,7 @@
    },
    "event": {
     "id": "arc-con-1d-deep",
-    "title": "The letter",
+    "title": "Same blue biro",
     "category": "fans",
     "place": "club:office",
     "size": "small",
@@ -193,32 +200,64 @@
      ]
     },
     "setup": [
-     "A letter, through the club, from the man who threw the coin. Two pages. He's lost his season ticket for life and his job, and his daughter won't speak to him. He doesn't ask for anything."
+     "Another one, through the club.{if !sameClub} It's been to your old one first.{/if} Same blue biro.",
+     "{if arc.path=='wrote'}\"Dear Number {you.number}. She has put yours on the fridge. She wants to know which game. I said he was only being polite.\"{/if}",
+     "{if !arc.path=='wrote'}\"Dear Number {you.number}. I can't go within half a mile now. We sit in the car by the carpet shop and she does you marks out of ten on a pad. I am not asking for anything.\"{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='wrote'",
+      "then": "a",
+      "else": "b"
+     },
      "nodes": {
       "a": {
        "who": "manager",
        "say": [
-        "{manager.short} has read it first. \"Up to you, son. The club won't reply.\""
+        "\"It's your pen pal. Honestly, I've not read it.\" There are two rings on this one."
+       ],
+       "replies": [
+        {
+         "id": "send",
+         "label": "\"Go on. Send him two tickets.\"",
+         "tone": "kind",
+         "end": "send"
+        },
+        {
+         "id": "polite",
+         "label": "\"I was being polite, though.\"",
+         "tone": "honest",
+         "end": "polite"
+        },
+        {
+         "id": "keep",
+         "label": "Put it in your coat.",
+         "tone": "calm",
+         "end": "keep"
+        }
+       ]
+      },
+      "b": {
+       "who": "manager",
+       "say": [
+        "\"{if sameClub}Same fella. {/if}Look, honestly, I've not read it.\" There are two rings on this one. \"The club doesn't answer them. So. Yeah.\""
        ],
        "replies": [
         {
          "id": "reply",
-         "label": "Write back. Short.",
+         "label": "\"Go on, what's his address?\"",
          "tone": "kind",
          "end": "reply"
         },
         {
-         "id": "keep",
-         "label": "Keep the letter. Don't reply.",
+         "id": "keepit",
+         "label": "Put it in your coat.",
          "tone": "calm",
          "end": "keep"
         },
         {
          "id": "bin",
-         "label": "Bin it.",
+         "label": "\"Bin it.\"",
          "tone": "cold",
          "end": "bin"
         }
@@ -228,7 +267,10 @@
      "ends": {
       "reply": [
        {
-        "text": "You write four lines. He writes one back: \"Thank you. I'll be better.\"",
+        "text": "Four lines. You tell him he's not missing much. The gaffer walks it to the postbox himself, in his dinner hour, in the rain.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "manager",
@@ -246,30 +288,60 @@
          "set": {
           "deep": "reply"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "keep": [
        {
-        "text": "It's in your drawer, under the passport.",
+        "text": "You find it again a while later, in with the parking tickets.",
         "arc": {
          "set": {
           "deep": "keep"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "bin": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "You look back through the glass. The gaffer's got his arm in the bin, up to the elbow.",
         "arc": {
          "set": {
           "deep": "bin"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
+       }
+      ],
+      "send": [
+       {
+        "text": "The ticket office says you've had your lot. So it's two of your mates' seats. One of them sends you a photo of the pub telly.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "replied-to-the-coin-man",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "sent"
+         }
+        }
+       }
+      ],
+      "polite": [
+       {
+        "text": "\"Aye. So was he,\" says the gaffer. He tries to stick the envelope down again. It won't stick.",
+        "arc": {
+         "set": {
+          "deep": "polite"
+         }
+        }
        }
       ]
      }
@@ -283,25 +355,25 @@
      }
     ]
    },
-   "hint": "A letter from the man who threw the coin"
+   "hint": "There's another letter"
   },
   {
    "id": "con-2-family",
-   "title": "The family stand",
+   "title": "Open training",
    "stage": "3d",
    "after": {
-    "beat": "con-1-corner",
-    "seasons": [
-     1,
-     1
+    "beat": "con-1d-deep",
+    "weeks": [
+     2,
+     6
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-con-2-family",
-    "title": "The family stand",
+    "title": "Open training",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -309,23 +381,24 @@
     "speaker": "manager",
     "trigger": {
      "when": [
-      "walkout"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. Warming up, you spot a man in the family stand with a girl of nine. He's not looking at you. She is, and she's holding up a pound coin.",
-     "{if arc.deep=='reply'}The gaffer still asks if the coin man wrote again.{/if}"
+     "Open training. Forty people along the rail and a burger van. There's a man looking at his shoes, and a girl looking at you. She's holding up a pound.",
+     "{if arc.deep=='sent' && sameClub}\"Your pen pal's in,\" says the gaffer. He's gone and put a tie on.{/if}{if !arc.deep=='sent' && sameClub}You never did send any tickets. This one's free.{/if}",
+     "{if !sameClub}You've got a new club. They've come on the train.{/if}"
     ],
     "choices": [
      {
       "id": "over",
-      "label": "Go over at the end.",
+      "label": "Go over.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='wrote'",
-        "text": "She gives you the coin. \"Dad says it's yours.\" He shakes your hand and can't say anything. You keep the coin.",
+        "text": "\"Nah, it's not the same one,\" she says. \"The police have got that one.\" Her dad's shaking your hand. He hasn't said anything. He hasn't let go, either. The gaffer's shouting for you.",
         "effects": {
+         "boss": -1,
          "fans": 2,
          "reputation": 2
         },
@@ -336,52 +409,46 @@
          "tag": "the-coin-man",
          "strength": 2
         }
-       },
+       }
+      ]
+     },
+     {
+      "id": "duck",
+      "label": "Duck.",
+      "tone": "confident",
+      "outcomes": [
        {
-        "text": "It isn't him. It's just a girl who found a pound. You sign her programme anyway.",
+        "text": "She laughs so much she drops it. Her dad doesn't laugh. He's down on his hands and knees, looking for it in the grass.",
         "effects": {
-         "fans": 1
+         "fans": 2
         },
         "arc": {
-         "end": "the-ban"
+         "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        }
       ]
      },
      {
       "id": "play",
-      "label": "Get on with the warm-up.",
+      "label": "Put your thumb up and warm up.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='wrote'",
-        "text": "You wave once. She waves back with the coin. He keeps his eyes on the pitch.",
+        "text": "She puts the pound up higher. Her dad has found something on his shoe.",
         "effects": {
-         "fans": 2,
-         "reputation": 2
+         "fans": 1,
+         "boss": 1
         },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "wrote-back-to-the-coin-man",
-          "strength": 2
-         }
-        ],
         "arc": {
          "end": "the-letter-back"
         },
         "book": {
          "tag": "the-coin-man",
          "strength": 2
-        }
-       },
-       {
-        "text": "You don't know if it's him. You'll never know.",
-        "effects": {
-         "reputation": -1
-        },
-        "arc": {
-         "end": "the-ban"
         }
        }
       ]
@@ -395,7 +462,104 @@
      }
     ]
    },
-   "hint": "A season on, the family stand"
+   "hint": "A man at the training ground who can't look at you",
+   "requires": [
+    "arc.path=='wrote'"
+   ]
+  },
+  {
+   "id": "con-3-gate",
+   "title": "By the bins",
+   "stage": "3d",
+   "hint": "A man at the training ground who can't look at you",
+   "after": {
+    "beat": "con-1d-deep",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "requires": [
+    "arc.path=='ban'"
+   ],
+   "event": {
+    "category": "fans",
+    "place": "training:gate",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "id": "con-3-gate",
+    "title": "By the bins",
+    "setup": [
+     "The training ground gate. There's a girl in a school jumper with a pad, and a man in a big coat stood well back, by the bins. He starts talking before your window's down.",
+     "\"Look, it says half a mile from the ground. This isn't the ground. {if !sameClub}It's not even the same club. {/if}And she's at the dentist's.\""
+    ],
+    "choices": [
+     {
+      "id": "stop",
+      "label": "\"What's on the pad?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "She holds it up. You got a four. \"Dad said five,\" she says. He's looking at your eyebrow. You're late, and the lad on the gate is writing down his number plate.",
+        "effects": {
+         "boss": -1,
+         "reputation": 1
+        },
+        "arc": {
+         "end": "the-ban"
+        }
+       }
+      ]
+     },
+     {
+      "id": "arm",
+      "label": "\"Good arm, to be fair.\"",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "text": "\"I was going for the linesman,\" he says. The girl looks at him. She hadn't heard that bit. She crosses something out on the pad.",
+        "effects": {
+         "reputation": -1
+        },
+        "arc": {
+         "end": "the-ban"
+        }
+       }
+      ]
+     },
+     {
+      "id": "drive",
+      "label": "Drive in.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "The barrier comes down behind you. You're the first one in. In the mirror, she's writing something.",
+        "effects": {
+         "boss": 1
+        },
+        "arc": {
+         "end": "the-ban"
+        }
+       }
+      ]
+     }
+    ]
+   }
   }
  ]
 }

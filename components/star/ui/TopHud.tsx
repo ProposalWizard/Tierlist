@@ -5,13 +5,20 @@ import type { CareerState } from "@/lib/star/types";
 import type { KIB_CANS } from "@/lib/star/shopData";
 import { starStatus } from "@/lib/star/starPoints";
 import { hasSeen } from "@/lib/star/unlocks";
-import StarRatingSheet from "../StarRatingSheet";
+import { lazyScreen } from "@/lib/star/lazyScreen";
 import { usePassLayout } from "@/lib/star/starPassStore";
 import { claimableLevels } from "@/lib/star/starPassClaim";
 import { levelColors } from "./StatBar";
 import { TopMeter, HudIcon, FillStar } from "./TopMeter";
 import { fameOf } from "@/lib/star/fame";
 import { formatWallet, MONEY_SIGN } from "@/lib/star/money";
+
+/**
+ * The Star Pass with its Locker and reward pages: its own file, not part of the game's first download (25 Dec 2026).
+ * app/star-dev/page.tsx fetches it quietly once Home is up (LAZY_PRELOAD), so the tap opens it at once; its dark page
+ * shows straight away if you are quicker than the download.
+ */
+export const StarPassSheet = lazyScreen(() => import("../StarRatingSheet"), { fallback: () => <div className="fixed inset-0 z-[70] bg-[#05080f]" /> });
 
 /**
  * THE TOP HUD (Harry, 1 Oct 2026, P80/P81/P86: "your energy never leaves").
@@ -95,7 +102,7 @@ export default function TopHud({ career, screen, onCareer, onStarPass, passBar, 
   return (
     // Room on top for the icons that rise above the bars.
     <div data-hud={screen} className={`sk-top relative z-10 shrink-0 px-2 pb-2 pt-2.5 ${className}`} style={{ background: "var(--sk-top-bg)", boxShadow: "0 4px 10px -4px rgba(0,0,0,.4)" }}>
-      {starPass && <StarRatingSheet career={career} onCareer={onCareer} bar={passBar} onClose={() => setStarPass(false)} />}
+      {starPass && <StarPassSheet career={career} onCareer={onCareer} bar={passBar} onClose={() => setStarPass(false)} />}
       {/* One block, rating | energy, on the light grey: no frame (P4, P7). */}
       <div data-hud-block className="relative grid grid-cols-2">
         {HUD_SPEC[screen].map((cell, i) => <Cell key={i} cell={cell} career={career} pick={pick} onOpen={() => setStarPass(true)} claimable={!!onCareer} />)}

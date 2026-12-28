@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patch notes 0.165</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--line:#d9e3dd;--ink:#0e1613;--ink2:#46594f;--green:#0c8a4d;--blue:#1565c0;--amber:#a8730a;--gbg:#e3f5ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b100e;--card:#141d18;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--green:#3ddc84;--blue:#6fb8ff;--amber:#f5b942;--gbg:#10301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b100e;--card:#141d18;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--green:#3ddc84;--blue:#6fb8ff;--amber:#f5b942;--gbg:#10301f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 16px 40px;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto}h1{font-size:24px;margin:22px 0 4px}.sub{color:var(--ink2);margin:0 0 14px}
+.cnt{background:var(--gbg);color:var(--green);border-radius:14px;padding:12px;text-align:center;font-weight:800}.cnt b{font-size:40px;display:block;line-height:1}
+section{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:14px;padding:12px 14px;margin-top:14px}
+h2{font-size:18px;margin:0 0 4px}p{margin:6px 0}.l{font-size:13.5px;font-weight:800;color:var(--ink2);margin-top:12px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--ink2)}
+.ck{border-left:3px solid var(--blue);padding-left:9px}.wk{border-left:3px solid var(--amber);padding-left:9px}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}figure{margin:0}img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}figcaption{font-size:12.5px;color:var(--ink2);margin-top:3px}.wide{grid-column:1/-1}
+.ln{list-style:none;margin:10px 0 0;padding:0}.ln li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:22px;position:relative}.ln li:first-child{margin-top:0}
+.ln li+li::before{content:"↓";position:absolute;top:-23px;left:50%;transform:translateX(-50%);color:var(--ink2);font-weight:800}.ln b{display:block}.ln .you{border-color:var(--blue)}.ln .it{border-color:var(--green)}
+.tick{list-style:none;margin:6px 0 0;padding:0}.tick li{padding:8px 0;border-bottom:1px solid var(--line)}.tick li:last-child{border:0}.tick span{display:block;color:var(--ink2);font-size:13.5px}
+.b{margin-top:8px;font-size:13.5px}.b i{display:block;height:16px;border-radius:5px;margin-top:3px}
+</style></head><body><div class="wrap">
+<h1>A football game you change by whispering</h1><p class="sub">Patch notes 0.165. Harry, 25 Dec 2026. Admins only. Players never get this.</p>
+<section><h2>Check these</h2><ul class="tick"><li><b>Open the game</b><span>On the mate's screen: Admin → Road to the Golden Ball → 3D places → Secret Free Roam → Start the game.</span></li><li><b>Connect your phone</b><span>Open Secret remote on your phone and type the code.</span></li><li><b>Whisper a change</b><span>Hold the big button, say "make the goal tiny", let go.</span></li><li><b>Say it without the button</b><span>"Claude, give me a giant keeper".</span></li><li><b>Put it back</b><span>Press Back to normal.</span></li></ul></section>
+<section><h2>Your mate plays. You whisper.</h2><p>It is for the video “Football, But I Secretly Control The Game With My Voice”.</p>
+<figure style="margin-top:8px"><img src="img/game.jpg" alt="A normal goal, a tiny goal, a giant keeper and a beach ball"><figcaption>The same game: normal, tiny goal, giant keeper, beach ball. The yellow words are added to the picture, not in the game.</figcaption></figure>
+<ol class="ln"><li class="you"><b>You hold the button and whisper</b>“make the goal tiny”</li><li class="it"><b>Claude picks the numbers</b>goal width, goal height</li><li class="it"><b>The goal shrinks on his screen</b>and your phone shows how long it took</li></ol>
+<div class="pics"><figure class="wide"><img src="img/remote.jpg" alt="The remote on a phone"><figcaption>Your phone. Anything else said in the room is ignored.</figcaption></figure></div>
+<div class="l">How we checked it</div><p class="ck">Seen in a real browser with both screens open, a pretend microphone and a pretend AI. The ordinary Free Roam plays exactly as before: 20 games compared, no difference.</p>
+<div class="l">Still weak</div><p class="wk">Not tried with a real voice or the real AI. That only works on the live site.</p></section>
+<section><h2>Spoken changes go live sooner</h2><p>A change you ask for in a live share now runs the tests that touch it. Every test still runs straight after.</p>
+<div class="b">Before: about 65 minutes<i style="width:100%;background:var(--amber)"></i></div><div class="b">Now: about 10 minutes (the first one, measured)<i style="width:16%;background:var(--green)"></i></div></section>
+<section><h2>Next</h2><p>A 10-minute try. If it takes more than 3 seconds or isn’t funny, we stop before a script.</p>
+<details><summary>The numbers, if you want them</summary><p>Last word to change on screen: 1.9 and 2.1 seconds, two tries. The pretend AI takes 0.9 of that. When it never answered, the back-up words did it in 3.4.</p></details></section>
+</div></body></html>

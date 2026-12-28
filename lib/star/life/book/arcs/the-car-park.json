@@ -1,8 +1,8 @@
 {
  "id": "arc-the-car-park",
- "title": "Forty quid a week",
+ "title": "Eleven",
  "owner": "tabloid",
- "summary": "After a bad defeat a fan screams at you in the car park and somebody films it. Weeks later he's at the barrier again, with his lad. A season on the clip comes back, and after that the man from the car park has a season ticket you pay for.",
+ "summary": "You've lost, and there's a man at the barrier. You gave it away eleven times. He's got it written down. You make it nine. There's somebody filming, and there's a lad at home who does the corners. After that the papers want to know how it made you feel.",
  "size": "small",
  "about": {
   "who": [
@@ -11,7 +11,7 @@
   ],
   "tone": [
    "tense",
-   "dark"
+   "funny"
   ]
  },
  "start": {
@@ -35,36 +35,36 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "tick": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-good-clip",
-   "title": "The good clip",
-   "text": "A man screamed at you and you kept your head. The clip of you shaking his hand gets played every time there's trouble."
+   "title": "Still eleven",
+   "text": "He's still got you down for eleven. You still make it nine."
   },
   {
    "id": "the-bad-clip",
-   "title": "The bad clip",
-   "text": "You lost your head in a car park, and the clip follows you around."
+   "title": "Straight out",
+   "text": "There's nobody at the barrier now. You can get straight out."
   },
   {
    "id": "the-season-ticket",
-   "title": "Two season tickets",
-   "text": "The man who screamed at you in the car park still has his season ticket. So does his lad. You pay for both every August, and neither of you mentions it."
+   "title": "On your account",
+   "text": "There's a kid's season ticket on your account. The man thinks the club's made a mistake. He's not told them."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "cpk-1-man",
-   "title": "The car park",
+   "title": "Eleven times",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cpk-1-man",
-    "title": "The car park",
+    "title": "Eleven times",
     "category": "fans",
     "place": "stadium:car-park",
     "size": "small",
@@ -81,7 +81,7 @@
      ]
     },
     "setup": [
-     "You lost four-nil. A man in a home shirt is by the barrier at the players' car park, and he's been waiting for you. Somebody behind him has their phone up."
+     "You've lost. There's a man at the barrier, where the cars are. He's got a programme rolled up in his hand. Somebody behind him's got their phone up."
     ],
     "talk": {
      "start": "c1",
@@ -89,52 +89,91 @@
       "c1": {
        "who": "man",
        "say": [
-        "\"Forty quid a week I pay to watch that! Forty quid! You don't even care!\" He's crying, a bit. He's very red."
+        "\"ELEVEN TIMES!\" he's shouting. \"You gave it away ELEVEN TIMES!\""
        ],
        "replies": [
         {
-         "id": "talk",
-         "label": "Walk over and talk to him.",
-         "tone": "brave",
+         "id": "nine",
+         "label": "\"It was nine.\"",
+         "tone": "honest",
+         "goto": "c2"
+        },
+        {
+         "id": "count",
+         "label": "\"What, you counted?\"",
+         "tone": "calm",
          "goto": "c2"
         },
         {
          "id": "walk",
          "label": "Get in your car.",
-         "tone": "calm",
+         "tone": "cold",
          "end": "drove"
         },
         {
          "id": "back",
-         "label": "\"Then don't come!\"",
+         "label": "\"Well, don't come, then!\"",
          "tone": "fiery",
          "end": "shouted"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "drove"
         }
        ]
       },
       "c2": {
        "who": "man",
        "say": [
-        "He wasn't expecting that. \"I just… I've been coming since I was six.\""
+        "\"It's ELEVEN. I've got it wrote down!\" He unrolls the programme. It's all in biro, in columns. \"Twelve minutes. Nineteen. Twenty-six.\""
        ],
        "replies": [
         {
-         "id": "hand",
-         "label": "\"So have I, nearly. We were rubbish. I'm sorry.\" Hold out your hand.",
+         "id": "laces",
+         "label": "\"Twenty-six, I was doing my laces up.\"",
          "tone": "honest",
+         "goto": "c3"
+        },
+        {
+         "id": "look",
+         "label": "\"Let's have a look.\"",
+         "tone": "kind",
+         "goto": "c3"
+        },
+        {
+         "id": "goal",
+         "label": "\"I scored, though.\"",
+         "tone": "confident",
+         "goto": "c3",
+         "requires": [
+          "lastGoals>=1"
+         ],
+         "set": [
+          "scored"
+         ]
+        }
+       ]
+      },
+      "c3": {
+       "who": "man",
+       "say": [
+        "{if said:scored}\"That's a different column.\"{/if}{if !said:scored}\"That's still one.\"{/if} He's stopped shouting. He's feeling for his glasses.",
+        "\"I only do it for our lad. He likes numbers. He used to do the corners.\" He's looking at the programme. \"He's got homework, he says. He's never got homework.\""
+       ],
+       "replies": [
+        {
+         "id": "sign",
+         "label": "\"Give us it here. I'll sign it.\"",
+         "tone": "kind",
          "end": "shook"
         },
         {
          "id": "ticket",
-         "label": "\"Next home game's on me.\"",
+         "label": "\"What's he called? I'll sort him a ticket.\"",
          "tone": "kind",
          "end": "ticket"
+        },
+        {
+         "id": "nine",
+         "label": "\"Well, tell him it was nine.\"",
+         "tone": "confident",
+         "end": "nine"
         }
        ]
       }
@@ -142,18 +181,12 @@
      "ends": {
       "shook": [
        {
-        "text": "He shakes it. The clip is up in an hour. A million people have seen you apologise to a man in a car park by the morning.",
+        "text": "You sign it, right across the second half. He crosses you out and writes it again, up at the top, where it's not on the numbers.",
         "effects": {
          "fans": 3,
-         "fame": 2
+         "boss": -1,
+         "energy": -2
         },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "shook-hands-with-the-angry-fan",
-          "strength": 3
-         }
-        ],
         "arc": {
          "set": {
           "path": "good"
@@ -163,18 +196,27 @@
       ],
       "ticket": [
        {
-        "text": "He doesn't know what to say. The clip goes round, mostly the bit where he hugs you.",
+        "text": "He writes it down for you, the name. He has to turn the programme over to find a bit with no numbers on. The steward's been holding the barrier up the whole time.",
         "effects": {
-         "fans": 3,
-         "moneyWeeks": -0.2
+         "fans": 2,
+         "moneyWeeks": -0.2,
+         "boss": -2
         },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "shook-hands-with-the-angry-fan",
-          "strength": 2
+        "arc": {
+         "set": {
+          "path": "good",
+          "tick": 1
          }
-        ],
+        }
+       }
+      ],
+      "nine": [
+       {
+        "text": "\"I'll tell him no such thing,\" he says. It's up in an hour. It's four minutes long. It's two men looking for minute twenty-six.",
+        "effects": {
+         "fans": 2,
+         "boss": -1
+        },
         "arc": {
          "set": {
           "path": "good"
@@ -184,17 +226,11 @@
       ],
       "drove": [
        {
-        "text": "The clip is ten seconds of you not looking at him. People argue about it in the comments for a week.",
+        "text": "It's up in an hour. It's ten seconds long, and it's mostly your indicator.",
         "effects": {
-         "fans": -1
+         "fans": -1,
+         "energy": 4
         },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "drove-past-the-angry-fan",
-          "strength": 1
-         }
-        ],
         "arc": {
          "set": {
           "path": "drove"
@@ -204,22 +240,16 @@
       ],
       "shouted": [
        {
-        "text": "\"Then don't come!\" is on the {tabloid.outlet}'s back page. The club makes you apologise in a statement you didn't write.",
+        "text": "It's on the back of the {tabloid.outlet}. DON'T COME, THEN. They've printed his programme next to it. It is eleven.",
         "effects": {
          "fans": -3,
-         "boss": -2
+         "boss": -2,
+         "fame": 1
         },
         "npc": [
          {
           "slot": "tabloid",
           "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "shouted-at-a-fan",
-          "strength": 3
          }
         ],
         "arc": {
@@ -244,11 +274,11 @@
      }
     ]
    },
-   "hint": "Someone's waiting by the players' cars"
+   "hint": "There's somebody at the barrier"
   },
   {
    "id": "cpk-1b-lad",
-   "title": "His lad",
+   "title": "He does the corners",
    "stage": "3d",
    "after": {
     "beat": "cpk-1-man",
@@ -259,22 +289,23 @@
    },
    "event": {
     "id": "arc-cpk-1b-lad",
-    "title": "His lad",
+    "title": "He does the corners",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:car-park",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "tabloid",
+    "speaker": "man",
     "trigger": {
      "when": [
       "after-match"
      ]
     },
     "setup": [
-     "Weeks later. The man from the car park is at the barrier again, quieter this time, with a boy of about eight in a shirt with your number on it.",
-     "{if arc.path=='bad'}The club's press officer is standing next to him with a photographer. It's been arranged.{/if}"
+     "{if !sameClub}You've changed clubs. He's still counting.{/if}",
+     "The man with the programme's at the barrier again. He's not shouting. He's got a lad with him, about eight, with a pencil behind his ear.",
+     "{if arc.path=='bad'}There's a man from the club stood with them, and a photographer. It's all been arranged.{/if}"
     ],
     "choices": [
      {
@@ -284,17 +315,11 @@
       "outcomes": [
        {
         "if": "arc.path=='good'",
-        "text": "His lad asks why you were rubbish that day. His dad goes red. You tell the truth: you were. You sign the boy's shirt, and his dad's.",
+        "text": "\"Eight,\" says the lad. He turns it round, so you can see. \"Dad said nine. It was EIGHT.\" His dad doesn't say anything. He's got his glasses on, ready.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -2
         },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "met-the-car-park-mans-lad",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
           "mid": "met"
@@ -303,7 +328,11 @@
        },
        {
         "if": "arc.path=='bad'",
-        "text": "He shakes your hand for the photographer and doesn't look at you. The boy does, the whole time.",
+        "text": "\"Closer,\" says the photographer. The man shakes your hand. The lad's got his pencil out. He's putting down what time you got there.",
+        "effects": {
+         "fans": 1,
+         "boss": 1
+        },
         "arc": {
          "set": {
           "mid": "photo"
@@ -311,17 +340,11 @@
         }
        },
        {
-        "text": "He doesn't recognise you without a phone pointed at him. The boy does. You sign his shirt.",
+        "text": "\"You drove off,\" says the lad. He's got it written down. It's got the time next to it.",
         "effects": {
-         "fans": 1
+         "fans": 1,
+         "energy": -2
         },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "met-the-car-park-mans-lad",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
           "mid": "met"
@@ -332,11 +355,14 @@
      },
      {
       "id": "bus",
-      "label": "Wave and get on the bus.",
+      "label": "Wave, and get on the coach.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "The boy waves back. His dad doesn't, then does.",
+        "text": "The lad gets his pencil out. He writes that down as well.",
+        "effects": {
+         "energy": 2
+        },
         "arc": {
          "set": {
           "mid": "waved"
@@ -358,29 +384,29 @@
      }
     ]
    },
-   "hint": "Someone's at the barrier again"
+   "hint": "There's somebody at the barrier again"
   },
   {
    "id": "cpk-2-clip",
-   "title": "The clip",
+   "title": "How did that make you feel?",
    "stage": "3d",
    "after": {
-    "beat": "cpk-1-man",
-    "seasons": [
-     1,
-     1
+    "beat": "cpk-1b-lad",
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-cpk-2-clip",
-    "title": "The clip",
+    "title": "How did that make you feel?",
     "category": "press",
     "place": "stadium:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "tabloid",
     "trigger": {
      "when": [
@@ -388,245 +414,9 @@
      ]
     },
     "setup": [
-     "A season on. {tabloid.name} from the {tabloid.outlet} catches you by the bus. \"Another fan was screaming at your lot today. Remember your car park clip?\""
+     "{tabloid.name}'s by the coach. He's from the {tabloid.outlet}. He's got ever such a nice voice."
     ],
-    "choices": [
-     {
-      "id": "own",
-      "label": "\"I remember. He had a point.\"",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.path=='good'",
-        "text": "It's a nice piece. They use the photo of the handshake.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "tabloid",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-good-clip",
-         "set": {
-          "ended": "the-good-clip"
-         },
-         "next": "cpk-3-ticket",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "\"So you'd say it again?\" He prints that, not the rest.",
-        "effects": {
-         "fans": -2
-        },
-        "npc": [
-         {
-          "slot": "tabloid",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-bad-clip",
-         "set": {
-          "ended": "the-bad-clip"
-         },
-         "next": "cpk-3-ticket",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "walk",
-      "label": "Get on the bus.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='good'",
-        "text": "He runs the handshake clip again anyway, with a headline about how it used to be.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "tabloid",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-good-clip",
-         "set": {
-          "ended": "the-good-clip"
-         },
-         "next": "cpk-3-ticket",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "He runs the old clip again, next to today's.",
-        "effects": {
-         "fans": -1
-        },
-        "arc": {
-         "end": "the-bad-clip",
-         "set": {
-          "ended": "the-bad-clip"
-         },
-         "next": "cpk-3-ticket",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "tabloid",
-      "pick": "tabloid"
-     }
-    ]
-   },
-   "hint": "A season on, the clip comes back"
-  },
-  {
-   "id": "cpk-3-ticket",
-   "title": "The season ticket",
-   "stage": "phone",
-   "after": {
-    "beat": "cpk-2-clip",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-cpk-3-ticket",
-    "title": "The season ticket",
-    "category": "fans",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "tabloid",
-    "trigger": {
-     "when": [
-      "after-match",
-      "home:evening"
-     ]
-    },
-    "setup": [
-     "Two seasons on. A player at another club has been filmed shouting at a fan in a car park. {tabloid.name} rings for a quote. \"You've been there. What would you tell him?\""
-    ],
-    "choices": [
-     {
-      "id": "tell",
-      "label": "\"Walk over. Say sorry. Mean it.\"",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.mid=='met'",
-        "text": "He prints it, and then a line you didn't know he knew: you've paid for the man's and his lad's season tickets every August since. You never told anyone. Somebody did.",
-        "effects": {
-         "fans": 3,
-         "reputation": 2
-        },
-        "remember": [
-         {
-          "slot": "you",
-          "tag": "pay-for-the-car-park-season-tickets",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-season-ticket"
-        },
-        "cutscene": "cs-park-walk"
-       },
-       {
-        "if": "arc.path=='good'",
-        "text": "He prints it next to your old handshake. It reads well.",
-        "effects": {
-         "fans": 1
-        },
-        "arc": {
-         "end": "the-good-clip"
-        },
-        "cutscene": "cs-park-walk"
-       },
-       {
-        "text": "\"Like you did?\" He prints your old clip next to the new one.",
-        "effects": {
-         "fans": -1
-        },
-        "arc": {
-         "end": "the-bad-clip"
-        },
-        "cutscene": "cs-park-walk"
-       }
-      ]
-     },
-     {
-      "id": "none",
-      "label": "\"No comment.\"",
-      "silent": true,
-      "outcomes": [
-       {
-        "if": "arc.path=='good'",
-        "text": "He runs your handshake clip anyway, under \"HOW IT'S DONE\".",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "tabloid",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-good-clip"
-        },
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "He runs your clip anyway, under \"NOT THE FIRST\".",
-        "effects": {
-         "fans": -2
-        },
-        "npc": [
-         {
-          "slot": "tabloid",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-bad-clip"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -637,9 +427,178 @@
       "slot": "tabloid",
       "pick": "tabloid"
      }
-    ]
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "tabloid",
+       "say": [
+        "\"That man in the car park,\" he says. \"How did that make you feel?\""
+       ],
+       "replies": [
+        {
+         "id": "nine",
+         "label": "\"He said eleven. It was nine.\"",
+         "tone": "confident",
+         "goto": "t2"
+        },
+        {
+         "id": "bus",
+         "label": "\"I've got a coach to catch.\"",
+         "tone": "calm",
+         "goto": "t2b"
+        }
+       ]
+      },
+      "t2": {
+       "who": "tabloid",
+       "say": [
+        "\"And how did that make YOU feel?\" He's writing already. \"Only, he's got a lad, hasn't he? Somebody says the lad had stopped coming.\""
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"Yeah. He told his dad he'd got homework.\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "leave",
+         "label": "\"Leave his lad out of it.\"",
+         "tone": "brave",
+         "end": "kept"
+        },
+        {
+         "id": "numbers",
+         "label": "\"He was right. It was eleven.\"",
+         "tone": "humble",
+         "end": "owned"
+        }
+       ]
+      },
+      "t2b": {
+       "who": "tabloid",
+       "say": [
+        "\"Course you have. How did it make you feel, though?\" He's walking along with you. \"Only, he's got a lad, hasn't he?\""
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"Yeah. He'd stopped coming, the lad.\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "on",
+         "label": "Get on the coach.",
+         "tone": "cold",
+         "end": "kept"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "tell": [
+       {
+        "text": "SAD DAD, it says. They've got a photo of the house. It's a lovely piece about you.",
+        "effects": {
+         "fans": 3,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-bad-clip"
+        }
+       }
+      ],
+      "kept": [
+       {
+        "if": "arc.path=='bad'",
+        "text": "He runs the old one again. DON'T COME, THEN. There's nothing in it about a lad.",
+        "effects": {
+         "fans": -2,
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-good-clip"
+        }
+       },
+       {
+        "if": "arc.tick==1",
+        "text": "NO COMMENT, it says, with a photo of your back. There's nothing in it about a lad. There's a ticket on your account that you've not cancelled.",
+        "effects": {
+         "fans": -1,
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-season-ticket"
+        }
+       },
+       {
+        "text": "NO COMMENT, it says, with a photo of your back. There's nothing in it about a lad.",
+        "effects": {
+         "fans": -1,
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-good-clip"
+        }
+       }
+      ],
+      "owned": [
+       {
+        "if": "arc.tick==1",
+        "text": "IT WAS ELEVEN, it says, on the back page, in letters as big as your head. The man's got it folded up in his programme. He's got it out to show the steward.",
+        "effects": {
+         "fans": 2,
+         "boss": -2,
+         "reputation": 1
+        },
+        "arc": {
+         "end": "the-season-ticket"
+        }
+       },
+       {
+        "text": "IT WAS ELEVEN, it says, on the back page, in letters as big as your head. The gaffer's put it up over your peg.",
+        "effects": {
+         "fans": 2,
+         "boss": -2,
+         "team": 1
+        },
+        "arc": {
+         "end": "the-good-clip"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "Someone else's car park"
+   "hint": "The paper wants a word"
   }
  ]
 }

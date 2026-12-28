@@ -246,7 +246,7 @@ const SQUAD_WAIT_MS = 4000;
 export default function EnginePlay({
   settings, seed = 1, openOn, bare = false, width,
   onChanceServed, onChanceResolved, onComplete, fitParent = false, onGoalClip, leadIn, scene,
-  dribbleControl, dribbleOnly, vfxOverride, realGoal, onBallStep, penaltyRead, conditions: conditionsOverride,
+  dribbleControl, dribbleOnly, vfxOverride, realGoal, onBallStep, penaltyRead, conditions: conditionsOverride, inGame = false,
 }: {
   /** The Play Area's dials. Absent: whatever this device has saved there —
    *  one set, shared by every test screen. */
@@ -308,9 +308,11 @@ export default function EnginePlay({
    *  (wind with a direction, rain skid, pitch quality) instead of the real
    *  game's roll. Absent: exactly as before. */
   conditions?: Conditions;
+  /** A player's own screen (today's goal on Home), not a test page: no shot spread cone. */
+  inGame?: boolean;
 }) {
   // The test area: the shot spread cone is drawn here only (lib/star/testArea.ts).
-  useEffect(() => enterTestArea(), []);
+  useEffect(() => (inGame ? undefined : enterTestArea()), [inGame]);
 
   // Cleaned even when handed in, so no caller can push a dial outside the
   // Play Area's own guardrails (a keeper of 0, a NaN power…).
@@ -436,7 +438,7 @@ export default function EnginePlay({
  */
 export function EngineFeature({
   openOn, onChanceServed, onChanceResolved, skills, setPieceSkill, keeperStrength = 62,
-  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture,
+  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, pressure, canExtraTouch, fitParent = false,
 }: {
   /** The picture for the next chance. Called again after every result. */
   openOn: () => Scenario;
@@ -465,14 +467,21 @@ export function EngineFeature({
    *  them keeps the neutral kit it had. */
   career?: CareerState | null;
   fixture?: Fixture | null;
+  /** The real match's own two settings, for a feature whose chance needs them (the story's matches):
+   *  a man who comes at you while you aim (0..1), and a touch to take before the shot. Absent: none, as before. */
+  pressure?: number;
+  canExtraTouch?: boolean;
+  /** Stay inside the box the page gives it (a page that keeps everything on one phone screen, relgames/Shell.tsx),
+   *  instead of stepping out to the real match's width. The drag still kicks exactly as hard as a career's. */
+  fitParent?: boolean;
 }) {
   const w = useRealMatchWidth();
   const { boxRef, served } = useRevealPitch(onChanceServed);
   const shown = useShownWidth(boxRef);
-  const bleed = useBleed(boxRef, w, false);
+  const bleed = useBleed(boxRef, w, fitParent);
   const [vpW, setVpW] = useState(0);
   useEffect(() => { setVpW(window.innerWidth); }, [w]);
-  const dragReferenceHeightPx = dragReferenceFor(shown, w, vpW);
+  const dragReferenceHeightPx = dragReferenceFor(shown, w, vpW, fitParent);
   return (
     <div ref={boxRef} style={bleed
       ? { width: bleed.width, maxWidth: "none", margin: `0 ${-bleed.side}px` }
@@ -497,6 +506,8 @@ export function EngineFeature({
         freeKickRunup={freeKickRunup}
         holdAt={holdAt}
         dragReferenceHeightPx={dragReferenceHeightPx}
+        pressure={pressure}
+        canExtraTouch={canExtraTouch}
       />
     </div>
   );

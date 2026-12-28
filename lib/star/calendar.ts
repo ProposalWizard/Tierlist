@@ -776,6 +776,11 @@ export function fixtureDateLabel(
   return formatDate(fixtureDate(startYear, season, week, dayFor(kind, week, division), division, kind));
 }
 
+/** The day it is played, in full: "Saturday" (someone saying it out loud, story.ts). */
+export function fixtureWeekday(startYear: number, season: number, week: number, kind?: string, division: CareerDivision = "premier"): string {
+  return ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][fixtureDate(startYear, season, week, dayFor(kind, week, division), division, kind).getUTCDay()];
+}
+
 /**
  * A real, sortable moment in time for a fixture — the one thing a fixture
  * list actually orders by, and the one thing `week` alone can't give you.
