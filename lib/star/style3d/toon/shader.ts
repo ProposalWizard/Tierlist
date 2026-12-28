@@ -997,6 +997,9 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
       }
     }
     hl = tnHairLight(hl, (hemi + hSun * hSunC) * RECIPROCAL_PI * diffuseColor.rgb, dot(hemi, vec3(0.3333)) * RECIPROCAL_PI, dot(hSunC, vec3(0.3333)) * RECIPROCAL_PI);
+    // brown hair stays brown on a small match man (28 Dec 2026: it drew four times darker than the colour you chose, so the
+    // man in the garden and the man in the match read as two people). Black stays black, fair hair is bright already.
+    if (uHomeK.x > 0.5) { float hrY = dot(uHairK, vec3(0.2126, 0.7152, 0.0722)); hl *= 1.0 + 1.5 * tnHair * smoothstep(0.009, 0.022, hrY) * (1.0 - smoothstep(0.07, 0.2, hrY)); }
     hl *= 1.0 - 0.72 * smoothstep(0.80, 0.94, tnF) * uHome.y;
     outgoingLight = min(hl, vec3(uHome.z));
   }
