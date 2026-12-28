@@ -76,7 +76,7 @@ class Rec:
                     m = _NM.search(os.path.basename(f)); n = 12 * (int(m.group(2)) + 1) + NOTE[m.group(1)] + off
                 s.p[f] = _pitch(f, n)
         if pitched: s.files = [f for f in s.files if s.p[f]]
-        json.dump(_pc, open(CACHE, 'w')); s.last = None; s.cache = OrderedDict()
+        tmp = f'{CACHE}.{os.getpid()}'; json.dump(_pc, open(tmp, 'w')); os.replace(tmp, CACHE); s.last = None; s.cache = OrderedDict()
 
     def pick(s, midi, vel, rng):
         c = s.files
