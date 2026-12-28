@@ -1,6 +1,6 @@
 "use client";
 import "./ui/kit.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { HomeFxStyles } from "./HomeFx";
 import GameBar from "./ui/GameBar";
@@ -93,7 +93,8 @@ export default function DashboardShell({ career, children, onNavigate, onSetting
   // below finds nothing to change: one draw per tap, not two.
   const shellRef = useRef<HTMLDivElement>(null);
   const [shellH, setShellH] = useState<number | null>(lastShellH);
-  useEffect(() => {
+  // Before the first draw (a layout effect): Home's player is sized to this height, and grew on screen when it came late.
+  useLayoutEffect(() => {
     const update = () => {
       const rect = shellRef.current?.getBoundingClientRect();
       if (!rect) return;

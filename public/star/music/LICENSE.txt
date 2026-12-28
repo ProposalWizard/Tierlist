@@ -1,4 +1,7 @@
-Knowitball game music (01-11). Original compositions for Knowitball, 2026.
-Played with the VS Chamber Orchestra: Community Edition samples
+Knowitball game music (01-27). Original compositions for Knowitball, 2026.
+01-11 are played with the VS Chamber Orchestra: Community Edition samples
 (Versilian Studios, https://github.com/sgossner/VSCO-2-CE), CC0 1.0 Universal.
+12-27 ("Under the lights" and its versions) are synthesisers written by us, with some
+VS Chamber Orchestra recordings and some from the Versilian Community Sample Library
+(https://github.com/sgossner/VCSL), both CC0 1.0 Universal.
 How they are made: tools/game-music/README.md

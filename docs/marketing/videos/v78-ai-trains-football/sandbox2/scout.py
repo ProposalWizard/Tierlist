@@ -18,7 +18,7 @@ def scout(A, B, tag, games=32, seed=1, secs=None, **k):
             d = float(np.hypot(*(fr[j, b:b + 2] - fr[s, b:b + 2]))) if own[j] >= 0 else 0
             if g[3]['own']: add('own goal', t, 10 - (t - last) / 200, team=g[2], by=g[3]['by'])
             else:
-                add('goal', t, len(build) * 2 + g[3]['from_m'] / 5, team=g[2], by=g[3]['by'], passes=len(build), from_m=g[3]['from_m'], ran=round(d), assist=g[3]['assist'], since=round((t - last) / 30, 1))
+                add('goal', t, len(build) * 2 + g[3]['from_m'] / 5, team=g[2], by=g[3]['by'], passes=len(build), from_m=g[3]['from_m'], ran=round(d), assist=g[3]['assist'], since=round((t - last) / 30, 1), stole=min([round((t - e[0]) / 30, 1) for e in ev if e[1] == 'won' and last < e[0] <= t and (e[2] < K) == (g[2] == 0)] or [99]), lost=sum(e[1] == 'won' and last < e[0] <= t for e in ev))
                 if t > L - 100: add('late goal', t, 10 + (t - L) / 30, team=g[2])
             last = t
         # nobody touches the ball for a long time
@@ -39,6 +39,8 @@ def scout(A, B, tag, games=32, seed=1, secs=None, **k):
             if own[t] != own[s] or t == L - 1:
                 if own[s] >= 0 and t - s > 210: add('keeps it', s, (t - s) / 30, p=int(own[s]), until=t)
                 s = t
+        w = [e[0] for e in ev if e[1] == 'won']                 # a scrap: the most tackles inside six seconds
+        if w: n, t0 = max((sum(t <= u < t + 180 for u in w), t) for t in w); add('scrap', max(0, t0 - 30), n)
         for e in ev:
             if e[1] == 'bar': add('bar', e[0], 1, p=e[2])
             if e[1] == 'saved': add('save', e[0], 1, p=e[2])

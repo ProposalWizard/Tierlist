@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * THE MUSIC BUTTON on the main menu, top right (card B6). The game has eleven tracks of its own and they stay off
+ * THE MUSIC BUTTON on the main menu, top right (card B6). The game has its own music and it stays off
  * until the player turns them on (Mikey, 21 Oct 2026), so most never knew. One tap is Settings' own "Game music"
  * switch (lib/star/gameMusic.ts): the two always agree.
  */

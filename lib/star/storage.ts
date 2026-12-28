@@ -1885,6 +1885,8 @@ export function resolveSaveClash(
 
 /** Save scopes whose cloud uploads are paused until the clash is settled. */
 const heldScopes = new Set<string>();
+/** This save's uploads wait for the player to pick between two copies (My careers then offers Choose, never Try again). */
+export const uploadsWaitForChoice = (scope: string): boolean => heldScopes.has(scope) || (refusedUntil.get(scope) ?? 0) > Date.now();
 
 /**
  * "Decide later" (no free slot): open this device's copy, upload nothing

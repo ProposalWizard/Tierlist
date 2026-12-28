@@ -18,7 +18,7 @@
  * Timing for both: lib/star/ballonDorNight.ts. The host is nobody real.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { setMusicScene, clearMusicScene } from "@/lib/star/gameMusic";
+import { setMusicScene, clearMusicScene, preloadMusic } from "@/lib/star/gameMusic";
 import type { CareerState } from "@/lib/star/types";
 import { computeBallonDorShortlist, type BallonDorResult } from "@/lib/star/ballonDor";
 import { nightPlan, beatAt, callingAt, finalistXAt, podiumHeightAt, podiumX, placeWord, PODIUM, type NightPlan, type Finalist } from "@/lib/star/ballonDorNight";
@@ -40,6 +40,7 @@ import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import FacePic from "./FacePic";
 import { skinToneHex } from "@/lib/star/playerIdentity";
+import { surnameOf } from "@/lib/surname";
 
 const GOLD = "#fbbf24";
 /** The longest the 3D may take to load before the drawn stage takes over. */
@@ -50,13 +51,13 @@ export default function BallonDorNight({ career, onContinue, next }: { career: C
   const look = useBallonDorNightLook();
   const result = useMemo(() => computeBallonDorShortlist(career), [career]);
   const [stage, setStage] = useState<"ceremony" | "result">("ceremony");
-  // Game music: suspense while the names are read, then win or loss (lib/star/gameMusic.ts).
+  // Game music: the main tune, small, while the names are read; huge if it is you (lib/star/gameMusic.ts).
   const youWon = result.playerNominated && result.playerRank === 1;
   const ceremonyShown = look !== "old" && stage === "ceremony" && result.entries.length >= 3;
   useEffect(() => {
     setMusicScene("bdor", { kind: "ballon-dor", won: ceremonyShown ? null : youWon }, 10);
   }, [ceremonyShown, youWon]);
-  useEffect(() => () => clearMusicScene("bdor"), []);
+  useEffect(() => { if (youWon) preloadMusic(["24-golden-ball"]); return () => clearMusicScene("bdor"); }, [youWon]);
   if (look === "old") return <BallonDor career={career} next={next} onContinue={onContinue} />;
   // Fewer than three on the list: no podiums to fill, straight to the result.
   if (stage === "result" || result.entries.length < 3) return <BallonDor career={career} next={next} onContinue={onContinue} startAt="result" result={result} />;
@@ -379,7 +380,7 @@ function DrawnFinalist({ career, plan, f, t }: { career: CareerState; plan: Nigh
             </div>
           </div>
           <div className="mt-0.5 truncate text-[11px] font-black uppercase leading-tight" style={{ color: f.entry.isPlayer ? GOLD : "#fff", textShadow: "0 1px 2px #000" }}>
-            {f.entry.isPlayer ? "You" : f.entry.name.split(" ").slice(-1)[0]}
+            {f.entry.isPlayer ? "You" : surnameOf(f.entry.name)}
           </div>
         </div>
       )}

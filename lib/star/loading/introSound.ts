@@ -100,6 +100,29 @@ export function playIntroFlash(): void {
   } catch { /* never let a sound break the opening */ }
 }
 
+/** When the tap's hit sounded (performance.now()). */
+let tapHitAt: number | null = null;
+
+/**
+ * THE OPENING HANDS OVER TO THE MAIN THEME (card B6, ../gameMusic.ts; only when Game music is on): how many seconds
+ * from now the theme should start, so it comes in `bar` seconds after the title's hit, under the end of its chord.
+ *   the track was heard      counted from its own hit
+ *   a silent opening         the "Tap to start" tap brings the hit. Until that tap the sound's clock stands still, so
+ *                            `bar` from "now" is `bar` after the tap
+ *   no opening's sound       at once
+ * Null: the picture is not up yet, ask again in a moment.
+ */
+export function openingHandover(bar: number, now = typeof performance === "undefined" ? 0 : performance.now()): number | null {
+  const i = win()?.__kibIntro;
+  if (!i || !sfxOn()) return 0;
+  if (audioContext()?.state !== "running") return bar;
+  if (i.at == null) return null;
+  const from = i.on ? i.at + INTRO_SOUND.hit * 1000 : tapHitAt;
+  // allowed to play but its file is not here yet: it may still join the picture, so wait and see
+  if (from === null) return now - i.at < INTRO_SOUND.join * 1000 ? null : 0;
+  return Math.max(0, from / 1000 + bar - now / 1000);
+}
+
 let hit: Promise<AudioBuffer | null> | null = null;
 /** A silent opening: get its track ready for the tap. `decode` is the cheer's own loader (introCheer.ts). */
 export function prepareTapHit(opening: string, load: (url: string) => Promise<AudioBuffer | null>): void {
@@ -114,6 +137,6 @@ export function playTapHit(running: Promise<unknown>): void {
   const t0 = performance.now();
   void Promise.all([hit, running]).then(([b]) => {
     // a hit long after the tap is out of step: say nothing
-    if (b && sfxOn() && performance.now() - t0 < 250) play(b, INTRO_SOUND.hit - 0.015, INTRO_SOUND.length - INTRO_SOUND.hit, 0.85);
+    if (b && sfxOn() && performance.now() - t0 < 250) { tapHitAt = performance.now(); play(b, INTRO_SOUND.hit - 0.015, INTRO_SOUND.length - INTRO_SOUND.hit, 0.85); }
   }).catch(() => { /* still blocked: silent */ });
 }

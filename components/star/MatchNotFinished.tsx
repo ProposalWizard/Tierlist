@@ -4,6 +4,12 @@ import type { CareerState, Fixture } from "@/lib/star/types";
 import { clearLeftMatch, leftMatchOf, leftWords, type MatchMark } from "@/lib/star/matchMark";
 import { shortClub } from "@/lib/star/media/grammar";
 import { PressButton } from "./ui";
+import { careersLook } from "@/lib/star/myCareers/look";
+import { matchLeft } from "@/lib/star/myCareers/messages";
+import { menuClubName } from "@/lib/star/menu/mainMenu";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+
+const SaveMessage = lazyScreen(() => import("./careers/SaveMessage"));
 
 /**
  * "MATCH NOT FINISHED" (card D10, 24 Dec 2026). The page was refreshed or
@@ -27,6 +33,7 @@ export default function MatchNotFinished({ scope, career, next, onKickOff, show 
   useEffect(() => { const m = leftMatchOf(scope, career, next); setLeft(m); onWaiting?.(!!m); }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!left || !show) return null;
   const shut = () => { clearLeftMatch(scope); setLeft(null); onWaiting?.(false); };
+  if (careersLook()) return <SaveMessage m={matchLeft(left.minute, menuClubName(left.opponent))} onMain={() => { shut(); onKickOff(); }} onQuiet={shut} />;
   const us = shortClub(left.us), them = shortClub(left.opponent);
   return (
     <div role="dialog" aria-modal="true" aria-label="Match not finished" data-match-not-finished className="fixed inset-0 z-[90] grid place-items-center bg-black/60 px-5">

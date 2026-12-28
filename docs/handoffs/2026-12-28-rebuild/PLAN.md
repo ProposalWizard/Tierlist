@@ -100,3 +100,36 @@ either in settings or with a toggle)". "in story mode we will abide by mini star
 
 **Open (Harry, 28 Dec 2026: "not sure on real time wait yet"):** whether running out of energy in story mode ever makes you wait in real
 time. Build the energy so it works without waiting, with one place to add a wait later. Do not decide it for him.
+
+## Faces: variety, race, hair, and the same person everywhere (Harry, 28 Dec 2026)
+On the first sheet after the ban: "yeah still not enough diversification/choices and races don't really match how they look sometimes - also
+lack of hair options / lack of hair physics - and also when it comes to cut scenes and walking around they always look different".
+1. A head is only worn by people it suits: features, hair and skin go together, from the nation. No head recoloured to every skin.
+2. At least 12 clearly different men and 6 women; no look on more than about 15% of a squad; the hidden barber cuts come back sculpted.
+3. Long hair moves (fringe, bun, ponytail, locs), near players only, nothing heavier.
+4. One person, one look: the same head, hair, skin, beard and body in the match, cut scenes, walking around, menus and shop.
+
+## Match camera: Score! Hero and Mini Soccer Star; the 2D keeps the NSS look (Harry, 28 Dec 2026)
+"camera still isn't right - think score hero and mini soccer stars - the 2d will still be nss vibes (with the new ball kick tech still)".
+Read off both games' store pictures and one play-through (by eye): the man on the ball is 12 to 20% of the picture's height, seen from
+behind, looking at the goal; the crowd is 0 to 30%. Ours now: 13% (was 8), ball 73% down, goal half the width on a long shot, crowd 14%.
+A long lens for shots, a middle one for passes, a short one for corners. gameCam.ts GAME_CAM, PULL_BACK; camZoom.ts ZOOM_HOME.
+The 2D match keeps its view from above and gets the new kick screen (full ball, goal behind).
+
+## Always facing the ball (Harry, 28 Dec 2026)
+"make sure the player is always somewhat facing the ball". Standing, waiting, aiming, watching a pass or a shot: chest within 60 degrees
+of the ball, head towards it as far as a neck goes. Running somewhere else: legs go where he runs, chest and head turn to the ball.
+Not while his back is to it on purpose (shielding, a turn) or in a celebration. A test measures it over every phase.
+
+## Dribbling, built again: matches and training (Harry, 28 Dec 2026)
+"we can completely overhaul dribbling highlights and dribbling training".
+Today: the match is a thumb stick run past three waves of men, and Pace training is an older first-person version of it. Two different dribbles.
+1. One dribble, the same in the match and in training. Camera behind you like the rest of the match (RUL-3D-031), never through the eyes. The 2D match keeps its view from above, same controls.
+2. You read a man and beat him. He leans, plants or dives in, and you can see it. Steer with the thumb; a flick beats him: sideways = cut
+   that way, back = drag it back and turn, forward = knock it past him and run, hold = put your body between him and the ball. The skill moves you
+   have unlocked sit on the same flicks. Right way and right time = past him; right way, late = he gets a touch and you fight for it; wrong way = he has it.
+3. Short: 4 to 8 seconds, one to three men, one clear reason (get to the byline, get into the box, get away from a press, go round the keeper, hold it up). Not three waves every time.
+4. It ends in football: a shot, a cross or a pass you play yourself, or a foul (free kick or penalty). The reward ladder in dribbleReward.ts stays.
+5. Still rarer than standing chances (RUL-3D-027), more often and with quicker, cleverer men as you go up the divisions.
+6. Training, the same moves one at a time: cones and gates (close control), one man (read him), knock and run (pace), keep it (shielding), then a run that mixes them. Faster and tighter at each level.
+Keep: one engine, old saves, what the stats do. Before it goes in the match: how often each kind of player gets past now and then, side by side, and Harry plays it on the test page.
