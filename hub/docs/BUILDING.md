@@ -80,6 +80,10 @@ await save.run({ id, title });                                    // null when i
 - Filters: `useFilters` + `FilterBar` (kit/filters.tsx) keep filters in the address and give saved views for free.
 - Anything Claude could do for the person: `<ForClaude kind video job more/>`.
 - A page sets its own name with `useTitle("…")`.
+- The hub as an app: `screens/app/` (`way.ts` says how it goes on this phone or computer, `GetApp.tsx` is the window and the open page `/app`,
+  `code.tsx` draws the picture for a camera), `lib/install.ts` (`inApp`, `useHasApp`, `install`). The app file is `web/public/manifest.webmanifest`;
+  what a long press on the icon offers goes through `/?to=<page>`, because the profile is only known on the device. Another way in: `AppButton`.
+  Try a real install with a full Chromium and its `PWA.install` command; no test here can open an iPhone's Share menu.
 
 ## Adding a rule (server)
 
