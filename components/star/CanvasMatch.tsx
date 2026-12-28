@@ -1122,7 +1122,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const mechOpen = (id: Mechanic) => mechanicOpen(careerRef.current, id);
   /** The power shot button's chances: yours in a match (never a drill, the trial or a replay), from Power 60, with a moving ball at your feet. */
   const powerShotShown = () => !!career && !openOn && !replayOf && mechOpen("powerShot")
-    && !["penalty", "free_kick", "corner", "byline_cross", "header", "volley"].includes(scenarioRef.current.kind);
+    && !["penalty", "free_kick", "corner", "byline_cross", "header", "volley"].includes(scenarioRef.current.kind) && goalInView(scenarioRef.current.kind);
   const preferredFootRef = useRef(preferredFoot);
   preferredFootRef.current = preferredFoot;
 
@@ -11731,7 +11731,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             data-stamina-cap={stamUi.cap.toFixed(2)}
             data-stamina-corner={barCorner}
             className="pointer-events-none absolute z-30 w-[124px] rounded-md bg-black/60 px-1.5 py-1"
-            style={phase === "tdDribble" ? { right: 8, top: 44 } : barCornerStyle(barCorner, ADDED > 0 && matchMinute > MATCH_DURATION)}
+            style={phase === "tdDribble" ? { right: 8, bottom: matchMode || overlayTop ? 8 : 92 } : barCornerStyle(barCorner, ADDED > 0 && matchMinute > MATCH_DURATION)}
           >
             <div className="flex items-center justify-between gap-2 text-[9px] font-black uppercase tracking-wider leading-none text-white">
               <span>Stamina</span>
@@ -11792,7 +11792,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           <button
             onClick={() => setPowerArmed((v) => !v)}
             data-power-shot={powerArmed ? "on" : "off"}
-            className={`absolute right-2 bottom-2 z-30 pointer-events-auto rounded-xl px-4 py-2 min-h-[48px] text-[14px] font-black uppercase tracking-wide border-2 shadow-lg active:scale-95 ${
+            className={`absolute right-2 ${matchMode || overlayTop ? "bottom-2" : "bottom-24"} z-30 pointer-events-auto rounded-xl px-4 py-2 min-h-[48px] text-[14px] font-black uppercase tracking-wide border-2 shadow-lg active:scale-95 ${
               powerArmed ? "bg-amber-400 text-gray-950 border-amber-200" : "bg-gray-950/80 text-amber-300 border-amber-400/70"}`}
           >
             ⚡ Power shot{powerArmed ? ": on" : ""}
@@ -11831,12 +11831,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 </span>
               </div>
             ) : tdReady ? (
-              <div className="absolute inset-x-0 top-[10%] flex flex-col items-center gap-1.5 px-6 text-center">
+              <div className="absolute inset-x-0 top-[17%] flex flex-col items-center gap-1.5 px-6 text-center">
                 <span className="bg-emerald-500 px-6 py-3 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
                 {!dribbleDrill() && <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white">
                   {tdRef.current?.stick
-                    ? (pcKeys ? `W A S D: run with the ball. Space: knock it past him.${mechOpen("skillMoves") ? " E: step-over." : ""} Click a team-mate: pass.`
-                      : `Left thumb: run. Small push jogs, full push sprints. Flick it sideways to knock it past him.${mechOpen("skillMoves") ? " Right side, swipe down: step-over." : ""} Tap a team-mate: pass.`)
+                    ? (pcKeys ? `W A S D: run with the ball.${mechOpen("sprint") ? " Shift: sprint." : ""} Space: knock it past him.${mechOpen("skillMoves") ? " E: step-over." : ""} Click a team-mate: pass.`
+                      : `Left thumb: run.${mechOpen("sprint") ? " Small push jogs, full push sprints." : ""} Flick it sideways to knock it past him.${mechOpen("skillMoves") ? " Right side, swipe down: step-over." : ""} Tap a team-mate: pass.`)
                     : tdRef.current?.duels
                     ? (mechOpen("skillMoves")
                       ? "He backs off and shows you one way. Sell him a step-over or a dropped shoulder, then go the other way — or flick past him the moment he plants."

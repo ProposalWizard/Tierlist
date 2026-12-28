@@ -566,7 +566,7 @@ const SHOWN_RECENT = 5;
 const SHOWN_JUST_NOW = 3;
 const SHOWN_JUST_NOW_COST = 6;
 /** The same real pass is kept at two frames (as played, and 0.6 s before): one pass. "~" = turned round (turnPicture). */
-const passOf = (p: VisionPicture) => p.id.replace(/~$/, "").replace(/b$/, "");
+export const passOf = (p: VisionPicture) => p.id.replace(/~$/, "").replace(/b$/, "");
 export type ShownBefore = ReadonlyMap<string, { times: number; last: number }>;
 export function visionPictures(ask: VisionPictureAsk, seed: number, tries = 3, level?: number, shown?: ShownBefore): VisionPicture[] {
   const r = mulberry32((seed ^ 0x51ed) >>> 0);

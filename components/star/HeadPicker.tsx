@@ -24,7 +24,7 @@ export default function HeadPicker({ value, onPick, tone }: { value: ToonHead; o
           className={`flex flex-col items-center rounded-xl border-2 p-1 transition ${h === value ? TONES[tone].on : TONES[tone].off}`}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={toonHeadPicture(h)} alt="" className="h-16 w-16 rounded-lg object-cover" />
+          <img src={toonHeadPicture(h)} alt="" className={`${tone === "setup" ? "h-14 w-14" : "h-16 w-16"} rounded-lg object-cover`} />
           <span className="mt-1 text-[11px] font-black text-white">{TOON_HEAD_LABEL[h]}</span>
         </button>
       ))}

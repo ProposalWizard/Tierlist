@@ -52,12 +52,12 @@ check(headshotKey("sp_9", base, "head") === key, "the default frame is not the h
 check(headshotKey("sp_9", base, "card") !== key, "the card portrait shares the headshot's key");
 check(headshotKey("you", yl) !== headshotKey("you", headshotLookFor({ id: "you", you: true, kit: ARSENAL }, { ...you, hair: "#17110D" })), "your new hair colour kept the old picture");
 
-// 4b. The barber (card F7): a new cut makes a new picture; the career's week alone does not.
-const cut = (mesh: "crew" | "slickBack", week: number): ToonPick => ({ ...you, head: "h7", hairLook: { head: "h7", mesh, cut: { scalp: 0, beard: 0, stubble: 0, pattern: 0 }, hairWeeks: 0, week } });
-const cutKey = (p: ToonPick, own: "h1" | "h2" = "h1") => headshotKey("you", headshotLookFor({ id: "you", you: true, kit: ARSENAL }, p, own));
+// 4b. The barber (card F7): a new cut makes a new picture; weeks going by with the same look do not; no cut = the picture as before.
+const cut = (mesh: "crew" | "slickBack" | undefined, hairWeeks: number): ToonPick => ({ ...you, head: "h7", hairLook: { head: "h7", mesh, cut: { scalp: 0, beard: 0, stubble: 0, pattern: 0 }, hairWeeks, week: hairWeeks } });
+const cutKey = (p: ToonPick) => headshotKey("you", headshotLookFor({ id: "you", you: true, kit: ARSENAL }, p));
 check(cutKey(cut("crew", 1)) !== cutKey(cut("slickBack", 1)), "a new cut kept the old picture");
-check(cutKey(cut("crew", 1)) === cutKey(cut("crew", 2)), "a new week alone made a new picture");
-check(cutKey(cut("crew", 1), "h1") !== cutKey(cut("crew", 1), "h2"), "another face under the same cut kept the old picture");
+check(cutKey(cut("crew", 1)) === cutKey(cut("crew", 2)), "a week alone made a new picture");
+check(cutKey(cut(undefined, 1)) === cutKey({ ...you, head: "h7" }), "no cut: the picture changed");
 
 // 5. The id rule cards use: you → "you", a squad id when known, else club|name (the PotM rule).
 check(headshotIdFor("Saka", "Arsenal", true) === "you", "you not 'you'");
