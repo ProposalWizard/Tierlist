@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EngineFeature } from "@/components/star/EnginePlay";
+import { EngineFeature, useRealMatchWidth } from "@/components/star/EnginePlay";
 import { VISION_SCENE, VisionClock, VisionCredit, VisionRings, visionRings, type VisionRing } from "@/components/star/visionMarks";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
 import { judgeTap, loadVisionMoments, tapPick, visionScenario, type VisionPicture, type VisionVerdict } from "@/lib/star/visionRound";
@@ -26,6 +26,8 @@ type Phase = "ready" | "live" | "reveal";
 const COUNT_FROM = 3;
 const COUNT_MS = 600;
 const BEAT_MS = 650;
+/** The picture is up once the match has drawn it this many times (the first few are still black). */
+const SEEN_FRAMES = 12;
 /** How long the answer stays up. */
 const REVEAL_MS = 1500;
 
@@ -60,7 +62,7 @@ export default function TrialPass({ trial, skills, onDone }: {
   const [read, setRead] = useState(false);
   /** The match has drawn this go's picture: only then may its clock run. */
   const [drawn, setDrawn] = useState(-1);
-  const drawnRef = useRef(-1);
+  const drawnRef = useRef({ go: -1, frames: 0 });
 
   const pic = pics?.[Math.min(go, pics.length - 1)];
   const { window: seconds } = visionSetup(trial, go);
@@ -128,7 +130,9 @@ export default function TrialPass({ trial, skills, onDone }: {
     attach: wrap => { pitchRef.current = wrap; },
     onFrame: f => {
       frameRef.current = f;
-      if (drawnRef.current !== go && f.figures.length) { drawnRef.current = go; setDrawn(go); }
+      const d = drawnRef.current;
+      if (d.go !== go) { d.go = go; d.frames = 0; }
+      if (f.figures.length && ++d.frames === SEEN_FRAMES) setDrawn(go);
     },
   }), [hold, go]);
 
@@ -143,6 +147,7 @@ export default function TrialPass({ trial, skills, onDone }: {
     if (i >= 0) settle(i);
   };
 
+  const width = useRealMatchWidth();
   const teaching = go === 0 && !read;
   const slots: SlotState[] = scores.map(q => (found(q) ? "scored" : "missed"));
 
@@ -161,7 +166,7 @@ export default function TrialPass({ trial, skills, onDone }: {
         }
         footer={pic ? `${pic.options.length} options · ${seconds.toFixed(1)}s` : ""}
       />
-      <div ref={mineRef} className="relative">
+      <div ref={mineRef} className="relative mx-auto" style={{ width, maxWidth: "100%" }}>
         {pic ? (
           <EngineFrameContext.Provider value={observer}>
             <EngineFeature key={go} openOn={openOn} skills={skills} seed={seed} scene={VISION_SCENE} />
@@ -193,7 +198,7 @@ export default function TrialPass({ trial, skills, onDone }: {
       </div>
       <TrialCaption
         line={verdict ? verdict.line : ""}
-        prompt={teaching || verdict ? "" : "Who gets the pass? Tap him."}
+        prompt={verdict ? verdict.word : teaching ? "" : "Who gets the pass? Tap him."}
       />
       {pic?.source === "real" && <VisionCredit pic={pic} told={phase === "reveal"} />}
     </div>

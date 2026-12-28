@@ -165,7 +165,7 @@ check(/\bvfxOverride:/.test(guard), "vfxOverride is listed in the guard's TEST_O
 // over effects vfxEmit made.
 const emitBody = cm.match(/const vfxEmit = \([^]*?\n  \};/);
 check(!!emitBody && /const r = vfxRef\.current\?\.\[ev\];\s*\n\s*if \(!r\) return;/.test(emitBody[0]), "vfxEmit does nothing without a recipe for that event");
-check(/const feelOn = matchFeelOn\(\) && !vfxRef\.current;/.test(cm), "match feel draws as before when the prop is absent");
+check(/const feelOn = !vfxRef\.current;/.test(cm), "match feel draws as before when the prop is absent");
 for (const m of cm.matchAll(/vfxFxRef\.current(?!\s*=\s*\[\])/g)) {
   const line = cm.slice(cm.lastIndexOf("\n", m.index!) + 1, cm.indexOf("\n", m.index!));
   check(/vfxFxRef\.current\.(length|push|filter|shift)|const vfxFx = vfxFxRef\.current|for \(const e of vfxFxRef\.current\)|live|vfxFxRef\.current\.some/.test(line), `vfxFxRef use is read-only or behind emit: ${line.trim()}`);

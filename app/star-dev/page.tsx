@@ -1,5 +1,6 @@
 "use client";
 import { resetTeamSwitchesOnce } from "@/lib/star/teamSwitches";
+import { preloadRealMoments } from "@/lib/star/fhr/preloadRealMoments";
 import { surelyNotAdmin } from "@/lib/useIsAdmin";
 import { protectedClipIds } from "@/lib/star/goalLog";
 import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
@@ -1500,6 +1501,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   // test switches are for the team only: a player who changed one goes back to the normal setting, once (lib/star/teamSwitches.ts)
   useEffect(() => { void resetTeamSwitchesOnce(surelyNotAdmin); }, []);
+  // the real moments your matches use, fetched quietly once a career is open (lib/star/fhr/preloadRealMoments.ts)
+  const careerOpen = !!career;
+  useEffect(() => (careerOpen ? preloadRealMoments() : undefined), [careerOpen]);
 
   const handleSetPortrait = useCallback((portrait: string | undefined) => {
     setCareer(c => (c
@@ -3102,11 +3106,19 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [career]);
 
   const handleSwitchSave = useCallback((slot: number) => {
-    if (slot === activeSlotRef.current) return;
+    // The save in play is already open. Nothing in play (it would not load at start-up): "Open" loads it.
+    if (slot === activeSlotRef.current && career) return;
     flushCloudSave();
     setActiveSlot(slot);
     loadCareerIntoState(slot);
-  }, [flushCloudSave, setActiveSlot, loadCareerIntoState]);
+  }, [career, flushCloudSave, setActiveSlot, loadCareerIntoState]);
+
+  /** The career on screen is being deleted: its waiting upload goes with it, or it would come back a minute later. */
+  const dropWaitingUpload = useCallback(() => {
+    pendingCloudSave.current = null;
+    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
+    latestCareerRef.current = null;
+  }, []);
 
   /**
    * Start a brand new career in an EMPTY slot — every other save, including
@@ -3144,6 +3156,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot === activeSlotRef.current) {
+        dropWaitingUpload();
         resetTransientState();
         setCareer(null);
         setPhase("profile-setup");
@@ -3156,7 +3169,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       }
       });
     });
-  }, [career, resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen, dropWaitingUpload]);
 
   /**
    * Settings → Saves → Backups restored a backup into `slot` (storage.ts
@@ -3198,25 +3211,23 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     handleStartNewInSlot(slot);
   }, [career, handleStartNewInSlot]);
   /** Main menu → New career with every save in use (card E3): a copy is kept first; no copy = false, nothing touched. */
-  const handleReplaceSave = useCallback(async (slot: number): Promise<boolean> => {
+  const handleReplaceSave = useCallback(async (slot: number, wanted: () => boolean = () => true): Promise<boolean> => {
     const scope = scopeRef.current;
     const old = slot === activeSlotRef.current && career ? career : peekSlotCareer(scope, slot);
-    if (!(await copyBeforeReplace(old, copyWays(scope, slot)))) return false;
+    if (!(await copyBeforeReplace(old, copyWays(scope, slot))) || !wanted()) return false; // the list was closed meanwhile: only a copy was made
     if (old?.retired && addToHall(scope, old).ok) void syncHall(scope);
     clearCareer(slotScope(scope, slot));
     if (!listSaveSlots(scope).find((s) => s.slot === slot)?.empty) return false; // it would not open, and could not be moved to Backups
     clearCareerFromCloud(slot);
     if (slot !== activeSlotRef.current) { setTitleOpen(false); handleStartNewInSlot(slot); return true; }
     // the career on screen: its waiting upload is dropped, never sent after its slot was cleared
-    pendingCloudSave.current = null;
-    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
-    latestCareerRef.current = null;
+    dropWaitingUpload();
     resetTransientState();
     setCareer(null);
     setPhase("profile-setup");
     setTitleOpen(false);
     return true;
-  }, [career, handleStartNewInSlot, resetTransientState]);
+  }, [career, handleStartNewInSlot, resetTransientState, dropWaitingUpload]);
   /** A save picked on the main menu is loading: the menu stays up under the wait (card B5). */
   const loadFromMenu = useRef(false);
   const handleTitleLoad = useCallback((slot: number) => {
@@ -3258,6 +3269,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
+      dropWaitingUpload();
       resetTransientState();
       setCareer(null);
       setPhase("profile-setup");
@@ -3266,7 +3278,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // A retired career is kept in the Hall of Fame, so nothing is lost.
     if (career?.retired) keepRetiredThen(activeSlotRef.current, reset);
     else void askConfirm("Delete this career and start over?", "Delete").then(ok => { if (ok) reset(); });
-  }, [career, resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen, dropWaitingUpload]);
 
   // Shop buys
   const handleBuyKib = useCallback((can: KibCan) => {
@@ -5876,7 +5888,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     star: waits && newStar !== null && String(newStar),
     potm: waits && potmWin && "potm",
     earned: waits && earnPops[0]?.id,
-    achievement: onHomePage && waits && !!offMatchAch?.items.length && "achievements",
+    achievement: waits && !!offMatchAch?.items.length && "achievements",
     opening: onHomePage && waits && openingNews(openings),
     // The rest days' energy, after a match (P2-82, EnergyBackToast.tsx).
     energy: onHomePage && waits && energyBack !== null && energyBack > 0 && "energy",
@@ -6069,8 +6081,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           </div>
         </button>
       )}
-      {/* On Home these wait their turn (K24); on Training or the Phone they show at once, as before. */}
-      {offMatchAch && offMatchAch.items.length > 0 && (onHomePage ? up === "achievement" : true) && (
+      {/* These wait their turn (K24): on Home, and on Training and the Phone, never on top of another card. */}
+      {up === "achievement" && offMatchAch && offMatchAch.items.length > 0 && (
         <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} tapCloses onDone={() => setOffMatchAch(null)} />
       )}
       {ratingChange && (

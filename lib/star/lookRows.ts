@@ -13,8 +13,6 @@ import { uiVersion, setUiVersion, UI_VERSION_DEFAULT } from "./uiLook";
 import { uiSkin, setUiSkin, UI_SKIN_DEFAULT } from "./uiSkin";
 import { gameplayVersion, setGameplayVersion, defaultVersion } from "./gameplayVersion";
 import { matchRadarLook, setMatchRadarLook } from "./matchRadarLook";
-import { matchFeelLook, setMatchFeelLook } from "./matchFeel";
-import { fhrMode, setFhrMode } from "./fhr/toggle";
 
 /** One New | Old switch: how to read it, how to set it, and its default. */
 export interface LookRow {
@@ -51,14 +49,9 @@ export const LOOK_ROWS = {
   // Leo, 14 Oct 2026: hitboxes the shape of a man, and real jumps (lib/star/hitbox.ts). Default New.
   hitboxes: gp("Hitboxes & jumping (Leo)", "hitboxes"),
   matchRadar: row("Match radar (testing)", "new", "old", "old", matchRadarLook, setMatchRadarLook),
-  // Leo, 13 Oct 2026: impact, hit-stop, sounds, keeper dives (lib/star/matchFeel.ts). Default New since 22 Oct 2026 (Harry: "keep my highlights and match feel toggles on as default but keep the toggle").
-  matchFeel: row("Match feel", "new", "old", "new", matchFeelLook, setMatchFeelLook),
+  // Match feel left this list (Harry, card M66): it is simply the match.
   // (Mikey's pop-ups left this list on 21 Oct 2026 and became the only pop-ups on 27 Oct, no setting: Brain FACT-UI-017.)
-  // Harry, 19 Oct 2026: the Full Highlights Rebuild's test switch, Off by
-  // default; On includes Chances: New (lib/star/fhr/toggle.ts). Its own row
-  // with a "?" since 20 Oct 2026 (components/star/FhrSwitchRow.tsx): Settings,
-  // the match's ⚙ and the ⚙ before kick-off. The team only (card E4, teamSwitches.ts).
-  fhr: row("Full highlights rebuild", "on", "off", "on", fhrMode, setFhrMode),
+  // The Full highlights rebuild and Real moment highlights left too (Harry, card M67): both are the match.
   ui: row("UI", "new", "old", UI_VERSION_DEFAULT, uiVersion, setUiVersion),
   // Harry, 1 Nov 2026: the New UI's skin, Glass (default) or Pitch (lib/star/uiSkin.ts).
   skin: row("UI look", "glass", "pitch", UI_SKIN_DEFAULT, uiSkin, setUiSkin),
