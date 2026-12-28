@@ -280,8 +280,8 @@ export default function HundredDrill({ career, title, seed0, extraDist, calls, c
         </div>
       </div>
 
-      {/* The real engine, under one shed light */}
-      <div ref={boxRef} style={{ position: "relative", overflow: "hidden", minHeight: engineOn || over ? undefined : (lastH.current || "calc(100dvh - 92px)"), background: engineOn ? undefined : "radial-gradient(ellipse 80% 60% at 50% 40%, #12301f, #050b08)" }}>
+      {/* The real engine, under one shed light. data-pitch-fit: the pitch ends at the foot of the phone, so the header's bar and the strike ball are never off it. */}
+      <div ref={boxRef} data-pitch-fit="0" style={{ position: "relative", overflow: "hidden", minHeight: engineOn || over ? undefined : (lastH.current || "calc(100dvh - 92px)"), background: engineOn ? undefined : "radial-gradient(ellipse 80% 60% at 50% 40%, #12301f, #050b08)" }}>
         {!over && phase !== "play" && <div className="absolute inset-0 z-[29]" style={{ background: phase === "react" ? "transparent" : "rgba(2,6,10,.55)" }} aria-hidden data-between />}
         {engineOn && (
           <EngineFeature
