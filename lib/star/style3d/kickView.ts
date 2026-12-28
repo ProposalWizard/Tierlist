@@ -13,6 +13,14 @@ export const KICK_CAM = {
    * keeps its real size: the one you tap is at the bottom of the screen (ContactBall). `off`: no kick camera at all, the aiming camera stays.
    */
   man: [0.27, 0.38] as [number, number], off: false,
+  /**
+   * JUST THE BALL (Harry, 28 Dec 2026: "I thought the kick screen would just be the full ball?"). 0: him and the ball, above.
+   * 1: the whole ball on the grass, the goal and keeper small behind it. 2: the ball from a little above, only grass round it.
+   * He is not drawn; you tap that ball; the camera is out again as he strikes.
+   */
+  full: 0 as 0 | 1 | 2,
+  /** The ball across (share of the width; at most this of the height), its middle down the picture, how far down the lens looks at it (degrees), and the lens (degrees; 1 opens as far as the goal needs). */
+  fullW: 0.45, fullH: 0.34, fullFr: [0.585, 0.47] as [number, number], fullElev: [17, 50] as [number, number], fullFov: [46, 74] as [number, number], fullOut: 0.38,
   /** ...or down to this share of that, when standing further off is what gets the goal in. */
   shrink: 0.9,
   /** Round from the line to the goal (or your aim) to his kicking side (degrees), give or take; and how far down it looks at the ball: from, to (up, it sees the goal over him). */
@@ -56,7 +64,20 @@ export function kickCam(ball: P2, dir: P2, r: number, foot: number, aspect: numb
   return { ...p, pos: [p.pos[0] + dx, p.pos[1] + up, p.pos[2] + dy], look: [p.look[0] + dx, p.look[1] + up, p.look[2] + dy], ball: p.ball * grow };
 }
 let last: { key: string; K: KickCam; pose: KickPose } | null = null;
+function whole(ball: P2, dir: P2, r: number, aspect: number, K: KickCam): KickPose {
+  const RAD = Math.PI / 180, two = K.full === 2, l = Math.hypot(dir.x, dir.y) || 1, gd = Math.hypot(34 - ball.x, ball.y);
+  const aim = Math.atan2(dir.x / l, -dir.y / l), toGoal = Math.atan2(34 - ball.x, ball.y), off = Math.atan2(Math.sin(toGoal - aim), Math.cos(toGoal - aim));
+  const goal = !two && gd < K.goalFar && Math.abs(off) < K.goalOff * RAD, yaw = goal ? toGoal : aim, dx = Math.sin(yaw), dy = -Math.cos(yaw);
+  // as wide as both posts need, no wider
+  const wide = goal ? Math.max(...[-3.8, 3.8].map((p) => { const x = 34 + p - ball.x, y = -ball.y; return Math.abs((x * -dy + y * dx) / Math.max(1, x * dx + y * dy + 1)); })) / 0.92 : 0;
+  const t = Math.min(Math.tan((K.fullFov[1] * RAD) / 2), Math.max(Math.tan((K.fullFov[0] * RAD) / 2), wide / aspect));
+  const share = Math.min(K.fullH, K.fullW * aspect), d = r / (share * t), e = K.fullElev[two ? 1 : 0] * RAD; // share: across, of the height
+  const tilt = e - Math.atan((K.fullFr[two ? 1 : 0] - 0.5) * 2 * t);
+  const pos: [number, number, number] = [ball.x - dx * d * Math.cos(e), r + d * Math.sin(e), ball.y - dy * d * Math.cos(e)];
+  return { pos, look: [pos[0] + dx * Math.cos(tilt), pos[1] - Math.sin(tilt), pos[2] + dy * Math.cos(tilt)], fov: (2 * Math.atan(t)) / RAD, ball: share, goal };
+}
 function solve(ball: P2, dir: P2, r: number, foot: number, aspect: number, K: KickCam, men?: KickMen): KickPose {
+  if (K.full) return whole(ball, dir, r, aspect, K);
   const l = Math.hypot(dir.x, dir.y) || 1, fx = dir.x / l, fy = dir.y / l, side = foot < 0 ? -1 : 1;
   const RAD = Math.PI / 180, aim = Math.atan2(fx, -fy), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
   const toGoal = Math.atan2(34 - ball.x, ball.y), gd = Math.hypot(34 - ball.x, ball.y), isGoal = gd < K.goalFar && Math.abs(wrap(toGoal - aim)) < K.goalOff * RAD;

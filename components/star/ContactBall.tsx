@@ -111,11 +111,19 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   const ballRef = useRef<HTMLDivElement>(null);
   // A still ball on the see-through screen: the 3D pitch draws the match's own ball where it lies, and this one is where you tap.
   const ball3d = see3d && motion === "still";
+  /** Just the ball (kickView.ts): the pitch's own ball fills the screen, and it is the one you tap. */
+  const [full] = useState(() => ball3d && mssKickBall.full);
   useEffect(() => {
     if (!ball3d) return;
     mssKickBall.ball3d = true; mssKickBall.tap = null;
-    return () => { mssKickBall.ball3d = false; mssKickBall.tap = null; };
-  }, [ball3d]);
+    if (full) mssKickBall.put = (x, y, across) => {
+      const el = ballRef.current, area = areaRef.current;
+      if (!el || !area || !(across > 0)) return;
+      const q = area.getBoundingClientRect(), k = q.width / Math.max(1, area.clientWidth) || 1, w = across / k; // (this layer is lifted: its own px)
+      el.style.left = `${((x - q.left) / k - w / 2).toFixed(1)}px`; el.style.top = `${((y - q.top) / k - w / 2).toFixed(1)}px`; el.style.width = `${w.toFixed(1)}px`;
+    };
+    return () => { mssKickBall.ball3d = false; mssKickBall.put = null; mssKickBall.tap = null; };
+  }, [ball3d, full]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef(0);
@@ -313,7 +321,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   return (
     <div
       data-contact-screen
-      data-dial={ball3d ? "" : undefined}
+      data-dial={ball3d ? (full ? "full" : "") : undefined}
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={down}
       onPointerMove={ball3d ? move : undefined}
@@ -341,6 +349,8 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         .kick-grade{left:var(--x);translate:-50% 0;bottom:calc(var(--b) + var(--d) + 8px)}
         .kick-power{position:absolute;left:calc(var(--x) + var(--d) / 2 + 18px);bottom:var(--b);height:var(--d)}
         .kick-power [data-bar]{height:auto;flex:1}
+        [data-dial="full"] .kick-dial{left:50%;top:50%;bottom:auto;margin:0;width:0}[data-dial="full"] :is(.kick-dial-pic,.kick-dial-sh){opacity:0}
+        [data-dial="full"] .kick-words{bottom:78px}[data-dial="full"] .kick-words [data-lit]{font-size:16px!important}[data-dial="full"] .kick-power{left:auto;right:14px;bottom:66px;height:110px}
         @media (max-width:899px) and (max-height:740px){[data-contact-screen][data-dial]{--d:84px;--b:54px}}
         @media (max-height:520px){[data-contact-screen][data-dial]{--d:92px;--b:50px;--x:calc(100% - 128px)}}
         @media (min-width:900px) and (min-height:521px){[data-contact-screen][data-dial]{--d:150px;--b:76px;--x:calc(100% - 170px)}.kick-words [data-lit]{font-size:20px!important}.kick-power [data-bar]{width:16px}.kick-power [data-num]{font-size:16px}.kick-power [data-cap]{font-size:11px}}
@@ -529,7 +539,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
           {/* A grounding shadow — without it the ball reads as pasted onto the
               grass rather than resting on it. */}
           {(motion === "still" || motion === "bobble") && <div
-            className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
+            className="kick-dial-sh absolute left-1/2 -translate-x-1/2 pointer-events-none"
             style={{
               bottom: "-9%",
               width: "78%",
@@ -546,11 +556,11 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
               a CSS drop-shadow filter on the picture, which iOS Safari can
               draw as a see-through box round a moving or layered picture. */}
           <div
-            className="absolute inset-0 rounded-full pointer-events-none"
+            className="kick-dial-sh absolute inset-0 rounded-full pointer-events-none"
             style={{ boxShadow: ball3d ? "0 5px 10px rgba(0,0,0,0.35)" : "0 10px 14px rgba(0,0,0,0.55)" }}
           />
           {/* (on the 3D pitch without the picture's own thick black edge) */}
-          <div className={ball3d ? "absolute inset-0 overflow-hidden rounded-full" : "relative h-full w-full"}>
+          <div className={ball3d ? "kick-dial-pic absolute inset-0 overflow-hidden rounded-full" : "relative h-full w-full"}>
             <img
               src={ballPicture()}
               alt=""

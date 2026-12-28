@@ -68,6 +68,9 @@ export const mssDraws = (): boolean => flags.trail || flags.goal || flags.weathe
 export const mssKickBall = {
   /** The kick screen is up with a still ball: the 3D pitch draws it, and the camera comes down to it. */
   ball3d: false,
+  /** Just the ball (kickView.ts KICK_CAM.full): the ball on the pitch is the one you tap, and the pitch says where it drew it (middle and width, client px). */
+  full: false,
+  put: null as null | ((x: number, y: number, across: number) => void),
   /** It has been struck there (cx, cy as onContact has them); the ball leaves `leaveS` after `at`. The swing starts here. */
   tap: null as null | { cx: number; cy: number; at: number; leaveS: number },
 };
