@@ -1,3 +1,4 @@
+import { LOCK_PAGES } from "@/lib/beta/launchMode";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { overLimit, slowDown, LIMITS } from "@/lib/rateLimit";
@@ -66,7 +67,7 @@ export async function POST(request: Request) {
   try {
     const supabase = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     // Where the sign-up came from: the home page, or the /beta page (with ?from=discord etc.).
-    const SOURCES = ["home", "beta", "discord", "tiktok", "instagram", "youtube"] as const;
+    const SOURCES = ["home", "beta", "discord", "tiktok", "instagram", "youtube", ...LOCK_PAGES.map((p) => p.source)] as const;
     const source = (SOURCES as readonly string[]).includes(String(b.source)) ? String(b.source) : "home";
     const { error } = await supabase.from("beta_signups").insert({ email, source });
     if (!error) return NextResponse.json({ ok: true });

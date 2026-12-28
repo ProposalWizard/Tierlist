@@ -11,13 +11,13 @@ import { MeProvider, SpaceOnly, SpaceProvider, useMe, type Me, type MySpace } fr
 import { start } from "../lib/start";
 import { setPlace } from "../lib/title";
 import { SignIn, Invite } from "./Doors";
-import { Save } from "./screens";
+import { AppPage, Save, tabIn } from "./screens";
 import { NewProfile, Shell, signOut } from "./Shell";
 import css from "./shell.module.css";
 
 wear();
 export function App() {
-  return <QueryClientProvider client={cache}><Boundary of="all"><Switch><Route path="/in/:token">{(p) => <Invite token={p.token} />}</Route><Route><Gate /></Route></Switch></Boundary><SureHost /><Toaster /></QueryClientProvider>;
+  return <QueryClientProvider client={cache}><Boundary of="all"><Switch><Route path="/in/:token">{(p) => <Invite token={p.token} />}</Route><Route path="/app"><Suspense fallback={<Wait />}><AppPage /></Suspense></Route><Route><Gate /></Route></Switch></Boundary><SureHost /><Toaster /></QueryClientProvider>;
 }
 function Gate() {
   const q = useQuery<Me, HubError>({ queryKey: ["me"], queryFn: async () => (await call<Me>("/api/me", undefined, { quiet: true })).value, staleTime: 60_000, retry: (n, e) => e.code !== "login" && n < 2 }), [out, setOut] = useState(start.out);
@@ -30,7 +30,7 @@ function Inside() {
   if (!first) return <main className={css.main}>{me.person.admin ? <NewProfile /> : <Empty title={`Hi ${me.person.name}`} action={<Button onClick={() => void signOut()}>Sign out</Button>}>You're not in any profile yet. Ask Harry to add you.</Empty>}</main>;
   return (
     <Switch>
-      <Route path="/"><Redirect to={`/${first.handle}/plan`} replace /></Route>
+      <Route path="/"><Redirect to={`/${first.handle}/${tabIn(location.search)}`} replace /></Route>
       <Route path="/save"><Suspense fallback={<Wait />}><Save /></Suspense></Route>
       <Route path="/:space" nest><Profile /></Route>
     </Switch>

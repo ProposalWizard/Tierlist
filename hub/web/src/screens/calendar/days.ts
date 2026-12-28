@@ -63,7 +63,7 @@ export function itemsOf(r: Range, accounts: readonly Account[], firstGroup: stri
   return all.sort((a, b) => a.day.localeCompare(b.day) || (a.clock ?? "99").localeCompare(b.clock ?? "99") || a.title.localeCompare(b.title));
 }
 /** A video that only has a day. It does not go out by itself, so an approved one says so. */
-export const sayPlan = (v: Pick<VideoCard, "stage" | "approved" | "planDate">, today: string): Said => (v.planDate && v.planDate < today ? { word: "Its day has gone by", tone: "warn" } : v.approved ? { word: "Not scheduled", tone: "warn" } : { word: STAGE_NAMES[v.stage], tone: "" });
+export const sayPlan = (v: Pick<VideoCard, "stage" | "approved" | "planDate">, today: string): Said => (v.planDate && v.planDate < today ? { word: "Its day has gone by", tone: "warn" } : v.approved || v.stage === "ready" ? { word: "Not scheduled", tone: "warn" } : { word: STAGE_NAMES[v.stage], tone: "" });
 
 export interface Want { kind: string; who: string; /** null: every account. */ acc: string[] | null }
 export const fits = (i: Item, w: Want): boolean => (!w.kind || i.kind === w.kind) && (!w.who || i.who === w.who) && (!w.acc || i.accounts.some((a) => w.acc!.includes(a.id)));

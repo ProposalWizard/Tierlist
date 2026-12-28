@@ -496,7 +496,7 @@ async function main(argv) {
     case "video": { const [o, rest] = take("parts", "from"); return tool(myKey(o), o, "open", { what: need(rest, "Say which video, for example: hub video 047"), ...(o.parts ? { parts: comma(o.parts) } : {}), ...(o.from ? { from: Number(o.from) } : {}) }); }
     case "script": case "page": { const [o, rest] = take("save", "from", "rev"); return text(o, need(rest, cmd === "page" ? "Say which page, by its id. This lists them: hub find --what pages" : "Say which video, for example: hub script 047"), cmd === "page"); }
     case "notes": return notes(...take("version", "add", "at", "picture", "answer", "done", "reopen", "all"));
-    case "upload": return upload(...take("video", "new", "code", "kind", "note", "cover", "example", "board", "page"));
+    case "upload": return upload(...take("video", "new", "code", "kind", "note", "ready", "cover", "example", "board", "page"));
     case "ask": { const [o, rest] = take("video", "example", "kind", "for"); return tool(myKey(o), o, "jobs", { do: "add", text: need(rest, 'Say what you want done: hub ask "Write the script" --video 047'), ...Object.fromEntries(["video", "example", "kind", "for"].filter((x) => o[x]).map((x) => [x, String(o[x])])) }); }
     case "tools": { const [o] = take(), l = await toolsOf(myKey(o)); return o.json ? asJson(l) : say(l.map((t) => `${t.name}\n  ${t.description}\n  ${Object.keys(t.inputSchema.properties ?? {}).map((x) => `--${x}`).join(" ") || "takes nothing"}`).join("\n\n")); }
     case "use": { const [o, [name, s]] = take(); if (!name) throw new Sorry("Say which tool. This lists them: hub tools", 2); return tool(myKey(o), o, name, await json(s)); }

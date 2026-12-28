@@ -133,11 +133,12 @@ const TableRow = memo(function TableRow({ r, on, edit, room, edits, onTick, deta
 });
 
 /* ------------------------------------------------ the same list on a phone */
-export function PlanCards({ rows, groups, edits, details, folded, unfolded, onFold, first, onDrawn, start, shows, moved, group }: ListProps & { group: string }) {
+export function PlanCards({ rows, groups, edits, details, folded, unfolded, onFold, first, onDrawn, start, shows, moved, group, name }: ListProps & { group: string; /** Which videos these are. */ name?: string }) {
   const { may } = useSpace(), [n, end] = useDraw(first, onDrawn), away = !!rows[0]?.v.archivedAt;
   const line = (r: Row) => <CardRow key={r.v.id} r={r} edit={may.edit} edits={edits} details={details} moved={moved === r.v.id} />;
   return (
     <>
+      {name && !groups && <h2 className={css.which}>{name} <span>{rows.length}</span></h2>}
       {groups ? cut(groups, n).map((g) => <section key={g.key || "none"} aria-label={g.name}><h2 className={css.ghead}><GroupName by={group} part={groups.find((x) => x.key === g.key)!} /></h2><ul className={css.cards}>{g.rows.map(line)}</ul></section>) : <ul className={css.cards} aria-label="Videos">{rows.slice(0, n).map(line)}</ul>}
       {n < rows.length ? <div ref={end} key={n} className={css.rest} /> : <Older {...{ folded, unfolded, onFold }} />}
       {may.edit && !away && <QuickAdd start={start} shows={shows} />}

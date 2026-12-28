@@ -1,16 +1,16 @@
 /** How to save from a phone's share menu or from any page on a computer. Each is set up once. */
-import { Download, KeyRound, Smartphone } from "lucide-react";
+import { Download, KeyRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, ButtonLink, CopyButton, Dialog, Seg } from "../../kit";
+import { Breaks, Button, ButtonLink, CopyButton, Dialog, Seg } from "../../kit";
 import { changeBook } from "../../lib/hub";
-import { useInstall } from "../../lib/install";
+import { inApp } from "../../lib/install";
 import { useMe, useSpace } from "../../lib/me";
+import { AppButton } from "../app/open";
+import { deviceNow, type Device } from "../app/way";
 import css from "./from.module.css";
 
-type On = "iphone" | "android" | "computer";
-const here = (): On => { const a = navigator.userAgent; return /iPhone|iPad|iPod/.test(a) || (/Macintosh/.test(a) && navigator.maxTouchPoints > 1) ? "iphone" : /Android/.test(a) ? "android" : "computer"; };
 export function FromAnywhere({ onClose }: { onClose: () => void }) {
-  const [on, setOn] = useState<On>(here);
+  const [on, setOn] = useState<Device["on"]>(() => deviceNow().on);
   return (
     <Dialog title="Save from any page" onClose={onClose} foot={<Button go onClick={onClose}>Done</Button>}>
       <Seg label="Your device" value={on} onValue={setOn} options={[{ value: "android", label: "Android" }, { value: "computer", label: "Computer" }, { value: "iphone", label: "iPhone" }]} />
@@ -20,7 +20,7 @@ export function FromAnywhere({ onClose }: { onClose: () => void }) {
 }
 const Steps = ({ children }: { children: ReactNode }) => <ol className={css.steps}>{children}</ol>;
 /** One line to copy: an address or a key. */
-const Line = ({ text, says, secret }: { text: string; says?: string; /** Long and not for reading: on one line, cut off. */ secret?: boolean }) => <span className={css.line}><code className={secret ? "cut" : undefined}>{text}</code><CopyButton text={text} says={says} small /></span>;
+const Line = ({ text, says, secret }: { text: string; says?: string; /** Long and not for reading: on one line, cut off. */ secret?: boolean }) => <span className={css.line}><code className={secret ? "cut" : undefined}>{secret ? text : <Breaks text={text} />}</code><CopyButton text={text} says={says} small /></span>;
 
 function IPhone() {
   return (
@@ -39,14 +39,11 @@ function IPhone() {
   );
 }
 function Android() {
-  const app = matchMedia("(display-mode: standalone)").matches, install = useInstall();
+  const has = deviceNow().on === "android" && inApp();
   return (
     <>
-      <p>{app ? "You have the app already." : "Put this site on your phone once."} Then it's <b>Share</b>, <b>Content hub</b> in TikTok, YouTube or any app.</p>
-      {app ? null : install && here() === "android" ? <Button icon={Smartphone} onClick={() => void install()}>Put it on this phone</Button> : <Steps>
-        <li>Open this site in <b>Chrome</b> on your phone.<Line text={location.origin} /></li>
-        <li>Tap <b>⋮</b>, then <b>Add to Home screen</b>, then <b>Install</b>.</li>
-      </Steps>}
+      <p>{has ? "You have the app already." : "Get the app on your phone once."} Then it's <b>Share</b>, <b>Content hub</b> in TikTok, YouTube or any app.</p>
+      {!has && <div><AppButton /></div>}
     </>
   );
 }
