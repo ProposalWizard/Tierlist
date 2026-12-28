@@ -1,0 +1,15 @@
+{
+ "frozen": "2026-12-28 14:31 UTC",
+ "why": "Rules first, then nobody touches them. Both AIs get THE-PROMPT-2.txt word for word.",
+ "sha256": {
+  "../THE-PROMPT-2.txt": "e915ecd7d3f64829cfc41b0bf04056aae9e4d0122288a58b2bd71cbf817df626",
+  "RULES.md": "1fb2dc9aafb5c4b2ef493669a2e1a24f205250be5543db5906a44089ba8d8369",
+  "pitch.py": "b81d2294795b5e8c72804e0930fd9ab956940c964c4da4f15032f88ebd22338b",
+  "brain.py": "0d6b88d348140912569cc1860c89a99d44046633a5f3ce388f9ac966e7a6185f",
+  "train.py": "16044efe3ed7c1edf40c50f204d466d8d4f64b11848c2df37da458d42f5675b9",
+  "train_plan.py": "c72474a39f58c86efb3c133b6328bf67214c3090a953200ba70baa327dc7b4ba",
+  "play.py": "7ce0a9616b5270144df7cb047dcf35765ed1ecfb050f29333d2555b3ab917fcf",
+  "check_learner.py": "6eb2fb7e90b70f3d5177ccde319aeabf0bb2d7b116e415b2939dd93c1fea2f0e",
+  "learners/example.py": "8e83d3eb17730baa9cf550d08be7181e684bfb90643e995cc359e66ff42e20eb"
+ }
+}
