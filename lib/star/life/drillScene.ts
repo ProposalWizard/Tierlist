@@ -9,8 +9,8 @@
  * Each ball is one of the match's own balls (v4):
  *  - on the volley / a header: the match's own volley and header chances, off
  *    Den's short throw, hit on the pitch the match's way (airControl.ts);
- *  - the cut-back: a ball at your feet that the strike screen rolls (its own
- *    "bobble"), picked by the chance's seed (seedFor);
+ *  - the cut-back: a ball at your feet, still on the strike screen like every
+ *    other ball at your feet (M42);
  *  - the dummy: one of the match's own defenders, standing still (a "hold"
  *    man, the free-kick wall's role): the engine's own block rule, so a low
  *    drive really hits him and a chip really clears him.
@@ -63,15 +63,6 @@ export function feederSpot(f: Feed): { x: number; y: number } | null {
 /** The match's own kind of chance for this ball. */
 function engineKind(f: Feed): ScenarioKind {
   return f.engine === "volley" ? "volley" : f.engine === "header" ? "header" : "long_range";
-}
-
-/** The match's strike screen rolls a ball at your feet for about a third of seeds (CanvasMatch
- *  contactMotion: "bobble"). The cut-back takes the first seed from `base` that rolls; every
- *  other ball keeps `base`. Pure: the same night, the same seeds. */
-export function seedFor(f: Feed, base: number): number {
-  if (!f.rolling) return base;
-  for (let s = base; s < base + 200; s++) if (((Math.imul(s, 2654435761) >>> 0) % 100) < 35) return s;
-  return base;
 }
 
 /** One ball's scenario: the match's own chance of that kind with the ball moved to Den's spot,

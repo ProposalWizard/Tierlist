@@ -7,9 +7,9 @@
  *
  * Behind a test switch, off by default (Developer tools, and
  * ?airborne=new on /star-bigger-dev). Off: the strike screen is exactly as
- * before (a third of close chances bobble on the grass, for no reason).
+ * before. A ball at your feet sits still on or off (M42, Harry, Dec 2026: the
+ * random bobble on a third of close chances is gone for everyone).
  * On:
- *  - the pointless bobble is gone: a ball at your feet sits still;
  *  - about 1 close chance in 10 arrives in the air (a header), about 1 in 8
  *    bouncing (a volley) — rare, as asked;
  *  - the strike screen shows the ball off the ground with its shadow on the
@@ -57,6 +57,17 @@ export function airborneMotion(kind: string, seed: number): BallMotion {
   if (HEADER_KINDS.has(kind) && h < HEADER_SHARE) return "float";
   if (VOLLEY_KINDS.has(kind) && h >= HEADER_SHARE && h < HEADER_SHARE + VOLLEY_SHARE) return "bounce";
   return "still";
+}
+
+/**
+ * How the ball moves on the strike screen for this chance: a header floats
+ * across, a volley bounces across, and a ball at your feet or a dead ball
+ * always sits still. The test switch above can also bring a close chance in
+ * the air.
+ */
+export function strikeMotion(kind: string, seed: number): BallMotion {
+  if (airborneOn()) return airborneMotion(kind, seed);
+  return kind === "header" ? "float" : kind === "volley" ? "bounce" : "still";
 }
 
 /** How the ball was in the air when you hit it. `lift` is 0 (on the grass)

@@ -12,8 +12,8 @@
  *
  * Under that: a "Harry changes" dropdown, closed by default (Harry, 14 Oct
  * 2026: "put all my toggles in a Harry changes dropdown … Leave texture packs
- * out"). It holds "Chances: Old | New" (lib/star/newChances.ts) and "After you
- * pass: Auto run | Joystick" (lib/star/afterPass.ts). Each appears only here.
+ * out"). Team only (card E4): it holds "Chances: Old | New" (lib/star/newChances.ts).
+ * "After you pass" moved to Settings → Match, for everyone (DeviceSettings.tsx).
  * "Full highlights rebuild" left it on 20 Oct 2026 for a row of its own with a
  * "?" (FhrSwitchRow.tsx), in Settings, the match's ⚙ and before kick-off.
  */
@@ -22,7 +22,7 @@ import { useQuality3dSetting, setQuality3dSetting, autoQuality3d, type Quality3d
 import { createPortal } from "react-dom";
 import { useTexturePack, setTexturePack, TEXTURE_PACKS, TEXTURE_PACK_NAMES, TEXTURE_PACK_LINES, TEXTURE_PACK_PREVIEW, type TexturePack } from "@/lib/star/style3d/texturePack";
 import { useChancesMode, setChancesMode } from "@/lib/star/newChances";
-import { useAfterPassMode, setAfterPassMode } from "@/lib/star/afterPass";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 import { useFhrMode } from "@/lib/star/fhr/toggle";
 import { SegTabs } from "./screenKit";
 import { SetNote } from "./settingsKit";
@@ -31,6 +31,7 @@ const NAME = { low: "Low", medium: "Medium", high: "High" } as const;
 
 export default function Quality3dRow({ when = "Applies next time one opens." }: { when?: string } = {}) {
   const q = useQuality3dSetting();
+  const isAdmin = useIsAdmin();
   // read after mount: what Auto picks on this phone (not known on the server)
   const [auto, setAuto] = useState<Quality3d | null>(null);
   useEffect(() => { setAuto(autoQuality3d()); }, [q]);
@@ -44,7 +45,7 @@ export default function Quality3dRow({ when = "Applies next time one opens." }: 
         Every 3D scene. Lower = smoother on older phones. Auto{auto ? ` picks ${NAME[auto]} here` : " picks for this phone"}. {when}
       </SetNote>
       <TexturePackRow />
-      <HarryChanges />
+      {isAdmin && <HarryChanges />}
     </>
   );
 }
@@ -160,7 +161,6 @@ function HarryChanges() {
       {open && (
         <div className="border-t border-white/10 px-3 pb-3 pt-0">
           <ChancesRow />
-          <AfterPassRow />
         </div>
       )}
     </div>
@@ -179,22 +179,6 @@ function ChancesRow() {
       </div>
       <SetNote dim className="mt-1 text-[10px]">
         {fhr ? "New while Full highlights rebuild is On." : "New: chances follow the match (right wing, right kind, build-up on some)."}
-      </SetNote>
-    </>
-  );
-}
-
-/** "After you pass: Auto run | Joystick" (Harry, 14 Oct 2026), in "Harry changes" under Chances. */
-function AfterPassRow() {
-  const m = useAfterPassMode();
-  return (
-    <>
-      <div className="mt-3 flex items-center justify-between gap-2" data-after-pass-row>
-        <span className="text-[14px] font-bold text-white">After you pass</span>
-        <SegTabs className="w-[170px] shrink-0" value={m} onChange={setAfterPassMode} tabs={[["auto", "Auto run"], ["stick", "Joystick"]] as const} />
-      </div>
-      <SetNote dim className="mt-1 text-[10px]">
-        After any pass in open play you run on. Auto run: you find space on your own (W A S D + Shift on a computer). Joystick: a thumb stick steers you instead.
       </SetNote>
     </>
   );

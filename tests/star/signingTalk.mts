@@ -221,6 +221,7 @@ function trialAt(quality: number, seed = 4242) {
       clubStrength: 55, playerFirstName: "Sam", rng: mulberry32(3),
     });
     for (const line of talk.lines) {
+      check(!line.includes("—"), `no long dashes in what he says: "${line}"`);
       check(!/\bThe (through the gate|take him on|find the pass|free kicks|penalty shootout)\b/i.test(line),
         `scout line uses a drill title as a noun: "${line}"`);
     }
