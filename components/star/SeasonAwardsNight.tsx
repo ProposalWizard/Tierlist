@@ -38,6 +38,7 @@ import Headshot3D, { HeadshotCareer, useHeadshotId } from "./Headshot3D";
 import { signing3dBlocker } from "./SigningScene3D";
 import { useYouLook } from "./Farewell";
 import { headshotLookFor } from "@/lib/star/headshot3d/look";
+import { realLooksReady } from "@/lib/star/realLooks";
 import { toonYou } from "@/lib/star/style3d/toon/bodies";
 import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -177,6 +178,7 @@ function PreloadFaces({ plan }: { plan: AwardsPlan }) {
     const seen = new Set<string>();
     const men = plan.awards.flatMap((a) => a.nominees).filter((n) => { const k = personId(n); if (seen.has(k)) return false; seen.add(k); return true; });
     void import("@/lib/star/headshot3d/maker").then(async ({ makeHeadshot }) => {
+      await realLooksReady();
       // In the order the cards come up: the first award's three first.
       for (const n of men) {
         if (dead) return;
