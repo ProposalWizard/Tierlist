@@ -1,13 +1,14 @@
 /**
  * THE KICK SCREEN'S CAMERA (Harry, 28 Dec 2026: just the ball, the goal behind it), in numbers: from every spot, aim and
  * screen, seen through a real three.js camera,
- *   the whole ball is in the picture, near its middle, 45% of a phone's width across, with grass all round it;
+ *   the whole ball is in the picture, near its middle, 36% of a phone's width across, with grass all round it;
  *   the whole goal is in the picture, above the ball, when you aim at it;
  *   a pass looks where the ball is going;
+ *   your head turned as far as it goes (kickView.ts lookRound), either way: most of the ball is still there, where it lies;
  *   the lens stays off the grass and inside the ground, and the mirror spot gives the mirror picture.
  */
 import * as THREE from "three";
-import { kickCam, KICK_CAM } from "../../lib/star/style3d/kickView";
+import { kickCam, lookRound, lookMax, KICK_CAM } from "../../lib/star/style3d/kickView";
 import { STADIUM_GROUND as G } from "../../lib/star/style3d/gameCam";
 let n = 0, fails = 0;
 const ok = (c: boolean, what: () => string) => { n++; if (!c && fails++ < 12) console.error("  ✗ " + what()); };
@@ -27,7 +28,7 @@ for (const [name, asp] of screens) for (const b of balls) for (const to of [30.8
   const w = (edge(right, 1).x - edge(right, -1).x) / 2, top = (1 - edge(up, 1).y) / 2, low = (1 - edge(up, -1).y) / 2;
   ok(Math.abs(mid.x) < 0.02, () => `${at()}: the ball is ${(mid.x * 100).toFixed(0)}% off the middle`);
   ok(top > 0.35 && low < 0.8, () => `${at()}: the ball reaches from ${(top * 100).toFixed(0)}% to ${(low * 100).toFixed(0)}% down`);
-  if (asp < 1) { least = Math.min(least, w); most = Math.max(most, w); ok(w > 0.4 && w < 0.5, () => `${at()}: the ball is ${(w * 100).toFixed(0)}% of the width`); }
+  if (asp < 1) { least = Math.min(least, w); most = Math.max(most, w); ok(w > 0.32 && w < 0.4, () => `${at()}: the ball is ${(w * 100).toFixed(0)}% of the width`); }
   ok(p.pos[1] > 0.24, () => `${at()}: lens ${p.pos[1].toFixed(2)} m up`);
   ok(p.pos[0] > G.x0 && p.pos[0] < G.x1 && p.pos[2] > G.y0 && p.pos[2] < G.y1, () => `${at()}: the lens is outside the ground`);
   if (to === null || to === "back") {
@@ -39,8 +40,16 @@ for (const [name, asp] of screens) for (const b of balls) for (const to of [30.8
     if (!out) whole++;
     if (b.y >= 11) ok(!out, () => `${at()}: ${out} corners of the goal are out of the picture`);
   }
+  for (const yaw of [-45, -20, 20, 45]) for (const up of [-9, 0, 9]) {
+    const q = lookRound(p, b, yaw, up, asp);
+    cam.position.set(...q.pos); cam.lookAt(...q.look); cam.updateMatrixWorld(); v.set(b.x, R, b.y).project(cam);
+    ok(Math.abs(v.x) < 0.9 && v.z < 1 && Math.abs(v.y) < 0.75, () => `${at()} head ${yaw}/${up}: the ball is at ${v.x.toFixed(2)}, ${v.y.toFixed(2)}`);
+    ok(Math.abs(Math.hypot(q.pos[0] - b.x, q.pos[2] - b.y) - Math.hypot(p.pos[0] - b.x, p.pos[2] - b.y)) < 1e-6 && q.pos[1] === p.pos[1], () => `${at()} head ${yaw}: the lens left the ball`);
+    ok(q.pos[0] > G.x0 && q.pos[0] < G.x1 && q.pos[2] > G.y0 && q.pos[2] < G.y1, () => `${at()} head ${yaw}: outside the ground`);
+  }
   const m = kickCam({ x: 68 - b.x, y: b.y }, { x: -dir.x, y: dir.y }, R, asp);
   ok(Math.abs(m.pos[0] - (68 - p.pos[0])) < 1e-6 && Math.abs(m.fov - p.fov) < 1e-9, () => `${at()}: not the mirror of the other side`);
 }
+ok(lookMax(40) === 15 && lookMax(99) === 45 && lookMax(20) === 15 && Math.abs(lookMax(69.5) - 30) < 1e-9, () => "how far you look does not rise evenly from 15 to 45 with Vision");
 console.log(`${fails ? "FAIL" : "PASS"} kickCam (${n} checks, ${fails} bad; the ball ${(least * 100).toFixed(0)} to ${(most * 100).toFixed(0)}% of a phone's width; the whole goal in ${((whole / shots) * 100).toFixed(0)}% of shots)`);
 if (fails) process.exit(1);

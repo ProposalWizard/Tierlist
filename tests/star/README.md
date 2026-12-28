@@ -1,5 +1,12 @@
 # Star career tests
 
+## Nothing goes live while one is red (28 Dec 2026)
+
+`npm run test:star` runs them all, four at a time. Run it before every go-live. A red one is either a fault in the
+game, so fix the game, or out of date because the game was changed on purpose, so change what it expects in the same
+piece of work and say so. Never skip one, switch one off or make it easier to pass. If red is normal, nobody sees the
+day it means a real fault.
+
     npx tsx tests/star/hiddenMatch.mts
     npx tsx tests/star/support.mts
     npx tsx tests/star/defending.mts

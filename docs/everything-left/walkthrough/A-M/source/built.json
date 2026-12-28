@@ -164,32 +164,35 @@
    "app/star-dev/page.tsx"
   ],
   "commit": "cdbc9cbe",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "K10": {
   "status": "built",
   "what": "Leaving the trial now goes through the same main menu as the rest of the game, not a pop-up of its own.",
   "differs": null,
-  "check": "Any trial drill, tap Main menu.",
+  "check": "Any trial drill: Main menu, Continue. Then the cog, Back. Both return to the same drill.",
   "numbers": null,
   "files": [
    "components/star/stages/TrialTopBar.tsx",
    "components/star/TrialSequence.tsx"
   ],
   "commit": "cdbc9cbe",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "G2": {
   "status": "built",
   "what": "The trial's free kick is always the gentle one: 17 metres out, two men in the wall and a weak keeper.",
-  "differs": null,
+  "differs": "The hint under the pitch ran off the bottom in the build I watched. Fixed since, not watched again.",
   "check": "Trial, drill two.",
   "numbers": "Now always 17 m out with 2 in the wall",
   "files": [
    "lib/star/trialStages.ts"
   ],
-  "commit": "66afa3c3",
-  "seen": true
+  "commit": "66afa3c3, b31745bc2",
+  "seen": true,
+  "picture": true
  },
  "G4": {
   "status": "built",
@@ -201,8 +204,9 @@
    "lib/star/trial.ts",
    "lib/star/trialStages.ts"
   ],
-  "commit": "f36796d1",
-  "seen": true
+  "commit": "f36796d1, ee96b3276",
+  "seen": true,
+  "picture": true
  },
  "G5": {
   "status": "built",
@@ -217,8 +221,9 @@
    "components/star/CanvasMatch.tsx",
    "components/star/EnginePlay.tsx"
   ],
-  "commit": "0453912d2",
-  "seen": true
+  "commit": "0453912d2, 0d20167fb",
+  "seen": true,
+  "picture": true
  },
  "G6": {
   "status": "built",
@@ -232,21 +237,23 @@
    "components/star/visionMarks.tsx",
    "components/star/TrainingMinigame.tsx"
   ],
-  "commit": "5f8a0c42e",
-  "seen": true
+  "commit": "5f8a0c42e, e66b21cfa",
+  "seen": true,
+  "picture": true
  },
  "G7": {
   "status": "built",
   "what": "The scout's card after the trial mentions your last penalty, whether you scored or missed it.",
-  "differs": null,
+  "differs": "Watched with a missed penalty only. The line for a scored one is checked by reading.",
   "check": "Finish the trial by taking the last penalty, read the line under the title.",
   "numbers": null,
   "files": [
    "lib/star/signingTalk.ts",
    "components/star/TrialSequence.tsx"
   ],
-  "commit": "b0b36265",
-  "seen": false
+  "commit": "b0b36265, c0c82e27f",
+  "seen": true,
+  "picture": true
  },
  "G8": {
   "status": "built",
@@ -259,56 +266,61 @@
    "components/star/stages/TrialShootout.tsx"
   ],
   "commit": "9cf0e2a3",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "G9": {
   "status": "built",
   "what": "New trials only get the two events that set the scene. The ones that made a drill harder no longer turn up.",
-  "differs": null,
+  "differs": "One of the two events watched. The picture shows its old heading; it is shorter now, not watched again.",
   "check": "Start a few new trials.",
-  "numbers": null,
+  "numbers": "20,000 pretend trials: 58% no event, 21% legend watching, 21% packed touchline, no others.",
   "files": [
    "lib/star/trial.ts"
   ],
-  "commit": "3ffc66d6",
-  "seen": false
+  "commit": "3ffc66d6, 422443854",
+  "seen": true,
+  "picture": true
  },
  "G10": {
   "status": "built",
   "what": "No trial event makes a drill harder any more.",
-  "differs": null,
+  "differs": "Checked by numbers: 20,000 pretend trials gave only the two harmless events. One of them was watched.",
   "check": "Start a few new trials.",
   "numbers": null,
   "files": [
    "lib/star/trial.ts"
   ],
   "commit": "3ffc66d6",
-  "seen": false
+  "seen": false,
+  "picture": true
  },
  "G11": {
   "status": "built",
   "what": "Closing and re-opening the game during the trial no longer makes it secretly harder.",
-  "differs": null,
+  "differs": "Watched on the free kick only, from a save marked as re-opened five times: still 17 metres, two men.",
   "check": "Close the game mid-trial, open it again: same difficulty.",
-  "numbers": null,
+  "numbers": "500 of 500 pretend trials had the same drills after five re-openings.",
   "files": [
    "lib/star/trial.ts",
    "lib/star/trialDev.ts"
   ],
   "commit": "d1ed42f3",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "G12": {
   "status": "built",
   "what": "The scout talks about your last penalty in proper English, and finds no fault with a perfect trial.",
-  "differs": null,
+  "differs": "Scored, missed and perfect versions watched from prepared saves, not from trials played to the end.",
   "check": "After the trial, tap through what the scout says.",
   "numbers": null,
   "files": [
    "lib/star/signingTalk.ts"
   ],
   "commit": "5dbd5e3e",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "G14": {
   "status": "built",
@@ -323,7 +335,8 @@
    "public/star/scout/scout.webp"
   ],
   "commit": "19b01648a",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "star-career-v2::anon": "{\"version\":2,\"player\":{\"firstName\":\"Lunch\",\"lastName\":\"Test\",\"age\":20,\"skinTone\":\"light\",\"club\":\"Arsenal\",\"clubBadge\":null,\"position\":\"ST\",\"nationality\":\"England\",\"startYear\":2027},\"skills\":{\"pace\":40,\"power\":40,\"technique\":40,\"vision\":40,\"freeKick\":40,\"aerial\":40},\"lastTrainedWeek\":{\"pace\":1,\"power\":1,\"technique\":1,\"vision\":1,\"freeKick\":1,\"aerial\":1},\"relationships\":{\"boss\":50,\"team\":50,\"fans\":50,\"girlfriend\":null,\"sponsors\":0},\"reputation\":0,\"contract\":{\"club\":\"Arsenal\",\"wage\":6336,\"goalBonus\":634,\"assistBonus\":444,\"seasonsRemaining\":3},\"season\":1,\"division\":\"premier\",\"week\":1,\"matchFitness\":80,\"energy\":60,\"injury\":null,\"happiness\":45,\"money\":0,\"starRating\":2.0075,\"fame\":1,\"seasonStats\":{\"appearances\":0,\"goals\":0,\"hatTricks\":0,\"passes\":0,\"assists\":0,\"starMan\":0,\"totalRating\":0,\"ratingCount\":0},\"careerStats\":{\"appearances\":0,\"goals\":0,\"hatTricks\":0,\"passes\":0,\"assists\":0,\"starMan\":0,\"totalRating\":0,\"ratingCount\":0},\"fixtures\":[{\"week\":1,\"opponent\":\"Coventry City\",\"home\":true,\"played\":false},{\"week\":2,\"opponent\":\"Manchester United\",\"home\":false,\"played\":false},{\"week\":3,\"opponent\":\"Sunderland\",\"home\":false,\"played\":false},{\"week\":4,\"opponent\":\"Fulham FC\",\"home\":true,\"played\":false},{\"week\":5,\"opponent\":\"Chelsea\",\"home\":false,\"played\":false},{\"week\":6,\"opponent\":\"Aston Villa\",\"home\":true,\"played\":false},{\"week\":7,\"opponent\":\"Tottenham Hotspur\",\"home\":false,\"played\":false,\"derby\":true},{\"week\":8,\"opponent\":\"Manchester City\",\"home\":true,\"played\":false},{\"week\":9,\"opponent\":\"Ipswich Town\",\"home\":false,\"played\":false},{\"week\":10,\"opponent\":\"Nottingham Forest\",\"home\":true,\"played\":false},{\"week\":11,\"opponent\":\"Newcastle United\",\"home\":false,\"played\":false},{\"week\":12,\"opponent\":\"Everton\",\"home\":true,\"played\":false},{\"week\":13,\"opponent\":\"Brighton & Hove Albion\",\"home\":false,\"played\":false},{\"week\":14,\"opponent\":\"Hull City\",\"home\":true,\"played\":false},{\"week\":15,\"opponent\":\"Brentford\",\"home\":false,\"played\":false},{\"week\":16,\"opponent\":\"Crystal Palace\",\"home\":true,\"played\":false},{\"week\":17,\"opponent\":\"Leeds United\",\"home\":false,\"played\":false},{\"week\":18,\"opponent\":\"Liverpool\",\"home\":true,\"played\":false},{\"week\":19,\"opponent\":\"AFC Bournemouth\",\"home\":false,\"played\":false},{\"week\":20,\"opponent\":\"Coventry City\",\"home\":false,\"played\":false},{\"week\":21,\"opponent\":\"Manchester United\",\"home\":true,\"played\":false},{\"week\":22,\"opponent\":\"Sunderland\",\"home\":true,\"played\":false},{\"week\":23,\"opponent\":\"Fulham FC\",\"home\":false,\"played\":false},{\"week\":24,\"opponent\":\"Chelsea\",\"home\":true,\"played\":false},{\"week\":25,\"opponent\":\"Aston Villa\",\"home\":false,\"played\":false},{\"week\":26,\"opponent\":\"Tottenham Hotspur\",\"home\":true,\"played\":false,\"derby\":true},{\"week\":27,\"opponent\":\"Manchester City\",\"home\":false,\"played\":false},{\"week\":28,\"opponent\":\"Ipswich Town\",\"home\":true,\"played\":false},{\"week\":29,\"opponent\":\"Nottingham Forest\",\"home\":false,\"played\":false},{\"week\":30,\"opponent\":\"Newcastle United\",\"home\":true,\"played\":false},{\"week\":31,\"opponent\":\"Everton\",\"home\":false,\"played\":false},{\"week\":32,\"opponent\":\"Brighton & Hove Albion\",\"home\":true,\"played\":false},{\"week\":33,\"opponent\":\"Hull City\",\"home\":false,\"played\":false},{\"week\":34,\"opponent\":\"Brentford\",\"home\":true,\"played\":false},{\"week\":35,\"opponent\":\"Crystal Palace\",\"home\":false,\"played\":false},{\"week\":36,\"opponent\":\"Leeds United\",\"home\":true,\"played\":false},{\"week\":37,\"opponent\":\"Liverpool\",\"home\":false,\"played\":false},{\"week\":38,\"opponent\":\"AFC Bournemouth\",\"home\":true,\"played\":false},{\"week\":0,\"opponent\":\"Manchester City\",\"home\":true,\"played\":false,\"competition\":\"Community Shield\",\"kind\":\"cup\",\"round\":\"Final\",\"opponentStrength\":72},{\"week\":3,\"opponent\":\"Bolton Wanderers\",\"home\":false,\"played\":false,\"competition\":\"League Cup\",\"kind\":\"cup\",\"round\":\"Round of 32\",\"opponentStrength\":70},{\"week\":5,\"opponent\":\"AEK Athens\",\"home\":false,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD1\",\"opponentStrength\":62},{\"week\":7,\"opponent\":\"Napoli\",\"home\":false,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD2\",\"opponentStrength\":82},{\"week\":9,\"opponent\":\"VfB Stuttgart\",\"home\":false,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD3\",\"opponentStrength\":75},{\"week\":11,\"opponent\":\"Sporting CP\",\"home\":true,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD4\",\"opponentStrength\":77},{\"week\":13,\"opponent\":\"Olympique Lyonnais\",\"home\":true,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD5\",\"opponentStrength\":75},{\"week\":15,\"opponent\":\"Inter\",\"home\":true,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD6\",\"opponentStrength\":86},{\"week\":22,\"opponent\":\"Dinamo Zagreb\",\"home\":true,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD7\",\"opponentStrength\":70},{\"week\":23,\"opponent\":\"Villarreal CF\",\"home\":false,\"played\":false,\"competition\":\"Champions League\",\"kind\":\"europe\",\"round\":\"League Phase · MD8\",\"opponentStrength\":76}],\"league\":[{\"name\":\"Arsenal\",\"strength\":66,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"AFC Bournemouth\",\"strength\":88,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Liverpool\",\"strength\":66,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Leeds United\",\"strength\":60,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Crystal Palace\",\"strength\":66,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Brentford\",\"strength\":76,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Hull City\",\"strength\":86,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Brighton & Hove Albion\",\"strength\":68,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Everton\",\"strength\":65,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Newcastle United\",\"strength\":67,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Nottingham Forest\",\"strength\":71,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Ipswich Town\",\"strength\":63,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Manchester City\",\"strength\":72,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Tottenham Hotspur\",\"strength\":82,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Aston Villa\",\"strength\":87,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Chelsea\",\"strength\":61,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Fulham FC\",\"strength\":55,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Sunderland\",\"strength\":64,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Manchester United\",\"strength\":58,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Coventry City\",\"strength\":75,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0}],\"achievements\":[\"first-contract\"],\"status\":\"1st Team\",\"currentBoot\":{\"id\":\"starter\",\"name\":\"NS-Pure\",\"pace\":5,\"power\":5,\"technique\":5,\"matches\":0,\"price\":365},\"kibCans\":{\"basic\":0,\"premium\":0,\"elite\":0},\"ownedItems\":[],\"girlfriend\":null,\"sponsors\":[{\"category\":\"Boots\",\"active\":false},{\"category\":\"Sports Drink\",\"active\":false},{\"category\":\"Sports Clothing\",\"active\":false},{\"category\":\"Casual Clothing\",\"active\":false},{\"category\":\"Food\",\"active\":false},{\"category\":\"Cosmetics\",\"active\":false},{\"category\":\"Watch\",\"active\":false},{\"category\":\"Electronics\",\"active\":false},{\"category\":\"Jewelry\",\"active\":false},{\"category\":\"Car\",\"active\":false}],\"trophies\":[],\"form\":[],\"kitPrimary\":\"#EF0107\",\"kitSecondary\":\"#FFFFFF\",\"homeCity\":\"London\",\"seenDilemmas\":[],\"ballonDorWins\":0,\"horse\":null,\"squad\":[{\"id\":\"sp_0\",\"name\":\"Luca Cancelo\",\"shortName\":\"Cancelo\",\"position\":\"GK\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_47 PM.png\"},{\"id\":\"sp_1\",\"name\":\"Carlos Toure\",\"shortName\":\"Toure\",\"position\":\"CB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_2\",\"name\":\"Ryan Taylor\",\"shortName\":\"Taylor\",\"position\":\"CB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_33 PM.png\"},{\"id\":\"sp_3\",\"name\":\"Fabio Jones\",\"shortName\":\"Jones\",\"position\":\"RB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_25 PM.png\"},{\"id\":\"sp_4\",\"name\":\"Fabio Barrett\",\"shortName\":\"Barrett\",\"position\":\"LB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_25 PM.png\"},{\"id\":\"sp_5\",\"name\":\"Ryan Anderson\",\"shortName\":\"Anderson\",\"position\":\"CDM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_12 PM.png\"},{\"id\":\"sp_6\",\"name\":\"Bernardo Nkrumah\",\"shortName\":\"Nkrumah\",\"position\":\"CM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_37 PM.png\"},{\"id\":\"sp_7\",\"name\":\"Harry Kovacic\",\"shortName\":\"Kovacic\",\"position\":\"CM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_8\",\"name\":\"Bruno Nkrumah\",\"shortName\":\"Nkrumah\",\"position\":\"RW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_9\",\"name\":\"Pablo Diop\",\"shortName\":\"Diop\",\"position\":\"LW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_33 PM.png\"},{\"id\":\"sp_10\",\"name\":\"Roberto Jones\",\"shortName\":\"Jones\",\"position\":\"CAM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_12 PM.png\"},{\"id\":\"sp_11\",\"name\":\"Ruben Santos\",\"shortName\":\"Santos\",\"position\":\"ST\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_25 PM.png\"},{\"id\":\"sp_12\",\"name\":\"Diogo Williams\",\"shortName\":\"Williams\",\"position\":\"GK\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_13\",\"name\":\"Charlie Salah\",\"shortName\":\"Salah\",\"position\":\"CB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_37 PM.png\"},{\"id\":\"sp_14\",\"name\":\"Victor Ferreira\",\"shortName\":\"Ferreira\",\"position\":\"CDM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_47 PM.png\"},{\"id\":\"sp_15\",\"name\":\"Riyad Garcia\",\"shortName\":\"Garcia\",\"position\":\"CM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_16\",\"name\":\"Gabriel Wright\",\"shortName\":\"Wright\",\"position\":\"RW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_33 PM.png\"},{\"id\":\"sp_17\",\"name\":\"Mamadou Coulibaly\",\"shortName\":\"Coulibaly\",\"position\":\"LW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_18\",\"name\":\"Ivan Wilson\",\"shortName\":\"Wilson\",\"position\":\"CAM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_37 PM.png\"},{\"id\":\"sp_19\",\"name\":\"Alexis Toure\",\"shortName\":\"Toure\",\"position\":\"ST\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_12 PM.png\"}],\"contractStarMilestones\":[],\"contractFormOfferSeason\":-1,\"europeanQualification\":\"Champions League\",\"weekActions\":3,\"awards\":[],\"captain\":false,\"clubAppearances\":0,\"cups\":[],\"caps\":0,\"internationalGoals\":0,\"knockoutMessage\":null,\"lastTransferWindowKey\":\"1-summer\",\"deadlineDayShownFor\":\"1-summer\",\"starLedger\":{\"tiers\":{},\"uclApps\":0,\"promotions\":0,\"ballonRanks\":[],\"firstRep\":94,\"maxRep\":94},\"stars\":1,\"starBest\":{\"match\":0,\"trophies\":0,\"awards\":0,\"milestones\":0,\"status\":0,\"stars\":1,\"legend\":[],\"scale\":100,\"win\":{\"apps\":0,\"base\":1,\"ach\":0}},\"squadNumber\":20,\"manager\":{\"name\":\"Gianluca Marchetti\",\"style\":\"demanding\",\"since\":1,\"arrival\":\"Expects a lot, every week. Form is the only currency with him.\",\"reputation\":57},\"availableManagers\":[\"Sir Alex Ferguson\",\"Arsène Wenger\",\"Jürgen Klopp\",\"Pep Guardiola\",\"Antonio Conte\",\"Arne Slot\",\"Eddie Howe\",\"Didier Deschamps\",\"Julian Nagelsmann\",\"Gareth Southgate\",\"Zinedine Zidane\",\"Xavi Hernández\",\"Ernesto Valverde\",\"Joachim Löw\",\"Maurizio Sarri\",\"Thomas Tuchel\",\"Sean Dyche\",\"Igor Tudor\",\"Marcelino\",\"Erik Ten Hag\",\"Rafael Benítez\",\"Gennaro Gattuso\",\"Vincenzo Italiano\",\"Kasper Hjulmand\",\"Ole Gunnar Solskjær\",\"Marcelo Bielsa\",\"Thiago Motta\",\"Louis van Gaal\",\"Kieran McKenna\",\"Ronald Koeman\",\"Claudio Ranieri\",\"Liam Rosenior\",\"Roberto Martínez\",\"Ralph Rangnick\",\"Stefano Pioli\",\"Mick McCarthy\",\"Steve Bruce\",\"Imanol Alguacil\",\"Sam Allardyce\",\"Laurent Blanc\",\"Bruno Lage\",\"Steven Gerrard\",\"Patrick Vieira\",\"Robin van Persie\",\"Scott Parker\",\"Adi Hütter\",\"Ralph Hasenhüttl\"],\"cupState\":[{\"competition\":\"League Cup\",\"rounds\":[{\"name\":\"Round of 32\",\"ties\":[{\"home\":\"Swansea City\",\"away\":\"Newcastle United\"},{\"home\":\"Manchester City\",\"away\":\"Fulham FC\"},{\"home\":\"Charlton Athletic\",\"away\":\"West Ham United\"},{\"home\":\"Crystal Palace\",\"away\":\"Sheffield United\"},{\"home\":\"Hull City\",\"away\":\"Southampton\"},{\"home\":\"Coventry City\",\"away\":\"Stoke City\"},{\"home\":\"Lincoln City\",\"away\":\"Chelsea\"},{\"home\":\"Nottingham Forest\",\"away\":\"Cardiff City\"},{\"home\":\"Brentford\",\"away\":\"Leeds United\"},{\"home\":\"Millwall FC\",\"away\":\"Aston Villa\"},{\"home\":\"Bolton Wanderers\",\"away\":\"Arsenal\"},{\"home\":\"Blackburn Rovers\",\"away\":\"Ipswich Town\"},{\"home\":\"AFC Bournemouth\",\"away\":\"Tottenham Hotspur\"},{\"home\":\"Everton\",\"away\":\"Sunderland\"},{\"home\":\"Manchester United\",\"away\":\"Brighton & Hove Albion\"},{\"home\":\"Liverpool\",\"away\":\"Wigan Athletic\"}]}]},{\"competition\":\"FA Cup\",\"names\":[\"Third Qualifying Round\",\"Fourth Qualifying Round\",\"First Round\",\"Second Round\",\"Third Round\",\"Fourth Round\",\"Fifth Round\",\"Quarter-Final\",\"Semi-Final\",\"Final\"],\"rounds\":[{\"name\":\"Third Qualifying Round\",\"ties\":[{\"home\":\"Guiseley\",\"away\":\"Marine\"},{\"home\":\"Buxton\",\"away\":\"Spalding United\"},{\"home\":\"Bury Town\",\"away\":\"Radcliffe\"},{\"home\":\"Real Bedford\",\"away\":\"Hednesford Town\"},{\"home\":\"Harborough Town\",\"away\":\"Merthyr Town\"},{\"home\":\"Worksop Town\",\"away\":\"King's Lynn Town\"},{\"home\":\"Spennymoor Town\",\"away\":\"Cleethorpes Town\"},{\"home\":\"Hebburn Town\",\"away\":\"Scarborough Athletic\"},{\"home\":\"Welling United\",\"away\":\"Farnham Town\"},{\"home\":\"Weston-super-Mare\",\"away\":\"Tonbridge Angels\"},{\"home\":\"Salisbury\",\"away\":\"Horsham\"},{\"home\":\"Hampton & Richmond Borough\",\"away\":\"Farnborough\"},{\"home\":\"Chesham United\",\"away\":\"Billericay Town\"},{\"home\":\"Lewes\",\"away\":\"Enfield Town\"},{\"home\":\"Folkestone Invicta\",\"away\":\"Walton & Hersham\"},{\"home\":\"Hemel Hempstead Town\",\"away\":\"Uxbridge\"}],\"byes\":[\"Morecambe\",\"Macclesfield\",\"Chester\",\"Darlington\",\"Hereford\",\"Southport\",\"South Shields\",\"AFC Telford United\",\"Chorley\",\"Oxford City\",\"Bedford Town\",\"Brackley Town\",\"Torquay United\",\"Maidenhead United\",\"Dagenham & Redbridge\",\"Maidstone United\",\"AFC Totton\",\"Chelmsford City\",\"Ebbsfleet United\",\"Dorking Wanderers\",\"Dover Athletic\",\"Slough Town\",\"Truro City\",\"Braintree Town\"]}],\"entries\":{\"Fourth Qualifying Round\":[\"AFC Fylde\",\"Aldershot Town\",\"Altrincham\",\"Barrow\",\"Boreham Wood\",\"Boston United\",\"Carlisle United\",\"Eastleigh\",\"FC Halifax Town\",\"Forest Green Rovers\",\"Gateshead\",\"Harrogate Town\",\"Hartlepool United\",\"Hornchurch\",\"Kidderminster Harriers\",\"Scunthorpe United\",\"Solihull Moors\",\"Southend United\",\"Sutton United\",\"Tamworth\",\"Wealdstone\",\"Woking\",\"Worthing\",\"Yeovil Town\"],\"First Round\":[\"AFC Wimbledon\",\"Barnsley\",\"Blackpool\",\"Bradford City\",\"Bromley\",\"Burton Albion\",\"Cambridge United\",\"Doncaster Rovers\",\"Huddersfield Town\",\"Leicester City\",\"Leyton Orient\",\"Luton Town\",\"Mansfield Town\",\"Milton Keynes Dons\",\"Notts County\",\"Oxford United\",\"Peterborough United\",\"Plymouth Argyle\",\"Reading FC\",\"Sheffield Wednesday\",\"Stevenage\",\"Stockport County\",\"Wigan Athletic\",\"Wycombe Wanderers\",\"Accrington Stanley\",\"Barnet\",\"Bristol Rovers\",\"Cheltenham Town\",\"Chesterfield\",\"Colchester United\",\"Crawley Town\",\"Crewe Alexandra\",\"Exeter City\",\"Fleetwood Town\",\"Gillingham\",\"Grimsby Town\",\"Newport County\",\"Northampton Town\",\"Oldham Athletic\",\"Port Vale\",\"Rochdale\",\"Rotherham United\",\"Salford City\",\"Shrewsbury Town\",\"Swindon Town\",\"Tranmere Rovers\",\"Walsall\",\"York City\"],\"Third Round\":[\"Arsenal\",\"AFC Bournemouth\",\"Liverpool\",\"Leeds United\",\"Crystal Palace\",\"Brentford\",\"Hull City\",\"Brighton & Hove Albion\",\"Everton\",\"Newcastle United\",\"Nottingham Forest\",\"Ipswich Town\",\"Manchester City\",\"Tottenham Hotspur\",\"Aston Villa\",\"Chelsea\",\"Fulham FC\",\"Sunderland\",\"Manchester United\",\"Coventry City\",\"Queens Park Rangers\",\"Millwall FC\",\"Bolton Wanderers\",\"Watford\",\"Middlesbrough\",\"Charlton Athletic\",\"Swansea City\",\"West Bromwich Albion\",\"Blackburn Rovers\",\"Burnley\",\"West Ham United\",\"Wolverhampton Wanderers\",\"Cardiff City\",\"Wrexham\",\"Birmingham City\",\"Sheffield United\",\"Lincoln City\",\"Preston North End\",\"Norwich City\",\"Stoke City\",\"Derby County\",\"Portsmouth\",\"Bristol City\",\"Southampton\"]}},{\"competition\":\"Lower League Trophy\",\"rounds\":[{\"name\":\"Round 1\",\"ties\":[{\"home\":\"Chorley\",\"away\":\"Solihull Moors\"},{\"home\":\"Tonbridge Angels\",\"away\":\"Harborough Town\"},{\"home\":\"Salford City\",\"away\":\"Hampton & Richmond Borough\"},{\"home\":\"Swindon Town\",\"away\":\"Dorking Wanderers\"},{\"home\":\"Weston-super-Mare\",\"away\":\"Hemel Hempstead Town\"},{\"home\":\"Milton Keynes Dons\",\"away\":\"Dagenham & Redbridge\"},{\"home\":\"Grimsby Town\",\"away\":\"Chesham United\"},{\"home\":\"Billericay Town\",\"away\":\"Radcliffe\"},{\"home\":\"Gateshead\",\"away\":\"Kidderminster Harriers\"},{\"home\":\"Chelmsford City\",\"away\":\"Braintree Town\"},{\"home\":\"Peterborough United\",\"away\":\"Burton Albion\"},{\"home\":\"Bristol Rovers\",\"away\":\"Chester\"},{\"home\":\"Oldham Athletic\",\"away\":\"Bradford City\"},{\"home\":\"Stockport County\",\"away\":\"Hornchurch\"},{\"home\":\"Torquay United\",\"away\":\"Oxford City\"},{\"home\":\"Worthing\",\"away\":\"Leyton Orient\"},{\"home\":\"Exeter City\",\"away\":\"Scunthorpe United\"},{\"home\":\"Yeovil Town\",\"away\":\"Scarborough Athletic\"},{\"home\":\"Tranmere Rovers\",\"away\":\"Altrincham\"},{\"home\":\"Spalding United\",\"away\":\"Eastleigh\"},{\"home\":\"Colchester United\",\"away\":\"AFC Telford United\"},{\"home\":\"Aldershot Town\",\"away\":\"Boston United\"},{\"home\":\"Macclesfield\",\"away\":\"King's Lynn Town\"},{\"home\":\"Hednesford Town\",\"away\":\"Northampton Town\"},{\"home\":\"Marine\",\"away\":\"Wycombe Wanderers\"},{\"home\":\"Farnborough\",\"away\":\"Hebburn Town\"},{\"home\":\"Wealdstone\",\"away\":\"Farnham Town\"},{\"home\":\"Oxford United\",\"away\":\"Merthyr Town\"},{\"home\":\"Maidstone United\",\"away\":\"Maidenhead United\"},{\"home\":\"Stevenage\",\"away\":\"South Shields\"},{\"home\":\"Harrogate Town\",\"away\":\"FC Halifax Town\"},{\"home\":\"Horsham\",\"away\":\"Folkestone Invicta\"},{\"home\":\"Shrewsbury Town\",\"away\":\"Darlington\"},{\"home\":\"Spennymoor Town\",\"away\":\"Hereford\"},{\"home\":\"Barnet\",\"away\":\"Walton & Hersham\"},{\"home\":\"Hartlepool United\",\"away\":\"Worksop Town\"},{\"home\":\"Fleetwood Town\",\"away\":\"Cheltenham Town\"},{\"home\":\"Bromley\",\"away\":\"AFC Fylde\"},{\"home\":\"Salisbury\",\"away\":\"Accrington Stanley\"},{\"home\":\"Dover Athletic\",\"away\":\"Newport County\"},{\"home\":\"Cambridge United\",\"away\":\"Plymouth Argyle\"},{\"home\":\"Doncaster Rovers\",\"away\":\"Slough Town\"},{\"home\":\"Gillingham\",\"away\":\"Brackley Town\"},{\"home\":\"Chesterfield\",\"away\":\"Sutton United\"},{\"home\":\"Southend United\",\"away\":\"Truro City\"},{\"home\":\"Southport\",\"away\":\"Carlisle United\"},{\"home\":\"Walsall\",\"away\":\"AFC Wimbledon\"},{\"home\":\"Rochdale\",\"away\":\"Morecambe\"},{\"home\":\"Boreham Wood\",\"away\":\"Rotherham United\"},{\"home\":\"Tamworth\",\"away\":\"Bedford Town\"},{\"home\":\"Forest Green Rovers\",\"away\":\"Ebbsfleet United\"},{\"home\":\"Crewe Alexandra\",\"away\":\"Crawley Town\"},{\"home\":\"Port Vale\",\"away\":\"Woking\"},{\"home\":\"York City\",\"away\":\"Buxton\"},{\"home\":\"Barnsley\",\"away\":\"Barrow\"},{\"home\":\"AFC Totton\",\"away\":\"Mansfield Town\"}],\"byes\":[\"Huddersfield Town\",\"Leicester City\",\"Luton Town\",\"Reading FC\",\"Wigan Athletic\",\"Sheffield Wednesday\",\"Blackpool\",\"Notts County\"]}]}],\"euroState\":{\"competition\":\"Champions League\",\"clubs\":[{\"name\":\"Arsenal\",\"strength\":66,\"pot\":3},{\"name\":\"Real Madrid\",\"strength\":92,\"pot\":1},{\"name\":\"FC Bayern München\",\"strength\":91,\"pot\":1},{\"name\":\"FC Barcelona\",\"strength\":89,\"pot\":1},{\"name\":\"Paris Saint-Germain\",\"strength\":88,\"pot\":1},{\"name\":\"Aston Villa\",\"strength\":87,\"pot\":1},{\"name\":\"Inter\",\"strength\":86,\"pot\":1},{\"name\":\"Atlético Madrid\",\"strength\":85,\"pot\":1},{\"name\":\"Borussia Dortmund\",\"strength\":84,\"pot\":1},{\"name\":\"Napoli\",\"strength\":82,\"pot\":1},{\"name\":\"RB Leipzig\",\"strength\":80,\"pot\":2},{\"name\":\"Roma\",\"strength\":80,\"pot\":2},{\"name\":\"FC Porto\",\"strength\":79,\"pot\":2},{\"name\":\"PSV\",\"strength\":77,\"pot\":2},{\"name\":\"Real Betis Balompié\",\"strength\":77,\"pot\":2},{\"name\":\"Sporting CP\",\"strength\":77,\"pot\":2},{\"name\":\"Villarreal CF\",\"strength\":76,\"pot\":2},{\"name\":\"Fenerbahçe SK\",\"strength\":76,\"pot\":2},{\"name\":\"Eintracht Frankfurt\",\"strength\":76,\"pot\":2},{\"name\":\"Feyenoord\",\"strength\":75,\"pot\":3},{\"name\":\"RC Lens\",\"strength\":75,\"pot\":3},{\"name\":\"Lille OSC\",\"strength\":75,\"pot\":3},{\"name\":\"VfB Stuttgart\",\"strength\":75,\"pot\":3},{\"name\":\"Olympique Lyonnais\",\"strength\":75,\"pot\":3},{\"name\":\"Galatasaray SK\",\"strength\":74,\"pot\":3},{\"name\":\"Club Brugge KV\",\"strength\":72,\"pot\":3},{\"name\":\"Manchester City\",\"strength\":72,\"pot\":3},{\"name\":\"Shakhtar Donetsk\",\"strength\":72,\"pot\":3},{\"name\":\"Celtic\",\"strength\":72,\"pot\":4},{\"name\":\"SK Slavia Praha\",\"strength\":70,\"pot\":4},{\"name\":\"Dinamo Zagreb\",\"strength\":70,\"pot\":4},{\"name\":\"FK Bodø/Glimt\",\"strength\":69,\"pot\":4},{\"name\":\"Liverpool\",\"strength\":66,\"pot\":4},{\"name\":\"Como\",\"strength\":64,\"pot\":4},{\"name\":\"AEK Athens\",\"strength\":62,\"pot\":4},{\"name\":\"Manchester United\",\"strength\":58,\"pot\":4}],\"leaguePhase\":[{\"opponent\":\"AEK Athens\",\"home\":false},{\"opponent\":\"Napoli\",\"home\":false},{\"opponent\":\"VfB Stuttgart\",\"home\":false},{\"opponent\":\"Sporting CP\",\"home\":true},{\"opponent\":\"Olympique Lyonnais\",\"home\":true},{\"opponent\":\"Inter\",\"home\":true},{\"opponent\":\"Dinamo Zagreb\",\"home\":true},{\"opponent\":\"Villarreal CF\",\"home\":false}],\"ties\":[],\"liveTable\":[{\"name\":\"Arsenal\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":true},{\"name\":\"Real Madrid\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"FC Bayern München\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"FC Barcelona\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Paris Saint-Germain\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Aston Villa\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Inter\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Atlético Madrid\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Borussia Dortmund\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Napoli\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"RB Leipzig\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Roma\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"FC Porto\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"PSV\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Real Betis Balompié\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Sporting CP\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Villarreal CF\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Fenerbahçe SK\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Eintracht Frankfurt\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Feyenoord\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"RC Lens\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Lille OSC\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"VfB Stuttgart\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Olympique Lyonnais\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Galatasaray SK\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Club Brugge KV\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Manchester City\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Shakhtar Donetsk\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Celtic\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"SK Slavia Praha\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Dinamo Zagreb\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"FK Bodø/Glimt\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Liverpool\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Como\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"AEK Athens\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false},{\"name\":\"Manchester United\",\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0,\"isYou\":false}],\"results\":[],\"matchdaysPlayed\":0},\"clock\":{\"k\":1000,\"d\":0,\"m\":540}}",
  "star-career-saved-at-v1::anon": "1798136043560",
@@ -569,17 +582,21 @@
   "seen": true,
   "picture": true
  },
- "B4": {
+ "B2": {
   "status": "built",
-  "what": "On a computer the opening now says Click to start and Click to skip. Phones and tablets still say Tap.",
-  "differs": null,
-  "check": "Open the game on a computer, wait for the last frame",
+  "what": "Everyone starts with Icon. Your first trophy unlocks Trophy lift, the Golden Ball unlocks Trophy roar. Home tells you once, and Settings has an Opening picker. On a computer the player's head and cup now show.",
+  "differs": "A set player in red, not your own; the cup covers part of his face. Unlocks belong to the device, not the save.",
+  "check": "Settings, Opening. Or the Loading screens test page, Openings to unlock",
   "numbers": null,
   "files": [
+   "lib/star/loading/openings.ts",
+   "components/star/OpeningPicker.tsx",
+   "components/star/OpeningUnlocked.tsx",
    "components/star/loading/BootScreen.tsx",
-   "components/star/loading/curtain.css"
+   "public/star/loading/intro-trophy-1-wide.webp",
+   "app/star-loading-dev/page.tsx"
   ],
-  "commit": "ee192ce44",
+  "commit": "cebe7e1ed, f99481c4f, 50929eb45",
   "seen": true,
   "picture": true
  },
@@ -597,19 +614,34 @@
   "seen": false,
   "picture": false
  },
- "B6": {
+ "B4": {
   "status": "built",
-  "what": "A music button sits top right on the main menu: Off, one tap turns it on, and it stays on after a refresh. Same switch as Settings. The calm menu track also plays while you create your player.",
-  "differs": "Checked that the right track loads, not by ear. Volume not checked on a real phone.",
-  "check": "Main menu, top right corner",
+  "what": "On a computer the opening now says Click to start and Click to skip. Phones and tablets still say Tap.",
+  "differs": null,
+  "check": "Open the game on a computer, wait for the last frame",
   "numbers": null,
   "files": [
-   "components/star/menu/MusicButton.tsx",
-   "lib/star/gameMusic.ts"
+   "components/star/loading/BootScreen.tsx",
+   "components/star/loading/curtain.css"
   ],
-  "commit": "67da448ab",
+  "commit": "ee192ce44",
   "seen": true,
   "picture": true
+ },
+ "B6": {
+  "status": "partly",
+  "what": "Four main themes to choose from, plus the first one played small then huge, on the card. Nothing in the game plays them yet.",
+  "differs": "Harry picks first, then the winner goes in",
+  "check": "Card B6, five clips; the map of which moments have music is B6-map.md",
+  "numbers": "All five at -16 LUFS, none clip, tune found in 300 of 302 notes; the eleven sit at -18 to -22",
+  "files": [
+   "tools/game-music/themekit.py",
+   "tools/game-music/themes.py",
+   "tools/game-music/themes_check.py",
+   "tools/game-music/themes/"
+  ],
+  "commit": "3aa9d1bc8 (work: 115f96346)",
+  "seen": false
  },
  "B5": {
   "status": "built",
@@ -622,24 +654,6 @@
    "lib/star/loading/careerWait.ts"
   ],
   "commit": "135bf92ae, cbe76e88d",
-  "seen": true,
-  "picture": true
- },
- "B2": {
-  "status": "built",
-  "what": "Everyone starts with Icon. Your first trophy unlocks Trophy lift, the Golden Ball unlocks Trophy roar. Home tells you once, and Settings has an Opening picker. On a computer the player's head and cup now show.",
-  "differs": "A set player in red, not your own; the cup covers part of his face. Unlocks belong to the device, not the save.",
-  "check": "Settings, Opening. Or the Loading screens test page, Openings to unlock",
-  "numbers": null,
-  "files": [
-   "lib/star/loading/openings.ts",
-   "components/star/OpeningPicker.tsx",
-   "components/star/OpeningUnlocked.tsx",
-   "components/star/loading/BootScreen.tsx",
-   "public/star/loading/intro-trophy-1-wide.webp",
-   "app/star-loading-dev/page.tsx"
-  ],
-  "commit": "cebe7e1ed, f99481c4f, 50929eb45",
   "seen": true,
   "picture": true
  },
@@ -811,7 +825,7 @@
    "public/sfx/match-post.mp3"
   ],
   "commit": "a2faa80d6",
-  "seen": false
+  "seen": true
  },
  "M54": {
   "status": "built",
@@ -827,7 +841,7 @@
    "lib/star/types.ts"
   ],
   "commit": "7f79d6e02",
-  "seen": false
+  "seen": true
  },
  "M59": {
   "status": "built",
@@ -841,7 +855,33 @@
    "components/star/Casino.tsx"
   ],
   "commit": "46a6776a6",
+  "seen": true
+ },
+ "M58": {
+  "status": "built",
+  "what": "The old five-a-side test page and the old trial stages nobody could reach are deleted.",
+  "differs": null,
+  "check": "Admin menu, Match tests: no Five-a-side",
+  "numbers": null,
+  "files": [
+   "app/star-fiveaside-dev",
+   "lib/adminRegistry.ts"
+  ],
+  "commit": "4875e23b4",
   "seen": false
+ },
+ "M60": {
+  "status": "built",
+  "what": "The five story games on the pitch keep Stop and the story line above the picture and the score below it, so nothing covers the play.",
+  "differs": "Head tennis stays, because headers are back in the game. Only the duel was looked at while running; the other four use the same frame",
+  "check": "A story with a duel, penalties, head tennis, the charity match or fives",
+  "numbers": null,
+  "files": [
+   "components/star/life/StoryModes.tsx",
+   "components/star/life/StoryModes2.tsx"
+  ],
+  "commit": "cb2b6175b",
+  "seen": true
  },
  "D1": {
   "status": "built",
@@ -1004,6 +1044,123 @@
   "commit": "2f86b194, f692b840",
   "seen": true,
   "picture": true
+ },
+ "M2": {
+  "status": "built",
+  "what": "In a new career the first help line waits until the ball is yours, says less, and an arrow shows which way to pull.",
+  "differs": "Second look: the stamina bar and Power shot button showed through the line; now hidden until it goes",
+  "check": "New career, first chance of the first match",
+  "numbers": null,
+  "files": [
+   "components/star/CanvasMatch.tsx",
+   "lib/star/pullHint.ts"
+  ],
+  "commit": "eadb7a750, fd27a584b",
+  "seen": true
+ },
+ "M3": {
+  "status": "built",
+  "what": "On a computer the match sits on the left and a live map of the whole pitch on the right, with the keys written under it. Phones are unchanged.",
+  "differs": null,
+  "check": "Play a match on a computer, window wider than a phone",
+  "numbers": "Match picture on a phone: 366 of 390 wide, as before",
+  "files": [
+   "components/star/PcMatchLayout.tsx",
+   "lib/star/pcMatch.ts",
+   "components/star/ElevenRadar.tsx"
+  ],
+  "commit": "c486dd261",
+  "seen": false
+ },
+ "M7": {
+  "status": "built",
+  "what": "Each energy button says what it leaves you: for example 72 left at 90', or Empty at 78'.",
+  "differs": "Second look: the icon cut into the words Low, Medium and High; fixed",
+  "check": "Any match, the three energy buttons at the bottom",
+  "numbers": null,
+  "files": [
+   "components/star/MatchCommentary.tsx",
+   "lib/star/energyForecast.ts"
+  ],
+  "commit": "953621582, fd27a584b",
+  "seen": true
+ },
+ "M8": {
+  "status": "built",
+  "what": "Half time shows shots and possession, your own first half in numbers, and one line from the manager.",
+  "differs": null,
+  "check": "Any match, half time",
+  "numbers": null,
+  "files": [
+   "components/star/HalfTimeCard.tsx",
+   "lib/star/halfTime.ts"
+  ],
+  "commit": "6402a7c4c",
+  "seen": true
+ },
+ "M9": {
+  "status": "built",
+  "what": "A yellow line warns you before you come off. Then the fourth official's board shows your number, who comes on, and why.",
+  "differs": null,
+  "check": "Start a match tired and play on High",
+  "numbers": "Test match from 45 energy on High: warned at 77', off at 84'",
+  "files": [
+   "components/star/SubBoard.tsx",
+   "lib/star/subBoard.ts"
+  ],
+  "commit": "b4c5b52ae",
+  "seen": true
+ },
+ "M34": {
+  "status": "built",
+  "what": "On your first chance as captain one clear box says how to order a run and a lay-off, once. After that a small line only confirms your orders.",
+  "differs": "Second look: the box never appeared for anybody, because the game marked it as seen before kick-off; fixed",
+  "check": "As a new captain, the first chance from open play",
+  "numbers": null,
+  "files": [
+   "components/star/CanvasMatch.tsx"
+  ],
+  "commit": "4149d9925, 590b1cac0",
+  "seen": false
+ },
+ "M42": {
+  "status": "built",
+  "what": "A ball at your feet always sits still on the strike screen. Only a ball that is really in the air moves.",
+  "differs": null,
+  "check": "Any shot from the ground",
+  "numbers": null,
+  "files": [
+   "components/star/CanvasMatch.tsx",
+   "lib/star/airborneChance.ts"
+  ],
+  "commit": "ea8e3a4c6",
+  "seen": true
+ },
+ "M43": {
+  "status": "built",
+  "what": "The word after a chance says who did it: CAUGHT when the keeper holds it, LOOSE BALL, or CLEARED.",
+  "differs": null,
+  "check": "Shoot softly at the keeper",
+  "numbers": null,
+  "files": [
+   "lib/star/resultWords.ts",
+   "lib/star/mikeyPopups.ts"
+  ],
+  "commit": "e67964ce5",
+  "seen": true
+ },
+ "M55": {
+  "status": "built",
+  "what": "In a second leg the total over both games shows under the score, and changes with each goal.",
+  "differs": null,
+  "check": "Any second leg",
+  "numbers": "For example BOLTON LEAD 2-1 ON AGGREGATE, then LEVEL 2-2",
+  "files": [
+   "components/star/SecondLegLine.tsx",
+   "lib/star/secondLeg.ts"
+  ],
+  "commit": "2a434c112",
+  "seen": true
  },
  "M25": {
   "status": "built",
@@ -1244,7 +1401,7 @@
    "components/star/UpdatesPanel.tsx"
   ],
   "commit": "29d46f3e0",
-  "seen": false
+  "seen": true
  },
  "M67": {
   "status": "built",
@@ -1261,10 +1418,38 @@
   "commit": "4d787c6bf",
   "seen": false
  },
+ "M62": {
+  "status": "built",
+  "what": "Four match test pages are deleted because their ideas are in the game: Leo's Oct 13 update, Dribble on a stick, PC match and Shootout habits. Six stay.",
+  "differs": "Leo was not asked first, and two of the four were Leo's. The Oct 13 switches are still in Settings, Updates",
+  "check": "Admin menu, Match tests: six pages",
+  "numbers": "11 pages to 6 (Five-a-side went with M58)",
+  "files": [
+   "lib/adminRegistry.ts",
+   "lib/adminGuides.ts"
+  ],
+  "commit": "b525db32a",
+  "seen": false
+ },
+ "M63": {
+  "status": "built",
+  "what": "Every check on the card that was red is green again. Two were real faults and are fixed; the others followed the game or ran too slowly. Rule: nothing goes live while one is red.",
+  "differs": "Seven men in four of your long-shot drawings moved, at most 2.7 metres: please look",
+  "check": "The before and after picture of the four drawings",
+  "numbers": "Long-shot faults 36 in 300 to 9. Simulated passes forward 49% to 51% in the worst match. Two checks: about an hour to 49 seconds, 38 minutes to 5",
+  "files": [
+   "lib/star/sim90.ts",
+   "lib/star/fhr/buildUp.ts",
+   "lib/star/authoredChance.ts",
+   "tests/star/README.md"
+  ],
+  "commit": "a3d437f0a",
+  "seen": true
+ },
  "M44": {
   "status": "built",
   "what": "A corner or a cross stays side-on until the ball is won, saved or out. The picture no longer jumps to the far-away upright view, and the players stay the same size.",
-  "differs": null,
+  "differs": "Watched on the chances test page, which plays the real match, not in a career match.",
   "check": "Play a match, hit a corner or a cross, and watch the picture until the move ends.",
   "numbers": "Goals from 2,000 crosses 45.1% before, 45.4% after; 2,000 corners 27.9% before and after",
   "files": [
@@ -1272,12 +1457,13 @@
    "lib/star/matchView.ts"
   ],
   "commit": "b1e84ed81",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M30": {
   "status": "built",
   "what": "After your pass the picture keeps you, the ball and the goal in view while the move plays on. It never turns, and players never get smaller than about 16 pixels.",
-  "differs": "The picture may widen a little when all three cannot fit.",
+  "differs": "The picture may widen a little. Watched on the chances test page, which plays the real match, not in a career match.",
   "check": "Pass from any open-play chance and watch your run until the move ends.",
   "numbers": "60 passes of each of 6 kinds: ball off screen up to 14.9% before, 1.9% after; goal off screen up to 21.9% before, 0% after; you, never lost",
   "files": [
@@ -1286,12 +1472,13 @@
    "tests/star/runCameraPasses.mts"
   ],
   "commit": "c5bd6ee12",
-  "seen": true
+  "seen": true,
+  "picture": true
  },
  "M45": {
   "status": "built",
   "what": "Tight angles are shown side-on, like cutbacks. Penalties stay upright. The two older cameras nobody used are gone, with the New framing test switch in the developer settings.",
-  "differs": "Tight angles are now about 1 in 20 chances, not 1 in 5.",
+  "differs": "Now about 1 in 20 chances, not 1 in 5. Watched on the chances test page, not in a career match.",
   "check": "Any tight-angle chance in a match.",
   "numbers": "Empty grass 54% before, 24% after; someone cut off 79% before, 0% after; players 25 before, 30 pixels tall after; goals 32.1% before and after",
   "files": [
@@ -1299,12 +1486,13 @@
    "components/star/SettingsScreen.tsx"
   ],
   "commit": "d54e20632, d4ac6dcf3",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "M46": {
   "status": "built",
   "what": "In a build-up the picture is aimed between the man who hits a pass and the man it is for. It pulls out only for a pass too long to fit, then settles on your chance.",
-  "differs": "About a third of build-ups pull out by a quarter or more, double at most: many passes are 30 metres.",
+  "differs": "About a third of build-ups pull out by a quarter or more. Watched on the chances test page. The offside ending is tested, not watched.",
   "check": "Watch the move before any chance, best with a long ball.",
   "numbers": "Either man off screen over 0.3 seconds: 58% before, 9% after; receiver 30% before, 1% after; ball never lost; sharpest change of camera speed 18 before, 57 after, limit 60",
   "files": [
@@ -1314,8 +1502,9 @@
    "tests/star/passCamera.mts",
    "scripts/fhr/pass-in-view.mts"
   ],
-  "commit": "788e9c6a1",
-  "seen": true
+  "commit": "788e9c6a1, 0a4efcf25",
+  "seen": true,
+  "picture": true
  },
  "H1": {
   "status": "built",
@@ -1329,26 +1518,28 @@
    "app/star-dev/page.tsx"
   ],
   "commit": "8e324bbe",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "H2": {
   "status": "built",
   "what": "Summer wage talks show one offer beside your wage now, say \"The club\" instead of \"Interested Buyer\", and a white tip explains haggling the first time. Sponsor talks also show one true number.",
-  "differs": "The green button says \"Ask for this\" instead of \"Set Asking Price\". Careers from before the unlock system see no tip.",
-  "check": "End a season, open the window, pick a club, Negotiate. Drawn at phone size and checked, not in a running game.",
+  "differs": "Button says \"Ask for this\". Old careers see no tip. The smaller plus and minus steps came later and are not watched.",
+  "check": "End a season, open the window, pick a club, Negotiate.",
   "numbers": null,
   "files": [
    "components/star/NegotiationScreen.tsx",
    "lib/star/signingTalk.ts",
    "app/star-dev/page.tsx"
   ],
-  "commit": "543bbf3a",
-  "seen": false
+  "commit": "543bbf3a, a5863c77c",
+  "seen": true,
+  "picture": true
  },
  "H6": {
   "status": "built",
   "what": "Every club in your league has a full team the moment you sign, with no download. Real players replace the made-up ones when they arrive, and goals already scored stay.",
-  "differs": "Also covers the youth team, and a new division after going up or down.",
+  "differs": "Watched with the player download held back: both elevens and the subs were there.",
   "check": "Sign for a club on slow signal, press Play: both elevens are there.",
   "numbers": "Clubs with a team at signing, no signal: 0 before, all of them after",
   "files": [
@@ -1358,13 +1549,14 @@
    "tests/star/standInSquads.mts"
   ],
   "commit": "729ece7b",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "L2": {
   "status": "built",
   "what": "Sim and Settings sit in the top corner for everyone, so Play As is clear. The match title is tighter beside them. No made-up squad can spell a real star any more, such as Ruben Dias or Theo Hernandez.",
-  "differs": "The buttons and the most famous names were already fixed on 25 Dec; I finished the rest. Old careers keep the names already saved in them.",
-  "check": "Press Play before any match and look at the top of the team sheet. Drawn at phone size and checked; not yet seen in a running game.",
+  "differs": "Buttons watched. The title still took two lines in that build; the one-line title came later and is not watched.",
+  "check": "Press Play before any match and look at the top of the team sheet.",
   "numbers": null,
   "files": [
    "components/star/VersusScreen.tsx",
@@ -1372,13 +1564,14 @@
    "lib/star/squadData.ts",
    "tests/star/inventedNames.mts"
   ],
-  "commit": "7f611fcfa",
-  "seen": false
+  "commit": "7f611fcfa, 2945b6b66",
+  "seen": true,
+  "picture": true
  },
  "M1": {
   "status": "built",
   "what": "Weather is on for everyone. The line-up says Windy, Rain or Clear and how good the pitch is, in bigger words. The match draws the rain and a wind arrow. Poor pitches in lower leagues are on too.",
-  "differs": "Line-up words checked at phone size. The rain and wind arrow inside a match have not been watched yet.",
+  "differs": "Rain and the wind arrow watched in the flat match, not in the 3D match.",
   "check": "Press Play before a windy or wet match and look under the date.",
   "numbers": "Your side's goals a match, 1,500 matches each: before 2.35; after 2.39 (Premier League), 2.39 (League Two), 2.40 (National League North). Every match in rain 1.88, clear 1.88.",
   "files": [
@@ -1389,7 +1582,8 @@
    "components/star/WeatherLayer.tsx"
   ],
   "commit": "8938a76be",
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "I1": {
   "status": "already",
@@ -1401,12 +1595,13 @@
    "components/star/BreakingNews.tsx"
   ],
   "commit": null,
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "K4": {
   "status": "already",
   "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh during your farewell brings you back to the final whistle, one tap from the farewell.",
-  "differs": "No code changed. The saved place was checked by a small script, not yet by refreshing a running game.",
+  "differs": "No code changed. Refreshed in a running game: back at the final whistle.",
   "check": "In season 20, reach the farewell, refresh the page.",
   "numbers": null,
   "files": [
@@ -1414,12 +1609,13 @@
    "app/star-dev/page.tsx"
   ],
   "commit": null,
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "K17": {
   "status": "already",
   "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh on Golden Ball night or in the summer window comes back to the same screen, not Home.",
-  "differs": "No code changed. The saved place was checked by a small script, not yet by refreshing a running game.",
+  "differs": "No code changed. Refreshed on both screens in a running game: both came back.",
   "check": "End a season, refresh on Golden Ball night.",
   "numbers": null,
   "files": [
@@ -1427,24 +1623,26 @@
    "app/star-dev/page.tsx"
   ],
   "commit": null,
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "K20": {
-  "status": "already",
-  "what": "Leo's bug fixes went on for everyone on 25 Dec. Back from Settings returns to the talks with the same club, starting from their first offer.",
-  "differs": "No code changed. Checked by reading, not yet in a running game.",
+  "status": "built",
+  "what": "Back from Settings returns to the talks with the same club. The club's first offer is now the same each time, so leaving and coming back cannot be used to get a better one.",
+  "differs": "The return was watched. The offer changed in that build (£9k to £11.5k); the fix is tested, not watched.",
   "check": "In summer talks, open Settings, press Back.",
   "numbers": null,
   "files": [
    "app/star-dev/page.tsx"
   ],
-  "commit": null,
-  "seen": false
+  "commit": "2c6acd71a",
+  "seen": false,
+  "picture": true
  },
  "K21": {
   "status": "already",
   "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh on the awards, the Golden Ball, the clubs or the renewal comes back to it, so a renewal is never skipped.",
-  "differs": "No code changed. The saved place was checked by a small script, not yet by refreshing a running game.",
+  "differs": "No code changed. Refreshed on the awards and on the contract window: both came back.",
   "check": "End a season with your contract running out, refresh on the awards.",
   "numbers": null,
   "files": [
@@ -1452,7 +1650,8 @@
    "lib/star/storage.ts"
   ],
   "commit": null,
-  "seen": false
+  "seen": true,
+  "picture": true
  },
  "I6": {
   "status": "built",
@@ -1561,7 +1760,7 @@
  "J2": {
   "status": "built",
   "what": "Tap your player on Home and he celebrates, with confetti; a second tap is a different celebration. A swipe on him now turns the page like anywhere else. He also celebrates by himself after a win.",
-  "differs": "You can no longer drag him round to turn him. Not tried on a real phone, and the celebration after a win was not watched.",
+  "differs": "You can no longer turn him by dragging. Not watched: real phone, after a win, raised hands in front of the tiles.",
   "check": "Home: tap him, then swipe across him",
   "numbers": null,
   "files": [
@@ -1572,7 +1771,7 @@
    "lib/star/homeIdle.ts",
    "tests/star/homeIdle.mts"
   ],
-  "commit": "1336e4ce, 8605d0d3",
+  "commit": "1336e4ce, 8605d0d3, 2b175e96c",
   "seen": true,
   "picture": true
  },
@@ -1760,61 +1959,5 @@
  },
  "star-career-v2::anon#slot3": "{\"version\":2,\"player\":{\"firstName\":\"Danny\",\"lastName\":\"Ashworth\",\"age\":17,\"skinTone\":\"fair\",\"hairColour\":\"fair\",\"head3d\":\"h2\",\"body3d\":\"c1\",\"club\":\"Chester\",\"clubBadge\":null,\"position\":\"ST\",\"nationality\":\"England\",\"startYear\":2027},\"skills\":{\"pace\":40,\"power\":40,\"technique\":40,\"vision\":40,\"freeKick\":40,\"aerial\":40},\"lastTrainedWeek\":{\"pace\":1,\"power\":1,\"technique\":1,\"vision\":1,\"freeKick\":1,\"aerial\":1},\"relationships\":{\"boss\":50,\"team\":50,\"fans\":50,\"girlfriend\":null,\"sponsors\":0},\"reputation\":0,\"unlocks\":{\"open\":[\"league\",\"play\"],\"seen\":[],\"drills\":0,\"pointsAtStart\":0,\"apps\":[],\"gameFirst\":true,\"story\":true,\"trainingDay\":[]},\"contract\":{\"club\":\"Chester\",\"wage\":6336,\"goalBonus\":634,\"assistBonus\":444,\"seasonsRemaining\":3},\"season\":1,\"division\":\"national_league_north\",\"week\":1,\"matchFitness\":80,\"energy\":100,\"injury\":null,\"happiness\":45,\"money\":0,\"starRating\":2.0075,\"fame\":1,\"seasonStats\":{\"appearances\":0,\"goals\":0,\"hatTricks\":0,\"passes\":0,\"assists\":0,\"starMan\":0,\"totalRating\":0,\"ratingCount\":0},\"careerStats\":{\"appearances\":0,\"goals\":0,\"hatTricks\":0,\"passes\":0,\"assists\":0,\"starMan\":0,\"totalRating\":0,\"ratingCount\":0},\"fixtures\":[{\"week\":1,\"opponent\":\"Southport\",\"home\":true,\"played\":false},{\"week\":2,\"opponent\":\"Radcliffe\",\"home\":false,\"played\":false},{\"week\":3,\"opponent\":\"Morecambe\",\"home\":true,\"played\":false},{\"week\":4,\"opponent\":\"Marine\",\"home\":false,\"played\":false},{\"week\":5,\"opponent\":\"King's Lynn Town\",\"home\":true,\"played\":false},{\"week\":6,\"opponent\":\"Hednesford Town\",\"home\":false,\"played\":false},{\"week\":7,\"opponent\":\"Harborough Town\",\"home\":true,\"played\":false},{\"week\":8,\"opponent\":\"Chorley\",\"home\":false,\"played\":false},{\"week\":9,\"opponent\":\"Buxton\",\"home\":true,\"played\":false},{\"week\":10,\"opponent\":\"Bedford Town\",\"home\":false,\"played\":false},{\"week\":11,\"opponent\":\"Spennymoor Town\",\"home\":true,\"played\":false},{\"week\":12,\"opponent\":\"South Shields\",\"home\":false,\"played\":false},{\"week\":13,\"opponent\":\"Scarborough Athletic\",\"home\":true,\"played\":false},{\"week\":14,\"opponent\":\"Oxford City\",\"home\":false,\"played\":false},{\"week\":15,\"opponent\":\"Merthyr Town\",\"home\":true,\"played\":false},{\"week\":16,\"opponent\":\"Macclesfield\",\"home\":false,\"played\":false},{\"week\":17,\"opponent\":\"Hereford\",\"home\":true,\"played\":false},{\"week\":18,\"opponent\":\"Hebburn Town\",\"home\":true,\"played\":false},{\"week\":19,\"opponent\":\"Darlington\",\"home\":false,\"played\":false},{\"week\":20,\"opponent\":\"AFC Telford United\",\"home\":false,\"played\":false},{\"week\":21,\"opponent\":\"Brackley Town\",\"home\":true,\"played\":false},{\"week\":22,\"opponent\":\"Worksop Town\",\"home\":false,\"played\":false},{\"week\":23,\"opponent\":\"Spalding United\",\"home\":false,\"played\":false},{\"week\":24,\"opponent\":\"Southport\",\"home\":false,\"played\":false},{\"week\":25,\"opponent\":\"Radcliffe\",\"home\":true,\"played\":false},{\"week\":26,\"opponent\":\"Morecambe\",\"home\":false,\"played\":false},{\"week\":27,\"opponent\":\"Marine\",\"home\":true,\"played\":false},{\"week\":28,\"opponent\":\"King's Lynn Town\",\"home\":false,\"played\":false},{\"week\":29,\"opponent\":\"Hednesford Town\",\"home\":true,\"played\":false},{\"week\":30,\"opponent\":\"Harborough Town\",\"home\":false,\"played\":false},{\"week\":31,\"opponent\":\"Chorley\",\"home\":true,\"played\":false},{\"week\":32,\"opponent\":\"Buxton\",\"home\":false,\"played\":false},{\"week\":33,\"opponent\":\"Bedford Town\",\"home\":true,\"played\":false},{\"week\":34,\"opponent\":\"Spennymoor Town\",\"home\":false,\"played\":false},{\"week\":35,\"opponent\":\"South Shields\",\"home\":true,\"played\":false},{\"week\":36,\"opponent\":\"Scarborough Athletic\",\"home\":false,\"played\":false},{\"week\":37,\"opponent\":\"Oxford City\",\"home\":true,\"played\":false},{\"week\":38,\"opponent\":\"Merthyr Town\",\"home\":false,\"played\":false},{\"week\":39,\"opponent\":\"Macclesfield\",\"home\":true,\"played\":false},{\"week\":40,\"opponent\":\"Hereford\",\"home\":false,\"played\":false},{\"week\":41,\"opponent\":\"Hebburn Town\",\"home\":false,\"played\":false},{\"week\":42,\"opponent\":\"Darlington\",\"home\":true,\"played\":false},{\"week\":43,\"opponent\":\"AFC Telford United\",\"home\":true,\"played\":false},{\"week\":44,\"opponent\":\"Brackley Town\",\"home\":false,\"played\":false},{\"week\":45,\"opponent\":\"Worksop Town\",\"home\":true,\"played\":false},{\"week\":46,\"opponent\":\"Spalding United\",\"home\":true,\"played\":false},{\"week\":5,\"opponent\":\"Spalding United\",\"home\":false,\"played\":false,\"competition\":\"FA Cup\",\"kind\":\"cup\",\"round\":\"Third Qualifying Round\",\"opponentStrength\":63},{\"week\":6,\"opponent\":\"Bristol Rovers\",\"home\":false,\"played\":false,\"competition\":\"Lower League Trophy\",\"kind\":\"cup\",\"round\":\"Round 1\",\"opponentStrength\":59}],\"league\":[{\"name\":\"AFC Telford United\",\"strength\":55,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Bedford Town\",\"strength\":80,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Brackley Town\",\"strength\":68,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Buxton\",\"strength\":61,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Chester\",\"strength\":73,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Chorley\",\"strength\":78,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Darlington\",\"strength\":61,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Harborough Town\",\"strength\":64,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Hebburn Town\",\"strength\":66,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Hednesford Town\",\"strength\":72,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Hereford\",\"strength\":64,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"King's Lynn Town\",\"strength\":89,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Macclesfield\",\"strength\":80,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Marine\",\"strength\":75,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Merthyr Town\",\"strength\":68,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Morecambe\",\"strength\":80,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Oxford City\",\"strength\":76,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Radcliffe\",\"strength\":70,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Scarborough Athletic\",\"strength\":74,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Southport\",\"strength\":56,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"South Shields\",\"strength\":62,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Spalding United\",\"strength\":63,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Spennymoor Town\",\"strength\":82,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0},{\"name\":\"Worksop Town\",\"strength\":82,\"played\":0,\"won\":0,\"drawn\":0,\"lost\":0,\"goalsFor\":0,\"goalsAgainst\":0,\"points\":0}],\"achievements\":[\"first-contract\"],\"status\":\"1st Team\",\"currentBoot\":{\"id\":\"starter\",\"name\":\"NS-Pure\",\"pace\":5,\"power\":5,\"technique\":5,\"matches\":0,\"price\":365},\"kibCans\":{\"basic\":0,\"premium\":0,\"elite\":0},\"ownedItems\":[],\"girlfriend\":null,\"sponsors\":[{\"category\":\"Boots\",\"active\":false},{\"category\":\"Sports Drink\",\"active\":false},{\"category\":\"Sports Clothing\",\"active\":false},{\"category\":\"Casual Clothing\",\"active\":false},{\"category\":\"Food\",\"active\":false},{\"category\":\"Cosmetics\",\"active\":false},{\"category\":\"Watch\",\"active\":false},{\"category\":\"Electronics\",\"active\":false},{\"category\":\"Jewelry\",\"active\":false},{\"category\":\"Car\",\"active\":false}],\"trophies\":[],\"form\":[],\"kitPrimary\":\"#0057B8\",\"kitSecondary\":\"#F2F4F7\",\"homeCity\":\"London\",\"seenDilemmas\":[],\"ballonDorWins\":0,\"horse\":null,\"squad\":[{\"id\":\"sp_0\",\"name\":\"Mohamed Diallo\",\"shortName\":\"Diallo\",\"position\":\"GK\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_1\",\"name\":\"Diego Moreno\",\"shortName\":\"Moreno\",\"position\":\"CB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_47 PM.png\"},{\"id\":\"sp_2\",\"name\":\"Ibrahim Taylor\",\"shortName\":\"Taylor\",\"position\":\"CB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_3\",\"name\":\"Rodrygo Garcia\",\"shortName\":\"Garcia\",\"position\":\"RB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_37 PM.png\"},{\"id\":\"sp_4\",\"name\":\"James Anderson\",\"shortName\":\"Anderson\",\"position\":\"LB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_12 PM.png\"},{\"id\":\"sp_5\",\"name\":\"Raphael Smith\",\"shortName\":\"Smith\",\"position\":\"CDM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_25 PM.png\"},{\"id\":\"sp_6\",\"name\":\"Diego Rodrigues\",\"shortName\":\"Rodrigues\",\"position\":\"CM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_33 PM.png\"},{\"id\":\"sp_7\",\"name\":\"Antoine Diallo\",\"shortName\":\"Diallo\",\"position\":\"CM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_8\",\"name\":\"Theo Werner\",\"shortName\":\"Werner\",\"position\":\"RW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_47 PM.png\"},{\"id\":\"sp_9\",\"name\":\"Fabio Walker\",\"shortName\":\"Walker\",\"position\":\"LW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_10\",\"name\":\"Andres Williams\",\"shortName\":\"Williams\",\"position\":\"CAM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_47 PM.png\"},{\"id\":\"sp_11\",\"name\":\"Ben Mitchell\",\"shortName\":\"Mitchell\",\"position\":\"ST\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_12\",\"name\":\"Ibrahim Mitchell\",\"shortName\":\"Mitchell\",\"position\":\"GK\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_37 PM.png\"},{\"id\":\"sp_13\",\"name\":\"Pablo Muller\",\"shortName\":\"Muller\",\"position\":\"CB\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_14\",\"name\":\"Ibrahim Salah\",\"shortName\":\"Salah\",\"position\":\"CDM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_25 PM.png\"},{\"id\":\"sp_15\",\"name\":\"Oumar Modric\",\"shortName\":\"Modric\",\"position\":\"CM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_12 PM.png\"},{\"id\":\"sp_16\",\"name\":\"Victor Watkins\",\"shortName\":\"Watkins\",\"position\":\"RW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_40 PM.png\"},{\"id\":\"sp_17\",\"name\":\"Jack Martinez\",\"shortName\":\"Martinez\",\"position\":\"LW\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_33 PM.png\"},{\"id\":\"sp_18\",\"name\":\"Riyad Muller\",\"shortName\":\"Muller\",\"position\":\"CAM\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_24_29 PM.png\"},{\"id\":\"sp_19\",\"name\":\"Tom Mane\",\"shortName\":\"Mane\",\"position\":\"ST\",\"seasonGoals\":0,\"seasonAssists\":0,\"careerGoals\":0,\"careerAssists\":0,\"imageUrl\":\"/ChatGPT Image Sep 15, 2026, 11_23_47 PM.png\"}],\"contractStarMilestones\":[],\"contractFormOfferSeason\":-1,\"europeanQualification\":null,\"weekActions\":3,\"awards\":[],\"captain\":false,\"clubAppearances\":0,\"cups\":[],\"caps\":0,\"internationalGoals\":0,\"knockoutMessage\":null,\"lastTransferWindowKey\":\"1-summer\",\"deadlineDayShownFor\":\"1-summer\",\"starLedger\":{\"tiers\":{},\"uclApps\":0,\"promotions\":0,\"ballonRanks\":[],\"firstRep\":22,\"maxRep\":22},\"stars\":1,\"starBest\":{\"match\":0,\"trophies\":0,\"awards\":0,\"milestones\":0,\"status\":0,\"stars\":1,\"legend\":[],\"scale\":100,\"win\":{\"apps\":0,\"base\":1,\"ach\":0}},\"squadNumber\":19,\"manager\":{\"name\":\"Marcelo Whitfield\",\"style\":\"trusting\",\"since\":1,\"arrival\":\"Picks a side and sticks with it. Slow to drop you, slow to bring you back.\",\"reputation\":25},\"availableManagers\":[\"Sir Alex Ferguson\",\"Arsène Wenger\",\"Jürgen Klopp\",\"Pep Guardiola\",\"Antonio Conte\",\"Arne Slot\",\"Eddie Howe\",\"Didier Deschamps\",\"Julian Nagelsmann\",\"Gareth Southgate\",\"Zinedine Zidane\",\"Xavi Hernández\",\"Ernesto Valverde\",\"Joachim Löw\",\"Maurizio Sarri\",\"Thomas Tuchel\",\"Sean Dyche\",\"Igor Tudor\",\"Marcelino\",\"Erik Ten Hag\",\"Rafael Benítez\",\"Gennaro Gattuso\",\"Vincenzo Italiano\",\"Kasper Hjulmand\",\"Ole Gunnar Solskjær\",\"Marcelo Bielsa\",\"Thiago Motta\",\"Louis van Gaal\",\"Kieran McKenna\",\"Ronald Koeman\",\"Claudio Ranieri\",\"Liam Rosenior\",\"Roberto Martínez\",\"Ralph Rangnick\",\"Stefano Pioli\",\"Mick McCarthy\",\"Steve Bruce\",\"Imanol Alguacil\",\"Sam Allardyce\",\"Laurent Blanc\",\"Bruno Lage\",\"Steven Gerrard\",\"Patrick Vieira\",\"Robin van Persie\",\"Scott Parker\",\"Adi Hütter\",\"Ralph Hasenhüttl\"],\"cupState\":[{\"competition\":\"FA Cup\",\"names\":[\"Third Qualifying Round\",\"Fourth Qualifying Round\",\"First Round\",\"Second Round\",\"Third Round\",\"Fourth Round\",\"Fifth Round\",\"Quarter-Final\",\"Semi-Final\",\"Final\"],\"rounds\":[{\"name\":\"Third Qualifying Round\",\"ties\":[{\"home\":\"AFC Telford United\",\"away\":\"Bury Town\"},{\"home\":\"Harborough Town\",\"away\":\"Hebburn Town\"},{\"home\":\"Buxton\",\"away\":\"Hereford\"},{\"home\":\"Cleethorpes Town\",\"away\":\"Real Bedford\"},{\"home\":\"Brackley Town\",\"away\":\"South Shields\"},{\"home\":\"Merthyr Town\",\"away\":\"Southport\"},{\"home\":\"Darlington\",\"away\":\"Guiseley\"},{\"home\":\"Spalding United\",\"away\":\"Chester\"},{\"home\":\"Welling United\",\"away\":\"Enfield Town\"},{\"home\":\"Lewes\",\"away\":\"Weston-super-Mare\"},{\"home\":\"Chesham United\",\"away\":\"Billericay Town\"},{\"home\":\"Salisbury\",\"away\":\"Uxbridge\"},{\"home\":\"Tonbridge Angels\",\"away\":\"Hampton & Richmond Borough\"},{\"home\":\"Farnham Town\",\"away\":\"Folkestone Invicta\"},{\"home\":\"Horsham\",\"away\":\"Farnborough\"},{\"home\":\"Hemel Hempstead Town\",\"away\":\"Walton & Hersham\"}],\"byes\":[\"King's Lynn Town\",\"Spennymoor Town\",\"Worksop Town\",\"Bedford Town\",\"Macclesfield\",\"Morecambe\",\"Chorley\",\"Oxford City\",\"Marine\",\"Scarborough Athletic\",\"Hednesford Town\",\"Radcliffe\",\"Torquay United\",\"Maidenhead United\",\"Dagenham & Redbridge\",\"Maidstone United\",\"AFC Totton\",\"Chelmsford City\",\"Ebbsfleet United\",\"Dorking Wanderers\",\"Dover Athletic\",\"Slough Town\",\"Truro City\",\"Braintree Town\"]}],\"entries\":{\"Fourth Qualifying Round\":[\"AFC Fylde\",\"Aldershot Town\",\"Altrincham\",\"Barrow\",\"Boreham Wood\",\"Boston United\",\"Carlisle United\",\"Eastleigh\",\"FC Halifax Town\",\"Forest Green Rovers\",\"Gateshead\",\"Harrogate Town\",\"Hartlepool United\",\"Hornchurch\",\"Kidderminster Harriers\",\"Scunthorpe United\",\"Solihull Moors\",\"Southend United\",\"Sutton United\",\"Tamworth\",\"Wealdstone\",\"Woking\",\"Worthing\",\"Yeovil Town\"],\"First Round\":[\"AFC Wimbledon\",\"Barnsley\",\"Blackpool\",\"Bradford City\",\"Bromley\",\"Burton Albion\",\"Cambridge United\",\"Doncaster Rovers\",\"Huddersfield Town\",\"Leicester City\",\"Leyton Orient\",\"Luton Town\",\"Mansfield Town\",\"Milton Keynes Dons\",\"Notts County\",\"Oxford United\",\"Peterborough United\",\"Plymouth Argyle\",\"Reading FC\",\"Sheffield Wednesday\",\"Stevenage\",\"Stockport County\",\"Wigan Athletic\",\"Wycombe Wanderers\",\"Accrington Stanley\",\"Barnet\",\"Bristol Rovers\",\"Cheltenham Town\",\"Chesterfield\",\"Colchester United\",\"Crawley Town\",\"Crewe Alexandra\",\"Exeter City\",\"Fleetwood Town\",\"Gillingham\",\"Grimsby Town\",\"Newport County\",\"Northampton Town\",\"Oldham Athletic\",\"Port Vale\",\"Rochdale\",\"Rotherham United\",\"Salford City\",\"Shrewsbury Town\",\"Swindon Town\",\"Tranmere Rovers\",\"Walsall\",\"York City\"],\"Third Round\":[\"Arsenal\",\"AFC Bournemouth\",\"Liverpool\",\"Leeds United\",\"Crystal Palace\",\"Brentford\",\"Hull City\",\"Brighton & Hove Albion\",\"Everton\",\"Newcastle United\",\"Nottingham Forest\",\"Ipswich Town\",\"Manchester City\",\"Tottenham Hotspur\",\"Aston Villa\",\"Chelsea\",\"Fulham FC\",\"Sunderland\",\"Manchester United\",\"Coventry City\",\"Queens Park Rangers\",\"Millwall FC\",\"Bolton Wanderers\",\"Watford\",\"Middlesbrough\",\"Charlton Athletic\",\"Swansea City\",\"West Bromwich Albion\",\"Blackburn Rovers\",\"Burnley\",\"West Ham United\",\"Wolverhampton Wanderers\",\"Cardiff City\",\"Wrexham\",\"Birmingham City\",\"Sheffield United\",\"Lincoln City\",\"Preston North End\",\"Norwich City\",\"Stoke City\",\"Derby County\",\"Portsmouth\",\"Bristol City\",\"Southampton\"]}},{\"competition\":\"Lower League Trophy\",\"rounds\":[{\"name\":\"Round 1\",\"ties\":[{\"home\":\"Chorley\",\"away\":\"Solihull Moors\"},{\"home\":\"Tonbridge Angels\",\"away\":\"Harborough Town\"},{\"home\":\"Salford City\",\"away\":\"Hampton & Richmond Borough\"},{\"home\":\"Swindon Town\",\"away\":\"Dorking Wanderers\"},{\"home\":\"Weston-super-Mare\",\"away\":\"Hemel Hempstead Town\"},{\"home\":\"Milton Keynes Dons\",\"away\":\"Dagenham & Redbridge\"},{\"home\":\"Grimsby Town\",\"away\":\"Chesham United\"},{\"home\":\"Billericay Town\",\"away\":\"Radcliffe\"},{\"home\":\"Gateshead\",\"away\":\"Kidderminster Harriers\"},{\"home\":\"Chelmsford City\",\"away\":\"Braintree Town\"},{\"home\":\"Peterborough United\",\"away\":\"Burton Albion\"},{\"home\":\"Bristol Rovers\",\"away\":\"Chester\"},{\"home\":\"Oldham Athletic\",\"away\":\"Bradford City\"},{\"home\":\"Stockport County\",\"away\":\"Hornchurch\"},{\"home\":\"Torquay United\",\"away\":\"Oxford City\"},{\"home\":\"Worthing\",\"away\":\"Leyton Orient\"},{\"home\":\"Exeter City\",\"away\":\"Scunthorpe United\"},{\"home\":\"Yeovil Town\",\"away\":\"Scarborough Athletic\"},{\"home\":\"Tranmere Rovers\",\"away\":\"Altrincham\"},{\"home\":\"Spalding United\",\"away\":\"Eastleigh\"},{\"home\":\"Colchester United\",\"away\":\"AFC Telford United\"},{\"home\":\"Aldershot Town\",\"away\":\"Boston United\"},{\"home\":\"Macclesfield\",\"away\":\"King's Lynn Town\"},{\"home\":\"Hednesford Town\",\"away\":\"Northampton Town\"},{\"home\":\"Marine\",\"away\":\"Wycombe Wanderers\"},{\"home\":\"Farnborough\",\"away\":\"Hebburn Town\"},{\"home\":\"Wealdstone\",\"away\":\"Farnham Town\"},{\"home\":\"Oxford United\",\"away\":\"Merthyr Town\"},{\"home\":\"Maidstone United\",\"away\":\"Maidenhead United\"},{\"home\":\"Stevenage\",\"away\":\"South Shields\"},{\"home\":\"Harrogate Town\",\"away\":\"FC Halifax Town\"},{\"home\":\"Horsham\",\"away\":\"Folkestone Invicta\"},{\"home\":\"Shrewsbury Town\",\"away\":\"Darlington\"},{\"home\":\"Spennymoor Town\",\"away\":\"Hereford\"},{\"home\":\"Barnet\",\"away\":\"Walton & Hersham\"},{\"home\":\"Hartlepool United\",\"away\":\"Worksop Town\"},{\"home\":\"Fleetwood Town\",\"away\":\"Cheltenham Town\"},{\"home\":\"Bromley\",\"away\":\"AFC Fylde\"},{\"home\":\"Salisbury\",\"away\":\"Accrington Stanley\"},{\"home\":\"Dover Athletic\",\"away\":\"Newport County\"},{\"home\":\"Cambridge United\",\"away\":\"Plymouth Argyle\"},{\"home\":\"Doncaster Rovers\",\"away\":\"Slough Town\"},{\"home\":\"Gillingham\",\"away\":\"Brackley Town\"},{\"home\":\"Chesterfield\",\"away\":\"Sutton United\"},{\"home\":\"Southend United\",\"away\":\"Truro City\"},{\"home\":\"Southport\",\"away\":\"Carlisle United\"},{\"home\":\"Walsall\",\"away\":\"AFC Wimbledon\"},{\"home\":\"Rochdale\",\"away\":\"Morecambe\"},{\"home\":\"Boreham Wood\",\"away\":\"Rotherham United\"},{\"home\":\"Tamworth\",\"away\":\"Bedford Town\"},{\"home\":\"Forest Green Rovers\",\"away\":\"Ebbsfleet United\"},{\"home\":\"Crewe Alexandra\",\"away\":\"Crawley Town\"},{\"home\":\"Port Vale\",\"away\":\"Woking\"},{\"home\":\"York City\",\"away\":\"Buxton\"},{\"home\":\"Barnsley\",\"away\":\"Barrow\"},{\"home\":\"AFC Totton\",\"away\":\"Mansfield Town\"}],\"byes\":[\"Huddersfield Town\",\"Leicester City\",\"Luton Town\",\"Reading FC\",\"Wigan Athletic\",\"Sheffield Wednesday\",\"Blackpool\",\"Notts County\"]}]}],\"hair\":\"crew.s.1..\"}",
  "star-career-saved-at-v1::anon#slot3": "1798136168896",
- "star-career-active-slot-v1": "1",
- "M55": {
-  "status": "built",
-  "what": "The first-leg lookup fits the newest season types.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "801f4a17d",
-  "seen": false
- },
- "M42": {
-  "status": "built",
-  "what": "The pretend player in the shot tests hits a still ball too.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "a117a384f",
-  "seen": false
- },
- "M34": {
-  "status": "built",
-  "what": "A new captain gets one clear box on the pitch, once; the small line only confirms orders.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "4149d9925",
-  "seen": false
- },
- "M2": {
-  "status": "built",
-  "what": "The first help line waits until the ball is yours, says less, and an arrow shows the pull.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "eadb7a750",
-  "seen": false
- },
- "M8": {
-  "status": "built",
-  "what": "Half time shows the first half in numbers and a line from the manager.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "6402a7c4c",
-  "seen": false
- },
- "M9": {
-  "status": "built",
-  "what": "The fourth official's board says you are coming off and why, with a warning line first.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "b4c5b52ae",
-  "seen": false
- },
- "M7": {
-  "status": "built",
-  "what": "Each energy button says how much energy it leaves you at 90'.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "953621582",
-  "seen": false
- },
- "M43": {
-  "status": "built",
-  "what": "Result words say who did it: CAUGHT, LOOSE BALL and CLEARED.",
-  "differs": "Not double-checked yet; the full note follows.",
-  "commit": "e67964ce5",
-  "seen": false
- }
+ "star-career-active-slot-v1": "1"
 }

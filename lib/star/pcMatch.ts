@@ -1,7 +1,7 @@
 /**
  * THE MATCH ON A COMPUTER (walkthrough card M3, Harry, Dec 2026): the match on
- * the left, the whole pitch on the right. It began as the test page
- * /star-pc-match-dev (Harry, 20 Oct 2026).
+ * the left, the whole pitch on the right. It began as a test page
+ * (Harry, 20 Oct 2026), deleted once this was in the game (M62).
  *
  * This is only what the map hears from the match. It reads, it never writes:
  * the frame the match has just drawn (Match3DLayer hands it on), whose chance

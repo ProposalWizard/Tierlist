@@ -30,7 +30,7 @@ import {
   keeperDiveClip, type SpriteClip,
 } from "../sprites";
 import { outfieldSpriteClip, keeperDiveClipNew, sideOfDive } from "../sprite3dAnim";
-import { drawFigureAt, figureRForHeight } from "../fiveASide/render";
+import { drawFigureAt, figureRForHeight } from "../figureRender";
 import { DEFAULT_FACE_STYLE } from "../faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "../fakeFaceStyle";
 import { planCelebration, celebAt, CELEB_SPECS, type CelebrationMove } from "../celebration";

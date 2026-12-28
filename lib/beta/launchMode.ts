@@ -156,7 +156,7 @@ export const MODE_WORDS: Record<LaunchMode, { name: string; line: string; detail
   },
   open_beta: {
     name: "Open beta",
-    line: "Everyone plays. They sign in first, unless guest play is on.",
-    detail: ["Home page: the big button says Open beta: play now. The beta box says sign in and play, on phones too. With guest play on (team page: Guest accounts) both say no sign-up.", "Road to the Golden Ball: open to everyone.", "Other games: open."],
+    line: "Everyone plays. Nobody has to sign in first (play first).",
+    detail: ["Home page: the big button says Open beta: play now. The beta box says Play now, no sign-up, on phones too (play first; team page: Guest accounts).", "Road to the Golden Ball: open to everyone.", "Other games: open."],
   },
 };

@@ -11,7 +11,6 @@ import { SetCard, SetHead, SetNote, SetToggle } from "./settingsKit";
 
 const TEST_PAGES: [string, string][] = [
   ["/star-real-goals-dev", "Real Goals (paths, bangers, daily goal)"],
-  ["/star-shootout-dev", "Shootout keeper that reads you"],
   ["/star-live-chances-dev", "Live chances"],
   ["/star-weather-dev", "Weather and pitch"],
   ["/star-season-reel-dev", "Season video"],
