@@ -69,7 +69,7 @@ for (const role of ["manager", "staff", "player", "agent", "journalist", "fan"] 
 }
 
 // 1c. None of the laid-on hairstyles or re-shaped skulls is worn by anyone (RUL-3D-026), and every head on the list is
-for (const h of [...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS]) check(ALL_PRESETS.some((p) => p.head === h), `no preset has the ${h} head`);
+for (const h of [...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS]) if (isAllowedHead(h)) check(ALL_PRESETS.some((p) => p.head === h), `no preset has the ${h} head`);
 for (const role of ["manager", "staff", "player", "agent", "journalist", "fan"] as PersonRole[]) for (let i = 0; i < 300; i++) {
   const l = personLook(`m${i}`, role);
   check(isAllowedHead(l.head) && !l.hairMesh && !l.dress.hairMesh && l.cut.scalp === 0 && l.cut.stubble === 0 && !l.cut.pattern, `${role} m${i}: ${l.head} ${JSON.stringify(l.cut)} ${l.hairMesh ?? ""}`);

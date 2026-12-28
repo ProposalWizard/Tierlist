@@ -53,7 +53,7 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h4: { beard: ["none"], textures: S, from: 19, to: 99, places: [...EURO, "latin", "middleEast", "southAsia"] },          // (a day's stubble is part of his picture: not a boy's)
   h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2, places: [...EURO, "eastAsia", "southEastAsia"] },
   h6: { beard: ["none", "own"], textures: S, from: 18, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
-  h10: { beard: ["none"], textures: C, from: 0, to: 60, places: [...BLACK, "pacific", "northAfrica"] },
+  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 60, places: [...BLACK, "pacific", "northAfrica"] },
   h11: { beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
   h12: { beard: ["none"], textures: ["coily"], from: 15, to: 45, places: BLACK },
   h13: { beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
@@ -64,11 +64,11 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h17: { beard: ["none"], textures: S, from: 16, to: 70, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
   h18: { beard: ["none", "own"], textures: S, from: 20, to: 50, places: [...MED, "northEurope", "southAsia"] },
   h19: { beard: ["none"], textures: ["coily"], from: 16, to: 45, places: BLACK },
-  h21: { beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
-  h22: { beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
+  h21: { off: true, beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
+  h22: { off: true, beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
   h23: { beard: ["none", "own"], textures: C, from: 20, to: 50, places: [...BLACK, ...MED] },
   // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
-  m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
+  m2: { off: true, beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
   m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, suit: true },
 };
 /** The most grey the curls and the suit heads take: past it the haircut's edge shows as a line. */

@@ -39,7 +39,7 @@ export const TOON_BUILD_SCALE: Record<ToonBody, [number, number, number]> = {
  */
 export type ToonHead = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "m1" | "m2" | "h7" | "h8" | "h9" | "m3" | "h10" | "h11" | "h12" | "h13" | "h14" | "h15" | "h16" | "h17" | "h18" | "h19" | "h21" | "h22" | "h23";
 /** The heads anyone may have (people/allowedLooks.ts, RUL-3D-026): Buzz & beard (h3) and Grey & stubble (m1) are out. */
-export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6", "h10", "h11", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h19", "h22", "h23"];
+export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6", "h11", "h12", "h13", "h14", "h15", "h16", "h17", "h18", "h19", "h23"];
 /** Only from 39: managers, staff, fans (never on your own player). */
 export const TOON_OLDER_HEADS: readonly ToonHead[] = ["h21"];
 export const TOON_SUIT_HEADS: readonly ToonHead[] = ["m2", "m3"];
