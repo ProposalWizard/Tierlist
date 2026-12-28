@@ -22,10 +22,12 @@ import { createClient } from "@/lib/supabase/client";
 // Supabase wants a token on EVERY email sign-in and sign-up, not just guests,
 // so this form fetches one too. No site key = null = exactly as before.
 import { captchaToken } from "@/lib/guest/captcha";
+import { GAME_PATH } from "@/lib/star/gamePath";
 
 type Mode = "signin" | "signup";
 
-export default function AuthForm() {
+/** `guestId`: a guest is signing in, so his career must come along (lib/guest). */
+export default function AuthForm({ guestId }: { guestId?: string } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error");
@@ -44,6 +46,14 @@ export default function AuthForm() {
   async function signInWithGoogle() {
     setError(null);
     const nextParam = searchParams.get("next") ?? "/";
+    if (guestId) {
+      // Google goes onto the guest's OWN account, so nothing is lost. Always back to
+      // the game: it is where "that Google account is taken" is answered.
+      const { upgradeGuestWithGoogle } = await import("@/lib/guest/start");
+      const r = await upgradeGuestWithGoogle(nextParam.startsWith(GAME_PATH) ? nextParam : GAME_PATH, "sign-in page");
+      if (r && !r.ok) setError(r.message);
+      return;
+    }
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -68,6 +78,8 @@ export default function AuthForm() {
       return;
     }
     const captcha = token ? { captchaToken: token } : {};
+    // An email account is a different account: the guest's careers go into its free save slots.
+    if (guestId) (await import("@/lib/guest/moveSaves")).rememberGuestForMove(guestId);
 
     if (mode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({

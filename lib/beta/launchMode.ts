@@ -56,12 +56,12 @@ export const modeLocksGame = (mode: LaunchMode): boolean => mode === "coming_soo
 /**
  * The home page's big button in each mode (Harry, 5 Dec 2026: "instead of play
  * now, it says coming soon, closed beta or open beta play now").
- * `tag` is the small chip above the game's name.
+ * `tag` is the small chip above the game's name. `guests`: guest play is on, so nobody has to sign in first.
  */
-export function heroButton(mode: LaunchMode, gameHref: string): { label: string; href: string; kind: "play" | "beta"; tag: string; line: string } {
+export function heroButton(mode: LaunchMode, gameHref: string, guests = false): { label: string; href: string; kind: "play" | "beta"; tag: string; line: string } {
   if (mode === "coming_soon") return { label: "Coming soon: join the queue", href: "/beta", kind: "beta", tag: "Coming soon", line: "Not open yet. Join the queue to be first in." };
   if (mode === "closed_beta") return { label: "Closed beta: get your code", href: "/beta", kind: "beta", tag: "Closed beta", line: "Players get in by wave, in queue order." };
-  if (mode === "open_beta") return { label: "Open beta: play now", href: gameHref, kind: "play", tag: "Open beta", line: "Free to play. Sign in and you're in." };
+  if (mode === "open_beta") return { label: "Open beta: play now", href: gameHref, kind: "play", tag: "Open beta", line: guests ? "Free to play. One tap and you're in." : "Free to play. Sign in and you're in." };
   // Live = the beta is over (Harry, 5 Dec 2026: "this should go once beta is done"): no Beta chip, no beta box.
   return { label: "Play now", href: gameHref, kind: "play", tag: "", line: "Play it now in your browser" };
 }
@@ -132,7 +132,7 @@ export const MODE_WORDS: Record<LaunchMode, { name: string; line: string; detail
   },
   open_beta: {
     name: "Open beta",
-    line: "Everyone plays. They sign in first.",
-    detail: ["Home page: the big button says Open beta: play now. The beta box says sign in and play, on phones too.", "Road to the Golden Ball: open to everyone.", "Other games: open."],
+    line: "Everyone plays. They sign in first, unless guest play is on.",
+    detail: ["Home page: the big button says Open beta: play now. The beta box says sign in and play, on phones too. With guest play on (team page: Guest accounts) both say no sign-up.", "Road to the Golden Ball: open to everyone.", "Other games: open."],
   },
 };

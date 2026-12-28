@@ -27,6 +27,7 @@ import {
 import { SLOT_CHECK_HEADER, type OnlineSlot } from "./onlineSlots";
 import { TEST_SLOT } from "./testCareerFlag";
 import { cleanText } from "./cleanText";
+import { appBackupOn } from "@/lib/app/signInState";
 
 const KEY = "star-career-v2";
 const OLD_KEY = "star-career-v1";
@@ -311,8 +312,10 @@ function isQuotaError(e: unknown): boolean {
 }
 
 /** A signed-out save's scope is ANON_SCOPE, or one of its slots. */
-function isSignedInScope(scope: string): boolean {
-  return scope !== ANON_SCOPE && !scope.startsWith(`${ANON_SCOPE}#`);
+export function isSignedInScope(scope: string): boolean {
+  // The phone app keeps its careers under the signed-out scope for good, so it always
+  // opens them; signed in there (lib/app/signInState.ts), they go online too.
+  return appBackupOn() || scope !== ANON_SCOPE && !scope.startsWith(`${ANON_SCOPE}#`);
 }
 
 /**
@@ -1107,7 +1110,8 @@ function cloudFailed(job: RetryJob | null): void {
     failureCount += 1;
     setSaveFailure({ ...saveFailure, id: failureCount, onlineToo: true });
   }
-  if (!saveFailure || saveFailure.reason === "slot-taken") {
+  // The phone app is made to be played with no signal: no message each time (Saves says "behind"). It still tries again.
+  if (!appBackupOn() && (!saveFailure || saveFailure.reason === "slot-taken")) {
     failureCount += 1;
     setSaveFailure({ id: failureCount, reason: "cloud", signedIn: true, message: "Couldn't save online — will retry. Your save on this device is safe." });
   }
@@ -1388,6 +1392,19 @@ export function onSaveCorrected(fn: (slot: number, career: CareerState, correcte
 export function hasUnsyncedProgress(scope: string, state: CareerState): boolean {
   const base = loadSyncRecord(scope).base;
   return !base || base.progress !== progressFingerprint(state);
+}
+
+/**
+ * Forget what this device knows about the online copies of these saves. For the
+ * phone app signing in to a different account (lib/app/backup.ts): "already
+ * uploaded" was said about the old account. The saves themselves are untouched.
+ */
+export function forgetSync(accountScope: string): void {
+  for (let slot = 1; slot <= MAX_SAVE_SLOTS; slot++) {
+    const scope = slotScope(accountScope, slot);
+    heldScopes.delete(scope); refusedUntil.delete(scope); waitingSince.delete(scope);
+    for (const k of [SYNC_KEY, ONLINE_AT_KEY, REPLACE_KEY]) { try { localStorage.removeItem(scoped(k, scope)); } catch { /* nothing to forget */ } }
+  }
 }
 
 // ── "On this phone: saved just now" / "Online: saved 2 min ago" (card D2) ───
@@ -1688,7 +1705,7 @@ export async function syncSlotsFromCloud(
   accountScope: string, skipSlot: number,
 ): Promise<{ updated: number[]; clash: number[] }> {
   const out = { updated: [] as number[], clash: [] as number[] };
-  if (accountScope === ANON_SCOPE || accountScope.startsWith(`${ANON_SCOPE}#`)) return out;
+  if (!isSignedInScope(accountScope)) return out;
   const lines = await loadCloudStamps();
   if (!lines) return out;
   const keep = getOtherDeviceWarning();

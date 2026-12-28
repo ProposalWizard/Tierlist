@@ -20,6 +20,7 @@ import {
 import { rouletteRound, slotsRound, blackjackDeal, blackjackHit, blackjackStand, horseBetRound } from "@/lib/star/casinoRounds";
 import { casinoMode, casinoCall, playOrLocal, resetCasinoMode, newPlayKey, CASINO_OFFLINE_MESSAGE } from "@/lib/star/casinoClient";
 import GoalieMode from "./GoalieMode";
+import { goaliePaidLeft } from "@/lib/star/goaliePay";
 import {
   ScreenShell, WalletPill, PressButton, RiseIn, Glow, Shine, Pop, Burst, FloatText,
   ShakeX, LossFlash, WinCelebration, useTrigger, useCountUp, useClubTheme, rgba, tint,
@@ -54,6 +55,8 @@ interface Props {
   onBuyHorse: (horse: Horse, price: number) => void;
   onRenameHorse: (name: string) => void;
   onPlaceBet: (bet: Omit<CompetitionBet, "id">) => void;
+  /** Goalie Mode's one paid go this week has started (lib/star/goaliePay.ts). */
+  onGoalieGo?: () => void;
   /** Open straight into one game, with no menu (the 3D casino: each table
    *  opens its own game). Leaving that game then calls onExit(bank). */
   startGame?: CasinoGameId;
@@ -121,7 +124,7 @@ export default function CasinoMenu(props: Props) {
   return <HudCtx.Provider value={props.hud ?? null}><CasinoInner {...props} /></HudCtx.Provider>;
 }
 
-function CasinoInner({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRenameHorse, onPlaceBet, startGame }: Props) {
+function CasinoInner({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRenameHorse, onPlaceBet, onGoalieGo, startGame }: Props) {
   const [game, setGameRaw] = useState<"menu" | CasinoGameId>(startGame ?? "menu");
   const [bank, setBank] = useState(bankStart);
   const [bet, changeBet] = useCasinoBet(bank, bankStart);
@@ -175,10 +178,11 @@ function CasinoInner({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRen
     return (
       <GoalieMode
         bank={bank}
-        bet={bet}
+        wage={career.contract.wage}
+        paidLeft={goaliePaidLeft(career)}
+        onPaidGo={onGoalieGo}
         onSetBank={setBank}
         onExit={() => setGame("menu")}
-        onChangeBet={changeBet}
         backLabel={startGame ? "Back" : "Menu"}
       />
     );
@@ -234,7 +238,7 @@ const GAMES: { id: "blackjack" | "roulette" | "slots" | "horses" | "bets" | "goa
   { id: "slots", icon: "🎰", label: "SLOTS", sub: "Three sevens pays 20×", color: "#f59e0b" },
   { id: "horses", icon: "🐎", label: "HORSE RACING", sub: "Back a horse, or race your own", color: "#a16207" },
   { id: "bets", icon: "🏆", label: "COMPETITION BETS", sub: "Who wins the league and the cups", color: "#6366f1" },
-  { id: "goalie", icon: "🧤", label: "GOALIE MODE", sub: "Save shots, stack the multiplier", color: "#0ea5e9" },
+  { id: "goalie", icon: "🧤", label: "GOALIE MODE", sub: "One paid go a week, then play for fun", color: "#0ea5e9" },
 ];
 
 function Menu({ bank, career, onExit, onPick }: { bank: number; career: CareerState; onExit: () => void; onPick: (g: (typeof GAMES)[number]["id"]) => void }) {

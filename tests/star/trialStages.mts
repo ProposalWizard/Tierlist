@@ -150,18 +150,12 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
         JSON.stringify(freeKickSetup(a, rep)) === JSON.stringify(freeKickSetup(b, rep)),
         `seed ${seed}: free kick ${rep} is the same free kick`,
       );
-      check(
-        visionSetup(a, rep).correct === visionSetup(b, rep).correct,
-        `seed ${seed}: the right pass is the same pass — otherwise a reload shows you the answer`,
-      );
     }
   }
   // Different reps are different problems, or it is one kick five times.
   const t = startTrial(9);
   const spots = new Set(Array.from({ length: 4 }, (_, r) => JSON.stringify(freeKickSetup(t, r).ball)));
   check(spots.size > 1, "the free kicks are not all from the same spot");
-  const answers = new Set(Array.from({ length: 6 }, (_, r) => visionSetup(t, r).correct));
-  check(answers.size > 1, "the right pass is not always the same option");
 
   // Re-opening the game leaves the free kick exactly as it was (card G11).
   let reloaded = t;
@@ -209,23 +203,18 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   // The properties that actually matter, measured across many trials rather
   // than asserted off one: two trials differing ONLY in `reloads` must ask
   // different questions.
-  let visionDiffered = 0, leanDiffered = 0, trials = 0;
+  // (Find the pass draws its pictures in trialPass.ts: tests/star/trialPass.mts.)
+  let leanDiffered = 0, trials = 0;
   for (let seed = 0; seed < 300; seed++) {
     const a = startTrial(seed);
     const b = resume(a);
     trials++;
-    const answersA = Array.from({ length: Math.max(REPS.vision, 6) }, (_, r) => visionSetup(a, r).correct).join(",");
-    const answersB = Array.from({ length: Math.max(REPS.vision, 6) }, (_, r) => visionSetup(b, r).correct).join(",");
-    if (answersA !== answersB) visionDiffered++;
     const leansA = Array.from({ length: REPS.penalties }, (_, r) => Math.sign(penaltySetup(a, r).keeperLean)).join(",");
     const leansB = Array.from({ length: REPS.penalties }, (_, r) => Math.sign(penaltySetup(b, r).keeperLean)).join(",");
     if (leansA !== leansB) leanDiffered++;
   }
-  // Not 100 %: six answers out of three-to-eight options can coincide by luck,
-  // and so can five coin flips. What must not happen is a resume that reliably
+  // Not 100 %: a few coin flips can coincide by luck. What must not happen is a resume that reliably
   // hands back the same afternoon.
-  check(visionDiffered > trials * 0.9,
-    `only ${visionDiffered}/${trials} resumes changed the vision answers`);
   check(leanDiffered > trials * 0.85,
     `only ${leanDiffered}/${trials} resumes changed which way the keeper went`);
 }
@@ -288,18 +277,18 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   );
 
   // Vision: right man, and how fast you saw it.
-  const v = visionSetup(startTrial(1), 0);
-  const quick = visionQuality(v.correct, v, 0.05);
-  const slow = visionQuality(v.correct, v, v.window * 0.95);
-  const wrong = visionQuality((v.correct + 1) % v.options, v, 0.1);
-  const nothing = visionQuality(null, v, v.window);
+  const w1 = visionSetup(startTrial(1), 0).window;
+  const quick = visionQuality(true, w1, 0.05);
+  const slow = visionQuality(true, w1, w1 * 0.95);
+  const wrong = visionQuality(false, w1, 0.1);
+  const nothing = visionQuality(null, w1, w1);
   check(quick > slow, "seeing it quickly is worth more than seeing it late");
   check(slow > wrong, "the right pass late still beats the wrong one");
   check(wrong > nothing, "a wrong pass beats never lifting your head");
   check(nothing === 0, "…which is worth nothing at all");
   check(quick <= 1 && slow >= 0, "vision scores stay in range");
   // Taking longer than the window cannot go negative.
-  check(visionQuality(v.correct, v, 999) >= 0, "a very late correct pass is still not negative");
+  check(visionQuality(true, w1, 999) >= 0, "a very late correct pass is still not negative");
 
   // ── THE TOP OF THIS STAGE HAS TO BE REACHABLE BY A PERSON ──
   //
@@ -309,12 +298,12 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   // stage answered CORRECTLY six times could not reach the ceiling the score
   // is measured against. Every other stage in the trial has a ceiling good
   // play actually reaches. See `visionQuality`'s own note for the numbers.
-  check(visionQuality(v.correct, v, 0) === 1, "an instant right pass is not a perfect one");
-  check(visionQuality(v.correct, v, visionFreeSeconds(v.window)) === 1,
+  check(visionQuality(true, w1, 0) === 1, "an instant right pass is not a perfect one");
+  check(visionQuality(true, w1, visionFreeSeconds(w1)) === 1,
     "a right pass inside the reaction allowance is not a perfect one");
-  check(visionQuality(v.correct, v, visionFreeSeconds(v.window) + 0.01) < 1,
+  check(visionQuality(true, w1, visionFreeSeconds(w1) + 0.01) < 1,
     "…and past it, speed starts costing you again");
-  check(visionQuality(v.correct, v, v.window) >= 0.649,
+  check(visionQuality(true, w1, w1) >= 0.649,
     "the right man, however late, is still worth the base");
 
   for (const w of [0.2, 0.5, 0.85, 0.95, 1.5, 2.6, 6]) {
@@ -620,11 +609,10 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
     const tight = visionSetup(withEvent("tight-margins", "vision"), 0);
     check(snap.window < base.window, "no time on it");
     check(snap.window >= SNAP_DECISION_FLOOR, "…but never shorter than the hardest ordinary rep in the game");
-    check(crowd.options > base.options, "busy in there");
-    check(crowd.options <= CROWDED_PICTURE_MAX, "…up to the ceiling the picture can be read at");
-    check(crowd.correct >= 0 && crowd.correct < crowd.options, "…and the answer is still one of the men drawn");
-    check(tight.margin < base.margin, "nothing in it");
-    check(tight.margin >= TIGHT_MARGINS_FLOOR, "…but still a real gap rather than a guess");
+    check(crowd.ask.options > base.ask.options, "busy in there");
+    check(crowd.ask.options <= CROWDED_PICTURE_MAX, "…up to the ceiling the picture can be read at");
+    check(tight.ask.margin < base.ask.margin, "nothing in it");
+    check(tight.ask.margin >= TIGHT_MARGINS_FLOOR, "…but still a real gap rather than a guess");
   }
 
   // Penalties: the one that takes information away rather than adding

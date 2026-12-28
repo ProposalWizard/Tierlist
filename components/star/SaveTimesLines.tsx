@@ -4,6 +4,7 @@ import type { CareerState } from "@/lib/star/types";
 import { saveTimes, thisDeviceKind, type SaveTimes } from "@/lib/star/storage";
 import { timeAgo } from "@/lib/star/saveClash";
 import { PACKED_APP } from "@/lib/app/packed";
+import { appBackupOn } from "@/lib/app/signInState";
 
 /**
  * WHEN THIS CAREER WAS LAST SAVED (card D2, 24 Dec 2026): "On this phone:
@@ -36,7 +37,7 @@ export default function SaveTimesLines({ accountScope, slot, career, now: fixedN
   if (!times) return null;
 
   const here = thisDeviceKind();
-  const o = PACKED_APP ? null : times.online;
+  const o = PACKED_APP && !appBackupOn() ? null : times.online;
   const bad = times.device === null || o?.state === "behind";
   const last = o?.at ? timeAgo(o.at, now) : null;
   return (

@@ -38,7 +38,7 @@ import Headshot3D, { HeadshotCareer, useHeadshotId } from "./Headshot3D";
 import { signing3dBlocker } from "./SigningScene3D";
 import { useYouLook } from "./Farewell";
 import { headshotLookFor } from "@/lib/star/headshot3d/look";
-import { toonYou, yourOwnToonHead } from "@/lib/star/style3d/toon/bodies";
+import { toonYou } from "@/lib/star/style3d/toon/bodies";
 import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
 
@@ -181,7 +181,7 @@ function PreloadFaces({ plan }: { plan: AwardsPlan }) {
       for (const n of men) {
         if (dead) return;
         const id = idOf(n.name, n.club, n.isYou);
-        await makeHeadshot(id, headshotLookFor({ id, you: n.isYou, kit: kitsOf(n.club).home }, toonYou(), yourOwnToonHead())).catch(() => null);
+        await makeHeadshot(id, headshotLookFor({ id, you: n.isYou, kit: kitsOf(n.club).home }, toonYou())).catch(() => null);
       }
     });
     return () => { dead = true; };

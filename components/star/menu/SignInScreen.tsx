@@ -8,6 +8,7 @@
  * The button goes straight to Google, the way the /auth page's own Google button does (same way back into the game).
  * Accounts made with an email keep their way in: "Sign in with email" opens /auth.
  * `guest`: guest play's own button (components/guest/GuestPlayButton.tsx), only while guest play is switched on.
+ * It is then the gold one ("Play now"), and Google is the plain button under it for players who have an account.
  */
 import { useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -43,11 +44,17 @@ export default function SignInScreen({ next, guest }: { next: string; guest?: Re
       <div className="mm-menu">
         <div className="mm-headline">Every legend starts here</div>
         {guest && <div className="mm-guest">{guest}</div>}
+        {guest ? (
+          <button type="button" className="mm-signin-second" onClick={google} disabled={busy} data-sign-in-google>
+            <GoogleMark />{busy ? "Opening Google" : "Sign in with Google"}
+          </button>
+        ) : (
         <button type="button" className="mm-continue mm-rise mm-solo" onClick={google} disabled={busy} data-sign-in-google>
           <span className="mm-gold"><i className="mm-shine" aria-hidden /><GoogleMark />{busy ? "Opening Google" : "Sign in with Google"}</span>
         </button>
+        )}
         {error && <p className="mm-signin-error" role="alert">Couldn&apos;t open Google. Try again.</p>}
-        <p className="mm-signin-free">Free to play. Sign in once.<small>Your career saves as you go, on every device.</small></p>
+        {!guest && <p className="mm-signin-free">Free to play. Sign in once.<small>Your career saves as you go, on every device.</small></p>}
         <a className="mm-signin-email" href={`/auth?next=${encodeURIComponent(next)}`}>Sign in with email</a>
       </div>
     </main>

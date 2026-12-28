@@ -12,6 +12,7 @@ FACT-ENG-010 | Live chances (Leo, 31 Oct 2026): own switch kib-live-chances, off
 FACT-ENG-011 | Live chances first touch (Leo, 1 Nov 2026): a quick flick from the ring is ONE touch; the keeper rushes in one-on-ones and either smothers it or is beaten. | team,engine
 FACT-ENG-012 | Live chances: the player's stats set the skill (technique, pace, vision, power; liveDialsFor), and everyone moves (defenders close down/cover/chase the touch, team-mates carry on their runs). | team,engine
 FACT-ENG-013 | Match free kicks: a ball into the very top corner beats the keeper about 4 in 5 (FREE_KICK.corner, cornerness); was 11% against a 92 keeper. | engine
+FACT-ENG-014 | The trial's Take him on is the match's own top-down dribble and its Find the pass is training's Pick the Pass; nothing in the trial has its own picture or loop any more. | engine
 PRO-ENG-001 | After a match engine change: say so in the reply and patch notes, run the match tests and playtest before pushing. | engine,process,deploy,style
 RUL-ENG-001 | [SUPERSEDED] The match engine may change, with a warning: the engine-warn hook asks every time with a red notice. | engine
 RUL-ENG-002 | Every screen except the real match mounts EnginePlay; a feature never gets its own loop. | engine,rule
@@ -21,3 +22,4 @@ RUL-ENG-005 | The real match (app/star-dev/page.tsx) is the only screen that mou
 RUL-ENG-006 | Shared mechanics, not a shared picture: a mode keeps the real ball and picks what is on the pitch with scene. | engine
 RUL-ENG-007 | The match engine may change; the engine-warn hook warns Claude and never stops to ask the person (Mikey, 25 Oct 2026). | engine,team,rule
 RUL-ENG-008 | Every gameplay change must reach every test page, training and the trial the same day; only a marked, named difficulty may differ (trial/training free-kick keeper). | ui,rule,engine
+RUL-ENG-009 | Casino Goalie Mode keeps its own ball (you are the keeper, which the match engine does not offer) and has one paid go a week, the stake a tenth of your weekly wage, at best about 1.2 weeks' wages. | engine,economy

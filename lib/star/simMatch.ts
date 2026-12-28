@@ -55,6 +55,7 @@ import type { ChanceEntry, ChanceOutcome } from "./chanceLog";
 import { energyFactorFor, energyPerMinute, clampEnergy, tiredKickSkills } from "./energy";
 import { pickSquadScorer, pickSquadAssist } from "./squadData";
 import { gymSkillBonus } from "./gym/effect";
+import { stillOn } from "./cards";
 import { startingTeammateRoles, onPitchToday, fillMissingFromFullRoster, opponentStartingXI } from "./teamsheet";
 
 export type SimOutcome = ChanceOutcome;
@@ -179,15 +180,18 @@ export function simulateOwnMatch(career: CareerState, fixture: Fixture, o: SimOp
   const me = `${career.player.firstName} ${career.player.lastName}`;
   const goalEvents: GoalEvent[] = [];
   const oppGoalEvents: OppGoalEvent[] = [];
+  /** The men still on at this minute: nobody scores after his red card (cards.ts). */
+  const mates = (minute = Infinity) => stillOn(onPitch, st.bookings, "user", minute);
   const name = (events: HiddenMatchEvent[]) => {
     for (const e of events) {
       if (!e.isGoal) continue;
       if (e.teammateGoal) {
-        const scorer = pickSquadScorer(onPitch, rng);
-        const assist = scorer ? pickSquadAssist(onPitch, scorer.id, rng) : null;
+        const on = mates(e.minute);
+        const scorer = pickSquadScorer(on, rng);
+        const assist = scorer ? pickSquadAssist(on, scorer.id, rng) : null;
         goalEvents.push({ minute: e.minute, scorer: scorer?.name ?? "Team-mate", assist: assist?.name, isUserGoal: false });
       } else if (oppXI) {
-        const cands = oppXI.map((p) => ({ id: p.id, name: p.name, position: p.role }));
+        const cands = stillOn(oppXI.map((p) => ({ id: p.id, name: p.name, position: p.role })), st.bookings, "opponent", e.minute);
         const scorer = pickSquadScorer(cands, rng) ?? { id: "unnamed", name: "Opponent", position: "ST" as const };
         const assist = scorer.id !== "unnamed" ? pickSquadAssist(cands, scorer.id, rng) : null;
         oppGoalEvents.push({ minute: e.minute, scorerId: scorer.id, scorer: scorer.name, assistId: assist?.id, assist: assist?.name });
@@ -229,8 +233,8 @@ export function simulateOwnMatch(career: CareerState, fixture: Fixture, o: SimOp
       if (u < odds.goal + odds.assist) {
         // Your shot, his rebound: his goal, your assist — as the real match credits it.
         t.assists += 1; t.passes += 1; chances.push({ minute, kind, outcome: "rebound" });
-        const fwd = onPitch.filter((p) => ["ST", "CAM", "LW", "RW", "CM"].includes(p.position));
-        const scorer = pickSquadScorer(fwd.length ? fwd : onPitch, rng);
+        const fwd = mates().filter((p) => ["ST", "CAM", "LW", "RW", "CM"].includes(p.position));
+        const scorer = pickSquadScorer(fwd.length ? fwd : mates(), rng);
         goalEvents.push({ minute, scorer: scorer?.name ?? "Team-mate", assist: me, isUserGoal: false, how: kind });
         return "goal";
       }
@@ -241,8 +245,8 @@ export function simulateOwnMatch(career: CareerState, fixture: Fixture, o: SimOp
     t.passes += 1;
     if (odds.score > 0 && rng() < odds.score) {
       t.assists += 1; chances.push({ minute, kind, outcome: "assist" });
-      const fwd = onPitch.filter((p) => ["ST", "CAM", "LW", "RW", "CM"].includes(p.position));
-      const scorer = pickSquadScorer(fwd.length ? fwd : onPitch, rng);
+      const fwd = mates().filter((p) => ["ST", "CAM", "LW", "RW", "CM"].includes(p.position));
+      const scorer = pickSquadScorer(fwd.length ? fwd : mates(), rng);
       goalEvents.push({ minute, scorer: scorer?.name ?? "Team-mate", assist: me, isUserGoal: false, how: kind });
       return "goal";
     }
