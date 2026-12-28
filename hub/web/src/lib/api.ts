@@ -15,7 +15,10 @@ let refused: (() => void) | null = null;
 /** The hub said no: this page may have an old idea of what this person may do here. */
 export const onRefused = (fn: () => void) => { refused = fn; };
 
-export async function call<V>(path: string, body?: unknown, o: { quiet?: boolean } = {}): Promise<{ value: V; changed: string[] }> {
+/** How many questions and changes are on their way. */
+export const going = { n: 0 };
+export async function call<V>(path: string, body?: unknown, o: { quiet?: boolean } = {}): Promise<{ value: V; changed: string[] }> { going.n++; try { return await send<V>(path, body, o); } finally { going.n--; } }
+async function send<V>(path: string, body: unknown, o: { quiet?: boolean }): Promise<{ value: V; changed: string[] }> {
   let r: Response;
   try {
     r = await fetch(path, body === undefined ? { signal: AbortSignal.timeout(30_000) } : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) });

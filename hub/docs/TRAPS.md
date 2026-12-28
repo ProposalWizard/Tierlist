@@ -50,6 +50,9 @@ of memory. The three rules are in `BUILDING.md` ("Keep it cheap"). What goes wro
 - An answer the server makes itself doesn't get the headers of `web/public/_headers`. A page made there sets its own:
   `content-security-policy`, `x-frame-options: DENY`, `x-content-type-options: nosniff`, `cache-control: no-store`.
 - What is written into the page goes through `inPage` (`core/first.ts`), or a title can end the box it stands in.
+- An update spreads over Cloudflare's machines in about half a minute. Until then one machine sends the new page and another, still the old hub, is asked
+  for its files. On 28 December 11 of 34 visits in that half minute stayed empty. So every version's files are in the storage too (`site/assets/`), sent
+  there before the hub (`deploy.mjs`) and handed out by `another()` in `page.ts`. Never send the hub without that step.
 
 ## Claude's connector: worker/connector
 
@@ -114,6 +117,8 @@ of memory. The three rules are in `BUILDING.md` ("Keep it cheap"). What goes wro
 - What a page only shows in passing gets a `~` in `lib/areas.ts`: it is asked for again when somebody comes back to the page. A page that
   nobody can see asks for nothing (`lib/live.ts`).
 - `/save` saves nothing before somebody presses the button: any website can open that address.
+- The hub is an app that stays open for days. `lib/newer.ts` takes a new version at a change of page, unless something is on its way. What must not be
+  cut off says so on `beforeunload`; that is what it asks.
 - A new key or a private link is shown once. It stays out of the address, the title, `localStorage` and the undo history.
 
 ## Scripts and the command line
