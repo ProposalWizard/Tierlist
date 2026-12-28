@@ -1,0 +1,503 @@
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; cat $S/solve.mts | cut -c1-300 | head -60; grep -n "sunDir\|MATCH_LIGHT" -r lib/star/style3d --include=*.ts | grep -v "real/lights\|real/tod" | cut -c1-190 | head -20; sed -n 246,262p lib/star/style3d/real/look.ts | cut -c1-240; sed -n 496,504p lib/star/style3d/real/arena.ts | cut -c1-300; grep -n "function TodLook\|play?: boolean" lib/star/style3d/real/look.ts; grep -n "uSpec\|FRAG_SPEC" lib/star/style3d/real/pitch.ts | head; sed -n 212,222p lib/star/style3d/real/look.ts | cut -c1-300
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed
+python3 - <<'E'
+R='lib/star/style3d/real/'
+def sub(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a[:90],s.count(a)); s=s.replace(a,b)
+    open(p,'w').write(s)
+# ---- spec types
+sub(R+'packSpecs.ts',[
+('  /** Real trees behind the stands; club flags along the top of them. */\n  trees?: boolean; flags?: boolean;',
+'''  /** Real trees behind the stands; club flags along the top of them; a terrace of brick houses behind the trees. */
+  trees?: boolean; flags?: boolean; houses?: boolean;
+  /** Its own sun: where it stands, its colour. Low = long shadows. */
+  sun?: Partial<Record<TimeOfDay, { sunDir: V3; sunColor?: string }>>;
+  /** The most a man's live shadow takes away (0.55 without it). */
+  shadow?: number;
+  /** The same look at a big club: what changes there (full stands instead of trees). */
+  big?: Partial<LookWorld>;'''),
+('    wear: number; scars: number; daubs: number; leaves: number;\n','''    wear: number; scars: number; daubs: number; leaves: number;
+    /** Real turf (playPitch.ts uRich): how much each blade shows, puddles that mirror what stands round the ground, pools of floodlight. */
+    rich?: Record<TimeOfDay, { blades: number; puddles: number; pools: number; /** what stands on the horizon, as a puddle shows it */ dark: string; /** the sky over it, the same */ sky: string }>;
+'''),
+('vivid: number; tint?: V3 };\n','vivid: number; tint?: V3; /** Coats and scarves of every colour instead of the club\'s (0..1) */ coats?: number };\n'),
+])
+# ---- lights
+sub(R+'lights.ts',[
+('export function matchLights(','''/** The hour as a pack lights it in the match: a look can stand its own sun (packSpecs.ts LookWorld.sun). */
+export const todOf = (tod: TimeOfDay, pack: TexturePack): TodLook => ({ ...TODS[tod], ...(packSpecOf(pack)?.world?.sun?.[tod] ?? {}) });
+
+export function matchLights('''),
+('    L.cast = Math.min(L.cast, 0.55);\n    L.pitch = { ...L.pitch, grass: t.paint','    L.cast = Math.min(L.cast, spec.world.shadow ?? 0.55);\n    L.pitch = { ...L.pitch, grass: t.paint'),
+('more: [t.wear, t.scars, t.daubs, t.leaves] }','more: [t.wear, t.scars, t.daubs, t.leaves], rich: t.rich?.[tod] }'),
+])
+s=open(R+'playGrass.ts').read(); import re
+i=s.index('own?:'); print(s[i:i+260])
+s=s.replace('more: w.more, ground','more: w.more, rich: w.rich, ground'); open(R+'playGrass.ts','w').write(s)
+# ---- pitch
+sub(R+'pitch.ts',[
+('  line?: string; more?: [number, number, number, number];','  line?: string; more?: [number, number, number, number];\n  /** Real turf: blades, puddles, pools of floodlight, and what a puddle mirrors (playPitch.ts uRich). */\n  rich?: { blades: number; puddles: number; pools: number; dark: string; sky: string };'),
+('uMore: { value: new T.Vector4(1, 0, 0, 0) },\n','uMore: { value: new T.Vector4(1, 0, 0, 0) },\n      uRich: { value: new T.Vector3(0, 0, 0) }, uDark: { value: new T.Color("#2c3a30") }, uMirror: { value: new T.Color("#9fb0bd") },\n'),
+('if (t.line) u.uLine.value.set(t.line); }','if (t.line) u.uLine.value.set(t.line); const q = t.rich; u.uRich.value.set(q?.blades ?? 0, q?.puddles ?? 0, q?.pools ?? 0); if (q) { u.uDark.value.set(q.dark); u.uMirror.value.set(q.sky); } }'),
+('.replace("#include <lights_fragment_end>", FRAG_SPEC);','.replace("#include <lights_fragment_end>", play ? FRAG_SPEC.replace("reflectedLight.directSpecular", "sk = mix(sk, 1.0, gPud);\\n  reflectedLight.directSpecular") : FRAG_SPEC);'),
+('h-pitch-play-v3','h-pitch-play-v4'),
+])
+sub(R+'playPitch.ts',[
+('float gRelief = 0.0;\n','uniform vec3 uRich;    // each blade seen, puddles, pools of floodlight (all 0 in every other look)\nuniform vec3 uDark, uMirror; // what a puddle shows: the trees and roofs round the ground, the sky over them\nfloat gRelief = 0.0;\nfloat gPud = 0.0;\n'),
+('  // a painted pitch: broad daubs','''  // each blade: its root in the shade of the others, its tip in the sun
+  g *= mix(vec3(1.0), mix(vec3(0.66, 0.84, 0.9), vec3(1.26, 1.12, 0.7), smoothstep(0.52, 1.02, det.g)), uRich.x * (1.0 - gFar));
+
+  // a painted pitch: broad daubs'''),
+('uMore.y * 0.72 * smoothstep(0.53, 0.7, nA.g * 0.45 + nB.r * 0.35 + nB.b * 0.2);','uMore.y * mix(0.72, 1.1, step(0.001, uRich.x)) * smoothstep(mix(0.53, 0.6, step(0.001, uRich.x)), 0.7, nA.g * 0.45 + nB.r * 0.35 + nB.b * 0.2);'),
+('thin * 0.75 * smoothstep(0.4, 1.0, uMore.x));','thin * 0.75 * smoothstep(0.4, 1.0, uMore.x) * (1.0 - 0.6 * step(0.001, uRich.x)));'),
+('smoothstep(0.76, 0.8, nC.b) *','smoothstep(0.76 + 0.045 * step(0.001, uRich.x), 0.8 + 0.03 * step(0.001, uRich.x), nC.b) *'),
+('  // wet: soaked darker, the sky in the hollows','''  // the lamps' own pools: two each side of either half, the grass between them deeper
+  vec2 l1 = (vec2(abs(P.x), q.y) - vec2(13.0, 9.0)) / vec2(17.0, 13.0), l2 = (vec2(abs(P.x), q.y) - vec2(13.0, 36.0)) / vec2(17.0, 14.0);
+  col *= 1.0 + uRich.z * (exp(-dot(l1, l1)) + exp(-dot(l2, l2)) - 0.6);
+
+  // standing water in the hollows: a dark wet edge, then a mirror: low down the trees and roofs, higher up the sky
+  float low = nB.r * 0.55 + nA.g * 0.3 + nB.b * 0.15 + gWear * 0.05 + (nC.r - 0.5) * 0.05, pudR = 1.0 - smoothstep(20.0, 34.0, abs(P.x) - 6.0 * nB.g);
+  gPud = uRich.y * smoothstep(0.625, 0.645, low) * inPitch * (1.0 - gPaint * 0.8) * pudR;
+  col *= 1.0 - 0.38 * step(0.001, uRich.y) * smoothstep(0.585, 0.63, low) * inPitch * pudR;
+  float line = 0.2 + (nB.g - 0.5) * 0.16 + (nC.g - 0.5) * 0.05;
+  col = mix(col, mix(uDark, uMirror, smoothstep(line - 0.015, line + 0.035, up)), gPud * (0.5 + 0.45 * pow(1.0 - up, 2.0)));
+
+  // wet: soaked darker, the sky in the hollows'''),
+('col *= 1.0 - soak * (0.16 + 0.24 * pud);','pud *= 1.0 - step(0.001, uRich.x);\n  col *= 1.0 - soak * (0.16 + 0.24 * pud);'),
+('soak * (0.08 + 0.42 * pud) *','soak * (0.08 * (1.0 - 0.7 * step(0.001, uRich.x)) + 0.42 * pud) *'),
+('roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, uWet);','roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, uWet);\nroughnessFactor = mix(roughnessFactor, 0.2, gPud);'),
+('* uBump * (1.0 - gFar);','* uBump * (1.0 - gFar) * (1.0 - gPud);'),
+])
+# ---- crowd: coats
+sub(R+'playCrowd.ts',[
+('uniform vec2 uSkin;\n','uniform vec2 uSkin;\nuniform float uCoats;\n'),
+('  vec3 kit = hs < 0.44 ? one : hs < 0.63 ? two : coat;','''  // (a small ground on a cold day: most came in their own coat, brighter ones among them, and the club is in the scarves)
+  if (uCoats > 0.0) { float h3 = fract(h2 * 7.13 + hs * 3.1); coat = mix(coat * 1.25, h3 < 0.17 ? vec3(0.5, 0.12, 0.06) : h3 < 0.32 ? vec3(0.55, 0.36, 0.08) : h3 < 0.46 ? vec3(0.1, 0.28, 0.3) : h3 < 0.6 ? vec3(0.46, 0.4, 0.3) : h3 < 0.72 ? vec3(0.2, 0.3, 0.12) : h3 < 0.84 ? vec3(0.32, 0.14, 0.2) : vec3(0.16, 0.2, 0.3), uCoats); }
+  vec3 kit = hs < 0.44 - 0.24 * uCoats ? one : hs < 0.63 - 0.33 * uCoats ? two : coat;'''),
+('kit = mix(one, kit, max(other','kit = mix(mix(one, coat * 0.8, uCoats * 0.7), kit, max(other'),
+])
+sub(R+'arena.ts',[
+('uFlash: { value: 0 } });','uFlash: { value: 0 }, uCoats: { value: world?.crowd.coats ?? 0 } });'),
+('"h-crowd-play-v2"','"h-crowd-play-v3"'),
+('import { ','import { terrace, type Terrace } from "./lookPaint";\nimport { ') if False else ('  let ring: TreeRing | null = null;','  let ring: TreeRing | null = null, homes: Terrace | null = null;'),
+('ring = treeRing(T, maps.trees, W, L); G.add(ring.mesh); }','ring = treeRing(T, maps.trees, W, L, !!world!.houses); G.add(ring.mesh); }\n    if (world!.houses) { homes = terrace(T, W, L); G.add(homes.mesh); }'),
+('      ring?.light(hour);','      ring?.light(hour); homes?.light(hour);'),
+])
+s=open(R+'arena.ts').read()
+m=re.search(r'import \{([^}]*)\} from "\./lookPaint";',s); s=s.replace(m[0],'import {'+m[1].rstrip()+', terrace, type Terrace } from "./lookPaint";'.replace(' ,',','))
+print(re.findall(r'.*ring\?\.dispose.*',s)); s=s.replace('ring?.dispose();','ring?.dispose(); homes?.dispose();')
+open(R+'arena.ts','w').write(s)
+# ---- look
+sub(R+'look.ts',[
+('world = o.play && withArena ? spec?.world ?? null : null;','small = o.play && withArena ? spec?.world ?? null : null;\n  /** At a big club the same grass and light with full stands (packSpecs.ts `big`). Until the look is chosen: ?ground=big. */\n  const bigGround = !!small?.big && (o.bigGround ?? (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ground") === "big"));\n  const world = small && bigGround ? { ...small, ...small.big } : small;'),
+('(own ? own.light(TODS[t]) : TODS[t])','(own ? own.light(TODS[t]) : world ? todOf(t, pack) : TODS[t])'),
+('  play?: boolean;\n','  play?: boolean;\n  /** A big club\'s ground, for a look that has a small one of its own. */\n  bigGround?: boolean;\n'),
+])
+s=open(R+'look.ts').read(); m=re.search(r'import \{([^}]*matchLights[^}]*)\} from "\./lights";',s); s=s.replace(m[0],m[0].replace('matchLights','matchLights, todOf',1)); open(R+'look.ts','w').write(s)
+E
+grep -n "TODS\|^import" lib/star/style3d/real/lights.ts lib/star/style3d/real/arena.ts | head -30 | cut -c1-200
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed
+python3 - <<'E'
+R='lib/star/style3d/real/'
+def sub(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a[:90],s.count(a)); s=s.replace(a,b)
+    open(p,'w').write(s)
+sub(R+'lights.ts',[('import type { TodLook } from "./tod";','import { TODS, type TodLook } from "./tod";')])
+sub(R+'playGrass.ts',[('more: [number, number, number, number] } }','more: [number, number, number, number]; rich?: Turf["rich"] } }')])
+sub(R+'lookPaint.ts',[
+('day: { top: "#6f97b4", mid: "#a5c0cc", low: "#dbe2dd", cloud: "#eef1ec", shade: "#93a9b5", land: "#8a9a8c", near: "#6d7a5e" }','day: { top: "#4a83b4", mid: "#8bb6d0", low: "#dfe8e3", cloud: "#f7f7f0", shade: "#8ea9ba", land: "#7f978c", near: "#5f7355" }'),
+('night: { top: "#0d1a33", mid: "#1c3050", low: "#3a5270", cloud: "#33496a", shade: "#13223c", land: "#1d2f45", near: "#142334", stars: true, glow: "#ffc877" }','night: { top: "#07112e", mid: "#122a5e", low: "#2f5390", cloud: "#27477f", shade: "#0c1c40", land: "#1a2f58", near: "#13233f", stars: true, glow: "#ffc877" }'),
+('halfW: number, len: number): TreeRing {','halfW: number, len: number, /** room between them for the houses behind */ open = false): TreeRing {'),
+('x += 8.5 + r() * 5) { put(x, -17','x += (8.5 + r() * 5) * (open ? 1.75 : 1)) { put(x, -17'),
+('z += 9.5 + r() * 6) {','z += (9.5 + r() * 6) * (open ? 1.5 : 1)) {'),
+])
+open(R+'lookPaint.ts','a').write('''
+/** A brick terrace as a flat picture: eight front doors, 48 m long and 10 m to the chimney pots. Painted for its hour: lamps are lit at dusk. */
+export function paintTerrace(g: CanvasRenderingContext2D, tod: TimeOfDay): void {
+  const W = g.canvas.width, H = g.canvas.height, n = 8, w = W / n, m = H / 10, Y = (h: number) => H - h * m;
+  let s = 73; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.clearRect(0, 0, W, H);
+  const lit = tod === "day" ? 0.08 : tod === "golden" ? 0.3 : 0.55;
+  const BRICK = ["#9a5540", "#8b4b39", "#a6644a", "#94583f", "#cbbb9b", "#874636"], DOOR = ["#27425c", "#5b2320", "#2c4a35", "#3a3a40", "#8a6a2c"];
+  for (let i = 0; i < n; i++) {
+    const x = i * w, brick = BRICK[Math.floor(r() * BRICK.length)], k = 0.96 + r() * 0.1;
+    // slate roof, course by course, a paler top
+    for (let c = 0; c < 9; c++) { g.fillStyle = mixHex("#59616b", "#8b939b", c / 8 * 0.7 + r() * 0.12); g.fillRect(x, Y(5.5 + (c + 1) * 0.3), w + 1, 0.3 * m + 1); }
+    g.fillStyle = brick; g.fillRect(x, Y(5.5 * k > 5.5 ? 5.5 : 5.5), w + 1, 5.5 * m);
+    // brick courses: a soft grain, not lines you can count
+    for (let q = 0; q < 240; q++) { g.fillStyle = r() < 0.5 ? "rgba(255,225,200,0.07)" : "rgba(40,14,8,0.1)"; g.fillRect(x + r() * w, Y(r() * 5.4), 3 + r() * 6, 2); }
+    g.fillStyle = "rgba(20,12,10,0.35)"; g.fillRect(x, Y(5.5), w + 1, 0.16 * m); // the shade under the gutter
+    g.fillStyle = "#e9e5da"; g.fillRect(x, Y(5.62), w + 1, 0.12 * m);
+    const win = (wx: number, wy: number, ww: number, wh: number) => {
+      const on = r() < lit;
+      g.fillStyle = "#eeeade"; g.fillRect(x + wx * m - 0.1 * m, Y(wy + wh) - 0.1 * m, (ww + 0.2) * m, (wh + 0.25) * m);
+      g.fillStyle = on ? "#ffd489" : "#33414e"; g.fillRect(x + wx * m, Y(wy + wh), ww * m, wh * m);
+      if (!on) { g.fillStyle = "rgba(190,214,228,0.35)"; g.fillRect(x + wx * m, Y(wy + wh), ww * m, wh * 0.35 * m); }
+      g.fillStyle = "#eeeade"; g.fillRect(x + (wx + ww / 2 - 0.03) * m, Y(wy + wh), 0.06 * m, wh * m); g.fillRect(x + wx * m, Y(wy + wh * 0.55), ww * m, 0.06 * m);
+    };
+    const u = w / m; win(u * 0.12, 3.4, 1.1, 1.35); win(u * 0.58, 3.4, 1.1, 1.35); win(u * 0.1, 0.9, 1.6, 1.4);
+    g.fillStyle = "#ece7da"; g.fillRect(x + (u * 0.6 - 0.12) * m, Y(2.35), 1.24 * m, 2.35 * m);
+    g.fillStyle = DOOR[Math.floor(r() * DOOR.length)]; g.fillRect(x + u * 0.6 * m, Y(2.2), 1.0 * m, 2.2 * m);
+    // the stack between two houses, its pots
+    if (i % 2 === 0) { const cx = x + w; g.fillStyle = mixHex(brick, "#3a1c14", 0.2); g.fillRect(cx - 0.55 * m, Y(9.2), 1.1 * m, 2.4 * m); g.fillStyle = "#d9cdb8"; g.fillRect(cx - 0.65 * m, Y(9.3), 1.3 * m, 0.16 * m); g.fillStyle = "#b5684c"; for (const d of [-0.38, -0.02, 0.32]) g.fillRect(cx + d * m - 0.09 * m, Y(9.85), 0.2 * m, 0.6 * m); }
+  }
+  // the garden walls and hedges along the pavement
+  for (let x = 0; x < W; x += 26) { g.fillStyle = r() < 0.55 ? mixHex("#3f5a34", "#5d7440", r()) : mixHex("#7c4434", "#94583f", r()); g.fillRect(x, Y(0.85 + r() * 0.35), 27, 1.3 * m); }
+}
+const TERRACE_LIGHT: Record<TimeOfDay, [number, number, number]> = { day: [0.95, 0.93, 0.9], golden: [1.1, 0.86, 0.62], night: [0.34, 0.4, 0.62] };
+export interface Terrace { mesh: any; light(tod: TimeOfDay): void; dispose(): void }
+/** The terraces round a small ground, behind its trees: one picture, one draw. */
+export function terrace(T: any, halfW: number, len: number): Terrace {
+  const c = document.createElement("canvas"); c.width = 1920; c.height = 400; const g = c.getContext("2d")!;
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  const p: number[] = [], uv: number[] = [], idx: number[] = [];
+  /** `a` and `b`: its two feet on the ground, left and right as the pitch sees it. */
+  const row = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number) => {
+    const i = p.length / 3, h = 10.4, y = -0.1;
+    p.push(ax, y, az, bx, y, bz, bx, y + h, bz, ax, y + h, az); uv.push(u0, 0, u1, 0, u1, 1, u0, 1); idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  };
+  const back = -39, far = len + 39, side = halfW + 38;
+  for (const [x0, x1, u0] of [[-86, -38, 0], [-29, 19, 0.25], [29, 77, 0]] as const) { row(x0, back, x1, back, u0, u0 + 1); row(x1, far, x0, far, u0, u0 + 1); }
+  for (const [z0, z1] of [[-24, 24], [34, 82], [92, 140]] as const) { row(-side, z1, -side, z0, 0.125, 1.125); row(side, z0, side, z1, 0.5, 1.5); }
+  tex.wrapS = T.RepeatWrapping;
+  const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(p, 3)); geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  const mat = new T.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: T.DoubleSide }); mat.forceSinglePass = true; mat.userData.noBake = true; mat.userData.overhead = true;
+  const mesh = new T.Mesh(geo, mat); mesh.name = "h-terrace"; mesh.userData.dynamic = true;
+  let at: TimeOfDay | null = null;
+  const light = (tod: TimeOfDay) => { if (at === tod) return; at = tod; paintTerrace(g, tod); tex.needsUpdate = true; mat.color.setRGB(...TERRACE_LIGHT[tod]); };
+  light("day");
+  return { mesh, light, dispose() { geo.dispose(); mat.dispose(); tex.dispose(); } };
+}
+''')
+s=open(R+'lookPaint.ts').read(); s=s.replace('Y(5.5 * k > 5.5 ? 5.5 : 5.5)','Y(5.5)').replace(', k = 0.96 + r() * 0.1;\n    // slate',';\n    // slate'); open(R+'lookPaint.ts','w').write(s)
+import re
+f=R+'lookTrials.ts'; s=open(f).read(); i=s.index('  rec: {'); j=s.index('  bigmatch: {')
+s=s[:i]+'''  rec: {
+    // a low clear sun and hard shadows, a picture with its blacks and its colour left in it
+    cast: 1.2, wet: 1, wetAdd: 0.4, hemi: 1.05, env: 0.85, sun: 1.25,
+    bake: { ao: 0.3, shade: 0 },
+    grade: { exposure: 1.0, contrastKeep: 1.0, sat: 1.12, tintKeep: 0.7, vignette: 0.4, lut: 0.7, bloom: 0.7 },
+    world: {
+      turf: {
+        paint: { day: ["#4a6441", "#486442"], golden: ["#4f7959", "#4d7756"], night: ["#6d806b", "#697c65"] },
+        dirt: { day: "#584d39", golden: "#5c5740", night: "#72624c" }, line: "#eceee4",
+        blades: 0.95, bump: 0.85,
+        ground: { lay: 0.05, cross: 0.03, clump: 0.7, patch: 0.3, edge: 0, pool: 0.02, haze: 0 },
+        wear: 1.25, scars: 0.9, daubs: 0, leaves: 1,
+        rich: {
+          day: { blades: 0.55, puddles: 0.85, pools: 0, dark: "#2f3a26", sky: "#a9c6d6" },
+          golden: { blades: 0.55, puddles: 0.85, pools: 0.1, dark: "#33301d", sky: "#e0b98c" },
+          night: { blades: 0.5, puddles: 0.9, pools: 0.42, dark: "#16243a", sky: "#8fb0e6" },
+        },
+      },
+      boards: { paint: "hoarding", light: { day: 0.5, golden: 0.46, night: 0.34 }, slide: 0 },
+      stands: { rows: 5 }, trees: true, houses: true,
+      sun: { day: { sunDir: [-0.78, 0.44, -0.34], sunColor: "#ffeccb" }, golden: { sunDir: [-0.84, 0.28, -0.36] } },
+      shadow: 0.8,
+      build: { steps: "#a59d8e", dark: "#6a6552", wall: "#5e7359", roof: "#7c7f78", steel: "#8f958c", glow: 0.25 },
+      crowd: { gain: { day: 1.1, golden: 1.55, night: 1.55 }, vivid: 0.5, tint: [1.08, 1, 0.9], coats: 0.85 },
+      sky: { paint: "rec", light: { day: 0.62, golden: 0.62, night: 0.8 } },
+      air: { day: { color: "#c9d9de", near: 85, far: 420 }, golden: { color: "#e3bd8c", near: 75, far: 400 }, night: { color: "#223d70", near: 85, far: 400 } },
+      // a big club: the same grass, light and people, and full stands round them
+      big: { stands: "bowl", trees: false, houses: false },
+    },
+  },
+'''+s[j:]
+open(f,'w').write(s)
+p='tests/star/pitchLight.mts'; s=open(p).read(); s=s.replace('TODS[tod]','todOf(tod, pack)').replace('skyStandIn }','skyStandIn, todOf }'); open(p,'w').write(s)
+p='tests/star/lookTrials.mts'; s=open(p).read(); s=s.replace('look: TODS[t]','look: todOf(t, id as never)').replace('import { matchLights }','import { matchLights, todOf }').replace('import { TODS } from "../../lib/star/style3d/real/tod";\n',''); open(p,'w').write(s)
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/solve.mts'; s=open(S).read(); s=s.replace('TODS[tod]','todOf(tod, pack)').replace('skyStandIn }','skyStandIn, todOf }',1); open(S,'w').write(s)
+E
+grep -n "TODS" tests/star/pitchLight.mts | head -3; tail -30 $S/solve.mts | cut -c1-240; npx tsx tests/star/pitchLight.mts --table | grep -E "^rec|FAIL|^-|PASS"
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; python3 - <<'E'
+import re,subprocess
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/'
+s=open(S+'solve.mts').read()
+s=re.sub(r' rec:\{.*\n',' rec:{day:[[96,138,42],[110,154,48],[104,74,46]],golden:[[104,134,40],[122,151,46],[112,76,44]],night:[[52,118,46],[60,132,52],[88,66,46]]},\n',s,count=1)
+open(S+'solve.mts','w').write(s)
+o=subprocess.run(['npx','tsx',S+'solve.mts'],capture_output=True,text=True).stdout; R={}
+for l in o.splitlines():
+    if l.startswith('rec'): print(l); p=l.split(); R[p[1]]=re.findall(r'#\w{6}',l)
+f='lib/star/style3d/real/lookTrials.ts'; x=open(f).read()
+x=re.sub(r'paint: \{ day: \[.*?\] \},','paint: { '+', '.join(f'{t}: ["{R[t][0]}", "{R[t][1]}"]' for t in('day','golden','night'))+' },',x,count=1)
+x=re.sub(r'dirt: \{ .*? \}','dirt: { '+', '.join(f'{t}: "{R[t][2]}"' for t in('day','golden','night'))+' }',x,count=1); open(f,'w').write(x)
+E
+npx tsx tests/star/pitchLight.mts; npx tsx tests/star/lookTrials.mts; npx tsx tests/star/playCrowd.mts | tail -n 2; cat $S/shots/sb/log.txt; tail -n 3 $S/ball/log4.txt; tail -n1 $S/shots/log.txt
+flock -w 500 /home/user/wt/tsc.lock env NODE_OPTIONS=--max-old-space-size=4200 npx tsc --noEmit -p tsconfig.json; echo tsc $?
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; sed -i 's/day: \["#5c6819", "#5b6838"\]/day: ["#506636", "#4e663c"]/; s/day: "#605646"/day: "#564a36"/' lib/star/style3d/real/lookTrials.ts; npx tsx tests/star/pitchLight.mts --table | grep -E "^rec|FAIL|^-|PASS"; npx tsx tests/star/lookTrials.mts; tail -n 2 $S/build-ball.log; ls -la --time-style=+%H:%M $S/build-ball.log; date +%H:%M; cat $S/shots/sb-run.txt $S/shots/run.txt | tail -n 5; ps -eo pid,etime,args | grep "speed/" | grep -v grep | cut -c1-190
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; kill 21877 25731; sleep 1
+cd /home/user/wt/screens; cp -r lib components app $S/look/; cd $S/look; python3 - <<'E'
+p='components/star/Match3DLayer.tsx'; s=open(p).read()
+a="const todRef = useRef(tod);"; assert s.count(a)==1
+s=s.replace(a,"{ const q = typeof window !== \"undefined\" ? new URLSearchParams(window.location.search).get(\"tod\") : null; if (q) tod = q as TimeOfDay; }\n  const todRef = useRef(tod);",1); open(p,'w').write(s)
+E
+cat $S/trim.sh | head -20
+cat > $S/a2.sh <<'E'
+#!/bin/bash
+# the stronger A: build, then its pictures (small ground day+night, big ground day+night, today and A in the evening), then the ball in the old kick view
+S=$(dirname "$0"); mkdir -p $S/shots/a2
+flock -w 9000 /home/user/wt/tsc.lock $S/build.sh $S/look > $S/build-look.log 2>&1
+tail -n1 $S/build-look.log | grep -q "exit 0" || exit 1
+flock -w 14000 /home/user/wt/gl2.lock $S/a2-in.sh
+E
+cat > $S/a2-in.sh <<'E'
+#!/bin/bash
+S=$(dirname "$0"); $S/serve2.sh start look || exit 1; cd $S/look; cp $S/looks.mjs .
+timeout 330 node looks.mjs $S/shots/a2 "rec,rec&ground=big" day,night medium 3149 > $S/shots/a2/log.txt 2>&1
+timeout 120 node ballk.mjs $S/ball > $S/ball/log4.txt 2>&1
+$S/serve2.sh stop look; echo ended >> $S/shots/a2/log.txt
+E
+chmod +x $S/a2.sh $S/a2-in.sh; ls $S/look/ballk.mjs
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; cd $S/look/app && mkdir -p $S/look-aside && for d in */; do d=${d%/}; [ -e "$S/next/app/$d" ] || mv -- "$d" "$S/look-aside/$d"; done; ls -d */ | tr '\n' ' '; du -sh $S/look-aside; df -h / | tail -n1; grep -c devtool $S/look/next.config.mjs
+
+##BASH /tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/a2.sh
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; for i in $(seq 57); do grep -q "ended" $S/shots/sb/log.txt 2>/dev/null && break; sleep 10; done; date +%H:%M; cat $S/shots/sb/log.txt; tail -n 1 $S/build-look.log; cat $S/shots/a2/log.txt
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed
+timeout 300 node scripts/run-star-tests.mjs -j 2 pitchLight lookTrials texturePacks size3d playCrowd perf3d tierLook storyMatches 2>&1 | tail -n 9
+git add -A lib tests && git status --short | head; git commit -q -m "The Rec look, stronger: rich blades, low sun with long shadows, floodlit pools under a deep blue night, puddles that mirror, brick terraces behind a lower stand; ?ground=big gives it full stands
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34"; git log --oneline -1
+for i in $(seq 27); do grep -q "ended" $S/shots/sb/log.txt 2>/dev/null && break; sleep 10; done; cat $S/shots/sb/log.txt | grep -v 404
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; for i in $(seq 56); do grep -q "day-rec&ground=big drib\|ended" $S/shots/a2/log.txt 2>/dev/null && break; sleep 10; done; grep -v 404 $S/shots/sb/log.txt; grep -v 404 $S/shots/a2/log.txt; ls $S/shots/a2; python3 - <<'E'
+from PIL import Image
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/shots/'
+o=Image.new('RGB',(5*390,844))
+for i,n in enumerate(['sb/day-storybook-aim','a2/day-rec-aim','a2/day-rec-drib','a2/day-rec&ground=big-aim','a2/day-rec&ground=big-drib']):
+    try: o.paste(Image.open(S+n+'.png').convert('RGB').resize((390,844),1),(i*390,0))
+    except Exception as e: print(e)
+o.save(S+'a.png')
+E
+
+##SUMMARY This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read, SendMessage, Skill, SubagentHandback, TaskStop, ToolSearch, WebFetch, WebSearch, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+## 1. Primary Request and Intent
+I am the **speed builder** subagent for Knowitball (Next.js 14, three.js football game). Tasks come from the lead agent ("main"/coordinator). Owner Harry is not a coder. Workspace `/home/user/wt/screens` (branch `wt-screens`).
+
+**Original order (still in force, from the lead):** own THE BALL and THE LOOK of the 3D match world. Harry, word for word: "Yeah the ball is also way to big and ball kick camera is bad, also the ball is extremely glossy, also I don't like the current texture pack". Kick camera = camera builder's. Three whole-look candidates (A The Rec, B Big match, C Storybook), "not a colour filter", boards calm, stripes low contrast, "no neon, no olive, no black shapes", "nothing heavier than now", "Harry picks; don't make one the default. Use gl2.lock for pictures." What he loves about the story's Rec: "the depth of the shot, the realness of the shot, the camera angle, how the floor looks, the rain ... the trees ... this shot just feels different to a lot of the game"; garden he called "very gloomy and non vivid".
+
+**LATEST ORDER from the lead (verbatim; current task):**
+"Good sheet. I've cropped it to the dribble view and asked Harry to pick, telling him C's net is being fixed. My own read as him: B hardly differs from today; C is flat; A has the most character but is washed out by day and dull at night, and he has twice said "gloomy, non vivid". So while he decides, build A stronger (still A, same cost or less): rich green grass with the real blade depth, haze only far away, clear sun direction with crisp long shadows by day, floodlit pools and a deep blue sky at night, wet sheen in patches that reflects, mud in the goalmouth, leaves fewer and lying flat, warm crowd with scarves and coats of different colours rather than dots, houses and trees behind a lower stand like the Rec scene he loved ("the depth of the shot, how the floor looks, the raindrops, the trees"). It must also fit a big stadium: trees only at small grounds; at a big ground the same grass and light with full stands. Then the same two pictures (day, night) beside today. Fix C's net and stop there on C. If he picks another, you switch. Address this before completing your current task."
+
+Earlier lead message also: "Don't chase the rain crash first; note it and test rain on its own after."
+
+Final report only via `SubagentHandback({message})` as the LAST step (not also via SendMessage). Progress to lead via SendMessage to `main` (load with ToolSearch "select:SendMessage" if not callable).
+
+### Constraints (verbatim where security/safety relevant)
+- "Work only there. Commit there, each fix by itself. Never push, never touch main or another worktree." Merge Harry only when the lead asks.
+- "Never edit scripts/one-engine-guard.mjs or its lists. Do not touch lib/star/loading/, the boot intro, components/star/legacy/, legacy-ui-2026-12/, or garden3d/sceneOld.ts. Files that belong to builders still at work (tell me the fault instead of fixing it): components/star/storyMode/**, lib/star/storyMode/**, lib/star/cutscene/story*, lib/star/garden3d/**, lib/star/style3d/toon/**, lib/star/skillMoves.ts, lib/star/style3d/skill*. … Never commit .env.local, lib/star/three3d/assetVersions.ts or lib/teamRoom/brainBundle.json. No new Supabase tables. No model names in anything you commit." lib/star/people/** and toon/clothes/{build,index,outfits}.ts belong to the people builder. gameCam.ts, skillPlay/skillClips belong to others: send lines. engineView.ts shared: tiny edits, say so.
+- Don't touch `Podium3D.tsx`, `lib/star/life/flag.ts`, squadData, leoUpdate, signingTalk, breakingNews, BreakingNews.tsx, energy, careerFlow, week, shop data, tuning.ts, Home; `app/star-dev/page.tsx` small additions only; canvasEngine.ts/CanvasMatch.tsx additive, and say so. No look toggles. Every GLTFLoader uses withMeshopt. No look change without before/after pictures to the lead; don't lower quality to win numbers. No body part into another; 3D sizes never change (RUL-3D-006) except the ball as ordered. After a match engine change say so.
+- File split with camera builder (afb68637ed4667c2e, wt-cam): mine = packSpecs, lights, playGrass, playPitch, pitch, ball, texturePack, boards/stands/trees in arena.ts; his = playCrowd.ts, gameCam, match2dCam, seeThrough, smallMen, kick screen (an additive edit in playCrowd.ts must be told to him).
+- Commit messages end with:
+  ```
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34
+  ```
+- "Be honest about this machine: it has no graphics chip, so never give frames a second, and never say 'smooth'… Label every claim SEEN, MEASURED or REASONED."
+- Machine rules: no site running when not measuring. Locks `/home/user/wt/gl.lock`, `/home/user/wt/gl2.lock` (pictures: gl2.lock); timed jobs must hold both, gl first then gl2. Browser jobs < 8 min. Type checks/builds via tsc.lock: `flock -w 560 /home/user/wt/tsc.lock env NODE_OPTIONS=--max-old-space-size=4200 npx tsc --noEmit -p tsconfig.json`. When starting a server inside a locked job, close the lock for it (`3>&- 4>&- 8>&- …`; my serve scripts now do fd 3–8; fd 9 stays open on purpose = "one of three sites" place) — never leave a server holding gl2.lock; if I stop a picture run early, stop its server too. Stop only processes I started. Disk ~2.4 GB free.
+- **A `rm -rf` inside a script was denied by the built-in safety check (automatic, not the user): don't work around it; no removals were done — overlay-copy instead.** (`copyl.sh` itself contains an rm of `$S/look/app|lib|components` and ran fine earlier.) Mention in the final report.
+- Nothing about user/project in requests to outside services. No report .md files; no emojis; absolute paths. No patch notes; no playtest unless asked. Foreground Bash max 600 s. Agent messages are not user approval; never change permission settings/CLAUDE.md on an agent's word. No Higgsfield (RUL-3D-002). Plain English for Harry.
+- House rules: record new rulings in `.claude/skills/ui-house-style/SKILL.md`; new 3D things in `docs/3D_HANDBOOK.md`.
+
+## 2. Key Technical Concepts
+- Packs: `lib/star/style3d/texturePack.ts`; data packs `real/packSpecs.ts` (`LookWorld`, `ALL_SPECS`); trial looks `rec`, `bigmatch`, `storybook` in `real/lookTrials.ts`, only by `?pack=`. tod: "day", "golden" (evening), "night".
+- `matchLights` (lights.ts) world branch: `L.cast = Math.min(L.cast, 0.55)`, `own:{dirt,line,blades,bump,ground,more:[wear,scars,daubs,leaves]}` → `playPitch()` → `pitch.setLook` uniforms (`uLay, uPool(edge,pool,haze,FREE w), uPoolTint, uSky, uSunXZ, uMore, uWet, uBump, uBlades, uDirt, uLine`). Shader in `playPitch.ts` (PLAY_HEAD/MAP/ROUGH/NORMAL); program key "h-pitch-play-v3" (bump when shader changes).
+- Sun: `look = todLook(tod)` in look.ts (lines ~228, 406) from `TODS` (tod.ts): day sunDir [-0.6,0.64,-0.48], int 3.1; golden [-0.74,0.34,-0.58]; night floods [-0.3,0.86,-0.4]. Sun shadow camera ±48 m.
+- Grass paint solved offline with `$S/solve.mts` (targets inside the file = wanted screen colours; prints hexes; recorded by the regex snippet into lookTrials.ts). pitchLight test uses `TODS[tod]` directly, so any per-look sun override must be a shared helper used by look.ts, lights/tests and solve.mts.
+- Low grounds have no stands bake; "bowl" worlds get the bake. mergeStaticByMaterial merges the ground by material (each new material = 1 draw).
+
+## 3. Files and Code Sections / commits on wt-screens (all committed; tree clean at last check)
+- `9c2b0f237` ball size/matt; crowd-from-wt-cam commit; `6db5915c4` three looks; **`6896eac11` ball final** (approved by lead; far mips `FAR_PATCH = {256:0.012,128:0.026,64:0.036,32:0.04,16:0.04}`, `realBallMips`, `paintBall`, `speck` grain, `BALL_SKIN.paint 0.6`, round shade in onBeforeCompile; size3d test); `6cdbe9418` notes (handbook, house-style rulings, h3d LICENSE); `1836c5361` ball.ts: ground shadow hidden when `p.y <= 0.11*s*0.9` (grey oval in the old kick view: ball hung half under the grass) and ink edge half as thick when lens is close (`ink.onBeforeRender`); `6a27b1cc1` looks tuned + penalty/centre spots as worn paint 0.11 m radius (pitch.ts `pitchD` spot radii 0.05, playPitch.ts `spot`); a "Storybook look: its flags cost no draw" commit (arena.ts: `seatMat` moved up & shared, `concrete` for the cream flags, cloth rotated π); `89a0d293a` look.ts toon swap skips `(m.map && m.transparent)` so nets stay nets in Storybook, Cartoon, Pastel.
+- Tests: `tests/star/lookTrials.mts` (new), `pitchLight.mts` (packs incl. three looks), `size3d.mts`, `texturePacks.mts`.
+- Clips: `/home/user/wt/clips/ball-before-after.jpg`, `ball-far-patches.jpg`, `three-looks.jpg` (Storybook column has the old white net and 64/68 day draws; to be replaced).
+
+Current `rec` numbers (lookTrials.ts): cast 1, wet 1, wetAdd 0.52, hemi 1.5, env 1.05, sun 0.85; bake ao .3 shade 0; grade exposure 1.03, contrastKeep .6, sat 1.0, tintKeep .6, liftAdd [.006,.007,.007], vignette .35, lut .55, bloom .6; paint day ["#4a6441","#486442"], golden ["#4f7959","#4d7756"], night ["#6d806b","#697c65"]; dirt day "#584d39", golden "#5c5740", night "#72624c"; blades .8, bump .6; ground {lay .05, cross .03, clump .5, patch .42, edge 0, pool .02, haze .03}; wear 1.12, scars .72, leaves 1; boards hoarding light .42/.4/.3 slide 0; stands {rows: 8}, trees true; build steps "#a29c8f" dark "#5d5a4c" wall "#66735f" roof "#7c7f78" steel "#8f958c"; crowd gain 1.0/1.45/1.3 vivid -0.8; sky paint "rec" light .62/.62/.7; air day #c3cfcb 34–250, golden #dcbd96 32–240, night #22344d 30–210.
+
+**Scratch** `S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed`:
+- `$S/look` (port 3149, serve2.sh), `$S/next` (port 3129, serve.sh; now a copy of look's app/lib/components + newest arena.ts/look.ts, with `?tod=` patch), `copyl.sh` refreshes `$S/look`; then re-apply the patch to `components/star/Match3DLayer.tsx` (replace `const todRef = useRef(tod);` with `{ const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tod") : null; if (q) tod = q as TimeOfDay; }
+  const todRef = useRef(tod);`).
+- `build.sh <dir>`; `shoot.sh <packs> <tods> [q]` (→ `$S/shots`, log `$S/shots/log.txt`, no gl2 lock itself); `looks.mjs out packs tods q port`; `grid.py $S <tod> <packs>` (→ `$S/shots/g-<tod>.png`); `sheet3.py main|golden` (→ clips/three-looks.jpg / three-looks-evening.jpg; reads `$S/shots/log.txt` costs and `$S/shots/<tod>-<pack>-{aim,drib}.png`); `shoot2.sh` (day, night, golden, then kick-view `ballk.mjs` → `$S/ball/`, log4.txt); `sb.sh`/`sb-in.sh` (build `$S/next`, then Storybook day,night,golden → `$S/shots/sb/`).
+
+## 4. Errors and fixes
+- gl2.lock stuck by my server 14462 (inherited fd after I killed ball2.mjs): stopped it, fixed serve scripts, told the lead.
+- Far patches first 58% dark → tuned to 39% (28% close up).
+- Grain in diagonal lines → `speck` hash; white grey at night → paint .52→.6 (SEEN fine in looks sheet).
+- Rain ball picture crashed the browser (Target crashed) — noted, to test on its own later.
+- Storybook net a white slab (toon swap dropped see-through picture) → fixed in 89a0d293a; new pictures not yet seen.
+- Storybook +2 draws by day → flags share existing paints; not yet measured.
+- rm denial (see constraints).
+- assetLoading test fails only because `lib/star/three3d/assetVersions.ts` is out of date (file must not be committed; `node scripts/perf3d/asset-versions.mjs` regenerates at build).
+
+## 5. Checks run
+- one-engine guard: pass. Tests passed: cutscene, lookTrials, orbitCam, perf3d, pitchLight (70 lights), play3d*, practiceCam, shop3d*, size3d, texturePacks, storyMatches, tierLook, toonPeople; 1 fail assetLoading (above). Type check exit 0 after the flags change; look.ts net change not type-checked separately (building).
+- skillMoves passes only with wt-moves commit "Skill moves rebuilt round the smaller ball" joined (moves builder ab000b87593f142dd; lead told).
+- MEASURED costs (draws/triangles, aim|dribble): today day 62/220k | 66/244k, night 85/313k | 93/365k; Rec day 59/206k | 63/230k, night 80/297k | 88/348k; Big match = today; Storybook day 64/205k | 68/229k (before flags fix), night 85/296k | 93/347k. Evening Rec 59|63, B 62|66, C 64|68.
+- SEEN: day, night, evening pictures of all looks; new kick camera sheet by the camera builder (ball looks right there). NOT yet seen: old kick view with oval removed/half ring, worn spots, Storybook net + flags.
+
+## 6. All user messages
+No genuine user messages to me directly; only lead/other-agent messages. (A few stray user-role turns contained only image-size notes or "Tool loaded.") Background from Harry shown as context only: "also make sure your analsying for lag/speed tests"; "are these fixes applied to all 3d spaces in the games…"; "yes add that to the build" (twice); age modifiers for people; "why is the left leg so wonky, I still feel like the new people aren't applied in 3d?"; "I feel like I haven't had really good updates with pictures and videos…"; "add videos for everything"; "I feel like the 3d is really good but we have lost the feel of our 3d animations, I also think the 3d camera, movement and animation isn't the best rn"; "Yeah the ball is also way to big and ball kick camera is bad, also the ball is extremely glossy, also I don't like the current texture pack"; "these faces are like something in a horror film and follow no real human guideliens, the 3d in the homescreen and original 3d was so much better".
+
+## 7. Pending Tasks
+1. **Build A stronger** (current; plan in 8), test, one day+night picture pair beside today (aim and dribble), cost same or less; send to `main`. Also a big-ground version (`bowl`, no trees/houses).
+2. When `sb.sh` finishes: check `$S/shots/sb/` (net, flags, draws ≤ today), copy its pictures over `$S/shots/*-storybook-*` and its log lines into the cost log, regenerate `three-looks.jpg`, tell `main` C's net is fixed; then stop on C.
+3. Check old-kick-view pictures (`$S/ball/golden-new-real-kick.png`, `night-…`, log4.txt) for the oval and thinner ring; tell `main`.
+4. Test rain ball/pack on its own (crash).
+5. If Harry picks B or C, switch to it.
+6. Final SubagentHandback incl.: skillMoves needs wt-moves joined; wt-cam overlap lines identical; cut-scene/story prop balls (`cutscene/storyProps.ts`, `props3d.ts`) not mine; engineView tiny edits; pitch width not re-measured; rec/storybook use a small ground, not the bowl; assetLoading note; rm denial; ground size is not yet wired to the club.
+7. Held: freeze runs, 20 place changes, five worst first-time freezes, canteen Low/High, shop, background-tab match test, 4G opening; cleanup.
+
+## 8. Current Work
+Background jobs of mine: `shoot2.sh` (day and night done, golden and the kick-view run still queued under gl2.lock) and task `b38ch9ly9` (`sb.sh`: rebuild `$S/next` with net + flags fix, then Storybook pictures). Don't rebuild `$S/look` until shoot2.sh has written "all" in `$S/shots/log.txt`.
+
+I had just read lookPaint.ts, playPitch.ts, playGrass.ts, pitch.ts, lights.ts, playCrowd.ts, arena.ts, look.ts and the story Rec pictures (`/home/user/wt/clips/story-goal.jpg`, `story-goal-light.jpg`: rich lime-green blades, crisp brown mud flecks, reflecting puddles, brick terraces with white windows, grey roofs and chimneys, autumn trees, soft sky). No code for the stronger A is written yet. Plan:
+- **Sun**: optional per-hour override in LookWorld (`sun: {dir, color, k}`) through a shared helper (look.ts todLook, tests, solve.mts); day low and from the side e.g. [-0.86, 0.45, 0.1]; own cast ~0.75 instead of the 0.55 cap; crisper shadow.
+- **Grass**: day target near (88,148,48)-ish vivid, night ~(52,128,50); sat ~1.12, contrastKeep 1, no lift, lut ~0.7; air near ~90 far ~420 (haze only far off). New uniform (e.g. `uRich`, 0 = old look): blade tips warmer/lighter and roots darker close up, crisp mud flecks, less tan tint, stronger brown mud ("#4a3524"-like) in the goalmouth, leaves fewer and flat.
+- **Wet patches**: smaller crisp puddles that reflect: dark tree band vs sky by view angle, roughness low and normal flat in the puddle so sun/floods glint; new `uPuddle` colour+strength.
+- **Night**: painted sky top ~#08122b mid ~#14274f low ~#2b4a80; floodlit pools with the free `uPool.w` (pools at q=(±15,12),(±15,36)), never under pitchLight's floor of 60.
+- **Crowd**: small additive uniform in playCrowd.ts (tell camera builder): fewer club shirts, more warm coats and scarves, softer face contrast, neutral dark between heads.
+- **Behind**: stand rows 8 → ~5; a one-draw painted terrace-of-houses strip (canvas texture on cards, MeshBasic, `userData.noBake/overhead`, windows lit at night) in lookPaint.ts, trees sparser in front so houses show.
+- **Big ground**: look option/`?ground=big` → stands "bowl", no trees/houses, build glow ~0.3, same grass/light/sky; wiring to a club's size only if A is picked.
+- Bump program keys (pitch v4, crowd v3), keep draws ≤ today (A has 3–5 spare), update lookTrials/pitchLight tests, type check, commit, rebuild, shoot `real,rec` day+night (+big ground), sheet to `main`.
+
+## 9. Optional Next Step
+Start coding the stronger A as planned, per: "build A stronger (still A, same cost or less): rich green grass with the real blade depth, haze only far away, clear sun direction with crisp long shadows by day, floodlit pools and a deep blue sky at night … Then the same two pictures (day, night) beside today. Fix C's net and stop there on C." Check on the way whether the `sb.sh` Storybook pictures and the kick-view pictures have landed, and send the corrected sheet to `main`.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/subagents/agent-ab05b4454ade1abdc.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; for i in $(seq 40); do grep -q "ended" $S/shots/a2/log.txt && break; sleep 8; done; grep -v 404 $S/shots/a2/log.txt; tail -n 4 $S/ball/log4.txt; ls -t $S/ball | head -5
+python3 - <<'E'
+from PIL import Image
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/shots/a2/'
+a=Image.open(S+'day-rec-aim.png').convert('RGB'); b=Image.open(S+'day-rec-drib.png').convert('RGB'); print(a.size); k=a.size[0]/390
+o=Image.new('RGB',(1560,1500))
+o.paste(a.crop([int(v*k) for v in(10,45,380,240)]).resize((780,411),1),(0,0)); o.paste(b.crop([int(v*k) for v in(10,45,380,240)]).resize((780,411),1),(780,0))
+o.paste(a.crop([int(v*k) for v in(10,480,380,720)]).resize((780,506),1),(0,411)); o.paste(b.crop([int(v*k) for v in(10,470,380,710)]).resize((780,506),1),(780,411))
+for i,n in enumerate(['night-rec-aim','night-rec-drib','night-rec&ground=big-aim','night-rec&ground=big-drib']):
+    try: o.paste(Image.open(S+n+'.png').convert('RGB').resize((270,583),1),(i*275,917))
+    except Exception as e: print(e)
+o.save(S+'../a.png')
+E
+
+##BASH cd /home/user/wt/screens; R=lib/star/style3d/real; sed -n 498,535p $R/look.ts | cut -c1-260; grep -n "shadow\.\|shadowScale" $R/look.ts lib/star/three3d/quality.ts | cut -c1-200; grep -n "uPoolTint\|uSky" $R/playPitch.ts $R/pitch.ts | cut -c1-260; grep -n "TREE\|treeRing" -A3 $R/lookPaint.ts | cut -c1-260 | head -50; grep -n "castShadow" lib/star/style3d/engineView.ts lib/star/style3d/toon/*.ts | cut -c1-180 | head; sed -n '/standing water/,/wet: soaked/p' $R/playPitch.ts
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; grep -n "LEAF = " lib/star/style3d/real/lookPaint.ts
+python3 - <<'E'
+import re
+R='/home/user/wt/screens/lib/star/style3d/real/'
+def sub(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert s.count(a)==1,(p,a[:90],s.count(a)); s=s.replace(a,b)
+    open(p,'w').write(s)
+sub(R+'playPitch.ts',[
+('smoothstep(0.625, 0.645, low)','smoothstep(0.682, 0.694, low)'),
+('smoothstep(0.585, 0.63, low)','smoothstep(0.63, 0.68, low)'),
+('  col = mix(col, mix(uDark, uMirror, smoothstep(line - 0.015, line + 0.035, up)), gPud * (0.5 + 0.45 * pow(1.0 - up, 2.0)));',
+'''  // (looked down on it is dark water; looked along it is a mirror)
+  col = mix(col, mix(uDark * 0.5, mix(uDark, uMirror, smoothstep(line - 0.015, line + 0.035, up)), 0.22 + 0.7 * pow(1.0 - up, 2.0)), gPud);
+  // far grass without the picture's grey-blue in it
+  col *= mix(vec3(1.0), vec3(0.97, 1.0, 0.8), gFar * step(0.001, uRich.x));'''),
+('mix(roughnessFactor, 0.2, gPud)','mix(roughnessFactor, 0.34, gPud)'),
+])
+sub(R+'pitch.ts',[('sk = mix(sk, 1.0, gPud);','sk = mix(sk, 0.3, gPud);')])
+sub(R+'look.ts',[('    sun.shadow.radius = 3;\n','''    sun.shadow.radius = 3;
+    // (a look with hard shadows: the same map over the action only, so a man's legs are in his shadow too)
+    if (world?.shadow) { Object.assign(sun.shadow.camera, { left: -27, right: 27, top: 27, bottom: -27 }); sun.shadow.radius = 1.2; }
+''')])
+s=open(R+'lookPaint.ts').read()
+s=s.replace('night: { top: "#07112e", mid: "#122a5e", low: "#2f5390", cloud: "#27477f", shade: "#0c1c40", land: "#1a2f58", near: "#13233f"','night: { top: "#0a1430", mid: "#172748", low: "#36507a", cloud: "#304668", shade: "#101d38", land: "#20304c", near: "#172538"')
+s=s.replace('low: "#dfe8e3", cloud: "#f7f7f0"','low: "#c9dde4", cloud: "#f7f7f0"')
+s=s.replace('["#9a5540", "#8b4b39", "#a6644a", "#94583f", "#cbbb9b", "#874636"]','["#8d6050", "#7e5547", "#97705c", "#876350", "#c2b69d", "#7b5144"]').replace('"#b5684c"; for','"#a37260"; for')
+# stacks after every roof
+a=s.index("    // the stack between two houses"); b=s.index("  }\n  // the garden walls"); blk=s[a:b]
+s=s[:a]+s[b:]
+blk=blk.replace("if (i % 2 === 0) { const cx = x + w; g.fillStyle = mixHex(brick, \"#3a1c14\", 0.2);","for (let i = 0; i < n; i += 2) { const cx = (i + 1) * w; g.fillStyle = \"#75503f\";")
+s=s.replace("  }\n  // the garden walls","  }\n"+blk.replace("    // the stack","  // the stack").replace("    for (let i","  for (let i")+"  // the garden walls",1)
+s=s.replace("tint: LEAF[Math.floor(r() * LEAF.length)], lod","tint: (open ? LEAF_CALM : LEAF)[Math.floor(r() * LEAF.length)], lod")
+open(R+'lookPaint.ts','w').write(s)
+sub(R+'lookTrials.ts',[
+('ground: { lay: 0.05, cross: 0.03, clump: 0.7, patch: 0.3','ground: { lay: 0.11, cross: 0.05, clump: 0.7, patch: 0.3'),
+('dark: "#2f3a26", sky: "#a9c6d6"','dark: "#2c3324", sky: "#7f9fb2"'),('dark: "#33301d", sky: "#e0b98c"','dark: "#33301d", sky: "#b8906a"'),('dark: "#16243a", sky: "#8fb0e6"','dark: "#141d2a", sky: "#5d7396"'),
+('night: { color: "#223d70", near: 85','night: { color: "#22344f", near: 85'),
+('coats: 0.85','coats: 1'),
+])
+E
+grep -n "the stack" -A2 lib/star/style3d/real/lookPaint.ts | cut -c1-160
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed
+sed -i '117a /** Early autumn: most still green, one or two turning. */\nconst LEAF_CALM = ["#7f9152", "#8f9a58", "#a89a55", "#6f8450", "#b98d4c", "#98a060"];' lib/star/style3d/real/lookPaint.ts
+npx tsx tests/star/pitchLight.mts --table | grep -E "^rec|FAIL|^-|PASS"; npx tsx tests/star/lookTrials.mts; tail -n 6 $S/solve.mts | cut -c1-500 | head -3
+sed -i 's/"rec,rec&ground=big" day,night/"rec,rec\&ground=big" "${1:-day,night}"/; s/^timeout 120 node ballk.*$//' $S/a2-in.sh; cat $S/a2-in.sh
+cp lib/star/style3d/real/*.ts $S/look/lib/star/style3d/real/
+flock -w 560 /home/user/wt/tsc.lock env NODE_OPTIONS=--max-old-space-size=4200 npx tsc --noEmit -p tsconfig.json; echo tsc $?
+
+##BASH /tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/a2.sh
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; python3 - <<'E'
+from PIL import Image
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/'
+o=Image.new('RGB',(5*390,844))
+for i,n in enumerate(['shots/sb/day-storybook-drib','shots/sb/night-storybook-aim','shots/sb/night-storybook-drib','ball/golden-new-real-aim','ball/golden-new-real-kick']):
+    try: o.paste(Image.open(S+n+'.png').convert('RGB').resize((390,844),1),(i*390,0))
+    except Exception as e: print(e)
+o.save(S+'shots/b.png')
+E
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; sleep 45; for i in $(seq 54); do pgrep -f speed/a2.sh >/dev/null || break; sleep 10; done; tail -n1 $S/build-look.log; ls -la --time-style=+%H:%M $S/shots/a2/log.txt; grep -v 404 $S/shots/a2/log.txt
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; for i in $(seq 55); do pgrep -f speed/a2.sh >/dev/null || break; sleep 10; done; date +%H:%M; ls -la --time-style=+%H:%M $S/shots/a2/log.txt; grep -v 404 $S/shots/a2/log.txt
+cat > $S/four.py <<'E'
+from PIL import Image
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/shots/'
+o=Image.new('RGB',(4*390,844*2))
+for j,t in enumerate(['day','night']):
+  for i,n in enumerate(['rec-aim','rec-drib','rec&ground=big-aim','rec&ground=big-drib']):
+    try: o.paste(Image.open(S+f'a2/{t}-{n}.png').convert('RGB').resize((390,844),1),(i*390,j*844))
+    except Exception as e: print(e)
+o.save(S+'a.png')
+E
+python3 $S/four.py
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; for i in $(seq 55); do grep -q ended $S/shots/a2/log.txt && break; sleep 5; done; grep night $S/shots/a2/log.txt; python3 $S/four.py; python3 - <<'E'
+from PIL import Image
+S='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/shots/'
+a=Image.open(S+'a.png').crop((0,844,1560,1688)); a.save(S+'n.png')
+for t in('day','night'):
+  im=Image.open(S+f'a2/{t}-rec-aim.png').convert('RGB'); r=Image.open(S+f'{t}-real-aim.png').convert('RGB')
+  print(t,[(im.getpixel(p),r.getpixel(p)) for p in((560,700),(500,560),(500,800),(600,1300))])
+E
+
+##BASH cd /home/user/wt/screens; S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; R=lib/star/style3d/real
+sed -i 's/vec3(0.97, 1.0, 0.8), gFar \* step/vec3(0.76, 0.87, 0.68), gFar * step/; s/far grass without the picture.s grey-blue in it/far grass as deep as the near, not a pale lime/' $R/playPitch.ts
+sed -i 's/pools: 0.42, dark: "#141d2a", sky: "#5d7396"/pools: 0.62, dark: "#141d2a", sky: "#4d5a70"/; s/vivid: 0.5, tint: \[1.08/vivid: 0.15, tint: [1.08/' $R/lookTrials.ts; git diff --stat; grep -c "0.76, 0.87" $R/playPitch.ts; grep -c "pools: 0.62" $R/lookTrials.ts
+npx tsx tests/star/pitchLight.mts && npx tsx tests/star/lookTrials.mts && node scripts/one-engine-guard.mjs | tail -n1
+git commit -qam "The Rec look: puddles are dark water that mirrors, hard shadows from the feet, a calmer night sky and brick, deeper far grass
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34"; cp $R/*.ts $S/look/$R/
+sed -i 's/timeout 330 node/timeout 440 node/; s/day,night}/day,night,golden}/' $S/a2-in.sh; mv $S/shots/a2/log.txt $S/shots/a2/log-2.txt; grep -n "golden\|real" $S/sheet3.py | head -20; ls $S/shots/golden-real* $S/shots/*real*
+
+##BASH /tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed/a2.sh
+
+##BASH S=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/speed; for i in $(seq 58); do grep -q ended $S/shots/a2/log.txt 2>/dev/null && break; sleep 10; done; grep -v 404 $S/shots/a2/log.txt; head -60 $S/sheet3.py

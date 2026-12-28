@@ -60,7 +60,7 @@ const clearForces = () => { forceFhrMode("off"); forceChancesMode(null); };
 // 1.
 forceFhrMode(null); forceChancesMode(null);
 check(FHR_DEFAULT === "on" && fhrMode() === "on", `a new phone reads ${fhrMode()}, not on (default On since 22 Oct 2026, Harry)`);
-check(LOOK_ROWS.fhr.standard === "on", "the Settings row must default to On (since 22 Oct 2026)");
+check(!("fhr" in LOOK_ROWS), "the rebuild is simply the match: no Settings row (card M67)");
 clearForces();
 
 // 2.
@@ -352,6 +352,8 @@ for (const f of ["lib/star/hiddenMatch.ts", "lib/star/canvasEngine.ts", "lib/sta
   G.__fhrDrama = { ordinary: med(ord), big: med(big.map((b) => b.durS)), short: med(sh), long: med(lo) };
 
   // The test areas: Off → nothing (the test area plays as before); On → the career's build-up, one picture played as a fresh chance.
+  // (As the game plays them: a mistimed run, which this file rolls above only to measure the offside law, is never rolled there.)
+  setBuildUpMistimeForTests(false);
   const build = testAreaBuildUp(() => ({}));
   clearForces();
   check(open.every((c) => build(c.sc, { ...c.moment, opening: true }) === null && build(c.sc, c.moment) === null), "a test area got a build-up with the switch Off");
@@ -359,10 +361,11 @@ for (const f of ["lib/star/hiddenMatch.ts", "lib/star/canvasEngine.ts", "lib/sta
   check(open.every((c) => !!build(c.sc, { ...c.moment, opening: true })), "a test area's opening chance got no build-up with the switch On");
   check(open.every((c) => leadSigOf(build(c.sc, c.moment)) === leadSigOf(careerBuildUp(c.sc, c.moment))), "a test area's build-up is not the career's");
   clearForces();
+  setBuildUpMistimeForTests(true);
 
   // The gallery stays the source: nothing generated writes a scenario, and the
   // match tells a test page its chance (Save / Commit) before any build-up plays.
-  for (const f of ["lib/star/fhr/buildUp.ts", "lib/star/fhr/foulBuildUp.ts", "lib/star/fhr/builders.ts", "components/star/FhrAdjust.tsx", "components/star/FhrSwitchRow.tsx"]) {
+  for (const f of ["lib/star/fhr/buildUp.ts", "lib/star/fhr/foulBuildUp.ts", "lib/star/fhr/builders.ts", "components/star/FhrAdjust.tsx"]) {
     const src = readFileSync(new URL(f, root), "utf8");
     check(!/scenarioStore|saveScenario|scenarios\/commit|saveCorrection/.test(src), `${f} touches the saved scenarios`);
   }

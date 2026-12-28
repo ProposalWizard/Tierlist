@@ -25,7 +25,7 @@
 import { CX, GOAL_H, GOAL_W } from "../pitch";
 import { AIR } from "./airCam";
 import { bcProject, type BcCamera, type BcPoint } from "./broadcastCam";
-import { BOWL, bowlSpot, screenShare, SET_PIECE_CAM, type Match2DCamera, type SpotOf } from "./match2dCam";
+import { BOWL, bowlSpot, groundUnder, screenShare, SET_PIECE_CAM, type Match2DCamera, type SpotOf } from "./match2dCam";
 import { clearStance, shotTarget, stanceFor } from "./setPiece3d";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 
@@ -424,6 +424,55 @@ export function mixSpec(a: CamSpec, b: CamSpec, u: number): CamSpec {
   return { x: L(a.x, b.x), y: L(a.y, b.y), yaw: a.yaw + d * u, elevDeg: L(a.elevDeg, b.elevDeg), fov: L(a.fov, b.fov), share: Math.exp(L(Math.log(a.share), Math.log(b.share))), nx: L(a.nx, b.nx), fr: L(a.fr, b.fr) };
 }
 
+/**
+ * FURTHER BACK (camZoom.ts: ZOOM_HOME while you aim, a little less as the ball is played). `z` 0 is `s` itself, 1 the size
+ * of the whole scenario (`far`, match2dCam.ts). The play still fills the picture: the ball keeps its place on the glass, the
+ * camera looks down a little steeper so the stand starts near the top and not half way down, and it never goes so far
+ * back that the picture's bottom edge shows what is behind the stands.
+ */
+export const PULL_BACK = {
+  /** The stand ahead starts no further down than this... */
+  crowd: 0.2,
+  /** ...for a camera at most this steep (degrees); after that the ball gives way up the glass, by at most this. */
+  elevMax: 45, lift: [0.06, 0.16] as [number, number],
+  /** Metres outside the ground the bottom of the picture may show. */
+  out: 3,
+};
+export function pullBack(s: CamSpec, far: BcCamera, z: number, W: number, H: number, ground: CamGround = STADIUM_GROUND, playing = false, ball: BcPoint | null = null): Match2DCamera {
+  const P = PULL_BACK;
+  const reachOf = (x: number, y: number, fx: number, fy: number) => Math.max(1, Math.min(fx > 1e-6 ? (ground.x1 - x) / fx : fx < -1e-6 ? (ground.x0 - x) / fx : Infinity, fy < -1e-6 ? (ground.y0 - y) / fy : fy > 1e-6 ? (ground.y1 - y) / fy : Infinity));
+  const spot = { x: s.x, y: s.y }, g = manOnGlass(far, W, H, spot), end = Math.max(0.008, Math.min(s.share, g.share));
+  // the stand ahead: where a line from the ball, the way the camera looks, leaves the ground
+  const fx = Math.sin(s.yaw), fy = -Math.cos(s.yaw);
+  const reach = reachOf(s.x, s.y, fx, fy);
+  const edge = { x: s.x + fx * reach, y: s.y + fy * reach };
+  const outside = (c: BcCamera) => { let o = 0; for (const nx of [-0.9, 0, 0.9]) { const q = groundUnder(c, W, H, nx, -1); o = q ? Math.max(o, ground.x0 - q.x, q.x - ground.x1, ground.y0 - q.y, q.y - ground.y1) : 99; } return o; };
+  const at = (t: number): Match2DCamera => {
+    const share = 1 / (1 / s.share + (1 / end - 1 / s.share) * t), fov = s.fov + (far.fov - s.fov) * t, nx = s.nx + (clamp(g.nx, -0.5, 0.5) - s.nx) * t;
+    const make = (elevDeg: number, fr: number) => camFromSpec({ ...s, share, fov, nx, elevDeg, fr }, W, H);
+    const starts = (c: BcCamera) => { const q = bcProject(c, W, H, edge); return q.depth > 1 ? q.fr : -1; };
+    const from = s.elevDeg + (Math.max(s.elevDeg, (far.elev / RAD)) - s.elevDeg) * t * 0.5, top = Math.max(from, P.elevMax);
+    let lo = from, hi = top;
+    if (starts(make(lo, s.fr)) <= P.crowd) hi = lo;
+    else if (starts(make(hi, s.fr)) > P.crowd) lo = hi;
+    else for (let n = 0; n < 8; n++) { const m = (lo + hi) / 2; if (starts(make(m, s.fr)) > P.crowd) lo = m; else hi = m; }
+    const e = from + (hi - from) * smooth(t / 0.3), c = make(e, s.fr), over = Math.max(0, starts(c) - P.crowd - 0.03);
+    return over > 0 ? make(e, s.fr - P.lift[playing ? 1 : 0] * (1 - Math.exp(-over / P.lift[playing ? 1 : 0])) * smooth(t / 0.3)) : c;
+  };
+  /** A ball in play near the edge of the glass takes the picture with it, softly. */
+  const keep = (c: Match2DCamera): Match2DCamera => {
+    if (!playing || !ball || ball.y < 0 || ball.x < 0 || ball.x > 2 * CX) return c;
+    const q = bcProject(c, W, H, ball); if (!(q.depth > 1)) return c;
+    const dn = q.nx - soft(q.nx, -0.86, 0.86, 0.2), df = q.fr - soft(q.fr, 0.1, 0.86, 0.1), tan = Math.tan((c.fov * RAD) / 2) * q.depth, side = dn * tan * (W / H), up = (2 * df * tan) / Math.max(0.3, Math.sin(c.elev));
+    return { ...c, tx: c.tx - c.az * side + -c.ax * up, tz: c.tz + c.ax * side + -c.az * up };
+  };
+  const c = keep(at(z)), room = Math.max(P.out, outside(camFromSpec(s, W, H)));
+  if (outside(c) <= room) return c;
+  let lo = 0, hi = z;
+  for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (outside(at(m)) <= room) lo = m; else hi = m; }
+  return keep(at(lo));
+}
+
 // ── fingers and edges: what is under a press, and who is off the screen ────────────────────────
 
 /** Points on the glass here are CSS px from the picture's top left. */
@@ -540,6 +589,8 @@ export const DIRECTOR = {
   startPace: 0.4, startS: 0.26,
   /** A cut opens this much further back and comes in to its place. */
   cutBack: 0.93,
+  /** The chance over with the ball in the last third: the picture's middle stays this near the goal's middle, and this far up from the line (m). */
+  outX: 9, outY: 11,
   /** A finger down before the camera has arrived: it finishes this fast (s), then holds. */
   fingerS: 0.07,
   /** The slow drift while nothing happens: degrees either way, share of the size, and how long it takes to start (s). */
@@ -637,6 +688,8 @@ export class GameDirector {
   private ran = false;
   /** The spec on the screen this frame, drift and all (for tests and the test page). */
   now: CamSpec | null = null;
+  /** The same before the ball pulls it about: from further back (pullBack) there is room, and only a ball near the edge moves the picture. */
+  play: CamSpec | null = null;
 
   /** The chance's own camera (held through the aim), or null before the first chance. */
   get chance(): CamSpec | null { return this.aim; }
@@ -718,6 +771,7 @@ export class GameDirector {
       s.yaw += DIRECTOR.driftDeg * RAD * k * Math.sin(this.driftT * 0.55);
       s.share *= 1 + DIRECTOR.driftSize * k * Math.sin(this.driftT * 0.38 + 0.6);
     }
+    this.play = s;
     this.now = !aiming && b ? this.keepBall(s, i, b) : s;
     return this.now;
   }
@@ -825,7 +879,8 @@ export class GameDirector {
     const y = Math.max(stop, Math.min(s0.y, b ? b.y : stop));
     const gone = s0.y > stop + 0.5 ? (s0.y - y) / (s0.y - stop) : 1;
     // sideways with the ball, easing to a place from which the whole goal is in front
-    const bx = b ? clamp(b.x, CX - 12, CX + 12) : a.x;
+    // (over, or gone wide: the goal stays in the middle of it, not the ball)
+    const room = i.phase === "result" || (b && b.y < 0) ? 3 : 12, bx = b ? clamp(b.x, CX - room, CX + room) : a.x;
     const x = s0.x + (bx - s0.x) * 0.6 * gone;
     const yaw = Math.atan2(CX - x, Math.max(6, y));
     const far = clamp((s0.y - 8) / 10, 0, 1); // struck from close to the line: keep the angle it was struck from
@@ -839,6 +894,8 @@ export class GameDirector {
     // where the ball is going to be in a moment, so the picture leads it instead of trailing it
     const ahead = 0.25;
     const q = { x: clamp(b.x + b.vx * ahead, 1, 67), y: clamp(b.y + b.vy * ahead, -1, 104) };
+    // over, or out: the picture stays with the goal and the box, it does not run after the ball into a corner
+    if (i.phase === "result" || b.y < 0 || b.x < 0 || b.x > 2 * CX) { const w = smooth((40 - q.y) / 15); q.x += (clamp(q.x, CX - DIRECTOR.outX, CX + DIRECTOR.outX) - q.x) * w; q.y += (Math.max(q.y, DIRECTOR.outY) - q.y) * w; }
     // you count less and less as the ball gets far from you (a cross from the corner: the box is the picture)
     const d = you ? Math.hypot(you.x - b.x, you.y - b.y) : 99, hold = smooth((36 - d) / 16);
     const near = you && hold > 0.35 ? you : null, mid = 1 - (1 - DIRECTOR.passMid) * hold;

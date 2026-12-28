@@ -114,7 +114,7 @@ export default function ScoutOffers({
     <Screen glow={PITCH_GREEN} className="max-w-md px-4 py-6">
       {settingsButton}
       <div className="text-center">
-        <Kicker color="#fcd34d">A scout has spotted you</Kicker>
+        <Kicker color="#fcd34d">Your offers</Kicker>
       </div>
 
       <div className="mt-6 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-300">

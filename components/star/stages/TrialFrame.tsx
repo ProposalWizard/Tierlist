@@ -1,6 +1,5 @@
 "use client";
 import type { HTMLAttributes, ReactNode } from "react";
-import { useRealMatchWidth } from "@/components/star/EnginePlay";
 
 /**
  * THE TRIAL'S ONE FRAME — every stage looks like the penalty shootout.
@@ -12,9 +11,8 @@ import { useRealMatchWidth } from "@/components/star/EnginePlay";
  *   - the dark-green page (`TrialPage`)
  *   - its own scoreboard strip above the pitch (`TrialBoard`, with a ✓ / ✗
  *     `TrialSlot` per attempt)
- *   - the pitch, full width — the real match's width (`TrialPitchBox` for the
- *     two stages that draw their own picture; the striking stages and the
- *     shootout mount the match, which already sizes itself)
+ *   - the pitch, full width — the real match's width: every
+ *     stage mounts the match, which already sizes itself
  *   - two lines under the pitch: what just happened, then what to do
  *     (`TrialCaption`)
  *
@@ -123,30 +121,5 @@ export function TrialCaption({ line, prompt }: { line?: ReactNode; prompt?: Reac
       <p className="mt-1.5 min-h-[16px] px-3 text-center text-[12px] font-bold text-white/75">{line}</p>
       <p className="min-h-[16px] px-3 text-center text-[13px] font-black text-white">{prompt}</p>
     </>
-  );
-}
-
-/**
- * The box a stage that draws its own picture (Take him on, Find the pass)
- * puts it in: the real match's width and its border, so it lines up exactly
- * with the stages that mount the match.
- */
-export function TrialPitchBox({ children, className = "", style, boxRef }: {
-  children: ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-  boxRef?: React.Ref<HTMLDivElement>;
-}) {
-  const w = useRealMatchWidth();
-  return (
-    <div style={{ width: w, maxWidth: "100%", margin: "0 auto" }}>
-      <div
-        ref={boxRef}
-        className={`relative w-full overflow-hidden rounded-xl ring-2 ring-emerald-800/80 shadow-2xl shadow-emerald-950/60 ${className}`}
-        style={style}
-      >
-        {children}
-      </div>
-    </div>
   );
 }

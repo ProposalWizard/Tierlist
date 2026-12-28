@@ -1,4 +1,4 @@
-import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot } from "../../lib/star/navReturn";
+import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot, underSettings } from "../../lib/star/navReturn";
 
 /** Back goes back (navigation round 1): a screen returns to where it was opened from. */
 const problems: string[] = [];
@@ -71,6 +71,21 @@ check(b.spot?.phase === "youth" && settingsSpotOk(b.spot, { club: true, youth: t
 check(!settingsSpotOk({ phase: "youth" }, { club: true, youth: false }), "no longer in the youth team: Home");
 check(!settingsSpotOk({ phase: "manager-talk" }, { club: true, youth: false }), "a signed player never returns to a trial screen");
 check(settingsSpotOk({ phase: "wage-talk" }, { club: false, youth: false }), "the first contract talk is still there to go back to");
+
+// Settings → Your look → the barber (card F7): Back from the chair is Settings, and Settings still knows its own way back
+let st = openFrom(openFrom([], { phase: "dashboard", nav: "home", homePage: 0 }, "settings"), { phase: "settings", nav: "home" }, "barber-3d");
+b = backFrom(st, "barber-3d");
+check(b.spot?.phase === "settings", "Back from the barber returns to Settings");
+st = b.rest;
+check(backFrom(st, "settings").spot?.homePage === 0, "and Settings' Back still returns to where the gear was pressed");
+check(backFrom([], "barber-3d").spot === null, "through the street's door the barber's Back is the street");
+
+// A refresh in Settings comes back to the screen under it (cards K20, K21)
+const talks = openFrom([], { phase: "transfer-request-talk" }, "settings");
+check(underSettings(talks, "settings") === "transfer-request-talk", "a refresh in Settings keeps the summer talks");
+check(underSettings(talks, "face-editor") === "transfer-request-talk", "and one screen deeper too");
+check(underSettings([], "settings", "contract-renewal") === "contract-renewal", "Settings from the main menu keeps the renewal under it");
+check(underSettings([], "settings") === "settings" && underSettings(talks, "season-awards") === "season-awards", "any other screen is itself");
 
 if (problems.length) {
   console.log("FAIL");

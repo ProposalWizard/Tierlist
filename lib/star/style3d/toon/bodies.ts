@@ -10,7 +10,7 @@
  *     always has the same head, build, skin and hair).
  */
 import { setPeopleWeek } from "../../people/grooming";
-import { SKIN_TONES, HAIR_COLOURS } from "../../playerIdentity";
+import { SKIN_TONES, HAIR_COLOURS, type HairStyle } from "../../playerIdentity";
 import type { BootLook } from "../../wearables";
 
 /**
@@ -132,6 +132,13 @@ export function resolveToonBody(v: unknown): ToonBody {
 }
 export function resolveToonHead(v: unknown): ToonHead {
   return (TOON_PLAYER_HEADS as readonly unknown[]).includes(v) ? (v as ToonHead) : "h1";
+}
+
+/** The head the player maker starts on (a new player always picks one: card F2). */
+export const DEFAULT_TOON_HEAD: ToonHead = "h1";
+/** The old hair word nearest a head: only the old drawn figures and the old 3D look still read one. */
+export function hairStyleOfHead(h: ToonHead): HairStyle {
+  return h === "h3" || h === "h6" ? "buzz" : h === "h4" ? "long" : "short";
 }
 
 /** Seeded head for anyone who isn't you: a player head, or a suit head for smart clothes. */

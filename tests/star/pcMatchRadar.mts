@@ -1,6 +1,7 @@
 /**
- * The PC match + radar page (/star-pc-match-dev) draws the real match from
- * above. It only reads; these check that what it reads lands in the right
+ * The whole pitch beside the match on a computer (components/star/
+ * PcMatchLayout.tsx; it began as a test page, deleted by card M62) draws the
+ * real match from above. It only reads; these check that what it reads lands in the right
  * place on its pitch, and that the hooks it reads through change nothing for
  * a real match:
  *   1. a chance's men are turned the right way (your attack goes right, the
@@ -8,10 +9,10 @@
  *   2. between chances the ball dot sits inside the area the unseen match
  *      says it is in, every minute of a real match;
  *   3. the live radar's tap and the radar-look override are absent from the
- *      real career match (only the test page wraps the match in them).
+ *      real career match.
  */
 import { readFileSync } from "node:fs";
-import { toRadar, tickSpot, PITCH_L, PITCH_W } from "../../app/star-pc-match-dev/ElevenRadar";
+import { toRadar, tickSpot, PITCH_L, PITCH_W } from "../../components/star/ElevenRadar";
 import { playRadarMatch } from "../../lib/star/matchRadar";
 import type { HiddenMatchInputs } from "../../lib/star/hiddenMatch";
 
@@ -57,8 +58,8 @@ console.log("\n== the real match is untouched");
   ok(/return forced \?\? saved/.test(look), "with no override the radar look is this phone's own setting");
   const radar = readFileSync("components/star/MatchRadar.tsx", "utf8");
   ok(/if \(tap\?\.hideInline\) return null;/.test(radar) && /tap\?\.onReading\(/.test(radar), "the small radar only hides or reports when a page has wrapped it");
-  const page = readFileSync("app/star-pc-match-dev/page.tsx", "utf8");
-  ok(/<EnginePlay /.test(page) && !/<CanvasMatch/.test(page), "the page plays the match through EnginePlay, never CanvasMatch directly");
+  const layout = readFileSync("components/star/PcMatchLayout.tsx", "utf8");
+  ok(/<ElevenRadar/.test(layout) && !/<CanvasMatch|<EnginePlay/.test(layout), "the computer layout draws the map beside the career's own match and never plays a match of its own");
 }
 
 if (failed) { console.log(`\n${failed} FAILED`); process.exit(1); }

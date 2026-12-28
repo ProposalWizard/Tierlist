@@ -468,18 +468,9 @@ export interface TrialProgress {
   startDivision?: import("./calendar").CareerDivision;
   startedAt: number;
   /**
-   * A five-a-side left half-played.
-   *
-   * The only stage long enough that closing the app in the MIDDLE of it costs
-   * anything worth keeping — the other four are a handful of attempts you
-   * would simply take again. Written at the end of every touch, so coming back
-   * puts you on the same scoreline with the same clock rather than kicking off
-   * again.
-   *
-   * Typed loosely on purpose: `lib/star/fiveASide/match.ts` imports from the
-   * canvas engine, and making this file depend on all of that to name one
-   * field would drag the whole match engine into everything that reads a
-   * trial. The one place it is actually used narrows it.
+   * OLD SAVES ONLY. A five-a-side left half-played. The stage left the trial on
+   * 1 Oct 2026 and the game was deleted in Dec 2026 (card M58); the next stage
+   * recorded drops this. Never written any more.
    */
   fiveASide?: unknown;
 }

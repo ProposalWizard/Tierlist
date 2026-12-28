@@ -32,6 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { revealOnScreen } from "@/lib/revealOnScreen";
 import CanvasMatch, { type CanvasMarker, type ChanceResolved } from "./CanvasMatch";
 import type { ScenePicture } from "@/lib/star/scenePicture";
+import type { DribbleDrill } from "@/lib/star/dribbleDrill";
 import type { VfxOverride } from "@/lib/star/vfxLab";
 import {
   buildTestCareer, withRealSquads, testConditions, conditionsLabel,
@@ -288,8 +289,7 @@ export default function EnginePlay({
    *  shots page passes `ownFrame` so its real players stay on screen.
    *  Absent: exactly as before. */
   scene?: ScenePicture;
-  /** The stick on the top-down dribble run, and dribble runs only (the
-   *  /star-dribble-stick-dev prototype). See CanvasMatch's own props. */
+  /** The stick on the top-down dribble run, and dribble runs only. See CanvasMatch's own props. */
   dribbleControl?: "swipe" | "stick";
   dribbleOnly?: boolean;
   /** The Visual Effects Lab's picked pictures for kicks, saves, goals…
@@ -301,7 +301,7 @@ export default function EnginePlay({
   /** Watches the ball each physics step (read-only; CanvasMatch's `onBallStep`). */
   onBallStep?: (ball: { x: number; y: number; z: number }) => void;
   /** The penalty keeper's rule set for this kick (CanvasMatch's `penaltyRead`,
-   *  TEST_ONLY in the guard). /star-shootout-dev passes the keeper's read of
+   *  TEST_ONLY in the guard). A shootout passes the keeper's read of
    *  your habits. Absent: exactly as before. */
   penaltyRead?: Partial<PenaltyReadSettings>;
   /** The Weather test page (/star-weather-dev): play in these conditions
@@ -438,10 +438,13 @@ export default function EnginePlay({
  */
 export function EngineFeature({
   openOn, onChanceServed, onChanceResolved, skills, setPieceSkill, keeperStrength = 62,
-  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, pressure, canExtraTouch, fitParent = false,
+  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, dribbleOnly, pressure, canExtraTouch, fitParent = false,
 }: {
-  /** The picture for the next chance. Called again after every result. */
-  openOn: () => Scenario;
+  /** The picture for the next chance. Called again after every result.
+   *  Left out only by a dribble drill (`dribbleOnly`). */
+  openOn?: () => Scenario;
+  /** One run at the men it names, on the match's own top-down dribble (the trial's "Take him on"). */
+  dribbleOnly?: DribbleDrill;
   onChanceServed?: (info: { kind: ScenarioKind | "dribble"; minute: number; reason?: string; scenario?: Scenario }) => void;
   onChanceResolved?: (info: ChanceResolved) => void;
   skills: { power: number; technique: number };
@@ -505,6 +508,7 @@ export function EngineFeature({
         penaltyRunup={penaltyRunup}
         freeKickRunup={freeKickRunup}
         holdAt={holdAt}
+        dribbleOnly={dribbleOnly}
         dragReferenceHeightPx={dragReferenceHeightPx}
         pressure={pressure}
         canExtraTouch={canExtraTouch}

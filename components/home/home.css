@@ -47,7 +47,9 @@
 .kh-places { display: grid; gap: 2px; margin: 0; padding: 10px 14px; border-radius: 12px; border: 2px solid currentColor; }
 .kh-places b { font-size: 20px; font-weight: 900; letter-spacing: -.01em; }
 .kh-places span { font-size: 14px; color: var(--muted); }
-.kh-hero-join .kh-beta-btn { min-height: 58px; font-size: 18px; }
+.kh-hero-join > * { min-width: 0; }
+/* The words shrink a little on a phone, so the button never runs past its margin (card A1). */
+.kh-hero-join .kh-beta-btn { min-height: 58px; padding: 0 14px; font-size: clamp(14px, 4.4vw, 18px); }
 /* The longer launch words ("Closed beta: get your code") stay on one line on a phone. */
 .kh-play[data-long] { font-size: clamp(15px, 4.6vw, 20px); padding: 0 16px; text-align: center; white-space: nowrap; }
 .kh-play:hover { filter: brightness(1.07); }

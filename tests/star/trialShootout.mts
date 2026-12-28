@@ -21,7 +21,7 @@ import { brainSetup, brainAim, brainRunUp, brainStrike, brainStep } from "../../
 import { penaltyReadFor } from "../../lib/star/penaltyKeeper";
 import { RUNUP, runupPath, standBack, playerAt, goalLineX } from "../../lib/star/penaltyRunup";
 import { planPenalty, takerSkills, aimFor } from "../../lib/star/penaltyTaking";
-import { techniqueDrill } from "../../lib/star/trainingDrills";
+import { gateQuality, techniqueDrill } from "../../lib/star/trainingDrills";
 import { startTrial, difficultyFor, keeperBonusFor, SHARP_KEEPER_BONUS, type TrialProgress } from "../../lib/star/trial";
 import {
   REPS, ladderLevel, techniqueSetup, FIRST_GATE, shootoutKeeperFor, shootoutOurKeeperFor, shootoutQuality,
@@ -44,6 +44,8 @@ for (const d of [0, 0.34, 0.8]) {
     check(JSON.stringify(a) === JSON.stringify(b), `the trial's gate is training's gate (day ${d}, rep ${rep})`);
   }
 }
+check(gateQuality({ x: 34, z: 3 }, FIRST_GATE, 34) > 0.9,
+  "the first ball counts between the cones at any height a new player can hit it (3 m)");
 check(techniqueSetup(withDay(0.9), 1).gateWidth < techniqueSetup(withDay(0), 1).gateWidth,
   "a harder day narrows the gate");
 

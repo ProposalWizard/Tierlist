@@ -17,7 +17,7 @@ import {
 } from "./actionAnim";
 import { DEFAULT_ANIM_SETTINGS, FIRST_VERSION_DIALS, type AnimFamily, type AnimSettings } from "./animDials";
 import { keeperBasePose, KEEPER_SAVE_KIND, type KeeperSaveKind } from "./keeperSaveKinds";
-import { drawFigureAt, drawKeeperAt, bodyPoseFor, FIGURE_HEIGHT_R, type BodyPose, type FigureLook } from "./fiveASide/render";
+import { drawFigureAt, drawKeeperAt, bodyPoseFor, FIGURE_HEIGHT_R, type BodyPose, type FigureLook } from "./figureRender";
 import type { FigureSkin } from "./figureSkin";
 import { drawContactFlash } from "./actionAnimDraw";
 import { DEFAULT_FACE_STYLE } from "./faceStyle";

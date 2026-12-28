@@ -261,10 +261,9 @@ export default function TrialShootout({
         />}
         {showTeach && (
           <TeachCard
-            headline="Three kicks each. Yours is the last one."
+            headline="Your kick wins it."
             lines={[
-              "Two team-mates take our first two kicks. Every taker has his own run-up.",
-              "Your kick wins it: drag back from the ball, let go, then tap the ball before the ring runs out.",
+              "You go last. Same as the free kick: drag back, let go, tap the ball in time.",
             ]}
             onDismiss={dismissTeach}
           />

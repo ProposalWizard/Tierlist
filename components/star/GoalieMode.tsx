@@ -8,11 +8,12 @@ import {
 } from "@/lib/star/goalieMode";
 import { cameraFor, project, type FpCamera } from "@/lib/star/firstPersonView";
 import { GOAL_W, GOAL_H, NET_DEPTH } from "@/lib/star/pitch";
-import { drawFigureAt, drawKeeperAt, BALL_MIN_R, type FigureLook, type BodyPose } from "@/lib/star/fiveASide/render";
+import { drawFigureAt, drawKeeperAt, BALL_MIN_R, type FigureLook, type BodyPose } from "@/lib/star/figureRender";
 import { DEFAULT_FACE_STYLE } from "@/lib/star/faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "@/lib/star/fakeFaceStyle";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import { mulberry32 } from "@/lib/star/season";
+import { GOALIE_TOP_STREAK, goaliePays, goalieStake } from "@/lib/star/goaliePay";
 import { casinoCall, playOrLocal, newPlayKey } from "@/lib/star/casinoClient";
 
 /**
@@ -130,12 +131,16 @@ import { casinoCall, playOrLocal, newPlayKey } from "@/lib/star/casinoClient";
 
 interface GoalieModeProps {
   bank: number;
-  bet: number;
+  /** Your weekly wage: the paid go's stake is a tenth of it (lib/star/goaliePay.ts, card M59). */
+  wage: number;
+  /** This week's one paid go is still there. Every other go is for fun. */
+  paidLeft: boolean;
+  /** The paid go has started: mark it used. */
+  onPaidGo?: () => void;
   onSetBank: (n: number) => void;
   onExit: () => void;
   /** The back button: "Menu" (default), or "Back" when opened from the 3D room. */
   backLabel?: string;
-  onChangeBet: (direction: 1 | -1) => void;
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -159,7 +164,7 @@ function clamp(v: number, lo: number, hi: number): number {
 const CAM_Y = 6.8;
 const CAM_EYE = 1.85;
 
-const FIGURE_R_M = 1.05; // metres — matches fiveASide/render.ts's own FIGURE_R
+const FIGURE_R_M = 1.05; // metres — matches figureRender.ts's own FIGURE_R
 const KEEPER_KIT: FigureLook = { shirt: "#eab308", shorts: "#111827", trim: "#111827", skin: "#c68642" };
 const STRIKER_KIT: FigureLook = { shirt: "#dc2626", shorts: "#ffffff", trim: "#ffffff", skin: "#c68642" };
 /** Your own outfield teammates — decorative defenders AND the free-kick
@@ -175,7 +180,7 @@ function buildCamera(w: number, h: number): FpCamera {
 }
 
 /**
- * `KeeperPose.dive` is documented (fiveASide/render.ts) as "his right, your
+ * `KeeperPose.dive` is documented (figureRender.ts) as "his right, your
  * left" for -1 — written for a camera FACING the keeper. Ours sits BEHIND
  * him looking the same way he does, so that framing doesn't apply here;
  * worked out instead from the actual rotation `drawFigureAt` applies
@@ -332,7 +337,7 @@ function ballWorldAt(anim: ShotAnim, t: number): { x: number; y: number; z: numb
   };
 }
 
-export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, backLabel = "Menu" }: GoalieModeProps) {
+export default function GoalieMode({ bank, wage, paidLeft, onPaidGo, onSetBank, onExit, backLabel = "Menu" }: GoalieModeProps) {
   const [phase, setPhase] = useState<Phase>("stake");
   const [streak, setStreak] = useState(0);
   const [lastPayout, setLastPayout] = useState(0);
@@ -347,6 +352,11 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
   const draggingRef = useRef(false);
   const rafRef = useRef<number | null>(null);
   const stakedRef = useRef(0);
+  const stake = goalieStake(wage);
+  /** The next go is the week's paid one: it is still there, you earn a wage and you can afford it. */
+  const paidNext = paidLeft && !!onPaidGo && stake > 0 && bank >= stake;
+  /** The run being played pays money. */
+  const [paidRun, setPaidRun] = useState(false);
   // Signed in, the server deals every shot, judges every dive and pays the
   // cash-out (Harry, 8 Oct 2026: "move the casino to the server"). null: the
   // phone plays this run, as before.
@@ -412,10 +422,18 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
   }, []);
 
   const startRun = useCallback(async () => {
-    if (bank < bet || busy) return;
-    setBusy(true);
+    if (busy) return;
     setNote(null);
-    const stake = bet;
+    setPaidRun(paidNext);
+    if (!paidNext) { // for fun: no stake, no money, nothing remembered
+      runRef.current = null;
+      stakedRef.current = 0;
+      setStreak(0);
+      setLastPayout(0);
+      beginShot(0);
+      return;
+    }
+    setBusy(true);
     const played = await playOrLocal<{ playId?: string; shot: GoalieShot | null }>(
       { game: "goalie", action: "start", stake, bank },
       () => ({ shot: null }),
@@ -424,12 +442,13 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
     if (played.kind === "error") { setNote(played.message); return; }
     runRef.current = played.slot !== null && played.result.playId ? { slot: played.slot, playId: played.result.playId } : null;
     noteCasinoBet();
+    onPaidGo?.();
     onSetBank(bank - stake);
     stakedRef.current = stake;
     setStreak(0);
     setLastPayout(0);
     beginShot(0, played.result.shot ?? undefined);
-  }, [bank, bet, busy, onSetBank, beginShot]);
+  }, [bank, stake, paidNext, onPaidGo, busy, onSetBank, beginShot]);
 
   /** One step of a server run. If the server can't be reached, the same
    *  request (same key, so it can never count twice) waits behind TRY AGAIN. */
@@ -460,7 +479,7 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
       setLastPayout(payout);
       setPhase("cashout");
     };
-    if (!runRef.current) { pay(Math.round(stakedRef.current * streakMultiplier(streak))); return; }
+    if (!runRef.current) { pay(goaliePays(stakedRef.current, streak)); return; }
     serverStep<{ payout: number }>({ action: "cashout" }, (r) => pay(r.payout));
   }, [bank, onSetBank, streak, serverStep]);
 
@@ -564,8 +583,9 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, resolveIfDue, pointerToWorld]);
 
-  const potentialPayout = Math.round(stakedRef.current * streakMultiplier(streak));
-  const nextPayout = Math.round(stakedRef.current * streakMultiplier(streak + 1));
+  const potentialPayout = goaliePays(stakedRef.current, streak);
+  const nextPayout = goaliePays(stakedRef.current, streak + 1);
+  const atTop = paidRun && streak >= GOALIE_TOP_STREAK;
 
   return (
     <div className="h-[100dvh] overflow-hidden bg-gradient-to-b from-sky-950 to-emerald-950 text-white flex flex-col items-center py-3 px-3">
@@ -612,23 +632,23 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
         <div className="mt-3">
           {phase === "stake" && (
             <div className="space-y-2">
-              <div className="bg-gray-800 rounded-xl px-3 py-2 flex items-center justify-between border border-gray-700">
-                <span className="font-black text-xs text-white/80">Stake</span>
-                <div className="flex items-center gap-2">
-                  <button onClick={() => onChangeBet(-1)} className="text-red-400 font-black text-base px-1">▼</button>
-                  <span className="font-black text-yellow-300 text-sm">{MONEY_SIGN}{formatMoney(bet)}</span>
-                  <button onClick={() => onChangeBet(1)} className="text-emerald-400 font-black text-base px-1">▲</button>
-                </div>
+              <div data-goalie-stake className="bg-gray-800 rounded-xl px-3 py-3 flex items-center justify-between gap-2 border border-gray-700">
+                <span className="font-black text-[13px] text-white/90">{paidNext ? "Stake: a tenth of your weekly wage" : "This go is for fun"}</span>
+                <span className="font-black text-yellow-300 text-sm">{paidNext ? `${MONEY_SIGN}${formatMoney(stake)}` : "No stake"}</span>
               </div>
               <button
-                disabled={bank < bet || busy}
+                disabled={busy}
                 onClick={() => void startRun()}
                 className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 rounded-xl font-black text-lg"
               >
                 {busy ? "…" : "START SAVE STREAK"}
               </button>
-              <p className="text-center text-[11px] text-white/60 font-bold px-2">
-                Every save stacks the payout. Miss one and the stake's gone — cash out any time.
+              <p className="text-center text-[13px] leading-snug text-white/80 font-bold px-2">
+                {paidNext
+                  ? <>Paid go: 1 left this week. {GOALIE_TOP_STREAK} saves pays the most: {MONEY_SIGN}{formatMoney(goaliePays(stake, GOALIE_TOP_STREAK))}. Cash out any time. Miss one and the stake&apos;s gone. After that, play for fun.</>
+                  : !(stake > 0) ? <>No wage yet, so there is nothing to stake. Play for fun.</>
+                    : paidLeft && onPaidGo ? <>You need {MONEY_SIGN}{formatMoney(stake)} for the paid go. Play for fun until then.</>
+                      : <>You have had this week&apos;s paid go. The next one comes after your next match.</>}
               </p>
             </div>
           )}
@@ -639,15 +659,15 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
                 <div className="font-black text-emerald-300 text-sm">
                   {animRef.current?.shot.offTarget ? "OFF TARGET —" : "SAVED! —"} Streak {streak}
                 </div>
-                <div className="font-black text-yellow-300 text-xs">Cash out now: {MONEY_SIGN}{formatMoney(potentialPayout)}</div>
+                <div className="font-black text-yellow-300 text-[13px]">{!paidRun ? "Just for fun" : atTop ? `The top prize: ${MONEY_SIGN}${formatMoney(potentialPayout)}` : `Cash out now: ${MONEY_SIGN}${formatMoney(potentialPayout)}`}</div>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button disabled={busy} onClick={cashOut} className="py-3 bg-yellow-600 hover:bg-yellow-500 disabled:opacity-40 rounded-xl font-black text-sm">
-                  {busy ? "…" : "CASH OUT"}
+              <div className={`grid gap-2 ${atTop ? "" : "grid-cols-2"}`}>
+                <button disabled={busy} onClick={paidRun ? cashOut : () => setPhase("stake")} className="min-h-[44px] py-3 bg-yellow-600 hover:bg-yellow-500 disabled:opacity-40 rounded-xl font-black text-sm">
+                  {busy ? "…" : paidRun ? "CASH OUT" : "STOP"}
                 </button>
-                <button disabled={busy} onClick={keepGoing} className="py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 rounded-xl font-black text-sm">
-                  {busy ? "…" : `KEEP GOING ${MONEY_SIGN}${formatMoney(nextPayout)}`}
-                </button>
+                {!atTop && <button disabled={busy} onClick={keepGoing} className="min-h-[44px] py-3 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 rounded-xl font-black text-sm">
+                  {busy ? "…" : paidRun ? `KEEP GOING ${MONEY_SIGN}${formatMoney(nextPayout)}` : "KEEP GOING"}
+                </button>}
               </div>
             </div>
           )}
@@ -655,11 +675,11 @@ export default function GoalieMode({ bank, bet, onSetBank, onExit, onChangeBet, 
           {phase === "conceded" && (
             <div className="space-y-2">
               <div className="bg-red-900/60 border border-red-600 rounded-xl px-3 py-2 text-center">
-                <div className="font-black text-red-300 text-sm">CONCEDED — streak ended at {streak}</div>
-                <div className="font-black text-white/70 text-xs">Lost the {MONEY_SIGN}{formatMoney(stakedRef.current)} stake</div>
+                <div className="font-black text-red-300 text-sm">CONCEDED. Streak ended at {streak}</div>
+                <div className="font-black text-white/80 text-[13px]">{paidRun ? `Lost the ${MONEY_SIGN}${formatMoney(stakedRef.current)} stake` : "Just for fun, nothing lost"}</div>
               </div>
               <button onClick={() => setPhase("stake")} className="w-full py-4 bg-gray-700 hover:bg-gray-600 rounded-xl font-black text-lg">
-                BACK TO STAKE
+                PLAY AGAIN
               </button>
             </div>
           )}
@@ -1056,7 +1076,7 @@ function drawBallAt(ctx: CanvasRenderingContext2D, cam: FpCamera, x: number, y: 
   const ball = project(cam, x, y, z);
   if (!ground || !ball) return;
   // Drawn at 2.6x true size with a real floor, not literal scale — the
-  // exact same "findable, not to-scale" convention fiveASide/render.ts's
+  // exact same "findable, not to-scale" convention figureRender.ts's
   // own drawBall uses (see that file's header: a to-scale ball at any real
   // camera distance is a smudge, and the one thing the whole screen is
   // about can't be one).

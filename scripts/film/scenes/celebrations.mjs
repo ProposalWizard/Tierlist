@@ -49,7 +49,7 @@ const at = () => (Date.now() - T0) / 1000;
 
 if (CLIP === "setup") {
   await pg.goto(`${BASE}/star-dev`, { waitUntil: "domcontentloaded", timeout: 300000 }); await wait(8000);
-  const PRIORITY = [/^SIM WHOLE TRIAL/i, /Play Match|Kick Off|KICK OFF/i, /Team sheets/i, /^▶ *Play|^Play$/i, /TAP TO HEAR|Continue|Next|Accept|Sign|Start Career|Skip|Done|OK|Close|Let's go|Begin/i];
+  const PRIORITY = [/^SIM WHOLE TRIAL/i, /Play Match|Kick Off|KICK OFF/i, /Team sheets/i, /^▶ *Play|^Play$/i, /TAP TO HEAR|Continue|Next|Accept|Sign|Start Career|Start your trial|Skip|Done|OK|Close|Let's go|Begin/i];
   for (let i = 0; i < 50; i++) {
     if (await pg.evaluate((k) => { const c = JSON.parse(localStorage.getItem(k) || "{}"); return !!window.__starMatch && !c.trial; }, KEY)) break;
     const ins = pg.locator("input:visible");

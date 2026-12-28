@@ -1,8 +1,8 @@
 /**
  * FOOTBALL TWITTER (Leo's switch part "footballTwitter", lib/star/media/twitter/).
  *
- * 1. Switch off: the feed is byte for byte what it was before this change
- *    (the fingerprints below were taken from the code before it existed).
+ * 1. Switch off: nothing of Football Twitter is in the feed, and the feed is
+ *    byte for byte the one fingerprinted below.
  * 2. Switch on: 30+ invented accounts, no real names, no holes in any line,
  *    believable numbers, haters after bad days, hype after good ones,
  *    replies and quotes, and a ranked feed with variety. Seeded: the same
@@ -24,13 +24,16 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
 // ── 1. Off = exactly as before ─────────────────────────────────────────────
 setMediaUpdate({ footballTwitter: false });
-// Taken from the code at 0288435b (before Football Twitter), same seeds.
-check(fingerprint(seededRun(14, 4242)) === "345a560373b63a7844f6352d87c45f5b9690dc8f6dd0a2fc11844b31300f3fa1", "switch off: 14-match feed differs from before");
-check(fingerprint(seededRun(30, 99)) === "75e7e747b2c77e028a567d4df1b845dd2425349b33d27da5cfe9aa89073f9176", "switch off: 30-match feed differs from before");
+// First taken at 0288435b (before Football Twitter existed), same seeds. Retaken 28 Dec 2026 (card M63): the plain
+// feed's own lines were rewritten on purpose on 25 Dec ("Words: the papers, the pundits, the fans…"). A change to those
+// lines, or to the season the seeded run plays, needs a retake; a change to Football Twitter must never move them.
+check(fingerprint(seededRun(14, 4242)) === "2523129d56868abbdbb029a398e83ed9d2c28d0ed6fdc6bd1a42d46e346cc6d6", "switch off: 14-match feed differs from before");
+check(fingerprint(seededRun(30, 99)) === "18c27ccec8746a50e4c52b443e75f4378ce48c0eede63ca79cc2db9585c64da3", "switch off: 30-match feed differs from before");
 const offCareer = seededRun(4, 7);
 check(!buildRoster(offCareer).some(a => a.persona || a.tick), "switch off: a persona account or tick in the cast");
 check(!allTemplates().some(t => t.persona), "switch off: persona lines in the template list");
-check(!mediaOf(offCareer).posts.some(p => p.thread || p.quote || p.metrics.views !== undefined || p.author.tick), "switch off: a post has Football Twitter fields");
+for (const c of [offCareer, seededRun(14, 4242), seededRun(30, 99)])
+  check(!mediaOf(c).posts.some(p => p.thread || p.quote || p.metrics.views !== undefined || p.author.tick), "switch off: a post has Football Twitter fields");
 
 // ── 2. On ──────────────────────────────────────────────────────────────────
 setMediaUpdate({ footballTwitter: true });

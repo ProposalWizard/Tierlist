@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { parseLegendCode } from "@/lib/star/legendShare";
+import { careerNameRefused } from "@/lib/star/nameRules";
 
 /**
  * ONE SHARED CAREER, BY ITS CODE (Leo, 6 Oct 2026). See lib/star/legendShare.ts.
@@ -31,7 +32,8 @@ export async function GET(_req: Request, { params }: { params: { code: string } 
     return NextResponse.json({ error: "Could not read it." }, { status: 500 });
   }
   const row = Array.isArray(data) ? data[0] : data;
-  if (!row?.entry) return NextResponse.json({ error: "No career has that code." }, { status: 404 });
+  // (a link made before names were checked: card F1)
+  if (!row?.entry || careerNameRefused(row.entry.career)) return NextResponse.json({ error: "No career has that code." }, { status: 404 });
   return NextResponse.json({ code, entry: row.entry, sharedAt: row.created_at ?? null });
 }
 

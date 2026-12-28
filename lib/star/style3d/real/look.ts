@@ -38,6 +38,7 @@ import { tierLookNew } from "../../three3d/tierLook";
 import { lightReachOff } from "../../three3d/lightReach";
 import { safeCompileAsync } from "../../three3d/safeCompile";
 import type { TexturePack } from "../texturePack";
+import { BIG_KEPT, BIG_MATCH, BIG_SHADOW, DEFAULT_PLACE, type MatchPlace } from "./bigMatch";
 import { PACK_SPECS, packStadium, type PackSpec } from "./packSpecs";
 
 /** Each of the three extra floodlight banks, as a share of the night "sun" (the fourth bank). */
@@ -49,7 +50,8 @@ void main() { vDir = normalize(position); gl_Position = projectionMatrix * model
 const SKY_FRAG = /* glsl */ `
 uniform sampler2D tSky;
 uniform float scale, gain, rot, sunDisc;
-uniform vec3 sunDir, sunCol, below;
+uniform vec3 sunDir, sunCol, below, skTop, skMid, skLow;
+uniform float skPaint, skPhoto;
 varying vec3 vDir;
 void main() {
   vec3 d = normalize(vDir);
@@ -61,6 +63,13 @@ void main() {
   // texture pack Cartoon: a plain painted sky, horizon to top
   c = mix(vec3(0.80, 0.90, 0.97), vec3(0.32, 0.58, 0.90), pow(clamp(d.y, 0.0, 1.0), 0.55));
   #endif
+  // the Big match look: a painted sky, with what the photo has of clouds laid over it
+  if (skPaint > 0.5) {
+    float h = clamp(d.y, 0.0, 1.0);
+    vec3 pk = mix(mix(skLow, skMid, smoothstep(0.0, 0.22, h)), skTop, smoothstep(0.12, 0.75, h));
+    float white = clamp(1.0 - (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) / max(max(c.r, max(c.g, c.b)), 1e-3) * 1.6, 0.0, 1.0);
+    c = mix(pk, max(pk, vec3(dot(c, vec3(0.3333)))), skPhoto * white);
+  }
   float sd = max(dot(d, normalize(sunDir)), 0.0);
   c += sunCol * (pow(sd, 400.0) * 40.0 + pow(sd, 24.0) * 0.6) * sunDisc;
   gl_FragColor = vec4(c, 1.0);
@@ -116,6 +125,8 @@ export interface RealLookOptions {
    * (playGrass.ts) and the stadium's (arena.ts PLAY_VIEW). The career 3D match passes it; nothing else does.
    */
   play?: boolean;
+  /** Which ground and which weather (the Big match look, bigMatch.ts). */
+  place?: MatchPlace;
 }
 
 /** A 3-band light ramp for the cartoon stadium (the Style A men's hard bands). */
@@ -216,12 +227,14 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   const [maps, crowdTex, ledTex, bgu] = await Promise.all([
     grassMaps(T),
     withArena && !o.play ? hTexture(T, "crowd.webp") : Promise.resolve(null), // the match draws its own crowd (playCrowd.ts)
-    withArena ? hTexture(T, "led.webp") : Promise.resolve(null),
+    withArena && !(o.play && (o.pack ?? "real") === "real") ? hTexture(T, "led.webp") : Promise.resolve(null), // (the Big match look paints its own boards)
     withArena ? import("three/examples/jsm/utils/BufferGeometryUtils.js").catch(() => null) : Promise.resolve(null),
   ]);
   const pack: TexturePack = o.pack ?? "real";
   /** One of the eight data packs (packSpecs.ts), or null for the first four. */
   const spec: PackSpec | null = (PACK_SPECS as Record<string, PackSpec>)[pack] ?? null;
+  /** The Big match look (bigMatch.ts): the career match's own world in the default pack. */
+  const place = o.place ?? DEFAULT_PLACE, bigLook = !!o.play && withArena && pack === "real";
   let tod: TimeOfDay = spec?.tod ?? o.tod;
   const todLook = (t: TimeOfDay): TodLook => (own ? own.light(TODS[t]) : TODS[t]);
   let look: TodLook = todLook(tod);
@@ -241,6 +254,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   const su: Record<string, { value: any }> = {
     tSky: { value: null }, scale: { value: 1 }, gain: { value: 1 }, rot: { value: 0.12 }, sunDisc: { value: 0 },
     sunDir: { value: new T.Vector3(0, 1, 0) }, sunCol: { value: new T.Color() }, below: { value: new T.Color("#1a1f1a") },
+    skTop: { value: new T.Color() }, skMid: { value: new T.Color() }, skLow: { value: new T.Color() }, skPaint: { value: 0 }, skPhoto: { value: 0 },
   };
   const sky = new T.Mesh(new T.SphereGeometry(400, 48, 24), new T.ShaderMaterial({ uniforms: su, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: T.BackSide, depthWrite: false, fog: false, defines: { ...(tierLookNew() ? { H_SKY_GRADE: "" } : {}), ...(flat ? { H_SKY_FLAT: "" } : {}) } }));
   sky.renderOrder = -10; sky.frustumCulled = false;
@@ -260,6 +274,8 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     sun.shadow.radius = 3;
     // the men's and goal's live shadows at 70% (Harry, 13 Oct 2026: "the shadows are a bit heavy")
     (sun.shadow as any).intensity = 0.7;
+    // the same map over the action only: a hard edge, with a man's legs in it
+    if (bigLook) { const b = BIG_SHADOW.half; Object.assign(sun.shadow.camera, { left: -b, right: b, top: b, bottom: -b }); sun.shadow.radius = BIG_SHADOW.radius; }
   }
   // night: three more lamp banks round the bowl, one per roof corner (the "sun" is the fourth). Each casts its
   // own soft shadow, so a player at night stands on the four-way shadow star of a floodlit pitch, not on flat
@@ -297,7 +313,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   // slow phone must not get there because of these turns. The drills and test pages build as before.
   const turn = (): Promise<unknown> | void => { if (o.play && performance.now() - born < 3000) return new Promise((r) => setTimeout(r, 0)); };
   await turn();
-  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
+  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play, big: bigLook ? place.size : undefined }) : null;
   if (arena) root.add(arena.group);
   await turn();
   if (arena && o.vivid) arena.setVivid?.(true);
@@ -342,7 +358,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     const hedge = new T.Mesh(new T.CylinderGeometry(150, 150, 9, 64, 1, true), new T.MeshStandardMaterial({ color: "#2b4a24", roughness: 1, side: T.BackSide }));
     hedge.position.set(0, 4.5, 30); root.add(hedge);
   }
-  const hball: HBall | null = o.ball ? dressHBall(T, o.ball, root, { classic: true }) : null;
+  const hball: HBall | null = o.ball ? dressHBall(T, o.ball, root, { air: !o.play }) : null; // the match draws one trail (mss/ribbon.ts), from where the ball was struck; the old flat streak lay out behind that spot
 
   // contact shadows: a soft dark patch under each person's feet
   const csTex = (() => {
@@ -383,12 +399,16 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   /** The sky's own light is on the scene; until then (or without it) plain light stands in (lights.ts skyStandIn). */
   let skyLit = false;
   /** The pack's pitch; in the match, on the match's own turf (the flat packs have no blades to calm). */
-  const layPitch = (lk: PitchDials) => pitch.setLook(o.play && !flat ? playPitch(tod, lk) : lk);
+  const layPitch = (lk: PitchDials) => {
+    if (!o.play || flat) { pitch.setLook(lk); return; }
+    const p = playPitch(tod, lk);
+    pitch.setLook(bigLook && p.turf?.rich ? { ...p, turf: { ...p.turf, rich: { ...p.turf.rich, kept: BIG_KEPT[place.size] } } } : p);
+  };
   /** The dials onto the lights, the grass and the bake (cheap: also run when the tuner turns one). */
   const applyDials = () => {
     p = lookParams(tod);
     // the numbers themselves are matchLights (lights.ts: no three.js, so a test can hold the pitch's brightness)
-    const d = matchLights({ tod, look, p, pack, play: !!o.play && withArena, low: tier === "low" && freshTier });
+    const d = matchLights({ tod, look, p, pack, play: !!o.play && withArena, low: tier === "low" && freshTier, place });
     sun.intensity = d.sun; (sun.shadow as any).intensity = d.cast;
     for (const f of floods) f.intensity = look.floods ? sun.intensity * FLOOD_BANK : 0;
     // a bank at nothing (by day) leaves the lighting altogether: same picture, three fewer lights for every pixel
@@ -408,6 +428,11 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     su.sunDir.value.set(...look.sunDir).normalize(); su.sunCol.value.set(look.sunColor); su.sunDisc.value = look.sunDisc;
     su.gain.value = look.sky * (spec?.sky ?? 1) * (o.play ? PLAY_VIEW.sky[tod] : 1); su.scale.value = SKY_SCALE[tod];
     su.below.value.set(look.fog.color).multiplyScalar(0.4);
+    if (bigLook) {
+      const h = BIG_MATCH[tod], s = place.rain > 0 ? h.wetSky : h.sky;
+      su.skPaint.value = 1; su.skPhoto.value = place.rain > 0 ? 0 : h.sky.photo; su.sunDisc.value = place.rain > 0 ? 0 : look.sunDisc;
+      su.skTop.value.set(s.top); su.skMid.value.set(s.mid); su.skLow.value.set(s.low);
+    }
     for (const f of floods) { f.castShadow = prof.shadows && !noCast && look.floods && rungSeen?.shadows === "full"; }
     if (pack === "real") pitch.setLook({ grass: look.grass, wet: look.wet });
     arena?.setNight(look.floods, tod);
@@ -428,7 +453,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   await applyTod();
   await turn();
   // the stadium's baked light (the training patch has no stadium to bake)
-  if (withArena && !flat) {
+  if (withArena && !flat && !(bigLook && place.size !== "big")) { // (the bake is the two-tier bowl's)
     // Patched NOW, its pictures arriving in the background (lag pass 3, 9 Oct 2026): patched
     // after the first frames, every shader in the stadium was built twice, the second time mid-play.
     baked = bakedLightNow(T, "stadium", tod);

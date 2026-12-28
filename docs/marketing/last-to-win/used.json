@@ -39,6 +39,11 @@
   "ring": "N36_BR49_L30-45.json",
   "seed": 1385
  },
+ "champions-league-winner-newyear": {
+  "penalty": 0.96,
+  "ring": "N36_BR49_L30-45.json",
+  "seed": 119
+ },
  "championship-hollywood": {
   "penalty": 2.05,
   "ring": "N24_BR60_L30-45.json",
@@ -189,6 +194,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 135
  },
+ "premier-league-relegated-newyear": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 4435
+ },
  "premier-league-sacked": {
   "penalty": 2.38,
   "ring": "N20_BR63_L30-45.json",
@@ -203,6 +213,16 @@
   "penalty": 2.92,
   "ring": "N20_BR63_L30-45.json",
   "seed": 497
+ },
+ "premier-league-winner-christmas": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 4854
+ },
+ "premier-league-winner-newyear": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 4469
  },
  "richest-10-clubs": {
   "penalty": 1.06,

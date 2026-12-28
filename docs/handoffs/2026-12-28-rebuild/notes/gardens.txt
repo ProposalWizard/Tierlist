@@ -1,0 +1,780 @@
+
+##BASH cd /home/user/wt/places; grep -n "loadPeople3d\|matesHeads\|toonHeads\|headsFor\|garden-bench" -r lib/star/garden3d/scene.ts lib/star/style3d/toon/*.ts lib/star/people3d.ts | cut -c1-240 | head -30; grep -n "makePerson3d(" lib/star/barber3d/scene.ts lib/star/world3d/*.ts | head -5 | cut -c1-240; sed -n 1455,1512p lib/star/shop3d/scene.ts | cut -c1-260; grep -n "export function layers" -A8 lib/star/garden3d/recThin.ts | cut -c1-240; grep -n "BOXES\|collide = \|function collide" lib/star/shop3d/scene.ts | cut -c1-200; grep -n "rand\b\|export function tex" lib/star/cutscene/storyOutKit.ts | head -4; grep -n "export function litBank\|litBank" lib/star/cutscene/storyOutKit.ts | head -2; grep -rn "shop3d/scene" tests scripts --include=*.mts --include=*.mjs -l | head
+
+##BASH cd /home/user/wt/places; cat > lib/star/shop3d/shopPaint.ts <<'E'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE SHOP'S PAINTED PICTURES (RUL-3D-015, 26 Dec 2026): everything flat in the room comes off one sheet, so all of it is
+ * one draw. Painted by code: nothing to download. The view through the windows is the garden, because the doors lead there.
+ */
+import { cv, rand } from "../cutscene/storyOutKit";
+import { mixHex } from "../garden3d/recPaint";
+
+/** [x, y, w, h] on the 2048 x 1024 sheet. */
+const PX = {
+  view: [0, 0, 1280, 512], runner: [1290, 0, 230, 860], strike: [0, 520, 640, 300], road: [650, 520, 630, 300],
+  shirtF: [1530, 0, 170, 200], shirtB: [1710, 0, 170, 200], board: [1530, 210, 200, 250], clock: [1890, 0, 150, 150], panel: [1530, 470, 250, 390],
+  scarf: [0, 830, 500, 60], awning: [510, 830, 500, 90], tiles: [1740, 210, 300, 250], bag: [1890, 160, 40, 44], plain: [1960, 170, 40, 24], boxEnd: [1790, 470, 120, 60], tyre: [1790, 540, 130, 130], pennant: [1930, 470, 60, 90], glass: [1790, 680, 240, 180], gold: [1930, 570, 60, 60],
+} as const;
+export type ShopCell = keyof typeof PX;
+export const shopCell = (n: ShopCell): [number, number, number, number] => { const [x, y, w, h] = PX[n]; return [(x + 1.5) / 2048, 1 - (y + h - 1.5) / 1024, (x + w - 1.5) / 2048, 1 - (y + 1.5) / 1024]; };
+
+export function shopPicture(kit: { shirt: string; trim: string }, number: number, low: boolean): HTMLCanvasElement {
+  const K = low ? 0.5 : 1, [c, g] = cv(2048 * K, 1024 * K); g.scale(K, K); g.fillStyle = "#ffffff"; g.fillRect(0, 0, 2048, 1024);
+  const trim = kit.trim.toLowerCase() === kit.shirt.toLowerCase() ? "#ffffff" : kit.trim, dark = mixHex(kit.shirt, "#120c14", 0.55);
+  const on = (n: ShopCell, f: (w: number, h: number) => void) => { const [x, y, w, h] = PX[n]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); };
+  const el = (x: number, y: number, a: number, b: number, col: string, turn = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, b, turn, 0, 7); g.fill(); };
+  const poly = (p: number[], col: string) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < p.length; i += 2) if (i) g.lineTo(p[i], p[i + 1]); else g.moveTo(p[i], p[i + 1]); g.closePath(); g.fill(); };
+  const words = (s: string, x: number, y: number, px: number, col: string, wide = 0, font = "900 italic") => { g.font = `${font} ${px}px Arial, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = col; if (wide) g.fillText(s, x, y, wide); else g.fillText(s, x, y); };
+
+  // ── through the glass: the garden on a bright morning, the path to the gate, the fountain ──
+  on("view", (w, h) => {
+    const R = rand(41), sky = g.createLinearGradient(0, 0, 0, h * 0.5); sky.addColorStop(0, "#3f93e4"); sky.addColorStop(1, "#cfe8f4"); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    for (const [x, y, s] of [[180, 70, 1], [560, 110, 0.7], [900, 60, 1.1], [1160, 120, 0.7]]) for (let i = 0; i < 16; i++) el(x + (R() - 0.5) * 190 * s, y + (R() - 0.5) * 26 * s, 34 * s * (0.5 + R()), 16 * s * (0.5 + R()), `rgba(255,255,255,${0.28 + R() * 0.3})`);
+    // roofs over the hedge, then trees, then the clipped hedge
+    for (const [x, a, col] of [[250, 120, "#a4553e"], [430, 90, "#7d5a4c"], [860, 130, "#a4553e"], [1080, 100, "#6d6a78"]] as [number, number, string][]) { g.fillStyle = "#e6d3b4"; g.fillRect(x - a * 0.7, 190, a * 1.4, 80); poly([x - a, 196, x, 134, x + a, 196], col); g.fillStyle = "#6d5b46"; g.fillRect(x - 12, 212, 22, 24); g.fillRect(x + a * 0.5, 140, 16, 34); }
+    for (let i = 0; i < 15; i++) { const x = (i / 14) * w, s = 44 + R() * 34, y = 226 - R() * 30; for (let k = 0; k < 60; k++) { const a = R() * 6.3, m = Math.sqrt(R()), px = x + Math.cos(a) * m * s, py = y + Math.sin(a) * m * s * 0.8; el(px, py, 9 + R() * 7, 7 + R() * 5, mixHex("#2a5a22", "#9cc650", Math.max(0, Math.min(1, 0.5 - (py - y) / s * 0.5 + (R() - 0.5) * 0.3)))); } }
+    const hd = g.createLinearGradient(0, 262, 0, 318); hd.addColorStop(0, "#6fa53a"); hd.addColorStop(0.2, "#3f7a2a"); hd.addColorStop(1, "#24501f"); g.fillStyle = hd; g.fillRect(0, 262, w, 60); for (let i = 0; i < 700; i++) el(R() * w, 260 + R() * 60, 4 + R() * 4, 3 + R() * 3, R() < 0.5 ? "rgba(150,200,80,0.35)" : "rgba(20,50,20,0.35)");
+    const gr = g.createLinearGradient(0, 318, 0, h); gr.addColorStop(0, "#7fb441"); gr.addColorStop(1, "#4f8a2c"); g.fillStyle = gr; g.fillRect(0, 318, w, h); for (let i = 0; i < 1500; i++) { const y = 322 + R() * 190; g.strokeStyle = R() < 0.5 ? "rgba(190,220,100,0.35)" : "rgba(30,70,20,0.3)"; g.beginPath(); const x = R() * w; g.moveTo(x, y); g.lineTo(x + 2, y - 3 - (y - 318) * 0.05); g.stroke(); }
+    // the path, wide at your feet; the gate at its end
+    poly([w / 2 - 34, 320, w / 2 + 34, 320, w / 2 + 210, h, w / 2 - 210, h], "#d3c4a4"); for (let i = 0; i < 9; i++) { const k = (i / 9) ** 1.7, y = 322 + k * 190; g.strokeStyle = "rgba(110,90,60,0.5)"; g.lineWidth = 1 + k * 3; g.beginPath(); g.moveTo(w / 2 - 34 - k * 176, y); g.lineTo(w / 2 + 34 + k * 176, y); g.stroke(); }
+    g.fillStyle = "#efe6d2"; g.fillRect(w / 2 - 50, 236, 17, 88); g.fillRect(w / 2 + 33, 236, 17, 88); g.strokeStyle = "#23303a"; g.lineWidth = 3; for (let x = -30; x <= 30; x += 8) { g.beginPath(); g.moveTo(w / 2 + x, 252); g.lineTo(w / 2 + x, 322); g.stroke(); }
+    // beds of flowers down both sides, a bench, the fountain
+    for (const s of [-1, 1]) for (let i = 0; i < 230; i++) { const k = R(), y = 330 + k * k * 180, x = w / 2 + s * (60 + k * 230 + R() * (20 + 60 * k)); el(x, y, 3 + k * 6, 3 + k * 5, ["#ff5a4a", "#ffd23e", "#ff8ac0", "#ffffff", "#3c7a2c", "#3c7a2c"][Math.floor(R() * 6)]); }
+    el(300, 400, 92, 20, "#cfc6b4"); el(300, 394, 80, 15, "#5fb4e2"); g.fillStyle = "#ded5c2"; g.fillRect(292, 330, 16, 64); el(300, 336, 34, 9, "#cfc6b4"); g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(300, 322); g.quadraticCurveTo(300 + i * 12, 300, 300 + i * 20, 388); g.stroke(); }
+    g.fillStyle = "#8a5a32"; g.fillRect(930, 372, 130, 9); g.fillRect(930, 352, 130, 7); g.fillRect(930, 340, 130, 7); g.fillRect(940, 380, 7, 26); g.fillRect(1044, 380, 7, 26);
+  });
+
+  // ── the woven runner: the club's colours, a border, balls down the middle ──
+  on("runner", (w, h) => {
+    g.fillStyle = "#e2b64a"; g.fillRect(0, 0, w, h); g.fillStyle = dark; g.fillRect(9, 9, w - 18, h - 18); g.fillStyle = kit.shirt; g.fillRect(26, 26, w - 52, h - 52);
+    for (let y = 12; y < h - 14; y += 22) for (const x of [17, w - 17]) poly([x, y, x + 7, y + 10, x, y + 20, x - 7, y + 10], "#e2b64a"); for (let x = 32; x < w - 24; x += 22) for (const y of [17, h - 17]) poly([x - 10, y, x, y - 7, x + 10, y, x, y + 7], "#e2b64a");
+    for (let y = 100; y < h - 60; y += 132) { poly([w / 2, y - 56, w / 2 + 64, y, w / 2, y + 56, w / 2 - 64, y], dark); poly([w / 2, y - 45, w / 2 + 51, y, w / 2, y + 45, w / 2 - 51, y], trim); poly([w / 2, y - 37, w / 2 + 42, y, w / 2, y + 37, w / 2 - 42, y], kit.shirt); el(w / 2, y, 17, 17, "#f6f1e4"); for (let i = 0; i < 5; i++) { const a = i * 1.257 - 1.57; el(w / 2 + Math.cos(a) * 12, y + Math.sin(a) * 12, 4, 4, "#2a2530"); } el(w / 2, y, 5, 5, "#2a2530"); for (const s of [-1, 1]) for (const q of [-1, 1]) poly([w / 2 + s * 74, y + q * 40, w / 2 + s * 82, y + q * 50, w / 2 + s * 74, y + q * 60, w / 2 + s * 66, y + q * 50], "#e2b64a"); }
+    const R = rand(7); for (let i = 0; i < 5200; i++) { g.fillStyle = R() < 0.5 ? "rgba(255,240,210,0.09)" : "rgba(20,5,10,0.13)"; g.fillRect(R() * w, R() * h, 1.4, 4); } g.fillStyle = "rgba(230,205,170,0.1)"; g.filter = "blur(14px)"; g.fillRect(w * 0.28, 0, w * 0.4, h); g.filter = "none";
+  });
+
+  // ── over the boots: a man striking a ball, burst behind him ──
+  const burst = (x: number, y: number, a: string, b: string, n = 26) => { for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, u = ((i + 1) / n) * Math.PI * 2; poly([x, y, x + Math.cos(t) * 900, y + Math.sin(t) * 900, x + Math.cos(u) * 900, y + Math.sin(u) * 900], i % 2 ? a : b); } };
+  on("strike", (w, h) => {
+    burst(420, 180, "#ffb52e", "#ff8a1e"); const f = g.createLinearGradient(0, h * 0.7, 0, h); f.addColorStop(0, "rgba(120,20,40,0)"); f.addColorStop(1, "rgba(120,20,40,0.75)"); g.fillStyle = f; g.fillRect(0, 0, w, h);
+    const limb = (p: number[], wd: number, col: string) => { g.strokeStyle = col; g.lineWidth = wd; g.lineCap = g.lineJoin = "round"; g.beginPath(); for (let i = 0; i < p.length; i += 2) if (i) g.lineTo(p[i], p[i + 1]); else g.moveTo(p[i], p[i + 1]); g.stroke(); };
+    limb([360, 196, 352, 244, 330, 288], 25, "#2a1c2c"); limb([360, 196, 356, 226], 34, trim); limb([348, 252, 330, 290], 22, kit.shirt); limb([392, 196, 446, 210, 502, 178], 25, "#c98e68"); limb([392, 196, 430, 206], 34, trim); limb([458, 206, 500, 180], 22, kit.shirt); poly([492, 166, 530, 160, 538, 176, 500, 192], "#17c3b2");
+    limb([366, 110, 312, 132, 272, 112], 18, "#c98e68"); limb([366, 110, 330, 126], 25, kit.shirt); limb([398, 112, 446, 96, 478, 58], 18, "#c98e68"); limb([398, 112, 432, 102], 25, kit.shirt); poly([350, 92, 414, 94, 408, 200, 346, 200], kit.shirt); poly([350, 92, 362, 92, 358, 200, 346, 200], trim); el(388, 62, 21, 25, "#c98e68"); el(384, 50, 23, 17, "#2b1b12"); el(368, 60, 8, 14, "#2b1b12");
+    for (let i = 0; i < 6; i++) { g.strokeStyle = `rgba(255,255,255,${0.75 - i * 0.1})`; g.lineWidth = 5 - i * 0.6; g.beginPath(); g.moveTo(572, 128 + i * 9); g.lineTo(530 - i * 6, 142 + i * 9); g.stroke(); } el(592, 136, 28, 28, "#fbf8f0"); for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.4; el(592 + Math.cos(a) * 20, 136 + Math.sin(a) * 20, 6, 6, "#241f2c"); } el(592, 136, 8, 8, "#241f2c");
+    g.save(); g.translate(150, 150); g.rotate(-0.08); words("HIT IT", 0, -44, 82, "#241f2c", 250); words("CLEAN", 0, 34, 82, "#ffffff", 250); g.restore();
+  });
+  // ── over the car: the coast road at sundown ──
+  on("road", (w, h) => {
+    const s = g.createLinearGradient(0, 0, 0, 190); s.addColorStop(0, "#3a2a86"); s.addColorStop(0.5, "#e0508a"); s.addColorStop(1, "#ffc04a"); g.fillStyle = s; g.fillRect(0, 0, w, h); el(400, 172, 62, 62, "#fff0a8"); for (let i = 0; i < 5; i++) { g.fillStyle = "#f4a05c"; g.fillRect(330, 148 + i * 12, 140, 2 + i); }
+    g.fillStyle = "#2f6fb4"; g.fillRect(0, 182, w, h); for (let i = 0; i < 26; i++) { g.fillStyle = "rgba(255,220,140,0.55)"; g.fillRect(400 - 60 + (i * 37) % 110, 186 + i * 2.2, 26, 1.6); } poly([0, 182, 0, 120, 90, 96, 170, 150, 250, 182], "#4a2f72"); poly([470, 182, 560, 130, w, 104, w, 182], "#5a3a80");
+    poly([0, h, 0, 226, 210, 196, 300, 190, 330, 192, 520, 240, w, 280, w, h], "#2b2840"); g.strokeStyle = "#ffe08a"; g.lineWidth = 5; g.setLineDash([26, 20]); g.beginPath(); g.moveTo(60, h); g.quadraticCurveTo(260, 226, 318, 194); g.stroke(); g.setLineDash([]);
+    // the car, side on
+    poly([330, 262, 336, 238, 386, 230, 424, 206, 500, 204, 548, 230, 600, 240, 606, 262], kit.shirt); poly([398, 230, 430, 210, 460, 209, 460, 230], "#a8dcf4"); poly([468, 230, 468, 209, 496, 210, 526, 230], "#a8dcf4"); g.fillStyle = "rgba(255,255,255,0.4)"; g.fillRect(340, 240, 258, 3); for (const x of [380, 558]) { el(x, 262, 22, 22, "#15131c"); el(x, 262, 12, 12, "#c9ccd4"); } el(604, 246, 7, 5, "#fff6c0");
+    g.save(); g.translate(170, 62); words("OPEN ROAD", 0, 0, 58, "#ffffff", 300); words("MOTORS", 0, 42, 24, "#ffd86a", 0, "800"); g.restore();
+  });
+
+  const shirt = (w: number, h: number, back: boolean) => { g.fillStyle = "#f3ecdc"; g.fillRect(0, 0, w, h); const x = w / 2; poly([x - 28, 16, x + 28, 16, x + 58, 34, w - 8, 82, w - 36, 98, x + 46, 74, x + 46, h - 12, x - 46, h - 12, x - 46, 74, 36, 98, 8, 82, x - 58, 34], "rgba(60,40,30,0.25)"); g.translate(-3, -4); poly([x - 28, 16, x + 28, 16, x + 58, 34, w - 8, 82, w - 36, 98, x + 46, 74, x + 46, h - 12, x - 46, h - 12, x - 46, 74, 36, 98, 8, 82, x - 58, 34], kit.shirt); poly([8, 82, 36, 98, 40, 91, 13, 76], trim); poly([w - 8, 82, w - 36, 98, w - 40, 91, w - 13, 76], trim); el(x, 16, 24, 9, back ? mixHex(kit.shirt, "#000000", 0.25) : mixHex(kit.shirt, "#000000", 0.5)); g.strokeStyle = trim; g.lineWidth = 4; g.beginPath(); g.ellipse(x, 16, 25, 10, 0, 0, Math.PI); g.stroke();
+    for (const s of [-1, 1]) { const l = g.createLinearGradient(x + s * 46, 0, x + s * 20, 0); l.addColorStop(0, "rgba(0,0,0,0.28)"); l.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = l; g.fillRect(Math.min(x + s * 46, x + s * 20), 74, 26, h - 88); }
+    if (back) { words("PLAYER", x, 52, 17, trim, 74, "800"); words(String(number), x, 112, 84, trim, 80, "900"); } else { poly([x + 14, 58, x + 32, 58, x + 32, 74, x + 23, 82, x + 14, 74], trim); words("KIB", x, 112, 34, trim, 70, "900"); } };
+  on("shirtF", (w, h) => shirt(w, h, false)); on("shirtB", (w, h) => shirt(w, h, true));
+  on("board", (w, h) => { g.fillStyle = "#9a6a3a"; g.fillRect(0, 0, w, h); g.fillStyle = "#22332c"; g.fillRect(9, 9, w - 18, h - 18); words("TODAY", w / 2, 40, 30, "#ffe08a", 0, "800"); const R = rand(3); ["New boots in", "Try before", "you buy", "Free laces"].forEach((s, i) => words(s, w / 2, 84 + i * 32, 21, "#f2efe4", w - 30, "600")); g.strokeStyle = "#ff8ac0"; g.lineWidth = 3; g.beginPath(); g.moveTo(40, 216); for (let i = 0; i < 12; i++) g.lineTo(40 + i * 11, 216 + (i % 2 ? 5 : -5) + R()); g.stroke(); });
+  on("clock", (w) => { g.fillStyle = "#c79a4b"; g.fillRect(0, 0, w, w); el(w / 2, w / 2, 66, 66, "#fff8e6"); g.strokeStyle = "#2a2018"; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.lineWidth = i % 3 ? 3 : 6; g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 50, w / 2 + Math.sin(a) * 50); g.lineTo(w / 2 + Math.cos(a) * 60, w / 2 + Math.sin(a) * 60); g.stroke(); } g.lineCap = "round"; g.lineWidth = 7; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 - 22, w / 2 - 22); g.stroke(); g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + 14, w / 2 - 46); g.stroke(); el(w / 2, w / 2, 5, 5, "#d8402e"); });
+  // wall paper: broad stripes with a thin gold line (drawn pale: the wall's own colour goes over it)
+  on("panel", (w, h) => { g.fillStyle = "#e9e9e9"; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 50) { g.fillStyle = "#ffffff"; g.fillRect(x, 0, 25, h); g.fillStyle = "rgba(255,214,120,0.75)"; g.fillRect(x + 24, 0, 1.6, h); } const R = rand(9); for (let i = 0; i < 2200; i++) { g.fillStyle = R() < 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.04)"; g.fillRect(R() * w, R() * h, 1, 5); } });
+  on("scarf", (w, h) => { for (let x = 0; x < w; x += 50) { g.fillStyle = (x / 50) % 2 ? trim : kit.shirt; g.fillRect(x, 0, 50, h); } g.fillStyle = kit.shirt; g.fillRect(120, 0, 260, h); words("KNOWITBALL", w / 2, h / 2 + 2, 36, trim, 240, "900"); for (let x = 0; x < w; x += 5) { g.fillStyle = "rgba(0,0,0,0.08)"; g.fillRect(x, 0, 2, h); } });
+  on("awning", (w, h) => { for (let i = 0; i < 10; i++) { g.fillStyle = i % 2 ? "#fbf4e4" : kit.shirt; g.fillRect(i * 50, 0, 50, h); } const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, "rgba(0,0,0,0.05)"); l.addColorStop(1, "rgba(0,0,0,0.22)"); g.fillStyle = l; g.fillRect(0, 0, w, h); });
+  on("tiles", (w, h) => { for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { g.fillStyle = (x + y) % 2 ? "#f4efe2" : "#23262e"; g.fillRect(x * 50, y * 50, 50, 50); } void w; void h; });
+  on("bag", (w, h) => { g.fillStyle = kit.shirt; g.fillRect(0, 0, w, h); el(w / 2, h / 2, 12, 12, "#ffffff"); el(w / 2, h / 2, 5, 5, "#241f2c"); });
+  on("boxEnd", (w, h) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, h); g.fillStyle = "#d8d2c4"; g.fillRect(0, 0, w, 14); g.fillStyle = "#22242c"; g.fillRect(10, 24, 50, 26); g.fillStyle = "#e0482e"; g.fillRect(70, 24, 38, 12); g.fillStyle = "#777777"; g.fillRect(70, 42, 38, 4); });
+  on("tyre", (w) => { g.fillStyle = "#23232a"; g.fillRect(0, 0, w, w); el(65, 65, 64, 64, "#1b1b21"); el(65, 65, 44, 44, "#33343c"); el(65, 65, 38, 38, "#c4c8d0"); for (let i = 0; i < 5; i++) { const a = i * 1.257; poly([65 + Math.cos(a - 0.35) * 36, 65 + Math.sin(a - 0.35) * 36, 65 + Math.cos(a + 0.35) * 36, 65 + Math.sin(a + 0.35) * 36, 65 + Math.cos(a) * 12, 65 + Math.sin(a) * 12], "#4a4d58"); } el(65, 65, 8, 8, kit.shirt); });
+  on("pennant", (w, h) => { g.fillStyle = kit.shirt; g.fillRect(0, 0, w, h); g.fillStyle = trim; g.fillRect(0, 0, w, 14); el(w / 2, 40, 13, 13, "#ffffff"); el(w / 2, 40, 5, 5, "#241f2c"); });
+  on("glass", (w, h) => { const l = g.createLinearGradient(0, 0, w, h); l.addColorStop(0, "#d9eef6"); l.addColorStop(0.5, "#8fb6c8"); l.addColorStop(1, "#cfe4ec"); g.fillStyle = l; g.fillRect(0, 0, w, h); });
+  on("gold", (w, h) => { g.fillStyle = "#e2b64a"; g.fillRect(0, 0, w, h); });
+  return c;
+}
+
+/** Morning sun through the shop's windows, as it lies on the floor: panes of light with soft edges. */
+export function sunPatch(): HTMLCanvasElement {
+  const [c, g] = cv(256, 256); g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256); g.filter = "blur(5px)"; g.fillStyle = "#fff";
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) g.fillRect(16 + i * 76, 16 + j * 116, 68, 106);
+  g.filter = "none"; const l = g.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, "rgba(0,0,0,0.75)"); l.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = l; g.fillRect(0, 0, 256, 256); return c;
+}
+E
+grep -n "export const mixHex\|export function mixHex" -r lib/star/garden3d lib/star/cutscene | head; sed -n 1380,1405p lib/star/shop3d/scene.ts | cut -c1-200; sed -n 905,990p lib/star/shop3d/scene.ts | cut -c1-170; sed -n 235,266p lib/star/people3d.ts | cut -c1-240; du -h public/star/people3d/* 2>/dev/null | sort -h | tail -5; grep -n "dressCloth = \|export .*function dressCloth" -A3 lib/star/style3d/toon/clothes/*.ts | cut -c1-260 | head
+
+##BASH cd /home/user/wt/places; sed -i 's#^import { cv, rand } from "../cutscene/storyOutKit";#import { cv, mixHex, rand } from "../cutscene/storyOutKit";#; /import { mixHex } from "..\/garden3d\/recPaint";/d' lib/star/shop3d/shopPaint.ts
+cat > lib/star/shop3d/shopLife.ts <<'E'
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE SHOP, LIVED IN (RUL-3D-015, 26 Dec 2026). It was the best light indoors and nobody was in it: brown walls with nothing
+ * on them, a white sheet where the street should be. Now: a shop front with the garden through the glass and the sun coming
+ * in, a colour for each department with its own big picture, kits in the window, a woven runner, somebody behind the
+ * counter, somebody trying boots on, somebody looking. All of it off one painted sheet (./shopPaint.ts): one draw for the
+ * things, one for the view, one for the sun. What is for sale, where it stands and how you buy it are untouched.
+ *
+ * It pays for itself: every boot was drawn with 21,000 triangles however small it was in the picture (`farLook`).
+ */
+import { Bag, cv, litBank, mixHex, paintMat, rand, tex } from "../cutscene/storyOutKit";
+import { layers, thinSkin } from "../garden3d/recThin";
+import { solveArm } from "../signing3dRig";
+import { dressPerson3d, makePerson3d, relaxHands, type Person3D } from "../people3d";
+import { dressCloth, HOME_WB } from "../style3d/toon/clothes";
+import { shopCell, shopPicture, sunPatch, type ShopCell } from "./shopPaint";
+
+type P3 = [number, number, number];
+/** What you walk round: [x0, x1, z0, z1]. The scene adds them to its own (walking, tap-walk). */
+export const LIFE_BOXES: [number, number, number, number][] = [
+  [-3.75, -2.25, 5.0, 5.75], // the try-on bench, and who is on it
+  [-5.1, -1.75, 6.95, 8], // the window: kits on their stands
+  [4.7, 6, 0.9, 2.3], // tyres and the tool chest
+  [-5.95, -4.7, -7.9, -5.1], // the shirt rail
+  [-2.55, -1.95, -4.65, -4.05], // somebody looking at the boots
+];
+const WALLS = { front: "#1f6b5a", boots: "#24407c", motors: "#8c2f3c" };
+const LIT_ON = 1, LIT_SIGN = 2;
+
+class ShopBag extends Bag {
+  add(geo: any, paint: any = "#ffffff", put: any = {}, o: any = {}): this { const q = shopCell("plain"), at: [number, number] = [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2]; return super.add(geo, paint, put, o.uv || o.metre || o.cell ? o : { ...o, uv: () => at }); }
+}
+
+/** A lighter copy of a still model for when it is small in the picture: points in one small cube move on to one of them, so the
+ *  triangles between them go. Pictures, colours and size stay. `cube` in metres. */
+export function thinStill(T: any, mesh: any, cube: number): any | null {
+  const g = mesh.geometry, P = g?.attributes.position, ix = g?.index; if (!P || !ix) return null;
+  mesh.updateWorldMatrix(true, false); const step = cube / (mesh.matrixWorld.getMaxScaleOnAxis() || 1), cells = new Map<string, number[]>(), key: string[] = [];
+  for (let i = 0; i < P.count; i++) { const k = `${Math.floor(P.getX(i) / step)}|${Math.floor(P.getY(i) / step)}|${Math.floor(P.getZ(i) / step)}`; key.push(k); const c = cells.get(k); if (c) { c[0] += P.getX(i); c[1] += P.getY(i); c[2] += P.getZ(i); c[3]++; } else cells.set(k, [P.getX(i), P.getY(i), P.getZ(i), 1, cells.size]); }
+  const pos = new Float32Array(P.count * 3), id = new Int32Array(P.count), n = cells.size;
+  for (let i = 0; i < P.count; i++) { const c = cells.get(key[i])!; pos[i * 3] = c[0] / c[3]; pos[i * 3 + 1] = c[1] / c[3]; pos[i * 3 + 2] = c[2] / c[3]; id[i] = c[4]; }
+  const out: number[] = [], had = new Set<number>();
+  for (let f = 0; f < ix.count; f += 3) { const a = ix.getX(f), b = ix.getX(f + 1), c = ix.getX(f + 2), s = [id[a], id[b], id[c]].sort((x, y) => x - y); if (s[0] === s[1] || s[1] === s[2]) continue; const k = (s[0] * n + s[1]) * n + s[2]; if (had.has(k)) continue; had.add(k); out.push(a, b, c); }
+  const o = new T.BufferGeometry(); for (const k of Object.keys(g.attributes)) o.setAttribute(k, k === "position" ? new T.BufferAttribute(pos, 3) : g.attributes[k]);
+  o.setIndex(out); o.computeBoundingSphere(); return o;
+}
+
+export interface ShopLife { group: any; /** Look for models that have arrived and give them a light copy; swap by distance. */ farLook(root: any, cube: number, near: number): void; people(k: { SK: any; charG: any; animG: any }): void; update(t: number, dt: number, cam: { x: number; y: number; z: number }, closeUp: boolean): void; dispose(): void }
+
+export function shopLife(T: any, o: { tier: string; kit: { shirt: string; trim: string }; number: number; room: { x: number; z: number; h: number }; wallM: any; panelM: any; ceilingM: any }): ShopLife {
+  const low = o.tier === "low", R = o.room, own: any[] = [], group = new T.Group(); group.name = "shop-life"; const { shirt, trim } = o.kit;
+  const kit = { mat: (c: string, m: any = {}) => { const { rough, ...r } = m; return new T.MeshStandardMaterial({ color: c, roughness: rough ?? 0.8, ...r }); } } as any, lit = litBank(); lit.value[LIT_ON] = 0.8; lit.value[LIT_SIGN] = 0.42;
+  const P = new ShopBag(T), r = rand(77), C = (n: ShopCell) => shopCell(n), flip = (n: ShopCell): [number, number, number, number] => { const q = C(n); return [q[2], q[1], q[0], q[3]]; }; void flip;
+  const wood = "#8a5a34", dark = "#2a1c16", brass = "#d8a848", cream = "#f2e8d2", blobs: [number, number, number, number, number][] = [];
+
+  // ── a colour for each department ──
+  o.wallM.color.set(WALLS.front); o.panelM.color.set("#c08a58"); o.ceilingM.color.set("#e8d6b4"); o.ceilingM.emissive?.set("#3a2c1c"); // (the wood under it stays wood)
+  const wall = (z0: number, z1: number, side: number, color: string) => { const n = Math.round((z1 - z0) / 1.3), x = side * (R.x - 0.075), [u0, v0, u1, v1] = C("panel"); for (let i = 0; i < n; i++) { const a = z0 + ((z1 - z0) * i) / n, b = z0 + ((z1 - z0) * (i + 1)) / n, y0 = 1.13, y1 = R.h - 0.3; if (side < 0) P.quad([x, y0, b], [x, y0, a], [x, y1, a], [x, y1, b], color, { cell: [u0, v0, u1, v1] }); else P.quad([x, y0, a], [x, y0, b], [x, y1, b], [x, y1, a], color, { cell: [u0, v0, u1, v1] }); } };
+  wall(-7.95, 7.95, -1, WALLS.boots); wall(-7.95, 7.95, 1, WALLS.motors);
+  const [pu0, pv0, pu1, pv1] = C("panel"); for (let i = 0; i < 9; i++) { const a = -R.x + 0.1 + (i * (R.x * 2 - 0.2)) / 9, b = a + (R.x * 2 - 0.2) / 9, z = -R.z + 0.075; P.quad([a, 1.13, z], [b, 1.13, z], [b, R.h - 0.3, z], [a, R.h - 0.3, z], WALLS.front, { cell: [pu0, pv0, pu1, pv1] }); }
+  // the big pictures, each in a frame with a lamp over it
+  const mural = (side: number, z: number, y: number, w: number, h: number, n: ShopCell) => { const x = side * (R.x - 0.2), q = C(n); P.in({ at: [x, y, z], rot: [0, side < 0 ? Math.PI / 2 : -Math.PI / 2, 0] }, () => { P.box(w + 0.16, h + 0.16, 0.05, 0, 0, -0.03, brass); P.panel(w, h, 0, 0, 0.012, "#ffffff", { cell: q, lit: LIT_SIGN }); for (const s of [-0.3, 0.3]) { P.rod([s * w, h / 2 + 0.06, 0], [s * w, h / 2 + 0.2, 0.2], 0.012, brass, 5); P.box(0.34, 0.05, 0.08, s * w, h / 2 + 0.19, 0.22, brass); P.box(0.3, 0.012, 0.05, s * w, h / 2 + 0.16, 0.22, "#fff0c8", { lit: LIT_ON }); } }); };
+  mural(-1, 0, 2.02, 3.5, 1.5, "strike"); mural(1, CARZ, 1.98, 3.6, 1.5, "road");
+
+  // ── the shop front: low wall, big panes, the club's awning outside, and the garden behind it ──
+  const Zf = R.z;
+  for (const s of [-1, 1]) {
+    P.box(4.6, 0.5, 0.18, s * 3.65, 0.25, Zf - 0.02, "#17594b"); P.box(4.6, 0.05, 0.34, s * 3.65, 0.52, Zf - 0.06, wood); P.box(4.8, 0.75, 0.14, s * 3.6, 3.2, Zf, "#17594b"); P.box(4.6, 0.07, 0.2, s * 3.65, 2.82, Zf - 0.02, brass);
+    for (const x of [1.28, 3.6, 5.92]) P.box(0.16, 2.6, 0.18, s * x, 1.6, Zf - 0.01, "#17594b"); P.box(4.6, 0.05, 0.08, s * 3.65, 2.25, Zf, brass);
+    const [u0, v0, u1, v1] = C("awning"); P.quad([s * 3.65 + 2.5, 2.35, Zf + 1.1], [s * 3.65 - 2.5, 2.35, Zf + 1.1], [s * 3.65 - 2.5, 2.95, Zf + 0.1], [s * 3.65 + 2.5, 2.95, Zf + 0.1], "#ffffff", { cell: [u0, v0, u1, v1], lit: LIT_SIGN });
+    // clipped bushes in tubs just outside, so the view has a near and a far
+    for (const x of [1.9, 4.9]) { P.cyl(0.24, 0.19, 0.4, s * x, 0.2, Zf + 0.75, "#b5653c", 10); for (let i = 0; i < 4; i++) P.add(new T.IcosahedronGeometry(0.27 - i * 0.03, 1), mixHex("#2f6a2c", "#8fbf4a", i / 4), { at: [s * x + (r() - 0.5) * 0.08, 0.55 + i * 0.16, Zf + 0.75 + (r() - 0.5) * 0.08] }, { lit: LIT_SIGN }); }
+  }
+  P.box(2.4, 0.06, 1.0, 0, 0.03, Zf + 0.5, "#c9b894"); P.box(2.5, 0.12, 0.22, 0, 2.64, Zf - 0.02, brass);
+
+  // ── kits in the window, on stands; a board by the door ──
+  const mannequin = (x: number, z: number, yaw: number, back: boolean) => P.in({ at: [x, 0, z], rot: [0, yaw, 0] }, () => {
+    P.cyl(0.2, 0.22, 0.03, 0, 0.55, 0, brass, 12); P.rod([0, 0.55, 0], [0, 1.02, 0], 0.018, brass, 6);
+    P.panel(0.66, 0.78, 0, 1.36, 0.1, "#ffffff", { cell: C(back ? "shirtB" : "shirtF") }); P.box(0.34, 0.6, 0.16, 0, 1.34, 0.005, mixHex(shirt, "#000000", 0.12)); P.cyl(0.05, 0.06, 0.1, 0, 1.71, 0.02, cream, 8); P.ball(0.095, 0, 1.83, 0.02, cream, 10, [0.85, 1.12, 0.95]); });
+  void mannequin;
+  P.box(3.3, 0.55, 0.95, -3.42, 0.275, Zf - 0.55, wood, { shade: [0.75, 1] }); P.box(3.3, 0.03, 0.98, -3.42, 0.565, Zf - 0.55, mixHex(shirt, "#ffffff", 0.1)); blobs.push([-3.42, Zf - 0.75, 3.9, 1.7, 0.8]);
+  // the shirts themselves are proper bodies of cloth, not cards: a chest, two sleeves, the front painted on
+  const bust = (x: number, z: number, yaw: number, back: boolean) => P.in({ at: [x, 0.58, z], rot: [0, yaw, 0] }, () => {
+    P.cyl(0.17, 0.19, 0.03, 0, 0.015, 0, brass, 14); P.rod([0, 0.02, 0], [0, 0.45, 0], 0.017, brass, 6);
+    const ring = (y: number, a: number, b: number): P3[] => Array.from({ length: 12 }, (_q, i) => { const t = (i / 12) * Math.PI * 2; return [Math.cos(t) * a, y, Math.sin(t) * b]; });
+    const rows = [ring(0.4, 0.19, 0.12), ring(0.6, 0.175, 0.115), ring(0.82, 0.215, 0.125), ring(0.93, 0.19, 0.11), ring(0.99, 0.08, 0.075)]; for (let j = 0; j < 4; j++) for (let i = 0; i < 12; i++) { const a = rows[j], b = rows[j + 1], k = (i + 1) % 12; P.quad(a[k], a[i], b[i], b[k], j === 3 && i % 6 > 3 ? trim : shirt); }
+    const face = back ? -1 : 1, q = C(back ? "shirtB" : "shirtF"), du = (q[2] - q[0]) * 0.29, dv = (q[3] - q[1]); P.in({ rot: [0, back ? Math.PI : 0, 0] }, () => P.panel(0.25, 0.4, 0, 0.66, 0.128, "#ffffff", { cell: [q[0] + du, q[1] + dv * 0.18, q[2] - du, q[1] + dv * 0.68] })); void face;
+    for (const s of [-1, 1]) { P.rod([s * 0.19, 0.9, 0], [s * 0.3, 0.7, 0.01], 0.066, shirt, 8); P.rod([s * 0.293, 0.712, 0.01], [s * 0.3, 0.69, 0.01], 0.069, trim, 8); } P.cyl(0.045, 0.05, 0.09, 0, 1.03, 0, cream, 10); P.ball(0.09, 0, 1.15, 0.01, cream, 10, [0.86, 1.15, 0.98]); });
+  bust(-4.5, Zf - 0.55, Math.PI - 0.5, true); bust(-3.45, Zf - 0.6, Math.PI + 0.1, false); bust(-2.4, Zf - 0.55, Math.PI + 0.5, true);
+  P.in({ at: [-1.55, 0, 6.35], rot: [0, Math.PI - 0.5, 0] }, () => { P.panel(0.62, 0.78, 0, 0.58, 0.06, "#ffffff", { cell: C("board") }); for (const s of [-1, 1]) { P.rod([s * 0.3, 0, 0.12], [s * 0.3, 1.02, 0], 0.018, wood, 4); P.rod([s * 0.3, 0, -0.3], [s * 0.3, 1.0, 0], 0.018, wood, 4); } }); blobs.push([-1.55, 6.35, 0.8, 0.6, 0.6]);
+
+  // ── the try-on bench: boxes open round it, paper, a mirror to see them in ──
+  const B = { x: -3.0, z: 5.4 };
+  P.box(1.4, 0.1, 0.44, B.x, 0.42, B.z, mixHex(shirt, "#1a0a0a", 0.2)); P.box(1.44, 0.05, 0.48, B.x, 0.35, B.z, wood); for (const s of [-1, 1]) for (const q of [-1, 1]) P.rod([B.x + s * 0.62, 0, B.z + q * 0.17], [B.x + s * 0.6, 0.34, B.z + q * 0.15], 0.022, brass, 6); blobs.push([B.x, B.z, 1.9, 1.0, 0.85]);
+  const boot = (x: number, y: number, z: number, yaw: number, c: string) => P.in({ at: [x, y, z], rot: [0, yaw, 0] }, () => { P.ball(0.05, 0, 0.045, 0.075, c, 8, [0.85, 0.75, 1.5]); P.ball(0.05, 0, 0.055, -0.05, c, 8, [0.8, 0.95, 1.2]); P.cyl(0.035, 0.042, 0.06, 0, 0.1, -0.055, c, 8); P.box(0.07, 0.012, 0.24, 0, 0.008, 0.015, "#f4f0e6"); P.box(0.03, 0.01, 0.07, 0, 0.09, 0.03, "#ffffff"); });
+  const boxed = (x: number, y: number, z: number, yaw: number, c: string, open = false) => P.in({ at: [x, y, z], rot: [0, yaw, 0] }, () => { P.box(0.34, 0.12, 0.22, 0, 0.06, 0, open ? "#efe6d6" : c); P.panel(0.2, 0.08, 0, 0.06, 0.112, "#ffffff", { cell: C("boxEnd") }); if (open) P.box(0.35, 0.035, 0.23, 0.05, 0.02, -0.25, c); else P.box(0.35, 0.035, 0.23, 0, 0.125, 0, mixHex(c, "#000000", 0.3)); });
+  boxed(-2.2, 0, 4.86, 0.3, "#e0482e", true); boot(-2.22, 0.07, 4.86, 0.4, "#17c3b2"); boxed(-3.85, 0, 4.9, -0.2, "#2f6fd0"); boxed(-3.86, 0.145, 4.92, -0.05, "#f2bf32"); boot(-3.0, 0, 4.78, Math.PI - 0.3, "#ff5a3c"); boot(-2.55, 0.47, 5.42, 1.2, "#ff5a3c");
+  P.in({ at: [-4.35, 0, 5.45], rot: [0, 0.9, 0] }, () => { P.box(0.6, 1.72, 0.04, 0, 0.92, 0, brass); P.panel(0.5, 1.6, 0, 0.93, 0.026, "#ffffff", { cell: C("glass") }); P.box(0.5, 0.05, 0.4, 0, 0.03, 0, wood); }); blobs.push([-4.35, 5.45, 0.9, 0.7, 0.6]);
+
+  // ── the shirt rail in the far corner, scarves on the wall over it ──
+  P.rod([-5.3, 0, -7.6], [-5.3, 1.55, -7.6], 0.022, brass, 6); P.rod([-5.3, 0, -5.4], [-5.3, 1.55, -5.4], 0.022, brass, 6); P.rod([-5.3, 1.52, -7.7], [-5.3, 1.52, -5.3], 0.018, brass, 6); P.box(0.7, 0.05, 2.5, -5.3, 0.05, -6.5, wood); blobs.push([-5.3, -6.5, 1.5, 3.0, 0.8]);
+  for (let i = 0; i < 11; i++) { const z = -7.4 + i * 0.185, c = [shirt, shirt, trim, "#2f6fd0", shirt, "#f2bf32", trim, shirt, "#1f8a6a", shirt, "#f4efe2"][i], sw = (r() - 0.5) * 0.12; P.in({ at: [-5.3, 0.98, z], rot: [0, Math.PI / 2 + sw, 0] }, () => { P.box(0.42, 0.72, 0.055, 0, 0, 0, c, { shade: [0.75, 1] }); for (const s of [-1, 1]) P.box(0.16, 0.26, 0.05, s * 0.26, 0.21, 0, c, { rot: [0, 0, s * 0.35] } as any); P.rod([0, 0.36, 0], [0, 0.53, 0], 0.008, brass, 4); }); }
+  P.in({ at: [-R.x + 0.12, 2.3, -6.5], rot: [0, Math.PI / 2, 0] }, () => { const [u0, v0, u1, v1] = C("scarf"); for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) { const w = 2.0, a = i / 6, b = (i + 1) / 6, y = (q: number) => -0.42 * k - 0.62 * q * (1 - q) + 0.18, x = (q: number) => -w / 2 + w * q; P.quad([x(a), y(a) - 0.24, 0.03], [x(b), y(b) - 0.24, 0.03], [x(b), y(b), 0.03], [x(a), y(a), 0.03], "#ffffff", { cell: [u0 + (u1 - u0) * a, v0, u0 + (u1 - u0) * b, v1] }); } });
+
+  // ── motors: tyres stacked, a red tool chest, a chequered strip along the wall ──
+  for (let i = 0; i < 3; i++) P.add(new T.TorusGeometry(0.245, 0.095, 8, 18), "#24242b", { at: [5.35, 0.1 + i * 0.185, 1.3], rot: [Math.PI / 2, 0, 0] }); P.in({ at: [5.35, 0.57, 1.3], rot: [-Math.PI / 2, 0, 0.4] }, () => P.panel(0.5, 0.5, 0, 0, 0, "#ffffff", { cell: C("tyre") })); P.in({ at: [5.8, 0.36, 0.68], rot: [0, -Math.PI / 2 - 0.1, 0] }, () => { P.add(new T.CylinderGeometry(0.34, 0.34, 0.2, 20, 1, true), "#24242b", { rot: [Math.PI / 2, 0, 0] }); P.panel(0.68, 0.68, 0, 0, 0.1, "#ffffff", { cell: C("tyre") }); });
+  P.box(0.55, 0.78, 0.72, 5.62, 0.46, 1.98, "#d0342a", { shade: [0.8, 1] }); for (let i = 0; i < 4; i++) { P.box(0.02, 0.13, 0.62, 5.335, 0.2 + i * 0.18, 1.98, "#e24a3c"); P.box(0.03, 0.02, 0.4, 5.32, 0.24 + i * 0.18, 1.98, "#e6e8ee"); } P.box(0.58, 0.03, 0.75, 5.62, 0.865, 1.98, "#2a2c34"); P.cyl(0.04, 0.035, 0.1, 5.5, 0.93, 1.85, "#ffffff", 8); P.box(0.2, 0.07, 0.12, 5.65, 0.92, 2.1, "#2f6fd0"); blobs.push([5.5, 1.6, 1.4, 1.9, 0.8]);
+  { const [u0, v0, u1, v1] = C("tiles"), x = R.x - 0.11; for (let i = 0; i < 7; i++) { const a = -4.6 + i * 0.85; P.quad([x, 1.14, a], [x, 1.14, a + 0.85], [x, 1.3, a + 0.85], [x, 1.3, a], "#ffffff", { cell: [u0, v0 + (v1 - v0) * 0.6, u1, v1] }); } }
+
+  // ── the counter: a till roll of life on it, a bell, bags hung ready, cups ──
+  P.cyl(0.042, 0.036, 0.1, 2.22, 1.095, -6.2, "#ffffff", 10); P.cyl(0.036, 0.036, 0.004, 2.22, 1.142, -6.2, "#5a3420", 10); P.ball(0.05, -2.55, 1.05, -6.15, brass, 10, [1, 0.8, 1]); P.ball(0.012, -2.55, 1.097, -6.15, brass, 6); for (let i = 0; i < 3; i++) { P.box(0.26, 0.3, 0.09, -2.55 + i * 0.012, 1.2, -6.62 - i * 0.1, i === 1 ? cream : shirt); P.panel(0.16, 0.17, -2.55 + i * 0.012, 1.2, -6.572 - i * 0.1, "#ffffff", { cell: C("bag") }); }
+  P.panel(0.62, 0.62, 4.75, 2.75, -R.z + 0.1, "#ffffff", { cell: C("clock") });
+
+  // ── pennants from the beams, right across ──
+  for (const z of [-3.2, 0.1, 3.3]) { let px = -5.6, py = R.h - 0.28; const n = 18; for (let i = 1; i <= n; i++) { const k = i / n, x = -5.6 + 11.2 * k, y = R.h - 0.28 - 0.42 * 4 * k * (1 - k) * 0.6; P.rod([px, py, z], [x, y, z], 0.006, "#4a3a2c", 3); const c = [shirt, trim, "#f2bf32", "#2f6fd0"][i % 4]; for (const s of [1, -1]) { const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(s > 0 ? [px + 0.06, py - 0.01, z, (px + x) / 2, (py + y) / 2 - 0.3, z, x - 0.06, y - 0.01, z] : [x - 0.06, y - 0.01, z, (px + x) / 2, (py + y) / 2 - 0.3, z, px + 0.06, py - 0.01, z], 3)); g.setAttribute("normal", new T.Float32BufferAttribute([0, 0, s, 0, 0, s, 0, 0, s], 3)); g.setIndex([0, 1, 2]); P.add(g, c); } px = x; py = y; } }
+
+  // ── the runner, woven, from the door to the counter ──
+  { const q = C("runner"), n = 2, L = 5.6; for (let i = 0; i < n; i++) { const z1 = 7.5 - i * L * 0.985, z0 = z1 - L; P.quad([-1.35, 0.011, z1], [0.05, 0.011, z1], [0.05, 0.011, Math.max(-4.6, z0)], [-1.35, 0.011, Math.max(-4.6, z0)], "#ffffff", { cell: [q[0], q[1], q[2], i ? q[1] + (q[3] - q[1]) * (z1 + 4.6) / L : q[3]] }); } }
+
+  // ── one mesh for the lot, one for the view, one for the sun on the floor, one for the soft shadows ──
+  const sheet = tex(T, shopPicture(o.kit, o.number, low), { aniso: low ? 2 : 6 }); own.push(sheet);
+  const put = (m: any) => { own.push(m.geometry, m.material); group.add(m); return m; };
+  put(P.mesh(paintMat(kit, lit, { map: sheet, side: T.DoubleSide }), { cast: false, name: "shop-things" }));
+  const view = new T.Mesh(new T.PlaneGeometry(17, 6.4), new T.MeshBasicMaterial({ map: sheet, fog: false, color: new T.Color("#ffffff").multiplyScalar(0.82) })), VU = view.geometry.attributes.uv, vq = C("view"); for (let i = 0; i < VU.count; i++) VU.setXY(i, VU.getX(i) ? vq[2] : vq[0], VU.getY(i) ? vq[3] : vq[1]);
+  view.position.set(0, 1.75, Zf + 3.4); view.rotation.y = Math.PI; view.name = "shop-view"; put(view);
+  const sun = new T.BufferGeometry(), sp: number[] = [], su: number[] = [], si: number[] = [];
+  for (const [a, b] of [[-5.7, -1.4], [-1.05, 1.05], [1.4, 5.7]]) { const k = sp.length / 3; sp.push(a + 1.1, 0.013, Zf - 3.3, b + 1.1, 0.013, Zf - 3.3, b + 0.25, 0.013, Zf - 0.35, a + 0.25, 0.013, Zf - 0.35); su.push(0, 1, 1, 1, 1, 0, 0, 0); si.push(k, k + 2, k + 1, k, k + 3, k + 2); }
+  sun.setAttribute("position", new T.Float32BufferAttribute(sp, 3)); sun.setAttribute("uv", new T.Float32BufferAttribute(su, 2)); sun.setIndex(si);
+  const patch = tex(T, sunPatch(), { aniso: 2 }); own.push(patch); const sunM = put(new T.Mesh(sun, new T.MeshBasicMaterial({ map: patch, color: new T.Color("#ffd890").multiplyScalar(0.42), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }))); sunM.renderOrder = 2; sunM.name = "shop-sun";
+  const [bc, bg] = cv(64, 64), bl = bg.createRadialGradient(32, 32, 2, 32, 32, 31); bl.addColorStop(0, "rgba(16,8,6,0.72)"); bl.addColorStop(0.55, "rgba(16,8,6,0.4)"); bl.addColorStop(1, "rgba(16,8,6,0)"); bg.fillStyle = bl; bg.fillRect(0, 0, 64, 64); const blobT = tex(T, bc, {}); own.push(blobT);
+  const S = new Bag(T), soft = (list: typeof blobs) => { for (const [x, z, w, d, k] of list) S.quad([x - w / 2, 0.016, z + d / 2], [x + w / 2, 0.016, z + d / 2], [x + w / 2, 0.016, z - d / 2], [x - w / 2, 0.016, z - d / 2], "#ffffff"), void k; };
+  soft([...blobs, [-2.25, -4.35, 0.8, 0.7, 1], [2.95, -7.35, 0.8, 0.6, 1]]); const sm = put(S.mesh(new T.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, fog: false }), { cast: false, receive: false, name: "shop-shade" })); sm.renderOrder = 1;
+
+  // ── the people ──
+  const men: { m: Person3D; pose(t: number, dt: number): void; x: number; z: number }[] = [], v = new T.Vector3(), pole = new T.Vector3();
+  const looks: { mesh: any; full: any; far: any; near: number; root: any }[] = [], seen = new WeakSet<any>();
+  const people = (k: { SK: any; charG: any; animG: any }) => {
+    const make = (who: string, skin: string, hair: string, colours: any) => {
+      const m: Person3D = makePerson3d(T, k.SK, k.charG, k.animG, { outline: 0, castShadow: false, who }); dressPerson3d(T, m, { skin, hair, kit: o.kit, number: null }); dressCloth(T, m, "hoodie", who, { colours, whiteBalance: HOME_WB }); relaxHands(T, m);
+      m.root.updateMatrixWorld(true); m.root.traverse((x: any) => { if (!x.isSkinnedMesh || x === m.outline) return; x.frustumCulled = false; const q = low ? null : layers(x.geometry, true), far = thinSkin(T, x, (/cloth/i.test(x.name) ? 0.09 : 0.055) * (low ? 2 : 1), q?.keep, q?.hidden); if (far) { looks.push({ mesh: x, full: x.geometry, far, near: 1.9, root: m.root }); own.push(far); x.geometry = far; } });
+      group.add(m.root); return m;
+    };
+    const place = (m: Person3D, x: number, z: number, yaw: number) => { m.root.position.set(x, 0, z); m.root.rotation.y = yaw; };
+    const arm = (m: Person3D, side: "Left" | "Right", x: number, y: number, z: number, out = 0.7) => { const b = m.bones, e = m.root.matrixWorld.elements; v.set(x, y, z).applyMatrix4(m.root.matrixWorld); pole.set((side === "Left" ? out : -out), -0.6, -0.3); pole.set(e[0] * pole.x + e[8] * pole.z, pole.y, e[2] * pole.x + e[10] * pole.z).normalize(); solveArm(T, b[`${side}Arm`], b[`${side}ForeArm`], b[`${side}Hand`], v, pole, 1); };
+    // behind the till, giving the counter a wipe
+    const keeper = make("shop-keeper", "#c98e68", "#4a3a30", { top: "#1f8a6a", trousers: "#2b3346", shoes: "#3a2a20" }); place(keeper, 2.95, -7.35, 0.12); keeper.actions.idle.setEffectiveWeight(1); keeper.actions.idle.time = 1.3;
+    men.push({ m: keeper, x: 2.95, z: -7.35, pose(t, dt) { keeper.mixer.update(dt); keeper.root.updateMatrixWorld(true); const w = Math.sin(t * 0.35) > -0.2 ? 1 : 0; arm(keeper, "Right", -0.24 + 0.1 * Math.sin(t * 3.1) * w, 1.1, 0.4 + 0.05 * Math.cos(t * 3.1) * w); arm(keeper, "Left", 0.24, 1.09, 0.36); } });
+    // on the bench, a boot in his hands
+    const sit = make("shop-fitting", "#8d5524", "#1c1410", { top: "#f2bf32", trousers: "#2f4a86", shoes: "#ff5a3c" }), act = sit.actions.sitidle ?? sit.actions.idle; place(sit, B.x, B.z, Math.PI); act.setEffectiveWeight(1); act.timeScale = 0; act.time = 0.45; sit.mixer.update(0); sit.root.updateMatrixWorld(true);
+    { const hp = new T.Vector3(); sit.bones.Hips.getWorldPosition(hp); sit.root.position.x += B.x - hp.x; sit.root.position.z += B.z + 0.02 - hp.z; sit.root.position.y += 0.57 - hp.y; sit.root.updateMatrixWorld(true); }
+    { const hb = new ShopBag(T); hb.ball(0.05, 0, 0.0, 0.075, "#17c3b2", 8, [0.85, 0.75, 1.5]); hb.ball(0.05, 0, 0.01, -0.05, "#17c3b2", 8, [0.8, 0.95, 1.2]); hb.cyl(0.035, 0.042, 0.06, 0, 0.055, -0.055, "#17c3b2", 8); hb.box(0.07, 0.012, 0.24, 0, -0.037, 0.015, "#f4f0e6"); const hm = put(hb.mesh((group.children[0] as any).material, { cast: false, name: "shop-boot" })); own.pop(); hm.position.set(B.x, 0.98 + 0.0, B.z - 0.36); hm.rotation.set(0.25, 1.35, 0); }
+    men.push({ m: sit, x: B.x, z: B.z, pose(t) { act.time = 0.45 + 0.05 * Math.sin(t * 0.8); sit.mixer.update(0); sit.root.updateMatrixWorld(true); const y = 0.97 - sit.root.position.y; arm(sit, "Right", -0.13, y, 0.35 + 0.012 * Math.sin(t * 1.3), 0.8); arm(sit, "Left", 0.13, y, 0.35, 0.8); } });
+    // looking along the boots, a bag from another shop in her hand
+    const look = make("shop-looker", "#efc3a2", "#7a3a20", { top: "#7a4fb0", trousers: "#e6dcc8", shoes: "#f4efe2" }), lx = -2.25, lz = -4.35; place(look, lx, lz, -1.05); look.actions.idle.setEffectiveWeight(1); look.actions.idle.time = 0.4;
+    const bag = new ShopBag(T); bag.box(0.24, 0.28, 0.09, 0, -0.27, 0, cream); bag.panel(0.15, 0.16, 0, -0.27, 0.047, "#ffffff", { cell: C("bag") }); for (const s of [-1, 1]) { bag.rod([s * 0.06, -0.13, 0.03], [0, 0, 0], 0.006, dark, 4); } const bm = put(bag.mesh((group.children[0] as any).material, { cast: false, name: "shop-bag" })); own.pop();
+    men.push({ m: look, x: lx, z: lz, pose(t, dt) { look.mixer.update(dt); look.root.updateMatrixWorld(true); const h = look.bones.Head; if (h) { h.rotateY(0.3 * Math.sin(t * 0.4)); } const up = Math.max(0, Math.sin(t * 0.33)) ** 2; arm(look, "Right", -0.2 + 0.06 * up, 0.86 + 0.42 * up, 0.12 + 0.22 * up); look.bones.LeftHand.getWorldPosition(v); bm.position.set(v.x, v.y - 0.07, v.z); bm.rotation.y = look.root.rotation.y + 0.05 * Math.sin(t); } });
+    for (const p of men) p.pose(0.2, 0);
+  };
+  let slow = 0; const roots: { root: any; cube: number; near: number }[] = [];
+  return {
+    group, people,
+    farLook(root, cube, near) { roots.push({ root, cube, near }); },
+    update(t, dt, cam, closeUp) {
+      // one new model a turn gets its light copy (they arrive one by one), then the near ones are drawn whole
+      if (--slow <= 0) { slow = 6; let did = false; for (const q of roots) q.root.traverse((x: any) => { if (did || !x.isMesh || x.isSkinnedMesh || seen.has(x) || !x.geometry?.index || x.geometry.index.count < 7500) return; seen.add(x); did = true; const far = thinStill(T, x, q.cube); if (far) { own.push(far); looks.push({ mesh: x, full: x.geometry, far, near: q.near, root: q.root }); } }); }
+      for (const l of looks) { const e = l.root.matrixWorld.elements, d = Math.hypot(e[12] - cam.x, e[14] - cam.z), on = d < l.near || (closeUp && !l.mesh.isSkinnedMesh && d < l.near * 1.6); const g = on && !(low && l.mesh.isSkinnedMesh) ? l.full : l.far; if (l.mesh.geometry !== g) l.mesh.geometry = g; }
+      for (const p of men) { p.m.root.visible = !(closeUp && p.x > 0 && Math.hypot(cam.x - p.x, cam.z - p.z) < 1.6); p.pose(t, dt); }
+    },
+    dispose() { for (const l of looks) l.mesh.geometry = l.full; for (const x of own) x.dispose?.(); group.removeFromParent(); },
+  };
+}
+const CARZ = -1.75;
+E
+python3 - <<'E'
+p='/home/user/wt/places/lib/star/shop3d/scene.ts'; s=open(p).read()
+def r(a,b,n=1):
+  global s
+  assert s.count(a)>=1,a[:70]; s=s.replace(a,b,n)
+r('import { dressShopH } from "./hRoom";','import { dressShopH } from "./hRoom";\nimport { LIFE_BOXES, shopLife } from "./shopLife";')
+# front wall & outside gone
+a=s.index("  // south wall with the door gap"); b=s.index("  // walnut panelling, a gold rail"); s=s[:a]+"  // (the south wall is the shop front: ./shopLife.ts)\n"+s[b:]
+a=s.index("  const outside = new THREE.Mesh("); b=s.index("  const glassM ="); s=s[:a]+s[b:]
+r('box(ROOM.x * 2, 0.08, ROOM.z * 2, mat("#1f1813", { roughness: 0.9, emissive: "#0d0906", emissiveIntensity: 1 }), 0, ROOM.h, 0);','const ceilingM = mat("#1f1813", { roughness: 0.9, emissive: "#0d0906", emissiveIntensity: 1 });\n  box(ROOM.x * 2, 0.08, ROOM.z * 2, ceilingM, 0, ROOM.h, 0);')
+r("// a dark ceiling with round downlights","// the ceiling with round downlights")
+a=s.index("  // a runner up the middle"); b=s.index("  // plants in brass pots"); s=s[:a]+s[b:]
+a=s.index("  // ── Floating price tags ──"); s=s[:a]+"  // the shop lived in: its front, its walls, its people (./shopLife.ts); the big pictures and the woven runner with them\n  const life = shopLife(THREE, { tier, kit: kit0, number: opts.number ?? 10, room: ROOM, wallM, panelM, ceilingM });\n  scene.add(life.group);\n\n"+s[a:]
+r('  box(0.06, 2.6, 8.2, mat("#211915", { roughness: 0.55 }), -ROOM.x + 0.14, 1.85, 0); // a dark wall panel behind\n','')
+r("const walls = homesOn ? [...BOXES, HOMES_BOX] : BOXES;","const walls = [...BOXES, ...LIFE_BOXES, ...(homesOn ? [HOMES_BOX] : [])];")
+r("  // Motion: Mocap (Settings → Look): walk → jog","  // the people in the shop: the same body, lighter from a few metres off\n  if (peopleKit) try { life.people(peopleKit); } catch (e) { console.error(\"shop people\", e); }\n  for (const b of bootSlots) life.farLook(b.group, 0.011, 2.3);\n  for (const c of counterSlots) life.farLook(c.group, 0.006, 2.0);\n  if (homesOn) life.farLook(homeHolder, 0.02, 3.2);\n  // Motion: Mocap (Settings → Look): walk → jog")
+r("    person = casual\n","    peopleKit = { SK: SkeletonUtils, charG: g, animG: a };\n    person = casual\n")
+r("  let person: Person3D | null = null;","  let person: Person3D | null = null, peopleKit: { SK: any; charG: any; animG: any } | null = null;")
+r("    // tags: full when you're near, fading","    life.update(gameT, dt, camera.position, frame > 0.4);\n    // tags: full when you're near, fading")
+r("new Set<any>([player, table,","new Set<any>([player, life.group, table,")
+open(p,'w').write(s)
+s=open('/home/user/wt/places/lib/star/shop3d/hRoom.ts').read()
+s=s.replace('parts.wallM.color.set("#5a4334"); ','').replace('parts.panelM.color.set("#a77e5c"); ','').replace("new T.SphereGeometry(0.11, 20, 14)","new T.SphereGeometry(0.11, 12, 8)")
+s=s.replace('multiplyScalar(0.16)','multiplyScalar(0.05)')
+open('/home/user/wt/places/lib/star/shop3d/hRoom.ts','w').write(s)
+E
+grep -n "function dispose\|dispose: () =>\|dispose()" lib/star/shop3d/scene.ts | tail -4 | cut -c1-160; sed -n '/void slowSeconds/,/^    dispose/p' lib/star/shop3d/scene.ts | tail -20 | cut -c1-200
+(flock -w 400 /home/user/wt/tsc.lock nice -n 10 node --max-old-space-size=4200 node_modules/typescript/bin/tsc --noEmit -p . | head -20)
+
+##SUMMARY This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read, SendMessage, Skill, SubagentHandback, ToolSearch</tools-used-before-summary>
+</system-reminder>
+Summary:
+## 1. Primary Request and Intent
+
+I am a subagent: **the builder for lane 8/9a (gardens) on Knowitball** (football game, Next.js 14 + three.js), now moving to **9d (the shop first, then the barber's)**. My caller is the coordinator ("main"). The owner, **Harry, is not a coder and judges by looking at pictures on a phone**. Nobody answers questions while I work: decide, and say what I decided.
+
+**Coordinator's instructions still in force (verbatim or near, newest last):**
+
+A) "NEW RULES for everybody: (1) start your site only with /home/user/wt/site.sh <port>, in the background, from your own folder: only three may run at once; stop it whenever you are not taking pictures. (2) One browser at a time through gl.lock, close it at the end. (3) The type check goes through tsc.lock with --max-old-space-size=4200. (4) Commit often, at least at every working step. (5) Delete pictures and .next you no longer need: 6 GB of disk for everybody."
+
+B) "Harry said yes to giving every 3D place in the career this look: ruling RUL-3D-015, brief docs/handoffs/2026-12-25-build/9-every-career-place.md … No switch (RUL-UI-001); today's look goes. garden3d/sceneOld.ts, legacy/ and lib/star/loading/ stay untouched. Horse, bird, shop door, training gate, bench team-mates, keepy-uppy goal, house doors, seasons and old saves work exactly as now. … Each level needs its own first view and its own big thing, plainly better than the last at first sight. Vivid (RUL-3D-014). Limits: files under star/garden3d stay inside 2,800 KB (2,688 now); Medium limit 90 draws and 80,000 triangles in the walking view…; no level heavier than it is today; Low still works. Pictures at 390x844, 844x390 and 1440x900."
+
+C) "…merge Harry into wt-places on your own branch, now and whenever I ask; Harry's own branch stays mine."
+
+F) newest people in every picture; "your player near the camera must be the full new person, thinned only from a distance".
+
+G) "One job in the browser queue for all your pictures." (jobs under 8 minutes)
+
+L) Clips: true 720 (`dpr:720/390`), "film one garden-walk clip again this way, in the vivid light, under 3 MB."; M) earlier clip faults: fingers round the ball, free hand stiff, first puddle a bit too large and white (changed; free hand not yet seen in a clip).
+
+N) "(6) The jumper colour in the puddle, fine, but **one retake only**. After that, move on to the next places in the brief: the map and towns are the streets builder's; you take the shop and the barber's (9d), before/after of the shop first."
+
+O) Weight rule: no level heavier than the old one; test per level: **DONE** (3ad24e765, sent).
+
+P) **LATEST coordinator message (verbatim):** "Excellent: 22 to 25% lighter upright and better looking. The 4 to 7 extra draws are fine (far under 90), leave them. I'll join 3ad24e765 with the next push. Small: garden 5's wheel tracks bend and break up, fainter, grass between; hoof prints in 3 and 4 half the size and softer, pressed in rather than drawn on. The painted original faces are joined in Harry's local branch (9361fbbcf): merge it before any picture that shows a face. The approved ball is smaller and matt (6896eac11 on wt-screens): use it for the one he carries when it's joined. Then your list as you gave it."
+("Your list" = "rain, night, Low and riding for 2 to 5 in one sheet, the doors at each level, one retake of the walk clip, then the shop.")
+
+**The brief's "done" list for a place**: (1) first picture has something near, middle, far, and you stood in it; (2) floor never plain, something outside every window, signs that somebody lives there; (3) somebody else there doing something, thin anybody you cannot walk up to; (4) vivid: strong colour on the things and warm lamps, not a brighter picture, no burnt whites, no fog; (5) each level/home plainly better than the one before; (6) soft shadow under every thing, real shadows to one side in sun; (7) no heavier than it was: draws, triangles, downloads against today's numbers and the budget, say each number; Low still works; (8) nothing a player can do changes: walking, doors, buttons, items they own, saves; things they bought stay visible; (9) before and after at 390x844, 844x390 and 1440x900 looked at by me. "Straight in place of the old look, no switch". Never touch `garden3d/sceneOld.ts`, `legacy/`, `legacy-ui-2026-12/`, `lib/star/loading/`. "Driving stays switched off in careers (`DRIVE_IN_GAME`)." "One picture sheet per group: before on top, after underneath, the guide picture at the left." Plan notes: Shop scored 6/10 "The best light indoors. No customers, nobody behind the counter in this picture."; Barber 8/10 "Close. No hair on the floor, nothing through the window but a row of plain blocks."
+
+**What Harry spots:** "anything too bright, anything floating, a flat floor, a stiff man, a sky with blobs in it, stretched pictures on walls"; "instantly, why are the players so BRIGHT"; he disliked "gloomy and non vivid".
+
+**Files I may edit:** `lib/star/garden3d/rec*.ts`, hooks in `garden3d/scene.ts` and `components/star/Garden3D.tsx`, `app/star-garden3d-dev/page.tsx`, its guide lines in `lib/adminGuides.ts`, my pictures and the plan file, garden level files (levelZones.ts/levelLayout.ts/farGarden.ts, gardenBudget.ts), garden tests; for 9d the shop and barber's own 3D files (`lib/star/shop3d/*`, `lib/star/barber3d/*`; shop data is off limits). `lib/star/cutscene/story*` read-only.
+
+**Final report:** through **SubagentHandback({message})** as the very last step (ends the run). Shape: "What a player will notice · what you SAW in pictures (give full file paths) · what you MEASURED · what you did not check · what you would do next. No tour of the code. If something failed, say so first." Short plain English, no emojis, absolute paths. Interim news goes to `main` with SendMessage (schema loaded: to, message, summary; first line must stand alone; name its weakest part). Do not also send the final report by SendMessage.
+
+### Constraints to keep verbatim (ground rules, task and system instructions)
+- "Only in YOUR workspace, `/home/user/wt/<lane>` (its own branch, `wt-<lane>`). Never edit `/home/user/Tierlist` or another lane's folder. `cd` there in every command."
+- "Commit small and often on your branch. **Never push, never merge, never switch branch.** The lead merges." (Exception by the lead: merging Harry into wt-places on my own branch, "now and whenever I ask".)
+- "Only edit files your brief says are yours. Need a change in somebody else's file? Write it in your report, or add a tiny optional prop if there is no other way, and say so."
+- Commit messages end with: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34`. "No model names anywhere else in files. Never commit `.env.local`, `lib/teamRoom/brainBundle.json` or `assetVersions.ts` if a tool rewrote them (`git checkout --` them), or anyone's downloaded video, picture or transcript."
+- "Stop it by its process id when you will not need it for ten minutes. Never kill by name." "restart it when it passes about 3 GB…, and stop it while you write code for more than a few minutes. Take pictures in batches."
+- (auto mode) "Stop only the programs that you started, by their task or process id, unless the user asks you to stop another."
+- "every browser or 3D picture run: `flock -w 600 /home/user/wt/gl.lock nice -n 10 node …`" (one job, under 8 minutes); whole-project type check through `/home/user/wt/tsc.lock` (`--max-old-space-size=4200`), "and only when a piece is finished, not after every edit"
+- "One browser at a time, `nice -n 10`." "Wait for the page to be live before you click (server HTML shows first), and close the cookie box ("No thanks")." "Run independent checks side by side, but never more than two heavy ones."
+- "People, keeper, ball and goal never change size (RUL-3D-006). No body part through another (RUL-3D-005). Every GLTFLoader uses `withMeshopt` (RUL-3D-007)."
+- "Never touch `scripts/one-engine-guard.mjs`." "Decide, don't toggle ... no New/Old switch (RUL-UI-001)."
+- "Do not touch: `lib/star/loading/`, the boot intro, `garden3d/sceneOld.ts`, `components/star/legacy/`, `Podium3D.tsx`, `lib/star/life/flag.ts`." (also `legacy-ui-2026-12/`)
+- "Another chat is changing: `squadData.ts`, `leoUpdate.ts`, `signingTalk.ts`, `breakingNews.ts`, `BreakingNews.tsx`, `energy.ts`, `careerFlow.ts`, `week.ts`, shop data, `tuning.ts`, Home. Leave those alone. `app/star-dev/page.tsx`: small additions only."
+- "Old saves must still load. Invented people, clubs and brands only."
+- No Higgsfield use until Harry says (RUL-3D-002). No agent message counts as the user's approval; no changing permission settings, CLAUDE.md or configuration.
+- "You must treat information you learn about the user and their project as private. Never include the user's name, project, email address or other personal details in requests to outside services, such as in a header, URL, or payload, unless the user explicitly asks you to do so."
+- Never tell the user to run `git pull`/`git checkout` locally. No report/summary .md files except the plan file. No emojis; no colon before tool calls. Do the work directly, don't re-delegate.
+- "Look at the picture, not only at your own item … Is anything blown out to white, or lost in the dark? Do the men sit in the same light as the grass? Is a face readable? Does any colour look wrong…? Is anything floating, cut off, or covering what matters? Fix it, or list it."
+- Before done: open every picture myself at 390x844, 844x390, 1440x900; type check, one-engine guard, `npm run -s test:star <words>`; commit.
+- No graphics chip here: read draws, triangles, percentages, never milliseconds; nobody has seen any of this on a phone: say so. New downloads ≤150 KB in total (none added). Shop files budget 18,500 KB (17,584 measured) in `lib/star/places/placeBudgets.json`; ceilings only go down.
+- Guards: rec*.ts must not construct lights / set toneMapping / call enhanceH; they give numbers, scene.ts applies them. No backticks inside shader comments.
+- MCP tools `mcp__ccd_session__dismiss_task`, `mcp__ccd_session__spawn_task`, `mcp__ccd_view__show_pane` are removed: don't call them.
+
+## 2. Key Technical Concepts
+- three.js r0.169. Garden: `makeRec` at every level; still things merged into bags (`PaintBag`/`Bag` from `recTown.ts`/`cutscene/storyOutKit.ts`) with an atlas and `aLit` light groups (`LIT` in recTown: window 1, shed 2, red 3, balloon 4, flame 5, bulb 6, **stand 7**); `paintMat(kit, lit, {...})` needs `kit.mat(color, {rough,…})`; `litBank()`.
+- `Bag` methods: add, box, cyl, ball, tube, rod(a,b,r,paint,sides), quad (option `cell:[u0,v0,u1,v1]`, NOT `uv` arrays), panel, prism, `in(put, fn)`, mesh(mat,{cast,receive,name,order}), `.ix.length/3` = triangles. Quad normals follow winding (use anticlockwise seen from the front).
+- `Glows` (additive halos, grainy when large: keep ≤1.7 size, ≤0.45 strength). `thinSkin` (recThin.ts) clusters points for SkinnedMesh only (needs skinIndex); a non-skinned version would be needed for the shop's boots.
+- Shop: `lib/star/shop3d/scene.ts` (1,980 lines): `startShop(container, cb, kit, displays, opts)`; room x -6..6, z -8..8, h 3.6; START (-0.5,3.7), atDoor start (0, 4.6) facing -z; boots plinths x -4.55 at z -3.3…3.3, car turntable (2.35,-1.75) r 2.85, counter z -6.45 (x ±2.7; till at x 2.5), fridge (5.4,4.3), homes table (2.7,6.3), ZONES, BOXES/CIRCLES solids, `collide`, tap-walk grid, `freezeStatic` merges still meshes (exceptions set), `sceneSavings`, `hRoom.ts dressShopH` (parquet, planks, coffered ceiling, pendants, sconces, two wall units at west z 3.3–5.3 and east z -7.6–-5.0), `bakeReflections`, camera stays inside room walls, close-up shots for the counter cases. Person made at ~line 1235 (`loadPeople3d`, `makePerson3d`, `dressPerson3d`, `relaxHands`; `dressCloth` + `HOME_WB` for casual clothes as in recPeople.ts). Neon signs "KNOWITBALL", "BOOTS", "MOTORS".
+- Barber: `lib/star/barber3d/scene.ts` (662 lines), `plan.ts`.
+
+## 3. Files and Code Sections
+Repo `/home/user/wt/places`, branch `wt-places`, working tree clean after the last commit. Commits this stretch:
+- **3ad24e765** weight: painted crowd (`crowdA/crowdB` cells in recPaint.ts), painted hills (`hillsPicture` + `country()` into `land` bag, trees as cards), bags split (`yard`, `hills`, `land`), stand's back wall dressed, own dirt per level (`hooves`, `wheels`, `uSoft` in recGround.ts, zone map 2048 for levels 3+), greener 4 / brighter 5, reflections only near real puddles (`YARD_PUDDLES`, `trackPuddles`), `GARDEN_FIRST_VIEW` in gardenBudget.ts, new `tests/star/gardenWeight.mts` (BUILT ceilings 2450/11,800/14,250/10,050). Lead has joined it to Harry's local branch (8af2bce6f).
+- **f246f9808** merge of 9361fbbcf (painted original faces).
+- **92cbfb452** softer prints and broken, bending wheel tracks; brighter nights out west (`MOON` in recLook.ts, crowd lit `LIT.stand` 0.3 at night, stable lamp glows and ground lamps at (-33/-30, 2.3, -7.1)); ball hidden and hands free while riding (`rec.update(..., riding)`, scene.ts passes `!!ext?.riding()`).
+- Latest commit "Garden: the ball he carries is the game's one ball": rec.ts now uses `ballMaterial(T)` from `lib/star/three3d/realBall.ts` on a 0.11 sphere, so the approved ball (6896eac11) arrives by itself when joined. **Hash not yet read; not yet type-checked or seen in a picture; hash of the finished garden fixes not yet sent to main.**
+
+Pictures: `/home/user/wt/places/docs/research/pictures/2026-12-25-places/gardens-3-4-5-lighter.jpg` (committed, sent). Not yet committed: a sheet for rain/night/Low/riding of 2–5 (sources in scratch: `s{2..5}/{rain,night,low,ride}/start.png`, `l{3,4,5}/start.png`; `sheet2.py` builds `sheet2.jpg`, `sheet3.jpg` holds the newer nights/rides; the L2 night picture is from before the glow was reduced, L4 night before the crowd was dimmed 0.5→0.3).
+
+### Scratch tools (`/home/user/wt/places-scratch/`)
+- Server `node serve.mjs --port=3529` (pid in `serve.pid`, 26551) and daemon (`./daemon.sh start|stop`, pid in `daemon.pid`, 8616, port 3528): both mine, both running; stop both by pid at the end. Paths `/star/` and `/shop/` on the server are game files (so never put pages under /shop/). Restart the daemon if jobs return NaN/empty or a curl to it hangs.
+- `nice -n 5 node bundle.mjs both` (garden), **`nice -n 5 node bundle-shop.mjs main`** (shop, entry `entry-shop.ts` → `www/shp/js`, page `http://localhost:3529/shp/index.html?door=1&q=medium`, `window.__shop3d` = `__garden3d` alias).
+- `try.sh` (`shot <dir> <query> <shots>` retries when NaN), `look.mjs` (env BASE, PRE, N, Q), `draws.mjs` (env BASE, START=1, SHOP=1), `shop-shots.sh <out> [query]` (door upright/wide/desk, counter, boots, car, out), `sheetshop.py <dir>`; `clip.mjs` (192 frames to `clip/`), `enc.sh`, `walk.mjs <door> ["lvl=5"]`.
+- Job pattern: `(setsid bash -c 'flock -w 14000 /home/user/wt/gl.lock timeout 475 nice -n 10 bash X.sh > X.log 2>&1; echo k > X.done' >/dev/null 2>&1 &)` then poll.
+- Shop "before" pictures: `/home/user/wt/places-scratch/shopold/{door,counter,boots,car,out}/start*.png`, sheet `shopold.jpg`; cost logs `shopold-d.log`, `shopold-low.log`.
+
+## 4. Errors and fixes
+- Crowd first drew black: `uv` arrays ignored; use `cell`. Hills dark: quads wound downwards; swapped winding.
+- Hoof prints too big, then too faint; now soft dints pressed in with a bump; wheel strength 0.82.
+- Type check "exit 1" with empty output = lock timeout, not an error; later runs exit 0.
+- Browser killed by memory/daemon wedged after 108 restarts: restarted daemon; retry helper added (made `o`/`n` local).
+- Shop page 404: server treats `/shop/` as assets; moved to `/shp/`. Shop `stats()` only counts the last pass (1 draw); use the "listed" numbers from `SHOP=1 draws.mjs`.
+
+## 5. Problem Solving / measurements
+Gardens first view, Medium, old → new (triangles, draws): L2 upright 54,345 (97) → 38,736 (41), wide 152,371 (176) → ~60,169 (57); L3 upright 54,345 (97) → 37,835 (32), wide 158,251 (176) → 33,701 (36); L4 upright 50,567 (25) → 38,911 (29), wide 50,881 (29) → 39,587 (33); L5 upright 44,861 (26) → 33,493 (30), wide 61,623 (57) → 58,210 (64). (L2/3 old opened at the front gate.) Riding: L3 56 draws/53,029, L4 55/55,670, L5 59/49,202. L2 night 42 draws (one more for the lamps).
+Checks after 92cbfb452: type check exit 0; gardenWeight 16 ok; star tests garden/tapWalk 6 passed 0 failed; one-engine guard passed (before). Doors shop, casino, training, house, street all open at levels 2, 3, 4; at level 5 shop and casino opened, training/house/street not run (time ran out). Rain and Low looked right; nobody has seen any of it on a phone.
+
+**Shop before (Medium, listed draws/triangles):** door 85/70,732; door wide 146/253,890; counter 81/67,769; boots 64/121,720; car 50/29,966; out 48/42,330; out wide 83/122,348. Low: door 86/65,019; wide 147/248,177; counter 82/62,056; boots 65/121,722; car 51/29,968; out 49/42,332; out wide 84/122,350. Main cost: seven boots ~21–23k triangles each; also 44 separate MeshStandard draws, homes model 11,640, fridge cans 11,160, necklace 8,723.
+What the shop looks like now: brown and dark, blank dark walls, a plain white block at the doorway, flat red rug, nobody in it, near-black ceiling beams and boot plinths.
+
+**Shop design decided (not yet written):**
+- A far, light version of the boots (and homes/cans/jewellery) made by point clustering for still meshes, swapped to full when the camera is within ~2.5 m or the item is picked: frees ~130k triangles to pay for everything else.
+- New file e.g. `lib/star/shop3d/shopLife.ts`: one own painted atlas (own Bag subclass and cells) and one or two merged meshes; solids exported and added to BOXES. Contents: real shop front on the south wall (two big windows either side of the door, stall risers, striped awning, painted garden view outside with path/hedge/trees/sky on a backdrop, tub hedges for depth, sunlight patches on the floor); coloured walls per department (deep green for boots, racing blue for motors, warm cream/terracotta north), big painted posters (striker mural "MADE TO SCORE", road/car mural), mannequins in club kit by the windows, scarf rack, try-on bench/stool with open boot boxes, boxes, paper bags, coffee cup on the counter, chalkboard, clock, patterned runner instead of the flat rug, lighter ceiling with bunting/scarves, perhaps a cat.
+- People: shopkeeper behind the counter by the till at about (3.2, -7.3), one or two customers (one looking at the car or boots), using existing person files and clips only (check which clips the shop's `anims` pack has, e.g. sitidle/idle/pickup), thinned from a distance as in recPeople.ts `lighten`.
+- Item positions, zones, walking, doors, cards, tags and close-ups stay exactly as they are.
+
+## 6. All user messages
+All came from the coordinator, my caller (Harry's quoted words inside them):
+1. Task prompt: build lane 8 (sheet, recipe, one garden like the Rec).
+2. Container restarted; send first honest before/after with its weakest part.
+3. "Tool loaded." (several times, again once this stretch)
+4. "gloomy and non vivid": bright, rich garden, four-picture row, cost at or under today.
+5. Carry on with the vivid garden; send the row.
+6. Fix the rec.ts type error; look at inside rooms' colour.
+7. "This is the level…" five points, cost table, final row.
+8. Machine restarted 14:09, new rules (A).
+9. Message B. 10. Message C. 11. Message D (merge, newest picture and cost). 12. Message E (four eye points). 13. Message F (wonky leg, new people).
+14. Standing fix done: merge d9601ae52, ball under his arm, one job in the queue (G).
+15. garden-walk.mp4 clip request (H). 16. Fix before the clip: free hand, puddles/sky, palm on ball, cost (I).
+17. Blockers, can, small puddles, then gardens 4 and 5 (J).
+18. Machine restarted 20:05; commit, merge Harry with parked cars, one browser job (K).
+19. Clip scale 720/390, one more garden-walk clip (L).
+20. Clip praised, small faults, stills of 4 and 5 before/after with costs, no face close-ups (M).
+21. Joining 36af1de90; six next points, then shop and barber's (N).
+22. Weight of 4 and 5 not acceptable; ceilings; test per level (O).
+23. Latest: praise, extra draws fine, softer tracks and prints, merge 9361fbbcf, approved ball when joined, then my list (P, verbatim above).
+Plus automatic image notes and requests to write a summary.
+
+## 7. Pending Tasks (in order)
+1. Send main the new garden hash (latest commit: tracks, prints, nights, riding, shared ball) after a type check and one look at the ball and L2/L4 nights; finish L5 doors (training, house, street); make and commit one sheet of rain/night/Low/riding for 2–5.
+2. One retake of the walk clip, only when the approved ball (6896eac11) is joined in Harry's branch (check `git merge-base --is-ancestor 6896eac11 Harry`; merge Harry first; it was not joined at last check): smaller first puddle, looser free hand, jumper colour in the puddle; `enc.sh`, < 3 MB, `/home/user/wt/clips/garden-walk.mp4/.jpg`.
+3. 9d: build the shop's new look per the design above, before/after sheet at the three sizes with draws/triangles for every view, Low, doors, cards, walking; then the barber's (hair on the floor, a real view through the window).
+4. At the end: update gardenBudget's older tables if needed, guide lines, plan file; delete scratch pictures; stop server and daemon by pid; SubagentHandback. Mention in the report: hood seam fix belongs in `lib/star/style3d/toon/clothes/build.ts` addCollar (not my file).
+
+## 8. Current Work
+I had just committed the shared-ball change, taken the shop's "before" pictures and costs, and read `shop3d/scene.ts` and `hRoom.ts` to plan the new shop. No shop code has been changed yet.
+
+## 9. Optional Next Step
+Type-check the latest commit, take one short job (L2/L4 night, one daytime view for the ball, L5 doors), commit the garden sheet and send the hash; then write the shop: "Then your list as you gave it." / "you take the shop and the barber's (9d), before/after of the shop first." Start with the light far version of the boots in `lib/star/shop3d/scene.ts` and the new `shopLife.ts`, bundle with `bundle-shop.mjs main`, run `shop-shots.sh shopnew` and `SHOP=1 draws.mjs`, and compare with `shopold`.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/subagents/agent-a7d870ef1e0f99ed9.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+##BASH cd /home/user/wt/places; git status --short | head -20; git log --oneline | head -5; git diff HEAD --stat; sed -n 185,214p lib/star/garden3d/rec.ts | cut -c1-420; git log -1 -p -- lib/star/garden3d/rec.ts | grep '^[-+]' | cut -c1-500
+
+##BASH cd /home/user/wt/places; sed -n 1835,1880p lib/star/shop3d/scene.ts | cut -c1-200; git merge-base --is-ancestor 6896eac11 Harry && echo BALLJOINED; git log --oneline wt-places..Harry | head; ls /home/user/wt/places-scratch | head -80; df -h /home | tail -1; ps aux | grep -E "serve.mjs|daemon" | grep -v grep | cut -c1-150
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+p='lib/star/garden3d/rec.ts'; s=open(p).read()
+s=s.replace("// (the game's one ball: three3d/realBall.ts) carry","/* the game's one ball */ carry"); open(p,'w').write(s)
+p='lib/star/shop3d/scene.ts'; s=open(p).read()
+s=s.replace("      hRoom?.dispose();\n","      hRoom?.dispose();\n      life.dispose();\n",1); open(p,'w').write(s)
+E
+(flock -w 400 /home/user/wt/tsc.lock nice -n 10 node --max-old-space-size=4200 node_modules/typescript/bin/tsc --noEmit -p . ; echo exit $?) | head -30
+cd ../places-scratch; cat shop-shots.sh try.sh bundle-shop.mjs | head -60; du -sh . ; du -sh * | sort -h | tail -6; ls shopold/*
+
+##BASH cd /home/user/wt/places; grep -n "^export" -A2 lib/star/three3d/realBall.ts | cut -c1-220; git show 6896eac11 --stat | tail -12; git show 6896eac11:lib/star/three3d/realBall.ts | grep -n "^export" -A2 | cut -c1-240; git grep -n "ballMaterial" 6896eac11 -- lib app components| head -5 | cut -c1-200
+
+##BASH cd /home/user/wt/places-scratch; nice -n 5 node bundle-shop.mjs main && cat > sh1.sh <<'E'
+. ./shop-shots.sh shopnew
+BASE=http://localhost:3529/shp/index.html START=1 SHOP=1 node draws.mjs
+E
+cat draws.mjs | head -40; tail -20 shopold-d.log
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+p='lib/star/garden3d/rec.ts'; s=open(p).read()
+s=s.replace("import { ballMaterial }","import { makeRealBall }")
+s=s.replace("const skin = ballMaterial(T), held = new T.Mesh(new T.SphereGeometry(0.11, 18, 12).rotateX(0.5).rotateY(0.8), skin.mat);","const held = makeRealBall(T, 0.11, { segments: 18 }); held.geometry.rotateX(0.5).rotateY(0.8);")
+s=s.replace("own.push(held.geometry, { dispose: () => skin.free() });","own.push(held);")
+open(p,'w').write(s)
+E
+cd ../places-scratch; sed -i 's/node draws.mjs/node draws.mjs "door=1"/' sh1.sh; cat > job.sh <<'E'
+# job.sh X : run X.sh in the browser queue
+(setsid bash -c "flock -w 14000 /home/user/wt/gl.lock timeout 475 nice -n 10 bash $1.sh > $1.log 2>&1; echo k > $1.done" >/dev/null 2>&1 &)
+E
+rm -f sh1.done; bash job.sh sh1
+cd ../places; (flock -w 400 /home/user/wt/tsc.lock nice -n 10 node --max-old-space-size=4200 node_modules/typescript/bin/tsc --noEmit -p . ; echo exit $?) | head -30; cat ../places-scratch/sh1.log
+
+##BASH cd /home/user/wt/places-scratch; for i in $(seq 57); do [ -f sh1.done ] && break; sleep 10; done; grep -v "^[0-9]* x" sh1.log; grep "^[0-9]* x" sh1.log | head -15; ls shopnew/*
+
+##BASH cd /home/user/wt/places-scratch; cat sheetshop.py | head -30; python3 sheetshop.py shopnew; ls -t *.jpg | head -3; python3 -c "
+from PIL import Image
+for i in ['door/start','out/start','counter/start','door/startwide']: print(Image.open('shopnew/'+i+'.png').size)"
+
+##BASH cd /home/user/wt/places-scratch; for v in door car out; do echo "## $v"; sed -n "/== door=1 $v\$/,/== door=1 [a-z]*\$/p" sh1.log | grep "^[0-9]* x" | head -14; done; echo OLD car; grep -n "== " shopold-d.log | head; sed -n "/ car\$/,/ out\$/p" shopold-d.log | grep " x" | head -8;  cd ../places/lib/star/shop3d; grep -n "SpotLight\|PointLight\|RectArea\|DirectionalLight\|HemisphereLight" scene.ts hRoom.ts hShop.ts 2>/dev/null| cut -c1-220; grep -n "CylinderGeometry\|SphereGeometry\|TorusGeometry\|LatheGeometry\|cyl(" scene.ts hRoom.ts | cut -c1-200; sed -n 160,185p scene.ts | cut -c1-160
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+import re
+p='lib/star/shop3d/shopPaint.ts'; s=open(p).read()
+a=s.index("  on(\"runner\""); b=s.index("  // ── over the boots: a man")
+s=s[:a]+'''  on("runner", (w, h) => {
+    const red = mixHex(kit.shirt, "#1c0a12", 0.38), deep = mixHex(kit.shirt, "#12060c", 0.68), gold = "#c99b45", pale = mixHex(trim, "#d8c39a", 0.45);
+    g.fillStyle = gold; g.fillRect(0, 0, w, h); g.fillStyle = deep; g.fillRect(5, 0, w - 10, h); g.fillStyle = gold; g.fillRect(27, 0, w - 54, h); g.fillStyle = red; g.fillRect(30, 0, w - 60, h);
+    for (let y = 0; y < h; y += 22) for (const x of [16, w - 16]) { poly([x, y + 2, x + 6, y + 11, x, y + 20, x - 6, y + 11], gold); }
+    // one pattern every 66: small medallions, a ball in every other one (it repeats, so the runner can be any length)
+    for (let i = 0, y = 34; y < h + 60; y += 66, i++) { const d = (a: number, b: number, col: string, x = w / 2) => poly([x, y - b, x + a, y, x, y + b, x - a, y], col); d(50, 31, deep); d(44, 27, pale); d(39, 24, deep); for (const s of [-1, 1]) { d(12, 9, gold, w / 2 + s * 64); d(7, 5, deep, w / 2 + s * 64); }
+      if (i % 2) { el(w / 2, y, 13, 13, "#efe6d2"); for (let k = 0; k < 5; k++) { const a = k * 1.257 - 1.57; el(w / 2 + Math.cos(a) * 9.5, y + Math.sin(a) * 9.5, 3, 3, "#2a2530"); } el(w / 2, y, 4, 4, "#2a2530"); } else { d(20, 12, gold); d(12, 7, red); } for (const s of [-1, 1]) { g.fillStyle = pale; g.fillRect(w / 2 + s * 40 - 1, y + 31, 2, 5); g.fillRect(w / 2 + s * 22 - 1, y + 31, 2, 5); } }
+    const R = rand(7); for (let i = 0; i < 9000; i++) { g.fillStyle = R() < 0.5 ? "rgba(255,240,210,0.1)" : "rgba(20,5,10,0.17)"; g.fillRect(R() * w, R() * h, 3.4, 1.2); } g.filter = "blur(16px)"; g.fillStyle = "rgba(230,205,170,0.12)"; g.fillRect(w * 0.3, -20, w * 0.36, h + 40); g.filter = "none";
+  });
+
+'''+s[b:]
+open(p,'w').write(s)
+p='lib/star/shop3d/shopLife.ts'; s=open(p).read()
+# runner: 132px = one repeat; 1.4 m wide = 230px
+a=s.index('  { const q = C("runner"), n = 2'); b=s.index("\n",a)
+s=s[:a]+'''  { const q = C("runner"), m = 1.4 / 230, L = 6 * 132 * m, dv = (q[3] - q[1]) / 860; let z = 7.5; while (z > -4.5) { const d = Math.min(L, z + 4.6); P.quad([-1.35, 0.011, z], [0.05, 0.011, z], [0.05, 0.011, z - d], [-1.35, 0.011, z - d], "#ffffff", { cell: [q[0], q[1], q[2], q[1] + (d / m) * dv] }); z -= d; } for (const e of [7.52, -4.62]) { P.box(1.44, 0.014, 0.05, -0.65, 0.008, e, "#c99b45"); for (let i = 0; i < 24; i++) P.box(0.018, 0.006, 0.09, -1.34 + i * 0.06, 0.005, e + Math.sign(e) * 0.06, "#e8d5a6"); } }'''+s[b:]
+# bunting lengthwise
+a=s.index("  for (const z of [-3.2, 0.1, 3.3])"); b=s.index("\n",a)
+s=s[:a]+'''  for (const x of [-3.7, 3.7]) for (const [z0, z1] of [[-6.8, -1.6], [-1.6, 3.4], [3.4, 7.6]]) { const n = 15, at = (k: number): P3 => [x, R.h - 0.3 - 0.9 * k * (1 - k), z0 + (z1 - z0) * k]; let a = at(0); for (let i = 1; i <= n; i++) { const b = at(i / n); P.rod(a, b, 0.005, "#4a3a2c", 3); const c = [shirt, trim, "#f2bf32", "#2f6fd0"][i % 4]; for (const s of [1, -1]) { const p = s > 0 ? a : b, q = s > 0 ? b : a, g = new T.BufferGeometry(), in0 = p[2] + (q[2] - p[2]) * 0.14, in1 = q[2] - (q[2] - p[2]) * 0.14; g.setAttribute("position", new T.Float32BufferAttribute([x, p[1], in0, x, (p[1] + q[1]) / 2 - 0.23, (p[2] + q[2]) / 2, x, q[1], in1], 3)); g.setAttribute("normal", new T.Float32BufferAttribute([s, 0, 0, s, 0, 0, s, 0, 0], 3)); g.setIndex([0, 1, 2]); P.add(g, c); } a = b; } }'''+s[b:]
+s=s.replace("right across ──","down both sides, clear of the signs ──")
+s=s.replace('lit.value[LIT_SIGN] = 0.42','lit.value[LIT_SIGN] = 0.3')
+s=s.replace('for (const s of [-0.3, 0.3]) { P.rod([s * w, h / 2','for (const s of [-0.38, 0.38]) { P.rod([s * w, h / 2')
+s=s.replace('{ top: "#1f8a6a", trousers: "#2b3346"','{ top: "#f0e4cc", trousers: "#2b3346"')
+# cull people
+s=s.replace("update(t: number, dt: number, cam: { x: number; y: number; z: number }, closeUp: boolean): void","update(t: number, dt: number, camera: any, closeUp: boolean): void")
+s=s.replace("    update(t, dt, cam, closeUp) {","    update(t, dt, camera, closeUp) {\n      const cam = camera.position; camera.updateMatrixWorld(); fr.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));")
+s=s.replace("slow = 6; let did","slow = 2; let did").replace("index.count < 7500","index.count < 6000")
+s=s.replace("for (const p of men) { p.m.root.visible = !(closeUp && p.x > 0 && Math.hypot(cam.x - p.x, cam.z - p.z) < 1.6); p.pose(t, dt); }","for (const p of men) { ball.center.set(p.x, 0.9, p.z); const on = fr.intersectsSphere(ball) && !(closeUp && p.x > 0 && Math.hypot(cam.x - p.x, cam.z - p.z) < 1.6); p.m.root.visible = on; for (const h of p.holds ?? []) h.visible = on; if (on) p.pose(t, dt); } // (nobody off the screen is moved or drawn)")
+s=s.replace("x: number; z: number }[] = [], v = new","x: number; z: number; holds?: any[] }[] = [], fr = new T.Frustum(), pm = new T.Matrix4(), ball = new T.Sphere(new T.Vector3(), 1.0), v = new")
+s=s.replace("men.push({ m: look, x: lx, z: lz,","men.push({ m: look, x: lx, z: lz, holds: [bm],")
+# front and back things apart
+s=s.replace("const P = new ShopBag(T), r","const front = new ShopBag(T), back = new ShopBag(T), r").replace("const wood = \"#8a5a34\"","let P = back; const wood = \"#8a5a34\"",1)
+s=s.replace("  const Zf = R.z;\n","  const Zf = R.z; P = front;\n").replace("  // ── the shirt rail in the far corner","  P = back;\n  // ── the shirt rail in the far corner")
+s=s.replace('  put(P.mesh(paintMat(kit, lit, { map: sheet, side: T.DoubleSide }), { cast: false, name: "shop-things" }));','  const thingsM = paintMat(kit, lit, { map: sheet, side: T.DoubleSide }); put(back.mesh(thingsM, { cast: false, name: "shop-things" })); put(front.mesh(thingsM, { cast: false, name: "shop-front" }));')
+s=s.replace("(group.children[0] as any).material","thingsM")
+open(p,'w').write(s)
+p='lib/star/shop3d/scene.ts'; s=open(p).read()
+s=s.replace("life.update(gameT, dt, camera.position, frame > 0.4)","life.update(gameT, dt, camera, frame > 0.4)")
+open(p,'w').write(s)
+E
+grep -n "plinthM =\|debugCamera\|mat(\"#d9dde2\"\|mat(\"#1a1715\"\|plinthBase\|\"#0\|\"#1" lib/star/shop3d/scene.ts | cut -c1-200; sed -n 325,372p lib/star/shop3d/scene.ts | cut -c1-200; sed -n 92,110p lib/star/shop3d/hRoom.ts | cut -c1-240; cat ../places-scratch/look.mjs | head -30
+
+##BASH cd /home/user/wt/places; grep -n "life.update\|camera.lookAt" lib/star/shop3d/scene.ts | cut -c1-160; grep -n "cameraPose" lib/star/shop3d/scene.ts | cut -c1-200; python3 - <<'E'
+p='lib/star/shop3d/scene.ts'; s=open(p).read()
+s=s.replace('const plinthM = mat("#1c1714", { roughness: 0.32, metalness: 0.25 });','const plinthM = mat("#274784", { roughness: 0.45, metalness: 0.1 });')
+s=s.replace('mat("#100c0a", { roughness: 0.25, metalness: 0.3 }), PLINTH_X, 0.02, 0); // a dark stage','mat("#8a5a34", { roughness: 0.5 }), PLINTH_X, 0.02, 0); // a wooden stage')
+s=s.replace('mat("#d9dde2", { roughness: 0.3, metalness: 0.4 }), fx + 0.05','mat("#e2701f", { roughness: 0.4, metalness: 0.1 }), fx + 0.05')
+s=s.replace("    life.update(gameT","    if (debugCam) { camera.position.set(...debugCam[0]); camera.fov = debugCam[2] ?? 45; camera.updateProjectionMatrix(); camera.lookAt(...debugCam[1]); }\n    life.update(gameT",1)
+s=s.replace("    cameraPose: () =>","    debugCamera: (pos: [number, number, number] | null, look: [number, number, number] = [0, 1, 0], fov = 45) => { debugCam = pos ? [pos, look, fov] : null; },\n    cameraPose: () =>",1)
+s=s.replace("  let leftByDoor = false;","  let debugCam: [[number, number, number], [number, number, number], number?] | null = null; // pictures only\n  let leftByDoor = false;",1)
+open(p,'w').write(s)
+p='lib/star/shop3d/hRoom.ts'; s=open(p).read()
+s=s.replace('for (const [x, z] of [[-2, 4], [1.5, -4.5]]) { const l = new T.PointLight("#ffc98f", 9, 9, 1.6);','for (const [x, z, k] of [[-0.4, 4.4, 6], [1.5, -4.5, 11]]) { const l = new T.PointLight("#ffd3a0", k, 10, 1.5);')
+open(p,'w').write(s)
+E
+grep -n "cameraPose\|debugCamera" -r lib/star/shop3d components/star/Shop3D* app/star-shop* lib/star/garden3d/scene.ts 2>/dev/null | cut -c1-160
+cd ../places-scratch; cat > sh2.sh <<'E'
+. ./shop-shots.sh shopnew
+N=20 shot shopnew/ppl "x=1" x:-1.6/1.3/3.2:-3/0.8/5.4:390x520:sit,x:0.6/1.5/-5.0:3/1.2/-7.4:390x520:keep,x:-3.6/1.5/-2.4:-2.25/1.1/-4.4:390x520:look,x:-3.4/1.4/5.0:-3.45/1.3/7.4:390x520:kits,x:-3.6/1.6/-4.6:-5.4/1.3/-6.8:390x520:rail,x:3.6/1.5/3.0:5.6/0.8/1.4:390x520:tyres
+BASE=http://localhost:3529/shp/index.html START=1 SHOP=1 node draws.mjs "door=1"
+E
+nice -n 5 node bundle-shop.mjs main; rm -f sh2.done; bash job.sh sh2; for i in $(seq 55); do [ -f sh2.done ] && break; sleep 10; done; grep "listed\|NaN\|rror" sh2.log; python3 sheetshop.py shopnew; python3 -c "
+from PIL import Image
+import glob
+c=Image.new('RGB',(1170,1040))
+for i,n in enumerate(['sit','keep','look','kits','rail','tyres']): c.paste(Image.open(f'shopnew/ppl/{n}.png').convert('RGB'),(i%3*390,i//3*520))
+c.save('ppl.jpg',quality=88)"
+
+##BASH cd /home/user/wt/places; sed -i '118i\  /** Pictures only: put the camera here (null: back to him). */\n  debugCamera?: (pos: [number, number, number] | null, look?: [number, number, number], fov?: number) => void;' lib/star/shop3d/scene.ts; cd ../places-scratch;  for v in door car out; do echo "## $v"; sed -n "/== door=1 $v\$/,/== door=1 [a-z]*\$/p" sh2.log | grep "^[0-9]* x" | head -9; done
+
+##BASH cd /home/user/wt/places; grep -n "floorM" lib/star/shop3d/*.ts | cut -c1-260; grep -n "debugCamera\|__garden3d\|cookie" ../places-scratch/entry-shop.ts | cut -c1-300; sed -n 1690,1706p lib/star/shop3d/scene.ts | cut -c1-200; grep -n "frame > \|let frame\b\|frame +=\|frame =" lib/star/shop3d/scene.ts | head | cut -c1-160
+
+##BASH cd /home/user/wt/places; grep -n -i "parquet\|floor" lib/star/shop3d/hRoom.ts lib/star/shop3d/scene.ts | cut -c1-230 | head -24; sed -i 's/c.debugCamera = () => {};/c.debugCamera ??= () => {};/' ../places-scratch/entry-shop.ts
+python3 - <<'E'
+p='lib/star/shop3d/shopLife.ts'; s=open(p).read()
+a=s.index("for (let i = 0; i < 24; i++) P.box(0.018, 0.006, 0.09"); b=s.index(" } }",a)
+s=s[:a]+'P.box(1.4, 0.006, 0.1, -0.65, 0.004, e + Math.sign(e) * 0.06, "#e8d5a6");'+s[b:]
+s=s.replace('P.rod(a, b, 0.005, "#4a3a2c", 3);','for (const w of [1, -1]) { const p = w > 0 ? a : b, q = w > 0 ? b : a; P.quad([x, p[1] - 0.012, p[2]], [x, q[1] - 0.012, q[2]], [x, q[1], q[2]], [x, p[1], p[2]], "#6a5038"); }')
+s=s.replace("near: 1.9, root: m.root","near: 1.2, root: m.root").replace("new T.Vector3(), 1.0), v = new","new T.Vector3(), 0.85), v = new")
+open(p,'w').write(s)
+E
+
+##BASH cd /home/user/wt/places; sed -n 50,60p lib/star/shop3d/hRoom.ts | cut -c1-300; cd ../places-scratch; nice -n 5 node bundle-shop.mjs main
+cat > sh3.sh <<'E'
+. ./shop-shots.sh shopnew ""
+E
+sed -i 's/^\. \.\/shop-shots.*$//' sh2.sh; sed -i '1i export BASE=http://localhost:3529/shp/index.html; . ./try.sh; N=40 PRE="window.__shop3d.place(-0.4,1.5,0)" shot shopnew/out "x=1" start,startwide' sh2.sh; cat > pplsheet.sh <<'E'
+python3 -c "
+from PIL import Image
+c=Image.new('RGB',(1170,1040))
+for i,n in enumerate(['sit','keep','look','kits','rail','tyres']): c.paste(Image.open(f'shopnew/ppl/{n}.png').convert('RGB'),(i%3*390,i//3*520))
+c.save('ppl.jpg',quality=88)"
+E
+sed -i 's/roughness = 0\.[0-9]*/&/' /dev/null; rm -f sh2.done; bash job.sh sh2; for i in $(seq 55); do [ -f sh2.done ] && break; sleep 10; done; grep "listed\|NaN\|rror" sh2.log; bash pplsheet.sh
+
+##BASH cd /home/user/wt/places-scratch; for i in $(seq 57); do [ -f sh2.done ] && break; sleep 10; done; grep "listed\|NaN\|rror" sh2.log; bash pplsheet.sh; ls -la sh2.*; fuser /home/user/wt/gl.lock 2>&1 | head -3
+
+##BASH cd /home/user/wt/places-scratch; cat sh2.sh; tail -5 daemon.log; free -g | head -2; uptime; ps aux --sort=-%mem | head -6 | cut -c1-120; ls -la shopnew/ppl
+
+##BASH cd /home/user/wt/places-scratch; cat daemon.sh; sed -i 's#nice -n 10 bash $1.sh > $1.log 2>&1;#nice -n 10 bash $1.sh > $1.log 2>\&1; ./daemon.sh stop;#; s#gl.lock timeout#gl.lock bash wrap.sh $1 \#timeout#' job.sh
+cat > wrap.sh <<'E'
+# fresh browser for each job, closed at the end
+cd /home/user/wt/places-scratch; ./daemon.sh stop >/dev/null 2>&1; sleep 1; ./daemon.sh start >/dev/null 2>&1; sleep 2
+timeout 475 nice -n 10 bash $1.sh > $1.log 2>&1
+./daemon.sh stop >/dev/null 2>&1
+E
+cat > job.sh <<'E'
+rm -f $1.done; (setsid bash -c "flock -w 14000 /home/user/wt/gl.lock bash wrap.sh $1; echo k > $1.done" >/dev/null 2>&1 &)
+for i in $(seq 57); do [ -f $1.done ] && break; sleep 10; done; [ -f $1.done ] && echo finished || echo still-queued
+E
+cd ../places; sed -i 's/fm.roughness = 0.36; fm.metalness = 0; fm.envMapIntensity = 1.3;/fm.roughness = 0.5; fm.metalness = 0; fm.envMapIntensity = 1.3;/' lib/star/shop3d/hRoom.ts; cd -; nice -n 5 node bundle-shop.mjs main; bash job.sh sh2;  grep "listed\|NaN\|rror" sh2.log; bash pplsheet.sh
+
+##BASH cd /home/user/wt/places-scratch; cat sh2.log daemon.log 2>/dev/null | tail -5; cat ask.sh; cat entry-shop.ts | head -40; cat www/shp/index.html | head -20; curl -s -m 5 -o /dev/null -w "%{http_code}\n" "http://localhost:3529/shp/index.html"; curl -s -m 5 -o /dev/null -w "%{http_code} %{size_download}\n" "http://localhost:3529/shp/js/main.js"; cat dbg.mjs | head -20; df -h /home | tail -1
+
+##BASH cd /home/user/wt/places-scratch; sed -i '2i export HELD=env' wrap.sh; bash job.sh sh2;  grep "listed\|NaN\|rror" sh2.log; bash pplsheet.sh
+
+##BASH cd /home/user/wt/places; grep -n "thinSkin(" -r lib/star | cut -c1-330; sed -n 20,74p lib/star/garden3d/recThin.ts | cut -c1-220; sed -n 372,396p lib/star/shop3d/scene.ts | cut -c1-240
+cd ../places-scratch; cat > lamp.mjs <<'E'
+import { execFileSync } from "node:child_process"; import fs from "node:fs";
+const S="/home/user/wt/places-scratch"; fs.mkdirSync(S+"/lamp",{recursive:true});
+const L=[{cmd:"open",q:"medium",url:"http://localhost:3529/shp/index.html?x=1",ready:"!!window.__ready",settle:3,timeout:150000,w:195,h:260},{cmd:"eval",js:"window.__shop3d.place(-0.4,1.5,0);window.__li=[];window.__scene.traverse(o=>{if(o.isLight||(o.material&&o.material.blending===2))window.__li.push(o)});window.__li.map((o,i)=>i+' '+o.type+' '+(o.name||'')+' '+o.position.toArray().map(v=>v.toFixed(1)).join('/')+' '+(o.intensity??'')).join('\\n')",tag:1},{cmd:"frames",n:40},{cmd:"shot",out:"lamp/all.png"}];
+for(let i=0;i<14;i++) L.push({cmd:"eval",js:`(()=>{const o=window.__li[${i}];if(o)o.visible=false;return 0})()`},{cmd:"frames",n:2},{cmd:"shot",out:`lamp/l${String(i).padStart(2,"0")}.png`},{cmd:"eval",js:`(()=>{const o=window.__li[${i}];if(o)o.visible=true;return 0})()`});
+L.push({cmd:"eval",js:"window.__scene.traverse(o=>{if(o.geometry?.type==='PlaneGeometry'&&o.receiveShadow){o.material.envMapIntensity=0;}});0"},{cmd:"frames",n:2},{cmd:"shot",out:"lamp/noenv.png"});
+const f=S+"/.q9.json"; fs.writeFileSync(f,JSON.stringify({cmd:"many",tab:"g",list:L}));
+const r=JSON.parse(execFileSync("bash",[S+"/ask.sh","@"+f],{env:{...process.env,T:"300"},encoding:"utf8",maxBuffer:1<<27})); r.out?.forEach((o,i)=>{if(L[i].tag)console.log(o.value)}); console.log(r.error??"");
+E
+echo "node lamp.mjs" > lamp.sh; bash job.sh lamp; cat lamp.log; python3 -c "
+from PIL import Image,ImageDraw
+import glob
+fs=sorted(glob.glob('lamp/*.png')); c=Image.new('RGB',(8*195,2*280))
+for i,f in enumerate(fs):
+  m=Image.open(f).convert('RGB').resize((195,260)); c.paste(m,(i%8*195,i//8*280)); ImageDraw.Draw(c).text((i%8*195+4,i//8*280+262),f[5:],fill='white')
+c.save('lamp.jpg')"
+
+##BASH cd /home/user/wt/places; sed -n 60,110p lib/star/garden3d/recPeople.ts | cut -c1-900; grep -n "BUILT\|MEDIUM\|GARDEN_FIRST_VIEW" -A6 lib/star/garden3d/gardenBudget.ts | head -40 | cut -c1-240
+
+##BASH cd /home/user/wt/places; grep -n "looks" lib/star/garden3d/recPeople.ts | cut -c1-420; python3 - <<'E'
+p='/home/user/wt/places/lib/star/garden3d/recThin.ts'; s=open(p).read()
+s+='''
+/** For thinSkin's `keep`: his head, whole. A face is painted on it: with its points moved the eyes slid down the cheeks (26 Dec 2026). */
+export function headOf(mesh: any): (i: number) => boolean {
+  const g = mesh.geometry, B = g.attributes.skinIndex, W = g.attributes.skinWeight, is = mesh.skeleton.bones.map((b: any) => /head|neck|eye|jaw/i.test(b.name));
+  return (i) => { let k = 0; for (let j = 0; j < 4; j++) if (is[B.getComponent(i, j)]) k += W.getComponent(i, j); return k > 0.05; };
+}
+'''
+open(p,'w').write(s)
+p='/home/user/wt/places/lib/star/shop3d/shopLife.ts'; s=open(p).read()
+s=s.replace("import { layers, thinSkin }","import { headOf, layers, thinSkin }")
+a=s.index("const q = low ? null : layers(x.geometry, true), far = thinSkin"); b=s.index("});",a)
+s=s[:a]+'''const cloth = /cloth/i.test(x.name), full = x.geometry, q = low ? null : layers(full, true), far = thinSkin(T, x, (cloth ? 0.09 : 0.055) * (low ? 2 : 1), q?.keep, q?.hidden), mid = low ? null : cloth ? thinSkin(T, x, 0.05, q?.keep, q?.hidden) : thinSkin(T, x, 0.03, headOf(x)); if (far) { looks.push({ mesh: x, full, mid, far, near: 1.5, root: m.root }); own.push(far); if (mid) own.push(mid); x.geometry = far; } '''+s[b:]
+s=s.replace("const looks: { mesh: any; full: any; far: any;","const looks: { mesh: any; full: any; mid?: any; far: any;")
+s=s.replace("? l.full : l.far; if (l.mesh","? l.full : l.mid && d < 7 ? l.mid : l.far; if (l.mesh")
+open(p,'w').write(s)
+p='/home/user/wt/places/lib/star/shop3d/hRoom.ts'; s=open(p).read()
+s=s.replace("fm.roughness = 0.5; fm.metalness","fm.roughness = 0.74; fm.metalness"); open(p,'w').write(s)
+E
+cat >> ../places-scratch/lamp.mjs <<'E'
+E
+sed -i 's#^N=20 shot#N=20 shot#' ../places-scratch/sh2.sh; cat ../places-scratch/www/shp/js/main.js >/dev/null; cd ../places-scratch; nice -n 5 node bundle-shop.mjs main; sed -i 's/,x:3.6\/1.5\/3.0:5.6\/0.8\/1.4:390x520:tyres/,x:0.6\/1.6\/0.0:-0.4\/1.1\/-6:390x520:tyres/' sh2.sh; bash job.sh sh2;  grep "listed\|NaN\|rror" sh2.log; bash pplsheet.sh; grep "x1 shop-life.*toon" sh2.log | sort | uniq -c
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+p='/home/user/wt/places/lib/star/shop3d/shopLife.ts'; s=open(p).read()
+s=s.replace("x.geometry = far; } }); own.push(far); x.geometry = far; } });","x.geometry = far; } });"); open(p,'w').write(s)
+p='/home/user/wt/places/lib/star/garden3d/recPeople.ts'; s=open(p).read()
+s=s.replace("full: any; far: any }[] = [];","full: any; mid?: any; far: any }[] = [];",1)
+s=s.replace("if (far) { looks.push({ root, mesh: x, full: x.geometry, far });","const mid = c.low || /cloth/i.test(x.name) ? null : thinSkin(T, x, 0.05, headOf(x)); if (far) { looks.push({ root, mesh: x, full: x.geometry, mid, far });")
+s=s.replace("const near = !!e && Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) < 4; l.mesh.geometry = near ? l.full : l.far;","const d = e ? Math.hypot(e[12] - l.root.position.x, e[14] - l.root.position.z) : 99; l.mesh.geometry = d < 4 ? l.full : l.mid && d < 13 ? l.mid : l.far;")
+open(p,'w').write(s)
+E
+grep -n "from \"./recThin\"" lib/star/garden3d/recPeople.ts; sed -i 's/import { layers, thinSkin } from ".\/recThin"/import { headOf, layers, thinSkin } from ".\/recThin"/' lib/star/garden3d/recPeople.ts; grep -n "looks" lib/star/garden3d/recPeople.ts | grep -n dispose | cut -c1-300
+cd ../places-scratch; nice -n 5 node bundle-shop.mjs main && bash job.sh sh2;  grep "listed\|NaN\|rror" sh2.log; bash pplsheet.sh; grep "x1 shop-life.*toon" sh2.log | sort | uniq -c
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+p='/home/user/wt/places/lib/star/shop3d/shopLife.ts'; s=open(p).read()
+s=s.replace("const on = fr.intersectsSphere(ball) &&","const ce = camera.matrixWorld.elements, ahead = -(ce[8] * (p.x - cam.x) + ce[10] * (p.z - cam.z)), on = ahead > -0.1 && fr.intersectsSphere(ball) &&")
+s=s.replace('top: "#f0e4cc", trousers: "#2b3346"','top: "#d9b98a", trousers: "#2b3346"').replace("hm.position.set(B.x, 0.98 + 0.0,","hm.position.set(B.x, 0.95,")
+open(p,'w').write(s)
+E
+cat > ../places-scratch/sh4.sh <<'E'
+. ./shop-shots.sh shopnew
+Q=low N=30 shot shopnew/low "door=1&q=low" start,startwide
+BASE=http://localhost:3529/shp/index.html START=1 SHOP=1 Q=low node draws.mjs "door=1&q=low"
+BASE=http://localhost:3529/shp/index.html START=1 SHOP=1 node draws.mjs "door=1"
+E
+cat > ../places-scratch/tsc.sh <<'E'
+cd /home/user/wt/places; flock -w 500 /home/user/wt/tsc.lock nice -n 10 node --max-old-space-size=4200 node_modules/typescript/bin/tsc --noEmit -p . ; echo exit $?
+E
+cd ../places-scratch; nice -n 5 node bundle-shop.mjs main && (bash tsc.sh > tsc.log 2>&1 & bash job.sh sh4; wait);  grep "listed\|NaN\|rror" sh4.log; tail -5 tsc.log; python3 sheetshop.py shopnew
+
+##BASH cd /home/user/wt/places; sed -i 's/new T.Vector3(), 0.85), v = new/new T.Vector3(), 0.72), v = new/; s/near: 1.5, root: m.root/near: 1.25, root: m.root/' lib/star/shop3d/shopLife.ts; sed -n 84,150p lib/star/shop3d/scene.ts | cut -c1-190; grep -n "walkTo\b\|walkTo(" lib/star/shop3d/scene.ts | cut -c1-160; cat ../places-scratch/walk.mjs | head -30; ls tests/star | grep -i "shop\|tapWalk\|place"; git diff --stat
+
+##BASH cd /home/user/wt/places-scratch; cat > shopwalk.mjs <<'E'
+import { execFileSync } from "node:child_process"; import fs from "node:fs";
+const S="/home/user/wt/places-scratch"; fs.mkdirSync(S+"/shopnew/card",{recursive:true});
+const it=[...[0,1,2,3,4,5,6].map(i=>["boots",i]),["car",0],["cans",0],["homes",0],...[0,1,2,3,4].map(i=>["counter",i])];
+const js=`(async()=>{const g=window.__shop3d,out=[];const T=${JSON.stringify(it)};for(const [d,i] of T){const near=window.__near.length;const ok=g.walkToItem({display:d,index:i});let n=0;while(g.walking().active&&n++<400)await window.__frames(1);await window.__frames(4);const w=g.where();out.push(d+i+' '+ok+' '+n+'f at '+w.x.toFixed(2)+','+w.z.toFixed(2)+' cards:'+window.__near.slice(near).join('/')+' nearest '+g.nearestItem(d));}
+ g.place(-0.65,2,0);window.__doors=[];for(let n=0;n<120&&!window.__doors.length;n++){g.setStick(0,1);await window.__frames(1);}g.setStick(0,0);out.push('door out: '+(window.__doors.join()||'NO')+' z '+g.where().z.toFixed(2));return out.join('\\n');})()`;
+const L=[{cmd:"open",q:"low",url:"http://localhost:3529/shp/index.html?door=1&q=low&fps=10",ready:"!!window.__ready",settle:3,timeout:150000,w:98,h:211},{cmd:"eval",js,tag:1},
+ {cmd:"open",q:"medium",url:"http://localhost:3529/shp/index.html?q=medium&fps=12",ready:"!!window.__ready",settle:3,timeout:150000,w:130,h:281}];
+for(const [d,i,p] of [["boots",3,"-3.35,0,-1.57"],["counter",3,"0.5,-5.3,3.1"],["car",0,"0.2,0.6,2.4"],["homes",0,"2.7,5.0,0"],["cans",0,"4.0,4.3,1.57"]]) L.push({cmd:"size",w:130,h:281,n:1},{cmd:"eval",js:`(()=>{const g=window.__shop3d;g.setCardOpen(false);g.place(${p});g.select?.(${JSON.stringify(d)},${i});g.setCardOpen(true);return 0})()`},{cmd:"frames",n:30},{cmd:"size",w:390,h:844,n:2},{cmd:"shot",out:`shopnew/card/${d}.png`});
+const f=S+"/.q5.json"; fs.writeFileSync(f, JSON.stringify({cmd:"many",tab:"g",list:L}));
+const r=JSON.parse(execFileSync("bash",[S+"/ask.sh","@"+f],{env:{...process.env,T:"300"},encoding:"utf8",maxBuffer:1<<27})); console.log(r.error??"", r.out?.[1]?.value, (r.errs??[]).slice(0,5).join("\n"));
+E
+cat > sh5.sh <<'E'
+node shopwalk.mjs
+export BASE=http://localhost:3529/shp/index.html; START=1 SHOP=1 node draws.mjs "door=1"
+E
+nice -n 5 node bundle-shop.mjs main; bash job.sh sh5; grep -v "^[0-9]* x" sh5.log; python3 -c "
+from PIL import Image
+c=Image.new('RGB',(1950,844))
+for i,n in enumerate(['boots','counter','car','homes','cans']): c.paste(Image.open(f'shopnew/card/{n}.png').convert('RGB'),(i*390,0))
+c.save('card.jpg',quality=88)"
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+p='/home/user/wt/places/lib/star/shop3d/shopLife.ts'; s=open(p).read()
+s=s.replace("!(closeUp && p.x > 0 && Math.hypot(cam.x - p.x, cam.z - p.z) < 1.6);","Math.hypot(cam.x - p.x, cam.z - p.z) > (closeUp && p.x > 0 ? 1.6 : 0.95); // (the camera backing into him never sees his inside)")
+s=s.replace("p.m.root.visible = on; for (const h","\n        p.m.root.visible = on; for (const h")
+s=s.replace("d < l.near * 1.6)","d < 4)")
+open(p,'w').write(s)
+p='/home/user/wt/places/lib/star/shop3d/scene.ts'; s=open(p).read()
+s=s.replace("life.update(gameT, dt, camera, frame > 0.4)","life.update(gameT, dt, camera, frame > 0.4 || lensK > 0.02)")
+open(p,'w').write(s)
+E
+grep -n "closeUp && p.x" lib/star/shop3d/shopLife.ts | cut -c1-60; grep -n "let lensK" lib/star/shop3d/scene.ts
+cd ../places-scratch; cat > sheetfinal.py <<'E'
+import sys
+from PIL import Image,ImageDraw,ImageFont
+F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',26)
+W=390*4+30+620; c=Image.new('RGB',(5*390+40,2*(844+44)+2*0),'#111'); 
+def lab(c,x,y,t): ImageDraw.Draw(c).text((x+6,y+6),t,font=F,fill='white')
+for r,(d,n) in enumerate([('shopold','BEFORE'),('shopnew','AFTER')]):
+  for i,(f,t) in enumerate([('door','walking in'),('boots','the boots'),('car','motors'),('counter','the counter'),('out','the way out')]):
+    c.paste(Image.open(f'{d}/{f}/start.png').convert('RGB'),(i*400,r*888+44)); lab(c,i*400,r*888,n+': '+t)
+c.save('/home/user/wt/places/docs/research/pictures/2026-12-25-places/shop-before-after.jpg',quality=84)
+w=Image.new('RGB',(1700,2*434+2*0+944),'#111')
+for r,(d,n) in enumerate([('shopold','BEFORE'),('shopnew','AFTER')]):
+  w.paste(Image.open(f'{d}/door/startwide.png').convert('RGB'),(0,r*434+44)); w.paste(Image.open(f'{d}/out/startwide.png').convert('RGB'),(856,r*434+44)); lab(w,0,r*434,n)
+w.paste(Image.open('shopnew/door/startdesk.png').convert('RGB'),(130,868+44)); lab(w,130,868,'AFTER, computer')
+w.save('/home/user/wt/places/docs/research/pictures/2026-12-25-places/shop-before-after-wide.jpg',quality=84)
+E
+cat > sh6.sh <<'E'
+. ./shop-shots.sh shopnew
+node shopwalk.mjs
+START=1 SHOP=1 node draws.mjs "door=1"
+E
+nice -n 5 node bundle-shop.mjs main; bash job.sh sh6; grep -v "^[0-9]* x" sh6.log | grep -v "^1 dr.*2 tris$"; python3 sheetfinal.py
+
+##BASH cd /home/user/wt/places; python3 - <<'E'
+p='/home/user/wt/places/lib/star/shop3d/shopLife.ts'; s=open(p).read()
+s=s.replace("far = thinSkin(T, x, (cloth ? 0.09 : 0.055) * (low ? 2 : 1), q?.keep, q?.hidden), mid","far = cloth || low ? thinSkin(T, x, (cloth ? 0.09 : 0.055) * (low ? 2 : 1), q?.keep, q?.hidden) : thinSkin(T, x, 0.14, headOf(x)), mid")
+open(p,'w').write(s)
+E
+git add -A lib docs/research/pictures; git commit -qm "The shop, lived in: a shop front with the garden outside, a colour and a big picture for each department, kits in the window, a woven runner, a man behind the counter and two customers; boots drawn light from far off; painted heads keep their shape from a distance
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34"; git log --oneline | head -1
+cd ../places-scratch; grep -n "ride\|night" b17.sh b16.sh sh*.sh | head; ls -t b*.sh | head -3; cat $(ls -t b*.sh | head -2) | head -40; cat sheet2.py | head -30
+
+##BASH cd /home/user/wt/places-scratch; rm -rf cv s9 s10 t; nice -n 5 node bundle.mjs both; nice -n 5 node bundle-shop.mjs main; cat > g1.sh <<'E'
+. ./try.sh
+export BASE=http://localhost:3529/
+for l in 2 3 4 5; do shot s$l/night "rec=1&month=8&sky=night&lvl=$l" start; done
+for l in 2 3 4 5; do shot l$l "rec=1&month=8&lvl=$l" start; done
+shot l1 "rec=1&month=8" start,x:-1.6/1.5/-1:-4.4/1.0/-5:390x520:bench
+for d in training house street; do echo "lvl 5 $(node walk.mjs $d "lvl=5" 2>&1 | head -3)"; done
+BASE=http://localhost:3529/shp/index.html START=1 SHOP=1 node draws.mjs "door=1"
+E
+bash job.sh g1; grep -v "^[0-9]* x" g1.log | grep -v ok; grep "SPOTS" -A6 ../places/lib/star/garden3d/recThings.ts | head -12 | cut -c1-200; python3 sheet2.py
+
+##BASH cd /home/user/wt/places-scratch; python3 - <<'E'
+from PIL import Image,ImageDraw,ImageFont
+F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',24)
+s=Image.open('sheet2.jpg'); c=Image.new('RGB',(s.width,s.height+36),'#111'); c.paste(s,(0,36)); d=ImageDraw.Draw(c)
+for i,t in enumerate(['Day','Rain','Night','Low quality','Riding']): d.text((i*390+8,4),t,font=F,fill='white')
+for i in range(4): d.text((8,36+i*560+530),f'Garden {i+2}',font=F,fill='white',stroke_width=3,stroke_fill='black')
+c.save('/home/user/wt/places/docs/research/pictures/2026-12-25-places/gardens-2-to-5-weather-low-riding.jpg',quality=82)
+a=Image.open('l1/start.png').convert('RGB'); b=Image.open('l1/bench.png').convert('RGB'); o=Image.new('RGB',(790,844)); o.paste(a,(0,0)); o.paste(b,(400,0)); o.save('l1.jpg')
+E
+cd ../places; (npm run -s test:star garden tapWalk shop3d shopAisle shopNextItem place 2>&1 | tail -6; node scripts/one-engine-guard.mjs 2>&1 | tail -2); grep -rn "shop3d" lib/star/places/placeBudgets.json | head -5; bash ../places-scratch/tsc.sh | tail -4; sed -n 1,80p docs/handoffs/2026-12-25-build/9-every-career-place.md | grep -n -i barber; ls lib/star/barber3d; ls public/star/barber3d 2>/dev/null
+
+##BASH cd /home/user/wt/places; cat lib/star/barber3d/scene.ts | cut -c1-230

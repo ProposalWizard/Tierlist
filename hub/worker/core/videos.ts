@@ -50,7 +50,7 @@ export function setStage(c: Ctx, v: T.Video, stage: Stage, quiet = false) {
   c.event("stage", { quiet, videoId: v.id, text: `${v.code} ${v.title}: ${STAGE_NAMES[v.stage]} to ${STAGE_NAMES[stage]}`, data: { from: v.stage, to: stage } });
 }
 /** Moves a video forward, never back. */
-export const pushStage = (c: Ctx, v: T.Video, stage: Stage) => { if (stageIndex(stage) > stageIndex(v.stage)) setStage(c, v, stage); };
+export const pushStage = (c: Ctx, v: T.Video, stage: Stage, quiet = false) => { if (stageIndex(stage) > stageIndex(v.stage)) setStage(c, v, stage, quiet); };
 
 const factsOf = (v: T.Video): Required<Facts> => ({ title: v.title, who: v.who, planDate: v.planDate, planTime: v.planTime, kind: v.kind, code: v.code, hook: v.hook, series: v.series, audience: v.audience, away: !!v.archivedAt });
 /**

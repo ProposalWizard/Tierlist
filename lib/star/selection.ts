@@ -382,7 +382,7 @@ export type HookReason = "form" | "rested" | "legs";
 
 /** Below this live, in-match energy, tired legs start to become a real risk
  *  of being hooked — see hookCheck's `args.liveEnergy`. */
-const HOOK_LEGS_FLOOR = getTuning("energy.hookLegsFloor");
+export const HOOK_LEGS_FLOOR = getTuning("energy.hookLegsFloor");
 
 export interface HookDecision {
   hooked: boolean;

@@ -275,6 +275,7 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
   const { validateArcBook } = await import("../../lib/star/life/validateArcs.ts");
   const { EVENTS } = await import("../../lib/star/life/book.ts");
   const { freshLife } = await import("../../lib/star/life/people.ts");
+  const { packRun } = await import("../../lib/star/life/arcPack.ts");
   const fs = await import("node:fs");
   const deep = validateArcBook(ALL_ARCS, EVENTS);
   check(deep.length === 0, `every story file passes the deep checks (${deep.length}): ${deep.slice(0, 12).map((p) => `${p.id}: ${p.problem}`).join(" | ")}`);
@@ -295,6 +296,15 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
   for (const arc of stories) {
     const ends = new Set<string>(), beats = new Set<string>();
     const dead: string[] = [];
+    // Every other story is over before this one starts, packed small as the game keeps a finished story (M63: a
+    // full record each made every week copy 230 of them, and the check took 38 minutes). One this story names
+    // stays a full record with an ending nobody wrote, so nothing it waits on has happened.
+    const text = JSON.stringify(arc);
+    const over = { kept: [] as string[], fin: "" };
+    for (const a of ALL_ARCS) if (a.id !== arc.id) {
+      const word = text.includes(a.id) ? null : packRun(a, { at: 0, club: "", cast: {}, v: {}, k: {}, f: {}, s: {}, done: a.ends[0].id });
+      if (word) over.fin += `${over.fin ? " " : ""}${word}`; else over.kept.push(a.id);
+    }
     // SEEDS careers, and up to five times more for a story whose rarest ending or beat has not come yet
     // (the deeper stories have more paths; the check is the same: every ending and beat in real play).
     const allSeen = () => arc.ends.every((e) => ends.has(e.id)) && arc.beats.every((b) => beats.has(b.id));
@@ -309,7 +319,8 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
       if (seed % 5 === 2) c = { ...c, fame: 45, money: 400_000 };
       // Only this story runs: every other story is already over in this career.
       const life = freshLife();
-      life.arcs = Object.fromEntries(ALL_ARCS.filter((a) => a.id !== arc.id).map((a) => [a.id, { at: 0, club: c.player.club, cast: {}, v: {}, k: {}, f: {}, s: {}, done: "x" }]));
+      life.arcs = Object.fromEntries(over.kept.map((id) => [id, { at: 0, club: c.player.club, cast: {}, v: {}, k: {}, f: {}, s: {}, done: "x" }]));
+      life.fin = over.fin;
       // Key items (job S): a story that waits on a key (has(<key>) / keyReady(<key>)) is only ever met holding
       // it, so its career holds it too, given long ago (ready).
       for (const w of arc.start?.when ?? []) for (const [, id] of w.matchAll(/\b(?:has|keyReady)\(([a-z0-9-]+)\)/g)) {

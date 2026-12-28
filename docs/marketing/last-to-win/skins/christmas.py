@@ -28,7 +28,7 @@ def _bg_pl(cover=False):
     if cover: return im
     mark(im, W // 2, 1515, 64); o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)
     for p_ in range(1, N + 1): x_, y_ = slot(p_); od.ellipse([x_ - TB / 2, y_ - TB / 2, x_ + TB / 2, y_ + TB / 2], fill=(255, 255, 255, 22), outline=(255, 255, 255, 90), width=2)
-    od.text(slot(N), "?", font=PX(34), fill=PINK + (230,), anchor="mm"); im.alpha_composite(o); return im
+    od.text(slot(N if MODE != "win" else 1), "?", font=PX(34), fill=(PINK if MODE != "win" else GOLD) + (230,), anchor="mm"); im.alpha_composite(o); return im
 BG = _bg_pl()
 def candy(gap_ang, gw, r=R, ln=22):
     """the ring as a candy cane: slanted red and white stripes that turn with the gap, a gold ball at each end"""
@@ -40,7 +40,12 @@ def candy(gap_ang, gw, r=R, ln=22):
     for q in (a0, a1):
         x, y = p(q, r * k); e = 15 * k; d.ellipse([x - e, y - e, x + e, y + e], fill=(150, 96, 20, 255)); e -= 3 * k; d.ellipse([x - e, y - e, x + e, y + e], fill=GOLD + (255,)); d.ellipse([x - e * .5, y - e * .6, x, y - e * .1], fill=(255, 246, 210, 255))
     return im.resize((S, S), Image.LANCZOS)
+def clock(im, t):
+    """a match clock in the middle of the ring ("clock": 94 = the minute the last exit lands on, shown as 90+4')"""
+    m = min(CFG["clock"], CFG["clock"] * t / T_END) if T_END else 0; s_ = f"{int(m)}'" if m < 91 else f"90+{int(m) - 90}'"; hot = m >= 88
+    o = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(o); f = PX(190 if len(s_) < 5 else 170); d.text((CX, CY), s_, font=f, fill=((255, 96, 96) if hot else (255, 255, 255)) + (int(150 + 60 * math.sin(t * 9)) if hot else 62,), anchor="mm"); im.alpha_composite(o)
 def ring(im, gap_ang, gw):
+    if CFG.get("clock") and sys._getframe(1).f_code.co_name == "frame": t_ = sys._getframe(1).f_locals["t"]; (T_END is None or t_ < T_END + .5) and clock(im, t_)
     c = candy(gap_ang, gw); g = c.resize((c.width // 4, c.height // 4)).filter(ImageFilter.GaussianBlur(5)).resize(c.size); x, y = CX - c.width // 2, CY - c.height // 2
     dk = Image.new("RGBA", c.size, (0, 14, 20, 0)); dk.putalpha(g.getchannel("A").point(lambda v: v * 170 // 255)); im.alpha_composite(dk, (x, y + 6)); im.alpha_composite(c, (x, y))
 def cover_ring(cx, cy, r, gc, gw):
@@ -63,18 +68,18 @@ def _badge(cid, box, kind="badge"):
 _badge0 = badge
 def badge(i, box):
     b = _badge0(i, box)
-    if i != WIN or box < 150: return b
+    if i != WIN or box < 150 or MODE == "win": return b
     m = int(box * .45); o = Image.new("RGBA", (b.width + 2 * m, b.height + 2 * m)); o.alpha_composite(b, (m, m)); h = hat(int(box * .72)); o.alpha_composite(h, (int(o.width / 2 - box * .40), int(o.height / 2 - box * .5 - h.height * .62))); return o
 def header(comment=True):
     im = Image.new("RGBA", (W, H)); t1, t2 = CFG["title"]; ctext(284, t1, fit(t1, PX, 60, TEXT_W), WHITE, im); f = fit(t2, PX, 60, TEXT_W)
     sh = Image.new("RGBA", (W, H)); ImageDraw.Draw(sh).text((W / 2, 347), t2, font=f, fill=DARK + (200,), anchor="mm", stroke_width=6, stroke_fill=DARK + (200,)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
-    ImageDraw.Draw(im).text((W / 2, 341), t2, font=f, fill=RED, anchor="mm", stroke_width=5, stroke_fill=WHITE); return im
+    ImageDraw.Draw(im).text((W / 2, 341), t2, font=f, fill=RED if MODE != "win" else (214, 140, 16), anchor="mm", stroke_width=5, stroke_fill=WHITE); return im
 _rs = np.random.default_rng(12); _FL = [(_rs.uniform(0, W), _rs.uniform(0, H), _rs.uniform(60, 170), _rs.uniform(0, 6.28), _rs.uniform(1.6, 5.2)) for _ in range(130)]
 _BC4 = [(255, 70, 70), (255, 206, 80), (90, 230, 130), (90, 190, 255)]
 _grade0 = grade
 def grade(im, T):
     cov = sys._getframe(1).f_code.co_name == "cover"
-    if cov: h = hat(165); im.alpha_composite(h.rotate(12, expand=True, resample=Image.BICUBIC), (436, 806))
+    if cov and MODE != "win": h = hat(165); im.alpha_composite(h.rotate(12, expand=True, resample=Image.BICUBIC), (436, 806))
     o = Image.new("RGBA", (W, 260)); d = ImageDraw.Draw(o); B = []                  # a string of lights along the top, twinkling
     for x0, x1, sag in ((-30, 380, 74), (380, 700, 58), (700, 1110, 74)):
         L = [(x0 + (x1 - x0) * q / 20, 128 + sag * 4 * (q / 20) * (1 - q / 20)) for q in range(21)]; d.line(L, fill=(10, 40, 34, 255), width=5); B += L[2:20:3]
@@ -113,12 +118,17 @@ def mix_sfx(events, order_t, total):
         if kind == "hoop": add(soft[(i * 5) % 8], t0, .04 + .10 * g)
     b = 0
     while b * .25 < T_END: add(SL[b % 6], b * .25, (.10, .045, .07, .045)[b % 4] * (1 + .9 * (b * .25 > order_t[-3]))); b += 1   # sleigh bells keep the beat, louder for the last three
-    TUNE = [76, 76, 76, 76, 76, 76, 76, 79, 72, 74, 76, 77, 77, 77, 77, 77, 76, 76, 76]; CH = [(60, 64, 67)] * 11 + [(60, 65, 69)] * 5 + [(60, 64, 67)] * 3
+    if MODE == "win":   # Deck the Halls (traditional): 17 notes, then the start of the next line; the winner gets its last line
+        TUNE = [79, 77, 76, 74, 72, 74, 76, 72, 74, 76, 77, 74, 76, 74, 72, 71, 72, 79, 77]; CH = [(60, 64, 67)] * 8 + [(59, 62, 67)] * 4 + [(60, 64, 67)] * 7
+    else: TUNE = [76, 76, 76, 76, 76, 76, 76, 79, 72, 74, 76, 77, 77, 77, 77, 77, 76, 76, 76]; CH = [(60, 64, 67)] * 11 + [(60, 65, 69)] * 5 + [(60, 64, 67)] * 3
     for k, t0 in enumerate(order_t):
         m = TUNE[k * len(TUNE) // len(order_t)]; add(box(m), t0 + .05, .46); add(box(m + 12, 1.), t0 + .05, .12); [add(SL[(k + q) % 6], t0 + q * .06, .30) for q in range(3)]
         if k >= len(order_t) - 5: add(thump(), t0 + .05, .5 + .1 * (k - len(order_t) + 5)); [add(box(n, 2.2), t0 + .05, .13) for n in CH[k]]
-    for j, m in enumerate((74, 74, 72, 74, 67)): add(box(m - 12, 2.4), T_END + .55 + .2 * j + (.12 if j == 4 else 0), .5)      # the next bars, an octave down: he's staying behind
-    add(thump(1.2), T_END + 1.47, .9); [add(box(n, 2.6), T_END + 1.47, .2) for n in (43, 50, 58)]
+    if MODE == "win":
+        for j, (m, q) in enumerate(((81, 0), (81, .18), (81, .30), (81, .42), (79, .6), (77, .84), (76, 1.02), (74, 1.26), (72, 1.56))): add(box(m, 2.2), T_END + .40 + q, .42); add(box(m - 12, 2.), T_END + .40 + q, .20); add(SL[j % 6], T_END + .40 + q, .4)
+        add(thump(1.2), T_END + .40, .8); add(thump(1.2), T_END + 1.96, 1.); [add(box(n, 2.6), T_END + 1.96, .22) for n in (48, 60, 64, 67)]
+    for j, m in enumerate((74, 74, 72, 74, 67) if MODE != "win" else ()): add(box(m - 12, 2.4), T_END + .55 + .2 * j + (.12 if j == 4 else 0), .5)      # the next bars, an octave down: he's staying behind
+    if MODE != "win": add(thump(1.2), T_END + 1.47, .9); [add(box(n, 2.6), T_END + 1.47, .2) for n in (43, 50, 58)]
     irt = tt(.9); ir = rng.normal(0, 1, len(irt)) * np.exp(-irt * 5.5); ir /= np.abs(ir).sum() / 6
     from scipy.signal import fftconvolve
     out = out + fftconvolve(out, ir.astype(np.float32))[: len(out)] * .22; tv = np.arange(len(out)) / sr; e = tv > total - .6; out[e] *= np.clip((total - tv[e]) / .6, 0, 1)

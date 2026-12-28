@@ -286,8 +286,10 @@ const PASS_FLOW = {
   openW: 0.4,
   /** Score taken off a back pass when nobody is on the man on the ball. */
   backCost: 5,
-  /** …and when an opponent is tight on him: a back pass is the safe ball then, but still not the first look. */
-  backCostPressed: 3.5,
+  /** …and when an opponent is tight on him: a back pass is the safe ball then, but still not the first look.
+   *  Was 3.5: against a deep, crowded side (Arsenal v Burnley) nearly half the pressed balls went back, and one
+   *  whole match had only 49% of its passes going forward (M63, 28 Dec 2026). */
+  backCostPressed: 4.25,
   /** …and once the play is well past the minute's area: it may come back, patiently. */
   backCostPast: 1.5,
   /** Score taken off a switch while there is an open forward pass on the ball's side. */

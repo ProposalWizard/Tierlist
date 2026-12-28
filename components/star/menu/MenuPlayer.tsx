@@ -11,7 +11,9 @@
  *   2. kept picture on the phone (IndexedDB)      faded in a moment later (tens of ms)
  *   3. none matches his look: once the menu is up and idle, the 3D code downloads and makes it once
  *      (lib/star/menu/menuPlayerRender.ts, the cut-scene director cut out), then it fades in and is kept.
- *   4. Low 3D quality, or the 3D failed: the drawn player (PlayerAvatar, the old title figure). Never a gap.
+ *   4. every quality makes it, Low too (card E1, 28 Dec 2026). A slow phone sees the drawn player until it is ready
+ *      (menuPlayerTry.ts STAND_IN_MS). No 3D at all, or the 3D failed: the drawn player (PlayerAvatar, your skin,
+ *      hair and drawn face). Never a gap.
  *
  * Nothing here is in the menu's first download: the drawn player and the 3D maker load on demand.
  */
@@ -22,6 +24,7 @@ import { MENU_LIGHT, footSpan, lowestOpaqueRow } from "@/lib/star/menu/menuPlaye
 import { menuPlayerLook } from "@/lib/star/menu/menuPlayerLook";
 import { getMenuPlayer, menuPlayerFromMemory, type MenuPlayerPic } from "@/lib/star/menu/menuPlayerStore";
 import { lazyScreen } from "@/lib/star/lazyScreen";
+import { STAND_IN_MS, endMenuPlayerTry, mayMakeMenuPlayer, startMenuPlayerTry } from "@/lib/star/menu/menuPlayerTry";
 
 const PlayerAvatar = lazyScreen(() => import("@/components/star/PlayerAvatar"));
 
@@ -50,11 +53,12 @@ export default function MenuPlayer({ career, tier, shown, kit }: { career: Caree
       const kept = await getMenuPlayer(look.key);
       if (dead) return;
       if (kept) { setState({ kind: "pic", pic: kept, from: "device" }); return; }
-      // no 3D at the lowest quality (or forced off on a test page): the drawn player at once
-      const { quality3dTier } = await import("@/lib/star/three3d/quality");
-      const no3d = /[?&]menu3d=0/.test(window.location.search);
+      // no 3D in this browser (or forced off on a test page, or it died here twice): the drawn player at once
+      const { webglAvailable, softwareDrawing } = await import("@/lib/star/three3d/webglProbe");
       if (dead) return;
-      if (no3d || quality3dTier() === "low") { setState({ kind: "drawn" }); return; }
+      // or it draws 3D without the graphics chip: making it froze the menu for many seconds there (as Home, the garden: softwareDrawing)
+      const no3d = /[?&]menu3d=0/.test(window.location.search) || !webglAvailable() || softwareDrawing() || !mayMakeMenuPlayer(look.key);
+      if (no3d) { setState({ kind: "drawn" }); return; }
       setNeed(look.key);
     })();
     return () => { dead = true; };
@@ -63,17 +67,19 @@ export default function MenuPlayer({ career, tier, shown, kit }: { career: Caree
   useEffect(() => {
     if (!need || need !== look.key || !shown) return;
     let dead = false;
+    const standIn = window.setTimeout(() => { if (!dead) setState((s) => s ?? { kind: "drawn" }); }, MAKE_AFTER_MS + STAND_IN_MS);
     const timer = window.setTimeout(async () => {
       const idle = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
       await new Promise<void>((r) => (idle ? idle(() => r(), { timeout: 1500 }) : r()));
       if (dead) return;
       try {
         const { makeMenuPlayer } = await import("@/lib/star/menu/menuPlayerRender");
-        const pic = await makeMenuPlayer(career, tier);
+        startMenuPlayerTry(look.key);
+        const pic = await makeMenuPlayer(career, tier).finally(endMenuPlayerTry);
         if (!dead) setState(pic ? { kind: "pic", pic, from: "made" } : { kind: "drawn" });
       } catch { if (!dead) setState({ kind: "drawn" }); }
     }, MAKE_AFTER_MS);
-    return () => { dead = true; clearTimeout(timer); };
+    return () => { dead = true; clearTimeout(timer); clearTimeout(standIn); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [need, shown, look.key]);
 
@@ -106,7 +112,7 @@ function footVars(foot: number, fx = 0.5, fw = 0.3): CSSProperties {
 }
 
 /**
- * The drawn player (lowest 3D quality, or the 3D failed): the old title figure, stood on the same ground line by
+ * The drawn player (no 3D here, the 3D failed, or a slow phone still making the picture): the old title figure, stood on the same ground line by
  * the same measure (his lowest solid pixel, read off its canvas once it has drawn; its own soft floor shadow is
  * fainter than the cut-off, so it never counts as a boot).
  */

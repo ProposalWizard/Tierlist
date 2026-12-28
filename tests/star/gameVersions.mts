@@ -51,10 +51,11 @@ for (const gone of ["cutscenePeople", "cutsceneCamera", "chances", "animations",
 check(!/cutscenePeople|cutsceneCamera/.test(settings), "Settings still has a cut-scene row");
 
 // 3.
-const expected = ["keeperPro", "shotsPro", "ballPhysics", "matchFlow", "shotPower", "contactField", "keeperFeel", "mateShots", "hitboxes", "matchRadar", "matchFeel", "fhr", "ui", "skin"]; // + UI look Glass | Pitch (Harry, 1 Nov 2026, RUL-UI-007); // + the Oct 13 gameplay update (Old by default); hitboxes (Leo, 14 Oct, New)
-// Match feel (Leo, 13 Oct 2026): a testing row, Old by default.
-check(LOOK_ROWS.fhr.standard === "on", "Full highlights rebuild must default to On (Harry, 22 Oct 2026)");
-check(LOOK_ROWS.matchFeel.standard === "new", "Match feel must default to New (Harry, 22 Oct 2026)");
+const expected = ["keeperPro", "shotsPro", "ballPhysics", "shotPower", "contactField", "keeperFeel", "mateShots", "hitboxes", "matchRadar", "ui", "skin"]; // + UI look Glass | Pitch (Harry, 1 Nov 2026, RUL-UI-007); // + the Oct 13 gameplay update (Old by default); hitboxes (Leo, 14 Oct, New)
+// The Full highlights rebuild: simply the match, no switch (Harry, card M67, Dec 2026).
+check(!("fhr" in LOOK_ROWS), "the Full highlights rebuild must not be a row");
+// Match feel: simply the match, no switch (Harry, card M66, Dec 2026).
+check(!("matchFeel" in LOOK_ROWS), "Match feel must not be a New | Old row");
 // Mikey's pop-ups: the only pop-ups since 27 Oct 2026, no setting (Brain FACT-UI-017).
 check(!existsSync(new URL("lib/star/popupPack.ts", root)) && !existsSync(new URL("components/star/PopupPackRow.tsx", root)), "the Pop-up pack setting still exists");
 check(!/PopupPackRow|Pop-up pack/.test(settings), "Settings still has a Pop-up pack row");
@@ -73,6 +74,10 @@ check(!/"keepers"|"keeperFinish"/.test(src("components/star/UpdatesPanel.tsx")),
 // A phone that had picked Old gets the new keeper too.
 store.set("star-gameplay-keepers", "old"); store.set("star-gameplay-keeperFinish", "old");
 check(!oldKeeperFinish(), "an old phone's Old keeper choice must not be read");
+
+// Harry, card M4 (Dec 2026): the livelier match is the match, whatever an old phone picked.
+store.set("star-gameplay-matchFlow", "old");
+{ const { matchFlowOn } = await import("../../lib/star/matchInputs"); check(matchFlowOn() && !("matchFlow" in LOOK_ROWS), "Match flow must be on for everyone, with no row"); }
 
 // 4.
 const fresh = readLook();

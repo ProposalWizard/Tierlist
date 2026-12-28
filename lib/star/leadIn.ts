@@ -15,6 +15,7 @@
  */
 import type { Scenario, Vec2, Viewport } from "./canvasEngine";
 import type { Lane, ChancePattern, ScenarioRequest } from "./hiddenMatch";
+import { aimAtThePass, type PassMen } from "./passCamera";
 import { SIX_DEPTH, SIX_L, SIX_R, BOX_DEPTH, BOX_L, BOX_R, CX } from "./pitch";
 
 export interface LeadIn {
@@ -51,6 +52,9 @@ export interface LeadIn {
    */
   passStart?: number[];
   passEnd?: number[];
+  /** Who hits each of those passes and who it is for (posAt keys; null: a carry).
+   *  The glide camera keeps both of them in the picture (passCamera.ts). */
+  passMen?: PassMen[];
   /** A line to show while it plays ("Kovačić → Brozović"). */
   captionAt?(t: number): string;
   /** Told every frame while it plays, and once with done = true. Read only. */
@@ -542,7 +546,10 @@ export function leadInCamera(lead: LeadIn, keys: readonly string[] = []) {
 //   4. ZOOM: only as far out as keeps the ball inside the frame (a long ball),
 //      eased in before and out after (held GLIDE_HOLD_S either side, then
 //      smoothed), never past GLIDE_WIDE_MAX x the chance's width.
-//  Measured: scripts/fhr/glide-measure.mts; pinned: tests/star/fhrGlideCamera.mts.
+//   5. THE TWO MEN: while a pass travels, bent to keep the passer and the
+//      receiver in the picture too (passCamera.ts, card M46).
+//  Measured: scripts/fhr/glide-measure.mts, pass-in-view.mts; pinned:
+//  tests/star/fhrGlideCamera.mts, passCamera.mts.
 // ─────────────────────────────────────────────────────────────────────────
 
 /** How far the glide leans from the straight start-to-end move toward the (smoothed) ball. */
@@ -662,6 +669,14 @@ function glideCamera(lead: LeadIn) {
     const nx = nudge(fxs.map((x, i) => past(bx[i], x, (zs[i] * cw) / 2)));
     const ny = nudge(fys.map((y, i) => past(by[i], y, (zs[i] * ch) / 2)));
     plan = { key, cx: fxs.map((x, i) => x + nx[i]), cy: fys.map((y, i) => y + ny[i]), w: zs.map((z) => z * cw) };
+    // 5. While a pass travels, aimed between the man who hit it and the man it is for.
+    if (lead.passMen?.some(Boolean)) {
+      plan = { key, ...aimAtThePass({
+        step: STEP, n, chance, land: lead.offside ? null : Math.floor(lt / STEP + 1e-6), cx: plan.cx, cy: plan.cy, w: plan.w,
+        ballAt: (t) => lead.ballAt(Math.min(lead.durS, t)), posAt: (k, t) => lead.posAt(k, Math.min(lead.durS, t)),
+        passStart: lead.passStart ?? [], passEnd: lead.passEnd ?? [], passMen: lead.passMen, smooth: gaussSmooth,
+      }) };
+    }
     return plan;
   };
   const sample = (a: number[], t: number) => {

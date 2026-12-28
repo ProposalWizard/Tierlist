@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { niceMoneyStep, formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
 import {
-  startNegotiation, makeOffer, moodToFace,
+  startNegotiation, openingRng, makeOffer, moodToFace,
   type NegotiationMode, type NegotiationState, type CounterpartMood,
 } from "@/lib/star/negotiation";
 import { Burst, Glow, Pop, Shine, clubTheme } from "./ui";
@@ -174,7 +174,7 @@ const MOOD_LABEL: Record<CounterpartMood, string> = {
 };
 
 export default function NegotiationScreen({
-  mode, playerName, marketValue, counterpartLabel, initialState, onStepAway, onDone, onSettings, kicker, valueLabel, note, valueIsTheirOffer,
+  mode, playerName, marketValue, counterpartLabel, initialState, openingKey, onStepAway, onDone, onSettings, kicker, valueLabel, note, valueIsTheirOffer, counterpartRole, wageNow, tip,
 }: {
   mode: NegotiationMode;
   playerName: string;
@@ -189,6 +189,8 @@ export default function NegotiationScreen({
    *  instead of opening a fresh one — the exact state as it was left,
    *  including the log and their current position. */
   initialState?: NegotiationState;
+  /** Which talks these are: opened twice, they open on the same offer. Without it the opening is a fresh roll. */
+  openingKey?: string;
   /** Requested directly, 14 Sep 2026: "you should be able to go back" to
    *  check other interested clubs mid-negotiation without losing this one —
    *  only offered while a real deal is still live (`state.status ===
@@ -217,11 +219,20 @@ export default function NegotiationScreen({
    *  "Their wage offer": showing the market value there put ★28 over a card
    *  that said ★21 (playtest 22 Oct 2026). */
   valueIsTheirOffer?: boolean;
+  /** Who sits opposite when nobody is buying a player ("The club", "The
+   *  sponsor"): in place of "Interested Buyer", and the button asks for a wage
+   *  instead of setting a price. */
+  counterpartRole?: string;
+  /** Your weekly wage now, said beside their offer in one line (wage talks).
+   *  Takes the place of the value line. */
+  wageNow?: number;
+  /** A short tip under the buttons, the first time you do this. */
+  tip?: { title: string; text: string };
   /** One more line under the value (the transfer window's talks say the
    *  numbers are a season's wages and what that is a week). */
   note?: string;
 }) {
-  const [state, setState] = useState<NegotiationState>(() => initialState ?? startNegotiation(marketValue, mode, Math.random));
+  const [state, setState] = useState<NegotiationState>(() => initialState ?? startNegotiation(marketValue, mode, openingKey ? openingRng(openingKey) : Math.random));
   // Your offer box starts at THEIR offer: you have not asked for anything
   // yet (Mikey, 19 Oct 2026: "it says I'm asking for 470, even though I
   // haven't offered anything yet").
@@ -271,7 +282,7 @@ export default function NegotiationScreen({
   const mood = moodToFace(state);
   const verb = mode === "buying" ? "You're offering" : "You're asking";
   const theirVerb = mode === "buying" ? "Their asking price" : "Their offer";
-  const counterpartName = counterpartLabel ?? (mode === "buying" ? "Their Agent" : "Interested Buyer");
+  const counterpartName = counterpartLabel ?? counterpartRole ?? (mode === "buying" ? "Their Agent" : "Interested Buyer");
 
   const finished = state.status !== "negotiating";
   const theme = clubTheme(counterpartLabel ?? "");
@@ -302,7 +313,9 @@ export default function NegotiationScreen({
             {kicker ?? (mode === "buying" ? "Negotiating a Signing" : "Negotiating a Sale")}
           </div>
           <div className="mt-1 font-black uppercase text-white text-2xl leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">{playerName}</div>
-          <div className="text-[11px] font-bold text-white/70">{valueLabel ?? "Estimated value"}: <span className="text-amber-300">{MONEY_SIGN}{money(valueIsTheirOffer ? state.theirPosition : marketValue)}</span></div>
+          {wageNow !== undefined
+            ? <div data-wage-now className="text-[13px] font-bold leading-snug text-white">You earn <span className="text-amber-300">{MONEY_SIGN}{money(wageNow)}</span> a week now. They offer <span className="text-amber-300">{MONEY_SIGN}{money(state.theirPosition)}</span>.</div>
+            : <div className="text-[11px] font-bold text-white/70">{valueLabel ?? "Estimated value"}: <span className="text-amber-300">{MONEY_SIGN}{money(valueIsTheirOffer ? state.theirPosition : marketValue)}</span></div>}
           {note && <div className="mt-0.5 text-[11px] font-bold text-white">{note}</div>}
         </div>
 
@@ -321,7 +334,7 @@ export default function NegotiationScreen({
             </div>
             <div className="min-w-0">
               <div className="text-[9px] font-black uppercase tracking-widest text-white/50">
-                {mode === "buying" ? "Their Agent" : "Interested Buyer"}
+                {counterpartRole ?? (mode === "buying" ? "Their Agent" : "Interested Buyer")}
               </div>
               <div className="truncate font-black text-white text-base">{counterpartName}</div>
               <div className={`text-[10px] font-bold ${mood === "happy" ? "text-emerald-300" : mood === "angry" ? "text-red-300" : "text-white/60"}`}>
@@ -390,7 +403,7 @@ export default function NegotiationScreen({
 
         {!finished && !state.finalOffer && (
           <>
-            <div className="mb-1.5 text-[9px] font-black uppercase tracking-widest text-white/50">Your Offer</div>
+            <div className="mb-1.5 text-[9px] font-black uppercase tracking-widest text-white/50">{counterpartRole ? "Ask for" : "Your Offer"}</div>
             <div className="flex items-center gap-1.5 mb-2">
               <div className="kit-input flex flex-1 min-w-0 items-center gap-1.5 rounded-xl px-2.5 py-2">
                 <span className="text-amber-300 font-black text-sm">{MONEY_SIGN}</span>
@@ -442,7 +455,7 @@ export default function NegotiationScreen({
                 onClick={() => propose(amount)}
                 className="kit-btn kit-btn-green flex items-center justify-center gap-1.5 py-3 rounded-xl text-sm"
               >
-                <span>🤝</span>{mode === "buying" ? "Make Offer" : "Set Asking Price"}
+                <span>🤝</span>{mode === "buying" ? "Make Offer" : counterpartRole ? "Ask for this" : "Set Asking Price"}
               </button>
               <button
                 onClick={() => propose(state.theirPosition)}
@@ -473,6 +486,12 @@ export default function NegotiationScreen({
             >
               <span>🚪</span>Walk Away
             </button>
+            {tip && (
+              <div data-negotiation-tip className="kit-rise mt-3 rounded-2xl bg-white px-4 py-3 text-gray-950 shadow-lg" style={{ textShadow: "none" }}>
+                <div className="text-[12px] font-black uppercase tracking-widest text-emerald-700">{tip.title}</div>
+                <div className="mt-0.5 text-[14px] font-bold leading-snug">{tip.text}</div>
+              </div>
+            )}
           </>
         )}
 
@@ -500,7 +519,7 @@ export default function NegotiationScreen({
               <span>
                 {state.status === "accepted" && `Deal. ${MONEY_SIGN}${money(state.finalPrice ?? 0)}`}
                 {state.status === "rejected" && "No deal. You couldn't agree"}
-                {state.status === "walked_away" && (mode === "buying" ? "No deal. They've walked out" : "No deal. The buyer's walked out")}
+                {state.status === "walked_away" && (mode === "buying" ? "No deal. They've walked out" : `No deal. ${counterpartRole ?? "The buyer"} walked out`)}
               </span>
             </div>
             <button

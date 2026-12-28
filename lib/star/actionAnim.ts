@@ -24,7 +24,7 @@
  * (edited on /star-animations-dev).
  */
 import type { BallAction, BallActionKind, BallActionMode, SaveResult } from "./canvasEngine";
-import type { BodyPose } from "./fiveASide/render";
+import type { BodyPose } from "./figureRender";
 import { DEFAULT_ANIM_DIALS, type AnimDials } from "./animDials";
 
 /** One man's current animation, as the match screen keeps it. */

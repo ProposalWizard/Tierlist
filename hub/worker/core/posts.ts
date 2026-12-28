@@ -9,6 +9,7 @@ import { alike, cantSet, fullOptions, TOO_LATE, usualOf } from "../../shared/pos
 import type * as T from "../../shared/types";
 import { clean, type Words } from "../../shared/words";
 import { midWhen, niceWhen } from "../../shared/time";
+import { onEdits, onShelf } from "../../shared/stand";
 import { idFromLink, siteOf } from "../../shared/link";
 import { approveVersion } from "./files";
 import { action, HUB, newId, oops, query, z, zClock, zDay, zId, zMaybe, zMoment, zText, zUrl, zWords, type Ctx } from "./kit";
@@ -152,10 +153,10 @@ function notSent(c: Ctx, p: T.Post) {
 /** Nothing of it went out after all: a video that was "Posted" goes back to where it stood before that. */
 function unpost(c: Ctx, videoId: string) {
   const v = c.t.videos.get(videoId); if (!v || v.stage !== "posted" || c.count("SELECT count(*) n FROM published WHERE videoId=?", v.id) || c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('sending','done','part')", v.id)) return;
-  const was = c.t.events.where("videoId=? AND +kind='stage' ORDER BY id DESC LIMIT 1", v.id)[0]?.data as { from?: Stage; to?: Stage } | null | undefined; setStage(c, v, was?.to === "posted" && was.from ? was.from : v.latestVersionId ? "review" : "making", true); unplan(c, v.id);
+  const was = c.t.events.where("videoId=? AND +kind='stage' ORDER BY id DESC LIMIT 1", v.id)[0]?.data as { from?: Stage; to?: Stage } | null | undefined; setStage(c, v, was?.to === "posted" && was.from ? was.from : v.latestVersionId ? "ready" : "making", true); unplan(c, v.id);
 }
-/** With no post left, a video that was "Scheduled" goes back to Review. */
-function unplan(c: Ctx, videoId: string) { const v = c.t.videos.get(videoId)!; if (v.stage === "scheduled" && !c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending','done','part')", v.id)) setStage(c, v, "review", true); }
+/** With no post left, a video that was "Scheduled" is ready to upload again. */
+function unplan(c: Ctx, videoId: string) { const v = c.t.videos.get(videoId)!; if (v.stage === "scheduled" && !c.count("SELECT count(*) n FROM posts WHERE videoId=? AND state IN ('approved','sending','done','part')", v.id)) setStage(c, v, "ready", true); }
 
 const optionsFor = (p: T.Post, a: T.Account, o: T.PostOptions | null | undefined) => fullOptions(a.platform, p.kind, a.how, o);
 function addTarget(c: Ctx, p: T.Post, v: T.Video, pick: { accountId: string; words?: Words; options?: T.PostOptions }) {
@@ -242,6 +243,8 @@ function prepare(c: Ctx, a: z.output<typeof zPrepare>): T.Post {
   const asked = notPast(c, whenOf(c, a)), plan = v.planDate && v.planTime ? c.moment(v.planDate, v.planTime) : null, at = asked !== undefined ? asked : plan != null && plan > c.now ? plan : null;
   const p = c.t.posts.insert({ id: newId("s"), videoId: v.id, versionId: ver.id, kind: v.kind, state: "draft", at, note: a.note ?? null, repeatOk: a.repeatOk ?? false, again: null, pinned: ver.id !== usual, approvedBy: null, approvedAt: null, approvedHow: null, approvedPrint: null, by: c.who.personId, via: c.who.via, label: c.who.label, madeAt: c.now, changedAt: c.now, doneAt: null });
   for (const x of a.accounts ?? usualAccounts(c, v).map((q) => ({ accountId: q.id }))) addTarget(c, p, v, x);
+  // The yes to a post covers the cut it sends, so nobody has to look at that one twice: it waits on Ready to upload from here. Not while it has notes to fix.
+  if (ver.id === v.latestVersionId && !c.count("SELECT count(*) n FROM notes WHERE versionId=? AND parentId IS NULL AND doneAt IS NULL", ver.id)) pushStage(c, v, "ready", true);
   if (at != null) c.job("post.missed", p.id, at + 60_000); c.touch("posts", "videos"); return p;
 }
 const freshStart = (c: Ctx, t: T.Target) => { c.t.targets.patch(t.id, { state: t.step ? "preparing" : "waiting", tries: 0, changedAt: c.now }); c.db.run("UPDATE targets SET error=NULL WHERE id=?", t.id); };
@@ -450,7 +453,8 @@ export const postRules = {
       /** Its time has come, and it isn't out everywhere: it is being sent, or the hub is trying again. */ sending: live.filter((p) => p.at != null && p.at <= c.now && p.targets.some((t) => !["done", "failed", "hand", "cancelled"].includes(t.state))),
       next: live.filter((p) => p.at != null && p.at > c.now).slice(0, 20),
       // Also one that is booked or out already and then got another version: nobody would look at that one otherwise, and the old one goes out.
-      toReview: pick((v) => !v.archivedAt && ["review", "scheduled", "posted"].includes(v.stage) && !!v.latest && v.approvedVersionId !== v.latestVersionId && (v.stage !== "posted" || v.latest.at > v.stageAt), 40).sort(dueFirst),
+      toReview: pick((v) => onEdits(v) === "look", 40).sort(dueFirst), /** Cuts with notes that ask for a change. */ toFix: pick.all.filter((v) => onEdits(v) === "fix").length,
+      /** Finished, with their film here, and nobody has made a post of them yet. */ ready: pick.all.filter(onShelf).length,
       outToday: out.filter((p) => !pract.has(p.accountId)).length, nothingToday, /** What was meant for today while nothing is booked: nobody would hear otherwise that it is not going out. */
       planned: nothingToday ? pick((v) => !v.archivedAt && v.planDate === c.today && v.stage !== "posted" && !timed.has(v.id)).sort(dueFirst).slice(0, 20) : [],
       /** 0.72 once 72% of the day's free allowance is gone. Null while there is plenty. */ allowance: spent(c),

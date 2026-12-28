@@ -136,7 +136,7 @@ if (await pg.locator("input").count()) {
   await click(/Next|Continue/i);
   await click(new RegExp(val("--club", "Arsenal"), "i"));
   await say("02 club choice");
-  await click(/Start Career/i);
+  await click(/Start Career|Start your trial/i);
   await pg.waitForTimeout(3000);
 }
 await say("03 trial");

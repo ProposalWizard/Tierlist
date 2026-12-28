@@ -86,6 +86,44 @@ check(`${own.player.firstName} ${own.player.lastName}` === "Test Career", "it is
 check(store.get(`star-career-v2::${S.ANON_SCOPE}`) === anonBefore, "Save 1 is untouched by opening it");
 S.saveCareer(real, S.slotScope(ACC, 1));
 
+// ── the door: only an admin ever lands in it (Harry, 28 Dec 2026: "test career shouldn't even show for others") ──
+{
+  const { openingSlot } = await import("../../lib/star/testCareerDoor");
+  const says = (admin: boolean, sure = true) => async () => ({ admin, sure });
+  S.saveActiveSlot("p-1", T.TEST_SLOT);
+  check((await openingSlot("p-1", says(true))) === T.TEST_SLOT, "an admin comes back into the test career");
+  check((await openingSlot("p-1", says(false, false))) === 1 && S.loadActiveSlot("p-1") === T.TEST_SLOT, "no signal to ask: Save 1, and it is still remembered");
+  check((await openingSlot("p-1", says(false))) === 1 && S.loadActiveSlot("p-1") === 1, "not an admin: Save 1, and the memory is put right");
+  S.saveActiveSlot("p-1", 2);
+  let asked = 0;
+  check((await openingSlot("p-1", async () => { asked++; return { admin: false, sure: true }; })) === 2 && asked === 0, "an ordinary save opens as before, nobody is asked");
+  const { readFileSync } = await import("node:fs");
+  const read = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8");
+  for (const f of ["app/star-dev/page.tsx", "components/star/legacy/LegacyStarDevPage.tsx"]) {
+    check(!/\bloadActiveSlot\(/.test(read(f)) && (read(f).match(/await openingSlot\(/g) ?? []).length === 2, `${f}: both starts ask the door`);
+    check(/showPlayArea=\{everyoneIsTeam\(\)\}/.test(read(f)), `${f}: the Play Area link is for the team's own copies`);
+  }
+  check(/const admin = useIsAdmin\(\);\s*if \(!admin\) return null;/.test(read("components/star/TestCareerCard.tsx")), "its card draws nothing for anyone but an admin");
+  check(/isTester\s*\?[\s\S]{0,140}🛠 Dev/.test(read("components/star/SettingsScreen.tsx")) && /const showDev = isTester && tab === "dev"/.test(read("components/star/SettingsScreen.tsx")), "Settings' Dev tab: testers and admins only");
+  // who counts as the team, in each kind of build (read at build time, so each is loaded fresh)
+  const kinds: [string, Record<string, string>, boolean][] = [
+    ["the live site", { NODE_ENV: "production" }, false],
+    ["the live site with the test flag left on by mistake", { NODE_ENV: "production", NEXT_PUBLIC_STAR_OFFLINE_DEV: "1", NEXT_PUBLIC_KIB_LIVE_SITE: "1" }, false],
+    ["the phone app", { NODE_ENV: "production", NEXT_PUBLIC_KIB_APP: "1" }, false],
+    ["the phone app's robot test build", { NODE_ENV: "production", NEXT_PUBLIC_KIB_APP: "1", NEXT_PUBLIC_STAR_OFFLINE_DEV: "1" }, false],
+    ["a developer's copy", { NODE_ENV: "development" }, true],
+  ];
+  const { execFileSync } = await import("node:child_process");
+  const root = new URL("../..", import.meta.url).pathname;
+  for (const [name, env, want] of kinds) {
+    const base = { ...process.env }; for (const k of ["NEXT_PUBLIC_STAR_OFFLINE_DEV", "NEXT_PUBLIC_KIB_LIVE_SITE", "NEXT_PUBLIC_KIB_APP"]) delete base[k];
+    const out = execFileSync("npx", ["tsx", "-e", 'import("./lib/star/devMode").then((m) => console.log((m.everyoneIsTeam ?? m.default.everyoneIsTeam)()))'], { cwd: root, env: { ...base, ...env } as NodeJS.ProcessEnv }).toString().trim();
+    check(out === String(want), `${name}: everyone is team = ${want} (said ${out})`);
+  }
+  check(/VERCEL_ENV === "production" \? "1" : ""/.test(read("next.config.mjs")), "the live site is marked by Vercel's own word");
+  check(/NEXT_PUBLIC_STAR_OFFLINE_DEV: TEST \? "1" : "0"/.test(read("mobile/scripts/build-www.mjs")), "an app for players is always built with the test helpers off");
+}
+
 // ── the switches: OFF for real players, ON only while the test career is on screen ──
 T.setTestCareerOn(false);
 check(!driveToTrainingOn() && !gardenLevelsOn() && !transitionsOn() && !lifeInCareer(), "real career: drive, garden levels, transitions, stories all OFF");

@@ -990,8 +990,8 @@ export default function HighlightsPage() {
 
           <div className="ih-side" data-side-column>
             {/* Full highlights rebuild (Harry, 20 Oct 2026): Play shows the build-up
-                first when it is On. Automatic; these dials are this page's only. */}
-            <Panel title="Build-ups" note="on Play, when Full highlights rebuild is On">
+                first. Automatic; these dials are this page's only. */}
+            <Panel title="Build-ups" note="on Play">
               <FhrAdjustBar adjust={fhrBuild.adjust} set={fhrBuild.set} />
             </Panel>
             <Panel title="Fix this chance" note="tap a player, drag to move">

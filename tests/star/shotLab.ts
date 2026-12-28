@@ -54,17 +54,13 @@ function gauss(r: () => number) {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-/** What a person does with this chance. `perfect` drops all the errors. */
-/** The strike screen's ball moves for some chances (CanvasMatch contactMotion):
- *  a thumb lands less precisely on a moving ball. */
-export function tapSdFor(kind: E.ScenarioKind, seed: number): number {
-  if (kind === "header" || kind === "volley") return 0.33;
-  if (kind === "one_on_one" || kind === "tight_angle" || kind === "long_range") {
-    return ((Math.imul(seed, 2654435761) >>> 0) % 100) < 35 ? 0.25 : TAP_SD;
-  }
-  return TAP_SD;
+/** The strike screen's ball moves for a header and a volley (airborneChance.ts strikeMotion):
+ *  a thumb lands less precisely on a moving ball. A ball at your feet sits still (M42). */
+export function tapSdFor(kind: E.ScenarioKind, _seed: number): number {
+  return kind === "header" || kind === "volley" ? 0.33 : TAP_SD;
 }
 
+/** What a person does with this chance. `perfect` drops all the errors. */
 export function humanThumb(sc: E.Scenario, r: () => number, perfect = false, tapSd = TAP_SD): Thumb {
   const k = sc.keeper;
   const farSide = k.x < CX ? 1 : -1;

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
+import { careerNameRefused } from "@/lib/star/nameRules";
 import { newLegendCode, LEGEND_CODE, LEGEND_MAX_SHARES, shareRequestHallId } from "@/lib/star/legendShare";
 
 /**
@@ -80,6 +81,10 @@ export async function POST(req: Request) {
   const entry = hallRow && !hallRow.removed ? hallRow.entry as { id?: unknown; card?: unknown; career?: unknown } | null : null;
   if (!entry || entry.id !== hallId || !entry.card || typeof entry.card !== "object" || !entry.career || typeof entry.career !== "object") {
     return NextResponse.json({ error: "That career isn't in your Hall of Fame online yet. Open the Hall of Fame while signed in, then try again." }, { status: 404 });
+  }
+  // The name is checked again here: a save edited on the phone never saw the set-up screen (card F1).
+  if (careerNameRefused(entry.career)) {
+    return NextResponse.json({ error: "That player's name can't go on a shared page." }, { status: 422 });
   }
   if (JSON.stringify(entry).length > MAX_ENTRY_CHARS) {
     return NextResponse.json({ error: "That career is too big to share." }, { status: 413 });

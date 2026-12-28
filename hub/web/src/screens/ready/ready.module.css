@@ -1,0 +1,48 @@
+.group + .group { margin-top: 40px; }
+.group h2, .going h2 { font: 700 19px/1.2 var(--head); }
+.group > h2 { margin-bottom: 14px; }
+.group h2 > span, .going h2 > span { font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; }
+.warn.warn { color: var(--warn); font-weight: 600; } .good { color: var(--good); } .bad { color: var(--bad); }
+
+/* ---- what goes out next: one row of pictures ---- */
+.going { margin-bottom: 28px; }
+.going h2 { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 8px; }
+.going h2 > i { flex: 1; }
+.going ul { display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; list-style: none; padding: 3px; margin: -3px; }
+.going li { flex: 0 0 116px; }
+.going li > :is(a, button) { display: grid; width: 100%; text-align: left; text-decoration: none; line-height: 1.3; }
+.going li b { font-weight: 650; font-size: 17px; font-variant-numeric: tabular-nums; }
+.going li b + span { font-size: 14px; color: var(--dim); }
+.pic { position: relative; display: block; height: 145px; margin-bottom: 7px; border-radius: 9px; overflow: hidden; background: #000; }
+.pic > span { width: 100%; height: 100%; border-radius: 0; }
+.pic img { object-position: 50% 22%; }
+.pic i { position: absolute; right: 5px; bottom: 5px; display: flex; gap: 4px; padding: 3px 5px; border-radius: 6px; background: #fff; }
+.said { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.said svg { width: 15px; height: 15px; flex: none; }
+.going .more a { height: 145px; place-content: center; justify-items: center; gap: 8px; border-radius: 9px; background: var(--soft); font-weight: 600; }
+.more svg { width: 24px; height: 24px; color: var(--dim); }
+@media (hover: hover) { .going li > :is(a, button):hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
+
+/* ---- a finished film ---- */
+.act { position: absolute; inset: auto 0 0; z-index: 2; display: flex; align-items: center; gap: 4px; }
+.act > button:first-child { flex: 1; min-height: 42px; }
+
+/* ---- finished, and the film is somewhere else ---- */
+.fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; border-top: 1px solid var(--line); text-align: left; }
+.fold svg { width: 20px; height: 20px; color: var(--dim); }
+.fold[aria-expanded="true"] svg { rotate: 180deg; }
+.away { list-style: none; margin: 0; padding: 0; }
+.away li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 56px; padding: 6px 0; border-top: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 57px; }
+.away a { text-decoration: none; line-height: 1.3; overflow-wrap: anywhere; }
+.away b { color: var(--dim); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .away a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* ---- making the post without leaving the page ---- */
+@media (max-width: 860px) { .compose > :last-child { padding-bottom: 96px; } }
+
+@media (max-width: 860px) {
+  .going { margin-bottom: 22px; }
+  .going ul { gap: 11px; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .going li { flex-basis: 103px; }
+  .pic, .going .more a { height: 126px; }
+}

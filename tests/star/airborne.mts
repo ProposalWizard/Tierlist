@@ -2,7 +2,7 @@
  * Airborne chances (lib/star/airborneChance.ts): how often a close chance
  * arrives in the air, and that the strike starts from that height.
  */
-import { airborneMotion, applyAirborne, HEADER_Z, VOLLEY_MAX_Z } from "../../lib/star/airborneChance";
+import { airborneMotion, setAirborneOverride, strikeMotion, applyAirborne, HEADER_Z, VOLLEY_MAX_Z } from "../../lib/star/airborneChance";
 import { buildScenario, launch, stepBall, type ScenarioKind } from "../../lib/star/canvasEngine";
 import { mulberry32 } from "../../lib/star/season";
 
@@ -24,6 +24,17 @@ check((head + vol) / n < 0.2, "rare: under 1 in 5 of all chances");
 for (const k of ["corner", "penalty", "free_kick"] as ScenarioKind[]) {
   let moved = 0; for (let s = 1; s <= 2000; s++) if (airborneMotion(k, s) !== "still") moved++;
   check(moved === 0, `${k}: dead ball never in the air`);
+}
+
+// 1b. The game itself (switch off): a ball at your feet never hops (M42).
+{
+  setAirborneOverride(false);
+  let hops = 0, seen = 0;
+  for (const k of kinds) for (let s = 1; s <= 2000; s++) { seen++; if (strikeMotion(k, s) !== "still") hops++; }
+  console.log(`  switch off: ${hops} moving balls in ${seen} chances at your feet`);
+  check(hops === 0, "a ball at your feet always sits still");
+  check(strikeMotion("header", 1) === "float" && strikeMotion("volley", 1) === "bounce", "a header still floats and a volley still bounces");
+  setAirborneOverride(null);
 }
 
 // 2. The strike starts at the right height, and still goes in sometimes.

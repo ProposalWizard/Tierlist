@@ -75,24 +75,29 @@ export const AIR_CLOSE_W = 18;
 /** Room outside the ball and the posts (m). */
 const SIDE_M = 2.6;
 
+/** Both frames start at least this far behind the goal line, so the whole goal and the keeper are always in the picture (m). */
+export const AIR_TOP_Y = -4.5;
+
 /** The goal, the ball and you, close. Never wider than the chance's own frame `base`. `hw` = the picture's height / width. */
 export function airCloseFrame(ball: Vec2, base: Viewport, hw: number): Viewport {
+  const y1 = Math.min(base.y1, AIR_TOP_Y);
   const x1 = Math.min(CX - GOAL_W / 2, ball.x) - SIDE_M, x2 = Math.max(CX + GOAL_W / 2, ball.x) + SIDE_M;
-  const deep = (ball.y + 8 - base.y1) / Math.max(0.5, hw);
+  const deep = (ball.y + 8 - y1) / Math.max(0.5, hw);
   const w = Math.min(base.x2 - base.x1, Math.max(AIR_CLOSE_W, x2 - x1, deep));
   const cx = (x1 + x2) / 2;
-  return { x1: cx - w / 2, x2: cx + w / 2, y1: base.y1, y2: base.y1 + w * hw };
+  return { x1: cx - w / 2, x2: cx + w / 2, y1, y2: y1 + w * hw };
 }
 
 /** The widest the first frame goes to have the crosser in it (m). */
 export const AIR_WIDE_MAX = 40;
 /** The frame as the cross is struck, when no build-up played: the crosser and the goal. */
 export function airWideFrame(from: Vec2, ball: Vec2, base: Viewport, hw: number): Viewport {
+  const y1 = Math.min(base.y1, AIR_TOP_Y);
   const x1 = Math.min(CX - GOAL_W / 2, ball.x, from.x) - SIDE_M, x2 = Math.max(CX + GOAL_W / 2, ball.x, from.x) + SIDE_M;
   const w = Math.min(AIR_WIDE_MAX, Math.max(base.x2 - base.x1, x2 - x1));
   // Too wide to fit: the crosser stays in, the far post may not.
   const cx = x2 - x1 <= w ? (x1 + x2) / 2 : from.x > CX ? x2 - w / 2 : x1 + w / 2;
-  return { x1: cx - w / 2, x2: cx + w / 2, y1: base.y1, y2: base.y1 + w * hw };
+  return { x1: cx - w / 2, x2: cx + w / 2, y1, y2: y1 + w * hw };
 }
 
 /** 0 = the wide frame, 1 = the close one: it starts in once the cross is up and is there before you hit it. */

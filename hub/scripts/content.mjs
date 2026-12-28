@@ -35,7 +35,7 @@ const tubeLink = (p) => (p.kind === "short" ? `https://www.youtube.com/shorts/${
 /** A video that is out: its stage, and the day it went out. Its old plan is history. */
 const gone = (v, p) => { if (!p) return v; const { planDate, planTime, ...rest } = v; return { ...rest, stage: "posted", at: Date.parse(p.at) }; };
 /** What every short's number is, by the name it had before the hub: short-codes.json holds the numbers the hub gave out too. */
-const LISTED = json(`${DOCS}/videos/short-codes.json`, {}).codes ?? {}, NUM = new Map(Object.entries(LISTED).map(([code, v]) => [v.key, Number(code)])), numbered = (v) => { const num = NUM.get(v.key); if (!num) return v; const { key, ...rest } = v; return { ...rest, num }; };
+const LISTED = json(`${DOCS}/videos/short-codes.json`, {}).codes ?? {}, NUM = new Map(Object.entries(LISTED).map(([code, v]) => [v.key, Number(code)])), numbered = (v) => { const num = NUM.get(v.key); if (!num) return v; const { key, ...rest } = v; return gone({ ...rest, num }, isOut(v.kind, String(num).padStart(3, "0"))); };
 /** The ones that went out without ever having a code. The hub gives them one, so the library holds every video of this way of working. */
 export const unnamed = () => OUT.posts.filter((p) => p.name).reverse().map((p) => gone({ kind: p.kind, ...(p.num ? { num: p.num } : { key: `yt:${p.id}` }), title: p.name, series: p.series ?? null }, p));
 export const published = () => OUT.posts.map((p) => ({ account: MAIN, link: tubeLink(p), title: p.title, kind: p.kind, at: Date.parse(p.at), views: p.views, ...(p.code ? { video: `${p.kind} ${p.code}` } : p.num ? { video: `${p.kind} ${p.num}` } : p.name ? { video: NUM.has(`yt:${p.id}`) ? `${p.kind} ${NUM.get(`yt:${p.id}`)}` : `key yt:${p.id}` } : {}) }));
@@ -44,8 +44,8 @@ export const published = () => OUT.posts.map((p) => ({ account: MAIN, link: tube
 const SERIES = [[/^ltw:|last-to-stay/, "Last To Win"], [/where-?now|^wn:/, "Where Are They Now"], [/^viral3d:/, "Viral 3D"], [/^every-(finish|season)/, "Every Finish"], [/^followers:/, "Followers"], [/^versus:/, "Ring Match"], [/keeper-town|match-never-ends/, "Roblox AI Animations"], [/secretly-best/, "Secretly The Best"], [/squad-value/, "Squad Value"], [/^maze/, "The Maze"], [/race|trophies/, "Races"], [/^3d:|shorts3d/, "3D Shorts"], [/^haaland-paradox/, "Explainer"]];
 export function shorts() {
   const board = new Map(json("marketing/board.json", []).map((c) => [c.id, c]));
-  return Object.entries(LISTED).map(([code, v]) => { const card = board.get(v.key), series = SERIES.find(([re]) => re.test(v.key))?.[1] ?? null; // Every one with a code is finished: it waits for somebody to look at it and say yes.
-    return gone({ kind: "short", num: Number(code), title: v.title, stage: "review", who: "Harry", series, note: "Made before the hub. The finished file is on Frame.io.", ...(card?.postOn ? { planDate: card.postOn } : {}), ...script(v.key) }, isOut("short", code)); });
+  return Object.entries(LISTED).map(([code, v]) => { const card = board.get(v.key), series = SERIES.find(([re]) => re.test(v.key))?.[1] ?? null; // Every one with a code is finished: it waits on Ready to upload.
+    return gone({ kind: "short", num: Number(code), title: v.title, stage: "ready", who: "Harry", series, note: "Made before the hub. The finished file is on Frame.io.", ...(card?.postOn ? { planDate: card.postOn } : {}), ...script(v.key) }, isOut("short", code)); });
 }
 /* ------------------------------------------------ "Where are they now": 48 made on 24 and 25 December, finished, with their caption. They have no code yet */
 export function whereNow() {
@@ -53,7 +53,7 @@ export function whereNow() {
   const caps = new Map([...said.matchAll(/^"(\w+)":\("((?:[^"\\]|\\.)*)",([ABC]|"[^"]*"),"([^"]*)"\)/gm)].map((m) => [m[1], { caption: `${text(m[2])}\n\n${asks[m[3]] ?? m[3].slice(1, -1)}`, hashtags: m[4].split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean) }]));
   // Spurs 2019 is short 076 already.
   return [...read(`${d}/choose.py`).matchAll(/"(\w+)":\((?:None|"[^"]*"),(?:None|\d+),"([^"]+)","(now|ended)"\)/g)].filter((m) => caps.has(m[1]) && m[1] !== "spurs19")
-    .map(([, slug, team, how]) => ({ kind: "short", key: `wn50:${slug}`, title: `${team} ${how === "now" ? "Where Are They Now" : "Where Did They End Up"}`, stage: "review", who: "Harry", series: "Where Are They Now", note: "The finished file and its cover are on Frame.io, in Short Form, Bank, Where Are They Now.", words: caps.get(slug) })).sort((a, b) => a.title.localeCompare(b.title, "en"));
+    .map(([, slug, team, how]) => ({ kind: "short", key: `wn50:${slug}`, title: `${team} ${how === "now" ? "Where Are They Now" : "Where Did They End Up"}`, stage: "ready", who: "Harry", series: "Where Are They Now", note: "The finished file and its cover are on Frame.io, in Short Form, Bank, Where Are They Now.", words: caps.get(slug) })).sort((a, b) => a.title.localeCompare(b.title, "en"));
 }
 /* ------------------------------------------------ long videos: the register, the board and the plan to 18 January */
 /** Its own script says: do not film or post from this. Then it waits, without a day, until it is written again. */
@@ -77,12 +77,12 @@ function script(dir) {
 
 /* ------------------------------------------------ the 3D shorts: one video for each script. They never had a code of their own, so the hub gives them one */
 export function threeD() {
-  const d = "tools/shorts3d/episodes"; if (!existsSync(join(REPO, d))) return []; const files = readdirSync(join(REPO, d)).sort(), made = new Set(files.filter((f) => f.endsWith(".py")).map((f) => f.slice(0, 4))), names = new Set();
+  const d = "tools/shorts3d/episodes"; if (!existsSync(join(REPO, d))) return []; const files = readdirSync(join(REPO, d)).sort(), made = new Set(files.filter((f) => f.endsWith(".py")).map((f) => f.slice(0, 4)));
+  // An episode can be a new version of a short that has its number already (219 was drawn four times): that short's own page names it, or it carries the same title. A version is never a video of its own.
+  const own = readdirSync(join(REPO, `${DOCS}/videos`)).filter((f) => /^\d{3}-.*\.md$/.test(f)).map((f) => read(`${DOCS}/videos/${f}`)).join("\n"), named = new Set(Object.values(LISTED).map((v) => v.title.toLowerCase())), version = (e, f) => !NUM.has(`shorts3d:${e.code}`) && (own.includes(f.replace(/\.json$/, "")) || named.has(e.title.toLowerCase()));
   return files.filter((f) => /^e\d{3}_.*\.json$/.test(f)).flatMap((f) => {
-    const e = json(`${d}/${f}`, null); if (!e?.title || !Array.isArray(e.lines)) return []; const said = e.lines.map((l) => l[1]).filter(Boolean), facts = (e.facts ?? []).filter((x) => typeof x === "string");
-    // Two episodes can carry one title (53 and 54 do): the later one says which it is.
-    const title = names.has(e.title) ? `${e.title} (episode ${Number(e.code)})` : e.title; names.add(e.title);
-    return [{ kind: "short", key: `shorts3d:${e.code}`, title, stage: made.has(f.slice(0, 4)) ? "making" : "script", who: "Harry", series: "3D Shorts", note: cut([`Episode ${Number(e.code)} of the 3D shorts.`, e.cover?.length && `Cover: ${e.cover.join(" ")}`, e.caption && `Caption: ${e.caption}`].filter(Boolean).join("\n\n"), 1900),
+    const e = json(`${d}/${f}`, null); if (!e?.title || !Array.isArray(e.lines) || version(e, f)) return []; const said = e.lines.map((l) => l[1]).filter(Boolean), facts = (e.facts ?? []).filter((x) => typeof x === "string");
+    return [{ kind: "short", key: `shorts3d:${e.code}`, title: e.title, stage: made.has(f.slice(0, 4)) ? "making" : "script", who: "Harry", series: "3D Shorts", note: cut([`Episode ${Number(e.code)} of the 3D shorts.`, e.cover?.length && `Cover: ${e.cover.join(" ")}`, e.caption && `Caption: ${e.caption}`].filter(Boolean).join("\n\n"), 1900),
       script: [said.join("\n\n"), ...(facts.length ? ["## Where the facts come from", facts.map((x) => `- ${x}`).join("\n")] : [])].join("\n\n") }];
   });
 }

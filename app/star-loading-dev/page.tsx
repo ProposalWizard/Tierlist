@@ -16,7 +16,6 @@ import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Btn } from "@/components/admin/broadcast/BroadcastPage";
 import LoadingCurtain, { WHERE } from "@/components/star/loading/LoadingCurtain";
 import { introStage, type IntroStage } from "@/lib/star/loading/intro";
-import { startIntroCheer } from "@/lib/star/loading/introCheer";
 import BootScreen from "@/components/star/loading/BootScreen";
 import { LOAD_VARIANTS, firstLoadPool, type LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
@@ -27,6 +26,14 @@ import { nextFixtureFor } from "@/lib/star/competitions";
 import { kitsOf } from "@/lib/star/kits";
 import type { StarPlayer } from "@/lib/star/types";
 import MainMenu from "@/components/star/menu/MainMenu";
+import SignInScreen from "@/components/star/menu/SignInScreen";
+import GuestPlayButton from "@/components/guest/GuestPlayButton";
+import CareerWait from "@/components/star/loading/CareerWait";
+import OpeningPicker from "@/components/star/OpeningPicker";
+import OpeningUnlocked from "@/components/star/OpeningUnlocked";
+import { setCareerWait } from "@/lib/star/loading/careerWait";
+import { noteOpenings, openingNews, openingTold, pickOpening, useOpenings } from "@/lib/star/loading/openings";
+import { openIntroGate } from "@/lib/star/loading/introGate";
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer, sampleMenuSaves, type SampleMenuCareer } from "@/lib/star/menu/sampleCareers";
 
 const SECTIONS = Object.keys(LOAD_VARIANTS) as LoadSection[];
@@ -71,8 +78,10 @@ function LoadingDev() {
   if (bare) {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
-    if (q.get("menu")) return <MenuOnly id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
-    if (section === "first-load") return <BootOnly id={v} film={q.get("film") === "1"} />;
+    if (q.get("signin")) return <SignInOnly place={q.get("place")} guest={q.get("guest") === "1"} apple={q.get("apple") === "1"} />;
+    if (q.get("openings")) return <OpeningsOnly />;
+    if (q.get("menu")) return <MenuOnly wait={Number(q.get("wait")) || 0} id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
+    if (section === "first-load") return <BootOnly id={v === "auto" ? undefined : v} film={q.get("film") === "1"} />;
     return <>
       <div style={{ position: "fixed", inset: 0, background: "#0b1220" }} />
       <LoadingCurtain section={section} variant={v} loading ctx={ctx[section]} />
@@ -96,6 +105,12 @@ function LoadingDev() {
             {SAMPLE_MENU_CAREERS.map((m) => (
               <Btn key={m.id} onClick={() => window.open(`/star-loading-dev?bare=1&menu=${m.id}`, "_self")} title="The main menu for this made-up career, full screen">{m.label}</Btn>
             ))}
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1", "_self")} title="What a signed-out player sees. The button really opens Google">Signed out</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1&guest=1", "_self")} title="The same screen with guest play switched on">Signed out, play first</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1&place=iphone-app&apple=1", "_self")} title="The iPhone app's first screen, once its sign-in is on. The buttons do nothing here">iPhone app</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1&place=android-app", "_self")} title="The Android app's first screen, once its sign-in is on. The buttons do nothing here">Android app</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&menu=premier&wait=3", "_self")} title="Load, then pick a save: it takes 3 seconds to come">Switching saves (3 s)</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&openings=1", "_self")} title="The picker in Settings, and the message when you unlock one">Openings to unlock</Btn>
           </div>
         </div>
         {SECTIONS.map((section) => (
@@ -120,7 +135,7 @@ function LoadingDev() {
 /**
  * The first load's opening, held on one look (?v). &film=1: THE MARKETING CUT (9:16, filmable): it plays through as
  * in the game with the game ready at once (the intro, its last beat at 2.2 s, the fade), then holds black; a tap
- * plays it again WITH the cheer (a tap is what lets a browser make a sound).
+ * plays it again WITH its sound (a tap is what lets a browser make one).
  */
 function BootOnly({ id, film }: { id?: string; film?: boolean }) {
   const [run, setRun] = useState(0);
@@ -128,19 +143,39 @@ function BootOnly({ id, film }: { id?: string; film?: boolean }) {
   useEffect(() => {
     if (!film) return;
     const t0 = performance.now();
-    const stop = run > 0 ? startIntroCheer(true) : () => {};
     const id2 = window.setInterval(() => {
       const s = introStage({ readyAt: 0, skippedAt: null }, performance.now() - t0);
       setStage(s);
-      if (s === "fading") stop();
     }, 30);
-    return () => { clearInterval(id2); stop(); };
+    return () => clearInterval(id2);
   }, [film, run]);
   if (!film) return <BootScreen show={id} />;
   return (
     <div style={{ position: "fixed", inset: 0, background: "#000" }} onClick={() => { setStage("intro"); setRun((n) => n + 1); }} data-intro-film={run}>
       {stage !== "gone" && <BootScreen key={run} show={id} stage={stage} />}
-      {stage === "gone" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.6)", font: "800 13px system-ui" }}>Tap to play it again, with the cheer</div>}
+      {stage === "gone" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.6)", font: "800 13px system-ui" }}>Tap to play it again, with its sound</div>}
+    </div>
+  );
+}
+
+/** The sign-in screen (card C1), in each place it can be shown: ?place=iphone-app or android-app, &guest=1, &apple=1. */
+function SignInOnly({ place, guest, apple }: { place: string | null; guest: boolean; apple: boolean }) {
+  useEffect(() => { openIntroGate(); }, []);
+  const at = place === "iphone-app" || place === "android-app" ? place : "web";
+  return <SignInScreen next="/star-dev" place={at} guest={guest ? <GuestPlayButton onStarted={() => {}} /> : undefined} preview={{ apple }} onPlay={() => {}} />;
+}
+
+/** Settings → Opening and its message (card B2), on this phone's real note: press a win to unlock one. */
+function OpeningsOnly() {
+  const news = openingNews(useOpenings());
+  return (
+    <div className="mx-auto min-h-screen max-w-[430px] bg-[#0b1220] p-4 text-white">
+      <OpeningPicker />
+      <div className="mt-3 flex gap-2">
+        <Btn onClick={() => noteOpenings({ trophies: 1, goldenBalls: 0 })}>Win a trophy</Btn>
+        <Btn onClick={() => noteOpenings({ trophies: 1, goldenBalls: 1 })}>Win the Golden Ball</Btn>
+      </div>
+      {news && <OpeningUnlocked key={news} id={news} onUse={() => { pickOpening(news); openingTold(news); }} onClose={() => openingTold(news)} />}
     </div>
   );
 }
@@ -151,7 +186,7 @@ function BootOnly({ id, film }: { id?: string; film?: boolean }) {
  * pretend online answer (a save on another device). &sheet=load opens Load at once (stills). Your player beside
  * the plinth (MenuPlayer.tsx): &menu3d=0 shows the drawn fallback; with no save, &nosave=silhouette the silhouette.
  */
-function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: string | null; silhouette?: boolean }) {
+function MenuOnly({ id, sheet, silhouette, wait }: { id: SampleMenuCareer; sheet: string | null; silhouette?: boolean; wait: number }) {
   const career = useMemo(() => sampleMenuCareer(id), [id]);
   const saves = useMemo(() => sampleMenuSaves(id), [id]);
   const [note, setNote] = useState<string | null>(null);
@@ -170,16 +205,23 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         forceIn
         onContinue={say("Continue: into Home")}
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
-        onLoadSlot={(s) => say(`Load save ${s}`)()}
+        onLoadSlot={(s) => {
+          say(`Load save ${s}`)();
+          if (!wait) return;
+          openIntroGate(); // &wait=N: the save takes N seconds (card B5)
+          setCareerWait({ loading: true, menu: true });
+          window.setTimeout(() => setCareerWait(null), wait * 1000);
+        }}
         onDeleteSlot={(s) => say(`Delete save ${s}`)()}
+        onReplaceSlot={async (s) => { say(`Replace save ${s}`)(); return true; }}
         onSettings={say("Settings")}
         onStory={say("Story mode")}
-        onTutorial={say("Tutorial")}
         onHallOfFame={say("Hall of Fame")}
         hallCount={id === "legend" ? 1 : 0}
         noSave={silhouette ? "silhouette" : undefined}
         fetchOnline={async () => ({ check: "ok", slots: [{ slot: 3, live: true, updatedAt: Date.now() - 3 * 3600_000, playerName: "Sam Okafor", club: "Wrexham", signed: true, season: 2, device: "phone" }] })}
       />
+      <CareerWait />
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
     </>
   );

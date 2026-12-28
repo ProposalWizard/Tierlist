@@ -1,0 +1,127 @@
+{
+ "id": "premier-league-winner-newyear",
+ "competition": "Premier League",
+ "bucket": "Win",
+ "theme": "ny-navy",
+ "mode": "win",
+ "title": [
+  "LAST TO STAY",
+  "WINS THE LEAGUE IN 2027"
+ ],
+ "end_pill": "90+4' · CHAMPIONS!",
+ "teams": [
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "COVENTRY",
+   "img": "badges/388.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "EVERTON",
+   "img": "badges/368.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "HULL",
+   "img": "badges/306.png"
+  },
+  {
+   "name": "IPSWICH",
+   "img": "badges/373.png"
+  },
+  {
+   "name": "LEEDS",
+   "img": "badges/357.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NEWCASTLE",
+   "img": "badges/361.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  }
+ ],
+ "last": [
+  "MAN UNITED",
+  "LIVERPOOL",
+  "ARSENAL"
+ ],
+ "late": [
+  "MAN CITY",
+  "CHELSEA",
+  "VILLA",
+  "NEWCASTLE"
+ ],
+ "cover_title": [
+  "LAST TO STAY",
+  "WINS THE PL"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 CHAMPION",
+ "cover_question": "WHO WINS IT IN 2027?",
+ "caption": "New Year, 20 Premier League clubs, one ring. Last one left wins the Premier League in 2027. Be honest, who's winning the title and who's your club finishing above? #PremierLeague #Arsenal #Liverpool",
+ "skin": "newyear",
+ "end_question": "BOTTOM TO CHAMPIONS?",
+ "short": "Premier League Winner 2027",
+ "clock": 94,
+ "trophy": "trophies/premier-league.png",
+ "cover_big": [
+  "ARSENAL",
+  "LIVERPOOL",
+  "MAN UNITED",
+  "MAN CITY",
+  "CHELSEA",
+  "VILLA"
+ ],
+ "seed": 4469,
+ "scene": "london"
+}

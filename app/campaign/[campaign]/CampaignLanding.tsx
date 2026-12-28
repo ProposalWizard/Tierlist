@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { pitchFont } from "@/components/star/ui/pitchFont";
+import { NAME_REFUSED, refusedName } from "@/lib/star/nameRules";
 import { utmFrom, cleanPlayerName, NAME_MAX, type Campaign } from "@/lib/campaigns";
 import { leagueNameFor } from "@/lib/star/calendar";
 import { startGuest, track } from "@/lib/guest/start";
@@ -30,12 +31,14 @@ export function CampaignLandingView({ campaign: c, busy, error, onPlay }: {
   const [first, setFirst] = useState(c.player.firstName);
   const [last, setLast] = useState(c.player.lastName);
   const [nameMissing, setNameMissing] = useState(false);
+  const refused = !c.lockName && refusedName({ first, last }) !== null;
   const clean = c.lockName ? null : cleanPlayerName(first, last);
   // The shirt follows the typing; a long name shrinks to fit (cut at 12 letters).
   const shirtName = ((c.lockName ? c.player.lastName : last.trim()) || " ").toUpperCase().slice(0, 12);
   const play = () => {
     if (!c.lockName && !clean) { setNameMissing(true); return; }
     setNameMissing(false);
+    if (refused) return;
     onPlay(clean);
   };
   return (
@@ -114,8 +117,8 @@ export function CampaignLandingView({ campaign: c, busy, error, onPlay }: {
         </div>
 
         <div className="mt-auto pt-6">
-          {(error || nameMissing) && (
-            <p className="mb-3 text-center text-sm font-bold text-amber-300">{nameMissing ? "Type your first and last name." : error}</p>
+          {(error || nameMissing || refused) && (
+            <p className="mb-3 text-center text-sm font-bold text-amber-300">{refused ? NAME_REFUSED : nameMissing ? "Type your first and last name." : error}</p>
           )}
           <button
             type="button"

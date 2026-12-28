@@ -32,7 +32,7 @@ import { matchStill } from "../../lib/star/fhr/stillCamera";
 import { fhrBuildUpOn } from "../../lib/star/fhr/builders";
 import { leadInCamera, leadInEntities, type LeadIn } from "../../lib/star/leadIn";
 import { figureShrinkFor, NEW_FIGURE_SCALE, NEW_OUTFIELD_SHRINK } from "../../lib/star/matchView";
-import { MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT } from "../../lib/star/fiveASide/render";
+import { MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT } from "../../lib/star/figureRender";
 import type { Scenario, ScenarioKind, Viewport } from "../../lib/star/canvasEngine";
 
 export const LANDING_KINDS: ScenarioKind[] = ["one_on_one", "tight_angle", "cutback", "long_range", "header", "volley", "through_ball", "byline_cross", "free_kick", "penalty"];

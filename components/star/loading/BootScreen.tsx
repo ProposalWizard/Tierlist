@@ -8,42 +8,35 @@
  * FIRST_LOAD_LOOK). Before that it was the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
  * app icon"): two ways in (lib/star/loading/pick.ts "first-load"). (The
  * floodlights, golden ball and sunset keepie-uppies openings it replaced keep
- * their styles in curtain.css.) A tiny script in the page picks one before it is drawn, never
- * the one shown last time.
+ * their styles in curtain.css.) A tiny script in the page shows the player's own choice before it
+ * is drawn: the icon, or a trophy lift he has unlocked (card B2, lib/star/loading/openings.ts).
  *
  * THE INTRO (Harry, 28 Nov 2026, 11:55: "the opening intro needs to be
  * better and have a set time past the loading time, I don't want a 0.3
  * second opening intro"): every opening plays a short intro over it (the
- * picture opens from black, the crest drops in and the ball rolls into it,
- * the title rises with a gold sweep), holds at least 2.8 s
+ * picture opens from black, the title lands on the peak), holds at least 2.8 s
  * (lib/star/loading/intro.ts), keeps moving while the game still loads,
  * then its last beat (a gold flash, the title steps up) and one clean fade.
  * A tap skips it after 1 s. app/star-dev/page.tsx's Boot runs the clock and
  * passes the stage.
+ *
+ * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (card B3): a five second
+ * track per opening, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
  */
-import type { CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
-import { LOAD_MEMORY_KEY, LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
+import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
+import { OPENINGS, currentOpening, openingKit, openingScript } from "@/lib/star/loading/openings";
+import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash } from "@/lib/star/loading/introSound";
+import { LiftMotion, RoarMotion, wake } from "./TrophyMotion";
 import "./curtain.css";
 
-/** The openings the game picks from (pick.ts FIRST_LOAD_LOOK: the trophy lift, or the app icon's motion graphic). */
+/** The opening everyone starts with (pick.ts FIRST_LOAD_LOOK); its pictures are the ones asked for first. */
 const POOL = firstLoadPool();
-const IDS = POOL.map((v) => v.id);
+/** Every opening a player can have (card B2, lib/star/loading/openings.ts): all are in the page, one is shown. */
+const IDS: string[] = OPENINGS.map((o) => o.id);
+const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// Runs as the page is read, before it is drawn: picks this visit's opening
-// (never last time's), remembers it, and shows it by a style rule.
-const PICK = `(function(){try{var k=${JSON.stringify(LOAD_MEMORY_KEY)},ids=${JSON.stringify(IDS)},m={};try{m=JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){}
-var last=m["first-load"],pool=ids.filter(function(i){return i!==last});var id=pool[Math.floor(Math.random()*pool.length)]||ids[0];
-m["first-load"]=id;try{localStorage.setItem(k,JSON.stringify(m))}catch(e){}
-var s=document.createElement("style");s.id="kib-boot-pick";s.textContent='.lc-boot-v{display:none!important}.lc-boot-v[data-v="'+id+'"]{display:block!important}';document.head.appendChild(s);}catch(e){}})();`;
-
-/** The two ways in: the cup going up then the roar, or the roar then the cup (public/star/loading/intro-trophy-*.webp). */
-const TROPHY = [
-  { id: "boot-trophy-lift", a: "/star/loading/intro-trophy-1.webp", b: "/star/loading/intro-trophy-2.webp" },
-  { id: "boot-trophy-roar", a: "/star/loading/intro-trophy-2.webp", b: "/star/loading/intro-trophy-1.webp" },
-];
-/** Camera flashes in the stands: [x %, y %, delay s]. */
-const FLASHES: [number, number, number][] = [[12, 47, 0.5], [83, 44, 0.9], [30, 50, 1.3], [66, 49, 1.7], [8, 52, 2.2], [90, 51, 2.6], [47, 46, 3.0], [22, 45, 3.5]];
 /** Confetti: [x %, delay s, fall s, colour, spin deg] (gold, white and a touch of red, as in the icon). */
 const CONFETTI: [number, number, number, string, number][] = Array.from({ length: 26 }, (_, i) => {
   const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
@@ -51,13 +44,10 @@ const CONFETTI: [number, number, number, string, number][] = Array.from({ length
   return [Math.round(r(1) * 100), +(r(2) * 2.2).toFixed(2), +(2.4 + r(3) * 1.8).toFixed(2), cols[i % cols.length], Math.round(r(4) * 720 - 360)];
 });
 
-function Word() {
-  return (
-    <div className="lc-bt-word">
-      <div className="lc-caps">Knowitball</div>
-      <h1 className="lc-display">Road to the<span>Golden Ball<i className="lc-intro-sweep" aria-hidden /></span></h1>
-    </div>
-  );
+/** "Tap to start" on a phone or a tablet, "Click to start" with a mouse (card B4). Both words are drawn and the
+ *  stylesheet shows one (curtain.css .lc-word-*), so it is right from the first frame, before any code has loaded. */
+function PressTo({ what }: { what: string }) {
+  return <><span className="lc-word-tap">Tap to {what}</span><span className="lc-word-click">Click to {what}</span></>;
 }
 
 /** The opening's pictures, asked for first (the stills are the first thing it draws): only the chosen look's. */
@@ -70,19 +60,23 @@ const ICON_FLASHES: [number, number, number][] = [[29, 53, 0.9], [71, 50, 1.4], 
 const ICON_SRC = "/star/loading/intro-icon.webp", ICON_CUP_SRC = "/star/loading/intro-icon-cup.webp";
 // Runs as the page is read: the moment both pictures are decoded, its lights come up (a dark frame until then,
 // never a pop; 2.5 s at most, then it plays with whatever has come).
-const ICON_READY = `(function(){try{var r=document.currentScript&&document.currentScript.parentNode;if(!r)return;var go=function(){r.setAttribute("data-ready","")};setTimeout(go,2500);var l=[].slice.call(r.querySelectorAll("img")).map(function(i){return i.decode?i.decode():0});Promise.all(l).then(go,go)}catch(e){}})();`;
+const ICON_READY = `(function(){try{var r=document.currentScript&&document.currentScript.parentNode;if(!r)return;var go=function(){if(r.hasAttribute("data-ready"))return;r.setAttribute("data-ready","");r.parentNode.getAttribute("data-opening")==="boot-icon-motion"&&window.__kibIntroUp&&window.__kibIntroUp()};setTimeout(go,2500);var l=[].slice.call(r.querySelectorAll("img")).map(function(i){return i.decode?i.decode():0});Promise.all(l).then(go,go)}catch(e){}})();`;
 /** The same, once React draws it (the test page, or a later draw): set straight on the element, never a re-render. */
 function iconReady(el: HTMLImageElement | null) {
   if (!el) return;
   const root = el.closest(".lc-im");
   if (!root || root.hasAttribute("data-ready")) return;
   const imgs = Array.from(root.querySelectorAll("img"));
-  const go = () => root.setAttribute("data-ready", "");
+  const go = () => {
+    if (root.hasAttribute("data-ready")) return;
+    root.setAttribute("data-ready", "");
+    if (root.parentElement?.getAttribute("data-opening") === "boot-icon-motion") introPictureUp();
+  };
   Promise.all(imgs.map((i) => (i.decode ? i.decode() : Promise.resolve()))).then(go, go);
   window.setTimeout(go, 2500);
 }
 
-function IconMotion({ style }: { style?: CSSProperties }) {
+export function IconMotion({ style }: { style?: CSSProperties }) {
   return (
     <div className="lc-boot-v lc-im" data-v="boot-icon-motion" data-default={IDS[0] === "boot-icon-motion" ? "" : undefined} style={style} suppressHydrationWarning>
       <div className="lc-im-cam">
@@ -133,39 +127,35 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
   const keep = (id: string) => (show ? show === id : IDS.includes(id));
   const images = show ? firstLoadImages(LOAD_VARIANTS["first-load"].find((v) => v.id === show) ?? POOL[0]) : BOOT_IMAGES;
   const on = (id: string): CSSProperties | undefined => (show === id ? { display: "block" } : undefined);
+  // drawn by the page itself (you came from another page, so no script ran): the same choice, before the first paint
+  const root = useRef<HTMLDivElement>(null);
+  useIso(() => {
+    const r = root.current;
+    if (!r) return;
+    const fresh = !r.hasAttribute("data-opening"), id = show ?? currentOpening(), kit = openingKit();
+    r.setAttribute("data-opening", id);
+    if (kit) r.style.setProperty("--kit", kit);
+    introSoundHere(fresh);
+    if (id !== "boot-icon-motion") wake(r.querySelector(`[data-v="${id}"]`));
+  }, [show]);
+  useEffect(() => { if (stage === "finale") playIntroFlash(); }, [stage]);
   return (
-    <div className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
-      {!show && <script dangerouslySetInnerHTML={{ __html: PICK }} />}
+    <div ref={root} className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
+      {!show && <script dangerouslySetInnerHTML={{ __html: openingScript + introSoundScript }} />}
       {images.map((src) => <link key={src} rel="preload" as="image" href={src} />)}
-      {/* THE TROPHY LIFT (Harry, 28 Nov 2026, 12:47: "match the vibe of the app icon … the lifting of the trophy,
-          celebrations and a cheer"): our own 3D lift (stills from lib/star/cutscene/testScenes.ts "intro-trophy",
-          scripts/loading-stills/intro-trophy.mjs), graded to golden hour, confetti, camera flashes in the crowd.
-          Two ways in (the cup going up, or the roar first), never the same twice running. CSS only. */}
-      {TROPHY.map((v) => keep(v.id) && (
-        <div key={v.id} className="lc-boot-v lc-tr" data-v={v.id} data-default={IDS[0] === v.id ? "" : undefined} style={on(v.id)}>
-          <div className="lc-tr-bg a" style={{ backgroundImage: `url(${v.a})` }} />
-          <div className="lc-tr-bg b" style={{ backgroundImage: `url(${v.b})` }} />
-          <div className="lc-tr-grade" />
-          <div className="lc-tr-sun" />
-          {FLASHES.map(([x, y, d], k) => <i key={`f${k}`} className="lc-tr-flash" style={{ left: `${x}%`, top: `${y}%`, "--d": `${d}s` } as CSSProperties} />)}
-          {CONFETTI.map(([x, d, dur, c, r], k) => <i key={`c${k}`} className="lc-tr-conf" style={{ left: `${x}%`, "--d": `${d}s`, "--dur": `${dur}s`, "--r": `${r}deg`, background: c } as CSSProperties} />)}
-          <div className="lc-tr-vig" />
-          <Word />
-        </div>
-      ))}
+      {/* The two you win (card B2): drawn, but their pictures are only fetched when one is picked (TrophyMotion.tsx) */}
+      {keep("boot-trophy-lift") && <LiftMotion style={on("boot-trophy-lift")} />}
+      {keep("boot-trophy-roar") && <RoarMotion style={on("boot-trophy-roar")} />}
       {/* THE APP ICON AS A MOTION GRAPHIC (Harry, 28 Nov 2026, 13:25): 2D only, CSS. From black the icon's stadium
           lights come up (blurred and dark to sharp), a slow push towards the cup with the cup nearer than the crowd,
           god rays and a glint across the cup, confetti and camera flashes, then the title punches in with a gold
           shine; the last beat is a gold flash from the cup. */}
       {keep("boot-icon-motion") && <IconMotion style={on("boot-icon-motion")} />}
-      {/* the intro over every opening: the crest and its ball, the last beat's flash, the skip hint, the open from black */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <div className="lc-intro-crest" aria-hidden><img src="/star/loading/ball.webp" alt="" /></div>
-      <div className="lc-intro-flash" aria-hidden />
-      <div className="lc-intro-skip" data-intro-skip>Tap to skip</div>
+      {/* the intro over every opening: the skip hint, the open from black */}
+      <div className="lc-intro-skip" data-intro-skip><PressTo what="skip" /></div>
       {/* TAP TO START (28 Nov 2026, 14:05): after the last beat the final frame holds, still moving, until a tap; then
           the fade, onto the main menu (components/star/menu/MainMenu.tsx). */}
-      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start>Tap to start</button>}
+      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start><PressTo what="start" /></button>}
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>

@@ -183,14 +183,14 @@ export function measure(strike: Strike, cond: Conditions | undefined, mode: "old
   return sum;
 }
 
-// ── The plan for the real game (NOT wired in: Leo and Harry decide) ─────────
+// ── The real game (matchWeather.ts reads this; on for everyone since card M1) ──
 
 /**
- * What a career fixture WOULD play in if this were switched on: the same
- * weather roll as today (`conditionsFor`, so the same days stay windy or wet),
+ * What a career fixture is played in: the same
+ * weather roll as before (`conditionsFor`, so the same days stay windy or wet),
  * the wind given a speed (7.6-13 m/s, from today's strength) and a fixed
  * direction for the match, the home club's own pitch, and a dry spell from
- * `groundFor`. Only the weather test page's measurements call this.
+ * `groundFor`.
  */
 export function plannedDials(season: number, week: number, homeClub: string, homeCity = ""): WeatherDials {
   const today = conditionsFor(season, week, homeCity);

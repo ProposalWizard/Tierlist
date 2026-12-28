@@ -10,20 +10,14 @@
  * quality is (Settings and the in-match ⚙). A dropdown with a picture of each
  * pack since 14 Oct 2026.
  *
- * Under that: a "Harry changes" dropdown, closed by default (Harry, 14 Oct
- * 2026: "put all my toggles in a Harry changes dropdown … Leave texture packs
- * out"). It holds "Chances: Old | New" (lib/star/newChances.ts) and "After you
- * pass: Auto run | Joystick" (lib/star/afterPass.ts). Each appears only here.
- * "Full highlights rebuild" left it on 20 Oct 2026 for a row of its own with a
- * "?" (FhrSwitchRow.tsx), in Settings, the match's ⚙ and before kick-off.
+ * (The "Harry changes" dropdown under it is gone: "After you pass" is in
+ * Settings → Match, and Chances: New and the highlights rebuild are simply the
+ * match since card M67, Dec 2026.)
  */
 import { useEffect, useState } from "react";
 import { useQuality3dSetting, setQuality3dSetting, autoQuality3d, type Quality3d } from "@/lib/star/three3d/quality";
 import { createPortal } from "react-dom";
 import { useTexturePack, setTexturePack, TEXTURE_PACKS, TEXTURE_PACK_NAMES, TEXTURE_PACK_LINES, TEXTURE_PACK_PREVIEW, type TexturePack } from "@/lib/star/style3d/texturePack";
-import { useChancesMode, setChancesMode } from "@/lib/star/newChances";
-import { useAfterPassMode, setAfterPassMode } from "@/lib/star/afterPass";
-import { useFhrMode } from "@/lib/star/fhr/toggle";
 import { SegTabs } from "./screenKit";
 import { SetNote } from "./settingsKit";
 
@@ -44,7 +38,6 @@ export default function Quality3dRow({ when = "Applies next time one opens." }: 
         Every 3D scene. Lower = smoother on older phones. Auto{auto ? ` picks ${NAME[auto]} here` : " picks for this phone"}. {when}
       </SetNote>
       <TexturePackRow />
-      <HarryChanges />
     </>
   );
 }
@@ -138,64 +131,6 @@ function TexturePackRow() {
         </div>,
         document.body,
       )}
-    </>
-  );
-}
-
-/** "Harry changes": Harry's own switches, folded away until opened. Texture packs stay outside it. */
-function HarryChanges() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="mt-3 rounded-xl border border-white/10 bg-white/5" data-harry-changes>
-      <button
-        type="button"
-        data-harry-changes-toggle
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="kib-press flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
-      >
-        <span className="text-[14px] font-bold text-white">Harry changes</span>
-        <span aria-hidden className={`text-[12px] text-white/80 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
-      </button>
-      {open && (
-        <div className="border-t border-white/10 px-3 pb-3 pt-0">
-          <ChancesRow />
-          <AfterPassRow />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** "Chances: Old | New" (Harry, 14 Oct 2026), in "Harry changes". */
-function ChancesRow() {
-  const m = useChancesMode();
-  const fhr = useFhrMode() === "on";
-  return (
-    <>
-      <div className="mt-3 flex items-center justify-between gap-2" data-chances-row>
-        <span className="text-[14px] font-bold text-white">Chances</span>
-        <SegTabs className="w-[140px] shrink-0" value={m} onChange={setChancesMode} tabs={[["old", "Old"], ["new", "New"]] as const} />
-      </div>
-      <SetNote dim className="mt-1 text-[10px]">
-        {fhr ? "New while Full highlights rebuild is On." : "New: chances follow the match (right wing, right kind, build-up on some)."}
-      </SetNote>
-    </>
-  );
-}
-
-/** "After you pass: Auto run | Joystick" (Harry, 14 Oct 2026), in "Harry changes" under Chances. */
-function AfterPassRow() {
-  const m = useAfterPassMode();
-  return (
-    <>
-      <div className="mt-3 flex items-center justify-between gap-2" data-after-pass-row>
-        <span className="text-[14px] font-bold text-white">After you pass</span>
-        <SegTabs className="w-[170px] shrink-0" value={m} onChange={setAfterPassMode} tabs={[["auto", "Auto run"], ["stick", "Joystick"]] as const} />
-      </div>
-      <SetNote dim className="mt-1 text-[10px]">
-        After any pass in open play you run on. Auto run: you find space on your own (W A S D + Shift on a computer). Joystick: a thumb stick steers you instead.
-      </SetNote>
     </>
   );
 }
