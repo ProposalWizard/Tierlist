@@ -1,0 +1,51 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mont;font-weight:900;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2)}
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-ext-800-normal.woff2);unicode-range:U+100-24F}
+body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
+<script>
+
+// The league table all season: 20 badges flow right, one matchweek a step, each leaving a line in club colour; then they fly back into the full table. (Mikey, 28 Dec 2026)
+// data (batch/pl_table.py): {title,big,big2,sub,brand,weeks,per,tail,teams in table order:[{name,color,badge,pos:[place each week],p,gd,pts}]}
+const X=document.getElementById('c').getContext('2d'),W=1080,H=1920,TOP=478,P=53,X0=176,X1=905,BS=46;let D,IM={},T1,FLY,ROW,END;const T0=.55,RS=.1;
+const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
+window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');for(const t of d.teams){const i=await load(t.badge),c=document.createElement('canvas'),q=300/Math.max(i.width,i.height);c.width=c.height=320;c.getContext('2d').drawImage(i,160-i.width*q/2,160-i.height*q/2,i.width*q,i.height*q);IM[t.name]=trim(c)}IM.brand=await load(d.brand);
+ T1=T0+(d.weeks-1)*d.per;FLY=T1+.75;ROW=FLY+.75;END=ROW+19*RS+.15+(d.tail||1.2)};
+function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,320,320).data;let x0=320,x1=0,y0=320,y1=0;for(let y=0;y<320;y++)for(let x=0;x<320;x++)if(a[(y*320+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o}
+window.DUR=()=>END;window.EVENTS=()=>({dur:END,weeks:[...Array(D.weeks).keys()].map(i=>T0+i*D.per),moves:[...Array(D.weeks).keys()].map(i=>i?D.teams.reduce((s,t)=>s+Math.abs(t.pos[i]-t.pos[i-1]),0):0),fly:FLY,rows:[...Array(20).keys()].map(i=>ROW+i*RS)});
+const cl=x=>Math.max(0,Math.min(1,x)),ss=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)};
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function txt(s,x,y,z,al,o={}){X.save();X.font=`${o.w||800} ${z}px Mont`;X.letterSpacing=(o.ls||0)+'px';if(o.maxW){const m=X.measureText(s).width;if(m>o.maxW)X.font=`${o.w||800} ${z*o.maxW/m}px Mont`}
+ X.textAlign=al;X.textBaseline='middle';X.fillStyle=o.col||'#fff';X.globalAlpha=o.al??1;if(o.sh){X.shadowColor='rgba(0,0,0,.75)';X.shadowBlur=o.sh;X.shadowOffsetY=3}X.fillText(s,x,y);X.restore()}
+function bg(t){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#251878');g.addColorStop(1,'#5c4ba8');X.fillStyle=g;X.fillRect(0,0,W,H);
+ X.save();const r=X.createRadialGradient(W/2,420,50,W/2,420,900);r.addColorStop(0,'rgba(120,100,255,'+(.30+.08*Math.sin(t*3))+')');r.addColorStop(1,'rgba(120,100,255,0)');X.fillStyle=r;X.fillRect(0,0,W,H);
+ X.rotate(-.35);for(let i=0;i<16;i++){const x=((hash(i*3.3)*2400+t*(260+160*hash(i)))%2800)-700,y=hash(i*7.1)*2600-700;X.fillStyle='rgba(255,255,255,'+(.035+.05*hash(i*9))+')';X.fillRect(x,y,300+500*hash(i*5.5),5+10*hash(i*2.2))}X.restore()}
+
+const wx=w=>X0+(X1-X0)*w/(D.weeks-1),py=p=>TOP+(p-1)*P;
+const at=(t,w)=>{const i=Math.min(D.weeks-2,Math.floor(w)),f=w-i;return t.pos[i]+(t.pos[i+1]-t.pos[i])*ss((f-.12)/.76)};
+function badge(t,x,y,z){const b=IM[t.name],q=z/Math.max(b.width,b.height);X.save();X.shadowColor='rgba(0,0,0,.55)';X.shadowBlur=9;X.shadowOffsetY=2;X.drawImage(b,x-b.width*q/2,y-b.height*q/2,b.width*q,b.height*q);X.restore()}
+window.draw=t=>{bg(t);const w=Math.max(0,Math.min(D.weeks-1,(t-T0)/D.per)),wk=Math.min(D.weeks,Math.floor(w+.5)+1),fl=ss((t-FLY)/.7),hx=wx(w);
+ txt(D.title,W/2,178,58,'center',{sh:22,maxW:880});
+ for(const[s,a]of[[D.big,1-cl((t-FLY)/.3)],[D.big2,cl((t-FLY-.3)/.3)]])if(a>0)txt(s,W/2,268,92,'center',{w:900,sh:26,maxW:880,al:a});
+ // panel, top four and bottom three tinted
+ X.save();rr(56,TOP-44,W-112,19*P+88,34);X.fillStyle='rgba(16,8,62,.60)';X.fill();X.clip();X.fillStyle='rgba(70,230,150,.13)';X.fillRect(56,TOP-44,W-112,44+3.5*P);X.fillStyle='rgba(255,70,90,.17)';X.fillRect(56,py(17.5),W-112,200);X.restore();
+ for(let i=1;i<=20;i++){txt(i,112,py(i)+2,29,'center',{w:900,col:i<5?'#7df0b4':i>17?'#ff9aa5':'#fff'})}
+ // lines
+ const la=1-cl((t-FLY)/.35);if(la>0){X.save();X.lineJoin=X.lineCap='round';X.globalAlpha=la;
+  for(const T of D.teams.slice().reverse()){X.strokeStyle=T.color;X.fillStyle=T.color;
+   for(const[a,b,al,lw]of[[0,Math.max(0,w-2.5),.55,3.5],[Math.max(0,w-2.5),w,1,5.5]]){if(b<=a)continue;X.globalAlpha=la*al;X.lineWidth=lw;X.beginPath();for(let q=a;q<b;q+=.04)X.lineTo(wx(q),py(at(T,q)));X.lineTo(wx(b),py(at(T,b)));X.stroke()}
+   for(let i=0;i<=w;i++){X.globalAlpha=la*(w-i>2.5?.6:1);X.beginPath();X.arc(wx(i),py(T.pos[i]),5,0,7);X.fill()}}
+  X.restore();
+  // the week line and its yellow tag
+  X.save();X.globalAlpha=la;X.shadowColor='#b9a8ff';X.shadowBlur=22;X.fillStyle='rgba(255,255,255,.55)';X.fillRect(hx-2,TOP-60,4,19*P+92);X.restore();
+  const s='MW'+wk;X.save();X.globalAlpha=la;X.font='900 46px Mont';const m=X.measureText(s).width+48,cx=Math.max(56+m/2,Math.min(W-130-m/2+20,hx));rr(cx-m/2,TOP-118,m,70,22);const g=X.createLinearGradient(0,TOP-118,0,TOP-48);g.addColorStop(0,'#fff0a8');g.addColorStop(1,'#f0b32a');X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=16;X.fillStyle=g;X.fill();X.restore();txt(s,cx,TOP-80,46,'center',{w:900,col:'#1d1259',al:la})}
+ // table
+ if(t>FLY+.4){const a=cl((t-FLY-.4)/.3);txt(D.sub,X0-24,TOP-72,32,'left',{w:900,col:'#ffd65a',al:a});for(const[s,x]of[['P',690],['GD',800],['PTS',912]])txt(s,x,TOP-72,30,'center',{w:900,al:a*.9,col:'#d9d0ff'})}
+ D.teams.forEach((T,i)=>{const k=cl((t-ROW-(19-i)*RS)/.18);if(k>0){const y=py(i+1)+2,o=(1-ss(k))*46;txt(T.name,X0+34-o,y,35,'left',{al:k,sh:8,maxW:400});txt(T.p,690,y,31,'center',{al:k*.85});txt((T.gd>0?'+':'')+T.gd,800,y,31,'center',{al:k*.85});txt(T.pts,912,y,37,'center',{w:900,al:k,col:'#ffe14d'})}});
+ // badges: the club climbing is on top
+ const dir=T=>w<D.weeks-1?T.pos[Math.floor(w)]-T.pos[Math.floor(w)+1]:0;
+ for(const T of D.teams.slice().sort((a,b)=>dir(a)-dir(b))){const k=Math.max(0,1-Math.abs(t-T0-Math.round((t-T0)/D.per)*D.per)/.12);badge(T,hx+(X0-hx-8)*fl,py(at(T,w)),BS+(t<T1+.2?3*k:0))}
+ const b=IM.brand,h=78,bw=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=14;X.drawImage(b,W/2-bw/2,1735-h/2,bw,h);X.restore()};
+</script>

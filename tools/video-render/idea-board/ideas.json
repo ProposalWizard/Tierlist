@@ -186,6 +186,14 @@
  ],
  "made": [
   {
+   "title": "Premier League table this season, week by week: every position (2026/27, up to 27 December)",
+   "len": "21 s",
+   "video": "clips/b-pltable2627.mp4",
+   "thumb": "img/b-pltable2627.jpg",
+   "poster": "img/b-pltable2627.jpg",
+   "tag": "League table, week by week"
+  },
+  {
    "title": "Where are they now? Dortmund 2013",
    "len": "14 s",
    "video": "clips/b-now-bvb13.mp4",
@@ -2823,6 +2831,33 @@
   }
  ],
  "types": [
+  {
+   "name": "League table, week by week",
+   "line": "20 badges flow across the season, one matchweek at a time, each leaving a line; then they fly back into the full table",
+   "subs": [
+    {
+     "name": "One season",
+     "built": [
+      "Premier League 2026/27 so far (17 games)"
+     ],
+     "todo": [
+      "Premier League past seasons",
+      "La Liga, Serie A, Bundesliga, Ligue 1"
+     ],
+     "videos": [
+      "clips/b-pltable2627.mp4"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: League table, week by week",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# League table, week by week\nEvery club's position after every matchweek, then the full table. About 21 s for 17 weeks (0.95 s a week).\nLook: house purple, yellow MW tag travelling with the badges, a line in each club's colour, top four tinted green, bottom three red. Titles: EVERY WEEK SO FAR, then THE TABLE TODAY. Ends 1.2 s after the top row lands.\nRules: results only from the official Premier League feed; the script stops if a week is part played or a game was moved out of its week. Check the final table against a second source. The thumbnail shows badges A to Z, never the order.\nFiles: tools/video-render/batch/pl_table.py (fetch, data, sound, thumb) and tools/video-render/tally/pltable.html.\nHow: pl_table.py fetch <work>, data <work>; HTML=pltable.html tally/season_ev.mjs; pl_table.py sound; HTML=pltable.html tally/render2.mjs; pl_table.py thumb."
+      }
+     ]
+    }
+   ]
+  },
   {
    "name": "Christmas specials",
    "line": "Festive versions of our usual look: snow, lights, Santa hats, no music",

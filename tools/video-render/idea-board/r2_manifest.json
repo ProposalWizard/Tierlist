@@ -5014,5 +5014,17 @@
   "bytes": 497723,
   "sha256": "12ed322b35c0571b",
   "ok": true
+ },
+ "board/b-pltable2627.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-pltable2627-ab4ab0.mp4",
+  "bytes": 9090296,
+  "sha256": "42cd0c657531ecd6",
+  "ok": true
+ },
+ "thumbnails/board/b-pltable2627.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-pltable2627-e30dfb.jpg",
+  "bytes": 407831,
+  "sha256": "6dafcaf0582b768e",
+  "ok": true
  }
 }
