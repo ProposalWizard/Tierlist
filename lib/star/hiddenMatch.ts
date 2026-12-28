@@ -1,4 +1,5 @@
 import { pickFresh, EXTRA_QUIET_USER, EXTRA_QUIET_OPP, EXTRA_MISS_USER, EXTRA_MISS_OPP } from "./commentaryExtra";
+import { book, cardThisMinute, menDown, tenMenLines, BAD_FOUL_CARD, type Booking, type CardEvent, type CardSide } from "./cards";
 import { scoreLines, SCORE_LINE_SHARE, SCORE_MISS_LINES } from "./commentaryScore";
 import { pickScenarioKindFrom, type ScenarioKind } from "@/lib/star/canvasEngine";
 import { getTuning } from "@/lib/star/tuningStore";
@@ -184,6 +185,8 @@ export interface HiddenMatchState {
    * the ball and 3.9 v 5.4 corners. Read and cleared by the next tick.
    */
   missedMove?: boolean;
+  /** Every card so far (cards.ts). Replaced, never changed in place. Match flow only. */
+  bookings?: Booking[];
 }
 
 /** One minute of the unseen match, as the live radar draws it. */
@@ -585,6 +588,8 @@ export interface HiddenMatchEvent {
   shot?: boolean;
   /** Match flow only: this line is a corner being won. */
   corner?: boolean;
+  /** Match flow only: this line is a yellow or a red card. */
+  card?: CardEvent;
 }
 
 export interface ScenarioRequest {
@@ -725,6 +730,10 @@ const ENTRY: Record<Zone, number> = {
   own_box: 0.35, defensive: 0.75, middle: 1, attacking: 0.75, box: 0.35,
 };
 /** Per-minute chance the team in possession works a real chance, by area. */
+/** A man sent off (card M10): what the extra man is worth on the ball, and how
+ *  much more often a side with him turns the final third into a chance. */
+export const TEN_MEN_EDGE = 0.2;
+export const TEN_MEN_AGAINST = 1.2;
 const CHANCE_DEEP = 0.26;   // in the final third
 const CHANCE_BOX = 0.55;    // in the penalty area
 /** Minutes ignored by the match before you go looking for the ball yourself. */
@@ -909,9 +918,11 @@ function freshLine(state: HiddenMatchState, bank: string[], rng: () => number, a
   const read = state.usedLines ?? [];
   const used = read.flatMap((l) => { const t = TWIN.get(l); return t ? [t, l] : [l]; });
   let u = rng(), pool = bank;
-  if (about && !state.plainLines) {
+  const down = menDown(state.bookings);
+  if (about && (!state.plainLines || down.user !== down.opponent)) {
     const mine = about.side === "user";
-    const known = scoreLines(about.what, mine ? state.userScore : state.oppScore, mine ? state.oppScore : state.userScore, state.minute);
+    const known = state.plainLines ? [] : scoreLines(about.what, mine ? state.userScore : state.oppScore, mine ? state.oppScore : state.userScore, state.minute);
+    if (about.what === "quiet") known.push(...tenMenLines(down[about.side], down[mine ? "opponent" : "user"]));
     const fresh = known.filter((l) => !used.includes(l));
     if (u < SCORE_LINE_SHARE) { u /= SCORE_LINE_SHARE; if (fresh.length) pool = fresh; }
     else u = (u - SCORE_LINE_SHARE) / (1 - SCORE_LINE_SHARE);
@@ -1235,8 +1246,26 @@ export function tick(
 ): { events: HiddenMatchEvent[]; request: ScenarioRequest | null } {
   const u0 = state.userScore, o0 = state.oppScore;
   const out = tickMinute(state, inputs, rng);
+  if (inputs.matchFlow && !inputs.farewell) {
+    // Cards (cards.ts). A foul that gives you a penalty or a free kick at goal
+    // is often one; the rest come from the ordinary run of play.
+    const bad = !!out.request && out.request.pattern === "set_piece" && (out.request.kinds[0] === "penalty" || out.request.kinds[0] === "free_kick");
+    const side = bad ? (rng() < BAD_FOUL_CARD ? "opponent" : null)
+      : cardThisMinute(state.minute, state.possession, clamp1((inputs.teamStrength - inputs.oppStrength) / 40), rng);
+    const e = side && showCard(state, side, rng);
+    if (e) out.events.push(e);
+  }
   if (state.radarTrace) state.radarTrace.set(state.minute, radarTickOf(state, out.events, !!out.request, u0, o0));
   return out;
+}
+
+/** A card for this side now: kept in the match, and its line. Also called by
+ *  the match screen when a man brings YOU down. Null: nothing came of it. */
+export function showCard(state: HiddenMatchState, side: CardSide, rng: () => number): HiddenMatchEvent | null {
+  const b = book(state.bookings, side, state.minute, rng);
+  if (!b) return null;
+  state.bookings = b.bookings;
+  return { minute: state.minute, text: b.text, isOpponent: side === "opponent", card: b.card };
 }
 
 /** What the radar needs from a minute. Reads the events; draws no random number. */
@@ -1307,7 +1336,11 @@ function tickMinute(
     && ((behindBy >= 1 && behindBy <= 2)
       || (behindBy === 0 && !!inputs.home && inputs.teamStrength > inputs.oppStrength));
 
-  const edge = clamp1(quality + home + chase + (lateCharge ? FERGIE_EDGE : 0));
+  // Ten men (cards.ts): less of the ball, fewer chances, more given away.
+  const down = menDown(state.bookings);
+  const extraMen = down.opponent - down.user;
+
+  const edge = clamp1(quality + home + chase + (lateCharge ? FERGIE_EDGE : 0) + extraMen * TEN_MEN_EDGE);
   // Match flow: how far that tilts who has the ball (M4: a big gap counts less).
   const ballEdge = flow ? flowBallEdge(edge) : edge;
   if (lateCharge && !state.chargeAnnounced) {
@@ -1360,6 +1393,7 @@ function tickMinute(
   const inBox = state.zone === "box" || state.zone === "own_box";
   const danger = attackerDanger.includes(state.zone);
   if (danger) {
+    const tenMen = Math.pow(TEN_MEN_AGAINST, userHasIt ? extraMen : -extraMen);
     const rate = (inBox ? CHANCE_BOX : CHANCE_DEEP)
       * (1 + (userHasIt ? edge : -edge) * (flow ? FLOW_CHANCE_EDGE : 0.1))
       * (1 + Math.max(0, userHasIt ? state.momentum : -state.momentum) * 0.2)
@@ -1368,7 +1402,8 @@ function tickMinute(
       // up, a little more (v0.26). Balanced or no context: × 1.
       * (!userHasIt && inputs.context ? PLAYSTYLE_CONCEDE[playstyleAt(inputs.context, state.minute)] : 1)
       // Match flow: more happens late, as legs go.
-      * (flow ? flowLate(state.minute) : 1);
+      * (flow ? flowLate(state.minute) : 1)
+      * tenMen;
 
     // One roll decides both, so Medium and Low use the random stream exactly
     // as before; only High has the extra slice above the normal rate.
@@ -1485,7 +1520,7 @@ function tickMinute(
     // No chance worked this minute, but a side camped in the final third gets
     // shots away anyway: from range, snatched, charged down. Low quality, so
     // they add shots and corners far more than goals. Only with matchFlow.
-    if (flow && rng() < (inBox ? FLOW_SPEC_BOX : FLOW_SPEC_DEEP) * flowLate(state.minute)) {
+    if (flow && rng() < (inBox ? FLOW_SPEC_BOX : FLOW_SPEC_DEEP) * flowLate(state.minute) * tenMen) {
       const attacker: Side = userHasIt ? "user" : "opponent";
       const opp = !userHasIt;
       // Playstyle (M64): men forward or men back shows in these too, both ways.

@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClientFor } from "@/lib/supabase/forRequest";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isGuestUser } from "@/lib/guest/config";
 import { readSaveBody } from "@/lib/star/saveBodyServer";
@@ -22,7 +22,7 @@ const NO_STORE = { headers: { "Cache-Control": "no-store" } };
 
 export async function GET(req: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFor(req);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || isGuestUser(user)) return NextResponse.json({ on: false, backups: [] }, NO_STORE);
     const db = supabase as unknown as HistoryDb;
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFor(req);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || isGuestUser(user)) return NextResponse.json({ ok: false });
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ ok: false });

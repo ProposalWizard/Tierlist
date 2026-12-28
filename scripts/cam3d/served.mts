@@ -26,14 +26,14 @@ export interface Served {
 }
 
 /** One served chance of `kind` (seeded), on a W × H pitch box (the 3D match's box on a 390×844 phone: 372×704). */
-/** `forceSideOn`: comparison stills only. Turn the chance side-on the way Wide chances "new" would, even where
- *  turnWideChance refuses (it only turns when side-on is the tighter picture). Never used by the game. */
+/** `forceSideOn`: comparison stills only. Turn the chance side-on even for a kind
+ *  turnWideChance keeps upright. Never used by the game. */
 export function servedChance(kind: string, seed: number, W = 372, H = 704, forceSideOn = false): Served {
   const rng = mulberry32(seed * 977 + kind.length * 13);
   const made = makeChance({ source: { from: "kind", kind: kind as Scenario["kind"] }, rng, strength: { keeper: 40 + (seed * 7) % 55, team: 60, vision: 55 } });
   const sc = made.sc;
   initDefenders(sc, rng);
-  if (forceSideOn) { sc.facing = sideOnFacing(sc); standOff(sc); } else turnWideChance(sc, !hasRunup(sc.kind), H / W);
+  if (forceSideOn) { sc.facing = sideOnFacing(sc); standOff(sc); } else turnWideChance(sc, !hasRunup(sc.kind));
   const facing = sc.facing ?? "up";
   const tiltDeg = sc.kind === "corner" || sc.kind === "byline_cross" || facing !== "up" ? 0 : 20;
   const vp = frameForNewView(sc, H / W, false, tiltDeg);

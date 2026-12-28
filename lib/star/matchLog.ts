@@ -66,6 +66,8 @@ export interface LogLine {
    * line the same shade regardless of who the sentence is actually about.
    */
   isOpponent?: boolean;
+  /** This line is a card (cards.ts): drawn as one, and a red puts "10 men" on the scoreboard. */
+  card?: "yellow" | "second" | "red";
 }
 
 /**
@@ -100,6 +102,7 @@ export function linesFrom(
     /** Overrides the isGoal/isOpponent-derived tone — the assist line that
      *  follows a goal is not itself a goal, and has no other way to say so. */
     tone?: LogTone;
+    card?: { kind: "yellow" | "second" | "red" };
   }[],
   startAfterMinute = -1,
 ): LogLine[] {
@@ -111,7 +114,7 @@ export function linesFrom(
     // already printed the number — repeating it would say the same minute
     // twice for what reads as one moment.
     const showMinute = e.minute !== last && e.tone !== "assist";
-    out.push(line(e.text, tone, showMinute ? e.minute : undefined, e.isOpponent));
+    out.push({ ...line(e.text, tone, showMinute ? e.minute : undefined, e.isOpponent), ...(e.card ? { card: e.card.kind } : {}) });
     last = e.minute;
   }
   return out;

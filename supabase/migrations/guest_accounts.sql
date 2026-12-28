@@ -10,6 +10,8 @@
 --       stops empty guest accounts piling up.
 --
 -- STATUS: PENDING — NOT RUN. Written 25 Oct 2026, not applied to any database.
+-- Brought up to date 28 Dec 2026 with every table made since (card C2);
+-- tests/star/guestReady.mts fails if a new table is missing from the list.
 -- Run it in the Supabase SQL Editor BEFORE switching NEXT_PUBLIC_GUEST_ACCOUNTS
 -- on (see docs/plans/2026-10-25/guest-accounts-plan.md). Safe to run twice.
 -- Safe to run while guests are still off: with no guests, (1) changes nothing
@@ -27,7 +29,8 @@
 -- Everything a signed-out visitor can do (read tierlists, vote anonymously,
 -- send feedback), plus their own Road to Ballon d'Or saves: star_careers,
 -- star_hall_of_fame and star_legend_shares are deliberately NOT in the list.
--- vote_tierlist_votes and feedback stay open too (one vote per account, the
+-- vote_tierlist_votes, feedback, beta_signups (the email list) and
+-- star_perf_samples (speed readings) stay open too (one vote per account, the
 -- same as one per browser for a signed-out visitor).
 -- XP, objectives and stats ARE in the list (Harry, 25 Oct 2026: a guest is
 -- signed out for those); they start counting once the guest saves with Google.
@@ -72,6 +75,9 @@ DECLARE
     -- The Team room
     'team_members', 'team_messages', 'team_ideas', 'team_idea_votes',
     'team_tasks', 'team_notes', 'team_acks', 'team_read_marks',
+    -- ... and what it has grown since (added 28 Dec 2026)
+    'team_channels', 'team_dms', 'team_reactions', 'team_status', 'team_welcome',
+    'team_welcome_reads', 'team_bug_marks', 'team_bot_posts',
     -- Admin-made content
     'card_library', 'objectives', 'custom_clubs', 'categories',
     'category_homepage_settings', 'dev_recordings', 'dev_status',
@@ -80,6 +86,13 @@ DECLARE
     -- Payments and the casino (already server-only; belt and braces)
     'star_paid_items', 'star_wallet', 'star_wallet_ledger',
     'star_entitlements', 'star_casino_plays',
+    -- Written by the server only, so shut anyway (belt and braces, added 28 Dec
+    -- 2026): the beta queue and codes, Discord links, the launch switch, the
+    -- leaderboard, account backups, Fans FC, marketing
+    'beta_queue', 'beta_codes', 'beta_waves', 'discord_links', 'site_settings',
+    'star_legend_board', 'star_career_history', 'star_save_flags', 'rate_hits',
+    'fans_fc_club', 'fans_fc_squad', 'fans_fc_matches', 'fans_fc_votes',
+    'marketing_lessons', 'marketing_videos', 'publish_accounts', 'publish_keys', 'publish_posts',
     -- XP, objectives, stats and season rewards (Harry, 25 Oct 2026: a guest
     -- is treated as signed out for these; the server routes match, see the
     -- route table in the plan, section 11)

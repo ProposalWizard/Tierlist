@@ -254,6 +254,9 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
     );
   };
 
+  // each screen starts at its top (Continue sits low, so the next one opened scrolled down)
+  useEffect(() => { window.scrollTo(0, 0); }, [pane, step]);
+
   const flag = getFlagUrl(nationality);
   const lastScreen = ASK_PHOTO ? step === 2 : pane === "style";
 
@@ -396,10 +399,10 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         )}
 
         {step === 1 && pane === "style" && (
-          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-4 shadow-xl">
+          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-3 shadow-xl">
             <div>
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Skin tone</div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-8 gap-1.5">
                 {SKIN_TONES.map((t) => (
                   <button
                     key={t.id}
@@ -416,7 +419,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Your head</div>
               <HeadPicker value={head} onPick={setHead} tone="setup" />
               {/beard/i.test(TOON_HEAD_LABEL[head]) && (
@@ -437,7 +440,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred foot</div>
               <div className="grid grid-cols-2 gap-2">
                 {(["left", "right"] as const).map((f) => (
@@ -452,11 +455,11 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 ))}
               </div>
               <div className="mt-1 text-center text-[10px] font-bold text-white/60">
-                Permanent — you can&apos;t change this later.
+                You can&apos;t change this later.
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred squad number</div>
               <div className="flex items-center gap-2">
                 <button
@@ -478,7 +481,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 </button>
               </div>
               <div className="mt-1 text-center text-[10px] font-bold text-white/60">
-                A preference, not a promise — you&apos;ll wear what the club gives you until you&apos;ve earned it.
+                The club gives you a number. You earn this one.
               </div>
             </div>
           </div>

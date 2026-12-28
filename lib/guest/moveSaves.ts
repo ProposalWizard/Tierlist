@@ -28,7 +28,9 @@ export function rememberGuestForMove(guestId: string): void {
 export function moveGuestSavesInto(realUserId: string): { moved: number[]; leftBehind: number } {
   let guestId: string | null = null;
   try { guestId = localStorage.getItem(MOVE_NOTE); } catch { return { moved: [], leftBehind: 0 }; }
-  if (!guestId || guestId === realUserId) return { moved: [], leftBehind: 0 };
+  if (!guestId) return { moved: [], leftBehind: 0 };
+  // The guest account itself became the real one: nothing to move, and the note must not wait for the next person.
+  if (guestId === realUserId) { try { localStorage.removeItem(MOVE_NOTE); } catch { /* ignore */ } return { moved: [], leftBehind: 0 }; }
   try { localStorage.removeItem(MOVE_NOTE); } catch { /* ignore */ }
 
   const free = listSaveSlots(realUserId).filter((s) => s.empty).map((s) => s.slot);

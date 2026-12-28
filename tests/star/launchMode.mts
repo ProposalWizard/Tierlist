@@ -32,6 +32,7 @@ check(!canPlayGame("closed_beta", { signedIn: false, role: "player", invited: tr
 check(modeLocksGame("coming_soon") && modeLocksGame("closed_beta") && !modeLocksGame("live") && !modeLocksGame("open_beta"), "which modes lock");
 check(heroButton("live", "/g").href === "/g" && heroButton("live", "/g").label === "Play now", "live hero");
 check(heroButton("open_beta", "/g").label === "Open beta: play now" && heroButton("open_beta", "/g").href === "/g" && heroButton("open_beta", "/g").kind === "play", "open beta hero plays");
+check(/Sign in/.test(heroButton("open_beta", "/g").line) && !/sign in/i.test(heroButton("open_beta", "/g", true).line), "open beta: with guest play on, nobody is told to sign in");
 check(heroButton("coming_soon", "/g").label.startsWith("Coming soon") && heroButton("coming_soon", "/g").href === "/beta", "coming soon hero");
 check(heroButton("closed_beta", "/g").label.startsWith("Closed beta") && heroButton("closed_beta", "/g").href === "/beta", "closed beta hero");
 for (const m of LAUNCH_MODES) check((m === "live" ? heroButton(m, "/g").tag === "" : !!heroButton(m, "/g").tag) && !!heroButton(m, "/g").line, `hero tag and line for ${m}`);

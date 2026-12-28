@@ -2,7 +2,7 @@
 // 25 Oct 2026: "we need to review the buildup/camera angles and make sure
 // they all land on the same size").
 //
-//   [FHR=on|off] [FRAMING=v2] [STILLS_N=3] node scripts/camera/landing-probe.mjs <baseUrl> <outJson> [kinds=one_on_one,header,...] [n=20] [stillsDir]
+//   [FHR=on|off] [STILLS_N=3] node scripts/camera/landing-probe.mjs <baseUrl> <outJson> [kinds=one_on_one,header,...] [n=20] [stillsDir]
 //
 // Infinite Highlights (/star-highlights-dev), a 390x844 phone, build-ups On
 // (FHR=off: Off — the same chances, none of them with a build-up). Needs a
@@ -22,8 +22,6 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 
 const FHR = process.env.FHR || "on";
-// FRAMING=v2: Settings → "New framing (test)" on (lib/star/matchView.ts framingV2On).
-const V2 = process.env.FRAMING === "v2";
 const [base = "http://localhost:3062", out = "/tmp/landing.json", kindsArg = "one_on_one,tight_angle,cutback,long_range,header,volley,through_ball,byline_cross,free_kick,penalty,corner", nArg = "20", stills = ""] = process.argv.slice(2);
 const KINDS = kindsArg.split(",");
 const N = Number(nArg);
@@ -36,12 +34,11 @@ const rows = [];
 
 for (const kind of KINDS) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: stills ? 2 : 1, hasTouch: true, isMobile: true });
-  await ctx.addInitScript(([k, fhr, v2]) => {
+  await ctx.addInitScript(([k, fhr]) => {
     try {
       if (!sessionStorage.getItem("lp-init")) {
         localStorage.setItem("star-highlights-kinds-v1", JSON.stringify([k]));
         localStorage.setItem("star-fhr", fhr);
-        localStorage.setItem("star-framing-v2", v2 ? "1" : "0");
         sessionStorage.setItem("lp-init", "1");
       }
     } catch { /* */ }
@@ -59,7 +56,7 @@ for (const kind of KINDS) {
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-  }, [kind, FHR, V2]);
+  }, [kind, FHR]);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   await page.goto(`${base}/star-highlights-dev?fhr=${FHR}`, { waitUntil: "domcontentloaded", timeout: 600000 });

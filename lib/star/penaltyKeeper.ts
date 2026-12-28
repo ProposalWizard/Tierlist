@@ -103,8 +103,8 @@ export interface PenaltyReadSettings {
    */
   middleRead?: number;
   /**
-   * SHOOTOUT HABITS (Leo, 22 Oct 2026 — test page only, /star-shootout-dev):
-   * what he has learnt from your earlier kicks in this shootout
+   * HABITS (Leo, 22 Oct 2026; in real matches since card M54, penaltyMemory.ts):
+   * what he has learnt from your earlier penalties
    * (`readKickHabits`). Absent, or strength 0 = the keeper exactly as before.
    * Passing ONLY this (no other field) keeps the real match's keeper; it is
    * not a trial override.
@@ -112,7 +112,7 @@ export interface PenaltyReadSettings {
   habit?: KeeperHabitRead;
 }
 
-// ── The keeper reads your habits (shootout test page) ──────────────────────
+// ── The keeper reads your habits ──────────────────────
 
 /** Where one of your kicks went, AS YOU — THE TAKER — SEE IT: "left" is your
  *  left as you face the goal, which is pitch x below the goal's middle (the
@@ -356,7 +356,7 @@ export function decidePenaltyRead(sc: Scenario, ball: Ball, s: PenaltyReadSettin
   const aimedSide = Math.abs(off) < 0.5 ? 0 : Math.sign(off);
   let side: number;
   let correct: boolean;
-  // Shootout habits (test page only): on `hs` of kicks he goes your habit's
+  // Habits: on `hs` of kicks he goes your habit's
   // way whatever he reads — a middle habit means he stays. The same second
   // draw, rescaled, is the old rule otherwise; absent, nothing changes.
   const h = s.habit;

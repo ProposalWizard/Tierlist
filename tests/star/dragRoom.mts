@@ -21,7 +21,7 @@ for (const zoom of ["z2", "off"] as const) {
   const byKind: Record<string, number> = {};
   for (const kind of SCENARIO_KINDS) for (let s = 1; s <= 80; s++) for (const tilt of [0, 20]) {
     const sc: Scenario = buildScenario(kind, rng32(s * 7919 + 11));
-    if (kind === "cutback") turnWideChance(sc, true, HW);
+    turnWideChance(sc); // cutbacks and tight angles, as the match does
     const before = framingFaults(sc, sc.viewport, HW, tilt).length;
     const cam = frameForNewView(sc, HW, false, tilt);
     if ((sc.facing ?? "up") !== "up") continue;
@@ -41,15 +41,15 @@ for (const zoom of ["z2", "off"] as const) {
 }
 setPlayZoomOverride(null);
 
-{
+for (const kind of ["cutback", "tight_angle"] as const) {
   let up = 0;
   for (let s = 1; s <= 80; s++) {
-    const sc: Scenario = buildScenario("cutback", rng32(s * 31 + 5));
-    turnWideChance(sc, true, HW);
+    const sc: Scenario = buildScenario(kind, rng32(s * 31 + 5));
+    turnWideChance(sc);
     if ((sc.facing ?? "up") === "up") up++;
   }
-  check(up === 0, `every cutback is side-on (${up} of 80 upright)`);
+  check(up === 0, `every ${kind} is side-on (${up} of 80 upright)`);
 }
 
 if (fails) { console.log(`FAIL (${fails})`); process.exit(1); }
-console.log("PASS — room to pull back on every chance; cutbacks side-on");
+console.log("PASS — room to pull back on every chance; cutbacks and tight angles side-on");

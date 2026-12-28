@@ -29,7 +29,7 @@ for (const kind of ["byline_cross", "cutback", "tight_angle", "through_ball", "l
   for (let i = 0; i < N; i++) {
     const rng = mulberry32(5300 + i * 61 + kind.length * 13);
     const sc: Scenario = makeChance({ source: { from: "kind", kind }, rng }).sc;
-    turnWideChance(sc, true, HW);
+    turnWideChance(sc);
     const turned = (sc.facing ?? "up") !== "up", tiltDeg = turned ? 0 : TILT;
     let cam: Viewport = { ...frameForNewView(sc, HW, false, tiltDeg) };
     initDefenders(sc, rng);
