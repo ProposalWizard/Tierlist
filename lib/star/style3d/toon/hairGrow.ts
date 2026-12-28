@@ -41,7 +41,7 @@ function move(out: number[], x: number, y: number, z: number, nx: number, ny: nu
   const long = smooth(0.014, 0.034, L), lock = Math.pow(Math.abs(Math.sin(a * 6.5 + 0.9 * Math.sin(a * 2.6 + 1) + y * 14)), 0.8), ear = Math.exp(-(((Math.abs(a) - 1.45) / 0.45) ** 2)) * side * long;
   // (coily hair grows in clumps, a rough outline all round)
   const clump = Math.sin(x * 210 + y * 95) * Math.sin(y * 230 - z * 120 + 1.3) * Math.sin(z * 205 + x * 90 + 0.7);
-  const push = L * (coily * (0.96 + 0.12 * k + 0.62 * clump * smooth(0.006, 0.02, L)) + (1 - coily) * (0.42 + 0.42 * k) * (1 - 0.25 * side + 0.35 * ear) * (1 - 0.34 * long));   // (long hair is heavy: it lies down, it does not stand off like a hat)
+  const push = L * (coily * (0.66 + 0.1 * k + 0.2 * clump * smooth(0.006, 0.02, L)) + (1 - coily) * (0.42 + 0.42 * k) * (1 - 0.25 * side + 0.35 * ear) * (1 - 0.34 * long));   // (long hair is heavy: it lies down, it does not stand off like a hat)
   const down = L * (1 - coily) * side * ((0.75 + 0.75 * k) * (1 - long) + long * (0.55 + 1.75 * lock));
   out[0] = x + nx * push * h; out[1] = y + (ny * push - down) * h; out[2] = z + nz * push * h;
   // (at the nape it lies on the neck: a little longer, never a flap standing off it)
@@ -64,6 +64,9 @@ function hang(out: number[], x: number, y: number, z: number, nx: number, ny: nu
   const d = L * 1.9 * t * uneven * (H.from > 0.08 ? 0.45 : behind), push = L * H.lift * (1 - 0.6 * t);
   out[0] = x + nx * push * w; out[1] = y + (ny * push - d) * w; out[2] = z + (nz * push - 0.35 * d * behind) * w;   // (off his back, not into it)
 }
+
+/** The last week a head's hair still looks good grown out (seen on the growth sheets, 28 Dec 2026): it stops there until the barber. */
+const LAST_WEEK: Partial<Record<string, number>> = { h1: 16, h10: 6, h11: 10 };
 
 const HAIR_AT = new Map<string, Float32Array>();
 /** How much hair each point of this head carries, read from the head's own picture. */
@@ -101,6 +104,7 @@ function hairAt(p: Person3D, lm: ToonFaceLandmarks, n: number): Float32Array | n
 
 /** His hair grown out by this many weeks since its cut (0: as cut). Again with another number: worked out again from the cut. */
 export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: number, coily: number): void {
+  weeks = Math.min(weeks, LAST_WEEK[p.toonHead ?? ""] ?? weeks);
   (p as Grown).hairOn = { weeks, coily };
   const L = hairLength(weeks), geo0 = p.body.geometry;
   const kept = (geo0.userData as { hairKept?: Kept }).hairKept;
@@ -150,6 +154,21 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
   for (let v = 0; v < m; v++) {
     const i = id[v] * 3, x = keep.pos[i], y = keep.pos[i + 1], z = keep.pos[i + 2], l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]) || 1;
     if (w2[v] > 0 && L > 0) { if (H) hang(out, x, y, z, N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l, L, w[v], H, eyeY, headZ); else move(out, x, y, z, N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l, L, coily, w2[v], headZ, floor); P.set(out, v * 3); } else P.set([x, y, z], v * 3);
+  }
+  // (coily hair grows as one round mass: each point takes some of its neighbours' growth, so no single point stands up as a spike,
+  // and at the hairline the growth fades to nothing instead of dragging the skin's own paint out with it)
+  if (coily >= 0.5 && !H && L > 0) {
+    let D = new Float32Array(m * 3);
+    for (let v = 0; v < m; v++) for (let q = 0; q < 3; q++) D[v * 3 + q] = P[v * 3 + q] - keep.pos[id[v] * 3 + q];
+    for (let pass = 0; pass < 3; pass++) {
+      const E = D.slice();
+      for (let v = 0; v < m; v++) {
+        if (!w2[v] || !near[v].size) continue;
+        for (let q = 0; q < 3; q++) { let s = 0; near[v].forEach((o) => { s += D[o * 3 + q]; }); E[v * 3 + q] = 0.4 * D[v * 3 + q] + 0.6 * (s / near[v].size); }
+      }
+      D = E;
+    }
+    for (let v = 0; v < m; v++) if (w2[v]) { const f = smooth(0.35, 0.8, w2[v]); for (let q = 0; q < 3; q++) P[v * 3 + q] = keep.pos[id[v] * 3 + q] + D[v * 3 + q] * f; }
   }
   const F = new Float64Array(m * 3);
   for (let t = 0; t < tris.length; t += 3) {

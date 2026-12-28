@@ -238,6 +238,7 @@ const PLAYER_VARIANTS: readonly [ToonHead, CutId, string][] = [
   ["h1", "as", "Curls"], ["h2", "as", "Quiff"], ["h4", "as", "Swept Back"], ["h5", "as", "Fringe"], ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"],
   ["h12", "as", "Short Locs"], ["h14", "as", "Curly Top"], ["h15", "as", "Long & Beard"], ["h15", "clean", "Long & Swept"],
   ["h11", "as", "Afro"], ["h13", "as", "Braids"], ["h16", "as", "High Top"], ["h17", "as", "Slick Back"], ["h18", "as", "Man Bun & Beard"], ["h18", "clean", "Man Bun"],
+  ["h22", "as", "Shaved & Beard"], ["h22", "clean", "Shaved"],
   ["h19", "as", "Tied Locs"], ["h23", "as", "Curls & Beard"], ["h23", "clean", "Tight Curls"],
 ];
 const BUILD_WORD: Record<ToonBody, string> = { c1: "Slim", c2: "Strong", c3: "Tall" };

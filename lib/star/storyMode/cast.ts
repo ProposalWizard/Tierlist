@@ -90,7 +90,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ ...suit("#b7a078", "#e4dcc8", "#6d4a3a", "#5a4c3c", "#3a2a1e"), on: [{ kind: "coat", color: "#b7a078", shirt: "#e4dcc8", belt: "#a68f66", long: 0.48 }, { kind: "flat-cap", color: "#7a6a52" }, { kind: "glasses" }] }),
   },
   vic: {
-    role: "manager", man: { heritage: "black", texture: "coily", head: "m2", build: "c2", skin: 6, hair: "black", grey: 0.1, cut: "as", age: 55 },
+    role: "manager", man: { heritage: "black", texture: "coily", head: "m3", build: "c2", skin: 6, hair: "black", grey: 0.1, cut: "as", age: 55 },
     face: { age: 0.7, iris: "#2a170c" },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#1c1e23", trim: CLUB.city.shirt, trousers: "#1c1e23", shoes: BLACK }, kit: { club: "city" }, on: [{ kind: "coat", color: "#1c1e23", zipped: true, trim: CLUB.city.shirt, long: 0.24 }] }),
   },
@@ -115,7 +115,7 @@ export const PEOPLE: Record<string, Who> = {
     wear: () => ({ ...suit("#b58a58", "#eef0f2", CLUB.city.shirt, "#2a2c33"), on: [{ kind: "coat", color: "#b58a58", shirt: "#eef0f2", tie: CLUB.city.shirt }] }),
   },
   tull: {
-    role: "manager", man: { heritage: "white", texture: "straight", head: "m2", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 57 },
+    role: "manager", man: { heritage: "white", texture: "straight", head: "m3", build: "c2", skin: 2, hair: "darkBrown", grey: 0.1, cut: "as", age: 57 },
     face: { beardStyle: "full", beardMous: 1, beardCheek: 1, beardChin: 1, beardDensity: 1, beardLen: 0.7, age: 0.7 },
     wear: () => ({ cloth: "tracksuit", colours: { top: "#131417", trim: "#131417", trousers: "#1b1c20", shoes: BLACK }, on: [{ kind: "coat", color: "#131417", zipped: true, padded: true, long: 0.5 }] }),
   },

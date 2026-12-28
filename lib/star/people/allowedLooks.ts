@@ -64,8 +64,8 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h17: { beard: ["none"], textures: S, from: 16, to: 70, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
   h18: { beard: ["none", "own"], textures: S, from: 20, to: 50, places: [...MED, "northEurope", "southAsia"] },
   h19: { beard: ["none"], textures: ["coily"], from: 16, to: 45, places: BLACK },
-  h21: { off: true, beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
-  h22: { off: true, beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
+  h21: { beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
+  h22: { beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
   h23: { beard: ["none", "own"], textures: C, from: 20, to: 50, places: [...BLACK, ...MED] },
   // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
   m2: { off: true, beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
