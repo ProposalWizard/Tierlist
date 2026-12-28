@@ -60,3 +60,5 @@ Harry has a MacBook with an M3 Pro. Epic's Mac page (read 28 Dec, not tried): M3
 the minimum, 32 GB recommended; Xcode 26.0 or 26.1.1, not 26.4. Nanite is beta on Mac and ray-traced Lumen experimental.
 MetaHuman Creator runs on Mac since 5.7 and MetaHuman Animator since 5.8. So test A needs no Windows PC.
 Still to learn: its memory and free space. A Mac also makes the iPhone build possible for test B.
+
+He already has Unreal and an Epic account (about 16 GB memory, a few hundred GB free). The message for a Claude chat on his Mac is `MAC_UNREAL_TEST.md` beside this file.
