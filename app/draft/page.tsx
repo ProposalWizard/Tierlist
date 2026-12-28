@@ -24,6 +24,7 @@ import { boardFor } from "@/lib/draft/ranked";
 import { ukToday } from "@/lib/tenable/daily";
 import { DailyDraftStart, DailyDraftDone } from "@/components/draft/DailyDraft";
 import BigGames from "@/components/draft/BigGames";
+import { surnameOf } from "@/lib/surname";
 
 export interface DraftSettings {
   formation: string;
@@ -302,7 +303,7 @@ function SellPhase({ players, onSell, onSkip, seasonNumber, formationName }: {
                 )}
               </div>
               <div className="flex flex-col items-center mt-0.5 max-w-[64px]">
-                <span className="text-[10px] font-bold text-white truncate w-full text-center leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{p.name.split(" ").pop()}</span>
+                <span className="text-[10px] font-bold text-white truncate w-full text-center leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.9)]">{surnameOf(p.name)}</span>
                 <div className="flex items-center gap-1">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {flag && <img src={flag} alt="" className="w-3 h-2 object-cover rounded-[1px]" />}
@@ -338,7 +339,7 @@ function SellPhase({ players, onSell, onSkip, seasonNumber, formationName }: {
                     )}
                   </div>
                   <span className={`mt-1 text-[8px] font-black text-white px-1.5 py-0.5 rounded ${posColor}`}>{posLabel}</span>
-                  <span className="mt-0.5 text-[10px] font-bold text-white truncate max-w-[72px] text-center">{p.name.split(" ").pop()}</span>
+                  <span className="mt-0.5 text-[10px] font-bold text-white truncate max-w-[72px] text-center">{surnameOf(p.name)}</span>
                   <div className="flex items-center gap-1">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {flag && <img src={flag} alt="" className="w-3 h-2 object-cover rounded-[1px]" />}

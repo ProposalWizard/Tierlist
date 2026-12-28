@@ -22,6 +22,7 @@ import { ballAlong } from "./leadIn";
 import type { RealGoalView, RealGoalGhost } from "./realGoalView";
 import { P, scenarioForShot, type RealShot, type RealLead, type RealPass, type XY } from "./realMoments";
 import { CX, POST_L, POST_R } from "./pitch";
+import { surnameOf } from "../surname";
 
 // ─────────────────────────────────────────────────────────────────────────
 //  THE DATA
@@ -83,8 +84,6 @@ export function joinGoals(shots: RealShot[], extras: RgExtra[]): RealGoal[] {
 //  NAMES
 // ─────────────────────────────────────────────────────────────────────────
 
-const PARTICLES = new Set(["di", "de", "van", "von", "da", "dos", "das", "mac", "el", "al", "ter", "le", "la", "del", "der"]);
-
 /** The name he is known by (the data already gives it: "Kylian Mbappé"). */
 export function knownAs(_g: RealGoal, full: string): string {
   return full.replace(/\s+/g, " ").trim();
@@ -92,11 +91,8 @@ export function knownAs(_g: RealGoal, full: string): string {
 
 /** The short name for a shirt ("Kylian Mbappé" → "Mbappé", "Ángel Di María" → "Di María", "Neymar" → "Neymar"). */
 export function shortNameOf(known: string): string {
-  const w = known.trim().split(/\s+/);
-  if (w.length <= 1) return w[0] ?? "";
-  const prev = w[w.length - 2];
-  if (PARTICLES.has(prev.toLowerCase())) return `${prev[0].toUpperCase()}${prev.slice(1)} ${w[w.length - 1]}`;
-  return w[w.length - 1];
+  const s = surnameOf(known);
+  return `${s.slice(0, 1).toUpperCase()}${s.slice(1)}`;
 }
 
 export const scorerShort = (g: RealGoal) => shortNameOf(knownAs(g, g.shot.player));

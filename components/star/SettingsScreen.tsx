@@ -33,7 +33,7 @@ import {
   type PenaltyRunupId, type FreeKickRunupId, type RunupId, type RunupStyle,
 } from "@/lib/star/runupStyles";
 import { PressButton, RiseIn, tint, useClubTheme } from "./ui";
-import { Screen, ScreenHeader } from "./ui/Screen";
+import { Screen, STUCK_BAR, ScreenHeader } from "./ui/Screen";
 import { SegTabs } from "./screenKit";
 import { SetCard, SetHead, SetNote, Switch } from "./settingsKit";
 
@@ -95,6 +95,8 @@ interface Props {
   onDeleteSave: (slot: number) => void;
   /** "Move my saves" (MoveSavesPanel): whose saves, and what to do once a
    *  pasted code has been written. Absent: the panel is not shown. */
+  /** My careers (card D1) in place of the Saves panel. */
+  onCareers?: () => void;
   moveSaves?: { scope: string; onImported: (openSlot: number) => void };
   /** Saves → Backups restored a backup (SaveSlotsPanel's onRestored). */
   onRestoredSave?: (slot: number, career: CareerState, closed: boolean) => void;
@@ -126,7 +128,7 @@ export default function SettingsScreen({
   career, onBack, onExitToTitle, onSkip, onAddMoney, onAddCoins,
   onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
   onSetPortrait, onOpenBarber, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
-  onRefreshPhotos, onOpenFaceEditor, onOpenFakeFaceEditor, saves, activeSlot, onSwitchSave, onStartNewInSlot, onDeleteSave, moveSaves, onRestoredSave, onSavesChanged,
+  onRefreshPhotos, onOpenFaceEditor, onOpenFakeFaceEditor, saves, activeSlot, onSwitchSave, onStartNewInSlot, onDeleteSave, onCareers, moveSaves, onRestoredSave, onSavesChanged,
   immersiveActive, onToggleImmersive, fullscreenSupport = "native", onSetPenaltyRunup, onSetFreeKickRunup, onExitCareer, hud,
 }: Props) {
   const { glow } = useClubTheme(career);
@@ -211,6 +213,11 @@ export default function SettingsScreen({
         </div>
       </SetCard>}
 
+      {onCareers ? (
+        <PressButton data-my-careers variant="secondary" size="none" onClick={onCareers} className="flex min-h-[54px] w-full items-center justify-between rounded-xl px-4 text-[17px] font-black text-white">
+          My careers <span aria-hidden>›</span>
+        </PressButton>
+      ) : (
       <SaveSlotsPanel
         saves={saves}
         activeSlot={activeSlot}
@@ -223,6 +230,7 @@ export default function SettingsScreen({
         onRestored={onRestoredSave}
         onSavesChanged={onSavesChanged}
       />
+      )}
       {moveSaves && moveSavesShown() && <MoveSavesPanel scope={moveSaves.scope} onImported={moveSaves.onImported} glow={glow} />}
 
       {onExitCareer && (
@@ -246,7 +254,7 @@ export default function SettingsScreen({
 
   return (
     <Screen glow={glow} stadium className="max-w-md px-3 pb-10 pt-3">
-      {hud && <div className="sticky top-0 z-30 -mx-3 -mt-3 mb-2">{hud}</div>}
+      {hud && <div data-stuck-bar className="sticky top-0 z-30 -mx-3 -mt-3 mb-2" style={{ background: STUCK_BAR }}>{hud}</div>}
       <ScreenHeader
         title="Settings"
         kicker={career.player.club || undefined}

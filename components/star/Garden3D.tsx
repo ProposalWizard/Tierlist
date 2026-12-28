@@ -45,6 +45,7 @@ import type { GardenLevelsOpt, RideReport } from "@/lib/star/garden3d/levelZones
 import { gardenLevelsOn } from "@/lib/star/garden3d/levelsFlag";
 import { gardenChip, gardenLevelOf, gardenLevelsOptFor } from "@/lib/star/gardenLevels";
 import FacePic from "./FacePic";
+import { surnameOf } from "@/lib/surname";
 
 const INK = "#f7f1e8";
 /** A query parameter, on the client only. */
@@ -449,7 +450,7 @@ function SpotCard({ spot, career, info, visitors, onClose, onShop, onCasino, cas
         {visitors.map((p) => (
           <div key={p.id} style={{ display: "grid", justifyItems: "center", gap: 4, width: 64 }}>
             <FacePic id={p.id} src={p.imageUrl} club={career.player.club} style={{ width: 48, height: 48, borderRadius: 999, background: "#2a2622", border: "2px solid rgba(255,255,255,0.25)" }} />
-            <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name.split(" ").slice(-1)[0]}</div>
+            <div style={{ fontSize: 11, fontWeight: 900, textAlign: "center", lineHeight: 1.1, maxWidth: 64, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{surnameOf(p.name)}</div>
           </div>
         ))}
       </div>
