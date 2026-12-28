@@ -127,7 +127,7 @@ import { earnedBetween, addSeasonRecords, type EarnPop } from "@/lib/star/earnPo
 // The unlock chain a new career walks (Harry, 1 Oct 2026, P13-P40).
 import { nextPop, earlyDays, newThingDue, markNewThing, addAchCards, type Turn as PopTurn } from "@/lib/star/homeQueue";
 import { needsYou, barBadges, needsInput, homeWindowLine, type NeedId } from "@/lib/star/needsYou";
-import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, settingsSpotOk, shopPhaseFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
+import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, settingsSpotOk, underSettings, shopPhaseFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
 import { storyPersonLook } from "@/lib/star/storyPeople";
@@ -1144,11 +1144,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       // the career retires).
       // Talks in the SUMMER window go back to the window's list: the season
       // is over, so the dashboard would have no way on.
-      const summerDeal = phase === "transfer-request-talk";
-      const resumable = phase.startsWith("farewell-") ? "retirement" : summerDeal ? "season-transfer" : phase;
+      // Settings remembers the screen under it (K20, K21): a refresh in there
+      // must not lose the talks, the awards or a renewal.
+      const at = underSettings(navStack.current, phase, settingsFromTitle);
+      const summerDeal = at === "transfer-request-talk";
+      const resumable = at.startsWith("farewell-") ? "retirement" : summerDeal ? "season-transfer" : at;
       saveStarPhase(resumable, slotScope(scopeRef.current, activeSlotRef.current), contractOfferReason ?? undefined, wonBallonDor);
     }
-  }, [hydrated, phase, contractOfferReason, wonBallonDor]);
+  }, [hydrated, phase, contractOfferReason, wonBallonDor, settingsFromTitle]);
 
   // The fixture the post-match screen is reporting on. Held in state because
   // crediting the result marks it played, so re-deriving "first unplayed" would
@@ -3254,12 +3257,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       setSettingsFromTitle(null);
     } else if (career && !hasClub(career)) {
       setPhase(clublessPhaseFor(career));
+    } else if (underSettings(navStack.current, phaseNow.current) === "transfer-request-talk" && goBackRemembered()) {
+      // Main menu from Settings in the summer talks: Continue is the talks again, not Home (K20).
     } else {
       setActiveNav("home");
       setPhase("dashboard");
     }
     setTitleOpen(true);
-  }, [settingsFromTitle, career]);
+  }, [settingsFromTitle, career, goBackRemembered]);
 
   const handleFullReset = useCallback(() => {
     // Kept as a backup first (Settings → Saves → Backups), never just lost.
