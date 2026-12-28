@@ -105,36 +105,16 @@ const AIR_VERDICT_MS = 300;
 /** How far out from the ball's centre a touch still strikes it, in ball
  *  radii: the ball plus a margin reaching the countdown ring (1.14). */
 export const STRIKE_ZONE_R = 1.18;
-/** The same on the 3D pitch, where the ball is as small as it lies there: a finger may land this far out. Which spot is
- *  struck is settled after that, on the ball grown under the finger. */
-export const KICK_ZONE_R = 1.6;
 
 // Phase 2 — pick where on the ball to strike.
 export default function ContactBall({ see3d = false, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
   const ballRef = useRef<HTMLDivElement>(null);
-  // A still ball on the see-through screen is the match's own 3D ball where it lies; this one stays, unseen, as the tap zone and follows it.
+  // A still ball on the see-through screen: the 3D pitch draws the match's own ball where it lies, and this one is where you tap.
   const ball3d = see3d && motion === "still";
-  /** The 3D pitch has not drawn the ball for a second (a lost picture): the flat one shows, so there is always a ball to strike. */
-  const [flat, setFlat] = useState(false);
   useEffect(() => {
     if (!ball3d) return;
-    mssKickBall.ball3d = true; mssKickBall.tap = null; mssKickBall.hold = null;
-    let last = "", seen = false;
-    const id = window.setTimeout(() => { if (!seen) setFlat(true); }, 1000);
-    mssKickBall.put = (x, y, across, foot) => {
-      const el = ballRef.current, area = areaRef.current;
-      if (!el || !area || !(across > 0)) return;
-      if (!seen) { seen = true; setFlat(false); }
-      const q = area.getBoundingClientRect(), k = q.width / Math.max(1, area.clientWidth) || 1, w = across / k; // (this layer is lifted: its own px)
-      const at = `${((x - q.left) / k - w / 2).toFixed(1)},${((y - q.top) / k - w / 2).toFixed(1)},${w.toFixed(1)},${foot}`;
-      if (at === last) return;
-      last = at;
-      const [l, t] = at.split(",");
-      el.style.left = `${l}px`; el.style.top = `${t}px`; el.style.bottom = "auto"; el.style.width = `${w.toFixed(1)}px`;
-      const root = area.closest<HTMLElement>("[data-contact-screen]");
-      if (root) root.dataset.foot = foot < 0 ? "left" : "right";
-    };
-    return () => { window.clearTimeout(id); mssKickBall.ball3d = false; mssKickBall.put = null; mssKickBall.pick = null; mssKickBall.tap = null; mssKickBall.hold = null; };
+    mssKickBall.ball3d = true; mssKickBall.tap = null;
+    return () => { mssKickBall.ball3d = false; mssKickBall.tap = null; };
   }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -246,15 +226,14 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   const handleTap = (e: { clientX: number; clientY: number }) => {
     if (locked.current || !ballRef.current) return;
     const rect = ballRef.current.getBoundingClientRect();
-    const big = ball3d ? mssKickBall.pick : null; // on the 3D pitch: the ball at its grown size (spotAt)
-    const r = big ? big.r : rect.width / 2;
+    const r = rect.width / 2;
     if (!(r > 0)) return;
-    const dx = e.clientX - (big ? big.x : rect.left + r);
-    const dy = e.clientY - (big ? big.y : rect.top + r);
+    const dx = e.clientX - (rect.left + r);
+    const dy = e.clientY - (rect.top + r);
     let cx = dx / r; // +right
     let cy = dy / r; // +down (bottom of ball)
     const d = Math.hypot(cx, cy);
-    if (d > (ball3d ? KICK_ZONE_R : STRIKE_ZONE_R)) return; // well off the ball — ignore
+    if (d > STRIKE_ZONE_R) return; // well off the ball — ignore
     if (d > 1) { cx /= d; cy /= d; } // the margin: the edge of the ball
 
     locked.current = true;
@@ -280,26 +259,24 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   };
 
   /**
-   * On the 3D pitch a tap is press and let go. A quick one strikes where it lands. Held, the ball grows under the finger
-   * (kickView.ts KICK_CAM.hold), the finger slides to the exact spot, and letting go strikes there.
+   * On the 3D pitch a tap is press and let go. A quick one strikes where it lands.
+   * Held, the finger slides to the exact spot, and letting go strikes there. Same ball, same zone, same reading as a tap.
    */
   const finger = useRef<{ id: number; x: number; y: number } | null>(null);
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
   const spotAt = (x: number, y: number) => {
     const q = ballRef.current?.getBoundingClientRect();
     if (!q || !(q.width > 0)) return null;
-    const g = mssKickBall.pick;
-    const cx = g ? (x - g.x) / g.r : ((x - q.left) / q.width) * 2 - 1, cy = g ? (y - g.y) / g.r : ((y - q.top) / q.height) * 2 - 1, d = Math.hypot(cx, cy);
+    const cx = ((x - q.left) / q.width) * 2 - 1, cy = ((y - q.top) / q.height) * 2 - 1, d = Math.hypot(cx, cy);
     return { cx: d > 1 ? cx / d : cx, cy: d > 1 ? cy / d : cy, d };
   };
   const down = (e: React.PointerEvent) => {
     if (!ball3d) { handleTap(e); return; }
     if (locked.current || finger.current) return;
     const s = spotAt(e.clientX, e.clientY);
-    if (!s || s.d > KICK_ZONE_R) return;
+    if (!s || s.d > STRIKE_ZONE_R) return;
     finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
-    mssKickBall.hold = { x: e.clientX, y: e.clientY, at: performance.now() };
     setSpot({ x: 50 + s.cx * 50, y: 50 + s.cy * 50 });
   };
   const move = (e: React.PointerEvent) => {
@@ -316,7 +293,6 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     finger.current = null;
     setSpot(null);
     handleTap({ clientX: g.x, clientY: g.y });
-    mssKickBall.hold = null;
   };
   const letGoRef = useRef(letGo);
   letGoRef.current = letGo;
@@ -337,11 +313,12 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   return (
     <div
       data-contact-screen
+      data-dial={ball3d ? "" : undefined}
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={down}
       onPointerMove={ball3d ? move : undefined}
       onPointerUp={ball3d ? (e) => { if (finger.current?.id === e.pointerId) letGo(); } : undefined}
-      onPointerCancel={ball3d ? (e) => { if (finger.current?.id === e.pointerId) { finger.current = null; setSpot(null); mssKickBall.hold = null; } } : undefined}
+      onPointerCancel={ball3d ? (e) => { if (finger.current?.id === e.pointerId) { finger.current = null; setSpot(null); } } : undefined}
       style={{
         background: see3d ? "transparent" : night
           ? "radial-gradient(ellipse 70% 45% at 78% 4%, rgba(255,214,140,.32), rgba(255,214,140,0) 70%), linear-gradient(to bottom, #050a16 0%, #14203a 100%)"
@@ -353,17 +330,20 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         transform: "translateZ(400px)",
       }}
     >
-      {/* On the 3D pitch: the words along the bottom, the power in the bottom corner on the ball's side (his body is on the other). */}
+      {/* On the 3D pitch (Harry, 28 Dec 2026): the ball on the grass keeps its real size. The one you tap is this one, on the empty
+          grass under him, there from the start: words above it, power beside it. Bottom middle on a phone, bottom right on a wide screen. */}
       {ball3d && <style>{`
+        [data-contact-screen][data-dial]{max-width:none!important;--d:clamp(84px,26vw,112px);--b:58px;--x:50%}
+        .kick-dial{position:absolute;left:var(--x);bottom:var(--b);width:var(--d);margin-left:calc(var(--d) / -2)}
+        .kick-words{position:absolute;left:var(--x);width:260px;margin-left:-130px;bottom:calc(var(--b) + var(--d) + 9px);white-space:nowrap}
+        .kick-words [data-lit]{display:inline-block;margin:0 3px;font-size:15px!important;line-height:1!important}
         .kick-words [data-lit],.kick-power span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 5px rgba(0,0,0,.85)!important}
-        .kick-words [data-kick-title]{-webkit-text-stroke:0}
-        .kick-words{position:absolute;left:0;right:0;bottom:60px;padding:0 12px}
-        .kick-words [data-kick-title]{font-size:clamp(20px,min(7.4vw,8vh),34px)!important}
-        .kick-power{position:absolute;bottom:66px;right:10px}
-        [data-foot="left"] .kick-power{right:auto;left:10px}
-        @media (max-height:520px){.kick-words{bottom:50px;left:auto;right:64px;width:200px;padding:0}[data-foot="left"] .kick-words{right:auto;left:64px}.kick-power{bottom:52px}.kick-power [data-bar]{height:72px}}
-        @media (min-height:521px) and (max-height:740px) and (max-width:899px){.kick-words{bottom:50px;padding-right:56px}[data-foot="left"] .kick-words{padding:0 12px 0 56px}.kick-words [data-lit]:not([data-air-hint]){display:inline-block;font-size:16px!important;margin:0 3px}}
-        @media (min-width:900px) and (min-height:521px){.kick-words{bottom:74px}.kick-power{right:auto;left:-56px;bottom:70px;gap:8px}[data-foot="left"] .kick-power{left:auto;right:-56px}.kick-power [data-bar]{height:190px;width:20px}.kick-power [data-num]{font-size:20px}.kick-power [data-cap]{font-size:13px}}
+        .kick-grade{left:var(--x);translate:-50% 0;bottom:calc(var(--b) + var(--d) + 8px)}
+        .kick-power{position:absolute;left:calc(var(--x) + var(--d) / 2 + 18px);bottom:var(--b);height:var(--d)}
+        .kick-power [data-bar]{height:auto;flex:1}
+        @media (max-width:899px) and (max-height:740px){[data-contact-screen][data-dial]{--d:84px;--b:54px}}
+        @media (max-height:520px){[data-contact-screen][data-dial]{--d:92px;--b:50px;--x:calc(100% - 128px)}}
+        @media (min-width:900px) and (min-height:521px){[data-contact-screen][data-dial]{--d:150px;--b:76px;--x:calc(100% - 170px)}.kick-words [data-lit]{font-size:20px!important}.kick-power [data-bar]{width:16px}.kick-power [data-num]{font-size:16px}.kick-power [data-cap]{font-size:11px}}
       `}</style>}
       {timed && (
         <style>{`
@@ -383,7 +363,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
 
       {/* Header */}
       <div data-kick-words={ball3d ? "" : undefined} className={ball3d ? "kick-words z-40 text-center pointer-events-none" : "relative z-40 pt-3 px-3 text-center pointer-events-none"}
-        style={ball3d ? { opacity: spot || spark ? 0 : 1, transition: "opacity 0.12s" } : undefined}>
+        style={ball3d ? { opacity: spark && graded ? 0 : 1 } : undefined}>
         <div
           data-lit
           className="text-white/90 font-black text-[13px] tracking-wide uppercase leading-none"
@@ -478,7 +458,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
       {ball3d && spark && graded && (
         <div
           data-contact-grade={graded.label}
-          className={`kib-pop absolute left-1/2 -translate-x-1/2 bottom-[74px] z-40 whitespace-nowrap rounded-lg px-3 py-1 text-lg font-black italic tracking-wider pointer-events-none select-none ${
+          className={`kick-grade kib-pop absolute z-40 whitespace-nowrap rounded-lg px-3 py-1 text-lg font-black italic tracking-wider pointer-events-none select-none ${
             graded.good ? "bg-emerald-500/90 text-white" : "bg-red-600/90 text-white"}`}
           style={{ textShadow: "0 2px 4px rgba(0,0,0,0.6)" }}
         >
@@ -543,12 +523,12 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         <div ref={moverRef} className={ball3d ? "" : "flex w-full items-end justify-center"} style={{ willChange: motion === "still" ? undefined : "transform" }}>
         <div
           ref={ballRef}
-          className={ball3d ? "absolute cursor-pointer" : "relative cursor-pointer"}
-          style={{ ...(ball3d ? { left: "22%", bottom: "10%" } : {}), width: motion === "still" ? "56%" : "40%", aspectRatio: "1 / 1", touchAction: "none" }}
+          className={ball3d ? "kick-dial cursor-pointer" : "relative cursor-pointer"}
+          style={{ ...(ball3d ? {} : { width: motion === "still" ? "56%" : "40%" }), aspectRatio: "1 / 1", touchAction: "none" }}
         >
           {/* A grounding shadow — without it the ball reads as pasted onto the
               grass rather than resting on it. */}
-          {(motion === "still" || motion === "bobble") && (!ball3d || flat) && <div
+          {(motion === "still" || motion === "bobble") && <div
             className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
             style={{
               bottom: "-9%",
@@ -567,15 +547,18 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
               draw as a see-through box round a moving or layered picture. */}
           <div
             className="absolute inset-0 rounded-full pointer-events-none"
-            style={{ boxShadow: ball3d ? "none" : "0 10px 14px rgba(0,0,0,0.55)" }}
+            style={{ boxShadow: ball3d ? "0 5px 10px rgba(0,0,0,0.35)" : "0 10px 14px rgba(0,0,0,0.55)" }}
           />
-          <img
-            src={ballPicture()}
-            alt=""
-            draggable={false}
-            className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"
-            style={ball3d && !flat ? { opacity: 0 } : undefined}
-          />
+          {/* (on the 3D pitch without the picture's own thick black edge) */}
+          <div className={ball3d ? "absolute inset-0 overflow-hidden rounded-full" : "relative h-full w-full"}>
+            <img
+              src={ballPicture()}
+              alt=""
+              draggable={false}
+              className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"
+              style={ball3d ? { transform: "scale(1.075)" } : undefined}
+            />
+          </div>
 
           {/* B10: a ball in the air — the middle of it, where a header or a
               volley is struck clean (airCentreR either side: bigger with a

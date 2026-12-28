@@ -510,7 +510,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
   /** THE KICK CAMERA (kickView.ts): one take, down to the ball where it lies and out after it. `w`: how far in (0..1). `big`: the ball under a held finger, times its size. */
-  const kick = { live: false, low: false, t: 0, out: 0, w: 0, foot: 1, big: 1, pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
+  const kick = { live: false, low: false, t: 0, out: 0, w: 0, foot: 1, pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
   /** dev: a filming tool tries other numbers through window.__kickCam. */
   let kickTry: { of: unknown; K: typeof KICK_CAM } | null = null;
   const kickNow = () => {
@@ -2546,8 +2546,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (low) {
         // one take: down in behind and beside him, the ball where it lies (its box follows it, below)
         const kb = kickBall!, kx = mssAim ? mssAim.to.x - mssAim.from.x : CX - kb.x, kz = mssAim ? mssAim.to.y - mssAim.from.y : -kb.y;
-        if (!kick.live) { kick.live = true; kick.t = 0; kick.big = 1; }
-        if (!mssKickBall.hold || kick.t < KICK_CAM.inS) kick.t += dt; // (the slow push waits while a finger is on the ball)
+        if (!kick.live) { kick.live = true; kick.t = 0; }
+        kick.t += dt;
         kick.out = 0; kick.foot = f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1;
         const v = kickCam(kb, { x: kx, y: kz }, BALL_R * SIZE3D.ball, kick.foot, camera.aspect, kickNow(), calm ? 0 : Math.min(1, kick.t / KICK_CAM.pushS),
           { keeper: f.figures.find((g) => g.sid === "keeper") ?? f.keeper ?? null, others: f.figures.filter((g) => g.sid !== "you" && g.sid !== "keeper") });
@@ -2767,30 +2767,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         for (const b of list) if (b.sid !== "you" && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
       }
       if (kick.low) {
-        // where it lies, and as big as it is; under a held finger it comes up to the lens, so the spot is picked on a big ball
-        const kb = kickBall!, r = BALL_R * SIZE3D.ball, H = Math.max(1, size.h - topBar), hd = mssKickBall.hold, q = container.getBoundingClientRect();
+        // where it lies, and as big as it is, always: the spot is picked on the ball at the bottom of the screen (ContactBall)
+        const kb = kickBall!;
         ball.visible = true; ball.scale.setScalar(SIZE3D.ball);
-        ballV.set(kb.x - CX, r, kb.y);
-        camera.updateMatrixWorld();
-        camera.worldToLocal(mssV.copy(ballV));
-        const away = Math.max(0.1, -mssV.z), across = (r / (away * Math.tan((camera.fov * Math.PI) / 360))) * H;
-        const K = KICK_CAM, full = Math.max(K.hold[2], Math.min(K.hold[3], Math.min(K.hold[0] * size.w, K.hold[1] * size.h) / across));
-        const on = hd ? Math.max(0, Math.min(1, ((performance.now() - hd.at) / 1000 - K.holdAfterS) / K.holdS)) : 0;
-        kick.big = hd ? 1 + (full - 1) * on * on * (3 - 2 * on) : Math.max(1, kick.big - (dt * (full - 1)) / 0.1);
-        mssV.copy(ballV).project(camera);
-        let X = ((mssV.x + 1) / 2) * size.w, Y = ((1 - mssV.y) / 2) * size.h;
-        mssKickBall.pick = { x: q.left + X, y: q.top + Y, r: (across * full) / 2 };
-        if (kick.big > 1) {
-          const more = ((kick.big - 1) * across) / 2, K1 = topBar;
-          X = Math.min(size.w - (kick.big * across) / 2 - 6, Math.max((kick.big * across) / 2 + 6, X + kick.foot * more * 1.15)); Y = Math.max(K1, Y - more * 0.35); // out to the side away from his legs
-          mssV.set((X / size.w) * 2 - 1, 1 - (Y / size.h) * 2, 0.5).unproject(camera);
-          camera.worldToLocal(mssV); mssV.multiplyScalar(-(away / kick.big) / mssV.z); camera.localToWorld(mssV);
-          ballV.copy(mssV);
-        }
+        ballV.set(kb.x - CX, BALL_R * SIZE3D.ball, kb.y);
         ball.position.copy(ballV); lastBall.copy(ballV);
-        ballShadow.visible = !h && kick.big <= 1.01; ballShadow.position.set(ballV.x, 0.01, ballV.z);
+        ballShadow.visible = !h; ballShadow.position.set(ballV.x, 0.01, ballV.z);
         hball?.update(dt, { x: 0, y: 0, z: 0 });
-        mssKickBall.put?.(q.left + X, q.top + Y, across * kick.big, kick.foot);
       }
       if (mssKick) { // a ball in the air: the kick screen draws the ball itself, and neither it nor you stand in the lens
         ball.visible = false; ballShadow.visible = false;
@@ -2823,7 +2806,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
       cross.children[1].visible = true;
-      const rb = f.phase === "aim" ? fb0 && fb0.z < 0.3 ? fb0 : null : kick.low && kick.big <= 1.01 && !mssKickBall.tap ? kickBall : null;
+      const rb = f.phase === "aim" && fb0 && fb0.z < 0.3 ? fb0 : null; // (not on the strike screen: the only thing to tap there is the ball at the bottom)
       if (!f.landing && gameCam && rb && !f.leadIn) {
         // from this far back the ball is small and stays its real size: a ring round it finds it for you, the same size on the glass at any distance
         const px = tmpV.set(rb.x - CX, 0, rb.y).applyMatrix4(camera.matrixWorldInverse).z * -Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, size.h / 2);

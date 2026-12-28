@@ -9,8 +9,8 @@ import { MAN_HEIGHT_M } from "./size3d";
 export const KICK_CAM = {
   /**
    * HOW FAR BACK: a man at the ball is this share of the picture's height (tall screen, wide screen). Harry, 28 Dec 2026,
-   * four times over: "ball shot still looks too zoomed in". All of him, the goal, the men and plenty of grass; the ball is
-   * small until a finger is on it. `off`: no kick camera at all, the aiming camera stays.
+   * four times over: "ball shot still looks too zoomed in". All of him, the goal, the men and plenty of grass. The ball
+   * keeps its real size: the one you tap is at the bottom of the screen (ContactBall). `off`: no kick camera at all, the aiming camera stays.
    */
   man: [0.27, 0.38] as [number, number], off: false,
   /** ...or down to this share of that, when standing further off is what gets the goal in. */
@@ -18,7 +18,7 @@ export const KICK_CAM = {
   /** Round from the line to the goal (or your aim) to his kicking side (degrees), give or take; and how far down it looks at the ball: from, to (up, it sees the goal over him). */
   az: 6, azRoom: 18, elev: [11, 46] as [number, number],
   /** The ball's middle, this far down the picture (tall screen, wide screen), and this far to the kicking side (share of half the width), give or take. */
-  ballFr: [0.7, 0.72] as [number, number], ballNx: 0.12, ballNxRoom: 0.4,
+  ballFr: [0.655, 0.72] as [number, number], ballNx: 0.12, ballNxRoom: 0.4,
   /** HIM, waiting: his edge nearest the goal, from the boot to the hair (across from the ball (minus: his standing side), along the aim, m; up, share of a man). None of it stands in front of the goal. */
   edge: [[-0.08, -0.45, 0.05], [0.06, -0.12, 0.44], [0.02, -0.2, 0.61], [-0.12, -0.35, 0.8], [-0.2, -0.32, 1.02]] as [number, number, number][],
   /** ...and the rest of him, which stays in the picture: hair, far elbow, far boot. */
@@ -33,11 +33,9 @@ export const KICK_CAM = {
   low: 0.3, minD: 1.9,
   /** A screen wider than it is tall: from this far off (m), through a longer lens (degrees). */
   wideD: 3.6, wideFov: 40,
-  /** The ball under a finger that is held on it: this share of the width and of the height across (but at least and at most so many times larger), after this long, over this long (s). So a small ball is aimed at as finely as a big one. */
-  hold: [0.27, 0.125, 1.3, 24] as [number, number, number, number], holdAfterS: 0.03, holdS: 0.13,
   /** The strike: the lens opens by this many degrees at full power and closes again over this long (s). */
   punch: 5, punchS: 0.3,
-  inS: 0.35, outS: 0.85, stayS: 0.12, push: 0, pushS: 3,
+  inS: 0.35, outS: 0.32, stayS: 0.05, push: 0, pushS: 3,
 };
 export type KickCam = typeof KICK_CAM;
 export interface KickPose { pos: [number, number, number]; look: [number, number, number]; fov: number; /** the ball across, share of the height */ ball: number; goal: boolean }
