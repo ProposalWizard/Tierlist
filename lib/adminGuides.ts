@@ -3560,8 +3560,19 @@ export const ADMIN_GUIDES = {
 
   "/star-dribble-dev": {
     title: "Dribble (sandbox)",
-    what: "The first-person dribbling modes, with dials for feel.",
+    what: "The new dribble, one man at a time, in the real match: read him and beat him. The older first-person tries are behind Older tries.",
     buttons: [
+      {
+        items: [
+          ["Thumb", "Runs. A quick flick beats him: to a side, back, or forward. Hold still to keep your body between him and the ball. On a computer: W A S D runs, the arrows flick, Space shields."],
+          ["Weak / Middle / Strong", "The player you are: dribbling 40, 65 or 90 (pace 50, 65, 85)."],
+          ["Easy man / Normal man / Top man", "How good he is: 45, 65 or 85."],
+          ["Any / Get into the box / Get to the byline / Get away from him", "Why you take him on, and so where it starts and the chance you get for it."],
+          ["3D / 2D", "The match's two views. Your phone's own choice comes back when you leave."],
+          ["Start again", "A new set of men, and the count back to nought."],
+          ["Older tries", "The two first-person modes below."],
+        ],
+      },
       {
         items: [
           ["One-on-one duels / Open run (classic dribble)", "Switch mode. Duels is the one real matches use."],
@@ -3577,7 +3588,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. Any change starts a fresh run."],
     inGame: ["Nothing here changes the game. Values that feel right have to be put into the code by hand."],
-    dev: "app/star-dribble-dev/page.tsx · components/star/{FirstPersonDribble,FirstPersonRoam}.tsx",
+    dev: "app/star-dribble-dev/{page,TakeOnTest}.tsx · lib/star/takeOn.ts · components/star/{FirstPersonDribble,FirstPersonRoam}.tsx",
   },
 
 

@@ -51,6 +51,7 @@ import { inTestArea } from "@/lib/star/testArea";
 import { setBallPhysics, realBallOn } from "@/lib/star/ballPhysics";
 import { getTuning } from "@/lib/star/tuningStore";
 import type { FpIdentity } from "@/lib/star/firstPersonDribble";
+import { newTakeOn, takeOnChance, takeOnMan, type TakeOnFlick, knockedOn, shielding, takeOnAfter } from "@/lib/star/takeOn";
 import { SKILL_MOVES, flickKind, manGoingIn, moveForFlick, sellMen, skillMove, type GoneIn, type ThumbPoint } from "@/lib/star/skillMoves";
 import {
   PITCH_W, HALF_LEN, CX, GOAL_W,
@@ -1538,6 +1539,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle") && !isAirKind(scenarioRef.current.kind);
   /** The key handler's way to the step-over and the flick's picture. */
   const tdStepOverRef = useRef<((run: FpRunState) => void) | null>(null);
+  /** The new dribble (takeOn.ts, /star-dribble-dev only): its flick, Space held, the thumb's last tenth of a second, how long it has been still, and when he won it. */
+  const takeOnFlickRef = useRef<((run: FpRunState, f: TakeOnFlick) => boolean) | null>(null);
+  const takeOnSpaceRef = useRef(false);
+  const takeOnThumbRef = useRef<{ x: number; y: number; t: number }[]>([]);
+  const takeOnStillRef = useRef(0);
+  const takeOnBallRef = useRef({ x: 0, y: 0 });
+  const takeOnWonRef = useRef<number | null>(null);
   const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
   /** W A S D is driving the run with the ball. */
   const tdKeysRef = useRef(false);
@@ -1739,6 +1747,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const onDown = (e: KeyboardEvent) => {
       // Running with the ball: Space knocks it past him, the way you are pressing (else away from him).
       const run = tdRef.current;
+      if (run?.takeOn && phaseRef.current === "tdDribble" && !typing(e.target) && (e.code === "Space" || e.code.startsWith("Arrow"))) {
+        // the new dribble on a computer: W A S D runs, the arrows flick, Space held shields
+        e.preventDefault();
+        if (e.code === "Space") takeOnSpaceRef.current = true;
+        else if (!e.repeat) takeOnFlickRef.current?.(run, e.code === "ArrowUp" ? { kind: "on" } : e.code === "ArrowDown" ? { kind: "back" } : { kind: "side", dir: e.code === "ArrowRight" ? 1 : -1 });
+        return;
+      }
       if (e.code === "Space" && !e.repeat && phaseRef.current === "tdDribble" && run?.stick && run.phase === "running" && !typing(e.target)) {
         e.preventDefault();
         const k = keysRef.current, man = run.defenders.find((d) => d.round === run.activeRound && d.phase !== "beaten");
@@ -1749,8 +1764,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (e.code === "KeyE" && !e.repeat && phaseRef.current === "tdDribble" && run?.stick && run.phase === "running" && !typing(e.target)) { e.preventDefault(); tdStepOverRef.current?.(run); return; }
       set(e, true);
     };
-    const onUp = (e: KeyboardEvent) => set(e, false);
-    const clear = () => { keysRef.current = noKeys(); };
+    const onUp = (e: KeyboardEvent) => { if (e.code === "Space") takeOnSpaceRef.current = false; set(e, false); };
+    const clear = () => { keysRef.current = noKeys(); takeOnSpaceRef.current = false; };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
     window.addEventListener("blur", clear);
@@ -4497,7 +4512,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // the side he is about to tackle (amber running to red).
       for (const d of td.defenders) {
         if (d.phase === "jockey" && d.show) chevron(d.x + d.show * 1.3, d.y + 0.3, d.show, "rgba(255,255,255,0.45)", 0.42);
-        if (d.phase === "telegraph") {
+        // the new dribble's own: which way he leans, or a ring as he dives in (red) or sits back (white)
+        const T = td.takeOn?.tell;
+        if (T && T.kind !== "lean") {
+          const q0 = P(d.x, d.y);
+          ctx.strokeStyle = T.kind === "dive" ? "rgba(239,68,68,0.95)" : "rgba(255,255,255,0.85)"; ctx.lineWidth = Math.max(2, unit * 0.18);
+          ctx.beginPath(); ctx.ellipse(q0.px, q0.py, unit * 1.3, unit * 0.65, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (T) chevron(d.x + T.dir * 1.2, d.y, T.dir, "rgba(251,191,36,0.95)", 0.55);
+        else if (d.phase === "telegraph" && !td.takeOn) {
           const f = 1 - Math.max(0, Math.min(1, d.tell / Math.max(0.01, d.tellT)));
           chevron(d.x + d.commitSide * (0.9 + 0.5 * f), d.y, d.commitSide, `rgba(${Math.round(251 - 12 * f)},${Math.round(191 - 123 * f)},${Math.round(36 + 32 * f)},${0.6 + 0.35 * f})`, 0.55);
         }
@@ -4549,8 +4571,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const burst = td.burst ? Math.min(1, td.burst.t / FP_BURST_T) : 0;
         const lead = td.stick ? stickBallLead(td, tdBallRef.current.x >= td.x ? 1 : -1, burst)
           : 0.55 + 1.5 * (carryLead(td.stride, tdBallRef.current.x >= td.x ? 1 : -1, burst) - 0.42);
-        const bx = tdBallRef.current.x, by = td.y - lead;
+        // the new dribble: knocked on past him, or with his body between the ball and the man; else as always
+        const one = td.takeOn, sh = one ? shielding(td) : null, w = sh?.k ?? 0;
+        const by0 = td.y - lead - (one ? knockedOn(td) : 0);
+        const bx = one?.gone ? one.gone.ball.x : tdBallRef.current.x * (1 - w) + (sh?.ball.x ?? 0) * w, by = one?.gone ? one.gone.ball.y : by0 * (1 - w) + (sh?.ball.y ?? 0) * w;
         tdBallAt = { x: bx, y: by };
+        if (one) takeOnBallRef.current = tdBallAt;
         const drawTdBall = () => {
           const { px, py, scale } = toPx(bx, by);
           const br = BALL_PX * scale;
@@ -4581,10 +4607,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (tdObs && rec) {
         const nowS = performance.now() / 1000, box = canvasBox();
         for (const g of rec.figures) {
-          if (g.sid === "you") { g.skill = tdSkillRef.current; continue; }
+          if (g.sid === "you") { g.skill = tdSkillRef.current; const sh = td.takeOn ? shielding(td) : null; if (sh) g.shields = sh.face; continue; }
           // a man who goes in for it: sold by your flick, or his tackle when he has read you
           const i = /^td(\d+)$/.exec(g.sid), d = i ? td.defenders[+i[1]] : null;
-          if (i && d) Object.assign(g, manGoingIn(tdGoneInRef.current, +i[1], d, nowS));
+          if (i && d && td.takeOn) { if (d.phase === "won" || td.takeOn.tackles) takeOnWonRef.current ??= nowS; else takeOnWonRef.current = null; Object.assign(g, takeOnMan(td, +i[1], d, takeOnWonRef.current ?? nowS)); }
+          else if (i && d) Object.assign(g, manGoingIn(tdGoneInRef.current, +i[1], d, nowS));
         }
         try {
           tdObs.onFrame({
@@ -4596,11 +4623,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             orders: { pickable: td.mates.map((_, i) => `tdm${i}`), runs: [], relay: null, drag: null }, // a tap on his body is a tap on him
             run: {
               line: { y: td.clearY, x0: td.minX - 8, x1: td.maxX + 8 },
-              arrows: td.defenders.flatMap((d): EngineFrameRun["arrows"] => d.phase === "telegraph"
+              arrows: td.takeOn ? [] : td.defenders.flatMap((d): EngineFrameRun["arrows"] => d.phase === "telegraph"
                 ? [{ x: d.x + d.commitSide * 1.1, y: d.y, dir: d.commitSide, tell: 1 - Math.max(0, Math.min(1, d.tell / Math.max(0.01, d.tellT))) }]
                 : d.phase === "jockey" && d.show ? [{ x: d.x + d.show * 1.3, y: d.y + 0.3, dir: d.show, tell: null }] : []),
               rings: td.mates.map((m) => ({ x: m.x, y: m.y, color: PASS_RING[passBand(m.difficulty)] })),
               rate: phaseRef.current === "tdDribble" ? td.timeScale : 1,
+              ...(td.takeOn && td.phase === "clear" ? { through: true } : {}),
             },
           });
         } catch (e) {
@@ -6735,6 +6763,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const r = tdRef.current;
         return r ? { x: r.x, y: r.y, ready: tdReadyRef.current, rate: r.timeScale, men: r.defenders.map((d) => ({ x: d.x, y: d.y, phase: d.phase, side: d.commitSide })), skill: tdSkillRef.current, state: r.phase, stick: !!r.stick, busy: r.feint?.kind ?? (r.burst ? "burst" : r.knockOn ? "knock" : null), moves: mechOpen("skillMoves") } : null;
       },
+      // the new dribble (takeOn.ts): what he is showing, and a flick
+      takeOn: () => { const k = tdRef.current?.takeOn; return k ? { tell: k.tell, move: k.move, past: k.past, hold: k.hold, tries: k.tries, phase: tdRef.current!.phase, reason: k.reason.id } : null; },
+      beat: (f: TakeOnFlick) => { const q = tdRef.current; return !!q?.takeOn && phaseRef.current === "tdDribble" && !!takeOnFlickRef.current?.(q, f); },
       // a flick now, shown as this move (pictures of one skill move: lib/star/skillMoves.ts)
       flick: (dir: 1 | -1, id: string) => {
         const r = tdRef.current, m = SKILL_MOVES.find((q) => q.id === id);
@@ -7560,7 +7591,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
       // Top-down dribble (Dribble style: Top-down): the duel's own sim, stepped
       // here in the match's one loop — no loop of its own.
-      if (phaseRef.current === "tdDribble" && tdRef.current) { applyTdKeys(tdRef.current); stepTopDownPicture(tdRef.current, dt); }
+      if (phaseRef.current === "tdDribble" && tdRef.current) { applyTdKeys(tdRef.current); if (tdRef.current.takeOn) takeOnHold(tdRef.current, dt); stepTopDownPicture(tdRef.current, dt); }
+      if (phaseRef.current === "result" && tdRef.current?.takeOn) { takeOnAfter(tdRef.current, dt, takeOnBallRef.current); stepTopDownPicture(tdRef.current, dt); }
       if (phaseRef.current === "tdDribble" && tdRef.current && !tdReadyRef.current) {
         const run = tdRef.current;
         const out = stepFpRun(run, dt);
@@ -9163,7 +9195,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    */
   // Dribble duels: Old, no toggle (12 Oct 2026). The duels run is on /star-dribble-dev.
   const rollDribbleRun = (rng: () => number): { waveSizes: number[]; seed: number; duels?: boolean } => (
-    dribbleDrill() ? { waveSizes: dribbleDrill()!.waveSizes, seed: dribbleDrill()!.seed }
+    dribbleDrill() ? { waveSizes: dribbleDrill()!.waveSizes, seed: dribbleDrill()!.playsOn ? Math.floor(rng() * 1e9) : dribbleDrill()!.seed }
       : { waveSizes: pickWaveSizes(rng, { minRounds: 3 }), seed: Math.floor(rng() * 1e9) }
   );
 
@@ -9176,14 +9208,15 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const fp = fpDribbleRef.current;
     if (!fp) return "fpDribble";
     const car = careerRef.current;
-    const run = newFpRun({
+    const one = dribbleDrill()?.takeOn; // /star-dribble-dev: one man, the new rules (takeOn.ts)
+    const run = one ? newTakeOn({ ...one, roster: fpRosterRef.current, rng: mulberry32(fp.seed) }) : newFpRun({
       pace: fp.duels ? (car?.skills.pace ?? 60) : 100,
       oppStrength: dribbleDrill()?.oppStrength ?? (fp.duels ? Math.round(oppStrengthRef.current ?? 70) : 100),
       waveSizes: fp.waveSizes, roster: fpRosterRef.current, rng: mulberry32(fp.seed),
       mates: dribbleDrill()?.mates ?? Math.round(getTuning("dribble.mates")),
       ...(fp.duels ? { duels: true, dribbling: car?.skills.technique ?? 55 } : {}),
     });
-    if (dribbleControlRef.current === "stick") {
+    if (dribbleControlRef.current === "stick" && !one) {
       // Your own legs and stamina bar, the run after a pass's (lib/star/legs.ts).
       const energy = liveEnergyAt(matchMinuteRef.current);
       fpLegs(run, newLegs({ pace: car?.skills.pace, energy, bar: barRef.current }));
@@ -9284,8 +9317,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // Frozen on screen through the beat that follows (cleared by loadScenario).
     setPhase("result");
     const drill = dribbleDrill();
-    if (drill) { drill.onDone(result); return; }
-    finishFpDribble(result);
+    if (drill) { drill.onDone(result); if (!drill.playsOn) return; }
+    finishFpDribble(result, run.takeOn && out === "clear" ? takeOnChance(run) : undefined);
   };
 
   /**
@@ -9302,7 +9335,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * lands well short of the box on purpose, at roughly the same depth
    * `lib/star/dribble.ts`'s own old run used to end a normal win at.
    */
-  const finishFpDribble = (result: FpDribbleResult) => {
+  const finishFpDribble = (result: FpDribbleResult, earned?: ReturnType<typeof takeOnChance>) => {
     fpDribbleRef.current = null;
     attemptsRef.current += 1;
     const rng = rngRef.current;
@@ -9344,7 +9377,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       setStats({ ...t });
       logChance("dribble", "dribble");
       {
-      const reward = dribbleReward({
+      const reward = earned ? { ...earned, tier: 3 as const } : dribbleReward({
         cleared: result.cleared, menBeaten: result.beaten,
         wavesBeaten: result.wavesBeaten ?? (result.cleared ? 1 : 0),
         totalWaves: result.totalWaves ?? 1,
@@ -10583,7 +10616,63 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // A key runs; Shift sprints (a full push would).
     fpStick(run, d.x * TD_KEY_PUSH, -d.y * TD_KEY_PUSH);
   };
+  /** The new dribble's flick (takeOn.ts), and the skill move the 3D shows for it: the same clips, by what the flick was for. */
+  const takeOnFlick = (run: FpRunState, f: TakeOnFlick): boolean => {
+    const tell = run.takeOn?.tell?.kind;
+    if (!run.takeOn?.flick(run, f)) return false;
+    tdPathRef.current = [];
+    if (f.kind === "on") return true; // knocked past him: he runs, the ball is ahead of him
+    const dir = run.takeOn.move!.dir, tech = careerRef.current?.skills.technique ?? skills.technique;
+    const m = f.kind === "back" ? skillMove("dragback") : moveForFlick(tell === "lean" ? "sell" : "out", tech, tdFlicksRef.current);
+    if (m && frameObsRef.current) tdSkillRef.current = { id: m.id, name: m.name, dir, n: ++tdFlicksRef.current, at: performance.now() };
+    return true;
+  };
+  takeOnFlickRef.current = takeOnFlick;
+  /** The new dribble: one thumb runs him (where it lands is the middle of the stick), a snap of it is the flick, held still is your body in the way. A swipe of any other finger is a flick too, and holding it down shields. */
+  const takeOnInput = (run: FpRunState, kind: "down" | "move" | "up", e: React.PointerEvent) => {
+    const c = canvasRef.current!, rect = c.getBoundingClientRect(), rr = Math.min(rect.width, rect.height) * 0.13, now = performance.now();
+    const asFlick = (dx: number, dy: number): TakeOnFlick => (Math.abs(dx) > Math.abs(dy) ? { kind: "side", dir: dx > 0 ? 1 : -1 } : { kind: dy > 0 ? "back" : "on" });
+    if (kind === "down") {
+      try { c.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      if (tdReadyRef.current) { tdReadyRef.current = false; setTdReady(false); }
+      const f = clientToCanvasFrac(e.clientX, e.clientY);
+      if (!tdStickRef.current) { tdStickRef.current = { id: e.pointerId, cx: e.clientX, cy: e.clientY, fx: f.sx, fy: f.sy, vx: 0, vy: 0, hist: [] }; takeOnThumbRef.current = [{ x: e.clientX, y: e.clientY, t: now }]; }
+      else if (!tdTapRef.current) tdTapRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now };
+      return;
+    }
+    const tap = tdTapRef.current, st = tdStickRef.current;
+    if (tap && tap.id === e.pointerId) {
+      const dx = e.clientX - tap.x, dy = e.clientY - tap.y;
+      if (tap.t > 0 && Math.hypot(dx, dy) > 0.07 * rect.width && now - tap.t < 260) { takeOnFlick(run, asFlick(dx, dy)); tap.t = -1; }
+      if (kind === "up") tdTapRef.current = null;
+      return;
+    }
+    if (!st || st.id !== e.pointerId) return;
+    if (kind === "up") { tdStickRef.current = null; takeOnThumbRef.current = []; fpStick(run, 0, 0); return; }
+    // a snap: further in a tenth of a second than running him ever asks for
+    const path = takeOnThumbRef.current;
+    path.push({ x: e.clientX, y: e.clientY, t: now });
+    while (path.length > 1 && now - path[0].t > 110) path.shift();
+    const sx = e.clientX - path[0].x, sy = e.clientY - path[0].y;
+    if (Math.hypot(sx, sy) > rr * 1.25 && takeOnFlick(run, asFlick(sx, sy))) { takeOnThumbRef.current = [{ x: e.clientX, y: e.clientY, t: now }]; st.cx = e.clientX; st.cy = e.clientY; st.vx = st.vy = 0; const f = clientToCanvasFrac(st.cx, st.cy); st.fx = f.sx; st.fy = f.sy; return; }
+    let dx = (e.clientX - st.cx) / rr, dy = (e.clientY - st.cy) / rr;
+    const m = Math.hypot(dx, dy);
+    if (m > 1) {
+      st.cx += (e.clientX - st.cx) * ((m - 1) / m); st.cy += (e.clientY - st.cy) * ((m - 1) / m);
+      const f = clientToCanvasFrac(st.cx, st.cy); st.fx = f.sx; st.fy = f.sy; dx /= m; dy /= m;
+    }
+    st.vx = dx; st.vy = dy;
+    fpStick(run, dx, -dy);
+  };
+  /** Once a picture: is his body in the way? Space, a second finger held down, or your thumb held still with him close. */
+  const takeOnHold = (run: FpRunState, dt: number) => {
+    const k = run.takeOn!, st = tdStickRef.current, tap = tdTapRef.current, now = performance.now();
+    const still = !!st && Math.hypot(st.vx, st.vy) < 0.25;
+    takeOnStillRef.current = still ? takeOnStillRef.current + dt : 0;
+    k.hold = takeOnSpaceRef.current || (!!tap && tap.t > 0 && now - tap.t > 200) || takeOnStillRef.current > 0.3;
+  };
   const tdStickInput = (kind: "down" | "move" | "up", e: React.PointerEvent) => {
+    if (tdRef.current?.takeOn && canvasRef.current) { takeOnInput(tdRef.current, kind, e); return; }
     const run = tdRef.current, c = canvasRef.current;
     if (!run || !c) return;
     const rect = c.getBoundingClientRect();
@@ -10753,7 +10842,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (phaseRef.current === "aim" && autoKickOf(scenarioRef.current)) return;
     // A header or volley (airTap.ts): no arrow to drag; the ball screen opens by itself.
     if (phaseRef.current === "aim" && isAirKind(scenarioRef.current.kind) && airTapOn()) return;
-    if (phaseRef.current === "tdDribble" && dribbleControlRef.current === "stick") { tdStickInput("down", e); return; }
+    if (phaseRef.current === "tdDribble" && (dribbleControlRef.current === "stick" || tdRef.current?.takeOn)) { tdStickInput("down", e); return; }
     if (phaseRef.current === "tdDribble") {
       const run = tdRef.current;
       if (!run) return;
@@ -10856,7 +10945,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (poStickUiRef.current && poStickInput("move", e)) return;
-    if (phaseRef.current === "tdDribble" && dribbleControlRef.current === "stick") { tdStickInput("move", e); return; }
+    if (phaseRef.current === "tdDribble" && (dribbleControlRef.current === "stick" || tdRef.current?.takeOn)) { tdStickInput("move", e); return; }
     if (phaseRef.current === "tdDribble") {
       // Drag steers (your lane follows your thumb); a fast sideways flick knocks it past.
       const run = tdRef.current, tch = tdTouchRef.current, c = canvasRef.current;
@@ -10928,7 +11017,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   };
   const onPointerUp = (e: React.PointerEvent) => {
     if (poStickUiRef.current && poStickInput("up", e)) return;
-    if (phaseRef.current === "tdDribble" && dribbleControlRef.current === "stick") { tdStickInput("up", e); return; }
+    if (phaseRef.current === "tdDribble" && (dribbleControlRef.current === "stick" || tdRef.current?.takeOn)) { tdStickInput("up", e); return; }
     if (nudgeDragRef.current) {
       // The swing stays where you left it; another drag carries on from there.
       nudgeDragRef.current = null;
@@ -11861,7 +11950,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 <span className="shrink-0 bg-emerald-500 px-6 py-2.5 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
                 <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white" style={{ textWrap: "balance" }}>
                   {tdRef.current?.stick
-                    ? "Left thumb: run. Flick it sideways: past him. Tap a team-mate: pass."
+                    ? tdRef.current.takeOn ? `${tdRef.current.takeOn.reason.line}. ${pcKeys ? "W A S D: run. Arrows: beat him. Space: shield it." : "Thumb: run. Flick: beat him. Hold still: shield it."}` : "Left thumb: run. Flick it sideways: past him. Tap a team-mate: pass."
                     : tdRef.current?.duels
                     ? `He shows you one way. ${mechOpen("skillMoves") ? "Sell him a step-over" : "Drop a shoulder"}, then go the other.`
                     : "Drag to steer. Flick to burst past him."}
