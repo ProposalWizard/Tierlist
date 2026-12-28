@@ -4,8 +4,14 @@ import dynamic from "next/dynamic";
 import { Chip, Join, TopLine } from "./LockParts";
 import type { LockProps } from "./words";
 
+type KickEnd = { onEnd: (goal: boolean, tries: number) => void };
+/** A phone that could not load the kick goes straight back to the page. */
+function Missed({ onEnd }: KickEnd) {
+  useEffect(() => { onEnd(false, 0); }, [onEnd]);
+  return null;
+}
 /** The game itself loads only when somebody taps the ball. */
-const KickGame = dynamic(() => import("./KickGame"), { ssr: false, loading: () => <div className="kk-load" role="status">Walking out…</div> });
+const KickGame = dynamic<KickEnd>(() => import("./KickGame").catch(() => ({ default: Missed })), { ssr: false, loading: () => <div className="kk-load" role="status">Walking out…</div> });
 
 /**
  * 4. ONE KICK. The floodlights come on, the ball is on the spot, and it is the

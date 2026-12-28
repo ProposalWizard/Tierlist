@@ -167,6 +167,7 @@ body:has(.lk) { background: #07090d; }
 .lk-2 .kh-beta-btn { border-radius: 6px; font-size: clamp(14px, 4vw, 18px); }
 .lk-2 .kh-beta-note input { accent-color: #14532d; }
 /* Joined: your number is stamped on the letter. */
+.lk-2:has([data-beta-queue="queued"], [data-beta-queue="invited"]) .lt-put { display: none; }
 .lk-2 [data-beta-position] { justify-self: start; padding: 10px 14px 8px; border: 4px solid #b3261e; border-radius: 6px; color: #b3261e; font-family: "KH Oswald", Impact, sans-serif; font-size: 34px; line-height: 1; text-transform: uppercase; transform: rotate(-3deg); mix-blend-mode: multiply; animation: lt-stamp .28s 1.5s cubic-bezier(.3,1.6,.6,1) both; }
 .lk-2 .lk-shots li { background: #fffdf8; padding: 9px 9px 14px; box-shadow: 0 3px 5px rgba(40,25,5,.25), 0 14px 26px rgba(40,25,5,.2); transform: rotate(-1.4deg); }
 .lk-2 .lk-shots li:nth-child(2) { transform: rotate(1.6deg); }
@@ -244,13 +245,7 @@ body:has(.lk) { background: #07090d; }
 .kk-won b { display: block; font-family: var(--font-pitch), Impact, sans-serif; font-weight: 400; font-size: 58px; line-height: 1; text-transform: uppercase; color: var(--gold); animation: lt-stamp .35s cubic-bezier(.3,1.6,.6,1) both; }
 .kk-confetti { position: absolute; z-index: 5; inset: 0; pointer-events: none; overflow: hidden; }
 .kk-confetti i { position: absolute; top: -20px; width: 9px; height: 15px; animation: kk-fall 3.4s cubic-bezier(.3,.2,.7,1) both; }
-.kk-game { position: fixed; inset: 0; z-index: 120; background: linear-gradient(180deg, #071226 0, #0a1c33 90px, #14532d 91px, #14532d 100%); color: #fff; display: flex; flex-direction: column; }
-.kk-hud { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 14px 12px; }
-.kk-hud b { display: block; font-family: var(--font-pitch), Impact, sans-serif; font-weight: 400; font-size: 26px; line-height: 1.05; text-transform: uppercase; }
-.kk-hud span { font-size: 14px; color: #dbe7f5; }
-.kk-hud button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #f6c945; color: #1a1300; font-weight: 900; font-size: 15px; }
-.kk-pitch { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-.kk-pitch > * { width: 100%; }
+.kk-game { position: fixed; inset: 0; z-index: 120; color: #fff; }
 .kk-load { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: #071226; font-size: 20px; font-weight: 800; }
 /* The floodlights come on in three thumps. */
 @keyframes kk-lights { 0%, 16% { filter: brightness(.08); } 18% { filter: brightness(.5); } 24%, 40% { filter: brightness(.3); } 42% { filter: brightness(.8); } 50%, 64% { filter: brightness(.58); } 67% { filter: brightness(1.35); } 100% { filter: none; } }

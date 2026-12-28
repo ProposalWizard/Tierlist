@@ -29,7 +29,8 @@ export default function Letter(p: LockProps) {
             <p className="lt-body">
               Every career in this football game starts with a trial. So does this one.{" "}
               There are <span className="lt-ring" data-places={n}><b>{n} {n === 1 ? "place" : "places"}</b><Ring /></span> in the {soon ? "first" : "next"} wave,{" "}
-              {soon ? "and the first in the queue play first." : "given out in queue order."} Put your name down.
+              {soon ? "and the first in the queue play first." : "given out in queue order."}{" "}
+              <span className="lt-put">Put your name down.</span>
             </p>
             <Join {...p} places={false} />
           </article>

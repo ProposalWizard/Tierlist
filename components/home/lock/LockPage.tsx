@@ -1,4 +1,3 @@
-import ObjectivesToast from "@/components/ObjectivesToast";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import type { LockLook } from "./looks";
 import type { LockProps } from "./words";
@@ -14,7 +13,6 @@ import "./lock.css";
 export default function LockPage({ look, ...p }: LockProps & { look: LockLook }) {
   return (
     <div className={`kh lk lk-${look} ${pitchFont.variable}`} data-lock-look={look} data-launch-mode={p.mode}>
-      <ObjectivesToast />
       {look === "1" && <><Tunnel {...p} /><Below {...p} look={look} /></>}
       {look === "2" && <Letter {...p} />}
       {look === "3" && <><Trailer {...p} /><Below {...p} look={look} shots={false} /></>}

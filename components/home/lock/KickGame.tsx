@@ -1,7 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
+import ModeFrame from "@/components/star/life/ModeFrame";
 import type { ChanceResolved } from "@/components/star/CanvasMatch";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { buildScenario, initDefenders, type Scenario } from "@/lib/star/canvasEngine";
@@ -38,13 +40,13 @@ export default function KickGame({ onEnd }: { onEnd: (goal: boolean, tries: numb
     // The net moves and the crowd goes up before the page comes back.
     if ((r.outcome === "goal" || r.outcome === "rebound") && r.youShot) timer.current = window.setTimeout(() => onEnd(true, t), 2000);
   }, [onEnd]);
-  return (
-    <div className={`kk-game star-root ${pitchFont.variable}`} role="dialog" aria-label="Take one kick">
-      <div className="kk-hud">
-        <div><b>{tries ? "Go again" : "One kick"}</b><span>Pull back from the ball, aim, let go</span></div>
-        <button type="button" onClick={() => onEnd(false, tries)}>Join the queue</button>
-      </div>
-      <div className="kk-pitch"><Match3DLayer><EnginePlay bare inGame seed={7} settings={SETTINGS} openOn={openOn} onChanceResolved={onResolved} /></Match3DLayer></div>
-    </div>
+  // On the body, over the whole page (the first screen is its own layer).
+  return createPortal(
+    <div className={`kk-game star-root ${pitchFont.variable}`} role="dialog" aria-modal aria-label="Take one kick">
+      <ModeFrame activity="one-kick" place="ground" title={tries ? "Go again" : "One kick"} sub="Score, then join the queue" canStop onStop={() => onEnd(false, tries)} engine>
+        <Match3DLayer><EnginePlay bare inGame seed={7} settings={SETTINGS} openOn={openOn} onChanceResolved={onResolved} /></Match3DLayer>
+      </ModeFrame>
+    </div>,
+    document.body,
   );
 }
