@@ -2260,10 +2260,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     });
   }, [captainBox, phase]);
   const firstUseShown = useRef<string | null>(null);
+  const firstUseAt = useRef(0);
   useEffect(() => {
-    const was = firstUseShown.current;
+    const was = firstUseShown.current, long = performance.now() - firstUseAt.current > 800; // a blink nobody could read does not count
     firstUseShown.current = firstUse?.key ?? null;
-    if (was && was !== firstUse?.key) {
+    firstUseAt.current = performance.now();
+    if (was && was !== firstUse?.key && long) {
       setCoached((c) => {
         const next = { ...c, [was]: true };
         try { localStorage.setItem("star-first-coached", JSON.stringify(next)); } catch { /* fine */ }
