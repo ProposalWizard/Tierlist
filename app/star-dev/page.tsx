@@ -33,7 +33,7 @@ import { setMediaUpdate } from "@/lib/star/media/updateFlags";
 import type { GoalTrack } from "@/lib/star/goalClip/track";
 import {
   saveCareer, clearCareer, saveStarPhase, loadStarPhase, saveCareerToCloud,
-  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
+  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
   syncSlotsFromCloud, cloudIsAheadOfDevice,
   peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
@@ -43,7 +43,8 @@ import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount }
 import { createClient } from "@/lib/supabase/client";
 import { PACKED_APP } from "@/lib/app/packed";
 import { appBackupOn } from "@/lib/app/signInState";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { everyoneIsTeam, offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { openingSlot } from "@/lib/star/testCareerDoor";
 // Guest accounts + ad landing pages (25 Oct 2026). All of it is off unless
 // NEXT_PUBLIC_GUEST_ACCOUNTS=on: see lib/guest/config.ts.
 import { guestAccountsOn, isGuestUser } from "@/lib/guest/config";
@@ -968,7 +969,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         if (PACKED_APP || offlineDevPlayEnabled()) {
           setSignedIn(true);
           scopeRef.current = ANON_SCOPE;
-          const anonSlot = loadActiveSlot(ANON_SCOPE);
+          const anonSlot = await openingSlot(ANON_SCOPE);
           activeSlotRef.current = anonSlot;
           setActiveSlotState(anonSlot);
           await loadCareerIntoState(anonSlot);
@@ -988,7 +989,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         const { moved } = moveGuestSavesInto(user.id);
         if (moved.length) saveActiveSlot(user.id, moved[0]);
       }
-      const slot = loadActiveSlot(scopeRef.current);
+      const slot = await openingSlot(scopeRef.current);
       activeSlotRef.current = slot;
       setActiveSlotState(slot);
       await loadCareerIntoState(slot);
@@ -4057,7 +4058,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
-        showPlayArea={offlineDevPlayEnabled()}
+        showPlayArea={everyoneIsTeam()}
       />
     );
   }
