@@ -13,7 +13,7 @@ import "./careers.css";
 
 export function GoldButton({ children, onClick, disabled, small, id }: { children: ReactNode; onClick: () => void; disabled?: boolean; small?: boolean; id?: string }) {
   return (
-    <button type="button" className={`mc-gold${small ? " mc-gold-s" : ""}`} onClick={onClick} disabled={disabled} data-mc-do={id}><span>{children}</span></button>
+    <button type="button" className={`yc-gold${small ? " yc-gold-s" : ""}`} onClick={onClick} disabled={disabled} data-yc-do={id}><span>{children}</span></button>
   );
 }
 
@@ -45,16 +45,16 @@ export default function SaveMessage({ m, onMain, onQuiet, onClose, busy, note, c
   bare?: boolean;
 }) {
   const card = (
-    <div className="mc-msg" data-wide={wide ? "" : undefined} data-mc-message={m.id}>
-      {onClose && <button type="button" className="mc-x" aria-label="Close" data-mc-do="close" onClick={onClose}>✕</button>}
-      <span className="mc-msg-icon"><MessageIcon icon={m.icon} /></span>
+    <div className="yc-msg" data-wide={wide ? "" : undefined} data-yc-message={m.id}>
+      {onClose && <button type="button" className="yc-x" aria-label="Close" data-yc-do="close" onClick={onClose}>✕</button>}
+      <span className="yc-msg-icon"><MessageIcon icon={m.icon} /></span>
       <h2 className="mm-display">{m.title}</h2>
       <p>{m.safe}</p>
       {children ?? <GoldButton id="main" onClick={onMain} disabled={!!busy}>{busy ?? m.main}</GoldButton>}
-      {note && <p className="mc-msg-note" role="status">{note}</p>}
-      {m.quiet && onQuiet && <button type="button" className="mc-quiet" data-mc-do="quiet" onClick={onQuiet}>{m.quiet}</button>}
+      {note && <p className="yc-msg-note" role="status">{note}</p>}
+      {m.quiet && onQuiet && <button type="button" className="yc-quiet" data-yc-do="quiet" onClick={onQuiet}>{m.quiet}</button>}
     </div>
   );
   if (bare) return card;
-  return <div className={`mc-over ${pitchFont.variable}`} role="alertdialog" aria-modal="true" aria-label={m.title}>{card}</div>;
+  return <div className={`yc-over ${pitchFont.variable}`} role="alertdialog" aria-modal="true" aria-label={m.title}>{card}</div>;
 }

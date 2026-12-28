@@ -49,16 +49,16 @@ export function GroundPicture({ p, wide }: { p: Place; wide: boolean }) {
     ctxOf(c).drawImage(back, Math.round(W * 0.4995 - w * 0.735), Math.round(H * 0.125), w, h, 0, 0, w, h);
     return c;
   }, `${keyOf(p)}|${wide}`);
-  return <div ref={box} className="mc-pic" data-ready={ready ? "" : undefined} aria-hidden />;
+  return <div ref={box} className="yc-pic" data-ready={ready ? "" : undefined} aria-hidden />;
 }
 
 /** Your shirt on the peg. */
 export function PegPicture({ p }: { p: Place }) {
   const [box, ready] = usePainted((block) => paintPeg({ room: roomOf(stageOfPlace(p)), kit: kitOfPlace(p), name: shirtName(p), number: p.career?.squadNumber ?? null, block }), keyOf(p));
-  return <div ref={box} className="mc-pic" data-ready={ready ? "" : undefined} aria-hidden />;
+  return <div ref={box} className="yc-pic" data-ready={ready ? "" : undefined} aria-hidden />;
 }
 // eslint-disable-next-line @next/next/no-img-element
-export const EmptyPeg = () => <img className="mc-pic" data-ready="" src={roomPicture("new")} alt="" draggable={false} />;
+export const EmptyPeg = () => <img className="yc-pic" data-ready="" src={roomPicture("new")} alt="" draggable={false} />;
 
 /** You cut out, in front of your club's colours. */
 export function ColoursPicture({ p }: { p: Place }) {
@@ -66,9 +66,9 @@ export function ColoursPicture({ p }: { p: Place }) {
   const [box, ready] = usePainted(async (block) => { const r = await youIn(p, false, block); return r.front ?? r.back; }, keyOf(p));
   const a = kit?.a ?? "#8a6a34", b = kit?.b ?? "#3a2812";
   return (
-    <div className="mc-colours" style={{ "--a": a, "--b": b } as React.CSSProperties} data-pattern={kit?.pattern ?? "plain"} aria-hidden>
+    <div className="yc-colours" style={{ "--a": a, "--b": b } as React.CSSProperties} data-pattern={kit?.pattern ?? "plain"} aria-hidden>
       <b className="mm-display">{p.career?.squadNumber ?? ""}</b>
-      <div ref={box} className="mc-cut" data-ready={ready ? "" : undefined} />
+      <div ref={box} className="yc-cut" data-ready={ready ? "" : undefined} />
     </div>
   );
 }
