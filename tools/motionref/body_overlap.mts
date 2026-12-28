@@ -4,6 +4,7 @@
  * part"). The check any 3D build can run on a body and a set of moves.
  *
  *   npx tsx tools/motionref/body_overlap.mts [options] body.glb[@c1|c2|c3] [...]
+ *     --runs                     also the match's own jog, run and sprint (strideRun.ts)
  *     --clips=idle,walk          only these clips (default: every clip the game gives a person)
  *     --own= --mocap= --football= --casino=   other clip files (default: public/star/…)
  *     --poses=a.json,b.json      cut scenes, dumped by tools/motionref/dump-pose.mjs
@@ -285,6 +286,17 @@ for (const spec of files) {
           else if (x.prop === "position") x.bone.position.set(val[0], val[1], val[2]);
         }
       });
+    }
+  }
+  // --runs: the match's own jog, run and sprint, worked out on this body (lib/star/style3d/strideRun.ts)
+  if (opt.runs) {
+    const { GAITS, runClip } = await import("../../lib/star/style3d/strideRun");
+    const rest = new Map(Object.values(bones).map((b) => [b, [b.position.clone(), b.quaternion.clone()]] as [THREE.Object3D, [THREE.Vector3, THREE.Quaternion]]));
+    for (const n of Object.keys(GAITS)) {
+      const r = runClip(THREE, inner, bones, rest, n);
+      if (!r) continue;
+      const tr = r.clip.tracks.map((x) => { const dot = x.name.lastIndexOf("."); return { bone: bones[x.name.slice(0, dot)], prop: x.name.slice(dot + 1), it: (x as any).createInterpolant() }; });
+      check(`own_${n}`, r.clip.duration, (t) => { for (const x of tr) { const v = x.it.evaluate(t); if (x.prop === "quaternion") x.bone.quaternion.fromArray(v as number[]).normalize(); else x.bone.position.fromArray(v as number[]); } });
     }
   }
   // cut scenes: each actor's bone turns as the director posed him, put on this body
