@@ -44,6 +44,7 @@ import { blinkAt, toonFaceOf, wanderGaze } from "../style3d/toon/face";
 import { cutsceneCameraLook, type CutsceneCameraLook } from "./look";
 import { gripTo, heldPropOf, twoHandPlace, type HeldProp } from "./hold";
 import { PROP_GRIPS } from "../people/grip";
+import { surnameOf } from "@/lib/surname";
 
 export interface DirectorOptions {
   career?: CareerContext;
@@ -319,7 +320,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
 
   // ── props ──
   const txt: PropText = {
-    club: club.name, player: career?.player?.name ?? "The New Signing", surname: career?.player?.surname ?? career?.player?.name?.split(" ").slice(-1)[0] ?? "Signing",
+    club: club.name, player: career?.player?.name ?? "The New Signing", surname: career?.player?.surname ?? (surnameOf(career?.player?.name ?? "") || "Signing"),
     manager: career?.manager?.name ?? "The Manager", number: career?.player?.number ?? 9, shirt: club.shirt, trim: club.trim,
     rows: [["Seasons", String(script.text?.seasons ?? "3")], ["Weekly wage", script.text?.wage ?? "£2,500"], ["Shirt number", String(career?.player?.number ?? 9)]],
   };

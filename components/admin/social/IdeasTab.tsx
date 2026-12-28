@@ -17,6 +17,7 @@ import PostCard from "@/components/star/media/PostCard";
 import { Btn, Pill } from "@/components/admin/broadcast/BroadcastPage";
 import { Check, Field, Num, RowsEditor, Select, Text, useStudio } from "./kit";
 import type { CareerState } from "@/lib/star/types";
+import { surnameOf } from "@/lib/surname";
 
 type Mode = "match" | "moment" | "event" | "line" | "gotm" | "trends";
 type EventSpec = { id: string; subject: Subject; tags: Tag[]; importance: number; facts: Facts };
@@ -331,7 +332,7 @@ function GotmMaker() {
       <Field label="Other players' goals">
         <RowsEditor<GotmEntry> rows={rivals} onChange={setRivals} blank={() => rivalEntry("New Player", career.league[0]?.name ?? "Club", "volley from the edge", 70, `riv${Date.now() % 10000}`)}
           render={(e, set) => (<>
-            <span style={{ flex: 2 }}><Text value={e.scorer} onChange={scorer => set({ ...e, scorer, scorerShort: scorer.split(" ").slice(-1)[0] })} /></span>
+            <span style={{ flex: 2 }}><Text value={e.scorer} onChange={scorer => set({ ...e, scorer, scorerShort: surnameOf(scorer) })} /></span>
             <span style={{ flex: 2 }}><Text value={e.club} onChange={club => set({ ...e, club, synth: e.synth ? { ...e.synth, home: club } : e.synth })} /></span>
             <span style={{ flex: 3 }}><Text value={e.detail} onChange={detail => set({ ...e, detail })} /></span>
             <Num value={e.quality} min={0} max={100} onChange={quality => set({ ...e, quality })} />

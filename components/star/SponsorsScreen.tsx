@@ -16,7 +16,7 @@ import {
 import { fameOf, fameLevel, FAME_LEVELS } from "@/lib/star/fame";
 import { formatMoneyPrecise as formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import { ClubCard, PressButton, Shine, StatBar, clubTheme, rgba } from "./ui";
-import { Screen, ScreenHeader } from "./ui/Screen";
+import { Screen, STUCK_BAR, ScreenHeader } from "./ui/Screen";
 import { SegTabs, CardTitle } from "./screenKit";
 import { ADVERT_WIN } from "./relgames/AdvertShoot";
 const ADVERT_NEED_TEXT = 3;
@@ -225,7 +225,7 @@ export default function SponsorsScreen({ career, onBack, act, startTab, hud }: {
   const nextPct = next ? Math.max(0, Math.min(100, ((fame - curMin) / Math.max(1, next.min - curMin)) * 100)) : 100;
   return (
     <Screen glow={theme.glow}>
-      {hud && <div className="sticky top-0 z-30 -mx-3 -mt-3 mb-2">{hud}</div>}
+      {hud && <div data-stuck-bar className="sticky top-0 z-30 -mx-3 -mt-3 mb-2" style={{ background: STUCK_BAR }}>{hud}</div>}
       <div className="w-full flex-1">
         <ScreenHeader title="Sponsors" kicker="Your deals" onBack={onBack} />
 

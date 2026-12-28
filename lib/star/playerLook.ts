@@ -28,6 +28,7 @@
 import { hashId, type ToonHead, type ToonBody } from "./style3d/toon/bodies";
 import { likenessLook, seededLikeness, type Likeness } from "./people/likeness";
 import type { HairCut } from "./people/presets";
+import { realLookOf } from "./realLooks";
 
 export type PlayerRole = "GK" | "CB" | "FB" | "CDM" | "CM" | "CAM" | "W" | "ST";
 
@@ -38,7 +39,7 @@ export interface PlayerLookInput {
   position?: string;
   /** His real skin tone (hex), if known (face photo or nation). */
   skin?: string;
-  /** Who he looks like, if known (people/likeness.ts words). */
+  /** Who he looks like, if known (people/likeness.ts words). A real player's own is found by his id (realLooks.ts). */
   likeness?: Likeness;
 }
 
@@ -105,7 +106,7 @@ export function playerLookFor(p: PlayerLookInput): PlayerLook {
   const body = weighted(BODIES, R.build, u01(p.id, "build"));
   const height = R.h[0] + (R.h[1] - R.h[0]) * u01(p.id, "height");
   const flair = u01(p.id, "flair") < R.flair;
-  const lk = p.likeness ?? seededLikeness(p.id, { skinTone: p.skin, flair });
+  const lk = p.likeness ?? realLookOf(p.id) ?? seededLikeness(p.id, { skinTone: p.skin, flair });
   const l = likenessLook(lk, p.id, { meshes: false, shapes: false });
   const skin = p.skin ?? l.skin;
   const { head, hair, hairCut, browDark, beard } = l;

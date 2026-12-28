@@ -23,6 +23,7 @@ import type { ChanceResolved } from "../CanvasMatch";
 import { PitchShell, PitchFlash, useOnPitch, type GameResult } from "./Shell";
 import FacePic from "../FacePic";
 import { skinToneHex } from "@/lib/star/playerIdentity";
+import { surnameOf } from "@/lib/surname";
 
 const SHOTS = 5;
 
@@ -38,7 +39,7 @@ export default function WoodworkChallenge({ career, onFinish, onCancel }: { care
       const chance = 0.16 + Math.min(99, p.overall ?? 60) / 600;
       let hits = 0;
       for (let s = 0; s < SHOTS; s++) if (rng() < chance) hits++;
-      return { id: p.id ?? String(i), name: p.name.split(" ").slice(-1)[0], image: p.imageUrl, hits };
+      return { id: p.id ?? String(i), name: surnameOf(p.name), image: p.imageUrl, hits };
     });
   }, [career.season, career.week, career.squad]);
   const best = Math.max(1, ...mates.map((m) => m.hits));

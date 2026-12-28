@@ -7,6 +7,7 @@ import { AUTHORED_SCENARIOS } from "./authoredScenarios";
 import { OFF_PITCH } from "./scenarioEdit";
 import { canvasToScreen, screenToCanvas, type Tilt } from "./cameraTilt";
 import { mulberry32 } from "./season";
+import { surnameOf } from "@/lib/surname";
 
 /**
  * VISION — "WHO SHOULD I PASS TO?" (Harry, 20 Oct 2026).
@@ -705,7 +706,7 @@ export interface VisionVerdict {
 /** A man's surname, or his shirt number ("No. 65") where the data has no name. */
 const nameOf = (p: VisionPicture, i: number) => {
   const n = p.options[i]?.name?.trim() ?? "";
-  return /^No\.\s*\d+$/.test(n) ? n : n.split(" ").slice(-1)[0] ?? "";
+  return /^No\.\s*\d+$/.test(n) ? n : surnameOf(n);
 };
 
 function verdict(p: VisionPicture, result: VisionResult, picked: number | null): VisionVerdict {

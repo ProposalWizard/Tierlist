@@ -43,6 +43,13 @@ export const STANDING_CLIPS = new Set(["idle", "idle_relaxed", "idle_relaxed_m",
 /** Clips that move his feet: hips and feet stay exactly as they are, only the knees are turned to where the feet point. */
 export const KNEES_ONLY_CLIPS = new Set(["frustrated"]);
 /**
+ * Clips done on the spot whose capture had a bad toe marker (28 Dec 2026, Home's fist pump: the left toe cap bent 57
+ * degrees up and both boots rolled 20 degrees over, so his black sole faced you for as long as he celebrated). While a
+ * foot is down its boot is laid level and its toe cap flat; the ankles, knees, hips and any step or hop stay as they are.
+ * Measure any clip: scripts/people3d/footRoll.mts.
+ */
+export const LEVEL_FEET_CLIPS = new Set(["celebrate", "celebrate_fist", "celebrate_roar", "celebrate_pump", "celebrate_jump", "dejected", "hug", "handshake", "point", "frustrated"]);
+/**
  * A man sat smartly (the boss at his desk, both men signing): his knees over his feet. The capture sat on a bench, knees
  * 42 cm apart; on a bench that is a man at ease, in an office it is not. The hips and everything above stay as they are.
  */
@@ -81,18 +88,30 @@ export type RestPose = Map<THREE.Bone, [THREE.Vector3, THREE.Quaternion]>;
 export function standClip(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, key: string, stance: StanceId, smart = false): boolean {
   const seat = SMART_SEAT_CLIPS.has(clip.name) || (smart && clip.name === "sitidle");
   const kneesOnly = KNEES_ONLY_CLIPS.has(clip.name);
-  if (!(seat || kneesOnly || STANDING_CLIPS.has(clip.name)) || !standingOn()) return false;
-  const ck = `${key}|${clip.name}|${clip.duration.toFixed(4)}|${seat ? "seat" : kneesOnly ? "" : stance}`;
+  const feetOnly = LEVEL_FEET_CLIPS.has(clip.name);
+  if (!(seat || kneesOnly || feetOnly || STANDING_CLIPS.has(clip.name)) || !standingOn()) return false;
+  const ck = `${key}|${clip.name}|${clip.duration.toFixed(4)}|${seat ? "seat" : kneesOnly || feetOnly ? "" : stance}`;
   let made = CACHE.get(ck);
-  if (made === undefined) { made = solve(T, inner, bones, rest, clip, k, STANCES[stance], seat ? "seat" : kneesOnly ? "knees" : "stand"); CACHE.set(ck, made); }
+  if (made === undefined) {
+    // (the boots first where both are asked for: the knees go where the levelled boots point)
+    const run = (how: "stand" | "knees" | "seat" | "feet") => solve(T, inner, bones, rest, clip, k, STANCES[stance], how);
+    const feet = feetOnly ? run("feet") : null;
+    if (feet && kneesOnly) wear(T, clip, feet);
+    made = feet && !kneesOnly ? feet : run(seat ? "seat" : kneesOnly ? "knees" : "stand");
+    if (made && feet && kneesOnly) { const knees = made; made = [...feet.filter((t) => !knees.some((x) => x.name === t.name)), ...knees]; }
+    CACHE.set(ck, made);
+  }
   if (!made) return false;
+  wear(T, clip, made);
+  return true;
+}
+function wear(T: Three, clip: THREE.AnimationClip, made: Made[]) {
   const names = new Set(made.map((t) => t.name));
   clip.tracks = clip.tracks.filter((t) => !names.has(t.name));
   for (const t of made) clip.tracks.push(new (t.pos ? T.VectorKeyframeTrack : T.QuaternionKeyframeTrack)(t.name, t.times as never, t.values as never));
-  return true;
 }
 
-function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, S: Stance, how: "stand" | "knees" | "seat"): Made[] | null {
+function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, rest: RestPose, clip: THREE.AnimationClip, k: number, S: Stance, how: "stand" | "knees" | "seat" | "feet"): Made[] | null {
   const SP = ["Spine02", "Spine01", "Spine", "neck"]; // (the rig runs Hips, Spine02, Spine01, Spine, neck)
   const need = ["Hips", ...SP, "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"];
   if (need.some((n) => !bones[n] || !rest.get(bones[n]))) return null;
@@ -129,7 +148,7 @@ function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone
   };
   const bent = (l1: number, l2: number, deg: number) => Math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * Math.cos(deg * d2r));
 
-  const N = Math.max(8, Math.round(clip.duration * 15));
+  const N = Math.max(8, Math.round(clip.duration * (how === "feet" ? 30 : 15)));
   const times = Float32Array.from({ length: N + 1 }, (_, i) => (i / N) * clip.duration);
   const out: Record<string, Float32Array> = {};
   const write = (n: string, i: number, q: THREE.Quaternion) => { (out[n] ??= new Float32Array((N + 1) * 4)); const a = out[n]; if (i && a[i * 4 - 4] * q.x + a[i * 4 - 3] * q.y + a[i * 4 - 2] * q.z + a[i * 4 - 1] * q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); q.toArray(a, i * 4); };
@@ -167,6 +186,25 @@ function solve(T: Three, inner: THREE.Object3D, bones: Record<string, THREE.Bone
       up.addScaledVector(n, -up.y).normalize();
       leg(i, L, H, A, up, q, feet[s].q);
     });
+  } else if (how === "feet") {
+    const up = V().set(0, 1, 0), flat = (x: number, from: number, to: number) => { const e = Math.min(1, Math.max(0, (to - x) / (to - from))); return e * e * (3 - 2 * e); };
+    const toe0 = LEGS.map((L) => step(L.A, L.qF, L.toe).y);
+    for (let i = 0; i <= N; i++) {
+      const t = times[i], h = hipsAt(t), q = qA.clone().multiply(local("Hips", t));
+      LEGS.forEach((L, s) => {
+        const H = step(h, q, L.t), qT = q.clone().multiply(local(L.t, t)), K = step(H, qT, L.s), qK = qT.clone().multiply(local(L.s, t)), A = step(K, qK, L.f), qF = qK.clone().multiply(local(L.f, t));
+        // the boot: its roll taken out while the ankle is down (the way it points and its heel lift stay)
+        const D = qF.clone().multiply(L.qF.clone().invert()), f = L.fw.clone().applyQuaternion(D), ax = V().crossVectors(up, f).normalize();
+        const level = Qn().setFromRotationMatrix(new T.Matrix4().makeBasis(ax, V().crossVectors(f, ax), f)).multiply(Qn().setFromRotationMatrix(new T.Matrix4().makeBasis(V().crossVectors(up, L.fw), up, L.fw)).invert());
+        const F = qF.clone().slerp(level.multiply(L.qF), flat(A.y - L.A.y, 0.05 * size, 0.12 * size));
+        // the toe cap: flat along the grass while the toes are down, else straight on from the boot
+        const g = f.clone(); g.y = 0; g.normalize();
+        const lie = turn(0, 1, 0, Math.atan2(g.x, g.z) / d2r - L.yaw).multiply(L.qF).multiply(rq(L.toe)), on = F.clone().multiply(rq(L.toe));
+        const toe = on.slerp(lie, flat(step(A, F, L.toe).y - toe0[s], 0.03 * size, 0.08 * size));
+        write(L.f, i, qK.clone().invert().multiply(F));
+        write(L.toe, i, F.clone().invert().multiply(toe));
+      });
+    }
   } else if (how === "knees") {
     for (let i = 0; i <= N; i++) {
       const t = times[i], h = hipsAt(t), q = qA.clone().multiply(local("Hips", t));
