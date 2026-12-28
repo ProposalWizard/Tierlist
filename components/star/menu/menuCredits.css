@@ -1,0 +1,11 @@
+/* The menu's Credits (MenuCredits.tsx, card E7). */
+.mc-root { text-align: center; padding: 4px 0 8px; }
+.mm-credits-title { font-size: 34px; line-height: .9; margin: 8px 0 14px; }
+.mc-root dl { margin: 0; text-align: left; border-top: 1px solid rgba(255,214,120,.16); }
+.mc-root dl > div { display: grid; grid-template-columns: 104px 1fr; gap: 10px; padding: 10px 4px; border-bottom: 1px solid rgba(255,214,120,.16); font-size: 13px; line-height: 1.35; }
+.mc-root dt { font-weight: 900; color: #ffd24a; }
+.mc-root dd { margin: 0; font-weight: 800; color: #fff3d6; }
+.mc-root p { margin: 12px 0 0; font-size: 12px; font-weight: 800; color: rgba(255,240,215,.6); }
+.mm-root .mc-btn { display: block; width: 100%; min-height: 46px; margin-top: 14px; border: 0; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 900; color: #fff3d6; background: rgba(255,240,210,.04); box-shadow: inset 0 0 0 1.5px rgba(226,173,66,.6); }
+.mm-root .mc-btn:active { transform: scale(.985); }
+.mc-all .mc-btn { margin-top: 0; }

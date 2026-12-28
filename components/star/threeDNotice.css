@@ -1,0 +1,13 @@
+/* The "3D is slow" line (ThreeDNotice.tsx, card E8): one small line under the title or in Home's empty sky. */
+.td-line { position: absolute; left: 0; right: 0; z-index: 6; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.td-home { position: fixed; z-index: 69; }
+.td-box { pointer-events: auto; width: 100%; max-width: 428px; max-height: inherit; overflow-y: auto; border-radius: 14px; padding: 5px 5px 5px 12px; color: #fff; text-align: left;
+  background: linear-gradient(180deg, rgba(30,41,59,.96), rgba(15,23,42,.96)); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(148,163,184,.55), 0 10px 22px -10px rgba(0,0,0,.85); }
+.td-row { display: flex; align-items: center; gap: 6px; }
+.td-words { flex: 1; min-width: 0; font-size: 13px; font-weight: 900; line-height: 1.25; }
+.td-words small { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; }
+.td-box .td-fix { flex-shrink: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 900; color: #0f172a; background: linear-gradient(180deg, #e2e8f0, #cbd5e1 55%, #94a3b8); }
+.td-box .td-x { flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 10px; cursor: pointer; font-size: 17px; font-weight: 900; color: #fff; background: none; }
+.td-box ol { margin: 4px 10px 8px 0; padding-left: 20px; list-style: decimal; display: grid; gap: 6px; font-size: 13px; font-weight: 700; line-height: 1.35; color: #e2e8f0; }
+/* the club banners hang below the line while it is there */
+.mm-root[data-mm-notice] .mm-banner { top: calc(var(--td-foot, 212px) + 10px); }

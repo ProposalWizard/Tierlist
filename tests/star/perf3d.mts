@@ -1,3 +1,4 @@
+import { noticeDevice, noticeSteps } from "../../lib/star/three3d/noticeSteps";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
@@ -276,6 +277,15 @@ check(TIER_PROFILES.low.fpsCap === 30 && !TIER_PROFILES.low.shadows, "low tier: 
   check(e.index === 1, "without remember (tests, the harness) the session rung is ignored");
   e.dispose();
   noteSettledRung(null);
+}
+
+// ── the "3D is slow" line's steps, worded for what is in your hand (card E8, 28 Dec 2026) ──
+{
+  const IPAD = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15";
+  check(noticeDevice("Mozilla/5.0 (Linux; Android 11; SM-A125F) Chrome/120 Mobile") === "android" && noticeDevice("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)") === "iphone", "an Android phone and an iPhone are told apart");
+  check(noticeDevice(IPAD, 5) === "iphone" && noticeDevice(IPAD, 0) === "computer", "an iPad is not taken for a Mac");
+  for (const d of ["iphone", "android", "computer"] as const) for (const slow of [true, false]) check(noticeSteps(d, slow).length === 3, `${d}: three steps`);
+  check(!/graphics|Relaunch|window/i.test([...noticeSteps("android", true), ...noticeSteps("iphone", false)].join(" ")), "no computer words on a phone");
 }
 
 if (problems.length) {

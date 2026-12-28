@@ -12,9 +12,10 @@
 import type { StarPlayer } from "@/lib/star/types";
 import { SKIN_TONES, HAIR_COLOURS, resolveSkinTone, type SkinTone, type HairColour } from "@/lib/star/playerIdentity";
 import {
-  TOON_BODIES, TOON_BODY_LABEL, TOON_PLAYER_HEADS, TOON_HEAD_LABEL, yourToonBody, yourToonHead, toonHeadPicture,
+  TOON_BODIES, TOON_BODY_LABEL, yourToonBody, yourToonHead,
   type ToonBody, type ToonHead,
 } from "@/lib/star/style3d/toon/bodies";
+import HeadPicker from "./HeadPicker";
 
 export interface YourLook { body3d?: ToonBody; head3d?: ToonHead; skinTone?: SkinTone; hairColour?: HairColour }
 
@@ -31,21 +32,7 @@ export default function YourLookPanel({ player, onChange }: { player: StarPlayer
     <div className="mt-2 space-y-3" data-your-look>
       <div>
         <div className="mb-1 text-[10px] font-black uppercase tracking-wider text-white/70">Head</div>
-        <div className="grid grid-cols-3 gap-2">
-          {TOON_PLAYER_HEADS.map((h) => (
-            <button
-              key={h}
-              type="button"
-              data-head={h}
-              onClick={() => onChange({ head3d: h })}
-              className={`flex flex-col items-center rounded-xl border-2 p-1 ${h === head ? "border-white bg-white/15" : "border-white/15 bg-black/20"}`}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={toonHeadPicture(h)} alt="" className="h-16 w-16 rounded-lg object-cover" />
-              <span className="mt-1 text-[11px] font-black text-white">{TOON_HEAD_LABEL[h]}</span>
-            </button>
-          ))}
-        </div>
+        <HeadPicker value={head} onPick={(h) => onChange({ head3d: h })} tone="settings" />
       </div>
       <div>
         <div className="mb-1 text-[10px] font-black uppercase tracking-wider text-white/70">Build</div>

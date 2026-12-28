@@ -65,8 +65,8 @@ export const REACT_MAX_S = 4;
  * An even game, a striker: the case the plan quotes its bands for. Built by
  * the one inputs builder (lib/star/matchInputs.ts), so the ruler measures the
  * match the real match plays: context, live penalties, Mikey's corner rule and
- * Settings → Match flow (the ruler used to leave Match flow out, so it always
- * measured the Old match). Read the setting fresh with `rulerInputs()`.
+ * Match flow (the ruler used to leave it out, so it always
+ * measured the old match).
  */
 export function rulerInputs(matchFlow?: boolean): HiddenMatchInputs {
   return matchInputsFor(simpleMatchSpec({ teamStrength: 70, oppStrength: 70, skill: 65, position: "ST", matchFlow }));
