@@ -24,7 +24,7 @@ uniform vec4 uFiBrowB; // length, gap, taper, peak
 uniform vec4 uFiMouth; // half width, upper lip, lower lip, lip tone
 uniform float uFiGrey;
 uniform float uFiFringe; // how far out his bare forehead is under a modelled fringe (0: no fringe): what stands off it is hair
-uniform float uFiSoft; // 1 a woman: no shade round her mouth, softer hollows
+uniform float uFiSoft; // 0 … 1 a dark-skinned woman: her lips in her own colour
 uniform vec4 uFiMarks; // freckles, age, blush, mole (0/1)
 uniform vec4 uFiMole;  // mole x, mole y, mouth dy, brow density
 uniform vec4 uFiBeard; // cheeks, chin, moustache, density
@@ -121,6 +121,12 @@ export const FI_DRAW = /* glsl */ `
     vec3 lh = (c / max(c.g, 1e-4)) / (uSkinAvg / max(uSkinAvg.g, 1e-4)) - 1.0;
     float lipK = fiFront * (1.0 - smoothstep(0.8, 1.05, lq)) * smoothstep(0.06, 0.3, max(lh.r, lh.b * 0.8)) * smoothstep(0.06, 0.2, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)) * (1.0 - smoothstep(0.2, 0.6, hairM));
     col = mix(col, col * vec3(1.02, 0.66, 0.7) + vec3(0.012, 0.0, 0.003), lipK * uFiMouth.w);
+    // (a dark-skinned woman: her file's lips are a light woman's pink, patchy red with a pale rim on her: a lip colour of her own)
+    if (uFiSoft > 0.0) {
+      float lw = fiFront * (1.0 - smoothstep(1.02, 1.2, lq)) * smoothstep(0.02, 0.1, max(lh.r, lh.b * 0.8));
+      float sh = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4), 0.12, 0.8);
+      col = mix(col, uFiLip * (0.35 + 0.85 * sh), lw * uFiSoft);
+    }
   }
   // grey comes at the temples first, in single hairs
   if (uFiGrey > 0.01 && r.y > fiEyeY - 0.03) {
@@ -135,8 +141,9 @@ export const FI_DRAW = /* glsl */ `
       // age, in the painting's own hand: broad soft shades, no thin lines but the forehead's
       float ty = clamp((fiNoseY + 0.002 - r.y) / (fiNoseY + 0.002 - (fiMouthY - 0.004)), 0.0, 1.0);
       float fxl = mix(0.023, fiMw0 + 0.009, ty);
-      float fold = smoothstep(-0.008, -0.0005, fiAx - fxl) * (1.0 - smoothstep(0.0, 0.0022, fiAx - fxl)) * smoothstep(0.02, 0.25, ty) * (1.0 - smoothstep(0.7, 1.0, ty));
-      col *= fiWarm(1.0 - 0.3 * fold * uFiMarks.y * fiSk);
+      // (soft both ways and let go before the mouth: a hard outer edge drew a box round the lips of every man past forty five)
+      float fold = fiBell(fiAx - fxl, 0.0042) * smoothstep(0.0, 0.3, ty) * (1.0 - smoothstep(0.45, 0.85, ty));
+      col *= fiWarm(1.0 - 0.15 * fold * min(uFiMarks.y, 1.0) * fiSk);
       float bag = fiBell(fiAx - uFiLm1.y, uFiEye.x * 0.8) * fiBell(r.y - (fiEyeY - uFiEye.z - 0.0062), 0.003);
       col *= fiWarm(1.0 - 0.24 * bag * uFiMarks.y * fiSk);
       vec2 cf = vec2(abs(fiX) - uFiLm1.y - uFiEye.x * 1.12, r.y - fiEyeY);

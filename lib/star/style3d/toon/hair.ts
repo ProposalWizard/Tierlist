@@ -23,6 +23,7 @@
  * still hair does. Not updated (or the head still): exactly the modelled hair.
  * Loaded with withMeshopt (RUL-3D-007); a file is fetched once per page.
  */
+import { isAllowedHead } from "../../people/allowedLooks";
 import { followSkull } from "./faceShapeApply";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -388,6 +389,6 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
 
 /** Load and wear in one go. */
 export async function wearToonHair(T: Three, loader: { loadAsync(url: string): Promise<unknown> }, p: Person3D, hair: ToonHair, opts: { outline?: number; castShadow?: boolean } = {}): Promise<ToonHairOn | null> {
-  if (!p.toonHead || !toonHairFits(p.toonHead)) return null;
+  if (!p.toonHead || isAllowedHead(p.toonHead) || !toonHairFits(p.toonHead)) return null;   // (never on a sculpted head: RUL-3D-026)
   return addToonHair(T, p, await loadToonHair(loader, hair, p.toonHead), hair, opts);
 }

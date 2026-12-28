@@ -46,11 +46,13 @@ import { playerStyleLook, type PlayerStyleLook } from "./style3d/toon/look";
 import { matchPlayerStyle } from "./style3d/toon/matchLook";
 import { TOON_FACE_LANDMARKS } from "./style3d/toon/faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./style3d/toon/faceFileLandmarks";
-import { TOON_HEADS, TOON_ALL_HEADS, toonHeadIsSuit, toonFileFor, toonFileIsJudged, TOON_BUILD_SCALE, TOON_SUIT_HEADS, TOON_HEM_FIX, hashId, toonBodyFor, toonHeadFor, toonYou, toonWearsSuit, toonKey, type ToonBody, type ToonHead } from "./style3d/toon/bodies";
+import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonHeadIsSuit, toonFileFor, toonFileIsJudged, TOON_BUILD_SCALE, TOON_SUIT_HEADS, TOON_HEM_FIX, hashId, toonBodyFor, toonHeadFor, toonYou, toonWearsSuit, toonKey, type ToonBody, type ToonHead } from "./style3d/toon/bodies";
 import { patchToonBody, toonUniforms, toonShirtLayout } from "./style3d/toon/shader";
 import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/proportions";
 import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
+import { wearOwnBeard } from "./style3d/toon/faceClean";
+import { allowedCut, allowedHair, allowedHead } from "./people/allowedLooks";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
 import type { ToonHair } from "./style3d/toon/hairStyles";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, RELAXED_FINGERS_DEG } from "./three3d/runPosture";
@@ -224,7 +226,7 @@ export interface PersonLook {
    * Style A: a modelled hairstyle worn on his close-cut head (style3d/toon/hairStyles.ts; a footballer's likeness,
    * lib/star/people/likeness.ts), put on when its file is in. null takes one off. Unset: whatever he has stays.
    */
-  hairMesh?: ToonHair | null;
+  hairMesh?: ToonHair | null; // (not worn since 28 Dec 2026: no hair is laid on a man's head, RUL-3D-026)
 }
 
 // ── Loading ───────────────────────────────────────────────────────────────
@@ -235,7 +237,8 @@ const cache = new Map<string, Promise<GLTF>>();
  * Style A, ONE head only (Home and the title screen show just you, so they
  * never fetch the other heads). makePerson3d reads it like loadPeople3d's set.
  */
-export function loadToonHead(loader: { loadAsync(url: string): Promise<unknown> }, head: ToonHead): Promise<GLTF> {
+export function loadToonHead(loader: { loadAsync(url: string): Promise<unknown> }, asked: ToonHead): Promise<GLTF> {
+  const head = allowedHead(asked);
   const url = toonFileFor(head);
   let g = cache.get(url);
   if (!g) {
@@ -271,7 +274,7 @@ export function loadPeople3d(loader: { loadAsync(url: string): Promise<unknown>;
   // A football scene passes its own `style` (toon/matchLook.ts: realistic players in a match).
   if (which !== "anims" && style === "new") {
     // only the heads this scene needs (a manager: the suits); a head not loaded falls back (makePerson3d)
-    const want = heads ?? (which === "manager" ? TOON_SUIT_HEADS : TOON_HEADS);
+    const want = heads?.map((h) => allowedHead(h)) ?? (which === "manager" ? TOON_SUIT_HEADS : [...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS]);
     const all = Promise.all(TOON_ALL_HEADS.map((b) => {
       if (!want.includes(b)) return Promise.resolve(undefined as unknown as GLTF);
       const url = toonFileFor(b);
@@ -329,7 +332,7 @@ function people3dPlainFiles(): string[] {
   const anims = (body === "new" ? ONEBODY_FILES : PEOPLE3D_FILES).anims;
   const plain = body === "new" && humanBodyLook() === "human" ? HUMAN3D_FILE : (body === "new" ? ONEBODY_FILES : PEOPLE3D_FILES).player;
   // the 3D match draws realistic players (toon/matchLook.ts) while the rest of the game is Style A: fetch both
-  if (playerStyleLook() === "new") return [...TOON_HEADS.map((h) => toonFileFor(h)), ...(matchPlayerStyle() === "old" ? [plain] : []), anims];
+  if (playerStyleLook() === "new") return [...[...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS].map((h) => toonFileFor(h)), ...(matchPlayerStyle() === "old" ? [plain] : []), anims];
   return [plain, anims];
 }
 let warming: Promise<void> | null = null;
@@ -695,6 +698,8 @@ export function makePerson3d(
     const suitWanted = opts.suit ?? toonWearsSuit(role, opts.human?.outfit);
     toon = opts.toonBody ?? (opts.you ? toonYou().body : toonBodyFor(id));
     toonHead = opts.toonHead ?? (opts.you && !suitWanted ? toonYou().head : toonHeadFor(id, suitWanted));
+    // (a head off the list is never put on a man; a woman's or a kid's own file sits in h3's place: people/women3d.ts)
+    if (!/^toon-[wk]\d/.test(String(tg.toonBodies[TOON_ALL_HEADS.indexOf(toonHead)]?.scene.userData.model ?? ""))) toonHead = allowedHead(toonHead);
     if (!tg.toonBodies[TOON_ALL_HEADS.indexOf(toonHead)]) {
       // that head was not loaded for this scene: the nearest loaded one of the same kind (kit or suit)
       const same = (h: ToonHead) => toonHeadIsSuit(h) === suitWanted;
@@ -1048,9 +1053,10 @@ export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
   u.uSkinK.value = ratio(look.skin, m.skinAvg);
   { const t = lin(T, look.skin); u.uSkinTone.value = new T.Vector3(t.r, t.g, t.b); }
   // Hair: the chosen colour, shaded strand by strand as the texture is.
+  const wornHair = p.toonHead ? allowedHair(p.toonHead, look.hair, look.grey) : look;
   const hair = m.model === "manager"
-    ? new T.Color(look.hair ?? "#3a2a20").lerp(new T.Color("#c9c9c9"), look.grey ?? 0.6)
-    : lin(T, look.hair ?? "#2b1b12");
+    ? new T.Color(wornHair.hair ?? "#3a2a20").lerp(new T.Color("#c9c9c9"), wornHair.grey ?? 0.6)
+    : lin(T, wornHair.hair ?? "#2b1b12");
   u.uHairK.value = new T.Vector3(hair.r, hair.g, hair.b);
   if (look.kit) {
     u.uShirt.value = lin(T, look.kit.shirt);
@@ -1070,12 +1076,10 @@ export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
   if (u.uShade) u.uShade.value.w = look.browDark ?? 0;
   // your barber's cut and beard step (toonYou().hairLook) wherever a scene dresses you without naming a haircut
   const hc = look.hairCut ?? (p.you && p.toonHead && toonYou().hairLook?.head === p.toonHead ? toonYou().hairLook!.cut : undefined);
-  if (u.uHairCut) u.uHairCut.value.set(hc?.scalp ?? 0, hc?.beard ?? 0, hc?.stubble ?? 0, hc?.pattern ?? 0);
-  // a modelled hairstyle (a likeness): loaded once per page, worn on this body (yourHair.ts wearHairOn)
-  if (look.hairMesh !== undefined && p.toonHead && !p.you) {
-    const style = look.hairMesh;
-    void import("./style3d/toon/yourHair").then((m) => m.wearHairOn(T, p, style)).catch((e) => console.error("hair", e));
-  }
+  // (the last gate: a man's head as it was sculpted, its own beard on or off, whatever was asked: people/allowedLooks.ts)
+  const ownBody = /^toon-[wk]\d/.test(String(m.file ?? "")), cut = p.toonHead && !ownBody ? allowedCut(p.toonHead, hc) : hc;
+  if (u.uHairCut) u.uHairCut.value.set(cut?.scalp ?? 0, cut?.beard ?? 0, cut?.stubble ?? 0, cut?.pattern ?? 0);
+  if (p.toonHead && !ownBody) wearOwnBeard(T, p);
   if (u.uBadgeOn) {
     u.uBadgeOn.value = look.badge ? 2 : 1;
     if (look.badge) u.uBadge.value = look.badge;

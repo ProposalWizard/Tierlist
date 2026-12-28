@@ -25,8 +25,9 @@ ok(mean((id) => greyAt(id, ageLook(id, 25))) === 0 && mean((id) => greyAt(id, ag
 ok(ids.every((id) => [16, 20, 26, 33, 45, 65].every((y) => { const s = at(id, y).shape as Record<string, number>; return Object.entries(FACE_LIMITS.shape).every(([k, [a, b]]) => { const r = AGE_ROOM[k as keyof typeof AGE_ROOM] ?? [0, 0]; return s[k] === undefined || (s[k] >= a - r[0] - 1e-9 && s[k] <= b + r[1] + 1e-9); }); })), "every face inside the limits at every age");
 ok(beardForAge(BEARD_STYLES.full, 1) === BEARD_STYLES.full && beardStepCap(0) === 0, "all of it, or none");
 // your own player and the barber: a beard started and left for 20 weeks
-const c = (age: number) => ({ hair: "buzz.s.0.1.1", player: { age }, season: 1, week: 21 }) as never;
-const steps = [16, 18, 20, 22, 25].map((a) => hairNow(c(a), "h2").beard);
+const c = (age: number) => ({ hair: "own.s.0.1.1", player: { age }, season: 1, week: 21 }) as never;
+const steps = [16, 18, 20, 22, 25].map((a) => hairNow(c(a), "h6").beard);
 ok(steps[0] === 0 && steps[4] === 4 && steps.every((s, i) => i === 0 || s >= steps[i - 1]), `your beard after 20 weeks at 16, 18, 20, 22, 25: step ${steps.join(", ")} of 4`);
+ok(hairNow(c(25), "h2").beard === 0, "on a head with no beard modelled in, none grows (RUL-3D-026)");
 ok(yourHairLook3d(c(16), "h2").age === 16, "your age goes with your look");
 console.log(bad ? `FAIL ${bad}` : "PASS"); process.exit(bad ? 1 : 0);

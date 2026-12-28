@@ -2,7 +2,7 @@
  * A FOOTBALLER'S LIKENESS → HIS STYLE A LOOK (lib/star/people/likeness.ts, 17 Dec 2026): the four words
  * (skinTone, hairColour, hairStyle, facialHair) give the same man every time, a style only on a hair texture it
  * suits, a beard only on a head with one modelled in, modelled hair only when the caller can load it, and the real
- * match's seeded men (playerLook.ts) only on the six heads it loads.
+ * match's seeded men (playerLook.ts) only on the heads it loads.
  */
 import { likenessLook, seededLikeness, skinIndexOf, hairColourOf } from "../../lib/star/people/likeness";
 import { playerLookFor } from "../../lib/star/playerLook";
@@ -36,9 +36,10 @@ for (const hairStyle of STYLES) for (const skinTone of SKINS) for (const facialH
   // 4. a beard is a modelled one; without one the face is stubble at most
   if (a.beard === "beard") check(!!HEAD_BEARD[a.head] && (a.hairCut.beard ?? 0) < 0.5, `beard on ${a.head}`);
   if (facialHair === "none" && HEAD_BEARD[a.head]) check(a.hairCut.beard === 1, `clean-shaven on ${a.head}`);
-  if (/bald/.test(hairStyle)) check(a.hairCut.scalp === 1, "bald is bald");
+  // 5. nobody is bald, shaved or painted (RUL-3D-026): the words get the nearest sculpted head
+  check(!a.hairCut.scalp && !a.hairCut.stubble && !a.hairCut.pattern && !a.hairMesh, `${hairStyle}: a sculpted head as it is`);
 }
-// 5. the real match's seeded men: the six heads it loads, no modelled hair, and coily hair never on a quiff/bun/fringe
+// 6. the real match's seeded men: the heads it loads, no modelled hair, and coily hair never on a quiff/bun/fringe
 const heads = new Set<string>();
 for (let i = 0; i < 600; i++) {
   const l = playerLookFor({ id: `sp_${i}`, position: ["GK", "CB", "W", "ST", undefined][i % 5] });

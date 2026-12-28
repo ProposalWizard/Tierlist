@@ -186,7 +186,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   const base = k(pl);
   check(k({ ...pl, player: { ...pl.player, skinTone: "dark" } }) !== base, "skin changes the picture");
   check(k({ ...pl, player: { ...pl.player, hairColour: "blond" } }) !== base, "hair colour changes the picture");
-  check(k({ ...pl, hair: "buzz.w.0.." }) !== base, "a barber's cut changes the picture");
+  check(k({ ...pl, hair: "own.w.0.1.1" }) !== base, "a trim (your hair back to its first length) changes the picture");
   check(k({ ...pl, player: { ...pl.player, club: "Arsenal" } }) !== base, "the club (kit) changes the picture");
   check(k({ ...pl, currentBoot: { ...pl.currentBoot, id: "elite-l5", baseId: "elite", level: 5 } }) !== base, "new boots change the picture");
   check(k({ ...pl, ownedItems: [] }) !== base, "taking off the shades and chain changes the picture");

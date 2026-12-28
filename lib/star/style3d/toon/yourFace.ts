@@ -26,7 +26,8 @@ import { HEAD_BEARD } from "../../people/paint";
 import { toonYou, yourOwnToonHead, type ToonHead, type ToonPick } from "./bodies";
 import { BEARD_STYLES, IRIS_COLOURS, browOf, eyeOfShape, faceIdFor, type BrowStyle, type EyeShape, type FaceId, type IrisName } from "./faceId";
 import type { FaceShape } from "./faceShape";
-import { applyToonFaceId, hasToonFaceId, setToonBeard, setToonHair } from "./faceIdApply";
+import { applyToonFaceId, hasToonFaceId, setToonHair } from "./faceIdApply";
+import { wearOwnBeard } from "./faceClean";
 
 /** One head's own face, read off its picture (toonHeadPicture). Lengths in metres on the head, as they are drawn. */
 interface HeadFace {
@@ -140,7 +141,7 @@ export function wearYourFace(T: typeof import("three"), p: Person3D, detail?: nu
 }
 /** The barber's step on a face already on (yourHair.ts registerYou, when your look changes with a place open). */
 export function refreshYourBeard(T: typeof import("three"), p: Person3D): void {
-  if (p.you && p.toonHead && hasToonFaceId(p)) { setToonHair(T, p, yourHairGrown(toonYou())); setToonBeard(T, p, yourBeard(toonYou(), p.toonHead)); }
+  if (p.you && p.toonHead && hasToonFaceId(p)) { setToonHair(T, p, yourHairGrown(toonYou())); wearOwnBeard(T, p); }
 }
 
 /** The bench's before picture only: `?yourface=old` on a test page keeps the face painted in the head's file. */
