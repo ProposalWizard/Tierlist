@@ -14,7 +14,7 @@ import "@/components/star/ui/pitchLook.css";
 import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
 import { freshItem } from "@/lib/star/fame";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/bodies";
 import { setBallCard } from "@/lib/star/ballDesign";
 import { yourHairLook3d, hairLookKey, withHairStarted, applyMirror } from "@/lib/star/barber";
@@ -181,6 +181,8 @@ import { playTapCheer, prepareTapCheer } from "@/lib/star/loading/introCheer";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
+import CareerWait from "@/components/star/loading/CareerWait";
+import { setCareerWait } from "@/lib/star/loading/careerWait";
 import { programmeFor } from "@/lib/star/loading/programme";
 /** A lazy screen's waiting cover: its section's loading screen, from the tap (the place carries the same one on). */
 const loadingCover = (section: LoadSection) => () => <LoadingCurtain section={section} loading />;
@@ -3175,9 +3177,11 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (slot === activeSlotRef.current && !career) { setPhase("profile-setup"); return; }
     handleStartNewInSlot(slot);
   }, [career, handleStartNewInSlot]);
+  /** A save picked on the main menu is loading: the menu stays up under the wait (card B5). */
+  const loadFromMenu = useRef(false);
   const handleTitleLoad = useCallback((slot: number) => {
     setTitleOpen(false);
-    if (slot !== activeSlotRef.current) { handleSwitchSave(slot); return; }
+    if (slot !== activeSlotRef.current) { loadFromMenu.current = true; handleSwitchSave(slot); return; }
     // The save you were last in: another device may have saved a newer version
     // since this page loaded. Ask the cloud, and load again only if it has.
     if (PACKED_APP) return;
@@ -3933,16 +3937,20 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [career, phase, lastMatchStats, playedFixture, signedIn, titleOpen]);
   useEffect(() => () => clearMusicScene("page"), []);
 
+  // The menu stays up while a save loads when you came from it (its career is still the one you left).
+  const menuDuringLoad = cloudLoading && (loadFromMenu.current || (titleOpen && !!career));
+  useLayoutEffect(() => {
+    if (!cloudLoading) loadFromMenu.current = false;
+    setCareerWait({ loading: cloudLoading, menu: menuDuringLoad });
+  }, [cloudLoading, menuDuringLoad]);
+  useEffect(() => () => setCareerWait(null), []);
+
   // ---------- RENDER ----------
   // The first load's opening (BootScreen) stays up through this "Loading career…" and lifts here.
   if (!cloudLoading) bootDone();
-  if (cloudLoading) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white/60 text-sm font-bold animate-pulse">Loading career…</div>
-      </div>
-    );
-  }
+  // Any later wait is a switch of save (card B5, lib/star/loading/careerWait.ts): from the main menu the menu stays
+  // up as it was, and the golden ball comes over it only if the wait is a long one.
+  if (cloudLoading && !menuDuringLoad) return <div className="min-h-screen bg-black" aria-busy="true" />;
 
   // A career only ever exists tied to an account — see the note on
   // `signedIn` above. Nothing past this point (ProfileSetup included) ever
@@ -3986,16 +3994,16 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       />
     );
   }
-  if (titleOpen) {
+  if (titleOpen || menuDuringLoad) {
     return (
       <MainMenu
         career={career}
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
         onContinue={() => setTitleOpen(false)}
-        onNewGameInSlot={handleTitleNewGame}
-        onLoadSlot={handleTitleLoad}
-        onDeleteSlot={handleDeleteSave}
+        onNewGameInSlot={cloudLoading ? () => {} : handleTitleNewGame}
+        onLoadSlot={cloudLoading ? () => {} : handleTitleLoad}
+        onDeleteSlot={cloudLoading ? () => {} : handleDeleteSave}
         onRestored={handleRestoredSave}
         onSavesChanged={() => bumpSaves(v => v + 1)}
         accountScope={scopeRef.current}
@@ -6227,6 +6235,7 @@ export default function StarDevPage() {
   return (
     <>
       {ui === null ? null : ui === "old" ? <LegacyStarDevPage Match={OldUiMatch} /> : <NewUiStarDevPage />}
+      {ui === "new" && <CareerWait />}
       <Boot ui={ui} />
     </>
   );

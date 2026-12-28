@@ -88,7 +88,7 @@ function iconReady(el: HTMLImageElement | null) {
   window.setTimeout(go, 2500);
 }
 
-function IconMotion({ style }: { style?: CSSProperties }) {
+export function IconMotion({ style }: { style?: CSSProperties }) {
   return (
     <div className="lc-boot-v lc-im" data-v="boot-icon-motion" data-default={IDS[0] === "boot-icon-motion" ? "" : undefined} style={style} suppressHydrationWarning>
       <div className="lc-im-cam">

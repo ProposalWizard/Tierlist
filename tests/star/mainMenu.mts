@@ -99,7 +99,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/data-ready/.test(menu) && /\.decode\(\)/.test(menu), "pictures dark until decoded");
   const page = read("app/star-dev/page.tsx");
   check(/<MainMenu\b/.test(page) && !/<TitleScreen\b/.test(page), "the New UI's front door is the main menu");
-  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had");
+  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{cloudLoading \? \(\) => \{\} : handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{cloudLoading \? \(\) => \{\} : handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had (held still while a save loads, card B5)");
   check(!fs.readdirSync(path.join(root, "components/star/legacy")).some((f) => f.endsWith(".tsx") && /star\/menu\//.test(read(path.join("components/star/legacy", f)))), "the Old UI is untouched");
 }
 
