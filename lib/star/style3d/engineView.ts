@@ -512,10 +512,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
   /** THE KICK CAMERA (kickView.ts): one take, down to the ball where it lies and out after it. `w`: how far in (0..1). `big`: the ball under a held finger, times its size. */
-  const kick = { live: false, low: false, t: 0, tapAt: 0, w: 0, pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
+  const kick = { live: false, low: false, t: 0, tapAt: 0, w: 0, at: new THREE.Vector3(), pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
   let mssGone = false; // the ball has really left your foot this kick
   const mssCamObj = new THREE.PerspectiveCamera();
-  const mssV = new THREE.Vector3();
+  const mssV = new THREE.Vector3(), kickFrom = new THREE.Vector2(), kickTo = new THREE.Vector2();
   for (let i = 0; i < GOLD_POOL; i++) {
     const m = new THREE.SpriteMaterial({ map: goldTex, color: "#ffd75e", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const s = new THREE.Sprite(m); s.visible = false; s.renderOrder = 5; root.add(s); goldSparks.push(s);
@@ -2540,6 +2540,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         kick.t += dt; kick.tapAt = mssKickBall.tap?.at ?? 0;
         const br = BALL_R * SIZE3D.ball;
         const v = kickCam(kb, { x: kx, y: kz }, br, camera.aspect);
+        kick.at.set(kb.x - CX, br, kb.y);
         kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]); kick.fov = v.fov;
         mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
         kick.q.copy(mssCamObj.quaternion);
@@ -2551,8 +2552,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (!low && kick.w <= 0) kick.live = false;
       if (kick.live) {
         const kw = kick.w * kick.w * (3 - 2 * kick.w);
+        // the ball it goes down to never leaves the picture on the way: its place on the glass goes straight from the one view to the other
+        const seen = (o: typeof kickFrom) => { camera.updateMatrixWorld(); mssV.copy(kick.at).applyMatrix4(camera.matrixWorldInverse); const t = Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.05, -mssV.z); return o.set(mssV.x / (t * camera.aspect), mssV.y / t); };
+        seen(kickFrom);
         camera.position.lerp(kick.pos, kw); camera.quaternion.slerp(kick.q, kw);
         camera.fov += (kick.fov - camera.fov) * kw; camera.near = 0.05; camera.far = 700;
+        if (kw < 1) {
+          kickFrom.lerp(kickTo.set(0, 1 - 2 * KICK_CAM.ballFr), kw);
+          const t = Math.tan((camera.fov * Math.PI) / 360);
+          for (let n = 0; n < 2; n++) { seen(kickTo); camera.rotateX(Math.atan(kickTo.y * t) - Math.atan(kickFrom.y * t)); camera.rotateY(Math.atan(kickFrom.x * t * camera.aspect) - Math.atan(kickTo.x * t * camera.aspect)); }
+        }
         camera.updateProjectionMatrix(); camera.updateMatrixWorld();
         arenaClip.constant = 1e6; seatClip.constant = 1e6;
         lean *= 1 - kw;
