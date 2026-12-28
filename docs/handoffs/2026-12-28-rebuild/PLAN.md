@@ -144,3 +144,10 @@ quadruple or 8x how many people ur making - also for managers, staff and women"
 - 48 new people (8 times the six), in batches of 8: 24 players, 10 managers and staff (men), 14 women (players, managers, staff).
 - Every one has hair that grows week by week, and a beard that grows where he has one. Shown at 0, 8, 16 and 24 weeks.
 - Only the heads a match or scene needs are downloaded.
+
+## Match players must never read skinny or blocky (Harry, 28 Dec 2026, evening)
+
+"why are you trying to go back to this skinny blocky model again". The body file had not changed: taking the outline off that morning had taken about 2 cm off every arm and leg.
+- Match men are filled out by that much below the neck (`CAREER_MEN.fillM`, smallMen.ts), with no outline.
+- The men nearest you always draw in full detail.
+- Any change to how a match man is drawn (line, light, detail, size) goes beside the old one, zoomed in, before it is pushed.
