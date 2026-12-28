@@ -12,7 +12,7 @@ export default function OpeningUnlocked({ id, onUse, onClose }: { id: OpeningId;
   return (
     <div className="fixed inset-0 grid place-items-center bg-black/80 p-5" style={{ zIndex: 95 }} data-opening-unlocked={id}>
       <div role="dialog" aria-modal="true" aria-label={`New opening: ${o.name}`} className="kit-rise w-full max-w-[340px] rounded-3xl p-4 text-center text-white"
-        style={{ background: "var(--sk-card, linear-gradient(180deg, #1f2937, #0b1220))", boxShadow: "inset 0 0 0 1.5px #fbbf24, 0 20px 50px -10px rgba(0,0,0,.9)" }}>
+        style={{ /* a solid floor: the skins' cards are see-through, and Home's words showed behind this one's */ background: "var(--sk-card, linear-gradient(180deg, #1f2937, #0b1220)), #0b1626", boxShadow: "inset 0 0 0 1.5px #fbbf24, 0 20px 50px -10px rgba(0,0,0,.9)" }}>
         <div className="text-[12px] font-black uppercase tracking-[0.18em] text-white/85">New opening</div>
         <div className="mt-1 text-[24px] font-black uppercase leading-tight text-amber-300">{o.name}</div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
