@@ -1188,31 +1188,6 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. It is for the team."],
     dev: "app/admin/research/page.tsx · lib/research.ts (RESEARCH: one line per write-up; topic, date, by) · registered in lib/adminRegistry.ts (group research, Studio)",
   },
-  "/star-shootout-dev": {
-    title: "Shootout habits",
-    what: "A penalty shootout on the real match where the keeper remembers where you put your earlier kicks and leans that way. Mix it up or get read. A test: the real game is unchanged.",
-    buttons: [
-      { group: "Top panel", items: [
-        ["Keeper reads habits: On / Off", "On: the keeper facing your kicks leans towards where most of your kicks went. Off: he reads only the kick in front of him, as in the real game. Your kicks are still listed either way."],
-        ["Reset", "Starts a brand-new shootout and forgets every kick you have taken."],
-        ["The bar (← Left · Middle · Right →)", "Which way he leans and how hard. Green = barely, amber = a fair bit, red = he is reading you. He needs 2 of your kicks before he leans, and a mixed-up taker is never read."],
-        ["Reading you N%", "How strongly he leans: 100% = the most he ever leans (then on 6 kicks in 10 he goes your usual way whatever your body says)."],
-        ["Your kicks", "Every kick you have taken since the last Reset: left, middle or right as YOU look at the goal, and low or high (under or over about halfway up the goal, where it crossed the line or met the keeper)."],
-      ] },
-      { group: "The shootout", items: [
-        ["Drag the ball", "Takes your penalty, exactly as in a match. On this page you take every kick for your side, so he gets enough kicks to read; the other side's kicks are taken for them."],
-        ["Another shootout", "After a shootout ends: a new one. He still remembers your kicks; only Reset forgets them."],
-      ] },
-      { group: "Page", items: [
-        ["Eye (bottom right)", "This guide."],
-        ["← (top left)", "Back to the Match tests group page."],
-      ] },
-    ],
-    saving: ["Nothing. Your kicks and the switch live on this screen only and are gone when you leave or press Reset."],
-    inGame: ["Nowhere yet: a test. Real shootouts keep today's keeper, who reads only the current kick."],
-    needs: ["Real squads need the normal Supabase connection; without it both sides are made-up players (the kicks still work)."],
-    dev: "app/star-shootout-dev/page.tsx · components/star/ShootoutPlay.tsx (`readsHabits`, `onHabits`) · components/star/EnginePlay.tsx (`penaltyRead` passed through) · lib/star/penaltyKeeper.ts (`readKickHabits`, `KICK_HABITS`, `habit`, `sideWithHabit`) · lib/star/keeperBrain.ts (the run-up hop uses `sideWithHabit`) · tests/star/penaltyKeeperHabits.mts",
-  },
   "/star-aerials-dev": {
     title: "Headers and volleys",
     what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with the old ball screen, on the real match. Also one aerial move forced at a time.",
@@ -2687,33 +2662,6 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. It is for the team: this is the real movement our cut scenes and animations are being rebuilt to match."],
     dev: "app/admin/motion-refs/page.tsx · lib/motionRefs.ts (MOTION_REFS: one line per clip; shared with later tools) · files in public/admin/motion-refs/: hq/<scene>.mp4 + .jpg (Nano Banana Pro 4K picture, then Seedance 2.5 video, 480p), r1/<scene>.mp4 (GPT Image 2.5 picture, then Kling 3.0 video), game/ (stills of our game), ours/<scene>.mp4 (OUR clip: drop a file with the scene's name here, e.g. ours/handshake.mp4, and the Ours slot plays it) · registered in lib/adminRegistry.ts (group players, admins only).",
   },
-  "/star-update-dev": {
-    title: "Oct 13 update",
-    what: "The whole Oct 13 gameplay update behind one Old | New switch: shot power, the contact field (strike the side of the ball to curl it low), keepers, team-mates shooting, and match feel. Each part also has its own row.",
-    buttons: [
-      { group: "Top", items: [
-        ["← (top left)", "Back to the Match tests group page."],
-      ] },
-      { group: "The whole update", items: [
-        ["New / Old", "Flips every part at once, on this phone. New also plays in your real career matches on this phone. Starts on Old."],
-        ["Play your career → / Play Area →", "Opens the real game or the Play Area to try it."],
-      ] },
-      { group: "Each part", items: [
-        ["New / Old on each row", "One part on its own. If they don't all match, the big switch shows Mixed. The last three rows are v0.15 parts the update was measured with; they also sit in Settings → Match (New in v0.15)."],
-      ] },
-      { group: "Match feel", items: [
-        ["The feel card", "The Match feel pictures, sounds and sliders, the same as on the Animations page."],
-      ] },
-    ],
-    saving: [
-      "This phone only, instantly. Nobody else's game changes.",
-    ],
-    inGame: [
-      "Every real match on this phone plays the parts set to New.",
-      "There is no row for this in Settings: the switch lives here until the update is decided (Harry, 12 Oct 2026).",
-    ],
-    dev: "app/star-update-dev/page.tsx · lib/star/oct13Update.ts (the switch) · rows in lib/star/lookRows.ts · physics in lib/star/shotFeel.ts, keeperBrain.ts, canvasEngine.ts (KEEPER_FEEL, MATE_CARRY) · feel in lib/star/matchFeel.ts · tests/star/gameplay13.mts, matchFeel.mts.",
-  },
   "/star-animations-dev": {
     title: "2D Animations",
     what: "Every New player animation (keeper saves, touches, shots, passes, headers, blocks, clearances) looping next to how the Old game drew that moment, with the dials and switches that size them.",
@@ -3366,34 +3314,6 @@ export const ADMIN_GUIDES = {
     dev: "app/star-radar-dev/page.tsx · components/star/MatchRadar.tsx · lib/star/matchRadar.ts (calls tick/resolveScenario in lib/star/hiddenMatch.ts) · Fun targets: components/star/FunTargetsReport.tsx, lib/star/funTargets.ts (the table), lib/star/funTargetsMeasure.ts, tests/star/funTargets.mts · Real world: components/star/RealWorldTable.tsx, lib/star/sim/realTargets.json (scripts/opendata/reduce_resource.py; credits in lib/star/dataCredits.ts)",
   },
 
-  "/star-pc-match-dev": {
-    title: "PC match + radar",
-    what: "The real eleven-a-side match on the left and the whole pitch from above on the right, the layout of the old five-a-side page on the real game. On a phone the radar folds under the match.",
-    buttons: [
-      {
-        items: [
-          ["↻ New match / ↻ Play another", "A different match (the next seed), from kick-off."],
-          ["View: 2D | 3D", "The match screen's picture. 3D is the career's Match view 3D picture, switched on this page only: it does not change your Settings. On a slow computer 3D can take a while to build; the 2D match plays until it is ready."],
-          ["Club and dials: Play Area ›", "Who you play for, your position and the other dials come from the Play Area's settings on this device, read when the match starts. Only its match length is not used: here it is always ninety minutes."],
-          ["The match", "The real match, exactly as in a career: commentary between your chances, then you play each chance. Ninety minutes, then Full time with ↻ Play another."],
-        ],
-      },
-      {
-        group: "Radar",
-        items: [
-          ["Between chances", "The match nobody sees, minute by minute: the lit area is where the ball is, in the colour of whoever has it (blue your side, orange them). It moves as the commentary clock moves. GOAL!, SHOT, CORNER and YOUR CHANCE flash on the minute they happen. There are no players here: the unseen match has none."],
-          ["During a chance", "Every man on the match screen and the ball, where the match has just drawn them, with the ball's trail. You are ringed in yellow, keepers have a white edge. The dashed box is the part of the pitch the match screen shows."],
-          ["The bar under the radar", "Momentum, one bar a minute (up for your side, down for them), with each side's share of the ball at the ends."],
-          ["This match", "Goals, shots and corners from the unseen match, and every chance you were handed with how it ended, newest first."],
-        ],
-      },
-    ],
-    saving: ["Nothing is saved. Playing here touches no career and no shared data."],
-    inGame: [
-      "The career match on a computer has this side-by-side view too, with the match on the left. This page stays a test area. The match's own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
-    ],
-    dev: "app/star-pc-match-dev/page.tsx · components/star/ElevenRadar.tsx (the career match on a computer draws it too: components/star/PcMatchLayout.tsx, lib/star/pcMatch.ts) · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
-  },
 
   "/star-sim90-dev": {
     title: "Full match",
@@ -3631,22 +3551,6 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-dev/page.tsx · components/star/{FirstPersonDribble,FirstPersonRoam}.tsx",
   },
 
-  "/star-dribble-stick-dev": {
-    title: "Dribble on the stick (test)",
-    what: "The real match, where every chance you get is a dribble run. The game's thumb stick against the old swipe.",
-    buttons: [
-      {
-        items: [
-          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction, on your own legs and stamina bar (the game's way). Swipe: the old way. Each press starts a new match."],
-          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push jogs, a full push sprints and drains the stamina bar. Let go and you stop. A fast flick sideways knocks the ball past a man. On a computer: W A S D, Shift sprints, Space knocks it past."],
-          ["Right half", "Tap a team-mate to pass to him. A fast sideways swipe knocks the ball past a man."],
-        ],
-      },
-    ],
-    saving: ["Nothing is saved. It is a test match: no career, nothing counted."],
-    inGame: ["The stick is in the game: every run with the ball in a match (since 25 Dec 2026). The swipe is only here."],
-    dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
-  },
 
   "/mb": {
     title: "Moss & Bramble",

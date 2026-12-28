@@ -396,7 +396,7 @@ interface Props {
    */
   leadIn?: (sc: Scenario, moment?: LeadMoment) => LeadIn | null;
   /**
-   * TEST PAGES ONLY (/star-dribble-stick-dev): how you move on the top-down
+   * NOT IN MATCHES (the trial and tests): how you move on the top-down
    * dribble run. "swipe" (absent) = the game's own, unchanged. "stick" = a
    * floating stick under the left thumb steers your speed and way
    * (firstPersonDribble.ts "THE STICK"); on the right a tap on a team-mate
