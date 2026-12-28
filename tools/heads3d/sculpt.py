@@ -301,10 +301,42 @@ def h15(h):
         n = len(path); w.tube(path, r * np.concatenate([[.5], np.full(n - 4, 1.1), [1., .8, .25]]), 5, flat=.42, light=.35 + .5 * R.random(), sway=sm(h.eyeY + .02, h.eyeY - .13, path[:, 1]))
     w.done(); jaw(h, wide=-.0035, cheek=.002, noseLen=.002)
 
-LOOKS = dict(m2=m2, h10=h10, h11=h11, h12=h12, h13=h13, h14=h14, h15=h15)
+PIECES = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pieces.npz'))   # (hair_pieces.mjs; 'skull' is the h3 head they were modelled on)
+def radius(surf, c0, V, soft=.004):
+    """how far his skin is from the middle of his head, looking along each direction (a smooth answer)"""
+    d = surf - c0; r = np.linalg.norm(d, axis=1); d = d / r[:, None]; out = np.empty(len(V))
+    for a in range(0, len(V), 800): k = np.exp((np.clip(V[a:a + 800] @ d.T, -1, 1) - 1) / soft); s = k.sum(1); out[a:a + 800] = np.where(s > 1e-9, (k @ r) / np.maximum(s, 1e-12), .1)
+    return out
+
+def graft(h, al, v, name, sink=.0035, k=1., light=(.25, .95), edge=.012, seed=31, keep=None, cut=None):
+    """A HAIRSTYLE WE ALREADY OWN SUNK INTO HIS HEAD: bent from the skull it was modelled on to his, let into the scalp so that no edge of it
+    stands off, joined to his mesh, and the skin round it painted from hair to skin over about a centimetre (his real hairline)."""
+    w = Grow(h, seed); w.v = np.concatenate([v, np.ones(plug(h, al, w))]); P, I, S = PIECES[name + '_P'].astype(float), PIECES[name + '_I'].astype(int), PIECES[name + '_S'] / 255.
+    a3 = np.array([0, 1.6776 + .045, .037]); a = np.array([0, h.eyeY + .045, .037]); old = PIECES['skull'].astype(float)
+    d = P - a3; r = np.linalg.norm(d, axis=1); V = d / r[:, None]; U = V.copy(); U[:, 1] = np.maximum(U[:, 1], -.35); U /= np.linalg.norm(U, axis=1)[:, None]
+    r3, rh = radius(old, a3, U), radius(w.surf, a, U); up = r - r3; Q = a + V * (rh + up * k - sink * sm(.012, .004, up) - .0012)[:, None]
+    if cut is not None: Q = cut(Q)
+    if keep is not None: ok = keep(Q); I = I[ok[I].all(1)]
+    used = np.unique(I); m = np.zeros(len(Q), int); m[used] = np.arange(len(used)); Q, up, S, I = Q[used], up[used], S[used], m[I]
+    n = noise(Q, .007, seed); lo, hi = np.percentile(up, [5, 95]); L = light[0] + (light[1] - light[0]) * (.55 * ((up - lo) / (hi - lo + 1e-6)).clip(0, 1) + .45 * n)
+    w.add(Q, w.uv(S, L), I); w.done()
+    # the hairline: every bit of skin near the foot of the piece shades into it, unevenly
+    foot = Q[up < .009]; t = np.argwhere(h.on & (h.pos[..., 1] > h.eyeY - .10)); p = h.pos[t[:, 0], t[:, 1]]; D = np.full(len(p), 9.)
+    for b in range(0, len(p), 4000): D[b:b + 4000] = np.sqrt(((p[b:b + 4000, None] - foot[None]) ** 2).sum(2).min(1)) if len(foot) else 9.
+    q = sm(edge, .003, D + .006 * (noise(p, .004, 3) - .5)); face = (p[:, 1] < h.lm['browY'] + .016) & (p[:, 2] > .085); q[face] = 0
+    i = (t[:, 0], t[:, 1]); al2 = np.maximum(h.mask[..., 2][i], q); h.mask[..., 2][i] = al2; h.mask[..., 1][i] = np.where(q > .01, 1 - al2, h.mask[..., 1][i])
+    return w
+
+def _try(name, fl=(.0, .04), grown=True, **kw):
+    def f(h): h.ear = .05; al, v = close(h, *fl, grown); scalp(h, al, v, rough=0); graft(h, al, v, name, **kw)
+    return f
+
+LOOKS = {'t_' + n: _try(n) for n in 'afro highTop twists locsLong locsBun locsShort braids slickBack manBun mullet receding thinning crew curlyTop ponytail'.split()}
+LOOKS |= dict(m2=m2, h10=h10, h11=h11, h12=h12, h13=h13, h14=h14, h15=h15)
 BASE = dict(m2='m2', h10='h4', h11='h1', h12='h6', h13='h2', h14='h2', h15='h6')
 LM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'landmarks.json')))
 # (matchBody.ts STAND of each first head: how tall he stands, his head joint, from there to the crown)
+BASE |= {k: 'h6' for k in LOOKS if k[0] == 't'}
 STAND = dict(h1=(1.9329, 1.6424, .2385, 1.83), h4=(1.9024, 1.6391, .2192, None), h2=(1.9094, 1.6338, .221, None), h5=(1.9199, 1.6531, .2171, None), h6=(1.901, 1.6467, .2062, None))
 # (and what the real clip showed the sum above to be out by, standing: tests/star/matchBody.mts holds it to 4 mm)
 MEASURED = dict(h10=-.0046, h11=.0037, h12=.0045, h14=-.0028, h15=.0069)
