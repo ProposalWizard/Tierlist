@@ -9,7 +9,7 @@ import { loadAll, nodeLoader, pose } from "../../scripts/walk3d/lib.mts";
 import { loadPeople3d, makePerson3d, setToonBuild } from "../../lib/star/people3d";
 import { addClips, clipInfo } from "../../lib/star/three3d/footballAnims";
 import { HOME_MATCH_BUILD } from "../../lib/star/style3d/toon/shader";
-import { standTall, touchShift, type Touch } from "../../lib/star/style3d/matchBody";
+import { REAL_MEN, realHeight, standTall, touchShift, type Touch } from "../../lib/star/style3d/matchBody";
 import { TOON_BODIES, TOON_PLAYER_HEADS } from "../../lib/star/style3d/toon/bodies";
 import { matchFaceId } from "../../lib/star/style3d/toon/matchFace";
 import { playerLookFor } from "../../lib/star/playerLook";
@@ -48,6 +48,18 @@ for (const [clip, names, height] of [
   const t: Touch = { w: 1, clip }, sh = touchShift(b.p, t, clip, 1 / 60, new THREE.Vector3()), was = at(a, names), is = at(b, names).add(sh);
   const d = height ? was.distanceTo(is) : Math.hypot(was.x - is.x, was.z - is.z); clips++; worstTouch = Math.max(worstTouch, d);
   if (d > (names[0] === "Head" ? 0.01 : 0.005)) problems.push(`${clip}: meets the ball ${(d * 1000).toFixed(0)} mm from where it was`);
+}
+// the match's own build at a real height (Harry, 28 Dec 2026): everything he meets the ball with is still where it was
+{
+  const m = await make("h1", "c1", true); realHeight(m.p, REAL_MEN);
+  for (const [clip, names, height] of [["dive_left", H, true], ["dive_right_high", H, true], ["high_claim", H, true], ["header_stand", ["Head"], true], ["shot_r", R, false], ["kick_l", ["LeftFoot"], false], ["first_touch", R, false]] as [string, string[], boolean][]) {
+    const c = (clipInfo as unknown as (g: unknown, n: string) => { contact?: number } | undefined)(F.fb, clip)?.contact;
+    if (c === undefined) { problems.push(`${clip}: no such clip`); continue; }
+    pose(a as never, clip, c); pose(m as never, clip, c);
+    const sh = touchShift(m.p, { w: 1, clip }, clip, 1 / 60, new THREE.Vector3()), was = at(a, names), is = at(m, names).add(sh);
+    const d = height ? was.distanceTo(is) : Math.hypot(was.x - is.x, was.z - is.z);
+    if (d > 0.01) problems.push(`${clip} at a real height: meets the ball ${(d * 1000).toFixed(0)} mm from where it was`);
+  }
 }
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
 console.log(`matchBody: ${TOON_PLAYER_HEADS.length * 3} men stand as tall as before (worst ${(worstTall * 1000).toFixed(1)} mm), ${clips} clips meet the ball where they did (worst ${(worstTouch * 1000).toFixed(1)} mm)`);

@@ -15,6 +15,7 @@
  * That address must be on Supabase's list of allowed redirects.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PROVIDER_NAME, type Provider } from "@/lib/auth/signInPlaces";
 import { APP_SIGN_IN, appBackupOn, readAppAccount, writeAppAccount } from "./signInState";
 
 export const APP_RETURN = "uk.co.knowitball.game://signed-in";
@@ -113,19 +114,19 @@ export function onAppSignIn(fn: Listener): () => void { listeners.add(fn); retur
 const tell = (e: { error?: string }) => listeners.forEach((fn) => { try { fn(e); } catch { /* the card's problem */ } });
 
 const NO_SIGNAL = "No signal. Your careers are safe on this phone. Try again when you're online.";
-const NOT_DONE = "Google sign-in didn't finish. Try again.";
+const NOT_DONE = "Sign-in didn't finish. Try again.";
 
-/** Opens Google in the phone's browser sheet. A string back = why it could not. */
-export async function startAppSignIn(): Promise<string | null> {
+/** Opens Google (or Apple) in the phone's browser sheet. A string back = why it could not. */
+export async function startAppSignIn(provider: Provider = "google"): Promise<string | null> {
   if (!APP_SIGN_IN) return "Sign-in isn't part of this app yet.";
   if (noSignal()) return NO_SIGNAL;
   try {
-    const { data, error } = await (await getAuth()).signInWithOAuth({ provider: "google", options: { redirectTo: APP_RETURN, skipBrowserRedirect: true } });
-    if (error || !data?.url) return "Couldn't open Google. Try again.";
+    const { data, error } = await (await getAuth()).signInWithOAuth({ provider, options: { redirectTo: APP_RETURN, skipBrowserRedirect: true } });
+    if (error || !data?.url) return `Couldn't open ${PROVIDER_NAME[provider]}. Try again.`;
     const sheet = plugin("Browser");
     if (sheet) await sheet.open({ url: data.url }); else window.open(data.url, "_blank");
     return null;
-  } catch { return "Couldn't open Google. Try again."; }
+  } catch { return `Couldn't open ${PROVIDER_NAME[provider]}. Try again.`; }
 }
 
 let finishing: string | null = null;

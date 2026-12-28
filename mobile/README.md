@@ -136,8 +136,10 @@ delete the account inside the app. Neither is built.
 
 ## Test it with no signal
 
-Build `mobile/www` with `NEXT_PUBLIC_STAR_OFFLINE_DEV=1` (test helpers on, so
-the robot can aim; never for a real upload), serve it, and play:
+Build `mobile/www` with `node mobile/scripts/build-www.mjs --test` (test helpers on,
+so the robot can aim; never for a real upload), serve it, and play. Without `--test`
+the helpers are always off, whatever `.env.local` says. The app never shows a team
+row or button (Test career, Dev, Play Area), in either build:
 
 ```bash
 (cd mobile/www && python3 -m http.server 3401 &)
