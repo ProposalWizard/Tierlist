@@ -1745,12 +1745,17 @@ export const ADMIN_GUIDES = {
         ["What each position does", "Opens the full list of what the home page and the game do in each position."],
         ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
+      { group: "The page people land on", items: [
+        ["Coming soon row / Closed beta row", "Which page the home shows in that position: today's page, The tunnel, The trial letter, The trailer or One kick. One tap saves it. The green one marked \"On\" is the page now. It never moves the switch."],
+        ["Look at one", "Opens a page in a new tab at any time, whatever the switch says. At the bottom of it you can change to another page or to the Coming soon words."],
+      ] },
       { group: "App links", items: [
         ["iPhone app / Steam", "Paste the link (it must start with https://). In the beta that is the TestFlight link or a Steam playtest link; after launch, the store page. Empty = the home says \"Coming soon\"."],
         ["Save app links", "Saves both boxes. The home page's Get the game follows within about a minute."],
       ] },
       { group: "The beta queue", items: [
         ["In the queue / Let in / Founding Players / Want news", "How many accounts are waiting, how many have been let in, how many are Founding Players (the first 100 let in), and how many ticked \"Also send me Knowitball news\"."],
+        ["Joined from", "How many accounts joined from today's page, from /beta and from each of the four pages. Joins made before 28 December 2026 through Google were all filed under /beta."],
         ["Wave size", "How many people the next wave lets in. 25 to start."],
         ["Open next wave (N)", "Lets the next N people in the queue in at once. It asks first. They can play straight away, and they get an email and a \"You're in!\" notice on the site."],
         ["Next in line", "The ten people the next wave would let in, in order, with any places they gained from friends."],
@@ -1768,6 +1773,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: [
       "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button for the switch.",
+      "The page people land on: shared, at once, in the same table (rows home_page_coming_soon and home_page_closed_beta; no row = today's page).",
       "App links: shared, saved by \"Save app links\", in the same table (rows app_link_app_store and app_link_steam).",
       "The numbers are only read, never saved. In Supabase they are in star_careers (updated_at), beta_queue and beta_signups, and in one row in the view launch_numbers once supabase/migrations/launch_numbers.sql is run.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
@@ -1777,6 +1783,7 @@ export const ADMIN_GUIDES = {
     ],
     inGame: [
       "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
+      "With a page picked under The page people land on, the home page and the locked game show that page instead of today's. Each also has its own link (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), which goes to the home page once the game is open to everyone.",
       "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
@@ -1792,7 +1799,7 @@ export const ADMIN_GUIDES = {
       "supabase/migrations/launch_numbers.sql (PENDING, optional): adds the launch_numbers view so the same numbers show in Supabase. Nothing breaks without it.",
       "Discord: supabase/migrations/discord_links.sql (PENDING), DISCORD_BOT_TOKEN and DISCORD_LINK_SECRET (both secrets) in Vercel, and the bot's Interactions Endpoint URL set to knowitball.co.uk/api/discord/interactions after the deploy. Without them /link and /code say they aren't ready, and nobody gets DMs or roles.",
     ],
-    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
+    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx · components/home/lock/ (the four pages) · app/beta/[page]/page.tsx",
   },
 
   "/admin/fans-fc": {
