@@ -1531,8 +1531,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const tdStickLook = useCallback(() => tdStickRef.current, []);
-  /** A dead-centre hit knuckles: your matches only, like the power shot. */
-  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle");
+  /** A dead-centre hit knuckles: your matches only, like the power shot. Never a header or volley, where every well-timed one is dead centre. */
+  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle") && !isAirKind(scenarioRef.current.kind);
   /** The key handler's way to the step-over and the flick's picture. */
   const tdStepOverRef = useRef<((run: FpRunState) => void) | null>(null);
   const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
