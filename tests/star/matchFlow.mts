@@ -74,7 +74,10 @@ function fingerprint(extra: Partial<HiddenMatchInputs>): string {
 // 25 Dec 2026: the commentary was rewritten (HOW_PEOPLE_TALK.md), and the
 // lines are part of this fingerprint (was 64861bcd). Checked with every word
 // blanked out: 7a84191b before and after, so the match itself did not move.
-const OLD_FINGERPRINT = "c1085470";
+// 28 Dec 2026 (card M64): the third matchup plays on Defensive, whose effect
+// was made about twice as strong (was c1085470). With that matchup on Balanced
+// the fingerprint is the same before and after, so nothing else moved.
+const OLD_FINGERPRINT = "cd5a8f6f";
 console.log("\n== Old is exactly the old match");
 check(fingerprint({}) === OLD_FINGERPRINT, `no matchFlow: fingerprint ${fingerprint({})} = ${OLD_FINGERPRINT}`);
 check(fingerprint({ matchFlow: false }) === OLD_FINGERPRINT, "matchFlow: false is the same");

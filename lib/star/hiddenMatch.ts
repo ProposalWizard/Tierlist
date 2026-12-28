@@ -402,8 +402,20 @@ export const PLAYSTYLE_CONCEDE: Record<Playstyle, number> = {
   balanced: 1,
   attacking: getTuning("context.attackingConcede"),
 };
+/**
+ * Playstyle: how much of your SIDE's own attacking goes in (card M64, Dec 2026:
+ * about double the old gap between the styles, and no style best every time).
+ * Fewer men forward on Defensive, more on Attacking. Your own chances are not
+ * touched: those are decided by which ones you get. Every match
+ * (scripts/playstyle-measure.mts) is written up there.
+ */
+export const PLAYSTYLE_FORWARD: Record<Playstyle, number> = {
+  defensive: getTuning("context.defensiveForward"),
+  balanced: 1,
+  attacking: getTuning("context.attackingForward"),
+};
 /** Playstyle: dropping deep helps win the ball back; staying up doesn't. */
-const PLAYSTYLE_REGAIN: Record<Playstyle, number> = { defensive: 0.03, balanced: 0, attacking: -0.02 };
+const PLAYSTYLE_REGAIN: Record<Playstyle, number> = { defensive: 0.02, balanced: 0, attacking: -0.02 };
 /**
  * Playstyle: how likely a move in each area finds YOU. Defensive's deep
  * numbers also grow with how much stronger the opposition is (the reason
@@ -1326,7 +1338,8 @@ function tickMinute(
 
         // It fell to someone else. Reported either way, so the match reads as a
         // match rather than as a highlight reel of your own touches.
-        const scored = rng() < convertRate(inBox ? CONVERT_BOX : CONVERT_DEEP, rng) * (flow ? FLOW_CONVERT_SCALE : 1);
+        const scored = rng() < convertRate(inBox ? CONVERT_BOX : CONVERT_DEEP, rng) * (flow ? FLOW_CONVERT_SCALE : 1)
+          * (inputs.context ? PLAYSTYLE_FORWARD[playstyleAt(inputs.context, state.minute)] : 1);
         if (scored) {
           state.userScore += 1;
           state.momentum = clamp1(state.momentum + 0.3);
@@ -1359,7 +1372,9 @@ function tickMinute(
     if (flow && rng() < (inBox ? FLOW_SPEC_BOX : FLOW_SPEC_DEEP) * flowLate(state.minute)) {
       const attacker: Side = userHasIt ? "user" : "opponent";
       const opp = !userHasIt;
-      if (rng() < (inBox ? FLOW_SPEC_CONVERT_BOX : FLOW_SPEC_CONVERT_DEEP)) {
+      // Playstyle (M64): men forward or men back shows in these too, both ways.
+      const ps = inputs.context ? playstyleAt(inputs.context, state.minute) : "balanced";
+      if (rng() < (inBox ? FLOW_SPEC_CONVERT_BOX : FLOW_SPEC_CONVERT_DEEP) * (opp ? PLAYSTYLE_CONCEDE[ps] : PLAYSTYLE_FORWARD[ps])) {
         if (opp) { state.oppScore += 1; state.momentum = clamp1(state.momentum - 0.3); events.push({ minute: state.minute, text: "⚽ They score!", isGoal: true, shot: true }); }
         else { state.userScore += 1; state.momentum = clamp1(state.momentum + 0.3); events.push({ minute: state.minute, text: "⚽ Your side score!", isGoal: true, teammateGoal: true, shot: true }); }
         endOfMove(state, true, attacker);
