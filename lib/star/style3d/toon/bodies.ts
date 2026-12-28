@@ -37,9 +37,9 @@ export const TOON_BUILD_SCALE: Record<ToonBody, [number, number, number]> = {
  * haircut, not a skin tone. Players wear the kit; the suit heads are for
  * managers, staff and presenters.
  */
-export type ToonHead = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "m1" | "m2" | "h7" | "h8" | "h9" | "m3";
+export type ToonHead = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "m1" | "m2" | "h7" | "h8" | "h9" | "m3" | "h10" | "h11" | "h12" | "h13" | "h14" | "h15";
 /** The heads anyone may have (people/allowedLooks.ts, RUL-3D-026): Buzz & beard (h3) and Grey & stubble (m1) are out. */
-export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6"];
+export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6", "h12", "h14", "h15"];   // (h10 h11 h13: not good enough yet, allowedLooks.ts `off`)
 export const TOON_SUIT_HEADS: readonly ToonHead[] = ["m2", "m3"];
 /** The first eight head files, in the order of makePerson3d's list (h3's place is also the women's: women3d.ts). */
 export const TOON_HEADS: readonly ToonHead[] = ["h1", "h2", "h3", "h4", "h5", "h6", "m1", "m2"];
@@ -51,13 +51,16 @@ export const TOON_HEADS: readonly ToonHead[] = ["h1", "h2", "h3", "h4", "h5", "h
  * above, so nobody in the game changes, and no scene loads them unless it asks for them by name.
  */
 export const TOON_SHAPE_HEADS: readonly ToonHead[] = ["h7", "h8", "h9", "m3"];
+/** Heads sculpted from another one's model (tools/heads3d, 28 Dec 2026): new hair, and a face of their own. */
+export const TOON_NEW_HEADS: readonly ToonHead[] = ["h10", "h11", "h12", "h13", "h14", "h15"];
 /** Every head file there is (the game's eight first: makePerson3d's list of loaded heads is in this order). */
-export const TOON_ALL_HEADS: readonly ToonHead[] = [...TOON_HEADS, ...TOON_SHAPE_HEADS];
+export const TOON_ALL_HEADS: readonly ToonHead[] = [...TOON_HEADS, ...TOON_SHAPE_HEADS, ...TOON_NEW_HEADS];
 /** A head modelled in a suit (managers, staff, presenters). */
 export const toonHeadIsSuit = (h: ToonHead) => h.startsWith("m");
 export const TOON_HEAD_LABEL: Record<ToonHead, string> = {
   h1: "Curls", h2: "Quiff", h3: "Buzz & beard", h4: "Bun", h5: "Fringe", h6: "Crop & beard", m1: "Grey & stubble", m2: "Fade & beard",
   h7: "Broad jaw", h8: "Long face", h9: "Round face", m3: "Older, lined",
+  h10: "Short fade", h11: "Short afro", h12: "Short locs", h13: "Braids", h14: "Curly top", h15: "Swept back",
 };
 export const TOON_FILES: Record<ToonHead, string> = {
   h1: "/star/people3d/toon-p1.glb",
@@ -72,6 +75,12 @@ export const TOON_FILES: Record<ToonHead, string> = {
   h8: "/star/people3d/toon-p8.glb",
   h9: "/star/people3d/toon-p9.glb",
   m3: "/star/people3d/toon-mgr3.glb",
+  h10: "/star/people3d/toon-p10.glb",
+  h11: "/star/people3d/toon-p11.glb",
+  h12: "/star/people3d/toon-p12.glb",
+  h13: "/star/people3d/toon-p13.glb",
+  h14: "/star/people3d/toon-p14.glb",
+  h15: "/star/people3d/toon-p15.glb",
 };
 /**
  * BODIES BEING JUDGED (B5b, 20 Oct 2026; Harry rejected bone-scaled proportions:
@@ -209,7 +218,7 @@ export function toonKey(head: ToonHead, body: ToonBody): string { return `${head
  * the bun). Your skin tone and hair colour carry over as they are.
  */
 export function yourToonHead(p: { head3d?: unknown; firstName?: string; lastName?: string; startYear?: number; hairStyle?: string; skinTone?: string }): ToonHead {
-  if ((TOON_HEADS as readonly unknown[]).includes(p.head3d) && !toonHeadIsSuit(p.head3d as ToonHead)) return resolveToonHead(p.head3d, p.skinTone);
+  if ((TOON_ALL_HEADS as readonly unknown[]).includes(p.head3d) && !toonHeadIsSuit(p.head3d as ToonHead)) return resolveToonHead(p.head3d, p.skinTone);
   if (p.hairStyle === "buzz") return resolveToonHead("h3", p.skinTone);
   if (p.hairStyle === "long") return "h4";
   return yourSeededHead(`you:${p.firstName ?? ""} ${p.lastName ?? ""}#${p.startYear ?? 0}`);

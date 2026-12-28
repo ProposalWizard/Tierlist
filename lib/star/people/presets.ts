@@ -32,7 +32,7 @@
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
 import { ageLook, greyAt } from "./age";
-import { allowedHair, allowedLook, wholeLook, type WholeLook } from "./allowedLooks";
+import { ALLOWED_HEADS, allowedHair, allowedLook, wholeLook, type WholeLook } from "./allowedLooks";
 import { groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
@@ -112,8 +112,7 @@ export function styleTextures(head: ToonHead, cut: HairCut, hairMesh?: ToonHair)
   if (cut.pattern === 1) return ["coily"];
   if (cut.scalp >= 0.9) return ["straight", "wavy", "curly", "coily"];
   if (toonHairFits(head)) return ["straight", "wavy", "curly", "coily"]; // the buzz, the fade and their re-shaped heads
-  if (head === "h1") return ["curly", "coily"];
-  return ["straight", "wavy"];
+  return ALLOWED_HEADS[head]?.textures ?? (head === "h1" ? ["curly", "coily"] : ["straight", "wavy"]);
 }
 
 /** Cloth colours (sRGB hex). */
@@ -201,12 +200,12 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
   S("agt-slick", "Slick Agent", ["agent"], "smart", "white", "straight", "h2", "c1", 1, "blond", 0, "as", 36, "navy", "black", "open"),
   S("agt-old-school", "Old-school Agent", ["agent"], "suit", "mena", "wavy", "h4", "c2", 3, "black", 0.6, "clean", 57, "tan", "white", "gold", "charcoal"),
   S("agt-fixer", "The Fixer", ["agent"], "smart", "black", "coily", "m2", "c3", 7, "black", 0.05, "as", 45, "charcoal", "black", "open"),
-  S("prs-pundit", "Pundit", ["journalist"], "smart", "mixed", "coily", "h1", "c2", 5, "black", 0, "as", 31, "grey", "paleBlue", "open", "navy"),
+  S("prs-pundit", "Pundit", ["journalist"], "smart", "mixed", "coily", "h12", "c2", 5, "black", 0, "as", 31, "grey", "paleBlue", "open", "navy"),
   S("prs-reporter", "Reporter", ["journalist"], "smart", "southAsian", "straight", "h6", "c3", 4, "black", 0, "as", 28, "blue", "white", "open", "charcoal"),
   S("prs-veteran", "Press-box Veteran", ["journalist"], "smart", "white", "wavy", "h4", "c2", 2, "brown", 0.5, "as", 54, "tan", "white", "navy", "charcoal"),
   S("prs-camera", "Cameraman", ["journalist"], "casual", "latin", "wavy", "h6", "c2", 3, "darkBrown", 0.2, "as", 38, "black", "black", "open", "charcoal"),
   // fans: a casual set with the club as the "tie" (a scarf at the neck)
-  S("fan-home", "Home Fan", ["fan"], "casual", "white", "curly", "h1", "c2", 1, "brown", 0, "as", 30, "slate", "trim", "club", "blue"),
+  S("fan-home", "Home Fan", ["fan"], "casual", "white", "curly", "h14", "c2", 1, "brown", 0, "as", 30, "slate", "trim", "club", "blue"),
   S("fan-season", "Season-ticket Holder", ["fan"], "casual", "black", "coily", "h1", "c3", 6, "black", 0.5, "as", 58, "green", "white", "club", "charcoal"),
   S("fan-away", "Away End", ["fan"], "casual", "white", "straight", "h5", "c1", 0, "fair", 0, "as", 24, "club", "trim", "club", "blue"),
   S("fan-ultra", "Ultra", ["fan"], "casual", "white", "wavy", "h6", "c2", 2, "black", 0, "as", 27, "black", "black", "club", "black"),
@@ -214,7 +213,7 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
   S("mgr-veteran-gaffer", "Veteran Gaffer", MS, "suit", "white", "straight", "h6", "c2", 1, "fair", 0.9, "clean", 66, "charcoal", "white", "maroon"),
   S("mgr-elder-statesman", "Elder Statesman", MS, "suit", "black", "coily", "m3", "c3", 6, "black", 0.1, "as", 67, "navy", "white", "gold"),
   S("mgr-weathered-boss", "Weathered Boss", MS, "suit", "white", "wavy", "h4", "c2", 2, "darkBrown", 0.6, "clean", 60, "black", "white", "silver"),
-  S("trk-locs-coach", "Curls Coach", MS, "tracksuit", "black", "coily", "h1", "c2", 6, "black", 0.15, "as", 43, "club", "trim", "club", "black"),
+  S("trk-locs-coach", "Locs Coach", MS, "tracksuit", "black", "coily", "h12", "c2", 6, "black", 0.15, "as", 43, "club", "trim", "club", "black"),
   S("mgr-locs-boss", "Fade & Charcoal", MS, "suit", "black", "coily", "m2", "c3", 7, "black", 0.08, "as", 49, "charcoal", "white", "club"),
   S("trk-first-team-coach", "First-team Coach", MS, "tracksuit", "black", "coily", "m2", "c2", 5, "black", 0.05, "as", 39, "club", "trim", "club", "black"),
   S("mgr-receding-gaffer", "Grey Crop & Beard", MS, "suit", "latin", "wavy", "h6", "c2", 3, "black", 0.45, "as", 53, "slate", "paleBlue", "navy"),
@@ -231,11 +230,12 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
 ];
 
 /**
- * The looks a player can have: the five kit heads on the list (allowedLooks.ts). Until 28 Dec 2026 there were 52, most of them
+ * The looks a player can have: the kit heads on the list (allowedLooks.ts). Until 28 Dec 2026 there were 52, most of them
  * a separate hairstyle or a painted beard on a close-cut skull; Harry ruled those out (RUL-3D-026). New ones go in one at a time.
  */
 const PLAYER_VARIANTS: readonly [ToonHead, CutId, string][] = [
   ["h1", "as", "Curls"], ["h2", "as", "Quiff"], ["h4", "as", "Swept Back"], ["h5", "as", "Fringe"], ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"],
+  ["h12", "as", "Short Locs"], ["h14", "as", "Curly Top"], ["h15", "as", "Long & Beard"], ["h15", "clean", "Long & Swept"],
 ];
 const BUILD_WORD: Record<ToonBody, string> = { c1: "Slim", c2: "Strong", c3: "Tall" };
 const EXTRAS: readonly PlayerExtra[] = ["none", "sleeves", "none", "tape", "none", "headband", "none", "snood", "sleevesTape", "none", "tape", "none"];

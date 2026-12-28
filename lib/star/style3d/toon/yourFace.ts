@@ -18,6 +18,7 @@
  * every other place that builds you (the garden, the shop, the house, the street, the casino, training). Not the
  * match: your man there is 35 pixels tall and is not built as `you`.
  */
+import { NEW_HEADS } from "./newHeads";
 import { ageFace, ageLook, beardForAge } from "../../people/age";
 import { beardAt } from "../../people/grooming";
 import type { Person3D } from "../../people3d";
@@ -104,7 +105,7 @@ const yourHairGrown = (pick: ToonPick) => ({ hairWeeks: pick.hairLook?.hairWeeks
 
 /** Your drawn face: the head you chose, in your skin and hair, with the barber's beard on it. */
 export function yourFaceId(pick: ToonPick = toonYou(), own: ToonHead = pick.head): FaceId {
-  const H = HEADS[own] ?? HEADS.h3!;
+  const H = HEADS[own] ?? HEADS[NEW_HEADS[own]?.base as ToonHead] ?? HEADS.h3!;
   const tone = skinIndex(pick.skin);
   // (a fixed seed: nothing about your face is rolled from your name)
   const base = faceIdFor("your-face", BY_TONE[tone], { skin: pick.skin, hair: pick.hair, role: "player", beard: "none", faceType: "base" });

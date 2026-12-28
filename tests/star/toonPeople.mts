@@ -50,23 +50,22 @@ check(skins.size === SKIN_TONES.length, `only ${skins.size} of ${SKIN_TONES.leng
 const black = (hair.get(HAIR_COLOURS[0].hex) ?? 0) / N;
 check(black > 0.44 && black < 0.56, `black hair ${(black * 100).toFixed(1)}% (want about half)`);
 // every player head is used (a squad of 25 is not one face).
-// THE NUMBERS ARE WORSE THAN THEY WERE, ON PURPOSE, UNTIL THE NEW HEADS ARE IN (RUL-3D-026, 28 Dec 2026): five heads are left
-// of six, and the dark-skinned players (two tones of eight) all have the one coily head. It was a sixth each, five heads in
-// every squad and ten alike at most. Put those back as each new sculpted look goes in.
+// THESE LIMITS ARE FOR NOW (28 Dec 2026): eight heads in use, more on the way. Curls was 38% of the players; the target is 15% for
+// any head and ten alike at most in a squad of 25, as before the banned heads went out.
 const heads = new Map<string, number>();
 for (let i = 0; i < N; i++) heads.set(toonHeadFor(`player-${i}`), (heads.get(toonHeadFor(`player-${i}`)) ?? 0) + 1);
 for (const h of TOON_PLAYER_HEADS) {
   const share = (heads.get(h) ?? 0) / N;
-  check(h === "h1" ? share < 0.45 : share > 0.1 && share < 0.24, `head ${h} is ${(share * 100).toFixed(1)}%`);
+  check(share > 0.03 && share < 0.22, `head ${h} is ${(share * 100).toFixed(1)}%`);
 }
 let worst = 0;
 for (let sq = 0; sq < 200; sq++) {
   const m = new Map<string, number>();
   for (let i = 0; i < 25; i++) { const h = toonHeadFor(`club${sq}-p${i}`); m.set(h, (m.get(h) ?? 0) + 1); }
   worst = Math.max(worst, ...m.values());
-  check(m.size >= 4, `squad ${sq}: only ${m.size} different heads in 25 men`);
+  check(m.size >= 5, `squad ${sq}: only ${m.size} different heads in 25 men`);
 }
-check(worst <= 16, `a squad has ${worst} men with the same head`);   // (16 until the short fade is in, then back to 10)
+check(worst <= 13, `a squad has ${worst} men with the same head`);
 // builds: slim narrower, strong broader, tall taller
 check(TOON_BUILD_SCALE.c1[0] < 1 && TOON_BUILD_SCALE.c2[0] > 1 && TOON_BUILD_SCALE.c3[1] > 1, "build scales");
 // body, skin and hair are picked apart (not all the same as each other)
