@@ -384,8 +384,8 @@ export default function HundredDrill({ career, title, seed0, extraDist, calls, c
           </div>
         )}
 
-        {/* Foot: this ball and what it is worth */}
-        <div className="dd-glass" style={{ position: "absolute", left: 12, right: 12, bottom: 12, zIndex: 31, pointerEvents: "none", padding: "10px 12px", display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", borderRadius: 12 }}>
+        {/* Foot: this ball and what it is worth. Away while you play it: the header's bar, the volley's words and the strike ball sit there. */}
+        <div className="dd-glass" style={{ visibility: phase === "play" ? "hidden" : undefined, position: "absolute", left: 12, right: 12, bottom: 12, zIndex: 31, pointerEvents: "none", padding: "10px 12px", display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center", borderRadius: 12 }}>
           <div>
             <div className="dd-kick" style={{ color: "rgba(255,255,255,.65)", fontSize: 9 }}>Ball {Math.min(ball + 1, n)} of {n} · {feed.double ? "twenty, or ten off" : "ten if you get it"}</div>
             <div style={{ fontSize: 13, fontWeight: 700, marginTop: 2 }}>{say(feed.label)} · {feed.dist} m{feed.keeper ? ` · ${keeperName ?? callerName} in goal` : ""}{feed.dark ? " · lights out" : ""}</div>
