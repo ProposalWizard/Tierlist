@@ -13,9 +13,9 @@ export const KICK_CAM = {
   /** Posts stand no nearer the side of the picture than this. */
   goalIn: 0.92,
   /** A goal further off than this (m), or further round from the aim than this (degrees), is not in it: it shows where the ball is going. */
-  goalFar: 40, goalOff: 38,
-  /** An aim that crosses the goal line this near its middle (m) is a shot: the goal stands in the middle. Any other looks along the aim, this much turned to a goal beside it. */
-  shotX: 6.5, lean: 0.4,
+  goalFar: 40, goalOff: 30,
+  /** An aim inside the posts, or this little outside one (degrees), is a shot: the goal stands in the middle. Any other looks where the ball is going, with a goal beside it brought to within this of the middle (degrees), so it is whole or not there. */
+  wide: 8, beside: 11,
   /** In from the aim, and out from the tap (s). */
   inS: 0.35, outS: 0.34,
 };
@@ -27,8 +27,8 @@ const RAD = Math.PI / 180, CX = 34, wrap = (a: number) => Math.atan2(Math.sin(a)
 export function kickCam(ball: P2, dir: P2, r: number, aspect: number, K: KickCam = KICK_CAM): KickPose {
   const l = Math.hypot(dir.x, dir.y) || 1, aim = Math.atan2(dir.x / l, -dir.y / l), toGoal = Math.atan2(CX - ball.x, ball.y), off = wrap(toGoal - aim);
   const goal = Math.hypot(CX - ball.x, ball.y) < K.goalFar && Math.abs(off) < K.goalOff * RAD;
-  const shot = goal && dir.y < -1e-6 && Math.abs(ball.x - (dir.x / dir.y) * ball.y - CX) < K.shotX;
-  const yaw = shot ? toGoal : goal ? aim + off * K.lean : aim, dx = Math.sin(yaw), dy = -Math.cos(yaw);
+  const posts = [-3.66, 3.66].map((p) => wrap(Math.atan2(CX + p - ball.x, ball.y) - aim)), shot = goal && Math.min(...posts) < K.wide * RAD && Math.max(...posts) > -K.wide * RAD;
+  const yaw = shot ? toGoal : goal ? aim + Math.sign(off) * Math.max(0, Math.abs(off) - K.beside * RAD) : aim, dx = Math.sin(yaw), dy = -Math.cos(yaw);
   const wide = goal ? Math.max(...[-3.8, 3.8].map((p) => { const x = CX + p - ball.x, y = -ball.y, ahead = x * dx + y * dy + 1; return ahead > 0.5 ? Math.abs((x * -dy + y * dx) / ahead) : 9; })) / K.goalIn : 0;
   const most = Math.tan((K.fov[1] * RAD) / 2), share = Math.min(K.ballH, K.ballW * aspect), e = K.elev * RAD, bar = Math.max(1, Math.hypot(CX - ball.x, ball.y) - 4 * Math.abs(Math.sin(toGoal)));
   let t = Math.min(most, Math.max(Math.tan((K.fov[0] * RAD) / 2), wide / aspect)), d = 0, tilt = 0;

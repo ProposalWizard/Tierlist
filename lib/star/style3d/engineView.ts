@@ -2745,10 +2745,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         hball?.update(dt, { x: fb0.vx, y: fb0.vz, z: fb0.vy });
       }
       ballShadow.visible = !!fb0 && !h;
-      if (kick.live && kick.w > 0.3) {
+      if (kick.live) {
+        // you, while the lens is right by you (just the ball): there again as soon as it is a step or two away, so your kick is seen
+        const yb = bodies.get("you"); if (yb && Math.hypot(yb.p.root.position.x - camera.position.x, 1 - camera.position.y, yb.p.root.position.z - camera.position.z) < 2.6) yb.p.root.visible = false;
         // a man standing between the lens and the ball, or beside the lens, would fill the picture: he is not drawn for this view
         const kb = f.ball ?? takerBall, reach = kb ? 0.7 * Math.hypot(kick.pos.x - (kb.x - CX), kick.pos.z - kb.y) : 0;
-        for (const b of list) if (b.sid === "you" || Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
+        for (const b of list) if (b.sid !== "you" && kick.w > 0.3 && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
       }
       if (kick.low) {
         // where it lies, and as big as it is, always: the spot is picked on the ball at the bottom of the screen (ContactBall)
