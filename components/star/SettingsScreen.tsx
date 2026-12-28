@@ -33,7 +33,7 @@ import {
   type PenaltyRunupId, type FreeKickRunupId, type RunupId, type RunupStyle,
 } from "@/lib/star/runupStyles";
 import { PressButton, RiseIn, tint, useClubTheme } from "./ui";
-import { Screen, ScreenHeader } from "./ui/Screen";
+import { Screen, STUCK_BAR, ScreenHeader } from "./ui/Screen";
 import { SegTabs } from "./screenKit";
 import { SetCard, SetHead, SetNote, Switch } from "./settingsKit";
 
@@ -246,7 +246,7 @@ export default function SettingsScreen({
 
   return (
     <Screen glow={glow} stadium className="max-w-md px-3 pb-10 pt-3">
-      {hud && <div className="sticky top-0 z-30 -mx-3 -mt-3 mb-2">{hud}</div>}
+      {hud && <div data-stuck-bar className="sticky top-0 z-30 -mx-3 -mt-3 mb-2" style={{ background: STUCK_BAR }}>{hud}</div>}
       <ScreenHeader
         title="Settings"
         kicker={career.player.club || undefined}
