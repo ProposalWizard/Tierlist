@@ -23,6 +23,8 @@ for (const [name, id, tones, blond] of [["Donnarumma", "230621", LIGHT, false], 
 }
 ok(realLookOf("Manchester City|Rúben Dias")?.skinTone === realLookOf("239818")?.skinTone, "found by full name too (an awards card)");
 ok(lookName("Martin Ødegaard") === "martin odegaard" && lookName("N'Golo Kanté") === "n golo kante", "names match without accents");
+for (const id of ["opp_239818", "opp_intl_239818", "fw_sf_239818", "rv_sf_239818", "opp_intl_Portugal_Rúben Dias"]) ok(realLookOf(id)?.hairColour === realLookOf("239818")!.hairColour && realLookOf(id) !== NEUTRAL_LOOK, `${id}: still himself`);
+ok(realLookOf("intl_England_Bukayo Saka") !== null && realLookOf("fw_12") === null && realLookOf("rv_12") === null && realLookOf("opp_gen_12") === null, "a national side's man is found by name; a place in a list is nobody");
 ok(realLookOf("sf_999999999") === NEUTRAL_LOOK && skinFor("sf_999999999") === skinToneHex("tan") && !/d7b26a|b88a4a/.test(hairFor("sf_999999999").colour), "a real man with no row is neutral, not random");
 ok(realLookOf("gen:Hull City:3") === null && realLookOf("mate0") === null && realLookOf("you") === null && realLookOf("intl_gen_4") === null && realLookOf("Hull City|Nobody Atall") === null, "invented players and match figures keep their own picked look");
 ok(new Set(Array.from({ length: 40 }, (_, i) => skinFor(`gen:Hull City:${i}`))).size >= 5, "an invented squad is still a mixed one");
