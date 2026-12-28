@@ -2,7 +2,7 @@ import type { CareerDivision } from "./calendar";
 import { matchweeksFor } from "./calendar";
 import { offerWageFor, offerStanding, weeklyWageFor } from "./economy";
 import { startNegotiation, type NegotiationState } from "./negotiation";
-import { STAGE_LABEL, trialStagesFor, trialScore, type TrialProgress, type TrialStage } from "./trial";
+import { trialStagesFor, trialScore, type TrialProgress, type TrialStage } from "./trial";
 
 /**
  * THE CONVERSATION BEFORE THE CONTRACT.
@@ -145,6 +145,10 @@ export interface ManagerTalk {
   negotiation: NegotiationState;
 }
 
+/** At or above this a drill went well, so the scout has nothing to pick at: a
+ *  perfect trial scores 95 to 100 a drill and was still being told off. */
+const NOTHING_TO_FIX_FROM = 85;
+
 function bestAndWorst(trial: TrialProgress): { best: TrialStage | null; worst: TrialStage | null } {
   let best: TrialStage | null = null, worst: TrialStage | null = null;
   let bestScore = -1, worstScore = 101;
@@ -152,7 +156,9 @@ function bestAndWorst(trial: TrialProgress): { best: TrialStage | null; worst: T
     const r = trial.results[stage];
     if (!r) continue;
     if (r.score > bestScore) { bestScore = r.score; best = stage; }
-    if (r.score < worstScore) { worstScore = r.score; worst = stage; }
+    // He is about to praise the winning penalty, so it is not also the thing to work on.
+    const praised = stage === "shootout" && trial.finalPenScored === true;
+    if (!praised && r.score < NOTHING_TO_FIX_FROM && r.score < worstScore) { worstScore = r.score; worst = stage; }
   }
   // One stage played is not a best AND a worst — that reads as a contradiction.
   if (best === worst) worst = null;
@@ -184,6 +190,14 @@ export const SCOUT_STAGE_NOUN: Record<TrialStage, string> = {
   fiveASide: "five-a-side game",
 };
 
+/** The line on the trial's closing card: he saw the winning penalty, either way
+ *  (card G7). A trial with no last kick on record keeps the old words. */
+export function scoutCardLine(trial: Pick<TrialProgress, "finalPenScored">): string {
+  if (trial.finalPenScored === true) return "He saw that winner.";
+  if (trial.finalPenScored === false) return "You missed the winner. He still wants a word.";
+  return "Somebody was watching. He wants a word.";
+}
+
 export function managerTalkFor(args: {
   trial: TrialProgress;
   club: string;
@@ -191,12 +205,9 @@ export function managerTalkFor(args: {
   clubStrength: number;
   playerFirstName: string;
   rng: () => number;
-  /** Leo's 24 Oct update, bug fixes (read by the caller): "Your first touch
-   *  is…" instead of the drill title ("The through the gate is…"). */
-  scoutNouns?: boolean;
 }): ManagerTalk {
   const { trial, club, division, clubStrength, playerFirstName, rng } = args;
-  const stageWord = (st: TrialStage) => args.scoutNouns ? `Your ${SCOUT_STAGE_NOUN[st]}` : `The ${STAGE_LABEL[st].toLowerCase()}`;
+  const stageWord = (st: TrialStage) => `Your ${SCOUT_STAGE_NOUN[st]}`;
   const score = trialScore(trial);
   const { best, worst } = bestAndWorst(trial);
 
@@ -209,19 +220,26 @@ export function managerTalkFor(args: {
   const opener = score >= 85
     ? `${playerFirstName}. I have been doing this a long time and I do not say this often — that was the best afternoon anybody has had on that pitch this year.`
     : score >= 70
-      ? `${playerFirstName}. Sit down. I liked what I saw, and I do not say that to be kind.`
+      ? `${playerFirstName}. Sit down. I liked what I saw.`
       : score >= 50
         ? `${playerFirstName}. There is something there. It is rough, and it is there.`
         : `${playerFirstName}. I will be straight with you, because nobody else will be.`;
 
-  const onBest = best
+  // The winning penalty is the biggest kick of the afternoon, so that is what he
+  // talks about, scored or missed (card G12). No last kick on record (an old
+  // save): the drill you were best at, as before.
+  const onBest = trial.finalPenScored === true
+    ? "You took the winning penalty and you did not blink. That is why I am here."
+    : trial.finalPenScored === false
+    ? "You missed the winning penalty, but you wanted the ball. That is why I am here."
+    : best
     ? score >= 50
       ? `${stageWord(best)} — that is the bit I keep thinking about.`
       : `${stageWord(best)} was the one thing that stood up.`
     : "";
 
   const onWorst = worst
-    ? `${stageWord(worst)} is nowhere near it yet. We would work on that every day.`
+    ? `${stageWord(worst)} needs work. We would be at it every day.`
     : "";
 
   const onClub = `We are ${club}. You would be training with us from Monday.`;
