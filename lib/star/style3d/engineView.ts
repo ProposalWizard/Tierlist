@@ -46,7 +46,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, turnBoneInBody, 
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
-import { careerBody, standTall, touchShift, type Touch } from "./matchBody";
+import { careerBody, REAL_MEN, standTall, touchShift, type Touch } from "./matchBody";
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
@@ -74,7 +74,7 @@ import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
 import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
-import { SMALL_MEN } from "./smallMen";
+import { CAREER_MEN, SMALL_MEN } from "./smallMen";
 import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera } from "./camZoom";
 import { toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
@@ -255,10 +255,6 @@ type Body = {
 
 /** The keeper's height against his team-mates (Harry, 13 Oct 2026: "a little bit taller"): 1.07 = about 13 cm on 1.8 m. */
 const KEEPER_TALL = 1.07;
-/** REAL HEIGHTS in a match (Harry, 28 Dec 2026: "make sure sizing of players across the whole game is right"). The body files with
- *  the match's build stood about 1.95 m and the keeper 2.23 m. All of a man is this much smaller: about 1.81 m, the keeper 1.93 m.
- *  One fixed number (RUL-3D-006). ?men=right|old while Harry looks. */
-const REAL_MEN = 0.93, menRight = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("men") === "right";
 
 export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
@@ -691,7 +687,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // (a career match: the same body once Harry has said yes; matchBody.ts keeps his height and every touch of the ball)
   const oneBody = homeMen && (!!sDraw || careerBody());
   const homeLook = homeMen && !oneBody ? HOME_MATCH_BUILD.look : undefined;
-  const menOutlinePx = homeMen ? sDraw?.outlinePx ?? SMALL_MEN.outlinePx : 0;
+  // TEMPORARY, for Harry's pictures: ?ink=old | soft | none, &edge=0
+  const inkQ = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("ink");
+  const manDraw = sDraw ?? (oneBody && inkQ !== "old" ? CAREER_MEN : null);
+  const menOutlinePx = homeMen ? (inkQ === "none" ? 0.01 : manDraw?.outlinePx ?? SMALL_MEN.outlinePx) : 0;
   const matchU = {
     uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
     uHomeSun: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uHomeK: { value: new THREE.Vector4(1, 0.4, 0.35, 0) },
@@ -716,9 +715,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (hu) hu.x = homeMen ? 1 : 0;
     if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
-    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !sDraw ? 1 : 0, homeMen ? sDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
-    if (sDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
-    if (sDraw) (p.outline.material as any).color?.set(sDraw.ink);
+    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !manDraw ? 1 : 0, homeMen ? manDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
+    if (manDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
+    if (manDraw) (p.outline.material as any).color?.set(manDraw.ink);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
   /** A man who is small in the picture draws fewer triangles (world3d/farBodies.ts smallBodies; ?farbodies=0: never). */
@@ -761,6 +760,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const r0 = p.rest.get(p.bones.Hips)?.[0];
     if (r0) { p.bones.Hips.position.x = r0.x; p.bones.Hips.position.z = r0.z; }
   };
+  /** His legs against the size the clips were measured at (a career's men are real-sized): his steps keep up with the grass. */
+  const legs = oneBody ? REAL_MEN : 1;
   const touchV = new THREE.Vector3();
   /** matchBody.ts: moved so that his glove, foot or head is where it has always been when it meets the ball (scene metres). `placed`: his foot is on the ball already. */
   const touchFor = (b: Body, dt: number, placed = false): import("three").Vector3 => {
@@ -828,7 +829,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (tb && homeMen) p.root.children[0]?.scale.multiply(oneBody ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
     // the keeper a little taller than his team (Harry, 13 Oct 2026). His own build, under the root, so his
     // root stays SIZE3D.keeper (size3d.ts): one fixed size, the same in every chance and every frame.
-    if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, menRight ? 1 : KEEPER_TALL, 1.03));
+    if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, oneBody ? 1 : KEEPER_TALL, 1.03));
     const look: PersonLook = {
       skin: toonOn ? (sid === "you" && !st ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
       hair: toonOn ? (sid === "you" && !st ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
@@ -846,8 +847,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // (a man of the story brings his own face; you and the squads have yours: toon/matchFace.ts)
     if (st) st.face?.(p);
     else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
-    if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(sid, ml as import("../playerLook").PlayerLook) : null; standTall(p, own); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
-    if (menRight) p.root.children[0]?.scale.multiplyScalar(REAL_MEN);
+    if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(sid, ml as import("../playerLook").PlayerLook) : null; standTall(p, own, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
     p.root.visible = true;
@@ -1091,7 +1091,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
-    const u = sp / (b.k * figNow());
+    const u = sp / (b.k * figNow() * legs);
     const onceActive = () => {
       if (!b.state.startsWith("once:")) return false;
       const n = b.state.slice(5), a = b.p.actions[n], ki = b.kickStyle?.clip === n ? info(n) : null;
@@ -1320,7 +1320,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // across his body: real side steps (his left is his own +x, turned with him), a shuffle when it's quick
         const lat = b.vx * Math.cos(b.yaw) - b.vy * Math.sin(b.yaw);
         const fwd = b.vx * Math.sin(b.yaw) + b.vy * Math.cos(b.yaw);
-        const ux = Math.abs(lat) / (b.k * fs);
+        const ux = Math.abs(lat) / (b.k * fs * legs);
         b.side = Math.abs(lat) > (b.side ? 0.18 : 0.3) && Math.abs(lat) > Math.abs(fwd) * 0.8;
         if (Math.hypot(b.vx, b.vy) > 2.6 && !b.side) startLoopM(b, "jog");
         else if (b.side) {
@@ -1675,7 +1675,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit.setActive(false);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
-      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, pack: worldPack(), play: true }))
+      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("edge") !== "0", pack: worldPack(), play: true }))
         .then(async (made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
