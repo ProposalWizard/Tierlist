@@ -10,10 +10,10 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Swing } from "./make";
+import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, pushing, type Shot } from "./pilfer";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
-/** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit, only when tall): a power. Each hit takes you down one stage.
+/** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit): tall with a power; a suit picked up when small takes you straight there (Mikey, 28 Dec 2026). Each hit takes you down one stage.
  * chilli: throw hot seeds · wing: spin to fly up, hold jump to drift down · pebble (the nutshell): thorns and burrs cannot hurt you. The other three are in the first sixteen places only: kite: float down · sling: throw leaves · hopper: a second jump in the air */
 export type Power = "" | "kite" | "sling" | "hopper" | "pebble" | "chilli" | "wing";
 export const POWERS: Power[] = ["kite", "sling", "hopper", "pebble", "chilli", "wing"];
@@ -51,7 +51,9 @@ export const POP_X = 1.2, POP_Y = 1.4;
 /* ── things that are only a function of time ── */
 const part = (v: number) => v - Math.floor(v), soft = (u: number) => u * u * (3 - 2 * u);
 const tri = (t: number) => { const f = t - Math.floor(t); return f < 0.5 ? f * 2 : 2 - f * 2; };
-export function foeAt(f: Foe, t: number): { x: number; y: number; dir: 1 | -1; up: number; /** underground: cannot be touched */ hide?: boolean } {
+/** What rolls (Mikey, 28 Dec 2026: "it just completely vanishes … I'm not really sure where the potatoes are coming from"): the cart shakes for SOON, tips one out in a small arc for the rest of SPUD_OUT, and at the far end it slows, wobbles and bursts for SPUD_END. */
+export const SPUD_SOON = 0.55, SPUD_OUT = 1.15, SPUD_END = 0.55, SPUD_HIGH = 2.3;
+export function foeAt(f: Foe, t: number): { x: number; y: number; dir: 1 | -1; up: number; /** cannot be touched */ hide?: boolean; /** still in the cart, shaking it: 0 to 1 */ soon?: number; /** bursting: 0 to 1 */ burst?: number } {
   const span = f.b - f.a, per = span > 0.1 ? (2 * span) / f.speed : 1, k = t / per + f.phase, u = tri(k), dir = (k - Math.floor(k) < 0.5 ? 1 : -1) as 1 | -1, x = f.a + span * u;
   if (f.kind === "drip") { const h = ((t * 0.85 + f.phase) % 1 + 1) % 1, up = h < 0.62 ? 4 * 2.5 * (h / 0.62) * (1 - h / 0.62) : 0; return { x, y: f.y + up, dir, up }; }
   if (f.kind === "moth") return { x, y: f.y + Math.sin(t * 2.1 + f.phase * 6.283) * f.amp, dir, up: 1 };
@@ -60,7 +62,11 @@ export function foeAt(f: Foe, t: number): { x: number; y: number; dir: 1 | -1; u
   if (f.kind === "spider") { const h = part(t / 4.4 + f.phase), d = h < 0.3 ? 0 : h < 0.45 ? soft((h - 0.3) / 0.15) : h < 0.65 ? 1 : 1 - soft((h - 0.65) / 0.35); return { x: f.a, y: f.y - f.amp * d, dir: f.face, up: 1 }; }
   if (f.kind === "wasp") { const h = part(t / 3.8 + f.phase), d = h < 0.55 ? 0 : Math.sin(((h - 0.55) / 0.45) * Math.PI); return { x, y: f.y - f.amp * d + Math.sin(t * 5) * 0.12, dir, up: 1 }; }
   if (f.kind === "mole") { const c = t / 3 + f.phase, h = part(c), up = h < 0.25 ? 0 : h < 0.35 ? (h - 0.25) * 10 : h < 0.85 ? 1 : (1 - h) / 0.15; return { x: Math.floor(c) % 2 ? f.b : f.a, y: f.y - 0.95 * (1 - up), dir: f.face, up: 0, hide: up < 0.35 }; }
-  if (f.kind === "spud") { const n = f.ys!.length - 1, h = part(t * f.speed / Math.max(1, span) + f.phase), i = Math.min(n - 0.001, h * n), j = Math.floor(i); return { x: f.face > 0 ? f.a + span * h : f.b - span * h, y: f.ys![f.face > 0 ? j : n - j] + (f.ys![f.face > 0 ? j + 1 : n - j - 1] - f.ys![f.face > 0 ? j : n - j]) * (i - j), dir: f.face, up: 1, hide: h < 0.03 || h > 0.97 }; }
+  if (f.kind === "spud") { const n = f.ys!.length - 1, run = Math.max(1, span) / f.speed, all = SPUD_OUT + run + SPUD_END, v = part(t / all + f.phase) * all, from = f.face > 0 ? f.a : f.b, foot = f.ys![f.face > 0 ? 0 : n];
+    if (v < SPUD_SOON) return { x: from - f.face * 1.1, y: foot + SPUD_HIGH, dir: f.face, up: 1, hide: true, soon: v / SPUD_SOON };
+    if (v < SPUD_OUT) { const u = (v - SPUD_SOON) / (SPUD_OUT - SPUD_SOON); return { x: from - f.face * 1.1 * (1 - u), y: foot + SPUD_HIGH + 1.6 * u - (SPUD_HIGH + 1.6) * u * u, dir: f.face, up: 1 }; }
+    const q = (v - SPUD_OUT) / run, h = q >= 1 ? 1 : q < 0.8 ? q / 0.9 : 1 - ((1 - q) * (1 - q)) / 0.36, i = Math.min(n - 0.001, h * n), j = Math.floor(i);
+    return { x: from + f.face * span * h, y: f.ys![f.face > 0 ? j : n - j] + (f.ys![f.face > 0 ? j + 1 : n - j - 1] - f.ys![f.face > 0 ? j : n - j]) * (i - j), dir: f.face, up: 1, ...(q > 1 ? { hide: true, burst: (v - SPUD_OUT - run) / SPUD_END } : {}) }; }
   if (f.kind === "spark") { const h = part(t / 2.6 + f.phase), u = h / 0.55; return { x: f.a, y: u < 1 ? f.y + f.amp * 4 * u * (1 - u) : f.y, dir: f.face, up: 1, hide: u >= 1 }; }
   if (f.ys) { const i = Math.max(0, Math.min(f.ys.length - 1.001, (x - f.a) * 4)), n = Math.floor(i), q = f.ys[n], r = f.ys[n + 1] ?? q; return { x, y: Math.abs(r - q) > 0.6 ? q : q + (r - q) * (i - n), dir, up: 0 }; }
   return { x, y: f.y, dir, up: 0 };
@@ -74,6 +80,11 @@ export const jetOn = (j: Jet, t: number) => { const h = part(t / j.every + j.pha
 /** Just before a jet comes on it fizzes, so nobody is caught out. */
 export const jetSoon = (j: Jet, t: number) => part(t / j.every + j.phase) > 1 - 0.7 / j.every;
 export function swingAt(s: Swing, t: number) { const a = s.arc * Math.sin((t / s.every + s.phase) * 6.283185); return { x: s.x + Math.sin(a) * s.len, y: s.y - Math.cos(a) * s.len, a }; }
+/** The slamming pots: where the bottom of one is, whether it is about to fall, and how it is moving. */
+export function stampAt(s: Stamp, t: number): { y: number; soon: boolean; fall: boolean; hit: boolean } { const h = part(t / s.every + s.phase), a = 0.55, b = a + 0.17 / s.every; if (h < a) return { y: s.y + s.up, soon: h > a - 0.65 / s.every, fall: false, hit: false }; if (h < b) { const u = (h - a) / (b - a); return { y: s.y + s.up * (1 - u * u), soon: false, fall: true, hit: false }; } if (h < b + 0.2) return { y: s.y, soon: false, fall: false, hit: h < b + 0.03 }; return { y: s.y + s.up * soft((h - b - 0.2) / (1 - b - 0.2)), soon: false, fall: false, hit: false }; }
+/** The garden roller, `u` seconds after it was woken: it rumbles, comes, and drops into the pit at the end. */
+export const ROLL_SOON = 1.1, ROLL_AFTER = 5;
+export function rollerAt(r: Roller, u: number): { x: number; y: number; a: number; go: boolean } | null { const run = (r.to - r.x) / r.speed + 0.35; if (u < 0 || u > ROLL_SOON + run + ROLL_AFTER) return null; const v = u - ROLL_SOON; if (v < 0) return { x: r.x + Math.sin(u * 50) * 0.06, y: r.y, a: 0, go: false }; const x = v < 0.7 ? r.x + (r.speed * v * v) / 1.4 : r.x + r.speed * (v - 0.35); if (x < r.to) return { x, y: r.y, a: -(x - r.x) / r.r, go: true }; const w = v - run; return { x: r.to + Math.min(r.r + 0.4, w * r.speed), y: Math.max(r.y - 9, r.y - 22 * w * w), a: -(r.to - r.x) / r.r - w * 2, go: w < 0.6 }; }
 export const CRUMB = 0.55, CRUMB_BACK = 4;
 export const MUD_EVERY = 2.6;
 /** The mud ball a toad has in the air now. */
@@ -85,7 +96,7 @@ export const BOSS_HP = 4; export const hpOf = (lv: Level) => lv.boss?.hp ?? BOSS
 export const BOSS_W = 1.5, BOSS_H = 2.1;
 /** The beetle king: shakes, charges across, then sits dazed. */
 export function bossAt(lv: Level, b: BossState, t: number) {
-  const A = lv.boss!, d0 = Math.max(0, t - b.t0), mid = (A.a + A.b) / 2, full = hpOf(lv), mad = full - b.hp;
+  const A = lv.boss!, d0 = Math.max(0, t - b.t0), mid = (A.a + A.b) / 2, full = hpOf(lv), mad = full - b.hp; if (A.kind === "magpie") return pilferAt(A, b, t);
   if (A.kind === "carp") { // waits under the water, leaps for a bank, flops about, leaps back in
     const cyc = 6.4 - mad * 0.5, wait = 1.9 - mad * 0.25, n = Math.floor(d0 / cyc), v = d0 - n * cyc, to = ((n % 2 ? 1 : -1) * b.side) as 1 | -1, bank = to < 0 ? A.a + 2.6 : A.b - 2.6, low = A.y - 3.4, leap = 1.15, flop = cyc - wait - leap * 2;
     if (v < wait) return { x: mid + Math.sin(d0 * 1.7) * 2.2, y: low + Math.sin(d0 * 3) * 0.2, mode: "shake" as const, dir: to };
@@ -100,12 +111,6 @@ export function bossAt(lv: Level, b: BossState, t: number) {
     const u = v - k * (sw + 0.75), gx = X(from) * 0.55 + mid * 0.45; if (u < 0.3) return { x: X(from) + (gx - X(from)) * (u / 0.3), y: top + (A.y - top) * (u / 0.3) ** 2, mode: "dash" as const, dir: -from }; if (u < 2.1) return { x: gx, y: A.y, mode: "dazed" as const, dir: -from };
     const nx = ((n + 1) * (k + 1)) % 2 ? -b.side : b.side, q = (u - 2.1) / 0.4; return { x: gx + (X(nx) - gx) * q, y: A.y + (top - A.y) * q, mode: "spin" as const, dir: -from };
   }
-  if (A.kind === "magpie") { // throws spoons from one side, hops across, and gets his beak stuck in the floor
-    const thr = 2.6, cross = 2.7 - mad * 0.22, stuck = 2.3, cyc = thr + cross + 0.55 + stuck, n = Math.floor(d0 / cyc), v = d0 - n * cyc, from = (n % 2 ? -b.side : b.side) as 1 | -1, X = (q: number) => (q < 0 ? A.a + 2.4 : A.b - 2.4), hops = mad >= 3 ? 4 : 3;
-    if (v < thr) return { x: X(from), y: A.y + Math.abs(Math.sin(v * 5)) * 0.12, mode: "shake" as const, dir: -from };
-    if (v < thr + cross) { const u = (v - thr) / cross; return { x: X(from) + (X(-from) - X(from)) * u, y: A.y + Math.abs(Math.sin(u * Math.PI * hops)) * 3.7, mode: "dash" as const, dir: -from }; }
-    return { x: X(-from), y: A.y, mode: v < thr + cross + 0.55 ? ("shake" as const) : ("dazed" as const), dir: -from };
-  }
   if (A.kind === "teapot") { // flies over dropping coals until the pot boils over and drops
     const fly = 4.6 - mad * 0.32, sweeps = mad >= 3 ? 2 : 1, F = fly * sweeps, cyc = F + 0.6 + 2.4 + 0.7, n = Math.floor(d0 / cyc), v = d0 - n * cyc, from = ((n * sweeps) % 2 ? -b.side : b.side) as 1 | -1, X = (q: number) => (q < 0 ? A.a + 2.6 : A.b - 2.6), top = A.y + 6.6, bob = Math.sin(d0 * 3) * 0.3;
     if (v < F) { const i = Math.floor(v / fly), u = v / fly - i, k = i % 2 ? -from : from; return { x: X(k) + (X(-k) - X(k)) * soft(u), y: top + bob, mode: "spin" as const, dir: -k }; }
@@ -119,10 +124,9 @@ export function bossAt(lv: Level, b: BossState, t: number) {
 }
 
 /** What the boss has thrown or dropped, now. */
-export function bossShots(lv: Level, b: BossState, t: number): { x: number; y: number; a: number }[] {
-  const A = lv.boss!, d0 = t - b.t0, mad = hpOf(lv) - b.hp, out: { x: number; y: number; a: number }[] = []; if (b.hp <= 0 || d0 < 0) return out;
-  if (A.kind === "magpie") { const cyc = 2.6 + (2.7 - mad * 0.22) + 0.55 + 2.3, n = Math.floor(d0 / cyc), v = d0 - n * cyc, from = n % 2 ? -b.side : b.side, X = from < 0 ? A.a + 2.4 : A.b - 2.4; for (let i = 0; i < Math.min(4, 2 + (mad >> 1)); i++) { const u = (v - 0.7 - i * 0.5) / 1.45; if (u > 0 && u < 1) out.push({ x: X - from * (1 + u * (6 + ((i * 7 + n * 5) % 11))), y: A.y + 1.8 + 12 * u - 14 * u * u, a: u * 14 }); } return out; }
-  if (A.kind === "teapot") { const fly = 4.6 - mad * 0.32, sweeps = mad >= 3 ? 2 : 1, cyc = fly * sweeps + 3.7, gap = mad >= 3 ? 0.85 : 1.05; for (let i = 0; i < Math.floor((fly * sweeps) / gap); i++) { const at = 0.5 + i * gap, n = Math.floor((d0 - at) / cyc); if (n < 0) continue; const u = d0 - at - n * cyc, o = bossAt(lv, b, b.t0 + n * cyc + at); if (u < 0.95) out.push({ x: o.x, y: o.y + 0.3 + (A.y + 0.4 - o.y - 0.3) * (u / 0.95) ** 2, a: u * 5 }); else if (u < 2.1) for (const k of mad >= 2 ? [-1, 1] : [o.dir]) { const x = o.x + k * (u - 0.95) * 3.4; if (x > A.a + 0.6 && x < A.b - 0.6) out.push({ x, y: A.y + 0.4, a: u * 8 }); } } }
+export function bossShots(lv: Level, b: BossState, t: number): Shot[] {
+  const A = lv.boss!, d0 = t - b.t0, mad = hpOf(lv) - b.hp, out: Shot[] = []; if (b.hp <= 0 || d0 < 0) return out; if (A.kind === "magpie") return pilferShots(A, b, t);
+  if (A.kind === "teapot") { const fly = 4.6 - mad * 0.32, sweeps = mad >= 3 ? 2 : 1, cyc = fly * sweeps + 3.7, gap = mad >= 3 ? 0.85 : 1.05; for (let i = 0; i < Math.floor((fly * sweeps) / gap); i++) { const at = 0.5 + i * gap, n = Math.floor((d0 - at) / cyc); if (n < 0) continue; const u = d0 - at - n * cyc, o = bossAt(lv, b, b.t0 + n * cyc + at); if (u < 0.95) out.push({ x: o.x, y: o.y + 0.3 + (A.y + 0.4 - o.y - 0.3) * (u / 0.95) ** 2, a: u * 5, k: 0 }); else if (u < 2.1) for (const k of mad >= 2 ? [-1, 1] : [o.dir]) { const x = o.x + k * (u - 0.95) * 3.4; if (x > A.a + 0.6 && x < A.b - 0.6) out.push({ x, y: A.y + 0.4, a: u * 8, k: 0 }); } } }
   return out;
 }
 /** How long the friend has to ring too, and how many stomps without landing earn a life. */
@@ -139,10 +143,10 @@ export interface Rush { n: number; t0: number; got: Set<number>; done: boolean }
 export class World {
   t = 0; p: Player[] = []; marks = new Set<string>(); fx: Fx[] = []; /** marks made here since last asked, for the other phone */ news: string[] = [];
   leaves: Leaf[] = []; items = new Map<string, Item>(); /** the things that jumped out of a pot and are on their way */ rolling = new Map<string, Roll>(); /** the chimes: which try, when it began, what has been caught */ rush: Rush[] = []; /** when the bell was first rung; the level ends when both have, or a little later */ ring = 0; /** both rang it */ both = false; popped = new Map<string, number>(); deadAt = new Map<number, number>();
-  lamp = -1; boss: BossState | null = null; won = 0; drops = 0; seeds = 0; /** ledges that gave way: when */ crumbs = new Map<string, number>(); /** when each button was last pressed */ plateAt: number[] = []; /** rising heat: which time, and since when */ tides: { n: number; t0: number }[] = []; /** below this somebody has fallen out: just under the bottom of the picture (the view sets it for this phone) */ deep = -2.5; /** one screen: how far apart they may be (0 = as far as they like) */ tether = 0; falls = 0; /** seconds before somebody lets go because the other phone has said nothing about it */ patience = 0.6; private clock = 0; resets = 0; /** drops carried over towards the next extra life */ bank = 0; /** true while old marks are being handed over */ replay = false; /** numbers the words between the two; Duo starts it somewhere new each time a level is joined */ seq = 0; private said = new Set<string>();
+  lamp = -1; boss: BossState | null = null; won = 0; drops = 0; seeds = 0; /** ledges that gave way: when */ crumbs = new Map<string, number>(); /** when each button was last pressed */ plateAt: number[] = []; /** rising heat: which time, and since when */ tides: { n: number; t0: number }[] = []; /** the garden roller, the same way */ rolls: { n: number; t0: number }[] = []; /** below this somebody has fallen out: just under the bottom of the picture (the view sets it for this phone) */ deep = -2.5; /** one screen: how far apart they may be (0 = as far as they like) */ tether = 0; falls = 0; /** seconds before somebody lets go because the other phone has said nothing about it */ patience = 0.6; private clock = 0; resets = 0; /** drops carried over towards the next extra life */ bank = 0; /** true while old marks are being handed over */ replay = false; /** numbers the words between the two; Duo starts it somewhere new each time a level is joined */ seq = 0; private said = new Set<string>();
   /** `mine`: which players this phone moves. The rest are puppets. */
   constructor(readonly lv: Level, readonly mine: Seat[], count: number, /** how many things come out of a pot: one for everybody who was there when the level began, the same number on every phone */ readonly share = count) {
-    this.plateAt = (lv.plates ?? []).map(() => -99); this.tides = (lv.tides ?? []).map(() => ({ n: 0, t0: -99 })); this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.sit(i);
+    this.plateAt = (lv.plates ?? []).map(() => -99); this.tides = (lv.tides ?? []).map(() => ({ n: 0, t0: -99 })); this.rolls = (lv.rollers ?? []).map(() => ({ n: 0, t0: -99 })); this.rush = lv.rushes.map(() => ({ n: 0, t0: -99, got: new Set<number>(), done: false })); for (let i = 0; i < count; i++) this.sit(i);
   }
   /** Somebody takes a seat, at the start or while the others are already playing. */
   sit(id: number) { while (this.p.length <= id) { const i = this.p.length; this.p.push({ id: i as Seat, off: true, load: -1, by: -1, x: this.lv.start.x - i * 1.1, y: this.lv.start.y, vx: 0, vy: 0, face: 1, ground: true, wall: 0, slam: 0, glide: false, hearts: START_HEARTS, power: "", inv: 0, out: 0, drift: false, away: false, throws: 0, hops: 0, coyote: 0, buf: 0, held: true, ranHeld: true, spinHeld: true, whirl: false, flown: false, shots: 0, lock: 0, lift: -1, cool: 0, lives: LIVES, conts: 0, gone: false, got: 0, duck: false, carry: false, up: false, upT: 0, chain: 0, landT: -9, twirl: 0, dizzy: 0, slamT: -9, hopped: false, skid: false, rang: 0, puffT: 0, swim: false, slope: 0, slide: false, jet: false, wallS: 0, wallT: 0, kick: 0, kickD: 0, dive: false, downHeld: false }); } this.p[id].off = false; return this.p[id]; }
@@ -150,13 +154,17 @@ export class World {
   get here() { return this.p.filter((q) => !q.off); }
   /** The nearest friend who is up and about. */
   pal(p: Player): Player | undefined { let best: Player | undefined, bd = 1e9; for (const q of this.p) if (q !== p && !down(q)) { const d = Math.abs(q.x - p.x) + Math.abs(q.y - p.y); if (d < bd) { bd = d; best = q; } } return best; }
-  tile(tx: number, ty: number): string { if (tx < 0 || tx >= this.lv.w) return "#"; if (ty < 0 || ty >= this.lv.h) return " "; const c = this.lv.g[ty][tx]; if (c === " " || c === "#") return c; if ((isPot(c) || c === "x") && this.marks.has(`p${tx},${ty}`)) return " "; if (c === "G" && this.boss?.hp === 0) return " "; if (c === "c") { const d = this.t - (this.crumbs.get(`${tx},${ty}`) ?? -99); return d > CRUMB && d < CRUMB_BACK ? " " : c; } if (c === "q") return (this.lv.plates ?? []).some((q, i) => this.plate(i) > 0 && q.tiles.some(([a, b]) => a === tx && b === ty)) ? c : " "; return c; }
+  tile(tx: number, ty: number): string { if (tx < 0 || tx >= this.lv.w) return "#"; if (ty < 0 || ty >= this.lv.h) return " "; const c = this.lv.g[ty][tx]; if (c === " " || c === "#") return c; if ((isPot(c) || c === "x") && this.marks.has(`p${tx},${ty}`)) return " "; if (c === "G" && this.beaten) return " "; if (c === "c") { const d = this.t - (this.crumbs.get(`${tx},${ty}`) ?? -99); return d > CRUMB && d < CRUMB_BACK ? " " : c; } if (c === "q") return (this.lv.plates ?? []).some((q, i) => this.plate(i) > 0 && q.tiles.some(([a, b]) => a === tx && b === ty)) ? c : " "; return c; }
   /** The height of the slope under a spot, if there is one. */
   surf(x: number, y: number): { h: number; up: -1 | 1 } | null { const tx = Math.floor(x), t0 = Math.floor(y + 0.5); for (let ty = t0; ty >= t0 - 1; ty--) { const s = SLOPE[this.tile(tx, ty)]; if (s) return { h: ty + s[0] + (s[1] - s[0]) * (x - tx), up: s[1] > s[0] ? 1 : -1 }; } return null; }
   /** Seconds left on a button's bridge. */
   plate(i: number) { return Math.max(0, this.lv.plates![i].secs - (this.t - this.plateAt[i])); }
   /** How high the rising heat stands now, or -99. */
   tide(i: number) { const d = this.lv.tides![i], s = this.tides[i], u = this.t - s.t0; if (!s.n || u < 0 || u > d.secs + 3.5) return -99; return d.y + d.h * Math.min(1, u / d.secs) - Math.max(0, u - d.secs - 2.5) * d.h; }
+  /** The boss is done with and the way on is open. Pilfer gets away first. */
+  get beaten() { const b = this.boss; return !!b && b.hp === 0 && (this.lv.boss?.kind !== "magpie" || this.t - b.t0 > END); }
+  /** Where the garden roller is, if it is about. */
+  roller(i: number) { const s = this.rolls[i]; return s.n ? rollerAt(this.lv.rollers![i], this.t - s.t0) : null; }
   /** What the air is like here, for the sound of a voice. */
   air(x: number, y: number): Air { if (this.wet(x, y + 0.5)) return "water"; for (const m of this.lv.moods ?? []) if (x > m.x && x < m.x + m.w && y > m.y && y < m.y + m.h) return m.kind; return this.lv.air ?? "open"; }
   wet(x: number, y: number) { return this.lv.waters.some((v) => x > v.x && x < v.x + v.w && y > v.y && y < v.y + v.h); }
@@ -176,11 +184,12 @@ export class World {
   /** Something happened, here or on the other phone. Safe to repeat. */
   mark(m: string, by?: number): boolean {
     const k = m[0];
-    if (k === "b") { const [hp, t0, side] = m.slice(1).split("@").map(Number); if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1 }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
+    if (k === "b") { const [hp, t0, side] = m.slice(1).split("@").map(Number); if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1 }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || this.lv.boss!.kind === "magpie" ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
     if (k === "x") { if (this.said.has(m)) return false; this.said.add(m); this.meet(m); this.news.push(m); return true; }
     if (k === "k") { const [a, c, e] = m.slice(1).split(",").map(Number), id = `${a},${c}`; if (this.lv.g[c]?.[a] !== "c" || !Number.isFinite(e) || e / 100 < (this.crumbs.get(id) ?? -99) + CRUMB_BACK - 0.5) return false; this.crumbs.set(id, e / 100); this.say("crack", a + 0.5, c + 1); this.news.push(m); return true; }
     if (k === "t") { const [a, e] = m.slice(1).split(",").map(Number), q = this.lv.plates?.[a]; if (!q || !Number.isFinite(e) || e / 100 < this.plateAt[a] + 0.8) return false; this.plateAt[a] = e / 100; this.say("plate", q.x + 0.5, q.y); this.news.push(m); return true; }
     if (k === "h") { const [a, n, e] = m.slice(1).split(",").map(Number), q = this.lv.tides?.[a]; if (!q || !Number.isFinite(e) || !(n > this.tides[a].n)) return false; this.tides[a] = { n, t0: e / 100 }; this.say("tide", q.x + q.w / 2, q.y); this.news.push(m); return true; }
+    if (k === "w") { const [a, n, e] = m.slice(1).split(",").map(Number), q = this.lv.rollers?.[a]; if (!q || !Number.isFinite(e) || !(n > this.rolls[a].n)) return false; this.rolls[a] = { n, t0: e / 100 }; this.say("tide", q.x, q.y); this.news.push(m); return true; }
     if (k === "v") { // how a pot was hit: v<x>,<y>,<way>,<from above>,<when>. If both hit it, the earlier one counts on both phones.
       const [a, c, way, top, e] = m.slice(1).split(",").map(Number), t = this.lv.g[c]?.[a]; if (!t || !(t in POT) || !Number.isFinite(e) || this.marks.has(m)) return false; const was = THINGS.map((n) => this.rolling.get(`${n}${a},${c}`)).find((q) => q); if (was && was.t0 <= e / 100) return false; const r = ROLL[POT[t]], d = way < 0 ? -1 : 1;
       THINGS.slice(0, this.share).forEach((n, k) => this.rolling.set(`${n}${a},${c}`, { x: a + 0.5, y: c + (top ? -0.05 : 0.2), vx: (k % 2 ? -d : d) * r.v * (k > 1 ? 0.55 : 1), vy: top ? -3 : r.g < 20 ? 6.5 : 10.5, ground: false, at: e / 100, t0: e / 100 })); /* one each way, then two slower ones */ this.marks.add(m); this.news.push(m); return true;
@@ -231,10 +240,10 @@ export class World {
   /** Back in after running out: five more lives. Alone, or with nobody up, straight to the lantern. */
   private back(p: Player) { p.gone = false; p.lives = LIVES; p.out = 0; this.comeBack(p); }
   /** Nobody is up: everyone on this phone starts again from the last lantern. */
-  private restart() { for (const d of this.tides) d.t0 = -99; if (this.replay) return; const s = this.lampSpot(); for (const i of this.mine) { const p = this.p[i]; if (!p) continue; if (p.gone) { p.gone = false; p.lives = LIVES; } p.out = 0; p.drift = p.up = p.carry = p.duck = false; p.load = p.by = -1; p.x = s.x - i * 0.9; p.y = s.y; if (!this.free(p.x, p.y + 0.02) || !this.under(p.x, p.y)) p.x = s.x; p.vx = p.vy = 0; p.ground = true; p.inv = 2; p.held = true; p.slam = 0; p.hearts = START_HEARTS; this.say("back", p.x, p.y, p.id); } }
+  private restart() { for (const d of this.tides) d.t0 = -99; for (const d of this.rolls) d.t0 = -99; if (this.replay) return; const s = this.lampSpot(); for (const i of this.mine) { const p = this.p[i]; if (!p) continue; if (p.gone) { p.gone = false; p.lives = LIVES; } p.out = 0; p.drift = p.up = p.carry = p.duck = false; p.load = p.by = -1; p.x = s.x - i * 0.9; p.y = s.y; if (!this.free(p.x, p.y + 0.02) || !this.under(p.x, p.y)) p.x = s.x; p.vx = p.vy = 0; p.ground = true; p.inv = 2; p.held = true; p.slam = 0; p.hearts = START_HEARTS; this.say("back", p.x, p.y, p.id); } }
 
   /** Everything so far, for a friend who has just come (back) in. */
-  all() { return [...Array.from(this.marks), ...Array.from(this.crumbs, ([k, t]) => `k${k},${Math.round(t * 100)}`), ...this.plateAt.map((t, i) => (t > -99 ? `t${i},${Math.round(t * 100)}` : "")).filter(Boolean), ...this.tides.map((d, i) => (d.n ? `h${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...(this.boss ? [`b${this.boss.hp}@${this.boss.t0}@${this.boss.side}`] : [])]; }
+  all() { return [...Array.from(this.marks), ...Array.from(this.crumbs, ([k, t]) => `k${k},${Math.round(t * 100)}`), ...this.plateAt.map((t, i) => (t > -99 ? `t${i},${Math.round(t * 100)}` : "")).filter(Boolean), ...this.tides.map((d, i) => (d.n ? `h${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...this.rolls.map((d, i) => (d.n ? `w${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...(this.boss ? [`b${this.boss.hp}@${this.boss.t0}@${this.boss.side}`] : [])]; }
   takeNews() { const n = this.news; this.news = []; return n; } takeFx() { const f = this.fx; this.fx = []; return f; }
 
   /** Run `dt` real seconds. `rate` nudges the clock to match the friend's. */
@@ -385,7 +394,7 @@ export class World {
     }
   }
 
-  private take(p: Player, id: string) { const it = this.items.get(id); if (!it || this.t <= 0 || this.marks.has(`${id},${p.id}`)) return; this.mark(`${id},${p.id}`); if (it === "clover") this.life(p); else if (p.hearts < 2) this.grow(p); else if (it === "heart") { this.mark(`m${++this.seq},5`); this.say("heart", p.x, p.y + 1, p.id); } else { p.power = it; this.say("power", p.x, p.y + 1, p.id); } }
+  private take(p: Player, id: string) { const it = this.items.get(id); if (!it || this.t <= 0 || this.marks.has(`${id},${p.id}`)) return; this.mark(`${id},${p.id}`); if (it === "clover") this.life(p); else if (p.hearts < 2) { this.grow(p); if (it !== "heart") { p.power = it; this.say("power", p.x, p.y + 1, p.id); } } else if (it === "heart") { this.mark(`m${++this.seq},5`); this.say("heart", p.x, p.y + 1, p.id); } else { p.power = it; this.say("power", p.x, p.y + 1, p.id); } }
 
   private touch(p: Player) {
     const x0 = Math.floor(p.x - REACH_W), x1 = Math.floor(p.x + REACH_W), y0 = Math.floor(p.y), T = tallOf(p), y1 = Math.floor(p.y + T);
@@ -403,6 +412,8 @@ export class World {
     for (let i = 0; i < (this.lv.tides?.length ?? 0); i++) { const d = this.lv.tides![i], y = this.tide(i); if (y === -99) { const b = d.on; if (this.t - this.tides[i].t0 > d.secs + 3.5 && p.x > b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h) this.mark(`h${i},${this.tides[i].n + 1},${Math.round(this.t * 100)}`); } else if (p.x > d.x && p.x < d.x + d.w && p.y < y - 0.1 && p.y > d.y - 1) { this.say("burn", p.x, y, p.id); this.hurt(p, p.x); if (!p.out) { p.vy = 19; p.ground = false; p.lift = -1; } return; } }
     for (const j of this.lv.jets ?? []) if (j.kind === "burn" && p.x > j.x - 0.15 && p.x < j.x + j.w + 0.15 && p.y < j.y + j.h && p.y + T > j.y && jetOn(j, this.t) > 0.5) this.hurt(p, j.x + j.w / 2);
     for (const q of this.lv.swings ?? []) if (Math.abs(q.x - p.x) < q.len + 2) { const o = swingAt(q, this.t); if (Math.abs(o.x - p.x) < 0.8 && o.y + 0.5 > p.y && o.y - 0.5 < p.y + T) this.hurt(p, o.x); }
+    for (const s of this.lv.stamps ?? []) if (p.x > s.x - 0.25 && p.x < s.x + s.w + 0.25) { const o = stampAt(s, this.t); if (p.y < o.y + s.h && p.y + T > o.y) { if (p.vy <= 0 && p.y > o.y + s.h - 0.7) { p.vy = p.held ? 20 : 13; p.slam = 0; this.say("bounce", p.x, p.y, p.id); } else this.hurt(p, s.x + s.w / 2); } }
+    for (let i = 0; i < (this.lv.rollers?.length ?? 0); i++) { const d = this.lv.rollers![i], o = this.roller(i), b = d.on; if (!o) { if (p.x > b.x && p.x < b.x + b.w && p.y >= b.y && p.y < b.y + b.h) this.mark(`w${i},${this.rolls[i].n + 1},${Math.round(this.t * 100)}`); } else if (o.go && Math.abs(o.x - p.x) < d.r * 0.86 && p.y < o.y + d.r * 1.9 && p.y + T > o.y) return this.knock(p); }
     const g = this.lv.goal; if (!this.won && !p.rang && Math.abs(g.x - p.x) < 1.1 && p.y < g.y + (g.tall ? BELL_TOP + 5 : 6) && p.y > g.y - 1) this.mark(`g${p.id},${p.y - g.y > (g.tall ? BELL_TOP : 3) ? 3 : p.y - g.y > (g.tall ? BELL_MID : 1.4) ? 2 : 1}`, p.id);
     // Your friend's head is a springboard.
     for (const q of this.p) if (q !== p && !down(q) && !p.up && !p.carry && !q.up && Math.abs(q.x - p.x) < 0.7 && p.vy < 0 && p.y > q.y + 0.65 && p.y < q.y + tallOf(q) + 0.15 && p.slam === 0) { p.vy = p.held ? 21 : 13; p.y = q.y + tallOf(q) + 0.16; this.say("friend", p.x, p.y, p.id); this.tell(p.id, "head", q.id); }
@@ -418,11 +429,14 @@ export class World {
       if (spiky && p.whirl && p.vy < 1 && !p.ground && p.y > q.y + 0.2) { p.vy = p.held ? 17.5 : 12; this.say("bounce", p.x, p.y, p.id); continue; }
       if (!spiky && p.vy < 1 && !p.ground && p.y > q.y + 0.22) { this.mark("f" + i); p.vy = p.held ? 17.5 : 11; p.hopped = false; if (++p.hops === HOPS_A_LIFE) this.life(p); } else if (f.kind === "burr" && p.power === "pebble") continue; else this.hurt(p, q.x);
     }
+    if (this.boss && this.lv.boss!.kind === "magpie") { const A = this.lv.boss!, b = this.boss, u = pilferButton(A, b, this.t);
+      if (u && u.up > 0.7 && Math.abs(u.x - p.x) < 1.15 && p.vy < 0 && !p.ground && p.y < u.y + 0.8) { p.vy = 20; p.slam = 0; p.held = true; this.say("spring", u.x, u.y, p.id); this.hitBoss((A.a + A.b) / 2 + (partOf(b.hp - 1) === 3 ? p.x - (A.a + A.b) / 2 : 0)); }
+      if (!b.hp && pushing(this.t - b.t0)) { const o = pilferEnd(A, b, this.t), x = Math.max(A.a + 0.5, o.front - 1); if (p.x > x && p.x < A.b + 2) { p.x = Math.max(x, p.x - 16 * STEP); p.vx = Math.min(p.vx, -6); p.slam = 0; p.inv = Math.max(p.inv, 0.2); } } }
     if (this.boss && this.boss.hp > 0) {
       const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - p.x) < BOSS_W * 0.8 && p.y < q.y + BOSS_H && p.y + T > q.y) {
         if (p.vy < 0 && p.y > q.y + BOSS_H * 0.5 && !p.swim) { p.vy = 17; if (p.slam < 0) p.slam = 0; if (q.mode === "dazed") this.hitBoss(q.x); else this.say("bounce", p.x, p.y, p.id); } else if (q.mode !== "spin" && q.mode !== "dazed") this.hurt(p, q.x);
       }
-      for (const o of bossShots(this.lv, this.boss, this.t)) if (Math.abs(o.x - p.x) < 0.66 && o.y + 0.35 > p.y && o.y - 0.35 < p.y + T) this.hurt(p, o.x);
+      for (const o of bossShots(this.lv, this.boss, this.t)) if (Math.abs(o.x - p.x) < (o.k === 1 ? 0.72 : 0.66) && o.y + (o.k === 2 ? 0.2 : 0.35) > p.y && o.y - 0.35 < p.y + T) { if (o.k === 1 && p.vy < 1 && !p.ground && p.y > o.y - 0.15) { p.vy = p.held ? 17.5 : 12; this.say("bounce", p.x, p.y, p.id); } else this.hurt(p, o.x); }
     }
   }
 }

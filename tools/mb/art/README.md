@@ -6,7 +6,7 @@ Every piece is modelled in code, photographed in Blender in soft sunlight, and u
 - `plot.py`: World 1, the kitchen garden. One function a layer: `far`, `mid`, `near` (backgrounds that repeat), `soil`, `trim`
   (turf), `cap` and `side` (ends of the ground), `lawn`, `cloud0-2`, blocks and pots (`thing`), plants (`plant`).
 - `pack.py`: adds air, shade and clean edges, and writes `public/mb/art/plot/*.webp`. `-s` files are for weak phones.
-- `places.py`: the other four places: `roots` (underground), `hearth` (fireplace), `flue` (chimney), `shed` (castles).
+- `places.py`: `roots` (underground) and `shed` (castles). Its `hearth` and `flue` are the old fireplace, replaced by `volcano.py`.
   `python places.py <place> <layer or thing> out.png [size]`; the things of each place are in `PROPS`.
 - `sheet.py`: a test sheet of single things.
 
@@ -15,6 +15,8 @@ Every piece is modelled in code, photographed in Blender in soft sunlight, and u
 Sculpted in code as one skin (no joined-up shapes), with its colours, shade and gloss painted on, and saved as real 3D.
 
 - `body.py`: the tools (soft joins, hair, faces, cloth, packing).
+- `volcano.py`: the pictures of World 2, Ember Mountain (`hearth` = outside, `flue` = the crystal caves).
+- `castle.py`: the stamps, the grindstone, the cage and the gang of Potting Shed Castle. `ember.py`: World 2's creatures and map plants.
 - `heroes.py`, `foes.py`, `bosses.py`: Mo and Barry, the enemies, the bosses.
 - `heroes2.py`: Pip (acorn) and Dilly (daffodil), about 13 seconds. They wear the same coats as Mo and Barry. Their small faces: `tools/mb/icons.mjs`.
 - `things.py`: items, water drops, lamps, the bell, springs, lifts, swings, everything you touch.

@@ -44,11 +44,13 @@ export function hero(id: Hero): Body {
 /* ── the garden's bugs ── */
 export interface Bug { g: THREE.Group; body: THREE.Object3D; parts: THREE.Object3D[]; mats: THREE.Material[]; turn: number }
 /** The same eye for every creature: white, a dark middle, a glint, and a brow that makes them cross. */
-const F = (n: string) => sculpted("foes", n);
-export function bugMesh(kind: string): Bug {
+const F = (n: string) => sculpted("foes", n), EMBER = new Set(["dozer", "burr", "moth", "wasp", "toad", "spider", "cinder", "spud"]);
+/** `fiery`: Ember Mountain has its own creatures. They move the same way, so only the shapes are different (tools/mb/art/ember.py). */
+export function bugMesh(kind: string, fiery = false): Bug {
+  const file = kind === "goon" ? "castle" : fiery && EMBER.has(kind) ? "ember" : "foes";
   const g = new THREE.Group(), body = new THREE.Group(), mats: THREE.Material[] = [], parts: THREE.Object3D[] = []; g.add(body);
   const mk = (o: Parameters<typeof clay>[0]) => { const m = clay(o); mats.push(m); return m; }, skin = mk(SOFT), wet = mk(WET), shiny = mk({ ...SOFT, roughness: 0.16, envMapIntensity: 1.1 });
-  const S = (n: string, m: THREE.Material = skin, shade = true) => { const o = new THREE.Mesh(F(`${kind}.${n}`), m); o.castShadow = shade; return o; }, hang = (o: THREE.Object3D, x = 0, y = 0, z = 0) => { const q = new THREE.Group(); q.position.set(x, y, z); q.add(o); g.add(q); parts.push(q); return q; };
+  const S = (n: string, m: THREE.Material = skin, shade = true) => { const o = new THREE.Mesh(sculpted(file, `${kind}.${n}`), m); o.castShadow = shade; return o; }, hang = (o: THREE.Object3D, x = 0, y = 0, z = 0) => { const q = new THREE.Group(); q.position.set(x, y, z); q.add(o); g.add(q); parts.push(q); return q; };
   const feet = (n: number, x0: number, dx: number, z: number, y: number) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) hang(S("foot"), x0 + i * dx, y, s * z); };
   const thin = (o: number, glow?: string) => { const m = mk({ ...SOFT, side: THREE.DoubleSide, transparent: true, opacity: o, ...(glow ? { emissive: glow, emissiveIntensity: 0.3 } : {}) }); return m; }, hot = (c: string, k: number) => mk({ ...SOFT, emissive: c, emissiveIntensity: k });
   if (kind === "dozer") { body.add(S("shell", shiny), S("body"), S("eyes", wet, false)); feet(3, -0.28, 0.25, 0.3, 0.22); for (const s of [-1, 1]) hang(S("feeler"), 0.46, 0.62, s * 0.1); }
@@ -65,8 +67,9 @@ export function bugMesh(kind: string): Bug {
   else if (kind === "spud") { const b = new THREE.Group(); b.position.y = 0.72; b.add(S("body"), S("eyes", wet, false)); body.add(b); parts.push(b); }
   else if (kind === "spark") body.add(S("body", hot("#ff4a00", 0.1)), S("eyes", wet, false));
   else if (kind === "burr") body.add(S("body"), S("eyes", wet, false));
+  else if (kind === "goon") { body.add(S("body"), S("eyes", wet, false)); for (const s of [-1, 1]) hang(S(s > 0 ? "wingL" : "wingR"), -0.02, 0.54, s * 0.36); feet(1, 0.02, 0, 0.16, 0.2); }
   else { kind = "spider"; body.add(S("body"), S("eyes", wet, false)); for (let i = 0; i < 8; i++) hang(S(`leg${i}`), ((i >> 1) - 1.5) * 0.1, 0.45, (i % 2 ? 1 : -1) * 0.28); const th = new THREE.Mesh(paint(at(rod(0.012, 0.012, 1, 4), 0, 0.5, 0), "#f4f0ff"), skin); hang(th, 0, 0.8, 0); }
-  g.scale.setScalar(1.1); return { g, body, parts, mats, turn: 0 };
+  g.scale.setScalar(1.1); if (file === "ember" && kind === "moth") body.scale.setScalar(1.12); return { g, body, parts, mats, turn: 0 };
 }
 
 /** Wick the firefly: small, round and very bright. parts: wings, then the light. */

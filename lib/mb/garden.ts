@@ -88,7 +88,7 @@ const GROWS: Record<string, [string, number, "leaf" | "flower"][]> = {
 };
 const HARD = new Set(["ember", "match", "cone", "reel"]);
 /** Places with a wall behind them instead of hills. */
-export const INDOORS = new Set(["roots", "shed", "hearth", "flue"]);
+export const INDOORS = new Set(["roots", "shed", "flue"]);
 export function plants(world: THREE.Group, lv: Level, L: Look, spots: Spot[], low: boolean) {
   const sets = new Map<string, Put[]>(), list = GROWS[lv.theme], sum = list.reduce((n, l) => n + l[1], 0), fog = C(L.fog), pick = (r: number) => { let v = r * sum; for (const l of list) { v -= l[1]; if (v <= 0) return l; } return list[0]; };
   const put = (m: Map<string, Put[]>, k: string, p: Put) => { const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); }, tint = (kind: "leaf" | "flower", n: number, f: number) => C(kind === "leaf" ? L.leaf[n % 3] : L.flower[n % 4]).lerp(fog, f), busy = (x: number, y: number) => lv.lamps.some((l) => Math.abs(l.x - x) < 1.6 && Math.abs(l.y - y) < 2) || Math.abs(lv.goal.x - x) < 3 || lv.rushes.some((r) => Math.abs(r.x - x) < 1.6);
