@@ -15,7 +15,7 @@ FACT-UI-012 | Screens decided: badges, all seasons, Ballon d'Or night, home, sho
 FACT-UI-013 | [SUPERSEDED] Rows that stay: full screen, sound, 3D quality, skip the line-up, Keepers, Match view 3D, player names, UI Old/New, v0.15 test box. | three-d,ui
 FACT-UI-014 | Cut scenes: people and camera New, no row; the Version picker went; the rows left live in lib/star/lookRows.ts. | ui
 FACT-UI-015 | Faces: photo faces OFF for everyone, every head is the drawn one (PHOTO_FACES); face editors hidden until the photo revamp. | ui
-FACT-UI-016 | A new career opens its match moves one at a time (headers and volleys after game 3, steer at Pace 60, sprint at Pace 65, dribble after game 4); power shot, knuckleball, skill moves and one-twos wait for an update. | career,ui
+FACT-UI-016 | [SUPERSEDED] A new career opens its match moves one at a time (headers and volleys after game 3, steer at Pace 60, sprint at Pace 65, dribble after game 4); power shot, knuckleball, skill moves and one-twos wait for an update. | career,ui
 FACT-UI-017 | Mikey's Broadcast pop-ups (scoreboard for a goal, TV caption for the rest) are the only match pop-ups; no setting, the Classic and Arcade words are gone. | team,ui
 FACT-UI-018 | [SUPERSEDED] Players reach the game at /road-to-ballon-dor; /star-dev forwards there, and the page's code stays in app/star-dev/. | admin,ui
 FACT-UI-019 | The phone app is a separate packed build of the game only (mobile/): offline, saves on the phone, no sign-in, no casino; the website is unchanged. | economy,ui
@@ -40,6 +40,7 @@ FACT-UI-037 | The 3D notice is one small line under the main menu title (or in t
 FACT-UI-038 | Every phone, Low 3D quality and slow software drawing too, makes the main menu picture of your 3D player once and keeps it; the drawn man stands in after 6 s, and stays only with no WebGL or after two page deaths. The garden, casino, 3D phone and Home player are still flat on software drawing. | three-d,economy,ui
 FACT-UI-039 | 2D match look is final: view New, framing Zoom, 20 degrees; corners, crosses, cutbacks and tight angles stay side-on to the end; penalties upright; one match camera. | ui
 FACT-UI-045 | Match feel (the freeze, flash, thud and buzz on a kick) is simply the match for everyone; its New/Old switch is gone and an old "Old" choice on a phone is ignored. | ui
+FACT-UI-046 | Match moves open one at a time in a new career (headers and volleys after game 3, steer Pace 60, sprint Pace 65, dribble after game 4); power shot (Power 60), Call for it (Vision 60), step-over (Technique 65) and knuckleball (Power 70, Technique 60) open at the stat in every career. | career,ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui
