@@ -1,4 +1,4 @@
-import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot } from "../../lib/star/navReturn";
+import { openFrom, backFrom, settingsSpotOk, shopPhaseFor, type NavEntry, type NavSpot, underSettings } from "../../lib/star/navReturn";
 
 /** Back goes back (navigation round 1): a screen returns to where it was opened from. */
 const problems: string[] = [];
@@ -79,6 +79,13 @@ check(b.spot?.phase === "settings", "Back from the barber returns to Settings");
 st = b.rest;
 check(backFrom(st, "settings").spot?.homePage === 0, "and Settings' Back still returns to where the gear was pressed");
 check(backFrom([], "barber-3d").spot === null, "through the street's door the barber's Back is the street");
+
+// A refresh in Settings comes back to the screen under it (cards K20, K21)
+const talks = openFrom([], { phase: "transfer-request-talk" }, "settings");
+check(underSettings(talks, "settings") === "transfer-request-talk", "a refresh in Settings keeps the summer talks");
+check(underSettings(talks, "face-editor") === "transfer-request-talk", "and one screen deeper too");
+check(underSettings([], "settings", "contract-renewal") === "contract-renewal", "Settings from the main menu keeps the renewal under it");
+check(underSettings([], "settings") === "settings" && underSettings(talks, "season-awards") === "season-awards", "any other screen is itself");
 
 if (problems.length) {
   console.log("FAIL");

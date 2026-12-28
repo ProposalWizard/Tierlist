@@ -21,16 +21,18 @@
  * still trusts the saved career (see the career save route).
  */
 import { useEffect, useState } from "react";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { PACKED_APP } from "@/lib/app/packed";
+import { everyoneIsTeam } from "@/lib/star/devMode";
 import { createClient } from "@/lib/supabase/client";
 import type { Role } from "@/lib/roles";
 
-const DEV_BUILD = offlineDevPlayEnabled();
+const DEV_BUILD = everyoneIsTeam();
 
 interface Answer { isAdmin: boolean; isTester: boolean; /** The server itself said so (not signed out, not a failed check). */ sure?: boolean }
 const NOBODY: Answer = { isAdmin: false, isTester: false };
 
-let answer: Answer | null = DEV_BUILD ? { isAdmin: true, isTester: true } : null;
+// The phone app has no team tools at all, so it never asks (Harry, 28 Dec 2026).
+let answer: Answer | null = DEV_BUILD ? { isAdmin: true, isTester: true } : PACKED_APP ? NOBODY : null;
 let pending: Promise<Answer> | null = null;
 
 // The answer kept for this tab, per account, so moving between pages does not
@@ -86,6 +88,11 @@ function useAnswer(): Answer {
 /** Testers and admins, outside React (the 3D frame meter, lib/star/three3d/frameMeter.ts). */
 export function isTesterNow(): Promise<boolean> {
   return ask().then(a => a.isTester);
+}
+
+/** An admin, outside React (opening the test career, lib/star/testCareerDoor.ts). `sure`: false when the server could not be asked. */
+export function isAdminNow(): Promise<{ admin: boolean; sure: boolean }> {
+  return ask().then(a => ({ admin: a.isAdmin, sure: a === NOBODY ? PACKED_APP : DEV_BUILD || !!a.sure }));
 }
 
 /** True only when a signed-in person's server answer is in, and it says not an admin (never on a guess). */

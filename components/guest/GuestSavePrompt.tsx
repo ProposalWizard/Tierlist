@@ -22,7 +22,11 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { GoogleG } from "@/components/star/BackupCard";
+import { GoogleMark } from "@/components/star/menu/SignInMarks";
+import { pitchFont } from "@/components/star/ui/pitchFont";
+import "@/components/star/menu/mainMenu.css";
+import "@/components/star/menu/signIn.css";
+import "./guestSave.css";
 import type { CareerState } from "@/lib/star/types";
 import { guestAccountsOn, isGuestUser } from "@/lib/guest/config";
 import { signInToExistingAccount, track, upgradeGuestWithGoogle } from "@/lib/guest/start";
@@ -30,29 +34,15 @@ import { DAILY_FROM_DAY, guestAgeDays, localDayKey, pickGuestPrompt, type GuestM
 
 export type GuestSaveVariant = GuestMilestone | "daily" | "taken";
 
-const COPY: Record<GuestSaveVariant, { kicker: string; title: string; body: string }> = {
-  "first-match": {
-    kicker: "Playing as a guest",
-    title: "Save your career",
-    body: "Right now it lives on this phone only. Sign in with Google to keep it forever and carry on from any device.",
-  },
-  "first-season": {
-    kicker: "Season one done",
-    title: "Don't lose this career",
-    body: "A whole season is on this phone and nowhere else. One tap with Google keeps it safe.",
-  },
-  daily: {
-    kicker: "Guest",
-    title: "Save your career",
-    body: "It's still only on this phone. Clear your browser and it's gone. One tap with Google keeps it safe.",
-  },
-  taken: {
-    kicker: "Already signed up",
-    title: "That Google account is taken",
-    body: "It already has a Knowitball account. Sign in to it and we'll bring this career into a free save slot.",
-  },
+/** Few words on purpose (Harry, 28 Dec 2026: "could look slightly cleaner"): what to do, and the one reason. */
+const COPY: Record<GuestSaveVariant, { title: string; body: string; button: string }> = {
+  "first-match": { title: "Save your career", body: "Right now it's only on this device.", button: "Save with Google" },
+  "first-season": { title: "Keep this career", body: "A whole season, only on this device.", button: "Save with Google" },
+  daily: { title: "Save your career", body: "Clear your browser and it's gone.", button: "Save with Google" },
+  taken: { title: "You have an account", body: "Sign in to it and this career comes too.", button: "Sign in" },
 };
 
+/** The card, in the golden sign-in screen's look: the ball rising out of it, one gold button, Later. Styles: guestSave.css. */
 export function GuestSaveSheet({ variant, day, playerLine, busy, error, onSave, onExisting, onLater }: {
   variant: GuestSaveVariant;
   /** The daily card's "Guest · day N". */
@@ -67,35 +57,22 @@ export function GuestSaveSheet({ variant, day, playerLine, busy, error, onSave, 
 }) {
   const c = COPY[variant];
   const taken = variant === "taken";
-  const kicker = variant === "daily" && day !== undefined ? `Guest · day ${day}` : c.kicker;
+  const small = taken ? "That Google account is taken" : variant === "daily" && day !== undefined ? `Guest · day ${day}` : playerLine;
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 px-4 pb-6 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="guest-save-title">
-      <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-gradient-to-b from-gray-800 to-gray-900 p-5 text-white shadow-2xl">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-2xl" aria-hidden="true">{taken ? "🔑" : "☁️"}</div>
-        <p className="text-center text-[11px] font-black uppercase tracking-[0.18em] text-emerald-300">{kicker}</p>
-        <h2 id="guest-save-title" className="mt-1 text-center text-2xl font-black leading-tight">{c.title}</h2>
-        <p className="mt-2 text-center text-sm leading-relaxed text-white/70">{c.body}</p>
-        {playerLine && !taken && (
-          <div className="mt-4 rounded-xl bg-white/5 px-3 py-2 text-center text-xs font-bold text-white/80">{playerLine}</div>
-        )}
-        {error && <p className="mt-3 text-center text-xs font-bold text-amber-300">{error}</p>}
-        <button
-          type="button"
-          disabled={busy}
-          onClick={taken ? onExisting : onSave}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-black text-gray-900 active:scale-95 disabled:opacity-60"
-        >
-          <GoogleG />
-          {busy ? "Opening Google…" : taken ? "Sign in to that account" : "Save with Google"}
-        </button>
-        {taken && (
-          <button type="button" disabled={busy} onClick={onSave} className="mt-2 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white/85 active:scale-95">
-            Use a different Google account
+    <div className={`mm-root gs-root ${pitchFont.variable}`} data-mm-in="" data-guest-save={variant} role="dialog" aria-modal="true" aria-labelledby="guest-save-title">
+      <div className="gs-card">
+        <div className="gs-art" aria-hidden><i className="gs-scene" /><i className="gs-ball" /><i className="gs-fade" /></div>
+        <div className="gs-body">
+          {small && <div className="mm-caps gs-small">{small}</div>}
+          <h2 id="guest-save-title" className="mm-display gs-title">{c.title}</h2>
+          <p className="gs-line">{c.body}</p>
+          {error && <p className="mm-signin-error gs-error" role="alert">{error}</p>}
+          <button type="button" className="mm-continue mm-solo" disabled={busy} onClick={taken ? onExisting : onSave}>
+            <span className="mm-gold"><i className="mm-shine" aria-hidden /><GoogleMark />{busy ? "Opening Google" : c.button}</span>
           </button>
-        )}
-        <button type="button" onClick={onLater} className="mt-2 min-h-[44px] w-full py-2 text-sm font-bold text-white/70">
-          {variant === "daily" ? "Tomorrow" : "Later"}
-        </button>
+          {taken && <button type="button" className="gs-link" disabled={busy} onClick={onSave}>Use another Google account</button>}
+          <button type="button" className="gs-link" onClick={onLater}>{variant === "daily" ? "Tomorrow" : "Later"}</button>
+        </div>
       </div>
     </div>
   );
