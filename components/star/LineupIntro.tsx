@@ -26,8 +26,6 @@ import { createPortal } from "react-dom";
 import type { CareerState, Fixture } from "@/lib/star/types";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { SetCard, SetToggle } from "./settingsKit";
-import FhrSwitchRow from "./FhrSwitchRow";
-import { useIsAdmin } from "@/lib/useIsAdmin";
 import type { SelectionVerdict } from "@/lib/star/selection";
 import { MIN_ENERGY_TO_START, MIN_ENERGY_TO_SUB, selectionFor } from "@/lib/star/selection";
 import type { Role } from "@/lib/star/formations";
@@ -395,12 +393,11 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
 }
 
 /**
- * Settings before kick-off: sound, and Full highlights rebuild with its "?".
+ * Settings before kick-off: sound.
  * Over the line-up; nothing kicks off while it is open. Taps inside never
  * reach the line-up (it kicks off on a tap anywhere else).
  */
 function PreMatchSettings({ glow, onClose }: { glow: string; onClose: () => void }) {
-  const isAdmin = useIsAdmin(); // the test switch is for the team only (card E4)
   const sfxNow = useSfxOn();
   return createPortal(
     <div
@@ -418,7 +415,6 @@ function PreMatchSettings({ glow, onClose }: { glow: string; onClose: () => void
         <div className="mx-auto max-w-md space-y-2">
           <SetCard tone={glow} className="px-3 py-1">
             <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const v = !sfxNow; setSfxOn(v); if (v) sfx("ui-confirm"); }} />
-            {isAdmin && <div className="py-2.5"><FhrSwitchRow /></div>}
           </SetCard>
           <div className="text-[12px] font-bold text-white">More in Settings on the home screen.</div>
         </div>

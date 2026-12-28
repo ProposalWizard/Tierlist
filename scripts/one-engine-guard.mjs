@@ -96,10 +96,8 @@ export const KNOWN_CANVASES = {
   "components/star/FiveASide.tsx": "Known copy (above).",
   "components/star/GoalieMode.tsx":
     "Casino Goalie Mode: first-person keeper, its OWN scripted ball flight (lib/star/goalieMode.ts), no engine at all. A different game by design — or a copy? Decision for Harry, see the patch notes.",
-  "components/star/stages/TrialVision.tsx":
-    "Trial vision drill: a still picture you read and tap. Draws, never simulates.",
 };
-export const CANVAS_CEILING = 3;
+export const CANVAS_CEILING = 2;
 
 /** Settings the real match passes that a test screen deliberately does not. */
 export const CAREER_ONLY = {

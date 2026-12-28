@@ -60,7 +60,7 @@ const clearForces = () => { forceFhrMode("off"); forceChancesMode(null); };
 // 1.
 forceFhrMode(null); forceChancesMode(null);
 check(FHR_DEFAULT === "on" && fhrMode() === "on", `a new phone reads ${fhrMode()}, not on (default On since 22 Oct 2026, Harry)`);
-check(LOOK_ROWS.fhr.standard === "on", "the Settings row must default to On (since 22 Oct 2026)");
+check(!("fhr" in LOOK_ROWS), "the rebuild is simply the match: no Settings row (card M67)");
 clearForces();
 
 // 2.
@@ -362,7 +362,7 @@ for (const f of ["lib/star/hiddenMatch.ts", "lib/star/canvasEngine.ts", "lib/sta
 
   // The gallery stays the source: nothing generated writes a scenario, and the
   // match tells a test page its chance (Save / Commit) before any build-up plays.
-  for (const f of ["lib/star/fhr/buildUp.ts", "lib/star/fhr/foulBuildUp.ts", "lib/star/fhr/builders.ts", "components/star/FhrAdjust.tsx", "components/star/FhrSwitchRow.tsx"]) {
+  for (const f of ["lib/star/fhr/buildUp.ts", "lib/star/fhr/foulBuildUp.ts", "lib/star/fhr/builders.ts", "components/star/FhrAdjust.tsx"]) {
     const src = readFileSync(new URL(f, root), "utf8");
     check(!/scenarioStore|saveScenario|scenarios\/commit|saveCorrection/.test(src), `${f} touches the saved scenarios`);
   }

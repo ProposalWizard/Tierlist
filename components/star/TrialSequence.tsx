@@ -13,7 +13,7 @@ import TrialFreeKicks from "./stages/TrialFreeKicks";
 import TrialTechnique from "./stages/TrialTechnique";
 import TrialShootout from "./stages/TrialShootout";
 import TrialDribble from "./stages/TrialDribble";
-import TrialVision from "./stages/TrialVision";
+import TrialPass from "./stages/TrialPass";
 import { TrialPage } from "./stages/TrialFrame";
 import { scoutCardLine } from "@/lib/star/signingTalk";
 import TrialTopBar from "./stages/TrialTopBar";
@@ -301,7 +301,7 @@ export default function TrialSequence({
         >
           <ScoutBackdrop />
           <div className="scout-card relative flex flex-col items-center">
-            <ScoutFigure className="h-56 w-48" />
+            <ScoutFigure className="h-[290px] w-[230px]" />
             <div className="mt-4 text-[34px] font-black uppercase leading-[1.02] tracking-tight">
               A scout has<br />spotted you
             </div>
@@ -367,7 +367,7 @@ export default function TrialSequence({
     return shell(
       <>
         {eventBanner}
-        <TrialVision trial={trial} onDone={q => finishStage("vision", q)} />
+        <TrialPass trial={trial} skills={skills} onDone={q => finishStage("vision", q)} />
       </>,
     );
   }

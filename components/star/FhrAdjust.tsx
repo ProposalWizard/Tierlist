@@ -18,7 +18,6 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFhrMode } from "@/lib/star/fhr/toggle";
-import { setLookRow } from "@/lib/star/lookRows";
 import { FHR_ADJUST_AUTO, type FhrAdjust } from "@/lib/star/fhr/buildUp";
 import { loadFhrAdjust, saveFhrAdjust, testAreaBuildUp } from "@/lib/star/fhr/builders";
 
@@ -44,7 +43,7 @@ const ROWS: { key: keyof FhrAdjust; label: string; opts: [string, string][] }[] 
   { key: "intensity", label: "Intensity", opts: [["calm", "Calm"], ["auto", "Auto"], ["high", "High"]] },
 ];
 
-/** The switch (this phone) and, while it is On, the three dials. Dark test-page look. */
+/** The three dials. Dark test-page look. */
 export function FhrAdjustBar({ adjust, set }: { adjust: Required<FhrAdjust>; set: (p: FhrAdjust) => void }) {
   const on = useFhrMode() === "on";
   const chip = (active: boolean): React.CSSProperties => ({
@@ -58,9 +57,7 @@ export function FhrAdjustBar({ adjust, set }: { adjust: Required<FhrAdjust>; set
     <div data-fhr-adjust style={{ display: "grid", gap: 6 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
         <span style={{ fontSize: 12, fontWeight: 800, color: "#f2f5f9", minWidth: 74 }}>Build-ups</span>
-        <button style={chip(!on)} onClick={() => setLookRow("fhr", "off")}>Off</button>
-        <button style={chip(on)} onClick={() => setLookRow("fhr", "on")}>On</button>
-        <span style={{ fontSize: 11, fontWeight: 700, color: "#f2f5f9", opacity: 0.85 }}>Full highlights rebuild, this phone</span>
+        <span style={{ fontSize: 11, fontWeight: 700, color: "#f2f5f9", opacity: 0.85 }}>{on ? "These dials are for the test pages, on this phone" : "Off: ?fhr=off is in the address"}</span>
       </div>
       {on && ROWS.map((r) => (
         <div key={r.key} style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>

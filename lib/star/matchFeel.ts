@@ -1,12 +1,13 @@
 /**
- * MATCH FEEL — Settings → Match → "Match feel: New | Old" (Leo, 13 Oct 2026).
+ * MATCH FEEL — the juice on every hit (Leo, 13 Oct 2026; the only version, no switch,
+ * since Harry's card M66, Dec 2026).
  *
  * Leo, Harry and Mikey: "add game juice to get that game feel flowing, more
  * reactive hits, not just swipe, tap and watch the ball move forward. It needs
  * to feel like we're really connecting with and hitting the ball, linking up
  * with the power too — heavier, crunchier, more reactive."
  *
- * New: every strike is FELT, and how much is read off the ball as it left
+ * Every strike is FELT, and how much is read off the ball as it left
  * the boot (its real speed) and how well you hit it (the contact grade):
  *   - a wind-up, then a short freeze at the contact (hit-stop)
  *   - a camera punch, a flash and a turf puff at the boot
@@ -16,52 +17,20 @@
  * …plus a thud and dust where the ball lands, the net bulging on a goal, a
  * clang and shake off the woodwork, a spark and squash off the keeper's
  * glove, and a keeper who sets, hops and arcs through his dive.
- * Old: exactly the game as before.
  *
  * LOOKS AND SOUND ONLY. Nothing here is read by the ball, the keeper's save
  * maths, the outcome or any random draw. The freeze delays the flight; the
  * flight itself is the same, step for step (the match steps the ball in fixed
  * 1/180 s steps and a frozen frame simply adds no time).
  *
- * One phone at a time (localStorage, every access guarded). Default Old while
- * it is tested. The dials (sizes) live here too and are edited on
- * /star-animations-dev → Feel.
+ * The dials (sizes) live here too, stored on this phone (localStorage, every
+ * access guarded) and edited on /star-animations-dev → Feel.
  */
 import { vibrationOn } from "./tapFeel";
 import { useSyncExternalStore } from "react";
 
-// ── The switch ───────────────────────────────────────────────────────────
-
-export type MatchFeelLook = "new" | "old";
-export const MATCH_FEEL_KEY = "star-match-feel";
-// Harry, 22 Oct 2026: "keep my highlights and match feel toggles on as default but keep the toggle".
-export const MATCH_FEEL_DEFAULT: MatchFeelLook = "new";
-
-let stored: MatchFeelLook | undefined;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((f) => f());
-
-function readLook(): MatchFeelLook {
-  try {
-    const v = typeof localStorage !== "undefined" ? localStorage.getItem(MATCH_FEEL_KEY) : null;
-    return v === "new" || v === "old" ? v : MATCH_FEEL_DEFAULT;
-  } catch {
-    return MATCH_FEEL_DEFAULT;
-  }
-}
-
-/** Read every frame by the match: cheap (cached). */
-export function matchFeelLook(): MatchFeelLook {
-  if (stored === undefined) stored = readLook();
-  return stored;
-}
-export const matchFeelOn = (): boolean => matchFeelLook() === "new";
-
-export function setMatchFeelLook(v: MatchFeelLook): void {
-  try { localStorage.setItem(MATCH_FEEL_KEY, v); } catch { /* in-memory still changes */ }
-  stored = v;
-  notify();
-}
 
 // ── The dials ────────────────────────────────────────────────────────────
 
@@ -172,17 +141,14 @@ export function resetFeelDials(): FeelDials {
 }
 
 /** For tests: forget the cached values. */
-export function _forgetMatchFeel(): void { stored = undefined; cachedDials = undefined; }
+export function _forgetMatchFeel(): void { cachedDials = undefined; }
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (e) => {
-    if (e.key === MATCH_FEEL_KEY) stored = undefined;
-    if (e.key === DIALS_KEY) cachedDials = undefined;
-    if (e.key === MATCH_FEEL_KEY || e.key === DIALS_KEY) notify();
+    if (e.key === DIALS_KEY) { cachedDials = undefined; notify(); }
   });
 }
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
-export const useMatchFeelLook = () => useSyncExternalStore(subscribe, matchFeelLook, () => MATCH_FEEL_DEFAULT);
 export const useFeelDials = () => useSyncExternalStore(subscribe, feelDials, () => DEFAULT_FEEL_DIALS);
 
 // ── The maths: how hard was it hit ───────────────────────────────────────

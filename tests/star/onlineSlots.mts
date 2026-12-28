@@ -275,6 +275,14 @@ const S = (n: number) => storage.slotScope(ACC, n);
   await storage.saveCareerToCloud({ ...harry, week: harry.week + 3 }, 1, { scope: S(1) });
   check(storage.getSaveFailure() === null, "the next upload that lands clears it");
   check(!storage.pendingUploadRetry(S(1)), "…and no retry is left waiting");
+  // Deleting a career takes its waiting upload with it: it never comes back online by itself.
+  mode = "offline";
+  await storage.saveCareerToCloud({ ...harry, week: harry.week + 4 }, 1, { scope: S(1) });
+  check(storage.pendingUploadRetry(S(1)), "a retry is waiting again");
+  storage.clearCareer(S(1));
+  check(!storage.pendingUploadRetry(S(1)), "deleted: nothing is waiting to put it back online");
+  mode = "up";
+  await storage.saveCareerToCloud({ ...harry, week: harry.week + 5 }, 1, { scope: S(1) });
   // Signed-out saves never claim an online failure.
   mode = "offline";
   await storage.saveCareerToCloud(harry, 1, { scope: storage.ANON_SCOPE });

@@ -28,6 +28,11 @@ import { kitsOf } from "@/lib/star/kits";
 import type { StarPlayer } from "@/lib/star/types";
 import MainMenu from "@/components/star/menu/MainMenu";
 import SignInScreen from "@/components/star/menu/SignInScreen";
+import CareerWait from "@/components/star/loading/CareerWait";
+import OpeningPicker from "@/components/star/OpeningPicker";
+import OpeningUnlocked from "@/components/star/OpeningUnlocked";
+import { setCareerWait } from "@/lib/star/loading/careerWait";
+import { noteOpenings, openingNews, openingTold, pickOpening, useOpenings } from "@/lib/star/loading/openings";
 import { openIntroGate } from "@/lib/star/loading/introGate";
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer, sampleMenuSaves, type SampleMenuCareer } from "@/lib/star/menu/sampleCareers";
 
@@ -74,8 +79,9 @@ function LoadingDev() {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
     if (q.get("signin")) return <SignInOnly />;
-    if (q.get("menu")) return <MenuOnly id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
-    if (section === "first-load") return <BootOnly id={v} film={q.get("film") === "1"} />;
+    if (q.get("openings")) return <OpeningsOnly />;
+    if (q.get("menu")) return <MenuOnly wait={Number(q.get("wait")) || 0} id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
+    if (section === "first-load") return <BootOnly id={v === "auto" ? undefined : v} film={q.get("film") === "1"} />;
     return <>
       <div style={{ position: "fixed", inset: 0, background: "#0b1220" }} />
       <LoadingCurtain section={section} variant={v} loading ctx={ctx[section]} />
@@ -100,6 +106,8 @@ function LoadingDev() {
               <Btn key={m.id} onClick={() => window.open(`/star-loading-dev?bare=1&menu=${m.id}`, "_self")} title="The main menu for this made-up career, full screen">{m.label}</Btn>
             ))}
             <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1", "_self")} title="What a signed-out player sees. The button really opens Google">Signed out</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&menu=premier&wait=3", "_self")} title="Load, then pick a save: it takes 3 seconds to come">Switching saves (3 s)</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&openings=1", "_self")} title="The picker in Settings, and the message when you unlock one">Openings to unlock</Btn>
           </div>
         </div>
         {SECTIONS.map((section) => (
@@ -155,13 +163,28 @@ function SignInOnly() {
   return <SignInScreen next="/star-dev" />;
 }
 
+/** Settings → Opening and its message (card B2), on this phone's real note: press a win to unlock one. */
+function OpeningsOnly() {
+  const news = openingNews(useOpenings());
+  return (
+    <div className="mx-auto min-h-screen max-w-[430px] bg-[#0b1220] p-4 text-white">
+      <OpeningPicker />
+      <div className="mt-3 flex gap-2">
+        <Btn onClick={() => noteOpenings({ trophies: 1, goldenBalls: 0 })}>Win a trophy</Btn>
+        <Btn onClick={() => noteOpenings({ trophies: 1, goldenBalls: 1 })}>Win the Golden Ball</Btn>
+      </div>
+      {news && <OpeningUnlocked key={news} id={news} onUse={() => { pickOpening(news); openingTold(news); }} onClose={() => openingTold(news)} />}
+    </div>
+  );
+}
+
 /**
  * The main menu (components/star/menu/MainMenu.tsx) for a made-up career (lib/star/menu/sampleCareers.ts),
  * full screen. Every button works but goes nowhere (nothing is saved); Load opens the real saves list with a
  * pretend online answer (a save on another device). &sheet=load opens Load at once (stills). Your player beside
  * the plinth (MenuPlayer.tsx): &menu3d=0 shows the drawn fallback; with no save, &nosave=silhouette the silhouette.
  */
-function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: string | null; silhouette?: boolean }) {
+function MenuOnly({ id, sheet, silhouette, wait }: { id: SampleMenuCareer; sheet: string | null; silhouette?: boolean; wait: number }) {
   const career = useMemo(() => sampleMenuCareer(id), [id]);
   const saves = useMemo(() => sampleMenuSaves(id), [id]);
   const [note, setNote] = useState<string | null>(null);
@@ -180,7 +203,13 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         forceIn
         onContinue={say("Continue: into Home")}
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
-        onLoadSlot={(s) => say(`Load save ${s}`)()}
+        onLoadSlot={(s) => {
+          say(`Load save ${s}`)();
+          if (!wait) return;
+          openIntroGate(); // &wait=N: the save takes N seconds (card B5)
+          setCareerWait({ loading: true, menu: true });
+          window.setTimeout(() => setCareerWait(null), wait * 1000);
+        }}
         onDeleteSlot={(s) => say(`Delete save ${s}`)()}
         onReplaceSlot={async (s) => { say(`Replace save ${s}`)(); return true; }}
         onSettings={say("Settings")}
@@ -190,6 +219,7 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         noSave={silhouette ? "silhouette" : undefined}
         fetchOnline={async () => ({ check: "ok", slots: [{ slot: 3, live: true, updatedAt: Date.now() - 3 * 3600_000, playerName: "Sam Okafor", club: "Wrexham", signed: true, season: 2, device: "phone" }] })}
       />
+      <CareerWait />
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
     </>
   );

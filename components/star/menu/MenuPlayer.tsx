@@ -54,9 +54,10 @@ export default function MenuPlayer({ career, tier, shown, kit }: { career: Caree
       if (dead) return;
       if (kept) { setState({ kind: "pic", pic: kept, from: "device" }); return; }
       // no 3D in this browser (or forced off on a test page, or it died here twice): the drawn player at once
-      const { webglAvailable } = await import("@/lib/star/three3d/webglProbe");
+      const { webglAvailable, softwareDrawing } = await import("@/lib/star/three3d/webglProbe");
       if (dead) return;
-      const no3d = /[?&]menu3d=0/.test(window.location.search) || !webglAvailable() || !mayMakeMenuPlayer(look.key);
+      // or it draws 3D without the graphics chip: making it froze the menu for many seconds there (as Home, the garden: softwareDrawing)
+      const no3d = /[?&]menu3d=0/.test(window.location.search) || !webglAvailable() || softwareDrawing() || !mayMakeMenuPlayer(look.key);
       if (no3d) { setState({ kind: "drawn" }); return; }
       setNeed(look.key);
     })();

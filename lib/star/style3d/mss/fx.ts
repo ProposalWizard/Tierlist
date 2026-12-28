@@ -175,7 +175,7 @@ export function createMssFx(THREE: any, root: any, camera?: any): MssFx {
     const b = f.ball, sp = b ? Math.hypot(b.vx, b.vy, b.vz) : 0;
     const flying = !!b && !!d && b.live && sp >= RIBBON.minSpeed && f.phase !== "aim" && f.phase !== "contact";
     if (flying) {
-      const p = { x: d!.x - CX, y: Math.max(0, d!.z) + 0.16, z: d!.y, t: nowT }, l = path[path.length - 1];
+      const p = { x: d!.x - CX, y: Math.max(0, d!.z) + 0.116, z: d!.y, t: nowT }, l = path[path.length - 1];
       // a new strike, or the ball put somewhere else: a new trail
       if (l && (trailK < 0.3 || Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) > 4)) path.length = 0;
       path.push(p);
