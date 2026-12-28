@@ -2620,6 +2620,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const kickBall = f.ball ?? (mssAim ? { x: mssAim.from.x, y: mssAim.from.y } : null); // the 2D hands no ball while the kick screen is up: it is where the aim began
       const still = f.kind !== "header" && f.kind !== "volley"; // a ball in the air keeps its own view below
       const low = kick.low = mssFlags().kickScreen && f.phase === "contact" && still && !!kickBall && mssKickBall.ball3d;
+      if (camBtn) { const d = mssKickBall.cut ? "none" : "flex"; if (camBtn.style.display !== d) camBtn.style.display = d; } // (the 2D match has no 3D camera to lock)
       /** Struck, but the match still holds the ball on its spot for a beat: the boot meets it when this ends (s). */
       const heldFor = (f.figures.find((g) => g.sid === "you") as { kickIn?: number } | undefined)?.kickIn ?? 0;
       if (low) {

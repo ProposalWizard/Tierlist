@@ -208,7 +208,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const [kick2dReady, setKick2dReady] = useState(false);
   const onRef = useRef(on);
   onRef.current = on;
-  const k2 = useRef<{ up: boolean; drawn: EngineView | null; over: boolean }>({ up: false, drawn: null, over: false });
+  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, asked: -1e9, over: false });
   /** It failed: the painted kick screen for the rest of this match. */
   const kick2dFailed = useCallback((why: string, e?: unknown) => {
     console.warn("Kick screen in the 2D match: the painted one from here,", why, e ?? "");
@@ -216,29 +216,47 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     try { ev.current?.setVisible(false); } catch { /* it is gone */ }
     setKick2dReady(false);
   }, []);
-  /** Drawn once, unseen, while the commentary is up: its pictures go to the phone's graphics then, not as the kick screen opens. */
+  /** Put away: 3D quality went to Low, or the match is over. Its memory goes back; the painted kick screen takes over at once. */
+  const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
+  /**
+   * Drawn unseen while the commentary is up, one picture a call: from the kick screen to the goal, then turned each way,
+   * with men and a keeper in them, so everything goes to the phone's graphics then and nothing is left for when it opens.
+   */
   const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"]) => {
-    const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]");
+    const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
     if (!holder) return;
-    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 14 };
-    holder.style.opacity = "0"; v.setVisible(true);
-    v.frame({ t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height }, ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, keeper: null, figures: [], aim: null, ring: null, goalSide: null, goalInView: true, clubs });
-    v.setVisible(false); holder.style.opacity = "";
-    k2.current.drawn = v;
-    kick2d.log.push({ what: "prep", at: "commentary", ms: performance.now() - t0 });
-    setKick2dReady(true);
+    if (k.preparing !== v) { k.preparing = v; k.step = 0; }
+    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [0, -1.1, 1.1][k.step] ?? 0, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
+    const man = (sid: string, x: number, y: number, us: boolean): EngineFrame["figures"][number] => { const c = us ? clubs?.home : clubs?.away; return { sid, x, y, shirt: c?.shirt ?? "#cc2222", shorts: c?.trim ?? "#ffffff", team: us ? "us" : "them", kick: false, kickFoot: 1, drawn: true }; };
+    const f: EngineFrame = {
+      t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height },
+      ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, ring: null, goalSide: null, goalInView: true, clubs, aim: { from: p, to, power: 0.6 },
+      keeper: { x: 34, y: 1, dive: 0, saveLunge: 0, saveDir: 0, saveKind: null, idleT: 0, shirt: "#facc15", shorts: "#facc15", drawn: true },
+      figures: [man("mate1", 26, 12, true), man("run0", 42, 13, true), man("def1", 31, 10, false), man("def2", 38, 9, false), man("mate2", 18, 20, true), man("def3", 50, 20, false)],
+    };
+    const was = mssKickBall.ball3d;
+    holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
+    try { v.frame(f); v.frame({ ...f, phase: "contact" }); v.frame({ ...f, phase: "contact", t: f.t + 1 }); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; }
+    kick2d.log.push({ what: `prep ${k.step + 1}`, at: "commentary", ms: performance.now() - t0 });
+    if (++k.step >= 3) { k.drawn = v; setKick2dReady(true); }
   };
   const quiet = (clubs: EngineFrame["clubs"]) => {
     const k = k2.current, v = ev.current;
     if (onRef.current || k.over) return;
-    if (!killRef.current) { if (kick2dAllowed(quality3dTier(), thisLine())) build(); else k.over = true; return; }
+    if (!killRef.current) {
+      const now = performance.now();
+      if (now - k.asked < 1000) return;
+      k.asked = now;
+      if (kick2dAllowed(quality3dTier(), thisLine())) build();
+      return;
+    }
     if (v && statusRef.current === "ready" && k.drawn !== v) { try { kick2dPrep(v, clubs); } catch (e) { kick2dFailed("its first picture failed", e); } }
   };
   const quietRef = useRef(quiet);
   quietRef.current = quiet;
   const kickOnly = (v: EngineView, f: EngineFrame) => {
     const k = k2.current;
-    if (f.phase === "postmatch") { killRef.current?.(); killRef.current = null; k.over = true; setKick2dReady(false); setStatus("idle"); return; } // the match is over: its memory goes back
+    if (f.phase === "postmatch") { kick2dAway(); k.over = true; return; } // the match is over
     if (k.over || (k.drawn !== v && !kick2d.on)) return;
     if (!v.holdsRenderer()) { kick2dFailed("another 3D place took the renderer"); return; }
     if (k.drawn !== v) { if (f.phase !== "contact") kick2dPrep(v, f.clubs); return; } // (the test page has no commentary)
@@ -407,7 +425,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
         setSettingsOpen(false);
         // 3D quality changed while the match was held: build the 3D again at the new quality now
         // (the same as the "3D ↻" tap; the 2D match underneath never stops, so nothing is lost)
-        if (killRef.current && builtTier.current && builtTier.current !== quality3dTier()) rebuild();
+        if (killRef.current && builtTier.current && builtTier.current !== quality3dTier()) { if (on) rebuild(); else kick2dAway(); } // (the 2D match: built again in the next commentary, or the painted kick screen on Low)
       }} />}
     </div>
   );
