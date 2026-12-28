@@ -213,11 +213,8 @@ export default function SettingsScreen({
         </div>
       </SetCard>}
 
-      {onCareers ? (
-        <PressButton data-my-careers variant="secondary" size="none" onClick={onCareers} className="flex min-h-[54px] w-full items-center justify-between rounded-xl px-4 text-[17px] font-black text-white">
-          My careers <span aria-hidden>›</span>
-        </PressButton>
-      ) : (
+      {/* with My careers picked (card D1) the saves have their own page, opened from the row at the top of Settings */}
+      {!onCareers && (
       <SaveSlotsPanel
         saves={saves}
         activeSlot={activeSlot}
@@ -279,13 +276,18 @@ export default function SettingsScreen({
       {!showDev && !showUpdates && (<>
         {/* the speed readout (lib/star/three3d/frameMeterPref.ts): testers only, off by default */}
         {isTester && <RiseIn index={next()}><SpeedReadoutRow /></RiseIn>}
+        {onCareers && <RiseIn index={next()} className="mb-2">
+        <PressButton data-my-careers variant="secondary" size="none" onClick={onCareers} className="flex min-h-[54px] w-full items-center justify-between rounded-xl px-4 text-[17px] font-black text-white">
+          My careers <span aria-hidden>›</span>
+        </PressButton>
+        </RiseIn>}
         <RiseIn index={next()}>
           <SettingsTop glow={glow} fullscreen={{ support: fullscreenSupport, on: immersiveActive, onToggle: onToggleImmersive }} />
         </RiseIn>
         <RiseIn index={next()}>
           <SettingsGroups
             glow={glow}
-            extra={[{ id: "career", title: "Career & saves", sub: PHOTO_FACES ? "Photo, run-ups, face editors, saves, exit" : "Your look, run-ups, saves, exit", content: careerAndSaves }]}
+            extra={[{ id: "career", title: onCareers ? "Career" : "Career & saves", sub: PHOTO_FACES ? "Photo, run-ups, face editors, saves, exit" : onCareers ? "Your look, run-ups, exit" : "Your look, run-ups, saves, exit", content: careerAndSaves }]}
           />
         </RiseIn>
         {/* A save a cheat has touched (lib/star/godMode.ts). Shown to everyone. */}
