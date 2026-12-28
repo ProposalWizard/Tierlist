@@ -82,5 +82,13 @@ for (const [id, c] of Object.entries(M.CUES)) {
 // 7
 check(M.MATCH_VOLUME < M.MENU_VOLUME && M.MATCH_VOLUME < M.RESULT_VOLUME, "a match must be the quietest");
 
+// 8. the main menu's music button is Settings' own switch, and creating a player has the menu track (card B6)
+{
+  const { readFileSync } = await import("node:fs");
+  const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
+  check(/<MusicButton \/>/.test(read("components/star/menu/MainMenu.tsx")) && /setGameMusicOn\(!on\)/.test(read("components/star/menu/MusicButton.tsx")), "the main menu has the music button, on Settings' switch");
+  check(/!career \|\| phase === "profile-setup" \? \{ kind: "menu", lastWon: false \}/.test(read("app/star-dev/page.tsx")), "creating a player plays the calm menu track");
+}
+
 if (fails) { console.log(`${fails} check(s) failed`); process.exit(1); }
 console.log("gameMusic: all checks pass");

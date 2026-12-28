@@ -81,6 +81,8 @@ interface Props {
   onSetPortrait: (portrait: string | undefined) => void;
   /** Settings → Your look: your 3D player's body, skin tone and hair colour (Style A). */
   onSetLook3d?: (look: Partial<Pick<CareerState["player"], "body3d" | "head3d" | "skinTone" | "hairColour">>) => void;
+  /** Settings → Your look → the barber (absent: not open to you yet). */
+  onOpenBarber?: () => void;
   onWatchReplay: (replay: GoalReplay) => void;
   onSaveReplay: (index: number, replay: GoalReplay) => void;
   onDeleteSavedReplay: (id: string) => void;
@@ -124,7 +126,7 @@ const DEV = "#f59e0b";
 export default function SettingsScreen({
   career, onBack, onExitToTitle, onSkip, onAddMoney, onAddCoins,
   onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
-  onSetPortrait, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
+  onSetPortrait, onOpenBarber, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
   onRefreshPhotos, onOpenFaceEditor, onOpenFakeFaceEditor, saves, activeSlot, onSwitchSave, onStartNewInSlot, onDeleteSave, moveSaves, onRestoredSave, onSavesChanged,
   immersiveActive, onToggleImmersive, fullscreenSupport = "native", onSetPenaltyRunup, onSetFreeKickRunup, onExitCareer, hud,
 }: Props) {
@@ -171,8 +173,8 @@ export default function SettingsScreen({
       {onSetLook3d && (
         <SetCard tone={glow}>
           <SetHead>Your look</SetHead>
-          <SetNote>How you look in every 3D scene (Player style: New).</SetNote>
-          <YourLookPanel player={career.player} onChange={onSetLook3d} />
+          <SetNote>How you look everywhere in the game.</SetNote>
+          <YourLookPanel career={career} onChange={onSetLook3d} onBarber={onOpenBarber} />
         </SetCard>
       )}
 
