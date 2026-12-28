@@ -24,7 +24,7 @@ export const SMALL_MEN = {
   kitNoise: false,
   mapBias: 1.5,
   /** A man shorter than this in the picture (drawn pixels) draws fewer triangles, his ink line too. */
-  coarseUnderPx: 150,
+  coarseUnderPx: 90,
   /** ...with this many steps to his height (2.6 cm each). */
   coarseCells: 72,
 };
@@ -43,5 +43,9 @@ export const SMALL_INK = { fromPx: 70, toPx: 35, minK: 0.6 };
  * A CAREER'S MEN (Harry, 28 Dec 2026: "don't like the outline / how blocky players are"): no line, and the story's own
  * rounded shading (storyMode/match/people.ts DRAW). The 2.2 px near-black line was as thick on a man 40 px tall as on one
  * who fills the picture, and flat cel took the roundness off him.
+ *
+ * `fillM`: the line had also filled him out: 2.2 px either side of an arm is ~2 cm of him. Without it the same body read
+ * skinny (Harry, 28 Dec 2026: "why are you trying to go back to this skinny blocky model again"). So he is that much
+ * fuller below the neck, in metres. No new body: same file, same height, same bones, same touch of the ball.
  */
-export const CAREER_MEN = { outlinePx: 0, ink: "#3a3a3c", mapBias: 0.3 };
+export const CAREER_MEN = { outlinePx: 0, ink: "#3a3a3c", mapBias: 0.3, fillM: 0.021 };

@@ -889,14 +889,15 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
     // straight to the screen through look H's grade (Low: real/toneGrade.ts in CustomToneMapping): skin takes the
     // grade's skin version (hue kept, spared the tint, S-curve and colour cube), as the High pass does by its mark
     if ((renderer as unknown as { toneMapping?: number }).toneMapping === T.CustomToneMapping && (!rt || rt.isXRRenderTarget) && (T.ShaderChunk as Record<string, string>).tonemapping_pars_fragment.includes("HgSkinToneMapping")) sh.fragmentShader = "#define TN_GRADE_SCREEN\n" + sh.fragmentShader;
+    sh.uniforms.uFill = (u as Record<string, { value: number }>).uFill ?? { value: 0 }; // fuller arms, legs and body (a career's match men: smallMen.ts)
     sh.uniforms.uSkinFx = skinU;
     sh.uniforms.uDarkSkin = toonDarkSkinUniform(T);
     Object.assign(sh.uniforms, toonRimUniforms(T));
     sh.vertexShader = sh.vertexShader
       // TOON_AREST: a body rebuilt to other proportions (toon/proportions.ts) carries the file's own rest
       // as aRest; the kit lines, the number and the face are painted from it, so they stay on the body
-      .replace("#include <common>", "#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif\n#ifdef TOON_BEARD\nattribute vec2 aBeard;\nvarying vec2 vBeard;\n#endif")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;\n#ifdef TOON_BEARD\nvBeard = aBeard;\n#endif");
+      .replace("#include <common>", "#include <common>\nuniform float uFill;\nvarying vec3 vRest;\nvarying vec3 vRestN;\n#ifdef TOON_AREST\nattribute vec3 aRest;\n#endif\n#ifdef TOON_BEARD\nattribute vec2 aBeard;\nvarying vec2 vBeard;\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += vec3(normal.x, max(normal.y, 0.0), normal.z) * uFill * (1.0 - smoothstep(1.44, 1.54, position.y));\n#ifdef TOON_AREST\nvRest = aRest;\n#else\nvRest = position;\n#endif\nvRestN = normal;\n#ifdef TOON_BEARD\nvBeard = aBeard;\n#endif");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <common>", `#include <common>${head}${TOON_HEAD}${FI_HEAD}${INK_HEAD}`)
       // a far, small man (smallMen.ts SMALL_INK): the skin/hair map's mip bias fades out below fromPx drawing
