@@ -140,7 +140,7 @@ function DuelMode({ career, live, activity, onDone, allowDice, onDice, fill }: M
   return (
     <ModeFrame activity="duel-1v1" place="training-ground" engine title={fill(activity.name)} sub={`You v ${him.name} · first to ${to}`}
       canStop={activity.canAbandon && !over} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
-      line={activity.intro ? fill(activity.intro) : undefined} energy={activity.cost?.energy}
+      line={goes.length === 0 && activity.intro ? fill(activity.intro) : undefined} energy={goes.length === 0 ? activity.cost?.energy : undefined}
       board={<ScoreBoard left="You" right={him.name} a={you} b={his} note={over ? "" : yourTurn ? "your go" : "his go"} />}
       flash={hisGo ? { text: hisGo } : flash}
       result={over ? <ResultCard good={you >= to} big={you >= to ? "You won" : `${him.name} won`} lines={[`${you}–${his}.`, goes.filter((g) => !g.you).map((g) => (g.scored ? "●" : "○")).join(" ") ? `His goes: ${goes.filter((g) => !g.you).map((g) => (g.scored ? "●" : "○")).join(" ")}` : ""].filter(Boolean)} onContinue={() => finish(false)} /> : null}>
@@ -205,10 +205,10 @@ function HeadTennisMode({ career, live, activity, onDone, allowDice, onDice, fil
   return (
     <ModeFrame activity="head-tennis" place="dressing-room" engine title={fill(activity.name)} sub={`You v ${mate.name} · first to ${HEAD_TENNIS_TO}`}
       canStop={activity.canAbandon && !over} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
-      line={activity.intro ? fill(activity.intro) : undefined} energy={activity.cost?.energy}
+      line={pts.headers === 0 && activity.intro ? fill(activity.intro) : undefined} energy={pts.headers === 0 ? activity.cost?.energy : undefined}
       board={<ScoreBoard left="You" right={mate.name} a={pts.you} b={pts.him} note={pts.rally ? `rally ${pts.rally + 1}` : ""} />}
       flash={flash}
-      foot={<FootHint text="Head it over the bed and keep it in. Drag back from the ball and let go." />}
+      foot={<FootHint text="Hold to jump, slide to aim, let go on the green. Over the bed, and keep it in." />}
       result={over ? <ResultCard good={pts.you >= HEAD_TENNIS_TO} big={pts.you >= HEAD_TENNIS_TO ? "Your game" : `${mate.name}'s game`} lines={[`${pts.you}–${pts.him}.`, `${pts.headers} headers.`]} onContinue={() => finish(false)} /> : null}>
       {!over && (
         <div>
@@ -258,7 +258,7 @@ function CharityMode({ career, live, activity, onDone, allowDice, onDice, fill }
   return (
     <ModeFrame activity="testimonial-match" place="ground" engine title={fill(activity.name)} sub={`${minutes} minutes · your chances`}
       canStop={activity.canAbandon && !over} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
-      line={activity.intro ? fill(activity.intro) : undefined} energy={activity.cost?.energy}
+      line={n === 0 && activity.intro ? fill(activity.intro) : undefined} energy={n === 0 ? activity.cost?.energy : undefined}
       board={<ScoreBoard left={`${ours} (C)`} right={theirs} a={us} b={them} note={over ? "FT" : `${now}'`} />}
       flash={flash}
       result={over ? <ResultCard good={won} big={won ? "Won it" : us === them ? "A draw" : "Beaten"} lines={[`${ours} ${us}–${them} ${theirs}.`, `Your chances: ${mine.map((g) => (g ? "●" : "○")).join(" ")}`]} onContinue={() => finish(false)} /> : null}>
@@ -311,7 +311,7 @@ function FivesMode({ career, live, activity, onDone, allowDice, onDice, fill }: 
   return (
     <ModeFrame activity="five-a-side" place="cage" engine title={fill(activity.name)} sub={`5 a side · two halves`}
       canStop={activity.canAbandon && !over} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
-      line={activity.intro ? fill(activity.intro) : undefined} energy={activity.cost?.energy}
+      line={n === 0 && activity.intro ? fill(activity.intro) : undefined} energy={n === 0 ? activity.cost?.energy : undefined}
       board={<ScoreBoard left={ourName} right={theirName} a={us} b={them} note={over ? "FT" : `${half === 0 ? "1st" : "2nd"} half · ${(n % per) + 1}/${per}`} />}
       flash={flash}
       result={over ? <ResultCard good={won} big={won ? "Won it" : us === them ? "A draw" : "Beaten"} lines={[`${ourName} ${us}–${them} ${theirName}.`, kicks ? `Kicked ${kicks} time${kicks === 1 ? "" : "s"}. Shins are fine.` : "Nobody laid a glove on you."]} onContinue={() => finish(false)} /> : null}>

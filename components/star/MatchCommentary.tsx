@@ -364,10 +364,10 @@ export default function MatchCommentary({
                   className={`grid place-items-center rounded-lg py-0.5 transition active:scale-[0.95] disabled:opacity-40 disabled:grayscale ${
                     on ? `bg-white/[0.08] ring-2 ${ring}` : "bg-gray-800 hover:bg-gray-700"}`}
                 >
-                  <EnergyModeIcon mode={m} active={on} size={46} />
+                  <EnergyModeIcon mode={m} active={on} size={42} />
                   {/* Phone fix (20 Oct 2026): a phone has no hover, so the
                       title never showed. A tiny caption names each one. */}
-                  <span className={`-mt-0.5 pb-0.5 text-[9px] font-black uppercase leading-none tracking-wider ${on ? "text-white" : "text-white/60"}`}>{m === "low" ? "Low" : m === "high" ? "High" : "Medium"}</span>
+                  <span className={`mt-0.5 pb-0.5 text-[9px] font-black uppercase leading-none tracking-wider ${on ? "text-white" : "text-white/60"}`}>{m === "low" ? "Low" : m === "high" ? "High" : "Medium"}</span>
                   {energyEnds && (
                     <span data-energy-ends={m} className={`mt-0.5 whitespace-nowrap pb-1 text-[11px] font-black leading-none tabular-nums ${
                       energyEnds[m].tone === "good" ? "text-emerald-300" : energyEnds[m].tone === "low" ? "text-amber-300" : "text-red-300"}`}>

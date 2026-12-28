@@ -2,5 +2,5 @@ import DevGate from "@/components/admin/DevGate";
 
 /** The one lock (components/admin/DevGate.tsx): who may open this page comes from lib/adminRegistry.ts. */
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <DevGate url="/star-shootout-dev">{children}</DevGate>;
+  return <DevGate url="/admin/new-look">{children}</DevGate>;
 }

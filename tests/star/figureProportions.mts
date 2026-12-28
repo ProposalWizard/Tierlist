@@ -17,7 +17,7 @@
  * in the report is a calculation rather than a recollection.
  */
 import { DEFAULT_FACE_STYLE } from "../../lib/star/faceStyle.ts";
-import { FIGURE_HEIGHT_R, FIGURE_HEAD_R } from "../../lib/star/fiveASide/render.ts";
+import { FIGURE_HEIGHT_R, FIGURE_HEAD_R } from "../../lib/star/figureRender.ts";
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = "") {

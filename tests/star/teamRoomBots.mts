@@ -13,12 +13,13 @@
  * Add --table to print the run as the rows of docs/team-room-run.md.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { BOTS, botInfo, botSettings, botStatusLine, settingsRow } from "@/lib/teamRoom/patchBot";
+import { BOTS, announceRow, botInfo, botSettings, botStatusLine, settingsRow } from "@/lib/teamRoom/patchBot";
 import { BUG_BOT, bugPollPlan, bugReports, bugRowFor, duplicateBugRows, postedFeedbackIds, type FeedbackRow } from "@/lib/teamRoom/bugs";
 import { TODAY_BOT, TODAY_CHANNEL, checkInBody, isTodayAsk, todayAskPlan } from "@/lib/teamRoom/today";
 import { healthLines, isLimitsPost, latestLimits, limitsPostedFor } from "@/lib/teamRoom/health";
 import { BUILT_IN_CHANNELS, jobBotPosts, jobIsFor, rowBotPosts, type BotRow } from "@/lib/teamRoom/channels";
-import { mentionsIn } from "@/lib/teamRoom/extras";
+import { mentionsIn, patchReadKey } from "@/lib/teamRoom/extras";
+import { botNotes } from "@/lib/teamRoom/patchBotServer";
 import { runBugBot, runHealthBot, runOne, runPatch, runQuarterHour, runTodayBot } from "@/lib/teamRoom/botsServer";
 import { BUILT_IN_PATCH_NOTES } from "@/lib/patchNotesData";
 import type { TeamMessage } from "@/lib/teamRoom/logic";
@@ -152,12 +153,17 @@ function pretendDb(tables: Record<string, Row[]>) {
 let clock = at(12, 9, 10).getTime();
 
 console.log("THE RUN: each bot once, then again, against a pretend database");
+// The real notes are already announced and read, as in the real table: the bot sends at most five a run, so
+// without this it would still be working through them on its second go (there are more every week).
+const realNotes = botNotes();
+const alreadySaid = realNotes.map((n, i) => ({ ...announceRow(n), id: -realNotes.length + i, created_at: new Date(clock - 90 * 86400_000).toISOString() }));
+const alreadyRead = realNotes.flatMap((n) => ["Harry", "Mikey", "Leo"].map((person) => ({ kind: "patch", target: patchReadKey(n), person, at: new Date(clock - 80 * 86400_000).toISOString() })));
 // A pretend patch note, published "now", so the Patch bot has something new to announce whatever the real list holds.
 (BUILT_IN_PATCH_NOTES as unknown as Row[]).push({ version: "99.1", title: "Leo's patch notes: A pretend note for the run", publishedAt: new Date(clock - 20 * 60_000).toISOString(), author: "Leo", summary: "A pretend patch note so the run has one to announce. It is not a real note." });
 const newestNote = { version: "99.1" };
 const db = pretendDb({
-  team_bot_posts: [],
-  team_acks: [],
+  team_bot_posts: alreadySaid as unknown as Row[],
+  team_acks: alreadyRead as unknown as Row[],
   team_members: [],
   feedback: [
     { id: "f-1", message: "Shop button is off the screen\nOn my phone the Buy button is cut off.", page_url: "https://knowitball.co.uk/star-dev", created_at: new Date(clock - 40 * 60_000).toISOString(), user_id: null },
@@ -171,12 +177,12 @@ const note = (bot: string, did: string, result: string) => table.push([bot, did,
 
 // Patch bot
 const p1 = await runPatch(db.sb, new Date(clock));
-const announced = posts().filter((r) => r.bot === "patch-notes");
-ok(p1.ok && announced.length >= 1 && announced.every((r) => r.channel === "general"), `Patch bot: announced ${announced.length} patch note(s) in #general (${p1.text})`);
+const announced = posts().filter((r) => r.bot === "patch-notes" && r.id > 0);
+ok(p1.ok && announced.length === 1 && announced.every((r) => r.channel === "general"), `Patch bot: announced ${announced.length} patch note(s) in #general (${p1.text})`);
 const mine = announced.find((r) => (r.meta as Row).version === newestNote.version);
 ok(!!mine && mentionsIn(mine.body).length === 2 && !mentionsIn(mine.body).includes((mine.meta as Row).author as never), `Patch bot: v${newestNote.version} names the two who did not write it`);
 const p2 = await runPatch(db.sb, new Date(clock));
-ok(p2.ok && p2.posted === 0 && posts().filter((r) => r.bot === "patch-notes").length === announced.length, "Patch bot: run again, nothing more is posted");
+ok(p2.ok && p2.posted === 0 && posts().filter((r) => r.bot === "patch-notes" && r.id > 0).length === announced.length, "Patch bot: run again, nothing more is posted");
 note("Patch bot", `Run 1 announced ${announced.length} note(s) in #general, newest v${newestNote.version} naming ${mentionsIn(mine!.body).join(" and ")}. Run 2 posted 0.`, p1.ok && p2.posted === 0 ? "works" : "FAILED");
 
 // Bug bot
