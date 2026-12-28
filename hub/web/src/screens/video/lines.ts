@@ -47,7 +47,7 @@ function tell(e: Row, n: Names, version: (id: unknown) => number | undefined): [
 
 /** `all`: the first thing that ever happened is among them. */
 export function lines(events: readonly Row[], versions: readonly Pick<VersionView, "id" | "n" | "approvedBy" | "approvedAt" | "approvedVia">[], names: Names, all: boolean): Line[] {
-  const rows = [...events].sort((a, b) => b.id - a.id), yeses = new Set(rows.filter((e) => e.kind === "post_approved").map((e) => e.at)), of = new Map(versions.map((v) => [v.id, v.n])), moments = new Set(rows.filter((e) => e.kind !== "stage" && e.kind !== "changed").map((e) => e.at)), first = all ? -Infinity : (rows.at(-1)?.at ?? -Infinity);
+  const rows = [...events].sort((a, b) => b.id - a.id), yeses = new Set(rows.filter((e) => e.kind === "post_approved").map((e) => e.at)), of = new Map(versions.map((v) => [v.id, v.n])), /* A yes to many videos at once is one line for all of them, so here it is only known from the version. */ moments = new Set([...rows.filter((e) => e.kind !== "stage" && e.kind !== "changed").map((e) => e.at), ...versions.flatMap((v) => v.approvedAt ?? [])]), first = all ? -Infinity : (rows.at(-1)?.at ?? -Infinity);
   const out: Line[] = [];
   for (const e of rows) {
     // An upload or a yes also moves the video on. That is one thing that happened, not two.
