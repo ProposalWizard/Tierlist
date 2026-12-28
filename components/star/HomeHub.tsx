@@ -702,8 +702,8 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
           <HomePlayer career={career} width={figW} height={figH} where="home" look={look} kitShirt={kitShirt} kitTrim={kitTrim} glow={glow} celebrate={celebrate} />
         </div>
         {/* What you are close to on his left (an urgent chip has that corner first), today's goal on his right.
-            Under the transfer-window line when it shows (J1). */}
-        {!urgentOnly(needs) && <NextBigThing career={career} onOpen={onLeague} low={!!windowLine} />}
+            Before your first game there is one job, Play (I2). Under the transfer-window line when it shows (J1). */}
+        {!urgentOnly(needs) && !homeHides(career).stats && <NextBigThing career={career} onOpen={onLeague} low={!!windowLine} />}
         {onDaily && <DailyGoalTile career={career} onOpen={onDaily} low={!!windowLine} />}
       </div>
       <BootsLine career={career} />
