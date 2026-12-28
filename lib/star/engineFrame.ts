@@ -242,7 +242,7 @@ export interface EngineFrameObserver {
   /** Called after every frame the 2D picture draws. Read only: never change what it hands you. */
   onFrame: (f: EngineFrame) => void;
   /** Called each frame the commentary is up and no pitch is drawn: a good moment for slow work (the 2D match loads its kick screen here). */
-  onQuiet?: (clubs: EngineFrame["clubs"]) => void;
+  onQuiet?: (clubs: EngineFrame["clubs"], /** The other side's men on the pitch (squad ids). */ them?: readonly string[]) => void;
   /**
    * Hold the match (the in-match Settings is open): no step, no draw, the
    * commentary waits. Lifting it carries on exactly where it stopped.

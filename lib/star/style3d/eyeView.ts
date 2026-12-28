@@ -122,7 +122,7 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
  * match has him (m), out of the picture. Only men within `EDGE.near` of your eyes, never far, and only the picture:
  * the match does not read it.
  */
-export const EDGE = { near: 4.5, half: 0.42, most: 1.3 };
+export const EDGE = { near: 4.5, half: 0.62, most: 1.3 };
 export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49): (P2 | null)[] {
   const v = eyeCam({ ...a, t: a.D }, ballR, false, { yaw: 0, pitch: 0 }, aspect), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect);
   const k = smooth((a.t - 0.3 * a.D) / (0.6 * a.D));

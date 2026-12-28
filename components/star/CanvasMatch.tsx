@@ -929,6 +929,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // anonymous shirts. See that function's own doc for why position-matching
   // stays simple here (nothing is credited off a Defender the way a goal is
   // credited off a Runner, so there's no wrong-man bug to guard against).
+  const oppIdsRef = useRef<string[]>([]);
+  oppIdsRef.current = useMemo(() => (oppXI ?? []).filter((p) => p.role !== "GK").map((p) => p.id), [oppXI]);
   const oppXIForCast: OpponentSheetPlayer[] | null = oppXI
     ? oppXI.map(p => ({
         id: p.id, name: p.name, shortName: p.short, position: p.role,
@@ -4694,7 +4696,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // doesn't ever show". It was visible at all because the panel's own backdrop
     // was `bg-gray-950/92`, and 92 is not on Tailwind's opacity scale — the class
     // was silently dropped and the overlay had no background whatsoever.
-    if (phaseRef.current === "feed") { try { frameObsRef.current?.onQuiet?.(kitsRef.current); } catch (e) { console.error("onQuiet", e); } return; }
+    if (phaseRef.current === "feed") { try { frameObsRef.current?.onQuiet?.(kitsRef.current, oppIdsRef.current); } catch (e) { console.error("onQuiet", e); } return; }
 
     // The poacher. He used to be drawn ABOVE the run, which meant a dribble —
     // built with no team-mates in it on purpose, because the question it asks is

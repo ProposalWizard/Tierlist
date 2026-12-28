@@ -211,7 +211,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const [kick2dReady, setKick2dReady] = useState(false);
   const onRef = useRef(on);
   onRef.current = on;
-  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, asked: -1e9, over: false });
+  const k2 = useRef<{ up: boolean; drawn: EngineView | null; preparing: EngineView | null; step: number; next: number; asked: number; over: boolean }>({ up: false, drawn: null, preparing: null, step: 0, next: 0, asked: -1e9, over: false });
   /** It failed: the painted kick screen for the rest of this match. */
   const kick2dFailed = useCallback((why: string, e?: unknown) => {
     console.warn("Kick screen in the 2D match: the painted one from here,", why, e ?? "");
@@ -223,27 +223,33 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.preparing = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
   /**
    * Drawn unseen while the commentary is up, one picture a call: from the kick screen to the goal, then turned each way,
-   * with men and a keeper in them, so everything goes to the phone's graphics then and nothing is left for when it opens.
+   * with a keeper and the match's own men in them, two new ones a time (a man is made once, for the whole match), so
+   * everything goes to the phone's graphics then and nothing is left for when it opens. Good to use after the first three;
+   * the rest of the men follow in this commentary or the next.
    */
-  const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"]) => {
+  const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"], them: readonly string[] = []) => {
     const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
     if (!holder) return;
-    if (k.preparing !== v) { k.preparing = v; k.step = 0; }
-    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [0, -1.1, 1.1][k.step] ?? 0, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
-    const man = (sid: string, x: number, y: number, us: boolean): EngineFrame["figures"][number] => { const c = us ? clubs?.home : clubs?.away; return { sid, x, y, shirt: c?.shirt ?? "#cc2222", shorts: c?.trim ?? "#ffffff", team: us ? "us" : "them", kick: false, kickFoot: 1, drawn: true }; };
+    if (k.preparing !== v) { k.preparing = v; k.step = 0; k.next = 0; }
+    if (performance.now() < k.next) return;
+    const us = whoRef.current ?? [], n = k.step;
+    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [0, -1.1, 1.1][n] ?? 0, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
+    const man = (sid: string, x: number, y: number, ours: boolean, who?: string): EngineFrame["figures"][number] => { const c = ours ? clubs?.home : clubs?.away; return { sid, ...(who ? { who } : {}), x, y, shirt: c?.shirt ?? "#cc2222", shorts: c?.trim ?? "#ffffff", team: ours ? "us" : "them", kick: false, kickFoot: 1, drawn: true }; };
     const f: EngineFrame = {
       t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height },
       ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, ring: null, goalSide: null, goalInView: true, clubs, aim: { from: p, to, power: 0.6 },
       keeper: { x: 34, y: 1, dive: 0, saveLunge: 0, saveDir: 0, saveKind: null, idleT: 0, shirt: "#facc15", shorts: "#facc15", drawn: true },
-      figures: [man("mate1", 26, 12, true), man("run0", 42, 13, true), man("def1", 31, 10, false), man("def2", 38, 9, false), man("mate2", 18, 20, true), man("def3", 50, 20, false)],
+      figures: [man(`mate${n % 10}`, p.x + 9 * Math.sin(turn) - 2, p.y - 9 * Math.cos(turn), true, us[n]), man(`def${n % 10}`, p.x + 10 * Math.sin(turn) + 2, p.y - 10 * Math.cos(turn), false, them[n])],
     };
     const was = mssKickBall.ball3d;
     holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
     try { v.frame(f); v.frame({ ...f, phase: "contact" }); v.frame({ ...f, phase: "contact", t: f.t + 1 }); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; }
-    kick2d.log.push({ what: `prep ${k.step + 1}`, at: "commentary", ms: performance.now() - t0 });
-    if (++k.step >= 3) { k.drawn = v; setKick2dReady(true); }
+    kick2d.log.push({ what: `prep ${n + 1}`, at: "commentary", ms: performance.now() - t0 });
+    k.step = n + 1; k.next = performance.now() + 120;
+    if (k.step === 3) { k.drawn = v; setKick2dReady(true); }
+    if (k.step >= Math.max(3, us.length, them.length)) k.next = Infinity;
   };
-  const quiet = (clubs: EngineFrame["clubs"]) => {
+  const quiet = (clubs: EngineFrame["clubs"], them?: readonly string[]) => {
     const k = k2.current, v = ev.current;
     if (onRef.current || k.over) return;
     if (!killRef.current) {
@@ -253,7 +259,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       if (kick2dAllowed(quality3dTier(), thisLine())) build();
       return;
     }
-    if (v && statusRef.current === "ready" && k.drawn !== v) { try { kick2dPrep(v, clubs); } catch (e) { kick2dFailed("its first picture failed", e); } }
+    if (v && statusRef.current === "ready" && v.holdsRenderer()) { try { kick2dPrep(v, clubs, them); } catch (e) { kick2dFailed("its first picture failed", e); } }
   };
   const quietRef = useRef(quiet);
   quietRef.current = quiet;
@@ -396,7 +402,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const hitStop = on && status === "ready" && mf.thump;
   const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
-    hide2D: on && status === "ready", attach, onFrame, onQuiet: (c) => quietRef.current(c), hold: settingsOpen || hold || curtainOn, chrome,
+    hide2D: on && status === "ready", attach, onFrame, onQuiet: (c, them) => quietRef.current(c, them), hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
     strike3d, celebrate, pressSlow, hitStop,
     project: (x, y, z) => ev.current?.project(x, y, z) ?? null,
