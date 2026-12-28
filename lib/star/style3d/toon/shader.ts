@@ -62,6 +62,7 @@ uniform vec3 uBoot2, uBoot3, uBoot4; // the boot's sole, accent (heel + flash), 
 uniform vec4 uBootK;      // heel on, flash on, the ankle joint's rest z, on (0: one colour, as every boot before 28 Nov 2026)
 uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, no stripe down the shorts (0/1)
 uniform vec4 uHairCut;    // people presets (lib/star/people/presets.ts): scalp hair → skin, beard → skin, stubble, scalp pattern (1 waves, 2 cornrows); 0 = as modelled
+uniform float uSoftHair;  // 1 = a head sculpted by tools/heads3d: clean skin under a soft hair mask, mixed as it is (no crisp edge)
 uniform sampler2D uBadge;
 uniform float uBadgeOn;   // 0 none, 1 shield, 2 picture
 uniform vec4 uShade;      // soft bands (0/1), face lift, hair sheen (0/1), -
@@ -373,15 +374,19 @@ ${FI_CANVAS}
   {
     float tnNear = smoothstep(0.03, 0.3, textureLod(uMask, vMapUv, 2.5).b) * head * (1.0 - kit) * smoothstep(fiBrowY + 0.014, fiBrowY + 0.019, r.y + 0.05 * smoothstep(0.088, 0.1, fiAx));
     float tnDark = 1.0 - smoothstep(0.5, 0.78, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
-    hairM = max(hairM, tnNear * tnDark * (1.0 - fiCan) * (1.0 - fiHer));
+    hairM = max(hairM, tnNear * tnDark * (1.0 - fiCan) * (1.0 - fiHer) * (1.0 - uSoftHair));
   }
 #endif
   float tnHairRaw = hairM;
-  hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head);
+  // (a soft-haired head keeps its soft edge everywhere but its painted brows)
+  float tnSoft = uSoftHair * head * smoothstep(0.35, 0.5, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
+  if (uSoftHair > 0.5) hairM *= 1.0 - min(uHairCut.y, 1.0) * tnSoft * (1.0 - smoothstep(uFaceF.y - 0.03, uFaceF.y + 0.012, r.y)) * step(uNeck.z - 0.01, r.z);   // (his beard off)
+  hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head * (1.0 - tnSoft));
   // (what the crisp edge gives up is skin, in the picked tone: left as the file's own light paint it was a pale
   // line round the hair, the brows and the beard of anyone whose hair is not near black)
   col = mix(col, tnSkinOf(c), clamp(max(tnHairRaw - hairM, 0.0) / max(1.0 - skin, 0.05), 0.0, 1.0) * head * (1.0 - kit));
-  col = mix(col, min(uHairK * min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, tnHairLift), vec3(1.0)), hairM);
+  col = mix(col, min(uHairK * min(dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL, tnHairLift), vec3(1.0)), hairM * (1.0 - tnSoft));
+  col = mix(col, min(uHairK * dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4), vec3(1.0)), hairM * tnSoft);
   if (uShade.w > 0.0) {
     // a greying or bald man's brows (people presets): the brows take the hair's colour, and grey brows on
     // light skin left the face with no features (it read bleached); they keep some of their darkness
@@ -792,6 +797,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uBootK: { value: new T.Vector4(0, 0, 0, 0) },
     uKit2: { value: new T.Vector4(kit.collarY ?? neckY - 0.03, kit.shortsLoY ?? 0.65, kit.sleeveT ?? 0.75, 0) },
     uHairCut: { value: new T.Vector4(0, 0, 0, 0) },
+    uSoftHair: { value: 0 },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },
     uShade: { value: new T.Vector4(0, 0.35, 0, 0) },
     uName: { value: blank as THREE.Texture }, uNameOn: { value: 0 },
