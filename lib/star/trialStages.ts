@@ -1,8 +1,10 @@
 import { getTuning } from "./tuningStore";
 import {
-  freeKickDrill, visionDrill, techniqueDrill, strikeSpot, shotQuality,
-  type FreeKickDrillConfig, type VisionDrillConfig, type TechniqueDrillConfig,
+  freeKickDrill, techniqueDrill, strikeSpot, shotQuality,
+  type FreeKickDrillConfig, type TechniqueDrillConfig,
 } from "./trainingDrills";
+import { levelConfig } from "./trainingLevelData";
+import type { VisionPictureAsk } from "./visionRound";
 import {
   difficultyFor, keeperBonusFor, adversityOn,
   type TrialProgress, type TrialStage,
@@ -673,41 +675,25 @@ export function dribbleQuality(
 
 // ── 4. Finding the pass ─────────────────────────────────────────────────
 
-export interface VisionSetup extends VisionDrillConfig {
-  /**
-   * Which of the options is the right one.
-   *
-   * Seeded off `attemptSeed`, not off the bare `trial.seed`, and the comment
-   * that used to sit here claimed the opposite of what the code did: "seeded,
-   * so a reload cannot be used to see the answer and then restart" was exactly
-   * backwards. Seeding off the bare seed is what MADE that possible — the rep
-   * counter is React state and is never saved, so a resume restarted the stage
-   * at rep 1 with the same six pictures and the same six answers you had just
-   * watched ring green. Six remembered taps, near-perfect score, no football.
-   *
-   * Folding the resume count in means a resumed stage genuinely draws six new
-   * pictures, at the bumped difficulty. See `attemptSeed`, and `layoutVision`
-   * in TrialVision.tsx, which is seeded from the same number so the PICTURE
-   * changes too and not just which man in it is the answer.
-   */
-  correct: number;
+export interface VisionSetup {
+  /** Which picture to look for: the same words training's Pick the Pass uses. The picture itself is trialPass.ts's. */
+  ask: VisionPictureAsk;
+  /** Seconds to find him. */
+  window: number;
 }
 
 /**
  * What the three looking-up events are worth.
  *
- * `SNAP_DECISION_WINDOW` multiplies rather than subtracts because the window
- * itself runs 2.6 s down to 0.85 s: a flat second off would be a nuisance at
- * the bottom of the ladder and a lockout at the top. The floor it is clamped
- * to is `visionDrill`'s own 0.85 s, so this event can never ask for a window
- * shorter than the hardest ordinary rep in the game.
+ * New trials never draw them (card G9); an old save can still carry one.
+ * The margin is the picture's own (VisionPictureAsk.margin), not metres.
  */
 export const SNAP_DECISION_WINDOW = 0.75;
 export const SNAP_DECISION_FLOOR = 0.85;
 export const CROWDED_PICTURE_MEN = 2;
 export const CROWDED_PICTURE_MAX = 9;
 export const TIGHT_MARGINS_SCALE = 0.65;
-export const TIGHT_MARGINS_FLOOR = 0.6;
+export const TIGHT_MARGINS_FLOOR = 0.15;
 
 /**
  * ── FIND THE PASS: FIVE GOES, LESS TIME EACH (Harry, 2 Oct 2026) ──
@@ -723,30 +709,31 @@ export function visionWindowFor(rep: number): number {
   return VISION_WINDOWS[Math.max(0, Math.min(VISION_WINDOWS.length - 1, Math.floor(rep)))];
 }
 
+/**
+ * Which of training's Pick the Pass levels each go's picture comes from (card
+ * G6): the easiest first, two men and nothing to fool you, then a real moment
+ * with three, and one man you must not pass to on the last go. The clock is
+ * Harry's (VISION_WINDOWS), never the level's.
+ */
+export const VISION_PICTURE_LEVELS = [1, 2, 3, 3, 4];
+
 export function visionSetup(trial: TrialProgress, rep: number): VisionSetup {
-  const d = difficultyFor(trial, "vision");
-  const base = visionDrill(ladderLevel(d), rep);
+  const level = VISION_PICTURE_LEVELS[Math.max(0, Math.min(VISION_PICTURE_LEVELS.length - 1, Math.floor(rep)))];
+  const { options, traps, margin, real, offside } = levelConfig("vision", level);
   const ev = adversityOn(trial, "vision");
-  // Nine is `layoutVision`'s own working ceiling — its jittered grid is sized
-  // for "up to nine men in a twenty-eight metre box", and more than that is a
-  // picture nobody can read however fair the numbers underneath it are.
-  const cfg: VisionDrillConfig = {
-    options: ev?.id === "crowded-picture"
-      ? Math.min(CROWDED_PICTURE_MAX, base.options + CROWDED_PICTURE_MEN)
-      : base.options,
-    // Harry's clock for this go (VISION_WINDOWS), not the ladder's. The
-    // snap-decision event still takes a quarter off, but never below the
-    // floor — and never makes a go LONGER than Harry's own number for it.
+  const window = visionWindowFor(rep);
+  return {
+    ask: {
+      options: ev?.id === "crowded-picture" ? Math.min(CROWDED_PICTURE_MAX, options + CROWDED_PICTURE_MEN) : options,
+      traps, real, offside,
+      margin: ev?.id === "tight-margins" ? Math.max(TIGHT_MARGINS_FLOOR, margin * TIGHT_MARGINS_SCALE) : margin,
+    },
+    // The snap-decision event takes a quarter off, never below the floor, and
+    // never makes a go LONGER than Harry's own number for it.
     window: ev?.id === "snap-decision"
-      ? Math.min(visionWindowFor(rep), Math.max(SNAP_DECISION_FLOOR, visionWindowFor(rep) * SNAP_DECISION_WINDOW))
-      : visionWindowFor(rep),
-    margin: ev?.id === "tight-margins"
-      ? Math.max(TIGHT_MARGINS_FLOOR, base.margin * TIGHT_MARGINS_SCALE)
-      : base.margin,
+      ? Math.min(window, Math.max(SNAP_DECISION_FLOOR, window * SNAP_DECISION_WINDOW))
+      : window,
   };
-  const wobble = Math.sin((attemptSeed(trial) % 997) * 7.13 + rep * 91.7) * 24634.6345;
-  const pick = Math.floor((wobble - Math.floor(wobble)) * cfg.options);
-  return { ...cfg, correct: Math.max(0, Math.min(cfg.options - 1, pick)) };
 }
 
 /**
@@ -809,15 +796,16 @@ export function visionFreeSeconds(window: number): number {
  * who never lifted his head.
  */
 export function visionQuality(
-  picked: number | null, setup: VisionSetup, tookSeconds: number,
+  /** Was he the right man? Null = nobody picked in time. */
+  right: boolean | null, window: number, tookSeconds: number,
 ): number {
-  if (picked === null) return 0;
-  if (picked !== setup.correct) {
+  if (right === null) return 0;
+  if (!right) {
     // A wrong pass is not worthless if it was at least a quick decision, but
     // it is close to it.
     return 0.08;
   }
-  const w = Math.max(0.2, setup.window);
+  const w = Math.max(0.2, window);
   const free = visionFreeSeconds(w);
   const took = Number.isFinite(tookSeconds) ? Math.max(0, tookSeconds) : w;
   const speed = Math.max(0, Math.min(1, 1 - Math.max(0, took - free) / Math.max(0.1, w - free)));
@@ -842,7 +830,7 @@ export function meanQuality(reps: number[]): number {
  * ── WHAT THE LATER REPS ARE WORTH, AND WHY A FLAT MEAN WAS A BUG ──
  *
  * Every rep-based stage in the trial gets harder as it goes, and that was
- * always true — `freeKickDrill` walks the ball back 0.9 m a rep, `visionDrill`
+ * always true — `freeKickDrill` walks the ball back 0.9 m a rep, find the pass
  * shaves the window and adds a man, and `PENALTY_TELL_RAMP` now takes the
  * keeper's tell away entirely by the third kick. What was NOT true is that
  * any of it counted for anything.
