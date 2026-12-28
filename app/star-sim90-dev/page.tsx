@@ -46,6 +46,7 @@ import { fetchLeagueSquads } from "@/lib/star/leagueSquads";
 import { formationForClub } from "@/lib/star/clubFormation";
 import { autoPick } from "@/lib/star/formations";
 import type { LeagueSquad } from "@/lib/star/types";
+import { surnameOf } from "@/lib/surname";
 
 /** The chance's kind: the first of the unseen match's kinds the game plays. */
 function kindOf(kinds: string[]): ScenarioKind {
@@ -59,7 +60,7 @@ function namesFrom(sq: LeagueSquad | undefined): string[] | undefined {
   const ids = autoPick(sq.players, formationForClub(sq.club));
   const out = ids.map((id) => {
     const p = sq.players.find((q) => q.id === id);
-    return p ? p.name.trim().split(/\s+/).slice(-1)[0] : "";
+    return p ? surnameOf(p.name) : "";
   });
   return out.every(Boolean) ? out : undefined;
 }

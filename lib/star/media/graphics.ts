@@ -83,7 +83,7 @@ export function synthFor(e: FootballEvent, r: MatchRecord | null): SynthGoal[] {
 export function matchReel(r: MatchRecord, which: "all" | "yours", you?: string): { clips: string[]; synth: SynthGoal[] } {
   const home = r.home ? r.club : r.opponent;
   const away = r.home ? r.opponent : r.club;
-  const last = (n: string) => n.trim().split(/\s+/).pop() || n;
+  const last = (n: string) => n.trim().split(/\s+/).pop() || n; // only for the seed: a goal already in a save must keep its video
   const clips: string[] = [];
   const synth: SynthGoal[] = [];
   const ours = r.goals.filter(g => which === "all" || g.isUser || (!!you && g.assist === you));
@@ -91,7 +91,7 @@ export function matchReel(r: MatchRecord, which: "all" | "yours", you?: string):
     if (g.clipId) { clips.push(g.clipId); continue; }
     const sa = g.scoreAfter;
     synth.push({
-      home, away, scorer: g.scorer, scorerShort: last(g.scorer), scorerHome: r.home, minute: g.minute,
+      home, away, scorer: g.scorer, scorerShort: surname(g.scorer), scorerHome: r.home, minute: g.minute,
       ...(sa ? { scoreAfter: (r.home ? [sa.us, sa.them] : [sa.them, sa.us]) as [number, number] } : {}),
       seed: `${r.season}.${r.week}u${g.minute}${last(g.scorer)}`,
     });
@@ -100,7 +100,7 @@ export function matchReel(r: MatchRecord, which: "all" | "yours", you?: string):
     for (const g of r.oppGoals ?? []) {
       const name = g.scorer || r.opponent;
       synth.push({
-        home, away, scorer: name, scorerShort: g.scorer ? last(g.scorer) : r.opponent, scorerHome: !r.home,
+        home, away, scorer: name, scorerShort: g.scorer ? surname(g.scorer) : r.opponent, scorerHome: !r.home,
         minute: g.minute,
         seed: `${r.season}.${r.week}t${g.minute}`,
       });
@@ -118,14 +118,14 @@ export function matchReel(r: MatchRecord, which: "all" | "yours", you?: string):
 export function standInsFor(r: MatchRecord, clips: string[]): SynthGoal[] {
   const home = r.home ? r.club : r.opponent;
   const away = r.home ? r.opponent : r.club;
-  const last = (n: string) => n.trim().split(/\s+/).pop() || n;
+  const last = (n: string) => n.trim().split(/\s+/).pop() || n; // only for the seed: a goal already in a save must keep its video
   const out: SynthGoal[] = [];
   for (const id of clips) {
     const g = r.goals.find(x => x.clipId === id);
     if (!g) return [];
     const sa = g.scoreAfter;
     out.push({
-      home, away, scorer: g.scorer, scorerShort: last(g.scorer), scorerHome: r.home, minute: g.minute,
+      home, away, scorer: g.scorer, scorerShort: surname(g.scorer), scorerHome: r.home, minute: g.minute,
       ...(sa ? { scoreAfter: (r.home ? [sa.us, sa.them] : [sa.them, sa.us]) as [number, number] } : {}),
       seed: `${r.season}.${r.week}u${g.minute}${last(g.scorer)}`,
     });
@@ -303,11 +303,10 @@ export function buildGraphic(
       // this size. "ERLING HAALAND", not "HAALAND", and certainly not "E."
       const known = isYou ? undefined : playerOf(career, filed, club);
       const full = isYou ? `${career.player.firstName} ${career.player.lastName}` : (known?.name ?? filed);
-      const parts = full.trim().split(/\s+/);
-      const lastName = parts[parts.length - 1];
+      const lastName = surname(full);
       // A lone initial is not a first name — it is the absence of one, and it
       // reads worse above a surname than nothing does.
-      const head = parts.slice(0, -1).join(" ");
+      const head = full.trim().slice(0, -lastName.length).trim();
       const firstName = /^[A-Z]\.?$/.test(head) ? "" : head;
 
       return {

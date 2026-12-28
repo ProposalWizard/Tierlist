@@ -25,6 +25,7 @@ import { nextFixtureFor } from "@/lib/star/competitions";
 import { formatMoney } from "@/lib/star/money";
 import { shortClub } from "@/lib/star/media/grammar";
 import { positionWord } from "@/lib/star/life/arcs";
+import { surnameOf } from "@/lib/surname";
 
 type Pos = "GK" | "CB" | "LB" | "RB" | "CDM" | "CM" | "CAM" | "LW" | "RW" | "ST";
 
@@ -100,7 +101,7 @@ function TacticsBoard({ career, b }: { career: CareerState; b: ArcBeat }) {
           const you = moved ? s.pos === target && i === ELEVEN.findIndex((x) => x.pos === target) : i === yourSlot;
           const gap = i === gapSlot;
           const mate = !you && !gap ? mates[m++] : undefined;
-          const label = you ? "YOU" : gap ? "?" : (mate?.shortName ?? mate?.name?.split(" ").slice(-1)[0] ?? s.pos);
+          const label = you ? "YOU" : gap ? "?" : (mate?.shortName ?? (surnameOf(mate?.name ?? "") || s.pos));
           return (
             <div key={i} className="absolute -translate-x-1/2 -translate-y-1/2 text-center" style={{ left: `${s.at[0] * 100}%`, top: `${s.at[1] * 100}%` }} data-magnet={you ? "you" : gap ? "gap" : s.pos}>
               <div className="mx-auto grid h-7 w-7 place-items-center rounded-full text-[10px] font-black"
@@ -137,8 +138,8 @@ function TeamSheet({ career, b }: { career: CareerState; b: ArcBeat }) {
   const mates = [...(career.squad ?? [])].sort((x, y) => (y.overall ?? 0) - (x.overall ?? 0));
   const start = v.status === "1st Team";
   const you = `${career.player.firstName?.[0] ?? ""}. ${career.player.lastName ?? "You"}`.toUpperCase();
-  const xi = mates.slice(0, start ? 10 : 11).map((p) => (p.shortName ?? p.name.split(" ").slice(-1)[0]).toUpperCase());
-  const subs = mates.slice(start ? 10 : 11, start ? 16 : 15).map((p) => (p.shortName ?? p.name.split(" ").slice(-1)[0]).toUpperCase());
+  const xi = mates.slice(0, start ? 10 : 11).map((p) => (p.shortName ?? surnameOf(p.name)).toUpperCase());
+  const subs = mates.slice(start ? 10 : 11, start ? 16 : 15).map((p) => (p.shortName ?? surnameOf(p.name)).toUpperCase());
   if (start) xi.splice(Math.min(9, xi.length), 0, you); else if (v.status === "Substitute") subs.unshift(you);
   void b;
   return (

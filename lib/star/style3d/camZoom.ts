@@ -2,8 +2,8 @@
  * THE 3D MATCH CAMERA'S ZOOM (Harry, 12 Oct 2026): pinch on a phone, a Settings slider and
  * the mouse wheel on a PC. Sizes never change: zoom only moves the camera.
  *
- * THE DISTANCE (Harry, 28 Dec 2026: "2 and 1 is a good mix", then twice "way too zoomed"): it starts at ZOOM_HOME, an
- * eighth of the way out (half until Harry, the same day: "too far out and too high"), while you look and aim, and it stays that far off through the strike, the flight and the result (ZOOM_PLAY of
+ * THE DISTANCE (Harry, 28 Dec 2026: "2 and 1 is a good mix", then twice "way too zoomed"): it starts at ZOOM_HOME, only
+ * just out from the game's own camera (then "think score hero and mini soccer stars"; half, then an eighth, were "too far out and too high"), while you look and aim, and it stays that far off through the strike, the flight and the result (ZOOM_PLAY of
  * it; it came in a little until Harry's "look at mini star soccer", 28 Dec 2026). Only your side's goal comes closer. A pinch, the wheel or the slider moves the whole of that, in or out.
  *
  * `zoom` runs from -1 (closest) through 0 (the game camera, gameCam.ts) to 1 (the whole
@@ -18,7 +18,7 @@ import { useSyncExternalStore } from "react";
 
 export const ZOOM_MIN = -1, ZOOM_MAX = 1;
 /** Where it starts for everyone; what is left of it once the ball is played, and on the net after your side's goal; and how long it takes to ease from one to the other (s). */
-export const ZOOM_HOME = 0.12, ZOOM_PLAY = 1, ZOOM_GOAL = 0.45, ZOOM_EASE_S = 0.45;
+export const ZOOM_HOME = 0.03, ZOOM_PLAY = 1, ZOOM_GOAL = 0.45, ZOOM_EASE_S = 0.45;
 export const HEIGHT_TEST_MIN = -14, HEIGHT_TEST_MAX = 20;
 const KZ = "star-3d-cam-zoom", KH = "star-3d-cam-height-test";
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0));
@@ -28,7 +28,7 @@ const read = (k: string, none = 0): number => { try { const v = typeof localStor
  * far-off one means nothing to it (a pinch in on the map would put this one in your player's back). Dropped once.
  * Version 3 (28 Dec 2026): it starts further back. A zoom somebody chose is kept; a saved 0 was only the old start.
  */
-const CAM_VERSION = "4", KV = "star-3d-cam-v", KLOCK = "star-cam3d-lock";
+const CAM_VERSION = "5", KV = "star-3d-cam-v", KLOCK = "star-cam3d-lock";
 let fresh = false;
 export function freshCamera(): void {
   if (fresh) return;

@@ -156,7 +156,7 @@ export const MOMENTS: Record<string, MomentPlan> = {
   "derby2.penellis": { from: [7, 1], ...PEN },
   // ---- 6. THE REC, GOLD ----
   "rec2.ball": {
-    from: [786, 1], flip: true, def: [5, 1], put: { 5: [38.6, 9.4] }, mates: [{ at: "fol", who: "marv", go: [31.3, 12.6] }], finish: 88,
+    from: [786, 1], flip: true, def: [5, 1], put: { 5: [38.6, 9.4] }, mates: [{ at: "fol", who: "marv", go: [31.7, 12.6] }], finish: 88,
     good: "He doesn't break stride.", got: "It gets there. He falls over the ball.", bad: "It doesn't get to him.", wide: "Too much on it. He goes and gets it.",
   },
   "rec2.marvleft": {
