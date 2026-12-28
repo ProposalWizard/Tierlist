@@ -1,6 +1,6 @@
 "use client";
 /**
- * THE SIX HEADS (card F2): the same pictures in the player maker and in
+ * THE HEADS (card F2): the same pictures in the player maker and in
  * Settings → Your look, so the head you tap is the head you get. Each is a
  * face and a haircut modelled together (lib/star/style3d/toon/bodies.ts).
  */
