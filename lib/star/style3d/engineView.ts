@@ -1482,7 +1482,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   if (def.real) {
     // the ball's look H dressing, kept across style changes
     const { dressHBall } = await import("./real/ball");
-    hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real", air: false });
+    hball = dressHBall(THREE, ball, root, { air: false });
   }
   /**
    * Settings → Texture pack changed (texturePack.ts): the world (pitch, stadium, sky, light, ball)
@@ -1499,7 +1499,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     hball?.dispose(); hball = null;
     void import("./real/ball").then(({ dressHBall }) => {
       if (!def.real) return;
-      if (!hball) hball = dressHBall(THREE, ball, root, { classic: packNow !== "real", air: false });
+      if (!hball) hball = dressHBall(THREE, ball, root, { air: false });
       restyle();
     }).catch(() => {});
   });
@@ -2405,7 +2405,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       ball.visible = !!fb0;
       if (fb0) {
         // New camera: the ball at the men's own scale (0.22 m × the men's size: true proportions)
-        const bs = SIZE3D.ball; // real size with every camera (was up to 2x on New, the style's 1.7-2.0 x 0.85 on Old)
+        const bs = SIZE3D.ball; // one size with every camera
         ball.scale.setScalar(bs);
         const mshape = mssFlags().flightShape ? mssFlight.shape(fb0, f.phase) : null; // Mini Soccer Star arc and bend: drawn only
         const v = ballV.set((mshape ? mshape.x : fb0.x) - CX, Math.max(0, mshape ? mshape.z : fb0.z) + BALL_R * bs, mshape ? mshape.y : fb0.y);
@@ -2514,7 +2514,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       def = d;
       restyle();
       if (!!d.real !== wasReal) {
-        if (d.real && !hball) void import("./real/ball").then(({ dressHBall }) => { if (def.real && !hball) hball = dressHBall(THREE, ball, root, { classic: worldPack() !== "real", air: false }); });
+        if (d.real && !hball) void import("./real/ball").then(({ dressHBall }) => { if (def.real && !hball) hball = dressHBall(THREE, ball, root, { air: false }); });
         if (!d.real && hball) { hball.dispose(); hball = null; }
       }
     },
