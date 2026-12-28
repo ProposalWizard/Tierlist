@@ -71,6 +71,16 @@ export const TOON_EXPRESSIONS: Record<string, Partial<Record<ExpressionName, num
 const RIGS = new WeakMap<object, ToonFaceRig>();
 export const toonFaceOf = (p: Person3D): ToonFaceRig | null => RIGS.get(p) ?? null;
 
+/** The eye sheet's rows (tools/faces3d/bake.py FILES): head by head. One small picture for everyone, fetched with the first moving face. */
+const EYE_ROWS = ["h1", "h2", "h3", "h4", "h5", "h6", "h7", "h8", "h9", "m1", "m2", "m3", "toon-w1", "toon-w2", "toon-w3"];
+let sheet: THREE.Texture | null = null;
+function eyeSheet(T: Three): THREE.Texture {
+  if (sheet) return sheet;
+  sheet = new T.TextureLoader().load("/star/people3d/eyes.webp");
+  sheet.flipY = false; sheet.generateMipmaps = false; sheet.minFilter = T.LinearFilter; sheet.magFilter = T.LinearFilter; sheet.colorSpace = T.SRGBColorSpace;
+  return sheet;
+}
+
 /** A face for this person, or null (not a Style A head, or no measured face for it). */
 export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   // a body file being judged (bodies.ts TOON_BODY_SETS) has its own face; else the head's
@@ -99,6 +109,11 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   u.uTfLidC.value = new T.Color(lm.colors.lid).multiplyScalar(/^toon-w/.test(String(p.meta.file ?? "")) ? 0.5 : 1);
   u.uTfLash.value = new T.Color(lm.colors.lash);
 
+  const file = String(p.meta.file ?? ""), row = EYE_ROWS.indexOf(/^toon-[wk]\d/.test(file) ? file : TOON_FACE_FILE_LANDMARKS[file] ? "" : p.toonHead ?? "");
+  if (row >= 0 && u.uTfEyes) {
+    const t = eyeSheet(T), on = () => { u.uTfSheet.value = t; u.uTfEyes.value.set(row, 1 / EYE_ROWS.length); };
+    if (t.image) on(); else { const wait = () => (t.image ? on() : ++tries < 100 ? void setTimeout(wait, 50) : undefined); let tries = 0; wait(); }
+  }
   const state: ToonFaceState = { face: { ...NEUTRAL_FACE }, blink: 0, gaze: [0, 0], talk: 0 };
   const push = () => {
     const f = state.face;

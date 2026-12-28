@@ -91,6 +91,7 @@ uniform vec4 uTfGaze;     // gaze x, y (-1..1), upper lid open (1 = as painted, 
 uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y), half width, thrown wide open (a roar, 0..1)
 uniform vec4 uTfIrisA;    // each iris's centre: his right x, y, his left x, y (rest metres)
 uniform vec2 uTfIrisB;    // each iris's radius (0 = not measured)
+uniform sampler2D uTfSheet; uniform vec2 uTfEyes; // the eye sheet, and this head's row in it (-1: none), one over how many rows
 uniform float uTfSmile;   // the corners of the painted mouth: up (a smile, to 1) or down
 uniform vec3 uTfWhite, uTfLidC, uTfLash; // the eye white, the lid (the picture's own skin, linear), the lash line
 float tnGrey = 0.0;       // grey hair (scalp, brows, beard): kept grey in warm light (hair.ts GREY_LIT)
@@ -165,6 +166,8 @@ vec3 toonStep(float d) {
  *     twice as deep, with the tongue in it and the lower lip drawn again under it.
  * Off (uTfOn.x 0) on every other person: the head exactly as painted.
  */
+/** The eye sheet (public/star/people3d/eyes.webp, tools/faces3d/bake.py eyes): a cell's size in dots, and how many half widths and heights of the eye it reaches. */
+const EYE_SHEET = { cell: [96, 64], reach: [1.6, 2.3] } as const;
 const TOON_FACE = `
   if (uTfOn.x > 0.5) {
   // (a uniform's branch: the slopes below are taken by every pixel of this person, so they stay valid;
@@ -185,20 +188,23 @@ const TOON_FACE = `
       float aq = tfAA / E.w;
       float inX = 1.0 - smoothstep(1.08, 1.15, abs(q.x));
       float inEye = inX * smoothstep(botY - aq, botY + aq, q.y) * (1.0 - smoothstep(topY - aq, topY + aq, q.y));
-      // where he looks: the painted iris slides inside the opening
+      // where he looks: his own painted iris slides behind his own painted lids (the eye sheet, face.ts: a row a head). It was the head's
+      // picture bent by this pixel's own slopes, which break at every seam of the face: the iris came apart in shards (28 Dec 2026)
       vec2 gz = vec2(uTfGaze.x * E.z * 0.24, uTfGaze.y * E.w * 0.16);
-      if (inEye > 0.0 && abs(tfDet) > 1e-16 && dot(gz, gz) > 1e-10) {
-        vec2 src = r.xy - gz;
-        vec2 qs = (src - E.xy) / E.zw;
-        float sx = clamp(qs.x, -1.0, 1.0), sk = sqrt(max(0.0, 1.0 - sx * sx));
-        float srcIn = (1.0 - smoothstep(0.86, 0.94, abs(qs.x))) * smoothstep(-sk * 0.9, -sk * 0.8, qs.y) * (1.0 - smoothstep(sk * 0.82, sk * 0.92, qs.y));
-        vec2 d = src - r.xy;
-        vec2 s = vec2(tfDy.y * d.x - tfDy.x * d.y, -tfDx.y * d.x + tfDx.x * d.y) / tfDet;
-        vec2 uv2 = vMapUv + tfUx * s.x + tfUy * s.y;
-        vec3 c2 = textureGrad(map, uv2, tfUx, tfUy).rgb;
-        c2 = mix(c2, tnSkinOf(c2), textureGrad(uMask, uv2, tfUx, tfUy).g);
-        vec3 moved = mix(uTfWhite * mix(0.84, 1.0, smoothstep(0.85, 0.1, q.y)), c2, srcIn);
-        col = mix(col, moved, inEye);
+      if (uTfEyes.x >= 0.0 && abs(q.x) < ${EYE_SHEET.reach[0].toFixed(2)} && abs(q.y) < ${EYE_SHEET.reach[1].toFixed(2)}) {
+        vec2 px = vec2(${(0.5 / EYE_SHEET.cell[0]).toFixed(5)}, ${(0.5 / EYE_SHEET.cell[1]).toFixed(5)});
+        vec2 c0 = clamp(vec2(0.5 + q.x * ${(0.5 / EYE_SHEET.reach[0]).toFixed(5)}, 0.5 - q.y * ${(0.5 / EYE_SHEET.reach[1]).toFixed(5)}), px, 1.0 - px);
+        vec2 q1 = q - gz / E.zw;
+        vec2 c1 = clamp(vec2(0.5 + q1.x * ${(0.5 / EYE_SHEET.reach[0]).toFixed(5)}, 0.5 - q1.y * ${(0.5 / EYE_SHEET.reach[1]).toFixed(5)}), px, 1.0 - px);
+        float ix = float(i) * 2.0;
+        vec4 eb = textureLod(uTfSheet, vec2((ix + c0.x) * 0.25, (uTfEyes.x + c0.y) * uTfEyes.y), 0.0);
+        vec4 ei = textureLod(uTfSheet, vec2((ix + 1.0 + c1.x) * 0.25, (uTfEyes.x + c1.y) * uTfEyes.y), 0.0);
+        // (behind the lids: never over the lash line)
+        float under = smoothstep(0.12, 0.3, dot(eb.rgb, vec3(0.2126, 0.7152, 0.0722))) * eb.a;
+        vec3 eye = mix(eb.rgb, ei.rgb, ei.a * under);
+        inEye = max(inEye * step(0.5, eb.a), eb.a);
+        tnSkin *= 1.0 - eb.a;
+        col = mix(col, eye, eb.a);
       }
       // the lids: the upper one down to its edge (a lash line on it), the lower one up
       float open = clamp((1.0 - uTfOn.y) * uTfGaze.z, 0.0, 1.0);
@@ -358,6 +364,15 @@ ${FI_CANVAS}
   float tnHairLift = mix(1.0, 1.6, smoothstep(0.8, 0.98, hairM));
   // (the same where the mask says hair a texel past the painted hair: a texel as light as the skin is skin paint)
   tnHairLift = mix(tnHairLift, 0.9, head * smoothstep(0.5, 0.75, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)));
+#ifdef TOON_FACEID
+  // the line where hair meets skin: a texel painted between the two is neither, and the skin's tone at that darkness is orange
+  // (a thread of it round every hairline and brow, 28 Dec 2026). Beside hair, what is painted darker than skin is hair.
+  {
+    float tnNear = smoothstep(0.03, 0.3, textureLod(uMask, vMapUv, 2.5).b) * head * (1.0 - kit) * smoothstep(fiBrowY + 0.014, fiBrowY + 0.019, r.y + 0.05 * smoothstep(0.088, 0.1, fiAx));
+    float tnDark = 1.0 - smoothstep(0.5, 0.78, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4));
+    hairM = max(hairM, tnNear * tnDark * (1.0 - fiCan) * (1.0 - fiHer));
+  }
+#endif
   float tnHairRaw = hairM;
   hairM = mix(hairM, smoothstep(0.3, 0.7, hairM), head);
   // (what the crisp edge gives up is skin, in the picked tone: left as the file's own light paint it was a pale
@@ -791,6 +806,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uTfEyeR: { value: new T.Vector4(-0.045, 1.65, 0.016, 0.009) }, uTfEyeL: { value: new T.Vector4(0.045, 1.65, 0.016, 0.009) },
     uTfIrisA: { value: new T.Vector4(0, 0, 0, 0) }, uTfIrisB: { value: new T.Vector2(0, 0) },
     uTfGaze: { value: new T.Vector4(0, 0, 1, 0) }, uTfMouth: { value: new T.Vector4(0, 1.57, 0.022, 0) }, uTfSmile: { value: 0 },
+    uTfSheet: { value: null }, uTfEyes: { value: new T.Vector2(-1, 1) },
     uTfWhite: { value: new T.Color(0.86, 0.84, 0.8) }, uTfLidC: { value: new T.Color(0.6, 0.4, 0.3) }, uTfLash: { value: new T.Color(0.05, 0.03, 0.025) },
     // the drawn face (TOON_FACEID, faceIdApply.ts): read only by a person given a FaceId
     uFiLm1: { value: new T.Vector4(0, 0.046, 1.65, 1.68) }, uFiLm2: { value: new T.Vector4(1.6, 0.19, 1.57, 1.51) }, uFiLm3: { value: new T.Vector4(0.028, 0.045, 0, 1) },

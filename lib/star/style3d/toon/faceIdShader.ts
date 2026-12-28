@@ -60,6 +60,13 @@ export const FI_CANVAS = /* glsl */ `
   float fiTa = atan(fiAx, r.z - uFiBeard3.x);
   // ── his brows: the painting's own, in his own colour; a finer one loses its painted edge to the skin ──
   float fiBrow = head * mk.b * smoothstep(fiEyeY + 0.004, fiEyeY + 0.01, r.y) * (1.0 - smoothstep(fiBrowY + 0.018, fiBrowY + 0.024, r.y)) * (1.0 - smoothstep(0.07, 0.078, fiAx)) * smoothstep(fiNoseZ - 0.09, fiNoseZ - 0.08, r.z);
+  // (their edge is the painting's own, finer than the map beside it: what is painted darker than skin, where the map says brow)
+  if (fiBrow > 0.0) {
+    float bl = dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    float zone = head * smoothstep(fiEyeY + 0.006, fiEyeY + 0.01, r.y) * (1.0 - smoothstep(fiBrowY + 0.016, fiBrowY + 0.02, r.y)) * (1.0 - smoothstep(0.076, 0.084, fiAx)) * step(fiNoseZ - 0.09, r.z);
+    hairM = mix(hairM, smoothstep(0.1, 0.3, mk.b) * (1.0 - smoothstep(0.42, 0.66, bl)), zone);
+    fiBrow = max(fiBrow, zone * hairM);
+  }
   float fiThin = 0.0;
   if (uFiBrowA.y < 1.0 && fiBrow > 0.0) {
     float body = textureLod(uMask, vMapUv, 1.7).b;   // (one fixed blur: far off, the finer brow broke up)
@@ -106,6 +113,15 @@ export const FI_DRAW = /* glsl */ `
   if (vBeard.x > 50.0) fiFront = 1.0; else
 #endif
   fiFront *= smoothstep(${FACE_PAINT_BACK[0].toFixed(2)}, ${FACE_PAINT_BACK[1].toFixed(2)}, vRestN.z);
+  // HIS LIPS ARE NOT SKIN (28 Dec 2026; Harry: lips the same colour as the face). They are painted pinker than the cheek on every
+  // head, but the mask calls them skin, and the even skin tone took that pink off. Where the painting itself is pinker than its
+  // own skin, by the mouth, the colour goes back, on his own tone: nothing is drawn, the shape is the painting's.
+  {
+    float lq = length(vec2(fiX / (max(uFiLm3.x, uFiMouth.x) * 1.12), (r.y - fiMouthY) / (r.y > fiMouthY ? 0.0095 : 0.0125)));
+    vec3 lh = (c / max(c.g, 1e-4)) / (uSkinAvg / max(uSkinAvg.g, 1e-4)) - 1.0;
+    float lipK = fiFront * (1.0 - smoothstep(0.8, 1.05, lq)) * smoothstep(0.06, 0.3, max(lh.r, lh.b * 0.8)) * smoothstep(0.06, 0.2, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)) * (1.0 - smoothstep(0.2, 0.6, hairM));
+    col = mix(col, col * vec3(1.02, 0.66, 0.7) + vec3(0.012, 0.0, 0.003), lipK * uFiMouth.w);
+  }
   // grey comes at the temples first, in single hairs
   if (uFiGrey > 0.01 && r.y > fiEyeY - 0.03) {
     float tg_ = uFiGrey * hairM * smoothstep(0.5, 0.8, fiTa) * (1.0 - smoothstep(fiBrowY + 0.03, fiBrowY + 0.085, r.y)) * (1.0 - smoothstep(0.0, 0.05, uFiBeard3.x - r.z));
@@ -205,14 +221,7 @@ export const FI_DRAW = /* glsl */ `
         tnSkin *= 1.0 - alpha * full * core;
       }
     }
-    if (uFiBeard3.z > 0.0) {
-      // his sideburn: the beard runs up in front of the ear into the haircut (uFiBeard3.w: he has one to run into)
-      float sbA = (fiNoise(vec2(hp.x / 0.0014, r.y / 0.006)) - 0.5);
-      float sbX = smoothstep(0.8, 0.87, bw + sbA * 0.05) * (1.0 - smoothstep(0.985, 1.03, bw));
-      float sbK = sbX * smoothstep(fiEyeY - 0.016, fiEyeY - 0.006, r.y) * (1.0 - smoothstep(fiBrowY + 0.024, fiBrowY + 0.036, r.y)) * uFiBeard3.w * mix(1.0, mix(1.0, 0.5, smoothstep(fiEyeY + 0.002, fiBrowY + 0.02, r.y)), step(1.5, uFiLm3.z)) * fiFront * (1.0 - smoothstep(0.3, 0.7, hairM));
-      col = mix(col, min(uHairK * (0.86 + 0.3 * sbA * fiDet), vec3(1.0)), sbK);
-      tnSkin *= 1.0 - sbK; tnFace *= 1.0 - sbK;
-    }
+    // (no painted sideburn: a strip of hair colour in front of the ear came out black or orange; the beard fades out there, as on a bald man, 28 Dec 2026)
 #ifdef TOON_BEARD
     // ── the beard sewn on: solid hair in the colour of his head's, standing off the face; its edge is broken into
     //    single hairs, and between them (and out to the patch's rim) lies skin, a little shaded by the hair over it ──
@@ -233,7 +242,8 @@ export const FI_DRAW = /* glsl */ `
       thin_ = max(thin_, short_ * (0.35 + 0.65 * ck_) * (1.0 - smoothstep(0.004, 0.02, bd)));
       float hairA = smoothstep(-0.0010 - fiAA - 0.0022 * thin_, 0.0011 + fiAA + 0.0022 * thin_, e) * vBeard.y;
       hairA *= 1.0 - short_ * clamp(0.16 + 0.5 * ck_ + 0.25 * (1.0 - smoothstep(0.0, 0.012, bd)) - 0.7 * strand * fiDet, 0.0, 0.75);
-      col = mix(col, col * 0.45 + uHairK * 0.3, 0.7 * max(ck_, short_) * (1.0 - hairA) * smoothstep(-0.002, 0.005, bd));
+      // (the skin between the hairs is in their shade: less of its colour, not only of its light, or it glowed orange)
+      col = mix(col, mix(col, vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), 0.45) * 0.45 + uHairK * 0.3, 0.7 * max(ck_, short_) * (1.0 - hairA) * smoothstep(-0.002, 0.005, bd));
       col *= 1.0 - 0.24 * (1.0 - hairA) * smoothstep(-0.0032, 0.0, bd);
       vec3 fn = normalize(vRestN);
       float lit = smoothstep(0.24, 0.5, dot(fn, normalize(vec3(0.3, 0.72, 0.62))));

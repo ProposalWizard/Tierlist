@@ -32,7 +32,7 @@ import { dropBun } from "./noBun";
 type Three = typeof THREE;
 
 /** The heads whose own picture has a beard painted in (it is painted out up close; his own is put on). */
-export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h3", "h6", "m1", "m2", "h7", "h8", "h9", "m3"];
+export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h6", "m1", "m2", "m3"];   // (h3, h7, h8, h9: out of the files themselves since 28 Dec 2026, tools/faces3d/bake.py)
 
 /**
  * NEVER PAINT A BEARD OUT NEAR A MOUTH (26 Dec 2026): the smile goes with it. So what the file has painted decides:
@@ -170,11 +170,9 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiLm3.value.set(lm.mouth[2], p.meta.joints.Head?.[2] ?? 0.045, 0, opts.detail ?? 1);
   // (the painted eye's and mouth's own sizes: the lines and the beard keep clear of them)
   u.uFiEye.value.set((lm.eyes[0][2] + lm.eyes[1][2]) / 2, 0, (lm.eyes[0][3] + lm.eyes[1][3]) / 2, 0);
-  u.uFiMouth.value.set(Math.min(0.03, Math.max(0.022, lm.mouth[2])), 0.0068, 0.0088, 0);
-  // (a finer brow: 1 as painted … 0.1 thin. A man's own, from his face's brow thickness)
-  // (finer still on the four heads that share one painting: their brows are its heaviest mark)
-  const strap = STRAP_HEADS.includes(p.toonHead);
-  u.uFiBrowA.value.set(0, man && !opts.exact ? Math.min(1, Math.max(strap ? 0.1 : 0.6, (f.browT - (strap ? 0.0054 : 0.0044)) / 0.0034)) : 1, 0, 0);
+  u.uFiMouth.value.set(Math.min(0.03, Math.max(0.022, lm.mouth[2])), 0.0068, 0.0088, 0.85);   // (w: how much of the lips' own pink he keeps)
+  // (the brows as painted, for everyone: each head has its own since 28 Dec 2026 (tools/faces3d/bake.py), and thinning them in the shader broke them up)
+  u.uFiBrowA.value.set(0, 1, 0, 0);
   u.uFiMarks.value.set(0, opts.light ? 0 : Math.max(0, f.age), 0, 0);
   if (u.uFiGrey) u.uFiGrey.value = f.temple ?? 0;
   { const sk = u.uSkinTone.value as THREE.Vector3, S = { r: sk.x, g: sk.y, b: sk.z }, hk = u.uHairK.value as THREE.Vector3;
@@ -189,6 +187,10 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
       if (TOON_PAINTED_BEARD.includes(p.toonHead) && cleanBeard(T, p, lm, painted)) u.uHairCut.value.y = 0;
       if (painted) { u.uHairCut.value.y = 0; bareFace(T, p); } else setToonBeard(T, p, f);
       u.uHairCut.value.z = 0;
+      if (STRAP_HEADS.includes(p.toonHead)) u.uHairCut.value.y = 0;
+    } else if (opts.light && u.uHairCut && STRAP_HEADS.includes(p.toonHead)) {
+      // far off in the match: the same stubble or beard, painted
+      u.uHairCut.value.y = 0; u.uHairCut.value.z = 0; setToonBeard(T, p, f, true);
     }
   }
   if (f.ink && !opts.light) setTattoos(T, p, f.ink);
