@@ -6,6 +6,7 @@
  * website, card C2) and components/app/AppBackupCard.tsx (the phone app, card C4).
  */
 import type { ReactNode } from "react";
+import { AppleMark } from "@/components/star/menu/SignInMarks";
 
 /** Google's mark, on a white button. */
 export function GoogleG() {
@@ -19,12 +20,14 @@ export function GoogleG() {
   );
 }
 
-export default function BackupCard({ title, note, button, onPress, busy = false, busyWords = "Opening Google…", error, children }: {
+export default function BackupCard({ title, note, button, onPress, onApple, busy = false, busyWords = "Opening Google…", error, children }: {
   title: string;
   note: string;
   /** Absent = no button (the careers are already safe). */
   button?: string;
   onPress?: () => void;
+  /** Sign in with Apple, above the Google button (lib/auth/signInPlaces.ts says when). Absent = not offered. */
+  onApple?: () => void;
   busy?: boolean;
   busyWords?: string;
   error?: string | null;
@@ -34,6 +37,13 @@ export default function BackupCard({ title, note, button, onPress, busy = false,
     <section data-backup-card className="mt-2 rounded-xl p-3" style={{ background: "linear-gradient(180deg, rgba(37,99,235,.34), rgba(30,58,138,.34))", boxShadow: "inset 0 0 0 1px rgba(96,165,250,.55), inset 0 1px 0 rgba(255,255,255,.1)" }}>
       <h3 className="text-[14px] font-black leading-tight text-white">{title}</h3>
       <p className="mt-1 text-[12px] font-semibold leading-snug text-white">{note}</p>
+      {onApple && (
+        <button type="button" onClick={onApple} disabled={busy} data-backup-apple
+          className="kib-press mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-white px-3 text-[13px] font-black text-gray-900 disabled:opacity-60">
+          <AppleMark size={18} />
+          Sign in with Apple
+        </button>
+      )}
       {button && (
         <button
           type="button"

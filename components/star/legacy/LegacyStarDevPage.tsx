@@ -19,12 +19,13 @@ import { canPlaceCompetitionBet, type CompetitionBet } from "@/lib/star/competit
 import { addRecentGoal, saveReplayToSlot, deleteSavedReplay } from "@/lib/star/goalReplays";
 import {
   saveCareer, clearCareer, saveStarPhase, loadStarPhase, saveCareerToCloud,
-  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
+  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
 } from "@/lib/star/storage";
 import SaveClashPrompt from "@/components/star/legacy/SaveClashPrompt";
 import { createClient } from "@/lib/supabase/client";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { everyoneIsTeam, offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { openingSlot } from "@/lib/star/testCareerDoor";
 import { mulberry32 } from "@/lib/star/season";
 import { trialComplete, startTrial, trialScore, noteReload } from "@/lib/star/trial";
 import { generateScoutOffers, clubsForDivision, type ScoutOffer } from "@/lib/star/scoutOffers";
@@ -439,7 +440,7 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
         if (offlineDevPlayEnabled()) {
           setSignedIn(true);
           scopeRef.current = ANON_SCOPE;
-          const anonSlot = loadActiveSlot(ANON_SCOPE);
+          const anonSlot = await openingSlot(ANON_SCOPE);
           activeSlotRef.current = anonSlot;
           setActiveSlotState(anonSlot);
           await loadCareerIntoState(anonSlot);
@@ -451,7 +452,7 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
       }
       setSignedIn(true);
       scopeRef.current = user.id;
-      const slot = loadActiveSlot(scopeRef.current);
+      const slot = await openingSlot(scopeRef.current);
       activeSlotRef.current = slot;
       setActiveSlotState(slot);
       await loadCareerIntoState(slot);
@@ -2746,7 +2747,7 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
         onLoadSlot={handleTitleLoad}
         onDeleteSlot={handleDeleteSave}
         onSettings={career ? handleTitleSettings : undefined}
-        showPlayArea={offlineDevPlayEnabled()}
+        showPlayArea={everyoneIsTeam()}
       />
     );
   }
