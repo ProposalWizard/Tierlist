@@ -220,7 +220,7 @@ export default function TrialSequence({
     <DevTrialPanel
       trial={trial}
       stage={stage}
-      onSkipStage={level => { if (stage) finishStage(stage, TRIAL_SIM_QUALITY[level]); }}
+      onSkipStage={level => { if (stage) finishStage(stage, TRIAL_SIM_QUALITY[level], stage === "shootout" ? TRIAL_SIM_QUALITY[level] >= 0.5 : undefined); }}
       onSimTrial={simAll}
     />
   );
