@@ -126,7 +126,7 @@ const LOW: Record<CareerLook, Record<Stage, number>> = {
 };
 /** On a computer: how much bigger than the window, and the height of the picture's middle (0 to 1). */
 const WIDE: Record<CareerLook, Record<Stage, [number, number]>> = {
-  you: { new: [1.12, 0.46], non: [1.12, 0.46], lea: [1.12, 0.46], top: [1.12, 0.46], leg: [1, 0.5] },
+  you: { new: [1.12, 0.46], non: [1.12, 0.46], lea: [1.12, 0.46], top: [1.12, 0.46], leg: [1, 0.36] },
   ball: { new: [1, 0.5], non: [1, 0.5], lea: [1, 0.5], top: [1, 0.5], leg: [1, 0.5] },
   name: { new: [1.15, 0.42], non: [1.2, 0.5], lea: [1.2, 0.45], top: [1.35, 0.45], leg: [1, 0.5] },
 };

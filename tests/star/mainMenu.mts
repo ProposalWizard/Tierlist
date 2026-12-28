@@ -93,7 +93,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: true }], 1, false) === 2, "the open save will not open: New career in an empty slot, never over it");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: false }], 1, false) === null, "…and none empty: asks (null)");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: false }], 1, true) === null, "all full: asks (null), never overwrites");
-  const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx");
+  const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx") + read("components/star/menu/Sheet.tsx");
   check(/if \(id === "continue"\) p\.onContinue\(\)/.test(menu), "Continue is one call (one tap into the game)");
   check(/e\.key !== "Escape"/.test(menu) && /if \(sheet\) setSheet\(null\)/.test(menu) && /aria-label="Close"/.test(menu), "Escape and ✕ close a sheet; nothing traps");
   check(/lazyScreen\(\(\) => import\("@\/components\/star\/SaveSlotsPanel"\)\)/.test(menu), "the saves list is not in the first download");

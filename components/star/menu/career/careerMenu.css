@@ -75,6 +75,8 @@
   .cm-root .cm-go:hover > span { filter: brightness(1.07); }
   .cm-root .cm-tile:hover, .cm-root .cm-links > *:hover { color: #fff; } .cm-root .cm-tile:hover { background: rgba(255,214,120,.09); }
 }
+@media (max-width: 374px) { .cm-root:not([data-cm-wide]) .cm-links { column-gap: 0; margin: 0 -8px; } .cm-root:not([data-cm-wide]) .cm-links > * { padding: 0 4px; font-size: 12px; } .cm-tile span { font-size: 12px; } }
+@media (min-width: 1600px) and (min-height: 860px) { .cm-root[data-cm-wide] .cm-menu { zoom: 1.28; left: calc(clamp(28px, 5vw, 96px) / 1.28); } }
 @media (max-height: 700px) { .cm-title span { font-size: 28px; } .cm-title h1 { font-size: 14px; } .cm-root .cm-go { height: 56px; margin-top: 8px; } .cm-go > span { font-size: 24px; } }
 @media (max-height: 440px) { .cm-root .cm-go { height: 50px; } }
 @media (prefers-reduced-motion: reduce) { .cm-root *, .cm-pic { animation: none !important; } }
