@@ -421,7 +421,7 @@ function openRaw(raw: string | null): CareerState | null {
 // says it will not open, and anything about to write in its slot moves it to
 // Backups first.
 
-/** The `why` written on a save that would not open, when it is moved to Backups. */
+/** The `why` written on a save that would not open, when it goes to Backups. */
 export const WHY_WONT_OPEN = "would not open";
 
 export interface UnopenedSave {
@@ -493,6 +493,23 @@ export function moveUnopenedToBackups(accountScope: string, slot: number, now = 
     localStorage.setItem(key, b.raw);
   } catch { /* storage blocked: nothing moved */ }
   return false;
+}
+
+/**
+ * The ONLINE copy of this slot will not open. The game plays on without it, and
+ * its next upload takes that place, so a copy is kept in Backups here first.
+ * The same one is kept once. False: this device would not store it.
+ */
+export function keepUnopenedOnline(accountScope: string, slot: number, saved: unknown, now = Date.now()): boolean {
+  const text = JSON.stringify(saved);
+  const have = listCareerBackups(accountScope);
+  if (have.some((b) => b.slot === slot && b.why === WHY_WONT_OPEN && JSON.stringify(b.career) === text)) return true;
+  const c = saved as { season?: unknown; player?: { firstName?: unknown; lastName?: unknown } };
+  return writeBackups(accountScope, [...have, {
+    id: `b-${now.toString(36)}-${randomId()}`, at: now, slot, why: WHY_WONT_OPEN,
+    playerName: [c.player?.firstName, c.player?.lastName].filter((x) => typeof x === "string" && x).join(" "),
+    season: typeof c.season === "number" ? c.season : 0, career: saved,
+  }], now);
 }
 
 export function loadCareer(scope: string): CareerState | null {
@@ -678,6 +695,7 @@ function backfill(c: CareerState): CareerState {
 export function clearCareer(scope: string) {
   // A save that will not open is moved to Backups, never deleted outright.
   if (!keepUnopenedFirst(scope)) return;
+  dropUploads(scope);
   try {
     localStorage.removeItem(scoped(KEY, scope));
     localStorage.removeItem(scoped(SAVED_AT_KEY, scope));
@@ -695,6 +713,20 @@ export function clearCareer(scope: string) {
     localStorage.removeItem(PHASE_KEY);
     localStorage.removeItem(SAVED_AT_KEY);
   } catch {}
+}
+
+/**
+ * This save is gone from this device: an upload of it still waiting for signal
+ * must not put it back online, and "two versions" or "refused" was about the
+ * career just deleted, not the next one started here.
+ */
+function dropUploads(scope: string): void {
+  cancelRetry(scope);
+  uploadGen.set(scope, (uploadGen.get(scope) ?? 0) + 1);
+  heldScopes.delete(scope);
+  if (staleSave && slotScope(accountOfScope(scope), staleSave.slot) === scope) setStaleSave(null);
+  refusedUntil.delete(scope);
+  waitingSince.delete(scope);
 }
 
 // ── Multiple saves ───────────────────────────────────────────────────────────
@@ -1461,18 +1493,27 @@ export const KEEPALIVE_BODY_LIMIT = 60_000;
  * it — see the note on loadCareerSavedAt for why blindly preferring cloud
  * regressed players' squads.
  */
-export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: CareerState; savedAt: number; stamp: SaveStamp | null } | null> {
+export async function loadCareerFromCloud(
+  slot: number = 1,
+  /** Told when there is a save online and it will not open (card D7). */
+  onUnopened?: (saved: unknown) => void,
+): Promise<{ career: CareerState; savedAt: number; stamp: SaveStamp | null } | null> {
   if (slot === TEST_SLOT) return null; // the test career is never in the cloud
   try {
     const res = await fetch(`/api/star/career?slot=${slot}`);
     if (!res.ok) return null;
     const data = await res.json() as { career: CareerState & { sync?: unknown }; updatedAt: string } | null;
-    if (!data?.career || data.career.version !== 2) return null;
+    if (!data?.career || typeof data.career !== "object") return null;
     // The stamp describes the upload, not the career: it never goes back
     // into the career itself (or into this device's local copy).
     const { sync, ...career } = data.career;
+    const opened = openRaw(JSON.stringify(career));
+    if (!opened) {
+      if (career.player || career.version !== undefined) onUnopened?.(career);
+      return null;
+    }
     return {
-      career: backfill(fromSavedForm(career as CareerState)),
+      career: opened,
       savedAt: new Date(data.updatedAt).getTime(),
       stamp: readStamp(sync),
     };
@@ -1577,7 +1618,7 @@ export async function reconcileCareerLoad(accountScope: string, slot: number): P
   const scope = slotScope(accountScope, slot);
   const local = loadCareer(scope);
   const localAt = local ? loadCareerSavedAt(scope) : -1;
-  const cloud = await loadCareerFromCloud(slot);
+  const cloud = await loadCareerFromCloud(slot, (saved) => { keepUnopenedOnline(accountScope, slot, saved); });
   if (cloud) noteOnlineAt(scope, cloud.savedAt);
   const decision = decideLoad({
     local: local ? { at: localAt, progress: progressFingerprint(local) } : null,
@@ -1740,7 +1781,9 @@ async function findSpareSlot(accountScope: string, current: number): Promise<num
     if (s.slot === current) continue;
     // A slot this device has never used can still hold another device's
     // save in the cloud; writing a spare over it would lose that instead.
-    const cloudEmpty = s.empty ? !(await loadCareerFromCloud(s.slot)) : false;
+    // So can one that will not open: never a spare slot either.
+    let wontOpen = false;
+    const cloudEmpty = s.empty ? !(await loadCareerFromCloud(s.slot, () => { wontOpen = true; })) && !wontOpen : false;
     slots.push({ slot: s.slot, localEmpty: s.empty, cloudEmpty });
   }
   return pickSpareSlot(current, slots);

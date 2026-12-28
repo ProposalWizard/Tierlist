@@ -218,17 +218,21 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/await import\("@\/lib\/star\/menu\/menuPlayerRender"\)/.test(comp) && !/^import[^\n]*menuPlayerRender/m.test(comp) && !/^import[^\n]*(three|director)/m.test(comp + menu), "no 3D in the menu's own download");
   check(/!need \|\| need !== look\.key \|\| !shown/.test(comp), "the picture is made only once the menu is on screen (never under the opening)");
   // card E1 (28 Dec 2026): Low quality makes your picture too; only a phone with no 3D keeps the drawn player
-  check(!/quality3dTier/.test(comp) && /!webglAvailable\(\)/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "every quality makes your picture; no 3D, or a failure: the drawn player, never a gap");
+  check(!/quality3dTier/.test(comp) && /!webglAvailable\(\) \|\| softwareDrawing\(\)/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "every quality makes your picture; no 3D, or a failure: the drawn player, never a gap");
   check(/setState\(\(s\) => s \?\? \{ kind: "drawn" \}\)/.test(comp) && STAND_IN_MS >= 3000 && STAND_IN_MS <= 10000, "a slow phone: the drawn player stands in until the picture is ready");
   {
     const store = new Map<string, string>();
     (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } };
     check(mayMakeMenuPlayer("a"), "a first try is allowed");
     startMenuPlayerTry("a"); check(mayMakeMenuPlayer("a"), "one page closed half way: tried again");
+    startMenuPlayerTry("a"); check(mayMakeMenuPlayer("a"), "the menu opened again while it is being made: the same try, not a second one");
+    endMenuPlayerTry(); store.set("star-menu-player-try", JSON.stringify({ key: "a", n: 1 })); // the note a page that died left behind
     startMenuPlayerTry("a"); check(!mayMakeMenuPlayer("a") && mayMakeMenuPlayer("b"), "it died twice: the drawn player for that look, a new look is tried");
     endMenuPlayerTry(); check(mayMakeMenuPlayer("a"), "a finished try leaves no mark");
     delete (globalThis as { localStorage?: unknown }).localStorage;
   }
+  // card E8: the 3D line on Home covers nothing: it needs a gap over the cards beside your player, and waits for a pop-up, a tour or "+N energy"
+  { const n = read("components/star/ThreeDNotice.tsx"); check(["data-next-big", "data-daily-tile", "data-energy-toast", "data-tour-overlay", 'aria-modal="true"'].every((x) => n.includes(x)), "the 3D line never sits on Home's cards, pop-ups or tours"); }
   check(/cutout: \{ keep: \["you", "trophy"\] \}/.test(render) && /createDirector/.test(render), "one system: the cut-scene director, cut out");
   check(/drawCutout/.test(read("lib/star/cutscene/director.ts")), "the director draws a cut-out");
   check(/<MenuPlayer /.test(menu) && /<MenuSilhouette \/>/.test(menu), "the menu mounts the player (and the silhouette choice)");

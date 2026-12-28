@@ -28,7 +28,6 @@ pg.on("request", (r) => { if (/\/sfx\//.test(r.url())) sfx.push(r.url().replace(
 const snap = (n) => pg.screenshot({ path: `${OUT}/${TAG}-${n}.png` });
 
 await pg.goto(`${URL}/star-training-dev`, { waitUntil: "domcontentloaded", timeout: 180000 });
-await pg.evaluate(() => { localStorage.setItem("star-match-feel", "new"); });
 await pg.reload({ waitUntil: "networkidle", timeout: 180000 });
 await pg.getByRole("tab", { name: /Aerial/ }).click();
 const tile = pg.locator(`button.tr-tile[data-level="${LEVEL}"]`);

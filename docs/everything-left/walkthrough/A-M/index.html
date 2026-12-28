@@ -25,7 +25,7 @@ main.wrap{padding-top:18px}
 h2{font-size:clamp(24px,5vw,32px);line-height:1.15;margin:2px 0 10px;text-wrap:balance}
 h2 b{color:var(--go);margin-right:8px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.tag{font-size:14px;border-radius:6px;padding:3px 9px;background:var(--soft)}
-.tag.fix,.tag.cut{color:var(--red)}.tag.decide,.tag.build{background:var(--goldbg);color:var(--gold)}
+.tag.fix,.tag.cut{color:var(--red)}.tag.built{background:var(--go);color:var(--goink)}.tag.decide,.tag.build{background:var(--goldbg);color:var(--gold)}
 .problem{font-size:19px;margin:0 0 18px;max-width:62ch}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.pair .side{grid-column:1/-1}.pair .pic{grid-row:3}.pair .pic.one{grid-column:1/-1}
 @media(min-width:720px){.pair{gap:6px 22px}.pair .side{grid-column:auto;grid-row:1}.pair .pic{grid-row:2}.pair .pic.one{grid-column:auto}}
@@ -33,6 +33,8 @@ h2 b{color:var(--go);margin-right:8px}
 figure{margin:0}.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
 .shot img{display:block;width:100%;min-height:160px;max-height:66vh;object-fit:contain}
 .cap{font-size:14px;color:var(--dim);margin:6px 0 0!important}
+.facts{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}.facts dt{color:var(--dim)}.facts dd{margin:0;max-width:60ch}@media(max-width:480px){.facts{grid-template-columns:1fr;gap:0}.facts dd{margin-bottom:8px}}
+@media(min-width:720px){.opts.three{grid-template-columns:repeat(3,1fr)}}
 details{border-top:1px solid var(--line);margin-top:20px;padding:12px 0}summary{cursor:pointer;min-height:28px;color:var(--dim)}details li{margin:4px 0}
 .ask{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:22px}
 .ask h3{margin:0 0 12px;font-size:20px;text-wrap:balance}
@@ -60,6 +62,9 @@ dialog div{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-
 <dialog id="big" aria-label="Picture, full screen"><img alt=""><div><button id="bNow">Now</button><button id="bFix">Suggested</button><button id="bX">Close</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s),V={fix:'Something is wrong',build:'Something is missing',decide:'Your call',keep:'Fine as it is',done:'Already done',cut:'Remove it',later:'Leave for later'};
+const DONE=c=>!!(c.built&&/^(built|partly)$/.test(c.built.status)),KEEP=['Keep it','Change it','Undo it'],opts=c=>DONE(c)?KEEP:c.options;
+const tag=c=>!c.built?(quiet(c)?['done',V[c.verdict]]:['','Not built']):({built:['built','Built'],partly:['decide','Partly built'],already:['built','Was already in the game'],'nothing to do':['','Nothing to build'],blocked:['fix','Not built']}[c.built.status]||['','Not built']);
+const P2=c=>c.realPic||c.fixPic,N2=c=>c.realPic?(c.built.check||''):'How it was planned, not a real picture. '+(c.fixNote||'');
 const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p)){if(b==null||b===false)continue;if(a==='class')e.className=b;else if(a.startsWith('on'))e.addEventListener(a.slice(2),b);else e.setAttribute(a,b)}e.append(...k.flat().filter(x=>x!=null&&x!==false));return e};
 let C=[],G=[],ans={},cur=0,list=false,filter='todo',db=null;const KEY='am-answers-v1',saving={};
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(ans))}catch{}};
@@ -77,31 +82,32 @@ function head(){const n=C.filter(has).length;$('#count').textContent=n+' of '+C.
 let big=null;const packs={};
 const pack=n=>packs[n]||(packs[n]=fetch('packs/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete packs[n];return{}}));
 function fill(i,c,src){i.dataset.p=src;i.removeAttribute('src');pack(c.pack).then(m=>{if(i.dataset.p!==src)return;if(m[src])i.src=m[src];else i.alt='The picture did not load. Reload the page to try again.'})}
-function showBig(w){const c=C[cur],src=w==='now'?c.nowPic:c.fixPic;if(!src)return;big=w;const i=$('#big img');i.alt=(w==='now'?c.nowNote:c.fixNote)||w;fill(i,c,src);$('#bNow').hidden=$('#bFix').hidden=!(c.nowPic&&c.fixPic);$('#bNow').setAttribute('aria-pressed',w==='now');$('#bFix').setAttribute('aria-pressed',w==='fix');if(!$('#big').open)$('#big').showModal()}
-function pic(w,src,note,one){if(!src)return null;const im=el('img',{alt:note||''});fill(im,C[cur],src);return el('figure',{class:'pic'+(one?' one':'')},el('button',{class:'shot','aria-label':'Full screen: '+(note||w),onclick:()=>showBig(w)},im),el('figcaption',{class:'cap'},(w==='now'?'Now. ':'Suggested. ')+(note||'')))}
+function showBig(w){const c=C[cur],src=w==='now'?c.nowPic:P2(c);if(!src)return;big=w;const i=$('#big img');i.alt=(w==='now'?c.nowNote:N2(c))||w;fill(i,c,src);$('#bNow').hidden=$('#bFix').hidden=!(c.nowPic&&P2(c));$('#bNow').textContent=DONE(c)?'Before':'Now';$('#bFix').textContent=c.realPic?'In the game now':'Suggested';$('#bNow').setAttribute('aria-pressed',w==='now');$('#bFix').setAttribute('aria-pressed',w==='fix');if(!$('#big').open)$('#big').showModal()}
+function pic(w,src,note,one){if(!src)return null;const im=el('img',{alt:note||''});fill(im,C[cur],src);return el('figure',{class:'pic'+(one?' one':'')},el('button',{class:'shot','aria-label':'Full screen: '+(note||w),onclick:()=>showBig(w)},im),el('figcaption',{class:'cap'},(w==='now'?(DONE(C[cur])?'Before. ':'Now. '):C[cur].realPic?'Real picture. ':'')+(note||'')))}
 function side(cls,h,txt){return el('section',{class:'side '+cls},el('h3',{},h),el('p',{},txt))}
 function item(){const c=C[cur],a=ans[c.id]||{},g=G.find(x=>x.k===c.id[0]);
   const opt=(t,rec)=>el('button',{class:'opt','aria-pressed':String(a.pick===t),onclick:()=>{const off=(ans[c.id]||{}).pick===t;save(c.id,{pick:off?'':t});document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(!off&&b.dataset.t===t)))},'data-t':t},rec&&el('small',{},'Suggested'),t);
-  const ta=el('textarea',{placeholder:'Anything to change or add'});ta.value=a.note||'';let tm;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(c.id,{note:ta.value.trim()}),700)});ta.addEventListener('blur',()=>{clearTimeout(tm);if(ta.value.trim()!==((ans[c.id]||{}).note||''))save(c.id,{note:ta.value.trim()})});
+  const ta=el('textarea',{placeholder:DONE(c)?'What should change?':'Anything to change or add'});ta.value=a.note||'';let tm;ta.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>save(c.id,{note:ta.value.trim()}),700)});ta.addEventListener('blur',()=>{clearTimeout(tm);if(ta.value.trim()!==((ans[c.id]||{}).note||''))save(c.id,{note:ta.value.trim()})});
   $('#view').replaceChildren(el('p',{class:'group'},g.name),el('h2',{},el('b',{},c.id),c.title),
-   el('div',{class:'tags'},el('span',{class:'tag '+c.verdict},V[c.verdict]||c.verdict),!quiet(c)&&c.size&&el('span',{class:'tag'},c.size[0].toUpperCase()+c.size.slice(1)+' job')),
+   el('div',{class:'tags'},el('span',{class:'tag '+tag(c)[0]},tag(c)[1]),!quiet(c)&&el('span',{class:'tag'},V[c.verdict]||c.verdict),c.built&&DONE(c)&&el('span',{class:'tag'},c.built.seen?'Seen running':'Not seen running')),
    el('p',{class:'problem'},c.problem),
-   el('div',{class:'pair'},side('','Now',c.now),side('sug','Suggested',c.fix),pic('now',c.nowPic,c.nowNote,!c.fixPic),pic('fix',c.fixPic,c.fixNote,!c.nowPic)),
-   el('section',{class:'ask'},el('h3',{},c.question),el('div',{class:'opts'},c.options.map((t,i)=>opt(t,i===0))),
-     el('div',{class:'minor'},opt('Not sure, talk about it'),!c.options.some(t=>/later|after launch/i.test(t))&&opt('Leave it for later')),el('label',{},'Your note',ta)),
-   el('details',{},el('summary',{},'How it would be built, and how we know'),(c.plan||[]).length?el('ol',{},c.plan.map(s=>el('li',{},s))):null,el('p',{},({seen:'Seen on screen. ',measured:'Measured. ',reasoned:'Worked out by reading, not seen on screen. '}[c.sure]||'')+(c.proof||'')),(c.links||[]).filter(l=>C.some(x=>x.id===l)).length?el('p',{},'Goes with: ',c.links.filter(l=>C.some(x=>x.id===l)).map(l=>[el('a',{href:'#'+l},l+' '+C.find(x=>x.id===l).title),' '])):null))}
-function listView(){const f={todo:c=>!has(c),all:()=>true,quiet,done:has},n={todo:'To answer',quiet:'Needs nothing',done:'Answered',all:'All'};
+   el('div',{class:'pair'},side('',DONE(c)?'Before':'Now',c.now),DONE(c)?side('sug','In the game now',c.built.what):side('sug','Suggested',c.fix),pic('now',c.nowPic,c.nowNote,!P2(c)),pic('fix',P2(c),N2(c),!c.nowPic)),
+   c.built&&(c.built.differs||c.built.numbers||(c.built.check&&!c.realPic)||!DONE(c))?el('dl',{class:'facts'},!DONE(c)&&c.built.what?[el('dt',{},'What happened'),el('dd',{},c.built.what)]:null,c.built.differs?[el('dt',{},'Good to know'),el('dd',{},c.built.differs)]:null,c.built.numbers?[el('dt',{},'Numbers'),el('dd',{},c.built.numbers)]:null,c.built.check&&!c.realPic?[el('dt',{},'Where to look'),el('dd',{},c.built.check)]:null):'',
+   el('section',{class:'ask'},el('h3',{},DONE(c)?'It is built. Keep it?':c.question),el('div',{class:'opts'+(DONE(c)?' three':'')},opts(c).map((t,i)=>opt(t,i===0&&!DONE(c)))),
+     el('div',{class:'minor'},opt('Not sure, talk about it'),!DONE(c)&&!c.options.some(t=>/later|after launch/i.test(t))&&opt('Leave it for later')),el('label',{},'Your note',ta)),
+   el('details',{},el('summary',{},DONE(c)?'The plan, the other choices, and how we know':'How it would be built, and how we know'),DONE(c)?el('p',{},'Question: '+c.question+' Built: '+c.options[0]+'. The other choices were: '+c.options.slice(1).join('; ')+'.'):null,(c.plan||[]).length?el('ol',{},c.plan.map(s=>el('li',{},s))):null,el('p',{},({seen:'Seen on screen. ',measured:'Measured. ',reasoned:'Worked out by reading, not seen on screen. '}[c.sure]||'')+(c.proof||'')),(c.links||[]).filter(l=>C.some(x=>x.id===l)).length?el('p',{},'Goes with: ',c.links.filter(l=>C.some(x=>x.id===l)).map(l=>[el('a',{href:'#'+l},l+' '+C.find(x=>x.id===l).title),' '])):null))}
+function listView(){const f={todo:c=>!has(c),not:c=>!quiet(c)&&!DONE(c)&&!(c.built&&c.built.status==='already'),all:()=>true,quiet,done:has},n={todo:'To answer',not:'Not built',quiet:'Needs nothing',done:'Answered',all:'All'};
   const q=C.filter(c=>quiet(c)&&!has(c)),L=C.filter(f[filter]);
   $('#view').replaceChildren(el('h2',{},'Every item'),
-   q.length?el('div',{class:'quick'},el('p',{},q.length+' items look finished or fine as they are. You can agree to them in one go and undo any later.'),el('button',{class:'plain',onclick:async()=>{for(const c of q){ans[c.id]={pick:c.options[0],note:'',bulk:true,at:new Date().toISOString()}}local();head();listView();for(const c of q)await push(c.id)}},'Agree to all '+q.length)):'',
+   q.length?el('div',{class:'quick'},el('p',{},q.length+' items look finished or fine as they are. You can agree to them in one go and undo any later.'),el('button',{class:'plain',onclick:async()=>{for(const c of q){ans[c.id]={pick:opts(c)[0],note:'',bulk:true,at:new Date().toISOString()}}local();head();listView();for(const c of q)await push(c.id)}},'Agree to all '+q.length)):'',
    el('div',{class:'filters'},Object.keys(n).map(k=>el('button',{class:'plain','aria-pressed':String(filter===k),onclick:()=>{filter=k;listView()}},n[k]+' '+C.filter(f[k]).length)),el('button',{class:'plain',id:'copy',onclick:copy},'Copy my answers')),
-   ...L.map(c=>el('button',{class:'row',onclick:()=>go(C.indexOf(c))},el('b',{},c.id),el('span',{},c.title),el('em',{},(ans[c.id]&&(ans[c.id].pick||ans[c.id].note))||V[c.verdict]))),
+   ...L.map(c=>el('button',{class:'row',onclick:()=>go(C.indexOf(c))},el('b',{},c.id),el('span',{},c.title),el('em',{},(ans[c.id]&&(ans[c.id].pick||ans[c.id].note))||tag(c)[1]))),
    L.length?'':el('p',{},'Nothing here.'))}
 async function copy(){const t=C.filter(has).map(c=>c.id+' '+c.title+': '+[ans[c.id].pick,ans[c.id].note].filter(Boolean).join(' | ')).join('\n')||'No answers yet';try{await navigator.clipboard.writeText(t);say('Copied')}catch{const x=el('textarea',{});x.value=t;$('#view').prepend(x);x.select();say('Copy the text above')}}
 function draw(){head();$('#listBtn').textContent=list?'Cards':'List';list?listView():item()}
 function go(i){cur=Math.max(0,Math.min(C.length-1,i));list=false;if(location.hash!=='#'+C[cur].id)history.replaceState(null,'','#'+C[cur].id);say('');draw();scrollTo(0,0);if(C[cur+1])pack(C[cur+1].pack)}
 $('#prev').onclick=()=>go(list?cur:cur-1);$('#next').onclick=()=>{if(list)return go(cur);if(cur===C.length-1){list=true;draw();scrollTo(0,0)}else go(cur+1)};
-$('#listBtn').onclick=()=>{list=!list;draw();scrollTo(0,0)};$('#bNow').onclick=()=>showBig('now');$('#bFix').onclick=()=>showBig('fix');$('#bX').onclick=()=>$('#big').close();$('#big img').onclick=()=>{const c=C[cur];c.nowPic&&c.fixPic?showBig(big==='now'?'fix':'now'):$('#big').close()};
+$('#listBtn').onclick=()=>{list=!list;draw();scrollTo(0,0)};$('#bNow').onclick=()=>showBig('now');$('#bFix').onclick=()=>showBig('fix');$('#bX').onclick=()=>$('#big').close();$('#big img').onclick=()=>{const c=C[cur];c.nowPic&&P2(c)?showBig(big==='now'?'fix':'now'):$('#big').close()};
 addEventListener('keydown',e=>{if(e.target.matches('textarea')||$('#big').open||list)return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
 addEventListener('hashchange',()=>{const i=C.findIndex(c=>c.id===location.hash.slice(1).toUpperCase());if(i>=0)go(i)});
 (async()=>{try{const d=await(await fetch('cards.json')).json();C=d.cards;G=d.groups}catch{$('#view').textContent='The cards did not load. Reload the page.';return}

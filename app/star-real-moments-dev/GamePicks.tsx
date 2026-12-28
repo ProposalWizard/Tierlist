@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Panel, Btn, Pill, Note } from "@/components/admin/broadcast/BroadcastPage";
 import {
-  loadRealMomentPool, gameStatus, inGameIds, REAL_MOMENT_SHARE_IN, REAL_MOMENT_KINDS, type RealMomentPool,
+  loadRealMomentPool, gameStatus, inGameIds, REAL_MOMENT_OF_ALL_IN, REAL_MOMENT_KINDS, type RealMomentPool,
 } from "@/lib/star/fhr/realMomentHighlights";
 import { committedPicks, PICK_WORDS, type PickState } from "@/lib/star/realMoments/picks";
 import {
@@ -120,7 +120,7 @@ export function GamePicksPanel({ pool, sync, rev }: { pool: RealMomentPool | nul
           <div className="rm-count" data-in-game-count>
             {stats.inGame} real moments are in the game ({stats.byKind.map(([k, n]) => `${k === "volley" ? "Volley" : KIND_LABEL[k] ?? k} ${n}`).join(", ")});
             {" "}{stats.servable - stats.inGame} more fully real shots of those kinds are left out (set pieces, a failed check, or marked Don&apos;t use).
-            With Real moment highlights On, about 1 in {REAL_MOMENT_SHARE_IN} open-play chances of those kinds is one of them.
+            In a match, about 1 in {REAL_MOMENT_OF_ALL_IN} open-play chances is one of them.
           </div>
           {sync?.migrationMissing && (
             <div className="rm-faults" data-picks-migration>

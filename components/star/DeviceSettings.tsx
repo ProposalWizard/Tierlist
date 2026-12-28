@@ -17,7 +17,6 @@ import { setSimpleMode, useSimpleMode } from "@/lib/star/life/simpleMode";
 import { OPENINGS } from "@/lib/star/loading/openings";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
-import FhrSwitchRow from "./FhrSwitchRow";
 import { setAfterPassMode, useAfterPassMode } from "@/lib/star/afterPass";
 import LiveChancesSettings from "./LiveChancesSettings";
 import { useIsAdmin } from "@/lib/useIsAdmin";
@@ -132,7 +131,7 @@ export function QuickSwitches({ glow, fullscreen }: {
   const vibrationNow = useVibrationOn();
   const transitionsNow = useTransitionsOn();
   const simpleNow = useSimpleMode();
-  // Card E4: the test switches (Transition clips, Full highlights rebuild) are for the team only.
+  // Card E4: the test switch (Transition clips) is for the team only.
   const isAdmin = useIsAdmin();
   const simpleShown = livingWorldHere();
   const [skipLineup, setSkipLineupState] = useState(() => getSkipLineup());
@@ -155,9 +154,7 @@ export function QuickSwitches({ glow, fullscreen }: {
         </div>
       )}
       {/* Harry, 28 Nov 2026: tiny cut scenes between 3D places (lib/star/transitions). Off until he has seen them pass. */}
-      {isAdmin && <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} />}
-      {/* Harry, 20 Oct 2026: a toggle with a "?", on the first screen (also in the match's ⚙ and before kick-off). */}
-      {isAdmin && <div className="py-2.5"><FhrSwitchRow /></div>}
+      {isAdmin && <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} last />}
     </SetCard>
   );
 }
