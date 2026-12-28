@@ -7,12 +7,14 @@
  *  2. they start easy: two men and nothing to fool you;
  *  3. the same trial shows the same five; the drill left half played and
  *     opened again shows five new ones, and never the last ones again.
+ *  4. every man you may pick is whole on a phone's screen (28 Dec 2026: one
+ *     picture in four had one cut off by the edge).
  *
  * Run: npx tsx tests/star/trialPass.mts
  */
 import { readFileSync } from "node:fs";
 import { judgeTap, passOf, setVisionChecks, setVisionMoments } from "../../lib/star/visionRound";
-import { trialPassPictures } from "../../lib/star/trialPass";
+import { allOnScreen, trialPassPictures } from "../../lib/star/trialPass";
 import { REPS } from "../../lib/star/trialStages";
 import { startTrial } from "../../lib/star/trial";
 
@@ -39,6 +41,7 @@ for (let seed = 0; seed < 200; seed++) {
     five.forEach((p, go) => {
       pictures++;
       if (p.best === 0) leftmost++;
+      check(allOnScreen(p), `${at}, go ${go + 1}: a man you may pick is half off the screen (${p.id})`);
       check(judgeTap(p, p.best).ok, `${at}, go ${go + 1}: the right man is not right`);
       check(p.options.length >= 2 && p.options.length <= 3, `${at}, go ${go + 1}: ${p.options.length} men to pick from`);
       check(p.options.every((_, i) => i === p.best || !judgeTap(p, i).ok), `${at}, go ${go + 1}: two right answers`);

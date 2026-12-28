@@ -34,6 +34,8 @@ check(tooSoon(-0.6, 60, "header") && !tooSoon(-0.3, 60, "header") && !tooSoon(0.
   const wC = close.x2 - close.x1, wW = wide.x2 - wide.x1;
   check(wC < 20 && close.x1 < CX - GOAL_W / 2 && close.x2 > CX + GOAL_W / 2, `close: ${wC.toFixed(1)} m across, the whole goal in it (the chance's own frame is 27)`);
   check(wide.x2 > 62 && wide.x1 < CX - GOAL_W / 2, `as it is crossed: ${wW.toFixed(1)} m across, the crosser and the goal both in it`);
+  const low = { ...base, y1: 3.4 };
+  check(airCloseFrame({ x: 35, y: 6 }, low, hw).y1 <= -4.5 && airWideFrame({ x: 62, y: 5 }, { x: 35, y: 6 }, low, hw).y1 <= -4.5, "the goal is in the picture even when the chance's own frame starts below it");
   const far = airCloseFrame({ x: 22, y: 17 }, base, hw);
   check(far.x1 < 21 && far.x2 > CX + GOAL_W / 2 && far.y2 > 22, "a wide, deep one still has the ball, you and the goal in it");
   const cam = { x1: 20, x2: 42, y1: -5, y2: 40 };

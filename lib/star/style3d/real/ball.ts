@@ -48,7 +48,7 @@ export function setHBallLightRing(on: boolean) { lightRingOn = on; }
 /** How much the ball lights itself: it never sinks into a shadow, and never glows. */
 const BALL_GLOW = 0.05;
 /** The ink edge: its share of the ball's radius on the grass, and with the lens close to it (the kick view). */
-const INK = 1.09, INK_CLOSE = 1.045;
+const INK = 1.09, INK_CLOSE = 1.025;
 /** Darker towards its underside and round its edge, whatever the light does (in the ball's own shader, no extra draw). */
 const ROUND = `
   float bUp = dot(normalize(normal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
@@ -68,10 +68,14 @@ export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolea
   const ink = new T.Mesh(new T.SphereGeometry(0.11 * INK, 20, 12), new T.MeshBasicMaterial({ color: 0x0b0f14, side: T.BackSide }));
   sphere.add(ink);
   const eye = new T.Vector3(), at = new T.Vector3();
-  // half as thick once the ball fills the lens, or it is a black tyre round it
+  /** How big the ball stands in the lens: its radius over its distance (about 0.01 on the grass, over 0.3 in the kick view). */
+  const nearness = (cam: any) => Math.min(0.95, (0.11 * ball.scale.x) / Math.max(0.01, eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(at.setFromMatrixPosition(sphere.matrixWorld))));
+  // half as thick once the ball fills the lens, or it is a black tyre round it. The edge is a share of the ball AS SEEN:
+  // up close a plain 4% bigger shell stands 12% wider than the ball
   ink.onBeforeRender = (_r: any, _s: any, cam: any) => {
-    const near = (0.11 * ball.scale.x) / Math.max(0.01, eye.setFromMatrixPosition(cam.matrixWorld).distanceTo(at.setFromMatrixPosition(sphere.matrixWorld)));
-    ink.scale.setScalar(1 + (INK_CLOSE / INK - 1) * Math.min(1, Math.max(0, (near - 0.04) / 0.1))); ink.updateMatrixWorld();
+    const near = nearness(cam), edge = INK + (INK_CLOSE - INK) * Math.min(1, Math.max(0, (near - 0.04) / 0.1));
+    const t = (edge * near) / Math.sqrt(1 - near * near);
+    ink.scale.setScalar(t / Math.sqrt(1 + t * t) / near / INK); ink.updateMatrixWorld();
   };
   const hidden: any[] = [];
   for (const ch of ball.children) { if (ch.visible) { ch.visible = false; hidden.push(ch); } }
@@ -105,15 +109,15 @@ export function dressHBall(T: any, ball: any, root: any, o: { lightRing?: boolea
   root.add(shadow, ring, streak, ...puffs.map((q) => q.m));
   const tmp = new T.Vector3();
   /** The shadow under the ball where it is really drawn: darker and SMALLER as it climbs, so the gap reads as height. */
-  const settle = () => {
+  const settle = (near = 0) => {
     const p = tmp.setFromMatrixPosition(sphere.matrixWorld), s = ball.scale.x, k = Math.max(0.55, 1 - p.y / 12);
-    // (a ball held up to the lens hangs half under the grass: no grey oval across its front)
-    const on = p.y > 0.11 * s * 0.9;
+    // (a ball held up to the lens has no shadow: it lay as a grey oval across the ball's front)
+    const on = p.y > 0.11 * s * 0.9 && near < 0.16;
     shadow.position.set(p.x, 0.012, p.z); shadow.scale.setScalar(on ? 0.42 * s * (0.55 + 0.45 * k) : 1e-4); shadow.material.opacity = 0.6 * k;
     ring.position.set(p.x, 0.014, p.z); ring.scale.setScalar(on ? 0.62 * s : 1e-4); ring.material.opacity = 0.2 * k;
   };
   // (the kick view moves the ball after update(): the last word is when it is drawn, before the shadow is)
-  sphere.onBeforeRender = () => { settle(); shadow.updateMatrixWorld(); ring.updateMatrixWorld(); };
+  sphere.onBeforeRender = (_r: any, _s: any, cam: any) => { settle(nearness(cam)); shadow.updateMatrixWorld(); ring.updateMatrixWorld(); };
   return {
     update(dt, vel) {
       ball.updateMatrixWorld(true); settle();

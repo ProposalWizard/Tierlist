@@ -23,6 +23,7 @@ import type { Scenario } from "@/lib/star/canvasEngine";
 import { loadPlaySettings, sanitizePlaySettings } from "@/lib/star/playArea";
 import MssOverlay, { MATCH_CHANCES, type ChanceMark } from "./MssOverlay";
 import { resetMssHud } from "@/lib/star/style3d/mss/hud";
+import { setActiveFoot } from "@/lib/star/kickFoot";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
@@ -32,6 +33,8 @@ import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } fro
 const copy = (sc: Scenario): Scenario => JSON.parse(JSON.stringify(sc));
 const KIND = (k: string) => k.replace(/_/g, " ");
 /** ?tod=day|golden|night: the light the match is played in (a career rolls one per fixture, matchTod.ts). */
+/** ?ground=small|mid|big: the size of the ground (the game takes the home club's own, lib/star/matchGround.ts). */
+const sizeAsked = () => { const q = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ground") : null; return q === "small" || q === "mid" ? q : "big"; };
 const todAsked = () => {
   const t = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tod");
   return t === "day" || t === "night" || t === "golden" ? t : undefined;
@@ -49,6 +52,8 @@ export default function MssDev() {
   /** The picture fills the window (a computer, a tablet, a phone on its side), as in a real match. */
   const [full, setFull] = useState(false);
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
+  // ?foot=left: kick with the left (a career uses the foot on the profile)
+  useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);
   const [trail, setTrail] = useState(true);
   const [goal, setGoal] = useState(true);
   const [celebCam, setCelebCam] = useState(true);
@@ -97,7 +102,7 @@ export default function MssDev() {
   const chance = list.length ? list[at % list.length] : null;
   const openOn = useMemo(() => () => copy((chance ?? pool[0]).sc), [chance, pool]);
   const leadIn = useCallback((sc: Scenario) => (chance ? fhrBuildUpFor(sc, chance.moment) : null), [chance]);
-  const key = `${kind}-${at}-${run}-${asGame}`;
+  const key = `${kind}-${at}-${run}-${asGame}-${weather}`;
   // a defender closes you down while you aim (this page only), so he can arrive on the kick screen
   const mssSettings = useMemo(() => sanitizePlaySettings(asGame ? loadPlaySettings() : { ...loadPlaySettings(), pressure: "full" }), [asGame]);
 
@@ -145,7 +150,7 @@ export default function MssDev() {
           </div>
           {chance && (
             <div style={{ position: "relative" }}>
-            <Match3DLayer key={`3d-${key}`} tod={todAsked()} wide={full}>
+            <Match3DLayer key={`3d-${key}`} tod={todAsked()} place={{ size: sizeAsked(), rain: weather === "rain" ? 1 : 0 }} wide={full}>
               <EnginePlay key={key} seed={11} openOn={openOn} leadIn={leadAsked() ? leadIn : undefined} settings={mssSettings}
                 onChanceResolved={(r) => {
                   setLog((l) => [`${KIND(r.kind)}: ${r.outcome}`, ...l].slice(0, 10));

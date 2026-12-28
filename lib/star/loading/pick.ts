@@ -50,12 +50,12 @@ export interface LoadVariant {
 const K = (id: string, still: string, weather: LoadVariant["weather"] = "clear"): LoadVariant => ({ id, kind: "keepie", still, weather });
 
 export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
-  // the trophy lift (28 Nov 2026, Harry: "match the vibe of the app icon"): the cup going up first, or the roar first
+  // the two you win (28 Dec 2026, card B2): painted like the icon's, each its own moment
   // + the app icon as a motion graphic (28 Nov 2026, 13:25, Harry: "another option that's like a motion graphic of
   // the app logo, rather than a whole 3D rebuild"). Only FIRST_LOAD_LOOK's ones are ever played in the game.
   "first-load": [
-    { id: "boot-trophy-lift", kind: "boot", look: "trophy", still: "intro-trophy-1" },
-    { id: "boot-trophy-roar", kind: "boot", look: "trophy", still: "intro-trophy-2" },
+    { id: "boot-trophy-lift", kind: "boot", look: "trophy", still: "intro-lift-card" },
+    { id: "boot-trophy-roar", kind: "boot", look: "trophy", still: "intro-roar-card" },
     { id: "boot-icon-motion", kind: "boot", look: "icon" },
   ],
   match: [
@@ -120,7 +120,7 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
 
 /**
  * WHICH OPENING THE GAME PLAYS on the first load (Harry picks; the one line to change):
- *   "trophy"  the 3D trophy lift (two ways in, never the same twice running)
+ *   "trophy"  the two you win: the lift and the roar (components/star/loading/TrophyMotion.tsx)
  *   "icon"    the app icon as a 2D motion graphic (boot-icon-motion)
  * This is the one everyone starts with. The trophy lifts are rewards a player unlocks and picks in Settings (card
  * B2, 28 Dec 2026: ./openings.ts).
@@ -136,10 +136,13 @@ export function firstLoadPool(look: string = FIRST_LOAD_LOOK): LoadVariant[] {
   return pool.length ? pool : all.slice(0, 1);
 }
 
-/** The picture an opening draws (public/star/loading/<file>.webp), for preloading. */
+/** The pictures an opening draws (public/star/loading/<file>.webp). */
 export function firstLoadImages(v: LoadVariant): string[] {
   if (v.look === "icon") return ["/star/loading/intro-icon.webp", "/star/loading/intro-icon-cup.webp"];
-  if (v.look === "trophy") return ["/star/loading/intro-trophy-1.webp", "/star/loading/intro-trophy-2.webp"];
+  if (v.look === "trophy") {
+    const n = v.id.replace("boot-trophy-", "");
+    return (n === "lift" ? ["lift", "lift-cup", "lift-man", "lift-kit", "fans"] : [n, `${n}-arm`, `${n}-man`, `${n}-kit`, "fans"]).map((f) => `/star/loading/intro-${f}.webp`);
+  }
   return [];
 }
 

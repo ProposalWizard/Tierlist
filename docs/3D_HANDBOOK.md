@@ -1565,3 +1565,18 @@ down, men about 20 px tall, no goal, no faces, no crowd. Numbers from other game
 - **The feel** (`mss/flags.ts` `MSS_GAME`): kick screen from the ball, ribbon behind a fast ball, shot at 85% speed, small
   shake (4 cm, 0.16 s), quicker keeper dive, glowing posts and confetti, celebration close-up, coach's lines for the
   first three chances. Looks only: the ball, the keeper and the result are the 2D match's. `/star-mss-dev` compares.
+
+## The match's look and its ball (28 Dec 2026)
+
+- The career match's world is **Big match** (Harry, 28 Dec, from four pictures: "I prefered b"). Every number is in
+  `lib/star/style3d/real/bigMatch.ts` (greens, sky, crowd, shadows, stands, boards, rain); what it paints for itself (boards,
+  the street behind a small ground) in `real/bigPaint.ts`. It is the pack "real" with `play: true`; the drills, other packs and
+  story places are untouched. No switch.
+- **The ground fits the club**: `lib/star/matchGround.ts` takes the home club's own number of places (`facilitiesFor`): under
+  8,000 small (steps, one little stand, houses and trees), under 26,000 one full tier, else the two-tier bowl. `Match3DLayer
+  place={{ size, rain }}`. Nothing passed = the bowl, dry. Test page: `/star-mss-dev?ground=small|mid&tod=day|golden|night`.
+- **Rain** in the fixture reaches the 3D pitch through the same `place` (it never did before): soaked grass and small soft wet patches (no blue pools, no milky sheen).
+- The baked light is the bowl's: a smaller ground runs without it (`lights.ts`).
+- The one ball: `three3d/realBall.ts` + `real/ball.ts`, size `size3d.ts` 1.05. Its black edge is a share of the ball AS SEEN;
+  its shadow is off with the lens close. The kick screen (`ContactBall.tsx`) draws no shadow of its own over a 3D ball.
+- Tests: `bigMatch.mts`, `pitchLight.mts` (how bright and green every hour comes out), `size3d.mts`.
