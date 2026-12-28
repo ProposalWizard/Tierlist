@@ -31,9 +31,9 @@ export const EYE = {
   fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 96, room: 3,
   fov: 98, fovAt: 76, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
   /** Where the ball is in the picture as you hit it, share from the top: low on you, at your head. */
-  lowFr: 0.55, highFr: 0.24, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.25,
+  lowFr: 0.47, highFr: 0.185, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.22,
   /** The rest of the way: grass, goal and men, not stands (Harry: "there's too much crowd in alot of these shots"): the far line of the pitch lies this far down the picture; you look up only as far as keeps a high ball this far from the top. */
-  landFr: 0.31, topFr: 0.17,
+  landFr: 0.26, topFr: 0.14,
   /** A header: you jump, and your eyes go up this much (m) by the time you hit it. */
   jump: 0.45,
   /** The picture opens this long before the ball is struck (s). */
