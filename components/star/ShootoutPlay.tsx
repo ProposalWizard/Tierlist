@@ -104,7 +104,7 @@ export default function ShootoutPlay({ seed = 1, width, onExit, readsHabits = fa
   width?: number;
   onExit?: () => void;
   /**
-   * The keeper reads your habits (Leo, 22 Oct 2026; /star-shootout-dev only):
+   * The keeper reads your habits (Leo, 22 Oct 2026; matches use penaltyMemory.ts):
    * your earlier kicks in this shootout go to the keeper facing YOUR kicks
    * (lib/star/penaltyKeeper.ts `habit`). Absent/false: exactly as before.
    */

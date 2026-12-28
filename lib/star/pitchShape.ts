@@ -1,38 +1,13 @@
-import { VIEW_ASPECT, type Viewport, type Vec2 } from "../canvasEngine";
-import { CX, POST_L, POST_R, GOAL_H, NET_DEPTH, HALF_LEN, PITCH_W } from "../pitch";
-import { FIVE_PITCH, FIVE_VIEW, FIVE_GOAL, FIVE_CROSSBAR } from "./geometry";
+import { VIEW_ASPECT, type Viewport, type Vec2 } from "./canvasEngine";
+import { CX, POST_L, POST_R, GOAL_H, NET_DEPTH, HALF_LEN, PITCH_W } from "./pitch";
 
 /**
- * WHAT KIND OF FOOTBALL THIS IS.
+ * WHAT SHAPE OF PITCH IS BEING DRAWN, as data: how big it is, where the goal
+ * is, which lines are painted. The shared drawings (figureRender.ts) read it.
  *
- * Everything the match layer needs to know about the shape of the game, as
- * data rather than as constants baked into the code: how big the pitch is, how
- * many a side, how big the goals are, how long it lasts.
- *
- * ── Why this exists at all, when only one of them is built ──
- *
- * Asked for directly, and it is the reason this file is here rather than a
- * handful of hard-coded fives:
- *
- *   "we also need to add this new match playing to the 11 aside goals — for
- *    now it isn't going to supersede the engine we've worked on but I could
- *    see it being good in the future, like when u get certain boots you get to
- *    play more of the match, or if you get to a certain level"
- *
- * Today you play the handful of moments the ball reaches you and the other
- * eighty-nine minutes are simulated. Continuous play would let you keep
- * playing after your touch instead of cutting away — which is the same
- * passages-in-a-row machinery a five-a-side needs, pointed at a full pitch.
- *
- * That is a real feature of its own and wants its own round. The only thing
- * this file is for is making sure the five-a-side does not make it HARDER: if
- * "four outfielders on a 24 × 36 pitch with a small goal" is written into
- * every function, an eleven-a-side version is a rewrite. Written as data, it
- * is a second entry in this file.
- *
- * The third caller is nearer than the eleven-a-side one: the five-a-side comes
- * back at the top of a training drill ladder, which is a third place that will
- * want its own shape (a smaller pitch, fewer men, a shorter game).
+ * It began as the old five-a-side game's rules. That game was deleted (Harry,
+ * card M58, Dec 2026); the attacking end of a full-size pitch, which the trial,
+ * training and the scenario pictures are drawn on, stayed.
  */
 export interface MatchRules {
   /** What to call it on screen. */
@@ -94,76 +69,13 @@ export interface MatchRules {
   netDepth?: number;
 }
 
-/** The one that is actually built. */
-export const FIVE_A_SIDE: MatchRules = {
-  name: "Five-a-side",
-  outfieldPerSide: 4,
-  pitch: FIVE_PITCH,
-  view: FIVE_VIEW,
-  goal: FIVE_GOAL,
-  crossbar: FIVE_CROSSBAR,
-  halves: 2,
-  /**
-   * ── Forty-five minutes, and why it grew ──
-   *
-   * It was three minutes a half, and at one touch per half-minute that is
-   * about a dozen touches with nothing at all between them. Asked for
-   * directly, after playing it:
-   *
-   *   "let's make it exactly the same as a 90 min game highlights wise but cut
-   *    the game down to 45 minutes."
-   *
-   * So the target is not a number of touches — it is a number of HIGHLIGHTS,
-   * matched to what a real ninety minutes gives you. Measured through
-   * `hiddenMatch` over 400 simulated matches: 7.79 involvements on average.
-   * The five-a-side now delivers 7.8 across these forty-five, with real,
-   * simulated football in between rather than another touch straight away.
-   * See flow.ts.
-   */
-  minutesPerHalf: 22.5,
-  kickFloorY: FIVE_VIEW.y2 - (FIVE_VIEW.y2 - FIVE_VIEW.y1) * 0.2,
-  offside: false,
-};
-
-/**
- * The shape a continuous ELEVEN-a-side match would be, written out so the
- * claim "this is a parameter, not a constant" is checkable rather than a
- * promise. Nothing plays it yet.
- *
- * Honest about what it does NOT solve: the camera. A real pitch is 68 × 105 m
- * and the engine's frame is a fixed 26.25 × 42 m window that does not zoom, so
- * a continuous eleven-a-side match cannot show the whole pitch the way a
- * five-a-side can — it would have to move the camera with the ball, which is a
- * real piece of work this file does not pretend to have done. What IS settled
- * here is that the squad sizes, the goal, the laws and the clock are all data.
- */
-export const ELEVEN_A_SIDE: MatchRules = {
-  name: "Eleven-a-side",
-  outfieldPerSide: 10,
-  // A real half of a real pitch. Deliberately NOT trimmed to whatever would
-  // fit the fixed frame: shrinking the pitch to suit the camera would be
-  // writing down a lie about the shape of football to make a check pass.
-  pitch: { x1: 0, x2: 68, y1: 0, y2: 52.5 },
-  view: FIVE_VIEW,
-  goal: { x1: POST_L, x2: POST_R },
-  crossbar: GOAL_H,
-  halves: 2,
-  minutesPerHalf: 45,
-  kickFloorY: FIVE_VIEW.y2 - (FIVE_VIEW.y2 - FIVE_VIEW.y1) * 0.2,
-  offside: true,
-  // The honest part. See the field's own note.
-  needsMovingCamera: true,
-};
-
 /**
  * THE ATTACKING END OF A FULL-SIZE PITCH — the shape the trial's striking
  * stages are played on.
  *
- * `ELEVEN_A_SIDE` above is the whole half, written down to prove the shape is
- * data rather than a constant, and honest that nothing plays it. This is the
- * part of it that IS played today: a penalty, a free kick and a vision picture
- * all happen inside the attacking third, in front of a real 7.32 × 2.44 m goal,
- * with the real penalty area around it.
+ * A penalty, a free kick and a vision picture all happen inside the attacking
+ * third, in front of a real 7.32 × 2.44 m goal, with the real penalty area
+ * around it.
  *
  * It exists so `drawPitch`/`drawGoal`/`drawFigure` can draw a full-size goal
  * for the trial stages without a second copy of any of them. Before this, the
@@ -202,30 +114,6 @@ export const ELEVEN_A_SIDE_ATTACK: MatchRules = {
   netDepth: NET_DEPTH,
   needsMovingCamera: true,
 };
-
-/** Kick-off spot — the middle of the pitch, whatever size it is. */
-export function centreSpot(rules: MatchRules): Vec2 {
-  return {
-    x: (rules.pitch.x1 + rules.pitch.x2) / 2,
-    y: (rules.pitch.y1 + rules.pitch.y2) / 2,
-  };
-}
-
-/** Total match minutes. */
-export function fullTimeMinutes(rules: MatchRules): number {
-  return rules.halves * rules.minutesPerHalf;
-}
-
-/** Where the halfway line is, for deciding whether a pass is a pass or a
- *  lay-off for a shot. */
-export function halfwayY(rules: MatchRules): number {
-  return (rules.pitch.y1 + rules.pitch.y2) / 2;
-}
-
-/** The centre of the goal being attacked. */
-export function goalCentreX(rules: MatchRules): number {
-  return (rules.goal.x1 + rules.goal.x2) / 2;
-}
 
 /** Sanity: is this a shape the engine can actually play? Used by the tests,
  *  and by anybody adding a third entry above. */

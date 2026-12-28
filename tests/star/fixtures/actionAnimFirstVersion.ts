@@ -6,7 +6,7 @@
  */
 import type { ActorAnim, OutfieldAnimFrame as LiveFrame } from "../../../lib/star/actionAnim";
 import { animDuration } from "../../../lib/star/actionAnim";
-import type { BodyPose } from "../../../lib/star/fiveASide/render";
+import type { BodyPose } from "../../../lib/star/figureRender";
 
 type OutfieldAnimFrame = Pick<LiveFrame, "pose" | "liftR" | "lean" | "kickClipU">;
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
