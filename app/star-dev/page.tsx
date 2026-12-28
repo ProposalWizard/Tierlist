@@ -118,6 +118,7 @@ import { ageFetchedForCareer, ageOwnFetchedForCareer } from "@/lib/star/worldAge
 import { hydrateSquads } from "@/lib/star/squadSaveCodec";
 import { externalClubsFor } from "@/lib/star/clubs";
 import { conditionsFor } from "@/lib/star/weather";
+import { matchPlace } from "@/lib/star/matchGround";
 import { matchConditions } from "@/lib/star/matchWeather";
 import { matchTodFor } from "@/lib/star/style3d/matchTod";
 import { ovationLook } from "@/lib/star/ovationLook";
@@ -4573,11 +4574,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // The first-match tour holds the match while it shows, so the first
     // chance never comes before its last step (playtest 25 Oct 2026).
     const matchTourOn = matchTourReady && isStory(career) && (career.careerStats?.appearances ?? 0) === 0 && !hasSeen(career, "match-tour");
+    const conditionsNow = leoUpdateOn("weather") ? matchConditions(career, nextFixture) : conditionsFor(career.season, nextFixture.week, career.homeCity);
     return (
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
         <PcMatchLayout career={career}>
-          <Match3DLayer wide tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
+          <Match3DLayer wide place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
             canCurve={canCurve}
@@ -4593,7 +4595,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             plannedOffAt={selection?.offAt}
             duties={duties ?? undefined}
             // Leo's update, "weather" (lib/star/matchWeather.ts): off = exactly as before.
-            conditions={leoUpdateOn("weather") ? matchConditions(career, nextFixture) : conditionsFor(career.season, nextFixture.week, career.homeCity)}
+            conditions={conditionsNow}
             seed={career.season * 1000 + career.week}
             onGoalScored={handleGoalScored}
             onGoalClip={handleGoalClip}

@@ -13,6 +13,7 @@ import { tuneGrass, type LookParams } from "../../look/params";
 import { PACK_SPECS, packGrade, packGrass, type PackSpec } from "./packSpecs";
 import { lumaOf, PLAY_TURF, playPitch, type PitchDials } from "./playGrass";
 import { gradeSlot } from "./toneGrade";
+import { BIG_GRADE, BIG_SHADOW, DEFAULT_PLACE, inRain, type MatchPlace } from "./bigMatch";
 
 export const packSpecOf = (pack: TexturePack): PackSpec | null => (PACK_SPECS as Record<string, PackSpec>)[pack] ?? null;
 const isFlat = (pack: TexturePack) => pack === "cartoon" || !!packSpecOf(pack)?.flat;
@@ -68,10 +69,12 @@ export interface LightIn {
   play: boolean;
   /** Low quality's own grass numbers. */
   low?: boolean;
+  /** Which ground, which weather (the Big match look: `play` in the pack "real"). */
+  place?: MatchPlace;
 }
 export interface MatchLights { sun: number; /** How dark a live cast shadow is, 0..1. */ cast: number; hemi: number; env: number; pitch: PitchDials; bake: BakeStrength | null }
 
-export function matchLights({ tod, look, p, pack, play, low: lowG = false }: LightIn): MatchLights {
+export function matchLights({ tod, look, p, pack, play, low: lowG = false, place = DEFAULT_PLACE }: LightIn): MatchLights {
   const spec = packSpecOf(pack), flat = isFlat(pack);
   const L: MatchLights = {
     sun: look.sunIntensity * p.sun,
@@ -113,10 +116,19 @@ export function matchLights({ tod, look, p, pack, play, low: lowG = false }: Lig
     L.hemi *= 2.2; L.env *= 0.7;
     L.pitch = { grass: CARTOON_GRASS, wet: 0, blades: 1, stripes: 1 };
   }
+  const big = play && pack === "real";
+  if (big) {
+    // the Big match look (bigMatch.ts): its own greens, hard shadows, and the weather of the day
+    const w = inRain(place.rain);
+    L.pitch = { ...L.pitch, big: true, wet: Math.max(L.pitch.wet, w.wet) };
+    L.sun *= w.sun;
+    // (the baked light is the two-tier bowl's: a smaller ground stands in the open)
+    if (place.size !== "big") L.bake = null;
+  }
   if (play && !flat) {
     // The match's camera stands ON the grass: the stands throw no live shadow over it (look.ts), and the baked one is a
     // tint, not a black half. The men's own shadows a touch lighter too.
-    L.cast = Math.min(L.cast, 0.55);
+    L.cast = big ? BIG_SHADOW.cast[tod] * inRain(place.rain).cast : Math.min(L.cast, 0.55);
     if (L.bake) L.bake = { ...L.bake, shade: Math.min(L.bake.shade, PLAY_SHADE), shadePow: 1 };
     // ... and the ground is never darker than NEAR, whatever the hour, the pack and the quality make of it
     const e = nearLight({ tod, look, p, pack, play }, L), dark = lumaOf(playPitch(tod, L.pitch).grass[0]);
@@ -164,7 +176,7 @@ export function matchGrade({ tod, look, p, pack, play }: LightIn) {
   };
   if (spec) return packGrade(g0, spec.grade);
   // the goal end sits at the top of the screen, where the vignette is darkest: a lighter vignette in Real and Light
-  if (pack === "real") return { ...g0, vignette: g0.vignette * 0.5 };
+  if (pack === "real") return play ? { ...g0, sat: g0.sat * BIG_GRADE.sat, vignette: g0.vignette * 0.5 * BIG_GRADE.vignette } : { ...g0, vignette: g0.vignette * 0.5 };
   const keep = (k: number) => g0.tint.map((t) => 1 + (t - 1) * k) as V, up = (a: number, b: number) => [g0.lift[0] + a, g0.lift[1] + b, g0.lift[2] + b] as V;
   // Bright: a lighter picture, the darks lifted, a touch less contrast and vignette. Light: half of Bright's lift
   if (pack === "light") return { ...g0, exposure: g0.exposure * 1.025, contrast: 1 + (g0.contrast - 1) * 0.88, tint: keep(0.7), lift: up(0.005, 0.006), vignette: g0.vignette * 0.45 };

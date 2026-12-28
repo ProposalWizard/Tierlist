@@ -165,6 +165,7 @@ varying float vShade;
 uniform float uTime, uCheer, uMipBias, uToe, uVivid;
 uniform vec3 uHome, uHome2, uAway, uAway2, uFloor, uGain;
 uniform vec2 uSkin;
+uniform float uCoats;
 float ch(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }`,
   map: /* glsl */ `
 {
@@ -180,6 +181,8 @@ float ch(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 15731.743); }`,
   float other = max(smoothstep(0.72, 0.88, tc.g), step(1.001, -vShade));
   vec3 one = vTeam > 0.5 ? uAway : uHome, two = vTeam > 0.5 ? uAway2 : uHome2;
   vec3 kit = hs < 0.64 ? one : hs < 0.84 ? two : hs < 0.94 ? vec3(0.045, 0.05, 0.075) : vec3(0.2, 0.18, 0.15);
+  // the Big match look: one in eight came in a coat of his own, and they are not all black
+  if (uCoats > 0.0 && hs >= 0.84) { float h2 = fract(hs * 97.3); kit = h2 < 0.2 ? vec3(0.42, 0.07, 0.05) : h2 < 0.38 ? vec3(0.5, 0.32, 0.06) : h2 < 0.55 ? vec3(0.07, 0.25, 0.27) : h2 < 0.75 ? vec3(0.42, 0.37, 0.29) : vec3(0.08, 0.1, 0.16); }
   kit = mix(kit, hs < 0.64 ? two : one, other);
   // the dark between the heads is the row behind, in the shade of this one: the club's own colour
   kit = mix(one, kit, max(other, smoothstep(0.12, 0.2, tc.g)));

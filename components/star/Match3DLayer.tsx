@@ -40,6 +40,7 @@
  */
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
+import type { MatchPlace } from "@/lib/star/style3d/real/bigMatch";
 import type { EngineView } from "@/lib/star/style3d/engineView";
 import { resolveStyle } from "@/lib/star/style3d/styles";
 import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
@@ -114,7 +115,7 @@ function useWideWindow(want: boolean): boolean {
 /** Rebuilds a match does by itself after the phone gives the 3D back. */
 const AUTO_RETRIES = 2;
 
-export default function Match3DLayer({ children, tod = "golden", hold = false, ground, wide = false }: { children: ReactNode; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
+export default function Match3DLayer({ children, tod = "golden", hold = false, ground, place, wide = false }: { children: ReactNode; /** How big the ground is, how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; tod?: TimeOfDay; /** Hold the match from outside (a pointer tour on it), as its Settings does. */ hold?: boolean; /** What is round the pitch, for the camera: nothing given is the stadium; a park is OPEN_GROUND, a fenced court its own box (style3d/gameCam.ts CamGround). Read when the 3D is built. */ ground?: CamGround; /** The match is the whole screen (a real match): the 3D picture fills a window wider than a phone. Not for a match that is one part of a page. */ wide?: boolean }) {
   const on = useMatchView3d() === "on";
   const wideWindow = useWideWindow(wide);
   const ev = useRef<EngineView | null>(null);
@@ -123,6 +124,8 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   todRef.current = tod;
   const groundRef = useRef(ground);
   groundRef.current = ground;
+  const placeRef = useRef(place);
+  placeRef.current = place;
   const box = useRef<{ wrap: HTMLDivElement; canvas: HTMLCanvasElement } | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "off" | "lost">("idle");
   const statusRef = useRef(status);
@@ -165,7 +168,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       rebuildRef.current?.();
     };
     void import("@/lib/star/style3d/engineView").then(({ createEngineView }) =>
-      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, onContextLost, onContextRestored }))
+      createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }
         ev.current = v;
