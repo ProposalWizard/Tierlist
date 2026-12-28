@@ -96,7 +96,7 @@ export const SPREAD = {
   /** He is drawn this far behind the ball that meets him (of his leg), so that it meets his front. */
   back: 0.36,
   /** Struck from no further than this (m). */
-  from: 6,
+  from: 0, // (off until it has been watched in the match: 6)
   /** The ball must pass within this of his middle (of his leg's length), and below this (of his leg). */
   wide: 0.98, high: 1.75,
   /** Out to it, held after the ball has met him, and up again (s). */

@@ -25,6 +25,6 @@ for (const b of [[0.7, 0.12], [-0.6, 0.12], [0.3, 0.15], [0, 0.12], [0.6, 0.9], 
   const d = Math.min(...["Left", "Right"].flatMap((s) => [seg(`${s}Leg`, `${s}Foot`), seg(`${s}Foot`, `${s}ToeBase`), seg(`${s}ForeArm`, `${s}Hand`)]));
   ok(d < 0.2, `ball ${b[0]} across, ${b[1]} up: ${(d * 100).toFixed(0)} cm from its middle to his boot, shin or arm`);
 }
-const him = { x: 34, y: 1 }, shot = (x: number, vx: number, y = 6) => ({ x, y, z: 0.1, vx, vy: -20, vz: 1 });
-ok(!!spreadAt(shot(34, 0), him, { x: 34, y: 6 }, leg) && !spreadAt(shot(34, 0, 9), him, { x: 34, y: 9 }, leg) && !spreadAt(shot(34, 12), him, { x: 34, y: 6 }, leg), "only for a ball struck close in that comes within his reach");
+const S6 = { ...SPREAD, from: 6 }, him = { x: 34, y: 1 }, shot = (x: number, vx: number, y = 6) => ({ x, y, z: 0.1, vx, vy: -20, vz: 1 });
+ok(!!spreadAt(shot(34, 0), him, { x: 34, y: 6 }, leg, S6) && !spreadAt(shot(34, 0, 9), him, { x: 34, y: 9 }, leg, S6) && !spreadAt(shot(34, 12), him, { x: 34, y: 6 }, leg, S6), "only for a ball struck close in that comes within his reach");
 if (bad) { console.error(`${bad} failed`); process.exit(1); }
