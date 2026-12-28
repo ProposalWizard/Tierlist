@@ -6,7 +6,7 @@ finished but not pushed was lost.
 1. Make every builder's folder with `node scripts/backup/save-work.mjs new <name>`.
    Never with a bare `git worktree add`: that leaves the saving switched off.
 2. While anyone works, a hook copies every builder's folder to `saved-work/` on
-   branch Harry, at most every 15 minutes. It only copies; it changes nothing in the folder.
+   branch Harry, at most every 15 minutes. It only copies; it changes nothing in the folder. Each copy holds all it needs, so a new computer does not need old history.
 3. A finished piece goes onto Harry the same hour, behind its test page or
    switch if it is not ready for players. A lead never keeps approved work local.
 4. Files over 4 MB are not copied. `save` names them: push those for real.
