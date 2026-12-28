@@ -3,7 +3,7 @@ import { readDrawing } from "../../shared/notes";
 import { clip } from "../../shared/time";
 import type * as T from "../../shared/types";
 import { action, newId, oops, query, z, zId, zText, type Ctx } from "./kit";
-import { findVideo, label } from "./videos";
+import { findVideo, label, pushStage, setStage } from "./videos";
 
 const note = (c: Ctx, id: string) => { const n = c.t.notes.get(id); if (!n) throw oops("gone", "That note is gone."); return n; };
 const at = z.number().min(0).max(1e6).nullable().optional(), place = z.number().min(0).max(1).nullable().optional(), page = z.number().int().min(0).max(34).nullable().optional();
@@ -14,6 +14,11 @@ function moment(r: T.Version, still: boolean, a: { atS?: number | null; toS?: nu
   if (a.toS != null && a.toS <= a.atS) throw oops("bad", "The end of a part comes after its start.");
   return { atS: a.atS, toS: a.toS == null ? null : r.seconds ? Math.min(a.toS, Math.max(r.seconds, a.atS)) : a.toS };
 }
+
+/** With a note on its newest cut a finished video isn't finished: it goes back to Edits. The last word counts, so a yes after the note makes it ready again. */
+const toFix = (c: Ctx, n: T.Note) => { const v = c.t.videos.get(n.videoId)!; if (v.stage === "ready" && n.versionId === v.latestVersionId && !n.parentId) setStage(c, v, "review", true); };
+/** With nothing left to fix, a cut that had its yes already is finished again. */
+const fixed = (c: Ctx, videoId: string) => { const v = c.t.videos.get(videoId)!; if (v.stage === "review" && v.latestVersionId && v.approvedVersionId === v.latestVersionId && !c.count("SELECT count(*) n FROM notes WHERE versionId=? AND parentId IS NULL AND doneAt IS NULL", v.latestVersionId)) pushStage(c, v, "ready", true); };
 
 export const noteRules = {
   /** `drawing` is { shapes: [{ k: "pen" | "box" | "arrow", c: "red" | "yellow" | "blue" | "white", p: [[x, y], …] }] }, with x and y from 0 to 1 across and down the picture. */
@@ -26,7 +31,7 @@ export const noteRules = {
     if (a.page != null && a.page >= r.files.length) throw oops("bad", `Version ${r.n} has only ${r.files.length} picture${r.files.length === 1 ? "" : "s"}.`);
     const when = parent ? { atS: null, toS: null } : moment(r, still, a);
     const n = c.t.notes.insert({ id: newId("n"), videoId: v.id, versionId: r.id, ...when, x: parent ? null : (a.x ?? null), y: parent ? null : (a.y ?? null), drawing: parent ? null : drawing, page: parent || !still || r.files.length < 2 ? null : (a.page ?? null), text: a.text, by: c.who.personId, via: c.who.via, label: c.who.label, at: c.now, doneBy: null, doneAt: null, parentId: parent ? (parent.parentId ?? parent.id) : null });
-    if (parent && c.who.via === "site") c.db.run("UPDATE notes SET doneAt=NULL, doneBy=NULL WHERE id=? AND doneAt IS NOT NULL", n.parentId);
+    if (parent && c.who.via === "site") c.db.run("UPDATE notes SET doneAt=NULL, doneBy=NULL WHERE id=? AND doneAt IS NOT NULL", n.parentId); toFix(c, n);
     c.event("note_added", { videoId: v.id, text: `${label(v)}, version ${r.n}${n.atS != null ? ` at ${clip(n.atS)}` : n.page != null ? `, picture ${n.page + 1}` : ""}: ${a.text.slice(0, 140)}`, data: { noteId: n.id, versionId: r.id } }); c.touch("notes", "videos"); return n;
   }),
   /** Your own words, and the moment they are about. */
@@ -39,11 +44,11 @@ export const noteRules = {
   /** Ticks notes off, or opens them again. When two people tick the same one, the first stays on it. */
   "note.done": action(z.object({ ids: z.array(zId).min(1).max(200), done: z.boolean().default(true) }).strict(), {}, (c, a) => {
     const seen = new Map<string, number>();
-    for (const id of new Set(a.ids)) { const n = note(c, id); if (!!n.doneAt === a.done) continue; c.db.run("UPDATE notes SET doneAt=?, doneBy=? WHERE id=?", a.done ? c.now : null, a.done ? c.who.personId : null, n.id); seen.set(n.videoId, (seen.get(n.videoId) ?? 0) + 1); }
-    if (a.done) for (const [vid, k] of seen) { const v = c.t.videos.get(vid)!; c.event("notes_done", { videoId: vid, text: `${label(v)}: ${k} note${k === 1 ? "" : "s"}` }); }
+    for (const id of new Set(a.ids)) { const n = note(c, id); if (!!n.doneAt === a.done) continue; c.db.run("UPDATE notes SET doneAt=?, doneBy=? WHERE id=?", a.done ? c.now : null, a.done ? c.who.personId : null, n.id); seen.set(n.videoId, (seen.get(n.videoId) ?? 0) + 1); if (!a.done) toFix(c, n); }
+    if (a.done) for (const [vid, k] of seen) { const v = c.t.videos.get(vid)!; c.event("notes_done", { videoId: vid, text: `${label(v)}: ${k} note${k === 1 ? "" : "s"}` }); fixed(c, vid); }
     c.touch("notes", "videos"); return { ok: true };
   }),
-  "note.remove": action(z.object({ id: zId }).strict(), { may: "note", site: true }, (c, a) => { const n = note(c, a.id); if (n.by !== c.who.personId && c.who.role !== "owner") throw oops("no", "Only the person who wrote a note can take it away."); c.db.run("DELETE FROM notes WHERE id=? OR parentId=?", n.id, n.id); c.touch("notes", "videos"); return { ok: true }; }),
+  "note.remove": action(z.object({ id: zId }).strict(), { may: "note", site: true }, (c, a) => { const n = note(c, a.id); if (n.by !== c.who.personId && c.who.role !== "owner") throw oops("no", "Only the person who wrote a note can take it away."); c.db.run("DELETE FROM notes WHERE id=? OR parentId=?", n.id, n.id); fixed(c, n.videoId); c.touch("notes", "videos"); return { ok: true }; }),
   "notes.list": query(["notes"], z.object({ videoId: zId, versionId: zId.optional(), open: z.boolean().optional() }).strict(), (c, a) => {
     const v = findVideo(c, a.videoId), all = c.t.notes.where("videoId=? ORDER BY at", v.id), ns = new Map(c.t.versions.where("videoId=?", v.id).map((r) => [r.id, r.n]));
     return all.filter((n) => !n.parentId && (!a.versionId || n.versionId === a.versionId) && (!a.open || !n.doneAt)).sort((x, y) => (ns.get(y.versionId) ?? 0) - (ns.get(x.versionId) ?? 0) || (x.atS ?? -1) - (y.atS ?? -1) || x.at - y.at).map((n) => ({ ...n, version: ns.get(n.versionId) ?? 0, answers: all.filter((r) => r.parentId === n.id) })) as (T.Note & { version: number; answers: T.Note[] })[];

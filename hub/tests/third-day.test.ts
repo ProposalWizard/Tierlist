@@ -183,7 +183,7 @@ describe("the days ahead", () => {
   it("every planned video says what it still misses, so nobody opens them one by one", async () => {
     f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: "He guarded an empty goal." }); f.r.as(H(), "words.save", { videoId: f.videos[7]!, accounts: [{ accountId: f.acc.tt.id, words: { caption: "Only on TikTok" } }] }); f.r.as(H(), "version.approve", { id: f.r.as(H(), "video.get", { id: f.videos[1]! }).versions[0]!.id }); await say(me, "prepare_post", { video: "short 3", time: "now", accounts: ["tiktok"] });
     const t = await say(grok, "calendar", { from: "next 7 days" }), of = (n: string) => new RegExp(`\\n- planned: [^\\n]* · ${n} "[^\\n]*" · \\w+ · \\w+ · ([^·\\n]+) · v\\w+(?:\\n|$)`).exec(t)?.[1];
-    expect([of("short 001"), of("short 002"), of("short 003"), of("short 007"), of("short 008"), of("long 001"), of("static 001")]).toEqual(["has v1 (needs a yes) and words, no post yet", "has v1 (approved) and words, no post yet", "has v1 (needs a yes) and words, its post has no time yet", "has a script, no video or words yet", "has words, no script or video yet", "no script, video or words yet", "no picture or words yet"]);
+    expect([of("short 001"), of("short 002"), of("short 003"), of("short 007"), of("short 008"), of("long 001"), of("static 001")]).toEqual(["has v1 (needs a yes) and words, no post yet", "has v1 (approved) and words, no post yet", "has v1 and words, its post has no time yet", "has a script, no video or words yet", "has words, no script or video yet", "no script, video or words yet", "no picture or words yet"]);
     expect(t).toContain("\nNothing on: Thu 31 Dec to Sun 3 Jan\n");
   });
 });
@@ -198,7 +198,7 @@ describe("how long a script takes to say", () => {
   });
   it("and an upload says how long the video is next to it", () => {
     const sent = (video: string, o: object = {}) => { const x = f.r.as(M(), "file.start", { name: "cut.mp4", type: "video/mp4", what: { to: "version", videoId: video } }); return f.r.hub("file.ready", { id: x.id, bytes: 1000, ...o } as never) as unknown as { says: string; long: string | null }; };
-    f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: words(80) }); expect(sent(f.videos[6]!, { seconds: 28 })).toMatchObject({ says: expect.stringMatching(/^Uploaded as version 1 of 007 .* It is waiting for review\.$/), long: "It is 0:28 long, and its script takes about 29 seconds to say." });
+    f.r.as(H(), "doc.save", { videoId: f.videos[6]!, kind: "script", body: words(80) }); expect(sent(f.videos[6]!, { seconds: 28 })).toMatchObject({ says: expect.stringMatching(/^Uploaded as version 1 of 007 .* It waits on Edits for somebody to look at it\.$/), long: "It is 0:28 long, and its script takes about 29 seconds to say." });
     expect(sent(f.videos[6]!).long).toBe("Its script takes about 29 seconds to say."); expect(sent(f.videos[7]!, { seconds: 61 }).long).toBe("It is 1:01 long."); expect(sent(f.videos[7]!).long).toBeNull();
   });
 });

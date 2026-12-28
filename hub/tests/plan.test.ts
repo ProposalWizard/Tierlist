@@ -148,7 +148,7 @@ describe("filters and signs", () => {
     expect([q("", { who: "u_harry" }), q("", { who: "none" }), q("", { from: "2026-12-30", to: "2026-12-30" }), q("", { from: "2026-12-31" }), q("", { kind: "long" })]).toEqual([true, false, true, false, false]); expect(fits(row(card("x")), { ...NONE, to: "2027-01-01" })).toBe(false); expect(fits(row(card("x")), { ...NONE, who: "none" })).toBe(true);
   });
   it("says the one thing worth knowing", () => {
-    const v3 = { id: "r3", n: 3, at: 1, by: "u_harry", approved: false, seconds: 30 };
+    const v3 = { id: "r3", n: 3, at: 1, by: "u_harry", approved: false, seconds: 30, notes: 0 };
     expect(signOf(card("a"))).toBeNull(); expect(signOf(card("a", { latest: v3 }))).toEqual({ text: "v3 to review", tone: "warn" }); expect(signOf(card("a", { latest: { ...v3, approved: true }, approved: { id: "r3", n: 3 } }))).toEqual({ text: "v3 approved", tone: "good" });
     expect(signOf(card("a", { postState: "failed", latest: v3 }))!.tone).toBe("bad"); expect(signOf(card("a", { postState: "draft", latest: v3 }))!.text).toBe("Needs a yes"); expect(signOf(card("a", { stage: "posted", views: 12400, latest: v3 }))).toEqual({ text: "12K views" });
   });

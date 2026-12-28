@@ -15,3 +15,21 @@ Learned from, not copied: no picture, model or line of theirs is in our game.
 | Goal | about 1.5 s from boot to net, result strip within 0.3 s, cut to a low celebration 2 s later, white flash | result pop-up and celebration | check our times against these |
 | Miss | "Rewind" offered at once | not in the game | an idea, not asked for |
 | Grass | nearly flat, calm, big soft squares | busy close up | calmer close up |
+
+## Standing chances and balls that come to you (Harry, 28 Dec 2026)
+"most of the time it will be a standing highlight - dribbles will be more rare". "if your talking about hitting it this is already in
+the game - different scenarios and we can really iterate on that - headers, volleys, different camera angles can start where the ball
+is coming in from and you have to time it - it should always be pov though".
+
+- A ball at your feet lies still on the kick screen. No sliding ball there.
+- Headers, volleys and first-time shots: the picture starts looking at where the ball comes from, the ball comes to you, you time it.
+- Always seen from your player: never a side-on or outside camera for the strike.
+
+## Kick screens that change with the ball, and looking around (Harry, 28 Dec 2026)
+"different kick screens - usually as you go higher up the divisions but anytime as well - bouncing ball, high, low, if it's a cross
+tracking the ball until you have to hit it". "it might be a bit too zoomed, slightly higher fov and the ability to turn your head a
+certain amount each way (improved by vision stat)".
+
+- One kick screen, many balls: still, rolling, bouncing, dropping, low cross, high cross you track, cut-back, corner.
+- Any of them in any division; more of the harder ones higher up.
+- The kick screen is a little wider. You can turn your head each way; a better Vision turns it further.

@@ -145,7 +145,7 @@ describe("scripts, notes, swipes, boards", () => {
 describe("today and results", () => {
   it("knows what needs a person and whether anything went out", () => {
     const { w, v, fb } = ready(); expect(w.as(claude, "today", {}).nothingToday).toBe(true); w.upload(claude, v.id); const p = w.as(claude, "post.prepare", { videoId: v.id, day: "2026-12-28", time: "18:00", accounts: [{ accountId: fb.id }] });
-    const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); expect(t.toReview.length).toBe(1); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
+    const t = w.as(harry, "today", {}); expect(t.needYes.map((x) => x.id)).toEqual([p.id]); /* The yes to the post covers looking at it, so it isn't asked for twice. */ expect(t.toReview.length).toBe(0); w.as(harry, "post.approve", { id: p.id }); expect(w.as(harry, "today", {})).toMatchObject({ needYes: [], nothingToday: false });
     w.as(harry, "post.log", { accountId: fb.id, title: "Something else", link: "https://www.facebook.com/reel/77" }); expect(w.as(harry, "today", {}).outToday).toBe(1);
   });
   it("names what was meant for today as long as nothing is booked", () => {
