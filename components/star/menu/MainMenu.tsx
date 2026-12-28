@@ -30,6 +30,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
 import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import FitName from "./FitName";
 import { Confetti, GOLD, IconPicture, Plate } from "./IconBackdrop";
 import MusicButton from "./MusicButton";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
@@ -38,6 +39,10 @@ import "./mainMenu.css";
 
 /** The saves list (online slots, Backups) downloads only when Load is opened, and quietly once the menu is up. */
 const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
+
+const HowToPlay = lazyScreen(() => import("./HowToPlay"));
+const MenuCredits = lazyScreen(() => import("./MenuCredits"));
+const ReplaceSaves = lazyScreen(() => import("./ReplaceSaves"));
 
 export interface MainMenuProps {
   /** The save that is open now (the last one played), or null. */
@@ -48,6 +53,8 @@ export interface MainMenuProps {
   onNewGameInSlot: (slot: number) => void;
   onLoadSlot: (slot: number) => void;
   onDeleteSlot: (slot: number) => void;
+  /** New career with every save in use: keep a copy, clear this slot, open the new career. False: nothing changed. */
+  onReplaceSlot: (slot: number) => Promise<boolean>;
   /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
   onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
   /** A slot changed on this device: read the saves again (SaveSlotsPanel). */
@@ -57,7 +64,6 @@ export interface MainMenuProps {
   onSettings?: () => void;
   /** Story mode ("Half Each", its own mode): a line of its own under Continue. */
   onStory?: () => void;
-  onTutorial?: () => void;
   onHallOfFame?: () => void;
   hallCount?: number;
   showPlayArea?: boolean;
@@ -81,12 +87,12 @@ export default function MainMenu(p: MainMenuProps) {
   const items = menuItems(!!career);
   // the open save is there but will not open: said here, never passed off as no save (card D7)
   const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
-  const [sheet, setSheet] = useState<null | "load" | "credits" | "full">(null);
+  const [sheet, setSheet] = useState<null | "load" | "credits" | "full" | "how">(null);
 
   // the saves list: fetched in the background once the menu is up, so Load opens at once
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); void HowToPlay.preload().catch(() => {}); void MenuCredits.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
@@ -168,7 +174,7 @@ export default function MainMenu(p: MainMenuProps) {
                 {scene.club ? <ClubBadge club={scene.club} kit={theme ? { shirt: theme.shirt, trim: theme.trim } : undefined} size={40} /> : <BallMark />}
               </span>
               <span className="mm-who">
-                <span className="mm-name">{career.player.firstName} {career.player.lastName}</span>
+                <FitName first={career.player.firstName} last={career.player.lastName} />
                 <span className="mm-sub">{scene.club ? menuClubName(scene.club) : "On trial"} · {career.retired ? "Retired" : `Season ${career.season}`} · Age {career.player.age}</span>
               </span>
               <span className="mm-stars" aria-label={`${stars} stars`}>★{stars}</span>
@@ -195,15 +201,15 @@ export default function MainMenu(p: MainMenuProps) {
         </div>
         <nav className="mm-links mm-rise" style={{ "--i": rest.length + 2 } as CSSProperties}>
           {p.onHallOfFame && <button type="button" onClick={p.onHallOfFame}>Hall of Fame{p.hallCount ? ` · ${p.hallCount}` : ""}</button>}
-          {p.onTutorial && <button type="button" onClick={p.onTutorial}>Tutorial</button>}
+          <button type="button" onClick={() => setSheet("how")}>How to play</button>
           <button type="button" onClick={() => setSheet("credits")}>Credits</button>
           {p.showPlayArea && <a href="/star-play-dev">Play Area</a>}
         </nav>
       </div>
 
-      {(sheet === "load" || sheet === "full") && (
-        <Sheet title={sheet === "full" ? "All saves in use" : "Load"} onClose={() => setSheet(null)}>
-          {sheet === "full" && <div className="mm-note">Every save is in use. Delete one to start a new career.</div>}
+      {sheet === "full" && <Sheet title="Choose a save to replace" onClose={() => setSheet(null)}><ReplaceSaves saves={saves} activeSlot={activeSlot} onReplace={p.onReplaceSlot} /></Sheet>}
+      {sheet === "load" && (
+        <Sheet title="Load" onClose={() => setSheet(null)}>
           <div className="mm-saves">
             <SaveSlotsPanel
               saves={saves}
@@ -221,16 +227,8 @@ export default function MainMenu(p: MainMenuProps) {
           </div>
         </Sheet>
       )}
-      {sheet === "credits" && (
-        <Sheet title="Credits" onClose={() => setSheet(null)}>
-          <div className="mm-credits">
-            <div className="mm-caps">Knowitball</div>
-            <div className="mm-display mm-credits-title">Road to the <span>Golden Ball</span></div>
-            <p>Made by Harry, Mikey and Leo</p>
-            <p className="mm-dim">knowitball.co.uk</p>
-          </div>
-        </Sheet>
-      )}
+      {sheet === "how" && <HowToPlay onClose={() => setSheet(null)} />}
+      {sheet === "credits" && <Sheet title="Credits" onClose={() => setSheet(null)}><MenuCredits /></Sheet>}
     </div>
   );
 }

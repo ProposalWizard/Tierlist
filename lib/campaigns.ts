@@ -68,7 +68,7 @@ export const NAME_MAX = 20;
 /**
  * The name typed on a landing page, tidied: extra spaces gone, cut to
  * NAME_MAX. Null when either half is blank (the button then asks for a name).
- * There is no rude-word list in the repo, so this checks only blank and length.
+ * Slurs and hate are turned away by lib/star/nameRules.ts; this checks only blank and length.
  */
 export function cleanPlayerName(first: string, last: string): { firstName: string; lastName: string } | null {
   const tidy = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();

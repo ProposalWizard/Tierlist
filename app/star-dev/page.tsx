@@ -193,6 +193,7 @@ import { type DrawRound } from "@/components/star/CupDrawReveal";
 import { shortClub } from "@/lib/star/media/grammar";
 import { useMatchMark } from "@/lib/star/useMatchMark";
 import { keepCopyThen } from "@/lib/star/keepCopyThen";
+import { copyBeforeReplace, copyWays } from "@/lib/star/menu/replaceSave";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
@@ -3177,6 +3178,26 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (slot === activeSlotRef.current && !career) { setPhase("profile-setup"); return; }
     handleStartNewInSlot(slot);
   }, [career, handleStartNewInSlot]);
+  /** Main menu → New career with every save in use (card E3): a copy is kept first; no copy = false, nothing touched. */
+  const handleReplaceSave = useCallback(async (slot: number): Promise<boolean> => {
+    const scope = scopeRef.current;
+    const old = slot === activeSlotRef.current && career ? career : peekSlotCareer(scope, slot);
+    if (!(await copyBeforeReplace(old, copyWays(scope, slot)))) return false;
+    if (old?.retired && addToHall(scope, old).ok) void syncHall(scope);
+    clearCareer(slotScope(scope, slot));
+    if (!listSaveSlots(scope).find((s) => s.slot === slot)?.empty) return false; // it would not open, and could not be moved to Backups
+    clearCareerFromCloud(slot);
+    if (slot !== activeSlotRef.current) { setTitleOpen(false); handleStartNewInSlot(slot); return true; }
+    // the career on screen: its waiting upload is dropped, never sent after its slot was cleared
+    pendingCloudSave.current = null;
+    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
+    latestCareerRef.current = null;
+    resetTransientState();
+    setCareer(null);
+    setPhase("profile-setup");
+    setTitleOpen(false);
+    return true;
+  }, [career, handleStartNewInSlot, resetTransientState]);
   /** A save picked on the main menu is loading: the menu stays up under the wait (card B5). */
   const loadFromMenu = useRef(false);
   const handleTitleLoad = useCallback((slot: number) => {
@@ -3187,8 +3208,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (PACKED_APP) return;
     void cloudIsAheadOfDevice(scopeRef.current, slot).then((ahead) => { if (ahead) void loadCareerIntoState(slot); });
   }, [handleSwitchSave, loadCareerIntoState]);
-  // The title's Tutorial button (P64): a save on Home replays the pointer tour
-  // there; no save starts a new career, whose first Home runs the tutorial.
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
   // stuff"): while Home is open, fetch the garden and shop files when the
   // page is idle, so their loading cover is short. Skipped on Save-Data / 2G.
@@ -3200,11 +3219,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (phase !== "dashboard") return;
     for (const p of preloadKey.split(",")) if (p) preloadScene(p as PreloadPlace);
   }, [phase, preloadKey]);
-  const handleTitleTutorial = useCallback(() => {
-    if (!career) { handleTitleNewGame(activeSlotRef.current); return; }
-    setTitleOpen(false);
-    if (phase === "dashboard" && career.unlocks) { setHomePage(1); setHelpTour(HELP_TOURS.home); }
-  }, [career, phase, handleTitleNewGame]);
   const handleExitToTitle = useCallback(() => {
     if (settingsFromTitle) {
       setPhase(settingsFromTitle);
@@ -4004,12 +4018,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onNewGameInSlot={cloudLoading ? () => {} : handleTitleNewGame}
         onLoadSlot={cloudLoading ? () => {} : handleTitleLoad}
         onDeleteSlot={cloudLoading ? () => {} : handleDeleteSave}
+        onReplaceSlot={cloudLoading ? async () => false : handleReplaceSave}
         onRestored={handleRestoredSave}
         onSavesChanged={() => bumpSaves(v => v + 1)}
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
-        onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
         showPlayArea={offlineDevPlayEnabled()}
@@ -4112,7 +4126,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       division: talking.division,
       clubStrength: talking.strength,
       playerFirstName: career.player.firstName,
-      scoutNouns: leoUpdateOn("bugFixes"),
       // Seeded off the trial, so re-opening this screen cannot re-roll a
       // better opening offer — the same anti-farming rule the offers
       // themselves are under.
@@ -4166,7 +4179,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       division: talking.division,
       clubStrength: talking.strength,
       playerFirstName: career.player.firstName,
-      scoutNouns: leoUpdateOn("bugFixes"),
       rng: mulberry32(career.trial.seed ^ 0x1a9b3),
     });
     return (

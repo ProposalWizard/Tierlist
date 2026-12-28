@@ -74,7 +74,7 @@ export function finish(src, out, segs, { crf = 28, jpgAt = null } = {}) {
 // Fast new career to Home: setup, dev sim trial, scout, signing. Not filmed.
 export async function newCareerToHome(page, say = () => {}) {
   await page.locator("input:visible").nth(0).fill("Sam"); await page.locator("input:visible").nth(1).fill("Saver");
-  await click(page, "^Continue"); await click(page, "^Continue"); await click(page, "Start Career"); await sleep(2500);
+  await click(page, "^Continue"); await click(page, "Start Career|Start your trial"); await sleep(2500);
   await page.locator("button:visible", { hasText: /DEV: SKIP/i }).first().evaluate((e) => e.click()); await sleep(800);
   await page.locator("button, div, a").filter({ hasText: /^\s*Sim whole trial\s*$/i }).last().evaluate((e) => e.click()); await sleep(3000);
   for (let i = 0; i < 40; i++) {
