@@ -3188,7 +3188,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // scoreboard counts goal lines in the log (displayScore), so a goal
         // trimmed off here vanished from it — a sub came on at 1-1 on the
         // board in a match the stats screen then called 2-1.
-        const early = named.slice(0, Math.max(0, named.length - 14)).filter(e => e.isGoal || (e.card && e.card.kind !== "yellow"));
+        // Every red card too, and the first yellow of a man who then got his second.
+        const gone = (st.bookings ?? []).filter(b => b.kind !== "yellow");
+        const early = named.slice(0, Math.max(0, named.length - 14)).filter(e => e.isGoal || (e.card && gone.some(b => b.side === e.card!.side && b.slot === e.card!.slot)));
         setLog([
           logLine("Kick Off", "period", 0),
           ...linesFrom([...early, ...named.slice(-14)]),
