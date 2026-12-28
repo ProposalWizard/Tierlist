@@ -66,9 +66,11 @@
 "fixPic": "fix/A1.jpg",
 "fixNote": "The new page, with the button margin tidied",
 "plan": [
-"Tidy the button width on phones",
-"Put the new page live with the next push",
-"Open it once as an admin, an invited and an uninvited player"
+"Your launch order (28 Dec): the social push starts, with the Golden Ball game closed",
+"Maybe: an older, basic version stays public for a while, then comes down (you had not settled this)",
+"The page goes back up as Closed beta, coming soon",
+"Closed beta",
+"Open beta"
 ],
 "size": "small",
 "question": "Shall the new lock page go live with the next push?",
@@ -82,15 +84,16 @@
 "links": [
 "A2"
 ],
-"realPic": null,
+"realPic": "real/A1.jpg",
 "built": {
 "status": "built",
 "what": "On a phone the lock page's join button now stays inside its margins; its words shrink slightly on narrow phones. The launch switch was not touched.",
 "differs": "Nothing put live: that and the launch switch are Harry's.",
 "check": "The lock page on a phone: the green join button lines up with the box above it.",
-"numbers": "Before: 11 px past the margin. After: 0 (button and column both 16 to 374 px on a 390 px phone).",
+"numbers": "Before: 11 px past the margin. After: 0 (button and box both 16 to 374 px on a 390 px phone, measured again on the finished game).",
 "seen": true
 },
+"clip": null,
 "pack": "p01"
 },
 {
@@ -119,6 +122,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p01"
 },
 {
@@ -150,6 +154,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p01"
 },
 {
@@ -181,6 +186,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": "clips/B1.mp4",
 "pack": "p01"
 },
 {
@@ -219,10 +225,11 @@
 "status": "built",
 "what": "Everyone starts with Icon. Your first trophy unlocks Trophy lift, the Golden Ball unlocks Trophy roar. Home tells you once, and Settings has an Opening picker. On a computer the player's head and cup now show.",
 "differs": "He is still a set player in red, not your own. Unlocks belong to the device, not the save.",
-"check": "Settings, More, Opening. Old saves with trophies unlock at once",
+"check": "Settings, Opening. Or the Loading screens test page, Openings to unlock",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p01"
 },
 {
@@ -264,6 +271,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": "clips/B3.mp4",
 "pack": "p01"
 },
 {
@@ -300,8 +308,9 @@
 "differs": null,
 "check": "Open the game on a computer, wait for the last frame",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": "clips/B4.mp4",
 "pack": "p01"
 },
 {
@@ -337,10 +346,11 @@
 "status": "built",
 "what": "Picking another save on the main menu keeps the menu up while it loads. If it takes longer than 0.8 seconds, the golden ball comes up saying Loading your career. The dark screen is gone.",
 "differs": "Switching saves from inside a career has no menu to keep, so the golden ball shows at once, for at least 1.2 seconds.",
-"check": "Main menu, Load, pick another save",
-"numbers": null,
-"seen": false
+"check": "Main menu, Load, pick another save. Or the Loading screens test page, Switching saves",
+"numbers": "Test page, 3 second load: menu stays 0.86 s, golden ball 2.2 s, 0.3 s fade",
+"seen": true
 },
+"clip": null,
 "pack": "p01"
 },
 {
@@ -378,8 +388,9 @@
 "differs": "Volume not checked on a real phone.",
 "check": "Main menu, top right corner",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -417,8 +428,9 @@
 "differs": "A small Sign in with email link stays under it, or players with email accounts could not get in.",
 "check": "Open the game signed out, tap to start",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -455,11 +467,12 @@
 "built": {
 "status": "built",
 "what": "Guest play is ready and off. Once on: a gold Play now button, Google under it, Save with Google always in Settings, and a switch-on list on the test page saying what is done and what is left.",
-"differs": "Also fixed: guests were bounced off the sign-in page, and the ad pages opened while the game is Coming soon.",
+"differs": "Also fixed: guests were bounced off the sign-in page; ad pages opened during Coming soon. Seen on the test page, not inside the game.",
 "check": "Open /star-guest-dev as admin and read the switch-on list. Needs one real-phone test before switching on.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -492,6 +505,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p02"
 },
 {
@@ -529,11 +543,12 @@
 "built": {
 "status": "built",
 "what": "The phone app can offer Back up your careers with Google in Settings. It still starts and plays with no signal and no account. Signed in, the same careers show on the website. Off.",
-"differs": "NOT TESTED ON A REAL PHONE. Off until Mikey agrees to change the no sign-in rule. Signing out keeps careers on the phone.",
+"differs": "NOT TESTED ON A REAL PHONE. Off until Mikey agrees to change the no sign-in rule. Only the card itself was looked at.",
 "check": "Open /star-saves-dev, scroll to the last panel to see the card. Mikey: yes or no?",
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -574,6 +589,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -615,6 +631,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -655,6 +672,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p02"
 },
 {
@@ -695,6 +713,7 @@
 "numbers": "0 account copies today; up to 5 per save for 30 days once on",
 "seen": false
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -735,6 +754,7 @@
 "numbers": "3 looks before, 1 now",
 "seen": true
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -775,6 +795,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -816,6 +837,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -856,6 +878,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -896,6 +919,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -936,6 +960,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -973,6 +998,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p03"
 },
 {
@@ -1007,11 +1033,12 @@
 "built": {
 "status": "built",
 "what": "Four test pages anyone could open now have the team's lock, and a check fails if a new test page is added without it.",
-"differs": "One page on the card was already deleted; a newer unlocked one was found. The lock itself cannot be tried here: local copies let everyone in.",
-"check": "Open the save messages page on the live site as a normal account, after a deploy.",
+"differs": "One page was already deleted; a newer unlocked one was found. Run here, it sent strangers to sign in; not seen on the live site.",
+"check": "After a deploy, open the save messages page on the live site with a normal account.",
 "numbers": "4 open test pages before, 0 after",
 "seen": false
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1043,15 +1070,16 @@
 "links": [
 "E8"
 ],
-"realPic": null,
+"realPic": "real/E1.jpg",
 "built": {
 "status": "built",
-"what": "Phones on Low 3D quality now show your real 3D player on the main menu, made once and kept. While a slow phone makes it, or with no 3D, the flat man wears your skin, hair and drawn face.",
-"differs": "Not timed on a real old phone. If the page dies twice while making it, that look keeps the flat man.",
+"what": "Phones on Low 3D quality show your real 3D player on the main menu, made once and kept. While a slow phone makes it, or with no 3D, the flat man wears your skin, hair and drawn face.",
+"differs": "Not timed on a real old phone. A computer drawing 3D without its graphics chip keeps the flat man, because making the picture froze its menu.",
 "check": "Settings, 3D quality Low, then the main menu: first the flat man, then your real player.",
-"numbers": "Made in 6 to 10 seconds here with no graphics chip.",
+"numbers": "No graphics chip, busy test machine: made in 17 to 41 seconds with two freezes of about 15 seconds. After a refresh the kept picture shows at once.",
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1080,15 +1108,16 @@
 "sure": "measured",
 "proof": "Loaded a career with two 20-letter names at phone size and measured the space.",
 "links": [],
-"realPic": null,
+"realPic": "real/E2.jpg",
 "built": {
 "status": "built",
 "what": "A name too long for the Continue card goes on two lines in slightly smaller letters, so the surname always shows. Normal names look as before.",
 "differs": "An extreme name (20 letter Ws) still ends in dots on a 320 px phone. New career also fits its button there now.",
 "check": "Main menu with two 20-letter names.",
-"numbers": "Checked at 390, 375 and 320 px wide.",
+"numbers": "Two 20 letter names fit in full at 390 px (letters 18 px instead of 21).",
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1121,15 +1150,16 @@
 "D6",
 "D8"
 ],
-"realPic": null,
+"realPic": "real/E3.jpg",
 "built": {
 "status": "built",
-"what": "With three saves full, New career shows Choose a save to replace: one Replace button each, it asks Sure?, keeps a copy in Backups, then starts the new career. No copy possible: nothing is deleted. Load's buttons are normal size again.",
-"differs": "Screen seen on a test page; the replacing itself is tested on real save storage, not tapped in the full game.",
+"what": "With three saves full, New career shows Choose a save to replace: one Replace button each, it asks Sure?, keeps a copy in Backups, then starts the new career. No copy possible: nothing is deleted.",
+"differs": "Seen in the full game, signed out: replaced the save being played and another one, then refreshed. Signed in was tested only with pretend online answers.",
 "check": "Fill three saves, main menu, New career.",
-"numbers": null,
+"numbers": "After replacing: one backup, the other two careers untouched, also after a refresh.",
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1161,15 +1191,16 @@
 "M66",
 "M67"
 ],
-"realPic": null,
+"realPic": "real/E4.jpg",
 "built": {
 "status": "built",
-"what": "Five test switches in Settings now show only to admins. A player who had changed one goes back to normal, once per phone. After you pass moved to Match, for everyone.",
-"differs": "Testers count as players here. The switches reset only when signed in.",
-"check": "Settings signed in as an admin, then as a normal player.",
-"numbers": "5 test switches shown to players before, 0 after",
+"what": "Players no longer see test switches. Two are for admins only: Transition clips and 3D camera height. The other three are gone for everyone. After you pass is in Match, for everyone.",
+"differs": "Card M67 later removed three of the five switches. Testers count as players. Changed switches reset only when signed in.",
+"check": "Settings as a normal player, then Match.",
+"numbers": "5 test switches shown to players before, 0 now",
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1200,7 +1231,7 @@
 "links": [
 "K4"
 ],
-"realPic": null,
+"realPic": "real/E5.jpg",
 "built": {
 "status": "built",
 "what": "An empty Hall of Fame shows one golden ball display saying Your first legend goes here and why. One season reads 1 season, also on the share card and in transfer talks.",
@@ -1209,6 +1240,7 @@
 "numbers": "30 careers scroll to the end.",
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1238,15 +1270,16 @@
 "sure": "reasoned",
 "proof": "Both routes read from the code, not tapped. You said on 1 Oct the tutorial must not drag on.",
 "links": [],
-"realPic": null,
+"realPic": "real/E6.jpg",
 "built": {
 "status": "built",
 "what": "The menu's Tutorial link is now How to play: one page, four short cards (aim, strike, your week, the goal), a small drawing on each, one Got it button.",
-"differs": "The words are a first version for Harry to agree. Replaying the Home pointer tour from the menu is gone; ? on Home still does it.",
+"differs": "The words are a first version for Harry to agree. The menu no longer replays the Home pointer tour; the ? on Home does (checked).",
 "check": "Main menu, How to play.",
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1275,7 +1308,7 @@
 "sure": "seen",
 "proof": "Opened Credits. Compared the full list with the licence notes stored beside the music and voice files.",
 "links": [],
-"realPic": null,
+"realPic": "real/E7.jpg",
 "built": {
 "status": "built",
 "what": "The menu's Credits show your three names, then a line each for music, voices, 3D models, movement, streets and football data, and a button to every credit.",
@@ -1284,6 +1317,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p04"
 },
 {
@@ -1314,15 +1348,16 @@
 "links": [
 "E1"
 ],
-"realPic": null,
+"realPic": "real/E8.jpg",
 "built": {
 "status": "built",
 "what": "The 3D warning is one small line under the title with How to fix and a cross. Steps open on tap, worded for iPhone, Android or computer. No menu button is covered.",
-"differs": "If 3D stops mid-game the line waits for Home or the menu; that Home spot was not seen running. No real phone tried.",
+"differs": "No real phone tried. On Home the line nearly always waits for the main menu, because the small cards beside your player fill the only gap.",
 "check": "Main menu in a browser with graphics acceleration off.",
-"numbers": null,
+"numbers": "With the steps open it still ends over 200 px above Continue on a 390 px phone.",
 "seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1352,15 +1387,16 @@
 "sure": "seen",
 "proof": "Typed the name on the real screen. Counted flag addresses for all 211 nations; the flag pictures could not load here.",
 "links": [],
-"realPic": null,
+"realPic": "real/F1.jpg",
 "built": {
 "status": "built",
-"what": "Slurs and hate names are refused when you type your name, with a red line saying so, and checked again when a career is shared. All flags are now kept in the game, so they always load.",
-"differs": "The flags in the Draft game come from the same place now too.",
+"what": "Slurs and hate names are refused when you type your name, with a red line saying so, and checked again when a career is shared. Cheeky names stay allowed. All 211 flags are kept in the game.",
+"differs": "A few real names are refused because they are also slurs, such as the Spanish nickname Kike.",
 "check": "New career, first set-up screen: type a hateful name, then pick any nation.",
-"numbers": "211 nations, all with a flag",
+"numbers": "211 of 211 flags load from the game",
 "seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1393,12 +1429,13 @@
 "realPic": null,
 "built": {
 "status": "built",
-"what": "You pick your real 3D head from six pictures when you make your player, the same six as in Settings. The head you tap is the head you get. The whole screen fits one phone screen, button included.",
+"what": "You pick your real 3D head from six pictures when you make your player, the same six as in Settings. The head you tap is saved and is the head you get.",
 "differs": null,
 "check": "New career, second set-up screen.",
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1432,13 +1469,14 @@
 ],
 "realPic": null,
 "built": {
-"status": "already",
-"what": "The step counter only counts screens you will see: Step 1 of 2, then 2 of 2. The photo step stays hidden until photo faces come back.",
-"differs": "The counter was already fixed on Harry; this build tidied the photo step behind one switch.",
-"check": "New career: the counter says Step 1 of 2, then 2 of 2.",
+"status": "built",
+"what": "The photo step is hidden, so set-up is two screens. The small picture of you on the Star Pass is now your real head, with your skin and haircut.",
+"differs": "The Star Pass had a stranger's drawn head. It now uses your 3D picture instead of a drawn one.",
+"check": "New career: two screens. Star Pass: the small square on the yellow rail.",
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1471,12 +1509,13 @@
 "realPic": null,
 "built": {
 "status": "already",
-"what": "The Star Pass and breaking news already draw your head without a photo. This build only keeps the photo step switched off in one place.",
-"differs": "Another chat had already done the main part.",
-"check": "Star Pass and the breaking news card in a career with no photo.",
+"what": "The step counter is right: Step 1 of 2, then Step 2 of 2. Everyone gets it, with no switch.",
+"differs": "It was already right before this work; the photo step now sits behind one switch.",
+"check": "New career: read the counter on both screens.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1507,15 +1546,16 @@
 "links": [
 "F4"
 ],
-"realPic": null,
+"realPic": "real/F5.jpg",
 "built": {
 "status": "built",
 "what": "Saved as a team rule: everyone starts at 16 as a striker, no difficulty choice at launch, looked at again after feedback. The line-up's Settings button no longer covers Play as.",
-"differs": "The button move was already on for everyone. Play as itself was not on the line-up looked at.",
-"check": "Line-up before a match: top corners.",
+"differs": "The button had already been moved for everyone by another chat.",
+"check": "Line-up before a match: Play as and the Settings button, top right.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1548,12 +1588,13 @@
 "realPic": null,
 "built": {
 "status": "built",
-"what": "The last set-up screen says what comes next: your trial, five tests, a scout watching. The button says Start your trial. The screen opens at its top.",
+"what": "The last set-up screen says what comes next: your trial, five tests, a scout watching. The button says Start your trial. It all fits one phone screen, whichever head you pick.",
 "differs": null,
 "check": "New career, second set-up screen, at the bottom.",
-"numbers": "Style screen height on a phone: 935 before trimming, 832 now (phone 844)",
+"numbers": "Screen height on an 844 px phone: 935 at first, 856 after the first build (about 876 with a beard), 839 now",
 "seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1588,12 +1629,13 @@
 "realPic": null,
 "built": {
 "status": "built",
-"what": "Your look starts with a picture of you today, with your barber's cut, a line describing you, and a button straight to the barber. Your pictures on award cards wear the cut too.",
-"differs": "First season: a line replaces the button, as the barber opens later. The walk to the barber and back was not looked at running.",
-"check": "Settings, Your look, in a career past season 1.",
+"what": "Your look starts with a picture of you today, with your barber's cut, a line describing you, and a button that puts you straight in the barber's chair. Back returns to Your look, with the new cut.",
+"differs": "In the first season a line replaces the button, because the barber opens after it.",
+"check": "Settings, Career and saves, Your look, in a career past season 1.",
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p05"
 },
 {
@@ -1634,6 +1676,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1674,6 +1717,7 @@
 "numbers": "Now always 17 m out with 2 in the wall",
 "seen": true
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1704,6 +1748,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1745,6 +1790,7 @@
 "numbers": "In the trial I looked at: 13 m out, 4.9 m gap",
 "seen": true
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1786,6 +1832,7 @@
 "numbers": "Test player gets past all three: 85 to 100 in 100 knocking it past them, 13 in 100 running straight",
 "seen": true
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1826,6 +1873,7 @@
 "numbers": "10,000 pictures checked, 2 or 3 men each; the man on the left is right in 36 of 100",
 "seen": true
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1864,6 +1912,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1902,6 +1951,7 @@
 "numbers": "Penalty card: 41 words before, 21 now",
 "seen": true
 },
+"clip": null,
 "pack": "p06"
 },
 {
@@ -1942,6 +1992,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -1983,6 +2034,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2022,6 +2074,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2067,6 +2120,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2095,6 +2149,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2135,6 +2190,7 @@
 "numbers": null,
 "seen": true
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2165,7 +2221,7 @@
 "links": [
 "H2"
 ],
-"realPic": null,
+"realPic": "real/H1.jpg",
 "built": {
 "status": "built",
 "what": "The scout speaks proper English (\"Your first touch needs work\"), with no long dashes. Under £35 it now says \"Everyone starts on this. Play well and earn more.\"",
@@ -2174,6 +2230,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2214,6 +2271,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p07"
 },
 {
@@ -2243,6 +2301,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2280,6 +2339,7 @@
 "numbers": "Clubs with a team at signing, no signal: 0 before, all of them after",
 "seen": false
 },
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2319,6 +2379,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2358,6 +2419,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2399,6 +2461,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2431,6 +2494,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2465,6 +2529,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2503,6 +2568,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p08"
 },
 {
@@ -2543,6 +2609,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2582,6 +2649,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2620,6 +2688,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2659,6 +2728,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2698,6 +2768,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2740,6 +2811,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2772,6 +2844,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2800,15 +2873,16 @@
 "sure": "seen",
 "proof": "Watched it after an FA Cup win. Also counted 310 simulated matches: 259 had one stop, 7 had three, none more.",
 "links": [],
-"realPic": null,
+"realPic": "real/K2.jpg",
 "built": {
 "status": "already",
 "what": "Built earlier in this batch of work: the cup results only say the next draw is coming, and the opponent is revealed in the draw itself, in all three cups.",
-"differs": null,
-"check": "Win a cup tie with a draw next; read the last line of the results.",
-"numbers": null,
-"seen": false
+"differs": "Landed under card N2 by the home builder.",
+"check": "Win an early cup round, then read the line above Continue.",
+"numbers": "11 of 11 draws kept secret in the test; 12 bracket rounds still name the opponent, as the card asked.",
+"seen": true
 },
+"clip": null,
 "pack": "p09"
 },
 {
@@ -2840,15 +2914,16 @@
 "links": [
 "K4"
 ],
-"realPic": null,
+"realPic": "real/K3.jpg",
 "built": {
 "status": "built",
-"what": "Pressing End of Season opens Season Awards first, then your season's goals, the Golden Ball, then the transfer window. The button after the Golden Ball says what really comes next: Transfer window, Find a new club, or Continue.",
+"what": "Pressing End of Season opens Season Awards first, then your season's goals if you scored any, the Golden Ball, then the transfer window. The Golden Ball's button says what really comes next: Transfer window, Find a new club, or Continue.",
 "differs": null,
 "check": "Finish a season and press End of Season.",
-"numbers": "Before: awards were the last of the season-end screens. After: first. Winners shown first match those saved later, staying or moving, in 3 divisions and 4 test careers.",
-"seen": false
+"numbers": "Before: awards came last. After: first. Seen running: staying, relegated and forced to move, and retiring, plus a refresh on the awards. Choosing to move was tested in numbers only.",
+"seen": true
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -2889,6 +2964,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -2920,6 +2996,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p10"
 },
 {
@@ -2951,15 +3028,16 @@
 "K5",
 "K8"
 ],
-"realPic": null,
+"realPic": "real/K6.jpg",
 "built": {
 "status": "built",
 "what": "On the flat phone, Sponsors, Shop, Store, Casino, Owner, Garden, Your house and Settings now open inside the phone, as on the 3D phone. Open full screen takes you to the big version, and Back returns to that app.",
 "differs": null,
 "check": "Turn 3D off, open the Phone, tap each app.",
-"numbers": "Before: 8 apps threw you out of the flat phone. After: none.",
-"seen": false
+"numbers": "Before: 8 apps threw you out of the flat phone. After: none. All 8 opened; full screen and Back tried on 4.",
+"seen": true
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -2992,15 +3070,16 @@
 "links": [
 "K1"
 ],
-"realPic": null,
+"realPic": "real/K7.jpg",
 "built": {
 "status": "built",
 "what": "When season 1 is over your agent gives you the garden, free. The casino app and every casino door stay shut until 18, and the app still costs £3,500. The App Store shows exact prices.",
-"differs": "Careers already past season 1 with no garden get it too. Its casino doors also need the Casino app.",
+"differs": "Later seasons without a garden get it too. Casino doors also need the Casino app. The locked casino door itself was not walked up to.",
 "check": "Start season 2: the agent's message on Home. App Store on the phone.",
 "numbers": "Garden £5,000 to free. Casino from any age to 18. £3k shown as £3,500.",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -3031,15 +3110,16 @@
 "K6",
 "K22"
 ],
-"realPic": null,
+"realPic": "real/K8.jpg",
 "built": {
 "status": "built",
 "what": "The gear remembers where you pressed it. Back from Settings returns there: the Shop on the same shelf and item, the youth team, or the transfer talks.",
 "differs": null,
 "check": "Open a Shop item, press the gear, press Back.",
-"numbers": null,
-"seen": false
+"numbers": "Seen on the cars, boots and cans shelves: same shelf, same item each time.",
+"seen": true
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -3067,15 +3147,16 @@
 "sure": "seen",
 "proof": "Opened it from Relationships in a new Arsenal career and pressed Back. It landed on Ownership.",
 "links": [],
-"realPic": null,
+"realPic": "real/K9.jpg",
 "built": {
 "status": "built",
-"what": "Reputation opened from Relationships in the phone, from Home or from Ownership now goes back to where you opened it.",
-"differs": null,
+"what": "Reputation opened from Relationships goes back to Relationships, inside the phone. Opened from Ownership it still goes back to Ownership. Its heading no longer says Ownership.",
+"differs": "The new heading, Your standing, was changed after the picture was taken.",
 "check": "Phone, Relationships, Reputation, Back.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -3114,6 +3195,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p10"
 },
 {
@@ -3142,6 +3224,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3171,15 +3254,16 @@
 "sure": "measured",
 "proof": "Simulated. Untrained at Arsenal: still stuck after 150 weeks, 200 of 200. Trained up to youth level: typically 115 weeks. Forced a drop to see it.",
 "links": [],
-"realPic": null,
+"realPic": "real/K15.jpg",
 "built": {
 "status": "built",
 "what": "Two very poor games after losing your place bring one last warning from the manager. A third sends you to the youth team, and Home says so clearly. The way back takes weeks. The youth screen matches the rest.",
-"differs": "Nobody is dropped in a career's first 10 games. New trialists climb at the old speed; only dropped players got the faster way back.",
+"differs": "Nobody is dropped in a career's first 10 games. New trialists climb at the old speed. Notices seen from prepared saves, not by playing three bad matches.",
 "check": "Rate under 5.5 three times running while out of favour.",
 "numbers": "4.5 every game: before 0 of 24 careers dropped, now all 24, about game 11. Normal play: 1 warning, 0 drops in 54 seasons. Way back at Arsenal: from 150+ weeks to typically 6 to 13, longest 16.",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3212,6 +3296,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3253,6 +3338,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3282,6 +3368,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3312,15 +3399,16 @@
 "links": [
 "L3"
 ],
-"realPic": null,
+"realPic": "real/K19.jpg",
 "built": {
 "status": "built",
-"what": "Watch from the stands and you now see the final score, then the same screens as after playing: cup results, the draw, any contract offer, then Home. League games show just the score.",
-"differs": "Card L3's scorers, why you were out and the way back fit under this score card; that part belongs to its own lane.",
+"what": "Watch from the stands and you now see the final score, who scored and why you were out, then the same screens as after playing: cup results, the draw, any contract offer, then Home.",
+"differs": "Scorers and the way back came with card L3. A cup defeat and a league game were not seen, only cup wins.",
 "check": "Get left out, press Watch from the stands on a cup tie.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3361,6 +3449,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3400,6 +3489,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p11"
 },
 {
@@ -3429,15 +3519,16 @@
 "links": [
 "K20"
 ],
-"realPic": null,
+"realPic": "real/K22.jpg",
 "built": {
 "status": "built",
 "what": "The same fix as K8: the gear in the youth team and on the first contract screens brings you back to that screen, not to Home.",
-"differs": null,
+"differs": "Seen in the youth team and the Shop; the first contract screens were read, not pressed.",
 "check": "Open the youth team, press the gear, press Back.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3474,6 +3565,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3510,6 +3602,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3541,6 +3634,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3582,6 +3676,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3620,8 +3715,9 @@
 "differs": "Sits on the score card added on 25 December, so it has club badges, not plain colour boxes.",
 "check": "Get left out of a squad, press Watch from the stands, read the card.",
 "numbers": "20 matches watched: 58 of 58 goals have a name (0 before).",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3655,6 +3751,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3690,11 +3787,12 @@
 "built": {
 "status": "built",
 "what": "Simming now pays by skill. A weak player sims far fewer goals, a top one more, and a weak player also loses more passes.",
-"differs": "The top went up, not stayed: harder chances since 25 December had cut it to 0.64. Free kicks keep Harry's rates.",
+"differs": "The top went up too: harder chances since 25 December had cut it to 0.64. Nobody played ten matches by hand; a robot's shots were used.",
 "check": "Sim a few matches with a new player, then with a top one. Compare goals.",
-"numbers": "Striker, Arsenal at home to Man City, goals a match at skill 30 / 60 / 80 / 99: 0.39 / 0.47 / 0.56 / 0.64 before, 0.26 / 0.50 / 0.74 / 0.97 now. Real shots by a steady robot thumb still score more: one-on-one 62% at 30 (sim 26%), 75% at 80 (sim 60%).",
-"seen": false
+"numbers": "Striker, Arsenal at home to Man City, goals a match at skill 30 / 60 / 80 / 99: 0.39 / 0.47 / 0.56 / 0.64 before, 0.26 / 0.50 / 0.74 / 0.97 now. Real shots by a steady robot thumb still score more: one-on-one 62% at 30 (sim 26%), 75% at 80 (sim 60%). Simmed assists a match (not on the card): 0.66 at 30, 1.00 at 60, 1.08 at 99.",
+"seen": true
 },
+"clip": null,
 "pack": "p12"
 },
 {
@@ -3735,6 +3833,7 @@
 "numbers": "Your side's goals a match, 1,500 matches each: before 2.35; after 2.39 (Premier League), 2.39 (League Two), 2.40 (National League North). Every match in rain 1.88, clear 1.88.",
 "seen": false
 },
+"clip": null,
 "pack": "p13"
 },
 {
@@ -3774,6 +3873,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p13"
 },
 {
@@ -3808,6 +3908,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p13"
 },
 {
@@ -3841,15 +3942,16 @@
 "M1",
 "M3"
 ],
-"realPic": null,
+"realPic": "real/M4.jpg",
 "built": {
 "status": "built",
 "what": "The minutes you do not play are busier for everyone: more shots, corners for both sides, more late goals. The setting for it is gone.",
 "differs": "The words 'A Arsenal' had already been fixed by the new commentary words. A match reads about 15 seconds longer at normal speed.",
-"check": "Play any match and read the commentary: corners and more shots now appear between your chances.",
+"check": "Play any match. Corners for both sides and more shots show in the lines between your chances.",
 "numbers": "Even sides, 2,000 matches: shots 12.9 to 24.7, corners 0 to 10.9, goals 2.4 to 2.8, your chances 6.2 to 5.7. Much stronger side at home: ball 65.5% before, 72.3% with the old version of this, 65.7% now; your chances 10.6 to 8.8.",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p13"
 },
 {
@@ -3881,15 +3983,16 @@
 "links": [
 "M6"
 ],
-"realPic": null,
+"realPic": "real/M5.jpg",
 "built": {
 "status": "built",
-"what": "The deep share lands where the real mix says; new corners in the pinned match.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
-"numbers": null,
-"seen": false
+"what": "Strikers now get the real striker's mix of chances: over half start deep, few are close in. Wingers and midfielders have their own mix. Headers, volleys and the play style buttons still count.",
+"differs": "No test page first: it went straight into the match. A phone with full highlights switched off keeps the old deal.",
+"check": "Play a match as a striker on Balanced and count the chances that start in midfield.",
+"numbers": "Striker, Balanced, in 100 chances: deep 51 (real mix 53), edge of the box 27, close in 11, in the air 10. Attacking: deep 42, close in 19. Defensive: deep 63, close in 4. 120 matches each",
+"seen": true
 },
+"clip": null,
 "pack": "p13"
 },
 {
@@ -3922,6 +4025,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p13"
 },
 {
@@ -3962,6 +4066,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p13"
 },
 {
@@ -4003,6 +4108,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p13"
 },
 {
@@ -4044,6 +4150,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4075,15 +4182,16 @@
 "links": [
 "M11"
 ],
-"realPic": null,
+"realPic": "real/M10.jpg",
 "built": {
 "status": "built",
-"what": "Their players and your team-mates now get yellow and red cards. Two yellows or a red leaves that side with ten: less of the ball, fewer chances, more given away. Commentary shows the card and the scoreboard says 10 MEN.",
-"differs": "A man who fouls you can also be booked on the spot (about 3 in 10). The red-card cut scene and bans are left for later, as the card says.",
-"check": "Play or sim through a few matches at top speed. Look for yellow rows, and a red 10 MEN box by the score.",
+"what": "Their players and your team-mates get yellow and red cards. Two yellows or a red leaves that side with ten: fewer chances, more given away. The lines show the card and the scoreboard says 10 MEN.",
+"differs": "A man who fouls you can be booked on the spot (about 3 in 10); that moment itself was not seen. Cut scene and bans come later.",
+"check": "Play a few matches at top speed. Look for yellow rows, and a red 10 MEN box by the score.",
 "numbers": "5,000 matches: 0 cards before; now 3.85 yellows a match (real 3.8) and a sending off in 1 match of 6. Ten men from the start: that side scores 1.15, not 1.39, and lets in 1.64, not 1.31.",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4115,6 +4223,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4144,6 +4253,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4173,6 +4283,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4204,15 +4315,16 @@
 "links": [
 "M65"
 ],
-"realPic": null,
+"realPic": "real/M14.jpg",
 "built": {
 "status": "built",
 "what": "Commentary lines no longer come straight back in the next match. The other club is named in about half its lines. 64 new lines know the score, and corners and long shots have many more lines.",
 "differs": "In ties over two legs no line talks about the score, because one match is only half of it.",
 "check": "Play two matches in a row and read the commentary, best when somebody is losing late on.",
 "numbers": "300 matches: repeats inside a match 11.6 to 0.01, lines shared with the match before 13.3 to 0.7 (both before numbers are with the livelier match on; the old quiet match shared about 6).",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4244,6 +4356,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4275,6 +4388,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p14"
 },
 {
@@ -4309,15 +4423,16 @@
 "M15",
 "M16"
 ],
-"realPic": null,
+"realPic": "real/M17.jpg",
 "built": {
 "status": "built",
 "what": "Long shots are a gamble that grows with you. The keeper reads your long shots better and holds more of them; a weak shooter can hit them wider.",
-"differs": "Lands at about 10 and 19 in 100, not 8 and 18: team-mates running onto the ball add about 6.",
+"differs": "A top player lands on 18 in 100. A new and a decent player both sit at about 9.",
 "check": "Shoot from outside the box with a new player, then a top one.",
-"numbers": "Goals in 100 long shots: new player 20 to 10, decent 17 to 11, good 22 to 16, top 23 to 19",
-"seen": false
+"numbers": "Goals in 100 long shots, 600 each, average keeper: new player 20 to 9, decent 17 to 9, good 22 to 15, top 23 to 18",
+"seen": true
 },
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4355,12 +4470,13 @@
 "realPic": "real/M18.jpg",
 "built": {
 "status": "built",
-"what": "Nine more cutback drawings, 6 to 15, in the game and marked as not picked yet. On Attacking you now get about half as many cutbacks.",
-"differs": "One line takes all nine out if you don't like them.",
+"what": "Nine new cutback drawings, so 15 in all, in the game and marked as not picked yet. The same picture hardly ever comes back.",
+"differs": "Cutbacks fell below the 15 in 100 the card asked for, because the real mix (M5) deals fewer. One line removes all nine.",
 "check": "Look at the numbered sheet, name the ones to keep or drop.",
-"numbers": "Attacking: 28 to 16 in 100 chances. Look like one of the last five: 56 to 2 in 100",
-"seen": false
+"numbers": "Cutbacks on Attacking: 28 to 10 in 100 chances. Look like one of the last five: 56 to 1 in 100. Goals for a good pass: old drawings 48, new 47 in 100",
+"seen": true
 },
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4395,12 +4511,13 @@
 "realPic": "real/M19.jpg",
 "built": {
 "status": "built",
-"what": "Seven more crosses, 5 to 12: near post, far post, pull-back, two early crosses, a packed box and a late runner. Marked as not picked yet.",
-"differs": "The new ones score a touch less than the old ones.",
+"what": "Seven new crosses, so 12 in all: near post, far post, pull-back, two early crosses, a packed box and a late runner. Marked as not picked yet.",
+"differs": "The new ones score a touch less. Attacking still gives no crosses, as Mikey chose, for wingers too.",
 "check": "Look at the numbered sheet, name the ones to keep or drop.",
-"numbers": "Look like one of the last five: 43 to 1 in 100. Goals for a good pass: old drawings 32, new 28 in 100",
-"seen": false
+"numbers": "Look like one of the last five: 43 to under 1 in 100. Goals for a good pass: old drawings 32, new 28 in 100",
+"seen": true
 },
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4436,12 +4553,13 @@
 "realPic": "real/M20.jpg",
 "built": {
 "status": "built",
-"what": "Eight more through balls, 2 to 10, so they turn up in matches for the first time. Marked as not picked yet.",
+"what": "Eight new through balls, so 10 in all. They turn up in matches for the first time. Marked as not picked yet.",
 "differs": null,
 "check": "Look at the numbered sheet, name the ones to keep or drop.",
-"numbers": "Through balls: 0 to 17 in 100 open-play chances. Long shots: 28 to 18. Goals for a good pass 26 in 100, offside 0.1",
-"seen": false
+"numbers": "Through balls: 0 to between 16 and 19 in 100 chances. Look like one of the last five: 3 in 100. Goals for a good pass 23 in 100, offside 0",
+"seen": true
 },
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4473,6 +4591,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4508,12 +4627,13 @@
 "realPic": "real/M22.jpg",
 "built": {
 "status": "built",
-"what": "The manager tells you when corners become yours: a short chat after a match, once you are in the side and your crossing is good enough.",
-"differs": "The bar to take corners stays where it was. No new corner drawings.",
-"check": "Raise Technique and Vision to the corner bar, play a match, watch for the chat.",
-"numbers": null,
-"seen": false
+"what": "The manager tells you when corners become yours, in a short chat on Home, once. Six new corner drawings, so 15 in all.",
+"differs": "The bar stays at 70. Careers begun before the new story order get no chat. The box is packed, so many corners still look alike.",
+"check": "Raise Technique and Vision to 70 and Power to 60, play a match, watch Home for the chat.",
+"numbers": "Corner drawings 9 to 15. Same drawing twice within five corners: 0. Look alike to the eye: 78 in 100",
+"seen": true
 },
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4546,6 +4666,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4578,6 +4699,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p15"
 },
 {
@@ -4612,7 +4734,7 @@
 "M27",
 "M28"
 ],
-"realPic": null,
+"realPic": "real/M25.jpg",
 "built": {
 "status": "built",
 "what": "the man who crosses it is in the picture as he does.",
@@ -4621,6 +4743,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4655,7 +4778,7 @@
 "M27",
 "M28"
 ],
-"realPic": null,
+"realPic": "real/M26.jpg",
 "built": {
 "status": "built",
 "what": "the man who crosses it is in the picture as he does.",
@@ -4664,6 +4787,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4697,6 +4821,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4730,7 +4855,7 @@
 "M26",
 "M27"
 ],
-"realPic": null,
+"realPic": "real/M28.jpg",
 "built": {
 "status": "built",
 "what": "Aerial back on your card and Stats, the header drills back in Training with the match's own control, and the kit man throws you the ball.",
@@ -4739,6 +4864,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4770,7 +4896,7 @@
 "M30",
 "M35"
 ],
-"realPic": null,
+"realPic": "real/M29.jpg",
 "built": {
 "status": "built",
 "what": "seen running and tidied: stamina bar bottom right on the run, start words clear of the hint, sprint words only once it is open, power shot button only with a goal to shoot at.",
@@ -4779,6 +4905,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4817,8 +4944,9 @@
 "differs": "The picture may widen a little when all three cannot fit.",
 "check": "Pass from any open-play chance and watch your run until the move ends.",
 "numbers": "60 passes of each of 6 kinds: ball off screen up to 14.9% before, 1.9% after; goal off screen up to 21.9% before, 0% after; you, never lost",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4854,6 +4982,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4894,6 +5023,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p16"
 },
 {
@@ -4927,15 +5057,16 @@
 "M29",
 "M34"
 ],
-"realPic": null,
+"realPic": "real/M35.jpg",
 "built": {
 "status": "built",
-"what": "The Call for it line reads the armband from the career.",
+"what": "A new move's first line counts as shown only once it was up long enough to read.",
 "differs": "Not double-checked yet; the full note follows.",
 "check": null,
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p17"
 },
 {
@@ -4968,15 +5099,16 @@
 "M37",
 "M15"
 ],
-"realPic": null,
+"realPic": "real/M36.jpg",
 "built": {
 "status": "built",
 "what": "The new keeper is the only keeper. Both old/new keeper rows are gone from Settings, and the old keeper is deleted.",
 "differs": "Two keeper rows marked testing stay in the Updates tab.",
 "check": "Settings, Match: no keeper rows. Phones set to Old now get the new keeper.",
 "numbers": "Settings rows 17 to 15",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5009,15 +5141,16 @@
 "M36",
 "K17"
 ],
-"realPic": null,
+"realPic": "real/M37.jpg",
 "built": {
 "status": "built",
 "what": "The keeper's new catch and save shapes are on for everyone, with one natural look. The look picker is gone.",
 "differs": "The other switched-off parts from the same set stay off.",
-"check": "Play a match and shoot straight at the keeper: he holds it with his hands.",
+"check": "Play a match and shoot from range: he dives full stretch, his hands meet the ball, then he gets up.",
 "numbers": null,
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5049,6 +5182,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5081,6 +5215,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5122,6 +5257,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5161,6 +5297,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5199,8 +5336,9 @@
 "differs": null,
 "check": "Play a match, hit a corner or a cross, and watch the picture until the move ends.",
 "numbers": "Goals from 2,000 crosses 45.1% before, 45.4% after; 2,000 corners 27.9% before and after",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p17"
 },
 {
@@ -5243,6 +5381,7 @@
 "numbers": "Empty grass 54% before, 24% after; someone cut off 79% before, 0% after; players 25 before, 30 pixels tall after; goals 32.1% before and after",
 "seen": false
 },
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5281,8 +5420,9 @@
 "differs": "About a third of build-ups pull out by a quarter or more, double at most: many passes are 30 metres.",
 "check": "Watch the move before any chance, best with a long ball.",
 "numbers": "Either man off screen over 0.3 seconds: 58% before, 9% after; receiver 30% before, 1% after; ball never lost; sharpest change of camera speed 18 before, 57 after, limit 60",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5311,6 +5451,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5339,6 +5480,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5378,6 +5520,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5418,6 +5561,7 @@
 "numbers": "7 sounds to answer, your header stays",
 "seen": false
 },
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5446,6 +5590,7 @@
 "links": [],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5484,6 +5629,7 @@
 "numbers": "Same corner: 73 in 100 score before, 61 now. Mixed up: 75.0 before, 74.9 now (3,000 kicks each)",
 "seen": false
 },
+"clip": null,
 "pack": "p18"
 },
 {
@@ -5522,6 +5668,7 @@
 "numbers": null,
 "seen": false
 },
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5550,7 +5697,15 @@
 "proof": "Ran the game's own rating sums on ten made-up matches. No full match was played for this card.",
 "links": [],
 "realPic": null,
-"built": null,
+"built": {
+"status": "nothing to do",
+"what": "Match marks stay as they are: 5.7 for a quiet game in a defeat, about 3 or 4 for a really bad one.",
+"differs": null,
+"check": "Any match result screen",
+"numbers": null,
+"seen": false
+},
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5579,7 +5734,15 @@
 "proof": "Limits read from the code. Measured 60 made-up goals at about 8 KB each; the notes say about 15 KB for a real one.",
 "links": [],
 "realPic": null,
-"built": null,
+"built": {
+"status": "nothing to do",
+"what": "The phone keeps the newest 80 goal recordings, as now. Storage cannot run away.",
+"differs": null,
+"check": "Stats, Goals",
+"numbers": "80 recordings under 2 MB; 40 videos up to about 40 MB",
+"seen": false
+},
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5614,6 +5777,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5653,6 +5817,7 @@
 "numbers": "Before: stakes to £2bn, no limit, a sharp player got £10 per £1. Now: at best 1.2 weeks of wages a week",
 "seen": false
 },
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5689,6 +5854,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5718,7 +5884,15 @@
 "proof": "Ran the suggestions command today on the shared list. The written notes could not be read: they need an admin key.",
 "links": [],
 "realPic": null,
-"built": null,
+"built": {
+"status": "nothing to do",
+"what": "No tuning change. There are 11 hand corrections and no suggestion yet; one more matching one-on-one correction gives the first.",
+"differs": null,
+"check": "Correct a one-on-one in the scenario gallery if keepers feel wrong",
+"numbers": null,
+"seen": false
+},
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5755,6 +5929,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p19"
 },
 {
@@ -5788,6 +5963,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p20"
 },
 {
@@ -5818,15 +5994,16 @@
 "sure": "measured",
 "proof": "Simulated 3,000 matches on each style against equal, stronger and weaker sides.",
 "links": [],
-"realPic": null,
+"realPic": "real/M64.jpg",
 "built": {
 "status": "built",
 "what": "The three playstyle buttons now say Defend, Balanced and Attack, with one line on what the chosen one does. The difference between them is about twice as big.",
 "differs": "The buttons sit on a solid strip, not floating over the lines, so the words can be read.",
 "check": "In any match, just above your energy. Switch between them and read the line on the left.",
 "numbers": "5,000 matches a style, even sides. Chances near goal, Defend / Balanced / Attack: 1.44 / 1.77 / 2.04 before, 1.24 / 1.75 / 2.20 now. Goals let in: 1.14 / 1.29 / 1.38 before, 1.01 / 1.30 / 1.57 now. Points a match 1.77 / 1.73 / 1.67. Defend is best against much stronger sides, Balanced when you are stronger.",
-"seen": false
+"seen": true
 },
+"clip": null,
 "pack": "p20"
 },
 {
@@ -5858,6 +6035,7 @@
 ],
 "realPic": null,
 "built": null,
+"clip": null,
 "pack": "p20"
 },
 {
@@ -5890,7 +6068,15 @@
 "M62"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "Every kick, save and post is felt by everyone: the short freeze, flash, thud and buzz. The switch is gone, and phones set to Old get it too.",
+"differs": null,
+"check": "Settings, Updates, Oct 13 gameplay update: no Match feel row",
+"numbers": null,
+"seen": false
+},
+"clip": null,
 "pack": "p20"
 },
 {
@@ -5924,7 +6110,15 @@
 "M5"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "About 1 chance in 10 in open play is copied from a real match, for every position. On for everyone, and both switches are gone.",
+"differs": "On already on the Harry branch: play three matches before it goes live. The spare Chances switch went too.",
+"check": "Play a match; or add ?realmoments=every to the game's address",
+"numbers": "Striker 6.7% to 10.1% of open-play chances, winger 4.0% to 10.1%",
+"seen": false
+},
+"clip": null,
 "pack": "p20"
 },
 {
@@ -5957,7 +6151,15 @@
 "M67"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "already",
+"what": "Today's goal is on Home and pays one can a day. The 411 real-goal levels stay on the team's test page.",
+"differs": "The list of goals runs out on 19 February and starts again; more need adding before then",
+"check": "Home, right of your player, after three matches",
+"numbers": null,
+"seen": false
+},
+"clip": null,
 "pack": "p20"
 }
 ]
