@@ -32,6 +32,7 @@ import { createClient } from "@/lib/supabase/client";
 import ReadyList from "./ReadyList";
 import SignInScreen from "@/components/star/menu/SignInScreen";
 import GuestPlayButton from "@/components/guest/GuestPlayButton";
+import { openIntroGate } from "@/lib/star/loading/introGate";
 import BackupCard from "@/components/star/BackupCard";
 
 const VARIANTS: { key: GuestSaveVariant; name: string }[] = [
@@ -105,6 +106,9 @@ export default function StarGuestDevPage() {
       setWho(!user ? "Signed out" : isGuestUser(user) ? `Guest account ${user.id.slice(0, 8)}…` : `Signed in (${user.email ?? "real account"})`);
     }).catch(() => setWho("Couldn't reach Supabase"));
   }, []);
+
+  // No opening on this page, so nothing else lets the buttons rise in.
+  useEffect(() => { if (shot === "signin") openIntroGate(); }, [shot]);
 
   if (shot?.startsWith("landing:")) {
     const c = campaignFor(shot.slice(8));

@@ -40,7 +40,7 @@ for (let seed = 0; seed < 200; seed++) {
       pictures++;
       if (p.best === 0) leftmost++;
       check(judgeTap(p, p.best).ok, `${at}, go ${go + 1}: the right man is not right`);
-      check(p.options.length >= 2 && p.options.length <= 4, `${at}, go ${go + 1}: ${p.options.length} men to pick from`);
+      check(p.options.length >= 2 && p.options.length <= 3, `${at}, go ${go + 1}: ${p.options.length} men to pick from`);
       check(p.options.every((_, i) => i === p.best || !judgeTap(p, i).ok), `${at}, go ${go + 1}: two right answers`);
     });
     last = ids;
