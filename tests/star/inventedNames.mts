@@ -10,7 +10,7 @@ const FAMOUS = ["Modric", "Mane", "Zaha", "Mbappe", "Salah", "Cancelo", "Firmino
   "Kovacic", "Perisic", "Watkins", "Toney", "Dias", "Konate", "Toure", "Mendy", "Savic", "Haaland", "Kane", "Saka", "Rice", "Messi", "Ronaldo"];
 for (const n of FAMOUS) if (LAST_NAMES.includes(n)) problems.push(`"${n}" is a famous surname`);
 const REAL = ["Ruben Dias", "Bernardo Silva", "Ibrahima Konate", "Theo Hernandez", "Callum Wilson", "Harry Wilson", "Carlos Soler",
-  "Diogo Costa", "Fabio Silva", "Fabio Carvalho", "Yaya Toure", "Ferland Mendy", "Kyle Walker", "James Milner", "Gabriel Martinelli"];
+  "Diogo Costa", "Fabio Silva", "Fabio Carvalho", "Yaya Toure", "Ferland Mendy", "Kyle Walker", "Diego Costa", "Diego Lopez", "Roberto Martinez", "James Milner", "Gabriel Martinelli"];
 for (const full of REAL) { const [f, l] = full.split(" "); if (FIRST_NAMES.includes(f) && LAST_NAMES.includes(l)) problems.push(`the lists can spell ${full}`); }
 // The seed picks by place in the list: a changed length would rename every invented man in the game.
 if (FIRST_NAMES.length !== 48 || LAST_NAMES.length !== 48) problems.push(`the lists changed length (${FIRST_NAMES.length}, ${LAST_NAMES.length})`);
