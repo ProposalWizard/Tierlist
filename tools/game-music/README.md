@@ -29,9 +29,16 @@ never be (copyright). The finished files are in `public/star/music/`.
 ## Where each plays in the game
 See the header of `lib/star/gameMusic.ts`.
 
-## Four directions for a main theme (Harry, 28 Dec 2026, card B6)
-"We need to work on more custom music." **Not in the game**: Harry picks a direction first, then the
-chosen one is wired in `lib/star/gameMusic.ts` and its file moves to `public/star/music/`.
+## The main theme, and its versions (Harry, 28 Dec 2026, card B6)
+"We need to work on more custom music." Harry was given four directions and picked **D, "Under the lights"**. It is
+`12-under-the-lights` in the game; 13 to 27 are the same tune for each big moment and each everyday screen. Which plays
+where: `lib/star/gameMusic.ts` (header) and `lib/star/musicMoments.ts`.
+- `moments.py home|training|shop|garden|casino|signing|signed|trophy|matchday|final|night|golden|promotion|relegation|retirement`:
+  each version, one function each. `part(a, b)` is bars a to b of the tune, `END` brings it home, `drive()` is the
+  theme's full band for a bar, `land()` its last chord. One piece at a time (memory).
+- `moments_out.py [name]`: levels them with the older tracks, writes `public/star/music/` and prints the `CUES` lines.
+  The theme itself comes from `themes.py D`.
+- A new moment: write a function here, a line in `moments_out.py SET`, a scene in `gameMusic.ts`.
 - `themekit.py`: the newer kit. Every section has its own place, tone, room and loudness next to the
   tune; held notes speak on the beat; synths, drums and a guitar are written in it; the last stage
   glues, limits (-1.5 dB true peak) and lands on -16 LUFS.
@@ -41,7 +48,7 @@ chosen one is wired in `lib/star/gameMusic.ts` and its file moves to `public/sta
 - `themes_check.py <wav>`: loudness, true peak, loop join, clicks, holes, tone balance against the
   eleven, whether the written tune is really heard, tuning, timing, and a picture. A machine's check:
   a person still has to listen.
-- `themes/`: the finished files, off. Loops carry half a second of themselves each side, like the
+- `themes/`: the three directions not picked, and A2. Not in the game. Loops carry half a second of themselves each side, like the
   eleven; the loop lengths are in `themes/themes.json`.
 
 These need a second CC0 library beside VSCO 2 CE, the Versilian Community Sample Library:
