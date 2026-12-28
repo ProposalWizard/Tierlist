@@ -1162,7 +1162,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the ball has gone: the rest of the move at its own pace
       if (held <= 0) { a.time = Math.max(a.time, cc); a.timeScale = 1; m.hit.t += dt; if (a.time > cc + AIR_MOVES[m.clip].off + 0.1) m.gone = true; }
       else { a.time = airHitAt(cc, held, m.hit.total, m.hit.from); a.timeScale = 0; }
-    } else if (air) { a.time = Math.max(a.time, airClipAt(cc, air.D - air.t)); a.timeScale = 0; }
+    } else if (air) { a.time = Math.max(a.time, airClipAt(cc, air.D - air.t, !!AIR_MOVES[m.clip].ankle)); a.timeScale = 0; }
     b.yaw += wrapPi(m.yaw - b.yaw) * Math.min(1, dt * 12);
     b.kicking = fig.kick; b.settle = 0;
     b.play.update(dt);

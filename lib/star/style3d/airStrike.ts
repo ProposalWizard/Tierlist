@@ -42,9 +42,11 @@ export function airClipFor(kind: string, move: string | null | undefined, z: num
   return null;
 }
 /** Where in the clip he is with the ball `left` s away from him. Late on it: he waits just short of the hit. */
-export const airClipAt = (contact: number, left: number): number => Math.max(0, contact - AIR_HIT.lag - Math.max(0, left));
+export const airClipAt = (contact: number, left: number, swings = false): number =>
+  // (let go of too late: the ball has gone past him, and the leg swings on after it instead of stopping in the air)
+  left < 0 && swings ? contact - AIR_HIT.lag + 0.2 * (1 - Math.exp(left / 0.2)) : Math.max(0, contact - AIR_HIT.lag - Math.max(0, left));
 /** ...and while the match holds the ball on his boot: `held` s to go of `total`, from where he was in it (`from`). At once at the ball, then he leans on it. */
-export const airHitAt = (contact: number, held: number, total: number, from = contact - AIR_HIT.lag): number => { const u = total > 0.01 ? Math.max(0, Math.min(1, held / total)) : 0; return contact - Math.max(0, contact - from) * u * u * u; };
+export const airHitAt = (contact: number, held: number, total: number, from = contact - AIR_HIT.lag): number => { const u = total > 0.01 ? Math.max(0, Math.min(1, held / total)) : 0; return contact - (contact - from) * u * u * u; };
 /** Where his root goes for the hit (pitch m), facing `yaw` (0 = towards +y, + to his left), and how far he is lifted. `size`: his leg against AIR_LEG; `left`: off his left foot; `more`: the drawn ball's radius over the 11 cm these were measured with. */
 export function airStand(clip: AirClip, ball: { x: number; y: number; z: number }, yaw: number, size: number, left = false, more = 0): { x: number; y: number; up: number } {
   const m = AIR_MOVES[clip], [r, h, f] = m.ball, l = (left ? -r : r) * size, a = f * size + (m.back ? -more : more), c = Math.cos(yaw), s = Math.sin(yaw);
