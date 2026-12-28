@@ -11,7 +11,7 @@ if NUDGE:
 CROSS=next(i for i in range(n_-90,len(G)) if G[i].max()>K.LEN-12.5)/60 if False else FIRST
 RANK=[int(q) for q in np.argsort(-G[n_-1])];CAST=['ARSENAL','MAN CITY','LIVERPOOL','CHELSEA','BRIGHTON','MAN UNITED','SPURS','VILLA','LEEDS','NEWCASTLE','PALACE','HULL','BRENTFORD','BOURNEMOUTH','EVERTON','FOREST','FULHAM','COVENTRY','SUNDERLAND','IPSWICH'];NAME=[None]*20
 # who is which ball, run by run: the balls that lead get the clubs with the best known chants. Anyone left over fills the gaps.
-BALL={17:{18:'LIVERPOOL',14:'MAN UNITED',10:'ARSENAL',0:'CHELSEA',13:'SPURS',11:'MAN CITY',19:'NEWCASTLE',5:'EVERTON',15:'PALACE',16:'LEEDS',17:'VILLA'}}.get(seed)
+BALL={17:{18:'LIVERPOOL',14:'ARSENAL',10:'CHELSEA',0:'NEWCASTLE',13:'SPURS',11:'MAN CITY',19:'EVERTON',5:'PALACE',15:'VILLA',16:'LEEDS',17:'BRIGHTON',3:'MAN UNITED'}}.get(seed)      # Harry, 28 Dec 2026: no United in the top five in this one
 if BALL:
     _r=[c for c in CAST if c not in BALL.values()];CAST=[BALL[q] if q in BALL else _r.pop(0) for q in RANK]
 for k,q in enumerate(RANK): NAME[q]=CAST[k]
@@ -64,7 +64,7 @@ def camera(v):
     if kd=='half': return pt(K.HALF+10.0-1.8*e,-1.0,5.6-.8*e),pt(K.HALF-3.4,0,-.4),19,0
     g=Vector(K.C3[-1]);w=max(0,v-VEND);LX=float(K.at(K.LEN-4.9)[0]);M=marbles(t)[0]
     if t<TOPT:      # coming home: from under the crossbar, looking back up the last straight
-        k=min(1,max(0,(t-a)/(TOPT-a)));k=k*k*(3-2*k);return Vector((LX+.2,g.y-.4,g.z+6.6-.8*k)),Vector((LX-14+5.5*k,0,g.z+.3)),20,0
+        k=min(1,max(0,(t-a)/(TOPT-a)));k=k*k*(3-2*k);return Vector((LX+.2,g.y-.4,g.z+(6.6-.8*k if seed==22 else 4.9-.5*k))),Vector((LX-14+5.5*k,0,g.z+.3)),20,0
     win=M[RANK[0]];my=(win.y+M[RANK[1]].y)/2;top_=Vector((LX-1.9,my*.75,g.z+7.6)),Vector((LX-.55,my*.75,g.z))
     if w<=.55: return top_[0],top_[1],22,0      # straight down on the goal line, in slow motion
     q=min(1,(w-.55)/1.0);q=q*q*(3-2*q);B_=Vector((win.x-4.4,win.y-1.0,win.z+3.6));return top_[0].lerp(B_,q),top_[1].lerp(win+Vector((0,0,.5)),q),22+6*q,0

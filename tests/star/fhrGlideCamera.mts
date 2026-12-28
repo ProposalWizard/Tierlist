@@ -84,7 +84,7 @@ for (const c of pool) {
       check(cam.lockAt(lead.durS, chance) === 0, `${sc0.kind}: a called offside locks onto a chance`);
       const a = cam.at(lead.durS - 1 / 60, chance), b = cam.at(lead.durS, chance), k = W / (chance.x2 - chance.x1);
       const jump = Math.hypot((a.x1 + a.x2 - b.x1 - b.x2) / 2 * k, (a.y1 + a.y2 - b.y1 - b.y2) / 2 * k);
-      check(jump <= 3, `${sc0.kind} (offside): the camera moves ${jump.toFixed(2)} px on the last frame`);
+      check(jump <= 1, `${sc0.kind} (offside): the camera moves ${jump.toFixed(2)} px on the last frame`);
     }
   }
 }

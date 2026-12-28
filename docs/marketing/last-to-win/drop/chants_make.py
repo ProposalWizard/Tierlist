@@ -22,6 +22,7 @@ T['DOWN']=(["Going down, going down, going down","Going down, going down, going 
 T['CELEBRATE']=(["Champions! Champions!","Ole, ole, ole","Champions! Champions!","Ole, ole, ole"],"joyful terrace chant in unison, title winners, jumping, every word clear")
 T['LIVERPOOL']=(["Liverpool! Liverpool! Liverpool!","Liverpool! Liverpool! Liverpool!"],"shouted in unison by English men, three clear syllables with a hard P, hand claps in the gaps, over and over")
 T['PALACE']=(["Palace! Palace! Palace!","Palace! Palace! Palace!"],"shouted in unison by English men, two clear syllables with a hard P, fast drum and hand claps in the gaps, over and over")
+T['VILLA']=(["Villa! Villa! Villa!","Villa! Villa! Villa!"],"shouted in unison by English men, two clear syllables, hand claps in the gaps, over and over")
 def go(k,i):
     L,st=T[k];o=f'{W}{k}_{i}.mp3'
     plan={"positive_global_styles":["English football stadium terrace chant","thousands of men singing together, a cappella","live crowd recording in a big stadium, huge natural echo","hand claps and one big bass drum",st],"negative_global_styles":["music","instruments","guitar","synth","piano","solo singer","choir","harmony","autotune","studio pop","verse"],"sections":[{"section_name":"Chant","positive_local_styles":["starts at once, everybody singing, loud"],"negative_local_styles":[],"duration_ms":13000,"lines":L+L}]}
