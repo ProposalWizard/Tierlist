@@ -1,37 +1,54 @@
-# v78 upload words: I Made ChatGPT Play Football Against Claude
-Written 25 Dec 2026, before the real teams are trained. Fill the [brackets] from what really happened. Never name the winner above the fold.
-Autocomplete, 25 Dec: "ai learns to play football" and "ai plays football" come up on YouTube AND Google. "chatgpt vs claude" has 431 longer searches behind it.
+# v78 upload words (long 017) and Short 1
+Rewritten 28 Dec 2026. Chapters go in from the final cut. Never name who wins a room or the final.
+Title research: `../title-research.md`. Discord ends every caption (RUL-KIB-009).
 
-## Titles (3 for Test & Compare)
-1. **I Made ChatGPT Play Football Against Claude**  <- locked by Harry ("a banger")
-2. AI Learns to Play Football: ChatGPT vs Claude
-3. ChatGPT vs Claude: Who's the Better Football Coach?
+## Title
+**I Made ChatGPT Astra Play Football Against Claude Opus**
+
+Test against it, if the channel has title testing:
+- I Made ChatGPT and Claude Play Football... It Went Badly (swap in what the finished film really shows)
+- ChatGPT Astra vs Claude Opus Learn Football From Scratch
+
+## Thumbnail
+`.recordings/thumbs/v78-ai-trains-football/recommended-2/attempts/r1_logos-beside-vs.png`
 
 ## Description
 ```
-ChatGPT and Claude each got a football team made of three robots who had never kicked a ball.
+I made ChatGPT Astra play football against Claude Opus. Each AI wrote the brain for its own player, then the player had to learn the game by itself, over 226,000 attempts.
 
-They couldn't control them. All they could do was decide what the robots got rewarded for, and then the robots went off and practised 50,000 games on their own. You see game 1, game 1,000, game 10,000 and game 50,000. Then the two teams play each other, best of five.
+Claudio was built by Claude (Opus 5.6). Chad was built by ChatGPT (GPT-6.3 Astra). At the start neither of them knows what the ball is for. It goes from one against one to a crossbar challenge, three a side, a match with the lights off, five a side, and then a full 11 against 11.
 
-Both coaches got the same pitch, the same rules and one go. A separate Claude built the pitch, so we asked ChatGPT to check the rules for anything unfair, and its answer is in the video. When you see words from ChatGPT or Claude, that's exactly what it wrote.
+Every round has one match for a point, and it's only played once. Whoever has more points going into the final starts it a goal up.
 
-Who did you have before kick-off?
+Did you back Claudio or Chad?
 
-[Chapters from the final cut: "Game 1", "Game 1,000", "Game 10,000", "Game 50,000", "The final". No winner.]
+[CHAPTERS]
 
-ChatGPT on [MODEL, HIGH]. Claude on [MODEL, HIGH]. Not made with or endorsed by OpenAI or Anthropic.
-We're building a football game too: https://knowitball.co.uk
+How it works: both AIs got the same instructions and one go at writing how their player learns. The players trained with machine learning, and nobody controls them in the matches. Everything you see comes from that training. Not made with or endorsed by OpenAI or Anthropic.
 
-#ChatGPT #Claude #AI #Football
+Come and argue about it: discord.gg/4kvXDZRBnh
+
+#ChatGPT #Claude #Football
 ```
 
 ## Tags
 ```
-chatgpt vs claude, ai learns to play football, ai learns to play soccer, ai plays football, ai vs ai, chatgpt football, claude ai, chatgpt vs claude football, reinforcement learning, ai trains itself, ai learns to walk, ai robots football, ai learns game, which ai is better, multi agent ai, ai 50000 games, robot football, knowitball
+chatgpt vs claude, astra vs opus, astra vs opus 5.6, gpt 6.3 astra, claude opus 5.6, ai learns to play football, ai learns to play soccer, ai plays football, ai vs ai, chatgpt plays football, claude plays football, ai learns football, ai soccer, ai football match, machine learning football, reinforcement learning, ai learns from scratch, ai trains itself, chatgpt vs claude game, 11v11 ai football
 ```
 
 ## Pinned comment
 ```
-Next time they get one change each. What would you tell them to reward?
+Were you Claudio or Chad, and which round changed your mind? discord.gg/4kvXDZRBnh
 ```
-Only if Harry is happy to make the rematch.
+
+# Short 1
+Title: `ChatGPT vs Claude learn football`
+```
+ChatGPT and Claude each built a footballer that had never seen a ball. This is what their first 20,000 games looked like.
+Who's winning the one that counts, orange or teal?
+discord.gg/4kvXDZRBnh
+
+#ChatGPT #Claude #football
+```
+Search tags: chatgpt vs claude, ai learns football, ai learns soccer, astra vs opus, ai plays football
+By hand in YouTube Studio: Related video = the full film.

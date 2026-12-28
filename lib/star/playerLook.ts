@@ -42,7 +42,7 @@ export interface PlayerLookInput {
   age?: number;
   /** His real skin tone (hex), if known (face photo or nation). */
   skin?: string;
-  /** Who he looks like, if known (people/likeness.ts words). */
+  /** Who he looks like, if known (people/likeness.ts words). A real player's own is found by his id (wholeLook asks realLooks.ts). */
   likeness?: Likeness;
 }
 

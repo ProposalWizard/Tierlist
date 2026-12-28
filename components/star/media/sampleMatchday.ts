@@ -1,6 +1,7 @@
 import { matchdayFor } from "@/lib/star/teamsheet";
 import { buildLeagueSquad, type RosterRow } from "@/lib/star/leagueSquads";
 import type { CareerState, Fixture } from "@/lib/star/types";
+import { surnameOf } from "@/lib/surname";
 
 /**
  * A matchday for the bench, built the way a real one is.
@@ -80,7 +81,7 @@ export const SAMPLE_CAREER = {
   },
   starRating: 4,
   squad: buildLeagueSquad("Liverpool", roster("Liverpool")).players.map(p => ({
-    id: p.id, name: p.name, shortName: p.name.split(" ").pop() ?? p.name,
+    id: p.id, name: p.name, shortName: surnameOf(p.name),
     position: p.position, seasonGoals: 0, seasonAssists: 0, careerGoals: 0, careerAssists: 0,
     overall: p.overall, nationality: p.nation,
   })),

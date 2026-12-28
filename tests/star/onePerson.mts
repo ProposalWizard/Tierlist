@@ -4,6 +4,8 @@
  * picks (bodies.ts) and the words-only likeness (likeness.ts) must all give the same head, skin, hair, beard and build.
  * And his features go together: skin, hair and head are always ones his nation's places have (places.ts).
  */
+import { SKIN_TONES } from "../../lib/star/playerIdentity";
+import { realLookOf, realLooksReady } from "../../lib/star/realLooks";
 import { wholeLook, ALLOWED_HEADS } from "../../lib/star/people/allowedLooks";
 import { PLACES, placesOf, knowsNation, type Place } from "../../lib/star/people/places";
 import { HERITAGE, personLook } from "../../lib/star/people/presets";
@@ -21,7 +23,7 @@ for (const c of NATIONS) ok(knowsNation(c), `${c} has no place in places.ts`);
 
 const kit = { shirt: "#aa0000", trim: "#ffffff" };
 for (let i = 0; i < 2000; i++) {
-  const id = ["sp-", "Arsenal#", "mate", "Bukayo ", ""][i % 5] + i, nation = i % 3 ? NATIONS[i % NATIONS.length] : undefined, age = i % 2 ? 16 + (i % 23) : undefined, position = [undefined, "GK", "CB", "LW", "ST", "CDM"][i % 6];
+  const id = ["sp-", "Arsenal#", "mate", "Bukayo ", "gen:"][i % 5] + i, nation = i % 3 ? NATIONS[i % NATIONS.length] : undefined, age = i % 2 ? 16 + (i % 23) : undefined, position = [undefined, "GK", "CB", "LW", "ST", "CDM"][i % 6];
   const w = wholeLook({ id, nation, age, position });
   const is = (who: string, l: { head: string; skin: string; hair: string; body?: string; cut: { beard: number } }) =>
     ok(l.head === w.head && l.skin === w.skin && l.hair === w.hair && (l.body ?? w.body) === w.body && l.cut.beard === w.cut.beard, `${who}: ${id} (${nation}, ${age}) is ${l.head} ${l.skin} ${l.hair} ${l.body}, not ${w.head} ${w.skin} ${w.hair} ${w.body}`);
@@ -55,6 +57,14 @@ for (const p of squad) {
   ok(of(full) === of(toonPickFor(`${p.name}|Testers`)) && of(full) === of(toonPickFor(`Testers|${p.name}`)), `${p.id}: a list with only his name shows somebody else`);
 }
 forgetPeople();
+
+// A real player (realLooks.ts): the same man by each of his ids, on every picker, in his own skin.
+await realLooksReady();
+for (const n of ["230621", "220901", "251517", "241159", "239818"]) {
+  const a = wholeLook({ id: `sf_${n}` }), real = realLookOf(n)!;
+  ok(SKIN_TONES[a.skinIndex].id === real.skinTone, `${n}: not his own skin`);
+  for (const id of [n, `intl_${n}`, `opp_sf_${n}`, `fw_sf_${n}`]) { const b = wholeLook({ id }), c = playerLookFor({ id }); ok(a.head === b.head && a.skin === b.skin && a.hair === b.hair && c.head === a.head && c.skin === a.skin, `${id}: another man than sf_${n}`); }
+}
 
 if (bad.length) { console.error(`onePerson: ${bad.length} of ${n} failed\n  ` + bad.slice(0, 15).join("\n  ")); process.exit(1); }
 console.log(`onePerson OK: ${n} checks, ${NATIONS.length} nations`);

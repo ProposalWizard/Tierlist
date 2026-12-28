@@ -19,6 +19,7 @@ import type { CareerState } from "@/lib/star/types";
 import { playerOf } from "@/lib/star/potm";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
 import { headshotLookFor, headshotKey, headshotIdFor, headshotView, type HeadshotKit, type HeadshotState, type HeadshotFrame } from "@/lib/star/headshot3d/look";
+import { onRealLooks, realLooksReady, realLooksVersion } from "@/lib/star/realLooks";
 import { headshotFromMemory } from "@/lib/star/headshot3d/store";
 
 /** Cropping in (a small round chip) keeps this point still: the face's middle lands a little above the chip's. */
@@ -64,9 +65,10 @@ export default function Headshot3D({ id, you, position, skin, kit, size, height,
 }) {
   const yourPick = useSyncExternalStore(subscribeToonYou, toonYou, toonYou);
   const isYou = you || id === "you";
+  const looks = useSyncExternalStore(onRealLooks, realLooksVersion, realLooksVersion); // the real players' looks arrive once
   const look = useMemo(
     () => headshotLookFor({ id, you: isYou, position, skin, kit }, yourPick),
-    [id, isYou, position, skin, kit.shirt, kit.trim, kit.shorts, yourPick], // eslint-disable-line react-hooks/exhaustive-deps
+    [id, isYou, position, skin, kit.shirt, kit.trim, kit.shorts, yourPick, looks], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const key = headshotKey(id, look, frame);
   const box = useRef<HTMLDivElement>(null);
@@ -85,7 +87,7 @@ export default function Headshot3D({ id, you, position, skin, kit, size, height,
     let idle: (() => void) | null = null;
     const ask = () => {
       if (dead) return;
-      void import("@/lib/star/headshot3d/maker").then(({ makeHeadshot }) => makeHeadshot(id, look, frame)).then((url) => {
+      void realLooksReady().then(() => import("@/lib/star/headshot3d/maker")).then(({ makeHeadshot }) => (dead ? null : makeHeadshot(id, look, frame))).then((url) => {
         if (!dead) setShot({ key, url, state: url ? "ready" : "failed" });
       }).catch(() => { if (!dead) setShot({ key, url: null, state: "failed" }); });
     };

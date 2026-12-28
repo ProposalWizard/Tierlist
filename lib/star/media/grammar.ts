@@ -1,6 +1,7 @@
 import { mulberry32 } from "../season";
 import { CLUB_SHORT_NAMES } from "../clubs";
 import { cutText } from "../cleanText";
+import { surnameOf } from "../../surname";
 import type { Facts, FactValue, VoiceProfile } from "./types";
 
 /**
@@ -224,10 +225,8 @@ function applyFilter(s: string, filter: string, rng: () => number): string {
   }
 }
 
-export function surname(full: string): string {
-  const parts = full.trim().split(/\s+/);
-  return parts.length > 1 ? parts[parts.length - 1] : full;
-}
+/** A surname, particles kept whole: "van Dijk", never "Dijk" (lib/surname.ts). */
+export const surname: (full: string) => string = surnameOf;
 
 /**
  * "Barry 25', 59', 70'" instead of three separate "Barry 25'" lines.

@@ -49,6 +49,7 @@ import { clubDivision } from "../energy";
 import { generateSquad, clubNameSeed } from "../squadData";
 import { fakeFaceFor } from "../fakeFaces";
 import { madeUpNames } from "../nationNames";
+import { surnameOf } from "@/lib/surname";
 
 const DAY = 86_400_000;
 
@@ -790,7 +791,7 @@ export function squadFor(career: CareerState, nation: string, size: 23 | 26 = 23
     if (pick) {
       used.add(pick.name);
       return {
-        id: `intl_${nation}_${pick.name}`, name: pick.name, shortName: pick.name.split(" ").slice(-1)[0],
+        id: `intl_${nation}_${pick.name}`, name: pick.name, shortName: surnameOf(pick.name),
         position: pos, seasonGoals: 0, seasonAssists: 0, careerGoals: 0, careerAssists: 0,
         overall: pick.overall, imageUrl: pick.image, nationality: nation, age: pick.age, positions: pick.positions,
       } as SquadPlayer;
@@ -799,7 +800,7 @@ export function squadFor(career: CareerState, nation: string, size: 23 | 26 = 23
     const id = `intl_gen_${nation}_${i}`;
     const name = names[i] ?? g.name;
     return {
-      ...g, id, name, shortName: name.split(" ").slice(-1)[0], position: pos, nationality: nation,
+      ...g, id, name, shortName: surnameOf(name), position: pos, nationality: nation,
       overall: Math.round(Math.max(40, Math.min(92, level - (i < 11 ? 1 : 5) + ((i * 7) % 5) - 2))),
       imageUrl: fakeFaceFor(`${nation}:${id}`),
     } as SquadPlayer;

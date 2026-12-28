@@ -8,7 +8,7 @@ import { isBodyPresident } from "@/lib/star/leadership";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import ClubBadge from "./ClubBadge";
 import { CountUp, Glow, PressButton, Shine, StatBar, clubTheme } from "./ui";
-import { Screen, ScreenHeader, SectionLabel, useLater } from "./ui/Screen";
+import { Screen, STUCK_BAR, ScreenHeader, SectionLabel, useLater } from "./ui/Screen";
 
 /**
  * OWNERSHIP — THE ONE HOME FOR EVERYTHING STAR POWER & POLITICS BUILT.
@@ -62,7 +62,7 @@ export default function OwnershipScreen({
 
   return (
     <Screen glow={theme.glow}>
-      {hud && <div className="sticky top-0 z-30 -mx-3 -mt-3 mb-2">{hud}</div>}
+      {hud && <div data-stuck-bar className="sticky top-0 z-30 -mx-3 -mt-3 mb-2" style={{ background: STUCK_BAR }}>{hud}</div>}
       <div className="w-full">
         <ScreenHeader title="Ownership" kicker="Your empire" onBack={onBack} />
 

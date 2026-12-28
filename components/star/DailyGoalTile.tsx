@@ -14,6 +14,7 @@ import RG_INDEX from "@/data/realmoments/rg_index.json";
 import type { RgIndex } from "@/lib/star/realGoalIndex";
 import KibCanIcon from "./KibCanIcon";
 import { prefersReducedMotion, rgba } from "./ui";
+import { surnameOf } from "@/lib/surname";
 
 const DAILY = (RG_INDEX as unknown as RgIndex).daily;
 
@@ -38,7 +39,7 @@ export function DailyGoalTile({ career, onOpen, low = false }: { career: CareerS
   const card = today ? dailyCard(today.id) : null;
   if (!today || !card || !dailyGoalOpen(career)) return null;
   const done = dailyGoalDone(career, today.day);
-  const surname = card.player.split(" ").slice(-1)[0];
+  const surname = surnameOf(card.player);
   return (
     <button type="button" data-daily-tile={done ? "done" : "open"} onClick={onOpen} aria-label={done ? "Today's goal: done" : `Today's goal: ${card.player}. Score it for an energy can`}
       className={`kib-press absolute right-0 ${low ? "top-[38px]" : "top-1.5"} z-20 w-[98px] overflow-hidden rounded-xl text-left text-white`} style={panel(done ? "#94a3b8" : "#22c55e")}>

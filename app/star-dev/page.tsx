@@ -117,6 +117,7 @@ import { moveToClub, squadPlayerFromHit, addToSquad, removeFromSquad, setDevStar
 import { computeSeasonAwardStats } from "@/lib/star/seasonAwards";
 import { fetchRealSquad, shouldUpgradeSquad, mergeSquadStats, refreshSquadPhotos, squadAfterFetch } from "@/lib/star/realSquad";
 import { knowPeople } from "@/lib/star/people/known";
+import { realLooksReady } from "@/lib/star/realLooks";
 import { fetchLeagueSquads, mergeLeagueSquadStats, shouldUpgradeLeagueSquads, syncLeagueStrengthFromSquads, fetchFreeAgents, reconcileExternalSquads, isRealFetch, refreshLeagueSquadPhotos, relabelOutOfPosition, withoutPlayersElsewhere, addFullRoster } from "@/lib/star/leagueSquads";
 import { ageFetchedForCareer, ageOwnFetchedForCareer } from "@/lib/star/worldAgeing";
 import { hydrateSquads } from "@/lib/star/squadSaveCodec";
@@ -155,6 +156,7 @@ import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
 import ManagerChat from "@/components/star/ManagerChat";
+import { withLiveOpponents } from "@/lib/star/opponentStrength";
 import { signingNews, newsForMatch, rivalNews, caughtNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
 import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
@@ -215,6 +217,7 @@ import { useMatchMark } from "@/lib/star/useMatchMark";
 import { keepCopyThen } from "@/lib/star/keepCopyThen";
 import { copyBeforeReplace, copyWays } from "@/lib/star/menu/replaceSave";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
+import { careersLook } from "@/lib/star/myCareers/look";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
@@ -297,6 +300,8 @@ import { storyModeHere } from "@/lib/star/storyMode/flag";
 const PhoneHome = lazyScreen(() => import("@/components/star/PhoneHome")); // the phone and its apps: the first one fetched once Home is up
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
+const CareersPage = lazyScreen(() => import("@/components/star/careers/CareersPage"));
+const ClashAtLoad = lazyScreen(() => import("@/components/star/careers/MyCareers").then((m) => ({ default: m.ClashAtLoad })));
 const AfterSignIn = lazyScreen(() => import("@/components/guest/AfterSignIn"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
 /** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
@@ -354,7 +359,9 @@ const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
 // What the account paid for: loaded just after the first screen (size guard).
 const PaidThings = lazyScreen(() => import("@/components/star/PaidThings"));
 // Only when a story arrives: not in the first download (size guard).
-const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"));
+// (While it downloads its own dark page covers Home: after a signing, Home used to show for a moment first.)
+const NewsCover = () => <div aria-hidden data-news-cover className="fixed inset-0 z-[92] bg-[#070b12]" />;
+const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"), { fallback: () => <NewsCover /> });
 const DailyGoal = lazyScreen(() => import("@/components/star/DailyGoal"), { fallback: loadingCover("training") });
 const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"), { fallback: loadingCover("garden") });
 const Home3D = lazyScreen(() => import("@/components/star/Home3D"), { fallback: loadingCover("house") });
@@ -546,6 +553,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useMemo(() => {
     for (const s of career?.leagueSquads ?? []) knowPeople(s.players, s.club);
     knowPeople(career?.squad, career?.player.club);
+    void realLooksReady();
   }, [career?.squad, career?.leagueSquads, career?.player.club]);
   // Fetch the other screens quietly once Home is up (lib/star/lazyScreen.ts).
   useEffect(() => preloadScreens([
@@ -756,6 +764,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // One pop-up at a time on Home (lib/star/homeQueue.ts, J6 + K24): the one that is up now.
   const popTurnRef = useRef<PopTurn | null>(null);
   useEffect(() => () => { popTurnRef.current = null; }, [phase]);
+  // A signing ends in Breaking News over Home: fetched while you sign, so it is there at once.
+  useEffect(() => { if (phase === "trial-reward" || phase === "loan-brief") BreakingNews.preload().catch(() => {}); }, [phase]);
   /** The dugout news is only a banner here (no 3D): nothing waits for it. */
   const [dugoutPlain, setDugoutPlain] = useState(false);
   /** A match was left half way (MatchNotFinished.tsx tells us; null = not looked yet). */
@@ -910,6 +920,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   /** The Hall of Fame (HallOfFame.tsx): over whatever is underneath, the
    *  title or the end of a career. Back closes it. */
   const [hallOpen, setHallOpen] = useState(false);
+  /** My careers (card D1, components/star/careers/): only once lib/star/myCareers/look.ts names a look. */
+  const [careersOpen, setCareersOpen] = useState<null | "play" | "replace">(null);
   const [storyOpen, setStoryOpen] = useState(false);
   /** How many careers are in it, for the title's button. */
   const [hallCount, setHallCount] = useState(0);
@@ -960,7 +972,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   /** The careers kept on this device with no account: a guest's, the phone app's, a developer's copy's. */
   const openDeviceCareers = async () => {
-    setSignedIn(true);
     scopeRef.current = ANON_SCOPE;
     const anonSlot = await openingSlot(ANON_SCOPE);
     activeSlotRef.current = anonSlot;
@@ -971,7 +982,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const playWithoutAccount = () => {
     startDeviceGuest();
     if (!guestCareersHere()) setTitleOpen(false);
-    void openDeviceCareers();
+    loadFromMenu.current = true; // the title picture stays up until it is ready: no loading screen in between
+    void openDeviceCareers().finally(() => setSignedIn(true));
   };
   /** What came into the account when a guest signed in (components/guest/AfterSignIn.tsx), and the menu's two ways back to signing in. */
   const [broughtIn, setBroughtIn] = useState<BroughtIn | null>(null);
@@ -1009,6 +1021,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         //
         // And on the website a guest who tapped Play now (lib/guest/deviceGuest.ts): the same, in this browser.
         if (PACKED_APP || offlineDevPlayEnabled() || deviceGuestHere()) {
+          setSignedIn(true);
           await openDeviceCareers();
           return;
         }
@@ -2313,6 +2326,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // changes rather than on every state change.
   }, [career?.league?.map(t => t.name).join("|"), career?.leagueSquads?.length]);
 
+  // A club's strength in the cups and Europe is the one in the league table (lib/star/opponentStrength.ts):
+  // read again whenever the squads or the table change, and when an old save opens.
+  useEffect(() => { setCareer(c => (c ? withLiveOpponents(c) : c)); }, [career?.league, career?.leagueSquads, career?.externalSquads]);
+
   // ── Your own club's full roster, not just its best twenty-ish ──
   //
   // Every entry in career.leagueSquads — the fetch above included — is built
@@ -3238,6 +3255,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     pendingCloudSave.current = null;
     if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
     latestCareerRef.current = null;
+    setOffMatchAch(null); // the other career's pop-ups are not this one's
     setGlobalSettings(false);
     setActiveSlot(slot);
     void loadCareerIntoState(slot);
@@ -4040,8 +4058,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (saveClash) {
+    const Ask = careersLook() ? ClashAtLoad : SaveClashPrompt;
     return (
-      <SaveClashPrompt
+      <Ask
+        scope={scopeRef.current}
         clash={saveClash}
         onKeep={(keep, other) => {
           const clash = saveClash;
@@ -4061,6 +4081,32 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   if (APP_SIGN_IN && appWelcome && titleOpen && !career && appWelcomeDue(listSaveSlots(scopeRef.current))) {
     return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
+  }
+
+  const myCareersLook = careersLook();
+  if (myCareersLook && careersOpen && !cloudLoading) {
+    return (
+      <CareersPage
+        look={myCareersLook}
+        mode={careersOpen}
+        scope={scopeRef.current}
+        saves={listSaveSlots(scopeRef.current)}
+        activeSlot={activeSlot}
+        currentCareer={career}
+        onPlay={(slot, opened) => {
+          setCareersOpen(null);
+          if (titleOpen) { if (opened) setTitleOpen(false); else handleTitleLoad(slot); }
+          else if (slot !== activeSlot || !career) handleSwitchSave(slot);
+          else if (!opened) { if (settingsFromTitle) { handleExitToTitle(); setTitleOpen(false); } else handleBackFromSettings(); }
+        }}
+        onNew={(slot) => { setCareersOpen(null); handleTitleNewGame(slot); }}
+        onDelete={handleDeleteSave}
+        onReplace={(slot, wanted) => handleReplaceSave(slot, wanted).then((ok) => { if (ok) setCareersOpen(null); return ok; })}
+        onRestored={handleRestoredSave}
+        onSavesChanged={() => bumpSaves(v => v + 1)}
+        onClose={() => setCareersOpen(null)}
+      />
+    );
   }
 
   if (hallOpen) {
@@ -4091,6 +4137,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onNewGameInSlot={cloudLoading ? () => {} : handleTitleNewGame}
         onLoadSlot={cloudLoading ? () => {} : handleTitleLoad}
         onDeleteSlot={cloudLoading ? () => {} : handleDeleteSave}
+        onCareers={myCareersLook ? setCareersOpen : undefined}
         onReplaceSlot={cloudLoading ? async () => false : handleReplaceSave}
         onRestored={handleRestoredSave}
         onSavesChanged={() => bumpSaves(v => v + 1)}
@@ -4774,7 +4821,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         starBefore={lastStarChange?.from}
         starAfter={lastStarChange?.to ?? starsNow(career)}
         rel={lastRelChange ?? undefined}
-        bootsWornOut={bootsJustWoreOut}
+        bootsWornOut={bootsJustWoreOut && isOpen(career, "shop")}
         star={lastMatchStar ?? undefined}
         // v0.24 (P2-84): the achievements pop up by themselves, no Next
         // button — AchievementToasts below, not PostMatch's own card.
@@ -5716,6 +5763,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
         onSwitchSave={handleSwitchSave}
+        onCareers={myCareersLook ? () => setCareersOpen("play") : undefined}
         onStartNewInSlot={handleStartNewInSlot}
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
@@ -6065,6 +6113,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           tour at a time, in order, pointing at the real screen. ── */}
       {tour && (up === "help" || up === "tour") && <PointerTour forced={!!career?.unlocks?.story} key={tour.key} steps={tour.steps} skippable={tour.skippable} onDone={tour.onDone} />}
       <PaidThings career={career} setCareer={setCareer} atHome={hydrated && !titleOpen && phase === "dashboard"} say={showLock} />
+      {onHomePage && early && matchLeft === null && newsQueue.length > 0 && <NewsCover />}
       {up === "news" && newsQueue.length > 0 && (
         <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} career={career} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}
