@@ -3232,11 +3232,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * play area it was recorded with, so it replays exactly.
    */
   function frameScenario(sc: Scenario, replay = false) {
-    // Wide chances: New (lib/star/wideChances.ts) — a tight angle, a cutback
-    // or a penalty is watched side-on, like a corner. The real match and plain
+    // Wide chances (matchView.ts turnWideChance): a tight angle or a cutback
+    // is watched side-on, like a corner. The real match and plain
     // EnginePlay only: a feature with its own scene keeps its picture, and a
     // goal replay keeps the facing it was recorded in.
-    if (newViewRef.current && !replay && !sceneRef.current) turnWideChance(sc, !hasRunup(sc.kind), canvasHW());
+    if (newViewRef.current && !replay && !sceneRef.current) turnWideChance(sc, !hasRunup(sc.kind));
     facingRef.current = sc.facing ?? "up";
     // A feature that asks for its own close camera keeps it (scene.ownFrame).
     if (!newViewRef.current || sceneRef.current?.ownFrame) {
@@ -10787,7 +10787,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const canvas = canvasRef.current;
       if (ru && !ru.arrived && canvas) {
         // Watched straight on ("up"), sideways on the screen is sideways along
-        // the goal line. Watched side-on (Wide chances: New) the goal line runs
+        // the goal line. Watched side-on the goal line runs
         // down the screen: "right" has pitch x going down, "left" going up.
         const vp = viewportRef.current;
         const f = facingRef.current;

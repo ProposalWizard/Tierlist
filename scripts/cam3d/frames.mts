@@ -4,7 +4,6 @@
 // tilt. Usage: npx tsx scripts/cam3d/frames.mts OUTDIR   (writes chances.json + 2d-*.svg)
 import fs from "node:fs";
 import { cleanServed, servedChance, SERVED_KINDS, type Served } from "./served.mts";
-import { setWideChancesOverride } from "../../lib/star/wideChances";
 import { pitchTo2dScreen, type Frame2D } from "../../lib/star/style3d/match2dCam";
 import { hasRunup, plantBeside } from "../../lib/star/penaltyRunup";
 import { standBackFor, planRunup, runupPositionAt, DEFAULT_PENALTY_RUNUP, DEFAULT_FREE_KICK_RUNUP, RUNUP_MOTION } from "../../lib/star/runupStyles";
@@ -49,11 +48,8 @@ function svgFor(f: Frame2D, c: Served): string {
 }
 // --phases: also the run-up (penalty, free kick) and the strike screen (every kind), for the set-piece stills
 const phases = process.argv.includes("--phases");
-// --wide=new : Wide chances side-on (the code still in matchView.ts; not in the game). Names get "-sideon".
-const sideOn = process.argv.includes("--wide=new") || process.argv.includes("--wide=force");
-if (sideOn) setWideChancesOverride("new");
-// --wide=force : side-on even where turnWideChance refuses (it turns only when side-on is tighter)
-const force = process.argv.includes("--wide=force");
+// --wide=force : side-on even for a kind the game keeps upright (comparison stills). Names get "-sideon".
+const force = process.argv.includes("--wide=force"), sideOn = force;
 // --seed : the --kinds numbers are served seeds, not the n-th clean chance (to compare one chance two ways)
 const bySeed = process.argv.includes("--seed");
 const list: unknown[] = [];

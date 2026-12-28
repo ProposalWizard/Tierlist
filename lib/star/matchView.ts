@@ -24,9 +24,6 @@
 import { useSyncExternalStore } from "react";
 import type { Facing, Scenario, ScenarioKind, Vec2, Viewport } from "./canvasEngine";
 import { goalInView, standOff, SCENARIO_KINDS, dragForFullPower } from "./canvasEngine";
-import { wideChances } from "./wideChances";
-/** Tests and measuring scripts: force Wide chances (re-exported so they set the copy this file reads). */
-export { setWideChancesOverride } from "./wideChances";
 import { PITCH_W, NET_DEPTH, POST_L, POST_R } from "./pitch";
 import { tiltFor, visibleOnScreen, canvasToScreen } from "./cameraTilt";
 import { chanceFraming } from "./chanceFraming";
@@ -472,7 +469,7 @@ export function frameForNewView(sc: Scenario, hw: number, keepPlayArea = false, 
   const today = fitCameraToTilt(base, facing, hw, tiltDeg, keyPointsOf(sc));
   let cam = today;
   f.playZoom = 1;
-  // A wide chance turned side-on (Wide chances: New): the men and the ball
+  // A wide chance turned side-on: the men and the ball
   // stay the size they are upright, as the Zoom keeps them — only the pitch
   // zooms. Upright the screen is the kind's width across; side-on, `across`.
   if (facing !== "up" && WIDE_TURN_KINDS.includes(sc.kind)) {
@@ -1085,20 +1082,21 @@ export function fitAction(base: Viewport, sc: Scenario, hw: number, tiltDeg = 0)
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// WIDE CHANCES SIDE-ON — Settings → Look → "Wide chances: New | Old"
-// (lib/star/wideChances.ts). Old by default.
+// WIDE CHANCES SIDE-ON (decided, no toggle: cutbacks Mikey, 26 Oct 2026;
+// tight angles M45, Harry, 24 Dec 2026). Penalties stay upright.
 //
-// A tight angle, a cutback and a penalty put their people in a strip about
-// 20–25 m wide near the goal line. Upright, a phone-shaped camera that wide is
-// about twice as tall, so even after fitToPlay the grass below the lowest man
-// was 58% / 50% / 55% of the screen (390 px phone, 20° tilt). Turned a quarter
-// turn — the camera corners and byline crosses already use — the strip's
-// width runs DOWN the tall screen, and the camera is fitted to the people.
-// Measured (150 a kind): grass below 58→23%, 50→21%, 55→24%; nobody cut off.
+// A tight angle and a cutback put their people in a strip about 20–25 m wide
+// near the goal line. Upright, a phone-shaped camera that wide is about twice
+// as tall, so half the screen under the lowest man was empty grass. Turned a
+// quarter turn — the camera corners and byline crosses already use — the
+// strip's width runs DOWN the tall screen, and the camera is fitted to the
+// people. Measured on the tight angles in 600 served chances, upright →
+// side-on: empty grass below 54% → 24%, somebody cut off 79% → 0%, a man
+// 25 → 30 px tall.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The kinds New turns side-on. */
-export const WIDE_TURN_KINDS: readonly ScenarioKind[] = ["tight_angle", "cutback", "penalty"];
+/** The kinds watched side-on (corners and byline crosses are built that way). */
+export const WIDE_TURN_KINDS: readonly ScenarioKind[] = ["tight_angle", "cutback"];
 /** Side-on: pitch behind the goal line (the net plus a little). */
 const SIDE_BEHIND_M = NET_DEPTH + 1.8;
 /** Side-on: grass past the deepest man, and past the outermost man up and down. */
@@ -1109,37 +1107,24 @@ const SIDE_PULL_SHARE = 0.24;
 /** Side-on: never tighter than this across (pitch depth), never wider than the full zoom. */
 const SIDE_MIN_ACROSS_M = 16;
 
-/** Would New turn this chance side-on? (The setting is read by the caller.) */
+/** Is this chance turned side-on? */
 export function turnsSideOn(sc: Scenario): boolean {
   return WIDE_TURN_KINDS.includes(sc.kind) && (sc.facing ?? "up") === "up";
 }
 
 /**
- * Turn a freshly built wide chance side-on, when Wide chances is New. Turns
- * the scenario (its `facing`) and stands you beside the ball on the turned
- * screen (canvasEngine's own standOff), so the ball is not on your chest.
- * Call before the chance is framed; does nothing to a chance already turned,
- * to any other kind, or with the setting on Old. Returns whether it turned.
+ * Turn a freshly built wide chance side-on. Turns the scenario (its `facing`)
+ * and stands you beside the ball on the turned screen (canvasEngine's own
+ * standOff), so the ball is not on your chest. Call before the chance is
+ * framed; does nothing to a chance already turned or to any other kind.
+ * Returns whether it turned.
  */
-export function turnWideChance(sc: Scenario, restand = true, hw = NEW_VIEW_MAX_HW): boolean {
+export function turnWideChance(sc: Scenario, restand = true): boolean {
   const f = sc as Framed;
-  // Every cutback is watched side-on, whatever the Wide chances setting (Mikey,
-  // 26 Oct 2026: "it is quite uncomfortable to put your finger in that odd
-  // position"). Tight angles and penalties follow the setting.
-  const always = sc.kind === "cutback";
-  if ((wideChances() !== "new" && !always) || !turnsSideOn(sc) || f.wideChecked) return false;
+  if (!turnsSideOn(sc) || f.wideChecked) return false;
   // Decided once per chance: a resize re-frames it but never flips it.
   f.wideChecked = true;
-  // Turn only when side-on is the tighter picture. A cutback with runners
-  // arriving from 30 m out is deep as well as wide; side-on it needed a
-  // wider camera than upright (pitch above and below everyone), so it stays.
-  const upright = acrossFor(sc.kind, engineFrameOf(sc), "up");
-  const was = sc.facing;
   sc.facing = sideOnFacing(sc);
-  const cam = sideOnCamera(sc, hw);
-  if (!always && typeof upright === "number" && cam.y2 - cam.y1 > upright + 1e-6) { sc.facing = was; return false; }
-  // A penalty's taker already stands back for his run-up (pitch geometry,
-  // which reads the same side-on), so he is left where he is.
   if (restand) standOff(sc);
   return true;
 }
