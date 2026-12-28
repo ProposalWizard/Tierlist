@@ -879,7 +879,8 @@ export class GameDirector {
     const y = Math.max(stop, Math.min(s0.y, b ? b.y : stop));
     const gone = s0.y > stop + 0.5 ? (s0.y - y) / (s0.y - stop) : 1;
     // sideways with the ball, easing to a place from which the whole goal is in front
-    const bx = b ? clamp(b.x, CX - 12, CX + 12) : a.x;
+    // (over, or gone wide: the goal stays in the middle of it, not the ball)
+    const room = i.phase === "result" || (b && b.y < 0) ? 3 : 12, bx = b ? clamp(b.x, CX - room, CX + room) : a.x;
     const x = s0.x + (bx - s0.x) * 0.6 * gone;
     const yaw = Math.atan2(CX - x, Math.max(6, y));
     const far = clamp((s0.y - 8) / 10, 0, 1); // struck from close to the line: keep the angle it was struck from
