@@ -110,6 +110,9 @@ const SWAP_OUT_S = 0.7;
 const SWAP_IN_S = 1.2;
 /** Into a piece that opens on a hit: the old one leaves quicker and the hit is not faded. */
 const HIT_OUT_S = 0.35;
+/** Straight after the opening's own sound, which is far louder, the theme's quiet first bars come in lifted and settle
+ *  to the menu's level as the tune arrives (times the level, seconds). Measured: without it the sound falls 20 dB. */
+const HAND_LIFT = 2.6, HAND_SETTLE_S = 7.5;
 let fadeEndAt = 0;
 /** A bed stays at least this long before the score can swap it (stops flip-flopping). */
 export const MIN_BED_S = 8;
@@ -322,7 +325,9 @@ function apply(): void {
     const swap = fadeEndAt > ctx.currentTime;
     const t = quick ? ctx.currentTime : Math.max(ctx.currentTime + hand, fadeEndAt - 0.1);
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(muted ? 0 : sceneVolume(currentScene()), t + (quick ? 0.03 : swap ? SWAP_IN_S : FADE_S));
+    const vol = muted ? 0 : sceneVolume(currentScene());
+    if (hand > 0) { g.gain.linearRampToValueAtTime(vol * HAND_LIFT, t + 0.6); g.gain.exponentialRampToValueAtTime(Math.max(vol, 1e-4), t + HAND_SETTLE_S); }
+    else g.gain.linearRampToValueAtTime(vol, t + (quick ? 0.03 : swap ? SWAP_IN_S : FADE_S));
     try { src.start(t, meta.loop ? meta.pre : 0); } catch { return; }
     playing = { id, src, gain: g, since: t };
   });
@@ -341,7 +346,9 @@ export function setMusicScene(key: string, scene: MusicScene, priority = 0): voi
   scenes.set(key, { scene, priority, at: typeof performance !== "undefined" ? performance.now() : Date.now() });
   apply();
 }
-export function clearMusicScene(key: string): void { if (scenes.delete(key)) apply(); }
+/** Asked a moment later on purpose: a screen that closes says so just before the page says what comes next, and the
+ *  scene left for that instant (the pen still waiting, after you have signed) must not start its music. */
+export function clearMusicScene(key: string): void { if (scenes.delete(key)) queueMicrotask(apply); }
 
 /** Silence the music while something with its own sound plays (a cut scene, a goal video). */
 export function holdMusic(key: string, hold: boolean): void {
