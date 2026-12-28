@@ -246,9 +246,10 @@ export default function VersusScreen({ matchday, date, competition, note, result
               at most, never mid-name). */}
           {headerRight && <div data-header-right className="absolute right-2 top-2 z-10 flex gap-1">{headerRight}</div>}
           <div className={headerRight ? "px-[68px]" : "pl-[68px]"}>
-            <div className="relative mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-md border border-white/20 bg-white/[0.08] px-3 py-1 shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+            <div className={`relative mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-md border border-white/20 bg-white/[0.08] ${headerRight ? "px-2" : "px-3"} py-1 shadow-[0_2px_8px_rgba(0,0,0,0.35)]`}>
               <BallIcon />
-              <div className="min-w-0 text-center text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
+              {/* Tighter beside the corner buttons, so most titles stay on one line and nothing below moves. */}
+              <div className={`min-w-0 text-center text-[10px] font-black uppercase ${headerRight ? "tracking-[0.04em]" : "tracking-[0.18em]"} text-white/80`}>
                 <span className="whitespace-nowrap">{compHead}</span>
                 {compTail && <> <span className="whitespace-nowrap"><span className="text-white/30">·</span> <span className="text-amber-300">{compTail}</span></span></>}
               </div>

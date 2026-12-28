@@ -227,7 +227,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         <button
           onClick={() => { went.current = true; onSimMatch(); }}
           aria-label="Sim this match"
-          className="kib-press grid h-8 w-8 place-items-center text-[15px] font-black text-sky-100"
+          className="kib-press relative grid h-8 w-8 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] place-items-center text-[15px] font-black text-sky-100"
           style={{ background: "rgba(3,7,18,.82)", borderRadius: 2, boxShadow: "inset 0 0 0 1px rgba(125,211,252,.55)" }}
         >⏩</button>
       )}
@@ -235,7 +235,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         data-prematch-settings
         onClick={() => { setSettingsOpen(true); setHeld(true); }}
         aria-label="Settings"
-        className="kib-press grid h-8 w-8 place-items-center text-white"
+        className="kib-press relative grid h-8 w-8 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] place-items-center text-white"
         style={{ background: "rgba(3,7,18,.82)", borderRadius: 2, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.45)" }}
       >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
