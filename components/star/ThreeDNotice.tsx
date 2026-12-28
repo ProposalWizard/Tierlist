@@ -111,12 +111,15 @@ function findPlace(): Place | null {
     return { menu, top, room: Math.max(230, Math.round(buttons.top - top - 8)) }; // a very short phone: the open steps may reach over the card
   }
   if (uiVersion() === "old") return { menu: null, top: 8, room: Math.round(window.innerHeight * 0.6) }; // the frozen Old screens have no marked gap
-  if (document.querySelector('[aria-modal="true"]')) return null;
+  // a pop-up, the pointing hand's turn, or "+N energy" (EnergyBackToast.tsx, the same gap): it waits for them
+  if (document.querySelector('[aria-modal="true"], [data-energy-toast], [data-tour-overlay]')) return null;
   const league = document.querySelector("[data-home-league]")?.getBoundingClientRect();
   if (!league) return null;
   const goal = document.querySelector("[data-home-goal]")?.getBoundingClientRect();
   const player = document.querySelector('[data-tour="player"]')?.getBoundingClientRect();
-  const limit = Math.min(goal?.top ?? Infinity, player?.top ?? Infinity);
+  // the two small cards beside your player ("Score your first goal", Today's goal: DailyGoalTile.tsx) are never covered either
+  const cards = [...document.querySelectorAll("[data-next-big], [data-daily-tile]")].map((e) => e.getBoundingClientRect().top);
+  const limit = Math.min(goal?.top ?? Infinity, player?.top ?? Infinity, ...cards);
   if (!Number.isFinite(limit) || limit - league.bottom < LINE_H + 8) return null; // no gap here: it waits for the main menu
   const top = Math.round(league.bottom + 4);
   return { menu: null, top, room: Math.round(window.innerHeight * 0.55) };
