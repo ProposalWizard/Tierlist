@@ -5,6 +5,7 @@ import { gradeContact } from "@/lib/star/shotModel";
 import { airContactRead, airCentreR, airLateContact, airStrikeTimerS, VOLLEY_SWEET } from "@/lib/star/airborneChance";
 import { headerJump } from "@/lib/star/aerial";
 import { mssKickBall } from "@/lib/star/style3d/mss/flags";
+import { lookMax, LOOK } from "@/lib/star/style3d/kickView";
 import { airTapCleanR, airTapContactCx, AIR_TAP_POST_CX } from "@/lib/star/airTap";
 
 /**
@@ -94,6 +95,8 @@ interface Props {
   field?: boolean;
   /** The 3D pitch shows behind the ball (Mini Soccer Star look, test pages only): no sky or turf picture. Absent: exactly the old screen. */
   see3d?: boolean;
+  /** Your Vision, 0-100: how far you can turn your head on the 3D pitch (kickView.ts lookMax). It shows more; it changes nothing about the kick. */
+  vision?: number;
 }
 
 /** How long "TOO SLOW" shows before the scuffed kick is taken. */
@@ -105,15 +108,17 @@ const AIR_VERDICT_MS = 300;
 /** How far out from the ball's centre a touch still strikes it, in ball
  *  radii: the ball plus a margin reaching the countdown ring (1.14). */
 export const STRIKE_ZONE_R = 1.18;
+/** …on the 3D pitch, where the ball is drawn smaller (36% of a phone's width, 28 Dec 2026): the zone stays as wide as the ball was then. The spot is read off the drawn ball. */
+export const STRIKE_ZONE_3D_R = 1.3;
 
 // Phase 2 — pick where on the ball to strike.
-export default function ContactBall({ see3d = false, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
+export default function ContactBall({ see3d = false, vision = 55, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
   const ballRef = useRef<HTMLDivElement>(null);
   // A still ball on the see-through screen is the match's own 3D ball, seen up close (kickView.ts); this one is not drawn, it is where you tap and follows it.
   const ball3d = see3d && motion === "still";
   useEffect(() => {
     if (!ball3d) return;
-    mssKickBall.ball3d = true; mssKickBall.tap = null;
+    mssKickBall.ball3d = true; mssKickBall.tap = null; mssKickBall.look = { yaw: 0, pitch: 0, hold: false };
     mssKickBall.put = (x, y, across) => {
       const el = ballRef.current, area = areaRef.current;
       if (!el || !area || !(across > 0)) return;
@@ -239,7 +244,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     let cx = dx / r; // +right
     let cy = dy / r; // +down (bottom of ball)
     const d = Math.hypot(cx, cy);
-    if (d > STRIKE_ZONE_R) return; // well off the ball — ignore
+    if (d > (ball3d ? STRIKE_ZONE_3D_R : STRIKE_ZONE_R)) return; // well off the ball — ignore
     if (d > 1) { cx /= d; cy /= d; } // the margin: the edge of the ball
 
     locked.current = true;
@@ -269,6 +274,40 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
    * Held, the finger slides to the exact spot, and letting go strikes there. Same ball, same zone, same reading as a tap.
    */
   const finger = useRef<{ id: number; x: number; y: number } | null>(null);
+  /**
+   * TURN YOUR HEAD (Harry, 28 Dec 2026): a drag that starts off the ball looks round, further with Vision, and comes back
+   * when you let go. It never strikes, and a finger on the ball never turns it. ← and → do the same. The clock runs on.
+   */
+  const gaze = useRef<{ id: number; x: number; y: number } | null>(null);
+  const [looked, setLooked] = useState(false);
+  const turnTo = (x: number, y: number) => {
+    if (locked.current) return;
+    mssKickBall.look.yaw = x * lookMax(mssKickBall.vision ?? vision); mssKickBall.look.pitch = y * LOOK.up;
+    if (Math.abs(x) > 0.3) setLooked(true);
+  };
+  const turnRef = useRef(turnTo);
+  turnRef.current = turnTo;
+  useEffect(() => {
+    if (!ball3d) return;
+    const held = { l: false, r: false };
+    const key = (on: boolean) => (e: KeyboardEvent) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (on && /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement | null)?.tagName ?? "")) return;
+      if (on) e.preventDefault();
+      held[e.key === "ArrowLeft" ? "l" : "r"] = on;
+      if (!gaze.current) turnRef.current((held.r ? 1 : 0) - (held.l ? 1 : 0), 0);
+    };
+    const d = key(true), u = key(false), off = () => { held.l = held.r = false; if (!gaze.current) turnRef.current(0, 0); };
+    window.addEventListener("keydown", d); window.addEventListener("keyup", u); window.addEventListener("blur", off);
+    return () => { window.removeEventListener("keydown", d); window.removeEventListener("keyup", u); window.removeEventListener("blur", off); };
+  }, [ball3d]);
+  /** A finger is up (or was taken away): the head comes back, or the ball is struck. */
+  const up = (e: React.PointerEvent, taken: boolean) => {
+    if (gaze.current?.id === e.pointerId) { gaze.current = null; turnTo(0, 0); return; }
+    if (finger.current?.id !== e.pointerId) return;
+    if (!taken) { letGo(); return; }
+    finger.current = null; mssKickBall.look.hold = false; setSpot(null);
+  };
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
   const spotAt = (x: number, y: number) => {
     const q = ballRef.current?.getBoundingClientRect();
@@ -280,12 +319,25 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     if (!ball3d) { handleTap(e); return; }
     if (locked.current || finger.current) return;
     const s = spotAt(e.clientX, e.clientY);
-    if (!s || s.d > STRIKE_ZONE_R) return;
+    if (!s) return;
+    if (s.d > STRIKE_ZONE_3D_R) { // off the ball: you turn your head
+      if (gaze.current) return;
+      gaze.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
+      return;
+    }
+    mssKickBall.look.hold = true;
     finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
     setSpot({ x: 50 + s.cx * 50, y: 50 + s.cy * 50 });
   };
   const move = (e: React.PointerEvent) => {
+    const z = gaze.current;
+    if (z && z.id === e.pointerId) {
+      const w = Math.min(520, e.currentTarget.getBoundingClientRect().width || 390), lim = (v: number) => Math.max(-1, Math.min(1, v));
+      turnTo(lim((e.clientX - z.x) / (0.42 * w)), lim((z.y - e.clientY) / (0.42 * w)));
+      return;
+    }
     const g = finger.current;
     if (!g || g.id !== e.pointerId) return;
     g.x = e.clientX; g.y = e.clientY;
@@ -297,6 +349,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     const g = finger.current;
     if (!g) return;
     finger.current = null;
+    mssKickBall.look.hold = false;
     setSpot(null);
     handleTap({ clientX: g.x, clientY: g.y });
   };
@@ -323,8 +376,8 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={down}
       onPointerMove={ball3d ? move : undefined}
-      onPointerUp={ball3d ? (e) => { if (finger.current?.id === e.pointerId) letGo(); } : undefined}
-      onPointerCancel={ball3d ? (e) => { if (finger.current?.id === e.pointerId) { finger.current = null; setSpot(null); } } : undefined}
+      onPointerUp={ball3d ? (e) => up(e, false) : undefined}
+      onPointerCancel={ball3d ? (e) => up(e, true) : undefined}
       style={{
         background: see3d ? "transparent" : night
           ? "radial-gradient(ellipse 70% 45% at 78% 4%, rgba(255,214,140,.32), rgba(255,214,140,0) 70%), linear-gradient(to bottom, #050a16 0%, #14203a 100%)"
@@ -344,6 +397,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         .kick-words [data-lit]{display:inline-block;margin:0 3px;font-size:16px!important;line-height:1!important}
         .kick-words [data-lit],.kick-power span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 5px rgba(0,0,0,.85)!important}
         .kick-grade{left:50%;translate:-50% 0;bottom:74px}
+        .kick-look{position:absolute;top:52%;padding:0 10px;font-size:34px;font-weight:300;line-height:1;color:#fff;opacity:.62;text-shadow:0 1px 4px rgba(0,0,0,.8);transition:opacity .3s}
         .kick-power{position:absolute;right:14px;bottom:66px;height:110px}
         .kick-power [data-bar]{height:auto;flex:1}
         @media (max-width:899px) and (max-height:740px){.kick-words{bottom:62px;right:48px}.kick-power{height:92px}}
@@ -366,6 +420,9 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
       {/* No way back. You have chosen your angle and your power; all that is
           left is where on the ball you hit it. A footballer does not get to
           reconsider his run-up halfway through it. */}
+
+      {/* You can look round: a mark at each side until you have done it once. */}
+      {ball3d && (["l", "r"] as const).map((q) => <span key={q} aria-hidden data-kick-look={q} className="kick-look pointer-events-none" style={{ [q === "l" ? "left" : "right"]: 0, opacity: looked || spark ? 0 : undefined }}>{q === "l" ? "‹" : "›"}</span>)}
 
       {/* Header */}
       <div data-kick-words={ball3d ? "" : undefined} className={ball3d ? "kick-words z-40 text-center pointer-events-none" : "relative z-40 pt-3 px-3 text-center pointer-events-none"}

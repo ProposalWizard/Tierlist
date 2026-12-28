@@ -3,8 +3,8 @@
  * the mouse wheel on a PC. Sizes never change: zoom only moves the camera.
  *
  * THE DISTANCE (Harry, 28 Dec 2026: "2 and 1 is a good mix", then twice "way too zoomed"): it starts at ZOOM_HOME, half
- * way out, while you look and aim; it eases in a little when you let go (ZOOM_PLAY of it) and stays there through the
- * strike and the result. A pinch, the wheel or the slider moves the whole of that, in or out.
+ * way out, while you look and aim, and it stays that far off through the strike, the flight and the result (ZOOM_PLAY of
+ * it; it came in a little until Harry's "look at mini star soccer", 28 Dec 2026). Only your side's goal comes closer. A pinch, the wheel or the slider moves the whole of that, in or out.
  *
  * `zoom` runs from -1 (closest) through 0 (the game camera, gameCam.ts) to 1 (the whole
  * scenario the 2D draws for that chance, seen from the camera's own side). It KEEPS between chances (and is remembered
@@ -18,7 +18,7 @@ import { useSyncExternalStore } from "react";
 
 export const ZOOM_MIN = -1, ZOOM_MAX = 1;
 /** Where it starts for everyone; what is left of it once the ball is played, and on the net after your side's goal; and how long it takes to ease from one to the other (s). */
-export const ZOOM_HOME = 0.5, ZOOM_PLAY = 0.76, ZOOM_GOAL = 0.45, ZOOM_EASE_S = 0.45;
+export const ZOOM_HOME = 0.5, ZOOM_PLAY = 1, ZOOM_GOAL = 0.45, ZOOM_EASE_S = 0.45;
 export const HEIGHT_TEST_MIN = -20, HEIGHT_TEST_MAX = 20;
 const KZ = "star-3d-cam-zoom", KH = "star-3d-cam-height-test";
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0));
