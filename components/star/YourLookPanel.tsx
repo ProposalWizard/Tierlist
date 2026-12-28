@@ -40,7 +40,7 @@ export default function YourLookPanel({ career, onChange, onBarber }: {
   const head = yourToonHead(player);
   const skin = resolveSkinTone(player.skinTone);
   const hair = player.hairColour ?? "brown";
-  const kit = kitsOf(player.club ?? "").home;
+  const kit = kitsOf(player.club ?? "", career.clubKits?.[player.club ?? ""]).home;
   const barbered = hairNow(career, head).cut !== "own";
   return (
     <div className="mt-2 space-y-3" data-your-look>
