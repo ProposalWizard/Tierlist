@@ -5289,7 +5289,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   if (phase === "barber-3d" && career) {
     // The barber's (lib/star/barber.ts): try styles on, pay, a cut; back out onto the street at its door.
-    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} backLabel={navBackFrom(navStack.current, "barber-3d").spot ? "Settings" : undefined} onBack={() => { if (goBackRemembered()) return; setStreetArrive("barber"); setPhase("street-3d"); }} />;
+    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} {...(navBackFrom(navStack.current, "barber-3d").spot ? { backLabel: "Settings", fromMenu: true } : {})} onBack={() => { if (goBackRemembered()) return; setStreetArrive("barber"); setPhase("street-3d"); }} />;
   }
 
   if (phase === "gym-3d") {

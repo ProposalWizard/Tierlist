@@ -12,7 +12,7 @@ import { devInfoOn, setDevInfo } from "@/lib/star/matchDayPrefs";
 import { useAirborne, setAirborne } from "@/lib/star/airborneChance";
 import { openLagTest } from "@/lib/star/lagSession";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
-import { SettingsTop, SettingsGroups } from "./DeviceSettings";
+import { SettingsTop, SettingsGroups, openSettingsGroupNext } from "./DeviceSettings";
 import UpdatesPanel from "./UpdatesPanel";
 import type { FullscreenSupport } from "./ImmersiveToggle";
 import DevSkipPanel from "./DevSkipPanel";
@@ -172,7 +172,7 @@ export default function SettingsScreen({
         <SetCard tone={glow}>
           <SetHead>Your look</SetHead>
           <SetNote>How you look everywhere in the game.</SetNote>
-          <YourLookPanel career={career} onChange={onSetLook3d} onBarber={onOpenBarber} />
+          <YourLookPanel career={career} onChange={onSetLook3d} onBarber={onOpenBarber && (() => { openSettingsGroupNext("career"); onOpenBarber(); })} />
         </SetCard>
       )}
 
