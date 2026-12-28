@@ -53,6 +53,8 @@ export interface MainMenuProps {
   onContinue: () => void;
   onNewGameInSlot: (slot: number) => void;
   onLoadSlot: (slot: number) => void;
+  /** My careers (card D1) in place of the Load and "every place is taken" lists. */
+  onCareers?: (mode: "play" | "replace") => void;
   onDeleteSlot: (slot: number) => void;
   /** New career with every save in use: keep a copy, clear this slot, open the new career. False: nothing changed. */
   onReplaceSlot: (slot: number, wanted?: () => boolean) => Promise<boolean>;
@@ -99,13 +101,13 @@ export default function MainMenu(p: MainMenuProps) {
 
   const newCareer = useCallback(() => {
     const slot = newCareerSlot(saves, activeSlot, !!career);
-    if (slot === null) setSheet("full");
+    if (slot === null) { if (p.onCareers) p.onCareers("replace"); else setSheet("full"); }
     else p.onNewGameInSlot(slot);
   }, [saves, activeSlot, career, p]);
 
   const go = (id: MenuItem) => {
     if (id === "continue") p.onContinue();
-    else if (id === "load") setSheet("load");
+    else if (id === "load") { if (p.onCareers) p.onCareers("play"); else setSheet("load"); }
     else if (id === "new") newCareer();
     else if (id === "story") p.onStory?.();
     else p.onSettings?.();
@@ -164,7 +166,7 @@ export default function MainMenu(p: MainMenuProps) {
       <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>
         {!career && wontOpen && (
-          <button type="button" className="mm-note mm-wont-open" onClick={() => setSheet("load")} data-mm-wont-open={wontOpen.slot}>
+          <button type="button" className="mm-note mm-wont-open" onClick={() => go("load")} data-mm-wont-open={wontOpen.slot}>
             Save {wontOpen.slot} won&apos;t open. We&apos;ve kept a copy. Tap to see it.
           </button>
         )}

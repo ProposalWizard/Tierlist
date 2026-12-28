@@ -21,19 +21,19 @@ export interface Painted {
   front: HTMLCanvasElement | null; box: [number, number, number, number] | null;
 }
 
-const LIN = new Float32Array(256);
+export const LIN = new Float32Array(256);
 for (let i = 0; i < 256; i++) { const x = i / 255; LIN[i] = x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }
 const SRGB = new Uint8ClampedArray(4097);
 for (let i = 0; i <= 4096; i++) { const x = i / 4096; SRGB[i] = Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055)); }
 /** Back to a screen colour, the brightest light eased off instead of clipped. */
-const out = (v: number) => SRGB[v <= 0 ? 0 : v < 0.8 ? (v * 4096) | 0 : Math.min(4096, ((0.8 + 0.2 * (1 - Math.exp(-(v - 0.8) / 0.2))) * 4096) | 0)];
-const hexLin = (h: string) => [1, 3, 5].map((i) => LIN[parseInt(h.slice(i, i + 2), 16)]);
+export const out = (v: number) => SRGB[v <= 0 ? 0 : v < 0.8 ? (v * 4096) | 0 : Math.min(4096, ((0.8 + 0.2 * (1 - Math.exp(-(v - 0.8) / 0.2))) * 4096) | 0)];
+export const hexLin = (h: string) => [1, 3, 5].map((i) => LIN[parseInt(h.slice(i, i + 2), 16)]);
 /** Real dye is never a pure screen colour: a kit colour as cloth. */
-const dye = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), m = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; return "#" + c.map((v) => Math.round(Math.min(238, v + (m - v) * 0.13 + 3)).toString(16).padStart(2, "0")).join(""); };
+export const dye = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), m = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; return "#" + c.map((v) => Math.round(Math.min(238, v + (m - v) * 0.13 + 3)).toString(16).padStart(2, "0")).join(""); };
 
-const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-const ctxOf = (c: HTMLCanvasElement) => c.getContext("2d", { willReadFrequently: true })!;
-const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
+export const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+export const ctxOf = (c: HTMLCanvasElement) => c.getContext("2d", { willReadFrequently: true })!;
+export const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.decoding = "async"; i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
 
 /** How bright the photograph's white cloth is, step by step: darker scenes give coloured shirts a little more light. */
 const GAIN: Record<CareerLook, Record<Stage, number>> = {
@@ -43,14 +43,14 @@ const GAIN: Record<CareerLook, Record<Stage, number>> = {
 };
 
 /** Text at a size that fits a box: returns the font size. */
-function fit(g: CanvasRenderingContext2D, text: string, family: string, w: number, h: number, space = 0): number {
+export function fit(g: CanvasRenderingContext2D, text: string, family: string, w: number, h: number, space = 0): number {
   g.font = `100px ${family}`;
   const m = g.measureText(text);
   const tw = m.width + space * 100 * Math.max(0, text.length - 1), th = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
   return 100 * Math.min(w / Math.max(1, tw), h / Math.max(1, th));
 }
 /** One line of text centred on x, its capitals' middle on y, letters spaced; `arch` px up in the middle. */
-function line(g: CanvasRenderingContext2D, text: string, family: string, size: number, x: number, y: number, space = 0, arch = 0, stretch = 1) {
+export function line(g: CanvasRenderingContext2D, text: string, family: string, size: number, x: number, y: number, space = 0, arch = 0, stretch = 1) {
   g.save();
   g.font = `${size}px ${family}`; g.textAlign = "left"; g.textBaseline = "alphabetic";
   const box = g.measureText(text), rise = (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2;

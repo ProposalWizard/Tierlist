@@ -2926,6 +2926,25 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Shop3D.tsx (the screen, shared with the game's phase \"shop-3d\") · app/star-shop3d-dev/page.tsx · lib/star/shop3d/{scene,catalogue,kit,textures}.ts · public/star/shop3d/items/*.glb (boots + cars, Draco) made by tools/shop3d/export_items.py from tools/blender-shop/scripts/{boot,car,cars}.py · public/star/shop3d/draco/ (three's decoder) · the footballer: the new player (lib/star/people3d.ts, public/star/people3d/) by default, or the old character.glb + anims.glb (tools/shop3d/build_assets.py) when Settings → Look → \"3D shop player\" is Old (?player=old here) · three.js is the site's own package, loaded only when the shop opens",
   },
 
+  "/star-careers-dev": {
+    title: "My careers choices",
+    what: "Three looks for the My careers page (where your saves live), to pick one from: Your grounds (you from behind at your ground), Dressing room (your shirt on its peg, trophies on the shelf) and Club colours (posters). Same buttons and words in all three.",
+    buttons: [
+      {
+        items: [
+          ["Three careers / Two and an empty place / First career / Not signed in / No signal / One won't open / Two in one place", "What is saved. All three looks change with it. These are made-up players at real clubs."],
+          ["New career, all taken", "Shows the page as New career opens it when every place is taken: each card says Replace."],
+          ["Full screen", "Opens that one look full screen on this device. Playing a career only says its name. Tap to come back."],
+          ["The three dots on a card", "Go back to an earlier save, Send us a problem, Delete career. They work on the made-up careers only."],
+          ["See every message", "Every rare message about a save, side by side, in the one design."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved or sent. Your own careers are never read."],
+    inGame: ["Nowhere yet. The game keeps the saves it has until one of these is picked."],
+    dev: "components/star/careers/ · lib/star/myCareers/ (look.ts holds the one switch, MY_CAREERS_LOOK) · public/star/careers/ (made with Higgsfield, 28 Dec 2026) · ?bare=1&look=grounds|pegs|colours&set=…[&mode=replace], ?bare=messages for stills.",
+  },
+
   "/star-menu-dev": {
     title: "Main menu choices",
     what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
