@@ -2,6 +2,15 @@
 
 Harry, 9 Dec 2026: *"could we work to doing a complex clone of my voice the more audio you get - we can use eleven labs"* and *"yes start building it up - I want to train a perfect clone of myself up for personal use aswell, eventually a model too."*
 
+## THE APPROVED VOICE (28 Dec 2026, RUL-KIB-023)
+Harry: *"DAMN new voice is CRAZY lets go save that"*, on Short 1 of v78.
+```bash
+python3 docs/marketing/voice-clone/say.py lines.txt out.mp3
+```
+It makes several takes and keeps the one closest to his on-camera voice, with the time of every line. Clone G, `eleven_v4`, stability 0.5, similarity 0.95, no speed-up.
+The approved sample: 132 Hz (he is 130), voice match 0.90 (his own takes about 0.93). Adding his calm screen recordings made it worse (0.81 v 0.86), so they stay out.
+The sample and the training audio are backed up in the private Knowitball Frame.io, Voice / Approved voice 28 Dec 2026. Never in git.
+
 ## The plan
 1. **Bank:** every recording of Harry (voice-overs, facecam takes, voice notes) is cleaned and added to `.recordings/voice-bank/` (never git: it is his voice).
 2. **Target:** 30 min of clean, solo speech is the minimum for an ElevenLabs Professional Voice Clone (PVC). 1-3 hours is best.
