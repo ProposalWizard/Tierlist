@@ -41,6 +41,16 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — the content hub is an app on the phone and the PC (Harry)
+- **"can you make this a desktop app for me and would it still be internet connected? I want a phone and pc app."**
+  The same live site, installed: its own icon and window, always the newest version, nothing to download again.
+  "Get the app" is a line in the menu (behind More on a phone) and goes once this device has it; the window shows
+  this device first (one button, or three steps with the browser's own signs drawn in them) and beside it the other
+  one (a code for the phone's camera). Not built on purpose: a store app, a download, a badge on the icon.
+- (seen, my own fault, 8 minutes live) A bar's look was given to every button inside it, and the menu behind More
+  opens inside that bar: white words on white. **Paint a bar's own buttons only (`.bar > button`), and open every
+  menu in a picture before a bar's look changes.** Guard: `hub/tests/app.test.ts`.
+
 ### 28 Dec 2026 — the content hub: one page for one job (Harry)
 - **"The plan section is rlly confusing rn - feel like we need a seperate ready to upload page just for read ymade
   videos."** A list that mixes ideas, cuts to look at and finished videos is three lists. Each is a page of its own,
