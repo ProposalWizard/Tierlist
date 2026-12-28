@@ -4,7 +4,7 @@ GOAL: one 20-second film scene made in Unreal, to compare with the same scene in
 
 RULES
 - Work in a new folder: Documents/RecTest. Do not touch any other project of mine.
-- Free things only. Ask me before anything that costs money, needs an account, or downloads more than 5 GB.
+- Free things only, never paid ones: free models with a licence that allows a commercial game, or make your own. Ask me before anything that needs a new account or downloads more than 5 GB.
 - Never ask me to paste a password. No real clubs, brands or famous people.
 - Do the work yourself with Unreal's Python scripting and the command line where you can. If I must click something, give me one step at a time.
 - This Mac has about 16 GB of memory, Epic's minimum. Close other heavy apps with my OK, keep textures at 2K or less, and never run two copies of Unreal.

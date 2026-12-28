@@ -62,3 +62,7 @@ MetaHuman Creator runs on Mac since 5.7 and MetaHuman Animator since 5.8. So tes
 Still to learn: its memory and free space. A Mac also makes the iPhone build possible for test B.
 
 He already has Unreal and an Epic account (about 16 GB memory, a few hundred GB free). The message for a Claude chat on his Mac is `MAC_UNREAL_TEST.md` beside this file.
+
+## No paid models or animations (Harry, 28 Dec 2026)
+
+"don't be looking at paid stuff , just do free models or create your own". Free means a licence that allows a commercial game, checked before use.
