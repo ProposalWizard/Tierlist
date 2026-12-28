@@ -3206,25 +3206,23 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     handleStartNewInSlot(slot);
   }, [career, handleStartNewInSlot]);
   /** Main menu → New career with every save in use (card E3): a copy is kept first; no copy = false, nothing touched. */
-  const handleReplaceSave = useCallback(async (slot: number): Promise<boolean> => {
+  const handleReplaceSave = useCallback(async (slot: number, wanted: () => boolean = () => true): Promise<boolean> => {
     const scope = scopeRef.current;
     const old = slot === activeSlotRef.current && career ? career : peekSlotCareer(scope, slot);
-    if (!(await copyBeforeReplace(old, copyWays(scope, slot)))) return false;
+    if (!(await copyBeforeReplace(old, copyWays(scope, slot))) || !wanted()) return false; // the list was closed meanwhile: only a copy was made
     if (old?.retired && addToHall(scope, old).ok) void syncHall(scope);
     clearCareer(slotScope(scope, slot));
     if (!listSaveSlots(scope).find((s) => s.slot === slot)?.empty) return false; // it would not open, and could not be moved to Backups
     clearCareerFromCloud(slot);
     if (slot !== activeSlotRef.current) { setTitleOpen(false); handleStartNewInSlot(slot); return true; }
     // the career on screen: its waiting upload is dropped, never sent after its slot was cleared
-    pendingCloudSave.current = null;
-    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
-    latestCareerRef.current = null;
+    dropWaitingUpload();
     resetTransientState();
     setCareer(null);
     setPhase("profile-setup");
     setTitleOpen(false);
     return true;
-  }, [career, handleStartNewInSlot, resetTransientState]);
+  }, [career, handleStartNewInSlot, resetTransientState, dropWaitingUpload]);
   /** A save picked on the main menu is loading: the menu stays up under the wait (card B5). */
   const loadFromMenu = useRef(false);
   const handleTitleLoad = useCallback((slot: number) => {
