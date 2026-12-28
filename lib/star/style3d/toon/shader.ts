@@ -75,7 +75,7 @@ uniform vec3 uPat2;       // the pattern's second colour
 uniform vec4 uCloth;      // weave strength, seam darkness, skin shade (long sleeves over skin), cloth form (0 = off, as it was; the people-options test)
 uniform vec4 uHome;       // Home light (0/1), ink edge, brightest a pixel may be, - (HOME_LIGHT)
 uniform vec3 uHomeSun;    // Home's sun, in view space
-uniform vec4 uSmall;      // a small man (smallMen.ts): flat cel (0/1), skin/hair map mip bias, -, -
+uniform vec4 uSmall;      // a small man (smallMen.ts): flat cel (0/1), skin/hair map mip bias, the left ankle joint's rest x and z
 uniform vec3 uHomeSky, uHomeGnd, uHomeSunC; // the light's own colours times strength (HOME_LIGHT; in a match MATCH_LIGHT)
 uniform vec4 uHomeK;      // a match man (0/1), the sun kept in the stand's shade, the side away from the sun, -
 #define TN_PERSON
@@ -561,6 +561,24 @@ ${TOON_FACE}
       bc = mix(bc, uBoot4, step(bh, 0.0065));
       part = mix(part, bc, bootW);
     }
+    // CLOSE UP (the kick camera is a metre and a half off): a plain boot gets its sole edge, stitching, laces, a flash in the club's colour and a little light
+    if (tnBig2 > 0.0 && bootW > 0.5) {
+      float bh = r.y, fz = r.z - uSmall.w, fx = abs(r.x) - uSmall.z;
+      vec3 acc3 = dot(uTrim, vec3(0.3333)) > 0.03 ? uTrim : uShirt, bc = part;
+      float side = smoothstep(0.35, 0.6, abs(vRestN.x)), top = smoothstep(0.25, 0.5, vRestN.y);
+      if (uBootK.w < 0.5) {
+        float fl = bh - 0.026 - (0.1 - fz) * 0.34;
+        bc = mix(bc, acc3, side * step(abs(fl), 0.0085) * step(-0.02, fz) * step(fz, 0.11));
+        bc = mix(bc, acc3, side * step(abs(fl - 0.024), 0.004) * step(-0.02, fz) * step(fz, 0.09));
+        bc = mix(bc, vec3(0.62), step(bh, 0.017)); bc = mix(bc, acc3 * 0.8, step(bh, 0.0065));
+        bc = mix(bc, bc * 2.2 + 0.03, step(abs(bh - 0.0205), 0.0012));
+      }
+      float tongue = top * step(0.012, fz) * step(fz, 0.1) * step(0.03, bh) * (1.0 - smoothstep(0.019, 0.022, abs(fx)));
+      bc = mix(bc, bc * 0.55, tongue);
+      bc = mix(bc, vec3(0.8), tongue * step(0.52, fract((fz + abs(fx) * 0.35) / 0.0145)));
+      bc += (0.035 + 0.05 * top) * smoothstep(0.02, 0.05, bh) * (1.0 - tongue); // light along the leather
+      part = mix(part, bc, tnBig2);
+    }
     // trims: a ring collar round the neck, cuffs (a band and a thin line above it), shorts hem, sock tops
     float nr = length(r.xz - uNeck.xz);
     float trim = shirtW * (1.0 - onArm) * step(uKit2.x - 0.02, r.y) * step(nr, 0.12);
@@ -882,6 +900,7 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
       // a far, small man (smallMen.ts SMALL_INK): the skin/hair map's mip bias fades out below fromPx drawing
       // pixels tall (the far mip is already coarse; the extra bias turned faces and hair into flat blocks)
       .replace("#include <map_fragment>", `float tnSmallFar = 1.0 - smoothstep(${SMALL_INK.toPx.toFixed(1)}, ${SMALL_INK.fromPx.toFixed(1)}, 1.8 / max(max(length(dFdx(vViewPosition)), length(dFdy(vViewPosition))), 1e-5));
+float tnBig2 = smoothstep(420.0, 640.0, 1.8 / max(max(length(dFdx(vViewPosition)), length(dFdy(vViewPosition))), 1e-5));
 float tnBig = smoothstep(${MATCH_BIG.fromPx.toFixed(1)}, ${MATCH_BIG.toPx.toFixed(1)}, 1.8 / max(max(length(dFdx(vViewPosition)), length(dFdy(vViewPosition))), 1e-5));
 ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map, vMapUv )", "texture2D( map, vMapUv, uSmall.y * (1.0 - tnSmallFar) * (1.0 - tnBig) )")}${TOON_BODY}${accessories}`)
       .replace("#include <lights_physical_pars_fragment>", lightsPars)
@@ -1009,5 +1028,5 @@ if ((tnTone > 0.5 && uSkinFx.z > 0.0) || uHomeK.x > 0.5) gl_FragColor.rgb = HgSk
 gl_FragColor.a = diffuseColor.a;
 #endif`);
   };
-  mat.customProgramCacheKey = () => "people3d-toon-v23";
+  mat.customProgramCacheKey = () => "people3d-toon-v24";
 }

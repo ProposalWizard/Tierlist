@@ -1,5 +1,5 @@
 /** Weight on top of the clips (lib/star/style3d/moveFeel.ts). npx tsx tests/star/moveFeel.mts */
-import { BLEND, blendFor, feelStep, LEAP, leapAt, leapTo, newFeel } from "../../lib/star/style3d/moveFeel";
+import { BLEND, blendFor, feelStep, LEAP, leapAt, leapTo, meets, newFeel } from "../../lib/star/style3d/moveFeel";
 let bad = 0;
 const ok = (c: boolean, m: string) => { console.log(`  ${c ? "✓" : "✗"} ${m}`); if (!c) bad++; };
 const D = 1 / 60, loco = (n: string) => /^(walk|jog|run|sprint)$/.test(n);
@@ -24,4 +24,6 @@ ok(BLEND.strike <= 0.1 && blendFor("idle", "sprint", loco) <= 0.14 && blendFor("
 const lp = leapTo({ x: 0.3, y: 0, z: 2.6 }, 1); let top = 0, last = 0, jump = 0;
 if (lp) for (let t = -0.6; t < 1; t += D) { const u = leapAt(lp, t)?.up ?? 0; jump = Math.max(jump, Math.abs(u - last)); last = u; top = Math.max(top, u); }
 ok(!!lp && top > 0.2 && jump < 0.12 && last === 0, `a high ball: up ${(top * 100).toFixed(0)} cm to head it and down again, no jump cut`);
-void LEAP; console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);
+const cross = { x: 6, y: 0, z: 2.9, vx: -12, vy: 0, vz: 0 }, him = { x: 0, y: 0, vx: 0, vy: 0 }, edge = meets(cross, him, LEAP.reach, 0.75), at = meets(cross, him, LEAP.reach, 0.75, LEAP.near);
+ok(!!edge && !!at && at.soon > edge.soon && Math.abs(6 - 12 * at.soon - LEAP.near) < 1e-6 && at.z < edge.z - 0.2, `a dropping cross he goes up for where it gets to his head (${at?.z.toFixed(2)} m, not ${edge?.z.toFixed(2)} m)`);
+console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);

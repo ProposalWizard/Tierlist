@@ -38,7 +38,8 @@ import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality
 import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp } from "../three3d/perf";
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
-import { cullSkinned } from "../three3d/cullPeople";
+import { cullWhole } from "../three3d/cullPeople";
+import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
 import { smallBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { makeRealBall } from "../three3d/realBall";
@@ -50,11 +51,13 @@ import { careerBody, REAL_MEN, realHeight, standTall, touchShift, type Touch } f
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
+import { knownPerson } from "../people/known";
 import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
+import { MIRROR, mirrorClip } from "./skillClips";
 import { faceFromUrl } from "../three3d/faceFromUrl";
 import { motionLook } from "../motionLook";
 import { newNumberCanvas, drawShirtNumber } from "../signing3dTextures";
@@ -69,6 +72,7 @@ import { followStep } from "./figureFollow";
 import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
 import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import { addRunClips, isOwnRun, runFacts, runInfoOf } from "./strideRun";
+import { AIR_HIT, AIR_LEG, AIR_MOVES, airAnkle, airClipAt, airClipFor, airHitAt, airLift, airMeet, airStand, type AirClip } from "./airStrike";
 import { createReach, glance, READY, readyPose, smooth as ease, SPREAD, spreadAt, spreadPose } from "./reachPose";
 import { lostStep, ON_BALL, touchLead, tripAt } from "./onTheBall";
 import { createLean } from "./boneLean";
@@ -80,9 +84,9 @@ import { bcPose } from "./broadcastCam";
 import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { CAREER_MEN, SMALL_MEN } from "./smallMen";
-import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera } from "./camZoom";
+import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
 import type { MatchPlace } from "./real/bigMatch";
-import { toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
 import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
@@ -190,6 +194,8 @@ const numberFor = (sid: string): number => {
 };
 
 type Body = {
+  /** The real player he is (EngineFrameFigure.who); absent: a slot with nobody named in it. */
+  who?: string;
   p: Person3D; play: ClipPlayer; look: PersonLook;
   sid: string; as?: string; kitKey: string; faceUrl?: string; faceAsked?: boolean;
   x: number; y: number; vx: number; vy: number; yaw: number;
@@ -259,6 +265,9 @@ type Body = {
   jockey?: number; backing?: boolean;
   /** A team-mate about to go for your ball: how far into that pose, and for how long (reachPose.ts). */
   ready?: number; readyT?: number; leg?: number;
+  /** You, up for a cross (airStrike.ts): the move, where you were as it began, the ball you hit, and how long the match holds it on you. */
+  done?: string;
+  air?: { clip: AirClip; name: string; left: boolean; x: number; y: number; from: number; ball: { x: number; y: number; z: number }; yaw: number; hit?: { total: number; t: number; from: number }; gone?: boolean }; airWas?: { kind: string; ball: { x: number; y: number; z: number } };
   /** The keeper spreading himself: seconds into it, where the ball meets him (m from his middle, in front, up), when it has, how much he holds it. */
   spread?: { t: number; x: number; y: number; z: number; met?: number; holds: number }; struckAt?: { x: number; y: number }; spreadDone?: boolean;
   /** Seconds since he lost the ball at a run (onTheBall.ts). */
@@ -268,7 +277,7 @@ type Body = {
 /** The keeper's height against his team-mates (Harry, 13 Oct 2026: "a little bit taller"): 1.07 = about 13 cm on 1.8 m. */
 const KEEPER_TALL = 1.07;
 
-export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; /** How big the ground is and how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
+export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; /** How big the ground is and how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; /** Who is likely to be seen (squad ids, your team first): their bodies are made ready before the first chance. */ people?: readonly string[]; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
@@ -281,6 +290,8 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
   ]);
   const SK = SkU.default ?? SkU;
   if (lookMod && o.def.real) lookMod.preloadRealLook(THREE, o.tod ?? o.def.real, { play: true });
+  /** The light ring round the ball, asked for every frame (a view being taken down hands the ring back to the drills after this one began). */
+  let ringSet: ((on: boolean) => void) | null = null;
   if (o.def.real) void import("./real/ball").catch(() => null);
   // the goal frame: real size (SIZE3D.goal) with every camera, set before the stadium is built
   if (o.def.real && SIZE3D.goal !== 1) await import("./real/arena").then((m) => m.setArenaGoalScale(SIZE3D.goal)).catch(() => {});
@@ -439,7 +450,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   })();
   const footMat = new THREE.MeshBasicMaterial({ map: footTex, transparent: true, depthWrite: false, opacity: 0.6 });
   const footGeo = new THREE.PlaneGeometry(1, 1);
-  const FEET_MAX = 40;
+  const FEET_MAX = 44;
   const feet = new THREE.InstancedMesh(footGeo, footMat, FEET_MAX);
   feet.count = 0; feet.renderOrder = 2; feet.frustumCulled = false;
   root.add(feet);
@@ -518,8 +529,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const calm = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
+  /** THE KICK CAMERA (kickView.ts): one take, down to the ball where it lies and out after it. `w`: how far in (0..1). `big`: the ball under a held finger, times its size. */
+  const kick = { live: false, low: false, t: 0, tapAt: 0, w: 0, yaw: 0, pitch: 0, at: new THREE.Vector3(), /** Where the ball is on the glass in that view (-1 … 1). */ on: new THREE.Vector2(), pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
+  let mssGone = false; // the ball has really left your foot this kick
   const mssCamObj = new THREE.PerspectiveCamera();
-  const mssV = new THREE.Vector3();
+  const mssV = new THREE.Vector3(), kickFrom = new THREE.Vector2(), kickTo = new THREE.Vector2();
   for (let i = 0; i < GOLD_POOL; i++) {
     const m = new THREE.SpriteMaterial({ map: goldTex, color: "#ffd75e", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const s = new THREE.Sprite(m); s.visible = false; s.renderOrder = 5; root.add(s); goldSparks.push(s);
@@ -614,7 +628,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const list: Body[] = [];
   /** The match's men run our own jog, run and sprint (strideRun.ts). */
   const ownRun = mStyle === "new" && motionLook() === "mocap";
-  const info = (n: string): ReturnType<typeof clipInfo> => (ownRun ? runFacts(n) : null) ?? clipInfo(fb as any, n);
+  const info = (n: string): ReturnType<typeof clipInfo> => (ownRun ? runFacts(n) : null) ?? clipInfo(fb as any, n.endsWith(MIRROR) ? n.slice(0, -MIRROR.length) : n);
   const giveRun = (p: Person3D) => { if (ownRun && fb) addRunClips(THREE, p, strideKey(p.meta, p.toonHead, p.prop)); };
   /** Your dribble run: the move your thumb made and the run's marks (skillPlay.ts; asked below in frame, moveMocap and the ball). */
   const skills = createSkillPlay(THREE, root, loader, (n) => info(n));
@@ -696,7 +710,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // "Players in a 3D match: Style A" (toon/matchLook.ts): every man lit like the Home player, with an ink edge (toon/shader.ts HOME_LIGHT)
   const homeMen = toonOn && matchPlayersStyleLook() === "styleA";
   // ...and built like him: a bigger head and broader at this small size (a man is ~6% of the screen; HOME_MATCH_BUILD)
-  if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(!homeMen)).catch(() => {});
+  if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => { ringSet = setHBallLightRing; setHBallLightRing(!homeMen); }).catch(() => {});
   // The stadium's own light on every match man (toon/shader.ts MATCH_LIGHT; Harry, 25 Dec 2026: "why are the players
   // so BRIGHT"): one set of numbers shared by all the men, changed with the time of day and turned with the camera.
   const sDraw = storyDraw(); // story mode only: null in the real game
@@ -732,7 +746,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (hu) hu.x = homeMen ? 1 : 0;
     if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
-    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !manDraw ? 1 : 0, homeMen ? manDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
+    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !manDraw ? 1 : 0, homeMen ? manDraw?.mapBias ?? SMALL_MEN.mapBias : 0, pu.uSmall.value.z, pu.uSmall.value.w);
     if (manDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
     if (manDraw) (p.outline.material as any).color?.set(manDraw.ink);
     if (noInk) { p.outline.userData.off = true; p.outline.visible = false; }
@@ -748,7 +762,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
     giveRun(p); if (fb) addClips(THREE, p, fb as any);
     homeLight(p);
-    cullSkinned(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
+    cullWhole(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
     matchSizedMap(p);
     lightSmall(p);
     p.root.visible = false;
@@ -768,9 +782,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => [`def${i}`, `mate${i}`]),
     "run0", "run1", "run2", "run3"];
   // Style A match men (homeMen): each his own head, build, height, skin, hair and boots (lib/star/playerLook.ts)
-  const manLook = (sid: string) => playerLookFor({ id: sid, position: sid === "keeper" ? "GK" : undefined });
+  // …and he is the same man in every chance and on every other screen: his looks come from his squad id (`who`), not from the
+  // slot he fills in this chance (RUL-3D-030). A mode with no squads has only the slot.
+  const manLook = (sid: string, who = sid) => playerLookFor({ id: who, position: sid === "keeper" ? "GK" : undefined });
   const headOf = (sid: string): ToonHead | undefined => (toonOn ? storyMan(sid)?.head ?? (sid === "you" ? toonYou().head : homeMen ? manLook(sid).head : toonHeadFor(sid)) : undefined);
-  const spareQueue = LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
+  const spareQueue = toonOn && homeMen && !storyOn() && o.people?.length
+    ? [toonYou().head, ...o.people.slice(0, Math.max(6, SPARE_TARGET) - 1).map((id) => manLook("mate0", id).head)]
+    : LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
   for (let i = 0; i < 6 && spareQueue.length; i++) spares.push(buildShell(spareQueue.shift()));
   const topUpSpares = () => { if (spareQueue.length && built < SPARE_TARGET + 6) spares.push(buildShell(spareQueue.shift())); };
   /** Hold the hips over his spot: a clip's own travel (a step into a pass, a run-up) never walks him off where the 2D put him. */
@@ -836,14 +854,27 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     fig.kickFoot < 0 ? (b.play.has("kick_l") ? "kick_l" : null) : (b.play.has("kick_r") ? "kick_r" : null);
   /** Where the run-up clip is held while the strike screen waits: settled over the ball (kickPlay.ts). */
   const runHold = (clip: string) => Math.max(0.05, settledAt(clip, info(clip)?.contact ?? 1.37));
-  const makeBody = (sid: string, shirt: string, shorts: string): Body => {
-    const st = storyMan(sid);
-    const ml = st ?? (homeMen && sid !== "you" ? manLook(sid) : null);
+  /** Numbers for real players: one that suits his place in the team, his for the match, and never two the same in one shirt. */
+  const shirtNumbers = new Map<string, number>();
+  const numberOf = (sid: string, who?: string): number => {
+    if (!who || storyNumber(sid)) return numberFor(sid);
+    const side = /^(def|chase|td\d)/.test(sid) ? "them" : "us", key = `${side}:${who}`, had = shirtNumbers.get(key);
+    if (had) return had;
+    const pos = knownPerson(who)?.position ?? "", used = new Set([...Array.from(shirtNumbers).filter(([k]) => k.startsWith(side)).map(([, n]) => n), ...(side === "us" ? [1, 9] : [1])]);
+    const like = /CB$/.test(pos) ? [4, 5, 6, 15] : /^[LR]B$|WB$/.test(pos) ? (pos.startsWith("L") ? [3, 12, 23] : [2, 22, 24]) : /DM$/.test(pos) ? [6, 16, 4] : /^[LR][WM]$/.test(pos) ? [11, 7, 17, 21] : /ST$|CF$/.test(pos) ? [9, 19, 18, 20] : [8, 10, 14, 25];
+    let n = like.find((k) => !used.has(k)) ?? 2;
+    while (used.has(n)) n++;
+    shirtNumbers.set(key, n);
+    return n;
+  };
+  const makeBody = (sid: string, shirt: string, shorts: string, who?: string): Body => {
+    const st = storyMan(sid), me = who ?? sid;
+    const ml = st ?? (homeMen && sid !== "you" ? manLook(sid, me) : null);
     const tb = toonOn ? (sid === "you" && !st ? toonYou().body : ml ? ml.body : toonBodyFor(sid)) : undefined;
     const th = toonOn ? (sid === "you" && !st ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
     const spare = bin(th).pop();
     const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
-    if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); lightSmall(p); homeLight(p); }
+    if (!spare) { built++; cullWhole(THREE, p.root); matchSizedMap(p); lightSmall(p); homeLight(p); }
     (p as import("../people3d").Person3D & { fixedHeight?: boolean }).fixedHeight = true; // his age never changes his height in a match (people/ageBody.ts)
     if (tb) setToonBuild(p, tb);
     if (tb && homeMen) p.root.children[0]?.scale.multiply(oneBody ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
@@ -853,7 +884,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const look: PersonLook = {
       skin: toonOn ? (sid === "you" && !st ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
       hair: toonOn ? (sid === "you" && !st ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
-      kit: storyKit(shirt, shorts) ?? { shirt, trim: shorts }, number: st && !st.number ? null : numberTex(numberFor(sid)),
+      kit: storyKit(shirt, shorts) ?? { shirt, trim: shorts }, number: st && !st.number ? null : numberTex(numberOf(sid, who)),
       ...(st?.plain ? { suit: { coat: shirt, trousers: shorts, shirt: st.plain, tie: st.plain, shoes: st.boots } } : {}), // his own clothes (the cage, the garages)
       // his haircut and beard (bald, waves, cornrows, stubble, beard off: playerLook.ts → people/likeness.ts)
       ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark } : {}),
@@ -866,9 +897,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     plainHead(p, look.skin, look.hair ?? "#1b120c");
     // (a man of the story brings his own face; you and the squads have yours: toon/matchFace.ts)
     if (st) st.face?.(p);
-    else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
+    else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid === "you" ? sid : me, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
     if (homeMen && !oneBody) realHeight(p, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1);
-    if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(sid, ml as import("../playerLook").PlayerLook) : null; standTall(p, own, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
+    if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(me, ml as import("../playerLook").PlayerLook) : null; standTall(p, own, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
     relaxHands(THREE, p);
     if (!spare) giveRun(p);
     if (fb && !spare) addClips(THREE, p, fb as any);
@@ -889,12 +920,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };
   };
-  const bodyFor = (sid: string, shirt: string, shorts: string, face?: string): Body => {
+  let bodyFrame = 0;
+  const bodyFor = (sid: string, shirt: string, shorts: string, face?: string, who?: string): Body => {
     let b = bodies.get(sid);
+    // A real player keeps one body all match: when this chance puts somebody else in the slot, the man who was in it steps out
+    // (kept, unseen) and the one named comes in, wherever he was last. Only bodies nobody shows this frame are taken.
+    if (who && sid !== "you" && homeMen && !storyMan(sid) && b?.who !== who) {
+      const his = list.find((m) => m.who === who && m.seen !== bodyFrame);
+      if (b) { bodies.delete(sid); b.init = false; b.p.root.visible = false; }
+      if (his) { if (bodies.get(his.sid) === his) bodies.delete(his.sid); his.sid = sid; his.init = false; his.p.root.visible = true; bodies.set(sid, his); }
+      b = his;
+    }
     // story mode: "you" can be Marv for one kick and Jamie for the next. Each keeps his own body
     const as = sid === "you" ? storyMan(sid)?.key : undefined;
     if (as && b && b.as !== as) { bodies.delete(sid); bodies.set(`you:${b.as}`, b); b = bodies.get(`you:${as}`); if (b) { bodies.delete(`you:${as}`); bodies.set(sid, b); } }
-    if (!b) { b = makeBody(sid, shirt, shorts); b.as = as; bodies.set(sid, b); list.push(b); }
+    if (!b) { b = makeBody(sid, shirt, shorts, who); b.as = as; b.who = who; bodies.set(sid, b); list.push(b); }
     const key = `${shirt}|${shorts}`;
     if (b.kitKey !== key) { b.kitKey = key; b.look.kit = storyKit(shirt, shorts) ?? { shirt, trim: shorts }; dressPerson3d(THREE, b.p, b.look); }
     if (face && face !== b.faceUrl) {
@@ -1070,6 +1110,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   /** The way in, early: from what the match already knows is coming to him. Never moves the moment the ball is met. */
   const seesIt = (b: Body, fig: EngineFrameFigure, f: EngineFrame) => {
+    // met: the rest of it at its own pace (the way in may have been slowed to arrive on time; until 28 Dec 2026 the rest stayed slow, and a header hung in the air). A leap comes down as fast as a man falls.
+    const e = b.early, ea = e && b.state === `once:${e}` ? b.p.actions[e] : null;
+    if (ea && ea.time >= (info(e!)?.contact ?? 0.3)) { ea.timeScale = b.leap ? FALL : 1; b.early = undefined; b.done = e; }
     const bl = f.ball;
     let clip: string | null = null, soon = 0, air = false;
     // he has just brought it down: the touch is seen first, then he goes into the shot
@@ -1082,6 +1125,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     if (!clip || !b.play.has(clip)) { if (b.early && b.state === `once:${b.early}` && b.p.actions[b.early].time < (info(b.early)?.contact ?? 0.3)) b.p.actions[b.early].timeScale = 1; else b.early = undefined; return; }
     const cc = info(clip)?.contact ?? 0.3, a = b.p.actions[clip];
+    if (b.done && b.state !== `once:${b.done}`) b.done = undefined;
+    if (b.done === clip) return; // (he is still in the one he has just made)
     if (b.state === `once:${clip}` && b.early === clip) { if (a.time < cc) a.timeScale = Math.max(0.4, Math.min(4, (cc - a.time) / Math.max(0.02, soon))); return; }
     const w = wayIn(clip, soon);
     if (soon > (WAY_IN[clip] ?? 0) * 1.05 || soon < 0.04) return;
@@ -1102,7 +1147,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     for (const g of f.figures) {
       const b = bodies.get(g.sid);
       if (g.sid === "you" || !b?.init || (shot && g.team === "us")) continue;
-      const up = meets(bl, b, LEAP.reach, 0.75);
+      const up = meets(bl, b, LEAP.reach, 0.75, LEAP.near);
       if (up && up.z > 1.4 && up.z < LEAP.top) { reach.set(g.sid, { ...up, air: true }); continue; }
       const m = meets(bl, b, g.team === "us" ? 0.9 : 0.75, 0.75);
       if (m && m.z <= 1.4) low.push({ sid: g.sid, us: g.team === "us", ...m });
@@ -1111,8 +1156,58 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     let us = 0, them = 0;
     for (const m of low) if (m.us ? us++ < 2 : them++ < 1) reach.set(m.sid, { soon: m.soon, z: m.z, air: false });
   };
+  /** A cross you have just hit: the match's ball has flown its first step (half a metre) before the picture freezes on the contact. It is drawn on his boot or his head until it goes, and is on its own path again this soon after (s). */
+  let airBall: { x: number; y: number; z: number; w: number } | null = null; const AIR_JOIN_S = 0.1, CROSS_LIFT_S = 0.12;
+  /** The same move off his left foot: the clip reflected on his own body, the first time he needs it. */
+  const leftOf = (b: Body, clip: AirClip): string => {
+    const n = clip + MIRROR, c = (fb as any)?.animations.find((q: import("three").AnimationClip) => q.name === clip);
+    if (!b.play.has(n) && c) addClips(THREE, b.p, { ...(fb as any), animations: [mirrorClip(THREE, (fb as any).scene, c, n)] });
+    return b.play.has(n) ? n : clip;
+  };
+  /** You, with a cross on its way to you: the volley or the header itself, on the match's clock (airStrike.ts). True while it has him. */
+  const upForIt = (b: Body, f: EngineFrame, fig: EngineFrameFigure, dt: number): boolean => {
+    const air = f.phase === "aim" ? f.air : null;
+    if (air && (f.kind === "volley" || f.kind === "header")) b.airWas = { kind: f.kind, ball: { x: air.spot.x, y: air.spot.y, z: (air.z ?? 1) + BALL_R * SIZE3D.ball } };
+    else if (f.phase !== "flight" || chanceCut) { b.airWas = undefined; if (!b.air?.gone) b.air = undefined; }
+    const was = b.airWas, struck = !!was && !air && f.phase === "flight";
+    if (was && !b.air && (struck || (air && air.D - air.t <= AIR_HIT.lead && (was.kind === "volley" || air.move)))) {
+      const clip = airClipFor(was.kind, air?.move, was.ball.z);
+      if (clip && b.play.has(clip)) {
+        if (b.turn) { b.yaw = b.turn.start + (b.turn.h * b.turn.d) / b.turn.theta; b.turn = undefined; }
+        const cc = info(clip)?.contact ?? 0.5, from = airClipAt(cc, air ? air.D - air.t : 0);
+        const name = fig.kickFoot < 0 && clip !== "header_stand" && clip !== "header_diving" ? leftOf(b, clip) : clip;
+        b.air = { clip, name, left: name !== clip, x: b.x, y: b.y, from, ball: was.ball, yaw: wrapPi(yawOf(Math.atan2(-was.ball.y, CX - was.ball.x)) + (AIR_MOVES[clip].back ? Math.PI : 0)) };
+        b.play.play(name, { fade: struck ? 0.06 : 0.14, from, speed: 0, once: true });
+        b.state = `once:${name}`;
+      }
+    }
+    const m = b.air;
+    if (!m || m.gone) return false;
+    const a = b.p.actions[m.name], cc = info(m.clip)?.contact ?? 0.5;
+    if (!a || b.state !== `once:${m.name}`) { b.air = undefined; return false; }
+    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0, from: a.time }; if (f.ball) airBall = { x: m.ball.x - f.ball.x, y: m.ball.y - f.ball.y, z: m.ball.z - f.ball.z - BALL_R * SIZE3D.ball, w: 1 }; }
+    if (m.hit) {
+      const held = fig.kickIn ?? 0;
+      // the ball has gone: the rest of the move at its own pace
+      if (held <= 0) { a.time = Math.max(a.time, cc); a.timeScale = 1; m.hit.t += dt; if (a.time > cc + AIR_MOVES[m.clip].off + 0.1) m.gone = true; }
+      else { a.time = airHitAt(cc, held, m.hit.total, m.hit.from); a.timeScale = 0; }
+    } else if (air) { a.time = Math.max(a.time, airClipAt(cc, air.D - air.t, !!AIR_MOVES[m.clip].ankle)); a.timeScale = 0; }
+    b.yaw += wrapPi(m.yaw - b.yaw) * Math.min(1, dt * 12);
+    b.kicking = fig.kick; b.settle = 0;
+    b.play.update(dt);
+    b.p.mixer.update(dt);
+    return true;
+  };
+  const FALL = 0.75;
+  /** Out of a kick into the next step: the leg he struck with comes down first. */
+  const outOfKick = (b: Body, left: boolean) => {
+    const n = "walk", lands = info(n)?.plants?.[left ? "L" : "R"]?.find(([p0, p1]) => p1 - p0 > 0.05)?.[0] ?? 0, d = clipDur(b, n);
+    b.play.play(n, { fade: KICK_PLAY.outFade, from: (lands - KICK_PLAY.outEarly + d) % d });
+    b.state = n; b.sw = nowT;
+  };
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
+    if (fig.sid === "you" && upForIt(b, f, fig, dt)) return;
     const u = sp / (b.k * figNow() * legs);
     const onceActive = () => {
       if (!b.state.startsWith("once:")) return false;
@@ -1210,7 +1305,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.kicking = fig.kick;
     if (b.leadTo !== undefined) {
       const a = b.state.startsWith("once:") ? b.p.actions[b.state.slice(5)] : undefined;
-      if (a && a.time < b.leadTo) a.timeScale = Math.max(1, leadFor(b.state.slice(5)) / RUSH.time); else { if (a) a.timeScale = 1; b.leadTo = undefined; }
+      if (a && a.time < b.leadTo) a.timeScale = Math.max(1, leadFor(b.state.slice(5)) / RUSH.time); else { if (a) a.timeScale = b.leap && b.state === "once:header_stand" ? FALL : 1; b.leadTo = undefined; }
     }
     // after contact: the follow-through at the kick's own pace
     if (b.kickStyle && b.state === `once:${b.kickStyle.clip}`) {
@@ -1231,7 +1326,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         if (b.turn) { b.yaw = b.turn.start + (b.turn.h * b.turn.d) / b.turn.theta; b.turn = undefined; }
         const a = b.p.actions[c], cc = info(c)?.contact ?? 0.3;
         // he saw it coming and is already on his way into it: the rest of the way now, not again from the start
-        if (b.early === c && b.state === `once:${c}` && a && a.time > cc - 0.3 && a.time < cc + 0.2) { if (a.time < cc) b.leadTo = cc; started = true; }
+        if ((b.early ?? b.done) === c && b.state === `once:${c}` && a && a.time > cc - 0.3 && a.time < cc + 0.2) { if (a.time < cc) b.leadTo = cc; else a.timeScale = b.leap ? FALL : 1; started = true; }
         else {
           started = startOnce(b, c, Math.max(0, f.t - fig.act.start));
           b.leap = started && c === "header_stand" && f.ball ? leapTo({ x: f.ball.x - b.x, y: f.ball.y - b.y, z: f.ball.z }, b.k * figNow()) : undefined;
@@ -1246,10 +1341,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       else if (f.goalSide && b.play.has("dejected") && sp < 0.5) oneShotThenIdle(b, "dejected");
       else if (b.kickStyle && b.state === `once:${b.kickStyle.clip}`) {
         // out of the kick: the leg he struck with comes down into the next step, his weight goes over it
-        const n = "walk", left = b.kickStyle.clip === "kick_l";
-        const lands = info(n)?.plants?.[left ? "L" : "R"]?.find(([p0, p1]) => p1 - p0 > 0.05)?.[0] ?? 0, d = clipDur(b, n);
-        b.play.play(n, { fade: KICK_PLAY.outFade, from: (lands - KICK_PLAY.outEarly + d) % d });
-        b.state = n; b.sw = nowT; b.outWalk = true; b.watch = true;
+        outOfKick(b, b.kickStyle.clip === "kick_l");
+        b.outWalk = true; b.watch = true;
       } else {
         if (b.outWalk && (u > 2.4 || sp < MO.idleBelow)) b.outWalk = undefined;
         if (b.jockey) jockey(b, fig, u); else {
@@ -1484,17 +1577,60 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return { x: x * Math.cos(yaw) + z * Math.sin(yaw), y: -x * Math.sin(yaw) + z * Math.cos(yaw) };
   };
 
+  /**
+   * THE MAN WHO SENDS IT. The match says when a cross to you is struck and from where (f.air); he takes his last steps into it, the
+   * boot is on the ball as it goes, he swings through and walks back into his place. Until 28 Dec 2026 he stood there with the ball
+   * in his hips and it flew off by itself. The ball, its moment and its path are the match's.
+   */
+  let crosser: { sid: string; clip: string; yaw: number; x: number; y: number; snap: boolean; t: number; off?: { x: number; y: number } } | null = null;
+  const CROSS = { reach: 1.4, through: 0.5, back: 1.3, ease: 0.3 };
+  const whoCrosses = (f: EngineFrame) => {
+    const air = f.phase === "aim" ? f.air : null;
+    if (f.phase === "result" || chanceCut) { crosser = null; return; }
+    if (!air || crosser || air.t > -0.15 || (f.kind !== "volley" && f.kind !== "header")) return;
+    let near = CROSS.reach, g: EngineFrameFigure | null = null;
+    for (const q of f.figures) if (q.team === "us" && q.sid !== "you") { const d = Math.hypot(q.x - air.from.x, q.y - air.from.y); if (d < near) { near = d; g = q; } }
+    const b = g ? bodies.get(g.sid) : undefined, clip = "kick_r";
+    if (g && b?.init && b.play.has(clip) && info(clip)?.contact !== undefined) crosser = { sid: g.sid, clip, x: air.from.x, y: air.from.y, yaw: yawOf(Math.atan2(air.spot.y - air.from.y, air.spot.x - air.from.x)), snap: Math.hypot(b.vx, b.vy) < 0.6, t: 0 };
+  };
+  /** Where he is for it this frame (pitch m), or null: not his, or over. */
+  const crossAt = (b: Body, f: EngineFrame, dt: number, at: { x: number; y: number }): { x: number; y: number; on: boolean } | null => {
+    const c = crosser;
+    if (!c || c.sid !== b.sid) return null;
+    const air = f.phase === "aim" ? f.air : null, cc = info(c.clip)?.contact ?? 1.37;
+    if (c.off || !air || air.t > CROSS.through) {
+      if (!c.off) { c.off = { x: b.x - at.x, y: b.y - at.y }; if (b.state === `once:${c.clip}`) outOfKick(b, false); }
+      const d = Math.hypot(c.off.x, c.off.y), k = d > 0.02 ? Math.max(0, 1 - (CROSS.back * dt) / d) : 0;
+      c.off.x *= k; c.off.y *= k;
+      return k ? { x: at.x + c.off.x, y: at.y + c.off.y, on: false } : null;
+    }
+    const n = c.clip, t = cc + air.t, z = figNow();
+    c.t += dt;
+    if (b.state !== `once:${n}`) { b.turn = undefined; b.play.play(n, { fade: c.snap ? 0 : 0.15, from: Math.max(0, t), speed: 0, once: true }); b.state = `once:${n}`; }
+    const a = b.p.actions[n]; a.time = Math.max(0, t); a.timeScale = 0;
+    // stood so that the boot meets the ball at the kick, brought there by the kick's own strides
+    const co = Math.cos(c.yaw), q = Math.sin(c.yaw), lx = CROSS_BALL[0] * b.k * z, lz = CROSS_BALL[1] * b.k * z + BALL_MORE, go = strode(b, n, Math.max(0, t), c.yaw, z);
+    const to = { x: c.x - (lx * co + lz * q) + go.x, y: c.y - (-lx * q + lz * co) + go.y }, e = c.snap ? 1 : ease(c.t / CROSS.ease);
+    b.yaw += wrapPi(c.yaw - b.yaw) * (c.snap ? 1 : Math.min(1, dt * 12));
+    return { x: at.x + (to.x - at.x) * e, y: at.y + (to.y - at.y) * e, on: true };
+  };
+  /** kick_r at the ball: the ball's middle from his root (to his left, in front), a ball of the old size. */
+  const CROSS_BALL: [number, number] = [-0.41, 0.23];
   /** One outfield man for this frame. */
   const placeFigure = (fig: EngineFrameFigure, f: EngineFrame, dt: number, frameNo: number, at: { x: number; y: number }) => {
     // Faces: off. Photos fitted for a head seen face-on read as a pale mask from
     // this high camera (seen in the stills); at 60 px a plain head reads better.
-    const b = bodyFor(fig.sid, fig.shirt, fig.shorts, faces ? fig.face : undefined);
+    bodyFrame = frameNo;
+    const b = bodyFor(fig.sid, fig.shirt, fig.shorts, faces ? fig.face : undefined, fig.who);
     b.seen = frameNo;
     if (dt > 0) leans.putBack(b.p);
     b.tx = at.x; b.ty = at.y;
     // he follows the 2D spot at a man's pace (style3d/figureFollow.ts): a jump in the 2D spot is
     // caught up over a few frames, not drawn as a teleport; a cut (> FOLLOW.snapM) is taken at once
+    const cr = crosser && b.init && !chanceCut ? crossAt(b, f, dt, at) : null;
+    if (cr) at = cr;
     const fw = !b.init || chanceCut ? { x: at.x, y: at.y, snapped: true }
+      : cr?.on ? { x: at.x, y: at.y, snapped: false }
       : animFix ? followStep(b, at, dt)
       : { x: at.x, y: at.y, snapped: Math.hypot(at.x - b.x, at.y - b.y) > 4 };
     const fresh = fw.snapped;
@@ -1525,7 +1661,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     else if (fig.sid === "you" && (f.phase === "aim" || f.phase === "runup")) want = yawOf(Math.atan2(0 - b.y, CX - b.x));
     else if (bl && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.4) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
-    if (mo) moveMocap(b, fig, f, dt, sp, want);
+    if (cr?.on) { b.vx *= 0.8; b.vy *= 0.8; b.play.update(dt); b.p.mixer.update(dt); }
+    else if (mo) moveMocap(b, fig, f, dt, sp, want);
     else {
     if (want !== null) turnTo(b, want, dt, sp > 0.7 ? 7 : 4);
     // what he is doing
@@ -1580,16 +1717,30 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (dt > 0 && b.shown) { b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; } else { b.vx = 0; b.vy = 0; }
       b.x = nx; b.y = ny;
     } else if (b.strike && !b.windup) b.strike = undefined;
+    // a cross to you: to the spot where his boot or his forehead is on the ball
+    let airUp = 0;
+    if (b.air && !b.air.gone) {
+      const m = b.air, cc = info(m.clip)?.contact ?? 0.5, t = b.p.actions[m.name].time, to = airStand(m.clip, m.ball, m.yaw, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), e = ease((t - m.from) / Math.max(0.05, cc - AIR_HIT.lag - m.from));
+      const nx = m.x + (to.x - m.x) * e, ny = m.y + (to.y - m.y) * e;
+      b.vx = 0; b.vy = 0; b.x = nx; b.y = ny;
+      airUp = to.up * airLift(m.clip, t - cc);
+    }
     // a full-power strike: a little hop off the standing foot as the leg follows through
     const hopT = mo && b.kickStyle?.hop && b.kickT !== undefined ? b.kickT : -1;
     const hop = hopT >= 0 && hopT < 0.32 ? b.kickStyle!.hop * Math.sin((hopT / 0.32) * Math.PI) * b.k * fs : 0;
-    const sh = homeMen ? touchFor(b, dt, fig.sid === "you" && !!b.footAt?.[b.state.slice(5)]) : null;
+    const sh = homeMen ? touchFor(b, dt, fig.sid === "you" && (!!b.air || !!b.footAt?.[b.state.slice(5)])) : null;
     // up for a header: off the ground so his head gets to the ball, over to it a little, and down again (moveFeel.ts)
     const lp3 = b.leap ? leapAt(b.leap, b.state === "once:header_stand" ? b.p.actions.header_stand.time - (info("header_stand")?.contact ?? 0.5) : 9) : null;
     if (b.leap && !lp3) b.leap = undefined;
-    b.p.root.position.set(b.x - CX - ox + (sh?.x ?? 0) + (lp3?.x ?? 0), hop + (sh?.y ?? 0) + (lp3?.up ?? 0), b.y - oz + (sh?.z ?? 0) + (lp3?.y ?? 0));
+    b.p.root.position.set(b.x - CX - ox + (sh?.x ?? 0) + (lp3?.x ?? 0), hop + airUp + (sh?.y ?? 0) + (lp3?.up ?? 0), b.y - oz + (sh?.z ?? 0) + (lp3?.y ?? 0));
     b.p.root.rotation.set(0, b.yaw, 0);
     b.p.root.scale.setScalar(fs);
+    if (dt > 0 && b.air && !b.air.gone && AIR_MOVES[b.air.clip].ankle) {
+      // the last of the way: his own boot onto the ball
+      const m = b.air, k = airAnkle(m.clip, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), c = Math.cos(b.yaw), q = Math.sin(b.yaw), r = b.p.root.position, dx = m.ball.x - CX - r.x, dz = m.ball.y - r.z;
+      const w = airMeet(b.p.actions[m.name].time - (info(m.clip)?.contact ?? 0.5));
+      if (w > 0) { b.p.root.updateMatrixWorld(true); const S = m.left ? "Left" : "Right"; reachFor.limb(b.p, `${S}UpLeg`, `${S}Leg`, `${S}Foot`, [dx * c - dz * q + k[0], m.ball.z - r.y + k[1], dx * q + dz * c + k[2]], [m.left ? 0.35 : -0.35, 0.2, 1], w); }
+    }
     b.p.root.visible = true;
   };
 
@@ -1606,7 +1757,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return `#${c.setHSL(hsl.h, 1, 0.56).getHexString()}`;
   };
   const placeKeeper = (k: NonNullable<EngineFrame["keeper"]>, f: EngineFrame, dt: number, frameNo: number) => {
-    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined);
+    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined, k.who);
     // never capped below full white by the Home light (its 0.95 cap keeps shorts from blooming; he can glow)
     const hu = (b.p.u as any).uHome?.value;
     if (hu && !sDraw) hu.z = 1.6;
@@ -1683,7 +1834,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const q = b.spread, leg = legOf(b), w = ease(q.t / SPREAD.out) * (q.met === undefined ? 1 : 1 - ease((q.t - q.met - (q.holds > 0 ? 0.7 : SPREAD.hold)) / SPREAD.up)), c = Math.cos(b.yaw), n = Math.sin(b.yaw), step = (q.y - SPREAD.back * leg) * w; // a step out to it, or back from it
       b.p.root.position.x += step * n; b.p.root.position.z += step * c;
       const dx = q.x - step * n, dz = q.y - step * c; // the ball from where he is drawn, turned into his own frame
-      if (dt > 0) spreadPose(reachFor, b.p, w, [dx * c - dz * n, q.z + BALL_R, Math.max(dx * n + dz * c, 0.2 * leg)], ease(q.holds));
+      if (dt > 0) spreadPose(reachFor, b.p, w, [dx * c - dz * n, q.z + BALL_R * SIZE3D.ball, Math.max(dx * n + dz * c, 0.2 * leg)], ease(q.holds));
     }
     b.p.root.visible = true;
   };
@@ -1851,6 +2002,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let camCut = false;
   /** The camera this frame was drawn with. */
   let camNow: Match2DCamera | null = null;
+  /** How much of the chosen distance the camera is at now (1 aiming, ZOOM_PLAY playing), on a soft spring. */
+  const zoomIn = { k: 1, v: 0, t: -1 };
   const m2 = { key: "", pick: null as { elevDeg: number; fov: number } | null, aimBall: null as { x: number; y: number } | null };
   /** The camera swipe (match2dCam.ts ORBIT): degrees turned round the ball now, where it is heading, a finger on it. */
   /** The turned camera's framing, eased frame to frame (match2dCam.ts solveTurnFit / easeFit). */
@@ -1869,6 +2022,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const saveLock = () => { try { localStorage.setItem(LOCK_KEY, JSON.stringify(camLock)); } catch { /* private mode */ } };
   if (camLock.on) { orbit.target = orbit.deg = camLock.deg; orbit.tiltTarget = orbit.tilt = camLock.tilt; }
   (window as unknown as { __cam3dTilt?: (deg: number) => void }).__cam3dTilt = (deg: number) => { orbit.tiltTarget = clampTilt(deg); orbit.tilt = orbit.tiltTarget; }; // dev/test: stills of a tilted view
+  /** The stand on your side of a corner is cut this far outside the touchline, m (its front wall stands at 6). */
+  const CORNER_CUT_M = 5.9;
   /** The one absolute size (size3d.ts), which the set-piece camera frames around: never per chance. */
   const mScale = matchScale();
   /**
@@ -1901,7 +2056,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const key = `${f.kind}|${facing}|${tilt ? tilt.deg : 0}|${Math.round(W2)}|${Math.round(H2)}`;
     // a full-power drag is a length on the glass that follows from the 2D canvas's own width, whatever the picture's
     const dragPx = SET_PIECE_CAM.dragRoomW * W2, S = W === W2 ? SET_PIECE_CAM : { ...SET_PIECE_CAM, dragRoomW: dragPx / W };
-    const zoom = f.run ? 0 : camZoom(); // your dribble run has its own view (gameCam.ts RUN_CAM): no zoom, no turning
+    // your dribble run has its own view (gameCam.ts RUN_CAM): no zoom, no turning
+    let zoom = f.run ? 0 : camZoom();
+    if (gameCam && zoom > 0) {
+      // further back to look and aim, in a little as the ball is played, and still while a finger is on the picture (camZoom.ts)
+      const to = f.phase === "aim" || f.leadIn ? 1 : f.goalSide === "us" ? ZOOM_GOAL : ZOOM_PLAY, zdt = Math.max(0, Math.min(0.1, f.t - zoomIn.t));
+      if (zoomIn.t < 0 || camCut || f.run) { zoomIn.k = to; zoomIn.v = 0; }
+      else if (touch.id === -1 && !pinch.on) { const om = 2 / ZOOM_EASE_S, x = om * zdt, e = Math.exp(-x), d = zoomIn.k - to, n = (zoomIn.v + om * d) * zdt; zoomIn.v = (zoomIn.v - om * n) * e; zoomIn.k = to + (d + n) * e; }
+      zoomIn.t = f.t;
+      zoom *= zoomIn.k;
+    }
     let def: Match2DCamera | null = null;
     if (gameCam) {
       // while the build-up plays, the chance's own camera is worked out from where the CHANCE has everybody
@@ -1929,7 +2093,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the game camera, 1 = the whole
     // scenario, -1 = closest. It only moves the camera; it keeps between chances.
     const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
-    const cz = zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
+    const cz = gameCam && zoom > 0 && director.now ? pullBack(f.phase === "flight" || f.phase === "result" ? director.play ?? director.now : director.now, far, zoom, W, H, ground, f.phase === "flight" || f.phase === "result", f.phase === "flight" ? f.ball : null) : zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
     const elevDeg = cz.elevDeg + camHeightTest() - (gameCam ? sDraw?.tilt ?? 0 : 0); // the camera-height test slider (0 in the game)
     const c0 = { ...cz, elevDeg, elev: (elevDeg * Math.PI) / 180 };
     const cKept = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
@@ -2009,7 +2173,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         arenaClip.constant += (cap - arenaClip.constant) * Math.min(1, orbit.centre);
       }
       const over = overStand(c, spotOf);
-      if (over) seatClip.constant = 1e6;
+      // a corner is taken with the camera over the stand behind you: that stand is not drawn (Harry, 28 Dec 2026: "too much crowd"), everything
+      // on the pitch's side of its front is. A turned camera keeps its seats, as before.
+      const cornerSide = gameCam && over && f.kind === "corner" && !orbit.deg && !orbit.tilt && m2.aimBall ? Math.sign(m2.aimBall.x - CX) : 0;
+      if (cornerSide) { seatClip.normal.set(-cornerSide, 0, 0); seatClip.constant = CX + CORNER_CUT_M; arenaClip.copy(seatClip); }
+      else if (over) seatClip.constant = 1e6;
       // ...and its crowd, which faces the pitch, is seen from behind: drawn both sides while it is
       // (kept while it is in this scene: looking for it by name walked every part of every man, every frame)
       let up = crowdSeen; while (up && up !== scene) up = up.parent;
@@ -2592,7 +2760,49 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       mssKick = false;
       if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } };
       const kickBall = f.ball ?? (mssAim ? { x: mssAim.from.x, y: mssAim.from.y } : null); // the 2D hands no ball while the kick screen is up: it is where the aim began
-      if (mssFlags().kickScreen && f.phase === "contact" && kickBall) {
+      const still = f.kind !== "header" && f.kind !== "volley"; // a ball in the air keeps its own view below
+      const low = kick.low = mssFlags().kickScreen && f.phase === "contact" && still && !!kickBall && mssKickBall.ball3d;
+      /** Struck, but the match still holds the ball on its spot for a beat: the boot meets it when this ends (s). */
+      const heldFor = (f.figures.find((g) => g.sid === "you") as { kickIn?: number } | undefined)?.kickIn ?? 0;
+      if (low) {
+        // just the ball, the goal (or where it is going) behind it; its box follows it, below
+        const kb = kickBall!, kx = mssAim ? mssAim.to.x - mssAim.from.x : CX - kb.x, kz = mssAim ? mssAim.to.y - mssAim.from.y : -kb.y;
+        if (!kick.live) { kick.live = true; kick.t = 0; kick.tapAt = 0; kick.yaw = kick.pitch = 0; }
+        kick.t += dt; kick.tapAt = mssKickBall.tap?.at ?? 0;
+        const br = BALL_R * SIZE3D.ball;
+        // your head, where the finger asks it to be; it stands still while you pick the spot, and from the tap
+        const lk = mssKickBall.look, le = lk.hold || kick.tapAt ? 0 : 1 - Math.exp(-dt / LOOK.s);
+        kick.yaw += (lk.yaw - kick.yaw) * le; kick.pitch += (lk.pitch - kick.pitch) * le;
+        const v = lookRound(kickCam(kb, { x: kx, y: kz }, br, camera.aspect), kb, kick.yaw, kick.pitch, camera.aspect);
+        kick.at.set(kb.x - CX, br, kb.y);
+        kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]); kick.fov = v.fov;
+        mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
+        kick.q.copy(mssCamObj.quaternion);
+        mssCamObj.fov = v.fov; mssCamObj.aspect = camera.aspect; mssCamObj.updateProjectionMatrix(); mssCamObj.updateMatrixWorld();
+        mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
+        kick.w = calm ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
+      }
+      // out again from the tap, so the kick itself is seen from the play distance
+      if (kick.live && !low && !kick.tapAt) kick.tapAt = performance.now(); // (your time ran out: nothing was tapped)
+      if (kick.live && (kick.tapAt || !low)) kick.w = calm || camCut || !kick.tapAt ? 0 : Math.max(0, 1 - Math.max(0, performance.now() - kick.tapAt) / 1000 / KICK_CAM.outS);
+      if (!low && kick.w <= 0) kick.live = false;
+      if (kick.live) {
+        const kw = kick.w * kick.w * (3 - 2 * kick.w);
+        // the ball it goes down to never leaves the picture on the way: its place on the glass goes straight from the one view to the other
+        const seen = (o: typeof kickFrom) => { camera.updateMatrixWorld(); mssV.copy(kick.at).applyMatrix4(camera.matrixWorldInverse); const t = Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.05, -mssV.z); return o.set(mssV.x / (t * camera.aspect), mssV.y / t); };
+        seen(kickFrom);
+        camera.position.lerp(kick.pos, kw); camera.quaternion.slerp(kick.q, kw);
+        camera.fov += (kick.fov - camera.fov) * kw; camera.near = 0.05; camera.far = 700;
+        if (kw < 1) {
+          kickFrom.lerp(kickTo.copy(kick.on), kw);
+          const t = Math.tan((camera.fov * Math.PI) / 360);
+          for (let n = 0; n < 2; n++) { seen(kickTo); camera.rotateX(Math.atan(kickTo.y * t) - Math.atan(kickFrom.y * t)); camera.rotateY(Math.atan(kickFrom.x * t * camera.aspect) - Math.atan(kickTo.x * t * camera.aspect)); }
+        }
+        camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+        arenaClip.constant = 1e6; seatClip.constant = 1e6;
+        lean *= 1 - kw;
+      }
+      if (mssFlags().kickScreen && f.phase === "contact" && kickBall && !still) {
         const kb = kickBall;
         let kx = CX - kb.x, kz = -kb.y;
         if (mssAim) { kx = mssAim.to.x - mssAim.from.x; kz = mssAim.to.y - mssAim.from.y; }
@@ -2649,20 +2859,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       // a small shake as the boot meets the ball, and again when a glove, a post or the net stops it (./mss/impact.ts)
       if (mssFlags().impactFx && !calm) {
-        const b = f.ball, struck = mssPrevPhase !== "flight" && f.phase === "flight";
+        const b = f.ball, struck = !mssGone && f.phase === "flight" && heldFor <= 0;
+        if (struck) mssGone = true; else if (f.phase !== "flight") mssGone = false;
         const knock = b && mssVel && f.phase === "flight" && !struck ? Math.hypot(b.vx - mssVel.x, b.vy - mssVel.y, b.vz - mssVel.z) : 0;
         if (b && struck) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(b.vx, b.vy, b.vz) / 28); if (mssFlags().thump) kickThump(mssShakeP); }
         else if (knock > KNOCK_MS) { mssShakeT = 0; mssShakeP = Math.min(1, knock / 40); }
         mssVel = b && (struck || f.phase === "flight") ? { x: b.vx, y: b.vy, z: b.vz } : null;
         mssShakeT += dt;
-        const sh = shakeAmount(mssShakeT, mssShakeP);
+        const sh = shakeAmount(mssShakeT, mssShakeP) * (kick.live ? 0.35 : 1); // (close in, a small shake is a big one)
         if (sh > 0) { camera.position.x += (Math.random() - 0.5) * sh; camera.position.y += (Math.random() - 0.5) * sh; camera.position.z += (Math.random() - 0.5) * sh; camera.updateMatrixWorld(); }
       }
       mssPrevPhase = f.phase;
       // people
       skills.frame(f);
       const you = f.figures.find((g) => g.sid === "you");
-      whoNext(f);
+      whoNext(f); whoCrosses(f);
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
         // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
@@ -2734,12 +2945,27 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const own = Array.isArray(m) ? undefined : m?.userData?.solidOwn;
           if (own) { own.uSolidBase.value = b.p.root.position.y; own.uSolidScale.value = b.p.root.scale.x || 1; }
           // the foot shades: one instanced draw for every man (9 Oct 2026: was a draw each)
-          if (solidOn && b.p.root.visible && nFeet < FEET_MAX) {
+          if (solidOn && b.p.root.visible && nFeet < FEET_MAX && !(b.sid === "you" && kick.live && kick.w > 0.4)) { // (you are not in the kick screen: nor are your boots' shades)
             const sc = b.p.root.scale.x || 1;
             footE.set(-Math.PI / 2, 0, -b.yaw);
             footP.set(b.p.root.position.x, 0.02, b.p.root.position.z); footS.set(0.52 * sc, 0.4 * sc, 1);
             feet.setMatrixAt(nFeet++, footMx.compose(footP, footQ.setFromEuler(footE), footS));
           }
+        }
+        // the kick camera is a metre and a half off: a soft shade under each of your boots and the ball, where they really are
+        const yk = kick.live && kick.w > 0.3 ? bodies.get("you") : undefined;
+        if (yk && yk.p.root.visible) {
+          const shade = (x: number, z: number, yaw: number, w: number, l: number) => { if (nFeet >= FEET_MAX) return; footE.set(-Math.PI / 2, 0, -yaw); footP.set(x, 0.022, z); footS.set(w, l, 1); feet.setMatrixAt(nFeet++, footMx.compose(footP, footQ.setFromEuler(footE), footS)); };
+          yk.p.root.updateMatrixWorld(true);
+          for (const [ankle, toe] of [["LeftFoot", "LeftToeBase"], ["RightFoot", "RightToeBase"]]) {
+            const a = yk.p.bones[ankle], t = yk.p.bones[toe];
+            if (!a || !t) continue;
+            a.getWorldPosition(handA); t.getWorldPosition(handB);
+            const up = Math.max(0, Math.min(1, 1 - (Math.min(handA.y, handB.y) - 0.06) / 0.25)); // higher off the grass: smaller, then none
+            if (up > 0.05) shade(handA.x * 0.35 + handB.x * 0.65, handA.z * 0.35 + handB.z * 0.65, Math.atan2(handB.x - handA.x, handB.z - handA.z), 0.24 * up, 0.44 * up);
+          }
+          const kb = f.ball ?? takerBall, kz = f.ball?.z ?? 0;
+          if (kb && kz < 0.3) shade(kb.x - CX, kb.y, 0, 0.3, 0.3);
         }
         feet.count = nFeet;
         feet.instanceMatrix.needsUpdate = true;
@@ -2747,6 +2973,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the ball
       const fb0 = f.ball;
       ball.visible = !!fb0;
+      ringSet?.(!homeMen && !kick.live);
       if (fb0) {
         // New camera: the ball at the men's own scale (0.22 m × the men's size: true proportions)
         const bs = SIZE3D.ball; // one size with every camera
@@ -2768,10 +2995,15 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = legOf(rb) / 0.756, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
           if (pace > 0.8) carry.u = ((((ra.time - (info(rb.state)?.plants?.R?.[0]?.[0] ?? 0)) / T + ON_BALL.early) % 1) + 1) % 1;
           carry.w = Math.min(1, carry.w + dt / ON_BALL.blend);
-          const e = carry.w * carry.w * (3 - 2 * carry.w), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k, x = -ON_BALL.across * k;
+          const e = carry.w * carry.w * (3 - 2 * carry.w), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k + BALL_MORE, x = -ON_BALL.across * k;
           v.x += (rb.x - CX + lead * q + x * c - v.x) * e; v.z += (rb.y + lead * c - x * q - v.z) * e;
         } else carry.w = 0;
         if (you?.kickIn !== undefined && fb0.z < 0.15) v.y = BALL_R * bs; // struck, but not gone yet: still on the grass under his boot
+        if (crosser && f.air && f.phase === "aim" && f.air.t < CROSS_LIFT_S) { const e = ease(Math.max(0, f.air.t) / CROSS_LIFT_S); v.y = BALL_R * bs + (v.y - BALL_R * bs) * e; }
+        if (airBall) {
+          if (f.phase !== "flight" || chanceCut) airBall = null;
+          else { if (you?.kickIn === undefined) airBall.w = Math.max(0, airBall.w - dt / AIR_JOIN_S); v.x += airBall.x * airBall.w; v.y += airBall.z * airBall.w; v.z += airBall.y * airBall.w; if (!airBall.w) airBall = null; }
+        }
         skills.ball(v, bodies.get("you"), dt, bs); // a skill move has it: where his boots send it (skillPlay.ts)
         const dd = Number.isFinite(lastBall.x) ? v.distanceTo(lastBall) : 0;
         if (dd > 1e-4 && dd < 3) {
@@ -2788,24 +3020,32 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         hball?.update(dt, { x: fb0.vx, y: fb0.vz, z: fb0.vy });
       }
       ballShadow.visible = !!fb0 && !h;
-      if (mssKick) { // the kick screen draws the ball and you itself: neither stands in the lens
-        const eye = !!(window as unknown as { __ev3dDiag?: { eye?: number[] } }).__ev3dDiag?.eye;
-        ball.visible = eye; ballShadow.visible = false;
-        const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = eye;
-        if (mssKickBall.ball3d) {
-          // the real ball model exactly where the screen's own ball sits (the box a tap is measured on), turning slowly
-          const q = container.getBoundingClientRect(), k = mssKickBall.el?.getBoundingClientRect(), dd = 1.3;
-          const on = !!k && k.width > 0 && q.height > 0, wide = on ? k!.width : 0.56 * size.w;
-          const cx = on ? k!.left + wide / 2 - q.left : size.w / 2, cy = on ? k!.top + wide / 2 - q.top : size.h - 0.1 * size.w - wide / 2;
-          mssV.set((cx / Math.max(1, size.w)) * 2 - 1, 1 - (cy / Math.max(1, size.h)) * 2, 0.5).unproject(camera); // a point under its middle...
-          camera.worldToLocal(mssV); mssV.multiplyScalar(-dd / mssV.z); // ...brought to 1.3 m from the lens
-          camera.localToWorld(mssV);
-          ball.position.copy(mssV);
-          ball.scale.setScalar(((wide / Math.max(1, size.h - topBar)) * 2 * dd * Math.tan((camera.fov * Math.PI) / 360)) / BALL_R);
-          ball.rotation.y = nowT * 0.5;
-          ball.visible = true; ballShadow.visible = false;
-        }
+      if (kick.live) {
+        // you, while the lens is right by you (just the ball): there again as soon as it is a step or two away, so your kick is seen
+        const yb = bodies.get("you"); if (yb && Math.hypot(yb.p.root.position.x - camera.position.x, 1 - camera.position.y, yb.p.root.position.z - camera.position.z) < 2.6) yb.p.root.visible = false;
+        // a man standing between the lens and the ball, or beside the lens, would fill the picture: he is not drawn for this view
+        const kb = f.ball ?? takerBall, reach = kb ? 0.7 * Math.hypot(kick.pos.x - (kb.x - CX), kick.pos.z - kb.y) : 0;
+        for (const b of list) if (b.sid !== "you" && kick.w > 0.3 && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
       }
+      if (kick.low) {
+        // where it lies, and as big as it is, always: the spot is picked on the ball at the bottom of the screen (ContactBall)
+        const kb = kickBall!;
+        ball.visible = true; ball.scale.setScalar(SIZE3D.ball);
+        ballV.set(kb.x - CX, BALL_R * SIZE3D.ball, kb.y);
+        ball.position.copy(ballV); lastBall.copy(ballV);
+        ballShadow.visible = !h; ballShadow.position.set(ballV.x, 0.01, ballV.z);
+        camera.updateMatrixWorld(); mssV.copy(ballV).applyMatrix4(camera.matrixWorldInverse);
+        const H = Math.max(1, size.h - topBar), away = Math.max(0.1, -mssV.z), q = container.getBoundingClientRect();
+        const across = (ballV.y / (away * Math.tan((camera.fov * Math.PI) / 360))) * H;
+        mssV.copy(ballV).project(camera);
+        mssKickBall.put?.(q.left + ((mssV.x + 1) / 2) * size.w, q.top + ((1 - mssV.y) / 2) * size.h, across);
+        hball?.update(dt, { x: 0, y: 0, z: 0 });
+      }
+      if (mssKick) { // a ball in the air: the kick screen draws the ball itself, and neither it nor you stand in the lens
+        ball.visible = false; ballShadow.visible = false;
+        const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
+      }
+      ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.w > 0.4); }); // (no ink line round a ball this near)
       for (const b of list) b.shown = b.p.root.visible;
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
@@ -2819,7 +3059,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           camera.lookAt(o.x + lx * c + lz * q, ly, o.z - lx * q + lz * c); camera.fov = 34; camera.near = 0.1; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
         }
       }
-      ring.visible = !!f.ring;
+      ring.visible = !!f.ring && !(kick.live && kick.w > 0.2); // (from a metre and a half off it is a sheet of light)
       if (f.ring) {
         // the ring that marks YOU goes under your feet as drawn here (you stand beside the ball, not on the 2D's spot); one that marks the ball stays on the ball
         const yb0 = bodies.get("you"), spot = f.grabAt ?? f.ball;
@@ -2832,6 +3072,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (mssDraws() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
+      cross.children[1].visible = true;
+      const rb = f.phase === "aim" && fb0 && fb0.z < 0.3 ? fb0 : null; // (not on the strike screen: the only thing to tap there is the ball at the bottom)
+      if (!f.landing && gameCam && rb && !f.leadIn) {
+        // from this far back the ball is small and stays its real size: a ring round it finds it for you, the same size on the glass at any distance
+        const px = tmpV.set(rb.x - CX, 0, rb.y).applyMatrix4(camera.matrixWorldInverse).z * -Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, size.h / 2);
+        cross.visible = true; cross.children[1].visible = false;
+        cross.position.set(rb.x - CX, 0.02, rb.y); cross.scale.setScalar(Math.max(0.6, (13 * px) / 0.45));
+      }
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
       // the crowd goes up for a goal
       if (f.goalSide === "us" && !cheered) { cheered = true; h?.cheer(1); } else if (!f.goalSide) cheered = false;
@@ -2856,11 +3104,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         };
         for (const b of list) if (b.p.root.visible) feet(b.p.root.position.x, b.p.root.position.z, 0);
         if (fb0) feet(fb0.x - CX, fb0.y, 0);
-        (window as unknown as { __engineView3dFrame?: unknown }).__engineView3dFrame = { emptyBelow: on ? 1 - low : 1, onScreen: on, offScreen: off, kind: f.kind, phase: f.phase, ballTo2d: fb0 ? to2dClient(fb0) : null, orders: f.orders ?? null, mates: matesOnGlass(f), aim: f.aim };
+        (window as unknown as { __engineView3dFrame?: unknown }).__engineView3dFrame = { you: (() => { const y = bodies.get("you"); if (!y?.p.root.visible) return null; const o = y.p.root.position, a = tmpV.set(o.x, 0, o.z).project(camera).y, b = tmpV.set(o.x, 1.8, o.z).project(camera).y; return +((b - a) / 2).toFixed(3); })(), emptyBelow: on ? 1 - low : 1, onScreen: on, offScreen: off, kind: f.kind, phase: f.phase, ballTo2d: fb0 ? to2dClient(fb0) : null, orders: f.orders ?? null, mates: matesOnGlass(f), aim: f.aim };
       }
       // frame-stepped filming (lib/star/virtualClock.ts) draws only the frames it films
       if ((window as unknown as { __view3dSkipDraw?: boolean }).__view3dSkipDraw) { leanAll(); return; }
-      if ((f.phase === "contact" && !mssKick) || f.phase === "fpDribble") return; // the strike screen (or the dribble run, its own picture) covers the pitch (not the Mini Soccer Star kick screen, which is see-through)
+      if ((f.phase === "contact" && !mssKick && !kick.low) || f.phase === "fpDribble") return; // the strike screen (or the dribble run, its own picture) covers the pitch (not the Mini Soccer Star kick screen, which is see-through)
       if (h) h.render(scene, camera, { beforeShadows: () => {}, afterShadows: leanAll });
       else { leanAll(); kit?.render(scene, camera); }
       // Mini Soccer Star: tell the test page's overlay where we are; take a picture of the goal moment

@@ -6,15 +6,14 @@
  * Every picture on this page is built from the REAL builders at a HARD-CODED
  * seed, so a screenshot before and after a builder change is a true
  * like-for-like comparison. Nothing here changes game behaviour: it only READS
- * `buildScenario`, `fixBaseScenario`, `scenarioFaults`, `defensiveShape`,
- * `attackingShape`, `buildPassage`, `castDefence`, `applyFormationShape` and the
+ * `buildScenario`, `fixBaseScenario`, `scenarioFaults`, `castDefence`, `applyFormationShape` and the
  * shared `render.ts` primitives.
  *
  * ── The shell ──
  *
  * Reported directly: "instead of all this yap on this front page, it's
  * literally just a scenario gallery." So the prose is gone and the picture is
- * the truth. Home is three full-bleed tiles; a game opens on a chip row of its
+ * the truth. Home is two full-bleed tiles; a game opens on a chip row of its
  * kinds and a grid of version thumbnails; a thumbnail opens on one big frame
  * you can drag, approve or reject. A fault is a RED RING on the figure (or the
  * ball) that is wrong, plus at most one red line of English — never a panel.
@@ -28,15 +27,8 @@ import {
   buildScenario,
   type Scenario,
   type ScenarioKind,
-  type Vec2,
 } from "@/lib/star/canvasEngine";
 import { mulberry32 } from "@/lib/star/season";
-import { FIVE_A_SIDE, type MatchRules } from "@/lib/star/fiveASide/rules";
-import { defensiveShape, DEFEND_ROLES } from "@/lib/star/fiveASide/shape";
-import { attackingShape, ATTACK_ROLES } from "@/lib/star/fiveASide/attack";
-import { buildPassage } from "@/lib/star/fiveASide/passage";
-import { fiveChanceWorld, jitter } from "@/lib/star/fiveASide/scenarios";
-import { FIVE_KEEPER_STRENGTH } from "@/lib/star/fiveASide/geometry";
 import { fixBaseScenario, scenarioFaults } from "@/lib/star/baseScenario";
 import { enforceHardRules } from "@/lib/star/kindRules";
 import { switchOn } from "@/lib/star/compareSwitches";
@@ -74,13 +66,11 @@ import {
 import {
   loadReviews,
   saveReviews,
-  reviewedCount,
   type ReviewStore,
   type ReviewVerdict,
 } from "@/lib/star/scenarioReview";
 
 import {
-  OPP, MATE,
   frameFromScenario,
   frameCssSize,
   type FrameKits,
@@ -125,10 +115,10 @@ import { PINNED_TOP, usePinnedTop } from "@/lib/pinnedTop";
 
 interface Cell {
   key: string;
-  /** The chance kind (11-a-side) or shape group id (5-a-side). */
+  /** The chance kind (11-a-side). */
   kind: string;
   seed: number | null;
-  game: "eleven" | "five";
+  game: "eleven";
   frame: Frame;
   /** A human label for the export record only. */
   title: string;
@@ -406,106 +396,6 @@ async function copyText(text: string): Promise<void> {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-//  FIVE-A-SIDE — same shell, three shape groups, versions by seed
-// ─────────────────────────────────────────────────────────────────────────
-
-/** Seed 0 is the gallery's original fixed spread, byte-for-byte; every other
- *  seed jitters the INPUT positions deterministically so a group has real
- *  versions to review rather than one picture. */
-const FIVE_SEEDS = [0, 4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009];
-/** Shared with the five-a-side test area (lib/star/fiveASide/scenarios.ts). */
-const J = jitter;
-
-function fiveDefensiveFrame(seed: number): Frame {
-  const on = seed === 0 ? 0 : 1;
-  const rng = mulberry32(seed + 1);
-  const ball: Vec2 = { x: J(rng, 30, 3 * on), y: J(rng, 10, 2.5 * on) };
-  const attackers: Vec2[] = [
-    { ...ball },
-    { x: J(rng, 24, 3 * on), y: J(rng, 7, 2 * on) },
-    { x: J(rng, 40, 3 * on), y: J(rng, 8, 2 * on) },
-    { x: J(rng, 34, 3 * on), y: J(rng, 5, 1.5 * on) },
-  ];
-  const shape = defensiveShape(FIVE_A_SIDE, ball, attackers);
-  const items: Omit<Item, "id">[] = [];
-  attackers.forEach((a, i) => {
-    items.push({
-      at: { ...a },
-      look: { ...MATE, label: i === 0 ? "BALL-CARRIER" : `A${i}`, star: i === 0 },
-      side: i === 0 ? "you" : "teammate",
-    });
-  });
-  shape.slots.forEach((s, i) => {
-    items.push({ at: { ...s }, look: { ...OPP, label: DEFEND_ROLES[i] }, side: "opponent" });
-  });
-  return { rules: FIVE_A_SIDE, camera: FIVE_A_SIDE.view, goalAtY: 0, offsideY: null, offsideFrom: null, items: items.map((it, i) => ({ ...it, id: String(i) })), ball };
-}
-
-function fiveAttackingFrame(seed: number): Frame {
-  const on = seed === 0 ? 0 : 1;
-  const rng = mulberry32(seed + 2);
-  const ball: Vec2 = { x: J(rng, 31, 3 * on), y: J(rng, 20, 2 * on) };
-  const ay = 18;
-  const defenders: Vec2[] = [
-    { x: J(rng, 30, 3 * on), y: J(rng, 8, 2 * on) },
-    { x: J(rng, 38, 3 * on), y: J(rng, 9, 2 * on) },
-    { x: J(rng, 26, 3 * on), y: J(rng, 11, 2 * on) },
-    { x: J(rng, 34, 3 * on), y: J(rng, 6, 1.5 * on) },
-  ];
-  const shape = attackingShape(FIVE_A_SIDE, ay, ball, defenders);
-  const items: Omit<Item, "id">[] = [];
-  defenders.forEach((d, i) => {
-    items.push({ at: { ...d }, look: { ...OPP, label: `D${i + 1}` }, side: "opponent" });
-  });
-  shape.slots.forEach((s, i) => {
-    items.push({
-      at: { ...s },
-      look: { ...MATE, label: ATTACK_ROLES[i], star: i === shape.yours },
-      side: i === shape.yours ? "you" : "teammate",
-    });
-  });
-  return { rules: FIVE_A_SIDE, camera: FIVE_A_SIDE.view, goalAtY: 0, offsideY: null, offsideFrom: null, items: items.map((it, i) => ({ ...it, id: String(i) })), ball };
-}
-
-// fiveChanceWorld (the chance pictures) lives in lib/star/fiveASide/scenarios.ts,
-// shared with the five-a-side test area (/star-fiveaside-dev).
-
-const FIVE_CACHE = new Map<string, Cell[]>();
-function fiveVersions(group: string): Cell[] {
-  const hit = FIVE_CACHE.get(group);
-  if (hit) return hit;
-  let cells: Cell[];
-  if (group === "defensive") {
-    cells = FIVE_SEEDS.map((s) => ({
-      key: s === 0 ? "five-defensive" : `five-defensive-${s}`,
-      kind: "five-defensive", seed: s, game: "five" as const,
-      frame: fiveDefensiveFrame(s), title: "5-a-side defensive shape",
-    }));
-  } else if (group === "attacking") {
-    cells = FIVE_SEEDS.map((s) => ({
-      key: s === 0 ? "five-attacking" : `five-attacking-${s}`,
-      kind: "five-attacking", seed: s, game: "five" as const,
-      frame: fiveAttackingFrame(s), title: "5-a-side attacking shape",
-    }));
-  } else {
-    cells = FIVE_SEEDS.map((_, i) => {
-      const seed = 3000 + i;
-      const chance = buildPassage(fiveChanceWorld(seed), {
-        keeperStrength: FIVE_KEEPER_STRENGTH,
-        rng: mulberry32(seed),
-      });
-      return {
-        key: seed === 3000 ? "five-chance" : `five-chance-${seed}`,
-        kind: "five-chance", seed, game: "five" as const,
-        frame: frameFromScenario(chance), title: "5-a-side chance",
-      };
-    });
-  }
-  FIVE_CACHE.set(group, cells);
-  return cells;
-}
-
-// ─────────────────────────────────────────────────────────────────────────
 //  EDITS — drag overrides on top of the builder's own output
 // ─────────────────────────────────────────────────────────────────────────
 
@@ -526,12 +416,6 @@ const KIND_ORDER: ScenarioKind[] = ([
   // Volley and header are switched off for now (lib/star/switchedOffKinds.ts).
   .filter(k => !isSwitchedOff(k));
 const kindLabel = (k: string) => k.replace(/_/g, " ");
-
-const FIVE_GROUPS: { id: string; label: string }[] = [
-  { id: "defensive", label: "Defensive shape" },
-  { id: "attacking", label: "Attacking shape" },
-  { id: "chance", label: "Chance" },
-];
 
 /** Paint into a canvas that then FILLS its box — the picture is the card, so
  *  it is never letterboxed inside one. */
@@ -599,18 +483,16 @@ function HomeTile({
 
 /**
  * The first screen (Harry, 19 Oct 2026: "scenario gallery fine, pre screen
- * like opt 2"): three entrance tiles in the Broadcast frame. Each picture is
- * a real chance drawn live, and each number is real: chance types, five-a-side
- * shapes, things waiting in Tuning & Commit.
+ * like opt 2"): the entrance tiles in the Broadcast frame. Each picture is
+ * a real chance drawn live, and each number is real: chance types, things waiting in Tuning & Commit.
  */
 function HomeScreen({
   onOpen, warning, waiting,
-}: { onOpen: (s: "eleven" | "five" | "tuning") => void; warning: string | null; waiting: number }) {
+}: { onOpen: (s: "eleven" | "tuning") => void; warning: string | null; waiting: number }) {
   const [noteOpen, setNoteOpen] = useState(false);
   const tiles = useMemo(
     () => [
       { word: "11-a-side", frame: elevenVersions("one_on_one")[0].frame, go: "eleven" as const, count: KIND_ORDER.length, unit: "types" },
-      { word: "5-a-side", frame: fiveVersions("defensive")[0].frame, go: "five" as const, count: FIVE_GROUPS.length, unit: "shapes" },
       { word: "Tuning & Commit", frame: elevenVersions("free_kick")[0].frame, go: "tuning" as const, count: waiting, unit: "waiting" },
     ],
     [waiting],
@@ -863,16 +745,14 @@ const SELECT_STYLE: React.CSSProperties = {
 //  PAGE
 // ─────────────────────────────────────────────────────────────────────────
 
-type Screen = "home" | "eleven" | "five" | "tuning" | "version";
+type Screen = "home" | "eleven" | "tuning" | "version";
 
 export default function StarGalleryDevPage() {
   const [screen, setScreen] = useState<Screen>("home");
-  // The Scenario Builder tab inside the 11-a-side / 5-a-side grid. Reset
+  // The Scenario Builder tab inside the 11-a-side grid. Reset
   // whenever a highlight type is picked, so the chips stay in charge.
   const [builderTab, setBuilderTab] = useState(false);
-  const [game, setGame] = useState<"eleven" | "five">("eleven");
   const [kindId, setKindId] = useState<string>("one_on_one");
-  const [fiveId, setFiveId] = useState<string>("defensive");
   const [versionIdx, setVersionIdx] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [wide, setWide] = useState(false);
@@ -1359,7 +1239,6 @@ export default function StarGalleryDevPage() {
   // ── The versions currently in view ──
   const versions: Cell[] = useMemo(
     () => {
-      if (game !== "eleven") return fiveVersions(fiveId);
       const generated = elevenVersions(kindId as ScenarioKind, countFor(kindId));
       // Every SAVED scenario of this kind that no generated card already
       // covers, appended as its own card — so all of them show, including
@@ -1375,38 +1254,31 @@ export default function StarGalleryDevPage() {
       }
       return [...generated, ...extra].filter((c) => !removed[c.key]);
     },
-    [game, kindId, fiveId, countFor, saved, removed],
+    [kindId, countFor, saved, removed],
   );
-  const activeGroupId = game === "eleven" ? kindId : fiveId;
 
   const chips = useMemo(() => {
-    if (game === "eleven") {
-      return KIND_ORDER.map((k) => {
-        // THE SAME NUMBERS ON EVERY SCREEN. The chip used to count this
-        // browser's generated cards (its own "+ Add version" count, minus its
-        // own deleted cards) plus the saved ones, and "done" was this
-        // browser's own ticks — so Harry saw 21/21, Mikey 23, for the same
-        // one-on-ones. It now counts only what everyone shares: the kind's
-        // SAVED scenarios, and how many of those are in the game.
-        const mine = Object.values(saved).filter((ms) => ms.source?.kind === k);
-        const inGame = mine.filter((ms) => statusOf(ms).tuning).length;
-        return { id: k, label: kindLabel(k), done: inGame, total: mine.length };
-      });
-    }
-    return FIVE_GROUPS.map((g) => {
-      const keys = fiveVersions(g.id).map((c) => c.key).filter((key) => !removed[key]);
-      return { id: g.id, label: g.label, done: reviewedCount(reviews, keys), total: keys.length };
+    return KIND_ORDER.map((k) => {
+      // THE SAME NUMBERS ON EVERY SCREEN. The chip used to count this
+      // browser's generated cards (its own "+ Add version" count, minus its
+      // own deleted cards) plus the saved ones, and "done" was this
+      // browser's own ticks — so Harry saw 21/21, Mikey 23, for the same
+      // one-on-ones. It now counts only what everyone shares: the kind's
+      // SAVED scenarios, and how many of those are in the game.
+      const mine = Object.values(saved).filter((ms) => ms.source?.kind === k);
+      const inGame = mine.filter((ms) => statusOf(ms).tuning).length;
+      return { id: k, label: kindLabel(k), done: inGame, total: mine.length };
     });
-  }, [game, reviews, countFor, saved, removed]);
+  }, [saved]);
 
-  const openGroup = (g: "eleven" | "five") => { setGame(g); setScreen(g); setSim(null); setBuilderTab(false); };
+  const openGroup = (g: "eleven") => { setScreen(g); setSim(null); setBuilderTab(false); };
   const openVersion = (i: number) => { setVersionIdx(i); setScreen("version"); setSim(null); setSelectedId(null); };
 
   const baseCell = versions[Math.min(versionIdx, versions.length - 1)];
   // A simulated chance stands in for the version underneath it, so every
   // control on this screen — drag, fault rings, Save, Export — works on it
   // exactly as it works on a built-in version.
-  const showingSim = !!sim && game === "eleven" && sim.kind === kindId;
+  const showingSim = !!sim && sim.kind === kindId;
   const cell = showingSim ? sim! : baseCell;
 
   /**
@@ -1567,7 +1439,7 @@ export default function StarGalleryDevPage() {
   }
 
   // ── GRID ──
-  if (screen === "eleven" || screen === "five") {
+  if (screen === "eleven") {
     const grid = (
       <div
         style={{
@@ -1588,7 +1460,7 @@ export default function StarGalleryDevPage() {
             kits={kits}
           />
         ))}
-        {game === "eleven" && countFor(kindId) < MAX_VERSIONS_PER_KIND && (
+        {countFor(kindId) < MAX_VERSIONS_PER_KIND && (
           <button
             onClick={() => addVersion(kindId)}
             style={{
@@ -1608,11 +1480,11 @@ export default function StarGalleryDevPage() {
     );
     return shell(
       <>
-        {header(game === "eleven" ? "11-a-side" : "5-a-side", () => setScreen("home"))}
+        {header("11-a-side", () => setScreen("home"))}
         {(() => {
           const pick = (id: string) => {
             setBuilderTab(false);
-            (game === "eleven" ? setKindId : setFiveId)(id);
+            setKindId(id);
           };
           const body = builderTab
             ? <div style={{ padding: 10 }}><ScenarioEditor /></div>
@@ -1621,7 +1493,7 @@ export default function StarGalleryDevPage() {
             <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", alignItems: "start" }}>
               <div style={{ padding: 14, position: "sticky", top: 58 }}>
                 <ChipRow
-                  chips={chips} activeId={activeGroupId} onPick={pick} wide
+                  chips={chips} activeId={kindId} onPick={pick} wide
                   builderOn={builderTab} onBuilder={() => setBuilderTab(true)}
                 />
               </div>
@@ -1630,14 +1502,14 @@ export default function StarGalleryDevPage() {
           ) : (
             <>
               <ChipRow
-                chips={chips} activeId={activeGroupId} onPick={pick} wide={false}
+                chips={chips} activeId={kindId} onPick={pick} wide={false}
                 builderOn={builderTab} onBuilder={() => setBuilderTab(true)}
               />
               {body}
             </>
           );
         })()}
-        {game === "eleven" && !builderTab && (
+        {!builderTab && (
           <div style={{ display: "grid", justifyItems: "center", padding: "0 14px 28px" }}>
             <TuningSessionPanel page="gallery" context={() => ({ kind: kindId })} />
           </div>
@@ -2099,8 +1971,8 @@ export default function StarGalleryDevPage() {
   return shell(
     <>
       {header(
-        `${game === "eleven" ? kindLabel(cell.kind) : (FIVE_GROUPS.find((g) => g.id === fiveId)?.label ?? "")}`,
-        () => { setScreen(game); setSim(null); setSelectedId(null); },
+        kindLabel(cell.kind),
+        () => { setScreen("eleven"); setSim(null); setSelectedId(null); },
         showingSim && !sides ? (
           // Pinned in the sticky header while simulating, so the next chance
           // is one tap away with the whole picture on screen — the big Next

@@ -309,6 +309,8 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(/\.lc-im-dark \{[^}]*opacity: 1/.test(css) && /\.lc-im\[data-ready\] \.lc-im-dark \{[^}]*opacity: 0/.test(css), "dark until ready, then the dark lifts");
   check(/\.lc-im-word \{[^}]*opacity: 0/.test(css) && /\.lc-im\[data-ready\] \.lc-im-word \{[^}]*animation: lc-im-punch/.test(css), "the title punches in only once the picture is up");
   check(/\.lc-root\.lc-intro-finale \.lc-im-burst/.test(css), "its last beat is a gold flash");
+  // the title arrives once and stays: a shine that redrew the letters made it drop out for single frames (28 Dec 2026)
+  check(/<Title \/>/.test(boot) && !/background-position/.test(css.slice(css.indexOf(".lc-im-word {"), css.indexOf(".lc-im-burst {"))) && /@keyframes lc-mo-shine \{[^\n]*translate3d/.test(css), "the title's shine only slides, it never redraws the letters");
   // the game only fetches the chosen opening's pictures
   check(/BOOT_IMAGES = POOL\.flatMap\(firstLoadImages\)/.test(boot) && /IDS\.includes\(id\)/.test(boot), "only the chosen opening is drawn and preloaded");
 }

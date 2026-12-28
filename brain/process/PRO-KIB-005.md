@@ -2,7 +2,7 @@
 id: PRO-KIB-005
 type: process
 client: kib
-tags: []
+tags: [client-kib]
 status: live
 date: 2026-12-14
 source: ".claude/skills/thumbnail-lab/SKILL.md:25-46"

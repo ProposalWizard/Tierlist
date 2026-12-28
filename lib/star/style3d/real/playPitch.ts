@@ -74,7 +74,7 @@ export function groundNoiseTexture(T: any, aniso: number): any {
 export const PLAY_HEAD = /* glsl */ `
 uniform sampler2D tPN;
 uniform vec4 uLay;     // lay, cross, clump, patch
-uniform vec4 uPool;    // edge, pool, haze, -
+uniform vec4 uPool;    // edge, pool, haze, how well the ground is kept (1 = no wear)
 uniform vec3 uPoolTint, uSky;
 uniform vec2 uSunXZ;
 uniform vec3 uRich;    // the Big match look: each blade seen, the lamps' pools, its own wet (all 0 in every other pack)
@@ -93,6 +93,9 @@ export const PLAY_MAP = /* glsl */ `
   gFar = smoothstep(uFade.x, uFade.y, foot);
   float inPitch = step(-uHW - 1.2, P.x) * step(P.x, uHW + 1.2) * step(-1.2, P.y) * step(P.y, uL + 1.2);
 
+  // the lens down on the grass (the kick screen: a pixel is a millimetre or two of it): single blades, not blown-up clumps
+  gNear = 1.0 - smoothstep(0.003, 0.012, foot);
+
   vec4 nA = texture2D(tPN, P * 0.0147 + 0.21), nB = texture2D(tPN, P.yx * 0.0831 + 0.37);
   vec2 cuv = P * 0.9 + 0.13;
   vec4 nC = texture2D(tPN, cuv);
@@ -100,6 +103,9 @@ export const PLAY_MAP = /* glsl */ `
   // blades: the grass photo at two sizes
   vec2 tuv = P / 1.55;
   vec3 det = mix(texture2D(tGCol, tuv, uMip).rgb, texture2D(tGCol, P / 4.7 + vec2(0.37, 0.11), uMip).rgb, 0.38) * 2.0;
+
+  vec2 fuv = P / 0.36, fdx = dFdx(fuv), fdy = dFdy(fuv);
+  if (gNear > 0.0) det = mix(det, mix(vec3(0.76, 0.86, 0.45), textureGrad(tGCol, fuv, fdx, fdy).rgb * 2.0, 0.6), gNear * 0.88);
 
   // the two mown bands, a hand's width soft, a little ragged where the mower turned
   float sw = 0.05 + foot * 0.5, wob = (nC.g - 0.5) * 0.12;
@@ -121,7 +127,7 @@ export const PLAY_MAP = /* glsl */ `
   // clumps: a lit side and a shaded side, gone where a clump is under a dot
   float near = 1.0 - smoothstep(0.04, 0.16, foot);
   gRelief = 0.5 * (nC.r + nC.b - nS.x - nS.y) * near;
-  g *= 1.0 + (clamp(gRelief * 2.6, -0.45, 0.45) + (nC.b - 0.5) * 0.3 * near) * uLay.z;
+  g *= 1.0 + (clamp(gRelief * 2.6, -0.45, 0.45) + (nC.b - 0.5) * 0.3 * near) * uLay.z * (1.0 - 0.75 * gNear);
 
   // wear: the goalmouth, the spots, the centre
   vec2 q = vec2(P.x, P.y > uL * 0.5 ? uL - P.y : P.y);
@@ -129,6 +135,7 @@ export const PLAY_MAP = /* glsl */ `
   wm += 0.5 * exp(-pow(q.x / 6.6, 2.0) - pow((q.y - 4.6) / 2.6, 2.0));
   wm += 0.6 * exp(-dot(q - vec2(0.0, 11.0), q - vec2(0.0, 11.0)) / 0.9);
   wm += 0.42 * exp(-pow(P.x / 3.4, 2.0) - pow((P.y - uL * 0.5) / 2.6, 2.0));
+  wm *= 1.0 - uPool.w;
   float rag = (nB.g - 0.5) * 0.62 + (nC.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.22;
   float thin = smoothstep(0.16, 0.62, wm + rag * 0.7) * step(0.03, wm) * inPitch;
   gWear = smoothstep(0.46, 0.86, wm + rag) * step(0.1, wm) * inPitch;
@@ -138,7 +145,7 @@ export const PLAY_MAP = /* glsl */ `
   vec3 mud = uDirt * (0.75 + 0.5 * nC.r + 0.3 * (nC.b - 0.5) + clamp(gRelief * 2.2, -0.3, 0.35)) * (1.0 - 0.5 * stud);
   mud = mix(mud, mud * vec3(0.6, 0.57, 0.56), smoothstep(0.55, 0.8, nB.r));
   g *= 1.0 - 0.42 * stud * thin * (1.0 - gWear);
-  g = mix(g, mud, gWear * 0.94);
+  g = mix(g, mud * mix(1.0, 0.72, step(0.001, uRich.x)), gWear * 0.94);
 
   // blade detail: stretched round its middle, one even green far off, none on mud
   det = max(det + (det - vec3(1.0)) * (uBlades - 1.0), vec3(0.0));
@@ -202,7 +209,7 @@ export const PLAY_SHEEN = /* glsl */ `
 export const PLAY_NORMAL = /* glsl */ `
 {
   vec3 nT = texture2D(tGNrm, vH / 1.55, uMip).xyz * 2.0 - 1.0;
-  nT.xy *= 0.75 * (1.0 - gPaint * 0.6) * uBump * (1.0 - gFar) * (1.0 - gPud);
+  nT.xy *= 0.75 * (1.0 - gPaint * 0.6) * uBump * (1.0 - gFar) * (1.0 - gPud) * (1.0 - 0.7 * gNear);
   normal = normalize((viewMatrix * vec4(nT.x, nT.z, nT.y, 0.0)).xyz);
 }
 `;

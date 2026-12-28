@@ -113,7 +113,7 @@ function PenaltyMode({ career, live, activity, onDone, allowDice, onDice, fill }
   return (
     <ModeFrame activity="penalties" place="ground" engine title={fill(activity.name)} sub={`${n === 1 ? "One penalty" : `${n} penalties`} · ${keeper ? "a keeper" : "an empty goal"}`}
       canStop={activity.canAbandon && !over && kick === 0} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
-      line={activity.intro ? fill(activity.intro) : "Drag back from the ball, let go, and pick your corner."} energy={activity.cost?.energy}
+      line={kick ? undefined : activity.intro ? fill(activity.intro) : "Drag back from the ball, let go, and pick your corner."} energy={kick ? undefined : activity.cost?.energy}
       flash={flash ? { text: flash.text, good: flash.good } : null}
       result={over ? <ResultCard good={over.score > 0} big={kicks.map((k) => k.how).join(" · ")} lines={[n === 1 ? (over.score ? "It's in." : "It didn't go in.") : `${over.score} of ${n} in.`]} onContinue={() => finish(false)} /> : null}>
       {!over && (

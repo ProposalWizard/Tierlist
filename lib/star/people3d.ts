@@ -52,7 +52,7 @@ import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/p
 import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
-import { brownEyes, allowedCut, allowedHair, allowedHead } from "./people/allowedLooks";
+import { brownEyes, allowedCut, allowedHair, allowedHead, wholeLook, type WholeLook } from "./people/allowedLooks";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
 import type { ToonHair } from "./style3d/toon/hairStyles";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, RELAXED_FINGERS_DEG } from "./three3d/runPosture";
@@ -156,6 +156,8 @@ interface FingerRig {
 export interface HandFrame { along: THREE.Vector3; palm: THREE.Vector3; thumb: THREE.Vector3; len: number }
 
 export interface Person3D {
+  /** Made from an id alone: the skin, hair and cut that go with his face (people/allowedLooks.ts). dressPerson3d always wears these, so a scene never paints one man's skin on another man's head. */
+  whole?: WholeLook;
   root: THREE.Group;
   body: THREE.SkinnedMesh;
   outline: THREE.SkinnedMesh;
@@ -694,12 +696,15 @@ export function makePerson3d(
   let toon: ToonBody | undefined;
   let toonHead: ToonHead | undefined;
   let role = "player";
+  let whole: WholeLook | undefined;
   if (tg.toonBodies) {
     role = tg.toonWhich ?? "player";
     const id = opts.who ?? `anon-${toonAnon++}`;
     const suitWanted = opts.suit ?? toonWearsSuit(role, opts.human?.outfit);
     toon = opts.toonBody ?? (opts.you ? toonYou().body : toonBodyFor(id));
     toonHead = opts.toonHead ?? (opts.you && !suitWanted ? toonYou().head : toonHeadFor(id, suitWanted));
+    // (not you, a man a scene has dressed as somebody itself, or the signing's manager, who wears the club manager's own face)
+    if (!opts.you && !opts.toonHead && !opts.human && opts.who !== "signing-manager") whole = wholeLook({ id, staff: suitWanted });
     // (a head off the list is never put on a man; a woman's or a kid's own file sits in h3's place: people/women3d.ts)
     if (!/^toon-[wk]\d/.test(String(tg.toonBodies[TOON_ALL_HEADS.indexOf(toonHead)]?.scene.userData.model ?? ""))) toonHead = allowedHead(toonHead);
     if (!tg.toonBodies[TOON_ALL_HEADS.indexOf(toonHead)]) {
@@ -867,7 +872,7 @@ export function makePerson3d(
       fingers[side] = out;
     }
   }
-  const person: Person3D = { root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
+  const person: Person3D = { ...(whole ? { whole } : {}), root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);
@@ -1048,7 +1053,9 @@ export function setHipsXZ(p: Person3D, x: number, z: number) {
 
 
 /** Paint a look onto a person (cheap: uniforms only). */
-export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
+export function dressPerson3d(T: Three, p: Person3D, asked: PersonLook) {
+  const w = p.whole;
+  const look: PersonLook = w ? { ...asked, skin: w.skin, hair: w.hair, grey: 0, hairCut: w.cut, browDark: w.browDark } : asked;
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   const m = p.meta;
   const ratio = (hex: string, avg: V3, cap = 6) => {
@@ -1115,6 +1122,7 @@ export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
     u.uBootK.value.set(bl?.heel ? 1 : 0, bl?.flash ? 1 : 0, m.joints.LeftFoot?.[2] ?? 0, bl ? 1 : 0);
     if (bl) { u.uBoot2.value = lin(T, bl.sole); u.uBoot3.value = lin(T, bl.accent); u.uBoot4.value = lin(T, bl.studs); }
   }
+  if (u.uSmall) { u.uSmall.value.z = Math.abs(m.joints.LeftFoot?.[0] ?? 0.1); u.uSmall.value.w = m.joints.LeftFoot?.[2] ?? 0; } // (where the laces go, close up)
   u.uSleeve.value = on4(acc("arms")?.color);
   u.uTape.value = on4(acc("wrists")?.color);
   const gl = acc("hands");

@@ -80,6 +80,7 @@
 .bar > :last-child { margin-left: auto; }
 
 /* ---- the same on a phone ---- */
+.which { font: 700 19px/1.2 var(--head); margin-bottom: 10px; } .which span { font-weight: 500; color: var(--dim); font-variant-numeric: tabular-nums; }
 .cards { border-top: 1px solid var(--line); }
 .card { position: relative; display: grid; grid-template-columns: 62px minmax(0, 1fr) 36px; gap: 1px 12px; padding: 11px 0 12px; border-bottom: 1px solid var(--line); -webkit-touch-callout: none; user-select: none; }
 .card .pic { grid-row: 1 / span 3; margin-top: 3px; }

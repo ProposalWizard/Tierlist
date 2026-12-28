@@ -13,6 +13,7 @@ import ClubBadge from "./ClubBadge";
 import { Burst, KitStyles } from "./ui";
 import { useScannedPortrait } from "./useScannedPortrait";
 import { SIGNATURE_D, type ContractTerms } from "./TrialReward";
+import { useSignedMusic } from "./useSignedMusic";
 import { MONEY_SIGN } from "@/lib/star/money";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { yourDrawnHead } from "@/lib/star/yourDrawnHead";
@@ -187,6 +188,7 @@ export default function SigningScene({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [k, setK] = useState(1);
   const [beat, setBeat] = useState<Beat>("idle");
+  useSignedMusic(beat === "shake" || beat === "done");
   const timers = useRef<number[]>([]);
 
   // ── Who is in the room ──

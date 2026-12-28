@@ -19,7 +19,7 @@ import {
 } from "../../lib/star/actionAnim";
 import type { BallAction } from "../../lib/star/canvasEngine";
 import { oneFootKickFeet } from "../../lib/star/figure3d";
-import { feetFor } from "../../lib/star/fiveASide/render";
+import { feetFor } from "../../lib/star/figureRender";
 import { firstOutfieldAnimFrame, firstKeeperAnimFrame, firstKeeperLean } from "./fixtures/actionAnimFirstVersion";
 
 const problems: string[] = [];

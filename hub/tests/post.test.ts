@@ -159,6 +159,12 @@ describe("after the yes", () => {
     const { send, stands, get, cover, w, v } = ready(["tiktok"]), p = send(); cover(harry); expect(get(p.id).state).toBe("approved"); expect(stands(p.id)).toBe(true); cover(claude); expect(get(p.id).state).toBe("draft");
     w.as(harry, "post.approve", { id: p.id }); w.as(harry, "cover.clear", { videoId: v.id }); expect(stands(p.id)).toBe(true); expect(w.as(harry, "video.get", { id: v.id }).video.coverId).toBeNull();
   });
+  it("says beforehand when YouTube has to pick a frame, and stays quiet where that is not so", () => {
+    const says = (p: { problems: { text: string; level: string }[] }) => p.problems.filter((x) => /cover/.test(x.text)), draft = (r: ReturnType<typeof ready>, on: Platform[]) => r.w.as(harry, "post.prepare", { videoId: r.v.id, ...SIX, accounts: on.map((p) => ({ accountId: r.a[p].id })) });
+    const one = ready(["youtube", "tiktok"]), p = draft(one, ["youtube", "tiktok"]); expect(says(p)).toEqual([{ level: "warn", where: "video", text: "It has no cover, so YouTube picks a frame by itself." }]); one.cover(harry); expect(says(one.get(p.id))).toEqual([]);
+    // It never stops a post: a person may want it that way.
+    const two = ready(["youtube", "tiktok"]), q = draft(two, ["tiktok"]); expect(says(q)).toEqual([]); const r = ready(["youtube"]); expect(r.send().state).toBe("approved");
+  });
   it("keeps what was made on the platform when the words, the time or the cover change, and compares it with them right away", () => {
     const { w, send, target, cover, get } = ready(["youtube"]), p = send(), id = target(p.id, "youtube").id, begun = () => { w.in((c) => c.t.targets.patch(id, { step: { file: "old" }, state: "ready" })); w.db.run("UPDATE jobs SET runAt=? WHERE kind='post.step'", AT_SIX); };
     const looks = () => { expect(target(p.id, "youtube")).toMatchObject({ state: "preparing", step: { file: "old" } }); expect(w.jobs().map((j) => [j.kind, j.runAt]).filter(([k]) => /^post\.(step|hold|tidy)$/.test(String(k)))).toEqual([["post.step", w.clock.now]]); };
@@ -180,7 +186,7 @@ describe("after the yes", () => {
     for (const f of [() => w.as(harry, "post.move", { id: p.id, day: "2026-12-29", time: "09:00" }), () => w.as(harry, "post.words", { targetId: id, words: { caption: "x" } }), () => w.as(harry, "post.cancel", { id: p.id }), () => w.as(harry, "post.handSkip", { targetId: id }), () => w.as(harry, "post.accounts", { id: p.id, accountIds: [a.tiktok.id] })]) expect(f).toThrow(/going out right now/);
     w.db.run("UPDATE posts SET state='cancelled' WHERE id=?", p.id); w.in((c) => targetDone(c, c.t.targets.get(id)!, { externalId: "1", link: null, at: c.now, source: "hub" })); expect(w.as(harry, "post.get", { id: p.id }).state).toBe("done");
   });
-  it("a video goes back to Review when its only post is taken away", () => { const { w, v, send, target } = ready(["facebook_profile"]); send(); const id = w.as(harry, "posts.list", { videoId: v.id })[0]!.id; w.as(harry, "post.handSkip", { targetId: target(id, "facebook_profile").id }); expect(w.as(harry, "post.get", { id }).state).toBe("cancelled"); expect(w.as(harry, "video.get", { id: v.id }).video.stage).toBe("review"); });
+  it("a video is ready to upload again when its only post is taken away", () => { const { w, v, send, target } = ready(["facebook_profile"]); send(); const id = w.as(harry, "posts.list", { videoId: v.id })[0]!.id; w.as(harry, "post.handSkip", { targetId: target(id, "facebook_profile").id }); expect(w.as(harry, "post.get", { id }).state).toBe("cancelled"); expect(w.as(harry, "video.get", { id: v.id }).video.stage).toBe("ready"); });
   it("finds a post by the id of one of its accounts, as a phone message does", () => { const { w, send, target } = ready(["facebook_profile"]), p = send(); expect(w.as(viewer, "post.get", { id: target(p.id, "facebook_profile").id }).id).toBe(p.id); });
 });
 

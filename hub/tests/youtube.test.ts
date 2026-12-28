@@ -55,7 +55,7 @@ describe("a post that goes out", () => {
     // Nothing goes to YouTube more than three hours before its time, so a change of mind the evening before touches nothing there.
     await s.to(start + 5 * MIN); expect(mine().map((v) => v.snippet.title).sort()).toEqual(all.filter((x) => at(x) <= start + 5 * MIN + 3 * HOUR).map((x) => x.title).sort());
     await s.to(at(all[29]!) + 10 * MIN); expect(s.went.map((x) => [x.title, x.at, x.to, x.by])).toEqual(all.map((x) => [x.title, at(x), "public", "timer"])); expect(mine().length).toBe(30);
-    for (const x of all) { const v = mine().find((y) => y.snippet.title === x.title)!; expect([v.sha, v.cover.sha, v.snippet.description.split("\n")[0]], x.title).toEqual([shaOf(film(300_000, x.p.ver.files[0]!)), x.p.cover!.sha, x.p.v.words.caption]); expect(x.p.t(), x.title).toMatchObject({ state: "done", externalId: v.id, error: null }); }
+    for (const x of all) { const v = mine().find((y) => y.snippet.title === x.title)!; expect([v.sha, v.cover.sha, v.snippet.description.split("\n")[0]], x.title).toEqual([shaOf(film(300_000, x.p.ver.files[0]!)), x.p.cover!.sha, x.p.v.words!.caption]); expect(x.p.t(), x.title).toMatchObject({ state: "done", externalId: v.id, error: null }); }
     expect(s.told()).toEqual([]); expect(most.run).toBeLessThanOrEqual(CALLS); expect(s.calls(/POST www\.googleapis\.com\/upload\/youtube\/v3\/videos/).length).toBe(30);
   });
   it("a long video gets the other kind of link, and its cover right away", async () => {

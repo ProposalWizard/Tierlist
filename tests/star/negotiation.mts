@@ -1,4 +1,4 @@
-import { startNegotiation, makeOffer, moodToFace, limitOf, type NegotiationState } from "../../lib/star/negotiation";
+import { startNegotiation, openingRng, makeOffer, moodToFace, limitOf, type NegotiationState } from "../../lib/star/negotiation";
 
 /**
  * NEGOTIATION — A REAL BACK-AND-FORTH, NOT A FIXED FEE.
@@ -210,6 +210,15 @@ const MV = 10_000_000;
     for (let i = 0; i < 10 && s.status === "negotiating" && !s.finalOffer; i++) s = makeOffer(s, 18, rng);
     if (s.status === "accepted") { check(false, "an ask past their limit closed a deal"); break; }
   }
+}
+
+// Settings and back opens the same talks on the same offer (card K20); another club or summer rolls its own.
+{
+  const open = (k: string) => startNegotiation(12000, "selling", openingRng(k)).theirPosition;
+  check(open("7|1|AFC Bournemouth") === open("7|1|AFC Bournemouth"), "the same talks opened twice give two different first offers");
+  const seen = new Set(Array.from({ length: 200 }, (_, i) => open(`7|${i}|AFC Bournemouth`)));
+  check(seen.size >= 5, `200 summers give only ${seen.size} different first offers`);
+  check(Array.from(seen).every(v => v < 12000), "an opening offer is at or over the fair wage");
 }
 
 if (problems.length) {

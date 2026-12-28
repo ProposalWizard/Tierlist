@@ -28,6 +28,7 @@
  * `onChanceResolved` after it.
  */
 
+import { knowPeople } from "@/lib/star/people/known";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { revealOnScreen } from "@/lib/revealOnScreen";
 import CanvasMatch, { type CanvasMarker, type ChanceResolved } from "./CanvasMatch";
@@ -62,7 +63,7 @@ const REAL_SQUADS = new Map<string, Promise<Pick<CareerState, "squad" | "leagueS
 export function realSquadsFor(career: CareerState, key: string) {
   let p = REAL_SQUADS.get(key);
   if (!p) {
-    p = withRealSquads(career).then((c) => ({ squad: c.squad, leagueSquads: c.leagueSquads, league: c.league }));
+    p = withRealSquads(career).then((c) => { for (const q of c.leagueSquads ?? []) knowPeople(q.players, q.club); knowPeople(c.squad, c.player.club); return c; }).then((c) => ({ squad: c.squad, leagueSquads: c.leagueSquads, league: c.league }));
     REAL_SQUADS.set(key, p);
   }
   return p;
@@ -289,8 +290,7 @@ export default function EnginePlay({
    *  shots page passes `ownFrame` so its real players stay on screen.
    *  Absent: exactly as before. */
   scene?: ScenePicture;
-  /** The stick on the top-down dribble run, and dribble runs only (the
-   *  /star-dribble-stick-dev prototype). See CanvasMatch's own props. */
+  /** The stick on the top-down dribble run, and dribble runs only. See CanvasMatch's own props. */
   dribbleControl?: "swipe" | "stick";
   dribbleOnly?: boolean;
   /** The Visual Effects Lab's picked pictures for kicks, saves, goals…
@@ -302,7 +302,7 @@ export default function EnginePlay({
   /** Watches the ball each physics step (read-only; CanvasMatch's `onBallStep`). */
   onBallStep?: (ball: { x: number; y: number; z: number }) => void;
   /** The penalty keeper's rule set for this kick (CanvasMatch's `penaltyRead`,
-   *  TEST_ONLY in the guard). /star-shootout-dev passes the keeper's read of
+   *  TEST_ONLY in the guard). A shootout passes the keeper's read of
    *  your habits. Absent: exactly as before. */
   penaltyRead?: Partial<PenaltyReadSettings>;
   /** The Weather test page (/star-weather-dev): play in these conditions

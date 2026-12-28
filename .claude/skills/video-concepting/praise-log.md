@@ -9,6 +9,7 @@ Whenever Harry praises or criticises concept research (signals, gap, title + thu
 
 | Date | Kind | Harry's exact words | Output | File / link |
 |---|---|---|---|---|
+| 28 Dec | CRITICISM | "I don't think you really grasp the video tbh" · "it's not rlly claude vs chat gpt 'coaching' it is the ai 'learning' over thousands of machine learning expirements - we are making a story" · "rewatch the example video too" | v78: coaching layer removed; two characters learn from nothing, 1v1 to 11v11, story found in the real training | `v78-ai-trains-football/` |
 | 25 Dec | APPROVED | "Quick checks & video" (his answer to: start it by building the test page?) | v82 goes ahead; test page and a 10-minute try before any script | `v82-skydive-in-claude/concept.md` |
 | 25 Dec | REQUEST | "I want to build a full YouTube video on recreating skydive in Claude and use this chat to do that" | v82 gap check: the plain rebuild is crowded; proposed "I secretly change the game with my voice". Waiting on Harry | `v82-skydive-in-claude/concept.md` |
 | 25 Dec | APPROVED | "Yes, use it" (new title and shape: the defender is not told) | v64 skill move, from 40 searches: secrecy beats "AI invented it" | `v64-ai-skill-move/saturation.md` |

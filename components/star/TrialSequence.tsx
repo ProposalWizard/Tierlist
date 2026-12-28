@@ -220,7 +220,7 @@ export default function TrialSequence({
     <DevTrialPanel
       trial={trial}
       stage={stage}
-      onSkipStage={level => { if (stage) finishStage(stage, TRIAL_SIM_QUALITY[level]); }}
+      onSkipStage={level => { if (stage) finishStage(stage, TRIAL_SIM_QUALITY[level], stage === "shootout" ? TRIAL_SIM_QUALITY[level] >= 0.5 : undefined); }}
       onSimTrial={simAll}
     />
   );
@@ -247,20 +247,18 @@ export default function TrialSequence({
   const event = stage === "freeKicks" && !drawnEvent?.flavour ? null : drawnEvent;
   const eventBanner = event && (
     <div
-      className={`mx-3 mb-1.5 rounded-xl border px-3 py-2 ${
+      // The scene-setter is its two lines and nothing more: with a heading on top, the drill's own
+      // hint fell off the bottom of a phone.
+      className={`mx-3 mb-1 rounded-xl border px-3 ${event.flavour ? "py-1" : "py-2"} ${
         event.flavour
           ? "border-white/15 bg-black/30"
           : "border-amber-400/50 bg-amber-500/15"
       }`}
     >
-      <div
-        className={`text-[10px] font-black uppercase tracking-widest ${
-          event.flavour ? "text-white/60" : "text-amber-300"
-        }`}
-      >
-        {event.flavour ? "Trial day" : "Heads up"} · {event.label}
-      </div>
-      <p className="mt-1 text-[11px] font-bold leading-snug text-white/85">{event.blurb}</p>
+      {!event.flavour && (
+        <div className="text-[10px] font-black uppercase tracking-widest text-amber-300">Heads up · {event.label}</div>
+      )}
+      <p className={`${event.flavour ? "text-center" : "mt-1"} text-[11px] font-bold leading-snug text-white/85`}>{event.blurb}</p>
     </div>
   );
 

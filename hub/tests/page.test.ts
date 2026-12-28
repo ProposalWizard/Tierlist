@@ -44,6 +44,11 @@ describe("a page and its first answers", () => {
     const s = site(), t = s.d.session(s.d.ids.mikey, "mikey"); s.wait.broken = true; const { r, text, start } = await s.read("/knowitball/plan", t); expect(start).toBeNull(); expect(text.replace(/<link[^>]*>/g, "")).toBe(HTML);
     expect(r.headers.get("cache-control")).toBe("private, no-store"); expect(r.headers.get("etag")).toBeNull(); expect(r.headers.get("x-frame-options")).toBe("DENY");
   });
+  it("opens Get the app for anybody, with its own file and nothing about anyone", async () => {
+    const s = site(); (s.env.PAGES as Record<string, string[]>).app = ["/assets/GetApp-1.js"]; for (const t of [null, s.d.session(s.d.ids.mikey, "mikey")]) { const { start, text } = await s.read("/app", t); expect(start).toBeNull(); expect(text).toContain("/assets/GetApp-1.js"); expect(text).not.toContain("Mikey"); expect(text).not.toContain("Plan-1"); }
+    // So no profile can ever have this address.
+    expect(s.d.book.sheet(s.d.book.addSpace({ name: "App", by: s.d.ids.harry }))!.space.handle).not.toBe("app");
+  });
   it("leaves files and private links alone", async () => {
     const s = site(), t = s.d.session(s.d.ids.mikey, "mikey"), f = await s.open("/assets/Plan-1.js", t); expect(await f.r.text()).toBe("let x"); expect(f.r.headers.get("etag")).toBe('"1"'); expect((await s.read("/in/abc", t)).start).toBeNull(); expect((await s.read("/", t)).start!.me!.person.name).toBe("Mikey"); expect((await s.read("/", t)).start!.said).toBeUndefined();
   });

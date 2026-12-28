@@ -24,6 +24,21 @@ export function guestAccountsOn(): boolean {
 }
 
 /**
+ * PLAY FIRST (Harry, 28 Dec 2026: "we can give the option without forcing it"). On the website anybody may play before
+ * signing in: the careers stay in this browser (lib/guest/deviceGuest.ts) and move into the account on sign-in
+ * (lib/guest/bringIn.ts). No account is made and nothing outside is needed. It opens nothing by itself: who may reach
+ * the game at all is the launch switch's business (lib/beta). The way back: NEXT_PUBLIC_PLAY_FIRST=off.
+ */
+export function playFirstOn(): boolean {
+  return process.env.NEXT_PUBLIC_PLAY_FIRST !== "off";
+}
+
+/** Nobody has to sign in to start (for the words on the home page and the sign-in screen). */
+export function noSignUpNeeded(): boolean {
+  return playFirstOn() || guestAccountsOn();
+}
+
+/**
  * Whether this signed-in user is a guest (an anonymous account). Supabase sets
  * `is_anonymous` on the user and in the login token; once Google is linked it
  * becomes false and the account is an ordinary one.

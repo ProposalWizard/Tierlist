@@ -68,14 +68,15 @@ export function wayIn(clip: string, soon: number): { from: number; rate: number 
 
 /**
  * The ball is coming to him: seconds until it is within `reach` of him, and how high it is then. Null: it goes by, or not within `ahead` s.
+ * `head`: he goes for it if it comes within `reach`, but meets it where it is this near (or at its nearest): a dropping cross is lower there.
  */
-export function meets(ball: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, man: { x: number; y: number; vx: number; vy: number }, reach: number, ahead: number): { soon: number; z: number } | null {
+export function meets(ball: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, man: { x: number; y: number; vx: number; vy: number }, reach: number, ahead: number, head?: number): { soon: number; z: number } | null {
   const rx = ball.x - man.x, ry = ball.y - man.y, vx = ball.vx - man.vx, vy = ball.vy - man.vy;
   const a = vx * vx + vy * vy, b = rx * vx + ry * vy, c = rx * rx + ry * ry - reach * reach;
   if (a < 4 || b >= 0 || c <= 0) return null;
   const d = b * b - a * c;
   if (d <= 0) return null;
-  const t = (-b - Math.sqrt(d)) / a;
+  const n = head === undefined ? d : Math.max(0, b * b - a * (rx * rx + ry * ry - head * head)), t = (-b - Math.sqrt(n)) / a;
   if (t > ahead) return null;
   // (a bounce on the way: near enough the grass)
   return { soon: t, z: Math.max(0, ball.z + ball.vz * t - 4.905 * t * t) };
@@ -87,7 +88,7 @@ export const TOUCH_THEN = 0.26;
  * UP FOR A HEADER. The capture jumps on the spot, to a ball at his own height; the match's crosses come in up to a metre
  * over his head. `head`: where his head is as the clip meets the ball (m, on a man of size 1). Never higher than a man can leap.
  */
-export const LEAP = { head: 1.83, most: 0.62, over: 0.45, reach: 1.5, top: 2.75, up: 0.34, back: 0.55 };
+export const LEAP = { head: 1.83, most: 0.45, over: 0.45, near: 0.7, reach: 1.5, top: 2.75, up: 0.34, back: 0.55 };
 export interface Leap { h: number; x: number; y: number }
 /** To a ball `z` up and x, y away from him (m), for a man of size k. */
 export function leapTo(ball: { x: number; y: number; z: number }, k: number): Leap {

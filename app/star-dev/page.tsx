@@ -36,7 +36,7 @@ import {
   clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
   syncSlotsFromCloud, cloudIsAheadOfDevice,
-  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
+  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected, accountSavesHere,
 } from "@/lib/star/storage";
 import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/lib/star/hallOfFame";
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
@@ -50,8 +50,11 @@ import { everyoneIsTeam, offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { openingSlot } from "@/lib/star/testCareerDoor";
 // Guest accounts + ad landing pages (25 Oct 2026). All of it is off unless
 // NEXT_PUBLIC_GUEST_ACCOUNTS=on: see lib/guest/config.ts.
-import { guestAccountsOn, isGuestUser } from "@/lib/guest/config";
-import { moveGuestSavesInto } from "@/lib/guest/moveSaves";
+import { guestAccountsOn, isGuestUser, noSignUpNeeded, playFirstOn } from "@/lib/guest/config";
+// Play first (card C1, 28 Dec 2026): anybody plays before signing in, and signing in brings the careers along.
+import { deviceGuestHere, guestCareersHere, startDeviceGuest } from "@/lib/guest/deviceGuest";
+import { bringGuestCareersIn, guestCareersWaiting, type BroughtIn } from "@/lib/guest/bringIn";
+import AccountRewards from "@/components/guest/AccountRewards";
 import { noteUpgradeFinished } from "@/lib/guest/start";
 import { takePendingCampaign, hasPendingCampaign, campaignPlayer, campaignDivision } from "@/lib/guest/campaignCareer";
 import GuestSavePrompt from "@/components/guest/GuestSavePrompt";
@@ -113,6 +116,7 @@ import { markGodMode, withGodMode } from "@/lib/star/godMode";
 import { moveToClub, squadPlayerFromHit, addToSquad, removeFromSquad, setDevStart, type PlayerSearchHit } from "@/lib/star/devTeam";
 import { computeSeasonAwardStats } from "@/lib/star/seasonAwards";
 import { fetchRealSquad, shouldUpgradeSquad, mergeSquadStats, refreshSquadPhotos, squadAfterFetch } from "@/lib/star/realSquad";
+import { knowPeople } from "@/lib/star/people/known";
 import { fetchLeagueSquads, mergeLeagueSquadStats, shouldUpgradeLeagueSquads, syncLeagueStrengthFromSquads, fetchFreeAgents, reconcileExternalSquads, isRealFetch, refreshLeagueSquadPhotos, relabelOutOfPosition, withoutPlayersElsewhere, addFullRoster } from "@/lib/star/leagueSquads";
 import { ageFetchedForCareer, ageOwnFetchedForCareer } from "@/lib/star/worldAgeing";
 import { hydrateSquads } from "@/lib/star/squadSaveCodec";
@@ -157,6 +161,7 @@ import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_T
 import { computeStarRating, growthMultiplier } from "@/lib/star/rating";
 import { sfx } from "@/lib/star/sfx";
 import { setMusicScene, clearMusicScene } from "@/lib/star/gameMusic";
+import { careerScene } from "@/lib/star/musicMoments";
 import { getTuning } from "@/lib/star/tuningStore";
 import { starsNow, starStatus, matchStarPoints, withStars, starGain, starTitle } from "@/lib/star/starPoints";
 import { clubTheme } from "@/components/star/ui";
@@ -292,6 +297,7 @@ import { storyModeHere } from "@/lib/star/storyMode/flag";
 const PhoneHome = lazyScreen(() => import("@/components/star/PhoneHome")); // the phone and its apps: the first one fetched once Home is up
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
+const AfterSignIn = lazyScreen(() => import("@/components/guest/AfterSignIn"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
 /** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
 const StoryMode = lazyScreen(() => import("@/components/star/storyMode/StoryMode")); // on the menu only while storyModeHere()
@@ -536,6 +542,11 @@ function cloudMarkOf(c: CareerState): string {
 
 function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersiveMode> }) {
   const [career, setCareer] = useState<CareerState | null>(null);
+  // Who is who, so a man has one face on every screen (lib/star/people/known.ts). Before anything below draws him.
+  useMemo(() => {
+    for (const s of career?.leagueSquads ?? []) knowPeople(s.players, s.club);
+    knowPeople(career?.squad, career?.player.club);
+  }, [career?.squad, career?.leagueSquads, career?.player.club]);
   // Fetch the other screens quietly once Home is up (lib/star/lazyScreen.ts).
   useEffect(() => preloadScreens([
     // The 3D phone's hand picture and the WebGL check first (two small pictures): the first Phone tap is instant (HousePhone.tsx).
@@ -947,6 +958,26 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (settingsFromTitle && phase !== "settings" && phase !== "face-editor" && phase !== "fake-face-editor") setSettingsFromTitle(null);
   }, [phase, settingsFromTitle]);
 
+  /** The careers kept on this device with no account: a guest's, the phone app's, a developer's copy's. */
+  const openDeviceCareers = async () => {
+    setSignedIn(true);
+    scopeRef.current = ANON_SCOPE;
+    const anonSlot = await openingSlot(ANON_SCOPE);
+    activeSlotRef.current = anonSlot;
+    setActiveSlotState(anonSlot);
+    await loadCareerIntoState(anonSlot);
+  };
+  /** Play now, or "Play without signing in": straight to making a player when there is no career here yet. */
+  const playWithoutAccount = () => {
+    startDeviceGuest();
+    if (!guestCareersHere()) setTitleOpen(false);
+    void openDeviceCareers();
+  };
+  /** What came into the account when a guest signed in (components/guest/AfterSignIn.tsx), and the menu's two ways back to signing in. */
+  const [broughtIn, setBroughtIn] = useState<BroughtIn | null>(null);
+  const [pickSave, setPickSave] = useState(false);
+  const [signInFromMenu, setSignInFromMenu] = useState(false);
+
   useEffect(() => {
     const init = async () => {
       // With Leo's bug fixes on, NOT hydrated here: loadCareerIntoState sets
@@ -975,29 +1006,26 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // The packed phone app plays exactly this way, for real: the career
         // lives on the phone (lib/app/packed.ts). Not through
         // offlineDevPlayEnabled, which also opens the admin and Dev tools.
-        if (PACKED_APP || offlineDevPlayEnabled()) {
-          setSignedIn(true);
-          scopeRef.current = ANON_SCOPE;
-          const anonSlot = await openingSlot(ANON_SCOPE);
-          activeSlotRef.current = anonSlot;
-          setActiveSlotState(anonSlot);
-          await loadCareerIntoState(anonSlot);
+        //
+        // And on the website a guest who tapped Play now (lib/guest/deviceGuest.ts): the same, in this browser.
+        if (PACKED_APP || offlineDevPlayEnabled() || deviceGuestHere()) {
+          await openDeviceCareers();
           return;
         }
         setSignedIn(false);
         setCloudLoading(false);
         return;
       }
+      // Guests (lib/guest): a guest ACCOUNT saves like any account. A real one that has just signed in gets every career
+      // played here before that, in its empty slots, with the one being played open (lib/guest/bringIn.ts). Before
+      // anything reads this account's saves.
+      if (!isGuestUser(user)) {
+        if (guestAccountsOn()) noteUpgradeFinished(user);
+        const came = await bringGuestCareersIn(user.id);
+        if (came.moved.length || came.waiting) setBroughtIn(came);
+      }
       setSignedIn(true);
       scopeRef.current = user.id;
-      // Guests (lib/guest): a guest saves like any account. A real account
-      // that has just signed in from a guest's "Save your career" gets that
-      // guest's careers moved into its empty slots (lib/guest/moveSaves.ts).
-      if (guestAccountsOn() && !isGuestUser(user)) {
-        noteUpgradeFinished(user);
-        const { moved } = moveGuestSavesInto(user.id);
-        if (moved.length) saveActiveSlot(user.id, moved[0]);
-      }
       const slot = await openingSlot(scopeRef.current);
       activeSlotRef.current = slot;
       setActiveSlotState(slot);
@@ -3166,7 +3194,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       const gone = slot === activeSlotRef.current && career ? career : peekSlotCareer(scopeRef.current, slot);
       keepCopyThen(scopeRef.current, slot, gone, () => {
       clearCareer(slotScope(scopeRef.current, slot));
-      clearCareerFromCloud(slot);
+      clearCareerFromCloud(slot, scopeRef.current);
       if (slot === activeSlotRef.current) {
         dropWaitingUpload();
         resetTransientState();
@@ -3230,7 +3258,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (old?.retired && addToHall(scope, old).ok) void syncHall(scope);
     clearCareer(slotScope(scope, slot));
     if (!listSaveSlots(scope).find((s) => s.slot === slot)?.empty) return false; // it would not open, and could not be moved to Backups
-    clearCareerFromCloud(slot);
+    clearCareerFromCloud(slot, scopeRef.current);
     if (slot !== activeSlotRef.current) { setTitleOpen(false); handleStartNewInSlot(slot); return true; }
     // the career on screen: its waiting upload is dropped, never sent after its slot was cleared
     dropWaitingUpload();
@@ -3281,7 +3309,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const slot = activeSlotRef.current;
     const reset = () => keepCopyThen(scopeRef.current, slot, career, () => {
       clearCareer(slotScope(scopeRef.current, slot));
-      clearCareerFromCloud(slot);
+      clearCareerFromCloud(slot, scopeRef.current);
       if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
       dropWaitingUpload();
       resetTransientState();
@@ -3977,24 +4005,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [career, phase, farewell, farewellStats]);
 
   // Game music (Settings → Game music, off by default; lib/star/gameMusic.ts).
-  // The page says which kind of screen is up; the match and the Ballon d'Or
-  // night set their own scene on top while they run.
+  // Which screen has which music: lib/star/musicMoments.ts. The match, the
+  // signature and the award nights set their own on top while they run.
   useEffect(() => {
-    const score = lastMatchStats && playedFixture
-      ? { us: playedFixture.home !== false ? lastMatchStats.homeScore : lastMatchStats.awayScore,
-          them: playedFixture.home !== false ? lastMatchStats.awayScore : lastMatchStats.homeScore }
-      : null;
-    // (the main menu always has its own track, whatever screen the career will open on)
-    const practice = !titleOpen && (phase === "training" || phase.startsWith("trial"));
-    const silent = !signedIn || (!titleOpen && (phase === "match" || phase === "ballon-dor" || phase.startsWith("farewell-")));
-    setMusicScene("page",
-      silent ? { kind: "none" }
-        // creating your player, and the main menu with no save: the calm menu track (card B6)
-        : !career || phase === "profile-setup" ? { kind: "menu", lastWon: false }
-        : practice ? { kind: "practice" }
-        : (phase === "post-match" || phase === "media") && score ? { kind: "full-time", ...score }
-        : { kind: "menu", lastWon: !!score && score.us > score.them });
-  }, [career, phase, lastMatchStats, playedFixture, signedIn, titleOpen]);
+    setMusicScene("page", careerScene({
+      signedIn, titleOpen, career, phase, played: playedFixture, next: nextFixture,
+      score: lastMatchStats ? { home: lastMatchStats.homeScore, away: lastMatchStats.awayScore } : null,
+    }));
+  }, [career, phase, lastMatchStats, playedFixture, nextFixture, signedIn, titleOpen]);
   useEffect(() => () => clearMusicScene("page"), []);
 
   // The menu stays up while a save loads when you came from it (its career is still the one you left).
@@ -4016,8 +4034,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // `signedIn` above. Nothing past this point (ProfileSetup included) ever
   // runs signed out.
   if (!signedIn) {
-    // the game's own title picture (card C1); guest play adds its button while it is switched on
-    return <SignInScreen next={GAME_PATH} guest={guestAccountsOn() ? <GuestPlayButton /> : undefined} />;
+    // the game's own title picture (card C1): Play now first; Google first where an account has careers already
+    return <SignInScreen next={GAME_PATH} guest={noSignUpNeeded() ? <GuestPlayButton onDevice={playFirstOn() ? playWithoutAccount : undefined} /> : undefined}
+      back={playFirstOn() && accountSavesHere() ? "account-here" : undefined} onPlay={playWithoutAccount} />;
   }
 
   if (saveClash) {
@@ -4058,8 +4077,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       />
     );
   }
+  if (titleOpen && signInFromMenu) return <SignInScreen next={GAME_PATH} back="from-game" onPlay={() => setSignInFromMenu(false)} />;
   if (titleOpen || menuDuringLoad) {
+    const guestHere = scopeRef.current === ANON_SCOPE && deviceGuestHere();
+    const waiting = broughtIn?.waiting && scopeRef.current !== ANON_SCOPE ? guestCareersWaiting(scopeRef.current).first : null;
     return (
+      <>
       <MainMenu
         career={career}
         saves={listSaveSlots(scopeRef.current)}
@@ -4077,7 +4100,22 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
         showPlayArea={everyoneIsTeam()}
+        onSignIn={guestHere ? () => setSignInFromMenu(true) : undefined}
+        waitingCareer={waiting ? { name: waiting.playerName ?? "Your player", onOpen: () => setPickSave(true) } : null}
       />
+      {(pickSave || broughtIn && !broughtIn.told) && !cloudLoading && (
+        <AfterSignIn
+          userId={scopeRef.current}
+          result={broughtIn?.told ? null : broughtIn}
+          activeSlot={activeSlot}
+          asking={pickSave}
+          before={dropWaitingUpload}
+          onCarryOn={() => setTitleOpen(false)}
+          onBrought={(r) => { setPickSave(false); setBroughtIn(r); handleImportedSaves(r.moved[0]); }}
+          onClose={() => { setPickSave(false); setBroughtIn(b => (b ? { ...b, told: true } : b)); }}
+        />
+      )}
+      </>
     );
   }
 
@@ -4581,7 +4619,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
         <PcMatchLayout career={career}>
-          <Match3DLayer wide place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
+          <Match3DLayer wide people={(career.squad ?? []).filter(p => p.position !== "GK").slice(0, 14).map(p => p.id)} place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
             canCurve={canCurve}
@@ -4994,6 +5032,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         kicker="Contract talks"
         wageNow={career.contract.wage}
         note="Every number here is a weekly wage."
+        openingKey={`${career.trial?.seed ?? 0}|${career.season}|${talkOffer.club}`}
         // Once: a first contract has no haggling, so this is the first time (H2).
         tip={hasSeen(career, "wage-talks-tip") ? undefined : WAGE_TALKS_TIP}
         onDone={(finalWeekly) => {
@@ -6213,8 +6252,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       {up === "potm" && potmWin && career && (
         <PotmWinModal award={potmWin} career={career} onClose={() => setPotmWin(null)} />
       )}
-      {/* Guests only (lib/guest): "Save your career — sign in with Google". */}
-      {guestAccountsOn() && up === null && <GuestSavePrompt career={career} />}
+      {/* Guests only (lib/guest): "Save your career", at its own good moments. Then what a signed-in player earns by playing. */}
+      {noSignUpNeeded() && <GuestSavePrompt career={career} scope={scopeRef.current} home={onHomePage && up === null} />}
+      <AccountRewards career={career} scope={scopeRef.current} testCareer={activeSlot === TEST_SLOT} home={onHomePage && up === null} />
     </DashboardShell>
     </PitchScope>
   );

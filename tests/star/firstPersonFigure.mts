@@ -1,11 +1,11 @@
 /**
  * THE FIRST-PERSON FIGURE IS THE SAME MAN AS THE TRIAL'S.
  *
- * `lib/star/fiveASide/render.ts` and `lib/star/firstPersonRender.ts` draw
+ * `lib/star/figureRender.ts` and `lib/star/firstPersonRender.ts` draw
  * footballers for two different cameras — one flat and overhead, one a real
  * divide-by-depth perspective — so they cannot share a `drawFigure`. What they
  * CAN share is the shape, and this file is what stops that from being a claim
- * in a comment: every landmark below is checked against fiveASide's own
+ * in a comment: every landmark below is checked against figureRender's own
  * exported proportions, so moving one without the other fails here.
  *
  * It also pins the specific bug this was written for. `drawPlayerHead`
@@ -18,7 +18,7 @@
  * `offsetY`. Both are arithmetic, and arithmetic can be pinned.
  */
 import { DEFAULT_FACE_STYLE } from "../../lib/star/faceStyle.ts";
-import { FIGURE_HEIGHT_R, FIGURE_HEAD_R } from "../../lib/star/fiveASide/render.ts";
+import { FIGURE_HEIGHT_R, FIGURE_HEAD_R } from "../../lib/star/figureRender.ts";
 import { FP_ANATOMY, FIGURE_HEIGHT } from "../../lib/star/firstPersonRender.ts";
 
 let failures = 0;
@@ -69,14 +69,14 @@ check("the head's underside reaches the neck", chinZ <= A.neckZ + 0.02,
 check("…and does not sink into the chest", chinZ > A.shoulderZ - 0.12,
   `(chin ${chinZ.toFixed(3)} m vs shoulders ${A.shoulderZ.toFixed(3)} m)`);
 
-// ── Every other landmark, against fiveASide's own anatomy ──
+// ── Every other landmark, against figureRender's own anatomy ──
 //
-// fiveASide measures from the boots with −y up: a landmark at local y sits
+// figureRender measures from the boots with −y up: a landmark at local y sits
 // `(FEET_Y − y)` r above the turf, and `FIGURE_HEIGHT_R` r is the whole man.
 const FEET_Y = 0.26;
 const asFraction = (localY: number) => (FEET_Y - localY) / FIGURE_HEIGHT_R;
 const landmarks: [string, number, number][] = [
-  // name, fiveASide local y, this file's height in metres
+  // name, figureRender local y, this file's height in metres
   ["hip", -0.34, A.hipZ],
   ["shoulders", -1.00, A.shoulderZ],
   ["neck", -1.10, A.neckZ],
@@ -92,7 +92,7 @@ for (const [name, localY, z] of landmarks) {
 // reading as a slab, and it was 0.28 → 0.22 (barely visible) before.
 const taper = A.shoulderHalf / A.waistHalf;
 check("the torso really tapers", taper > 1.35 && taper < 1.6, `(${taper.toFixed(2)}x)`);
-check("shoulder width matches fiveASide's 0.42r",
+check("shoulder width matches figureRender's 0.42r",
   near(A.shoulderHalf, (0.42 / FIGURE_HEIGHT_R) * A.height, 0.01),
   `(${A.shoulderHalf.toFixed(3)} m)`);
 

@@ -48,8 +48,8 @@ export const GAITS: Record<string, Gait> = {
   },
   sprint: {
     speed: 7.6, steps: 3.9, down: 0.18, land: 0.36, low: 0.91, bob: 0.05, heel: 58,
-    air: [[0.2, -16, 94, 14], [0.42, 25, 117, 4], [0.66, 74, 94, -4], [0.85, 62, 42, -3]],
-    lean: 31, hipTurn: 10, chestTurn: 18, arm: [38, -66], elbow: [96, 92], out: 13,
+    air: [[0.2, -16, 94, 14], [0.42, 24, 111, 4], [0.66, 70, 93, -4], [0.85, 59, 42, -3]],
+    lean: 30, hipTurn: 10, chestTurn: 18, arm: [38, -66], elbow: [96, 92], out: 13,
   },
 };
 /** The knee passing the other one swings out this far, so thick legs clear each other; and how close together the boots land (m either side). */

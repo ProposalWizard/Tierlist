@@ -15,7 +15,7 @@ import {
   frameForNewView, setPlayZoomOverride, playZoomOf, figureShrinkFor, figureDivFor,
   NEW_FIGURE_SCALE, FIXED_FIGURES, FIXED_MAN_M, REFERENCE_CAMERA_M,
 } from "../../lib/star/matchView";
-import { MATCH_FIGURE_R_MULT, MATCH_FIGURE_HEIGHT_R } from "../../lib/star/fiveASide/render";
+import { MATCH_FIGURE_R_MULT, MATCH_FIGURE_HEIGHT_R } from "../../lib/star/figureRender";
 import { GOAL_W } from "../../lib/star/pitch";
 
 let fails = 0;

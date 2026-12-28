@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SigningContract, SigningManager, SigningSceneEdit, SigningSceneHandle, SigningYou } from "@/lib/star/signing3dScene";
 import type { SigningLine } from "@/lib/star/signing3d";
 import { SIGNATURE_D } from "./TrialReward";
+import { useSignedMusic } from "./useSignedMusic";
 
 const INK = "#f8fafc";
 
@@ -78,6 +79,7 @@ export default function SigningScene3D(props: SigningScene3DProps) {
   const [line, setLine] = useState(0);
   const [typed, setTyped] = useState(0);
   const [stamp, setStamp] = useState(false);
+  useSignedMusic(stamp || stage === "done");
   const youRef = useRef(you);
   youRef.current = you;
 

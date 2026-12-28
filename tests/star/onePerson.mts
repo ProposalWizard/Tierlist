@@ -11,6 +11,7 @@ import { likenessLook } from "../../lib/star/people/likeness";
 import { playerLookFor } from "../../lib/star/playerLook";
 import { headshotLookFor } from "../../lib/star/headshot3d/look";
 import { toonPickFor } from "../../lib/star/style3d/toon/bodies";
+import { knowPeople, forgetPeople } from "../../lib/star/people/known";
 import fs from "node:fs";
 
 let n = 0; const bad: string[] = [];
@@ -44,6 +45,16 @@ for (let i = 0; i < 2000; i++) {
 }
 for (const p of Object.keys(PLACES) as Place[]) { const P = PLACES[p], H = HERITAGE[P.heritage];
   ok(P.skin.every(([k]) => k >= H.skin[0] && k <= H.skin[1]) && P.texture.every(([t]) => H.textures.includes(t)) && P.hair.every(([h]) => H.hair.includes(h)), `${p} is outside ${P.heritage}`); }
+
+// A squad man, whatever a screen knows about him: his id alone, or only his name and club (the awards), is the man the match shows.
+const squad = Array.from({ length: 300 }, (_, i) => ({ id: `sq-${i}`, name: `Player ${i}`, position: ["GK", "CB", "LW", "ST", "CDM"][i % 5], nationality: NATIONS[(i * 7) % NATIONS.length], age: 17 + (i % 20) }));
+knowPeople(squad, "Testers");
+for (const p of squad) {
+  const full = playerLookFor({ id: p.id, position: p.position, nation: p.nationality, age: p.age }), of = (l: { head: string; skin: string; hair: string }) => `${l.head} ${l.skin} ${l.hair}`;
+  ok(of(full) === of(playerLookFor({ id: p.id })) && of(full) === of((({ head, skin, hairColour }) => ({ head, skin, hair: hairColour }))(personLook(p.id, "player"))) && of(full) === of(toonPickFor(p.id)), `${p.id}: a screen with only his id shows somebody else`);
+  ok(of(full) === of(toonPickFor(`${p.name}|Testers`)) && of(full) === of(toonPickFor(`Testers|${p.name}`)), `${p.id}: a list with only his name shows somebody else`);
+}
+forgetPeople();
 
 if (bad.length) { console.error(`onePerson: ${bad.length} of ${n} failed\n  ` + bad.slice(0, 15).join("\n  ")); process.exit(1); }
 console.log(`onePerson OK: ${n} checks, ${NATIONS.length} nations`);

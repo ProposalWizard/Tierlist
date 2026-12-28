@@ -289,7 +289,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
         u.uFade.value.set(t.fade[0], t.fade[1]); u.uDirt.value.set(t.dirt);
         const k = t.ground;
         if (k && play) { u.uLay.value.set(k.lay, k.cross, k.clump, k.patch); u.uPool.value.set(k.edge, k.pool, k.haze, 0); u.uPoolTint.value.set(...k.poolTint); }
-        if (play) { const q = t.rich; u.uRich.value.set(q?.blades ?? 0, q?.pools ?? 0, q ? 1 : 0); if (q) { u.uSky.value.set(q.sky); } }
+        if (play) { const q = t.rich; u.uRich.value.set(q?.blades ?? 0, q?.pools ?? 0, q ? 1 : 0); u.uPool.value.w = q?.kept ?? 0; if (q) { u.uSky.value.set(q.sky); } }
       }
       if (play && lk.sun) { const h = Math.hypot(lk.sun[0], lk.sun[2]) || 1; u.uSunXZ.value.set(lk.sun[0] / h, lk.sun[2] / h); }
       if (play && lk.sky) u.uSky.value.set(lk.sky);

@@ -162,7 +162,7 @@ export const DATA_CREDITS: readonly DataCredit[] = [
   },
   {
     id: "vsco2ce", source: "Versilian Studios", licence: "CC0 1.0", use: "sound",
-    line: "Game music written by us, played with VS Chamber Orchestra: Community Edition samples (Versilian Studios, github.com/sgossner/VSCO-2-CE), CC0 1.0.",
+    line: "Game music written by us, played with VS Chamber Orchestra: Community Edition and Versilian Community Sample Library recordings (Versilian Studios, github.com/sgossner/VSCO-2-CE and /VCSL), CC0 1.0.",
     licenceFile: "public/star/music/LICENSE.txt",
   },
   // ── Fonts ──
@@ -175,6 +175,11 @@ export const DATA_CREDITS: readonly DataCredit[] = [
     id: "font-luckiest-guy", source: "Astigmatic", licence: "Apache 2.0", use: "fonts",
     line: "Luckiest Guy by Astigmatic, Apache License 2.0.",
     licenceFile: "public/star/banners/LICENSE-LuckiestGuy.txt",
+  },
+  {
+    id: "font-permanent-marker", source: "Font Diner", licence: "Apache 2.0", use: "fonts",
+    line: "Permanent Marker by Font Diner, Apache License 2.0.",
+    licenceFile: "public/star/menu/LICENSE-PermanentMarker.txt",
   },
   {
     id: "font-archivo", source: "The Archivo Project Authors", licence: "SIL OFL 1.1", use: "fonts",
@@ -198,7 +203,7 @@ export const DATA_CREDITS: readonly DataCredit[] = [
  * away. `ids` are the entries above each line stands for (tests/star/dataCredits.mts checks they exist).
  */
 export const SHORT_CREDITS: readonly { label: string; words: string; ids: readonly string[] }[] = [
-  { label: "Music", words: "Our own tunes, played on VS Chamber Orchestra samples", ids: ["vsco2ce"] },
+  { label: "Music", words: "Our own tunes, some played on VS Chamber Orchestra samples", ids: ["vsco2ce"] },
   { label: "Voices", words: "Kokoro and Chatterbox", ids: ["kokoro", "chatterbox"] },
   { label: "3D models", words: "Quaternius, Kenney, MakeHuman", ids: ["quaternius", "kenney", "makehuman"] },
   { label: "Movement", words: "Carnegie Mellon motion capture", ids: ["cmu-mocap"] },
