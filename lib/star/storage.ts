@@ -10,6 +10,7 @@ import { makeManager } from "./manager";
 import { allPoolManagers } from "./managerPool";
 import { assignSquadNumber } from "./recognition";
 import { generateSquad, clubNameSeed } from "./squadData";
+import { withoutOldStarNames } from "./oldStarNames";
 import { catchUpAwards, compactPotmHistory } from "./potm";
 import { toSavedForm, fromSavedForm } from "./squadSaveCodec";
 import { setActiveFoot } from "./kickFoot";
@@ -549,7 +550,7 @@ function isFirstSlot(scope: string): boolean {
  * naturally arrive anyway.
  */
 function backfill(c: CareerState): CareerState {
-  const out = { ...c };
+  const out = withoutOldStarNames(c);
   if (!out.manager) out.manager = makeManager(out, out.player.club, out.season);
   // A manager saved before reputation existed has no free-agent standing on
   // file — treated as an unremarkable, average appointment rather than left
