@@ -39,6 +39,7 @@ def pt(s,out=0.,z=0.):
 # shots: from (second of the race), kind
 # shots by where the race is, not by the clock, so any run films itself: (metres down the track, kind)
 BYS=[(12,'front'),(46,'pegs'),(74,'chase'),(97,'side'),(117,'chase'),(138,'high'),(158,'front'),(172,'wall'),(196,'side'),(222,'half'),(243,'steps'),(267,'high'),(291,'chase'),(322,'front'),(342,'wall2'),(362,'chase'),(386,'high'),(410,'chase2'),(441,'goal')]
+if seed!=22: BYS=[(147,k) if a==138 else (a,'over') if a==196 else (a,k) for a,k in BYS]      # past the swinging ball's post before cutting; over the top where the track splits
 SHOTS=[(0,'grid')]
 for _s,_k in BYS:
     _t=float(np.argmax(FOC>=_s))/60
@@ -55,6 +56,7 @@ def camera(v):
     if kd=='front2': return pt(s+9.6,1.4,5.4),pt(s-4.8,0,.1),21,0
     if kd=='side': return pt(s+4.5,-11.5+1.5*e,8.4),pt(s-.8,0,.2),19,0
     if kd=='high': return pt(s-5.5,-9.0,14.5-2.0*e),pt(s+.8,0,0),20,0
+    if kd=='over': return pt(s-7.6+1.0*e,.2,10.2),pt(s+1.4,0,.2),20,0
     if kd=='pegs': return pt(s+8.5,-.6,8.4-1.0*e),pt(s-2.6,0,0),20,0
     if kd in('wall','wall2'):      # from beyond the free-kick wall, looking up at them coming through it
         W_=K.WALLS[0 if kd=='wall' else 1][0];k_=min(1,max(0,(s-W_-3)/10.));return pt(W_+7.8+10.5*k_,.9,3.0+1.2*k_),pt(max(W_-.4,s-3.0),0,.9),21,0
