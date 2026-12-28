@@ -12,6 +12,7 @@ import {
 } from "@/lib/star/playerIdentity";
 import { DEFAULT_TOON_HEAD, TOON_HEAD_LABEL, hairStyleOfHead, type ToonHead } from "@/lib/star/style3d/toon/bodies";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import { NAME_REFUSED, refusedName, type NameField } from "@/lib/star/nameRules";
 import PortraitPicker from "./PortraitPicker";
 import HeadPicker from "./HeadPicker";
 
@@ -112,6 +113,10 @@ type SetupPane = "who" | "style";
  *  (PHOTO_FACES), so set-up is two screens. All its code stays, for that day. */
 const ASK_PHOTO = PHOTO_FACES;
 
+function NameRefused() {
+  return <div role="alert" data-name-refused className="mt-2 rounded-lg bg-red-950/70 px-3 py-2 text-center text-[13px] font-bold text-red-100">{NAME_REFUSED}</div>;
+}
+
 export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
   const [pane, setPane] = useState<SetupPane>("who");
@@ -180,7 +185,11 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
       selected.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
   }, [nationalityOpen]);
 
-  const canProceedWho = firstName.trim().length > 0 && lastName.trim().length > 0 && !nationalityOpen;
+  // Slurs and hate only (card F1); a cheeky name is fine.
+  const refused = refusedName({ first: firstName, last: lastName, nickname });
+  const canProceedWho = firstName.trim().length > 0 && lastName.trim().length > 0 && !nationalityOpen && !refused;
+
+  const ring = (f: NameField) => (refused === f ? "ring-4 ring-red-400" : "");
 
   const chooseNationality = (n: string) => {
     setNationality(n);
@@ -287,7 +296,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 <input
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none"
+                  className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none ${ring("first")}`}
                   maxLength={20}
                 />
               </label>
@@ -296,11 +305,13 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 <input
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none"
+                  className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none ${ring("last")}`}
                   maxLength={20}
                 />
               </label>
             </div>
+
+            {(refused === "first" || refused === "last") && <NameRefused />}
 
             <label className="block mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1 text-center">
@@ -310,9 +321,10 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="What the fans call you"
-                className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/40"
+                className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/40 ${ring("nickname")}`}
                 maxLength={20}
               />
+              {refused === "nickname" && <NameRefused />}
               <div className="mt-1 text-center text-[10px] font-bold text-white/60">
                 Used instead of your name on the team sheet and in commentary.
               </div>
