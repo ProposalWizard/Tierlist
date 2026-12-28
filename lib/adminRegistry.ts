@@ -165,7 +165,6 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-update-dev", "Leo's Oct 13 update", "Leo's Oct 13 gameplay update, Old or New", "rbd", "match", "Leo", "live", "browser", "team"),
   P("/star-sim90-dev", "Full match", "Full simulated 90 minutes", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-radar-dev", "Match radar", "Unseen match, minute by minute", "rbd", "match", "Harry", "live", "none", "team"),
-  P("/star-fiveaside-dev", "Five-a-side", "Five-a-side chances, a full match with a radar, and 500 matches' numbers", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-live-chances-dev", "Live chances", "The last pass keeps coming: time your strike on the run; dials for the window and slow motion", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-mss-dev", "Mini Soccer Star look", "The real match in 3D with a swerve trail and a goal moment, tried one switch at a time", "rbd", "match", "Mikey", "live", "none", "team"),
   P("/star-story-match-dev", "Story matches", "The seventeen short matches of the story mode, each kick on the real match in 3D", "rbd", "match", "Harry", "live", "none", "team"),
@@ -346,9 +345,9 @@ export const TEST_PAGES = new Set<string>([
   "/star-home3d-dev", "/star-training3d-dev", "/star-anim3d-dev", "/star-people-dev", "/star-sprites-dev",
   "/star-shop-dev", "/star-phone3d-dev", "/star-free-roam-dev", "/star-free-roam-dev/remote",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
+  "/star-animations-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
+  "/star-animations-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
   "/star-celebrations-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);

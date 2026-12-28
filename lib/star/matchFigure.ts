@@ -16,7 +16,7 @@
 import {
   drawFigureAt, drawKeeperAt,
   type FigureLook, type FigureDrawOpts, type KeeperPose, FIGURE_HEIGHT_R,
-} from "./fiveASide/render";
+} from "./figureRender";
 import { drawSoftShadow } from "./figure3d";
 import type { FaceStyle } from "./faceStyle";
 import type { FakeFaceStyle } from "./fakeFaceStyle";

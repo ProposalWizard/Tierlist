@@ -16,10 +16,10 @@ import {
   buildFreeKickScenario, freeKickView, freeKickWall,
 } from "../../components/star/stages/TrialFreeKicks";
 import { layoutVision } from "../../components/star/stages/TrialVision";
-import { ELEVEN_A_SIDE_ATTACK, rulesAreSane } from "../../lib/star/fiveASide/rules";
+import { ELEVEN_A_SIDE_ATTACK, rulesAreSane } from "../../lib/star/pitchShape";
 import {
   cameraContaining, FIGURE_HEIGHT_R, FIGURE_HEAD_R,
-} from "../../lib/star/fiveASide/render";
+} from "../../lib/star/figureRender";
 
 /**
  * THE THREE TRIAL-STAGE SCREENS — the parts of them that are not a browser.

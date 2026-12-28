@@ -8,11 +8,11 @@ import {
   markTeachSeen, type VisionSetup,
 } from "@/lib/star/trialStages";
 import type { TrialProgress } from "@/lib/star/trial";
-import { ELEVEN_A_SIDE_ATTACK } from "@/lib/star/fiveASide/rules";
+import { ELEVEN_A_SIDE_ATTACK } from "@/lib/star/pitchShape";
 import {
   cameraContaining, projectionFor, drawPitch, drawGoal, drawFigure, drawBall, ROLE_KIT,
   MATCH_SCALE, sameSizeScale,
-} from "@/lib/star/fiveASide/render";
+} from "@/lib/star/figureRender";
 import { loadFaceStyle, type FaceStyle } from "@/lib/star/faceStyle";
 import { loadFakeFaceStyle, type FakeFaceStyle } from "@/lib/star/fakeFaceStyle";
 import { createFaceImageCache, type FaceImageCache } from "@/lib/star/faceImageCache";
@@ -204,7 +204,7 @@ type Phase = "ready" | "live" | "reveal";
  *  screen's own previous near-white/dark-blue pair, which had drifted far
  *  enough to mean the opposite thing: this file's own blue read as
  *  "opponent" here while the real match uses that exact blue for a
- *  TEAM-MATE. See ROLE_KIT's own doc (fiveASide/render.ts). */
+ *  TEAM-MATE. See ROLE_KIT's own doc (figureRender.ts). */
 const KIT = { shirt: ROLE_KIT.you, shorts: ROLE_KIT.youRim, trim: ROLE_KIT.youRim };
 const OPP = { shirt: ROLE_KIT.opp, shorts: ROLE_KIT.oppRim, trim: ROLE_KIT.oppRim };
 

@@ -20,7 +20,7 @@
  *
  * THE SKELETON IS THE CLASSIC ONE. Every joint here — hips, feet, shoulders,
  * hands, where the head sits — is the same arithmetic as paintBody in
- * fiveASide/render.ts, so a 3d man stands, strides, kicks and dives in exactly
+ * figureRender.ts, so a 3d man stands, strides, kicks and dives in exactly
  * the classic man's shape, only drawn with more to him. It is a look; the
  * engine never reads any of it.
  *
@@ -58,7 +58,7 @@ export interface Pose3d {
   armLead?: number;
   /** Which foot a kick is struck with: +1 right, −1 left (lib/star/kickFoot.ts). */
   kickFoot?: number;
-  /** See BodyPose.trailDrop (fiveASide/render.ts). */
+  /** See BodyPose.trailDrop (figureRender.ts). */
   trailDrop?: number;
   /** See BodyPose.handsIn. */
   handsIn?: number;
@@ -88,7 +88,7 @@ export function shapeHand(
 /**
  * THE ONE-FOOTED KICK (v0.25 item 11) — where the feet go when a kick is
  * struck with one named foot, in the figure's own units. Shared by both skins
- * (fiveASide/render.ts's feetFor reads it), so the classic figure and this
+ * (figureRender.ts's feetFor reads it), so the classic figure and this
  * shaded one swing the same leg. Positive x is the figure's right as seen from
  * behind; smaller y is higher.
  *
@@ -405,7 +405,7 @@ type HeadMode = "fit" | "photo" | "drawn";
 
 /**
  * One footballer in LOCAL coordinates, origin at the body origin and −y up —
- * a drop-in for paintBody (fiveASide/render.ts), same arguments, same joints.
+ * a drop-in for paintBody (figureRender.ts), same arguments, same joints.
  *
  * DRAWN ONCE, THEN REUSED. A figure's body (kit, limbs, collar, and a drawn
  * head) only changes with his kit, his skin, his size and his pose, so it is

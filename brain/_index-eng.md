@@ -2,7 +2,7 @@
 ID | summary | tags
 FACT-ENG-001 | The guard also fails on a direct CanvasMatch mount, a grown KNOWN_COPIES list, a new canvas animation loop or a blind canary. | engine
 FACT-ENG-002 | Trial penalties, free kicks, training strike drills and the gauntlet mount EngineFeature; a difference is a named dial. | engine
-FACT-ENG-003 | Still copies, to port next: five-a-side only; the /star-match-dev fork was deleted (18 Oct 2026). | admin,engine
+FACT-ENG-003 | [SUPERSEDED] Still copies, to port next: five-a-side only; the /star-match-dev fork was deleted (18 Oct 2026). | admin,engine
 FACT-ENG-004 | [SUPERSEDED] The engine-warn hook also asks, as SOMETHING MAY DRIFT, on CanvasMatch, EnginePlay, hiddenMatch and the other play-screen files. | engine
 FACT-ENG-005 | The engine-warn hook warns (no Allow prompt) on canvasEngine and on the play-screen drift files; its old ask() is kept to switch back. | engine
 FACT-ENG-006 | Men, keeper and ball are one size in metres on every camera (a man 1.63 m, 22% of the goal's width, Mikey's 4-0 build-up picture); cameras unchanged. Locked by tests/star/figureScale.mts. | team,engine
@@ -12,6 +12,7 @@ FACT-ENG-010 | Live chances (Leo, 31 Oct 2026): own switch kib-live-chances, off
 FACT-ENG-011 | Live chances first touch (Leo, 1 Nov 2026): a quick flick from the ring is ONE touch; the keeper rushes in one-on-ones and either smothers it or is beaten. | team,engine
 FACT-ENG-012 | Live chances: the player's stats set the skill (technique, pace, vision, power; liveDialsFor), and everyone moves (defenders close down/cover/chase the touch, team-mates carry on their runs). | team,engine
 FACT-ENG-013 | Match free kicks: a ball into the very top corner beats the keeper about 4 in 5 (FREE_KICK.corner, cornerness); was 11% against a 92 keeper. | engine
+FACT-ENG-014 | No copies of the match are left. The old five-a-side was deleted (card M58); Wednesday Fives is the only one, on the real match. | engine
 PRO-ENG-001 | After a match engine change: say so in the reply and patch notes, run the match tests and playtest before pushing. | engine,process,deploy,style
 RUL-ENG-001 | [SUPERSEDED] The match engine may change, with a warning: the engine-warn hook asks every time with a red notice. | engine
 RUL-ENG-002 | Every screen except the real match mounts EnginePlay; a feature never gets its own loop. | engine,rule

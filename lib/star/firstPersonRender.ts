@@ -519,13 +519,13 @@ function shearFor(def: FpDefender): number {
 /**
  * HOW BIG A FOOTBALLER IS IN HERE, AND WHY THESE NUMBERS.
  *
- * The same anatomy the trial's shared renderer (`lib/star/fiveASide/render.ts`)
+ * The same anatomy the trial's shared renderer (`lib/star/figureRender.ts`)
  * was rebuilt onto after the product owner said its figures read as bowling
  * pins — ported as PROPORTIONS, not as code. That file draws from above and
  * slightly behind through a flat `toPx`; this one draws in elevation through a
  * real divide-by-depth camera (`firstPersonView.ts`), so there is no shared
  * `drawFigure` to call. What is shared is the shape: every number below is
- * `fiveASide/render.ts`'s own value for that landmark, expressed as a fraction
+ * `figureRender.ts`'s own value for that landmark, expressed as a fraction
  * of its `FIGURE_HEIGHT_R` and multiplied by `FIGURE_HEIGHT` here. Change one
  * there and this should follow; `tests/star/firstPersonFigure.mts` pins the
  * two together so a drift fails rather than quietly diverging.
@@ -553,11 +553,11 @@ function shearFor(def: FpDefender): number {
  * `HEAD_ANCHOR_Z` is the one number that is not anatomy: it is `HEAD_CENTRE_Z`
  * pushed DOWN by the default `offsetY` so that a default-styled head lands on
  * the shoulders. Somebody who has moved that slider moves his head off them on
- * purpose — same deliberate behaviour `fiveASide/render.ts` documents.
+ * purpose — same deliberate behaviour `figureRender.ts` documents.
  */
 /** Feet to crown, metres, at the default face scale. */
 export const FIGURE_HEIGHT = 1.80;
-/** The whole figure's own `r`, the way fiveASide/render.ts means it —
+/** The whole figure's own `r`, the way figureRender.ts means it —
  *  `FIGURE_HEIGHT / FIGURE_HEIGHT_R`. Only `drawPlayerHead`'s outline
  *  thickness is a fraction of this rather than of the head. */
 const FIGURE_R = FIGURE_HEIGHT / 1.863;
@@ -606,7 +606,7 @@ function headGeometry(style?: FaceStyle): { anchorZ: number; centreZ: number; dr
   };
 }
 
-/** Half-widths, metres — fiveASide's 0.42r / 0.29r / 0.31r shoulder, waist
+/** Half-widths, metres — figureRender's 0.42r / 0.29r / 0.31r shoulder, waist
  *  and shorts, which is the taper that makes a shape read as a person seen
  *  from behind rather than as a slab. */
 const SHOULDER_HALF = 0.2254 * FIGURE_HEIGHT;
@@ -617,7 +617,7 @@ const HEM_HALF = 0.1520 * FIGURE_HEIGHT;
 /**
  * The anatomy above, in one object, so a test can measure it rather than
  * trusting this file's comments. `tests/star/firstPersonFigure.mts` checks it
- * against `fiveASide/render.ts`'s own exported proportions — the two figures
+ * against `figureRender.ts`'s own exported proportions — the two figures
  * are meant to be the same man drawn by two cameras, and a drift should fail
  * rather than quietly happen.
  */
@@ -870,7 +870,7 @@ function drawUpperBody(
   // Torso — tapered (shoulders genuinely wider than the waist) and shaded
   // with a light-to-dark sweep so it reads as a rounded body, not a flat
   // card. The old numbers tapered 0.28 → 0.22, which at this camera is not a
-  // taper you can see; these are fiveASide's own 0.42r → 0.29r.
+  // taper you can see; these are figureRender's own 0.42r → 0.29r.
   const shoulderL = project(cam, pos.x - SHOULDER_HALF + shear, pos.y, SHOULDER_Z - 0.05 + bounce);
   const shoulderR = project(cam, pos.x + SHOULDER_HALF + shear, pos.y, SHOULDER_Z - 0.05 + bounce);
   const capL = project(cam, pos.x - SHOULDER_HALF * 0.58 + shear, pos.y, SHOULDER_Z + 0.02 + bounce);
@@ -1416,7 +1416,7 @@ export interface RenderFirstPersonOptions {
    *  cameras C1-C3 set it; the old "today" camera does not — see drawOwn. */
   ballBehindYou?: boolean;
   /** Shirt and shorts for you and for them. Omit for the game's role
-   *  colours (you green, them red — lib/star/fiveASide/render.ts ROLE_KIT). */
+   *  colours (you green, them red — lib/star/figureRender.ts ROLE_KIT). */
   kits?: FpKits;
   /** Team-mates offering a pass (firstPersonDribble.ts FpMate), each with a
    *  difficulty ring. Omit and none are drawn. */
