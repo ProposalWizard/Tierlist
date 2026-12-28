@@ -9,14 +9,14 @@ V_IN, V_OUT = (0.0, 2.0), (3.0, 2.9)
 FACE = [(0.40, 0), (0.66, 18), (0.92, 48)]
 FEET = feet(
     R=[P(-0.46, -0.16, -0.10, -0.30, off=52),
-       V(-0.06, -0.10, 0.18, 0.00, yaw=-6, pitch=34),
-       V(0.03, 0.02, 0.10, 0.31, yaw=-16, pitch=14),
+       V(-0.06, -0.14, 0.18, 0.00, yaw=-6, pitch=34),
+       V(0.03, -0.01, 0.10, 0.31, yaw=-16, pitch=14),
        V(0.10, 0.00, 0.06, 0.50, yaw=-26, pitch=3, roll=4),     # the outside of the boot, from the ball's left
        V(0.1667, -0.10, 0.065, 0.53, yaw=-27, pitch=3, roll=5),  # takes it out with him
        V(0.2333, -0.17, 0.075, 0.55, yaw=-25, pitch=5, roll=4),
-       V(0.2667, -0.125, 0.37, 0.56, yaw=-14, pitch=18),
-       V(0.30, -0.38, 0.465, 0.61, yaw=-4, pitch=14),            # over the top
-       V(0.3333, -0.61, 0.32, 0.64, yaw=8, pitch=6),
+       V(0.2667, -0.125, 0.27, 0.56, yaw=-14, pitch=18),
+       V(0.30, -0.38, 0.345, 0.61, yaw=-4, pitch=14),            # over the top
+       V(0.3333, -0.61, 0.22, 0.64, yaw=8, pitch=6),
        V(0.3667, -0.62, 0.075, 0.63, yaw=18, pitch=2),          # the inside, from the ball's right
        V(0.4333, -0.43, 0.07, 0.69, yaw=26, pitch=2),           # snaps it back
        V(0.49, -0.27, 0.10, 0.82, yaw=30, pitch=3),

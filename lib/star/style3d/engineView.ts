@@ -792,6 +792,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     p.root.position.copy(pos); p.root.rotation.set(0, rot, 0); p.root.scale.setScalar(sc);
     return out;
   };
+  /** The ball's middle ahead of his ankle bone at contact (his metres), so that the boot's own skin just touches it: measured off the skin, a 1.05 ball. */
+  const BALL_AHEAD: Record<string, number> = { kick_r: 0.211, kick_l: 0.22, shot_r: 0.22, shot_low: 0.22, pass_inside: 0.172, pass_lofted: 0.248, chip: 0.25 };
   /** Pitch metres from his root to the ball at contact in `clip`, turned by `yaw`, at size `fs` (null: not calibrated). */
   const footToBall = (b: Body, clip: string, fs: number, yaw = b.yaw): { x: number; y: number } | null => {
     const f = b.footAt?.[clip];
@@ -799,7 +801,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // the ball sits just ahead of the foot bone (the clip's own ball spot minus its foot point, clip metres × his size)
     const ci = info(clip);
     const ax = ci?.ball && ci.contactPoint ? (ci.ball[0] - ci.contactPoint[0]) * b.k : 0;
-    const az = ci?.ball && ci.contactPoint ? (ci.ball[1] - ci.contactPoint[2]) * b.k : 0;
+    const az = BALL_AHEAD[clip] !== undefined ? BALL_AHEAD[clip] * b.k : ci?.ball && ci.contactPoint ? (ci.ball[1] - ci.contactPoint[2]) * b.k : 0;
     const lx = (f[0] + ax) * fs, lz = (f[1] + az) * fs;
     // three: X = x - CX, Z = y; a turn of yaw about up
     return { x: lx * Math.cos(yaw) + lz * Math.sin(yaw), y: -lx * Math.sin(yaw) + lz * Math.cos(yaw) };
@@ -1163,6 +1165,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // the ball is still held on its spot: into it from where the leg is (or, unseen until now, from a backswing that fits the wait)
         const from = b.shown && c === b.windup && b.state === `wind:${c}` ? Math.min(cc, b.p.actions[c].time) : swingFrom(cc, wait);
         if (c !== b.windup || b.state !== `wind:${c}`) b.play.play(c, { fade: b.shown ? 0.08 : 0, from, speed: 0, once: true });
+        else if (!b.shown) b.p.actions[c].time = from; // the strike screen covered him: the way in is seen from here
         // out of the settled pose: the drawing back goes on (or, with no tap to go by, all of it in this wait)
         const settled = !!b.shown && c === b.windup && !!SETTLED[c] && b.setRun === true;
         b.swing = settled ? { held: from, total: Math.max(wait, b.swing?.settled ? b.swing.total : 0), settled } : { held: from, total: wait };
@@ -1609,7 +1612,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
 
   type Ev3dDiag = { trace?: { t: number; phase: string; kind: string; m: [string, number, number, number, number, string][] }[]; frames?: number; maxStep?: number; maxStepWho?: string; steps?: number[]; scales?: Record<string, number[]>; footBall?: number[]; last?: Record<string, [number, number]>; kick?: { clip: string; t: number };
     /** Asked for by a measuring tool (set `bones` to bone names): every man this picture (his spot, facing, clip and its time, those bones on the pitch in three's metres) and the ball. */
-    bones?: string[]; now?: { t: number; phase: string; ball: number[] | null; men: Record<string, { x: number; y: number; tx: number; ty: number; yaw: number; st: string; ct: number; seen: boolean; j: Record<string, number[]> }> } };
+    bones?: string[];
+    /** Looked at from here (x, y, z beside you, then what it looks at, metres from your spot, along your facing), with you in the picture even on the strike screen. */
+    eye?: number[]; now?: { t: number; phase: string; ball: number[] | null; men: Record<string, { x: number; y: number; tx: number; ty: number; yaw: number; st: string; ct: number; seen: boolean; j: Record<string, number[]> }> } };
   const footV = new THREE.Vector3();
   const measureFrame = (dg: Ev3dDiag, f: EngineFrame) => {
     dg.frames = (dg.frames ?? 0) + 1;
@@ -2602,7 +2607,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // walked back to the 2D's spot while it stands still; when it moves off, you go with it and the gap closes.
         if (g === you && animFix && mo) {
           const b0 = bodies.get("you");
-          const kickOn = !!b0 && (g.kick || b0.kicking || b0.state.startsWith("once:") || !!b0.kickStyle);
+          const kickOn = !!b0 && (b0.state.startsWith("once:") || (!b0.outWalk && (g.kick || b0.kicking || !!b0.kickStyle)));
           const goes = you2d && dt > 0 ? Math.hypot(at.x - you2d.x, at.y - you2d.y) / dt : 0;
           you2d = { ...at };
           if (chanceCut || !b0 || !b0.init || taker) youOff = null;
@@ -2661,6 +2666,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           v.copy(handA).add(handB).multiplyScalar(0.5);
           if (ball.parent) { ball.parent.updateMatrixWorld(true); ball.parent.worldToLocal(v); }
         }
+        if (you?.kickIn !== undefined && fb0.z < 0.15) v.y = BALL_R * bs; // struck, but not gone yet: still on the grass under his boot
         skills.ball(v, bodies.get("you"), dt, bs); // a skill move has it: where his boots send it (skillPlay.ts)
         const dd = Number.isFinite(lastBall.x) ? v.distanceTo(lastBall) : 0;
         if (dd > 1e-4 && dd < 3) {
@@ -2678,8 +2684,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       ballShadow.visible = !!fb0 && !h;
       if (mssKick) { // the kick screen draws the ball and you itself: neither stands in the lens
-        ball.visible = false; ballShadow.visible = false;
-        const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
+        const eye = !!(window as unknown as { __ev3dDiag?: { eye?: number[] } }).__ev3dDiag?.eye;
+        ball.visible = eye; ballShadow.visible = false;
+        const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = eye;
         if (mssKickBall.ball3d) {
           // the real ball model exactly where the screen's own ball sits (the box a tap is measured on), turning slowly
           const q = container.getBoundingClientRect(), k = mssKickBall.el?.getBoundingClientRect(), dd = 1.3;
@@ -2700,6 +2707,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       {
         const dg = (window as unknown as { __ev3dDiag?: Ev3dDiag }).__ev3dDiag;
         if (dg) measureFrame(dg, f);
+        const yb = dg?.eye ? bodies.get("you") : undefined;
+        if (dg?.eye && yb) {
+          const [x, y, z, lx, ly, lz] = dg.eye, c = Math.cos(yb.yaw), q = Math.sin(yb.yaw), o = yb.p.root.position;
+          camera.position.set(o.x + x * c + z * q, y, o.z - x * q + z * c); camera.up.set(0, 1, 0);
+          camera.lookAt(o.x + lx * c + lz * q, ly, o.z - lx * q + lz * c); camera.fov = 34; camera.near = 0.1; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+        }
       }
       ring.visible = !!f.ring;
       if (f.ring) {

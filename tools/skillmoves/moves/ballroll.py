@@ -9,11 +9,11 @@ FACE = [(0.50, 0), (0.72, 8), (0.95, 22)]
 FEET = feet(
     R=[P(-0.42, -0.10, -0.10, -0.30, off=52),
        V(-0.02, -0.18, 0.28, -0.02, yaw=-2, pitch=30),
-       V(0.0667, -0.25, 0.42, 0.28, yaw=2, pitch=12),
-       V(0.1333, -0.27, 0.336, 0.49, yaw=6, pitch=2),      # the sole is on top of the ball
-       V(0.2333, -0.06, 0.374, 0.585, yaw=10, pitch=2),
-       V(0.3333, 0.13, 0.331, 0.68, yaw=14, pitch=2),      # and has dragged it across him; it rolls on
-       V(0.40, 0.09, 0.385, 0.82, yaw=12, pitch=4),
+       V(0.0667, -0.25, 0.299, 0.28, yaw=2, pitch=12),
+       V(0.1333, -0.27, 0.215, 0.49, yaw=6, pitch=2),      # the sole is on top of the ball
+       V(0.2333, -0.06, 0.253, 0.585, yaw=10, pitch=2),
+       V(0.3333, 0.13, 0.210, 0.68, yaw=14, pitch=2),      # and has dragged it across him; it rolls on
+       V(0.40, 0.09, 0.264, 0.82, yaw=12, pitch=4),
        V(0.4667, -0.02, 0.20, 0.92, yaw=10, pitch=6),
        P(0.545, 0.80, -0.06, 0.98, yaw=8, land=5, off=54, ball_first=True)],
     L=[P(-0.10, 0.41, 0.21, 0.22, yaw=8, off=48, offt=0.17),
