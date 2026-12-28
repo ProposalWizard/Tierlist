@@ -12,7 +12,7 @@
 - "AI learns to": 39 videos under a month old, median 284 views. Old hits only, from big channels.
 - Model names: help new versus videos (31 days: 88K v 7.7K median), and "astra vs opus 5.6" is the first suggestion. But the biggest "I made them play" hits say only ChatGPT and Claude.
 
-Thumbnail LOCKED by Harry: GAME 1 / GAME 76,000, Messi and Ronaldo. It already says "learning", so the title need not.
+Thumbnail picked by Harry: Messi and Ronaldo. Number changed on his note from GAME 76,000 to ATTEMPT 1 / 226,000 (games plus crossbar kicks, true for each player). It already says "learning", so the title need not.
 Lead: I Made ChatGPT Astra Play Football Against Claude Opus
 Test 2: I Made ChatGPT and Claude Play Football... One Keeps Scoring Own Goals (only if the finished film backs "keeps")
 Test 3: ChatGPT Astra vs Claude Opus Learn Football From Scratch
