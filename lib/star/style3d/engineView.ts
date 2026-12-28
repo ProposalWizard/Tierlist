@@ -1881,7 +1881,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the game camera, 1 = the whole
     // scenario, -1 = closest. It only moves the camera; it keeps between chances.
     const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
-    const cz = gameCam && zoom > 0 && director.now ? pullBack(director.now, far, zoom, W, H, ground, f.phase === "flight" || f.phase === "result") : zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
+    const cz = gameCam && zoom > 0 && director.now ? pullBack(f.phase === "flight" || f.phase === "result" ? director.play ?? director.now : director.now, far, zoom, W, H, ground, f.phase === "flight" || f.phase === "result", f.phase === "flight" ? f.ball : null) : zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
     const elevDeg = cz.elevDeg + camHeightTest() - (gameCam ? sDraw?.tilt ?? 0 : 0); // the camera-height test slider (0 in the game)
     const c0 = { ...cz, elevDeg, elev: (elevDeg * Math.PI) / 180 };
     const cKept = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
