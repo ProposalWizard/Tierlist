@@ -348,7 +348,9 @@ const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
 // What the account paid for: loaded just after the first screen (size guard).
 const PaidThings = lazyScreen(() => import("@/components/star/PaidThings"));
 // Only when a story arrives: not in the first download (size guard).
-const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"));
+// (While it downloads its own dark page covers Home: after a signing, Home used to show for a moment first.)
+const NewsCover = () => <div aria-hidden data-news-cover className="fixed inset-0 z-[92] bg-[#070b12]" />;
+const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"), { fallback: () => <NewsCover /> });
 const DailyGoal = lazyScreen(() => import("@/components/star/DailyGoal"), { fallback: loadingCover("training") });
 const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"), { fallback: loadingCover("garden") });
 const Home3D = lazyScreen(() => import("@/components/star/Home3D"), { fallback: loadingCover("house") });
@@ -745,6 +747,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // One pop-up at a time on Home (lib/star/homeQueue.ts, J6 + K24): the one that is up now.
   const popTurnRef = useRef<PopTurn | null>(null);
   useEffect(() => () => { popTurnRef.current = null; }, [phase]);
+  // A signing ends in Breaking News over Home: fetched while you sign, so it is there at once.
+  useEffect(() => { if (phase === "trial-reward" || phase === "loan-brief") BreakingNews.preload().catch(() => {}); }, [phase]);
   /** The dugout news is only a banner here (no 3D): nothing waits for it. */
   const [dugoutPlain, setDugoutPlain] = useState(false);
   /** A match was left half way (MatchNotFinished.tsx tells us; null = not looked yet). */
@@ -6027,6 +6031,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           tour at a time, in order, pointing at the real screen. ── */}
       {tour && (up === "help" || up === "tour") && <PointerTour forced={!!career?.unlocks?.story} key={tour.key} steps={tour.steps} skippable={tour.skippable} onDone={tour.onDone} />}
       <PaidThings career={career} setCareer={setCareer} atHome={hydrated && !titleOpen && phase === "dashboard"} say={showLock} />
+      {onHomePage && early && matchLeft === null && newsQueue.length > 0 && <NewsCover />}
       {up === "news" && newsQueue.length > 0 && (
         <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} career={career} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}

@@ -29,6 +29,7 @@
  */
 import { byFixtureDate } from "@/lib/star/competitions";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CareerState, Fixture } from "@/lib/star/types";
 import { KIB_CANS, kibCanPrice, type KibCan } from "@/lib/star/shopData";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
@@ -150,7 +151,8 @@ function useRoom() {
     if (!root) return;
     const read = () => { lastRoom = root.clientHeight; setRoom(lastRoom); };
     read();
-    const ro = new ResizeObserver(read);
+    // At once, before the phone draws: a frame later he was seen small, then full size.
+    const ro = new ResizeObserver(() => { if (root.clientHeight !== lastRoom) flushSync(read); });
     ro.observe(root);
     return () => ro.disconnect();
   }, []);
