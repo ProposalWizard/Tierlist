@@ -71,7 +71,7 @@ export default function Air({ look, stage, place, name, number, kit, root }: { l
     if (!cv || !r) return;
     const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (still && !lights) return;
-    const W = r.clientWidth, H = r.clientHeight, dpr = lights ? Math.min(2, window.devicePixelRatio || 1) : 1;
+    const W = r.clientWidth, H = r.clientHeight, dpr = lights ? Math.min(1.5, window.devicePixelRatio || 1) : 1;
     cv.width = W * dpr; cv.height = H * dpr; Object.assign(cv.style, { left: `${-px}px`, top: `${-py}px`, width: `${W}px`, height: `${H}px` });
     const g = cv.getContext("2d");
     if (!g) return;
@@ -84,7 +84,10 @@ export default function Air({ look, stage, place, name, number, kit, root }: { l
     const cols = ["#ffe08a", "#f3b93a", "#c98a16", "#fff3c9", ...(kit ? [kit.a, kit.b, kit.a] : [])];
     const conf = bits(air.confetti, () => { const z = R(); return { x: R() * W, y: R() * H, vx: -8 + R() * 16, vy: 26 + z * 60, s: 3 + z * z * 8, a: 0.55 + z * 0.4, p: R() * 6.3, w: 1.4 + R() * 2.6, c: cols[(R() * cols.length) | 0] }; });
     const flash: { x: number; y: number; t: number; s: number }[] = [];
-    const warm = tinted(stage === "non" ? "214,226,240" : "255,214,150"), white = dot(), gold = tinted("255,206,104"), hot = tinted("255,246,220");
+    const warm = tinted(stage === "non" ? "214,226,240" : "255,214,150"), white = dot();
+    // one light of a drone: a hot middle in a gold halo, on one small picture
+    const bulb = document.createElement("canvas"); bulb.width = bulb.height = 32;
+    { const b = bulb.getContext("2d")!; b.globalAlpha = 0.6; b.drawImage(tinted("255,184,64"), 0, 0, 32, 32); b.globalAlpha = 1; b.drawImage(tinted("255,240,200"), 9, 9, 14, 14); b.drawImage(tinted("255,250,235"), 11, 11, 10, 10); }
 
     // your name in lights: each one leaves the ground, finds its place, and holds it on the wind
     const box = NAME_BOX.leg, [bx, by] = spot(look, stage, wide, box[0], box[1]), [bx1, by1] = spot(look, stage, wide, box[2], box[3]), [gx, gy] = spot(look, stage, wide, 0.5, 0.685);
@@ -93,7 +96,7 @@ export default function Air({ look, stage, place, name, number, kit, root }: { l
     let flies: Fly[] = [], size = 3; const HOLD = 9, MOVE = 2.6;
     if (lights) {
       const fam = `${getComputedStyle(r).getPropertyValue("--font-pitch").trim() || "Impact"}, Impact, sans-serif`;
-      const N = 520, words = [name.toUpperCase(), String(number)], sets = words.map((w) => lightsFor(w, fam, N, bw / bh));
+      const N = 460, words = [name.toUpperCase(), String(number)], sets = words.map((w) => lightsFor(w, fam, N, bw / bh));
       const most = Math.max(...sets.map((s) => s.length)); size = Math.max(3.4, bw / 62);
       flies = Array.from({ length: most }, (_, i) => ({ x: px + gx * pw + (R() - 0.5) * pw * 0.2, y: py + gy * ph, d: 0, p: R() * 6.3, to: sets.map((s) => { const q = s[Math.floor((i * s.length) / most)]; return [L + q[0] * bw, T + q[1] * bh] as [number, number]; }) }));
       flies.forEach((f) => { f.d = ((f.to[0][0] - L) / bw) * 0.9 + R() * 0.35; });
@@ -126,9 +129,8 @@ export default function Air({ look, stage, place, name, number, kit, root }: { l
             x = f.to[a][0] + (f.to[b][0] - f.to[a][0]) * q + Math.sin(q * 3.14) * Math.cos(f.p) * 34; y = f.to[a][1] + (f.to[b][1] - f.to[a][1]) * q + Math.sin(q * 3.14) * Math.sin(f.p) * 34;
           }
           x += Math.sin(t * 0.9 + f.p) * 0.7; y += Math.cos(t * 0.7 + f.p * 2) * 0.9;
-          const tw = 0.72 + 0.28 * Math.sin(t * 2.1 + f.p * 3) + 0.5 * Math.max(0, 1 - Math.abs(((t * 0.32) % 2.4) - 0.6 - (x - L) / bw) * 7);
-          g.globalAlpha = Math.min(1, 0.4 * tw * on); g.drawImage(gold, x - size * 1.5, y - size * 1.5, size * 3, size * 3);
-          g.globalAlpha = Math.min(1, tw * on); g.drawImage(hot, x - size / 2, y - size / 2, size, size);
+          const tw = 0.85 + 0.2 * Math.sin(t * 2.1 + f.p * 3) + 0.5 * Math.max(0, 1 - Math.abs(((t * 0.32) % 2.4) - 0.6 - (x - L) / bw) * 7);
+          g.globalAlpha = Math.min(1, tw * on); g.drawImage(bulb, x - size * 1.6, y - size * 1.6, size * 3.2, size * 3.2);
         }
       }
       g.globalCompositeOperation = "source-over";

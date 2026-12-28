@@ -282,7 +282,7 @@ export async function paintMenu(q: PaintIn): Promise<Painted> {
       const big = p.stage === "top", ink = k.ink, on = k.panel ?? k.a;
       if (k.panel) {
         s.fillStyle = on;
-        if (big) { s.fillRect(bx0 - 60, by0 + bh * 0.045, bw + 120, bh * 0.555); s.fillRect(cx - bw * 0.15, by0 + bh * 0.5, bw * 0.3, bh * 0.45); }
+        if (big) { s.fillRect(bx0 - 60, by0 + bh * 0.045, bw + 120, bh * 0.555); s.fillRect(cx - bw * 0.15, by0 + bh * 0.5, bw * 0.3, bh * 0.6); }
         else s.fillRect(bx0 + 26, by0 + 26, bw - 52, bh - 52);
       }
       s.fillStyle = ink;
@@ -303,8 +303,8 @@ export async function paintMenu(q: PaintIn): Promise<Painted> {
         if (ta < 0.01) continue;
         // chalk: catches the faces of the bricks, skips the mortar, thin where the hand was quick
         const worn = Math.min(1, Math.max(0.12, (L * 34 + 0.25) * (0.35 + 0.9 * rough(x, y, 3) * (0.55 + 0.9 * rough(x, y, 26)))));
-        ta *= worn * 0.92;
-        const c = 0.3 + L * 5; px[i] = out(R + (Math.min(0.8, c * 0.92) - R) * ta); px[i + 1] = out(G + (Math.min(0.74, c * 0.8) - G) * ta); px[i + 2] = out(B + (Math.min(0.68, c * 0.68) - B) * ta);
+        ta *= Math.min(1, worn * 1.12);
+        const c = 0.38 + L * 5; px[i] = out(R + (Math.min(0.8, c * 0.92) - R) * ta); px[i + 1] = out(G + (Math.min(0.74, c * 0.8) - G) * ta); px[i + 2] = out(B + (Math.min(0.68, c * 0.68) - B) * ta);
         continue;
       }
       if (!m) continue;

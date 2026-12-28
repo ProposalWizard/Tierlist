@@ -57,6 +57,7 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
     return () => clearTimeout(t);
   }, [shown]);
 
+  const goRef = useRef<HTMLButtonElement>(null);
   const newCareer = useCallback(() => {
     const slot = newCareerSlot(saves, activeSlot, !!career);
     if (slot === null) setSheet("full");
@@ -71,10 +72,12 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
     else p.onSettings?.();
   };
 
-  // Escape: closes a sheet; on the menu itself it is Continue (never a dead end)
+  // Enter: the gold button. Escape: closes a sheet; on the menu itself it is Continue (never a dead end)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !shown) return;
+      if (!shown) return;
+      if (e.key === "Enter" && !sheet && (e.target === document.body || !e.target)) { goRef.current?.click(); return; }
+      if (e.key !== "Escape") return;
       if (sheet) setSheet(null);
       else if (career) p.onContinue();
     };
@@ -102,7 +105,7 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
 
   const kit = useMemo(() => (club ? kitDesign(club, career?.clubKits) : null), [club, career]);
   const name = career ? (career.player.nickname?.trim() || career.player.lastName || career.player.firstName) : "";
-  const cups = scene.shelf.slice(0, 4), more = scene.shelf.length - cups.length + scene.moreKinds;
+  const cups = scene.shelf.slice(0, scene.shelf.length > 3 ? 2 : 3), more = scene.shelf.length - cups.length + scene.moreKinds;
 
   return (
     <div ref={rootRef} className={`mm-root cm-root ${pitchFont.variable}`} data-cm-look={look} data-cm-stage={stage} data-cm-wide={place?.wide ? "" : undefined} data-mm-tier={scene.tier} data-mm-in={shown ? "" : undefined} style={{ "--cm-shirt": theme?.shirt ?? "#d9a441", "--cm-trim": theme?.trim ?? "#fff2cc" } as CSSProperties}>
@@ -118,15 +121,14 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
             <span className="cm-crest">{club ? <ClubBadge club={club} kit={theme ? { shirt: theme.shirt, trim: theme.trim } : undefined} size={44} /> : <BallMark />}</span>
             <span className="cm-lines">
               <b className="mm-display">{club ? menuClubName(club) : `${career.player.firstName} ${career.player.lastName}`}</b>
-              <small>{club ? leagueNameFor(divisionOf(career)) : "On trial"} · {career.retired ? "Retired" : `Season ${career.season}`}</small>
+              <small><i aria-label={`Level ${stars}`}>★{stars}</i>{club ? leagueNameFor(divisionOf(career)) : "On trial"} · {career.retired ? "Retired" : `Season ${career.season}`}</small>
             </span>
             {cups.length > 0 && (
               <span className="cm-cups" aria-label={`Won: ${scene.shelf.map((t) => t.name).join(", ")}`}>
-                {cups.map((t) => <OurTrophy key={t.name} name={t.name} height={Math.round(36 * trophyDrawScale(t.name))} />)}
+                {cups.map((t) => <OurTrophy key={t.name} name={t.name} height={Math.round(34 * trophyDrawScale(t.name))} />)}
                 {more > 0 && <i>+{more}</i>}
               </span>
             )}
-            <span className="cm-stars" aria-label={`Level ${stars}`}>★{stars}</span>
           </div>
         ) : wontOpen ? (
           <button type="button" className="mm-note mm-wont-open" onClick={() => setSheet("load")} data-mm-wont-open={wontOpen.slot}>
@@ -134,7 +136,7 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
           </button>
         ) : <p className="cm-first cm-in" style={{ "--i": 0 } as CSSProperties}>{FIRST[look]}</p>}
 
-        <button type="button" className="cm-go cm-in" style={{ "--i": 1 } as CSSProperties} onClick={() => go(primary.id)} data-mm-item={primary.id} autoFocus>
+        <button ref={goRef} type="button" className="cm-go cm-in" style={{ "--i": 1 } as CSSProperties} onClick={() => go(primary.id)} data-mm-item={primary.id}>
           <span><i className="mm-shine" aria-hidden />{LABEL[primary.id]}</span>
         </button>
         <div className="cm-row cm-in" style={{ "--i": 2 } as CSSProperties}>
@@ -144,7 +146,7 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
           <Music />
         </div>
         <nav className="cm-links cm-in" style={{ "--i": 3 } as CSSProperties}>
-          {p.onStory && <button type="button" onClick={() => go("story")} data-mm-item="story" title={story}>Story: <b>Half</b> Each</button>}
+          {p.onStory && <button type="button" onClick={() => go("story")} data-mm-item="story" title={story}>Story mode</button>}
           {p.onHallOfFame && <button type="button" onClick={p.onHallOfFame}>Hall of Fame</button>}
           <button type="button" onClick={() => setSheet("how")}>How to play</button>
           <button type="button" onClick={() => setSheet("credits")}>Credits</button>

@@ -152,5 +152,5 @@ export function spot(look: CareerLook, s: Stage, wide: boolean, u: number, v: nu
 
 /** Where your name goes in the "name" pictures: left, top, right, bottom of the wall, sheet, mural, tifo or sky. */
 export const NAME_BOX: Record<Stage, [number, number, number, number]> = {
-  new: [0.17, 0.4, 0.86, 0.545], non: [0.145, 0.425, 0.865, 0.565], lea: [0.175, 0.4, 0.8, 0.56], top: [0.125, 0.375, 0.885, 0.595], leg: [0.12, 0.17, 0.88, 0.45],
+  new: [0.195, 0.4, 0.835, 0.545], non: [0.145, 0.425, 0.865, 0.565], lea: [0.175, 0.4, 0.8, 0.56], top: [0.125, 0.375, 0.885, 0.595], leg: [0.125, 0.19, 0.875, 0.46],
 };

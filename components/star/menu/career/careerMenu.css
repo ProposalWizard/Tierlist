@@ -23,9 +23,11 @@
 .cm-shade { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(4,3,2,.5) 0, rgba(4,3,2,.16) 11%, transparent 20%), linear-gradient(180deg, transparent 54%, rgba(4,3,2,.62) 68%, rgba(4,3,2,.93) 80%, #040302 100%); }
 
+.cm-root[data-cm-look="ball"] .cm-shade { background: linear-gradient(180deg, rgba(4,3,2,.5) 0, rgba(4,3,2,.16) 11%, transparent 20%), linear-gradient(180deg, transparent 63%, rgba(4,3,2,.5) 71%, rgba(4,3,2,.93) 80%, #040302 100%); }
+
 .cm-title { position: absolute; left: 20px; top: calc(16px + env(safe-area-inset-top)); opacity: 0; transition: opacity 700ms ease-out 350ms; pointer-events: none; }
 .cm-title h1 { margin: 0; font-size: 17px; line-height: 1; letter-spacing: .06em; color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.65); }
-.cm-title span { display: block; margin-top: 3px; font-size: 35px; letter-spacing: .012em;
+.cm-title span { display: block; text-shadow: none; margin-top: 3px; font-size: 35px; letter-spacing: .012em;
   background: linear-gradient(180deg, #fff3bf 8%, #ffd34f 42%, #e59a1c 74%, #ffe08a 96%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 5px rgba(0,0,0,.55)); }
 .cm-root[data-mm-in] .cm-title { opacity: 1; }
 
@@ -37,10 +39,10 @@
 .cm-lines { min-width: 0; flex: 1; }
 .cm-lines b { display: block; font-size: 25px; line-height: 1.05; font-weight: 400; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
 .cm-lines small { display: block; margin-top: 3px; font-size: 13px; font-weight: 700; color: #f0e3c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 5px rgba(0,0,0,.9); }
+.cm-lines small i { font-style: normal; font-weight: 900; color: #ffd24a; margin-right: 8px; font-variant-numeric: tabular-nums; }
 .cm-cups { flex: none; display: flex; align-items: flex-end; gap: 1px; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
 .cm-cups svg { display: block; }
 .cm-cups i { font-style: normal; font-size: 12px; font-weight: 800; color: #ffe39a; margin-left: 4px; align-self: center; }
-.cm-stars { flex: none; font-weight: 900; font-size: 16px; color: #ffd24a; text-shadow: 0 1px 6px rgba(0,0,0,.9); font-variant-numeric: tabular-nums; }
 .cm-first { margin: 0; text-align: center; font-size: 16px; font-weight: 700; color: #fff4da; text-shadow: 0 1px 8px rgba(0,0,0,.9); }
 
 /* the one gold thing: a bevelled bar with a lit top edge, standing on its own lip (Harry's ruling: buttons have depth) */
@@ -59,8 +61,7 @@
 .cm-tile + .cm-tile { box-shadow: -1px 0 0 rgba(255,226,160,.14); border-radius: 0; }
 .cm-root .cm-tile:active { background: rgba(255,214,120,.13); }
 .cm-links { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 4px; }
-.cm-root .cm-links > * { min-height: 44px; padding: 0 7px; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #d9ccb2; white-space: nowrap; text-decoration: none; }
-.cm-links b { font-weight: 800; color: #f5a818; }
+.cm-root .cm-links > * { min-height: 44px; padding: 0 6px; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 600; color: #d9ccb2; white-space: nowrap; text-decoration: none; }
 
 /* a computer (or a phone on its side): the menu down the left, the picture's subject to the right of it */
 .cm-root[data-cm-wide] .cm-shade { background: linear-gradient(90deg, rgba(4,3,2,.88) 0, rgba(4,3,2,.7) 24%, rgba(4,3,2,.2) 44%, transparent 56%), linear-gradient(180deg, transparent 78%, rgba(4,3,2,.5)); }
