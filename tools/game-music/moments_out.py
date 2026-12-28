@@ -7,7 +7,7 @@ from themes_check import read, SR, HERE
 OUT = os.environ.get('CUES_OUT', os.path.join(HERE, 'cues')); GAME = os.path.join(HERE, '../../public/star/music')
 # name: (the render, level in LUFS, kbit/s)
 SET = {'12-under-the-lights': ('theme-d-floodlights', -20.4, 112), '13-home': (0, -23, 80), '14-training': (0, -21.4, 80), '15-shop': (0, -23, 80), '16-garden': (0, -23, 80), '17-casino': (0, -23, 80),
-       '18-signing': (0, -21.4, 80), '19-signed': (0, -19.4, 96), '20-trophy': (0, -18.4, 112), '21-matchday': (0, -20.4, 96), '22-cup-final': (0, -19.4, 96), '23-golden-ball-night': (0, -22.4, 80),
+       '18-signing': (0, -24.4, 80), '19-signed': (0, -19.4, 96), '20-trophy': (0, -18.4, 112), '21-matchday': (0, -20.4, 96), '22-cup-final': (0, -19.4, 96), '23-golden-ball-night': (0, -22.4, 80),
        '24-golden-ball': (0, -18.4, 112), '25-promotion': (0, -18.9, 96), '26-relegation': (0, -22.4, 80), '27-retirement': (0, -21.4, 80)}
 for name in sys.argv[1:] or SET:
     src, lufs, kb = SET[name]; src = os.path.join(OUT, (src or name) + '.wav'); m = json.load(open(src[:-4] + '.json')); y, _ = sf.read(src, always_2d=True)
