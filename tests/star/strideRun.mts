@@ -9,15 +9,18 @@ import { addRunClips, GAITS, loopCurve, runInfoOf } from "../../lib/star/style3d
 import { lostStep, ON_BALL, touchLead, tripAt } from "../../lib/star/style3d/onTheBall";
 
 let bad = 0;
-const ok = (c: boolean, m: string) => { console.log(`${c ? "✓" : "✗"} ${m}`); if (!c) bad++; };
+const okAll = (c: boolean, m: string) => { console.log(`${c ? "✓" : "✗"} ${m}`); if (!c) bad++; };
 const WANT: Record<string, { step: number; knee: number; ankle: number; air: number; lean: number }> = {
   jog: { step: 1.45, knee: 36, ankle: 0.45, air: 0.3, lean: 9 },
   run: { step: 2.05, knee: 54, ankle: 0.58, air: 0.48, lean: 14 },
   sprint: { step: 2.35, knee: 70, ankle: 0.62, air: 0.54, lean: 19 },
 };
-// (the three this has always measured, by name: h3 has left the players' pool, its body is still the women's. The other three,
-// h4, h5 and h6, do NOT pass and never have: too upright, boots slide 7 to 9 mm. Found 28 Dec 2026; a job for the run clips.)
-for (const head of ["h1", "h2", "h3"] as const) {
+// KNOWN FAULTS, NOT PASSED: this always measured the first three heads. h3 is gone (RUL-3D-026), and h4, h5 and h6 have never met
+// these limits (too upright, boots slide 7 to 9 mm a picture): 12 misses on 28 Dec 2026, printed as "known". They may only go
+// down. A job for the run clips: when it is 0, take KNOWN away.
+const KNOWN = ["h4", "h5", "h6"]; let known = 0;
+for (const head of ["h1", "h2", ...KNOWN]) {
+  const ok = (c: boolean, m: string) => { if (!KNOWN.includes(head)) return okAll(c, m); if (!c) { known++; console.log(`known fault: ${m}`); } };
   const B = await body(head as string, (p) => addRunClips(THREE as never, p, String(head)));
   for (const n of Object.keys(GAITS)) {
     const k0 = B.p.root.scale.z * B.p.root.children[0].scale.z, own = runInfoOf(B.p, n)!, inf = { ...own, speed: own.speed * k0 }, d = inf.duration, N = Math.round(d * 60), w = WANT[n], leg = B.at("LeftUpLeg").distanceTo(B.at("LeftLeg")) + B.at("LeftLeg").distanceTo(B.at("LeftFoot"));
@@ -47,13 +50,14 @@ for (const head of ["h1", "h2", "h3"] as const) {
     ok(jerk < 4, `${head} ${n}: smooth (pace changes ${jerk.toFixed(1)} m/s at most between keys)`);
   }
 }
+okAll(known <= 12, `the other three bodies: ${known} known faults (12 at most)`);
 const cv = loopCurve([[0, 0], [0.3, 1], [0.7, -1]]);
-ok(Math.abs(cv(0) - cv(1)) < 1e-9 && Math.abs(cv(0.3) - 1) < 1e-9 && Math.abs((cv(1e-4) - cv(0)) - (cv(1) - cv(1 - 1e-4))) < 1e-6, "the leg's curve closes on itself with no corner");
-ok(touchLead(0, 7, 0.5) === touchLead(1, 7, 0.5) && touchLead(0.5, 7, 0.5) > touchLead(0, 7, 0.5) + 0.2, "the ball leaves the boot, and he is on it again a stride later");
-ok(tripAt(0)!.lean === 0 && tripAt(0.22)!.lean > 0.4 && tripAt(ON_BALL.trip) === undefined && tripAt(ON_BALL.trip - 1e-3)!.lean < 0.01, "a stumble starts and ends upright");
+okAll(Math.abs(cv(0) - cv(1)) < 1e-9 && Math.abs(cv(0.3) - 1) < 1e-9 && Math.abs((cv(1e-4) - cv(0)) - (cv(1) - cv(1 - 1e-4))) < 1e-6, "the leg's curve closes on itself with no corner");
+okAll(touchLead(0, 7, 0.5) === touchLead(1, 7, 0.5) && touchLead(0.5, 7, 0.5) > touchLead(0, 7, 0.5) + 0.2, "the ball leaves the boot, and he is on it again a stride later");
+okAll(tripAt(0)!.lean === 0 && tripAt(0.22)!.lean > 0.4 && tripAt(ON_BALL.trip) === undefined && tripAt(ON_BALL.trip - 1e-3)!.lean < 0.01, "a stumble starts and ends upright");
 for (const mx of [-0.5, 0, 0.5]) {
   const l = lostStep(0, -7, { x: 0, y: 0 }, { x: mx, y: -1.2 }); let x = 0, y = 0, near = 9;
   for (let t = 0; t < 1; t += 0.02) { const w = Math.min(1, t / ON_BALL.ease), e = w * w * (3 - 2 * w); x += (l.vx + (l.px - l.vx) * e) * 0.02; y += (l.vy + (l.py - l.vy) * e) * 0.02; near = Math.min(near, Math.hypot(x - mx, y + 1.2)); }
-  ok(near > 0.85, `he stumbles on round the man who took it (${near.toFixed(2)} m clear)`);
+  okAll(near > 0.85, `he stumbles on round the man who took it (${near.toFixed(2)} m clear)`);
 }
 if (bad) { console.error(`${bad} failed`); process.exit(1); }
