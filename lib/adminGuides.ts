@@ -327,7 +327,7 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's \"Sign in to play\" screen gets a Play now — no sign-up button first.",
+      "Switch ON: the game's sign-in screen gets a Play now — no sign-up button first.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
@@ -3637,7 +3637,7 @@ export const ADMIN_GUIDES = {
         group: "The same views by address (add to the address)",
         items: [
           ["/star-dev/media-lab?trophies", "Shows the Trophy Cabinet filled with every trophy that has a picture, for judging the trophy art."],
-          ["/star-dev/media-lab?contact=float (or bounce, bobble, still)", "Shows the strike screen with the ball moving that way (float = header, bounce = volley, bobble = a ball at your feet). Tap the ball to try it; it starts again a moment later."],
+          ["/star-dev/media-lab?contact=float (or bounce, bobble, still)", "Shows the strike screen with the ball moving that way (float = header, bounce = volley, bobble = the old hopping ball, no longer in the game). Tap the ball to try it; it starts again a moment later."],
           ["/star-dev/media-lab?shopmock=A (or =B, =C, =D)", "Shop layout ideas, not the real shop: A swipe through one big item, B a dense grid, C the shop wall with shelves, D one item per screen like a video feed. Same items and prices, a sample ★1,000,000, and a pretend buy sheet. Nothing is bought or saved."],
           ["/star-dev/media-lab?shop=kib (or =boots, =lifestyle, =landing; add &look=old for the old shop)", "Shows the shop (new look unless &look=old) with a sample National League career and ★1,000,000. Buying works on the sample only — nothing is saved. Add &bar=B or &bar=C to see the other two places for the categories (A, a word strip under the header, is the game's). Add &democlips to put two made-up goals on this device, so the For You feed shows a highlights ad. Add &locks to keep the star-rating locks (most style items locked, as for a new player). &mark=none hides the trophy level badge; The Buy pill is white on Homes and red everywhere else (to compare); &buy=A or &buy=B shows one everywhere."],
           ["/star-dev/media-lab?training=vision&level=1", "Plays one training level with every skill at 40 (skill = pace, power, technique, vision or freeKick; level 1-30). Level 1 opens on its how-it-works card. Nothing is saved to a career."],

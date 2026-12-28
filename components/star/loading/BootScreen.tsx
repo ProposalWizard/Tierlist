@@ -51,6 +51,12 @@ const CONFETTI: [number, number, number, string, number][] = Array.from({ length
   return [Math.round(r(1) * 100), +(r(2) * 2.2).toFixed(2), +(2.4 + r(3) * 1.8).toFixed(2), cols[i % cols.length], Math.round(r(4) * 720 - 360)];
 });
 
+/** "Tap to start" on a phone or a tablet, "Click to start" with a mouse (card B4). Both words are drawn and the
+ *  stylesheet shows one (curtain.css .lc-word-*), so it is right from the first frame, before any code has loaded. */
+function PressTo({ what }: { what: string }) {
+  return <><span className="lc-word-tap">Tap to {what}</span><span className="lc-word-click">Click to {what}</span></>;
+}
+
 function Word() {
   return (
     <div className="lc-bt-word">
@@ -82,7 +88,7 @@ function iconReady(el: HTMLImageElement | null) {
   window.setTimeout(go, 2500);
 }
 
-function IconMotion({ style }: { style?: CSSProperties }) {
+export function IconMotion({ style }: { style?: CSSProperties }) {
   return (
     <div className="lc-boot-v lc-im" data-v="boot-icon-motion" data-default={IDS[0] === "boot-icon-motion" ? "" : undefined} style={style} suppressHydrationWarning>
       <div className="lc-im-cam">
@@ -162,10 +168,10 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <div className="lc-intro-crest" aria-hidden><img src="/star/loading/ball.webp" alt="" /></div>
       <div className="lc-intro-flash" aria-hidden />
-      <div className="lc-intro-skip" data-intro-skip>Tap to skip</div>
+      <div className="lc-intro-skip" data-intro-skip><PressTo what="skip" /></div>
       {/* TAP TO START (28 Nov 2026, 14:05): after the last beat the final frame holds, still moving, until a tap; then
           the fade, onto the main menu (components/star/menu/MainMenu.tsx). */}
-      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start>Tap to start</button>}
+      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start><PressTo what="start" /></button>}
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>

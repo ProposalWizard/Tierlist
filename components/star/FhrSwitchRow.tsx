@@ -7,7 +7,8 @@
  * question mark next to it that just has a really plain rundown of every
  * single thing that I've added and what they're actually trying."
  *
- * One row, shown to everyone, in three places: Settings (QuickSwitches,
+ * One row, for the team only (card E4: players keep the normal setting,
+ * lib/star/teamSwitches.ts), in three places: Settings (QuickSwitches,
  * DeviceSettings.tsx), the in-match ⚙ (Match3DLayer.tsx) and the ⚙ on the
  * line-up before a match (LineupIntro.tsx). "Real moment highlights" sits
  * under it while it is On (RealMomentsRow). The value: lib/star/fhr/toggle.ts.

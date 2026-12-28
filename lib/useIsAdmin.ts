@@ -27,7 +27,7 @@ import type { Role } from "@/lib/roles";
 
 const DEV_BUILD = offlineDevPlayEnabled();
 
-interface Answer { isAdmin: boolean; isTester: boolean }
+interface Answer { isAdmin: boolean; isTester: boolean; /** The server itself said so (not signed out, not a failed check). */ sure?: boolean }
 const NOBODY: Answer = { isAdmin: false, isTester: false };
 
 let answer: Answer | null = DEV_BUILD ? { isAdmin: true, isTester: true } : null;
@@ -60,9 +60,9 @@ function ask(): Promise<Answer> {
         const hit = kept(id);
         if (hit) return (answer = hit);
         return fetch("/api/profile/admin-check")
-          .then(res => (res.ok ? res.json() : NOBODY))
-          .then((d: { isAdmin?: boolean; isTester?: boolean }) => {
-            answer = { isAdmin: !!d.isAdmin, isTester: !!d.isAdmin || !!d.isTester };
+          .then(async res => ({ ok: res.ok, d: (res.ok ? await res.json() : NOBODY) as { isAdmin?: boolean; isTester?: boolean } }))
+          .then(({ ok, d }) => {
+            answer = { isAdmin: !!d.isAdmin, isTester: !!d.isAdmin || !!d.isTester, sure: ok };
             keep(id, answer);
             return answer;
           });
@@ -86,6 +86,11 @@ function useAnswer(): Answer {
 /** Testers and admins, outside React (the 3D frame meter, lib/star/three3d/frameMeter.ts). */
 export function isTesterNow(): Promise<boolean> {
   return ask().then(a => a.isTester);
+}
+
+/** True only when a signed-in person's server answer is in, and it says not an admin (never on a guess). */
+export function surelyNotAdmin(): Promise<boolean> {
+  return ask().then(a => !!a.sure && !a.isAdmin);
 }
 
 /** False until the server says yes. */
