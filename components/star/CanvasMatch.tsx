@@ -2229,7 +2229,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     try { return JSON.parse(localStorage.getItem("star-first-coached") ?? "{}") as Record<string, boolean>; } catch { return {}; }
   });
   const isStoryCareer = !!career?.unlocks?.story;
-  const firstUse: { key: string; text: string } | null = !isStoryCareer || coachFirstChance || coachFirstHeader ? null
+  // M35: the power shot and Call for it say so once in any career (an old save has no Home guide).
+  const newMove: Mechanic | null = !career || openOn || coachFirstChance ? null
+    : phase === "aim" && !leadInOn && powerShotShown() && !coached.powerShot ? "powerShot"
+    : phase === "flight" && callForItShown({ captain: isCaptain, oneTwo: mechOpen("oneTwo"), stickLive: runLive, layOffLive: false }) && !coached.oneTwo ? "oneTwo" : null;
+  const firstUse: { key: string; text: string } | null = newMove && (!isStoryCareer || !runLive || (coached.steer && (coached.sprint || !mechOpen("sprint")))) ? { key: newMove, text: mechanicDef(newMove).firstUse ?? "" }
+    : !isStoryCareer || coachFirstChance || coachFirstHeader ? null
     : scenarioRef.current?.kind === "volley" && (phase === "aim" || phase === "contact") && !coached.volley && airControlMode("volley") === "screen"
       ? { key: "volley", text: "A volley! Tap the ball as it drops, before the ring runs out. Its left side sends it right" }
     : runLive && mechOpen("steer") && !coached.steer ? { key: "steer", text: mechanicDef("steer").firstUse ?? "" }
@@ -11946,7 +11951,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           </div>
         )}
         {firstUse && (
-          <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" || frameObs?.hide2D ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
+          <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" || firstUse.key === "powerShot" || frameObs?.hide2D ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {firstUse.text}
           </div>
