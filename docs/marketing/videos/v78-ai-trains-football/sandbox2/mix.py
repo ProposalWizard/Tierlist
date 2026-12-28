@@ -58,16 +58,16 @@ level = np.zeros(N, np.float32); t = 0.; M = {}; LEVEL = {'1v1': .002, 'bar': .0
 
 def losers(s, g):
     """the trapdoor under everybody who lost: uh-oh, the floor opens, down they go"""
-    for t_ in sorted({int(p >= M[s['match']]['k']) if M[s['match']].get('solo') is None else M[s['match']]['solo'] for p in s.get('drop', [0])}): put(S[f'uhoh{t_}'], g + .1, .13); put(S[f'fall{t_}'], g + .74, .13)
+    for t_ in sorted({int(p >= M[s['match']]['k']) if M[s['match']].get('solo') is None else M[s['match']]['solo'] for p in s.get('drop', [0])}): put(S[f'uhoh{t_}'], g + .1, .07); put(S[f'fall{t_}'], g + .74, .075)
     put(S['trap'], g + .48, .7)
 
 
 for s in seg:
     a, b = int(t * SR), int((t + s['secs']) * SR); st = s['stage']; level[a:b] = LEVEL[st]; m = M.setdefault(s['match'], json.loads((D / f"{s['match']}.json").read_text())); F = m['frames']; B = 4 * m['k'] * (1 if m.get('solo') is not None else 2); sp = s.get('speed', 1); goal = s.get('goal'); end = goal if goal is not None else s['to']; hud = s['hud']['board']
     if s.get('ff'):
-        level[a:b] *= .4; put(whoosh(min(1.4, s['secs'])), t, .1); C = hud['count']
-        for q in np.arange(C[0][0], C[-1][0], .075): put(S['ui-tap'], t + q, .1 + .06 * (q / s['secs']))
-        put(S['star-tick'], t + C[-1][0], .25)
+        level[a:b] *= .4; put(whoosh(min(1.4, s['secs'])), t, .1); C = hud.get('count')
+        for q in np.arange(C[0][0], C[-1][0], .075) if C else (): put(S['ui-tap'], t + q, .1 + .06 * (q / s['secs']))
+        if C: put(S['star-tick'], t + C[-1][0], .25)
     elif s.get('quick'): put(whoosh(1.0), t, .08)
     else:
         for i in range(s['from'], int(min(end, len(F) - 2))):
@@ -77,16 +77,16 @@ for s in seg:
             if len(F[i]) > B + 6 and any(F[i + 1][B + 6 + p] and not F[i][B + 6 + p] for p in range(len(F[i]) - B - 6)): put(S['kick-soft'], t + (i - s['from']) / 30 / sp, .16)
     if s['o'].get('fly'): put(whoosh(2.2), t, .16)
     if s['o'].get('fall') is not None:
-        for t_ in ([0, 1] if m.get('solo') is None else [m['solo']]): h = t + s['o']['fall'] + .86 + t_ * s['o'].get('gap', 0); put(S['trap'], h, .35); put(S[f'hello{t_}'], h + .25, .14)
+        for t_ in ([0, 1] if m.get('solo') is None else [m['solo']]): h = t + s['o']['fall'] + .86 + t_ * s['o'].get('gap', 0); put(S['trap'], h, .35); put(S[f'hello{t_}'], h + .25, .09)
     if s['o'].get('copy'):
-        for p in range(s['o']['copy']['n'], m['k']): put(S['happy0' if p % 2 else 'happy1'], t + s['o']['copy']['at'] + .09 * p + .2, .06)
-    if s.get('bar') is not None: g = t + (s['bar'] - s['from']) / 30 / sp; put(S['bong'], g, .5); put(S['crowd-cheer-stadium'], g + .1, CHEER[st]); m.get('solo') is not None and put(S[f"happy{m['solo']}"], g + .35, .12)
+        for p in range(s['o']['copy']['n'], m['k']): put(S['happy0' if p % 2 else 'happy1'], t + s['o']['copy']['at'] + .09 * p + .2, .045)
+    if s.get('bar') is not None: g = t + (s['bar'] - s['from']) / 30 / sp; put(S['bong'], g, .5); put(S['crowd-cheer-stadium'], g + .1, CHEER[st]); m.get('solo') is not None and put(S[f"happy{m['solo']}"], g + .35, .075)
     if s.get('joy') is False: losers(s, t + (s['to'] - s['from']) / 30 / sp)
     if goal is not None:
         g = t + (goal - s['from']) / 30 / sp; whistle = hud.get('live') and goal >= len(F) - 2 and not s.get('net')
         put(S['whistle-full' if whistle or s.get('who') == -1 else 'goal-net'], g, .32 if whistle or s.get('who') == -1 else .45)
         if CHEER[st]: put(S['crowd-groan' if s.get('own') else 'crowd-cheer-stadium'], g + .05, CHEER[st])
-        if s.get('who', -1) >= 0 and not s.get('own'): put(S[f"happy{s['who']}"], g + .3, .13)
+        if s.get('who', -1) >= 0 and not s.get('own'): put(S[f"happy{s['who']}"], g + .3, .08)
         if s.get('drop') != []: losers(s, g)
         i = int(g * SR); duck[i:i + int(1.8 * SR)] = .55
     if hud.get('lightsT') is not None: put(S['level-up'], t + hud['lightsT'], .3)
@@ -117,6 +117,6 @@ if '--levels' in sys.argv:                              # how far the commentato
     for name, a in E.get('voice', []):
         i = int(a * SR); w = slice(i, i + int(1.6 * SR)); r = lambda x: 20 * np.log10(1e-6 + float(np.sqrt((x[w] ** 2).mean()))); print(f'{name:12} at {a:6.1f} s: voice {r(vt):.0f} dB, everything else {r(rest):.0f} dB')
 mix = rest + vt; L = int(total * SR); fd = SR // 2; mix = mix[:L]; mix[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; mix = np.tanh(mix)
-OUT = 'final.mp4' if VOICE else 'final-no-commentator.mp4'; raw = D / 'mix.f32'; raw.write_bytes(mix.astype(np.float32).tobytes())
+OUT = 'final.mp4' if VOICE else 'final-no-commentator.mp4'; raw = Path('/dev/shm/v78-mix.f32'); raw.write_bytes(mix.astype(np.float32).tobytes())
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *(['-f', 'concat', '-safe', '0', '-i', str(D / 'list.txt')] if (D / 'list.txt').exists() else ['-i', str(D / 'silent.mp4')]), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', str(raw), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', str(D / OUT)], check=True)
 raw.unlink(); print(OUT, f'{int(total // 60)}:{total % 60:04.1f}')
