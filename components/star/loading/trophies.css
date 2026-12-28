@@ -97,8 +97,8 @@
   background: radial-gradient(closest-side, #fff8d8 0, #ffeba0 30%, #ffd052 52%, rgba(255,166,45,.95) 68%, rgba(255,128,32,.55) 77%, rgba(255,110,30,.2) 88%, transparent); }
 /* it is deep red while it is low, and burns to gold as it clears the roof; thin cloud lies across it */
 .lc-mo-sun::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(closest-side, #ff8a2a, #ff5a1c 55%, rgba(255,86,26,.9) 76%, rgba(255,90,28,.35) 90%, transparent); opacity: 0; }
-.lc-mo-sun::after { content: ""; position: absolute; left: -12%; right: -12%; top: 22%; height: 46%; opacity: .75;
-  background: radial-gradient(ellipse 42% 7% at 34% 22%, rgba(214,58,34,.75), transparent), radial-gradient(ellipse 50% 5% at 66% 44%, rgba(224,70,30,.7), transparent), radial-gradient(ellipse 46% 6% at 40% 72%, rgba(200,50,36,.7), transparent), radial-gradient(ellipse 30% 4% at 74% 88%, rgba(210,60,30,.7), transparent); }
+.lc-mo-sun::after { content: ""; position: absolute; left: -16%; right: -16%; top: 20%; height: 50%; opacity: .55;
+  background: radial-gradient(ellipse 30% 5% at 22% 30%, rgba(214,58,34,.8), transparent), radial-gradient(ellipse 22% 3% at 38% 37%, rgba(224,80,34,.55), transparent), radial-gradient(ellipse 34% 7% at 82% 62%, rgba(206,52,34,.8), transparent), radial-gradient(ellipse 18% 3% at 64% 55%, rgba(224,80,34,.5), transparent); }
 .roar[data-ready] .lc-mo-sun { animation: lc-mo-rise 1.75s cubic-bezier(.35,.15,.35,1) both, lc-mo-rise-on 9s linear 1.75s both; }
 .roar[data-ready] .lc-mo-sun::before { animation: lc-mo-ember 1.5s ease-in backwards; }
 @keyframes lc-mo-ember { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
