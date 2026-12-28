@@ -193,6 +193,19 @@ export const DATA_CREDITS: readonly DataCredit[] = [
   },
 ];
 
+/**
+ * The main menu's short version (card E7, 28 Dec 2026): one line each, under the makers' names, with the full list a tap
+ * away. `ids` are the entries above each line stands for (tests/star/dataCredits.mts checks they exist).
+ */
+export const SHORT_CREDITS: readonly { label: string; words: string; ids: readonly string[] }[] = [
+  { label: "Music", words: "Our own tunes, played on VS Chamber Orchestra samples", ids: ["vsco2ce"] },
+  { label: "Voices", words: "Kokoro and Chatterbox", ids: ["kokoro", "chatterbox"] },
+  { label: "3D models", words: "Quaternius, Kenney, MakeHuman", ids: ["quaternius", "kenney", "makehuman"] },
+  { label: "Movement", words: "Carnegie Mellon motion capture", ids: ["cmu-mocap"] },
+  { label: "Streets", words: "© OpenStreetMap contributors", ids: ["openstreetmap"] },
+  { label: "Football data", words: "Wyscout, DFL, SkillCorner", ids: ["wyscout-patterns", "dfl-patterns", "skillcorner-patterns"] },
+];
+
 /** The groups, in the order Settings and /credits show them. */
 export const CREDIT_GROUPS: readonly { use: CreditUse; title: string; note: string }[] = [
   { use: "patterns", title: "How real football plays", note: "Averages and counts only: no real match is replayed." },

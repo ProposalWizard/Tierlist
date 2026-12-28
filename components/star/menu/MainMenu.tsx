@@ -39,6 +39,7 @@ import "./mainMenu.css";
 const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
 
 const HowToPlay = lazyScreen(() => import("./HowToPlay"));
+const MenuCredits = lazyScreen(() => import("./MenuCredits"));
 const ReplaceSaves = lazyScreen(() => import("./ReplaceSaves"));
 
 export interface MainMenuProps {
@@ -89,7 +90,7 @@ export default function MainMenu(p: MainMenuProps) {
   // the saves list: fetched in the background once the menu is up, so Load opens at once
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); void HowToPlay.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); void HowToPlay.preload().catch(() => {}); void MenuCredits.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
@@ -224,16 +225,7 @@ export default function MainMenu(p: MainMenuProps) {
         </Sheet>
       )}
       {sheet === "how" && <HowToPlay onClose={() => setSheet(null)} />}
-      {sheet === "credits" && (
-        <Sheet title="Credits" onClose={() => setSheet(null)}>
-          <div className="mm-credits">
-            <div className="mm-caps">Knowitball</div>
-            <div className="mm-display mm-credits-title">Road to the <span>Golden Ball</span></div>
-            <p>Made by Harry, Mikey and Leo</p>
-            <p className="mm-dim">knowitball.co.uk</p>
-          </div>
-        </Sheet>
-      )}
+      {sheet === "credits" && <Sheet title="Credits" onClose={() => setSheet(null)}><MenuCredits /></Sheet>}
     </div>
   );
 }
