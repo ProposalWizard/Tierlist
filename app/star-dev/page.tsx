@@ -3106,7 +3106,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     flushCloudSave();
     setActiveSlot(slot);
     loadCareerIntoState(slot);
-  }, [flushCloudSave, setActiveSlot, loadCareerIntoState]);
+  }, [career, flushCloudSave, setActiveSlot, loadCareerIntoState]);
+
+  /** The career on screen is being deleted: its waiting upload goes with it, or it would come back a minute later. */
+  const dropWaitingUpload = useCallback(() => {
+    pendingCloudSave.current = null;
+    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
+    latestCareerRef.current = null;
+  }, []);
 
   /**
    * Start a brand new career in an EMPTY slot — every other save, including
@@ -3144,6 +3151,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot === activeSlotRef.current) {
+        dropWaitingUpload();
         resetTransientState();
         setCareer(null);
         setPhase("profile-setup");
@@ -3156,7 +3164,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       }
       });
     });
-  }, [career, resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen, dropWaitingUpload]);
 
   /**
    * Settings → Saves → Backups restored a backup into `slot` (storage.ts
@@ -3258,6 +3266,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
+      dropWaitingUpload();
       resetTransientState();
       setCareer(null);
       setPhase("profile-setup");
@@ -3266,7 +3275,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // A retired career is kept in the Hall of Fame, so nothing is lost.
     if (career?.retired) keepRetiredThen(activeSlotRef.current, reset);
     else void askConfirm("Delete this career and start over?", "Delete").then(ok => { if (ok) reset(); });
-  }, [career, resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen, dropWaitingUpload]);
 
   // Shop buys
   const handleBuyKib = useCallback((can: KibCan) => {

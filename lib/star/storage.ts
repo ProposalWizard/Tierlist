@@ -695,6 +695,7 @@ function backfill(c: CareerState): CareerState {
 export function clearCareer(scope: string) {
   // A save that will not open is moved to Backups, never deleted outright.
   if (!keepUnopenedFirst(scope)) return;
+  dropUploads(scope);
   try {
     localStorage.removeItem(scoped(KEY, scope));
     localStorage.removeItem(scoped(SAVED_AT_KEY, scope));
@@ -712,6 +713,20 @@ export function clearCareer(scope: string) {
     localStorage.removeItem(PHASE_KEY);
     localStorage.removeItem(SAVED_AT_KEY);
   } catch {}
+}
+
+/**
+ * This save is gone from this device: an upload of it still waiting for signal
+ * must not put it back online, and "two versions" or "refused" was about the
+ * career just deleted, not the next one started here.
+ */
+function dropUploads(scope: string): void {
+  cancelRetry(scope);
+  uploadGen.set(scope, (uploadGen.get(scope) ?? 0) + 1);
+  heldScopes.delete(scope);
+  if (staleSave && slotScope(accountOfScope(scope), staleSave.slot) === scope) setStaleSave(null);
+  refusedUntil.delete(scope);
+  waitingSince.delete(scope);
 }
 
 // ── Multiple saves ───────────────────────────────────────────────────────────
