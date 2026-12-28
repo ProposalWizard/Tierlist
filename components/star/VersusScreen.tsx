@@ -249,7 +249,7 @@ export default function VersusScreen({ matchday, date, weather, competition, not
           {headerRight && <div data-header-right className="absolute right-2 top-2 z-10 flex gap-1">{headerRight}</div>}
           <div className={headerRight ? "px-[68px]" : "pl-[68px]"}>
             <div className={`relative mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-md border border-white/20 bg-white/[0.08] ${headerRight ? "px-2" : "px-3"} py-1 shadow-[0_2px_8px_rgba(0,0,0,0.35)]`}>
-              <BallIcon />
+              {!headerRight && <BallIcon />}
               {/* Tighter beside the corner buttons, so most titles stay on one line and nothing below moves. */}
               <div className={`min-w-0 text-center text-[10px] font-black uppercase ${headerRight ? "tracking-[0.04em]" : "tracking-[0.18em]"} text-white/80`}>
                 <span className="whitespace-nowrap">{compHead}</span>

@@ -105,3 +105,13 @@ export function settingsSpotOk(spot: NavSpot, now: { club: boolean; youth: boole
   if (spot.phase === "youth") return now.club && now.youth;
   return now.club;
 }
+
+/**
+ * The screen a refresh should come back to: Settings (and its face editors)
+ * stand on top of the screen they were opened from, so that one counts.
+ * `fromTitle` is the screen under the main menu when Settings opened there.
+ */
+export function underSettings(stack: NavEntry[], phase: StarPhase, fromTitle?: StarPhase | null): StarPhase {
+  if (!familyOf("settings").includes(phase)) return phase;
+  return fromTitle ?? backFrom(stack, phase).spot?.phase ?? phase;
+}

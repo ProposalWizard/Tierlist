@@ -215,7 +215,7 @@ export function ReputationScreen({ career, onBack }: { career: CareerState; onBa
   return (
     <Screen glow={theme.glow}>
       <div className="w-full flex-1 space-y-3">
-        <ScreenHeader title="Fame & Reputation" kicker="Ownership" onBack={onBack} />
+        <ScreenHeader title="Fame & Reputation" kicker="Your standing" onBack={onBack} />
 
         <div className="kit-card kit-rise p-3" style={{ boxShadow: "inset 0 0 0 1px rgba(251,191,36,.35), 0 10px 24px -12px rgba(0,0,0,.8)" }}>
           <ReputationRow label={`Fame · ${level.name}`} value={fame} icon="⭐"
