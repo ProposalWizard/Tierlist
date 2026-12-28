@@ -2979,6 +2979,25 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Shop3D.tsx (the screen, shared with the game's phase \"shop-3d\") · app/star-shop3d-dev/page.tsx · lib/star/shop3d/{scene,catalogue,kit,textures}.ts · public/star/shop3d/items/*.glb (boots + cars, Draco) made by tools/shop3d/export_items.py from tools/blender-shop/scripts/{boot,car,cars}.py · public/star/shop3d/draco/ (three's decoder) · the footballer: the new player (lib/star/people3d.ts, public/star/people3d/) by default, or the old character.glb + anims.glb (tools/shop3d/build_assets.py) when Settings → Look → \"3D shop player\" is Old (?player=old here) · three.js is the site's own package, loaded only when the shop opens",
   },
 
+  "/star-menu-dev": {
+    title: "Main menu choices",
+    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+    buttons: [
+      {
+        items: [
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
+          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
+          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
+          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
+          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved. My save here only reads your career."],
+    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
+    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
+  },
+
   "/star-loading-dev": {
     title: "Loading screens",
     what: "Every loading screen the game shows, grouped by the section you are going into: the match, the garden, the house, the shop, the casino, training, the Golden Ball night, the season awards and the first load of the game. Tap one to see it full screen as a real wait.",

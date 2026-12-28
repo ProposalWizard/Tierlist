@@ -33,6 +33,7 @@ import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
 import FitName from "./FitName";
 import { Confetti, GOLD, IconPicture, Plate } from "./IconBackdrop";
 import MusicButton from "./MusicButton";
+import Sheet from "./Sheet";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
@@ -345,18 +346,4 @@ function TileIcon({ id }: { id: MenuItem }) {
   if (id === "new") return <svg {...common}><path d="M12 5v14M5 12h14" /></svg>;
   if (id === "settings") return <svg {...common}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" /></svg>;
   return <svg {...common}><path d="M8 5l11 7-11 7z" /></svg>;
-}
-
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="mm-sheet-back" onClick={onClose} role="dialog" aria-modal aria-label={title}>
-      <div className="mm-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="mm-sheet-head">
-          <div className="mm-display mm-sheet-title">{title}</div>
-          <button type="button" className="mm-x" onClick={onClose} aria-label="Close">✕</button>
-        </div>
-        <div className="mm-sheet-body">{children}</div>
-      </div>
-    </div>
-  );
 }
