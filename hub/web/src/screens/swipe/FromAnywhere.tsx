@@ -1,7 +1,7 @@
 /** How to save from a phone's share menu or from any page on a computer. Each is set up once. */
 import { Download, KeyRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Button, ButtonLink, CopyButton, Dialog, Seg } from "../../kit";
+import { Breaks, Button, ButtonLink, CopyButton, Dialog, Seg } from "../../kit";
 import { changeBook } from "../../lib/hub";
 import { inApp } from "../../lib/install";
 import { useMe, useSpace } from "../../lib/me";
@@ -20,7 +20,7 @@ export function FromAnywhere({ onClose }: { onClose: () => void }) {
 }
 const Steps = ({ children }: { children: ReactNode }) => <ol className={css.steps}>{children}</ol>;
 /** One line to copy: an address or a key. */
-const Line = ({ text, says, secret }: { text: string; says?: string; /** Long and not for reading: on one line, cut off. */ secret?: boolean }) => <span className={css.line}><code className={secret ? "cut" : undefined}>{text}</code><CopyButton text={text} says={says} small /></span>;
+const Line = ({ text, says, secret }: { text: string; says?: string; /** Long and not for reading: on one line, cut off. */ secret?: boolean }) => <span className={css.line}><code className={secret ? "cut" : undefined}>{secret ? text : <Breaks text={text} />}</code><CopyButton text={text} says={says} small /></span>;
 
 function IPhone() {
   return (
