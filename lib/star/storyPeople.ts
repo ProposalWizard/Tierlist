@@ -22,7 +22,7 @@ const PHYSIO_KIT = { shirt: "#1f2a44", trim: "#dfe5ee", shorts: "#1f2a44" };
 
 export function storyPersonLook(c: CareerState, who: BeatPerson): { id: string; look: HeadshotLook } {
   const kit = kitsOf(c.player.club, c.clubKits?.[c.player.club]).home;
-  const boss = toonHeadFor("signing-manager", true);
+  const his = toonHeadFor("signing-manager", true), boss: "m2" | "m3" = his === "m2" ? "m2" : "m3";   // (this picture has no clothes but the ones a suit head is modelled in)
   const suit = { body: toonBodyFor(`story-${who}`), shirt: kit.shirt, trim: kit.trim, shorts: kit.trim };
   if (who === "gaffer") {
     const m = managerLook(c.manager?.name ?? "The manager");

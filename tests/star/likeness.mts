@@ -4,7 +4,7 @@
  * suits, a beard only on a head with one modelled in, modelled hair only when the caller can load it, and the real
  * match's seeded men (playerLook.ts) only on the heads it loads.
  */
-import { likenessLook, seededLikeness, skinIndexOf, hairColourOf } from "../../lib/star/people/likeness";
+import { likenessLook, skinIndexOf, hairColourOf } from "../../lib/star/people/likeness";
 import { playerLookFor } from "../../lib/star/playerLook";
 import { HEAD_BEARD } from "../../lib/star/people/presets";
 import { TOON_PLAYER_HEADS } from "../../lib/star/style3d/toon/bodies";
@@ -45,8 +45,7 @@ for (let i = 0; i < 600; i++) {
   const l = playerLookFor({ id: `sp_${i}`, position: ["GK", "CB", "W", "ST", undefined][i % 5] });
   heads.add(l.head);
   check(TOON_PLAYER_HEADS.includes(l.head), `seeded head ${l.head}`);
-  const s = seededLikeness(`sp_${i}`);
-  if (skinIndexOf(s.skinTone) >= 6) check(!["h2", "h4", "h5"].includes(l.head), `dark-skinned seeded man on ${l.head}`);
+  if (likenessLook({}, `sp_${i}`).skinIndex >= 6) check(!["h2", "h4", "h5"].includes(l.head), `dark-skinned seeded man on ${l.head}`);
 }
 check(heads.size >= 5, `seeded variety: ${heads.size} heads`);
 

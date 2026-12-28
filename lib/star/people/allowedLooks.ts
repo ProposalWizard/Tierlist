@@ -11,10 +11,18 @@
  * A NEW LOOK goes in one line at a time, after it has stood beside the Curls and the Crop on one picture and looked like the
  * same artist made it. Tests: tests/star/allowedLooks.mts.
  *
- * Pure: no three.js, no other file (the first screen loads it).
+ * And who gets which: `wholeLook` below, the ONE place a person is made up (every picker asks it).
+ *
+ * Pure: no three.js (the first screen loads it).
  */
-import type { ToonHead } from "../style3d/toon/bodies";
+import type { ToonBody, ToonHead } from "../style3d/toon/bodies";
 import type { HairTexture } from "../style3d/toon/hairStyles";
+import type { Heritage, HairId } from "./presets";
+import { SKIN_TONES } from "../playerIdentity";
+import { MANAGER_HAIR_COLOURS } from "../managerFace";
+import { ageLook, greyAt } from "./age";
+import { toonBrowDark, toonSkinHex } from "./paint";
+import { PLACES, placesOf, type Place } from "./places";
 
 export interface AllowedHead {
   /** The beards it may show: "none" (none was modelled, or it comes off whole), "own" (the one in the model). */
@@ -37,8 +45,9 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h4: { beard: ["none"], textures: S, from: 19, to: 99 },          // (a day's stubble is part of his picture: not a boy's)
   h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2 },
   h6: { beard: ["none", "own"], textures: S, from: 18, to: 99 },
-  m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, dark: true, maxGrey: 0.1, suit: true },
-  m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, dark: true, maxGrey: 0.1, suit: true },
+  // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
+  m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
+  m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, suit: true },
 };
 /** The most grey the curls and the suit heads take: past it the haircut's edge shows as a line. */
 export const DARK_MAX_GREY = 0.1;
@@ -128,4 +137,81 @@ export function allowedHead(head: ToonHead, id = "", skin = 3): ToonHead {
   if (isAllowedHead(head)) return head;
   if (head.startsWith("m")) return "m3";
   return skin >= 5 ? "h1" : head === "h3" ? "h6" : (["h6", "h2", "h4"] as const)[pickOf(`${id}#head-allowed`, 3)];
+}
+
+// ── ONE PERSON, ONE LOOK ────────────────────────────────────────────────────
+
+/** What is known about somebody. Only the id is needed; give every caller the same facts and he is the same man everywhere. */
+export interface Who {
+  /** His stable id: the same one on every screen. */
+  id: string;
+  /** His nation (the player data's own word): it decides skin, hair and features together (places.ts). */
+  nation?: string | null;
+  age?: number;
+  /** Not a player: a manager, staff, an agent, a fan (older, and may have a head modelled in a suit). */
+  staff?: boolean;
+  /** A squad position ("GK", "LCB" …): his build only. */
+  position?: string;
+  /** His real skin (a SKIN_TONES index), hair colour, grey or beard, when somebody knows them. */
+  skin?: number; hairId?: HairId; grey?: number; beard?: boolean;
+}
+export interface WholeLook {
+  id: string; place: Place; heritage: Heritage; texture: HairTexture; age: number;
+  skinIndex: number; /** as painted */ skin: string;
+  hairId: HairId; /** as drawn, any grey mixed in */ hair: string; grey: number; browDark: number;
+  head: ToonHead; beard: boolean; cut: PlainCut; body: ToonBody;
+}
+
+/** 0 … 1 from his id, well mixed (two questions about one man must not get answers that move together). */
+function u01(id: string, what: string): number {
+  let h = pickOf(`${id}#${what}`, 4294967296);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function byWeight<T>(a: readonly (readonly [T, number])[], r: number): T {
+  let x = r * a.reduce((n, b) => n + b[1], 0);
+  for (const [v, w] of a) { x -= w; if (x < 0) return v; }
+  return a[a.length - 1][0];
+}
+const mixHex = (a: string, b: string, t: number) => "#" + [1, 3, 5].map((i) => { const p = parseInt(a.slice(i, i + 2), 16); return Math.round(p + (parseInt(b.slice(i, i + 2), 16) - p) * t).toString(16).padStart(2, "0"); }).join("");
+/** [Slim, Strong, Tall] by position: keepers and centre-backs tall, holding midfielders strong, wingers slim. */
+const BUILD = (pos = ""): [number, number, number] => /^(GK|KEEPER)$/.test(pos) ? [1, 2, 6] : /^(L|R)?CB$|^SW$/.test(pos) ? [1, 3, 5] : /DM$/.test(pos) ? [1, 6, 2] : /^(L|R)?(W?B|FB)$|^C?AM$/.test(pos) ? [4, 2, 1] : /^(L|R)(W|M)$|^W$/.test(pos) ? [6, 1, 1] : /^(ST|CF|LS|RS|LF|RF)$/.test(pos) ? [2, 3, 3] : [1, 1, 1];
+
+/**
+ * THE WHOLE LOOK of anybody who is not you: head, skin, hair, beard and build, from who he is. The match (playerLook.ts), the
+ * people (presets.ts personLook), the plain picks (bodies.ts toonHeadFor …) and the videos (likeness.ts) all ask here, so the same
+ * id with the same facts is the same person in every one of them. Test: tests/star/onePerson.mts.
+ * His features never come apart: place → skin, hair texture and colour → a head that suits them. Between 21 and 38 his age does not
+ * change which head he has.
+ */
+export function wholeLook(w: Who): WholeLook {
+  const id = w.id, age = w.age ?? Math.round(w.staff ? 34 + 30 * u01(id, "years") : 19 + 12 * u01(id, "years"));
+  let mix = Object.entries(placesOf(w.nation)) as [Place, number][];
+  if (w.skin !== undefined) {
+    // (his skin is known: only the places it is found in; if it is found in none, the nearest)
+    const far = (p: Place) => Math.min(...PLACES[p].skin.map(([k]) => Math.abs(k - w.skin!))), near = Math.min(...mix.map(([p]) => far(p)));
+    mix = mix.filter(([p]) => far(p) === near);
+  }
+  const place = byWeight(mix, u01(id, "place")), P = PLACES[place];
+  const skinIndex = Math.min(SKIN_TONES.length - 1, Math.max(0, w.skin ?? byWeight(P.skin, u01(id, "tone"))));
+  const texture = byWeight(P.texture, u01(id, "texture")), hairId = w.hairId ?? byWeight(P.hair, u01(id, "colour"));
+  const dark = hairId === "black" || hairId === "darkBrown" || hairId === "brown", curls = texture === "curly" || texture === "coily";
+  // (curls go grey on no head yet)
+  const asked = w.grey ?? (!w.staff && age < 39 ? 0 : greyAt(id, ageLook(id, age))),   // (a player is not grey: it would change his head)
+    grey = curls ? Math.min(asked, DARK_MAX_GREY) : w.grey === undefined && asked < 0.15 ? 0 : asked;
+  const fits = (Object.keys(ALLOWED_HEADS) as ToonHead[]).filter((h) => {
+    const r = ALLOWED_HEADS[h]!;
+    return r.textures.includes(texture) && age >= r.from && age <= r.to && (!r.dark || dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!w.staff);
+  });
+  const beards = w.beard === undefined ? fits : fits.filter((h) => ALLOWED_HEADS[h]!.beard.includes(w.beard ? "own" : "none"));
+  const from = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
+  // (each head has its own number for him and the highest wins, so a head that joins or leaves the list moves as few people as possible)
+  const head = from.reduce((a, b) => (u01(id, `head-${b}`) > u01(id, `head-${a}`) ? b : a));
+  const own = ALLOWED_HEADS[head]!.beard;
+  const beard = own.length === 2 ? age >= BEARD_FROM_AGE && (w.beard ?? (grey > CROP_GREY_BEARD || u01(id, "beard") < 0.75)) : own[0] === "own";
+  const hair = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", w.grey !== undefined ? grey : grey ** 1.7);
+  return {
+    id, place, heritage: P.heritage, texture, age, skinIndex, skin: toonSkinHex(skinIndex), hairId, hair: allowedHair(head, hair, 0).hair ?? hair, grey,
+    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "build")),
+  };
 }

@@ -32,7 +32,7 @@
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
 import { ageLook, greyAt } from "./age";
-import { allowedHair, allowedLook } from "./allowedLooks";
+import { allowedHair, allowedLook, wholeLook, type WholeLook } from "./allowedLooks";
 import { groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
@@ -309,6 +309,8 @@ export interface PersonLookResult {
   id: string;
   role: PersonRole;
   preset: string;
+  /** Where he is from, in the presets' words (his skin, hair and face go together). */
+  heritage: Heritage;
   presetName: string;
   outfit: PresetOutfit;
   head: ToonHead;
@@ -352,6 +354,10 @@ export interface PersonLookOptions {
   known?: ManagerLook;
   /** Another try at the preset (castScene uses it when two people would match). */
   salt?: number;
+  /** His nation: give every screen the same one (allowedLooks.ts wholeLook). */
+  nation?: string | null;
+  /** His squad position (his build). */
+  position?: string;
   /** His real age (a squad player's, a dad's): his face, body, beard, grey and hairline go by it. Unset: the preset's own. */
   age?: number;
 }
@@ -391,70 +397,61 @@ export function hairStyleOf(head: ToonHead, cut: HairCut, hairMesh?: ToonHair): 
   return "short";
 }
 
-/** Does a preset fit a known manager (a beard stays a beard, a clean face a clean one)? Nobody is bald: allowedLooks.ts. */
-function fitsKnown(p: PeoplePreset, k: ManagerLook): boolean {
-  const b = beardOf(p.head, CUTS[p.cut]);
-  return (k.beard === "short" || k.beard === "full") === (b !== "none" && b !== "stubble");
-}
-
 /**
- * THE LOOK of anyone who isn't you, from a stable id (a name, a squad id, "boss"). The preset is
- * picked by the id's hash from the role's presets; then small per-person touches (a skin tone
- * either side, a hair shade either side, a little more or less grey, stubble now and then, a
- * different tie) so two people on one preset still differ.
+ * THE LOOK of anyone who isn't you, from a stable id (a name, a squad id, "boss"). Who he is (head, skin, hair, beard, build)
+ * is allowedLooks.ts `wholeLook`, the same man in every picker; one of his role's presets then gives him his clothes, and
+ * another `salt` gives him other clothes, never another face.
  */
 export function personLook(id: string, role: PersonRole, opts: PersonLookOptions = {}): PersonLookResult {
-  let pool = presetsFor(role);
-  if (opts.known) {
-    // his beard first, then his heritage (his skin inside the preset's range)
-    const sk = nearestSkin(opts.known.skin);
-    const inRange = (p: PeoplePreset) => HERITAGE[p.heritage].skin[0] <= sk && sk <= HERITAGE[p.heritage].skin[1];
-    const fit = pool.filter((p) => fitsKnown(p, opts.known!));
-    const both = fit.filter(inRange);
-    pool = both.length ? both : pool.filter(inRange).length ? pool.filter(inRange) : fit.length ? fit : pool;
-  }
+  // WHO he is: the one picker every screen asks (allowedLooks.ts wholeLook). A preset only gives him his clothes.
+  const k = opts.known, who = wholeLook({
+    id, nation: opts.nation, age: opts.age, staff: role !== "player", position: opts.position,
+    ...(k ? { skin: nearestSkin(k.skin), hairId: nearestHair(k.hairColour), grey: k.grey, beard: k.beard === "short" || k.beard === "full" } : {}),
+  });
+  const all = presetsFor(role), same = all.filter((p) => p.heritage === who.heritage), pool = same.length && (opts.salt ?? 0) < 12 ? same : all;   // (few clothes for his place: then anybody's)
   const salt = opts.salt ?? 0;
-  return presetLook(pool[(hashId(`${id}#preset`) + salt * 7919) % pool.length], id, role, opts);
+  return presetLook(pool[(hashId(`${id}#preset`) + salt * 7919) % pool.length], id, role, { ...opts, who });
 }
 
 /**
  * One preset worn by one person (personLook's second half). `exact`: the preset as written, with
  * none of the per-person touches (the contact sheet's labelled cards).
  */
-export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, opts: PersonLookOptions & { exact?: boolean } = {}): PersonLookResult {
-  const known = opts.known;
+export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, opts: PersonLookOptions & { exact?: boolean; who?: WholeLook } = {}): PersonLookResult {
+  const known = opts.known, who = opts.who;
   const exact = !!opts.exact;
 
-  const H = HERITAGE[preset.heritage];
+  const heritage = who?.heritage ?? preset.heritage, texture = who?.texture ?? preset.texture, H = HERITAGE[heritage];
   // skin: the preset's tone, or one either side inside his heritage's range (a known manager: his own)
   const ds = [-1, 0, 0, 1][hashId(`${id}#skin`) % 4];
-  const skinIdx = known ? nearestSkin(known.skin) : exact ? preset.skin : Math.min(H.skin[1], Math.max(H.skin[0], preset.skin + ds));
+  const skinIdx = who ? who.skinIndex : known ? nearestSkin(known.skin) : exact ? preset.skin : Math.min(H.skin[1], Math.max(H.skin[0], preset.skin + ds));
   const skinTone = SKIN_TONES[skinIdx];
 
   // hair: the preset's colour, sometimes a shade either side, only ever one of his heritage's colours
   let hairId: HairId = preset.hair;
-  if (known) hairId = nearestHair(known.hairColour);
+  if (who) hairId = who.hairId;
+  else if (known) hairId = nearestHair(known.hairColour);
   else if (!exact && hairId !== "ginger" && unit(id, "hairshift") < 0.3) {
     const k = HAIR_ORDER.indexOf(hairId) + (unit(id, "hairdir") < 0.5 ? -1 : 1);
     const next = HAIR_ORDER[Math.min(HAIR_ORDER.length - 1, Math.max(0, k))];
     if (H.hair.includes(next)) hairId = next;
   }
-  const age = opts.age ?? (exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6));
+  const age = who?.age ?? opts.age ?? (exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6));
   const aged = ageLook(exact ? preset.id : id, age);
   const greyAsked = opts.age !== undefined && !known ? greyAt(id, aged) : known ? known.grey : exact ? preset.grey : Math.min(1, Math.max(0, preset.grey + (unit(id, "grey") - 0.5) * (preset.grey > 0 ? 0.24 : 0.06)));
 
   // the haircut and beard: what his head was sculpted with, or that beard taken off (allowedLooks.ts). Nothing is added.
   // (and the head: the one written, or the nearest on the list; an old id is given the same one every time)
   const asked = CUTS[preset.cut], fit = allowedLook({
-    id: exact ? preset.id : id, head: preset.head, texture: preset.texture, beard: !!HEAD_BEARD[preset.head] && asked.beard < 0.5 || !!known && known.beard !== "none" && known.beard !== "stubble",
+    id: exact ? preset.id : id, head: preset.head, texture, beard: !!HEAD_BEARD[preset.head] && asked.beard < 0.5 || !!known && known.beard !== "none" && known.beard !== "stubble",
     dark: hairId === "black" || hairId === "darkBrown" || hairId === "brown", grey: greyAsked, age, suit: preset.outfit !== "kit",
   });
-  const head = fit.head, grey = fit.grey;
+  const head = who?.head ?? fit.head, grey = who?.grey ?? fit.grey;
   const mixed = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", opts.age !== undefined && !known ? grey ** 1.7 : grey);
-  const hairColour = allowedHair(head, mixed, 0).hair ?? mixed;
-  const cut: HairCut = { ...fit.cut };
+  const hairColour = who?.hair ?? allowedHair(head, mixed, 0).hair ?? mixed;
+  const cut: HairCut = { ...(who?.cut ?? fit.cut) };
   // his face: one of his heritage's face types, the same for the same id (the preset's own on a labelled card)
-  const fc = exact ? { face: faceFor(preset.id, preset.heritage).face, k: 1 } : faceFor(id, preset.heritage);
+  const fc = exact ? { face: faceFor(preset.id, heritage).face, k: 1 } : faceFor(id, heritage);
   const kit = opts.kit ?? (opts.club ? kitsOf(opts.club).home : undefined);
   const clubShirt = kit?.shirt ?? TIES.maroon;
   const clubTrim = kit?.trim ?? SHIRTS.white;
@@ -487,12 +484,12 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
   }
 
   const beard = beardOf(head, cut);
-  const faceId = faceIdFor(exact ? preset.id : id, preset.heritage, {
+  const faceId = faceIdFor(exact ? preset.id : id, heritage, {
     skin: toonSkinHex(skinIdx), hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard, faceType: fc.face, faceK: fc.k, role,
   });
 
   // his hair's own kind, and how far it and his beard have grown this week (grooming.ts; a labelled card, a story's cast: as written)
-  faceId.coily = preset.texture === "coily" ? 1 : preset.texture === "curly" ? 0.55 : 0;
+  faceId.coily = texture === "coily" ? 1 : texture === "curly" ? 0.55 : 0;
   faceId.young = aged.beard < 0.65;
   // (the bun head: a third of them keep the bun, the rest comb it back)
   if (head === "h4" && (hashId(`${id}#bun`) >>> 4) % 3) faceId.noBun = true;
@@ -506,8 +503,8 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
 
   return {
     faceId,
-    id, role, preset: preset.id, presetName: preset.name, outfit: preset.outfit,
-    head, build: preset.build, skin: toonSkinHex(skinIdx), skinId: skinTone.id,
+    id, role, heritage, preset: preset.id, presetName: preset.name, outfit: preset.outfit,
+    head, build: who?.body ?? preset.build, skin: toonSkinHex(skinIdx), skinId: skinTone.id,
     hairColour, hairId, grey, hairStyle: hairStyleOf(head, cut), beard, age, cut, face: fc.face, faceK: fc.k,
     suit, kit: preset.outfit === "kit" ? kit : undefined, accessories,
     dress: { skin: toonSkinHex(skinIdx), hair: hairColour, grey: 0, hairCut: cut, browDark: toonBrowDark(hairId, grey), suit, kit: preset.outfit === "kit" ? kit : undefined, accessories },
@@ -524,15 +521,15 @@ export function lookKey(l: PersonLookResult): string {
  * and coat (or a preset) with someone earlier in the list; he moves to his next preset until he
  * doesn't. Still the same every time for the same list.
  */
-export function castScene(people: readonly { id: string; role: PersonRole; club?: string; known?: ManagerLook }[]): PersonLookResult[] {
+export function castScene(people: readonly { id: string; role: PersonRole; club?: string; known?: ManagerLook; nation?: string | null; age?: number }[]): PersonLookResult[] {
   const out: PersonLookResult[] = [];
   const keys = new Set<string>(), presets = new Set<string>();
   for (const p of people) {
-    let l = personLook(p.id, p.role, { club: p.club, known: p.known });
+    let l = personLook(p.id, p.role, { club: p.club, known: p.known, nation: p.nation, age: p.age });
     // a kit is shared by a whole team: there only the preset must differ
     const taken = (x: PersonLookResult) => presets.has(x.preset) || (!x.kit && keys.has(lookKey(x)));
     for (let salt = 1; salt < 60 && taken(l); salt++) {
-      l = personLook(p.id, p.role, { club: p.club, known: p.known, salt });
+      l = personLook(p.id, p.role, { club: p.club, known: p.known, nation: p.nation, age: p.age, salt });
     }
     keys.add(lookKey(l)); presets.add(l.preset);
     out.push(l);

@@ -17,10 +17,11 @@ export const HEAD_BEARD: Partial<Record<ToonHead, ManagerBeard>> = { h3: "short"
  * The skin a toon person is PAINTED in. The game's two lightest tones (Porcelain, Fair) drawn as they
  * are came out near-white under the toon light: the face's shading and lines washed out ("white
  * plastic"). On a toon person they are a touch darker and more peach, so they read as pale skin.
+ * Tan and Brown came out orange (28 Dec 2026): the same lightness, less of it.
  * The tone itself (skinId, the game's eight) is unchanged.
  */
 export function toonSkinHex(index: number): string {
-  return index === 0 ? "#eac3a6" : index === 1 ? "#e0ad85" : SKIN_TONES[Math.min(7, Math.max(0, index))].hex;
+  return index === 0 ? "#eac3a6" : index === 1 ? "#e0ad85" : index === 3 ? "#bd8658" : index === 5 ? "#88552f" : SKIN_TONES[Math.min(7, Math.max(0, index))].hex;
 }
 /** How much darker than his hair a man's brows are drawn: grey and fair hair keep brows that read on the face. */
 export function toonBrowDark(hair: HairId, grey: number): number {

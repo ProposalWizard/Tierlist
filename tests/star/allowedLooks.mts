@@ -81,7 +81,7 @@ for (const hair of ["bald", "shaved", "buzz", "fade", "short afro", "afro", "loc
 // ── the seeded pools and a saved head ──
 for (let i = 0; i < 2000; i++) for (const suit of [false, true]) {
   const h = toonHeadFor(`t-${i}`, suit);
-  ok((suit ? TOON_SUIT_HEADS : TOON_PLAYER_HEADS).includes(h), `seeded head ${h}`);
+  ok(suit ? A.isAllowedHead(h) : TOON_PLAYER_HEADS.includes(h), `seeded head ${h}`);
   if (suit) ok(A.allowedHair(h, toonGreyHairFor(`t-${i}`), 0.1).hair === toonGreyHairFor(`t-${i}`), `seeded suit hair t-${i}`); else ok(!!toonHairFor(`t-${i}`), "hair");
 }
 for (const h of [...TOON_ALL_HEADS, "nope", undefined, 7]) for (const t of SKIN_TONES) {

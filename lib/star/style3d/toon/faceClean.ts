@@ -93,7 +93,8 @@ export function wearOwnBeard(T: Three, p: Person3D): void {
   const u = p.u as Record<string, { value: any }>, lm = p.toonHead ? TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead] : undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!lm || !p.toonHead || !u.uHairCut) return;
   const off = u.uHairCut.value.y >= 0.5 || u.uHairCut.value.y < 0;
-  if (TOON_PAINTED_BEARD.includes(p.toonHead) && cleanBeard(T, p, lm, !off)) u.uHairCut.value.y = off ? TAKEN_OFF : 0;
+  if (p.meta.softHair) u.uHairCut.value.y = off ? 1 : 0;   // (its skin is clean under the beard: the shader takes the hair off)
+  else if (TOON_PAINTED_BEARD.includes(p.toonHead) && cleanBeard(T, p, lm, !off)) u.uHairCut.value.y = off ? TAKEN_OFF : 0;
   u.uHairCut.value.z = 0;
   if (u.uFiBeard) u.uFiBeard.value.set(0, 0, 0, 0);
 }

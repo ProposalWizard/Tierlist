@@ -118,6 +118,8 @@ export interface PersonMeta {
   quant?: { scale: number; offset: V3 };
   /** A Style A body (style3d/toon): its kit lines also carry the collar, shorts hem and sleeve end. */
   toon?: boolean;
+  /** Sculpted by tools/heads3d: clean skin under a soft hair mask (toon/shader.ts uSoftHair). */
+  softHair?: number;
   /** A Style A body drawn at real proportions carries its own head, neck and hand scales
    *  (1, 1, 1: the file is already right), over TOON_LOOK_DEFAULT's cartoon ones. */
   look?: Partial<Pick<ToonLook, "head" | "neck" | "hands">>;
@@ -756,8 +758,11 @@ export function makePerson3d(
     // the skin's own shading, so long sleeves over the arms shade like the cloth (casual sets)
     tu.uCloth.value.z = Math.min(1.4, Math.max(0.25, Math.pow(Math.max(meta.skinAvg[1], 1e-4), 1 / 2.2) / 0.7));
     u.uKit.value = 1;
+    tu.uSoftHair.value = meta.softHair ? 1 : 0;
     // (2 = a head modelled in its suit: its own collar and tie stand round the neck; 1 = a suit or tracksuit painted on a kit head)
-    (u as Record<string, { value: unknown }>).uSuit.value = suit ? 2 : 0;
+    // (a man in smart clothes on a kit head: a navy suit until the scene names his own; colours in linear light)
+    const plainSuit = !suit && !opts.you && role === "player" && (opts.suit ?? toonWearsSuit(role, opts.human?.outfit)) || !suit && role === "manager" && !/^toon-[wk]\d/.test(String(meta.file));
+    (u as Record<string, { value: unknown }>).uSuit.value = suit ? 2 : plainSuit ? 1 : 0;
     const tl = { ...TOON_LOOK_DEFAULT, ...opts.toonLook };
     ((u as Record<string, { value: unknown }>).uShade.value as THREE.Vector4).set(tl.soft ? 1 : 0, tl.faceLift, tl.hairSheen ? 1 : 0, 0);
     patchToonBody(T, mat, u, FRAG_HEAD, FRAG_ACCESSORIES);
