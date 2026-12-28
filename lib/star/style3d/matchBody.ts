@@ -29,21 +29,38 @@ const STAND: Record<string, readonly [number, number, number]> = {
   h1: [1.9329, 1.6424, 0.2385], h2: [1.9094, 1.6338, 0.221], h3: [1.9266, 1.6729, 0.2078],
   h4: [1.9024, 1.6391, 0.2192], h5: [1.9199, 1.6531, 0.2171], h6: [1.901, 1.6467, 0.2062],
 };
-type Built = Person3D & { stand?: number };
+type Built = Person3D & { stand?: number; real?: number; wide?: boolean };
 
-/** After his face is on: his skull's own proportions (on the bone: no new mesh), then up to the height he has always stood. */
-export function standTall(p: Person3D, face: FaceId | null): void {
+/**
+ * A real footballer's height (Harry, 28 Dec 2026, picked from pictures). The match's men had always stood
+ * about 1.95 m and the keeper 2.23 m: a career's men are this much of that, about 1.81 m, the keeper about 1.85 to 1.93 m.
+ */
+export const REAL_MEN = 0.93;
+
+/**
+ * After his face is on: his skull's own proportions (on the bone: no new mesh), then up to the height he has always stood,
+ * times `real`. `wasTall`: how much taller than the rest he used to be (the keeper): his gloves still reach what they reached.
+ */
+export function standTall(p: Person3D, face: FaceId | null, real = 1, wasTall = 1): void {
   const head = p.bones.Head as THREE.Bone | undefined, inner = p.root.children[0], s = STAND[p.toonHead ?? ""];
   if (head && face) {
     const was = (head.userData.skull as [number, number, number] | undefined) ?? [1, 1, 1], q = skullScale(face.shape);
     head.scale.set((head.scale.x / was[0]) * q[0], (head.scale.y / was[1]) * q[1], (head.scale.z / was[2]) * q[2]);
     head.userData.skull = q;
   }
-  if (!s || !inner) return;
+  (p as Built).real = real;
+  if (inner && real !== 1) inner.scale.multiplyScalar(real);
+  if (!s || !inner) { (p as Built).stand = real / wasTall; return; }
   const skull = (head?.userData.skull as [number, number, number] | undefined)?.[1] ?? 1;
   const k = s[0] / (s[1] + s[2] * skull);
   inner.scale.y *= k; // (setToonBuild has just set the build afresh)
-  (p as Built).stand = k;
+  (p as Built).stand = (k * real) / wasTall;
+}
+
+/** The match's own build (the bodies and heads Harry likes: "the actual models are cool", 28 Dec 2026) brought to a real height, nothing else about him changed. */
+export function realHeight(p: Person3D, real: number, wasTall = 1): void {
+  p.root.children[0]?.scale.multiplyScalar(real);
+  Object.assign(p as Built, { real, stand: real / wasTall, wide: true });
 }
 
 const [ACROSS, , DEEP] = HOME_MATCH_BUILD.across;
@@ -73,6 +90,8 @@ export function touchShift(p: Person3D, t: Touch, clip: string | null, dt: numbe
   let x = 0, y = 0, z = 0;
   for (const n of m.at) { const e = p.bones[n].matrixWorld.elements; x += e[12]; y += e[13]; z += e[14]; }
   pos.set(...y0); p.root.rotation.y = turn;
-  const n = m.at.length, stand = (p as Built).stand ?? 1;
-  return out.set((x / n) * (ACROSS - 1), m.air ? (y / n) * (1 / stand - 1) : 0, (z / n) * (DEEP - 1)).multiplyScalar(t.w);
+  const n = m.at.length, stand = (p as Built).stand ?? 1, real = (p as Built).real ?? 1, wide = (p as Built).wide; // (a match build is as broad as it was already)
+  // a ball he hugs to his chest goes to his gloves (engineView.ts): lifting him to it would float him off the grass
+  const up = m.air ? (y / n) * (1 / stand - 1) : 0;
+  return out.set((x / n) * ((wide ? 1 : ACROSS) / real - 1), t.clip === "catch_chest" ? Math.min(0, up) : up, (z / n) * ((wide ? 1 : DEEP) / real - 1)).multiplyScalar(t.w);
 }

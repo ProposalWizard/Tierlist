@@ -116,7 +116,7 @@ for (const h of Object.keys(FILE)) {
     }
   }
 }
-ok(Math.abs(set.ballR - 0.11 * SIZE3D.ball) < 1e-6, `the clips are made around the ball the match draws (${(set.ballR * 200).toFixed(0)} cm across)`);
+ok(set.ballR <= 0.11 * SIZE3D.ball + 1e-6 && 0.11 * SIZE3D.ball - set.ballR < 0.04, `the ball the match draws (${(22 * SIZE3D.ball).toFixed(0)} cm) is at most 4 cm in radius bigger than the clips' (${(set.ballR * 200).toFixed(0)} cm): skillPlay.ts moves it clear of his boot, and the gaps below are measured with it`);
 ok(worst < 3.6, `${touches} touches (${SKILL_MOVES.length} moves, both feet, 6 heads): the boot is at most ${worst.toFixed(1)} cm off the ball (${worstAt})`);
 
 console.log("Played in a run (your man, a flick every 1.4 s, 60 frames a second)");

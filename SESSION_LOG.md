@@ -5,6 +5,10 @@
 > `CLAUDE.md` keeps only the current architecture/state; this file is the archive.
 > New session summaries should be appended here, not to `CLAUDE.md`.
 
+## 28 Dec 2026 — The hub knows what went up since Christmas Day; ready for ten Shorts a day
+
+Harry: *"I want to start auto uploading yt shorts … let's connect youtube … also add the mcp connection into claude."* Nine Shorts had gone up by hand since 25 Dec. They are in `hub/scripts/posted.json` now, each tied to its video, and the real hub has them (245 videos, 64 posts). Shorts 218 to 226 came in, and two that never had a number got one: 227 Real Madrid 2014, 228 Real Madrid 2022 (next free: 229). `load` marks a video as posted when old content says so, and a new version of a numbered short (219 = episodes 53 to 56) is no video of its own. Rehearsed on the made-up Google: 30 Shorts in three days on one channel, each at its own minute, once (`tests/youtube.test.ts`). Google's own rules, read today: an app nobody checked may post in public, 100 uploads a day. Still never tried on a real channel: the first Short is the test.
+
 ## 25 Dec 2026 — Live share on an iPhone: silent, then stuck
 
 Harry's share E2HGRZ (55 s, iPhone, iOS 27 shares the whole screen from Safari). The pictures of other pages did arrive; the voice never started (no first-word time on the line) because WebKit drops `speechSynthesis.speak` with no error until one call comes from a tap. The talker then waited for that voice for ever, so every later question was ignored. Now: `wakeVoice()` first thing in the Start tap; no sound in 1.5 s (3 s for an internet voice) = answer shown, "Tap to hear me", still listening (`Turn.talkLost`); on a phone a plain question needs no name (`plainQuestion`); the pill says what it can see. `state.away` records what still ran while our page was hidden (seconds awake, pictures, lines, answers): `live-watch` prints it, for the "any app" question. Reproduced on a pretend iPhone (old stuck, new fine); a real iPhone not yet.

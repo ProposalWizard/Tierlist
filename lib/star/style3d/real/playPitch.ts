@@ -77,7 +77,10 @@ uniform vec4 uLay;     // lay, cross, clump, patch
 uniform vec4 uPool;    // edge, pool, haze, -
 uniform vec3 uPoolTint, uSky;
 uniform vec2 uSunXZ;
+uniform vec3 uRich;    // the Big match look: each blade seen, the lamps' pools, its own wet (all 0 in every other pack)
 float gRelief = 0.0;
+float gPud = 0.0;
+float gSoak = 0.0;
 `;
 
 export const PLAY_MAP = /* glsl */ `
@@ -90,6 +93,9 @@ export const PLAY_MAP = /* glsl */ `
   gFar = smoothstep(uFade.x, uFade.y, foot);
   float inPitch = step(-uHW - 1.2, P.x) * step(P.x, uHW + 1.2) * step(-1.2, P.y) * step(P.y, uL + 1.2);
 
+  // the lens down on the grass (the kick screen: a pixel is a millimetre or two of it): single blades, not blown-up clumps
+  gNear = 1.0 - smoothstep(0.003, 0.012, foot);
+
   vec4 nA = texture2D(tPN, P * 0.0147 + 0.21), nB = texture2D(tPN, P.yx * 0.0831 + 0.37);
   vec2 cuv = P * 0.9 + 0.13;
   vec4 nC = texture2D(tPN, cuv);
@@ -97,6 +103,9 @@ export const PLAY_MAP = /* glsl */ `
   // blades: the grass photo at two sizes
   vec2 tuv = P / 1.55;
   vec3 det = mix(texture2D(tGCol, tuv, uMip).rgb, texture2D(tGCol, P / 4.7 + vec2(0.37, 0.11), uMip).rgb, 0.38) * 2.0;
+
+  vec2 fuv = P / 0.36, fdx = dFdx(fuv), fdy = dFdy(fuv);
+  if (gNear > 0.0) det = mix(det, mix(vec3(0.76, 0.86, 0.45), textureGrad(tGCol, fuv, fdx, fdy).rgb * 2.0, 0.6), gNear * 0.88);
 
   // the two mown bands, a hand's width soft, a little ragged where the mower turned
   float sw = 0.05 + foot * 0.5, wob = (nC.g - 0.5) * 0.12;
@@ -108,6 +117,9 @@ export const PLAY_MAP = /* glsl */ `
   g *= 1.0 + lie * inPitch * uStripes;
   g *= mix(vec3(0.93, 1.0, 1.08), vec3(1.08, 1.0, 0.9), clamp(0.5 + lie * 2.0, 0.0, 1.0));
 
+  // each blade: its root in the shade of the others, its tip in the sun
+  g *= mix(vec3(1.0), mix(vec3(0.66, 0.84, 0.9), vec3(1.26, 1.12, 0.7), smoothstep(0.52, 1.02, det.g)), uRich.x * (1.0 - gFar));
+
   // lush and tired patches: no pitch is one green
   g *= 1.0 + (nA.r - 0.5) * uLay.w + (nB.r - 0.5) * uLay.w * 0.6;
   g = mix(g, g * vec3(1.45, 1.1, 0.8), smoothstep(0.5, 0.75, nA.g * 0.5 + nB.g * 0.5) * uLay.w);
@@ -115,7 +127,7 @@ export const PLAY_MAP = /* glsl */ `
   // clumps: a lit side and a shaded side, gone where a clump is under a dot
   float near = 1.0 - smoothstep(0.04, 0.16, foot);
   gRelief = 0.5 * (nC.r + nC.b - nS.x - nS.y) * near;
-  g *= 1.0 + (clamp(gRelief * 2.6, -0.45, 0.45) + (nC.b - 0.5) * 0.3 * near) * uLay.z;
+  g *= 1.0 + (clamp(gRelief * 2.6, -0.45, 0.45) + (nC.b - 0.5) * 0.3 * near) * uLay.z * (1.0 - 0.75 * gNear);
 
   // wear: the goalmouth, the spots, the centre
   vec2 q = vec2(P.x, P.y > uL * 0.5 ? uL - P.y : P.y);
@@ -148,14 +160,31 @@ export const PLAY_MAP = /* glsl */ `
   float d = pitchD(P);
   float aa = max(fwidth(d), 0.004), lw = 0.06 + (nC.b - 0.5) * 0.012;
   gPaint = (1.0 - smoothstep(lw - aa * 0.75, lw + aa * 0.75, d)) * uLines;
+  // the penalty spot: a disc of worn paint with the grass through it, not a white plate
+  float sp = length(q - vec2(0.0, 11.0));
+  if (sp < 0.5) gPaint = (1.0 - smoothstep(0.075 - aa, 0.125 + aa, sp + (nC.b - 0.5) * 0.09 + (nC.r - 0.5) * 0.05)) * clamp(0.35 + 0.6 * det.g, 0.4, 0.86) * uLines;
   col = mix(col, uLine * mix(1.0, clamp(det.g, 0.55, 1.25), 0.35) * (0.84 + 0.16 * nC.r) * (1.0 - gWear * 0.5), gPaint * (1.0 - 0.45 * gWear * nC.b));
 
   // the pool of light over the box
   float r2 = dot(vec2(q.x, q.y - 11.0) / vec2(22.0, 16.0), vec2(q.x, q.y - 11.0) / vec2(22.0, 16.0));
   col *= mix(vec3(1.0 - uPool.x), vec3(1.0) + uPool.y * uPoolTint, exp(-r2 * 1.4));
 
+  // the lamps' own pools: two each side of either half, the grass between them deeper
+  vec2 l1 = (vec2(abs(P.x), q.y) - vec2(13.0, 9.0)) / vec2(17.0, 13.0), l2 = (vec2(abs(P.x), q.y) - vec2(13.0, 36.0)) / vec2(17.0, 14.0);
+  col *= 1.0 + uRich.y * (exp(-dot(l1, l1)) + exp(-dot(l2, l2)) - 0.6);
+
+  // the Big match look's rain: soaked grass, darker still in many small shallow hollows with a soft edge, and only a faint
+  // grey glint of sky where the water stands (28 Dec 2026: one big blue pool and a white sheen read as a mistake)
+  gSoak = uRich.z * smoothstep(0.3, 0.9, uWet);
+  if (gSoak > 0.0) {
+    float hollow = nB.b * 0.6 + nB.r * 0.22 + nA.g * 0.18 + (nC.r - 0.5) * 0.08 + gWear * 0.05;
+    gPud = gSoak * smoothstep(0.6, 0.76, hollow) * inPitch * (1.0 - gPaint * 0.8);
+    col *= 1.0 - gSoak * (0.18 + 0.2 * smoothstep(0.54, 0.76, hollow));
+    col = mix(col, vec3(dot(uSky, vec3(0.3333))) * vec3(0.17, 0.19, 0.2), gPud * 0.4 * pow(1.0 - up, 1.6));
+  }
+
   // wet: soaked darker, the sky in the hollows, most where it is looked at flat
-  float soak = smoothstep(0.3, 0.9, uWet), pud = smoothstep(0.5, 0.72, nB.r * 0.6 + nA.g * 0.4 - gWear * 0.3 - nC.r * 0.12);
+  float soak = smoothstep(0.3, 0.9, uWet) * (1.0 - uRich.z), pud = smoothstep(0.5, 0.72, nB.r * 0.6 + nA.g * 0.4 - gWear * 0.3 - nC.r * 0.12);
   col *= 1.0 - soak * (0.16 + 0.24 * pud);
   col = mix(col, uSky * 0.5, soak * (0.08 + 0.42 * pud) * pow(1.0 - up, 1.6) * (1.0 - gPaint * 0.6));
 
@@ -172,10 +201,14 @@ roughnessFactor = mix(roughnessFactor, 0.78, gPaint * 0.6);
 roughnessFactor = mix(roughnessFactor, 1.0, gWear * 0.6);
 roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, uWet);
 `;
+/** How little the wet grass shines (a line inside pitch.ts FRAG_SPEC). */
+export const PLAY_SHEEN = /* glsl */ `
+  sk *= 1.0 - 0.94 * gSoak; // (seen flat, wet grass threw the low sun and the lamps back as a milky wash over a corner)
+`;
 export const PLAY_NORMAL = /* glsl */ `
 {
   vec3 nT = texture2D(tGNrm, vH / 1.55, uMip).xyz * 2.0 - 1.0;
-  nT.xy *= 0.75 * (1.0 - gPaint * 0.6) * uBump * (1.0 - gFar);
+  nT.xy *= 0.75 * (1.0 - gPaint * 0.6) * uBump * (1.0 - gFar) * (1.0 - gPud) * (1.0 - 0.7 * gNear);
   normal = normalize((viewMatrix * vec4(nT.x, nT.z, nT.y, 0.0)).xyz);
 }
 `;

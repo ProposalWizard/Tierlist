@@ -71,3 +71,21 @@ He already has Unreal and an Epic account (about 16 GB memory, a few hundred GB 
 
 "I actually really like our current models so don't do a complete rebuild": the bodies and heads stay (RUL-3D-021). The work is
 sizes, and steadier cut scenes, faces, clothes and logic. Other chats: `SHARED_WITH_OTHER_CHATS.md`.
+
+## Match players (decided 28 Dec 2026)
+Harry, from pictures: "Use size 3", "don't like the outline / how blocky players are", and on the no-outline picture "much better".
+Match players stand at real heights, about 1.81 m, on the slim body with smaller heads. No outline round a career's men,
+rounded shading and smooth edges. No switch. The keeper is about 1.85 to 1.93 m.
+
+## One set of models, and what comes first (Harry, 28 Dec 2026, later)
+"woa the models have been completely changed there no?", "I kind of only want the faces/hair fixed the actually models are cool",
+"I don't want story mode body to not be our models though". So: the original match bodies and heads in every match, career
+and story; the slim body is out. Real height, no black outline and smooth edges stay.
+"the main focus is faces, hair, animations, those while moving, clothes, environments and lag now - also animations in game /
+vfx in game". Order of builders: faces and hair; movement (run, kick, touches, reactions, faces and hair while moving);
+clothes; environments; effects in the match; lag measured with every one of them.
+
+## People who must never appear (Harry, 28 Dec 2026)
+Shown a bald man with a painted beard and a man with laid-on hair stepped at the temple: "there should NEVER be people like this".
+Cause: the close-cut heads (h3, h7, h8, h9) worn bald, with separate hair on top, or with a painted strand beard. The original heads,
+with hair and beard sculpted in, are the standard. One list of allowed looks, a test that walks everyone, then new sculpted looks one by one.

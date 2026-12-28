@@ -1,0 +1,5 @@
+Five main theme sketches (December 2026). Original compositions for Knowitball; every sound is either
+written in code (themekit.py) or a CC0 1.0 recording from Versilian Studios:
+VSCO 2 Community Edition (https://github.com/sgossner/VSCO-2-CE) and the
+Versilian Community Sample Library (https://github.com/sgossner/VCSL).
+Made by tools/game-music/themes.py. Not used by the game yet.

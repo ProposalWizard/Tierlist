@@ -14,8 +14,8 @@ import type { SquadPlayer } from "./types";
 export const FIRST_NAMES = [
   "Jack", "Harry", "Ryan", "Tom", "James", "Charlie", "Oliver", "Luke", "George",
   "Mason", "Marcus", "Jordan", "Theo", "Emre", "Kai", "Luca", "Bruno", "Flavio",
-  "Carlos", "Diego", "Pablo", "Sergio", "Alexis", "Pierre", "Antoine", "Oumar",
-  "Ibrahim", "Moussa", "Mamadou", "Mohamed", "Rayan", "Roberto", "Andres",
+  "Carlos", "Denis", "Pablo", "Sergio", "Alexis", "Pierre", "Antoine", "Oumar",
+  "Ibrahim", "Moussa", "Mamadou", "Mohamed", "Rayan", "Renato", "Andres",
   "Killian", "Vitor", "Rodrigo", "Ivan", "Victor", "Christian", "Wilfried",
   "Ruben", "Davi", "Bento", "Raphael", "Gabriel", "Eddie", "Callum", "Ben",
 ];

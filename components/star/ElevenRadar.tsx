@@ -86,7 +86,7 @@ export interface ChancePicture {
   side: "us" | "them";
 }
 
-export default function ElevenRadar({ ticks, minute, stepMs, chance, usShort, themShort }: {
+export default function ElevenRadar({ ticks, minute, stepMs, chance, usShort, themShort, usColour = US, themColour = THEM }: {
   /** The unseen match's minutes up to the clock, oldest first. */
   ticks: RadarTick[];
   minute: number;
@@ -96,9 +96,12 @@ export default function ElevenRadar({ ticks, minute, stepMs, chance, usShort, th
   chance: ChancePicture | null;
   usShort: string;
   themShort: string;
+  /** The two sides' colours (the career match: their shirts). */
+  usColour?: string;
+  themColour?: string;
 }) {
   const now = ticks.length ? ticks[ticks.length - 1] : null;
-  const sideCol = (s: Side) => (s === "user" ? US : THEM);
+  const sideCol = (s: Side) => (s === "user" ? usColour : themColour);
   const col = now ? sideCol(now.possession) : "#e5e7eb";
   const glide = Math.round(Math.max(120, stepMs * 0.8));
   const line = "#ffffff";
@@ -148,7 +151,7 @@ export default function ElevenRadar({ ticks, minute, stepMs, chance, usShort, th
       <text x={PAD + 4} y={VB_H - PAD - 4} fill={line} fillOpacity={0.7} fontSize={9} fontWeight={800}>{attackLabel(usShort, "user")}</text>
       <text x={VB_W - PAD - 4} y={VB_H - PAD - 4} fill={line} fillOpacity={0.7} fontSize={9} fontWeight={800} textAnchor="end">{attackLabel(themShort, "opponent")}</text>
 
-      {chance ? <ChanceLayer c={chance} /> : (
+      {chance ? <ChanceLayer c={chance} us={usColour} them={themColour} /> : (
         <>
           {flash === "goal" && <rect key={`g${fresh!.minute}`} className="pc-goal" x={0} y={0} width={VB_W} height={VB_H} fill={sideCol(flashSide)} />}
           {tickTrail.map((p, i) => (
@@ -183,8 +186,8 @@ export default function ElevenRadar({ ticks, minute, stepMs, chance, usShort, th
   );
 }
 
-function ChanceLayer({ c }: { c: ChancePicture }) {
-  const keeperCol = (m: RadarMan) => (m.team === "them" ? THEM : US);
+function ChanceLayer({ c, us, them }: { c: ChancePicture; us: string; them: string }) {
+  const colourOf = (m: RadarMan) => (m.team === "them" ? them : us);
   return (
     <g>
       {c.cam && (
@@ -198,7 +201,7 @@ function ChanceLayer({ c }: { c: ChancePicture }) {
       {c.men.map((m, i) => (
         <g key={i} transform={`translate(${sx(clampX(m.x))} ${sy(clampY(m.y))})`}>
           {m.you && <circle r={9} fill="none" stroke={YOU_RING} strokeWidth={2} />}
-          <circle r={m.keeper ? 6 : 5.5} fill={m.keeper ? keeperCol(m) : m.team === "them" ? THEM : US}
+          <circle r={m.keeper ? 6 : 5.5} fill={colourOf(m)}
             stroke={m.keeper ? "#ffffff" : "#0b1630"} strokeWidth={m.keeper ? 2 : 1.3} />
         </g>
       ))}

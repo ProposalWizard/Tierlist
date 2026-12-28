@@ -8,10 +8,13 @@
  * game's one audio output (../audioOut.ts), because an iPhone ignores an <audio> element's volume and would play
  * it at full, with no fade.
  *
- * `startIntroCheer` is the test page's "Play with sound" (/star-loading-dev). Never throws.
+ * If the opening itself was silent (a first visit: the browser said no), the tap also brings the hit the title should
+ * have landed with (./introSound.ts). Never throws.
  */
 import { sfxOn, sfxUrl } from "../sfx";
 import { audioContext, resumeAudio } from "../audioOut";
+import { currentOpening } from "./openings";
+import { playTapHit, prepareTapHit } from "./introSound";
 
 /** The tap's cheer (seconds): up while the opening fades (INTRO.fade), held a breath, then away over the menu. */
 export const TAP_CHEER = { up: 0.45, hold: 0.25, away: 2, peak: 0.6 } as const;
@@ -25,13 +28,9 @@ export function tapCheerLevel(t: number, c = TAP_CHEER): number {
   return down >= c.away ? 0 : c.peak * (1 - down / c.away) ** 1.6;
 }
 
-let tapBuffer: Promise<AudioBuffer | null> | null = null;
-/** Fetch the cheer just before "Tap to start" shows, so it sounds on the tap. Nothing when Sound effects is off. */
-export function prepareTapCheer(): void {
-  if (tapBuffer || typeof window === "undefined" || typeof fetch === "undefined" || !sfxOn()) return;
-  const c = audioContext();
-  if (!c) return;
-  tapBuffer = fetch(sfxUrl("crowd-cheer-stadium"))
+/** Fetch and decode a sound; null if anything goes wrong. */
+function decoded(c: AudioContext, url: string): Promise<AudioBuffer | null> {
+  return fetch(url)
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("no file"))))
     .then((d) => new Promise<AudioBuffer>((res, rej) => {
       // the callback form: old iOS Safari has no promise-returning decodeAudioData
@@ -41,10 +40,20 @@ export function prepareTapCheer(): void {
     .catch(() => null);
 }
 
+let tapBuffer: Promise<AudioBuffer | null> | null = null;
+/** Fetch the cheer just before "Tap to start" shows, so it sounds on the tap. Nothing when Sound effects is off. */
+export function prepareTapCheer(): void {
+  if (tapBuffer || typeof window === "undefined" || typeof fetch === "undefined" || !sfxOn()) return;
+  const c = audioContext();
+  if (!c) return;
+  tapBuffer = decoded(c, sfxUrl("crowd-cheer-stadium"));
+  prepareTapHit(currentOpening(), (url) => decoded(c, url));
+}
+
 let tapCheered = false;
 /** The "Tap to start" tap (or key): the crowd's cheer, once a visit. Call it inside the tap itself. */
 export function playTapCheer(): void {
-  if (tapCheered || !cheerAllowed(true)) return;
+  if (tapCheered || typeof window === "undefined" || !sfxOn()) return;
   tapCheered = true;
   try {
     const c = audioContext();
@@ -52,7 +61,9 @@ export function playTapCheer(): void {
     resumeAudio();
     prepareTapCheer();
     const t0 = performance.now();
-    void Promise.all([tapBuffer, c.state === "running" ? null : c.resume()]).then(([buf]) => {
+    const running = c.state === "running" ? Promise.resolve() : c.resume();
+    playTapHit(running);
+    void Promise.all([tapBuffer, running]).then(([buf]) => {
       const late = (performance.now() - t0) / 1000;
       // a cheer that comes long after the tap is out of place: say nothing
       if (!buf || late > 1.2 || !sfxOn()) return;
@@ -66,36 +77,4 @@ export function playTapCheer(): void {
       try { window.dispatchEvent(new CustomEvent("kib-tap-cheer", { detail: { late } })); } catch { /* old browser */ }
     }).catch(() => { /* still blocked: silent */ });
   } catch { /* never let a sound break the opening */ }
-}
-
-export const CHEER = { swell: 1.2, peak: 0.6, fade: 0.5 } as const;
-
-/** May the cheer start now (sound on, and the page already tapped)? */
-export function cheerAllowed(fromTap = false): boolean {
-  if (typeof window === "undefined" || !sfxOn()) return false;
-  if (fromTap) return true;
-  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-  return !!ua?.hasBeenActive;
-}
-
-/** Start the cheer (if allowed): returns stop(), which eases it away. */
-export function startIntroCheer(fromTap = false): () => void {
-  if (!cheerAllowed(fromTap)) return () => {};
-  try {
-    const a = new Audio(sfxUrl("crowd-cheer-stadium"));
-    a.volume = 0;
-    void a.play().catch(() => {});
-    const t0 = performance.now();
-    let stopAt: number | null = null, raf = 0;
-    const step = () => {
-      const t = (performance.now() - t0) / 1000;
-      let v = CHEER.peak * Math.min(1, t / CHEER.swell);
-      if (stopAt !== null) v *= Math.max(0, 1 - (performance.now() - stopAt) / (CHEER.fade * 1000));
-      a.volume = Math.max(0, Math.min(1, v));
-      if (stopAt !== null && v <= 0.001) { a.pause(); return; }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => { if (stopAt === null) stopAt = performance.now(); void raf; };
-  } catch { return () => {}; }
 }
