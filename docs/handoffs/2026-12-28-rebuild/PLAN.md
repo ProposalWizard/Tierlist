@@ -13,7 +13,7 @@ real pictures, pushed the same hour, then an old/new clip to Harry.
    Still open when lost: the sprint's jerk line (115 against a limit of 60).
 2. **Kick camera 3** (`notes/kick-camera.txt`, KICK_CAM numbers are in full). Low, on the
    kicking side, goal and keeper clear. Left foot and penalty spot still to fix.
-3. **Match look A, The Rec, brighter and more colourful.** Same or lower cost than today.
+3. **Match look B, Big match** (Harry, 28 Dec 2026: "nah I prefered b I think"), vivid, not gloomy. Same or lower cost than today.
 4. **Skill moves on the new ball, touches, headers, tackles.**
 5. **Story rooms**: office, coats, phone, better face shots. No notes survive: rebuild from the review list.
 6. **Homes**: van, starter room, flat, house. No notes survive either.

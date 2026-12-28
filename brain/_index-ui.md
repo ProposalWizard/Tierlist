@@ -6,8 +6,8 @@ FACT-UI-003 | Chances: the team's drawn chances only, everywhere; the New chance
 FACT-UI-004 | [SUPERSEDED] Chance mix: the basic even mix; the Kane drawings were deleted with the StatsBomb data (19 Oct 2026). | ui
 FACT-UI-005 | [SUPERSEDED] Animations: New; Clearances: always on; Keepers New/Old row kept, default New. | ui
 FACT-UI-006 | Dribble: top-down in every match with team-mates to pass to; the first-person duel is on /star-dribble-dev only. | admin,team,ui
-FACT-UI-007 | Match camera (action fit): Old until the rebuilt camera lands. | ui
-FACT-UI-008 | 2D match: match view New, chance framing Zoom, wide chances Old, camera angle 20 degrees, 2D players Style A, ball New. | ui
+FACT-UI-007 | [SUPERSEDED] Match camera (action fit): Old until the rebuilt camera lands. | ui
+FACT-UI-008 | [SUPERSEDED] 2D match: match view New, chance framing Zoom, wide chances Old, camera angle 20 degrees, 2D players Style A, ball New. | ui
 FACT-UI-009 | Your player is shown on EVERY chance (Mikey, 20 Oct), moved clear of the ball; still to be re-agreed with Harry. | team,ui
 FACT-UI-010 | Shot spread cone: drawn in the test area only (lib/star/testArea.ts). | ui
 FACT-UI-011 | 3D world decided: garden New, house New, 3D look H, shop player New, motion Mocap, signing 3D, drill controls Auto. | three-d,ui,economy
@@ -38,6 +38,7 @@ FACT-UI-035 | Gems for real money are built but off: a Gems tab in the Store, St
 FACT-UI-036 | Every career has an invented rival you chase in goals and the Golden Ball vote; if you win a major trophy and outscore him that season, you always finish above him in the vote. | career,ui
 FACT-UI-037 | The 3D notice is one small line under the main menu title (or in the gap on Home), with How to fix and a cross; steps are worded for iPhone, Android or computer. It checks 2.5 s after the game opens and every 2 minutes; on other screens it waits. | three-d,ui
 FACT-UI-038 | Every phone, Low 3D quality and slow software drawing too, makes the main menu picture of your 3D player once and keeps it; the drawn man stands in after 6 s, and stays only with no WebGL or after two page deaths. The garden, casino, 3D phone and Home player are still flat on software drawing. | three-d,economy,ui
+FACT-UI-039 | 2D match look is final: view New, framing Zoom, 20 degrees; corners, crosses, cutbacks and tight angles stay side-on to the end; penalties upright; one match camera. | ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui

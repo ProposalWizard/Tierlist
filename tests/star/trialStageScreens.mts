@@ -7,7 +7,7 @@ import { mulberry32 } from "../../lib/star/season";
 import { POST_L, POST_R, NET_DEPTH, CX, PEN_SPOT_Y } from "../../lib/star/pitch";
 import { startTrial } from "../../lib/star/trial";
 import {
-  REPS, freeKickSetup, visionSetup, penaltySetup, attemptSeed,
+  REPS, freeKickSetup, penaltySetup,
 } from "../../lib/star/trialStages";
 import {
   buildPenaltyScenario, KICK_POSE_S, isTakerKicking,
@@ -15,7 +15,6 @@ import {
 import {
   buildFreeKickScenario, freeKickView, freeKickWall,
 } from "../../components/star/stages/TrialFreeKicks";
-import { layoutVision } from "../../components/star/stages/TrialVision";
 import { ELEVEN_A_SIDE_ATTACK, rulesAreSane } from "../../lib/star/fiveASide/rules";
 import {
   cameraContaining, FIGURE_HEIGHT_R, FIGURE_HEAD_R,
@@ -27,7 +26,7 @@ import {
  * A canvas, a thumb and a countdown cannot be checked here and are not
  * pretended to be. What CAN be checked is everything those three things are
  * pointed at: the scenario each striking rep is actually built from, the
- * camera it is framed by, and the picture the vision stage draws.
+ * camera it is framed by.
  *
  * The builders are imported from the components themselves rather than
  * re-derived here. That is deliberate: this codebase has already been caught
@@ -185,57 +184,7 @@ function strikeAndResolve(sc: Scenario, rng: () => number, cy: number): Outcome 
   check(resolved === built, `only ${resolved}/${built} penalties ever resolved`);
 }
 
-// ── 5. The vision picture ──────────────────────────────────────────────────
-//
-// The one claim the whole stage rests on: the right man is genuinely the
-// freest man ON SCREEN. `visionQuality` scores you against `setup.correct`,
-// so a picture where somebody else looks freer is not a hard rep, it is an
-// unanswerable one.
-{
-  let pictures = 0, fullMargin = 0, worstGapShare = Infinity;
-  let tightest = Infinity;
-  for (let level = 0; level <= 100; level += 5) {
-    for (let rep = 0; rep < Math.max(REPS.vision, 6); rep++) {
-      // A trial whose difficulty IS this rung, so the whole ladder is walked
-      // rather than whatever a handful of random trials happened to roll.
-      const trial = { ...startTrial(77_000 + level * 13 + rep), baseDifficulty: level / 100 };
-      for (const st of Object.keys(trial.stageRolls) as (keyof typeof trial.stageRolls)[]) {
-        trial.stageRolls[st] = 0;
-      }
-      const setup = visionSetup(trial, rep);
-      const l = layoutVision(setup, trial.seed, rep);
-      pictures++;
-
-      check(l.men.length === setup.options, "the picture has the wrong number of options");
-
-      const spaces = l.men.map(m => m.space);
-      const best = Math.max(...spaces);
-      check(spaces[setup.correct] === best, "the right man is not the freest man on screen");
-      check(spaces.filter(v => v === best).length === 1, "two men are equally free");
-      check(l.gap > 0, "the right man is only joint-freest");
-      if (l.gap >= setup.margin * 0.6) fullMargin++;
-      worstGapShare = Math.min(worstGapShare, l.gap / setup.margin);
-
-      // Readable as a picture, not just as arithmetic: two team-mates drawn
-      // on top of each other would make the freest man impossible to tap
-      // even once you had spotted him.
-      for (let i = 0; i < l.men.length; i++) {
-        for (let j = i + 1; j < l.men.length; j++) {
-          tightest = Math.min(tightest, dist(l.men[i], l.men[j]));
-        }
-      }
-
-      // Same seed, same rep, same picture — closing the app cannot re-roll a
-      // rep whose answer you have already seen.
-      const again = layoutVision(setup, trial.seed, rep);
-      check(JSON.stringify(again) === JSON.stringify(l), "the same rep drew a different picture");
-    }
-  }
-  check(fullMargin === pictures,
-    `${pictures - fullMargin}/${pictures} pictures fell short of the margin the drill asked for`);
-  check(tightest > 3, `two team-mates were drawn ${tightest.toFixed(2)} m apart`);
-  check(worstGapShare > 0.55, `worst gap was only ${(worstGapShare * 100).toFixed(0)} % of the margin`);
-}
+// ── 5. Find the pass draws training's pictures now: tests/star/trialPass.mts ──
 
 // ── 6. Somebody else finishing it ──────────────────────────────────────────
 //
@@ -280,53 +229,11 @@ function strikeAndResolve(sc: Scenario, rng: () => number, cy: number): Outcome 
   check(woke === 0, `${woke}/${attempts} attempts woke the poacher without stepReactions`);
 }
 
-// ── 7. A RESUME REDRAWS THE PICTURE, NOT JUST THE ANSWER INSIDE IT ─────────
-//
-// `visionSetup` moving `correct` with the resume count is only half of it. If
-// the PICTURE stayed the same, a resumed stage would show you the same six
-// arrangements of men with the right answer moved — which is still most of the
-// way to a memory test, because the picture is the thing you remember. So the
-// layout is seeded from the same `attemptSeed`, and this checks it.
-{
-  let differed = 0, trials = 0, sameWhenNotResumed = 0;
-  for (let seed = 0; seed < 150; seed++) {
-    const a = startTrial(seed);
-    const b = { ...a, reloads: a.reloads + 1 };
-    trials++;
-
-    const layoutsA = Array.from({ length: Math.max(REPS.vision, 6) }, (_, rep) =>
-      JSON.stringify(layoutVision(visionSetup(a, rep), attemptSeed(a), rep)));
-    const layoutsB = Array.from({ length: Math.max(REPS.vision, 6) }, (_, rep) =>
-      JSON.stringify(layoutVision(visionSetup(b, rep), attemptSeed(b), rep)));
-    if (layoutsA.every((l, i) => l !== layoutsB[i])) differed++;
-
-    // …and the other half of the same rule: WITHOUT a resume, the picture is
-    // still exactly itself, so leaving the app between stages costs nothing.
-    const again = Array.from({ length: Math.max(REPS.vision, 6) }, (_, rep) =>
-      JSON.stringify(layoutVision(visionSetup(a, rep), attemptSeed(a), rep)));
-    if (again.every((l, i) => l === layoutsA[i])) sameWhenNotResumed++;
-  }
-  check(differed === trials,
-    `${trials - differed}/${trials} resumed trials redrew at least one identical vision picture`);
-  check(sameWhenNotResumed === trials,
-    "a trial that was NOT resumed drew a different picture — a reload must not lose your place");
-
-  // The answers move too, which is `trialStages.mts`'s own test; here it is
-  // only worth confirming the two are not accidentally the same change.
-  const a = startTrial(11), b = { ...a, reloads: 1 };
-  check(
-    Array.from({ length: Math.max(REPS.vision, 6) }, (_, r) => visionSetup(a, r).correct).join(",")
-      !== Array.from({ length: Math.max(REPS.vision, 6) }, (_, r) => visionSetup(b, r).correct).join(","),
-    "the right man is the same man after a resume",
-  );
-}
-
-// ── 8. `cameraContaining` — the vision stage frames with it ──────────────
+// ── 8. `cameraContaining` ──────────────
 {
   const SHAPES = [[356, 445], [356, 343], [356, 250], [390, 600], [300, 300], [430, 200]];
   // `cameraContaining` itself: it must GROW, never crop. That is the whole
-  // difference between it and `cameraFor`, and it is what the vision stage —
-  // a picture you read in one look — depends on.
+  // difference between it and `cameraFor`.
   const must = { x1: 10, x2: 40, y1: -3, y2: 39 };
   for (const [W, H] of SHAPES) {
     const cam = cameraContaining(must, W, H);
@@ -434,4 +341,4 @@ if (problems.length) {
   for (const p of problems) console.error("  · " + p);
   process.exit(1);
 }
-console.log("PASS — the three trial stages build real scenarios, frame them, and draw a fair vision picture");
+console.log("PASS — the three trial stages build real scenarios, and frame them");
