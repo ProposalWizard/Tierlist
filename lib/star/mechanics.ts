@@ -25,7 +25,9 @@
  * of chance is switched off in lib/star/switchedOffKinds.ts.
  *
  * Every save from before the story order keeps everything open, as it was
- * (except a paused move).
+ * (except a paused move). The four that waited (power shot, knuckleball, skill
+ * moves, one-twos: M35, 25 Dec 2026) were never in an old save's matches, so
+ * they open at the same stats there too (`atStat`).
  * Skills start at 40 (Mikey: "we start every stat at 40 out of 100"). Pure.
  */
 import type { CareerState } from "./types";
@@ -40,6 +42,8 @@ export interface MechanicDef {
   released: boolean;
   /** Taken out of the game for every career, old saves too. Kept written. */
   paused?: boolean;
+  /** Opens at its stat in every career, an old save too (it was in nobody's matches before M35). */
+  atStat?: boolean;
   /** When it opens, in words (for a lock line or a list). */
   when: string;
   opens: (c: C) => boolean;
@@ -83,25 +87,25 @@ export const MECHANICS: MechanicDef[] = [
     firstUse: "Space to run into! Left thumb: run. Tap a team-mate: pass",
   },
   {
-    id: "powerShot", released: true, when: "Power 60",
+    id: "powerShot", released: true, atStat: true, when: "Power 60",
     opens: (c) => skill(c, "power") >= 60,
     guide: { icon: "⚡", title: "Power shot", line: "Tap ⚡ Power shot, bottom right, before you aim. You wind up, then hit the green circle fast for up to one and a half times the pace. The defence closes while you wind up." },
-    firstUse: "New: ⚡ Power shot. Tap it, then hit the circle fast",
+    firstUse: "New: ⚡ Power shot. Tap it, aim, then hit the green circle fast",
   },
   {
-    id: "knuckle", released: true, when: "Power 70 and Technique 60",
+    id: "knuckle", released: true, atStat: true, when: "Power 70 and Technique 60",
     opens: (c) => skill(c, "power") >= 70 && skill(c, "technique") >= 60,
     guide: { icon: "🌀", title: "Knuckleball", line: "Hit a hard shot through the dead centre of the ball and it wobbles late. Keepers hate it." },
     firstUse: "Knuckleball: a hard shot through the dead centre of the ball",
   },
   {
-    id: "skillMoves", released: true, when: "Technique 65",
+    id: "skillMoves", released: true, atStat: true, when: "Technique 65",
     opens: (c) => skill(c, "technique") >= 65,
     guide: { icon: "🪄", title: "Skill moves", line: "Running with the ball, swipe down on the right side (E on a computer) for a step-over. If he bites he goes the wrong way: knock it past him on the other side." },
     firstUse: "Step-over: swipe down on the right side",
   },
   {
-    id: "oneTwo", released: true, when: "Vision 60",
+    id: "oneTwo", released: true, atStat: true, when: "Vision 60",
     opens: (c) => skill(c, "vision") >= 60,
     guide: { icon: "🔁", title: "One-twos", line: "Pass, then call for it back: tap Call for it while your team-mate has the ball and he plays it straight back into your run." },
     firstUse: "Call for it to get the ball straight back",
@@ -113,11 +117,11 @@ export const mechanicDef = (id: Mechanic): MechanicDef => BY_ID[id];
 
 const isStory = (c: Pick<CareerState, "unlocks">) => !!c.unlocks?.story;
 
-/** Can you use it now? A career from before the story order: always. */
+/** Can you use it now? A career from before the story order: always, but for the four that open at a stat. No career (a test page): always. */
 export function mechanicOpen(c: C | null | undefined, id: Mechanic): boolean {
   const m = BY_ID[id];
   if (m.paused) return false;
-  if (!c || !isStory(c)) return true;
+  if (!c || (!isStory(c) && !m.atStat)) return true;
   return m.released && m.opens(c);
 }
 

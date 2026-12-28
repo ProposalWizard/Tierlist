@@ -85,6 +85,8 @@ export const CARD_SHOT_VERSION = 1;
 /** "talk": the card's framing again, bigger, for the person behind a story card (StoryPerson.tsx, I3). */
 export type HeadshotFrame = "head" | "card" | "talk";
 export const TALK_PX = 580;
+/** Room above the head bone for "talk": the tallest hair (the chairman's) with air over it. */
+export const TALK_OVER_HEAD = 0.33;
 
 export interface HeadshotKit { shirt: string; trim: string; shorts?: string }
 

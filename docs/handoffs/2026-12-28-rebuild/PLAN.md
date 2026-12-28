@@ -13,7 +13,7 @@ real pictures, pushed the same hour, then an old/new clip to Harry.
    Still open when lost: the sprint's jerk line (115 against a limit of 60).
 2. **Kick camera 3** (`notes/kick-camera.txt`, KICK_CAM numbers are in full). Low, on the
    kicking side, goal and keeper clear. Left foot and penalty spot still to fix.
-3. **Match look A, The Rec, brighter and more colourful.** Same or lower cost than today.
+3. **Match look B, Big match** (Harry, 28 Dec 2026: "nah I prefered b I think"), vivid, not gloomy. Same or lower cost than today.
 4. **Skill moves on the new ball, touches, headers, tackles.**
 5. **Story rooms**: office, coats, phone, better face shots. No notes survive: rebuild from the review list.
 6. **Homes**: van, starter room, flat, house. No notes survive either.
@@ -44,3 +44,12 @@ Even then the next step is one full match, not the whole game.
 - A Windows PC with a good graphics card, with Claude running on it. The cloud computer has no graphics card.
 - A free Epic account and a free Unity account, made by Harry.
 - An Android phone is the easy test phone. An iPhone also needs a Mac and a paid Apple developer account.
+
+## Match camera distance (Harry, 28 Dec 2026)
+
+Shown the same chance at 1 close (today), 2 middle, 3 far (the old New Star Soccer view): "I think 2 and 1 is a good mix".
+
+- Aim from 2 (zoom 0.5). Ease in to 1 (zoom 0) as the ball is played, then the kick camera takes the strike.
+- Default for everyone, no switch. Pinch, wheel and the zoom slider stay.
+- The play fills the picture at 2 (no empty bottom third). The ball stays real size, with a clear ring.
+- Built by the camera builder, straight after kick camera 3.
