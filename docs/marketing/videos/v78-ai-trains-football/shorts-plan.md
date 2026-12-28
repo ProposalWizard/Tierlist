@@ -17,6 +17,6 @@ ChatGPT and Claude each built me a footballer, and neither of them knows what fo
 This is game one. That's a whole minute, and nobody's touched the ball.
 Then the orange one finds it, walks off with it, and puts it in his own goal.
 So I made them go again. And again.
-By game a hundred and nine, ChatGPT's got one in the right end.
+By game a hundred and nine, ChatGPT's scoring in the right end.
 By game twenty thousand they're robbing the ball off each other.
 So I put them in a match that actually counts.
