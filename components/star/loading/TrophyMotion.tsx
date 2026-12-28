@@ -45,15 +45,15 @@ export function wake(root: Element | null): void {
 }
 
 /** Camera flashes in the stands: [x %, y %, delay s] of the picture. Most go off together, on the peak. */
-const FLASHES: [number, number, number][] = Array.from({ length: 22 }, (_, i) => [
-  r1(4 + rnd(i, 1) * 92), r1(rnd(i, 2) * 100), +(i < 13 ? 1.34 + rnd(i, 3) * 0.35 : 0.5 + rnd(i, 3) * 3.4).toFixed(2),
+const FLASHES: [number, number, number][] = Array.from({ length: 14 }, (_, i) => [
+  r1(4 + rnd(i, 1) * 92), r1(rnd(i, 2) * 100), +(i < 9 ? 1.34 + rnd(i, 3) * 0.35 : 0.5 + rnd(i, 3) * 3.4).toFixed(2),
 ]);
 const Flashes = ({ top, tall }: { top: number; tall: number }) => (
   <>{FLASHES.map(([x, y, d], k) => <i key={k} className="lc-tr-flash lc-im-flash" style={V({ left: `${x}%`, top: `${r1(top + (y * tall) / 100)}%`, "--d": `${d}s` })} />)}</>
 );
 
 /** The cannons on the peak: each piece flies up and out from a bottom corner, then falls. */
-const CANNON = Array.from({ length: 34 }, (_, i) => ({
+const CANNON = Array.from({ length: 26 }, (_, i) => ({
   side: i % 2 ? 1 : -1,
   x: r1(12 + rnd(i, 1) * 52), up: r1(52 + rnd(i, 2) * 46), d: +(1.3 + rnd(i, 3) * 0.16).toFixed(2), dur: +(2.3 + rnd(i, 4) * 1.1).toFixed(2),
   spin: Math.round(rnd(i, 5) * 1400 - 700), big: rnd(i, 6) > 0.8 ? 1.9 : 1,
@@ -62,9 +62,7 @@ const CANNON = Array.from({ length: 34 }, (_, i) => ({
 const Cannons = () => (
   <div className="lc-mo-cannons">
     {CANNON.map((p, k) => (
-      <i key={k} className={p.side < 0 ? "l" : "r"} style={V({ "--x": `${p.side < 0 ? p.x : -p.x}vmin`, "--up": `${-p.up}vh`, "--d": `${p.d}s`, "--dur": `${p.dur}s`, "--r": `${p.spin}deg`, "--big": p.big })}>
-        <b style={{ background: p.c }} />
-      </i>
+      <i key={k} className={p.side < 0 ? "l" : "r"} style={V({ "--x": `${p.side < 0 ? p.x : -p.x}vmin`, "--up": `${-p.up}vh`, "--d": `${p.d}s`, "--dur": `${p.dur}s`, "--r": `${p.spin}deg`, "--big": p.big, background: p.c })} />
     ))}
   </div>
 );
@@ -78,11 +76,13 @@ const Drift = ({ up }: { up?: boolean }) => (
   </div>
 );
 
-function Title() {
+/** The title, on all three openings. Its shine is a white copy seen through a sliding window (curtain.css .lc-mo-shine):
+ *  it only moves, so the letters are drawn once and can never drop out for a frame. */
+export function Title() {
   return (
     <div className="lc-im-word">
       <div className="lc-caps">Knowitball</div>
-      <h1 className="lc-display">Road to the<span>Golden Ball</span></h1>
+      <h1 className="lc-display">Road to the<span>Golden Ball<i className="lc-mo-shine" aria-hidden><b>Golden Ball</b></i></span></h1>
     </div>
   );
 }

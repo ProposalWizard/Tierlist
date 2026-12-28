@@ -89,3 +89,22 @@ clothes; environments; effects in the match; lag measured with every one of them
 Shown a bald man with a painted beard and a man with laid-on hair stepped at the temple: "there should NEVER be people like this".
 Cause: the close-cut heads (h3, h7, h8, h9) worn bald, with separate hair on top, or with a painted strand beard. The original heads,
 with hair and beard sculpted in, are the standard. One list of allowed looks, a test that walks everyone, then new sculpted looks one by one.
+
+## Match camera lower and closer; story mode follows Mini Soccer Star (Harry, 28 Dec 2026)
+"the far out camera is too far out and too high should be slightly more zoomed by default and lower (this should be changeable
+either in settings or with a toggle)". "in story mode we will abide by mini star soccer a lot more - energy, career moments etc".
+
+- Default match camera: a bit closer and lower than half way out. Distance and height both changeable by every player.
+- Story mode takes its loop from Mini Soccer Star: energy, career moments between matches. The career keeps its own rules.
+- The ideas are learned from, never copied: no words, art or names of theirs.
+
+**Open (Harry, 28 Dec 2026: "not sure on real time wait yet"):** whether running out of energy in story mode ever makes you wait in real
+time. Build the energy so it works without waiting, with one place to add a wait later. Do not decide it for him.
+
+## Faces: variety, race, hair, and the same person everywhere (Harry, 28 Dec 2026)
+On the first sheet after the ban: "yeah still not enough diversification/choices and races don't really match how they look sometimes - also
+lack of hair options / lack of hair physics - and also when it comes to cut scenes and walking around they always look different".
+1. A head is only worn by people it suits: features, hair and skin go together, from the nation. No head recoloured to every skin.
+2. At least 12 clearly different men and 6 women; no look on more than about 15% of a squad; the hidden barber cuts come back sculpted.
+3. Long hair moves (fringe, bun, ponytail, locs), near players only, nothing heavier.
+4. One person, one look: the same head, hair, skin, beard and body in the match, cut scenes, walking around, menus and shop.

@@ -147,8 +147,12 @@ console.log("\n7. THE REAL MATCH IS UNCHANGED WITH THE LANE ABSENT");
    *  goals' one (c7ad8836) was taken on origin/main 0beabcbf, before the real lane.
    *  Retaken 21 Oct 2026 (headers piece 1): a real headed goal is now played as
    *  a header (realMoments/shots.ts kindForShot), not as a bouncing volley or a
-   *  ground shot; was c0175259. */
-  const OLD_HASH = "cedc67e1";
+   *  ground shot; was c0175259.
+   *  Retaken 28 Dec 2026 (M63), after running it on older versions: M17 (25 Dec, a long shot is a
+   *  gamble that grows with you) moved it from 43adaf43, on purpose. What moved it from cedc67e1 to
+   *  43adaf43 came before 2 Dec, and that history is one save point, so it cannot be named. All of
+   *  them end the 80 strikes the same way: 23 saved, 20 rebounds, 20 blocked, 8 caught, 9 goals. */
+  const OLD_HASH = "369f574f";
   let h = 2166136261 >>> 0;
   const mix = (v: number | string) => { const s = typeof v === "number" ? (Number.isNaN(v) ? "nan" : v.toFixed(4)) : v; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } };
   for (const g of goals.slice(0, 40)) {

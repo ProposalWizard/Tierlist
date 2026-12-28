@@ -31,10 +31,11 @@
   .topbar > button:not(.prof) svg { width: 21px; height: 21px; }
   .main { padding: 18px 16px calc(var(--foot) + 28px); }
   .foot { display: flex; position: fixed; inset: auto 0 0; z-index: 20; background: var(--bar); color: #fff; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
-  .foot a { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 48px; border-radius: 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
-  .foot a svg { width: 21px; height: 21px; }
-  .foot i { position: absolute; left: calc(50% + 13px); top: 3px; min-width: 18px; line-height: 18px; font-size: 12px; }
-  .foot a[aria-current="page"] { background: #fff; color: #141714; font-weight: 600; }
+  /* Only its own buttons (>): the menu behind More opens inside this bar, on white. */
+  .foot > :is(a, button) { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 48px; border-radius: 8px; color: #fff; text-decoration: none; font-size: 12px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
+  .foot > :is(a, button) svg { width: 21px; height: 21px; }
+  .foot > a > i { position: absolute; left: calc(50% + 13px); top: 3px; min-width: 18px; line-height: 18px; font-size: 12px; }
+  .foot > [aria-current="page"] { background: #fff; color: #141714; font-weight: 600; }
 }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 50; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; }
 .skip:focus { top: 12px; }

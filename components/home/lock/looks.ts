@@ -1,25 +1,20 @@
 /**
- * FOUR ATTEMPTS AT THE CLOSED BETA PAGE (card A1; Harry, 28 Dec 2026: "I'd
- * like to see some different attempts … trying to be more creative in general").
- *
- * Seen only at /beta/locked?look=1..4 (add &mode=coming_soon for those words).
- * The live lock screen (middleware.ts) never passes `look`, so players keep
- * today's page until Harry picks. To make one the page: set LOCK_LOOK below.
+ * THE FOUR CLOSED BETA PAGES (card A1; Harry, 28 Dec 2026: "hmmm all in A1 are
+ * good with some refining"). Which one the home shows in Coming soon and in
+ * Closed beta is picked on Admin → Launch (lib/beta/launchMode.ts LOCK_PAGES);
+ * nothing picked = today's cream page. Each has its own address too
+ * (/beta/tunnel, /beta/letter, /beta/trailer, /beta/kick), and all of them can
+ * be looked at at any time on /beta/locked?look=1..4 (&mode=coming_soon).
  */
-export type LockLook = "1" | "2" | "3" | "4";
-export const LOCK_LOOKS: { id: LockLook; name: string }[] = [
-  { id: "1", name: "The tunnel" },
-  { id: "2", name: "The trial letter" },
-  { id: "3", name: "The trailer" },
-  { id: "4", name: "One kick" },
-];
+import { LOCK_PAGES, type LockPageId } from "@/lib/beta/launchMode";
 
-/** The look players get. null = today's cream page. */
-export const LOCK_LOOK: LockLook | null = null;
+export type LockLook = LockPageId;
+export const LOCK_LOOKS = LOCK_PAGES;
+export const lockPage = (id: LockLook) => LOCK_PAGES.find((p) => p.id === id)!;
 
-/** What the address asks for: a look, today's page ("0"), or nothing (LOCK_LOOK). */
-export function pickLockLook(v: string | string[] | undefined): LockLook | null {
+/** What the address asks for: a look, today's page ("0"), or nothing (`saved`, the admin's pick). */
+export function pickLockLook(v: string | string[] | undefined, saved: LockLook | null = null): LockLook | null {
   const s = Array.isArray(v) ? v[0] : v;
   if (s === "0") return null;
-  return LOCK_LOOKS.find((l) => l.id === s)?.id ?? LOCK_LOOK;
+  return LOCK_LOOKS.find((l) => l.id === s)?.id ?? saved;
 }

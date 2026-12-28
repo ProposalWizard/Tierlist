@@ -2,7 +2,7 @@
 id: PRO-KIB-002
 type: process
 client: kib
-tags: [team, style, brain]
+tags: [team, style, brain, client-kib]
 status: live
 date: 2026-11-20
 source: "lib/publish/live.ts:30-45"

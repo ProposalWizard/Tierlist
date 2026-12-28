@@ -4,5 +4,5 @@ export { Button, ButtonLink, Check, ClockInput, cx, DayInput, Err, Field, IconBu
 export { FilterBar, SavedViews, useFilters, type FilterItem, type Filters } from "./filters";
 export { Dialog, Menu, sure, SureHost, type DialogProps, type MenuItem } from "./overlay";
 export { AccountToggles, ChoicePick, KindPick, PersonPick, StagePick, useAccounts } from "./pick";
-export { Answer, Back, copy, CopyButton, Crest, Empty, KIND_ICON, KindMark, Meter, Notice, PlatformMark, STAGE_COLOUR, StageMark, Thumb, Top, Wait, Who } from "./show";
+export { Answer, Back, Breaks, copy, CopyButton, Crest, Empty, KIND_ICON, KindMark, Meter, Notice, PlatformMark, STAGE_COLOUR, StageMark, Thumb, Top, Wait, Who } from "./show";
 export { toast, Toaster } from "./toast";

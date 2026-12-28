@@ -21,7 +21,7 @@ for (let i = 0; i < args.length; i++) {
   else filters.push(args[i]);
 }
 
-// The slowest go first (25 Dec 2026): lifeArcs takes 38 minutes in one go (10 in parts). Started
+// The slowest go first (25 Dec 2026): lifeArcs took 38 minutes in one go (about 5 since 28 Dec). Started
 // halfway down the list, it kept us waiting 25 minutes after all the others were done.
 const SLOW = ["lifeArcs.mts", "nudgeSafeRange.mts", "realGoals.mts", "oneFormula.mts"];
 // A test that is one long list of separate things runs in parts, side by side.
