@@ -753,7 +753,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !manDraw ? 1 : 0, homeMen ? manDraw?.mapBias ?? SMALL_MEN.mapBias : 0, pu.uSmall.value.z, pu.uSmall.value.w);
     if (manDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
     if (manDraw) (p.outline.material as any).color?.set(manDraw.ink);
-    if (noInk) { p.outline.userData.off = true; p.outline.visible = false; }
+    if (noInk) { p.outline.userData.off = true; p.outline.visible = false; pu.uFill = { value: CAREER_MEN.fillM }; } // (no line: he is as full as the line made him)
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
   /** A man who is small in the picture draws fewer triangles (world3d/farBodies.ts smallBodies; ?farbodies=0: never). */
