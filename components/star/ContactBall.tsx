@@ -446,7 +446,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         >
           {/* A grounding shadow — without it the ball reads as pasted onto the
               grass rather than resting on it. */}
-          {(motion === "still" || motion === "bobble") && <div
+          {(motion === "still" || motion === "bobble") && !ball3d && <div
             className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
             style={{
               bottom: "-9%",
