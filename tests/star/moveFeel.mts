@@ -1,0 +1,27 @@
+/** Weight on top of the clips (lib/star/style3d/moveFeel.ts). npx tsx tests/star/moveFeel.mts */
+import { BLEND, blendFor, feelStep, LEAP, leapAt, leapTo, newFeel } from "../../lib/star/style3d/moveFeel";
+let bad = 0;
+const ok = (c: boolean, m: string) => { console.log(`  ${c ? "✓" : "✗"} ${m}`); if (!c) bad++; };
+const D = 1 / 60, loco = (n: string) => /^(walk|jog|run|sprint)$/.test(n);
+const go = (v: (t: number) => [number, number], yaw: (t: number) => number, look: number | null, s: number) => {
+  let m = newFeel(), lo = 9, hi = -9, bank = 0, step = 0, at = 0;
+  for (let t = 0; t < s; t += D) { const p = m, [x, y] = v(t); m = feelStep(m, x, y, yaw(t), look, 1, D); lo = Math.min(lo, m.lean); hi = Math.max(hi, m.lean); if (Math.abs(m.bank) > Math.abs(bank)) bank = m.bank; step = Math.max(step, Math.abs(m.lean - p.lean), Math.abs(m.bank - p.bank), Math.abs(m.look - p.look)); at = m.look; }
+  return { m, lo, hi, bank, step, at };
+};
+const up = go((t) => [0, Math.min(7, t * 7)], () => 0, null, 1);
+ok(up.hi > 0.08, `setting off he leans into it (${up.hi.toFixed(2)} rad)`);
+let b = newFeel(), back = 0;
+for (let t = 0; t < 2; t += D) { b = feelStep(b, 0, t < 1 ? 7 : Math.max(0, 7 - (t - 1) * 12), 0, null, 1, D); back = Math.min(back, b.lean); }
+ok(back < -0.12 && back > -0.3, `braking he leans back (${back.toFixed(2)} rad)`);
+ok(Math.abs(go(() => [0, 0], () => 0, null, 1).m.lean) < 1e-3, "standing still, none");
+const w = 1.4, bend = go((t) => [6 * Math.sin(w * t), 6 * Math.cos(w * t)], (t) => w * t, null, 2);
+ok(bend.bank > 0.1 && bend.bank < 0.32, `round a bend to his left he leans into it (${bend.bank.toFixed(2)} rad)`);
+ok(Math.max(up.step, bend.step) < 0.055, "never more than 3 degrees in a picture");
+const l = go(() => [0, 3], () => 0, 0.7, 1.5), r = go(() => [0, 3], () => 0, -0.7, 1.5), behind = go(() => [0, 3], () => 0, 3.0, 1.5);
+ok(l.at > 0.2 && Math.abs(l.at + r.at) < 1e-6, `his eyes go to the ball beside him (${l.at.toFixed(2)} rad)`);
+ok(Math.abs(behind.at) < 0.12, "a ball right behind him he does not wring his neck for");
+ok(BLEND.strike <= 0.1 && blendFor("idle", "sprint", loco) <= 0.14 && blendFor("jog", "run", loco) > 0.2, "into a strike and off his mark at once; one gait into the next softly");
+const lp = leapTo({ x: 0.3, y: 0, z: 2.6 }, 1); let top = 0, last = 0, jump = 0;
+if (lp) for (let t = -0.6; t < 1; t += D) { const u = leapAt(lp, t)?.up ?? 0; jump = Math.max(jump, Math.abs(u - last)); last = u; top = Math.max(top, u); }
+ok(!!lp && top > 0.2 && jump < 0.12 && last === 0, `a high ball: up ${(top * 100).toFixed(0)} cm to head it and down again, no jump cut`);
+void LEAP; console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);
