@@ -346,7 +346,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         .kick-grade{left:50%;translate:-50% 0;bottom:74px}
         .kick-power{position:absolute;right:14px;bottom:66px;height:110px}
         .kick-power [data-bar]{height:auto;flex:1}
-        @media (max-width:899px) and (max-height:740px){.kick-words{bottom:62px}.kick-power{height:92px}}
+        @media (max-width:899px) and (max-height:740px){.kick-words{bottom:62px;right:48px}.kick-power{height:92px}}
         @media (min-width:900px),(max-height:520px){.kick-power{right:auto;left:calc(50% + 28vh)}}
         @media (max-height:520px){.kick-words{left:auto;right:calc(50% + 24vh);bottom:64px}.kick-power{bottom:56px;height:96px}}
         @media (min-width:900px) and (min-height:521px){.kick-words{bottom:86px}.kick-words [data-lit]{font-size:21px!important}.kick-power{bottom:120px;height:200px}.kick-power [data-bar]{width:16px}.kick-power [data-num]{font-size:16px}.kick-power [data-cap]{font-size:11px}}
