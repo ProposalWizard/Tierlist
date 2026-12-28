@@ -98,19 +98,20 @@ export interface CamChance {
 export const GAME_CAM = {
   /** Degrees down: never flatter, never steeper than this in open play. */
   elev: [22, 32] as [number, number],
-  prefElev: 26,
+  prefElev: 25,
   /** A header or volley right in front of goal (nearer than 13 m, all of it by 8 m): up to this steep, so an upright phone has grass behind the goal line and not a wall of crowd. */
   airElev: 38,
   /** The lens, degrees top to bottom. */
-  fov: [36, 58] as [number, number],
-  prefFov: 46,
+  fov: [26, 50] as [number, number],
+  /** Aimed for when you shoot, and when you pass. Long for a shot: it brings the goal up behind you and leaves out the empty grass and the stand. */
+  prefFov: 30, passFov: 38, cornerFov: 46,
   /** You: a man at the ball, share of the screen's height. */
   you: [0.1, 0.21] as [number, number],
   /** Aimed for when you shoot, and when you pass (more team-mates to fit). */
   shotShare: 0.165,
   passShare: 0.13,
   /** The ball sits this far down the screen. */
-  ballFr: [0.62, 0.72] as [number, number],
+  ballFr: [0.66, 0.78] as [number, number], prefFr: 0.73,
   /** ... and at most this far off the middle (−1..1). */
   ballNx: 0.45,
   /** The camera turned at most this far off the line it would naturally look along, degrees. */
@@ -283,6 +284,9 @@ export function dragShare(W: number, H: number, dragPx?: number): number { retur
 /** 0 on an upright phone, 1 on a screen clearly wider than it is tall. */
 const wideOf = (W: number, H: number) => clamp(W / Math.max(1, H) - 0.6, 0, 1);
 
+/** The lens aimed for: long for a shot; a corner is seen from the edge of the ground, where a long lens would stand outside it. */
+const lensFor = (kind: string, P = GAME_CAM): number => (kind === "corner" ? P.cornerFov : isShotKind(kind) && !isAir(kind) ? P.prefFov : P.passFov);
+
 /** How bad a framing is for a chance (0 = everything asked for). */
 function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof passMen>, P = GAME_CAM): number {
   const { W, H, ball } = ch, you = youSpot(ch, s.yaw);
@@ -292,8 +296,8 @@ function cost(s: CamSpec, ch: CamChance, yaw0: number, mates: ReturnType<typeof 
   // the shape of the shot itself: an ordinary angle and lens, turned little, the ball near the middle
   const want = shoot ? P.shotShare : P.passShare;
   k += (Math.log(s.share / want) / 0.3) ** 2 * 0.9 + band(s.share, P.you[0], P.you[1], 0.01) * 0.5;
-  k += ((s.elevDeg - P.prefElev - (elevMax(ch, P) - P.elev[1])) / 5) ** 2 * 0.25 + ((s.fov - P.prefFov) / 9) ** 2 * 0.25;
-  k += ((s.yaw - yaw0) / (20 * RAD)) ** 2 * 0.45 + (s.nx / 0.35) ** 2 * 0.2 + ((s.fr - 0.68) / 0.03) ** 2 * 0.1;
+  k += ((s.elevDeg - P.prefElev - (elevMax(ch, P) - P.elev[1])) / 5) ** 2 * 0.25 + ((s.fov - lensFor(ch.kind, P)) / 9) ** 2 * 0.25;
+  k += ((s.yaw - yaw0) / (20 * RAD)) ** 2 * 0.45 + (s.nx / 0.35) ** 2 * 0.2 + ((s.fr - P.prefFr) / 0.03) ** 2 * 0.1;
   // you: all of you on the screen, the ball clear of you
   const y = manOnGlass(c, W, H, you);
   k += band(Math.abs(y.nx) + y.half * 1.5, 0, 0.94, 0.06) * 3 + band(y.bottom, 0, 0.955, 0.02) * 1.5; // 1.5: his arms hang wide of his body
@@ -369,7 +373,7 @@ function limits(ch: CamChance, yaw0: number, P = GAME_CAM): { lo: number[]; hi: 
   const frMax = Math.min(P.ballFr[1], 1 - dragShare(ch.W, ch.H, ch.dragPx));
   const wide = wideOf(ch.W, ch.H);
   return {
-    lo: [yaw0 - P.yawMax * RAD, P.elev[0], P.fov[0] - 8 * wide, 0.07, -P.ballNx, Math.min(P.ballFr[0], frMax)],
+    lo: [yaw0 - P.yawMax * RAD, P.elev[0], P.fov[0], 0.097, -P.ballNx, Math.min(P.ballFr[0], frMax)],
     hi: [yaw0 + P.yawMax * RAD, elevMax(ch, P), P.fov[1], 0.24, P.ballNx, frMax],
   };
 }
@@ -385,8 +389,8 @@ export function solveGameCam(ch: CamChance, P = GAME_CAM): CamSpec {
   const spec = (v: number[]): CamSpec => ({ x: ch.ball.x, y: ch.ball.y, yaw: v[0], elevDeg: v[1], fov: v[2], share: v[3], nx: v[4], fr: v[5] });
   const at = (v: number[]) => cost(spec(v), ch, yaw0, mates, P);
   const tries: { v: number[]; k: number }[] = [];
-  const fr = clamp(0.68, lo[5], hi[5]);
-  for (const dy of [-22, -11, 0, 11, 22]) for (const e of [24, 29]) for (const f of [42, 52]) for (const sh of [0.165, 0.13, 0.1]) for (const nx of [-0.34, 0, 0.34]) {
+  const fr = clamp(P.prefFr, lo[5], hi[5]);
+  for (const dy of [-22, -11, 0, 11, 22]) for (const e of [24, 29]) for (const f of [lensFor(ch.kind, P) - 4, lensFor(ch.kind, P) + 6]) for (const sh of [0.165, 0.13, 0.1]) for (const nx of [-0.34, 0, 0.34]) {
     const v = [yaw0 + dy * RAD, e, f, sh, nx, fr];
     tries.push({ v, k: at(v) });
   }
@@ -416,7 +420,7 @@ export function solveGameCam(ch: CamChance, P = GAME_CAM): CamSpec {
   }
   const out = spec(best.v);
   // a corner on a wide screen: you go to the side of the picture and the lens comes in, so the box is bigger and the stand behind the goal line is out of it (21% of the picture down to 8%)
-  if (ch.kind === "corner" && ch.W > ch.H) return { ...out, fov: Math.max(P.fov[0], out.fov * 0.8), nx: ch.ball.x < CX ? -P.ballNx : P.ballNx };
+  if (ch.kind === "corner" && ch.W > ch.H) return { ...out, fov: Math.max(36, out.fov * 0.8), nx: ch.ball.x < CX ? -P.ballNx : P.ballNx };
   return out;
 }
 
@@ -432,16 +436,18 @@ export function mixSpec(a: CamSpec, b: CamSpec, u: number): CamSpec {
  * of the whole scenario (`far`, match2dCam.ts). The play still fills the picture: the ball keeps its place on the glass, the
  * camera looks down a little steeper so the stand starts near the top and not half way down, and it never goes so far
  * back that the picture's bottom edge shows what is behind the stands.
+ * The 3D match is framed like Score! Hero and Mini Soccer Star (Harry, 28 Dec 2026: "think score hero and mini soccer stars - the
+ * 2d will still be nss vibes"): behind you, looking at the goal, you 13 to 15% of the picture when you shoot, 9 to 11% when you pass.
  */
 export const PULL_BACK = {
   /** The stand ahead starts this far down the picture, no further: a strip of crowd over the goal, the rest is pitch (Harry, 28 Dec 2026: "too much crowd in a lot of these shots"). */
-  crowd: 0.1,
+  crowd: 0.14,
   /** First the camera looks down a little steeper, at most this (degrees); then the whole picture aims lower, so the ball comes up the glass, by at most `lift` (never past `ballMin` down it), */
-  elevMax: 34, lift: 0.24, ballMin: 0.46,
+  elevMax: 29, lift: 0.12, ballMin: 0.58,
   /** and the bar of the goal ahead stays at least this far down. */
   bar: 0.07,
   /** All of that is in by this zoom (camZoom.ts: 0 the closest the game's own camera goes, 1 the whole chance). */
-  full: 0.12,
+  full: 0.03,
   /** A corner looks down this steeply (degrees): any flatter and the stand behind you fills the bottom of the picture. */
   cornerElev: 40,
   /** Metres outside the ground the bottom of the picture may show. */
@@ -662,8 +668,8 @@ export const RUN_CAM = {
   menAhead: 14, menSide: 6.5, minShare: 0.245, sizeS: 0.9,
   /** Turned towards the goal by at most this (degrees), and only slowly (s). */
   yawMax: 7, yawS: 1.6,
-  /** In from the chance's camera (s). From further away than this (m): a cut to the high view behind you, and down from there. */
-  inS: 0.46, glideMax: 26, over: { elevDeg: 27, share: 0.115, fr: 0.66 },
+  /** In from the chance's camera, this long (s), setting off and arriving gently (its long lens is a good way back from this one). From further away than this (m): a cut to the high view behind you, and down from there. */
+  inS: 0.95, glideMax: 26, over: { elevDeg: 27, share: 0.115, fr: 0.66 },
   /** The run is over: up and back over this long (s), to see where you have got to. */
   endS: 1.1, end: { elevDeg: 24, share: 0.185, fr: 0.68 },
 };
@@ -719,7 +725,7 @@ export class GameDirector {
   private mode = "";
   private modeT = 0;
   /** The dribble run: its place sideways and up the pitch, the room it gives, its size, its turn and your pace, each on a soft spring; your last spot; the move on and since when; the run over since when; how far the picture still is from the run's own view, and how fast that shrinks. */
-  private run: { x: Soft; up: Soft; give: Soft; size: Soft; yaw: Soft; pace: Soft; y: number; move: number; since: number; over: number; off: number[]; offV: number[] } | null = null;
+  private run: { x: Soft; up: Soft; give: Soft; size: Soft; yaw: Soft; pace: Soft; y: number; move: number; since: number; over: number; off: number[]; offV: number[]; inT: number } | null = null;
   private ran = false;
   /** The spec on the screen this frame, drift and all (for tests and the test page). */
   now: CamSpec | null = null;
@@ -845,12 +851,15 @@ export class GameDirector {
         const o = fromV(w);
         this.cur = toV({ ...o, ...R.over }); this.vel = this.vel.map(() => 0);
       }
+      else if (this.now) this.cur = toV(this.now); // from the picture as it was shown, or it hops 16 cm in one frame
       while (w[2] - this.cur[2] > Math.PI) this.cur[2] += 2 * Math.PI;
       while (w[2] - this.cur[2] < -Math.PI) this.cur[2] -= 2 * Math.PI;
       r.off = this.cur.map((v, k) => v - w[k]); r.offV = this.vel.slice();
     }
     const was = this.cur!;
-    this.cur = w.map((v, k) => { [r.off[k], r.offV[k]] = damp(r.off[k], r.offV[k], 0, R.inS, dt); return v + r.off[k]; });
+    r.inT += dt;
+    const q = clamp(r.inT / R.inS, 0, 1), left = 1 - q * q * q * (q * (6 * q - 15) + 10), on = r.inT * Math.exp(-r.inT / 0.15);
+    this.cur = w.map((v, k) => v + (r.off[k] + r.offV[k] * on) * left);
     if (dt > 0 && !first) this.vel = this.cur.map((v, k) => (v - was[k]) / dt);
     this.mode = "run"; this.modeT = 0; this.idle = 0; this.struck = null; this.shot = false;
     this.now = fromV(this.cur);
@@ -861,7 +870,7 @@ export class GameDirector {
     const base = { elevDeg: P.elevDeg + (Q.elevDeg - P.elevDeg) * k, fov: P.fov + (Q.fov - P.fov) * k, share: P.share + (Q.share - P.share) * k, fr: P.fr + (Q.fr - P.fr) * k };
     const you = i.men.find((m) => m.sid === "you") ?? { x: this.run?.x.v ?? CX, y: this.run?.y ?? 48 };
     const goalYaw = (x: number, y: number) => clamp(Math.atan2(CX - x, y + 8) * 0.6, -R.yawMax * RAD, R.yawMax * RAD);
-    if (!this.run) this.run = { x: new Soft(you.x), up: new Soft(you.y), give: new Soft(0), size: new Soft(base.share), yaw: new Soft(goalYaw(you.x, you.y)), pace: new Soft(0), y: you.y, move: run.move, since: 9, over: 0, off: [], offV: [] };
+    if (!this.run) this.run = { x: new Soft(you.x), up: new Soft(you.y), give: new Soft(0), size: new Soft(base.share), yaw: new Soft(goalYaw(you.x, you.y)), pace: new Soft(0), y: you.y, move: run.move, since: 9, over: 0, off: [], offV: [], inT: 0 };
     const r = this.run, clock = dt * run.rate; // it slows with the run
     if (clock > 0) r.pace.to(clamp((r.y - you.y) / clock, 0, 9), R.paceS, clock);
     r.y = you.y;

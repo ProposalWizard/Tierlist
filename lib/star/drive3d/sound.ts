@@ -3,7 +3,7 @@
  * no new files, 0 KB to download, nothing paid. It plays through the game's one audio output
  * (../audioOut.ts, the shared AudioContext), obeys Settings → Sound effects (../sfx.ts sfxOn, the
  * same switch as every other game sound), and the game music sits under it (../gameMusic.ts, the
- * "drive" scene: the lobby track at DRIVE_VOLUME).
+ * "drive" scene: the training track at DRIVE_VOLUME).
  *
  * What plays when (the frame says what is happening; the player turns it into sound):
  *   always     the engine (pitch and loudness follow the speed, the gear and the Hold), the road under
