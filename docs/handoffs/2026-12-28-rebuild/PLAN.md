@@ -89,3 +89,11 @@ clothes; environments; effects in the match; lag measured with every one of them
 Shown a bald man with a painted beard and a man with laid-on hair stepped at the temple: "there should NEVER be people like this".
 Cause: the close-cut heads (h3, h7, h8, h9) worn bald, with separate hair on top, or with a painted strand beard. The original heads,
 with hair and beard sculpted in, are the standard. One list of allowed looks, a test that walks everyone, then new sculpted looks one by one.
+
+## Match camera lower and closer; story mode follows Mini Soccer Star (Harry, 28 Dec 2026)
+"the far out camera is too far out and too high should be slightly more zoomed by default and lower (this should be changeable
+either in settings or with a toggle)". "in story mode we will abide by mini star soccer a lot more - energy, career moments etc".
+
+- Default match camera: a bit closer and lower than half way out. Distance and height both changeable by every player.
+- Story mode takes its loop from Mini Soccer Star: energy, career moments between matches. The career keeps its own rules.
+- The ideas are learned from, never copied: no words, art or names of theirs.
