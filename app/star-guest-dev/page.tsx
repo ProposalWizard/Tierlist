@@ -26,7 +26,7 @@ import { mulberry32 } from "@/lib/star/season";
 import { leagueNameFor } from "@/lib/star/calendar";
 import { CampaignLandingView } from "@/app/campaign/[campaign]/CampaignLanding";
 import { GuestSaveSheet, type GuestSaveVariant } from "@/components/guest/GuestSavePrompt";
-import { guestAccountsOn, isGuestUser, turnstileSiteKey } from "@/lib/guest/config";
+import { guestAccountsOn, isGuestUser, playFirstOn, turnstileSiteKey } from "@/lib/guest/config";
 import { startGuest, upgradeGuestWithGoogle } from "@/lib/guest/start";
 import { createClient } from "@/lib/supabase/client";
 import ReadyList from "./ReadyList";
@@ -34,17 +34,19 @@ import SignInScreen from "@/components/star/menu/SignInScreen";
 import GuestPlayButton from "@/components/guest/GuestPlayButton";
 import { openIntroGate } from "@/lib/star/loading/introGate";
 import BackupCard from "@/components/star/BackupCard";
+import { guestSaveNote } from "@/components/guest/GuestSaveCard";
+import { CareerSavedCard } from "@/components/guest/AfterSignIn";
+import { XpLine } from "@/components/guest/AccountRewards";
+import { SIGN_IN_CANS } from "@/lib/guest/bringIn";
 
 const VARIANTS: { key: GuestSaveVariant; name: string }[] = [
-  { key: "first-match", name: "After the first match" },
+  { key: "first-win", name: "After the first win" },
   { key: "first-season", name: "After the first season" },
-  { key: "daily", name: "Every day from day 7" },
+  { key: "daily-goal", name: "After Today's goal, once a week at most" },
   { key: "taken", name: "Google account already taken" },
 ];
 const SAMPLE_LINE = "Jay Carter · 1 game · 1 goal";
-const DAILY_LINE = "Jay Carter · 14 games · 6 goals";
-/** The daily card's sample day. */
-const SAMPLE_DAY = 9;
+const LATER_LINE = "Jay Carter · 38 games · 16 goals";
 const noop = () => {};
 /** A fixed trial seed so the picture is the same every time. */
 const SAMPLE_SEED = 20261025;
@@ -87,8 +89,8 @@ function PromptBackdrop({ variant }: { variant: GuestSaveVariant }) {
       <div className="rounded-2xl bg-white/5 p-4 text-sm font-bold text-white/40">The career&apos;s home screen sits behind the prompt.</div>
       <GuestSaveSheet
         variant={variant}
-        day={variant === "daily" ? SAMPLE_DAY : undefined}
-        playerLine={variant === "taken" ? undefined : variant === "daily" ? DAILY_LINE : SAMPLE_LINE}
+        xp={45}
+        playerLine={variant === "taken" ? undefined : variant === "first-win" ? SAMPLE_LINE : LATER_LINE}
         onSave={noop} onExisting={noop} onLater={noop}
       />
     </div>
@@ -123,8 +125,10 @@ export default function StarGuestDevPage() {
     if (c) return <FirstClub campaign={c} />;
   }
 
+  if (shot === "prompt:saved") return <CareerSavedCard name="Jay Carter" cans={SIGN_IN_CANS} xp={45} onCarryOn={noop} onMenu={noop} />;
+  if (shot === "xp") return <div className="min-h-screen bg-gray-900"><XpLine xp={150} streak={3} /></div>;
   if (shot === "signin") return <SignInScreen next="/star-guest-dev" guest={<GuestPlayButton />} />;
-  if (shot === "settings") return <div className="min-h-screen bg-gray-900 p-4"><BackupCard title="Save your careers" note="You're playing as a guest. Clear this browser and they're gone. Free, one tap." button="Save with Google" onPress={noop} /></div>;
+  if (shot === "settings") return <div className="min-h-screen bg-gray-900 p-4"><BackupCard title="Save your careers" note={guestSaveNote(45)} button="Save with Google" onPress={noop} /></div>;
 
   const tryGuest = async () => {
     setResult("Starting…");
@@ -141,11 +145,14 @@ export default function StarGuestDevPage() {
     <BroadcastPage title="Guest accounts" sub="Play without signing in, ad landing pages, and Save your career">
       <PanelGrid min={300}>
         <Panel title="The switch">
+          <Label>Play first on this build</Label>
+          <p className="text-2xl font-black">{playFirstOn() ? "ON" : "OFF"}</p>
+          <Note>Anybody plays before signing in, once the launch switch lets them reach the game. Careers stay in their browser and move into the account when they sign in.</Note>
           <Label>Guest accounts on this build</Label>
           <p className="text-2xl font-black">{guestAccountsOn() ? "ON" : "OFF"}</p>
           <Note>{guestAccountsOn()
             ? "Once the game is open, players see Play now on the game's sign-in screen, the /play/ pages work, and guests get the Save your career prompt."
-            : "Nothing guest-related shows on the site. Everything below is a preview only."}</Note>
+            : "The older way: a hidden account in Supabase for each guest, and the ad pages. Not needed for play first."}</Note>
           <Label>Bot check (Turnstile)</Label>
           <p className="font-bold">{turnstileSiteKey() ? "Set up" : "Not set up"}</p>
           <Label>You right now</Label>
@@ -171,6 +178,8 @@ export default function StarGuestDevPage() {
         <div className="flex flex-wrap gap-2">
           <Btn href="/star-guest-dev?shot=signin">Play now screen</Btn>
           <Btn href="/star-guest-dev?shot=settings">Settings card</Btn>
+          <Btn href="/star-guest-dev?shot=prompt:saved">Career saved, after signing in</Btn>
+          <Btn href="/star-guest-dev?shot=xp">XP line on Home</Btn>
         </div>
       </Panel>
 

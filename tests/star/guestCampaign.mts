@@ -7,7 +7,8 @@ import { mulberry32 } from "../../lib/star/season.ts";
 import { LEAGUE_TWO_CLUBS, NATIONAL_LEAGUE_CLUBS, NATIONAL_LEAGUE_NORTH_CLUBS, NATIONAL_LEAGUE_SOUTH_CLUBS } from "../../lib/star/clubs.ts";
 import { campaignFor, cleanPlayerName, CAMPAIGNS, NAME_MAX } from "../../lib/campaigns.ts";
 import { campaignPlayer, campaignDivision, withPlayerName } from "../../lib/guest/campaignCareer.ts";
-import { pickGuestPrompt, guestAgeDays, localDayKey, DAILY_FROM_DAY } from "../../lib/guest/promptSchedule.ts";
+import { readFileSync } from "node:fs";
+import { pickGuestPrompt, guestMoments, DAILY_GOAL_EVERY_DAYS } from "../../lib/guest/promptSchedule.ts";
 
 /**
  * GUEST ACCOUNTS, the game side (Harry, 25 Oct 2026).
@@ -85,21 +86,27 @@ check(withPlayerName({ ...l2, lockName: true }, { firstName: "Sam", lastName: "J
 check(CAMPAIGNS.every(c => !c.lockName), "neither example campaign locks the name");
 check(campaignPlayer(withPlayerName(l2, { firstName: "Sam", lastName: "Jones" })).firstName === "Sam", "the career's player carries the typed name");
 
-// ── 3. The card's schedule ───────────────────────────────────────────────
-const base = { seen: [] as string[], lastDaily: null as string | null, today: "2026-11-02" };
-check(pickGuestPrompt({ ...base, milestone: null, ageDays: 0 }) === null, "day 0, no match yet: nothing");
-check(pickGuestPrompt({ ...base, milestone: "first-match", ageDays: 2 })?.kind === "milestone", "day 2 after the first match: the first-match card");
-check(pickGuestPrompt({ ...base, milestone: "first-match", ageDays: 2, seen: ["first-match"] }) === null, "closed with Later: not again");
-check(pickGuestPrompt({ ...base, milestone: "first-season", ageDays: 6, seen: ["first-match"] })?.kind === "milestone", "day 6 after season one: the season card");
-const d7 = pickGuestPrompt({ ...base, milestone: null, ageDays: DAILY_FROM_DAY });
-check(d7?.kind === "daily" && d7.day === 7, "day 7: the daily card, 'day 7'");
-check(pickGuestPrompt({ ...base, milestone: "first-season", seen: ["first-match", "first-season"], ageDays: 12 })?.kind === "daily", "day 12, every moment seen: still daily");
-check(pickGuestPrompt({ ...base, milestone: null, ageDays: 9, lastDaily: "2026-11-02" }) === null, "already shown today: not again today");
-check(pickGuestPrompt({ ...base, milestone: null, ageDays: 10, lastDaily: "2026-11-02", today: "2026-11-03" })?.kind === "daily", "the next day: again");
-const now = Date.parse("2026-11-10T12:00:00Z");
-check(guestAgeDays("2026-11-03T13:00:00Z", now) === 6 && guestAgeDays("2026-11-03T11:00:00Z", now) === 7, "whole days since the account was made");
-check(guestAgeDays(undefined, now) === null && guestAgeDays("nonsense", now) === null, "unknown age reads as null");
-check(/^\d{4}-\d{2}-\d{2}$/.test(localDayKey(now)), "local day key");
+// ── 3. When the card shows (Harry, 28 Dec 2026: "give the option without forcing it"; it replaces the daily card of 25 Oct) ──
+const now = Date.parse("2026-11-10T12:00:00Z"), DAY = 86_400_000;
+const base = { seen: [] as string[], lastDailyGoal: null as number | null, askedThisSession: false, now };
+const h2h = (wins: number, losses = 3) => ({ headToHead: { Burnley: { wins, draws: 1, losses } } });
+check(guestMoments(null, "2026-11-10").length === 0 && guestMoments({}, "2026-11-10").length === 0, "no match yet: no moment");
+check(guestMoments(h2h(0), "2026-11-10").length === 0, "a defeat is not a moment to ask");
+check(guestMoments(h2h(1), "2026-11-10").join() === "first-win", "the first win is");
+check(guestMoments({ ...h2h(9), seasonHistory: [{}] as never }, "2026-11-10").join() === "first-season", "then the first season, never both");
+check(guestMoments({ ...h2h(1), dailyGoalDay: "2026-11-10" }, "2026-11-10").includes("daily-goal") && !guestMoments({ dailyGoalDay: "2026-11-09" }, "2026-11-10").length, "Today's goal: only on the day it was scored");
+check(pickGuestPrompt({ ...base, moments: [] }) === null, "no moment: nothing, however many days they have played");
+check(pickGuestPrompt({ ...base, moments: ["first-win"] }) === "first-win", "after the first win");
+check(pickGuestPrompt({ ...base, moments: ["first-win"], seen: ["first-win"] }) === null, "once ever");
+check(pickGuestPrompt({ ...base, moments: ["first-season", "daily-goal"], askedThisSession: true }) === null, "never twice in a session, whatever happens");
+check(pickGuestPrompt({ ...base, moments: ["first-win", "daily-goal"], seen: ["first-win"] }) === "daily-goal", "after Today's goal");
+check(pickGuestPrompt({ ...base, moments: ["daily-goal"], lastDailyGoal: now - 6 * DAY }) === null && pickGuestPrompt({ ...base, moments: ["daily-goal"], lastDailyGoal: now - DAILY_GOAL_EVERY_DAYS * DAY }) === "daily-goal", "at most once a week");
+check(pickGuestPrompt({ ...base, moments: ["daily-goal"], lastDailyGoal: now + DAY }) === null, "a clock turned back: it waits");
+{
+  const card = readFileSync(new URL("../../components/guest/GuestSavePrompt.tsx", import.meta.url), "utf8"), page = readFileSync(new URL("../../app/star-dev/page.tsx", import.meta.url), "utf8");
+  check(/<GuestSavePrompt [^>]*home=\{onHomePage && up === null\} \/>/.test(page) && /\|\| !home\) return null/.test(card), "on Home only, with nothing else up: never in a match");
+  check(/>Later<\/button>/.test(card), "always with Later");
+}
 
 if (fail) { console.log(`FAIL (${fail})`); process.exit(1); }
-console.log("PASS — League Two ad starts at a League Two club (others unchanged), typed names, daily card from day 7");
+console.log("PASS — League Two ad starts at a League Two club (others unchanged), typed names, the sign-in card at good moments only");
