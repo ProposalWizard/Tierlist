@@ -2,6 +2,27 @@ import json,glob,os,re
 from PIL import Image
 P='/tmp/claude-0/s/691146089621/scratchpad/plan/'; D='/home/user/Tierlist/docs/everything-left/walkthrough/A-M/'
 order=[i['id'] for i in json.load(open(P+'items.json'))]; names={i['id'][0]:i['group'] for i in json.load(open(P+'items.json'))}
+def extra(c):
+    """recordings (plan/clips/<ID>.mp4 + .txt), versions to pick (plan/choices/<ID>.json), what I am doing about his note (plan/replies.json)"""
+    import shutil,subprocess
+    P0='/tmp/claude-0/s/691146089621/scratchpad/plan/'; i=c['id']; os.makedirs(D+'clips',exist_ok=True)
+    src=P0+'clips/'+i+'.mp4'; dst=D+'clips/'+i+'.mp4'
+    if os.path.exists(src): shutil.copyfile(src,dst)
+    c['clip']='clips/'+i+'.mp4' if os.path.exists(dst) else None
+    if os.path.exists(P0+'clips/'+i+'.txt'): c['clipNote']=open(P0+'clips/'+i+'.txt').read().strip().rstrip('.')
+    r=json.load(open(P0+'replies.json')) if os.path.exists(P0+'replies.json') else {}
+    if i in r: c['reply']={'state':r[i]['state'],'text':r[i]['text']}; c['again']=r[i].get('again')
+    f=P0+'choices/'+i+'.json'
+    if os.path.exists(f) and r.get(i,{}).get('show'):
+        ch=json.load(open(f)); os.makedirs(D+'choices/'+i,exist_ok=True)
+        def one(x):
+            if not x: return None
+            o=x.rsplit('.',1)[0]+('.mp4' if x.endswith('.mp4') else '.jpg')
+            if x.endswith('.mp4'): shutil.copyfile(P0+x,D+o)
+            else: subprocess.run(['ffmpeg','-v','error','-y','-i',P0+x,'-vf',"scale='min(1280,iw)':-1",'-q:v','4',D+o],check=True)
+            return o
+        for v in ch['list']: v['pics']=[one(x) for x in v.get('pics',[])]; v['clip']=one(v.get('clip')); v['pc']=one(v.get('pc'))
+        c['choices']=ch
 cards={}; bad=[]
 BB='/tmp/claude-0/s/691146089621/scratchpad/build/'; built={}
 for f in glob.glob(BB+'notes/*.json'):
@@ -44,6 +65,7 @@ for f in sorted(glob.glob(P+'out/b[0-9][0-9].json')):
         v=built.get(c['id']); real=BB+'shots/'+c['id']+'.jpg'; sheet=BB+'shots/'+c['id']+'-sheet.jpg'; real=sheet if os.path.exists(sheet) else real
         c['realPic']=shrink(real,'real/'+c['id']+'.jpg') if os.path.exists(real) else None
         c['built']={k:(v.get(k).replace(' \u2014 ',', ').replace('\u2014',', ') if isinstance(v.get(k),str) else v.get(k)) for k in('status','what','differs','check','numbers','seen')} if v else None
+        extra(c)
         cards[c['id']]=c
 out=[cards[i] for i in order if i in cards]; ks=sorted({c['id'][0] for c in out})
 json.dump({'groups':[{'k':k,'name':names[k]} for k in ks],'cards':out},open(D+'cards.json','w'),ensure_ascii=False,indent=0)

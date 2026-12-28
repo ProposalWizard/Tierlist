@@ -616,6 +616,12 @@ async function buildBarber(container: HTMLElement, cb: BarberCallbacks, data: Ba
       turning = false; spinVel = 0; spinYaw = 0;
       setState("leaving");
       setShot("leave");
+      // Back while he is still walking in or sitting down: forget the chair, or he sits and the price list comes up as he goes
+      sitT = -1; path = []; afterPath = null;
+      if (!pivot.children.includes(you.root)) {
+        walkAlong([[you.root.position.x, you.root.position.z], walkOut()[walkOut().length - 1]], () => { if (!disposed) cb.onLeft?.(); });
+        return;
+      }
       // stand up: the sit played backwards, then the walk out
       playOn(you, "sit_down", { from: 1.6, speed: -1.15, hold: 0 });
       window.setTimeout(() => {

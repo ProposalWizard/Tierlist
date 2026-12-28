@@ -20,8 +20,11 @@ PRO-TEAM-007 | Ship patch notes alone: node scripts/patch-notes/ship.mjs <versio
 PRO-TEAM-008 | Patch notes order: stills on the page, ship the notes with ship.mjs, publish; push the feature when Harry says; then film clips. | process,deploy
 PRO-TEAM-009 | Before shipping a patch note, run scripts/patch-notes/squeeze-media.sh <version> (clips CRF 30, stills JPEG ~80%); the patch-notes folder must stay under Vercel's 250 MB route cap. | process,rule
 RUL-3D-018 | "The 3D roadmap: Unreal with Blender as the workshop for people and movement, Unreal films for fixed story scenes, and a full Unreal or Unity game as the final destination, decided by a small test." | three-d,process,team
-RUL-3D-019 | "3D match camera distance: aim from the middle view so you see the whole chance, then move in close as the ball is played; no switch." | three-d,team
+RUL-3D-019 | [SUPERSEDED] "3D match camera distance: aim from the middle view so you see the whole chance, then move in close as the ball is played; no switch." | three-d,team
 RUL-3D-020 | "No paid 3D models or animations: use free ones whose licence allows a commercial game, or make our own. Do not look at or suggest paid packs." | three-d,ui,team
+RUL-3D-021 | "Keep the current 3D models: no complete rebuild. Fix sizes, and make cut scenes, faces, clothes and logic steadier. The shared plan for every chat is SHARED_WITH_OTHER_CHATS.md." | three-d,process,team
+RUL-3D-022 | "3D match and kick cameras stay far back: on the kick your player is at most 28% of a phone picture's height; only the ball may grow, under a finger." | three-d,team
+RUL-3D-023 | "3D match players: real heights (about 1.81 m), the slim body with smaller heads, no outline, rounded shading and smooth edges; no switch." | three-d,team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team

@@ -76,7 +76,7 @@ export default function WatchedResult({ career, match, onContinue }: {
         </RiseIn>
         {match.why && (
           <RiseIn index={2}>
-            <div data-watched-why className="space-y-2 bg-black/55 p-4 text-[14px] font-bold leading-snug text-white" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+            <div data-watched-why className="space-y-2 rounded-2xl bg-black/55 p-4 text-[14px] font-bold leading-snug text-white" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
               <p><span className="font-black text-amber-300">Why you were out: </span>{match.why.why}</p>
               {match.why.back && <p><span className="font-black text-amber-300">Way back: </span>{match.why.back}</p>}
             </div>
