@@ -42,6 +42,9 @@ import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/l
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
 import { createClient } from "@/lib/supabase/client";
 import { PACKED_APP } from "@/lib/app/packed";
+import { APP_SIGN_IN } from "@/lib/app/signInState";
+import { appWelcomeDue } from "@/lib/app/welcome";
+import { appPlace } from "@/lib/auth/signInPlaces";
 import { appBackupOn } from "@/lib/app/signInState";
 import { everyoneIsTeam, offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { openingSlot } from "@/lib/star/testCareerDoor";
@@ -868,6 +871,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * left it.
    */
   const [titleOpen, setTitleOpen] = useState(true);
+  /** The phone app's first screen (lib/app/welcome.ts): only in an app built with sign-in, on a phone with no career. */
+  const [appWelcome, setAppWelcome] = useState(APP_SIGN_IN);
   // What the account paid for, put into the career on Home (lib/star/gemShop.ts). Never behind the opening or the main menu.
   // The Load Game list shows this device's copies. Opening it brings every
   // other slot up to the cloud's version (storage.ts syncSlotsFromCloud), then
@@ -4024,6 +4029,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         }}
       />
     );
+  }
+
+  if (APP_SIGN_IN && appWelcome && titleOpen && !career && appWelcomeDue(listSaveSlots(scopeRef.current))) {
+    return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
   }
 
   if (hallOpen) {
