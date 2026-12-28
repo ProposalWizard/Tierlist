@@ -1531,8 +1531,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const tdStickLook = useCallback(() => tdStickRef.current, []);
-  /** A dead-centre hit knuckles: your matches only, like the power shot. */
-  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle");
+  /** A dead-centre hit knuckles: your matches only, like the power shot. Never a header or volley, where every well-timed one is dead centre. */
+  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle") && !isAirKind(scenarioRef.current.kind);
   /** The key handler's way to the step-over and the flick's picture. */
   const tdStepOverRef = useRef<((run: FpRunState) => void) | null>(null);
   const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
@@ -2260,10 +2260,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     });
   }, [captainBox, phase]);
   const firstUseShown = useRef<string | null>(null);
+  const firstUseAt = useRef(0);
   useEffect(() => {
-    const was = firstUseShown.current;
+    const was = firstUseShown.current, long = performance.now() - firstUseAt.current > 800; // a blink nobody could read does not count
     firstUseShown.current = firstUse?.key ?? null;
-    if (was && was !== firstUse?.key) {
+    firstUseAt.current = performance.now();
+    if (was && was !== firstUse?.key && long) {
       setCoached((c) => {
         const next = { ...c, [was]: true };
         try { localStorage.setItem("star-first-coached", JSON.stringify(next)); } catch { /* fine */ }
@@ -3870,6 +3872,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const a = actorAnimRef.current.get(sid);
       return a && a.scene === sc ? { kind: a.kind, mode: a.mode, save: a.save, start: a.start } : undefined;
     };
+    // A team-mate on the ball: who (his was the last action), and how long until he strikes it. Read only.
+    const striker = ((): { sid: string; strikesIn: number } | null => {
+      const b = ballRef.current;
+      if (!rec || !b || !(b.receiverControlT > 0) || (b.carryT ?? 0) > 0 || phaseRef.current !== "flight") return null;
+      let sid = "", at = -1;
+      actorAnimRef.current.forEach((a, k) => { if (a.scene === sc && a.start > at) { sid = k; at = a.start; } });
+      return sid && actorAnimRef.current.get(sid)?.kind === "touch" ? { sid, strikesIn: b.receiverControlT / (frameObsRef.current?.flightRate ?? 1) } : null;
+    })();
+    // Your strike is made and the picture still holds at the ball: how long until it goes. Read only.
+    const kickHeld = (): { kickIn?: number } => (rec && kickPoseRef.current >= KICK_POSE_S && feelRef.current.hitStop > 0 ? { kickIn: feelRef.current.hitStop } : {});
     // Pixels per metre. The viewport holds the canvas aspect exactly, so these
     // two agree — a metre is a metre whichever way it points, and circles stay
     // circles. In a turned frame the pitch axes have swapped places on the
@@ -4279,6 +4291,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           kick: opts.pose === "kick", kickFoot: opts.kickFoot ?? 1, act: sid === "you" ? undefined : actOf(sid),
           star: opts.star, label: opts.label, face: opts.face?.src, drawn: true,
           ...(sid === "you" ? celebFrame() : {}),
+          ...(sid === "you" ? kickHeld() : {}), ...(striker?.sid === sid ? { strikesIn: striker.strikesIn } : {}),
         });
       }
       if (figureQueue) {
@@ -5275,7 +5288,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (rec && !auto && !youShown && sceneRef.current?.you !== false) {
       rec.figures.push({
         sid: "you", x: tx, y: ty, shirt: ourKit().shirt, shorts: ourKit().trim, team: "us",
-        kick: kickPoseRef.current > 0, kickFoot: takerFoot, star: true, drawn: false,
+        kick: kickPoseRef.current > 0, kickFoot: takerFoot, star: true, drawn: false, ...kickHeld(),
         face: getFaceImage(careerRef.current?.player.portrait ?? DEFAULT_FAKE_FACE)?.src,
       });
     }

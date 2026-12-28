@@ -5886,7 +5886,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     star: waits && newStar !== null && String(newStar),
     potm: waits && potmWin && "potm",
     earned: waits && earnPops[0]?.id,
-    achievement: onHomePage && waits && !!offMatchAch?.items.length && "achievements",
+    achievement: waits && !!offMatchAch?.items.length && "achievements",
     opening: onHomePage && waits && openingNews(openings),
     // The rest days' energy, after a match (P2-82, EnergyBackToast.tsx).
     energy: onHomePage && waits && energyBack !== null && energyBack > 0 && "energy",
@@ -6079,8 +6079,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           </div>
         </button>
       )}
-      {/* On Home these wait their turn (K24); on Training or the Phone they show at once, as before. */}
-      {offMatchAch && offMatchAch.items.length > 0 && (onHomePage ? up === "achievement" : true) && (
+      {/* These wait their turn (K24): on Home, and on Training and the Phone, never on top of another card. */}
+      {up === "achievement" && offMatchAch && offMatchAch.items.length > 0 && (
         <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} tapCloses onDone={() => setOffMatchAch(null)} />
       )}
       {ratingChange && (

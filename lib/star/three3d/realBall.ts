@@ -82,19 +82,53 @@ function wear(d: V, f: number): number {
   return out;
 }
 
-const shared = new Map<string, HTMLCanvasElement>();
+/**
+ * Far away the ball is 10 to 25 dots across and its black panels would blur into grey (Harry, 13 Oct 2026: "u cant see
+ * the black spots on it"). So each smaller picture of it has its panels a little bigger: how much earlier a black panel
+ * takes over from a white one, by the picture's width. 28% of the ball is dark up close, 39% at match distance.
+ */
+export const FAR_PATCH: Record<number, number> = { 256: 0.012, 128: 0.026, 64: 0.036, 32: 0.04, 16: 0.04 };
+/** How a match ball takes the light: matt, and white short of white-out in the sun (Harry, 25 Dec 2026: "the ball is extremely glossy"). */
+export const BALL_SKIN = Object.freeze({ rough: 0.92, paint: 0.6 });
+
+const shared = new Map<string, HTMLCanvasElement[]>();
+/** A grain no line can be seen in: each dot its own number, 0..1. */
+const speck = (x: number, y: number) => { let h = Math.imul(x ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(y + 0x7f4a7c15, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 
 /** A ball's picture, painted once each (1024 × 512, wrapped round a sphere). No design: the black and white one. */
-export function realBallCanvas(design: BallDesign | null = null): HTMLCanvasElement {
-  const key = design ?? "plain";
-  const had = shared.get(key);
+export const realBallCanvas = (design: BallDesign | null = null): HTMLCanvasElement => realBallMips(design)[0];
+
+/** The same ball at every distance, 1024 wide down to 1: each its own painting, not the big one shrunk (FAR_PATCH). */
+export function realBallMips(design: BallDesign | null = null): HTMLCanvasElement[] {
+  const key = design ?? "plain", had = shared.get(key);
   if (had) return had;
-  const W = 1024, H = 512;
-  const c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const x = c.getContext("2d")!;
-  const img = x.createImageData(W, H);
-  const P = panels();
+  const out: HTMLCanvasElement[] = [], P = panels();
+  for (let W = 1024; W >= 1; W >>= 1) {
+    const c = document.createElement("canvas"), H = Math.max(1, W >> 1);
+    c.width = W; c.height = H;
+    const x = c.getContext("2d")!;
+    if (W >= 16) { const img = x.createImageData(W, H); paintBall(img.data, W, H, design, P); x.putImageData(img, 0, 0); }
+    else x.drawImage(out[out.length - 1], 0, 0, W, H);
+    out.push(c);
+  }
+  shared.set(key, out);
+  return out;
+}
+
+/** One picture of the ball, W × H, painted into `data`. Small ones take several looks at each dot. */
+export function paintBall(data: Uint8ClampedArray, W: number, H: number, design: BallDesign | null = null, P = panels()): void {
+  const far = FAR_PATCH[W] ?? 0, n = W >= 512 ? 1 : W >= 128 ? 2 : 4;
+  const big = new Uint8ClampedArray(n > 1 ? W * n * H * n * 4 : 0);
+  paintAt(n > 1 ? big : data, W * n, H * n, design, P, far, W >= 512);
+  if (n === 1) return;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let k = 0; k < 4; k++) {
+    let t = 0;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) t += big[((y * n + j) * W * n + x * n + i) * 4 + k];
+    data[(y * W + x) * 4 + k] = Math.round(t / (n * n));
+  }
+}
+
+function paintAt(data: Uint8ClampedArray, W: number, H: number, design: BallDesign | null, P: ReturnType<typeof panels>, far: number, grain: boolean): void {
   const starry = design === "star" || design === "european" ? STAR_INK[design] : null;
   const ink = PANEL_INK[design === "scuffed" || design === "golden" ? design : "plain"];
   for (let py = 0; py < H; py++) {
@@ -105,7 +139,7 @@ export function realBallCanvas(design: BallDesign | null = null): HTMLCanvasElem
       const phi = ((px + 0.5) / W) * Math.PI * 2;
       const dir: V = [-Math.cos(phi) * sr, y, Math.sin(phi) * sr];
       const o = (py * W + px) * 4;
-      img.data[o + 3] = 255;
+      data[o + 3] = 255;
       if (starry) {
         // the star whose middle is nearest, flat on the ball there
         let bi = 0, bd = -2;
@@ -115,14 +149,14 @@ export function realBallCanvas(design: BallDesign | null = null): HTMLCanvasElem
         const inside = Math.min(1, Math.max(0, e / 0.03 + 0.5)), line = Math.min(1, Math.max(0, (e + 0.07) / 0.03));
         for (let k = 0; k < 3; k++) {
           const under = starry.ball[k] + (starry.line[k] - starry.ball[k]) * line;
-          img.data[o + k] = Math.round(under + (starry.star[k] - under) * inside);
+          data[o + k] = Math.round(under + (starry.star[k] - under) * inside);
         }
         continue;
       }
       // the face the ray meets first has the largest dot/d
       let best = -1, second = -1, bi = 0;
       for (let i = 0; i < P.length; i++) {
-        const s = dot(dir, P[i].n) / P[i].d;
+        const s = (dot(dir, P[i].n) / P[i].d) * (P[i].black ? 1 + far : 1);
         if (s > best) { second = best; best = s; bi = i; } else if (s > second) second = s;
       }
       const gap = (best - second) / best; // 0 on a seam
@@ -133,27 +167,31 @@ export function realBallCanvas(design: BallDesign | null = null): HTMLCanvasElem
       const edgeShade = black ? 0 : Math.round((1 - Math.min(1, gap / 0.08)) * 14);
       // the scuffed ball: grey rubbed patches on the dark panels, mud and shade on the light ones
       const rub = design === "scuffed" ? Math.max(0, wear(dir, 5) * 0.65 + wear(dir, 13) * 0.35 - 0.5) * 2.6 : 0;
+      const leather = grain ? (speck(px, py) - 0.5) * (black ? 10 : 7) : 0;
       for (let k = 0; k < 3; k++) {
         let v = base[k] - edgeShade;
         if (rub) v += ((black ? [158, 150, 142] : [150, 134, 112])[k] - v) * Math.min(0.85, rub);
-        img.data[o + k] = Math.round(v * seam + ink.seam[k] * (1 - seam));
+        data[o + k] = Math.round((v + leather) * seam + ink.seam[k] * (1 - seam));
       }
     }
   }
-  x.putImageData(img, 0, 0);
-  shared.set(key, c);
-  return c;
+}
+
+/** The ball's pictures as one texture, every distance its own. */
+export function realBallTexture(T: Three, design: BallDesign | null = null): THREE.CanvasTexture {
+  const m = realBallMips(design), tex = new T.CanvasTexture(m[0]);
+  tex.mipmaps = m as never; tex.generateMipmaps = false; tex.minFilter = T.LinearMipmapLinearFilter;
+  tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+  return tex;
 }
 
 /** A real football of `radius` metres: the ball you play with (ballDesign.ts), or the one asked for. One mesh;
  *  `dispose()` frees its geometry, material and texture copy. */
 export function makeRealBall(T: Three, radius = 0.11, opts: { roughness?: number; segments?: number; design?: BallDesign | null } = {}): THREE.Mesh & { dispose(): void } {
   const design = opts.design === undefined ? ballDesign() : opts.design;
-  const tex = new T.CanvasTexture(realBallCanvas(design));
-  tex.colorSpace = T.SRGBColorSpace;
-  tex.anisotropy = 4;
+  const tex = realBallTexture(T, design);
   // (gold is shiny, but mostly its own colour: a full metal ball turns black where there is nothing to mirror)
-  const mat = new T.MeshStandardMaterial({ map: tex, roughness: design === "golden" ? 0.24 : design === "scuffed" ? 0.8 : opts.roughness ?? 0.42, metalness: design === "golden" ? 0.45 : 0 });
+  const mat = new T.MeshStandardMaterial({ map: tex, roughness: design === "golden" ? 0.24 : design === "scuffed" ? 0.8 : opts.roughness ?? BALL_SKIN.rough, metalness: design === "golden" ? 0.45 : 0 });
   const seg = opts.segments ?? 32;
   const mesh = new T.Mesh(new T.SphereGeometry(radius, seg, Math.round(seg * 0.75)), mat) as unknown as THREE.Mesh & { dispose(): void };
   mesh.dispose = () => { mesh.geometry.dispose(); mat.dispose(); tex.dispose(); };
