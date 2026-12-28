@@ -10,21 +10,45 @@
  * `{club}` is your club's short name, `{role}` the team-mate who has it.
  */
 
+/** Put a club's name in a line: "a {club} volley" is "an Arsenal volley". */
+export function fillClub(text: string, club: string): string {
+  const vowel = /^[aeiou]/i.test(club) && !/^(uni|eu)/i.test(club);
+  return text.replace(/\b([Aa]) \{club\}/g, (_, a: string) => `${a}${vowel ? "n" : ""} {club}`).replaceAll("{club}", club);
+}
+
+/** A line's short code, for remembering it between matches (commentaryMemory.ts). */
+export function lineCode(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
+}
+
 /**
  * Pick a line that hasn't been used recently. Draws exactly ONE random
  * number, the same as a plain pick, so nothing else in a seeded match moves:
- * if that line was used recently it steps on to the next unused one.
+ * if that line was used recently it steps on to the next unused one. When every
+ * line has been used, the one heard longest ago comes back.
+ *
+ * `earlier` (card M14): the codes of lines from your last few matches, oldest
+ * first. They come back only when nothing fresher is left.
  */
-export function pickFresh(pool: string[], rng: () => number, recent: string[], keep = 40): string {
+export function pickFresh(pool: string[], rng: () => number, recent: string[], keep = 90, earlier?: readonly string[]): string {
   const n = pool.length;
   const start = Math.min(n - 1, Math.floor(rng() * n));
-  let chosen = pool[start];
-  for (let k = 0; k < n; k++) {
+  /** -1: never heard. Otherwise the bigger, the more recent. */
+  const heard = (l: string) => {
+    const now = recent.lastIndexOf(l);
+    if (now >= 0) return now + (earlier?.length ?? 0);
+    return earlier?.length ? earlier.lastIndexOf(lineCode(l)) : -1;
+  };
+  let chosen = pool[start], best = Infinity;
+  for (let k = 0; k < n && best > -1; k++) {
     const cand = pool[(start + k) % n];
-    if (!recent.includes(cand)) { chosen = cand; break; }
+    const h = heard(cand);
+    if (h < best) { best = h; chosen = cand; }
   }
   recent.push(chosen);
-  if (recent.length > Math.min(keep, Math.max(1, n - 1))) recent.splice(0, recent.length - Math.min(keep, Math.max(1, n - 1)));
+  if (recent.length > keep) recent.splice(0, recent.length - keep);
   return chosen;
 }
 

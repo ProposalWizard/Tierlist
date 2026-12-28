@@ -49,7 +49,7 @@ import { useBossRoomLook } from "@/lib/star/look3d";
 import { benchMomentFor } from "@/lib/star/managerMoments";
 import { ManagerSays } from "./ManagerMoments";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
-import { matchDials, weatherLine } from "@/lib/star/matchWeather";
+import { matchDials, weatherWords } from "@/lib/star/matchWeather";
 import { MONEY_SIGN } from "@/lib/star/money";
 import { isBan } from "@/lib/star/injurySwitch";
 
@@ -227,7 +227,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         <button
           onClick={() => { went.current = true; onSimMatch(); }}
           aria-label="Sim this match"
-          className="kib-press grid h-8 w-8 place-items-center text-[15px] font-black text-sky-100"
+          className="kib-press relative grid h-8 w-8 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] place-items-center text-[15px] font-black text-sky-100"
           style={{ background: "rgba(3,7,18,.82)", borderRadius: 2, boxShadow: "inset 0 0 0 1px rgba(125,211,252,.55)" }}
         >⏩</button>
       )}
@@ -235,7 +235,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         data-prematch-settings
         onClick={() => { setSettingsOpen(true); setHeld(true); }}
         aria-label="Settings"
-        className="kib-press grid h-8 w-8 place-items-center text-white"
+        className="kib-press relative grid h-8 w-8 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] place-items-center text-white"
         style={{ background: "rgba(3,7,18,.82)", borderRadius: 2, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.45)" }}
       >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -300,10 +300,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         {settingsOpen && <PreMatchSettings glow={glow} onClose={() => setSettingsOpen(false)} />}
         <VersusScreen
           matchday={matchday}
-          date={weatherOn
-            // Leo's update, "weather": the day's weather and the home pitch on the date line.
-            ? `${fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))} · ${weatherLine(matchDials(career, nextFixture))}`
-            : fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))}
+          weather={weatherOn ? weatherWords(matchDials(career, nextFixture)) : undefined}
+          date={fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))}
           results={career.results}
           clubKits={(intlCareer ?? career).clubKits}
           managers={fixesOn && career.manager ? { [career.player.club]: career.manager.name } : undefined}

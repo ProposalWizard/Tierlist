@@ -14,6 +14,7 @@ import { SegTabs } from "./screenKit";
 import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
 import { livingWorldHere } from "@/lib/star/life/flag";
 import { setSimpleMode, useSimpleMode } from "@/lib/star/life/simpleMode";
+import { OPENINGS } from "@/lib/star/loading/openings";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
@@ -21,6 +22,7 @@ import { setAfterPassMode, useAfterPassMode } from "@/lib/star/afterPass";
 import LiveChancesSettings from "./LiveChancesSettings";
 import { useIsAdmin } from "@/lib/useIsAdmin";
 import DataCredits, { DATA_CREDIT_SOURCES } from "./DataCredits";
+import OpeningPicker from "./OpeningPicker";
 import DiscordButton from "@/components/DiscordButton";
 
 /**
@@ -300,6 +302,8 @@ export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: st
     { id: "match", title: "Match", sub: "2D or 3D, names, after you pass", count: 3, content: <MatchGroup />, card: true },
     { id: "world", title: "3D match camera", sub: "Zoom", count: 1, content: <World3dGroup />, card: true },
     { id: "screens", title: "Screens", sub: "Old UI or New UI", count: 1, content: <ScreensGroup />, card: true },
+    // card B2: the opening you unlocked, and how to unlock the rest
+    { id: "opening", title: "Opening", sub: "What plays when you open the game", count: OPENINGS.length, content: <OpeningPicker />, card: true },
     ...extra,
     // Harry, 20 Oct 2026: the free data's credit lines live in Settings (components/star/DataCredits.tsx).
     { id: "credits", title: "Data credits", sub: "Where the real football data comes from", count: DATA_CREDIT_SOURCES, content: <DataCredits />, card: true },
