@@ -99,7 +99,12 @@ def final():
     back = {k: (3.4 + 1.9 * ((k % 11 - 1) // 5), (-1 if k < 11 else 1) * (1.6 + 1.75 * ((k % 11 - 1) % 5))) for k in range(22) if k % 11}
     m = f.look('11v11_g0', games=8)[1][2][2]; f.add('11v11_g0', m, 0, 225, 7.5, [y('*Eleven* of each. Still one brain.', 2.0, 4.8), y(f'Find {C}. Find {G}.', 4.9)], dict(fly={'from': '5v5', 'secs': 2.6}, copy=dict(n=5, at=2.7)), prev='5v5')
     m, e = f.find('11v11_g0', 'nobody', lambda e, q: 200 < e[2] < 2600, games=8); f.add('11v11_g0', m, e[2], e[2] + 150, 5, [y('*Twenty-two* players.', .3, 2.2), y('Nobody wants to fetch it.', 2.3)], dict(push=dict(at=.6, len=1.6, amt=.3)))
-    f.jump('11v11_g3600', t, 3.0, [y('*226,000 attempts* each. This is the last one.', .1)])
+    f.jump('11v11_g0', '11v11_g1200', 2.6, [])
+    m, e = f.find('11v11_g1200', 'goal', lambda e, q: e[5]['team'] == 0 and e[5]['from_m'] > 40 and e[5]['since'] < 12); f.add('11v11_g1200', m, e[2] - 130, e[2] + 1, 7.4, [y(f'{C} {e[5]["by"] + 1} tries it from *{e[5]["from_m"]:.0f} metres*.', 4.9)], dict(push=dict(at=4.4, len=.8, amt=.6, k=e[5]['by'])), goal=e[2], who=0, own=False)
+    f.jump('11v11_g1200', '11v11_g1800', 2.4, [])
+    m = [q for a, b, q in f.look('11v11_g1800', 32)[1] if (a, b) == (False, 9)][0]; k = next(e for e in m['events'] if e[1] == 'goal' and abs(e[0] - 1974) < 9)      # three passes, then the goal
+    f.add('11v11_g1800', m, k[0] - 200, k[0] + 1, 9.6, [y('One.', 2.2, 3.4), y('Two.', 5.0, 6.0), y('Three passes. *Goal.*', 7.4)], dict(push=dict(at=7.0, len=.8, amt=.6, k=k[3]['by'])), goal=k[0], who=0, own=False)
+    f.jump('11v11_g1800', t, 3.0, [y('*226,000 attempts* each. This is the last one.', .1)])
     lead = int(r['head_start'][1] > r['head_start'][0]); n = [f.lights.count(0), f.lights.count(1)]
     f.add(t, lineup({0: (0, -1.25), 11: (0, 1.25), 'ball': (-1.2, 0), **back}), 0, 290, 9.4, [y('226,000 attempts.', .4, 1.9), y('They have started *dressing the part*.', 2.0, 5.2), y(f'{N[lead]} won more points, {max(n)} - {min(n)}. So he starts *1 - 0 up*.', 5.4)], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='THE FINAL', clock=0, noscore=1))
     f.final(r, FILM('11v11'), dict(open=[y(f'{C} or {G}? *Say it now.*', 1.2, 5.5)], goals=GOALS, half=[y('Half time. They swap *ends*.', .1)], end=[y(END, 2.2)]), o=star)

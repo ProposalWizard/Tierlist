@@ -113,17 +113,31 @@ class Film:
 
     def final(s, res, F, says, last=22., before=7., o=None):
         """the 11 v 11: one clock. Kick-off, every goal, the last seconds without a word, the end. says: dict with open, goals (a list), end"""
-        q = dict(board=dict(live=1, n=None, point='THE FINAL', share=None)); base = s.D['11v11_final']; tag = '11v11_final'; n = 0; o = o or {}; hero = dict(o)
+        q = dict(board=dict(live=1, n=None, point='THE FINAL', share=None)); base = s.D['11v11_final']; tag = '11v11_final'; n = 0; o = o or {}; hero = dict(o); seen = {}
         for h, f in enumerate(F):
-            L = len(f['frames']) - 1; pos = 0; q['length'] = 180 * (2 - h); q['board']['add'] = [0, 0]; q['board']['half'] = h; goals = [e for e in f['events'] if e[1] == 'goal']; stop = L if h == 0 else L - int(last * 30)
+            L = len(f['frames']) - 1; pos = 0; q['length'] = 180 * (2 - h); q['board']['add'] = [0, 0]; q['board']['half'] = h; goals = [e for e in f['events'] if e[1] == 'goal']; stop = L if h == 0 else L - int(last * 30); extra = h == 1 and L > 5430
+            if extra: stop = max(5402, stop)
             def fast(a, z):
                 if z - a > 60: s.add(tag, f, a, z, float(np.clip((z - a) / 30 / 22, .9, 3.0)), o=o, quick=1, speed=round((z - a) / 30 / float(np.clip((z - a) / 30 / 22, .9, 3.0)), 3), **q)
+            def near(a, z):                                     # between goals: the hardest shots that were kept out, as they happened, one for every 40 seconds or so
+                nonlocal pos; b = f['frames'][:, 88:90]; C = []
+                for e in f['events']:
+                    if e[1] in ('saved', 'bar') and a + 120 < e[0] < z - 60: v = float(np.hypot(*(b[max(0, e[0] - 2)] - b[max(0, e[0] - 8)])) * 5); C.append((v + 9 * (e[1] == 'bar'), e))
+                got = []
+                for v, e in sorted(C, key=lambda x: -x[0]):
+                    if len(got) < (z - a) / 1200 and all(abs(e[0] - g[0]) > 700 for g in got): got.append(e)
+                for e in sorted(got, key=lambda e: e[0]):
+                    x = max(pos, e[0] - 100); fast(pos, x); lead = (e[0] - x) / 30; nm = HERO[e[2] >= 11]; seen[e[1], e[2]] = k = seen.get((e[1], e[2]), 0) + 1
+                    w = 'Off the *bar*!' if e[1] == 'bar' else f'{nm} saves it!' if k == 1 else f'{nm} *again*!' if k == 2 else None
+                    s.add(tag, f, x, e[0] + 45, lead + 1.5, [dict(t0=round(lead + .1, 2), t1=round(lead + 1.45, 2), text=w, on=None)] if w else [], dict(push=dict(at=round(max(0, lead - 1.4), 2), len=1., amt=.3)) | o, **q); pos = e[0] + 45
             if h == 0: s.banner(tag, f, 'THE FINAL', o, **q); s.add(tag, f, 0, 9 * 30, 9., says['open'], hero, **q); pos = 270
             else: s.add(tag, f, 0, 75, 2.5, says.get('half', []), hero, **q); pos = 75
             for e in goals:
                 if e[0] >= stop: continue
-                a = max(pos, e[0] - int(before * 30)); fast(pos, a); t = e[2]; lose = [p for p in range(22) if (p >= 11) != (t == 1)]; lead = (e[0] - a) / 30; w = says['goals'][n] if n < len(says['goals']) else []; n += 1
+                a = max(pos, e[0] - int(before * 30)); near(pos, a - 60); fast(pos, a); t = e[2]; lose = [p for p in range(22) if (p >= 11) != (t == 1)]; lead = (e[0] - a) / 30; w = says['goals'][n] if n < len(says['goals']) else []; n += 1
                 s.add(tag, f, a, e[0] + 1, lead + 3, [dict(y, t0=y['t0'] + lead) for y in w], dict(push=dict(at=round(lead - .8, 2), len=1., amt=.2 if e[3]['from_m'] > 11 else .42)) | o, goal=e[0], who=t, own=e[3]['own'], drop=[], net=1, **q); pos = e[0] + 7
+            near(pos, stop - 60 if not extra else 5130)
+            if extra: fast(pos, 5190); s.add(tag, f, max(pos, 5190), 5400, (5400 - max(pos, 5190)) / 30, [], o, **q); s.add(tag, f, 5400, 5460, 1.5, [], o, banner='NEXT GOAL WINS', speed=1e-4, **q); pos = 5400
             fast(pos, stop)
             if h == 1: w = res['won']; g = s.add(tag, f, stop, L, last + 5.5, [dict(y, t0=y['t0'] + last) for y in says['end']], dict(push=dict(at=last + .3, len=2, amt=.2)) | o, goal=L, who=w, drop=[p for p in range(22) if (p >= 11) != (w == 1)], **q); g['after'] = list(res['score'])
         return g

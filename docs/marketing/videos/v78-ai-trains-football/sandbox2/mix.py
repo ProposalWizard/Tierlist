@@ -123,6 +123,6 @@ if '--levels' in sys.argv:                              # how far the commentato
     for name, a in E.get('voice', []):
         i = int(a * SR); w = slice(i, i + int(1.6 * SR)); r = lambda x: 20 * np.log10(1e-6 + float(np.sqrt((x[w] ** 2).mean()))); print(f'{name:12} at {a:6.1f} s: voice {r(vt):.0f} dB, everything else {r(rest):.0f} dB')
 mix = rest + vt; L = int(total * SR); fd = SR // 2; mix = mix[:L]; mix[-fd:] *= np.linspace(1, 0, fd, dtype=np.float32)[:, None]; mix = np.tanh(mix)
-OUT = 'final.mp4' if VOICE else 'final-no-commentator.mp4'; raw = Path('/dev/shm/v78-mix.f32'); raw.write_bytes(mix.astype(np.float32).tobytes())
+OUT = 'final.mp4' if VOICE else 'final-no-commentator.mp4'; raw = Path(f'/dev/shm/v78-mix-{D.name}.f32'); raw.write_bytes(mix.astype(np.float32).tobytes())
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *(['-f', 'concat', '-safe', '0', '-i', str(D / 'list.txt')] if (D / 'list.txt').exists() else ['-i', str(D / 'silent.mp4')]), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', str(raw), '-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-15:TP=-1.5:LRA=9', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', str(D / OUT)], check=True)
 raw.unlink(); print(OUT, f'{int(total // 60)}:{total % 60:04.1f}')
