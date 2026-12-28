@@ -1,4 +1,9 @@
 # "Where are they now?" line-up video
+## THE RULE THAT COMES FIRST (Mikey, 28 Dec 2026, after 13 club videos were wrongly made as cards)
+- **A club or country team = one real line-up photo, camera slides, every man changes into today's shirt. Always.** Benchmarks: Chelsea 2021, Arsenal 2019, Dortmund 2013.
+- **Never make a team as cards.** Cards are ONLY for award lists that never stood in one photo (Kopa Trophy, young player and best player nominees).
+- **No usable photo? Do not make the video. Do not change the format. Tell Mikey which team, and where you looked.**
+- Read this whole file before every video of this type, also in the middle of a big batch.
 One team photo, camera slides left to right, each player flashes white and changes into the kit of the club he plays for now.
 Work folder: `.recordings/wherenow/` (photo, models, badges, masks: never in git).
 1. `upscale.py`: src.jpg -> up.png (4x, RealESRGAN onnx in m/).
@@ -31,10 +36,10 @@ Before building: read any pennant or shirt number to confirm which match the pho
 ## Man United 2017 (27 Dec 2026)
 `teams/mu17.json` = every setting used. New team folders need `full/`, `ref/` and `mask/` made first (missing ones fail silently). UEFA "Snap shot" photos carry number circles: `helpers/circles.py` paints them out with klein, and only the circle areas are pasted back.
 
-## Card version (27 Dec 2026): any team or award list, no line-up photo needed
+## Card version: AWARD LISTS ONLY, never a team (see the rule at the top)
 `cards.py <key>` (run in `.recordings/wn`): sliding cards, a black-and-white portrait on the old club's colour turns over to a colour portrait at today's club. Same timing and bells as the line-ups.
 - Lists: `helpers/cards/lists.py` (Kopa Trophy, Premier League young players and Player of the Season nominees) and `teams.py` (line-ups). Order of work: `tpics.py` (UEFA portraits of the right season) -> `now.py` (club today) -> `pick.py` -> `tsheet.py` (LOOK at every then/now pair) -> `cut.py` + `run.py` -> `look.sh` -> `board.py`.
-- UEFA portraits start in 2018. Older teams need the line-up version.
+- UEFA portraits start in 2018.
 - Look at every badge (`bsheet.py`): the short code `mil` was Millonarios, not AC Milan.
 - Never guess a UEFA player id; take it from the squad lists. A "then" photo must be within about 2 years of the label, or cut it from one of our own line-ups.
 - "Now" shirt of the wrong club (moved since the photo): use the FotMob face (`FM` list in pick.py).

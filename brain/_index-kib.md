@@ -36,3 +36,4 @@ RUL-KIB-007 | Exception to RUL-KIB-003 for Mikey's Stat Twins videos only: real 
 RUL-KIB-008 | Stat Twins comparison cards keep the "player v his twin" framing and show the MOST IMPORTANT stats for the twin pick; never swap them for a generic "what matters for a striker" card. | rule,client-kib
 RUL-KIB-009 | Race videos (points, goals, trophies, cards) hold the WINNER for about 1.2 seconds, then end; never the old 6 or 7 second ending. | rule,client-kib
 RUL-KIB-010 | Season top-scorer videos come in three sets - Premier League, Big 5 leagues (league goals), and All competitions (club + country goals, season runs 20 July to 19 July). | career,client-kib
+RUL-KIB-011 | Where-are-they-now for a club or country is always one real line-up photo whose players change shirts, never cards; no usable photo = do not make it and tell Mikey; cards are for award lists only. | team,rule,client-kib
