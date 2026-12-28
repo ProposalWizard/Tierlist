@@ -456,6 +456,8 @@
 .lc-im-burst { position: absolute; left: 50%; top: 32%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; pointer-events: none; opacity: 0; z-index: 8; transform: scale(.15);
   background: radial-gradient(closest-side, rgba(255,250,228,1), rgba(255,214,110,.85) 22%, rgba(255,170,40,.35) 45%, transparent 70%); }
 .lc-root.lc-intro-finale .lc-im-burst { animation: lc-im-burst 600ms ease-out both; }
+/* and again on the "Tap to start" tap, with the crowd (card B3); straight from the last beat it is the same flash, still going */
+.lc-root.lc-intro-fade .lc-im-burst { animation: lc-im-burst 600ms ease-out both; }
 @keyframes lc-im-burst { 0% { opacity: 0; transform: scale(.15); } 35% { opacity: .95; transform: scale(.7); } 100% { opacity: 0; transform: scale(1); } }
 .lc-root.lc-intro-finale .lc-im-word, .lc-root.lc-intro-fade .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 /* the skip hint under the title */

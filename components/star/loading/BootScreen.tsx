@@ -20,12 +20,14 @@
  * A tap skips it after 1 s. app/star-dev/page.tsx's Boot runs the clock and
  * passes the stage.
  *
- * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2).
+ * The two openings you win are in TrophyMotion.tsx (rebuilt 28 Dec 2026, card B2). THE SOUND (card B3): a five second
+ * track per opening, wherever the browser allows a sound before a touch (lib/star/loading/introSound.ts).
  */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
 import { OPENINGS, currentOpening, openingKit, openingScript } from "@/lib/star/loading/openings";
+import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash } from "@/lib/star/loading/introSound";
 import { LiftMotion, RoarMotion, wake } from "./TrophyMotion";
 import "./curtain.css";
 
@@ -58,7 +60,7 @@ const ICON_FLASHES: [number, number, number][] = [[29, 53, 0.9], [71, 50, 1.4], 
 const ICON_SRC = "/star/loading/intro-icon.webp", ICON_CUP_SRC = "/star/loading/intro-icon-cup.webp";
 // Runs as the page is read: the moment both pictures are decoded, its lights come up (a dark frame until then,
 // never a pop; 2.5 s at most, then it plays with whatever has come).
-const ICON_READY = `(function(){try{var r=document.currentScript&&document.currentScript.parentNode;if(!r)return;var go=function(){if(r.hasAttribute("data-ready"))return;r.setAttribute("data-ready","");};setTimeout(go,2500);var l=[].slice.call(r.querySelectorAll("img")).map(function(i){return i.decode?i.decode():0});Promise.all(l).then(go,go)}catch(e){}})();`;
+const ICON_READY = `(function(){try{var r=document.currentScript&&document.currentScript.parentNode;if(!r)return;var go=function(){if(r.hasAttribute("data-ready"))return;r.setAttribute("data-ready","");r.parentNode.getAttribute("data-opening")==="boot-icon-motion"&&window.__kibIntroUp&&window.__kibIntroUp()};setTimeout(go,2500);var l=[].slice.call(r.querySelectorAll("img")).map(function(i){return i.decode?i.decode():0});Promise.all(l).then(go,go)}catch(e){}})();`;
 /** The same, once React draws it (the test page, or a later draw): set straight on the element, never a re-render. */
 function iconReady(el: HTMLImageElement | null) {
   if (!el) return;
@@ -68,6 +70,7 @@ function iconReady(el: HTMLImageElement | null) {
   const go = () => {
     if (root.hasAttribute("data-ready")) return;
     root.setAttribute("data-ready", "");
+    if (root.parentElement?.getAttribute("data-opening") === "boot-icon-motion") introPictureUp();
   };
   Promise.all(imgs.map((i) => (i.decode ? i.decode() : Promise.resolve()))).then(go, go);
   window.setTimeout(go, 2500);
@@ -129,14 +132,16 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
   useIso(() => {
     const r = root.current;
     if (!r) return;
-    const id = show ?? currentOpening(), kit = openingKit();
+    const fresh = !r.hasAttribute("data-opening"), id = show ?? currentOpening(), kit = openingKit();
     r.setAttribute("data-opening", id);
     if (kit) r.style.setProperty("--kit", kit);
+    introSoundHere(fresh);
     if (id !== "boot-icon-motion") wake(r.querySelector(`[data-v="${id}"]`));
   }, [show]);
+  useEffect(() => { if (stage === "finale") playIntroFlash(); }, [stage]);
   return (
     <div ref={root} className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
-      {!show && <script dangerouslySetInnerHTML={{ __html: openingScript }} />}
+      {!show && <script dangerouslySetInnerHTML={{ __html: openingScript + introSoundScript }} />}
       {images.map((src) => <link key={src} rel="preload" as="image" href={src} />)}
       {/* The two you win (card B2): drawn, but their pictures are only fetched when one is picked (TrophyMotion.tsx) */}
       {keep("boot-trophy-lift") && <LiftMotion style={on("boot-trophy-lift")} />}

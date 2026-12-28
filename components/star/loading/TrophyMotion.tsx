@@ -14,6 +14,7 @@
  * and the timings: trophies.css.
  */
 import type { CSSProperties, ReactNode } from "react";
+import { introPictureUp } from "@/lib/star/loading/introSound";
 import "./trophies.css";
 
 const V = (o: Record<string, string | number>) => o as CSSProperties;
@@ -30,14 +31,14 @@ function Pic({ n, className }: { n: string; className?: string }) {
 
 /** Runs as the page is read: fetches this opening's pictures if it is the one on show, and lifts the dark the moment
  *  they are all decoded (2.5 s at most). The same as wake(), for before any code has loaded. */
-const wakeScript = `(function(){try{var r=document.currentScript.parentNode;if(r.parentNode.getAttribute("data-opening")!==r.getAttribute("data-v"))return;var go=function(){if(r.hasAttribute("data-ready"))return;r.setAttribute("data-ready","")};setTimeout(go,2500);Promise.all([].slice.call(r.querySelectorAll("img[data-src]")).map(function(i){i.src=i.getAttribute("data-src");return i.decode?i.decode():0})).then(go,go)}catch(e){}})();`;
+const wakeScript = `(function(){try{var r=document.currentScript.parentNode;if(r.parentNode.getAttribute("data-opening")!==r.getAttribute("data-v"))return;var go=function(){if(r.hasAttribute("data-ready"))return;r.setAttribute("data-ready","");window.__kibIntroUp&&window.__kibIntroUp()};setTimeout(go,2500);Promise.all([].slice.call(r.querySelectorAll("img[data-src]")).map(function(i){i.src=i.getAttribute("data-src");return i.decode?i.decode():0})).then(go,go)}catch(e){}})();`;
 
 /** The same, once React draws it (you came from another page of the site, or the test page). */
 export function wake(root: Element | null): void {
   if (!root || root.hasAttribute("data-ready")) return;
   const imgs = Array.from(root.querySelectorAll<HTMLImageElement>("img[data-src]"));
   if (!imgs.length) return;
-  const go = () => { if (root.hasAttribute("data-ready")) return; root.setAttribute("data-ready", ""); };
+  const go = () => { if (root.hasAttribute("data-ready")) return; root.setAttribute("data-ready", ""); introPictureUp(); };
   for (const i of imgs) if (!i.getAttribute("src")) i.src = i.dataset.src ?? "";
   Promise.all(imgs.map((i) => (i.decode ? i.decode() : Promise.resolve()))).then(go, go);
   window.setTimeout(go, 2500);
