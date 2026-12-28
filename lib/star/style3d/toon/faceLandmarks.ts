@@ -6,6 +6,7 @@
  * (h3, h7 and h9 wear their own painted eyes since 28 Dec 2026: tools/faces3d/bake.py prints their eyes, iris and browY.)
  */
 import type { ToonHead } from "./bodies";
+import { NEW_HEADS } from "./newHeads";
 
 export interface ToonFaceLandmarks {
   /** Each eye opening: centre x, centre y, half width, half height (his right first). */
@@ -38,4 +39,6 @@ export const TOON_FACE_LANDMARKS: Partial<Record<ToonHead, ToonFaceLandmarks>> =
   h8: {"eyes":[[-0.0501,1.6992,0.0171,0.0104],[0.0427,1.6992,0.0188,0.0104]],"iris":[[-0.0493,1.7016,0.0096],[0.0415,1.7016,0.0101]],"eyeZ":0.1458,"browY":1.7284,"nose":[-0.0054,1.6348,0.1931],"mouth":[-0.0001,1.5915,0.0293,0.1734],"chinY":1.5209,"colors":{"white":"#ddd5cf","lid":"#7b472d","lash":"#35231c"}},
   h9: {"eyes":[[-0.0521,1.6774,0.0172,0.0075],[0.0445,1.6775,0.0172,0.0075]],"iris":[[-0.051,1.6783,0.0091],[0.0425,1.6786,0.0096]],"eyeZ":0.1463,"browY":1.7067,"nose":[-0.0063,1.622,0.1932],"mouth":[-0.0004,1.5871,0.0348,0.1736],"chinY":1.5256,"colors":{"white":"#ddd5cf","lid":"#7b472d","lash":"#35231c"}},
   m3: {"eyes":[[-0.0481,1.661,0.0188,0.0083],[0.0472,1.6608,0.0189,0.0089]],"iris":[[-0.0472,1.6613,0.0096],[0.0452,1.6611,0.0102]],"eyeZ":0.1632,"browY":1.693,"nose":[-0.002,1.6106,0.216],"mouth":[0.0001,1.5774,0.0324,0.196],"chinY":1.5487,"colors":{"white":"#c1bbb0","lid":"#8c4f32","lash":"#301d12"}},
+  // the heads of tools/heads3d
+  ...Object.fromEntries(Object.entries(NEW_HEADS).map(([h, d]) => [h, d.face])),
 };

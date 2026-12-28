@@ -155,7 +155,7 @@ for (const f of fs.existsSync(path.join(PUB, "star/people3d/hair")) ? fs.readdir
   if (f.endsWith(".glb")) POLICY[`star/people3d/hair/${f}`] = { q: /^(NORMAL|TEXCOORD_\d+)$/, keepWeights: true };
 }
 // New head shapes (tools/hair3d/reshape_heads.mjs, 20 Nov 2026): Style A bodies like the others.
-for (const f of ["toon-p7", "toon-p8", "toon-p9", "toon-mgr3"]) POLICY[`star/people3d/${f}.glb`] = PEOPLE.old;
+for (const f of ["toon-p7", "toon-p8", "toon-p9", "toon-mgr3", "toon-p10", "toon-p11", "toon-p12", "toon-p13", "toon-p14", "toon-p15", "toon-p16"]) POLICY[`star/people3d/${f}.glb`] = PEOPLE.old;
 // Women (job M, tools/women3d/, 28 Nov 2026): Style A bodies like the others, and their hair like the toon hair
 // (skinned on her own skeleton by hair.ts: positions float, weights as written).
 for (const f of ["toon-w1", "toon-w2", "toon-w3"]) POLICY[`star/women3d/${f}.glb`] = PEOPLE.old;

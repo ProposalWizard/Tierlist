@@ -34,17 +34,28 @@ export interface AllowedHead {
   dark?: true;
   /** The most grey it takes (left out: any). */
   maxGrey?: number;
+  /** Made, not good enough to be dealt to anybody yet. */
+  off?: true;
   /** Modelled in a suit: never in a kit. */
   suit?: true;
+  /** The places his features suit (places.ts); left out: any. Nobody is given a face from outside this list (`wholeLook`). */
+  places?: readonly Place[];
 }
+const BLACK = ["westAfrica", "eastAfrica", "caribbean", "mixed"] as const, EURO = ["northEurope", "southEurope"] as const, MED = ["southEurope", "northAfrica", "middleEast", "latin"] as const;
 const S: readonly HairTexture[] = ["straight", "wavy"], C: readonly HairTexture[] = ["curly", "coily"];
 /** Out, judged by eye on 28 Dec 2026: h3 h7 h8 h9 (a cap of hair over a strap), m1 (a scrap of moustache, a step at the temple). */
 export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
-  h1: { beard: ["none"], textures: C, from: 0, to: 42, maxGrey: 0.1 },
-  h2: { beard: ["none"], textures: S, from: 0, to: 42 },
-  h4: { beard: ["none"], textures: S, from: 19, to: 99 },          // (a day's stubble is part of his picture: not a boy's)
-  h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2 },
-  h6: { beard: ["none", "own"], textures: S, from: 18, to: 99 },
+  h1: { beard: ["none"], textures: C, from: 0, to: 42, maxGrey: 0.1, places: [...BLACK, "pacific"] },
+  h2: { beard: ["none"], textures: S, from: 0, to: 42, places: [...EURO, "northAfrica", "middleEast", "latin", "southAsia", "eastAsia", "southEastAsia"] },
+  h4: { beard: ["none"], textures: S, from: 19, to: 99, places: [...EURO, "latin", "middleEast", "southAsia"] },          // (a day's stubble is part of his picture: not a boy's)
+  h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2, places: [...EURO, "eastAsia", "southEastAsia"] },
+  h6: { beard: ["none", "own"], textures: S, from: 18, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
+  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 70, places: [...BLACK, "pacific", "northAfrica"] },   // (sculpted from the Curls: any colour, grey too)
+  h11: { off: true, beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
+  h12: { beard: ["none"], textures: ["coily"], from: 15, to: 45, places: BLACK },
+  h13: { off: true, beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
+  h14: { beard: ["none"], textures: ["curly", "wavy"], from: 0, to: 45, places: [...MED, "mixed", "southAsia", "pacific", "northEurope"] },
+  h15: { beard: ["none", "own"], textures: S, from: 19, to: 60, places: [...MED, "northEurope", "southAsia"] },
   // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
   m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
   m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, suit: true },
@@ -86,7 +97,7 @@ export const allowedOwnHair = <H extends string>(body: keyof typeof ALLOWED_OWN_
 /** Her hair's colour on this body: a light one is worn brown where the haircut's edge is painted dark. */
 export const allowedOwnColour = (body: keyof typeof ALLOWED_OWN_BODIES, hex: string): string => (!ALLOWED_OWN_BODIES[body].dark || lightness(hex) < 0.36 ? hex : "#5a3a22");
 
-export const isAllowedHead = (h: ToonHead): boolean => h in ALLOWED_HEADS;
+export const isAllowedHead = (h: ToonHead): boolean => !!ALLOWED_HEADS[h] && !ALLOWED_HEADS[h]!.off;
 
 /** The only paint left: the head's own beard taken off whole, on the one head where that is clean. */
 export interface PlainCut { scalp: 0; beard: 0 | 1; stubble: 0; pattern: 0 }
@@ -114,11 +125,10 @@ const pickOf = (s: string, n: number) => { let h = 2166136261; for (let i = 0; i
 /** The look asked for when it is on the list; else the nearest one that is, the same one every time. */
 export function allowedLook(a: LookAsked): LookGiven {
   const coily = a.texture === "coily", want = a.beard && a.age >= BEARD_FROM_AGE;
-  // (curls go grey on no head yet: he keeps the colour of his hair, on the lined face when he is older)
-  const grey = coily || a.texture === "curly" ? Math.min(a.grey, DARK_MAX_GREY) : a.grey;
+  const grey = a.grey;
   const fits = (h: ToonHead): boolean => {
     const r = ALLOWED_HEADS[h];
-    return !!r && r.textures.includes(a.texture) && a.age >= r.from && a.age <= r.to && (!r.dark || a.dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!a.suit);
+    return !!r && !r.off && r.textures.includes(a.texture) && a.age >= r.from && a.age <= r.to && (!r.dark || a.dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!a.suit);
   };
   const give = (head: ToonHead): LookGiven => {
     const b = ALLOWED_HEADS[head]!.beard, beard = b.length === 2 ? want || (grey > CROP_GREY_BEARD && a.age >= BEARD_FROM_AGE) : b[0] === "own";
@@ -196,12 +206,11 @@ export function wholeLook(w: Who): WholeLook {
   const skinIndex = Math.min(SKIN_TONES.length - 1, Math.max(0, w.skin ?? byWeight(P.skin, u01(id, "tone"))));
   const texture = byWeight(P.texture, u01(id, "texture")), hairId = w.hairId ?? byWeight(P.hair, u01(id, "colour"));
   const dark = hairId === "black" || hairId === "darkBrown" || hairId === "brown", curls = texture === "curly" || texture === "coily";
-  // (curls go grey on no head yet)
   const asked = w.grey ?? (!w.staff && age < 39 ? 0 : greyAt(id, ageLook(id, age))),   // (a player is not grey: it would change his head)
-    grey = curls ? Math.min(asked, DARK_MAX_GREY) : w.grey === undefined && asked < 0.15 ? 0 : asked;
+    grey = w.grey === undefined && asked < 0.15 ? 0 : asked;
   const fits = (Object.keys(ALLOWED_HEADS) as ToonHead[]).filter((h) => {
     const r = ALLOWED_HEADS[h]!;
-    return r.textures.includes(texture) && age >= r.from && age <= r.to && (!r.dark || dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!w.staff);
+    return !r.off && r.textures.includes(texture) && (!r.places || r.places.includes(place)) && age >= r.from && age <= r.to && (!r.dark || dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!w.staff);
   });
   const beards = w.beard === undefined ? fits : fits.filter((h) => ALLOWED_HEADS[h]!.beard.includes(w.beard ? "own" : "none"));
   const from = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
@@ -212,6 +221,12 @@ export function wholeLook(w: Who): WholeLook {
   const hair = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", w.grey !== undefined ? grey : grey ** 1.7);
   return {
     id, place, heritage: P.heritage, texture, age, skinIndex, skin: toonSkinHex(skinIndex), hairId, hair: allowedHair(head, hair, 0).hair ?? hair, grey,
-    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "build")),
+    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "frame")),
   };
+}
+
+/** Blue and green eyes were painted on two of the heads: only fair skin with hair that is not black keeps them (or tanned skin with light hair). */
+export function brownEyes(skin: string, hair = "#2b1b12"): boolean {
+  const s = lightness(skin), h = lightness(hair);
+  return s < lightness(toonSkinHex(2)) - 0.01 || h < 0.105 || (s < lightness(toonSkinHex(1)) - 0.01 && h < 0.2);
 }

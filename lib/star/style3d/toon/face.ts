@@ -16,6 +16,7 @@
  * The geometry becomes this person's own copy (the shapes live on it), so
  * only add a face where one is seen up close: cut scenes and Home.
  */
+import { NEW_HEADS } from "./newHeads";   // (a head sculpted from another one has that one's painted eyes)
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import { buildFaceShapes, blendExpressions, NEUTRAL_FACE, type FaceLandmarks, type FaceParams, type ExpressionName } from "../../cutscene/face";
@@ -109,7 +110,7 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   u.uTfLidC.value = new T.Color(lm.colors.lid).multiplyScalar(/^toon-w/.test(String(p.meta.file ?? "")) ? 0.5 : 1);
   u.uTfLash.value = new T.Color(lm.colors.lash);
 
-  const file = String(p.meta.file ?? ""), row = EYE_ROWS.indexOf(/^toon-[wk]\d/.test(file) ? file : TOON_FACE_FILE_LANDMARKS[file] ? "" : p.toonHead ?? "");
+  const file = String(p.meta.file ?? ""), row = EYE_ROWS.indexOf(/^toon-[wk]\d/.test(file) ? file : TOON_FACE_FILE_LANDMARKS[file] ? "" : NEW_HEADS[p.toonHead ?? ""]?.base ?? p.toonHead ?? "");
   if (row >= 0 && u.uTfEyes && typeof document !== "undefined") {   // (no page, no picture: the head as painted)
     const t = eyeSheet(T), on = () => { u.uTfSheet.value = t; u.uTfEyes.value.set(row, 1 / EYE_ROWS.length); };
     if (t.image) on(); else { const wait = () => (t.image ? on() : ++tries < 100 ? void setTimeout(wait, 50) : undefined); let tries = 0; wait(); }

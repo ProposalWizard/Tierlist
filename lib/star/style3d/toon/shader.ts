@@ -92,6 +92,8 @@ uniform vec4 uTfGaze;     // gaze x, y (-1..1), upper lid open (1 = as painted, 
 uniform vec4 uTfMouth;    // the mouth: centre x, the line between the lips (y), half width, thrown wide open (a roar, 0..1)
 uniform vec4 uTfIrisA;    // each iris's centre: his right x, y, his left x, y (rest metres)
 uniform vec2 uTfIrisB;    // each iris's radius (0 = not measured)
+uniform float uIrisBrown; // 1 = his painted iris in brown (a blue or green one only goes with fair skin and hair that is not black)
+vec3 tnIrisOf(vec3 c) { float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); return mix(c, l * vec3(1.75, 0.86, 0.42), uIrisBrown * (1.0 - smoothstep(0.3, 0.55, l))); }
 uniform sampler2D uTfSheet; uniform vec2 uTfEyes; // the eye sheet, and this head's row in it (-1: none), one over how many rows
 uniform float uTfSmile;   // the corners of the painted mouth: up (a smile, to 1) or down
 uniform vec3 uTfWhite, uTfLidC, uTfLash; // the eye white, the lid (the picture's own skin, linear), the lash line
@@ -99,10 +101,21 @@ float tnGrey = 0.0;       // grey hair (scalp, brows, beard): kept grey in warm 
 float tnSkin = 0.0;       // this point is bare skin (face, neck, arms, hands): set in the body
 float tfEyesK = 0.0;      // this point is in a moving face's eye (TOON_FACE)
 float tnRegion = 0.0;     // the probe's region (uSkinFx.y 2): 1 face, 2 neck, 3 upper arm, 4 forearm, 5 hand
+float tnHair = 0.0, tnHairPaint = 1.0; vec3 tnHairCol = vec3(0.02);   // how much of this point is his hair, and its painted light
 float tnTone = 0.0;       // skin, or a moving face's eye: lit and tone-mapped as skin (white balance, the post's skin curve)
 // The skin's share of a light's colour: a warm lamp or sun lights skin a little less warm than it lights
 // cloth (a camera's white balance on faces), so a golden-hour face stays the tone that was picked.
 vec3 tnSkinLight(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), tnTone * uSkinFx.z); }
+// HAIR'S SHADE SIDE (Dec 2026; "the sides go flat black", "looks like two hair colours"): the side away from the sun is brought
+// most of the way up to the lit side, so gold hair is not dark brown there, nor ginger dark red; and black hair shows its paint by a
+// soft shine from the light that falls on it. lit: his light times his colour; sky: the sky's share of it; sun: the sun's full strength.
+vec3 tnHairLight(vec3 o, vec3 lit, float sky, float sun) {
+  if (tnHair < 0.02) return o;
+  vec3 k = max(tnHairCol, vec3(1e-3)); float e = dot(lit, vec3(0.3333)) / dot(k, vec3(0.3333)), dark = 1.0 - smoothstep(0.02, 0.12, dot(k, vec3(0.3333)));
+  float up = mix(e, sky + 0.55 * sun, 0.62 * (1.0 - dark)) / max(e, 1e-4);
+  o *= mix(1.0, clamp(up, 1.0, 2.6), tnHair);
+  return o + tnHair * dark * e * 0.011 * clamp(tnHairPaint * 1.6 - 0.5, 0.15, 1.8) * mix(vec3(1.0, 0.92, 0.86), k / max(max(k.r, k.g), k.b), 0.35);
+}
 // THE SKIN'S PAINT (TOON_SKIN_PAINT, Harry 23 Oct 2026: "fix this skin colour issue"): the picked tone,
 // shaded by how light or dark the file's own skin is at this point (its painted shading, brows' edge,
 // lips, nose), with only a little of the file's own hue (the painted cheeks, ears and chin were redder or
@@ -177,7 +190,7 @@ const TOON_FACE = `
   vec2 tfDx = dFdx(r.xy), tfDy = dFdy(r.xy), tfUx = dFdx(vMapUv), tfUy = dFdy(vMapUv);
   float tfDet = tfDx.x * tfDy.y - tfDy.x * tfDx.y;
   float tfAA = max(fwidth(r.y), 0.00005);
-  if (vRestN.z > 0.12 && r.y > uFaceF.x - 0.01) {
+  if (vRestN.z > 0.12 && r.y > uFaceF.x - 0.01 && r.z > uNeck.z) {   // (the front of him only: long hair at the back has insides that face forward)
     for (int i = 0; i < 2; i++) {
       vec4 E = i == 0 ? uTfEyeR : uTfEyeL;
       vec2 q = (r.xy - E.xy) / E.zw;
@@ -202,7 +215,7 @@ const TOON_FACE = `
         vec4 ei = textureLod(uTfSheet, vec2((ix + 1.0 + c1.x) * 0.25, (uTfEyes.x + c1.y) * uTfEyes.y), 0.0);
         // (behind the lids: never over the lash line)
         float under = smoothstep(0.12, 0.3, dot(eb.rgb, vec3(0.2126, 0.7152, 0.0722))) * eb.a;
-        vec3 eye = mix(eb.rgb, ei.rgb, ei.a * under);
+        vec3 eye = mix(eb.rgb, tnIrisOf(ei.rgb), ei.a * under);
         inEye = max(inEye * step(0.5, eb.a), eb.a);
         tnSkin *= 1.0 - eb.a;
         col = mix(col, eye, eb.a);
@@ -412,7 +425,7 @@ ${FI_CANVAS}
     // are hair in the mask, and painting them skin left every such man with pale, ringed eyes and a pale line
     // under each brow (the signing scene's manager, 20 Nov 2026). A measured iris keeps the file's own paint.
     float eyeRing = hairM * head * step(r.y, uFaceF.y + 0.006) * step(uFaceF.y - 0.026, r.y) * step(abs(r.x), 0.075) * step(uFaceF.w - 0.05, r.z);
-    col = mix(col, c, hairM * tnIris);
+    col = mix(mix(col, c, hairM * tnIris), tnIrisOf(c), tnIris * step(0.5, uIrisBrown));
     eyeRing *= smoothstep(0.55, 0.8, dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4)) * (1.0 - tnIris);
     col = mix(col, tnSkinOf(uSkinAvg), eyeRing);
     tnSkin = max(tnSkin, eyeRing);
@@ -616,6 +629,10 @@ ${TOON_FACE}
   tnSkin *= 1.0 - kit;
 ${INK_BODY}
   tnTone = max(tnSkin, tfEyesK);
+  // the head's hair, and how light its paint is here; on a sculpted head its soft edge is toned with the skin (switched
+  // half way across, the skin under a beard's edge went through the other tone curve: a red line round it on dark skin)
+  tnHair = hairM * head * (1.0 - kit); tnHairCol = col; tnHairPaint = dot(c, vec3(0.2126, 0.7152, 0.0722)) / uHairL;
+  if (uSoftHair > 0.5 && dot(uHairK, vec3(0.3333)) < 0.05) tnTone = max(tnTone, step(0.02, tnHair));
 
   if (uFaceOn > 0.5) {
     vec2 fp = vec2(uFaceA.x + r.x * uFaceA.z, uFaceA.y - (r.y - uFaceF.y) * uFaceA.w);
@@ -797,7 +814,7 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uBootK: { value: new T.Vector4(0, 0, 0, 0) },
     uKit2: { value: new T.Vector4(kit.collarY ?? neckY - 0.03, kit.shortsLoY ?? 0.65, kit.sleeveT ?? 0.75, 0) },
     uHairCut: { value: new T.Vector4(0, 0, 0, 0) },
-    uSoftHair: { value: 0 },
+    uSoftHair: { value: 0 }, uIrisBrown: { value: 0 },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },
     uShade: { value: new T.Vector4(0, 0.35, 0, 0) },
     uName: { value: blank as THREE.Texture }, uNameOn: { value: 0 },
@@ -885,9 +902,9 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     outgoingLight += uRimFx.rgb * rK * uRimFx.w * mix(0.3 + diffuseColor.rgb, 1.3 * diffuseColor.rgb, tnTone * uSkinFx.w);
   }
   // TOON_DARK_SKIN: the darkest skin tones shown by their shine and a warm edge, from the scene's own light
-  if (uDarkSkin.w > 0.0 && tnSkin > 0.5 && uHome.x < 0.5) {
+  if (uDarkSkin.w > 0.0 && tnSkin > 0.02 && uHome.x < 0.5) {
     const vec3 dsY = vec3(0.2126, 0.7152, 0.0722);
-    float dsK = (1.0 - smoothstep(${TOON_DARK_SKIN.from.toFixed(3)}, ${TOON_DARK_SKIN.to.toFixed(3)}, dot(uSkinTone, dsY))) * uDarkSkin.w;
+    float dsK = (1.0 - smoothstep(${TOON_DARK_SKIN.from.toFixed(3)}, ${TOON_DARK_SKIN.to.toFixed(3)}, dot(uSkinTone, dsY))) * uDarkSkin.w * tnSkin;
     if (dsK > 0.0) {
       vec3 dsV = normalize(vViewPosition);
       vec3 dsUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
@@ -905,6 +922,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
       outgoingLight += dsK * dsE * (uDarkSkin.x * dsSheen + uDarkSkin.y * dsEdge) * dsWarm * RECIPROCAL_PI * 3.0;
     }
   }
+  if (tnHair > 0.02) { float hrK = 1.0 / max(dot(diffuseColor.rgb, vec3(0.3333)), 1e-3), hrA = dot(reflectedLight.indirectDiffuse, vec3(0.3333)) * hrK; outgoingLight = tnHairLight(outgoingLight, reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, hrA, 1.6 * hrA); }
   // CLOTH FORM (uCloth.w, off by default; docs/plans/PEOPLE_OPTIONS.md option D): everything that is not
   // skin gets a soft second tone where it turns away from the camera and where it faces the floor, so a
   // shirt and trousers show their shape under a flat indoor light (no light, no draw)
@@ -945,9 +963,9 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     // TOON_DARK_SKIN under the Home light too (17 Dec 2026, the story work's dark-skin fix ported to the match men:
     // before, this branch replaced the light and dropped it, so the darkest tones drew as one flat shape). The same
     // sheen and warm edge, from this branch's own light level; softer on a far, small man (flat cel, 35 px).
-    if (uDarkSkin.w > 0.0 && tnSkin > 0.5) {
+    if (uDarkSkin.w > 0.0 && tnSkin > 0.02) {
       const vec3 hdY = vec3(0.2126, 0.7152, 0.0722);
-      float hdK = (1.0 - smoothstep(${TOON_DARK_SKIN.from.toFixed(3)}, ${TOON_DARK_SKIN.to.toFixed(3)}, dot(uSkinTone, hdY))) * uDarkSkin.w * (1.0 - 0.6 * uSmall.x);
+      float hdK = (1.0 - smoothstep(${TOON_DARK_SKIN.from.toFixed(3)}, ${TOON_DARK_SKIN.to.toFixed(3)}, dot(uSkinTone, hdY))) * uDarkSkin.w * tnSkin * (1.0 - 0.6 * uSmall.x);
       if (hdK > 0.0) {
         vec3 hdV = normalize(vViewPosition);
         float hdNv = clamp(dot(normal, hdV), 0.0, 1.0);
@@ -959,6 +977,7 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
         hl += hdK * hdE * (uDarkSkin.x * hdSheen + uDarkSkin.y * hdEdge) * hdWarm * RECIPROCAL_PI * 3.0;
       }
     }
+    hl = tnHairLight(hl, (hemi + hSun * hSunC) * RECIPROCAL_PI * diffuseColor.rgb, dot(hemi, vec3(0.3333)) * RECIPROCAL_PI, dot(hSunC, vec3(0.3333)) * RECIPROCAL_PI);
     hl *= 1.0 - 0.72 * smoothstep(0.80, 0.94, tnF) * uHome.y;
     outgoingLight = min(hl, vec3(uHome.z));
   }

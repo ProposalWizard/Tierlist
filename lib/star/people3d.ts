@@ -52,7 +52,7 @@ import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/p
 import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
-import { allowedCut, allowedHair, allowedHead } from "./people/allowedLooks";
+import { brownEyes, allowedCut, allowedHair, allowedHead } from "./people/allowedLooks";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
 import type { ToonHair } from "./style3d/toon/hairStyles";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, RELAXED_FINGERS_DEG } from "./three3d/runPosture";
@@ -1063,6 +1063,7 @@ export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
     ? new T.Color(wornHair.hair ?? "#3a2a20").lerp(new T.Color("#c9c9c9"), wornHair.grey ?? 0.6)
     : lin(T, wornHair.hair ?? "#2b1b12");
   u.uHairK.value = new T.Vector3(hair.r, hair.g, hair.b);
+  if ((u as Record<string, { value: unknown }>).uIrisBrown) (u as Record<string, { value: unknown }>).uIrisBrown.value = brownEyes(look.skin, look.hair) ? 1 : 0;
   if (look.kit) {
     u.uShirt.value = lin(T, look.kit.shirt);
     u.uShorts.value = lin(T, look.kit.shorts ?? look.kit.trim);
