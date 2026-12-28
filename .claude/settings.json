@@ -88,6 +88,18 @@
           }
         ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/backup/save-work.mjs\" hook",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
