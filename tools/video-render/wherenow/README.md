@@ -55,3 +55,5 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - `helpers/esr2.py <folder> <width>` enlarges a small photo; 738 px wide was enough for Barcelona 2015.
 - `helpers/fixmask.py` + `fix.json`: hand repairs when legs or dark shirts get the wrong outline; `helpers/mz.py` shows the photo beside the outlines with a ruler.
 - Prompts: say the old crest and sponsor are gone (`helpers/fp.py`), and describe the old kit of THAT man (the goalkeeper's is not the team's). Compare every edit with the real shirt photo before joining: PSG kept a Barcelona crest, the yellow Ajax goalkeeper shirt came out orange.
+- Before the edits: `helpers/cl.py` wipes the old crest (and sponsor) out of `in/<name>.png`; without it klein kept Barcelona's crest on PSG and Deportivo shirts. After them: `helpers/pair.py` shows before, edit and real shirt side by side.
+- Small faces (Bayern 2020, about 35 px): the enlarger bends eyes. `helpers/plainface.py <team> .75` brings the plain photo back over the faces; run it before `swap.py prep`.
