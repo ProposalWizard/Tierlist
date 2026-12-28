@@ -23,7 +23,7 @@ export default function Kick(p: LockProps) {
   const [play, setPlay] = useState(false);
   const [scored, setScored] = useState(false);
   const [tries, setTries] = useState(0);
-  const onEnd = useCallback((goal: boolean, n: number) => { setPlay(false); if (goal) { setScored(true); setTries(n); window.scrollTo({ top: 0 }); } }, []);
+  const onEnd = useCallback((goal: boolean, n: number) => { setPlay(false); window.scrollTo({ top: 0 }); if (goal) { setScored(true); setTries(n); } }, []);
   useEffect(() => { document.documentElement.style.overflow = play ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [play]);
   return (
     <section className="lk-hero kk" aria-labelledby="lk-title" data-scored={scored ? "" : undefined}>
