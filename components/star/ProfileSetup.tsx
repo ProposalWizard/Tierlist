@@ -7,10 +7,12 @@ import { ALL_NATIONALITIES, getFlagUrl } from "@/lib/nationalities";
 import {
   SKIN_TONES, DEFAULT_SKIN_TONE, type SkinTone,
   DEFAULT_FOOT, type PreferredFoot,
-  HAIR_STYLES, HAIR_COLOURS, DEFAULT_HAIR_STYLE, DEFAULT_HAIR_COLOUR, type HairStyle, type HairColour,
+  HAIR_COLOURS, DEFAULT_HAIR_COLOUR, type HairColour,
   MIN_SQUAD_NUMBER, MAX_SQUAD_NUMBER, clampSquadNumber,
 } from "@/lib/star/playerIdentity";
+import { DEFAULT_TOON_HEAD, TOON_HEAD_LABEL, hairStyleOfHead, type ToonHead } from "@/lib/star/style3d/toon/bodies";
 import PortraitPicker from "./PortraitPicker";
+import HeadPicker from "./HeadPicker";
 
 interface Props {
   onComplete: (player: StarPlayer, clubs: string[], division: CareerDivision) => void;
@@ -113,7 +115,8 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   const [nickname, setNickname] = useState("");
   const [skin, setSkin] = useState<SkinTone>(DEFAULT_SKIN_TONE);
   const [foot, setFoot] = useState<PreferredFoot>(DEFAULT_FOOT);
-  const [hairStyle, setHairStyle] = useState<HairStyle>(DEFAULT_HAIR_STYLE);
+  // The real 3D head, not a hair word (card F2: Shaved used to give a quiff).
+  const [head, setHead] = useState<ToonHead>(DEFAULT_TOON_HEAD);
   const [hairColour, setHairColour] = useState<HairColour>(DEFAULT_HAIR_COLOUR);
   const [preferredNumber, setPreferredNumber] = useState(DEFAULT_PREFERRED_NUMBER);
   const [nationality, setNationality] = useState("England");
@@ -210,7 +213,9 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         startYear: STAR_FIFA_YEAR,
         preferredNumber,
         preferredFoot: foot,
-        hairStyle,
+        head3d: head,
+        // the old drawn figures still read a hair word: the one nearest the head
+        hairStyle: hairStyleOfHead(head),
         hairColour,
         // Omitted rather than stored empty, so "has no nickname" is one state
         // and not two — `displayName` only has to check truthiness.
@@ -395,19 +400,11 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             </div>
 
             <div className="mt-4">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Hair</div>
-              <div className="grid grid-cols-4 gap-2">
-                {HAIR_STYLES.map((h) => (
-                  <button
-                    key={h.id}
-                    onClick={() => setHairStyle(h.id)}
-                    className={`rounded-xl py-2.5 text-[12px] font-black uppercase tracking-wide transition ${
-                      hairStyle === h.id ? "bg-emerald-500 text-white ring-2 ring-emerald-300" : "bg-gray-800 text-white/70 hover:bg-gray-700"}`}
-                  >
-                    {h.label}
-                  </button>
-                ))}
-              </div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Your head</div>
+              <HeadPicker value={head} onPick={setHead} tone="setup" />
+              {/beard/i.test(TOON_HEAD_LABEL[head]) && (
+                <div className="mt-1 text-center text-[11px] font-bold text-white/75">You start at 16. The beard grows in from about 18.</div>
+              )}
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {HAIR_COLOURS.map((h) => (
                   <button
