@@ -1,5 +1,6 @@
 import { readSaveBody } from "@/lib/star/saveBodyServer";
-import { createClient } from "@/lib/supabase/server";
+import type { createClient } from "@/lib/supabase/server";
+import { createClientFor } from "@/lib/supabase/forRequest";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isTester } from "@/lib/admin";
 import {
@@ -156,7 +157,7 @@ async function stampsOf(db: Db, userId: string) {
 }
 
 export async function GET(req: Request) {
-  const supabase = await createClient();
+  const supabase = await createClientFor(req);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json(null);
   if (new URL(req.url).searchParams.get("stamps") === "1") {
@@ -171,7 +172,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const supabase = await createClient();
+  const supabase = await createClientFor(req);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json(null);
   const slot = parseSlot(req);
@@ -290,7 +291,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const supabase = await createClient();
+  const supabase = await createClientFor(req);
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json(null);
   const slot = parseSlot(req);

@@ -10,12 +10,16 @@
  *   - /api/star/league-squads, /api/draft/roster, the settings routes,
  *     and the club_logos / custom_clubs tables  → packed files
  *   - picture addresses (player photos, badges, flags) → packed copies
- *   - online saving (/api/star/career)  → "no account" (saves stay on the phone)
+ *   - online saving (/api/star/career)  → "no account" (saves stay on the phone);
+ *     with optional sign-in built in (lib/app/backup.ts, card C4: off) and signed
+ *     in, the player's own account on the website
  *   - anything else on /api/ (online-only extras)  → a quick "not available"
  *
  * The website never runs this file.
  */
 import type { PackedIndex } from "./packedIndex";
+import { APP_SIGN_IN } from "./signInState";
+import { answerFromAccount, isSaveRoute, signedOutAnswer } from "./backup";
 
 let index: PackedIndex | null = null;
 const fileCache = new Map<string, Promise<unknown>>();
@@ -119,6 +123,14 @@ export async function installOffline(): Promise<void> {
     index = r.ok ? ((await r.json()) as PackedIndex) : null;
   } catch { index = null; }
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (APP_SIGN_IN) {
+      // Outside the try below: no signal must reach the game as "no signal", never fall through to a page not found.
+      const u = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.href);
+      if (u.origin === window.location.origin && isSaveRoute(u.pathname)) {
+        const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
+        return (await answerFromAccount(u, { method, headers: init?.headers, body: init?.body, signal: init?.signal })) ?? signedOutAnswer(u.pathname, method);
+      }
+    }
     try {
       const raw = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();

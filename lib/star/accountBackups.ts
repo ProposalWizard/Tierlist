@@ -12,6 +12,7 @@
 import { gzipText, SAVE_BODY_HEADER } from "./saveBody";
 import type { AccountBackup } from "./accountHistory";
 import { PACKED_APP } from "@/lib/app/packed";
+import { appBackupOn } from "@/lib/app/signInState";
 
 export type { AccountBackup };
 export interface AccountBackups { on: boolean; backups: AccountBackup[] }
@@ -23,7 +24,7 @@ let known: { on: boolean; at: number } | null = null;
 
 /** The account's backups, headlines only. Never throws; no answer reads as none. */
 export async function fetchAccountBackups(timeoutMs = 6000): Promise<AccountBackups> {
-  if (PACKED_APP) return NONE;
+  if (PACKED_APP && !appBackupOn()) return NONE;
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
   try {
@@ -43,7 +44,7 @@ async function accountKeeps(): Promise<boolean> {
 
 /** Send one copy (the saved form). True only when the account really holds it. */
 export async function sendToAccount(slot: number, why: string, savedForm: unknown): Promise<boolean> {
-  if (PACKED_APP || slot < 1 || slot > 3) return false;
+  if ((PACKED_APP && !appBackupOn()) || slot < 1 || slot > 3) return false;
   try {
     if (!(await accountKeeps())) return false;
     const text = JSON.stringify({ slot, why, career: savedForm });

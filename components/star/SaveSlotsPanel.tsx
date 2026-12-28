@@ -17,6 +17,8 @@ import SaveWontOpen from "./SaveWontOpen";
 import SaveTimesLines from "./SaveTimesLines";
 import GuestSaveCard from "../guest/GuestSaveCard";
 import { guestAccountsOn } from "@/lib/guest/config";
+import AppBackupCard from "../app/AppBackupCard";
+import { APP_SIGN_IN, appBackupOn } from "@/lib/app/signInState";
 import { fetchAccountBackups, type AccountBackups } from "@/lib/star/accountBackups";
 
 /**
@@ -94,7 +96,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
   const [armed, setArmed] = useState<number | null>(null);
   const [armedReplace, setArmedReplace] = useState<number | null>(null);
   const [warned, setWarned] = useState<number | null>(null);
-  const [check, setCheck] = useState<OnlineCheck>(PACKED_APP ? "device-only" : "checking");
+  const [check, setCheck] = useState<OnlineCheck>(PACKED_APP && !APP_SIGN_IN ? "device-only" : "checking");
   const [online, setOnline] = useState<OnlineSlot[] | null>(null);
   const [replacing, setReplacing] = useState<Set<number>>(() => new Set());
   const [iosNote, setIosNote] = useState(!!forceIosNote);
@@ -107,7 +109,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
   // server says there is an account, so a signed-out player never asks.
   const [account, setAccount] = useState<AccountBackups | null>(null);
   const askAccount = useCallback(() => {
-    if (!accountScope || PACKED_APP || (fetchOnline && !fetchAccount)) return;
+    if (!accountScope || (PACKED_APP && !appBackupOn()) || (fetchOnline && !fetchAccount)) return;
     void (fetchAccount ?? fetchAccountBackups)().then(setAccount);
   }, [accountScope, fetchAccount, fetchOnline]);
   useEffect(() => { if (check === "ok") askAccount(); }, [check, askAccount]);
@@ -118,7 +120,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
   };
 
   const refresh = useCallback(() => {
-    if (PACKED_APP) return;
+    if (PACKED_APP && !appBackupOn()) { setCheck("device-only"); return; }
     setCheck("checking");
     void (fetchOnline ?? fetchOnlineSlots)().then((a) => {
       setNow(Date.now());
@@ -155,7 +157,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
         Keep up to {saves.length} careers going and switch between them, or start a brand new one without losing the others.
       </SetNote>
       {check === "device-only" && (
-        <SetNote className="mt-1.5"><span data-saves-note="device-only" className="font-black">Saves on this device only.</span></SetNote>
+        <SetNote className="mt-1.5"><span data-saves-note="device-only" className="font-black">{APP_SIGN_IN ? "Saves on this phone. Plays with no signal." : "Saves on this device only."}</span></SetNote>
       )}
       {check === "failed" && (
         <div data-saves-note="failed" className="mt-1.5 flex items-center gap-2 rounded-lg bg-amber-500/15 px-2 py-1.5" style={{ boxShadow: "inset 0 0 0 1px rgba(251,191,36,.4)" }}>
@@ -176,6 +178,8 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
 
       {/* A guest (lib/guest): "Save with Google", always here, not only at the pop-up's own moments. */}
       {!PACKED_APP && guestAccountsOn() && <GuestSaveCard />}
+      {/* The phone app's optional sign-in (card C4): off until Mikey agrees, lib/app/signInState.ts. */}
+      {APP_SIGN_IN && <AppBackupCard />}
 
       {accountScope && currentCareer && <SaveTimesLines accountScope={accountScope} slot={activeSlot} career={currentCareer} />}
 

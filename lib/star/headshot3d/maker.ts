@@ -47,8 +47,7 @@ interface Rig {
   loader: { loadAsync(url: string): Promise<unknown> };
   SK: { clone(o: THREE.Object3D): THREE.Object3D };
   anims: GLTF;
-  /** By head; YOU with a barber's cut are your own man ("you|" + his look), made in your cut. */
-  sitters: Map<string, Promise<Sitter>>;
+  sitters: Map<ToonHead, Promise<Sitter>>;
   addFace: typeof import("../style3d/toon/face").addToonFace;
   faceFor: typeof import("../style3d/toon/face").toonFaceFor;
   withRim: typeof import("../style3d/toon/shader").withToonRim;
@@ -191,17 +190,14 @@ async function buildRig(): Promise<Rig | null> {
 }
 
 /** The man for this head: made once, posed once (the portrait stance), kept. */
-function sitterFor(r: Rig, head: ToonHead, body: HeadshotLook["body"], you?: string): Promise<Sitter> {
-  const at = you ? `you|${you}|${head}` : head;
-  let s = r.sitters.get(at);
+function sitterFor(r: Rig, head: ToonHead, body: HeadshotLook["body"]): Promise<Sitter> {
+  let s = r.sitters.get(head);
   if (!s) {
     s = (async () => {
       const t0 = performance.now();
       const { T, people } = r;
       const g = await people.loadToonHead(r.loader, head);
-      const p = people.makePerson3d(T, r.SK, g, r.anims, { outline: 0.0045, toonHead: head, toonBody: body, who: `headshot-${head}`, ...(you ? { you: true } : {}) });
-      // your barber's cut is in the picture, not a moment behind it (style3d/toon/yourHair.ts)
-      if (you) await import("../style3d/toon/yourHair").then((m) => m.wearYourHair(T, p)).catch((e) => console.warn("headshot hair", e));
+      const p = people.makePerson3d(T, r.SK, g, r.anims, { outline: 0.0045, toonHead: head, toonBody: body, who: `headshot-${head}` });
       // his head's turn in the bind pose (he faces +z there), to measure where his face points once posed
       p.root.updateMatrixWorld(true);
       const headBone = p.bones.Head;
@@ -222,8 +218,8 @@ function sitterFor(r: Rig, head: ToonHead, body: HeadshotLook["body"], you?: str
       headshotStats.sitterMs.push(Math.round(performance.now() - t0));
       return { p, face };
     })();
-    s.catch(() => r.sitters.delete(at));
-    r.sitters.set(at, s);
+    s.catch(() => r.sitters.delete(head));
+    r.sitters.set(head, s);
   }
   return s;
 }
@@ -264,7 +260,7 @@ function aimFace(T: Three, people: People, p: Person3D, head: THREE.Bone, bindIn
 /** One picture: dress the head's man in this look, aim the camera at his head, draw, encode. */
 async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", lossless = false): Promise<Blob | null> {
   const { T, people, renderer, scene, cam } = r;
-  const s = await sitterFor(r, look.head, look.body, look.you);
+  const s = await sitterFor(r, look.head, look.body);
   const t0 = performance.now();
   const p = s.p;
   people.setToonBuild(p, look.body);
@@ -275,6 +271,9 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
     ...(look.grey !== undefined ? { grey: look.grey } : {}),
     ...(look.cut ? { hairCut: ((c) => ({ scalp: c[0], beard: c[1], stubble: c[2], pattern: c[3] }))(look.cut.split(",").map(Number)), browDark: look.browDark ?? 0 } : {}),
   });
+  // your barber's hairstyle on (or off again: one man per head, his hair changes hands), before the draw
+  const { wearHairOn, yourHairOf } = await import("../style3d/toon/yourHair");
+  if (look.mesh || yourHairOf(p)) await wearHairOn(T, p, look.mesh ?? null);
   p.root.updateMatrixWorld(true);
   // the camera: the same lens, distance and angle every time, aimed at his head (he is never resized)
   const head = new T.Vector3();
