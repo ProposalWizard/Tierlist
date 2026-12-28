@@ -95,16 +95,16 @@
 },
 "clip": null,
 "reply": {
-"state": "Four new ones to pick from",
-"text": "All four are working pages, for a phone and a computer, in closed beta and coming soon wording. The sign-up works the same as today. Nothing has changed on the live site. Pick one below, or mix them in your note."
+"state": "All four stay, being refined",
+"text": "You said all four are good with some refining, so none gets thrown away.\nTunnel: the gate will fill the whole phone screen, with better light.\nLetter: a proper club letterhead and signature.\nTrailer: better moments from the game, words off the faces.\nOne kick: a cleaner goal moment.\nAll: less small print under the button.\nYou will be able to pick which one shows in Coming soon and which in Closed beta, and give each TikTok its own link. Write anything else you want changed in the note."
 },
-"again": "2026-12-28T12:20:00.000Z",
+"again": null,
 "choices": {
 "ask": "Which of these four should people from TikTok land on?",
 "list": [
 {
 "name": "The tunnel",
-"line": "You stand behind a locked gate with a full ground glowing through it. Join and the gate opens a little; get in and it opens wide.",
+"line": "You stand behind a locked gate with a full ground glowing through it. Join and it opens a little; get in and it opens wide.",
 "pics": [
 "choices/A1/tunnel-phone.jpg",
 "choices/A1/tunnel-soon.jpg",
@@ -121,7 +121,7 @@
 "choices/A1/letter-soon.jpg",
 "choices/A1/letter-in.jpg"
 ],
-"clip": null,
+"clip": "choices/A1/letter.mp4",
 "pc": "choices/A1/letter-pc.jpg"
 },
 {
@@ -129,9 +129,10 @@
 "line": "A film poster, then real scenes from the game, played like the stories people just came from. Tap to skip.",
 "pics": [
 "choices/A1/trailer-phone.jpg",
-"choices/A1/trailer-soon.jpg"
+"choices/A1/trailer-soon.jpg",
+"choices/A1/trailer-in.jpg"
 ],
-"clip": null,
+"clip": "choices/A1/trailer.mp4",
 "pc": "choices/A1/trailer-pc.jpg"
 },
 {
@@ -139,13 +140,14 @@
 "line": "The ball on the spot is a button. Take one real penalty in the real game, score, then join the queue.",
 "pics": [
 "choices/A1/kick-phone.jpg",
+"choices/A1/kick-goal.jpg",
 "choices/A1/kick-soon.jpg"
 ],
-"clip": null,
+"clip": "choices/A1/kick.mp4",
 "pc": "choices/A1/kick-pc.jpg"
 }
 ],
-"note": "My pick is One kick: nobody else lets you play before you sign up. If the game should stay fully shut, The tunnel. Films of the last three are still being made."
+"note": "My pick is One kick: people play a real penalty before they sign up, which shows the game better than words. If the game should stay fully shut, The tunnel. Queue numbers in the pictures are examples. Nothing changes for players until you choose."
 },
 "pack": "p01"
 },
@@ -250,10 +252,10 @@
 "realPic": null,
 "built": null,
 "clip": "clips/B1.mp4",
-"clipNote": "The opening from the first frame, tap to start, the main menu",
+"clipNote": "Sound on: a low swell, the crowd rises, a hit as the title lands, a cheer on the tap",
 "reply": {
 "state": "Kept",
-"text": "Staying as it is. The video now plays at true speed."
+"text": "The picture stays as it is. It now has its own sound."
 },
 "again": null,
 "pack": "p01"
@@ -299,12 +301,12 @@
 "seen": true
 },
 "clip": "clips/B2.mp4",
-"clipNote": "First Trophy lift, then Trophy roar: the two openings you win",
+"clipNote": "Remade: Trophy lift, then Trophy roar, each with its own sound",
 "reply": {
-"state": "Doing now",
-"text": "Rebuilding both trophy openings to match the quality of the first one. A new video will replace this one."
+"state": "Remade",
+"text": "Both trophy openings are new, in the same style as the first one, with their own sound. Trophy lift: you raise the cup with your back to us. Trophy roar: you hold the Golden Ball up against the sunset."
 },
-"again": null,
+"again": "2026-12-28T14:20:00.000Z",
 "pack": "p01"
 },
 {
@@ -347,12 +349,12 @@
 "seen": false
 },
 "clip": "clips/B3.mp4",
-"clipNote": "Sound on: the crowd cheers the moment you tap",
+"clipNote": "Sound on: a low swell, the crowd rises, a hit as the title lands, a cheer on the tap",
 "reply": {
-"state": "Doing now",
-"text": "Making a real opening sound that follows the picture. Until then it is silent up to the tap, then the crowd cheers."
+"state": "Sound added",
+"text": "The opening now has its own sound that follows the picture. On a first visit to the website, browsers block sound until the first tap, so it plays from the tap."
 },
-"again": null,
+"again": "2026-12-28T14:20:00.000Z",
 "pack": "p01"
 },
 {
@@ -466,18 +468,18 @@
 ],
 "realPic": "real/B6.jpg",
 "built": {
-"status": "built",
-"what": "A music button sits top right on the main menu: Off, one tap turns it on, and it stays on after a refresh. Same switch as Settings. The calm menu track also plays while you create your player.",
-"differs": "Checked that the right track loads, not by ear. Volume not checked on a real phone.",
-"check": "Main menu, top right corner",
-"numbers": null,
-"seen": true
+"status": "partly",
+"what": "Four main themes to choose from, plus the first one played small then huge, on the card. Nothing in the game plays them yet.",
+"differs": "Harry picks first, then the winner goes in",
+"check": "Card B6, five clips; the map of which moments have music is B6-map.md",
+"numbers": "All five at -16 LUFS, none clip, tune found in 300 of 302 notes; the eleven sit at -18 to -22",
+"seen": false
 },
 "clip": "clips/B6.mp4",
 "clipNote": "Tap the button top right: the music starts (sound on)",
 "reply": {
-"state": "Doing now",
-"text": "Writing a main theme in four different styles for you to play here and pick from, plus a list of the places in the game with no music."
+"state": "Picked: Under the lights",
+"text": "It is going in now as the main theme, on the menu and when you create a player. The same tune then comes back for signing day, matchday, cup finals, lifting a trophy, Golden Ball night, promotion, relegation and retirement, with calmer versions for everyday screens. A film with sound will go here when it is ready."
 },
 "again": null,
 "pack": "p02"
@@ -521,34 +523,10 @@
 },
 "clip": null,
 "reply": {
-"state": "Answered. One choice for you",
-"text": "Should sign-in be forced? No. Let people play first, then ask them to save.\niPhone app: Apple does not let us force it, because the game works without an account. If we offer Google we must also offer Apple's own button.\nAndroid app: we may force it, but Google's checkers then need a login from us.\nWebsite and computer: our choice.\nBoth app stores also want a Delete my account button. We don't have one yet: it is the biggest missing piece.\nBuilt: this screen now has its own version for a computer, the iPhone app and the Android app. Forced sign-in on the website has not changed. The pictures are below."
+"state": "Decided: play first",
+"text": "Sign-in is offered, never forced. Being built now: reasons to sign in once you are playing. Cloud saves, daily login, and Knowitball XP that moves to your account.\nStill needed for the app stores one day: a Delete my account button, and Apple's own sign-in button (needs an Apple developer account)."
 },
-"again": "2026-12-28T12:05:00.000Z",
-"choices": {
-"ask": "Should people be able to play before signing in?",
-"list": [
-{
-"name": "Play first",
-"line": "One tap and they are playing. Signing in only saves their career. More people start, and it is the only answer Apple accepts on iPhone.",
-"pics": [
-"choices/C1/a-phone.jpg"
-],
-"clip": null,
-"pc": "choices/C1/a-pc.jpg"
-},
-{
-"name": "Sign in first",
-"line": "How the website works today. Every career is saved online from the start, but some people leave at this screen.",
-"pics": [
-"choices/C1/b-phone.jpg"
-],
-"clip": null,
-"pc": "choices/C1/b-pc.jpg"
-}
-],
-"note": "I recommend Play first. This only decides the website; the phone apps already play without an account. Not finished: delete account, the iPhone's Apple button (needs a developer account) and a real guest sign-in test."
-},
+"again": null,
 "pack": "p02"
 },
 {
@@ -723,6 +701,11 @@
 "seen": false
 },
 "clip": null,
+"reply": {
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -765,6 +748,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -806,6 +794,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -847,6 +840,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -888,6 +886,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -929,6 +932,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Being redesigned",
+"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -970,7 +978,13 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/D7.mp4",
+"clipNote": "Broken save: Move to Backups, tap again, the slot is free",
+"reply": {
+"state": "Being redesigned",
+"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -1011,7 +1025,13 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/D8.mp4",
+"clipNote": "Delete asks once more. The career then sits in Backups",
+"reply": {
+"state": "Being redesigned",
+"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -1053,6 +1073,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Being redesigned",
+"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -1095,6 +1120,11 @@
 },
 "clip": "clips/D10.mp4",
 "clipNote": "Refresh in a match: it says so, Kick off again starts it",
+"reply": {
+"state": "Being redesigned",
+"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+},
+"again": null,
 "pack": "p03"
 },
 {
@@ -1215,10 +1245,55 @@
 },
 "clip": null,
 "reply": {
-"state": "Doing now",
-"text": "You said the home screen is not good enough and should change with each career. Three new directions are being made. You pick one here when they land."
+"state": "Three new menus to pick from",
+"text": "You said the home screen is poor and you like it changing with each career. All three change with your club, your name, your number and how far you have got. Play the videos to see the whole journey. They are on a test page, so the game still has the old menu."
 },
 "again": null,
+"choices": {
+"ask": "Which of these three should be the first thing players see when they open the game?",
+"list": [
+{
+"name": "You",
+"line": "Your player from behind, name and number on your club's shirt. The place grows with you, from a park at sunrise to lifting the Golden Ball.",
+"pics": [
+"choices/E1/a-new.jpg",
+"choices/E1/a-nonleague.jpg",
+"choices/E1/a-league.jpg",
+"choices/E1/a-premier.jpg",
+"choices/E1/a-golden.jpg"
+],
+"clip": "choices/E1/a.mp4",
+"pc": "choices/E1/a-pc.jpg"
+},
+{
+"name": "The ball",
+"line": "One battered old football turns to gold, panel by panel, as your career climbs. Your club's scarf lies in front with your name on it.",
+"pics": [
+"choices/E1/b-new.jpg",
+"choices/E1/b-nonleague.jpg",
+"choices/E1/b-league.jpg",
+"choices/E1/b-premier.jpg",
+"choices/E1/b-golden.jpg"
+],
+"clip": "choices/E1/b.mp4",
+"pc": "choices/E1/b-pc.jpg"
+},
+{
+"name": "Your name",
+"line": "Your name, bigger every time: chalk on a wall, a bedsheet, a mural, the whole home end, then lights over the stadium.",
+"pics": [
+"choices/E1/c-new.jpg",
+"choices/E1/c-nonleague.jpg",
+"choices/E1/c-league.jpg",
+"choices/E1/c-premier.jpg",
+"choices/E1/c-golden.jpg"
+],
+"clip": "choices/E1/c.mp4",
+"pc": "choices/E1/c-pc.jpg"
+}
+],
+"note": "I'd pick You: it is your shirt, your club and your skin tone and hair, so nobody else's menu looks like yours. The game still has today's menu; the one you pick goes in next. Pictures only so far, no sound. Try all three with your own save on the Main menu choices test page."
+},
 "pack": "p04"
 },
 {
@@ -1502,7 +1577,7 @@
 "seen": true
 },
 "clip": "clips/E8.mp4",
-"clipNote": "The 3D line, How to fix opens the steps, the cross hides it",
+"clipNote": "The 3D line: How to fix opens the steps, cross hides it",
 "pack": "p05"
 },
 {
@@ -1582,7 +1657,7 @@
 "seen": true
 },
 "clip": "clips/F2.mp4",
-"clipNote": "Tap a head: the six real 3D heads, what you tap you get",
+"clipNote": "Tap a head: six real 3D heads. What you tap you get",
 "pack": "p05"
 },
 {
@@ -1816,7 +1891,7 @@
 "G2",
 "G11"
 ],
-"realPic": null,
+"realPic": "real/G1.jpg",
 "built": {
 "status": "built",
 "what": "The trial's Exit button is now Main menu and opens the game's own menu. A Settings cog sits beside it on every drill.",
@@ -1858,16 +1933,17 @@
 "G4",
 "G11"
 ],
-"realPic": null,
+"realPic": "real/G2.jpg",
 "built": {
 "status": "built",
 "what": "The trial's free kick is always the gentle one: 17 metres out, two men in the wall and a weak keeper.",
-"differs": null,
+"differs": "The hint under the pitch ran off the bottom in the build I watched. Fixed since, not watched again.",
 "check": "Trial, drill two.",
 "numbers": "Now always 17 m out with 2 in the wall",
 "seen": true
 },
-"clip": null,
+"clip": "clips/G2.mp4",
+"clipNote": "Two men in the wall, 17 metres out: drag, run up, strike",
 "pack": "p06"
 },
 {
@@ -1898,7 +1974,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/G3.mp4",
+"clipNote": "Drill over, next drill's name, 3-2-1, straight on. No score",
 "pack": "p06"
 },
 {
@@ -1931,7 +2008,7 @@
 "G2",
 "G3"
 ],
-"realPic": null,
+"realPic": "real/G4.jpg",
 "built": {
 "status": "built",
 "what": "The cones come first and are always close and wide. The free kick is second.",
@@ -1974,7 +2051,7 @@
 "G4",
 "G6"
 ],
-"realPic": null,
+"realPic": "real/G5.jpg",
 "built": {
 "status": "built",
 "what": "Take him on is now the match's own dribble from above, thumb stick and stamina bar included. Three easy men, one go. The old first-person version is gone from the trial.",
@@ -1983,7 +2060,8 @@
 "numbers": "Test player gets past all three: 85 to 100 in 100 knocking it past them, 13 in 100 running straight",
 "seen": true
 },
-"clip": null,
+"clip": "clips/G5.mp4",
+"clipNote": "The match's own dribble: flick the stick to knock it past him",
 "pack": "p06"
 },
 {
@@ -2015,7 +2093,7 @@
 "links": [
 "G5"
 ],
-"realPic": null,
+"realPic": "real/G6.jpg",
 "built": {
 "status": "built",
 "what": "Find the pass is now training's Pick the Pass on the match pitch: tap the free man before the bar runs out. Five goes, new pictures if you re-open.",
@@ -2024,7 +2102,8 @@
 "numbers": "10,000 pictures checked, 2 or 3 men each; the man on the left is right in 36 of 100",
 "seen": true
 },
-"clip": null,
+"clip": "clips/G6.mp4",
+"clipNote": "Tap the free man before the bar runs out: Right man",
 "pack": "p06"
 },
 {
@@ -2054,16 +2133,17 @@
 "links": [
 "G11"
 ],
-"realPic": null,
+"realPic": "real/G7.jpg",
 "built": {
 "status": "built",
 "what": "The scout's card after the trial mentions your last penalty, whether you scored or missed it.",
-"differs": null,
+"differs": "Watched with a missed penalty only. The line for a scored one is checked by reading.",
 "check": "Finish the trial by taking the last penalty, read the line under the title.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/G7.mp4",
+"clipNote": "Score the last penalty: the scout says He saw that winner",
 "pack": "p06"
 },
 {
@@ -2093,7 +2173,7 @@
 "links": [
 "G7"
 ],
-"realPic": null,
+"realPic": "real/G8.jpg",
 "built": {
 "status": "built",
 "what": "Every trial how-to card is one headline and one short line.",
@@ -2134,14 +2214,14 @@
 "G10",
 "G12"
 ],
-"realPic": null,
+"realPic": "real/G9.jpg",
 "built": {
 "status": "built",
 "what": "New trials only get the two events that set the scene. The ones that made a drill harder no longer turn up.",
-"differs": null,
+"differs": "One of the two events watched. The picture shows its old heading; it is shorter now, not watched again.",
 "check": "Start a few new trials.",
-"numbers": null,
-"seen": false
+"numbers": "20,000 pretend trials: 58% no event, 21% legend watching, 21% packed touchline, no others.",
+"seen": true
 },
 "clip": null,
 "pack": "p07"
@@ -2176,11 +2256,11 @@
 "G9",
 "G12"
 ],
-"realPic": null,
+"realPic": "real/G10.jpg",
 "built": {
 "status": "built",
 "what": "No trial event makes a drill harder any more.",
-"differs": null,
+"differs": "Checked by numbers: 20,000 pretend trials gave only the two harmless events. One of them was watched.",
 "check": "Start a few new trials.",
 "numbers": null,
 "seen": false
@@ -2216,14 +2296,14 @@
 "links": [
 "G12"
 ],
-"realPic": null,
+"realPic": "real/G11.jpg",
 "built": {
 "status": "built",
 "what": "Closing and re-opening the game during the trial no longer makes it secretly harder.",
-"differs": null,
+"differs": "Watched on the free kick only, from a save marked as re-opened five times: still 17 metres, two men.",
 "check": "Close the game mid-trial, open it again: same difficulty.",
-"numbers": null,
-"seen": false
+"numbers": "500 of 500 pretend trials had the same drills after five re-openings.",
+"seen": true
 },
 "clip": null,
 "pack": "p07"
@@ -2262,14 +2342,14 @@
 "G14",
 "H1"
 ],
-"realPic": null,
+"realPic": "real/G12.jpg",
 "built": {
 "status": "built",
 "what": "The scout talks about your last penalty in proper English, and finds no fault with a perfect trial.",
-"differs": null,
+"differs": "Scored, missed and perfect versions watched from prepared saves, not from trials played to the end.",
 "check": "After the trial, tap through what the scout says.",
 "numbers": null,
-"seen": false
+"seen": true
 },
 "clip": "clips/G12.mp4",
 "clipNote": "Tap: he mentions the winning penalty, then your first touch",
@@ -2333,7 +2413,7 @@
 "G12",
 "H1"
 ],
-"realPic": null,
+"realPic": "real/G14.jpg",
 "built": {
 "status": "built",
 "what": "One 3D scout with a coat, flat cap, scarf and notebook is on both screens after the trial. The second now says You have an offer from, then the club.",
@@ -2342,7 +2422,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/G14.mp4",
+"clipNote": "The same scout on both screens, then You have an offer from",
 "pack": "p07"
 },
 {
@@ -2380,7 +2461,7 @@
 "differs": "Card G12 landed first and softened his \"nowhere near it\" line; I kept that wording.",
 "check": "Finish a trial, tap through the scout's lines, read the green offer card.",
 "numbers": null,
-"seen": false
+"seen": true
 },
 "clip": "clips/H1.mp4",
 "clipNote": "His last lines, then the offer: £35, everyone starts on this",
@@ -2415,16 +2496,17 @@
 "links": [
 "H1"
 ],
-"realPic": null,
+"realPic": "real/H2.jpg",
 "built": {
 "status": "built",
 "what": "Summer wage talks show one offer beside your wage now, say \"The club\" instead of \"Interested Buyer\", and a white tip explains haggling the first time. Sponsor talks also show one true number.",
-"differs": "The green button says \"Ask for this\" instead of \"Set Asking Price\". Careers from before the unlock system see no tip.",
-"check": "End a season, open the window, pick a club, Negotiate. Drawn at phone size and checked, not in a running game.",
+"differs": "Button says \"Ask for this\". Old careers see no tip. The smaller plus and minus steps came later and are not watched.",
+"check": "End a season, open the window, pick a club, Negotiate.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/H2.mp4",
+"clipNote": "Negotiate: The club's one offer beside your wage now",
 "pack": "p07"
 },
 {
@@ -2454,7 +2536,8 @@
 "links": [],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/H5.mp4",
+"clipNote": "Tap to sign: the pen writes, a handshake, Welcome to your club",
 "pack": "p08"
 },
 {
@@ -2483,14 +2566,14 @@
 "sure": "seen",
 "proof": "Held the download back and opened the first match; then let it through. Checked all 48 North and South clubs: none has stored players.",
 "links": [],
-"realPic": null,
+"realPic": "real/H6.jpg",
 "built": {
 "status": "built",
 "what": "Every club in your league has a full team the moment you sign, with no download. Real players replace the made-up ones when they arrive, and goals already scored stay.",
-"differs": "Also covers the youth team, and a new division after going up or down.",
+"differs": "Watched with the player download held back: both elevens and the subs were there.",
 "check": "Sign for a club on slow signal, press Play: both elevens are there.",
 "numbers": "Clubs with a team at signing, no signal: 0 before, all of them after",
-"seen": false
+"seen": true
 },
 "clip": null,
 "pack": "p08"
@@ -2523,16 +2606,17 @@
 "links": [
 "H5"
 ],
-"realPic": null,
+"realPic": "real/I1.jpg",
 "built": {
 "status": "already",
 "what": "Breaking News was rebuilt on 24 Dec: it shows your own player, the same one as on Home, for signings, first goals and trophies. No photo faces are left on it.",
 "differs": "The page also has a new look (a front page), which Harry asked for on 24 Dec.",
 "check": "Sign for a club and watch the news page come up.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/I1.mp4",
+"clipNote": "Signed: Breaking News shows your own player, the Home one",
 "pack": "p08"
 },
 {
@@ -2648,7 +2732,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/I4.mp4",
+"clipNote": "Boots, then two pointers: your energy, then only Play",
 "pack": "p08"
 },
 {
@@ -2722,7 +2807,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/I6.mp4",
+"clipNote": "League, tap ?: the top five reach the Champions League",
 "pack": "p08"
 },
 {
@@ -2798,12 +2884,13 @@
 "built": {
 "status": "built",
 "what": "Tap your player on Home and he celebrates, with confetti; a second tap is a different celebration. A swipe on him now turns the page like anywhere else. He also celebrates by himself after a win.",
-"differs": "You can no longer drag him round to turn him. Not tried on a real phone, and the celebration after a win was not watched.",
+"differs": "You can no longer turn him by dragging. Not watched: real phone, after a win, raised hands in front of the tiles.",
 "check": "Home: tap him, then swipe across him",
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/J2.mp4",
+"clipNote": "Tap him: he celebrates. Tap again: a new one. Swipe: the Shop",
 "pack": "p09"
 },
 {
@@ -2842,7 +2929,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/J3.mp4",
+"clipNote": "In the Shop, swipe the big picture: the can changes both ways",
 "pack": "p09"
 },
 {
@@ -2882,7 +2970,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/J4.mp4",
+"clipNote": "Bottom bar: Training 2 and Phone 3 stay on every screen",
 "pack": "p09"
 },
 {
@@ -2965,7 +3054,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/J6.mp4",
+"clipNote": "One pop-up at a time: the sacking first, then your new star",
 "pack": "p09"
 },
 {
@@ -3036,7 +3126,8 @@
 "numbers": "11 of 11 draws kept secret in the test; 12 bracket rounds still name the opponent, as the card asked.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/K2.mp4",
+"clipNote": "The results only say Next: the draw. The draw shows who",
 "pack": "p09"
 },
 {
@@ -3077,7 +3168,8 @@
 "numbers": "Before: awards came last. After: first. Seen running: staying, relegated and forced to move, and retiring, plus a refresh on the awards. Choosing to move was tested in numbers only.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/K3.mp4",
+"clipNote": "End of Season: awards, then Golden Ball, then the transfer window",
 "pack": "p10"
 },
 {
@@ -3109,16 +3201,17 @@
 "K3",
 "K17"
 ],
-"realPic": null,
+"realPic": "real/K4.jpg",
 "built": {
 "status": "already",
 "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh during your farewell brings you back to the final whistle, one tap from the farewell.",
-"differs": "No code changed. The saved place was checked by a small script, not yet by refreshing a running game.",
+"differs": "No code changed. Refreshed in a running game: back at the final whistle.",
 "check": "In season 20, reach the farewell, refresh the page.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/K4.mp4",
+"clipNote": "Refresh in your farewell: back to the final whistle, not Home",
 "pack": "p10"
 },
 {
@@ -3191,7 +3284,8 @@
 "numbers": "Before: 8 apps threw you out of the flat phone. After: none. All 8 opened; full screen and Back tried on 4.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/K6.mp4",
+"clipNote": "Flat phone: Shop and Sponsors open inside the phone, Back returns",
 "pack": "p10"
 },
 {
@@ -3233,7 +3327,8 @@
 "numbers": "Garden £5,000 to free. Casino from any age to 18. £3k shown as £3,500.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/K7.mp4",
+"clipNote": "Season 1 over: your agent gives you the garden, free",
 "pack": "p10"
 },
 {
@@ -3273,7 +3368,8 @@
 "numbers": "Seen on the cars, boots and cans shelves: same shelf, same item each time.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/K8.mp4",
+"clipNote": "Shop, gear, Back: the same shelf and the same item",
 "pack": "p10"
 },
 {
@@ -3310,7 +3406,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/K9.mp4",
+"clipNote": "Reputation, then Back: you are in Relationships again",
 "pack": "p10"
 },
 {
@@ -3340,14 +3437,14 @@
 "sure": "seen",
 "proof": "Started a new career, reached the trial and pressed Exit. It opened the website. A reload returned to stage 1.",
 "links": [],
-"realPic": null,
+"realPic": "real/K10.jpg",
 "built": {
 "status": "built",
 "what": "Leaving the trial now goes through the same main menu as the rest of the game, not a pop-up of its own.",
 "differs": null,
-"check": "Any trial drill, tap Main menu.",
+"check": "Any trial drill: Main menu, Continue. Then the cog, Back. Both return to the same drill.",
 "numbers": null,
-"seen": false
+"seen": true
 },
 "clip": "clips/K10.mp4",
 "clipNote": "Leaving the trial goes through the game's own main menu",
@@ -3418,7 +3515,8 @@
 "numbers": "4.5 every game: before 0 of 24 careers dropped, now all 24, about game 11. Normal play: 1 warning, 0 drops in 54 seasons. Way back at Arsenal: from 150+ weeks to typically 6 to 13, longest 16.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/K15.mp4",
+"clipNote": "You are dropped: one clear card, then the youth team",
 "pack": "p11"
 },
 {
@@ -3451,7 +3549,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/K16.mp4",
+"clipNote": "Refresh in the Shop: the game opens again on Home",
 "pack": "p11"
 },
 {
@@ -3488,12 +3587,13 @@
 "built": {
 "status": "already",
 "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh on Golden Ball night or in the summer window comes back to the same screen, not Home.",
-"differs": "No code changed. The saved place was checked by a small script, not yet by refreshing a running game.",
+"differs": "No code changed. Refreshed on both screens in a running game: both came back.",
 "check": "End a season, refresh on Golden Ball night.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/K17.mp4",
+"clipNote": "Refresh on Golden Ball night: you come back to the same night",
 "pack": "p11"
 },
 {
@@ -3563,7 +3663,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/K19.mp4",
+"clipNote": "Watch from the stands: result, cup scores, then the draw",
 "pack": "p11"
 },
 {
@@ -3595,16 +3696,17 @@
 "K22",
 "L2"
 ],
-"realPic": null,
+"realPic": "real/K20.jpg",
 "built": {
-"status": "already",
-"what": "Leo's bug fixes went on for everyone on 25 Dec. Back from Settings returns to the talks with the same club, starting from their first offer.",
-"differs": "No code changed. Checked by reading, not yet in a running game.",
+"status": "built",
+"what": "Back from Settings returns to the talks with the same club. The club's first offer is now the same each time, so leaving and coming back cannot be used to get a better one.",
+"differs": "The return was watched. The offer changed in that build (£9k to £11.5k); the fix is tested, not watched.",
 "check": "In summer talks, open Settings, press Back.",
 "numbers": null,
 "seen": false
 },
-"clip": null,
+"clip": "clips/K20.mp4",
+"clipNote": "In the talks: Settings, Back, and the same offer is there",
 "pack": "p11"
 },
 {
@@ -3639,12 +3741,13 @@
 "built": {
 "status": "already",
 "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh on the awards, the Golden Ball, the clubs or the renewal comes back to it, so a renewal is never skipped.",
-"differs": "No code changed. The saved place was checked by a small script, not yet by refreshing a running game.",
+"differs": "No code changed. Refreshed on the awards and on the contract window: both came back.",
 "check": "End a season with your contract running out, refresh on the awards.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/K21.mp4",
+"clipNote": "Refresh on Season Awards: the game comes back to the awards",
 "pack": "p11"
 },
 {
@@ -3683,7 +3786,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/K22.mp4",
+"clipNote": "Back from Settings lands on the youth team, not on Home",
 "pack": "p12"
 },
 {
@@ -3720,7 +3824,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/K23.mp4",
+"clipNote": "The top left bar says STAR PASS. Tap it: the pass opens",
 "pack": "p12"
 },
 {
@@ -3757,7 +3862,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/K24.mp4",
+"clipNote": "Achievements wait their turn: one set, 3 of 4, then 4",
 "pack": "p12"
 },
 {
@@ -3789,7 +3895,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/L1.mp4",
+"clipNote": "One press of Play: line-up for four seconds, then kick-off",
 "pack": "p12"
 },
 {
@@ -3822,16 +3929,17 @@
 "K20",
 "K21"
 ],
-"realPic": null,
+"realPic": "real/L2.jpg",
 "built": {
 "status": "built",
 "what": "Sim and Settings sit in the top corner for everyone, so Play As is clear. The match title is tighter beside them. No made-up squad can spell a real star any more, such as Ruben Dias or Theo Hernandez.",
-"differs": "The buttons and the most famous names were already fixed on 25 Dec; I finished the rest. Old careers keep the names already saved in them.",
-"check": "Press Play before any match and look at the top of the team sheet. Drawn at phone size and checked; not yet seen in a running game.",
+"differs": "Buttons watched. The title still took two lines in that build; the one-line title came later and is not watched.",
+"check": "Press Play before any match and look at the top of the team sheet.",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/L2.mp4",
+"clipNote": "Team sheet: Play As is clear, Sim and Settings in the corner",
 "pack": "p12"
 },
 {
@@ -3872,7 +3980,8 @@
 "numbers": "20 matches watched: 58 of 58 goals have a name (0 before).",
 "seen": true
 },
-"clip": null,
+"clip": "clips/L3.mp4",
+"clipNote": "Watch from the stands: who scored, why you were out, way back",
 "pack": "p12"
 },
 {
@@ -3979,16 +4088,17 @@
 "links": [
 "M4"
 ],
-"realPic": null,
+"realPic": "real/M1.jpg",
 "built": {
 "status": "built",
 "what": "Weather is on for everyone. The line-up says Windy, Rain or Clear and how good the pitch is, in bigger words. The match draws the rain and a wind arrow. Poor pitches in lower leagues are on too.",
-"differs": "Line-up words checked at phone size. The rain and wind arrow inside a match have not been watched yet.",
+"differs": "Rain and the wind arrow watched in the flat match, not in the 3D match.",
 "check": "Press Play before a windy or wet match and look under the date.",
 "numbers": "Your side's goals a match, 1,500 matches each: before 2.35; after 2.39 (Premier League), 2.39 (League Two), 2.40 (National League North). Every match in rain 1.88, clear 1.88.",
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M1.mp4",
+"clipNote": "Line-up says windy, then heavy rain; the match shows it",
 "pack": "p13"
 },
 {
@@ -4019,16 +4129,17 @@
 "links": [
 "M3"
 ],
-"realPic": null,
+"realPic": "real/M2.jpg",
 "built": {
 "status": "built",
-"what": "The first help line waits until the ball is yours, says less, and an arrow shows the pull.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
+"what": "In a new career the first help line waits until the ball is yours, says less, and an arrow shows which way to pull.",
+"differs": "Second look: the stamina bar and Power shot button showed through the line; now hidden until it goes",
+"check": "New career, first chance of the first match",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M2.mp4",
+"clipNote": "First chance ever: one short line, and an arrow shows the pull",
 "pack": "p13"
 },
 {
@@ -4062,9 +4173,16 @@
 "M4"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "On a computer the match sits on the left and a live map of the whole pitch on the right, with the keys written under it. Phones are unchanged.",
+"differs": null,
+"check": "Play a match on a computer, window wider than a phone",
+"numbers": "Match picture on a phone: 366 of 390 wide, as before",
+"seen": false
+},
 "clip": "clips/M3.mp4",
-"clipNote": "Test page only: match left, whole pitch right. Not in the game yet",
+"clipNote": "Test page only: match left, whole pitch right. Not in game",
 "pack": "p13"
 },
 {
@@ -4107,7 +4225,8 @@
 "numbers": "Even sides, 2,000 matches: shots 12.9 to 24.7, corners 0 to 10.9, goals 2.4 to 2.8, your chances 6.2 to 5.7. Much stronger side at home: ball 65.5% before, 72.3% with the old version of this, 65.7% now; your chances 10.6 to 8.8.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M4.mp4",
+"clipNote": "More going on between your chances: shots and corners, both sides",
 "pack": "p13"
 },
 {
@@ -4213,16 +4332,17 @@
 "M9",
 "M8"
 ],
-"realPic": null,
+"realPic": "real/M7.jpg",
 "built": {
 "status": "built",
-"what": "Each energy button says how much energy it leaves you at 90'.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
+"what": "Each energy button says what it leaves you: for example 72 left at 90', or Empty at 78'.",
+"differs": "Second look: the icon cut into the words Low, Medium and High; fixed",
+"check": "Any match, the three energy buttons at the bottom",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M7.mp4",
+"clipNote": "Each energy button says what is left at 90 minutes",
 "pack": "p13"
 },
 {
@@ -4255,16 +4375,17 @@
 "links": [
 "M7"
 ],
-"realPic": null,
+"realPic": "real/M8.jpg",
 "built": {
 "status": "built",
-"what": "Half time shows the first half in numbers and a line from the manager.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
+"what": "Half time shows shots and possession, your own first half in numbers, and one line from the manager.",
+"differs": null,
+"check": "Any match, half time",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M8.mp4",
+"clipNote": "Half time: shots, the ball, your half, the manager speaks",
 "pack": "p13"
 },
 {
@@ -4297,16 +4418,17 @@
 "links": [
 "M7"
 ],
-"realPic": null,
+"realPic": "real/M9.jpg",
 "built": {
 "status": "built",
-"what": "The fourth official's board says you are coming off and why, with a warning line first.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
-"numbers": null,
-"seen": false
+"what": "A yellow line warns you before you come off. Then the fourth official's board shows your number, who comes on, and why.",
+"differs": null,
+"check": "Start a match tired and play on High",
+"numbers": "Test match from 45 energy on High: warned at 77', off at 84'",
+"seen": true
 },
-"clip": null,
+"clip": "clips/M9.mp4",
+"clipNote": "A warning first, then the board: your number, who, why",
 "pack": "p14"
 },
 {
@@ -4347,7 +4469,8 @@
 "numbers": "5,000 matches: 0 cards before; now 3.85 yellows a match (real 3.8) and a sending off in 1 match of 6. Ten men from the start: that side scores 1.15, not 1.39, and lets in 1.64, not 1.31.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M10.mp4",
+"clipNote": "A yellow card shows in the commentary, with the man's name",
 "pack": "p14"
 },
 {
@@ -4379,7 +4502,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M11.mp4",
+"clipNote": "Hold too long and he fouls you: a free kick or penalty",
 "pack": "p14"
 },
 {
@@ -4409,7 +4533,8 @@
 "links": [],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M12.mp4",
+"clipNote": "Added time: the clock runs on past 90, and so does the match",
 "pack": "p14"
 },
 {
@@ -4439,7 +4564,8 @@
 "links": [],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M13.mp4",
+"clipNote": "Tap SCORES: every other match in the league, live",
 "pack": "p14"
 },
 {
@@ -4480,7 +4606,8 @@
 "numbers": "300 matches: repeats inside a match 11.6 to 0.01, lines shared with the match before 13.3 to 0.7 (both before numbers are with the livelier match on; the old quiet match shared about 6).",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M14.mp4",
+"clipNote": "The lines know the score and the time left. Read them",
 "pack": "p14"
 },
 {
@@ -4545,7 +4672,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M16.mp4",
+"clipNote": "A tight angle: little goal to aim at. This one is saved",
 "pack": "p14"
 },
 {
@@ -4752,7 +4880,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M21.mp4",
+"clipNote": "Make the pass, and it comes back to you for a volley",
 "pack": "p15"
 },
 {
@@ -4828,7 +4957,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M23.mp4",
+"clipNote": "Free kick: over the wall, and the keeper saves it",
 "pack": "p15"
 },
 {
@@ -4861,7 +4991,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M24.mp4",
+"clipNote": "Penalty: aim, run up, strike. Off the post, he scores the rebound",
 "pack": "p15"
 },
 {
@@ -5103,11 +5234,11 @@
 "links": [
 "M29"
 ],
-"realPic": null,
+"realPic": "real/M30.jpg",
 "built": {
 "status": "built",
 "what": "After your pass the picture keeps you, the ball and the goal in view while the move plays on. It never turns, and players never get smaller than about 16 pixels.",
-"differs": "The picture may widen a little when all three cannot fit.",
+"differs": "The picture may widen a little. Watched on the chances test page, which plays the real match, not in a career match.",
 "check": "Pass from any open-play chance and watch your run until the move ends.",
 "numbers": "60 passes of each of 6 kinds: ball off screen up to 14.9% before, 1.9% after; goal off screen up to 21.9% before, 0% after; you, never lost",
 "seen": true
@@ -5185,13 +5316,14 @@
 "realPic": null,
 "built": {
 "status": "built",
-"what": "A new captain gets one clear box on the pitch, once; the small line only confirms orders.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
+"what": "On your first chance as captain one clear box says how to order a run and a lay-off, once. After that a small line only confirms your orders.",
+"differs": "Second look: the box never appeared for anybody, because the game marked it as seen before kick-off; fixed",
+"check": "As a new captain, the first chance from open play",
 "numbers": null,
 "seen": false
 },
-"clip": null,
+"clip": "clips/M34.mp4",
+"clipNote": "As captain, drag a team-mate and an arrow orders his run",
 "pack": "p16"
 },
 {
@@ -5234,7 +5366,8 @@
 "numbers": "Step-over, men beaten in 100: 85 without, 88 with Technique 65, 89 with 95.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M35.mp4",
+"clipNote": "Power shot: arm it, let go, tap the green circle fast",
 "pack": "p17"
 },
 {
@@ -5384,7 +5517,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M41.mp4",
+"clipNote": "One orange arrow shows direction and power as you drag",
 "pack": "p17"
 },
 {
@@ -5417,16 +5551,17 @@
 "M26",
 "M41"
 ],
-"realPic": null,
+"realPic": "real/M42.jpg",
 "built": {
 "status": "built",
-"what": "The pretend player in the shot tests hits a still ball too.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
+"what": "A ball at your feet always sits still on the strike screen. Only a ball that is really in the air moves.",
+"differs": null,
+"check": "Any shot from the ground",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M42.mp4",
+"clipNote": "The ball sits still on the strike screen, every time",
 "pack": "p17"
 },
 {
@@ -5457,16 +5592,17 @@
 "links": [
 "M40"
 ],
-"realPic": null,
+"realPic": "real/M43.jpg",
 "built": {
 "status": "built",
-"what": "Result words say who did it: CAUGHT, LOOSE BALL and CLEARED.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
+"what": "The word after a chance says who did it: CAUGHT when the keeper holds it, LOOSE BALL, or CLEARED.",
+"differs": null,
+"check": "Shoot softly at the keeper",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M43.mp4",
+"clipNote": "He holds the ball, so the word is CAUGHT, not SAVED",
 "pack": "p17"
 },
 {
@@ -5498,16 +5634,17 @@
 "links": [
 "M45"
 ],
-"realPic": null,
+"realPic": "real/M44.jpg",
 "built": {
 "status": "built",
 "what": "A corner or a cross stays side-on until the ball is won, saved or out. The picture no longer jumps to the far-away upright view, and the players stay the same size.",
-"differs": null,
+"differs": "Watched on the chances test page, which plays the real match, not in a career match.",
 "check": "Play a match, hit a corner or a cross, and watch the picture until the move ends.",
 "numbers": "Goals from 2,000 crosses 45.1% before, 45.4% after; 2,000 corners 27.9% before and after",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M44.mp4",
+"clipNote": "Side-on from the kick until the ball is won",
 "pack": "p17"
 },
 {
@@ -5541,16 +5678,17 @@
 "M44",
 "M46"
 ],
-"realPic": null,
+"realPic": "real/M45.jpg",
 "built": {
 "status": "built",
 "what": "Tight angles are shown side-on, like cutbacks. Penalties stay upright. The two older cameras nobody used are gone, with the New framing test switch in the developer settings.",
-"differs": "Tight angles are now about 1 in 20 chances, not 1 in 5.",
+"differs": "Now about 1 in 20 chances, not 1 in 5. Watched on the chances test page, not in a career match.",
 "check": "Any tight-angle chance in a match.",
 "numbers": "Empty grass 54% before, 24% after; someone cut off 79% before, 0% after; players 25 before, 30 pixels tall after; goals 32.1% before and after",
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M45.mp4",
+"clipNote": "Tight angles are side-on now: nobody cut off, less empty grass",
 "pack": "p18"
 },
 {
@@ -5582,16 +5720,17 @@
 "links": [
 "M45"
 ],
-"realPic": null,
+"realPic": "real/M46.jpg",
 "built": {
 "status": "built",
 "what": "In a build-up the picture is aimed between the man who hits a pass and the man it is for. It pulls out only for a pass too long to fit, then settles on your chance.",
-"differs": "About a third of build-ups pull out by a quarter or more, double at most: many passes are 30 metres.",
+"differs": "About a third of build-ups pull out by a quarter or more. Watched on the chances test page. The offside ending is tested, not watched.",
 "check": "Watch the move before any chance, best with a long ball.",
 "numbers": "Either man off screen over 0.3 seconds: 58% before, 9% after; receiver 30% before, 1% after; ball never lost; sharpest change of camera speed 18 before, 57 after, limit 60",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M46.mp4",
+"clipNote": "The passer and the receiver both stay in the picture",
 "pack": "p18"
 },
 {
@@ -5620,7 +5759,8 @@
 "links": [],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M49.mp4",
+"clipNote": "You are always there, a star over your head",
 "pack": "p18"
 },
 {
@@ -5681,7 +5821,7 @@
 "links": [
 "M52"
 ],
-"realPic": null,
+"realPic": "real/M51.jpg",
 "built": {
 "status": "built",
 "what": "From 85 minutes, level or one down, your chance now has a heartbeat and rising crowd, slow motion if it is going in, a huge roar and the commentator's late call, for every player. No banner.",
@@ -5722,14 +5862,14 @@
 "links": [
 "M51"
 ],
-"realPic": null,
+"realPic": "real/M52.jpg",
 "built": {
 "status": "built",
 "what": "The Sound lab opens on Now against new: kick (three strengths), net, gloves, crowd, whistle and post, one tap each, equally loud, then Keep or Use new. A new post sound was made. No match sound changed.",
 "differs": "I cannot hear sound, so the new post sound needs your ear",
 "check": "Sound lab test page, first tab",
 "numbers": "7 sounds to answer, your header stays",
-"seen": false
+"seen": true
 },
 "clip": "clips/M52.mp4",
 "clipNote": "Sound on: Now, then New, for the hard kick and net",
@@ -5791,16 +5931,17 @@
 "sure": "measured",
 "proof": "Ran 3,000 kicks each. After five left: left scores 61% (75% now). But right, if you know, scores 83% (74% now).",
 "links": [],
-"realPic": null,
+"realPic": "real/M54.jpg",
 "built": {
 "status": "built",
 "what": "Keepers in real matches and shootouts remember your last five penalties and lean towards your usual side, never every time. A card tells you after the kick. Mixing it up costs nothing.",
 "differs": "A second card, He guessed wrong, shows when you score by going the other way",
 "check": "Take penalties to the same side a few times in a career",
 "numbers": "Same corner: 73 in 100 score before, 61 now. Mixed up: 75.0 before, 74.9 now (3,000 kicks each)",
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M54.mp4",
+"clipNote": "Five to the same side: he dives there, then tells you why",
 "pack": "p18"
 },
 {
@@ -5830,16 +5971,17 @@
 "sure": "seen",
 "proof": "Set up a second leg after losing the first 2-1 and played to 53 minutes. The code has no total score on either screen.",
 "links": [],
-"realPic": null,
+"realPic": "real/M55.jpg",
 "built": {
 "status": "built",
-"what": "The first-leg lookup fits the newest season types.",
-"differs": "Not double-checked yet; the full note follows.",
-"check": null,
-"numbers": null,
-"seen": false
+"what": "In a second leg the total over both games shows under the score, and changes with each goal.",
+"differs": null,
+"check": "Any second leg",
+"numbers": "For example BOLTON LEAD 2-1 ON AGGREGATE, then LEVEL 2-2",
+"seen": true
 },
-"clip": null,
+"clip": "clips/M55.mp4",
+"clipNote": "The total over both legs, under the score, changes with the goal",
 "pack": "p19"
 },
 {
@@ -5914,7 +6056,8 @@
 "numbers": "80 recordings under 2 MB; 40 videos up to about 40 MB",
 "seen": false
 },
-"clip": null,
+"clip": "clips/M57.mp4",
+"clipNote": "Sound on: your goal as recorded, then the replays",
 "pack": "p19"
 },
 {
@@ -5948,7 +6091,14 @@
 "G6"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "The old five-a-side test page and the old trial stages nobody could reach are deleted.",
+"differs": null,
+"check": "Admin menu, Match tests: no Five-a-side",
+"numbers": null,
+"seen": false
+},
 "clip": null,
 "pack": "p19"
 },
@@ -5980,14 +6130,14 @@
 "sure": "measured",
 "proof": "Opened on screen; 20,000 pretend runs per skill level. Skill levels are guesses: average about £1.25 back per £1 at best, poor players lose.",
 "links": [],
-"realPic": null,
+"realPic": "real/M59.jpg",
 "built": {
 "status": "built",
 "what": "Goalie Mode has one paid go a week. The stake is a tenth of your weekly wage and the top prize is written underneath. Every other go is for fun. It keeps its own ball.",
 "differs": null,
 "check": "Casino, Goalie Mode",
 "numbers": "Before: stakes to £2bn, no limit, a sharp player got £10 per £1. Now: at best 1.2 weeks of wages a week",
-"seen": false
+"seen": true
 },
 "clip": "clips/M59.mp4",
 "clipNote": "One paid go a week: stake and top prize shown. Then save",
@@ -6025,8 +6175,15 @@
 "M58",
 "M68"
 ],
-"realPic": null,
-"built": null,
+"realPic": "real/M60.jpg",
+"built": {
+"status": "built",
+"what": "The five story games on the pitch keep Stop and the story line above the picture and the score below it, so nothing covers the play.",
+"differs": "Head tennis stays, because headers are back in the game. Only the duel was looked at while running; the other four use the same frame",
+"check": "A story with a duel, penalties, head tennis, the charity match or fives",
+"numbers": null,
+"seen": true
+},
 "clip": null,
 "pack": "p19"
 },
@@ -6101,7 +6258,14 @@
 "M66"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "Four match test pages are deleted because their ideas are in the game: Leo's Oct 13 update, Dribble on a stick, PC match and Shootout habits. Six stay.",
+"differs": "Leo was not asked first, and two of the four were Leo's. The Oct 13 switches are still in Settings, Updates",
+"check": "Admin menu, Match tests: six pages",
+"numbers": "11 pages to 6 (Five-a-side went with M58)",
+"seen": false
+},
 "clip": null,
 "pack": "p19"
 },
@@ -6135,7 +6299,14 @@
 "M58"
 ],
 "realPic": null,
-"built": null,
+"built": {
+"status": "built",
+"what": "Every check on the card that was red is green again. Two were real faults and are fixed; the others followed the game or ran too slowly. Rule: nothing goes live while one is red.",
+"differs": "Seven men in four of your long-shot drawings moved, at most 2.7 metres: please look",
+"check": "The before and after picture of the four drawings",
+"numbers": "Long-shot faults 36 in 300 to 9. Simulated passes forward 49% to 51% in the worst match. Two checks: about an hour to 49 seconds, 38 minutes to 5",
+"seen": true
+},
 "clip": null,
 "pack": "p20"
 },
@@ -6209,7 +6380,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M65.mp4",
+"clipNote": "Tap the clock: the match runs 1, 2, 4 or 8 times as fast",
 "pack": "p20"
 },
 {
@@ -6241,16 +6413,17 @@
 "E4",
 "M62"
 ],
-"realPic": null,
+"realPic": "real/M66.jpg",
 "built": {
 "status": "built",
 "what": "Every kick, save and post is felt by everyone: the short freeze, flash, thud and buzz. The switch is gone, and phones set to Old get it too.",
 "differs": null,
 "check": "Settings, Updates, Oct 13 gameplay update: no Match feel row",
 "numbers": null,
-"seen": false
+"seen": true
 },
-"clip": null,
+"clip": "clips/M66.mp4",
+"clipNote": "Every hit is felt: a short freeze, a flash, a thud",
 "pack": "p20"
 },
 {
@@ -6283,7 +6456,7 @@
 "E4",
 "M5"
 ],
-"realPic": null,
+"realPic": "real/M67.jpg",
 "built": {
 "status": "built",
 "what": "About 1 chance in 10 in open play is copied from a real match, for every position. On for everyone, and both switches are gone.",
@@ -6292,7 +6465,8 @@
 "numbers": "Striker 6.7% to 10.1% of open-play chances, winger 4.0% to 10.1%",
 "seen": false
 },
-"clip": null,
+"clip": "clips/M67.mp4",
+"clipNote": "This chance is copied from a real match, build-up included",
 "pack": "p20"
 },
 {

@@ -1,17 +1,19 @@
-/** You: your name and colour, how the hub looks here, messages on this phone, your password and where you are signed in. */
+/** You: your name and colour, how the hub looks here, the app, messages on this phone, your password and where you are signed in. */
 import { Eye, EyeOff, Laptop, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { PERSON_COLOURS } from "../../../../shared/lists";
 import { Answer, Button, Crest, Dialog, Field, IconButton, Input, Notice, Seg, sure, toast } from "../../kit";
 import { changeBook, useBook } from "../../lib/hub";
 import { lookNow, setLook, type Look } from "../../lib/look";
+import { inApp } from "../../lib/install";
 import { useMe, useWhen } from "../../lib/me";
 import { pushState, turnOffPush, turnOnPush, type PushState } from "../../lib/push";
 import { signOut } from "../../shell/Shell";
+import { AppButton } from "../app/open";
 import { AutoText, Part, reason, useKeep } from "./bits";
 import css from "./settings.module.css";
 
-export function You() { return <><Part title="You"><Me /></Part><Part small title="Look"><LookPick /></Part><Phone /><SignIn /></>; }
+export function You() { return <><Part title="You"><Me /></Part><Part small title="Look"><LookPick /></Part><Part small title="The app"><div className={css.line}><p>{inApp() ? "You're in it. Get it on your other phone or computer too." : "The hub in a window of its own, on your phone and your computer."}</p><AppButton /></div></Part><Phone /><SignIn /></>; }
 
 const NAMES = ["Green", "Blue", "Purple", "Orange", "Pink", "Teal"];
 function Me() {
@@ -39,7 +41,7 @@ function whereToAllow(): ReactNode {
 const said = () => typeof Notification !== "undefined" && Notification.permission === "denied";
 const stateNow = async (): Promise<PushState> => { const s = await pushState().catch((): PushState => "cant"); return s !== "on" && said() ? "blocked" : s; };
 
-const apple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), onHome = () => matchMedia("(display-mode: standalone)").matches || !!(navigator as { standalone?: boolean }).standalone;
+const apple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), onHome = inApp;
 const Thing = ({ name }: { name: string | null }) => { const I = /iPhone|iPad|Android/.test(name ?? "") ? Smartphone : Laptop; return <I aria-hidden />; };
 function Phone() {
   const [state, setState] = useState<PushState | null>(null), [busy, setBusy] = useState(false), q = useBook("phones.list", {}), others = q.data?.filter((p) => !p.here), when = useWhen(), here = /iPhone|iPad|Android/.test(navigator.userAgent) || apple() ? "phone" : "computer", look = useCallback(() => { void stateNow().then(setState); }, []);
@@ -52,7 +54,7 @@ function Phone() {
       {state === "on" && <div className={css.line}><p>On. The hub tells this {here} when something needs a person.</p><Button busy={busy} onClick={() => void flip(turnOffPush, "Messages are off here")}>Turn them off</Button></div>}
       {state === "off" && <div className={css.line}><p>Get a message when a post waits for you, has to be made by hand, or failed.</p><Button go busy={busy} onClick={() => void flip(turnOnPush, "Messages are on here")}>Turn them on</Button></div>}
       {state === "blocked" && <Notice><b>{onHome() ? `Messages from the hub are switched off on this ${here}.` : "Messages are switched off for this site in your browser."}</b><p>{whereToAllow()}</p></Notice>}
-      {state === "cant" && (apple() && !onHome() ? <div><p>Put the hub on your home screen first:</p><ol className={css.steps}><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open the hub from there and come back to this page.</li></ol></div> : <p className="dim">This browser can't show messages. Open the hub in a normal Chrome, Edge or Safari window.</p>)}
+      {state === "cant" && (apple() && !onHome() ? <div className={css.line}><p>First get the app. Then open it from your home screen, and turn them on there.</p><AppButton /></div> : <p className="dim">This browser can't show messages. Open the hub in a normal Chrome, Edge or Safari window.</p>)}
       {!!others?.length && <div><p className={css.lab}>Your other phones and computers</p><ul className={css.rows}>{others.map((p) => <li key={p.id}><Thing name={p.name} /><span><b>{p.name || "A phone or computer"}</b><small>{p.okAt ? `Last message ${when.ago(p.okAt)}` : `Added ${when.ago(p.at)}`}</small></span><Button small onClick={() => void changeBook("phones.remove", { id: p.id }, { says: "Taken out" }).then(look)}>Take out</Button></li>)}</ul></div>}
     </Part>
   );
