@@ -8,13 +8,13 @@ V_IN, V_OUT = (0.0, 1.7), (-4.1, 0.15)
 FACE = [(0.40, 0), (0.60, -22), (0.86, -84)]
 FEET = feet(
     R=[P(-0.42, -0.12, -0.10, -0.24, off=50),
-       V(-0.02, -0.17, 0.28, 0.06, yaw=-2, pitch=26),
-       V(0.0667, -0.19, 0.42, 0.42, yaw=-2, pitch=6),
-       V(0.1333, -0.19, 0.356, 0.58, yaw=-2, pitch=2),     # the sole is on top of the ball
-       V(0.2333, -0.205, 0.386, 0.38, yaw=-3, pitch=3),
-       V(0.3333, -0.22, 0.352, 0.22, yaw=-4, pitch=5),     # and has pulled it back
-       V(0.3667, -0.20, 0.425, 0.16, yaw=-6, pitch=6),
-       V(0.41, -0.03, 0.34, 0.06, yaw=-10, pitch=14),
+       V(-0.02, -0.17, 0.20, 0.06, yaw=-2, pitch=26),
+       V(0.0667, -0.19, 0.299, 0.42, yaw=-2, pitch=6),
+       V(0.1333, -0.19, 0.225, 0.58, yaw=-2, pitch=-2),     # the sole is on top of the ball
+       V(0.2333, -0.205, 0.265, 0.38, yaw=-3, pitch=3),
+       V(0.3333, -0.22, 0.235, 0.22, yaw=-4, pitch=5),     # and has pulled it back
+       V(0.3667, -0.20, 0.304, 0.16, yaw=-6, pitch=6),
+       V(0.41, -0.03, 0.219, 0.06, yaw=-10, pitch=14),
        V(0.4667, 0.00, 0.14, -0.06, yaw=-14, pitch=12),
        V(0.5333, 0.00, 0.06, 0.05, yaw=-16, pitch=4),      # the outside of it meets the ball
        V(0.60, -0.17, 0.06, 0.08, yaw=-30, pitch=2),       # and knocks it off to the right
