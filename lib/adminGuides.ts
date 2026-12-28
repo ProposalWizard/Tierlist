@@ -327,7 +327,7 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's \"Sign in to play\" screen gets a Play now — no sign-up button first.",
+      "Switch ON: the game's sign-in screen gets a Play now — no sign-up button first.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",

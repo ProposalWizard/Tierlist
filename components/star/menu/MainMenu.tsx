@@ -30,6 +30,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
 import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import { Confetti, GOLD, IconPicture, Plate } from "./IconBackdrop";
 import MusicButton from "./MusicButton";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
@@ -234,44 +235,18 @@ export default function MainMenu(p: MainMenuProps) {
   );
 }
 
-/** A picture that stays dark until it has decoded, then fades up (never a pop, never a half-drawn frame). */
-function Plate({ src, className, style }: { src: string; className: string; style?: CSSProperties }) {
-  const [ready, setReady] = useState(false);
-  const ref = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let alive = true;
-    const done = () => { if (alive) setReady(true); };
-    if (el.complete && el.naturalWidth) { (el.decode ? el.decode() : Promise.resolve()).then(done, done); }
-    else { el.onload = () => { (el.decode ? el.decode() : Promise.resolve()).then(done, done); }; el.onerror = done; }
-    return () => { alive = false; };
-  }, [src]);
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} src={src} alt="" decoding="async" draggable={false} className={`mm-plate ${className}`} data-ready={ready ? "" : undefined} style={style} />;
-}
-
-/** Confetti: few, slow, gold and white with a touch of the club colour. [x %, delay s, fall s, spin deg]. */
-const CONFETTI: [number, number, number, number][] = Array.from({ length: 16 }, (_, i) => {
-  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
-  return [Math.round(r(1) * 100), +(r(2) * 6).toFixed(2), +(5 + r(3) * 4).toFixed(2), Math.round(r(4) * 720 - 360)];
-});
 /** Camera flashes in the stands: [x %, y %, delay s]. */
 const FLASHES: [number, number, number][] = [[14, 34, 0.6], [82, 31, 1.5], [33, 38, 2.6], [64, 36, 3.4], [8, 40, 4.4], [91, 39, 5.1], [50, 33, 6.0], [24, 30, 7.2]];
 
 function Backdrop({ scene, theme, children }: { scene: MenuScene; theme: ClubTheme | null; children?: React.ReactNode }) {
   const { tier } = scene;
-  const conf = ["#f5c542", "#fff4cf", "#e8b130", "#ffffff", theme?.shirt ?? "#ffd86b", theme?.trim ?? "#f5c542"];
+  const conf = [...GOLD, theme?.shirt ?? "#ffd86b", theme?.trim ?? "#f5c542"];
   return (
     <div className="mm-bg" aria-hidden>
       {tier === "first" ? (
         // the app icon at the intro's last pose (BootScreen .lc-im: the crowd at 1.07, the cup at 1.13), so the
         // fade from "Tap to start" lands on the same picture
-        <div className="mm-icon">
-          <Plate src="/star/loading/intro-icon.webp" className="mm-icon-far" />
-          <div className="mm-icon-rays" />
-          <Plate src="/star/loading/intro-icon-cup.webp" className="mm-icon-near" />
-        </div>
+        <IconPicture />
       ) : (
         <div className={`mm-set mm-set-${tier}`}>
           {scene.picture && <Plate src={scene.picture} className="mm-photo" />}
@@ -288,11 +263,7 @@ function Backdrop({ scene, theme, children }: { scene: MenuScene; theme: ClubThe
       {theme && scene.scarves && <Scarves theme={theme} tier={tier} />}
       {children}
       <Shelf shelf={scene.shelf} more={scene.moreKinds} tier={tier} theme={theme} />
-      {scene.confetti && (
-        <div className="mm-conf">
-          {CONFETTI.map(([x, d, dur, r], k) => <i key={k} style={{ left: `${x}%`, "--d": `${d}s`, "--dur": `${dur}s`, "--r": `${r}deg`, background: conf[k % conf.length] } as CSSProperties} />)}
-        </div>
-      )}
+      {scene.confetti && <Confetti colours={conf} />}
       <div className="mm-shade" />
     </div>
   );

@@ -196,6 +196,7 @@ import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
 import MainMenu from "@/components/star/menu/MainMenu";
+import SignInScreen from "@/components/star/menu/SignInScreen";
 import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
 import { useShopLook } from "@/lib/star/shopLook";
@@ -3947,34 +3948,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // `signedIn` above. Nothing past this point (ProfileSetup included) ever
   // runs signed out.
   if (!signedIn) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center px-4">
-        <div className="max-w-sm w-full text-center">
-          <div className="text-3xl mb-3">⚽</div>
-          <h1 className="text-xl font-black text-white mb-2">{guestAccountsOn() ? "Start your career" : "Sign in to play"}</h1>
-          {guestAccountsOn() ? (
-            <p className="text-sm text-white/60 mb-6">
-              Play now and your career saves as you go. Sign in with Google any time to keep
-              it on every device.
-            </p>
-          ) : (
-          <p className="text-sm text-white/60 mb-6">
-            Road to the Golden Ball saves to your account, so your career follows you between
-            devices instead of being stuck on whichever one you started it on.
-          </p>
-          )}
-          {guestAccountsOn() && <div className="mb-3"><GuestPlayButton /></div>}
-          <a
-            href={`/auth?next=${GAME_PATH}`}
-            className={guestAccountsOn()
-              ? "inline-block w-full rounded-xl border border-white/20 px-5 py-3 text-sm font-black text-white active:scale-95"
-              : "inline-block w-full rounded-xl bg-emerald-500 px-5 py-3 text-sm font-black text-emerald-950 active:scale-95"}
-          >
-            Sign in
-          </a>
-        </div>
-      </div>
-    );
+    // the game's own title picture (card C1); guest play adds its button while it is switched on
+    return <SignInScreen next={GAME_PATH} guest={guestAccountsOn() ? <GuestPlayButton /> : undefined} />;
   }
 
   if (saveClash) {
