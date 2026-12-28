@@ -35,7 +35,7 @@ def curls(s, h):
     s.sheet(half(s.part(-.012, .126, -.045)), m=66, n=18, inner=4, thick=.034, lift=lambda a, t: .30 + .70 * sm(0, .3, t), hem=lambda a: -np.interp(np.abs(a), [1.05, 1.5, 2.0, 3.2], [.125, .165, .175, .165]), open=1.2, groove=.011, clumps=17, pic='curl', rep=6, wide=.030, turnIn=.010, rough=.004, knob=.0085, skirt=1.6, wave=lambda a, T, f, D: D * (.0065 * np.sin(T * 105 + 17 * a * .5 * np.pi) * sm(.05, .12, T))[:, None])
 def ponytail(s, h):
     """combed back tight, tied high at the crown, a full tail to her shoulder blades"""
-    t = np.array([0, .098, -.075]); s.sheet(pole(*t), m=96, n=10, thick=.0072, lift=lambda a, t: 1 - .62 * sm(.35, .95, t), groove=.0012, comb=.0016, clumps=13, inner=1, edge=.016, tuck=.0012, grow=.15); s.wisps(((1.02, .105, .010), (1.22, .070, .006), (-1.04, .115, .011), (-1.26, .065, .006)), r=.0052)
+    t = np.array([0, .098, -.075]); s.sheet(pole(*t), m=96, n=10, thick=.0072, lift=lambda a, t: 1 - (.62 - .42 * sm(1.6, 2.2, abs(a))) * sm(.35, .95, t), groove=.0012, comb=.0016, clumps=13, inner=1, edge=.016, tuck=.0012, grow=.15); s.wisps(((1.02, .105, .010), (1.22, .070, .006), (-1.04, .115, .011), (-1.26, .065, .006)), r=.0052)
     c = s.on(t[None], .004)[0]; o = nz(np.array([0, .55, -1.])); P = [c - o * .006, c + o * .018, c + o * .040 + [0, .004, 0]]; v = nz(np.array([0, .15, -1.])); p = P[-1]
     for i in range(9): v = nz(v * .52 + np.array([0, -1., -.02]) * .48); p = s.clear(p + v * .034, .030); P.append(p)
     P = np.array(P); k0 = np.linspace(0, 1, len(P))
@@ -54,16 +54,16 @@ def rows(s, h):
     for i in range(n):
         q0 = (i - (n - 1) / 2) / ((n - 1) / 2); a = np.sign(q0) * 3.0 * abs(q0) ** 1.05; f = hl(a); m = nz(np.array([np.sin(min(1.45, abs(a) * .95)) * np.sign(q0), np.cos(min(1.45, abs(a) * .95)) + .05, -.12])); m = m if abs(a) < 1.7 else nz(f * .5 + t * .5 + np.array([np.sign(q0) * .25, 0, 0])); u = np.linspace(0, 1, 90)[:, None]; D = nz((1 - u) ** 2 * f + 2 * u * (1 - u) * m * 1.25 + u * u * t); Q = s.on(D, .0022); F = inside(h, Q, **s.kw); k = np.where(F > .003)[0]
         if not len(k): continue
-        Q = Q[k[0]:]; sl = np.concatenate([[0], np.linalg.norm(np.diff(Q, axis=0), axis=1).cumsum()]); q = np.linspace(0, sl[-1], 13); Q = np.stack([np.interp(q, sl, Q[:, c]) for c in range(3)], 1); lines.append(Q); s.tube(Q, .0076 * np.interp(np.linspace(0, 1, 13), [0, .1, .7, 1], [.35, 1, .95, .55]), 6, 'braid', loose=np.zeros(13), down=.12, flat=.9)
+        Q = Q[k[0]:]; sl = np.concatenate([[0], np.linalg.norm(np.diff(Q, axis=0), axis=1).cumsum()]); q = np.linspace(0, sl[-1], 13); Q = np.stack([np.interp(q, sl, Q[:, c]) for c in range(3)], 1); lines.append(Q); s.tube(Q, .0076 * np.interp(np.linspace(0, 1, 13), [0, .1, .7, 1], [.35, 1, .95, .55]), 6, 'braid', loose=np.zeros(13), down=0., flat=.9)
     s.partings(lines, w=.0019, k=.8); c = s.on(t[None], .024)[0]; s.ball(c, .040, axis=t, squash=.72, pic='braid', m=24, n=9, swirl=1.6, groove=.16, ring=6, grow=.2)
 
 def low_bun(s, h):
     """a centre parting, smoothed down over the ears into a bun at the nape"""
-    tie = (0, -.050, -.10); s.drawn([(-1, tie), (1, tie)], -38, m=46, thick=.0095, comb=.0030, groove=.0008); c = s.on(np.array([tie]), .022)[0]; s.ball(c, .042, axis=nz(np.array([0, -.15, -1.])), squash=.72, m=26, n=9, swirl=1.7, groove=.14, ring=5, grow=.3)
+    tie = (0, -.050, -.10); s.drawn([(-1, tie), (1, tie)], -38, m=46, thick=.0095, comb=.0030, groove=.0008, grow=.05); c = s.on(np.array([tie]), .022)[0]; s.ball(c, .042, axis=nz(np.array([0, -.15, -1.])), squash=.72, m=26, n=9, swirl=1.7, groove=.14, ring=5, grow=.3)
 
 def plaits(s, h):
     """a centre parting and two plaits, forward over her shoulders"""
-    s.drawn([(k, (k * .062, -.055, -.062)) for k in (-1, 1)], -124, m=48, thick=.0085, fat=.0, comb=.0030, groove=.0008)
+    s.drawn([(k, (k * .062, -.055, -.062)) for k in (-1, 1)], -124, m=48, thick=.0085, fat=.0, comb=.0030, groove=.0008, grow=.05)
     s.wisps(((1.06, .095, .008), (1.27, .060, .005), (-1.05, .085, .008), (-1.27, .062, .005)))
     for side in (-1, 1):
         root = s.on(np.array([[side * .062, -.055, -.062]]), .004)[0]; P = [root, root + [side * .012, -.016, .000]]; p = P[-1]
@@ -73,13 +73,13 @@ def plaits(s, h):
 def crop(s, h):
     """short, swept up and across from the front, soft at the sides, close at the nape"""
     fr = lambda a: np.exp(-((a - .1) / .75) ** 2); w = lambda a, T, f, D: np.stack([.016 * fr(a) * sm(.03, .13, T), .020 * fr(a) * np.sin(np.pi * np.clip(T / T[-1], 0, 1)) ** .8, .004 * fr(a) * sm(.3, .9, T / T[-1])], 1)
-    s.sheet(pole(-.034, .112, -.030), m=88, n=14, thick=.021, lift=lambda a, t: (.45 + .55 * sm(0, .25, t)) * (1 - .80 * np.exp(-((abs(a) - 1.45) / .75) ** 2) * sm(.22, .7, t)) * (1 - .35 * np.exp(-(a / .8) ** 2) * sm(.8, 1, t)), groove=.0075, comb=.0016, clumps=19, inner=1, edge=.028, tuck=.0020, rough=.0014, wave=w, grow=1., fade=(-.03, .060))
+    s.sheet(pole(-.034, .112, -.030), m=88, n=14, thick=.021, lift=lambda a, t: (.45 + .55 * sm(0, .25, t)) * (1 - .72 * np.exp(-((abs(a) - 1.25) / .50) ** 2) * sm(.22, .7, t)) * (1 - .35 * np.exp(-(a / .8) ** 2) * sm(.8, 1, t)), groove=.0075, comb=.0016, clumps=19, inner=1, edge=.028, tuck=.0020, rough=.0014, wave=w, grow=1., fade=(-.085, .015))
 
 def pixie(s, h):
     """a soft pixie: a swept fringe, longer pieces in front of the ears and down the nape"""
     w = lambda a, T, f, D: np.stack([.022 * np.exp(-(a / .9) ** 2) * sm(.05, .17, T), 0 * T, 0 * T], 1)
     hem = lambda a: np.where((a > -.75) & (a < 1.0), .044 + .008 * np.sin(a * 11) - .012 * a, np.where((np.abs(a) > .98) & (np.abs(a) < 1.42), -.040 + .014 * np.sin(a * 17), np.where(np.abs(a) > 2.25, -.092 + .008 * np.sin(a * 15), np.nan)))
-    s.sheet(pole(-.040, .110, -.018), m=88, n=14, thick=.020, lift=lambda a, t: .35 + .65 * sm(0, .2, t), hem=hem, groove=.0050, comb=.0022, clumps=21, inner=1, edge=.036, rough=.0012, wave=w, grow=1., fade=(-.05, .055), skirt=.5, turnIn=.014)
+    s.sheet(pole(-.040, .110, -.018), m=88, n=14, thick=.020, lift=lambda a, t: .35 + .65 * sm(0, .2, t), hem=hem, groove=.0050, comb=.0022, clumps=21, inner=1, edge=.036, rough=.0012, wave=w, grow=.12, fade=(-.05, .055), skirt=.5, turnIn=.014)
 
 def natural(s, h):
     """a short natural afro, round, close at the sides"""
