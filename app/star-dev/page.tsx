@@ -1,5 +1,6 @@
 "use client";
 import { resetTeamSwitchesOnce } from "@/lib/star/teamSwitches";
+import { preloadRealMoments } from "@/lib/star/fhr/preloadRealMoments";
 import { surelyNotAdmin } from "@/lib/useIsAdmin";
 import { protectedClipIds } from "@/lib/star/goalLog";
 import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
@@ -1499,6 +1500,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   // test switches are for the team only: a player who changed one goes back to the normal setting, once (lib/star/teamSwitches.ts)
   useEffect(() => { void resetTeamSwitchesOnce(surelyNotAdmin); }, []);
+  // the real moments your matches use, fetched quietly once a career is open (lib/star/fhr/preloadRealMoments.ts)
+  const careerOpen = !!career;
+  useEffect(() => (careerOpen ? preloadRealMoments() : undefined), [careerOpen]);
 
   const handleSetPortrait = useCallback((portrait: string | undefined) => {
     setCareer(c => (c

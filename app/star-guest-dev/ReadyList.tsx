@@ -25,9 +25,9 @@ export default function ReadyList() {
     <Panel title="Ready to switch on?" note="do it in this order">
       <p className="text-lg font-black" data-guest-now>{got || failed ? guestNow(facts) : "Checking…"}</p>
       {failed && <Note>Sign in as an admin to check Supabase and the launch switch. Those lines are a guess here.</Note>}
-      <ol className="mt-2 grid gap-2">
+      <ol className="mt-2 grid gap-2" style={{ padding: 0, listStyle: "none" }}>
         {guestSteps(facts).map((s, i) => (
-          <li key={s.id} data-step={s.id} data-state={s.state} className="flex items-start gap-3 rounded-lg bg-white/5 p-2.5">
+          <li key={s.id} data-step={s.id} data-state={s.state} className="flex items-start gap-3 rounded-lg bg-white/5 py-2">
             <span className="w-5 shrink-0 text-right font-black tabular-nums">{i + 1}</span>
             <span className="min-w-0 flex-1"><b className="block">{s.name}</b><span className="block text-xs font-semibold">{s.how}</span></span>
             <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-black ${TONE[s.state]}`}>{WORD[s.state]}</span>
