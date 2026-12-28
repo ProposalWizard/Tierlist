@@ -8,7 +8,7 @@ import plan,kit2
 from choose import CH
 from kitswap import fit_font,GOLD
 W,H=1080,1920;B='/home/user/Tierlist/.recordings/wn50/';FJ=json.load(open(B+'master/faces.json'))
-STAR={'barca15':('messi','neymar'),'liverpool22':('salah','virgil','trent'),'bayern20':('lewandowski','muller','neuer'),'barca20':('messi','griezmann')}      # the names people stop for, whole in the frame, in the old kit: nothing given away
+STAR={'barca15':('messi','neymar'),'liverpool22':('salah','virgil','trent'),'bayern20':('lewandowski','muller','neuer'),'barca20':('messi','griezmann'),'bayern16':('lewandowski','muller','neuer'),'chelsea19':('hazard','kante','giroud'),'inter23':('lautaro','barella','onana'),'inter21':('lukaku','lautaro','hakimi'),'arsenal21':('saka','odegaard','aubameyang'),'arsenal18':('ozil','aubameyang','ramsey'),'bayern13':('robben','ribery','neuer','muller')}      # the names people stop for, whole in the frame, in the old kit: nothing given away
 def run(k):
     title,fmt=CH[k][2],plan.plan(k)[0];F=FJ[k];M=cv2.imread(B+f'master/{k}.png');A=cv2.imread(B+f'comp/{k}_after.png');lab=np.load(B+f'comp/{k}.npz')['lab'];hh,ww=M.shape[:2];lab=cv2.resize(lab,(ww,hh),interpolation=0)
     r=F['sy']/F['sx'];nw=round(ww*r);M=cv2.resize(M,(nw,hh),interpolation=3);A=cv2.resize(A,(nw,hh),interpolation=3);lab=cv2.resize(lab,(nw,hh),interpolation=0)

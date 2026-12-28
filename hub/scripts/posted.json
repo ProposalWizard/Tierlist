@@ -1,5 +1,5 @@
 {
- "_note": "What was out on the main YouTube channel on 25 Dec 2026, before the hub: the newest 48 shorts and all 7 long videos, from YouTube's public pages. Most views before 12 Dec are rounded, because YouTube shows them that way. code = the video's own code. name = it never had one, so the hub gives it one. num = the one it gets: long 022 to 024 are taken by the series in docs/marketing/videos/NAMING.md. Neither = older than this way of working.",
+ "_note": "What was out on the main YouTube channel on 28 Dec 2026, before the hub posted anything: the newest 57 shorts and all 7 long videos, from YouTube's public pages. Most views before 12 Dec are rounded, because YouTube shows them that way. code = the video's own code. name = it never had one, so the hub gives it one. num = the one it gets: long 022 to 024 are taken by the series in docs/marketing/videos/NAMING.md. Neither = older than this way of working.",
  "channel": {
   "id": "UCTpYXL3E7rcq9IHMwC9kF9A",
   "handle": "@Knowitball",
@@ -7,6 +7,15 @@
   "picture": "https://yt3.googleusercontent.com/CBEi-5o8PhSguegFjMgL42kqdaCZAvRfaxG46LVQKIEVzu7euAJQtIVQnMBEUylnXkI1FjYpdQ=s160-c-k-c0x00ffffff-no-rj"
  },
  "posts": [
+  {"id": "HeVbgMTytJg", "kind": "short", "at": "2026-12-28T08:00:27Z", "views": 6267, "title": "Where Are Arsenal's 2019 Squad Now? 😲 Who Gets Into Their Team? #football #arsenal #premierleague", "code": "093"},
+  {"id": "0Pis1JWlUB0", "kind": "short", "at": "2026-12-27T19:12:21Z", "views": 1591, "title": "Messi vs Ronaldo: Talent or Hard Work? Who's the GOAT? #barcelona #realmadrid #football all", "code": "219"},
+  {"id": "QkRIYFLn7lg", "kind": "short", "at": "2026-12-27T17:10:57Z", "views": 258073, "title": "Manchester united RELEGATED? #united #liverpool #premierleague", "code": "220"},
+  {"id": "UJAM7IKPUM4", "kind": "short", "at": "2026-12-27T06:49:45Z", "views": 32275, "title": "Where Are Manchester United's 2017 UEL Winning Team? ⏳️ Who's had the Best Career? #manchesterunited", "code": "069"},
+  {"id": "CzabbF_58LA", "kind": "short", "at": "2026-12-26T19:56:32Z", "views": 110347, "title": "Last premier league club standing WINS! #liverpool #city #premierleague #football", "code": "022"},
+  {"id": "WwCh-pNXB7E", "kind": "short", "at": "2026-12-26T15:01:13Z", "views": 101925, "title": "Where are Real Madrid's 2022 UCL Winner's? 🏆 #realmadrid #football #championsleague", "name": "Real Madrid 2022 Where Are They Now", "series": "Where Are They Now"},
+  {"id": "6lak18lk_4k", "kind": "short", "at": "2026-12-25T19:52:44Z", "views": 54805, "title": "PSG's 2020 Champions League Final Team: Where Are They Now? #psg #football #ucl", "code": "132"},
+  {"id": "WEU-oxJlDlY", "kind": "short", "at": "2026-12-25T17:00:20Z", "views": 27477, "title": "The Real Doomsday: Man United Are 20th At Christmas", "code": "218"},
+  {"id": "MmsWakuZcNM", "kind": "short", "at": "2026-12-25T13:26:15Z", "views": 268656, "title": "Where are Real Madrid's 2014 UCL Winner's? #realmadrid #football #championsleague", "name": "Real Madrid 2014 Where Are They Now", "series": "Where Are They Now"},
   {"id": "ebwG3ufeSLo", "kind": "short", "at": "2026-12-24T15:58:01Z", "views": 35740, "title": "Where Are Real Madrid's 2018 UCL Winner's Now? 🏆 Who had the Best Career? #realmadrid #football", "name": "Real Madrid 2018 Where Are They Now", "series": "Where Are They Now"},
   {"id": "AuG_-Kf2Bdc", "kind": "short", "at": "2026-12-23T22:10:02Z", "views": 31757, "title": "Where Are Chelsea's UCL Winners Now? 🏆Who's had the Best Career? #chelseafc #premierleague #football", "name": "Chelsea 2021 Where Are They Now", "series": "Where Are They Now"},
   {"id": "VkB8ksWUf-E", "kind": "short", "at": "2026-12-22T20:59:00Z", "views": 8927, "title": "PRIME KLOPP LIVERPOOL, WHERE ARE THEY NOW? #liverpool", "code": "075"},
