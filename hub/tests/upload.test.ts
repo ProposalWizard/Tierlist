@@ -28,6 +28,11 @@ describe("what a chat gets for a file", () => {
     // The same command again is fine: the first file stays, and there is still one version.
     expect(JSON.parse(await sh(commands(t)[0]!))).toMatchObject({ value: { says: out.value.says } }); expect(get(v).versions).toHaveLength(1);
   });
+  it("puts a finished one on Ready to upload, and says so before and after", async () => {
+    const v = make(), p = save("final.mp4", film({ seconds: 9, width: 1080, height: 1920 })), t = await say("upload", { to: v.id, files: [p], finished: true }); expect(t).toContain("says where it stands now (finished: on Ready to upload).");
+    const out = JSON.parse(await sh(commands(t)[0]!)) as { value: { says: string } }; expect(out.value.says).toBe(`Uploaded as version 1 of ${get(v).video.code} "${v.title}". It is on Ready to upload.`); expect(get(v).video.stage).toBe("ready"); expect(get(v).versions[0]!.approved).toBe(false);
+    const all = await say("today", {}); expect(all).toMatch(new RegExp(`READY TO UPLOAD[\\s\\S]*${v.title}`)); expect(all.split("READY TO UPLOAD")[0]).not.toContain(v.title);
+  });
   it("sends the pictures of a static as one version, in the order they were named", async () => {
     const v = make("static"), files = [save("one.png", png(1080, 1350)), save("two.jpg", jpeg(1080, 1350))], t = await say("upload", { to: v.id, files }); const out = (await sh(commands(t)[0]!)).split("}{").length; expect(out).toBe(2);
     const r = get(v).versions; expect(r).toHaveLength(1); expect(r[0]!.files).toHaveLength(2); await s.work(); expect(get(v).versions[0]).toMatchObject({ width: 1080, height: 1350 }); expect([...s.media.all.keys()].filter((k) => r[0]!.files.some((f) => k.includes(f))).map((k) => k.split("/").pop())).toEqual(["one.png", "two.jpg"]);

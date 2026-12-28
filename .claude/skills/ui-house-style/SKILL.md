@@ -41,6 +41,22 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — the content hub: one page for one job (Harry)
+- **"The plan section is rlly confusing rn - feel like we need a seperate ready to upload page just for read ymade
+  videos."** A list that mixes ideas, cuts to look at and finished videos is three lists. Each is a page of its own,
+  and a video moves to the next one by itself: **Plan** (ideas and what is being made), **Edits** (cuts to look at),
+  **Ready to upload** (finished videos, nothing else). Measured on the real list: the Plan went from 190 videos to 72.
+  A page that is for finished things shows nothing unfinished on it, also not greyed out.
+- **"We also need to make the frame.io page for edits too."** Watching, writing a note at a moment and saying yes are
+  one screen: on a phone the player, "Write a note at 0:07" and "Approve" all fit on the first screen (390x844), and
+  "2 of 4" with arrows goes to the next cut without going back to the list.
+- (inferred) A number in a menu stands on the page where the thing is done, not on the first page. Several of the same
+  in a "needs you" box become one line ("3 cuts to look at", See them), never three lines.
+- (inferred) A phone page that is a list says which ones it shows, in a heading with a count ("Being made 72").
+- (measured) Page heights, phone / computer: Ready to upload 1,379 / 1,005; Edits 1,266 / 950; Plan 6,165 / 4,166
+  before and 6,369 / 4,280 after (it draws the first screens of a list either way). Page errors: 0.
+  (hub/web/src/screens/ready, edits, plan; which video stands where: hub/shared/stand.ts)
+
 ### 25 Dec 2026 — the story's score card: the real place behind it (Harry)
 - **"b but make it better."** Picked the score card over holding a frozen picture between a story scene and its
   match. The card is a still of that very place, full screen, moving in slowly; the names, score and minute sit low

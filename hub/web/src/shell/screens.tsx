@@ -1,26 +1,31 @@
 /** The pages of a profile. Each loads on its own, and all of them are fetched quietly once the first page is up. */
-import { AtSign, Bookmark, CalendarDays, ChartColumn, Film, ListChecks, type LucideIcon } from "lucide-react";
+import { AtSign, Bookmark, CalendarDays, ChartColumn, Film, ListChecks, PackageCheck, SquarePlay, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
+import { cameFrom } from "../lib/back";
 import { soon } from "../lib/soon";
 
 const page = (get: () => Promise<{ default: ComponentType }>) => soon(get), video = () => import("../screens/video/Video");
 export const PAGES = {
   plan: page(() => import("../screens/plan/Plan")), video: page(video), doc: page(() => import("../screens/script/PageScreen")), board: page(() => import("../screens/boards/BoardScreen")),
+  edits: page(() => import("../screens/edits/Edits")), ready: page(() => import("../screens/ready/Ready")),
   swipe: page(() => import("../screens/swipe/Swipe")), calendar: page(() => import("../screens/calendar/Calendar")), library: page(() => import("../screens/library/Library")),
   results: page(() => import("../screens/results/Results")), accounts: page(() => import("../screens/accounts/Accounts")), settings: page(() => import("../screens/settings/Settings")),
 };
 export const Save = page(() => import("../screens/save/Save"));
 
-export interface Tab { path: string; label: string; short?: string; icon: LucideIcon; /** Other places that belong to it. */ also?: RegExp; low?: boolean }
+export interface Tab { path: string; label: string; short?: string; icon: LucideIcon; /** Other places that belong to it. */ also?: RegExp; low?: boolean; /** Behind More on a phone. */ more?: boolean }
 export const TABS: Tab[] = [
-  { path: "/plan", label: "Plan", icon: ListChecks, also: /^\/(video|page|board)\// },
-  { path: "/swipe", label: "Swipe file", short: "Swipe", icon: Bookmark },
+  { path: "/plan", label: "Plan", icon: ListChecks, also: /^\/(page|board)\// },
+  { path: "/edits", label: "Edits", icon: SquarePlay },
+  { path: "/ready", label: "Ready to upload", short: "Ready", icon: PackageCheck },
   { path: "/calendar", label: "Calendar", icon: CalendarDays },
-  { path: "/library", label: "Library", icon: Film },
   { path: "/results", label: "Results", icon: ChartColumn },
-  { path: "/accounts", label: "Accounts", icon: AtSign, low: true },
+  { path: "/swipe", label: "Swipe file", icon: Bookmark, more: true },
+  { path: "/library", label: "Library", icon: Film, more: true },
+  { path: "/accounts", label: "Accounts", icon: AtSign, low: true, more: true },
 ];
-export const isOn = (t: Tab, at: string) => at === t.path || at.startsWith(`${t.path}/`) || !!t.also?.test(at);
+/** A video belongs to the list it was opened from. */
+export const isOn = (t: Tab, at: string) => { const here = at.startsWith("/video/") ? cameFrom().path : at; return here === t.path || here.startsWith(`${t.path}/`) || !!t.also?.test(here); };
 /** Fetches the page this address opens, so the first thing drawn is the page itself and not its waiting lines. */
 export async function first(path: string, search: string): Promise<void> {
   const name = path === "/" ? "plan" : path.split("/")[path === "/save" ? 1 : 2] ?? "";
