@@ -27,6 +27,7 @@ RUL-3D-022 | "3D match and kick cameras stay far back: on the kick your player i
 RUL-3D-023 | [SUPERSEDED] "3D match players: real heights (about 1.81 m), the slim body with smaller heads, no outline, rounded shading and smooth edges; no switch." | three-d,team
 RUL-3D-024 | "One set of 3D models everywhere: the original match bodies and heads in every match, career and story. Work goes on faces, hair, animations, clothes, environments, effects and lag." | three-d,career,team
 RUL-3D-025 | "The 3D match ball is 1.35 times real size, 16% of a man's height: between 1.05 (too small) and the old 1.6 (too big). Mini Soccer Star is the feel to learn from." | three-d,team
+RUL-3D-026 | "Never a bald skull with a painted beard, or laid-on hair with a stepped hairline, on any 3D person. Only heads with hair and beard sculpted in, like the original heads." | three-d,rule,team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team
