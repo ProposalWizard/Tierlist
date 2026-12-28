@@ -21,9 +21,9 @@ import { TOON_SHAPE_HEADS, type ToonHead } from "./bodies";
 import { TOON_FACE_LANDMARKS } from "./faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
 import { applyToonFaceShapeRaw } from "./faceShapeApply";
-import { cleanBeard } from "./faceClean";
+import { TOON_PAINTED_BEARD, wearOwnBeard } from "./faceClean";
 import type { FaceId } from "./faceId";
-import { bareFace, BEARD_AXIS, BEARD_FIT, wearBeard } from "./beardShell";
+import { BEARD_AXIS, BEARD_FIT, wearBeard } from "./beardShell";
 import type { FaceShape } from "./faceShape";
 import { evenScalp } from "./scalp";
 import { growHair, HAIR_FULL_WEEKS } from "./hairGrow";
@@ -32,16 +32,16 @@ import { dropBun } from "./noBun";
 type Three = typeof THREE;
 
 /** The heads whose own picture has a beard painted in (it is painted out up close; his own is put on). */
-export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h3", "h6", "m1", "m2", "h7", "h8", "h9", "m3"];
+export { TOON_PAINTED_BEARD };   // (h3, h7, h8, h9: out of the files themselves since 28 Dec 2026, tools/faces3d/bake.py)
 
 /**
  * NEVER PAINT A BEARD OUT NEAR A MOUTH (26 Dec 2026): the smile goes with it. So what the file has painted decides:
- *   - the suit heads' beards are good ones: always worn, as painted, in his own hair's colour;
+ *   - the suit heads' beards (m2, m3) are good ones: always worn, as painted, in his own hair's colour;
  *   - the crop's (h6) is worn as painted too, and is the one that comes off whole (its lips are painted clear of it);
+ *     (that is every head anyone may have: people/allowedLooks.ts, RUL-3D-026. The next line is history, for the women's skull)
  *   - h3, h7, h8 and h9 have a hard black strap along the jaw: the strap is painted out, away from the mouth, and
  *     something always covers where it was: heavy stubble at the least (a lighter one on a man of twenty or less).
  */
-const KEEP_BEARD: readonly ToonHead[] = ["m1", "m2", "m3"];
 export const STRAP_HEADS: readonly ToonHead[] = ["h3", "h7", "h8", "h9"];
 export function coveredBeard<B extends BeardOf>(head: ToonHead, b: B, young = false): B {
   if (!STRAP_HEADS.includes(head) || (b.beardCheek >= 0.7 && b.beardChin >= 0.7 && (b.beardLen > 0.1 || b.beardDensity >= 0.6))) return b;
@@ -160,8 +160,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   }
   // a bald or shaved man: the ledge his haircut was modelled with is smoothed away
   if (!opts.light && bald && man) evenScalp(T, p, lm);
-  // a woman's hair is all modelled: the hair painted on her head under it is skin (it showed as a second, paler hairline)
-  if (/^toon-w/.test(String(p.meta.file ?? "")) && u.uHairCut) u.uHairCut.value.x = 2;   // (2: clear of her brows' ends, her lashes and her ears)
+  // (a woman's own sculpted hair stays: until 28 Dec 2026 it was painted out as skin under a separate hairstyle, RUL-3D-026)
   setToonHair(T, p, f, opts.light);
 
   const cx = (lm.eyes[0][0] + lm.eyes[1][0]) / 2, eyeDX = (lm.eyes[1][0] - lm.eyes[0][0]) / 2, eyeY = (lm.eyes[0][1] + lm.eyes[1][1]) / 2;
@@ -170,26 +169,21 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiLm3.value.set(lm.mouth[2], p.meta.joints.Head?.[2] ?? 0.045, 0, opts.detail ?? 1);
   // (the painted eye's and mouth's own sizes: the lines and the beard keep clear of them)
   u.uFiEye.value.set((lm.eyes[0][2] + lm.eyes[1][2]) / 2, 0, (lm.eyes[0][3] + lm.eyes[1][3]) / 2, 0);
-  u.uFiMouth.value.set(Math.min(0.03, Math.max(0.022, lm.mouth[2])), 0.0068, 0.0088, 0);
-  // (a finer brow: 1 as painted … 0.1 thin. A man's own, from his face's brow thickness)
-  // (finer still on the four heads that share one painting: their brows are its heaviest mark)
-  const strap = STRAP_HEADS.includes(p.toonHead);
-  u.uFiBrowA.value.set(0, man && !opts.exact ? Math.min(1, Math.max(strap ? 0.1 : 0.6, (f.browT - (strap ? 0.0054 : 0.0044)) / 0.0034)) : 1, 0, 0);
+  u.uFiMouth.value.set(Math.min(0.03, Math.max(0.022, lm.mouth[2])), 0.0068, 0.0088, 0.85);   // (w: how much of the lips' own pink he keeps)
+  // (the brows as painted, for everyone: each head has its own since 28 Dec 2026 (tools/faces3d/bake.py), and thinning them in the shader broke them up)
+  u.uFiBrowA.value.set(0, 1, 0, 0);
   u.uFiMarks.value.set(0, opts.light ? 0 : Math.max(0, f.age), 0, 0);
   if (u.uFiGrey) u.uFiGrey.value = f.temple ?? 0;
   { const sk = u.uSkinTone.value as THREE.Vector3, S = { r: sk.x, g: sk.y, b: sk.z }, hk = u.uHairK.value as THREE.Vector3;
     const h = apartFromSkin({ r: hk.x, g: hk.y, b: hk.z }, S, HAIR_GAP), b = apartFromSkin(new T.Color(f.brow), S, BROW_GAP - 18 * Math.max(0, f.temple !== undefined && f.age ? f.age - 0.76 : 0) / 0.5);
-    u.uHairK.value = new T.Vector3(h.r, h.g, h.b); u.uFiBrowC.value = new T.Color(b.r, b.g, b.b); }
+    u.uHairK.value = new T.Vector3(h.r, h.g, h.b); u.uFiBrowC.value = new T.Color(b.r, b.g, b.b);
+    const dark = /^toon-w/.test(String(p.meta.file ?? "")) ? Math.max(0, Math.min(1, (0.3 - (0.2126 * S.r + 0.7152 * S.g + 0.0722 * S.b)) / 0.12)) : 0;
+    if (u.uFiSoft && u.uFiLip) { u.uFiSoft.value = dark; u.uFiLip.value = new T.Color(f.lip); } }
   { const fit = BEARD_FIT[p.toonHead]; u.uFiBeard.value.set(0, 0, 0, 0); u.uFiBeard3.value.set((fit?.ear ?? 0.045) - BEARD_AXIS, fit?.chin ?? lm.chinY, 0, 0); }
   if (f.young) YOUNG.add(p); else YOUNG.delete(p);
   if (man) {
-    // the beard in the file's picture comes off (the close people's own copy); his own goes on
-    if (!opts.light && u.uHairCut) {
-      const painted = KEEP_BEARD.includes(p.toonHead) || (p.toonHead === "h6" && f.beardLen > 0.2 && f.beardCheek > 0.4 && f.beardMous > 0.4);
-      if (TOON_PAINTED_BEARD.includes(p.toonHead) && cleanBeard(T, p, lm, painted)) u.uHairCut.value.y = 0;
-      if (painted) { u.uHairCut.value.y = 0; bareFace(T, p); } else setToonBeard(T, p, f);
-      u.uHairCut.value.z = 0;
-    }
+    // (in the match too: a beard only painted over there left a pale patch with a brown edge. One picture per head file, shared)
+    wearOwnBeard(T, p);
   }
   if (f.ink && !opts.light) setTattoos(T, p, f.ink);
   const mat = p.body.material as THREE.MeshStandardMaterial;

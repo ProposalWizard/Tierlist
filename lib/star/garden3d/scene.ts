@@ -108,6 +108,8 @@ export interface GardenData {
   sky: GardenSky;
   /** The team-mates on the bench: their shirt numbers. */
   mates: number[];
+  /** Who they are (squad ids), so each has the face he has in a match. */
+  mateIds?: string[];
   /** Where you appear: at the shop's doors (coming out of it), the casino's
    *  doors, the training pitch's gate, or the garden gate. */
   arrive: "shop" | "gate" | "casino" | "training" | "house" | /** back from the shopping street: at the gate */ "street";
@@ -630,7 +632,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   const [propsG, charG, animG, gardenAnimG] = await Promise.all(newPerson ? [
     load("/star/garden3d/props.glb"),
     // only the heads the garden shows: you, the bench team-mates, the men on the pitch (toonHeadsFor)
-    loadPeople3d(loader, personModel, people3dLook(), toonHeadsFor([{ you: true }, ...(data.mates ?? []).slice(0, 3).map((n) => ({ who: `garden-mate-${n}` })), ...[0, 1, 2, 3, 4].map((i) => ({ who: `garden-bench-${i}` }))])).then((g: any) => { loaded++; return g; }),
+    loadPeople3d(loader, personModel, people3dLook(), toonHeadsFor([{ you: true }, ...(data.mates ?? []).slice(0, 3).map((n, i) => ({ who: data.mateIds?.[i] ?? `garden-mate-${n}` })), ...[0, 1, 2, 3, 4].map((i) => ({ who: `garden-bench-${i}` }))])).then((g: any) => { loaded++; return g; }),
     loadPeople3d(loader, "anims", people3dLook()).then((g: any) => { loaded++; return g; }),
     Promise.resolve(null),
   ] : [
@@ -1875,7 +1877,7 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
     for (let i = 0; i < mateNums.length; i++) {
       const num = mateNums[i];
       await breathe(); // one team-mate per slice: no single long freeze while the garden opens
-      const m: Person3D = makePerson3d(THREE, SK, charG, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: true, who: `garden-mate-${num}` });
+      const m: Person3D = makePerson3d(THREE, SK, charG, animG, { outline: prof.outlines ? 0.006 : 0, castShadow: true, who: data.mateIds?.[i] ?? `garden-mate-${num}` });
       outlines.push(m.outline);
       // off the pitch: casual or club training wear in real cloth, never the match kit or a number (Harry, 21 Nov
       // 2026: "put them in houses"; the garden visitors dress as the house's: style3d/toon/clothes/casual.ts)

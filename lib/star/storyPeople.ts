@@ -14,6 +14,7 @@ import type { CareerState } from "./types";
 import { storyMate, type BeatPerson } from "./story";
 import { headshotLookFor, type HeadshotLook } from "./headshot3d/look";
 import { toonBodyFor, toonGreyHairFor, toonHeadFor, toonSkinFor } from "./style3d/toon/bodies";
+import { allowedHair, DARK_MAX_GREY } from "./people/allowedLooks";
 import { managerLook } from "./managerFace";
 import { kitsOf } from "./kits";
 
@@ -21,16 +22,16 @@ const PHYSIO_KIT = { shirt: "#1f2a44", trim: "#dfe5ee", shorts: "#1f2a44" };
 
 export function storyPersonLook(c: CareerState, who: BeatPerson): { id: string; look: HeadshotLook } {
   const kit = kitsOf(c.player.club, c.clubKits?.[c.player.club]).home;
-  const boss = toonHeadFor("signing-manager", true);
+  const his = toonHeadFor("signing-manager", true), boss: "m2" | "m3" = his === "m2" ? "m2" : "m3";   // (this picture has no clothes but the ones a suit head is modelled in)
   const suit = { body: toonBodyFor(`story-${who}`), shirt: kit.shirt, trim: kit.trim, shorts: kit.trim };
   if (who === "gaffer") {
     const m = managerLook(c.manager?.name ?? "The manager");
-    return { id: "story-gaffer", look: { ...suit, body: toonBodyFor("signing-manager"), head: boss, skin: m.skin, hair: m.hairColour, grey: m.hair === "bald" ? 0.85 : m.grey } };
+    return { id: "story-gaffer", look: { ...suit, body: toonBodyFor("signing-manager"), head: boss, skin: m.skin, hair: allowedHair(boss, m.hairColour, 0).hair ?? m.hairColour, grey: Math.min(m.grey, DARK_MAX_GREY) } };
   }
   if (who === "chairman" || who === "agent") {
-    // two suited heads: the chairman and your agent have the one the gaffer hasn't
+    // two suited heads: the chairman and your agent have the one the gaffer hasn't (dark hair on both: people/allowedLooks.ts)
     const id = `story-${who}`;
-    return { id, look: { ...suit, head: boss === "m1" ? "m2" : "m1", skin: toonSkinFor(id), hair: toonGreyHairFor(id), grey: who === "agent" ? 0.1 : 0.7 } };
+    return { id, look: { ...suit, head: boss === "m2" ? "m3" : "m2", skin: toonSkinFor(id), hair: toonGreyHairFor(id), grey: who === "agent" ? 0 : DARK_MAX_GREY } };
   }
   if (who === "physio") return { id: "story-physio", look: headshotLookFor({ id: "story-physio", kit: PHYSIO_KIT }) };
   const m = storyMate(c);

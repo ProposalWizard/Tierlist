@@ -116,6 +116,8 @@ import { markGodMode, withGodMode } from "@/lib/star/godMode";
 import { moveToClub, squadPlayerFromHit, addToSquad, removeFromSquad, setDevStart, type PlayerSearchHit } from "@/lib/star/devTeam";
 import { computeSeasonAwardStats } from "@/lib/star/seasonAwards";
 import { fetchRealSquad, shouldUpgradeSquad, mergeSquadStats, refreshSquadPhotos, squadAfterFetch } from "@/lib/star/realSquad";
+import { knowPeople } from "@/lib/star/people/known";
+import { realLooksReady } from "@/lib/star/realLooks";
 import { fetchLeagueSquads, mergeLeagueSquadStats, shouldUpgradeLeagueSquads, syncLeagueStrengthFromSquads, fetchFreeAgents, reconcileExternalSquads, isRealFetch, refreshLeagueSquadPhotos, relabelOutOfPosition, withoutPlayersElsewhere, addFullRoster } from "@/lib/star/leagueSquads";
 import { ageFetchedForCareer, ageOwnFetchedForCareer } from "@/lib/star/worldAgeing";
 import { hydrateSquads } from "@/lib/star/squadSaveCodec";
@@ -177,7 +179,6 @@ import HomeHub, { daysToNext } from "@/components/star/HomeHub";
 import TopHud, { StarPassSheet, type HudScreen } from "@/components/star/ui/TopHud";
 import GameBar from "@/components/star/ui/GameBar";
 import { PHONE_SEEN_EVENT, phoneUnreadCount } from "@/lib/star/phoneUnread";
-import StatsTabs from "@/components/star/StatsTabs";
 import ShopPage from "@/components/star/ShopPage";
 import HousePhone, { phone3dCan, preloadPhone3d, type PhoneGlass } from "@/components/star/HousePhone";
 import RelationsPage from "@/components/star/RelationsPage";
@@ -297,6 +298,7 @@ import { storyModeHere } from "@/lib/star/storyMode/flag";
 // is up (LAZY_PRELOAD below), so it is already there when tapped. ──
 const PhoneHome = lazyScreen(() => import("@/components/star/PhoneHome")); // the phone and its apps: the first one fetched once Home is up
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
+const StatsTabs = lazyScreen(() => import("@/components/star/StatsTabs")); // fetched once Home is up
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
 const CareersPage = lazyScreen(() => import("@/components/star/careers/CareersPage"));
 const ClashAtLoad = lazyScreen(() => import("@/components/star/careers/MyCareers").then((m) => ({ default: m.ClashAtLoad })));
@@ -547,10 +549,17 @@ function cloudMarkOf(c: CareerState): string {
 
 function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersiveMode> }) {
   const [career, setCareer] = useState<CareerState | null>(null);
+  // Who is who, so a man has one face on every screen (lib/star/people/known.ts). Before anything below draws him.
+  useMemo(() => {
+    for (const s of career?.leagueSquads ?? []) knowPeople(s.players, s.club);
+    knowPeople(career?.squad, career?.player.club);
+    void realLooksReady();
+  }, [career?.squad, career?.leagueSquads, career?.player.club]);
   // Fetch the other screens quietly once Home is up (lib/star/lazyScreen.ts).
   useEffect(() => preloadScreens([
     // The 3D phone's hand picture and the WebGL check first (two small pictures): the first Phone tap is instant (HousePhone.tsx).
     { preload: preloadPhone3d },
+    StatsTabs,
     // The match's player sprite sheet, read and unpacked before kick-off
     // rather than on the first frame of the match (only with the 3D
     // players look, the only one that draws them).
@@ -964,7 +973,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   /** The careers kept on this device with no account: a guest's, the phone app's, a developer's copy's. */
   const openDeviceCareers = async () => {
-    setSignedIn(true);
     scopeRef.current = ANON_SCOPE;
     const anonSlot = await openingSlot(ANON_SCOPE);
     activeSlotRef.current = anonSlot;
@@ -975,7 +983,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const playWithoutAccount = () => {
     startDeviceGuest();
     if (!guestCareersHere()) setTitleOpen(false);
-    void openDeviceCareers();
+    loadFromMenu.current = true; // the title picture stays up until it is ready: no loading screen in between
+    void openDeviceCareers().finally(() => setSignedIn(true));
   };
   /** What came into the account when a guest signed in (components/guest/AfterSignIn.tsx), and the menu's two ways back to signing in. */
   const [broughtIn, setBroughtIn] = useState<BroughtIn | null>(null);
@@ -1013,6 +1022,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         //
         // And on the website a guest who tapped Play now (lib/guest/deviceGuest.ts): the same, in this browser.
         if (PACKED_APP || offlineDevPlayEnabled() || deviceGuestHere()) {
+          setSignedIn(true);
           await openDeviceCareers();
           return;
         }
@@ -3246,6 +3256,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     pendingCloudSave.current = null;
     if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
     latestCareerRef.current = null;
+    setOffMatchAch(null); // the other career's pop-ups are not this one's
     setGlobalSettings(false);
     setActiveSlot(slot);
     void loadCareerIntoState(slot);
@@ -4656,7 +4667,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
         <PcMatchLayout career={career}>
-          <Match3DLayer wide place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
+          <Match3DLayer wide people={(career.squad ?? []).filter(p => p.position !== "GK").slice(0, 14).map(p => p.id)} place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
             canCurve={canCurve}

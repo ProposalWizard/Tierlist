@@ -31,8 +31,9 @@
  *             tape, a headband, a snood)
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
-import { ageLook, beardForAge, greyAt, hairlineAt } from "./age";
-import { beardThisWeek, groomOf, peopleWeek } from "./grooming";
+import { ageLook, greyAt } from "./age";
+import { ALLOWED_HEADS, allowedHair, allowedLook, wholeLook, type WholeLook } from "./allowedLooks";
+import { groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
 import { hashId, type ToonBody, type ToonHead } from "../style3d/toon/bodies";
@@ -111,8 +112,7 @@ export function styleTextures(head: ToonHead, cut: HairCut, hairMesh?: ToonHair)
   if (cut.pattern === 1) return ["coily"];
   if (cut.scalp >= 0.9) return ["straight", "wavy", "curly", "coily"];
   if (toonHairFits(head)) return ["straight", "wavy", "curly", "coily"]; // the buzz, the fade and their re-shaped heads
-  if (head === "h1") return ["curly", "coily"];
-  return ["straight", "wavy"];
+  return ALLOWED_HEADS[head]?.textures ?? (head === "h1" ? ["curly", "coily"] : ["straight", "wavy"]);
 }
 
 /** Cloth colours (sRGB hex). */
@@ -159,107 +159,83 @@ const S = (id: string, name: string, roles: PersonRole[], outfit: PresetOutfit, 
   coat: CoatId | "club", shirt: ShirtId | "trim", tie: TieId, trousers?: CoatId): PeoplePreset =>
   ({ id, name, roles, outfit, heritage, texture, head, build, skin, hair, grey, cut, age, coat, shirt, tie, trousers });
 
-/** The same preset wearing a modelled hairstyle. */
-const W = (hairMesh: ToonHair, p: PeoplePreset): PeoplePreset => ({ ...p, hairMesh });
-
 const MS: PersonRole[] = ["manager", "staff"];
 /** Managers, staff, agents, journalists and fans (31 manager/staff looks). */
 export const STAFF_PRESETS: readonly PeoplePreset[] = [
-  // the suit heads: Grey & stubble (m1, straight hair swept back), Fade & beard (m2, a close fade)
-  S("mgr-silver-fox", "Silver Fox", MS, "suit", "white", "straight", "m1", "c3", 1, "fair", 0.9, "as", 61, "navy", "white", "maroon"),
-  S("mgr-clean-gaffer", "Clean-shaven Gaffer", MS, "suit", "white", "straight", "m1", "c2", 0, "brown", 0.5, "clean", 55, "charcoal", "white", "navy"),
-  S("mgr-old-pro", "Old Pro", MS, "suit", "white", "wavy", "m1", "c2", 2, "darkBrown", 0.7, "cleanStubble", 64, "black", "white", "silver"),
-  S("mgr-continental", "Continental", MS, "suit", "latin", "wavy", "m1", "c1", 3, "black", 0.3, "as", 48, "slate", "black", "black"),
-  S("mgr-professor", "Professor", MS, "suit", "mena", "wavy", "m1", "c1", 3, "black", 0.6, "clean", 58, "tan", "cream", "green", "charcoal"),
-  S("mgr-fade-beard", "Fade & Beard", MS, "suit", "black", "coily", "m2", "c2", 6, "black", 0.2, "as", 44, "navy", "white", "club"),
-  S("mgr-bald-beard", "Bald & Beard", MS, "suit", "black", "coily", "m2", "c2", 5, "black", 0.35, "bald", 50, "black", "white", "gold"),
-  S("mgr-bald-clean", "Clean Dome", MS, "suit", "white", "straight", "m2", "c3", 0, "brown", 0.5, "baldClean", 52, "charcoal", "paleBlue", "navy"),
-  S("mgr-shaved-stubble", "Shaved & Stubble", MS, "suit", "mena", "wavy", "m2", "c1", 3, "darkBrown", 0.4, "baldStubble", 46, "blue", "white", "maroon"),
-  S("mgr-young-coach", "Young Coach", MS, "suit", "white", "wavy", "m2", "c1", 2, "brown", 0.05, "clean", 38, "slate", "white", "club"),
-  S("mgr-grey-fade", "Grey Fade", MS, "suit", "black", "coily", "m2", "c3", 7, "black", 0.5, "as", 62, "grey", "white", "black"),
-  S("mgr-waves", "Waves & Beard", MS, "suit", "black", "coily", "m2", "c2", 6, "black", 0.1, "waves", 41, "navy", "paleBlue", "silver"),
-  S("mgr-bald-stubble", "Bald & Stubble", MS, "suit", "white", "straight", "m2", "c2", 1, "brown", 0.4, "baldStubble", 52, "black", "white", "black"),
-  S("trk-young-boss", "Young Boss", MS, "tracksuit", "white", "straight", "h2", "c3", 0, "brown", 0.15, "stubble", 37, "club", "trim", "club", "black"),
-  S("smt-coach-fringe", "Head Coach", MS, "smart", "eastAsian", "straight", "h5", "c1", 2, "black", 0.3, "stubble", 46, "navy", "white", "open", "charcoal"),
-  S("mgr-chairman", "Chairman", ["staff"], "suit", "white", "straight", "m1", "c2", 0, "fair", 0.95, "as", 68, "black", "white", "club"),
-  S("mgr-director", "Director of Football", MS, "suit", "mixed", "curly", "m2", "c3", 4, "black", 0.4, "cleanStubble", 50, "navy", "paleBlue", "silver"),
-  S("mgr-club-doctor", "Club Doctor", ["staff"], "suit", "southAsian", "straight", "m1", "c1", 4, "black", 0.6, "clean", 59, "grey", "white", "navy"),
+  // every head here is on the list (allowedLooks.ts, RUL-3D-026): hair and beard as sculpted, nothing laid or painted on
+  S("mgr-silver-fox", "Silver Fox", MS, "suit", "white", "straight", "h6", "c3", 1, "fair", 0.9, "as", 61, "navy", "white", "maroon"),
+  S("mgr-clean-gaffer", "Clean-shaven Gaffer", MS, "suit", "white", "straight", "h4", "c2", 0, "brown", 0.5, "clean", 55, "charcoal", "white", "navy"),
+  S("mgr-old-pro", "Old Pro", MS, "suit", "white", "wavy", "h6", "c2", 2, "darkBrown", 0.7, "clean", 64, "black", "white", "silver"),
+  S("mgr-continental", "Continental", MS, "suit", "latin", "wavy", "h2", "c1", 3, "black", 0.3, "clean", 48, "slate", "black", "black"),
+  S("mgr-professor", "Professor", MS, "suit", "mena", "wavy", "h6", "c1", 3, "black", 0.6, "as", 58, "tan", "cream", "green", "charcoal"),
+  S("mgr-fade-beard", "Fade & Beard", MS, "suit", "black", "coily", "m2", "c2", 6, "black", 0.05, "as", 44, "navy", "white", "club"),
+  S("mgr-bald-beard", "Close Crop & Beard", MS, "suit", "black", "coily", "m3", "c2", 5, "black", 0.1, "as", 50, "black", "white", "gold"),
+  S("mgr-bald-clean", "Brushed-up Gaffer", MS, "suit", "white", "straight", "h2", "c3", 0, "brown", 0.5, "clean", 52, "charcoal", "paleBlue", "navy"),
+  S("mgr-shaved-stubble", "Fade & Full Beard", MS, "suit", "mena", "wavy", "m2", "c1", 3, "darkBrown", 0.05, "as", 46, "blue", "white", "maroon"),
+  S("mgr-young-coach", "Young Coach", MS, "suit", "white", "wavy", "h6", "c1", 2, "brown", 0.05, "as", 38, "slate", "white", "club"),
+  S("mgr-grey-fade", "Lined & Bearded", MS, "suit", "black", "coily", "m3", "c3", 7, "black", 0.08, "as", 62, "grey", "white", "black"),
+  S("mgr-waves", "Low Crop & Beard", MS, "suit", "black", "coily", "m2", "c2", 6, "black", 0, "as", 41, "navy", "paleBlue", "silver"),
+  S("mgr-bald-stubble", "Old Defender", MS, "suit", "white", "straight", "m3", "c2", 1, "brown", 0.1, "as", 52, "black", "white", "black"),
+  S("trk-young-boss", "Young Boss", MS, "tracksuit", "white", "straight", "h2", "c3", 0, "brown", 0.15, "as", 37, "club", "trim", "club", "black"),
+  S("smt-coach-fringe", "Head Coach", MS, "smart", "eastAsian", "straight", "h5", "c1", 2, "black", 0.3, "as", 46, "navy", "white", "open", "charcoal"),
+  S("mgr-chairman", "Chairman", ["staff"], "suit", "white", "straight", "h6", "c2", 0, "fair", 0.95, "clean", 68, "black", "white", "club"),
+  S("mgr-director", "Director of Football", MS, "suit", "mixed", "curly", "h1", "c3", 4, "black", 0.4, "as", 50, "navy", "paleBlue", "silver"),
+  S("mgr-club-doctor", "Club Doctor", ["staff"], "suit", "southAsian", "straight", "h4", "c1", 4, "black", 0.6, "clean", 59, "grey", "white", "navy"),
   // tracksuits on the kit heads (the suit mode's long sleeves and trousers), in the club's colours
-  S("trk-boss", "Tracksuit Boss", MS, "tracksuit", "black", "coily", "h3", "c2", 5, "black", 0.3, "as", 45, "club", "trim", "club", "black"),
-  S("trk-touchline", "Touchline Coach", MS, "tracksuit", "white", "wavy", "h6", "c3", 1, "brown", 0.4, "cleanStubble", 42, "club", "trim", "club", "black"),
+  S("trk-boss", "Tracksuit Boss", MS, "tracksuit", "black", "coily", "m3", "c2", 5, "black", 0.08, "as", 45, "club", "trim", "club", "black"),
+  S("trk-touchline", "Touchline Coach", MS, "tracksuit", "white", "wavy", "h6", "c3", 1, "brown", 0.4, "clean", 42, "club", "trim", "club", "black"),
   S("trk-keeper-coach", "Goalkeeping Coach", MS, "tracksuit", "latin", "wavy", "h6", "c2", 3, "darkBrown", 0.2, "as", 40, "charcoal", "grey", "open", "black"),
   S("trk-physio", "Physio", ["staff"], "tracksuit", "eastAsian", "straight", "h5", "c1", 2, "black", 0.05, "as", 33, "club", "trim", "club", "navy"),
-  S("trk-fitness", "Fitness Coach", ["staff"], "tracksuit", "black", "coily", "h3", "c2", 7, "black", 0, "baldClean", 36, "black", "grey", "open", "black"),
-  S("trk-kit-man", "Kit Man", ["staff"], "tracksuit", "white", "curly", "h1", "c2", 0, "ginger", 0.5, "stubble", 55, "navy", "white", "open", "navy"),
-  S("trk-interim", "Interim Boss", MS, "tracksuit", "mixed", "coily", "h3", "c3", 5, "black", 0.25, "wavesStubble", 39, "club", "trim", "club", "black"),
-  S("trk-academy", "Head of Academy", ["staff"], "tracksuit", "mixed", "curly", "h1", "c1", 4, "darkBrown", 0.45, "stubble", 50, "green", "white", "open", "charcoal"),
-  S("smt-assistant", "Assistant Manager", MS, "smart", "black", "coily", "h3", "c2", 7, "black", 0.3, "waves", 41, "charcoal", "white", "open"),
-  S("smt-scout", "Chief Scout", ["staff"], "smart", "southAsian", "wavy", "h4", "c1", 3, "black", 0.35, "stubble", 47, "green", "cream", "open", "tan"),
-  S("smt-presenter", "Presenter", ["staff", "journalist"], "suit", "black", "coily", "h3", "c1", 6, "black", 0.1, "clean", 40, "navy", "white", "navy"),
+  S("trk-fitness", "Fitness Coach", ["staff"], "tracksuit", "black", "coily", "h1", "c2", 7, "black", 0, "as", 36, "black", "grey", "open", "black"),
+  S("trk-kit-man", "Kit Man", ["staff"], "tracksuit", "white", "curly", "h1", "c2", 0, "ginger", 0.5, "as", 55, "navy", "white", "open", "navy"),
+  S("trk-interim", "Interim Boss", MS, "tracksuit", "mixed", "coily", "m2", "c3", 5, "black", 0.05, "as", 39, "club", "trim", "club", "black"),
+  S("trk-academy", "Head of Academy", ["staff"], "tracksuit", "mixed", "curly", "h1", "c1", 4, "darkBrown", 0.45, "as", 50, "green", "white", "open", "charcoal"),
+  S("smt-assistant", "Assistant Manager", MS, "smart", "black", "coily", "m2", "c2", 7, "black", 0.05, "as", 41, "charcoal", "white", "open"),
+  S("smt-scout", "Chief Scout", ["staff"], "smart", "southAsian", "wavy", "h4", "c1", 3, "black", 0.35, "as", 47, "green", "cream", "open", "tan"),
+  S("smt-presenter", "Presenter", ["staff", "journalist"], "suit", "black", "coily", "h1", "c1", 6, "black", 0.1, "as", 40, "navy", "white", "navy"),
   S("smt-analyst", "Analyst", ["staff"], "smart", "white", "straight", "h2", "c1", 1, "fair", 0, "as", 31, "grey", "paleBlue", "open", "navy"),
-  S("smt-owner", "Owner", ["staff"], "suit", "mena", "wavy", "m2", "c2", 2, "black", 0.55, "baldStubble", 57, "burgundy", "white", "gold", "black"),
+  S("smt-owner", "Owner", ["staff"], "suit", "mena", "wavy", "m3", "c2", 2, "black", 0.1, "as", 57, "burgundy", "white", "gold", "black"),
   // agents and the press
   S("agt-super", "Super-agent", ["agent"], "smart", "mixed", "curly", "h1", "c2", 4, "black", 0.15, "as", 42, "black", "white", "open"),
   S("agt-slick", "Slick Agent", ["agent"], "smart", "white", "straight", "h2", "c1", 1, "blond", 0, "as", 36, "navy", "black", "open"),
-  S("agt-old-school", "Old-school Agent", ["agent"], "suit", "mena", "wavy", "m1", "c2", 3, "black", 0.6, "clean", 57, "tan", "white", "gold", "charcoal"),
-  S("agt-fixer", "The Fixer", ["agent"], "smart", "black", "coily", "m2", "c3", 7, "black", 0.2, "wavesClean", 45, "charcoal", "black", "open"),
-  S("prs-pundit", "Pundit", ["journalist"], "smart", "mixed", "coily", "h3", "c2", 5, "black", 0, "cornrows", 31, "grey", "paleBlue", "open", "navy"),
+  S("agt-old-school", "Old-school Agent", ["agent"], "suit", "mena", "wavy", "h4", "c2", 3, "black", 0.6, "clean", 57, "tan", "white", "gold", "charcoal"),
+  S("agt-fixer", "The Fixer", ["agent"], "smart", "black", "coily", "m2", "c3", 7, "black", 0.05, "as", 45, "charcoal", "black", "open"),
+  S("prs-pundit", "Pundit", ["journalist"], "smart", "mixed", "coily", "h12", "c2", 5, "black", 0, "as", 31, "grey", "paleBlue", "open", "navy"),
   S("prs-reporter", "Reporter", ["journalist"], "smart", "southAsian", "straight", "h6", "c3", 4, "black", 0, "as", 28, "blue", "white", "open", "charcoal"),
-  S("prs-veteran", "Press-box Veteran", ["journalist"], "smart", "white", "wavy", "h5", "c2", 2, "brown", 0.5, "stubble", 54, "tan", "white", "navy", "charcoal"),
-  S("prs-camera", "Cameraman", ["journalist"], "casual", "latin", "wavy", "h3", "c2", 3, "darkBrown", 0.2, "as", 38, "black", "black", "open", "charcoal"),
+  S("prs-veteran", "Press-box Veteran", ["journalist"], "smart", "white", "wavy", "h4", "c2", 2, "brown", 0.5, "as", 54, "tan", "white", "navy", "charcoal"),
+  S("prs-camera", "Cameraman", ["journalist"], "casual", "latin", "wavy", "h6", "c2", 3, "darkBrown", 0.2, "as", 38, "black", "black", "open", "charcoal"),
   // fans: a casual set with the club as the "tie" (a scarf at the neck)
-  S("fan-home", "Home Fan", ["fan"], "casual", "white", "curly", "h1", "c2", 1, "brown", 0, "as", 30, "slate", "trim", "club", "blue"),
-  S("fan-season", "Season-ticket Holder", ["fan"], "casual", "black", "coily", "h3", "c3", 6, "black", 0.5, "clean", 58, "green", "white", "club", "charcoal"),
-  S("fan-away", "Away End", ["fan"], "casual", "white", "straight", "h5", "c1", 0, "fair", 0, "stubble", 24, "club", "trim", "club", "blue"),
-  S("fan-ultra", "Ultra", ["fan"], "casual", "white", "wavy", "h6", "c2", 2, "black", 0, "shaved", 27, "black", "black", "club", "black"),
-  // the modelled hairstyles and the re-shaped heads (20 Nov 2026: h7 broad jaw, h8 long face, h9 round face, m3 older and lined)
-  W("thinning", S("mgr-veteran-gaffer", "Veteran Gaffer", MS, "suit", "white", "straight", "m3", "c2", 1, "fair", 0.9, "clean", 66, "charcoal", "white", "maroon")),
-  W("receding", S("mgr-elder-statesman", "Elder Statesman", MS, "suit", "black", "coily", "m3", "c3", 6, "black", 0.8, "as", 67, "navy", "white", "gold")),
-  W("slickBack", S("mgr-weathered-boss", "Weathered Boss", MS, "suit", "white", "wavy", "m3", "c2", 2, "darkBrown", 0.6, "cleanStubble", 60, "black", "white", "silver")),
-  W("locsBun", S("trk-locs-coach", "Locs Coach", MS, "tracksuit", "black", "coily", "h3", "c2", 6, "black", 0.15, "as", 43, "club", "trim", "club", "black")),
-  W("locsLong", S("mgr-locs-boss", "Locs & Suit", MS, "suit", "black", "coily", "m2", "c3", 7, "black", 0.3, "as", 49, "charcoal", "white", "club")),
-  W("afro", S("trk-first-team-coach", "First-team Coach", MS, "tracksuit", "black", "coily", "h9", "c2", 5, "black", 0.1, "as", 39, "club", "trim", "club", "black")),
-  W("receding", S("mgr-receding-gaffer", "Receding Gaffer", MS, "suit", "latin", "wavy", "m2", "c2", 3, "black", 0.45, "cleanStubble", 53, "slate", "paleBlue", "navy")),
-  W("twists", S("smt-data-analyst", "Data Analyst", ["staff"], "smart", "mixed", "coily", "h8", "c1", 4, "darkBrown", 0, "cleanStubble", 29, "grey", "white", "open", "navy")),
-  W("slickBack", S("smt-sporting-director", "Sporting Director", ["staff"], "suit", "mena", "wavy", "h7", "c3", 3, "black", 0.25, "as", 47, "navy", "white", "open")),
-  W("crew", S("trk-set-piece-coach", "Set-piece Coach", MS, "tracksuit", "white", "straight", "h7", "c2", 1, "brown", 0.1, "clean", 35, "club", "trim", "club", "black")),
-  W("thinning", S("trk-old-physio", "Long-serving Physio", ["staff"], "tracksuit", "white", "straight", "h9", "c2", 1, "brown", 0.75, "clean", 61, "navy", "white", "open", "navy")),
-  W("ponytail", S("agt-boutique", "Boutique Agent", ["agent"], "smart", "latin", "straight", "h8", "c1", 3, "black", 0.1, "stubble", 38, "cream", "black", "open", "charcoal")),
-  W("curlyTop", S("agt-young", "Young Agent", ["agent"], "smart", "mixed", "curly", "h7", "c1", 3, "darkBrown", 0, "clean", 30, "burgundy", "black", "open", "black")),
-  W("braids", S("prs-podcast-host", "Podcast Host", ["journalist"], "smart", "black", "coily", "h3", "c1", 5, "black", 0, "clean", 27, "green", "cream", "open", "charcoal")),
-  W("locsShort", S("prs-columnist", "Columnist", ["journalist"], "smart", "black", "coily", "h9", "c2", 6, "black", 0.2, "as", 44, "tan", "white", "open", "navy")),
-  W("mullet", S("fan-terrace-mullet", "Terrace Mullet", ["fan"], "casual", "white", "straight", "h9", "c2", 0, "fair", 0, "cleanStubble", 33, "club", "trim", "club", "blue")),
-  W("highTop", S("fan-young", "Young Fan", ["fan"], "casual", "mixed", "coily", "h7", "c1", 4, "black", 0, "clean", 19, "grey", "trim", "club", "black")),
+  S("fan-home", "Home Fan", ["fan"], "casual", "white", "curly", "h14", "c2", 1, "brown", 0, "as", 30, "slate", "trim", "club", "blue"),
+  S("fan-season", "Season-ticket Holder", ["fan"], "casual", "black", "coily", "h1", "c3", 6, "black", 0.5, "as", 58, "green", "white", "club", "charcoal"),
+  S("fan-away", "Away End", ["fan"], "casual", "white", "straight", "h5", "c1", 0, "fair", 0, "as", 24, "club", "trim", "club", "blue"),
+  S("fan-ultra", "Ultra", ["fan"], "casual", "white", "wavy", "h6", "c2", 2, "black", 0, "as", 27, "black", "black", "club", "black"),
+  // (more managers, coaches, agents, press and fans)
+  S("mgr-veteran-gaffer", "Veteran Gaffer", MS, "suit", "white", "straight", "h6", "c2", 1, "fair", 0.9, "clean", 66, "charcoal", "white", "maroon"),
+  S("mgr-elder-statesman", "Elder Statesman", MS, "suit", "black", "coily", "m3", "c3", 6, "black", 0.1, "as", 67, "navy", "white", "gold"),
+  S("mgr-weathered-boss", "Weathered Boss", MS, "suit", "white", "wavy", "h4", "c2", 2, "darkBrown", 0.6, "clean", 60, "black", "white", "silver"),
+  S("trk-locs-coach", "Locs Coach", MS, "tracksuit", "black", "coily", "h12", "c2", 6, "black", 0.15, "as", 43, "club", "trim", "club", "black"),
+  S("mgr-locs-boss", "Fade & Charcoal", MS, "suit", "black", "coily", "m2", "c3", 7, "black", 0.08, "as", 49, "charcoal", "white", "club"),
+  S("trk-first-team-coach", "First-team Coach", MS, "tracksuit", "black", "coily", "m2", "c2", 5, "black", 0.05, "as", 39, "club", "trim", "club", "black"),
+  S("mgr-receding-gaffer", "Grey Crop & Beard", MS, "suit", "latin", "wavy", "h6", "c2", 3, "black", 0.45, "as", 53, "slate", "paleBlue", "navy"),
+  S("smt-data-analyst", "Data Analyst", ["staff"], "smart", "mixed", "coily", "h1", "c1", 4, "darkBrown", 0, "as", 29, "grey", "white", "open", "navy"),
+  S("smt-sporting-director", "Sporting Director", ["staff"], "suit", "mena", "wavy", "m2", "c3", 3, "black", 0.05, "as", 47, "navy", "white", "open"),
+  S("trk-set-piece-coach", "Set-piece Coach", MS, "tracksuit", "white", "straight", "h2", "c2", 1, "brown", 0.1, "as", 35, "club", "trim", "club", "black"),
+  S("trk-old-physio", "Long-serving Physio", ["staff"], "tracksuit", "white", "straight", "h6", "c2", 1, "brown", 0.75, "clean", 61, "navy", "white", "open", "navy"),
+  S("agt-boutique", "Boutique Agent", ["agent"], "smart", "latin", "straight", "h4", "c1", 3, "black", 0.1, "as", 38, "cream", "black", "open", "charcoal"),
+  S("agt-young", "Young Agent", ["agent"], "smart", "mixed", "curly", "h1", "c1", 3, "darkBrown", 0, "as", 30, "burgundy", "black", "open", "black"),
+  S("prs-podcast-host", "Podcast Host", ["journalist"], "smart", "black", "coily", "h1", "c1", 5, "black", 0, "as", 27, "green", "cream", "open", "charcoal"),
+  S("prs-columnist", "Columnist", ["journalist"], "smart", "black", "coily", "m2", "c2", 6, "black", 0.05, "as", 44, "tan", "white", "open", "navy"),
+  S("fan-terrace-mullet", "Terrace Fringe", ["fan"], "casual", "white", "straight", "h5", "c2", 0, "fair", 0, "as", 33, "club", "trim", "club", "blue"),
+  S("fan-young", "Young Fan", ["fan"], "casual", "mixed", "coily", "h1", "c1", 4, "black", 0, "as", 19, "grey", "trim", "club", "black"),
 ];
 
 /**
- * The head-and-haircut looks a player can have: the 6 heads (beards on and off, shaved, stubble,
- * waves, cornrows), the 3 re-shaped kit heads, and the modelled hairstyles on the close-cut heads.
+ * The looks a player can have: the kit heads on the list (allowedLooks.ts). Until 28 Dec 2026 there were 52, most of them
+ * a separate hairstyle or a painted beard on a close-cut skull; Harry ruled those out (RUL-3D-026). New ones go in one at a time.
  */
-// (The Curls, Bun and Fringe heads, h1, h4 and h5, are in again since 26 Dec 2026: faces are the heads' own paintings now
-// (RUL-3D-017), and h3, h7, h8 and h9 are one painting between them, so a squad needs every other head there is. The
-// three with a boy's face, h1, h2 and h5, go to the young players.)
-const PLAYER_VARIANTS: readonly [ToonHead, CutId, string, ToonHair?][] = [
-  ["h3", "as", "Short Locs & Beard", "locsShort"], ["h8", "clean", "Short Locs", "locsShort"],
-  ["h3", "clean", "Shoulder Locs", "locsLong"], ["h7", "as", "Shoulder Locs & Beard", "locsLong"],
-  ["h9", "clean", "Locs Tied Up", "locsBun"], ["h3", "as", "Locs Tied Up & Beard", "locsBun"],
-  ["h3", "clean", "Short Afro", "afro"], ["h9", "as", "Short Afro & Beard", "afro"],
-  ["h7", "clean", "High-top", "highTop"], ["h3", "as", "High-top & Beard", "highTop"],
-  ["h3", "cleanStubble", "Twists", "twists"], ["h8", "as", "Twists & Beard", "twists"],
-  ["h3", "clean", "Braids", "braids"], ["h7", "as", "Braids & Beard", "braids"],
-  ["h9", "clean", "Man Bun", "manBun"], ["h3", "as", "Man Bun & Beard", "manBun"],
-  ["h3", "clean", "Curly Top", "curlyTop"], ["h8", "cleanStubble", "Curly Top & Stubble", "curlyTop"], ["h9", "as", "Curly Top & Beard", "curlyTop"],
-  ["h7", "clean", "Crew Cut", "crew"], ["h9", "cleanStubble", "Crew Cut & Stubble", "crew"], ["h3", "as", "Crew Cut & Beard", "crew"],
-  ["h8", "clean", "Slick Back", "slickBack"], ["h7", "as", "Slick Back & Beard", "slickBack"],
-  ["h3", "clean", "Tied Back", "ponytail"], ["h8", "as", "Tied Back & Beard", "ponytail"],
-  ["h7", "cleanStubble", "Mullet", "mullet"],
-  ["h7", "clean", "Broad-jaw Buzz"], ["h7", "as", "Broad-jaw Buzz & Beard"], ["h8", "as", "Long-face Buzz & Beard"], ["h8", "baldClean", "Long-face Shaved Head"],
-  ["h9", "clean", "Round-face Buzz"], ["h9", "wavesClean", "Round-face Waves"], ["h7", "cornrowsClean", "Broad-jaw Cornrows"],
-  ["h2", "as", "Quiff"], ["h2", "stubble", "Quiff & Stubble"],
-  ["h3", "as", "Buzz & Beard"], ["h3", "clean", "Buzz"], ["h3", "bald", "Shaved & Beard"], ["h3", "baldClean", "Shaved Head"],
-  ["h3", "waves", "Waves & Beard"], ["h3", "wavesClean", "Waves"], ["h3", "cornrows", "Cornrows & Beard"], ["h3", "cornrowsClean", "Cornrows"],
-  ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"], ["h6", "cleanStubble", "Crop & Stubble"], ["h6", "stubble", "Crop & Shadow"],
-  ["h4", "as", "Bun & Stubble"], ["h4", "clean", "Bun"], ["h5", "as", "Fringe"], ["h5", "stubble", "Fringe & Stubble"], ["h1", "as", "Curls"], ["h1", "stubble", "Curls & Stubble"],
+const PLAYER_VARIANTS: readonly [ToonHead, CutId, string][] = [
+  ["h1", "as", "Curls"], ["h2", "as", "Quiff"], ["h4", "as", "Swept Back"], ["h5", "as", "Fringe"], ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"],
+  ["h12", "as", "Short Locs"], ["h14", "as", "Curly Top"], ["h15", "as", "Long & Beard"], ["h15", "clean", "Long & Swept"],
 ];
 const BUILD_WORD: Record<ToonBody, string> = { c1: "Slim", c2: "Strong", c3: "Tall" };
 const EXTRAS: readonly PlayerExtra[] = ["none", "sleeves", "none", "tape", "none", "headband", "none", "snood", "sleevesTape", "none", "tape", "none"];
@@ -280,12 +256,14 @@ export const PLAYER_PRESETS: readonly PeoplePreset[] = (() => {
   for (const [heritage, n] of SQUAD_HERITAGE) {
     const H = HERITAGE[heritage];
     for (let k = 0; k < n; k++, i++) {
-      const texture = H.textures[k % H.textures.length];
-      const fits = PLAYER_VARIANTS.filter(([h, c, , m]) => styleTextures(h, CUTS[c], m).includes(texture));
+      // (curls are one head, and every coily-haired player has it: where other hair is as likely, curls are one man in six)
+      const loose = H.textures.filter((t) => t !== "curly" && t !== "coily");
+      const texture = loose.length && loose.length < H.textures.length ? (k % 6 === 5 ? "curly" : loose[k % loose.length]) : H.textures[k % H.textures.length];
+      const fits = PLAYER_VARIANTS.filter(([h, c]) => styleTextures(h, CUTS[c]).includes(texture));
       // the head first: whichever that fits him the squad has fewest of so far (it is most of what tells two men apart),
       // then the styles on that head in turn (a stride that visits every one before any repeats)
       // (and a head that can carry a hairstyle nobody has yet is due a little sooner)
-      const due = (h: ToonHead) => (worn.get(h) ?? 0) - (fits.some((v) => v[0] === h && !hairs.has(v[3] ?? v[0])) ? 6 : 0);
+      const due = (h: ToonHead) => (worn.get(h) ?? 0) - (fits.some((v) => v[0] === h && !hairs.has(v[0])) ? 6 : 0);
       const heads = fits.map((v) => v[0]).filter((h, j, all) => all.indexOf(h) === j).sort((a, b) => due(a) - due(b) || a.localeCompare(b));
       const step = (n: number) => { let s = Math.max(1, Math.round(n * 0.38)); while (gcd(s, n) !== 1) s++; return s; };
       const nth = (turn.get(`${heritage}|${texture}`) ?? 0);
@@ -296,8 +274,8 @@ export const PLAYER_PRESETS: readonly PeoplePreset[] = (() => {
         const own = fits.filter((v) => v[0] === heads[Math.floor(bump / 6) % heads.length]);
         // (a hairstyle nobody has yet comes first)
         const turnOf = own.map((_, j) => own[(at * step(own.length) + j) % own.length]);
-        const fresh = turnOf.slice().sort((a, b) => (hairs.get(a[3] ?? a[0]) ?? 0) - (hairs.get(b[3] ?? b[0]) ?? 0));
-        const [head, cut, look, hairMesh] = fresh[bump % fresh.length];
+        const fresh = turnOf.slice().sort((a, b) => (hairs.get(a[0] + a[1]) ?? 0) - (hairs.get(b[0] + b[1]) ?? 0));
+        const [head, cut, look] = fresh[bump % fresh.length];
         const build = (["c1", "c2", "c3"] as const)[(i + k + bump) % 3];
         const skin = H.skin[0] + ((k + Math.floor(k / span) + bump) % span);
         const hair = H.hair[(k * 5 + i) % H.hair.length];
@@ -305,10 +283,10 @@ export const PLAYER_PRESETS: readonly PeoplePreset[] = (() => {
         if (seen.has(name) && bump < 30) continue;
         seen.add(name);
         worn.set(head, (worn.get(head) ?? 0) + 1);
-        hairs.set(hairMesh ?? head, (hairs.get(hairMesh ?? head) ?? 0) + 1);
+        hairs.set(head + cut, (hairs.get(head + cut) ?? 0) + 1);
         out.push({
           id: `ply-${String(i + 1).padStart(2, "0")}`, name, outfit: "kit", roles: ["player"], heritage, texture,
-          head, build, skin, hair, grey: 0, cut, hairMesh, age: head === "h1" || head === "h2" || head === "h5" ? 20 + ((i * 7) % 7) : 20 + ((i * 7) % 14), extra: EXTRAS[(i * 5 + k) % EXTRAS.length],
+          head, build, skin, hair, grey: 0, cut, age: 20 + ((i * 7) % 14), extra: EXTRAS[(i * 5 + k) % EXTRAS.length],
         });
         break;
       }
@@ -331,6 +309,8 @@ export interface PersonLookResult {
   id: string;
   role: PersonRole;
   preset: string;
+  /** Where he is from, in the presets' words (his skin, hair and face go together). */
+  heritage: Heritage;
   presetName: string;
   outfit: PresetOutfit;
   head: ToonHead;
@@ -374,6 +354,10 @@ export interface PersonLookOptions {
   known?: ManagerLook;
   /** Another try at the preset (castScene uses it when two people would match). */
   salt?: number;
+  /** His nation: give every screen the same one (allowedLooks.ts wholeLook). */
+  nation?: string | null;
+  /** His squad position (his build). */
+  position?: string;
   /** His real age (a squad player's, a dad's): his face, body, beard, grey and hairline go by it. Unset: the preset's own. */
   age?: number;
 }
@@ -413,79 +397,61 @@ export function hairStyleOf(head: ToonHead, cut: HairCut, hairMesh?: ToonHair): 
   return "short";
 }
 
-/** Does a preset fit a known manager (bald stays bald, a beard stays a beard)? */
-function fitsKnown(p: PeoplePreset, k: ManagerLook): boolean {
-  const cut = CUTS[p.cut];
-  const bald = k.hair === "bald";
-  if (bald !== (cut.scalp >= 0.9 && !p.hairMesh)) return false;
-  const b = beardOf(p.head, cut);
-  if (k.beard === "none" && b !== "none") return false;
-  if (k.beard === "stubble" && b !== "stubble") return false;
-  if ((k.beard === "short" || k.beard === "full") && (b === "none" || b === "stubble")) return false;
-  return true;
-}
-
 /**
- * THE LOOK of anyone who isn't you, from a stable id (a name, a squad id, "boss"). The preset is
- * picked by the id's hash from the role's presets; then small per-person touches (a skin tone
- * either side, a hair shade either side, a little more or less grey, stubble now and then, a
- * different tie) so two people on one preset still differ.
+ * THE LOOK of anyone who isn't you, from a stable id (a name, a squad id, "boss"). Who he is (head, skin, hair, beard, build)
+ * is allowedLooks.ts `wholeLook`, the same man in every picker; one of his role's presets then gives him his clothes, and
+ * another `salt` gives him other clothes, never another face.
  */
 export function personLook(id: string, role: PersonRole, opts: PersonLookOptions = {}): PersonLookResult {
-  let pool = presetsFor(role);
-  if (opts.known) {
-    // his heritage first (his skin inside the preset's range), then bald and beard
-    // bald and beard first, then his heritage (his skin inside the preset's range); bald fits anyone
-    const sk = nearestSkin(opts.known.skin);
-    const inRange = (p: PeoplePreset) => HERITAGE[p.heritage].skin[0] <= sk && sk <= HERITAGE[p.heritage].skin[1];
-    const fit = pool.filter((p) => fitsKnown(p, opts.known!));
-    const both = fit.filter(inRange);
-    pool = both.length ? both : opts.known.hair === "bald" && fit.length ? fit : pool.filter(inRange).length ? pool.filter(inRange) : fit.length ? fit : pool;
-  }
+  // WHO he is: the one picker every screen asks (allowedLooks.ts wholeLook). A preset only gives him his clothes.
+  const k = opts.known, who = wholeLook({
+    id, nation: opts.nation, age: opts.age, staff: role !== "player", position: opts.position,
+    ...(k ? { skin: nearestSkin(k.skin), hairId: nearestHair(k.hairColour), grey: k.grey, beard: k.beard === "short" || k.beard === "full" } : {}),
+  });
+  const all = presetsFor(role), same = all.filter((p) => p.heritage === who.heritage), pool = same.length && (opts.salt ?? 0) < 12 ? same : all;   // (few clothes for his place: then anybody's)
   const salt = opts.salt ?? 0;
-  return presetLook(pool[(hashId(`${id}#preset`) + salt * 7919) % pool.length], id, role, opts);
+  return presetLook(pool[(hashId(`${id}#preset`) + salt * 7919) % pool.length], id, role, { ...opts, who });
 }
 
 /**
  * One preset worn by one person (personLook's second half). `exact`: the preset as written, with
  * none of the per-person touches (the contact sheet's labelled cards).
  */
-export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, opts: PersonLookOptions & { exact?: boolean } = {}): PersonLookResult {
-  const known = opts.known;
+export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, opts: PersonLookOptions & { exact?: boolean; who?: WholeLook } = {}): PersonLookResult {
+  const known = opts.known, who = opts.who;
   const exact = !!opts.exact;
 
-  const H = HERITAGE[preset.heritage];
+  const heritage = who?.heritage ?? preset.heritage, texture = who?.texture ?? preset.texture, H = HERITAGE[heritage];
   // skin: the preset's tone, or one either side inside his heritage's range (a known manager: his own)
   const ds = [-1, 0, 0, 1][hashId(`${id}#skin`) % 4];
-  const skinIdx = known ? nearestSkin(known.skin) : exact ? preset.skin : Math.min(H.skin[1], Math.max(H.skin[0], preset.skin + ds));
+  const skinIdx = who ? who.skinIndex : known ? nearestSkin(known.skin) : exact ? preset.skin : Math.min(H.skin[1], Math.max(H.skin[0], preset.skin + ds));
   const skinTone = SKIN_TONES[skinIdx];
 
   // hair: the preset's colour, sometimes a shade either side, only ever one of his heritage's colours
   let hairId: HairId = preset.hair;
-  if (known) hairId = nearestHair(known.hairColour);
+  if (who) hairId = who.hairId;
+  else if (known) hairId = nearestHair(known.hairColour);
   else if (!exact && hairId !== "ginger" && unit(id, "hairshift") < 0.3) {
     const k = HAIR_ORDER.indexOf(hairId) + (unit(id, "hairdir") < 0.5 ? -1 : 1);
     const next = HAIR_ORDER[Math.min(HAIR_ORDER.length - 1, Math.max(0, k))];
     if (H.hair.includes(next)) hairId = next;
   }
-  const age = opts.age ?? (exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6));
+  const age = who?.age ?? opts.age ?? (exact ? preset.age : Math.round(preset.age + (unit(id, "age") - 0.5) * 6));
   const aged = ageLook(exact ? preset.id : id, age);
-  const grey = opts.age !== undefined && !known ? greyAt(id, aged) : known ? known.grey : exact ? preset.grey : Math.min(1, Math.max(0, preset.grey + (unit(id, "grey") - 0.5) * (preset.grey > 0 ? 0.24 : 0.06)));
-  const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", opts.age !== undefined && !known ? grey ** 1.7 : grey);
+  const greyAsked = opts.age !== undefined && !known ? greyAt(id, aged) : known ? known.grey : exact ? preset.grey : Math.min(1, Math.max(0, preset.grey + (unit(id, "grey") - 0.5) * (preset.grey > 0 ? 0.24 : 0.06)));
 
-  // the haircut: the preset's, with stubble now and then on a clean face (never on a known manager)
-  const cut: HairCut = { ...CUTS[preset.cut] };
-  // (told his age: his hairline goes with it, on straight, wavy and curly hair)
-  const line = opts.age !== undefined && !known && preset.texture !== "coily" && cut.scalp < 0.9 ? hairlineAt(id, aged) : "as";
-  const hairMesh = line !== "as" && toonHairFits(preset.head) ? line : preset.hairMesh;
-  // a modelled hairstyle that is all the hair there is (thinning, receding): the head's own scalp hair is painted as skin
-  if (hairMesh) cut.scalp = Math.max(cut.scalp, TOON_HAIR_INFO[hairMesh].scalp);
-  const bare = beardOf(preset.head, cut) === "none";
-  if (!known && !exact && bare && unit(id, "stubble") < 0.2) cut.stubble = 0.55;
-  if (cut.stubble > 0 && !exact) cut.stubble = Math.min(0.95, cut.stubble + (unit(id, "stubk") - 0.5) * 0.2);
-
+  // the haircut and beard: what his head was sculpted with, or that beard taken off (allowedLooks.ts). Nothing is added.
+  // (and the head: the one written, or the nearest on the list; an old id is given the same one every time)
+  const asked = CUTS[preset.cut], fit = allowedLook({
+    id: exact ? preset.id : id, head: preset.head, texture, beard: !!HEAD_BEARD[preset.head] && asked.beard < 0.5 || !!known && known.beard !== "none" && known.beard !== "stubble",
+    dark: hairId === "black" || hairId === "darkBrown" || hairId === "brown", grey: greyAsked, age, suit: preset.outfit !== "kit",
+  });
+  const head = who?.head ?? fit.head, grey = who?.grey ?? fit.grey;
+  const mixed = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", opts.age !== undefined && !known ? grey ** 1.7 : grey);
+  const hairColour = who?.hair ?? allowedHair(head, mixed, 0).hair ?? mixed;
+  const cut: HairCut = { ...(who?.cut ?? fit.cut) };
   // his face: one of his heritage's face types, the same for the same id (the preset's own on a labelled card)
-  const fc = exact ? { face: faceFor(preset.id, preset.heritage).face, k: 1 } : faceFor(id, preset.heritage);
+  const fc = exact ? { face: faceFor(preset.id, heritage).face, k: 1 } : faceFor(id, heritage);
   const kit = opts.kit ?? (opts.club ? kitsOf(opts.club).home : undefined);
   const clubShirt = kit?.shirt ?? TIES.maroon;
   const clubTrim = kit?.trim ?? SHIRTS.white;
@@ -517,35 +483,31 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
     if (ex === "snood") accessories.push({ slot: "neck", color: "#141416" });
   }
 
-  const beard = beardOf(preset.head, cut);
-  const faceId = faceIdFor(exact ? preset.id : id, preset.heritage, {
+  const beard = beardOf(head, cut);
+  const faceId = faceIdFor(exact ? preset.id : id, heritage, {
     skin: toonSkinHex(skinIdx), hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard, faceType: fc.face, faceK: fc.k, role,
   });
 
   // his hair's own kind, and how far it and his beard have grown this week (grooming.ts; a labelled card, a story's cast: as written)
-  faceId.coily = preset.texture === "coily" ? 1 : preset.texture === "curly" ? 0.55 : 0;
+  faceId.coily = texture === "coily" ? 1 : texture === "curly" ? 0.55 : 0;
   faceId.young = aged.beard < 0.65;
   // (the bun head: a third of them keep the bun, the rest comb it back)
-  if (preset.head === "h4" && (hashId(`${id}#bun`) >>> 4) % 3) faceId.noBun = true;
-  faceId.hairRing = hairMesh === "thinning" || hairMesh === "receding" ? 1 : 0;
+  if (head === "h4" && (hashId(`${id}#bun`) >>> 4) % 3) faceId.noBun = true;
   // his tattoos: worked out from who he is (a story's cast only when the story says so)
   if (!exact) faceId.ink = tattoosFor(id, age, role === "player");
   const wk = peopleWeek();
   if (!exact && !known && wk !== null) {
     const g = groomOf(id, wk, role);
     faceId.hairWeeks = g.hairWeeks;
-    Object.assign(faceId, beardForAge(beardThisWeek(faceId, g), aged.beard));
   }
-  // (too young for the beard his head is modelled with: it is off in the paint too)
-  if (beard !== "none" && aged.beard < 0.65) { cut.beard = Math.max(cut.beard, 1); cut.stubble = faceId.beardStyle === "none" ? 0 : 0.55; }
 
   return {
     faceId,
-    id, role, preset: preset.id, presetName: preset.name, outfit: preset.outfit,
-    head: preset.head, build: preset.build, skin: toonSkinHex(skinIdx), skinId: skinTone.id,
-    hairColour, hairId, grey, hairStyle: hairStyleOf(preset.head, cut, hairMesh), beard: beardOf(preset.head, cut), age, cut, hairMesh, face: fc.face, faceK: fc.k,
+    id, role, heritage, preset: preset.id, presetName: preset.name, outfit: preset.outfit,
+    head, build: who?.body ?? preset.build, skin: toonSkinHex(skinIdx), skinId: skinTone.id,
+    hairColour, hairId, grey, hairStyle: hairStyleOf(head, cut), beard, age, cut, face: fc.face, faceK: fc.k,
     suit, kit: preset.outfit === "kit" ? kit : undefined, accessories,
-    dress: { skin: toonSkinHex(skinIdx), hair: hairColour, grey: 0, hairCut: cut, hairMesh, browDark: toonBrowDark(hairId, grey), suit, kit: preset.outfit === "kit" ? kit : undefined, accessories },
+    dress: { skin: toonSkinHex(skinIdx), hair: hairColour, grey: 0, hairCut: cut, browDark: toonBrowDark(hairId, grey), suit, kit: preset.outfit === "kit" ? kit : undefined, accessories },
   };
 }
 
@@ -559,15 +521,15 @@ export function lookKey(l: PersonLookResult): string {
  * and coat (or a preset) with someone earlier in the list; he moves to his next preset until he
  * doesn't. Still the same every time for the same list.
  */
-export function castScene(people: readonly { id: string; role: PersonRole; club?: string; known?: ManagerLook }[]): PersonLookResult[] {
+export function castScene(people: readonly { id: string; role: PersonRole; club?: string; known?: ManagerLook; nation?: string | null; age?: number }[]): PersonLookResult[] {
   const out: PersonLookResult[] = [];
   const keys = new Set<string>(), presets = new Set<string>();
   for (const p of people) {
-    let l = personLook(p.id, p.role, { club: p.club, known: p.known });
+    let l = personLook(p.id, p.role, { club: p.club, known: p.known, nation: p.nation, age: p.age });
     // a kit is shared by a whole team: there only the preset must differ
     const taken = (x: PersonLookResult) => presets.has(x.preset) || (!x.kit && keys.has(lookKey(x)));
     for (let salt = 1; salt < 60 && taken(l); salt++) {
-      l = personLook(p.id, p.role, { club: p.club, known: p.known, salt });
+      l = personLook(p.id, p.role, { club: p.club, known: p.known, nation: p.nation, age: p.age, salt });
     }
     keys.add(lookKey(l)); presets.add(l.preset);
     out.push(l);

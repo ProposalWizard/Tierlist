@@ -98,6 +98,13 @@ for line in (pathlib.Path(__file__).parent / "portrait_judgments.txt").read_text
         low = skin.lower()
         # (thick hair on a fair or light man is drawn as his ordinary cut: the sheets were too small to call it curls)
         out[sid] = [low, "dyed-blonde" if hair == "y" and low in "bd" else HAIR[hair], "short" if cut == "c" and low in "fl" else CUT[cut], "beard" if skin != low else "none", ""]
+# a name finds a man too (national sides keep only his name): two men with one name = the better known one
+named = {x[4] for x in out.values()}
+for r in sorted(rows, key=lambda r: -(r["overall"] or 0)):
+    if r["sofifa_id"] in out and not out[r["sofifa_id"]][4]:
+        n = " ".join(r["n"])
+        if n not in named:
+            named.add(n); out[r["sofifa_id"]][4] = n
 out = dict(sorted(out.items(), key=lambda x: int(x[0])))
 # small on purpose (a phone downloads it): words once, then one line of numbers a man
 words = {k: sorted({x[i] for x in out.values()}) for i, k in ((1, "colour"), (2, "style"), (3, "beard"))}

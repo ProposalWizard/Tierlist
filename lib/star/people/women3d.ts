@@ -32,6 +32,7 @@ import { loadGltfCached } from "../three3d/perf";
 import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/shoulderSet";
 import { WOMEN_FACE_LANDMARKS } from "./womenLandmarks";
 import { KIDS_FACE_LANDMARKS } from "./kidsLandmarks";
+import { allowedOwnHair } from "./allowedLooks";
 import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type WomanLookResult } from "./women";
 import { KID_FILES, kidHairFile, isKidLook, type KidBody, type KidLookResult } from "./kids";
 import { applyArmFix, ARM_FIX } from "./armFix";
@@ -64,8 +65,8 @@ export function registerWomenFaces(): void {
 export type OwnBody = WomanBody | KidBody;
 export type OwnLook = WomanLookResult | KidLookResult;
 export function ownBodyOf(look: OwnLook): { body: OwnBody; file: string; hairFile: string; hairLike: import("../style3d/toon/hairStyles").ToonHair; eyeScale: number } {
-  if (isKidLook(look)) return { body: look.kid, file: KID_FILES[look.kid], hairFile: kidHairFile(look.kidHair, look.kid), hairLike: look.kidHair, eyeScale: look.kid === "k1" ? 1.28 : 1.1 };
-  return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(look.womanHair, look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : 1.18 };
+  if (isKidLook(look)) return { body: look.kid, file: KID_FILES[look.kid], hairFile: kidHairFile(allowedOwnHair(look.kid, look.kidHair), look.kid), hairLike: look.kidHair === "own" ? "crew" : look.kidHair, eyeScale: look.kid === "k1" ? 1.28 : 1.1 };
+  return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(allowedOwnHair(look.woman, look.womanHair), look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : 1.18 };
 }
 
 const files = new Map<string, Promise<GLTF>>();
@@ -169,7 +170,7 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   if (faceMode !== "painted") applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1, noMould: faceMode === "drawn-flat", eyeScale: own.eyeScale });
   const face = addToonFace(T, p);
   let hair: ToonHairOn | null = null;
-  try {
+  if (own.hairFile) try {
     const g = await loadWomanHair(loader, look);
     hair = addToonHair(T, p, g, own.hairLike, { outline: opts.outline === 0 ? 0 : 0.0045, castShadow: opts.castShadow });
   } catch (e) { console.error("[women3d] hair", own.hairFile, e); }
@@ -194,7 +195,7 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
 /** The files a scene with these women will fetch (an early download list). */
 export function womenFiles(looks: readonly OwnLook[]): string[] {
   const out = new Set<string>();
-  for (const l of looks) { const o = ownBodyOf(l); out.add(o.file); out.add(o.hairFile); }
+  for (const l of looks) { const o = ownBodyOf(l); out.add(o.file); if (o.hairFile) out.add(o.hairFile); }
   return Array.from(out);
 }
 

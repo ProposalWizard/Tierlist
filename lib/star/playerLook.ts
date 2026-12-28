@@ -26,9 +26,9 @@
  * heads here (every match loads just those) and no modelled hair: play3d and the videos get those (likeness.ts opts).
  */
 import { hashId, type ToonHead, type ToonBody } from "./style3d/toon/bodies";
-import { likenessLook, seededLikeness, type Likeness } from "./people/likeness";
+import { likenessLook, skinIndexOf, type Likeness } from "./people/likeness";
+import { wholeLook } from "./people/allowedLooks";
 import type { HairCut } from "./people/presets";
-import { realLookOf } from "./realLooks";
 
 export type PlayerRole = "GK" | "CB" | "FB" | "CDM" | "CM" | "CAM" | "W" | "ST";
 
@@ -37,9 +37,12 @@ export interface PlayerLookInput {
   id: string;
   /** His position, if known (a squad position like "LW" or a role). */
   position?: string;
+  /** His nation and age, if known: give every screen the same ones (people/allowedLooks.ts wholeLook). */
+  nation?: string | null;
+  age?: number;
   /** His real skin tone (hex), if known (face photo or nation). */
   skin?: string;
-  /** Who he looks like, if known (people/likeness.ts words). A real player's own is found by his id (realLooks.ts). */
+  /** Who he looks like, if known (people/likeness.ts words). A real player's own is found by his id (wholeLook asks realLooks.ts). */
   likeness?: Likeness;
 }
 
@@ -76,40 +79,32 @@ export function roleOf(position?: string): PlayerRole | undefined {
   return undefined;
 }
 
-/** Build weights [Slim, Strong, Tall], height range and flair chance (0..1) per role. */
-const ROLE: Record<PlayerRole | "any", { build: [number, number, number]; h: [number, number]; flair: number }> = {
-  GK: { build: [1, 2, 6], h: [1.02, 1.06], flair: 0.1 },
-  CB: { build: [1, 3, 5], h: [1.01, 1.05], flair: 0.1 },
-  FB: { build: [4, 2, 1], h: [0.97, 1.01], flair: 0.25 },
-  CDM: { build: [1, 6, 2], h: [0.99, 1.03], flair: 0.15 },
-  CM: { build: [3, 3, 2], h: [0.97, 1.02], flair: 0.25 },
-  CAM: { build: [4, 2, 1], h: [0.96, 1.0], flair: 0.45 },
-  W: { build: [6, 1, 1], h: [0.95, 0.99], flair: 0.5 },
-  ST: { build: [2, 3, 3], h: [0.97, 1.04], flair: 0.4 },
-  any: { build: [3, 3, 2], h: [0.97, 1.03], flair: 0.25 },
+/** Height range and flair chance (0..1) per role (his build: people/allowedLooks.ts). */
+const ROLE: Record<PlayerRole | "any", { h: [number, number]; flair: number }> = {
+  GK: { h: [1.02, 1.06], flair: 0.1 },
+  CB: { h: [1.01, 1.05], flair: 0.1 },
+  FB: { h: [0.97, 1.01], flair: 0.25 },
+  CDM: { h: [0.99, 1.03], flair: 0.15 },
+  CM: { h: [0.97, 1.02], flair: 0.25 },
+  CAM: { h: [0.96, 1.0], flair: 0.45 },
+  W: { h: [0.95, 0.99], flair: 0.5 },
+  ST: { h: [0.97, 1.04], flair: 0.4 },
+  any: { h: [0.97, 1.03], flair: 0.25 },
 };
-const BODIES: ToonBody[] = ["c1", "c2", "c3"];
 const BOOTS = ["#141416", "#141416", "#141416", "#f4f4f4", "#e11d48", "#f97316", "#facc15", "#22d3ee", "#a3e635", "#1d4ed8", "#d946ef", "#f5d0a9"];
 
 const u01 = (id: string, salt: string) => (hashId(`${id}#${salt}`) % 10007) / 10007;
-function weighted<T>(items: T[], w: number[], r: number): T {
-  const sum = w.reduce((a, b) => a + b, 0);
-  let x = r * sum;
-  for (let i = 0; i < items.length; i++) { x -= w[i]; if (x < 0) return items[i]; }
-  return items[items.length - 1];
-}
 
 /** His look, the same every time for the same id (and position). */
 export function playerLookFor(p: PlayerLookInput): PlayerLook {
   const role = roleOf(p.position);
   const R = ROLE[role ?? "any"];
-  const body = weighted(BODIES, R.build, u01(p.id, "build"));
   const height = R.h[0] + (R.h[1] - R.h[0]) * u01(p.id, "height");
   const flair = u01(p.id, "flair") < R.flair;
-  const lk = p.likeness ?? realLookOf(p.id) ?? seededLikeness(p.id, { skinTone: p.skin, flair });
-  const l = likenessLook(lk, p.id, { meshes: false, shapes: false });
-  const skin = p.skin ?? l.skin;
-  const { head, hair, hairCut, browDark, beard } = l;
+  const w = wholeLook({ id: p.id, nation: p.nation, age: p.age, position: p.position?.toUpperCase(), skin: p.skin ? skinIndexOf(p.skin) : undefined });
+  const l = p.likeness ? likenessLook(p.likeness, p.id) : null;
+  const { head, hair, browDark } = l ?? w, { body } = w, skin = p.skin && l ? p.skin : (l ?? w).skin;
+  const hairCut: HairCut = l?.hairCut ?? w.cut, beard = l?.beard ?? (w.beard ? "beard" as const : "none" as const);
   const boots = BOOTS[hashId(`${p.id}#boots`) % BOOTS.length];
   return { head, body, height, skin, hair, boots, flair, hairCut, browDark, beard };
 }

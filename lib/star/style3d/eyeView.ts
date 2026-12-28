@@ -29,7 +29,7 @@ export const EYE = {
   slowS: 1.7, slowTo: 0.05,
   /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it (`manFr` of the picture tall, between fovMin and fov0); then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
   fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 96, room: 3,
-  fov: 98, fovAt: 76, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
+  fov: 98, fovAt: 76, /** Until this share of the way a longer lens stays on the ball (Harry: "too much crowd", and the ball was a dot): this one, or as much wider as it takes to keep the ball within `keep` of the picture's half width. */ long: 52, longTo: 0.66, keep: 0.62, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
   /** Where the ball is in the picture as you hit it, share from the top: low on you, at your head. */
   lowFr: 0.47, highFr: 0.185, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.22,
   /** The rest of the way: grass, goal and men, not stands (Harry: "there's too much crowd in alot of these shots"): the far line of the pitch lies this far down the picture; you look up only as far as keeps a high ball this far from the top. */
@@ -98,15 +98,40 @@ function headTurn(a: EyeBall, s: { g0: number; sg: number }, rate: number): (t: 
 
 /** Your eyes at this moment. `ballR`: the drawn ball's radius (its middle stands that much over the match's height). `look`: your own turn of the head on top (degrees, + = right and up). */
 export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 }, aspect = 0.49): EyeCam {
-  const s = setUp(a), q = eyeAt(a, s, a.t), turn = headTurn(a, s, calm ? EYE.calmRate : EYE.rate)(a.t);
+  const s = setUp(a), q = eyeAt(a, s, a.t), headAt = headTurn(a, s, calm ? EYE.calmRate : EYE.rate), turn = headAt(a.t);
   const k = smooth((a.t - 0.45 * a.D) / (0.55 * a.D)), open = smooth((a.t + 0.1) / (EYE.openTo * a.D + 0.1));
   const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan((goalFrom(a, s).half + EYE.end + EYE.room) * RAD) / aspect)) / RAD));
   const far = Math.hypot(a.from.x - eyeAt(a, s, 0).x, a.from.y - eyeAt(a, s, 0).y), near = Math.max(EYE.fovMin, Math.min(EYE.fov0, (2 * Math.atan(1.8 / (2 * far * EYE.manFr))) / RAD));
-  const wide = EYE.fov + (fovAt - EYE.fov) * k, fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
+  // how far off the middle the ball is, now and just ahead, says how long the lens can be
+  let need = 0, sum = 0;
+  for (let i = -6; i <= 6; i++) {
+    const t = Math.max(-EYE.preS, Math.min(a.D, a.t + i * 0.05)), b = a.at(eyeBallT(t, a.D)), e = eyeAt(a, s, t), off = Math.min(80, Math.abs(wrap((Math.atan2(b.x - e.x, e.y - b.y) - s.g0) / RAD - headAt(t)))), w = 7 - Math.abs(i);
+    need += w * Math.min(EYE.fov, (2 * Math.atan(Math.tan(off * RAD) / (EYE.keep * Math.min(aspect, 1)))) / RAD); sum += w;
+  }
+  const o = smooth((a.t - EYE.longTo * a.D) / ((1 - EYE.longTo) * a.D)), long = Math.max(EYE.long, need / sum), wide = long + (fovAt - long) * o, fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
   const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, up = EYE.up + (head ? EYE.jump * smooth((a.t - 0.6 * a.D) / (0.4 * a.D)) : 0);
   const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
   const at = Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), EYE.back) + lift(head ? EYE.highFr : EYE.lowFr)), land = lift(EYE.landFr);
   const b = eyeBall(a), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr), go = land + (at - land) * k;
   const pitch = (go + high + Math.hypot(go - high, 0.05)) / 2 + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
   return { pos: [q.x, up, q.y], look: [q.x + Math.sin(yaw) * c, up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn };
+}
+
+/**
+ * Nobody cut in half by the picture's edge as you hit it: how far each man near you is drawn to the side of where the
+ * match has him (m), out of the picture. Only men within `EDGE.near` of your eyes, never far, and only the picture:
+ * the match does not read it.
+ */
+export const EDGE = { near: 4.5, half: 0.42, most: 1.3 };
+export function eyeClear(men: readonly P2[], a: EyeBall, ballR: number, aspect = 0.49): (P2 | null)[] {
+  const v = eyeCam({ ...a, t: a.D }, ballR, false, { yaw: 0, pitch: 0 }, aspect), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]), edge = Math.atan(Math.tan((v.fov / 2) * RAD) * aspect);
+  const k = smooth((a.t - 0.3 * a.D) / (0.6 * a.D));
+  return men.map((m) => {
+    const dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = dx * Math.cos(yaw) - dy * Math.sin(yaw), d = Math.hypot(fw, sd);
+    if (fw < 0.4 || d > EDGE.near) return null;
+    const lim = Math.tan(edge) * fw, over = Math.abs(sd) - lim; // (over 0: his middle is outside)
+    if (Math.abs(over) >= EDGE.half) return null;
+    const by = Math.min(EDGE.most, EDGE.half - over) * (sd < 0 ? -1 : 1) * k;
+    return { x: Math.cos(yaw) * by, y: Math.sin(yaw) * by };
+  });
 }

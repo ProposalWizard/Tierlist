@@ -1,5 +1,5 @@
 /** A ball that comes to you, from your own eyes (style3d/eyeView.ts, ballTypes.ts): npx tsx tests/star/eyeView.mts */
-import { EYE, eyeBall, eyeBallT, eyeCam, type EyeBall } from "../../lib/star/style3d/eyeView";
+import { EYE, eyeBall, eyeBallT, eyeCam, type EyeBall, EDGE, eyeClear } from "../../lib/star/style3d/eyeView";
 import { BALL_TYPES, ballPath } from "../../lib/star/style3d/ballTypes";
 import { AIR_TAP_POWER, airTapAimX } from "../../lib/star/airTap";
 import { airStrike, eyesStrike } from "../../lib/star/airControl";
@@ -42,6 +42,15 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const leve
     }
   }
   lines.push(`${b.name}, ${side > 0 ? "right" : "left"}, ${level ? "top" : "bottom"}: ${ballPath(b, { x: 34, y: 10 }, side, level).durS.toFixed(2)} s, out of the picture ${gone.toFixed(2)} s at most, from half way within ${(half * 100).toFixed(0)}%, posts ${(goal * 100).toFixed(0)}%`);
+}
+// nobody near you is cut in half by the picture's edge as you hit it, and nobody else is moved
+for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
+  const spot = { x: 34, y: 10 }, p = ballPath(b, spot, side, 0), a = { t: p.durS, D: p.durS, spot, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, false, { yaw: 0, pitch: 0 }, ASP), yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]);
+  for (let x = 24; x <= 44; x += 0.23) for (let y = 3; y < 14; y += 0.37) {
+    const [q] = eyeClear([{ x, y }], a, 0.15, ASP), m = { x: x + (q?.x ?? 0), y: y + (q?.y ?? 0) }, dx = m.x - v.pos[0], dy = v.pos[2] - m.y, fw = dx * Math.sin(yaw) + dy * Math.cos(yaw), sd = Math.abs(dx * Math.cos(yaw) - dy * Math.sin(yaw)), lim = Math.tan((v.fov / 2) * RAD) * ASP * fw;
+    if (q) ok(Math.hypot(q.x, q.y) <= EDGE.most + 1e-9, b.id + ": moved a little only");
+    if (fw > 0.4 && Math.hypot(fw, sd) < EDGE.near) ok(Math.abs(sd - lim) >= EDGE.half - 1e-6, b.id + ": nobody cut by the edge");
+  }
 }
 // the drawn clock: 0 at 0, there at D, only ever forward
 for (const D of [0.6, 1, 1.5, 2.2]) { ok(Math.abs(eyeBallT(D, D) - D) < 1e-9 && eyeBallT(0, D) === 0, "clock ends"); let l = -1; for (let t = 0; t < D + 0.3; t += 0.01) { const u = eyeBallT(t, D); ok(u >= l && u - l < 0.05 || l < 0, "clock runs on"); l = u; } }

@@ -23,6 +23,7 @@
  * still hair does. Not updated (or the head still): exactly the modelled hair.
  * Loaded with withMeshopt (RUL-3D-007); a file is fetched once per page.
  */
+import { isAllowedHead } from "../../people/allowedLooks";
 import { followSkull } from "./faceShapeApply";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -211,9 +212,12 @@ ${ring && uSkinTone ? `  // hair round the sides and back only: grey first at th
   float hIn = vHairUv.y + 0.3 * (thNoise(vec2(hAng / 0.0026, vRestP.y / 0.006)) - 0.5) + 0.35 * hS;
   if (hIn < 0.34) discard;      // (the scalp under it is his own skin, in his own light)
   float greyR = dot(diffuseColor.rgb, vec3(0.3333));
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.93, 0.85) * (greyR * 1.7 + 0.04), 0.7 * (1.0 - smoothstep(0.3, 0.95, vHairUv.y)) + 0.3 * step(0.3, hS));` : uSkinTone ? `  // over the forehead the roots thin out into the skin, hair by hair (the managers' "one straight hard line", 25 Dec 2026)
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.93, 0.85) * (greyR * 1.7 + 0.04), 0.7 * (1.0 - smoothstep(0.3, 0.95, vHairUv.y)) + 0.3 * step(0.3, hS));` : uSkinTone ? `  // over the forehead the roots thin out, hair by hair (the managers' "one straight hard line", 25 Dec 2026)
   float hRoot = 1.0 - smoothstep(0.0, 1.0, (vHairUv.y - 0.002) / (0.008 + 0.05 * thNoise(vec2(hAng / 0.0016, vRestP.y / 0.03))));
-  diffuseColor.rgb = mix(diffuseColor.rgb, uSkinTone * vec3(0.9, 0.82, 0.78), hRoot * 0.85 * step(0.05, vRestP.z) * smoothstep(0.02, 0.07, vRestP.z));` : ""}
+  hRoot *= smoothstep(0.05, 0.07, vRestP.z);
+${ownScalp ? `  // (gone, not tinted: painted the colour of skin they were an orange thread wherever they lay on other hair, 28 Dec 2026)
+  if (hRoot * hFine > 0.35 + 0.6 * thNoise(vec2(vRestP.x / 0.0011, vRestP.y / 0.02))) discard;` : ""}
+  diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb, uHairK * 0.55), hRoot * 0.8);` : ""}
 }`)
       .replace("#include <lights_physical_pars_fragment>", lightsPars)
       .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\nreflectedLight.indirectDiffuse *= vec3(0.9, 0.9, 1.06);")
@@ -232,7 +236,7 @@ ${home ? HAIR_HOME : ""}
 #include <opaque_fragment>
 ${home ? "if (uHome.x > 0.5) gl_FragColor.a = 0.5;" : ""}`);
   };
-  mat.customProgramCacheKey = () => `toon-hair-v6-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}${uSkinTone ? "-skin" : ""}${ownScalp ? "" : "-open"}${curl ? `-curl${curl.toFixed(4)}${ownScalp ? "" : "o"}` : ""}${ring ? "-ring" : ""}`;
+  mat.customProgramCacheKey = () => `toon-hair-v7-${sheen.toFixed(2)}-${shadeMax.toFixed(2)}-${sw ? 1 : 0}${home ? "-home" : ""}${uSkinTone ? "-skin" : ""}${ownScalp ? "" : "-open"}${curl ? `-curl${curl.toFixed(4)}${ownScalp ? "" : "o"}` : ""}${ring ? "-ring" : ""}`;
   return mat;
 }
 
@@ -385,6 +389,6 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
 
 /** Load and wear in one go. */
 export async function wearToonHair(T: Three, loader: { loadAsync(url: string): Promise<unknown> }, p: Person3D, hair: ToonHair, opts: { outline?: number; castShadow?: boolean } = {}): Promise<ToonHairOn | null> {
-  if (!p.toonHead || !toonHairFits(p.toonHead)) return null;
+  if (!p.toonHead || isAllowedHead(p.toonHead) || !toonHairFits(p.toonHead)) return null;   // (never on a sculpted head: RUL-3D-026)
   return addToonHair(T, p, await loadToonHair(loader, hair, p.toonHead), hair, opts);
 }

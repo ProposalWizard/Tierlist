@@ -24,7 +24,7 @@ def bar(A, B):
 def final(A, B, lights):
     """two halves of 3 minutes, ends swapped, the other side kicks off after the break; a level match goes on until the next goal"""
     s = SEED['11v11']; h = head_start(lights); first = toss(s); a, b = f'{A}/11v11_final.pt', f'{B}/11v11_final.pt'
-    o1, r1, F1 = play('11v11', a, b, 1, s, film=True, first=first, head=h); o2, r2, F2 = play('11v11', a, b, 1, s + 1, film=True, decide=True, swap=True, first=1 - first, head=tuple(r1[0].tolist()))
+    o1, r1, F1 = play('11v11', a, b, 1, s, film=True, first=first, head=h, secs=180); o2, r2, F2 = play('11v11', a, b, 1, s + 1, film=True, decide=True, swap=True, first=1 - first, head=tuple(r1[0].tolist()), secs=180)
     r = r2[0].tolist(); return dict(stage='11v11', seed=s, kick_off=first, head_start=h, half_time=r1[0].tolist(), score=r, toss=r[0] == r[1], won=toss(s + 1000) if r[0] == r[1] else int(r[1] > r[0]), numbers=[o1, o2]), F1 + F2
 
 

@@ -7,9 +7,10 @@
  *   2. a real player with no row: one neutral look (the middle skin tone, short dark hair), never a random one;
  *   3. an invented player: null, so the caller picks from his id as before.
  *
- * The table is its own small download, asked for on the first look (about 25 KB): not part of the career's first
+ * The table is its own small download, asked for on the first look (about 42 KB packed): not part of the career's first
  * download. Until it is in, a real man is neutral; anything drawn only once listens with `onRealLooks` and draws again.
- * Ids: "sf_230621", "230621", "intl_230621", or "<club>|<name>" and "intl_<nation>_<name>" (found by full name).
+ * Ids: "sf_230621", "230621", either with "intl_" or "opp_" (national sides), "fw_sf_230621" or "rv_sf_230621" (the
+ * farewell match), or "<club>|<name>" and "intl_<nation>_<name>" (found by full name).
  * Pure apart from that one load (no three.js).
  */
 import type { Likeness } from "./people/likeness";
@@ -58,8 +59,8 @@ export function lookName(s: string): string {
 
 /** His look, the neutral one for a real man not in the table, or null for an invented one (or not a player at all). */
 export function realLookOf(key: string): Likeness | null {
-  const id = /^(?:sf_|intl_)?(\d{2,})$/.exec(key)?.[1];
-  const name = id ? null : /^[^|]+\|(.+)$/.exec(key)?.[1] ?? /^intl_(?!gen_)[^_]+_(.+)$/.exec(key)?.[1];
+  const id = /^(?:(?:opp_|intl_)*|(?:fw_|rv_)(?=sf_))(?:sf_)?(\d{2,})$/.exec(key)?.[1];
+  const name = id ? null : /^[^|]+\|(.+)$/.exec(key)?.[1] ?? /^(?:opp_)?intl_(?!gen_)[^_]+_(.+)$/.exec(key)?.[1];
   if (!id && !name) return null;
   if (!byId) { void realLooksReady(); return id ? NEUTRAL_LOOK : null; }
   if (id) return byId.get(id) ?? NEUTRAL_LOOK;

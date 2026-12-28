@@ -518,6 +518,7 @@ export function gardenSceneData(career: CareerState, arrive: GardenData["arrive"
     cars: carsOnDrive(career, 3).map((c) => ({ id: c.id, paint: c.paint, url: c.model, length: c.length })),
     sky: sky ?? homeSkyFor(career, nextFixtureFor(career)),
     mates: numbers,
+    mateIds: (career.squad ?? []).filter((p) => p.position !== "GK").slice(0, 3).map((p) => p.id), // the same three who come round to the house (Home3D)
     arrive,
     // the 3D shop's own player (Settings → "3D shop player"), so you are
     // the same person in the garden as in the shop (?player=old|new here too)
