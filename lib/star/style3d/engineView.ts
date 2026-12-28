@@ -25,7 +25,7 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
-import { mssDraws, mssFlags, mssKickBall, mssTestPage } from "./mss/flags";
+import { mssDraws, mssFlags, mssEye, mssKickBall, mssTestPage } from "./mss/flags";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
 import { setMssHud } from "./mss/hud";
@@ -39,6 +39,7 @@ import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp 
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
 import { cullWhole } from "../three3d/cullPeople";
+import { eyeBall, eyeCam } from "./eyeView";
 import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
 import { smallBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
@@ -2471,12 +2472,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const airOff = (b: { x: number; y: number; z: number }) => { const q = toGlass(camNow!, size.w, size.h - topBar, b); return !(q.depth > 1 && q.X > 0 && q.X < size.w && q.Y > 0 && q.Y < size.h - topBar); };
   const drawEdges = (f: EngineFrame) => {
     const air = f.phase === "aim" && f.air && f.air.t >= 0 ? f.air : null; // a cross to you: one arrow, for the ball while it is off the picture
-    const aim = f.phase === "aim" && (air || !f.leadIn) && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
+    const eyes = mssEye.on && f.air?.eyes && f.air.at ? f.air : null; // from your own eyes the ball is drawn on its own clock; before it is struck no arrows
+    const seen = eyes && air ? eyeBall({ t: eyes.t, D: eyes.D, spot: eyes.spot, from: eyes.from, at: eyes.at! }) : f.ball;
+    const aim = f.phase === "aim" && (air || !f.leadIn) && !(eyes && !air) && f.kind !== "penalty", run = !!f.run && f.phase === "tdDribble";
     const at = !gameCam || !camNow ? null : air ? air.spot : aim ? f.grabAt ?? f.ball : run ? f.figures.find((q) => q.sid === "you") ?? null : null;
     edgeSvg.style.opacity = at ? "0.85" : "0";
     if (!at || !camNow) return;
     let n = 0;
-    for (const m of air ? (f.ball && airOff(f.ball) ? [{ sid: "ball", x: f.ball.x, y: f.ball.y }] : []) : run ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
+    for (const m of air ? (seen && airOff(seen) ? [{ sid: "ball", x: seen.x, y: seen.y }] : []) : run ? closingMen(at, f.figures) : passMen({ kind: f.kind, ball: { x: at.x, y: at.y }, men: f.figures })) {
       if (n >= EDGE_MAX) break;
       if (!air && Math.hypot(m.x - at.x, m.y - at.y) > EDGE_FAR) continue;
       const g = edgeMark(camNow, size.w, size.h - topBar, m);
@@ -2632,9 +2635,25 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         kick.w = calm ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
       }
       // out again from the tap, so the kick itself is seen from the play distance
-      if (kick.live && !low && !kick.tapAt) kick.tapAt = performance.now(); // (your time ran out: nothing was tapped)
-      if (kick.live && (kick.tapAt || !low)) kick.w = calm || camCut || !kick.tapAt ? 0 : Math.max(0, 1 - Math.max(0, performance.now() - kick.tapAt) / 1000 / KICK_CAM.outS);
-      if (!low && kick.w <= 0) kick.live = false;
+      // a ball that comes to you, from your own eyes (eyeView.ts): straight there, on the man who has it
+      const ea = mssFlags().kickScreen && gameCam && f.phase === "aim" && f.air?.eyes && f.air.at ? f.air : null;
+      const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at! } : null, eb = eye ? eyeBall(eye) : null;
+      if (eye && eb) {
+        if (!mssEye.on) kick.yaw = kick.pitch = 0;
+        const br = BALL_R * SIZE3D.ball, lk = mssKickBall.look, le = lk.hold ? 0 : 1 - Math.exp(-dt / LOOK.s);
+        kick.yaw += (lk.yaw - kick.yaw) * le; kick.pitch += (lk.pitch - kick.pitch) * le;
+        const v = eyeCam(eye, br, calm, { yaw: kick.yaw, pitch: kick.pitch }, camera.aspect);
+        kick.live = true; kick.t = 0; kick.tapAt = 0; kick.w = 1; kick.fov = v.fov;
+        kick.at.set(eb.x - CX, eb.z + br, eb.y); kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]);
+        mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
+        kick.q.copy(mssCamObj.quaternion);
+        mssCamObj.fov = v.fov; mssCamObj.aspect = camera.aspect; mssCamObj.updateProjectionMatrix(); mssCamObj.updateMatrixWorld();
+        mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
+      }
+      mssEye.on = !!eye;
+      if (kick.live && !low && !eye && !kick.tapAt) kick.tapAt = performance.now(); // (your time ran out: nothing was tapped)
+      if (kick.live && !eye && (kick.tapAt || !low)) kick.w = calm || camCut || !kick.tapAt ? 0 : Math.max(0, 1 - Math.max(0, performance.now() - kick.tapAt) / 1000 / KICK_CAM.outS);
+      if (!low && !eye && kick.w <= 0) kick.live = false;
       if (kick.live) {
         const kw = kick.w * kick.w * (3 - 2 * kick.w);
         // the ball it goes down to never leaves the picture on the way: its place on the glass goes straight from the one view to the other
@@ -2802,11 +2821,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           }
         }
         // the kick camera is a metre and a half off: a soft shade under each of your boots and the ball, where they really are
+        const seenByYou = kick.low || !!eb; // (your own eyes: you are not in the picture, so neither are your boots' shades)
         const yk = kick.live && kick.w > 0.3 ? bodies.get("you") : undefined;
         if (yk && yk.p.root.visible) {
           const shade = (x: number, z: number, yaw: number, w: number, l: number) => { if (nFeet >= FEET_MAX) return; footE.set(-Math.PI / 2, 0, -yaw); footP.set(x, 0.022, z); footS.set(w, l, 1); feet.setMatrixAt(nFeet++, footMx.compose(footP, footQ.setFromEuler(footE), footS)); };
           yk.p.root.updateMatrixWorld(true);
-          for (const [ankle, toe] of [["LeftFoot", "LeftToeBase"], ["RightFoot", "RightToeBase"]]) {
+          if (!seenByYou) for (const [ankle, toe] of [["LeftFoot", "LeftToeBase"], ["RightFoot", "RightToeBase"]]) {
             const a = yk.p.bones[ankle], t = yk.p.bones[toe];
             if (!a || !t) continue;
             a.getWorldPosition(handA); t.getWorldPosition(handB);
@@ -2829,6 +2849,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         ball.scale.setScalar(bs);
         const mshape = mssFlags().flightShape ? mssFlight.shape(fb0, f.phase) : null; // Mini Soccer Star arc and bend: drawn only
         const v = ballV.set((mshape ? mshape.x : fb0.x) - CX, Math.max(0, mshape ? mshape.z : fb0.z) + BALL_R * bs, mshape ? mshape.y : fb0.y);
+        if (eb) v.set(eb.x - CX, eb.z + BALL_R * bs, eb.y); // (drawn as it comes to you: eyeView.ts)
         // Caught (Leo's keeper catches): the ball between his hands, wherever his dive or get-up has them.
         const kb = f.keeperHolds ? bodies.get("keeper") : undefined;
         const lh = kb?.p.bones.LeftHand, rh = kb?.p.bones.RightHand;
@@ -2866,10 +2887,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       ballShadow.visible = !!fb0 && !h;
       if (kick.live) {
         // you, while the lens is right by you (just the ball): there again as soon as it is a step or two away, so your kick is seen
-        const yb = bodies.get("you"); if (yb && Math.hypot(yb.p.root.position.x - camera.position.x, 1 - camera.position.y, yb.p.root.position.z - camera.position.z) < 2.6) yb.p.root.visible = false;
+        const yb = bodies.get("you"); if (yb && Math.hypot(yb.p.root.position.x - camera.position.x, 1 - camera.position.y, yb.p.root.position.z - camera.position.z) < (eb || kick.low ? 99 : 2.6)) yb.p.root.visible = false;
         // a man standing between the lens and the ball, or beside the lens, would fill the picture: he is not drawn for this view
         const kb = f.ball ?? takerBall, reach = kb ? 0.7 * Math.hypot(kick.pos.x - (kb.x - CX), kick.pos.z - kb.y) : 0;
         for (const b of list) if (b.sid !== "you" && kick.w > 0.3 && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
+      }
+      if (eb) {
+        const away = Math.max(0, -mssV.copy(ball.position).applyMatrix4(camera.matrixWorldInverse).z), H = Math.max(1, size.h - topBar), q = container.getBoundingClientRect();
+        mssEye.r = away > 0.1 ? ((BALL_R * SIZE3D.ball) / (away * Math.tan((camera.fov * Math.PI) / 360))) * H * 0.5 : 0;
+        mssV.copy(ball.position).project(camera);
+        mssEye.x = q.left + ((mssV.x + 1) / 2) * size.w; mssEye.y = q.top + ((1 - mssV.y) / 2) * size.h;
       }
       if (kick.low) {
         // where it lies, and as big as it is, always: the spot is picked on the ball at the bottom of the screen (ContactBall)

@@ -158,10 +158,11 @@ import {
 import { goldenTrailAt, mirrorTrail, isGolden, goldTrailPoints, type GoldenTrail } from "@/lib/star/goldenTrail";
 import { createFaceImageCache, fallbackFaceFor } from "@/lib/star/faceImageCache";
 import { airborneOn, strikeMotion, applyAirborne, type StrikeContact } from "@/lib/star/airborneChance";
+import { testBallPath } from "@/lib/star/style3d/ballTypes";
 import { isAirKind, airWaitZ, airZOf, HEADER_Z } from "@/lib/star/airDrawings";
 import { crossDrawT, syntheticCross, headerBeat, headerLiftPx, headerBallLiftK, CROSS_TAIL_S, HEADER_RISE_S, HEAD_AT, BALL_SETTLE_S, type CrossPath } from "@/lib/star/headerBeat";
 import { airTapOn, airTapAim, airTapStrike, AIR_TAP_OPEN_S, AIR_TAP_OPEN_NO_LEAD_S, type AirKind } from "@/lib/star/airTap";
-import { airControlMode, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
+import { airControlMode, GAME_AIR_CONTROL, type AirControlMode, type AirStrikeOut } from "@/lib/star/airControl";
 import { AIR } from "@/lib/star/style3d/airCam"; // not from gameCam.ts: that brings the 3D camera into the first download
 import { airBallAt, airCamK, airCloseFrame, airCrossClock, airPathFor, airWideFrame, crosserK, keepIn, mixFrame, nearEdge, LATE_SHIFT_MAX_M } from "@/lib/star/airLive";
 import AirControlLab, { type AirLabFrame } from "@/components/star/AirControlLab";
@@ -6748,9 +6749,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // A replay: the people and the ball are put where it says, and the frame is
   // carried with the ball. Nothing is stepped. At the end everyone is put back
   // exactly where the chance has them, and the chance starts.
+  /** Your own eyes need the 3D pitch (style3d/eyeView.ts); without it the chance is hit the game's way. */
+  const eyesOr = (m: AirControlMode, kind: string): AirControlMode => (m === "eyes" && !(frameObsRef.current?.strike3d && frameObsRef.current?.hide2D) ? GAME_AIR_CONTROL[kind as AirKind] : m);
   /** How this chance's header or volley is hit: "screen" = the old ball screen (and any other kind of chance). */
   const airModeNow = (sc: Scenario): AirControlMode =>
-    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? airControlMode(sc.kind) : "screen";
+    isAirKind(sc.kind) && airTapOn() && !autoKickOf(sc) && !replayOfRef.current ? eyesOr(airControlMode(sc.kind), sc.kind) : "screen";
   /** The cross to you (airLabRef, or the last pass of the build-up playing now): where it is and its clock. Null = no such cross. */
   const airLabNow = (sc: Scenario): { at: { x: number; y: number; z: number }; t: number; D: number } | null => {
     if (airModeNow(sc) === "screen") return null;
@@ -6761,7 +6764,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       return lead.t < c.t0 ? null : { at: lead.lead.ballAt(lead.t), t: lead.t - c.t0, D: c.D };
     }
     let L = airLabRef.current;
-    if (!L || L.sc !== sc) L = airLabRef.current = { sc, path: airPathFor(sc), t: -AIR_LAB_PRE_S, done: false };
+    if (!L || L.sc !== sc) { const tp = testBallPath(sc.kind, sc.ball), m = sc.teammates[0]; if (tp && m) { const a = tp.at(0); m.x = a.x; m.y = Math.max(0.6, a.y - 0.3); } } // (the test page's ball: its man stands where it comes from)
+    if (!L || L.sc !== sc) L = airLabRef.current = { sc, path: testBallPath(sc.kind, sc.ball) ?? airPathFor(sc), t: -AIR_LAB_PRE_S, done: false };
     return L.done ? null : { at: airBallAt(L.path, L.t), t: L.t, D: L.path.durS };
   };
   /** Before the cross is struck when no build-up played: a moment to see who has it. */
@@ -6814,6 +6818,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       });
       // A chest-down needs the ball at his chest first: the ball stays on its own path here.
       if (move === "chestVolley") move = "frontVolley";
+      // Seen from his own eyes, facing the goal: he does not turn his back on it.
+      if (airModeNow(sc) === "eyes" && !forcedAerialMove(kind) && (move === "bicycle" || move === "scorpion")) move = "frontVolley";
       if (!inp.move) { inp.move = move; spriteClipReady("player", AERIAL_SPECS[move].clip as SpriteClip); }
       // He is up as the ball gets there; pressed late, he hurries.
       const e = lab.t - (lab.D - AERIAL_SPECS[move].riseS);
@@ -6860,7 +6866,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (t < -AIR.beforeS) return null;
     const at = (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : L!.path.at(u));
     const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, D - AIR.lateS));
-    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z } };
+    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z }, eyes: airModeNow(sc) === "eyes", at: (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : airBallAt(L!.path, u)) };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {
@@ -11986,7 +11992,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {/* A header or volley, hit on the pitch as the cross comes in (lib/star/airControl.ts). */}
         {phase === "aim" && airCrossOn && (
-          <AirControlLab key={seedRef.current} mode={airControlMode(scenarioRef.current.kind)} getFrame={airLabFrame} onHold={airLabHold} onStrike={airLabStrike} />
+          <AirControlLab key={seedRef.current} mode={airModeNow(scenarioRef.current)} vision={visionRef.current} getFrame={airLabFrame} onHold={airLabHold} onStrike={airLabStrike} />
         )}
         {phase === "contact" && aim && powerStrike && (
           <PowerShotContact power={aim.power} onStrike={(q) => {

@@ -12,10 +12,15 @@
 import { useEffect, useRef, useState } from "react";
 import { CX, GOAL_W } from "@/lib/star/pitch";
 import {
-  AIR_CONTROL_INFO, tooSoon, airStrike, airSweetS, airWhiffS, beatStrike, ghostStrike, preaimStrike, preaimTimingSd, swipeStrike,
+  AIR_CONTROL_INFO, tooSoon, airStrike, airSweetS, airWhiffS, beatStrike, eyesStrike, ghostStrike, preaimStrike, preaimTimingSd, swipeStrike,
   BEAT_TAKEOFF_S, type AirControlMode, type AirKind, type AirStrikeOut,
 } from "@/lib/star/airControl";
 import { mulberry32 } from "@/lib/star/season";
+import { mssEye, mssKickBall } from "@/lib/star/style3d/mss/flags";
+import { LOOK, lookMax } from "@/lib/star/style3d/kickView";
+
+/** While the ball is still small, a tap this near it (px) is on it. */
+const EYES_MIN_PX = 40;
 
 type P = { x: number; y: number };
 export interface AirLabFrame {
@@ -30,14 +35,18 @@ export interface AirLabFrame {
 
 const gauss = (r: () => number) => { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 
-export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
-  mode: AirControlMode; getFrame: () => AirLabFrame | null; onHold?: (held: boolean) => void; onStrike: (out: AirStrikeOut) => void;
+export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision = 55 }: {
+  mode: AirControlMode; getFrame: () => AirLabFrame | null; onHold?: (held: boolean) => void; onStrike: (out: AirStrikeOut) => void; /** How far you can turn your head ("eyes"). */ vision?: number;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [, setTick] = useState(0);
   const fRef = useRef<AirLabFrame | null>(null);
   const perfRef = useRef(0);
   const doneRef = useRef(false);
+  // Your own eyes: a finger off the ball turns your head (kickView.ts), and where the ball was hit.
+  const gaze = useRef<{ id: number; x: number; y: number } | null>(null);
+  const [hit, setHit] = useState<{ cx: number; cy: number } | null>(null);
+  useEffect(() => { mssKickBall.look = { yaw: 0, pitch: 0, hold: false }; }, []);
   // Input state.
   const down = useRef<{ x: number; y: number; t: number; pts: { x: number; y: number; t: number }[] } | null>(null);
   const spot = useRef<{ u: number; v: number } | null>(null);
@@ -80,6 +89,16 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
     if (doneRef.current || !fRef.current) return;
     try { (e.target as Element).setPointerCapture?.(e.pointerId); } catch { /* fine */ }
     const p = performance.now();
+    if (mode === "eyes") {
+      const ff = fRef.current, r = Math.max(EYES_MIN_PX, mssEye.r), cx = (e.clientX - mssEye.x) / r, cy = (e.clientY - mssEye.y) / r, d = Math.hypot(cx, cy);
+      if (!mssEye.on || d > 1.3) { if (!gaze.current) gaze.current = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+      const dt = tAt(p) - ff.D;
+      if (tooSoon(dt, ff.aerial, ff.kind)) return; // still far off you: it does not count
+      const q = d > 1 ? { cx: cx / d, cy: cy / d } : { cx, cy };
+      setHit(q);
+      strike(eyesStrike(ff.kind, ff.meetPitch, q.cx, q.cy, dt, ff.aerial));
+      return;
+    }
     down.current = { x: e.clientX, y: e.clientY, t: p, pts: [{ x: e.clientX, y: e.clientY, t: p }] };
     if (mode === "beat") onHold?.(true);
     if (mode === "preaim") {
@@ -93,12 +112,19 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
   };
   const onMove = (e: React.PointerEvent) => {
     e.stopPropagation();
+    const z = gaze.current;
+    if (z && z.id === e.pointerId) {
+      const w = Math.min(520, R?.width || 390), lim = (v: number) => Math.max(-1, Math.min(1, v));
+      mssKickBall.look.yaw = lim((e.clientX - z.x) / (0.42 * w)) * lookMax(mssKickBall.vision ?? vision); mssKickBall.look.pitch = lim((z.y - e.clientY) / (0.42 * w)) * LOOK.up;
+      return;
+    }
     const d = down.current; if (!d) return;
     d.pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     if (d.pts.length > 60) d.pts.shift();
   };
   const onUp = (e: React.PointerEvent) => {
     e.stopPropagation();
+    if (gaze.current?.id === e.pointerId) { gaze.current = null; mssKickBall.look.yaw = mssKickBall.look.pitch = 0; return; }
     const d = down.current; down.current = null;
     const ff = fRef.current;
     if (!d || !ff || doneRef.current) return;
@@ -154,7 +180,7 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
     <div ref={rootRef} data-air-lab={mode} data-t={f ? f.t.toFixed(3) : ""} data-d={f ? f.D.toFixed(3) : ""}
       data-meet={m ? `${Math.round(f!.meet.x)},${Math.round(f!.meet.y)}` : ""} data-goal={gl && gr ? `${Math.round(f!.postL.x)},${Math.round(f!.postL.y)},${Math.round(f!.postR.x)}` : ""}
       className="absolute inset-0 z-30 select-none" style={{ touchAction: "none" }}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { down.current = null; onHold?.(false); }}>
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { down.current = null; gaze.current = null; mssKickBall.look.yaw = mssKickBall.look.pitch = 0; onHold?.(false); }}>
       {/* Under the play, never over the goal (it hid the goal you tap in B). */}
       {f && (
         <div className={`pointer-events-none absolute left-4 right-4 ${mode === "beat" ? "bottom-[92px]" : "bottom-4"} rounded-xl px-3 py-2 text-center text-white`}
@@ -174,6 +200,16 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike }: {
               {aimLine && <line x1={aimLine.from.x} y1={aimLine.from.y} x2={aimLine.to.x} y2={aimLine.to.y} stroke="#fde047" strokeWidth={2.5} strokeDasharray="6 4" />}
             </>
           )}
+          {/* Your own eyes: the ring closes on the ball itself, wherever it is. */}
+          {mode === "eyes" && mssEye.on && mssEye.r > 0 && (() => {
+            const x = mssEye.x - (R?.left ?? 0), y = mssEye.y - (R?.top ?? 0), r = mssEye.r, left = Math.min(1.3, Math.max(0, -dtNow));
+            return (
+              <>
+                {!hit && f.t > 0 && <circle data-eyes-ring cx={x} cy={y} r={r * 1.12 + 3 + left * 95} fill="none" stroke={inSweet ? "#4ade80" : "#fde047"} strokeWidth={inSweet ? 7 : 4.5} opacity={dtNow > W ? 0.3 : Math.min(0.95, 0.35 + f.t * 2)} />}
+                {hit && <circle cx={x + hit.cx * r} cy={y + hit.cy * r} r={9} fill="#fde047" stroke="rgba(0,0,0,.7)" strokeWidth={3} />}
+              </>
+            );
+          })()}
           {/* B: the goal is the button. */}
           {mode === "preaim" && (
             <>

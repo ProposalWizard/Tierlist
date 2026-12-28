@@ -77,3 +77,7 @@ export const mssKickBall = {
   /** Test pages only: play the kick screen with this Vision. */
   vision: null as number | null,
 };
+
+/** A ball that comes to you, seen by you (eyeView.ts): where the 3D pitch drew it this frame (its middle and radius, client px). `on`: that view is up. */
+export const mssEye = { on: false, x: 0, y: 0, r: 0 };
+if (typeof window !== "undefined") (window as unknown as { __eyeBall?: () => typeof mssEye }).__eyeBall = () => mssEye; // (measuring)
