@@ -42,7 +42,7 @@ import { cullSkinned } from "../three3d/cullPeople";
 import { smallBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { makeRealBall } from "../three3d/realBall";
-import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, turnBoneInBody, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
+import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, turnBoneInBody, poseFingers, fingersDeg, mixFingers, setToonBuild, setPeople3dOutlineRes, type Person3D, type PersonLook } from "../people3d";
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
@@ -65,6 +65,10 @@ import type { RealLook } from "./real/look";
 import type { TimeOfDay } from "./real/assets";
 import { playerLightLook } from "./realGameLook";
 import { followStep } from "./figureFollow";
+import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
+import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
+import { SETTLED_FINGERS, settledPose, WAITING, waitingAt } from "./kickStance";
+import { BLEND, blendFor, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
 import { kickStyleFor, type KickStyle } from "./kickStyle";
 import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
@@ -107,8 +111,8 @@ export interface EngineView {
 const H_WAIT_MS = 4000;
 /** The keeper's dive: the spring's few cm behind the 2D spot close at this rate (1/s), never in one frame. */
 const KEEPER_DIVE_CLOSE = 14;
-/** You after a strike: the gap to the 2D's spot closes at this rate (1/s): a 1.5 m gap starts at a 3.8 m/s jog. */
-const YOU_SETTLE = 2.5;
+/** A defender holding you up stands side on: this far round from facing the ball (rad). */
+const JOCKEY_OPEN = 0.6;
 /**
  * Motion: Mocap's numbers (Harry, 9 Oct 2026: the on-pitch motion "isn't 100%").
  * Motion: Old never reads them.
@@ -227,6 +231,26 @@ type Body = {
   foot?: any;
   /** Smooth playback (3D camera: New): when his loop last changed (f.t). */
   sw?: number;
+  /** Was he in the last picture? (The kick screen can hide you.) */
+  shown?: boolean;
+  // ── the kick (kickPlay.ts, kickStance.ts) ──
+  /** Where the strike is made from: the clip, his spot as the boot meets the ball, his facing, and how he came in to it. */
+  strike?: { clip: string; x: number; y: number; yaw: number; in?: { t: number; x: number; y: number; p?: number } };
+  /** The swing: the clip time it goes from, and how long it has. */
+  swing?: { held: number; total: number; settled?: boolean };
+  /** Settled over the ball (0..1), the standing clip's clock under it, seconds he has waited, how closed his hands are. */
+  settle?: number; settleT?: number; waitT?: number; grip?: number;
+  kickKind?: string;
+  /** Out of the kick: walking on; and his eyes on it until it is over. */
+  outWalk?: boolean; watch?: boolean;
+  // ── moving (moveFeel.ts) ──
+  feel?: Feel;
+  /** Started as the ball arrived: hurried to this moment of the clip. Seen coming: the clip he is already in. */
+  leadTo?: number; early?: string;
+  /** Up for a header: how high and how far over (moveFeel.ts). */
+  leap?: Leap;
+  /** Holding up a man on the ball: which side he opens (+1 left, -1 right, 0 not); going backwards. */
+  jockey?: number; backing?: boolean;
 };
 
 /** The keeper's height against his team-mates (Harry, 13 Oct 2026: "a little bit taller"): 1.07 = about 13 cm on 1.8 m. */
@@ -783,8 +807,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** The run-up-and-strike clip for his kicking foot, if the body has it. */
   const runClip = (b: Body, fig: EngineFrameFigure): string | null =>
     fig.kickFoot < 0 ? (b.play.has("kick_l") ? "kick_l" : null) : (b.play.has("kick_r") ? "kick_r" : null);
-  /** Where the run-up clip is held while the strike screen waits: just before contact (further back for a harder aim). */
-  const runHold = (clip: string, ap: number) => Math.max(0.05, (info(clip)?.contact ?? 1.37) - (0.06 + 0.16 * ap));
+  /** Where the run-up clip is held while the strike screen waits: settled over the ball (kickPlay.ts). */
+  const runHold = (clip: string) => Math.max(0.05, settledAt(clip, info(clip)?.contact ?? 1.37));
   const makeBody = (sid: string, shirt: string, shorts: string): Body => {
     const st = storyMan(sid);
     const ml = st ?? (homeMen && sid !== "you" ? manLook(sid) : null);
@@ -879,9 +903,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const ci = info(clip);
     const contact = ci?.contact ?? 0.3;
     const dur = ci?.duration ?? b.p.actions[clip].getClip().duration;
-    const from = Math.min(dur, contact + ago * speed);
+    // the match says so as it happens: he comes in from a little before it, quickly, so the swing or the lunge is seen, not only its end
+    const lead = mo && ago < 0.05 ? leadFor(clip) : 0;
+    const from = lead ? Math.max(0, contact - lead) : Math.min(dur, contact + ago * speed);
     if (from >= dur - 0.05) return false;
-    b.play.play(clip, { fade: smooth() ? MO.smoothFade * 0.75 : mo ? 0.12 : 0.06, from, speed, once: true });
+    b.leadTo = lead ? contact : undefined;
+    b.play.play(clip, { fade: mo ? BLEND.strike : 0.06, from, speed, once: true });
     b.state = `once:${clip}`;
     b.onceLeft = (dur - from) / speed;
     return true;
@@ -917,7 +944,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (smooth()) {
       // a gait change waits out the last one (no walk/jog/walk flicker); every other change still crossfades
       if (b.sw !== undefined && (LOCO.has(b.state) || b.state === "idle") && (LOCO.has(n) || n === "idle") && nowT - b.sw < MO.smoothDwell) return;
-      if (fade > 0) fade = Math.max(fade, MO.smoothFade);
+      if (fade > 0) fade = Math.max(LOCO.has(b.state) === LOCO.has(n) ? fade : 0, blendFor(b.state, n, (c) => LOCO.has(c)));
       b.sw = nowT;
     }
     const dur = clipDur(b, n);
@@ -928,7 +955,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const pd = clipDur(b, b.state);
       const ph = ((((pa.time - plant(b.state)) / pd) % 1) + 1) % 1;
       from = (plant(n) + ph * dur) % dur;
-    }
+    } else if (LOCO.has(n)) from = (info(n)?.plants?.L?.[0]?.[0] as number | undefined) ?? 0; // off the mark: he pushes off a boot that is on the grass
     b.play.play(n, { fade, from, speed: n === "idle" || n === "ready_shuffle" ? b.rate : 1 });
     b.state = n;
   };
@@ -997,16 +1024,75 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     turnBoneInBody(THREE, b.p, "Head", [1, 0, 0], 10); // his eyes on the ball
   };
   /** An outfield man's moves, Motion: Mocap. Runs the mixer itself. */
+  /**
+   * A man defending near the ball: facing it, knees bent. He goes across with side steps, gives ground
+   * without turning his back, and waits on his toes (it was: a stroll in whatever direction, then a stock-still stand).
+   */
+  const jockey = (b: Body, fig: EngineFrameFigure, u: number) => {
+    const lat = b.vx * Math.cos(b.yaw) - b.vy * Math.sin(b.yaw), fwd = b.vx * Math.sin(b.yaw) + b.vy * Math.cos(b.yaw), own = u / Math.max(0.01, Math.hypot(b.vx, b.vy));
+    b.side = Math.abs(lat) > (b.side ? 0.18 : 0.3) && Math.abs(lat) > Math.abs(fwd) * (b.side ? 0.7 : 1);
+    if (b.side) {
+      const ux = Math.abs(lat) * own, n = `${ux > 2 ? "shuffle" : "side_step"}_${lat > 0 ? "l" : "r"}`;
+      startLoopM(b, b.play.has(n) ? n : "ready_shuffle", 0.2);
+      const cs = info(n)?.speed;
+      if (b.state === n && typeof cs === "number") b.p.actions[n].timeScale = Math.max(0.6, Math.min(1.8, ux / cs));
+    } else if (Math.abs(fwd) > 0.35) { b.backing = fwd < 0; startLoopM(b, fwd < 0 ? "walk" : gaitFor(b, Math.abs(fwd), u)); }
+    else startLoopM(b, "ready_shuffle", 0.2);
+  };
+  /** The way in, early: from what the match already knows is coming to him. Never moves the moment the ball is met. */
+  const seesIt = (b: Body, fig: EngineFrameFigure, f: EngineFrame) => {
+    const bl = f.ball;
+    let clip: string | null = null, soon = 0, air = false;
+    // he has just brought it down: the touch is seen first, then he goes into the shot
+    if (fig.strikesIn !== undefined && fig.strikesIn > TOUCH_THEN && b.state === "once:first_touch") return;
+    if (fig.strikesIn !== undefined) { clip = "shot_r"; soon = fig.strikesIn; }
+    else if (bl?.live && f.phase === "flight" && reach.has(fig.sid)) {
+      const r = reach.get(fig.sid)!;
+      soon = r.soon; air = r.air;
+      clip = air ? "header_stand" : fig.team === "them" ? "poke_tackle" : "first_touch";
+    }
+    if (!clip || !b.play.has(clip)) { if (b.early && b.state === `once:${b.early}` && b.p.actions[b.early].time < (info(b.early)?.contact ?? 0.3)) b.p.actions[b.early].timeScale = 1; else b.early = undefined; return; }
+    const cc = info(clip)?.contact ?? 0.3, a = b.p.actions[clip];
+    if (b.state === `once:${clip}` && b.early === clip) { if (a.time < cc) a.timeScale = Math.max(0.4, Math.min(4, (cc - a.time) / Math.max(0.02, soon))); return; }
+    const w = wayIn(clip, soon);
+    if (soon > (WAY_IN[clip] ?? 0) * 1.05 || soon < 0.04) return;
+    if (b.turn) { b.yaw = b.turn.start + (b.turn.h * b.turn.d) / b.turn.theta; b.turn = undefined; }
+    b.play.play(clip, { fade: 0.12, from: Math.max(0, cc - w.from), speed: w.rate, once: true });
+    b.state = `once:${clip}`; b.early = clip; b.leadTo = undefined;
+    b.leap = air && bl ? leapTo({ x: bl.x + bl.vx * soon - b.x, y: bl.y + bl.vy * soon - b.y, z: bl.z + bl.vz * soon - 4.905 * soon * soon }, b.k * figNow()) : undefined;
+  };
+  /** The men this ball is about to get to (moveFeel.ts meets), worked out once a frame: everyone who can go up for a high one, the nearest of each side for a low one. */
+  const reach = new Map<string, { soon: number; z: number; air: boolean }>();
+  const whoNext = (f: EngineFrame) => {
+    reach.clear();
+    const bl = f.ball;
+    if (!mo || !bl?.live || bl.inNet || f.phase !== "flight" || f.goalSide) return;
+    // a ball struck at the goal: your own men step out of its way
+    const at0 = bl.vy < -13 ? bl.x + bl.vx * (bl.y / -bl.vy) : 99, shot = Math.abs(at0 - CX) < 6;
+    const low: { sid: string; us: boolean; soon: number; z: number }[] = [];
+    for (const g of f.figures) {
+      const b = bodies.get(g.sid);
+      if (g.sid === "you" || !b?.init || (shot && g.team === "us")) continue;
+      const up = meets(bl, b, LEAP.reach, 0.75);
+      if (up && up.z > 1.4 && up.z < LEAP.top) { reach.set(g.sid, { ...up, air: true }); continue; }
+      const m = meets(bl, b, g.team === "us" ? 0.9 : 0.75, 0.75);
+      if (m && m.z <= 1.4) low.push({ sid: g.sid, us: g.team === "us", ...m });
+    }
+    low.sort((a, b) => a.soon - b.soon);
+    let us = 0, them = 0;
+    for (const m of low) if (m.us ? us++ < 2 : them++ < 1) reach.set(m.sid, { soon: m.soon, z: m.z, air: false });
+  };
   const moveMocap = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number, want: number | null) => {
     if (skills.step(b, fig, dt)) return; // a skill move on a dribble run (skillPlay.ts)
     const u = sp / (b.k * figNow());
     const onceActive = () => {
       if (!b.state.startsWith("once:")) return false;
-      const n = b.state.slice(5), a = b.p.actions[n];
-      return !!a && a.time < clipDur(b, n) - 0.05;
+      const n = b.state.slice(5), a = b.p.actions[n], ki = b.kickStyle?.clip === n ? info(n) : null;
+      return !!a && a.time < (ki ? landTime(ki.contact ?? 0.4, clipDur(b, n), ki.plants?.[n === "kick_l" ? "L" : "R"]) : clipDur(b, n) - 0.05);
     };
-    // turning
-    if (!b.turn && want !== null) {
+    // turning: from the backswing until the kicking foot is down he faces where he aimed, not the ball going away
+    if (b.strike && !b.turn && (b.windup || b.kickStyle)) b.yaw += wrapPi(b.strike.yaw - b.yaw) * (b.shown ? Math.min(1, dt * 14) : 1);
+    else if (!b.turn && want !== null) {
       const d = wrapPi(want - b.yaw);
       const aiming = fig.sid === "you" && (!!f.aim || f.phase === "aim" || f.phase === "runup" || f.phase === "contact");
       if (!aiming && !onceActive() && !b.windup && sp < MO.turnClipBelow && Math.abs(d) > MO.turnClipMin && f.t >= b.turnReady) startTurn(b, d, f.t);
@@ -1036,9 +1122,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const K = fig.sid === "you" && animFix ? runClip(b, fig) : null;
     if (f.phase === "contact" && fig.sid === "you") b.apT = (b.apT ?? 0) + dt; else if (!fig.kick) b.apT = undefined;
     if (K && !fig.kick && !b.kicking && !b.kickStyle) {
-      const hold = runHold(K, b.aimP ?? 0.6);
+      const hold = runHold(K);
       if (f.phase === "runup" && f.runup && hasRunup(f.kind)) runT = runClipTime(f.runup.runS, f.runup.t, hold);
-      else if (f.phase === "contact") runT = hasRunup(f.kind) ? hold : Math.min(hold, Math.max(0, hold - approachSFor(f.kind)) + (b.apT ?? 0));
+      else if (f.phase === "contact") runT = hold;
     }
     if (runT !== null && K) {
       if (b.state !== `wind:${K}`) {
@@ -1047,6 +1133,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         b.state = `wind:${K}`; b.windup = K; b.setRun = true;
       }
       const a = b.p.actions[K];
+      // he has picked his spot (./mss/flags.ts mssKickBall.tap): the leg goes so that the boot is there when the ball leaves
+      const tap = f.phase === "contact" ? (mssKickBall as { tap?: { at: number; leaveS: number } | null }).tap : null;
+      if (tap) {
+        const wait = waitFor(b.aimP ?? 0.6);
+        b.swing ??= { held: runT, total: tap.leaveS + wait, settled: true };
+        runT = settledSwing(K, info(K)?.contact ?? contact, Math.max(0, tap.leaveS - (performance.now() - tap.at) / 1000) + wait, b.swing.total);
+      }
       a.time = runT; a.timeScale = 0;
     }
     if (fig.sid === "you" && !fig.kick && f.phase === "contact" && b.play.has(foot) && !b.setRun) {
@@ -1066,43 +1159,79 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const st = kickStyleFor(f.ball && f.ball.live ? f.ball : null, foot === "kick_l", (n) => b.play.has(n));
       const c = b.setRun && b.windup ? b.windup : b.play.has(st.clip) ? st.clip : foot;
       if (b.play.has(c)) {
-        const cc = info(c)?.contact ?? contact;
-        const a = b.p.actions[c];
-        if (c === b.windup && b.state === `wind:${c}`) a.timeScale = st.swing; // loaded: swing through now, as hard as the kick
-        else b.play.play(c, { fade: 0.1, from: Math.max(0, cc - Math.min(st.backswing, b.windup ? 0.2 : MO.lateStart)), speed: st.swing, once: true });
+        const cc = info(c)?.contact ?? contact, wait = fig.kickIn ?? 0;
+        // the ball is still held on its spot: into it from where the leg is (or, unseen until now, from a backswing that fits the wait)
+        const from = b.shown && c === b.windup && b.state === `wind:${c}` ? Math.min(cc, b.p.actions[c].time) : swingFrom(cc, wait);
+        if (c !== b.windup || b.state !== `wind:${c}`) b.play.play(c, { fade: b.shown ? 0.08 : 0, from, speed: 0, once: true });
+        // out of the settled pose: the drawing back goes on (or, with no tap to go by, all of it in this wait)
+        const settled = !!b.shown && c === b.windup && !!SETTLED[c] && b.setRun === true;
+        b.swing = settled ? { held: from, total: Math.max(wait, b.swing?.settled ? b.swing.total : 0), settled } : { held: from, total: wait };
+        b.strike ??= { clip: c, x: b.x, y: b.y, yaw: b.yaw };
+        b.strike.clip = c;
         b.state = `once:${c}`;
-        b.kickStyle = { ...st, clip: c }; b.kickT = 0;
+        b.kickStyle = { ...st, clip: c }; b.kickKind = st.kind; b.kickT = 0;
         const sr = info("shot_r");
         b.kickOff = c === "kick_l" && ki?.ball && sr?.ball ? [ki.ball[0] - sr.ball[0], ki.ball[1] - sr.ball[1]] : undefined;
         started = true;
       }
     }
-    if (!fig.kick && b.windup && runT === null && !(fig.sid === "you" && f.phase === "contact")) { b.windup = undefined; b.setRun = undefined; if (b.state.startsWith("wind:")) b.state = ""; }
+    if (!fig.kick && b.windup && runT === null && !(fig.sid === "you" && f.phase === "contact")) { b.windup = undefined; b.setRun = undefined; b.swing = undefined; b.strike = undefined; if (b.state.startsWith("wind:")) b.state = ""; }
     if (fig.kick && b.windup) { b.windup = undefined; b.setRun = undefined; }
     b.kicking = fig.kick;
+    if (b.leadTo !== undefined) {
+      const a = b.state.startsWith("once:") ? b.p.actions[b.state.slice(5)] : undefined;
+      if (a && a.time < b.leadTo) a.timeScale = Math.max(1, leadFor(b.state.slice(5)) / RUSH.time); else { if (a) a.timeScale = 1; b.leadTo = undefined; }
+    }
     // after contact: the follow-through at the kick's own pace
     if (b.kickStyle && b.state === `once:${b.kickStyle.clip}`) {
-      const ks = b.kickStyle, a = b.p.actions[ks.clip];
-      if (a.time >= (info(ks.clip)?.contact ?? contact)) a.timeScale = ks.follow;
-      b.kickT = (b.kickT ?? 0) + dt;
-    } else if (b.kickStyle && !b.state.startsWith("once:")) { b.kickStyle = undefined; b.kickT = undefined; }
+      const ks = b.kickStyle, a = b.p.actions[ks.clip], cc = info(ks.clip)?.contact ?? contact;
+      // (on it in the last picture before it goes)
+      if (fig.kickIn !== undefined && a.time <= cc) { a.time = b.swing?.settled ? settledSwing(ks.clip, cc, fig.kickIn - dt, b.swing.total) : Math.max(a.time, swingTime(cc, b.swing?.held ?? cc - 0.1, fig.kickIn - dt, (b.swing?.total ?? fig.kickIn) - dt)); a.timeScale = 0; b.kickT = 0; }
+      else {
+        // the ball has gone: the boot was on it, now the follow-through at the kick's own pace
+        if (a.time < cc) a.time = cc;
+        a.timeScale = ks.follow;
+        b.kickT = (b.kickT ?? 0) + dt;
+      }
+    } else if (b.kickStyle && !b.state.startsWith("once:")) { b.kickStyle = undefined; b.kickT = undefined; b.swing = undefined; }
     if (!started && fig.act && fig.act.start !== b.lastAct) {
       b.lastAct = fig.act.start;
       const c = clipForAct(b, fig.act.kind, fig.act.mode);
       if (c) {
         if (b.turn) { b.yaw = b.turn.start + (b.turn.h * b.turn.d) / b.turn.theta; b.turn = undefined; }
-        started = startOnce(b, c, Math.max(0, f.t - fig.act.start));
+        const a = b.p.actions[c], cc = info(c)?.contact ?? 0.3;
+        // he saw it coming and is already on his way into it: the rest of the way now, not again from the start
+        if (b.early === c && b.state === `once:${c}` && a && a.time > cc - 0.3 && a.time < cc + 0.2) { if (a.time < cc) b.leadTo = cc; started = true; }
+        else {
+          started = startOnce(b, c, Math.max(0, f.t - fig.act.start));
+          b.leap = started && c === "header_stand" && f.ball ? leapTo({ x: f.ball.x - b.x, y: f.ball.y - b.y, z: f.ball.z }, b.k * figNow()) : undefined;
+        }
+        b.early = undefined;
       }
     }
+    if (!started && fig.sid !== "you" && !f.goalSide) seesIt(b, fig, f);
     if (!f.goalSide) b.shotDone = undefined;
     if (!started && !onceActive() && !b.turn && !b.state.startsWith("wind:")) {
       if (f.goalSide && ((f.goalSide === "us") === (fig.team === "us"))) oneShotThenIdle(b, b.play.has("celebrate_jump") ? "celebrate_jump" : "celebrate_fist");
       else if (f.goalSide && b.play.has("dejected") && sp < 0.5) oneShotThenIdle(b, "dejected");
-      else startLoopM(b, gaitFor(b, sp, u));
+      else if (b.kickStyle && b.state === `once:${b.kickStyle.clip}`) {
+        // out of the kick: the leg he struck with comes down into the next step, his weight goes over it
+        const n = "walk", left = b.kickStyle.clip === "kick_l";
+        const lands = info(n)?.plants?.[left ? "L" : "R"]?.find(([p0, p1]) => p1 - p0 > 0.05)?.[0] ?? 0, d = clipDur(b, n);
+        b.play.play(n, { fade: KICK_PLAY.outFade, from: (lands - KICK_PLAY.outEarly + d) % d });
+        b.state = n; b.sw = nowT; b.outWalk = true; b.watch = true;
+      } else {
+        if (b.outWalk && (u > 2.4 || sp < MO.idleBelow)) b.outWalk = undefined;
+        if (b.jockey) jockey(b, fig, u); else {
+          const g = b.outWalk ? "walk" : gaitFor(b, sp, u);
+          if (f.phase !== "flight") b.watch = undefined;
+          startLoopM(b, g === "idle" && b.watch ? "ready_shuffle" : g, g === "idle" && b.watch ? 0.35 : undefined); // his kick is still on its way: up on his toes, watching it
+        }
+      }
     }
     // a stride as long as his drawn legs: the feet stay where they land
-    const cs = info(b.state)?.speed;
-    if (LOCO.has(b.state) && typeof cs === "number" && cs > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, u / cs));
+    const cs = info(b.state)?.speed, pace = typeof cs === "number" && cs > 0 ? u / cs : 0;
+    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * (b.jockey && b.backing ? -1 : 1);
     b.play.update(dt);
     b.p.mixer.update(dt);
     if (sDraw && b.state === "idle" && fig.sid === "you") readyStance(b);
@@ -1210,6 +1339,82 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return lift;
   };
 
+  const lq = new THREE.Quaternion(), lp = new THREE.Quaternion(), la = new THREE.Vector3();
+  /** turnBoneInBody without working every matrix out again: only the turns between his root and the bone (every man, every frame). */
+  const lean1 = (p: Person3D, name: string, axis: readonly [number, number, number], deg: number) => {
+    const bone = p.bones[name];
+    if (!bone?.parent) return;
+    lp.identity();
+    for (let o: import("three").Object3D | null = bone.parent; o && o !== p.root; o = o.parent) lp.premultiply(o.quaternion);
+    lq.setFromAxisAngle(la.fromArray(axis), (deg * Math.PI) / 180).multiply(lp);
+    bone.quaternion.premultiply(lq.premultiply(lp.invert()));
+  };
+  /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
+  const weigh = (b: Body, f: EngineFrame, dt: number) => {
+    const free = LOCO.has(b.state) || b.state === "idle" || b.state === "ready_shuffle" || JOCKEY.has(b.state);
+    const bl = f.ball, far = bl ? Math.hypot(bl.x - b.x, bl.y - b.y) : 0;
+    const m = b.feel = feelStep(b.feel ?? newFeel(), b.vx, b.vy, b.yaw, bl && far > 0.8 && far < 45 ? yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) : null, free ? 1 : 0, dt);
+    const deg = 180 / Math.PI;
+    if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * deg); lean1(b.p, "Spine", [1, 0, 0], m.lean * 0.55 * deg); }
+    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * deg); lean1(b.p, "Spine", [0, 0, 1], -m.bank * 0.4 * deg); }
+    if (Math.abs(m.look) > 0.01) { lean1(b.p, "Spine2", [0, 1, 0], m.look * 0.2 * deg); lean1(b.p, "neck", [0, 1, 0], m.look * 0.35 * deg); lean1(b.p, "Head", [0, 1, 0], m.look * 0.45 * deg); }
+  };
+  /** Is he holding up a man on the ball? He faces it side on, showing him away from the middle of the goal: +1 opened to his left, -1 to his right. */
+  const holdsUp = (b: Body, fig: EngineFrameFigure, f: EngineFrame, sp: number): number => {
+    const bl = f.ball;
+    if (fig.team !== "them" || fig.skill || !bl || f.goalSide || f.phase === "result" || (f.phase === "flight" && Math.hypot(bl.vx, bl.vy) > 9)) return 0;
+    const d = Math.hypot(bl.x - b.x, bl.y - b.y), on = b.jockey ? 1 : 0;
+    if (d < 0.7 || d > (on ? 10 : 8.5) || sp > (on ? 3.4 : 2.7) || b.y > bl.y + 1.5) return 0;
+    return b.jockey || (bl.x - CX >= 0 ? 1 : -1);
+  };
+  /** A clip's turns, bone by bone. */
+  const turns = new WeakMap<object, Map<string, import("three").Interpolant>>();
+  const turnsOf = (b: Body, clip: string) => {
+    const c = b.p.actions[clip]?.getClip();
+    if (!c) return null;
+    let m = turns.get(c);
+    if (!m) { m = new Map(); for (const t of c.tracks) if (t.name.endsWith(".quaternion")) m.set(t.name.slice(0, -11), (t as any).createInterpolant()); turns.set(c, m); }
+    return m;
+  };
+  const SET_BONES = ["Spine", "Spine1", "Spine2", "neck", "Head", ...["Left", "Right"].flatMap((s) => ["Shoulder", "Arm", "ForeArm", "Hand"].map((n) => s + n))];
+  const sq = new THREE.Quaternion();
+  const LOOSE = fingersDeg(RELAXED_FINGERS_DEG), CURLED = fingersDeg(SETTLED_FINGERS);
+  /**
+   * Settled over the ball while the strike screen waits (kickStance.ts): the kick clip's own hips and standing leg, a
+   * standing man's back, head and arms on top, breathing, his eyes on the ball and up at the goal. `left`: seconds to the
+   * ball. It is all gone by then: the kick is the clip's own.
+   */
+  const settle = (b: Body, clip: string, dt: number, waiting: boolean, left: number) => {
+    b.settle = Math.max(0, Math.min(1, (b.settle ?? 0) + (waiting ? dt / 0.22 : -dt / 0.13), waiting ? 1 : left / 0.08));
+    const e = b.settle, w = e * e * (3 - 2 * e), a = b.p.actions[clip], kick = turnsOf(b, clip), stood = turnsOf(b, "idle");
+    if (w > 0 || b.grip) { b.grip = w; const g = mixFingers(LOOSE, CURLED, w); poseFingers(THREE, b.p, "L", g); poseFingers(THREE, b.p, "R", g); }
+    if (w <= 0 || !a || !kick || !stood) { b.waitT = undefined; return; }
+    b.settleT = ((b.settleT ?? 0) + dt) % Math.max(0.1, clipDur(b, "idle") - 0.05);
+    b.waitT = (b.waitT ?? 0) + dt;
+    // (a held clip is not written again by the mixer: back to the clip's own turns first, or every picture would add to the last)
+    if (a.getEffectiveWeight() > 0.99) kick.forEach((it, n) => { b.p.bones[n]?.quaternion.fromArray(it.evaluate(a.time) as unknown as number[]); });
+    for (const n of SET_BONES) { const it = stood.get(n), o = b.p.bones[n]; if (it && o) o.quaternion.slerp(sq.fromArray(it.evaluate(b.settleT) as unknown as number[]), w); }
+    const now = waitingAt(b.waitT), eyes = (WAITING.down - WAITING.up * now.up) * w;
+    lean1(b.p, "Spine2", [1, 0, 0], -WAITING.chest * now.breath * w);
+    lean1(b.p, "neck", [1, 0, 0], eyes * 0.4); lean1(b.p, "Head", [1, 0, 0], eyes * 0.6);
+    settledPose(THREE, b.p.bones, b.p.root, clip, w);
+    lean1(b.p, "LeftArm", [0, 0, 1], WAITING.arms * now.breath * w); lean1(b.p, "RightArm", [0, 0, 1], -WAITING.arms * now.breath * w);
+  };
+  const strides = new WeakMap<object, { it: import("three").Interpolant; x: number; z: number }>();
+  /** How far the kick's own stride has carried him at `t`, from where the boot meets the ball (pitch metres). The hips are held on his spot, so with this his standing boot stays put. */
+  const strode = (b: Body, clip: string, t: number, yaw: number, fs: number): { x: number; y: number } => {
+    const c = b.p.actions[clip].getClip();
+    let k = strides.get(c);
+    if (!k) {
+      const tr = c.tracks.find((q) => q.name === "Hips.position");
+      if (!tr) return { x: 0, y: 0 };
+      const it = (tr as any).createInterpolant(), p = it.evaluate(info(clip)?.contact ?? 0);
+      strides.set(c, k = { it, x: p[0], z: p[2] });
+    }
+    const p = k.it.evaluate(t) as unknown as number[], s = (b.p.mixer.getRoot() as any).scale, u = b.p.unit * fs, x = (p[0] - k.x) * s.x * u, z = (p[2] - k.z) * s.z * u;
+    return { x: x * Math.cos(yaw) + z * Math.sin(yaw), y: -x * Math.sin(yaw) + z * Math.cos(yaw) };
+  };
+
   /** One outfield man for this frame. */
   const placeFigure = (fig: EngineFrameFigure, f: EngineFrame, dt: number, frameNo: number, at: { x: number; y: number }) => {
     // Faces: off. Photos fitted for a head seen face-on read as a pale mask from
@@ -1236,10 +1441,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // facing: where he runs, else the ball, else up the pitch
     const bl = f.ball;
     let want: number | null = null;
+    if (mo) b.jockey = holdsUp(b, fig, f, sp);
     if (fig.celeb) {
       // your celebration: a slide or a jog on faces where he goes; a move on the spot turns back to the pitch
       want = sp > 0.9 ? yawOf(Math.atan2(b.vy, b.vx)) : yawOf(Math.atan2(HALF_W_CELEB - b.y, CX - b.x));
-    } else if (sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7)) want = yawOf(Math.atan2(b.vy, b.vx));
+    } else if (b.jockey && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) + b.jockey * JOCKEY_OPEN;
+    else if (sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7)) want = yawOf(Math.atan2(b.vy, b.vx));
     else if (fig.sid === "you" && f.aim) want = yawOf(Math.atan2(f.aim.to.y - f.aim.from.y, f.aim.to.x - f.aim.from.x));
     else if (fig.sid === "you" && f.phase === "aim" && bl && animFix && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.6) {
       // the stance: looking down his run at the ball (a penalty, a free kick, a corner, open play)
@@ -1279,17 +1486,36 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (b.state.startsWith("once:") || b.state.startsWith("wind:") || b.state.startsWith("shot1:") || b.state.startsWith("celeb:")) b.pinUntil = nowT + 0.4;
       if (b.pinUntil !== undefined && nowT < b.pinUntil) pinHips(b.p);
     }
+    if (mo && dt > 0) weigh(b, f, dt);
+    if (mo && dt > 0 && b.strike) settle(b, b.strike.clip, dt, f.phase === "contact" && !b.swing, f.phase === "contact" ? 1 : fig.kickIn === undefined ? 0 : fig.kickIn - dt); else if (!b.strike) b.settle = 0;
     // Mocap, a left-foot kick: kick_l's ball sits further on than shot_r's, so he stands back by the difference
     // (not when you are stood off the calibrated foot: that already accounts for it)
     const off = mo && b.kickOff && b.state === "once:kick_l" && !b.footAt?.kick_l ? b.kickOff : null;
     const fs = figNow();
     const ox = off ? (off[1] * Math.sin(b.yaw) + off[0] * Math.cos(b.yaw)) * b.k * fs : 0;
     const oz = off ? (off[1] * Math.cos(b.yaw) - off[0] * Math.sin(b.yaw)) * b.k * fs : 0;
+    // the kick: on its own spot, going with the capture's own stride, so no boot slides under him
+    const winding = b.strike && b.state === `wind:${b.strike.clip}`;
+    if (b.strike && (winding || (b.kickStyle && b.state === `once:${b.strike.clip}`))) {
+      const sk = b.strike, t = b.p.actions[sk.clip].time, w = strode(b, sk.clip, t, sk.yaw, fs);
+      let nx = sk.x + w.x, ny = sk.y + w.y;
+      if (winding) {
+        sk.in ??= { t, x: b.x - nx, y: b.y - ny };
+        sk.in.p = Math.max(sk.in.p ?? 0, b.apT !== undefined ? b.apT / 0.28 : (t - sk.in.t) / Math.max(0.05, runHold(sk.clip) - sk.in.t));
+        const e = 1 - Math.max(0, Math.min(1, sk.in.p)), k = e * e * (3 - 2 * e);
+        nx += sk.in.x * k; ny += sk.in.y * k;
+      }
+      if (dt > 0 && b.shown) { b.vx = (nx - b.x) / dt; b.vy = (ny - b.y) / dt; } else { b.vx = 0; b.vy = 0; }
+      b.x = nx; b.y = ny;
+    } else if (b.strike && !b.windup) b.strike = undefined;
     // a full-power strike: a little hop off the standing foot as the leg follows through
     const hopT = mo && b.kickStyle?.hop && b.kickT !== undefined ? b.kickT : -1;
     const hop = hopT >= 0 && hopT < 0.32 ? b.kickStyle!.hop * Math.sin((hopT / 0.32) * Math.PI) * b.k * fs : 0;
     const sh = oneBody ? touchFor(b, dt, fig.sid === "you" && !!b.footAt?.[b.state.slice(5)]) : null;
-    b.p.root.position.set(b.x - CX - ox + (sh?.x ?? 0), hop + (sh?.y ?? 0), b.y - oz + (sh?.z ?? 0));
+    // up for a header: off the ground so his head gets to the ball, over to it a little, and down again (moveFeel.ts)
+    const lp3 = b.leap ? leapAt(b.leap, b.state === "once:header_stand" ? b.p.actions.header_stand.time - (info("header_stand")?.contact ?? 0.5) : 9) : null;
+    if (b.leap && !lp3) b.leap = undefined;
+    b.p.root.position.set(b.x - CX - ox + (sh?.x ?? 0) + (lp3?.x ?? 0), hop + (sh?.y ?? 0) + (lp3?.up ?? 0), b.y - oz + (sh?.z ?? 0) + (lp3?.y ?? 0));
     b.p.root.rotation.set(0, b.yaw, 0);
     b.p.root.scale.setScalar(fs);
     b.p.root.visible = true;
@@ -1381,7 +1607,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.p.root.visible = true;
   };
 
-  type Ev3dDiag = { trace?: { t: number; phase: string; kind: string; m: [string, number, number, number, number, string][] }[]; frames?: number; maxStep?: number; maxStepWho?: string; steps?: number[]; scales?: Record<string, number[]>; footBall?: number[]; last?: Record<string, [number, number]>; kick?: { clip: string; t: number } };
+  type Ev3dDiag = { trace?: { t: number; phase: string; kind: string; m: [string, number, number, number, number, string][] }[]; frames?: number; maxStep?: number; maxStepWho?: string; steps?: number[]; scales?: Record<string, number[]>; footBall?: number[]; last?: Record<string, [number, number]>; kick?: { clip: string; t: number };
+    /** Asked for by a measuring tool (set `bones` to bone names): every man this picture (his spot, facing, clip and its time, those bones on the pitch in three's metres) and the ball. */
+    bones?: string[]; now?: { t: number; phase: string; ball: number[] | null; men: Record<string, { x: number; y: number; tx: number; ty: number; yaw: number; st: string; ct: number; seen: boolean; j: Record<string, number[]> }> } };
   const footV = new THREE.Vector3();
   const measureFrame = (dg: Ev3dDiag, f: EngineFrame) => {
     dg.frames = (dg.frames ?? 0) + 1;
@@ -1400,6 +1628,15 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (dg.trace) {
       dg.trace.push({ t: f.t, phase: f.phase, kind: f.kind, m: list.filter((b) => b.p.root.visible).map((b) => [b.sid, +b.x.toFixed(3), +b.y.toFixed(3), +(b.tx ?? b.x).toFixed(3), +(b.ty ?? b.y).toFixed(3), b.state] as [string, number, number, number, number, string]) });
       if (dg.trace.length > 20000) dg.trace.shift();
+    }
+    if (dg.bones) {
+      const r3 = (v: import("three").Vector3) => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)];
+      dg.now = { t: f.t, phase: f.phase, ball: f.ball ? r3(ball.position) : null, men: {} };
+      for (const b of list) {
+        if (b.seen !== frameNo) continue;
+        b.p.root.updateMatrixWorld(true);
+        dg.now.men[b.sid] = { x: +b.x.toFixed(3), y: +b.y.toFixed(3), tx: +(b.tx ?? b.x).toFixed(3), ty: +(b.ty ?? b.y).toFixed(3), yaw: +b.yaw.toFixed(3), st: b.state, ct: +(b.p.actions[b.state.slice(b.state.indexOf(":") + 1)]?.time ?? -1).toFixed(3), seen: b.p.root.visible, j: Object.fromEntries(dg.bones.filter((n) => b.p.bones[n]).map((n) => [n, r3(b.p.bones[n].getWorldPosition(footV))])) };
+      }
     }
     // your foot at the contact moment of the strike clip
     const you = bodies.get("you");
@@ -2172,8 +2409,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let chanceCut = false;
   /** You before the kick: the ball you stand to (the strike screen's frames carry no ball). */
   let takerBall: { x: number; y: number } | null = null;
-  /** You after the strike: where you were drawn against the 2D's spot for you, walked off once the kick is done. */
-  let youOff: { x: number; y: number } | null = null;
+  /** You after the strike: where you are drawn against the 2D's spot for you, and the steps out of the kick. */
+  let youOff: { x: number; y: number; yaw: number; out: OutStep } | null = null;
+  let you2d: { x: number; y: number } | null = null;
   let cheered = false;
   let size = { w: 0, h: 0 };
   // Look H usually arrives with the people (its pictures load side by side): open straight in it,
@@ -2210,9 +2448,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const off = footToBall(b0, K, figNow(), shotYaw);
     const plant = off ? { x: bl.x - off.x, y: bl.y - off.y } : null;
     const lerp = (a: { x: number; y: number }, c: { x: number; y: number }, w: number) => ({ x: a.x + (c.x - a.x) * w, y: a.y + (c.y - a.y) * w });
+    if (plant && (f.phase === "contact" || f.phase === "runup")) b0.strike = { clip: K, x: plant.x, y: plant.y, yaw: shotYaw, in: b0.strike?.in };
     if (hasRunup(f.kind)) {
       if (!plant) return null;
-      const hold = runHold(K, b0.aimP ?? 0.6);
+      const hold = runHold(K);
       if (f.phase === "runup" && f.runup) return lerp(g, plant, runBlend(f.runup.runS, f.runup.t, hold));
       if (f.phase === "contact") return plant;
       return null;
@@ -2335,6 +2574,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // people
       skills.frame(f);
       const you = f.figures.find((g) => g.sid === "you");
+      whoNext(f);
       for (const g of f.figures) {
         let at = { x: g.x, y: g.y };
         // the strike screen's frames carry no ball: you keep stepping in to where it was (takerBall), never
@@ -2357,20 +2597,23 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
             at = off ? { x: ball.x - off.x, y: ball.y - off.y } : { x: ball.x - 0.55, y: ball.y + 0.42 };
           } else at = { x: b0.x, y: b0.y }; // mid-kick and after: he stays where he struck it (never dragged after the ball)
         }
-        // AFTER THE STRIKE (17 Dec 2026): you struck from the 3D's plant spot, which can be 1-2 m off the 2D's
-        // own spot for you. Held there through the kick, the difference is then walked off (YOU_SETTLE per
-        // second), never slid back at a sprint in the follow-through.
+        // AFTER THE STRIKE: you struck from the 3D's plant spot, up to 2 m off the 2D's own spot for you. The kick's own
+        // stride carries you on (placeFigure), then a step or two of a walk that slows (kickPlay.ts outStep). You are not
+        // walked back to the 2D's spot while it stands still; when it moves off, you go with it and the gap closes.
         if (g === you && animFix && mo) {
           const b0 = bodies.get("you");
           const kickOn = !!b0 && (g.kick || b0.kicking || b0.state.startsWith("once:") || !!b0.kickStyle);
-          if (chanceCut || !b0 || !b0.init) youOff = null;
-          else if (!taker && !youOff && kickOn) youOff = { x: b0.x - at.x, y: b0.y - at.y };
-          else if (taker) youOff = null;
-          if (youOff) {
-            if (!kickOn) { const k = Math.exp(-dt * YOU_SETTLE); youOff.x *= k; youOff.y *= k; }
-            if (Math.hypot(youOff.x, youOff.y) < 0.02) youOff = null;
-            else at = { x: at.x + youOff.x, y: at.y + youOff.y };
+          const goes = you2d && dt > 0 ? Math.hypot(at.x - you2d.x, at.y - you2d.y) / dt : 0;
+          you2d = { ...at };
+          if (chanceCut || !b0 || !b0.init || taker) youOff = null;
+          else if (kickOn) youOff = { x: b0.x - at.x, y: b0.y - at.y, yaw: b0.yaw, out: { v: Math.min(2.4, Math.hypot(b0.vx, b0.vy)), into: true } };
+          else if (youOff) {
+            if (goes > KICK_PLAY.joinAbove && goes < 14) { const k = Math.exp(-dt * KICK_PLAY.joinRate); youOff.x *= k; youOff.y *= k; youOff.out = { v: youOff.out.v * Math.exp(-dt * 5), into: false }; }
+            else youOff.out = outStep(youOff.out, dt);
+            youOff.x += Math.sin(youOff.yaw) * youOff.out.v * dt; youOff.y += Math.cos(youOff.yaw) * youOff.out.v * dt;
+            if (youOff.out.v === 0 && Math.hypot(youOff.x, youOff.y) < 0.02) youOff = null;
           }
+          if (youOff) at = { x: at.x + youOff.x, y: at.y + youOff.y };
         }
         placeFigure(g, f, dt, frameNo, at);
       }
@@ -2425,7 +2668,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (ax.lengthSq() > 0) ball.rotateOnWorldAxis(ax, dd / (BALL_R * bs));
         }
         // Mini Soccer Star: a struck ball visibly spins about its direction of travel (a curl reads from the seams)
-        if (mssFlags().impactFx && f.phase === "flight" && Math.hypot(fb0.vx, fb0.vy) > 8) ball.rotateOnAxis(Y, 16 * dt);
+        if (mssFlags().impactFx && f.phase === "flight" && you?.kickIn === undefined && Math.hypot(fb0.vx, fb0.vy) > 8) ball.rotateOnAxis(Y, 16 * dt);
         lastBall.copy(v);
         ball.position.copy(v);
         ballShadow.position.set(v.x, 0.01, v.z);
@@ -2451,6 +2694,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           ball.visible = true; ballShadow.visible = false;
         }
       }
+      for (const b of list) b.shown = b.p.root.visible;
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
       {
@@ -2475,7 +2719,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (f.goalSide === "us" && !cheered) { cheered = true; h?.cheer(1); } else if (!f.goalSide) cheered = false;
       const focus = { x: (f.cam.viewport.x1 + f.cam.viewport.x2) / 2 - CX, z: (f.cam.viewport.y1 + f.cam.viewport.y2) / 2 };
       standAll();
-      if (h) h.update(dt, camera, focus, fb0 ? { x: fb0.x - CX, y: fb0.y, z: fb0.z, vx: fb0.vx, vy: fb0.vy, vz: fb0.vz } : undefined);
+      const gone = you?.kickIn !== undefined ? 0 : 1; // your kick is on its way: a ball that has not gone has no pace
+      if (h) h.update(dt, camera, focus, fb0 ? { x: fb0.x - CX, y: fb0.y, z: fb0.z, vx: fb0.vx * gone, vy: fb0.vy * gone, vz: fb0.vz * gone } : undefined);
       else kit?.update(dt, camera, { x: focus.x, y: 0, z: focus.z });
       stadium?.update(dt, f.t);
       drawArrow(f);
