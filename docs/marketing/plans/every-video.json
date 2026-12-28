@@ -116,7 +116,7 @@
     {
       "id": "v77-gpt-vs-claude-fm27",
       "img": "fm",
-      "date": "Tue 29 Dec",
+      "date": "Wed 30 Dec",
       "title": "ChatGPT vs Claude Make Football Manager 27",
       "len": "About 13 minutes",
       "state": "film",
@@ -189,48 +189,47 @@
     {
       "id": "v78-ai-trains-football",
       "img": "v78",
-      "date": "Thu 31 Dec",
-      "title": "I Made ChatGPT Play Football Against Claude",
-      "len": "About 7 minutes, no voice",
+      "date": "Tonight, Mon 28 Dec",
+      "title": "I Made ChatGPT Astra Play Football Against Claude Opus",
+      "len": "About 8 to 9 minutes, no voice",
       "state": "paste",
-      "stateText": "Rules locked. Claude's coach is in and sealed. ChatGPT's is next.",
-      "you": "7 min",
-      "youDo": "In the Codex app: new chat in an empty folder, GPT-6.3 Astra on High. Paste the message below, then send me the file it writes and a screenshot with the model name showing. After the final, paste one more.",
-      "open": "Game 1: six little robots fall over the ball. The counter runs to game 50,000 and the same robots pass it round and score. Orange is coached by Claude, green by ChatGPT.",
+      "stateText": "Rounds 1 to 5 played. The final is training now.",
+      "you": "15 min",
+      "youDo": "Watch the full film, give notes, then upload it. Say yes to the 9pm short.",
+      "open": "\"This is Claudio. Built by Claude. This is Chad. Built by ChatGPT. Nobody has told them what football is.\"",
       "beats": [
         [
-          "Game 1",
-          30
+          "One against one",
+          115
         ],
         [
-          "To game 1,000",
-          85
+          "Crossbar challenge",
+          47
         ],
         [
-          "To game 10,000",
-          125
+          "Three a side",
+          120
         ],
         [
-          "To game 50,000",
-          90
+          "Lights off",
+          27
         ],
         [
-          "Best of five",
-          90
+          "Five a side",
+          60
+        ],
+        [
+          "The final, 11 a side",
+          130
         ]
       ],
-      "build": "The pitch, the training, every match, the robots, the sound and the full cut. Each AI's own words are the captions.",
-      "why": "The best gap we found. The big AI-learns-football video has 9 million views and nobody has made two AIs coach against each other.",
-      "took": "From the hide and seek style AI videos: name the robots early, put the captions right beside them, and split the training into four stages with a clock. From the Mortal Kombat one you love: you can read what each AI is thinking.",
-      "short": "\"50,000 games in 30 seconds\": game 1, game 1,000, game 10,000 and game 50,000 from the same camera, then kick-off. I think this is the strongest short of the lot.",
-      "prompts": [
-        [
-          "The message for ChatGPT",
-          "docs/marketing/videos/v78-ai-trains-football/THE-PROMPT.txt"
-        ]
-      ],
+      "build": "The pitch, the training, every match, the players, the sound and the full cut. Each AI wrote how its own player learns.",
+      "why": "The big AI-learns-football video has 9 million views, and we found nobody who has made ChatGPT and Claude learn it against each other.",
+      "took": "From the AI learning videos: name the players early, put the captions right beside them, and show a counter racing through the attempts.",
+      "short": "Five shorts in your new voice, one a day from tonight. The last one is longer and tells the whole experiment.",
+      "prompts": [],
       "sheet": "all-v78",
-      "sheetNote": "My pick is the one above. The number on it has to match the number of games they really train."
+      "sheetNote": "Earlier tries. The one going out is newer: ATTEMPT 1 against 226,000, with the Messi and Ronaldo robots."
     },
     {
       "id": "pl-past-present-imperialism",
@@ -541,12 +540,6 @@
       "for": "In YouTube Studio, any time."
     },
     {
-      "id": "robots-paste",
-      "do": "Paste the football robots message into ChatGPT",
-      "time": "7 min",
-      "for": "The message is ready: open the video below and tap Copy. Best straight after the Man United one, because the robots practise for hours. For Thursday 31 December."
-    },
-    {
       "id": "stills",
       "do": "Take three photos of your face",
       "time": "5 min",
@@ -556,7 +549,7 @@
       "id": "fm27",
       "do": "Film the Football Manager 27 day",
       "time": "4.5 hours",
-      "for": "Mostly waiting while the AIs build. For Tuesday 29 December."
+      "for": "Tuesday 29 December. Mostly waiting while the AIs build. It goes out on Wednesday."
     },
     {
       "id": "advert-paste",
