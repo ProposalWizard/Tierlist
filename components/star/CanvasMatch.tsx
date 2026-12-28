@@ -3892,7 +3892,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       return sid && actorAnimRef.current.get(sid)?.kind === "touch" ? { sid, strikesIn: b.receiverControlT / (frameObsRef.current?.flightRate ?? 1) } : null;
     })();
     // Your strike is made and the picture still holds at the ball: how long until it goes. Read only.
-    const kickHeld = (): { kickIn?: number } => (rec && kickPoseRef.current >= KICK_POSE_S && feelRef.current.hitStop > 0 ? { kickIn: feelRef.current.hitStop } : {});
+    // (A volley or a header has taken one step of its flight before the hold begins, so the swing is a touch under full.)
+    const kickHeld = (): { kickIn?: number } => (rec && kickPoseRef.current >= KICK_POSE_S * 0.75 && feelRef.current.hitStop > 0 ? { kickIn: feelRef.current.hitStop } : {});
     // Pixels per metre. The viewport holds the canvas aspect exactly, so these
     // two agree — a metre is a metre whichever way it points, and circles stay
     // circles. In a turned frame the pitch axes have swapped places on the
@@ -6863,7 +6864,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (t < -AIR.beforeS) return null;
     const at = (u: number) => (c ? lead!.lead.ballAt(c.t0 + u) : L!.path.at(u));
     const spot = lead ? lead.ball : sc.ball, a = at(0), late = at(Math.max(0, D - AIR.lateS));
-    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z } };
+    return { t, D, spot: { x: spot.x, y: spot.y }, from: { x: a.x, y: a.y }, late: { x: late.x, y: late.y, z: late.z }, z: at(D).z, move: airInRef.current?.sc === sc ? airInRef.current.move : null };
   };
   /** Where a header's cross is drawn right now while you aim (headerBeat.ts): null for any other chance. */
   const crossBallNow = (sc: Scenario): { x: number; y: number; z: number } | null => {

@@ -10,7 +10,7 @@
  */
 export const ON_BALL = {
   /** At the touch the ball is this far ahead of his hips, and to the side of the boot that touches it (m, a man of normal size). */
-  near: 0.52, across: 0.22,
+  near: 0.62, across: 0.22,
   /** How much quicker than him it leaves the boot. */
   push: 0.35,
   /** The touch comes this much of a stride before the boot lands; the ball is taken up, and let go, over this long (s). */
