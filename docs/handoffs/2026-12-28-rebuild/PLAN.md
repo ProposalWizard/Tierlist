@@ -53,3 +53,10 @@ Shown the same chance at 1 close (today), 2 middle, 3 far (the old New Star Socc
 - Default for everyone, no switch. Pinch, wheel and the zoom slider stay.
 - The play fills the picture at 2 (no empty bottom third). The ball stays real size, with a clear ring.
 - Built by the camera builder, straight after kick camera 3.
+
+## The computer for tests A and B (28 Dec 2026)
+
+Harry has a MacBook with an M3 Pro. Epic's Mac page (read 28 Dec, not tried): M3 is the recommended chip, 16 GB memory
+the minimum, 32 GB recommended; Xcode 26.0 or 26.1.1, not 26.4. Nanite is beta on Mac and ray-traced Lumen experimental.
+MetaHuman Creator runs on Mac since 5.7 and MetaHuman Animator since 5.8. So test A needs no Windows PC.
+Still to learn: its memory and free space. A Mac also makes the iPhone build possible for test B.
