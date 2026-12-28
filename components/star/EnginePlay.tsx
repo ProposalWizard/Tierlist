@@ -28,6 +28,7 @@
  * `onChanceResolved` after it.
  */
 
+import { knowPeople } from "@/lib/star/people/known";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { revealOnScreen } from "@/lib/revealOnScreen";
 import CanvasMatch, { type CanvasMarker, type ChanceResolved } from "./CanvasMatch";
@@ -62,7 +63,7 @@ const REAL_SQUADS = new Map<string, Promise<Pick<CareerState, "squad" | "leagueS
 export function realSquadsFor(career: CareerState, key: string) {
   let p = REAL_SQUADS.get(key);
   if (!p) {
-    p = withRealSquads(career).then((c) => ({ squad: c.squad, leagueSquads: c.leagueSquads, league: c.league }));
+    p = withRealSquads(career).then((c) => { for (const q of c.leagueSquads ?? []) knowPeople(q.players, q.club); knowPeople(c.squad, c.player.club); return c; }).then((c) => ({ squad: c.squad, leagueSquads: c.leagueSquads, league: c.league }));
     REAL_SQUADS.set(key, p);
   }
   return p;

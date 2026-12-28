@@ -133,3 +133,14 @@ Today: the match is a thumb stick run past three waves of men, and Pace training
 5. Still rarer than standing chances (RUL-3D-027), more often and with quicker, cleverer men as you go up the divisions.
 6. Training, the same moves one at a time: cones and gates (close control), one man (read him), knock and run (pace), keep it (shielding), then a run that mixes them. Faster and tighter at each level.
 Keep: one engine, old saves, what the stats do. Before it goes in the match: how often each kind of player gets past now and then, side by side, and Harry plays it on the test page.
+
+## People: many more, black hair back to its old standard, growth on everybody (Harry, 28 Dec 2026, 16:40)
+
+"feel like we already had black hair kind of down, is our hair growth system in place for all new faces - also probably
+quadruple or 8x how many people ur making - also for managers, staff and women"
+
+- Black hair: the original Curls and the original older bearded man are the standard. Start from those and from the modelled
+  locs, afro, high-top, twists and braids already in public/star/people3d/hair; do not sculpt them again from nothing.
+- 48 new people (8 times the six), in batches of 8: 24 players, 10 managers and staff (men), 14 women (players, managers, staff).
+- Every one has hair that grows week by week, and a beard that grows where he has one. Shown at 0, 8, 16 and 24 weeks.
+- Only the heads a match or scene needs are downloaded.

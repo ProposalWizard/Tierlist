@@ -105,11 +105,9 @@ export function ageFace(f: FaceId, id: string, years: number, who: AgeWho = {}):
   const S = Object.fromEntries(Object.entries(L.shape).map(([k, [lo, hi]]) => { const r = AGE_ROOM[k as keyof typeof AGE_ROOM]; return [k, [lo - (r?.[0] ?? 0), hi + (r?.[1] ?? 0)] as const]; })) as unknown as Record<keyof typeof L.shape, readonly [number, number]>;
   const g = who.woman ? 0.7 : 1, sag = ramp(46, 66, a.looks);
   const own = who.woman ? f : beardForAge(f, a.beard);
-  // (a shaved man past his mid twenties has a shadow by the afternoon; a boy has none. Yours is the barber's)
-  const shadow = !who.woman && !who.you && own.beardStyle === "none" && a.lean > 0.15 ? { beardStyle: "stubble" as const, beardCheek: 0.7, beardChin: 0.85, beardMous: 0.8, beardDensity: 0.82 * a.lean, beardLen: 0, beardLine: 0.42, beardStrap: 0, beardSoul: 0.4 } : null;
   return {
     // (the beard first: it hands the whole face back, and last it undid everything below it for every grown man)
-    ...f, ...own, ...shadow, ageLook: a,
+    ...f, ...own, ageLook: a,
     // (a boy's eyes may go a little past a man's biggest)
     eyeUp: clamp(f.eyeUp * (1 + 0.36 * y - 0.14 * a.lean - 0.34 * sag), [L.eyeUp[0] * (1 - 0.2 * sag), L.eyeUp[1] + 0.0016 * y]), eyeW: clamp(f.eyeW * (1 + 0.12 * y - 0.03 * o), [L.eyeW[0], L.eyeW[1] + 0.0012 * y]), irisR: clamp(f.irisR * (1 + 0.1 * y), [L.irisR[0], L.irisR[1] + 0.0006 * y]),
     browT: clamp(f.browT * (1 - 0.42 * g * y), [L.browT[0] * (1 - 0.25 * y), L.browT[1] * (1 - 0.3 * y)]), browDensity: clamp(f.browDensity - 0.22 * y - 0.3 * o, [0.55, 1]),
@@ -117,7 +115,7 @@ export function ageFace(f: FaceId, id: string, years: number, who: AgeWho = {}):
     underEye: Math.min(1, f.underEye * (1 - y) + 0.3 * a.lean + 0.3 * o + 0.4 * sag),
     lipUp: clamp(f.lipUp * (1 - 0.25 * o), L.lipUp), lipLow: clamp(f.lipLow * (1 - 0.15 * o), L.lipLow), lipTone: f.lipTone * (1 - 0.22 * o),
     blush: Math.min(0.75, f.blush + 0.2 * y),
-    temple: templeAt(id, a), recede: who.woman ? 0 : (unit(id, "line") > 0.62 ? 0.4 : 1) * ramp(33, 50, a.looks),
+    temple: 0, recede: who.woman ? 0 : (unit(id, "line") > 0.62 ? 0.4 : 1) * ramp(33, 50, a.looks),
     // (past 1: the folds of a man of sixty are deeper than a man of forty five's)
     age: 0.5 * a.lean + 0.26 * ramp(33, 43, a.looks) + 0.55 * ramp(46, 62, a.looks),
     shape: {

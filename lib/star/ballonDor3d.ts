@@ -332,7 +332,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   const youIn = plan.finalists.some((f) => f.entry.isPlayer);
   const youModel: PlayerModel = playerModelFor(opts.you.hairStyle);
   const models: PlayerModel[] = Array.from(new Set<PlayerModel>(["player", "player-buzz", "player-long", youModel]));
-  const ids = plan.finalists.map((f) => (f.entry.isPlayer ? { you: true } : { who: `bdor-${f.entry.name}` }));
+  const ids = plan.finalists.map((f) => (f.entry.isPlayer ? { you: true } : { who: `${f.entry.name}|${f.entry.club}` }));
   const heads = toonHeadsFor(ids);
   // Each club's crest, as a picture for the chest (a crest that fails leaves the shield).
   const crestTex = new Map<number, THREE.Texture>();
@@ -386,7 +386,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
     const model = mine ? youModel : (["player", "player-buzz", "player-long"] as PlayerModel[])[Math.floor(guardRand(opts.seed, f.rank, 1) * 3)];
     const p = makePerson3d(T, SkeletonUtils, bodyOf(model), anims, mine
       ? { outline, outlineNear, castShadow: prof.shadows, you: true }
-      : { outline, outlineNear, castShadow: prof.shadows, who: `bdor-${f.entry.name}` });
+      : { outline, outlineNear, castShadow: prof.shadows, who: `${f.entry.name}|${f.entry.club}` });
     const kit = opts.kits[f.rank] ?? { shirt: "#e5e7eb", trim: "#111827" };
     if (mine) {
       // the night suit you won on the Star Pass (list item O37): the painted suit's colours, then the cloth one over it

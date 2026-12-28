@@ -4,6 +4,7 @@
  * pictures go when there are too many, and the fallback (no WebGL, no
  * picture yet: the drawn head stays, never a blank).
  */
+import { toonSkinHex } from "../../lib/star/people/paint";
 import { headshotLookFor, headshotKey, headshotIdFor, headshotView, HEADSHOT_VERSION, HEADSHOT_SHOT, HEADSHOT_PX } from "../../lib/star/headshot3d/look";
 import { headshotsToDrop, KEEP_HEADSHOTS, headshotFromMemory } from "../../lib/star/headshot3d/store";
 import { makeHeadshot, headshotsPossible } from "../../lib/star/headshot3d/maker";
@@ -27,7 +28,7 @@ for (const id of ["sp_0", "sp_17", "Arsenal|Saka", "x", ""]) {
 }
 // his position and his real skin are used when given
 check(headshotLookFor({ id: "sp_3", position: "GK", kit: ARSENAL }).body === playerLookFor({ id: "sp_3", position: "GK" }).body, "position not passed to playerLookFor");
-check(headshotLookFor({ id: "sp_3", skin: "#6B3D1F", kit: ARSENAL }).skin === "#6b3d1f", "real skin not used");
+check(headshotLookFor({ id: "sp_3", skin: "#6B3D1F", kit: ARSENAL }).skin === toonSkinHex(6), "real skin not used");
 
 // 2. You: your own look (Settings → Your look), not a seeded one.
 const you: ToonPick = { head: "h4", body: "c3", skin: "#8D5524", hair: "#D7B26A" };

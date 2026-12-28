@@ -10,6 +10,7 @@
  *     While he plays such a clip he is stood that much nearer (touchShift), so hand, foot or head is at the very same spot.
  * Nothing the engine knows changes: it has never seen the 3D body. No extra triangle or draw call.
  */
+import { NEW_HEADS } from "./toon/newHeads";
 import type * as THREE from "three";
 import type { Person3D } from "../people3d";
 import type { FaceId } from "./toon/faceId";
@@ -28,6 +29,7 @@ export function careerBody(): boolean {
 const STAND: Record<string, readonly [number, number, number]> = {
   h1: [1.9329, 1.6424, 0.2385], h2: [1.9094, 1.6338, 0.221], h3: [1.9266, 1.6729, 0.2078],
   h4: [1.9024, 1.6391, 0.2192], h5: [1.9199, 1.6531, 0.2171], h6: [1.901, 1.6467, 0.2062],
+  ...Object.fromEntries(Object.entries(NEW_HEADS).map(([h, d]) => [h, d.stand])),   // (his body is his base head's to the millimetre: only the hair on top is lower or higher)
 };
 type Built = Person3D & { stand?: number; real?: number; wide?: boolean };
 
