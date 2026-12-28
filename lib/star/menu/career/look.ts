@@ -93,7 +93,7 @@ export function kitDesign(club: string, custom?: CareerState["clubKits"]): KitDe
   const busy = ["stripes", "hoops", "halves", "quarters", "centre"].includes(pattern);
   const panel = busy ? (pattern === "centre" ? a : lum(a) > 0.6 ? b : a) : null;
   const other = panel === b ? a : b;
-  return { pattern, a, b, shorts: kit.shorts ?? kit.trim, panel, ink: readable(panel ?? a, other, kit.trim, WHITE, DARK) };
+  return { pattern, a, b, shorts: kit.trim, panel, ink: readable(panel ?? a, other, kit.trim, WHITE, DARK) };
 }
 
 // ── the player ─────────────────────────────────────────────────────────────
