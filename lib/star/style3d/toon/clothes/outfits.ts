@@ -10,6 +10,7 @@
  * the chest; suit coat = structured shoulders, straight drop to below the hip; training jacket and hoodie = boxy,
  * the hoodie loosest with a hood; trousers = straight legs wider than the thigh, jeans slimmer, joggers tapered.
  */
+import { NEW_HEADS } from "../newHeads";
 import type * as THREE from "three";
 import type { PersonMeta } from "../../../people3d";
 import type { GarmentSpec } from "./build";
@@ -26,13 +27,15 @@ const OFF = { neck: 1, sleeve: 1, hem: 1, leg: 1 };
  * 25 Dec 2026. The painted collar line the files came with is up to 6 cm lower on the suit heads, where the body is 44 cm
  * wide: every collar stood out over the shoulders like a yoke, and swung with them when an arm went up.
  */
+/** A body file's name in the table: a head of tools/heads3d stands on its base head's body. */
+const bodyOf = (file?: string) => { const k = /toon-(mgr\d?|p\d+)/.exec(String(file ?? ""))?.[1] ?? "", b = NEW_HEADS[k.replace("p", "h")]?.base; return b ? b.replace("h", "p") : k; };
 const NECK_BASE: Record<string, number> = { p1: 1.486, p2: 1.492, p3: 1.513, p4: 1.5, p5: 1.505, p6: 1.526, p7: 1.511, p8: 1.513, p9: 1.516, mgr: 1.452, mgr2: 1.482, mgr3: 1.482 };
 /** Every cut line, from this body's own joints and kit lines. */
 export function landmarks(meta: PersonMeta) {
   const j = (n: string) => (meta.joints[n] ?? [0, 0, 0]) as V3;
   const neck = j("neck"), hips = j("Hips"), sh = j("LeftArm");
   const mk = meta.kit as PersonMeta["kit"] & { collarY?: number; shortsLoY?: number; sleeveT?: number };
-  const collarY = NECK_BASE[/toon-(mgr\d?|p\d)/.exec(String((meta as PersonMeta & { file?: string }).file ?? ""))?.[1] ?? ""] ?? mk.collarY ?? neck[1] - 0.03;
+  const collarY = NECK_BASE[bodyOf((meta as PersonMeta & { file?: string }).file)] ?? mk.collarY ?? neck[1] - 0.03;
   const upperArm = Math.hypot(...([0, 1, 2].map((k) => j("LeftForeArm")[k] - sh[k]) as V3));
   const LM = {
     neck, hips, collarY, upperArm, chestY: sh[1] - 0.09,

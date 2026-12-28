@@ -55,6 +55,7 @@ import { makeRng } from "@/lib/star/play3d/rng";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 import DrawnFace from "./FacePic";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import { surnameOf } from "@/lib/surname";
 
 export interface Training3DResult extends GameResult {
   you: number;
@@ -238,7 +239,7 @@ export function CrossbarChallenge({ career, pays = true, onExit, onFinish }: {
     const p = pool.length ? pool[Math.floor(rng() * pool.length)] : null;
     const id = p?.id ?? "mate";
     return {
-      name: p ? p.name.split(" ").slice(-1)[0] : "Team-mate",
+      name: p ? surnameOf(p.name) : "Team-mate",
       id,
       face: p?.imageUrl ?? fakeFaceFor(id),
       overall: p?.overall ?? 65,

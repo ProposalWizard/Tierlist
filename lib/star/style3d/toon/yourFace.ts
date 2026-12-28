@@ -18,6 +18,7 @@
  * every other place that builds you (the garden, the shop, the house, the street, the casino, training). Not the
  * match: your man there is 35 pixels tall and is not built as `you`.
  */
+import { NEW_HEADS } from "./newHeads";
 import { ageFace, ageLook, beardForAge } from "../../people/age";
 import { beardAt } from "../../people/grooming";
 import type { Person3D } from "../../people3d";
@@ -26,7 +27,8 @@ import { HEAD_BEARD } from "../../people/paint";
 import { toonYou, yourOwnToonHead, type ToonHead, type ToonPick } from "./bodies";
 import { BEARD_STYLES, IRIS_COLOURS, browOf, eyeOfShape, faceIdFor, type BrowStyle, type EyeShape, type FaceId, type IrisName } from "./faceId";
 import type { FaceShape } from "./faceShape";
-import { applyToonFaceId, hasToonFaceId, setToonBeard, setToonHair } from "./faceIdApply";
+import { applyToonFaceId, hasToonFaceId, setToonHair } from "./faceIdApply";
+import { wearOwnBeard } from "./faceClean";
 
 /** One head's own face, read off its picture (toonHeadPicture). Lengths in metres on the head, as they are drawn. */
 interface HeadFace {
@@ -103,7 +105,7 @@ const yourHairGrown = (pick: ToonPick) => ({ hairWeeks: pick.hairLook?.hairWeeks
 
 /** Your drawn face: the head you chose, in your skin and hair, with the barber's beard on it. */
 export function yourFaceId(pick: ToonPick = toonYou(), own: ToonHead = pick.head): FaceId {
-  const H = HEADS[own] ?? HEADS.h3!;
+  const H = HEADS[own] ?? HEADS[NEW_HEADS[own]?.base as ToonHead] ?? HEADS.h3!;
   const tone = skinIndex(pick.skin);
   // (a fixed seed: nothing about your face is rolled from your name)
   const base = faceIdFor("your-face", BY_TONE[tone], { skin: pick.skin, hair: pick.hair, role: "player", beard: "none", faceType: "base" });
@@ -140,7 +142,7 @@ export function wearYourFace(T: typeof import("three"), p: Person3D, detail?: nu
 }
 /** The barber's step on a face already on (yourHair.ts registerYou, when your look changes with a place open). */
 export function refreshYourBeard(T: typeof import("three"), p: Person3D): void {
-  if (p.you && p.toonHead && hasToonFaceId(p)) { setToonHair(T, p, yourHairGrown(toonYou())); setToonBeard(T, p, yourBeard(toonYou(), p.toonHead)); }
+  if (p.you && p.toonHead && hasToonFaceId(p)) { setToonHair(T, p, yourHairGrown(toonYou())); wearOwnBeard(T, p); }
 }
 
 /** The bench's before picture only: `?yourface=old` on a test page keeps the face painted in the head's file. */

@@ -25,6 +25,7 @@ import { SHOP_ITEMS } from "./shopData";
 import { testimonialFor } from "./retirement";
 import { generateSquad, clubNameSeed } from "./squadData";
 import { bestMatesOf } from "./careerRecords";
+import { surnameOf } from "@/lib/surname";
 import {
   PREMIER_LEAGUE_CLUBS, CHAMPIONSHIP_CLUBS, LEAGUE_ONE_CLUBS, LEAGUE_TWO_CLUBS,
 } from "./clubs";
@@ -183,7 +184,7 @@ function previewMates(club: string, strength: number, seed: number, season: numb
     const attack = lp.position === "ST" || lp.position === "LW" || lp.position === "RW" || lp.position === "CAM";
     const mid = lp.position === "CM" || lp.position === "CDM";
     return {
-      id: `sf_${lp.id}`, name: lp.name, shortName: lp.name.split(" ").slice(-1)[0], position: lp.position,
+      id: `sf_${lp.id}`, name: lp.name, shortName: surnameOf(lp.name), position: lp.position,
       seasonGoals: Math.round(r() * (attack ? 14 : mid ? 5 : 2)),
       seasonAssists: Math.round(r() * (attack ? 8 : mid ? 7 : 2)),
       careerGoals: 0, careerAssists: 0, overall: lp.overall, imageUrl: lp.image,

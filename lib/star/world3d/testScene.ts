@@ -632,7 +632,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   // the team-mates are cast from the people presets (lib/star/people/presets.ts): their own
   // head, build, hair and drawn face (the face system), no two alike
   const PR = await import("../people/presets");
-  const looks = PR.castScene(mates.map((m) => ({ id: `world-mate-${m.id}`, role: m.role ?? "player", club: opts.club ?? "Arsenal" })));
+  const looks = PR.castScene(mates.map((m) => ({ id: m.id, role: m.role ?? "player", club: opts.club ?? "Arsenal" })));
   const who = [{ you: true }];
   const heads = Array.from(new Set([...toonHeadsFor(who), ...looks.map((l) => l.head)]));
   const [charG, animG, footG] = await Promise.all([

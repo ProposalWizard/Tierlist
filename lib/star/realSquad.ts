@@ -1,6 +1,7 @@
 import type { SquadPlayer } from "./types";
 import { generateSquad, clubNameSeed } from "./squadData";
 import { STAR_FIFA_YEAR, SQUAD_FETCH_INIT } from "./edition";
+import { surnameOf as shortNameOf } from "../surname";
 
 /**
  * THE REAL SQUAD.
@@ -125,20 +126,10 @@ function fit(slot: Slot, player: RosterPlayer): number {
 }
 
 /**
- * A surname that reads like a surname.
- *
- * SoFIFA abbreviates: "M. Salah", "V. van Dijk", "A. Mac Allister". Taking the
- * last word gives "Dijk", which is not what anyone calls him. Dropping the
- * initial and keeping the rest gives "van Dijk" and "Mac Allister", and leaves
- * single-name players ("Alisson") alone.
+ * A surname that reads like a surname: "V. van Dijk" and "Virgil van Dijk" are both
+ * "van Dijk" (lib/surname.ts, the one place a name is cut).
  */
-export function shortNameOf(full: string): string {
-  const parts = full.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0];
-  // "M." / "V." — an initial, so everything after it is the name.
-  if (/^[A-Z]\.?$/.test(parts[0])) return parts.slice(1).join(" ");
-  return parts[parts.length - 1];
-}
+export { shortNameOf };
 
 /**
  * Fill the formation from the roster.

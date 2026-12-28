@@ -4182,6 +4182,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       kickFoot?: number;
       /** Who this is, for the 3D figure's own motion (new view). Looks only. */
       sid?: string;
+      /** His squad id (EngineFrameFigure.who). For a 3D view; the 2D picture does not read it. */
+      who?: string;
       /** Animations: New — what he is doing with the ball right now
        *  (lib/star/actionAnim.ts). Replaces `pose`. Looks only. */
       anim?: OutfieldAnimFrame | null;
@@ -4314,7 +4316,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const sid = opts.sid ?? `fig${rec.figures.length}`;
         const them = shirt === theirKit().shirt || sid.startsWith("def") || sid.startsWith("chase");
         rec.figures.push({
-          sid, x, y, shirt, shorts: opts.shorts ?? rim, team: them ? "them" : "us",
+          sid, ...(opts.who ? { who: opts.who } : {}), x, y, shirt, shorts: opts.shorts ?? rim, team: them ? "them" : "us",
           kick: opts.pose === "kick", kickFoot: opts.kickFoot ?? 1, act: sid === "you" ? undefined : actOf(sid),
           star: opts.star, label: opts.label, face: opts.face?.src, drawn: true,
           ...(sid === "you" ? celebFrame() : {}),
@@ -4540,7 +4542,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           : d.phase === "jockey" ? (d.show ?? 0) * 0.1 : 0;
         ctx.globalAlpha = d.phase === "beaten" ? 0.55 : d.phase === "waiting" ? 0.8 : 1;
         footballer(d.x, d.y, R, theirKit().shirt, theirKit().trim, {
-          sid: `td${i}`,
+          sid: `td${i}`, who: d.who?.id,
           pose: d.phase === "waiting" ? "idle" : poseFor(`td${i}`, d.x, d.y),
           phase: runPhase(d.x + i),
           facing: lean || undefined,
@@ -4551,7 +4553,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       });
       td.mates.forEach((m, i) => {
         footballer(m.x, m.y, R, ourKit().shirt, ourKit().trim, {
-          sid: `tdm${i}`, pose: poseFor(`tdm${i}`, m.x, m.y), phase: runPhase(m.x + 7 * i),
+          sid: `tdm${i}`, who: m.who?.id, pose: poseFor(`tdm${i}`, m.x, m.y), phase: runPhase(m.x + 7 * i),
           face: getFaceImage(m.who?.face ?? fakeFaceFor(m.who?.id ?? `tdm${i}`)),
         });
       });
@@ -4730,7 +4732,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (goalInView(sc.kind) && sceneRef.current?.teammates !== false) {
       const fJump = sc.follower.jump?.z ?? 0;
       footballer(sc.follower.x, sc.follower.y - fJump * 0.42, R, ourKit().shirt, ourKit().trim, {
-        sid: "follower",
+        sid: "follower", who: sc.follower.who?.id,
         pose: fJump > 0.15 ? "receive" : poseFor("follower", sc.follower.x, sc.follower.y),
         anim: animOf("follower", sc.follower.x, sc.follower.y),
         phase: runPhase(sc.follower.x),
@@ -4856,7 +4858,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // crosser. Reported directly: "on corners not all players face show."
     sc.teammates.forEach((t, i) => {
       footballer(t.x, t.y, R, ourKit().shirt, ourKit().trim, {
-        sid: `mate${i}`,
+        sid: `mate${i}`, who: t.who?.id,
         pose: poseFor(`mate${i}`, t.x, t.y),
         phase: runPhase(t.x),
         face: getFaceImage(t.who?.face ?? fakeFaceFor(`mate${i}`)),
@@ -4878,7 +4880,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // at the same height the engine tests (r.jump), like a jumping wall.
       const jumpZ = r.jump?.z ?? 0;
       footballer(r.pos.x, r.pos.y - jumpZ * 0.42, R, ourKit().shirt, ourKit().trim, {
-        sid: `run${i}`,
+        sid: `run${i}`, who: r.who?.id,
         anim,
         pose: receiving || jumpZ > 0.15 ? "receive" : poseFor(`run${i}`, r.pos.x, r.pos.y),
         phase: runPhase(r.pos.x),
@@ -4973,7 +4975,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         return;
       }
       footballer(d.x, d.y - lift, R, theirKit().shirt, theirKit().trim, {
-        sid: `def${i}`,
+        sid: `def${i}`, who: d.who?.id,
         pose: (d.z ?? 0) > 0.15 ? "kick" : poseFor(`def${i}`, d.x, d.y),
         anim: animOf(`def${i}`, d.x, d.y),
         phase: runPhase(d.x),

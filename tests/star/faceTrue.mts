@@ -18,6 +18,8 @@ import { personLook } from "../../lib/star/people/presets";
 import { womanLook } from "../../lib/star/people/women";
 import { registerWomenFaces } from "../../lib/star/people/women3d";
 import { CAST_IDS, castMember } from "../../lib/star/storyMode/cast";
+import { wearMould } from "../../lib/star/style3d/toon/mould";
+import { FACES } from "../../lib/star/people/faces";
 import type { FaceShape } from "../../lib/star/style3d/toon/faceShape";
 import type { Person3D } from "../../lib/star/people3d";
 
@@ -69,9 +71,17 @@ type Face = ReturnType<typeof measure>;
 /** How far each may be from the original, as a part of the face's own size (eyes to chin): at rest, and in an expression. */
 const REST: Face = { spacing: 0.02, eyeW: 0.012, eyeH: 0.012, level: 0.008, toNose: 0.025, toMouth: 0.025, mouthW: 0.03, toChin: 0.035 };
 const MOVE: Face = { spacing: 0.025, eyeW: 0.02, eyeH: 0.05, level: 0.012, toNose: 0.045, toMouth: 0.09, mouthW: 0.14, toChin: 0.16 };
+/**
+ * His own face's shape (people/faces.ts, RUL-3D-034: "different FACES, not one face with new hair") may be this far from the head
+ * file's: more than a build's small changes, never so far that an eye or a mouth stops being a man's. Everything else (his build's
+ * shape, an expression) is measured from his own face, with the limits above.
+ */
+const OWN: Face = { spacing: 0.07, eyeW: 0.05, eyeH: 0.06, level: 0.008, toNose: 0.06, toMouth: 0.09, mouthW: 0.09, toChin: 0.14 };
+let mostOwn: Partial<Face> = {};
+const faceOf = async (head: ToonHead, mould: string | undefined, lm: ToonFaceLandmarks, N: number): Promise<Face> => { const p = await personOf(head); wearMould(THREE, p, mould); return measure(p, lm, N); };
 let most: Partial<Face> = {}, mostMove: Partial<Face> = {}, faces = 0;
-const against = (who: string, now: Face, was: Face, room: Face, keep: Partial<Face>) => {
-  for (const k of Object.keys(room) as (keyof Face)[]) { const d = Math.abs(now[k] - was[k]) / was.toChin; keep[k] = Math.max(keep[k] ?? 0, d); ok(d <= room[k], `${who}: ${k} is ${(d * 100).toFixed(1)}% of his face off the original (${(room[k] * 100).toFixed(1)}% at most)`); }
+const against = (who: string, now: Face, was: Face, room: Face, keep: Partial<Face>, size = was.toChin) => {
+  for (const k of Object.keys(room) as (keyof Face)[]) { const d = Math.abs(now[k] - was[k]) / size; keep[k] = Math.max(keep[k] ?? 0, d); ok(d <= room[k], `${who}: ${k} is ${(d * 100).toFixed(1)}% of his face off the original (${(room[k] * 100).toFixed(1)}% at most)`); }
 };
 
 // 1. nothing that moves a feature is on the list of what may change
@@ -90,11 +100,12 @@ for (const head of heads) {
     applyToonFaceShapeRaw(THREE, p, s, TOON_SHAPE_HEADS.includes(head) ? 1 / 0.6 : 1);
     against(`${head}, every shape at its ${sign > 0 ? "most" : "least"}`, measure(p, lm, N), own, REST, most); faces++;
   }
+  if (/^h([124-6]|1\d|2\d)$/.test(head)) for (const f of FACES) { against(`${head} with the ${f.id} face`, await faceOf(head, f.id, lm, N), own, OWN, mostOwn); faces++; }
   for (const l of looks.filter((x) => x.head === head).slice(0, 3)) {
-    const p = await personOf(head); applyToonFaceId(THREE, p, l.faceId);
-    against(`${l.id} (${head})`, measure(p, lm, N), own, REST, most); faces++;
+    const p = await personOf(head), his = await faceOf(head, l.faceId.mould, lm, N); applyToonFaceId(THREE, p, l.faceId);
+    against(`${l.id} (${head})`, measure(p, lm, N), his, REST, most); faces++;
     const rig = addToonFace(THREE, p)!;
-    for (const e of Object.keys(TOON_EXPRESSIONS)) for (const talk of [0, 0.8]) { rig.set({ face: toonFaceFor({ [e]: 1 }), talk }); against(`${l.id} (${head}), ${e}`, measure(p, lm, N), own, MOVE, mostMove); }
+    for (const e of Object.keys(TOON_EXPRESSIONS)) for (const talk of [0, 0.8]) { rig.set({ face: toonFaceFor({ [e]: 1 }), talk }); against(`${l.id} (${head}), ${e}`, measure(p, lm, N), his, MOVE, mostMove, own.toChin); }
   }
 }
 for (const body of ["w1", "w3", "k1", "k2"]) {
@@ -109,7 +120,7 @@ for (const id of CAST_IDS) {
   if (!l?.faceId || !l.head || l.woman) continue;
   const was = await personOf(l.head), lm = lmOf(was), N = was.body.geometry.getAttribute("position").count, p = await personOf(l.head);
   applyToonFaceId(THREE, p, l.faceId);
-  against(id, measure(p, lm, N), measure(was, lm), REST, most); faces++;
+  against(id, measure(p, lm, N), await faceOf(l.head, l.faceId.mould, lm, N), REST, most); faces++;
 }
 
 // 4. who wears which head
@@ -120,7 +131,7 @@ for (const l of looks) {
 for (let i = 0; i < 200; i++) { const l = womanLook(`w-${i}`, "partner", {}); ok(l.woman === "w1", `woman ${i}: ${l.woman} at ${l.age}`); }
 
 const say = (m: Partial<Face>) => Object.entries(m).map(([k, v]) => `${k} ${((v as number) * 100).toFixed(1)}%`).join(", ");
-console.log(`  at rest, the most any of ${faces} faces is off its original: ${say(most)}\n  in ${Object.keys(TOON_EXPRESSIONS).length} expressions: ${say(mostMove)}`);
+console.log(`  at rest, the most any of ${faces} faces is off his own face: ${say(most)}\n  the most his own face is off the head file's: ${say(mostOwn)}\n  in ${Object.keys(TOON_EXPRESSIONS).length} expressions: ${say(mostMove)}`);
 if (bad.length) { console.error(`faceTrue: ${bad.length} problem(s)`); for (const b of bad.slice(0, 40)) console.error("  ✗ " + b); process.exit(1); }
 console.log(`faceTrue: ok (${heads.length} men's heads, 4 women's and kids', ${CAST_IDS.length} story people)`);
 process.exit(0);

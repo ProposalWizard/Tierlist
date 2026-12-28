@@ -23,6 +23,7 @@ import type { CareerGoal } from "@/lib/star/goalLog";
 import type { CareerState } from "@/lib/star/types";
 import { publishFavourites, unpublishFavourites } from "@/lib/star/favouriteGoalsStore";
 import { toggleFavouriteIn } from "@/lib/star/favouriteGoals";
+import { surnameOf } from "@/lib/surname";
 
 const OPPONENTS = ["Arsenal", "Chelsea", "Liverpool", "Manchester City", "Tottenham Hotspur", "Newcastle United", "Aston Villa", "Brighton & Hove Albion", "West Ham United", "Everton", "Fulham", "Brentford", "Crystal Palace", "Wolverhampton Wanderers", "Nottingham Forest", "Bournemouth"];
 const CUPS = ["FA Cup", "League Cup", "Champions League"];
@@ -80,7 +81,7 @@ async function keepRecordings(goals: CareerGoal[], name: string, limit: number):
     const track = synthTrack({
       home: g.home ? g.club : g.opponent,
       away: g.home ? g.opponent : g.club,
-      scorer: name, scorerShort: name.split(" ").pop() ?? name, scorerHome: g.home,
+      scorer: name, scorerShort: surnameOf(name) || name, scorerHome: g.home,
       minute: g.minute,
       scoreAfter: g.home ? [us, them] : [them, us],
       competition: g.competition, season: g.season, week: g.week,

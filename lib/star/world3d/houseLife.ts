@@ -267,7 +267,7 @@ export async function startLife(o: LifeOptions): Promise<HouseLife> {
     const HAIR = await import("../style3d/toon/hair");
     const CL = await import("../style3d/toon/clothes");
     const mates = o.mates.slice(0, where.length);
-    const looks = PR.castScene(mates.map((m) => ({ id: `world-mate-${m.id}`, role: "player" as const, club: o.club ?? "Arsenal" })));
+    const looks = PR.castScene(mates.map((m) => ({ id: m.id, role: "player" as const, club: o.club ?? "Arsenal" })));
     const heads = Array.from(new Set(looks.map((l: any) => l.head)));
     const [charG, animG] = await Promise.all([P3.loadPeople3d(o.loader, "player", people3dLook(), heads as any), P3.loadPeople3d(o.loader, "anims", people3dLook())]);
     for (let i = 0; i < mates.length && !disposed; i++) {
@@ -386,7 +386,7 @@ export async function startLife(o: LifeOptions): Promise<HouseLife> {
     // the same person already on his way (lunch and dinner: one chef): that load fills this visit too
     if (guests.some((h) => h !== g && h.loading && bodyKey(h.v) === key)) return;
     g.loading = true;
-    const lookId = g.v.who === "mate" ? `world-mate-${g.v.mateId}` : `house-${g.v.who}-${o.club ?? ""}`;
+    const lookId = g.v.who === "mate" ? String(g.v.mateId) : `house-${g.v.who}-${o.club ?? ""}`;
     void makeBody(lookId, g.v.who, `guest-${key}`, g.v.name).then((n) => {
       g.loading = false;
       if (!n) return;

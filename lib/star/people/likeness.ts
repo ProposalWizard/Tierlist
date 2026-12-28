@@ -26,11 +26,15 @@
 import { SKIN_TONES } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { hashId, type ToonHead } from "../style3d/toon/bodies";
-import { toonHairFits, type ToonHair, type HairTexture } from "../style3d/toon/hairStyles";
-import { HEAD_BEARD, toonBrowDark, toonSkinHex } from "./paint"; // not from presets.ts: that brings the whole 3D people kit into the first screen
+import type { ToonHair, HairTexture } from "../style3d/toon/hairStyles";
+import { allowedLook, wholeLook } from "./allowedLooks";
+import { toonBrowDark, toonSkinHex } from "./paint"; // not from presets.ts: that brings the whole 3D people kit into the first screen
 import type { HairCut, HairId } from "./presets";
 
 export interface Likeness {
+  /** His nation and age (people/allowedLooks.ts wholeLook): what the words below leave out is made up from these and his id. */
+  nation?: string | null;
+  age?: number;
   skinTone?: string;
   hairColour?: string;
   hairStyle?: string;
@@ -127,10 +131,13 @@ const CLOSE: readonly ToonHead[] = ["h3", "h7", "h8", "h9"];
 
 /** His look from the four words. */
 export function likenessLook(lk: Likeness, id: string, opts: LikenessOpts = {}): LikenessLook {
-  const M = !!opts.meshes;
+  const M = false;   // (no hairstyle is laid on a head any more: RUL-3D-026. The words still say which sculpted head is nearest)
   const u = (salt: string) => (hashId(`${id}#lk-${salt}`) % 10007) / 10007;
-  const skinIndex = skinIndexOf(lk.skinTone);
-  const hc = hairColourOf(lk.hairColour);
+  // (what nobody said is what every other picker gives this id: no words at all = exactly that man)
+  const w = wholeLook({ id, nation: lk.nation, age: lk.age, skin: lk.skinTone ? skinIndexOf(lk.skinTone) : undefined });
+  if (!lk.hairStyle && !lk.hairColour && !lk.facialHair) return { skin: w.skin, skinIndex: w.skinIndex, hair: w.hair, head: w.head, hairMesh: null, hairCut: w.cut, browDark: w.browDark, texture: w.texture, beard: w.beard ? "beard" : "none" };
+  const skinIndex = w.skinIndex;
+  const hc = hairColourOf(lk.hairColour ?? w.hairId);
   const style = norm(lk.hairStyle) || "short";
   const want = beardWord(lk.facialHair);
   const beardy = want === "beard" || want === "goatee";
@@ -181,43 +188,12 @@ export function likenessLook(lk: Likeness, id: string, opts: LikenessOpts = {}):
     else if (beardy) { if (M && u("sb") < 0.5) mesh = "crew"; else head = "h6"; }
     else { const o = M ? (["h6", "h5", "crew", "crew", "h2"] as const) : (["h6", "h5", "h6", "h2"] as const); const c = pick(o, "short"); if (c === "crew") mesh = "crew"; else head = c; }
   }
-  if (mesh) head = close;
-  if (mesh && !toonHairFits(head)) { mesh = null; }
-  // the face: a beard only on a head with one modelled in (h3, h6 and the re-shapes); else heavy stubble
-  const hasBeard = !!HEAD_BEARD[head];
-  let beard: LikenessLook["beard"] = "none";
-  if (hasBeard) {
-    if (beardy) beard = "beard";
-    else { cut.beard = 1; if (want === "stubble") { cut.stubble = 0.8; beard = "stubble"; } else if (want === "moustache") { cut.stubble = 1; beard = "stubble"; } }
-  } else if (want !== "none") { cut.stubble = want === "stubble" ? 0.8 : 1; beard = "stubble"; }
+  // THE LIST (allowedLooks.ts, RUL-3D-026): the head those words point at when a man may have it, else the nearest one he may.
+  // Always a head as it was sculpted: no shaved scalp, no hairstyle laid on, and a beard only where one is part of the head.
+  void mesh;
+  const got = allowedLook({ id, head, texture, beard: beardy, dark: hc.id !== "fair" && hc.id !== "blond" && hc.id !== "ginger" && hc.id !== "chestnut", grey: hc.grey, age: lk.age ?? 26 });
   return {
-    skin: toonSkinHex(skinIndex), skinIndex, hair: hc.hex, head, hairMesh: mesh, hairCut: cut,
-    browDark: toonBrowDark(hc.id, hc.grey), texture, beard,
+    skin: toonSkinHex(skinIndex), skinIndex, hair: hc.hex, head: got.head, hairMesh: null, hairCut: got.cut,
+    browDark: toonBrowDark(hc.id, hc.grey), texture, beard: got.beard ? "beard" : "none",
   };
-}
-
-/**
- * A seeded likeness for a man we know nothing about (the real match's men, a card's face): his skin, and from it a hair
- * texture, style, colour and face that belong together (the presets' heritage rule: hair is never picked apart from skin).
- * `skinTone`: his real tone when the caller has it. `flair`: more often a bold cut or a bleached colour.
- */
-export function seededLikeness(id: string, o: { skinTone?: string; flair?: boolean } = {}): Likeness {
-  const u = (salt: string) => (hashId(`${id}#sl-${salt}`) % 10007) / 10007;
-  const skinIndex = o.skinTone ? skinIndexOf(o.skinTone) : hashId(`${id}#skin`) % SKIN_TONES.length;
-  const skinTone = SKIN_TONES[skinIndex].id;
-  const coily = skinIndex >= 6 || (skinIndex === 5 && u("tex") < 0.6);
-  const curly = !coily && (skinIndex >= 4 ? u("tex") < 0.45 : u("tex") < 0.15);
-  const pickW = (items: readonly [string, number][], salt: string) => { const r = u(salt) * items.reduce((a, b) => a + b[1], 0); let x = r; for (const [k, w] of items) { x -= w; if (x < 0) return k; } return items[items.length - 1][0]; };
-  const hairStyle = coily
-    ? pickW(o.flair ? [["afro", 2], ["twists", 2], ["locs", 2], ["high-top", 1], ["braids", 1], ["buzz", 1], ["curly", 1]] : [["buzz", 4], ["waves", 2], ["bald", 2], ["curly", 2], ["cornrows", 1], ["twists", 1], ["locs", 1], ["afro", 1]], "style")
-    : curly
-      ? pickW(o.flair ? [["curly", 3], ["man-bun", 1], ["long", 1]] : [["curly", 3], ["short", 2], ["buzz", 1]], "style")
-      : pickW(o.flair ? [["quiff", 3], ["man-bun", 2], ["slick", 1], ["mullet", 1], ["short", 1]] : [["short", 5], ["buzz", 2], ["fringe", 2], ["crew", 2], ["quiff", 1], ["bald", 1], ["receding", 1]], "style");
-  const hairColour = coily
-    ? (o.flair && u("dye") < 0.35 ? "bleached" : u("hc") < 0.8 ? "black" : "darkBrown")
-    : skinIndex >= 3
-      ? (o.flair && u("dye") < 0.25 ? "bleached" : pickW([["black", 5], ["darkBrown", 3], ["brown", 1]], "hc"))
-      : (o.flair && u("dye") < 0.3 ? "blond" : pickW([["darkBrown", 4], ["brown", 3], ["lightBrown", 2], ["fair", 1], ["blond", 1], ["ginger", 0.4], ["black", 1]], "hc"));
-  const facialHair = pickW([["none", 5], ["stubble", 3], ["beard", 2.5], ["goatee", 0.5]], "beard");
-  return { skinTone, hairColour, hairStyle, facialHair };
 }

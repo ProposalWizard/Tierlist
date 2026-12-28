@@ -11,7 +11,9 @@
  */
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
-import type { ToonFaceLandmarks } from "./faceLandmarks";
+import { TOON_FACE_LANDMARKS, type ToonFaceLandmarks } from "./faceLandmarks";
+import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
+import type { ToonHead } from "./bodies";
 import { BEARD_FIT } from "./beardFit";
 
 type Three = typeof THREE;
@@ -78,6 +80,28 @@ export function fillFrom(d: Uint8ClampedArray, w: number, h: number, known: Uint
   for (let y = 0; y < H0; y++) for (let x = 0; x < W0; x++) { const i = (y + y0) * w + x + x0; if (hole[i]) for (let q = 0; q < 3; q++) d[i * 4 + q] = base.c[(y * W0 + x) * 3 + q]; }
 }
 
+/** The heads whose own picture has a beard in it. */
+export const TOON_PAINTED_BEARD: readonly ToonHead[] = ["h6", "m1", "m2", "m3"];
+/** Set on uHairCut.y once a head's beard has been taken off its picture: nothing left to paint out, and still clean-shaven. */
+const TAKEN_OFF = -1e-4;
+/**
+ * HIS BEARD IS THE ONE HE WAS SCULPTED WITH, OR NONE (RUL-3D-026, people/allowedLooks.ts): whether he wears it is his haircut's
+ * `beard`, and nothing is ever sewn or painted on. Every man is dressed through here (people3d.ts dressPerson3d), so a picture, a
+ * match and a room show the same face; called again when a face goes on or your barber has been.
+ */
+export function wearOwnBeard(T: Three, p: Person3D): void {
+  const u = p.u as Record<string, { value: any }>, lm = p.toonHead ? TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? TOON_FACE_LANDMARKS[p.toonHead] : undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (!lm || !p.toonHead || !u.uHairCut) return;
+  const off = u.uHairCut.value.y >= 0.5 || u.uHairCut.value.y < 0;
+  if (p.meta.softHair) u.uHairCut.value.y = off ? 1 : 0;   // (its skin is clean under the beard: the shader takes the hair off)
+  else if (TOON_PAINTED_BEARD.includes(p.toonHead) && cleanBeard(T, p, lm, !off)) u.uHairCut.value.y = off ? TAKEN_OFF : 0;
+  u.uHairCut.value.z = 0;
+  if (u.uFiBeard) u.uFiBeard.value.set(0, 0, 0, 0);
+}
+
+/** His file's own picture and mask, before either copy was put on him (a man may lose his beard and grow it back). */
+const OWN = new WeakMap<Person3D, Clean>();
+
 /** Swap this man's picture and mask for his head file's copy without the painted beard (`keep`: with it, tidied). False when it cannot (no DOM, no picture). */
 export function cleanBeard(T: Three, p: Person3D, lm: ToonFaceLandmarks, keep = false): boolean {
   const mat = p.body.material as THREE.MeshStandardMaterial;
@@ -85,8 +109,11 @@ export function cleanBeard(T: Three, p: Person3D, lm: ToonFaceLandmarks, keep = 
   if (!mat.map || !u.uMask?.value) return false;
   const key = `${String(p.meta.file ?? p.toonHead)}${keep ? "+" : ""}`;
   let clean = CACHE.get(key);
-  if (clean === undefined) { clean = build(T, p, lm, mat.map, u.uMask.value, keep); CACHE.set(key, clean); }
+  let own = OWN.get(p);
+  if (!own) OWN.set(p, own = { map: mat.map, mask: u.uMask.value });
+  if (clean === undefined) { clean = build(T, p, lm, own.map, own.mask, keep); CACHE.set(key, clean); }
   if (!clean) return false;
+  if (mat.map === clean.map && u.uMask.value === clean.mask) return true;
   mat.map = clean.map;
   u.uMask.value = clean.mask;
   mat.needsUpdate = true;
@@ -159,7 +186,8 @@ function build(T: Three, p: Person3D, lm: ToonFaceLandmarks, map: THREE.Texture,
           && (Math.abs(r[0]) < 0.088 || r[1] > F.eyeY + 0.02 || Math.hypot((r[2] - (F.earZ - 0.022)) / 0.033, (r[1] - (F.eyeY - 0.014)) / 0.045) > 1.05))
         // (brows painted black and not as hair, navy blue in the light: they are hair, in his own colour)
         || (l < avg * 0.5 && Math.abs(r[1] - F.browY - 0.006) < 0.021 && r[1] > F.eyeY + 0.014 && Math.abs(r[0]) > 0.008 && Math.abs(r[0]) < 0.096 && r[2] > F.noseZ - 0.1))) dark[i] = 1;
-      if (k === 2 && !F.strap && !kit && M.d[mi + 2] > 90) hole[i] = 1;
+      // (and a fleck of it past the corner of the mouth, which read as a mole)
+      if (k === 2 && !F.strap && !kit && (M.d[mi + 2] > 90 || (l < avg * 0.75 && r[1] < F.noseY - 0.0125 && Math.abs(r[0] - F.mouthX) > F.mouthW + 0.004))) hole[i] = 1;
       if ((k === 4 || k === 5) && !kit && M.d[mi + 2] > 40) shade[i] = k;
       if (k !== 1) return;
       if (!kit && (M.d[mi + 2] > 26 || l < avg * 0.6)) hole[i] = 1;

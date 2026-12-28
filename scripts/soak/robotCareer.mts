@@ -17,6 +17,7 @@ import * as C from "../../lib/star/clubs";
 import { externalClubsFor } from "../../lib/star/clubs";
 import { nextFixtureFor } from "../../lib/star/competitions";
 import { divisionOf } from "../../lib/star/calendar";
+import { withLiveOpponents } from "../../lib/star/opponentStrength";
 import { simulateOwnMatch } from "../../lib/star/simMatch";
 import { selectionFor } from "../../lib/star/selection";
 import { setPieceDuties } from "../../lib/star/setPieces";
@@ -146,7 +147,7 @@ async function squads(c: CareerState): Promise<CareerState> {
   if (!c.externalSquads?.length) {
     c = { ...c, externalSquads: ageFetchedForCareer(c, await fetchLeagueSquads(externalClubsFor(c.league.map((t) => t.name)))) };
   }
-  return c;
+  return withLiveOpponents(c); // as the page does whenever the squads change
 }
 
 export async function robot(p: Profile, seed: number, seasons = 20, nation = "England", onSeason?: (c: CareerState, s: number) => void): Promise<Run> {

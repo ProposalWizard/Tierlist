@@ -96,6 +96,7 @@ const nextConfig = {
   // Tell webpack to replace these with empty stubs so the build
   // doesn't fail on Vercel.
   webpack: (config) => {
+    if (process.env.KIB_LOW_MEMORY_BUILD) config.cache = false; // several chats on one machine: the cache got builds killed (28 Dec 2026). Never set on Vercel.
     config.resolve.fallback = {
       ...config.resolve.fallback,
       fs: false,
