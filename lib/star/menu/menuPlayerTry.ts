@@ -20,10 +20,17 @@ export function mayMakeMenuPlayer(key: string): boolean {
   const t = read();
   return !(t && t.key === key && t.n >= MENU_PLAYER_TRIES);
 }
+/** The look this page has already written down: opening the menu again while it is being made is the same try. */
+let mine: string | null = null;
 export function startMenuPlayerTry(key: string): void {
+  if (mine === key) return;
+  mine = key;
   const t = read();
   try { localStorage.setItem(KEY, JSON.stringify({ key, n: t && t.key === key ? t.n + 1 : 1 })); } catch { /* full or private: no memory of it */ }
+  // the player shut or left the page himself (a crash never gets to say this): not a failed try
+  if (typeof window !== "undefined") window.addEventListener("pagehide", endMenuPlayerTry, { once: true });
 }
 export function endMenuPlayerTry(): void {
+  mine = null;
   try { localStorage.removeItem(KEY); } catch { /* fine */ }
 }

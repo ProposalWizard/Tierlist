@@ -13,14 +13,15 @@ FEET = feet(
        V(0.20, -0.46, 0.20, 0.66, yaw=14, pitch=8),
        V(0.2667, -0.36, 0.12, 0.80, yaw=44, pitch=0),       # past the ball and round its front
        V(0.3333, -0.21, 0.09, 0.76, yaw=66, pitch=-4),      # the inside of the heel meets it from the front
-       V(0.40, -0.13, 0.09, 0.68, yaw=74, pitch=-2),        # and chops it back behind him
-       V(0.4333, -0.01, 0.10, 0.67, yaw=78, pitch=0),       # following it through
-       V(0.50, 0.08, 0.18, 0.92, yaw=78, pitch=8),
+       V(0.3667, -0.17, 0.09, 0.72, yaw=70, pitch=-3),      # stays on it
+       V(0.40, -0.10, 0.09, 0.68, yaw=74, pitch=-2),       # and chops it back behind him
+       V(0.4333, 0.05, 0.10, 0.61, yaw=77, pitch=0),       # following it through
+       V(0.50, 0.12, 0.18, 0.90, yaw=78, pitch=8),
        P(0.58, 0.74, 0.38, 1.05, yaw=80, land=3, off=56, offt=0.14, ball_first=True)],
     L=[P(-0.10, 0.05, 0.13, 0.12, yaw=8, off=50, offt=0.09),
        P(0.18, 0.54, 0.29, 0.66, yaw=12, land=-6, off=54, offt=0.13, turn=(40, 0.38, 0.54))],
     runs=[run(0.73, "L", 0.88, 0.74, heading=98, speed=4.3)])
-BALL = [(-0.3, -0.17, -0.36), (0.0, -0.17, 0.15), (0.20, -0.18, 0.35), (0.3333, -0.19, 0.44)] + roll(0.40, -0.09, 0.32, 100, 5.0)
+BALL = [(-0.3, -0.17, -0.36), (0.0, -0.17, 0.15), (0.20, -0.18, 0.35), (0.3333, -0.19, 0.44)] + roll(0.40, -0.09, 0.32, 100, 3.7)
 HIPS = [(0.20, 0.02, 0.52, 10), (0.36, 0.06, 0.66, 16), (0.50, 0.20, 0.74, 8)]
 TOUCHES = [T(0.3333, "R", "heel"), T(0.40, "R", "heel")]
 HOLD = [(0.3333, 0.40, "R", "boot")]
