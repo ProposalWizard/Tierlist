@@ -7,7 +7,7 @@ import type { CareerState } from "../types";
 import { WHY_DELETED, backupCareer, backupCareerOnline, fetchOnlineSlots, loadCareerFromCloud } from "../storage";
 
 /** The words shown when no copy could be kept. */
-export const REPLACE_REFUSED = "No copy of this career could be kept, so nothing was changed. This device may be full.";
+export const REPLACE_REFUSED = "No copy of this career could be kept, so nothing was changed. Try again in a moment. If it still says this, this device is full.";
 
 /** The parts that touch storage or the network, so the rule can be tested without either. */
 export interface CopyWays {

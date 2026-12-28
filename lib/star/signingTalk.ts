@@ -218,7 +218,7 @@ export function managerTalkFor(args: {
   const openingWeekly = seasonToWeekly(negotiation.theirPosition, division);
 
   const opener = score >= 85
-    ? `${playerFirstName}. I have been doing this a long time and I do not say this often — that was the best afternoon anybody has had on that pitch this year.`
+    ? `${playerFirstName}. I have been doing this a long time and I do not say this often. That was the best afternoon anybody has had on that pitch this year.`
     : score >= 70
       ? `${playerFirstName}. Sit down. I liked what I saw.`
       : score >= 50
@@ -234,7 +234,7 @@ export function managerTalkFor(args: {
     ? "You missed the winning penalty, but you wanted the ball. That is why I am here."
     : best
     ? score >= 50
-      ? `${stageWord(best)} — that is the bit I keep thinking about.`
+      ? `${stageWord(best)}. That is the bit I keep thinking about.`
       : `${stageWord(best)} was the one thing that stood up.`
     : "";
 
@@ -266,6 +266,15 @@ export function managerTalkFor(args: {
 export function wageFloorFor(club: string, division: CareerDivision): number {
   return weeklyWageFor(club, division, 0);
 }
+
+/**
+ * Said once, under the buttons, in your first wage talks (card H2). The first
+ * contract has no haggling (Mikey, 25 Oct 2026), so that is a summer window.
+ */
+export const WAGE_TALKS_TIP = {
+  title: "Your first wage talks",
+  text: "Clubs open low. Ask for a little more. Ask for far too much and they may leave.",
+};
 
 /** The agreed weekly wage, from whatever the negotiation closed at — or
  *  `null` when the talks broke down, which really does mean no deal. */

@@ -62,7 +62,8 @@ import {
   playYouthMatch, applyYouthWeek, readyForPromotion, promoteFromYouth,
   afterClubMatch, youthNotice, noticeTold, loanRecallOffer, endLoan,
 } from "@/lib/star/youth";
-import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor } from "@/lib/star/signingTalk";
+import { withStandInSquads, swapInSquads, isStandIn } from "@/lib/star/standInSquads";
+import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor, WAGE_TALKS_TIP } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
 import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
@@ -271,7 +272,7 @@ import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
 import TournamentScreen from "@/components/star/TournamentScreen";
 import { GAME_PATH } from "@/lib/star/gamePath";
-import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { MONEY_SIGN } from "@/lib/star/money";
 import { storyModeHere } from "@/lib/star/storyMode/flag";
 
 // ── Screens that download only when first opened (speed job D, 9 Oct 2026;
@@ -1758,7 +1759,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (!taker) return "free-agent";
     const wage = youthWage(taker.club, taker.division);
     const signed = attachClub(career, taker.club, taker.clubs, taker.division, wage);
-    setCareer({
+    // The whole league has teams at once, with no download (standInSquads.ts).
+    setCareer(withStandInSquads({
       ...signed,
       contract: {
         club: taker.club,
@@ -1774,16 +1776,13 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       },
       agreedTerms: undefined,
       placement: startYouthSpell(taker.club, taker.division, "trial"),
-    });
+    }));
     setActiveNav("home");
     fetchRealSquad(taker.club).then(squad => {
       setCareer(c => (c && c.player.club === taker.club ? { ...c, squad } : c));
     });
-    fetchLeagueSquads(taker.clubs).then(leagueSquads => {
-      setCareer(c => (c ? {
-        ...c, leagueSquads,
-        league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)),
-      } : c));
+    fetchLeagueSquads(taker.clubs).then(fresh => {
+      setCareer(c => (c ? swapInSquads(c, fresh) : c));
     });
     return "youth";
   }, [career, youthTaker]);
@@ -2249,20 +2248,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const have = new Set((career.leagueSquads ?? []).map(s => s.club));
     const missing = career.league.map(t => t.name).filter(n => !have.has(n));
     if (missing.length === 0) return;
-    let alive = true;
+    // Stand-ins now, so no team sheet waits for signal; the download swaps in when it lands.
+    setCareer(c => (c ? withStandInSquads(c) : c));
     fetchLeagueSquads(missing).then((fresh) => {
-      if (!alive) return;
       setCareer(c => {
         if (!c) return c;
-        const already = new Set((c.leagueSquads ?? []).map(s => s.club));
         // Nobody the career has already moved to another club comes back
         // with his day-one club too.
         const clean = withoutPlayersElsewhere(ageFetchedForCareer(c, fresh), [...(c.leagueSquads ?? []), ...(c.externalSquads ?? [])]);
-        const leagueSquads = [...(c.leagueSquads ?? []), ...clean.filter(s => !already.has(s.club))];
-        return { ...c, leagueSquads, league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)) };
+        return swapInSquads(c, clean);
       });
     });
-    return () => { alive = false; };
     // Keyed on the club list itself, so it re-runs exactly when the division
     // changes rather than on every state change.
   }, [career?.league?.map(t => t.name).join("|"), career?.leagueSquads?.length]);
@@ -2947,6 +2943,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             const leagueSquads = mergeLeagueSquadStats(ageFetchedForCareer(c, fresh), filled);
             return { ...c, leagueSquads, league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)) };
           }
+          // Closed before the download arrived: clubs still on stand-ins get their real players now.
+          const real = isRealFetch(fresh) ? ageFetchedForCareer(c, fresh).filter(s => s.players.some(p => !p.id.startsWith("gen:")) && filled.some(f => f.club === s.club && isStandIn(f))) : [];
+          if (real.length) return swapInSquads({ ...c, leagueSquads: filled }, real);
           return filled === c.leagueSquads ? c : { ...c, leagueSquads: filled };
         });
       });
@@ -4115,18 +4114,16 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             agreedTerms: undefined,
             ...(loan ? { placement: startLoanSpell(loan, signed.seasonStats.goals) } : null),
           };
-          setCareer(withDeal);
+          // The whole league has teams at once, with no download (standInSquads.ts).
+          setCareer(withStandInSquads(withDeal));
           setActiveNav("home");
           setPhase("trial-reward");
           // The real dressing room, now that there is one to fetch.
           fetchRealSquad(homeClub).then(squad => {
             setCareer(c => (c && c.player.club === homeClub ? { ...c, squad } : c));
           });
-          fetchLeagueSquads(clubs).then(leagueSquads => {
-            setCareer(c => (c ? {
-              ...c, leagueSquads,
-              league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)),
-            } : c));
+          fetchLeagueSquads(clubs).then(fresh => {
+            setCareer(c => (c ? swapInSquads(c, fresh) : c));
           });
   };
 
@@ -4206,9 +4203,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // records the real layout bug that hid it), but this screen is also
         // where a reload or a distracted tap can put you, and it used to name
         // only the player. The club and the reason are in the title now.
-        playerName={`${career.player.firstName} ${career.player.lastName} — terms with ${talking.club}`}
+        playerName={`${career.player.firstName} ${career.player.lastName}: terms with ${talking.club}`}
         marketValue={weeklyToSeason(talk.fairWeekly, talk.division)}
         counterpartLabel={talking.club}
+        counterpartRole="The club"
         initialState={talk.negotiation}
         onDone={(finalSeasonPrice) => {
           const weekly = agreedWeeklyWage(finalSeasonPrice, talk.club, talk.division);
@@ -4951,18 +4949,22 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <NegotiationScreen
         mode="selling"
-        playerName={`${career.player.firstName} ${career.player.lastName} — terms with ${talkOffer.club}`}
+        playerName={`${career.player.firstName} ${career.player.lastName}: terms with ${talkOffer.club}`}
         marketValue={talkOffer.wage}
         counterpartLabel={talkOffer.club}
+        counterpartRole="The club"
         kicker="Contract talks"
-        valueLabel="Their wage offer, per week"
-        valueIsTheirOffer
-        note={`Every number here is a weekly wage. You earn ${MONEY_SIGN}${formatMoneyPrecise(career.contract.wage)} now.`}
+        wageNow={career.contract.wage}
+        note="Every number here is a weekly wage."
+        // Once: a first contract has no haggling, so this is the first time (H2).
+        tip={hasSeen(career, "wage-talks-tip") ? undefined : WAGE_TALKS_TIP}
         onDone={(finalWeekly) => {
           const weekly = finalWeekly === null ? null : Math.max(wageFloorFor(talkOffer.club, talkDivision), Math.round(finalWeekly));
           setTalkOffer(null);
+          const told = markSeen(career, "wage-talks-tip");
+          setCareer(told);
           if (weekly === null) {
-            const after = markWalkedAway(career, "summer", talkOffer.club);
+            const after = markWalkedAway(told, "summer", talkOffer.club);
             setCareer(after);
             // Must leave and that was the last club: on to the clubs that will always sign you.
             if (mustMove(after)) openTransferWindowOrRoll(after, wonBallonDor);
@@ -5399,9 +5401,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <NegotiationScreen
         mode="selling"
-        playerName={`${o.brand} — weekly fee`}
+        playerName={`${o.brand}: weekly fee`}
         marketValue={Math.round(o.weekly * 1.2)}
         counterpartLabel={o.brand}
+        counterpartRole="The sponsor"
+        valueLabel="Their offer, a week"
+        valueIsTheirOffer
         initialState={{
           marketValue: Math.round(o.weekly * 1.2), mode: "selling", round: 0,
           yourPosition: Math.max(o.weekly + 1, Math.round(o.weekly * 1.25)), theirPosition: o.weekly,
