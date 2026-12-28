@@ -179,7 +179,6 @@ import HomeHub, { daysToNext } from "@/components/star/HomeHub";
 import TopHud, { StarPassSheet, type HudScreen } from "@/components/star/ui/TopHud";
 import GameBar from "@/components/star/ui/GameBar";
 import { PHONE_SEEN_EVENT, phoneUnreadCount } from "@/lib/star/phoneUnread";
-import StatsTabs from "@/components/star/StatsTabs";
 import ShopPage from "@/components/star/ShopPage";
 import HousePhone, { phone3dCan, preloadPhone3d, type PhoneGlass } from "@/components/star/HousePhone";
 import RelationsPage from "@/components/star/RelationsPage";
@@ -299,6 +298,7 @@ import { storyModeHere } from "@/lib/star/storyMode/flag";
 // is up (LAZY_PRELOAD below), so it is already there when tapped. ──
 const PhoneHome = lazyScreen(() => import("@/components/star/PhoneHome")); // the phone and its apps: the first one fetched once Home is up
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
+const StatsTabs = lazyScreen(() => import("@/components/star/StatsTabs")); // fetched once Home is up
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
 const CareersPage = lazyScreen(() => import("@/components/star/careers/CareersPage"));
 const ClashAtLoad = lazyScreen(() => import("@/components/star/careers/MyCareers").then((m) => ({ default: m.ClashAtLoad })));
@@ -559,6 +559,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => preloadScreens([
     // The 3D phone's hand picture and the WebGL check first (two small pictures): the first Phone tap is instant (HousePhone.tsx).
     { preload: preloadPhone3d },
+    StatsTabs,
     // The match's player sprite sheet, read and unpacked before kick-off
     // rather than on the first frame of the match (only with the 3D
     // players look, the only one that draws them).
