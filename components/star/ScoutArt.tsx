@@ -6,9 +6,8 @@
  *
  * Shared by the trial's closing beat (TrialSequence.tsx) and the scout's
  * offer (ManagerTalk.tsx): the floodlit stadium already used on Home
- * (public/home/tall-night.webp) behind a dark fade, and a drawn scout in a
- * long coat with his notebook. Better art (Higgsfield/Blender) comes later;
- * swap the drawing here and both screens get it.
+ * (public/home/tall-night.webp) behind a dark fade, and a scout in a long
+ * coat with his notebook. Swap his picture here and both screens get it.
  */
 
 export const SCOUT_BG = "/home/tall-night.webp";
@@ -31,36 +30,31 @@ export function ScoutBackdrop({ glow = "#10b981" }: { glow?: string }) {
   );
 }
 
-/** A scout in a long coat and flat cap, writing in his notebook. */
-export function ScoutFigure({ className = "h-40 w-40", coat = "#1f2937" }: { className?: string; coat?: string }) {
+/**
+ * The one scout (card G14): a 3D man in a long coat, flat cap and red scarf,
+ * with his notebook. He is a still of the game's own 3D people with a clear
+ * background, so nothing 3D has to load on these screens. He was made as a
+ * story-mode person (lib/star/storyMode/cast.ts): heritage white, head h4,
+ * build c2, grey 0.45, full beard, age 54; coat #454c5a, scarf #a51d1d,
+ * cap #5a5f68, holding the "notebook" prop. Nobody else in the game wears it.
+ */
+export const SCOUT_SRC = "/star/scout/scout.webp";
+
+/** His picture in its frame. `close` fills it with his face, for a small one. */
+export function ScoutFigure({ className = "h-40 w-32", glow = "#10b981", close = false }: { className?: string; glow?: string; close?: boolean }) {
   return (
-    <svg viewBox="0 0 120 140" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="scoutCoat" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={coat} />
-          <stop offset="1" stopColor="#0b1020" />
-        </linearGradient>
-      </defs>
-      <ellipse cx="60" cy="134" rx="34" ry="5" fill="rgba(0,0,0,.45)" />
-      {/* legs */}
-      <rect x="47" y="104" width="10" height="28" rx="3" fill="#111827" />
-      <rect x="63" y="104" width="10" height="28" rx="3" fill="#111827" />
-      {/* coat */}
-      <path d="M36 52 Q60 42 84 52 L92 112 Q60 120 28 112 Z" fill="url(#scoutCoat)" stroke="#000" strokeOpacity=".35" strokeWidth="1.5" />
-      <path d="M60 50 L60 114" stroke="#000" strokeOpacity=".3" strokeWidth="1.5" />
-      {/* scarf */}
-      <path d="M46 50 Q60 58 74 50 L72 56 Q60 63 48 56 Z" fill="#b91c1c" />
-      <rect x="62" y="56" width="6" height="18" rx="2" fill="#991b1b" />
-      {/* head */}
-      <circle cx="60" cy="34" r="13" fill="#e0b08a" />
-      {/* flat cap */}
-      <path d="M45 30 Q60 15 75 29 L78 32 Q60 27 44 32 Z" fill="#374151" />
-      {/* arm + notebook */}
-      <path d="M78 60 Q90 76 74 84" stroke={coat} strokeWidth="9" strokeLinecap="round" fill="none" />
-      <path d="M42 60 Q32 78 50 84" stroke={coat} strokeWidth="9" strokeLinecap="round" fill="none" />
-      <rect x="50" y="74" width="22" height="16" rx="2" fill="#f8fafc" transform="rotate(-8 61 82)" />
-      <path d="M54 79 h13 M54 83 h10 M54 87 h12" stroke="#64748b" strokeWidth="1.2" transform="rotate(-8 61 82)" />
-      <path d="M72 70 L80 82" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
+    <div
+      className={`relative overflow-hidden rounded-2xl ${className}`}
+      style={{ background: `radial-gradient(90% 70% at 50% 30%, ${glow}88, transparent 75%), linear-gradient(180deg, #14302b, #070b14)`, boxShadow: `inset 0 0 0 2px ${glow}99, 0 14px 30px -12px rgba(0,0,0,.9)` }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={SCOUT_SRC}
+        alt="The scout, in a long coat with his notebook"
+        draggable={false}
+        className="absolute bottom-0 max-w-none"
+        style={close ? { height: "205%", left: "50%", bottom: "-112%", transform: "translateX(-42%)" } : { height: "94%", left: "50%", transform: "translateX(-48%)" }}
+      />
+    </div>
   );
 }
