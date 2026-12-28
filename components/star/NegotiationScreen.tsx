@@ -485,7 +485,7 @@ export default function NegotiationScreen({
               <span>🚪</span>Walk Away
             </button>
             {tip && (
-              <div data-negotiation-tip className="kit-rise mt-3 rounded-2xl bg-white px-4 py-3 text-gray-950 shadow-lg">
+              <div data-negotiation-tip className="kit-rise mt-3 rounded-2xl bg-white px-4 py-3 text-gray-950 shadow-lg" style={{ textShadow: "none" }}>
                 <div className="text-[12px] font-black uppercase tracking-widest text-emerald-700">{tip.title}</div>
                 <div className="mt-0.5 text-[14px] font-bold leading-snug">{tip.text}</div>
               </div>

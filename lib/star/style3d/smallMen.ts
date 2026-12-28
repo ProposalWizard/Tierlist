@@ -40,8 +40,8 @@ export const SMALL_MEN = {
 export const SMALL_INK = { fromPx: 70, toPx: 35, minK: 0.6 };
 
 /**
- * A CAREER'S MEN (Harry, 28 Dec 2026: "don't like the outline / how blocky players are"): the story's own drawing of
- * the same men (storyMode/match/people.ts DRAW). The 2.2 px near-black line was as thick on a man 40 px tall as on one
+ * A CAREER'S MEN (Harry, 28 Dec 2026: "don't like the outline / how blocky players are"): no line, and the story's own
+ * rounded shading (storyMode/match/people.ts DRAW). The 2.2 px near-black line was as thick on a man 40 px tall as on one
  * who fills the picture, and flat cel took the roundness off him.
  */
-export const CAREER_MEN = { outlinePx: 1.1, ink: "#3a3a3c", mapBias: 0.3 };
+export const CAREER_MEN = { outlinePx: 0, ink: "#3a3a3c", mapBias: 0.3 };
