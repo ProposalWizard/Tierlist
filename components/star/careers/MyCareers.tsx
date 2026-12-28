@@ -50,6 +50,8 @@ export interface MyCareersProps {
   onSavesChanged: () => void;
   onSignIn?: () => void;
   onClose: () => void;
+  /** Playing on a guest account: kept where only this browser finds it, so to the player it is not saved yet. */
+  guest?: boolean;
   /** Made-up careers for the test page. */
   ways?: CareersWays;
   /** Admins only: the test career, at the foot of the page. */
@@ -105,7 +107,7 @@ export default function MyCareers(q: MyCareersProps) {
     return all;
   }, [listKey, stored, away, activeSlot, currentCareer]); // eslint-disable-line react-hooks/exhaustive-deps
   const cards = useMemo(() => places({ saves, activeSlot, careers, online, check }), [listKey, activeSlot, careers, online, check]); // eslint-disable-line react-hooks/exhaustive-deps
-  const device: DeviceKind = ways.device(), signedIn = ways.signedIn();
+  const device: DeviceKind = ways.device(), signedIn = ways.signedIn() && !q.guest;
   const lines = useMemo(() => new Map(cards.filter((p) => p.kind === "career").map((p) => [p.slot, stateLine(p, {
     signedIn, canSignIn: !!q.onSignIn, device, mustChoose: ways.mustChoose(p.slot), trying: trying.has(p.slot), times: p.career && !p.away ? ways.times(p.slot, p.career) : null,
   })])), [cards, trying, version_, signedIn, device, ways, q.onSignIn]);
