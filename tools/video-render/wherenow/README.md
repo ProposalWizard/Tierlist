@@ -59,3 +59,7 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - Small faces (Bayern 2020, about 35 px): the enlarger bends eyes. `helpers/plainface.py <team> .75` brings the plain photo back over the faces; run it before `swap.py prep`.
 - Wrong crest on an edit that is right otherwise: do not run klein again (4 minutes, may fail again). `helpers/crest.py` rubs it out with the shirt's own stripes and puts the real crest from the shirt photo on (Barcelona 2022: Adama, Ferran).
 - Thumbnail: `make.py` now rounds the stair steps off the cut-out; add the man in front (`men`) when leaving him out cuts a hole in the man behind.
+- Tool grew long hair (Tonali): it read black shirt stripes beside the neck as hair. Paint those stripes red in `in/<k>.png` first, say in the prompt that the hair stays short, new seed. Always compare hair and face with the photo.
+- Socks: never trust the automatic socks on dark kits. Look at the legs with a grid and give `sockflat` + `sockpoly` (exact shapes, boots left out). `keepp` = polygon where the photo stays (a neighbour's leg, his hair).
+- Thumbnail: `split` (people.jpg x) puts the half-and-half line on the middle of his body when he leans; two rows of players fill the picture better than one.
+- A remade video under the same name: `helpers/relist.py <id>` before `ship.sh`.

@@ -4715,12 +4715,6 @@
   "sha256": "28585a9f4f3df70b",
   "ok": true
  },
- "board/b-now-mil22.mp4": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-mil22-1906cd.mp4",
-  "bytes": 7798202,
-  "sha256": "76e2813d5e200724",
-  "ok": true
- },
  "board/b-now-mun22.mp4": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-mun22-a94a56.mp4",
   "bytes": 8574187,
@@ -4889,12 +4883,6 @@
   "sha256": "d8a4da78384d33d6",
   "ok": true
  },
- "thumbnails/board/b-now-mil22.jpg": {
-  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-mil22-cf99b6.jpg",
-  "bytes": 416882,
-  "sha256": "6b46e7819d34c93f",
-  "ok": true
- },
  "thumbnails/board/b-now-mun22.jpg": {
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-mun22-3ee5f5.jpg",
   "bytes": 466245,
@@ -5037,6 +5025,30 @@
   "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-bar22-55c2c8.jpg",
   "bytes": 498451,
   "sha256": "9485fe2b2e3566ad",
+  "ok": true
+ },
+ "board/b-now-bar15.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-bar15-e20d7f.mp4",
+  "bytes": 6279775,
+  "sha256": "0d85a805f1d2cf8a",
+  "ok": true
+ },
+ "board/b-now-mil22.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-now-mil22-106557.mp4",
+  "bytes": 9562502,
+  "sha256": "586cf150c29ca7de",
+  "ok": true
+ },
+ "thumbnails/board/b-now-bar15.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-bar15-b5b8fc.jpg",
+  "bytes": 439000,
+  "sha256": "40c937f6022536e3",
+  "ok": true
+ },
+ "thumbnails/board/b-now-mil22.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-now-mil22-20d22b.jpg",
+  "bytes": 506908,
+  "sha256": "7c1b2bb33d3d0b7a",
   "ok": true
  }
 }
