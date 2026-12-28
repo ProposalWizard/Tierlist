@@ -3,8 +3,9 @@ Adds air in front of far things, fills the see-through parts with the colour nex
 import sys, os, numpy as np; from PIL import Image; from scipy.ndimage import gaussian_filter
 src, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True)
 AIR = {"far": ("#a9dbff", 0.30, 0.30), "mid": ("#a4dcf6", 0.2, 0.05), "near": ("#8fd6e6", 0.13, 0.0)}  # colour, how much, how much more towards the foot
-DARK = {"roots": ("#26306e", 0.3), "shed": ("#40244e", 0.42), "hearth": ("#4c2048", 0.46), "flue": ("#221f52", 0.38)}  # indoors: the dark in front of far things; the far wall fades into it at the top
+DARK = {"roots": ("#26306e", 0.3), "shed": ("#40244e", 0.42), "flue": ("#221f52", 0.34)}  # indoors: the dark in front of far things; the far wall fades into it at the top
 T = os.path.basename(out.rstrip("/"))
+if T == "hearth": AIR = {"far": ("#ff9a7c", 0.26, 0.24), "mid": ("#c85a6e", 0.17, 0.05), "near": ("#8a3a62", 0.12, 0.0)}  # smoke lit by the lava
 if T in DARK: AIR = {n: (DARK[T][0], DARK[T][1] * k, 0.0) for n, k in (("far", 1), ("mid", 0.8 if T == "shed" else 0.55), ("near", 0.85 if T == "shed" else 0.25))}
 Q = {"far": 80, "mid": 82, "near": 82, "soil": 84}
 for f in sorted(os.listdir(src)):

@@ -41,6 +41,21 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — Mo and Barry: boss fights, endings and dangers you can see (Mikey)
+- **"Either I can damage him or I can't."** Touching a boss always means one thing, and you can see which: weak spot
+  open = a hit, else it hurts. Never a harmless bounce that does nothing.
+- **"More like a zone, like a battle zone, which you enter. Where you can't escape from and you respawn in there."**
+  Every boss room shuts behind you and has no safe ledge.
+- **"I wanted more of a cutscene rather than me actually being able to do anything."** A story moment is a real
+  animation: controls off, film bars, everybody in it, one clear beat after another.
+- **A boss's health bar is good, but "it's not like designed in a really nice way".** His face, his name, one shaped
+  bar; no plain box.
+- **"Some of these obstacles are quite hard to see … because they just match the color so much."** What hurts has a
+  light line round it; what only decorates is darker and duller than what you play on.
+- **A big thing that falls leaves the picture.** "It should fall down into the depths where you never see it."
+- **Concept pictures first, then he picks** (12 versions of one place), then it is built to match. No spending without
+  a yes.
+
 ### 28 Dec 2026 — Mo and Barry: saved worlds, and a cover that covers (Mikey)
 - **"Is it possible to have saved worlds? … save profiles of characters … he could join and select his character."**
   Play opens the list of worlds; a world shows its characters as rows with face, coat, lives and continues; the friend
@@ -104,6 +119,23 @@ Newest first. Each is something that was actually said.
 - **Hold is now a real hold here** (replaces "Hold is a tap", 26 Dec, for the swipes; the old buttons keep the tap).
 - The old controls stay as a switch in Settings ("keep the old settings").
 - (inferred) Each move is taught once, by a moving finger and a few words, the first time it is useful, then never again.
+
+### 27 Dec 2026 — Mo and Barry: up to four players (Mikey)
+- **"Make it have up to 4 players … able to be played well."** Four people means four characters you can tell apart at a
+  glance by shape and colour (Mo blue, Barry purple, Pip brown acorn, Dilly yellow flower), never one body recoloured.
+- (inferred) Everything that counted "you and your friend" must hold four at 390x844 and 844x390 without scrolling:
+  the lobby is 2x2 upright and one row of four sideways; lives are four short lines upright, 2x2 sideways.
+
+### 28 Dec 2026 — Mo and Barry: nothing just appears, one theme per world (Mikey)
+- **"Just completely vanishes and cuts straight away" / "kind of just appear".** Everything that comes into a level
+  comes out of something you can see, and everything that ends has an ending (a burst, a roll away). Never a cut.
+- **The world map is seen "more from the top down"**, not flat, not zoomed in: you see much of the land around you.
+- **"Still looks very like AI design … low effort."** A world has ONE clear theme you can say in two words (Kitchen
+  Garden, Ember Mountain), and the map, levels, plants and enemies all come from it. If you cannot say what an enemy
+  is by looking at it, it is not done: light body, clear face, stands out from the ground behind it. (last part inferred)
+- **The last level of a world is its own place**, never a copy of the one before it.
+- **A fight must end the way the story says.** A boss who is in the next scene does not explode.
+- **"Not sure how saving works."** If something saves by itself, the screen says so, small.
 
 ### 26 Dec 2026 — Mo and Barry: a proper game on a phone, not a phone game (Leo)
 - **"It looks like a bad cheap mobile game UI, we want a proper good game that we happen to be playing on the phone,

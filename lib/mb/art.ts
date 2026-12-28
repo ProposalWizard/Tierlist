@@ -16,34 +16,42 @@ function inside(dark: string, mid: string, near: string): Strip[] { return [{ f:
 /** Blocks and jars are the same everywhere, so they are one set of pictures. */
 const SAME = new Set(["crate", "block", "jar", "shelf"]);
 /** Which places have pictures. A place that is not here is still drawn the old way. */
-const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number }>> = {
+const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]; clouds: number; /** how far what only decorates steps back into the shade, so what matters stands out: near strip and middle strip, then what grows on the ground */ shade?: [string, string, string] }>> = {
   plot: { clouds: 3, plants: [["lettuce", 3], ["purple", 2], ["marigold", 3], ["toadstools", 2], ["strawberry", 3], ["sunflower", 1.5], ["pot", 1.5], ["peas", 2]],
     back: [{ f: "far", z: -64, w: 98, h: 34.6, y: -12.5 }, { f: "mid", z: -36, w: 62, h: 23.6, y: -8 }, { f: "near", z: -20, w: 42, h: 13.5, y: -7.4, under: "#2c6b3c" }] },
   roots: { clouds: 0, plants: [["glowcaps", 3], ["goldcaps", 2], ["fern", 3], ["rocks", 1.5]], back: inside("#26306e", "#123f48", "#0f4a48") },
   shed: { clouds: 0, plants: [["pots", 2], ["candles", 2], ["crop", 2], ["yarn", 2]], back: inside("#40244e", "#6e3c3c", "#8a4a34") },
-  hearth: { clouds: 0, plants: [["logs", 2], ["candles", 2], ["kettle", 1.5], ["coals", 2]], back: inside("#4c2048", "#6e2c3a", "#7e3032") },
-  flue: { clouds: 0, plants: [["coals", 2], ["candles", 2], ["pipe", 2], ["rocks", 1.5]], back: inside("#221f52", "#3c3870", "#46407c") },
+  /* Ember Mountain (28 Dec 2026): hearth is out on the mountain, flue the crystal caves inside it (tools/mb/art/volcano.py) */
+  hearth: { clouds: 0, shade: ["#8672ae", "#c8b2dc", "#7d6aa6"], plants: [["flowers", 3], ["crystal", 2], ["columns", 2], ["bush", 2]], back: [{ f: "far", z: -64, w: 98, h: 34.6, y: -12.5 }, { f: "mid", z: -36, w: 62, h: 23.6, y: -8 }, { f: "near", z: -20, w: 42, h: 13.5, y: -7.4, under: "#43304c" }] },
+  flue: { clouds: 0, shade: ["#ffffff", "#ffffff", "#8c86b8"], plants: [["pinks", 3], ["blues", 3], ["columns", 1.5], ["rocks", 2]], back: inside("#221f52", "#2c2760", "#36316c") },
 };
 /** The old places that wear a new one's pictures. */
 export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", pond: "plot", cave: "roots" };
 const place = (theme: string) => PLACES[SEEN_AS[theme] ?? theme];
 export const pictured = (theme: string) => !!place(theme);
 
-/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 1;
+/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 2;
 const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
 let stocked = false;
 /** Brings in the pictures of the other places quietly, one at a time, so walking into one never waits for the line. */
 export function stock(low: boolean) {
   const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (stocked || typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return; stocked = true;
   const list = ["hearth", "roots", "shed", "flue", "plot"].flatMap((t) => [...LAYERS.map((f, i) => (low && i < 3 ? `${f}-s` : f)), ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f)));
-  const next = () => { if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { soon("bosses"); return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
+  const all = list.length; const next = () => { if (list.length === all) { soon("foes"); soon("bosses"); } if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) return; if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
 }
 
 /* ── fetching ── the cover stays up until every picture a place needs is here (view.ts asks). */
 const got = new Map<string, THREE.Texture>(); let waiting = 0, since = 0;
+/** Can this browser unpack a picture away from the page? (Older Safaris say yes and then turn it upside down or do it on the page anyway.) */
+const away = () => { if (typeof createImageBitmap !== "function") return false; const u = navigator.userAgent, s = /^((?!chrome|android|crios|fxios).)*safari/i.test(u) ? Number(/version\/(\d+)/i.exec(u)?.[1] ?? 0) : 99, i = Number(/ OS (\d+)_/.exec(u)?.[1] ?? 99), f = Number(/firefox\/(\d+)/i.exec(u)?.[1] ?? 99); return s >= 17 && i >= 17 && f >= 98; };
+/** Fetches and unpacks a picture without the page standing still for it: a big one took a phone 50 to 200 ms, right as you walked in. */
+async function hang(url: string, t: THREE.Texture) {
+  if (away()) try { const b = await (await fetch(url)).blob(); t.image = await createImageBitmap(b, { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }); t.flipY = false; t.needsUpdate = true; return; } catch { /* the plain way, then */ }
+  const i = new Image(); i.src = url; await i.decode(); t.image = i; t.needsUpdate = true;
+}
 export function pic(theme: string, f: string, wrap = false) {
   const k = file(theme, f); let t = got.get(k);
-  if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.TextureLoader().load(k, end, undefined, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = f === "lawn" || f === "soil" ? 4 : 1; /* only what lies flat needs more */ if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
+  if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.Texture(); hang(k, t).then(end, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = f === "lawn" || f === "soil" ? 4 : 1; /* only what lies flat needs more */ if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
   return t;
 }
 /** All here, or not worth waiting for any longer. */
@@ -78,11 +86,14 @@ function standing(map: THREE.Texture, color: THREE.Color, sway: number) {
 export function planted(world: THREE.Group, theme: string, at: { x: number; y: number; n: number; room: number }[], dim: number) {
   const P = place(theme)!, sum = P.plants.reduce((n, l) => n + l[1], 0), sets = new Map<string, THREE.Matrix4[]>(); let was = "";
   for (const s of at) { let f = "", tries = 0; do { let v = rnd(s.n * 1.31 + 5 + tries) * sum; f = P.plants.find((l) => (v -= l[1]) <= 0)?.[0] ?? P.plants[0][0]; } while (f === was && ++tries < 4); was = f; const k = Math.min(1, s.room / 3) * (1.05 + rnd(s.n * 3) * 0.35), l = sets.get(f) ?? []; sets.set(f, l); l.push(new THREE.Matrix4().compose(new THREE.Vector3(s.x, s.y - 0.02, -1.2), new THREE.Quaternion(), new THREE.Vector3(rnd(s.n * 7) > 0.5 && f !== "pot" && f !== "crop" ? k : -k, k, k))); }
-  for (const [f, l] of Array.from(sets)) { const g = new THREE.PlaneGeometry(2.5, 2.5, 1, 6).translate(0, 1.13, 0), q = new THREE.InstancedMesh(g, standing(pic(theme, f), new THREE.Color(dim, dim, dim), GROWS.has(f) ? 0.16 : 0), l.length); l.forEach((m, i) => q.setMatrixAt(i, m)); q.frustumCulled = false; q.renderOrder = -1; world.add(q); }
+  for (const [f, l] of Array.from(sets)) { const g = new THREE.PlaneGeometry(2.5, 2.5, 1, 6).translate(0, 1.13, 0), q = new THREE.InstancedMesh(g, standing(pic(theme, f), C(P.shade?.[2] ?? "#ffffff").multiplyScalar(dim), GROWS.has(f) ? 0.16 : 0), l.length); l.forEach((m, i) => q.setMatrixAt(i, m)); q.frustumCulled = false; q.renderOrder = -1; world.add(q); }
 }
 export function backdrop(world: THREE.Group, theme: string, lv: Level, low: boolean, dim: number) {
-  const W = lv.w + 260, color = new THREE.Color(dim, dim, dim);
-  place(theme)!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; const solid = !i && !!c.over; /* a solid wall is painted last of the solid things: what the ground hides costs nothing */ s.hang(world, solid ? { map, color } : { map, color, ...cut }, solid ? 1 : -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = 1; world.add(m); } });
+  const W = lv.w + 260, P = place(theme)!;
+  P.back.forEach((c, i) => { const color = C((i && P.shade?.[2 - i]) || "#ffffff").multiplyScalar(dim), s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; const solid = !i && !!c.over; /* a solid wall is painted last of the solid things: what the ground hides costs nothing */ s.hang(world, solid ? { map, color } : { map, color, ...cut }, solid ? 1 : -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiply(color) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = 1; world.add(m); }
+    // A tall room has more floors: the same wall again, coming out of the dark of the one below.
+    if (solid) for (let y = c.y + c.h * 0.87; y < lv.h + 6; y += c.h * 0.87) { const g = new THREE.BufferGeometry(), q: number[] = [], u: number[] = [], k: number[] = [], sh = (a + y * 3.7) / c.w, row = (v0: number, v1: number, a0: number, a1: number) => { for (const [x, v, o] of [[a, v0, a0], [b, v0, a0], [b, v1, a1], [a, v0, a0], [b, v1, a1], [a, v1, a1]]) { q.push(x, y + v * c.h, c.z + 0.05); u.push((x - a) / c.w + sh, v); k.push(1, 1, 1, o); } }; row(0, 0.14, 0, 1); row(0.14, 1, 1, 1); g.setAttribute("position", new THREE.Float32BufferAttribute(q, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(k, 4)); const m = new THREE.Mesh(g, flat({ map, color, vertexColors: true, ...cut })); m.frustumCulled = false; m.renderOrder = -8; world.add(m); }
+  });
 }
 export const cloudPics = (theme: string, dim: number) => Array.from({ length: place(theme)!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * 0.8, dim * 0.84, dim * 0.9), ...cut }));
 

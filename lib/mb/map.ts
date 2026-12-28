@@ -19,12 +19,13 @@ export const MAPS: MapDef[] = [
     edges: [[0, 1, 1.5], [1, 2, -1.6], [2, 3, -1.6], [2, 4, 1.7], [3, 5, -1.6], [4, 5, 1.6], [4, 6, -1.6], [3, 7, 1.5], [5, 8, -1.6], [8, 9, 1.6], [9, 10, -1.5]], stream: [[24, -34], [27.6, -20], [25.4, -9], [27.4, 0], [25, 7], [26.4, 14], [28.4, 22], [26, 40]] },
 ];
 /** One shared world: everything you and one friend have done together. */
-export interface Trip { /** places finished, one bit each (bit 0 = LEVELS[16]) */ done: number; /** seeds found: three bits for each of the sixteen */ stars: number[]; /** huts already visited, and how many times they have been filled again */ used: number; fill: number; /** story scenes seen, one bit each */ seen: number; world: number; at: number; /** goes up on every step, so the newest one wins */ n: number }
-export const newTrip = (): Trip => ({ done: 0, stars: Array(16).fill(0), used: 0, fill: 0, seen: 0, world: 0, at: 0, n: 0 });
+/** The bag belongs to the whole team (Mikey, 28 Dec 2026: "items collected are joint for all characters"): `in` is how many were ever won of each, `out` how many were ever used, by which character, so two phones can always be put together without losing or doubling one. `got`: the last hut games already paid out. */
+export interface Trip { in: Bag; out: number[]; got: number[]; /** places finished, one bit each (bit 0 = LEVELS[16]) */ done: number; /** seeds found: three bits for each of the sixteen */ stars: number[]; /** huts already visited, and how many times they have been filled again */ used: number; fill: number; /** story scenes seen, one bit each */ seen: number; world: number; at: number; /** goes up on every step, so the newest one wins */ n: number }
+export const newTrip = (): Trip => ({ in: noBag(), out: Array(16).fill(0), got: [], done: 0, stars: Array(16).fill(0), used: 0, fill: 0, seen: 0, world: 0, at: 0, n: 0 });
 const int = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0);
-export function tidyTrip(o: unknown): Trip { const r = (o && typeof o === "object" ? o : {}) as Partial<Trip>, world = int(r.world, MAPS.length - 1); return { done: int(r.done, 0xffff), stars: newTrip().stars.map((_, i) => int(Array.isArray(r.stars) ? r.stars[i] : 0, 7)), used: int(r.used, 0xffffff), fill: int(r.fill, 1e6), seen: int(r.seen, 255), world, at: int(r.at, MAPS[world].nodes.length - 1), n: int(r.n, 1e9) }; }
+export function tidyTrip(o: unknown): Trip { const r = (o && typeof o === "object" ? o : {}) as Partial<Trip>, world = int(r.world, MAPS.length - 1); return { in: KEPT.reduce((b, k) => ({ ...b, [k]: int(r.in?.[k], 99999) }), noBag()), out: Array.from({ length: 16 }, (_, i) => int(Array.isArray(r.out) ? r.out[i] : 0, 99999)), got: Array.isArray(r.got) ? r.got.slice(-8).map((q) => int(q, 2e9)) : [], done: int(r.done, 0xffff), stars: newTrip().stars.map((_, i) => int(Array.isArray(r.stars) ? r.stars[i] : 0, 7)), used: int(r.used, 0xffffff), fill: int(r.fill, 1e6), seen: int(r.seen, 255), world, at: int(r.at, MAPS[world].nodes.length - 1), n: int(r.n, 1e9) }; }
 /** Two phones' idea of the same world, put together. Nothing either has done is ever lost. */
-export function join(a: Trip, b: Trip): Trip { const w = b.n > a.n ? b : a, f = b.fill === a.fill ? null : b.fill > a.fill ? b : a; return { done: a.done | b.done, stars: a.stars.map((s, i) => s | (b.stars[i] ?? 0)), used: f ? f.used : a.used | b.used, fill: Math.max(a.fill, b.fill), seen: a.seen | b.seen, world: w.world, at: w.at, n: w.n }; }
+export function join(a: Trip, b: Trip): Trip { const w = b.n > a.n ? b : a, f = b.fill === a.fill ? null : b.fill > a.fill ? b : a; return { in: KEPT.reduce((q, k) => ({ ...q, [k]: Math.max(a.in[k], b.in[k]) }), noBag()), out: a.out.map((v, i) => Math.max(v, b.out[i] ?? 0)), got: Array.from(new Set([...a.got, ...b.got])).sort((p, q) => p - q).slice(-8), done: a.done | b.done, stars: a.stars.map((s, i) => s | (b.stars[i] ?? 0)), used: f ? f.used : a.used | b.used, fill: Math.max(a.fill, b.fill), seen: a.seen | b.seen, world: w.world, at: w.at, n: w.n }; }
 export const doneAt = (t: Trip, lv: number) => !!(t.done & (1 << (lv - 16)));
 const through = (t: Trip, n: Node) => (n.lv === undefined ? n.kind === "home" || n.kind === "on" : doneAt(t, n.lv));
 /** Can you walk this path? */
@@ -41,7 +42,7 @@ const hut = (t: Trip) => 1 << (t.world * 12 + t.at); export const hutUsed = (t: 
 /**
  * Eighteen panels on a gate (Mikey, 27 Dec 2026). Smack one and it swings round and stays open. Two the same and the item is
  * yours. Four of them are signs of two different thieves, two each: open both signs of the SAME thief and it is over, with
- * nothing. There are no turns: anyone, any time. What is won goes to everybody who is playing, into their own bag.
+ * nothing. There are no turns: anyone, any time. What is won goes into the team's bag.
  */
 export type Prize = "life" | "bean" | "chilli" | "wing" | "pebble" | "magpie" | "beetle";
 export const ITEMS = ["life", "bean", "chilli", "wing", "pebble"] as const, THIEVES = ["magpie", "beetle"] as const, PANELS = 18, LEAVE = 99;
@@ -73,7 +74,13 @@ export type Kept = "bean" | "chilli" | "wing" | "pebble";
 export type Bag = Record<Kept, number>;
 export const KEPT: Kept[] = ["bean", "chilli", "wing", "pebble"];
 export const noBag = (): Bag => ({ bean: 0, chilli: 0, wing: 0, pebble: 0 });
-/** What you walk away with: a life counts at once, the rest goes in the bag. */
-export function takeHome<T extends { lives: number; bag: Bag }>(l: Prize[], b: T): T { const bag = { ...b.bag }; let lives = b.lives; for (const q of l) if (q === "life") lives = Math.min(99, lives + 1); else if (!isThief(q)) bag[q as Kept] = Math.min(99, bag[q as Kept] + 1); return { ...b, lives, bag }; }
-/** Put one on before going in. Null when there is none, or when you are already wearing it. */
-export function putOn<T extends { h: number; p: Power; bag: Bag }>(b: T, k: Kept): T | null { if (!b.bag[k] || (k === "bean" ? b.h > 1 : b.p === k)) return null; return { ...b, h: 2, p: k === "bean" ? b.p : k, bag: { ...b.bag, [k]: b.bag[k] - 1 } }; }
+/** What the team has now. */
+export const bagOf = (t: Trip): Bag => KEPT.reduce((b, k, i) => ({ ...b, [k]: Math.max(0, Math.min(99, t.in[k] - t.out[i * 4] - t.out[i * 4 + 1] - t.out[i * 4 + 2] - t.out[i * 4 + 3])) }), noBag());
+/** A hut game is over: what was won goes into the team's bag, once, however many phones say so. */
+export function fillBag(t: Trip, l: Prize[], seed: number): Trip { if (t.got.includes(seed)) return t; const b = { ...t.in }; for (const q of l) if (q !== "life" && !isThief(q)) b[q as Kept]++; return { ...t, in: b, got: [...t.got, seed].sort((p, q) => p - q).slice(-8) }; }
+/** One out of the bag, taken by hero `who`. */
+export const spend = (t: Trip, k: Kept, who: number): Trip => ({ ...t, out: t.out.map((v, i) => (i === KEPT.indexOf(k) * 4 + who ? v + 1 : v)) });
+/** Lives won at the hut: they count at once, for everybody who is there. */
+export const livesIn = (l: Prize[]) => l.filter((q) => q === "life").length;
+/** Put one on. A suit makes you big too, whatever you were (Mikey, 28 Dec 2026). Null when it would change nothing. */
+export function putOn<T extends { h: number; p: Power }>(b: T, k: Kept): T | null { if (k === "bean" ? b.h > 1 : b.p === k) return null; return { ...b, h: 2, p: k === "bean" ? b.p : k }; }

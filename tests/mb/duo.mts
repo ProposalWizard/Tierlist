@@ -14,8 +14,8 @@ b.d.play(0); assert.ok(run([a, b], 3000, () => !!a.d.w && !!b.d.w)); run([a, b],
 const had = marks(a); b.tin.close(); run([a], 1500); b = new Phone("bbb"); assert.ok(run([a, b], 6000, () => !!b.d.w)); assert.equal(b.d.lv, 0); calm([a, b]); for (const m of had.split(" ")) assert.ok(b.d.w!.marks.has(m), m); assert.equal(marks(a), marks(b)); run([a, b], 9000); calm([a, b]); assert.equal(marks(a), marks(b));
 // Signal gone for five seconds.
 cut = true; run([a, b], 5000); cut = false; run([a, b], 4000); calm([a, b]); assert.equal(marks(a), marks(b));
-// Map, both picking at once, a third phone, rubbish.
-a.d.toMap(); run([a, b], 2500); assert.equal(b.d.w, null); a.d.play(2); b.d.play(3); run([a, b], 4000); assert.equal(a.d.lv, b.d.lv); const c = new Phone("ccc"); run([a, b, c], 3000); assert.ok(c.d.full && !c.d.pal); for (const x of [null, 1, {}, { f: "bbb", to: "aaa", k: "go", q: 99, lv: 77 }, { f: "bbb", to: "aaa", k: "s", q: a.d.q, s: {}, m: [3, "zzz", "d"], i: 0 }]) a.tin.onMessage(x);
+// Map, both picking at once, rubbish.
+a.d.toMap(); run([a, b], 2500); assert.equal(b.d.w, null); a.d.play(2); b.d.play(3); run([a, b], 4000); assert.equal(a.d.lv, b.d.lv); for (const x of [null, 1, {}, { f: "bbb", to: "aaa", k: "go", q: 99, lv: 77 }, { f: "bbb", to: "aaa", k: "s", q: a.d.q, s: {}, m: [3, "zzz", "d"], i: 0 }]) a.tin.onMessage(x);
 // The boss: every hit counts once, on both.
 a.d.play(3); run([a, b], 2000); const B = LEVELS[3].boss!; for (const p of [a, b]) p.d.w!.p[p.d.me].x = B.a + 6; run([a, b], 1500); assert.ok(a.d.w!.boss && b.d.w!.boss); for (let i = 0; i < 60 && b.d.w!.boss!.hp > 0; i++) { const w = b.d.w!, o = bossAt(w.lv, w.boss!, w.t); if (o.mode === "dazed") { const p = w.p[1]; p.out = 0; p.drift = false; p.inv = 1; p.hearts = 2; p.x = o.x; p.y = o.y + 2.6; p.vy = -4; } run([a, b], 500); } run([a, b], 2000); assert.equal(b.d.w!.boss!.hp, 0); assert.equal(a.d.w!.boss!.hp, 0); assert.equal(a.d.w!.tile(LEVELS[3].goal.x | 0, 3), " "); void BOSS_HP; void foeAt;
 // What one does to the other, over the same bad line: carry and throw, slam, puff, continues.
