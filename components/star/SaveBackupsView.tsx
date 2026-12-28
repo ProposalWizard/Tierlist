@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CareerState } from "@/lib/star/types";
 import {
-  ANON_SCOPE, careerFromBackup, listCareerBackups, restoreAccountBackup, restoreCareerBackup,
+  careerFromBackup, isSignedInScope, listCareerBackups, restoreAccountBackup, restoreCareerBackup,
   type CareerBackup,
 } from "@/lib/star/storage";
 import { allBackupRows, backupDownload, whenWords, type BackupLike, type BackupRow } from "@/lib/star/saveBackups";
@@ -47,7 +47,7 @@ interface Props {
 type Done = { kind: "restored" | "undone"; career: CareerState; undoId: string | null; fromAt: number };
 
 function signedIn(scope: string): boolean {
-  return scope !== ANON_SCOPE && !scope.startsWith(`${ANON_SCOPE}#`);
+  return isSignedInScope(scope);
 }
 
 function nameOf(c: CareerState | null): string {
