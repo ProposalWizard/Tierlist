@@ -17,7 +17,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyn
 import DrawnHeadChip from "./DrawnHeadChip";
 import type { CareerState } from "@/lib/star/types";
 import { playerOf } from "@/lib/star/potm";
-import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
+import { toonYou, subscribeToonYou, yourOwnToonHead } from "@/lib/star/style3d/toon/bodies";
 import { headshotLookFor, headshotKey, headshotIdFor, headshotView, type HeadshotKit, type HeadshotState, type HeadshotFrame } from "@/lib/star/headshot3d/look";
 import { headshotFromMemory } from "@/lib/star/headshot3d/store";
 
@@ -65,7 +65,7 @@ export default function Headshot3D({ id, you, position, skin, kit, size, height,
   const yourPick = useSyncExternalStore(subscribeToonYou, toonYou, toonYou);
   const isYou = you || id === "you";
   const look = useMemo(
-    () => headshotLookFor({ id, you: isYou, position, skin, kit }, yourPick),
+    () => headshotLookFor({ id, you: isYou, position, skin, kit }, yourPick, yourOwnToonHead()),
     [id, isYou, position, skin, kit.shirt, kit.trim, kit.shorts, yourPick], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const key = headshotKey(id, look, frame);

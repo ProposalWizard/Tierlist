@@ -157,7 +157,7 @@ export default function ManagerTalk({
               <ClubBadge club={talk.club} size={34} />
             </div>
             <p className="mt-1.5 text-[11.5px] font-bold leading-snug text-white">
-              {onNegotiate ? "Take it, or argue for more. Push too hard and he comes back with a worse, final offer." : "Your first contract. Sign it and you're in the squad."}
+              {onNegotiate ? "Take it, or argue for more. Push too hard and he comes back with a worse, final offer." : "Everyone starts on this. Play well and earn more."}
             </p>
             <div className={`mt-2.5 grid gap-2 ${onNegotiate ? "grid-cols-2" : "grid-cols-1"}`}>
               <button

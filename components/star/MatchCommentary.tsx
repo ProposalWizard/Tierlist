@@ -1,16 +1,18 @@
 "use client";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { LogLine } from "@/lib/star/matchLog";
-import { labelInk, type Kit } from "@/lib/star/kits";
+import { kitLabelOnDark, labelInk, type Kit } from "@/lib/star/kits";
 import type { EnergyMode } from "@/lib/star/energy";
 import { MIN_ENERGY_TO_START } from "@/lib/star/selection";
 import KibCanIcon from "./KibCanIcon";
 import { minuteLabel as labelFor } from "@/lib/star/addedTime";
+import type { EnergyForecast } from "@/lib/star/energyForecast";
 import EnergyModeIcon from "./EnergyModeIcon";
 import PlaystyleIcon, { PLAYSTYLE_GLOW, PLAYSTYLE_WORD } from "./PlaystyleIcon";
 import type { Playstyle } from "@/lib/star/types";
 // The kick-off beat (v0.24: the tunnel picture) lives in its own file.
 import KickOffCard from "./KickOffCard";
+import HalfTimeCard, { type HalfTimeInfo } from "./HalfTimeCard";
 import { useUiVersion } from "@/lib/star/uiLook";
 
 /**
@@ -56,6 +58,11 @@ interface Props {
   energyMode?: EnergyMode;
   /** Absent (dev screens): no energy bar is shown. */
   onEnergyMode?: (mode: EnergyMode) => void;
+  /** M7: under each button, where your energy ends up if you stay on it
+   *  (lib/star/energyForecast.ts). Absent: names only. */
+  energyEnds?: Record<EnergyMode, EnergyForecast>;
+  /** M9: you have been taken off. The energy and playstyle buttons go grey. */
+  off?: boolean;
   /** v0.26: Defensive / Balanced / Attacking, floating just above the
    *  energy panel. Absent `onPlaystyle`: no playstyle buttons. */
   playstyle?: Playstyle;
@@ -69,6 +76,8 @@ interface Props {
   regulation?: number;
   /** Item 35: opens every live score in the division. Absent: no button. */
   onOpenScores?: () => void;
+  /** M8: the first half in numbers, shown in the commentary's place while half time waits. */
+  halfTime?: HalfTimeInfo;
   /** Which side is yours, so the kick-off card can colour each name. */
   userIsHome?: boolean;
   /** Settings → Look → Match radar: New. The live radar, drawn above the
@@ -79,13 +88,14 @@ interface Props {
 
 export default function MatchCommentary({
   lines, minute, homeTeam, awayTeam, homeScore, awayScore, userKit, oppKit,
-  speed, onSpeed, pause, onSkip, energy = 100, energyMode = "medium", onEnergyMode, playstyle = "balanced", onPlaystyle, kibCans = 0, onUseKib,
-  minuteLabel, added = 0, regulation = 90, onOpenScores, userIsHome = true, radar,
+  speed, onSpeed, pause, onSkip, energy = 100, energyMode = "medium", onEnergyMode, energyEnds, off = false, playstyle = "balanced", onPlaystyle, kibCans = 0, onUseKib,
+  minuteLabel, added = 0, regulation = 90, onOpenScores, halfTime, userIsHome = true, radar,
 }: Props) {
   const bodyRef = useRef<HTMLDivElement | null>(null);
   // Settings → UI: Old keeps this panel as it was before v0.23 — no kick-off
   // pitch card, the old energy-ring colours (lib/star/uiLook.ts).
   const oldUi = useUiVersion() === "old";
+  const interval = !!pause?.halfTime && !!halfTime;
 
   // Pinned to the newest line. `scrollTop = scrollHeight` rather than
   // `scrollIntoView` on the last child: the latter scrolls the PAGE as well
@@ -93,8 +103,8 @@ export default function MatchCommentary({
   // whole match screen around every time a line lands.
   useEffect(() => {
     const el = bodyRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [lines.length, pause]);
+    if (el) el.scrollTop = interval ? 0 : el.scrollHeight;
+  }, [lines.length, pause, interval]);
 
   return (
     <div data-match-feed className="absolute inset-0 z-10 flex flex-col bg-gray-950">
@@ -175,7 +185,11 @@ export default function MatchCommentary({
             line's text ("breaks dow…" under 90+5', the Scores button over
             "the middle." — final playtest, 27 Sep 2026). The rows' colours
             still run the full width; only the words stop short of it. */}
-        <div className={`flex min-h-full flex-col justify-start [&>div]:pr-16 ${onPlaystyle ? "pb-12" : ""}`}>
+        {interval && halfTime && (
+          <HalfTimeCard info={halfTime} homeScore={homeScore} awayScore={awayScore} userIsHome={userIsHome}
+            userColour={kitLabelOnDark(userKit.shirt, userKit.trim)} oppColour={kitLabelOnDark(oppKit.shirt, oppKit.trim)} />
+        )}
+        {!interval && <div className={`flex min-h-full flex-col justify-start [&>div]:pr-16 ${onPlaystyle ? "pb-12" : ""}`}>
           {/* While the kick-off card shows, its "KICK OFF" title replaces the
               feed's own kick-off row, which read the same words twice (v0.24). */}
           {!(lines.length <= 1 && !oldUi) && lines.map(l => <Line key={l.id} l={l} userKit={userKit} oppKit={oppKit} added={added} regulation={regulation} />)}
@@ -189,13 +203,13 @@ export default function MatchCommentary({
               homeKit={userIsHome ? userKit : oppKit} awayKit={userIsHome ? oppKit : userKit}
             />
           )}
-        </div>
+        </div>}
       </div>
 
       {/* The minute, and the speed control on the same plate — the number and
           how fast it is moving are one idea. Floats over the feed rather than
           reserving its own row, so the panel underneath scrolls past it. */}
-      {!radar && <button
+      {!radar && !interval && <button
         onClick={onSpeed}
         aria-label={`Commentary speed ${speed}x`}
         data-tour="match-speed"
@@ -214,7 +228,7 @@ export default function MatchCommentary({
         <button
           onClick={onOpenScores}
           aria-label="Live scores"
-          className="absolute right-2 top-[3.1rem] z-20 flex w-14 items-center justify-center rounded-lg border border-white/10 bg-gray-900/85 py-1.5 text-[10px] font-black uppercase leading-none text-white shadow-md backdrop-blur-sm transition hover:bg-gray-800"
+          className={`absolute right-2 ${interval ? "top-2" : "top-[3.1rem]"} z-20 flex w-14 items-center justify-center rounded-lg border border-white/10 bg-gray-900/85 py-1.5 text-[10px] font-black uppercase leading-none text-white shadow-md backdrop-blur-sm transition hover:bg-gray-800`}
         >
           {/* (13 Nov 2026: "SCORES ▸" was wider than its 48 px box on a phone; the word alone fits.) */}
           Scores
@@ -251,7 +265,8 @@ export default function MatchCommentary({
                   aria-label={`${PLAYSTYLE_WORD[ps]} playstyle`}
                   title={PLAYSTYLE_WORD[ps]}
                   onClick={() => onPlaystyle(ps)}
-                  className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full transition active:scale-90"
+                  disabled={off}
+                  className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full transition active:scale-90 disabled:opacity-40 disabled:grayscale"
                 >
                   <span
                     className="grid place-items-center rounded-full transition-all duration-150"
@@ -346,13 +361,20 @@ export default function MatchCommentary({
                   aria-label={`${m} energy`}
                   title={`${m[0].toUpperCase()}${m.slice(1)} energy`}
                   onClick={() => onEnergyMode(m)}
-                  className={`grid place-items-center rounded-lg py-0.5 transition active:scale-[0.95] ${
+                  disabled={off}
+                  className={`grid place-items-center rounded-lg py-0.5 transition active:scale-[0.95] disabled:opacity-40 disabled:grayscale ${
                     on ? `bg-white/[0.08] ring-2 ${ring}` : "bg-gray-800 hover:bg-gray-700"}`}
                 >
                   <EnergyModeIcon mode={m} active={on} size={46} />
                   {/* Phone fix (20 Oct 2026): a phone has no hover, so the
                       title never showed. A tiny caption names each one. */}
                   <span className={`-mt-0.5 pb-0.5 text-[9px] font-black uppercase leading-none tracking-wider ${on ? "text-white" : "text-white/60"}`}>{m === "low" ? "Low" : m === "high" ? "High" : "Medium"}</span>
+                  {energyEnds && (
+                    <span data-energy-ends={m} className={`mt-0.5 whitespace-nowrap pb-1 text-[11px] font-black leading-none tabular-nums ${
+                      energyEnds[m].tone === "good" ? "text-emerald-300" : energyEnds[m].tone === "low" ? "text-amber-300" : "text-red-300"}`}>
+                      {energyEnds[m].text}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -396,6 +418,16 @@ function Line({ l, userKit, oppKit, added = 0, regulation = 90 }: { l: LogLine; 
       <div className="kib-line flex items-baseline gap-2 bg-sky-950/90 px-3 py-1.5 text-sky-100">
         <span className="min-w-6 shrink-0 rounded bg-black/70 px-0.5 py-0.5 text-center text-[10px] font-black tabular-nums text-white">{shownMinute}</span>
         <span className="flex-1 text-[11px] font-bold leading-snug">{l.text}</span>
+      </div>
+    );
+  }
+
+  // A warning about you (M9): amber, so it is never read as play.
+  if (l.tone === "warn") {
+    return (
+      <div data-warn-line className="kib-line flex items-baseline gap-2 bg-amber-400 px-3 py-2 text-gray-950">
+        <span className="min-w-6 shrink-0 rounded bg-black/80 px-0.5 py-0.5 text-center text-[10px] font-black tabular-nums text-white">{shownMinute}</span>
+        <span className="flex-1 text-[13px] font-black leading-snug">⚠ {l.text}</span>
       </div>
     );
   }

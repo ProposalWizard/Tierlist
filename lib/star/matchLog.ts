@@ -42,7 +42,9 @@ export type LogTone =
   /** A chance that came to nothing, either way. */
   | "chance"
   /** A goal in another game that matters to you (v0.15 item 35 — liveScores.ts). */
-  | "elsewhere";
+  | "elsewhere"
+  /** A warning to you: your energy is low enough to be taken off (subBoard.ts). */
+  | "warn";
 
 export interface LogLine {
   /** Stable across re-renders and unique within a match. */
