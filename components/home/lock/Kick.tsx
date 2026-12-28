@@ -41,9 +41,9 @@ export default function Kick(p: LockProps) {
       <button type="button" className="kk-ball" onClick={() => setPlay(true)} data-one-kick>
         <span>{scored ? "Another kick" : "Take one kick"}</span>
       </button>
-      {scored && <div className="kk-confetti" aria-hidden>{Array.from({ length: 46 }, (_, i) => <i key={i} style={{ left: `${(i * 41) % 100}%`, animationDelay: `${(i % 12) * 0.12}s`, background: ["#f6c945", "#fff", "#1fae5b", "#f6c945"][i % 4] }} />)}</div>}
+      {scored && <div className="kk-confetti" aria-hidden>{Array.from({ length: 46 }, (_, i) => <i key={i} style={{ left: `${(i * 61.8) % 100}%`, animationDelay: `${((i * 17) % 46) * 0.034}s`, animationDuration: `${2.4 + ((i * 29) % 13) * 0.13}s`, scale: String(0.7 + ((i * 7) % 5) * 0.14), background: ["#f6c945", "#fff", "#1fae5b", "#f6c945"][i % 4] }} />)}</div>}
       <div className="kk-foot">
-        {scored && <p className="kk-won" role="status"><b>Goal!</b> {tries === 1 ? "First try." : `In ${tries} tries.`} Now get in the queue for the career.</p>}
+        {scored && <p className="kk-won" role="status"><b>Goal!</b> {tries === 1 ? "First try." : `In ${tries} tries.`} Now join the queue.</p>}
         <Join {...p} />
       </div>
       {play && <KickGame onEnd={onEnd} />}
