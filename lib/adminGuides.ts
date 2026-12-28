@@ -355,6 +355,7 @@ export const ADMIN_GUIDES = {
         ["Show it", "The pop-up you get when the page was refreshed during a match."],
         ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
         ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
+        ["The phone app's sign-in card", "How Settings will look in the phone app once its optional Google sign-in is switched on: signed out, backed up, and signed out by itself. Built, off, and not tested on a real phone. The buttons do nothing here."],
       ] },
     ],
     saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
