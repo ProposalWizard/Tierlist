@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * What moves in the air of the career menu: rain, dust in the low sun, smoke, confetti, camera flashes, and the lights
- * that write your name over the ground. ONE small canvas (a phone's plain resolution, 30 pictures a second, stopped
- * when the tab is hidden), and a few lamps that breathe in CSS (Glow). Nothing here with "reduce motion" on, except
- * your name in lights, which is then simply there.
+ * What moves in the air of the career menu: rain, dust in the low sun, smoke, confetti, camera flashes, lamps that
+ * breathe (Glow), and the lights that write your name over the ground. CSS only, like the rest of the menu: each speck
+ * is one element that moves by transform or opacity, so the phone's graphics chip does it and no code runs. The lights
+ * are drawn once, in swarms, and the swarms move. With "reduce motion" on, only the lights are there, and still.
  */
-import { useEffect, useRef, type CSSProperties } from "react";
+import { memo, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { NAME_BOX, spot, type CareerLook, type KitDesign, type Place, type Stage } from "@/lib/star/menu/career/look";
 import { lightsFor } from "@/lib/star/menu/career/paint";
 
@@ -43,110 +43,69 @@ export function Glow({ look, stage, wide }: { look: CareerLook; stage: Stage; wi
   })}</>;
 }
 
-interface Bit { x: number; y: number; vx: number; vy: number; s: number; a: number; p: number; w: number; c: string }
-const AIR: Record<CareerLook, Record<Stage, { rain?: number; dust?: number; smoke?: number; confetti?: number; flashes?: [number, number, number] }>> = {
-  you: { new: { dust: 34 }, non: { rain: 70 }, lea: { smoke: 5, dust: 12, flashes: [0.36, 0.52, 0.5] }, top: { dust: 30, confetti: 12, flashes: [0.2, 0.55, 1] }, leg: { confetti: 46, flashes: [0.3, 0.62, 2.4] } },
-  ball: { new: { dust: 30 }, non: { rain: 70 }, lea: { smoke: 4, dust: 14 }, top: { dust: 22, confetti: 20, flashes: [0.18, 0.28, 1] }, leg: { confetti: 40, flashes: [0.32, 0.5, 1.6] } },
-  name: { new: { dust: 22 }, non: { rain: 44 }, lea: { dust: 26 }, top: { smoke: 7, confetti: 30, flashes: [0.17, 0.75, 1.4] }, leg: {} },
+interface Mix { rain?: boolean; dust?: number; smoke?: number; confetti?: number; flashes?: [number, number, number] }
+const AIR: Record<CareerLook, Record<Stage, Mix>> = {
+  you: { new: { dust: 20 }, non: { rain: true }, lea: { smoke: 3, dust: 7, flashes: [0.36, 0.52, 5] }, top: { dust: 18, confetti: 10, flashes: [0.2, 0.55, 8] }, leg: { confetti: 30, flashes: [0.3, 0.62, 12] } },
+  ball: { new: { dust: 18 }, non: { rain: true }, lea: { smoke: 3, dust: 9 }, top: { dust: 12, confetti: 15, flashes: [0.18, 0.28, 7] }, leg: { confetti: 28, flashes: [0.32, 0.5, 9] } },
+  name: { new: { dust: 14 }, non: { rain: true }, lea: { dust: 16 }, top: { smoke: 5, confetti: 22, flashes: [0.17, 0.75, 9] }, leg: {} },
 };
+/** The same scatter every time (the picture must not jump when something redraws). */
+const at = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7 + 7) * 43758.5453; return v - Math.floor(v); };
 
-let soft: HTMLCanvasElement | null = null;
-/** One soft round dot, white, drawn once and used for every speck, puff and light. */
-function dot() {
-  if (soft) return soft;
-  const c = document.createElement("canvas"); c.width = c.height = 64;
-  const g = c.getContext("2d")!, f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  f.addColorStop(0, "rgba(255,255,255,1)"); f.addColorStop(0.25, "rgba(255,255,255,.55)"); f.addColorStop(0.6, "rgba(255,255,255,.12)"); f.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = f; g.fillRect(0, 0, 64, 64);
-  return (soft = c);
+function Air({ look, stage, place, name, number, kit, root }: { look: CareerLook; stage: Stage; place: Place; name: string; number: number; kit: KitDesign | null; root: React.RefObject<HTMLDivElement> }) {
+  const { x: px, y: py, w: pw, h: ph, wide } = place, air = AIR[look][stage], more = wide ? 1.6 : 1;
+  const bits = useMemo(() => {
+    const out: { cls: string; style: CSSProperties }[] = [], n = (k = 0) => Math.round(k * more), y = (v: number) => (py + spot(look, stage, wide, 0.5, v)[1] * ph).toFixed(0);
+    for (let i = 0; i < n(air.smoke); i++) out.push({ cls: "cm-smoke", style: { left: `${at(i, 1) * 90}%`, top: `${26 + at(i, 2) * 26}%`, "--t": `${15 + at(i, 3) * 9}s`, "--d": `${-24 * at(i, 4)}s`, "--o": 0.09 + at(i, 5) * 0.09 } as CSSProperties });
+    for (let i = 0; i < n(air.dust); i++) { const z = at(i, 6); out.push({ cls: "cm-dust", style: { left: `${at(i, 7) * 100}%`, top: `${12 + at(i, 8) * 62}%`, width: 3 + z * z * 13, "--c": stage === "lea" && look !== "name" ? "226,234,248" : "255,214,150", "--x": `${14 + z * 46}px`, "--y": `${-16 - z * 58}px`, "--t": `${7 + at(i, 9) * 8}s`, "--d": `${-15 * at(i, 10)}s`, "--o": 0.3 + at(i, 11) * 0.6 } as CSSProperties }); }
+    if (air.flashes) { const [a, b, k] = air.flashes; for (let i = 0; i < n(k); i++) out.push({ cls: "cm-flash", style: { left: `${at(i, 12) * 100}%`, top: `${y(a + at(i, 13) * (b - a))}px`, width: 18 + at(i, 14) * 24, "--t": `${5 + at(i, 15) * 6}s`, "--d": `${-10 * at(i, 16)}s` } as CSSProperties }); }
+    const cols = ["#ffe08a", "#f3b93a", "#c98a16", "#fff3c9", "#f7cf63", ...(kit ? [kit.a, kit.b] : [])];
+    for (let i = 0; i < n(air.confetti); i++) { const z = at(i, 17); out.push({ cls: "cm-conf", style: { left: `${at(i, 18) * 104 - 2}%`, width: 3 + z * z * 8, background: cols[i % cols.length], "--x": `${-50 + at(i, 19) * 100}px`, "--t": `${17 - z * 9}s`, "--d": `${-17 * at(i, 20)}s`, "--r": `${(at(i, 21) > 0.5 ? 1 : -1) * (1100 + at(i, 22) * 1500)}deg`, "--o": 0.55 + z * 0.4 } as CSSProperties }); }
+    return out;
+  }, [air, look, stage, py, ph, wide, more, kit]);
+  return (
+    <>
+      <div className="cm-air" style={{ left: -px, top: -py }}>
+        {air.rain && [0, 1, 2].map((i) => <i key={i} className={`cm-rain cm-rain-${i}`} />)}
+        {bits.map((b, i) => <i key={i} className={b.cls} style={b.style} />)}
+      </div>
+      {look === "name" && stage === "leg" && <Lights place={place} name={name} number={number} root={root} />}
+    </>
+  );
 }
-function tinted(rgb: string) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d")!; g.drawImage(dot(), 0, 0); g.globalCompositeOperation = "source-in"; g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, 64, 64); return c; }
+export default memo(Air);
 
-export default function Air({ look, stage, place, name, number, kit, root }: { look: CareerLook; stage: Stage; place: Place; name: string; number: number; kit: KitDesign | null; root: React.RefObject<HTMLDivElement> }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const { x: px, y: py, w: pw, h: ph, wide } = place;
-  const lights = look === "name" && stage === "leg";
+/** How many swarms the lights fly in, and how many lights there are. */
+const SWARMS = 9, LIGHTS = 460;
+
+/** Your name in lights over the ground: they rise from it, find their places, and every so often turn into your number. */
+function Lights({ place, name, number, root }: { place: Place; name: string; number: number; root: React.RefObject<HTMLDivElement> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [l, t, r, b] = NAME_BOX.leg, [x0, y0] = spot("name", "leg", place.wide, l, t), [x1, y1] = spot("name", "leg", place.wide, r, b);
+  const w = Math.round((x1 - x0) * place.w), h = Math.round((y1 - y0) * place.h), [, gy] = spot("name", "leg", place.wide, 0.5, 0.685);
   useEffect(() => {
-    const cv = ref.current, r = root.current;
-    if (!cv || !r) return;
-    const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (still && !lights) return;
-    const W = r.clientWidth, H = r.clientHeight, dpr = lights ? Math.min(1.5, window.devicePixelRatio || 1) : 1;
-    cv.width = W * dpr; cv.height = H * dpr; Object.assign(cv.style, { left: `${-px}px`, top: `${-py}px`, width: `${W}px`, height: `${H}px` });
-    const g = cv.getContext("2d");
-    if (!g) return;
-    g.scale(dpr, dpr);
-    const R = Math.random, air = AIR[look][stage], many = Math.min(2.2, Math.max(1, (W * H) / (390 * 844) / 1.4)), n = (k = 0) => Math.round(k * many);
-    const bits = (k: number | undefined, f: () => Bit) => Array.from({ length: n(k) }, f);
-    const rain = bits(air.rain, () => { const z = R(); return { x: R() * W * 1.2, y: R() * H, vx: -70 - z * 50, vy: 760 + z * 620, s: 10 + z * 20, a: 0.08 + z * 0.2, p: 0, w: 0.7 + z * 0.7, c: "" }; });
-    const dust = bits(air.dust, () => { const z = R(); return { x: R() * W, y: R() * H * 0.8, vx: 3 + z * 9, vy: -3 - z * 7, s: 2 + z * z * 13, a: 0.12 + R() * 0.4, p: R() * 6.3, w: 0.5 + R(), c: "" }; });
-    const smoke = bits(air.smoke, () => ({ x: R() * W, y: H * (0.25 + R() * 0.35), vx: 6 + R() * 10, vy: -4 - R() * 4, s: 170 + R() * 200, a: 0.05 + R() * 0.05, p: R() * 6.3, w: 0.2 + R() * 0.2, c: "" }));
-    const cols = ["#ffe08a", "#f3b93a", "#c98a16", "#fff3c9", ...(kit ? [kit.a, kit.b, kit.a] : [])];
-    const conf = bits(air.confetti, () => { const z = R(); return { x: R() * W, y: R() * H, vx: -8 + R() * 16, vy: 26 + z * 60, s: 3 + z * z * 8, a: 0.55 + z * 0.4, p: R() * 6.3, w: 1.4 + R() * 2.6, c: cols[(R() * cols.length) | 0] }; });
-    const flash: { x: number; y: number; t: number; s: number }[] = [];
-    const warm = tinted(stage === "non" ? "214,226,240" : "255,214,150"), white = dot();
-    // one light of a drone: a hot middle in a gold halo, on one small picture
-    const bulb = document.createElement("canvas"); bulb.width = bulb.height = 32;
-    { const b = bulb.getContext("2d")!; b.globalAlpha = 0.6; b.drawImage(tinted("255,184,64"), 0, 0, 32, 32); b.globalAlpha = 1; b.drawImage(tinted("255,240,200"), 9, 9, 14, 14); b.drawImage(tinted("255,250,235"), 11, 11, 10, 10); }
-
-    // your name in lights: each one leaves the ground, finds its place, and holds it on the wind
-    const box = NAME_BOX.leg, [bx, by] = spot(look, stage, wide, box[0], box[1]), [bx1, by1] = spot(look, stage, wide, box[2], box[3]), [gx, gy] = spot(look, stage, wide, 0.5, 0.685);
-    const bw = (bx1 - bx) * pw, bh = (by1 - by) * ph, L = px + bx * pw, T = Math.max(H > W ? 118 : 60, py + by * ph);
-    type Fly = { x: number; y: number; d: number; p: number; to: [number, number][] };
-    let flies: Fly[] = [], size = 3; const HOLD = 9, MOVE = 2.6;
-    if (lights) {
-      const fam = `${getComputedStyle(r).getPropertyValue("--font-pitch").trim() || "Impact"}, Impact, sans-serif`;
-      const N = 460, words = [name.toUpperCase(), String(number)], sets = words.map((w) => lightsFor(w, fam, N, bw / bh));
-      const most = Math.max(...sets.map((s) => s.length)); size = Math.max(3.4, bw / 62);
-      flies = Array.from({ length: most }, (_, i) => ({ x: px + gx * pw + (R() - 0.5) * pw * 0.2, y: py + gy * ph, d: 0, p: R() * 6.3, to: sets.map((s) => { const q = s[Math.floor((i * s.length) / most)]; return [L + q[0] * bw, T + q[1] * bh] as [number, number]; }) }));
-      flies.forEach((f) => { f.d = ((f.to[0][0] - L) / bw) * 0.9 + R() * 0.35; });
-    }
-
-    let raf = 0, last = 0, t = 0;
-    const draw = (now: number) => {
-      raf = still ? 0 : requestAnimationFrame(draw);
-      if (now - last < 30 && last) return;
-      const dt = Math.min(0.06, last ? (now - last) / 1000 : 0.016); last = now; t += dt;
-      g.clearRect(0, 0, W, H);
-      g.globalCompositeOperation = "lighter";
-      for (const b of smoke) { b.x += b.vx * dt; b.y += b.vy * dt; if (b.x > W + b.s / 2) b.x = -b.s / 2; if (b.y < H * 0.1) b.y = H * 0.6; g.globalAlpha = b.a * (0.7 + 0.3 * Math.sin(t * b.w + b.p)); g.drawImage(white, b.x - b.s / 2, b.y - b.s / 2, b.s, b.s); }
-      for (const b of dust) { b.x += (b.vx + Math.sin(t * b.w + b.p) * 6) * dt; b.y += b.vy * dt; if (b.y < -20) b.y = H * 0.8; if (b.x > W + 20) b.x = -20; g.globalAlpha = b.a * (0.45 + 0.55 * Math.sin(t * b.w * 1.3 + b.p)) ** 2; g.drawImage(warm, b.x - b.s / 2, b.y - b.s / 2, b.s, b.s); }
-      if (rain.length) { g.strokeStyle = "#cfe0f2"; for (const b of rain) { b.x += b.vx * dt; b.y += b.vy * dt; if (b.y > H + 30) { b.y = -30; b.x = R() * W * 1.2; } g.globalAlpha = b.a; g.lineWidth = b.w; g.beginPath(); g.moveTo(b.x, b.y); g.lineTo(b.x - (b.vx / b.vy) * -b.s, b.y - b.s); g.stroke(); } }
-      if (air.flashes) {
-        const [y0, y1, rate] = air.flashes;
-        if (R() < rate * dt * many * 1.6) { const v = y0 + R() * (y1 - y0), [, y] = spot(look, stage, wide, 0.5, v); flash.push({ x: R() * W, y: py + y * ph, t: 0, s: 16 + R() * 26 }); }
-        for (let i = flash.length - 1; i >= 0; i--) { const f = flash[i]; f.t += dt; if (f.t > 0.42) { flash.splice(i, 1); continue; } g.globalAlpha = (1 - f.t / 0.42) ** 2; g.drawImage(white, f.x - f.s / 2, f.y - f.s / 2, f.s, f.s); }
+    const el = ref.current;
+    if (!el || !root.current) return;
+    const fam = `${getComputedStyle(root.current).getPropertyValue("--font-pitch").trim() || "Impact"}, Impact, sans-serif`;
+    const size = Math.max(3.4, w / 62), pad = size * 2, k = Math.min(2, window.devicePixelRatio || 1);
+    const bulb = document.createElement("canvas"); bulb.width = bulb.height = 48;
+    const bg = bulb.getContext("2d")!, ball = (rad: number, stops: [number, string][]) => { const f = bg.createRadialGradient(24, 24, 0, 24, 24, rad); stops.forEach(([o, c]) => f.addColorStop(o, c)); bg.fillStyle = f; bg.fillRect(0, 0, 48, 48); };
+    ball(24, [[0, "rgba(255,190,80,.6)"], [0.4, "rgba(255,176,60,.2)"], [1, "rgba(255,170,50,0)"]]); ball(9, [[0, "rgba(255,250,232,1)"], [0.5, "rgba(255,236,186,.95)"], [1, "rgba(255,214,120,0)"]]);
+    const kids: HTMLElement[] = [];
+    [name.toUpperCase(), String(number)].forEach((word, which) => {
+      const all = lightsFor(word, fam, LIGHTS, w / h);
+      for (let s = 0; s < SWARMS; s++) {
+        const c = document.createElement("canvas"); c.width = Math.round((w + pad * 2) * k); c.height = Math.round((h + pad * 2) * k);
+        const g = c.getContext("2d")!; g.scale(k, k); g.globalCompositeOperation = "lighter";
+        // a swarm is lights from all over the word, so it fills in everywhere at once
+        all.forEach(([u, v], i) => { if (Math.floor(at(i, 30 + which) * SWARMS) === s) g.drawImage(bulb, pad + u * w - size * 1.6, pad + v * h - size * 1.6, size * 3.2, size * 3.2); });
+        const fly = document.createElement("i"); fly.className = which ? "cm-swarm cm-swarm-b" : "cm-swarm";
+        Object.assign(c.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${w + pad * 2}px`, height: `${h + pad * 2}px` });
+        for (const [key, v] of Object.entries({ "--k": s, "--x": `${(at(s, 40) - 0.5) * 60}px`, "--y": `${(at(s, 41) - 0.5) * 60}px`, "--tw": `${1.5 + at(s, 42) * 1.9}s` })) fly.style.setProperty(key, String(v));
+        fly.append(c); kids.push(fly);
       }
-      if (lights) {
-        const cycle = HOLD + MOVE, turn = Math.floor(Math.max(0, t - 3.4) / cycle), into = Math.max(0, t - 3.4) - turn * cycle;
-        const a = turn % 2, b = (turn + 1) % 2;
-        for (const f of flies) {
-          let x: number, y: number, on = 1;
-          const rise = still ? 1 : Math.min(1, Math.max(0, (t - f.d) / 2.1)), e = 1 - (1 - rise) ** 3;
-          if (e < 1) { x = f.x + (f.to[0][0] - f.x) * e + Math.sin(e * 3.14 + f.p) * 26 * (1 - e); y = f.y + (f.to[0][1] - f.y) * e; on = Math.min(1, rise * 4); }
-          else {
-            const m = Math.min(1, Math.max(0, (into - HOLD - (f.d - 0.3) * 0.5) / 1.7)), q = m * m * (3 - 2 * m);
-            x = f.to[a][0] + (f.to[b][0] - f.to[a][0]) * q + Math.sin(q * 3.14) * Math.cos(f.p) * 34; y = f.to[a][1] + (f.to[b][1] - f.to[a][1]) * q + Math.sin(q * 3.14) * Math.sin(f.p) * 34;
-          }
-          x += Math.sin(t * 0.9 + f.p) * 0.7; y += Math.cos(t * 0.7 + f.p * 2) * 0.9;
-          const tw = 0.85 + 0.2 * Math.sin(t * 2.1 + f.p * 3) + 0.5 * Math.max(0, 1 - Math.abs(((t * 0.32) % 2.4) - 0.6 - (x - L) / bw) * 7);
-          g.globalAlpha = Math.min(1, tw * on); g.drawImage(bulb, x - size * 1.6, y - size * 1.6, size * 3.2, size * 3.2);
-        }
-      }
-      g.globalCompositeOperation = "source-over";
-      for (const b of conf) {
-        b.x += (b.vx + Math.sin(t * b.w + b.p) * 18) * dt; b.y += b.vy * dt; if (b.y > H + 12) { b.y = -12; b.x = R() * W; }
-        const turn = Math.cos(t * b.w * 1.7 + b.p); g.globalAlpha = b.a; g.save(); g.translate(b.x, b.y); g.rotate(b.p + t * b.w * 0.4); g.scale(1, 0.18 + 0.82 * Math.abs(turn));
-        g.fillStyle = b.c; g.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * 0.66); if (turn > 0.8) { g.globalAlpha = (turn - 0.8) * 4 * b.a; g.fillStyle = "#fff"; g.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * 0.66); }
-        g.restore();
-      }
-      g.globalAlpha = 1;
-    };
-    if (still) t = 60;
-    raf = requestAnimationFrame(draw);
-    const seen = () => { cancelAnimationFrame(raf); if (!document.hidden) { last = 0; raf = requestAnimationFrame(draw); } };
-    document.addEventListener("visibilitychange", seen);
-    return () => { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", seen); };
-  }, [look, stage, px, py, pw, ph, wide, lights, name, number, kit, root]);
-  return <canvas ref={ref} className="cm-air" />;
+    });
+    el.replaceChildren(...kids);
+  }, [name, number, w, h, root]);
+  return <div ref={ref} className="cm-lights" style={{ left: x0 * place.w, top: y0 * place.h, width: w, height: h, "--up": `${(gy * place.h - y0 * place.h - h / 2).toFixed(0)}px` } as CSSProperties} />;
 }
