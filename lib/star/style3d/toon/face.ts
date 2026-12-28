@@ -110,7 +110,7 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   u.uTfLash.value = new T.Color(lm.colors.lash);
 
   const file = String(p.meta.file ?? ""), row = EYE_ROWS.indexOf(/^toon-[wk]\d/.test(file) ? file : TOON_FACE_FILE_LANDMARKS[file] ? "" : p.toonHead ?? "");
-  if (row >= 0 && u.uTfEyes) {
+  if (row >= 0 && u.uTfEyes && typeof document !== "undefined") {   // (no page, no picture: the head as painted)
     const t = eyeSheet(T), on = () => { u.uTfSheet.value = t; u.uTfEyes.value.set(row, 1 / EYE_ROWS.length); };
     if (t.image) on(); else { const wait = () => (t.image ? on() : ++tries < 100 ? void setTimeout(wait, 50) : undefined); let tries = 0; wait(); }
   }
