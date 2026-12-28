@@ -17,10 +17,9 @@ import { GAME_PATH } from "@/lib/star/gamePath";
 
 const MUTED = "var(--bc-ink2)", AMBER = "var(--bc-amber)";
 
-const MATCH_FEEL_NOTE = { newText: "Every hit is felt: wind-up, a short freeze at contact, flash, streak, deeper kick sound and a buzz, bigger the harder you hit. Thuds, net bulge, post clang, keeper hops.", oldText: "As before." };
 
 function noteFor(id: LookRowId, v: string): string {
-  const s = id === "matchFeel" ? MATCH_FEEL_NOTE : GAMEPLAY_SWITCHES[id as GameplaySwitch];
+  const s = GAMEPLAY_SWITCHES[id as GameplaySwitch];
   if (!s) return "";
   return v === "new" ? s.newText : s.oldText;
 }

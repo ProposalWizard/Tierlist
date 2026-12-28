@@ -39,6 +39,7 @@ FACT-UI-036 | Every career has an invented rival you chase in goals and the Gold
 FACT-UI-037 | The 3D notice is one small line under the main menu title (or in the gap on Home), with How to fix and a cross; steps are worded for iPhone, Android or computer. It checks 2.5 s after the game opens and every 2 minutes; on other screens it waits. | three-d,ui
 FACT-UI-038 | Every phone, Low 3D quality and slow software drawing too, makes the main menu picture of your 3D player once and keeps it; the drawn man stands in after 6 s, and stays only with no WebGL or after two page deaths. The garden, casino, 3D phone and Home player are still flat on software drawing. | three-d,economy,ui
 FACT-UI-039 | 2D match look is final: view New, framing Zoom, 20 degrees; corners, crosses, cutbacks and tight angles stay side-on to the end; penalties upright; one match camera. | ui
+FACT-UI-045 | Match feel (the freeze, flash, thud and buzz on a kick) is simply the match for everyone; its New/Old switch is gone and an old "Old" choice on a phone is ignored. | ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui
