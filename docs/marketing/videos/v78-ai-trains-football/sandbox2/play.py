@@ -3,6 +3,14 @@ import argparse, json, numpy as np, torch
 from pitch import Pitch, OBS, SUB
 from brain import load_team
 torch.set_num_threads(1); TEMP = .5
+
+
+def head_start(lights):
+    """the five meetings before the final, who won each (0 = A, 1 = B): whoever has more lights starts the final 1-0 up"""
+    assert len(lights) == 5 and all(x in (0, 1) for x in lights), 'five meetings, each with one winner'
+    return (1, 0) if sum(lights) < 3 else (0, 1)
+
+
 KEYS = ('goal', 'shot', 'passed', 'won', 'saved', 'kicked')
 
 

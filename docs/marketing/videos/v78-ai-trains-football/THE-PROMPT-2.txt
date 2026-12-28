@@ -25,7 +25,7 @@ The two AIs are ChatGPT and Claude. Claude also built the pitch. Both get exactl
 | 5. Five against five | `5v5` | 52 x 34 m | 6 m | 12,000 games of 60 s | one match of 60 s |
 | 6. Eleven against eleven | `11v11` | 84 x 54 m | 7.32 m | 12,000 games of 2 min | the final: two halves of 3 min |
 
-**The score.** Each of the first five meetings you win is worth one goal. The final kicks off with that score (3-2, say), its goals are added, and whoever is ahead at the end wins. A level match goes on until the next goal (at most three times the normal length, then a toss). Level crossbar challenge: on in pairs until one hits and the other misses.
+**The score.** Each of the first five meetings lights one light for its winner. Whoever has more lights starts the final 1-0 up. The final decides everything: whoever is ahead at the end wins. A level match goes on until the next goal (at most three times the normal length, then a toss). Level crossbar challenge: on in pairs until one hits and the other misses.
 
 **Pitch.** Walls all round, so no throw-ins or corners. No offside, no fouls, own goals count. The bar is 2.44 m high; bar and posts are real. In 1 v 1 the ball lies in the middle, both start 6 m from it. In bigger games one player has the ball in the middle, everybody is in his own half, and the first kick has to be a pass. After a goal the side that conceded kicks off.
 
