@@ -8,7 +8,7 @@ import fs from "node:fs";
 import {
   TOON_BODIES, TOON_FILES, TOON_HEIGHT, toonBodyFor, toonSkinFor, toonHairFor, toonPickFor,
   toonKitColours, toonWearsSuit, setToonYou, toonYou, resolveToonBody, resolveToonHead,
-  TOON_HEADS, TOON_PLAYER_HEADS, TOON_SUIT_HEADS, toonHeadFor, TOON_BUILD_SCALE, yourToonHead, yourToonBody,
+  TOON_HEADS, TOON_PLAYER_HEADS, TOON_SUIT_HEADS, toonHeadFor, TOON_BUILD_SCALE, yourToonHead, yourToonBody, hairStyleOfHead, DEFAULT_TOON_HEAD,
 } from "../../lib/star/style3d/toon/bodies";
 import { toonBand, TOON_BANDS, toonShirtLayout } from "../../lib/star/style3d/toon/shader";
 import { kitPatternFor, parseKitPattern } from "../../lib/star/style3d/toon/kitPattern";
@@ -81,6 +81,8 @@ check(yourToonHead({ ...old, hairStyle: "buzz" }) === "h3" && yourToonHead({ ...
 check(yourToonHead({ ...old, head3d: "h5" }) === "h5" && yourToonHead({ ...old, head3d: "m1" }) !== "m1", "a chosen head wins; a suit head is not yours");
 const seen = new Set<string>(); for (let i = 0; i < 60; i++) seen.add(yourToonHead({ firstName: `P${i}`, lastName: "X", startYear: 2026 }));
 check(seen.size >= 5, `old saves spread over ${seen.size} heads`);
+// a new player picks one of the six heads (card F2): it is the head he gets, whatever hair word goes with it
+check(TOON_PLAYER_HEADS.every((h) => yourToonHead({ ...old, head3d: h, hairStyle: hairStyleOfHead(h) }) === h) && TOON_PLAYER_HEADS.includes(DEFAULT_TOON_HEAD), "the head you tap is the head you get");
 check(resolveToonHead(undefined) === "h1" && resolveToonHead("h5") === "h5", "resolveToonHead");
 check(resolveToonBody(undefined) === "c1" && resolveToonBody("c2") === "c2", "resolveToonBody");
 

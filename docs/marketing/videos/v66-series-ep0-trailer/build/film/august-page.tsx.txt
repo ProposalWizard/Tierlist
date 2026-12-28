@@ -1,0 +1,20 @@
+"use client";
+import { useEffect, useState } from "react";
+import CanvasMatch from "@/components/star/CanvasMatch";
+import { conditionsFor } from "@/lib/star/weather";
+/* v66 filming page, in the throwaway copy only: the match part of that day's app/star-dev/page.tsx on its own, the same screen with the same settings
+   (the real page asked you to sign in first). window.__seed = which match is played. */
+export default function P() {
+  const [c, setC] = useState<any>(null);
+  useEffect(() => { setC(JSON.parse(localStorage.getItem("star-career-v2::anon") ?? "null")); }, []);
+  if (!c) return null;
+  const f = c.fixtures.find((x: any) => !x.played); const base = f.opponentStrength ?? c.league.find((t: any) => t.name === f.opponent)?.strength ?? 65;
+  const opp = Math.max(20, Math.min(99, base + (f.home ? -3 : 4)));
+  return (
+    <div className="fixed inset-0 z-[9999] overflow-hidden bg-gray-950 text-white py-4 px-3" style={{ backgroundImage: "radial-gradient(70% 45% at 50% 0%, rgba(16,185,129,0.16), transparent 70%)" }}>
+      <div className="max-w-sm mx-auto">
+        <CanvasMatch skills={{ power: c.skills.power, technique: c.skills.technique }} keeperStrength={opp} position={c.player.position} teamRelationship={c.relationships.team} career={c} fixture={f} oppStrength={opp}
+          onComplete={() => {}} startMinute={0} conditions={conditionsFor(c.season, f.week, c.homeCity)} seed={(window as any).__seed || c.season * 1000 + c.week} />
+      </div>
+    </div>);
+}

@@ -14,7 +14,7 @@
  * A stretch of speech is known by when it started (`from`), so "did this start
  * while Claude was talking?" and "is this the same sentence?" are simple.
  */
-import { TALK, askIn, hushIn, isEcho, isFollowUp, isHush, nameLast, sameAsk, stripEcho, tidyNames, unfinished } from "./liveTalk";
+import { TALK, askIn, hushIn, isEcho, isFollowUp, isHush, nameLast, plainQuestion, sameAsk, stripEcho, tidyNames, unfinished } from "./liveTalk";
 
 export type TurnAct =
   | { do: "chime" }
@@ -27,6 +27,8 @@ interface Asked { q: string; from: number; wordsAt: number }
 
 export class Turn {
   on = true;
+  /** On a phone a plain question needs no name (Harry, 25 Dec 2026: "Can you see this" got no answer). */
+  free = false;
   /** The question that was sent last, until its answer is over. */
   private asked: Asked | null = null;
   /** The last question that was sent, in its finished words. */
@@ -65,6 +67,8 @@ export class Turn {
     if (this.speaking) { this.speaking = false; this.quietAt = now; this.askedBack = /\?["')\]]*\s*$/.test(this.spoken); }
     this.asked = null;
   }
+  /** The voice never started (an iPhone blocks it): the answer was shown, so it counts as given. */
+  talkLost(now: number) { this.speaking = false; this.quietAt = now; this.askedBack = /\?["')\]]*\s*$/.test(this.spoken); this.asked = null; this.spoken = ""; }
   /** The answer came to nothing (an error, or an empty one). */
   answerLost() { if (!this.speaking) this.asked = null; }
   /** This stretch's line is written already (the answer was quicker than the finished line). */
@@ -170,6 +174,7 @@ export class Turn {
     // Straight after an answer, no name is needed.
     const since = (over ? now : from) - this.quietAt;
     if (this.quietAt && !this.speaking && since < (this.askedBack ? TALK.replyMs : TALK.followMs) && isFollowUp(t, this.askedBack)) return t;
+    if (this.free && !this.speaking && !over && plainQuestion(t)) return t;
     return null;
   }
 }

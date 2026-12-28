@@ -39,6 +39,10 @@ export class Engine {
   host(real: string) { return hostOf(this.env, real); }
   /** Accounts' posts being worked on right now, so two jobs never touch the same upload at once (see ./post.ts). */
   readonly busy = new Set<string>();
+  /** The jobs that are running, whose they are and since when; and the accounts that were slow to answer, each with the time until which that counts (see `tick` in ./index.ts). */
+  readonly running = new Map<Promise<void>, { id: string; on: string; since: number }>(); readonly slow = new Map<string, number>();
+  /** There is new work while the clock is running: it looks at once, instead of when something is done. */
+  poke: () => void = () => undefined;
   /** Calls to other services since this run of the clock began. */
   calls = 0;
   /** fetch that gives up, so one stuck service can't hold the clock. Every call to another service goes through here, so they can be counted. */

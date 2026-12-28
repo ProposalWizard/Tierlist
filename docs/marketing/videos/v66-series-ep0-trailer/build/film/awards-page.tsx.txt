@@ -1,0 +1,14 @@
+"use client";
+import { useEffect, useState } from "react";
+import SeasonAwardsScreen from "@/components/star/SeasonAwardsScreen";
+import { pitchFont } from "@/components/star/ui/pitchFont";
+import PitchScope from "@/components/star/ui/PitchScope";
+import "@/components/star/ui/pitchLook.css";
+import "@/components/star/ui/flat.css";
+import "@/components/star/ui/glassLook.css";
+/* v66 filming page: today's season awards list on its own, for a career that has just finished a season. window.__open() shows it. */
+export default function P() {
+  const [c, setC] = useState<any>(null), [on, setOn] = useState(false);
+  useEffect(() => { document.body.classList.add("knowitball-immersive"); (window as any).__open = () => setOn(true); setC(JSON.parse(localStorage.getItem("star-career-v2::anon") ?? "null")); }, []);
+  return <div className={`select-none star-root ${pitchFont.variable} star-look-pitch star-skin-glass`} style={{ minHeight: "100vh", background: "#0b1a12" }}><PitchScope>{c && on ? <SeasonAwardsScreen career={c} onContinue={() => {}} /> : <p style={{ opacity: 0 }}>ready to open the awards</p>}</PitchScope></div>;
+}

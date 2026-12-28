@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ballPicture } from "@/lib/star/ballDesign";
 import {
   newRun, applySteer, applyBurst, stepRun, BURST_T, CALM_CAMERA, LIVELY_CAMERA, stepCameraLean,
   CARRY, carryLead, applyPass, wavesBeaten, applyFeint, knockTaker, knockRing, type DuelEvent,
@@ -460,7 +461,7 @@ export default function FirstPersonDribble({
 
   useEffect(() => {
     const img = new Image();
-    img.src = "/star/ball.webp";
+    img.src = ballPicture();
     ballImgRef.current = img;
     const bg = new Image();
     bg.src = "/home/scene-sunset.webp";

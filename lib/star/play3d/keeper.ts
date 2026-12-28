@@ -105,8 +105,9 @@ export function onTarget(line: { x: number; z: number }): boolean {
 /**
  * One step. `holding` = he has it. `shot` = the number of the strike in
  * flight (World.shotSeq while World.shotBy is set), 0 when there is none.
+ * `size`: × his body and reach (World.setTricks, one test page; 1 everywhere else).
  */
-export function stepKeeper3d(k: P3, b: Ball3, dt: number, rng: Rng, holding: boolean, shot = 0, rushOk = true): KeeperEvent {
+export function stepKeeper3d(k: P3, b: Ball3, dt: number, rng: Rng, holding: boolean, shot = 0, rushOk = true, size = 1): KeeperEvent {
   const r = skill01(k.skills.overall);
   const m = k.mind;
   if (holding) {
@@ -143,9 +144,9 @@ export function stepKeeper3d(k: P3, b: Ball3, dt: number, rng: Rng, holding: boo
     shuffle(k, (m.dt as number) > (m.react as number) ? tx : k.x, k.y, 3.2 + r * 1.5, dt, b);
     const hz = clamp(tz, 0.3, 1.9);
     const dHands = Math.hypot(b.x - k.x, b.y - k.y, b.z - hz);
-    const dBody = Math.hypot(b.x - k.x, b.y - k.y, Math.max(0, b.z - 1.8));
-    const grab = 0.42 + r * 0.22;
-    if (b.vy < 0 && (dHands < grab || dBody < 0.42)) return meetBall(k, b, rng, r, dHands < grab * 0.8, Math.sign(b.vx) || 1);
+    const dBody = Math.hypot(b.x - k.x, b.y - k.y, Math.max(0, b.z - 1.8 * size));
+    const grab = (0.42 + r * 0.22) * size;
+    if (b.vy < 0 && (dHands < grab || dBody < 0.42 * size)) return meetBall(k, b, rng, r, dHands < grab * 0.8, Math.sign(b.vx) || 1);
     if (b.y < k.y - 0.6 || b.vy >= 0 || (m.dt as number) > 2) m.mode = "set";
     return null;
   }
@@ -158,7 +159,7 @@ export function stepKeeper3d(k: P3, b: Ball3, dt: number, rng: Rng, holding: boo
       const tx = m.tx as number, tz = m.tz as number, x0 = m.x0 as number;
       const side = Math.sign(tx - x0) || 1;
       const stretch0 = (m.stretch as number) ?? 1;
-      const reach = (KEEPER_REACH + r * KEEPER_REACH_SKILL + ((m.close as number) ?? 0) * CLOSE_REACH * (0.4 + r)) * stretch0; // how far his body can go sideways
+      const reach = (KEEPER_REACH + r * KEEPER_REACH_SKILL + ((m.close as number) ?? 0) * CLOSE_REACH * (0.4 + r)) * stretch0 * size; // how far his body can go sideways
       const speed = KEEPER_DIVE_SPEED + r * KEEPER_DIVE_SKILL + ((m.close as number) ?? 0) * CLOSE_SPRING * (0.4 + r); // m/s across his goal
       const wantX = clamp(tx - side * 0.75, x0 - reach, x0 + reach);
       const step = clamp(wantX - k.x, -speed * dt, speed * dt);
@@ -170,12 +171,12 @@ export function stepKeeper3d(k: P3, b: Ball3, dt: number, rng: Rng, holding: boo
       // his hands and body
       // high AND wide is the hardest save: a full stretch can't also go all the way up
       const stretch = clamp(Math.abs(wantX - x0) / Math.max(0.1, reach), 0, 1);
-      const topZ = 2.45 - stretch * (0.55 - r * 0.25);
-      const hx = k.x + side * HAND_REACH * stretch0 * prog, hz = 0.6 + (Math.min(tz, topZ) - 0.6) * prog;
+      const topZ = (2.45 - stretch * (0.55 - r * 0.25)) * size;
+      const hx = k.x + side * HAND_REACH * stretch0 * size * prog, hz = 0.6 + (Math.min(tz, topZ) - 0.6) * prog;
       const dHands = Math.hypot(b.x - hx, b.y - k.y, b.z - hz);
-      const dBody = Math.hypot(b.x - k.x, b.y - k.y, Math.max(0, b.z - 1.8));
-      const grab = KEEPER_GRAB + r * 0.16;
-      if (b.vy < 0 && (dHands < grab || dBody < 0.42)) return meetBall(k, b, rng, r, dHands < grab * 0.8, side);
+      const dBody = Math.hypot(b.x - k.x, b.y - k.y, Math.max(0, b.z - 1.8 * size));
+      const grab = (KEEPER_GRAB + r * 0.16) * size;
+      if (b.vy < 0 && (dHands < grab || dBody < 0.42 * size)) return meetBall(k, b, rng, r, dHands < grab * 0.8, side);
       if ((m.dt as number) > react + 1.4 || (prog >= 1 && b.y < k.y - 1)) { m.mode = "down"; m.dt = 0; }
     }
     return null;

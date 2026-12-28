@@ -87,10 +87,11 @@ def padlock(s, lift=0, col=WHITE):
 # ------------------------------------------------------------------ the canvas
 class Canvas:
     """One finished-size frame. Everything is put on through here."""
+    nocam = False                                                                       # True only on a card that never has his webcam in it
     def __init__(self, a=None): self.a = np.full((H, W, 3), INK, np.uint8) if a is None else a
     # boxes
     def box(self, x, y, w, h, col, alpha=1.0):
-        x0, y0, x1, y1 = max(0, round(x)), max(0, round(y)), min(W, round(x + w)), min(H, round(y + h))
+        x0, y0, x1, y1 = max(0, round(x)), max(0, round(y)), min(self.a.shape[1], round(x + w)), min(self.a.shape[0], round(y + h))
         if x1 <= x0 or y1 <= y0 or alpha <= 0: return
         r = self.a[y0:y1, x0:x1]
         if alpha >= 1: r[:] = col
@@ -99,20 +100,20 @@ class Canvas:
         for q in ((x, y, w, t), (x, y + h - t, w, t), (x, y, t, h), (x + w - t, y, t, h)): self.box(*q, col)
     # sprites
     def put(self, s, x, y, alpha=1.0):
-        x, y = round(x), round(y); x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + s.w), min(H, y + s.h)
+        x, y = round(x), round(y); x0, y0, x1, y1 = max(0, x), max(0, y), min(self.a.shape[1], x + s.w), min(self.a.shape[0], y + s.h)
         if x1 <= x0 or y1 <= y0 or alpha <= 0.004: return
         r = self.a[y0:y1, x0:x1]; p, i = s.pre[y0 - y:y1 - y, x0 - x:x1 - x], s.inv[y0 - y:y1 - y, x0 - x:x1 - x]
         if alpha < 1: p = cv2.convertScaleAbs(p, alpha=alpha); i = cv2.convertScaleAbs(i, alpha=alpha, beta=255 * (1 - alpha))
         cv2.add(cv2.multiply(r, i, scale=1 / 255), p, dst=r)
     def image(self, im, x, y):
-        x, y = round(x), round(y); h, w = im.shape[:2]; x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+        x, y = round(x), round(y); h, w = im.shape[:2]; x0, y0, x1, y1 = max(0, x), max(0, y), min(self.a.shape[1], x + w), min(self.a.shape[0], y + h)
         if x1 > x0 and y1 > y0: self.a[y0:y1, x0:x1] = im[y0 - y:y1 - y, x0 - x:x1 - x]
     # text. (x, y): y is the middle of the capital letters. a: l, m or r = which end x is.
     def text(self, s, x, y, size, col=WHITE, name=XB, a="l", alpha=1.0, scale=1.0, stroke=0, fit=None):
         s = str(s); size = self.fit(s, size, name, fit) if fit else size
         sp = text_sprite(s, size, col, name, stroke); w = sp.adv
         x0 = x - (0 if a == "l" else w / 2 if a == "m" else w)
-        if x0 + w > NOTEXT[0] and y + sp.cap / 2 > NOTEXT[1]: raise DoesNotFit(f"\"{s}\" would sit on the webcam corner")
+        if x0 + w > NOTEXT[0] and y + sp.cap / 2 > NOTEXT[1] and not self.nocam: raise DoesNotFit(f"\"{s}\" would sit on the webcam corner")
         if x0 < 0 or x0 + w > W + 2: raise DoesNotFit(f"\"{s}\" runs off the picture")
         if scale != 1.0:
             sp = sp.scaled(scale); x0 = x - (0 if a == "l" else sp.adv / 2 if a == "m" else sp.adv)
@@ -192,26 +193,34 @@ def _names(words):
         k = "".join(ch for ch in w.lower() if ch.isalpha()); out.append("claude" if k in ("claude", "claudes") else "chatgpt" if k in ("chatgpt", "chatgpts", "gpt") else None)
     return out
 def caption_chunks(words, size=62, max_w=1000, hold=.35):
-    """words = [[text, start, end], ...] on the cut's clock -> chunks of one or two lines, never more than two."""
+    """words = [[text, start, end, who?], ...] on the cut's clock -> chunks of one or two lines, never more than two. A new voice starts a new one."""
+    who = lambda w: w[3] if len(w) > 3 else None
     space = text_w(" ", size); out = []; cur = None
     def width(ln): return sum(text_w(w[0], size) for w in ln) + space * (len(ln) - 1) + 44
     for i, w in enumerate(words):
-        prev = words[i - 1] if i else None; brk = cur is None or w[1] - prev[2] > .6 or (prev[0][-1:] in ".?!" and w[1] - prev[2] > .12) or w[1] - cur["t0"] > 3.4
+        prev = words[i - 1] if i else None; brk = cur is None or who(w) != who(prev) or w[1] - prev[2] > .6 or (prev[0][-1:] in ".?!" and w[1] - prev[2] > .12) or w[1] - cur["t0"] > 3.4
         if not brk:
             L = cur["lines"]
             if width(L[-1] + [w]) <= max_w: L[-1].append(w); continue
             if len(L) == 1 and prev[0][-1:] not in ".?!": L.append([w]); continue
         cur = dict(t0=w[1], lines=[[w]]); out.append(cur)
+    for a, b in zip(out, out[1:]):                                                       # no last word of a sentence alone in a caption of its own
+        z = a["lines"][-1]
+        if sum(len(l) for l in b["lines"]) == 1 and sum(len(l) for l in a["lines"]) > 4 and z[-1][0][-1:] not in ".?!" and b["t0"] - z[-1][2] < .4 and who(z[-1]) == who(b["lines"][0][0]):
+            m = min(2, len(z)); b["lines"][0][:0] = z[-m:]; del z[-m:]; b["t0"] = b["lines"][0][0][1]; a["lines"] = [l for l in a["lines"] if l]
     for a, b in zip(out, out[1:] + [None]):
         end = a["lines"][-1][-1][2] + hold; a["t1"] = min(end, b["t0"]) if b else end
         if len(a["lines"]) == 2 and len(a["lines"][1]) == 1 and len(a["lines"][0]) > 2:      # no word left alone on line two
             while width([a["lines"][0][-1]] + a["lines"][1]) < width(a["lines"][0][:-1]) * .8: a["lines"][1].insert(0, a["lines"][0].pop())
     return out
-def draw_caption(c, chunk, t, cx=960, size=62):
-    space = text_w(" ", size); y = CAP_Y if len(chunk["lines"]) == 2 else CAP_Y + CAP_LINE
+def draw_caption(c, chunk, t, cx=960, size=62, top=CAP_Y, ahead=True):
+    """ahead=False: only the words he has said so far. For the cards that hold a number back: the caption must not give it away first."""
+    space = text_w(" ", size); y = top if len(chunk["lines"]) == 2 else top + CAP_LINE
     for ln in chunk["lines"]:
-        ws = [text_w(w[0], size) for w in ln]; bw = sum(ws) + space * (len(ln) - 1) + 44; x = cx - bw / 2; c.box(x, y, bw, CAP_LINE, WHITE); x += 22; names = _names([w[0] for w in ln])
-        for w, tw, ai in zip(ln, ws, names):
+        ws = [text_w(w[0], size) for w in ln]; bw = sum(ws) + space * (len(ln) - 1) + 44; x = cx - bw / 2; k = len(ln) if ahead else sum(w[1] <= t for w in ln)
+        if not k: break
+        c.box(x, y, sum(ws[:k]) + space * (k - 1) + 44, CAP_LINE, WHITE); x += 22; names = _names([w[0] for w in ln])
+        for w, tw, ai in list(zip(ln, ws, names))[:k]:
             on = w[1] <= t < w[2] + .04; col = AI[ai] if ai else INK
             if on: c.box(x - 9, y + 5, tw + 18, CAP_LINE - 10, col); col = INK if ai else WHITE
             sp = text_sprite(w[0], size, col); c.put(sp, x - 6, y + CAP_LINE / 2 + sp.cap / 2 - sp.base); x += tw + space
@@ -227,5 +236,5 @@ def _test_strip():
 def finish(c, test):
     """Every frame of every video leaves through here. test = made from test values or test footage."""
     if test:
-        c.image(_test_strip(), 0, 0); c.box(0, 1012, 196, 68, WHITE); sp = text_sprite("TEST", 52, INK); c.put(sp, 26, 1046 + sp.cap / 2 - sp.base)
+        b = c.a.shape[0]; [c.image(_test_strip(), 0, y) for y in range(0, b, H)]; c.box(0, b - 68, 196, 68, WHITE); sp = text_sprite("TEST", 52, INK); c.put(sp, 26, b - 34 + sp.cap / 2 - sp.base)
     return c.a

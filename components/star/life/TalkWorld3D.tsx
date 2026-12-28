@@ -58,7 +58,7 @@ export default function TalkWorld3D({ talk, onFail, onReady, cutScene, onCutDone
         if (dead) return;
         const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         const { live, script } = liveTalk(talk, { still });
-        const dir = await createDirector(el, script, { career: talk.career, camera: "old", light: "soft" });
+        const dir = await createDirector(el, script, { career: talk.career, camera: "old", light: "soft", youWear: talk.wear });
         if (dead) { dir.dispose(); return; }
         d = dir;
         let t = 0, last = performance.now(), parked = false, ended = false;
@@ -82,7 +82,7 @@ export default function TalkWorld3D({ talk, onFail, onReady, cutScene, onCutDone
           raf = requestAnimationFrame(tick);
         };
         live.frame(0, dir, el.clientWidth, el.clientHeight, last);
-        const ids = () => talk.script.cast.map((m) => m.id);
+        const ids = () => talk.script.cast.map((m) => m.id).filter((id) => !id.startsWith("by:"));
         if (stage) {
           stage.headOf = headsOnScreen(dir, el, ids);
           off.push(stage.onCue((c) => live.cue(c, t)));

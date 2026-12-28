@@ -1,8 +1,8 @@
 {
  "id": "arc-the-boots-auction",
- "title": "The auction",
+ "title": "Upstairs",
  "owner": "dad",
- "summary": "Your boots from your first goal are in a charity auction online. With ten minutes to go, someone called BOOTS4EVER is bidding against your dad. A season on, you find out who BOOTS4EVER is.",
+ "summary": "The boots you scored your first goal in are up for auction, for the hospice. Your dad's after them. So's somebody called BOOTS4EVER. Your dad's on the computer downstairs. Your mum's gone up with hers.",
  "size": "small",
  "about": {
   "who": [
@@ -20,7 +20,8 @@
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "seasonGoals>=1"
   ]
  },
  "shape": {
@@ -40,25 +41,30 @@
  "ends": [
   {
    "id": "dads-boots",
-   "title": "Dad's boots",
-   "text": "Your dad paid far too much for your old boots at a charity auction, bidding against a man with a tiny car. They're on his mantelpiece."
+   "title": "Top of the telly",
+   "text": "They're on top of the telly at your mum and dad's. Your dad's kept the receipt under them. Your mum does the dusting round it."
   },
   {
    "id": "the-other-bidder",
-   "title": "The other bidder",
-   "text": "Your old boots went to a man who bid against your dad at a charity auction. He sends you a photo of them once a year."
+   "title": "YOUNGDAD61",
+   "text": "They're on your mum's side of the bed. Your dad's asked if he can have a look at them on a Sunday."
+  },
+  {
+   "id": "the-dentist",
+   "title": "Say ah",
+   "text": "They're at the dentist's, in with the fish. Your dad's got lovely teeth now."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "auc-1-bids",
-   "title": "Ten minutes",
+   "title": "BOOTS4EVER",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-auc-1-bids",
-    "title": "Ten minutes",
+    "title": "BOOTS4EVER",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -72,7 +78,7 @@
      ]
     },
     "setup": [
-     "Your boots from your first goal are in the hospice's online auction. Ten minutes left. {dad.short} rings you in a state. \"Someone called BOOTS4EVER keeps outbidding me. Who is BOOTS4EVER?\""
+     "It's your dad. He's on the computer. He's breathing like he's been up the stairs."
     ],
     "talk": {
      "start": "d1",
@@ -80,29 +86,76 @@
       "d1": {
        "who": "dad",
        "say": [
-        "\"It's at four hundred. Your mum says I'm not allowed over five. It's for charity, so it doesn't count, does it?\""
+        "\"Come on, come ON,\" he says. \"Sorry. Your boots are on here. Your first-goal ones. It's for the hospice. I'm winning. No, I'm not. It's this BOOTS4EVER.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who's BOOTS4EVER?\"",
+         "tone": "honest",
+         "goto": "d2"
+        },
+        {
+         "id": "much",
+         "label": "\"How much is it?\"",
+         "tone": "calm",
+         "goto": "d3"
+        }
+       ]
+      },
+      "d2": {
+       "who": "dad",
+       "say": [
+        "\"Well, that's what I want to KNOW,\" he says. \"Every time I go, he goes.\" You can hear him typing. You can hear somebody else typing as well."
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Go to six. I'll give you the difference.\"",
+         "label": "\"Go to six hundred, Dad.\"",
          "tone": "kind",
          "end": "won",
          "told": "go-to-six"
         },
         {
+         "id": "mum",
+         "label": "\"Is that Mum typing?\"",
+         "tone": "honest",
+         "end": "dentist"
+        },
+        {
          "id": "stop",
-         "label": "\"Dad. Let BOOTS4EVER have them.\"",
+         "label": "\"Let him have them.\"",
          "tone": "calm",
          "end": "lost",
          "told": "let-go"
+        }
+       ]
+      },
+      "d3": {
+       "who": "dad",
+       "say": [
+        "\"Er. Three hundred,\" he says. \"Look, your mum says I'm not to go over fifty. Don't tell her. She's upstairs, on hers.\" You can hear typing. It isn't him."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go to six hundred, Dad.\"",
+         "tone": "kind",
+         "end": "won",
+         "told": "go-to-six"
         },
         {
-         "id": "new",
-         "label": "\"I'll give you a pair I've worn this season.\"",
-         "tone": "kind",
-         "end": "new",
-         "told": "new-pair"
+         "id": "mum",
+         "label": "\"What's she typing?\"",
+         "tone": "honest",
+         "end": "dentist"
+        },
+        {
+         "id": "stop",
+         "label": "\"Let him have them.\"",
+         "tone": "calm",
+         "end": "lost",
+         "told": "let-go"
         }
        ]
       }
@@ -110,7 +163,7 @@
      "ends": {
       "won": [
        {
-        "text": "He wins at six hundred and forty with one second left, then rings back to tell you about the one second. Twice. The hospice gets a new kettle and a lot more.",
+        "text": "He gets them for six hundred and ten. \"GOT him!\" he's shouting. There's a bang, upstairs. You said six hundred, so it's your six hundred.",
         "effects": {
          "moneyWeeks": -0.5
         },
@@ -131,17 +184,16 @@
          "set": {
           "path": "dad"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "lost": [
        {
-        "text": "BOOTS4EVER wins at four hundred and ten. Your dad says he's fine about it in the voice he uses when he isn't.",
+        "text": "BOOTS4EVER gets them for three hundred and ten. \"No, I'm fine about it,\" says your dad. Upstairs, somebody's shouted \"YES\".",
         "npc": [
          {
           "slot": "dad",
-          "bond": -2,
+          "bond": -3,
           "grudge": 2
          }
         ],
@@ -149,25 +201,24 @@
          "set": {
           "path": "other"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
-      "new": [
+      "dentist": [
        {
-        "text": "\"It's not the same,\" he says, and lets BOOTS4EVER win. The new pair goes on his mantelpiece. He tells people they're the old ones.",
+        "text": "It goes quiet. He's gone to the bottom of the stairs. \"What are you CALLED on there?\" he's shouting. \"What are YOU called?\" your mum's shouting. The time runs out. A dentist gets them for three hundred and five.",
         "npc": [
          {
           "slot": "dad",
-          "bond": 4
+          "bond": 2,
+          "respect": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "other"
+          "path": "dentist"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -181,140 +232,232 @@
      }
     ]
    },
-   "hint": "Your old boots are for sale",
+   "hint": "Your dad's bidding on something",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "auc-2-who",
-   "title": "BOOTS4EVER",
-   "stage": "phone",
+   "title": "The same address",
+   "stage": "3d",
    "after": {
     "beat": "auc-1-bids",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     8
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-auc-2-who",
-    "title": "BOOTS4EVER",
+    "title": "The same address",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:dads",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
-      "home:evening",
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. A message from a stranger: a photo of your old boots on a shelf in a tiny flat, next to a photo of a boy in your shirt. \"BOOTS4EVER here. My lad's nine. Thought you'd want to know where they ended up.\"",
-     "{if told(go-to-six)}{dad.short} still tells people you said \"go to six\".{/if}{if told(let-go)}{dad.short} still tells people you told him to let them go.{/if}{if told(new-pair)}{dad.short} still wears your old pair to the shops.{/if}"
+     "You're round at your mum and dad's.",
+     "{if arc.path=='dad'}The boots are on top of the telly. Your mum won't look at them.{/if}{if arc.path=='other'}There's a parcel come. Your mum's out.{/if}{if arc.path=='dentist'}They've both got their coats on.{/if}"
     ],
-    "choices": [
-     {
-      "id": "reply",
-      "label": "Reply and ask about his lad.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='dad'",
-        "text": "He was the other bidder. He's not bitter. He's bought the lad a ticket for Saturday with the money he didn't spend. You leave two more at the gate.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "won-my-boots-at-the-auction",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "dads-boots"
-        },
-        "book": "first-goal-boots-at-auction"
-       },
-       {
-        "text": "His lad plays left wing for the under-tens. You send a signed card. Your dad, when you tell him, goes very quiet and then says, \"Good.\"",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-other-bidder"
-        }
-       }
-      ]
-     },
-     {
-      "id": "dad",
-      "label": "Forward it to your dad.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='dad'",
-        "text": "Your dad rings him. They talk for an hour about the one second. Now they're mates.",
-        "effects": {
-         "fans": 1
-        },
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "dad",
-          "tag": "won-my-boots-at-the-auction",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "dads-boots"
-        },
-        "book": "first-goal-boots-at-auction"
-       },
-       {
-        "text": "Your dad reads it twice. \"Fair enough,\" he says. \"Good home.\"",
-        "npc": [
-         {
-          "slot": "dad",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-other-bidder"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "dad",
       "pick": "dad"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='dad'",
+      "then": "a",
+      "else": "b"
+     },
+     "nodes": {
+      "a": {
+       "who": "dad",
+       "say": [
+        "\"Some poor lad wanted them,\" he says. \"That BOOTS4EVER. I keep thinking about him.\" Your mum's in the doorway. She's shaking her head at you."
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "\"Look him up, Dad.\"",
+         "tone": "honest",
+         "end": "look"
+        },
+        {
+         "id": "poor",
+         "label": "\"Yeah. Poor lad.\"",
+         "tone": "kind",
+         "end": "poor"
+        }
+       ]
+      },
+      "b": {
+       "who": "dad",
+       "say": [
+        "{if arc.path=='other'}\"It says BOOTS4EVER,\" he says. He's got it up to the light. \"He's put OUR address. He's not all there, is he?\"{/if}",
+        "{if arc.path=='dentist'}\"We're off to that dentist,\" he says. \"There's nothing wrong with us. We only want to SEE them.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "open",
+         "label": "\"Open it, Dad.\"",
+         "tone": "honest",
+         "end": "open",
+         "requires": [
+          "arc.path=='other'"
+         ]
+        },
+        {
+         "id": "leave",
+         "label": "\"What does Mum say?\"",
+         "tone": "kind",
+         "end": "leave"
+        },
+        {
+         "id": "ask",
+         "label": "\"What are you going to say?\"",
+         "tone": "kind",
+         "end": "ask",
+         "requires": [
+          "arc.path=='dentist'"
+         ]
+        },
+        {
+         "id": "fill",
+         "label": "\"He'll give you a filling.\"",
+         "tone": "reckless",
+         "end": "fill",
+         "requires": [
+          "arc.path=='dentist'"
+         ]
+        }
+       ]
+      }
+     },
+     "ends": {
+      "look": [
+       {
+        "text": "It takes him a bit. He's got one finger on the screen. \"Hang on. That's OUR address,\" he says. \"I've paid six hundred pound to beat your MOTHER.\" She's laughing so much she's got to sit on the stairs.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "dads-boots"
+        },
+        "book": "first-goal-boots-at-auction"
+       }
+      ],
+      "poor": [
+       {
+        "text": "\"He'll be all right,\" says your mum. \"He'll have other boots.\" When your dad's gone up she gets them down, and she has a hold of them.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "won-my-boots-at-the-auction",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "dads-boots"
+        },
+        "book": "first-goal-boots-at-auction"
+       }
+      ],
+      "open": [
+       {
+        "text": "He's still looking in the box when she comes in with the shopping. \"There was this YOUNGDAD61,\" she says. \"He wouldn't leave it ALONE.\" Your dad's gone red.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-other-bidder"
+        }
+       }
+      ],
+      "leave": [
+       {
+        "if": "arc.path=='dentist'",
+        "text": "\"She says it's a waste of a night,\" he says. She's in the car. She's got it started. They ring you from the waiting room. \"They look SMALL,\" she says.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-dentist"
+        }
+       },
+       {
+        "text": "She rings you, the next night. She's whispering. \"He was going up in FIVES,\" she says. \"I couldn't let him have them. He'd have worn them to the shops.\"",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-other-bidder"
+        }
+       }
+      ],
+      "ask": [
+       {
+        "text": "They're in the waiting room, in the tank, behind the fish. Your dad has a scale and polish, so he can walk past them twice. Your mum's booked in for the Tuesday.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-dentist"
+        }
+       }
+      ],
+      "fill": [
+       {
+        "text": "He gets two. He says it was worth it. He can't say it very well.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-dentist"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the other bidder"
+   "hint": "You're round at your mum and dad's"
   }
  ]
 }

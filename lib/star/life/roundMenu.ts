@@ -56,35 +56,35 @@ export function moodOf(b: number, g: number): RoundMood {
 
 /** Small talk with club staff about the club. */
 const CLUB_LINES: RoundLine[] = [
-  { id: "how-long", text: "How long have you been here?", icon: "🗓️", tag: "bond" },
-  { id: "best-player", text: "Best player you've washed kit for?", icon: "⭐", tag: "respect" },
-  { id: "the-gaffer", text: "What's the gaffer like, really?", icon: "👔", tag: "risky" },
+  { id: "how-long", text: "How long have you been here, then?", icon: "🗓️", tag: "bond" },
+  { id: "best-player", text: "Who's the best you've had through here?", icon: "⭐", tag: "respect" },
+  { id: "the-gaffer", text: "What's the gaffer really like?", icon: "👔", tag: "risky" },
 ];
 
 const LINES: Record<Exclude<RoundCategoryId, "bye">, RoundLine[]> = {
   friendly: [
-    { id: "how-are-you", text: "How are you, really?", icon: "🤝", tag: "bond" },
-    { id: "lift", text: "Need a lift on Saturday?", icon: "🚗", tag: "bond" },
-    { id: "good-session", text: "Good session today", icon: "👏", tag: "respect" },
+    { id: "how-are-you", text: "You all right?", icon: "🤝", tag: "bond" },
+    { id: "lift", text: "D'you want a lift Saturday?", icon: "🚗", tag: "bond" },
+    { id: "good-session", text: "You were all right today, you", icon: "👏", tag: "respect" },
   ],
   banter: [
-    { id: "his-miss", text: "Wind him up about his miss", icon: "🎯", tag: "risky" },
-    { id: "crossbar", text: "Crossbar challenge for lunch", icon: "🥅", tag: "bond" },
+    { id: "his-miss", text: "Wind him up about his shooting", icon: "🎯", tag: "risky" },
+    { id: "crossbar", text: "Crossbar challenge. Loser gets lunch", icon: "🥅", tag: "bond" },
     { id: "gaffer-voice", text: "Do the gaffer's voice", icon: "🎙️", tag: "bond" },
   ],
   football: [
-    { id: "their-full-back", text: "Their full-back is slow. Run at him", icon: "⚽", tag: "respect" },
-    { id: "extra-work", text: "Stay for extra finishing?", icon: "🏃", tag: "bond" },
-    { id: "your-position", text: "Ask what he thinks of your game", icon: "🧠", tag: "risky" },
+    { id: "their-full-back", text: "Run at their full-back. He'll hate it", icon: "⚽", tag: "respect" },
+    { id: "extra-work", text: "Stopping for a bit of finishing?", icon: "🏃", tag: "bond" },
+    { id: "your-position", text: "Ask him if you're any good", icon: "🧠", tag: "risky" },
   ],
   business: [
-    { id: "agent", text: "Who is his agent?", icon: "💼", tag: "respect" },
-    { id: "boots", text: "Ask about his boot deal", icon: "👟", tag: "risky" },
-    { id: "invest", text: "Tell him about your investment", icon: "📈", tag: "risky" },
+    { id: "agent", text: "Ask who his agent is", icon: "💼", tag: "respect" },
+    { id: "boots", text: "Ask what he gets for his boots", icon: "👟", tag: "risky" },
+    { id: "invest", text: "Tell him what you've put money in", icon: "📈", tag: "risky" },
   ],
   mean: [
-    { id: "bench", text: "Enjoy the bench, mate", icon: "😤", tag: "mean" },
-    { id: "wages", text: "Mock his wages", icon: "💸", tag: "mean" },
+    { id: "bench", text: "Got a cushion for the bench?", icon: "😤", tag: "mean" },
+    { id: "wages", text: "Ask if he needs a loan", icon: "💸", tag: "mean" },
     { id: "ignore", text: "Blank him in front of the lads", icon: "🙄", tag: "mean" },
   ],
 };
@@ -108,19 +108,19 @@ export function roundMenuFor(c: CareerState, id: string, offers?: RoundOffer[]):
       cat("friendly", "Friendly", "🤝"), cat("banter", "Banter", "😂"), cat("football", "Football", "⚽"),
       cat("business", "Business", "💼"), bye, cat("mean", "Mean", "😤"),
     ];
-  const hint = mood.word === "Angry" ? "He is angry with you. Kind words land worse today"
-    : mood.word === "Relaxed" || mood.word === "Happy" ? `He is ${mood.word.toLowerCase()}, so jokes land better today`
-    : mood.word === "Cold" ? "He does not know you well yet" : "Tap a bubble to talk to him";
+  const hint = mood.word === "Angry" ? "He's got the hump with you. Nice won't get you far today"
+    : mood.word === "Relaxed" || mood.word === "Happy" ? `He's ${mood.word.toLowerCase()}, so jokes land better today`
+    : mood.word === "Cold" ? "He doesn't really know you yet" : "Tap a bubble to talk to him";
   const role = info?.role === "teammate" ? "Team-mate" : info?.role === "kitman" ? "Kit man" : info?.role ?? "";
   return { id, name: info?.short ?? "Him", role, mood, bond: p.b, respect: p.r, grudge: p.g, categories: cats, hint, ...(offers?.length ? { offers } : {}) };
 }
 
 const REPLIES: Record<RoundTag, [string[], string[]]> = {
-  bond: [["Go on then.", "Yeah, I'd like that.", "You're all right, you."], ["Not today, mate.", "Maybe another time."]],
-  respect: [["Fair point, that.", "I noticed that too.", "Good shout."], ["Who asked you?", "I know what I'm doing."]],
-  risky: [["Ha! Fair. I'll have that.", "You cheeky…", "Go on, then."], ["Not funny.", "Leave it, yeah?", "Bit much, that."]],
-  mean: [["…Right.", "Say that again."], ["…Right.", "Say that again."]],
-  bye: [["See you.", "Later."], ["See you.", "Later."]],
+  bond: [["Yeah. Go on, then.", "Ha. Yeah.", "You're all right, you."], ["Not today, mate.", "Yeah. Maybe."]],
+  respect: [["Yeah. No, yeah.", "Fair enough, that.", "You're not daft, are you?"], ["Who's asking?", "What's it to you?"]],
+  risky: [["Ha! All right. I'll give you that.", "You cheeky… no, go on.", "Don't tell anyone I laughed."], ["What's that supposed to mean?", "Leave it, yeah?", "Bit much, that."]],
+  mean: [["Right. Okay.", "Say that again."], ["Right. Okay.", "Say that again."]],
+  bye: [["See you, then.", "Yeah. Later."], ["See you, then.", "Yeah. Later."]],
 };
 
 export interface RoundResult { career: CareerState; reply: string; delta: { bond: number; respect: number; grudge: number }; landed: boolean }

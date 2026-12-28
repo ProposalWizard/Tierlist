@@ -1,8 +1,8 @@
 {
  "id": "arc-roommates-phone",
- "title": "One in the morning",
+ "title": "It's raining in Finland",
  "owner": "roomie",
- "summary": "Away trip, one in the morning. Your room-mate is betting on football on his phone, which players aren't allowed to do. He asks you to keep it quiet. A few weeks later the gaffer reads out the rules to the whole squad, and the season after, it catches up with him one way or another.",
+ "summary": "Away trip, one in the morning. Your room-mate wants to know if you know anything about Finland. He means the football. He means the second division. It's only sixty quid. A few weeks later the gaffer's got a letter from the league, and he wants to know how you've been sleeping.",
  "size": "medium",
  "about": {
   "who": [
@@ -47,20 +47,20 @@
  "ends": [
   {
    "id": "he-got-clean",
-   "title": "He got clean",
-   "text": "You kept his secret and made him stop. He's never put another bet on."
+   "title": "Eight Tuesdays",
+   "text": "He goes on a Tuesday, and he's not had a bet since. He still knows when it's raining in Finland."
   },
   {
    "id": "the-ban",
-   "title": "The ban",
-   "text": "It came out. He got banned, and he knows who could have stopped it."
+   "title": "The second division",
+   "text": "{roomie.name} got eight months, for Finland. You were in the next bed."
   }
  ],
  "promises": {
   "p-quiet": {
    "id": "p-quiet",
    "to": "roomie",
-   "text": "Say nothing about {roomie.short}'s betting",
+   "text": "Say nothing about {roomie.short} and Finland",
    "due": {
     "weeks": [
      2,
@@ -74,9 +74,9 @@
      "quiet-snap"
     ]
    },
-   "dueText": "For as long as he's clean",
+   "dueText": "As long as he's not on it",
    "kept": {
-    "text": "You said nothing, like you promised.",
+    "text": "You said nothing. He's stopped asking you if you're going to say anything.",
     "npc": [
      {
       "slot": "roomie",
@@ -86,7 +86,7 @@
     ]
    },
    "broken": {
-    "text": "You promised him you'd say nothing.",
+    "text": "\"You said,\" he says. That's all he says.",
     "npc": [
      {
       "slot": "roomie",
@@ -107,12 +107,12 @@
  "beats": [
   {
    "id": "rmp-1-hotel",
-   "title": "One in the morning",
+   "title": "Are you awake?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rmp-1-hotel",
-    "title": "One in the morning",
+    "title": "Are you awake?",
     "category": "teammates",
     "place": "away:hotel",
     "size": "medium",
@@ -123,10 +123,13 @@
     "trigger": {
      "when": [
       "home:evening"
+     ],
+     "requires": [
+      "gamesLeft>=7"
      ]
     },
     "setup": [
-     "Away hotel, one in the morning. {roomie.name}'s phone is lighting up his face. He's watching a game from another league with the sound off, and he's swearing at it."
+     "Away hotel, one in the morning. There's a light on under {roomie.name}'s duvet. It keeps swearing."
     ],
     "talk": {
      "start": "h1",
@@ -134,71 +137,105 @@
       "h1": {
        "who": "roomie",
        "say": [
-        "He sees you're awake. \"Don't. I know. I've got sixty quid on the away side and they're losing.\""
+        "His head comes out. \"Are you awake? D'you know anything about Finland?\""
        ],
        "replies": [
         {
-         "id": "ask",
-         "label": "\"How much have you got on this month?\"",
-         "tone": "honest",
-         "goto": "h2"
+         "id": "what",
+         "label": "\"What, the country?\"",
+         "tone": "calm",
+         "goto": "h2",
+         "set": [
+          "what"
+         ]
         },
         {
-         "id": "rules",
-         "label": "\"You know we can't bet on football.\"",
-         "tone": "brave",
-         "goto": "h-rules"
+         "id": "bet",
+         "label": "\"Have you got money on something?\"",
+         "tone": "honest",
+         "goto": "h2",
+         "set": [
+          "bet"
+         ]
         },
         {
          "id": "sleep",
-         "label": "\"Turn the screen down. I'm trying to sleep.\"",
-         "tone": "calm",
+         "label": "\"Go to sleep, mate.\"",
+         "tone": "cold",
          "end": "slept"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "h2"
         }
        ]
       },
       "h2": {
        "who": "roomie",
        "say": [
-        "He doesn't answer for a while. \"More than sixty. More than I'll say.\""
+        "{if said:what}\"The football. Second division.\"{/if}{if said:bet}\"It's only the second division. It hardly counts.\"{/if}",
+        "He holds his phone up. It's raining there. There's one lot in yellow, and another lot in yellow. \"I need the ones in yellow.\""
        ],
        "replies": [
         {
-         "id": "help",
-         "label": "\"Delete it. Now, with me here.\"",
-         "tone": "brave",
-         "goto": "h-rules"
+         "id": "much",
+         "label": "\"How much d'you need them?\"",
+         "tone": "honest",
+         "goto": "h3",
+         "set": [
+          "much"
+         ]
         },
         {
-         "id": "lend",
-         "label": "\"If you're short, I can help. Just stop.\"",
-         "tone": "kind",
-         "goto": "h-rules"
+         "id": "both",
+         "label": "\"They're both in yellow.\"",
+         "tone": "confident",
+         "goto": "h3",
+         "set": [
+          "both"
+         ]
         }
        ]
       },
-      "h-rules": {
+      "h3": {
        "who": "roomie",
        "say": [
-        "\"If this gets out I'm finished. You won't say anything, will you? Promise me.\""
+        "{if said:much}\"Sixty quid. It's only sixty. Tonight.\"{/if}{if said:both}\"Yeah, I know that now, don't I?\" He turns it over on the bed. \"It's only sixty quid. Tonight.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "rules",
+         "label": "\"We can't bet on football. Any football.\"",
+         "tone": "brave",
+         "goto": "h4",
+         "set": [
+          "rules"
+         ]
+        },
+        {
+         "id": "lend",
+         "label": "\"D'you need a lend?\"",
+         "tone": "kind",
+         "goto": "h4",
+         "set": [
+          "lend"
+         ]
+        }
+       ]
+      },
+      "h4": {
+       "who": "roomie",
+       "say": [
+        "{if said:rules}\"I know we can't. I know that. I was there when he read it out.\"{/if}{if said:lend}\"No. God, no. I'm fine. I'm up, if you look at it over the year.\"{/if}",
+        "He's peeling the label off a water bottle. \"You're not going to say anything, are you?\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"I won't say anything. You stop.\"",
-         "tone": "honest",
+         "label": "\"Not if you delete it. Now.\"",
+         "tone": "kind",
          "end": "promised",
          "promise": "p-quiet"
         },
         {
          "id": "no",
-         "label": "\"I can't promise that.\"",
+         "label": "\"Don't ask me that.\"",
          "tone": "honest",
          "end": "no-promise"
         },
@@ -214,11 +251,11 @@
      "ends": {
       "promised": [
        {
-        "text": "He deletes the app while you watch. Then he lies awake till four.",
+        "text": "He deletes it. He shows you the gap where it was. At four o'clock you can hear him, not sleeping.",
         "npc": [
          {
           "slot": "roomie",
-          "bond": 10,
+          "bond": 8,
           "respect": 4
          }
         ],
@@ -239,7 +276,7 @@
       ],
       "no-promise": [
        {
-        "text": "He turns over and faces the wall. In the morning he's moved his bag to the other bed.",
+        "text": "\"Right,\" he says. \"No, right.\" The light goes back under the duvet. In the morning he's got the bed by the door made, and he never makes his bed.",
         "npc": [
          {
           "slot": "roomie",
@@ -264,10 +301,10 @@
       ],
       "told": [
        {
-        "text": "He's in the gaffer's office before breakfast, and he doesn't come to breakfast.",
+        "text": "You tell him at breakfast. The gaffer puts his toast down. He gives {roomie.short} a phone number, on the back of the breakfast menu. It's a lad he used to play with. {roomie.short} gets a room on his own after that.",
         "effects": {
          "boss": 3,
-         "team": -3
+         "team": -4
         },
         "npc": [
          {
@@ -297,140 +334,19 @@
       ],
       "slept": [
        {
-        "text": "You fall asleep to the light of his phone. He's still on it when the alarm goes.",
+        "text": "\"Yeah. Sorry. Night.\" It's still on at five. Somebody in yellow must have scored, because he says yes, very quietly.",
         "npc": [
          {
           "slot": "roomie",
-          "bond": 2
+          "bond": 1
          }
         ],
+        "effects": {
+         "energy": -3
+        },
         "arc": {
          "set": {
           "quiet": 0
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "roomie",
-      "pick": "squad",
-      "order": "bond-desc"
-     }
-    ]
-   },
-   "hint": "Your room-mate can't sleep"
-  },
-  {
-   "id": "rmp-1d-deep",
-   "title": "The bus",
-   "stage": "3d",
-   "after": {
-    "beat": "rmp-2-rules",
-    "weeks": [
-     1,
-     4
-    ]
-   },
-   "event": {
-    "id": "arc-rmp-1d-deep",
-    "title": "The bus",
-    "category": "teammates",
-    "place": "away:coach",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "roomie",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The away coach. {roomie.name} sits down next to you, which he never does, and puts his phone face down on his knee."
-    ],
-    "talk": {
-     "start": "a",
-     "nodes": {
-      "a": {
-       "who": "roomie",
-       "say": [
-        "\"I've deleted the app. Twice. I keep putting it back.\""
-       ],
-       "replies": [
-        {
-         "id": "help",
-         "label": "\"Give me your phone. I'll do it.\"",
-         "tone": "kind",
-         "end": "help"
-        },
-        {
-         "id": "gaffer",
-         "label": "\"You need to tell the gaffer.\"",
-         "tone": "honest",
-         "end": "gaffer"
-        },
-        {
-         "id": "sleep",
-         "label": "Put your headphones in.",
-         "tone": "cold",
-         "end": "sleep"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "help": [
-       {
-        "text": "You delete it and change his password to something he'll never guess. He laughs, and then he doesn't.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "roomie",
-          "tag": "deleted-the-app-for-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "help"
-         }
-        }
-       }
-      ],
-      "gaffer": [
-       {
-        "text": "He goes white. He moves seats at the services.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "grudge": 3,
-          "respect": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "gaffer"
-         }
-        }
-       }
-      ],
-      "sleep": [
-       {
-        "text": "He sits there till the services with the phone face down.",
-        "arc": {
-         "set": {
-          "deep": "sleep"
          }
         }
        }
@@ -451,11 +367,11 @@
      }
     ]
    },
-   "hint": "Your room-mate wants to sit next to you on the bus"
+   "hint": "There's a light on under the other duvet"
   },
   {
    "id": "rmp-2-rules",
-   "title": "The rules",
+   "title": "Sleeping all right?",
    "stage": "screen",
    "gameScreen": "tactics",
    "after": {
@@ -467,7 +383,7 @@
    },
    "event": {
     "id": "arc-rmp-2-rules",
-    "title": "The rules",
+    "title": "Sleeping all right?",
     "category": "manager",
     "place": "compound:changing-room",
     "size": "medium",
@@ -478,14 +394,11 @@
     "trigger": {
      "when": [
       "arrive:training"
-     ],
-     "requires": [
-      "arc.quiet<2"
      ]
     },
     "setup": [
-     "The gaffer has the whole squad in the dressing room and a sheet of paper from the league. \"Somebody at another club got eight months last week for betting. If anyone in here has a problem, tell me now, or tell me in private.\"",
-     "{roomie.short} is looking at the floor."
+     "The gaffer's got everybody in, sat down, and a letter from the league. He doesn't read it out. \"Anybody here know anything about Finland?\" he says.",
+     "Nobody does. {roomie.short}'s doing his laces up. He's in his socks."
     ],
     "talk": {
      "start": "r1",
@@ -493,14 +406,15 @@
       "r1": {
        "who": "manager",
        "say": [
-        "His eyes stop on you. \"Anything, {you.short}?\""
+        "\"You two were in together, weren't you? That away trip?\" He's looking at you. \"Sleep all right?\""
        ],
        "replies": [
         {
          "id": "calm",
-         "label": "\"Nothing from me, gaffer.\"",
-         "tone": "calm",
-         "end": "quiet"
+         "label": "\"Like a log, gaffer.\"",
+         "tone": "lie",
+         "end": "quiet",
+         "told": "like-a-log"
         },
         {
          "id": "humble",
@@ -513,12 +427,6 @@
          "label": "\"Why are you asking me?\"",
          "tone": "fiery",
          "end": "quiet-snap"
-        },
-        {
-         "id": "quiet",
-         "label": "… Say nothing",
-         "silent": true,
-         "end": "quiet"
         }
        ]
       }
@@ -526,7 +434,10 @@
      "ends": {
       "quiet": [
        {
-        "text": "{roomie.short} catches your eye on the way out and nods once.",
+        "text": "\"Good,\" he says. \"Important, sleep.\" He folds the letter up very small. He's still looking at you when he's finished. {roomie.short} carries your bag to the car all week.",
+        "effects": {
+         "boss": -3
+        },
         "npc": [
          {
           "slot": "roomie",
@@ -545,15 +456,15 @@
          "set": {
           "quiet": 1
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "quiet-snap": [
        {
-        "text": "\"Because you're in the front row.\" Nobody laughs.",
+        "text": "\"You're at the front,\" he says. Nobody laughs. He leaves the letter on the table, and he goes out, and nobody touches it.",
         "effects": {
-         "boss": -2
+         "boss": -4,
+         "team": 1
         },
         "npc": [
          {
@@ -565,14 +476,13 @@
          "set": {
           "quiet": 1
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "private": [
        {
-        "if": "arc.stopped==0",
-        "text": "You tell the gaffer. He gets the club's welfare people in, quietly. {roomie.short} works out who it was by Friday.",
+        "if": "arc.stopped==1",
+        "text": "You tell him. He doesn't say much. He writes a phone number on the back of the letter. It's a lad he used to play with. He goes and finds {roomie.short} himself. \"You said,\" says {roomie.short}, when he comes out. That's all he says.",
         "effects": {
          "boss": 4
         },
@@ -601,23 +511,36 @@
         },
         "promiseBroken": [
          "p-quiet"
-        ],
-        "cutscene": "cs-dressing-room"
+        ]
        },
        {
-        "text": "You go in and talk about your own form for five minutes. You don't tell him.",
+        "text": "You tell him. He doesn't say much. He writes a phone number on the back of the letter. It's a lad he used to play with. He goes and finds {roomie.short} himself. By dinner time, {roomie.short}'s worked out who it was.",
+        "effects": {
+         "boss": 4
+        },
         "npc": [
          {
+          "slot": "roomie",
+          "bond": -8,
+          "grudge": 8
+         },
+         {
           "slot": "manager",
-          "respect": -1
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "told-the-gaffer-in-private",
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "quiet": 1
+          "quiet": 2
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ]
      }
@@ -626,33 +549,304 @@
     "callbacks": [],
     "cast": [
      {
+      "slot": "roomie",
+      "pick": "squad",
+      "order": "bond-desc"
+     },
+     {
       "slot": "manager",
       "pick": "manager"
+     }
+    ]
+   },
+   "hint": "The gaffer's got a letter",
+   "requires": [
+    "arc.quiet<2"
+   ]
+  },
+  {
+   "id": "rmp-1d-deep",
+   "title": "Somebody's sat next to you",
+   "stage": "3d",
+   "after": {
+    "beat": "rmp-2-rules",
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "event": {
+    "id": "arc-rmp-1d-deep",
+    "title": "Somebody's sat next to you",
+    "category": "teammates",
+    "place": "away:coach",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "roomie",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{if sameClub && roomie.goals>=0}The coach, on the way to an away game. {roomie.short} gets on last and sits next to you. He always sits at the back.{/if}",
+     "{if !sameClub || !roomie.goals>=0}It's nearly midnight, and there's a text from {roomie.short}. You're not even at the same club now.{/if}{if arc.stopped==1}He's not said the word Finland since that night.{/if}"
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "roomie",
+       "say": [
+        "{if sameClub && roomie.goals>=0}He's looking out of the window. It's a lovely day. \"It's raining in Finland,\" he says.{/if}{if !sameClub || !roomie.goals>=0}\"its raining in finland\" he puts.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"Give me your phone.\"",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"Come on. We're telling him. Both of us.\"",
+         "tone": "brave",
+         "end": "gaffer"
+        },
+        {
+         "id": "sleep",
+         "label": "Don't answer him.",
+         "tone": "cold",
+         "end": "sleep"
+        }
+       ]
+      }
      },
+     "ends": {
+      "help": [
+       {
+        "if": "!sameClub || !roomie.goals>=0",
+        "text": "It comes in the post. So you've got two phones for a month. His goes off in the middle of the night, and it's him. He's on the physio's phone. \"What was the score?\" he says.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "gave-me-his-phone-to-look-after",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "help"
+         }
+        }
+       },
+       {
+        "text": "You've got two phones for a month. His goes off in the middle of the night, and it's him. He's on the physio's phone. \"What was the score?\" he says.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "gave-me-his-phone-to-look-after",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "help"
+         }
+        }
+       }
+      ],
+      "gaffer": [
+       {
+        "if": "!sameClub || !roomie.goals>=0",
+        "text": "You drive over. You're both outside his gaffer's office. He knocks, but nobody'd hear it, so you knock. The gaffer looks at him, and then at you. \"You don't play here,\" he says. He shuts the door with just the two of them in it.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 4,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "knocked-on-the-door-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "gaffer"
+         }
+        }
+       },
+       {
+        "if": "told(like-a-log)",
+        "text": "You're both outside the gaffer's office. {roomie.short} knocks that quietly that nobody comes, so you knock. The gaffer looks at him, and then at you. \"Like a log, you said,\" he says. He shuts the door with just the two of them in it.",
+        "effects": {
+         "boss": -3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 4,
+          "respect": 8
+         },
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "knocked-on-the-door-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "gaffer"
+         }
+        }
+       },
+       {
+        "text": "You're both outside the gaffer's office. {roomie.short} knocks that quietly that nobody comes, so you knock. The gaffer looks at him, and then at you. \"Go and get some sleep,\" he tells you. He shuts the door with just the two of them in it.",
+        "effects": {
+         "boss": -3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 4,
+          "respect": 8
+         },
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "knocked-on-the-door-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "gaffer"
+         }
+        }
+       }
+      ],
+      "sleep": [
+       {
+        "if": "!sameClub || !roomie.goals>=0",
+        "text": "You have a look in the morning. He's sent it again, at ten past four. It's just the one word that time. \"finland\"",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "sleep"
+         }
+        }
+       },
+       {
+        "text": "He watches the window all the way there. When he gets up for the toilet he leaves his phone on the seat, the right way up. There's a lot of yellow on it.",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "sleep"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
       "slot": "roomie",
       "pick": "squad",
       "order": "bond-desc"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub || !roomie.goals>=0",
+      "template": "text-thread",
+      "place": "home"
      }
     ]
    },
-   "hint": "The gaffer wants a word with everyone"
+   "hint": "Your room-mate wants to sit next to you on the coach",
+   "requires": [
+    "arc.quiet<2"
+   ]
   },
   {
    "id": "rmp-3-letter",
-   "title": "A letter from the league",
+   "title": "Is that good, one page?",
    "stage": "3d",
    "after": {
     "beat": "rmp-1-hotel",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     11,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rmp-3-letter",
-    "title": "A letter from the league",
+    "title": "Is that good, one page?",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "medium",
@@ -665,7 +859,7 @@
       "if": "!sameClub",
       "template": "phone-call",
       "place": "home",
-      "setupSwap": "{roomie.name} rings you. You haven't been on the same team since you moved."
+      "setupSwap": "{roomie.name} rings you. He's sat in his car outside their training ground. He's got a letter from the league, and he hasn't opened it."
      }
     ],
     "trigger": {
@@ -674,36 +868,97 @@
      ]
     },
     "setup": [
-     "{roomie.name} is sitting in his car in the car park with the engine off and an envelope on the passenger seat.",
-     "{if arc.deep=='help'}He still asks you to hold his phone on away trips.{/if}",
-     "{if arc.deep=='gaffer'}He still remembers you said to tell the gaffer.{/if}"
+     "{roomie.name}'s sat in his car in the car park with the engine off. He's been there since eight. {if arc.quiet==2}He's not said a word to you for weeks. The window comes down about an inch.{/if}"
     ],
     "talk": {
-     "start": "l1",
+     "start": {
+      "if": "sameClub",
+      "then": "l1",
+      "else": "p1"
+     },
      "nodes": {
       "l1": {
        "who": "roomie",
        "say": [
-        "{if arc.stopped==1 && arc.quiet==1}\"It's from the league. They've gone back through everyone's accounts. Mine's clean since that night. Since you.\"{/if}",
-        "{if arc.stopped==0 || arc.quiet==2}\"It's from the league. They went back through everyone's accounts. Twelve months.\"{/if}"
+        "\"Open that for me.\" It's a letter from the league. He's got it stuck to the steering wheel with his thumb."
        ],
        "replies": [
         {
-         "id": "glad",
-         "label": "\"Then you're fine. Go and train.\"",
+         "id": "open",
+         "label": "Open it.",
          "tone": "kind",
-         "end": "talked"
+         "goto": "l2"
         },
         {
-         "id": "sorry",
-         "label": "\"I'm sorry, mate. I'm here if you need me.\"",
+         "id": "own",
+         "label": "\"It's got your name on it, mate.\"",
+         "tone": "calm",
+         "goto": "l2",
+         "set": [
+          "name"
+         ]
+        }
+       ]
+      },
+      "p1": {
+       "who": "roomie",
+       "say": [
+        "\"I'm going to open it now. Don't say anything.\" There's a lot of tearing. \"It's one page. Is that good, one page?\""
+       ],
+       "replies": [
+        {
+         "id": "page",
+         "label": "\"What's it say at the top?\"",
          "tone": "honest",
          "end": "talked"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "read",
+         "label": "\"Read it out.\"",
+         "tone": "kind",
+         "end": "talked"
+        }
+       ]
+      },
+      "l2": {
+       "who": "roomie",
+       "say": [
+        "{if said:name}\"I know what's on it. Just open it.\"{/if} You open it. He's looking straight ahead, at a wall. \"Is it long?\""
+       ],
+       "replies": [
+        {
+         "id": "page",
+         "label": "\"It's one page.\"",
+         "tone": "honest",
+         "goto": "l3"
+        },
+        {
+         "id": "read",
+         "label": "\"D'you want me to read it out?\"",
+         "tone": "calm",
+         "goto": "l3",
+         "set": [
+          "read"
+         ]
+        }
+       ]
+      },
+      "l3": {
+       "who": "roomie",
+       "say": [
+        "{if said:read}\"No. Yeah. No. How many pages is it?\"{/if} \"Is that good? One page?\""
+       ],
+       "replies": [
+        {
+         "id": "two",
+         "label": "\"It's better than two.\"",
+         "tone": "kind",
+         "end": "talked"
+        },
+        {
+         "id": "give",
+         "label": "Give it to him.",
+         "tone": "honest",
          "end": "talked"
         }
        ]
@@ -712,8 +967,8 @@
      "ends": {
       "talked": [
        {
-        "if": "arc.stopped==1 && arc.quiet==1",
-        "text": "He folds the letter in half and puts it in the glovebox. \"I owe you.\"",
+        "if": "arc.quiet==2 || arc.deep=='gaffer'",
+        "text": "It's good. It says eight Tuesdays, on a course, and that's all it says. It says he told them first. He reads it all the way through, and then he can't find the button for the window. {if arc.quiet==2}\"Cheers,\" he says, to the wall.{/if}",
         "effects": {
          "team": 4
         },
@@ -736,14 +991,50 @@
         }
        },
        {
-        "text": "He nods and starts the engine. The papers have it by the weekend.",
+        "if": "arc.deep=='help' && sameClub",
+        "text": "It says eight months. He nods at the wall for a bit. \"Have you still got my phone?\" he says. \"I'll have to ring my mum.\"",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "was-there-when-he-got-banned",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-ban"
+        },
+        "book": {
+         "tag": "room-mates-ban",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "roomie",
+          "line": "\"I'm back training. I still know what the weather's doing in Finland. I don't look. I just know.\""
+         }
+        }
+       },
+       {
+        "text": "It says eight months. \"Right,\" he says. \"Well. It's only the one page.\" It's in the papers by the weekend. They've spelt his name right, for once.",
         "effects": {
          "team": -4
         },
         "npc": [
          {
           "slot": "roomie",
-          "bond": -2,
+          "bond": -3,
           "grudge": 4
          }
         ],
@@ -762,11 +1053,11 @@
          "strength": 2,
          "echo": {
           "seasons": [
-           2,
-           4
+           1,
+           2
           ],
           "who": "roomie",
-          "line": "\"Ban's done. Training with a club a league down. Not had a bet since that letter. Just wanted you to know, {you.short}.\""
+          "line": "\"I'm back training. I still know what the weather's doing in Finland. I don't look. I just know.\""
          }
         }
        }
@@ -787,7 +1078,10 @@
      }
     ]
    },
-   "hint": "Next season, it catches up"
+   "hint": "Your room-mate's sat in his car",
+   "requires": [
+    "!arc.deep=='none' || arc.quiet==2"
+   ]
   }
  ]
 }

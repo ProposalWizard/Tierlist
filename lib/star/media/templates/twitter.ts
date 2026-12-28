@@ -34,7 +34,7 @@ export const TWITTER_TEMPLATES: Template[] = [
   // ── The transfer insider ──────────────────────────────────────────────
   ...bank("insider", "insider", [
     { events: ["transfer-done"], requires: ["player", "to", "feeText"], weight: 4,
-      body: "🔴 {player} to {to}. {catch}\n\nFee {feeText} including add-ons. Medical completed, contract signed. Club statement soon." },
+      body: "🚨 {player} to {to}. {catch}\n\nFee {feeText} including add-ons. Medical completed, contract signed. Club statement soon." },
     { events: ["transfer-done"], requires: ["player", "to"], weight: 3,
       body: "{player} has said yes to {to}. Verbal agreement in place, documents being prepared. Next step: medical. 🤝" },
     { events: ["unveiling"], requires: ["player", "to"], weight: 2,
@@ -70,7 +70,7 @@ export const TWITTER_TEMPLATES: Template[] = [
     { events: ["hat-trick", "four-goals", "five-goals"], subject: "you", result: "win", requires: ["player", "clubS", "oppS", "score"], weight: 3,
       body: "{player} scores a hat-trick as {clubS} beat {oppS} {score} ⚽️⚽️⚽️" },
     { events: ["late-winner"], subject: "you", requires: ["short", "minute", "clubS"], weight: 3,
-      body: "🚨 {minute}' — {short} wins it for {clubS}! 🚨" },
+      body: "🚨 {minute}': {short} wins it for {clubS}! 🚨" },
     { events: ["went-top"], requires: ["clubS", "competition"], weight: 3,
       body: "{clubS} go top of the {competition} 🔝" },
     { events: ["ballon-dor"], requires: ["player"], weight: 4,
@@ -90,7 +90,7 @@ export const TWITTER_TEMPLATES: Template[] = [
     { events: RESULT, requires: ["homeClub", "awayClub"], weight: 3,
       body: "FT: {homeClub} {hs}-{as} {awayClub}" },
     { events: ["rout"], requires: ["homeS", "awayS"], weight: 3,
-      body: "FT | {homeS} {hs}-{as} {awayS} 🤯\n\nA statement." },
+      body: "FT | {homeS} {hs}-{as} {awayS} 🤯\n\nNo, we checked." },
     { events: ["winner", "late-winner"], subject: "you", requires: ["homeS", "awayS", "short", "minute"], weight: 4,
       body: "FT | {homeS} {hs}-{as} {awayS}\n\n⚽️ {short} {minute}' (the winner)" },
     { events: ["hat-trick"], subject: "you", requires: ["homeS", "awayS", "short", "minutes"], weight: 4,
@@ -128,19 +128,19 @@ export const TWITTER_TEMPLATES: Template[] = [
   // ── The journalist who quote-posts ────────────────────────────────────
   ...bank("journalist", "broadsheet", [
     { events: ["manager-sacked"], requires: ["club", "manager"], weight: 3,
-      body: "{club} sack {manager}. Not a surprise to anyone inside the building. The question now is whether the next appointment is a coach or a fire extinguisher." },
+      body: "{club} sack {manager}. I rang four people at the club to ask if they were surprised. Two of them laughed." },
     { events: ["title-race", "went-top"], requires: ["clubS"], weight: 2,
       body: "{clubS} are serious. Said it in August, saying it again now." },
     { events: ["relegation-fight", "into-the-drop"], requires: ["clubS"], weight: 2,
-      body: "There is a calm at {clubS} that does not match the table. That can be leadership. It can also be denial." },
+      body: "Everybody I speak to at {clubS} is very calm. I've seen the table. I'd like to know what they've seen." },
     { events: ["masterclass", "star-man", "hat-trick"], subject: "you", requires: ["player"], weight: 3,
-      body: "{player} is the most interesting young footballer in the country, and it isn't especially close." },
+      body: "{player} is the most interesting footballer in the country. I've said that about three others this year. I mean it this time." },
     { events: ["transfer-done"], requires: ["player", "to", "feeText"], weight: 3,
-      body: "{to} have paid {feeText} for {player}. On this season's evidence, that may look cheap by Christmas." },
+      body: "{to} have paid {feeText} for {player}. I asked two other clubs what they'd have paid. One of them hung up." },
     { events: ["hammered", "losing-run"], requires: ["clubS"], weight: 2,
-      body: "{clubS}. The worrying part wasn't the score, it was how little anyone seemed surprised by it." },
+      body: "{clubS}. I was writing it up and their own press officer came over and asked how bad it was. He meant the report. I think." },
     { events: ["champions"], requires: ["club"], weight: 3,
-      body: "{club} are champions. A team built carefully, coached patiently, and finished by a few players who simply refused to lose." },
+      body: "{club} are champions. I had them down for sixth. I've still got the piece. I'd rather nobody went and found it." },
   ]),
 
   // ── The tier-5 ITK ────────────────────────────────────────────────────
@@ -163,8 +163,8 @@ export const TWITTER_TEMPLATES: Template[] = [
 
   // ── The agent ─────────────────────────────────────────────────────────
   ...bank("agent", "insider", [
-    { events: ["transfer-done"], subject: "you", requires: ["short"], weight: 3, body: "New chapter. Proud of you, {short}. 🤝" },
-    { events: ["contract-signed"], subject: "you", requires: ["seasons"], weight: 3, body: "Signed. {seasons} more years. We trust the project. 📝" },
+    { events: ["transfer-done"], subject: "you", requires: ["short"], weight: 3, body: "New chapter. 🤝 Busy day. {short} was great. I was better." },
+    { events: ["contract-signed"], subject: "you", requires: ["seasons"], weight: 3, body: "Signed. {seasons} more year{seasons|plural}. We trust the project. 📝" },
     { events: ["award-won", "ballon-dor"], subject: "you", weight: 3, body: "{catch} 🙏" },
     { events: ["ballon-dor-missed"], subject: "you", weight: 3, body: "Some people should look at their vote again. We move. 🙏" },
     { events: YOUR_SHAME, subject: "you", weight: 2, body: "Noise is noise. My client knows his value. {catch}" },
@@ -241,7 +241,7 @@ export const TWITTER_TEMPLATES: Template[] = [
 
   // ── The ball-knowledge quiz page ──────────────────────────────────────
   ...bank("quiz", "meme", [
-    { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "Name a better young player than {short} right now.\n\nI'll wait. 🧠" },
+    { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "Name a better player than {short} right now.\n\nI'll wait. 🧠" },
     { events: ["goal-milestone"], requires: ["short", "total"], weight: 3, body: "{short} has {total} career goals. How many did you guess? 👇" },
     { tags: ["goal", "award"], subject: "you", requires: ["short", "oppS"], weight: 3, graphic: "poll",
       poll: { q: "Rate {short} vs {oppS} 👇", options: ["10/10 HIM 🐐", "8/10 solid", "6/10 meh", "Fraud 🗑️"] },
@@ -282,7 +282,7 @@ export const TWITTER_TEMPLATES: Template[] = [
   ...bank("clips", "aggregator", [
     { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, graphic: "goalVideo", body: "WHAT A GOAL FROM {short|caps} 🤯" },
     { events: ["screamer"], subject: "you", requires: ["short", "distance"], weight: 4, graphic: "goalVideo", body: "{short} from {distance} yards. Watch this. 🚀" },
-    { events: ["late-winner"], subject: "you", requires: ["short", "minute"], weight: 4, graphic: "goalVideo", body: "{minute}' — {short} WINS IT. 🎥" },
+    { events: ["late-winner"], subject: "you", requires: ["short", "minute"], weight: 4, graphic: "goalVideo", body: "{minute}'. {short} WINS IT. 🎥" },
     { events: ["special-goal"], subject: "you", requires: ["short"], weight: 3, graphic: "goalVideo", body: "the finish from {short} 🤯🎥" },
   ]),
 
@@ -300,7 +300,7 @@ export const TWITTER_TEMPLATES: Template[] = [
   // ── The away-days fan ─────────────────────────────────────────────────
   ...bank("womenFan", "fan", [
     { events: ["win", "rout"], requires: ["score", "short"], weight: 3, body: "{score} and {short} was unreal. sore throat tomorrow and i do not care 🧣" },
-    { events: ["loss"], requires: ["score"], weight: 3, body: "long way home after that {score}. still proud of the away end tho 💙" },
+    { events: ["loss"], requires: ["score"], weight: 3, body: "long way home after that {score}. away end was class tho. lost a glove 🧣" },
     { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "{short} you are a WONDERFUL footballer" },
     { events: ["derby-win"], requires: ["oppS"], weight: 3, body: "{oppS} fans very quiet on here suddenly 🙂" },
     { tags: ["trophy"], weight: 3, body: "i was there. i will be telling my grandkids i was there 🏆" },
@@ -310,11 +310,11 @@ export const TWITTER_TEMPLATES: Template[] = [
 
   // ── The woman analyst fan ─────────────────────────────────────────────
   ...bank("readsGame", "pundit", [
-    { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "{short}'s movement before the goal is the bit nobody's talking about. He's on the defender's blind side for two full seconds." },
-    { events: ["masterclass", "star-man"], subject: "you", requires: ["short", "rating"], weight: 3, body: "{short} today: always open, always scanning, always one touch ahead. That's a {rating} and honestly it was underrated." },
-    { events: ["loss", "hammered"], requires: ["clubS"], weight: 3, body: "Everyone will talk about the scoreline. The real {clubS} problem was the gap between midfield and defence." },
-    { events: ["manager-sacked"], requires: ["manager"], weight: 2, body: "{manager} didn't fail on tactics. He failed on recruitment he didn't control. I said what I said." },
-    { events: ["in-form", "red-hot"], subject: "you", requires: ["short"], weight: 3, body: "Nobody's talking about this: {short}'s runs off the ball are way up. The goals are a consequence, not a fluke." },
+    { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "{short}'s movement. Nobody's talking about {short}'s movement. I'm going to be talking about it all night, sorry." },
+    { events: ["masterclass", "star-man"], subject: "you", requires: ["short", "rating"], weight: 3, body: "{short} got a {rating} today and I've seen people call it generous. I've got notes. I've got three pages of notes." },
+    { events: ["loss", "hammered"], requires: ["clubS"], weight: 3, body: "Everyone's on about the score. Did nobody else see the gap between the {clubS} midfield and the back four? You could've parked a bus in it." },
+    { events: ["manager-sacked"], requires: ["manager"], weight: 2, body: "{manager} wanted a left back. Everybody knew he wanted a left back. They got him a winger. So it's his fault, apparently." },
+    { events: ["in-form", "red-hot"], subject: "you", requires: ["short"], weight: 3, body: "{short}'s runs off the ball are way up. Don't ask how I know. I've been counting them on the back of a gas bill." },
   ]),
 
   // ── The kid's account ─────────────────────────────────────────────────
@@ -429,7 +429,7 @@ export const TWITTER_TEMPLATES: Template[] = [
 
   // ── The podcast ───────────────────────────────────────────────────────
   ...bank("pod", "pundit", [
-    { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "NEW EP OUT NOW 🎙️\n\nIs {short} the best young player in the country? We argued for 40 minutes. Link in bio 🎧" },
+    { tags: ["goal"], subject: "you", requires: ["short"], weight: 3, body: "NEW EP OUT NOW 🎙️\n\nIs {short} the best player in the country? We argued for 40 minutes. Link in bio 🎧" },
     { events: ["manager-sacked"], requires: ["manager", "clubS"], weight: 3, body: "Emergency pod 🎙️ {manager} is gone. Who's next at {clubS}? Out now 🎧" },
     { events: ["title-race", "went-top"], requires: ["clubS", "competition"], weight: 3, body: "NEW EP: can {clubS} actually win the {competition}? 🎙️ link in bio" },
   ]),
@@ -445,7 +445,7 @@ export const TWITTER_TEMPLATES: Template[] = [
   // ── The wonderkid scout ───────────────────────────────────────────────
   ...bank("wonderkid", "stats", [
     { events: ["debut", "club-debut"], subject: "you", requires: ["player", "role", "clubS"], weight: 3, body: "💎 {player} ({role}) makes his debut for {clubS}. Remember the name." },
-    { events: ["first-career-goal"], requires: ["player"], weight: 3, body: "💎 alert: {player} opens his senior account. Generational? Early. Promising? Absolutely." },
+    { events: ["first-career-goal"], requires: ["player"], weight: 3, body: "💎 alert: {player} opens his senior account. He was in my notes at 15. I've got a lot of notes." },
     { events: ["wonderkid-hype"], requires: ["player", "club", "overall"], weight: 4, body: "📡 Keep an eye on {club}'s {player}. Rated {overall} already. {catch}" },
     { events: ["regen-watch"], requires: ["player", "club"], weight: 3, body: "📡 New name on the radar: {player} at {club}. {catch}" },
   ]),
@@ -494,7 +494,7 @@ export const TWITTER_TEMPLATES: Template[] = [
   ...bank("quiz", "meme", [
     { tags: ["goal"], subject: "you", requires: ["short", "clubS"], weight: 2, body: "Only real ones remember {short}'s first goal for {clubS}. Where were you? 👇" },
     { tags: ["goal", "form"], subject: "you", requires: ["short"], weight: 2, graphic: "poll",
-      poll: { q: "Is {short} the best young player in the country?", options: ["Yes, easily", "Top 3", "Not yet", "Overrated"] },
+      poll: { q: "Is {short} the best player in the country?", options: ["Yes, easily", "Top 3", "Not yet", "Overrated"] },
       body: "Be honest 👇 {catch}" },
     { tags: ["table", "title"], requires: ["clubS", "tablePos"], weight: 2, body: "{clubS} are {tablePos} in the table. Where do they finish? 👇" },
   ], "b"),
@@ -549,10 +549,10 @@ export const TWITTER_TEMPLATES: Template[] = [
   ], "b"),
   ...bank("takes", "pundit", [
     { events: ["win", "rout"], requires: ["clubS"], weight: 2, body: "Unpopular opinion: {clubS} are still frauds. One win changes nothing." },
-    { events: ["went-top", "title-race"], requires: ["clubS"], weight: 3, body: "Hot take: {clubS} won't be top at Christmas. Screenshot it." },
+    { events: ["went-top", "title-race"], requires: ["clubS"], weight: 3, body: "Hot take: {clubS} won't be top in a month. Screenshot it." },
   ], "b"),
   ...bank("journalist", "broadsheet", [
-    { events: ["win", "rout"], subject: "club", requires: ["clubS", "short"], weight: 1, body: "{clubS} look a different side when {short} is involved early. That is not a coincidence." },
+    { events: ["win", "rout"], subject: "club", requires: ["clubS", "short"], weight: 1, body: "{clubS} look a different side when {short} gets the ball early. I said so in the office. Nobody looked up." },
   ], "b"),
 
   // ══ v2: more lines and the new accounts (twitterMore.ts) ══

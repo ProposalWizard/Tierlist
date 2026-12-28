@@ -39,7 +39,8 @@ export class LiveTalk {
 
   constructor(people: RigPerson[], private readonly o: LiveTalkOptions = {}) {
     this.rig = new TalkRig(people, { seed: o.seed });
-    this.camera = new TalkCamera(o.film ?? people.map((p) => p.id), o);
+    const marks = Object.fromEntries(people.flatMap((p) => (p.at ? [[p.id, { at: p.at, yaw: p.yaw ?? 0 }]] : [])));
+    this.camera = new TalkCamera(o.film ?? people.map((p) => p.id), { marks, ...o });
     this.tracks = o.ownCamera ? this.rig.tracks : [...this.rig.tracks, this.camera.track];
   }
 

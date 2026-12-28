@@ -20,7 +20,7 @@
  * the top part of the picture with a little room above it. A wide screen
  * already shows more than `minW`, so nothing changes there.
  */
-import type { CameraMove, ShotPreset, ShotSpec, Vec3 } from "../types";
+import type { CameraMove, CameraRail, ShotPreset, ShotSpec, Vec3 } from "../types";
 import { clamp, distForHeight, lensToFov, lerp, noise1, smooth, v3, yawDir } from "../math";
 
 export interface Anchor {
@@ -222,6 +222,47 @@ function applyMove(spec: ShotSpec, p: ShotPose, k: number, o: { t: number; seed:
     look = v3.add(look, [n(1.6, 4) * 0.03 * sh, n(1.4, 5) * 0.025 * sh, 0]);
   }
   return { ...p, pos, look, fov };
+}
+
+/**
+ * An operator's own path (CameraRail) `local` seconds into the shot: place, look point, lens and roll, one smooth
+ * curve through the keys (no stop at each), still before the first and after the last. `base`: what the two are
+ * measured from.
+ */
+export function railPose(rail: CameraRail, local: number, base: { pos: Vec3; look: Vec3 }, o: { aspect: number }): { pos: Vec3; look: Vec3; fov: number; roll: number } {
+  const K = rail.keys, n = K.length;
+  const upright = o.aspect < 0.8;
+  const num = (i: number): number[] => { const k = K[i]; return [...k.pos, k.look[0], k.look[1] + (upright ? k.up ?? 0 : 0), k.look[2], Math.log((k.lens ?? 35) * (upright ? k.tall ?? 1 : 1)), k.roll ?? 0]; };
+  let out: number[];
+  if (n === 1 || local <= K[0].t) out = num(0);
+  else if (local >= K[n - 1].t) out = num(n - 1);
+  else {
+    let i = 0; while (i < n - 2 && local >= K[i + 1].t) i++;
+    const a = num(i), b = num(i + 1), h = K[i + 1].t - K[i].t, u = (local - K[i].t) / h;
+    // tangents: the slope across the two neighbours (none at the ends: it starts and settles)
+    const tan = (j: number): number[] => {
+      if (j <= 0 || j >= n - 1) return a.map(() => 0);
+      const p = num(j - 1), q = num(j + 1), c = num(j), h0 = K[j].t - K[j - 1].t, h1 = K[j + 1].t - K[j].t;
+      return c.map((v, m) => { const s0 = (v - p[m]) / h0, s1 = (q[m] - v) / h1; return s0 * s1 <= 0 ? 0 : (h1 * s0 + h0 * s1) / (h0 + h1); });
+    };
+    const ta = tan(i), tb = tan(i + 1), u2 = u * u, u3 = u2 * u;
+    out = a.map((v, m) => (2 * u3 - 3 * u2 + 1) * v + (u3 - 2 * u2 + u) * h * ta[m] + (-2 * u3 + 3 * u2) * b[m] + (u3 - u2) * h * tb[m]);
+  }
+  // a jolt: a quick up-and-down that dies in a third of a second
+  let jy = 0, jr = 0;
+  for (const [t0, amt] of rail.kicks ?? []) {
+    const s = local - t0;
+    if (s < 0 || s > 0.6) continue;
+    const e = Math.exp(-s * 9) * amt;
+    jy += -Math.sin(s * 2 * Math.PI * 7.5) * e; jr += Math.sin(s * 2 * Math.PI * 6.1 + 0.6) * e * 9;
+  }
+  // the operator's hands: slow drifts that never repeat, his breath and his steps
+  const hd = rail.hand ?? 0, w = (a: number, b: number, c: number) => (Math.sin(local * a + b) + 0.6 * Math.sin(local * a * 1.73 + c) + 0.3 * Math.sin(local * a * 3.31 + b + c)) * hd;
+  return {
+    pos: v3.add(base.pos, [out[0] + w(1.9, 0.4, 2.1), out[1] + jy + w(2.7, 1.3, 0.2) * 0.8, out[2] + w(2.1, 3.7, 1.1)]),
+    look: v3.add(base.look, [out[3] + w(2.3, 2.2, 0.9) * 1.6, out[4] + jy * 1.8 + w(3.1, 0.8, 4.0) * 1.3, out[5] + w(1.7, 5.1, 2.6) * 1.6]),
+    fov: lensToFov(Math.exp(out[6]), o.aspect), roll: out[7] + jr + w(1.3, 0.1, 3.3) * 14,
+  };
 }
 
 /** Pull a camera that ended up behind a wall back in, widening the lens so the framing holds. */

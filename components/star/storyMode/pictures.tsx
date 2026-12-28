@@ -2,14 +2,26 @@
 /**
  * THE STORY'S PICTURES: the cover, one a chapter, one an ending; and the plain light of a place, for the moment before
  * a picture is there and for a phone that cannot run 3D. Every picture is a still of the story's own 3D
- * (scripts/story-mode/film.mjs --stills), public/star/story/*.webp.
+ * (scripts/story-mode/places.mjs), public/star/story/*.webp.
  */
 import { useEffect, useRef, useState } from "react";
+import stills from "@/lib/star/storyMode/stills.json";
 import type { StoryMood, StoryPlace } from "@/lib/star/storyMode/types";
 
-/** The stills there are (a name that is not here shows the plain light only). */
-const HAVE = new Set<string>([]);
-export const pic = (name: string): string | null => (HAVE.has(name) ? `/star/story/${name}.webp` : null);
+/** The stills there are: place- is the score card's, wide- is what the place's scenes open on, for the wait before one (a name that is not here shows the plain light only). */
+const HAVE = new Set<string>(stills);
+/** The cover, the chapters and the endings are the places themselves. (Chapter 5 is Dad's van: until it is there, the car park it stands in.) */
+const SAME: Record<string, string> = {
+  cover: "wide-rec-rain", ch1: "place-rec-rain", ch2: "wide-training-ground-overcast", ch3: "wide-cage-night", ch4: "wide-tunnel-floodlit",
+  ch5: "wide-car-park-night", ch6: "wide-rec-golden", ch7: "wide-office-indoor-warm", ch8: "wide-pitch-day",
+  "end-each": "place-pitch-golden", "end-pair": "wide-rec-golden", "end-other": "wide-pitch-golden", "end-both": "wide-carwash-day", "end-telly": "wide-carwash-golden",
+};
+/** A place has two: upright, and for a wide screen (-w). */
+const wide = () => typeof window !== "undefined" && window.innerWidth >= window.innerHeight;
+export const pic = (word: string): string | null => { const name = SAME[word] ?? word; return HAVE.has(name) ? `/star/story/${name}${/^(place|wide)-/.test(name) && wide() ? "-w" : ""}.webp` : null; };
+/** Fetched and ready to draw, before it is needed. */
+export function fetchPicture(name: string) { const src = pic(name); if (!src || typeof Image === "undefined") return; const im = new Image(); im.src = src; void im.decode?.().catch(() => {}); kept.set(name, im); }
+const kept = new Map<string, HTMLImageElement>();
 
 /** The light of each mood, top to bottom: sky, far away, ground. */
 const LIGHT: Record<StoryMood, string> = {
@@ -26,7 +38,8 @@ const LIGHT: Record<StoryMood, string> = {
 export const lightOf = (mood: StoryMood): string => LIGHT[mood] ?? LIGHT.overcast;
 
 /** A still over its plain light: dark until it has decoded, never half drawn. */
-export function Picture({ name, mood = "overcast", position }: { name: string; mood?: StoryMood; position?: string }) {
+/** `now`: it is a cut, there from the first frame, never faded in. */
+export function Picture({ name, mood = "overcast", position, now }: { name: string; mood?: StoryMood; position?: string; now?: boolean }) {
   const src = pic(name);
   const [ready, setReady] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
@@ -42,7 +55,7 @@ export function Picture({ name, mood = "overcast", position }: { name: string; m
   return (
     <div className="sty-fill" style={{ background: lightOf(mood) }} aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img ref={ref} src={src} alt="" decoding="async" draggable={false} className="sty-pic" data-ready={ready ? "" : undefined} style={position ? { objectPosition: position } : undefined} />}
+      {src && <img ref={ref} src={src} alt="" decoding="async" draggable={false} className="sty-pic" onError={(e) => { e.currentTarget.hidden = true; }} data-ready={ready || now ? "" : undefined} data-now={now ? "" : undefined} style={position ? { objectPosition: position } : undefined} />}
     </div>
   );
 }

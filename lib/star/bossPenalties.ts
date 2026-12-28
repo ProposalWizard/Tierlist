@@ -61,8 +61,8 @@ export function bossGain(hits: number): number {
 export function askLine(s: Spot, kick: number, rng: () => number): string {
   const where = SPOT_LABEL[s];
   const lines = kick === 0
-    ? [`Show me. ${cap(where)} corner.`, `Let's see it. Put it ${where}.`, `First one: ${where}.`]
-    : [`Now ${where}.`, `Next: ${where}. Don't think about it.`, `${cap(where)}. Go on.`];
+    ? [`Go on, then. ${cap(where)} corner.`, `Right. Put it ${where}.`, `First one, ${where}.`]
+    : [`Now ${where}.`, `Then ${where}. Don't think about it.`, `${cap(where)}. Go on.`];
   return lines[Math.floor(rng() * lines.length)].replace("middle corner", "middle");
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);

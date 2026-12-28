@@ -127,9 +127,9 @@ describe("the order", () => {
     expect([...l].sort((a, b) => usual(a, b)).map((r) => r.v.title)).toEqual(["late", "today early", "today late", "today some time", "Friday", "new idea", "old idea", "out Sunday", "out Monday"]); expect(sorted(l, "", names).map((r) => r.v.title)[0]).toBe("late");
   });
   it("sorts by any heading, both ways, with empty ones last both times", () => {
-    const l = [card("10 clubs", { who: "u_mikey", hook: "Quiz" }), card("9 clubs", { who: "u_harry", stage: "making" }), card("Ángel", { hook: "Question", stage: "review" })].map(row), t = (s: string) => sorted(l, s, names).map((r) => r.v.title);
+    const l = [card("10 clubs", { who: "u_mikey", series: "Quiz" }), card("9 clubs", { who: "u_harry", stage: "making" }), card("Ángel", { series: "Question", stage: "review" })].map(row), t = (s: string) => sorted(l, s, names).map((r) => r.v.title);
     expect(t("title")).toEqual(["9 clubs", "10 clubs", "Ángel"]); expect(t("-title")).toEqual(["Ángel", "10 clubs", "9 clubs"]); expect(t("who")).toEqual(["9 clubs", "10 clubs", "Ángel"]); expect(t("-who")).toEqual(["10 clubs", "9 clubs", "Ángel"]);
-    expect(t("hook")).toEqual(["Ángel", "10 clubs", "9 clubs"]); expect(t("-hook")).toEqual(["10 clubs", "Ángel", "9 clubs"]); expect(t("-stage")).toEqual(["Ángel", "9 clubs", "10 clubs"]); expect(t("nonsense")).toEqual(sorted(l, "", names).map((r) => r.v.title));
+    expect(t("series")).toEqual(["Ángel", "10 clubs", "9 clubs"]); expect(t("-series")).toEqual(["10 clubs", "Ángel", "9 clubs"]); expect(t("-stage")).toEqual(["Ángel", "9 clubs", "10 clubs"]); expect(t("nonsense")).toEqual(sorted(l, "", names).map((r) => r.v.title));
   });
   it("folds away what has been out for two weeks, unless that is all there is", () => {
     const old = [card("a", { stage: "posted", outAt: 1 }), card("b", { stage: "posted", outAt: 2 })].map(row), one = row(card("c")); expect(fold([one, ...old], false)).toEqual({ shown: [one], folded: 2 }); expect(fold([one, ...old], true).shown.length).toBe(3); expect(fold(old, false)).toEqual({ shown: old, folded: 0 });

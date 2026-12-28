@@ -141,6 +141,7 @@ export function snappyBuildUp(b: FhrBuildUp, capS: number): FhrBuildUp {
     posAt: (key, t) => b.posAt(key, T(t)),
     passStart: ps.slice(first).map((t) => Math.max(0, sh(t))),
     passEnd: pe.slice(first).map(sh),
+    ...(b.passMen ? { passMen: b.passMen.slice(first) } : {}),
     acts: b.acts.slice(first).map((a) => ({ ...a, t0: Math.max(0, sh(a.t0)), t1: sh(a.t1) })),
     actOwners: b.actOwners.slice(first),
     passChecks: b.passChecks.filter((c) => c.pass >= first).map((c) => ({ ...c, pass: c.pass - first })),

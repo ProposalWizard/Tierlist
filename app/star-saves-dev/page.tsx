@@ -14,6 +14,7 @@ import PageGuide from "@/components/admin/PageGuide";
 import SaveBar from "@/components/star/SaveBar";
 import SaveTimesLines from "@/components/star/SaveTimesLines";
 import SaveSlotsPanel from "@/components/star/SaveSlotsPanel";
+import { AppBackupView } from "@/components/app/AppBackupCard";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { correctedWords, failureWords, otherDeviceWords, twoVersionsWords, type BarWords } from "@/lib/star/saveBarWords";
 import type { SaveFailure, SaveTimes } from "@/lib/star/storage";
@@ -121,6 +122,14 @@ export default function SaveMessagesPage() {
               fetchOnline={async () => ({ check: "ok", slots: [] })} fetchAccount={fetchAccount}
               onSwitch={() => {}} onStartNew={() => {}} onDelete={() => {}} onSavesChanged={() => setVersion((v) => v + 1)} />
           )}
+        </Panel>
+
+        <Panel title="The phone app's sign-in card (off: not in any app yet)">
+          <div style={{ display: "grid", gap: 6 }}>
+            <AppBackupView account={null} onSignIn={() => {}} onSignOut={() => {}} />
+            <AppBackupView account={{ id: "x", email: "alex@example.com" }} onSignIn={() => {}} onSignOut={() => {}} />
+            <AppBackupView account={{ id: "x", email: null, expired: true }} onSignIn={() => {}} onSignOut={() => {}} />
+          </div>
         </Panel>
       </div>
       <PageGuide page="/star-saves-dev" corner="bottom-left" />

@@ -2,7 +2,7 @@
  "id": "arc-the-pile-on",
  "title": "Four thousand messages",
  "owner": "sister",
- "summary": "You miss a penalty and your phone has four thousand messages on it by the time you're on the coach. Your sister tells you not to read them. The post you write. Penalties with the coach in the dark. A season on, another penalty.",
+ "summary": "You lost. Getting on the team coach the sat nav said TURN AROUND WHERE POSSIBLE, and you laughed, for about a second, and somebody filmed the second. Four thousand messages. One of them wants to know if the wardrobe's still available.",
  "size": "medium",
  "about": {
   "who": [
@@ -48,18 +48,28 @@
  "ends": [
   {
    "id": "the-next-one",
-   "title": "The next one",
-   "text": "You missed a penalty and four thousand people told you so. You took the next one, a season on, and scored it, and turned your phone off before you looked."
+   "title": "Where possible",
+   "text": "They sing it now, when you're losing. TURN AROUND, WHERE POSSIBLE. It fits a tune. The gaffer's had the driver get a map."
   },
   {
    "id": "off-the-post",
-   "title": "Off the post",
-   "text": "You missed a penalty, then another one, a season later, off the post. Your sister turned up at the training ground with a cake that said \"STILL MY BROTHER\"."
+   "title": "Still my brother",
+   "text": "You laughed twice. It was a good cake. The shop put a photo of it in the window, and that got two thousand messages."
   },
   {
    "id": "phone-off",
-   "title": "Phone off",
-   "text": "After the pile-on you turned the app off and never turned it back on. You find out what people think from your sister, who edits it."
+   "title": "With the batteries",
+   "text": "Your phone lives in with the batteries on a Saturday. You never found out about the wardrobe."
+  },
+  {
+   "id": "the-bucket",
+   "title": "Bit of water",
+   "text": "The bucket goes round every time you lose now. New lads always ask if there's water in it. Nobody tells them."
+  },
+  {
+   "id": "the-wardrobe",
+   "title": "The wardrobe",
+   "text": "{sister.short} sold him hers. He came for it in a van, and he said sorry about the football."
   }
  ],
  "promises": {
@@ -81,7 +91,7 @@
    },
    "dueText": "Thursday, under the floodlights",
    "kept": {
-    "text": "He writes your score on the back of his hand and shows you on Friday.",
+    "text": "He's written your score on the side of the bucket.",
     "npc": [
      {
       "slot": "coach",
@@ -97,7 +107,7 @@
     ]
    },
    "broken": {
-    "text": "\"Thursday, you said. Bag's still by the goal.\"",
+    "text": "\"Thursday, you said. I'd filled the bucket.\"",
     "npc": [
      {
       "slot": "coach",
@@ -119,12 +129,12 @@
  "beats": [
   {
    "id": "pon-1-miss",
-   "title": "Four thousand",
+   "title": "About a second",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pon-1-miss",
-    "title": "Four thousand",
+    "title": "About a second",
     "category": "media",
     "place": "home:sofa",
     "size": "medium",
@@ -141,7 +151,8 @@
      ]
     },
     "setup": [
-     "You missed a penalty in the eighty-ninth minute and you lost. By the time you're on the coach your phone has four thousand messages on it. Some of them have your mum's address in."
+     "You lost. Getting on the coach after, nobody was speaking, and the sat nav said TURN AROUND WHERE POSSIBLE. You laughed, for about a second. Somebody filmed the second.",
+     "You're home now. You've got four thousand messages."
     ],
     "talk": {
      "start": "s1",
@@ -149,26 +160,28 @@
       "s1": {
        "who": "sister",
        "say": [
-        "{sister.short}: \"Don't read them. I mean it. Give me your password, I'll go through them and tell you about the nice ones.\""
+        "\"are you reading them\"",
+        "\"look dont read them\"",
+        "\"whats your password ill do it\""
        ],
        "replies": [
         {
          "id": "read",
-         "label": "\"I'm reading them.\"",
+         "label": "\"reading them now\"",
          "tone": "reckless",
          "end": "read",
          "told": "reading"
         },
         {
          "id": "off",
-         "label": "\"Thanks. Phone's off.\"",
+         "label": "\"phones going off\"",
          "tone": "calm",
          "end": "off",
          "told": "phone-off"
         },
         {
          "id": "give",
-         "label": "Give her the password.",
+         "label": "\"its your birthday\"",
          "tone": "kind",
          "end": "gave",
          "told": "password"
@@ -179,7 +192,7 @@
      "ends": {
       "read": [
        {
-        "text": "You read them till two in the morning. Some of them were written by children. You remember the kids' ones best.",
+        "text": "You read them till two in the morning. Most of them can't spell your name. One man's sent you a photo of his leg. One man wants to know if the wardrobe's still available.",
         "effects": {
          "energy": -8
         },
@@ -198,7 +211,7 @@
       ],
       "off": [
        {
-        "text": "You turn it off. It sits on the coach seat next to you like it's breathing.",
+        "text": "You put it in the drawer with the batteries. About eleven you go and check it's off. About twelve you go and check it's off.",
         "arc": {
          "set": {
           "path": "off"
@@ -208,7 +221,7 @@
       ],
       "gave": [
        {
-        "text": "She goes through all four thousand. She sends you nine. Then she reports two hundred and blocks the rest. She doesn't tell you what the others said.",
+        "text": "\"aw\" she puts. Then: \"oh the password\" She does all of them. It takes her till three, and she's on earlies. You ask her what they say. \"theres a man wants to know if the wardrobes still available\" she puts.",
         "npc": [
          {
           "slot": "sister",
@@ -245,12 +258,12 @@
      }
     ]
    },
-   "hint": "Your phone after the game",
+   "hint": "Your phone won't stop",
    "cutscene": "cs-sofa-text"
   },
   {
    "id": "pon-2-post",
-   "title": "The post",
+   "title": "A lion",
    "stage": "3d",
    "after": {
     "beat": "pon-1-miss",
@@ -261,9 +274,9 @@
    },
    "event": {
     "id": "arc-pon-2-post",
-    "title": "The post",
+    "title": "A lion",
     "category": "media",
-    "place": "training:corridor",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -275,19 +288,21 @@
      ]
     },
     "setup": [
-     "The club's media lad has a draft for you to post. Your sister has a different draft. You have a third, which is mostly swearing.",
-     "{if told(reading)}{sister.short}: \"You said you were reading them. Stop now.\"{/if}{if told(phone-off)}{sister.short}: \"Phone off, you said. Keep it off.\"{/if}{if told(password)}{sister.short}: \"I've read them all. Most are nice.\"{/if}"
+     "The club's media lad has sent you something to post. It says GUTTED. WE GO AGAIN, and there's a lion on it.",
+     "{if told(reading)}\"are you still reading them\" says {sister.short}. You are.{/if}{if told(phone-off)}Your phone's been on for four minutes.{/if}",
+     "{if told(password)}\"i didnt write that\" says {sister.short}. \"did you write that\"{/if}"
     ],
     "choices": [
      {
       "id": "own",
-      "label": "Post: \"My fault. I'll take the next one.\"",
-      "tone": "brave",
+      "label": "Post what the sat nav said.",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "A lot of the messages stop. A few get worse. A boy of nine sends a drawing of you scoring.",
+        "text": "Half of them think it's the best thing they've ever read. The other half want to know why you lost, then. On Monday the gaffer's stood by the coach with the driver. They're both looking at the sat nav.",
         "effects": {
-         "fans": 3
+         "fans": 3,
+         "boss": -3
         },
         "remember": [
          {
@@ -300,24 +315,25 @@
          "set": {
           "post": "own"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
      {
       "id": "club",
-      "label": "Post the club's one.",
+      "label": "Post the lion.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "\"Gutted. We go again.\" Nobody's sure you wrote it. You didn't.",
+        "text": "Nobody thinks you wrote it. Eleven other players at five other clubs have posted the same lion.",
         "arc": {
          "set": {
           "post": "club"
          }
         },
-        "cutscene": "cs-handshake"
+        "effects": {
+         "boss": 1
+        }
        }
       ]
      },
@@ -327,13 +343,12 @@
       "silent": true,
       "outcomes": [
        {
-        "text": "You post nothing. The messages slow down on their own by Thursday.",
+        "text": "By Thursday they've all gone off to shout at a weatherman.",
         "arc": {
          "set": {
           "post": "none"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -350,11 +365,11 @@
      }
     ]
    },
-   "hint": "Do you say anything?"
+   "hint": "The club's sent you something to post"
   },
   {
    "id": "pon-3-pens",
-   "title": "Penalties in the dark",
+   "title": "Phone in the bucket",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -367,9 +382,9 @@
    "n": 2,
    "event": {
     "id": "arc-pon-3-pens",
-    "title": "Penalties in the dark",
+    "title": "Phone in the bucket",
     "category": "media",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -378,6 +393,9 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
     "setup": [],
@@ -387,19 +405,25 @@
       "c1": {
        "who": "coach",
        "say": [
-        "{coach.name} keeps you back. The floodlights on pitch two, a bag of balls. \"You'll get another one. Might be next week. So we take ten now, and we take them till you're bored.\""
+        "It's nearly dark. {coach.name}'s kept you back, and he's got a bag of balls and a bucket. \"Phone,\" he says. He means in the bucket. \"Come on. Ten pens, then you can have it back.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Feed me.\"",
-         "tone": "brave",
+         "label": "Put it in the bucket.",
+         "tone": "calm",
          "goto": "play"
         },
         {
+         "id": "ask",
+         "label": "\"Is there water in that?\"",
+         "tone": "confident",
+         "goto": "w"
+        },
+        {
          "id": "no",
-         "label": "\"I don't want to think about penalties.\"",
-         "tone": "honest",
+         "label": "\"I'm off home.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -408,40 +432,40 @@
        "activity": {
         "mode": "challenge",
         "name": "Ten in the dark",
-        "intro": "Ten penalties under the lights, the coach in goal, till you're bored.",
+        "intro": "Ten penalties with the lights on a timer. Your phone's in the bucket, and it's buzzing.",
         "dials": {
          "rounds": [
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Penalty spot. Pick it before you run up.\""
+           "line": "\"Pick your spot. Not that one.\""
           },
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Corners. No keeper. Just the corner.\""
+           "line": "\"Just the corners. I'll get out of the way.\""
           },
           {
            "kind": "lights-out",
            "balls": 2,
-           "line": "\"Lights off. You don't need to see the keeper.\""
+           "line": "\"That's the timer gone. Carry on.\""
           },
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "\"I'll shout a side as you run. Ignore me.\""
+           "line": "\"I'm going to shout a side. Don't listen to me.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Eighty-ninth minute.\""
+           "line": "\"Last one. Then you can have it back.\""
           }
          ],
          "keeperSlot": "coach",
          "lines": {
-          "keeper:saved": "\"I saved it. So what. Next one.\"",
-          "hit": "\"Next one.\"",
-          "wrong": "\"Good. You ignored me.\"",
-          "double:hit": "\"Eighty-ninth minute. Done.\""
+          "keeper:saved": "\"Ow. Saved it, though.\"",
+          "hit": "\"And again.\"",
+          "wrong": "\"I said don't listen to me!\"",
+          "double:hit": "\"Right. That'll do.\""
          }
         },
         "score": "balls that count (0-10)",
@@ -484,7 +508,7 @@
       "c-good": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. You're bored, aren't you?\" You are. \"Good. Bored is what we wanted.\""
+        "\"{activity.score},\" he says. He's got your phone out of the bucket and he's drying it on his shorts. \"Never stopped, honestly. I told it you were busy.\""
        ],
        "replies": [
         {
@@ -498,33 +522,54 @@
       "c-poor": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. Again Thursday. And the Thursday after.\""
+        "\"{activity.score},\" he says. He looks in the bucket. He doesn't get it out. \"Thursday,\" he says."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Thursday.\"",
+         "label": "\"Thursday, then.\"",
          "tone": "humble",
          "end": "stopped"
         },
         {
          "id": "every",
-         "label": "\"Every Thursday. Till I'm bored.\"",
-         "end": "poor"
+         "label": "\"Every Thursday.\"",
+         "end": "poor",
+         "tone": "brave"
         }
        ]
       },
       "c-stop": {
        "who": "coach",
        "say": [
-        "You stop. He doesn't push it. \"Thursday, then.\""
+        "You've had enough. He fishes your phone out and gives it a shake. \"Right. Thursday, then,\" he says."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Thursday.\"",
+         "label": "\"Yeah. Thursday.\"",
          "tone": "calm",
          "end": "stopped"
+        }
+       ]
+      },
+      "w": {
+       "who": "coach",
+       "say": [
+        "\"Bit, yeah,\" he says. He holds it out a bit further."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Put it in the bucket.",
+         "tone": "calm",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm off home.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       }
@@ -532,7 +577,7 @@
      "ends": {
       "good": [
        {
-        "text": "You do Thursdays for a month. By the end you take them without thinking.",
+        "text": "You do the next four Thursdays. He's got a different bucket every time. You've stopped asking about the water.",
         "npc": [
          {
           "slot": "coach",
@@ -556,7 +601,7 @@
       ],
       "poor": [
        {
-        "text": "Thursdays for a month. You get better. You don't get bored.",
+        "text": "You do the next four Thursdays. You get a bit better. The phone doesn't. It's gone green down one side.",
         "npc": [
          {
           "slot": "coach",
@@ -573,7 +618,7 @@
       ],
       "no": [
        {
-        "text": "\"Fair.\" He leaves the bag of balls by the goal anyway.",
+        "text": "\"Suit yourself.\" When you drive out he's taking them on his own, in the dark. The bucket's in goal.",
         "arc": {
          "set": {
           "pens": 0
@@ -584,7 +629,7 @@
       ],
       "stopped": [
        {
-        "text": "\"Thursday, then.\" He writes it on the side of the ball bag in marker.",
+        "text": "He writes THURS on the bucket in marker. It's wet, so it comes off, so he writes it on his arm.",
         "arc": {
          "set": {
           "pens": 0
@@ -613,26 +658,26 @@
      }
     ]
    },
-   "hint": "The coach keeps you back"
+   "hint": "{coach.short}'s got a bucket"
   },
   {
    "id": "pon-4-next",
-   "title": "The next one",
+   "title": "Tape",
    "stage": "screen",
    "gameScreen": "match",
    "after": {
     "beat": "pon-1-miss",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     12
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-pon-4-next",
-    "title": "The next one",
+    "title": "Tape",
     "category": "media",
-    "place": "training:corridor",
+    "place": "away:coach",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -641,41 +686,27 @@
     "trigger": {
      "when": [
       "after-match"
+     ],
+     "requires": [
+      "lastLost"
      ]
     },
     "setup": [
-     "A season on. Ninetieth minute, level, penalty. Nobody else moves towards the ball. Your phone is in your bag in the dressing room, and you know exactly where."
+     "You've lost again. There's a lad stood on the wall by the coach with his phone up, doing every face that goes past. Somebody's put tape over the sat nav.",
+     "You sit down. The driver starts the engine. \"Turn around where possible,\" it says, under the tape."
     ],
     "choices": [
      {
       "id": "take",
-      "label": "Pick the ball up.",
+      "label": "Laugh.",
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.pens>=2",
-        "chance": 0.8,
-        "text": "Bored. You've done this a hundred times on Thursdays. Bottom corner. You turn your phone off before you look at it.",
+        "if": "arc.post=='own'",
+        "text": "The back row goes. Then all of it goes, all the way down to the driver. The lad on the wall's laughing that much he's filming his own feet.",
         "effects": {
-         "fans": 6
-        },
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-next-one"
-        }
-       },
-       {
-        "if": "arc.pens<2",
-        "chance": 0.5,
-        "text": "Bottom corner. The keeper goes the right way and it doesn't matter. Your sister rings before you're off the pitch.",
-        "effects": {
-         "fans": 6
+         "fans": 6,
+         "boss": -3
         },
         "npc": [
          {
@@ -688,9 +719,9 @@
         }
        },
        {
-        "text": "Off the post. You stand there. On Monday your sister turns up at the training ground with a cake that says \"STILL MY BROTHER\".",
+        "text": "It's five thousand by the time you're on the motorway. On Monday {sister.short} turns up at the training ground with a cake. It says STILL MY BROTHER. The man in the shop had asked her what you'd done.",
         "effects": {
-         "fans": -2
+         "fans": -3
         },
         "npc": [
          {
@@ -706,12 +737,12 @@
      },
      {
       "id": "leave",
-      "label": "Let someone else take it.",
+      "label": "Put your hood up.",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='gave' || arc.post=='none'",
-        "text": "Someone else scores it. You never did turn the app back on. Your sister tells you what people think, edited.",
+        "if": "arc.path=='gave'",
+        "text": "You put your hood up. So does everybody else. It looks like a coach full of monks. {sister.short} does your messages. \"only 900\" she puts. \"the wardrobe mans called round\"",
         "effects": {
          "fans": -1
         },
@@ -729,24 +760,62 @@
          }
         ],
         "arc": {
-         "end": "phone-off"
+         "end": "the-wardrobe"
         }
        },
        {
-        "text": "Someone else misses it. You know exactly what his phone looks like right now. You text him first.",
+        "text": "You put your hood up. So does everybody else. It looks like a coach full of monks. On Monday it's on a T-shirt.",
         "effects": {
-         "team": 2
+         "fans": -1
         },
         "npc": [
          {
           "slot": "sister",
-          "bond": 4
+          "bond": 2
          }
         ],
         "arc": {
          "end": "phone-off"
         }
        }
+      ]
+     },
+     {
+      "id": "bucket",
+      "label": "\"Where's that bucket?\"",
+      "outcomes": [
+       {
+        "text": "{coach.short} has got it under his seat. He comes down the middle with it, and one by one they put their phones in. Somebody says, \"Hang on, is there water in this?\" \"Bit, yeah,\" you both say.",
+        "effects": {
+         "team": 6
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6,
+          "respect": 4
+         },
+         {
+          "slot": "sister",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "passed-the-bucket-round",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-bucket"
+        }
+       }
+      ],
+      "tone": "confident",
+      "requires": [
+       "arc.pens>=1",
+       "sameClub"
       ]
      }
     ],
@@ -762,17 +831,17 @@
      }
     ]
    },
-   "hint": "A season on, a penalty"
+   "hint": "You've lost again"
   },
   {
    "id": "pon-3b-thursday",
-   "title": "Thursday, pitch two",
+   "title": "THURS",
    "stage": "3d",
    "event": {
     "id": "arc-pon-3b-thursday",
-    "title": "Thursday, pitch two",
+    "title": "THURS",
     "category": "life",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -784,16 +853,16 @@
      ]
     },
     "setup": [
-     "Thursday. The floodlights are on over pitch two and {coach.short} is standing on the penalty spot with the bag, looking at his watch."
+     "Thursday. The lights are on over the far pitch. {coach.short}'s stood on the penalty spot with the bag and the bucket, looking at his arm."
     ],
     "choices": [
      {
       "id": "take",
-      "label": "Take your ten.",
+      "label": "Put your phone in the bucket.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "Seven out of ten, then eight, then you stop counting. He walks off without saying anything, which from him is a lot.",
+        "text": "The first one hits the bar. After that you stop counting, and so does he. You're in the car before you remember your phone. He's stood by your window with it, dripping.",
         "npc": [
          {
           "slot": "coach",
@@ -818,11 +887,11 @@
      },
      {
       "id": "home",
-      "label": "Go home. You're not in the mood.",
+      "label": "Drive home.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You see the floodlights from the car park. He's still out there with the bag at half six.",
+        "text": "You go out the back way. You can still see the lights from the ring road, and one man under them, holding a bucket.",
         "npc": [
          {
           "slot": "coach",
@@ -853,7 +922,17 @@
      }
     ]
    },
-   "hint": "You told the coach Thursday"
+   "hint": "You told {coach.short} Thursday",
+   "after": {
+    "beat": "pon-3-pens",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "requires": [
+    "promise(p-pens-thursday)"
+   ]
   }
  ]
 }

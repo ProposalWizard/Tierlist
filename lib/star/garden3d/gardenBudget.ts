@@ -95,3 +95,15 @@ export const GARDEN_LEVELS_MEASURED: LevelMeasure[] = [
 
 /** The rider on the saddle, measured on the one body (scripts/perf3d H.rider → rideHorse.ts riderCheck), metres. */
 export const RIDER_MEASURED = { kneeOut: [0.089, 0.087], footOut: [0.027, 0.04], ironGap: [0.076, 0.095], hipsOverSeat: 0 };
+
+/**
+ * EACH LEVEL'S FIRST VIEW, OLD AND NEW (26 Dec 2026: draws, triangles; the bare scene, Medium, settled; upright 390x844, wide 844x390).
+ * Harry's rule: no level heavier than the garden it replaced. 4 and 5: the old garden stood at the same spot. 2 and 3: the old one
+ * opened at the front gate, so that is what it is held to. tests/star/gardenWeight.mts.
+ */
+export const GARDEN_FIRST_VIEW: { level: number; screen: "upright" | "wide"; old: [number, number]; now: [number, number] }[] = [
+  { level: 2, screen: "upright", old: [97, 54_345], now: [41, 39_108] }, { level: 2, screen: "wide", old: [176, 152_371], now: [57, 60_169] },
+  { level: 3, screen: "upright", old: [97, 54_345], now: [32, 38_197] }, { level: 3, screen: "wide", old: [176, 158_251], now: [36, 33_701] },
+  { level: 4, screen: "upright", old: [25, 50_567], now: [29, 39_273] }, { level: 4, screen: "wide", old: [29, 50_881], now: [33, 39_587] },
+  { level: 5, screen: "upright", old: [26, 44_861], now: [30, 33_855] }, { level: 5, screen: "wide", old: [57, 61_623], now: [64, 58_210] },
+];

@@ -228,7 +228,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "sharp-keeper",
     label: "Keeper's on fire",
-    blurb: "Their keeper has turned up in the mood of his life. He is saving things he has no business saving.",
+    blurb: "He's saved everything today. He saved one with his face.",
     stages: KEEPER_STAGES,
     weight: 0.30,
     flavour: false,
@@ -236,7 +236,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "cold-keeper",
     label: "Gives nothing away",
-    blurb: "This one does not flinch. He waits, he watches, and he tells you absolutely nothing before you strike it.",
+    blurb: "He doesn't move. He just looks at you. He won't go anywhere till you've hit it.",
     // Was "penalties"; the trial's penalties are the shootout now (1 Oct
     // 2026). It reaches the shootout's keeper through `shootoutSetup`
     // (trialStages.ts).
@@ -253,7 +253,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "big-wall",
     label: "One more in the wall",
-    blurb: "They have put an extra body in front of you. Round it or over it — there is no through it.",
+    blurb: "They've stuck an extra man in the wall. Round him or over him. Not through him.",
     stages: ["freeKicks"],
     weight: 0.22,
     flavour: false,
@@ -261,7 +261,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "long-range",
     label: "Pushed further out",
-    blurb: "The coach keeps waving the ball back. Every one of these is from further than you would pick.",
+    blurb: "The coach keeps saying back a bit. Back a bit. Every one's from further out.",
     stages: ["freeKicks"],
     weight: 0.25,
     flavour: false,
@@ -269,7 +269,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "quick-feet",
     label: "They're rapid",
-    blurb: "Whoever these lads are, they are quick. You are not going to stroll past anybody today.",
+    blurb: "These lads are quick. One of them's still in his school PE kit, and he's quick.",
     stages: ["dribbling"],
     weight: 0.25,
     flavour: false,
@@ -277,7 +277,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "extra-man",
     label: "An extra body",
-    blurb: "Somebody has been thrown into the last wave. One more to beat than the man before you had.",
+    blurb: "There's an extra one at the end. The lad before you didn't get an extra one.",
     stages: ["dribbling"],
     weight: 0.20,
     flavour: false,
@@ -285,7 +285,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "snap-decision",
     label: "No time on it",
-    blurb: "They are closing you down the instant you look up. Whatever you see, you see it fast.",
+    blurb: "They're on you as soon as you look up. So look up sooner.",
     stages: ["vision"],
     weight: 0.28,
     flavour: false,
@@ -293,7 +293,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "crowded-picture",
     label: "Busy in there",
-    blurb: "More bodies than the picture wants. Finding the right one means discounting the wrong ones first.",
+    blurb: "It's packed in there. They're all shouting for it. Most of them are marked.",
     stages: ["vision"],
     weight: 0.20,
     flavour: false,
@@ -301,7 +301,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "tight-margins",
     label: "Nothing in it",
-    blurb: "Nobody is properly free. The best ball today is barely better than the second best.",
+    blurb: "Nobody's really free. They've all got their hands up.",
     stages: ["vision"],
     weight: 0.25,
     flavour: false,
@@ -309,7 +309,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "legend-watching",
     label: "Somebody's watching",
-    blurb: "A face you have seen lift trophies is standing by the dugout with his arms folded. Nobody says why.",
+    blurb: "There's a man by the dugout in a big coat. He used to be on your wall.",
     stages: TRIAL_STAGES,
     weight: 0,
     flavour: true,
@@ -317,7 +317,7 @@ export const TRIAL_ADVERSITY: TrialAdversityEvent[] = [
   {
     id: "packed-touchline",
     label: "Three deep on the touchline",
-    blurb: "Word got round. There are more people watching a trial than watched your last four games put together.",
+    blurb: "Word's got round. They're three deep, and somebody's selling tea.",
     stages: TRIAL_STAGES,
     weight: 0,
     flavour: true,

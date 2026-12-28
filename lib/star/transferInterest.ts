@@ -125,6 +125,18 @@ function curve(x: number, pts: [number, number][]): number {
   return pts[pts.length - 1][1];
 }
 
+/**
+ * THE YOUNG LIFT (24 Dec 2026, from the full playtest: "reach the top faster").
+ * A careful player who scores well got to the Premier League at 25 or 26, so
+ * the best part of the game came after ten seasons. A good season (reach
+ * YOUNG_FROM_REACH and up, about half a B) by a player this young now grades
+ * higher, so bigger clubs come for him. The ceiling is still MAX_REACH.
+ */
+export const YOUNG_FROM_REACH = 0.5;
+export function youngLift(age: number): number {
+  return age <= 19 ? 0.7 : age === 20 ? 0.6 : age === 21 ? 0.5 : age === 22 ? 0.3 : 0;
+}
+
 /** Goals + half the assists, a game → reach. 2 a game is the crazy season. */
 export const CONTRIBUTION_CURVE: [number, number][] = [[0, -0.5], [0.25, 0], [0.5, 1], [1, 2], [2, 3]];
 /** Average match rating → reach. */
@@ -168,6 +180,8 @@ export function seasonReport(career: CareerState, window: WindowKind = "summer")
   }
   // Star Man most weeks: a little more.
   if (apps > 0) reach += 0.5 * Math.min(1, s.starMan / apps);
+  // A young player's good season is worth more: clubs buy what he will become.
+  if (reach >= YOUNG_FROM_REACH) reach += youngLift(career.player.age);
   const minApps = window === "january" ? MIN_APPS_JANUARY : MIN_APPS_SUMMER;
   if (apps < minApps) reach = Math.min(reach, 0);
   reach = Math.max(-1, Math.min(MAX_REACH, reach));
@@ -334,12 +348,12 @@ function interestFor(margin: number): InterestLevel {
 const GROUP_WORD = { GK: "keeper", DEF: "defender", MID: "midfielder", WIDE: "winger", ATT: "striker" } as const;
 
 function whyLine(level: InterestLevel, gap: boolean, group: keyof typeof GROUP_WORD, step: number): string {
-  if (gap) return `We need a ${GROUP_WORD[group]}, and we want you.`;
-  if (step >= 2) return "Nobody's had a season like yours. We want you up here.";
-  if (level === "Desperate") return "We've wanted you all season.";
-  if (level === "Very keen") return "You're top of our list.";
-  if (level === "Keen") return "We like what we've seen.";
-  return "We'd like to talk.";
+  if (gap) return `We need a ${GROUP_WORD[group]}. We've needed one for ages.`;
+  if (step >= 2) return "What a season that was. Come and do it up here.";
+  if (level === "Desperate") return "I've rung your agent four times. He'll say he's been busy.";
+  if (level === "Very keen") return "There's a list. You're at the top. I'm looking at it now.";
+  if (level === "Keen") return "We've been to see you twice. We paid to get in.";
+  return "Have you got five minutes? It's only to talk.";
 }
 
 /** The club's European competition this season, if the game knows it. */

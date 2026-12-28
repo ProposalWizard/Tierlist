@@ -60,8 +60,10 @@ export class Store {
   private ring(what: string) { if (this.hush) { this.waiting.add(what); return; } this.stamps.set(what, (this.stamps.get(what) ?? 0) + 1); this.ears.get(what)?.forEach((f) => f()); }
   /** Many changes, one time drawing. */
   many<R>(fn: () => R): R { this.hush++; try { return fn(); } finally { if (!--this.hush) { const w = [...this.waiting]; this.waiting.clear(); w.forEach((x) => this.ring(x)); } } }
-  /** Its name was changed here; the hub's answer follows. */
-  named(title: string) { if (this.board) { this.board = { ...this.board, title }; this.ring("board"); } }
+  /** What you did to the whiteboard itself shows at once; the hub's answer follows. */
+  private now(set: Partial<Board>) { if (this.board) { this.board = { ...this.board, ...set }; this.ring("board"); } }
+  named(title: string) { this.now({ title }); }
+  shelved(on: boolean) { this.now({ archivedAt: on ? Date.now() : null }); }
   readonly onAny = this.on("any"); readonly stampAny = this.stamp("any");
   private tell(id: string) { this.ring(id); for (const a of this.ties.get(id) ?? []) if (a !== id) this.ring(a); this.ring("any"); }
 

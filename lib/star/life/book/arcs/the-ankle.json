@@ -1,8 +1,8 @@
 {
  "id": "arc-the-ankle",
- "title": "Same ankle",
+ "title": "I add four",
  "owner": "physio",
- "summary": "You go over on your ankle on the far corner of pitch two. The physio says two days off it; you want Saturday. A season on, same corner, same ankle.",
+ "summary": "You go over on your ankle, in the dip by the drain. The physio wants a number out of ten. Whatever you tell her, she adds four.",
  "size": "small",
  "about": {
   "who": [
@@ -34,25 +34,25 @@
  "ends": [
   {
    "id": "told-her",
-   "title": "Told her straight",
-   "text": "You went over on the same ankle twice, and both times you limped straight to the physio."
+   "title": "Two days in a bucket",
+   "text": "You told her. You had two days with your foot in a bucket, and it was fine by the Friday."
   },
   {
    "id": "the-same-ankle",
-   "title": "The same ankle",
-   "text": "You ran it off twice. The ankle has a click in it now."
+   "title": "On the stairs",
+   "text": "It clicks. You can hear it on the stairs."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ank-1",
-   "title": "Over on it",
+   "title": "A kiddie's bucket",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ank-1",
-    "title": "Over on it",
+    "title": "A kiddie's bucket",
     "category": "injury",
     "place": "compound:physio-room",
     "size": "small",
@@ -69,7 +69,7 @@
      ]
     },
     "setup": [
-     "Small-sided game, far corner of pitch two, the dip by the drain. You go over on your right ankle and hear it before you feel it. {physio.name} is already walking over with the ice."
+     "You've gone over on your ankle, in the far corner of pitch two. There's a dip there, by the drain. {physio.name}'s got your sock off, and she's pressing things."
     ],
     "talk": {
      "start": "p1",
@@ -77,7 +77,33 @@
       "p1": {
        "who": "physio",
        "say": [
-        "She presses on the outside of it and watches your face. \"Ligament, not bone. Ice tonight, nothing on it for two days, then we'll see. Saturday's probably not happening.\""
+        "\"Does that hurt? Out of ten.\""
+       ],
+       "replies": [
+        {
+         "id": "low",
+         "label": "\"Two.\"",
+         "tone": "reckless",
+         "goto": "p2"
+        },
+        {
+         "id": "high",
+         "label": "\"Seven.\"",
+         "tone": "honest",
+         "goto": "p3"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "goto": "p4"
+        }
+       ]
+      },
+      "p2": {
+       "who": "physio",
+       "say": [
+        "\"So, six.\" She's writing it down. \"I add four. I've got two little girls and twenty-five footballers. Right. Bucket. Two days, and you don't put it down.\""
        ],
        "replies": [
         {
@@ -87,41 +113,49 @@
          "end": "rest"
         },
         {
-         "id": "strap",
-         "label": "\"Strap it. I'll play.\"",
+         "id": "play",
+         "label": "\"It's gone down to a one.\"",
          "tone": "reckless",
-         "goto": "p2"
-        },
-        {
-         "id": "needle",
-         "label": "\"Is there anything you can give me?\"",
-         "tone": "reckless",
-         "goto": "p2"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "rest"
+         "end": "played"
         }
        ]
       },
-      "p2": {
+      "p3": {
        "who": "physio",
        "say": [
-        "\"No. You can be stupid on Saturday if the gaffer lets you. I'm not helping.\""
+        "She stops pressing. \"Nobody says seven. I add four. That's ELEVEN. Oh, hang on, what have you DONE? Bucket. Two days, and you don't put it down.\""
        ],
        "replies": [
         {
          "id": "fine",
-         "label": "\"Fine. Two days.\"",
+         "label": "\"Two days. Fine.\"",
          "tone": "humble",
          "end": "rest"
         },
         {
          "id": "play",
-         "label": "\"I'll ask him myself.\"",
-         "tone": "fiery",
+         "label": "\"It's gone down to a one.\"",
+         "tone": "reckless",
+         "end": "played"
+        }
+       ]
+      },
+      "p4": {
+       "who": "physio",
+       "say": [
+        "\"Right. So that's a nine.\" She's writing it down. \"They go quiet at nine. Bucket. Two days, and you don't put it down.\""
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"Two days. Fine.\"",
+         "tone": "humble",
+         "end": "rest"
+        },
+        {
+         "id": "play",
+         "label": "\"It's gone down to a one.\"",
+         "tone": "reckless",
          "end": "played"
         }
        ]
@@ -130,7 +164,7 @@
      "ends": {
       "rest": [
        {
-        "text": "You sit out two days with your foot in a bucket. It's fine by Friday. You miss Saturday and the team draws.",
+        "text": "You sit there for two days with your foot in ice. It's a kiddie's bucket. It's got a crab on it, and a little spade. One of her girls wants to know when she can have it back.",
         "effects": {
          "matchFitness": -6
         },
@@ -157,7 +191,7 @@
       ],
       "played": [
        {
-        "text": "The gaffer lets you. You play an hour on it strapped like a parcel and it swells up like a grapefruit on the coach home.",
+        "text": "\"So, five,\" she says. You train on it. By teatime it won't go in a shoe. You have to ring her up. \"Out of ten?\" she says.",
         "effects": {
          "matchFitness": -10,
          "boss": 1
@@ -194,7 +228,7 @@
      }
     ]
    },
-   "hint": "You went over on your ankle"
+   "hint": "There's a dip by the drain on pitch two"
   },
   {
    "id": "ank-2",
@@ -224,17 +258,18 @@
      ]
     },
     "setup": [
-     "A season on. The far corner of pitch two, the dip by the drain. You go over on the same ankle, not as bad. Nobody saw.",
-     "{if arc.path=='played'}It clicks when you put weight on it. It's clicked since last season.{/if}"
+     "It's the far corner of pitch two, and the dip by the drain. You've gone over on the same ankle. Nobody saw.",
+     "{if arc.path=='played'}It clicks. It's clicked ever since the last time.{/if}{if arc.path=='rest'}It's not as bad as the last one. You'd say a four.{/if}"
     ],
     "choices": [
      {
       "id": "tell",
-      "label": "Limp in and tell her.",
+      "label": "{if sameClub}Limp in and tell her.{/if}{if !sameClub}Ring your old physio.{/if}",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "{physio.short} looks at it and then out of the window at the drain. That afternoon she rings the groundsman about the dip, and he fills it in.",
+        "if": "arc.path=='rest' && sameClub",
+        "text": "\"Four,\" you say. She stops, with the pen. Then she writes it down. She puts four.",
         "npc": [
          {
           "slot": "physio",
@@ -244,8 +279,48 @@
         ],
         "arc": {
          "end": "told-her"
-        },
-        "cutscene": "cs-physio-room"
+        }
+       },
+       {
+        "if": "arc.path=='rest'",
+        "text": "\"Four,\" you say. You can hear the pen stop. \"Right,\" she says. \"Four.\" It starts again.",
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": 4,
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "told-her"
+        }
+       },
+       {
+        "if": "sameClub",
+        "text": "\"Four,\" you say. \"So, eight,\" she says. She's gone for the bucket.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "told-her"
+        }
+       },
+       {
+        "text": "\"Four,\" you say. \"So, eight,\" she says. \"Has your lot got a bucket?\"",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "told-her"
+        }
        }
       ]
      },
@@ -255,7 +330,8 @@
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "You run it off. It holds. In the shower it's purple and you put your sock on before anyone sees.",
+        "if": "sameClub",
+        "text": "You run it off. It's purple in the shower, and you get your sock on before anybody sees. You get as far as the door. \"Out of ten?\" she says.",
         "effects": {
          "matchFitness": -4
         },
@@ -267,8 +343,22 @@
         ],
         "arc": {
          "end": "the-same-ankle"
+        }
+       },
+       {
+        "text": "You run it off. It's purple in the shower, and you get your sock on before anybody sees. Your phone goes in your bag. It's her. \"hows the ankle,\" it says. \"out of ten\"",
+        "effects": {
+         "matchFitness": -4
         },
-        "cutscene": "cs-handshake"
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "the-same-ankle"
+        }
        }
       ]
      }
@@ -279,9 +369,15 @@
       "slot": "physio",
       "pick": "physio"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "It's a new club, and a different pitch, and there's a dip by the drain here as well. You've gone over on the same ankle. Nobody saw."
+     }
     ]
    },
-   "hint": "A season on, the far corner of pitch two"
+   "hint": "Mind the drain"
   }
  ]
 }

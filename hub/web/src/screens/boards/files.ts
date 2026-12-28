@@ -1,4 +1,5 @@
 /** Pictures and clips dropped, pasted or picked: on the whiteboard at once, saved as soon as they have landed in the hub. */
+import { noteHeight, noteWidth } from "../../../../shared/board";
 import { toast } from "../../kit";
 import { factsOf } from "../../lib/frames";
 import { typeOf, uploadFile } from "../../lib/upload";
@@ -33,7 +34,7 @@ export async function takeFiles(desk: Desk, space: string, files: readonly File[
   const { store } = desk, made: [string, (typeof good)[number]][] = [], put = desk.places(at, exact, good.filter(Boolean).length + words.filter(Boolean).length > 1);
   if (good.length || words.length) store.act(() => {
     for (const g of good) if (g) { const p = put(g.w, g.h), id = store.add({ kind: g.kind, x: Math.round(p.x), y: Math.round(p.y), w: g.w, h: g.h, data: g.data }); store.early(id, { src: URL.createObjectURL(g.blob) }); made.push([id, g]); }
-    for (const t of words) if (t) { const p = put(340, 200); made.push([store.add({ kind: "note", x: Math.round(p.x), y: Math.round(p.y), w: 340, h: 200, data: { text: t.slice(0, 20_000), colour: desk.host.colour.get() } }), null as never]); }
+    for (const t of words) if (t) { const text = t.slice(0, 20_000), w = noteWidth(text), h = noteHeight(text, w), p = put(w, h); made.push([store.add({ kind: "note", x: Math.round(p.x), y: Math.round(p.y), w, h, data: { text, colour: desk.host.colour.get() } }), null as never]); }
   });
   if (made.length) desk.arrived(made.map(([id]) => id));
   if (broken) toast.bad(`${broken === 1 ? "One picture" : `${broken} pictures`} could not be opened here. Save ${broken === 1 ? "it" : "them"} as a JPG or PNG first.`); if (odd) toast.bad("Pictures, videos and plain words can go on a whiteboard. Other files can't.");

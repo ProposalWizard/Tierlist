@@ -1,8 +1,8 @@
 {
  "id": "arc-the-scout",
- "title": "A man with a notebook",
+ "title": "I said don't look",
  "owner": "coach",
- "summary": "At an under-18 game on a Wednesday night there's a man in the stand with a notebook and a big club's coat. The coach says play your game. A season on, you know who he was.",
+ "summary": "It's the under-18s, on a Wednesday night. There's a man in a blue coat, halfway up, with a notebook. Your coach says not to look at him. Your coach can't stop looking at him.",
  "size": "small",
  "about": {
   "who": [
@@ -41,25 +41,30 @@
  "ends": [
   {
    "id": "played-my-game",
-   "title": "Played your game",
-   "text": "A scout came to watch you at eighteen and you played your own game."
+   "title": "Tidy",
+   "text": "You've got one word in a big club's notebook. It's TIDY. The keeper's got four pages."
   },
   {
    "id": "showed-off",
-   "title": "Showed off",
-   "text": "A scout came to watch you at eighteen. You tried every trick you had."
+   "title": "There's a drawing",
+   "text": "You're in a big club's notebook, on page nine. It's mostly the drawing. He's got your legs quite well."
+  },
+  {
+   "id": "helpful",
+   "title": "Helpful",
+   "text": "The man in the blue coat never came back for you. He sent you a card, though. He came back for the keeper. TA, it says."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "sct-1",
-   "title": "Wednesday night",
+   "title": "I said don't look",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sct-1",
-    "title": "Wednesday night",
+    "title": "I said don't look",
     "category": "career",
     "place": "compound:pitch-1",
     "size": "small",
@@ -77,7 +82,7 @@
      ]
     },
     "setup": [
-     "Under-18s, Wednesday night, a crowd of forty. {coach.name} leans in during the warm-up. \"Man in the blue coat, middle of the stand. He's not here for their lot.\""
+     "Under-18s, a Wednesday night. There's about forty people. {coach.name}'s got hold of your bib."
     ],
     "talk": {
      "start": "s1",
@@ -85,50 +90,70 @@
       "s1": {
        "who": "coach",
        "say": [
-        "\"Play your game. Pass it simple, run hard, go home. Don't do anything you wouldn't do on a Tuesday.\""
+        "\"Right. Don't look,\" he says. \"Blue coat. He's got a notebook. I said don't LOOK.\""
        ],
        "replies": [
         {
-         "id": "simple",
-         "label": "\"Simple. Got it.\"",
-         "tone": "calm",
-         "end": "simple"
-        },
-        {
-         "id": "show",
-         "label": "\"I'm going to show him something.\"",
-         "tone": "reckless",
-         "end": "show"
-        },
-        {
          "id": "who",
-         "label": "\"Which club?\"",
+         "label": "\"Who's he here for?\"",
          "tone": "honest",
          "goto": "s2"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "simple"
+         "id": "look",
+         "label": "Have another look.",
+         "tone": "reckless",
+         "goto": "s3"
         }
        ]
       },
       "s2": {
        "who": "coach",
        "say": [
-        "\"Doesn't matter. Play like he's not there.\""
+        "\"Nobody,\" he says. \"Forget I said it.\" He's looking. \"He's writing something. What did you just do?\" You did your lace up."
        ],
        "replies": [
         {
          "id": "simple",
-         "label": "\"Okay.\"",
+         "label": "\"I'll just pass it, then.\"",
          "tone": "calm",
          "end": "simple"
         },
         {
+         "id": "ask",
+         "label": "\"Shall I ask him?\"",
+         "tone": "confident",
+         "end": "ask"
+        },
+        {
          "id": "show",
-         "label": "\"He's there, though.\"",
+         "label": "\"Right. I'm doing the trick.\"",
+         "tone": "reckless",
+         "end": "show"
+        }
+       ]
+      },
+      "s3": {
+       "who": "coach",
+       "say": [
+        "He's waving at you, the man in the blue coat. {coach.short} waves back. \"Now he KNOWS we know,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "simple",
+         "label": "\"I'll just pass it, then.\"",
+         "tone": "calm",
+         "end": "simple"
+        },
+        {
+         "id": "ask",
+         "label": "\"Shall I ask him?\"",
+         "tone": "confident",
+         "end": "ask"
+        },
+        {
+         "id": "show",
+         "label": "\"Right. I'm doing the trick.\"",
          "tone": "reckless",
          "end": "show"
         }
@@ -138,12 +163,12 @@
      "ends": {
       "simple": [
        {
-        "text": "You play simple. Sixty passes, one goal from four yards. The man in the blue coat leaves at seventy minutes.",
+        "text": "You pass it to the nearest man for an hour. He goes with twenty minutes left. He stops behind the goal, on his way out, and he has a chat with your keeper.",
         "npc": [
          {
           "slot": "coach",
-          "respect": 6,
-          "bond": 4
+          "bond": 4,
+          "respect": 6
          }
         ],
         "remember": [
@@ -162,16 +187,37 @@
       ],
       "show": [
        {
-        "text": "You try a rabona in the first minute and lose the ball. You try it again in the second half and it works, and nobody's watching because they're scoring.",
+        "text": "You do the one where you kick it round the back of your other leg. You kick your other leg. When you get up, he's still writing. {coach.short}'s sat down.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "coach",
-          "respect": -2
+          "bond": 2,
+          "respect": -3
          }
         ],
         "arc": {
          "set": {
           "path": "show"
+         }
+        }
+       }
+      ],
+      "ask": [
+       {
+        "text": "\"Your keeper,\" he says. \"What's he like on the bus?\" You tell him. You tell him all sorts. You miss the kick-off. \"And which one are you?\" he says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 1,
+          "respect": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "ask"
          }
         }
        }
@@ -187,29 +233,29 @@
      }
     ]
    },
-   "hint": "There's a scout at the under-18 game"
+   "hint": "There's a man in a blue coat"
   },
   {
    "id": "sct-2",
-   "title": "The blue coat",
+   "title": "Page nine",
    "stage": "3d",
    "after": {
     "beat": "sct-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-sct-2",
-    "title": "The blue coat",
+    "title": "Page nine",
     "category": "career",
     "place": "compound:corridor",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -218,88 +264,246 @@
      ]
     },
     "setup": [
-     "A season on. The man in the blue coat is at your club now, as head of recruitment. He nods at you in the corridor.",
-     "{if arc.path=='simple'}He says your name before you say his.{/if}"
+     "{coach.short}'s in the corridor. He's got something up his jumper. It's a notebook. It was down the back of a seat."
     ],
-    "choices": [
-     {
-      "id": "ask",
-      "label": "Ask what he wrote that night.",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.path=='simple'",
-        "text": "\"Boring. Good boring. That's the best thing I write.\" {coach.short} hears it and grins at the floor.",
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "played-my-game"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "\"Rabona. Lost it. Rabona. Lost it.\" He laughs. \"Then the goal. I nearly wrote you down.\"",
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "showed-off"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     },
-     {
-      "id": "nod",
-      "label": "Nod and keep walking.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='simple'",
-        "text": "He nods back. {coach.short} tells you later he's the reason you got the contract.",
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "played-my-game"
-        },
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "He nods back. He's got a different notebook now.",
-        "npc": [
-         {
-          "slot": "coach",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "showed-off"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "coach",
       "pick": "coach"
      }
-    ]
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "template": "phone-call",
+      "setupSwap": "It's {coach.short}, from your old place. He's found something down the back of a seat. It's a notebook."
+     }
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "coach",
+       "say": [
+        "\"Oi. It's HIS,\" he says. \"The blue coat. I've not read it. You're on page nine.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's it say?\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "post",
+         "label": "\"You want to post that back.\"",
+         "tone": "calm",
+         "end": "post"
+        }
+       ]
+      },
+      "n2": {
+       "who": "coach",
+       "say": [
+        "{if arc.path=='simple'}\"Er. 'Tidy,'\" he says. He turns over. He turns back. \"Yeah, that's it. 'Tidy.'\"{/if}",
+        "{if arc.path=='show'}\"'Falls over,'\" he says. He turns it round a bit. \"There's a drawing.\"{/if}{if arc.path=='ask'}\"'Helpful,'\" he says. \"What were you HELPING him for?\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "keeper",
+         "label": "\"What's it say about the keeper?\"",
+         "tone": "humble",
+         "end": "keeper"
+        },
+        {
+         "id": "you",
+         "label": "\"What's it say about you?\"",
+         "tone": "reckless",
+         "end": "you"
+        },
+        {
+         "id": "page",
+         "label": "\"Tear it out. I'll have that.\"",
+         "tone": "confident",
+         "end": "page"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "post": [
+       {
+        "if": "arc.path=='show'",
+        "text": "He does. He puts a note in with it. HE HAD THE WRONG BOOTS ON, it says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "showed-off"
+        }
+       },
+       {
+        "if": "arc.path=='ask'",
+        "text": "He does. He puts a note in with it. IT'S NOT A BUS SERVICE, it says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "helpful"
+        }
+       },
+       {
+        "text": "He does. He puts a note in with it. HE CAN DO IT LONG AS WELL, it says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "played-my-game"
+        }
+       }
+      ],
+      "keeper": [
+       {
+        "if": "arc.path=='show'",
+        "text": "It's four pages, the keeper. {coach.short} reads you all of it. \"It says he had a lot to do,\" he says.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "showed-off"
+        }
+       },
+       {
+        "if": "arc.path=='ask'",
+        "text": "It's four pages, the keeper. {coach.short} reads you all of it. It's all what you told him. It's got your spelling in.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "helpful"
+        }
+       },
+       {
+        "text": "It's four pages, the keeper. {coach.short} reads you all of it. There's a star next to the kicking.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "played-my-game"
+        }
+       }
+      ],
+      "you": [
+       {
+        "if": "arc.path=='show'",
+        "text": "He has a look. He shuts it. \"It doesn't say anything,\" he says. He's very quiet, the next game. You can hear the birds.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "showed-off"
+        }
+       },
+       {
+        "if": "arc.path=='ask'",
+        "text": "He has a look. He shuts it. \"It doesn't say anything,\" he says. He's very quiet, the next game. You can hear the birds.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "helpful"
+        }
+       },
+       {
+        "text": "He has a look. He shuts it. \"It doesn't say anything,\" he says. He's very quiet, the next game. You can hear the birds.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "played-my-game"
+        }
+       }
+      ],
+      "page": [
+       {
+        "if": "arc.path=='show'",
+        "text": "{if sameClub}He tears it out for you.{/if}{if !sameClub}It comes in the post.{/if} It's you, with your legs crossed. It's not bad. Your mum has it up in the hall.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "showed-off"
+        }
+       },
+       {
+        "if": "arc.path=='ask'",
+        "text": "{if sameClub}He tears it out for you.{/if}{if !sameClub}It comes in the post.{/if} It's got the keeper's phone number on the back.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "helpful"
+        }
+       },
+       {
+        "text": "{if sameClub}He tears it out for you.{/if}{if !sameClub}It comes in the post.{/if} It's one word, in the middle of a page. Your mum has it up in the hall.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "played-my-game"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the man in the blue coat"
+   "hint": "He's left something behind"
   }
  ]
 }

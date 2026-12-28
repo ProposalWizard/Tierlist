@@ -11,14 +11,14 @@ import type { Kind } from "../../shared/lists";
 export interface Door { get(real: string, o: { accept: string; seconds: number }): Promise<Response> }
 export interface Found {
   /** The full link, when a short one was followed. */ url?: string;
-  title?: string; author?: string; authorUrl?: string; kind?: Kind; seconds?: number;
+  title?: string; author?: string; authorUrl?: string; kind?: Kind; seconds?: number; views?: number;
   /** Where a picture may be, best first. */ pictures: string[];
   /** One plain sentence when there was nothing to read. */ note?: string;
 }
 /** A plain no: trying again would give the same answer. Anything else that is thrown may work later. */
 export class Refused extends Error { constructor(message: string) { super(message); this.name = "Refused"; } }
 
-const HOPS = 4, PAGE = 500_000, JSON_MAX = 100_000, PICTURE = 4_000_000;
+const HOPS = 4, PAGE = 500_000, TIKTOK = 1_500_000, JSON_MAX = 100_000, PICTURE = 4_000_000;
 /** Calls to other sites for one link, and after how many calls in one go no new link is started. Cloudflare allows 50 for everything the clock runs at once. */
 export const CALLS = 8, FULL = 10;
 /** It may work later. The words are ours and hold nothing private, so they may go in a log. */
@@ -72,7 +72,7 @@ export function plain(s: unknown, max = 300): string {
   const c = t.slice(0, max - 1).join(""), at = c.lastIndexOf(" "); return `${(at > max * 0.6 ? c.slice(0, at) : c).replace(/[\s,;:.–—-]+$/, "")}…`;
 }
 /** A caption as a title: the hashtags people hang on the end are dropped, unless that is all there is. */
-export const asTitle = (s: unknown, max = 200) => { const t = plain(s, 2000), u = t.replace(/(?:\s*[#＃][^\s#＃]+)+\s*$/u, "").trim(); return plain(u.length > 2 ? u : t, max); };
+export const asTitle = (s: unknown, max = 200) => { const t = plain(s, 2000), u = t.replace(/(?:\s*[#＃][^\s#＃]+)+\s*$/u, "").replace(/\s*[|•·–—-]+\s*$/u, "").trim(); return plain(u.length > 2 ? u : t, max); };
 
 /* ------------------------------------------------ what a page says about itself */
 /** Every <meta> of a page, first one wins. Written to stay quick on a page made to be slow. */
@@ -104,6 +104,16 @@ export function pageSays(html: string, at: string): Omit<Found, "url" | "note"> 
   return { ...(title ? { title: asTitle(title) } : {}), ...(author ? { author: plain(author, 100) } : {}), pictures: pictures.slice(0, 2), ...(s ? { seconds: s } : {}) };
 }
 
+interface TikTok { desc?: unknown; author?: { uniqueId?: unknown; nickname?: unknown }; video?: { cover?: unknown; originCover?: unknown; duration?: unknown }; stats?: { playCount?: unknown }; imagePost?: { images?: { imageURL?: { urlList?: unknown[] } }[] } }
+/**
+ * What TikTok's own page says about its video, or false when it says there is none. Null: the page came without it.
+ * (TikTok's card for other sites, "oembed", has the same empty answer for every video since December 2026, for made-up ones too.)
+ */
+export function tiktokSays(html: string): TikTok | false | null {
+  const m = /<script\b[^>]{0,200}\bid="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]{0,200}>/.exec(html), from = m ? m.index + m[0].length : -1, end = m ? html.indexOf("</script", from) : -1; if (end < 0) return null;
+  try { const v = (JSON.parse(html.slice(from, end)) as { __DEFAULT_SCOPE__?: Record<string, { statusCode?: unknown; itemInfo?: { itemStruct?: TikTok } } | undefined> }).__DEFAULT_SCOPE__?.["webapp.video-detail"]; return v?.itemInfo?.itemStruct ?? (v?.statusCode ? false : null); } catch { return null; }
+}
+
 /* ------------------------------------------------ one link */
 const text = (v: Record<string, unknown>, k: string) => (typeof v[k] === "string" ? (v[k] as string) : "");
 const web = (s: string) => (openWeb(s) ? s.slice(0, 500) : undefined);
@@ -124,9 +134,13 @@ export async function lookUp(link: string, door: Door, o: { /** Look for its len
     const s = o.length ? await length(at, limited(door, 2), stop) : undefined; return { ...got, title: asTitle(text(v, "title")), author: plain(text(v, "author_name"), 100), authorUrl: web(text(v, "author_url")), pictures, ...(s ? { seconds: s } : {}), ...(short ? { kind: "short" as const } : s && s > 180 ? { kind: "long" as const } : {}) };
   }
   if (site === "tiktok" && id) {
-    const r = await json(`https://www.tiktok.com/oembed?url=${enc}`, door, stop), v = r.value, kind = /\/photo\//.test(at) ? ("static" as const) : ("short" as const); if (r.status === 429 || r.status >= 500) throw later("TikTok", r.status);
-    if (r.status !== 200 || !(text(v, "title") || text(v, "author_name") || text(v, "thumbnail_url"))) return { ...got, kind, pictures: [], note: "TikTok says this video is private or gone." };
-    const who = plain(text(v, "author_unique_id"), 60), whose = web(text(v, "author_url")); return { ...(url || at !== link ? { url: who && /\/@\//.test(at) ? at.replace("/@/", `/@${encodeURIComponent(who)}/`) : at } : {}), title: asTitle(text(v, "title")) || undefined, author: who ? `@${who.replace(/^@/, "")}` : plain(text(v, "author_name"), 100), authorUrl: whose, kind, pictures: [text(v, "thumbnail_url")].filter(openWeb) };
+    const { res } = await open(at, door, "text/html", stop), kind = /\/photo\//.test(at) ? ("static" as const) : ("short" as const), status = res?.status ?? 0; if (!res || status !== 200) await res?.body?.cancel().catch(() => {});
+    const v = status === 200 ? tiktokSays(decode((await some(res!, TIKTOK, stop)).bytes, "charset=utf-8")) : status === 404 || status === 410 ? false : null;
+    // A page without it is a check for robots, or a bad moment: worth another try.
+    if (v === null) throw later("TikTok", status); if (!v) return { ...got, kind, pictures: [], note: "TikTok says this video is private or gone." };
+    const who = plain(v.author?.uniqueId, 60).replace(/^@/, ""), stills = v.imagePost?.images?.[0]?.imageURL?.urlList ?? [], n = Number(v.stats?.playCount), s = Number(v.video?.duration);
+    return { ...(url || at !== link ? { url: who && /\/@\//.test(at) ? at.replace("/@/", `/@${encodeURIComponent(who)}/`) : at } : {}), title: asTitle(v.desc) || undefined, author: who ? `@${who}` : plain(v.author?.nickname, 100) || undefined, authorUrl: who ? `https://www.tiktok.com/@${encodeURIComponent(who)}` : undefined, kind: stills.length ? "static" : kind,
+      ...(s > 0 && s < 40_000 ? { seconds: Math.round(s) } : {}), ...(Number.isSafeInteger(n) && n > 0 ? { views: n } : {}), pictures: [...stills.slice(0, 2), v.video?.cover, v.video?.originCover].filter((p): p is string => typeof p === "string" && openWeb(p)) };
   }
   if (site === "x" && id) {
     const r = await json(`https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=${enc}`, door, stop), v = r.value; if (r.status === 429 || r.status >= 500) throw later("X", r.status); if (r.status !== 200) return { ...got, pictures: [], note: "X says this post is private or gone." };

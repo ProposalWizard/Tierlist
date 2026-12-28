@@ -26,8 +26,10 @@
  *
  * Pure three.js; no 2D canvas drawing here (signing3dTextures.ts does that).
  */
+import { setAgeBody } from "./people/ageBody";
 import { fitHipJoints } from "./three3d/hipFit";
 import { fitStride, strideKey } from "./three3d/stride";
+import { standClip, stanceFor, standingOn, type StanceId } from "./three3d/standing";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { loadGltfCached } from "./three3d/perf";
@@ -43,6 +45,7 @@ import { motionLook } from "./motionLook";
 import { playerStyleLook, type PlayerStyleLook } from "./style3d/toon/look";
 import { matchPlayerStyle } from "./style3d/toon/matchLook";
 import { TOON_FACE_LANDMARKS } from "./style3d/toon/faceLandmarks";
+import { TOON_FACE_FILE_LANDMARKS } from "./style3d/toon/faceFileLandmarks";
 import { TOON_HEADS, TOON_ALL_HEADS, toonHeadIsSuit, toonFileFor, toonFileIsJudged, TOON_BUILD_SCALE, TOON_SUIT_HEADS, TOON_HEM_FIX, hashId, toonBodyFor, toonHeadFor, toonYou, toonWearsSuit, toonKey, type ToonBody, type ToonHead } from "./style3d/toon/bodies";
 import { patchToonBody, toonUniforms, toonShirtLayout } from "./style3d/toon/shader";
 import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/proportions";
@@ -178,6 +181,8 @@ export interface Person3D {
   you?: boolean;
   /** Style A: the proportions he was built to (style3d/toon/proportions.ts; "a" = as the file is). */
   prop?: ToonPropId;
+  /** How he stands (three3d/standing.ts): even, or his weight on one leg. */
+  stance?: StanceId;
 }
 
 /** A face picture fitted by faceFit.ts (or anything shaped like it). */
@@ -517,13 +522,19 @@ function patchBody(mat: THREE.MeshStandardMaterial, u: Record<string, { value: u
  *  same few pixels in a close-up as in a medium shot (a fixed 3.5 mm was a
  *  thick black band round every finger in the hand close-ups, and poked out
  *  between them as shards). Further than `near`, exactly as without it. */
-function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY: number; handX: number; k: number }): THREE.MeshBasicMaterial {
+function outlineMaterial(T: Three, width: number, near?: number, thin?: { chinY: number; handX: number; k: number; nose?: [y: number, z: number] }): THREE.MeshBasicMaterial {
   const m = new T.MeshBasicMaterial({ color: 0x15171c, side: T.BackSide });
+  // (for what is worn on the head, hair above all: its ink is the head's own, toon/hair.ts)
+  m.userData.ink = { width: width * (thin?.k ?? 1), near };
   // Style A: the ink thinner on the face and the hands (rest-pose position: above the chin, out past the wrists)
+  // (and none on the two sides of the nose: from the front its hull stood out over the cheeks behind, a black bracket
+  // round each wing; its ridge keeps its line for the side view. Nor in the fold between the brows: a black tick that read as a frown)
+  const N = thin?.nose, f3 = (x: number) => x.toFixed(3);
+  const noNose = N ? ` * (1.0 - step(abs(position.x), 0.038) * step(${f3(N[0] - 0.024)}, position.y) * step(position.y, ${f3(N[0] + 0.03)}) * step(${f3(N[1] - 0.06)}, position.z) * smoothstep(0.2, 0.5, abs(normalize(normal).x))) * (1.0 - step(abs(position.x), 0.032) * step(${f3(N[0] + 0.03)}, position.y) * step(position.y, ${f3(N[0] + 0.1)}) * step(${f3(N[1] - 0.085)}, position.z) * smoothstep(0.04, 0.16, abs(normalize(normal).x)))` : "";
   const W = thin
-    ? `(${width.toFixed(4)} * mix(1.0, ${thin.k.toFixed(3)}, max(step(${thin.chinY.toFixed(3)}, position.y), step(${thin.handX.toFixed(3)}, abs(position.x)))))`
+    ? `(${width.toFixed(4)} * mix(1.0, ${thin.k.toFixed(3)}, max(step(${thin.chinY.toFixed(3)}, position.y), step(${thin.handX.toFixed(3)}, abs(position.x))))${noNose})`
     : width.toFixed(4);
-  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}` : "";
+  const key = thin ? `-thin${thin.chinY.toFixed(3)}-${thin.handX.toFixed(3)}-${thin.k.toFixed(2)}${N ? `-n2${f3(N[0])}-${f3(N[1])}` : ""}` : "";
   if (near) {
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace(
@@ -603,6 +614,8 @@ export interface MakePersonOptions {
   /** Style A: who this is (a stable id seeds his body), or `you` for your player (your chosen body). */
   who?: string;
   you?: boolean;
+  /** He sits smartly in the everyday seated clip too, knees over his feet (at a desk; three3d/standing.ts). */
+  smartSeat?: boolean;
   /** Style A: this build exactly (spare bodies built before anyone is known). */
   toonBody?: ToonBody;
   /** Style A: this head exactly. */
@@ -756,7 +769,8 @@ export function makePerson3d(
   body.castShadow = !!opts.castShadow;
   // Style A's ink line is a little bolder (the look test's 7 mm against the old 4.5).
   const tlk = toon ? { ...TOON_LOOK_DEFAULT, ...meta.look, ...(prop && prop.id !== "a" ? { head: prop.head } : {}), ...opts.toonLook } : null;
-  const thin = tlk && tlk.outlineThin < 1 ? { chinY: meta.face.chinY - 0.03, handX: Math.abs(meta.joints.LeftHand?.[0] ?? 0.4) - 0.01, k: tlk.outlineThin } : undefined;
+  const noseOf = TOON_FACE_FILE_LANDMARKS[String(meta.file ?? "")] ?? (toonHead ? TOON_FACE_LANDMARKS[toonHead] : undefined);
+  const thin = tlk && tlk.outlineThin < 1 ? { chinY: meta.face.chinY - 0.03, handX: Math.abs(meta.joints.LeftHand?.[0] ?? 0.4) - 0.01, k: tlk.outlineThin, nose: noseOf ? [noseOf.nose[1], noseOf.nose[2]] as [number, number] : undefined } : undefined;
   const outline = new T.SkinnedMesh(body.geometry, opts.outlinePx ? outlinePxMaterial(T, opts.outlinePx) : outlineMaterial(T, (opts.outline ?? 0.0045) * (toon ? 1.3 : 1), opts.outlineNear, thin));
   outline.name = "Outline";
   outline.frustumCulled = false;
@@ -795,11 +809,15 @@ export function makePerson3d(
   // a seated clip keeps the hips' height as the file had it (the chair does not move).
   const k = hipsRest.y / ((anims.scene.userData as { hipsY?: number }).hipsY || hipsRest.y);
   const kSit = warp ? warp.hipsRestBefore.y / ((anims.scene.userData as { hipsY?: number }).hipsY || warp.hipsRestBefore.y) : k;
+  // how he stands: his own stance in every standing clip (three3d/standing.ts)
+  const stance = stanceFor(opts.who, !!opts.you);
   const mixer = new T.AnimationMixer(inner);
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of anims.animations) {
     // Style A: the standing idles with relaxed arms (his own copy, baked once per body)
-    const c = toonHead && IDLE_POSTURE_CLIPS.has(clip.name) ? toonIdleClip(T, prop && prop.id !== "a" ? `${toonHead}:${prop.id}` : toonHead, inner, bones, clip, hand) : clip.clone();
+    const stand = toonHead ? (cl: THREE.AnimationClip) => { standClip(T, inner, bones, rest, cl, SEATED_CLIPS.has(cl.name) ? kSit : k, strideKey(meta, toonHead, prop?.id), stance, opts.smartSeat); } : undefined;
+    const c = toonHead && IDLE_POSTURE_CLIPS.has(clip.name) ? toonIdleClip(T, `${prop && prop.id !== "a" ? `${toonHead}:${prop.id}` : toonHead}|${stance}${standingOn() ? "" : "-0"}`, inner, bones, clip, hand, stand) : clip.clone();
+    if (stand && !IDLE_POSTURE_CLIPS.has(clip.name)) stand(c);
     const kc = SEATED_CLIPS.has(clip.name) ? kSit : k;
     for (const tr of c.tracks) {
       if (tr.name.endsWith(".position")) { const v = tr.values.slice(); for (let i = 0; i < v.length; i++) v[i] *= kc; tr.values = v; }
@@ -839,7 +857,7 @@ export function makePerson3d(
       fingers[side] = out;
     }
   }
-  const person: Person3D = { root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id };
+  const person: Person3D = { root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);
@@ -853,12 +871,16 @@ export function makePerson3d(
   if (yourCut) void import("./style3d/toon/yourHair").then((m) => m.wearYourHair(T, person, yourCut)).catch((e) => console.error("your hair", e));
   // (and kept, so a change of look while the place is open shows on him at once: yourHair.ts registerYou)
   if (opts.you && toonHead && typeof window !== "undefined") void import("./style3d/toon/yourHair").then((m) => m.registerYou(T, person)).catch(() => {});
+  // your own drawn face (style3d/toon/yourFace.ts), blinking and looking about, in every place that builds you;
+  // a scene that drives faces itself (addToonFace) has put it on by then and keeps the driving
+  if (opts.you && toonHead && typeof window !== "undefined") void import("./style3d/toon/alive").then((m) => m.yourFaceAlive(T, person)).catch((e) => console.error("your face", e));
   return person;
 }
 
 /** Style A: change a person's build (a spare body reused for someone else). */
 export function setToonBuild(p: Person3D, body: ToonBody) {
   if (!p.toonHead) return;
+  setAgeBody(p, null);
   p.root.children[0]?.scale.set(...TOON_BUILD_SCALE[body]);
   p.toon = body;
   p.toonKey = toonKey(p.toonHead, body);
@@ -866,11 +888,12 @@ export function setToonBuild(p: Person3D, body: ToonBody) {
 
 const toonIdleCache = new Map<string, THREE.AnimationClip>();
 /** A Style A body's copy of a standing idle, its arms baked relaxed (three3d/runPosture.ts). */
-function toonIdleClip(T: Three, toon: string, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, clip: THREE.AnimationClip, hand: Record<"L" | "R", HandFrame>): THREE.AnimationClip {
+function toonIdleClip(T: Three, toon: string, inner: THREE.Object3D, bones: Record<string, THREE.Bone>, clip: THREE.AnimationClip, hand: Record<"L" | "R", HandFrame>, stand?: (c: THREE.AnimationClip) => void): THREE.AnimationClip {
   const key = `${toon}|${clip.uuid}`;
   let fixed = toonIdleCache.get(key);
   if (!fixed) {
     fixed = clip.clone();
+    stand?.(fixed);
     relaxIdleArms(T, inner, bones, fixed, { L: hand.L.palm, R: hand.R.palm });
     toonIdleCache.set(key, fixed);
   }

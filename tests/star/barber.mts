@@ -1,9 +1,10 @@
 /**
  * THE BARBER AND YOUR HAIR (lib/star/barber.ts; plan docs/plans/STAR_PASS_BARBER_FOOD_PLAN.md section 2).
  *
- *  - growth: the beard a step every 2 weeks, the hair every 6, both stop after 3 steps; a style grows
- *    into the next-longer style of the SAME hair type (never a style that hair type does not wear)
- *  - the barber's list follows your hair type (RUL-3D-010), and so does every style it can grow into
+ *  - growth: from the player's own cut, a little every week (hair length, beard length), never a jump; a
+ *    shave, a fade and waves settle back into plain short hair, every other style stays itself
+ *  - team-mates and managers have their own cut dates, worked out from the week, and nothing in the save
+ *  - the barber's list follows your hair type (RUL-3D-010)
  *  - the price: about 2% of a week's wage, 5% for a big change, never under the wage floor's share
  *  - the caps: mood +1 once per gap between matches; fans +1 only before a big match, at most once a month;
  *    nothing on the pitch (no skill, rating or energy moves)
@@ -17,6 +18,7 @@ import { PREMIER_LEAGUE_CLUBS } from "../../lib/star/clubs";
 import * as B from "../../lib/star/barber";
 import { absOf, clockOf } from "../../lib/star/life/clock";
 import { moodOf } from "../../lib/star/life/houseActs";
+import { beardAt, groomOf } from "../../lib/star/people/grooming";
 import { TOON_HAIR_INFO } from "../../lib/star/style3d/toon/hairStyles";
 import { loadCareerFromStoredForm } from "../../lib/star/storage";
 import type { CareerState, StarPlayer } from "../../lib/star/types";
@@ -49,27 +51,38 @@ const HEAD = "h1" as const;
   check(B.withHairStarted(started, "h1") === started, "withHairStarted: same object once written");
   const round = loadCareerFromStoredForm(JSON.parse(JSON.stringify(started)));
   check(!!round && (round as CareerState).hair === started.hair, "the field survives the game's save loader");
+  // THE BUG (25 Dec 2026): every career starts on "own", and "own" never grew at all
+  const own = (w: number) => B.yourHairLook3d({ ...started, week: 30 + w }, "h1");
+  check(own(0).hairWeeks === 0 && own(8).hairWeeks === 8 && own(20).hairWeeks === 20, `your own cut grows from week one (${own(0).hairWeeks}, ${own(8).hairWeeks}, ${own(20).hairWeeks})`);
+  check(own(20).head === "h1" && !own(20).mesh, "and it is still your own cut, on your own head");
+  check(new Set([0, 2, 4, 8, 12, 20].map((w) => B.hairLookKey(own(w)))).size === 6, "weeks 0, 2, 4, 8, 12 and 20 all look different");
   // broken values fall back
   check(B.hairState({ ...old, hair: "nonsense" }, "h1").style === "own", "a broken field reads as your own look");
   check(B.hairState({ ...old, hair: "locsLong.s.0.1.1" }, "h1").style === "own", "a style that does not suit the saved hair type reads as your own");
 }
 
-// ── growth: beard every 2 weeks, hair every 6, 3 steps at most ──
+// ── growth: a little every week ──
 {
   const c = { ...base, season: 1, week: 1, hair: B.packHair({ style: "buzz", texture: "coily", beard0: 0, cutWeek: 1, shaveWeek: 1 }) };
   const at = (w: number) => B.hairNow({ ...c, week: w }, HEAD);
-  check(at(1).beard === 0 && at(2).beard === 0 && at(3).beard === 1 && at(5).beard === 2 && at(7).beard === 3 && at(30).beard === 3, `beard steps by week: ${[1, 3, 5, 7, 30].map((w) => at(w).beard).join(",")}`);
+  check([1, 3, 4, 7, 14, 30].map((w) => at(w).beard).join() === "0,1,2,3,4,4", `beard steps by week: ${[1, 3, 4, 7, 14, 30].map((w) => at(w).beard).join(",")}`);
+  // the beard itself: never shorter from one week to the next, never a jump
+  const len = Array.from({ length: 31 }, (_, w) => beardAt(w).beardLen);
+  check(len.every((l, k) => !k || (l >= len[k - 1] && l - len[k - 1] < 0.2)), `the beard's length grows evenly: ${len.map((l) => l.toFixed(2)).join(" ")}`);
+  check(beardAt(0).beardStyle === "none" && beardAt(1).beardLen === 0 && beardAt(1).beardDensity > 0 && beardAt(5).beardLen >= 0.3 && beardAt(12).beardLen > 0.85, "clean, a shadow, then a short beard with depth, then a full one");
+  // an old save's beard step keeps its word
+  for (const b of [0, 1, 2, 3]) check(B.hairNow({ ...c, hair: `own.k.${b}.1.1` }, HEAD).beard === b, `a saved beard step ${b} still reads as ${b}`);
   check(at(6).hairStep === 0 && at(7).hairStep === 1 && at(13).hairStep === 2 && at(19).hairStep === 3 && at(40).hairStep === 3, `hair steps by week: ${[6, 7, 13, 19, 40].map((w) => at(w).hairStep).join(",")}`);
-  check(at(7).style === "afro" && at(1).style === "buzz", `coily buzz grows into a short afro (${at(7).style})`);
+  check(at(1).style === "buzz" && at(30).style === "buzz", "a buzz cut stays your cut and gets longer: no sudden change of style");
+  const fade = [0, 1, 2, 3, 4].map((w) => B.hairLook3d("fade", 0, "h3", { hairWeeks: w }).cut.scalp);
+  check(fade[0] === 0.7 && fade[4] === 0 && fade.every((v, k) => !k || v < fade[k - 1]), `a skin fade fills in week by week (${fade.map((v) => v.toFixed(2)).join(", ")})`);
+  check(B.hairLook3d("bald", 0, "h3", { hairWeeks: 3 }).cut.scalp === 0.5 && B.settlesTo("bald", 7) === "buzz", "a shaved head grows back");
   check(!at(9).untidy && at(11).untidy, "untidy after 10 weeks (a line, never a penalty)");
   // across a season's end: one counter
   const nextSeason = { ...c, season: 2, week: 1 };
   check(B.hairNow(nextSeason, HEAD).weeks === B.SEASON_WEEKS, "the weeks carry across a new season");
-  // every style, every hair type it suits: what it grows into suits that hair too (RUL-3D-010)
-  for (const s of B.STYLE_IDS) for (const t of B.TEXTURES) {
-    if (!B.styleSuits(s, t)) continue;
-    for (let k = 1; k <= 3; k++) { const g = B.grown(s, t, k); check(B.styleSuits(g, t), `${s} on ${t} hair grows into ${g}, which ${t} hair does not wear`); }
-  }
+  // every style, every hair type it suits: what it settles into suits that hair too (RUL-3D-010)
+  for (const s of B.STYLE_IDS) for (const t of B.TEXTURES) if (B.styleSuits(s, t)) check(B.styleSuits(B.settlesTo(s, 40), t), `${s} on ${t} hair settles into ${B.settlesTo(s, 40)}`);
 }
 
 // ── the barber's list follows your hair type (RUL-3D-010) ──
@@ -129,14 +142,16 @@ const HEAD = "h1" as const;
 {
   const c = { ...base, season: 1, week: 9, hair: B.packHair({ style: "crew", texture: "straight", beard0: 0, cutWeek: 1, shaveWeek: 1 }) };
   const n = B.hairNow(c, HEAD);
-  check(n.beard === 3 && n.style === "slickBack", `9 weeks on: beard 3, crew grown to a slick back (${n.beard}, ${n.style})`);
+  check(n.beard === 3 && n.style === "crew" && n.hairWeeks === 8, `8 weeks on: a short beard, a crew cut 8 weeks longer (${n.beard}, ${n.style}, ${n.hairWeeks})`);
   const trim = B.applyMirror(c, "trimBeard", HEAD);
   check(trim.ok && B.hairNow(trim.career, HEAD).beard === 2 && trim.career.money === c.money, "trim: one step shorter, free");
   check(absOf(clockOf(trim.career)) - absOf(clockOf(c)) === B.MIRROR_MINS, "the mirror takes 10 minutes");
   const shave = B.applyMirror(c, "shave", HEAD);
   check(B.hairNow(shave.career, HEAD).beard === 0, "shave: clean");
   const tidy = B.applyMirror(c, "tidy", HEAD);
-  check(B.hairNow(tidy.career, HEAD).style === "crew", "tidy: back to the style as it was cut (never a new one)");
+  check(B.hairNow(tidy.career, HEAD).style === "crew" && B.hairNow(tidy.career, HEAD).hairWeeks === 0, "tidy: back to the length it was cut (never a new style)");
+  const long = B.barberCut(shave.career, "crew", 3, HEAD);
+  check(long.ok && B.hairNow(long.career, HEAD).beard === 0, "the barber cannot give you a beard you have not grown");
   check(!B.applyMirror(shave.career, "shave", HEAD).ok, "nothing to shave: the mirror says so");
 }
 
@@ -147,6 +162,19 @@ const HEAD = "h1" as const;
   const b = [0, 1, 2, 3].map((k) => B.hairLook3d("buzz", k, "h3").cut);
   check(b[0].beard >= 1 && b[0].stubble === 0 && b[1].stubble > 0 && b[2].stubble > b[1].stubble && b[3].beard === 0, `beard steps on a beard head: ${JSON.stringify(b)}`);
   check(B.hairLook3d("fade", 0, "h3").cut.scalp === 0.7 && B.hairLook3d("waves", 0, "h3").cut.pattern === 1, "fade and waves are painted on the scalp");
+}
+
+// ── everybody else: his own habits, from his name and the week, nothing saved ──
+{
+  const ids = Array.from({ length: 200 }, (_, k) => `man-${k}`);
+  const g = (id: string, w: number, r = "player") => groomOf(id, w, r);
+  check(ids.every((id) => JSON.stringify(g(id, 17)) === JSON.stringify(g(id, 17))), "the same man in the same week looks the same");
+  check(ids.every((id) => { const e = g(id, 0).every; for (let w = 0; w < 60; w++) { const a = g(id, w).hairWeeks, b = g(id, w + 1).hairWeeks; if (a >= e || (b !== a + 1 && b !== 0)) return false; } return true; }), "his hair grows a week at a time and goes back to nothing on his own cut date");
+  const now = ids.map((id) => g(id, 17).hairWeeks);
+  check(new Set(now).size >= 8, `in one week the dressing room is at ${new Set(now).size} different lengths`);
+  const mean = (r: string) => ids.reduce((s, id) => s + g(id, 0, r).every, 0) / ids.length;
+  check(mean("manager") < mean("player"), `managers see the barber more often (${mean("manager").toFixed(1)} weeks against ${mean("player").toFixed(1)})`);
+  check(!("groom" in (base as object)) , "nothing extra in the save");
 }
 
 // ── the save is small ──

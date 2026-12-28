@@ -33,7 +33,7 @@ import type { Display, DisplayId } from "./catalogue";
 import { CAN_COLOURS } from "./catalogue";
 import { kitMasks, type V3 } from "./kit";
 import { floorCanvas, numberCanvas, labelCanvas, blobCanvas, neonCanvas, poolCanvas } from "./textures";
-import { formatMoney, MONEY_SIGN } from "../money";
+import { formatMoneyPrecise, MONEY_SIGN } from "../money";
 import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, type Person3D } from "../people3d";
 import { people3dLook } from "../look3d";
 import { buildGrid, findPath, TapWalker, makeTapMarker, tapFloorPoint, walkToTap, type WalkGrid, type XZ } from "../tapWalk";
@@ -517,7 +517,7 @@ async function buildShop(
   const fromPrice = (display: DisplayId, index: number) => {
     const it = displays[display].items[index];
     const p = Math.min(...it.levels.map((l) => l.price));
-    return `${it.levels.length > 1 ? "from " : ""}${MONEY_SIGN}${formatMoney(p)}`;
+    return `${it.levels.length > 1 ? "from " : ""}${MONEY_SIGN}${formatMoneyPrecise(p)}`;
   };
   const tagText = (display: DisplayId, index: number) => {
     const it = displays[display].items[index];
@@ -999,6 +999,7 @@ async function buildShop(
   neon("KNOWITBALL", "#ffd27a", 4.2, 0, 3.05, -ROOM.z + 0.12, 0);
   const texLoader = new THREE.TextureLoader();
   const boxM: any[] = [];
+  const boxPic: any[] = [];
   const boxLevel: number[] = [];
   const frameM = mat("#c79a4b", { roughness: 0.3, metalness: 0.85 });
   /**
@@ -1112,6 +1113,7 @@ async function buildShop(
     pic.position.set(x, BOX_Y, zb + 0.04);
     scene.add(pic);
     boxM.push(pm);
+    boxPic[i] = pic;
     boxLevel.push(0);
     pickable(panel, "counter", i);
     pickable(pic, "counter", i);
@@ -1132,6 +1134,8 @@ async function buildShop(
       if (disposed || boxLevel[i] !== level) { t.dispose(); return; }
       t.colorSpace = THREE.SRGBColorSpace;
       const old = boxM[i].map;
+      const w = t.image?.width || 4, h = t.image?.height || 3, k = Math.min(1.2 / w, 0.9 / h);
+      boxPic[i]?.scale.set((w * k) / 1.2, (h * k) / 0.9, 1);
       boxM[i].map = t;
       boxM[i].needsUpdate = true;
       old?.dispose?.();

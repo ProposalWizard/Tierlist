@@ -64,11 +64,13 @@
  * nothing (no wages, no training), so editing the week forward buys nothing.
  */
 
+import { passCansDue } from "./gemShop";
+import { prizeIdsOf } from "./passThings";
 import { DIVISION_BASE_WAGE, PREMIER_WAGE_CAP, REPUTATION_PREMIUM_MAX,
   SIGNING_ON_WEEKS_MAX, WAGE_FLOOR, standingMultiplier, tierWeeklyIncome, typicalWeeklyWage, bootPriceForWage } from "./economy";
 import { SKILL_MAX, SKILL_TOP, keepFor, skillFromStars, starsOf as ladderStarsOf, totalStars } from "./trainingLevels";
 import { aerialFromOld } from "./aerial";
-import { BOOT_LEVELS, BOOTS_CATALOGUE_DEFAULT, KIB_CANS_DEFAULT, LIFESTYLE_LEVELS, LIFESTYLE_ITEMS_DEFAULT } from "./shopDefaults";
+import { BOOT_LEVELS, BOOTS_CATALOGUE_DEFAULT, KIB_CANS_DEFAULT, LIFESTYLE_LEVELS, LIFESTYLE_ITEMS_DEFAULT, SHOP_ITEMS_DEFAULT } from "./shopDefaults";
 import { computeStarRating, honoursBefore } from "./rating";
 import type { CareerState } from "./types";
 import { MONEY_SIGN } from "./money";
@@ -397,7 +399,7 @@ const BOOT_PRICE = cheapest([...BOOTS_CATALOGUE_DEFAULT, ...BOOT_LEVELS], b => b
 /** Most matches a pair gives, so a stacked pair is never over-counted. */
 const BOOT_MATCHES = new Map<string, number>();
 for (const b of [...BOOTS_CATALOGUE_DEFAULT, ...BOOT_LEVELS]) BOOT_MATCHES.set(b.id, Math.max(BOOT_MATCHES.get(b.id) ?? 0, b.matches));
-const ITEM_PRICE = cheapest([...LIFESTYLE_ITEMS_DEFAULT, ...LIFESTYLE_LEVELS], i => i.price);
+const ITEM_PRICE = cheapest([...LIFESTYLE_ITEMS_DEFAULT, ...LIFESTYLE_LEVELS, ...SHOP_ITEMS_DEFAULT], i => i.price);
 const KIB_PRICE: Record<string, number> = Object.fromEntries(KIB_CANS_DEFAULT.map(k => [k.id, k.price]));
 
 
@@ -413,7 +415,11 @@ export function requiredSpend(prev: Raw, next: Raw): { spend: number; parts: str
   if (!coinsSpent) {
     const pk = isObj(prev.kibCans) ? prev.kibCans : {}, nk = isObj(next.kibCans) ? next.kibCans : {};
     for (const t of ["basic", "premium", "elite"]) {
-      const more = Math.max(0, num(nk[t]) - num(pk[t]));
+      // Today's goal on Home pays one basic can, and stamps its day (dailyGoal.ts).
+      const free = t === "basic" && /^\d{4}-\d\d-\d\d$/.test(String(next.dailyGoalDay ?? "")) && String(next.dailyGoalDay) > String(prev.dailyGoalDay ?? "") ? 1 : 0;
+      // The Golden Pass pays one for every 5 star levels, and stamps the level (gemShop.ts): 20 in a whole career.
+      const pass = t === "basic" ? passCansDue(num(prev.goldenPassPaid), Math.min(100, num(next.goldenPassPaid))) : 0;
+      const more = Math.max(0, num(nk[t]) - num(pk[t]) - free - pass);
       if (more > 0) { spend += more * (KIB_PRICE[t] ?? 0) * PRICE_FLOOR_SHARE; parts.push("kibCans"); }
     }
     const pb = isObj(prev.currentBoot) ? prev.currentBoot : {}, nb = isObj(next.currentBoot) ? next.currentBoot : {};
@@ -429,9 +435,11 @@ export function requiredSpend(prev: Raw, next: Raw): { spend: number; parts: str
   }
 
   // A new item, or a worn-out one bought again (its seasons left go back up).
+  // A Star Pass prize costs nothing, as long as its card is one of the claimed ones.
   const had = new Map(arr(prev.ownedItems).filter(isObj).map(o => [String(o.id), o]));
+  const prizes = prizeIdsOf(arr(next.ownedRewards).map(String));
   for (const o of arr(next.ownedItems)) {
-    if (!isObj(o)) continue;
+    if (!isObj(o) || prizes.has(String(o.id))) continue;
     const was = had.get(String(o.id));
     if (was && !(o.seasonsLeft !== undefined && num(o.seasonsLeft) > num(was.seasonsLeft, Infinity))) continue;
     const p = ITEM_PRICE.get(String(o.id)) ?? num(o.price);

@@ -25,6 +25,7 @@ import { kitsOf } from "@/lib/star/kits";
 import ClubBadge from "./ClubBadge";
 import { ScreenShell, BottomBar, BarButton, RiseIn, clubTheme, rgba } from "./ui";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
+import { joinBoard } from "@/lib/star/legendBoard";
 
 const GOLD = "#fbbf24";
 const SKY = "#38bdf8";
@@ -39,6 +40,15 @@ export function ShareLinkSheet({ entry, onClose }: { entry: HallEntry; onClose: 
   const [problem, setProblem] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [stopped, setStopped] = useState(false);
+  /** The leaderboard: only ever joined by tapping (lib/star/legendBoard.ts). */
+  const [board, setBoard] = useState<"no" | "busy" | "on">("no");
+  const join = async () => {
+    if (!code || board !== "no") return;
+    setBoard("busy");
+    const r = await joinBoard(code);
+    setBoard(r.ok ? "on" : "no");
+    setNote(r.message);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -90,6 +100,10 @@ export function ShareLinkSheet({ entry, onClose }: { entry: HallEntry; onClose: 
               <button onClick={canShare ? send : copy} className="kib-press py-3 text-[13px] font-black uppercase tracking-wide text-gray-950" style={{ background: GOLD, borderRadius: 2 }} data-send-link>Send it</button>
             </div>
             <div className="mt-2 text-[11.5px] font-bold text-white/70">A friend opens it, no sign-in, and can put their career next to yours.</div>
+            <button onClick={() => void join()} disabled={board !== "no"} className="kib-press mt-3 w-full py-3 text-[13px] font-black uppercase tracking-wide text-white disabled:opacity-70" style={{ background: "#15803d", borderRadius: 2 }} data-join-board>
+              {board === "on" ? "On the leaderboard" : board === "busy" ? "Joining…" : "Join the leaderboard"}
+            </button>
+            <div className="mt-1.5 text-[11.5px] font-bold text-white/70">Everyone sees your player&apos;s name, club and score. Never your account.</div>
           </>
         ) : busy ? (
           <div className="mt-6 mb-4 text-[12px] font-black uppercase tracking-wider text-white/70">Making the link…</div>

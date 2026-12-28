@@ -111,6 +111,8 @@ export function castAll(cast: readonly CastMember[], career?: CareerContext): Ma
   const kidIds: string[] = [];
   for (const m of cast) {
     const look = castLook(m, career);
+    // already cast and dressed (story mode's people, lib/star/storyMode/cast.ts): kept exactly as given
+    if (m.look?.cloth && m.look.people) { const L = m.look.people; look.skin = L.skin; look.hair = L.hairColour; look.grey = L.grey; out.set(m.id, look); continue; }
     // a woman (job U): her look from the women (lib/star/people/women.ts) by her story id, never a man's preset;
     // two women in one scene never share a body, hairstyle, top and hair colour
     // a kid (3 Dec 2026): the seeded mix of a boy, a teen lad and a girl, each on their own young body; two

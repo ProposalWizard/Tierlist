@@ -1,4 +1,5 @@
 "use client";
+import { notGuest } from "@/lib/guest/config";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { loadDraftHistory } from "@/components/draft/DraftResult";
@@ -13,7 +14,8 @@ export default function DraftHistoryPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    supabase.auth.getUser().then(({ data }) => {
+      const user = notGuest(data.user);
       setIsSignedIn(!!user);
       if (user) {
         loadDraftHistory().then((runs) => {

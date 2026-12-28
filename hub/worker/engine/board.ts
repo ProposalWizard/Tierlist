@@ -12,7 +12,7 @@ export const boardLook: Handler = async (e, j) => {
   // Kept in the hub's own store: links to pictures elsewhere run out.
   if (p) try { const f = e.do("file.start", { name, type: p.type, bytes: p.bytes.length, what: { to: "board", boardId: t.boardId } }); await e.bucket.put(f.key, p.bytes, { httpMetadata: { contentType: p.type }, customMetadata: { name } }); picId = f.id; } catch (x) { console.warn("board picture", t.id, said(x)); }
   e.within((c) => {
-    const kept = linkFound(c, t.id, { ...(title ? { title } : {}), ...(author ? { by: author } : {}), ...(full && full !== url ? { url: full } : {}), ...(picId ? { picId } : {}) }); if (!picId) return;
+    const kept = linkFound(c, t.id, url, { ...(title ? { title } : {}), ...(author ? { by: author } : {}), ...(full && full !== url ? { url: full } : {}), ...(picId ? { picId } : {}) }); if (!picId) return;
     if (kept) fileRules["file.ready"].run(c, { id: picId, bytes: p!.bytes.length }); else { c.t.files.patch(picId, { state: "gone" }); c.job("file.remove", picId); }
   });
 };

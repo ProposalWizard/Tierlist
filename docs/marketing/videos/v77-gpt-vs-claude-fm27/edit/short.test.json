@@ -1,0 +1,35 @@
+{
+ "_help": [
+  "One line = one clip, in playing order. secs = how long. game, cam, sound = [raw file, second in it]. Add \"skip\": true to leave a clip out. A wrong word in a caption: add \"fix\": {\"Floor\": \"Claude\"} to its clip.",
+  "zoom on the OBS picture: [[0, [left, top, width, height]]] shows all of that piece, as big as fits (two pieces in one pair of brackets = one under the other); \"plain\": true fills the rest with its own background colour. [[0, [left, top, width]], [2.5, [...]]] fills the space instead and moves, and may cut words. To read a box off: python3 cut.py still 5:12 --raw (the long cut's time), or any picture of the raw file.",
+  "allowed = the only raw seconds the short may use. click = where the second game stops. Wrong? Type the right time into takes.json (marks, short, click2) and run python3 cut.py short --again."
+ ],
+ "test": true,
+ "allowed": [
+  ["screen", "obs-1300 7.77", "obs-1300 88.35"],
+  ["screen", "obs-1312 1.83", "obs-1312 27.60"],
+  ["screen", "obs-1250 9.90", "obs-1250 16.00"],
+  ["screen", "obs-1250 25.96", "obs-1250 32.06"],
+  ["face", "face-2 0.47", "face-2 7.03"],
+  ["face", "face-2 9.37", "face-2 12.17"]
+ ],
+ "click": ["obs-1312", 27.6],
+ "clips": [
+  {"id": "match", "show": "split", "secs": 0.92, "game": ["obs-1300", 67.89], "zoom": [[0, [50, 130, 1280, 840]]], "cam": ["obs-1300", 26.28], "sound": [["obs-1300", 26.28, 2.93]], "label": ["£1 FOR THE BEST", "PLAYER IN THE LEAGUE"], "captions": false, "why": "Football first: a goal, from the first game. His line runs over it."},
+  {"id": "bid", "show": "split", "secs": 2.01, "game": ["obs-1300", 35.94], "zoom": [[0, [661, 613, 343, 87]]], "plain": true, "cam": ["obs-1300", 27.2], "label": ["£1 FOR THE BEST", "PLAYER IN THE LEAGUE"], "captions": false, "why": "His line, over the £1 being sent. His face is from when he says it, the game from just before he sends it."},
+  {"id": "made", "show": "made", "secs": 3.0, "claude": ["obs-1300", 7.77, 4.4], "chatgpt": ["obs-1312", 1.83, 4.4], "box": {"claude": [0, 0, 1920, 1080], "chatgpt": [0, 0, 1920, 1080]}, "sound": [["face-2", 0.97, 5.85]], "at": {"claude": 1.16, "chatgpt": 2.72, "hours": 4.58}, "captions": false, "why": "Both start screens, all of each. The name lands above its game as he says it."},
+  {"id": "made2", "show": "made", "secs": 3.0, "claude": ["obs-1250", 10.0, 3.0], "chatgpt": ["obs-1250", 26.06, 3.0], "box": {"claude": [50, 130, 1280, 840], "chatgpt": [50, 130, 1280, 840]}, "at": {"claude": -1.84, "chatgpt": -0.28, "hours": 1.58}, "captions": false, "why": "The same two games, a match running in each (the hands-off shot after round 3)."},
+  {"id": "first", "show": "split", "secs": 2.25, "ai": "first", "game": ["obs-1300", 35.85], "zoom": [[0, [454, 372, 1012, 349]]], "cam": ["obs-1300", 35.85], "sound": [["obs-1300", 35.85, 4.7]], "why": "He sends it. The whole offer window, nothing cut off."},
+  {"id": "answer", "show": "split", "secs": 2.5, "ai": "first", "game": ["obs-1300", 38.1], "zoom": [[0, [514, 553, 241, 47], [751, 553, 349, 47]]], "plain": true, "cam": ["obs-1300", 38.1], "why": "The answer in the game's own words, as big as it goes, for two and a half seconds."},
+  {"id": "second", "show": "split", "secs": 2.43, "ai": "second", "game": ["obs-1312", 19.82], "zoom": [[0, [454, 372, 1012, 349]]], "cam": ["obs-1312", 19.82], "sound": [["obs-1312", 19.82, 7.78]], "why": "The same offer window in the other game."},
+  {"id": "number", "show": "split", "secs": 2.55, "ai": "second", "game": ["obs-1312", 22.25], "zoom": [[0, [661, 613, 175, 87]]], "plain": true, "cam": ["obs-1312", 22.25], "why": "The £1, close, as he types it."},
+  {"id": "nerves", "show": "face", "secs": 1.4, "ai": "second", "cam": ["obs-1312", 24.8], "why": "His face before he presses it."},
+  {"id": "button", "show": "split", "secs": 1.4, "ai": "second", "game": ["obs-1312", 26.2], "zoom": [[0, [661, 613, 343, 87]]], "plain": true, "cam": ["obs-1312", 26.2], "click": true, "why": "The button. It ends at the click."},
+  {"id": "frozen", "show": "split", "secs": 0.6, "ai": "second", "game": ["obs-1312", 27.56], "zoom": [[0, [661, 613, 343, 87]]], "plain": true, "cam": ["obs-1312", 27.56], "still": true, "why": "The last picture before the answer, standing still. No sound."},
+  {"id": "black", "show": "black", "secs": 1.4, "label": ["WHAT DID", "IT SAY?"], "why": "The question everybody now has."},
+  {"id": "look1", "show": "look", "secs": 0.5, "game": ["obs-1300", 81.77], "box": [50, 130, 1280, 840], "label": ["8 CHALLENGES"], "why": "Quick look: striker in goal, from the first game.", "sound": [["face-2", 9.73, 2.36]]},
+  {"id": "look2", "show": "look", "secs": 0.5, "game": ["obs-1300", 68.29], "box": [50, 130, 1280, 840], "label": ["8 CHALLENGES"], "why": "Quick look: a goal, from the first game."},
+  {"id": "table", "show": "table", "secs": 0.5, "label": ["8 CHALLENGES"], "why": "Quick look: the table, with United's place covered. Drawn from the real Christmas table, so it can give nothing away."},
+  {"id": "last", "show": "last", "secs": 4.5, "game": ["obs-1250", 29.06], "game2": ["obs-1250", 13.0], "box": {"game": [50, 130, 1280, 840], "game2": [50, 130, 1280, 840]}, "why": "What the full video has, over a match in each game."}
+ ]
+}

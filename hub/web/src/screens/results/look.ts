@@ -1,10 +1,12 @@
 /** What the page is looking at: the filters in the address, the posts they leave, and what those say. Everything is worked out here in the browser, so a filter answers at once. */
 import { useMemo, useRef } from "react";
 import { read, type Given, type Reading } from "../../../../shared/reading";
-import { DIMS, scores, spanOf, type Dim, type Look, type Score, type Span } from "../../../../shared/results";
+import { KINDS, PLATFORM } from "../../../../shared/lists";
+import { DIMS, LENGTHS, scores, spanOf, type Dim, type Look, type Score, type Span } from "../../../../shared/results";
 import { useQ, type ResultOf } from "../../lib/hub";
+import { idsOf } from "./names";
 
-export const START = { accounts: "", when: "28", from: "", to: "", platform: "", kind: "", hook: "", series: "", audience: "", who: "", length: "", q: "", rows: "hook", cols: "kind", sort: "", post: "" };
+export const START = { accounts: "", when: "28", from: "", to: "", platform: "", kind: "", hook: "", series: "", audience: "", who: "", length: "", q: "", rows: "", cols: "", sort: "", post: "" };
 export type F = typeof START;
 /** Kept in the address and in saved views, but not filters: Clear leaves them alone. */
 export const QUIET = ["q", "rows", "cols", "sort", "post"] as const;
@@ -12,13 +14,11 @@ export type Data = ResultOf<"results.data">;
 /** Everything a part of the page needs. */
 export interface Seen { g: Data; sc: Map<string, Score>; r: Reading; /** Opens one post. */ open: (id: string) => void }
 
-/** A whole group is kept by its id, so an account that joins it later counts too. */
-export const GROUP = "group.";
-/** The accounts chosen, or null for all of them. Ones that no longer exist are passed over. */
-export function idsOf(g: Pick<Given, "accounts">, f: Pick<F, "accounts">): string[] | null { const ids = f.accounts.startsWith(GROUP) ? g.accounts.filter((a) => GROUP + a.groupId === f.accounts && !a.archivedAt).map((a) => a.id) : f.accounts.split(",").filter((id) => g.accounts.some((a) => a.id === id)); return ids.length ? ids : null; }
-const lookOf = (g: Given, f: F): Look => ({ accounts: idsOf(g, f), platform: f.platform || null, kind: f.kind || null, hook: f.hook || null, series: f.series || null, audience: f.audience || null, who: f.who || null, length: f.length || null });
-export const spanFor = (f: Pick<F, "when" | "from" | "to">, now: number, tz: string): Span => spanOf(f.when === "own" ? { from: f.from || null, to: f.to || null } : f.when === "all" ? "all" : Math.max(1, Math.round(Number(f.when))) || 28, now, tz);
-export const sideOf = (s: string, or: Dim): Dim => (DIMS.includes(s as Dim) ? (s as Dim) : or);
+/** Only what the page can show a control for: a word in the address that means nothing is left out. */
+const oneOf = (s: string, all: readonly string[]) => (all.includes(s) ? s : null);
+const lookOf = (g: Given, f: F): Look => ({ accounts: idsOf(g, f), platform: oneOf(f.platform, Object.keys(PLATFORM)), kind: oneOf(f.kind, KINDS), hook: f.hook || null, series: f.series || null, audience: f.audience || null, who: f.who || null, length: oneOf(f.length, LENGTHS) });
+export const spanFor = (f: Pick<F, "when" | "from" | "to">, now: number, tz: string): Span => spanOf(f.when === "own" ? { from: f.from || null, to: f.to || null } : f.when === "all" ? "all" : Math.min(3650, Math.max(1, Math.round(Number(f.when)))) || 28, now, tz);
+export const sideOf = (s: string): Dim | null => (DIMS.includes(s as Dim) ? (s as Dim) : null);
 
 export function useSeen(f: F) {
   const q = useQ("results.data", {}, { keep: true }), g = q.data, key = JSON.stringify([f.accounts, f.when, f.from, f.to, f.platform, f.kind, f.hook, f.series, f.audience, f.who, f.length]);

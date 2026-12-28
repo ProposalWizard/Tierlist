@@ -16,7 +16,7 @@ export function Goals({ goals, accounts, quiet, over }: { goals: Goal[]; account
   return (
     <section className={css.goals}>
       <h2>Goal for the week</h2>
-      {quiet.length > 0 && <p>Nothing booked {quiet.length === 7 ? "all week" : `for ${andList(quiet.map((d) => (d === when.today ? "today" : when.date(d))))}`}.</p>}
+      {quiet.length > 0 && <p>{quiet.length === 7 ? "No post set for this week yet." : `No post set yet for ${andList(quiet.map((d) => (d === when.today ? "today" : when.date(d))))}.`}</p>}
       {rows.length > 0 ? (
         <ul>{rows.map(({ a, mine }) => (
           <li key={a.id}>

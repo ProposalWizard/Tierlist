@@ -14,3 +14,25 @@ export const fitsFile = (r: LibraryFile, w: Wanted, dayOf: (ms: number) => strin
 };
 /** The same wish, for the server. */
 export const asked = (w: Wanted) => ({ ...(w.q.trim() ? { q: w.q.trim() } : {}), ...(w.kind ? { kind: w.kind as "short" } : {}), ...(w.who ? { by: w.who } : {}), ...(w.state === "yes" ? { approved: true } : w.state === "wait" ? { waiting: true } : w.state === "all" ? {} : { newest: true }), ...(w.from ? { from: w.from } : {}), ...(w.to ? { to: w.to } : {}) });
+
+/* ------------------------------------------------ where the cards go */
+export interface Place { row: number; x: number; w: number }
+export interface Laid { places: Place[]; /** The top of every row, and the height of its pictures. */ tops: number[]; pics: number[]; /** All of it. */ high: number }
+/**
+ * Only the cards near the screen are drawn, so every place has to be known beforehand. Pictures in a row are equally high. A wide one takes
+ * two places, and a hole at the end of a row gets the next narrow one. `under`: the words below a picture. `gap`: beside and between the rows.
+ */
+export function layOut(wide: readonly boolean[], width: number, o: { least: number; under: number; gap: [number, number] }): Laid {
+  const [side, between] = o.gap, n = Math.max(2, Math.floor((width + side) / (o.least + side))), one = (width - side * (n - 1)) / n, out: Laid = { places: new Array<Place>(wide.length), tops: [], pics: [], high: 0 }, had = new Uint8Array(wide.length);
+  for (let i = 0; i < wide.length; i++) {
+    if (had[i]) continue; const row = out.tops.length; let at = 0, broad = false;
+    for (let k = i; k < wide.length && at < n && k < i + 30; k++) { const w = wide[k] ? 2 : 1; if (had[k] || at + w > n) continue; had[k] = 1; broad ||= w === 2; out.places[k] = { row, x: at * (one + side), w: one * w + side * (w - 1) }; at += w; }
+    // Two next to each other on a phone: a wide one has the whole width, in its own shape.
+    const pic = n === 2 && broad ? (width * 9) / 16 : one * 1.25; out.tops.push(out.high); out.pics.push(pic); out.high += pic + o.under + between;
+  }
+  if (out.tops.length) out.high -= between; return out;
+}
+/** The rows that touch the part between `a` and `b`: the first one and the last one. */
+export function rowsIn(l: Laid, a: number, b: number): [number, number] {
+  const under = (y: number) => { let lo = 0, hi = l.tops.length; while (lo < hi) { const m = (lo + hi) >> 1; if (l.tops[m]! <= y) lo = m + 1; else hi = m; } return Math.max(0, lo - 1); }; return [under(a), under(b)];
+}

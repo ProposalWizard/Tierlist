@@ -21,6 +21,10 @@
   "chatgpt": [null, null, null]
  },
 
+ "_cost": "messages_sent: every message each AI got from you, counting the replies when one asked a question. lines_of_code: python3 results.py count claude.zip chatgpt.zip fills this in.",
+ "messages_sent": { "claude": null, "chatgpt": null },
+ "lines_of_code": { "claude": null, "chatgpt": null },
+
  "last_message": {
   "_help": "full = the AI's whole last message after round 3, pasted. read_out = the part we show and read aloud (up to about 45 words), copied word for word out of full.",
   "claude": { "full": null, "read_out": null },

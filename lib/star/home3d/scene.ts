@@ -198,7 +198,7 @@ export interface HomeData {
   /** The cabinet's spots (./trophies.ts cabinetSlots, sized for the tier). */
   slots: CabinetSlot[];
   /** Your cars on the drive (./outfits.ts carsOnDrive). */
-  cars: { id: string; model: string; length: number }[];
+  cars: { id: string; model: string; length: number; paint?: string }[];
   /** The boots on the wardrobe shelf (./outfits.ts bootChoices). */
   boots: BootChoice[];
   /** The rail: every casual set, then the two kits. */

@@ -78,7 +78,8 @@ for (const fig of [20, 40]) {
 
 // 5.
 const cm = readFileSync(new URL("../../components/star/CanvasMatch.tsx", import.meta.url), "utf8");
-check(/ballAt\(sc\.kind === "header" \? crossDrawT\(L\.t, L\.lead\.durS\) : L\.t\)/.test(cm), "the build-up's ball is no longer drawn through crossDrawT for a header");
+// (M25, 25 Dec 2026: a header hit on the pitch meets the cross at its own speed; the ball screen's still slows.)
+check(/ballAt\(sc\.kind === "header" && airModeNow\(sc\) === "screen" \? crossDrawT\(L\.t, L\.lead\.durS\) : L\.t\)/.test(cm), "the build-up's ball is no longer drawn through crossDrawT for a header on the ball screen");
 check(/crossAt = crossBallNow\(sc\)/.test(cm), "the aim no longer draws the cross still coming in");
 check(/headerBeat\(hb\.e, hb\.rise, hb\.late\)/.test(cm) && /mode: "header"/.test(cm), "your man is no longer drawn through headerBeat with the header animation");
 check(/late: tapped\.late === true/.test(cm), "a late touch is no longer marked for the drawing");

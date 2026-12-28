@@ -13,6 +13,7 @@ const check = (ok: boolean, msg: string) => { checks++; if (!ok) problems.push(m
 
 check(LEO_LIVE.includes("bugFixes") && LEO_LIVE.includes("feedSpeed"), "bug fixes and the fast feed are live");
 check(LEO_LIVE.includes("keeperCatch") && keeperLookChoice() === "natural", "keeper catches and dives are live, in the Natural look (M37)");
+check(LEO_LIVE.includes("weather"), "the weather is shown to everyone (M1)");
 const rest = LEO_FEATURES.map(f => f.id).filter(id => !LEO_LIVE.includes(id));
 const liveOn = (when: string) => { for (const id of LEO_LIVE) check(leoUpdateOn(id), `${when}: ${id} is on`); };
 const restAre = (on: boolean, when: string) => { for (const id of rest) check(leoUpdateOn(id) === on, `${when}: ${id} is ${on ? "on" : "off"}`); };

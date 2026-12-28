@@ -1,4 +1,5 @@
 "use client";
+import { notGuest } from "@/lib/guest/config";
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import DraftSetup from "@/components/draft/DraftSetup";
 import DraftPick from "@/components/draft/DraftPick";
@@ -439,7 +440,8 @@ export default function DraftPage() {
   useEffect(() => {
     setResume(loadProgress());
     const supabase = createClient();
-    supabase.auth.getUser().then(async ({ data: { user } }) => {
+    supabase.auth.getUser().then(async ({ data }) => {
+      const user = notGuest(data.user);
       setIsSignedIn(!!user);
       setUserId(user?.id ?? null);
       if (user) {

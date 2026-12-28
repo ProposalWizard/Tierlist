@@ -62,8 +62,13 @@ for (const [name, c] of seasons) {
 console.log("National League North striker, age 19:\n  " + out.join("\n  "));
 
 // The brief's anchors.
-const good = windowInterest(seasons[2][1], "summer");
+// The letters are read at 25; a good season at 19 grades one step higher (youngLift, 24 Dec 2026).
+const grown = (c: CareerState): CareerState => ({ ...c, player: { ...c.player, age: 25 } });
+const good = windowInterest(grown(seasons[2][1]), "summer");
 check(good.report.grade === "B", `24 in 40 is a B season (${good.report.grade})`);
+const teen = windowInterest(seasons[2][1], "summer");
+check(teen.report.grade === "A" && teen.report.reach - good.report.reach > 0.6, `the same season at 19 is an A (${teen.report.grade}, +${(teen.report.reach - good.report.reach).toFixed(2)})`);
+check(windowInterest(seasons[0][1], "summer").report.reach === windowInterest(grown(seasons[0][1]), "summer").report.reach, "being young never saves a poor season");
 check(good.leagues.some(l => l.division === "national_league"), "a good season brings National League interest");
 const ownList = good.leagues.find(l => l.division === "national_league_north");
 check(!!ownList && ownList.clubs.length >= 15, `a good season: most of your own division wants you (${ownList?.clubs.length})`);

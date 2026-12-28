@@ -72,7 +72,7 @@ export function clubExpectation(career: CareerState): ClubExpectation {
       ambition: "Title",
       targetPosition: Math.max(1, Math.round(n * 0.1)),
       crisisPosition: Math.round(n * 0.4),
-      summary: "The board expect the title. Anything else is a bad season.",
+      summary: "The board want the title. Second's no good to them.",
     };
   }
   if (share <= 0.45) {
@@ -80,7 +80,7 @@ export function clubExpectation(career: CareerState): ClubExpectation {
       ambition: "Europe",
       targetPosition: Math.max(2, Math.round(n * 0.4)),
       crisisPosition: Math.round(n * 0.7),
-      summary: "The board expect European football.",
+      summary: "The board want Europe. They've already looked at flights.",
     };
   }
   if (share <= 0.75) {
@@ -88,14 +88,14 @@ export function clubExpectation(career: CareerState): ClubExpectation {
       ambition: "Mid-table",
       targetPosition: Math.round(n * 0.7),
       crisisPosition: Math.round(n * 0.9),
-      summary: "The board want a comfortable season in the top half if you can.",
+      summary: "The board want a quiet one. Top half, if you can.",
     };
   }
   return {
     ambition: "Survival",
     targetPosition: Math.round(n * 0.9),
     crisisPosition: n,
-    summary: "Staying up is the job. Everything above that is a bonus.",
+    summary: "Stay up. That's it. That's the whole list.",
   };
 }
 
@@ -107,20 +107,20 @@ export function personalDuty(career: CareerState): { duty: PersonalDuty; goalTar
     return {
       duty: "Lead the team",
       goalTarget: 18,
-      summary: "You are the player this side is built around. They expect you to win them matches.",
+      summary: "It's your team, this. They want you winning them games.",
     };
   }
   if (career.starRating >= 2.8) {
     return {
       duty: "Perform consistently",
       goalTarget: 10,
-      summary: "You are established here. They expect you week in, week out.",
+      summary: "You're a regular. They want you every week.",
     };
   }
   return {
     duty: "Earn a place",
     goalTarget: 4,
-    summary: "You are still proving you belong. Minutes are the thing to chase.",
+    summary: "You're not a regular yet. Get on the pitch. Get minutes.",
   };
 }
 
@@ -166,18 +166,18 @@ export function judgeSeason(career: CareerState): SeasonJudgement {
 
   score = Math.max(-1, Math.min(1, score));
 
-  const headline = score >= 0.5 ? "A season beyond what anyone expected"
-    : score >= 0.12 ? "Expectations met, and then some"
-      : score >= -0.12 ? "About what was expected"
+  const headline = score >= 0.5 ? "Nobody saw that coming"
+    : score >= 0.12 ? "Better than they asked for"
+      : score >= -0.12 ? "About what they wanted"
         : score >= -0.5 ? "Below what the board wanted"
-          : "A bad season, and everybody knows it";
+          : "A bad one. Nobody's pretending";
 
   const finish = `${pos}${pos === 1 ? "st" : pos === 2 ? "nd" : pos === 3 ? "rd" : "th"}`;
   return {
     score,
     bossChange: Math.round(score * 18),
     headline,
-    detail: `${exp.ambition} was the ask. You finished ${finish}`
+    detail: `${exp.ambition}, they wanted. You finished ${finish}`
       + (trophies > 0 ? ` and won ${trophies === 1 ? "a trophy" : `${trophies} trophies`}` : "")
       + `. ${goals} goals against a target of ${duty.goalTarget}.`,
   };

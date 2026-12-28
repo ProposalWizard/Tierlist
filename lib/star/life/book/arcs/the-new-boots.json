@@ -1,8 +1,8 @@
 {
  "id": "arc-the-new-boots",
- "title": "The new boots",
+ "title": "They're so comfy",
  "owner": "sponsor",
- "summary": "Your boot sponsor's rep brings you this season's boots, and they give you blisters by Tuesday. Wear them, or paint your old ones to look like them. A photo after a match decides it. A season on, the contract's up.",
+ "summary": "{sponsor.short}'s brought you the new boots. They're SO comfy, she says, everybody's saying. You've got to wear them every match. She's got a pair on herself. She's limping.",
  "size": "medium",
  "about": {
   "who": [
@@ -35,26 +35,33 @@
  ],
  "vars": {
   "boots": "none",
-  "deep": "none"
+  "deep": "none",
+  "owned": 0,
+  "knew": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-face-of-the-boot",
-   "title": "The face of the boot",
-   "text": "You suffered for the new boots. Now there's a poster of you in them on a bus stop."
+   "title": "The seventeen",
+   "text": "You're on the side of the seventeen, in the boots. {sponsor.short} sent you a photo of it going past. She'd been waiting for it, sat down."
   },
   {
    "id": "dropped-by-the-brand",
-   "title": "Dropped",
-   "text": "You got caught in painted old boots. The brand found somebody else."
+   "title": "Very narrow feet",
+   "text": "They've got somebody else for the boots now. You've seen the posters. He's sat down in all of them."
+  },
+  {
+   "id": "you-rang",
+   "title": "You rang",
+   "text": "You're still in {sponsor.outlet} boots, for half the money. They've done you the wide ones. {sponsor.short} had a pair as well."
   }
  ],
  "promises": {
   "p-boots": {
    "id": "p-boots",
    "to": "sponsor",
-   "text": "Wear the new {sponsor.outlet} boots every match",
+   "text": "Wear the new boots every match",
    "due": {
     "weeks": [
      1,
@@ -68,9 +75,9 @@
      "hide"
     ]
    },
-   "dueText": "Every match this season",
+   "dueText": "Every match",
    "kept": {
-    "text": "You wore the boots, blisters and all.",
+    "text": "You said every match, and it was every match. You've still got the heels to show for it.",
     "npc": [
      {
       "slot": "sponsor",
@@ -80,7 +87,7 @@
     ]
    },
    "broken": {
-    "text": "You said every match.",
+    "text": "You said every match. It was marker pen.",
     "npc": [
      {
       "slot": "sponsor",
@@ -101,13 +108,13 @@
  "beats": [
   {
    "id": "bts-1-box",
-   "title": "This season's boots",
+   "title": "Every match",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-bts-1-box",
-    "title": "This season's boots",
+    "title": "Every match",
     "category": "sponsor",
     "place": "compound:boot-room",
     "size": "medium",
@@ -121,7 +128,7 @@
      ]
     },
     "setup": [
-     "{sponsor.name} from {sponsor.outlet} is in the boot room with a box the size of a suitcase. \"The new ones. You'll be the first player in the country to wear them.\""
+     "{sponsor.name} from {sponsor.outlet}'s in the boot room with a box. She's come all the way across the car park with it. She's limping."
     ],
     "talk": {
      "start": "b1",
@@ -129,25 +136,25 @@
       "b1": {
        "who": "sponsor",
        "say": [
-        "\"The contract says every match. I know you love your old pair. But it's every match.\" You've had them on for twenty minutes and there's a blister coming on your heel already."
+        "\"They're SO comfy,\" she says. \"Everybody's saying. It's every match, by the way. It's in the thing.\" You've had one on for a minute and a half, and your heel's already gone."
        ],
        "replies": [
         {
          "id": "wear",
-         "label": "\"Every match. I'll break them in.\"",
+         "label": "\"Every match. Right.\"",
          "tone": "humble",
          "goto": "b2",
          "promise": "p-boots"
         },
         {
          "id": "honest",
-         "label": "\"They're hurting already, if I'm honest.\"",
+         "label": "\"Are you limping?\"",
          "tone": "honest",
          "goto": "b-honest"
         },
         {
          "id": "old",
-         "label": "\"I'll wear my old ones and nobody will know.\"",
+         "label": "Say yes. Wear your old ones.",
          "tone": "reckless",
          "end": "old"
         },
@@ -155,14 +162,15 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "old"
+         "tone": "calm",
+         "goto": "b2"
         }
        ]
       },
       "b-honest": {
        "who": "sponsor",
        "say": [
-        "\"Everybody says that the first week. Wear them in the shower. It works, I swear.\""
+        "\"No,\" she says. \"It's my knee.\" She's got a plaster on each heel. \"Honestly, do them in the shower. That's what we're telling people.\""
        ],
        "replies": [
         {
@@ -174,21 +182,24 @@
         },
         {
          "id": "paint",
-         "label": "\"Can't you just paint my old ones?\"",
+         "label": "\"Can't we just paint my old ones?\"",
          "tone": "confident",
-         "end": "paint"
+         "end": "paint",
+         "var": {
+          "knew": 1
+         }
         }
        ]
       },
       "b2": {
        "who": "sponsor",
        "say": [
-        "\"Brilliant. There's a photo shoot on Friday. Wear them in.\""
+        "\"Brilliant,\" she says. \"Do them in the shower. That's what we're telling people.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Friday.\"",
+         "label": "\"In the shower?\"",
          "tone": "calm",
          "end": "agreed"
         }
@@ -198,7 +209,7 @@
      "ends": {
       "agreed": [
        {
-        "text": "You wear them in the shower for three nights. Your flatmate thinks you've lost it.",
+        "text": "You do them in the shower, three nights running. They shrink.",
         "effects": {
          "energy": -4
         },
@@ -225,7 +236,7 @@
       ],
       "paint": [
        {
-        "text": "\"I didn't hear that.\" She leaves. On Saturday you go out in your old pair, painted.",
+        "text": "\"I can't hear that,\" she says. She gets as far as the door. \"Matt,\" she says. \"Not gloss.\"",
         "npc": [
          {
           "slot": "sponsor",
@@ -242,7 +253,7 @@
       ],
       "old": [
        {
-        "text": "You go out on Saturday in your old ones with a bit of black marker on them.",
+        "text": "The new ones go in the box, and the box goes in the car. On Saturday you go out in your old pair with some marker pen on them. It's not a great likeness.",
         "npc": [
          {
           "slot": "sponsor"
@@ -266,11 +277,11 @@
      }
     ]
    },
-   "hint": "The sponsor's rep has a box for you"
+   "hint": "{sponsor.short}'s got a box for you"
   },
   {
    "id": "bts-1d-deep",
-   "title": "The photoshoot",
+   "title": "Look moody",
    "stage": "3d",
    "after": {
     "beat": "bts-2-photo",
@@ -281,7 +292,7 @@
    },
    "event": {
     "id": "arc-bts-1d-deep",
-    "title": "The photoshoot",
+    "title": "Look moody",
     "category": "sponsor",
     "place": "club:gym",
     "size": "small",
@@ -295,7 +306,8 @@
      ]
     },
     "setup": [
-     "{sponsor.name} has a photographer in the gym, a smoke machine and a box of the new boots. \"Ten minutes. Hold one up, look moody.\""
+     "There's a photographer in the gym, and a smoke machine. {sponsor.short}'s got the box under her arm.",
+     "{if arc.boots=='painted'}Head office want one with the right boots on. She's not letting go of the box till she's seen your feet.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -303,24 +315,24 @@
       "a": {
        "who": "sponsor",
        "say": [
-        "Your heel is still bleeding from Tuesday."
+        "\"Ten minutes,\" she says. \"Just look moody.\" You've had them on since the car park, so that's not hard. The smoke won't stop. You can't see her any more. \"Is he still there?\" she's saying."
        ],
        "replies": [
         {
          "id": "pro",
-         "label": "Do it. Moody, ten minutes.",
+         "label": "Look moody.",
          "tone": "calm",
          "end": "pro"
         },
         {
          "id": "tell",
-         "label": "\"They're ripping my heels to bits.\"",
+         "label": "\"They don't FIT.\"",
          "tone": "honest",
          "end": "tell"
         },
         {
          "id": "old",
-         "label": "Wear your old boots for the photo.",
+         "label": "Get your old ones on. Quick.",
          "tone": "reckless",
          "end": "old"
         }
@@ -330,7 +342,7 @@
      "ends": {
       "pro": [
        {
-        "text": "The photographer says you're a natural. The rep gives you a second pair, half a size up, without being asked.",
+        "text": "When the smoke's gone she's sat on the box with her own shoes off. \"Got it?\" she says. \"Lovely.\" She doesn't get up.",
         "npc": [
          {
           "slot": "sponsor",
@@ -348,13 +360,12 @@
          "set": {
           "deep": "pro"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "tell": [
        {
-        "text": "He goes pale and rings someone in the car park. A man from the factory comes on Thursday with a tape measure.",
+        "text": "A man comes from the factory on the Thursday with a tape measure. He does your feet. She takes her shoes off, and he does hers. Then he does hers again.",
         "npc": [
          {
           "slot": "sponsor",
@@ -365,13 +376,12 @@
          "set": {
           "deep": "tell"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "old": [
        {
-        "text": "Nobody notices until the advert goes out.",
+        "text": "Nobody can see a thing. It's three weeks till the poster goes up, and then everybody can.",
         "npc": [
          {
           "slot": "sponsor",
@@ -382,8 +392,7 @@
          "set": {
           "deep": "old"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ]
      }
@@ -397,11 +406,11 @@
      }
     ]
    },
-   "hint": "The boot rep wants a photoshoot"
+   "hint": "There's a smoke machine in the gym"
   },
   {
    "id": "bts-2-photo",
-   "title": "The photo",
+   "title": "Close up",
    "stage": "phone",
    "after": {
     "beat": "bts-1-box",
@@ -412,7 +421,7 @@
    },
    "event": {
     "id": "arc-bts-2-photo",
-    "title": "The photo",
+    "title": "Close up",
     "category": "sponsor",
     "place": "home",
     "size": "medium",
@@ -426,18 +435,18 @@
      ]
     },
     "setup": [
-     "{if arc.boots=='painted'}A fan's photo of your boots in close-up is going round. Under the marker you can see the other brand's stripe.{/if}",
-     "{if arc.boots=='new'}A photo of you scoring in the new boots is everywhere. Your heels are bleeding inside them.{/if}"
+     "There's a photo of your boots going round, and it's very close up.",
+     "{if arc.boots=='painted'}Somebody in that stand's got a really good camera. You can see where the pen stops.{/if}{if arc.boots=='new'}They look great. You can't get your left sock off.{/if}"
     ],
     "choices": [
      {
       "id": "own",
-      "label": "Ring {sponsor.short} first and own up.",
+      "label": "Ring {sponsor.short}.",
       "tone": "honest",
       "outcomes": [
        {
-        "if": "arc.boots=='painted'",
-        "text": "\"You painted them.\" A long silence. \"I'll talk to head office. Don't do it again.\"",
+        "if": "arc.boots=='painted' && arc.knew==1",
+        "text": "\"I said MATT,\" she says. There's a printer going behind her, and she's got her hand over the phone. \"Leave it with me. It'll cost you.\" It costs you.",
         "effects": {
          "moneyWeeks": -1
         },
@@ -457,10 +466,44 @@
         ],
         "promiseBroken": [
          "p-boots"
-        ]
+        ],
+        "arc": {
+         "set": {
+          "owned": 1
+         }
+        }
        },
        {
-        "text": "\"They're killing me,\" you tell her. She sends a podiatrist round that afternoon.",
+        "if": "arc.boots=='painted'",
+        "text": "\"Oh, God,\" she says. \"Oh, God. Right. OK.\" Then she says, \"Are they comfy, though?\" \"Yeah.\" \"What's that like?\" she says.",
+        "effects": {
+         "moneyWeeks": -1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": -4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "sponsor",
+          "tag": "owned-up-about-the-boots",
+          "strength": 2
+         }
+        ],
+        "promiseBroken": [
+         "p-boots"
+        ],
+        "arc": {
+         "set": {
+          "owned": 1
+         }
+        }
+       },
+       {
+        "text": "\"They're killing me,\" you tell her. \"They're killing EVERYBODY,\" she says. Then she says, \"You didn't hear that.\"",
         "npc": [
          {
           "slot": "sponsor",
@@ -474,18 +517,23 @@
           "tag": "wore-them-through-the-blisters",
           "strength": 3
          }
-        ]
+        ],
+        "arc": {
+         "set": {
+          "owned": 1
+         }
+        }
        }
       ]
      },
      {
       "id": "hide",
-      "label": "Say nothing and hope it goes away.",
+      "label": "Leave it.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.boots=='painted'",
-        "text": "It doesn't go away. Head office ring your agent.",
+        "text": "Head office ring your agent. They've had it blown up and put on a wall. It's three foot of marker pen.",
         "effects": {
          "moneyWeeks": -2,
          "fame": -2
@@ -510,7 +558,7 @@
         ]
        },
        {
-        "text": "Head office love the photo. You bleed in silence.",
+        "text": "Head office love it. They want to put it on a bus. You get the sock off in the sink, on the Monday.",
         "effects": {
          "energy": -6
         },
@@ -533,24 +581,24 @@
      }
     ]
    },
-   "hint": "After the next match, a photo"
+   "hint": "There's a photo of your boots going round"
   },
   {
    "id": "bts-3-renewal",
-   "title": "The renewal",
+   "title": "Soft chairs",
    "stage": "screen",
    "gameScreen": "contract",
    "after": {
     "beat": "bts-1-box",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     22,
+     32
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bts-3-renewal",
-    "title": "The renewal",
+    "title": "Soft chairs",
     "category": "sponsor",
     "place": "town:cafe",
     "size": "medium",
@@ -565,10 +613,9 @@
      ]
     },
     "setup": [
-     "{sponsor.short} meets you in a café with a folder. The boot deal is up for renewal.",
-     "{if arc.deep=='pro'}The rep has had a pair made half a size up, just for you.{/if}",
-     "{if arc.deep=='tell'}The man from the factory still sends a Christmas card.{/if}",
-     "{if arc.deep=='old'}Somebody at the boot company noticed the old boots in the advert.{/if}"
+     "The boot deal's up. {sponsor.short}'s picked a café with soft chairs, and she's got a folder with her. She's wearing sandals.",
+     "{if arc.deep=='tell'}There's ten pages in there from the man with the tape measure. One of them's just the word HEELS.{/if}{if arc.deep=='old'}The poster's in there. Somebody's put a ring round your feet.{/if}",
+     "{if arc.deep=='pro'}The moody one's in there. She's in the back of it, if you look, sat on a box.{/if}"
     ],
     "choices": [
      {
@@ -577,8 +624,8 @@
       "tone": "confident",
       "outcomes": [
        {
-        "if": "!arc.boots=='painted'",
-        "text": "\"Here, and here. And there's a bus stop poster.\" You're on the side of a bus by the spring.",
+        "if": "arc.boots=='new' && !arc.deep=='old'",
+        "text": "\"Here. And here,\" she says. \"And they still want to do the bus.\" You're on the side of it by the end of the month. It's the seventeen.",
         "effects": {
          "moneyWeeks": 2,
          "fame": 3
@@ -595,7 +642,31 @@
         }
        },
        {
-        "text": "\"There's nothing to sign,\" she says, gently. \"Head office went with somebody else.\"",
+        "if": "arc.owned==1 && !arc.deep=='old'",
+        "text": "\"There,\" she says. It's half what it was. \"They wanted you gone. I told them you rang me.\" She shuts the folder.",
+        "effects": {
+         "moneyWeeks": 1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "sponsor",
+          "tag": "rang-me-about-the-boots",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "you-rang"
+        }
+       },
+       {
+        "text": "\"It's not that sort of folder,\" she says. \"They've gone with somebody else. I'm sorry. He's got very narrow feet.\"",
         "npc": [
          {
           "slot": "sponsor"
@@ -609,12 +680,12 @@
      },
      {
       "id": "comfort",
-      "label": "\"Only if they make them in a wider fit.\"",
+      "label": "\"Only if they do them wider.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "if": "!arc.boots=='painted'",
-        "text": "She laughs. \"They do now. Because of you.\"",
+        "if": "arc.boots=='new' && !arc.deep=='old'",
+        "text": "\"They do now,\" she says. She puts her foot up on the next chair. \"Look. Toes.\"",
         "effects": {
          "moneyWeeks": 2
         },
@@ -630,7 +701,31 @@
         }
        },
        {
-        "text": "\"You can paint whatever you like now,\" she says. You're out of contract.",
+        "if": "arc.owned==1 && !arc.deep=='old'",
+        "text": "\"Wider, yeah,\" she says. \"Same money, no. They wanted you gone, to be fair. I told them you rang me.\"",
+        "effects": {
+         "moneyWeeks": 1
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "sponsor",
+          "tag": "rang-me-about-the-boots",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "you-rang"
+        }
+       },
+       {
+        "text": "\"You can have them as wide as you like,\" she says. \"You're not under contract.\" She gets the coffees. It's the last thing they're paying for.",
         "effects": {
          "moneyWeeks": -2,
          "fame": -2
@@ -664,7 +759,7 @@
      }
     ]
    },
-   "hint": "A season on, the contract is up"
+   "hint": "The boot deal's up"
   }
  ]
 }

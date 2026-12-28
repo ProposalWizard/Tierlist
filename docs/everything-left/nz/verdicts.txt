@@ -24,10 +24,10 @@ O16|D|Works. 253 cup ties over 18 test seasons, none missing.
 O17|P|The fixtures app does the job. A calendar can come with stories.
 O18|C|Built, show it: 90 levels a skill (was 30). The keenest player is a 99 in season 10 (was season 4). Keep?
 O19|M|Built with O18: 90 levels a skill in three sets.
-O20|T|Play each of the five at levels 1, 15 and 30.
-O21|T|Mikey's three small games. One play each.
+O20|C|The free kick drill could not be passed past level 1. Fixed. Watch the five and name any to change.
+O21|C|Filmed. The kicking games had their words off the top of the phone. Fixed.
 O22|R|Hide the row while stories are off. It comes back with them.
-O23|T|Play all six once. Mark fun, fine or cut.
+O23|C|Watch the six. Mark fun, fine or cut.
 O25|M|Measured: rest gives you 33 training sessions a season, never resting 14. It matters now. Goes with O18.
 O26|C|Drop the 22 old dilemmas. The life stories replace them.
 O27|P|Stories stay off until you say they are perfect.
@@ -237,7 +237,7 @@ W14|C|Pick: ON. Players want their goals kept.
 W15|C|Pick: ON when 3D works, the plain page when not.
 W16|C|Pick: ON. Goals move properly.
 W17|C|Pick: LATER. It changes how the ball moves, so test it alone.
-W18|C|Pick: LATER. It touches the keeper, so test it alone.
+W18|D|On, with M37 (keeper catches). Not live yet.
 W19|C|Pick by ear. Listen to one goal in each voice.
 W20|C|Pick: ON after a language check. Some posts tease real players by name.
 W21|C|Pick: ON if it is smooth on a slow phone.

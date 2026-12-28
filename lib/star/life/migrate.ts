@@ -5,6 +5,7 @@
  * memory logs trimmed to 6, people to 60, so a damaged or older block can
  * never crash the director.
  */
+import { cutText } from "../cleanText";
 import type { ArcRun, LifeMemory, LifePerson, LifeState, ObjectiveRun, PromiseRun } from "./types";
 import { PEOPLE_CAP, PERSON_MEMORY_CAP } from "./types";
 import { freshLife } from "./people";
@@ -63,7 +64,7 @@ export function migrateLife(raw: unknown): LifeState {
     ...(o.roster && typeof o.roster === "object" ? { roster: numMap(o.roster) } : {}),
     ...(Array.isArray(o.voice) && o.voice.length === 6 ? { voice: o.voice.map((x) => Math.max(0, Math.round(num(x, 0)))) as LifeState["voice"] } : {}),
     ...migrateV2(o),
-    log: (Array.isArray(o.log) ? o.log : []).map(obj).filter((r) => typeof r.e === "string").slice(-12).map((r) => ({ w: num(r.w, 0), e: r.e as string, c: String(r.c ?? ""), t: String(r.t ?? "").slice(0, 140) })),
+    log: (Array.isArray(o.log) ? o.log : []).map(obj).filter((r) => typeof r.e === "string").slice(-12).map((r) => ({ w: num(r.w, 0), e: r.e as string, c: String(r.c ?? ""), t: cutText(String(r.t ?? ""), 140) })),
   };
 }
 
@@ -109,7 +110,7 @@ function migrateV2(o: Record<string, unknown>): Partial<LifeState> {
   if (Object.keys(cpool).length) out.cpool = cpool;
   if (Array.isArray(o.promises)) {
     out.promises = o.promises.map(obj).filter((p) => str(p.id) && str(p.arc)).slice(-26).map((p): PromiseRun => ({
-      id: p.id as string, arc: p.arc as string, to: String(p.to ?? ""), text: String(p.text ?? "").slice(0, 160), made: num(p.made, 0), due: num(p.due, -1),
+      id: p.id as string, arc: p.arc as string, to: String(p.to ?? ""), text: cutText(String(p.text ?? ""), 160), made: num(p.made, 0), due: num(p.due, -1),
       st: p.st === "kept" || p.st === "broken" ? p.st : "open", ...(typeof p.end === "number" ? { end: p.end } : {}), ...(p.r ? { r: 1 as const } : {}),
     }));
   }

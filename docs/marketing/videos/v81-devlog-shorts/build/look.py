@@ -115,6 +115,27 @@ def illo(why="old bug put back"):
     d.text((15, 3), a, font=f, fill=YEL + (255,)); d.text((15 + w1 + 12, 3), b, font=g, fill=WHITE + (255,)); return Sprite(shadowed(im, 7, 4, 90, 16))
 
 
+@functools.lru_cache(None)
+def note(t="that version, run again"):
+    """the plain line under a tag, for real footage of an old version of the game"""
+    g = F("SemiBold", 27); w, h = int(g.getlength(t)) + 32, 46; im = Image.new("RGBA", (w, h)); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, w - 1, h - 1], 12, fill=INK + (225,)); d.text((16, 3), t, font=g, fill=WHITE + (255,)); return Sprite(shadowed(im, 7, 4, 90, 16))
+
+
+def cover(fr, y, a=1.0):
+    """plain dark ground above y, for the caption: while the camera moves, the phone's own words slide under it and never under a caption"""
+    y = int(y)
+    if a <= .01 or y <= 0: return fr
+    k = np.clip((y + 26 - np.arange(y + 26)) / 26, 0, 1)[:, None, None] * a; fr[:y + 26] = (fr[:y + 26] * (1 - k) + np.array((9, 12, 20)) * k).astype(np.uint8); return fr
+
+
+def phone(fr, cam, h=844):
+    """the edge of the phone, when the whole screen is in the picture"""
+    if cam[2] > 2.74: return fr
+    (x0, y0), (x1, y1) = at(cam, 0, 0), at(cam, 390, h); k = 4; m = Image.new("L", (W // k, H // k)); r = 34 * cam[2] / k; d = ImageDraw.Draw(m); d.rounded_rectangle([x0 / k, y0 / k, x1 / k, y1 / k], r, fill=255)
+    a = cv2.resize(np.asarray(m), (W, H), interpolation=cv2.INTER_LINEAR)[:, :, None] / 255.0; fr[:] = (fr * a + np.array((9, 12, 20)) * (1 - a)).astype(np.uint8)
+    im = Image.new("RGBA", (W, H)); ImageDraw.Draw(im).rounded_rectangle([x0, y0, x1, y1], 34 * cam[2], outline=(108, 120, 140, 255), width=5); q = np.asarray(im); b = q[:, :, 3:] / 255.0; fr[:] = (fr * (1 - b) + q[:, :, :3] * b).astype(np.uint8); return fr
+
+
 # ------------------------------------------------------------ ring, arrow, light
 def _poly(fr, pts, col, th):
     cv2.polylines(fr, [np.round(np.asarray(pts) * 16).astype(np.int32)], False, col, int(th), cv2.LINE_AA, 4)
@@ -230,7 +251,7 @@ class Clip:
 
     def view(self, i, cam):
         """cam = (cx, cy, s): the css point in the middle of the picture, and px per css px"""
-        cx, cy, s = cam; small = s / self.ss < 0.75; ss = self.ss * (0.6 if small else 1); im = self.img(i, small); k = s / ss
+        cx, cy, s = cam; small = s / self.ss < 0.6; ss = self.ss * (0.6 if small else 1); im = self.img(i, small); k = s / ss
         M = np.float32([[k, 0, (self.ox - cx) * s + W / 2 + (k - 1) / 2], [0, k, (self.oy - cy) * s + H / 2 + (k - 1) / 2]])
         return cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR if k <= 1 else cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 

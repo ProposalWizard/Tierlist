@@ -2,6 +2,7 @@
 
   python3 results.py            what is still blank, the totals so far, and anything that does not add up
   python3 results.py --test     the same for results.test.json (made-up numbers)
+  python3 results.py count claude.zip chatgpt.zip     counts the lines of code in the two game zips and writes them into results.json
 
 results.json holds what happened. The points, the totals and the winner are worked out here, so nobody ever types one.
 A blank comes back as a Gap. Cards draw a Gap as a striped box, and `cut.py render --final` refuses to run while one is left.
@@ -11,6 +12,7 @@ from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILM = os.path.join(HERE, "..", "kit", "FILM.md")
+SERIES, ME = os.path.join(HERE, "..", "..", "_shared", "series.json"), "v77"      # the running score across the Claude v ChatGPT films
 AIS = ("claude", "chatgpt")
 NAME = {"claude": "CLAUDE", "chatgpt": "CHATGPT"}
 SAID = {"claude": "Claude", "chatgpt": "ChatGPT"}
@@ -79,6 +81,7 @@ class Results:
         for ai in AIS:
             if self.d["season"][ai]["games"] == T["season"][ai]["games"]: bad.append(f"season.{ai}.games is the made-up run")
         if [j["marks"] for j in self.d["judges"]] == [j["marks"] for j in T["judges"]]: bad.append("the judges' marks are the made-up ones")
+        if self.d["lines_of_code"] == T["lines_of_code"]: bad.append("the lines of code are the made-up ones")
         if bad: raise SystemExit("REFUSED: results.json holds values from results.test.json:\n  " + "\n  ".join(bad))
 
     def get(self, dotted):
@@ -145,6 +148,13 @@ class Results:
         L = self.letter("claude"); g = [self.get(f"judges.{j}.thinks_claude_made") for j in range(3)]
         return add_up([L, *g], lambda _: [self.get(f"judges.{j}.name") for j in range(3) if g[j] != L])
 
+    # ---- the series
+    def series(self, so_far=False):
+        """The running score: the films before this one, plus this one's real winner unless so_far. {"claude": 1, "chatgpt": 0, "next": "..."} or a Gap."""
+        V = json.load(open(SERIES))["videos"]; i = [v["v"] for v in V].index(ME); before = [(self.d.get("series_before") or {}).get(v["v"]) if self.test else v["winner"] for v in V[:i]]
+        won = [w or Gap(f"series.{v['v']}.winner") for w, v in zip(before, V)] + ([] if so_far else [self.winner()])
+        return add_up(won, lambda w: dict(claude=w.count("claude"), chatgpt=w.count("chatgpt"), next=V[i]["next"], first=i == 0)) if won else dict(claude=0, chatgpt=0, next=V[i]["next"], first=True)
+
     # ---- what is missing, what does not add up
     def blanks(self):
         out = []
@@ -155,7 +165,7 @@ class Results:
             elif isinstance(v, list):
                 for i, x in enumerate(v): walk(x, path + [str(i)])
             elif v is None or v == "": out.append(".".join(path))
-        walk(self.d, []); return [b for b in out if not (self.test and b == "prompt.final_prompt_file")]
+        walk(self.d, []); s = self.series(so_far=True); return [b for b in out if not (self.test and b == "prompt.final_prompt_file")] + ([f"{s.name} in _shared/series.json"] if is_gap(s) else [])
     def problems(self):
         out = []; say = out.append; flat = lambda s: re.sub(r"\s+", " ", s).strip()
         for ai in AIS:
@@ -179,6 +189,8 @@ class Results:
             if not is_gap(g) and g not in ("A", "B"): say(f"judge {j + 1} thinks_claude_made must be \"A\" or \"B\"")
         for k in ("game_a_was_made_by", "ladder_first"):
             if not is_gap(self.get(k)) and self.get(k) not in AIS: say(f"{k} must be \"claude\" or \"chatgpt\"")
+        mine = next(v["winner"] for v in json.load(open(SERIES))["videos"] if v["v"] == ME)
+        if not self.test and mine and not is_gap(self.winner()) and mine != self.winner(): say(f"_shared/series.json says {mine} won {ME}, but the points here say {self.winner()}")
         f, show = self.get("prompt.final_prompt_file"), self.get("prompt.show")
         if not is_gap(f, show):
             p = os.path.join(HERE, "../../../../../.recordings/v77-gpt-vs-claude-fm27", f)
@@ -187,7 +199,28 @@ class Results:
         return out
 
 
+CODE = (".html", ".htm", ".css", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".vue", ".svelte")
+def count(zips):
+    """Lines with something on them in each game's own code. The same rule for both: helper libraries, build copies, tests' output, pictures and data files are left out. Nothing is unpacked."""
+    import zipfile
+    out = {}
+    for ai, z in zip(AIS, zips):
+        n, big, left = 0, [], []
+        with zipfile.ZipFile(z) as Z:
+            for f in Z.infolist():
+                name = f.filename; low = name.lower()
+                if f.is_dir() or not low.endswith(CODE) or f.file_size > 20e6: continue
+                if re.search(r"(^|/)(node_modules|\.git|vendor|third[-_]?party|dist|build|coverage|__macosx)/|\.min\.|(^|/)(three|phaser|pixi|react|vue|chart|d3|howler|tone)([.\-][\w.\-]*)?\.m?js$", low): left.append(name); continue
+                k = sum(bool(l.strip()) for l in Z.read(f).decode("utf-8", "replace").splitlines()); n += k; big.append((k, name))
+        out[ai] = n; print(f"{SAID[ai]}: {n:,} lines in {len(big)} files. Biggest: " + ", ".join(f"{b} ({a:,})" for a, b in sorted(big, reverse=True)[:4]) + (f". Left out (not its own work): {', '.join(left[:6])}" if left else ""))
+    p = os.path.join(HERE, "results.json"); t = open(p).read(); new = re.sub(r'"lines_of_code": *\{[^}]*\}', '"lines_of_code": ' + json.dumps(out).replace("{", "{ ").replace("}", " }"), t)
+    if new == t and json.loads(t).get("lines_of_code") != out: raise SystemExit("results.json has lost its \"lines_of_code\" line")
+    open(p, "w").write(new); print("Written into results.json. If one of the biggest files is a library it copied in, take that one out of the zip and run this again.")
+
 def main():
+    if sys.argv[1:2] == ["count"]:
+        if len(sys.argv) != 4: raise SystemExit("python3 results.py count claude.zip chatgpt.zip   (Claude's zip first)")
+        return count(sys.argv[2:4])
     R = Results(test="--test" in sys.argv); b = R.blanks()
     print(("MADE-UP TEST FILE\n" if R.test else "") + (f"{len(b)} blanks left:" if b else "No blanks left."))
     groups = {}

@@ -183,9 +183,11 @@ CREATE OR REPLACE FUNCTION star_wallet_apply_ledger() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
   INSERT INTO star_wallet (user_id, gems, updated_at)
-  VALUES (NEW.user_id, NEW.delta, now())
-  ON CONFLICT (user_id) DO UPDATE
-    SET gems = star_wallet.gems + EXCLUDED.gems, updated_at = now();
+  VALUES (NEW.user_id, 0, now())
+  ON CONFLICT (user_id) DO NOTHING;
+  -- (25 Dec 2026: adding inside the ON CONFLICT refused every spend, because
+  -- the CHECK reads the negative row first. Live gets this fix from star_gems_shop.sql.)
+  UPDATE star_wallet SET gems = gems + NEW.delta, updated_at = now() WHERE user_id = NEW.user_id;
   RETURN NEW;
 END $$;
 

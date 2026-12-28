@@ -11,6 +11,9 @@ export const saying = (e: unknown): string => (e instanceof HubError ? e.message
 
 let signedOut: (() => void) | null = null;
 export const onSignedOut = (fn: () => void) => { signedOut = fn; };
+let refused: (() => void) | null = null;
+/** The hub said no: this page may have an old idea of what this person may do here. */
+export const onRefused = (fn: () => void) => { refused = fn; };
 
 export async function call<V>(path: string, body?: unknown, o: { quiet?: boolean } = {}): Promise<{ value: V; changed: string[] }> {
   let r: Response;
@@ -21,5 +24,6 @@ export async function call<V>(path: string, body?: unknown, o: { quiet?: boolean
   if (r.ok && j) return { value: j.value as V, changed: j.changed ?? [] };
   const e = new HubError(j?.code ?? "bad", j?.message ?? "Something went wrong. Try again in a moment.");
   if (e.code === "login" && !o.quiet) signedOut?.();
+  if (e.code === "no" && /^\/api\/(s|hub)\//.test(path)) refused?.();
   throw e;
 }

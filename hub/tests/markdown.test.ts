@@ -64,6 +64,14 @@ describe("a page is saved exactly", () => {
     expect(JSON.stringify(d)).toContain("<script>alert(1)</script>"); expect(JSON.stringify(d)).toContain("<img src=x onerror=alert(1)>");
     expect(d.content![2]!.content!.map((x) => x.marks?.[0]?.attrs?.href ?? null)).toEqual(["javascript:alert(1)", null, "https://x.com/p.png"]);
   });
+  it("shows a part that is nested absurdly deep as plain lines, keeps every letter, and leaves the rest of the page alone", () => {
+    const deep = (b: Block): number => 1 + Math.max(0, ...(b.content ?? []).map(deep));
+    for (const odd of [`${">".repeat(3000)} a`, `${"> - ".repeat(900)}a`, `${"1. ".repeat(3000)}a`, `${"- ".repeat(200)}a`, `${"*a ".repeat(700)}${"b*".repeat(700)}`]) {
+      const page = `# Before\n\n${odd}\n\n## After`, d = read(page), parts = readParts(page); expect(d.content!.map((b) => b.type)).toEqual(["heading", "paragraph", "heading"]); expect(deep(d)).toBeLessThan(90);
+      expect(parts.map((p) => p.text + p.gap).join("")).toBe(page); expect(read(write(d))).toEqual(d); // changed by somebody, it is still those words
+    }
+    const list = Array.from({ length: 20 }, (_, i) => `${"  ".repeat(i)}- level ${i + 1}`).join("\n"); expect(read(list).content![0]!.type).toBe("bulletList"); expect(deep(read(list))).toBeGreaterThan(40); // as deep as somebody might really go
+  });
   it("finds web addresses in plain words", () => {
     expect(addressesIn("See https://x.com/a_(b), www.bbc.co.uk. or (https://y.com/z).").map((a) => a.href)).toEqual(["https://x.com/a_(b)", "https://www.bbc.co.uk", "https://y.com/z"]);
     expect(addressesIn("https:// www. xhttps://no.com http://a")).toHaveLength(1);

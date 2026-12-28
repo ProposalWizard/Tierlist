@@ -8,6 +8,7 @@ import { ClubCard, Glow, Pop, Shine, Shake, Burst, FloatText, rgba, tint, useClu
 import { CardTitle, DeltaBar, useSeen, seenScope } from "./screenKit";
 import { mechanicOpen, mechanicDef } from "@/lib/star/mechanics";
 import { wearsOld } from "@/lib/star/screenLooks";
+import { shownSkill } from "@/lib/star/rating";
 import SkillsScreenOld from "./legacy-ui-2026-12/SkillsScreen";
 import LunchCard from "./LunchCard";
 
@@ -118,7 +119,7 @@ function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
           label={label}
           icon={icon}
           desc={shut ? `Opens ${mechanicDef("aerial").when.toLowerCase()}` : desc}
-          value={career.skills[key]}
+          value={shownSkill(career.skills[key])}
           stars={totalStars(starsOf(career, key))}
           canTrain={!shut && career.energy >= ENERGY_COST && career.skills[key] < SKILL_TOP && left > 0}
           // Out of sessions, the row still answers a tap — with the pop-up.

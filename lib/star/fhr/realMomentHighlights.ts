@@ -281,6 +281,7 @@ export function lastSecondsOf<L extends LeadIn>(lead: L, capS: number, o: { keep
     posAt: (key: string, t: number) => lead.posAt(key, T(t)),
     passStart: ps.filter((_, i) => keep[i]).map((t) => Math.max(0, t - s)),
     passEnd: pe.filter((_, i) => keep[i]).map((t) => t - s),
+    ...(lead.passMen ? { passMen: lead.passMen.filter((_, i) => keep[i]) } : {}),
   };
   if (lead.captionAt) out.captionAt = (t: number) => lead.captionAt!(T(t));
   if (lead.onTick) out.onTick = (t: number, done: boolean) => lead.onTick!(T(t), done);

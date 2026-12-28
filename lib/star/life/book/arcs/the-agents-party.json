@@ -1,8 +1,8 @@
 {
  "id": "arc-the-agents-party",
- "title": "Fifty",
+ "title": "They've all said work",
  "owner": "agent",
- "summary": "Your agent is fifty and having a party in a hotel with a fountain. He wants you to give a speech about him. You don't know very much about him. A season on, the photo from the party.",
+ "summary": "Your agent's fifty. He's got a hotel with a fountain in it, and three hundred people. You've asked nine of them how they know him, and they've all said \"work\". He'd like you to say a few words. Nice ones. True, if you can.",
  "size": "small",
  "about": {
   "who": [
@@ -40,27 +40,27 @@
  "ends": [
   {
    "id": "the-speech",
-   "title": "The speech",
-   "text": "You gave a speech at your agent's fiftieth. You found out he has a daughter and a fear of swans. He has the speech framed in his office."
+   "title": "This is everybody",
+   "text": "{agent.short} has a party every year, for close friends. It's you, and it's his mum. You've been told it's on the fourteenth."
   },
   {
    "id": "the-fountain",
-   "title": "The fountain",
-   "text": "At your agent's fiftieth you ended up in the fountain. It's the only photo of the night anyone remembers."
+   "title": "Only up to your knees",
+   "text": "There's one photo from your agent's fiftieth. There were three hundred people there. It's you, by the fountain."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "agp-1-party",
-   "title": "Fifty",
+   "title": "Close friends only",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-agp-1-party",
-    "title": "Fifty",
+    "title": "Close friends only",
     "category": "money",
-    "place": "training:corridor",
+    "place": "town:hotel",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "{agent.name}'s fiftieth, in a hotel with a fountain in the lobby. Three hundred people, most of them other agents. He pulls you aside at the bar. \"You're doing a speech. Five minutes. About me.\""
+     "It's your agent's fiftieth. It's in a hotel with a fountain in it, and there's three hundred people here. You've asked nine of them how they know him. They've all said \"work\"."
     ],
     "talk": {
      "start": "a1",
@@ -80,19 +80,46 @@
       "a1": {
        "who": "agent",
        "say": [
-        "\"Just say something nice. And true. Mostly nice.\" You realise you don't know if he's married."
+        "{agent.name}'s got two drinks, and nobody with the other one. \"There you are,\" he says. \"You're on in ten minutes. Just a few words. About me.\""
        ],
        "replies": [
         {
-         "id": "ask",
-         "label": "Ask his mum, at table one, what to say.",
+         "id": "who",
+         "label": "\"Do you know any of these people?\"",
+         "tone": "honest",
+         "goto": "a2"
+        },
+        {
+         "id": "what",
+         "label": "\"What do you want me to say?\"",
+         "tone": "calm",
+         "goto": "a3"
+        },
+        {
+         "id": "no",
+         "label": "\"I don't do speeches.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "no-speeches"
+        }
+       ]
+      },
+      "a2": {
+       "who": "agent",
+       "say": [
+        "\"Course I do,\" he says. He waves at a man. The man looks behind him. \"Look, just nice things. Ten minutes.\""
+       ],
+       "replies": [
+        {
+         "id": "mum",
+         "label": "Go and ask his mum about him.",
          "tone": "kind",
          "end": "ask",
          "told": "asked-his-mum"
         },
         {
          "id": "wing",
-         "label": "Wing it.",
+         "label": "\"Right. Give us the microphone.\"",
          "tone": "confident",
          "end": "wing",
          "told": "winged-it"
@@ -100,7 +127,36 @@
         {
          "id": "no",
          "label": "\"I don't do speeches.\"",
-         "tone": "honest",
+         "tone": "cold",
+         "end": "no",
+         "told": "no-speeches"
+        }
+       ]
+      },
+      "a3": {
+       "who": "agent",
+       "say": [
+        "\"Nice things,\" he says. \"And true. If you can only do the one, do nice.\""
+       ],
+       "replies": [
+        {
+         "id": "mum",
+         "label": "Go and ask his mum about him.",
+         "tone": "kind",
+         "end": "ask",
+         "told": "asked-his-mum"
+        },
+        {
+         "id": "wing",
+         "label": "\"Right. Give us the microphone.\"",
+         "tone": "confident",
+         "end": "wing",
+         "told": "winged-it"
+        },
+        {
+         "id": "no",
+         "label": "\"I don't do speeches.\"",
+         "tone": "cold",
          "end": "no",
          "told": "no-speeches"
         }
@@ -110,11 +166,11 @@
      "ends": {
       "ask": [
        {
-        "text": "His mum tells you everything: the daughter, the paper round, the swan. Your speech makes him cry in front of three hundred agents.",
+        "text": "She's at table one, with her coat on. He had a paper round. He got chased by a swan. She calls him Button. You do all of it, and he has to go and look at the fountain. At eleven everybody goes home, all at once, like a fire drill.",
         "npc": [
          {
           "slot": "agent",
-          "bond": 8,
+          "bond": 9,
           "respect": 4
          }
         ],
@@ -134,9 +190,10 @@
       ],
       "wing": [
        {
-        "text": "You say \"he gets the job done\" four times. Then you step backwards into the fountain. It gets the biggest cheer of the night.",
+        "text": "You say he gets the job done. You say it four times. You take a step back, for the toast, and there's the fountain. It's only up to your knees. At eleven everybody goes home, all at once, like a fire drill.",
         "effects": {
-         "fame": 1
+         "fame": 2,
+         "reputation": -2
         },
         "npc": [
          {
@@ -153,11 +210,14 @@
       ],
       "no": [
        {
-        "text": "\"Fine.\" Another client does it, very well. He thanks you anyway, for coming.",
+        "text": "\"No, no, that's fine,\" he says. He's got one written. He gets up and does it himself, and he does your voice. \"He's been like a dad to me,\" he reads out. At eleven everybody goes home, all at once, like a fire drill.",
+        "effects": {
+         "reputation": -1
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": -2
+          "bond": -4
          }
         ],
         "arc": {
@@ -179,22 +239,22 @@
      }
     ]
    },
-   "hint": "Your agent has a big birthday"
+   "hint": "It's your agent's birthday do"
   },
   {
    "id": "agp-1d-deep",
-   "title": "The bill",
+   "title": "Ring me a sec",
    "stage": "phone",
    "after": {
     "beat": "agp-1-party",
     "weeks": [
      1,
-     4
+     3
     ]
    },
    "event": {
     "id": "arc-agp-1d-deep",
-    "title": "The bill",
+    "title": "Ring me a sec",
     "category": "money",
     "place": "home",
     "size": "small",
@@ -208,7 +268,7 @@
      ]
     },
     "setup": [
-     "Your agent rings. The hotel with the fountain has sent a bill for the fountain. \"You went in. Half each? I'm joking. Mostly.\""
+     "Nine o'clock at night, and it's {agent.short}. He wants to know how you are. He's never wanted to know that. He's opening a fridge, and shutting it."
     ],
     "talk": {
      "start": "a",
@@ -216,88 +276,144 @@
       "a": {
        "who": "agent",
        "say": [
-        "He waits for you to laugh.",
-        "{if arc.path=='speech'}\"Your speech made my mum cry. That's worth something.\"{/if}"
+        "\"Ring me a sec, will you?\" he says. \"I think my phone's gone. I've not had one call since the party.\""
        ],
        "replies": [
         {
-         "id": "pay",
-         "label": "Pay half.",
+         "id": "ring",
+         "label": "Ring him.",
          "tone": "kind",
-         "end": "pay"
+         "goto": "b"
         },
         {
-         "id": "no",
-         "label": "\"It was your party.\"",
+         "id": "nobody",
+         "label": "\"Did nobody ring you?\"",
          "tone": "honest",
-         "end": "no"
+         "goto": "c"
         },
         {
-         "id": "all",
-         "label": "\"I'll pay the lot.\"",
-         "tone": "confident",
-         "end": "all"
+         "id": "works",
+         "label": "\"It's working now, isn't it?\"",
+         "tone": "cold",
+         "end": "works"
+        }
+       ]
+      },
+      "b": {
+       "who": "agent",
+       "say": [
+        "It rings once. \"Hello?\" he says. You tell him it's you. \"Oh,\" he says. \"It's working, then.\""
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"It was a good party, mate.\"",
+         "tone": "kind",
+         "end": "good"
+        },
+        {
+         "id": "lads",
+         "label": "Get the lads to text him.",
+         "tone": "kind",
+         "end": "lads"
+        },
+        {
+         "id": "bed",
+         "label": "\"Right. I'm off to bed.\"",
+         "tone": "cold",
+         "end": "works"
+        }
+       ]
+      },
+      "c": {
+       "who": "agent",
+       "say": [
+        "\"No, no. Loads of them,\" he says. \"Loads of them rang. That's how it broke.\""
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"It was a good party, mate.\"",
+         "tone": "kind",
+         "end": "good"
+        },
+        {
+         "id": "lads",
+         "label": "Get the lads to text him.",
+         "tone": "kind",
+         "end": "lads"
+        },
+        {
+         "id": "bed",
+         "label": "\"Right. Good. Night, then.\"",
+         "tone": "cold",
+         "end": "works"
         }
        ]
       }
      },
      "ends": {
-      "pay": [
+      "good": [
        {
-        "text": "He frames the receipt.",
+        "text": "\"Was it?\" he says. \"What was your best bit?\" You're on for fifty minutes. You have to do the whole buffet, one plate at a time.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": 4
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "good"
+         }
+        }
+       }
+      ],
+      "lads": [
+       {
+        "text": "He's had thirty-one by dinner time. They all say \"good party\". Six of them want to know who this is. It costs you a month of everybody's breakfasts.",
+        "effects": {
+         "moneyWeeks": -0.5,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 9,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "agent",
-          "tag": "paid-half-the-fountain",
-          "strength": 1
+          "tag": "got-the-lads-to-text-me",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "pay"
+          "deep": "lads"
          }
-        },
-        "effects": {
-         "moneyWeeks": -0.25
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
-      "no": [
+      "works": [
        {
-        "text": "He laughs. He pays it.",
-        "arc": {
-         "set": {
-          "deep": "no"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "all": [
-       {
-        "text": "He doesn't argue.",
+        "text": "\"Yeah,\" he says. \"No. It is.\" It goes again at ten. It's him. He doesn't say anything. His telly's on. \"Just checking,\" he says.",
         "npc": [
          {
           "slot": "agent",
-          "bond": 2
+          "bond": -3
          }
         ],
         "arc": {
          "set": {
-          "deep": "all"
+          "deep": "works"
          }
-        },
-        "effects": {
-         "moneyWeeks": -0.5
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -311,13 +427,12 @@
      }
     ]
    },
-   "hint": "Your agent wants you to pay for something"
+   "hint": "Your agent thinks his phone's broken"
   },
   {
    "id": "agp-2-photo",
-   "title": "The photo",
-   "stage": "screen",
-   "gameScreen": "contract",
+   "title": "Just close friends",
+   "stage": "3d",
    "after": {
     "beat": "agp-1-party",
     "seasons": [
@@ -328,37 +443,93 @@
    "n": 2,
    "event": {
     "id": "arc-agp-2-photo",
-    "title": "The photo",
+    "title": "Just close friends",
     "category": "money",
-    "place": "training:corridor",
+    "place": "town:hotel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "agent",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. You're in your agent's office for the first time in months. On the wall behind his desk, in a frame, there's something from the party.",
-     "{if arc.deep=='pay'}He has the fountain receipt framed in his office.{/if}"
+     "He's fifty-one. It's the same hotel. He's got a table by the fountain, with a balloon tied to it. \"I'm keeping it small this year,\" says {agent.short}. \"Just close friends.\" It's a table for three. There's a microphone on it.",
+     "{if arc.path=='fountain'}He's brought the photo with him, from last time. It's you, by the fountain. You're quite wet.{/if}{if arc.path=='speech'}His mum's got her coat on. She's got a photo of the swan with her.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "look",
-      "label": "Look closer.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "agent",
+      "pick": "agent"
+     }
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "agent",
+       "say": [
+        "{if arc.deep=='lads'}\"Are the lads not coming?\" he says. \"They're ever so good at texting.\"{/if} He's got two drinks. He gives you one."
+       ],
+       "replies": [
+        {
+         "id": "say",
+         "label": "Pick the microphone up.",
+         "tone": "kind",
+         "end": "say"
+        },
+        {
+         "id": "who",
+         "label": "\"Who else is coming?\"",
+         "tone": "honest",
+         "goto": "c2"
+        },
+        {
+         "id": "off",
+         "label": "\"I can only stop for this one.\"",
+         "tone": "cold",
+         "end": "off"
+        }
+       ]
+      },
+      "c2": {
+       "who": "agent",
+       "say": [
+        "\"Oh, this is it,\" he says. \"This is everybody.\" His mum moves her bag, so you can sit down."
+       ],
+       "replies": [
+        {
+         "id": "say",
+         "label": "Pick the microphone up.",
+         "tone": "kind",
+         "end": "say"
+        },
+        {
+         "id": "sit",
+         "label": "Sit down.",
+         "tone": "calm",
+         "end": "sit"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "say": [
        {
         "if": "arc.path=='speech'",
-        "text": "Your speech, typed up, with a photo of his mum laughing at table one. He catches you looking. \"Don't,\" he says, and smiles.",
+        "text": "You do the swan again. His mum does the noise. The man on reception stands up and claps. {agent.short}'s gone to have a look at the fountain.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": 4
+          "bond": 10
          }
         ],
         "arc": {
@@ -366,11 +537,15 @@
         }
        },
        {
-        "text": "A photo of you, up to your knees in the fountain, holding a glass in the air. \"Best client I've got,\" he says, and means something by it.",
+        "if": "arc.path=='fountain'",
+        "text": "You tell them he gets the job done. His mum's heard that one, she says. You take a step back, for the toast, and they've both got hold of your sleeves.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": 6
+          "bond": 9
          }
         ],
         "remember": [
@@ -387,41 +562,34 @@
          "tag": "the-fountain-photo",
          "strength": 2
         }
-       }
-      ]
-     },
-     {
-      "id": "sit",
-      "label": "Sit down and talk business.",
-      "tone": "calm",
-      "outcomes": [
+       },
        {
-        "if": "arc.path=='speech'",
-        "text": "He keeps looking past you at the frame. He's softer in negotiations than he used to be, with you.",
+        "text": "You do about a minute. It's mostly er. \"That was lovely,\" says his mum. \"Who is he?\" {agent.short}'s got it on his phone. It's his ringtone by the Monday.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "agent",
-          "tag": "made-the-speech-at-my-fiftieth",
-          "strength": 3
+          "bond": 11
          }
         ],
         "arc": {
          "end": "the-speech"
         }
-       },
+       }
+      ],
+      "sit": [
        {
-        "text": "He keeps looking past you at the photo, and laughing.",
+        "if": "arc.path=='fountain'",
+        "text": "They bring the cake out. It takes four men. He'd forgotten to change the order, and it's for three hundred. You're having it for your breakfast till a fortnight on Tuesday.",
+        "effects": {
+         "matchFitness": -3
+        },
         "npc": [
          {
           "slot": "agent",
-          "bond": 4
+          "bond": 6
          }
         ],
         "remember": [
@@ -438,19 +606,58 @@
          "tag": "the-fountain-photo",
          "strength": 2
         }
+       },
+       {
+        "text": "They bring the cake out. It takes four men. He'd forgotten to change the order, and it's for three hundred. You're having it for your breakfast till a fortnight on Tuesday.",
+        "effects": {
+         "matchFitness": -3
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-speech"
+        }
+       }
+      ],
+      "off": [
+       {
+        "if": "arc.path=='fountain'",
+        "text": "\"No, course,\" he says. \"Big day tomorrow.\" You look back, from the door. He's got both drinks again.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "the-fountain"
+        },
+        "book": {
+         "tag": "the-fountain-photo",
+         "strength": 2
+        }
+       },
+       {
+        "text": "\"No, course,\" he says. \"Big day tomorrow.\" You look back, from the door. He's got both drinks again.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "the-speech"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "agent",
-      "pick": "agent"
-     }
-    ]
+    }
    },
-   "hint": "A season on, your agent's office"
+   "hint": "Your agent's keeping it small this year"
   }
  ]
 }

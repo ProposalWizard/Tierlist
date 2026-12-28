@@ -12,7 +12,8 @@ import { tiltFor } from "../../lib/star/cameraTilt";
 import { EVEN_KINDS } from "../../lib/star/kindMix";
 import type { Frame2D } from "../../lib/star/style3d/match2dCam";
 import type { BcFigure } from "../../lib/star/style3d/broadcastCam";
-import type { CamChance } from "../../lib/star/style3d/gameCam";
+import { AIR, type CamChance } from "../../lib/star/style3d/gameCam";
+import { airPathFor } from "../../lib/star/airLive";
 import { standBackFor, DEFAULT_PENALTY_RUNUP, DEFAULT_FREE_KICK_RUNUP } from "../../lib/star/runupStyles";
 import { drawnTakerAt } from "../../lib/star/kickFoot";
 
@@ -25,14 +26,14 @@ export interface Served {
 }
 
 /** One served chance of `kind` (seeded), on a W × H pitch box (the 3D match's box on a 390×844 phone: 372×704). */
-/** `forceSideOn`: comparison stills only. Turn the chance side-on the way Wide chances "new" would, even where
- *  turnWideChance refuses (it only turns when side-on is the tighter picture). Never used by the game. */
+/** `forceSideOn`: comparison stills only. Turn the chance side-on even for a kind
+ *  turnWideChance keeps upright. Never used by the game. */
 export function servedChance(kind: string, seed: number, W = 372, H = 704, forceSideOn = false): Served {
   const rng = mulberry32(seed * 977 + kind.length * 13);
   const made = makeChance({ source: { from: "kind", kind: kind as Scenario["kind"] }, rng, strength: { keeper: 40 + (seed * 7) % 55, team: 60, vision: 55 } });
   const sc = made.sc;
   initDefenders(sc, rng);
-  if (forceSideOn) { sc.facing = sideOnFacing(sc); standOff(sc); } else turnWideChance(sc, !hasRunup(sc.kind), H / W);
+  if (forceSideOn) { sc.facing = sideOnFacing(sc); standOff(sc); } else turnWideChance(sc, !hasRunup(sc.kind));
   const facing = sc.facing ?? "up";
   const tiltDeg = sc.kind === "corner" || sc.kind === "byline_cross" || facing !== "up" ? 0 : 20;
   const vp = frameForNewView(sc, H / W, false, tiltDeg);
@@ -67,7 +68,10 @@ export function camChanceOf(c: Served, W = c.f.W, H = c.f.H): CamChance {
     const at = drawnTakerAt(c.sc.ball, p, 1).at, you = men.find((g) => g.sid === "you");
     if (you) { you.x = at.x; you.y = at.y; }
   }
-  return { kind: c.sc.kind, ball: { x: c.sc.ball.x, y: c.sc.ball.y }, men, keeper: { x: c.keeper.x, y: c.keeper.y }, foot: 1, W, H, dragPx: 0.198 * c.f.W };
+  // a header or volley: the last of the cross, as the match's own (airLive.ts) brings it
+  const path = c.sc.kind === "header" || c.sc.kind === "volley" ? airPathFor(c.sc as Parameters<typeof airPathFor>[0]) : null;
+  const cross = path ? [path.at(Math.max(0, path.durS - AIR.lateS)), { x: c.sc.ball.x, y: c.sc.ball.y, z: 1.6 }] : undefined;
+  return { cross, kind: c.sc.kind, ball: { x: c.sc.ball.x, y: c.sc.ball.y }, men, keeper: { x: c.keeper.x, y: c.keeper.y }, foot: 1, W, H, dragPx: 0.198 * c.f.W };
 }
 
 if (process.argv[1]?.includes("served")) {

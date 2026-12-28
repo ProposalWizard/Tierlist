@@ -38,7 +38,7 @@ MARV: Not really.
 MARV: Who does?
 JOIN
 ```
-`CHOICE`, a name, and how many seconds on the clock (leave it out for no clock). Each answer: the words on the button, then `->` and a short label. `button | what you really say` when they differ, `| -` when you do it without a word, `...` for saying nothing. `{lies+1}` is what the story remembers. Then what happens after each label, and `JOIN` where they meet again.
+`CHOICE`, a name, and how many seconds on the clock (leave it out for no clock). Only put a clock on a question that has a `...` answer: at zero he says nothing. The five questions that settle the ending never have one. Each answer: the words on the button, then `->` and a short label. `button | what you really say` when they differ, `| -` when you do it without a word, `...` for saying nothing. `{lies+1}` is what the story remembers. Then what happens after each label, and `JOIN` where they meet again.
 
 People can quote you later: `{said.chips}` becomes the words you used.
 
@@ -47,10 +47,10 @@ People can quote you later: `{said.chips}` becomes the words you used.
 
 ## A football match
 ```
-MATCH debut | pitch | floodlit | Kingsmoor City v Dunmere | 1-1 | #39
+MATCH debut | pitch | floodlit | Kingsmoor City v Tarnwick | 1-1 | #39
 * last | 90 | you | left | 0.45 | Last minute. It falls on your left.
 ```
-Place, light, title, score as you join, shirt number. Then one line per chance: a name, the minute, who you play as, what kind (left, right, either, pass, penalty, dribble), how hard (0 easy, 1 very hard), and what it looks like. `PLAY debut` starts it inside a scene. Afterwards `debut.last` is true if it went in and `debut.goals` is how many did.
+Place, light, title, score as you join, shirt number. Then one line per chance: a name, the minute, who you play as, what kind (left, right, either, pass, penalty, dribble), how hard (0 easy, 1 very hard), and the words the player reads before he kicks (say "MARV." first when he plays as Marv; never a note to us). `PLAY debut` starts it inside a scene. Afterwards `debut.last` is true if it went in and `debut.goals` is how many did.
 
 ## How they talk
 `docs/life/HOW_PEOPLE_TALK.md`: short, answers sideways, the big thing hidden in a small one, a joke where the feeling is, nobody explains himself. A spoken line stays under 175 letters, a button under 40.

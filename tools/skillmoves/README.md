@@ -27,6 +27,14 @@ chest lean and twist, the arms swing and trail. Read the top of `engine.py`, the
   the boot is moved until its real skin meets the ball), `run(...)` the steps of a run out, `roll(...)` the ball going away.
 - `CHEST PELVIS_ADD HEAD ARM_L ARM_R CROUCH LOOK HIPS KNEE_L KNEE_R` are the accents. `None` hands a part back.
 
+- `HOLD` carries the ball on a boot between two touches (the elastico). `HAND_L HAND_R` put a hand on the grass.
+- The ball is the one the match draws, 35 cm across (1.6 times life, RUL-3D-006). Build for that size, or boots go through it.
+- What makes a man look real, and not a doll: shoulders turned one way while the hips turn the other; hips that drop on
+  every plant; boots wide; eyes on the ball going in, up on the way out; one arm out and one bent, never the same pair
+  twice; the near arm folds as he leaves (a straight one hangs by the ball from the low run camera).
+- The men you sell are clips too: `buys` `reaches` `slides` (beaten) and `bites` (he falls for a step-over from a few
+  metres off, and recovers). They have no ball to touch.
+
 Write only the right-footed one. The game mirrors it for the left (`lib/star/style3d/skillClips.ts`).
 
 ## The checks (`check.py`)

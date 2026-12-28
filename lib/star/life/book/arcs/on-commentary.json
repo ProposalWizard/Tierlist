@@ -2,7 +2,7 @@
  "id": "arc-on-commentary",
  "title": "Not good enough",
  "owner": "legend",
- "summary": "The club legend says on the radio you're not good enough to wear the shirt. Weeks later he turns up on pitch two to make you turn, or he says it again on the phone-in. A season on he's on commentary again, and after that it's his last game in the box.",
+ "summary": "The club legend says on the radio that you're not good enough to wear the shirt, and your mum sends you the clip. What you say to him in the lounge decides whether he turns up on pitch two in his good shoes or says it again on the phone-in. Your mum hears all of it.",
  "size": "small",
  "about": {
   "who": [
@@ -37,18 +37,18 @@
  "ends": [
   {
    "id": "he-changed-his-tune",
-   "title": "He changed his tune",
-   "text": "The legend said you weren't good enough. A season later, on the same radio, he said you were."
+   "title": "He always said it",
+   "text": "He says he always said you were good enough. Your mum's still got the first clip."
   },
   {
    "id": "still-not-good-enough",
    "title": "Still not good enough",
-   "text": "He said it on the radio and he never took it back."
+   "text": "He never took it back. Your mum's got his home number off somebody."
   },
   {
    "id": "his-last-commentary",
    "title": "Turned twice",
-   "text": "The legend's last game on the radio was yours. He said you turned twice, on air, and gave you his last notes in the box."
+   "text": "You've got his last notes, in biro, with pastry in the fold. He's got you down as turning twice."
   }
  ],
  "promises": {
@@ -70,7 +70,7 @@
    },
    "dueText": "Next week, before his radio slot",
    "kept": {
-    "text": "He's there in his good shoes again. Twenty more turns and a nod.",
+    "text": "He's there again in his good shoes. He's brought two sausage rolls.",
     "npc": [
      {
       "slot": "legend",
@@ -87,7 +87,7 @@
     ]
    },
    "broken": {
-    "text": "He stood on pitch two with a bag of balls until twenty to three, then went up to the box.",
+    "text": "He stood on pitch two with a bag of balls till twenty to three. Then he went up to the box with two sausage rolls.",
     "npc": [
      {
       "slot": "legend",
@@ -104,18 +104,18 @@
     ],
     "snub": "legend"
    },
-   "remind": "\"Pitch two. Same time. Bring your turning boots.\""
+   "remind": "\"Pitch two. Same time. Bring your other foot.\""
   }
  },
  "beats": [
   {
    "id": "com-1-lounge",
-   "title": "The players' lounge",
+   "title": "Not yet",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-com-1-lounge",
-    "title": "The players' lounge",
+    "title": "Not yet",
     "category": "legend",
     "place": "stadium:players-lounge",
     "size": "small",
@@ -132,8 +132,8 @@
      ]
     },
     "setup": [
-     "Your mum texts you a clip from the radio during the game. {legend.name}, on commentary: \"I'm sorry, but he's not good enough to wear that shirt. Not yet.\"",
-     "{if mem(legend,'beat-me-first-to-three')}This is the same man you beat first-to-three on pitch one.{/if}Now he's in the players' lounge with a cup of tea."
+     "Your mum's sent you a clip off the radio. {legend.name}, doing the commentary. \"I'm sorry, but he's not good enough to wear that shirt. Not yet.\"",
+     "{if mem(legend,'beat-me-first-to-three')}You beat this man first to three on pitch one. {/if}He's in the players' lounge with a sausage roll. There's pastry all down his club tie."
     ],
     "talk": {
      "start": "l1",
@@ -141,12 +141,12 @@
       "l1": {
        "who": "legend",
        "say": [
-        "He sees you coming and doesn't stand up. \"You heard, then.\""
+        "He sees you coming and doesn't get up. \"You heard it, then. Who told you?\""
        ],
        "replies": [
         {
          "id": "ask",
-         "label": "\"What do I need to do?\"",
+         "label": "\"What am I doing wrong?\"",
          "tone": "humble",
          "goto": "l2"
         },
@@ -159,7 +159,7 @@
         },
         {
          "id": "laugh",
-         "label": "\"My mum wants a word with you.\"",
+         "label": "\"My mum. She wants a word.\"",
          "tone": "confident",
          "end": "laughed",
          "told": "mum-wants-word"
@@ -175,7 +175,7 @@
       "l2": {
        "who": "legend",
        "say": [
-        "He puts the tea down. \"Stop going backwards. Every time you get it with your back to goal, you give it back. Turn. Just once a game. Turn.\""
+        "\"You get it, you have a look over your shoulder, you give it back.\" He does it with the sausage roll. \"Turn. Once a game. Go on, see what happens.\""
        ],
        "replies": [
         {
@@ -198,7 +198,7 @@
      "ends": {
       "asked": [
        {
-        "text": "You turn twice the next week. One of them is a goal. You don't look at the commentary box. You can feel it looking at you.",
+        "text": "He says something else, but he's got his mouth full. Then a man comes over who wants a photo with him, and you end up taking it.",
         "effects": {
          "boss": 1
         },
@@ -225,7 +225,7 @@
       ],
       "bit": [
        {
-        "text": "\"Fair point,\" he says, and drinks his tea. He says it again on the radio next week.",
+        "text": "\"That's fair,\" he says. He says it all again on Thursday's phone-in. He says you said that, as well.",
         "npc": [
          {
           "slot": "legend",
@@ -250,7 +250,7 @@
       ],
       "laughed": [
        {
-        "text": "He laughs properly. \"I've met your mum. She's worse than me.\"",
+        "text": "\"I've met her.\" He's put the sausage roll down. \"She had me by the sleeve for twenty minutes.\"",
         "npc": [
          {
           "slot": "legend",
@@ -267,7 +267,7 @@
       ],
       "walked": [
        {
-        "text": "You walk past him. He watches you go.",
+        "text": "You walk past him. He's got his mouth open to say something, and there's pastry in it.",
         "npc": [
          {
           "slot": "legend",
@@ -293,11 +293,11 @@
      }
     ]
    },
-   "hint": "The legend said something on the radio"
+   "hint": "Your mum has sent you a clip off the radio"
   },
   {
    "id": "com-1b-turn",
-   "title": "Turn",
+   "title": "Good shoes",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -309,7 +309,7 @@
    },
    "event": {
     "id": "arc-com-1b-turn",
-    "title": "Turn",
+    "title": "Good shoes",
     "category": "legend",
     "place": "training:corridor",
     "size": "small",
@@ -319,33 +319,31 @@
     "speaker": "legend",
     "trigger": {
      "when": [
-      "arrive:training",
-      "home:evening"
+      "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if !sameClub}It's a new club, and it's a different pitch two.{/if}"
+    ],
     "talk": {
-     "start": {
-      "if": "arc.path=='asked'",
-      "then": "a1",
-      "else": "b1"
-     },
+     "start": "a1",
      "nodes": {
       "a1": {
        "who": "legend",
        "say": [
-        "{legend.name} is on pitch two in a club coat and his good shoes. \"Back to goal. I'll feed it in. You turn. Every time. I'm not on the radio till three.\""
+        "{legend.short} is on pitch two in a club coat and his good shoes. He's paced it out.",
+        "{if told(mum-wants-word)}\"Your mum's been on. She says you're free.\" {/if}\"Back to goal. I'll feed it in, you turn. I'm not on air till three.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Feed it in.\"",
+         "label": "\"Go on, then. Feed it in.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "no",
-         "label": "\"Not today.\"",
+         "label": "\"Not today, sorry.\"",
          "tone": "calm",
          "end": "notoday-no"
         }
@@ -361,34 +359,34 @@
           {
            "kind": "far",
            "balls": 2,
-           "line": "\"Back to goal. Turn. Hit it. Don't look at me, look at the goal.\""
+           "line": "\"Back to goal. Turn. Hit it. Don't look at me, I'm not in it.\""
           },
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Turn and put it in the corner. Either. Mean it.\""
+           "line": "\"Turn, and put it in the corner. Either. I'm not fussy.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"I'll go in. I was never a keeper, so it's fair.\""
+           "line": "\"I'll go in. No, I've never been in goal. Why?\""
           },
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "\"I'll shout the side as you turn.\""
+           "line": "\"I'll shout the side when you turn. I might shout it late.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Turn like you mean it.\""
+           "line": "\"Last one. My feet are soaked.\""
           }
          ],
          "keeperSlot": "legend",
          "lines": {
-          "hit": "\"That's a turn.\"",
-          "keeper:saved": "\"Not past {name}. And I'm {age}.\"",
-          "wide": "\"You turned. That's something.\"",
-          "streak3": "\"Right. Now do it on Saturday.\""
+          "hit": "\"Oh, that's a turn.\"",
+          "keeper:saved": "\"Not past {name}. {age}, I am.\"",
+          "wide": "\"Well, you turned.\"",
+          "streak3": "\"Right. Where's that been?\""
          }
         },
         "score": "balls that count (0-10)",
@@ -409,7 +407,7 @@
           "\"Seven.\"",
           "\"Eight.\"",
           "\"Nine.\"",
-          "\"Ten. Turn on Saturday.\""
+          "\"Ten. Look at the state of these shoes.\""
          ]
         }
        },
@@ -431,12 +429,12 @@
       "good": {
        "who": "legend",
        "say": [
-        "\"{activity.score}.\" He picks his coat up off the grass. \"You can do it. So do it when there's people.\""
+        "\"{activity.score}.\" He picks his coat up off the grass. \"So you can do it. Right. Do it when there's people.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Saturday.\"",
+         "label": "\"Yeah. Will do.\"",
          "tone": "confident",
          "end": "turned"
         }
@@ -445,7 +443,7 @@
       "poor": {
        "who": "legend",
        "say": [
-        "\"{activity.score}. You turned, at least. Nobody turns at your age. They're all scared of the ball.\""
+        "\"{activity.score}. Well, you turned. Half of them don't turn. Frightened of it.\""
        ],
        "replies": [
         {
@@ -459,34 +457,14 @@
       "stop": {
        "who": "legend",
        "say": [
-        "You stop. He shrugs and goes to the commentary box early."
+        "\"Is that it? You're off?\" He looks at his watch. He's got an hour and ten minutes."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Another day.\"",
+         "label": "\"Another day, yeah?\"",
          "tone": "calm",
          "end": "notoday"
-        }
-       ]
-      },
-      "b1": {
-       "who": "legend",
-       "say": [
-        "The radio phone-in, Thursday night. He's the guest. He says it again: \"Not good enough. Not yet.\" Your mum texts: \"RING IN.\""
-       ],
-       "replies": [
-        {
-         "id": "ring",
-         "label": "Ring in and ask him what you should do.",
-         "tone": "brave",
-         "end": "rang"
-        },
-        {
-         "id": "leave",
-         "label": "Turn it off.",
-         "tone": "calm",
-         "end": "left"
         }
        ]
       }
@@ -494,7 +472,7 @@
      "ends": {
       "turned": [
        {
-        "text": "On the way off he says, \"You turned left twice. Your dad's side, was it?\" It was.",
+        "text": "\"You only turn left, d'you know that?\" he says, on the way in. \"You're like my car.\"",
         "effects": {
          "boss": 1
         },
@@ -524,44 +502,7 @@
       ],
       "notoday": [
        {
-        "text": "\"Your loss.\" He goes up to the box. You can see him through the glass, eating a pie.",
-        "arc": {
-         "set": {
-          "mid": "left"
-         }
-        }
-       }
-      ],
-      "rang": [
-       {
-        "text": "The producer puts you straight through. There's a silence on live radio. Then he says, \"Turn, son. Just once a game.\" Your mum records it.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 4,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "rang-the-phone-in",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "rang"
-         }
-        }
-       }
-      ],
-      "left": [
-       {
-        "text": "Your mum doesn't speak to the radio for a week.",
+        "text": "You can see him up in the box later, through the glass. He'd brought two sausage rolls. He's on the second one.",
         "arc": {
          "set": {
           "mid": "left"
@@ -571,7 +512,7 @@
       ],
       "notoday-no": [
        {
-        "text": "\"Your loss.\" He goes up to the box. You can see him through the glass, eating a pie.",
+        "text": "You can see him up in the box later, through the glass. He'd brought two sausage rolls. He's on the second one.",
         "npc": [
          {
           "slot": "legend",
@@ -579,7 +520,7 @@
          }
         ],
         "snub": "legend",
-        "snubTwice": "\"I've asked you twice, son. I'm not a taxi.\"",
+        "snubTwice": "\"I've asked you twice now. I'm not a taxi.\"",
         "arc": {
          "set": {
           "mid": "left"
@@ -589,7 +530,7 @@
       ],
       "turned-again": [
        {
-        "text": "On the way off he says, \"You turned left twice. Your dad's side, was it?\" It was.",
+        "text": "\"Same time. And you only turn left, d'you know that? You're like my car.\"",
         "effects": {
          "boss": 1
         },
@@ -634,23 +575,136 @@
      }
     ]
    },
-   "hint": "The legend hasn't finished with you"
+   "hint": "The legend hasn't finished with you",
+   "requires": [
+    "arc.path=='asked'"
+   ]
+  },
+  {
+   "id": "com-1e-phone-in",
+   "title": "Line two",
+   "stage": "phone",
+   "hint": "The legend is on the radio again",
+   "after": {
+    "beat": "com-1-lounge",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "requires": [
+    "arc.path=='bit'"
+   ],
+   "event": {
+    "category": "legend",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "id": "com-1e-phone-in",
+    "title": "Line two",
+    "place": "home:kitchen",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Thursday night, and the radio's on in the kitchen. It's the phone-in. He's the guest."
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "legend",
+       "say": [
+        "\"Good player. Lovely lad. Not good enough. Not yet.\" Your phone lights up on the side. It's your mum. RING IN."
+       ],
+       "replies": [
+        {
+         "id": "ring",
+         "label": "Ring in.",
+         "tone": "brave",
+         "end": "rang"
+        },
+        {
+         "id": "leave",
+         "label": "Turn it off.",
+         "tone": "calm",
+         "end": "left"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "rang": [
+       {
+        "text": "They put you straight through. Nobody on the radio says anything for about four seconds. \"Turn,\" he says. \"Once a game. Is your mum there?\"",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-the-phone-in",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "rang"
+         }
+        }
+       }
+      ],
+      "left": [
+       {
+        "text": "You turn it off. Your mum rings in instead. She's on for six minutes.",
+        "effects": {
+         "fans": -1
+        },
+        "arc": {
+         "set": {
+          "mid": "left"
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
   },
   {
    "id": "com-2-radio",
-   "title": "On air again",
+   "title": "Another clip",
    "stage": "phone",
    "after": {
     "beat": "com-1-lounge",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     12,
+     20
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-com-2-radio",
-    "title": "On air again",
+    "title": "Another clip",
     "category": "legend",
     "place": "home",
     "size": "small",
@@ -667,7 +721,7 @@
      ]
     },
     "setup": [
-     "A season on, and your mum sends another clip from the radio."
+     "A text from your mum. It's another clip off the radio.{if !sameClub} He's supposed to be doing your old lot's game.{/if}"
     ],
     "choices": [
      {
@@ -676,8 +730,8 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='asked'",
-        "text": "\"He turned. He turned and put it in the corner, and I'll say it now: he's good enough. I was wrong.\" Mum has typed six exclamation marks under it.",
+        "if": "arc.path=='asked' && lastGoals>=1",
+        "text": "\"He's turned. He's turned, and he's put it in! Good enough? Course he is. I've always said that.\" Your mum's put a whole line of exclamation marks.",
         "effects": {
          "fans": 3
         },
@@ -696,10 +750,10 @@
          }
         ],
         "arc": {
-         "end": "he-changed-his-tune",
          "set": {
           "ended": "he-changed-his-tune"
          },
+         "end": "he-changed-his-tune",
          "next": "com-3-last",
          "afterWeeks": [
           40,
@@ -708,17 +762,71 @@
         }
        },
        {
-        "text": "\"Good goal. Still goes backwards too much.\" Mum has typed one word under it, and it's rude.",
+        "if": "arc.path=='asked'",
+        "text": "\"See that? He's turned there. Good enough? Course he is. I've always said that.\" Your mum's put a whole line of exclamation marks.",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
-          "slot": "legend"
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "said-i-was-good-enough",
+          "strength": 3
          }
         ],
         "arc": {
-         "end": "still-not-good-enough",
+         "set": {
+          "ended": "he-changed-his-tune"
+         },
+         "end": "he-changed-his-tune",
+         "next": "com-3-last",
+         "afterWeeks": [
+          40,
+          60
+         ]
+        }
+       },
+       {
+        "if": "lastGoals>=1",
+        "text": "\"Good goal, that. Goes backwards a lot, for me.\" Your mum's put one word under it. You didn't know she knew it.",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 2
+         }
+        ],
+        "arc": {
          "set": {
           "ended": "still-not-good-enough"
          },
+         "end": "still-not-good-enough",
+         "next": "com-3-last",
+         "afterWeeks": [
+          40,
+          60
+         ]
+        }
+       },
+       {
+        "text": "\"Bit better today. Goes backwards a lot, for me.\" Your mum's put one word under it. You didn't know she knew it.",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "still-not-good-enough"
+         },
+         "end": "still-not-good-enough",
          "next": "com-3-last",
          "afterWeeks": [
           40,
@@ -735,7 +843,7 @@
       "outcomes": [
        {
         "if": "arc.path=='asked'",
-        "text": "Mum rings instead and reads it out to you, twice.",
+        "text": "She rings you up and does it out loud. She does his voice.",
         "effects": {
          "fans": 2
         },
@@ -754,10 +862,10 @@
          }
         ],
         "arc": {
-         "end": "he-changed-his-tune",
          "set": {
           "ended": "he-changed-his-tune"
          },
+         "end": "he-changed-his-tune",
          "next": "com-3-last",
          "afterWeeks": [
           40,
@@ -766,7 +874,7 @@
         }
        },
        {
-        "text": "You don't need to.",
+        "text": "She rings you up. \"Don't play that,\" she says.",
         "npc": [
          {
           "slot": "legend",
@@ -775,10 +883,10 @@
          }
         ],
         "arc": {
-         "end": "still-not-good-enough",
          "set": {
           "ended": "still-not-good-enough"
          },
+         "end": "still-not-good-enough",
          "next": "com-3-last",
          "afterWeeks": [
           40,
@@ -797,11 +905,11 @@
      }
     ]
    },
-   "hint": "A season on, he's on commentary again"
+   "hint": "Your mum has sent you another clip"
   },
   {
    "id": "com-3-last",
-   "title": "His last commentary",
+   "title": "Last one in the box",
    "stage": "phone",
    "after": {
     "beat": "com-2-radio",
@@ -813,9 +921,9 @@
    "n": 3,
    "event": {
     "id": "arc-com-3-last",
-    "title": "His last commentary",
+    "title": "Last one in the box",
     "category": "legend",
-    "place": "training:corridor",
+    "place": "stadium:players-lounge",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -827,21 +935,19 @@
      ]
     },
     "setup": [
-     "It's {legend.name}'s last game on the radio before he retires from it, and it's your game. Your mum has the clip on her phone before you're off the pitch.",
-     "{if told(turn-right)}Her clip starts with him: \"I told him to turn. He said 'Turn. Right.'\"{/if}",
-     "{if told(think-about-it)}Her clip starts with him: \"He said he'd think about it. Took him a while.\"{/if}",
-     "{if told(mum-wants-word)}Her clip starts with him: \"His mum still wants a word with me.\"{/if}",
-     "{if told(radio-pitch)}Her clip starts with him: \"He told me once he was on the pitch and I was on the radio.\"{/if}"
+     "It was {legend.name}'s last one on the radio today, and it was your game.{if !sameClub} You don't even play for them now. They'd let him pick.{/if} Your mum's sent the clip before you've got your boots off.",
+     "{if told(turn-right)}It starts with him. \"I told him to turn. 'Turn. Right,' he says. So he turned right.\"{/if}{if told(think-about-it)}It starts with him. \"He said he'd think about it. I think he's still thinking.\"{/if}",
+     "{if told(mum-wants-word)}It starts with him. \"Is his mum in today? No? Right. Good.\"{/if}{if told(radio-pitch)}It starts with him. \"He told me once he was on the pitch and I was on the radio. Well.\"{/if}"
     ],
     "choices": [
      {
       "id": "find",
-      "label": "Go up to the commentary box after.",
+      "label": "Go up to the box.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.mid=='turned' || arc.mid=='rang'",
-        "text": "He's packing up his headphones. \"Turned twice today,\" he says. \"I said so. On air.\" The whole box laughs. He gives you his last match notes, folded in four.",
+        "text": "He's still got the headphones on and he can't find where they come out. \"Here.\" It's his notes off today, in biro. He's got you down as turning twice. You only remember the one.",
         "effects": {
          "fans": 2
         },
@@ -862,17 +968,17 @@
         "arc": {
          "end": "his-last-commentary"
         },
-        "cutscene": "cs-guard-of-honour",
+        "cutscene": "cs-handshake",
         "book": "his-last-notes",
         "give": "item-brass-key",
         "giveWords": [
          "An old brass key",
-         "Folded into his last notes, on a string: a cardboard tag in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
+         "Folded into his notes, on a bit of string. There's a cardboard tag on it in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
         ]
        },
        {
         "if": "arc.path=='asked'",
-        "text": "He shakes your hand at the door. \"Good enough,\" he says. \"Told them.\"",
+        "text": "He's shaking everybody's hand, even a man who's come to mend the lift. \"I told them you were good enough,\" he says. \"Years ago.\" He puts something in your hand and it isn't a sausage roll.",
         "effects": {
          "fans": 3
         },
@@ -893,15 +999,15 @@
         "arc": {
          "end": "he-changed-his-tune"
         },
-        "cutscene": "cs-guard-of-honour",
+        "cutscene": "cs-handshake",
         "give": "item-brass-key",
         "giveWords": [
          "An old brass key",
-         "Folded into his last notes, on a string: a cardboard tag in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
+         "Folded into his notes, on a bit of string. There's a cardboard tag on it in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
         ]
        },
        {
-        "text": "He's already gone. He left by the back stairs.",
+        "text": "There's nobody in there. Half a sausage roll on the desk, and his headphones, still talking.",
         "npc": [
          {
           "slot": "legend",
@@ -909,21 +1015,27 @@
           "grudge": 2
          }
         ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-took-it-back",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "still-not-good-enough"
-        },
-        "cutscene": "cs-guard-of-honour"
+        }
        }
       ]
      },
      {
       "id": "play",
-      "label": "Play Mum's clip on the coach.",
+      "label": "Play your mum's clip on the way home.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='asked'",
-        "text": "\"…and he turns, and he's away, and I've said it before, he's good enough.\" Mum's typed a heart.",
+        "text": "\"…and he's turned there, look, I've been saying it for years…\" Your mum's put a heart. Then, a minute later, \"WHO IS GOING TO DO IT NOW\"",
         "effects": {
          "fans": 3
         },
@@ -943,11 +1055,10 @@
         ],
         "arc": {
          "end": "he-changed-his-tune"
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "text": "\"…still goes backwards a bit.\" On his last day. Mum's typed something you won't repeat.",
+        "text": "\"…still goes a bit backwards, for me…\" On his last day. Your mum's rung the station.",
         "effects": {
          "fans": -1
         },
@@ -966,8 +1077,7 @@
         ],
         "arc": {
          "end": "still-not-good-enough"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -984,11 +1094,11 @@
   },
   {
    "id": "com-1c-again",
-   "title": "Pitch two again",
+   "title": "Same time",
    "stage": "3d",
    "event": {
     "id": "arc-com-1c-again",
-    "title": "Pitch two again",
+    "title": "Same time",
     "category": "legend",
     "place": "training:pitch",
     "size": "small",
@@ -1002,16 +1112,19 @@
      ]
     },
     "setup": [
-     "{legend.name} is on pitch two again, coat on the grass, a bag of balls at his feet. He looks at his watch when he sees you."
+     "{legend.short} is on pitch two again, with his coat on the grass and a bag of balls. He's got wellies on this time."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go over. Back to goal.",
+      "label": "Go over.",
       "tone": "humble",
       "outcomes": [
        {
-        "text": "He feeds it in and you turn, left, right, left. \"Better. Your feet are quicker than your head.\"",
+        "text": "Left, right, left, right. \"That's it,\" he says. \"No, you're just dizzy now.\" You've missed your dinner. He gives you a sausage roll.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "legend",
@@ -1026,11 +1139,11 @@
      },
      {
       "id": "skip",
-      "label": "Wave and go in. Not today.",
+      "label": "Wave and go in.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "He waves back, slowly. At three he's on the radio saying young players don't stay behind any more.",
+        "text": "He waves back. At three o'clock he's on the radio, saying nobody stays behind any more.",
         "npc": [
          {
           "slot": "legend",

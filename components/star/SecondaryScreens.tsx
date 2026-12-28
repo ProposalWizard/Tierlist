@@ -325,7 +325,7 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
       if (correct) {
         setWins((w) => w + 1);
         fireWon();
-        setMessage(wins + 1 >= CARD_MAX ? "✓ Right again. That is the most they will pay." : "✓ Right. Sign it, or push again.");
+        setMessage(wins + 1 >= CARD_MAX ? "✓ Right again. That's the most they'll pay." : "✓ Right. Sign it, or push again.");
       } else {
         setLocked(true);
         fireLost();
@@ -383,7 +383,7 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
           <div className="kit-card kit-rise p-4 text-center">
             <div className="mb-1 text-[17px] font-black text-white">{signedThisSeason(career) ? "You signed this season" : "Not right now"}</div>
             <div className="mb-4 text-[13px] leading-snug text-white/85">
-              {signedThisSeason(career) ? "The club talks money once a season. Ask again next season." : "Have a run of good games, or improve your star rating, and they will talk."}
+              {signedThisSeason(career) ? "The club talks money once a season. Ask again next season." : "Have a run of good games, or get your star rating up, and they'll talk."}
             </div>
             <PressButton variant="primary" onClick={() => onComplete(null)} className="w-full">Back</PressButton>
           </div>
@@ -392,7 +392,7 @@ export function ContractRenewal({ career, offerReason, onComplete }: {
         {phase === "intro" && willing && (
           <div className="kit-card p-4" data-renewal-offer={first}>
             {(offerReason || runOut) && (
-              <div className="mb-3 text-center text-[15px] font-black text-emerald-300">{offerReason === "form" ? "Outstanding form!" : offerReason === "star" ? "You've improved!" : "Your contract has run out"}</div>
+              <div className="mb-3 text-center text-[15px] font-black text-emerald-300">{offerReason === "form" ? "You're flying" : offerReason === "star" ? "You've got better" : "Your contract has run out"}</div>
             )}
             <div className="kit-row grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl px-2 py-4 text-center">
               <div>

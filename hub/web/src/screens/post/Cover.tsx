@@ -17,10 +17,10 @@ export function shapesFor(kind: Kind, platforms: readonly Platform[]): { ratio: 
   if (kind === "long") return [{ ratio: 16 / 9, says: names(["youtube", "facebook_page", "facebook_profile"]) || "YouTube" }];
   const tall = names(["youtube", "tiktok", "instagram", "facebook_page", "facebook_profile"]) || "Everywhere"; return [{ ratio: 9 / 16, says: tall }, ...(has("instagram") ? [{ ratio: 1, says: "Instagram feed" }] : [])];
 }
-/** Any picture as a JPG that every platform takes. */
-async function asJpeg(f: Blob): Promise<Blob> {
+/** Any picture as a JPG that every platform takes, with its long side at most `most`. */
+export async function asJpeg(f: Blob, most = 1920, good = 0.9): Promise<Blob> {
   const url = URL.createObjectURL(f);
-  try { const i = new Image(); i.src = url; await i.decode(); const k = Math.min(1, 1920 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/jpeg", 0.9)); }
+  try { const i = new Image(); i.src = url; await i.decode(); const k = Math.min(1, most / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k); const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); return await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/jpeg", good)); }
   finally { URL.revokeObjectURL(url); }
 }
 /** Draws the middle of a picture into a shape, the way a platform cuts it. */

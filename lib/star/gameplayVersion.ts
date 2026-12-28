@@ -11,6 +11,11 @@
  * Keepers and Keeper realism: decided, New for everyone, no row (Harry, card
  * M36, Dec 2026). What an old phone saved for them is never read.
  *
+ * Knuckleball & power shot: decided, in the game for everyone, no row (card
+ * M35, 25 Dec 2026). When each one opens: lib/star/mechanics.ts.
+ *
+ * Match flow: decided, New for everyone, no row (Harry, card M4, Dec 2026).
+ *
  * Decided, no toggle (12 Oct 2026): Dribble runs (New),
  * Clearances (always on), Chance mix (removed: the basic mix), Match camera
  * (Old until the rebuilt camera lands), Dribble duels (Old) and Kane drawings
@@ -42,20 +47,6 @@ export const GAMEPLAY_SWITCHES = {
     defaultVersion: "old",
     newText: "Where you hit the ball sets how high it arrives (top = low, middle = hip height, below = top corner). Real spread off your aim, shown as a cone on the arrow; harder, volleys, headers, long shots and a man in your face spread more. Clean contact is truer, a sliced or scuffed one is punished.",
     oldText: "Shots from before 11 Oct 2026: a tap in the middle of the ball often flies at the bar, and almost no spread off the arrow.",
-  },
-  knucklePower: {
-    label: "Knuckleball & power shot (testing)",
-    // Leo, 12 Oct 2026: "id rather keep things how they are … make em options to test out".
-    defaultVersion: "old",
-    newText: "Hit a hard shot through the dead centre of the ball and it knuckles (wobbles late). A ⚡ Power shot button on the aim screen: wind up, then hit the green circle fast for up to 1.5x pace.",
-    oldText: "No knuckleball and no power shot (test match only).",
-  },
-  matchFlow: {
-    label: "Match flow (testing)",
-    // Leo, 12 Oct 2026: "id rather keep things how they are … make em options to test out".
-    defaultVersion: "old",
-    newText: "The match around you plays like a real one: about 25 shots, 10 corners and 2.8 goals a game, much less of the ball against a far better side, the side behind pushing after a goal, and more happening late.",
-    oldText: "The unseen match from before 11 Oct 2026: about 13 shots a game, no corners but yours.",
   },
   shotPower: {
     label: "Shot power (testing)",
@@ -124,7 +115,6 @@ export function setGameplayVersion(s: GameplaySwitch, v: GameplayVersion): void 
 export const oldKeeperPro = () => gameplayVersion("keeperPro") === "old";
 export const oldBallPhysics = () => gameplayVersion("ballPhysics") === "old";
 export const oldShots = () => gameplayVersion("shotsPro") === "old";
-export const oldMatchFlow = () => gameplayVersion("matchFlow") === "old";
 export const oldKeeperFeel = () => gameplayVersion("keeperFeel") === "old";
 export const oldHitboxes = () => gameplayVersion("hitboxes") === "old";
 

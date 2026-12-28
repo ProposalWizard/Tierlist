@@ -1,8 +1,8 @@
 {
  "id": "arc-the-big-screen",
- "title": "On the big screen",
+ "title": "What seat is she in?",
  "owner": "partner",
- "summary": "The club offers to put a message from you on the big screen at half time, for your partner, who's in the stand. The lads assume you're proposing. A season on, the big screen asks again.",
+ "summary": "The club does messages on the big screen at half time. {partner.short} says she'd die. She's got a pen out. Then the camera goes along the family stand, and it stops on somebody else.",
  "size": "small",
  "about": {
   "who": [
@@ -36,33 +36,34 @@
  ],
  "vars": {
   "path": "none",
-  "deep": "none"
+  "deep": "none",
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-screen",
-   "title": "The screen",
-   "text": "You put a message for your partner on the big screen. Twenty thousand people read it before she did."
+   "title": "Not me",
+   "text": "The whole ground's seen it now. They think you're with Glenda."
   },
   {
    "id": "just-a-text",
-   "title": "Just a text",
-   "text": "You sent your partner a text at half time instead of the big screen. She liked that better."
+   "title": "He's not put a kiss",
+   "text": "You text her at half time. Glenda reads it out to the row, and she does the kisses."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bsc-1",
-   "title": "Half time",
+   "title": "Twenty words, max",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bsc-1",
-    "title": "Half time",
+    "title": "Twenty words, max",
     "category": "family",
-    "place": "compound:canteen",
+    "place": "town:rec",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -70,14 +71,14 @@
     "speaker": "partner",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
      ],
      "requires": [
       "hasPartner"
      ]
     },
     "setup": [
-     "The club's media lad has an idea for Saturday: a message from you on the big screen at half time, for {partner.short}, who'll be in the family stand. The lads in the canteen have already decided you're proposing."
+     "You're out for a walk. {partner.name}'s got cold, so she's got your coat on. She's found a form in the pocket."
     ],
     "talk": {
      "start": "b1",
@@ -85,24 +86,24 @@
       "b1": {
        "who": "partner",
        "say": [
-        "The media lad has a form. \"Twenty words, max. Anything you like. No proposing unless you tell me first, because we need the camera on her.\""
+        "She's reading it out. \"'Big screen, half time. Twenty words, max. No proposing.' You what? Who's been PROPOSING?\""
        ],
        "replies": [
         {
          "id": "thanks",
-         "label": "\"Thanks for coming. Love you.\"",
+         "label": "\"Oh, that. It's for you. It's Saturday.\"",
          "tone": "kind",
-         "end": "screen"
+         "goto": "b2"
         },
         {
          "id": "joke",
-         "label": "\"Put: Ring your mum.\"",
+         "label": "\"Only the once.\"",
          "tone": "confident",
-         "end": "joke"
+         "goto": "b2"
         },
         {
          "id": "no",
-         "label": "\"I'll just text her.\"",
+         "label": "\"It's nothing. I'll text you.\"",
          "tone": "calm",
          "end": "text"
         },
@@ -110,6 +111,32 @@
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
+         "goto": "b2"
+        }
+       ]
+      },
+      "b2": {
+       "who": "partner",
+       "say": [
+        "She's found a pen in the other pocket. \"I'm not going on a SCREEN. Honestly. No. Absolutely not. What would you put?\""
+       ],
+       "replies": [
+        {
+         "id": "love",
+         "label": "\"Thanks for coming. Love you.\"",
+         "tone": "kind",
+         "end": "screen"
+        },
+        {
+         "id": "mum",
+         "label": "\"Ring your mum.\"",
+         "tone": "confident",
+         "end": "joke"
+        },
+        {
+         "id": "text",
+         "label": "\"I'll just text you.\"",
+         "tone": "calm",
          "end": "text"
         }
        ]
@@ -118,14 +145,14 @@
      "ends": {
       "screen": [
        {
-        "text": "Half time. It goes up. The camera finds her, and she covers her face with a scarf. The family stand claps. Your phone has forty messages asking if you've proposed.",
+        "text": "It goes up at half time. The camera goes along the family stand, and it stops on a woman with a pie. She's about sixty. She puts the pie down. She's got both hands on her face. {partner.short}'s two seats along.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "partner",
-          "bond": 8
+          "bond": 5
          }
         ],
         "remember": [
@@ -137,42 +164,45 @@
         ],
         "arc": {
          "set": {
-          "path": "screen"
+          "path": "screen",
+          "mid": "love"
          }
         }
        }
       ],
       "joke": [
        {
-        "text": "Half time: RING YOUR MUM in big letters. She laughs so hard she's on the camera for longer than the replay. She rings your mum.",
+        "text": "It goes up at half time. RING YOUR MUM. The camera goes along the family stand, and it stops on a woman with a pie. She's about sixty. She gets her phone out there and then. {partner.short}'s two seats along.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "partner",
-          "bond": 6
+          "bond": 5
          }
         ],
         "arc": {
          "set": {
-          "path": "screen"
+          "path": "screen",
+          "mid": "mum"
          }
         }
        }
       ],
       "text": [
        {
-        "text": "You text her at half time. She sends back a photo of her pie, and the canteen is disappointed.",
+        "text": "You text her at half time. The woman in the next seat leans over to read it. She's about sixty, and she's got a pie. \"Aw,\" she says. \"He's not put a kiss, though.\"",
         "npc": [
          {
           "slot": "partner",
-          "bond": 4
+          "bond": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "text"
+          "path": "text",
+          "mid": "text"
          }
         }
        }
@@ -188,12 +218,12 @@
      }
     ]
    },
-   "hint": "The club offers you the big screen",
-   "cutscene": "cs-canteen"
+   "hint": "She's got your coat on",
+   "cutscene": "cs-park-walk"
   },
   {
    "id": "bsc-1d-deep",
-   "title": "The lads",
+   "title": "Glenda",
    "stage": "3d",
    "after": {
     "beat": "bsc-1",
@@ -204,9 +234,9 @@
    },
    "event": {
     "id": "arc-bsc-1d-deep",
-    "title": "The lads",
+    "title": "Glenda",
     "category": "family",
-    "place": "club:dressing-room",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -214,38 +244,67 @@
     "speaker": "partner",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
+     ],
+     "requires": [
+      "hasPartner"
      ]
     },
     "setup": [
-     "The lads have printed the big screen message and stuck it on your peg. Someone has drawn a ring on it."
+     "{partner.short}'s on the phone, and she's laughing. She hangs up when you come in."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='text'",
+      "then": "c",
+      "else": "a"
+     },
      "nodes": {
       "a": {
        "who": "partner",
        "say": [
-        "{partner.short} comes to pick you up and sees it through the door."
+        "{if arc.mid=='love'}\"Oh, it's only Glenda. With the pie. She thinks it was for HER. She's told everybody at work. She's had it put on a cake.\"{/if}",
+        "{if arc.mid=='mum'}\"Oh, it's only Glenda. With the pie. She'd not rung her mum for two years. They're going to TENERIFE.\"{/if}",
+        "She's stopped laughing. \"Look, somebody's going to have to tell her. Come on.\""
        ],
        "replies": [
         {
          "id": "laugh",
-         "label": "Laugh and leave it there.",
+         "label": "\"We can't tell her NOW.\"",
          "tone": "confident",
          "end": "laugh"
         },
         {
          "id": "take",
-         "label": "Take it down before she sees it properly.",
+         "label": "\"You tell her. You sit with her.\"",
          "tone": "calm",
          "end": "take"
         },
         {
          "id": "bin",
-         "label": "Tear it up in front of the lads.",
-         "tone": "fiery",
+         "label": "\"Give me the phone.\"",
+         "tone": "honest",
          "end": "bin"
+        }
+       ]
+      },
+      "c": {
+       "who": "partner",
+       "say": [
+        "\"Oh, it's only Glenda. With the pie. She reads all your texts now. She says you never put a kiss, and is there something wrong at home.\""
+       ],
+       "replies": [
+        {
+         "id": "laugh",
+         "label": "\"How many does she want?\"",
+         "tone": "confident",
+         "end": "kisses"
+        },
+        {
+         "id": "take",
+         "label": "\"Tell her to read her own.\"",
+         "tone": "calm",
+         "end": "own"
         }
        ]
       }
@@ -253,18 +312,12 @@
      "ends": {
       "laugh": [
        {
-        "text": "She laughs too. On the way home she asks, very lightly, if you've ever thought about it.",
+        "if": "arc.mid=='love'",
+        "text": "There's a cake comes to the club on the Friday. It says LOVE YOU TOO, GLENDA. The lads have the LOVE. You get the ENDA.",
         "npc": [
          {
           "slot": "partner",
           "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "partner",
-          "tag": "asked-about-the-ring",
-          "strength": 2
          }
         ],
         "arc": {
@@ -272,35 +325,93 @@
           "deep": "laugh"
          }
         },
-        "cutscene": "cs-drive-past"
+        "effects": {
+         "fans": 1
+        }
+       },
+       {
+        "text": "You get a postcard. It's from the pair of them, by a pool. \"Thank you,\" it says. \"She's driving me mad.\"",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "laugh"
+         }
+        },
+        "effects": {
+         "fans": 1
+        }
        }
       ],
       "take": [
        {
-        "text": "She saw. She doesn't say.",
+        "if": "arc.mid=='love'",
+        "text": "She goes round. She's back in an hour. \"I couldn't,\" she says. \"She'd got the cake out.\"",
         "arc": {
          "set": {
           "deep": "take"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
+       },
+       {
+        "text": "She goes round. She's back in an hour. \"I couldn't,\" she says. \"They want me to go WITH them.\"",
+        "arc": {
+         "set": {
+          "deep": "take"
+         }
+        }
        }
       ],
       "bin": [
        {
-        "text": "The lads go quiet. She sees that too.",
+        "text": "Glenda doesn't say anything for a bit. \"I know, love,\" she says. \"I did wonder. It was nice, though.\" {partner.short}'s gone in the other room, and she's shut the door.",
         "npc": [
          {
           "slot": "partner",
-          "grudge": 3
+          "respect": 4
          }
         ],
         "arc": {
          "set": {
           "deep": "bin"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
+       }
+      ],
+      "kisses": [
+       {
+        "text": "You put about twenty on the next one. You get one back, and it's not from {partner.short}'s phone.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "laugh"
+         }
+        }
+       }
+      ],
+      "own": [
+       {
+        "text": "She tells her. Glenda hasn't got any of her own, it turns out. She's got one off the dentist.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "take"
+         }
+        }
        }
       ]
      }
@@ -314,11 +425,11 @@
      }
     ]
    },
-   "hint": "The lads won't stop about the big screen"
+   "hint": "She's on the phone, and she's laughing"
   },
   {
    "id": "bsc-2",
-   "title": "Again",
+   "title": "Row F, seat nine",
    "stage": "3d",
    "after": {
     "beat": "bsc-1",
@@ -330,9 +441,9 @@
    "n": 2,
    "event": {
     "id": "arc-bsc-2",
-    "title": "Again",
+    "title": "Row F, seat nine",
     "category": "family",
-    "place": "compound:canteen",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -340,23 +451,37 @@
     "speaker": "partner",
     "trigger": {
      "when": [
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. The media lad is back with his form.",
-     "{if arc.path=='screen'}\"Same again? It was the most watched clip of the season. Or are you finally going to do it properly?\"{/if}",
-     "{if arc.path=='text'}\"Last chance. She'd love it. Everyone says she'd love it.\"{/if}",
-     "{if arc.deep=='laugh'}She hasn't forgotten the drawing of the ring on your peg.{/if}"
+     "There's another form. Twenty words, max. They've put a new box at the bottom. WHAT SEAT IS SHE IN?",
+     "{if arc.path=='text'}It's {partner.short} who's brought it home. She says it was Glenda's idea.{/if}{if arc.path=='screen'}{partner.short} says she'd die. She's got a pen.{/if}"
     ],
     "choices": [
      {
       "id": "screen",
-      "label": "Fill in the form.",
+      "label": "Row F, seat nine.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You write something only she'll understand. Twenty thousand people read it and don't get it, and she does.",
+        "if": "arc.deep=='bin' || arc.path=='text'",
+        "text": "It goes up at half time, and the camera goes straight to row F, seat nine. It's Glenda. They've swapped, because of the draught. \"NOT ME,\" she's shouting. She's pointing at {partner.short} with both hands. The camera stays on Glenda.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-screen"
+        }
+       },
+       {
+        "text": "It goes up at half time, and the camera goes straight to row F, seat nine. It's Glenda. They've swapped, because of the draught. She's got both hands on her face. {partner.short}'s next to her, clapping.",
         "effects": {
          "fans": 1
         },
@@ -374,11 +499,11 @@
      },
      {
       "id": "text",
-      "label": "\"I'll text her.\"",
+      "label": "\"I'll text you.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You text her at half time. She texts back from the stand, three rows from the front, and you can see her laughing on the screen anyway.",
+        "text": "You text her at half time. There's nothing on the big screen, so they've put the crowd on. It's Glenda. She's reading {partner.short}'s phone, and she's put her glasses on for it.",
         "npc": [
          {
           "slot": "partner",
@@ -398,9 +523,15 @@
       "slot": "partner",
       "pick": "partner"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "Your new club's got a form as well. Twenty words, max. There's a box at the bottom. WHAT SEAT IS SHE IN? {partner.short}'s still bringing Glenda. It's two buses."
+     }
     ]
    },
-   "hint": "A season on, the big screen"
+   "hint": "They've changed the form"
   }
  ]
 }

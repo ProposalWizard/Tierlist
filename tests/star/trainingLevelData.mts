@@ -27,7 +27,7 @@ import {
 } from "../../lib/star/trainingLevelData";
 import { CX } from "../../lib/star/pitch";
 import { LADDER_LEVELS, TRAINING_LEVELS, levelDifficulty, levelForSkill, levelSeed, setOfLevel, skillForLevel } from "../../lib/star/trainingLevels";
-import { techniqueDrill, freeKickDrill, paceDrill, powerDrillForLevel } from "../../lib/star/trainingDrills";
+import { techniqueDrill, paceDrill, powerDrillForLevel } from "../../lib/star/trainingDrills";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
@@ -55,10 +55,18 @@ for (let n = 1; n < TOP_FROM; n++) {
     && (!op.keeper || near(p.keeperStrength, op.keeperStrength, 0.5)) && p.pass === 0.5, `power ${n} is the old level`);
   const t = defaultLevel("technique", n), ot = techniqueDrill(d, 0);
   check(near(t.gateDistance, ot.gateDistance, 0.01) && near(t.gateWidth, ot.gateWidth, 0.01) && near(t.gateOffset, ot.gateOffset, 0.01) && t.pass === 0.25, `technique ${n} is the old level`);
-  const f = defaultLevel("freeKick", n), of = freeKickDrill(d, 0);
-  check(near(f.distance, of.distance, 0.01) && near(f.offset, of.offset, 0.01) && f.wall === of.wall && near(f.keeperStrength, of.keeperStrength, 0.5), `free kick ${n} is the old level`);
   const pa = defaultLevel("pace", n), opa = paceDrill(d, 0);
   check(pa.chasers === opa.chasers && pa.waveMax === 3 && near(pa.oppStrength, opa.oppStrength, 0.5) && near(pa.runPace, d, 0.5), `pace ${n} is the old level (you still run at the level's number)`);
+}
+// Free kicks have their own climb since 25 Dec 2026 (tests/star/freeKickDrill.mts plays it): each level is a little
+// further out, wider, with as many men or more and a better keeper than the one before.
+{
+  const first = defaultLevel("freeKick", 1), last = defaultLevel("freeKick", TRAINING_LEVELS);
+  check(first.distance === 17 && first.wall === 2 && last.distance === 30 && last.wall === 6, "free kicks climb from 17 m and two men to 30 m and six");
+  for (let n = 2; n <= TRAINING_LEVELS; n++) {
+    const a = defaultLevel("freeKick", n - 1), b = defaultLevel("freeKick", n);
+    check(b.distance > a.distance && Math.abs(b.offset) > Math.abs(a.offset) && b.wall >= a.wall && b.keeperStrength >= a.keeperStrength && b.pass >= a.pass, `free kick ${n} is never easier than ${n - 1}`);
+  }
 }
 // Vision's own curve: tap below the first kick level, kick from it; the
 // kick must start inside VISION_TOP_WINDOW from VISION_TOP_FROM.

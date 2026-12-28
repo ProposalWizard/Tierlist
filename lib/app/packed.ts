@@ -9,6 +9,6 @@
  *
  * The packed app (Mikey, 5 Nov 2026): only Road to Ballon d'Or, everything
  * inside the download, plays with no signal, saves on the phone, no sign-in,
- * no casino. See mobile/README.md.
+ * no casino. See mobile/README.md. (Optional sign-in is built and OFF: lib/app/signInState.ts, card C4.)
  */
 export const PACKED_APP = process.env.NEXT_PUBLIC_KIB_APP === "1";

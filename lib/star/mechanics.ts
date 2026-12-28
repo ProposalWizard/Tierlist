@@ -20,11 +20,9 @@
  *   Skill moves           Technique 65
  *   One-twos              Vision 60
  *
- * Taken out for now (`paused: true`, Mikey, 30 Nov 2026: "remove headers and
- * volleys from the game ... still keep everything to do with it saved"): the
- * rules, guide and drills stay written, but no career of any age gets them,
- * the guide never shows, and game 4 brings no header or volley. Set `paused`
- * back to false (and empty lib/star/switchedOffKinds.ts) to bring it back.
+ * `paused: true` takes a move out of every career, old saves too, with its
+ * guide, stat and drills (headers and volleys, 30 Nov to 25 Dec 2026). A kind
+ * of chance is switched off in lib/star/switchedOffKinds.ts.
  *
  * Every save from before the story order keeps everything open, as it was
  * (except a paused move).
@@ -61,9 +59,9 @@ export const DRIBBLE_AFTER_GAMES = 4;
 
 export const MECHANICS: MechanicDef[] = [
   {
-    id: "aerial", released: true, paused: true, when: "After your third game",
+    id: "aerial", released: true, when: "After your third game",
     opens: (c) => games(c) >= AERIAL_AFTER_GAMES,
-    guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. When one does, tap the ball before the ring runs out. Its left side sends it right. Your Aerial drill is open in Training." },
+    guide: { icon: "🤸", title: "Headers and volleys", line: "Crosses can come to you in the air now. For a header, hold to jump, slide to aim, and let go on the green. For a volley, drag back to aim and let go as the ring closes. Your Aerial drill is open in Training." },
     firstUse: null, // the header and the volley each have their own line (CanvasMatch)
   },
   {
@@ -81,29 +79,29 @@ export const MECHANICS: MechanicDef[] = [
   {
     id: "dribble", released: true, when: "After your fourth game",
     opens: (c) => games(c) >= DRIBBLE_AFTER_GAMES,
-    guide: { icon: "⚽", title: "Moving with the ball", line: "Sometimes the ball comes to you with space to run into. Flick to run with it, tap a team-mate to pass, and shoot when you're through." },
-    firstUse: "Space to run into! Flick to run with the ball, tap a team-mate to pass",
+    guide: { icon: "⚽", title: "Moving with the ball", line: "Sometimes the ball comes to you with space to run into. Left thumb runs (W A S D on a computer), a flick sideways knocks it past a man, and a tap on a team-mate passes." },
+    firstUse: "Space to run into! Left thumb: run. Tap a team-mate: pass",
   },
   {
-    id: "powerShot", released: false, when: "Power 60",
+    id: "powerShot", released: true, when: "Power 60",
     opens: (c) => skill(c, "power") >= 60,
-    guide: { icon: "⚡", title: "Power shot", line: "Tap ⚡ Power shot on the aim screen. You wind up, then hit the green circle fast for up to one and a half times the pace. The defence closes while you wind up." },
+    guide: { icon: "⚡", title: "Power shot", line: "Tap ⚡ Power shot, bottom right, before you aim. You wind up, then hit the green circle fast for up to one and a half times the pace. The defence closes while you wind up." },
     firstUse: "New: ⚡ Power shot. Tap it, then hit the circle fast",
   },
   {
-    id: "knuckle", released: false, when: "Power 70 and Technique 60",
+    id: "knuckle", released: true, when: "Power 70 and Technique 60",
     opens: (c) => skill(c, "power") >= 70 && skill(c, "technique") >= 60,
     guide: { icon: "🌀", title: "Knuckleball", line: "Hit a hard shot through the dead centre of the ball and it wobbles late. Keepers hate it." },
     firstUse: "Knuckleball: a hard shot through the dead centre of the ball",
   },
   {
-    id: "skillMoves", released: false, when: "Technique 65",
+    id: "skillMoves", released: true, when: "Technique 65",
     opens: (c) => skill(c, "technique") >= 65,
-    guide: { icon: "🪄", title: "Skill moves", line: "When a defender backs off, swipe down on a side to sell a step-over, then go the other way." },
-    firstUse: "Swipe down on a side: step-over",
+    guide: { icon: "🪄", title: "Skill moves", line: "Running with the ball, swipe down on the right side (E on a computer) for a step-over. If he bites he goes the wrong way: knock it past him on the other side." },
+    firstUse: "Step-over: swipe down on the right side",
   },
   {
-    id: "oneTwo", released: false, when: "Vision 60",
+    id: "oneTwo", released: true, when: "Vision 60",
     opens: (c) => skill(c, "vision") >= 60,
     guide: { icon: "🔁", title: "One-twos", line: "Pass, then call for it back: tap Call for it while your team-mate has the ball and he plays it straight back into your run." },
     firstUse: "Call for it to get the ball straight back",

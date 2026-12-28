@@ -40,19 +40,20 @@ const said = () => typeof Notification !== "undefined" && Notification.permissio
 const stateNow = async (): Promise<PushState> => { const s = await pushState().catch((): PushState => "cant"); return s !== "on" && said() ? "blocked" : s; };
 
 const apple = () => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), onHome = () => matchMedia("(display-mode: standalone)").matches || !!(navigator as { standalone?: boolean }).standalone;
+const Thing = ({ name }: { name: string | null }) => { const I = /iPhone|iPad|Android/.test(name ?? "") ? Smartphone : Laptop; return <I aria-hidden />; };
 function Phone() {
-  const [state, setState] = useState<PushState | null>(null), [busy, setBusy] = useState(false), q = useBook("phones.list", {}), when = useWhen(), here = /iPhone|iPad|Android/.test(navigator.userAgent) || apple() ? "phone" : "computer", look = useCallback(() => { void stateNow().then(setState); }, []);
+  const [state, setState] = useState<PushState | null>(null), [busy, setBusy] = useState(false), q = useBook("phones.list", {}), others = q.data?.filter((p) => !p.here), when = useWhen(), here = /iPhone|iPad|Android/.test(navigator.userAgent) || apple() ? "phone" : "computer", look = useCallback(() => { void stateNow().then(setState); }, []);
   // Switched on in the browser's own settings? Then this page knows at once, without a reload.
   useEffect(() => { let p: PermissionStatus | null = null, gone = false; look(); addEventListener("focus", look); void navigator.permissions?.query({ name: "notifications" }).then((x) => { if (gone) return; p = x; p.addEventListener("change", look); }, () => null); return () => { gone = true; removeEventListener("focus", look); p?.removeEventListener("change", look); }; }, [look]);
   // The browser only lets us ask straight after a tap, so nothing may come before these two calls.
-  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === "on" || s === "off") toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
+  const flip = async (go: () => Promise<PushState>, says: string) => { setBusy(true); try { const r = await go(), s = r !== "on" && said() ? "blocked" : r; setState(s); if (s === (go === turnOnPush ? "on" : "off")) toast(says); void q.refetch(); } catch { toast.bad("That didn't work. Try again in a moment."); } setBusy(false); };
   return (
     <Part small title={`Messages on this ${here}`}>
       {state === "on" && <div className={css.line}><p>On. The hub tells this {here} when something needs a person.</p><Button busy={busy} onClick={() => void flip(turnOffPush, "Messages are off here")}>Turn them off</Button></div>}
       {state === "off" && <div className={css.line}><p>Get a message when a post waits for you, has to be made by hand, or failed.</p><Button go busy={busy} onClick={() => void flip(turnOnPush, "Messages are on here")}>Turn them on</Button></div>}
       {state === "blocked" && <Notice><b>{onHome() ? `Messages from the hub are switched off on this ${here}.` : "Messages are switched off for this site in your browser."}</b><p>{whereToAllow()}</p></Notice>}
       {state === "cant" && (apple() && !onHome() ? <div><p>Put the hub on your home screen first:</p><ol className={css.steps}><li>Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</li><li>Open the hub from there and come back to this page.</li></ol></div> : <p className="dim">This browser can't show messages. Open the hub in a normal Chrome, Edge or Safari window.</p>)}
-      {!!q.data?.length && <div><p className={css.lab}>Where your messages go</p><ul className={css.rows}>{q.data.map((p) => <li key={p.id}><Smartphone aria-hidden /><span><b>{p.name || "A phone or computer"}</b><small>{p.okAt ? `Last message ${when.ago(p.okAt)}` : `Added ${when.ago(p.at)}`}</small></span><Button small onClick={() => void changeBook("phones.remove", { id: p.id }, { says: "Taken out" }).then(look)}>Take out</Button></li>)}</ul></div>}
+      {!!others?.length && <div><p className={css.lab}>Your other phones and computers</p><ul className={css.rows}>{others.map((p) => <li key={p.id}><Thing name={p.name} /><span><b>{p.name || "A phone or computer"}</b><small>{p.okAt ? `Last message ${when.ago(p.okAt)}` : `Added ${when.ago(p.at)}`}</small></span><Button small onClick={() => void changeBook("phones.remove", { id: p.id }, { says: "Taken out" }).then(look)}>Take out</Button></li>)}</ul></div>}
     </Part>
   );
 }
@@ -64,7 +65,7 @@ function SignIn() {
       <div className={css.line}><p>You sign in as <b>{person.login}</b>.</p><Button onClick={() => setChange(true)}>Change your password</Button></div>
       <Answer of={q} lines={2}>{(all) => (
         <>
-          <ul className={css.rows}>{all.slice(0, every || all.length <= 5 ? undefined : 4).map((d) => { const I = /iPhone|iPad|Android/.test(d.device ?? "") ? Smartphone : Laptop; return <li key={d.id}><I aria-hidden /><span><b>{d.device || "A device"}</b><small>{d.here ? "This one" : `Used ${when.ago(d.seenAt)}`}</small></span>{d.here ? <Button small onClick={() => void sure({ title: "Sign out?", yes: "Sign out" }).then((y) => { if (y) void signOut(); })}>Sign out</Button> : <Button small onClick={() => void changeBook("me.signOutDevice", { id: d.id }, { says: "Signed out there" })}>Sign out</Button>}</li>; })}</ul>
+          <ul className={css.rows}>{all.slice(0, every || all.length <= 5 ? undefined : 4).map((d) => <li key={d.id}><Thing name={d.device} /><span><b>{d.device || "A device"}</b><small>{d.here ? "This one" : `Used ${when.ago(d.seenAt)}`}</small></span>{d.here ? <Button small onClick={() => void sure({ title: "Sign out?", yes: "Sign out" }).then((y) => { if (y) void signOut(); })}>Sign out</Button> : <Button small onClick={() => void changeBook("me.signOutDevice", { id: d.id }, { says: "Signed out there" })}>Sign out</Button>}</li>)}</ul>
           {all.length > 2 && <div className="row">{!every && all.length > 5 && <Button onClick={() => setEvery(true)}>Show all {all.length}</Button>}<Button onClick={() => void sure({ title: "Sign out everywhere else?", text: "You stay signed in here.", yes: "Sign them out" }).then((y) => { if (y) void changeBook("me.signOutOthers", {}, { says: "Signed out everywhere else" }); })}>Sign out everywhere else</Button></div>}
         </>)}</Answer>
       {change && <Password onClose={() => setChange(false)} />}

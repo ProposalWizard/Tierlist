@@ -36,7 +36,7 @@ import { makeChance } from "../../lib/star/chanceMaker";
 import { scenarioForShot, kindForShot, type TrackedFile, type RealShot } from "../../lib/star/realMoments";
 import {
   frameForNewView, setPlayZoomOverride, playZoomOf, bodiesOf, keyPointsOf, framedKeyPointsOf, isCrowdedChance, onThePitch,
-  WIDE_TURN_KINDS, turnWideChance, setWideChancesOverride, setActionFit, framingFaults,
+  WIDE_TURN_KINDS, turnWideChance,
 } from "../../lib/star/matchView";
 import { tiltFor, canvasToScreen, visibleOnScreen } from "../../lib/star/cameraTilt";
 
@@ -114,19 +114,13 @@ console.log("\n3. FULLY REAL SHOTS: THE PEOPLE FILL THE SCREEN");
 }
 
 console.log("\n4. THE GLASS FIT CUTS NOBODY OFF");
-for (const camMode of ["old", "new"] as const) {
-  setActionFit(camMode === "new");
+{
   const t = tiltFor(TILT, 1, HW);
   let cut = 0, n = 0;
   for (const kind of ["one_on_one", "tight_angle", "cutback", "through_ball", "long_range", "free_kick", "penalty"] as const) {
     for (let i = 0; i < 40; i++) {
       const sc = makeChance({ source: { from: "kind", kind }, rng: mulberry32(5000 + i * 7919), memory: null }).sc;
       const cam = frameForNewView(sc, HW, false, TILT);
-      if (camMode === "new") {
-        n++;
-        if (framingFaults(sc, cam, HW, TILT).length) cut++;
-        continue;
-      }
       if (playZoomOf(sc) <= 1.001) continue;
       n++;
       // A crowded chance frames the crowd: a man far from the ball may be off.
@@ -136,18 +130,14 @@ for (const camMode of ["old", "new"] as const) {
       }
     }
   }
-  ok(n > 100 && cut === 0, camMode === "old"
-    ? `Old: zoomed chances with a man, post or keeper off the glass: ${cut} of ${n}`
-    : `New: chances with the action off the glass or a man cut in half: ${cut} of ${n}`);
+  ok(n > 100 && cut === 0, `zoomed chances with a man, post or keeper off the glass: ${cut} of ${n}`);
 }
-setActionFit(null);
-console.log("\n5. WIDE CHANCES SIDE-ON (Settings → Look → Wide chances: New)");
-// Leo, 11 Oct 2026. Tight angles, cutbacks and penalties: upright, even the
+console.log("\n5. WIDE CHANCES SIDE-ON (cutbacks and tight angles, decided: M45, 24 Dec 2026)");
+// Leo, 11 Oct 2026. Tight angles and cutbacks: upright, even the
 // glass fit left a block of empty grass under the people (150 a kind, 390 px,
-// 20°): 58% / 51% / 55% below the lowest man. Side-on, flat, fitted:
-// 24% / 24% / 27%, nobody cut off (upright cut a man off in 2–3%).
+// 20°): 58% / 51% below the lowest man. Side-on, flat, fitted:
+// 24% / 24%, nobody cut off (upright cut a man off in 2–3%).
 {
-  setWideChancesOverride("new");
   /** Flat, any facing: share below the lowest man, and is everyone on the screen? */
   const turnedOnScreen = (sc: Scenario, cam: Viewport) => {
     const f = sc.facing ?? "up";
@@ -159,15 +149,14 @@ console.log("\n5. WIDE CHANCES SIDE-ON (Settings → Look → Wide chances: New)
     const inside = pts.every((c) => c.sx >= 0 && c.sx <= 1 && c.sy >= 0 && c.sy <= 1);
     return { below: 1 - Math.max(...pts.map((c) => c.sy)), inside, ball: frac(sc.ball) };
   };
-  const limits: Record<string, number> = { tight_angle: 0.32, cutback: 0.36, penalty: 0.34 };
-  const turnedAtLeast: Record<string, number> = { tight_angle: 0.9, cutback: 0.5, penalty: 0.9 };
+  const limits: Record<string, number> = { tight_angle: 0.32, cutback: 0.36 };
   for (const kind of WIDE_TURN_KINDS) {
     const below: number[] = [];
     let turned = 0, cut = 0, n = 0, shrink = 0;
     for (let i = 0; i < 80; i++) {
       const sc = makeChance({ source: { from: "kind", kind }, rng: mulberry32(9000 + i * 7919), memory: null }).sc;
       n++;
-      const t = turnWideChance(sc, kind !== "penalty", HW) && (sc.facing === "left" || sc.facing === "right");
+      const t = turnWideChance(sc) && (sc.facing === "left" || sc.facing === "right");
       if (t) turned++;
       const cam = frameForNewView(sc, HW, false, t ? 0 : TILT);
       const m = t ? turnedOnScreen(sc, cam) : { ...onGlass(sc, cam), inside: true };
@@ -177,21 +166,18 @@ console.log("\n5. WIDE CHANCES SIDE-ON (Settings → Look → Wide chances: New)
       if (playZoomOf(sc) < 1) shrink++;
     }
     const mean = below.reduce((s, x) => s + x, 0) / below.length;
-    // A cutback whose runners come from deep stays upright (side-on would be wider).
-    ok(turned >= n * turnedAtLeast[kind], `${kind}: turned side-on ${turned}/${n} (≥ ${(turnedAtLeast[kind] * 100).toFixed(0)}%)`);
+    ok(turned === n, `${kind}: turned side-on ${turned}/${n}`);
     ok(cut === 0, `${kind}: a man, post or keeper off the screen: ${cut} of ${n}`);
     ok(mean <= limits[kind], `${kind}: grass below the lowest man ${(mean * 100).toFixed(0)}% (≤ ${(limits[kind] * 100).toFixed(0)}%; upright ≈ 50–58%)`);
     // Every cutback is side-on now, even when side-on is the wider picture
     // (Mikey, 26 Oct 2026: the finger position matters more).
     ok(kind === "cutback" || shrink === 0, `${kind}: never a wider camera than upright: ${shrink}${kind === "cutback" ? " (cutbacks always side-on, allowed)" : ""}`);
   }
-  // Old leaves them upright, and other kinds are never turned.
-  setWideChancesOverride("old");
-  const old = makeChance({ source: { from: "kind", kind: "tight_angle" }, rng: mulberry32(3), memory: null }).sc;
-  ok(!turnWideChance(old) && (old.facing ?? "up") === "up", "Wide chances Old: a tight angle stays upright");
-  setWideChancesOverride("new");
+  // Penalties and the other kinds are never turned.
+  const pen = makeChance({ source: { from: "kind", kind: "penalty" }, rng: mulberry32(3), memory: null }).sc;
+  ok(!turnWideChance(pen) && (pen.facing ?? "up") === "up", "a penalty stays upright");
   const oneOnOne = makeChance({ source: { from: "kind", kind: "one_on_one" }, rng: mulberry32(3), memory: null }).sc;
-  ok(!turnWideChance(oneOnOne) && (oneOnOne.facing ?? "up") === "up", "Wide chances New: a one-on-one stays upright");
+  ok(!turnWideChance(oneOnOne) && (oneOnOne.facing ?? "up") === "up", "a one-on-one stays upright");
   // Turned twice is turned once (a resize re-frames the same chance).
   const twice = makeChance({ source: { from: "kind", kind: "tight_angle" }, rng: mulberry32(4), memory: null }).sc;
   ok(turnWideChance(twice), "a tight angle turns");
@@ -200,49 +186,8 @@ console.log("\n5. WIDE CHANCES SIDE-ON (Settings → Look → Wide chances: New)
   // Side-on you stand BESIDE the ball on the screen (pitch y), not on it.
   ok(Math.abs(twice.player.y - twice.ball.y) > 1 && Math.abs(twice.player.x - twice.ball.x) < 0.5,
     `side-on you stand beside the ball on the screen (Δx ${(twice.player.x - twice.ball.x).toFixed(2)}, Δy ${(twice.player.y - twice.ball.y).toFixed(2)})`);
-  setWideChancesOverride(null);
 }
 
-console.log("\n6. MATCH CAMERA NEW vs OLD: EMPTY GRASS BELOW THE LOWEST MAN ON THE GLASS (upright, 20°)");
-{
-  const t = tiltFor(TILT, 1, HW);
-  /** Share of the glass under the lowest man, keeper or post that is on it. */
-  const belowOnGlass = (sc: Scenario, cam: Viewport) => {
-    const pts = [...bodiesOf(sc)];
-    if (goalInView(sc.kind)) pts.push({ x: sc.keeper.x, y: sc.keeper.y }, { x: POST_L, y: 0 }, { x: POST_R, y: 0 });
-    let low = 0;
-    for (const p of pts) {
-      const sx = (p.x - cam.x1) / (cam.x2 - cam.x1), sy = (p.y - cam.y1) / (cam.y2 - cam.y1);
-      if (!visibleOnScreen(t, sx, sy, 0)) continue;
-      low = Math.max(low, canvasToScreen(t, sx, sy, 1, HW).Y / HW);
-    }
-    return 1 - low;
-  };
-  setWideChancesOverride("old");
-  const rows: string[] = [];
-  let sumOld = 0, sumNew = 0, worse = 0;
-  for (const kind of ["one_on_one", "long_range", "cutback", "through_ball", "tight_angle", "free_kick", "penalty", "volley", "midfield_pass", "buildup"] as const) {
-    const m = { old: 0, new: 0 };
-    const N = 150;
-    for (const camMode of ["old", "new"] as const) {
-      setActionFit(camMode === "new");
-      for (let i = 0; i < N; i++) {
-        const sc = makeChance({ source: { from: "kind", kind }, rng: mulberry32(20000 + i * 7919), memory: null }).sc;
-        m[camMode] += belowOnGlass(sc, frameForNewView(sc, HW, false, TILT)) / N;
-      }
-    }
-    sumOld += m.old; sumNew += m.new;
-    // 1.5 points of slack: the ball's drag room (matchView.ts dragRoomCamera)
-    // can widen either camera a touch.
-    if (m.new > m.old + 0.015) worse++;
-    rows.push(`${kind} ${(m.old * 100).toFixed(0)}% → ${(m.new * 100).toFixed(0)}%`);
-  }
-  setActionFit(null);
-  setWideChancesOverride(null);
-  console.log("  " + rows.join(", "));
-  ok(worse === 0, `New is never emptier than Old on any kind (${worse} worse)`);
-  ok(sumNew < sumOld * 0.85, `New cuts the empty grass by at least 15% overall (${(sumOld / 10 * 100).toFixed(0)}% → ${(sumNew / 10 * 100).toFixed(0)}%)`);
-}
 setPlayZoomOverride(null);
 
 if (failed) { console.error(`\nemptyGrass: ${failed} failed`); process.exit(1); }

@@ -19,11 +19,14 @@
  */
 import { useEffect, useState } from "react";
 import EnginePlay from "@/components/star/EnginePlay";
+import { DEFAULT_PLAY_SETTINGS } from "@/lib/star/playArea";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Pill } from "@/components/admin/broadcast/BroadcastPage";
 import "./dribble-stick.css";
 
 type Control = "stick" | "swipe";
+/** Good enough to have the step-over (Technique 65), so it can be tried here. */
+const SETTINGS = { ...DEFAULT_PLAY_SETTINGS, technique: 75, power: 72 };
 
 export default function DribbleStickDev() {
   const [control, setControl] = useState<Control | null>(null);
@@ -53,13 +56,13 @@ export default function DribbleStickDev() {
       >
         <div className="ds-layout">
           <div className="ds-stage">
-            <EnginePlay key={`${control}-${seed}`} seed={seed} dribbleOnly dribbleControl={control} />
+            <EnginePlay key={`${control}-${seed}`} seed={seed} settings={SETTINGS} dribbleOnly dribbleControl={control} />
           </div>
           <Panel title="How to play" note={control === "stick" ? "Stick" : "Swipe"}>
             <p className="ds-help">
               {control === "stick"
-                ? "Left thumb: push to move. A small push walks, a full push sprints. Let go to stop. Flick it sideways, or swipe on the right, to knock it past. Tap a team-mate to pass."
-                : "The game's own: drag to pick a lane, flick sideways to knock it past, tap a team-mate to pass."}
+                ? "The game's own. Left thumb: push to move. A small push jogs, a full push sprints (watch the stamina bar). Let go to stop. Flick it sideways, or swipe on the right, to knock it past. Swipe down on the right for a step-over. Tap a team-mate to pass."
+                : "The old way: drag to pick a lane, flick sideways to knock it past, tap a team-mate to pass."}
             </p>
             <p className="ds-help ds-dim">Each switch starts a new match. Nothing is saved.</p>
           </Panel>

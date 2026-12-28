@@ -1,8 +1,8 @@
 {
  "id": "arc-the-petrol-station",
- "title": "Two in the morning",
+ "title": "Ten past two",
  "owner": "tabloid",
- "summary": "The tabloid has a photo of you at a petrol station at two in the morning. Weeks later the same reporter is writing about players who can't sleep. A season on he wants another story, and after that he's leaving the paper.",
+ "summary": "The tabloid's got a photo of you at a petrol station at ten past two in the morning, in your dressing gown. He'd like a comment. He won't say who took it. He says it's very good, as a photo.",
  "size": "small",
  "about": {
   "who": [
@@ -37,36 +37,36 @@
  "vars": {
   "path": "none",
   "mid": "none",
-  "ended": "none"
+  "queue": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-sweets-story",
-   "title": "The sweets story",
-   "text": "You laughed off a two a.m. photo, and now you're the footballer who likes fizzy cola bottles."
+   "title": "Forty bags",
+   "text": "You get a text off him now and then, at ten past two. It's never about anything."
   },
   {
    "id": "no-comment-man",
-   "title": "No comment",
-   "text": "You said no comment, and the story wrote itself the worst way."
+   "title": "The dressing gown",
+   "text": "It's the only photo of you they ever use. You've thrown it out. It's made no difference."
   },
   {
    "id": "his-last-piece",
-   "title": "His last piece",
-   "text": "The tabloid man's last piece before he left the paper was about you, at your kitchen table. It was the nicest thing he ever wrote."
+   "title": "Nights",
+   "text": "He drives a van for a bakery now. He starts at two in the morning. He says he's never slept better."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "pet2-1-call",
-   "title": "For a comment",
+   "title": "In a dressing gown",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet2-1-call",
-    "title": "For a comment",
+    "title": "In a dressing gown",
     "category": "press",
     "place": "home",
     "size": "small",
@@ -80,7 +80,7 @@
      ]
     },
     "setup": [
-     "{tabloid.name} from the {tabloid.outlet} rings your mobile, which he shouldn't have. They've got a photo of you at a petrol station at two in the morning in a dressing gown."
+     "You're driving home, and the phone goes. It's {tabloid.name}, from the {tabloid.outlet}. You've never given him this number."
     ],
     "talk": {
      "start": "t1",
@@ -88,21 +88,21 @@
       "t1": {
        "who": "tabloid",
        "say": [
-        "\"We're running it tomorrow. Two a.m., two days before a game. What were you doing?\""
+        "\"Ten past two this morning. Petrol station. You're in a dressing gown.\" You can hear him chewing something. \"D'you want to say anything?\""
        ],
        "replies": [
         {
          "id": "truth",
-         "label": "\"Buying fizzy cola bottles. I couldn't sleep.\"",
+         "label": "\"Cola bottles. I couldn't sleep.\"",
          "tone": "honest",
          "goto": "t2",
          "told": "cola-bottles"
         },
         {
          "id": "joke",
-         "label": "\"Petrol. It's a petrol station.\"",
+         "label": "\"It's a petrol station. I got petrol.\"",
          "tone": "confident",
-         "goto": "t2",
+         "goto": "t3",
          "told": "petrol-joke"
         },
         {
@@ -124,18 +124,76 @@
       "t2": {
        "who": "tabloid",
        "say": [
-        "He laughs, despite himself. \"Cola bottles. Can I use that?\""
+        "\"Fizzy ones?\" he says. He's writing it down."
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Use it. And the dressing gown was a present.\"",
+         "id": "fizzy",
+         "label": "\"Yeah, fizzy.\"",
+         "tone": "honest",
+         "end": "sweets"
+        },
+        {
+         "id": "who",
+         "label": "\"Who took it?\"",
+         "tone": "brave",
+         "goto": "t4"
+        },
+        {
+         "id": "petrol",
+         "label": "\"Can you just put petrol?\"",
+         "tone": "calm",
+         "end": "petrol"
+        }
+       ]
+      },
+      "t3": {
+       "who": "tabloid",
+       "say": [
+        "\"You're holding cola bottles,\" he says. \"In the photo.\""
+       ],
+       "replies": [
+        {
+         "id": "till",
+         "label": "\"They were by the till.\"",
+         "tone": "honest",
+         "end": "sweets"
+        },
+        {
+         "id": "who",
+         "label": "\"Who took it?\"",
+         "tone": "brave",
+         "goto": "t4"
+        },
+        {
+         "id": "petrol",
+         "label": "\"Can you just put petrol?\"",
+         "tone": "calm",
+         "end": "petrol"
+        }
+       ]
+      },
+      "t4": {
+       "who": "tabloid",
+       "say": [
+        "\"A reader sent it in,\" he says. \"It's very good, actually. The light's very good.\""
+       ],
+       "replies": [
+        {
+         "id": "there",
+         "label": "\"Were you there?\"",
+         "tone": "brave",
+         "end": "there"
+        },
+        {
+         "id": "use",
+         "label": "\"Put it in, then.\"",
          "tone": "confident",
          "end": "sweets"
         },
         {
-         "id": "no",
-         "label": "\"Just say I was getting petrol.\"",
+         "id": "petrol",
+         "label": "\"Can you just put petrol?\"",
          "tone": "calm",
          "end": "petrol"
         }
@@ -145,7 +203,7 @@
      "ends": {
       "sweets": [
        {
-        "text": "\"STAR'S 2AM SWEET TOOTH.\" A sweet company sends you forty bags of cola bottles. The lads eat them on the coach.",
+        "text": "STAR'S 2AM SWEET TOOTH. It's half a page. On the Monday there's a bag of cola bottles in each of your boots.",
         "effects": {
          "fans": 3,
          "fame": 2
@@ -173,7 +231,7 @@
       ],
       "petrol": [
        {
-        "text": "It's a small story on page thirty. Nobody reads page thirty.",
+        "text": "It's page thirty. It's next to a man with a very big marrow.",
         "npc": [
          {
           "slot": "tabloid",
@@ -187,9 +245,26 @@
         }
        }
       ],
+      "there": [
+       {
+        "text": "He hangs up. It's page thirty, and it's tiny. In the window of the shop, behind you, there's somebody holding a phone up. He's in his slippers.",
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 3,
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "laughed"
+         }
+        }
+       }
+      ],
       "angry": [
        {
-        "text": "\"STAR IN 2AM RAGE.\" They use the dressing gown photo as big as they can.",
+        "text": "STAR'S 2AM RAGE. They've got the dressing gown as big as it'll go. It's up in the canteen by lunch.",
         "effects": {
          "fans": -2,
          "boss": -2
@@ -217,7 +292,7 @@
       ],
       "no-comment": [
        {
-        "text": "\"NO COMMENT FROM 2AM STAR.\" It reads like you were doing something worse.",
+        "text": "NO COMMENT FROM 2AM STAR. Your mum rings. She wants to know what you've done.",
         "effects": {
          "fans": -2,
          "boss": -1
@@ -252,7 +327,7 @@
   },
   {
    "id": "pet2-1b-sleep",
-   "title": "Off the record",
+   "title": "No names",
    "stage": "phone",
    "after": {
     "beat": "pet2-1-call",
@@ -263,7 +338,7 @@
    },
    "event": {
     "id": "arc-pet2-1b-sleep",
-    "title": "Off the record",
+    "title": "No names",
     "category": "press",
     "place": "home:sofa",
     "size": "small",
@@ -276,31 +351,65 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Half past eleven at night. It's {tabloid.short} again. There's a shopping channel on behind him. Somebody's selling a mop."
+    ],
     "talk": {
      "start": "t1",
      "nodes": {
       "t1": {
        "who": "tabloid",
        "say": [
-        "{tabloid.short} again, quieter than usual. \"I'm doing a piece on players and sleep. Proper one. No names unless you want. Off the record: do you sleep?\""
+        "\"It's not about you,\" he says. \"It's a piece. Players, and sleep. No names.\" The mop's down to nineteen ninety-nine. \"Do you?\""
        ],
        "replies": [
         {
-         "id": "open",
-         "label": "\"Off the record, no. Two hours, some nights.\"",
+         "id": "you",
+         "label": "\"Do you?\"",
+         "tone": "kind",
+         "goto": "t2"
+        },
+        {
+         "id": "sweets",
+         "label": "\"I go out for sweets.\"",
          "tone": "honest",
          "end": "open"
         },
         {
          "id": "press",
-         "label": "\"Ring the club's press office.\"",
+         "label": "\"Ring the press office.\"",
          "tone": "calm",
          "end": "press"
         },
         {
          "id": "cold",
-         "label": "\"Print what you like.\"",
+         "label": "\"Ask a doctor, mate.\"",
+         "tone": "cold",
+         "end": "cold"
+        }
+       ]
+      },
+      "t2": {
+       "who": "tabloid",
+       "say": [
+        "\"It's for the piece,\" he says. The mop goes off. \"Does it go away?\""
+       ],
+       "replies": [
+        {
+         "id": "some",
+         "label": "\"Some nights.\"",
+         "tone": "kind",
+         "end": "open"
+        },
+        {
+         "id": "mop",
+         "label": "\"Have you tried the mop?\"",
+         "tone": "confident",
+         "end": "open"
+        },
+        {
+         "id": "cold",
+         "label": "\"Ask a doctor, mate.\"",
          "tone": "cold",
          "end": "cold"
         }
@@ -311,11 +420,14 @@
       "open": [
        {
         "if": "arc.path=='laughed'",
-        "text": "He keeps it off the record. The piece has no names and a sleep doctor in it, and three lads in your dressing room read it on the coach.",
+        "text": "You're on the phone till gone one. He tells you about a mattress. The piece never comes out.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "tabloid",
-          "bond": 4,
+          "bond": 6,
           "respect": 6
          }
         ],
@@ -334,7 +446,7 @@
         "cutscene": "cs-sofa-text"
        },
        {
-        "text": "Page nine on Sunday: \"STAR'S SLEEPLESS NIGHTS.\" Your name is in the first line.",
+        "text": "STAR'S SLEEPLESS NIGHTS, it says on the Sunday. It's got your name in it four times. He's left the mop out.",
         "effects": {
          "fans": -1
         },
@@ -354,22 +466,21 @@
       ],
       "press": [
        {
-        "text": "The press office says you sleep \"very well\". He prints that, word for word, in a box.",
+        "text": "The press office tells him you sleep very well. That's the whole piece. It's in a box.",
         "arc": {
          "set": {
           "mid": "press"
          }
-        },
-        "cutscene": "cs-physio-room"
+        }
        }
       ],
       "cold": [
        {
-        "text": "\"I will.\" He doesn't, this time. He just stops ringing first.",
+        "text": "\"I've asked a doctor,\" he says.",
         "npc": [
          {
           "slot": "tabloid",
-          "bond": -2,
+          "bond": -3,
           "grudge": 4
          }
         ],
@@ -378,7 +489,7 @@
           "mid": "cold2"
          }
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
@@ -392,28 +503,28 @@
      }
     ]
    },
-   "hint": "The same reporter, a different question"
+   "hint": "He says it's not about you"
   },
   {
    "id": "pet2-2-again",
-   "title": "Another call",
-   "stage": "phone",
+   "title": "In the queue",
+   "stage": "3d",
    "after": {
     "beat": "pet2-1-call",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     12,
+     24
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-pet2-2-again",
-    "title": "Another call",
+    "title": "In the queue",
     "category": "press",
-    "place": "home",
+    "place": "town:street",
     "size": "small",
     "rarity": "callback",
-    "template": "phone-call",
+    "template": "talk-scene",
     "screen": "card",
     "speaker": "tabloid",
     "trigger": {
@@ -422,113 +533,114 @@
      ]
     },
     "setup": [
-     "A season on. {tabloid.short} again. \"We've got you leaving a restaurant at eleven. Before you say anything, I'm ringing you first this time.\""
+     "The petrol station, ten past two in the morning. There's one man in front of you in the queue. It's {tabloid.short}. He's got a suit jacket on, and pyjama bottoms."
     ],
     "choices": [
      {
       "id": "laugh",
-      "label": "\"What did I have?\"",
-      "tone": "confident",
+      "label": "\"D'you want to say anything?\"",
       "outcomes": [
        {
-        "if": "arc.path=='laughed'",
-        "text": "\"Sticky toffee pudding, the waiter says.\" It runs as a funny little piece with a photo of a pudding.",
-        "effects": {
-         "fans": 2
-        },
+        "text": "\"It's a petrol station,\" he says. \"I'm getting petrol.\" He hasn't got a car. He's got two bags of cola bottles, and he's holding them behind his back.",
         "npc": [
          {
           "slot": "tabloid",
           "bond": 4,
-          "respect": 2
+          "respect": 4
          }
         ],
         "arc": {
-         "end": "the-sweets-story",
          "set": {
-          "ended": "the-sweets-story"
-         },
-         "next": "pet2-3-last",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "forty-bags-of-cola-bottles",
-         "strength": 1
+          "queue": "ask"
+         }
         }
-       },
+       }
+      ],
+      "tone": "confident"
+     },
+     {
+      "id": "none",
+      "label": "Go back to the car.",
+      "outcomes": [
        {
-        "text": "He tells you, and then runs it as \"STAR'S LATE NIGHT AGAIN\", because last time you gave him nothing.",
+        "text": "He sees you in the mirror over the crisps. He puts his sweets back.",
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "queue": "none"
+         }
+        }
+       }
+      ],
+      "tone": "calm"
+     },
+     {
+      "id": "wall",
+      "label": "Get two teas.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You sit on the wall by the air and water till about three. He lets you have the fizzy ones. \"Night, then,\" he says.",
         "effects": {
-         "fans": -1
+         "energy": -4
         },
         "npc": [
          {
           "slot": "tabloid",
-          "grudge": 2
+          "bond": 9,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "sat-on-the-wall-with-me",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "no-comment-man",
          "set": {
-          "ended": "no-comment-man"
-         },
-         "next": "pet2-3-last",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "queue": "wall"
+         }
         }
        }
       ]
      },
      {
-      "id": "none",
-      "label": "\"No comment.\"",
-      "tone": "cold",
+      "id": "snap",
+      "label": "Take a photo of him.",
+      "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.path=='laughed'",
-        "text": "He sighs. \"You were all right last time.\" It runs anyway, small.",
+        "text": "It's very good. The light's very good. Everybody at the {tabloid.outlet} has seen it by nine o'clock.",
+        "effects": {
+         "fans": 2,
+         "fame": 1
+        },
         "npc": [
          {
           "slot": "tabloid",
-          "bond": -2
+          "bond": -6,
+          "respect": 3,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "took-a-photo-of-me",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "the-sweets-story",
          "set": {
-          "ended": "the-sweets-story"
-         },
-         "next": "pet2-3-last",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "forty-bags-of-cola-bottles",
-         "strength": 1
-        }
-       },
-       {
-        "text": "It runs big.",
-        "effects": {
-         "fans": -2
-        },
-        "arc": {
-         "end": "no-comment-man",
-         "set": {
-          "ended": "no-comment-man"
-         },
-         "next": "pet2-3-last",
-         "afterWeeks": [
-          40,
-          60
-         ]
+          "queue": "snap"
+         }
         }
        }
       ]
@@ -542,23 +654,23 @@
      }
     ]
    },
-   "hint": "A season on, the same reporter"
+   "hint": "You're out of cola bottles"
   },
   {
    "id": "pet2-3-last",
-   "title": "His last piece",
+   "title": "One left",
    "stage": "phone",
    "after": {
     "beat": "pet2-2-again",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     16,
+     30
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-pet2-3-last",
-    "title": "His last piece",
+    "title": "One left",
     "category": "press",
     "place": "home:sofa",
     "size": "small",
@@ -572,24 +684,22 @@
      ]
     },
     "setup": [
-     "{tabloid.short} rings, two seasons on. \"They're letting me go. Cuts. I've got one last piece and I get to pick it.\" A pause. \"I was thinking cola bottles.\"",
-     "{if told(cola-bottles)}\"You told me you couldn't sleep, that first night. I believed you.\"{/if}",
-     "{if told(petrol-joke)}\"'It's a petrol station,' you said. Still makes me laugh.\"{/if}",
-     "{if told(how-number)}\"You asked how I got this number. I kept it anyway.\"{/if}",
-     "{if told(no-comment)}\"No comment, you said, that first night. You can do better this time.\"{/if}"
+     "Ten past two in the morning, and the phone goes. You're up. \"I've got one left,\" says {tabloid.short}. \"One piece. Then I've to hand my pass in. They said I can do whoever I like.\"",
+     "{if told(cola-bottles)}\"Fizzy,\" he says. \"I've still got that written down.\"{/if}{if told(petrol-joke)}\"You said you were getting petrol,\" he says.{/if}",
+     "{if told(how-number)}\"You asked me how I got this number,\" he says. \"It was your mum.\"{/if}{if told(no-comment)}\"You said no comment,\" he says. \"I've had that off a vicar.\"{/if}"
     ],
     "choices": [
      {
       "id": "interview",
       "label": "\"Come round. I'll put the kettle on.\"",
-      "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='laughed' && !arc.mid=='cold2'",
-        "text": "He sits in your kitchen for two hours. The piece is about you, sweets and not sleeping, and it's the kindest thing he ever wrote.",
+        "if": "arc.queue=='wall' || arc.path=='laughed' && !arc.mid=='cold2'",
+        "text": "He's on your settee till seven. He's out like a light. He has to write it on the bus. It's the nicest thing they've ever put in that paper, and it's mostly about your settee.",
         "effects": {
          "fans": 2,
-         "reputation": 2
+         "reputation": 2,
+         "energy": -3
         },
         "npc": [
          {
@@ -612,9 +722,10 @@
        },
        {
         "if": "arc.path=='laughed'",
-        "text": "He comes. It's a nice piece. It's still a tabloid piece.",
+        "text": "He has one biscuit. It's a nice piece. He's got your curtains wrong.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "energy": -3
         },
         "npc": [
          {
@@ -632,9 +743,10 @@
         }
        },
        {
-        "text": "He comes, and asks the same question about the petrol station. You give him nothing, again, out of habit. He writes that.",
+        "text": "He has one biscuit. \"So what were you doing there?\" he says. He asks you four times. He writes that you wouldn't say.",
         "effects": {
-         "fans": -1
+         "fans": -1,
+         "energy": -3
         },
         "npc": [
          {
@@ -647,24 +759,23 @@
         }
        }
       ],
+      "tone": "kind",
       "told": "kettle-on"
      },
      {
       "id": "luck",
       "label": "\"Good luck, mate.\"",
-      "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='laughed'",
-        "text": "\"Cheers.\" He sends you forty bags of cola bottles in the post, from his own money.",
+        "text": "There's forty bags of cola bottles on your step on the Monday. He's put them through on expenses.",
         "effects": {
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "tabloid",
-          "bond": 4,
-          "respect": 2
+          "bond": 2
          }
         ],
         "remember": [
@@ -677,17 +788,14 @@
         "arc": {
          "end": "the-sweets-story"
         },
+        "snub": "tabloid",
         "book": {
          "tag": "forty-bags-of-cola-bottles",
          "strength": 1
-        },
-        "snub": "tabloid"
+        }
        },
        {
-        "text": "\"Right.\" His last piece is about someone else.",
-        "effects": {
-         "fans": -1
-        },
+        "text": "\"Right,\" he says. His last one's about the man with the marrow. It's very good.",
         "npc": [
          {
           "slot": "tabloid",
@@ -700,7 +808,82 @@
         "snub": "tabloid"
        }
       ],
+      "tone": "calm",
       "told": "good-luck"
+     },
+     {
+      "id": "again",
+      "label": "\"Do the dressing gown again.\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.path=='laughed' && arc.queue=='snap'",
+        "text": "He does yours instead, the one you took. It's the whole back page. It's him in the queue, in his pyjama bottoms. Underneath it says I WAS GETTING PETROL.",
+        "effects": {
+         "fans": 3,
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 8,
+          "respect": 6,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "wrote-his-last-piece-about-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-last-piece"
+        }
+       },
+       {
+        "if": "arc.path=='laughed'",
+        "text": "He does. It's the whole back page, and this time he's not cut the shop window off. There's a man in it in slippers, holding a phone up. Underneath it says I WAS GETTING PETROL.",
+        "effects": {
+         "fans": 3,
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 6,
+          "respect": 6,
+          "grudge": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "wrote-his-last-piece-about-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-last-piece"
+        }
+       },
+       {
+        "text": "He does. It's the whole back page. He's cut the shop window off.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "no-comment-man"
+        }
+       }
+      ]
      }
     ],
     "callbacks": [],
@@ -711,7 +894,7 @@
      }
     ]
    },
-   "hint": "The reporter has news"
+   "hint": "It's ten past two"
   }
  ]
 }

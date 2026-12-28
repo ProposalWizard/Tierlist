@@ -88,6 +88,8 @@ export function kidFace(f: FaceId, age: number): FaceId {
     beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, beardLen: 0, beardStrap: 0, beardSoul: 0,
     eyeUp: clamp(f.eyeUp * (1 + 0.12 * k), L.eyeUp), irisR: clamp(f.irisR * (1 + 0.04 * k), L.irisR),
     browT: clamp(f.browT * (1 - 0.25 * k), L.browT),
+    // (a child's lips: there, but close to the skin)
+    lipTone: f.lipTone * (1 - 0.4 * k),
     blush: Math.min(0.75, f.blush + 0.08 * k),
     shape: {
       ...f.shape,
@@ -127,7 +129,7 @@ export function ladLook(id: string, kind: Exclude<KidKind, "girl">, opts: KidLoo
   const club = kit?.shirt ?? "#2b4170", clubTrim = kit?.trim ?? "#eef0f2";
   const fc = faceFor(id, heritage);
   const skin = toonSkinHex(skinIdx);
-  const faceId = kidFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: hairColour, hairId, age, beard: "none", faceType: fc.face, faceK: fc.k, role: "fan" }), age);
+  const faceId = kidFace(faceIdFor(id, heritage, { skin, hair: hairColour, hairBase: hairColour, hairId, beard: "none", faceType: fc.face, faceK: fc.k, role: "fan" }), age);
   const jeans = unit(key, "kjeans") < 0.65 ? "#22314f" : pick(["#1b1d22", "#2e3136", "#4a3b2c"], unit(key, "ktrousers"));
   const trainers = unit(key, "ktrain") < 0.7 ? "#f2f2ef" : "#17181b";
   let cloth: ClothKind, clothColours: KidLookResult["clothColours"], scarf: KidLookResult["scarf"];

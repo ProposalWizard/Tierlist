@@ -28,33 +28,33 @@ export interface DriveCall {
 export const DRIVE_CALLS: DriveCall[] = [
   {
     id: "borrow-car", kind: "mate", caller: "{mate}", leg: "in",
-    lines: ["You on your way in?", "Listen, mine's in the garage till Friday.", "Could I borrow the {car} for the weekend? I'll fill it up."],
-    yes: { label: "Go on then", reply: "Legend. Not a scratch on it, promise.", effect: "{mate} likes you more. Small chance it comes back with a dent." },
-    no: { label: "Not the car", reply: "Fair enough. Worth a try.", effect: "{mate} is a bit cooler with you at training today." },
+    lines: ["You driving? Don't hang up.", "Mine's in the garage. It's a noise. They can't find the noise.", "Can I have the {car} for the weekend?"],
+    yes: { label: "Go on then", reply: "Lovely. Does yours do a noise?", effect: "{mate} likes you more. Small chance it comes back with a dent." },
+    no: { label: "Not the car", reply: "No, it's fine. I'll get the bus. It's only two buses.", effect: "{mate} is a bit cooler with you at training today." },
   },
   {
     id: "borrow-watch", kind: "mate", caller: "{mate}", leg: "in",
-    lines: ["Quick one.", "Got the awards do on Saturday and nothing on my wrist.", "Lend us your watch for the night?"],
-    yes: { label: "Yours for the night", reply: "You're a good man. Back Monday, first thing.", effect: "{mate} likes you more. It might come back late." },
-    no: { label: "Sorry, mate", reply: "No worries. I'll sort something.", effect: "{mate} is a bit cooler with you today." },
+    lines: ["Quick one. What are you doing Saturday?", "Doesn't matter. What's your watch doing Saturday?", "I've got a do. Everybody'll be looking at my wrist."],
+    yes: { label: "Yours for the night", reply: "Monday. First thing. Is it waterproof? No reason.", effect: "{mate} likes you more. It might come back late." },
+    no: { label: "Sorry, mate", reply: "No, you're all right. I'll keep my hand in my pocket.", effect: "{mate} is a bit cooler with you today." },
   },
   {
     id: "agent-interest", kind: "agent", caller: "Your agent", leg: "any",
-    lines: ["Morning. Can't say much on the phone.", "{club} have been asking about you. Properly asking.", "Want me to keep the door open?"],
-    yes: { label: "Keep it open", reply: "Leave it with me. Not a word to anyone at the club.", effect: "{club} keep watching you. Your club may hear about it." },
-    no: { label: "I'm happy here", reply: "Understood. I'll tell them you're settled.", effect: "Your manager hears you turned it down." },
+    lines: ["Champ! Can't talk. Well, I can. Are you on speaker?", "{club} are buying me lunch. They're asking about you.", "Do I keep them warm, or what?"],
+    yes: { label: "Keep them warm", reply: "Good lad. I never rang. Who's this?", effect: "{club} keep watching you. Your club may hear about it." },
+    no: { label: "I'm happy here", reply: "Right. No, lovely. I'll tell them after the pudding.", effect: "Your manager hears you turned it down." },
   },
   {
     id: "agent-photo", kind: "agent", caller: "Your agent", leg: "in",
-    lines: ["Good news. A sponsor wants a photo of you with the car.", "Ten minutes at the car park, before training.", "Easy money. Yes?"],
-    yes: { label: "Set it up", reply: "Done. Smile, look like you mean it.", effect: "A small sponsor fee. You're five minutes late to the warm-up." },
-    no: { label: "Not today", reply: "No problem. I'll push it to next week.", effect: "Nothing changes. The offer stays open." },
+    lines: ["Is the car clean? Tell me the car's clean.", "There's a man in the car park with a camera. It's ten minutes.", "It's a sponsor. All you do is lean on it."],
+    yes: { label: "Set it up", reply: "Good. Don't smile. Smile a bit.", effect: "A small sponsor fee. You're five minutes late to the warm-up." },
+    no: { label: "Not today", reply: "No, that's fine. I'll tell him. He's only come three hours.", effect: "Nothing changes. The offer stays open." },
   },
   {
     id: "mate-casino", kind: "friend", caller: "{mate}", leg: "back",
-    lines: ["Few of the lads are heading to the casino.", "Nothing mad. One drink, a couple of hands.", "You coming?"],
-    yes: { label: "I'm in", reply: "Get in. See you there.", effect: "The fork's Casino sign lights up." },
-    no: { label: "Early night", reply: "Boring. Next time, then.", effect: "Nothing changes." },
+    lines: ["You still in the car? Don't go home.", "Few of us are off to the casino. One drink, couple of hands.", "I've already told them you're coming."],
+    yes: { label: "I'm in", reply: "Get in. Bring your card. Mine's doing something.", effect: "The fork's Casino sign lights up." },
+    no: { label: "Early night", reply: "Early night? What are you, nine?", effect: "Nothing changes." },
   },
 ];
 

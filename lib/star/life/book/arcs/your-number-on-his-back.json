@@ -1,8 +1,8 @@
 {
  "id": "arc-your-number-on-his-back",
- "title": "Your number on his back",
+ "title": "When you go",
  "owner": "kid",
- "summary": "Your last seasons. The lad you showed how you did it has your place, and now he wants your number for when you go. You said you'd tell the kit man yourself. His mum writes. A season on, his first goal in it.",
+ "summary": "The young lad wants to know if anybody's having your number, when you go. He's not saying now. You look great. His mum's already had a shirt done, it was in the sale, and she'd like to know which week, because there's a minibus.",
  "size": "medium",
  "about": {
   "who": [
@@ -51,30 +51,50 @@
  "ends": [
   {
    "id": "his-number-now",
-   "title": "His number now",
-   "text": "The lad who took your place scored his first goal in your number and ran to find you."
+   "title": "No rush",
+   "text": "It's his when you go. His mum's had to move the minibus. She says there's no rush, and are you doing anything in May."
   },
   {
    "id": "earned-it",
-   "title": "Earned it",
-   "text": "You told the lad to earn your number. He did, and nobody had to ask you."
+   "title": "Ask him",
+   "text": "It goes off in his locker every year. He tells people it's the dentist."
   },
   {
    "id": "the-wiped-board",
-   "title": "The wiped board",
-   "text": "You promised the lad your number and never told the kit man. The board got wiped."
+   "title": "It was in the sale",
+   "text": "Your number's gone to a goalkeeper's nephew, for after. {kid.short}'s mum can't take hers back. It was in the sale."
   },
   {
    "id": "not-while-im-here",
-   "title": "Not while I'm here",
-   "text": "You wouldn't give the lad your number. He wears another one, and remembers."
+   "title": "Two coats",
+   "text": "You're still here. He's still got the next peg, and he's very polite about it."
+  },
+  {
+   "id": "the-label",
+   "title": "The label",
+   "text": "{kid.short}'s got your number on now. His mum's cut the label out. He says it still itches."
+  },
+  {
+   "id": "your-old-peg",
+   "title": "Your old peg",
+   "text": "Nobody's got your number, at your old place. {kid.short}'s got your peg. He says he didn't like to ask about the other thing."
+  },
+  {
+   "id": "he-did-ask",
+   "title": "Not up to you",
+   "text": "{kid.short}'s got your number now, at your old place. He did ask, when you'd gone. Then he had to go and ask the kit man."
+  },
+  {
+   "id": "the-nephew",
+   "title": "He tucks it in",
+   "text": "Your number's gone to a goalkeeper's nephew, at your old place. {kid.short}'s mum can't take hers back."
   }
  ],
  "promises": {
   "p-kitman": {
    "id": "p-kitman",
    "to": "kid",
-   "text": "Tell the kit man your number is the lad's",
+   "text": "Tell the kit man the lad's having your number, when you go",
    "due": {
     "weeks": [
      0,
@@ -87,9 +107,9 @@
      "tell"
     ]
    },
-   "dueText": "Before the numbers are done",
+   "dueText": "Before next year's list is done",
    "kept": {
-    "text": "You said you'd tell the kit man yourself, and there's a box round his name on the board.",
+    "text": "You said you'd tell the kit man. He's down on the list, very small, next to you.",
     "npc": [
      {
       "slot": "kid",
@@ -99,7 +119,7 @@
     ]
    },
    "broken": {
-    "text": "You told the lad you'd sort your number with the kit man.",
+    "text": "You said you'd tell the kit man. You were in there, and you talked about something else.",
     "npc": [
      {
       "slot": "kid",
@@ -120,11 +140,11 @@
  "beats": [
   {
    "id": "nb-1-ask",
-   "title": "Your number",
+   "title": "What size are you?",
    "n": 1,
    "event": {
     "id": "arc-nb-1-ask",
-    "title": "Your number",
+    "title": "What size are you?",
     "category": "club",
     "place": "compound:dressing-room",
     "size": "medium",
@@ -138,8 +158,8 @@
      ]
     },
     "setup": [
-     "{kid.name} has been in your place in the side most weeks since the spring. {if mem(kid,'showed-me-how-he-did-it')}You showed him how you did things, and he learned it all, faster than you'd like.{/if}",
-     "He's hovering by your peg with his boots in his hand, the way he did the first time he asked you something."
+     "{kid.name}'s stood by your peg with his boots in his hand.",
+     "{if mem(kid,'showed-me-how-he-did-it')}You showed him how you do things, his first year. He does all your stretches now, in your order.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -147,28 +167,28 @@
       "n1": {
        "who": "kid",
        "say": [
-        "\"When you go. I know you're not going yet. But when you go. Could I have your number? I've asked nobody else. I wanted to ask you first.\"",
-        "{if told(arc-the-young-lad:seven-tomorrow)}\"You told me seven, the first time I asked. I was there at quarter to.\"{/if}",
-        "{if told(arc-the-young-lad:watch-gaffer)}\"You told me to watch the gaffer, not you. I watched you anyway.\"{/if}",
-        "{if told(arc-the-young-lad:earn-it)}\"You told me to earn it, the first time. I've tried.\"{/if}"
+        "\"What size are you?\" he says. \"In a shirt.\" He goes red. \"No, it's just. You know when you go? I'm not saying now. You look great. Is anybody having your number?\"",
+        "{if told(arc-the-young-lad:seven-tomorrow)}\"You said seven, that first time. I was there at quarter to.\"{/if}",
+        "{if told(arc-the-young-lad:watch-gaffer)}\"You said watch the gaffer, not you. I did watch him. He just stands there.\"{/if}",
+        "{if told(arc-the-young-lad:earn-it)}\"You said earn it, that first time. Is it, like, points?\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"It's yours. I'll tell the kit man myself.\"",
+         "label": "\"You can have it. When I go.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-kitman"
         },
         {
          "id": "earn",
-         "label": "\"Earn it. Then ask me again.\"",
+         "label": "\"Ask me when I've gone.\"",
          "tone": "honest",
          "end": "earn"
         },
         {
          "id": "no",
-         "label": "\"Not while I'm still here, son.\"",
+         "label": "\"I'm not going anywhere.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -178,7 +198,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He goes red to the ears. \"I'll look after it.\" He says it like you've lent him your car.",
+        "text": "\"Really? Oh, nice one. Nice one.\" He gets his phone out. \"It's just, my mum's already had one done,\" he says. \"It was in the sale. You've just got to tell the kit man.\"",
         "npc": [
          {
           "slot": "kid",
@@ -202,7 +222,7 @@
       ],
       "earn": [
        {
-        "text": "\"Fair.\" He nods four times. You hear him running extra laps at the end of training all week.",
+        "text": "\"Right. Yeah.\" He gets as far as his peg. \"Will you still have the same number?\" he says. \"The phone one?\"",
         "npc": [
          {
           "slot": "kid",
@@ -226,7 +246,7 @@
       ],
       "no": [
        {
-        "text": "\"Course. Sorry.\" He goes back to his own peg. He doesn't ask you anything for a month.",
+        "text": "\"No! No, course not. You look great.\" He goes back to his peg. You can see him counting something on his fingers.",
         "npc": [
          {
           "slot": "kid",
@@ -266,11 +286,11 @@
      }
     ]
    },
-   "hint": "The lad who took your place wants a word"
+   "hint": "{kid.short} wants to ask you something"
   },
   {
    "id": "nb-1b-kit-room",
-   "title": "The kit room",
+   "title": "It might be a nine",
    "after": {
     "beat": "nb-1-ask",
     "weeks": [
@@ -280,7 +300,7 @@
    },
    "event": {
     "id": "arc-nb-1b-kit-room",
-    "title": "The kit room",
+    "title": "It might be a nine",
     "category": "club",
     "place": "compound:kit-room",
     "size": "small",
@@ -293,20 +313,22 @@
       "arrive:training"
      ],
      "requires": [
-      "arc.path=='yes'"
+      "arc.path=='yes'",
+      "sameClub",
+      "kid.goals>=0"
      ]
     },
     "setup": [
-     "The kit room. {kitman.name} is doing the squad numbers for next season on a whiteboard with a marker that's nearly dead."
+     "{kitman.name}'s ironing numbers on to shirts. \"Don't talk to me,\" he says. \"I've got a six here that might be a nine.\" Next year's list is on the wall behind him."
     ],
     "choices": [
      {
       "id": "tell",
-      "label": "\"When I go, my number's his. Write it down.\"",
+      "label": "\"Put {kid.short} down for mine. For after.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "{kitman.short} writes the lad's name next to your number, small, in the corner, and draws a box round it. \"Done. Nobody touches that.\"",
+        "text": "\"Is that him whose mum's been in?\" he says. \"She was here Tuesday. She wanted to know if I could take the sleeves up.\" He writes him in next to you, very small.",
         "npc": [
          {
           "slot": "kitman",
@@ -331,15 +353,16 @@
      },
      {
       "id": "later",
-      "label": "Leave it. There's time.",
+      "label": "Leave him to it.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "There's not as much time as you think. The board gets wiped at the end of the season.",
+        "text": "You leave him to it. On your way out he's writing somebody in next to your number. It isn't {kid.short}. You see him do it.",
         "npc": [
          {
           "slot": "kid",
-          "bond": -3
+          "bond": -8,
+          "respect": -4
          }
         ],
         "arc": {
@@ -349,6 +372,13 @@
         },
         "promiseBroken": [
          "p-kitman"
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "never-told-the-kit-man",
+          "strength": 3
+         }
         ]
        }
       ]
@@ -370,11 +400,11 @@
      }
     ]
    },
-   "hint": "You said you'd tell the kit man yourself"
+   "hint": "{kitman.short}'s ironing numbers on"
   },
   {
    "id": "nb-2-letter",
-   "title": "His mum's letter",
+   "title": "Its my mum",
    "after": {
     "beat": "nb-1-ask",
     "weeks": [
@@ -385,7 +415,7 @@
    "n": 2,
    "event": {
     "id": "arc-nb-2-letter",
-    "title": "His mum's letter",
+    "title": "Its my mum",
     "category": "teammates",
     "place": "home",
     "size": "medium",
@@ -399,19 +429,19 @@
      ]
     },
     "setup": [
-     "A letter, handwritten, from {kid.short}'s mum.",
-     "{if mem(kid,'told-my-mum-i-was-good')}He told her what you said in your first season with him: that he was good. She's written it out, word for word, to show you she remembers.{/if}",
-     "{if arc.path=='yes'}She says he came home and told her about the number and then went and sat in the car for a bit.{/if}",
-     "{if book('my-number-on-the-lad')}It's the second time you've given your number away. You're getting soft.{/if}"
+     "\"sorry\" \"its my mum\" \"she wants to know what week youre going\" \"shes got to book the minibus\"",
+     "{if mem(kid,'told-my-mum-i-was-good')}\"she still goes on about when you said i was good\"{/if}",
+     "{if arc.path=='yes'}\"theres 14 of them\"{/if}{if !arc.path=='yes'}\"i told her its not like that\"{/if}",
+     "{if book('my-number-on-the-lad')}\"she says havent you already given it to someone\"{/if}"
     ],
     "choices": [
      {
       "id": "write",
-      "label": "Write back to her.",
-      "tone": "kind",
+      "label": "\"tell her im not sure yet\"",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "You write back on club paper. You tell her he listens, which is rarer than being good. She frames it, he tells you, which is mortifying for both of you.",
+        "text": "\"she says thats fine\" he puts. Then: \"shes put may\"",
         "npc": [
          {
           "slot": "kid",
@@ -421,7 +451,7 @@
         "remember": [
          {
           "slot": "kid",
-          "tag": "wrote-to-my-mum",
+          "tag": "my-mum-put-may",
           "strength": 3
          }
         ],
@@ -429,20 +459,19 @@
          "set": {
           "mum": 1
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
      {
       "id": "ring",
-      "label": "Get his mum's number off him and ring her.",
-      "tone": "brave",
+      "label": "Ring her.",
+      "tone": "kind",
       "outcomes": [
        {
-        "text": "She cries on the phone. You talk about his first boots. He finds out and doesn't speak to you all day out of pure embarrassment.",
+        "text": "\"Ooh, I didn't mean NOW,\" she says. \"I told him. I said, that man's got months left in him.\" She keeps you on for forty minutes. She's got a cousin with a knee.",
         "effects": {
-         "team": 2
+         "energy": -4
         },
         "npc": [
          {
@@ -462,18 +491,17 @@
          "set": {
           "mum": 1
          }
-        },
-        "cutscene": "cs-drive-call"
+        }
        }
       ]
      },
      {
       "id": "leave",
-      "label": "Put it in a drawer. You'll answer it.",
-      "tone": "calm",
+      "label": "Don't answer.",
+      "tone": "cold",
       "outcomes": [
        {
-        "text": "You don't answer it. He never mentions it. She would have liked a line.",
+        "text": "The dots come up, and go away, and come up. \"she says sorry\" he puts. \"shes booked it anyway you get 10 percent off\"",
         "npc": [
          {
           "slot": "kid",
@@ -506,11 +534,15 @@
      }
     ]
    },
-   "hint": "A letter from the lad's mum"
+   "hint": "{kid.short}'s mum has got a question",
+   "requires": [
+    "sameClub",
+    "kid.goals>=0"
+   ]
   },
   {
    "id": "nb-3-first-goal",
-   "title": "First goal in it",
+   "title": "Still here",
    "after": {
     "beat": "nb-1-ask",
     "seasons": [
@@ -521,9 +553,9 @@
    "n": 3,
    "event": {
     "id": "arc-nb-3-first-goal",
-    "title": "First goal in it",
+    "title": "Still here",
     "category": "club",
-    "place": "stadium:pitch",
+    "place": "compound:dressing-room",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -531,42 +563,59 @@
     "speaker": "kid",
     "trigger": {
      "when": [
-      "after-match"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. New shirts, new numbers.",
-     "{if arc.told==1}{kitman.short}'s whiteboard had a box round it all year. Your number came out of the box with his name on.{/if}",
-     "{if arc.path=='no'}He's got a different number. He scored today anyway, and he didn't look over at you.{/if}",
-     "{if !arc.path=='no'}He scores with his left foot from the edge of the box and runs, not to the corner, but to find you.{/if}"
+     "You're still here.{if !kid.goals>=0} {kid.short} isn't. He's got a new club.{/if}",
+     "{if arc.told==1 && kid.goals>=0}There's a shirt on your peg with your number on it, and {kid.short}'s name. \"Wrong peg, that,\" says {kitman.short}. \"It's for after.\"{/if}",
+     "{if arc.path=='yes' && arc.told==0 && kid.goals>=0}{kid.short} isn't looking at you. {kitman.short}'s told him who's down for your number, and it isn't him.{/if}",
+     "{if arc.path=='earn' && kid.goals>=0}An alarm goes off in {kid.short}'s locker. It's his phone. It says ASK HIM.{/if}",
+     "{if arc.path=='no' && kid.goals>=0}{kid.short}'s got the peg next to yours now. He's hung his coat on yours.{/if}",
+     "{if !kid.goals>=0}There's a photo from him. It's the back of him. He's got your number on. \"they just gave me it\" he's put. Then: \"i never even asked\"{/if}"
     ],
     "choices": [
      {
       "id": "hug",
-      "label": "Meet him halfway.",
+      "label": "{if kid.goals>=0}\"Here a minute.\"{/if}{if !kid.goals>=0}\"suits you\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.told==1",
-        "text": "He nearly knocks you over. The photo's everywhere by tea time: two numbers, one shirt's worth of history. His mum buys three copies of the paper.",
+        "if": "!kid.goals>=0",
+        "text": "\"it itches\" he puts. Then: \"did yours\"",
         "effects": {
-         "team": 6,
-         "fans": 6
+         "mood": 2
         },
         "npc": [
          {
           "slot": "kid",
-          "bond": 10
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-label"
+        }
+       },
+       {
+        "if": "arc.told==1",
+        "text": "He won't touch it at first. \"Nah, it's bad luck,\" he says. He holds it up against himself, in the mirror. Then he folds it up, gives it you back, and goes out to train in his own.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8
          },
          {
           "slot": "kitman",
-          "bond": 4
+          "bond": 2
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "scored-first-in-his-number",
+          "tag": "tried-his-shirt-in-the-mirror",
           "strength": 3
          }
         ],
@@ -581,30 +630,24 @@
            2
           ],
           "who": "kid",
-          "line": "\"Fifth goal in your number. Mum's keeping count. So am I. {kid.signoff}\""
+          "line": "\"mum says hi\" Then: \"shes still got that minibus if you ever need one\""
          }
         }
        },
        {
         "if": "arc.path=='yes'",
-        "text": "He finds you. He's in his old number, because the board got wiped and nobody remembered. He doesn't mind, he says. He minds.",
-        "effects": {
-         "team": 2
-        },
+        "text": "\"You said you'd tell him,\" he says. You did say that. \"I'll tell him now.\" \"It's all right,\" he says. \"He's had it printed.\"",
         "npc": [
          {
           "slot": "kid",
-          "bond": 2
-         },
-         {
-          "slot": "kitman",
-          "respect": -2
+          "bond": -4,
+          "respect": -3
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "nobody-remembered-the-number",
+          "tag": "said-hed-tell-the-kit-man",
           "strength": 3
          }
         ],
@@ -614,32 +657,30 @@
        },
        {
         "if": "arc.path=='earn'",
-        "text": "He earned it. The kit man gave it to him on merit in pre-season and you weren't asked. That was right. He runs to you anyway.",
+        "text": "\"It's only a reminder,\" he says. \"You're not going, are you?\" \"No.\" \"No,\" he says. He changes it to next year. He does it in front of you.",
         "effects": {
-         "team": 5,
-         "fans": 3
+         "team": 2
         },
         "npc": [
          {
           "slot": "kid",
-          "bond": 6,
-          "respect": 6
+          "bond": 4,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "earned-his-number",
+          "tag": "has-me-down-as-a-reminder",
           "strength": 3
          }
         ],
         "arc": {
          "end": "earned-it"
-        },
-        "book": "number-handed-on"
+        }
        },
        {
-        "text": "You clap from where you are. He sees, and gives you half a nod. It'll do. It'll have to.",
+        "text": "\"Is that your coat?\" \"Oh. Sorry. I thought you'd...\" He doesn't say what he thought you'd. He moves it. It's back by dinner.",
         "effects": {
          "team": 1
         },
@@ -652,7 +693,7 @@
         "remember": [
          {
           "slot": "kid",
-          "tag": "got-half-a-nod",
+          "tag": "moved-my-coat",
           "strength": 2
          }
         ],
@@ -664,26 +705,41 @@
      },
      {
       "id": "bench",
-      "label": "Stay on the bench and let him have it.",
+      "label": "{if kid.goals>=0}Do your boots up.{/if}{if !kid.goals>=0}\"is it meant to be that big\"{/if}",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.told==1 || arc.path=='earn'",
-        "text": "You stay sat. He finds you anyway, on the bench, and jumps on you in front of the dugout. The fourth official books him. Worth it.",
+        "if": "!kid.goals>=0",
+        "text": "\"thats what mum said\" he puts. Then: \"shes still got the minibus\" Then: \"theres a seat if you want it\"",
         "effects": {
-         "team": 4,
-         "fans": 3
+         "mood": 2
         },
         "npc": [
          {
           "slot": "kid",
-          "bond": 8
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-label"
+        }
+       },
+       {
+        "if": "arc.told==1",
+        "text": "You hang it on his peg and do your boots up. He looks at it. He looks at you. He hangs it back on yours.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "scored-first-in-his-number",
+          "tag": "hung-his-shirt-back-up",
           "strength": 3
          }
         ],
@@ -693,18 +749,42 @@
         "book": "number-handed-on"
        },
        {
-        "if": "arc.path=='yes'",
-        "text": "You stay sat. He doesn't come. He's in his old number. Somebody wiped a whiteboard.",
+        "if": "arc.path=='earn'",
+        "text": "It stops. Ten minutes later it goes off again. He'd only pressed snooze.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "kid",
-          "bond": -2
+          "bond": 2
          }
         ],
         "remember": [
          {
           "slot": "kid",
-          "tag": "nobody-remembered-the-number",
+          "tag": "has-me-down-as-a-reminder",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "earned-it"
+        }
+       },
+       {
+        "if": "arc.path=='yes'",
+        "text": "You do your boots up. He does his. You can hear every lace.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -4,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "said-hed-tell-the-kit-man",
           "strength": 3
          }
         ],
@@ -713,7 +793,7 @@
         }
        },
        {
-        "text": "You stay sat. So does he, after, in the dressing room, at the other end. He's got a different number and a long memory.",
+        "text": "You hang your coat on top of his. Nobody says anything. They're both still there on Friday.",
         "effects": {
          "team": -1
         },
@@ -726,7 +806,7 @@
         "remember": [
          {
           "slot": "kid",
-          "tag": "different-number",
+          "tag": "hung-his-coat-on-mine",
           "strength": 2
          }
         ],
@@ -753,10 +833,243 @@
      }
     ]
    },
-   "hint": "A season on, he's wearing your number",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "It's about your number",
+   "requires": [
+    "sameClub"
+   ]
+  },
+  {
+   "id": "nb-4-gone",
+   "title": "You've gone",
+   "after": {
+    "beat": "nb-1-ask",
+    "weeks": [
+     4,
+     8
+    ]
+   },
+   "event": {
+    "id": "arc-nb-4-gone",
+    "title": "You've gone",
+    "category": "teammates",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "You've gone. You've got a new club, and a new peg. There's a text from {kid.short}.",
+     "{if arc.told==1}It's a photo of the back of him. He's got your number on. \"its on\" \"did it itch when you had it\"{/if}",
+     "{if arc.path=='yes' && arc.told==0}\"some keepers nephew has got it\" \"he tucks it in\"{/if}",
+     "{if arc.path=='earn'}\"you said ask when youve gone\" \"youve gone\" \"so\"{/if}",
+     "{if arc.path=='no'}\"you said you werent going anywhere\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "say",
+      "label": "{if arc.told==1}\"all the time\"{/if}{if arc.path=='yes' && arc.told==0}\"i never told the kit man\"{/if}{if arc.path=='earn'}\"go on then\"{/if}{if arc.path=='no'}\"i know\"{/if}",
+      "outcomes": [
+       {
+        "if": "arc.told==1",
+        "text": "\"ok good\" he puts. Then: \"thought it was just me\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "thought-it-was-just-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-label"
+        },
+        "book": "number-handed-on"
+       },
+       {
+        "if": "arc.path=='yes'",
+        "text": "\"i know\" he puts. Then: \"he said you didnt like to bother him\" Then: \"he was doing a six\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -3,
+          "respect": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "said-hed-tell-the-kit-man",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-nephew"
+        }
+       },
+       {
+        "if": "arc.path=='earn'",
+        "text": "\"can i have it\" he puts. You tell him he can. It goes quiet for a bit. \"kit man says its not up to you\" he puts. \"you dont work here\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "asked-when-hed-gone",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-did-ask"
+        }
+       },
+       {
+        "text": "\"its ok\" he puts. There's a photo with it. It's your old peg. It's got his coat on.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "has-his-coat-on-my-peg",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "your-old-peg"
+        }
+       }
+      ],
+      "tone": "honest"
+     },
+     {
+      "id": "ask",
+      "label": "{if arc.told==1}\"wash it first\"{/if}{if arc.path=='yes' && arc.told==0}\"tell him to untuck it\"{/if}{if arc.path=='earn'}\"so what\"{/if}{if arc.path=='no'}\"whos got my number then\"{/if}",
+      "outcomes": [
+       {
+        "if": "arc.told==1",
+        "text": "\"mum has\" he puts. Then: \"its gone a bit pink\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "its-gone-a-bit-pink",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-label"
+        },
+        "book": "number-handed-on"
+       },
+       {
+        "if": "arc.path=='yes'",
+        "text": "\"you tell him\" he puts. Then: \"you said youd tell the kit man\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -4,
+          "respect": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "said-hed-tell-the-kit-man",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-nephew"
+        }
+       },
+       {
+        "if": "arc.path=='earn'",
+        "text": "\"never mind\" he puts. An hour later there's another one. \"can i have it though\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "asked-when-hed-gone",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-did-ask"
+        }
+       },
+       {
+        "text": "\"nobody\" he puts. Then: \"i didnt like to ask\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "didnt-like-to-ask",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "your-old-peg"
+        }
+       }
+      ],
+      "tone": "calm"
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=22"
+      ],
+      "order": "bond-desc"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "{kid.short}'s texted you",
+   "requires": [
+    "!sameClub"
+   ],
+   "stage": "phone"
   }
  ]
 }

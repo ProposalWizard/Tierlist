@@ -22,7 +22,7 @@
  */
 import {
   ActionLog, PerfSampler, buildSample, parseAgent, perfRecordingWanted, posthogProps, safeLabel,
-  PERF_EVENT, PERF_TABLE, type DeviceFacts, type FrameFacts, type PerfAction, type PerfRow, type RecordReason,
+  PERF_EVENT, PERF_TABLE, type DeviceFacts, type FrameFacts, type PerfAction, type PerfRow, type RecordReason, type SceneNow,
 } from "./perfSample";
 import { frameMeterOn } from "./three3d/frameMeterPref";
 import { startFrameStats } from "./three3d/frameStats";
@@ -61,12 +61,23 @@ export function perfHook(f: ((k: PerfAction["k"], v: string) => void) | null): v
 /** Is this tab a team account's (admin or tester)? False until the server has said so. */
 export const perfIsTeam = () => team;
 /** Where the player is now: the page, the career's phase and bottom-bar tab, the 3D phone. */
-export function perfWhere(): { path: string; search: string; phase: string | null; nav: string | null; phoneUp: boolean } {
+export function perfWhere(): { path: string; search: string; phase: string | null; nav: string | null; phoneUp: boolean; scene: SceneNow | null } {
   const path = typeof location !== "undefined" ? location.pathname : "/";
   return {
     path, search: typeof location !== "undefined" ? location.search : "",
     phase: phasePath === path ? phase : null, nav, phoneUp: typeof document !== "undefined" && !!document.querySelector(".hp-layer"),
+    scene: sceneNow(),
   };
+}
+
+/** Story mode, the match inside it, or a talk in 3D, read off the page (their own data- names). Asked every second or so. */
+function sceneNow(): SceneNow | null {
+  if (typeof document === "undefined") return null;
+  const m = document.querySelector("[data-story-match-root]");
+  if (m) return { k: "story-match", id: m.getAttribute("data-match") ?? "" };
+  const s = document.querySelector("[data-story-mode]");
+  if (s) return { k: "story", id: s.querySelector("[data-scene]")?.getAttribute("data-scene") || s.getAttribute("data-story-mode") || "" };
+  return document.querySelector("[data-talk3d]") ? { k: "talk", id: "" } : null;
 }
 
 /** The page's screen (the star-dev phase and bottom-bar tab). Called by app/star-dev/page.tsx on every change. */

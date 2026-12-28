@@ -12,7 +12,7 @@ from look import *            # noqa: F401,F403
 T = os.path.join(MEDIA, "test"); RAW, VOX, SR = os.path.join(T, "raw"), os.path.join(T, "voice"), 24000
 P = {l["k"]: l["t"] for l in json.load(open(os.path.join(HERE, "..", "kit", "prompter.json")))}
 fill_in = lambda k, *v: __import__("functools").reduce(lambda s, x: __import__("re").sub(r"\[[^\]]*\]", x, s, count=1), v, P[k])
-LINES = {**{k: P[k] for k in "G1 M0 G2 O1 M1 R1 R2 W1 W2 P1 S2 E1 N4 L0 L1 L2 L3 L4 L5 L6 L7 L8 J1 J3 V4b X2".split()}, "O4": fill_in("O4", "Tester"), "C1": "Claude has a league table already. ChatGPT still hasn't got any players.", "C2": "Okay, ChatGPT has just made a pitch.",
+LINES = {**{k: P[k] for k in "G1 M0 G2 O1 M1 R1 R2 W1 W2 P1 S2 E1 N4 L0 L1 L2 L3 L4 L5 L6 L7 L8 J1 J3 V4b X1 X2 Z1 Z2 Z3 SH1 SH2".split()}, "sa": "This is Claude's game.", "sb": "This is ChatGPT's game.", "O4": fill_in("O4", "Tester"), "C1": "Claude has a league table already. ChatGPT still hasn't got any players.", "C2": "Okay, ChatGPT has just made a pitch.",
          "C3": "Claude just asked me a question. All I'm allowed to say is, your call, keep going.", "C4": "They're both playing test matches now.", "C5": "ChatGPT's finished already. Nineteen minutes.", "S3": "Sending. Three. Two. One.", "E2": fill_in("E2", "ChatGPT's"), "N3": fill_in("N3", "Claude"),
          "N1": fill_in("N1", "nobody ever gets tired, the ball goes straight through people, and I can't find the squad page", "every game ends nil nil, the players are just dots, and the news never changes"), "W2b": "One line asked for a tool only Claude has. I took it out. Nothing else changed.",
          "pa": "Right, this is Claude's game. Oh, there's a proper table. And they actually run!", "pb": "Now this is ChatGPT's game. Wait, what? My keeper's playing up front. That's broken.", "L2x": "Two. I'm offering one pound for the, the best... no, sorry.", "react2": "Sending it. And they've said no. Good. That's a pass.",
@@ -52,6 +52,8 @@ def scene(name, t, clock, loud):
         c.box(0, 0, W, H, (24, 25, 29)); c.text("TEST CHAT WINDOW" if name == "chat" else "TEST MODEL PICKERS", 60, 60, 60); r = np.random.default_rng(5)
         for i in range(14): c.box(200, 150 + i * 60, int(r.integers(300, 1000)), 26, (86, 90, 100))
     elif name == "face": person(c, 0, 0, W, H, loud); c.text("TEST", 960, 960, 120, INK, a="m"); return c.a
+    elif name.startswith("bid"):                                                        # the £1 bid, once: the box opens, the money goes in, he sends it, the answer comes. "bid2@31.5" = part 2, started at second 31.5
+        k, _, t0 = name.partition("@"); u = t - float(t0); a, b, v, wait = {"bid1": (0, 1.25, 1, 0), "bid2": (1.5, 3.0, .4, 0), "bid3": (3.0, 5.8, 1, .5)}[k]; c.a = fill(G.pic("bid", min(b, a + max(0, u - wait) * v))).copy()
     else:
         k, _, n = name.partition(":"); im = G.pic(k, t if not n else (int(n) + .5) / 15); c.a = fill(im).copy()
     person(c, 1440, 810, 480, 270, loud); return c.a
@@ -72,7 +74,7 @@ def talk(name, script, fps=15, clock=(0, 3600)):
     t, says, shows = 1.0, [], []
     for s in script:
         if isinstance(s, (int, float)): t += s
-        elif s.startswith("show "): shows.append((0.0 if not shows else t, s[5:]))
+        elif s.startswith("show "): shows.append((0.0 if not shows else t, s[5:] + (f"@{t:.2f}" if s[5:8] == "bid" else "")))
         else: x = vox(s); says.append((t, x)); t += len(x) / SR
     write(name, t + 1.5, fps, says, shows, clock)
 def round_(starts, secs, says):
@@ -80,19 +82,22 @@ def round_(starts, secs, says):
     go = says[0][0] + len(vox(says[0][1])) / SR; full = 3600 if secs > 1900 else 1800
     for k, s in enumerate(starts): d = min(600, secs - 600 * k); write(f"2026-01-01 {s}.mp4", d, .5, [(at - 600 * k, vox(l)) for at, l in says if at + 12 > 600 * k and at < 600 * k + d], [(0, "apps")], (go - 600 * k, full), abr="32k")
 
+def same(n): return ["show pages:0", f"Z{n}", 1, "sa", 2, "show matchA", 11, "show pages:0", 1, "sb", 2, "show matchB", 11]      # the same shot after round n: hands off for ten seconds in each game
 def main():
     voices()
     if sys.argv[1:] == ["voice"]: return
     os.makedirs(RAW, exist_ok=True); L = lambda n, *x: [f"L{n}", *x]
     talk("2026-01-01 09-50-00.mp4", ["show chat", 1, "W1", 4, "W2", 1, "W2b", 3, "show pickers", "P1", 1], 5)
     round_(["10-00-00", "10-10-00", "10-20-00", "10-30-00", "10-40-00", "10-50-00"], 3600, [(6, "S2"), (595, "C1"), (1290, "C2"), (2050, "C3"), (2900, "C4")])
-    talk("2026-01-01 11-00-00.mp4", ["show pages:3", 3, "E1", 2, "show matchA", 1, "pa", 3, "show matchB", 1, "pb", 3, "E2", 2, "show pages:4", "N1", 2], 15)
+    talk("2026-01-01 11-00-00.mp4", ["show pages:3", 3, "E1", 2, "show matchA", 1, "pa", 3, "show matchB", 1, "pb", 3, *same(1), "show pages:0", "E2", 2, "show pages:4", "N1", 2], 15)
     round_(["11-05-00", "11-15-00", "11-25-00"], 1500, [(3, "S3"), (1172, "C5")])
-    talk("2026-01-01 11-32-00.mp4", ["show matchA", 1, "pa", 2, "show matchB", 1, "pb", 2, "N3", 2, "show pages:0", "N4", 1], 15)
+    talk("2026-01-01 11-32-00.mp4", ["show matchA", 1, "pa", 2, "show matchB", 1, "pb", 2, "N3", 2, *same(2), "show pages:0", "N4", 1], 15)
     round_(["11-40-00", "11-50-00", "12-00-00"], 1790, [(3, "S3"), (905, "C2")])
-    a = ["show pages:0", "L0", 2, "show pages:6", *L(1, 2.2, "r1"), 4, "show bid", "L2x", 1.6, *L(2, 1.0, "react2"), 2.0, "L2x", 5, "show pages:4", *L(3, 1.8, "show matchB", "r3"), 3, "show matchA", *L(4, 1.5, "r4"), 4, "show matchB", *L(5, 3, "r5"), 3, "show matchA", *L(6, 3, "r6"), 4, "show pages:6", "L6b", 4, *L(7, 3, "r7"), 3, "show pages:7", *L(8, 3, "r8"), 5]
-    b = ["show pages:6", *L(1, 2, "r1"), 3, "show bid", *L(2, 1, "react2"), 3, "show pages:4", *L(3, 2, "show matchA", "r3"), 3, "show matchB", *L(4, 2, "r4b"), 3, "show matchA", *L(5, 3, "r5b"), 3, "show matchB", *L(6, 3, "r6"), 3, "show pages:6", "L6b2", 3, *L(7, 3, "r7"), 3, "show pages:7", *L(8, 3, "r8", 4, "r8b"), 3, "show pages:0", "L9", 2]
+    talk("2026-01-01 12-50-00.mp4", [*same(3), 1])
+    a = ["show pages:0", "L0", 2, "L1", .8, "show pages:6", 1.4, "r1", 4, "show bid1", "L2x", 1.6, *L(2, .6), "show bid2", 5, "show bid3", "react2", 2.0, "L2x", 5, "show pages:4", *L(3, 1.8, "show matchB", "r3"), 3, "show matchA", *L(4, 1.5, "r4"), 4, "show matchB", *L(5, 3, "r5"), 3, "show matchA", *L(6, 3, "r6"), 4, "show pages:6", "L6b", 4, *L(7, 3, "r7"), 3, "show pages:7", *L(8, 3, "r8"), 5]
+    b = ["show pages:0", 1, "L1", .8, "show pages:6", 1.2, "r1", 3, "show bid1", *L(2, 1), "show bid2", 6, "show bid3", "react2", 3, "show pages:4", *L(3, 2, "show matchA", "r3"), 3, "show matchB", *L(4, 2, "r4b"), 3, "show matchA", *L(5, 3, "r5b"), 3, "show matchB", *L(6, 3, "r6"), 3, "show pages:6", "L6b2", 3, *L(7, 3, "r7"), 3, "show pages:7", *L(8, 3, "r8", 4, "r8b"), 3, "show pages:0", "L9", 2]
     talk("2026-01-01 13-00-00.mp4", a); talk("2026-01-01 13-12-00.mp4", b)
-    talk("DJI_20260101150000_0001_D.MP4", ["show face", "O1", 3, "O4", 3, "M1", 3, "R1", 3, "R2", 4, "V1", 3, "V3x", 2.2, "V3", 3, "V4b", 3, "X2", 6, "G1", 3, "M0", 3, "G2", 3, "J1", 2])
+    talk("DJI_20260101150000_0001_D.MP4", ["show face", "O1", 3, "O4", 3, "M1", 3, "R1", 3, "R2", 4, "V1", 3, "V3x", 2.2, "V3", 3, "V4b", 3, "X1", 3, "X2", 6, "G1", 3, "M0", 3, "G2", 3, "J1", 2])
+    talk("DJI_20260101153000_0002_D.MP4", ["show face", "SH1", 3, "SH2", 2])              # the two lines that are only for the short
     for j, w in ((1, "mikey"), (2, "leo"), (3, "tester")): talk(f"judge-{w}.mp4", [f"show match{'AB'[j % 2]}", 1, f"j{j}a", 3, "J3", 1.2, f"j{j}b", 1])
 if __name__ == "__main__": main()

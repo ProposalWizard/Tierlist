@@ -1,8 +1,8 @@
 {
  "id": "arc-the-loan-abroad",
- "title": "Sunshine",
+ "title": "A man in a boat",
  "owner": "agent",
- "summary": "Your agent has a loan for you abroad: six months in the sun, their top division, every game. Mum has questions about your washing. The gaffer has his own answer. A season on, someone else's postcards.",
+ "summary": "Your agent's got you a loan. It's six months in the sun, it's every game, and the ground's on a cliff. You ask what happens to the ball. He says they've got a man in a boat. He'd rather you didn't get hung up on the boat. He's bought a hat.",
  "size": "medium",
  "about": {
   "who": [
@@ -53,30 +53,30 @@
  "ends": [
   {
    "id": "stayed-home",
-   "title": "Stayed home",
-   "text": "You turned down six months in the sun. You still look at the photos of that stadium sometimes."
+   "title": "No rail",
+   "text": "You stopped at home, and it rained. Your agent gave you the hat. It doesn't fit anybody."
   },
   {
    "id": "the-gaffer-kept-you",
    "title": "Kept",
-   "text": "You wanted the loan abroad and the gaffer said no. He played you every week after, which you think was the point."
+   "text": "You wanted to go, and he said no. He's never said why. He did ask you if your mum had been anywhere nice."
   },
   {
    "id": "the-sunshine-lad",
-   "title": "The postcards",
-   "text": "The lad who went on that loan instead of you sends postcards. He's a captain over there now, and very brown."
+   "title": "The man in the boat",
+   "text": "He's still out there, and he's very brown. He was best man at Stavros's wedding."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lab-1-call",
-   "title": "Sunshine",
+   "title": "Thirty-one degrees",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lab-1-call",
-    "title": "Sunshine",
+    "title": "Thirty-one degrees",
     "category": "career",
     "place": "home:sofa",
     "size": "medium",
@@ -93,32 +93,40 @@
       "clubApps>=3"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Your agent rings. He's eating something with a lot of crunch in it."
+    ],
     "talk": {
      "start": "a1",
      "nodes": {
       "a1": {
        "who": "agent",
        "say": [
-        "{agent.name}, very excited. \"A loan. Abroad. Six months, their top division, sea view, every game. Their coach played for his country for ten years.\""
+        "\"Champ! What are you like with fish? No, eating it. Right, it's a loan. Six months. It's their top division, it's thirty-one degrees, and the ground's on a cliff.\" He sends you a photo. It's a ground on a cliff."
        ],
        "replies": [
         {
-         "id": "more",
-         "label": "\"Tell me more.\"",
-         "tone": "confident",
+         "id": "over",
+         "label": "\"What if it goes over?\"",
+         "tone": "honest",
          "goto": "a2"
         },
         {
+         "id": "where",
+         "label": "\"Which country?\"",
+         "tone": "calm",
+         "goto": "a3"
+        },
+        {
          "id": "gaffer",
-         "label": "\"Ask the gaffer first.\"",
+         "label": "\"What's the gaffer say?\"",
          "tone": "calm",
          "end": "ask",
          "told": "ask-first"
         },
         {
          "id": "no",
-         "label": "\"I'm not going anywhere.\"",
+         "label": "\"I'm all right here.\"",
          "tone": "cold",
          "end": "no",
          "told": "not-going"
@@ -128,20 +136,42 @@
       "a2": {
        "who": "agent",
        "say": [
-        "\"Thirty-one degrees in February. A stadium on a cliff. They want an answer by the weekend.\" He sends you a photo. It's a stadium on a cliff."
+        "\"The ball? They've got a man in a boat. Listen, forget the boat. It's every week, champ. When did you last have every week?\" He's stopped chewing. \"I've bought a hat,\" he says."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Get me on the plane.\"",
+         "label": "\"Go on. Tell them yes.\"",
          "tone": "reckless",
          "end": "keen",
          "told": "plane"
         },
         {
-         "id": "ask",
-         "label": "\"Let me talk to my mum. And the gaffer.\"",
-         "tone": "calm",
+         "id": "mum",
+         "label": "\"I'd have to ask my mum.\"",
+         "tone": "honest",
+         "end": "ask",
+         "told": "ask-first"
+        }
+       ]
+      },
+      "a3": {
+       "who": "agent",
+       "say": [
+        "\"That's the best bit,\" he says. He doesn't say what the best bit is. \"They want to know by Friday. It's every week, champ. I've bought a hat.\""
+       ],
+       "replies": [
+        {
+         "id": "yes3",
+         "label": "\"Go on. Tell them yes.\"",
+         "tone": "reckless",
+         "end": "keen",
+         "told": "plane"
+        },
+        {
+         "id": "mum3",
+         "label": "\"I'd have to ask my mum.\"",
+         "tone": "honest",
          "end": "ask",
          "told": "ask-first"
         }
@@ -151,7 +181,7 @@
      "ends": {
       "keen": [
        {
-        "text": "\"That's my boy.\" He rings the gaffer before you can stop him.",
+        "text": "\"That's my boy.\" He's on to the gaffer before he's hung up on you. You can hear it ringing.",
         "npc": [
          {
           "slot": "agent",
@@ -167,7 +197,7 @@
       ],
       "ask": [
        {
-        "text": "\"By the weekend,\" he says, three times.",
+        "text": "\"Friday,\" he says. \"Friday. I can't take the hat back.\"",
         "arc": {
          "set": {
           "path": "ask"
@@ -177,7 +207,7 @@
       ],
       "no": [
        {
-        "text": "\"You're mad. Sun. Cliff.\" He sends you the photo again anyway.",
+        "text": "\"You what? It's on a CLIFF.\" He sends you the photo again. He sends you one of the hat.",
         "npc": [
          {
           "slot": "agent",
@@ -210,12 +240,11 @@
      }
     ]
    },
-   "hint": "Your agent has an offer from abroad",
-   "cutscene": "cs-drive-call"
+   "hint": "Your agent's on the phone"
   },
   {
    "id": "lab-2-mum",
-   "title": "Mum",
+   "title": "Is there a rail?",
    "stage": "phone",
    "after": {
     "beat": "lab-1-call",
@@ -226,7 +255,7 @@
    },
    "event": {
     "id": "arc-lab-2-mum",
-    "title": "Mum",
+    "title": "Is there a rail?",
     "category": "career",
     "place": "home:sofa",
     "size": "small",
@@ -240,67 +269,9 @@
      ]
     },
     "setup": [
-     "{mum.short}: \"Abroad? Six months? Who's doing your washing? Do they have washing? What do they eat?\" Then, quieter: \"Your dad says you should go.\""
+     "Your mum rings. You've not told her yet."
     ],
-    "choices": [
-     {
-      "id": "visit",
-      "label": "\"You'd come out every month, Mum. Sea view.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "\"I've not got a passport.\" A pause. \"I could get a passport.\"",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "mum": "visit"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "stay",
-      "label": "\"I don't think I want to go, Mum.\"",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "text": "\"Good,\" she says, too fast. Then: \"Only if you're sure.\"",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "set": {
-          "mum": "stay"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "dad",
-      "label": "\"Put Dad on.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "Your dad says, \"Go. I'd have gone,\" and gives the phone back before your mum can argue.",
-        "arc": {
-         "set": {
-          "mum": "dad"
-         }
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -315,15 +286,90 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "mum",
+       "say": [
+        "{if arc.path=='no'}\"That man's been on here. He says you don't know what's good for you.\"{/if}{if !arc.path=='no'}\"That man's been on here. He asked your dad what size hat he was.\"{/if}",
+        "\"Is there a rail, d'you know? On this cliff? Your dad's got the map out.\" She's got a tap running. \"I've not got a passport,\" she says. \"I'm only saying.\""
+       ],
+       "replies": [
+        {
+         "id": "visit",
+         "label": "\"You'd come out on the plane.\"",
+         "tone": "kind",
+         "end": "visit"
+        },
+        {
+         "id": "dad",
+         "label": "\"Put Dad on.\"",
+         "tone": "calm",
+         "end": "dad"
+        },
+        {
+         "id": "stay",
+         "label": "\"I don't think I'm going, Mum.\"",
+         "tone": "honest",
+         "end": "stay"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "visit": [
+       {
+        "text": "\"What, on my own?\" The tap goes off. She has her photo done in the chemist's on the Monday. She sends you all four.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "mum": "visit"
+         }
+        }
+       }
+      ],
+      "dad": [
+       {
+        "text": "\"It's three hours to that airport,\" says your dad. \"I've looked. You'd want to set off at four.\" He's got you a space and everything. You can hear your mum telling him to shut up.",
+        "arc": {
+         "set": {
+          "mum": "dad"
+         }
+        }
+       }
+      ],
+      "stay": [
+       {
+        "text": "\"Well, don't stop here for me.\" She turns the tap off. There's a pie on your step in the morning. It's still warm. She doesn't drive.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "mum": "stay"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "Mum has questions"
+   "hint": "Your mum's heard"
   },
   {
    "id": "lab-3-gaffer",
-   "title": "The gaffer",
-   "stage": "screen",
-   "gameScreen": "contract",
+   "title": "The fire notice",
+   "stage": "3d",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -334,7 +380,7 @@
    "n": 2,
    "event": {
     "id": "arc-lab-3-gaffer",
-    "title": "The gaffer",
+    "title": "The fire notice",
     "category": "career",
     "place": "training:corridor",
     "size": "medium",
@@ -347,48 +393,70 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "The gaffer's walking you down to the physio. There's nothing wrong with you."
+    ],
     "talk": {
      "start": "g1",
      "nodes": {
       "g1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "{manager.name}: \"Your agent's been on. Sunshine and a cliff. I'll be straight: I need you here, and I'm telling the chairman no. Unless you look me in the eye and tell me you want to go.\""
+        "\"How's your mum?\" says the gaffer. \"Has she got a passport?\" He stops and straightens a fire notice on the wall. \"It rains there as well, you know,\" he tells it."
        ],
        "replies": [
         {
-         "id": "humble",
-         "label": "\"If you need me, I'll stay.\"",
+         "id": "go",
+         "label": "\"I want to go, gaffer.\"",
+         "tone": "fiery",
+         "end": "go"
+        },
+        {
+         "id": "stay",
+         "label": "\"I'd sooner stay here.\"",
          "tone": "humble",
          "end": "stay"
         },
         {
-         "id": "calm",
-         "label": "\"I was only listening, gaffer.\"",
+         "id": "listen",
+         "label": "\"I was only listening.\"",
          "tone": "calm",
          "end": "listening"
         },
         {
-         "id": "confident",
-         "label": "\"Then play me every week.\"",
-         "tone": "confident",
+         "id": "play",
+         "label": "\"I'd just like a game, gaffer.\"",
+         "tone": "brave",
          "end": "deal"
-        },
-        {
-         "id": "fiery",
-         "label": "\"I want to go.\"",
-         "tone": "fiery",
-         "end": "go"
         }
        ]
       }
      },
      "ends": {
+      "go": [
+       {
+        "text": "\"Do you?\" He does the other corner of the notice. \"No,\" he says. By the time you get outside you can hear your agent, and he's not on speaker.",
+        "effects": {
+         "boss": -4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "respect": 2,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "gaffer": "blocked"
+         }
+        }
+       }
+      ],
       "stay": [
        {
-        "text": "\"Good.\" He rings your agent while you're still in the room and enjoys it.",
+        "text": "\"Go where?\" he says. He rings your agent there and then, in the corridor, so you can hear it. It takes about ten seconds.",
         "effects": {
          "boss": 4
         },
@@ -408,13 +476,12 @@
          "set": {
           "gaffer": "stay"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "listening": [
        {
-        "text": "\"Listening's fine. Going's not.\" He tells the chairman no.",
+        "text": "\"I listen to my wife,\" he says. That's the last anybody says about it. The physio wants to know what you've come for.",
         "effects": {
          "boss": 1
         },
@@ -422,16 +489,12 @@
          "set": {
           "gaffer": "no"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "deal": [
        {
-        "text": "\"Deal.\" He starts you on Saturday. And the Saturday after.",
-        "effects": {
-         "boss": 2
-        },
+        "text": "\"A game,\" he says. He thinks about it all the way to the end of the corridor. \"Right. Get some sleep, then.\" He's told them no by dinner.",
         "npc": [
          {
           "slot": "manager",
@@ -442,35 +505,13 @@
         "remember": [
          {
           "slot": "manager",
-          "tag": "promised-to-play-me-every-week",
+          "tag": "asked-me-for-a-game",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
           "gaffer": "deal"
-         }
-        },
-        "cutscene": "cs-park-walk"
-       }
-      ],
-      "go": [
-       {
-        "text": "He looks at you for a long time. \"No.\" The chairman agrees with him. Your agent says a word down the phone you didn't know he knew.",
-        "effects": {
-         "boss": -4
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": -2,
-          "respect": 2,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "gaffer": "blocked"
          }
         }
        }
@@ -494,28 +535,28 @@
      }
     ]
    },
-   "hint": "The gaffer's heard"
+   "hint": "The gaffer's walking your way"
   },
   {
    "id": "lab-4-postcard",
-   "title": "A postcard",
+   "title": "The other lad",
    "stage": "phone",
    "after": {
     "beat": "lab-3-gaffer",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     14,
+     28
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-lab-4-postcard",
-    "title": "A postcard",
+    "title": "The other lad",
     "category": "career",
-    "place": "training:corridor",
+    "place": "home",
     "size": "medium",
     "rarity": "callback",
-    "template": "talk-scene",
+    "template": "text-thread",
     "screen": "card",
     "speaker": "agent",
     "trigger": {
@@ -524,27 +565,22 @@
      ]
     },
     "setup": [
-     "A season on. A postcard through your door: a stadium on a cliff. It's from the lad your agent sent instead. \"Thirty-one degrees. Captain now. You'd have loved it. Your agent says hello.\"",
-     "{if told(plane)}{agent.short} texts: \"He got your seat on the plane.\"{/if}{if told(ask-first)}{agent.short} texts: \"You asked first. He didn't.\"{/if}{if told(not-going)}{agent.short} texts: \"Not going anywhere, you said.\"{/if}"
+     "There's a postcard on your mat. It's a ground on a cliff. It's off the lad your agent sent instead.",
+     "\"We lost six balls Saturday. The man in the boat is called Stavros and he hates me. There isnt a rail.\"",
+     "{if told(plane)}\"Your agent says you wanted this one. You didnt.\"{/if}",
+     "{if told(ask-first)}\"Your agent says you asked your mum first. I should of asked mine.\"{/if}{if told(not-going)}\"Your agent says you said no straight off. How did you know\"{/if}",
+     "\"Hes here now. Hes got a hat on.\""
     ],
     "choices": [
      {
       "id": "fridge",
-      "label": "Put it on the fridge.",
+      "label": "Stick it on the fridge.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.gaffer=='blocked' || arc.gaffer=='deal'",
-        "text": "You've played every week since. The gaffer kept his side. The postcard stays on the fridge next to your mum's.",
-        "effects": {
-         "boss": 4
-        },
+        "if": "arc.gaffer=='blocked'",
+        "text": "It's there every time you want the milk. It's been raining for a week. There's another one by the end of the month. He's learnt to swim.",
         "npc": [
-         {
-          "slot": "manager",
-          "bond": 4,
-          "respect": 2
-         },
          {
           "slot": "mum",
           "bond": 2
@@ -555,12 +591,8 @@
         }
        },
        {
-        "text": "Next to it you put a photo of your own stadium in the rain. Your mum says that's the better one.",
+        "text": "There's one every month after that. In the third one he's in the boat. By the fifth one he's rowing it.",
         "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         },
          {
           "slot": "agent",
           "bond": -1
@@ -574,20 +606,16 @@
      },
      {
       "id": "bin",
-      "label": "Bin it.",
+      "label": "Put it in the recycling.",
       "tone": "cold",
       "outcomes": [
        {
         "if": "arc.gaffer=='blocked'",
-        "text": "You bin it. You wanted that cliff. The gaffer plays you every week, and you don't say thank you.",
-        "effects": {
-         "boss": 2
-        },
+        "text": "It goes in with the pizza boxes. You go out in the rain on the Wednesday and get it out again. You want another look at the cliff.",
         "npc": [
          {
           "slot": "manager",
-          "grudge": 4,
-          "bond": -2
+          "grudge": 2
          }
         ],
         "arc": {
@@ -595,12 +623,8 @@
         }
        },
        {
-        "text": "You bin it. You don't regret staying. You don't look at the cliff again.",
+        "text": "It goes in with the pizza boxes. It's raining. You've got your coat on, and you're in the kitchen.",
         "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         },
          {
           "slot": "agent",
           "respect": -2
@@ -608,6 +632,38 @@
         ],
         "arc": {
          "end": "stayed-home"
+        }
+       }
+      ]
+     },
+     {
+      "id": "mum",
+      "label": "Show your mum.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "!arc.gaffer=='blocked'",
+        "text": "\"No rail,\" she says. She looks on the back, in case. \"I knew it.\"{if arc.mum=='visit'} She's still got her passport out on the side. She's never been so happy with a photo.{/if}",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "stayed-home"
+        }
+       },
+       {
+        "text": "\"No rail,\" she says. She looks on the back, in case. \"You'd have gone, wouldn't you?\" she says. She doesn't wait for you to say.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-gaffer-kept-you"
         }
        }
       ]
@@ -629,7 +685,7 @@
      }
     ]
    },
-   "hint": "A season on, something in the post"
+   "hint": "There's a postcard on your mat"
   }
  ]
 }

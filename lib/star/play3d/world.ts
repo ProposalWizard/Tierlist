@@ -11,7 +11,8 @@
  * The renderer (./scene.ts) only reads this; the screen only feeds it input.
  */
 import { HALF_LEN, PITCH_W, REACH_FOOT, REACH_JUMP_Z, STEP, clamp, skill01, type Contact3 } from "./constants";
-import { GOAL, newBall, predictBall, stepBall3d, type Ball3, type BallEvent, type GoalShape } from "./ball";
+import { GOAL, newBall, predictBall, stepBall3d, type Ball3, type BallAir, type BallEvent, type GoalShape } from "./ball";
+import type { Tricks } from "./tricks";
 import { angDiff, speedOf, stepHuman, stepMover, type P3 } from "./player";
 import { canSprint, effortOf, freshStamina, speedsForPace, staminaFor, stepStamina, type Stamina } from "../three3d/gait";
 import {
@@ -153,6 +154,32 @@ export class World {
   dead = false;
   /** When the keeper took hold of it. */
   heldSince = 0;
+  /** Changes made while it is played (./tricks.ts). null everywhere but one test page: then nothing below reads it. */
+  tricks: Tricks | null = null;
+  private air: BallAir | null = null;
+  /** The goal and the keepers' ratings as they were before any trick. */
+  private plain: { goal: GoalShape | null; keepers: Map<string, number> } | null = null;
+  setTricks(t: Tricks) {
+    this.plain ??= { goal: this.goal, keepers: new Map(this.players.filter((p) => p.keeper).map((p) => [p.id, p.skills.overall])) };
+    this.tricks = { ...t };
+    this.air = { gravity: t.gravity, bounce: t.bounce, grip: t.grip, wind: t.wind };
+    const g = this.plain.goal;
+    if (g) { const mid = (g.x1 + g.x2) / 2, half = (g.x2 - g.x1) / 2 * t.goalWidth; this.goal = { ...g, x1: mid - half, x2: mid + half, h: g.h * t.goalHeight }; }
+    for (const p of this.players) { const base = this.plain.keepers.get(p.id); if (base !== undefined) p.skills = { ...p.skills, overall: clamp(base * t.keeperSkill, 0, 100) }; }
+    this.timeScale = t.time;
+  }
+  /** His own strike, after the kick: harder or softer, and (`miss`) one going in is turned to pass just outside the nearer post. */
+  private trickShot(p: P3) {
+    const t = this.tricks, b = this.ball, g = this.goal;
+    if (!t || !p.human) return;
+    b.vx *= t.power; b.vy *= t.power; b.vz *= t.power;
+    if (!g || t.miss <= 0 || b.vy >= -1 || this.rng() >= t.miss) return;
+    const at = b.x + b.vx * (b.y / -b.vy);
+    if (at < g.x1 - 0.4 || at > g.x2 + 0.4) return;
+    const wide = 0.45 + this.rng() * 0.6, to = at < (g.x1 + g.x2) / 2 ? g.x1 - wide : g.x2 + wide;
+    const sp = Math.hypot(b.vx, b.vy), d = Math.hypot(to - b.x, b.y);
+    b.vx = (to - b.x) / d * sp; b.vy = -b.y / d * sp; b.spin = 0;
+  }
   /** How fast the World runs against real time (1 = real time; a drill's "watch it sped up" sets 3). */
   timeScale = 1;
   /** Rings on the grass the picture draws (a cross's landing spot …). A drill sets and clears them. */
@@ -300,7 +327,7 @@ export class World {
       if (this.regrouping?.moves.some((m) => m.p === p)) continue; // walking back to his mark (regroup)
       if (p.keeper) {
         const holding = this.owner === p.id;
-        const ev = stepKeeper3d(p, this.ball, dt, this.rng, holding, this.shotBy ? this.shotSeq : 0, !this.owner && !this.passTarget && !this.shotBy);
+        const ev = stepKeeper3d(p, this.ball, dt, this.rng, holding, this.shotBy ? this.shotSeq : 0, !this.owner && !this.passTarget && !this.shotBy, this.tricks?.keeperSize ?? 1);
         if (ev === "save") { this.lastTouch = p.id; this.shotBy = null; this.passTarget = null; this.emit({ kind: "save", who: p.id }); }
         else if (ev === "catch" || ev === "claim") {
           this.owner = p.id; this.lastTouch = p.id; this.heldSince = this.t;
@@ -315,12 +342,14 @@ export class World {
         const a = this.assist, n = this.assistNudge;
         const i = a && n > 0
           ? { move: { x: a.move.x + this.input.move.x * n, y: a.move.y + this.input.move.y * n }, sprint: a.sprint }
-          : a && Math.hypot(this.input.move.x, this.input.move.y) < 0.1 ? a : this.input;
+          : a && Math.hypot(this.input.move.x, this.input.move.y) < 0.1 ? a : this.tricks?.backwards ? { move: { x: -this.input.move.x, y: -this.input.move.y }, sprint: this.input.sprint } : this.input;
+        const x0 = p.x, y0 = p.y;
         if (this.newFeel) {
           const useSt = !!this.rules.stamina;
           stepHuman(p, i.move, i.sprint, dt, !useSt || canSprint(this.stamina));
           if (useSt) this.stamina = stepStamina(this.stamina, effortOf(speedOf(p), !!p.sprinting, speedsForPace(p.skills.pace)), dt, 1, staminaFor(p.skills.physical ?? p.skills.overall));
         } else stepMover(p, i.move, i.sprint, dt);
+        if (this.tricks && this.tricks.speed !== 1) { p.x = x0 + (p.x - x0) * this.tricks.speed; p.y = y0 + (p.y - y0) * this.tricks.speed; }
       }
       else if (!this.rules.brain?.(this, p, dt)) (BRAINS[(p.mind.brain as string) ?? "idle"] ?? BRAINS.idle)(this, p, dt);
       // stay on the pitch
@@ -339,7 +368,7 @@ export class World {
     } else {
       if (owner) this.carry(owner);
       if (!(owner && speedOf(owner) < 1.2)) {
-        for (const e of stepBall3d(this.ball, dt, this.goal)) this.ballEvent(e);
+        for (const e of stepBall3d(this.ball, dt, this.goal, this.air)) this.ballEvent(e);
       }
       if (!this.owner) this.scramble();
       this.tackles(dt);
@@ -362,7 +391,7 @@ export class World {
     this.pathAt = this.t;
     const c = { ...this.ball };
     const out = [{ t: 0, x: c.x, y: c.y, z: c.z }];
-    for (let i = 1; i <= 30; i++) { stepBall3d(c, 0.1, null); out.push({ t: i * 0.1, x: c.x, y: c.y, z: c.z }); }
+    for (let i = 1; i <= 30; i++) { stepBall3d(c, 0.1, null, this.air); out.push({ t: i * 0.1, x: c.x, y: c.y, z: c.z }); }
     this.path = out;
   }
 
@@ -533,6 +562,7 @@ export class World {
       if (!shootFromPull(b, p, dir, pull, contact, this.rng)) return false;
       this.emit({ kind: "shot", who: p.id });
     }
+    this.trickShot(p);
     this.owner = null; this.lastTouch = p.id; this.shotBy = p.id; this.passTarget = null; this.shotSeq++;
     return true;
   }

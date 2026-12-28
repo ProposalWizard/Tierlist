@@ -1,8 +1,8 @@
 {
  "id": "arc-the-cafe-and-the-van",
- "title": "The café and the van",
+ "title": "She only came in for a tea",
  "owner": "pal",
- "summary": "Your mate's van firm has grown, and on a whim he's bought the café by the ground as well. Now he's running out of hours and money at the same time. He can keep one. He wants you to tell him which.",
+ "summary": "Your mate's got six vans and a café, and the bank says he can keep one. He wants you to say which. He wants you to say it quite loud, because your mum's behind the counter. She only came in for a tea. That was ten weeks ago.",
  "size": "small",
  "about": {
   "who": [
@@ -20,7 +20,8 @@
   "tier": "uncommon",
   "stage": "veteran",
   "when": [
-   "ended(arc-the-vans-business)"
+   "ended(arc-the-vans-business)",
+   "!ended(arc-the-cafe:the-shutter)"
   ]
  },
  "shape": {
@@ -44,30 +45,30 @@
  "ends": [
   {
    "id": "kept-the-cafe",
-   "title": "The café",
-   "text": "Your mate sold the vans and kept the café. Your sandwich is still on the board."
+   "title": "Sundays off",
+   "text": "It's your mum's writing on the board outside now. {pal.short} gets Sundays off. He goes and looks at vans."
   },
   {
    "id": "kept-the-vans",
-   "title": "The vans",
-   "text": "Your mate sold the café and kept the vans. The new owners kept the sandwich and spelt your name wrong."
+   "title": "The one with your mum in it",
+   "text": "You can get a van off {pal.short} the same day. If you want the one with your mum in it, there's a two-week wait."
   },
   {
    "id": "both-somehow",
-   "title": "Both, somehow",
-   "text": "You put money in and your mate kept both. He hasn't had a day off since."
+   "title": "Change",
+   "text": "He's still got both. You give him a fiver for a tea, and he gives you twelve pounds change."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "cav-1-choice",
-   "title": "Which one",
+   "title": "Two piles",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cav-1-choice",
-    "title": "Which one",
+    "title": "Two piles",
     "category": "life",
     "place": "town:cafe",
     "size": "small",
@@ -81,7 +82,7 @@
      ]
     },
     "setup": [
-     "Closing time in the café he bought last spring. {pal.short} has two piles of paper on the table, one for the café and one for the vans, and the vans' pile is taller. He looks about fifty."
+     "Closing time at {pal.short}'s café. The chairs are up on the tables. He's got two piles of paper in front of him, and he's moving a bit off one and putting it on the other."
     ],
     "talk": {
      "start": "a",
@@ -89,32 +90,104 @@
       "a": {
        "who": "pal",
        "say": [
-        "\"I can't do both. The bank says pick. You pick. I can't.\"",
-        "{if told(arc-the-vans-business:keep-ironed)}\"You told me to keep your shirt ironed. It's ironed. Now help me.\"{/if}",
-        "{if told(arc-the-vans-business:knees-go)}\"You said ask you when your knees go. I'm asking now.\"{/if}",
-        "{if told(arc-the-vans-business:going-to-coach)}\"You said you'd coach. So coach me.\"{/if}"
+        "\"Don't look round,\" he says. You look round. Your mum's behind the counter in an apron, drying a cup. \"She only came in for a tea,\" he says. \"That was ten weeks ago.\""
        ],
        "replies": [
         {
+         "id": "paid",
+         "label": "\"Are you PAYING her?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "paper",
+         "label": "\"What's all the paper?\"",
+         "tone": "calm",
+         "goto": "c"
+        }
+       ]
+      },
+      "b": {
+       "who": "pal",
+       "say": [
+        "\"I've tried,\" he says. \"She puts it back in the till.\" He's got his hand flat on the papers."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's all that, then?\"",
+         "tone": "calm",
+         "goto": "c"
+        },
+        {
+         "id": "move",
+         "label": "Move his hand.",
+         "tone": "confident",
+         "goto": "c"
+        }
+       ]
+      },
+      "c": {
+       "who": "pal",
+       "say": [
+        "\"It's fine,\" he says. \"It's the bank. It's either the vans or it's this. I can't have both.\" Then he says it again, a lot louder. \"So which one would YOU get rid of?\" The cup's stopped."
+       ],
+       "replies": [
+        {
+         "id": "shout",
+         "label": "\"Why are you shouting?\"",
+         "tone": "honest",
+         "goto": "d"
+        },
+        {
          "id": "cafe",
-         "label": "\"The café. It's where people come.\"",
-         "tone": "kind",
-         "end": "cafe",
-         "told": "where-people-come"
+         "label": "\"The café.\"",
+         "tone": "honest",
+         "end": "vans"
         },
         {
          "id": "vans",
-         "label": "\"The vans. They make the money.\"",
-         "tone": "honest",
-         "end": "vans",
-         "told": "make-money"
+         "label": "\"The vans.\"",
+         "tone": "kind",
+         "end": "cafe"
         },
         {
          "id": "money",
-         "label": "\"Neither. I'll put some in.\"",
+         "label": "\"Neither. How much is it?\"",
          "tone": "brave",
          "end": "money",
-         "told": "put-some-in"
+         "cost": {
+          "moneyWeeks": 4
+         }
+        }
+       ]
+      },
+      "d": {
+       "who": "pal",
+       "say": [
+        "\"I'm not,\" he says. He's doing something with his eyebrows, at the counter. \"She'll take it off YOU,\" he says. His mouth's not moving."
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"You tell her.\"",
+         "tone": "cold",
+         "end": "tell"
+        },
+        {
+         "id": "mum",
+         "label": "\"Mum? He's shutting the café.\"",
+         "tone": "honest",
+         "end": "vans"
+        },
+        {
+         "id": "money2",
+         "label": "\"How much d'you need?\"",
+         "tone": "kind",
+         "end": "money",
+         "cost": {
+          "moneyWeeks": 4
+         }
         }
        ]
       }
@@ -122,7 +195,54 @@
      "ends": {
       "cafe": [
        {
-        "text": "He breathes out like he's been holding it for a month. Your mum, who has been listening from the counter, makes three teas.",
+        "text": "\"Yeah,\" he says. \"No, yeah. That's what I thought.\" The cup starts up again. He gets his van keys out. There's six sets. He puts them down on the table in a line, and then he does it in a different order.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4
+         },
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "told-me-to-keep-the-cafe",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cafe"
+         }
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "He goes over to the counter. You can't hear any of it. He's gone five minutes, and he comes back with a toasted teacake. \"I'm selling the vans,\" he says.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cafe"
+         }
+        }
+       }
+      ],
+      "vans": [
+       {
+        "text": "\"Right,\" says your mum. She hangs the apron up. She gets her coat. \"There's flapjack wants eating,\" she says. She turns all the lights off on her way out. You're both still sat there.",
         "npc": [
          {
           "slot": "pal",
@@ -130,52 +250,48 @@
          },
          {
           "slot": "mum",
-          "bond": 2
+          "bond": -6
          }
         ],
-        "arc": {
-         "set": {
-          "path": "cafe"
-         }
-        },
-        "cutscene": "cs-canteen"
-       }
-      ],
-      "vans": [
-       {
-        "text": "He nods. \"I knew you'd say that.\" He looks round the café for a long time.",
-        "npc": [
+        "remember": [
          {
           "slot": "pal",
-          "bond": 3
+          "tag": "told-me-to-keep-the-vans",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
           "path": "vans"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "money": [
        {
-        "text": "Six weeks' wages. He says he'll pay you back. He won't, and you knew that when you said it.",
-        "effects": {
-         "moneyWeeks": -2
-        },
+        "text": "It's a lot. He writes it down on the order pad. BOTH, he writes, and he puts a line under it. Your mum goes over to the door and turns the sign round to OPEN. It's ten past six.",
         "npc": [
          {
           "slot": "pal",
           "bond": 8
+         },
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "put-money-in-my-cafe",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
           "path": "money"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -193,25 +309,243 @@
      }
     ]
    },
-   "hint": "Your mate can only keep the café or the vans"
+   "hint": "Your mate's shutting up the café"
   },
   {
    "id": "cav-2-later",
-   "title": "A season on",
+   "title": "On the pots",
    "stage": "3d",
    "after": {
     "beat": "cav-1-choice",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     11
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-cav-2-later",
-    "title": "A season on",
+    "title": "On the pots",
     "category": "life",
     "place": "town:cafe",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "pal",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You're going past the café, so you go in.",
+     "{if arc.path=='cafe'}Your mum's on the till. {pal.short}'s at the sink with his sleeves rolled up.{/if}",
+     "{if arc.path=='cafe' && ended(arc-the-vans-business:the-polo-shirt)}He's got a green polo shirt on to do it in. It's got your name on.{/if}",
+     "{if arc.path=='money'}{pal.short}'s asleep at table four. He's sat up straight, and he's got a set of van keys in his hand. Your mum's serving round him.{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "pal",
+      "pick": "pal"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='cafe'",
+      "then": "n1",
+      "else": "m1"
+     },
+     "nodes": {
+      "n1": {
+       "who": "pal",
+       "say": [
+        "\"I'm on the pots,\" he says. \"She says I was giving too much change.\" Something goes past outside. He's got his back to it. \"That's a long wheelbase, that,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "miss",
+         "label": "\"D'you miss them?\"",
+         "tone": "honest",
+         "end": "miss"
+        },
+        {
+         "id": "cloth",
+         "label": "\"Give us a cloth.\"",
+         "tone": "kind",
+         "end": "cloth"
+        },
+        {
+         "id": "mum",
+         "label": "\"Mum, let him do the till.\"",
+         "tone": "brave",
+         "end": "till"
+        }
+       ]
+      },
+      "m1": {
+       "who": "mum",
+       "say": [
+        "\"Shh,\" says your mum. \"He was in Carlisle at four o'clock this morning.\" She lifts his arm up, and wipes under it, and puts it back down."
+       ],
+       "replies": [
+        {
+         "id": "van",
+         "label": "\"Where's the van?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "wake",
+         "label": "\"Wake him up, Mum.\"",
+         "tone": "cold",
+         "end": "wake"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "\"It's outside,\" she says. She has a look at the clock. \"I think it's still going.\""
+       ],
+       "replies": [
+        {
+         "id": "round",
+         "label": "Get the keys out of his hand.",
+         "tone": "kind",
+         "end": "round"
+        },
+        {
+         "id": "leave",
+         "label": "\"I'll just turn it off.\"",
+         "tone": "calm",
+         "end": "wake"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "miss": [
+       {
+        "text": "\"Miss what?\" he says. There's another one. He stops with his hands in the water, and he listens to it all the way up the road.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "kept-the-cafe"
+        }
+       }
+      ],
+      "cloth": [
+       {
+        "text": "You do an hour. You're shattered. Your mum gives you eight pounds out of the till, and she makes you sign for it.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "kept-the-cafe"
+        }
+       }
+      ],
+      "till": [
+       {
+        "text": "She lets him do one. He gives a man eight pounds change from a fiver. \"See?\" says your mum. The man's gone.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 5
+         },
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "kept-the-cafe"
+        }
+       }
+      ],
+      "round": [
+       {
+        "text": "You do his drops for him. There's nineteen. A woman in a bungalow thinks you've come about the boiler. You get to training in time for dinner, and you've still got a wardrobe.",
+        "effects": {
+         "energy": -8,
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "both-somehow"
+        }
+       }
+      ],
+      "wake": [
+       {
+        "text": "\"I'm not asleep,\" he says. He gets straight up and he goes out to the van. He's back a minute later. He's left his shoes.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         },
+         {
+          "slot": "mum",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "both-somehow"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "You're going past the café",
+   "requires": [
+    "!arc.path=='vans'"
+   ]
+  },
+  {
+   "id": "cav-2b-round",
+   "title": "In the front",
+   "stage": "3d",
+   "after": {
+    "beat": "cav-1-choice",
+    "weeks": [
+     4,
+     9
+    ]
+   },
+   "event": {
+    "id": "cav-2b-round",
+    "title": "In the front",
+    "category": "life",
+    "place": "town:high-street",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -224,154 +558,9 @@
      ]
     },
     "setup": [
-     "A season on. You walk past the café on the way to the ground.",
-     "{if told(where-people-come)}His text this morning: \"Where people come, you said. They still do.\"{/if}",
-     "{if told(make-money)}His text this morning: \"The vans make the money, you said. They do.\"{/if}",
-     "{if told(put-some-in)}His text this morning: \"Not forgotten your six weeks. I'll pay you back.\"{/if}"
+     "The café's a phone shop now. One of {pal.short}'s vans pulls up next to you. Your mum's in the front, on a cushion, with a clipboard. She winds the window down. \"Have you eaten?\" she says."
     ],
-    "choices": [
-     {
-      "id": "in",
-      "label": "Go in.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='cafe'",
-        "text": "Still his. Your sandwich is still on the board, and he looks his age again.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "told-me-to-keep-the-cafe",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "kept-the-cafe"
-        }
-       },
-       {
-        "if": "arc.path=='money'",
-        "text": "Still his, and he's on the phone to a van driver. He waves the sandwich at you.",
-        "effects": {
-         "moneyWeeks": -1
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 5
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "put-money-in-my-cafe",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "both-somehow"
-        }
-       },
-       {
-        "text": "New owners. They kept the sandwich and spelt your name wrong.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "told-me-to-keep-the-vans",
-          "strength": 1
-         }
-        ],
-        "arc": {
-         "end": "kept-the-vans"
-        }
-       }
-      ]
-     },
-     {
-      "id": "past",
-      "label": "Walk on.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='cafe'",
-        "text": "Through the window he's laughing with a customer.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "told-me-to-keep-the-cafe",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "kept-the-cafe"
-        }
-       },
-       {
-        "if": "arc.path=='vans'",
-        "text": "A green van is parked outside, his, with your number on it.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "told-me-to-keep-the-vans",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "kept-the-vans"
-        }
-       },
-       {
-        "text": "Through the window he's asleep in the back booth.",
-        "effects": {
-         "moneyWeeks": -1
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 3,
-          "respect": 1
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "put-money-in-my-cafe",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "both-somehow"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -382,9 +571,121 @@
       "slot": "mum",
       "pick": "mum"
      }
-    ]
+    ],
+    "talk": {
+     "start": "v1",
+     "nodes": {
+      "v1": {
+       "who": "pal",
+       "say": [
+        "{pal.short} leans across her. \"She only got in to wave me off,\" he says. \"That was three weeks ago.\""
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"Is she any good?\"",
+         "tone": "calm",
+         "goto": "v2"
+        },
+        {
+         "id": "lift",
+         "label": "\"Mum, d'you want a lift home?\"",
+         "tone": "honest",
+         "end": "lift"
+        }
+       ]
+      },
+      "v2": {
+       "who": "pal",
+       "say": [
+        "He puts his hand up by his mouth. \"She gets out at every house,\" he says. \"She has a cup of tea with them. We used to do nineteen. We did three yesterday.\""
+       ],
+       "replies": [
+        {
+         "id": "told",
+         "label": "\"Have you told her?\"",
+         "tone": "honest",
+         "goto": "v3"
+        },
+        {
+         "id": "leave",
+         "label": "\"She looks happy, though.\"",
+         "tone": "kind",
+         "end": "leave"
+        },
+        {
+         "id": "lift2",
+         "label": "\"Mum. Come on. Get in mine.\"",
+         "tone": "cold",
+         "end": "lift"
+        }
+       ]
+      },
+      "v3": {
+       "who": "pal",
+       "say": [
+        "\"Have I hell,\" he says. He's doing the eyebrows again. \"She'd take it off you.\""
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"I'm not doing it twice.\"",
+         "tone": "confident",
+         "end": "leave"
+        },
+        {
+         "id": "lift3",
+         "label": "\"Mum? Out you get.\"",
+         "tone": "cold",
+         "end": "lift"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "leave": [
+       {
+        "text": "\"Yeah,\" he says. He looks at the clock. He's got sixteen drops left. Your mum's got the biscuits open. \"Who's this one?\" she says. \"Is she the one with the hip?\"",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -3
+         },
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "kept-the-vans"
+        }
+       }
+      ],
+      "lift": [
+       {
+        "text": "\"I'm at WORK,\" says your mum. The window goes up. He's saying something to you through the glass. He's not very good at it. It might be thanks.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 5
+         },
+         {
+          "slot": "mum",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "kept-the-vans"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, your mate"
+   "hint": "There's a van pulled up next to you",
+   "requires": [
+    "arc.path=='vans'"
+   ]
   }
  ]
 }

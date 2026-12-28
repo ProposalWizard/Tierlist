@@ -1,8 +1,8 @@
 {
  "id": "arc-the-new-signing",
- "title": "He signs for us",
+ "title": "Goal side",
  "owner": "rival",
- "summary": "The centre half from the other club, the one who has kicked you for years, signs for your club on loan until January. Pre-season you're put in a room together, and you promise the gaffer there'll be no trouble. A season on, he's gone back, and you play him again.",
+ "summary": "{rival.name}'s been kicking you for years. Now he's in your canteen, in your tracksuit, on loan for three months. The gaffer's put the two of you in a room together. And he can't stop marking you. He's doing it in the queue for the beans.",
  "size": "medium",
  "about": {
   "who": [
@@ -36,7 +36,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "You play his club again. {rival.short} doesn't come over, and your shins say he hasn't changed.",
+    "text": "You see {rival.short} at the services, late on. There's one pasty left, and he gets to it first. He doesn't look round.",
     "npc": [
      {
       "slot": "rival",
@@ -74,23 +74,23 @@
  "ends": [
   {
    "id": "room-mates",
-   "title": "Room-mates",
-   "text": "The centre half who kicked you for years was your room-mate for half a season. You still talk."
+   "title": "Force of habit",
+   "text": "You had {rival.short} for three months. He knows your shins better than the physio. If anybody kicks you, he rings up to see who it was."
   },
   {
    "id": "same-as-ever",
-   "title": "Same as ever",
-   "text": "He was your team-mate for half a season. He still kicks you."
+   "title": "Didn't see you there",
+   "text": "You had {rival.short} for three months. He's stood on your foot in three different counties. He's never once seen you there."
   }
  ],
  "promises": {
   "p-no-trouble": {
    "id": "p-no-trouble",
    "to": "manager",
-   "text": "No trouble with {rival.short} while he's here",
+   "text": "No trouble with {rival.short}",
    "due": {
     "weeks": [
-     2,
+     3,
      6
     ]
    },
@@ -101,9 +101,9 @@
      "share"
     ]
    },
-   "dueText": "Until the end of the pre-season trip",
+   "dueText": "Till the gaffer stops asking",
    "kept": {
-    "text": "You said there'd be no trouble, and there wasn't.",
+    "text": "The gaffer's stopped asking you how it's going.",
     "npc": [
      {
       "slot": "manager",
@@ -112,7 +112,7 @@
     ]
    },
    "broken": {
-    "text": "You said there'd be no trouble.",
+    "text": "The gaffer's heard about it. He'd sooner not have.",
     "npc": [
      {
       "slot": "manager",
@@ -132,14 +132,14 @@
  "beats": [
   {
    "id": "nsg-1",
-   "title": "He signs",
+   "title": "Three months",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nsg-1",
-    "title": "He signs",
+    "title": "Three months",
     "category": "squad",
-    "place": "compound:office",
+    "place": "compound:corridor",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -148,12 +148,13 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "gamesLeft>=10"
      ]
     },
     "setup": [
-     "{rival.name} is in the canteen in your club's tracksuit. He's on loan until January. Last time you saw him he was standing on your foot at a corner.",
-     "{if mem(rival,'came-to-see-me-in-hospital')}You sat by his hospital bed once with a bag of grapes.{/if}",
-     "{if mem(rival,'squared-up-in-the-tunnel')}You squared up to him in a tunnel once.{/if}"
+     "{manager.short}'s stood in front of the canteen door. He's got an arm on each side of it."
     ],
     "talk": {
      "start": "n1",
@@ -161,31 +162,27 @@
       "n1": {
        "who": "manager",
        "say": [
-        "The gaffer calls you in. \"I know. I know what he's like. I need a centre half till January. I'm putting him in with you on the trip. Any trouble?\""
+        "\"You're early,\" he says. \"How was the traffic?\" He's not moving. \"Only there's somebody in there. I've got him for three months. I needed a centre half.\""
        ],
        "replies": [
         {
-         "id": "no",
-         "label": "\"No trouble. I promise.\"",
+         "id": "who",
+         "label": "\"Who is it?\"",
          "tone": "calm",
-         "end": "promised",
-         "promise": "p-no-trouble"
-        },
-        {
-         "id": "why",
-         "label": "\"Why me?\"",
-         "tone": "honest",
          "goto": "n2"
         },
         {
-         "id": "move",
-         "label": "\"Put him with someone else.\"",
+         "id": "not",
+         "label": "\"It's not him, is it?\"",
          "tone": "fiery",
-         "end": "refused"
+         "goto": "n2",
+         "set": [
+          "him"
+         ]
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Look over his shoulder.",
          "silent": true,
          "goto": "n2"
         }
@@ -194,19 +191,49 @@
       "n2": {
        "who": "manager",
        "say": [
-        "\"Because if you two get on, the rest will.\""
+        "{if said:him}\"Well,\" he says. \"It's a sort of him.\"{/if} It's {rival.name}. He's got your tracksuit on, and he's got your beans.",
+        "{if mem(rival,'came-to-see-me-in-hospital')}Last time but one, he was in a bed, and you'd brought him grapes.{/if}{if mem(rival,'squared-up-in-the-tunnel')}Last time, you were nose to nose in a tunnel.{/if}",
+        "{if !mem(rival,'squared-up-in-the-tunnel')}Last time you saw him, he was stood on your foot.{/if}",
+        "\"I've put you in with him, for the hotel,\" says the gaffer. \"Is there going to be any trouble?\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Fine. No trouble.\"",
+         "id": "no",
+         "label": "\"No. No trouble.\"",
          "tone": "calm",
          "end": "promised",
          "promise": "p-no-trouble"
         },
         {
+         "id": "why",
+         "label": "\"Why me?\"",
+         "tone": "honest",
+         "goto": "n3"
+        },
+        {
          "id": "move",
-         "label": "\"Put him with someone else.\"",
+         "label": "\"Put him in with somebody else.\"",
+         "tone": "fiery",
+         "end": "refused"
+        }
+       ]
+      },
+      "n3": {
+       "who": "manager",
+       "say": [
+        "\"Well, you know him,\" he says. \"Nobody else has ever spoken to him.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Right. No trouble.\"",
+         "tone": "kind",
+         "end": "promised",
+         "promise": "p-no-trouble"
+        },
+        {
+         "id": "move",
+         "label": "\"I've not spoken to him. He kicks me.\"",
          "tone": "fiery",
          "end": "refused"
         }
@@ -216,7 +243,7 @@
      "ends": {
       "promised": [
        {
-        "text": "He writes your names on the rooming list in pencil and goes over it in pen.",
+        "text": "\"Good lad,\" he says. \"I told him you'd say that.\" He opens the door for you. Once you're in, he shuts it again, quick.",
         "npc": [
          {
           "slot": "manager",
@@ -232,7 +259,10 @@
       ],
       "refused": [
        {
-        "text": "\"Tough.\" He writes your names on the list in pen.",
+        "text": "\"It's a twin,\" he says. \"You don't have to marry him.\" He puts you in with him.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "manager",
@@ -261,11 +291,11 @@
      }
     ]
    },
-   "hint": "A rival has signed for your club"
+   "hint": "The gaffer's stood in front of the canteen"
   },
   {
    "id": "nsg-2",
-   "title": "The room",
+   "title": "Who did that?",
    "stage": "3d",
    "after": {
     "beat": "nsg-1",
@@ -277,9 +307,9 @@
    "n": 2,
    "event": {
     "id": "arc-nsg-2",
-    "title": "The room",
+    "title": "Who did that?",
     "category": "squad",
-    "place": "away:hotel-room",
+    "place": "away:hotel",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -287,12 +317,11 @@
     "speaker": "rival",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "Pre-season, a hotel by a lake. Two single beds a yard apart. {rival.short} has unpacked first and taken the bed by the window, and he's ironing his socks."
+     "He's still marking you. He does it in the dinner queue. He's always in between you and the beans. Now you're in a hotel, with two beds, and he's got the one by the window. He's ironing his socks. You've got yours off."
     ],
     "talk": {
      "start": "r1",
@@ -300,34 +329,61 @@
       "r1": {
        "who": "rival",
        "say": [
-        "\"Before you say anything. I always take the window. And I always iron my socks. Fourteen years.\""
+        "He's having a look at your shins. \"That's one of mine,\" he says. \"That's mine. That's mine and all.\" He's stopped ironing. \"Who did that?\""
        ],
        "replies": [
         {
-         "id": "laugh",
-         "label": "Laugh.",
+         "id": "who",
+         "label": "\"Dunno. Some lad.\"",
          "tone": "kind",
          "end": "laugh"
         },
         {
-         "id": "share",
-         "label": "\"Do mine and we're fine.\"",
+         "id": "socks",
+         "label": "\"Do my socks and I'll tell you.\"",
          "tone": "confident",
          "end": "share",
          "told": "do-my-socks"
         },
         {
+         "id": "sorry",
+         "label": "\"Are you going to say sorry?\"",
+         "tone": "honest",
+         "goto": "r2"
+        },
+        {
          "id": "window",
-         "label": "\"I'm having the window.\"",
+         "label": "\"Get off my bed. I want the window.\"",
          "tone": "fiery",
          "end": "fight",
          "told": "having-the-window"
+        }
+       ]
+      },
+      "r2": {
+       "who": "rival",
+       "say": [
+        "\"What for?\" he says. He does the other side of the sock. \"Oh. What, all of them?\""
+       ],
+       "replies": [
+        {
+         "id": "all",
+         "label": "\"Start with the left.\"",
+         "tone": "confident",
+         "end": "sorry"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "leave",
+         "label": "\"Forget it.\"",
+         "tone": "calm",
          "end": "laugh"
+        },
+        {
+         "id": "window",
+         "label": "\"I'm having that window.\"",
+         "tone": "fiery",
+         "end": "fight",
+         "told": "having-the-window"
         }
        ]
       }
@@ -335,9 +391,10 @@
      "ends": {
       "laugh": [
        {
-        "text": "He laughs too, after a second. You stay up till one talking about every time he's kicked you. He remembers every one.",
+        "text": "\"Well, that's terrible, that,\" he says. \"That's just kicking.\" He's really put out about it. You're up till one. He goes through all of his. He's got the dates.",
         "effects": {
-         "team": 2
+         "team": 2,
+         "energy": -5
         },
         "npc": [
          {
@@ -357,20 +414,20 @@
          "set": {
           "room": 1
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "share": [
        {
-        "text": "He irons your socks. Then he irons your pants without asking. You decide not to ask.",
+        "text": "You tell him it was a gate. You were seven. \"Oh, a gate,\" he says. He's ever so relieved. He does you a crease down the front of both socks. Then he does your pants.",
         "effects": {
-         "team": 1
+         "team": 1,
+         "energy": -3
         },
         "npc": [
          {
           "slot": "rival",
-          "bond": 8,
+          "bond": 10,
           "grudge": -4
          }
         ],
@@ -385,21 +442,60 @@
          "set": {
           "room": 1
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
-      "fight": [
+      "sorry": [
        {
-        "text": "It ends with both of you in the corridor at midnight and the gaffer in his dressing gown.",
+        "text": "He looks at the left one for a bit. \"That was the ref's fault, that,\" he says. He goes down to the machine, and he comes back with two bags of crisps. He's stood on yours. It might have been an accident.",
         "effects": {
-         "boss": -3,
-         "team": -2
+         "energy": -3
         },
         "npc": [
          {
           "slot": "rival",
+          "bond": 8,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "roomed-with-me-on-the-trip",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "room": 1
+         }
+        }
+       }
+      ],
+      "fight": [
+       {
+        "text": "It's midnight, and there's a mattress in the corridor. You've got one end of it and he's got the other. The gaffer comes out in his dressing gown. He has a look, and he goes back in.",
+        "effects": {
+         "boss": -4,
+         "team": -2,
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4,
           "grudge": 12
+         },
+         {
+          "slot": "manager",
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "fought-the-new-signing",
+          "strength": 2
          }
         ],
         "arc": {
@@ -409,8 +505,7 @@
         },
         "promiseBroken": [
          "p-no-trouble"
-        ],
-        "cutscene": "cs-park-walk"
+        ]
        }
       ]
      }
@@ -428,29 +523,29 @@
      }
     ]
    },
-   "hint": "The pre-season trip"
+   "hint": "You're in with him, at the hotel"
   },
   {
    "id": "nsg-3",
-   "title": "January",
+   "title": "He's only got an iron",
    "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "weeks": [
-     14,
-     18
+     11,
+     13
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-nsg-3",
-    "title": "January",
+    "title": "He's only got an iron",
     "category": "squad",
     "place": "compound:dressing-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "rival",
     "trigger": {
      "when": [
@@ -458,78 +553,11 @@
      ]
     },
     "setup": [
-     "January. {rival.short}'s loan is up. He's clearing his peg into a holdall.",
-     "{if told(do-my-socks)}There's a pair of your socks on top of his holdall, ironed flat.{/if}",
-     "{if told(having-the-window)}\"You can have the window now,\" he says.{/if}"
+     "That's {rival.short}'s three months.{if !sameClub} You've gone already. You've come back to see him off.{/if} He's doing his peg. He's only got a bag and an iron. He's been at it since nine.",
+     "{if told(do-my-socks)}There's a pair of yours on the bench. They've got a crease in them.{/if}",
+     "{if told(having-the-window)}\"You can have the window now,\" he says. \"If you want it.\"{/if}"
     ],
-    "choices": [
-     {
-      "id": "see",
-      "label": "Help him carry it to the car.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.room==1",
-        "text": "He gives you the iron. \"You'll need it.\" You don't, but you keep it.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "mates"
-         }
-        }
-       },
-       {
-        "text": "He lets you carry the holdall and says nothing the whole way.",
-        "npc": [
-         {
-          "slot": "rival",
-          "grudge": -2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "cold"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "nod",
-      "label": "Nod from across the room.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.room==1",
-        "text": "He nods back. He's left a pair of ironed socks on your peg.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "mates"
-         }
-        }
-       },
-       {
-        "text": "He nods and zips the holdall.",
-        "arc": {
-         "set": {
-          "path": "cold"
-         }
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -540,27 +568,168 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "rival",
+       "say": [
+        "\"He's not said anything, has he?\" he says. \"The gaffer?\" He's folding up a bib. It's not even his. \"Not that I'm bothered.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "Go up and see the gaffer.",
+         "tone": "kind",
+         "end": "ask"
+        },
+        {
+         "id": "what",
+         "label": "\"What about?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "no",
+         "label": "\"Not to me.\"",
+         "tone": "cold",
+         "end": "cold"
+        }
+       ]
+      },
+      "s2": {
+       "who": "rival",
+       "say": [
+        "\"No, nothing,\" he says. \"Nothing. No.\" He's folded it down to about the size of a stamp."
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "Go up and see the gaffer.",
+         "tone": "kind",
+         "end": "ask"
+        },
+        {
+         "id": "carry",
+         "label": "\"D'you want a hand with that?\"",
+         "tone": "calm",
+         "end": "carry"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ask": [
+       {
+        "if": "arc.room==1",
+        "text": "\"Who?\" says the gaffer. He asks you how the traffic was. When you get back down, he's got his coat on. \"It's money, isn't it?\" he says. He gives you the iron.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "mates"
+         }
+        }
+       },
+       {
+        "text": "\"You put a mattress in my corridor,\" says the gaffer. When you get back down, he's got his coat on. \"What did he say?\" he says. You tell him it's money.",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "grudge": -8
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "mates"
+         }
+        }
+       }
+      ],
+      "carry": [
+       {
+        "if": "arc.room==1",
+        "text": "\"What, with an iron?\" he says. He lets you have the bag. He walks on the inside, as far as the car, so you can't get past him.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "mates"
+         }
+        }
+       },
+       {
+        "text": "\"What, with an iron?\" he says. He gives you the bag. There's nothing in it. He goes back for the bib.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2,
+          "grudge": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cold"
+         }
+        }
+       }
+      ],
+      "cold": [
+       {
+        "text": "\"No,\" he says. \"No, he'd have said.\" He goes round and shakes hands with everybody. He does the physio twice. You're in the shower.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cold"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "January: the loan ends"
+   "hint": "That's his three months"
   },
   {
    "id": "nsg-4",
-   "title": "The first corner",
+   "title": "One pasty",
    "stage": "3d",
    "after": {
-    "beat": "nsg-1",
-    "seasons": [
-     1,
-     1
+    "beat": "nsg-3",
+    "weeks": [
+     14,
+     30
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-nsg-4",
-    "title": "The first corner",
+    "title": "One pasty",
     "category": "squad",
-    "place": "stadium:tunnel",
+    "place": "driving:motorway",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -568,26 +737,36 @@
     "speaker": "rival",
     "trigger": {
      "when": [
-      "walkout"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. You're playing his club. {rival.short} is in the tunnel in their kit.",
-     "{if arc.path=='mates'}His socks are ironed. You can tell from here.{/if}"
+     "The services, about ten at night. There's one pasty left. Somebody gets in between you and it. He's got his back to you, and he's got his arms out a bit. You'd know that back anywhere."
     ],
     "choices": [
      {
       "id": "hug",
-      "label": "Go over.",
+      "label": "\"You're marking me.\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='mates'",
-        "text": "He hugs you in the tunnel. At the first corner he stands on your foot, same as ever, and whispers \"window\".",
+        "text": "\"Sorry,\" says {rival.short}. \"Sorry. Force of habit.\" He gives you half. His coach goes without him, so you've got to run him home. It's two hours. He's got the light on, looking at your shins. \"That was never a tackle,\" he says.",
+        "effects": {
+         "energy": -5
+        },
         "npc": [
          {
           "slot": "rival",
-          "bond": 4
+          "bond": 8,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "drove-me-home-from-the-services",
+          "strength": 2
          }
         ],
         "arc": {
@@ -595,31 +774,36 @@
         }
        },
        {
-        "text": "He looks at you like a centre half. At the first corner he stands on your foot.",
+        "text": "\"Am I?\" says {rival.short}. He looks at where he's stood. He moves over about an inch. He gets the pasty. He stops at your shins on his way past. \"Who's been at that?\" he says.",
         "npc": [
          {
           "slot": "rival",
-          "grudge": 4
+          "bond": 4,
+          "grudge": -3
          }
         ],
         "arc": {
-         "end": "same-as-ever"
+         "end": "room-mates"
         }
        }
       ]
      },
      {
       "id": "stay",
-      "label": "Stay in the line.",
-      "tone": "calm",
+      "label": "Dummy him.",
+      "tone": "reckless",
       "outcomes": [
        {
         "if": "arc.path=='mates'",
-        "text": "He winks. He still stands on your foot at the first corner.",
+        "text": "You go left, and you go right. He goes for both. You've got it. \"That was a dive,\" says {rival.short}. He tells the woman on the till. He's still telling her when your lift goes.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "rival",
-          "bond": 2
+          "bond": 3,
+          "respect": 4
          }
         ],
         "arc": {
@@ -627,11 +811,12 @@
         }
        },
        {
-        "text": "At the first corner he stands on your foot, and the referee doesn't see it.",
+        "text": "You go left, and you go right. You've got it. Then he stands on your foot. \"Sorry,\" says {rival.short}. \"Didn't see you there.\"",
         "npc": [
          {
           "slot": "rival",
-          "grudge": 2
+          "grudge": 3,
+          "respect": 2
          }
         ],
         "arc": {
@@ -653,7 +838,7 @@
      }
     ]
    },
-   "hint": "A season on, you play his team"
+   "hint": "You've stopped at the services"
   }
  ]
 }

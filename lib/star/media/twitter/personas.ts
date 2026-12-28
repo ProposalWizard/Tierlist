@@ -71,7 +71,7 @@ export const PERSONAS: Persona[] = [
   {
     id: "insider", label: "Transfer insider (the 'deal sealed' man)", handle: "@DiegoFerranteHQ", name: "Diego Ferrante", archetype: "insider",
     followers: 6_400_000, tick: "blue", glyph: "scoop", tint: "#1d4ed8", tint2: "#60a5fa",
-    voice: V({ register: "neutral", emoji: 0.2, exclaim: 0 }), emoji: ["🔒", "✍️", "🤝", "🔴"],
+    voice: V({ register: "neutral", emoji: 0.2, exclaim: 0 }), emoji: ["🔒", "✍️", "🤝", "📄"],
     interests: { transfer: 1, rumour: 1, contract: 1, manager: 0.9, award: 0.4 }, rate: 1.6,
     catchphrases: ["SEALED AND STAMPED ✍️🔒", "Stamp it 🔒", "Ink is drying ✍️", "Signed, sealed, sorted 🔒"],
   },
@@ -129,7 +129,7 @@ export const PERSONAS: Persona[] = [
   {
     id: "ranter", label: "Shouty fan-channel ranter", handle: "@BigDaveUnleashed", name: "Big Dave Unleashed", archetype: "pundit", platform: "youtube",
     followers: 1_200_000, tick: "blue", glyph: "mic", tint: "#dc2626", tint2: "#fde047",
-    voice: V({ register: "raw", caps: 0.7, emoji: 0.4, exclaim: 0.6 }), emoji: ["😤", "🤬", "🔴", "🗣️"],
+    voice: V({ register: "raw", caps: 0.7, emoji: 0.4, exclaim: 0.6 }), emoji: ["😤", "🤬", "🔥", "🗣️"],
     interests: { drama: 1, shame: 1, manager: 1, derby: 0.9, title: 0.8, opinion: 1, goal: 0.5 }, rate: 1.4, focus: "yours",
     catchphrases: ["I'M NOT HAVING IT", "WAKE UP", "BOTTLE JOB", "absolute SHAMBLES", "I SAID IT FIRST"],
   },
@@ -186,7 +186,7 @@ export const PERSONAS: Persona[] = [
   {
     id: "womenFan", label: "Woman fan / away days", handle: "@AwayEndAnna", name: "Anna | Away End", archetype: "fan",
     followers: 9_400, glyph: "scarf", tint: "#14b8a6", tint2: "#f0abfc",
-    voice: V({ register: "casual", lowercase: 0.7, emoji: 0.5, punctuation: "none" }), emoji: ["🧣", "🚆", "🙌", "💙"],
+    voice: V({ register: "casual", lowercase: 0.7, emoji: 0.5, punctuation: "none" }), emoji: ["🧣", "🚆", "🙌", "🫶"],
     interests: { goal: 1, derby: 1, drama: 0.9, table: 0.8, shame: 0.7, trophy: 1, debut: 0.7 }, rate: 1.1, side: "yours",
     catchphrases: ["4 hours on a train for this", "never missed an away day", "the away end was BOUNCING"],
   },
@@ -424,7 +424,7 @@ export const PERSONAS: Persona[] = [
     followers: 520_000, tick: "blue", glyph: "scoop", tint: "#1e293b", tint2: "#7dd3fc",
     voice: V({ register: "formal", caps: 0, emoji: 0, punctuation: "clean" }), emoji: [],
     interests: { transfer: 1, contract: 1, manager: 1, rumour: 0.7, form: 0.3 }, rate: 1,
-    catchphrases: ["Story confirmed.", "More to follow.", "Talks ongoing."],
+    catchphrases: ["Story confirmed.", "More to follow.", "That's all I have."],
   },
   {
     id: "rumourMill", label: "Tier-4 rumour aggregator", handle: "@RumourMillDaily", name: "Rumour Mill Daily", archetype: "aggregator",

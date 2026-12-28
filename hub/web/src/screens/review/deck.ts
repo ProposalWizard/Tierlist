@@ -116,7 +116,8 @@ export class Deck {
   loop(loop = !this.state.loop) { this.set({ loop }); }
   part(part: Part | null) { this.set({ part }); }
   mute(muted = !this.state.muted) { keep.set("muted", muted ? "1" : null); this.set({ muted }); this.sound(); }
-  volume(volume: number) { keep.set("volume", String(volume)); this.set({ volume, muted: volume === 0 }); this.sound(); }
+  /** All the way down is the same as off, so the button beside it brings back what you had. */
+  volume(volume: number) { if (!volume) return this.mute(true); keep.set("volume", String(volume)); this.set({ volume }); this.mute(false); }
   hear(heard: 0 | 1) { this.set({ heard }); this.sound(); }
   private sound() { this.sides.forEach((s, i) => { if (s) { s.el.muted = this.state.muted || (!!this.sides[0] && !!this.sides[1] && i !== this.state.heard); s.el.volume = this.state.volume; } }); }
   close() { cancelAnimationFrame(this.raf); cancelAnimationFrame(this.rewind); this.all.forEach((s) => s.off()); }

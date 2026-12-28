@@ -8,10 +8,11 @@
  *
  * THE ORDER
  *   0 a match you left      "Match not finished", when the game opens again
- *   1 a person needs you    the dugout news, the armband, set pieces
+ *   1 a person needs you    the dugout news, the last warning or being
+ *                           dropped (youth.ts), the armband, set pieces
  *   2 something you earned  unlocked by you, a star rating, Player of the
- *                           Month, an achievement or a record, then the short
- *                           "+N energy" line
+ *                           Month, an achievement or a record, a new opening
+ *                           (loading/openings.ts), then the short "+N energy" line
  *   3 something new opened  a pointer, a story card, a new part of the game, a
  *                           new move. ONE A WEEK: the next waits a week
  *   4 news                  breaking news
@@ -33,24 +34,24 @@ import { gamesPlayed } from "./unlocks";
 
 export type HomePop =
   | "help" | "match"
-  | "dugout" | "captain" | "setpiece"
-  | "chain" | "star" | "potm" | "earned" | "achievement" | "energy"
-  | "tour" | "beat" | "opened" | "mechanic"
+  | "dugout" | "youth" | "captain" | "setpiece"
+  | "chain" | "star" | "potm" | "earned" | "achievement" | "opening" | "energy"
+  | "tour" | "beat" | "garden" | "opened" | "mechanic"
   | "news";
 
 export const POP_ORDER: readonly HomePop[] = [
   "help", "match",
-  "dugout", "captain", "setpiece",
-  "chain", "star", "potm", "earned", "achievement", "energy",
-  "tour", "beat", "opened", "mechanic",
+  "dugout", "youth", "captain", "setpiece",
+  "chain", "star", "potm", "earned", "achievement", "opening", "energy",
+  "tour", "beat", "garden", "opened", "mechanic",
   "news",
 ];
 /** The first matches of a new career, in the order they always came. */
 export const EARLY_ORDER: readonly HomePop[] = [
   "help", "match",
-  "dugout", "captain",
-  "chain", "star", "news", "potm", "earned", "achievement", "opened", "energy",
-  "tour", "beat", "mechanic", "setpiece",
+  "dugout", "youth", "captain",
+  "chain", "star", "news", "potm", "earned", "achievement", "opening", "opened", "energy",
+  "tour", "beat", "garden", "mechanic", "setpiece",
 ];
 
 /** What is waiting: each kind with the name of the one it would show ("beat": "phone"). */

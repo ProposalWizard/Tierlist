@@ -11,6 +11,7 @@ competition ... we should never have to generate one of these videos again until
 | `engine.py` | Renders one config: video + cover. v51/v57's ring, physics, badges, table and sound. |
 | `themes.json` | Colours per competition (our own drawing in its colours, never its logo). |
 | `teams.py` | Team lists + badges from ESPN (`python3 teams.py espn eng.1`). |
+| `skins/` | A full new look for a config (`"skin": "christmas"`): font, background, ring, badges, sound, mirrored run. Use one when a video must not look like a reupload. |
 | `batch.py` | Renders every config not in `done.json`, saves a check sheet, uploads video + cover to Frame.io. |
 | `seeds/` | Good chases per ring size (team count), ranked by the watch-time rule. Shared by every config. |
 | `used.json` | Which chase each video used, so no two videos (and not v51, seed 289) share one. |

@@ -68,6 +68,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
   const nm = nextMatch(c);
   const club = clubSlug(c.player.club);
   const opps = [lm, nm].filter((f): f is Fixture => !!f);
+  const isD = (f: Fixture | null) => !!f && (!!f.derby || isDerby(c.player.club, f.opponent));
   const sv = seasonOf(c);
   return {
     num: {
@@ -91,7 +92,9 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
       europe: !!c.europeanQualification,
       // The story world (job B): the last or next match is a derby; in this summer's tournament squad;
       // at one of the 26 clubs with their own hooks (unlocks.ts TOP26).
-      derby: o.derby ?? opps.some((f) => !!f.derby || isDerby(c.player.club, f.opponent)),
+      derby: o.derby ?? (isD(lm) || isD(nm)),
+      // 25 Dec 2026: "you've just beaten them" must mean the match just played, "derby week" the one coming.
+      lastDerby: o.derby ?? isD(lm), nextDerby: o.derby ?? isD(nm),
       inTournament: !!c.tournament?.selected && c.tournament.season === c.season,
       clubTop26: TOP26.includes(club),
       topOfLeague: sv.top, inDropZone: sv.inDropZone, inPlayOffs: sv.inPlayOffs, inPromotion: sv.inPromotion,

@@ -15,7 +15,7 @@
 import type * as THREE from "three";
 import type { Person3D } from "../people3d";
 import { atlasLayout, angleIndex, cardAngles, type CardSide, type CrowdMember, type CrowdPose, type CrowdSpot } from "./cast";
-import { poseAt, clapMoments } from "./people";
+import { poseAt, clapMoments, raiseArms } from "./people";
 
 type Three = typeof import("three");
 
@@ -37,6 +37,8 @@ export interface CardBake {
   base: Record<CrowdPose, number[]>;
   /** Where a seated look's hips are, from his feet's spot (metres, his own frame): the chair goes under them. */
   seat: { y: number; z: number } | null;
+  /** The first of the two arms-up frames (0: none were taken). */
+  up: number;
   bytes: number;
   ms: number;
   dispose(): void;
@@ -46,11 +48,13 @@ export interface CardBake {
  * Photograph `looks` (one array per pose) into one picture. `cell`: a cell's width in pixels.
  * `side`: "full" from every side (eight angles); "front" or "back": that half only (five, side to side).
  */
-export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partial<Record<CrowdPose, CardLook[]>>, o: { cell: number; side: CardSide }): CardBake {
+export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partial<Record<CrowdPose, CardLook[]>>, o: { cell: number; side: CardSide; up?: boolean }): CardBake {
   const t0 = performance.now();
+  // a crowd that will erupt (CrowdOptions.beats) has two more frames: both arms up, and half way down
+  const FR = CARD_FRAMES + (o.up ? 2 : 0);
   const angles = cardAngles(o.side);
   const poses = (Object.keys(looks) as CrowdPose[]).filter((k) => looks[k]?.length);
-  const total = poses.reduce((s, k) => s + looks[k]!.length, 0) * CARD_FRAMES * angles.n;
+  const total = poses.reduce((s, k) => s + looks[k]!.length, 0) * FR * angles.n;
   const L = atlasLayout(total, o.cell);
   const rt = new T.WebGLRenderTarget(L.w, L.h, { samples: 4, colorSpace: T.SRGBColorSpace, depthBuffer: true });
   // mip levels (a far card samples a smaller picture: no shimmer); made after each cell, a small job on the chip
@@ -94,9 +98,11 @@ export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partia
       const clap = pose === "sit" ? "sitclap" : "applause";
       const still = pose === "sit" ? "sitidle" : "idle";
       const [apart, shut] = clapMoments(T, p, clap);
-      const frames: [string, number][] = [[still, 0.35], [clap, apart], [clap, shut]];
-      for (const [clip, t] of frames) {
+      const frames: [string, number, number?][] = [[still, 0.35], [clap, apart], [clap, shut]];
+      if (o.up) frames.push([still, 0.35, 1], [still, 0.35, 0.25]);
+      for (const [clip, t, arms] of frames) {
         poseAt(p, clip, t);
+        if (arms !== undefined) raiseArms(T, p, arms, 1);
         if (pose === "sit" && !seat && clip === still) {
           // the chair's seat: just under the thighs, between the hips and the knees
           const hips = p.bones.Hips; const knee = p.bones.LeftLeg;
@@ -151,7 +157,7 @@ export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partia
   renderer.setClearColor(prevColor, prevAlpha);
   renderer.shadowMap.enabled = prevShadow;
   return {
-    texture: out.texture, w: L.w, h: L.h, cols: L.cols, rows: L.rows, cw: L.cw, ch: L.ch, angles, base, seat,
+    texture: out.texture, w: L.w, h: L.h, cols: L.cols, rows: L.rows, cw: L.cw, ch: L.ch, angles, base, seat, up: o.up ? CARD_FRAMES : 0,
     bytes: Math.round(L.w * L.h * 4 * 4 / 3), ms: Math.round(performance.now() - t0),
     dispose: () => out.dispose(),
   };
@@ -183,6 +189,8 @@ uniform vec4 uGrid;     // cols, atlas w, atlas h, cell w
 uniform float uCellH;
 uniform vec2 uSize;
 uniform float uNear;
+uniform vec4 uBeats;    // up to three moments the crowd erupts (s, -1 none), how high it leaps (m)
+uniform float uUp;      // the first arms-up frame, 0 none
 varying vec2 vUv;
 varying vec4 vBox;
 varying float vShade;
@@ -200,12 +208,20 @@ void main() {
   float ai = n > 7.5 ? mod(floor((deg - uAng.x) / uAng.y + 0.5) + n, n) : clamp(floor((dm + mid - uAng.x) / uAng.y + 0.5), 0.0, n - 1.0);
   float k = fract(uTime * uMood.z * iRate + iLook.y);
   float frame = k < 0.5 ? uMood.x : uMood.y;
+  // an eruption (cast.ts erupt says the same)
+  float lift = 0.0, on = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float b = i == 0 ? uBeats.x : i == 1 ? uBeats.y : uBeats.z;
+    float a = uTime - b - iLook.y * 0.3;
+    if (b >= 0.0 && a > 0.0 && a < 2.6) { lift = max(lift, max(0.0, sin(a * 11.0)) * exp(-a * 0.8)); on = 1.0; }
+  }
+  if (uUp > 0.5 && on > 0.5 && fract(iLook.y * 7.0) > 0.22) frame = uUp + (lift > 0.35 ? 0.0 : 1.0);
   float cell = iLook.x + frame * n + ai;
   float cx = mod(cell, uGrid.x), cy = floor(cell / uGrid.x);
   vec2 len = vec2(length(toCam), 0.0);
   vec2 dir = toCam / max(len.x, 1e-4);
   vec3 right = vec3(dir.y, 0.0, -dir.x);
-  float bob = uMood.w * max(0.0, sin(6.2831853 * (uTime * uMood.z * iRate + iLook.y)));
+  float bob = uMood.w * max(0.0, sin(6.2831853 * (uTime * uMood.z * iRate + iLook.y))) + lift * uBeats.w;
   vec3 p = base + right * (position.x * uSize.x) + vec3(0.0, position.y * uSize.y + bob, 0.0);
   float u = iLook.z < 0.0 ? 1.0 - uv.x : uv.x;
   vUv = vec2((cx + u) * uGrid.w / uGrid.y, (cy + uv.y) * uCellH / uGrid.z);
@@ -248,6 +264,8 @@ export interface Cards {
   mesh: THREE.Mesh;
   /** The crowd's mood on the cards: which frames they swap between, how fast, how much they bob. */
   setMood(mood: "idle" | "clap" | "cheer"): void;
+  /** The moments (s, on tick's clock, three at most) the whole crowd leaps with its arms up, `high` metres. */
+  setBeats(beats: readonly number[], high?: number): void;
   /** Each frame: the clock (seconds). */
   tick(t: number): void;
   setLight(k: number): void;
@@ -303,6 +321,7 @@ export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[],
       uTexel: { value: new T.Vector2(1 / bake.w, 1 / bake.h) },
       uInk: { value: o.ink ?? 0.8 },
       uNear: { value: o.nearCut ?? 0 },
+      uBeats: { value: new T.Vector4(-1, -1, -1, 0) }, uUp: { value: bake.up },
     }]),
     vertexShader: VERT, fragmentShader: FRAG, fog: true,
   });
@@ -313,6 +332,7 @@ export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[],
   return {
     mesh, count: n,
     setMood(m) { (mat.uniforms.uMood.value as THREE.Vector4).set(...MOODS[m]); },
+    setBeats(b, high = 0.24) { (mat.uniforms.uBeats.value as THREE.Vector4).set(b[0] ?? -1, b[1] ?? -1, b[2] ?? -1, high); },
     tick(t) { mat.uniforms.uTime.value = t; },
     setLight(k) { (mat.uniforms.uLight.value as THREE.Vector3).set(light.r * k, light.g * k, light.b * k); },
     setHidden(which) {

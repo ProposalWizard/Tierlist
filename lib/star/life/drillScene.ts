@@ -7,10 +7,10 @@
  * own step functions.
  *
  * Each ball is one of the match's own balls (v4):
- *  - on the volley / a header: the match's own volley and header chances (the
- *    strike screen's bouncing and floating ball, its timing ring, its rules);
- *  - the cut-back: a ball at your feet that the strike screen rolls (its own
- *    "bobble"), picked by the chance's seed (seedFor);
+ *  - on the volley / a header: the match's own volley and header chances, off
+ *    Den's short throw, hit on the pitch the match's way (airControl.ts);
+ *  - the cut-back: a ball at your feet, still on the strike screen like every
+ *    other ball at your feet (M42);
  *  - the dummy: one of the match's own defenders, standing still (a "hold"
  *    man, the free-kick wall's role): the engine's own block rule, so a low
  *    drive really hits him and a chip really clears him.
@@ -65,15 +65,6 @@ function engineKind(f: Feed): ScenarioKind {
   return f.engine === "volley" ? "volley" : f.engine === "header" ? "header" : "long_range";
 }
 
-/** The match's strike screen rolls a ball at your feet for about a third of seeds (CanvasMatch
- *  contactMotion: "bobble"). The cut-back takes the first seed from `base` that rolls; every
- *  other ball keeps `base`. Pure: the same night, the same seeds. */
-export function seedFor(f: Feed, base: number): number {
-  if (!f.rolling) return base;
-  for (let s = base; s < base + 200; s++) if (((Math.imul(s, 2654435761) >>> 0) % 100) < 35) return s;
-  return base;
-}
-
 /** One ball's scenario: the match's own chance of that kind with the ball moved to Den's spot,
  *  nobody in the way but the dummy, and Den (or nobody) in goal. */
 export function hundredScenario(f: Feed, rng: () => number): Scenario {
@@ -90,6 +81,8 @@ export function hundredScenario(f: Feed, rng: () => number): Scenario {
   // Den is short and slow: the engine's own reach multiplier (Scenario.keeperReach).
   if (f.keeper) sc.keeperReach = f.keeper.reach;
   const den = feederSpot(f);
+  // A volley or a header comes off his throw (M28): the ball leaves his hands and drops onto your spot (airLive.ts).
+  if (den && (f.engine === "volley" || f.engine === "header")) (sc as Scenario & { airFrom?: { x: number; y: number } }).airFrom = den;
   const also = den ? [den] : [];
   if (f.target.kind === "skip") also.push({ x: f.target.x + f.target.w, y: f.target.y }, { x: f.target.x - f.target.w, y: f.target.y });
   sc.viewport = closeFrame(sc.ball.x, sc.ball.y, also);

@@ -13,7 +13,7 @@
  *            ended(arc-the-snorer) · ended(arc-the-snorer:good-sleep|the-machine)  (a story is over,
  *            any way or one of these ways. Read from the save's finished stories, which keep their
  *            ending for good, so a follow-on story can wait for it; 28 Nov 2026)
- *   world:   club:chelsea · everClub:leeds-united · opponent:real-madrid · derby · clubTop26 ·
+ *   world:   club:chelsea · everClub:leeds-united · opponent:real-madrid · derby · lastDerby · nextDerby · clubTop26 ·
  *            seasonsAtClub>=3 · callUps>=1 · intlGoals>=1 · inTournament · ballonDor>=1 ·
  *            won(fa-cup) · won(league)>=2 · wonAt(league,sunderland) · has(heritage-room) ·
  *            book('watch-minute') · since('watch-minute')>=3 · just(birthday) · just(trophy:fa-cup)
@@ -55,7 +55,7 @@ export const FACT_NUMBERS = [
 export type FactNumber = (typeof FACT_NUMBERS)[number];
 export const FACT_FLAGS = ["lastLost", "lastWon", "injured", "hasPartner", "captain", "europe",
   // The story world (job B): the last or next match is a derby; in this summer's tournament squad; at one of the 26 hook clubs.
-  "derby", "inTournament", "clubTop26",
+  "derby", "lastDerby", "nextDerby", "inTournament", "clubTop26",
   // The season's shape (job J): top of the table, in the drop, in the play-off places, in the automatic places.
   "topOfLeague", "inDropZone", "inPlayOffs", "inPromotion"] as const;
 export type FactFlag = (typeof FACT_FLAGS)[number];

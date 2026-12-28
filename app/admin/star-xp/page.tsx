@@ -219,7 +219,7 @@ export default function XpBook() {
           ))}
           <div className="pt-3 text-[12px] font-black uppercase tracking-widest text-amber-300">Status</div>
           <Row book={book} k="other:clubOwner" label="Owning a club (over half of it)" value={cfg.clubOwner} def={DEFAULT_XP.clubOwner} step={1000} onValue={(n) => change({ ...cfg, clubOwner: n })} />
-          <Row book={book} k="other:topItem" label="Each level-5 thing you own" value={cfg.topItem} def={DEFAULT_XP.topItem} step={1000} onValue={(n) => change({ ...cfg, topItem: n })} />
+          <Row book={book} k="other:topItem" label="Each thing you own worth £100,000 or more" value={cfg.topItem} def={DEFAULT_XP.topItem} step={1000} onValue={(n) => change({ ...cfg, topItem: n })} />
           <Row book={book} k="other:island" label="A level-5 Private Island (instead of the above)" value={cfg.island} def={DEFAULT_XP.island} step={1000} onValue={(n) => change({ ...cfg, island: n })} />
           <Row book={book} k="other:president" label="President of a governing body" value={cfg.president} def={DEFAULT_XP.president} step={1000} onValue={(n) => change({ ...cfg, president: n })} />
         </>)}

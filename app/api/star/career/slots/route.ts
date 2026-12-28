@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createClientFor } from "@/lib/supabase/forRequest";
 import { isGuestUser } from "@/lib/guest/config";
 import { listOnlineSlots, type SlotListDb } from "@/lib/star/onlineSlots";
 import { NextResponse } from "next/server";
@@ -20,9 +20,9 @@ import { NextResponse } from "next/server";
  */
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const supabase = await createClient();
+    const supabase = await createClientFor(req);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || isGuestUser(user)) return NextResponse.json({ mode: "device-only" });
     const slots = await listOnlineSlots(supabase as unknown as SlotListDb, user.id);

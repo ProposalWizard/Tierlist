@@ -82,8 +82,8 @@ function useOffice(): [boolean, () => void] {
 /** ContractRenewal's own reason lines (SecondaryScreens.tsx), said by him. */
 export function contractOfferLine(reason: "form" | "star", club: string): string {
   return reason === "form"
-    ? `Outstanding form! Your performances have been exceptional — ${club} want to lock you in with an improved deal early.`
-    : "You've improved! The club recognise how much you have improved and are offering improved terms to reflect your standing.";
+    ? `They've stopped me in the corridor about you. ${club} want to give you a new deal, early. Before anybody else rings.`
+    : "Upstairs think you've got better. I said, have you only just noticed? Anyway. There's a new deal for you.";
 }
 
 /** Contract talks. A club offer is said in his office first; then the talks as before. */

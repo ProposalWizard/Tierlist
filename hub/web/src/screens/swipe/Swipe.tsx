@@ -1,6 +1,6 @@
 /** The swipe file: videos from anywhere that are worth learning from, and creators to work with. */
 import { Check, Plus } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "wouter";
 import { KIND_NAMES, KINDS } from "../../../../shared/lists";
 import { SITE_NAMES } from "../../../../shared/link";
@@ -15,7 +15,7 @@ import { canTake, From, Picture } from "./bits";
 import { choicesIn, fits, linkOf } from "./find";
 import { FromAnywhere } from "./FromAnywhere";
 import { OneExample } from "./One";
-import { useOpen, type Opener } from "./open";
+import { useOpen } from "./open";
 import { Partners } from "./Partners";
 import css from "./swipe.module.css";
 
@@ -37,7 +37,7 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
       {tabs}
       <Answer of={q} lines={8}>{() => !all.length && !away ? <Empty title="Nothing saved yet" action={may.edit && <Button go icon={Plus} onClick={() => setAdding({})}>Save an example</Button>}>See a video you wish we had made? Paste its link here.</Empty> : (
         <>
-          <FilterBar of={fl} search="Search the swipe file" views="swipe" items={[
+          <FilterBar of={fl} search="Search examples" views="swipe" items={[
             { label: "Platform", key: "platform", show: pick("platform", "Any platform", platforms) },
             { label: "Tag", key: "tag", show: pick("tag", "Any tag", plain(choicesIn(all, (s) => s.tags ?? []))) },
             { label: "Read by Claude", key: "read", show: <Pick aria-label="Read by Claude" empty="Read or not" value={fl.f.read || null} onValue={(v) => fl.set({ read: v ?? "" })} options={[{ value: "no", label: "Not read yet" }, { value: "yes", label: "Read" }]} /> },
@@ -46,7 +46,7 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
             { label: "Put away", key: "away", more: true, show: <Pick aria-label="Put away" empty="Only the ones in use" value={fl.f.away || null} onValue={(v) => fl.set({ away: v ?? "" })} options={[{ value: "yes", label: "Only the ones put away" }]} /> },
           ]} />
           {unread > 1 && may.edit && !away && !fl.n && <div className={css.line}><span className="dim s">Claude hasn't read {unread} of these.</span><ForClaude small kind="other" job="Write up the examples in the swipe file that have no write-up yet, newest first. For each one look at its contact sheet or picture in the hub, then save the hook, the beats with their times, why it works and what we should copy. Skip the ones with no frames, and tell me which those are.">For Claude</ForClaude></div>}
-          {shown.length ? <div className={css.grid}>{shown.map((s) => <Card key={s.id} s={s} sp={at} />)}</div>
+          {shown.length ? <div className={css.grid}>{shown.map((s) => <Card key={s.id} s={s} open={at.open} />)}</div>
             : link && may.edit && !away ? <Empty title="Not saved yet" action={<Button go icon={Plus} onClick={() => { setAdding({ link }); fl.clear(); }}>Save it</Button>}>{link}</Empty> : <Empty action={<Button onClick={fl.clear}>Clear the filters</Button>}>{away && !all.length ? "Nothing is put away." : "Nothing matches that."}</Empty>}
         </>
       )}</Answer>
@@ -58,11 +58,10 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
   );
 }
 
-/** The whole card opens it. It is a real link, so it can open in a new tab too. */
-function Card({ s, sp }: { s: SwipeView; sp: Opener }) {
-  const [now] = useSearchParams(), to = new URLSearchParams(now); to.set("open", s.id);
+/** The whole card opens it. It is a real link, so it can open in a new tab too. Drawn again only when the example itself changes. */
+const Card = memo(function Card({ s, open }: { s: SwipeView; open: (id: string) => void }) {
   return (
-    <Link href={`/swipe?${to}`} className={css.card} onClick={sp.mark}>
+    <Link href={`/swipe?open=${s.id}`} className={css.card} onClick={(e) => { e.preventDefault(); open(s.id); }}>
       <Picture of={s} />
       <div className={css.words}>
         <h3>{s.title}</h3>
@@ -71,7 +70,7 @@ function Card({ s, sp }: { s: SwipeView; sp: Opener }) {
       </div>
     </Link>
   );
-}
+});
 
 /** Drop a file or a link anywhere on the page, or paste one while no box is in use, and the save window opens with it. */
 function useDrop(on: boolean, start: (b: Begin) => void): boolean {

@@ -1,0 +1,19 @@
+"use client";
+import { useEffect, useRef } from "react";
+import { makeEdit, editDuration, type ClipStyle, type Edit } from "@/lib/star/goalClip/edit";
+import { drawEditFrame, prepareClipSprites } from "@/lib/star/goalClip/render";
+import type { GoalTrack } from "@/lib/star/goalClip/track";
+
+/* Episode 1 filming page, in a throwaway copy of the game only: today's own GOAL VIDEO (the one the feed shows after a match), drawn from the
+   recording of a goal, one picture at a time, at three times its usual size. The cut, the cameras and the drawing are the game's own. */
+export default function P() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { (async () => {
+    await prepareClipSprites("new", 20000); let edit: Edit | null = null;
+    (window as any).__clip = {
+      make: (tracks: GoalTrack[], style: ClipStyle, variant: number) => { edit = makeEdit(tracks, style, "new", variant); return { dur: editDuration(edit), w: edit.w, h: edit.h, shots: edit.shots.map(s => ({ angle: s.angle, from: s.from, to: s.to, rate: s.rate, replay: s.replay })), strike: tracks[0].strikeT, goal: tracks[0].goalT }; },
+      draw: (t: number, k: number) => { const c = ref.current!, e = edit!; if (c.width !== e.w * k) { c.width = e.w * k; c.height = e.h * k; } const x = c.getContext("2d")!; x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, e.w, e.h); drawEditFrame(x, e, t); return c.toDataURL("image/jpeg", .93); },
+    };
+  })(); }, []);
+  return <canvas ref={ref} />;
+}

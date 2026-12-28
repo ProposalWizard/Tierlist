@@ -3,9 +3,9 @@ import { applyPriceOverrides } from "./tuningStore";
 import {
   KIB_CANS_DEFAULT, BOOTS_CATALOGUE_DEFAULT, LIFESTYLE_ITEMS_DEFAULT,
   PRICE_SPECS, shopTierOf, KIB_CAN_TIERS,
-  BOOT_LEVELS, LIFESTYLE_LEVELS, SHOP_LEVEL_COUNT, baseIdOf,
+  BOOT_LEVELS, LIFESTYLE_LEVELS, SHOP_LEVEL_COUNT, SHOP_ITEMS_DEFAULT, baseIdOf, isOneOfEach, isPassGift, isTopThing, ownsAsGood, mineOf, afterBuying,
 } from "./shopDefaults";
-import { KIB_CAN_WAGE_WEEKS, WAGE_FLOOR } from "./economy";
+import { basicCanWeeks, KIB_CAN_WAGE_WEEKS, WAGE_FLOOR } from "./economy";
 
 /**
  * WHERE EACH ITEM SITS ON THE ONE CURVE.
@@ -91,16 +91,18 @@ export const LIFESTYLE_ITEMS: OwnedItem[] = applyPriceOverrides("lifestyle", LIF
  *  A price set at /star-tuning-dev for an item's own level still applies. */
 export const BOOTS_ALL_LEVELS: Boot[] = applyPriceOverrides("boots", BOOT_LEVELS);
 export const LIFESTYLE_ALL_LEVELS: OwnedItem[] = applyPriceOverrides("lifestyle", LIFESTYLE_LEVELS);
-export { SHOP_LEVEL_COUNT, baseIdOf };
+/** WHAT THE SHOP SELLS: one of each thing (Harry, 28 Nov 2026). The five levels above are only for things already owned. */
+export const SHOP_ITEMS: OwnedItem[] = applyPriceOverrides("items", SHOP_ITEMS_DEFAULT);
+export { SHOP_LEVEL_COUNT, baseIdOf, isOneOfEach, isPassGift, isTopThing, ownsAsGood, mineOf, afterBuying };
 
 /**
  * WHAT A CAN COSTS YOU — a slice of your OWN weekly wage (owners, 21 Sep
  * 2026: "the more your wage increases, the more the cans are priced at, so
- * they're always worth something"). A National League player on ★25 a week
- * pays about ★50 for a Basic; a Premier League star pays thousands. The
+ * they're always worth something"). A starter on £35 a week
+ * pays £35 for a Basic; a Premier League star pays thousands. The
  * catalogue's own `price` is only the fallback before a contract exists.
  */
 export function kibCanPrice(can: KibCan, weeklyWage: number): number {
   const wage = Math.max(WAGE_FLOOR, weeklyWage || 0);
-  return Math.max(1, Math.round(wage * KIB_CAN_WAGE_WEEKS[can.id]));
+  return Math.max(1, Math.round(wage * (can.id === "basic" ? basicCanWeeks(wage) : KIB_CAN_WAGE_WEEKS[can.id])));
 }

@@ -2,7 +2,7 @@
  "id": "arc-the-watch",
  "title": "The watch in the wash bag",
  "owner": "kid",
- "summary": "A veteran's watch goes missing from the dressing room and you saw the youngest lad by the bags. What you say decides who gets the blame. Weeks later the kid tells you why he took it, and the season after, the truth comes out one way or another.",
+ "summary": "A veteran's watch goes missing from the dressing room and the youngest lad was in there on his own that morning. What you say decides who gets the blame. The kid comes to you in the car park and tells you what he did with it. Weeks later somebody works out how to play back the corridor camera.",
  "size": "medium",
  "about": {
   "who": [
@@ -16,12 +16,14 @@
   ]
  },
  "start": {
-  "chance": 0.0061,
+  "chance": 0.0076,
   "tier": "common",
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -53,19 +55,25 @@
  "vars": {
   "said": "none",
   "helped": 0,
-  "deep": "none"
+  "deep": "none",
+  "how": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "second-chance",
-   "title": "Second chance",
-   "text": "You kept the kid's secret and got him out of it. He deleted the app, and he's still in the first team."
+   "title": "Not this Friday",
+   "text": "The watch is back on the right wrist. You're two hundred and ninety quid down. {kid.short} texts you every Friday, to say not this Friday."
   },
   {
    "id": "the-dressing-room-knows",
    "title": "The dressing room knows",
-   "text": "It came out, and everybody remembers which way you went."
+   "text": "Everybody knows now. There's a padlock on every peg in there. They had a whip-round for them, and nobody asked you."
+  },
+  {
+   "id": "the-laundry",
+   "title": "The laundry",
+   "text": "You sat outside the gaffer's office with him, and he kept his peg. If you ask the gaffer, it was the laundry."
   }
  ],
  "promises": {},
@@ -95,7 +103,8 @@
      ]
     },
     "setup": [
-     "{vet.name} has emptied his bag onto the bench twice. His watch is gone, the one his wife bought him when they won the league. You came in early this morning, and so did {kid.short}."
+     "{vet.short}'s wash bag is upside down on the bench. Razor, shower gel, half a banana. No watch.",
+     "It's the one his wife got him the year they won the league. You came in at half eight this morning. {kid.short} was already in here, on his own."
     ],
     "talk": {
      "start": "w1",
@@ -103,24 +112,24 @@
       "w1": {
        "who": "vet",
        "say": [
-        "\"You were in first. Did you see anyone near my peg?\""
+        "\"Right. It was in the bag. It's always in the bag.\" He turns it over and shakes it again. \"You were in first, weren't you?\""
        ],
        "replies": [
         {
          "id": "kid",
-         "label": "\"{kid.short} was in here before me.\"",
+         "label": "\"{kid.short} was in before me.\"",
          "tone": "honest",
          "goto": "w-kid"
         },
         {
          "id": "nobody",
-         "label": "\"Nobody. I was in the gym.\"",
+         "label": "\"Dunno. I was in the gym.\"",
          "tone": "lie",
          "end": "covered"
         },
         {
          "id": "check",
-         "label": "\"Have you looked in your car?\"",
+         "label": "\"Have you tried your car?\"",
          "tone": "calm",
          "goto": "w2"
         },
@@ -135,44 +144,46 @@
       "w2": {
        "who": "vet",
        "say": [
-        "\"I've looked in my car. I've looked in the bin. Somebody in this room has it.\" He's looking at the youngest lad."
+        "\"I've tried the car. I've had the seats out.\" Nobody laughs. {kid.short} is doing his laces up. He's been doing them up since you sat down.",
+        "\"Somebody's had it.\""
        ],
        "replies": [
         {
          "id": "kid",
-         "label": "\"He was in here before me, but that doesn't mean anything.\"",
+         "label": "\"He was in early. That's all I know.\"",
          "tone": "honest",
          "goto": "w-kid"
         },
         {
          "id": "defend",
-         "label": "\"Leave the kid alone. You don't know it was anyone.\"",
+         "label": "\"He's a kid. Leave him alone.\"",
          "tone": "brave",
          "end": "defended"
         },
         {
          "id": "out",
-         "label": "Get changed and stay out of it.",
+         "label": "Do your own laces up.",
          "tone": "cold",
          "end": "stayed-out"
         }
        ]
       },
       "w-kid": {
-       "who": "vet",
+       "who": "kid",
        "say": [
-        "He's across the room before you've finished. {kid.short} goes red and says he was only getting his shin pads."
+        "{vet.short} is across the room before you've finished.",
+        "\"I was getting my pads!\" says {kid.short}. He hasn't got any pads."
        ],
        "replies": [
         {
          "id": "stop",
-         "label": "\"Hang on. I said he was here. I didn't say he took it.\"",
+         "label": "\"Hang on. I only said he was here.\"",
          "tone": "brave",
          "end": "told-then-stopped"
         },
         {
          "id": "watch",
-         "label": "Watch.",
+         "label": "Let them get on with it.",
          "tone": "cold",
          "end": "told"
         }
@@ -182,7 +193,7 @@
      "ends": {
       "covered": [
        {
-        "text": "Nobody finds the watch. {vet.short} goes to the gaffer, and the gaffer says he'll have the cameras checked.",
+        "text": "Nobody finds it. {vet.short} asks for the camera in the corridor. It turns out nobody at the club knows how to work it.",
         "npc": [
          {
           "slot": "kid",
@@ -205,7 +216,7 @@
       ],
       "defended": [
        {
-        "text": "{vet.short} calls you soft. {kid.short} doesn't look at you all morning, but he sits next to you at lunch.",
+        "text": "{vet.short} calls you soft and goes to look under the physio's bed. At lunch {kid.short} puts his tray down next to yours. He doesn't eat much of it.",
         "effects": {
          "team": -1
         },
@@ -237,7 +248,7 @@
       ],
       "stayed-out": [
        {
-        "text": "It goes quiet in the way dressing rooms do. Everyone has picked a side by the warm-up.",
+        "text": "Nobody talks till the warm-up. You have never had such tight laces.",
         "npc": [
          {
           "slot": "vet",
@@ -257,7 +268,7 @@
       ],
       "told-then-stopped": [
        {
-        "text": "{vet.short} backs off, just. {kid.short} spends the rest of the day with his head down.",
+        "text": "{vet.short} sits back down. {kid.short} trains with his top on inside out. Nobody tells him.",
         "npc": [
          {
           "slot": "vet",
@@ -286,7 +297,7 @@
       ],
       "told": [
        {
-        "text": "He empties the kid's bag on the floor in front of everyone. The watch isn't in it. Nobody apologises to the kid.",
+        "text": "He tips the kid's bag out on the floor. A phone charger, one flip-flop, sandwiches with a name on. No watch. {kid.short} picks it all up himself.",
         "effects": {
          "team": -3
         },
@@ -341,12 +352,12 @@
      }
     ]
    },
-   "hint": "A watch has gone missing from the dressing room",
+   "hint": "Somebody has emptied a bag onto the bench",
    "cutscene": "cs-dressing-room"
   },
   {
    "id": "wat-1d-deep",
-   "title": "The veteran",
+   "title": "The other side of the room",
    "stage": "3d",
    "after": {
     "beat": "wat-2-confess",
@@ -357,9 +368,9 @@
    },
    "event": {
     "id": "arc-wat-1d-deep",
-    "title": "The veteran",
+    "title": "The other side of the room",
     "category": "teammates",
-    "place": "club:dressing-room",
+    "place": "compound:changing-room",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -371,7 +382,7 @@
      ]
     },
     "setup": [
-     "{vet.name} sits down next to you on the bench after training. He's been quiet for a fortnight. \"It's not the watch. It's that it was from her. She's not well.\""
+     "{vet.short} sits down next to you after training. He never sits on this side."
     ],
     "talk": {
      "start": "a",
@@ -379,24 +390,27 @@
       "a": {
        "who": "vet",
        "say": [
-        "He's looking at the floor. \"If the lad took it, I want to know why. That's all.\""
+        "{if arc.how=='paid' || arc.how=='strict'}\"I turned that bag out four times.\" He's got the watch on. \"Four times. And then it's in there.\"{/if}",
+        "{if arc.how=='gaffer' || arc.how=='alone'}\"The gaffer had it. In an envelope.\" He's got the watch on. \"Said it was the laundry. We don't send the laundry out.\"{/if}",
+        "{if arc.how=='walked'}\"I've told her it's being mended.\" There's a white line round his wrist where the watch goes. \"What do I say next week?\"{/if}",
+        "\"She's not been right. She asks me the time, to see if I've got it on.\""
        ],
        "replies": [
         {
          "id": "tell",
-         "label": "\"Let me talk to the lad first.\"",
+         "label": "\"Let me ask around.\"",
          "tone": "kind",
          "end": "tell"
         },
         {
          "id": "sorry",
-         "label": "\"I'm sorry about your wife.\"",
+         "label": "\"How is she?\"",
          "tone": "kind",
          "end": "sorry"
         },
         {
          "id": "dunno",
-         "label": "\"I don't know anything.\"",
+         "label": "\"Dunno anything about it, mate.\"",
          "tone": "lie",
          "end": "dunno"
         }
@@ -406,7 +420,7 @@
      "ends": {
       "tell": [
        {
-        "text": "He nods. \"First. Then me.\"",
+        "text": "\"You do that.\" He's got his coat on, but he stays sat there. You miss lunch.",
         "npc": [
          {
           "slot": "vet",
@@ -430,7 +444,7 @@
       ],
       "sorry": [
        {
-        "text": "He looks at you, surprised, and says thanks.",
+        "text": "He tells you about the hospital car park for ten minutes. Two pound forty an hour. He doesn't say how she is.",
         "npc": [
          {
           "slot": "vet",
@@ -446,7 +460,7 @@
       ],
       "dunno": [
        {
-        "text": "He nods slowly. He knows you do.",
+        "text": "\"No,\" he says. \"Funny, that.\" He gets up and goes back to his own side.",
         "npc": [
          {
           "slot": "vet",
@@ -487,11 +501,11 @@
      }
     ]
    },
-   "hint": "The veteran wants to talk about his watch"
+   "hint": "Somebody has sat down next to you"
   },
   {
    "id": "wat-2-confess",
-   "title": "In the car park",
+   "title": "The car park",
    "stage": "3d",
    "after": {
     "beat": "wat-1-missing",
@@ -503,7 +517,7 @@
    "n": 2,
    "event": {
     "id": "arc-wat-2-confess",
-    "title": "In the car park",
+    "title": "The car park",
     "category": "teammates",
     "place": "compound:car-park",
     "size": "medium",
@@ -518,33 +532,60 @@
      ]
     },
     "setup": [
-     "{kid.name} is waiting by your car. He's been crying, or he's been not sleeping, or both."
+     "{kid.short} is leaning on your car with his hood up. It isn't raining. He tries the door handle, to see."
     ],
     "talk": {
-     "start": "c1",
+     "start": "c0",
      "nodes": {
-      "c1": {
+      "c0": {
        "who": "kid",
        "say": [
-        "{if arc.said=='told'}\"You were right, it was me. I sold it. I owe a lad money from the betting app, and he said he'd come to my mum's.\"{/if}",
-        "{if !arc.said=='told'}\"It was me. I sold it to a man on the market. I owe a lad money from the betting app, and he said he'd come to my mum's.\"{/if}"
+        "{if arc.said=='told'}\"I'm not here to have a go.\"{/if}",
+        "\"D'you always lock it?\" Your car, he means. \"I'd lock it.\""
        ],
        "replies": [
         {
-         "id": "help",
-         "label": "\"How much? We'll get it back.\"",
-         "tone": "kind",
-         "goto": "c2"
+         "id": "watch",
+         "label": "\"Is this about the watch?\"",
+         "tone": "honest",
+         "goto": "c1"
         },
         {
+         "id": "what",
+         "label": "\"What have you done?\"",
+         "tone": "fiery",
+         "goto": "c1"
+        },
+        {
+         "id": "late",
+         "label": "\"I'm late. What?\"",
+         "tone": "cold",
+         "goto": "c1"
+        }
+       ]
+      },
+      "c1": {
+       "who": "kid",
+       "say": [
+        "{if arc.said=='told'}\"You were right, all right?\" He's talking to your wing mirror. \"I sold it. Bloke on the market.\"{/if}{if !arc.said=='told'}\"Look. I sold it.\" He's talking to your wing mirror. \"Bloke on the market.\"{/if}",
+        "\"There's this lad, off the app. The betting thing. He knows where my mum lives.\""
+       ],
+       "replies": [
+        {
          "id": "gaffer",
-         "label": "\"You're going to tell the gaffer. Now.\"",
+         "label": "\"Gaffer's office. Now. Come on.\"",
          "tone": "brave",
          "goto": "c-gaffer"
         },
         {
+         "id": "help",
+         "label": "\"How much?\"",
+         "tone": "kind",
+         "goto": "c2"
+        },
+        {
          "id": "walk",
-         "label": "\"That's your problem.\"",
+         "label": "\"Can you get off my car?\"",
          "tone": "cold",
          "end": "walked"
         },
@@ -559,12 +600,12 @@
       "c2": {
        "who": "kid",
        "say": [
-        "\"Four hundred to get it back off the market man. The rest I'll sort. I swear I'll stop. Please don't tell {vet.short}.\""
+        "\"Four hundred, he wants. To get it back.\" He's got a hundred and ten, in a birthday card. \"I'd pay you back Friday. Well. Not this Friday.\""
        ],
        "replies": [
         {
          "id": "pay",
-         "label": "Lend him the money and get the watch back.",
+         "label": "\"Here. Go and get it.\"",
          "tone": "kind",
          "end": "paid",
          "cost": {
@@ -573,7 +614,7 @@
         },
         {
          "id": "both",
-         "label": "\"I'll lend it. You put it back and delete the app in front of me.\"",
+         "label": "\"Delete the app. I'm watching.\"",
          "tone": "honest",
          "end": "paid-strict",
          "cost": {
@@ -582,7 +623,7 @@
         },
         {
          "id": "no",
-         "label": "\"I'm not paying for this. Tell the gaffer.\"",
+         "label": "\"Tell the gaffer yourself.\"",
          "tone": "cold",
          "end": "gaffer"
         }
@@ -591,18 +632,18 @@
       "c-gaffer": {
        "who": "kid",
        "say": [
-        "\"He'll sack me. My contract's up in May.\""
+        "\"He'll get rid of me. He doesn't even know my name. He calls me the young one.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"I'll come in with you.\"",
+         "label": "\"I'll sit outside with you.\"",
          "tone": "brave",
          "end": "gaffer-with-him"
         },
         {
          "id": "alone",
-         "label": "\"Then you should've thought of that.\"",
+         "label": "\"Best get in there, then.\"",
          "tone": "cold",
          "end": "gaffer"
         }
@@ -612,7 +653,7 @@
      "ends": {
       "paid": [
        {
-        "text": "The watch is back on {vet.short}'s peg by Friday. He thinks he dropped it in the car after all.",
+        "text": "Friday, it's back in the wash bag. \"It was in there the whole time!\" says {vet.short}. Nobody says anything. {kid.short} is very busy with a sock.",
         "npc": [
          {
           "slot": "kid",
@@ -629,15 +670,15 @@
         ],
         "arc": {
          "set": {
-          "helped": 1
+          "helped": 1,
+          "how": "paid"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "paid-strict": [
        {
-        "text": "He deletes it in front of you. His hands are shaking. The watch is back on the peg by Friday.",
+        "text": "He holds the phone out so you can see. He gets his own password wrong twice. Friday, the watch is back in the wash bag.",
         "npc": [
          {
           "slot": "kid",
@@ -654,15 +695,15 @@
         ],
         "arc": {
          "set": {
-          "helped": 2
+          "helped": 2,
+          "how": "strict"
          }
-        },
-        "cutscene": "cs-kit-room"
+        }
        }
       ],
       "gaffer-with-him": [
        {
-        "text": "You sit outside the office for an hour. The gaffer fines him two weeks and gets the club's welfare officer in. He keeps his contract.",
+        "text": "An hour on the plastic chairs. He comes out with a fine, a number to ring and the same peg. \"He knew my name,\" he says. \"He knew my mum's name.\"",
         "effects": {
          "boss": 4,
          "team": 2
@@ -687,14 +728,15 @@
         ],
         "arc": {
          "set": {
-          "helped": 3
+          "helped": 3,
+          "how": "gaffer"
          }
         }
        }
       ],
       "gaffer": [
        {
-        "text": "He goes in on his own. He's not at training the next day, or the day after.",
+        "text": "He knocks on his own. You hear the door shut. His peg's empty the next day, and the day after that.",
         "effects": {
          "boss": 2,
          "team": -3
@@ -715,7 +757,8 @@
         ],
         "arc": {
          "set": {
-          "helped": 0
+          "helped": 0,
+          "how": "alone"
          }
         },
         "cutscene": "cs-drive-past"
@@ -723,7 +766,7 @@
       ],
       "walked": [
        {
-        "text": "He's still standing there when you pull out of the car park.",
+        "text": "He gets off your car. You reverse out, and he has to step back again so you can get round.",
         "npc": [
          {
           "slot": "kid",
@@ -741,9 +784,11 @@
         ],
         "arc": {
          "set": {
-          "helped": 0
+          "helped": 0,
+          "how": "walked"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -769,23 +814,23 @@
      }
     ]
    },
-   "hint": "The kid wants to tell you something"
+   "hint": "Somebody is leaning on your car"
   },
   {
    "id": "wat-3-truth",
-   "title": "The camera in the corridor",
+   "title": "The corridor camera",
    "stage": "3d",
    "after": {
     "beat": "wat-2-confess",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     12
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-wat-3-truth",
-    "title": "The camera in the corridor",
+    "title": "The corridor camera",
     "category": "teammates",
     "place": "compound:changing-room",
     "size": "medium",
@@ -799,9 +844,9 @@
      ]
     },
     "setup": [
-     "The club finally fixed the camera in the corridor. Somebody went back through last season's recordings for a laugh, and now {vet.name} knows exactly who was at his peg that morning.",
-     "{if arc.deep=='tell'}He hasn't forgotten you asked to talk to the lad first.{/if}",
-     "{if arc.deep=='dunno'}He knows you said you didn't know.{/if}"
+     "{if !sameClub}You don't play here any more. They've asked you to pop in.{/if}{if sameClub && !vet.overall>=1}{vet.short}'s finished playing now. He's come in specially.{/if}",
+     "Somebody has worked out how to play back the corridor camera. {vet.short} has been in the office since nine with a tea, watching himself walk past.",
+     "He comes in and shuts the door."
     ],
     "talk": {
      "start": "t1",
@@ -809,19 +854,22 @@
       "t1": {
        "who": "vet",
        "say": [
-        "{if arc.helped>=1}\"The kid took it, and it came back. I'm not thick. Somebody paid for that.\" He looks at you. \"Was it you?\"{/if}",
-        "{if arc.helped==0}\"The kid took my watch. And I'm hearing you knew.\"{/if}"
+        "{if arc.how=='paid' || arc.how=='strict'}\"Goes out with the lad on a Monday. Comes back with the lad on a Friday.\" He taps the watch. \"He hasn't got four quid. Who's paid for it?\"{/if}",
+        "{if arc.how=='gaffer'}\"It was the lad. And you're sat outside the gaffer's with him. An hour.\" He taps the watch. \"Laundry.\"{/if}",
+        "{if arc.how=='alone'}\"It was the lad. He goes in the gaffer's on his own.\" He taps the watch. \"Ten minutes before that he's in the car park with you.\"{/if}",
+        "{if arc.how=='walked'}\"It was the lad.\" The white line's gone off his wrist. \"There's one in the car park as well. He's stood at your car. You drive off.\"{/if}",
+        "{if arc.deep=='tell'}\"You said you'd ask around.\"{/if}{if arc.deep=='dunno'}\"Dunno anything about it, you said.\"{/if}"
        ],
        "replies": [
         {
          "id": "own",
-         "label": "\"It was me. He was in trouble. He's out of it now.\"",
+         "label": "\"Yeah. I knew.\"",
          "tone": "honest",
          "goto": "t2"
         },
         {
          "id": "lie",
-         "label": "\"No idea what you're on about.\"",
+         "label": "\"News to me, mate.\"",
          "tone": "lie",
          "end": "denied"
         },
@@ -836,18 +884,18 @@
       "t2": {
        "who": "vet",
        "say": [
-        "He looks at the watch on his wrist for a long time. \"He could have asked me. I'd have lent it him.\""
+        "\"I'd have lent it him. The money. He only had to say.\" He picks a bit of tape off the bench. \"Why didn't he come to me?\""
        ],
        "replies": [
         {
          "id": "tell",
-         "label": "\"He was eighteen and frightened. He didn't think anyone would.\"",
-         "tone": "kind",
-         "end": "vet-softens"
+         "label": "\"He owed someone. They know his mum's house.\"",
+         "tone": "honest",
+         "end": "told-him-why"
         },
         {
          "id": "drop",
-         "label": "\"Then let it go.\"",
+         "label": "\"Leave him be, eh?\"",
          "tone": "calm",
          "end": "vet-softens"
         }
@@ -857,16 +905,16 @@
      "ends": {
       "vet-softens": [
        {
-        "if": "arc.helped>=1",
-        "text": "{vet.short} takes the kid for a drink that Friday. Nobody else in the squad hears about it.",
+        "if": "arc.how=='paid' || arc.how=='strict'",
+        "text": "He leaves him be. He leaves you be as well. He wears it in the shower now.{if arc.how=='paid' && sameClub} {kid.short} turns his phone over when you look.{/if}",
         "effects": {
-         "team": 5
+         "team": 2
         },
         "npc": [
          {
           "slot": "vet",
-          "bond": 8,
-          "respect": 8
+          "bond": -2,
+          "respect": 4
          },
          {
           "slot": "kid",
@@ -886,15 +934,44 @@
         }
        },
        {
-        "text": "{vet.short} nods, but the story's already round the room.",
+        "if": "arc.how=='gaffer'",
+        "text": "He leaves him be. He leaves you be as well. He wears it in the shower now.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2,
+          "respect": 4
+         },
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "covered-for-the-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-laundry"
+        }
+       },
+       {
+        "text": "\"That what you did, is it?\" he says. \"Left him be?\" By dinner time the whole room's got it.",
         "effects": {
          "team": -2
         },
         "npc": [
          {
           "slot": "vet",
-          "bond": 2,
-          "respect": 4
+          "bond": -4,
+          "respect": -2
          }
         ],
         "arc": {
@@ -909,14 +986,14 @@
            4
           ],
           "who": "vet",
-          "line": "\"Retired now. Still wear the watch every day. The kid came round last month and said sorry again, properly. Thought you'd want to know.\""
+          "line": "\"That lad rang me up. Out of the blue. Said sorry about the watch again. I said what watch.\""
          }
         }
        }
       ],
       "denied": [
        {
-        "text": "He finds out the rest from the kid that afternoon. He doesn't speak to you again that season.",
+        "text": "He gets the rest out of the lad by dinner time. {if sameClub}After that, when you sit down, he gets up.{/if}{if !sameClub}Your new lot have got it by tea time.{/if}",
         "effects": {
          "team": -4
         },
@@ -947,14 +1024,43 @@
            4
           ],
           "who": "vet",
-          "line": "\"Retired now. Still wear the watch every day. The kid came round last month and said sorry again, properly. Thought you'd want to know.\""
+          "line": "\"That lad rang me up. Out of the blue. Said sorry about the watch again. I said what watch.\""
          }
         }
        }
       ],
       "passed-it-on": [
        {
-        "text": "He does ask him, in front of everyone. It's worse than the first time.",
+        "if": "arc.how=='paid' || arc.how=='strict'",
+        "text": "He does ask him. In front of everyone, with the door open. \"HE paid for it,\" says {kid.short}. He's pointing at you with a boot. {vet.short} feels for his wallet. \"It's in my other trousers,\" he says.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 6
+         },
+         {
+          "slot": "kid",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "covered-for-the-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "second-chance"
+        }
+       },
+       {
+        "text": "He does ask him. In front of everyone, with the door open. {kid.short} looks at you the whole time.",
         "effects": {
          "team": -5
         },
@@ -984,7 +1090,99 @@
            4
           ],
           "who": "vet",
-          "line": "\"Retired now. Still wear the watch every day. The kid came round last month and said sorry again, properly. Thought you'd want to know.\""
+          "line": "\"That lad rang me up. Out of the blue. Said sorry about the watch again. I said what watch.\""
+         }
+        }
+       }
+      ],
+      "told-him-why": [
+       {
+        "if": "arc.how=='paid' || arc.how=='strict'",
+        "text": "He opens the door and he shouts {kid.short} in. There's a padlock on his peg these days. He gives the lad the spare key. {kid.short} looks at the key, then at you. \"You told him about my mum,\" he says.",
+        "effects": {
+         "team": 5
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 8,
+          "respect": 8
+         },
+         {
+          "slot": "kid",
+          "bond": -3,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "covered-for-the-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "second-chance"
+        }
+       },
+       {
+        "if": "arc.how=='gaffer'",
+        "text": "He opens the door and he shouts {kid.short} in. There's a padlock on his peg these days. He gives the lad the spare key. {kid.short} looks at the key, then at you. \"You told him about my mum,\" he says.",
+        "effects": {
+         "team": 5
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 8,
+          "respect": 6
+         },
+         {
+          "slot": "kid",
+          "bond": -3,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "vet",
+          "tag": "covered-for-the-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-laundry"
+        }
+       },
+       {
+        "text": "\"And you left him to it,\" he says. He finds the lad himself. They're in the car park a long time. Nobody comes to get you.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -3,
+          "respect": -2
+         },
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-dressing-room-knows"
+        },
+        "book": {
+         "tag": "the-watch-came-out",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "vet",
+          "line": "\"That lad rang me up. Out of the blue. Said sorry about the watch again. I said what watch.\""
          }
         }
        }
@@ -1016,7 +1214,7 @@
      }
     ]
    },
-   "hint": "Next season the truth comes out"
+   "hint": "Somebody has been watching telly in the office"
   }
  ]
 }

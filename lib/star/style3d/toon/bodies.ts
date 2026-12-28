@@ -9,7 +9,8 @@
  *   Everyone else: a pick seeded by their id, the same every time (a team-mate
  *     always has the same head, build, skin and hair).
  */
-import { SKIN_TONES, HAIR_COLOURS } from "../../playerIdentity";
+import { setPeopleWeek } from "../../people/grooming";
+import { SKIN_TONES, HAIR_COLOURS, type HairStyle } from "../../playerIdentity";
 import type { BootLook } from "../../wearables";
 
 /**
@@ -133,6 +134,13 @@ export function resolveToonHead(v: unknown): ToonHead {
   return (TOON_PLAYER_HEADS as readonly unknown[]).includes(v) ? (v as ToonHead) : "h1";
 }
 
+/** The head the player maker starts on (a new player always picks one: card F2). */
+export const DEFAULT_TOON_HEAD: ToonHead = "h1";
+/** The old hair word nearest a head: only the old drawn figures and the old 3D look still read one. */
+export function hairStyleOfHead(h: ToonHead): HairStyle {
+  return h === "h3" || h === "h6" ? "buzz" : h === "h4" ? "long" : "short";
+}
+
 /** Seeded head for anyone who isn't you: a player head, or a suit head for smart clothes. */
 export function toonHeadFor(id: string, suit = false): ToonHead {
   const pool = suit ? TOON_SUIT_HEADS : TOON_PLAYER_HEADS;
@@ -165,6 +173,10 @@ export interface YourHairLook {
   head: ToonHead;
   mesh?: import("./hairStyles").ToonHair;
   cut: { scalp: number; beard: number; stubble: number; pattern: number };
+  /** Weeks since the cut and since a clean shave, how coily (hairGrow.ts, people/grooming.ts); the career's week (everybody else's hair). */
+  hairWeeks?: number; beardWeeks?: number; coily?: number; week?: number;
+  /** Your age this season (people/age.ts). */
+  age?: number;
 }
 export interface ToonPick { body: ToonBody; head: ToonHead; skin: string; hair: string; /** your surname, on the back of your Style A shirt */ name?: string; /** your shop boots (wearables.ts bootLookOf(career.currentBoot)); absent = the plain pair */ boots?: BootLook; /** your barber's cut (the head above is then the one it is worn on) */ hairLook?: YourHairLook }
 export function toonPickFor(id: string, suit = false): ToonPick {
@@ -210,6 +222,7 @@ export function setToonYou(p: Partial<ToonPick>) {
   const own = resolveToonHead(p.head ?? yourOwnHead);
   const hl = "hairLook" in p ? p.hairLook : you.hairLook;
   const hairLook = hl && HAIR_LOOK_HEADS.includes(hl.head) ? hl : undefined;
+  if (hl?.week !== undefined) setPeopleWeek(hl.week);
   const next = { ...you, ...p, body: resolveToonBody(p.body ?? you.body), head: hairLook?.head ?? own, hairLook };
   const same = (a?: YourHairLook, b?: YourHairLook) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   yourOwnHead = own;
@@ -220,6 +233,8 @@ export function setToonYou(p: Partial<ToonPick>) {
 /** For a React screen that draws you (useSyncExternalStore(subscribeToonYou, toonYou)). */
 export function subscribeToonYou(f: () => void) { youListeners.add(f); return () => { youListeners.delete(f); }; }
 export function toonYou(): ToonPick { return you; }
+/** The head you chose, whatever head file the barber's cut is worn on: your features come from it (yourFace.ts). */
+export const yourOwnToonHead = (): ToonHead => yourOwnHead;
 
 // ── Kits ────────────────────────────────────────────────────────────────
 

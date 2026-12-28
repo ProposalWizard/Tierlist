@@ -176,7 +176,7 @@ export function cameraAngle(plan: OvationPlan, t: number): number {
 export function greetingCaption(stop: OvationStop): string {
   const n = stop.who.name;
   if (stop.sub) return `${n} comes on. A hug on the line.`;
-  if (stop.kind === "hug") return `${n} wraps you in a hug.`;
-  if (stop.kind === "pat") return `${n}: a pat on the back.`;
-  return stop.who.team === "rivals" ? `${n} daps you up. Respect.` : `${n} daps you up.`;
+  if (stop.kind === "hug") return `${n} hugs you. He's not letting go.`;
+  if (stop.kind === "pat") return `${n} pats you on the back. Twice.`;
+  return stop.who.team === "rivals" ? `${n} daps you up. He's after your shirt.` : `${n} daps you up.`;
 }

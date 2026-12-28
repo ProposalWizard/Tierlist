@@ -1,8 +1,11 @@
 import { pickFresh, EXTRA_QUIET_USER, EXTRA_QUIET_OPP, EXTRA_MISS_USER, EXTRA_MISS_OPP } from "./commentaryExtra";
+import { book, cardThisMinute, menDown, tenMenLines, BAD_FOUL_CARD, type Booking, type CardEvent, type CardSide } from "./cards";
+import { scoreLines, SCORE_LINE_SHARE, SCORE_MISS_LINES } from "./commentaryScore";
 import { pickScenarioKindFrom, type ScenarioKind } from "@/lib/star/canvasEngine";
 import { getTuning } from "@/lib/star/tuningStore";
 import { OFF_PITCH_PEN_CONVERT } from "@/lib/star/penaltyTaking";
 import type { Playstyle } from "@/lib/star/types";
+import { roleRequest } from "./roleMix";
 
 const HIGH_MODE_CHANCES = getTuning("energy.highModeChances");
 const LOW_MODE_CHANCES = getTuning("energy.lowModeChances");
@@ -114,6 +117,11 @@ const OPP_DANGER: Zone[] = ["defensive", "own_box"];
 export interface HiddenMatchState {
   /** Commentary lines used lately this match, so they don't repeat. */
   usedLines?: string[];
+  /** Codes of the lines from your last few matches (commentaryMemory.ts), so
+   *  they don't come straight back. Set by the real match; absent anywhere else. */
+  earlierLines?: string[];
+  /** A tie over two legs: no lines about the score (this match's is only half of it). */
+  plainLines?: boolean;
   /** Your chances so far in each half of normal time ([first, second]), for
    *  the one-a-half guarantee (advanceUntilInvolved). */
   halfChances?: [number, number];
@@ -177,6 +185,8 @@ export interface HiddenMatchState {
    * the ball and 3.9 v 5.4 corners. Read and cleared by the next tick.
    */
   missedMove?: boolean;
+  /** Every card so far (cards.ts). Replaced, never changed in place. Match flow only. */
+  bookings?: Booking[];
 }
 
 /** One minute of the unseen match, as the live radar draws it. */
@@ -401,8 +411,20 @@ export const PLAYSTYLE_CONCEDE: Record<Playstyle, number> = {
   balanced: 1,
   attacking: getTuning("context.attackingConcede"),
 };
+/**
+ * Playstyle: how much of your SIDE's own attacking goes in (card M64, Dec 2026:
+ * about double the old gap between the styles, and no style best every time).
+ * Fewer men forward on Defensive, more on Attacking. Your own chances are not
+ * touched: those are decided by which ones you get. Every match
+ * (scripts/playstyle-measure.mts) is written up there.
+ */
+export const PLAYSTYLE_FORWARD: Record<Playstyle, number> = {
+  defensive: getTuning("context.defensiveForward"),
+  balanced: 1,
+  attacking: getTuning("context.attackingForward"),
+};
 /** Playstyle: dropping deep helps win the ball back; staying up doesn't. */
-const PLAYSTYLE_REGAIN: Record<Playstyle, number> = { defensive: 0.03, balanced: 0, attacking: -0.02 };
+const PLAYSTYLE_REGAIN: Record<Playstyle, number> = { defensive: 0.02, balanced: 0, attacking: -0.02 };
 /**
  * Playstyle: how likely a move in each area finds YOU. Defensive's deep
  * numbers also grow with how much stronger the opposition is (the reason
@@ -432,7 +454,7 @@ export const PLAYSTYLE_KIND: Record<Playstyle, Partial<Record<ScenarioKind, numb
   },
   balanced: {},
   attacking: {
-    one_on_one: 1.7, cutback: 1.5, byline_cross: 0.3, tight_angle: 1.1,
+    one_on_one: 1.7, cutback: 0.8, byline_cross: 0.3, tight_angle: 1.1,
     buildup: 0.45, midfield_pass: 0.45, long_range: 0.7, through_ball: 0.75,
   },
 };
@@ -566,6 +588,8 @@ export interface HiddenMatchEvent {
   shot?: boolean;
   /** Match flow only: this line is a corner being won. */
   corner?: boolean;
+  /** Match flow only: this line is a yellow or a red card. */
+  card?: CardEvent;
 }
 
 export interface ScenarioRequest {
@@ -683,9 +707,9 @@ const FERGIE_EXPOSED = 1.8;
 
 /** Commentary when a late charge is caught out. */
 const COUNTER_OPP = [
-  "They break — too many men caught up the pitch!",
-  "A counter! Three on two, and nobody back.",
-  "Caught with everyone forward — they're away.",
+  "They've broken! There's nobody back. Nobody!",
+  "Three on two, this. It's three on two...",
+  "Everybody's up the other end. Oh no. Oh no.",
 ];
 
 /** Chance per minute that the ball changes hands. */
@@ -706,6 +730,10 @@ const ENTRY: Record<Zone, number> = {
   own_box: 0.35, defensive: 0.75, middle: 1, attacking: 0.75, box: 0.35,
 };
 /** Per-minute chance the team in possession works a real chance, by area. */
+/** A man sent off (card M10): what the extra man is worth on the ball, and how
+ *  much more often a side with him turns the final third into a chance. */
+export const TEN_MEN_EDGE = 0.2;
+export const TEN_MEN_AGAINST = 1.2;
 const CHANCE_DEEP = 0.26;   // in the final third
 const CHANCE_BOX = 0.55;    // in the penalty area
 /** Minutes ignored by the match before you go looking for the ball yourself. */
@@ -821,24 +849,24 @@ const convertRate = (base: number, rng: () => number) => (rng() < QUALITY_CHANCE
 // in the same order so each line has a real opposite number, chosen by who
 // actually has the ball rather than left unattributed.
 const QUIET_USER = [
-  "{club} work it patiently across the back.",
-  "A good spell of possession for {club}.",
-  "Play is switched to {club}'s far side, still looking for the gap.",
-  "The tempo drops, but {club} keep the ball moving.",
-  "A long ball forward for {club} is headed clear.",
-  "{club} have the better of this spell.",
-  "A promising move for {club} breaks down in the middle.",
-  "{club}'s fans try to lift the team.",
+  "{club} go across the back. And back again.",
+  "It's all {club} at the moment.",
+  "{club} go out to the far side. Nothing there either.",
+  "It's gone a bit flat, this. {club} have got it.",
+  "Big ball forward from {club}. Headed away.",
+  "{club} on top here. You can feel it.",
+  "That was nearly something from {club}. Nearly.",
+  "{club} fans have started a song. It's not catching on.",
 ];
 const QUIET_OPP = [
-  "They work it patiently across the back.",
-  "A good spell of possession for them.",
-  "Play is switched to their far side, still looking for the gap.",
-  "The tempo drops, but they keep the ball moving.",
-  "A long ball forward for them is headed clear.",
-  "They have the better of this spell.",
-  "A promising move for them breaks down in the middle.",
-  "Their fans try to lift the team.",
+  "They go across the back. And back again.",
+  "It's all them at the moment.",
+  "They go out to the far side. Nothing there either.",
+  "It's gone a bit flat, this. They've got it.",
+  "Big ball forward from them. Headed away.",
+  "They're on top here. You can feel it.",
+  "That was nearly something from them. Nearly.",
+  "Their fans have got a song going. It's not a good one.",
 ];
 
 // A chance that fell to a team-mate and did not go in — two lines each was
@@ -846,36 +874,67 @@ const QUIET_OPP = [
 // banks above: kept in the same order so each line has a real opposite
 // number, one bank per side rather than one shared neutral set.
 const MISS_USER = [
-  "A chance at the far post for {club} — headed over.",
-  "A shot from the edge for {club} is blocked.",
-  "{club} force a smart save from the keeper.",
-  "An effort from {club} flies wide of the far post.",
-  "{club} crash a shot back off the crossbar.",
-  "A goal-bound effort from {club} is cleared off the line.",
-  "{club} can't quite direct a header on target.",
-  "The keeper gets down well to smother {club}'s effort.",
+  "Far post, {club}... over! He's headed that over!",
+  "{club} from the edge of the box... blocked.",
+  "Saved! {club} thought that was in.",
+  "{club}, right across goal... wide. Nobody gambled.",
+  "OFF THE BAR! {club} have hit the bar!",
+  "Off the line! {club} had that in!",
+  "{club} head it... no. Wide.",
+  "Down goes the keeper. {club} had a sniff there.",
 ];
 const MISS_OPP = [
-  "They work a chance — the keeper holds it.",
-  "A shot from distance flies wide.",
-  "They force a good save from your keeper.",
-  "An effort from the edge of the box drifts just wide.",
-  "They crash a shot back off the crossbar.",
-  "A goal-bound effort is cleared off the line.",
-  "They can't quite direct a header on target.",
-  "Your keeper gets down well to smother their effort.",
+  "They've got a chance here... the keeper's got it.",
+  "They shoot from miles out... wide. Well wide.",
+  "Saved! They thought that was in.",
+  "They shoot from the edge... just wide.",
+  "OFF THE BAR! They've hit the bar!",
+  "Off the line! They had that in!",
+  "They head it... no. Wide.",
+  "Down goes the keeper. They had a sniff there.",
 ];
 
 // Lines added 27 Sep 2026 and picked without repeats — see commentaryExtra.ts.
 const QUIET_USER_ALL = [...QUIET_USER, ...EXTRA_QUIET_USER];
-const QUIET_OPP_ALL = [...QUIET_OPP, ...EXTRA_QUIET_OPP];
 const MISS_USER_ALL = [...MISS_USER, ...EXTRA_MISS_USER];
-const MISS_OPP_ALL = [...MISS_OPP, ...EXTRA_MISS_OPP];
+/** "They ..." half the time and the other club by name the other half (card
+ *  M14): the {club} lines read just as well about them, and the {club} in a
+ *  line is always the side it is about. */
+const QUIET_OPP_ALL = [...QUIET_OPP, ...EXTRA_QUIET_OPP, ...QUIET_USER_ALL];
+const MISS_OPP_ALL = [...MISS_OPP, ...EXTRA_MISS_OPP, ...MISS_USER_ALL];
+/** The same line in its two forms ("They go across the back" / "{club} go
+ *  across the back"): hearing one counts as hearing both. */
+const TWIN = new Map<string, string>();
+const twins = (a: string[], b: string[]) => a.forEach((l, i) => { if (b[i] && b[i] !== l) { TWIN.set(l, b[i]); TWIN.set(b[i], l); } });
+twins(QUIET_USER, QUIET_OPP); twins(EXTRA_QUIET_USER, EXTRA_QUIET_OPP);
+twins(EXTRA_MISS_USER, EXTRA_MISS_OPP);
+[2, 4, 5, 6, 7].forEach((i) => twins([MISS_USER[i]], [MISS_OPP[i]]));
 /** A line from a bank that this match hasn't used lately. One random draw,
- *  the same as before, so a seeded match plays out identically otherwise. */
-function freshLine(state: HiddenMatchState, bank: string[], rng: () => number): string {
-  if (!state.usedLines) state.usedLines = [];
-  return pickFresh(bank, rng, state.usedLines);
+ *  the same as before, so a seeded match plays out identically otherwise.
+ *  `about`: the side it is about, for the lines that know the score. */
+function freshLine(state: HiddenMatchState, bank: string[], rng: () => number, about?: { side: Side; what: "quiet" | "miss" }): string {
+  // A copy, never in place: a re-run of a stretch starts from a snapshot of
+  // this state and must read out the same lines again.
+  const read = state.usedLines ?? [];
+  const used = read.flatMap((l) => { const t = TWIN.get(l); return t ? [t, l] : [l]; });
+  let u = rng(), pool = bank;
+  const down = menDown(state.bookings);
+  if (about && (!state.plainLines || down.user !== down.opponent)) {
+    const mine = about.side === "user";
+    const known = state.plainLines ? [] : scoreLines(about.what, mine ? state.userScore : state.oppScore, mine ? state.oppScore : state.userScore, state.minute);
+    if (about.what === "quiet") known.push(...tenMenLines(down[about.side], down[mine ? "opponent" : "user"]));
+    const fresh = known.filter((l) => !used.includes(l));
+    if (u < SCORE_LINE_SHARE) { u /= SCORE_LINE_SHARE; if (fresh.length) pool = fresh; }
+    else u = (u - SCORE_LINE_SHARE) / (1 - SCORE_LINE_SHARE);
+  }
+  const line = pickFresh(pool, () => u, used, 200, state.earlierLines);
+  state.usedLines = [...read, line].slice(-90);
+  return line;
+}
+/** A line for a stretch in which nothing at all happened (CanvasMatch). */
+export function quietLine(state: HiddenMatchState, rng: () => number): string {
+  const side = state.possession;
+  return freshLine(state, side === "user" ? QUIET_USER_ALL : QUIET_OPP_ALL, rng, { side, what: "quiet" });
 }
 /**
  * Read-only views for the Match Radar (/star-radar-dev), which draws this
@@ -885,7 +944,7 @@ function freshLine(state: HiddenMatchState, bank: string[], rng: () => number): 
  * events (both carry `isOpponent`). `benchConversion` is the rate `advanceTo`
  * uses for a chance that came to you while you weren't on the pitch.
  */
-export const CHANCE_LINES: ReadonlySet<string> = new Set([...MISS_USER_ALL, ...MISS_OPP_ALL]);
+export const CHANCE_LINES: ReadonlySet<string> = new Set([...MISS_USER_ALL, ...MISS_OPP_ALL, ...SCORE_MISS_LINES]);
 export function benchConversion(zone: Zone): number {
   return zone === "box" ? CONVERT_BOX : CONVERT_DEEP;
 }
@@ -904,6 +963,21 @@ export function benchConversion(zone: Zone): number {
 
 /** Who wins a loose ball, tilted by quality (old: TURNOVER_EDGE 0.3). */
 export const FLOW_TURNOVER_EDGE = 0.3;
+/**
+ * A MUCH STRONGER SIDE DOESN'T KEEP THE BALL FOR EVER (card M4, Harry, Dec 2026).
+ * Up to FLOW_BALL_KNEE the gap counts in full; past it only FLOW_BALL_OVER of
+ * it does. Measured (2,000 matches, 88 v 62 at home): 72.3% of the ball before
+ * this, about 66% with it, as the old match had (real top v bottom: 62%).
+ */
+export const FLOW_BALL_KNEE = 0.4;
+export const FLOW_BALL_OVER = 0.45;
+export const flowBallEdge = (e: number) => {
+  const a = Math.abs(e);
+  return a <= FLOW_BALL_KNEE ? e : Math.sign(e) * (FLOW_BALL_KNEE + (a - FLOW_BALL_KNEE) * FLOW_BALL_OVER);
+};
+/** ...and does more with it instead: the better side turns more of its attacks
+ *  into chances (old: 0.1), so it still wins as often and you see as many. */
+export const FLOW_CHANCE_EDGE = 0.35;
 /** Score effects from kick-off: the share of the late chase in force at 0'. */
 export const FLOW_EARLY_CHASE = 0.4;
 /** More happens late: chance rates × (FLOW_LATE_FROM + FLOW_LATE_SPAN × minute/90). */
@@ -939,33 +1013,114 @@ export const FLOW_CORNER_OPEN = 0.16;
 export const FLOW_CONVERT_SCALE = 0.92;
 
 const SPEC_USER = [
-  "{club} try their luck from 25 yards — over the bar.",
-  "A low drive from {club} is blocked.",
-  "{club} shoot from distance — straight at the keeper.",
-  "A snap-shot from {club} skews wide.",
-  "{club} get a shot away, but it's charged down.",
-  "A curler from {club} drifts past the post.",
+  "{club} from 25 yards... over. Well over.",
+  "{club} hit it low... blocked.",
+  "{club} from distance... straight at the keeper.",
+  "{club} snatch at one. Wide.",
+  "{club} get one away... charged down.",
+  "{club} try to bend one... past the post.",
+  "{club} have a go from there. No. Miles over.",
+  "Oh, he's hit that early. {club}... wide.",
+  "{club} shoot. It's hit a defender in the back.",
+  "{club} from thirty yards. Why not? That's why not.",
+  "Shot, {club}. Straight down the keeper's throat.",
+  "{club} take one on the turn... dragged wide.",
+  "Low and hard from {club}. Low, hard and wide.",
+  "{club} half hit it. The keeper could catch that in his cap.",
+  "{club} swing at it. It's gone out for a throw.",
+  "There goes a shot from {club}. There goes a ball boy after it.",
+  "{club} try one from the corner of the box. Blocked.",
+  "He's shot! {club}... no. That's halfway up the stand.",
 ];
 const SPEC_OPP = [
-  "They try their luck from 25 yards — over the bar.",
-  "A low drive from them is blocked.",
-  "They shoot from distance — straight at your keeper.",
-  "A snap-shot from them skews wide.",
-  "They get a shot away, but it's charged down.",
-  "A curler from them drifts past the post.",
+  "They go from 25 yards... over. Well over.",
+  "They hit it low... blocked.",
+  "They go from distance... straight at the keeper.",
+  "They snatch at one. Wide.",
+  "They get one away... charged down.",
+  "They try to bend one... past the post.",
+  "They have a go from there. No. Miles over.",
+  "He's hit that early. Wide. They're cross with him.",
+  "They shoot. It's hit a defender in the back.",
+  "From thirty yards. Why not? That's why not.",
+  "They hit one straight down the keeper's throat.",
+  "They take one on the turn... dragged wide.",
 ];
-const CORNER_USER = ["Corner to {club}.", "{club} win a corner.", "Turned behind — {club} have a corner."];
-const CORNER_OPP = ["Corner to them.", "They win a corner.", "Turned behind — a corner to them."];
+/** A corner off a shot that didn't go in, and one won from a cross or a run. */
+const CORNER_OFF_SHOT_USER = [
+  "Took a nick. Corner, {club}.",
+  "Got a touch on the way. {club} corner.",
+  "He's given the corner. {club} will take it.",
+  "Off somebody's shin, that. {club} corner.",
+  "Corner, {club}. Nobody's owning up to the touch.",
+  "And it's a corner. {club} jog over to take it.",
+  "Corner, says the ref. {club} weren't going to argue.",
+  "Deflected. Corner to {club}.",
+  "Corner, though. {club} will have that.",
+  "{club} get the corner. Fair play to the linesman.",
+  "It's come off somebody. {club} corner.",
+  "Corner to {club}. Goal kick, says the keeper. No, mate.",
+  "{club} have got a corner out of it, at least.",
+  "Ref's pointing at the flag. {club} corner.",
+  "Bit lucky, but it's a corner. {club} take it.",
+  "Off a heel. {club} corner.",
+  "Defender's holding his hands up. Corner, {club}.",
+  "Corner. {club} send the big ones forward.",
+];
+const CORNER_OFF_SHOT_OPP = [
+  "Took a nick. Corner to them.",
+  "Got a touch on the way. Their corner.",
+  "He's given them the corner.",
+  "Off somebody's shin, that. Their corner.",
+  "Deflected. Corner. Everybody back.",
+  "Corner to them, though.",
+  "They get the corner. The bench aren't having it.",
+  "It's come off somebody. Corner to them.",
+  "Corner. They're all jogging up for it.",
+];
+const CORNER_WON_USER = [
+  "Behind it goes. {club} corner.",
+  "{club} have got a corner.",
+  "{club} cross... blocked. Corner.",
+  "Whipped in by {club}, headed behind. Corner.",
+  "{club} down the side. Off a shin. Corner.",
+  "Put behind, nice and safe. {club} corner.",
+  "{club} win a corner. The centre-halves are jogging up.",
+  "Corner, {club}. Here come the big lads.",
+  "{club} keep it in... just... corner.",
+];
+const CORNER_WON_OPP = [
+  "Behind it goes. Their corner.",
+  "They've got a corner.",
+  "They cross... blocked. Corner.",
+  "Headed behind. Corner to them.",
+  "They win a corner. Everybody pick somebody up.",
+];
 const CORNER_SHOT_USER = [
-  "{club}'s corner is met — headed over.",
-  "A flick-on from {club}'s corner drifts wide.",
-  "{club} get a head to the corner — the keeper gathers.",
+  "{club} corner... he's up... over the bar.",
+  "Flicked on from {club}'s corner... wide.",
+  "{club} get a head on the corner. The keeper's got it.",
+  "In it comes... free header for {club}... oh, he's put it wide.",
+  "It's dropped in the box... {club}... cleared off the line!",
+  "Punched away... back in from {club}... over.",
+  "{club}'s big man gets up. Wide. Big man's not happy.",
+  "Near post... {club} get a toe on it. Side netting.",
 ];
 const CORNER_SHOT_OPP = [
-  "Their corner is met — headed over.",
-  "A flick-on from their corner drifts wide.",
-  "They get a head to the corner — your keeper gathers.",
+  "Their corner... he's up... over the bar.",
+  "Flicked on from their corner... wide.",
+  "They get a head on the corner. The keeper's got it.",
+  "In it comes... he's on his own... headed wide. Phew.",
+  "It's dropped in the box... cleared off the line!",
 ];
+/** The other side: half their lines "they", half by name (as above). */
+const named = (they: string[], club: string[]) => [...they, ...club];
+const SPEC_OPP_ALL = named(SPEC_OPP, SPEC_USER);
+const CORNER_OFF_SHOT_OPP_ALL = named(CORNER_OFF_SHOT_OPP, CORNER_OFF_SHOT_USER);
+const CORNER_WON_OPP_ALL = named(CORNER_WON_OPP, CORNER_WON_USER);
+const CORNER_SHOT_OPP_ALL = named(CORNER_SHOT_OPP, CORNER_SHOT_USER);
+twins(SPEC_USER, SPEC_OPP); twins(CORNER_SHOT_USER, CORNER_SHOT_OPP); twins(CORNER_OFF_SHOT_USER, CORNER_OFF_SHOT_OPP.slice(0, 4)); // "They" lines past these have no twin
+twins(CORNER_WON_USER.slice(0, 3), CORNER_WON_OPP.slice(0, 3));
 
 /**
  * Match flow: a shot that didn't go in may be turned behind for a corner,
@@ -976,21 +1131,21 @@ const CORNER_SHOT_OPP = [
 function flowCorner(state: HiddenMatchState, attacker: Side, rng: () => number, events: HiddenMatchEvent[], won = false): boolean {
   if (!won && rng() >= FLOW_CORNER_FROM_SHOT) return false;
   const opp = attacker === "opponent";
-  events.push({ minute: state.minute, text: freshLine(state, opp ? CORNER_OPP : CORNER_USER, rng), isOpponent: opp, corner: true });
+  events.push({ minute: state.minute, text: freshLine(state, won ? (opp ? CORNER_WON_OPP_ALL : CORNER_WON_USER) : (opp ? CORNER_OFF_SHOT_OPP_ALL : CORNER_OFF_SHOT_USER), rng), isOpponent: opp, corner: true });
   if (rng() >= FLOW_CORNER_SHOT) return false;
   if (rng() < FLOW_CORNER_CONVERT) {
     if (opp) { state.oppScore += 1; state.momentum = clamp1(state.momentum - 0.3); events.push({ minute: state.minute, text: "⚽ They score!", isGoal: true, shot: true }); }
     else { state.userScore += 1; state.momentum = clamp1(state.momentum + 0.3); events.push({ minute: state.minute, text: "⚽ Your side score!", isGoal: true, teammateGoal: true, shot: true }); }
     return true;
   }
-  events.push({ minute: state.minute, text: freshLine(state, opp ? CORNER_SHOT_OPP : CORNER_SHOT_USER, rng), isOpponent: opp, shot: true });
+  events.push({ minute: state.minute, text: freshLine(state, opp ? CORNER_SHOT_OPP_ALL : CORNER_SHOT_USER, rng), isOpponent: opp, shot: true });
   return false;
 }
 
 /** Match flow: a move is over. A missed one may be recycled — the attackers
  *  win the second ball and go again from a zone further out. */
 function flowEndOfMove(state: HiddenMatchState, scored: boolean, attacker: Side, edge: number, rng: () => number) {
-  const own = attacker === "user" ? edge : -edge;
+  const own = flowBallEdge(attacker === "user" ? edge : -edge);
   if (!scored && rng() < Math.max(0.05, Math.min(0.6, FLOW_RECYCLE + FLOW_RECYCLE_EDGE * own))) {
     state.possession = attacker;
     state.zone = shift(state.zone, attacker === "user" ? -1 : 1);
@@ -1091,8 +1246,26 @@ export function tick(
 ): { events: HiddenMatchEvent[]; request: ScenarioRequest | null } {
   const u0 = state.userScore, o0 = state.oppScore;
   const out = tickMinute(state, inputs, rng);
+  if (inputs.matchFlow && !inputs.farewell) {
+    // Cards (cards.ts). A foul that gives you a penalty or a free kick at goal
+    // is often one; the rest come from the ordinary run of play.
+    const bad = !!out.request && out.request.pattern === "set_piece" && (out.request.kinds[0] === "penalty" || out.request.kinds[0] === "free_kick");
+    const side = bad ? (rng() < BAD_FOUL_CARD ? "opponent" : null)
+      : cardThisMinute(state.minute, state.possession, clamp1((inputs.teamStrength - inputs.oppStrength) / 40), rng);
+    const e = side && showCard(state, side, rng);
+    if (e) out.events.push(e);
+  }
   if (state.radarTrace) state.radarTrace.set(state.minute, radarTickOf(state, out.events, !!out.request, u0, o0));
   return out;
+}
+
+/** A card for this side now: kept in the match, and its line. Also called by
+ *  the match screen when a man brings YOU down. Null: nothing came of it. */
+export function showCard(state: HiddenMatchState, side: CardSide, rng: () => number): HiddenMatchEvent | null {
+  const b = book(state.bookings, side, state.minute, rng);
+  if (!b) return null;
+  state.bookings = b.bookings;
+  return { minute: state.minute, text: b.text, isOpponent: side === "opponent", card: b.card };
 }
 
 /** What the radar needs from a minute. Reads the events; draws no random number. */
@@ -1163,15 +1336,21 @@ function tickMinute(
     && ((behindBy >= 1 && behindBy <= 2)
       || (behindBy === 0 && !!inputs.home && inputs.teamStrength > inputs.oppStrength));
 
-  const edge = clamp1(quality + home + chase + (lateCharge ? FERGIE_EDGE : 0));
+  // Ten men (cards.ts): less of the ball, fewer chances, more given away.
+  const down = menDown(state.bookings);
+  const extraMen = down.opponent - down.user;
+
+  const edge = clamp1(quality + home + chase + (lateCharge ? FERGIE_EDGE : 0) + extraMen * TEN_MEN_EDGE);
+  // Match flow: how far that tilts who has the ball (M4: a big gap counts less).
+  const ballEdge = flow ? flowBallEdge(edge) : edge;
   if (lateCharge && !state.chargeAnnounced) {
     state.chargeAnnounced = true;
-    events.push({ minute: state.minute, text: "{club} throw everyone forward — even the keeper wants to go up.", isOpponent: false });
+    events.push({ minute: state.minute, text: "{club} have sent everybody up. Even the keeper's asking.", isOpponent: false });
   }
 
   // ── Possession ──
   if (rng() < TURNOVER) {
-    const userWins = rng() < 0.5 + edge * (flow ? FLOW_TURNOVER_EDGE : TURNOVER_EDGE) + state.momentum * 0.1 + contextRegain(state, inputs, quality);
+    const userWins = rng() < 0.5 + ballEdge * (flow ? FLOW_TURNOVER_EDGE : TURNOVER_EDGE) + state.momentum * 0.1 + contextRegain(state, inputs, flow ? flowBallEdge(quality) : quality);
     const next: Side = userWins ? "user" : "opponent";
     if (next !== state.possession) {
       state.possession = next;
@@ -1214,15 +1393,17 @@ function tickMinute(
   const inBox = state.zone === "box" || state.zone === "own_box";
   const danger = attackerDanger.includes(state.zone);
   if (danger) {
+    const tenMen = Math.pow(TEN_MEN_AGAINST, userHasIt ? extraMen : -extraMen);
     const rate = (inBox ? CHANCE_BOX : CHANCE_DEEP)
-      * (1 + (userHasIt ? edge : -edge) * 0.1)
+      * (1 + (userHasIt ? edge : -edge) * (flow ? FLOW_CHANCE_EDGE : 0.1))
       * (1 + Math.max(0, userHasIt ? state.momentum : -state.momentum) * 0.2)
       * (lateCharge ? (userHasIt ? FERGIE_CHANCES : FERGIE_EXPOSED) : 1)
       // Playstyle: dropping deep, your side concedes a little less; staying
       // up, a little more (v0.26). Balanced or no context: × 1.
       * (!userHasIt && inputs.context ? PLAYSTYLE_CONCEDE[playstyleAt(inputs.context, state.minute)] : 1)
       // Match flow: more happens late, as legs go.
-      * (flow ? flowLate(state.minute) : 1);
+      * (flow ? flowLate(state.minute) : 1)
+      * tenMen;
 
     // One roll decides both, so Medium and Low use the random stream exactly
     // as before; only High has the extra slice above the normal rate.
@@ -1251,7 +1432,7 @@ function tickMinute(
           events,
           request: {
             zone: "box", kinds: ["penalty"], lane: "centre", pattern: "set_piece",
-            reason: "Penalty! Brought down in the box", penaltyWon: true,
+            reason: "He's down in the box! Penalty!", penaltyWon: true,
           },
         };
       }
@@ -1308,13 +1489,14 @@ function tickMinute(
 
         // It fell to someone else. Reported either way, so the match reads as a
         // match rather than as a highlight reel of your own touches.
-        const scored = rng() < convertRate(inBox ? CONVERT_BOX : CONVERT_DEEP, rng) * (flow ? FLOW_CONVERT_SCALE : 1);
+        const scored = rng() < convertRate(inBox ? CONVERT_BOX : CONVERT_DEEP, rng) * (flow ? FLOW_CONVERT_SCALE : 1)
+          * (inputs.context ? PLAYSTYLE_FORWARD[playstyleAt(inputs.context, state.minute)] : 1);
         if (scored) {
           state.userScore += 1;
           state.momentum = clamp1(state.momentum + 0.3);
           events.push({ minute: state.minute, text: "⚽ Your side score!", isGoal: true, teammateGoal: true, ...(flow ? { shot: true } : {}) });
         } else {
-          events.push({ minute: state.minute, text: freshLine(state, MISS_USER_ALL, rng), isOpponent: false, ...(flow ? { shot: true } : {}) });
+          events.push({ minute: state.minute, text: freshLine(state, MISS_USER_ALL, rng, { side: "user", what: "miss" }), isOpponent: false, ...(flow ? { shot: true } : {}) });
         }
         const cornerGoal = !scored && flow && flowCorner(state, "user", rng, events);
         if (flow) flowEndOfMove(state, scored || cornerGoal, "user", edge, rng);
@@ -1326,7 +1508,7 @@ function tickMinute(
           state.momentum = clamp1(state.momentum - 0.3);
           events.push({ minute: state.minute, text: "⚽ They score!", isGoal: true, ...(flow ? { shot: true } : {}) });
         } else {
-          events.push({ minute: state.minute, text: freshLine(state, MISS_OPP_ALL, rng), isOpponent: true, ...(flow ? { shot: true } : {}) });
+          events.push({ minute: state.minute, text: freshLine(state, MISS_OPP_ALL, rng, { side: "opponent", what: "miss" }), isOpponent: true, ...(flow ? { shot: true } : {}) });
         }
         const cornerGoal = !scored && flow && flowCorner(state, "opponent", rng, events);
         if (flow) flowEndOfMove(state, scored || cornerGoal, "opponent", edge, rng);
@@ -1338,16 +1520,18 @@ function tickMinute(
     // No chance worked this minute, but a side camped in the final third gets
     // shots away anyway: from range, snatched, charged down. Low quality, so
     // they add shots and corners far more than goals. Only with matchFlow.
-    if (flow && rng() < (inBox ? FLOW_SPEC_BOX : FLOW_SPEC_DEEP) * flowLate(state.minute)) {
+    if (flow && rng() < (inBox ? FLOW_SPEC_BOX : FLOW_SPEC_DEEP) * flowLate(state.minute) * tenMen) {
       const attacker: Side = userHasIt ? "user" : "opponent";
       const opp = !userHasIt;
-      if (rng() < (inBox ? FLOW_SPEC_CONVERT_BOX : FLOW_SPEC_CONVERT_DEEP)) {
+      // Playstyle (M64): men forward or men back shows in these too, both ways.
+      const ps = inputs.context ? playstyleAt(inputs.context, state.minute) : "balanced";
+      if (rng() < (inBox ? FLOW_SPEC_CONVERT_BOX : FLOW_SPEC_CONVERT_DEEP) * (opp ? PLAYSTYLE_CONCEDE[ps] : PLAYSTYLE_FORWARD[ps])) {
         if (opp) { state.oppScore += 1; state.momentum = clamp1(state.momentum - 0.3); events.push({ minute: state.minute, text: "⚽ They score!", isGoal: true, shot: true }); }
         else { state.userScore += 1; state.momentum = clamp1(state.momentum + 0.3); events.push({ minute: state.minute, text: "⚽ Your side score!", isGoal: true, teammateGoal: true, shot: true }); }
         endOfMove(state, true, attacker);
         return { events, request: null };
       }
-      events.push({ minute: state.minute, text: freshLine(state, opp ? SPEC_OPP : SPEC_USER, rng), isOpponent: opp, shot: true });
+      events.push({ minute: state.minute, text: freshLine(state, opp ? SPEC_OPP_ALL : SPEC_USER, rng), isOpponent: opp, shot: true });
       const cornerGoal = flowCorner(state, attacker, rng, events);
       // Charged down and won back now and then; otherwise the move is over.
       if (cornerGoal || rng() >= FLOW_SPEC_KEEP) flowEndOfMove(state, cornerGoal, attacker, edge, rng);
@@ -1375,7 +1559,7 @@ function tickMinute(
         kinds: weightKinds(kindsForZone(state.zone, lane), state, inputs),
         lane,
         pattern: "settled",
-        reason: state.zone === "middle" ? "You drop off into midfield and get on the ball" : "You find a pocket and the ball comes to you",
+        reason: state.zone === "middle" ? "You drop off for it, and here it is" : "You've found a bit of room, and here's the ball",
       },
     };
   }
@@ -1408,7 +1592,7 @@ function tickMinute(
         kinds: weightKinds(kindsForZone(state.zone, lane), state, inputs),
         lane,
         pattern: "settled",
-        reason: "You drop deep and get on the ball",
+        reason: "You go deep and fetch it yourself",
       },
     };
   }
@@ -1420,7 +1604,7 @@ function tickMinute(
       request: {
         zone: state.zone,
         kinds: weightKinds(kindsForZone(state.zone), state, inputs),
-        reason: "You drop in and demand the ball",
+        reason: "You've not had a kick for ages. You go and get it",
       },
     };
   }
@@ -1428,8 +1612,7 @@ function tickMinute(
   // Quiet minute. Reported sparingly — a line every minute would be noise.
   // Attributed to whoever actually has the ball right now, not to nobody.
   if (rng() < 0.22) {
-    const bank = userHasIt ? QUIET_USER_ALL : QUIET_OPP_ALL;
-    events.push({ minute: state.minute, text: freshLine(state, bank, rng), isOpponent: !userHasIt });
+    events.push({ minute: state.minute, text: quietLine(state, rng), isOpponent: !userHasIt });
   }
 
   return { events, request: null };
@@ -1480,7 +1663,7 @@ function buildRequest(state: HiddenMatchState, rng: () => number, inputs: Hidden
         zone: state.zone,
         kinds: ["one_on_one"],
         dribble: true,
-        reason: "You pick it up with space to run into",
+        reason: "You've got it, and there's grass in front of you",
       };
     }
   }
@@ -1563,17 +1746,17 @@ function buildRequest(state: HiddenMatchState, rng: () => number, inputs: Hidden
   // this roll is not made at all (so they are never counted twice).
   if (!inputs.livePenalties && state.zone === "box" && rng() < 0.085) {
     return takesIt("penalty")
-      ? { zone: state.zone, kinds: ["penalty"], lane: "centre", pattern: "set_piece", reason: "You are brought down in the box — penalty" }
+      ? { zone: state.zone, kinds: ["penalty"], lane: "centre", pattern: "set_piece", reason: "You're down in the box. Penalty!" }
       : null;
   }
   if (state.zone === "attacking" && rng() < 0.215) {
     return takesIt("free_kick")
-      ? { zone: state.zone, kinds: ["free_kick"], lane, pattern: "set_piece", reason: "Fouled on the edge of the area" }
+      ? { zone: state.zone, kinds: ["free_kick"], lane, pattern: "set_piece", reason: "Fouled, right on the edge of the box" }
       : null;
   }
   if ((state.zone === "attacking" || state.zone === "box") && rng() < 0.16) {
     return takesIt("corner")
-      ? { zone: state.zone, kinds: ["corner"], lane, pattern: "set_piece", reason: "The cross is turned behind — corner" }
+      ? { zone: state.zone, kinds: ["corner"], lane, pattern: "set_piece", reason: "Cross... turned behind. Corner" }
       : null;
   }
 
@@ -1613,14 +1796,14 @@ function buildRequest(state: HiddenMatchState, rng: () => number, inputs: Hidden
     regain: { zone: state.turnoverZone ?? state.zone, ago: state.sinceTurnover ?? 99, moved: !!state.turnoverMoved },
     ...(lateCharge ? { lateCharge: true } : {}),
     reason: lateCharge
-      ? "Everyone forward — it's launched into the box"
+      ? "Everybody's up. It's just been launched in there"
       : pattern === "transition"
-      ? "They lose it — you break on them"
+      ? "They've given it away! You're off"
       : state.momentum > 0.35
-      ? "Sustained pressure — you find space"
+      ? "They can't get out. And you've got a yard"
       : state.zone === "box"
-        ? "The ball breaks to you in the area"
-        : "The move works its way to you",
+        ? "It's broken to you in the box!"
+        : "And here it comes to you",
   };
 }
 
@@ -1683,7 +1866,7 @@ export function advanceTo(
         const scored = rng() < OFF_PITCH_PEN_CONVERT;
         events.push(scored
           ? { minute: state.minute, text: "⚽ Your side score the penalty!", isGoal: true, teammateGoal: true }
-          : { minute: state.minute, text: "A penalty for your side — saved!", isOpponent: false });
+          : { minute: state.minute, text: "Your side's penalty... saved!", isOpponent: false });
         resolveScenario(state, scored ? "goal" : "saved");
         continue;
       }
@@ -1728,6 +1911,16 @@ function gateMechanics(state: HiddenMatchState, inputs: HiddenMatchInputs, req: 
   // The even deck follows your play style, and leaves out what is not open yet.
   const style = inputs.context ? playstyleAt(inputs.context, state.minute) : undefined;
   if (style || (m && !m.air)) req = { ...req, deal: { style, exclude: m && !m.air ? AIR_KINDS : undefined } };
+  // Which kind it is follows real football for your position (roleMix.ts, card M5).
+  const mixed = roleRequest(state, inputs, req, style);
+  if (mixed) {
+    req = mixed;
+    // The live radar shows the ball where you get it. How far the move had got
+    // stays as it was (state.zone), so corners and second balls keep their rate.
+    const t = state.radarTrace?.get(state.minute);
+    if (req.lane) state.lane = req.lane;
+    if (t) { t.zone = req.zone; t.lane = state.lane ?? t.lane; }
+  }
   if (!m) return req;
   let out = req;
   if (!m.dribble && out.dribble) out = { ...out, dribble: false };
@@ -1835,7 +2028,7 @@ function halfGuaranteeChance(state: HiddenMatchState, rng: () => number): Scenar
   const lane = state.lane ?? "centre";
   return {
     zone, kinds: kindsForZone(zone, lane), lane, pattern: "transition",
-    reason: "The ball finally breaks your way",
+    reason: "At last. It's broken your way",
   };
 }
 
@@ -1852,6 +2045,6 @@ function lateSubChance(state: HiddenMatchState, rng: () => number): ScenarioRequ
   const lane = state.lane ?? "centre";
   return {
     zone, kinds: kindsForZone(zone, lane), lane, pattern: "transition",
-    reason: "Fresh legs — the sub finds space late on",
+    reason: "Everybody's blowing except the sub",
   };
 }

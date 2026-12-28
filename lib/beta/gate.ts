@@ -47,6 +47,19 @@ async function lookUp(userId: string): Promise<{ role: "admin" | "tester" | "pla
   return { role, invited };
 }
 
+/**
+ * An ad's landing page (/play/<campaign>, guest play) while the game is locked:
+ * its one button would start a career nobody may play, so it shows the same
+ * lock page as the game. null = the game is open. Never throws.
+ */
+export async function adPageLock(): Promise<LaunchMode | null> {
+  if (offlineDevPlayEnabled()) return null;
+  try {
+    const mode = await getLaunchMode();
+    return modeLocksGame(mode) ? mode : null;
+  } catch { return null; }
+}
+
 /** null = let them play; otherwise the mode that locks them out. Never throws (a fault lets them play). */
 export async function gameLockFor(pathname: string, userId: string | null, isGuest: boolean): Promise<LaunchMode | null> {
   if (!isGamePage(pathname) || offlineDevPlayEnabled()) return null;

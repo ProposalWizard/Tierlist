@@ -77,8 +77,18 @@
 .found li > div { flex: 1 1 180px; }
 .found b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .found small { display: block; color: var(--dim); }
-.found small.bad { color: var(--bad); }
+.bit { display: inline-block; max-width: 100%; overflow-wrap: anywhere; vertical-align: top; }
+.shut > button { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--dim); }
+.shut svg { width: 20px; height: 20px; flex: none; }
+.shut > button[aria-expanded="true"] svg { rotate: 180deg; }
+.shut li { padding: 6px 0 10px; }
+.shut b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.shut small { display: block; color: var(--dim); }
 .found li > span:last-child:has(select) { flex: 0 1 270px; }
+.is { display: flex; align-items: center; gap: 13px; }
+.is b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.is small { display: block; color: var(--dim); }
+.found .none { visibility: hidden; }
 .into { display: flex; align-items: center; gap: 12px; }
 .into > span:first-child { font-weight: 500; }
 .why { flex: 1 1 240px; align-self: center; color: var(--bad); font-size: 14px; }

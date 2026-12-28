@@ -14,7 +14,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DATA_CREDITS, DATA_FILE_CREDITS, CREDIT_GROUPS } from "../../lib/star/dataCredits";
+import { DATA_CREDITS, DATA_FILE_CREDITS, CREDIT_GROUPS, SHORT_CREDITS } from "../../lib/star/dataCredits";
 
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };
@@ -63,6 +63,13 @@ console.log("\n4. BOTH PLACES READ THE ONE LIST");
   ok(/from "@\/lib\/star\/dataCredits"/.test(settings) && settings.includes("CREDIT_GROUPS"), "Settings → Data credits reads lib/star/dataCredits.ts");
   ok(/from "@\/lib\/star\/dataCredits"/.test(page) && page.includes("CREDIT_GROUPS"), "/credits reads lib/star/dataCredits.ts");
   ok(readFileSync("components/SiteFooter.tsx", "utf8").includes('href="/credits"'), "the site footer links /credits");
+}
+
+console.log("\n5. THE MAIN MENU'S SHORT LIST");
+{
+  ok(SHORT_CREDITS.every((c) => c.ids.length > 0 && c.ids.every((i) => ids.has(i))), "every short line stands for real credits");
+  ok(["vsco2ce", "chatterbox", "kokoro"].every((i) => ids.has(i) && SHORT_CREDITS.some((c) => c.ids.includes(i))), "the music samples and both voice makers are named");
+  ok(readFileSync("components/star/menu/MenuCredits.tsx", "utf8").includes("SHORT_CREDITS"), "the menu's Credits reads it");
 }
 
 if (failed) { console.error(`\n${failed} FAILED`); process.exit(1); }

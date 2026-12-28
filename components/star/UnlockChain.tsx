@@ -12,11 +12,11 @@ import { AchievementMedal } from "./AchievementWall";
 import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import type { CareerState } from "@/lib/star/types";
 import { sfx } from "@/lib/star/sfx";
-import { APP_STORE, LOCK_HINT, FEATURE_INFO, stepsFor, phoneStepLine, phoneShortfall, appInstalled, hasSeen, isOpen, nextStep, stepDone, type Feature, type StepId } from "@/lib/star/unlocks";
+import { APP_STORE, appLock, LOCK_HINT, FEATURE_INFO, stepsFor, phoneStepLine, phoneShortfall, appInstalled, hasSeen, isOpen, nextStep, stepDone, type Feature, type StepId } from "@/lib/star/unlocks";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import type { BeatText } from "@/lib/star/story";
 import { Burst, PressButton } from "./ui";
-import StylePicture from "./StylePicture";
+import { onePic } from "@/lib/star/shopPicsLook";
 import StoryPerson, { useStoryPerson } from "./StoryPerson";
 import type { HeadshotLook } from "@/lib/star/headshot3d/look";
 import { ffTimeout } from "./ui/fastForward";
@@ -88,7 +88,8 @@ export function AchievementPop({ label, unlocked, onClose, onSeeAll, phone = fal
           <span className="kib-ach-ring absolute inset-6 rounded-full ring-4 ring-amber-300/70" />
           <Burst trigger={1} colors={["#60a5fa", "#a78bfa", "#fde047", "#ffffff"]} count={44} round />
           <div className="kib-ach-star absolute inset-0" style={{ filter: "drop-shadow(0 0 18px rgba(96,165,250,.8))" }}>
-            <StylePicture base="phone" level={1} className="h-full w-full" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={onePic("phone")} alt="" className="h-full w-full object-contain" />
           </div>
         </div>
       ) : (
@@ -394,6 +395,7 @@ export function AppStore({ career, onInstall }: { career: CareerState; onInstall
       <div className="space-y-1.5">
         {APP_STORE.map((a) => {
           const have = appInstalled(career, a.id);
+          const lock = appLock(career, a.id);
           return (
             <div key={a.id} className="flex items-center gap-2.5 rounded-2xl bg-white/[0.07] p-2 ring-1 ring-white/10">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[28%] bg-white/10 text-[22px]">{a.icon}</span>
@@ -403,8 +405,11 @@ export function AppStore({ career, onInstall }: { career: CareerState; onInstall
               </div>
               {have ? (
                 <span className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-white/70">Added</span>
+              ) : lock ? (
+                <span data-app-lock={a.id} className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80">🔒 {lock}</span>
               ) : (
-                <PressButton variant={career.money >= a.price ? "primary" : "plain"} size="none" disabled={career.money < a.price} onClick={() => onInstall(a.id)} className="rounded-full px-3 py-1 text-[11px] font-black tabular-nums">{MONEY_SIGN}{formatMoney(a.price)}</PressButton>
+                // The exact price (card K7): 3,500 was shown as 3k.
+                <PressButton variant={career.money >= a.price ? "primary" : "plain"} size="none" disabled={career.money < a.price} onClick={() => onInstall(a.id)} className="min-h-[44px] shrink-0 rounded-full px-3 py-1 text-[12px] font-black tabular-nums">{a.price ? `${MONEY_SIGN}${a.price.toLocaleString("en-GB")}` : "Free"}</PressButton>
               )}
             </div>
           );
