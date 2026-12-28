@@ -322,7 +322,7 @@ export const ADMIN_GUIDES = {
       ] },
       { group: "The pictures", items: [
         ["Ad landing pages", "Each landing page in a phone. The player types their own name (filled in with the ad's name to start). Its button makes a guest account, records which ad it came from, and starts that player's trial. Here the button does nothing."],
-        ["Save your career", "The four versions of the prompt: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
+        ["Save your career", "The golden card with one button, in four versions: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
         ["First club (custom start point)", "The club the trial's scout offers, for each ad, drawn with the real manager-talk screen. An ad with a start point (league-two-striker: League Two) always offers a club from that league; the others use the normal roll."],
       ] },
     ],
@@ -3020,7 +3020,8 @@ export const ADMIN_GUIDES = {
         items: [
           ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
           ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
-          ["Signed out", "The sign-in screen a signed-out player sees: the golden ball with one gold button. Careful: the button really goes to Google."],
+          ["Signed out", "The sign-in screen a signed-out player sees: the golden ball with one gold button. On a computer the title and buttons sit on the left, the cup on the right. Careful: the button really goes to Google."],
+          ["Signed out, play first / iPhone app / Android app", "The same screen with guest play on, and as each phone app's first screen (Play now first, sign-in only backs up). The apps show it only once their sign-in is switched on. Sign in with Apple is off until there is an Apple developer account."],
           ["Switching saves (3 s)", "The main menu where a save takes 3 seconds to come: press Load, then a save. The menu stays, then the golden ball says Loading your career."],
           ["Openings to unlock", "The Opening picker from Settings, with two buttons that pretend you won a trophy or the Golden Ball. It changes the real choice on this phone."],
           ["The music button (top right, on each menu)", "Turns the game's music on or off on this phone. The same switch as Settings, Game music."],
@@ -3464,9 +3465,9 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. Playing here touches no career and no shared data."],
     inGame: [
-      "Nowhere yet: a test area. The career match is unchanged. Its own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
+      "The career match on a computer has this side-by-side view too, with the match on the left. This page stays a test area. The match's own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
     ],
-    dev: "app/star-pc-match-dev/{page,ElevenRadar}.tsx · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
+    dev: "app/star-pc-match-dev/page.tsx · components/star/ElevenRadar.tsx (the career match on a computer draws it too: components/star/PcMatchLayout.tsx, lib/star/pcMatch.ts) · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
   },
 
   "/star-sim90-dev": {

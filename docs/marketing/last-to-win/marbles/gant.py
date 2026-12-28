@@ -1,7 +1,7 @@
 # which overhead signs the camera would fly through, shot by shot (the sign is left out of that whole shot). Runs in Blender's python.
 import cams as C,track as K,numpy as np
 from mathutils import Vector,Matrix
-GAN=[6.4,K.HALF+.6,120.,300.,385.]
+GAN=[6.4,K.HALF+.6,112.,300.,385.]
 def mid(s): return Vector(K.at(s,0,.2))+Vector((0,0,6.0))
 def shot(v): t=C.rt(v);return max(k for k,(a,_) in enumerate(C.SHOTS) if t>=a)
 def near():

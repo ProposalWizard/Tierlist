@@ -52,6 +52,8 @@ export default function CareerWait() {
     <div className={`lc-root lc-career ${pitchFont.variable} ${view === "fading" ? "lc-out" : ""}`} data-kib-curtain="career" role="status" aria-busy={view === "on"}>
       <IconMotion style={{ display: "block" }} />
       <div className="lc-career-say">Loading your career</div>
+      {/* a signal that never answers: the opening's own way out, after the same wait */}
+      <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>
   );
 }
