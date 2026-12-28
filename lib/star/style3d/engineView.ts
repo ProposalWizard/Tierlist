@@ -687,10 +687,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // (a career match: the same body once Harry has said yes; matchBody.ts keeps his height and every touch of the ball)
   const oneBody = homeMen && (!!sDraw || careerBody());
   const homeLook = homeMen && !oneBody ? HOME_MATCH_BUILD.look : undefined;
-  // TEMPORARY, for Harry's pictures: ?ink=old | soft | none, &edge=0
-  const inkQ = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("ink");
-  const manDraw = sDraw ?? (oneBody && inkQ !== "old" ? CAREER_MEN : null);
-  const menOutlinePx = homeMen ? (inkQ === "none" ? 0.01 : manDraw?.outlinePx ?? SMALL_MEN.outlinePx) : 0;
+  const edgeOff = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("edge") === "0"; // speed tests only
+  // a career's men have no line round them (Harry, 28 Dec 2026: "don't like the outline"); the story's keep their thin soft one
+  const manDraw = sDraw ?? (oneBody ? CAREER_MEN : null), noInk = homeMen && manDraw?.outlinePx === 0;
+  const menOutlinePx = homeMen ? manDraw?.outlinePx ?? SMALL_MEN.outlinePx : 0;
   const matchU = {
     uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
     uHomeSun: { value: new THREE.Vector3(-0.5, 0.75, 0.45).normalize() }, uHomeK: { value: new THREE.Vector4(1, 0.4, 0.35, 0) },
@@ -718,6 +718,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !manDraw ? 1 : 0, homeMen ? manDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
     if (manDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
     if (manDraw) (p.outline.material as any).color?.set(manDraw.ink);
+    if (noInk) { p.outline.userData.off = true; p.outline.visible = false; }
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
   /** A man who is small in the picture draws fewer triangles (world3d/farBodies.ts smallBodies; ?farbodies=0: never). */
@@ -727,7 +728,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const spares = { push: (p: Person3D) => bin(p.toonHead).push(p), pop: () => Array.from(spareBins.values()).find((l) => l.length)?.pop() };
   let built = 0;
   const buildShell = (th?: ToonHead) => {
-    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
+    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
     if (fb) addClips(THREE, p, fb as any);
     homeLight(p);
     cullSkinned(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
@@ -822,7 +823,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const tb = toonOn ? (sid === "you" && !st ? toonYou().body : ml ? ml.body : toonBodyFor(sid)) : undefined;
     const th = toonOn ? (sid === "you" && !st ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
     const spare = bin(th).pop();
-    const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
+    const p = spare ?? makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonBody: tb, toonHead: th, toonLook: homeLook });
     if (!spare) { built++; cullSkinned(THREE, p.root); matchSizedMap(p); lightSmall(p); homeLight(p); }
     (p as import("../people3d").Person3D & { fixedHeight?: boolean }).fixedHeight = true; // his age never changes his height in a match (people/ageBody.ts)
     if (tb) setToonBuild(p, tb);
@@ -1675,7 +1676,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       kit.setActive(false);
       const tod = hTod ?? def.real;
       if (h) { h.setTod(tod); return; }
-      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("edge") !== "0", pack: worldPack(), play: true }))
+      hReady = import("./real/look").then(({ createRealLook }) => createRealLook(THREE, renderer, scene, tier, { tod, ball, colours: { home: "#d62828", home2: "#f4f4f4", away: "#1d4ed8" }, crisp: true, sharp: homeMen && !edgeOff, pack: worldPack(), play: true }))
         .then(async (made) => {
           if (tk !== hToken || !def.real) { made.dispose(); return; }
           h = made;
