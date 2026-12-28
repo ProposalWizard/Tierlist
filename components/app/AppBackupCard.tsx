@@ -7,26 +7,30 @@
 import { useEffect, useState } from "react";
 import BackupCard from "@/components/star/BackupCard";
 import { readAppAccount, type AppAccount } from "@/lib/app/signInState";
+import { appPlace, appProviders, type Provider } from "@/lib/auth/signInPlaces";
 import { leaveAccount, onAppSignIn, startAppSignIn } from "@/lib/app/backup";
 
-export function AppBackupView({ account, busy, error, onSignIn, onSignOut }: {
+export function AppBackupView({ account, busy, error, providers = ["google"], onSignIn, onSignOut }: {
   account: AppAccount | null;
   busy?: boolean;
   error?: string | null;
-  onSignIn: () => void;
+  /** What this phone may offer: an iPhone only ever shows Google with Apple above it. None = no card. */
+  providers?: Provider[];
+  onSignIn: (p: Provider) => void;
   onSignOut: () => void;
 }) {
   const [sure, setSure] = useState(false);
   if (!account || account.expired) {
+    if (!providers.length) return null;
     return (
       <BackupCard
         title={account ? "Sign in again" : "Back up your careers"}
         note={account ? "Your careers are safe on this phone, but new progress is not being backed up." : "New phone? Sign in and carry on. Optional."}
-        button="Sign in with Google" onPress={onSignIn} busy={busy} error={error} />
+        button="Sign in with Google" onPress={() => onSignIn("google")} onApple={providers.includes("apple") ? () => onSignIn("apple") : undefined} busyWords="Opening…" busy={busy} error={error} />
     );
   }
   return (
-    <BackupCard title="Your careers are backed up" note={`${account.email ?? "Signed in with Google"}. The same careers show on the website. No signal? Keep playing, they go up later.`}>
+    <BackupCard title="Your careers are backed up" note={`${account.email ?? "Signed in"}. The same careers show on the website. No signal? Keep playing, they go up later.`}>
       <button
         type="button"
         onClick={() => { if (sure) onSignOut(); else setSure(true); }}
@@ -52,12 +56,12 @@ export default function AppBackupCard() {
     document.addEventListener("visibilitychange", back);
     return () => { off(); document.removeEventListener("visibilitychange", back); };
   }, []);
-  const signIn = async () => {
+  const signIn = async (p: Provider) => {
     setBusy(true); setError(null);
-    const why = await startAppSignIn();
+    const why = await startAppSignIn(p);
     if (why) { setBusy(false); setError(why); return; }
     window.setTimeout(() => setBusy(false), 8000); // an iPhone's sheet never hides the page
   };
   const signOut = async () => { await leaveAccount(); window.location.reload(); };
-  return <AppBackupView account={account} busy={busy} error={error} onSignIn={signIn} onSignOut={signOut} />;
+  return <AppBackupView account={account} providers={appProviders(appPlace())} busy={busy} error={error} onSignIn={signIn} onSignOut={signOut} />;
 }

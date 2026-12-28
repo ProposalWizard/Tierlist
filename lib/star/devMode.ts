@@ -31,9 +31,12 @@
  * The explicit override exists for the one case NODE_ENV alone doesn't cover:
  * verifying a production-mode build locally (`next build && next start`).
  * Setting it to "1" in a real deployment would re-enable signed-out play, so
- * don't. It is deliberately NOT read from anything user-controllable at
+ * don't: and since 28 Dec 2026 it does nothing there (NEXT_PUBLIC_KIB_LIVE_SITE).
+ * It is deliberately NOT read from anything user-controllable at
  * runtime — only from build-time env.
  */
+
+import { PACKED_APP } from "@/lib/app/packed";
 
 /**
  * Whether a signed-out visitor may play a local-only career.
@@ -43,8 +46,19 @@
  * - unset → yes in development, no in production.
  */
 export function offlineDevPlayEnabled(): boolean {
+  // The live site, whatever anybody sets there by mistake (next.config.mjs, from Vercel's own word for it).
+  if (process.env.NEXT_PUBLIC_KIB_LIVE_SITE === "1") return false;
   const flag = process.env.NEXT_PUBLIC_STAR_OFFLINE_DEV;
   if (flag === "1") return true;
   if (flag === "0") return false;
   return process.env.NODE_ENV === "development";
+}
+
+/**
+ * "Everyone counts as the team": admin and developer tools without a sign-in (Harry, 28 Dec 2026: "test career
+ * shouldn't even show for others"). A developer's copy of the WEBSITE only. Never the packed phone app: a test build
+ * of it may play with the robots' helpers on, but nobody holding the phone is ever shown a team row or button.
+ */
+export function everyoneIsTeam(): boolean {
+  return !PACKED_APP && offlineDevPlayEnabled();
 }

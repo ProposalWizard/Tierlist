@@ -11774,7 +11774,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             data-call-for-it
             onPointerDown={(e) => { e.stopPropagation(); }}
             onClick={onCallForIt}
-            className="absolute bottom-[30%] right-3 z-30 pointer-events-auto rounded-full bg-amber-400 px-4 py-2.5 text-[13px] font-black text-gray-950 shadow-lg active:scale-95"
+            className="absolute bottom-[30%] right-3 z-30 pointer-events-auto rounded-full min-h-[44px] bg-amber-400 px-4 py-2.5 text-[13px] font-black text-gray-950 shadow-lg active:scale-95"
           >
             Call for it
           </button>
