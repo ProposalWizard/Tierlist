@@ -232,7 +232,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     let head = P.yaw + P.turned;
     const turn = Math.max(-S.hunt * dt, Math.min(S.hunt * dt, wrap(to - head)));
     P.yaw += turn; head += turn;
-    const sp = SOLD_PLAY.chase * run!.rate;
+    const sp = (k.chase ?? SOLD_PLAY.chase) * run!.rate;
     b.vx = Math.sin(head) * sp; b.vy = Math.cos(head) * sp;
     b.x = P.x += b.vx * dt; b.y = P.y += b.vy * dt;
     b.yaw = P.yaw + P.turned * (1 - w);                         // as the clip fades his root takes over the turn it had given him

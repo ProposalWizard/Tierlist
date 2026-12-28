@@ -1339,7 +1339,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       } else {
         if (b.outWalk && (u > 2.4 || sp < MO.idleBelow)) b.outWalk = undefined;
         if (b.jockey) jockey(b, fig, u); else {
-          const g = b.outWalk ? "walk" : gaitFor(b, sp, u);
+          const g0 = b.outWalk ? "walk" : gaitFor(b, sp, u), g = fig.tell && (g0 === "run" || g0 === "sprint") ? "jog" : g0; // (nobody runs flat out backwards)
           if (f.phase !== "flight") b.watch = undefined;
           startLoopM(b, g === "idle" && b.watch ? "ready_shuffle" : g, g === "idle" && b.watch ? 0.35 : undefined); // his kick is still on its way: up on his toes, watching it
         }
@@ -1348,7 +1348,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a stride as long as his drawn legs: the feet stay where they land
     const mine = ownRun && isOwnRun(b.state) ? runInfoOf(b.p, b.state) : undefined; // his own legs' pace
     const cs = info(b.state)?.speed, pace = mine ? sp / (mine.speed * b.p.root.scale.z * b.p.root.children[0].scale.z) : typeof cs === "number" && cs > 0 ? u / cs : 0;
-    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * (b.jockey && b.backing ? -1 : 1);
+    if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * ((b.jockey && b.backing) || (fig.tell && b.vx * Math.sin(b.yaw) + b.vy * Math.cos(b.yaw) < -0.3) ? -1 : 1);
     b.play.update(dt);
     b.p.mixer.update(dt);
     if (sDraw && b.state === "idle" && fig.sid === "you") readyStance(b);
@@ -1678,6 +1678,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       want = sp > 0.9 ? yawOf(Math.atan2(b.vy, b.vx)) : yawOf(Math.atan2(HALF_W_CELEB - b.y, CX - b.x));
     } else if (fig.sid === "you" && lost && b.trip === undefined) want = yawOf(Math.atan2(lost.man.y - b.y, lost.man.x - b.x)); // his balance back: after the man who took it
     else if (fig.shields) want = yawOf(Math.atan2(fig.shields.y - b.y, fig.shields.x - b.x)); // your body between him and the ball: side on, away from him
+    else if (fig.tell && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)); // the man you are taking on: square to the ball, going back on his heels
     else if (b.jockey && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) + b.jockey * JOCKEY_OPEN;
     else if (sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7)) want = yawOf(Math.atan2(b.vy, b.vx));
     else if (fig.sid === "you" && f.aim) want = yawOf(Math.atan2(f.aim.to.y - f.aim.from.y, f.aim.to.x - f.aim.from.x));

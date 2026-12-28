@@ -10647,12 +10647,13 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (kind === "up") tdTapRef.current = null;
       return;
     }
+    if (!st && kind === "move" && e.buttons > 0) { takeOnInput(run, "down", e); return; } // his thumb was down already as the run began
     if (!st || st.id !== e.pointerId) return;
     if (kind === "up") { tdStickRef.current = null; takeOnThumbRef.current = []; fpStick(run, 0, 0); return; }
     // a snap: further in a tenth of a second than running him ever asks for
     const path = takeOnThumbRef.current;
     path.push({ x: e.clientX, y: e.clientY, t: now });
-    while (path.length > 1 && now - path[0].t > 110) path.shift();
+    while (path.length > 2 && now - path[1].t > 110) path.shift(); // (a thumb at rest says nothing: where it last was is where the snap begins)
     const sx = e.clientX - path[0].x, sy = e.clientY - path[0].y;
     if (Math.hypot(sx, sy) > rr * 1.25 && takeOnFlick(run, asFlick(sx, sy))) { takeOnThumbRef.current = [{ x: e.clientX, y: e.clientY, t: now }]; st.cx = e.clientX; st.cy = e.clientY; st.vx = st.vy = 0; const f = clientToCanvasFrac(st.cx, st.cy); st.fx = f.sx; st.fy = f.sy; return; }
     let dx = (e.clientX - st.cx) / rr, dy = (e.clientY - st.cy) / rr;

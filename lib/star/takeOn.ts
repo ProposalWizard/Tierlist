@@ -32,7 +32,7 @@ export type TakeOnReason = "box" | "byline" | "press";
 
 export const TAKE_ON = {
   /** What he shows lasts this long (s), against the weakest and the best defender; and this much longer for a weak and the best dribbler. */
-  tell: [0.56, 0.25] as const, tellK: [0.76, 1.55] as const,
+  tell: [0.56, 0.235] as const, tellK: [0.76, 1.55] as const,
   /** The right flick is still a touch-and-fight for this long after (s). */
   late: 0.2,
   /**
@@ -45,9 +45,9 @@ export const TAKE_ON = {
   /** Backing off, and across (m/s), against the weakest and the best: the feet alone never get you round him. */
   back: [4.4, 5.4] as const, across: [3.3, 4.6] as const,
   /** Walk into him this near (m) and he takes it. */
-  walkInto: 0.85,
+  walkInto: 1.1,
   /** A dive: how fast he comes (m/s), and how near he has to get to win it (m). */
-  diveV: 7.4, diveWins: 1.0,
+  diveV: 7.4, diveWins: 1.3,
   /** How long a move takes (s), how far it goes across (m), and your pace out of it (a share of your run). */
   // (`side` and `back` go at the pace of the skill clips' own feet, skills.glb, so the man you see is where the run has you)
   move: { side: { s: 0.46, x: 2.5, y: [2.3, 3.6] as const }, back: { s: 0.52, x: 3.3 }, on: { s: 0.55, x: 1.0, k: 1.35 } },
@@ -254,8 +254,8 @@ function step(s: FpRunState, dt: number): RunPhase {
       const err = s.y - off - d.y; // he stands goal side of you
       vy = clamp(err * 5, -bk, gap < P.range + 1 ? 3 : 4.5);
     }
-    if (reads) { const left = Math.max(0.06, P.move[M!.f.kind].s - M!.t), L = Math.max(1, Math.hypot(s.x - d.x, s.y - 0.8 - d.y) / left / 7.5); vx = (s.x - d.x) / left / L; vy = (s.y - 0.8 - d.y) / left / L; }
-    if (k.fightT !== null) { vx = gx * 3; vy = (s.y - 0.55 - d.y) * 6; }
+    if (reads) { const left = Math.max(0.06, P.move[M!.f.kind].s - M!.t), L = Math.max(1, Math.hypot(s.x + k.stands * 0.65 - d.x, s.y - 1.3 - d.y) / left / 7.5); vx = (s.x + k.stands * 0.65 - d.x) / left / L; vy = (s.y - 1.3 - d.y) / left / L; }
+    if (k.fightT !== null) { vx = (gx + k.stands * 0.6) * 4; vy = (s.y - 1.3 - d.y) * 6; }
     d.x += vx * dt; d.y = Math.max(1, d.y + vy * dt);
     d.phase = T ? "telegraph" : gap < P.range + 1 ? "jockey" : "closing";
     if (!M && k.fightT === null && Math.hypot(s.x - d.x, s.y - d.y) < P.walkInto && !tight) return lose(s, "You run it into him");
@@ -308,7 +308,7 @@ export function takeOnChance(s: FpRunState): { kind: ScenarioKind; pos: { x: num
 /** How the 3D match shows him: what his body is telling you, how you sold him, or his tackle. `at` in seconds. */
 export function takeOnMan(s: FpRunState, i: number, d: FpDefender, at: number): object | null {
   const k = s.takeOn!;
-  if (k.sold && (d.phase === "beaten" || k.move?.how === "past")) return { skill: { id: k.sold.id, dir: k.sold.dir, n: 1 + i, free: d.phase === "beaten" } };
+  if (k.sold && (d.phase === "beaten" || k.move?.how === "past")) return { skill: { id: k.sold.id, dir: k.sold.dir, n: 1 + i, free: d.phase === "beaten", chase: 2.2 } };
   if (d.phase === "won" || k.tackles) return { act: { kind: "block" as const, start: at } };
   // (square to you until he shows you something: side on, you cannot tell which way he is leaning)
   if (!k.tell && d.phase === "jockey") return { tell: { kind: "sit" as const, dir: 1 as const, k: 0 } };
