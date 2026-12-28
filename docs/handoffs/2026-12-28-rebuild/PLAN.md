@@ -97,3 +97,6 @@ either in settings or with a toggle)". "in story mode we will abide by mini star
 - Default match camera: a bit closer and lower than half way out. Distance and height both changeable by every player.
 - Story mode takes its loop from Mini Soccer Star: energy, career moments between matches. The career keeps its own rules.
 - The ideas are learned from, never copied: no words, art or names of theirs.
+
+**Open (Harry, 28 Dec 2026: "not sure on real time wait yet"):** whether running out of energy in story mode ever makes you wait in real
+time. Build the energy so it works without waiting, with one place to add a wait later. Do not decide it for him.
