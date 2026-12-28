@@ -9,6 +9,7 @@
  *  - YOUR PLAYER beside the plinth ("a mix of the two"): what he holds and how, his look in the picture's key,
  *    the light per tier, the cut-scene director cut out (no 3D on the menu), and the fallbacks (drawn / icon cup)
  */
+import { signInPlan } from "../../lib/auth/signInPlaces";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -147,7 +148,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
 {
   const page = read("app/star-dev/page.tsx"), signIn = read("components/star/menu/SignInScreen.tsx");
   check(/if \(!signedIn\) \{[^}]*<SignInScreen next=\{GAME_PATH\} guest=\{guestAccountsOn\(\) \? <GuestPlayButton \/> : undefined\} \/>/.test(page), "a signed-out player gets the title picture; guest play's button only while it is on");
-  check(/<IconBackdrop \/>/.test(signIn) && /provider: "google"/.test(signIn) && /\/auth\/callback\?next=/.test(signIn), "one gold Google button on the golden ball, back into the game after");
+  check(/<IconBackdrop \/>/.test(signIn) && signInPlan("web", { guest: false, apple: false, appSignIn: false }).gold === "google" && /\/auth\/callback\?next=/.test(signIn), "one gold Google button on the golden ball, back into the game after");
   check(/\/auth\?next=/.test(signIn), "an account made with an email can still sign in");
 }
 

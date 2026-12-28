@@ -28,7 +28,7 @@ def layout(rg):
     for x in(380,540,700): a(dict(k='peg',c=(x,6800),r=25,e=.75))
     a(dict(k='seg',a=(L,7330),b=(330,7760),r=11,e=.2,f=.1));a(dict(k='seg',a=(RR,7330),b=(750,7760),r=11,e=.2,f=.1))       # the VAR funnel
     a(dict(k='seg',a=(330,7760),b=(330,8080),r=11,e=.2,f=.1));a(dict(k='seg',a=(750,7760),b=(750,8080),r=11,e=.2,f=.1))
-    a(dict(k='var',y=8080,x0=330,x1=750,hold=2.3))
+    a(dict(k='var',y=8080,x0=330,x1=750,hold=.75))
     for r in range(4):
         y=8650+r*180;n=5 if r%2==0 else 6
         for q in range(n): a(dict(k='peg',c=(L+82+(q+(.5 if n==5 else 0))*165,y),r=25,e=.8))
@@ -36,6 +36,7 @@ def layout(rg):
     for x,s in((230,1),(540,-1),(850,1)): a(dict(k='spin',c=(x,10270),n=3,l=128,w=12,s=3.4*s))
     a(dict(k='seg',a=(L,10520),b=(430,10680),r=11,e=.3,f=.15));a(dict(k='seg',a=(RR,10760),b=(560,10940),r=11,e=.3,f=.15));a(dict(k='seg',a=(L,11060),b=(470,11230),r=11,e=.3,f=.15))
     for x,y in((720,11330),(300,11480),(560,11560),(830,11620)): a(dict(k='bump',c=(x,y),r=52,e=1.15))
+    for x,y in((190,11180),(890,10900)): a(dict(k='bump',c=(x,y-250),r=56,e=1.3))
     a(dict(k='seg',a=(L,11780),b=(385,12080),r=11,e=.2,f=.1));a(dict(k='seg',a=(RR,11780),b=(695,12080),r=11,e=.2,f=.1))
     a(dict(k='spin',c=(540,11960),n=2,l=92,w=11,s=2.2))
     a(dict(k='seg',a=(385,12080),b=(385,END+400),r=11,e=.2,f=.1));a(dict(k='seg',a=(695,12080),b=(695,END+400),r=11,e=.2,f=.1))
@@ -76,16 +77,18 @@ def run(seed,maxt=60,rec=True):
                 elif p['k']=='goal':
                     x=540+p['amp']*math.sin(t*p['s']+p['ph']);b.velocity=((x-b.position.x)/dt,0) if n else (0,0)
                     if not n: b.position=(x,p['y'])
-            for b in B:
+            low=max(b.position.y for b in B)
+            for b in B:      # keeps the pack together: the further behind, the heavier (by place only, never by club)
+                if t>1.5: b.velocity+=(0,min(1,max(0,low-b.position.y-120)/1300)*620*dt)
                 v=b.velocity.length
-                if v>1150: b.velocity*=1150/v
+                if v>1200: b.velocity*=1200/v
             S.step(dt);T[0]+=dt;n+=1
         t=T[0]
         for p in P:
             if p['k']=='gate' and p['h'] and t>=p['open']: S.remove(*p['h']);p['h']=[]
         if var['h']:
             m=sum(1 for b in B if b.position.y>7600)
-            if var['t0'] is None and m>=5: var['t0']=t;ev.append((t,'whistle',-1,0))
+            if var['t0'] is None and m>=3: var['t0']=t;ev.append((t,'whistle',-1,0))
             if var['t0'] is not None and t>=var['t0']+var['hold']: S.remove(*var['h']);var['h']=[];var['t1']=t;ev.append((t,'open',-1,0))
         if rec: F.append(([(round(b.position.x,1),round(b.position.y,1),round(b.angle,3)) for b in B],{i:(round(b.position.x,1),round(b.position.y,1),round(b.angle,4)) for i,b in K}))
         ys=[b.position.y for b in B]
@@ -93,21 +96,19 @@ def run(seed,maxt=60,rec=True):
         if first is not None and t>first+3.2: break
     return dict(P=P,F=F,ev=ev,first=first,order=order,var=(var['t0'],var['t1']))
 def score(seed):
-    r=run(seed);
+    r=run(seed)
     if r['first'] is None: return None
-    f=r['first'];N=int(f*FPS);F=r['F'];w,p=r['order'][:2];ys=lambda n:[b[1] for b in F[min(n,len(F)-1)][0]]
-    lead=[max(range(20),key=lambda q,y=ys(n):y[q]) for n in range(60,N,6)];ch=sum(a!=b for a,b in zip(lead,lead[1:]));lt=[l for l in lead[-100:]];lc=sum(a!=b for a,b in zip(lt,lt[1:]))
-    e=ys(N);third=sorted(e)[-3];clear=0
-    for n in range(N,0,-6):
-        y=ys(n);top=sorted(range(20),key=lambda q:-y[q])[:2]
-        if set(top)!={w,p}: break
-        clear+=.1
-    pl=sum(l==p for l in lead[-60:])
-    return seed,round(f,1),'gap',round(e[w]-e[p]),'third',round(e[w]-third),'only two for',round(clear,1),'lead changes',ch,'in last 10s',lc,'second led last 6s',pl
+    f=r['first'];N=int(f*FPS);F=r['F'];w,p=r['order'][:2];Y=[[b[1] for b in F[n][0]] for n in range(0,N,6)]
+    lead=[max(range(20),key=lambda q:y[q]) for y in Y];cur=lead[10];st=[];k0=10
+    for k in range(10,len(lead)):      # spells in the lead that last long enough to hear the song
+        if lead[k]!=cur: st.append((cur,k-k0));cur=lead[k];k0=k
+    st.append((cur,len(lead)-k0));L=[q for q,n in st if n>=8];third=len(lead)//3;D=lambda a,b:len({q for q in lead[a:b]});sp=sum(sorted(y)[-1]-sorted(y)[-6] for y in Y[15:])/len(Y[15:]);e=[b[1] for b in F[N][0]];o=sorted(e)[::-1]
+    late=[l for l in lead[-60:]];lc=sum(a!=b for a,b in zip(late,late[1:]))
+    return seed,round(f,1),'gap',round(e[w]-e[p]),'third',round(o[0]-o[2]),'clubs that led 0.8s+',len(set(L)),'spells',len(L),'leaders per third',D(10,third),D(third,2*third),D(2*third,len(lead)),'6th behind by',round(sp),'last 6s swaps',lc,'most by one club',round(max(sum(n for q2,n in st if q2==q) for q in set(lead))/max(1,len(lead)-10),2)
 if __name__=='__main__':
     import sys,time;from multiprocessing import Pool
     a,b=map(int,sys.argv[1:3]);t=time.time()
     with Pool(4) as p:
         O=[r for r in p.imap_unordered(score,range(a,b)) if r]
-    O.sort(key=lambda r:-(min(r[7],7)+2*min(r[11],4)+.12*min(r[13],25)-abs(r[1]-38)*.35-max(0,r[3]-200)*.01))
+    O.sort(key=lambda r:-(1.6*r[7]+.35*r[9]+.5*(r[11]+r[12]+r[13])+1.2*min(3,r[17])-r[15]/300-22*max(0,r[19]-.24)-abs(r[1]-40)*.12-max(0,r[3]-110)*.02))
     print(len(O),'of',b-a,'finished',round(time.time()-t),'s');[print(*r) for r in O[:12]]

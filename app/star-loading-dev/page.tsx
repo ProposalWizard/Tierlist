@@ -28,6 +28,7 @@ import { kitsOf } from "@/lib/star/kits";
 import type { StarPlayer } from "@/lib/star/types";
 import MainMenu from "@/components/star/menu/MainMenu";
 import SignInScreen from "@/components/star/menu/SignInScreen";
+import GuestPlayButton from "@/components/guest/GuestPlayButton";
 import CareerWait from "@/components/star/loading/CareerWait";
 import OpeningPicker from "@/components/star/OpeningPicker";
 import OpeningUnlocked from "@/components/star/OpeningUnlocked";
@@ -78,7 +79,7 @@ function LoadingDev() {
   if (bare) {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
-    if (q.get("signin")) return <SignInOnly />;
+    if (q.get("signin")) return <SignInOnly place={q.get("place")} guest={q.get("guest") === "1"} apple={q.get("apple") === "1"} />;
     if (q.get("openings")) return <OpeningsOnly />;
     if (q.get("menu")) return <MenuOnly wait={Number(q.get("wait")) || 0} id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
     if (section === "first-load") return <BootOnly id={v === "auto" ? undefined : v} film={q.get("film") === "1"} />;
@@ -106,6 +107,9 @@ function LoadingDev() {
               <Btn key={m.id} onClick={() => window.open(`/star-loading-dev?bare=1&menu=${m.id}`, "_self")} title="The main menu for this made-up career, full screen">{m.label}</Btn>
             ))}
             <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1", "_self")} title="What a signed-out player sees. The button really opens Google">Signed out</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1&guest=1", "_self")} title="The same screen with guest play switched on">Signed out, play first</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1&place=iphone-app&apple=1", "_self")} title="The iPhone app's first screen, once its sign-in is on. The buttons do nothing here">iPhone app</Btn>
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1&place=android-app", "_self")} title="The Android app's first screen, once its sign-in is on. The buttons do nothing here">Android app</Btn>
             <Btn onClick={() => window.open("/star-loading-dev?bare=1&menu=premier&wait=3", "_self")} title="Load, then pick a save: it takes 3 seconds to come">Switching saves (3 s)</Btn>
             <Btn onClick={() => window.open("/star-loading-dev?bare=1&openings=1", "_self")} title="The picker in Settings, and the message when you unlock one">Openings to unlock</Btn>
           </div>
@@ -157,10 +161,11 @@ function BootOnly({ id, film }: { id?: string; film?: boolean }) {
   );
 }
 
-/** The sign-in screen (card C1), as a signed-out player sees it. */
-function SignInOnly() {
+/** The sign-in screen (card C1), in each place it can be shown: ?place=iphone-app or android-app, &guest=1, &apple=1. */
+function SignInOnly({ place, guest, apple }: { place: string | null; guest: boolean; apple: boolean }) {
   useEffect(() => { openIntroGate(); }, []);
-  return <SignInScreen next="/star-dev" />;
+  const at = place === "iphone-app" || place === "android-app" ? place : "web";
+  return <SignInScreen next="/star-dev" place={at} guest={guest ? <GuestPlayButton onStarted={() => {}} /> : undefined} preview={{ apple }} onPlay={() => {}} />;
 }
 
 /** Settings → Opening and its message (card B2), on this phone's real note: press a win to unlock one. */

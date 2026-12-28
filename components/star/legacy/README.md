@@ -28,6 +28,8 @@ What was changed in these copies, and only this (each marked in the code):
    access: admins and testers. `LegacyStarDevPage.tsx` wraps the cheat
    handlers with `withGodMode` so a used cheat marks the save
    (`usedGodMode`, lib/star/godMode.ts).
+   28 Dec 2026: the test career opens for an admin only (`openingSlot`,
+   lib/star/testCareerDoor.ts), and the Play Area link never shows in the phone app.
 
 Inside the shared match, `MatchCommentary` / `EnergyModeIcon` read the UI
 setting to keep their pre-v0.23 colours and no kick-off card in Old UI, and

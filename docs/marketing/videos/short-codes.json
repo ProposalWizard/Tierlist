@@ -892,6 +892,18 @@
   "223": {
    "key": "marbles:pl-winner",
    "title": "Marble Race Who Wins The League"
+  },
+  "224": {
+   "key": "ltw:premier-league-relegated-newyear",
+   "title": "Premier League Relegation 2027"
+  },
+  "225": {
+   "key": "ltw:premier-league-winner-newyear",
+   "title": "Premier League Winner 2027"
+  },
+  "226": {
+   "key": "ltw:champions-league-winner-newyear",
+   "title": "Champions League Winner 2027"
   }
  }
 }
