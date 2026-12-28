@@ -35,7 +35,7 @@ def boards():
 PR={}
 def prj(f):
     if not PR:
-        for p in glob.glob(WK+'/'+FRD+'/prj_*.json'): PR.update(json.load(open(p)))
+        for p in sorted(glob.glob(WK+'/'+FRD+'/prj_*.json'),key=os.path.getmtime): PR.update(json.load(open(p)))
     return PR.get(str(f))
 def row(q,lead):
     n=C.NAME[q];im=Image.new('RGBA',(372,72));d=ImageDraw.Draw(im);d.rounded_rectangle([4,4,364,64],15,fill=(255,206,58,248) if lead else (13,16,34,222));im.alpha_composite(Q.badge(n,50),(76,9));f=PX(29);f=PX(int(29*min(1,205/f.getlength(n))));d.text((138,35),n,font=f,fill=(16,18,34,255) if lead else (255,255,255,255),anchor='lm');return spr(im)

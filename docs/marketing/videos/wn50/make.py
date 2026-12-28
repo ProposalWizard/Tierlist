@@ -42,6 +42,8 @@ def run(k,check=False):
     sharp=lambda i:np.asarray(Image.fromarray(cv2.cvtColor(i,cv2.COLOR_BGR2RGB)).filter(ImageFilter.UnsharpMask(2.2,60,2)),np.float32)
     base,after=sharp(cv(M)),sharp(cv(A))
     soft=lambda ids:cv2.GaussianBlur(cv2.resize(np.isin(lab,ids).astype(np.float32)[top:bot],(CW,H),interpolation=cv2.INTER_AREA),(0,0),1.3)
+    if fmt=='now':      # as the 268K and 46K Real Madrid videos (Harry, 28 Dec 2026): a retired man keeps his own shirt, in colour, with the boots shield
+        g_=soft([p['i']+1 for p in P if p['st']=='grey' and plan.f(p['name']) not in plan.FREE])[...,None];after=after*(1-g_)+base*g_
     R=plan.rows(k);fronts=soft([p['i']+1 for p in P if R[p['i']].startswith('front')])
     for p in P:
         x,y,w,h=p['face'];p['fc']=fc=((x+w/2)*kx,(y+h/2-top)*ky);u=w*kx;a=soft([p['i']+1]);ys,xs=np.where(a>.02);x0,x1,y0,y1=max(0,xs.min()-1),xs.max()+2,ys.min(),ys.max()+1

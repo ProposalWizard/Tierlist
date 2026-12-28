@@ -1,0 +1,32 @@
+{
+ "theme-a-stadium": {
+  "bpm": 96,
+  "loop": true,
+  "pre": 0.5,
+  "len": 50.0
+ },
+ "theme-a2-small-then-huge": {
+  "bpm": 84,
+  "loop": false,
+  "pre": 0,
+  "len": 42.563084
+ },
+ "theme-b-street": {
+  "bpm": 132,
+  "loop": true,
+  "pre": 0.5,
+  "len": 43.636372
+ },
+ "theme-c-sunday": {
+  "bpm": 204,
+  "loop": true,
+  "pre": 0.5,
+  "len": 49.411769
+ },
+ "theme-d-floodlights": {
+  "bpm": 126,
+  "loop": true,
+  "pre": 0.5,
+  "len": 45.714286
+ }
+}
