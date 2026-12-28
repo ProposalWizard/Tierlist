@@ -4736,7 +4736,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         starBefore={lastStarChange?.from}
         starAfter={lastStarChange?.to ?? starsNow(career)}
         rel={lastRelChange ?? undefined}
-        bootsWornOut={bootsJustWoreOut}
+        bootsWornOut={bootsJustWoreOut && isOpen(career, "shop")}
         star={lastMatchStar ?? undefined}
         // v0.24 (P2-84): the achievements pop up by themselves, no Next
         // button — AchievementToasts below, not PostMatch's own card.
