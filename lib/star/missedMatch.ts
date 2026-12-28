@@ -103,7 +103,7 @@ export function whyOut(career: CareerState): WhyOut | null {
     case "stars": return { why: "He thinks the others are better than you.", back: "Train. The better you get, the harder you are to leave out." };
     default: return {
       why: `The manager's gone off you. You're on ${Math.round(career.relationships.boss)} out of 100 with him.`,
-      back: "Play his game on the Relationships page. He comes round a little every week too.",
+      back: "Open Relationships on your phone and play his game. He comes round a little every week too.",
     };
   }
 }
