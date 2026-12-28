@@ -2232,7 +2232,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // M35: the power shot and Call for it say so once in any career (an old save has no Home guide).
   const newMove: Mechanic | null = !career || openOn || coachFirstChance ? null
     : phase === "aim" && !leadInOn && powerShotShown() && !coached.powerShot ? "powerShot"
-    : phase === "flight" && callForItShown({ captain: isCaptain, oneTwo: mechOpen("oneTwo"), stickLive: runLive, layOffLive: false }) && !coached.oneTwo ? "oneTwo" : null;
+    : phase === "flight" && callForItShown({ captain: !!career?.captain, oneTwo: mechOpen("oneTwo"), stickLive: runLive, layOffLive: false }) && !coached.oneTwo ? "oneTwo" : null;
   const firstUse: { key: string; text: string } | null = newMove && (!isStoryCareer || !runLive || (coached.steer && (coached.sprint || !mechOpen("sprint")))) ? { key: newMove, text: mechanicDef(newMove).firstUse ?? "" }
     : !isStoryCareer || coachFirstChance || coachFirstHeader ? null
     : scenarioRef.current?.kind === "volley" && (phase === "aim" || phase === "contact") && !coached.volley && airControlMode("volley") === "screen"
