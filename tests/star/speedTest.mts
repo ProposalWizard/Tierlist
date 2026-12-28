@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 import {
   addEvent, addGap, eventChunks, goalsReached, grade, histPercentile, mergeSummary, moments, newScreen, newSession, newSpeedId,
   readSessionRows, rowSummary, safeMessage, screenAcc, screenLine, summarise, summaryText, momentWords,
-  EVENTS_PER_ROW, HIST_LEN, MAX_EVENTS, SPEED_GOALS, type SpeedEvent, type SpeedSession,
+  SPEED_TOUR, tourOver, tourPage, EVENTS_PER_ROW, HIST_LEN, MAX_EVENTS, SPEED_GOALS, type SpeedEvent, type SpeedSession,
 } from "../../lib/star/speedTest";
 import { sessionReport, latestIn, type Row } from "../../scripts/perf-report.mts";
 
@@ -70,6 +70,15 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   check(noLoad.parts.length === 2 && noLoad.letter === "B", `no loads: two parts (${noLoad.letter})`);
 }
 
+// ── 4a. the tour walks itself: every stop has a page, every quick goal a stop, about three minutes in all ──
+{
+  check(SPEED_TOUR.every((_x, i) => !!tourPage(i)) && tourPage(SPEED_TOUR.length) === null, "every stop has its page, and it ends");
+  check(SPEED_GOALS.filter((g) => !g.more).every((g) => SPEED_TOUR.some((t) => t.ids.includes(g.id))), "every quick goal is on the tour");
+  const all = SPEED_TOUR.reduce((n, x) => n + x.stay, 0);
+  check(all >= 120 && all <= 170, `about three minutes with its loading (${all} s of play)`);
+  check(!tourOver(1, 5, 9) && tourOver(1, SPEED_TOUR[1].stay, 30) && tourOver(1, 0, 40), "moves on when seen long enough, or when a page never comes");
+}
+
 // ── 4. the checklist ──
 {
   const done: Record<string, "done" | "skipped"> = {};
@@ -81,7 +90,12 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   check(goalsReached(done, w({ phase: "shop-kib" }), { shots: 0, matchMs: 0 }).join() === "shop", "the flat shop");
   done.phone = "skipped";
   check(goalsReached(done, w({ phase: "media" }), { shots: 0, matchMs: 0 }).length === 0, "a skipped goal stays skipped");
-  check(new Set(SPEED_GOALS.map((g) => g.id)).size === SPEED_GOALS.length && SPEED_GOALS.length >= 6 && SPEED_GOALS.length <= 9, "6–9 goals, unique");
+  check(new Set(SPEED_GOALS.map((g) => g.id)).size === SPEED_GOALS.length && SPEED_GOALS.length <= 12, "12 goals at most, unique");
+  check(SPEED_GOALS.filter((g) => !g.more).length === 7 && SPEED_GOALS.every((g, i) => g.more || (!!g.go && i < 7)), "seven for three minutes, first, each with its own Go button");
+  const e0 = { shots: 0, matchMs: 0 };
+  check(goalsReached(done, w({ place: "story" }), { ...e0, storyMs: 20_000 }).join() === "story", "20 s of story mode");
+  check(goalsReached(done, w({ place: "match3d" }), { ...e0, matchMs: 8000, storyMatchMs: 8000 }).join() === "storymatch", "the story's own match is not the career's chance");
+  check(goalsReached(done, w({ place: "talk" }), { ...e0, talkMs: 10_000 }).join() === "talk", "a talk, close up");
 }
 
 // ── 5. the cap ──
@@ -132,7 +146,7 @@ const X = summarise(S, S.endedAt!);
   // 25 moments in 10 minutes = 2.5 a minute → C; fps ~44 → C; load 3.1 s → C
   check(X.grade.letter === "C", `grade (${X.grade.letter}: ${X.grade.parts.map((p) => p.letter).join("")})`);
   const txt = summaryText(X);
-  for (const want of ["SPEED TEST st-", "GRADE C", "FIX FIRST (ranked):", "SLOWEST MOMENTS", "LOADING SCREENS", "JUMPS BETWEEN SCREENS", "SCREENS, slowest first", "QUALITY RUNG CHANGES (1)", "ERRORS (2)", "MEMORY", "CHECKLIST: ✓ Go to the garden", "SM-G981B"]) {
+  for (const want of ["SPEED TEST st-", "GRADE C", "FIX FIRST (ranked):", "SLOWEST MOMENTS", "LOADING SCREENS", "JUMPS BETWEEN SCREENS", "SCREENS, slowest first", "QUALITY RUNG CHANGES (1)", "ERRORS (2)", "MEMORY", "CHECKLIST: ", "✓ Walk round the garden", "SM-G981B"]) {
     check(txt.includes(want), `the text has "${want}"`);
   }
   check(/1\. 0\.4 s freeze in the 3D shop|1\. 0\.4 s freeze in the garden/.test(txt) && txt.includes("3.1 s loading garden"), "FIX FIRST names the worst moment and the slow load");
@@ -165,6 +179,9 @@ const X = summarise(S, S.endedAt!);
   ];
   const twin = readSessionRows([{ kind: "events", sampled_at: at(1), events: [{ k: "err", t: 5, what: "console", msg: "x", screen: "a" }, { k: "err", t: 5, what: "console", msg: "x", screen: "a" }] }]);
   check(twin.events.length === 2, "two errors alike in one batch both count");
+  const hit = { k: "hitch", t: 3, ms: 900, screen: "story", place: "story" } as const;
+  const again = readSessionRows([{ kind: "events", sampled_at: at(1), events: [hit] }, { kind: "events", sampled_at: at(2), events: [hit, { ...hit, t: 9 }] }]);
+  if (again.events.length !== 2) throw new Error(`a batch sent again by the next page counts twice (${again.events.length} events, not 2)`);
   const back = readSessionRows(rows.filter((r) => r.session_id === id));
   check(back.events.length === S.events.length, `every event once, a resent batch not doubled (${back.events.length} vs ${S.events.length})`);
   check(!!back.summary && back.summary.final && back.summary.minutes === 10, "the final summary wins");

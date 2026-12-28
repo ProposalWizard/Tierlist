@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Two cut-scene sounds made in code (20 Nov 2026): the signing pen and the press cameras.
+"""The cut scenes' own sounds, made in code: the signing pen and the press cameras (20 Nov 2026), and the turf of a
+goal celebration (25 Dec 2026): a man sliding on wet grass, and one landing on it.
 
-    python3 scripts/sfx/cutscene_cues.py      # writes public/sfx/cut-pen-scratch.mp3, cut-camera-shutters.mp3
+    python3 scripts/sfx/cutscene_cues.py [name]   # writes public/sfx/cut-<name>.mp3 (all four, or the one named)
 
 The cut scenes' beats ask for six sounds (lib/star/cutscene/beats.ts): pen-scratch, camera-shutters,
 kick, net, crowd-roar, crowd-murmur. Four already had a file in public/sfx (lib/star/cutscene/sounds.ts
 maps them); these two had none. No samples: numpy maths, own work, CC0. The helpers are
 scripts/sfx/arcade.py's. public/sfx/manifest.json is updated, so the Sound Board can replace them.
 """
-import importlib.util, os, tempfile
+import importlib.util, os, sys, tempfile
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,12 +62,56 @@ def camera_shutters():
     return A.level(out, -20.0)
 
 
+def turf_slide():
+    """Two knees into wet turf and 1.7 m/s2 of grass under them: the knock, a wet hiss that sinks with his speed, blades ripping."""
+    r = np.random.default_rng(20261225)
+    n = int(1.9 * SR)
+    t = np.arange(n) / SR
+    v = np.clip(1 - t / 1.67, 0, 1) ** 0.8                      # how fast he still goes
+    hiss = A.bandpass(r.standard_normal(n), 900, 5200, 2) * (0.25 + 0.75 * v) * v
+    low = A.bandpass(r.standard_normal(n), 120, 620, 2) * v * 0.9
+    # the shins skip over the ground, quick at first
+    skip = 0.72 + 0.28 * np.sin(np.cumsum(2 * np.pi * (7 + 19 * v)) / SR + 1)
+    wet = np.zeros(n)
+    for k in range(70):                                        # blades and drops
+        i = int((k / 70) ** 1.5 * 1.45 * SR + r.random() * 0.02 * SR)
+        m = int((0.006 + 0.016 * r.random()) * SR)
+        if i + m < n:
+            wet[i:i + m] += A.bandpass(r.standard_normal(m), 1800, 7800, 2) * np.hanning(m) * (0.4 + 0.9 * r.random()) * v[i]
+    knock = np.sin(2 * np.pi * (86 - 30 * np.clip(t / 0.09, 0, 1)) * t) * np.exp(-t / 0.055) * 2.6
+    knock += np.concatenate([np.zeros(int(0.022 * SR)), (np.sin(2 * np.pi * 70 * t) * np.exp(-t / 0.05) * 1.7)[:n - int(0.022 * SR)]])
+    slap = A.bandpass(r.standard_normal(n), 500, 3200, 2) * np.exp(-t / 0.028) * 1.5
+    out = (hiss * 1.1 + low) * skip + wet * 0.8 + knock + slap
+    return A.level(A.fade(out, 2, 120), -19.0)
+
+
+def turf_land():
+    """Both boots down on turf together: two thumps 14 ms apart, studs into the ground, a shirt flapping down."""
+    r = np.random.default_rng(20261226)
+    n = int(0.55 * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for at, g in ((0.0, 1.0), (0.014, 0.8)):
+        i = int(at * SR)
+        u = t[:n - i]
+        out[i:] += g * (np.sin(2 * np.pi * (74 * u + 26 * 0.03 * (1 - np.exp(-u / 0.03)))) * np.exp(-u / 0.075) * 2.8
+                        + A.bandpass(r.standard_normal(n - i), 260, 1500, 2) * np.exp(-u / 0.022) * 1.3
+                        + A.bandpass(r.standard_normal(n - i), 1700, 6500, 2) * np.exp(-u / 0.012) * 0.5)
+    flap = A.bandpass(r.standard_normal(n), 380, 2100, 2) * np.exp(-((t - 0.10) / 0.035) ** 2) * 0.35
+    return A.level(A.fade(out + flap, 1, 60), -18.0)
+
+
 def main():
     rows = []
+    only = sys.argv[1] if len(sys.argv) > 1 else ""
     for name, make, purpose in (
         ("cut-pen-scratch", pen_scratch, "Cut scenes: the pen on the contract (signing)"),
         ("cut-camera-shutters", camera_shutters, "Cut scenes: the press cameras (press, trophy)"),
+        ("cut-turf-slide", turf_slide, "Goal celebrations: a slide on the knees over wet grass"),
+        ("cut-turf-land", turf_land, "Goal celebrations: both boots landing on the grass"),
     ):
+        if only and only not in name:
+            continue
         with tempfile.TemporaryDirectory() as tmp:
             wav = os.path.join(tmp, name + ".wav")
             A.write_wav(wav, make())

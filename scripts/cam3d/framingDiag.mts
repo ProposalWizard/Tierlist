@@ -1,21 +1,16 @@
-// For served chances: where the 2D puts the ball and the taker on the phone, vs the 3D default camera
-// (the 2D frame solve, × OPEN_DEFAULT_K, then keepDragRoom). Usage: npx tsx scripts/cam3d/framingDiag.mts
-import { cleanServed, SERVED_KINDS } from "./served.mts";
-import { solveMatch2D, pitchTo2dScreen, keepDragRoom, usesSetPieceCam, usesCornerCam } from "../../lib/star/style3d/match2dCam";
-import { bcProject } from "../../lib/star/style3d/broadcastCam";
+// The game camera in numbers (lib/star/style3d/gameCam.ts) on chances the game really serves: how big you
+// are, how big the men ahead, where the ball sits, who you can pass to, how much of the picture is stand.
+// Usage: npx tsx scripts/cam3d/framingDiag.mts [width height] [chances a kind]
+// (the 3D picture's box: 372 704 is a 390 x 844 phone, 844 332 the same phone on its side, 1440 842 a laptop)
+import { cleanServed, camChanceOf, SERVED_KINDS } from "./served.mts";
+import { solveGameCam, camFromSpec, judge } from "../../lib/star/style3d/gameCam";
 
-const W = 372, H = 704;
+const [w = "372", h = "704", n = "6"] = process.argv.slice(2);
+const W = +w, H = +h;
 const pct = (v: number) => `${(v * 100).toFixed(0)}%`;
+const mid = (a: number[]) => { const s = [...a].sort((p, q) => p - q); return s.length ? `${pct(s[0])}..${pct(s[s.length >> 1])}..${pct(s[s.length - 1])}` : "-"; };
 for (const kind of SERVED_KINDS) {
-  if (usesSetPieceCam(kind) || usesCornerCam(kind)) continue;
-  for (const c of cleanServed(kind, 2)) {
-    if (!c.drawn) continue;
-    const you = c.figs.find((g) => g.sid === "you")!;
-    const b2 = pitchTo2dScreen(c.f, c.sc.ball), y2 = pitchTo2dScreen(c.f, you);
-    const wide = solveMatch2D(c.f);
-    const def = { ...wide, D: wide.D * 0.85 };
-    const room = keepDragRoom(def, c.sc.ball, W, H);
-    const at = (cam: typeof wide, p: { x: number; y: number }) => { const r = bcProject(cam, W, H, p); return `(${pct((r.nx + 1) / 2)}, ${pct(r.fr)})`; };
-    console.log(`${kind}-${c.seed}: 2D ball (${pct(b2.X / W)}, ${pct(b2.Y / H)}) taker (${pct(y2.X / W)}, ${pct(y2.Y / H)}) | 3D 2D-frame ball ${at(wide, c.sc.ball)} taker ${at(wide, you)} D ${wide.D.toFixed(0)} | ×0.85 ball ${at(def, c.sc.ball)} taker ${at(def, you)} | drag-room slide ${Math.hypot(room.tx - def.tx, room.tz - def.tz).toFixed(1)} m`);
-  }
+  const js = cleanServed(kind, +n).map((c) => { const ch = camChanceOf(c, W, H); const cam = camFromSpec(solveGameCam(ch), W, H); return { cam, j: judge(cam, ch) }; });
+  const on = js.reduce((s, q) => s + q.j.mates.filter((m) => m.on).length, 0), all = js.reduce((s, q) => s + q.j.mates.length, 0);
+  console.log(`${kind.padEnd(14)} you ${mid(js.map((q) => q.j.you)).padEnd(14)} ball ${mid(js.map((q) => q.j.ball.fr)).padEnd(14)} down  team-mates ahead on screen ${on}/${all}  stand and sky ${mid(js.map((q) => q.j.stand)).padEnd(14)} whole goal ${js.filter((q) => q.j.goal).length}/${js.length}, ${mid(js.filter((q) => q.j.goal).map((q) => q.j.goalW))} wide  ${Math.min(...js.map((q) => q.cam.elevDeg)).toFixed(0)} to ${Math.max(...js.map((q) => q.cam.elevDeg)).toFixed(0)} degrees down`);
 }

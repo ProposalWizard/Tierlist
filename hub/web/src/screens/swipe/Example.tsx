@@ -6,16 +6,16 @@ import { Answer, Button, Dialog, Empty, IconButton, SearchBox, toast } from "../
 import { useQ } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
 import { Picture, saveSwipe } from "./bits";
-import { fits, linkOf } from "./find";
+import { beatOf, fits, linkOf } from "./find";
 import { OneExample } from "./One";
 import css from "./swipe.module.css";
 
 /** One example, small. Tapping it opens the example over the page (what Claude saw, and the video itself). */
 export function ExampleCard({ swipe: s, onRemove }: { swipe: SwipeView; /** Shows a "take it off" button. */ onRemove?: () => void }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false), why = s.read?.hook ? beatOf(s.read.hook).words : s.note;
   return (
     <figure className={css.mini}>
-      <button type="button" onClick={() => setOpen(true)} title={s.title}><Picture of={s} /><b>{s.title}</b>{(s.read?.hook || s.note) && <p className="s dim">{s.read?.hook || s.note}</p>}</button>
+      <button type="button" onClick={() => setOpen(true)} title={s.title}><Picture of={s} /><b>{s.title}</b>{why && <p className="s dim">{why}</p>}</button>
       {onRemove && <IconButton small icon={X} label={`Take off ${s.title}`} className={css.off} onClick={onRemove} />}
       {open && <OneExample id={s.id} first={s} onClose={() => setOpen(false)} />}
     </figure>

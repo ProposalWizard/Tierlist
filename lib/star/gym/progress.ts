@@ -276,8 +276,8 @@ export interface GymCareerOut {
   spentAction: boolean;
 }
 
-/** Slept in your 3D bed this gap (home3d/sleep.ts). */
-const sleptNow = (c: CareerState) => !!c.lastSleep && c.lastSleep.season === c.season && c.lastSleep.week === c.week;
+/** You are always rested: rest between games is automatic, no trip to bed (Harry, 24 Dec 2026). */
+const RESTED = true;
 
 /**
  * One exercise done in a career. The gym's own numbers are always saved (`career.gym`). The rest follows
@@ -290,7 +290,7 @@ export function gymExercise(c: CareerState, result: Pick<GameResult, "kind" | "q
   const g0 = gymOf(c);
   const wasVisited = !!g0.ring && sameGap(g0.ring.gap, now) && Object.keys(g0.ring.done).length > 0;
   // lunch's plate (protein ×1.1, balanced ×1.05) for the session after it, sharing the shake's ×1.2 ceiling
-  const out = doExercise(g0, now, result, { slept: sleptNow(c), plate: lunchGymLift(c) });
+  const out = doExercise(g0, now, result, { slept: RESTED, plate: lunchGymLift(c) });
   let career: CareerState = { ...c, gym: out.gym };
   let energy = 0, power = 0, pace = 0, spentAction = false;
   if (mode !== "off" && !out.why) {

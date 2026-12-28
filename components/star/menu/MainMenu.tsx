@@ -48,6 +48,8 @@ export interface MainMenuProps {
   onDeleteSlot: (slot: number) => void;
   /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
   onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
+  /** A slot changed on this device: read the saves again (SaveSlotsPanel). */
+  onSavesChanged?: () => void;
   /** The account the saves belong to (Load's "Replace online copy"). */
   accountScope?: string;
   onSettings?: () => void;
@@ -75,6 +77,8 @@ export default function MainMenu(p: MainMenuProps) {
   const scene = useMemo(() => menuScene(career, stars), [career, stars]);
   const theme = scene.club ? clubTheme(scene.club, career) : null;
   const items = menuItems(!!career);
+  // the open save is there but will not open: said here, never passed off as no save (card D7)
+  const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
   const [sheet, setSheet] = useState<null | "load" | "credits" | "full">(null);
 
   // the saves list: fetched in the background once the menu is up, so Load opens at once
@@ -149,6 +153,11 @@ export default function MainMenu(p: MainMenuProps) {
 
       <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>
+        {!career && wontOpen && (
+          <button type="button" className="mm-note mm-wont-open" onClick={() => setSheet("load")} data-mm-wont-open={wontOpen.slot}>
+            Save {wontOpen.slot} won&apos;t open. We&apos;ve kept a copy. Tap to see it.
+          </button>
+        )}
         {primary.id === "continue" && career ? (
           <button type="button" className="mm-continue mm-rise" style={{ "--i": 0 } as CSSProperties} onClick={() => go("continue")} data-mm-item="continue" autoFocus>
             <span className="mm-card">
@@ -203,6 +212,7 @@ export default function MainMenu(p: MainMenuProps) {
               accountScope={p.accountScope}
               currentCareer={career}
               onRestored={p.onRestored}
+              onSavesChanged={p.onSavesChanged}
               fetchOnline={p.fetchOnline}
             />
           </div>

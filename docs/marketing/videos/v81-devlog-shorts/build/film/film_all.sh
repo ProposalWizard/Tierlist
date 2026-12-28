@@ -1,4 +1,5 @@
-# every clip in the three shorts, exactly as filmed on 25 Dec 2026. Run inside the copy (see README.md).
+# THE FIRST WAY (cuts v1). Only N0 (today's awards night) is still used. The real old versions: README.md and film_real.sh.
+# every clip in the first cuts, exactly as filmed on 25 Dec 2026. Run inside the copy (see README.md).
 cd "${COPY:-/dev/shm/v81}"
 m(){ nice -n 10 timeout 900 node film.mjs "$1" fr/$2 a_mate.mjs; }
 export DSF=5 CLIP=14,10,362,643.55 Q=86 MSEED=3

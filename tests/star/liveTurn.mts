@@ -122,6 +122,24 @@ console.log("Straight after an answer");
   ok(!names(speak(t5, "thanks", e5 + 800, { finalAfter: 600 }).acts).includes("ask"), "“thanks” is never a question");
 }
 
+console.log("On a phone (Harry's share E2HGRZ, 25 Dec 2026)");
+{
+  const phone = () => { const t = new Turn(); t.free = true; return t; };
+  for (const [q, yes] of [["Can you see this", 1], ["Are you still see this now", 1], ["why is this button so small", 1], ["what do you think of this page", 1], ["how do I get back", 1],
+    ["OK let's go to road to go to boom", 0], ["3-D places", 0], ["I think you stopped looking once I went to a different page", 0], ["what a goal", 0], ["when I press that it closes", 0], ["is it", 0]] as [string, number][]) {
+    const a = names(speak(phone(), q, 10_000, { finalAfter: 600 }).acts).includes("ask");
+    ok(a === !!yes, `“${q}”: ${yes ? "answered with no name" : "only written down"}`);
+  }
+  ok(!names(speak(new Turn(), "Can you see this", 10_000, { finalAfter: 600 }).acts).includes("ask"), "on a computer it still needs its name");
+  const t = phone(); speak(t, "Jarvis can you see my screen", 10_000, { finalAfter: 600 });
+  t.says("Yes, I can see it.", true); t.talkLost(13_500);
+  ok(!t.busy && !t.talking, "its voice was blocked: it isn't stuck waiting");
+  ok(names(speak(t, "Can you see this", 27_000, { finalAfter: 600 }).acts).includes("ask"), "and the next question is answered");
+  const e = phone(); speak(e, "Can you see this", 10_000, { finalAfter: 600 });
+  e.says("Yes. Do you want the big one?", true); e.talkStarts(12_000);
+  ok(!names(e.hear("yes do you want the big one", true, 12_200, 14_000)).includes("ask"), "its own question through the phone's speaker isn't answered");
+}
+
 console.log("Never mind, off, typed");
 {
   const t = new Turn(), a = speak(t, "Claude what do you think of this", 10_000);

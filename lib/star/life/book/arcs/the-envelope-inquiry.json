@@ -1,8 +1,8 @@
 {
  "id": "arc-the-envelope-inquiry",
- "title": "The inquiry",
+ "title": "What envelope?",
  "owner": "agent",
- "summary": "The club that gave your agent the thick envelope is under investigation for paying players to talk them up. A man from the serious paper has a list of names, and yours is on it. The envelope is still in your drawer.",
+ "summary": "Your agent's sent you a text. If a man rings, say nothing. Then he's sent another one. Not even hello. Then the phone goes, and you say hello. It's a man from the {broadsheet.outlet}. He's ever so polite.",
  "size": "small",
  "about": {
   "who": [
@@ -37,46 +37,46 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "mid": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "handed-it-in",
-   "title": "Handed in",
-   "text": "You handed the old envelope to the inquiry, every note still in it. The man from the serious paper called you the only honest name on the list."
+   "title": "Player D",
+   "text": "You're Player D. You had to put your name on the form. The lads call you D now, when they want the salt. You've got your sock drawer back."
   },
   {
    "id": "the-drawer",
-   "title": "The drawer",
-   "text": "The envelope stayed in the drawer. Your name stayed on the list. Nobody ever proved anything."
+   "title": "Player C",
+   "text": "There were four players in that report, and all four of them say they're Player C. It's still in with your socks."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "eni-1-list",
-   "title": "The list",
+   "title": "Not even hello",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-eni-1-list",
-    "title": "The list",
+    "title": "Not even hello",
     "category": "life",
     "place": "home",
     "size": "small",
     "rarity": "common",
     "template": "phone-call",
     "screen": "telltale",
-    "speaker": "agent",
+    "speaker": "broadsheet",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "{broadsheet.name} from the serious paper rings. \"That club's under investigation. Payments to players for saying nice things. I've a list of nine names. You're the fourth. Anything to say?\""
+     "Three texts from your agent. \"if a man rings say nothing\". \"not even hello\". \"hes very polite\".",
+     "The phone goes. \"Hello?\" you say."
     ],
     "talk": {
      "start": "a",
@@ -84,32 +84,121 @@
       "a": {
        "who": "broadsheet",
        "say": [
-        "Your agent texts while you're still on the phone: SAY NOTHING.",
-        "{if told(arc-the-envelope:asked-mostly)}Then another: YOU ASKED ME MOSTLY. THIS IS MOSTLY.{/if}",
-        "{if told(arc-the-envelope:pocketed)}Then another: YOU PUT IT STRAIGHT IN YOUR POCKET. SAY NOTHING.{/if}"
+        "\"Oh, good evening. I'm so sorry to ring you at home,\" says a man. It's {broadsheet.name}, from the {broadsheet.outlet}. \"It's about that club. Did they ever give you anything?\""
        ],
        "replies": [
         {
-         "id": "hand",
-         "label": "\"I've still got it. I'll hand it in.\"",
-         "tone": "honest",
-         "end": "hand",
-         "told": "hand-it-in"
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "lie",
+         "goto": "b"
         },
         {
-         "id": "nothing",
-         "label": "\"No comment.\"",
-         "tone": "cold",
-         "silent": true,
+         "id": "envelope",
+         "label": "\"What, the envelope?\"",
+         "tone": "honest",
+         "goto": "slip"
+        },
+        {
+         "id": "hello",
+         "label": "\"I'm not supposed to say hello.\"",
+         "tone": "confident",
+         "goto": "slip"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "goto": "d",
+         "silent": true
+        }
+       ]
+      },
+      "b": {
+       "who": "broadsheet",
+       "say": [
+        "\"No. No, of course not,\" he says. He's typing. \"Did they ever send you anything?\""
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "lie",
+         "goto": "b2"
+        },
+        {
+         "id": "post",
+         "label": "\"It never came in the post.\"",
+         "tone": "honest",
+         "goto": "slip"
+        }
+       ]
+      },
+      "b2": {
+       "who": "broadsheet",
+       "say": [
+        "\"No. No, I'm sure,\" he says. \"And nobody ever handed you anything? Out of a car, say?\""
+       ],
+       "replies": [
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "lie",
          "end": "nothing",
          "told": "no-comment"
         },
         {
+         "id": "pasty",
+         "label": "\"He was eating a pasty.\"",
+         "tone": "honest",
+         "goto": "slip"
+        }
+       ]
+      },
+      "d": {
+       "who": "broadsheet",
+       "say": [
+        "He doesn't say anything, either. It goes on for a long time. You can hear him turn a page. \"Take your time,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "envelope",
+         "label": "\"What, the envelope?\"",
+         "tone": "honest",
+         "goto": "slip"
+        },
+        {
+         "id": "down",
+         "label": "Put the phone down.",
+         "tone": "cold",
+         "end": "hung"
+        }
+       ]
+      },
+      "slip": {
+       "who": "broadsheet",
+       "say": [
+        "{if said:envelope}\"What envelope?\"{/if}{if said:hello}\"Oh? Who said that?\"{/if}{if said:post}\"What didn't?\"{/if}{if said:pasty}\"Who was?\"{/if} he says. He's stopped typing."
+       ],
+       "replies": [
+        {
+         "id": "none",
+         "label": "\"There's no envelope.\"",
+         "tone": "lie",
+         "end": "lie"
+        },
+        {
          "id": "agent",
          "label": "\"Ask my agent.\"",
-         "tone": "calm",
+         "tone": "cold",
          "end": "agent",
          "told": "ask-agent"
+        },
+        {
+         "id": "pen",
+         "label": "\"All right. Have you got a pen?\"",
+         "tone": "honest",
+         "end": "hand",
+         "told": "hand-it-in"
         }
        ]
       }
@@ -117,18 +206,19 @@
      "ends": {
       "hand": [
        {
-        "text": "You drive the envelope to the inquiry's office in a carrier bag. A woman counts it twice. Your agent doesn't ring for a month.",
+        "text": "You tell him all of it. The car, the pasty, your sock drawer. He reads it back to you, nice and slow. It sounds a lot worse when he does it.",
         "effects": {
-         "reputation": 3,
-         "moneyWeeks": -2
+         "reputation": 3
         },
         "npc": [
          {
           "slot": "broadsheet",
+          "bond": 3,
           "respect": 8
          },
          {
           "slot": "agent",
+          "bond": -4,
           "grudge": 6
          }
         ],
@@ -141,10 +231,16 @@
       ],
       "nothing": [
        {
-        "text": "He writes \"declined to comment\". It looks worse in print than it sounded.",
+        "text": "\"Thank you. That's been ever so helpful,\" he says. You've only said no.",
         "effects": {
-         "reputation": -2
+         "reputation": -1
         },
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "respect": -2
+         }
+        ],
         "arc": {
          "set": {
           "path": "nothing"
@@ -154,19 +250,62 @@
       ],
       "agent": [
        {
-        "text": "Your agent tells him it was a loyalty bonus, which is what he told you.",
+        "text": "\"Oh, I did,\" he says. \"I said, did they ever give him anything? And he said, what envelope?\"",
         "effects": {
          "reputation": -1
         },
         "npc": [
          {
           "slot": "agent",
-          "bond": 3
+          "bond": -3,
+          "grudge": 3
          }
         ],
         "arc": {
          "set": {
           "path": "agent"
+         }
+        }
+       }
+      ],
+      "lie": [
+       {
+        "text": "\"No,\" he says. \"No, of course not. I never said there was.\" He's typing again. It goes on for a lot longer than three words.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "respect": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "lie"
+         }
+        }
+       }
+      ],
+      "hung": [
+       {
+        "text": "It rings again. You leave it. Then there's a text from your agent. \"did you say hello\"",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "bond": -3
+         },
+         {
+          "slot": "agent",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "hung"
          }
         }
        }
@@ -186,30 +325,29 @@
      }
     ]
    },
-   "hint": "Your name is on a list about the envelope club",
-   "cutscene": "cs-drive-call"
+   "hint": "Your agent's sent you three texts"
   },
   {
    "id": "eni-2-later",
-   "title": "The report",
+   "title": "Page fifty-two",
    "stage": "phone",
    "after": {
     "beat": "eni-1-list",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     10
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-eni-2-later",
-    "title": "The report",
+    "title": "Page fifty-two",
     "category": "life",
     "place": "home",
     "size": "small",
     "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "phone-call",
+    "screen": "telltale",
     "speaker": "agent",
     "trigger": {
      "when": [
@@ -217,98 +355,9 @@
      ]
     },
     "setup": [
-     "A season on. The inquiry's report is out. Sixty pages.",
-     "{if told(hand-it-in)}{broadsheet.short} texts first: \"You said you'd hand it in. Page forty-one.\"{/if}",
-     "{if told(no-comment)}{broadsheet.short} texts first: \"Your no comment made page two.\"{/if}",
-     "{if told(ask-agent)}{broadsheet.short} texts first: \"I asked your agent, like you said. Page two.\"{/if}"
+     "The report's out on that club. It's sixty pages. Your agent's ringing you off a trampoline. He's at a kids' party."
     ],
-    "choices": [
-     {
-      "id": "read",
-      "label": "Find your name.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='hand'",
-        "text": "Page forty-one: one player handed back the full amount. The serious paper puts that line in bold.",
-        "effects": {
-         "reputation": 3
-        },
-        "npc": [
-         {
-          "slot": "broadsheet",
-          "respect": 6
-         }
-        ],
-        "arc": {
-         "end": "handed-it-in"
-        },
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "Page forty-one: \"insufficient evidence\". Your name, and eight others.",
-        "effects": {
-         "reputation": -2
-        },
-        "npc": [
-         {
-          "slot": "broadsheet",
-          "respect": -4
-         },
-         {
-          "slot": "agent",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-drawer"
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     },
-     {
-      "id": "bin",
-      "label": "Don't read it.",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "if": "arc.path=='hand'",
-        "text": "{broadsheet.short} sends you the page anyway, with the line underlined.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "broadsheet",
-          "bond": 2,
-          "respect": 6
-         }
-        ],
-        "arc": {
-         "end": "handed-it-in"
-        },
-        "cutscene": "cs-hand-over"
-       },
-       {
-        "text": "The envelope is still in the drawer.",
-        "effects": {
-         "reputation": -1
-        },
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-drawer"
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -319,9 +368,127 @@
       "slot": "broadsheet",
       "pick": "broadsheet"
      }
-    ]
+    ],
+    "talk": {
+     "start": "p",
+     "nodes": {
+      "p": {
+       "who": "agent",
+       "say": [
+        "\"Big man! Don't read. Page fifty-two,\" he says. \"Don't. Even. Look at it.\""
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "\"I'm looking at it.\"",
+         "tone": "honest",
+         "goto": "q"
+        },
+        {
+         "id": "what",
+         "label": "\"What's on page fifty-two?\"",
+         "tone": "calm",
+         "goto": "q"
+        }
+       ]
+      },
+      "q": {
+       "who": "agent",
+       "say": [
+        "{if arc.path=='hand'}It's you, all the way down. The car, the pasty, the sock drawer. They've not put your name. They've put PLAYER D.{/if}{if arc.path=='nothing'}\"Player D said no, three times,\" it says. \"He did not ask which club.\"{/if}",
+        "{if arc.path=='lie'}\"Player D said there was no envelope,\" it says. \"He had not been asked about an envelope.\"{/if}{if arc.path=='hung'}\"Player D said hello,\" it says. \"He then said nothing for two minutes, and hung up.\"{/if}",
+        "{if arc.path=='agent'}\"Player D said to ask his agent,\" it says. \"His agent was asked about the club. He said, what envelope?\"{/if}",
+        "There's a photo of an envelope. There's pastry on it. \"So there's an A, a B, a C and a D,\" says your agent. \"You want to be C. C's. Lovely.\""
+       ],
+       "replies": [
+        {
+         "id": "c",
+         "label": "\"Go on, then. I'm C.\"",
+         "tone": "lie",
+         "end": "c"
+        },
+        {
+         "id": "pastry",
+         "label": "\"There's pastry on it.\"",
+         "tone": "cold",
+         "end": "who"
+        },
+        {
+         "id": "drawer",
+         "label": "Open your sock drawer.",
+         "tone": "brave",
+         "end": "own"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "c": [
+       {
+        "text": "\"Everybody. Loves C,\" he says. You tell the lads you're C. One of them reads out the bit about D, and he does your voice.",
+        "effects": {
+         "reputation": -2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-drawer"
+        }
+       }
+      ],
+      "who": [
+       {
+        "text": "The springs stop. \"Could be anybody's,\" he says. \"Loads of people have pasties.\" He's on crisps, the next time he rings.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "the-drawer"
+        }
+       }
+      ],
+      "own": [
+       {
+        "text": "The springs stop. \"What's that noise?\" he says. \"Is that a drawer? Big man, don't open a drawer.\" It's all handed in by Friday, and the pastry.",
+        "effects": {
+         "reputation": 3,
+         "moneyWeeks": -2,
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4,
+          "respect": 3,
+          "grudge": 4
+         },
+         {
+          "slot": "broadsheet",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "handed-it-in"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the inquiry's report"
+   "hint": "Your agent's ringing. You can hear springs"
   }
  ]
 }

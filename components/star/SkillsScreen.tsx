@@ -1,13 +1,14 @@
 "use client";
 import { useState } from "react";
 import type { CareerState, Skills } from "@/lib/star/types";
-import { starsOf, totalStars } from "@/lib/star/trainingLevels";
+import { MAX_STARS, SKILL_TOP, starsOf, totalStars } from "@/lib/star/trainingLevels";
 import { trainingLeft, TRAINING_SESSIONS_PER_WEEK } from "@/lib/star/week";
 import { getTuning } from "@/lib/star/tuningStore";
 import { ClubCard, Glow, Pop, Shine, Shake, Burst, FloatText, rgba, tint, useClubTheme } from "./ui";
 import { CardTitle, DeltaBar, useSeen, seenScope } from "./screenKit";
 import { mechanicOpen, mechanicDef } from "@/lib/star/mechanics";
 import { wearsOld } from "@/lib/star/screenLooks";
+import { shownSkill } from "@/lib/star/rating";
 import SkillsScreenOld from "./legacy-ui-2026-12/SkillsScreen";
 import LunchCard from "./LunchCard";
 
@@ -98,10 +99,6 @@ function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
       {left <= 0 && <div className="px-1 text-center text-[12px] font-bold text-white">No more sessions this week</div>}
       {noMore && <NoMoreSessions onClose={() => setNoMore(false)} />}
 
-      {onGym && <GymCard onOpen={onGym} />}
-      {onDrive && <DriveCard onOpen={onDrive} />}
-      {onCareer && <LunchCard career={career} onCareer={onCareer} />}
-
       {/* The "Set-piece duty" card (penalty and free-kick numbers) is gone
           (Harry, 1 Oct 2026, P4, P78): the manager tells you once, in a
           conversation, when you become the taker (lib/star/setPieceTalk.ts). */}
@@ -122,9 +119,9 @@ function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
           label={label}
           icon={icon}
           desc={shut ? `Opens ${mechanicDef("aerial").when.toLowerCase()}` : desc}
-          value={career.skills[key]}
+          value={shownSkill(career.skills[key])}
           stars={totalStars(starsOf(career, key))}
-          canTrain={!shut && career.energy >= ENERGY_COST && career.skills[key] < 100 && left > 0}
+          canTrain={!shut && career.energy >= ENERGY_COST && career.skills[key] < SKILL_TOP && left > 0}
           // Out of sessions, the row still answers a tap — with the pop-up.
           outOfSessions={left <= 0}
           onTrain={() => (shut ? undefined : left <= 0 ? setNoMore(true) : onTrain(key))}
@@ -133,6 +130,13 @@ function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
         );
       })}
       </ClubCard>
+
+      {/* The drills come first: they are what the page is for. With the gym and
+          a 510 px lunch card above them, only one of the five skills was on the
+          first screen (25 Dec 2026). */}
+      {onGym && <GymCard onOpen={onGym} />}
+      {onDrive && <DriveCard onOpen={onDrive} />}
+      {onCareer && <LunchCard career={career} onCareer={onCareer} folded />}
     </div>
   );
 }
@@ -284,7 +288,7 @@ function SkillCard({ skill, label, icon, desc, value, stars, canTrain, outOfSess
             <Pop value={val.shown}>{val.shown}</Pop>
           </div>
           <div className="mt-0.5 text-[10px] font-black tabular-nums text-amber-300">
-            ★ <Pop value={star.shown}>{star.shown}</Pop>/90
+            ★ <Pop value={star.shown}>{star.shown}</Pop>/{MAX_STARS}
           </div>
           {!rose && starsRose && (
             <div className="pointer-events-none absolute inset-x-0 top-0">

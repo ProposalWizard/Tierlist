@@ -1,8 +1,8 @@
 {
  "id": "arc-legends-boots",
- "title": "First to three",
+ "title": "I've got a cold",
  "owner": "legend",
- "summary": "A club legend is sitting on the bench by the training pitch, and he challenges you to a one-on-one in front of the squad, first to three. His boots against your car. Win or lose, he doesn't forget it: he's on the radio about you, he asks a favour a season on, and years later his boots turn up, or your car doesn't come back.",
+ "summary": "There's a club legend on the bench by pitch one. He says he's waiting for a lift. He's got his boots on. First to three, his boots against your car, just for the Sunday. Win or lose, he had a cold.",
  "size": "big",
  "about": {
   "who": [
@@ -41,24 +41,31 @@
  "vars": {
   "stake": "none",
   "won": 0,
-  "favour": 0
+  "favour": 0,
+  "how": "none",
+  "again": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "his-boots",
-   "title": "His boots",
-   "text": "You beat a legend at his own game, and his boots are in a case in your house."
+   "title": "Twice a week",
+   "text": "There's a pair of boots at your house, size nine. He texts you on Mondays and Thursdays. \"HAVE YOU DONE THEM\""
   },
   {
    "id": "the-car",
-   "title": "The car",
-   "text": "You bet your car against a legend and lost. He still drives it to the club on matchdays."
+   "title": "He says it's his",
+   "text": "{legend.name} has your car on Sundays. He's told everybody it's his."
   },
   {
    "id": "the-circle",
-   "title": "The circle",
-   "text": "Years after he took you on, a kid took you on, and you knew exactly what to say."
+   "title": "I've got a cold",
+   "text": "There's a lad in the academy who's got a story about you. You've got one about him. Yours has got a cold in it."
+  },
+  {
+   "id": "the-bench",
+   "title": "The bench by pitch one",
+   "text": "There's a bench by pitch one. People keep sitting on it with their boots on, and you keep going in for your lunch."
   }
  ],
  "promises": {
@@ -75,12 +82,13 @@
    "keptBy": {
     "beat": "lgb-4-opening",
     "ends": [
-     "go"
+     "go",
+     "scissors"
     ]
    },
    "dueText": "Saturday at nine",
    "kept": {
-    "text": "You said you'd open his cage, and you did.",
+    "text": "He's told the woman from the council you're a personal friend.",
     "npc": [
      {
       "slot": "legend",
@@ -90,7 +98,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd be at the cage at nine.",
+    "text": "He's told the woman from the council you've got a bad back. He's asked you to walk funny if you see her.",
     "npc": [
      {
       "slot": "legend",
@@ -111,13 +119,13 @@
  "beats": [
   {
    "id": "lgb-1-ring",
-   "title": "First to three",
+   "title": "Waiting for a lift",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-lgb-1-ring",
-    "title": "First to three",
+    "title": "Waiting for a lift",
     "category": "legend",
     "place": "compound:pitch-1",
     "size": "big",
@@ -134,7 +142,7 @@
      ]
     },
     "setup": [
-     "{legend.name} is sitting on the bench by pitch one in a club coat. He scored a hundred and forty goals here, and there's a mural of him on the side of the stand. The whole squad has stopped to look at him."
+     "{legend.name} is on the bench by pitch one, in a club coat. A hundred and forty goals. There's a painting of him down the side of the stand. Nobody's told you he was coming."
     ],
     "talk": {
      "start": "r1",
@@ -142,44 +150,117 @@
       "r1": {
        "who": "legend",
        "say": [
-        "\"So you're the one they're all on about. One against one, in the box, first to three. I'll go easy, I'm sixty-one.\""
+        "\"Don't mind me. I'm just waiting for a lift.\""
+       ],
+       "replies": [
+        {
+         "id": "boots",
+         "label": "\"You've got your boots on.\"",
+         "tone": "honest",
+         "goto": "r2",
+         "set": [
+          "boots"
+         ]
+        },
+        {
+         "id": "who",
+         "label": "\"Who's picking you up?\"",
+         "tone": "calm",
+         "goto": "r2",
+         "set": [
+          "who"
+         ]
+        },
+        {
+         "id": "luck",
+         "label": "\"Right. I'll leave you to it.\"",
+         "tone": "cold",
+         "end": "declined"
+        }
+       ]
+      },
+      "r2": {
+       "who": "legend",
+       "say": [
+        "{if said:boots}\"Have I?\" He has a look. \"Oh, yeah.\"{/if}{if said:who}\"Eh?\" He has to think about it. \"Oh. Our Janet.\"{/if}",
+        "\"D'you lot still do one against one? In the box, first to three? Only we used to do that.\""
        ],
        "replies": [
         {
          "id": "on",
-         "label": "\"You're on.\"",
+         "label": "\"What, against you?\"",
          "tone": "confident",
          "goto": "r-stake"
         },
         {
-         "id": "respect",
-         "label": "\"I'd be honoured.\"",
-         "tone": "humble",
+         "id": "all",
+         "label": "\"Are you all right to?\"",
+         "tone": "kind",
+         "goto": "r3"
+        },
+        {
+         "id": "no",
+         "label": "\"I can't. I'd get wrong for it.\"",
+         "tone": "honest",
+         "end": "declined"
+        }
+       ]
+      },
+      "r3": {
+       "who": "legend",
+       "say": [
+        "\"What d'you mean, all right to? I'm sixty-one. I'm not a hundred.\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"All right. Come on, then.\"",
+         "tone": "confident",
          "goto": "r-stake"
         },
         {
          "id": "no",
-         "label": "\"I'll leave it, thanks. I'd hate to hurt you.\"",
-         "tone": "cold",
+         "label": "\"I'd leave it if I were you.\"",
+         "tone": "honest",
          "end": "declined"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "r-stake"
         }
        ]
       },
       "r-stake": {
        "who": "legend",
        "say": [
-        "\"Let's make it interesting. My boots from the cup final against your car keys. The lads can hold them.\""
+        "He's doing his laces up. They're done up. \"What's that you drive? Tell you what. My boots against your car. Not for good. Just Sunday.\""
+       ],
+       "replies": [
+        {
+         "id": "sunday",
+         "label": "\"What's on Sunday?\"",
+         "tone": "honest",
+         "goto": "r-sunday",
+         "requires": [
+          "owns:car || age>=18"
+         ]
+        },
+        {
+         "id": "pride",
+         "label": "\"Let's just play.\"",
+         "tone": "calm",
+         "goto": "r-ready",
+         "var": {
+          "stake": "pride"
+         }
+        }
+       ]
+      },
+      "r-sunday": {
+       "who": "legend",
+       "say": [
+        "\"Nothing. It's just a Sunday.\""
        ],
        "replies": [
         {
          "id": "car",
-         "label": "Throw him your car keys.",
+         "label": "Put your keys on the bench.",
          "tone": "reckless",
          "goto": "r-ready",
          "var": {
@@ -188,7 +269,7 @@
         },
         {
          "id": "pride",
-         "label": "\"Just for pride.\"",
+         "label": "\"Let's just play, eh?\"",
          "tone": "calm",
          "goto": "r-ready",
          "var": {
@@ -200,12 +281,12 @@
       "r-ready": {
        "who": "legend",
        "say": [
-        "He takes his coat off. Underneath he's wearing the old home shirt. The lads go mad."
+        "He takes his coat off. He's got the old home shirt on under it, and it's been ironed. Nobody's gone in for lunch. \"I'll go easy. I've got a cold.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Step into the box.",
+         "label": "\"Come on, then.\"",
          "tone": "brave",
          "goto": "play"
         }
@@ -215,7 +296,7 @@
        "activity": {
         "mode": "duel-1v1",
         "name": "First to three",
-        "intro": "You against him in the box, first to three goals. The squad is watching.",
+        "intro": "You against {legend.short}, in the box, first to three. Nobody's gone in for lunch.",
         "dials": {
          "goals": 3,
          "opponent": {
@@ -248,38 +329,62 @@
       "r-won": {
        "who": "legend",
        "say": [
-        "He's bent double with his hands on his knees. \"{activity.score} to {activity.oppScore}. I'd have had you at thirty.\" He unties his boots."
+        "He's bent over with his hands on his knees. \"{activity.score} {activity.oppScore}. Well. I did say I had a cold.\" {if arc.stake=='car'}He's got one boot off already.{/if}"
        ],
        "replies": [
         {
          "id": "take",
          "label": "Take the boots.",
          "tone": "confident",
-         "end": "won-boots"
+         "end": "won-boots",
+         "requires": [
+          "arc.stake=='car'"
+         ]
         },
         {
          "id": "give",
-         "label": "\"Keep them. Play me again next year.\"",
+         "label": "\"Keep them on. You'll get your feet wet.\"",
          "tone": "kind",
-         "end": "won-gave"
+         "end": "won-gave",
+         "requires": [
+          "arc.stake=='car'"
+         ]
+        },
+        {
+         "id": "lift",
+         "label": "\"D'you want a lift home?\"",
+         "tone": "kind",
+         "end": "won-lift"
         }
        ]
       },
       "r-lost": {
        "who": "legend",
        "say": [
-        "\"{activity.oppScore} to {activity.score}.\" He holds his hand out for the keys, or for a handshake, depending."
+        "\"{activity.oppScore} {activity.score}.\" He's trying not to look round to see who saw. {if arc.stake=='car'}He's got his hand out for the keys.{/if}"
        ],
        "replies": [
         {
          "id": "keys",
-         "label": "Give him what you bet.",
+         "label": "Give him the keys.",
          "tone": "honest",
-         "end": "lost-paid"
+         "end": "lost-car",
+         "requires": [
+          "arc.stake=='car'"
+         ]
+        },
+        {
+         "id": "hand",
+         "label": "\"Fair play. You've still got it.\"",
+         "tone": "humble",
+         "end": "lost-pride",
+         "requires": [
+          "arc.stake=='pride'"
+         ]
         },
         {
          "id": "again",
-         "label": "\"Double or nothing.\"",
+         "label": "\"Again. Come on, again.\"",
          "tone": "reckless",
          "end": "lost-again"
         }
@@ -288,13 +393,19 @@
       "r-stop": {
        "who": "legend",
        "say": [
-        "\"Pulled up? At your age?\" The lads are crying laughing."
+        "You're down, holding the back of your leg. \"Are you all right? Is he all right?\" He puts his coat over you. He puts it right over your head."
        ],
        "replies": [
         {
-         "id": "hamstring",
-         "label": "\"Hamstring. Honestly.\"",
+         "id": "cramp",
+         "label": "\"It's cramp.\"",
          "tone": "honest",
+         "end": "stopped"
+        },
+        {
+         "id": "fine",
+         "label": "\"I'm fine. I'm just having a lie-down.\"",
+         "tone": "lie",
          "end": "stopped"
         }
        ]
@@ -303,16 +414,16 @@
      "ends": {
       "won-boots": [
        {
-        "text": "The lads chant his name and then yours. His boots are size nine and smell of 1994.",
+        "text": "He walks back to the car park in his socks. You ask him if he wants a lift. He says he's got one coming.",
         "effects": {
-         "team": 6,
+         "team": 5,
          "fans": 4
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 8,
-          "respect": 12
+          "bond": 3,
+          "respect": 10
          }
         ],
         "remember": [
@@ -324,29 +435,30 @@
         ],
         "arc": {
          "set": {
-          "won": 1
+          "won": 1,
+          "how": "boots"
          }
         },
         "give": "item-legends-boots",
         "giveWords": [
          "The legend's boots",
-         "The boots from his cup final, in a box with his name on."
+         "Size nine. He wants them doing twice a week."
         ],
         "noteSquad": "beat-the-legend"
        }
       ],
       "won-gave": [
        {
-        "text": "\"Next year.\" He laces them back up. \"And I'll have been practising.\"",
+        "text": "He does them back up, with a double knot. \"Next time,\" he says. \"When I've got rid of this.\"",
         "effects": {
-         "team": 5,
+         "team": 3,
          "fans": 3
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 14,
-          "respect": 10
+          "bond": 10,
+          "respect": 6
          }
         ],
         "remember": [
@@ -358,15 +470,74 @@
         ],
         "arc": {
          "set": {
-          "won": 1
+          "won": 1,
+          "how": "gave"
          }
         },
         "noteSquad": "beat-the-legend"
        }
       ],
-      "lost-paid": [
+      "won-lift": [
        {
-        "text": "{if arc.stake=='car'}He drives your car round the training ground twice with the window down, then parks it in the gaffer's space.{/if}{if !arc.stake=='car'}He shakes your hand. \"Not bad. Not good, but not bad.\"{/if}",
+        "text": "\"No, no, I've got one coming.\" He sits back down on the bench. When you drive out at three, he's talking to the lad who does the cones. He's showing him something with his left foot.",
+        "effects": {
+         "team": 4,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "beat-me-and-let-me-keep-the-boots",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "won": 1,
+          "how": "gave"
+         }
+        },
+        "noteSquad": "beat-the-legend"
+       }
+      ],
+      "lost-car": [
+       {
+        "text": "\"Where d'you put the key?\" he says. You don't. There's a button. He's sat in it for ten minutes before it moves.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "beat-the-young-lad",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "won": 0,
+          "how": "car"
+         }
+        }
+       }
+      ],
+      "lost-pride": [
+       {
+        "text": "\"I had a cold and all,\" he says. He goes in and has his lunch with the lads. He has two lunches.",
         "effects": {
          "team": 2
         },
@@ -386,19 +557,24 @@
         ],
         "arc": {
          "set": {
-          "won": 0
+          "won": 0,
+          "how": "lost"
          }
         }
        }
       ],
       "lost-again": [
        {
-        "text": "\"Next season. I'll hold onto these.\" He spins your keys round his finger.",
+        "if": "arc.stake=='car'",
+        "text": "\"Can't,\" he says. \"Not with this cold.\" He's got your keys, though. He's sat in it for ten minutes before he finds the button.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "legend",
-          "bond": 4,
-          "respect": 2
+          "bond": 3,
+          "respect": 4
          }
         ],
         "remember": [
@@ -410,21 +586,48 @@
         ],
         "arc": {
          "set": {
-          "won": 0
+          "won": 0,
+          "how": "car"
+         }
+        }
+       },
+       {
+        "text": "\"Can't,\" he says. \"Not with this cold.\" He walks off with the ball. It's your ball.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wants-double-or-nothing",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "won": 0,
+          "how": "lost"
          }
         }
        }
       ],
       "stopped": [
        {
-        "text": "He tells everyone at the bar that night that you pulled up. It's in the club newsletter by Friday.",
+        "text": "The lads carry you in. One of them starts humming, slowly, like it's a coffin. By the canteen they've all joined in.",
         "effects": {
          "team": -2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": -2,
+          "bond": 2,
           "respect": -6
          }
         ],
@@ -437,22 +640,23 @@
         ],
         "arc": {
          "set": {
-          "won": 0
+          "won": 0,
+          "how": "stopped"
          }
         }
        }
       ],
       "declined": [
        {
-        "text": "\"Sensible lad.\" He says it in a way that means the opposite.",
+        "text": "\"No, you're right,\" he says. \"You get in. You'll miss your lunch.\" He's still on the bench when you drive out at three. He's still got the boots on.",
         "effects": {
          "team": -3
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": -4,
-          "respect": -6
+          "bond": -6,
+          "respect": -4
          }
         ],
         "remember": [
@@ -465,7 +669,8 @@
         "arc": {
          "set": {
           "won": 0,
-          "stake": "none"
+          "stake": "none",
+          "how": "declined"
          }
         },
         "snub": "legend"
@@ -486,11 +691,11 @@
      }
     ]
    },
-   "hint": "There's a legend sitting by the training pitch"
+   "hint": "There's somebody on the bench by pitch one"
   },
   {
    "id": "lgb-2-radio",
-   "title": "On the radio",
+   "title": "He's on the radio",
    "stage": "phone",
    "after": {
     "beat": "lgb-1-ring",
@@ -501,7 +706,7 @@
    },
    "event": {
     "id": "arc-lgb-2-radio",
-    "title": "On the radio",
+    "title": "He's on the radio",
     "category": "legend",
     "place": "driving",
     "size": "medium",
@@ -516,17 +721,85 @@
      ]
     },
     "setup": [
-     "You're in the car with the local radio on and {legend.name} is the guest.",
-     "{if arc.won==1}\"The young lad beat me fair and square. I'd like it known I had a cold.\"{/if}{if arc.won==0}\"I took him to school. He'll be better for it.\"{/if}"
+     "{legend.name} is on the local radio.",
+     "{if arc.how=='boots' || arc.how=='gave'}\"He beat me, yeah. I had a cold, mind. I'm not making excuses. I'm just saying I had a cold.\"{/if}{if arc.how=='lost'}\"He's a lovely lad. Bit slow on the turn. And I had a cold, don't forget.\"{/if}",
+     "{if arc.how=='car'}\"So I've turned up to the reunion in it, and they've all come out to look. And I've gone, what, this? I've had it years.\"{/if}",
+     "{if arc.how=='stopped'}\"He just went down. I put my coat over him. I thought, that's a young man, that.\"{/if}",
+     "{if arc.how=='declined'}\"I did ask him. He was busy, he said. No, he never said what with.\"{/if}"
     ],
     "choices": [
      {
       "id": "ring",
-      "label": "Ring in to the show.",
+      "label": "Ring in.",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "They put you straight on. You and him argue about it for ten minutes, live, and it's the best thing on the station all year.",
+        "if": "arc.how=='car'",
+        "text": "They put you straight on. \"Who?\" he says. \"No. Never met him.\"",
+        "effects": {
+         "fans": 3,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-in-to-the-radio",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "if": "arc.how=='declined'",
+        "text": "They put you straight on. \"Oh, it's him,\" he says. \"He's got a minute now, then.\"",
+        "effects": {
+         "fans": -1,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-in-to-the-radio",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "if": "arc.how=='stopped'",
+        "text": "They put you straight on. \"How's the leg?\" he says. They play you a song for it.",
+        "effects": {
+         "fans": 3,
+         "fame": 2,
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "rang-in-to-the-radio",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "text": "They put you straight on. \"Is that him?\" he says, and he does you a cough.",
         "effects": {
          "fans": 4,
          "fame": 2
@@ -534,8 +807,8 @@
         "npc": [
          {
           "slot": "legend",
-          "bond": 8,
-          "respect": 4
+          "bond": 6,
+          "respect": 2
          }
         ],
         "remember": [
@@ -554,10 +827,14 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You hear about it at training anyway.",
+        "text": "The gaffer's got it on in his office when you get in. He sees you, and he turns it up.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
-          "slot": "legend"
+          "slot": "legend",
+          "bond": -1
          }
         ]
        }
@@ -569,6 +846,10 @@
      {
       "slot": "legend",
       "pick": "legend"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
      }
     ]
    },
@@ -576,19 +857,19 @@
   },
   {
    "id": "lgb-3-favour",
-   "title": "The cage",
+   "title": "Could I get a footballer",
    "stage": "3d",
    "after": {
     "beat": "lgb-1-ring",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-lgb-3-favour",
-    "title": "The cage",
+    "title": "Could I get a footballer",
     "category": "legend",
     "place": "town:cage-pitch",
     "size": "medium",
@@ -603,7 +884,7 @@
      ]
     },
     "setup": [
-     "A season on. {legend.short} has paid for a cage pitch on the estate where he grew up, and he's asked you to open it."
+     "{legend.short} has paid for a cage on the estate he's from. It's got goals and a gate, and a ribbon that nobody's cut yet. He's holding a kid's scooter. He doesn't know whose it is."
     ],
     "talk": {
      "start": "f1",
@@ -611,7 +892,39 @@
       "f1": {
        "who": "legend",
        "say": [
-        "\"Saturday morning. Cut the ribbon, kick a ball about with the kids. They don't know who I am. They'll know who you are.\""
+        "\"They want it opened, Saturday. The woman from the council said, could I get a footballer.\""
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"You're a footballer.\"",
+         "tone": "kind",
+         "goto": "f2",
+         "set": [
+          "you"
+         ]
+        },
+        {
+         "id": "time",
+         "label": "\"What time Saturday?\"",
+         "tone": "calm",
+         "goto": "f2",
+         "set": [
+          "time"
+         ]
+        },
+        {
+         "id": "no",
+         "label": "\"There's a game Saturday.\"",
+         "tone": "honest",
+         "end": "no"
+        }
+       ]
+      },
+      "f2": {
+       "who": "legend",
+       "say": [
+        "{if said:you}\"That's what I said. She said, one they'd know.\"{/if}{if said:time}\"Nine. It won't take you long, it's only a bit of ribbon.\"{/if} He leans the scooter on the fence, and it falls over. \"Bring a pen.\""
        ],
        "replies": [
         {
@@ -623,16 +936,16 @@
         },
         {
          "id": "rematch",
-         "label": "\"Only if you play me again after.\"",
+         "label": "\"Play me after, then.\"",
          "tone": "confident",
          "end": "yes-rematch",
          "promise": "p-cage"
         },
         {
          "id": "no",
-         "label": "\"Saturday's a game day.\"",
-         "tone": "calm",
-         "end": "no"
+         "label": "\"I'll have to ask the gaffer.\"",
+         "tone": "cold",
+         "end": "ask"
         }
        ]
       }
@@ -640,7 +953,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Nine. Bring a pen. They'll want you on their arms.\"",
+        "text": "\"Nine, yeah? It's just, I've told her a name.\" He won't tell you whose name he told her.",
         "npc": [
          {
           "slot": "legend",
@@ -652,13 +965,12 @@
          "set": {
           "favour": 1
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
       "yes-rematch": [
        {
-        "text": "\"Deal. I've been practising.\" He sounds about twenty-five.",
+        "text": "\"Go on, then,\" he says, before you've finished saying it. Then he does a cough, to be going on with.",
         "npc": [
          {
           "slot": "legend",
@@ -668,15 +980,15 @@
         ],
         "arc": {
          "set": {
-          "favour": 1
+          "favour": 1,
+          "again": 1
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "no": [
+      "ask": [
        {
-        "text": "\"Course. Another time.\" He gets the mayor instead.",
+        "text": "\"Yeah, you ask him,\" he says. \"No rush. It's only Saturday.\" You ask him. He says it's up to you. They get the man from the carpet adverts.",
         "npc": [
          {
           "slot": "legend",
@@ -692,8 +1004,28 @@
          }
         ],
         "snub": "legend",
-        "snubTwice": "\"That's twice, son. I'll not ask a third time.\"",
-        "cutscene": "cs-tunnel"
+        "snubTwice": "\"That's twice,\" he says. \"I'm not counting. But that's twice.\""
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Course there is. No, course.\" They get the man from the carpet adverts. He cuts it on the third go.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-open-the-cage",
+          "strength": 2
+         }
+        ],
+        "snub": "legend",
+        "snubTwice": "\"That's twice,\" he says. \"I'm not counting. But that's twice.\""
        }
       ]
      }
@@ -704,14 +1036,18 @@
      {
       "slot": "legend",
       "pick": "legend"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
      }
     ]
    },
-   "hint": "A season on, he needs a favour"
+   "hint": "He's got something to show you"
   },
   {
    "id": "lgb-4-opening",
-   "title": "Saturday at nine",
+   "title": "One they'd know",
    "stage": "3d",
    "after": {
     "beat": "lgb-3-favour",
@@ -722,7 +1058,7 @@
    },
    "event": {
     "id": "arc-lgb-4-opening",
-    "title": "Saturday at nine",
+    "title": "One they'd know",
     "category": "legend",
     "place": "town:cage-pitch",
     "size": "medium",
@@ -739,21 +1075,52 @@
      ]
     },
     "setup": [
-     "Saturday, nine o'clock. There are about forty kids at the cage and a ribbon tied between the posts."
+     "Nine o'clock. There are about forty kids at the cage. The woman from the council gives you the scissors. {legend.short}'s at the back, by the bins, with his coat on."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Be there.",
+      "label": "Cut the ribbon.",
+      "tone": "calm",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "text": "You sign forty arms and a scooter. {if arc.again==1}You play him after, first to three, with forty kids watching. He's got a cold.{/if}{if arc.again==0}{legend.short} holds your coat.{/if}",
+        "effects": {
+         "fans": 6,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "opened-my-cage",
+          "strength": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "scissors",
+      "label": "Give {legend.short} the scissors.",
       "tone": "kind",
       "cost": {
        "weekAction": 1
       },
       "outcomes": [
        {
-        "text": "You sign forty arms. {legend.short} watches you play three-and-in with the kids and doesn't say a word for an hour, which for him is a record.",
+        "text": "\"Who's he?\" says a kid. \"Get him to do it!\" says another one, and he means you. {legend.short} cuts it. By ten he's in goal in his coat, and not one of them can get it past him.",
         "effects": {
-         "fans": 6
+         "fans": -2
         },
         "npc": [
          {
@@ -774,20 +1141,21 @@
      },
      {
       "id": "late",
-      "label": "Send a message: you've been kept at the club.",
+      "label": "Text him. You've been kept at the club.",
       "tone": "lie",
       "outcomes": [
        {
-        "text": "The kids wait till half ten. {legend.short} cuts the ribbon on his own.",
+        "text": "He rings you at half ten. There's kids screaming. \"No, no, you're all right,\" he says. \"They've had a lovely time on the fence.\"",
         "effects": {
-         "fans": -3
+         "fans": -3,
+         "energy": 4
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": -12,
+          "bond": -10,
           "respect": -8,
-          "grudge": 10
+          "grudge": 6
          }
         ],
         "remember": [
@@ -809,26 +1177,30 @@
      {
       "slot": "legend",
       "pick": "legend"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
      }
     ]
    },
-   "hint": "The cage pitch opening"
+   "hint": "The cage, Saturday, nine o'clock"
   },
   {
    "id": "lgb-5-parcel",
-   "title": "His boots",
+   "title": "He's got a phone",
    "stage": "phone",
    "after": {
     "beat": "lgb-3-favour",
     "seasons": [
-     2,
-     6
+     1,
+     1
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-lgb-5-parcel",
-    "title": "His boots",
+    "title": "He's got a phone",
     "category": "legend",
     "place": "home",
     "size": "big",
@@ -843,26 +1215,54 @@
      ]
     },
     "setup": [
-     "{if arc.won==1}A box arrives with a club postmark. Inside are the boots, the pair he wore in the cup final, and a note in capitals: \"I PRACTISED. NEVER GOT ROUND TO THE REMATCH. THEY'RE YOURS.\"{/if}",
-     "{if arc.won==0}On matchday you see your old car in the car park, polished, with his scarf on the back seat. He's still driving it, years on.{/if}"
+     "\"THIS IS {legend.short}\" \"THEY HAVE GIVEN ME A PHONE\"",
+     "{if arc.how=='boots'}\"HAVE YOU STILL GOT THEM BOOTS\" \"THEY WANT DOING TWICE A WEEK\"{/if}",
+     "{if arc.how=='gave'}\"I HAVE LEFT A BOX ON YOUR STEP\" \"MY KNEES HAVE GONE SO YOU MIGHT AS WELL\" It's the boots. They've been polished, and he's put new laces in.{/if}"
     ],
     "choices": [
      {
       "id": "keep",
-      "label": "{if arc.won==1}Put them in a case.{/if}{if arc.won==0}Leave a note on the windscreen.{/if}",
+      "label": "Send him a photo of them.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.won==1",
-        "text": "They go in a glass case in your hallway, still muddy.",
+        "if": "arc.how=='gave'",
+        "text": "\"NOT ON THE CARPET\" he sends.",
         "effects": {
-         "fans": 3,
-         "reputation": 4
+         "fans": 2
         },
         "npc": [
          {
           "slot": "legend",
-          "bond": 10,
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-my-boots",
+          "strength": 3
+         }
+        ],
+        "give": "item-legends-boots",
+        "giveWords": [
+         "The legend's boots",
+         "Size nine. He wants them doing twice a week."
+        ],
+        "arc": {
+         "end": "his-boots"
+        }
+       },
+       {
+        "text": "\"WHO HAS TOUCHED THE LACES\" he sends.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
           "respect": 6
          }
         ],
@@ -875,11 +1275,93 @@
         ],
         "arc": {
          "end": "his-boots"
-        },
-        "cutscene": "cs-legend-handshake"
-       },
+        }
+       }
+      ]
+     },
+     {
+      "id": "joke",
+      "label": "\"i wear them tuesdays\"",
+      "tone": "confident",
+      "outcomes": [
        {
-        "text": "Your note says \"Rematch?\". His reply is under your wiper the next week: \"Bring your keys.\"",
+        "text": "Nothing comes for a whole day. Then: \"WHAT STUDS\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "how": "wear"
+         },
+         "next": "lgb-6-kid",
+         "afterWeeks": [
+          1,
+          4
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "Somebody's given him a phone",
+   "requires": [
+    "arc.how=='boots' || arc.how=='gave'"
+   ]
+  },
+  {
+   "id": "lgb-5b-car",
+   "title": "Where does the petrol go",
+   "stage": "phone",
+   "after": {
+    "beat": "lgb-3-favour",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "lgb-5b-car",
+    "title": "Where does the petrol go",
+    "category": "legend",
+    "place": "home",
+    "size": "big",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening",
+      "followUp"
+     ]
+    },
+    "setup": [
+     "\"THIS IS {legend.short}\" \"THEY HAVE GIVEN ME A PHONE\"",
+     "\"WHERE DOES THE PETROL GO\" \"FOUND IT\" He's still having your car on Sundays."
+    ],
+    "choices": [
+     {
+      "id": "keep",
+      "label": "\"keep it till monday if you want\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"IT IS MONDAY\" he sends.",
         "npc": [
          {
           "slot": "legend",
@@ -894,15 +1376,85 @@
       ]
      },
      {
-      "id": "kid",
-      "label": "Take them, or the memory, to pitch one, where a kid is staring at you.",
-      "tone": "brave",
+      "id": "back",
+      "label": "\"can i have it back at some point\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "A kid from the academy walks up to you after training with his chest out. \"One against one. First to three.\" You know what to say, because somebody said it to you.",
+        "text": "It's on your drive in the morning with a full tank. The seat's right up to the wheel. There's half a bag of mints in the door, and he's written NICE CAR in the dust on the back.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-car"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "Somebody's given him a phone",
+   "requires": [
+    "arc.how=='car'"
+   ]
+  },
+  {
+   "id": "lgb-6-kid",
+   "title": "Waiting for his mum",
+   "stage": "3d",
+   "after": {
+    "beat": "lgb-3-favour",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "lgb-6-kid",
+    "title": "Waiting for his mum",
+    "category": "legend",
+    "place": "compound:pitch-1",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "There's a lad from the academy on the bench by pitch one. He's about fifteen. \"I'm just waiting for my mum,\" says the lad.",
+     "He's got his boots on. {if arc.how=='wear'}He's looking at yours.{/if}{if !arc.how=='wear'}He's got a ball down by his bag, with his coat over it.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "boots",
+      "label": "\"You've got your boots on.\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "\"Have I?\" says the lad. First to three. He's quick. He's really quick. When you get in they all want to know who won, and you tell them you've got a cold.",
         "effects": {
-         "team": 4,
-         "reputation": 4
+         "team": 3,
+         "energy": -6,
+         "reputation": 2
         },
         "npc": [
          {
@@ -923,6 +1475,59 @@
         }
        }
       ]
+     },
+     {
+      "id": "mum",
+      "label": "\"What time's she coming?\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"Who?\" says the lad. Then he goes red. First to three. You tell everyone at lunch you've got a cold.",
+        "effects": {
+         "team": 2,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "passed-on-first-to-three",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-circle"
+        }
+       }
+      ]
+     },
+     {
+      "id": "in",
+      "label": "\"Right. I'll leave you to it.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "\"Yeah,\" says the lad. \"No, yeah. She'll be here in a minute.\" He's still there when you drive out at three. He's playing the wall.",
+        "effects": {
+         "team": -1,
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-bench"
+        }
+       }
+      ]
      }
     ],
     "callbacks": [],
@@ -930,13 +1535,17 @@
      {
       "slot": "legend",
       "pick": "legend"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
      }
     ]
    },
-   "hint": "Years later, something from him",
-   "look": {
-    "chip": "Years later"
-   }
+   "hint": "There's somebody on the bench by pitch one",
+   "requires": [
+    "arc.how=='wear' || arc.how=='lost' || arc.how=='stopped' || arc.how=='declined'"
+   ]
   }
  ]
 }

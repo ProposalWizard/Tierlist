@@ -10,7 +10,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 CACHE = os.environ.get("SKILLMOVES_CACHE") or os.path.join(tempfile.gettempdir(), "knowitball-skillmoves")
-BR = 0.11            # the ball (lib/star/three3d: radius 0.11)
+BR = 0.176           # the ball as every 3D screen draws it: 0.11 m x SIZE3D.ball 1.6 (lib/star/style3d/size3d.ts)
 D2R = np.pi / 180
 
 

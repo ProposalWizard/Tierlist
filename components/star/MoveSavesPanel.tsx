@@ -6,15 +6,17 @@ import {
 } from "@/lib/star/saveTransfer";
 import { listSaveSlots, type SaveSlotSummary } from "@/lib/star/storage";
 import { askConfirm } from "@/lib/star/askConfirm";
+import { moveSavesWords } from "@/lib/star/moveSavesShown";
 import { PressButton } from "./ui";
 import { SetCard, SetHead, SetNote } from "./settingsKit";
 
 /**
- * MOVE MY SAVES (Harry, 3 Oct 2026).
+ * THE SAVE CODE, once called "Move my saves" (Harry, 3 Oct 2026).
  *
- * On an iPhone, the game added to the Home Screen has its own storage, apart
- * from Safari's. Saves made in Safari are still there — the app just can't
- * see them. Copy a code here, paste it there. The packing and every check on
+ * Signed-in players have the same saves on every browser, so this is only for
+ * a game with no account: the packed phone app and play without signing in.
+ * Hidden on the website until one of those is open (lib/star/moveSavesShown.ts,
+ * card D9). Copy a code here, paste it there. The packing and every check on
  * a pasted code are in lib/star/saveTransfer.ts.
  *
  * Shared by the title screen's Settings and the in-career Settings.
@@ -40,6 +42,7 @@ function slotLine(s: SaveSlotSummary): string {
 
 export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: Props) {
   const [mode, setMode] = useState<Mode>("closed");
+  const words = moveSavesWords();
 
   // ── Copy ──
   const [code, setCode] = useState<{ text: string; slots: number } | null>(null);
@@ -69,7 +72,7 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
     try {
       if (!navigator.clipboard?.writeText) { fallback(); return; }
       navigator.clipboard.writeText(code.text).then(
-        () => setCopyMsg("Copied. Now open the game from the Home Screen icon → Settings → Move my saves → Paste save code."),
+        () => setCopyMsg("Copied. Now open the game where you want it, then Settings → Saves → Paste code."),
         fallback,
       );
     } catch { fallback(); }
@@ -83,7 +86,7 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       if (nav.canShare?.({ files: [file] })) {
         await nav.share({ files: [file], title: "Knowitball saves" });
-        setCopyMsg("Choose \"Save to Files\". Then in the app: Paste save code → Load from file.");
+        setCopyMsg("Choose \"Save to Files\". Then in the app: Paste code → Load from file.");
         return;
       }
     } catch (e) {
@@ -95,9 +98,9 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
       a.href = url; a.download = name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setCopyMsg(`Saved as ${name}. In the app: Paste save code → Load from file.`);
+      setCopyMsg(`Saved as ${name}. In the app: Paste code → Load from file.`);
     } catch {
-      setCopyMsg("Couldn't save a file here. Use Copy save code instead.");
+      setCopyMsg("Couldn't save a file here. Use Copy code instead.");
     }
   };
 
@@ -177,7 +180,7 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
       variant={mode === m ? "primary" : "secondary"}
       size="none"
       onClick={() => setMode(mode === m ? "closed" : m)}
-      className="flex-1 rounded-lg px-2.5 py-2 text-[12px] font-black"
+      className="min-h-[44px] flex-1 rounded-lg px-2.5 py-2 text-[12px] font-black"
     >
       {label}
     </PressButton>
@@ -187,14 +190,12 @@ export default function MoveSavesPanel({ scope, onImported, glow = "#10b981" }: 
 
   return (
     <SetCard tone={glow} data-move-saves>
-      <SetHead>Move my saves</SetHead>
-      <SetNote>
-        The Home Screen app can&apos;t see saves made in Safari. Copy a code here, then paste it there.
-      </SetNote>
+      <SetHead>{words.title}</SetHead>
+      <SetNote>{words.note}</SetNote>
 
       <div className="mt-2 flex gap-2">
-        {tab("copy", "Copy save code")}
-        {tab("paste", "Paste save code")}
+        {tab("copy", "Copy code")}
+        {tab("paste", "Paste code")}
       </div>
 
       {mode === "copy" && (

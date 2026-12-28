@@ -125,7 +125,9 @@ let r2: ReturnType<typeof runMatches>;
   const frac = r2.real / Math.max(1, r2.eligible);
   console.log(`  ${r2.open} open-play chances, ${r2.eligible} of a real-moment kind, ${r2.real} real`);
   ok(Math.abs(frac - REAL_MOMENT_SHARE) < 0.06, `about 1 in ${Math.round(1 / REAL_MOMENT_SHARE)} of the chances of those kinds is real: ${share(r2.real, r2.eligible)}`);
-  ok(r2.real / Math.max(1, r2.open) > 0.05, `some of all open-play chances are real: ${share(r2.real, r2.open)}`);
+  // 5% until Dec 2026: card M5 gives a striker the real mix (over half passes), so
+  // fewer of his chances are of a kind that has real moments. Still 1 in 6 of those.
+  ok(r2.real / Math.max(1, r2.open) > 0.03, `some of all open-play chances are real: ${share(r2.real, r2.open)}`);
   ok(r2.setPieceReal === 0, `never a set piece (${r2.setPieceReal})`);
   clear();
 }

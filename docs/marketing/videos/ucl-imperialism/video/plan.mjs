@@ -6,7 +6,8 @@
 import { practiceWar } from "./war.mjs";
 import { bestXI, RULES } from "../engine.mjs";
 import { OPENING, theOpening, checkOpening } from "./opening.mjs";
-import { loadFacts, cardLines, readTime } from "./facts.mjs";
+import { loadFacts, cardLines, factsOf, readTime } from "./facts.mjs";
+import { unevenGames, LONG } from "./uneven.mjs";
 
 const NICE = {
   placed: "placed finish", power: "powered finish", tap_in: "tap-in", header: "header", diving_header: "diving header", volley: "volley",
@@ -22,7 +23,7 @@ const NICE = {
   hamstring: "hamstring", ankle_knock: "ankle knock", head_clash: "clash of heads", cramp: "cramp", dead_leg: "dead leg",
   late_slide: "late slide", cynical_trip: "cynical trip", shirt_pull: "shirt pull", studs_on_ankle: "studs on the ankle", clipped_heels: "clips the heels",
 };
-const TYPE3D = { goal: "goal", ownGoal: "own goal", save: "big save", woodwork: "woodwork", offTheLine: "off the line", openGoalMiss: "open-goal miss", red: "red card", shootout: "shootout", var_check: "var", injury: "injury", yellow_bad_tackle: "yellow" };
+const TYPE3D = { goal: "goal", ownGoal: "own goal", save: "big save", woodwork: "woodwork", offTheLine: "off the line", openGoalMiss: "open-goal miss", red: "red card", shootout: "shootout", var_check: "var", injury: "injury", yellow_bad_tackle: "yellow", spell: "open play" };
 const sur = n => { const p = (n || "").split(" "); return p.length > 1 ? p.slice(1).join(" ") : n; };
 
 // pace by phase. Numbers are seconds per screen.
@@ -67,13 +68,22 @@ const rankExtra = m => (m.type === "red" ? 0 : m.funny ? 1 : m.type === "woodwor
 //   late:  the time goes to the end. Ordinary early games with a score two or more clear show one goal, the wheel is short
 //          after game 5, and the final runs FINAL_MIN seconds or more, with a REACT after its goals and a question at half-time
 //   facts: a file with two lines for each side, for the match card (facts.mjs)     unit: what one of them is called ("side")
-export const OPTS = { kickoffCards: false, opening: OPENING, late: false, facts: null, unit: "club" };
+//   uneven: a few games run long, picked by a rule, the rest are over in 8 seconds, two or three on one card (uneven.mjs)
+export const OPTS = { kickoffCards: false, opening: OPENING, late: false, facts: null, unit: "club", uneven: false };
 export const usePlan = o => Object.assign(OPTS, o);
-const LATE = { quick: { wheel: 1.17 }, middle: { wheel: 1.5 }, build: { wheel: 1.7 }, final: { card: 7, lineups: 6.5 } }, FINAL_MIN = 244;
+export const dir3d = () => (OPTS.uneven ? "3d-u" : "3d");   // the uneven plan asks for other clips than the plan before it: they never share a folder
+const LATE = { quick: { wheel: 1.17 }, middle: { wheel: 1.5 }, build: { wheel: 1.7 }, final: { card: 7, lineups: 6.5 } }, FINAL_MIN = 244, FINAL_EVEN = 150;
 // a screen's length on the beat of the music under it
 export const onBeat = s => { const beat = 60 / MUSIC[s.music].bpm, q = (beat > 0.75 ? beat / 2 : beat) / (s.kind === "open" ? 2 : 1);   // the spoken opening may cut on a half beat: a line needs its own length
   return +Math.max(q, Math.round(s.dur / q) * q).toFixed(3); };
 export function buildPlan(seed = 5001) {
+  if (!OPTS.uneven) return build(seed);
+  // how many games run long: the number that brings the film nearest to the length aimed at (a derby gets a card of its own in the config: 4.5 s)
+  const len = p => p.summary.total + 4.5 * p.run.events.filter(e => p.clubs[e.att].clubKey != null && p.clubs[e.att].clubKey === p.clubs[e.def].clubKey).length, off = p => Math.abs(len(p) - LONG.aim);
+  const all = LONG.counts.map(n => build(seed, n)).filter(Boolean); if (!all.length) throw new Error("uneven: no set of long games fits this war");
+  return all.reduce((a, b) => (off(b) < off(a) - 1e-9 ? b : a));
+}
+function build(seed, nLong = 0) {
   const opening = theOpening();
   const { run, clubs, adj, drama } = practiceWar(seed);
   const rankOf = []; run.initial.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).forEach(([, i], k) => rankOf[i] = k);
@@ -110,8 +120,8 @@ export function buildPlan(seed = 5001) {
     snaps.push(snap);
   }
 
-  const lines = cardLines(run, clubs, loadFacts(OPTS.facts), OPTS.unit);
-  snaps.forEach((sn, i) => { sn.factAtt = lines[i].att; sn.factDef = lines[i].def; });
+  const factFile = loadFacts(OPTS.facts), lines = OPTS.uneven ? null : cardLines(run, clubs, factFile, OPTS.unit);   // uneven: the lines go over the first football, not on the card
+  snaps.forEach((sn, i) => { sn.factAtt = lines?.[i].att ?? null; sn.factDef = lines?.[i].def ?? null; });
 
   // ---- segments
   const segs = []; let t = 0, bigCount = 0;
@@ -140,8 +150,19 @@ export function buildPlan(seed = 5001) {
     call("Before a ball is kicked: who wins the whole thing? Pick one club, and one dark horse.", 25, "trim to 15 s", { tag: "pre-war" });
   }
 
+  // one 3D slot: what happens in it, and what the camera and the score board need to know (m = null: the shootout)
+  const slotOf = (ev, m, score, o = {}) => { const g = ev.turn, isGoal = m && (m.type === "goal" || m.type === "ownGoal"), who = m?.name ? sur(m.name) : "";
+    if (!m) return { label: `3D: penalty shootout ${ev.pens.join("-")}`, slot3d: { type: "shootout", what: "shootout", score: ev.pens, club: ev.winner, key: `${g}|shootout`, ...o } };
+    const desc = m.type === "spell" ? "open play" : m.type === "var_check" ? `VAR checks ${who}'s goal for ${NICE[m.check] || m.check}: it stands` : m.type === "injury" ? `${who} down injured (${NICE[m.finish] || m.finish}), ${m.outcome === "limps_off" ? "limps off" : "plays on"}`
+      : m.type === "yellow_bad_tackle" ? `${who} booked (${NICE[m.finish] || m.finish}${m.on ? ` on ${sur(m.on)}` : ""})` : m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
+      : m.type === "offTheLine" ? `${sur(m.by || "defender")} clears ${who}'s shot (${NICE[m.finish] || m.finish})` : `${who}: ${NICE[m.finish] || m.finish}${m.foot && m.foot !== "head" && isGoal ? `, ${m.foot} foot` : ""}`;
+    return { label: `3D: ${desc}, ${m.min}'`, slot3d: { type: m.type, what: TYPE3D[m.type], name: m.name, finish: m.finish, foot: m.foot, buildUp: m.buildUp, passes: m.passes, check: m.check, outcome: m.outcome, on: m.on,
+      min: m.min, side: m.side, club: m.side === "att" ? ev.att : ev.def, score, key: `${g}|${m.type}|${m.min}|${m.name}`, ...o } }; };
+  let uneven = null;
+  if (nLong) { uneven = unevenGames({ run, clubs, snaps, N, add, call, first, short, sur, unit: OPTS.unit, heroLine, slotOf, rankOf, rankExtra, stretchFrom: RULES.overstretchFrom, homeBonus: RULES.homeBonus,
+      facts: clubs.map(c => factsOf(factFile, c)), phaseOf: g => phaseOf(g, N, windowGame), P: (ph, g) => (g > 1 ? { ...PACE[ph], ...LATE[ph] } : PACE[ph]) }, nLong); if (!uneven) return null; }
   const heroes = new Set(), war = {};   // every scorer's goals so far, counted goal by goal (a goal that is not shown still counts)
-  for (const ev of run.events) {
+  for (const ev of nLong ? [] : run.events) {
     const g = ev.turn, ph = phaseOf(g, N, windowGame), late = OPTS.late, P = late && g > 5 && !ev.wildcard ? { ...PACE[ph], ...LATE[ph] } : PACE[ph], sn = snaps[g - 1];
     const A = short(ev.att), D = short(ev.def);
     // big game (our own rule; Harry 17 Dec: the engine's top-12 rule fired 37 of 39 times). A small side is outside the
@@ -185,17 +206,13 @@ export function buildPlan(seed = 5001) {
       if (!shown.includes(m)) continue;   // not shown, but it counts on the score board
       const dur = isGoal ? (!big && P.smallGoal ? P.smallGoal : P.goal) : m.type === "var_check" ? 6 : m.type === "red" ? Math.max(4.5, P.other) : P.other;   // VAR: the review and the signal need 6 s   // a red needs time for the card to show
       const who = m.name ? sur(m.name) : "";
-      const desc = m.type === "var_check" ? `VAR checks ${who}'s goal for ${NICE[m.check] || m.check}: it stands` : m.type === "injury" ? `${who} down injured (${NICE[m.finish] || m.finish}), ${m.outcome === "limps_off" ? "limps off" : "plays on"}`
-        : m.type === "yellow_bad_tackle" ? `${who} booked (${NICE[m.finish] || m.finish}${m.on ? ` on ${sur(m.on)}` : ""})` : m.type === "red" ? `${who} sent off (${NICE[m.finish] || m.finish})` : m.type === "save" ? `${sur(m.by || "keeper")} denies ${who} (${NICE[m.finish] || m.finish})`
-        : m.type === "offTheLine" ? `${sur(m.by || "defender")} clears ${who}'s shot (${NICE[m.finish] || m.finish})` : `${who}: ${NICE[m.finish] || m.finish}${m.foot && m.foot !== "head" && isGoal ? `, ${m.foot} foot` : ""}`;
-      add({ ...gs, kind: "slot3d", dur, label: `3D: ${desc}, ${m.min}'`, slot3d: { type: m.type, what: TYPE3D[m.type], name: m.name, finish: m.finish, foot: m.foot, buildUp: m.buildUp, passes: m.passes, check: m.check, outcome: m.outcome, on: m.on,
-        min: m.min, side: m.side, club: m.side === "att" ? ev.att : ev.def, score: sc.slice(), replay: ph === "last" || ph === "final", key: `${g}|${m.type}|${m.min}|${m.name}`, ...(m.type === "goal" && { war: war[m.name] }) } });
+      add({ ...gs, kind: "slot3d", dur, ...slotOf(ev, m, sc.slice(), { replay: ph === "last" || ph === "final", ...(m.type === "goal" && { war: war[m.name] }) }) });
       // the final: his face after its goals (all of them up to four; in a wild one, those that change who is ahead, and the last)
       if (F && isGoal && (goals.length <= 4 || lead(sc) !== before || m === goals.at(-1))) add({ ...gs, kind: "react", speak: true, dur: 5, label: "React", cut: "keep",
         prompt: `${sc[0]}-${sc[1]}. ${m.type === "ownGoal" ? "An own goal, in the final!" : war[m.name] >= 4 ? `${who} again: ${war[m.name]} goals in this war.` : `${who} scores.`} Your reaction.` });
     }
     if (OPTS.kickoffCards) add({ ...gs, kind: "fulltime", dur: ph === "quick" ? 0.8 : 1.2, label: `Full time ${ev.score.join("-")}` });
-    if (ev.pens) add({ ...gs, kind: "slot3d", dur: P.shootout, label: `3D: penalty shootout ${ev.pens.join("-")}`, slot3d: { type: "shootout", what: "shootout", score: ev.pens, club: ev.winner, key: `${g}|shootout` } });
+    if (ev.pens) add({ ...gs, kind: "slot3d", dur: P.shootout, ...slotOf(ev, null, ev.pens) });
     add({ ...gs, kind: "result", dur: P.result, label: `Result: ${short(ev.winner)} win${ev.pens ? " on penalties" : ""}${ev.loser != null ? `, ${short(ev.loser)} out` : ""}` });
     // full-screen face moments (agreed list): the first knock-out, every giant that falls, penalties, a wildcard, big last games
     const shock = g === 1 || ev.upsetBy >= 6 || ev.pens || ev.wildcard || (ph === "last" && ev.score[0] + ev.score[1] >= 4);
@@ -222,7 +239,7 @@ export function buildPlan(seed = 5001) {
   // the final gets its time (FINAL_MIN from its arrow to the end of his reaction to the winner): what it is short of goes to
   // the question at half-time, the prediction, the two line-ups and the last reaction, in that order, each up to its limit
   const stretch = () => { if (!OPTS.late) return; const fs = segs.filter(s => s.game === N), sum = () => segs.filter(s => s.game === N && s.kind !== "recap" && s.kind !== "boot").reduce((a, s) => a + s.dur, 0);
-    for (const [test, max] of [[s => s.tag === "half-time", 28], [s => s.kind === "call" && !s.tag, 38], [s => s.kind === "lineup", 9], [s => s.tag === "winner", 40]]) for (const s of fs.filter(test)) { const need = FINAL_MIN - sum(); if (need > 0) s.dur = Math.min(max, s.dur + need); } };
+    for (const [test, max] of [[s => s.tag === "half-time", 28], [s => s.kind === "call" && !s.tag, 38], [s => s.kind === "lineup", 9], [s => s.tag === "winner", 40]]) for (const s of fs.filter(test)) { const need = (nLong ? FINAL_EVEN : FINAL_MIN) - sum(); if (need > 0) s.dur = Math.min(max, s.dur + need); } };
   const fin = run.events.at(-1);
   add({ game: N, kind: "winner", dur: 10, label: `WINNER: ${short(run.champion)}` });
   call("They've done it. Your reaction.", 30, "keep (the best bit)", { game: N, tag: "winner" });
@@ -231,6 +248,9 @@ export function buildPlan(seed = 5001) {
   add({ game: N, kind: "boot", dur: 6, label: "Final Golden Boot" });
   add({ kind: "outro", dur: 40, speak: true, label: "Outro: your verdict + what next", prompt: "(recorded AFTER) Your verdict, best moment, who you'd have bet on, what we do next.", separate: "after", cut: "keep" });
   add({ kind: "end", dur: 8, label: "End card" });
+
+  // two goals by one man in one minute: the second one gets a key (and a clip) of its own
+  if (nLong) { const seenKey = {}; for (const s of segs) if (s.slot3d) { const k = s.slot3d.key, n = seenKey[k] = (seenKey[k] || 0) + 1; if (n > 1) { s.slot3d.nth = n; s.slot3d.key = `${k}#${n}`; } } }
 
   // ---- cut on the beat: each screen's length snaps to the beat of the music under it (mix.py plays one of our own
   // tracks per part, from that part's first cut, so every cut lands on a beat). Tempos from tools/game-music/cues_all.py.
@@ -248,6 +268,6 @@ export function buildPlan(seed = 5001) {
     cuttable: +speak.filter(s => /trim|cut/.test(s.cut || "")).reduce((a, s) => a + s.dur, 0).toFixed(1),
     slot3d: slot3d.length, slot3dSeconds: +slot3d.reduce((a, s) => a + s.dur, 0).toFixed(1), slot3dByType: byType,
     phases: Object.fromEntries(["teach", "quick", "middle", "build", "last", "final"].map(p => { const ss = segs.filter(s => s.phase === p); return [p, ss.length ? `${fmt(ss[0].t)}-${fmt(ss.at(-1).t + ss.at(-1).dur)}` : "-"]; })) };
-  return { segments: segs, snaps, boots, run, clubs, summary };
+  return { segments: segs, snaps, boots, run, clubs, summary, ...(uneven && { uneven }) };
 }
 export const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;

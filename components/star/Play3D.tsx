@@ -254,6 +254,7 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
         const c = await createPlay3DScene(el, session.world, { kit: { shirt: kit.shirt, trim: kit.trim }, people, teamKits: session.bibs ? bibsFor(kit.shirt) : undefined }, {
           camera: session.camera,
           view: viewRef.current,
+          ...(session.rig ? { rig: session.rig } : {}),
           // after the phone took the 3D away: Low (as the garden and the house)
           ...(restarts > 0 ? { quality: "low" as const } : {}),
           isDead: () => dead,

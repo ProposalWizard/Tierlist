@@ -101,48 +101,48 @@ type Line = { text: string; trait: Trait; yes: string; no: string };
 
 const REPLIES: Record<Topic, Line[]> = {
   benched: [
-    { trait: "hungry", text: "I'll show you in training. Watch me.", yes: "That's what I want to hear.", no: "Talk's cheap. I judge you on Saturdays." },
-    { trait: "humble", text: "Whatever you think is best, boss.", yes: "Good attitude. Your chance will come.", no: "I need you hungrier than that." },
-    { trait: "bold", text: "I deserve to start. You know I do.", yes: "Your numbers say you might be right. We'll see.", no: "Deserve it? Prove it first." },
+    { trait: "hungry", text: "Watch me in training. Just watch.", yes: "Go on, then. I'm watching.", no: "I watch you every day. That's the trouble." },
+    { trait: "humble", text: "Whatever you think, gaffer.", yes: "Good. It won't be long.", no: "What I think? I think you're asleep." },
+    { trait: "bold", text: "I should be playing. You know I should.", yes: "Might be right. Don't tell anyone I said.", no: "Do I? Do I know that?" },
   ],
   flying: [
-    { trait: "humble", text: "It's the lads. They make it easy for me.", yes: "That's the right attitude. Keep it.", no: "Don't be modest. I need you to lead." },
-    { trait: "bold", text: "I want my contract looked at.", yes: "Fair enough. Leave it with me.", no: "Now? Don't get ahead of yourself." },
-    { trait: "hungry", text: "I've got more in me. Push me harder.", yes: "Oh, I will.", no: "Steady. Don't burn yourself out." },
+    { trait: "humble", text: "It's the lads. I just stand there.", yes: "Good. Buy them a drink.", no: "No, it isn't. Stop that." },
+    { trait: "bold", text: "Can we have a look at my contract?", yes: "Go on. Leave it with me.", no: "Now? I've not had my lunch." },
+    { trait: "hungry", text: "There's more in me. Push me.", yes: "Oh, I'm going to.", no: "Sit down before you pull something." },
   ],
   slump: [
-    { trait: "humble", text: "I know. I'll fix it. No excuses.", yes: "Good. I'll hold you to that.", no: "Sorry doesn't win games. I need to see it." },
-    { trait: "bold", text: "The way we play doesn't suit me.", yes: "Fair point. I'll look at your role.", no: "Then adapt. The system isn't changing for you." },
-    { trait: "hungry", text: "Give me a run of games and I'll find it.", yes: "You'll get your run. Don't waste it.", no: "Runs are earned, not given." },
+    { trait: "humble", text: "I know. It's been rubbish.", yes: "It has. Right. Good.", no: "I know it has. I was there." },
+    { trait: "bold", text: "The way we play doesn't suit me.", yes: "No. It doesn't, does it? Leave it with me.", no: "It suits the other ten." },
+    { trait: "hungry", text: "Give me a run of games.", yes: "Go on, then. Don't make me look daft.", no: "You've had a run of games. That was them." },
   ],
   settling: [
-    { trait: "humble", text: "Loving it. Ready for whatever you need.", yes: "Good lad.", no: "Ready isn't enough. I want to see some fire." },
-    { trait: "bold", text: "I'd like to know where I stand.", yes: "Straight question. Keep this up and you start.", no: "You'll know when I pick the team." },
-    { trait: "hungry", text: "I want more of the ball in games.", yes: "Then demand it out there.", no: "Earn it first." },
+    { trait: "humble", text: "I'm all right. I'll do whatever.", yes: "Good. Lovely.", no: "Whatever? What's whatever?" },
+    { trait: "bold", text: "Where do I stand?", yes: "Fair question. Keep going and you're in.", no: "About there. On my carpet." },
+    { trait: "hungry", text: "I want more of the ball.", yes: "Well, shout for it.", no: "So do the other twenty." },
   ],
 };
 
 /** How he opens: the only clue to his mood. `{n}` is your first name. */
 const OPENERS: Record<Topic, Record<Mood, [string, string]>> = {
   benched: {
-    fired: ["Sit down, {n}. Bench again. You know why?", "{n}. Bench. Again. Explain that to me."],
-    calm: ["Come in, {n}. I know the bench is hard. Let's talk.", "{n}, take a seat. You've been patient on the bench."],
-    business: ["Two minutes, {n}. You've been on the bench. Here's where we are.", "{n}. The bench. Let's be straight about it."],
+    fired: ["{n}. Bench again. D'you like it there?", "Sit down, {n}. Actually, don't. You've been sat down all week."],
+    calm: ["Come in, {n}. How's your mum? How's the bench?", "Take a seat, {n}. You've been good about it. The bench."],
+    business: ["Two minutes, {n}. The bench. I've got it written down why.", "{n}. The bench. I've got your numbers here somewhere."],
   },
   flying: {
-    fired: ["{n}! Good spell. Don't you dare ease off now.", "Good spell, {n}. Now I want more."],
-    calm: ["Come in, {n}. Lovely spell. Everyone's talking about you.", "{n}, take a seat. Well played lately. How does it feel?"],
-    business: ["{n}. Good numbers lately. Let's talk about what's next.", "Two minutes, {n}. Clubs are noticing you. Let's be straight."],
+    fired: ["{n}! Good. Don't stop. Why have you stopped?", "Good spell, {n}. Is that it? Is that all there is?"],
+    calm: ["Come in, {n}. Everybody's being nice about you. Is it horrible?", "Take a seat, {n}. You've been lovely to watch. Tea?"],
+    business: ["{n}. Good numbers, these. What's next?", "Two minutes, {n}. I've had three phone calls about you."],
   },
   slump: {
-    fired: ["{n}. Your form's gone. What's going on?", "Sit down, {n}. That's not good enough lately."],
-    calm: ["{n}, take a seat. Rough few weeks. Talk to me.", "Come in, {n}. Form dips happen. How are you?"],
-    business: ["{n}. Your numbers have dropped. Two minutes.", "{n}. Let's look at your last few games, straight."],
+    fired: ["{n}. What was that? What's all that been?", "Sit down, {n}. I watched it back. I had to turn it off."],
+    calm: ["Take a seat, {n}. Rough few weeks. Are you eating?", "Come in, {n}. It happens. How's things at home?"],
+    business: ["{n}. Your numbers have dropped. Two minutes.", "{n}. Your last few. I've printed them off."],
   },
   settling: {
-    fired: ["{n}. You've been here a while. Are you hungry?", "{n}! Training was flat. Wake up."],
-    calm: ["How are you settling in, {n}?", "Come in, {n}. Feeling at home yet?"],
-    business: ["{n}. Quick chat about your place here.", "Two minutes, {n}. Where do you think you stand?"],
+    fired: ["{n}. Are you awake? Are you with us?", "{n}! That was flat, that. That was horrible."],
+    calm: ["How are you getting on, {n}? Found a house?", "Come in, {n}. Are they looking after you?"],
+    business: ["{n}. Quick one. Where d'you think you stand?", "Two minutes, {n}. I've got a list. You're on it."],
   },
 };
 

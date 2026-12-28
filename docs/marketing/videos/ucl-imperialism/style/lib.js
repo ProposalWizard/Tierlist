@@ -52,7 +52,8 @@ function rng(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.
 const club = id => S.cells[id];
 const ownerOf = land => S.moment.owner[land];
 // moment.lit: "none" = nobody picked out (the wheel is still turning), "att" = the attacker only (it has just stopped); unset = both sides
-const isActive = land => S.moment.lit === "none" ? false : ownerOf(land) === S.moment.att || (S.moment.lit !== "att" && ownerOf(land) === S.moment.def);
+// litIds: a card of two or three games (video/uneven.mjs): every side in them
+const isActive = land => S.moment.litIds ? S.moment.litIds.includes(ownerOf(land)) : S.moment.lit === "none" ? false : ownerOf(land) === S.moment.att || (S.moment.lit !== "att" && ownerOf(land) === S.moment.def);
 const NAME = id => club(id).short.toUpperCase();
 
 // A fat arrow from a to b. w = shaft width, head = head width.

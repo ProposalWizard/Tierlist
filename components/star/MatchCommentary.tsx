@@ -107,7 +107,7 @@ export default function MatchCommentary({
   }, [lines.length, pause, interval]);
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col bg-gray-950">
+    <div data-match-feed className="absolute inset-0 z-10 flex flex-col bg-gray-950">
       {/* A goal line brightens for a moment when it lands, then settles to its
           steady green — plays once on mount, which is exactly when a goal
           line is new. */}

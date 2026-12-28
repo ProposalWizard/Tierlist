@@ -5,9 +5,8 @@
  * the 3D phone on his iPhone: "really good, but each app has to work natively
  * inside the phone, not just taking you to a screen").
  *
- * PhoneHome opens these inside the glass when it is given `apps` (the game's
- * 3D phone, HousePhone.tsx). Without `apps` (the flat phone), these apps leave
- * the phone for their screens, as before.
+ * PhoneHome opens these inside the phone when it is given `apps`: the game's
+ * 3D phone (HousePhone.tsx) and, since K6, its flat phone too.
  *
  * Per app (the decision; one line each):
  *   Sponsors  — all inside: what they pay, every offer with Sign / Decline,
@@ -21,7 +20,8 @@
  *   Owner     — a summary (reputation, fame, every stake and its value);
  *               the boardroom is full screen.
  *   Garden    — a place: what is there, and "Go to the garden".
- *   Your house— you are in it: what you own, and "Put the phone down".
+ *   Your house— on the 3D phone you are in it: what you own, and "Put the
+ *               phone down"; on the flat phone, "Go home".
  *   Settings  — the quick switches inside (the same rows as Settings);
  *               "All settings" for the rest.
  * Nothing here has its own rules: every number and every button runs the

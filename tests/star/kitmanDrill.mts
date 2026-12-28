@@ -19,6 +19,7 @@ import { launch, stepBall, stepDefenders, stepKeeper, stepReactions } from "../.
 import { challenge, feedsFor, HUNDRED_FEEDS, judge, promptOf, rollHundred, SKIP_H, type Feed } from "../../lib/star/life/drill";
 import { strikeMotion } from "../../lib/star/airborneChance";
 import { feederSpot, hundredMarkers, hundredScenario } from "../../lib/star/life/drillScene";
+import { airPathFor } from "../../lib/star/airLive";
 import { mulberry32 } from "../../lib/star/season";
 import { CX, POST_L, POST_R } from "../../lib/star/pitch";
 
@@ -124,6 +125,12 @@ const check = (ok: boolean, what: string) => { console.log(`${ok ? "ok  " : "FAI
   const story = challenge([{ kind: "keeper" }]).feeds[0];
   check(promptOf(story, "Leanne") === "BEAT LEANNE", "a story's own keeper is named");
   check(POST_R > POST_L, "pitch sane");
+}
+
+// M28: a volley or a header comes off his throw, from where he stands to where you meet it.
+for (const f of HUNDRED_FEEDS.filter((x) => x.engine === "volley" || x.engine === "header")) {
+  const sc = hundredScenario(f, mulberry32(7)), den = feederSpot(f)!, path = airPathFor(sc as never), a = path.at(0), b = path.at(path.durS);
+  check(Math.hypot(a.x - den.x, a.y - den.y) < 0.01 && Math.hypot(b.x - sc.ball.x, b.y - sc.ball.y) < 0.01 && path.durS >= 1, `${f.round}: the ball leaves his hands and comes to you (${path.durS.toFixed(2)} s)`);
 }
 
 console.log(fails ? `${fails} FAILED` : "kit man drill: all passed");

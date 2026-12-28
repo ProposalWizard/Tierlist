@@ -168,7 +168,7 @@ function closeSite() {
 
 /* ── What it prints ── */
 const name = (s: LiveState) => s.who || "They";
-const spoken = (l: LiveLine, s: LiveState) => `[${clock(l.at)}] ${l.by === "claude" ? "CLAUDE (out loud)" : name(s)}: ${l.text}`;
+const spoken = (l: LiveLine, s: LiveState) => `[${clock(l.at)}] ${l.by === "claude" ? (l.ms == null ? "CLAUDE (on the screen, no voice heard)" : "CLAUDE (out loud)") : name(s)}: ${l.text}`;
 
 /** One sheet of pictures costs the chat about half of twelve single ones, and one look instead of twelve. */
 async function sheet(list: { n: number; at: number }[], file: string): Promise<string[]> {
@@ -217,6 +217,7 @@ async function printSession(why: string, lines: LiveLine[], s: LiveState) {
   if (!said.length && mem.planned) { print(`LIVE SHARE ${code} is over. ${why} Nothing was said since the plan, so there is nothing new to do.`); return; }
   print(`LIVE SHARE ${code}. ${why}`);
   print(`${name(s)} shared for ${clock((s.stoppedAt ?? Date.now()) - s.startedAt)}. ${said.length} lines${mem.planned ? " since the last plan" : ""}, ${s.lastFrame} pictures.${s.voice === "on" ? "" : ` Voice: ${s.voice}.`}`);
+  for (const a of s.away ?? []) print(`AWAY from our page ${clock(a.from)} to ${a.to == null ? "the end" : clock(a.to)} (${Math.round(((a.to ?? (s.stoppedAt ?? Date.now()) - s.startedAt) - a.from) / 1000)} s): awake ${a.beats} s, ${a.pictures} new pictures, ${a.words} lines heard, ${a.spoke} answers spoken.`);
   print(`\nWHAT WAS SAID`);
   for (const l of said) print(spoken(l, s));
   if (!said.length) print("(nothing)");

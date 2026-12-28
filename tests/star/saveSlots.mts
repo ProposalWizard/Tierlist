@@ -200,6 +200,32 @@ const CLUBS = [
     "…and does NOT get mistakenly claimed into slot 2 or 3 while listing them");
 }
 
+// ── Signed out (and the phone app): opening an empty Save 2 or 3, or the
+// admins' test career, never moves Save 1 into it (cards D6, D11) ──────────
+{
+  const ls = () => (globalThis as { localStorage: Storage }).localStorage;
+  for (const slot of [2, 3, 9]) {
+    freshStore();
+    saveCareer(makeInitialCareer(player("Sam", "Arsenal"), CLUBS), slotScope("anon", 1));
+    const before = ls().getItem("star-career-v2::anon");
+    check(loadCareer(slotScope("anon", slot)) === null, `signed out, opening empty slot ${slot} finds nothing`);
+    check(ls().getItem("star-career-v2::anon") === before, `…and Save 1 is byte for byte where it was (slot ${slot})`);
+    const list = listSaveSlots("anon");
+    check(!list[0].empty && list[0].playerName === "Sam Player" && list[1].empty && list[2].empty, `…and the list still says so (slot ${slot})`);
+  }
+  // signed in: a career played signed out goes to Save 1, never to Save 2
+  freshStore();
+  saveCareer(makeInitialCareer(player("Sam", "Arsenal"), CLUBS), "anon");
+  check(loadCareer(slotScope("user-dan", 2)) === null, "signed in, an empty Save 2 does not take the signed-out career");
+  check(loadCareer(slotScope("user-dan", 1))?.player.firstName === "Sam", "…Save 1 does");
+  // a save from before accounts, and an old flat one, behave the same
+  freshStore();
+  ls().setItem("star-career-v2", JSON.stringify(makeInitialCareer(player("Old", "Arsenal"), CLUBS)));
+  check(loadCareer(slotScope("anon", 2)) === null, "an old save without an account is not taken by Save 2");
+  clearCareer(slotScope("anon", 2));
+  check(loadCareer("anon")?.player.firstName === "Old", "deleting Save 2 never deletes it either: Save 1 still picks it up");
+}
+
 // ── Which slot was last open persists per account, and defaults sanely ─────
 {
   freshStore();

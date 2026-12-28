@@ -11,6 +11,8 @@ export interface Row {
   /** The video it goes on. Null with `fresh` null: the person still has to say. */ to: string | null; fresh: Fresh | null;
   note: string; /** Something went wrong with this one. */ error: string | null;
 }
+/** A zip, a text: it stays behind, and holds nothing up. */
+export const useless = (r: Row) => !isFilm(r.look) && !isPicture(r.look);
 export const settled = (r: Row) => !!r.to || !!r.fresh?.title.trim();
 
 /** What a file is, without reading all of it. */
@@ -40,17 +42,9 @@ export function freshOf(r: Row, videos: readonly VideoCard[], as?: Kind): Fresh 
   const kind = r.pics ? "static" : (as ?? looksLike(r.look) ?? r.read.kind ?? "short"), nums = videos.filter((v) => v.kind === kind).map((v) => v.num), top = Math.max(0, ...nums), n = r.read.num;
   return { title: r.read.title, kind, num: n && !nums.includes(n) && n <= top + 40 ? n : null };
 }
-/** The version each row will become. Two files for one video follow each other, the lowest number in the names first. */
-export function numbers(rows: readonly Row[], videos: readonly VideoCard[], coming: (videoId: string) => number): Map<number, number> {
-  const out = new Map<number, number>(), at = new Map<string, number>();
-  for (const r of inTurn(rows)) { const have = r.to ? (at.get(r.to) ?? (videos.find((v) => v.id === r.to)?.latest?.n ?? 0) + coming(r.to)) : 0, n = Math.max(have + 1, r.read.version ?? 0); out.set(r.id, n); if (r.to) at.set(r.to, n); }
-  return out;
-}
-export const inTurn = (rows: readonly Row[]) => [...rows].sort((a, b) => (a.to && a.to === b.to ? (a.read.version ?? 99) - (b.read.version ?? 99) : 0));
-
 /** Everything worth knowing about a row before it goes up. `stop`: it can't go there at all. */
 export function tell(r: Row, v: VideoCard | null, already: (f: File) => number | null): { stop: string | null; lines: string[] } {
-  if (!isFilm(r.look) && !isPicture(r.look)) return { stop: "This isn't a video or a picture.", lines: [] };
+  if (useless(r)) return { stop: "This isn't a video or a picture, so it won't go up.", lines: [] };
   const kind = v?.kind ?? r.fresh?.kind ?? null, stop = kind ? wrongFile(r.look, kind) : null; if (stop) return { stop, lines: [] };
   const same = v && r.files.length === 1 ? already(r.files[0]!) : null;
   return { stop: null, lines: [...(same ? [`This very file is already here as version ${same}.`] : v?.latest ? aboutName(r.read, v.latest.n) : []), ...worries(r.look, kind)] };

@@ -116,6 +116,14 @@ class Reader {
 }
 /** The page that was pasted, as our own blocks. Empty when there were no words in it. */
 export const blocksFrom = (root: Spot): Block[] => tidy({ type: "doc", content: Reader.of(root) }).content!.filter((b) => b.type !== "paragraph" || b.content?.length);
+/** A few words from the middle of a line keep the space at either end, so they don't stick to the word beside them. */
+export function withEnds(list: Block[], words: string): Block[] {
+  const c = list[0]?.content; if (list.length !== 1 || list[0]!.type !== "paragraph" || !c?.length) return list;
+  const edge = (b: Block | undefined, add: (t: string) => string) => (b?.type === "text" && !b.marks?.length ? { ...b, text: add(b.text!) } : null), out = [...c];
+  if (/^[ \t\u00a0]/.test(words)) { const x = edge(out[0], (t) => ` ${t}`); if (x) out[0] = x; else out.unshift({ type: "text", text: " " }); }
+  if (/[ \t\u00a0]$/.test(words)) { const x = edge(out.at(-1), (t) => `${t} `); if (x) out[out.length - 1] = x; else out.push({ type: "text", text: " " }); }
+  return [{ ...list[0]!, content: out }];
+}
 
 /** Words to take along to other places: lists stay lists, the signs for bold and headings are left out. */
 export function plainText(list: readonly Block[] | undefined, deep = 0): string {

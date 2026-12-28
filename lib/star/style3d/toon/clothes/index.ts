@@ -15,9 +15,11 @@
  * A body the builder cannot dress (not Style A, or a file without the rest-pose joints) keeps the painted clothes,
  * and the reason goes to the console once (CLOTH_FALLBACKS).
  */
+import { slimLimbs } from "../../../people/ageBody";
 import type * as THREE from "three";
 import type { Person3D } from "../../../people3d";
 import { people3dOutline } from "../../../people3d";
+import { bareFace, keepBeard } from "../beardShell";
 import { buildClothes, rigOf, type GarmentSpec, type Built } from "./build";
 import { OUTFITS, type ClothKind } from "./outfits";
 
@@ -30,10 +32,16 @@ export interface ClothColours { top?: string; trim?: string; inner?: string; tro
 /** The house and garden's white balance for cloth (ClothOpts.whiteBalance). */
 export const HOME_WB = 0.6;
 export interface ClothOpts {
+  /** Fill the outer side of the shorts, where the old shorts modelled into some bodies left a second hem (story mode only: on a match player it puffs them out). */
+  fullShorts?: boolean;
   colours?: ClothColours;
   /** 0..1: how much of a lamp's colour the cloth leaves out (a camera's white balance). A warm room turned a grey
    *  hoodie khaki and white trainers beige; the house and garden use 0.6. 0 (cut scenes): the light as it is. */
   whiteBalance?: number;
+  /** A kit's whole back in one picture (signing3dTextures.ts drawShirtBack), in place of the plain number. */
+  back?: THREE.Texture | null;
+  /** His arms go right up in this scene: no skin kept under the shirt's sleeve seams (build.ts seamsCut). Default as before. */
+  armsUp?: boolean;
 }
 
 const CACHE = new Map<string, Built & { names: string[] }>();
@@ -57,13 +65,15 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   const pat = u.uPattern?.value?.x ?? 0;
   const near = (a?: THREE.Color, b?: THREE.Color) => !!a && !!b && Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) < 0.05;
+  // (a beard already sewn on comes off first, so the clothes are cut from the body alone and shared; it goes back below)
+  bareFace(T, p);
   const variant = kind === "kit" && Math.round(pat) === 4 ? "kit-sleeves" : kind === "gym" && Math.round(pat) === 4 ? "gym-sleeves" : kind === "suit" && (!u.uSuit?.value || near(u.uSuitTie?.value, u.uSuitShirt?.value)) ? "suit-open" : kind;
-  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}`;
+  const key = `${p.meta.file ?? p.toonHead}|${p.prop ?? "a"}|${p.body.geometry.getAttribute("position").count}|${variant}${opts.armsUp ? "|up" : ""}${opts.fullShorts ? "|full" : ""}`;
   let built = CACHE.get(key);
   if (!built) {
     const t0 = performance.now();
-    const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant);
-    try { built = { ...buildClothes(T, p.body, rigOf(T, p.body, j as Record<string, [number, number, number]>), specs), names: specs.map((g) => g.name) }; }
+    const specs: GarmentSpec[] = OUTFITS[kind].garments(p.meta, variant).map((g) => (opts.fullShorts && g.name === "shorts" ? { ...g, tube: true } : g));
+    try { built = { ...buildClothes(T, p.body, rigOf(T, p.body, j as Record<string, [number, number, number]>), specs, opts.armsUp), names: specs.map((g) => g.name) }; }
     catch (e) { return fail(`build failed: ${String(e)}`); }
     OUTFITS[kind].body?.(built.body, p.meta);
     CLOTH_BUILD_MS[key] = Math.round(performance.now() - t0);
@@ -71,12 +81,13 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   }
   const slots = OUTFITS[kind].slots(u, variant, T.Color, p.meta);
   if (opts.colours) recolour(T, slots, built.names, kind, opts.colours);
-  const mat = clothMaterial(T, slots, decalsFor(T, kind, u, p.meta, slots), opts.whiteBalance ?? 0);
+  const mat = clothMaterial(T, slots, decalsFor(T, kind, u, p.meta, slots, opts.back), opts.whiteBalance ?? 0);
   const cloth = new T.SkinnedMesh(built.cloth, mat);
   cloth.name = "Cloth"; cloth.frustumCulled = false; cloth.castShadow = p.body.castShadow;
   const ink = new T.SkinnedMesh(built.ink, people3dOutline(T, 0.0055 * 1.3));
   ink.name = "ClothInk"; ink.frustumCulled = false; ink.visible = p.outline.visible;
   p.body.parent!.add(cloth); p.body.parent!.add(ink);
+  slimLimbs(p, mat); slimLimbs(p, ink.material as THREE.Material);
   // far away the cloth's ink line is dropped (a draw and the cloth's triangles again; at that size the body's own
   // outline and the colour edge carry the shape). Decided while drawing, so it applies from the next frame.
   const inkOn = ink.visible, wp = new T.Vector3();
@@ -84,6 +95,7 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
   cloth.onBeforeRender = (r, sc, cam, g, m, gr) => { prevBR(r, sc, cam, g, m, gr); cloth.getWorldPosition(wp); ink.visible = inkOn && wp.distanceTo(cam.position) < CLOTH_INK_FAR; };
   cloth.bind(p.body.skeleton, p.body.bindMatrix); ink.bind(p.body.skeleton, p.body.bindMatrix);
   p.body.geometry = built.body; p.outline.geometry = built.body;
+  keepBeard(T, p);
   (p.body as THREE.SkinnedMesh & { userData: { cloth?: boolean } }).userData.cloth = true;
   // the body's painted clothes are switched off: what is left of them is skin of his own even tone (never another
   // tone under a hem), boots stay boots under a kit, and the painted crest, number and name go
@@ -102,11 +114,46 @@ export function dressCloth(T: Three, p: Person3D, kind: ClothKind, who = "", opt
     prev(sh, r);
     // bare calves (the gym's ankle socks): the old long sock's painted top edge, a ring under the knee, is skin too
     const calf = bare ? "if (r.y > uLines.z + 0.012 && r.y < uLines.y + 0.03 && abs(r.x) < 0.3) { c = uSkinAvg; diffuseColor.rgb = c; skin = 1.0; kit = 0.0; }\n  " : "";
-    sh.fragmentShader = sh.fragmentShader.replace("float tnCollar = 0.0", "if (r.y > uLines.z + 0.012 && kit > 0.02) { c = mix(c, uSkinAvg, kit); diffuseColor.rgb = c; skin = min(1.0, skin + kit); kit = 0.0; }\n  " + calf + "float tnCollar = 0.0");
+    sh.fragmentShader = sh.fragmentShader.replace("float tnCollar = 0.0", "if (r.y > uLines.z + 0.012 && kit > 0.02) { c = mix(c, uSkinAvg, kit); diffuseColor.rgb = c; skin = min(1.0, skin + kit); kit = 0.0; }\n  if (r.y < uKit2.x + 0.012 && r.y > uKit2.x - 0.08 && abs(r.x) < 0.17 && r.z < uNeck.z + 0.04) { c = uSkinAvg; diffuseColor.rgb = c; skin = 1.0; kit = 0.0; hairM = 0.0; }\n  " + calf + "float tnCollar = 0.0");
   };
-  bm.customProgramCacheKey = () => `${prevKey()}-cloth${bare ? "-calf" : ""}`;
+  bm.customProgramCacheKey = () => `${prevKey()}-cloth2${bare ? "-calf" : ""}`;
   bm.needsUpdate = true;
   return true;
+}
+
+/**
+ * THE PRINT ON HIS BACK, LAID FOR HOW HE MOVES (goal celebrations, Dec 2026). A picture on cloth is laid on the rest
+ * pose, arms held out. With the arms down and pumping the shoulder blades spread: the top of a number flared apart (an
+ * 11 read as 77) and a surname bent into a smile. This lays a scene's own back print (ClothOpts.back) on the average of
+ * how his shirt really sits, seen from behind his chest, over `n` moments of it (`pose(k)` puts him there). Once per
+ * man, no cost per frame. Nobody else's shirt changes.
+ */
+export function layBackPrint(T: Three, p: Person3D, n: number, pose: (k: number) => void) {
+  const cloth = p.body.parent?.children.find((o) => o.name === "Cloth") as THREE.SkinnedMesh | undefined, chest = p.bones.Spine02;
+  if (!cloth || !chest) return;
+  const g = cloth.geometry, R = g.getAttribute("aRest"), slot = g.getAttribute("aGarment");
+  const at = new Float32Array(R.count * 2), back: number[] = [];
+  for (let i = 0; i < R.count; i++) { at[i * 2] = R.getX(i); at[i * 2 + 1] = R.getY(i); if (R.getZ(i) < 0.03 && slot.getX(i) < 0.5) back.push(i); }
+  // every point of the back as his chest sees it: at rest, then on average over the moments; the difference moves the print
+  const v = new T.Vector3(), toRest = new T.Matrix4(), now = new T.Matrix4(), see = (f: (q: number, x: number, y: number) => void) => back.forEach((i, q) => { cloth.getVertexPosition(i, v).applyMatrix4(cloth.matrixWorld).applyMatrix4(toRest); f(q, v.x, v.y); });
+  p.rest.forEach(([pp, q], b) => { b.position.copy(pp); b.quaternion.copy(q); });
+  p.root.updateMatrixWorld(true);
+  const rest = chest.matrixWorld.clone(), still = new Float32Array(back.length * 2);
+  see((q, x, y) => { still[q * 2] = x; still[q * 2 + 1] = y; });
+  for (let k = 0; k < n; k++) {
+    pose(k);
+    p.root.updateMatrixWorld(true);
+    toRest.copy(rest).multiply(now.copy(chest.matrixWorld).invert());
+    see((q, x, y) => { const i = back[q] * 2; at[i] += (x - still[q * 2]) / n; at[i + 1] += (y - still[q * 2 + 1]) / n; });
+  }
+  // the cut and sewn shirt stays shared: only this print's places are his own
+  const own = new T.BufferGeometry();
+  own.setIndex(g.index); for (const [name, a] of Object.entries(g.attributes)) own.setAttribute(name, a as THREE.BufferAttribute);
+  own.boundingSphere = g.boundingSphere; own.boundingBox = g.boundingBox;
+  own.setAttribute("aPrint", new T.BufferAttribute(at, 2));
+  cloth.geometry = own;
+  const m = cloth.material as THREE.Material;
+  m.defines = { ...(m.defines ?? {}), TN_PRINT: "" }; m.needsUpdate = true;
 }
 
 /** An outfit's slots in other colours, by garment: the top (the outer piece), the suit's shirt under it, trousers,
@@ -143,7 +190,7 @@ function crestOf(T: Three, a: THREE.Color, b: THREE.Color): THREE.Texture {
   if (t) return t;
   const c = document.createElement("canvas"); c.width = c.height = 128;
   const x = c.getContext("2d")!;
-  const css = (k: THREE.Color) => `#${k.clone().convertLinearToSRGB().getHexString()}`;
+  const css = (k: THREE.Color) => `#${k.getHexString()}`;
   x.beginPath(); x.moveTo(14, 10); x.lineTo(114, 10); x.lineTo(114, 60); x.quadraticCurveTo(114, 100, 64, 120); x.quadraticCurveTo(14, 100, 14, 60); x.closePath();
   x.fillStyle = css(b); x.fill(); x.lineWidth = 8; x.strokeStyle = css(a); x.stroke();
   x.beginPath(); x.moveTo(40, 30); x.lineTo(88, 30); x.moveTo(40, 52); x.lineTo(88, 52); x.lineWidth = 8; x.stroke();
@@ -171,7 +218,7 @@ function zip(T: Three, col: THREE.Color): THREE.Texture {
   if (noCanvas()) return blank(T);
   const k = col.getHexString(); let t = ZIP.get(k); if (t) return t;
   const c = document.createElement("canvas"); c.width = 32; c.height = 512;
-  const x = c.getContext("2d")!; x.fillStyle = `#${col.clone().convertLinearToSRGB().getHexString()}`; x.fillRect(13, 0, 6, 512); x.fillRect(9, 6, 14, 30);
+  const x = c.getContext("2d")!; x.fillStyle = `#${col.getHexString()}`; x.fillRect(13, 0, 6, 512); x.fillRect(9, 6, 14, 30);
   t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; ZIP.set(k, t); return t;
 }
 
@@ -186,9 +233,10 @@ function detail(T: Three, key: string, w: number, h: number, draw: (x: CanvasRen
   draw(x, (m) => (m + w / 2) * px, (m) => (h / 2 - m) * px, px);
   t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; DETAIL.set(key, t); return t;
 }
-const hex = (c: THREE.Color, k = 1) => `#${c.clone().multiplyScalar(k).convertLinearToSRGB().getHexString()}`;
+// (getHexString turns it to screen colour itself: done twice, every drawn seam, pocket and button came out pale, and a jacket's closing line looked torn)
+const hex = (c: THREE.Color, k = 1) => `#${c.clone().multiplyScalar(k).getHexString()}`;
 
-function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[]): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
+function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>, meta: Person3D["meta"], slots: ClothSlot[], back?: THREE.Texture | null): Decal[] { // eslint-disable-line @typescript-eslint/no-explicit-any
   const sh = meta.joints.LeftArm, chestY = sh[1] - 0.09, hipsY = meta.joints.Hips[1];
   const collarY = (meta.kit as { collarY?: number }).collarY ?? meta.joints.neck[1] - 0.03, hem = hipsY - 0.025;
   const out: Decal[] = [];
@@ -204,7 +252,8 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
   };
   if (kind === "kit" || kind === "gym") {
     out.push({ tex: crest, slot: 0, at: [0.085, chestY], size: [0.075, 0.075] });
-    if (u.uNumOn?.value && u.uNum?.value) out.push({ tex: u.uNum.value, slot: 0, at: [0, chestY - 0.04], size: [0.24, 0.24], back: true });
+    if (back) out.push({ tex: back, slot: 0, at: [0, chestY - 0.085], size: [0.335, 0.335], back: true });
+    else if (u.uNumOn?.value && u.uNum?.value) out.push({ tex: u.uNum.value, slot: 0, at: [0, chestY - 0.04], size: [0.24, 0.24], back: true });
     // the gym's trainers: a tongue and crossed laces down the instep of each (the shoes are the last slot)
     if (kind === "gym") {
       const si = slots.length - 1, fx = Math.abs(meta.joints.LeftFoot?.[0] ?? 0.1), top = meta.kit.bootY + 0.004;
@@ -233,8 +282,11 @@ function decalsFor(T: Three, kind: ClothKind, u: Record<string, { value: any }>,
   } else if (kind === "suit") {
     // the coat's fronts: the closing line below the V, two buttons, two pocket flaps, a breast pocket
     const top = collarY - 0.25, bot = hipsY - 0.13, h = top - bot;
-    out.push({ tex: detail(T, `coat-${dark(1)}-${h.toFixed(3)}`, 0.46, h, (x, X, Y, px) => {
-      x.strokeStyle = dark(1, 2.2); x.lineWidth = 0.003 * px;
+    out.push({ tex: detail(T, `coat3-${dark(1)}-${h.toFixed(3)}`, 0.46, h, (x, X, Y, px) => {
+      // (the join is a shadow line with the cloth's edge turned to the light beside it: a pale line alone read as a tear with the shirt behind it)
+      x.strokeStyle = dark(1, 1.9); x.lineWidth = 0.005 * px;
+      x.beginPath(); x.moveTo(X(0.008), Y(h / 2)); x.lineTo(X(0.008), Y(-h / 2)); x.stroke();
+      x.strokeStyle = dark(1, 0.4); x.lineWidth = 0.0035 * px;
       x.beginPath(); x.moveTo(X(0.004), Y(h / 2)); x.lineTo(X(0.004), Y(-h / 2)); x.stroke();
       x.fillStyle = dark(1, 0.4); for (const yy of [h / 2 - 0.05, h / 2 - 0.12]) { x.beginPath(); x.arc(X(0.012), Y(yy), 0.006 * px, 0, Math.PI * 2); x.fill(); }
       x.lineWidth = 0.0025 * px; x.strokeStyle = dark(1, 0.55);
@@ -278,8 +330,8 @@ export function clothMaterial(T: Three, slots: ClothSlot[], decals: Decal[], whi
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, un);
     sh.vertexShader = sh.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute vec3 aRest; attribute vec4 aBand; attribute float aLip; attribute float aGarment; varying vec3 vRest; varying vec4 vBand; varying float vLip; varying float vGar; varying vec3 vNrmV;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = aRest; vBand = aBand; vLip = aLip; vGar = aGarment;")
+      .replace("#include <common>", "#include <common>\nattribute vec3 aRest; attribute vec4 aBand; attribute float aLip; attribute float aGarment; varying vec3 vRest; varying vec4 vBand; varying float vLip; varying float vGar; varying vec3 vNrmV;\n#ifdef TN_PRINT\nattribute vec2 aPrint; varying vec2 vPrint;\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRest = aRest; vBand = aBand; vLip = aLip; vGar = aGarment;\n#ifdef TN_PRINT\nvPrint = aPrint;\n#endif")
       .replace("#include <defaultnormal_vertex>", "#include <defaultnormal_vertex>\nvNrmV = normalize(transformedNormal);");
     sh.fragmentShader = sh.fragmentShader
       .replace("#include <lights_toon_pars_fragment>", (T.ShaderChunk as Record<string, string>).lights_toon_pars_fragment
@@ -289,11 +341,18 @@ export function clothMaterial(T: Three, slots: ClothSlot[], decals: Decal[], whi
 uniform float uWB;
 vec3 tnWB(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uWB); }
 varying vec3 vRest; varying vec4 vBand; varying float vLip; varying float vGar; varying vec3 vNrmV;
+#ifdef TN_PRINT
+varying vec2 vPrint;
+#endif
 uniform vec3 uCol[${MAX}], uTrim[${MAX}], uTrim2[${MAX}], uPatC[${MAX}]; uniform float uFab[${MAX}]; uniform vec4 uBands[${MAX}], uPat[${MAX}];
 uniform sampler2D uD0, uD1, uD2, uD3; uniform vec4 uDB[4]; uniform vec2 uDS[4];
 vec4 tnDecal(sampler2D t, vec4 b, vec2 s, int g) {
   if (b.z <= 0.0 || int(s.x + 0.5) != g) return vec4(0.0);
-  vec2 q = (vRest.xy - b.xy) / b.zw + 0.5;
+  vec2 on = vRest.xy;
+#ifdef TN_PRINT
+  if (s.y < 0.0) on = vPrint;
+#endif
+  vec2 q = (on - b.xy) / b.zw + 0.5;
   if (s.y < 0.0) q.x = 1.0 - q.x;
   if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0))) || vRest.z * s.y < 0.0) return vec4(0.0);
   return texture2D(t, q);
@@ -317,6 +376,8 @@ float tnFab = uFab[g];
   }
   c = mix(c, uTrim[g], max(max(max(bn, bs), max(bh, bl)), collar));
   c = mix(c, uTrim2[g], step(0.25, vBand.w));
+  // (a shoe: the sock over it, in the second trim)
+  if (bands.x < 0.0) c = mix(c, uTrim2[g], smoothstep(bands.x - aaw, bands.x + aaw, vBand.x) * (1.0 - collar));
   if (tnFab > 0.5 && tnFab < 1.5) {
     float rows = vRest.y * 260.0, cols = (vRest.x + vRest.z) * 220.0;
     float k = abs(fract(cols + abs(fract(rows) - 0.5)) - 0.5);
@@ -333,10 +394,12 @@ float tnFab = uFab[g];
   vec3 V = normalize(vViewPosition);
   float fr = 1.0 - abs(dot(normalize(vNrmV), V));
   float sheen = tnFab < 0.5 ? smoothstep(0.62, 0.78, fr) * 0.22 : tnFab < 1.5 ? smoothstep(0.35, 1.0, fr) * 0.12 : smoothstep(0.7, 0.9, fr) * 0.06;
-  outgoingLight += diffuseColor.rgb * sheen + vec3(sheen * 0.25);
+  outgoingLight += diffuseColor.rgb * sheen + vec3(sheen * 0.25 * clamp(0.3 + 2.2 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)), 0.3, 1.0));
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => "toon-cloth-v3";
+  // (what is worn over it, storyMode/storyWear.ts, takes the same light: a coat's skirt was another colour than its top)
+  m.userData.cloth = { whiteBalance, poly: slots[0]?.fabric === "poly" };
+  m.customProgramCacheKey = () => "toon-cloth-v5";
   return m;
 }

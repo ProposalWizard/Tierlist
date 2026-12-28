@@ -25,7 +25,11 @@ cast: you@path, dad@touchline, marv@pitch, len@car
 > Two goals, no nets. Fourteen people and a dog that isn't anybody's.
 [cam over marv pitch]
 PLAY firsthalf
+IF firsthalf.how=saved or firsthalf.how=bar or firsthalf.how=post or firsthalf.how=stopped
+> Somebody kicks it clear. It's in the road. A van stops for it.
+ELSE
 > It's in the road. A van stops for it.
+ENDIF
 [move you touchline]
 [cam you]
 > That wasn't you. You've just got off the bus.

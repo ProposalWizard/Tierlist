@@ -1,8 +1,8 @@
 {
  "id": "arc-the-farewell-lap",
- "title": "The farewell lap",
+ "title": "Nobody's saying goodbye",
  "owner": "mum",
- "summary": "Your last seasons. The club wants a lap of honour after the last home game, you and your family. Nobody's saying it's goodbye. Your mum and dad in their good coats, if you keep your word. A season on, you're still here, and somebody has a banner.",
+ "summary": "The chairman wants you to do a lap of the pitch at the end of the season, with your mum and dad. He keeps saying it isn't a goodbye. He's had a clock done for you, and it says GOODBYE on it.",
  "size": "medium",
  "about": {
   "who": [
@@ -50,25 +50,30 @@
  "ends": [
   {
    "id": "the-lap",
-   "title": "The lap",
-   "text": "You walked a lap of honour with your mum and dad. Your dad waved like he was the one retiring."
+   "title": "Down to one arm",
+   "text": "Your dad's been working on his wave, in the hall mirror. He's got it down to one arm. Your mum's asked him to do it upstairs."
   },
   {
    "id": "the-quick-lap",
-   "title": "The quick lap",
-   "text": "Your farewell lap took four minutes. You played on, and they asked for another."
+   "title": "About right",
+   "text": "Your dad's got the clock. It gains four minutes a day. He says it's about right."
+  },
+  {
+   "id": "first-lap",
+   "title": "She kept the label in",
+   "text": "She wore the coat. She kept the label in, in case. It took forty minutes, and your dad did thirty autographs."
   },
   {
    "id": "no-lap",
-   "title": "No lap",
-   "text": "You clapped from the centre circle and went in. You never did the lap."
+   "title": "Thank you and",
+   "text": "It's on your mum's mantelpiece, the clock. THANK YOU AND, it says. People ask her about it. She says it's not finished."
   }
  ],
  "promises": {
   "p-lap": {
    "id": "p-lap",
    "to": "mum",
-   "text": "Walk the lap of honour with your mum and dad",
+   "text": "Do the lap with your mum and dad",
    "due": {
     "weeks": [
      0,
@@ -82,9 +87,9 @@
     ]
    },
    "dueText": "The last home game",
-   "remind": "Last home game's coming. Your mum's bought a new coat.",
+   "remind": "The lap's coming up. Your mum's got a new coat for it.",
    "kept": {
-    "text": "You said Mum and Dad on the pitch with you, and they were, in their good coats.",
+    "text": "You said your mum and dad would be on the pitch with you, and they were.",
     "npc": [
      {
       "slot": "mum",
@@ -97,7 +102,7 @@
     ]
    },
    "broken": {
-    "text": "You told your mum she'd walk the lap with you.",
+    "text": "You told your mum she'd be doing the lap with you.",
     "npc": [
      {
       "slot": "mum",
@@ -117,11 +122,11 @@
  "beats": [
   {
    "id": "fl-1-ask",
-   "title": "After the last home game",
+   "title": "What's in the box?",
    "n": 1,
    "event": {
     "id": "arc-fl-1-ask",
-    "title": "After the last home game",
+    "title": "What's in the box?",
     "category": "club",
     "place": "training:corridor",
     "size": "medium",
@@ -135,7 +140,7 @@
      ]
     },
     "setup": [
-     "{chairman.name} stops you in the corridor with a folder under his arm. The club's planning the last home game of the season, and it has your name on the front of the folder in marker pen."
+     "{chairman.name}'s coming down the corridor with a box. He sees you, and he puts it behind his back."
     ],
     "talk": {
      "start": "n1",
@@ -143,25 +148,58 @@
       "n1": {
        "who": "chairman",
        "say": [
-        "\"A lap after the last home game. You and your family. The fans want it. Truth is, so do I. Nobody's saying it's goodbye. But nobody knows it isn't.\""
+        "\"Right. Between us. End of the season. A lap of the pitch. You, your mum, your dad. It's NOT a goodbye.\" Something goes ding. \"Nobody's saying goodbye.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll do it. Mum and Dad on the pitch with me.\"",
+         "label": "\"Go on. My mum'd like that.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-lap"
+        },
+        {
+         "id": "box",
+         "label": "\"What's in the box?\"",
+         "tone": "honest",
+         "goto": "n2"
+        },
+        {
+         "id": "think",
+         "label": "\"Let me have a think.\"",
+         "tone": "calm",
+         "end": "think"
+        },
+        {
+         "id": "no",
+         "label": "\"I've not finished yet.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "n2": {
+       "who": "chairman",
+       "say": [
+        "\"Nothing. Well, it's a clock.\" He gets it out of the tissue paper. It's got your name on it, in brass letters, and then THANK YOU AND GOODBYE. \"It's only the one word,\" he says. \"They can take that off.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll do the lap. Not the clock.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-lap"
         },
         {
          "id": "think",
-         "label": "\"Let me think about it.\"",
-         "tone": "honest",
+         "label": "\"Let me have a think.\"",
+         "tone": "calm",
          "end": "think"
         },
         {
          "id": "no",
-         "label": "\"No fuss. I'll just clap and go in.\"",
+         "label": "\"I've not finished yet.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -171,7 +209,7 @@
      "ends": {
       "yes": [
        {
-        "text": "He writes MUM AND DAD on the folder, underlined, and adds \"seats in the directors' box first\" because he's a chairman.",
+        "text": "He gives you a big handshake with the wrong hand, because of the box. It goes off. It does seven. It's ten past two.",
         "npc": [
          {
           "slot": "chairman",
@@ -191,7 +229,7 @@
       ],
       "think": [
        {
-        "text": "\"Course. Tell me by the last home game. Before is better than at.\"",
+        "text": "\"Course. Course,\" he says. He's backing off down the corridor with the box. It goes off. It does seven. It's ten past two.",
         "npc": [
          {
           "slot": "chairman",
@@ -207,7 +245,7 @@
       ],
       "no": [
        {
-        "text": "\"Your call.\" He crosses something out on the folder. Your mum finds out from the club website, and rings.",
+        "text": "\"No, no. No. I'll get them to take the word off,\" he says. By the time you're home the lap's on the club website. Your mum's rung. She's bought a coat.",
         "npc": [
          {
           "slot": "chairman",
@@ -251,7 +289,7 @@
      }
     ]
    },
-   "hint": "The club wants to plan something for the last home game"
+   "hint": "The chairman's in the corridor with a box"
   },
   {
    "id": "fl-2-lap",
@@ -280,19 +318,19 @@
      ]
     },
     "setup": [
-     "The last home game of the season. Full time. Nobody's leaving.",
-     "{if arc.lap==1}Your mum and dad are at the side of the pitch in their good coats, holding hands like they're about to cross a road.{/if}",
-     "{if book('signed-from-the-stand')}In the family stand, the boy who signs your words back has learned a new one for today. He's doing it over and over: thank you.{/if}"
+     "They've opened the ground up on the Sunday, for the lap. {if arc.lap==-1}You said no. {chairman.short}'s told everybody anyway.{/if} There's more of them turned up than you'd think.",
+     "{if arc.lap==1}Your mum and dad are by the tunnel. She's got the new coat on. He's got a carrier bag, with sandwiches in it, for the far side.{/if}",
+     "{if book('signed-from-the-stand')}The lad who signs to you is down at the front. He's doing one you've not seen before. His mum's gone red.{/if}"
     ],
     "choices": [
      {
       "id": "family",
-      "label": "Walk the lap with your mum and dad.",
+      "label": "Go round with your mum and dad.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.lap==1",
-        "text": "It takes eleven minutes because your dad stops at every stand to wave like he's the one retiring. Your mum holds your arm the whole way round and doesn't look up once.",
+        "text": "It takes forty minutes. Your dad waves at everybody. Somebody asks him for his autograph, and he does it. He does about thirty. Your mum's got the sandwiches.",
         "effects": {
          "fans": 8,
          "reputation": 4
@@ -327,7 +365,7 @@
         "cutscene": "cs-guard-of-honour"
        },
        {
-        "text": "You wave them down from the stand. They come, in their good coats, slowly, and you go round together. Your dad waves like he's the one retiring.",
+        "text": "They're up in the stand. You have to go and get them. Your mum's got a new coat on, buttoned up to the neck. \"It was only in case,\" she says. She does the whole lap with her handbag held up in front of her. Your dad's got his arms out.",
         "effects": {
          "fans": 6,
          "reputation": 3
@@ -360,12 +398,12 @@
      },
      {
       "id": "alone",
-      "label": "Do it on your own, quickly.",
+      "label": "Do it on your own, quick.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.lap==1",
-        "text": "You go round at a jog, clapping. It's done in four minutes. Your mum and dad are still at the side of the pitch when you get back, in their good coats.",
+        "text": "You do it at a jog, in four minutes. When you get back round they're still stood by the tunnel. \"Was that it?\" your dad says.",
         "effects": {
          "fans": 4
         },
@@ -393,11 +431,10 @@
         },
         "promiseBroken": [
          "p-lap"
-        ],
-        "cutscene": "cs-tunnel"
+        ]
        },
        {
-        "text": "You go round at a jog, clapping. It's done in four minutes, and the ground stays for every second of it.",
+        "text": "You do it at a jog, in four minutes. You do the last corner twice. There's an old lad there still trying to get his phone out.",
         "effects": {
          "fans": 5
         },
@@ -405,29 +442,28 @@
          "set": {
           "walked": 1
          }
-        },
-        "cutscene": "cs-tunnel"
+        }
        }
       ]
      },
      {
       "id": "tunnel",
-      "label": "Clap all four sides from the centre circle and go in.",
+      "label": "Clap from the middle, and go in.",
       "tone": "cold",
       "outcomes": [
        {
         "if": "arc.lap==1",
-        "text": "You clap from the centre circle. They clap back. It's not the same as walking past them, and you both know it.",
+        "text": "You clap all four sides, and you go in. Your mum's by the tunnel, doing her coat up. \"It's got cold, anyway,\" she says. Your dad gives you a sandwich.",
         "effects": {
          "fans": -2
         },
         "npc": [
          {
-          "slot": "mum",
-          "bond": -8
+          "slot": "dad",
+          "bond": -6
          },
          {
-          "slot": "dad",
+          "slot": "mum",
           "bond": -6
          }
         ],
@@ -445,11 +481,10 @@
         },
         "promiseBroken": [
          "p-lap"
-        ],
-        "cutscene": "cs-quiet-moment"
+        ]
        },
        {
-        "text": "You clap from the centre circle and go in. They keep singing for ten minutes after the tunnel door shuts.",
+        "text": "You clap all four sides, and you go in. They're still singing. There's a box on your peg, and it's ticking.",
         "effects": {
          "fans": 2
         },
@@ -457,8 +492,7 @@
          "set": {
           "walked": 0
          }
-        },
-        "cutscene": "cs-quiet-moment"
+        }
        }
       ]
      }
@@ -479,11 +513,11 @@
      }
     ]
    },
-   "hint": "The last home game of the season"
+   "hint": "They've opened the ground up"
   },
   {
    "id": "fl-3-another",
-   "title": "Another one?",
+   "title": "You can hardly tell",
    "after": {
     "beat": "fl-2-lap",
     "seasons": [
@@ -494,7 +528,7 @@
    "n": 3,
    "event": {
     "id": "arc-fl-3-another",
-    "title": "Another one?",
+    "title": "You can hardly tell",
     "category": "club",
     "place": "stadium:pitch",
     "size": "medium",
@@ -509,17 +543,17 @@
      ]
     },
     "setup": [
-     "A season on, and you're still here. Somebody in the stand has a banner: ANOTHER LAP? The lads have been calling you \"farewell tour\" since August."
+     "You're still playing. {chairman.short}'s by the side of the pitch with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell.\""
     ],
     "choices": [
      {
       "id": "laugh",
-      "label": "Laugh, and wave at the banner.",
+      "label": "\"Thank you and WHAT?\"",
       "tone": "confident",
       "outcomes": [
        {
         "if": "arc.walked==2",
-        "text": "You wave. The banner man waves back with both arms. Your mum, at home, has last year's lap on her phone and shows it to the man who reads the meters.",
+        "text": "\"That's it,\" he says. \"Just… thank you and.\" There's an envelope sellotaped to the bottom of it. He's kept the letters.",
         "effects": {
          "fans": 6,
          "reputation": 3
@@ -545,13 +579,14 @@
            2
           ],
           "who": "mum",
-          "line": "\"Watched your lap again tonight. Your dad waves too much. Love Mum x\""
-         }
+          "line": "\"Your dad's had the lap on again. He says he waved too much. He's put it on again. Mum x\""
+         },
+         "strength": 2
         }
        },
        {
         "if": "arc.walked==1",
-        "text": "You wave. It's funny. The lap was quick, last year. This year you might take your time.",
+        "text": "\"That's it,\" he says. \"Just… thank you and.\" It goes off. It does seven.",
         "effects": {
          "fans": 4
         },
@@ -563,14 +598,10 @@
         ],
         "arc": {
          "end": "the-quick-lap"
-        },
-        "book": {
-         "tag": "farewell-lap",
-         "strength": 2
         }
        },
        {
-        "text": "You wave. You never did a lap. Nobody holds it against you, except your mum, a bit.",
+        "text": "\"That's it,\" he says. \"Just… thank you and. Your mum's rung me, by the way. She's asking about the coat.\"",
         "effects": {
          "fans": 2
         },
@@ -595,12 +626,12 @@
      },
      {
       "id": "again",
-      "label": "\"Book me another one. With my mum.\"",
+      "label": "\"Put us down for another lap, with my mum.\"",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.walked==2",
-        "text": "{chairman.short} is delighted. He loves a folder. This one has MUM on the front and nothing else.",
+        "text": "He gets his pen out, and he writes MUM on the lid. \"Is your dad free?\" he says. Your dad's been stood by the phone since last May.",
         "effects": {
          "fans": 5
         },
@@ -624,10 +655,22 @@
         "arc": {
          "end": "the-lap"
         },
-        "book": "farewell-lap"
+        "book": {
+         "tag": "farewell-lap",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "mum",
+          "line": "\"Your dad's had the lap on again. He says he waved too much. He's put it on again. Mum x\""
+         }
+        }
        },
        {
-        "text": "\"Properly this time,\" says {chairman.short}. He writes MUM AND DAD on a new folder.",
+        "if": "arc.walked==1",
+        "text": "\"A proper one,\" he says. He's writing it on the lid. He's put MUM, and DAD, and SLOWER.",
         "effects": {
          "fans": 4
         },
@@ -650,6 +693,32 @@
         ],
         "arc": {
          "end": "the-quick-lap"
+        }
+       },
+       {
+        "text": "\"A proper one,\" he says. He's writing it on the lid. You ring your mum. She's still got the coat. She's not had the label off.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         },
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "got-a-second-lap",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "first-lap"
         },
         "book": {
          "tag": "farewell-lap",
@@ -673,12 +742,15 @@
       "slot": "dad",
       "pick": "dad"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You're still playing. You've got a new club, and {chairman.short}'s turned up at it with the box. He's had the clock done. THANK YOU AND, it says. You can see where the glue was. \"You can hardly tell.\""
+     }
     ]
    },
-   "hint": "A season on, and you're still here",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "The chairman's got the box again"
   }
  ]
 }

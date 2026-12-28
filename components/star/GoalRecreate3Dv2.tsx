@@ -42,7 +42,18 @@ function readMatch(): RecreateMatch {
   return SAMPLE_MATCH;
 }
 
-export default function GoalRecreate3Dv2({ goalIndex, take }: { goalIndex: number; take: Take2 }) {
+export default function GoalRecreate3Dv2({ goalIndex, take, match: given, live = false, onReady, onEnd }: {
+  goalIndex: number; take: Take2;
+  /** The goal to film (the daily goal on Home); without it the page's own ?g= or the sample. */
+  match?: RecreateMatch;
+  /** Plays by itself at real speed, once (a filmed render steps it frame by frame instead). */
+  live?: boolean;
+  onReady?: () => void;
+  /** The film is over, or it could not be built. */
+  onEnd?: (ok: boolean) => void;
+}) {
+  const cb = useRef({ onReady, onEnd });
+  cb.current = { onReady, onEnd };
   const box = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("loading");
   useEffect(() => {
@@ -51,7 +62,7 @@ export default function GoalRecreate3Dv2({ goalIndex, take }: { goalIndex: numbe
     let dead = false;
     let dispose: (() => void) | null = null;
     const w = window as any;
-    const match = readMatch();
+    const match = given ?? readMatch();
     const goal = match.goals[Math.max(0, Math.min(match.goals.length - 1, goalIndex))];
     if (!goal) { setStatus("no goals in this match"); return; }
     const plan: GoalPlan = planGoal(goal, { seed: 1 });
@@ -271,15 +282,30 @@ export default function GoalRecreate3Dv2({ goalIndex, take }: { goalIndex: numbe
       ready();
       setStatus("ready");
       w.__goalRecreateReady = true;
+      if (live) {
+        cb.current.onReady?.();
+        let last = performance.now(), film = 0;
+        const tick = async (now: number) => {
+          if (dead) return;
+          film = Math.min(filmLen, film + Math.min(0.1, Math.max(0, now - last) / 1000)); // a slow phone plays it slower, never in jumps
+          last = now;
+          await fs.seek(film);
+          if (dead) return;
+          if (film >= filmLen) cb.current.onEnd?.(true); else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+        return;
+      }
       const q = new URLSearchParams(location.search);
       if (q.get("at")) await fs.seek(Math.min(filmLen, Number(q.get("at")) || 0));
-    })().catch((e) => { console.error(e); setStatus(`failed: ${e?.message ?? e}`); });
+    })().catch((e) => { console.error(e); setStatus(`failed: ${e?.message ?? e}`); if (!dead) cb.current.onEnd?.(false); });
     return () => { dead = true; dispose?.(); if (w.__frameStep === fs) delete w.__frameStep; };
-  }, [goalIndex, take]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goalIndex, take, given, live]);
   return (
     <div className="relative h-full w-full bg-black">
       <div ref={box} className="absolute inset-0" />
-      {status !== "ready" && <div className="absolute left-2 top-2 rounded bg-black/60 px-2 py-1 text-xs text-white" data-hide-in-film>{status}</div>}
+      {status !== "ready" && !live && <div className="absolute left-2 top-2 rounded bg-black/60 px-2 py-1 text-xs text-white" data-hide-in-film>{status}</div>}
     </div>
   );
 }

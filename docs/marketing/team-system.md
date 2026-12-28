@@ -9,9 +9,9 @@ Goal to 1 Jan 2027: schedule as much as possible (one reel a day at least), then
 | Tool | Its one job | What lives there |
 |---|---|---|
 | **Frame.io** | Every cut we make, and every note on it | Harry's Account > Harry + other clients > Knowitball > `<Week>/<NNN Name>/` Long, Short, Thumbnails. Versions stack. Harry's notes are comments. |
-| **Notion** | The plan: what we make, when it posts | One "Content calendar" database: idea, status, platform, post date, Frame link. |
+| **The content hub** (since 25 Dec 2026, instead of Notion) | The plan, scripts, calendar, posting, numbers and the swipe file | hub.knowitball.workers.dev, for every Claude too (skill `content-hub`, FACT-KIB-024). Harry, 25 Dec: "drop notion but then rebuild all of notions capabilities in here". |
 | **Slack** | Talking, plus the bot | Channels for content, game, schedule. The bot is an extra team member (plan: separate chat). |
-| **Google Drive** (the 4th) | Saved videos we want to make (references) | One "Reference vault" folder: anyone saves a TikTok/Reel there from the phone; Claude reads it with the Drive connector. Third-party files stay private there, never in git or Frame. |
+| **Google Drive** (the 4th) | Until 25 Dec: saved videos we want to make. Now that is the hub's swipe file | What is still in the "Reference vault" folder can be saved to the swipe file by its link. |
 
 ## Frame.io rules (fixed 11 Dec, `docs/marketing/videos/_shared/frameio_kib.py`)
 0. **WHERE (Harry, 11 Dec 2026: "dont ever touch 'personal' when doing knowitball stuff - obviously??").** Only Harry's Account > Harry + other clients > Knowitball. Never the Zocialgen account (that is Harry's work account) and never any "Personal" folder or project. Until 11 Dec Claude had uploaded into Zocialgen > Personal by mistake; everything was copied across and that copy deleted.
@@ -51,3 +51,4 @@ Rule: every marketing workstream has a skill (`.claude/skills/<name>/SKILL.md`),
 | Viral AI shorts (troll 3D, AI fables, Higgsfield) | `viral-ai-short` |
 | Concepting (skill + praise log only) | `video-concepting` |
 | Thumbnails / last to win | `thumbnail-lab` / `last-to-win` (owned by other chats) |
+| Plan, numbers, uploads, posting and results in the content hub | `content-hub` |

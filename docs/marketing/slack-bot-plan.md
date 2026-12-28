@@ -4,6 +4,9 @@
 
 This repo is public: no client names, creator contact details or keys in this file.
 
+**25 Dec 2026:** "the site" and "the Studio" in this plan is now the content hub (`hub/README.md`), with its own connector and its own messages to Slack.
+How Grok gets plugged in: `grok-assistant.md`. Notion is dropped (Harry, 24 Dec): the hub has the pages, scripts and whiteboards.
+
 ## One job each
 | Tool | Job | Not its job |
 |---|---|---|

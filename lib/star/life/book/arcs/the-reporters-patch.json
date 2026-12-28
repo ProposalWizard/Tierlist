@@ -1,8 +1,8 @@
 {
  "id": "arc-the-reporters-patch",
- "title": "Her patch",
+ "title": "If it's not true, cough",
  "owner": "reporter",
- "summary": "The young reporter you gave her first interview to is the paper's chief football writer now. The club wants to shut the academy to save money, and she has the papers to prove it. She needs one person inside the club to say so.",
+ "summary": "The reporter's parked next to you with an envelope on her knee, and she's not looking at you, on purpose. Somebody's told her they're shutting the academy. You don't have to say anything, she says. She'll count to five. If it's not true, cough.",
  "size": "small",
  "about": {
   "who": [
@@ -33,36 +33,37 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none"
+  "mid": "none",
+  "last": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "on-the-record",
-   "title": "On the record",
-   "text": "You said it on the record and the academy stayed open. Her piece is framed in the academy office."
+   "title": "The first two words",
+   "text": "The academy's still open. It was in the paper, and your name was the first two words. The chairman can spell it now."
   },
   {
    "id": "the-tip",
-   "title": "The tip",
-   "text": "You gave her the story and kept your name out of it. She never told anyone where it came from."
+   "title": "Somebody at the club",
+   "text": "The academy's still open. There was never any plan to shut it, the chairman says. It was in the paper, underneath the leeks."
   },
   {
    "id": "closed",
-   "title": "Closed",
-   "text": "The academy closed. She wrote it anyway, with nobody's name in it."
+   "title": "Just the under-nines",
+   "text": "The under-nines play on the rec now. Somebody's dad does the lines. It says in the paper that nobody at the club would talk about it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "rpt-1-papers",
-   "title": "The papers",
+   "title": "Don't look at me",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rpt-1-papers",
-    "title": "The papers",
+    "title": "Don't look at me",
     "category": "media",
     "place": "club:car-park",
     "size": "small",
@@ -77,8 +78,7 @@
      ]
     },
     "setup": [
-     "{reporter.name} is in the car park in a better coat than she used to have. She was a girl with a recorder that wasn't on. Now she's chief football writer, and she has a brown envelope.",
-     "\"They're shutting the academy in the summer. Board minutes. I need one person at the club to say it out loud.\""
+     "{reporter.name}'s pulled up next to you, the wrong way round, so your windows line up. She did you for her very first interview. She's got an envelope on her knee now. She's looking straight ahead, like they do in films."
     ],
     "talk": {
      "start": "a",
@@ -86,29 +86,84 @@
       "a": {
        "who": "reporter",
        "say": [
-        "\"You owe me nothing. But you remember my first interview, so I'm asking you first.\"",
-        "{if told(arc-the-young-reporter:recorder-off)}\"You told me my recorder wasn't on. Nobody else would have.\"{/if}{if told(arc-the-young-reporter:said-it-slow)}\"You said the good bits twice, slowly, in case. I clocked that later.\"{/if}"
+        "\"Don't look at me,\" she says. \"Somebody's told me they're shutting the academy. All of it, in the summer. Is that right?\""
        ],
        "replies": [
         {
-         "id": "record",
-         "label": "\"Put my name on it.\"",
-         "tone": "brave",
-         "end": "record",
-         "told": "my-name"
+         "id": "who",
+         "label": "\"Who told you that?\"",
+         "tone": "honest",
+         "goto": "b"
         },
         {
-         "id": "tip",
-         "label": "\"Not my name. But it's true.\"",
+         "id": "look",
+         "label": "\"Why can't I look at you?\"",
+         "tone": "confident",
+         "goto": "c"
+        },
+        {
+         "id": "no",
+         "label": "\"I can't talk to you about that.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "cant-sorry"
+        }
+       ]
+      },
+      "b": {
+       "who": "reporter",
+       "say": [
+        "\"Somebody,\" she says. \"So if I said it was wrong, would I be wrong?\" She has to do that one again, in her head. \"Look. I'll count to five. If it's not true, cough.\""
+       ],
+       "replies": [
+        {
+         "id": "count",
+         "label": "Don't cough.",
          "tone": "calm",
          "end": "tip",
          "told": "not-my-name"
         },
         {
-         "id": "no",
-         "label": "\"I can't. I'm sorry.\"",
-         "tone": "humble",
-         "end": "no",
+         "id": "name",
+         "label": "\"It's true. Put my name on it.\"",
+         "tone": "brave",
+         "end": "record",
+         "told": "my-name"
+        },
+        {
+         "id": "cough",
+         "label": "Cough.",
+         "tone": "lie",
+         "end": "cough",
+         "told": "cant-sorry"
+        }
+       ]
+      },
+      "c": {
+       "who": "reporter",
+       "say": [
+        "\"The chairman's at his window,\" she says. He is. He's waving. \"Look. I'll count to five. If it's not true, cough.\""
+       ],
+       "replies": [
+        {
+         "id": "count",
+         "label": "Don't cough.",
+         "tone": "calm",
+         "end": "tip",
+         "told": "not-my-name"
+        },
+        {
+         "id": "name",
+         "label": "\"It's true. Put my name on it.\"",
+         "tone": "brave",
+         "end": "record",
+         "told": "my-name"
+        },
+        {
+         "id": "cough",
+         "label": "Cough.",
+         "tone": "lie",
+         "end": "cough",
          "told": "cant-sorry"
         }
        ]
@@ -117,10 +172,10 @@
      "ends": {
       "record": [
        {
-        "text": "Her piece runs on the back page with your name in the first line. The chairman calls you in. The fans' trust calls you a hero.",
+        "text": "It's the whole back page, and your name's the first two words of it. The chairman has you in on the Monday. He has you in on the Tuesday as well. The under-nines have made you a card. It's nearly all glitter.",
         "effects": {
          "fans": 3,
-         "boss": -2
+         "boss": -3
         },
         "npc": [
          {
@@ -140,17 +195,19 @@
          "set": {
           "path": "record"
          }
-        },
-        "cutscene": "cs-car-park"
+        }
        }
       ],
       "tip": [
        {
-        "text": "\"A senior player said.\" Everyone wonders who. She sends you a text with one word: Thanks.",
+        "text": "She gets to three, and you sneeze. \"Was that a cough?\" she says. You shake your head. \"Is that a no?\" she says. She has to start again. It's in on the Friday. SOMEBODY AT THE CLUB, it says. Everybody thinks it's the goalkeeper.",
+        "effects": {
+         "team": -2
+        },
         "npc": [
          {
           "slot": "reporter",
-          "bond": 5
+          "bond": 6
          }
         ],
         "remember": [
@@ -164,17 +221,37 @@
          "set": {
           "path": "tip"
          }
+        }
+       }
+      ],
+      "cough": [
+       {
+        "text": "\"Was that a cough?\" she says. \"Or was that a COUGH?\" You cough again. She crosses it out. She's got a nice pen, and she goes over it twice.",
+        "effects": {
+         "boss": 1
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -3,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "no",
+          "mid": "cough"
+         }
+        }
        }
       ],
       "no": [
        {
-        "text": "She nods and puts the envelope away. \"I'll find somebody.\"",
+        "text": "\"No. No, course not,\" she says. She's got the car in the wrong gear, and she goes back into the bins. There's five names on that envelope. Yours is at the top, and it's got a line through it.",
         "npc": [
          {
           "slot": "reporter",
-          "bond": -2
+          "bond": -3
          }
         ],
         "arc": {
@@ -182,8 +259,7 @@
           "path": "no"
          }
         },
-        "snub": "reporter",
-        "cutscene": "cs-handshake"
+        "snub": "reporter"
        }
       ]
      }
@@ -197,29 +273,29 @@
      }
     ]
    },
-   "hint": "The reporter has papers about the academy"
+   "hint": "The reporter's parked next to you, the wrong way round"
   },
   {
    "id": "rpt-2-summer",
-   "title": "The summer",
-   "stage": "phone",
+   "title": "There was never any plan",
+   "stage": "3d",
    "after": {
     "beat": "rpt-1-papers",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-rpt-2-summer",
-    "title": "The summer",
+    "title": "There was never any plan",
     "category": "life",
     "place": "club:academy",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "reporter",
     "trigger": {
      "when": [
@@ -227,130 +303,225 @@
      ]
     },
     "setup": [
-     "A season on. The academy pitches are still there{if arc.path=='no'}, for now{/if}. {reporter.short} rings to ask if you've seen the board's new plan."
+     "{if !sameClub}You've changed club. You still go past it on your way home.{/if}",
+     "{if !arc.path=='no'}The academy's stopping open. There was never any plan to shut it, the chairman says. He's having his photo taken with the under-nines, and one of them's got hold of his tie.{/if}",
+     "{if !arc.path=='no'}There's a lorry outside the gate, with a man asleep in it.{/if}",
+     "{if arc.path=='no'}There's a lorry outside the academy. They're putting the little goals on it. It's just the under-nines, the chairman says, for now. {reporter.short}'s stood by the gate with her pen out.{/if}"
     ],
-    "choices": [
-     {
-      "id": "read",
-      "label": "\"Read it to me.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='record' || arc.path=='tip'",
-        "text": "The academy stays. The board say it was always the plan. She laughs down the phone for a long time.",
-        "effects": {
-         "fans": 2,
-         "boss": -1
-        },
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "reporter",
-          "tag": "went-on-record-for-the-academy",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "on-the-record"
-        },
-        "book": "academy-saved"
-       },
-       {
-        "text": "It closes in June. She writes it with no names in it, and sends you the cutting.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "end": "closed"
-        }
-       }
-      ]
-     },
-     {
-      "id": "busy",
-      "label": "\"Not now. I've training.\"",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "if": "arc.path=='tip'",
-        "text": "She texts you the headline instead: ACADEMY SAVED. A source close to the club.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 5,
-          "respect": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "reporter",
-          "tag": "gave-me-the-academy-story",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-tip"
-        }
-       },
-       {
-        "if": "arc.path=='record'",
-        "text": "She texts you the headline: ACADEMY TO STAY.",
-        "effects": {
-         "fans": 2,
-         "boss": -1
-        },
-        "npc": [
-         {
-          "slot": "reporter",
-          "bond": 5,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "reporter",
-          "tag": "went-on-record-for-the-academy",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "on-the-record"
-        },
-        "book": "academy-saved"
-       },
-       {
-        "text": "She texts you the headline: ACADEMY TO CLOSE.",
-        "npc": [
-         {
-          "slot": "reporter",
-          "respect": -2
-         }
-        ],
-        "arc": {
-         "end": "closed"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "reporter",
       "pick": "reporter"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='no'",
+      "then": "n1",
+      "else": "s1"
+     },
+     "nodes": {
+      "s1": {
+       "who": "reporter",
+       "say": [
+        "\"He's told my editor I made it up,\" says {reporter.short}. She laughs. It's quite a short one. \"It's fine. It's stopped open. That's the main thing, isn't it?\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "Ring her editor yourself.",
+         "tone": "brave",
+         "end": "back"
+        },
+        {
+         "id": "lorry",
+         "label": "\"Ask him who the lorry's for.\"",
+         "tone": "confident",
+         "end": "lorry"
+        },
+        {
+         "id": "main",
+         "label": "\"Yeah. That's the main thing.\"",
+         "tone": "calm",
+         "end": "main"
+        }
+       ]
+      },
+      "n1": {
+       "who": "reporter",
+       "say": [
+        "{if arc.mid=='cough'}\"You coughed,\" she says. \"TWICE.\"{/if}{if !arc.mid=='cough'}\"Nobody'd say it out loud,\" she says.{/if} \"I had to put 'it is believed'. It IS believed.\" She's watching the lorry."
+       ],
+       "replies": [
+        {
+         "id": "sorry",
+         "label": "\"I should've said something.\"",
+         "tone": "humble",
+         "end": "sorry"
+        },
+        {
+         "id": "now",
+         "label": "\"Put my name on it now.\"",
+         "tone": "brave",
+         "end": "late"
+        },
+        {
+         "id": "not",
+         "label": "\"It's not really up to me.\"",
+         "tone": "cold",
+         "end": "shrug"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "back": [
+       {
+        "text": "You tell him the day, and the room, and which biscuits. It's the biscuits that do it. On the Monday the chairman gets your name right. He's never got it right. He gets all three bits of it right.",
+        "effects": {
+         "boss": -3,
+         "reputation": 3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "went-on-record-for-the-academy",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "back"
+         },
+         "end": "on-the-record"
+        },
+        "book": "academy-saved"
+       }
+      ],
+      "lorry": [
+       {
+        "text": "She asks him in front of all the mums. They have to wake the man up. \"Two goals, forty bibs, one minibus,\" says the man. He's reading it off a list. The chairman can't go anywhere. The lad's still got his tie.",
+        "effects": {
+         "boss": -2,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 7,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "lorry"
+         },
+         "end": "the-tip"
+        }
+       }
+      ],
+      "main": [
+       {
+        "text": "\"Yeah,\" she says. \"It is.\" They've got her on the flower shows, till it all calms down. She sends you a photo of a leek. It's a very big leek. There's no words with it.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -4,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "main"
+         },
+         "end": "the-tip"
+        }
+       }
+      ],
+      "sorry": [
+       {
+        "text": "\"Yeah,\" she says. \"Well.\" There's a little lad sat in one of the goals. They have to get him out of it before they can shut the doors.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "sorry"
+         },
+         "end": "closed"
+        }
+       }
+      ],
+      "late": [
+       {
+        "text": "It's in on the Saturday, and your name's the first two words. The chairman gets your name right for a month. He gets all of it right. On the Tuesday the lorry comes back. There's one goal missing, and nobody'll say who's got it.",
+        "effects": {
+         "boss": -3,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 7,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "went-on-record-for-the-academy",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "late"
+         },
+         "end": "on-the-record"
+        }
+       }
+      ],
+      "shrug": [
+       {
+        "text": "\"No,\" she says. \"It isn't.\" She writes that down. It's in on the Saturday. It's just that bit, and your name.",
+        "effects": {
+         "fans": -3
+        },
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -4,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "shrug"
+         },
+         "end": "closed"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the academy"
+   "hint": "There's a lorry outside the academy"
   }
  ]
 }

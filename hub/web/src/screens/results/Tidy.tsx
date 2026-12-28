@@ -8,7 +8,7 @@ import type { Published, VideoCard } from "../../../../shared/types";
 import { Button, ChoicePick, Dialog, SearchBox, Thumb, toast, useAccounts, Wait } from "../../kit";
 import { useAct, useQ } from "../../lib/hub";
 import { useWhen } from "../../lib/me";
-import { full, many } from "../../lib/words";
+import { many } from "../../lib/words";
 import { NewVideo } from "../plan/NewVideo";
 import { AccountName, Pic } from "./bits";
 import { usePictures, type Seen } from "./look";
@@ -19,11 +19,13 @@ type Lost = Pick<ResultRow, "id" | "title" | "kind" | "accountId" | "at" | "thum
 export function groupsOf(rows: readonly Lost[]): Lost[][] { const out: Lost[][] = []; for (const r of rows) { const g = out.find((x) => x[0]!.kind === r.kind && (x[0]!.title.toLowerCase() === r.title.toLowerCase() || likeness(x[0]!.title, r.title) >= 0.8) && !x.some((y) => y.accountId === r.accountId && y.title !== r.title)); if (g) g.push(r); else out.push([r]); } return out; }
 
 /** Asks which video one post (or the same post on many accounts) is. */
-function Which({ posts, videos, onDone }: { posts: Lost[]; videos: VideoCard[]; onDone: (undo: () => void) => void }) {
-  const first = posts[0]!, when = useWhen(), acc = useAccounts(), pictures = usePictures([]), [q, setQ] = useState(""), [fresh, setFresh] = useState(false), act = useAct("published.match"), ids = { id: first.id, also: posts.slice(1).map((p) => p.id) };
+function Which({ posts, videos, said, onDone, onUndo }: { posts: Lost[]; videos: VideoCard[]; /** Somebody else answered while this was open. */ said?: string | null; onDone: () => void; onUndo?: () => void }) {
+  const first = posts[0]!, when = useWhen(), acc = useAccounts(), pictures = usePictures([]), [q, setQ] = useState(""), [fresh, setFresh] = useState(false), act = useAct("published.match", { first: (see, a) => see("results.data", (d) => ({ ...d, rows: d.rows.map((r) => (r.id === a.id || a.also?.includes(r.id) ? { ...r, videoId: a.videoId, alone: !!a.alone } : r)) })) }), ids = { id: first.id, also: posts.slice(1).map((p) => p.id) };
   const guesses = useMemo(() => guessVideo(first.title, videos).map((g) => videos.find((v) => v.id === g.id)!), [first, videos]), found = useMemo(() => { const w = q.toLowerCase().split(/\s+/).filter(Boolean); return w.length ? videos.filter((v) => w.every((x) => `${v.code} ${v.title}`.toLowerCase().includes(x))).slice(0, 6) : []; }, [q, videos]);
-  const say = async (v: { id: string; code: string; title: string; kind?: Lost["kind"] } | null) => { const r = await act.run({ ...ids, videoId: v?.id ?? null, ...(v ? { kind: v.kind ?? first.kind } : { alone: true }) }); if (!r) return; const undo = () => void act.run({ ...ids, videoId: null, kind: first.kind }); toast(v ? `That is ${v.code} ${v.title}.` : "Kept without a video.", { label: "Undo", go: undo }); onDone(undo); };
+  // Gone from the list at once; back again if it couldn't be saved.
+  const say = async (v: { id: string; code: string; title: string; kind?: Lost["kind"] } | null) => { onDone(); if (!(await act.run({ ...ids, videoId: v?.id ?? null, ...(v ? { kind: v.kind ?? first.kind } : { alone: true }) }))) { onUndo?.(); return; } toast(v ? `That is ${v.code} ${v.title}.` : "Kept without a video.", { label: "Undo", go: () => { onUndo?.(); void act.run({ ...ids, videoId: null, kind: first.kind }); } }); };
   const card = (v: VideoCard) => <button key={v.id} type="button" className={css.guess} disabled={act.busy} onClick={() => void say(v)}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} className={css.pic} /><span><b>{v.title}</b><small>{KIND_NAMES[v.kind]} {v.code}</small></span></button>;
+  if (said) return <article className={css.which}><h3>{first.title}</h3><p className="dim">{said}</p></article>;
   return (
     <article className={css.which}>
       <div className={css.post}><Pic r={first} pictures={pictures} /><div><h3>{first.title}</h3><small className={css.ons}>{posts.map((p) => <span key={p.id}><AccountName a={acc.get(p.accountId)} /> {when.date(when.dayOf(p.at)).slice(4)}{p.link && /^https?:/i.test(p.link) && <a href={p.link} target="_blank" rel="noreferrer" aria-label={`Open it on ${acc.get(p.accountId)?.name ?? "the site"}`}><ExternalLink size={14} aria-hidden /></a>}</span>)}</small></div></div>
@@ -34,9 +36,11 @@ function Which({ posts, videos, onDone }: { posts: Lost[]; videos: VideoCard[]; 
   );
 }
 export function MatchWindow({ s, onClose }: { s: Seen; onClose: () => void }) {
-  const videos = useQ("videos.list", {}).data, [groups] = useState(() => groupsOf(s.r.rows.filter((r) => !r.videoId && !r.alone))), [done, setDone] = useState<ReadonlySet<string>>(new Set()), left = groups.filter((g) => !done.has(g[0]!.id));
-  const drop = (id: string, undo: () => void) => { void undo; setDone((d) => new Set(d).add(id)); };
-  return <Dialog title="Which video is this?" wide onClose={onClose} foot={<Button go onClick={onClose}>{left.length ? "Later" : "Done"}</Button>}>{!videos ? <Wait /> : !left.length ? <p>Every post has its video now.</p> : <>{left.length > 1 && <p className="dim">{many(left.length, "post")} to go. The numbers join the video, with its hook and series.</p>}{left.slice(0, 8).map((g) => <Which key={g[0]!.id} posts={g} videos={videos} onDone={(undo) => drop(g[0]!.id, undo)} />)}</>}</Dialog>;
+  const videos = useQ("videos.list", {}).data, [groups] = useState(() => groupsOf(s.r.rows.filter((r) => !r.videoId && !r.alone))), [done, setDone] = useState<ReadonlySet<string>>(new Set()), now = useMemo(() => new Map(s.g.rows.map((r) => [r.id, r])), [s.g]);
+  // One that somebody else answers stays where it is, so nothing slides under a finger.
+  const said = (g: Lost[]) => { const r = now.get(g[0]!.id); return r?.videoId ? `Somebody just said: ${r.code ?? ""} ${r.title}.` : r?.alone ? "Somebody just said it has no video." : null; }, left = groups.filter((g) => !done.has(g[0]!.id)), open = left.filter((g) => !said(g)).length;
+  const mark = (id: string, off: boolean) => setDone((d) => { const s = new Set(d); if (off) s.add(id); else s.delete(id); return s; });
+  return <Dialog title="Which video is this?" wide onClose={onClose} foot={<Button go={!open} onClick={onClose}>Done</Button>}>{!videos ? <Wait /> : !left.length ? <p>Every post has its video now.</p> : <>{open > 1 && <p className="dim">{many(open, "post")} to go. The numbers join the video, with its hook and series.</p>}{left.slice(0, 8).map((g) => <Which key={g[0]!.id} posts={g} videos={videos} said={said(g)} onDone={() => mark(g[0]!.id, true)} onUndo={() => mark(g[0]!.id, false)} />)}</>}</Dialog>;
 }
 export function MatchOne({ post, onClose }: { post: Published; onClose: () => void }) { const videos = useQ("videos.list", {}).data; return <Dialog title="Which video is this?" wide onClose={onClose}>{videos ? <Which posts={[post]} videos={videos} onDone={onClose} /> : <Wait />}</Dialog>; }
 
@@ -48,7 +52,7 @@ export function TellWindow({ s, onClose }: { s: Seen; onClose: () => void }) {
   return (
     <Dialog title="What is each video?" wide onClose={onClose} foot={<Button go onClick={onClose}>Done</Button>}>
       <p className="dim">{left ? `${many(left, "video")} without a hook. Say how each one starts, and the page can say which starts work.` : "Every video here says its hook now."}</p>
-      <ul className={css.tell}>{list.slice(0, n).map((x) => { const r = now.get(x.id) ?? x.row; return <li key={x.id}><div className={css.post}><Pic r={x.row} pictures={pictures} /><div><b>{x.title}</b><small>{x.code} {KIND_NAMES[x.row.kind]}, {full(x.views)} views</small></div></div><ChoicePick list="hook" aria-label={`Hook of ${x.title}`} empty="Hook" value={r.hook} onValue={(hook) => void act.run({ id: x.id, hook })} /><ChoicePick list="series" aria-label={`Series of ${x.title}`} empty="Series" value={r.series} onValue={(series) => void act.run({ id: x.id, series })} /><ChoicePick list="audience" aria-label={`Audience of ${x.title}`} empty="Audience" value={r.audience} onValue={(audience) => void act.run({ id: x.id, audience })} /></li>; })}</ul>
+      <ul className={css.tell}>{list.slice(0, n).map((x) => { const r = now.get(x.id) ?? x.row; return <li key={x.id}><div className={css.post}><Pic r={x.row} pictures={pictures} /><div><b>{x.title}</b><small>{KIND_NAMES[x.row.kind]} {x.code}, {many(x.views, "view")}</small></div></div><ChoicePick list="hook" aria-label={`Hook of ${x.title}`} empty="Hook" value={r.hook} onValue={(hook) => void act.run({ id: x.id, hook })} /><ChoicePick list="series" aria-label={`Series of ${x.title}`} empty="Series" value={r.series} onValue={(series) => void act.run({ id: x.id, series })} /><ChoicePick list="audience" aria-label={`Audience of ${x.title}`} empty="Audience" value={r.audience} onValue={(audience) => void act.run({ id: x.id, audience })} /></li>; })}</ul>
       {list.length > n && <button type="button" className={css.link} onClick={() => setN(n + 25)}>Show more</button>}
     </Dialog>
   );

@@ -16,9 +16,9 @@ export interface OffPitchWear { kind: ClothKind; colours: ClothColours }
 export function homeSetCloth(id: string, c: Partial<Record<"main" | "second" | "accent" | "trousers" | "shoes" | "scarf", string>>): OffPitchWear {
   const main = c.main ?? "#7a7f87";
   const kind: ClothKind = id === "tee" ? "tee" : id === "shirt" ? "shirt" : id === "tracksuit" ? "tracksuit" : id === "coat" ? "suit" : "hoodie";
-  // the shop's Designer Suit (home3d/outfits.ts designerSet): a closed suit with its tie; the shirt and tie come from
+  // a real suit (home3d/outfits.ts: the shop's Designer Suit, the Star Pass night suit): closed, with its tie; the shirt and tie come from
   // the body's suit colours (wear.ts paints them), only the coat, trousers and shoes are given here
-  if (id === "designer") return { kind: "suit", colours: { top: main, trousers: c.trousers, shoes: c.shoes } };
+  if (id === "designer" || id === "night") return { kind: "suit", colours: { top: main, trousers: c.trousers, shoes: c.shoes } };
   return { kind, colours: { top: main, trim: id === "tracksuit" ? c.second : undefined, inner: c.second, trousers: c.trousers, shoes: c.shoes } };
 }
 
@@ -38,7 +38,7 @@ const SHIRTS = ["#c9d7ea", "#f1efe9", "#a9b8a0", "#d9cbb4"];
 const JEANS = ["#34507a", "#2a3550", "#3f4650", "#1f2126"];
 const CHINOS = ["#b79b6e", "#3a3f48", "#6d6552", "#2c3a4f"];
 const JOGGERS = ["#2e3138", "#1c1e22", "#3a3f48"];
-const TRAINERS = ["#f2f2ef", "#e8e4dc", "#1c1c1e"];
+const TRAINERS = ["#f2f2ef", "#34527e", "#1c1c1e", "#8e3530", "#7c828a", "#3f5f4a"];
 
 /**
  * What a guest wears at home. `mate`: a team-mate (a quarter in the club's training wear, the rest casual).

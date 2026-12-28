@@ -248,7 +248,8 @@ Man_United 7 F db curly-short n H
 Man_United 8 F lb short s M
 Man_United 9 B bk braids s H
 Man_United 10 F db short s H
-Man_United 11 D dy-blonde curly-short g H
+# Amad Diallo: dark now. Photo: Premier League portrait, 2026/27 shirt, https://resources.premierleague.com/premierleague25/photos/players/500x500/493250.png (checked 25 Dec 2026)
+Man_United 11 D db curly-short g H
 Man_United 12 F db short n H
 Man_United 13 F lb short s M
 Man_United 14 B bk curly-short n H

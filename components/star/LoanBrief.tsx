@@ -54,9 +54,9 @@ export default function LoanBrief({ career, onContinue, intro = false }: {
 
       {intro && (
         <p className="mt-3 text-[12px] font-bold leading-relaxed text-white/80">
-          You are a {p.parentClub} player — that is who pays you and who holds your
-          contract. You are not getting into that first team yet, so they are sending
-          you to {p.club} for the season to play every week.
+          You&apos;re still a {p.parentClub} player. They pay you and they&apos;ve got your
+          contract. You&apos;re not getting in their first team yet, so it&apos;s {p.club} for
+          the season, playing every week.
         </p>
       )}
 
@@ -74,7 +74,7 @@ export default function LoanBrief({ career, onContinue, intro = false }: {
         </div>
         <p className="mt-3 text-[12px] font-bold leading-relaxed text-white/70">
           {progress.met
-            ? `Done. ${p.parentClub} will come for you at the end of the season — if you still want them to.`
+            ? `Done. ${p.parentClub} will ring at the end of the season. You don't have to pick up.`
             : `${progress.target - progress.scored} to go, with about ${progress.weeksLeft} game${progress.weeksLeft === 1 ? "" : "s"} left. Miss it and this is your club now.`}
         </p>
       </div>

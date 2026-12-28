@@ -6,7 +6,8 @@
  * Drawn inside HomePlayerFigure's box (boots on the bottom edge), only under
  * Settings → Look → "Player style: New". Your head, build, skin and hair
  * (Settings → Your look), your club kit and number, the relaxed idle with the
- * fixed hands. Home: drag to turn him. Light on purpose: ONE head file (not the
+ * fixed hands. Home: tap him and he celebrates; a sideways swipe on him turns the
+ * page like anywhere else (J2, 25 Dec 2026: no drag to turn him any more). Light on purpose: ONE head file (not the
  * squad's set), one small canvas, 30 frames a second at most, paused when the
  * tab is hidden. Until he has loaded: the picture of him from the last visit
  * (kept on this device) or a plain grey shape, never the old figure (speed
@@ -25,17 +26,21 @@ import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
+import { Burst } from "./ui";
 import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 
-export default function ToonHomePlayer({ career, width, height, where, kitShirt, kitTrim, fallback }: {
+export default function ToonHomePlayer({ career, width, height, where, kitShirt, kitTrim, celebrate = false, fallback }: {
   career: CareerState; width: number; height: number; where: "home" | "title"; kitShirt: string; kitTrim: string; fallback: ReactNode;
+  /** A win in your last match: he celebrates by himself, once he is on screen. */
+  celebrate?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   /** Bumped to build him again after the phone took his 3D away (three3d/autoHeal.ts). */
   const [gen, setGen] = useState(0);
-  const turn = useRef({ yaw: where === "title" ? -0.35 : 0, drag: null as null | number, from: 0 });
+  const turn = useRef<Turn>({ yaw: where === "title" ? -0.35 : 0, want: false, cheer: null, n: 0, shift: 0 });
+  const [burst, setBurst] = useState(0);
   const you = useSyncExternalStore(subscribeToonYou, toonYou, toonYou);
   const num = career.squadNumber ?? 9;
   // the boots you bought, on his feet (lib/star/wearables.ts; Harry, 28 Nov 2026): the pair and its level
@@ -82,7 +87,7 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         const { loadAnims3d, addClips, clipInfo } = await import("@/lib/star/three3d/footballAnims");
         const { addToonFace, toonFaceFor, blinkAt, wanderGaze } = await import("@/lib/star/style3d/toon/face");
         const { setToonRim } = await import("@/lib/star/style3d/toon/shader");
-        const { homeIdleAt, homeSway, HOME_IDLE_BEATS, HOME_IDLE_ROUND } = await import("@/lib/star/homeIdle");
+        const { homeIdleAt, homeSway, homeCheerAt, homeCheerClip, HOME_IDLE_BEATS, HOME_IDLE_ROUND, HOME_BALL_REST } = await import("@/lib/star/homeIdle");
         const jb = HOME_IDLE_BEATS.find((b) => b.clip === "juggle");
         const JUGGLE_BEAT = { from: jb?.from ?? 6, dur: jb?.dur ?? 6, round: HOME_IDLE_ROUND };
         const { makeHomeSet, homeBallAt } = await import("@/lib/star/homeSet3d");
@@ -145,8 +150,34 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
         let snapped = false;
         // he stands a quarter turned (three quarters to the camera), the way a player poses, not square on
         const restYaw = where === "home" ? 0.32 : -0.35;
-        const drawAt = (t: number) => {
-          const st = homeIdleAt(t, has, len);
+        // Celebrating, his arms go over his head: the picture gets extra room above and beside him for as
+        // long as it lasts (the same camera, a wider window), so his hands are never cut off.
+        let roomy = false;
+        const room = (on: boolean) => {
+          if (on === roomy) return;
+          roomy = on;
+          const px = on ? Math.round(width * 0.25) : 0, py = on ? Math.round(height * 0.3) : 0;
+          renderer.setSize(width + 2 * px, height + py);
+          if (on) cam.setViewOffset(width, height, -px, -py, width + 2 * px, height + py); else cam.clearViewOffset();
+          Object.assign(renderer.domElement.style, { position: "absolute", left: `${-px}px`, top: `${-py}px`, maxWidth: "none" });
+        };
+        const drawAt = (now: number) => {
+          if (tr0.want && !tr0.cheer) {
+            tr0.want = false;
+            const clip = homeCheerClip(tr0.n, has);
+            if (clip) { tr0.cheer = { clip, at: now, dur: len(clip), half: false }; tr0.n += 1; tr0.onCheer?.(); }
+          }
+          const ch = tr0.cheer;
+          // Half way through, while only the celebration shows, his round starts again at "standing": he
+          // comes out of it on his feet, never into the middle of the keepy-uppies.
+          if (ch && !ch.half && now - ch.at >= ch.dur / 2) { ch.half = true; tr0.shift = now; }
+          if (ch && (now - ch.at >= ch.dur || now < ch.at)) tr0.cheer = null;
+          const cheer = tr0.cheer;
+          room(!!cheer);
+          const t = now >= tr0.shift ? now - tr0.shift : now;
+          const base = homeIdleAt(t, has, len);
+          const lit = cheer ? homeCheerAt(base, cheer.clip, now - cheer.at, cheer.dur) : null;
+          const st = lit ?? base;
           poseClips(p, st.clips);
           // the stance on the standing idle: feet a little apart, arms loose off the hips, his weight shifting
           if (st.idle > 0.01) {
@@ -157,19 +188,21 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
             if (hips) { hips.position.x += (homeSway(t) / (p.unit || 0.01)) * st.idle; hips.updateMatrixWorld(true); }
           }
           const tr = tr0;
-          if (tr.drag === null && where === "home") tr.yaw += (restYaw - tr.yaw) * 0.04; // drifts back to his pose
+          if (where === "home") tr.yaw += (restYaw - tr.yaw) * 0.04; // drifts back to his pose
           p.root.rotation.y = tr.yaw;
           p.root.updateMatrixWorld(true);
           // the face: the beat's look, the eyes wandering (down to his ball in the keepy-uppies), blinks, the lips
           const gz = wanderGaze(t, 11);
           face?.set({ face: toonFaceFor(st.face), blink: blinkAt(t, 5), talk: st.talk, gaze: st.juggle > 0.5 ? [gz[0] * 0.3, -0.75] : gz });
           // the ball moves like a ball: flicked up, kept up, dropped with a bounce (homeBallAt)
-          { const bp = homeBallAt(jInfo, t, JUGGLE_BEAT); homeSet.place(p, tr.yaw, 1, bp, t, bp[1] > 0.115 ? 1 : 0); }
+          { const bp: [number, number, number] = [...homeBallAt(jInfo, t, JUGGLE_BEAT)];
+            if (lit) for (let i = 0; i < 3; i++) bp[i] += (HOME_BALL_REST[i] - bp[i]) * lit.drop;
+            homeSet.place(p, tr.yaw, 1, bp, t, bp[1] > 0.115 ? 1 : 0); }
           renderer.render(scene, cam);
           // keep this first picture for the next visit's wait (read straight after the draw),
           // only when the kept one is missing or out of date: encoding it cost 1.6 s on every
           // return to Home (Mikey's playtest, 21 Oct 2026: "going back … you see how it took a second")
-          if (!snapped) { snapped = true; if (readSnap(where, sig) === null) keepSnap(where, sig, renderer.domElement); }
+          if (!snapped && !lit) { snapped = true; if (readSnap(where, sig) === null) keepSnap(where, sig, renderer.domElement); }
         };
         // off screen (scrolled away, or a page laid over Home): no frames
         let onScreen = true;
@@ -198,6 +231,14 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
             onScreen = true; seen?.observe(host);
             (window as unknown as { __homePlayer?: unknown }).__homePlayer = { draw: drawAt };
             if (!raf) raf = requestAnimationFrame(frame);
+          },
+          still: (h, yaw, copy) => {
+            // one bigger picture of him, copied straight off the 3D canvas (no slow image encoding), then his size back
+            const w = Math.round((h * width) / height), back = tr0.yaw, ratio = renderer.getPixelRatio();
+            renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+            tr0.yaw = yaw; drawAt(0.4);
+            copy(renderer.domElement, w, h);
+            tr0.yaw = back; renderer.setPixelRatio(ratio); renderer.setSize(width, height, false); drawAt((performance.now() - t0) / 1000);
           },
           detach: () => {
             notify = null;
@@ -241,35 +282,58 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [width, height, where, kitShirt, kitTrim, num, you.head, you.body, you.skin, you.hair, bootKey, gen]);
 
-  const onDown = (e: React.PointerEvent) => { if (where !== "home") return; turn.current.drag = e.clientX; turn.current.from = turn.current.yaw; (e.target as Element).setPointerCapture?.(e.pointerId); };
-  const onMove = (e: React.PointerEvent) => { const t = turn.current; if (t.drag !== null) t.yaw = t.from + (e.clientX - t.drag) * 0.02; };
-  const onUp = () => { turn.current.drag = null; };
+  // A win in your last match (HomeHub decides when): asked for now, done on his first frame on screen.
+  useEffect(() => { if (celebrate) turn.current.want = true; }, [celebrate]);
+  // The confetti goes off as he starts (after every render, so a kept player gets this screen's own).
+  useEffect(() => { turn.current.onCheer = () => setBurst((b) => b + 1); });
 
   return (
+    // The swipe pages eat the click after a drag, so only a real tap gets here (SwipePages onClickCapture).
     <div className="relative" style={{ width, height, touchAction: "pan-y" }} data-toon-home={where}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      onClick={where === "home" ? () => { if (!turn.current.cheer) turn.current.want = true; } : undefined}
+      aria-label={where === "home" ? "Your player. Tap him to celebrate." : undefined}>
       {!ready && failed && <div className="absolute inset-0">{fallback}</div>}
       {!ready && !failed && (snap
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={snap} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" data-toon-snap />
         : <WaitShape />)}
       <div ref={wrap} className="absolute inset-0" />
+      {burst > 0 && ready && <Burst trigger={burst} colors={[kitShirt, kitTrim, "#fde047", "#ffffff"]} className="left-1/2 top-[30%]" />}
     </div>
   );
+}
+
+/** Which way he stands, and his celebration: asked for (`want`), on now (`cheer`), how many so far (`n`). */
+interface Turn {
+  yaw: number;
+  want: boolean;
+  cheer: { clip: string; at: number; dur: number; half: boolean } | null;
+  n: number;
+  /** His round's clock starts again here after a celebration. */
+  shift: number;
+  onCheer?: () => void;
 }
 
 /** The one built player kept between visits (see the note at the top). */
 interface Kept {
   sig: string;
-  turn: { yaw: number; drag: null | number; from: number };
+  turn: Turn;
   /** His 3D context is still there (false: the phone took it; build him again). */
   alive: () => boolean;
   /** `onLost`: told when the phone takes his 3D away while he is on this screen. */
   attach: (host: HTMLElement, onLost?: () => void) => void;
   detach: () => void;
+  /** Draw one big still of him, `h` pixels tall, and hand it to `copy` before he goes back to his size. */
+  still: (h: number, yaw: number, copy: CopyStill) => void;
   free: () => void;
 }
+type CopyStill = (from: HTMLCanvasElement, w: number, h: number) => void;
 let kept: Kept | null = null;
+/** A still of your player for a page laid over Home (the news paints it). False until he is built. */
+export function homePlayerStill(h: number, copy: CopyStill, yaw = 0.3): boolean {
+  if (!kept || !kept.alive()) return false;
+  try { kept.still(h, yaw, copy); return true; } catch { return false; }
+}
 /** His silent rebuilds after a lost 3D (three3d/autoHeal.ts): two a minute, then the old figure. */
 const heal = newHealState();
 /** How long he is kept after you leave Home: a quick look at League and back costs nothing. */

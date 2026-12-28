@@ -1,8 +1,8 @@
 {
  "id": "arc-the-woods",
- "title": "Team building",
+ "title": "It's not a race",
  "owner": "manager",
- "summary": "The gaffer's idea of team building: a day in the woods building rafts. Your raft is going to sink, and the gaffer is on it. A season on, he's booked the woods again.",
+ "summary": "It's the gaffer's team day. It's two rafts and a lake, and it's not a race. He's said so four times. He's on yours. He's just given you a rope, and he won't say what it's on the end of.",
  "size": "small",
  "about": {
   "who": [
@@ -37,28 +37,27 @@
  "ends": [
   {
    "id": "the-raft",
-   "title": "The raft",
-   "text": "On the gaffer's team-building day your raft sank with him on it. The photo is in his office. He says it was the best day of the season."
+   "title": "Did we beat them?",
+   "text": "There's a photo in his office. He's up to his chest in it. There was another raft in it, but he's had it cut off."
   },
   {
    "id": "dry-land",
-   "title": "Dry land",
-   "text": "On the team-building day you kept the gaffer dry. He's never mentioned it. You think he wanted to go in."
+   "title": "It wasn't a race",
+   "text": "He still says it wasn't a race. It was four minutes eleven, he says."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "wds-1-raft",
-   "title": "The raft",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "Hold that",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wds-1-raft",
-    "title": "The raft",
+    "title": "Hold that",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "town:river",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -70,7 +69,7 @@
      ]
     },
     "setup": [
-     "Team building: a lake in the woods, four barrels, some rope, a man in shorts with a whistle. {manager.name} has picked your team to be on, and he's climbing on to your raft, which is leaning."
+     "Team day. There's a lake, there's eight barrels, and there's a man in shorts. The gaffer's on your raft. The goalkeeper's made the other one. It's a lot better than yours."
     ],
     "talk": {
      "start": "g1",
@@ -78,66 +77,89 @@
       "g1": {
        "who": "manager",
        "say": [
-        "\"Right. I'm captain. Paddle when I say paddle.\" The left barrel is filling with water."
+        "\"Right. It's not a race,\" he says. He's got his whistle in. \"Here. Hold that.\" It's the end of a rope. It goes in the water."
        ],
        "replies": [
         {
-         "id": "tell",
-         "label": "\"Gaffer, the barrel's going.\"",
+         "id": "what",
+         "label": "\"What's this on the end of?\"",
          "tone": "honest",
-         "end": "tell",
-         "told": "barrel"
+         "goto": "g2"
         },
         {
-         "id": "paddle",
-         "label": "Paddle when he says paddle.",
+         "id": "hold",
+         "label": "Hold it.",
+         "tone": "calm",
+         "goto": "g3"
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "\"Never you mind,\" he says. \"How did you sleep?\" The other raft's not moving. The goalkeeper's paddling like mad. He's going round."
+       ],
+       "replies": [
+        {
+         "id": "pull",
+         "label": "Pull it.",
          "tone": "reckless",
          "end": "sank",
          "told": "paddled"
         },
         {
-         "id": "jump",
-         "label": "Jump off first and save yourself.",
-         "tone": "cold",
-         "end": "jumped",
+         "id": "tell",
+         "label": "\"Gaffer, look. We're sinking.\"",
+         "tone": "honest",
+         "end": "tell",
+         "told": "barrel"
+        },
+        {
+         "id": "let",
+         "label": "Let go.",
+         "tone": "brave",
+         "end": "let",
+         "told": "jumped"
+        }
+       ]
+      },
+      "g3": {
+       "who": "manager",
+       "say": [
+        "It's gone tight. The goalkeeper's paddling like mad, over there, and he's going round. \"Shame, that,\" says the gaffer. \"Don't let go.\""
+       ],
+       "replies": [
+        {
+         "id": "pull",
+         "label": "Pull it.",
+         "tone": "reckless",
+         "end": "sank",
+         "told": "paddled"
+        },
+        {
+         "id": "tell",
+         "label": "\"Gaffer, look. We're sinking.\"",
+         "tone": "honest",
+         "end": "tell",
+         "told": "barrel"
+        },
+        {
+         "id": "let",
+         "label": "Let go.",
+         "tone": "brave",
+         "end": "let",
          "told": "jumped"
         }
        ]
       }
      },
      "ends": {
-      "tell": [
-       {
-        "text": "\"It's fine.\" It isn't. He goes in up to his chest. He comes up laughing, which nobody's seen before. The photo is in his office by Monday.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "sank-the-raft-with-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "sank"
-         }
-        },
-        "cutscene": "cs-physio-room"
-       }
-      ],
       "sank": [
        {
-        "text": "You paddle. You sink. Everyone sinks. The gaffer stands up in four feet of water in his tracksuit and blows the man in shorts's whistle.",
+        "text": "One of their barrels comes off. Then one of yours does. It was all the same rope. He's stood there, up to his chest, with his cap on. \"Did we beat them?\" he says.",
         "effects": {
-         "team": 3
+         "team": 3,
+         "energy": -3
         },
         "npc": [
          {
@@ -156,22 +178,54 @@
          "set": {
           "path": "sank"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "jumped": [
+      "tell": [
        {
-        "text": "You jump to the bank. The raft rights itself without you. The gaffer gets across dry and looks at you on the bank.",
+        "text": "\"It's MEANT to be low,\" he says. It gets lower. He goes down stood up, with his arms folded. \"Paddle,\" he says. It's mostly bubbles.",
         "effects": {
-         "team": -1
+         "team": 3,
+         "energy": -2
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "sank-the-raft-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "sank"
+         }
+        }
+       }
+      ],
+      "let": [
+       {
+        "text": "They're off. They win it by about a field. The gaffer doesn't speak, all the way home. He's sat behind the goalkeeper, and he's looking at the back of his head.",
+        "effects": {
+         "boss": -3,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "path": "dry"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -185,30 +239,29 @@
      }
     ]
    },
-   "hint": "The gaffer has a day out planned"
+   "hint": "The gaffer's got a day out planned"
   },
   {
    "id": "wds-2-again",
-   "title": "The woods again",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "You're on mine",
+   "stage": "3d",
    "after": {
     "beat": "wds-1-raft",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     6,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-wds-2-again",
-    "title": "The woods again",
+    "title": "You're on mine",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "training:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -216,52 +269,86 @@
      ]
     },
     "setup": [
-     "A season on. On the whiteboard in the canteen: TEAM DAY. THE WOODS. BRING A TOWEL. Underneath, someone has drawn a raft sinking.",
-     "{if told(barrel)}{manager.short}: \"You said the barrel was going. Noted.\"{/if}{if told(paddled)}{manager.short}: \"You paddled when I said. Good lad.\"{/if}{if told(jumped)}{manager.short}: \"You jumped first. Noted.\"{/if}"
+     "TEAM DAY, it says, on the canteen wall. IT'S NOT A RACE, it says, under that. The gaffer's in the car park. He's trying to shut his boot on a barrel."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "volunteer",
-      "label": "\"I'll be on your raft, gaffer.\"",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "if": "arc.path=='sank'",
-        "text": "\"Course you will.\" You sink again, on purpose, in the first ten metres. He goes under laughing. The man in shorts says he's never seen a team so happy to be wet.",
-        "effects": {
-         "team": 3
-        },
-        "arc": {
-         "end": "the-raft"
-        }
-       },
-       {
-        "text": "He looks at you. \"You jumped last time.\" You don't, this time. You stay dry anyway.",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 2
-         }
-        ],
-        "effects": {
-         "boss": 1
-        },
-        "arc": {
-         "end": "dry-land"
-        }
-       }
-      ]
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "template": "phone-call",
+      "setupSwap": "It's your old gaffer. He doesn't say hello. You can hear water."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "sameClub",
+      "then": "t",
+      "else": "p"
      },
-     {
-      "id": "towel",
-      "label": "Bring two towels.",
-      "tone": "calm",
-      "outcomes": [
+     "nodes": {
+      "t": {
+       "who": "manager",
+       "say": [
+        "{if arc.path=='sank'}\"Right. It was the knots,\" he says. \"I've had a book out.\"{/if}{if arc.path=='dry'}\"You let go,\" he says. \"I've not said anything.\"{/if} He's sat on the boot now. \"You're on mine again.\""
+       ],
+       "replies": [
+        {
+         "id": "race",
+         "label": "\"Is it a race, this time?\"",
+         "tone": "confident",
+         "end": "race"
+        },
+        {
+         "id": "other",
+         "label": "\"Sorry. I'm with the goalkeeper.\"",
+         "tone": "brave",
+         "end": "other"
+        },
+        {
+         "id": "knots",
+         "label": "\"Who's doing the knots?\"",
+         "tone": "kind",
+         "end": "knots"
+        }
+       ]
+      },
+      "p": {
+       "who": "manager",
+       "say": [
+        "\"Come on. How many barrels have you got?\" he says. \"Your new lot. On theirs. Roughly.\""
+       ],
+       "replies": [
+        {
+         "id": "bowl",
+         "label": "\"Er. We went bowling.\"",
+         "tone": "honest",
+         "end": "bowl"
+        },
+        {
+         "id": "four",
+         "label": "\"Four. Why?\"",
+         "tone": "kind",
+         "end": "four"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "race": [
        {
         "if": "arc.path=='sank'",
-        "text": "He's on your raft again. It sinks again. You give him the second towel.",
+        "text": "\"It's never BEEN a race,\" he says. He's got a stopwatch round his neck, on the day. You go down by the jetty. He's holding it up out of the water, all the way.",
         "effects": {
-         "team": 3
+         "team": 2,
+         "energy": -3
         },
         "npc": [
          {
@@ -281,26 +368,116 @@
         }
        },
        {
-        "text": "You don't need them. Nobody sinks. It's a bit flat, really.",
+        "text": "\"It's never BEEN a race,\" he says. You win it by about a foot. He shakes the goalkeeper's hand. He shakes it for ages.",
         "effects": {
-         "boss": 1
+         "boss": 2,
+         "energy": -3
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "dry-land"
+        }
+       }
+      ],
+      "other": [
+       {
+        "text": "He doesn't say anything. On the day he comes at you sideways, with a shovel. Everybody goes in. He comes up with the goalkeeper's hat on.",
+        "effects": {
+         "boss": -3,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "the-raft"
+        }
+       }
+      ],
+      "knots": [
+       {
+        "text": "\"You are,\" he says. You do them for two nights, in your kitchen. They hold. They hold so well that nobody can get the thing off the roof of his car. You all stand and watch the goalkeeper go round.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "dry-land"
+        }
+       }
+      ],
+      "bowl": [
+       {
+        "if": "arc.path=='sank'",
+        "text": "It goes quiet. \"Did you win?\" he says.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-raft"
+        }
+       },
+       {
+        "text": "It goes quiet. \"Did you win?\" he says.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "dry-land"
+        }
+       }
+      ],
+      "four": [
+       {
+        "if": "arc.path=='sank'",
+        "text": "\"FOUR,\" he's saying, to somebody. \"I TOLD you.\" There's a splash.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "the-raft"
+        }
+       },
+       {
+        "text": "\"FOUR,\" he's saying, to somebody. \"I TOLD you.\" There's a splash.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 5
+         }
+        ],
         "arc": {
          "end": "dry-land"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the gaffer books the woods"
+   "hint": "The gaffer's got a barrel in his car"
   }
  ]
 }

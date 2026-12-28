@@ -3,11 +3,11 @@
  * and changes the store; Board.tsx and its parts only draw what is here.
  */
 import { flushSync } from "react-dom";
-import { around, holds, near, noteHeight, numbered, type BoardData, type NoteColour, type Rect } from "../../../../shared/board";
+import { around, holds, near, noteHeight, noteWidth, numbered, type BoardData, type NoteColour, type Rect } from "../../../../shared/board";
 import { embedOf, isShortLink, siteOf } from "../../../../shared/link";
 import { along, boxed, boxOf, curve, dist, freeSpot, grow, isIn, middle, snap, thin, type End, type Guide, type Pt } from "./geo";
 import { makeId, wordsOf, type Data, type Kind, type Patch, type Store, type Thing } from "./store";
-import { View } from "./view";
+import { LEAST as FAR, View } from "./view";
 
 export type Tool = "pick" | "hand" | "arrow" | "pen" | "box";
 export type Corner = "nw" | "ne" | "sw" | "se"; export type Side = "l" | "r" | "t" | "b";
@@ -21,8 +21,7 @@ export const isLine = (t: Thing | undefined) => t?.kind === "arrow" || t?.kind =
 export const FIELD: Partial<Record<Kind, "text" | "title">> = { note: "text", text: "text", box: "text", arrow: "text", image: "text", video: "text", link: "title" };
 export const SIZE = { note: { w: 220, h: 88 }, box: { w: 340, h: 260 }, link: 280, tall: 200, wide: 320 } as const;
 const LEAST: Partial<Record<Kind, [number, number]>> = { note: [120, 56], box: [120, 90], image: [48, 48], video: [150, 90], link: [200, 60], text: [60, 24] };
-/** A note with many words is made wider, so it does not become a tower. */
-const LONG = 400, WIDE = 340, TWICE = 420, half = (n: number) => Math.round(n * 2) / 2, MARK = /data-hub-board="([A-Za-z0-9+/=]+)"/;
+const TWICE = 420, half = (n: number) => Math.round(n * 2) / 2, MARK = /data-hub-board="([A-Za-z0-9+/=]+)"/;
 
 type Doing =
   | { is: "press"; id: string | null; start: Pt; add: boolean; was: boolean; pan: boolean; /** A button on the thing: "show" or "open". */ act?: string; /** Not on a box's name but somewhere inside it. */ inside?: boolean }
@@ -47,15 +46,25 @@ export class Desk {
   readonly store: Store; readonly view = new View(); readonly space: string; host: Host; edit = false;
   picked: ReadonlySet<string> = new Set(); tool: Tool = "pick"; writing: string | null = null; /** Tapping adds to what is picked. */ several = false;
   frame: Rect | null = null; guides: Guide[] = []; draft: Draft | null = null; busy: "move" | "size" | "pan" | null = null; /** The arrow tool has its start. */ armed: { id: string | null; pt: Pt } | null = null;
-  menu: Pt | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
+  /** Where the right mouse button asked for a menu, and which time that was: twice at the same place is two times. */
+  menu: (Pt & { n: number }) | null = null; /** How much of the bottom a phone's keyboard bar takes. */ cover = 0; private rightDown = false; dropping = false; /** The last thing used was a finger. */ touch = false; space_ = false; /** The video or picture that is open over the whiteboard. */ showing: string | null = null;
   pen: { colour: NoteColour | null; size: number } = { colour: null, size: 4 };
-  stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
+  stage: HTMLElement | null = null; private doing: Doing | null = null; private fingers = new Map<number, Pt>(); private lifted: (() => void) | null = null; private at: Pt | null = null; private tap = { t: 0, id: null as string | null, p: { x: 0, y: 0 } }; private opened = { t: -1e9, p: { x: 0, y: 0 } }; private hold: ReturnType<typeof setTimeout> | 0 = 0; private edge = 0; private keys = { shift: false, mod: false }; private fresh = false; private before: { x: number; y: number; k: number; w: number; h: number; hand: number } | null = null; private bottom: { id: string; y: number } | null = null; private seen = { left: 0, top: 0 };
   constructor(store: Store, space: string, host: Host) { this.store = store; this.space = space; this.host = host; }
 
   private ears = new Set<() => void>(); private n = 0;
   readonly on = (f: () => void) => { this.ears.add(f); return () => { this.ears.delete(f); }; };
   readonly stamp = () => this.n;
-  tell() { this.n++; this.ears.forEach((f) => f()); }
+  tell() {
+    this.n++; const { picked, writing } = this, d = this.draft?.is === "arrow" ? this.draft : null, now = { picked, writing, over: d?.over ?? null, hide: d?.hide ?? null }, was = this.told; this.told = now; const ids = new Set<string | null>();
+    if (picked !== was.picked) { for (const i of picked) if (!was.picked.has(i)) ids.add(i); for (const i of was.picked) if (!picked.has(i)) ids.add(i); } for (const k of ["writing", "over", "hide"] as const) if (now[k] !== was[k]) ids.add(now[k]).add(was[k]);
+    for (const i of ids) if (i) this.own.get(i)?.forEach((f) => f()); this.ears.forEach((f) => f());
+  }
+  /** One thing listens only to what happens to itself, so 500 of them stay quiet while you pull a frame over ten. */
+  private own = new Map<string, Set<() => void>>(); private told = { picked: this.picked, writing: null as string | null, over: null as string | null, hide: null as string | null };
+  readonly of = (id: string) => (f: () => void) => { let s = this.own.get(id); if (!s) this.own.set(id, (s = new Set())); s.add(f); return () => { s.delete(f); if (!s.size && this.own.get(id) === s) this.own.delete(id); }; };
+  /** Picked 1, written in 2, an arrow is pulled to it 4, hidden while its end is pulled 8. */
+  state(id: string) { const d = this.draft?.is === "arrow" ? this.draft : null; return (this.picked.has(id) ? 1 : 0) | (this.writing === id ? 2 : 0) | (d?.over === id ? 4 : 0) | (d?.hide === id ? 8 : 0); }
 
   /* ------------------------------------------------ listening to the page */
   attach(stage: HTMLElement): () => void {
@@ -81,6 +90,8 @@ export class Desk {
   private down = (e: PointerEvent) => {
     const el = e.target as Element; this.touch = e.pointerType === "touch"; if (el.closest("[data-live]")) return; const p = this.pt(e);
     if (e.pointerType === "mouse" && e.button === 2) { this.at = p; this.rightDown = true; addEventListener("pointerup", () => { this.rightDown = false; }, { once: true }); return; }
+    // One tap too many: the words are open already and the note has moved up to make room, so this tap would land beside it.
+    if (e.pointerType === "touch" && this.writing && performance.now() - this.opened.t < TWICE && dist(p, this.opened.p) < 26) { e.preventDefault(); return; }
     this.stage!.focus({ preventScroll: true }); this.done(); if (e.button === 1) e.preventDefault(); this.keys = { shift: e.shiftKey, mod: e.ctrlKey || e.metaKey };
     this.fingers.set(e.pointerId, p); try { this.stage!.setPointerCapture(e.pointerId); } catch { /* it has already lifted */ }
     if (this.fingers.size === 2) { this.startPinch(); return; } if (this.fingers.size > 2) return;
@@ -146,7 +157,9 @@ export class Desk {
     if (t && d.act && !d.add) { this.act(t.id, d.act); return; }
     if (!this.edit) { if (twice && t) this.openUp(t); return; } if (d.pan && !this.touch) return;
     if (!d.id || !t || (d.inside && twice)) { if (twice && !d.add) this.addNote(this.view.toBoard(p), true); else if (!d.add) this.pick([]); return; }
-    if (twice && !d.add) { this.openUp(t); return; }
+    // With a finger the second tap on a thing with words opens it, however long it takes.
+    const again = this.touch && d.was && !d.inside && this.picked.size === 1 && (t.kind === "note" || t.kind === "text" || t.kind === "box");
+    if ((twice || again) && !d.add) { this.opened = { t: now, p }; this.openUp(t); return; }
     if (d.add) { const s = new Set(this.picked); if (d.was) s.delete(d.id); else s.add(d.id); this.pick(s); if (!s.size) this.several = false; } else this.pick([d.id]);
   }
   /** Twice on a thing: words are written, a picture shows big, a video plays, a link opens. */
@@ -163,7 +176,7 @@ export class Desk {
     if ((e.target as Element).closest("[data-live]")) return; e.preventDefault(); if (!this.edit || this.touch || this.tool !== "pick") return; this.done();
     const id = (e.target as Element).closest<HTMLElement>("[data-thing]")?.dataset.thing; if (id && !this.picked.has(id)) this.pick([id]); if (!id) this.pick([]); this.at = this.pt(e);
     // Some computers ask for the menu while the button is still down; letting go would close it again.
-    const show = () => { this.menu = { x: e.clientX, y: e.clientY }; this.tell(); }; if (this.rightDown) addEventListener("pointerup", () => setTimeout(show, 0), { once: true }); else show();
+    const show = () => { this.menu = { x: e.clientX, y: e.clientY, n: (this.menu?.n ?? 0) + 1 }; this.tell(); }; if (this.rightDown) addEventListener("pointerup", () => setTimeout(show, 0), { once: true }); else show();
   };
   /** Near the edge the whiteboard slides along, so a thing can be taken further than you can see. */
   private nearEdge(p: Pt) { const m = 34, v = this.view, go = p.x < m || p.y < m || p.x > v.w - m || p.y > v.h - m; if (!go) { this.stopEdge(); return; } if (this.edge) return; const step = () => { const q = this.at; if (!q || !this.doing) { this.edge = 0; return; } const f = (d: number) => Math.max(-14, Math.min(14, d * 0.35)), dx = q.x < m ? f(m - q.x) : q.x > v.w - m ? f(v.w - m - q.x) : 0, dy = q.y < m ? f(m - q.y) : q.y > v.h - m ? f(v.h - m - q.y) : 0; v.by(dx, dy); this.carry(q); this.edge = requestAnimationFrame(step); }; this.edge = requestAnimationFrame(step); }
@@ -245,9 +258,17 @@ export class Desk {
   }
   /** Picks what was just added and brings all of it into sight. */
   arrived(ids: string[]) { this.pick(ids); const r = around(ids.map((i) => this.store.rect(i)).filter((x): x is Rect => !!x)), v = this.view; if (!r) return; if (r.w * v.k > v.w - 48 || r.h * v.k > v.h - 48) v.fit(r, { most: v.k }); else v.reveal(r, 44); }
+  /** A lot of words at once, most likely pasted: the note gets wider to fit them. Not when somebody chose its width, and never past the box it lies in. */
+  grew(id: string, was: string, now: string) {
+    const t = this.store.shown.get(id), r = this.store.rect(id); if (!r || t?.kind !== "note" || now.length - was.length < 200 || t.w !== noteWidth(was)) return;
+    const boxes = [...this.store.shown.values()].filter((b) => b.kind === "box").map((b) => this.store.rect(b.id)!).filter((b) => holds(b, { ...r, h: 1 })), w = Math.min(noteWidth(now), this.touch ? 340 : 1e4, ...boxes.map((b) => b.x + b.w - 16 - r.x)); if (w <= t.w) return;
+    this.store.set(id, { w: Math.round(w) }); const v = this.view, a = v.toScreen({ ...r, w }), out = Math.min(a.x - 14, a.x + a.w - v.w + 14); if (out > 0) v.set(v.x - out, v.y);
+  }
   /** Where the mouse is over the whiteboard, else null. */
   get here(): Pt | null { return this.at && !this.touch && this.at.x >= 0 && this.at.y >= 0 && this.at.x <= this.view.w && this.at.y <= this.view.h ? this.view.toBoard(this.at) : null; }
-  private newNote(at: Pt, like?: Thing | null, text = "", h: number = SIZE.note.h): string { const long = text.length > LONG, colour = (like?.kind === "note" ? (like.data.colour as NoteColour | undefined) : undefined) ?? this.host.colour.get(); return this.store.add({ kind: "note", x: half(at.x), y: half(at.y), w: long ? WIDE : like?.kind === "note" ? like.w : SIZE.note.w, h, data: { text, colour } }); }
+  /** Where the right mouse button was pressed: by now the mouse is on the menu. */
+  get asked(): Pt | null { return this.menu && this.view.toBoard(this.pt({ clientX: this.menu.x, clientY: this.menu.y })); }
+  private newNote(at: Pt, like?: Thing | null, text = "", h: number = SIZE.note.h): string { const colour = (like?.kind === "note" ? (like.data.colour as NoteColour | undefined) : undefined) ?? this.host.colour.get(); return this.store.add({ kind: "note", x: half(at.x), y: half(at.y), w: noteWidth(text, like?.kind === "note" ? like.w : SIZE.note.w), h, data: { text, colour } }); }
   addNote(at?: Pt, middleOf = false) { if (!this.edit) return; this.done(); this.setTool("pick"); const { w, h } = SIZE.note, p = at ? (middleOf ? { x: at.x - w / 2, y: at.y - 30 } : at) : this.place(w, h); this.store.begin(); this.write(this.newNote(p), true); if (!this.touch) this.view.reveal(this.store.rect(this.writing!)!); }
   addWords(at?: Pt) { if (!this.edit) return; this.done(); this.setTool("pick"); const p = at ?? this.place(260, 40); this.store.begin(); this.write(this.store.add({ kind: "text", x: half(p.x), y: half(p.y), w: 160, h: 36, data: { text: "", size: "m" } }), true); }
   /** A box where it was drawn, or around what is picked. */
@@ -266,12 +287,12 @@ export class Desk {
     flushSync(() => this.tell()); if (this.touch) this.closeUp(id);
   }
   /** On a phone the thing you write in goes to the top, big enough to read and clear of the keyboard. */
-  private closeUp(id: string) { const r = this.store.rect(id), v = this.view; if (!r) return; const k = Math.max(0.9, Math.min(1.15, v.k)), z = Math.min(k, Math.max(0.6, (v.w - 28) / r.w)); this.before = { x: v.x, y: v.y, k: v.k, hand: v.byHand }; v.set(Math.max(14, (v.w - r.w * z) / 2) - r.x * z, 18 - r.y * z, z); }
+  private closeUp(id: string) { const r = this.store.rect(id), v = this.view; if (!r) return; const k = Math.max(0.9, Math.min(1.15, v.k)), z = Math.min(k, Math.max(0.6, (v.w - 28) / r.w)); this.before = { x: v.x, y: v.y, k: v.k, w: v.w, h: v.h, hand: v.byHand }; v.set(Math.max(14, (v.w - r.w * z) / 2) - r.x * z, 18 - r.y * z, z); }
   done(cancel = false) {
     const id = this.writing; if (!id) return; this.writing = null; const t = this.store.shown.get(id), f = t && FIELD[t.kind], empty = t && !String(t.data[f!] ?? "").trim(), r = this.store.rect(id);
     if (t && r && (t.kind === "note" || t.kind === "text") && !empty) this.store.set(id, { h: Math.round(r.h), ...(t.kind === "text" && !t.data.wrap ? { w: Math.ceil(r.w) } : {}) });
     this.store.write(id, false); if (t && empty && (t.kind === "text" || (cancel && this.fresh && t.kind === "note"))) this.store.drop([id]); this.store.end();
-    const b = this.before; this.before = null; if (b && b.hand === this.view.byHand) this.view.glide(b.x, b.y, b.k); this.picked = new Set([...this.picked].filter((i) => this.store.shown.has(i))); this.tell();
+    const b = this.before; this.before = null; const v = this.view; if (b && b.hand === v.byHand) v.glide(b.x + (v.w - b.w) / 2, b.y + (v.h - b.h) / 2, b.k); this.picked = new Set([...this.picked].filter((i) => this.store.shown.has(i))); this.tell();
   }
   /** Keeps the place where you are writing in sight, above a phone's keyboard too. */
   follow(at: { top: number; bottom: number; left: number; right: number }) {
@@ -291,6 +312,8 @@ export class Desk {
   setTool(t: Tool) { this.done(); this.armed = null; this.draft = null; this.tool = t; if (t !== "pick") this.pick([]); else this.tell(); }
   /** Takes off what is picked. A box goes alone: what lies in it stays. */
   drop() { if (!this.picked.size || !this.edit) return; this.done(); if (!this.picked.size) return; this.store.act(() => this.store.drop(this.picked)); this.pick([]); }
+  /** Cut takes away just what was copied: a box together with what lies in it, or pasting it would make everything twice. */
+  private cutOut(c: Copied) { this.store.act(() => this.store.drop(c.things.map((t) => t.id))); this.pick([...this.picked].filter((i) => this.store.shown.has(i))); }
   colour(c: NoteColour | null) { this.store.act(() => { for (const t of this.things()) if (t.kind === "note" || t.kind === "box" || isLine(t)) this.store.set(t.id, { data: { colour: c } }); }); if (c && this.things().some((t) => t.kind === "note")) this.host.colour.set(c); this.tell(); this.back(); }
   /** After a button: on with writing, or with the keys. */
   back() { (this.stage?.querySelector("textarea") ?? this.stage)?.focus({ preventScroll: true }); }
@@ -298,9 +321,19 @@ export class Desk {
   stack(way: 1 | -1) { const l = this.things().sort((a, b) => a.z - b.z); if (!l.length) return; this.store.act(() => { let z = way > 0 ? this.store.top() : this.store.bottom() - l.length - 1; for (const t of l) this.store.set(t.id, { z: ++z }); }); }
   /** The same again, a little further on. */
   twin(by = 24, quiet = false) { const c = this.copied(); if (!c) return; const make = () => this.pasteThings(c, { x: by, y: by }); if (quiet) make(); else this.store.act(make); }
-  nudge(dx: number, dy: number) { const all = this.withInside(this.picked); this.store.calm(); this.store.act(() => { for (const id of all) { const t = this.store.shown.get(id); if (t) this.store.set(id, { x: t.x + dx, y: t.y + dy }); } }); }
+  nudge(dx: number, dy: number) { const all = this.withInside(this.picked); this.store.calm(); this.store.act(() => { for (const id of all) { const t = this.store.shown.get(id); if (t && !(t.kind === "arrow" && t.data.fromId && t.data.toId)) this.store.set(id, { x: t.x + dx, y: t.y + dy }); } }); }
   all() { this.pick([...this.store.shown.keys()]); }
-  everything(now = false) { this.view.fit(around([...this.store.shown.keys()].map((i) => this.store.rect(i)!)), { now }); }
+  /** All of it. When that does not even fit at the smallest, because something lies very far away, then the place where most of it is. */
+  everything(now = false) {
+    const all = [...this.store.shown.keys()].map((i) => this.store.rect(i)!), r = around(all), v = this.view, w = v.w / FAR, h = v.h / FAR, mid = (f: (b: Rect) => number) => all.map(f).sort((a, b) => a - b)[all.length >> 1]!;
+    v.fit(r && w && (r.w > w || r.h > h) ? around(all.filter((b) => near(b, { x: mid((q) => q.x + q.w / 2) - w / 2, y: mid((q) => q.y + q.h / 2) - h / 2, w, h }))) : r, { now });
+  }
+  /** The first time you open it: everything. When it is so long that you could not read a word, like one very long note, then its beginning. */
+  opening() {
+    this.everything(true); const v = this.view, r = around([...this.store.shown.keys()].map((i) => this.store.rect(i)!)); if (!r || v.k > 0.25) return;
+    const wide = (v.w * 0.92) / r.w, high = (v.h * 0.9) / r.h, k = Math.min(1, Math.max(wide, high)); if (k < v.k * 2.5) return;
+    if (wide >= high) v.set(v.w / 2 - (r.x + r.w / 2) * k, 20 - r.y * k, k); else v.set(20 - r.x * k, v.h / 2 - (r.y + r.h / 2) * k, k);
+  }
   undo(back = true) {
     this.done(); const r = back ? this.store.undo() : this.store.redo(); if (!r) return; if (r.kept) this.host.says(`${r.kept === this.store.me ? "That was changed" : `${this.host.name(r.kept)} changed that`} since, so it stays as it is.`);
     this.pick(r.ids.filter((i) => this.store.shown.has(i))); const a = around(r.ids.map((i) => this.store.rect(i)).filter((x): x is Rect => !!x)); if (a && !near(a, this.view.sight())) this.view.fit(a, { most: this.view.k });
@@ -309,19 +342,19 @@ export class Desk {
   /* ------------------------------------------------ copy and paste */
   private copied(): Copied | null {
     const all = this.withInside(this.picked); for (const t of this.store.shown.values()) if (t.kind === "arrow" && all.has(String(t.data.fromId)) && all.has(String(t.data.toId))) all.add(t.id);
-    const things = [...all].map((i) => this.store.shown.get(i)).filter((t): t is Thing => !!t).sort((a, b) => a.z - b.z).map((t) => { const r = isLine(t) ? t : { ...t, ...this.store.rect(t.id) }; return { id: t.id, kind: t.kind, x: t.x, y: t.y, w: r.w, h: r.h, data: t.data }; }); return things.length ? { space: this.space, things } : null;
+    const things = [...all].map((i) => this.store.shown.get(i)).filter((t): t is Thing => !!t && !this.store.isEarly(t.id)).sort((a, b) => a.z - b.z).map((t) => { const r = isLine(t) ? t : { ...t, ...this.store.rect(t.id) }; return { id: t.id, kind: t.kind, x: t.x, y: t.y, w: r.w, h: r.h, data: t.data }; }); return things.length ? { space: this.space, things } : null;
   }
   private asWords(c: Copied) { return numbered(c.things.map((t) => ({ ...t, boardId: "", z: 0, by: "", changedAt: 0, goneAt: null }))).map(({ item: i }) => [i.data.title, i.data.text, i.data.url].filter(Boolean).join("\n")).filter(Boolean).join("\n\n"); }
   private copyEvent(e: ClipboardEvent, cut: boolean) {
     if (this.elsewhere(e.target) || !this.picked.size || (cut && !this.edit) || !getSelection()?.isCollapsed) return; const c = this.copied(); if (!c || !e.clipboardData) return; memory = c; const words = this.asWords(c);
-    e.preventDefault(); e.clipboardData.setData("text/plain", words); e.clipboardData.setData("text/html", `<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`); if (cut) this.drop();
+    e.preventDefault(); e.clipboardData.setData("text/plain", words); e.clipboardData.setData("text/html", `<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`); if (cut) this.cutOut(c);
   }
   /** Copy from a button. */
   async copy() { const c = this.copied(); if (!c) return; memory = c; const words = this.asWords(c); try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": new Blob([words], { type: "text/plain" }), "text/html": new Blob([`<div data-hub-board="${pack(c)}">${plain(words).replace(/\n/g, "<br>")}</div>`], { type: "text/html" }) })]); } catch { /* the copy on this page still works */ } this.host.says("Copied"); }
   /** Paste from a button. Some phones ask first, and some don't let a page look: then what was copied here is used. */
-  async paste() {
-    try { const files: File[] = []; let html = "", text = ""; for (const i of await navigator.clipboard.read()) { const pic = i.types.find((t) => t.startsWith("image/")); if (pic) files.push(new File([await i.getType(pic)], `picture.${pic.split("/")[1]}`, { type: pic })); else { if (i.types.includes("text/html")) html = await (await i.getType("text/html")).text(); if (i.types.includes("text/plain")) text = await (await i.getType("text/plain")).text(); } } if (this.pasteAny(files, html, text, null)) return; } catch { /* not allowed */ }
-    if (memory) this.pasteCopied(memory, null); else this.host.says("There is nothing to paste.");
+  async paste(at: Pt | null = null) {
+    try { const files: File[] = []; let html = "", text = ""; for (const i of await navigator.clipboard.read()) { const pic = i.types.find((t) => t.startsWith("image/")); if (pic) files.push(new File([await i.getType(pic)], `picture.${pic.split("/")[1]}`, { type: pic })); else { if (i.types.includes("text/html")) html = await (await i.getType("text/html")).text(); if (i.types.includes("text/plain")) text = await (await i.getType("text/plain")).text(); } } if (this.pasteAny(files, html, text, at)) return; } catch { /* not allowed */ }
+    if (memory) this.pasteCopied(memory, at); else this.host.says("There is nothing to paste.");
   }
   private pasteEvent = (e: ClipboardEvent) => { if (!this.edit || this.elsewhere(e.target) || !e.clipboardData) return; const d = e.clipboardData; if (this.pasteAny([...d.files], d.getData("text/html"), d.getData("text/plain"), this.here)) e.preventDefault(); };
   private pasteAny(files: File[], html: string, text: string, at: Pt | null, exact = false): boolean {
@@ -330,12 +363,12 @@ export class Desk {
   }
   private pasteText(text: string, at: Pt | null, exact: boolean): boolean {
     const t = text.replace(/\r\n?/g, "\n").trim(); if (!t) return false; const parts = t.split(/\s+/); if (parts.length <= 20 && parts.every((p) => /^https?:\/\/\S+$/i.test(p))) { this.addLinks(parts, at, exact); return true; }
-    const words = t.slice(0, 20_000), w = words.length > LONG ? WIDE : SIZE.note.w, h = noteHeight(words, w), p = this.places(at, exact, false)(w, h); this.arrived([this.store.act(() => this.newNote(p, null, words, h))]); return true;
+    const words = t.slice(0, 20_000), w = noteWidth(words, SIZE.note.w), h = noteHeight(words, w), p = this.places(at, exact, false)(w, h); this.arrived([this.store.act(() => this.newNote(p, null, words, h))]); return true;
   }
   private pasteCopied(c: Copied, at: Pt | null) {
     // Files, examples and videos belong to one profile and never move to another one.
-    const own = c.space === this.space, things = own ? c.things : c.things.filter((t) => t.kind !== "image" && !(t.kind === "video" && !t.data.url)).map((t) => { const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
-    const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y }));
+    const own = c.space === this.space, things = c.things.filter((t) => own || (t.kind !== "image" && !(t.kind === "video" && !t.data.url))).map((t) => { if (this.store.shown.has(t.id)) return t; const { found: _, ...data } = t.data; return { ...t, data }; }); if (things.length < c.things.length) this.host.says(things.length ? "Pictures and videos stay in their own profile. The rest is here." : "Pictures and videos stay in their own profile."); if (!things.length) return;
+    const r = around(things)!, to = at ? { x: at.x - r.w / 2, y: at.y - r.h / 2 } : near(r, this.view.sight(-0.1)) && own ? { x: r.x + 28, y: r.y + 28 } : (() => { const m = this.view.toBoard({ x: this.view.w / 2, y: this.view.h / 2 }); return { x: m.x - r.w / 2, y: m.y - r.h / 2 }; })(); this.store.act(() => this.pasteThings({ ...c, things }, { x: to.x - r.x, y: to.y - r.y })); this.arrived([...this.picked]);
   }
   private pasteThings(c: Copied, by: Pt) {
     const ids = new Map(c.things.map((t) => [t.id, makeId()])), made: string[] = [], z = this.store.top();

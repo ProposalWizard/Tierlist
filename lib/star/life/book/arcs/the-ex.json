@@ -1,8 +1,8 @@
 {
  "id": "arc-the-ex",
- "title": "The ex",
+ "title": "We've got a sofa",
  "owner": "mate",
- "summary": "Your ex has started going out with a team-mate. He wants to know if you're all right with it before it gets out. You'll see them both at the Christmas do. A season on, there's an invitation.",
+ "summary": "There's a lad waiting by your car. He's got a nice jumper on. You've got that jumper. He's been seeing your ex, only a bit. He wants to know if that's all right. They've already got a sofa.",
  "size": "small",
  "about": {
   "who": [
@@ -44,27 +44,27 @@
  "ends": [
   {
    "id": "the-invitation",
-   "title": "The invitation",
-   "text": "Your ex married a team-mate. You were at the wedding, on table six, and you danced with his nan."
+   "title": "Before the soup",
+   "text": "They've got a bigger sofa now. They rang you to help them get it up the stairs. You wore the jumper."
   },
   {
    "id": "the-other-end",
-   "title": "The other end",
-   "text": "Your ex is with a team-mate now. You change at opposite ends of the dressing room. It works."
+   "title": "Two of them",
+   "text": "He's never worn that jumper since. You've not either."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "exx-1-ask",
-   "title": "A word",
+   "title": "Now don't go mad",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-exx-1-ask",
-    "title": "A word",
+    "title": "Now don't go mad",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "club:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -76,7 +76,7 @@
      ]
     },
     "setup": [
-     "{mate.name} has been weird for a week. He finds you in the car park. \"I need to tell you before someone else does. I'm seeing your ex. Is that, are you, I mean, are you all right with it?\""
+     "{mate.name}'s waiting by your car. He's got a nice jumper on. You've got that jumper."
     ],
     "talk": {
      "start": "m1",
@@ -84,24 +84,84 @@
       "m1": {
        "who": "mate",
        "say": [
-        "\"I'll stop if you're not. I mean it. Well. I'd try.\""
+        "\"Right,\" he says. \"Now don't go mad.\""
+       ],
+       "replies": [
+        {
+         "id": "jumper",
+         "label": "\"Is that my jumper?\"",
+         "tone": "honest",
+         "goto": "m2a"
+        },
+        {
+         "id": "done",
+         "label": "\"What have you done?\"",
+         "tone": "calm",
+         "goto": "m2b"
+        }
+       ]
+      },
+      "m2a": {
+       "who": "mate",
+       "say": [
+        "\"What? No. It's mine. She got it me.\" He pulls it out at the front, to see. \"She said it was a one-off.\" He's doing something to your wing mirror."
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who?\"",
+         "tone": "calm",
+         "goto": "m3"
+        },
+        {
+         "id": "mirror",
+         "label": "\"Leave my mirror alone.\"",
+         "tone": "confident",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m2b": {
+       "who": "mate",
+       "say": [
+        "\"I've not DONE anything.\" He's doing something to your wing mirror. \"It's about her.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who?\"",
+         "tone": "calm",
+         "goto": "m3"
+        },
+        {
+         "id": "mirror",
+         "label": "\"Leave my mirror alone.\"",
+         "tone": "confident",
+         "goto": "m3"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mate",
+       "say": [
+        "\"HER,\" he says. \"Your her.\" His neck's gone red. \"We've been seeing each other a bit. Only a bit. We've got a sofa.\""
        ],
        "replies": [
         {
          "id": "fine",
-         "label": "\"It's fine, mate. Thanks for telling me.\"",
+         "label": "\"It's fine, mate. Honestly.\"",
          "tone": "kind",
          "end": "fine"
         },
         {
          "id": "joke",
-         "label": "\"Good luck. She hates football.\"",
-         "tone": "calm",
+         "label": "\"She snores, you know.\"",
+         "tone": "confident",
          "end": "joke"
         },
         {
          "id": "cold",
-         "label": "\"Don't talk to me about it.\"",
+         "label": "\"Give us the jumper.\"",
          "tone": "cold",
          "end": "cold"
         }
@@ -111,22 +171,15 @@
      "ends": {
       "fine": [
        {
-        "text": "He breathes out for about ten seconds. At the Christmas do she comes over and says thanks for being nice to him. You say he's a good lad. He is.",
+        "text": "\"She said you'd say that,\" he says. \"She did the voice.\" He tells you about the sofa. He tells you about it all week. It came in two halves.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
           "slot": "mate",
           "bond": 8,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "said-it-was-fine-about-my-girlfriend",
-          "strength": 3
+          "respect": 4
          }
         ],
         "arc": {
@@ -138,7 +191,7 @@
       ],
       "joke": [
        {
-        "text": "\"She does. She makes me watch films about cooking.\" You both laugh, a bit.",
+        "text": "\"She says that's YOU,\" he says. You both have a think about it. He puts your mirror back how it was.",
         "npc": [
          {
           "slot": "mate",
@@ -155,9 +208,9 @@
       ],
       "cold": [
        {
-        "text": "\"Right.\" He changes at the other end of the dressing room from then on.",
+        "text": "\"What, now?\" He takes it off, there in the car park. He's got nothing on under it. He drives home like that. That's two of them you've got now.",
         "effects": {
-         "team": -2
+         "team": -1
         },
         "npc": [
          {
@@ -187,12 +240,12 @@
      }
     ]
    },
-   "hint": "A team-mate wants a word",
+   "hint": "A team-mate's stood by your car",
    "cutscene": "cs-car-park"
   },
   {
    "id": "exx-1d-deep",
-   "title": "The Christmas do",
+   "title": "The same jumper",
    "stage": "3d",
    "after": {
     "beat": "exx-1-ask",
@@ -203,7 +256,7 @@
    },
    "event": {
     "id": "arc-exx-1d-deep",
-    "title": "The Christmas do",
+    "title": "The same jumper",
     "category": "teammates",
     "place": "town:function-room",
     "size": "small",
@@ -217,7 +270,9 @@
      ]
     },
     "setup": [
-     "The Christmas do. {mate.name} and your ex come in together and the room goes a bit quiet. Somebody turns the music up."
+     "{if !sameClub}You've left. You'd already paid for your ticket, though.{/if}",
+     "The club do. You've got your nice jumper on. {if sameClub}{mate.name} comes in, and she's with him.{/if}{if !sameClub}In comes him with the sofa, and she's with him.{/if}",
+     "{if arc.path=='fine'}He's got his on as well. She looks at him. Then she looks at you. \"Oh, for God's sake,\" she says.{/if}{if arc.path=='cold'}He's got a shirt on, with short sleeves. \"Is that yours or mine?\" he says.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -225,24 +280,24 @@
       "a": {
        "who": "mate",
        "say": [
-        "They're coming your way."
+        "They've come and stood with you. Nobody's got anything to do with their hands."
        ],
        "replies": [
         {
          "id": "drink",
-         "label": "Get them both a drink.",
+         "label": "\"What are you two having?\"",
          "tone": "kind",
          "end": "drink"
         },
         {
          "id": "nod",
-         "label": "Nod and go to the bar.",
+         "label": "\"There's sausages, if you're quick.\"",
          "tone": "calm",
          "end": "nod"
         },
         {
          "id": "leave",
-         "label": "Leave early.",
+         "label": "\"I was just off.\"",
          "tone": "cold",
          "end": "leave"
         }
@@ -252,18 +307,37 @@
      "ends": {
       "drink": [
        {
-        "text": "The room breathes out. Your ex says thank you with her eyes. {mate.short} says it with his mouth, twice.",
+        "if": "arc.path=='cold'",
+        "text": "You come back with hers. She's not told you what she wanted. It's the right one. All three of you have a look at it.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 6
+          "bond": 8,
+          "respect": 2,
+          "grudge": -6
          }
         ],
-        "remember": [
+        "arc": {
+         "set": {
+          "path": "fine",
+          "deep": "drink"
+         }
+        },
+        "cutscene": "cs-pub-corner"
+       },
+       {
+        "text": "You come back with hers. She's not told you what she wanted. It's the right one. All three of you have a look at it.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
          {
           "slot": "mate",
-          "tag": "bought-us-a-drink-at-christmas",
-          "strength": 2
+          "bond": 4,
+          "respect": 2
          }
         ],
         "arc": {
@@ -276,7 +350,13 @@
       ],
       "nod": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "He goes. That leaves you and her. \"He does like you,\" she says. \"He's got your picture up. Well, it's the team.\" He comes back with nine sausages.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
         "arc": {
          "set": {
           "deep": "nod"
@@ -287,10 +367,14 @@
       ],
       "leave": [
        {
-        "text": "The lads notice. So does he.",
+        "text": "You've only been there ten minutes. You sit in the car till half nine, so it doesn't look bad. He comes out for her cardigan. He gives you a wave.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "mate",
+          "bond": -1,
           "grudge": 2
          }
         ],
@@ -316,25 +400,28 @@
      }
     ]
    },
-   "hint": "The Christmas do"
+   "hint": "It's the club do",
+   "requires": [
+    "mate.goals>=0 || !sameClub"
+   ]
   },
   {
    "id": "exx-2-card",
-   "title": "A card",
+   "title": "No jumpers",
    "stage": "phone",
    "after": {
     "beat": "exx-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     13,
+     32
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-exx-2-card",
-    "title": "A card",
+    "title": "No jumpers",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "club:reception",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -346,24 +433,33 @@
      ]
     },
     "setup": [
-     "A season on. There's a cream envelope in your pigeon hole with your name on it in her handwriting.",
-     "{if arc.deep=='drink'}He still mentions the drink at Christmas.{/if}",
-     "{if arc.deep=='leave'}He noticed you left the Christmas do.{/if}"
+     "There's a card in your pigeon hole. It's her writing.",
+     "It's got two names on it, and a church, and a time. At the bottom it says NO JUMPERS."
     ],
     "choices": [
      {
       "id": "open",
-      "label": "Open it.",
-      "tone": "brave",
+      "label": "Tick YES.",
+      "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='fine'",
-        "text": "A wedding invitation. Table six. On the back, in his handwriting: \"Only if you want to. We'd really like you there.\" You go. You dance with his nan.",
+        "text": "You're next to his nan. She's been told not to mention it. She mentions it before the soup. She has you up for every dance after that.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4,
-          "respect": 2
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "danced-with-my-nan",
+          "strength": 3
          }
         ],
         "arc": {
@@ -371,12 +467,16 @@
         }
        },
        {
-        "text": "A wedding invitation, to the whole squad. Your name's on the list with everyone else's. You go and sit at the back.",
+        "text": "They've put you with the photographer, and two cousins who don't speak. \"And how do YOU know the bride?\" says one of them.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": -2,
-          "respect": 2
+          "bond": 3,
+          "respect": 3,
+          "grudge": -4
          }
         ],
         "arc": {
@@ -387,36 +487,35 @@
      },
      {
       "id": "leave",
-      "label": "Leave it till later.",
-      "tone": "calm",
+      "label": "Tick NO.",
+      "tone": "cold",
       "outcomes": [
        {
         "if": "arc.path=='fine'",
-        "text": "You open it at home: an invitation, and a note. You RSVP the same night.",
+        "text": "\"No, no. It's fine, mate,\" he says. \"Honestly.\" It's your voice he's doing. There's a bit of cake comes, after, in some foil. It's mostly foil.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": 4,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "said-it-was-fine-about-my-girlfriend",
-          "strength": 2
+          "bond": -3
          }
         ],
         "arc": {
-         "end": "the-invitation"
+         "end": "the-other-end"
         }
        },
        {
-        "text": "You open it in March. The wedding was in February.",
+        "text": "Nobody says anything about it. Somebody shows you the photos. It's the whole team, and a gap.",
+        "effects": {
+         "energy": 2,
+         "team": -1
+        },
         "npc": [
          {
           "slot": "mate",
-          "bond": -4,
+          "bond": -3,
           "grudge": 2
          }
         ],
@@ -436,9 +535,16 @@
        "age>=21"
       ]
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "home:kitchen",
+      "setupSwap": "There's a card, sent on from your old club. It's her writing."
+     }
     ]
    },
-   "hint": "A season on, something in your pigeon hole"
+   "hint": "There's a card for you. It's her writing"
   }
  ]
 }

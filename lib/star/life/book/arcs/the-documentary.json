@@ -2,7 +2,7 @@
  "id": "arc-the-documentary",
  "title": "The documentary",
  "owner": "agent",
- "summary": "Your agent has sold a fly-on-the-wall documentary about you. A crew in your kitchen, in the car, at your mum's. They want a stunt for the trailer, they want the row with the gaffer, and a season on it comes out.",
+ "summary": "There's a woman on your path with a camera on her shoulder, and your agent wants you to open your own front door again, but more surprised. It's eight episodes. Your mum hasn't done the grouting.",
  "size": "big",
  "about": {
   "who": [
@@ -56,22 +56,27 @@
   {
    "id": "the-good-one",
    "title": "The good one",
-   "text": "You did the documentary, and it's the one people say is good."
+   "text": "People still stop you about it. They want to know if the cameraman's eating."
   },
   {
    "id": "the-row",
-   "title": "The row",
-   "text": "You did the documentary. Everyone remembers the bit with the gaffer."
+   "title": "Episode seven",
+   "text": "Eight episodes, and people only ever ask about one. The gaffer says he's never seen it. He says it a lot."
   },
   {
    "id": "pulled-it",
-   "title": "Pulled it",
-   "text": "You stopped the documentary halfway, and your agent has never quite forgiven you."
+   "title": "Nine seconds",
+   "text": "You're in it for nine seconds, opening your front door. {agent.short} still calls it your documentary."
   },
   {
    "id": "said-no",
-   "title": "Said no",
-   "text": "Your agent sold a documentary about you and you sent the crew off your doorstep."
+   "title": "The side of a bus",
+   "text": "They did a lad at another club instead. He's on the side of the 42, opening his front door."
+  },
+  {
+   "id": "the-grouting",
+   "title": "The grouting",
+   "text": "A woman stopped your mum in the chemist's to talk about her kitchen. She goes to a different chemist's now."
   }
  ],
  "promises": {
@@ -82,18 +87,19 @@
    "due": {
     "weeks": [
      2,
-     8
+     10
     ]
    },
    "keptBy": {
     "beat": "doc-3",
     "ends": [
-     "mumsay"
+     "mumsay",
+     "stopped"
     ]
    },
-   "dueText": "Before the crew go to your mum's",
+   "dueText": "Before the van gets to your mum's",
    "kept": {
-    "text": "You said you'd keep them out of her kitchen.",
+    "text": "Nobody off the telly has seen your mum's grouting. She tells people that.",
     "npc": [
      {
       "slot": "mum",
@@ -102,7 +108,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd keep the cameras out of her kitchen.",
+    "text": "\"You said,\" says your mum. She's on her hands and knees with a toothbrush.",
     "npc": [
      {
       "slot": "mum",
@@ -122,13 +128,13 @@
  "beats": [
   {
    "id": "doc-1",
-   "title": "Eight episodes",
+   "title": "Act natural",
    "stage": "screen",
    "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-doc-1",
-    "title": "Eight episodes",
+    "title": "Act natural",
     "category": "fame",
     "place": "home:door",
     "size": "big",
@@ -145,7 +151,7 @@
      ]
     },
     "setup": [
-     "{agent.name} is at your door with a man in a gilet and a woman holding a camera on her shoulder. \"Eight episodes,\" he says. \"A streaming one. They follow you for a season.\""
+     "You open your front door. There's a woman on your path with a camera on her shoulder, and the red light's on."
     ],
     "talk": {
      "start": "d1",
@@ -153,48 +159,117 @@
       "d1": {
        "who": "agent",
        "say": [
-        "\"Twenty weeks' wages, near enough, and they'll pay your mum for her kitchen. They want real. Rows, tears, you in the bath, whatever.\""
+        "\"Don't look at it,\" says {agent.short}. He's got a new coat on. \"Act natural. You're opening your door.\""
        ],
        "replies": [
         {
-         "id": "no",
-         "label": "\"No. Get them off my step.\"",
+         "id": "what",
+         "label": "\"What is it?\"",
          "tone": "calm",
+         "goto": "d1b"
+        },
+        {
+         "id": "much",
+         "label": "\"How much?\"",
+         "tone": "confident",
+         "goto": "d1c"
+        },
+        {
+         "id": "off",
+         "label": "\"Turn it off.\"",
+         "tone": "cold",
          "end": "no"
         },
         {
-         "id": "yes",
-         "label": "\"Real. Fine.\"",
-         "tone": "reckless",
-         "goto": "d2"
-        },
+         "id": "shut",
+         "label": "Shut the door.",
+         "silent": true,
+         "goto": "d1e"
+        }
+       ]
+      },
+      "d1b": {
+       "who": "agent",
+       "say": [
+        "\"Right. Eight episodes. You, the house, your mum. They want it real. Rows, crying, you in the bath.\" A man in a gilet waves at you. \"That's the director. He loves you. He doesn't watch football.\""
+       ],
+       "replies": [
         {
-         "id": "limits",
-         "label": "\"Not my mum's house.\"",
+         "id": "bath",
+         "label": "\"Not the bath.\"",
          "tone": "honest",
          "goto": "d2"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "cold",
+         "end": "no"
+        },
+        {
+         "id": "mum",
+         "label": "\"What d'you mean, my mum?\"",
+         "tone": "fiery",
          "goto": "d2"
+        }
+       ]
+      },
+      "d1e": {
+       "who": "agent",
+       "say": [
+        "The letterbox opens. \"Can you do that again?\" says {agent.short}. \"He wasn't ready.\""
+       ],
+       "replies": [
+        {
+         "id": "chain",
+         "label": "Put the chain on.",
+         "tone": "cold",
+         "end": "no",
+         "set": [
+          "shut"
+         ]
+        },
+        {
+         "id": "door",
+         "label": "Open the door.",
+         "tone": "calm",
+         "goto": "d1b"
+        }
+       ]
+      },
+      "d1c": {
+       "who": "agent",
+       "say": [
+        "\"Nah, it's not about the money, big man.\" He does his top button up. It's a very nice coat. \"It's a lot, though.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Go on, then.\"",
+         "tone": "reckless",
+         "goto": "d2"
+        },
+        {
+         "id": "no",
+         "label": "\"Get them off my path.\"",
+         "tone": "cold",
+         "end": "no"
         }
        ]
       },
       "d2": {
        "who": "mum",
        "say": [
-        "You ring your mum. \"I'm not having a camera in my kitchen. Promise me. I've not done the grouting.\""
+        "Your phone goes. It's your mum. \"There's a man here measuring my kitchen. He's got a laser. Well, I've not done the grouting. I'm not having that on the telly.\""
        ],
        "replies": [
         {
          "id": "promise",
-         "label": "\"No cameras in your kitchen. Promise.\"",
+         "label": "\"They won't go in. I promise.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-mums-kitchen",
-         "told": "no-cameras"
+         "told": "no-cameras",
+         "promise": "p-mums-kitchen"
         },
         {
          "id": "money",
@@ -209,7 +284,7 @@
      "ends": {
       "yes": [
        {
-        "text": "The woman with the camera films you signing. The man in the gilet asks if you could sign it again, slower.",
+        "text": "They film you opening your own front door. It takes six goes. The man in the gilet thinks you could be more surprised.",
         "effects": {
          "moneyWeeks": 6,
          "fame": 4
@@ -236,7 +311,8 @@
       ],
       "no": [
        {
-        "text": "He sends them away. He doesn't speak to you for nine days and then rings about something else as if nothing happened.",
+        "if": "said:shut",
+        "text": "They film the door. They film it for eleven minutes. Then the van goes. {agent.short} stays sat outside in his car, with his coat on, not driving it anywhere.",
         "npc": [
          {
           "slot": "agent",
@@ -258,7 +334,34 @@
            4
           ],
           "who": "agent",
-          "line": "\"That crew you sent away did a lad at another club instead. He's on the bus stops now. Just saying, {you.short}.\""
+          "line": "\"saw that lad off the bus\" \"in person\" \"nice coat\" \"just saying\""
+         }
+        }
+       },
+       {
+        "text": "He takes them back to the van. You can hear him telling the man in the gilet that you're shy.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -8
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "no"
+         },
+         "end": "said-no"
+        },
+        "book": {
+         "tag": "sent-the-crew-away",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "agent",
+          "line": "\"saw that lad off the bus\" \"in person\" \"nice coat\" \"just saying\""
          }
         }
        }
@@ -282,11 +385,11 @@
      }
     ]
    },
-   "hint": "Your agent has sold something"
+   "hint": "There's a woman on your path"
   },
   {
    "id": "doc-2",
-   "title": "The trailer",
+   "title": "Look like you're thinking",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
@@ -299,7 +402,7 @@
    "n": 2,
    "event": {
     "id": "arc-doc-2",
-    "title": "The trailer",
+    "title": "Look like you're thinking",
     "category": "fame",
     "place": "compound:pitch-2",
     "size": "big",
@@ -313,7 +416,7 @@
      ]
     },
     "setup": [
-     "Week three of filming. The director wants something for the trailer. Ten balls on pitch two, filmed from a drone. {agent.short} is feeding them in his good suit."
+     "There's a drone over pitch two. They want something for the trailer. {agent.short}'s feeding you the balls, in his good suit."
     ],
     "talk": {
      "start": "t1",
@@ -321,40 +424,106 @@
       "t1": {
        "who": "agent",
        "say": [
-        "\"They want the bar, the tyre and a bucket. Something that looks good slowed down. Don't mess it up, the drone's on hire by the hour.\""
+        "\"The bar, the tyre and the bucket,\" he says. \"And look like you're thinking.\""
        ],
        "replies": [
         {
+         "id": "what",
+         "label": "\"Thinking about what?\"",
+         "tone": "calm",
+         "goto": "t2"
+        },
+        {
          "id": "go",
-         "label": "\"Fly the drone, then.\"",
+         "label": "\"Roll it, then.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "suit",
-         "label": "\"You're feeding in that suit?\"",
-         "tone": "calm",
+         "label": "\"You're not wearing that.\"",
+         "tone": "honest",
          "goto": "t2"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "play"
         }
        ]
       },
       "t2": {
        "who": "agent",
        "say": [
-        "\"It's my good one. Get on with it.\""
+        "\"Dunno. Your dad. The sea.\" He's up to his ankles in the centre circle. \"It's by the hour, that drone.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "Get on with it.",
+         "label": "Think about the sea.",
+         "tone": "calm",
+         "goto": "play"
+        },
+        {
+         "id": "suit",
+         "label": "\"What did that suit cost?\"",
          "tone": "confident",
          "goto": "play"
+        }
+       ]
+      },
+      "c-good": {
+       "who": "agent",
+       "say": [
+        "\"{activity.tens},\" he says. \"They want the bucket one again. But sadder.\""
+       ],
+       "replies": [
+        {
+         "id": "sad",
+         "label": "\"Sadder than what?\"",
+         "tone": "confident",
+         "end": "good"
+        },
+        {
+         "id": "lot",
+         "label": "\"That's your lot.\"",
+         "tone": "calm",
+         "end": "good"
+        }
+       ]
+      },
+      "c-poor": {
+       "who": "agent",
+       "say": [
+        "\"{activity.tens}.\" He looks at the man in the gilet. \"They can do a lot with music.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What sort of music?\"",
+         "tone": "humble",
+         "end": "poor"
+        },
+        {
+         "id": "drone",
+         "label": "\"Blame the drone.\"",
+         "tone": "confident",
+         "end": "poor"
+        }
+       ]
+      },
+      "c-stop": {
+       "who": "agent",
+       "say": [
+        "\"It's in a tree now anyway.\""
+       ],
+       "replies": [
+        {
+         "id": "good",
+         "label": "\"Good.\"",
+         "tone": "honest",
+         "end": "poor"
+        },
+        {
+         "id": "whose",
+         "label": "\"Whose tree?\"",
+         "tone": "calm",
+         "end": "poor"
         }
        ]
       },
@@ -362,18 +531,18 @@
        "activity": {
         "mode": "challenge",
         "name": "For the drone",
-        "intro": "Ten balls on pitch two, filmed from above. Your agent feeds, in his good suit.",
+        "intro": "Pitch two, ten balls, filmed from above. Your agent's rolling them to you in his good suit.",
         "dials": {
          "rounds": [
           {
            "kind": "crossbar",
            "balls": 1,
-           "line": "\"Bar first. They want the sound of it.\""
+           "line": "\"Bar first. They want the noise.\""
           },
           {
            "kind": "props",
            "balls": 2,
-           "line": "\"Tyre, then the bucket. That's the trailer.\""
+           "line": "\"Tyre. Then the bucket. They love the bucket.\""
           },
           {
            "kind": "call-it",
@@ -386,17 +555,17 @@
           {
            "kind": "lights-out",
            "balls": 2,
-           "line": "\"They want one in the dark. Moody.\""
+           "line": "\"One in the dark. It's arty.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Twenty or ten off. Make it look easy.\""
+           "line": "\"Last one. Look sad.\""
           }
          ],
          "lines": {
           "hit": "\"That's going in.\"",
-          "wide": "\"Cut. Again. No, we can't, it counts.\"",
-          "streak3": "\"The director's clapping.\"",
+          "wide": "\"Cut! No. It counts, apparently.\"",
+          "streak3": "\"He's clapping. The gilet's clapping.\"",
           "over": "\"That's my suit, that.\""
          }
         },
@@ -436,54 +605,12 @@
          "c-poor"
         ]
        ]
-      },
-      "c-good": {
-       "who": "agent",
-       "say": [
-        "\"{activity.tens}.\" The director wants to use the tyre one as the poster."
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Put the bucket on the poster.\"",
-         "tone": "confident",
-         "end": "good"
-        }
-       ]
-      },
-      "c-poor": {
-       "who": "agent",
-       "say": [
-        "\"{activity.tens}. They'll cut round it.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Cut round it, then.\"",
-         "tone": "humble",
-         "end": "poor"
-        }
-       ]
-      },
-      "c-stop": {
-       "who": "agent",
-       "say": [
-        "\"The drone's dead anyway.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Good.\"",
-         "tone": "humble",
-         "end": "poor"
-        }
-       ]
       }
      },
      "ends": {
       "good": [
        {
-        "text": "The trailer is forty seconds of you hitting a bucket in slow motion. It gets a million views in a day.",
+        "text": "It's forty seconds of a bucket in slow motion, with a choir on it. By Friday the bucket's got its own page.",
         "effects": {
          "fame": 4
         },
@@ -502,7 +629,7 @@
       ],
       "poor": [
        {
-        "text": "The trailer uses the one hit and a lot of music. Your agent's suit has mud up the back.",
+        "text": "It's forty seconds in slow motion, with a choir on it. You're in nine of them. The rest's the bucket.",
         "effects": {
          "fame": 2
         },
@@ -538,11 +665,11 @@
      }
     ]
    },
-   "hint": "The crew want a stunt for the trailer"
+   "hint": "There's a drone over pitch two"
   },
   {
    "id": "doc-3",
-   "title": "Mum's kitchen",
+   "title": "Just off out",
    "stage": "3d",
    "after": {
     "beat": "doc-1",
@@ -554,9 +681,9 @@
    "n": 3,
    "event": {
     "id": "arc-doc-3",
-    "title": "Mum's kitchen",
+    "title": "Just off out",
     "category": "fame",
-    "place": "home:mums-kitchen",
+    "place": "home:door",
     "size": "big",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -568,7 +695,7 @@
      ]
     },
     "setup": [
-     "Week nine. The director wants a scene at your mum's. \"Her making your tea. Real. Ten minutes.\" The van is already outside her house."
+     "Your mum's road. The van's across next door's drive. She's on the front step with her coat on and her arms folded."
     ],
     "talk": {
      "start": "m1",
@@ -576,27 +703,21 @@
       "m1": {
        "who": "mum",
        "say": [
-        "Your mum is at the front door in her apron with her arms folded. She looks at you, then the van, then you.",
-        "{if told(no-cameras)}\"You promised me. No cameras in my kitchen.\"{/if}",
-        "{if told(theyll-pay-you)}\"They'll pay me, you said. Not for this they won't.\"{/if}"
+        "\"I'm just off out,\" she says. She doesn't go anywhere.",
+        "{if told(no-cameras)}\"You said,\" she says.{/if}",
+        "{if told(theyll-pay-you)}\"How much did you say it was?\" she says.{/if}"
        ],
        "replies": [
         {
-         "id": "mumsay",
-         "label": "\"Not the kitchen. Film us on the step.\"",
+         "id": "step",
+         "label": "\"Do it out here. On the step.\"",
          "tone": "kind",
          "end": "mumsay"
         },
         {
          "id": "in",
-         "label": "\"Ten minutes, Mum. That's all.\"",
+         "label": "\"It's ten minutes, Mum.\"",
          "tone": "reckless",
-         "end": "in"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
          "end": "in"
         },
         {
@@ -604,25 +725,37 @@
          "label": "\"Turn it off. All of it.\"",
          "tone": "brave",
          "goto": "m2"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at your shoes.",
+         "silent": true,
+         "end": "in"
         }
        ]
       },
       "m2": {
        "who": "agent",
        "say": [
-        "{agent.short} goes pale. \"You can't stop it at episode four. There's a contract.\""
+        "{agent.short} gets out of the car with his seat belt still on. \"Er, no. You can't. There's a contract. There's a bucket.\""
        ],
        "replies": [
         {
          "id": "step",
-         "label": "\"Fine. The step, not the kitchen.\"",
+         "label": "\"The step, then. Not the kitchen.\"",
          "tone": "calm",
          "end": "mumsay"
         },
         {
-         "id": "stop",
-         "label": "\"Watch me.\"",
+         "id": "keep",
+         "label": "\"Keep the bucket.\"",
          "tone": "fiery",
+         "end": "stopped"
+        },
+        {
+         "id": "stop",
+         "label": "\"Read it to me in the van.\"",
+         "tone": "cold",
          "end": "stopped"
         }
        ]
@@ -631,15 +764,15 @@
      "ends": {
       "mumsay": [
        {
-        "text": "They film you and your mum on her front step eating toast. Your mum asks for a copy of that bit for her sister.",
+        "text": "They film the pair of you eating toast on the front step in your coats. She tells the cameraman he's too thin. He goes home with half a cake.",
         "effects": {
          "fans": 2
         },
         "npc": [
          {
           "slot": "mum",
-          "respect": 4,
-          "bond": 8
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
@@ -658,7 +791,7 @@
       ],
       "in": [
        {
-        "text": "They film in the kitchen. Your mum is lovely and stiff and very aware of the grouting, and afterwards she doesn't ring you for a week.",
+        "text": "They're in there four hours. Somebody moves the bread bin. She rings you on the Thursday, and it's about the bread bin. She can't find anything.",
         "npc": [
          {
           "slot": "mum",
@@ -672,12 +805,19 @@
         },
         "promiseBroken": [
          "p-mums-kitchen"
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "let-the-cameras-in-my-kitchen",
+          "strength": 2
+         }
         ]
        }
       ],
       "stopped": [
        {
-        "text": "You pull out. It costs you most of the fee back and a lot of shouting. The van goes.",
+        "text": "The van goes. {agent.short} stays in his car with the windows up, on the phone, going up and down in his seat. They want the money back.",
         "effects": {
          "moneyWeeks": -6,
          "fame": -2
@@ -697,10 +837,7 @@
          "set": {
           "path": "pulled"
          }
-        },
-        "promiseBroken": [
-         "p-mums-kitchen"
-        ]
+        }
        }
       ]
      }
@@ -722,11 +859,11 @@
      }
     ]
    },
-   "hint": "The crew want your mum's kitchen"
+   "hint": "The van's outside your mum's"
   },
   {
    "id": "doc-4",
-   "title": "The row",
+   "title": "Biscuits",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -739,13 +876,13 @@
    "n": 4,
    "event": {
     "id": "arc-doc-4",
-    "title": "The row",
+    "title": "Biscuits",
     "category": "fame",
     "place": "compound:office",
     "size": "big",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "dial",
+    "screen": "telltale",
     "speaker": "manager",
     "trigger": {
      "when": [
@@ -753,8 +890,8 @@
      ]
     },
     "setup": [
-     "Week fourteen. You've been dropped. The camera woman is in the corridor outside the gaffer's office and the red light is on.",
-     "{if arc.path=='pulled'}There's no camera now. You've still been dropped.{/if}"
+     "{if !arc.path=='pulled'}The gaffer said no cameras outside his office. The red light's on, his door's open, and he's had his hair cut.{/if}",
+     "{if arc.path=='pulled'}There's no camera outside the gaffer's office any more. He's had his hair cut for nothing.{/if}"
     ],
     "talk": {
      "start": "r1",
@@ -762,28 +899,109 @@
       "r1": {
        "who": "manager",
        "say": [
-        "The gaffer looks past you at the red light. \"Shut the door. Then say what you came to say.\""
+        "{if !arc.path=='pulled'}\"Sit down! D'you want a biscuit?\" He's never offered anybody a biscuit. He says the next bit without moving his mouth. \"You're on the bench.\"{/if}",
+        "{if arc.path=='pulled'}\"You're on the bench,\" he says. There's a plate of biscuits on the desk. He's eaten most of them.{/if}"
        ],
        "replies": [
         {
          "id": "shut",
-         "label": "Shut the door on the camera.",
+         "label": "\"Can I shut the door?\"",
          "tone": "calm",
          "end": "shut"
         },
         {
-         "id": "open",
-         "label": "Leave it open and have it out.",
+         "id": "hair",
+         "label": "\"Nice haircut.\"",
+         "tone": "confident",
+         "end": "hair"
+        },
+        {
+         "id": "what",
+         "label": "\"You what? What for?\"",
          "tone": "fiery",
          "end": "row"
+        },
+        {
+         "id": "quiet",
+         "label": "Take a biscuit.",
+         "silent": true,
+         "end": "fair"
         }
-       ]
+       ],
+       "screen": "dial"
       }
      },
      "ends": {
+      "fair": [
+       {
+        "if": "arc.path=='pulled'",
+        "text": "\"Shut the door on your way,\" he says. He's looking at himself in the window.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": 0
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       },
+       {
+        "text": "\"Lovely,\" he says, for the camera. \"Always here for a chat.\" He takes the plate back before you've got to the door.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": 0
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ],
       "shut": [
        {
-        "text": "You shut the door. You have it out with him in private and he puts you on the bench on Saturday. The episode has four minutes of a closed door.",
+        "if": "arc.path=='pulled'",
+        "text": "You shut the door. It takes four minutes. Nobody films it.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": 0
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       },
+       {
+        "text": "You shut the door. They film that. You can hear somebody in the corridor saying, \"That's lovely.\"",
         "effects": {
          "boss": 2
         },
@@ -797,12 +1015,93 @@
          "set": {
           "row": 0
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ],
+      "hair": [
+       {
+        "if": "arc.path=='pulled'",
+        "text": "\"What haircut?\" he says.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": 0
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       },
+       {
+        "text": "\"What haircut?\" he says. He says it on the trailer as well. By Monday four million people have watched him say it.",
+        "effects": {
+         "boss": -3,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -2,
+          "grudge": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "rowed-with-me-on-camera",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": 1
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ],
       "row": [
        {
-        "text": "You have it out with the door open. He calls you a word they have to bleep. By Monday the clip has four million views.",
+        "if": "arc.path=='pulled'",
+        "text": "You have it out with him. It's a good one, as well. The whole corridor gets it for nothing.",
+        "effects": {
+         "boss": -4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -4,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": 0
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       },
+       {
+        "text": "He forgets about the camera. So do you. By Monday four million people have watched him throw a biscuit at you.",
         "effects": {
          "boss": -6,
          "fame": 5
@@ -825,6 +1124,10 @@
          "set": {
           "row": 1
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ]
@@ -847,11 +1150,11 @@
      }
     ]
    },
-   "hint": "The crew want the row with the gaffer"
+   "hint": "The gaffer wants you, and he's had his hair cut"
   },
   {
    "id": "doc-5",
-   "title": "It comes out",
+   "title": "He's got a line",
    "stage": "phone",
    "after": {
     "beat": "doc-1",
@@ -863,13 +1166,13 @@
    "n": 5,
    "event": {
     "id": "arc-doc-5",
-    "title": "It comes out",
+    "title": "He's got a line",
     "category": "fame",
     "place": "home:sofa",
     "size": "big",
     "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "phone-call",
+    "screen": "telltale",
     "speaker": "agent",
     "trigger": {
      "when": [
@@ -877,21 +1180,80 @@
      ]
     },
     "setup": [
-     "A season on. The documentary comes out on a Friday. The dressing room watches all eight episodes on the coach to an away game.",
-     "{if arc.path=='pulled'}It came out without you in the end, four episodes about a lad at another club and one about you pulling out.{/if}",
-     "{if arc.row==1}Episode seven is the door.{/if}"
+     "{if !arc.path=='pulled'}It's on tonight. All eight.{/if}{if arc.path=='pulled'}It's on tonight. They got another lad for it. You're still in the first one, opening your door.{/if}",
+     "{if arc.row==1 && !arc.path=='pulled'}Episode seven's called THE GAFFER.{/if}",
+     "{if !arc.mum==1 && !arc.path=='pulled'}Your mum's rung twice. She wants to know if you can see the grouting.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "watch",
-      "label": "Watch it with the lads.",
-      "tone": "confident",
-      "outcomes": [
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ],
+    "talk": {
+     "start": "a1",
+     "nodes": {
+      "a1": {
+       "who": "agent",
+       "say": [
+        "\"Listen. Listen! Are you watching it?\" There's a party going on behind {agent.short}. \"I'm in it! I've got a line!\""
+       ],
+       "replies": [
+        {
+         "id": "lads",
+         "label": "Watch it with the lads.",
+         "tone": "confident",
+         "end": "lads"
+        },
+        {
+         "id": "mums",
+         "label": "Watch it round your mum's.",
+         "tone": "kind",
+         "end": "mums"
+        },
+        {
+         "id": "bed",
+         "label": "\"I'm asleep.\"",
+         "tone": "calm",
+         "end": "bed"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lads": [
        {
-        "if": "arc.row==1 && !arc.path=='pulled'",
-        "text": "They cheer the bucket and boo the gaffer. The gaffer watches episode seven at the front of the coach and doesn't turn round.",
+        "if": "arc.path=='pulled'",
+        "text": "They've got it on in the canteen. Somebody turns it over when you come in. They all sit and watch a programme about cheese.",
         "effects": {
-         "team": 2,
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "pulled-it"
+        },
+        "cutscene": "cs-canteen"
+       },
+       {
+        "if": "arc.row==1",
+        "text": "Somebody's made the gaffer's bit their ringtone. On Monday he's halfway through telling you all something, and it goes off.",
+        "effects": {
+         "team": 3,
          "boss": -2
         },
         "npc": [
@@ -903,11 +1265,11 @@
         "arc": {
          "end": "the-row"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-dressing-room"
        },
        {
-        "if": "!arc.path=='pulled'",
-        "text": "They cheer the bucket and the toast on your mum's step. Somebody's mum texts yours.",
+        "if": "arc.mum==1",
+        "text": "They cheer the bucket. They cheer your mum more. By Friday somebody's had HE'S TOO THIN put on a T-shirt.",
         "effects": {
          "team": 3,
          "fans": 3
@@ -925,14 +1287,39 @@
         "arc": {
          "end": "the-good-one"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-canteen"
        },
        {
-        "text": "They watch the episode about you pulling out and go quiet when you walk past.",
+        "text": "They cheer the bucket. Then somebody asks who does your mum's grouting. Then they all do.",
         "effects": {
-         "team": -1
+         "team": 2,
+         "fans": 2
         },
         "npc": [
+         {
+          "slot": "agent",
+          "bond": 4
+         },
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "the-grouting"
+        },
+        "cutscene": "cs-canteen"
+       }
+      ],
+      "mums": [
+       {
+        "if": "arc.path=='pulled'",
+        "text": "You're on for nine seconds, and then she turns it off. \"That was good,\" she says.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         },
          {
           "slot": "agent",
           "grudge": 2
@@ -941,19 +1328,33 @@
         "arc": {
          "end": "pulled-it"
         },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     },
-     {
-      "id": "dont",
-      "label": "Don't watch it.",
-      "tone": "calm",
-      "outcomes": [
+        "cutscene": "cs-sofa-text"
+       },
        {
-        "if": "arc.row==1 && !arc.path=='pulled'",
-        "text": "You go to bed. In the morning your phone has two hundred messages about episode seven.",
+        "if": "!arc.mum==1",
+        "text": "She watches it stood by the door with her coat on. \"You can see it,\" she says. You can't see it.",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "the-grouting"
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "if": "arc.row==1",
+        "text": "She watches episode seven through her fingers. \"He's had his hair cut,\" she says.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         },
          {
           "slot": "manager",
           "grudge": 2
@@ -962,55 +1363,95 @@
         "arc": {
          "end": "the-row"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-sofa-text"
        },
        {
-        "if": "!arc.path=='pulled'",
-        "text": "You never watch it. Your mum watches it four times.",
+        "text": "She watches herself with her hand over her mouth. Then she rings her sister, and holds the phone up to the telly, and watches it again.",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": 6
          }
         ],
         "arc": {
          "end": "the-good-one"
         },
-        "cutscene": "cs-drive-past"
-       },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "bed": [
        {
-        "text": "You don't watch it. {agent.short} sends you the viewing figures for the other lad's anyway.",
+        "if": "arc.path=='pulled'",
+        "text": "He sends you the viewing figures anyway. He sends them on the Saturday as well.",
         "npc": [
          {
           "slot": "agent",
-          "bond": 1
+          "bond": -1
          }
         ],
         "arc": {
          "end": "pulled-it"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "if": "arc.row==1",
+        "text": "In the morning you've got two hundred messages. They're all about episode seven. One's from the gaffer. It just says \"what haircut\"",
+        "npc": [
+         {
+          "slot": "manager",
+          "grudge": 2
+         }
+        ],
+        "effects": {
+         "boss": -1
+        },
+        "arc": {
+         "end": "the-row"
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "if": "arc.mum==1",
+        "text": "You never see it. Your mum's seen it four times. She does you the good bits, with the voices.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "end": "the-good-one"
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "text": "You never see it. Your mum has. She's had a man round to look at the grouting.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "effects": {
+         "fans": 1
+        },
+        "arc": {
+         "end": "the-grouting"
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "agent",
-      "pick": "agent"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the documentary comes out"
+   "hint": "It's on tonight"
   }
  ]
 }

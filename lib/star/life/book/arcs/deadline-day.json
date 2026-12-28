@@ -1,8 +1,8 @@
 {
  "id": "arc-deadline-day",
- "title": "Deadline day",
+ "title": "It's you they want",
  "owner": "agent",
- "summary": "It's the last night of the summer window and your agent is ringing every twenty minutes about a club that might want you. A season on, the same club comes up again.",
+ "summary": "Your agent's on two phones. There's a club, he says, and it's you they want. Nobody else. He's saying the same thing on the other phone.",
  "size": "small",
  "about": {
   "who": [
@@ -45,25 +45,25 @@
  "ends": [
   {
    "id": "the-other-one",
-   "title": "The other one",
-   "text": "A club nearly went for you on deadline day. They went for a lad in Belgium."
+   "title": "The lad from Belgium",
+   "text": "You've got the lad from Belgium's number now. Whatever {agent.short} sends you, you send him. He's always got it already."
   },
   {
    "id": "stayed-put",
-   "title": "Stayed put",
-   "text": "On deadline day you told your agent you were happy where you were, and you still are."
+   "title": "Nobody else",
+   "text": "It's you they want, says {agent.short}. Nobody else. He says it about once a month."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ddy-1",
-   "title": "Eleven o'clock",
+   "title": "Nobody else",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-ddy-1",
-    "title": "Eleven o'clock",
+    "title": "Nobody else",
     "category": "agent",
     "place": "home:sofa",
     "size": "small",
@@ -80,7 +80,7 @@
      ]
     },
     "setup": [
-     "Last night of the summer window. {agent.name} has rung six times since tea. He says a club is interested. He won't say which one on the phone."
+     "It's {agent.name}. It's his sixth go tonight. He's got two phones on, and he's eating something with a crunch."
     ],
     "talk": {
      "start": "a1",
@@ -88,24 +88,24 @@
       "a1": {
        "who": "agent",
        "say": [
-        "\"They want to know if you'd talk. Not sign. Talk. I need a yes or a no by eleven or they go for the lad in Belgium.\""
+        "\"It's you they want, champ,\" he says. \"Nobody else. Hang on.\" He puts you down on something. \"It's you they want,\" you can hear him saying. \"Nobody else.\""
        ],
        "replies": [
         {
-         "id": "talk",
-         "label": "\"I'll talk.\"",
+         "id": "who",
+         "label": "\"Who wants me?\"",
          "tone": "confident",
          "goto": "a2"
         },
         {
-         "id": "who",
-         "label": "\"Who is it?\"",
+         "id": "other",
+         "label": "\"Who are you talking to?\"",
          "tone": "honest",
          "goto": "a3"
         },
         {
          "id": "stay",
-         "label": "\"I'm happy here.\"",
+         "label": "\"I'm all right where I am.\"",
          "tone": "calm",
          "end": "stay"
         },
@@ -117,43 +117,69 @@
         }
        ]
       },
-      "a3": {
+      "a2": {
        "who": "agent",
        "say": [
-        "\"Can't say. Big kit, small stadium, nice chairman. That's all you're getting.\""
+        "\"Can't say, big man. Not on the phone. Big kit. Small car park.\" The other one's ringing. \"They need a yes by eleven or they go to Belgium.\""
        ],
        "replies": [
         {
-         "id": "talk",
-         "label": "\"Fine. I'll talk.\"",
+         "id": "yes",
+         "label": "\"Go on, then. Yes.\"",
          "tone": "confident",
-         "goto": "a2"
+         "goto": "a4"
         },
         {
          "id": "stay",
-         "label": "\"Then no.\"",
+         "label": "\"Nah. Tell them no.\"",
          "tone": "calm",
          "end": "stay"
         }
        ]
       },
-      "a2": {
+      "a3": {
        "who": "agent",
        "say": [
-        "Ten to eleven. He rings back. \"They've gone for the lad in Belgium.\""
+        "\"What? Nobody. My sister,\" he says. You can hear a lad. \"Is this the one with the small car park?\" the lad's saying."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Tell them yes, then.\"",
+         "tone": "confident",
+         "goto": "a4"
+        },
+        {
+         "id": "puton",
+         "label": "\"Put your sister on.\"",
+         "tone": "reckless",
+         "end": "puton"
+        },
+        {
+         "id": "stay",
+         "label": "\"Tell them no.\"",
+         "tone": "calm",
+         "end": "stay"
+        }
+       ]
+      },
+      "a4": {
+       "who": "agent",
+       "say": [
+        "It's ten to eleven. \"Right. They've gone to Belgium,\" he says. \"I always said. It was never you they wanted.\""
        ],
        "replies": [
         {
          "id": "ok",
          "label": "\"Good luck to him.\"",
-         "tone": "calm",
+         "tone": "kind",
          "end": "missed"
         },
         {
          "id": "angry",
-         "label": "\"You said eleven.\"",
+         "label": "\"You said ELEVEN.\"",
          "tone": "fiery",
-         "end": "missed"
+         "end": "angry"
         }
        ]
       }
@@ -161,14 +187,14 @@
      "ends": {
       "stay": [
        {
-        "text": "He sighs down the phone. In the morning the gaffer finds out you were asked and said no, and he puts you in the team.",
+        "text": "\"I'll tell them you're thinking,\" he says. In the morning the gaffer's by your car. \"I hear you're thinking,\" he says. \"Well, stop it.\" You're in the team.",
         "effects": {
          "boss": 2
         },
         "npc": [
          {
           "slot": "agent",
-          "bond": -2
+          "bond": -3
          },
          {
           "slot": "manager",
@@ -189,13 +215,50 @@
         }
        }
       ],
+      "puton": [
+       {
+        "text": "He's nice, the lad in Belgium. He's got all the same texts as you. He's got the same thumbs up. \"What have you two been SAYING?\" says {agent.short}, when he gets the phone back.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "lad"
+         }
+        }
+       }
+      ],
       "missed": [
        {
-        "text": "You go to bed at midnight with the phone on your chest. Nobody at the club ever knows.",
+        "text": "There's a text, at ten past twelve. \"its you they want\" it says. Then there's another one. \"sorry wrong lad\" it says.",
         "npc": [
          {
           "slot": "agent",
           "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "missed"
+         }
+        }
+       }
+      ],
+      "angry": [
+       {
+        "text": "\"It IS eleven,\" he says. \"In Belgium.\"",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -2,
+          "respect": 2
          }
         ],
         "arc": {
@@ -225,91 +288,36 @@
   },
   {
    "id": "ddy-2",
-   "title": "The lad in Belgium",
+   "title": "The cafe at six",
    "stage": "3d",
    "after": {
     "beat": "ddy-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ddy-2",
-    "title": "The lad in Belgium",
+    "title": "The cafe at six",
     "category": "agent",
-    "place": "stadium:pitch",
+    "place": "town:cafe",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "agent",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "A season on. You play against the club that wanted you. Their striker, the lad from Belgium, has scored nine all season.",
-     "{if arc.path=='stayed'}The gaffer hasn't dropped you since that night.{/if}"
+     "{agent.short} said the cafe by the station, at six. It's ten past. There's a lad at the next table with a big coat on. He's looking at the door as well.",
+     "{if arc.path=='lad'}\"Hello,\" he says. You know the voice. \"I am the sister.\"{/if}{if !arc.path=='lad'}\"I'm from Belgium,\" he says.{/if} He's got his phone on the table. So have you."
     ],
-    "choices": [
-     {
-      "id": "swap",
-      "label": "Swap shirts with the lad from Belgium.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "He knows exactly who you are. \"You were the other one,\" he says, and laughs. He has a lovely shirt.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "the-other-one"
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ]
-     },
-     {
-      "id": "agent",
-      "label": "Ring your agent from the coach.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='missed'",
-        "text": "\"I told you,\" {agent.short} says, before you've said anything. You can hear he's been waiting a year to say it.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-other-one"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "\"Happy?\" he asks. You say yes and ask him about his holiday.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "end": "stayed-put"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -320,9 +328,101 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "agent",
+       "say": [
+        "They both go at once. \"nearly there champ\" it says, on yours. \"its you they want\" He turns his round, so you can see. \"nearly there champ\""
+       ],
+       "replies": [
+        {
+         "id": "swap",
+         "label": "Swap phones with him.",
+         "tone": "reckless",
+         "end": "swap"
+        },
+        {
+         "id": "coffee",
+         "label": "\"D'you want a coffee?\"",
+         "tone": "kind",
+         "end": "coffee"
+        },
+        {
+         "id": "wait",
+         "label": "\"He'll be here in a minute.\"",
+         "tone": "calm",
+         "end": "wait"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "swap": [
+       {
+        "text": "They go again. You say yes to his, and he says no to yours. {agent.short}'s outside the window, with one at each ear. He has a look at one, and he has a look at the other. Then he walks off.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-other-one"
+        }
+       }
+      ],
+      "coffee": [
+       {
+        "if": "arc.path=='missed'",
+        "text": "He's been there a few weeks, with the big kit. You ask him what it's like. He has a think. \"It is a VERY small car park,\" he says.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "the-other-one"
+        }
+       },
+       {
+        "text": "He never went, either. He's never found out who it was. You go through all of them, the pair of you, by the size of the car park. They've got to ask you to leave.",
+        "effects": {
+         "energy": -1
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "the-other-one"
+        }
+       }
+      ],
+      "wait": [
+       {
+        "text": "He's there by twenty to seven. He looks at you, and he looks at the lad. \"PERFECT,\" he says. \"You've met.\" He sits down and he has your cake.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "stayed-put"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the other club comes up"
+   "hint": "Your agent's late"
   }
  ]
 }

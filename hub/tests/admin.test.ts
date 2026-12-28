@@ -31,6 +31,13 @@ describe("groups and accounts", () => {
     w.as(H, "account.archive", { id: a.id }); w.as(H, "account.archive", { id: a.id, on: false }); w.as(H, "account.update", { id: a.id, byHand: true }); expect(w.as(H, "account.update", { id: a.id, byHand: false }).state).not.toBe("ok");
   });
   it("keeps times tidy and in order", () => { const a = add(); expect(w.as(H, "account.update", { id: a.id, times: ["18:00", "12:30", "18:00"] }).times).toEqual(["12:30", "18:00"]); expect(() => w.as(H, "account.update", { id: a.id, times: ["25:00"] })).toThrow("18:00"); });
+  it("two people change one account at once: only what is named changes", () => {
+    const a = add(), up = (who: typeof H, set: object) => w.as(who, "account.update", { id: a.id, ...set } as never);
+    up(H, { target: { short: 5 } }); up(helper, { target: { long: 1 } }); expect(up(H, { target: { short: 4 } }).target).toEqual({ short: 4, long: 1 }); expect(up(H, { target: { short: 0 } }).target).toEqual({ long: 1 }); expect(up(H, { target: { long: 0 } }).target).toBeNull();
+    up(H, { words: { footer: "Follow for more" } }); expect(up(helper, { words: { hashtags: ["football"] } }).words).toEqual({ footer: "Follow for more", hashtags: ["football"] }); expect(up(H, { words: { footer: "" } }).words).toEqual({ hashtags: ["football"] }); expect(up(H, { words: { hashtags: [] } }).words).toBeNull();
+    up(H, { addTime: "18:00" }); up(helper, { addTime: "12:30" }); expect(up(H, { addTime: "18:00" }).times).toEqual(["12:30", "18:00"]); expect(up(H, { dropTime: "18:00" }).times).toEqual(["12:30"]); expect(up(helper, { dropTime: "12:30" }).times).toBeNull();
+    for (let i = 0; i < 12; i++) up(H, { addTime: `${String(i + 8).padStart(2, "0")}:00` }); expect(() => up(H, { addTime: "21:00" })).toThrow("12 times already"); expect(up(H, { times: null }).times).toBeNull();
+  });
   it("a login is never in any answer", () => { const a = add(); joined(a.id); expect(JSON.stringify([list(), w.as(H, "today", {}), w.as(H, "basics", {}), w.as(H, "events.list", {})])).not.toContain("sealed-login"); });
   it("a viewer and a chat change nothing here, a member can't put an account away", () => {
     const a = add(); for (const who of [viewer, claude]) { expect(() => w.as(who, "account.add", { platform: "x", name: "X" })).toThrow(); expect(() => w.as(who, "group.save", { name: "X" })).toThrow(); expect(() => w.as(who, "account.update", { id: a.id, name: "X" })).toThrow(); }
@@ -86,7 +93,7 @@ describe("messages out", () => {
 
 /* ------------------------------------------------ the address book */
 const PW = "purple lemon train";
-const memory = (): Db => { const d = new DatabaseSync(":memory:"); let deep = 0; return { all: (s, ...a) => d.prepare(s).all(...(a as never[])) as never, run: (s, ...a) => { d.prepare(s).run(...(a as never[])); }, tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}; RELEASE ${n}`); throw e; } finally { deep--; } } }; };
+const memory = (): Db => { const d = new DatabaseSync(":memory:"); let deep = 0; return { all: (s, ...a) => d.prepare(s).all(...(a as never[])) as never, each: (s, row, ...a) => { for (const r of d.prepare(s).iterate(...(a as never[]))) row(r as never); }, run: (s, ...a) => { d.prepare(s).run(...(a as never[])); }, tx: (fn) => { const n = `s${deep++}`; d.exec(`SAVEPOINT ${n}`); try { const r = fn(); d.exec(`RELEASE ${n}`); return r; } catch (e) { d.exec(`ROLLBACK TO ${n}; RELEASE ${n}`); throw e; } finally { deep--; } } }; };
 describe("people and profiles", () => {
   let b: Book, now: number, kib: string, own: string, ids: Record<string, string>, T: Record<string, string>;
   /** The same steps the live address book takes: count first, then all or nothing. */
@@ -97,12 +104,20 @@ describe("people and profiles", () => {
   });
 
   it("opening an invite you don't need changes nothing, and it still works for the right person", () => {
-    const { token } = as(T.Harry!, "people.invite", { space: own, name: "Sam", role: "viewer" }); expect(b.lookInvite(token, T.Harry!)).toMatchObject({ signedInAs: "Harry", alreadyIn: true, name: "Sam" }); expect(() => b.acceptInvite(token, { asMe: T.Harry, device: "x" })).toThrow("already in Harry");
+    const { token } = as(T.Harry!, "people.invite", { space: own, name: "Sam", role: "viewer" }); expect(b.lookInvite(token, T.Harry!)).toMatchObject({ signedInAs: "Harry", alreadyIn: true, name: "Sam", handle: "harry" }); expect(() => b.acceptInvite(token, { asMe: T.Harry, device: "x" })).toThrow("already in Harry");
     expect(b.me(T.Harry!)!.spaces.find((s) => s.id === own)!.role).toBe("owner"); const S = b.acceptInvite(token, { login: "sam", password: PW, device: "x" })!; expect(b.me(S)!.spaces.map((s) => s.role)).toEqual(["viewer"]); expect(b.lookInvite(as(T.Harry!, "people.invite", { space: own, name: "Mikey" }).token, T.Mikey!)).toMatchObject({ signedInAs: "Mikey", alreadyIn: false });
   });
   it("the last one who runs a profile stays the one who runs it, whichever way it is tried", () => {
     expect(() => as(T.Harry!, "people.add", { space: own, personId: ids.Harry!, role: "viewer" })).toThrow("already here"); expect(() => as(T.Harry!, "people.set", { space: own, personId: ids.Harry!, role: "member", canApprove: true })).toThrow("Someone has to run"); expect(() => as(T.Harry!, "people.remove", { space: own, personId: ids.Harry! })).toThrow("Someone has to run");
     as(T.Harry!, "people.remove", { space: kib, personId: ids.Mikey! }); expect(() => as(T.Harry!, "people.remove", { space: kib, personId: ids.Harry! })).toThrow("Someone has to run"); as(T.Leo!, "people.remove", { space: kib, personId: ids.Leo! }); expect(b.me(T.Leo!)!.spaces).toEqual([]);
+  });
+  it("two people change what someone may do at once: only what is named changes", () => {
+    const leo = () => { const p = as(T.Harry!, "people.list", { space: kib }).people.find((x) => x.name === "Leo")!; return [p.role, p.canApprove]; }, set = (who: string, to: { role?: "owner" | "member" | "viewer"; canApprove?: boolean }) => as(T[who]!, "people.set", { space: kib, personId: ids.Leo!, ...to });
+    // Harry takes the yes away. Mikey's page still shows it, and Mikey makes him run the profile.
+    set("Harry", { canApprove: false }); set("Mikey", { role: "owner" }); expect(leo()).toEqual(["owner", false]); set("Mikey", { canApprove: true }); expect(leo()).toEqual(["owner", true]);
+    // Someone who only looks has no yes, and the old one doesn't come back by itself.
+    set("Harry", { role: "viewer" }); expect(leo()).toEqual(["viewer", false]); set("Harry", { canApprove: true }); expect(leo()).toEqual(["viewer", false]); set("Harry", { role: "member" }); expect(leo()).toEqual(["member", false]);
+    expect(() => as(T.Harry!, "people.set", { space: own, personId: ids.Leo!, canApprove: true })).toThrow("isn't here any more"); expect(() => as(T.Harry!, "people.set", { space: own, personId: ids.Harry!, role: "viewer" })).toThrow("Someone has to run");
   });
   it("only someone who runs it sees sign-in names and open invites", () => {
     as(T.Mikey!, "people.invite", { space: kib, name: "Sam", canApprove: true }); const o = as(T.Mikey!, "people.list", { space: kib }), m = as(T.Leo!, "people.list", { space: kib }); expect(o.people.map((p) => p.login)).toEqual(["harry", "leo", "mikey", "vee"]); expect(o.invites).toMatchObject([{ name: "Sam", canApprove: true }]); expect(m.people.map((p) => p.login)).toEqual([null, "leo", null, null]); expect(m.invites).toEqual([]);

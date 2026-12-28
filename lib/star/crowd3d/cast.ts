@@ -154,3 +154,19 @@ export function angleIndex(rel: number, a: { a0: number; step: number; n: number
   const d = ((deg - c + 180) % 360 + 360) % 360 - 180;
   return Math.max(0, Math.min(a.n - 1, Math.round((d + c - a.a0) / a.step)));
 }
+
+/**
+ * An eruption (a goal celebration's beats): from each beat, each fan a moment later by his own `phase` (0..1),
+ * the crowd leaps and lands together for a couple of seconds, most with both arms up. -> how high he is off his
+ * step (0..1 of the leap) and whether his arms are up. The cards' shader says the same sum (cards.ts VERT).
+ */
+export function erupt(beats: readonly number[], t: number, phase: number): { lift: number; up: boolean } {
+  let lift = 0, on = 0;
+  for (const b of beats) {
+    const a = t - b - phase * 0.3;
+    if (a <= 0 || a >= 2.6) continue;
+    lift = Math.max(lift, Math.max(0, Math.sin(a * 11)) * Math.exp(-a * 0.8));
+    on = 1;
+  }
+  return { lift, up: on > 0 && (phase * 7) % 1 > 0.22 };
+}

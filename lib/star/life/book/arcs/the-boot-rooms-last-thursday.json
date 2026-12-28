@@ -1,8 +1,8 @@
 {
  "id": "arc-the-boot-rooms-last-thursday",
- "title": "The last Thursday",
+ "title": "Have you seen any bats?",
  "owner": "kitman",
- "summary": "Your last seasons. The old boot room comes down in the summer for a building made of glass. The kit man is doing one last Thursday, tea and toast and boots on the pipes, and a box for the new place: everyone puts one thing in. A season on, the brass plate.",
+ "summary": "They're knocking the boot room down, and there's going to be a hub. {kitman.short} wants to know what a hub is. He'd also like to know if you've ever seen a bat in here.",
  "size": "medium",
  "about": {
   "who": [
@@ -47,25 +47,25 @@
  "ends": [
   {
    "id": "in-the-box",
-   "title": "In the box",
-   "text": "Something of yours is sealed in the wall of the new building, behind a brass plate, from the boot room's last Thursday."
+   "title": "Ssh",
+   "text": "There's a real one now. It's moved in with your sock. Everybody has to whisper, and that includes the gaffer."
   },
   {
    "id": "the-shelf",
-   "title": "The shelf",
-   "text": "The kit man rigged a radiator shelf in the new building. Your boots dry on it, and the box in the wall has yours in."
+   "title": "To be sure",
+   "text": "The man from the council still comes on a Thursday, to be sure. He's never seen one. He's up to three slices."
   },
   {
    "id": "not-on-the-plate",
-   "title": "Not on the plate",
-   "text": "You missed the boot room's last Thursday. Your name isn't on the brass plate."
+   "title": "Danger",
+   "text": "They can't knock it down till somebody's been up in that roof. Nobody will go up in that roof. The kit man goes in and out of the window."
   }
  ],
  "promises": {
   "p-thursday": {
    "id": "p-thursday",
    "to": "kitman",
-   "text": "Be at the boot room's last Thursday, with something for the box",
+   "text": "Be in the boot room on Thursday, at four. You've seen a bat",
    "due": {
     "weeks": [
      1,
@@ -75,29 +75,29 @@
    "keptBy": {
     "beat": "br-2-thursday",
     "ends": [
-     "boots",
-     "sheet",
-     "toast"
+     "six",
+     "sock",
+     "quiet"
     ]
    },
    "dueText": "Thursday, four o'clock",
-   "remind": "Last Thursday in the boot room is this week. Toast at four.",
+   "remind": "It's Thursday. The man from the council's here at four. You've seen a bat.",
    "kept": {
-    "text": "You said you'd be there Thursday, and you brought something for the box.",
+    "text": "You were in the boot room for four o'clock. So was your sock.",
     "npc": [
      {
       "slot": "kitman",
-      "bond": 6,
+      "bond": 4,
       "respect": 4
      }
     ]
    },
    "broken": {
-    "text": "You told the kit man you'd be at the last Thursday.",
+    "text": "He'd told the man you were the one who'd seen it.",
     "npc": [
      {
       "slot": "kitman",
-      "bond": -10
+      "bond": -8
      }
     ],
     "remember": [
@@ -113,11 +113,11 @@
  "beats": [
   {
    "id": "br-1-notice",
-   "title": "The notice",
+   "title": "What's a hub?",
    "n": 1,
    "event": {
     "id": "arc-br-1-notice",
-    "title": "The notice",
+    "title": "What's a hub?",
     "category": "club",
     "place": "compound:boot-room",
     "size": "medium",
@@ -131,9 +131,8 @@
      ]
     },
     "setup": [
-     "A notice taped to the boot room door: the old block comes down in the summer for a new performance centre. Glass, a cryo chamber, a coffee machine that knows your name.",
-     "{kitman.name} is reading it with his glasses on his head, which means he's read it a few times.",
-     "{if mem(kitman,'a-hundred-on-the-door')}Your hundred is still written on the inside of this door, in his marker. They'll take that too.{/if}"
+     "There's a notice on the boot room door. The whole block's coming down. There's going to be a hub.",
+     "{if mem(kitman,'a-hundred-on-the-door')}It's the kit room as well. That's got your hundred on the back of the door.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -141,27 +140,99 @@
       "n1": {
        "who": "kitman",
        "say": [
-        "\"Forty years of Thursdays in here. Tea, toast, boots on the pipes. Last Thursday's the one before they lock it. I'm doing a box for the new building. Everyone puts one thing in. Will you come?\""
+        "\"What's a hub?\" says {kitman.short}. He's got the toaster under his arm."
+       ],
+       "replies": [
+        {
+         "id": "room",
+         "label": "\"It's like a room.\"",
+         "tone": "honest",
+         "goto": "n2",
+         "set": [
+          "room"
+         ]
+        },
+        {
+         "id": "glass",
+         "label": "\"It's all glass. It's nice.\"",
+         "tone": "calm",
+         "goto": "n2",
+         "set": [
+          "glass"
+         ]
+        },
+        {
+         "id": "toast",
+         "label": "\"Where are you going with that?\"",
+         "tone": "confident",
+         "goto": "n2",
+         "set": [
+          "toast"
+         ]
+        }
+       ]
+      },
+      "n2": {
+       "who": "kitman",
+       "say": [
+        "{if said:room}\"We've GOT a room,\" he says.{/if}{if said:glass}\"Where d'you put your pipes?\" he says. \"In glass?\"{/if}{if said:toast}\"Nowhere,\" he says.{/if} He has a look down the corridor, and he shuts the door.",
+        "\"Look, have you ever seen a bat in here?\""
+       ],
+       "replies": [
+        {
+         "id": "cricket",
+         "label": "\"What, a cricket bat?\"",
+         "tone": "calm",
+         "goto": "n3",
+         "set": [
+          "cricket"
+         ]
+        },
+        {
+         "id": "no",
+         "label": "\"No.\"",
+         "tone": "honest",
+         "goto": "n3",
+         "set": [
+          "no"
+         ]
+        },
+        {
+         "id": "why",
+         "label": "\"Why have you shut the door?\"",
+         "tone": "confident",
+         "goto": "n3",
+         "set": [
+          "why"
+         ]
+        }
+       ]
+      },
+      "n3": {
+       "who": "kitman",
+       "say": [
+        "{if said:cricket}\"The other sort,\" he says.{/if}{if said:no}\"Well, have a think,\" he says.{/if}{if said:why}\"In case one gets out,\" he says.{/if}",
+        "\"If there's bats, right, they can't touch it. It's the law. There's a man coming Thursday with a torch on his head.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll be there Thursday. I'll bring something.\"",
+         "label": "\"What time Thursday?\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-thursday",
-         "told": "be-there"
+         "told": "be-there",
+         "promise": "p-thursday"
         },
         {
          "id": "maybe",
-         "label": "\"If I'm not at the physio. I'll try.\"",
+         "label": "\"I'm not lying to the council.\"",
          "tone": "honest",
          "end": "maybe",
          "told": "ill-try"
         },
         {
          "id": "no",
-         "label": "\"It's a room. They'll build a better one.\"",
+         "label": "\"It's a hub. You'll like it.\"",
          "tone": "cold",
          "end": "no",
          "told": "just-a-room"
@@ -172,7 +243,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Toast's at four.\" He writes your name on the list on the back of the notice, under the groundsman's.",
+        "text": "\"Four,\" he says. \"You've seen one. You don't know what colour.\"",
         "npc": [
          {
           "slot": "kitman",
@@ -188,7 +259,7 @@
       ],
       "maybe": [
        {
-        "text": "\"Try, then.\" He doesn't write your name down. He writes a question mark.",
+        "text": "\"Nobody's asking you to LIE,\" he says. \"You can just stand there.\"",
         "npc": [
          {
           "slot": "kitman",
@@ -204,7 +275,7 @@
       ],
       "no": [
        {
-        "text": "\"They will.\" He puts his glasses back on his nose and goes in. You hear him put the kettle on for one.",
+        "text": "\"Right,\" he says. He goes back in. You can hear him plugging the toaster in again.",
         "npc": [
          {
           "slot": "kitman",
@@ -246,7 +317,7 @@
   },
   {
    "id": "br-2-thursday",
-   "title": "The last Thursday",
+   "title": "Four o'clock",
    "after": {
     "beat": "br-1-notice",
     "weeks": [
@@ -257,13 +328,13 @@
    "n": 2,
    "event": {
     "id": "arc-br-2-thursday",
-    "title": "The last Thursday",
+    "title": "Four o'clock",
     "category": "club",
     "place": "compound:boot-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kitman",
     "trigger": {
      "when": [
@@ -271,98 +342,93 @@
      ]
     },
     "setup": [
-     "Thursday, four o'clock. The pipes are on full for the last time. Toast on a plate, a big brown teapot, eight of the old lot squeezed in. {groundsman.name} has brought a bottle of something in a paper bag.",
-     "In the middle of the floor there's a metal box with a lid, and a label in capitals: BOOT ROOM. OPEN IN FIFTY YEARS.",
-     "{if told(be-there)}{kitman.short} texted at three: \"You said Thursday.\"{/if}{if told(ill-try)}{kitman.short} texted at three: \"You said you'd try.\"{/if}{if told(just-a-room)}{kitman.short} texted at three: \"Just a room. Come anyway.\"{/if}"
+     "Thursday, four o'clock. There's a van from the council outside the boot room. You can smell the toast from the car park."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "boots",
-      "label": "Put in your first-goal boots.",
-      "tone": "kind",
-      "requires": [
-       "book('first-goal-boots-at-auction')"
-      ],
-      "outcomes": [
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ],
+    "talk": {
+     "start": "d",
+     "nodes": {
+      "d": {
+       "who": "kitman",
+       "say": [
+        "{if arc.coming==1}\"Right, you've seen one,\" says {kitman.short}.{/if}{if arc.coming==0}\"Right, just stand there,\" says {kitman.short}.{/if}{if arc.coming==-1}\"I'm not talking to you,\" says {kitman.short}.{/if} He's got hold of your sleeve."
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "Go in.",
+         "tone": "kind",
+         "goto": "i"
+        },
+        {
+         "id": "colour",
+         "label": "\"What colour was it?\"",
+         "tone": "confident",
+         "goto": "i",
+         "set": [
+          "colour"
+         ]
+        },
+        {
+         "id": "home",
+         "label": "\"I'm off home.\"",
+         "tone": "cold",
+         "end": "skip"
+        }
+       ]
+      },
+      "i": {
+       "who": "kitman",
+       "say": [
+        "{if said:colour}\"Don't overdo it,\" he says.{/if}",
+        "There are eight of you in there, and a man with a torch on his head. Something's squeaking, up in the roof. It's {groundsman.name}.",
+        "\"Right, so has anybody actually SEEN one?\" says the man. There's something small and black on the pipe, hanging upside down. It's your sock."
+       ],
+       "replies": [
+        {
+         "id": "six",
+         "label": "\"About six. They come for the toast.\"",
+         "tone": "lie",
+         "end": "six"
+        },
+        {
+         "id": "sock",
+         "label": "\"That's my sock.\"",
+         "tone": "honest",
+         "end": "sock"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "six": [
        {
-        "text": "The boots your dad won back at the auction. You put them in the box with the laces still done up. {kitman.short} goes very quiet and very busy with the teapot.",
+        "text": "\"SIX?\" says the man. He writes it down. He shines his torch on the sock, and he turns it off again. \"It's asleep,\" he says. He goes out backwards, on his tiptoes.",
         "effects": {
-         "team": 4,
-         "reputation": 3
+         "reputation": -1
         },
         "npc": [
          {
           "slot": "kitman",
           "bond": 10,
-          "respect": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kitman",
-          "tag": "put-his-first-boots-in-the-box",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "thing": "boots"
-         }
-        },
-        "cutscene": "cs-kit-room"
-       }
-      ]
-     },
-     {
-      "id": "sheet",
-      "label": "Put in a team sheet from your first season.",
-      "tone": "humble",
-      "outcomes": [
-       {
-        "text": "Creased, coffee-ringed, your name near the bottom in the subs. Everyone has to read it. The groundsman finds himself on it as a ball boy.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "kitman",
-          "bond": 8
-         },
-         {
-          "slot": "groundsman",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kitman",
-          "tag": "put-his-first-team-sheet-in",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "thing": "sheet"
-         }
-        },
-        "cutscene": "cs-hand-over"
-       }
-      ]
-     },
-     {
-      "id": "toast",
-      "label": "Put in a slice of toast. For the laugh.",
-      "tone": "reckless",
-      "outcomes": [
-       {
-        "text": "Toast, in a sandwich bag, labelled. The room cries laughing. In fifty years someone will open this and be very confused, which is the point.",
-        "effects": {
-         "team": 5
-        },
-        "npc": [
-         {
-          "slot": "kitman",
-          "bond": 6
+          "respect": 4
          },
          {
           "slot": "groundsman",
@@ -378,24 +444,58 @@
         ],
         "arc": {
          "set": {
-          "thing": "toast"
+          "thing": "six"
          }
         },
         "cutscene": "cs-kit-room"
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "You're at the physio. Don't go.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "sock": [
        {
-        "text": "You're on the physio bed at four. You can hear them singing through two walls. The box gets sealed without you.",
+        "text": "\"Is it?\" says the man. He gets up on a chair to look. He writes it down. SOCK. {kitman.short}'s gone outside. \"It's very good toast, is this,\" says the man.",
+        "effects": {
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "kitman",
-          "bond": -8
+          "bond": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "thing": "sock"
+         }
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "Nobody says anything. Then there's a big crack, and {groundsman.short}'s leg comes through the ceiling. It's got its welly on. Everybody has a look at it. The man writes it down.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         },
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "thing": "leg"
+         }
+        }
+       }
+      ],
+      "skip": [
+       {
+        "text": "You're in the car park when you hear the bang. {groundsman.short}'s leg's come through the boot room ceiling. The man from the council's writing it down.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -6
          }
         ],
         "remember": [
@@ -416,7 +516,44 @@
        }
       ]
      }
+    }
+   },
+   "hint": "There's a van from the council outside",
+   "stage": "3d"
+  },
+  {
+   "id": "br-3-new-building",
+   "title": "That's for other people",
+   "after": {
+    "beat": "br-2-thursday",
+    "weeks": [
+     4,
+     9
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-br-3-new-building",
+    "title": "That's for other people",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "There's a sign on the boot room door.",
+     "{if arc.thing=='six'}QUIET PLEASE, it says. BATS. The council's put a little wooden box up on the wall, for them to live in. The hub's going on the car park instead.{/if}",
+     "{if arc.thing=='sock'}SURVEY IN PROGRESS, it says. It's Thursday. The man from the council's in there, with his torch on. He's been every week, to be sure. He's brought his own jam.{/if}",
+     "{if !arc.thing=='six' && !arc.thing=='sock'}DANGER, it says. KEEP OUT. {kitman.short}'s halfway out of the window, with eleven shirts.{/if}"
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -427,52 +564,50 @@
       "slot": "groundsman",
       "pick": "groundsman"
      }
-    ]
-   },
-   "hint": "The boot room's last Thursday"
-  },
-  {
-   "id": "br-3-new-building",
-   "title": "The new building",
-   "after": {
-    "beat": "br-2-thursday",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-br-3-new-building",
-    "title": "The new building",
-    "category": "club",
-    "place": "compound:corridor",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "kitman",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "A season on. The new building is all glass and quiet. The coffee machine does know your name, and says it wrong.",
-     "{kitman.short} has been given a room with no pipes. He's put a radiator shelf up anyway, and your boots are drying on it."
     ],
-    "choices": [
+    "variants": [
      {
-      "id": "look",
-      "label": "Find where the box went.",
-      "tone": "calm",
-      "outcomes": [
+      "if": "!sameClub",
+      "setupSwap": "You're back at your old club, for your shin pads. There's a sign on the boot room door."
+     }
+    ],
+    "talk": {
+     "start": "k",
+     "nodes": {
+      "k": {
+       "who": "kitman",
+       "say": [
+        "{if arc.thing=='six'}\"Ssh,\" he says.{/if}{if arc.thing=='sock'}\"Go on, say you've seen one,\" he says. He's not moving his mouth.{/if}{if !arc.thing=='six' && !arc.thing=='sock'}\"Oh, that's for other people, that sign,\" he says.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "Have a look.",
+         "tone": "calm",
+         "end": "look"
+        },
+        {
+         "id": "toast",
+         "label": "\"Is there any toast?\"",
+         "tone": "kind",
+         "end": "toast"
+        },
+        {
+         "id": "hub",
+         "label": "\"When are they starting the hub?\"",
+         "tone": "honest",
+         "end": "hub"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "look": [
        {
-        "if": "!arc.thing=='none'",
-        "text": "It's set into the wall by the door, behind a little brass plate. The plate says OLD BOOT ROOM, and lists the things inside. Yours is on it.",
+        "if": "arc.thing=='six'",
+        "text": "It's your sock in there, in the box. There's something asleep in the toe.",
         "effects": {
-         "team": 4,
-         "reputation": 3
+         "team": 2
         },
         "npc": [
          {
@@ -490,6 +625,7 @@
         "arc": {
          "end": "in-the-box"
         },
+        "cutscene": "cs-kit-room",
         "book": {
          "tag": "boot-room-box",
          "echo": {
@@ -498,20 +634,39 @@
            2
           ],
           "who": "kitman",
-          "line": "\"Polished the brass plate today. Your name's still on it. Forty-nine years to go. {kitman.signoff}\""
+          "line": "\"There's two of them now. You'd best bring the other sock. {kitman.signoff}\""
          }
         },
         "unlock": "old-boot-room"
        },
        {
-        "text": "It's set into the wall by the door, behind a brass plate. Your name's not on it. {kitman.short} says nothing about that, which is worse.",
-        "effects": {
-         "team": -2
-        },
+        "if": "arc.thing=='sock'",
+        "text": "There's something small and black on the pipe, hanging upside down. \"That's my other one,\" you say. \"Is it?\" says the man. He has another slice. \"I'd best come back next Thursday,\" he says.",
         "npc": [
          {
           "slot": "kitman",
-          "bond": -4
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "liked-my-shelf",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-shelf"
+        },
+        "cutscene": "cs-kit-room",
+        "unlock": "old-boot-room"
+       },
+       {
+        "text": "He gives you a bunk up. It's all still in there, the pipes and the pegs and your boots. There's a bit of a draught now. You can see where it's coming from. It's the shape of a leg.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
          }
         ],
         "remember": [
@@ -525,34 +680,71 @@
          "end": "not-on-the-plate"
         }
        }
-      ]
-     },
-     {
-      "id": "pipes",
-      "label": "Ask him to show you how he rigged the radiator shelf.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "toast": [
        {
-        "if": "!arc.thing=='none'",
-        "text": "He shows you, very proud. It's two brackets and a plank. The new building's manager has asked him twice to take it down. He won't. Neither would you.",
+        "if": "arc.thing=='six'",
+        "text": "You have to whisper for it. He's got the toaster wrapped up in four shirts, so it doesn't ping.",
         "effects": {
-         "team": 3
+         "team": 2
         },
         "npc": [
          {
           "slot": "kitman",
-          "bond": 10
+          "bond": 6
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "in-the-box"
+        },
+        "cutscene": "cs-kit-room",
+        "book": {
+         "tag": "boot-room-box",
+         "strength": 2
+        },
+        "unlock": "old-boot-room"
+       },
+       {
+        "if": "arc.thing=='sock'",
+        "text": "There's one slice left, and the man from the council's looking at it. You let him have it. {kitman.short} nods at you.",
+        "npc": [
          {
           "slot": "kitman",
-          "tag": "liked-my-shelf",
-          "strength": 3
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
          "end": "the-shelf"
+        },
+        "cutscene": "cs-kit-room",
+        "unlock": "old-boot-room"
+       },
+       {
+        "text": "It comes out of the window on the end of a broom.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "not-on-the-plate"
+        }
+       }
+      ],
+      "hub": [
+       {
+        "if": "arc.thing=='six'",
+        "text": "\"Keep your VOICE down,\" he says. They're starting on Monday. You've got to park outside the chip shop.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "in-the-box"
         },
         "book": {
          "tag": "boot-room-box",
@@ -561,18 +753,25 @@
         "unlock": "old-boot-room"
        },
        {
-        "text": "He shows you. It's a good shelf. He doesn't mention Thursday, and doesn't have to.",
+        "if": "arc.thing=='sock'",
+        "text": "\"Well, when he's finished,\" says {kitman.short}. \"When I've finished,\" says the man. He gets his jam out.",
         "npc": [
          {
           "slot": "kitman",
           "bond": 2
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "the-shelf"
+        },
+        "unlock": "old-boot-room"
+       },
+       {
+        "text": "\"Well, when somebody's been up in that roof,\" he says. \"Are you going up in that roof?\"",
+        "npc": [
          {
           "slot": "kitman",
-          "tag": "missed-the-last-thursday",
-          "strength": 3
+          "bond": 2
          }
         ],
         "arc": {
@@ -581,23 +780,10 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kitman",
-      "pick": "kitman"
-     },
-     {
-      "slot": "groundsman",
-      "pick": "groundsman"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the new building opens",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "There's a sign on the boot room door",
+   "stage": "3d"
   }
  ]
 }

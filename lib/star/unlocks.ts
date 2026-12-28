@@ -50,7 +50,7 @@ import { PACKED_APP } from "../app/packed";
  * A save part-way through the v0.24 order (no `gameFirst`) keeps that order.
  */
 import type { CareerState, CareerUnlocks } from "./types";
-import { LIFESTYLE_ITEMS, LIFESTYLE_ALL_LEVELS } from "./shopData";
+import { SHOP_ITEMS } from "./shopData";
 import { storyLockHint } from "./story";
 import { MONEY_SIGN } from "./money";
 
@@ -362,8 +362,7 @@ export function stepsFor(c: Pick<CareerState, "unlocks">): FirstStep[] {
 
 /** What your first phone costs in the shop. */
 export function phonePrice(): number {
-  const lv = LIFESTYLE_ALL_LEVELS.filter((i) => (i.baseId ?? i.id) === "phone").sort((a, b) => (a.level ?? 0) - (b.level ?? 0))[0];
-  return lv?.price ?? LIFESTYLE_ITEMS.find((i) => i.id === "phone")?.price ?? 0;
+  return SHOP_ITEMS.find((i) => i.baseId === "phone")?.price ?? 0;
 }
 
 /** How much more money the first phone needs (0 = you can buy it now). */
@@ -442,7 +441,7 @@ export function styleUnlockStar(base: string, lifestyleValue: number = valueOf(b
 }
 
 function valueOf(base: string): number {
-  return LIFESTYLE_ITEMS.find((i) => i.id === base)?.lifestyleValue ?? 0;
+  return SHOP_ITEMS.find((i) => i.baseId === base)?.lifestyleValue ?? 0;
 }
 
 /** The star rating needed for this item, or null when it is open. */
@@ -471,7 +470,8 @@ export const APP_STORE: { id: string; label: string; icon: string; note: string;
   { id: "sponsors", label: "Sponsors", icon: "🤝", note: "Deals and offers", price: 2500 },
   // Not in the packed phone app: no casino there at all (Mikey, 5 Nov 2026).
   ...(PACKED_APP ? [] : [{ id: "casino-menu", label: "Casino", icon: "🎰", note: "Slots, cards, racing", price: 3500 }]),
-  { id: "garden", label: "Garden", icon: "🌳", note: "Your garden and horse", price: 5000 },
+  // Never sold (card K7): your agent gives it to you after season 1 (giveGarden below).
+  { id: "garden", label: "Garden", icon: "🌳", note: "Your garden and horse", price: 0 },
   { id: "ownership", label: "Owner", icon: "🏛️", note: "Buy into clubs", price: 15000 },
 ];
 
@@ -508,8 +508,55 @@ export function markAppOpened(c: CareerState, id: string): CareerState {
 
 /** Pays for an app and puts it on the phone. Not enough money: nothing happens. */
 export function installApp(c: CareerState, id: string): CareerState {
-  if (!c.unlocks || c.unlocks.apps.includes(id)) return c;
+  if (!c.unlocks || c.unlocks.apps.includes(id) || appLock(c, id)) return c;
   const price = APP_STORE.find((a) => a.id === id)?.price ?? 0;
   if (c.money < price) return c;
   return { ...withU(c, { ...c.unlocks, apps: [...c.unlocks.apps, id] }), money: c.money - price };
+}
+
+// ── The free garden, and the casino at 18 (card K7, 25 Dec 2026) ───────────
+//
+// Harry, 28 Nov 2026: the garden comes free through the story, and the casino
+// waits until you are 18. The garden cost ★5,000, about 3.5 seasons of a
+// National League player's money, so many never saw it. Now it arrives with
+// the first new season, for everyone. The casino still costs ★3,500.
+// As everywhere here, a save from before the unlocks (no `unlocks`) keeps
+// everything open, and an app already paid for stays.
+
+type Rules = Pick<CareerState, "unlocks" | "season"> & { player: Pick<CareerState["player"], "age"> };
+
+/** How old you must be for the casino. */
+export const CASINO_AGE = 18;
+
+/** Why an app is not in the App Store for you yet, in a word or two; null = you can have it. */
+export function appLock(c: Rules, id: string): string | null {
+  if (!c.unlocks || appInstalled(c, id)) return null;
+  // from season 2 it can be taken here too, before the agent's message has had its turn on Home
+  if (id === "garden") return gardenGiftDue(c) ? null : "Free after season 1";
+  if (id === "casino-menu" && c.player.age < CASINO_AGE) return `From age ${CASINO_AGE}`;
+  return null;
+}
+
+/** Your agent has a garden for you: from season 2, once, if you have none. */
+export function gardenGiftDue(c: Rules): boolean {
+  return !!c.unlocks && c.season >= 2 && !c.unlocks.apps.includes("garden");
+}
+
+/** The garden is yours, free. */
+export function giveGarden(c: CareerState): CareerState {
+  if (!gardenGiftDue(c)) return c;
+  return withU(c, { ...c.unlocks!, apps: [...c.unlocks!.apps, "garden"], seen: [...c.unlocks!.seen, "garden-gift"] });
+}
+
+/**
+ * Why the casino's doors are shut (the garden's doors, the road, the app);
+ * null = walk in. The garden used to be a way in for anyone who had bought it;
+ * now it is free, so the doors need the Casino app, except for a garden that
+ * was paid for before, which keeps its way in from 18.
+ */
+export function casinoShut(c: Rules): string | null {
+  if (!c.unlocks || appInstalled(c, "casino-menu")) return null;
+  if (c.player.age < CASINO_AGE) return `Open to you at ${CASINO_AGE}`;
+  if (c.unlocks.apps.includes("garden") && !c.unlocks.seen.includes("garden-gift")) return null;
+  return "Add the Casino app on your phone";
 }

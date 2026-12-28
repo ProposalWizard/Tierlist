@@ -1,8 +1,8 @@
 {
  "id": "arc-the-guest-book",
- "title": "The guest book",
+ "title": "It was offside",
  "owner": "host",
- "summary": "A European night in Turin. Visiting players sign a guest book at the old training ground gate: a name and one line. The old full back who holds the pen has sent a card to the club that beat him in a final every year since. Seasons on, a photo of your page.",
+ "summary": "There's a man at the training ground gate in a wet suit. He's come over from Turin with a very big book, and he'd like your name and one line. He'd also like you to take a card to somebody. He was going to take it himself.",
  "size": "medium",
  "about": {
   "who": [
@@ -46,25 +46,25 @@
  "ends": [
   {
    "id": "your-line",
-   "title": "Your line",
-   "text": "Your line is in a guest book at an old training ground gate in Turin. A boy in a school blazer was reading it."
+   "title": "WHO?",
+   "text": "You're in the book. You're between Glasgow and somebody from Dundee. He says neither of them has ever come back."
   },
   {
    "id": "the-card",
-   "title": "The card",
-   "text": "You carried an old full back's card, by hand, to the club that beat him. Your dad and their old man talked for an hour."
+   "title": "The drawer",
+   "text": "The old fella in the club tie's got his card in a drawer. He locks the drawer."
   },
   {
    "id": "no-page",
-   "title": "He did not sign",
-   "text": "You wouldn't sign the guest book. There's a gap on the page, and a line in fountain pen."
+   "title": "Did not sign",
+   "text": "It's still there, in very good handwriting. People from all over the world have had a look at it."
   }
  ],
  "promises": {
   "p-card": {
    "id": "p-card",
    "to": "host",
-   "text": "Hand {host.short}'s card in, by hand",
+   "text": "Take {host.short}'s card in, by hand",
    "due": {
     "weeks": [
      1,
@@ -78,9 +78,9 @@
     ]
    },
    "dueText": "Within the month",
-   "remind": "His envelope is still on your passenger seat.",
+   "remind": "His envelope's still in your coat.",
    "kept": {
-    "text": "You said you'd hand his card in, and you drove it there.",
+    "text": "You said you'd take his card in, and you did.",
     "npc": [
      {
       "slot": "host",
@@ -90,7 +90,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd take his card by hand.",
+    "text": "You said by hand.",
     "npc": [
      {
       "slot": "host",
@@ -111,13 +111,13 @@
  "beats": [
   {
    "id": "gb-1-gate",
-   "title": "The guest book",
+   "title": "Do not press",
    "n": 1,
    "event": {
     "id": "arc-gb-1-gate",
-    "title": "The guest book",
+    "title": "Do not press",
     "category": "club",
-    "place": "stadium:tunnel",
+    "place": "compound:gate",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -129,8 +129,8 @@
      ]
     },
     "setup": [
-     "The day before the tie, the squad is taken to their old training ground. At the gate there's a wooden lectern with a leather book on it, and a man in a dark suit and a narrow tie holding a fountain pen out to you.",
-     "The book is open at a page from 1987. Somebody from Glasgow has written \"WE'LL BE BACK\" across two lines."
+     "There's a man at the gate in a suit, with a big book on a stand. He's come over from Turin with it. It's raining. He's got his umbrella over the book, and he's soaked.",
+     "It's open at 1987. Somebody from Glasgow's written WE'LL BE BACK, right across two lines."
     ],
     "talk": {
      "start": "n1",
@@ -138,41 +138,173 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name}. Full back, here, eleven years. Every visiting player signs. Your name, and one line. Whatever you like. In forty years somebody will read it.\""
+        "\"Everybody we play. Your name, please, and one line.\" He takes the lid off the pen for you. \"It is forty years old. Do not press.\""
        ],
        "replies": [
         {
          "id": "dad",
-         "label": "Write a line for your dad.",
+         "label": "Write \"Hello Dad\".",
          "tone": "kind",
-         "end": "dad"
+         "goto": "c1",
+         "var": {
+          "line": "dad"
+         }
         },
         {
          "id": "score",
-         "label": "Write the score you'll win by.",
+         "label": "Write \"SO WILL WE\", under Glasgow.",
          "tone": "confident",
-         "end": "score"
+         "goto": "c1",
+         "var": {
+          "line": "score"
+         }
         },
         {
          "id": "name",
-         "label": "Just your name.",
+         "label": "Just do your name.",
          "tone": "calm",
-         "end": "name"
+         "goto": "c1",
+         "var": {
+          "line": "name"
+         }
         },
         {
          "id": "no",
-         "label": "\"We're not here for that, mate.\"",
+         "label": "\"Look, I'm late, mate. Sorry.\"",
          "tone": "cold",
-         "end": "refused"
+         "goto": "c1",
+         "var": {
+          "line": "refused"
+         }
+        }
+       ]
+      },
+      "c1": {
+       "who": "host",
+       "say": [
+        "{if arc.line=='dad'}He reads it upside down. \"My father also,\" he says. He doesn't say what.{/if}{if arc.line=='score'}He reads it upside down. \"They did not come back,\" he says.{/if}",
+        "{if arc.line=='name'}He turns the book round, and he gets his glasses out. \"What does it say?\" he says.{/if}{if arc.line=='refused'}He asks the lad behind you how you spell your name.{/if}",
+        "Then he gets an envelope out of his coat. \"This is for a club, here. Two hours. They beat us in a final, my second season. I send them a card every year.\""
+       ],
+       "replies": [
+        {
+         "id": "says",
+         "label": "\"What does it say?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "take",
+         "label": "\"Give it here. I'll drop it in.\"",
+         "tone": "kind",
+         "end": "carry",
+         "promise": "p-card"
+        },
+        {
+         "id": "you",
+         "label": "\"You're here now. You take it.\"",
+         "tone": "honest",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c2": {
+       "who": "host",
+       "say": [
+        "\"Congratulations, again.\" He wipes the envelope on the dry bit of his sleeve. \"And, it was offside.\""
+       ],
+       "replies": [
+        {
+         "id": "was",
+         "label": "\"Was it?\"",
+         "tone": "honest",
+         "goto": "c4"
+        },
+        {
+         "id": "take",
+         "label": "\"Give it here. I'll drop it in.\"",
+         "tone": "kind",
+         "end": "carry",
+         "promise": "p-card"
+        },
+        {
+         "id": "you",
+         "label": "\"You're here now. You take it.\"",
+         "tone": "calm",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c3": {
+       "who": "host",
+       "say": [
+        "\"Yes. I went yesterday, in a taxi.\" He puts the lid back on the pen. \"I saw the door.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "\"Give it here.\"",
+         "tone": "kind",
+         "end": "carry",
+         "promise": "p-card"
+        },
+        {
+         "id": "post",
+         "label": "\"Look, just post it, mate.\"",
+         "tone": "cold",
+         "end": "letgo"
+        }
+       ]
+      },
+      "c4": {
+       "who": "host",
+       "say": [
+        "He puts the umbrella down, so he can show you with both hands. It's about the size of a fridge. \"Thirty-one cards. They do not write back.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "\"Right. Come on. Give it here.\"",
+         "tone": "kind",
+         "end": "carry",
+         "promise": "p-card"
+        },
+        {
+         "id": "post",
+         "label": "\"Look, just post it, mate.\"",
+         "tone": "cold",
+         "end": "letgo"
         }
        ]
       }
      },
      "ends": {
-      "dad": [
+      "carry": [
        {
-        "if": "book('he-said-he-was-proud')",
-        "text": "You write \"For Dad, who said it.\" He reads it upside down and doesn't ask what it means. He blots it with his handkerchief.",
+        "if": "arc.line=='refused'",
+        "text": "He thinks about it for a bit. Then he gives it you with both hands. He wants to see which pocket.",
+        "arc": {
+         "set": {
+          "card": 1
+         }
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "unlock": "europe-night-hotel"
+       },
+       {
+        "if": "arc.line=='dad'",
+        "text": "He gives it you with both hands. He wants to see which pocket.",
+        "arc": {
+         "set": {
+          "card": 1
+         }
+        },
         "npc": [
          {
           "slot": "host",
@@ -188,97 +320,37 @@
          {
           "slot": "host",
           "tag": "wrote-for-his-dad",
-          "strength": 2
+          "strength": 3
          }
         ],
-        "arc": {
-         "set": {
-          "line": "dad"
-         }
-        },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-quiet-moment"
+        "unlock": "europe-night-hotel"
        },
        {
-        "text": "You write \"For Dad.\" It's all you can think of. He blots it with his handkerchief and says it is the best line on the page.",
+        "text": "He gives it you with both hands. He wants to see which pocket.",
+        "arc": {
+         "set": {
+          "card": 1
+         }
+        },
         "npc": [
          {
           "slot": "host",
           "bond": 6,
           "respect": 4
-         },
-         {
-          "slot": "dad",
-          "bond": 4
          }
         ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "wrote-for-his-dad",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "line": "dad"
-         }
-        },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-quiet-moment"
+        "unlock": "europe-night-hotel"
        }
       ],
-      "score": [
+      "letgo": [
        {
-        "text": "You write \"2-1 us.\" The lads behind you cheer. He raises an eyebrow and blots it very carefully. \"Now it is in the book.\"",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 3,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "wrote-the-score",
-          "strength": 2
-         }
-        ],
+        "if": "arc.line=='refused'",
+        "text": "\"Perhaps,\" he says. He puts it back in his coat. He gets his pen out again, and writes something down. It's quite short.",
         "arc": {
          "set": {
-          "line": "score"
+          "card": 0
          }
         },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-dressing-room"
-       }
-      ],
-      "name": [
-       {
-        "text": "Just your name, neat, the way you sign shirts. He nods. \"A full back's line. No mistakes.\"",
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 3,
-          "respect": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "line": "name"
-         }
-        },
-        "unlock": "europe-night-hotel",
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "refused": [
-       {
-        "text": "He closes the book over the pen so the ink doesn't dry. The rest of the squad signs. Your space on the page stays empty.",
         "npc": [
          {
           "slot": "host",
@@ -293,11 +365,48 @@
           "strength": 3
          }
         ],
+        "unlock": "europe-night-hotel"
+       },
+       {
+        "if": "arc.line=='dad'",
+        "text": "\"Perhaps,\" he says. He puts it back in his coat. The book's bone dry.",
         "arc": {
          "set": {
-          "line": "refused"
+          "card": 0
          }
         },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2
+         },
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "wrote-for-his-dad",
+          "strength": 3
+         }
+        ],
+        "unlock": "europe-night-hotel"
+       },
+       {
+        "text": "\"Perhaps,\" he says. He puts it back in his coat. The book's bone dry.",
+        "arc": {
+         "set": {
+          "card": 0
+         }
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 1
+         }
+        ],
         "unlock": "europe-night-hotel"
        }
       ]
@@ -317,155 +426,14 @@
      }
     ]
    },
-   "hint": "A guest book at their old training ground gate"
-  },
-  {
-   "id": "gb-2-card",
-   "title": "The tie in his pocket",
-   "after": {
-    "beat": "gb-1-gate",
-    "weeks": [
-     0,
-     1
-    ]
-   },
-   "n": 2,
-   "event": {
-    "id": "arc-gb-2-card",
-    "title": "The tie in his pocket",
-    "category": "club",
-    "place": "stadium:car-park",
-    "size": "medium",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "host",
-    "trigger": {
-     "when": [
-      "after-match"
-     ]
-    },
-    "setup": [
-     "After the game, by your coach. {host.short} has his tie folded in his top pocket. He folded it there at kick-off every match he played, and he still does it in the stand."
-    ],
-    "talk": {
-     "start": "n1",
-     "nodes": {
-      "n1": {
-       "who": "host",
-       "say": [
-        "{if arc.line=='score' && lastWon}\"You wrote it and then you did it. I have never seen this.\"{/if}{if !arc.line=='score' || !lastWon}\"So. Now you have been here.\"{/if} He takes an envelope from his coat.",
-        "\"We lost a final to an English club, my second season. Every year I send them a card. Congratulations, again. This year the post here is on strike.\""
-       ],
-       "replies": [
-        {
-         "id": "carry",
-         "label": "\"Give it me. I'll take it to them myself.\"",
-         "tone": "kind",
-         "end": "carry",
-         "promise": "p-card"
-        },
-        {
-         "id": "letgo",
-         "label": "\"Thirty-odd years? Let it go, mate.\"",
-         "tone": "honest",
-         "end": "letgo"
-        },
-        {
-         "id": "why",
-         "label": "\"Why send them anything?\"",
-         "tone": "humble",
-         "goto": "n2"
-        }
-       ]
-      },
-      "n2": {
-       "who": "host",
-       "say": [
-        "\"Because they were better that night, and somebody should say so every year. It is good manners. Also it annoys them.\""
-       ],
-       "replies": [
-        {
-         "id": "carry2",
-         "label": "\"Give it here. I'll hand it in.\"",
-         "tone": "kind",
-         "end": "carry",
-         "promise": "p-card"
-        },
-        {
-         "id": "post",
-         "label": "\"Post's back on next week, I'd wait.\"",
-         "tone": "calm",
-         "end": "letgo"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "carry": [
-       {
-        "text": "He gives you the envelope like it's a passport. It's addressed to the club secretary, in fountain pen, with the year underlined twice.",
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 8,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "card": 1
-         }
-        }
-       }
-      ],
-      "letgo": [
-       {
-        "text": "\"Perhaps.\" He puts the envelope back in his coat. He'll post it next week. He always does.",
-        "npc": [
-         {
-          "slot": "host",
-          "bond": -2,
-          "respect": -2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "told-me-to-let-it-go",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "card": 0
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "host",
-      "pick": "legend",
-      "club": "juventus"
-     },
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
-   },
-   "hint": "He's at the coach after the game"
+   "hint": "There's a man at the gate with a book",
+   "stage": "3d"
   },
   {
    "id": "gb-2b-delivery",
-   "title": "By hand",
+   "title": "Which pocket",
    "after": {
-    "beat": "gb-2-card",
+    "beat": "gb-1-gate",
     "weeks": [
      1,
      4
@@ -473,9 +441,9 @@
    },
    "event": {
     "id": "arc-gb-2b-delivery",
-    "title": "By hand",
+    "title": "Which pocket",
     "category": "club",
-    "place": "stadium:car-park",
+    "place": "club:reception",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -490,19 +458,19 @@
      ]
     },
     "setup": [
-     "Your day off. The club the card is for is two hours up the motorway. The envelope has been on your passenger seat for a fortnight."
+     "You've got the afternoon off. His envelope's still in your coat. It's two hours up the motorway."
     ],
     "choices": [
      {
       "id": "drive",
-      "label": "Drive it up and hand it in at reception.",
+      "label": "Take it up there.",
       "tone": "kind",
       "cost": {
        "weekAction": 1
       },
       "outcomes": [
        {
-        "text": "The woman on reception reads the name and goes to get someone. An old man in a club tie comes out, takes it, and says, \"Thirty-two.\"",
+        "text": "An old fella in a club tie comes out to reception and reads it, stood up. \"Thirty-two, that is. 'And, it was offside.'\" He checks behind him. \"It was, you know. It was miles off. Don't tell him.\"",
         "npc": [
          {
           "slot": "host",
@@ -519,15 +487,16 @@
      },
      {
       "id": "stamp",
-      "label": "Stick a stamp on it. Same thing.",
+      "label": "Stick a stamp on it.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You post it second class. It gets there. It isn't the same thing, and he would know.",
+        "text": "It goes in the box on the corner. You've only got second class. You lick it anyway, for luck.",
         "npc": [
          {
           "slot": "host",
-          "bond": -2
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -537,6 +506,13 @@
         },
         "promiseBroken": [
          "p-card"
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "posted-my-card",
+          "strength": 3
+         }
         ]
        }
       ]
@@ -555,28 +531,29 @@
      }
     ]
    },
-   "hint": "Take his card to the club that beat him"
+   "hint": "His envelope's still in your coat",
+   "stage": "3d"
   },
   {
    "id": "gb-3-page",
-   "title": "Your page",
+   "title": "I have a telephone now",
    "after": {
-    "beat": "gb-2-card",
-    "seasons": [
-     2,
-     4
+    "beat": "gb-1-gate",
+    "weeks": [
+     34,
+     48
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-gb-3-page",
-    "title": "Your page",
+    "title": "I have a telephone now",
     "category": "club",
     "place": "home",
     "size": "medium",
     "rarity": "callback",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "host",
     "trigger": {
      "when": [
@@ -584,79 +561,220 @@
      ]
     },
     "setup": [
-     "A photo comes from Turin: the guest book open on its lectern, at your page.",
-     "{if arc.line=='refused'}Where your name should be there's a gap, and in the gap, in fountain pen, he has written: \"He did not sign.\"{/if}",
-     "{if !arc.line=='refused'}Your line is there in your handwriting. A boy in a school blazer is reading it.{/if}"
+     "A text from a number you don't know. There's a lot of it."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "dad",
-      "label": "Send the photo to your dad.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.card==2",
-        "text": "Your dad rings the club that beat them, to say his son delivered a card there. They put him through to the old man in the tie. They talk for an hour.",
-        "effects": {
-         "reputation": 4
+      "slot": "host",
+      "pick": "legend",
+      "club": "juventus"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.card==2",
+      "then": "k1",
+      "else": "o1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "host",
+       "say": [
+        "\"Dear {you.name},\"",
+        "\"This is {host.name}. I have a telephone now.\"",
+        "\"It is time for this year's card.\"",
+        "\"When you gave him the last one, did he say anything?\""
+       ],
+       "replies": [
+        {
+         "id": "thanks",
+         "label": "\"he said thank you\"",
+         "tone": "lie",
+         "end": "lie"
         },
+        {
+         "id": "off",
+         "label": "\"he said it was offside\"",
+         "tone": "honest",
+         "end": "told",
+         "told": "said-offside"
+        },
+        {
+         "id": "count",
+         "label": "\"he said thirty-two\"",
+         "tone": "calm",
+         "goto": "k2"
+        }
+       ]
+      },
+      "k2": {
+       "who": "host",
+       "say": [
+        "\"He counts them.\"",
+        "\"What else?\""
+       ],
+       "replies": [
+        {
+         "id": "thanks",
+         "label": "\"he said thank you\"",
+         "tone": "lie",
+         "end": "lie"
+        },
+        {
+         "id": "off",
+         "label": "\"he said it was offside\"",
+         "tone": "honest",
+         "end": "told",
+         "told": "said-offside"
+        }
+       ]
+      },
+      "o1": {
+       "who": "host",
+       "say": [
+        "\"Dear {you.name},\"",
+        "\"I have a telephone now. {if arc.card==3}They tell me it came second class.{/if}{if arc.card==0}I posted the card. It was nine euros.{/if}\"",
+        "{if arc.line=='refused'}There's a photo. It's the book. There's a gap in it, and in the gap, very neat, there's your name, nearly, and then DID NOT SIGN.{/if}",
+        "{if !arc.line=='refused'}There's a photo. It's your page in the book. Somebody from Dundee's signed underneath you. They've put WHO?{/if}"
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"who's written WHO\"",
+         "tone": "calm",
+         "end": "who",
+         "requires": [
+          "!arc.line=='refused'"
+         ]
+        },
+        {
+         "id": "spelt",
+         "label": "\"you've spelt my name wrong\"",
+         "tone": "honest",
+         "end": "spelt",
+         "requires": [
+          "arc.line=='refused'"
+         ]
+        },
+        {
+         "id": "now",
+         "label": "\"can I sign it now\"",
+         "tone": "humble",
+         "end": "now",
+         "requires": [
+          "arc.line=='refused'"
+         ]
+        },
+        {
+         "id": "dad",
+         "label": "Send the photo to your dad.",
+         "tone": "kind",
+         "end": "dad"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lie": [
+       {
+        "if": "arc.line=='refused'",
+        "text": "\"Good,\" he puts. \"Then I will send another.\"",
         "npc": [
          {
           "slot": "host",
-          "bond": 8
-         },
-         {
-          "slot": "dad",
-          "bond": 6
+          "bond": 6,
+          "respect": 2
          }
         ],
-        "remember": [
+        "effects": {
+         "reputation": 2
+        },
+        "arc": {
+         "end": "the-card"
+        }
+       },
+       {
+        "text": "\"Good,\" he puts. \"Then I will send another.\"",
+        "npc": [
          {
           "slot": "host",
-          "tag": "carried-my-card",
-          "strength": 3
-         },
-         {
-          "slot": "dad",
-          "tag": "heard-about-the-card",
-          "strength": 2
+          "bond": 6,
+          "respect": 2
          }
         ],
+        "effects": {
+         "reputation": 2
+        },
         "arc": {
          "end": "the-card"
         },
         "book": "page-in-the-guest-book"
-       },
+       }
+      ],
+      "told": [
        {
-        "if": "!arc.line=='refused'",
-        "text": "Your dad prints it at the library and puts it in the hall. He tells the postman it's a museum.",
-        "effects": {
-         "reputation": 3
-        },
+        "if": "arc.line=='refused'",
+        "text": "He doesn't put anything for an hour. Then he rings you, and he doesn't say anything then either. There's somebody else in the room, asking him what's the matter.",
         "npc": [
          {
           "slot": "host",
-          "bond": 4
-         },
-         {
-          "slot": "dad",
-          "bond": 6
+          "bond": 8,
+          "respect": 4
          }
         ],
-        "remember": [
+        "effects": {
+         "reputation": 3
+        },
+        "arc": {
+         "end": "the-card"
+        }
+       },
+       {
+        "text": "He doesn't put anything for an hour. Then he rings you, and he doesn't say anything then either. There's somebody else in the room, asking him what's the matter.",
+        "npc": [
          {
-          "slot": "dad",
-          "tag": "printed-the-guest-book",
-          "strength": 2
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
          }
         ],
+        "effects": {
+         "reputation": 3
+        },
+        "arc": {
+         "end": "the-card"
+        },
+        "book": "page-in-the-guest-book"
+       }
+      ],
+      "who": [
+       {
+        "text": "\"A goalkeeper,\" he puts. \"He pressed.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 3
+         }
+        ],
+        "effects": {
+         "reputation": 1
+        },
         "arc": {
          "end": "your-line"
         },
         "book": "page-in-the-guest-book"
-       },
+       }
+      ],
+      "dad": [
        {
-        "text": "Your dad looks at it a long time. \"You could've just signed it, son.\" He's right, and you both know it.",
+        "if": "arc.line=='refused'",
+        "text": "Your dad rings you. \"Did you not have a pen?\" he says.",
         "effects": {
          "reputation": -1
         },
@@ -681,102 +799,75 @@
         "arc": {
          "end": "no-page"
         }
-       }
-      ]
-     },
-     {
-      "id": "feed",
-      "label": "Put it on your feed.",
-      "tone": "confident",
-      "outcomes": [
+       },
        {
-        "if": "arc.card==2",
-        "text": "Half a million people see your line. The club that beat them shares it too, with the card in the picture.",
+        "text": "Your dad gets it printed at the library, and puts it up in the hall. You can read WHO from the road.",
         "effects": {
-         "fame": 3,
-         "reputation": 3
+         "reputation": 2
         },
         "npc": [
          {
           "slot": "host",
+          "bond": 4
+         },
+         {
+          "slot": "dad",
           "bond": 6
          }
         ],
         "remember": [
          {
-          "slot": "host",
-          "tag": "carried-my-card",
-          "strength": 3
+          "slot": "dad",
+          "tag": "printed-the-guest-book",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "the-card"
+         "end": "your-line"
         },
         "book": "page-in-the-guest-book"
-       },
+       }
+      ],
+      "spelt": [
        {
-        "if": "!arc.line=='refused'",
-        "text": "It does well. Somebody from Glasgow comments that 1987 is on the page before yours.",
+        "text": "\"Now it is right,\" he puts. There's another photo. He's put a line through it and done it again underneath. It still says did not sign.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 1,
+          "respect": 1
+         }
+        ],
         "effects": {
-         "fame": 3
+         "reputation": -1
         },
+        "arc": {
+         "end": "no-page"
+        }
+       }
+      ],
+      "now": [
+       {
+        "text": "\"No,\" he puts. Then another one. \"But thank you.\"",
         "npc": [
          {
           "slot": "host",
           "bond": 3
          }
         ],
-        "arc": {
-         "end": "your-line"
-        },
-        "book": {
-         "tag": "page-in-the-guest-book",
-         "strength": 2
-        }
-       },
-       {
-        "text": "People notice the gap, and what he wrote in it. It's not your best day online.",
         "effects": {
-         "fans": -3,
-         "fame": 1
+         "reputation": -1
         },
-        "npc": [
-         {
-          "slot": "host",
-          "bond": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "posted-my-gap",
-          "strength": 2
-         }
-        ],
         "arc": {
          "end": "no-page"
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "host",
-      "pick": "legend",
-      "club": "juventus"
-     },
-     {
-      "slot": "dad",
-      "pick": "dad"
-     }
-    ]
+    }
    },
-   "hint": "Seasons later, a photo from Turin",
-   "look": {
-    "chip": "Seasons later"
-   }
+   "hint": "A text from a number you don't know",
+   "stage": "phone"
   }
  ]
 }

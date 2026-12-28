@@ -212,10 +212,10 @@ function roleFor(score: number): SquadRole {
 }
 
 const ROLE_PITCH: Record<SquadRole, string> = {
-  "Star man": "You'd be the player we build around.",
+  "Star man": "You'd be the main man. We'd build it round you.",
   "First team": "You'd start most weeks.",
-  Rotation: "You'd be in the rotation and play your way in.",
-  "Squad player": "You'd have to fight for a place.",
+  Rotation: "You'd be in and out. Play well and you stay in.",
+  "Squad player": "You'd have to fight for it. There's a few of you.",
 };
 
 /**
@@ -241,30 +241,30 @@ export function judgeClub(
   const base = { club, division, strength };
 
   if (rRival > rivalInterestOdds(career.player.club, club)) {
-    return { ...base, yes: false, reason: "rival", message: `Not from ${career.player.club}. Not ever.` };
+    return { ...base, yes: false, reason: "rival", message: `From ${career.player.club}? No. Sorry. No.` };
   }
   if (wobbled < YES_LINE) {
     if (crowded && overall - strength >= YES_LINE) {
       const n = NUMBER_WORD[need.better] ?? String(need.better);
-      return { ...base, yes: false, reason: "crowded", message: `We have ${n} ${GROUP_WORD[need.group]} better than you.` };
+      return { ...base, yes: false, reason: "crowded", message: `We've got ${n} ${GROUP_WORD[need.group]} better than you. No offence.` };
     }
     if (career.player.age >= 32 && overall - strength >= YES_LINE) {
-      return { ...base, yes: false, reason: "age", message: "We're building a younger side." };
+      return { ...base, yes: false, reason: "age", message: "He wants a younger one. It's only your age." };
     }
     return {
       ...base, yes: false, reason: "level",
-      message: wobbled < YES_LINE - 8 ? "You're not good enough for us yet." : "Close. Have a big season and ask again.",
+      message: wobbled < YES_LINE - 8 ? "Sorry. You're not there yet. Not for us." : "You're close. Have a big season and ring us again.",
     };
   }
   const rep = reputation(career);
   const step = strength - estimateClubStrength(career, career.player.club);
   const theirPay = weeklyWageFor(club, division, offerStanding(rep, step), career);
   if (career.contract.wage > 0 && theirPay < career.contract.wage * AFFORD_SHARE) {
-    return { ...base, yes: false, reason: "money", message: "We can't pay what you're on." };
+    return { ...base, yes: false, reason: "money", message: "What are you on? No. We can't do that." };
   }
   if (rLooking < NOT_LOOKING_CHANCE) {
     const g = GROUP_WORD[need.group];
-    return { ...base, yes: false, reason: "not-looking", message: `We're not looking for ${g} right now.` };
+    return { ...base, yes: false, reason: "not-looking", message: `We're all right for ${g}. Try us again.` };
   }
 
   const role = roleFor(score);
@@ -386,7 +386,7 @@ export function talksFailed(career: CareerState, club: string): CareerState {
     transferRequest: {
       ...req,
       replies: req.replies.map(r => r.club === club
-        ? { ...r, yes: false, reason: "talks" as const, message: "Talks broke down. We've moved on.", offer: undefined, role: undefined }
+        ? { ...r, yes: false, reason: "talks" as const, message: "No, that's gone now. We've rung somebody else.", offer: undefined, role: undefined }
         : r),
       refused: { ...req.refused, [club]: now + REFUSAL_COOLDOWN_WEEKS },
     },
@@ -438,7 +438,7 @@ export function bonusSummerOffers(career: CareerState, rng: () => number, taken:
     ...r.offer!,
     // Same-division offers keep the ordinary window's look (no league line).
     division: r.division === own ? undefined : r.division,
-    pitch: `${r.club} have watched your season. ${r.message}`,
+    pitch: `${r.club} have been watching you. ${r.message}`,
   }));
 }
 
@@ -452,7 +452,7 @@ export function summerWindowOffers(
 ): TransferOffer[] {
   const agreed = requestOf(career).agreed;
   const first = agreed && agreed.club !== career.player.club
-    ? [{ ...agreed, pitch: "The move you asked for. Terms agreed." }]
+    ? [{ ...agreed, pitch: "The move you asked for. It's all agreed." }]
     : [];
   const base = [...first, ...ordinary];
   const seen = new Set<string>();

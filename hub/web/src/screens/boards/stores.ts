@@ -26,5 +26,6 @@ export function sendKept(space: string, me: string) {
   }
 }
 const each = (f: (s: Store) => void) => new Set(all.values()).forEach(f);
+addEventListener("beforeunload", (e) => each((s) => { if (s.landing) e.preventDefault(); }));
 addEventListener("online", () => each((s) => s.nudge())); addEventListener("pagehide", () => each((s) => s.stash()));
 document.addEventListener("visibilitychange", () => each((s) => { s.nudge(); if (document.visibilityState === "hidden") s.stash(); }));

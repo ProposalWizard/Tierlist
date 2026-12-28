@@ -11,8 +11,10 @@
  * is touched, no stars are banked.
  *
  * Broadcast look, option 1 (Harry, 19 Oct 2026: "training levels opt 1
- * functional"): the games as tabs, the 30 levels as a grid, the picked level
- * on the right with LET'S GO. Pictures: public/admin/training-levels/<skill>.webp
+ * functional"): the games as tabs, the levels as a grid of 30 (three sets:
+ * 1-30, 31-60, 61-90; 25 Dec 2026), the picked level on the right with LET'S
+ * GO. Levels 31-90 are made from 1-30 (trainingLevelData.ts setLevelRow), so
+ * they are played here, not edited. Pictures: public/admin/training-levels/<skill>.webp
  * (real stills of each game at level 15).
  *
  * Edit level (Harry, 19 Oct 2026: "training levels have no way of adapting
@@ -32,8 +34,8 @@ import TrainingMinigame from "@/components/star/TrainingMinigame";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Btn, Label, Note } from "@/components/admin/broadcast/BroadcastPage";
 import "./training-levels.css";
-import { TRAINING_LEVELS } from "@/lib/star/trainingLevels";
-import { levelConfig, levelId, easePowerLevel, type AnyLevel, type TrainingSkill, type LevelBySkill, type PowerLevel } from "@/lib/star/trainingLevelData";
+import { LADDER_LEVELS, TRAINING_LEVELS, TRAINING_SETS, setOfLevel } from "@/lib/star/trainingLevels";
+import { levelConfig, levelId, easePowerLevel, rowOfLevel, type AnyLevel, type TrainingSkill, type LevelBySkill, type PowerLevel } from "@/lib/star/trainingLevelData";
 import { skillsAtLevel, playsWithLine, AUTO_STARS, DRILL_READS, SKILL_LABEL } from "@/lib/star/trainingAutoSkills";
 import {
   ensureTrainingLevels, savedLevels, saveTrainingLevel, resetTrainingLevel, commitTrainingLevels, isPendingLevel,
@@ -104,6 +106,7 @@ export default function TrainingDev() {
   const [level, setLevel] = useState<number | null>(null);
   // The level picked in the grid (LET'S GO plays it).
   const [picked, setPicked] = useState(1);
+  const set = setOfLevel(picked), firstOfSet = (set - 1) * TRAINING_LEVELS + 1;
   const [run, setRun] = useState(0);
   const [lastStars, setLastStars] = useState<Record<string, number>>({});
   // Edit level: the panel is open, and the unsaved numbers per level.
@@ -149,7 +152,7 @@ export default function TrainingDev() {
   const play = (n: number) => { setPicked(n); setLevel(n); setRun(r => r + 1); window.scrollTo(0, 0); };
 
   if (level !== null) {
-    const go = (n: number) => { const m = Math.max(1, Math.min(TRAINING_LEVELS, n)); setLevel(m); setPicked(m); setRun(r => r + 1); };
+    const go = (n: number) => { const m = Math.max(1, Math.min(LADDER_LEVELS, n)); setLevel(m); setPicked(m); setRun(r => r + 1); };
     const override = isDraft(level) ? drafts[idOf(level)] : undefined;
     const auto = skillsAtLevel(level);
     const reads = DRILL_READS[skill];
@@ -161,13 +164,14 @@ export default function TrainingDev() {
           <div className="tr-bar-step">
             <button onClick={() => go(level - 1)} disabled={level <= 1} aria-label="Previous level">◀</button>
             <b>L{level}</b>
-            <button onClick={() => go(level + 1)} disabled={level >= TRAINING_LEVELS} aria-label="Next level">▶</button>
+            <button onClick={() => go(level + 1)} disabled={level >= LADDER_LEVELS} aria-label="Next level">▶</button>
           </div>
         </div>
         <TrainingMinigame
           key={`${skill}-${level}-${run}`}
           skill={skill}
           trainingLevel={level}
+          levelStars={Array.from({ length: LADDER_LEVELS }, (_, i) => (i + 1 < level ? AUTO_STARS : 0))}
           levelOverride={override}
           asDrawn
           glow="#dc2626"
@@ -243,12 +247,22 @@ export default function TrainingDev() {
             </button>
           ))}
         </div>
+        <div className="tr-sets" role="group" aria-label="Which levels">
+          {Array.from({ length: TRAINING_SETS }, (_, i) => i + 1).map(k => {
+            const from = (k - 1) * TRAINING_LEVELS + 1;
+            return (
+              <button key={k} aria-pressed={set === k} data-set={k} onClick={() => { setPicked(from); setEditing(false); setStatus(null); }}>
+                {from}–{from + TRAINING_LEVELS - 1}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {sharedNote && <Note>{sharedNote}</Note>}
 
       <div className="tr-layout" data-editing={editing ? "true" : undefined}>
         <div className="tr-grid">
-          {Array.from({ length: TRAINING_LEVELS }, (_, i) => i + 1).map(n => {
+          {Array.from({ length: TRAINING_LEVELS }, (_, i) => firstOfSet + i).map(n => {
             const played = lastStars[`${skill}-${n}`];
             const mark = isDraft(n) ? "edit" : savedHere(n) ? (mounted && isPendingLevel(skill, n) ? "device" : "saved") : undefined;
             return (
@@ -302,11 +316,14 @@ export default function TrainingDev() {
                   <div className="tr-ask tr-ask-small" data-testid="plays-with-line">{playsWith.line}</div>
                   <Label>Your stars here</Label>
                   <div className="tr-ask">{pickedStars !== undefined ? <Stars n={pickedStars} /> : "Not played yet"}</div>
-                  <Note>Picture: {info.label} at level 15.{playsWith.note ? ` ${playsWith.note}` : ""}</Note>
+                  <Note>
+                    Picture: {info.label} at level 15.{playsWith.note ? ` ${playsWith.note}` : ""}
+                    {set > 1 ? ` Made from level ${Math.round(rowOfLevel(picked))} of the first 30, from the other side${set === 3 ? " and wider" : ""}: edit that one and this follows.` : ""}
+                  </Note>
                 </div>
               </div>
               <div className="tr-go">
-                <Btn onClick={() => { setEditing(true); setStatus(null); }}>Edit level</Btn>
+                <Btn onClick={() => { if (set > 1) setPicked(Math.round(rowOfLevel(picked))); setEditing(true); setStatus(null); }}>{set > 1 ? `Edit level ${Math.round(rowOfLevel(picked))}` : "Edit level"}</Btn>
                 <Btn main onClick={() => play(picked)}>Let&apos;s go ›</Btn>
               </div>
             </Panel>

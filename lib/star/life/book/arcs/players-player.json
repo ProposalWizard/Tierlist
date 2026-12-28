@@ -1,8 +1,8 @@
 {
  "id": "arc-players-player",
- "title": "Players' player",
+ "title": "It's only a bedpan",
  "owner": "mate",
- "summary": "The squad vote for players' player of the year. You've won it, and you know who should have. A season on, the vote comes round again.",
+ "summary": "End of season do. You're in the cloakroom, counting the votes for players' player out of an ice bucket. The prize is a bedpan somebody sprayed gold in about 1988. {mate.name}'s come in for his coat. He's got his coat on.",
  "size": "small",
  "about": {
   "who": [
@@ -42,25 +42,25 @@
  "ends": [
   {
    "id": "his-award",
-   "title": "His award",
-   "text": "You won players' player and gave the speech about the lad who should have won it."
+   "title": "On the sideboard",
+   "text": "It's on {mate.short}'s sideboard with nuts in it. Nobody's told his mum."
   },
   {
    "id": "my-award",
-   "title": "Your award",
-   "text": "You won players' player and kept the trophy."
+   "title": "By one",
+   "text": "There's a space on {mate.short}'s sideboard. He says he's not bothered. He still dusts it."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ppy-1",
-   "title": "The vote",
+   "title": "The count",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ppy-1",
-    "title": "The vote",
+    "title": "The count",
     "category": "squad",
     "place": "town:function-room",
     "size": "small",
@@ -74,7 +74,7 @@
      ]
     },
     "setup": [
-     "End of season do. The captain reads out the players' player of the year, and it's you. Across the table {mate.short}, who played every minute and never got a mention in the paper, is clapping harder than anyone."
+     "The end of season do. You're in the cloakroom with an ice bucket, doing the count for players' player. The prize is a bedpan. Somebody sprayed it gold in about 1988."
     ],
     "talk": {
      "start": "p1",
@@ -82,32 +82,107 @@
       "p1": {
        "who": "mate",
        "say": [
-        "Somebody hands you the microphone. The room goes quiet and waits."
+        "{mate.short}'s come in for his coat. He's got his coat on. \"Who's winning?\" he says. \"No, don't tell me. Is it me?\""
+       ],
+       "replies": [
+        {
+         "id": "only",
+         "label": "\"It's only a bedpan.\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "close",
+         "label": "\"It's close.\"",
+         "tone": "honest",
+         "goto": "p3"
+        },
+        {
+         "id": "coat",
+         "label": "\"You've got your coat on.\"",
+         "tone": "confident",
+         "goto": "p4"
+        }
+       ]
+      },
+      "p2": {
+       "who": "mate",
+       "say": [
+        "\"No, I know,\" he says. \"I'm not bothered. How wide is it, d'you reckon?\" He's holding his hands out.",
+        "He goes. It's level, him and you, and one of his is in his own writing. There's only yours left to put in, and you've not done it."
        ],
        "replies": [
         {
          "id": "him",
-         "label": "\"This should be his. He's carried us.\"",
+         "label": "Write his name down.",
          "tone": "kind",
          "end": "him"
         },
         {
-         "id": "thanks",
-         "label": "\"Thanks, lads. Means a lot.\"",
-         "tone": "humble",
-         "end": "thanks"
-        },
-        {
-         "id": "joke",
-         "label": "\"I'd like to thank myself.\"",
+         "id": "own",
+         "label": "Write yours down.",
          "tone": "confident",
-         "end": "joke"
+         "end": "own"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "thanks"
+         "id": "lose",
+         "label": "Lose the one he wrote.",
+         "tone": "reckless",
+         "end": "lose"
+        }
+       ]
+      },
+      "p3": {
+       "who": "mate",
+       "say": [
+        "\"Close who with?\" he says. \"No, don't tell me. I'm not bothered.\"",
+        "He goes. It's level, him and you, and one of his is in his own writing. There's only yours left to put in, and you've not done it."
+       ],
+       "replies": [
+        {
+         "id": "him",
+         "label": "Write his name down.",
+         "tone": "kind",
+         "end": "him"
+        },
+        {
+         "id": "own",
+         "label": "Write yours down.",
+         "tone": "confident",
+         "end": "own"
+        },
+        {
+         "id": "lose",
+         "label": "Lose the one he wrote.",
+         "tone": "reckless",
+         "end": "lose"
+        }
+       ]
+      },
+      "p4": {
+       "who": "mate",
+       "say": [
+        "\"Have I?\" he says. He looks down. \"Oh, yeah. Who's winning, though?\"",
+        "He goes. It's level, him and you, and one of his is in his own writing. There's only yours left to put in, and you've not done it."
+       ],
+       "replies": [
+        {
+         "id": "him",
+         "label": "Write his name down.",
+         "tone": "kind",
+         "end": "him"
+        },
+        {
+         "id": "own",
+         "label": "Write yours down.",
+         "tone": "confident",
+         "end": "own"
+        },
+        {
+         "id": "lose",
+         "label": "Lose the one he wrote.",
+         "tone": "reckless",
+         "end": "lose"
         }
        ]
       }
@@ -115,21 +190,20 @@
      "ends": {
       "him": [
        {
-        "text": "You point at {mate.short}. The room stands up for him. He goes red to his collar and buys every round till one.",
+        "text": "He wins it by one. He goes up in his coat. \"I never saw it coming,\" he reads. He's got it on four cards.",
         "effects": {
          "team": 3
         },
         "npc": [
          {
           "slot": "mate",
-          "respect": 6,
-          "bond": 12
+          "bond": 8
          }
         ],
         "remember": [
          {
           "slot": "mate",
-          "tag": "gave-me-the-players-player-speech",
+          "tag": "won-the-bedpan",
           "strength": 2
          }
         ],
@@ -140,40 +214,41 @@
         }
        }
       ],
-      "thanks": [
+      "own": [
        {
-        "text": "Short and fine. {mate.short} shakes your hand on the way out.",
+        "text": "You win it by one. {mate.short} claps with his hands over his head. \"By one,\" he says to you, at the bar. \"Whose was the one?\"",
         "effects": {
-         "team": 1
+         "team": 1,
+         "reputation": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": -2
          }
         ],
         "arc": {
          "set": {
-          "path": "thanks"
+          "path": "own"
          }
         }
        }
       ],
-      "joke": [
+      "lose": [
        {
-        "text": "Half the room laughs. The other half laughs a second later. {mate.short} laughs most.",
+        "text": "It goes in your sock, and you win it by one. \"I thought I'd have one more than that,\" says {mate.short}. \"What makes you say that?\" you say. He goes to find his coat. He's got it on.",
         "effects": {
-         "team": 1
+         "reputation": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 2
+          "bond": -3
          }
         ],
         "arc": {
          "set": {
-          "path": "joke"
+          "path": "lost"
          }
         }
        }
@@ -190,11 +265,11 @@
      }
     ]
    },
-   "hint": "You've won players' player"
+   "hint": "You're counting the votes for players' player"
   },
   {
    "id": "ppy-1d-deep",
-   "title": "The trophy",
+   "title": "Not bothered",
    "stage": "3d",
    "after": {
     "beat": "ppy-1",
@@ -205,7 +280,7 @@
    },
    "event": {
     "id": "arc-ppy-1d-deep",
-    "title": "The trophy",
+    "title": "Not bothered",
     "category": "squad",
     "place": "club:dressing-room",
     "size": "small",
@@ -219,89 +294,206 @@
      ]
     },
     "setup": [
-     "The players' player trophy is on the shelf in the dressing room, waiting for the engraver. {mate.name} is looking at it with his coat on."
+     "{if !sameClub}You've got a new club. {mate.short}'s driven over there on his day off.{/if}",
+     "{if sameClub && !mate.goals>=0}{mate.short} doesn't play here any more. He's come in anyway.{/if}",
+     "{if arc.path=='him' && sameClub && mate.goals>=0}{mate.short}'s brought the bedpan in, to show everybody. There's crumbs in it.{/if}",
+     "{if arc.path=='him' && !sameClub || arc.path=='him' && !mate.goals>=0}He's brought the bedpan, to show everybody. There's crumbs in it.{/if}",
+     "{if !arc.path=='him' && sameClub && mate.goals>=0}{mate.short}'s going round the dressing room with a list. He's been to everybody else, and he's saved you till last.{/if}",
+     "{if !arc.path=='him' && !sameClub || !arc.path=='him' && !mate.goals>=0}He's got a list. He's been to everybody else, and he's saved you till last.{/if}"
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.path=='him'",
+      "then": "t",
+      "else": "a"
+     },
      "nodes": {
       "a": {
        "who": "mate",
        "say": [
-        "\"Nice, that. You deserved it.\" He doesn't mean it and he's trying to."
+        "\"It's not that I'm bothered,\" he says. \"Only I've asked everybody. Fourteen of them say they voted for me.\" He got nine."
        ],
        "replies": [
         {
-         "id": "give",
-         "label": "\"Put your name on it. You know it's yours.\"",
-         "tone": "kind",
-         "end": "give"
+         "id": "me",
+         "label": "\"I voted for myself.\"",
+         "tone": "honest",
+         "requires": [
+          "arc.path=='own'"
+         ],
+         "end": "me"
         },
         {
-         "id": "thanks",
-         "label": "\"Cheers, mate.\"",
-         "tone": "calm",
-         "end": "thanks"
-        },
-        {
-         "id": "rub",
-         "label": "\"Next year, eh?\"",
+         "id": "you",
+         "label": "\"Well, you voted for yourself.\"",
          "tone": "reckless",
-         "end": "rub"
+         "end": "you"
+        },
+        {
+         "id": "have",
+         "label": "\"I can't count. Have it.\"",
+         "tone": "kind",
+         "end": "have"
+        },
+        {
+         "id": "only",
+         "label": "\"It's only a bedpan.\"",
+         "tone": "calm",
+         "end": "only"
+        }
+       ]
+      },
+      "t": {
+       "who": "mate",
+       "say": [
+        "\"My mum had people round,\" he says. \"She thinks it's a bowl.\""
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "\"Did you not tell her?\"",
+         "tone": "honest",
+         "end": "tell"
+        },
+        {
+         "id": "size",
+         "label": "\"It's a good size.\"",
+         "tone": "kind",
+         "end": "size"
+        },
+        {
+         "id": "you2",
+         "label": "\"You voted for yourself.\"",
+         "tone": "reckless",
+         "end": "you2"
         }
        ]
       }
      },
      "ends": {
-      "give": [
+      "me": [
        {
-        "text": "He goes very red. \"No.\" But he's different with you all pre-season.",
+        "text": "\"Oh, right. So did I,\" he says. He gets his pen out, and he crosses himself off.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "me"
+         }
+        }
+       }
+      ],
+      "you": [
+       {
+        "text": "\"Who told you that?\" he says. \"Nobody.\" \"Well, then,\" he says. He folds the list up till it won't fold any more.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "you"
+         }
+        }
+       }
+      ],
+      "have": [
+       {
+        "text": "\"No, no. I couldn't,\" he says. He's brought a bag for it.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 7
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-the-bedpan",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "have"
+         }
+        }
+       }
+      ],
+      "only": [
+       {
+        "text": "\"No, I know,\" he says. He writes something down next to your name.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "only"
+         }
+        }
+       }
+      ],
+      "tell": [
+       {
+        "text": "\"I was going to,\" he says. \"She'd put a dip in it.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "tell"
+         }
+        }
+       }
+      ],
+      "size": [
+       {
+        "text": "\"It is, isn't it?\" he says. \"I only won it by one, you know. Who d'you reckon that was?\" He asks you again at dinner.",
         "npc": [
          {
           "slot": "mate",
           "bond": 6
          }
         ],
-        "remember": [
-         {
-          "slot": "mate",
-          "tag": "offered-me-the-trophy",
-          "strength": 2
-         }
-        ],
         "arc": {
          "set": {
-          "deep": "give"
+          "deep": "size"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ],
-      "thanks": [
+      "you2": [
        {
-        "text": "He nods and goes.",
-        "arc": {
-         "set": {
-          "deep": "thanks"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "rub": [
-       {
-        "text": "He laughs, short.",
+        "text": "\"Yeah, well, everybody does,\" he says. He's stopped with a hand in the bedpan. \"Did you not?\"",
         "npc": [
          {
           "slot": "mate",
-          "grudge": 3
+          "bond": 3,
+          "respect": 4
          }
         ],
         "arc": {
          "set": {
-          "deep": "rub"
+          "deep": "you"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -316,57 +508,158 @@
      }
     ]
    },
-   "hint": "Your team-mate has seen the trophy"
+   "hint": "{mate.short}'s been round everybody"
   },
   {
    "id": "ppy-2",
-   "title": "The vote again",
-   "stage": "3d",
+   "title": "He's doing the count",
+   "stage": "phone",
    "after": {
-    "beat": "ppy-1",
-    "seasons": [
-     1,
-     1
+    "beat": "ppy-1d-deep",
+    "weeks": [
+     20,
+     34
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-ppy-2",
-    "title": "The vote again",
+    "title": "He's doing the count",
     "category": "squad",
-    "place": "compound:dressing-room",
+    "place": "town:function-room",
     "size": "small",
     "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "phone-call",
+    "screen": "telltale",
     "speaker": "mate",
     "trigger": {
      "when": [
-      "arrive:training"
+      "season-end"
      ]
     },
     "setup": [
-     "A season on. The voting slips go round the dressing room in a cup.",
-     "{if arc.path=='him'}{mate.short} has his slip filled in before you've found a pen. He shows you. It's your name. You haven't written yet.{/if}",
-     "{if arc.deep=='give'}He still remembers you offered him the trophy.{/if}",
-     "{if arc.deep=='rub'}\"Next year,\" he says, when he sees you.{/if}"
+     "{if sameClub && mate.goals>=0}The end of season do. Your phone goes. It's {mate.short}. He's doing the count this year. He's about twenty feet away, in the cloakroom.{/if}",
+     "{if sameClub && !mate.goals>=0}The end of season do. Your phone goes. It's {mate.short}. He doesn't play here any more. He's doing the count. He's about twenty feet away, in the cloakroom.{/if}",
+     "{if !sameClub}Your phone goes. It's {mate.short}, at your old lot's end of season do. He's in the cloakroom. He's doing the count this year.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "him",
-      "label": "Write {mate.short}'s name.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mate",
+      "pick": "squad",
+      "order": "best"
+     }
+    ],
+    "talk": {
+     "start": "c",
+     "nodes": {
+      "c": {
+       "who": "mate",
+       "say": [
+        "{if sameClub && mate.goals>=0}\"It's level,\" he says. He's whispering. \"It's me and you. I've not put mine in yet.\"{/if}{if !sameClub}\"It's level,\" he says. He's whispering. \"It's me and the new lad. I've not put mine in yet.\"{/if}",
+        "{if sameClub && !mate.goals>=0}\"It's level,\" he says. He's whispering. \"It's you and the new lad. I've not put mine in yet.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "keeper",
+         "label": "\"Put the new lad down.\"",
+         "tone": "honest",
+         "requires": [
+          "!sameClub || !mate.goals>=0"
+         ],
+         "end": "keeper"
+        },
+        {
+         "id": "you",
+         "label": "\"Go on, put yourself down.\"",
+         "tone": "kind",
+         "end": "you"
+        },
+        {
+         "id": "me",
+         "label": "\"Put me down, then.\"",
+         "tone": "confident",
+         "requires": [
+          "sameClub"
+         ],
+         "end": "me"
+        },
+        {
+         "id": "lose",
+         "label": "\"Lose one.\"",
+         "tone": "reckless",
+         "end": "lose"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "you": [
        {
-        "if": "arc.path=='him'",
-        "text": "He wins it. He gives a speech that's mostly about you and mostly lies.",
+        "text": "\"I can't do that,\" he says. You can hear the pen.",
         "effects": {
          "team": 2
         },
         "npc": [
          {
           "slot": "mate",
-          "bond": 8
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "end": "his-award"
+        }
+       }
+      ],
+      "me": [
+       {
+        "text": "\"Yeah,\" he says. \"No, yeah, course.\" You win it by one. On your way up there he gives you his cards.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "my-award"
+        }
+       }
+      ],
+      "keeper": [
+       {
+        "text": "\"Yeah,\" he says. \"No, yeah. He's had a good year.\" There's a noise like somebody putting some cards away.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "my-award"
+        }
+       }
+      ],
+      "lose": [
+       {
+        "if": "arc.path=='lost'",
+        "text": "There's a big gap. \"Is that what you did?\" he says. He wins it by one.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "lost-my-vote",
+          "strength": 2
          }
         ],
         "arc": {
@@ -374,10 +667,7 @@
         }
        },
        {
-        "text": "He wins it by one vote. He never finds out it was yours.",
-        "effects": {
-         "team": 1
-        },
+        "text": "\"You can't just lose one,\" he says. There's a bang, and a lot of ice. \"I've lost some,\" he says. He wins it by one.",
         "npc": [
          {
           "slot": "mate",
@@ -389,55 +679,10 @@
         }
        }
       ]
-     },
-     {
-      "id": "self",
-      "label": "Write your own name.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "text": "You win it again. The trophy goes on the shelf next to last year's.",
-        "npc": [
-         {
-          "slot": "mate",
-          "respect": -1
-         }
-        ],
-        "arc": {
-         "end": "my-award"
-        }
-       }
-      ]
-     },
-     {
-      "id": "blank",
-      "label": "Fold your slip and leave it blank.",
-      "outcomes": [
-       {
-        "text": "You drop it in the cup blank. You win it again anyway, by two votes. {mate.short} saw you didn't write your own name.",
-        "npc": [
-         {
-          "slot": "mate",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "my-award"
-        }
-       }
-      ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mate",
-      "pick": "squad",
-      "order": "best"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the players' vote"
+   "hint": "{mate.short}'s ringing you from a cloakroom"
   }
  ]
 }

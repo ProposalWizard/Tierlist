@@ -218,8 +218,12 @@ export function seasonAwards(career: CareerState): Award[] {
  * settles round 60, so 1 robot career in 12 ever had the armband, and nothing
  * told you why. At 70 a man who plays the Team game about every fourth match
  * has it by season three or four; one who never plays it still does not.
+ *
+ * The stars were 3.2 until the climb to 99 was slowed the same day (O18).
+ * At 2.8 the armband still comes in the same season as it would have: season
+ * 3 for a good player, 5 for an average one, 7 for a weak one.
  */
-export const CAPTAIN_RULE = { team: 70, boss: 70, stars: 3.2, apps: 15 } as const;
+export const CAPTAIN_RULE = { team: 70, boss: 70, stars: 2.8, apps: 15 } as const;
 export type CaptainStep = "apps" | "team" | "boss" | "stars";
 
 /** How near the armband is (0 to 1: the test you are furthest from), and which test that is. `next` is null once you have earned it. */

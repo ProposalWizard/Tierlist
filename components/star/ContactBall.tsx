@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { ballPicture } from "@/lib/star/ballDesign";
 import { gradeContact } from "@/lib/star/shotModel";
 import { airContactRead, airCentreR, airLateContact, airStrikeTimerS, VOLLEY_SWEET } from "@/lib/star/airborneChance";
 import { headerJump } from "@/lib/star/aerial";
@@ -110,7 +111,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   const ballRef = useRef<HTMLDivElement>(null);
   // Mini Soccer Star: a still ball on the see-through screen is drawn as the real 3D ball model (the picture stays, invisible, as the tap zone)
   const ball3d = see3d && motion === "still";
-  useEffect(() => { mssKickBall.ball3d = ball3d; return () => { mssKickBall.ball3d = false; }; }, [ball3d]);
+  useEffect(() => { mssKickBall.ball3d = ball3d; mssKickBall.el = ballRef.current; return () => { mssKickBall.ball3d = false; mssKickBall.el = null; }; }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef(0);
@@ -264,6 +265,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
 
   return (
     <div
+      data-contact-screen
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={handleTap}
       style={{
@@ -466,7 +468,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
             style={{ boxShadow: ball3d ? "none" : "0 10px 14px rgba(0,0,0,0.55)" }}
           />
           <img
-            src="/star/ball.webp"
+            src={ballPicture()}
             alt=""
             draggable={false}
             className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"

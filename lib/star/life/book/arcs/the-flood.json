@@ -1,8 +1,8 @@
 {
  "id": "arc-the-flood",
- "title": "The flood",
+ "title": "The mower",
  "owner": "groundsman",
- "summary": "The river comes over in the night and the ground is under four feet of brown water. The groundsman is wading through it in waders at five in the morning. Half the town is flooded too. You play the rest of the season at a rival's ground, and a season on you go home.",
+ "summary": "The river comes over in the night, and in the morning there's no pitch. The groundsman's stood in the middle of it up to his chest. He's not bothered about the pitch, he says. He'd like to know if you've seen a mower.",
  "size": "big",
  "about": {
   "who": [
@@ -51,30 +51,30 @@
  "ends": [
   {
    "id": "home-again",
-   "title": "Home again",
-   "text": "The first game back at the ground after the flood was a sell-out. There's a line painted on the stand where the water came up to, and the kids measure themselves against it."
+   "title": "Very realistic",
+   "text": "The chairman brings people down to feel his plastic. He gets them to kneel. It only ever gets cut at night."
   },
   {
    "id": "the-bucket-night",
-   "title": "The bucket night",
-   "text": "You raised the money for the new pitch at a crossbar night in a sports hall. The groundsman put the crossbar in his shed."
+   "title": "Not there",
+   "text": "The town paid for that grass, a fiver at a time. People come and ask which bit's theirs. He's got a list."
   },
   {
    "id": "the-new-ground",
-   "title": "The new ground",
-   "text": "The club never went back. The old ground is flats now, and the groundsman's shed is a bike store."
+   "title": "It still goes",
+   "text": "It's plastic now. The other lot have sent his mower back. He's got it in his kitchen. Next door say he starts it up on a Sunday."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fld-1-water",
-   "title": "Four feet",
-   "stage": "phone",
+   "title": "Have you seen a mower?",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fld-1-water",
-    "title": "Four feet",
+    "title": "Have you seen a mower?",
     "category": "life",
     "place": "ground:pitch",
     "size": "big",
@@ -89,8 +89,8 @@
      ]
     },
     "setup": [
-     "Five in the morning, a text from the club: DON'T COME IN. You go in. The river is over the wall and the pitch is a lake with a corner flag sticking out of it.",
-     "{groundsman.short} is up to his chest by the dugouts in his waders, carrying the club's old photos out of the boardroom one frame at a time."
+     "Five in the morning, and a text from the club. DON'T COME IN. So you go and have a look.",
+     "The river's over the wall. There's no pitch. There's one corner flag, and {groundsman.short}, up to his chest by the dugouts, feeling about with his feet."
     ],
     "talk": {
      "start": "a",
@@ -98,27 +98,78 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "\"Don't just stand there,\" he says. \"Unless you've got waders.\""
+        "\"Have you seen a mower?\""
        ],
        "replies": [
         {
+         "id": "what",
+         "label": "\"What sort of mower?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
          "id": "wade",
-         "label": "Get in the water and carry.",
+         "label": "Get in.",
          "tone": "brave",
          "end": "wade"
         },
         {
          "id": "town",
-         "label": "Go and help on the estate by the river.",
+         "label": "\"My road'll be under. I've got to go.\"",
          "tone": "kind",
          "end": "town"
         },
         {
          "id": "home",
-         "label": "Go home. The club said don't come.",
-         "tone": "calm",
+         "label": "Go back to bed.",
          "silent": true,
          "end": "home"
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "He holds his hands out, to show you how big, and nearly goes over. \"Red. You sit on it. It was in the shed.\""
+       ],
+       "replies": [
+        {
+         "id": "shed",
+         "label": "\"Where's the shed?\"",
+         "tone": "honest",
+         "goto": "c"
+        },
+        {
+         "id": "wade",
+         "label": "Get in.",
+         "tone": "brave",
+         "end": "wade"
+        },
+        {
+         "id": "town",
+         "label": "\"My road'll be under. I've got to go.\"",
+         "tone": "kind",
+         "end": "town"
+        }
+       ]
+      },
+      "c": {
+       "who": "groundsman",
+       "say": [
+        "There's a bit of roof going past the far post. He watches it go. \"Yeah. That's the shed.\""
+       ],
+       "replies": [
+        {
+         "id": "wade",
+         "label": "Get in.",
+         "tone": "brave",
+         "end": "wade"
+        },
+        {
+         "id": "town",
+         "label": "\"My road'll be under. I've got to go.\"",
+         "tone": "kind",
+         "end": "town"
         }
        ]
       }
@@ -126,7 +177,7 @@
      "ends": {
       "wade": [
        {
-        "text": "Three hours, forty frames, two trophies and the kit man's kettle. Your hands go white. {groundsman.short} gives you his flask and says nothing, which from him is a speech.",
+        "text": "You're in it for three hours. You find a crate of pop, a door, and somebody's shed. It's not his. He won't let you have a go of the waders.",
         "effects": {
          "energy": -15,
          "fans": 4
@@ -154,7 +205,7 @@
       ],
       "town": [
        {
-        "text": "{neighbour.name}'s street is a river. You carry sandbags till dark, and an old man gives you a tin of biscuits for it.",
+        "text": "You carry sandbags up and down your road till it's dark. Nine bins go past. {neighbour.short} stands on her wall and tells you whose they all are.",
         "effects": {
          "energy": -15,
          "fans": 6
@@ -181,7 +232,7 @@
       ],
       "home": [
        {
-        "text": "You watch it on the news. The groundsman is on the news too, in the background, carrying a frame.",
+        "text": "You watch it on the news, later on, with your breakfast. He's on it, at the back, feeling about with his feet.",
         "arc": {
          "set": {
           "path": "home"
@@ -209,11 +260,11 @@
      }
     ]
    },
-   "hint": "The river has come over at the ground"
+   "hint": "Don't come in, it says"
   },
   {
    "id": "fld-1b-away",
-   "title": "Somebody else's ground",
+   "title": "Bring gloves",
    "stage": "3d",
    "after": {
     "beat": "fld-1-water",
@@ -224,9 +275,9 @@
    },
    "event": {
     "id": "arc-fld-1b-away",
-    "title": "Somebody else's ground",
+    "title": "Bring gloves",
     "category": "life",
-    "place": "away:ground",
+    "place": "away:car-park",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -234,67 +285,120 @@
     "speaker": "groundsman",
     "trigger": {
      "when": [
-      "after-match"
+      "home:evening"
      ]
     },
     "setup": [
-     "Home games are forty minutes up the road at the other lot's ground, where your fans aren't welcome and their stewards make sure of it. The first 'home' game: three thousand of yours in their stand."
+     "The water's gone back down, and it's taken the grass with it. {groundsman.short} picks you up in his nephew's van. He says bring gloves.",
+     "You're parked behind the other lot's ground, with the lights off. The nephew's asleep in the back."
     ],
     "talk": {
      "start": "a",
      "nodes": {
       "a": {
-       "who": "chairman",
+       "who": "groundsman",
        "say": [
-        "The chairman catches you in their tunnel. \"Their chairman wants a photo of us shaking hands. Their fans boo every time our name's said.\""
+        "He's whispering. \"It came down the river to 'em. It's in their shed. He's been cutting with it.\""
        ],
        "replies": [
         {
-         "id": "shake",
-         "label": "\"Do the photo. They took us in.\"",
-         "tone": "kind",
-         "end": "shake"
+         "id": "ask",
+         "label": "\"Can't you just ask for it?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "in",
+         "label": "\"Which window?\"",
+         "tone": "brave",
+         "end": "took"
         },
         {
          "id": "no",
-         "label": "\"Not in our shirt. Not here.\"",
-         "tone": "fiery",
+         "label": "\"I'm not breaking into a shed.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "\"I did ask.\" He wipes the window with his sleeve. \"He said, what mower.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Right. Which window?\"",
+         "tone": "brave",
+         "end": "took"
+        },
+        {
+         "id": "knock",
+         "label": "Go and knock on their man's door.",
+         "tone": "kind",
+         "end": "photo"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not breaking into a shed.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
       }
      },
      "ends": {
-      "shake": [
+      "took": [
        {
-        "text": "The photo goes in both papers. Their fans boo it, then one of them puts a quid in your bucket on the way out.",
+        "text": "It won't go in the van. You drive it home down the ring road in the dark, with him sat on the front, holding a torch. A man with a dog goes past you.",
         "effects": {
-         "reputation": 2
+         "energy": -6,
+         "reputation": -2,
+         "boss": -2
         },
         "npc": [
          {
-          "slot": "chairman",
-          "bond": 3
+          "slot": "groundsman",
+          "bond": 8,
+          "respect": 6
          }
         ],
         "arc": {
          "set": {
-          "mid": "shake"
+          "mid": "took"
+         }
+        }
+       }
+      ],
+      "photo": [
+       {
+        "text": "Their man'll swap it for a photo of you in their shirt. It's a medium. By breakfast everybody you've ever met has sent it you.",
+        "effects": {
+         "fans": -4
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "photo"
          }
         }
        }
       ],
       "no": [
        {
-        "text": "Your fans love you for it. The rival's chairman puts the rent up.",
-        "effects": {
-         "fans": 3,
-         "boss": -1
-        },
+        "text": "He goes in on his own. He's gone ten minutes. He comes out with a strimmer.",
         "npc": [
          {
-          "slot": "chairman",
-          "grudge": 3
+          "slot": "groundsman",
+          "bond": -3,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -323,24 +427,24 @@
      }
     ]
    },
-   "hint": "The club is playing at a rival's ground"
+   "hint": "{groundsman.short} says bring gloves"
   },
   {
    "id": "fld-2-money",
-   "title": "The new pitch",
+   "title": "A fiver a go",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
-    "beat": "fld-1-water",
-    "seasons": [
-     1,
-     1
+    "beat": "fld-1b-away",
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fld-2-money",
-    "title": "The new pitch",
+    "title": "A fiver a go",
     "category": "life",
     "place": "town:sports-hall",
     "size": "big",
@@ -355,7 +459,8 @@
      ]
     },
     "setup": [
-     "A season on. The insurance has paid for the stand and not the pitch. A new one is eighty thousand pounds. {groundsman.short} has hired the sports hall and borrowed a crossbar from the school: a fiver a go, all night."
+     "The pitch has gone the colour of toast. The chairman's got a brochure. It's for plastic.",
+     "So {groundsman.short}'s hired the hall at the school, and borrowed their crossbar. Half the town's in there. {neighbour.short}'s on the door with a bucket, checking the change."
     ],
     "talk": {
      "start": "a",
@@ -363,7 +468,33 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "The hall is full. {neighbour.short} is on the door with a bucket. \"Ten balls,\" says {groundsman.short}. \"Every one in, the lads match it.\""
+        "\"Right. Ten balls. Every one you get, the lads have to pay for.\" He's looking over at the lads. \"I've not told 'em.\""
+       ],
+       "replies": [
+        {
+         "id": "play",
+         "label": "Take your ten.",
+         "tone": "confident",
+         "goto": "g"
+        },
+        {
+         "id": "plastic",
+         "label": "\"What's wrong with plastic?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "pay",
+         "label": "\"I'll just do you a cheque.\"",
+         "tone": "humble",
+         "end": "cheque"
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "\"D'you know what they give you? With plastic?\" He bounces the ball a few times. He doesn't say what. \"Go on. Ten.\""
        ],
        "replies": [
         {
@@ -374,7 +505,7 @@
         },
         {
          "id": "pay",
-         "label": "\"I'll just write a cheque.\"",
+         "label": "\"I'll just do you a cheque.\"",
          "tone": "humble",
          "end": "cheque"
         }
@@ -382,9 +513,6 @@
       },
       "g": {
        "who": "groundsman",
-       "say": [
-        "A sports hall, the school's crossbar on two goals full of PE mats, and the whole town on the climbing bars."
-       ],
        "activity": {
         "mode": "challenge",
         "name": "The crossbar night",
@@ -414,7 +542,7 @@
           {
            "kind": "keeper",
            "balls": 2,
-           "line": "{groundsman.short} in goal in his waders, for a laugh."
+           "line": "{groundsman.short}'s in goal. He's still in the waders."
           },
           {
            "kind": "double"
@@ -422,8 +550,8 @@
          ],
          "keeperSlot": "groundsman",
          "lines": {
-          "crossbar:hit": "The bar rings and the hall goes up.",
-          "keeper:saved": "\"Not past {name}. I've been in four foot of water.\""
+          "crossbar:hit": "You can hear the bar in the car park.",
+          "keeper:saved": "\"No, no. I've been in worse than that.\""
          }
         },
         "caller": {
@@ -450,31 +578,20 @@
          "",
          "r-poor"
         ]
-       ]
-      },
-      "r-stop": {
-       "who": "groundsman",
-       "say": [
-        "You stop there and hand the ball back."
        ],
-       "replies": [
-        {
-         "id": "on",
-         "label": "Walk off.",
-         "tone": "calm",
-         "end": "stop"
-        }
+       "say": [
+        "The whole town's up the climbing bars with crisps."
        ]
       },
       "r-good": {
        "who": "groundsman",
        "say": [
-        "{activity.score} out of ten. Not bad at all."
+        "He writes it on the back of his hand. \"{activity.score}. Oh, that'll hurt 'em.\""
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
+         "label": "\"Don't tell them it was me.\"",
          "tone": "calm",
          "end": "good"
         }
@@ -483,14 +600,28 @@
       "r-poor": {
        "who": "groundsman",
        "say": [
-        "{activity.score} out of ten."
+        "He writes it on the back of his hand, quite small. \"{activity.score}. Well. It's a nice hall.\""
        ],
        "replies": [
         {
          "id": "on",
-         "label": "Pick the balls up.",
-         "tone": "calm",
+         "label": "\"It's the ball. It's a netball.\"",
+         "tone": "humble",
          "end": "poor"
+        }
+       ]
+      },
+      "r-stop": {
+       "who": "groundsman",
+       "say": [
+        "\"Yeah, no, that'll do. You've got Saturday.\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "Give him his ball back.",
+         "tone": "calm",
+         "end": "stop"
         }
        ]
       }
@@ -498,7 +629,7 @@
      "ends": {
       "good": [
        {
-        "text": "The lads match every one. With the buckets it's eighty-one thousand four hundred pounds. {groundsman.short} counts it twice.",
+        "text": "The lads pay up. One of them does it in coppers. With the bucket, it's enough. The chairman puts his brochure in a drawer. He doesn't shut the drawer.",
         "effects": {
          "fans": 8,
          "team": 3
@@ -518,7 +649,7 @@
       ],
       "poor": [
        {
-        "text": "You miss more than you hit and the hall cheers every miss louder. It's sixty-two thousand, and a new pitch is eighty. The chairman says he'll find the rest. He says it twice.",
+        "text": "The hall cheers every one you miss. It comes to four thousand pounds and a tooth. Grass is nine. The chairman says well done, everybody, and gets his brochure out.",
         "effects": {
          "fans": 5
         },
@@ -531,7 +662,7 @@
       ],
       "stop": [
        {
-        "text": "You stop after four with a sore foot. The hall still raises fifty thousand. It isn't enough yet.",
+        "text": "They send a little lad up to finish it off. He gets three. It comes to four thousand pounds and a tooth. Grass is nine. The chairman gets his brochure out.",
         "effects": {
          "fans": 2
         },
@@ -544,7 +675,7 @@
       ],
       "cheque": [
        {
-        "text": "A cheque for ten thousand. It's the biggest single amount. {groundsman.short} would have rather had the ten balls.",
+        "text": "The chairman's very pleased with it. He reads it twice. \"Between us,\" he says, \"that's most of the plastic.\"",
         "effects": {
          "moneyWeeks": -2,
          "fans": 3
@@ -575,11 +706,11 @@
      }
     ]
    },
-   "hint": "A season on, the club needs money for a new pitch"
+   "hint": "Somebody's hired the school hall"
   },
   {
    "id": "fld-3-home",
-   "title": "The first game back",
+   "title": "Seven in the morning",
    "stage": "3d",
    "after": {
     "beat": "fld-2-money",
@@ -591,7 +722,7 @@
    "n": 3,
    "event": {
     "id": "arc-fld-3-home",
-    "title": "The first game back",
+    "title": "Seven in the morning",
     "category": "life",
     "place": "ground:pitch",
     "size": "medium",
@@ -601,33 +732,129 @@
     "speaker": "groundsman",
     "trigger": {
      "when": [
-      "walkout",
       "arrive:training"
      ]
     },
     "setup": [
-     "{if arc.back=='short'}The money never quite came. The chairman has an offer for the land.{/if}The first game back, or the last at the rival's ground. {groundsman.short} has painted a line on the main stand: the water came up to here."
+     "Seven in the morning, at the ground. {groundsman.short} said to come in early. He didn't say what for."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.back=='bucket' || arc.mid=='took' || arc.mid=='photo'",
+      "then": "g1",
+      "else": "p1"
+     },
      "nodes": {
-      "a": {
+      "g1": {
        "who": "groundsman",
        "say": [
-        "He's walked the new pitch every morning for a week. \"Want to be first on it?\""
+        "There's grass. There's a rope all the way round it, and a sign. He's stood at the edge in his socks. {if !arc.back=='bucket'}\"Don't tell the chairman. He thinks it's plastic.\"{/if}",
+        "\"Shoes.\""
        ],
        "replies": [
         {
-         "id": "first",
-         "label": "\"You first. It's yours.\"",
+         "id": "off",
+         "label": "Take your shoes off.",
+         "tone": "calm",
+         "goto": "g2"
+        },
+        {
+         "id": "what",
+         "label": "\"You what?\"",
+         "tone": "honest",
+         "goto": "g2"
+        }
+       ]
+      },
+      "g2": {
+       "who": "groundsman",
+       "say": [
+        "{if !arc.back=='bucket'}\"He came down on Tuesday and had a feel. He said it's very realistic.\"{/if} He looks at your feet, and then he looks at the grass. \"Go on, then. You first. …Not there.\""
+       ],
+       "replies": [
+        {
+         "id": "where",
+         "label": "\"Where, then?\"",
+         "tone": "calm",
+         "goto": "g3"
+        },
+        {
+         "id": "you",
+         "label": "\"You go.\"",
          "tone": "kind",
          "end": "first"
         },
         {
-         "id": "me",
-         "label": "Run out first.",
+         "id": "go",
+         "label": "Walk out to the middle.",
          "tone": "confident",
          "end": "me"
+        }
+       ]
+      },
+      "g3": {
+       "who": "groundsman",
+       "say": [
+        "He goes round and round, looking for somewhere. It takes him a while. \"…Nor there.\""
+       ],
+       "replies": [
+        {
+         "id": "you",
+         "label": "\"You go.\"",
+         "tone": "kind",
+         "end": "first"
+        },
+        {
+         "id": "go",
+         "label": "Walk out to the middle.",
+         "tone": "confident",
+         "end": "me"
+        }
+       ]
+      },
+      "p1": {
+       "who": "groundsman",
+       "say": [
+        "It's green. It's very green. He's going up and down it with a hoover, and it's a long way down. He switches it off when he sees you. \"They give you a hoover.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What does it pick up?\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "go",
+         "label": "\"Give us a go.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "off",
+         "label": "\"It looks good, to be fair.\"",
+         "tone": "cold",
+         "end": "off"
+        }
+       ]
+      },
+      "p2": {
+       "who": "groundsman",
+       "say": [
+        "He opens the bag to show you. There's nothing in it. \"I've been at it since six.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Give us a go.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "miss",
+         "label": "\"D'you miss the mower?\"",
+         "tone": "honest",
+         "end": "off"
         }
        ]
       }
@@ -636,7 +863,7 @@
       "first": [
        {
         "if": "arc.back=='bucket'",
-        "text": "He walks out to the centre circle on his own and stands there with his hands in his pockets. The ground fills up behind him.",
+        "text": "He goes out to the middle in his socks, and stands there. After a bit he comes back in his own footprints.",
         "npc": [
          {
           "slot": "groundsman",
@@ -645,12 +872,10 @@
         ],
         "arc": {
          "end": "the-bucket-night"
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "if": "!arc.back=='short'",
-        "text": "He walks out to the centre circle on his own. The kids measure themselves against his line on the stand.",
+        "text": "He goes out to the middle in his socks, and stands there. After a bit he comes back in his own footprints.",
         "npc": [
          {
           "slot": "groundsman",
@@ -659,53 +884,13 @@
         ],
         "arc": {
          "end": "home-again"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "There is no new pitch. The club stays at the rival's ground, and then moves to a new one by the bypass.",
-        "npc": [
-         {
-          "slot": "groundsman",
-          "bond": -3
-         },
-         {
-          "slot": "chairman",
-          "grudge": 3
-         }
-        ],
-        "effects": {
-         "fans": -4
-        },
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "lost-the-old-pitch",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-new-ground"
-        },
-        "cutscene": "cs-handshake",
-        "book": {
-         "tag": "last-game-at-the-old-ground",
-         "strength": 3,
-         "echo": {
-          "seasons": [
-           2,
-           4
-          ],
-          "who": "groundsman",
-          "line": "\"Kept the corner flag that stuck out of the flood. It's in my garage. Couldn't leave it for the flats. {groundsman.signoff}\""
-         }
         }
        }
       ],
       "me": [
        {
         "if": "arc.back=='bucket'",
-        "text": "You run out first. Halfway to the centre circle you stop and wait for him, and you walk the rest together. The ground fills up behind you.",
+        "text": "You walk out to the middle and stand there. When you turn round he's right behind you with a little fork, doing your footprints.",
         "effects": {
          "fans": 2
         },
@@ -720,49 +905,48 @@
         }
        },
        {
-        "if": "!arc.back=='short'",
-        "text": "You run out to a sell-out. The kids measure themselves against the line on the stand.",
+        "text": "You walk out to the middle and stand there. When you turn round he's right behind you with a little fork, doing your footprints.",
         "effects": {
          "fans": 3
         },
         "arc": {
          "end": "home-again"
-        },
-        "cutscene": "cs-drive-past"
-       },
+        }
+       }
+      ],
+      "go": [
        {
-        "text": "You run out at the rival's ground one more time. The old ground's sold that summer.",
+        "text": "You do the hoovering, and he walks behind you with the lead. It takes all morning. You can't tell where you've been.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 4
+          "bond": 6,
+          "respect": 4
          }
         ],
         "effects": {
-         "fans": -3
+         "energy": -4,
+         "fans": -1
         },
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "lost-the-old-pitch",
-          "strength": 3
-         }
-        ],
         "arc": {
          "end": "the-new-ground"
-        },
-        "cutscene": "cs-drive-past",
-        "book": {
-         "tag": "last-game-at-the-old-ground",
-         "strength": 3,
-         "echo": {
-          "seasons": [
-           2,
-           4
-          ],
-          "who": "groundsman",
-          "line": "\"Kept the corner flag that stuck out of the flood. It's in my garage. Couldn't leave it for the flats. {groundsman.signoff}\""
+        }
+       }
+      ],
+      "off": [
+       {
+        "text": "He switches it back on.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
          }
+        ],
+        "effects": {
+         "fans": -2
+        },
+        "arc": {
+         "end": "the-new-ground"
         }
        }
       ]
@@ -785,7 +969,7 @@
      }
     ]
    },
-   "hint": "The club is going home"
+   "hint": "{groundsman.short} wants you in early"
   }
  ]
 }

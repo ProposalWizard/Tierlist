@@ -2,7 +2,7 @@
  * The words before there is a post. They are written once with the video, fitted to each place by themselves, and one account
  * can have its own on top. A draft follows them. Once a person has said yes, the words live on the post.
  */
-import { alike, fullOptions } from "../../shared/post";
+import { alike, cantSet, fullOptions } from "../../shared/post";
 import type * as T from "../../shared/types";
 import { clean, fitWords, type Words } from "../../shared/words";
 import { action, oops, query, z, zId, zWords, type Ctx } from "./kit";
@@ -50,7 +50,7 @@ export const wordRules = {
     let v = findVideo(c, a.videoId); const own = ownWords(c, v.id);
     if (a.words) { const w = clean({ ...v.words, ...a.words }); if (w.title === v.title) delete w.title; v = c.t.videos.patch(v.id, { words: w, changedAt: c.now }); }
     for (const x of a.accounts ?? []) {
-      const acc = c.t.accounts.get(x.accountId), was = own.get(x.accountId); if (!acc || acc.archivedAt) throw oops("gone", "One of those accounts is gone.");
+      const acc = c.t.accounts.get(x.accountId), was = own.get(x.accountId); if (!acc || acc.archivedAt) throw oops("gone", "One of those accounts is gone."); const cant = cantSet(acc, v.kind, x.options); if (cant) throw oops("bad", cant);
       saveOwn(c, v.id, acc.id, x.words === undefined ? was?.words ?? null : x.words && onlyDifferent({ ...was?.words, ...x.words }, firstWords(v, acc)), x.options === undefined ? was?.options ?? null : x.options && onlyDifferent({ ...was?.options, ...x.options }, fullOptions(acc.platform, v.kind, acc.how, null)));
     }
     refit(c, v); c.touch("videos", "posts"); return { words: v.words ?? {}, accounts: Object.fromEntries(ownWords(c, v.id)) as Record<string, OwnWords> };

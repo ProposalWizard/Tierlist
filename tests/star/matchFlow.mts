@@ -71,7 +71,10 @@ function fingerprint(extra: Partial<HiddenMatchInputs>): string {
 // weight went 0.8 → 1.6, which changes the third matchup's requested kinds
 // (was 4173b349; with the old 0.8 it still is). The new `deal` note is left
 // out like `regain`.
-const OLD_FINGERPRINT = "64861bcd";
+// 25 Dec 2026: the commentary was rewritten (HOW_PEOPLE_TALK.md), and the
+// lines are part of this fingerprint (was 64861bcd). Checked with every word
+// blanked out: 7a84191b before and after, so the match itself did not move.
+const OLD_FINGERPRINT = "c1085470";
 console.log("\n== Old is exactly the old match");
 check(fingerprint({}) === OLD_FINGERPRINT, `no matchFlow: fingerprint ${fingerprint({})} = ${OLD_FINGERPRINT}`);
 check(fingerprint({ matchFlow: false }) === OLD_FINGERPRINT, "matchFlow: false is the same");

@@ -1,8 +1,8 @@
 {
  "id": "arc-pe-teacher",
- "title": "Sir wants a shirt",
+ "title": "Aisle nine",
  "owner": "pal",
- "summary": "Your old school mate texts: the PE teacher who said you'd never make it wants a signed shirt. Weeks later you find out Sir has kept a scrapbook. A season later the school asks for something bigger, and after that it's Sir's leaving do.",
+ "summary": "Your old mate from school texts. The PE teacher who said you'd be stacking shelves wants a signed shirt for the raffle. He's telling everyone he always said you'd make it. Your mate was there. Your mate's on aisle nine, on nights.",
  "size": "small",
  "about": {
   "who": [
@@ -42,30 +42,30 @@
  "ends": [
   {
    "id": "old-school-pride",
-   "title": "On the wall at school",
-   "text": "Your shirt is in the school's reception, and the PE teacher tells everyone he always knew."
+   "title": "A certificate for maths",
+   "text": "Sir tells everyone he always said you'd make it. {pal.short}'s got a certificate for maths. It's got your name on it, with a line through."
   },
   {
    "id": "still-sore",
-   "title": "Still sore",
-   "text": "You never let it go, and the school stopped asking."
+   "title": "Easy for you to say",
+   "text": "Sir always said you'd make it. {pal.short} doesn't text much now. He's on nights."
   },
   {
    "id": "sirs-scrapbook",
-   "title": "Stacking shelves?",
-   "text": "At Sir's leaving do you read out the first page of his scrapbook of you. In the margin he'd written \"stacking shelves?\" and crossed it out."
+   "title": "Is that soup?",
+   "text": "Sir's in the shop every Thursday, for one tin of soup. {pal.short} finds him it. He calls him by your name."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "pet-1-text",
-   "title": "A text from school",
+   "title": "You remember Sir",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet-1-text",
-    "title": "A text from school",
+    "title": "You remember Sir",
     "category": "family",
     "place": "home",
     "size": "small",
@@ -81,33 +81,31 @@
       "clubApps>=1"
      ]
     },
-    "setup": [
-     "A text from {pal.name}. You sat next to him in every lesson for five years."
-    ],
+    "setup": [],
     "talk": {
      "start": "s1",
      "nodes": {
       "s1": {
        "who": "pal",
        "say": [
-        "\"Mate. Our old PE teacher is doing the school raffle and he asked if I could get a signed shirt off you. Yes, him. The one who said you'd be stacking shelves.\""
+        "\"you about mate\" \"you remember sir\" \"pe sir\" \"he wants a signed shirt off you for the raffle\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Course. Who do I make it out to?\"",
-         "tone": "kind",
+         "id": "shelves",
+         "label": "\"the one who said id be stacking shelves\"",
+         "tone": "honest",
          "goto": "s2"
         },
         {
-         "id": "write",
-         "label": "\"I'll sign it. And I'll write something on it.\"",
-         "tone": "confident",
-         "goto": "s-write"
+         "id": "kind",
+         "label": "\"course. who do i make it out to\"",
+         "tone": "kind",
+         "goto": "s3"
         },
         {
          "id": "no",
-         "label": "\"He can buy a ticket like everyone else.\"",
+         "label": "\"he can buy a ticket\"",
          "tone": "cold",
          "end": "refused"
         },
@@ -122,19 +120,39 @@
       "s2": {
        "who": "pal",
        "say": [
-        "\"No idea. I've never called him anything but Sir. Do you want me to come and pick it up?\""
+        "\"yeah\" \"to be fair to him\" \"he only got the wrong one of us\" \"im on aisle nine\""
+       ],
+       "replies": [
+        {
+         "id": "write",
+         "label": "\"im writing something on it then\"",
+         "tone": "confident",
+         "goto": "s-write"
+        },
+        {
+         "id": "who",
+         "label": "\"who do i make it out to\"",
+         "tone": "kind",
+         "goto": "s3"
+        }
+       ]
+      },
+      "s3": {
+       "who": "pal",
+       "say": [
+        "\"no idea mate\" \"ive never called him anything but sir\""
        ],
        "replies": [
         {
          "id": "drop",
-         "label": "\"I'll drop it in at the school myself.\"",
-         "tone": "humble",
+         "label": "\"ill drop it in myself\"",
+         "tone": "brave",
          "end": "dropped-in"
         },
         {
          "id": "post",
-         "label": "\"I'll post it to you.\"",
-         "tone": "calm",
+         "label": "\"ill bring it you at work\"",
+         "tone": "kind",
          "end": "posted"
         }
        ]
@@ -142,18 +160,18 @@
       "s-write": {
        "who": "pal",
        "say": [
-        "\"Go on. What are you writing?\""
+        "\"go on\" \"what\""
        ],
        "replies": [
         {
          "id": "told",
-         "label": "\"‘To Sir. The shelves are fine. Love, {you.short}.’\"",
-         "tone": "confident",
+         "label": "\"SIR. THE SHELVES ARE FINE\"",
+         "tone": "reckless",
          "end": "wrote-it"
         },
         {
          "id": "nice",
-         "label": "\"Only joking. ‘Thanks for the lift to the county trials.’\"",
+         "label": "\"nah. only joking. what aisle\"",
          "tone": "kind",
          "end": "posted"
         }
@@ -163,11 +181,14 @@
      "ends": {
       "dropped-in": [
        {
-        "text": "You walk into the old sports hall and it's smaller than you remember. Sir shakes your hand for too long.",
+        "text": "The sports hall's shrunk. Sir shakes your hand, and he doesn't give it you back for ages. He calls you {pal.short}.",
+        "effects": {
+         "reputation": 2
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": 8,
+          "bond": 4,
           "respect": 4
          }
         ],
@@ -187,11 +208,14 @@
       ],
       "posted": [
        {
-        "text": "It raises four hundred quid for the minibus. {pal.short} sends you a photo of Sir holding it up.",
+        "text": "You take it him at half ten at night. He's got a cage of beans. He puts it on over his tabard, and he does the whole of aisle nine in it.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": 6,
+          "bond": 8,
           "respect": 2
          }
         ],
@@ -211,12 +235,15 @@
       ],
       "wrote-it": [
        {
-        "text": "It's the best seller in the raffle. Sir buys every ticket he can, takes it home himself and isn't seen at the staff Christmas do.",
+        "text": "It goes for three hundred quid. \"ha\" sends {pal.short}. You get another one, a lot later on. \"they are fine to be fair\" \"the shelves\"",
+        "effects": {
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": 6,
-          "respect": 2
+          "bond": -3,
+          "respect": -2
          }
         ],
         "remember": [
@@ -235,7 +262,7 @@
       ],
       "refused": [
        {
-        "text": "\"Fair. He was a nightmare.\" Two weeks later {pal.short} isn't in the group chat any more.",
+        "text": "\"fair\" he sends. Then: \"he was a nightmare\" He's not in the group chat the week after.",
         "npc": [
          {
           "slot": "pal",
@@ -259,11 +286,11 @@
       ],
       "left-on-read": [
        {
-        "text": "He sends a question mark the next day. Then nothing.",
+        "text": "He sends a question mark on the Tuesday. There's nothing after that.",
         "npc": [
          {
           "slot": "pal",
-          "bond": -3
+          "bond": -4
          }
         ],
         "arc": {
@@ -284,12 +311,12 @@
      }
     ]
    },
-   "hint": "An old school mate has a favour to ask",
+   "hint": "Your old mate from school's texting",
    "cutscene": "cs-sofa-text"
   },
   {
    "id": "pet-1b-scrapbook",
-   "title": "The scrapbook",
+   "title": "He always said",
    "stage": "phone",
    "after": {
     "beat": "pet-1-text",
@@ -300,7 +327,7 @@
    },
    "event": {
     "id": "arc-pet-1b-scrapbook",
-    "title": "The scrapbook",
+    "title": "He always said",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -313,33 +340,55 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{if arc.path=='cold'}\"i know were not really talking\"{/if}"
+    ],
     "talk": {
      "start": "s1",
      "nodes": {
       "s1": {
        "who": "pal",
        "say": [
-        "{pal.short}: \"Sir's retiring at Christmas. His wife told my mum he's got a scrapbook. Every match report you've ever had. Since the county trials. I'm not making this up.\""
+        "\"right\" \"sir was in last night\" \"he told the lad on the tills he always said youd make it\""
        ],
        "replies": [
         {
-         "id": "see",
-         "label": "\"I want to see that scrapbook.\"",
-         "tone": "kind",
+         "id": "ask",
+         "label": "\"did you say anything\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "leave",
+         "label": "\"let him have it\"",
+         "tone": "calm",
+         "end": "weird"
+        },
+        {
+         "id": "mad",
+         "label": "\"tell him i remember\"",
+         "tone": "fiery",
+         "end": "thanks"
+        }
+       ]
+      },
+      "s2": {
+       "who": "pal",
+       "say": [
+        "\"yeah\" \"i said he said shelves\" \"he said to who\" \"i said to the pair of us\" \"he said and what are you up to now\" \"i was holding a mop\""
+       ],
+       "replies": [
+        {
+         "id": "laugh",
+         "label": "\"what did you say\"",
+         "tone": "confident",
          "end": "scrap"
         },
         {
-         "id": "thanks",
-         "label": "\"Tell him I said thanks.\"",
-         "tone": "calm",
+         "id": "sorry",
+         "label": "\"what a prat\"",
+         "tone": "kind",
          "end": "thanks"
-        },
-        {
-         "id": "weird",
-         "label": "\"That's a bit weird, mate.\"",
-         "tone": "cold",
-         "end": "weird"
         }
        ]
       }
@@ -347,30 +396,24 @@
      "ends": {
       "scrap": [
        {
-        "text": "\"I'll see what I can do. His wife's on our side.\"",
+        "text": "\"logistics\" he sends.",
         "npc": [
          {
           "slot": "pal",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "asked-about-sirs-scrapbook",
-          "strength": 2
+          "bond": 4,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
-          "mid": "scrap"
+          "mid": "logistics"
          }
         }
        }
       ],
       "thanks": [
        {
-        "text": "\"Will do.\" Two days later: \"He went red and walked off. That's a yes from Sir.\"",
+        "text": "\"oh hes all right\" he sends. \"hes in every thursday\" \"he gets one tin of soup\"",
         "npc": [
          {
           "slot": "pal",
@@ -379,17 +422,23 @@
         ],
         "arc": {
          "set": {
-          "mid": "thanks"
+          "mid": "soup"
          }
         }
        }
       ],
       "weird": [
        {
-        "text": "\"It's a bit nice, actually.\" He doesn't push it.",
+        "text": "\"yeah\" he sends. Then: \"easy for you to say\"",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
-          "mid": "weird"
+          "mid": "leave"
          }
         }
        }
@@ -405,23 +454,23 @@
      }
     ]
    },
-   "hint": "Your old school mate has news about Sir"
+   "hint": "Your old mate from school's seen Sir"
   },
   {
    "id": "pet-2-assembly",
-   "title": "Prize-giving",
+   "title": "What do I put?",
    "stage": "phone",
    "after": {
-    "beat": "pet-1-text",
-    "seasons": [
-     1,
-     2
+    "beat": "pet-1b-scrapbook",
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-pet-2-assembly",
-    "title": "Prize-giving",
+    "title": "What do I put?",
     "category": "family",
     "place": "home",
     "size": "small",
@@ -435,137 +484,91 @@
      ]
     },
     "setup": [
-     "{pal.short} again. \"They want you to give out the prizes at the leavers' assembly. Sir asked for you by name.\"",
-     "{if arc.path=='dig'}\"He's still got the shirt, by the way. Framed it. With the writing facing the wall.\"{/if}"
+     "\"they want you to give the prizes out at school\" \"sirs doing the introducing\" \"im invited as well\"",
+     "{if arc.mid=='logistics'}\"hes asked me what to put for my job\"{/if}{if !arc.mid=='logistics'}\"theres a form\" \"it says occupation\"{/if}"
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Go and give out the prizes.",
+      "label": "\"put aisle nine. see you there\"",
       "tone": "kind",
       "cost": {
        "weekAction": 1
       },
       "outcomes": [
        {
-        "text": "Sir introduces you as \"one of mine\". You let him have it.",
-        "effects": {
-         "fans": 2,
-         "reputation": 2
-        },
+        "text": "\"mate it says occupation not address\" he sends.",
         "npc": [
          {
           "slot": "pal",
-          "bond": 8,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "did-the-leavers-assembly",
-          "strength": 3
+          "bond": 4,
+          "respect": 3
          }
         ],
         "arc": {
-         "end": "old-school-pride",
          "set": {
-          "ended": "old-school-pride"
+          "ended": "nine"
          },
          "next": "pet-3-leaving",
          "afterWeeks": [
-          40,
-          60
+          0,
+          1
          ]
-        },
-        "cutscene": "cs-sofa-text"
+        }
+       }
+      ]
+     },
+     {
+      "id": "logistics",
+      "label": "\"put logistics. see you there\"",
+      "tone": "lie",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "text": "\"ive put logistics\" he sends. \"ive put senior\"",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "logistics"
+         },
+         "next": "pet-3-leaving",
+         "afterWeeks": [
+          0,
+          1
+         ]
+        }
        }
       ]
      },
      {
       "id": "busy",
-      "label": "Say you're training.",
-      "tone": "calm",
+      "label": "\"cant, im training\"",
+      "tone": "cold",
       "outcomes": [
        {
-        "if": "!arc.path=='cold'",
-        "text": "\"No worries, he'll understand.\" He sends a photo of the shirt in reception the week after.",
-        "npc": [
-         {
-          "slot": "pal"
-         }
-        ],
-        "arc": {
-         "end": "old-school-pride",
-         "set": {
-          "ended": "old-school-pride"
-         },
-         "next": "pet-3-leaving",
-         "afterWeeks": [
-          40,
-          60
-         ]
+        "text": "\"no worries\" he sends. He goes on his own. There's a photo. He's right on the end of the row in his work shoes, next to Sir. Sir's looking at the door.",
+        "effects": {
+         "reputation": -2,
+         "energy": 2
         },
-        "snub": "pal",
-        "cutscene": "cs-kit-room"
-       },
-       {
-        "text": "{pal.short} doesn't reply. The school asks a weather man off local telly instead.",
         "npc": [
          {
           "slot": "pal",
-          "bond": -4
+          "bond": -8,
+          "grudge": 3
          }
         ],
         "arc": {
-         "end": "still-sore",
-         "set": {
-          "ended": "still-sore"
-         },
-         "next": "pet-3-leaving",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         "end": "still-sore"
         },
-        "snub": "pal",
-        "cutscene": "cs-kit-room"
-       }
-      ]
-     },
-     {
-      "id": "dig",
-      "label": "\"Tell Sir to ask me himself.\"",
-      "tone": "fiery",
-      "outcomes": [
-       {
-        "text": "He does ask, in a letter. You don't answer it.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": -4,
-          "grudge": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "never-forgave-sir",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "still-sore",
-         "set": {
-          "ended": "still-sore"
-         },
-         "next": "pet-3-leaving",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "cutscene": "cs-handshake"
+        "snub": "pal"
        }
       ]
      }
@@ -582,21 +585,17 @@
   },
   {
    "id": "pet-3-leaving",
-   "title": "Sir's leaving do",
+   "title": "And what are you up to?",
    "stage": "3d",
    "after": {
-    "beat": "pet-2-assembly",
-    "seasons": [
-     1,
-     1
-    ]
+    "objective": "scheduled"
    },
    "n": 3,
    "event": {
     "id": "arc-pet-3-leaving",
-    "title": "Sir's leaving do",
+    "title": "And what are you up to?",
     "category": "family",
-    "place": "training:corridor",
+    "place": "town:school",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -609,69 +608,32 @@
      ]
     },
     "setup": [
-     "Sir's leaving do is in the old sports hall, the one with the ropes you never climbed. {pal.short} has come with you. There are sausage rolls on a trestle table. Somebody's asked if you'll say a few words."
+     "The old sports hall. The ropes are still up. Sir's got the microphone. \"I always said he'd make it,\" he's telling them. \"Always.\" There's sausage rolls.",
+     "{pal.short}'s next to you. He's got a sausage roll in each hand, so nobody can shake them. \"Oh, God. He's going to get to me in a minute,\" he says."
     ],
     "choices": [
      {
       "id": "words",
-      "label": "Say a few words.",
-      "tone": "brave",
+      "label": "Get up and tell them what he really said.",
+      "tone": "reckless",
       "outcomes": [
        {
-        "if": "arc.mid=='scrap'",
-        "text": "His wife hands you the scrapbook before you start. You read out the first page: the county trial, and in the margin in his writing, \"stacking shelves?\", crossed out. The sports hall goes up. Sir laughs till he has to sit down.",
+        "text": "You do the voice and everything. The whole hall goes up. Sir laughs as well, for a bit. You look round for {pal.short}. He's looking at his shoes. He's come straight from work.",
         "effects": {
-         "fans": 2,
-         "reputation": 2
+         "fans": 3
         },
         "npc": [
          {
           "slot": "pal",
-          "bond": 6,
-          "respect": 2
+          "bond": -8,
+          "grudge": 4
          }
         ],
         "remember": [
          {
           "slot": "pal",
-          "tag": "saw-me-read-sirs-scrapbook",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "sirs-scrapbook"
-        }
-       },
-       {
-        "if": "arc.ended=='old-school-pride'",
-        "text": "You say he gave you a lift to the county trials and never let you forget it. He shakes your hand for too long again.",
-        "effects": {
-         "reputation": 2
-        },
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 6,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "did-the-leavers-assembly",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "old-school-pride"
-        }
-       },
-       {
-        "text": "You say something polite. He says something polite back. It's the first time you've both meant it, a bit.",
-        "npc": [
-         {
-          "slot": "pal",
-          "bond": 2
+          "tag": "did-the-shelves-joke",
+          "strength": 2
          }
         ],
         "arc": {
@@ -681,51 +643,72 @@
       ]
      },
      {
-      "id": "back",
-      "label": "Stay at the back with {pal.short}.",
-      "tone": "calm",
+      "id": "pal",
+      "label": "Get up and tell them who did your homework.",
+      "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.ended=='old-school-pride'",
-        "text": "Sir finds you at the back anyway and tells everyone near the sausage rolls that you were \"one of his\".",
+        "text": "You tell them it was {pal.short}. Five years of it, French and all. There's a teacher at the front writing something down. {pal.short}'s gone the colour of the crash mats. Sir gives him the certificate for maths.",
         "effects": {
+         "reputation": -3,
          "fans": 2
         },
         "npc": [
          {
           "slot": "pal",
-          "bond": 4,
-          "respect": 2
+          "bond": 12,
+          "respect": 6
          }
         ],
         "remember": [
          {
           "slot": "pal",
-          "tag": "did-the-leavers-assembly",
+          "tag": "told-them-i-did-his-homework",
           "strength": 3
          }
         ],
         "arc": {
          "end": "old-school-pride"
         }
-       },
+       }
+      ]
+     },
+     {
+      "id": "back",
+      "label": "Stay by the sausage rolls with him.",
+      "tone": "calm",
+      "outcomes": [
        {
-        "text": "You eat a sausage roll and leave before the speeches. {pal.short} stays.",
+        "if": "arc.ended=='logistics'",
+        "text": "Sir finds you anyway. \"And what are you up to now?\" he says to {pal.short}. \"Senior logistics,\" says {pal.short}. \"Is that right?\" says Sir. \"Well, I thought that was you. Thursdays. With the mop.\"",
+        "effects": {
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "pal",
-          "bond": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "pal",
-          "tag": "never-forgave-sir",
-          "strength": 2
+          "bond": 4,
+          "respect": 3
          }
         ],
         "arc": {
-         "end": "still-sore"
+         "end": "sirs-scrapbook"
+        }
+       },
+       {
+        "text": "Sir finds you anyway. \"And what are you up to now?\" he says to {pal.short}. \"Aisle nine,\" says {pal.short}. Sir has a think. \"Is that soup?\" he says.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 5,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "sirs-scrapbook"
         }
        }
       ]
@@ -739,7 +722,7 @@
      }
     ]
    },
-   "hint": "Sir is leaving"
+   "hint": "Prize-giving, in the old sports hall"
   }
  ]
 }

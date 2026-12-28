@@ -77,9 +77,10 @@ export default function LegendView({ code }: { code: string }) {
       <div className="h-6 bg-[#05080f]" />
       <CareerOverview
         career={got.entry.career}
+        someoneElse
         share={{}}
         actions={[
-          { icon: "⚖️", label: "Compare", onClick: () => { setComparing(true); window.scrollTo({ top: 0 }); }, primary: true },
+          { label: "Compare", onClick: () => { setComparing(true); window.scrollTo({ top: 0 }); }, primary: true },
           { icon: "▶", label: "Play", onClick: () => { window.location.href = GAME_PATH; } },
         ]}
       />

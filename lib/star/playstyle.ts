@@ -56,27 +56,27 @@ export const PLAYSTYLES: Record<Playstyle, PlaystyleProfile> = {
   "high-press": {
     id: "high-press", name: "High press",
     lineBias: 4, compactness: 26, keeperSweep: 1.0, pressing: 0.95, counters: false,
-    blurb: "press high and squeeze the pitch — beat the press and there's space in behind",
+    blurb: "press high and squeeze the pitch. Beat the press and there's space in behind",
   },
   "possession": {
     id: "possession", name: "Possession",
     lineBias: 3, compactness: 32, keeperSweep: 0.85, pressing: 0.8, counters: false,
-    blurb: "keep the ball and hold a high line — you'll need to be patient and hit the space they leave",
+    blurb: "keep the ball and hold a high line. Be patient, then hit the space they leave",
   },
   "mid-block": {
     id: "mid-block", name: "Mid-block",
     lineBias: 0, compactness: 28, keeperSweep: 0.5, pressing: 0.45, counters: false,
-    blurb: "sit in two banks around halfway and stay compact — chances come from stretching them wide",
+    blurb: "sit in two banks around halfway and stay compact. Chances come from stretching them wide",
   },
   "low-block": {
     id: "low-block", name: "Low block",
     lineBias: -5, compactness: 22, keeperSweep: 0.2, pressing: 0.15, counters: true,
-    blurb: "sit deep and defend the box — little space centrally, so work the channels and shoot from range",
+    blurb: "sit deep and defend the box. Not much space in the middle, so work the channels and shoot from range",
   },
   "counter": {
     id: "counter", name: "Counter-attack",
     lineBias: -3, compactness: 25, keeperSweep: 0.35, pressing: 0.3, counters: true,
-    blurb: "sit off and break fast — hold men back or they'll punish the turnover",
+    blurb: "sit off and break fast. Hold men back or they'll punish the turnover",
   },
 };
 

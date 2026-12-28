@@ -118,6 +118,8 @@ function trophyPointsFor(club: string, world: WorldTrophy[]): { points: number; 
 export interface BallonDorEntry {
   rank: number;
   isPlayer: boolean;
+  /** Your rival (goldenRival.ts): the list says so beside his name. */
+  isRival?: boolean;
   name: string;
   club: string;
   goals: number;
@@ -146,6 +148,7 @@ interface Candidate {
   /** A World Cup or Euro won with his nation this season (rivals; yours is in career.trophies). */
   nationTrophy?: string;
   isPlayer: boolean;
+  isRival?: boolean;
   image?: string;
 }
 
@@ -241,6 +244,16 @@ function domesticRivals(career: CareerState, intl: IntlSeason | null): Candidate
     }
   }
   return out;
+}
+
+/** The rival who arrived with your first Premier League season (goldenRival.ts). */
+function yourRival(career: CareerState): Candidate[] {
+  const r = career.goldenRival;
+  if (!r || r.now.season !== career.season) return [];
+  return [{
+    name: r.name, club: r.club, overall: 88, goals: r.now.goals, assists: r.now.assists,
+    rating: ratingProxy(82), ratingIsReal: false, intlGoals: 0, intlAssists: 0, isPlayer: false, isRival: true,
+  }];
 }
 
 /** The other nineteen's OWN best XI is real too — a teammate on your bench
@@ -353,6 +366,7 @@ export function computeBallonDorShortlist(career: CareerState): BallonDorResult 
   try { intl = intlSeason(career); } catch { intl = null; }
   const pool: Candidate[] = [
     you(career, intl),
+    ...yourRival(career),
     ...domesticRivals(career, intl),
     ...internationalRivals(career, career.season, intl),
   ];
@@ -364,6 +378,9 @@ export function computeBallonDorShortlist(career: CareerState): BallonDorResult 
       const { score, trophyNames } = scoreOf(c, world, internationalTrophyPoints);
       return { c, score, trophyNames };
     });
+  // Win a big trophy and outscore your rival, and he never finishes above you.
+  const me = scored.find(s => s.c.isPlayer), rival = scored.find(s => s.c.isRival);
+  if (me && rival && rival.score >= me.score && me.c.goals > rival.c.goals && wonMajorThisSeason(career)) rival.score = me.score - 1;
   scored.sort((a, b) => b.score - a.score);
   // Nominated but not allowed to win: the best rival takes it, you are second.
   // (With nobody else on the list at all, see `cannotWin` below.)
@@ -376,6 +393,7 @@ export function computeBallonDorShortlist(career: CareerState): BallonDorResult 
   const entries: BallonDorEntry[] = top.map((t, i) => ({
     rank: i + 1,
     isPlayer: t.c.isPlayer,
+    ...(t.c.isRival ? { isRival: true } : {}),
     name: t.c.name,
     club: t.c.club,
     goals: t.c.goals,

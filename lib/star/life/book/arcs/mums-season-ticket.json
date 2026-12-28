@@ -2,7 +2,7 @@
  "id": "arc-mums-season-ticket",
  "title": "Mum's season ticket",
  "owner": "mum",
- "summary": "Mum has bought a season ticket. Row G. She has never been to a match that wasn't yours as a kid. A season of flasks, texted match reports, the man in the next seat, and getting her there on the last day.",
+ "summary": "Your mum can't stand football, and she's bought a season ticket. Row G. She says it was the last one they had. She'd like to know why the man with the flag hates you, and whether you can see her from down there.",
  "size": "medium",
  "about": {
   "who": [
@@ -47,25 +47,25 @@
  "ends": [
   {
    "id": "renewed",
-   "title": "Renewed",
-   "text": "Mum renewed her season ticket the day the form came out. Row G, same seat, next to {fan.short}."
+   "title": "Same seat",
+   "text": "She's in Row G, same seat. She's written to the man with the flag to let him know."
   },
   {
    "id": "row-g",
-   "title": "Row G",
-   "text": "Row G adopted Mum. They have a group chat now. She's the admin."
+   "title": "Nineteen people",
+   "text": "She's got nineteen people, a group chat and a drum. The man with the flag's asked if he can do the other side."
   },
   {
    "id": "she-gave-it-up",
-   "title": "She gave it up",
-   "text": "Mum didn't renew. She says the steps are bad for her knee. It wasn't the steps."
+   "title": "A man in her seat",
+   "text": "There's a man in her seat. He leaves ten minutes early. She's told you twice."
   }
  ],
  "promises": {
   "p-mst-lift": {
    "id": "p-mst-lift",
    "to": "mum",
-   "text": "Drive Mum to the last game yourself",
+   "text": "Wave at Row G on the last day",
    "due": {
     "beat": "mst-6-last"
    },
@@ -77,7 +77,7 @@
    },
    "dueText": "The last day",
    "kept": {
-    "text": "You said you'd take her yourself, and you did.",
+    "text": "You said you'd wave, and you did. It's been on the group chat four times.",
     "npc": [
      {
       "slot": "mum",
@@ -87,7 +87,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd drive her. You sent her a taxi, and it was late.",
+    "text": "You said you'd wave. They all had one arm up.",
     "npc": [
      {
       "slot": "mum",
@@ -99,7 +99,7 @@
     "remember": [
      {
       "slot": "mum",
-      "tag": "sent-me-a-taxi",
+      "tag": "never-waved-at-me",
       "strength": 3
      }
     ]
@@ -111,7 +111,7 @@
    "id": "mst-1-text",
    "title": "Guess what",
    "stage": "phone",
-   "hint": "A text from Mum",
+   "hint": "A text from your mum",
    "n": 1,
    "cutscene": "cs-sofa-text",
    "event": {
@@ -130,7 +130,7 @@
      ]
     },
     "setup": [
-     "Pre-season. Mum: \"Guess what I've done!!! Season ticket!!! Row G. Is that a good row? Don't tell your dad yet x\""
+     "Three texts from your mum, one after the other."
     ],
     "talk": {
      "start": "m1",
@@ -138,26 +138,70 @@
       "m1": {
        "who": "mum",
        "say": [
-        "\"Is it a good row?? x\""
+        "\"guess what ive done x\"",
+        "\"SEASON TICKET x\"",
+        "\"row G. is that a good row x\""
        ],
        "replies": [
         {
          "id": "best",
-         "label": "\"Best row in the ground, Mum.\"",
+         "label": "\"best row in the ground\"",
          "tone": "kind",
-         "end": "best"
+         "goto": "m2"
         },
         {
          "id": "hate",
-         "label": "\"Mum. You hate football.\"",
+         "label": "\"mum you hate football\"",
          "tone": "honest",
-         "end": "hate"
+         "goto": "m3"
         },
         {
          "id": "lounge",
-         "label": "\"Come in the players' lounge instead. It's warm.\"",
+         "label": "\"come in the lounge, it's warm in there\"",
          "tone": "calm",
          "end": "lounge"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "\"it was the last one they had x\"",
+        "\"can you see it from down there x\""
+       ],
+       "replies": [
+        {
+         "id": "see",
+         "label": "\"see what\"",
+         "tone": "calm",
+         "end": "best"
+        },
+        {
+         "id": "yes",
+         "label": "\"I'll have a look\"",
+         "tone": "kind",
+         "end": "best"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mum",
+       "say": [
+        "\"i dont hate it x\"",
+        "\"i just dont like it x\""
+       ],
+       "replies": [
+        {
+         "id": "so",
+         "label": "\"so why've you got a season ticket\"",
+         "tone": "calm",
+         "end": "hate"
+        },
+        {
+         "id": "ok",
+         "label": "\"it's a good row, G\"",
+         "tone": "kind",
+         "end": "best"
         }
        ]
       }
@@ -165,7 +209,7 @@
      "ends": {
       "best": [
        {
-        "text": "She sends a photo of the ticket stuck to the fridge with the magnet from the seaside.",
+        "text": "She sends you a photo of it stuck on the fridge. Then she sends you one of just the fridge.",
         "npc": [
          {
           "slot": "mum",
@@ -176,13 +220,12 @@
          "set": {
           "said": "best"
          }
-        },
-        "cutscene": "cs-doorstep"
+        }
        }
       ],
       "hate": [
        {
-        "text": "\"I hate football. I love you. Row G x\"",
+        "text": "\"it was the last one they had x\", she puts. Ten minutes later you get another one. \"can you see row G from down there x\"",
         "npc": [
          {
           "slot": "mum",
@@ -194,13 +237,12 @@
          "set": {
           "said": "honest"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ],
       "lounge": [
        {
-        "text": "\"I want to be with the PEOPLE.\" Three angry faces and a heart.",
+        "text": "\"no thank you x\", she puts. \"is there a row G in there x\"",
         "npc": [
          {
           "slot": "mum",
@@ -232,9 +274,9 @@
   },
   {
    "id": "mst-2-report",
-   "title": "Mum's match report",
+   "title": "The man with the flag",
    "stage": "phone",
-   "hint": "Mum's match report",
+   "hint": "Your mum's been to the match",
    "n": 2,
    "after": {
     "beat": "mst-1-text",
@@ -249,13 +291,13 @@
    ],
    "event": {
     "id": "arc-mst-2-report",
-    "title": "Mum's match report",
+    "title": "The man with the flag",
     "category": "story",
     "place": "home:sofa",
     "size": "medium",
     "rarity": "follow-up",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -263,17 +305,103 @@
      ]
     },
     "setup": [
-     "Autumn. After the game, Mum's report arrives in four texts. {if lastWon}\"WE WON!!!\"{/if}{if lastLost}\"The referee is a disgrace. {fan.name} said so.\"{/if}",
-     "\"The man next to me is called {fan.short}. He says we're {season.position}. He swears a lot but he's very kind. He's had a flask from me x\""
+     "You've got four texts from your mum before you've got your boots off."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "love",
-      "label": "\"Tell {fan.short} I said hello.\"",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ],
+    "talk": {
+     "start": "r1",
+     "nodes": {
+      "r1": {
+       "who": "mum",
+       "say": [
+        "{if lastWon}\"we WON x\"{/if}{if lastLost}\"robbed x\"{/if}{if !lastWon && !lastLost}\"was that a draw x\"{/if}",
+        "\"honestly that man with the flag x\"",
+        "\"why does he hate you x\"",
+        "\"i was waving did you see x\""
+       ],
+       "replies": [
+        {
+         "id": "saw",
+         "label": "\"yeah I saw you\"",
+         "tone": "lie",
+         "end": "saw",
+         "told": "i-saw-you"
+        },
+        {
+         "id": "no",
+         "label": "\"can't see much from down there\"",
+         "tone": "honest",
+         "end": "no"
+        },
+        {
+         "id": "who",
+         "label": "\"who are you sat with\"",
+         "tone": "calm",
+         "goto": "r2"
+        }
+       ]
+      },
+      "r2": {
+       "who": "mum",
+       "say": [
+        "\"a man called {fan.short} x\"",
+        "\"he swears x\"",
+        "\"hes got a bad hip x\""
+       ],
+       "replies": [
+        {
+         "id": "love",
+         "label": "\"say hello from me\"",
+         "tone": "kind",
+         "end": "love"
+        },
+        {
+         "id": "swear",
+         "label": "\"don't learn his words\"",
+         "tone": "calm",
+         "end": "swear"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "saw": [
        {
-        "text": "\"He went red. He says hello. He says your first touch is improving x\"",
+        "text": "\"knew it x\", she puts. Then she sends you a photo of the pitch. You're one of the dots.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ]
+       }
+      ],
+      "no": [
+       {
+        "text": "\"ok x\", she puts. That's it. You've never had one that short.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2,
+          "respect": 1
+         }
+        ]
+       }
+      ],
+      "love": [
+       {
+        "text": "\"hes gone red x\", she puts. \"he says your first touch is coming on x\"",
         "npc": [
          {
           "slot": "mum",
@@ -292,15 +420,10 @@
          }
         ]
        }
-      ]
-     },
-     {
-      "id": "swear",
-      "label": "\"Don't learn his words, Mum.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "swear": [
        {
-        "text": "\"Too late,\" she sends, and then a word she's never used before.",
+        "text": "\"too late x\", she puts. Then she puts one.",
         "npc": [
          {
           "slot": "mum",
@@ -310,25 +433,14 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     },
-     {
-      "slot": "fan",
-      "pick": "fan"
-     }
-    ]
+    }
    }
   },
   {
    "id": "mst-3-scarves",
-   "title": "The scarves",
+   "title": "It was reduced",
    "stage": "3d",
-   "hint": "Mum's knitting",
+   "hint": "Your mum's knitting",
    "n": 3,
    "after": {
     "beat": "mst-1-text",
@@ -343,13 +455,13 @@
    ],
    "event": {
     "id": "arc-mst-3-scarves",
-    "title": "The scarves",
+    "title": "It was reduced",
     "category": "story",
-    "place": "home:kitchen",
+    "place": "home:mums",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -357,16 +469,80 @@
      ]
     },
     "setup": [
-     "Christmas. You go round. Mum's kitchen table is covered in wool in the club colours. She's knitting scarves for the whole of Row G. Eleven done. Nine to go."
+     "You can't see your mum's kitchen table for wool. Nobody plays in that colour."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "help",
-      "label": "Sit down and do the tassels.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "mum",
+       "say": [
+        "\"Right. Scarves. For the row. Twenty, I need, and I've done seven.\" She doesn't look up. \"Mind that one, it's got no end on it yet.\""
+       ],
+       "replies": [
+        {
+         "id": "colour",
+         "label": "\"What colour's that, Mum?\"",
+         "tone": "calm",
+         "goto": "m2"
+        },
+        {
+         "id": "help",
+         "label": "Sit down and do the tassels.",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "pay",
+         "label": "\"I'll just buy them some.\"",
+         "tone": "cold",
+         "end": "pay"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "\"It was reduced. Look.\" She holds one up. You have to shut one eye. \"You'd see that, though, wouldn't you? From a long way off.\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "Sit down and do the tassels.",
+         "tone": "kind",
+         "end": "help"
+        },
+        {
+         "id": "pay",
+         "label": "\"I'll just buy them some, Mum.\"",
+         "tone": "cold",
+         "end": "pay"
+        },
+        {
+         "id": "hear",
+         "label": "\"You'd hear it.\"",
+         "tone": "confident",
+         "end": "hear"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "help": [
        {
-        "text": "You do the tassels all evening. She tells you who sits where and what they shout.",
+        "text": "You do tassels till gone ten. She tells you who sits where and what's wrong with their knees. You're not allowed the telly on.",
         "npc": [
          {
           "slot": "mum",
@@ -386,17 +562,14 @@
           "xmas": "tassels"
          }
         },
-        "cutscene": "cs-canteen"
+        "effects": {
+         "energy": -2
+        }
        }
-      ]
-     },
-     {
-      "id": "pay",
-      "label": "\"Mum, let me just buy them some.\"",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "pay": [
        {
-        "text": "\"It's not the same,\" she says, and keeps knitting.",
+        "text": "\"No, no. Honestly,\" she says. \"They wouldn't be the right colour.\"",
         "npc": [
          {
           "slot": "mum",
@@ -409,27 +582,32 @@
          }
         }
        }
+      ],
+      "hear": [
+       {
+        "text": "She hits you with it. Then she does you one. You've got to wear it home.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "laugh"
+         }
+        }
+       }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     },
-     {
-      "slot": "fan",
-      "pick": "fan"
-     }
-    ]
+    }
    }
   },
   {
    "id": "mst-4-radio",
-   "title": "The phone-in",
+   "title": "Long time listener",
    "stage": "phone",
-   "hint": "Mum on the radio",
+   "hint": "You've got the radio on",
    "n": 4,
    "after": {
     "beat": "mst-1-text",
@@ -442,10 +620,9 @@
     "thisSeason",
     "phase:january"
    ],
-   "cutscene": "cs-drive-call",
    "event": {
     "id": "arc-mst-4-radio",
-    "title": "The phone-in",
+    "title": "Long time listener",
     "category": "story",
     "place": "driving",
     "size": "medium",
@@ -460,7 +637,7 @@
      ]
     },
     "setup": [
-     "January. You're driving in with the local radio on and you hear a voice you know. \"Hello, it's Row G. I'd like to talk about the manager.\""
+     "You've got the local radio on, on the way in. \"Hello, yeah, it's Row G,\" says a voice you know. \"It's about that man with the flag. I've written to him twice.\""
     ],
     "choices": [
      {
@@ -469,7 +646,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "text": "{if inDropZone}She defends the gaffer for three minutes. The presenter can't get a word in. The gaffer hears it.{/if}{if !inDropZone}She says we're {season.position} and anyone moaning should try knitting twenty scarves.{/if}",
+        "text": "She's on for nine minutes. They have to skip the traffic. When you get in, the gaffer's stood in the corridor with his radio, clapping.",
         "effects": {
          "fans": 3,
          "boss": 2
@@ -485,11 +662,11 @@
      },
      {
       "id": "ring",
-      "label": "Ring her at once.",
+      "label": "Ring her.",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "She doesn't answer. She's on the radio.",
+        "text": "You can hear it ringing, on the radio. \"Ignore that,\" says your mum. \"It'll be my sister.\"",
         "npc": [
          {
           "slot": "mum",
@@ -515,9 +692,9 @@
   },
   {
    "id": "mst-5-lift",
-   "title": "The last bus",
+   "title": "The goalie's mum",
    "stage": "3d",
-   "hint": "Mum needs a lift",
+   "hint": "Your mum's got something to say about the goalie",
    "n": 5,
    "after": {
     "beat": "mst-1-text",
@@ -533,13 +710,13 @@
    ],
    "event": {
     "id": "arc-mst-5-lift",
-    "title": "The last bus",
+    "title": "The goalie's mum",
     "category": "story",
-    "place": "home:kitchen",
+    "place": "home:mums",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -547,7 +724,7 @@
      ]
     },
     "setup": [
-     "{season.gamesLeft} to go. You're {season.position}. Mum, at her kitchen table: the bus company has stopped the Saturday 14 and she's never driven to the ground."
+     "{season.gamesLeft} to go. You're {season.position}. You're round at your mum's, and she's doing the potatoes."
     ],
     "talk": {
      "start": "m1",
@@ -555,20 +732,47 @@
       "m1": {
        "who": "mum",
        "say": [
-        "\"I'll get a taxi for the last one. It's fine. It's forty pounds, but it's fine.\""
+        "{if told(i-saw-you)}\"You said you saw me, that time. I was in the queue for the toilet.\"{/if} \"That goalie waves to his mum. Every week, coming out.\" Off comes the peel. \"Look, I'm not saying anything. I'm just saying he does it.\""
        ],
        "replies": [
         {
          "id": "drive",
-         "label": "\"I'll take you myself. Be ready at twelve.\"",
+         "label": "\"Right. Last day. I'll wave.\"",
+         "tone": "kind",
+         "end": "drive",
+         "promise": "p-mst-lift"
+        },
+        {
+         "id": "gaffer",
+         "label": "\"The gaffer won't have it.\"",
+         "tone": "honest",
+         "goto": "m2"
+        },
+        {
+         "id": "taxi",
+         "label": "\"Look, I'm working, Mum.\"",
+         "tone": "cold",
+         "end": "taxi"
+        }
+       ]
+      },
+      "m2": {
+       "who": "mum",
+       "say": [
+        "\"Won't he.\" She cuts one in half. \"Has he not got a mum?\""
+       ],
+       "replies": [
+        {
+         "id": "drive",
+         "label": "\"Last day. I'll wave, all right?\"",
          "tone": "kind",
          "end": "drive",
          "promise": "p-mst-lift"
         },
         {
          "id": "taxi",
-         "label": "\"I'll pay for the taxi.\"",
-         "tone": "humble",
+         "label": "\"I'm working, Mum.\"",
+         "tone": "cold",
          "end": "taxi"
         }
        ]
@@ -577,7 +781,7 @@
      "ends": {
       "drive": [
        {
-        "text": "\"You can't, you're playing!\" She's delighted.",
+        "text": "\"You don't have to,\" she says. She's got her phone out. She's telling the row.",
         "npc": [
          {
           "slot": "mum",
@@ -588,20 +792,16 @@
          "set": {
           "drive": "promised"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "taxi": [
        {
-        "text": "You leave forty pounds under the fruit bowl. She finds it and rings you to tell you off.",
-        "effects": {
-         "moneyWeeks": -1
-        },
+        "text": "\"No, I know,\" she says. \"You've got your job.\" She does the rest of them very thin.",
         "npc": [
          {
           "slot": "mum",
-          "bond": 2
+          "bond": -3
          }
         ],
         "arc": {
@@ -629,9 +829,9 @@
   },
   {
    "id": "mst-6-last",
-   "title": "The last day",
+   "title": "Eyes front",
    "stage": "3d",
-   "hint": "Mum on the last day",
+   "hint": "Nobody's to wave, the gaffer says",
    "n": 6,
    "after": {
     "beat": "mst-1-text",
@@ -646,9 +846,9 @@
    ],
    "event": {
     "id": "arc-mst-6-last",
-    "title": "The last day",
+    "title": "Eyes front",
     "category": "story",
-    "place": "home:door",
+    "place": "stadium:tunnel",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -660,16 +860,17 @@
      ]
     },
     "setup": [
-     "The last day. {if arc.drive=='promised'}You said you'd drive her. It's half eleven, and the gaffer wants everyone in by one.{/if}{if !arc.drive=='promised'}Mum's taxi is booked. You're {season.position}.{/if}"
+     "The last day. You're {season.position}. \"Eyes front,\" says the gaffer, in the tunnel. \"Nobody waves at anybody.\"",
+     "{if !arc.xmas=='none'}You walk out. There's twenty people stood up in Row G, in scarves you can see from the ring road.{/if}{if arc.xmas=='none'}You walk out. The whole of Row G's stood up.{/if}"
     ],
     "choices": [
      {
       "id": "pick",
-      "label": "Pick her up on the way in.",
+      "label": "Stop. Turn round. Wave.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "She's waiting at the gate at quarter to, flask in her bag. You get her to Row G with ten minutes to spare.",
+        "text": "All twenty of them wave back, both arms. The man next to your mum loses his pie. \"What did I just say?\" says the gaffer.",
         "npc": [
          {
           "slot": "mum",
@@ -682,6 +883,11 @@
           "slot": "mum",
           "tag": "drove-me-to-the-last-game",
           "strength": 3
+         },
+         {
+          "slot": "mum",
+          "tag": "waved-at-row-g",
+          "strength": 3
          }
         ],
         "arc": {
@@ -689,22 +895,25 @@
           "drive": "drove"
          }
         },
-        "cutscene": "cs-car-park"
+        "effects": {
+         "boss": -3
+        }
        }
       ]
      },
      {
       "id": "focus",
-      "label": "\"Get a taxi, Mum. I need to focus.\"",
-      "tone": "cold",
+      "label": "Eyes front.",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "\"Course, love.\" The taxi is late. She misses the first half.",
+        "if": "promise(p-mst-lift)",
+        "text": "You don't look round. It's on the big screen, though. It's twenty people with one arm up. They bring them down one at a time.",
         "npc": [
          {
           "slot": "mum",
-          "bond": -6,
-          "respect": -2
+          "bond": -8,
+          "respect": -4
          }
         ],
         "arc": {
@@ -715,7 +924,33 @@
         "promiseBroken": [
          "p-mst-lift"
         ],
-        "cutscene": "cs-drive-past"
+        "effects": {
+         "boss": 2
+        },
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "never-waved-at-me",
+          "strength": 3
+         }
+        ]
+       },
+       {
+        "text": "You don't look round. It's on the big screen, though. It's your mum, waving at the back of your head.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "drive": "taxi"
+         }
+        },
+        "effects": {
+         "boss": 2
+        }
        }
       ]
      }
@@ -735,9 +970,9 @@
   },
   {
    "id": "mst-7-form",
-   "title": "The renewal form",
+   "title": "Top of the cupboards",
    "stage": "3d",
-   "hint": "The renewal form",
+   "hint": "The form's come for your mum's ticket",
    "n": 7,
    "after": {
     "beat": "mst-1-text",
@@ -748,13 +983,13 @@
    },
    "event": {
     "id": "arc-mst-7-form",
-    "title": "The renewal form",
+    "title": "Top of the cupboards",
     "category": "story",
-    "place": "home:kitchen",
+    "place": "home:mums",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -762,46 +997,99 @@
      ]
     },
     "setup": [
-     "The season's done: {season.position}. The renewal form is on Mum's fridge, next to last year's ticket."
+     "It's all done. You finished {season.position}. The form for next year's ticket is on your mum's fridge."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "ask",
-      "label": "\"Are you going again?\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.drive=='taxi' && arc.xmas=='pay' || mum.bond<30",
-        "text": "\"The steps are bad for my knee.\" She doesn't look at you. It wasn't the steps.",
-        "effects": {
-         "fans": -1
+      "slot": "mum",
+      "pick": "mum"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.drive=='taxi' && arc.xmas=='pay' || mum.bond<30",
+      "then": "k1",
+      "else": "h1"
+     },
+     "nodes": {
+      "k1": {
+       "who": "mum",
+       "say": [
+        "She's up on a chair with a cloth, doing the top of the cupboards. \"Look, I don't think I'll bother, love. It's the steps, honestly. They're murder on my knee.\""
+       ],
+       "replies": [
+        {
+         "id": "chair",
+         "label": "\"Mum. You're stood on a chair.\"",
+         "tone": "honest",
+         "goto": "k2"
         },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "gave-up-my-season-ticket",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "she-gave-it-up",
-         "next": "mst-8-new",
-         "afterWeeks": [
-          5,
-          8
-         ]
+        {
+         "id": "pay",
+         "label": "\"I'll pay for it.\"",
+         "tone": "humble",
+         "end": "gave"
         },
-        "cutscene": "cs-quiet-moment"
-       },
+        {
+         "id": "ok",
+         "label": "\"Right. Fair enough.\"",
+         "tone": "calm",
+         "end": "gave"
+        }
+       ]
+      },
+      "k2": {
+       "who": "mum",
+       "say": [
+        "She carries on. \"That's the other knee. Anyway, you can't see anything, to be fair, from up there.\""
+       ],
+       "replies": [
+        {
+         "id": "look",
+         "label": "\"I'll look for you. Every week.\"",
+         "tone": "kind",
+         "end": "back"
+        },
+        {
+         "id": "ok",
+         "label": "\"No. I bet you can't.\"",
+         "tone": "calm",
+         "end": "gave"
+        }
+       ]
+      },
+      "h1": {
+       "who": "mum",
+       "say": [
+        "It's filled in already. She's put a magnet over that bit. \"Right. Row F are getting a drum. We've had a meeting.\""
+       ],
+       "replies": [
+        {
+         "id": "ask",
+         "label": "\"You're going again, then?\"",
+         "tone": "kind",
+         "end": "again"
+        },
+        {
+         "id": "pay",
+         "label": "\"Look, I'll pay for it, Mum.\"",
+         "tone": "humble",
+         "end": "paid"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "again": [
        {
         "if": "fan.bond>=45 || mem(fan,'sits-next-to-your-mum')",
-        "text": "Row G have a group chat now. She's the admin. {fan.short} has sent forty messages about next season.",
+        "text": "\"Somebody's got to.\" Her phone goes. It's the row. They've got a group chat, and she's in charge of it. She's already thrown two people out.",
         "effects": {
          "fans": 6
         },
@@ -830,11 +1118,10 @@
           8
          ]
         },
-        "book": "mum-in-row-g",
-        "cutscene": "cs-sofa-text"
+        "book": "mum-in-row-g"
        },
        {
-        "text": "\"Already done it.\" She shows you: Row G, same seat. \"{fan.short} would be lost without me.\"",
+        "text": "\"Somebody's got to,\" she says. She's written to the man with the flag as well, to let him know.",
         "effects": {
          "fans": 4
         },
@@ -860,44 +1147,12 @@
           8
          ]
         },
-        "book": "mums-first-season-ticket",
-        "cutscene": "cs-hand-over"
+        "book": "mums-first-season-ticket"
        }
-      ]
-     },
-     {
-      "id": "pay",
-      "label": "Fill it in and pay it yourself.",
-      "tone": "humble",
-      "outcomes": [
+      ],
+      "paid": [
        {
-        "if": "arc.drive=='taxi' && arc.xmas=='pay' || mum.bond<30",
-        "text": "She tears it up. \"I'll pay for my own, thank you. If I go.\" She doesn't go.",
-        "effects": {
-         "moneyWeeks": -1
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -4
-         }
-        ],
-        "arc": {
-         "end": "she-gave-it-up",
-         "next": "mst-8-new",
-         "afterWeeks": [
-          5,
-          8
-         ]
-        },
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "She lets you, this once. Row G, same seat.",
-        "effects": {
-         "fans": 3,
-         "moneyWeeks": -1
-        },
+        "text": "\"Come on, you will not,\" she says. You leave the money under the fruit bowl. When you get home it's in your coat.",
         "npc": [
          {
           "slot": "mum",
@@ -912,29 +1167,72 @@
           8
          ]
         },
-        "cutscene": "cs-hand-over"
+        "effects": {
+         "fans": 3
+        }
+       }
+      ],
+      "gave": [
+       {
+        "text": "She puts the form in the drawer with the takeaway menus. \"There'll be somebody wants it,\" she says.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "gave-up-my-season-ticket",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "she-gave-it-up",
+         "next": "mst-8-new",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "She gets a pen out of her hair. She doesn't get down. She fills it in up there, on top of the cupboards.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "effects": {
+         "fans": 2,
+         "boss": -2
+        },
+        "arc": {
+         "next": "mst-8-new",
+         "afterWeeks": [
+          5,
+          8
+         ],
+         "end": "renewed"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     },
-     {
-      "slot": "fan",
-      "pick": "fan"
-     }
-    ]
+    }
    }
   },
   {
    "id": "mst-8-new",
-   "title": "A season on",
+   "title": "A drum",
    "stage": "phone",
-   "hint": "Mum's new season",
+   "hint": "Your mum's watching",
    "n": 8,
    "after": {
     "beat": "mst-7-form",
@@ -945,13 +1243,13 @@
    },
    "event": {
     "id": "arc-mst-8-new",
-    "title": "A season on",
+    "title": "A drum",
     "category": "story",
     "place": "home:sofa",
     "size": "small",
     "rarity": "follow-up",
     "template": "text-thread",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "mum",
     "trigger": {
      "when": [
@@ -959,42 +1257,9 @@
      ]
     },
     "setup": [
-     "A new season. Mum: {if ended(arc-mums-season-ticket:she-gave-it-up)}\"Listening on the radio. You were good. x\"{/if}{if !ended(arc-mums-season-ticket:she-gave-it-up)}\"Row G is BACK. {fan.short} has a new flask. x\"{/if}"
+     "A text from your mum. Then another one."
     ],
-    "choices": [
-     {
-      "id": "heart",
-      "label": "Send a heart.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "She sends eleven back.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 3
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "id": "ring",
-      "label": "Ring her.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "She talks about Row G for half an hour. You don't mind at all.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ]
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -1005,7 +1270,110 @@
       "slot": "fan",
       "pick": "fan"
      }
-    ]
+    ],
+    "talk": {
+     "start": {
+      "if": "ended(arc-mums-season-ticket:she-gave-it-up)",
+      "then": "g1",
+      "else": "n1"
+     },
+     "nodes": {
+      "n1": {
+       "who": "mum",
+       "say": [
+        "\"row F have got a drum now x\"",
+        "\"honestly x\"",
+        "\"ive had a word x\""
+       ],
+       "replies": [
+        {
+         "id": "heart",
+         "label": "Send her a heart.",
+         "tone": "kind",
+         "end": "heart"
+        },
+        {
+         "id": "ring",
+         "label": "Ring her.",
+         "tone": "kind",
+         "end": "ring"
+        }
+       ]
+      },
+      "g1": {
+       "who": "mum",
+       "say": [
+        "\"theres a man in my seat on the telly x\"",
+        "\"hes got no scarf x\""
+       ],
+       "replies": [
+        {
+         "id": "wave",
+         "label": "\"I'll wave at him for you\"",
+         "tone": "kind",
+         "end": "wave",
+         "told": "waved-anyway"
+        },
+        {
+         "id": "back",
+         "label": "\"do you want it back\"",
+         "tone": "honest",
+         "end": "nah"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "heart": [
+       {
+        "text": "She sends you a whole row of them back, and a drum.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ]
+       }
+      ],
+      "ring": [
+       {
+        "text": "There goes the drum. She's telling somebody whose drum it is. You can't get a word in.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ]
+       }
+      ],
+      "wave": [
+       {
+        "text": "\"dont be daft x\", she puts. Then, a minute later. \"which side x\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "boss": -1
+        }
+       }
+      ],
+      "nah": [
+       {
+        "text": "\"no x\", she puts. About an hour after that you get another one. \"my knee is a lot better x\"",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    }
    }
   }
  ]

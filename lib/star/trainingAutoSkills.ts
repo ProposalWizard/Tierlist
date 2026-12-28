@@ -1,5 +1,5 @@
 import type { CareerState, Skills } from "./types";
-import { applyLevelResult, TRAINING_LEVELS } from "./trainingLevels";
+import { applyLevelResult, LADDER_LEVELS } from "./trainingLevels";
 import { getTuning } from "./tuningStore";
 
 /**
@@ -10,14 +10,14 @@ import { getTuning } from "./tuningStore";
  *
  * So there is no slider. Level N plays with the skills a player has after
  * finishing levels 1 to N-1, worked out with the career's own rule
- * (trainingLevels.ts applyLevelResult: a skill is 40 + stars × 60 / 90, only
- * new stars count), from a new career's starting skills (tuning.ts
+ * (trainingLevels.ts applyLevelResult: 40 up to 99 along its curve, only new
+ * stars count), from a new career's starting skills (tuning.ts
  * startingSkills, 40 each).
  *
  * What a level can't know, and the honest average taken:
  *  - How many stars each earlier level got (1-3: first, second or third
  *    try). We take the middle, 2 stars each (AUTO_STARS). At level 20 that
- *    is 65; 1 star each would be 53, 3 stars each 78.
+ *    is 63; 1 star each would be 53, 3 stars each 71.
  *  - How far the OTHER skills have got. We take the same point on their own
  *    ladders: a player who trains all five evenly.
  *  - Boots, stat cans and age. Not counted.
@@ -49,7 +49,7 @@ export function startingSkills(): Skills {
  * 1 to level-1 at `stars` stars each, by the career's own rule.
  */
 export function skillsAtLevel(level: number, stars = AUTO_STARS, start: Skills = startingSkills()): Skills {
-  const n = Math.max(1, Math.min(TRAINING_LEVELS, Math.round(level)));
+  const n = Math.max(1, Math.min(LADDER_LEVELS, Math.round(level)));
   let career = { skills: { ...start } } as unknown as CareerState;
   for (const k of SKILL_ORDER) {
     for (let done = 1; done < n; done++) career = applyLevelResult(career, k, done, stars).career;

@@ -3,22 +3,23 @@
 /**
  * THE LOCKER (Mikey, 2 Oct 2026) — everything you own, however you got it
  * (Star Pass, Store), by the catalogue's categories. Tap a thing to use it
- * (pick the run-up, wear it, use the ball/car/sunglasses); tap again to stop.
- * Things you don't own yet are blacked out, so you can see what's left to
+ * (pick the run-up, wear it, play with the ball); tap again to stop. A car, a
+ * home or a piece for the trophy room has nothing to switch on: a tap opens its
+ * page. Things you don't own yet are blacked out, so you can see what's left to
  * collect.
  *
- * Opened from the Star Pass's bottom bar. Collectibles (a car, a ball,
- * sunglasses) are kept and switched on here, and show on your player once
- * the avatar is settled — marked SOON until then.
+ * Opened from the top of the Star Pass. SOON is only for an idea card that does
+ * nothing in the game yet.
  */
 import { createPortal } from "react-dom";
 import { useMemo, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { CATEGORIES, type CatalogueItem, type RewardCategory } from "@/lib/star/rewardCatalogue";
-import { ownsCard, isUsing, equipCard, stopUsing, showsInGame } from "@/lib/star/starPassClaim";
+import { ownsCard, isUsing, equipCard, stopUsing, showsInGame, useOf } from "@/lib/star/starPassClaim";
 import { DEFAULT_PENALTY_RUNUP, DEFAULT_FREE_KICK_RUNUP } from "@/lib/star/runupStyles";
 import { BottomBar, BarButton, Chev } from "./ui";
 import RewardArt from "./RewardArt";
+import RewardPreview from "./RewardPreview";
 import { SignatureContext } from "./store/AccessoryFigure";
 import { signatureOf } from "@/lib/star/signatureBoots";
 
@@ -28,9 +29,11 @@ const STANDARDS: CatalogueItem[] = [
   { id: "runup-fk_standard", name: "Standard", category: "freekick-runup", status: "in-game", grant: { kind: "freeKickRunup", id: DEFAULT_FREE_KICK_RUNUP }, art: { icon: "🏃" } },
 ];
 
-export default function LockerSheet({ career, catalogue, onCareer, onClose }: {
+export default function LockerSheet({ career, catalogue, levels = {}, onCareer, onClose }: {
   career: CareerState;
   catalogue: CatalogueItem[];
+  /** The road: level → card id (a thing's page says which level it came from). */
+  levels?: Record<number, string>;
   onCareer?: (c: CareerState) => void;
   onClose: () => void;
 }) {
@@ -45,7 +48,10 @@ export default function LockerSheet({ career, catalogue, onCareer, onClose }: {
   }, [cat, catalogue, career]);
   const ownedCount = (k: RewardCategory) => catalogue.filter((c) => c.category === k && ownsCard(career, c)).length;
 
+  const [look, setLook] = useState<CatalogueItem | null>(null);
+  const levelOf = (c: CatalogueItem) => { const n = Number(Object.keys(levels).find((k) => levels[Number(k)] === c.id)); return n > 0 ? n : null; };
   const tap = (c: CatalogueItem) => {
+    if (owns(c) && useOf(c) === "home") { setLook(c); return; }
     if (!owns(c) || !onCareer) return;
     if (isUsing(career, c)) { if (!STANDARDS.includes(c)) onCareer(stopUsing(career, c)); }
     else if (STANDARDS.includes(c)) onCareer(stopUsing(career, c)); // Standard = stop using the other one
@@ -80,7 +86,8 @@ export default function LockerSheet({ career, catalogue, onCareer, onClose }: {
         <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-2 px-4 pt-1">
           {cards.map((c) => {
             const have = owns(c);
-            const using = have && isUsing(career, c);
+            const home = have && useOf(c) === "home";
+            const using = have && !home && isUsing(career, c);
             return (
               <button key={c.id} onClick={() => tap(c)} disabled={!have} data-locker-card={c.id} className="kib-press relative flex flex-col items-center overflow-hidden text-left" style={{
                 borderRadius: 3, background: "linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02))",
@@ -94,11 +101,13 @@ export default function LockerSheet({ career, catalogue, onCareer, onClose }: {
                   {have && !showsInGame(c) && <span className="shrink-0 bg-white/15 px-1 py-0.5 text-[9px] font-black uppercase tracking-wider" style={{ borderRadius: 2 }}>Soon</span>}
                 </div>
                 {using && <span className="absolute left-1.5 top-1.5 bg-amber-300 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-gray-950" style={{ borderRadius: 2 }}>In use</span>}
+                {home && <span className="absolute left-1.5 top-1.5 bg-white/20 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white" style={{ borderRadius: 2 }}>At home</span>}
               </button>
             );
           })}
         </div>
       </div>
+      {look && <RewardPreview card={look} level={levelOf(look)} career={career} reached claimed claimable={false} onClaim={() => undefined} onCareer={onCareer} onClose={() => setLook(null)} />}
       <BottomBar cols="1fr">
         <BarButton icon={<Chev dir="left" size={16} className="text-amber-300" />} label="Back" onClick={onClose} />
       </BottomBar>

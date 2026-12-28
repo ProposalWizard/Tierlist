@@ -113,3 +113,31 @@ export function homeIdleAt(t: number, has: (clip: string) => boolean, len: (clip
 export function homeSway(t: number): number {
   return 0.012 * Math.sin(t * 0.47) + 0.006 * Math.sin(t * 1.13 + 1.3);
 }
+
+// ── He celebrates (J2, 25 Dec 2026): a tap on him, or a win in your last match ──
+
+/** The celebrations, one after the other. Both are in files Home already has. */
+export const HOME_CHEERS = ["celebrate_fist", "celebrate"] as const;
+const CHEER_IN = 0.22, CHEER_OUT = 0.45;
+
+/** Which celebration comes next on this body (null: it has none, he just goes on). */
+export function homeCheerClip(n: number, has: (clip: string) => boolean): string | null {
+  const mine = HOME_CHEERS.filter((c) => has(c));
+  return mine.length ? mine[n % mine.length] : null;
+}
+
+/**
+ * A celebration laid over what he was doing, `s` seconds in, `dur` long: it
+ * blends in and out, his lips stop, he grins, and his ball drops to the grass
+ * (`drop`, 0..1 of the way) so it never hangs in the air without him.
+ */
+export function homeCheerAt(base: HomeIdlePose, clip: string, s: number, dur: number): HomeIdlePose & { drop: number } {
+  const ease = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+  const w = Math.min(ease(s / CHEER_IN), ease((dur - s) / CHEER_OUT));
+  const clips = base.clips.map(([c, t, x]) => [c, t, x * (1 - w)] as [string, number, number]).filter((c) => c[2] > 1e-4);
+  if (w > 1e-4) clips.push([clip, Math.min(Math.max(0, s), dur - 1e-3), w]);
+  const face: Record<string, number> = {};
+  for (const [n, x] of Object.entries(base.face)) face[n] = x * (1 - w);
+  face.joy = (face.joy ?? 0) + w;
+  return { ...base, clips, idle: base.idle * (1 - w), juggle: base.juggle * (1 - w), talk: base.talk * (1 - w), face, drop: ease(s / 0.35) };
+}

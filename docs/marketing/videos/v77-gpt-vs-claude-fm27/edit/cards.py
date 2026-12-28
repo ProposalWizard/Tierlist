@@ -11,7 +11,7 @@ import argparse, os, sys, time
 import cv2, numpy as np
 from look import *            # noqa: F401,F403
 import look
-from results import AIS, GAMES, MARKS, NAME, SAID, Results, challenges, fixtures, is_gap, other, table
+from results import AIS, GAMES, MARKS, NAME, SAID, Results, add_up, challenges, fixtures, is_gap, other, table
 
 CARDS = {}
 def card(card_name, secs, sounds=None, /, **cues):
@@ -181,9 +181,10 @@ def complaints(c, t, R, q, x):
 
 # ------------------------------------------------------------------ 8. the challenge board
 TILE = (435, 300, 20)
+SMALL = {3: ("HE STARTS THE", "NEXT GAME")}                                # a second, smaller line on a tile
 def _board_sounds(R, q, o):
-    st = o.get("stamps") or []; return [(s["at"], "stamp") for s in st] + ([(q["open"], "unlock")] if q["open"] is not None else [])
-@card("board", 8.0, _board_sounds, tiles=.1, open=None)
+    st = o.get("stamps") or []; return [(s["at"], "stamp") for s in st] + ([(q["open"], "unlock")] if q["open"] is not None else []) + [(q[k], "stamp") for k in ("lock", "sixty") if q[k] is not None]
+@card("board", 8.0, _board_sounds, tiles=.1, open=None, seven=None, lock=None, sixty=None)
 def board(c, t, R, q, x, done=None, stamps=None, play=None):
     """done = {"claude": 3, "chatgpt": 0}: how many each has finished before this moment. stamps = [{"ai", "n", "at"}]: results that land now.
     The padlock on 8 opens at q["open"], or is open already if anyone has done 8."""
@@ -193,13 +194,15 @@ def board(c, t, R, q, x, done=None, stamps=None, play=None):
     for n in range(1, 9):
         x0, y0 = 60 + (n - 1) % 4 * (w + g), 112 + (n - 1) // 4 * (h + g); u = ramp(t, q["tiles"] + (n - 1) * .09, .2)
         if not u: continue
-        hot = play == n; y = y0 + (1 - u) * 30; c.box(x0, y, w, h, PANEL, .9 * u); (c.frame(x0, y, w, h, WHITE, 6) if hot else None); c.text(str(n), x0 + 24, y + 48, 72, WHITE if hot else SOFT)
+        hot = play == n or n == 8 and q["lock"] is not None and t >= q["lock"] or n < 8 and q["seven"] is not None and q["seven"] <= t < (q["lock"] or 99); y = y0 + (1 - u) * 30; c.box(x0, y, w, h, PANEL, .9 * u); (c.frame(x0, y, w, h, WHITE, 6) if hot else None); c.text(str(n), x0 + 24, y + 48, 72, WHITE if hot else SOFT)
         if n == 8 and lift < 1:
-            sp = padlock(122, round(lift * 20) * 5); c.put(sp, x0 + w / 2 - 61, y + 52, u); 
+            sp = padlock(122, round(lift * 20) * 5); s = slam(t, q["lock"], 1.5) if q["lock"] is not None and t >= q["lock"] else 1; sp = sp if s == 1 else sp.scaled(s); c.put(sp, x0 + w / 2 - sp.w / 2, y + 138 - sp.h / 2, u); 
             if not lift: c.text("LOCKED", x0 + w / 2, y + 258, 50, SOFT, XB, "m", u)
         if n < 8 or lift > .6:
-            words = names[n].upper().split(); size, L = fit_block(words, w - 48, 108, 56, XB, 1.0)
-            for r, ln in enumerate(L): c.text(" ".join(words[k] for k in ln), x0 + 24, y + 118 + r * size, size, WHITE, XB, alpha=u)
+            if n in SMALL: c.text(names[n].upper(), x0 + 24, y + 102, 56, WHITE, XB, alpha=u, fit=w - 48); [c.text(ln, x0 + 24, y + 147 + r * 43, 44, SOFT, BD, alpha=u) for r, ln in enumerate(SMALL[n])]
+            else:
+                words = names[n].upper().split(); size, L = fit_block(words, w - 48, 108, 56, XB, 1.0)
+                for r, ln in enumerate(L): c.text(" ".join(words[k] for k in ln), x0 + 24, y + 118 + r * size, size, WHITE, XB, alpha=u)
         for k, ai in enumerate(AIS):
             hit = next((s for s in stamps if s["ai"] == ai and s["n"] == n), None); sx, sy, sw, sh = x0 + 14 + k * 208, y + h - 82, 200, 68
             ok = R.passed(ai, n)
@@ -207,6 +210,7 @@ def board(c, t, R, q, x, done=None, stamps=None, play=None):
             elif hit: stamp(c, ok, ai, sx, sy, sw, sh, t, hit["at"])
             elif n < 8 or lift > .6: c.frame(sx, sy, sw, sh, mix(PANEL, AI[ai], .55), 4)
             if n <= done[ai] or (hit and t >= hit["at"]): pts[ai] = ok if is_gap(ok) else pts[ai] if is_gap(pts[ai]) else pts[ai] + 5 * ok
+    if q["sixty"] is not None and t >= q["sixty"]: c.label("JUDGES: 60 POINTS", 1860, 28, 50, WHITE, INK, "r", scale=slam(t, q["sixty"]))
     for k, ai in enumerate(AIS):
         x0 = 60 + k * 640; c.box(x0, 762, 620, 100, INK, .9); c.label(NAME[ai], x0, 762, 60, AI[ai], h=100, w=340)
         if is_gap(pts[ai]): c.gap(x0 + 350, 770, 262, 84, "")
@@ -355,15 +359,18 @@ def final(c, t, R, q, x):
         n = sum(v == L for v in votes); ai = "claude" if n >= 2 else "chatgpt"; s = slam(t, q["tie"]); c.box(0, 0, W, 750, INK, .7); c.label("WHICH WOULD YOU PLAY AGAIN?", 960, 180, 72, a="m", scale=s); plate(c, ai, 960, 310, 170, "m", s); c.label(f"{max(n, 3 - n)} OF 3", 960, 560, 110, a="m", scale=s)
 
 # ------------------------------------------------------------------ 12. end card
-@card("end", 15.0, None, online=2.5)
+_BOARD = []
+@card("end", 6.4, lambda R, q, o: [(q["discord"], "stamp")], grow=.35, discord=1.2, online=2.0)
 def end(c, t, R, q, x):
-    """Left and middle: room for YouTube's own next-video box and subscribe button. The Discord is the biggest line under the logo."""
-    sys.path.insert(0, os.path.join(look.VID, "..", "statics")); logo = _logo(); c.put(logo, 1390 - logo.w / 2, 70, ramp(t, .1))
-    c.box(60, 60, 800, 450, PANEL); c.frame(60, 60, 800, 450, LINE, 5); c.text("NEXT VIDEO", 460, 285, 60, DIM, XB, "m")
-    s = ramp(t, .5); c.text("Follow for more", 1390, 330, 88, WHITE, XB, "m", s)
+    """The final scoreboard shrinks into the box where YouTube's own next-video picture goes, and the end card comes up around it.
+    The Discord is the biggest line under the logo. From 1.3 s everything is still for 5 s: the least YouTube lets a next-video box have."""
+    sys.path.insert(0, os.path.join(look.VID, "..", "statics")); u = ease_in_out(clamp01((t - q["grow"]) / .6)); k = clamp01((u - .55) / .45)
+    if not _BOARD: b = Canvas(c.a.copy()); draw_card("final", b, 99.0, R, x, dict(tie=None)); _BOARD.append(b.a)
+    logo = _logo(); c.put(logo, 1390 - logo.w / 2, 70, k); c.text("Follow for more", 1390, 330, 88, WHITE, XB, "m", k)
     if R.d.get("games_online") is True: c.label("PLAY BOTH GAMES: LINK BELOW", 1390, 420, 48, WHITE, INK, "m", scale=slam(t, q["online"]) or .01, alpha=1.0 if t >= q["online"] else 0.0)
-    c.text("Join the Discord", 60, 610, 66, SOFT, BD); r = c.label("discord.gg/4kvXDZRBnh", 60, 666, 104, WHITE, INK, w=1270, name=XB, scale=slam(t, .9) or .01, alpha=1.0 if t >= .9 else 0.0)
-    c.text("knowitball.co.uk/beta", 60, 880, 84, WHITE, XB, alpha=ramp(t, 1.4))
+    c.text("Join the Discord", 60, 610, 66, SOFT, BD, alpha=k); c.label("discord.gg/4kvXDZRBnh", 60, 666, 104, WHITE, INK, w=1270, name=XB, scale=slam(t, q["discord"]) or .01, alpha=1.0 if t >= q["discord"] else 0.0)
+    c.text("knowitball.co.uk/beta", 60, 880, 84, WHITE, XB, alpha=k)
+    bx, by, bw = 60 * u, 60 * u, W + (800 - W) * u; bh = bw * H / W; c.image(cv2.resize(_BOARD[0], (round(bw), round(bh)), interpolation=cv2.INTER_AREA) if u else _BOARD[0], bx, by); (c.frame(bx, by, bw, bh, WHITE, 5) if u else None)
 _LOGO = []
 def _logo():
     if not _LOGO:
@@ -371,6 +378,40 @@ def _logo():
         from PIL import Image
         im = Image.new("RGBA", (1000, 240)); kit2.brand_big(im, y=40, icon=136, cx=500, size=92); _LOGO.append(Sprite(im.crop(im.getbbox())))
     return _LOGO[0]
+
+# ------------------------------------------------------------------ the same shot after rounds 1, 2 and 3
+def round_tag(c, t, ai, n):
+    """Whose game, and after which round. On from the first picture: the shot is only two seconds."""
+    r = plate(c, ai, 60, 860, 100); c.label(f"ROUND {n}", 60 + r[2], 860, 100, scale=slam(t, -.06, 1.2, .16) or 1.0)
+
+# ------------------------------------------------------------------ what each game took. Counts up, one row after the other
+@card("cost", 5.6, lambda R, q, o: [(a + .8, "tick") for a in q["rows"]], rows=[.15, 1.35, 2.55])
+def cost(c, t, R, q, x):
+    c.label("WHAT IT TOOK", 60, 40, 60); T = {ai: [add_up([R.get(f"minutes.{ai}.{i}") for i in range(3)], sum), R.get(f"messages_sent.{ai}"), R.get(f"lines_of_code.{ai}")] for ai in AIS}
+    for ai, x0 in (("claude", 620), ("chatgpt", 1260)): plate(c, ai, x0, 40, 74, w=600)
+    for i, name in enumerate(("MINUTES", "MESSAGES", "LINES OF CODE")):
+        y = 166 + i * 194; at = q["rows"][i]; u = ramp(t, at, .2); v = ease_out_cubic(clamp01((t - at) / .8)); both = [T[ai][i] for ai in AIS]; top = max([b for b in both if not is_gap(b)] or [1]) or 1; panel(c, 60, y, 1800, 178, .88 if u else .45); c.text(name, 100, y + 89, 62, WHITE if u else DIM, XB)
+        for ai, x0 in (("claude", 620), ("chatgpt", 1260)):
+            n = T[ai][i]
+            if not u: continue
+            if is_gap(n): c.gap(x0, y + 20, 580, 138, name.lower()); continue
+            (c.digits(f"{round(n * v):,}", x0 + 300, y + 74, 116, WHITE, a="m") if v < 1 else c.text(f"{n:,}", x0 + 300, y + 74, 116, WHITE, a="m")); c.box(x0 + 30, y + 148, 540, 14, LINE); c.box(x0 + 30, y + 148, 540 * n * v / top, 14, AI[ai])
+
+# ------------------------------------------------------------------ both games on the same moment: a goal in each
+@card("both", 3.0, None)
+def both(c, t, R, q, x):
+    c.nocam = True
+    for ai, x0 in (("claude", 0), ("chatgpt", 962)): c.image(x.goal(ai, t), x0, 0); plate(c, ai, x0 + 479, 900, 112, "m")
+    c.box(958, 0, 4, H, INK)
+
+# ------------------------------------------------------------------ the series: one running score across the Claude v ChatGPT films
+@card("series", 2.8, lambda R, q, o: [(q["points"], "stamp")] + ([] if o.get("so_far") else [(q["next"], "stamp")]), points=.3, next=1.2)
+def series(c, t, R, q, x, so_far=False):
+    S = R.series(so_far); c.label("SERIES SO FAR" if so_far else "THE SERIES", 960, 40, 92, a="m"); s = slam(t, q["points"])
+    for ai, x0 in (("claude", 60), ("chatgpt", 980)):
+        c.box(x0, 190, 880, 400, PANEL, .9); plate(c, ai, x0, 190, 92, w=880)
+        if s: c.gap(x0 + 240, 340, 400, 220, "the series") if is_gap(S) else c.text(S[ai], x0 + 440, 458, 230, WHITE, XB, "m", scale=s)
+    if not so_far and not is_gap(S) and S["next"]: a = ramp(t, q["next"], .15); c.text("NEXT", 60, 678, 76, SOFT, XB, alpha=a); c.text(S["next"], 300, 678, 76, WHITE, XB, alpha=a, fit=1560)
 
 # ------------------------------------------------------------------ small labels over his face (kit cue for R1: "rules card, count on your fingers")
 @card("rounds", 6.0, lambda R, q, o: [(a, "stamp") for a in q["on"]], on=[1.8, 3.2, 4.6])
@@ -394,26 +435,29 @@ class TestFootage:
         return V[3]
     def game(self, ai, t): return self.pic("matchA" if ai == "claude" else "matchB", t)[130:1000, 60:1300]
     def bg(self, t): return self.pic("matchA", t)
+    def goal(self, ai, t): return fill(self.pic("matchA" if ai == "claude" else "matchB", t + 3)[0:810, 600:1318], 958, H)
     def wave(self, t): return [abs(math.sin(i * .9 + t * 9) * math.cos(i * .37 - t * 5)) * (.35 + .65 * abs(math.sin(t * 3 + i * .1))) for i in range(48)]
 
 SHOTS = {  # which moment of each card to look at, and with which options
     "cold": [(1.0, {}), (3.0, {}), (7.0, {})], "table": [(1.2, {}), (3.6, {}), (6.4, {})], "prompt": [(6.0, {}), (12.5, {})], "models": [(6.0, {})], "clock": [(2.0, {}), (6.0, {})],
     "finished": [(6.0, dict(ai="claude")), (6.0, dict(ai="chatgpt"))], "complaints": [(5.0, {}), (11.5, {})],
-    "board": [(3.0, {}), (3.0, dict(done={"claude": 3, "chatgpt": 0}, stamps=[dict(ai="claude", n=4, at=1.0)], play=4)), (3.0, dict(done={"claude": 8, "chatgpt": 8}))], "corner": [(3.0, {})], "bigstamp": [(3.0, {})],
+    "board": [(3.0, dict(_at=dict(seven=1.0, lock=2.0, sixty=2.5))), (3.0, dict(done={"claude": 3, "chatgpt": 0}, stamps=[dict(ai="claude", n=4, at=1.0)], play=4)), (3.0, dict(done={"claude": 8, "chatgpt": 8}))], "corner": [(3.0, {})], "bigstamp": [(3.0, {})],
     "season": [(3.4, dict(ai="claude")), (6.2, dict(ai="claude")), (10.0, dict(ai="claude")), (10.0, dict(ai="chatgpt"))], "seasons": [(4.0, {})], "judges": [(3.5, {}), (10.5, {})], "judgetag": [(2.0, {})],
-    "reveal": [(.4, {}), (2.0, {})], "final": [(4.0, {}), (9.5, {})], "end": [(6.0, {})], "rounds": [(5.5, {})]}
+    "reveal": [(.4, {}), (2.0, {})], "final": [(4.0, {}), (9.5, {})], "end": [(.65, {}), (6.0, {})], "rounds": [(5.5, {})],
+    "same": [(1.0, {})], "cost": [(1.0, {}), (5.0, {})], "both": [(1.5, {})], "series": [(2.4, {}), (1.2, dict(so_far=True))]}
 def paint(name, t, R, x, opt, cam=True):
     """One finished frame of a card (or of an overlay, over test footage)."""
     full = x.bg(t)
-    if name in ("clock", "corner", "bigstamp", "judgetag", "rounds"):
+    if name in ("clock", "corner", "bigstamp", "judgetag", "rounds", "same"):
         c = Canvas(fill(full).copy())
         if name == "clock": clock_bar(c, 1, 60, 3600 - 300 * t, {"claude": R.get("minutes.claude.0"), "chatgpt": R.get("minutes.chatgpt.0")}) if t > 4 else clock_bar(c, 1, 60, 3600 - 300 * t)
         if name == "corner": corner_board(c, t, R, "claude", 6, 1.0)
         if name == "bigstamp": big_stamp(c, t, R, "claude", 2, 1.0); corner_board(c, t, R, "claude", 2, 1.0)
         if name == "judgetag": judge_tag(c, t, R, 0, "A", 0.5)
         if name == "rounds": draw_card("rounds", c, t, R, x)
-    else: c = Canvas(backdrop(full).copy()); draw_card(name, c, t, R, x, **opt)
-    if cam and name not in ("cold", "reveal", "end", "judgetag", "rounds"): webcam(c, np.full((310, 552, 3), 92, np.uint8)); _face(c)
+        if name == "same": round_tag(c, t, "claude", 1)
+    else: opt = dict(opt); at = opt.pop("_at", None); c = Canvas(backdrop(full).copy()); draw_card(name, c, t, R, x, at, **opt)
+    if cam and name not in ("cold", "reveal", "end", "judgetag", "rounds", "both"): webcam(c, np.full((310, 552, 3), 92, np.uint8)); _face(c)
     return c
 def _face(c):
     x, y, w, h = CAM; c.put(dot(120, (150, 150, 150)), x + w / 2 - 60, y + 60); c.box(x + w / 2 - 110, y + 200, 220, 110, (150, 150, 150))
@@ -427,14 +471,16 @@ def main():
         secs = 0
         with Writer(os.path.join(out, "all-cards.mp4"), W, H, FPS, crf=26) as wr:
             for n in [k for k in names if k in CARDS]:
-                for opt in ([dict(ai="claude"), dict(ai="chatgpt")] if n in ("season", "finished") else [dict(stamps=[dict(ai="claude", n=k, at=1.2 + k * .55) for k in range(1, 9)])] if n == "board" else [{}]):
-                    L = CARDS[n]["secs"]; cues = dict(open=5.0) if n == "board" else None
+                for opt in ([{}, dict(so_far=True)] if n == "series" else [dict(ai="claude"), dict(ai="chatgpt")] if n in ("season", "finished") else [dict(stamps=[dict(ai="claude", n=k, at=1.2 + k * .55) for k in range(1, 9)])] if n == "board" else [{}]):
+                    _BOARD.clear(); L = CARDS[n]["secs"]; cues = dict(open=5.0) if n == "board" else None
                     for i in range(int(L * FPS)):
-                        t = i / FPS; c = Canvas(backdrop(x.bg(t)).copy()) if n != "rounds" else Canvas(fill(x.bg(t)).copy()); draw_card(n, c, t, R, x, cues, **opt); wr.write(finish(c, stampit))
+                        if i % 2: wr.write(im); continue                                  # this reel is only for looking: every second picture, shown twice
+                        t = i / FPS; c = Canvas(backdrop(x.bg(t)).copy()) if n != "rounds" else Canvas(fill(x.bg(t)).copy()); draw_card(n, c, t, R, x, cues, **opt); im = finish(c, stampit); wr.write(im)
                     secs += L; print(f"  {n} {opt.get('ai', '')} {L:.0f}s  ({time.time() - t0:.0f}s gone)", flush=True)
         print(f"{secs:.0f} s of cards in {time.time() - t0:.0f} s: {out}/all-cards.mp4"); return
     for n in names:
         for i, (t, opt) in enumerate(SHOTS[n]):
+            _BOARD.clear()
             im = finish(paint(n, t, R, x, opt), stampit); f = os.path.join(out, f"{n}-{i + 1}.png"); cv2.imwrite(f, cv2.cvtColor(im, cv2.COLOR_RGB2BGR)); thumbs.append(cv2.resize(im, (480, 270), interpolation=cv2.INTER_AREA))
     cols = 4; rows = -(-len(thumbs) // cols); sheet = np.zeros((rows * 278, cols * 488, 3), np.uint8)
     for i, im in enumerate(thumbs): y, xx = i // cols * 278, i % cols * 488; sheet[y:y + 270, xx:xx + 480] = im

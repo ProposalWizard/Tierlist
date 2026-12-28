@@ -68,3 +68,12 @@ export function shopPic3d(kind: "boot" | "style", base: string, level: number): 
   if (ONE_PICTURE.has(base)) return `/star/shop2d/items3d/${base}.webp`;
   return null;
 }
+
+/**
+ * THE ONE-OF-EACH PICTURES (25 Dec 2026; Harry, 28 Nov: "just DIFFERENT items that cost more or less").
+ * One see-through picture per thing in the shop, and one per pair of boots, made in the same studio light from the
+ * 3D models (tools/shop2d/render_from_3d/one.json, pack_one.py). A thing from before the change ("Rusty Moped",
+ * level 1 of 5) keeps its own old picture: use components/star/ThingPicture.tsx, which knows which is which.
+ */
+export const onePic = (base: string) => `/star/shop2d/one/${base}.webp`;
+export const bootPic = (base: string) => onePic(`boot-${base}`);

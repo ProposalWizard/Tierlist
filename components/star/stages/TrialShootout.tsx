@@ -233,7 +233,7 @@ export default function TrialShootout({
   const trialStats = trialInvisibleStats();
   // Who is stepping up, and how he runs up (Harry: "you could explain players
   // have different run-ups for each one").
-  const stepsUp = taker ? `${taker.shortName} steps up — ${runupName(takerPenaltyRunup(taker.id))}.` : "";
+  const stepsUp = taker ? `${taker.shortName} steps up: ${runupName(takerPenaltyRunup(taker.id))}.` : "";
 
   return (
     <div className="w-full">
@@ -271,7 +271,7 @@ export default function TrialShootout({
         )}
       </div>
       {/* What just happened, then who is up next. */}
-      <TrialCaption line={line} prompt={rig.over ? "" : yours ? "The winning penalty — it's all on you." : stepsUp} />
+      <TrialCaption line={line} prompt={rig.over ? "" : yours ? "Score this and you win. No, it's you. Go on." : stepsUp} />
     </div>
   );
 }

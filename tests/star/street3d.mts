@@ -21,7 +21,7 @@ import {
   doorRoute, arrivalOf, doorwayAt, throughDoor, leftSouth, streetFree, streetSolids, walkPoints, walkerFree, crossesRoad,
   showroomCar, boutiqueWindow, shopOf, type StreetDoor,
 } from "../../lib/star/street3d/plan";
-import { LIFESTYLE_ALL_LEVELS, baseIdOf } from "../../lib/star/shopData";
+import { SHOP_ITEMS, baseIdOf } from "../../lib/star/shopData";
 import { openFrom, backFrom } from "../../lib/star/navReturn";
 import { LOAD_VARIANTS } from "../../lib/star/loading/pick";
 
@@ -117,15 +117,15 @@ check(crossesRoad(-5.7, 5.7) && !crossesRoad(5.7, 6.4), "a walk to the other pav
 }
 
 // ── 5. the windows: the shop's own items and prices ──
-const lv1 = (id: string) => LIFESTYLE_ALL_LEVELS.find((x) => baseIdOf(x) === id && (x.level ?? 1) === 1)!;
+const one = (id: string) => SHOP_ITEMS.find((x) => baseIdOf(x) === id)!;
 const fresh = { ownedItems: [] };
 const car0 = showroomCar(fresh);
-check(car0.id === "car-1" && car0.price === lv1("car-1").price && car0.name === lv1("car-1").name, `a new career's showroom: the Family Car at the shop's price (${car0.name} ${car0.priceText})`);
-const owns = (ids: string[]) => ({ ownedItems: ids.map((id) => ({ ...lv1(id) })) });
+check(car0.id === "car-2" && car0.price === one("car-2").price && car0.name === one("car-2").name, `a new career's showroom: the cheapest car, at the shop's price (${car0.name} ${car0.priceText})`);
+const owns = (ids: string[]) => ({ ownedItems: ids.map((id) => ({ ...one(id) })) });
 check(showroomCar(owns(["car-1", "car-2"])).id === "suv", "owning the first two cars: the showroom shows the SUV");
 check(showroomCar(owns(["car-1", "car-2", "suv", "car-3", "classic", "car-4"])).id === "car-4", "owning every car: the supercar stays in the window");
 const tags = boutiqueWindow(fresh);
-check(tags.length === 2 && tags.every((t) => t.price === lv1(t.id).price && t.priceText.length > 1), `the boutique: two real tags (${tags.map((t) => `${t.name} ${t.priceText}`).join(", ")})`);
+check(tags.length === 2 && tags.every((t) => t.price === one(t.id).price && t.priceText.length > 1), `the boutique: two real tags (${tags.map((t) => `${t.name} ${t.priceText}`).join(", ")})`);
 check(boutiqueWindow(owns(["cap"]))[0].id !== "cap", "the boutique moves on past what you own");
 
 // ── 6. the career ──

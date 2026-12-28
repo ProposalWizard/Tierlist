@@ -1,6 +1,6 @@
 /** Picks one of our videos, a whiteboard or a page: to put into the text, or to say which video a page belongs to. */
 import { Check, Plus } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Answer, Button, cx, Dialog, Field, Input, SearchBox, StageMark, Thumb } from "../../kit";
 import { PLACED_ICON } from "../../kit/md";
 import { useAct, useQ } from "../../lib/hub";
@@ -18,12 +18,17 @@ function useMore(): [number, (el: HTMLElement | null) => void] {
   const [n, setN] = useState(STEP), eye = useRef<IntersectionObserver | null>(null);
   return [n, useCallback((el: HTMLElement | null) => { eye.current?.disconnect(); if (el) (eye.current = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setN((x) => x + STEP); }, { rootMargin: "600px 0px" })).observe(el); }, [])];
 }
+/** The arrow keys go through the list, and from its first line back to the search box. */
+const walk = (e: KeyboardEvent<HTMLElement>) => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return; const all = [...e.currentTarget.querySelectorAll<HTMLElement>("button")], i = all.indexOf(e.target as HTMLElement); if (i < 0) return; e.preventDefault();
+  (all[i + (e.key === "ArrowDown" ? 1 : -1)] ?? (i ? null : e.currentTarget.closest("dialog")?.querySelector<HTMLElement>("input")))?.focus();
+};
 interface PickProps { title?: string; onPick: (p: Picked | null) => void; onClose: () => void; /** A first line that means "none of these". */ none?: string; /** The one it is now. */ now?: string | null; /** Leave this one out: a page can't be put into itself. */ not?: string; /** A new page belongs to this video. */ videoId?: string | null }
 export function PickOne({ what, title, onPick, onClose, none, now, not, videoId }: PickProps & { what: What }) {
   const { may } = useSpace(), [q, setQ] = useState(""), [naming, setNaming] = useState(false), [n, more] = useMore(), pick = (p: Picked | null) => { onClose(); onPick(p); };
   const list = (rows: Row[]) => (
     <>
-      {rows.length || (none && !q) ? <ul className={cx(css.list, css.things)}>
+      {rows.length || (none && !q) ? <ul className={cx(css.list, css.things)} onKeyDown={walk}>
         {none && !q && <li><button type="button" onClick={() => pick(null)}><span className={css.sign} /><span className={css.says}><b>{none}</b></span>{now === null && <Check aria-label="Now" />}</button></li>}
         {rows.slice(0, n).map((r) => <li key={r.id}><button type="button" onClick={() => pick(r)}><span className={css.sign}>{r.sign}</span><span className={css.says}><b>{r.name}</b><span className={css.meta}>{r.line}</span></span>{now === r.id && <Check aria-label="Now" />}</button></li>)}
       </ul> : <p className="dim">{q ? `Nothing matches "${q}".` : what === "video" ? "There are no videos yet." : what === "board" ? "There are no whiteboards yet." : "There are no other pages yet."}</p>}

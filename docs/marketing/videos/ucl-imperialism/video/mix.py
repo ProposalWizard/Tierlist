@@ -12,7 +12,7 @@ FILM = os.environ.get("IMP_FILM") or f"{FO}/practice-full.mp4"
 PUB = "/home/user/Tierlist/public"
 SR = 44100
 cues = json.load(open(f"{FO}/cues.json"))
-jobs = {j["id"]: j for j in json.load(open(f"{OUT}/3d/jobs.json"))}
+jobs = {j["id"]: j for j in json.load(open(f"{OUT}/3d/jobs.json"))} if os.path.exists(f"{OUT}/3d/jobs.json") else {}   # only for a cut made before 25 Dec 2026: since then the cue itself says which kick is saved
 T = cues[-1]["t"] + cues[-1]["dur"]
 mix = np.zeros(int(T * SR) + SR, np.float32)
 
@@ -57,7 +57,12 @@ mix += music * level
 crowd = load(f"{PUB}/sfx/match-crowd.mp3")
 for c in cues:
     t, d, kd = c["t"], c["dur"], c["kind"]
-    if kd == "wheel":
+    if kd == "wheel" and c.get("stops"):   # two or three attackers in one go: the ticks slow down into every stop
+        was = 0.0
+        for at in c["stops"]:
+            for u in np.linspace(0, 1, 9)[1:-1]: sfx("star-tick", t + was + (at - was) * (1 - (1 - u) ** 2) * 0.92, 0.26)
+            sfx("ui-confirm", t + at, 0.33); was = at
+    elif kd == "wheel":
         step, acc, last = 360 / max(2, c.get("alive", 20)), t, None
         for off, dd in c.get("spin", []):
             sl = int(off // step)
@@ -69,6 +74,15 @@ for c in cues:
             for q in np.arange(0.1, d, 0.24): sfx("star-tick", t + q, 0.14)
             for q in (0.05, d * 0.28, d * 0.76): sfx("ui-tap", t + q, 0.35)
         elif c.get("line") == 3: sfx("crowd-cheer-small", t + 0.05, 0.3); sfx("ui-confirm", t + 0.28, 0.35)
+    elif kd == "arrows":   # live.js LIVE.arrows: one jump after the other
+        for i in range(c.get("n", 2)): sfx("ui-tap", t + 0.2 + i * min(0.75, (d - 0.7) / c.get("n", 2)), 0.35)
+    elif kd == "gcard":
+        for i in range(c.get("n", 2)): sfx("ui-tap", t + 0.12 + i * min(0.3, d * 0.12), 0.3)
+    elif kd == "verdict":   # result and steal on one card: a cheer for the score, a thump when OUT lands, the pop when a man is taken
+        sfx("crowd-cheer-small", t, 0.32)
+        for o in c.get("outs", []):
+            if o["out"]: sfx("match-header", t + o["at"], 0.5)
+            if o["stolen"]: sfx("achievement-pop", t + o["at"] + 0.25, 0.32)
     elif kd == "arrow": sfx("ui-tap", t + min(0.6, d * 0.3), 0.35)
     elif kd == "kickoff": sfx("whistle-start", t, 0.35)
     elif kd == "fulltime": sfx("whistle-full", t, 0.3)
@@ -87,14 +101,15 @@ for c in cues:
         acc = t; typ = c["slot"]["type"]
         for part in c["slot"]["parts"]:
             st = acc + part["strike"]
+            if typ == "spell": break   # a piece of open play: the crowd bed only, there is no shot in it
             if typ == "red": sfx("whistle-half", st + 0.4, 0.4); sfx("crowd-groan", st + 0.6, 0.35)
             else:
                 sfx("kick-hard", st, 0.55)
-                saved = jobs.get(part["id"], {}).get("spec", {}).get("saved")
+                saved = part["saved"] if part.get("saved") is not None else jobs.get(part["id"], {}).get("spec", {}).get("saved")
                 if typ in ("goal", "ownGoal") or (typ == "shootout" and not saved):
-                    at = t + c["slot"]["goal"] if c["slot"].get("goal") is not None and typ != "shootout" else st + 0.35   # the net when the ball gets there
+                    at = t + c["slot"]["goal"] if c["slot"].get("goal") is not None and typ != "shootout" else acc + part["end"] if part.get("end") else st + 0.35   # the net when the ball gets there
                     sfx("goal-net", at, 0.5); sfx("crowd-cheer-stadium" if big else "crowd-cheer-small", at + 0.1, 0.5)
-                elif typ == "save" or (typ == "shootout" and saved): sfx("keeper-save", st + 0.3, 0.55); sfx("crowd-groan", st + 0.5, 0.45)
+                elif typ == "save" or (typ == "shootout" and saved): e = acc + part["end"] if part.get("end") else st + 0.3; sfx("keeper-save", e, 0.55); sfx("crowd-groan", e + 0.2, 0.45)
                 else: sfx("crowd-groan", st + 0.5, 0.45)
             acc += part["frames"] / 30
 

@@ -169,6 +169,11 @@
   "ring": "N20_BR63_L30-45.json",
   "seed": 614
  },
+ "premier-league-relegated-christmas": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 2345
+ },
  "premier-league-relegated-liverpool": {
   "penalty": 0.96,
   "ring": "N20_BR63_L30-45.json",
@@ -198,6 +203,11 @@
   "penalty": 2.92,
   "ring": "N20_BR63_L30-45.json",
   "seed": 497
+ },
+ "premier-league-winner-christmas": {
+  "penalty": null,
+  "ring": "N20_BR63_L30-45.json",
+  "seed": 4854
  },
  "richest-10-clubs": {
   "penalty": 1.06,

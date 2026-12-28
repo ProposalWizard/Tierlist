@@ -144,24 +144,52 @@ export function safeMessage(raw: unknown): string {
 
 export interface Where { phase: string | null; nav: string | null; place: string | null; screen: string }
 
-export interface SpeedGoal { id: string; label: string; hint: string; reached: (w: Where, e: { shots: number; matchMs: number }) => boolean }
+/** What has happened so far: shots struck, and milliseconds spent in a match, in the story, in its match, in a talk. */
+export interface SpeedDone { shots: number; matchMs: number; storyMs?: number; storyMatchMs?: number; talkMs?: number }
 
-/** Any order, each skippable. Nothing here changes the career: a goal you can't reach, you skip. */
+export interface SpeedGoal {
+  id: string; label: string; hint: string;
+  /** Straight there, on a test page with a made-up player (no career or save needed): the test carries on across pages. */
+  go?: string;
+  /** Not one of the first seven (about three minutes): only if you have time. */
+  more?: boolean;
+  reached: (w: Where, e: SpeedDone) => boolean;
+}
+
+/** Any order, each skippable. Nothing here changes the career: a goal you can't reach, you skip. The first seven take about three minutes. */
 export const SPEED_GOALS: readonly SpeedGoal[] = [
-  { id: "garden", label: "Go to the garden", hint: "Phone → Garden", reached: (w) => w.place === "garden" },
-  { id: "chance", label: "Play a match chance", hint: "Play a match and take a shot", reached: (_w, e) => e.shots > 0 || e.matchMs >= 20_000 },
-  { id: "shop", label: "Open the shop", hint: "Home → Shop", reached: (w) => !!w.phase && ((w.phase.startsWith("shop-") && w.phase !== "shop-3d") || w.phase === "store") },
-  { id: "shop3d", label: "Walk the 3D shop", hint: "Shop → Walk the 3D shop, or the shop door in the garden", reached: (w) => w.place === "shop" },
-  { id: "house", label: "Go in your house", hint: "Garden → the house", reached: (w) => w.place === "house" },
-  { id: "drive", label: "Drive to training", hint: "Garden gate → the car (if it's switched on)", reached: (w) => w.place === "drive" || w.place === "compound" },
-  { id: "train3d", label: "Train in 3D", hint: "Training → a 3D drill or the gym", reached: (w) => w.place === "training" || w.place === "gym" },
-  { id: "phone", label: "Open your phone", hint: "Phone, then any app", reached: (w) => w.phase === "media" || w.nav === "media" || w.place === "phone" },
+  { id: "story", label: "Story mode, 20 seconds", hint: "Watch the first scene and tap through a few lines", go: "/star-story-mode-dev?ch=1&bare=1", reached: (_w, e) => (e.storyMs ?? 0) >= 20_000 },
+  { id: "storymatch", label: "The story's match: shoot", hint: "The first scene has a match in it: take the shot", go: "/star-story-mode-dev?ch=1&bare=1", reached: (_w, e) => (e.storyMatchMs ?? 0) >= 8_000 },
+  { id: "talk", label: "A talk, close up", hint: "Pick an answer or two", go: "/star-talk3d-dev?play=0&shot=1", reached: (_w, e) => (e.talkMs ?? 0) >= 10_000 },
+  { id: "chance", label: "Play a match chance", hint: "Aim, shoot, and watch the replay camera", go: "/star-live-chances-dev?go=1", reached: (_w, e) => e.shots > 0 || e.matchMs - (e.storyMatchMs ?? 0) >= 20_000 },
+  { id: "garden", label: "Walk round the garden", hint: "Phone → Garden", go: "/star-garden3d-dev?bare=1", reached: (w) => w.place === "garden" },
+  { id: "house", label: "Go in your house", hint: "Garden → the house", go: "/star-home3d-dev?bare=1", reached: (w) => w.place === "house" },
+  { id: "shop3d", label: "Walk the 3D shop", hint: "Shop → Walk the 3D shop, or the shop door in the garden", go: "/star-shop3d-dev?bare=1", reached: (w) => w.place === "shop" },
+  { id: "shop", label: "Open the shop", hint: "In a career: Home → Shop", more: true, reached: (w) => !!w.phase && ((w.phase.startsWith("shop-") && w.phase !== "shop-3d") || w.phase === "store") },
+  { id: "drive", label: "Drive to training", hint: "Garden gate → the car (if it's switched on)", more: true, reached: (w) => w.place === "drive" || w.place === "compound" },
+  { id: "train3d", label: "Train in 3D", hint: "Training → a 3D drill or the gym", more: true, reached: (w) => w.place === "training" || w.place === "gym" },
+  { id: "phone", label: "Open your phone", hint: "In a career: Phone, then any app", more: true, reached: (w) => w.phase === "media" || w.nav === "media" || w.place === "phone" },
 ];
+
+/**
+ * THE TOUR (25 Dec 2026: "one tap and about three minutes"): the guided test that walks itself. Each stop's page opens
+ * by itself, stays `stay` seconds once its 3D is up (never more than TOUR_WAIT_S for a page that will not come), then
+ * the next; after the last one the test ends and sends. He only plays what he sees.
+ */
+export const SPEED_TOUR: readonly { ids: readonly string[]; stay: number }[] = [
+  { ids: ["story", "storymatch"], stay: 45 }, { ids: ["talk"], stay: 20 }, { ids: ["chance"], stay: 30 },
+  { ids: ["garden"], stay: 25 }, { ids: ["house"], stay: 20 }, { ids: ["shop3d"], stay: 20 },
+];
+export const TOUR_WAIT_S = 40;
+/** Time to move on? up: seconds with the place on screen; here: seconds on this page at all. */
+export const tourOver = (stop: number, up: number, here: number) => up >= (SPEED_TOUR[stop]?.stay ?? 0) || here - up >= TOUR_WAIT_S;
+/** The page of a stop, or null after the last. */
+export const tourPage = (stop: number) => SPEED_GOALS.find((g) => g.id === SPEED_TOUR[stop]?.ids[0])?.go ?? null;
 
 export type GoalState = "done" | "skipped";
 
 /** The goals newly reached at this moment (ids). */
-export function goalsReached(done: Readonly<Record<string, GoalState>>, w: Where, e: { shots: number; matchMs: number }): string[] {
+export function goalsReached(done: Readonly<Record<string, GoalState>>, w: Where, e: SpeedDone): string[] {
   return SPEED_GOALS.filter((g) => !done[g.id] && g.reached(w, e)).map((g) => g.id);
 }
 
@@ -189,6 +217,8 @@ export interface SpeedSession {
   /** The test's own time (its frame clock, its 1 s timer, its sends), ms. */
   overheadMs: number;
   reloads: number;
+  /** The stop of the tour it is at; absent: not a tour. */
+  tour?: number;
 }
 
 export function newSpeedId(now: number, rand: number): string {
@@ -350,13 +380,15 @@ const SCREEN_WORDS: Record<string, string> = {
   dashboard: "Home", "home-3d": "the house", garden: "the garden", "shop-3d": "the 3D shop", match: "a match", "pre-match": "before the match",
   "post-match": "after the match", media: "the phone", settings: "Settings", training: "Training", "training-3d": "3D training", "gym-3d": "the gym",
   "drive-3d": "the drive", "street-3d": "the high street", "casino-3d": "the casino", "shop-kib": "the shop", "shop-boots": "the boot shop",
-  "shop-lifestyle": "the lifestyle shop", store: "the store", league: "the league", skills: "Stats", life: "Life", "barber-3d": "the barber",
+  "shop-lifestyle": "the lifestyle shop", store: "the store", talk: "a talk, close up", "/star-live-chances-dev": "a match chance", league: "the league", skills: "Stats", life: "Life", "barber-3d": "the barber",
 };
 /** The Home screen's bottom-bar tabs (the screen is filed as "dashboard:<tab>"). */
 const TAB_WORDS: Record<string, string> = { home: "Home", league: "the League tab", skills: "Stats", media: "the phone", play: "the Play tab", life: "the Life tab" };
 export function screenWords(screen: string, place?: string | null): string {
   const tab = screen.startsWith("dashboard:") ? TAB_WORDS[screen.slice(10)] : undefined;
-  const w = tab ?? SCREEN_WORDS[screen] ?? screen;
+  const [kind, id] = screen.split(":");
+  const scene = kind === "story" ? `story mode${id ? ` (${id})` : ""}` : kind === "story-match" ? `the story's match${id ? ` (${id})` : ""}` : undefined;
+  const w = tab ?? scene ?? SCREEN_WORDS[screen] ?? screen;
   return place === "phone" ? `${w} (3D phone up)` : place === "match3d" ? `${w} (3D view)` : w;
 }
 
@@ -444,14 +476,19 @@ export function rowSummary(x: SpeedSummary): SpeedSummary {
 /** Read back: the session's events (every events row, in order, a resent row once) and its newest summary. */
 export function readSessionRows(rows: readonly { kind?: string | null; events?: unknown; summary?: unknown; sampled_at?: string; created_at?: string }[]): { events: SpeedEvent[]; summary: SpeedSummary | null } {
   const events: SpeedEvent[] = [];
-  const seen = new Set<string>();
+  const seen = new Set<string>(), had = new Set<string>();
   let summary: SpeedSummary | null = null;
   const sorted = rows.slice().sort((a, b) => String(a.sampled_at ?? a.created_at ?? "").localeCompare(String(b.sampled_at ?? b.created_at ?? "")));
   for (const r of sorted) {
     if (r.kind === "events" && Array.isArray(r.events)) {
       // a row sent twice (a retry) counts once; two errors alike in one batch both count
       const k = `${r.sampled_at ?? r.created_at ?? ""}|${JSON.stringify(r.events)}`;
-      if (!seen.has(k)) { seen.add(k); events.push(...(r.events as SpeedEvent[])); }
+      if (seen.has(k)) continue;
+      seen.add(k);
+      // an event an earlier row already brought (the page closed on the first send, the next page sent it again) counts once
+      const fresh = (r.events as SpeedEvent[]).filter((e) => !had.has(JSON.stringify(e)));
+      for (const e of fresh) had.add(JSON.stringify(e));
+      events.push(...fresh);
     }
     if (r.kind === "summary" && r.summary && typeof r.summary === "object") {
       const s = r.summary as SpeedSummary;

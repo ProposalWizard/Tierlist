@@ -1039,9 +1039,9 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const compoundTalk = (n: Npc, who: string, visit: number): string[] => {
     const at = n.using?.id ?? "";
     const LINES: Record<string, string[]> = {
-      "staff-coach": ["Ten minutes, then we start. Rondos first.", "Gaffer wants intensity today. Don't make me shout."],
-      "staff-kitman": ["Your kit's on your peg. Boots are cleaned.", "Don't nick my cones again."],
-      mate: at.startsWith("warm") ? ["Hamstrings are tight. Long week.", "Coach has got the poles out. Sprints, then."] : at.startsWith("arr") ? ["Morning! Nice motor.", "Traffic was a nightmare on the way in."] : at === "fc-bench" ? ["Five more minutes of sun.", "Gym first or straight out?"] : ["Morning.", "Big session today."],
+      "staff-coach": ["Ten minutes. Then rondos. Then more rondos.", "Gaffer wants intensity. I asked him what it looks like. He's gone in."],
+      "staff-kitman": ["Kit's on your peg. It was inside out. It's always inside out.", "Who's had my good towel? Don't look at me like that."],
+      mate: at.startsWith("warm") ? ["Don't make me laugh, I'll pull something.", "He's got the poles out. I hate the poles."] : at.startsWith("arr") ? ["Did you see me park? Did anyone see me park?", "Traffic was a joke. I left yesterday."] : at === "fc-bench" ? ["Five more minutes. You haven't seen me.", "Gym first? Or are we just sat here?"] : ["Morning. Is it? Just about.", "I slept funny. Look at my neck. Look at it."],
     };
     const l = LINES[who] ?? LINES.mate;
     return [l[visit % l.length], l[(visit + 1) % l.length]];
@@ -1049,8 +1049,8 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   // the rooms: the receptionist's line is the career's (the next match, the time to leave: ./roomsPlan.ts roomInfo)
   const roomTalk = (n: Npc, visit: number): string[] => {
     if (RP && n.id === RP.RECEPTIONIST.id) return roomInfo.desk;
-    if (RP && n.id === RP.CHEF.id) return visit % 2 ? ["Plates are hot. Pick one at the counter.", "Protein if you're in the gym later."] : ["Morning. Lunch from half twelve.", "Pick what you fancy at the counter."];
-    return ["Grab a plate and sit down.", "Food's decent today."];
+    if (RP && n.id === RP.CHEF.id) return visit % 2 ? ["Plate's hot. I said it's hot. What did I say?", "In the gym later? Then you want the protein one."] : ["Lunch is half twelve. Not twenty-five past.", "Have what you like at the counter. One. Not two."];
+    return ["Get a plate and sit down, you're blocking the pudding.", "It's good today. Don't tell the kitchen."];
   };
   const doingOf = (n: Npc): "sat" | "drink" | "stand" | "arrive" => n.seated ? (n.prop ? "drink" : "sat") : n.state === "walk" ? "arrive" : "stand";
   const tapPerson = (n: Npc) => {

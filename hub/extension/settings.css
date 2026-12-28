@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --ink: #14160f; --dim: #5d6258; --bg: #fff; --edge: #8d9486; --act: #14432a; --on: #fff; --good: #1b6b3a; --bad: #a3271d; }
+@media (prefers-color-scheme: dark) { :root { --ink: #eef0ea; --dim: #a5ab9f; --bg: #121411; --edge: #6d7468; --act: #92dcae; --on: #0c2416; --good: #92dcae; --bad: #ff9d92; } }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 500px; margin: 0 auto; padding: 44px 20px; display: grid; gap: 20px; }
+h1 { display: flex; align-items: center; gap: 12px; font-size: 27px; line-height: 1.2; }
+form { display: grid; gap: 6px; }
+form label { font-weight: 500; font-size: 15px; }
+form input { min-height: 46px; padding: 0 12px; margin-bottom: 10px; font: inherit; color: inherit; background: transparent; border: 1px solid var(--edge); border-radius: 9px; }
+form button { justify-self: start; min-height: 46px; padding: 0 20px; margin-top: 4px; font: inherit; font-weight: 600; color: var(--on); background: var(--act); border: 0; border-radius: 9px; cursor: pointer; }
+form button:disabled { cursor: default; opacity: .7; }
+:is(input, button):focus-visible { outline: 3px solid var(--act); outline-offset: 2px; }
+#says { min-height: 24px; margin-top: 6px; } #says.good { color: var(--good); font-weight: 600; } #says.bad { color: var(--bad); }
+.switch { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; cursor: pointer; } .switch input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--act); }
+.dim { color: var(--dim); font-size: 15px; }

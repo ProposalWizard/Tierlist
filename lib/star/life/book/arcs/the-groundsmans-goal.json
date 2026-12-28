@@ -1,8 +1,8 @@
 {
  "id": "arc-the-groundsmans-goal",
- "title": "I was a keeper once",
+ "title": "I'm testing the net",
  "owner": "groundsman",
- "summary": "The groundsman says he was a keeper once, at a club you've never heard of, and he'll prove it: ten balls, him in goal for some of them, in his wellies. You play it. A season on he wants it again, with his knees.",
+ "summary": "There's somebody in the goal on pitch two, in his wellies. It's {groundsman.short}. He's testing the net, he says. He's got gloves on.",
  "size": "small",
  "about": {
   "who": [
@@ -37,26 +37,26 @@
  "ends": [
   {
    "id": "the-wellies",
-   "title": "Ten in his wellies",
-   "text": "The groundsman was a keeper once. You've the scores on the mower shed door to prove what he still is."
+   "title": "After I'd saved it",
+   "text": "He's told everybody he saved one off you. It went in. That was after, he says."
   },
   {
    "id": "he-retired-from-goal",
-   "title": "He hung up his wellies",
-   "text": "He saved one off you, once, and he's never gone in goal again."
+   "title": "For the birds",
+   "text": "The gloves are up on two sticks now, in the goal on pitch two. It's to keep the birds off, he says."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "gpk-1-dare",
-   "title": "In his wellies",
+   "title": "I'm testing the net",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-gpk-1-dare",
-    "title": "In his wellies",
+    "title": "I'm testing the net",
     "category": "staff",
     "place": "compound:pitch-2",
     "size": "small",
@@ -73,7 +73,7 @@
      ]
     },
     "setup": [
-     "{groundsman.name} is putting the goal nets back on pitch two after the mowing. He's {groundsman.age}, he's in wellies, and he says he was a keeper once."
+     "There's somebody stood in the goal on pitch two. It's {groundsman.name}, in his wellies. He's got gloves on."
     ],
     "talk": {
      "start": "g1",
@@ -81,30 +81,30 @@
       "g1": {
        "who": "groundsman",
        "say": [
-        "\"Non-league, when I was your age. Ten balls. I'll go in goal for some and you can do the bucket and that for the rest. Go on.\""
+        "\"Oh. I'm testing the net,\" he says."
        ],
        "replies": [
         {
-         "id": "go",
-         "label": "\"Get in goal, then.\"",
+         "id": "gloves",
+         "label": "\"What are the gloves for?\"",
          "tone": "confident",
-         "goto": "play"
+         "goto": "g2",
+         "set": [
+          "gloves"
+         ]
         },
         {
-         "id": "easy",
-         "label": "\"I'll go easy on you.\"",
-         "tone": "kind",
-         "goto": "play"
-        },
-        {
-         "id": "no",
-         "label": "\"I don't want to hurt you.\"",
+         "id": "net",
+         "label": "\"How is it?\"",
          "tone": "calm",
-         "end": "declined"
+         "goto": "g2",
+         "set": [
+          "net"
+         ]
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Keep walking.",
          "silent": true,
          "end": "declined"
         }
@@ -113,29 +113,29 @@
       "play": {
        "activity": {
         "mode": "challenge",
-        "name": "{groundsman.short}'s penalties",
-        "intro": "Ten balls on pitch two. He's in goal for some of them, in his wellies.",
+        "name": "Testing the net",
+        "intro": "Ten balls on pitch two. He's in goal for some of them. He's only testing it, he says.",
         "dials": {
          "rounds": [
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Low in the corners first. I'll watch.\""
+           "line": "\"Corners first. I'm not ready.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Right. Me in goal. I was a keeper once, son.\""
+           "line": "\"Right. I'm ready. No. Hang on. Right.\""
           },
           {
            "kind": "props",
            "balls": 2,
-           "line": "\"The tyre off the bar, then my bucket.\""
+           "line": "\"Tyre, then the bucket. Mind the bucket.\""
           },
           {
            "kind": "far",
            "balls": 1,
-           "line": "\"From twenty. Low.\""
+           "line": "\"Go back a bit. Bit more.\""
           },
           {
            "kind": "crossbar",
@@ -143,15 +143,15 @@
           },
           {
            "kind": "double",
-           "line": "\"Last one, me in goal. Twenty or ten off.\""
+           "line": "\"Last one. I'm in goal. Twenty, or ten off.\""
           }
          ],
          "keeperSlot": "groundsman",
          "lines": {
-          "keeper:saved": "\"Ha! Not past {name}.\"",
-          "keeper:hit": "\"My wellies slipped.\"",
-          "props:missed-it": "\"That's my bucket, that.\"",
-          "hit": "\"Good strike.\"",
+          "keeper:saved": "\"HA!\"",
+          "keeper:hit": "\"I was looking at the net.\"",
+          "props:missed-it": "\"That's my good bucket.\"",
+          "hit": "\"Bit lucky, that.\"",
           "streak3": "\"Right. I'm taking my coat off.\""
          }
         },
@@ -195,42 +195,86 @@
       "c-good": {
        "who": "groundsman",
        "say": [
-        "\"{activity.tens}.\" He's wet through. \"I'll put that on the shed door. In chalk, mind, so I can rub it off.\""
+        "\"{activity.tens},\" he says. He's sat down in the net. \"I was a keeper once, you know. We lost fourteen-nil.\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "\"Next season. You'll be fitter.\"",
-         "tone": "confident",
+         "id": "fourteen",
+         "label": "\"What? You let in FOURTEEN?\"",
+         "tone": "honest",
          "end": "good"
+        },
+        {
+         "id": "hand",
+         "label": "\"D'you want a hand up?\"",
+         "tone": "kind",
+         "end": "good-hand"
         }
        ]
       },
       "c-poor": {
        "who": "groundsman",
        "say": [
-        "\"{activity.tens}. Told you I was a keeper.\""
+        "\"{activity.tens},\" he says. He shouts it at the canteen as well. \"I was a keeper once, you know. We lost fourteen-nil.\""
        ],
        "replies": [
         {
-         "id": "again",
-         "label": "\"Next season.\"",
-         "tone": "humble",
+         "id": "fourteen",
+         "label": "\"You let in FOURTEEN?\"",
+         "tone": "honest",
          "end": "poor"
+        },
+        {
+         "id": "where",
+         "label": "\"Where did you get them gloves?\"",
+         "tone": "calm",
+         "end": "poor-gloves"
         }
        ]
       },
       "c-stop": {
        "who": "groundsman",
        "say": [
-        "\"Packing in? That's a save, that.\""
+        "\"Is that it?\" he says. \"Right, that's a save, that. That's about six saves.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Fair.\"",
-         "tone": "humble",
-         "end": "poor"
+         "id": "six",
+         "label": "\"Go on, then. Six.\"",
+         "tone": "kind",
+         "end": "stop"
+        },
+        {
+         "id": "in",
+         "label": "\"I've got to get in.\"",
+         "tone": "calm",
+         "end": "stop"
+        }
+       ]
+      },
+      "g2": {
+       "who": "groundsman",
+       "say": [
+        "{if said:gloves}\"Well, it's cold,\" he says.{/if}{if said:net}\"It's a net,\" he says. He has a look at it.{/if} He bangs his gloves together. \"Is that your ball?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Right. Stay there.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "easy",
+         "label": "\"D'you want a soft one?\"",
+         "tone": "kind",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"I've got to get in.\"",
+         "tone": "calm",
+         "end": "declined"
         }
        ]
       }
@@ -238,7 +282,7 @@
      "ends": {
       "good": [
        {
-        "text": "It's on the shed door by the morning, in chalk: \"{you.short} {activity.tens}. ME (KEEPER).\"",
+        "text": "\"It'd have been TWENTY,\" he says. He's still in there when you drive out. He's pointing at somebody to pick a man up. There's nobody there.",
         "effects": {
          "team": 1
         },
@@ -266,7 +310,7 @@
       ],
       "poor": [
        {
-        "text": "He tells the canteen he's still got it. The canteen doesn't believe him either.",
+        "text": "\"It'd have been TWENTY,\" he says. He's still in there when you drive out. He's pointing at somebody to pick a man up. There's nobody there.",
         "npc": [
          {
           "slot": "groundsman",
@@ -291,12 +335,11 @@
       ],
       "declined": [
        {
-        "text": "\"Scared of an old man in wellies.\" He goes back to the nets.",
+        "text": "He's still in there at dinner time. He's taking a goal kick. He's not got a ball.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": -2,
-          "respect": -2
+          "bond": -2
          }
         ],
         "arc": {
@@ -305,6 +348,79 @@
          }
         },
         "snub": "groundsman"
+       }
+      ],
+      "good-hand": [
+       {
+        "text": "\"I'm stopping here a minute,\" he says. He's still in there when you drive out. He's got the ball on his knee.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "beat-me-in-my-wellies",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "played",
+          "best": "activity.tens"
+         }
+        }
+       }
+      ],
+      "poor-gloves": [
+       {
+        "text": "\"They're for the garden,\" he says. They've got a big number one on the back.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "saved-one-off-the-striker",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "played",
+          "best": "activity.tens"
+         }
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "By dinner time it's nine.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "saved-one-off-the-striker",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "stopped"
+         }
+        }
        }
       ]
      }
@@ -318,11 +434,11 @@
      }
     ]
    },
-   "hint": "The groundsman reckons he was a keeper"
+   "hint": "There's somebody in the goal on pitch two"
   },
   {
    "id": "gpk-1d-deep",
-   "title": "His old club",
+   "title": "I'm looking at the grass",
    "stage": "3d",
    "after": {
     "beat": "gpk-1-dare",
@@ -333,9 +449,9 @@
    },
    "event": {
     "id": "arc-gpk-1d-deep",
-    "title": "His old club",
+    "title": "I'm looking at the grass",
     "category": "staff",
-    "place": "club:shed",
+    "place": "compound:pitch-2",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -344,10 +460,13 @@
     "trigger": {
      "when": [
       "arrive:training"
+     ],
+     "requires": [
+      "sameClub"
      ]
     },
     "setup": [
-     "{groundsman.short} has brought in a programme from 1979: a team photo, a keeper in a roll-neck with a lot of hair. \"Told you.\""
+     "It's half past eight. {groundsman.short}'s flat on his back in the six-yard box, on pitch two. He's got his gloves on."
     ],
     "talk": {
      "start": "a",
@@ -355,87 +474,133 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "He taps the keeper. \"Clean sheet that day. Tell the lads.\""
+        "\"I'm looking at the grass,\" he says. He's looking at the sky."
        ],
        "replies": [
         {
-         "id": "tell",
-         "label": "Pin it up in the dressing room.",
+         "id": "back",
+         "label": "\"Is it your back?\"",
+         "tone": "honest",
+         "goto": "b",
+         "set": [
+          "back"
+         ]
+        },
+        {
+         "id": "long",
+         "label": "\"How long have you been there?\"",
+         "tone": "calm",
+         "goto": "b",
+         "set": [
+          "long"
+         ]
+        },
+        {
+         "id": "lie",
+         "label": "Lie down next to him.",
          "tone": "kind",
-         "end": "tell"
+         "end": "lie"
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "{if said:back}\"No,\" he says. He's not moved his head.{/if}{if said:long}\"What day is it?\" he says.{/if} \"You couldn't just pull on that arm, could you? No. Hang on. Not that one.\""
+       ],
+       "replies": [
+        {
+         "id": "pull",
+         "label": "Pull the other one.",
+         "tone": "kind",
+         "end": "pull"
         },
         {
-         "id": "hair",
-         "label": "\"What happened to the hair?\"",
-         "tone": "confident",
-         "end": "hair"
+         "id": "physio",
+         "label": "Shout the physio.",
+         "tone": "calm",
+         "end": "physio"
         },
         {
-         "id": "doubt",
-         "label": "\"That's not you.\"",
-         "tone": "reckless",
-         "end": "doubt"
+         "id": "nephew",
+         "label": "\"Where's your nephew?\"",
+         "tone": "cold",
+         "end": "nephew"
         }
        ]
       }
      },
      "ends": {
-      "tell": [
+      "pull": [
        {
-        "text": "The lads give him a round of applause when he walks past with the mower. He pretends not to hear.",
+        "text": "It takes four goes. You both end up in the net. \"Don't tell anybody,\" he says. There are eleven of them watching from the canteen.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "groundsman",
-          "tag": "pinned-up-my-programme",
-          "strength": 2
+          "bond": 8
          }
         ],
         "arc": {
          "set": {
-          "deep": "tell"
+          "deep": "pull"
          }
-        },
-        "cutscene": "cs-dressing-room"
+        }
        }
       ],
-      "hair": [
+      "physio": [
        {
-        "text": "\"Thirty years of this pitch,\" he says.",
+        "text": "\"I'm going on three,\" says the physio. She goes on two. He's back in there the next morning, with a cushion down his trousers.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 3
+          "bond": 2,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "hair"
+          "deep": "physio"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
-      "doubt": [
+      "nephew": [
        {
-        "text": "He takes the programme back and puts it in his coat.",
+        "text": "He shuts his eyes. The nephew's got the mower out, with his headphones on. He's done the whole pitch before he sees him. There's a bit he's had to go round.",
         "npc": [
          {
           "slot": "groundsman",
-          "grudge": 3
+          "bond": -4,
+          "grudge": 2
          }
         ],
         "arc": {
          "set": {
-          "deep": "doubt"
+          "deep": "nephew"
          }
+        }
+       }
+      ],
+      "lie": [
+       {
+        "text": "It's quite nice down there. The gaffer comes past with his coffee. \"What's this?\" he says. \"We're looking at the grass,\" says {groundsman.short}.",
+        "effects": {
+         "boss": -2
         },
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 10
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "lie"
+         }
+        }
        }
       ]
      }
@@ -449,29 +614,29 @@
      }
     ]
    },
-   "hint": "The groundsman has brought something in"
+   "hint": "He's in the six-yard box, and he's not moving"
   },
   {
    "id": "gpk-2-again",
-   "title": "His knees",
+   "title": "Just the one",
    "stage": "3d",
    "after": {
     "beat": "gpk-1-dare",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     18
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-gpk-2-again",
-    "title": "His knees",
+    "title": "Just the one",
     "category": "staff",
     "place": "compound:pitch-2",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "groundsman",
     "trigger": {
      "when": [
@@ -479,24 +644,106 @@
      ]
     },
     "setup": [
-     "{if arc.path=='played'}A season on. The chalk on the shed door still says {arc.best}. {groundsman.short} is in goal on pitch two in his wellies, with knee supports on over his trousers.{/if}",
-     "{if arc.path=='no'}A season on. {groundsman.short} is in goal on pitch two, on his own, catching balls the kids kicked over the fence.{/if}",
-     "{if arc.deep=='tell'}His 1979 programme is still up by the door.{/if}",
-     "{if arc.deep=='doubt'}He still hasn't shown anyone else the programme.{/if}"
+     "{groundsman.short}'s in goal on pitch two. He's got new gloves, and he's got his sleeves rolled up.",
+     "He's jumping on the spot. He goes up about an inch."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "shoot",
-      "label": "Put a few past him.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "You're back at your old club, for a pair of boots you left. {groundsman.short}'s in goal on pitch two. He's got new gloves, and he's got his sleeves rolled up."
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "groundsman",
+       "say": [
+        "{if arc.path=='played'}\"It was {arc.best} last time,\" he says. \"I've had my eyes done.\"{/if}{if arc.path=='stopped'}\"That's nine I've saved off you,\" he says.{/if}{if arc.path=='no'}\"Have you got to get in?\" he says.{/if}",
+        "\"Look, it's just the one. I'm only testing the gloves.\""
+       ],
+       "replies": [
+        {
+         "id": "hard",
+         "label": "Hit it properly.",
+         "tone": "brave",
+         "end": "hard"
+        },
+        {
+         "id": "soft",
+         "label": "Roll it at him.",
+         "tone": "kind",
+         "end": "soft"
+        },
+        {
+         "id": "back",
+         "label": "\"How's your back?\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "late",
+         "label": "\"I've got to get in.\"",
+         "tone": "cold",
+         "end": "late",
+         "requires": [
+          "sameClub"
+         ]
+        },
+        {
+         "id": "off",
+         "label": "\"I've got to get off.\"",
+         "tone": "cold",
+         "end": "late",
+         "requires": [
+          "!sameClub"
+         ]
+        }
+       ]
+      },
+      "b": {
+       "who": "groundsman",
+       "say": [
+        "\"What back?\" he says. He's got hold of the post."
+       ],
+       "replies": [
+        {
+         "id": "hard",
+         "label": "Hit it properly.",
+         "tone": "brave",
+         "end": "hard"
+        },
+        {
+         "id": "soft",
+         "label": "Roll it at him.",
+         "tone": "kind",
+         "end": "soft"
+        },
+        {
+         "id": "in",
+         "label": "\"Come on. Get your coat on.\"",
+         "tone": "honest",
+         "end": "in"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "hard": [
        {
-        "if": "arc.path=='played'",
-        "text": "He saves one, low to his left, and lies on the grass shouting about it. You rub out the chalk and write it up for him.",
+        "text": "It goes off both his gloves, and his chin, and it goes in. He's in the net with it. \"SAVED it,\" he says. \"It went in,\" you say. \"AFTER,\" he says. \"After I'd saved it.\"",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 6,
+          "bond": 8,
           "respect": 4
          }
         ],
@@ -509,53 +756,61 @@
         ],
         "arc": {
          "end": "the-wellies"
-        }
-       },
+        },
+        "cutscene": "cs-bench"
+       }
+      ],
+      "soft": [
        {
-        "text": "He lets in four and saves the fifth and says that's the one that counts.",
+        "text": "It's going about two miles an hour. He goes down in stages. It goes under him, and you both watch it go in. \"Got a hand to it,\" he says.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 6,
-          "respect": 2
+          "bond": 5,
+          "respect": -2
          }
         ],
         "arc": {
          "end": "the-wellies"
         }
        }
-      ]
-     },
-     {
-      "id": "knees",
-      "label": "\"Mind your knees.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "late": [
        {
-        "text": "\"Aye.\" He comes out of goal and doesn't go back in. The wellies go on a nail in the shed.",
+        "text": "He's got his hands up, ready. He keeps them up till you've gone round the corner.",
         "npc": [
          {
           "slot": "groundsman",
-          "bond": 2,
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "he-retired-from-goal"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "in": [
+       {
+        "text": "He takes them off, one finger at a time. \"They're only for the cold,\" he says.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2,
           "respect": 2
          }
         ],
         "arc": {
          "end": "he-retired-from-goal"
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "groundsman",
-      "pick": "groundsman"
-     }
-    ]
+    }
    },
-   "hint": "A season on, he wants it again"
+   "hint": "He's got his sleeves rolled up"
   }
  ]
 }

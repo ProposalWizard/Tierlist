@@ -81,7 +81,7 @@ const near = (a: number, b: number, eps = 0.01) => Math.abs(a - b) < eps;
   check(restDaysBetween(sat, sat + 4 * day) === 3, "Saturday to Wednesday is 3 rest days");
   check(restDaysBetween(sat, sat + 1 * day) === 0, "back-to-back days is no rest");
   check(restDaysBetween(sat, sat + 60 * day) === 14, "a long break is capped");
-  check(dailyRecovery(false, 1) === 8, "a plain rest day is +8");
+  check(dailyRecovery(false, 1) === 10, "a plain rest day is +10");
   check(dailyRecovery(true, 3) > dailyRecovery(false, 1), "a property and a top training ground recover you faster");
 }
 

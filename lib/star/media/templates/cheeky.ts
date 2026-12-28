@@ -15,7 +15,7 @@ export const CHEEKY_TEMPLATES: Template[] = [
   {
     id: "fan-cheeky-chip", archetype: "fan", events: ["cheeky-miss"], subject: "you",
     requires: ["chip", "short", "score"],
-    body: "a panenka. A PANENKA. at {score}. {short} what are you doing",
+    body: "a chip. A CHIP. at {score}. {short} what are you doing",
     weight: 3,
   },
   {
@@ -28,7 +28,7 @@ export const CHEEKY_TEMPLATES: Template[] = [
   {
     id: "rival-cheeky-chip", archetype: "rivalFan", events: ["cheeky-miss"], subject: "you",
     requires: ["chip", "short"],
-    body: "imagine trying a panenka and missing it 😂😂 {short} is a fraud",
+    body: "imagine trying to chip him and missing 😂😂 {short} is a fraud",
     weight: 3,
   },
   {
@@ -41,45 +41,45 @@ export const CHEEKY_TEMPLATES: Template[] = [
   {
     id: "tb-cheeky-chip", archetype: "tabloid", events: ["cheeky-miss"], subject: "you",
     requires: ["chip", "short"],
-    body: "PANENKA PANIC! {short|caps}'S CHEEKY CHIP GOES HORRIBLY WRONG",
+    body: "HAD HIS CHIPS! {short|caps} TRIES TO BE CLEVER AND MISSES",
     graphic: "breaking", weight: 4,
   },
   {
     id: "tb-cheeky-middle", archetype: "tabloid", events: ["cheeky-miss"], subject: "you",
     requires: ["middle", "short"],
-    body: "SPOT OF BOTHER! {short|caps} GOES DOWN THE MIDDLE — AND MISSES",
+    body: "SPOT OF BOTHER! {short|caps} GOES DOWN THE MIDDLE AND MISSES",
     graphic: "breaking", weight: 4,
   },
   {
     id: "bs-cheeky-chip", archetype: "broadsheet", events: ["cheeky-miss"], subject: "you",
     requires: ["chip", "short", "opponent"],
-    body: "{short} tried to be clever against {opponent} and got it wrong. A chip only looks inspired when it comes off; this one didn't.",
+    body: "{short} tried a chip against {opponent}. I have now seen it eleven times, and it does not go in on any of them.",
     weight: 3,
   },
   {
     id: "bs-cheeky-middle", archetype: "broadsheet", events: ["cheeky-miss"], subject: "you",
     requires: ["middle", "short", "opponent"],
-    body: "{short} went straight down the middle from the spot against {opponent} and missed. It is the bravest penalty there is, and the most exposed when it goes wrong.",
+    body: "{short} went straight down the middle from the spot against {opponent} and missed. He did not want to discuss it, so we asked him four more times.",
     weight: 3,
   },
   // ── The pundit ────────────────────────────────────────────────────────
   {
     id: "pu-cheeky-chip", archetype: "pundit", events: ["cheeky-miss"], subject: "you",
     requires: ["chip", "short", "score"],
-    body: "You chip it when you're three up. Not at {score}. {short} will hear about that one in the dressing room.",
+    body: "What's {short} doing? You chip it when you're three up. Not at {score}.",
     weight: 3,
   },
   {
     id: "pu-cheeky-middle", archetype: "pundit", events: ["cheeky-miss"], subject: "you",
     requires: ["middle", "short"],
-    body: "Down the middle is a great penalty right up until it isn't. {short} has to take that more seriously.",
+    body: "Down the middle. I get it. I do get it. But {short}, the keeper's stood there.",
     weight: 3,
   },
   // ── The meme page ─────────────────────────────────────────────────────
   {
     id: "meme-cheeky", archetype: "meme", events: ["cheeky-miss"], subject: "you",
     requires: ["short"],
-    body: "{short} walking back after that penalty:",
+    body: "{short} walking back after that one:",
     graphic: "thumbnail", weight: 3,
   },
 ];

@@ -1,8 +1,8 @@
 {
  "id": "arc-the-driving-lessons",
- "title": "Mirror, signal",
+ "title": "It's driving",
  "owner": "brother",
- "summary": "Your brother has his driving test in three weeks and wants to practise in your car. Your very nice car. A season on, he passes, or he doesn't, and he wants to drive you to a game.",
+ "summary": "Your brother's on the doorstep with his L plates and a bit of string. Is your car busy? He's only failed it twice. Three times. He's got to have passed it by Monday, because he's got a job, and he's told them he has. He's not told you what the job is.",
  "size": "small",
  "about": {
   "who": [
@@ -40,27 +40,27 @@
  "ends": [
   {
    "id": "he-drives-you",
-   "title": "He drives you",
-   "text": "You taught your brother to drive in your car and lived. He drives you to home games now, too slowly, with both hands on the wheel."
+   "title": "Not over twenty",
+   "text": "He's never had it over twenty. They say he's the best they've ever had. He still can't reverse. It's never come up."
   },
   {
    "id": "the-instructor",
-   "title": "The instructor",
-   "text": "You said no to the lessons in your car. He passed with an instructor on his fourth go. He still mentions it."
+   "title": "Behind the bus",
+   "text": "He still asks. He pulls up next to you, very slowly, and he puts his hat on the back seat to make room."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "drv3-1-lesson",
-   "title": "The car park",
+   "title": "Is your car busy?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-drv3-1-lesson",
-    "title": "The car park",
+    "title": "Is your car busy?",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:door",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,7 +72,7 @@
      ]
     },
     "setup": [
-     "{brother.short} is on your doorstep with L plates. \"Test in three weeks. Mum's car's in the garage. Yours is right there.\" Yours is right there, and very new."
+     "{brother.short}'s on your doorstep. He's got a pair of L plates and some string."
     ],
     "talk": {
      "start": "b1",
@@ -80,47 +80,92 @@
       "b1": {
        "who": "brother",
        "say": [
-        "\"An hour. The supermarket car park. It's Sunday, it'll be empty. Please. I'll wash it after.\""
+        "\"Is your car busy?\" he says."
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "Throw him the keys.",
-         "tone": "brave",
-         "goto": "b2",
-         "told": "keys"
+         "id": "pass",
+         "label": "\"Have you not passed yet?\"",
+         "tone": "honest",
+         "goto": "b2"
         },
         {
-         "id": "pay",
-         "label": "\"I'll pay for an instructor.\"",
+         "id": "dad",
+         "label": "\"What's wrong with Dad's?\"",
          "tone": "calm",
-         "end": "instructor",
-         "told": "instructor"
-        },
-        {
-         "id": "no",
-         "label": "\"Not in this car. No.\"",
-         "tone": "cold",
-         "end": "no",
-         "told": "not-this-car"
+         "goto": "b2",
+         "set": [
+          "dad"
+         ]
         }
        ]
       },
       "b2": {
        "who": "brother",
        "say": [
-        "The supermarket car park. He stalls four times, then does a perfect lap of the trolley bays, then nearly hits the only other car there, which is a police car."
+        "{if said:dad}\"Nah, nothing. It's only the gatepost.\" He's looking past you, at your keys.{/if}",
+        "{if !said:dad}\"Nearly. I've only failed it twice.\" He has a think. \"Three times. One of them was windy.\"{/if}",
+        "\"Look, I've got to have it by Monday. I've got a job.\""
+       ],
+       "replies": [
+        {
+         "id": "job",
+         "label": "\"What's the job?\"",
+         "tone": "calm",
+         "goto": "b3"
+        },
+        {
+         "id": "good",
+         "label": "\"Oh, nice one. Doing what?\"",
+         "tone": "kind",
+         "goto": "b3"
+        }
+       ]
+      },
+      "b3": {
+       "who": "brother",
+       "say": [
+        "\"It's driving,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "Give him the keys.",
+         "tone": "brave",
+         "goto": "c1",
+         "told": "keys"
+        },
+        {
+         "id": "pay",
+         "label": "\"Have you tried a proper instructor?\"",
+         "tone": "calm",
+         "end": "instructor",
+         "told": "instructor"
+        },
+        {
+         "id": "no",
+         "label": "\"Not in THAT, you're not.\"",
+         "tone": "cold",
+         "end": "no",
+         "told": "not-this-car"
+        }
+       ]
+      },
+      "c1": {
+       "who": "brother",
+       "say": [
+        "The supermarket car park. It's shut. It's got four hundred spaces, and there's one other car in it. He's going straight for it. \"It's pulling to the left,\" he says."
        ],
        "replies": [
         {
          "id": "calm",
-         "label": "\"Mirror, signal. Breathe.\"",
+         "label": "\"That's you. Turn the wheel.\"",
          "tone": "calm",
          "end": "lesson"
         },
         {
          "id": "shout",
-         "label": "\"BRAKE.\"",
+         "label": "\"BRAKE!\"",
          "tone": "fiery",
          "end": "shouted"
         }
@@ -130,12 +175,15 @@
      "ends": {
       "lesson": [
        {
-        "text": "Three Sundays. By the last one he can reverse round a corner, just. He washes the car, badly.",
+        "text": "\"Which way?\" he says. He gets it stopped about that far off. It's a police car. There's a man in it with a sandwich. The window comes down. \"Evening,\" says {brother.short}.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "brother",
-          "bond": 8,
-          "respect": 4
+          "bond": 6,
+          "respect": 3
          }
         ],
         "remember": [
@@ -154,7 +202,10 @@
       ],
       "shouted": [
        {
-        "text": "He brakes. So does the police car. The officer asks for a selfie. Your brother won't speak to you for a day, then asks for another lesson.",
+        "text": "He brakes that hard the string goes. There's an L plate on the other car's bonnet. It's a police car. A man gets out with a sandwich, and he gives it him back.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "brother",
@@ -178,10 +229,16 @@
       ],
       "instructor": [
        {
-        "text": "\"Not the same,\" he says, and takes the money.",
+        "text": "You pay for ten lessons. She rings you after one. He'd got on the big roundabout, and he couldn't get off it. They were on there till it got dark.",
         "effects": {
          "moneyWeeks": -0.3
         },
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
           "path": "instructor"
@@ -191,7 +248,10 @@
       ],
       "no": [
        {
-        "text": "\"It's a car. It's for driving.\" He goes off to ask your mum's neighbour.",
+        "text": "\"No. No, fair enough.\" He puts the string back in his pocket. He sits on your wall for a bit. You can see the top of his head, from the kitchen.",
+        "effects": {
+         "energy": 1
+        },
         "npc": [
          {
           "slot": "brother",
@@ -218,24 +278,24 @@
      }
     ]
    },
-   "hint": "Your brother wants a lesson",
+   "hint": "Your brother's on the doorstep",
    "cutscene": "cs-doorstep"
   },
   {
    "id": "drv3-2-test",
-   "title": "The test",
+   "title": "I'm outside",
    "stage": "phone",
    "after": {
     "beat": "drv3-1-lesson",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-drv3-2-test",
-    "title": "The test",
+    "title": "I'm outside",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -250,22 +310,27 @@
      ]
     },
     "setup": [
-     "A season on. A photo from {brother.short}: him holding a pink certificate, grinning. \"Passed. Fourth go. I'll drive you Saturday.\"",
-     "{if told(keys)}\"You threw me the keys. Least I can do.\"{/if}{if told(instructor)}\"You paid for the instructor. Least I can do.\"{/if}{if told(not-this-car)}\"Not in your car, you said. Fine. We'll go in mine.\"{/if}"
+     "\"passed\" \"fifth go\" \"sixth\"",
+     "\"im outside\" \"dont look yet\"",
+     "You look. It's very long, and it's very black, and it's ever so shiny. He's got a hat on. \"its only the one that goes behind\""
     ],
     "choices": [
      {
       "id": "yes",
-      "label": "\"Go on, then. Pick me up at one.\"",
+      "label": "Get in.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='taught'",
-        "text": "He picks you up at twelve. Ten and two on the wheel, twenty-eight in a thirty. He checks his mirror every four seconds. \"Mirror, signal,\" he says, to you.",
+        "text": "Fifteen miles an hour, all the way there. \"I've not to go over twenty,\" he says. \"They think I'm MARVELLOUS.\" An old man takes his cap off to you. You're half an hour late in.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "brother",
-          "bond": 4
+          "bond": 6,
+          "respect": 3
          }
         ],
         "arc": {
@@ -274,23 +339,38 @@
         "cutscene": "cs-bench"
        },
        {
-        "text": "He drives like the instructor's still in the car. He tells you it took four goes \"because nobody would help\".",
+        "if": "arc.path=='instructor'",
+        "text": "Fifteen miles an hour, all the way there. \"She cried when I passed,\" he says. \"That instructor.\" An old man takes his cap off to you. You're half an hour late in.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "brother",
-          "bond": -2,
-          "grudge": 3
-         }
-        ],
-        "remember": [
-         {
-          "slot": "brother",
-          "tag": "wouldnt-let-me-learn-in-his-car",
-          "strength": 2
+          "bond": 5,
+          "respect": 2
          }
         ],
         "arc": {
-         "end": "the-instructor"
+         "end": "he-drives-you"
+        },
+        "cutscene": "cs-bench"
+       },
+       {
+        "text": "\"Not in THOSE shoes, you're not,\" he says. You go fifteen miles an hour in your socks. An old man takes his cap off to you. You're half an hour late in.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": 4,
+          "respect": 1,
+          "grudge": -2
+         }
+        ],
+        "arc": {
+         "end": "he-drives-you"
         },
         "cutscene": "cs-bench"
        }
@@ -298,44 +378,18 @@
      },
      {
       "id": "no",
-      "label": "\"I'll get the bus, mate.\"",
+      "label": "\"I'll get the bus, mate\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='taught'",
-        "text": "He comes anyway, and parks outside your house, and beeps. You get in.",
-        "npc": [
-         {
-          "slot": "brother",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "brother",
-          "tag": "taught-me-to-drive",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "he-drives-you"
+        "text": "He does the same speed as the bus. He's right behind it. The whole of the back seat's turned round. He gives you a wave.",
+        "effects": {
+         "energy": 1
         },
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "\"Fair.\" He drives your mum to the game instead.",
         "npc": [
          {
           "slot": "brother",
-          "bond": -1,
-          "grudge": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "brother",
-          "tag": "wouldnt-let-me-learn-in-his-car",
-          "strength": 1
+          "bond": -3
          }
         ],
         "arc": {
@@ -355,7 +409,7 @@
      }
     ]
    },
-   "hint": "A season on, your brother has news"
+   "hint": "Your brother's outside. Don't look yet, he says"
   }
  ]
 }

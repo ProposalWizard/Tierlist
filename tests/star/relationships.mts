@@ -101,7 +101,7 @@ const check = (ok: boolean, msg: string) => { if (!ok) { fail++; console.log("  
   // The bug Mikey saw: an agreeing answer with the bar going down.
   const c = chatFor({ ...base, form: [8, 8, 8], status: "Substitute" } as unknown as CareerState, () => 0.99);
   const bold = c.replies.find((r) => r.trait === "bold")!;
-  check(!bold.lands && bold.answer === "Deserve it? Prove it first.", "a reply that misses gets a missing answer");
+  check(!bold.lands && bold.answer === "Do I? Do I know that?", "a reply that misses gets a missing answer");
 }
 
 // ── The manager's penalties (Mikey, 5 Oct 2026) ──

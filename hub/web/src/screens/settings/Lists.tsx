@@ -1,6 +1,6 @@
 /** The words people pick from: hooks, series and audiences. Renaming one changes it everywhere it is used. */
 import { X } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChoiceList } from "../../../../shared/lists";
 import { Answer, Button, Dialog, Err, Field, IconButton, Input, Pick, Seg, sure, toast } from "../../kit";
 import { change, useQ, type ResultOf } from "../../lib/hub";
@@ -39,6 +39,8 @@ function One({ list }: { list: ChoiceList }) {
 
 function Word({ of: r, list, rows, grip, onOut }: { of: Row; list: ChoiceList; rows: Row[]; grip: ReactNode; onOut: () => void }) {
   const space = useSpace(), keep = useKeep(), [draft, setDraft] = useState<string | null>(null), [why, setWhy] = useState<string | null>(null), busy = useRef(false), used = uses(r), btn = useRef<HTMLButtonElement>(null);
+  // Someone else renamed it or took it away while you were typing: the row is gone, so say what happened to your words.
+  const now = useRef(""); now.current = draft?.trim() ?? ""; useEffect(() => () => { if (now.current && now.current !== r.value && !busy.current) toast.bad(`Someone else just changed "${r.value}". "${now.current}" wasn't saved.`); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const stop = () => { setDraft(null); setWhy(null); setTimeout(() => btn.current?.focus({ preventScroll: true }), 0); };
   const save = async (left?: boolean) => {
     if (draft === null || busy.current) return; const to = draft.trim(); if (!to || to === r.value) { if (left || to) { setDraft(null); setWhy(null); } else setWhy("Give it a name."); if (!left && to) stop(); return; }

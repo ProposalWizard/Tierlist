@@ -10,7 +10,7 @@
 import { useEffect, useState } from "react";
 import { JOB_WORDS, claudeLineFor, clock, liveLink, livePath } from "@/lib/liveShare";
 import { speechCtor } from "@/lib/liveEar";
-import { canSpeak, liveVoices, pickVoice, pickedVoice, utterance } from "@/lib/liveVoice";
+import { canSpeak, liveVoices, onPhone, pickVoice, pickedVoice, utterance, wakeVoice } from "@/lib/liveVoice";
 import { RECORDERS, type Recorder } from "@/lib/recording";
 import { useRecorder } from "@/components/admin/recorder/RecorderProvider";
 import { useLiveShare } from "./LiveShareProvider";
@@ -30,13 +30,14 @@ const MIC_TEXT = {
 };
 
 export default function LiveSharePanel({ full = false }: { full?: boolean }) {
-  const { status: s, live, error, start, stop, type, setTalk, clear } = useLiveShare();
+  const { status: s, live, error, start, stop, type, setTalk, hearMe, clear } = useLiveShare();
   const { who, pickWho } = useRecorder();
   const [can, setCan] = useState<boolean | null>(null);
   const [hears, setHears] = useState(true);
   const [voice, setVoice] = useState(true);
   const [talk, setTalkOn] = useState(true);
   const [info, setInfo] = useState<{ on: boolean; spent: string | null } | null>(null);
+  const [phone, setPhone] = useState(false);
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
@@ -44,6 +45,7 @@ export default function LiveSharePanel({ full = false }: { full?: boolean }) {
   const [now, setNow] = useState(0);
 
   useEffect(() => {
+    setPhone(onPhone());
     setCan(!!navigator.mediaDevices?.getDisplayMedia); setHears(!!speechCtor());
     // Loaded before the click, so the browser's "which screen?" box opens at once.
     void import("@/lib/liveShareBrowser");
@@ -57,6 +59,7 @@ export default function LiveSharePanel({ full = false }: { full?: boolean }) {
   }, [live]);
 
   const go = async () => {
+    wakeVoice(); // first, while it still counts as your tap
     setStarting(true); setCopied(false); setGone("no");
     await start({ who, voice: voice && hears, talkOn: talk && info?.on !== false });
     setStarting(false);
@@ -80,14 +83,14 @@ export default function LiveSharePanel({ full = false }: { full?: boolean }) {
         <div className="lv-what">
           <b>Live share</b>
           {live && s
-            ? <span className="lv-on">Live {clock(Math.max(0, now - s.startedAt))} · {TALK_WORDS[t?.state ?? "off"]}</span>
+            ? <span className="lv-on">Live {clock(Math.max(0, now - s.startedAt))} · {s.blind ? "Can't see your screen" : TALK_WORDS[t?.state ?? "off"]}</span>
             : <span>Share your screen and talk. Say “Claude, …” and it answers out loud. Ask for a change and your Claude chat makes it.</span>}
         </div>
         {live
           ? <button className="ash-btn lv-stop" onClick={stop}>Stop</button>
           : can !== false && <button className="ash-btn lv-start" onClick={go} disabled={starting}>{starting ? "Pick a screen…" : "Start live share"}</button>}
       </div>
-      {can === false && <p className="lv-hint">This browser can't share its screen. Use Chrome or Edge on a computer.</p>}
+      {can === false && <p className="lv-hint">This browser can't share its screen. Use Chrome or Edge on a computer, or Safari on an iPhone with iOS 27.</p>}
       {error && <p className="lv-err">{error}</p>}
 
       {live && s && (
@@ -101,6 +104,7 @@ export default function LiveSharePanel({ full = false }: { full?: boolean }) {
           </div>
           {s.hearing && <p className="lv-hear">“{s.hearing.length > 220 ? `…${s.hearing.slice(-220)}` : s.hearing}…”</p>}
           {t?.reply && <p className="lv-say2" role="status">{t.reply} <span>{t.by === "chat" ? "From your Claude chat." : t.firstWordMs != null ? `Started talking ${(t.firstWordMs / 1000).toFixed(1)} s after you.` : ""}</span></p>}
+          {t?.mute && <><button type="button" className="lv-tap" onClick={hearMe}>Tap to hear me</button><p className="lv-hint">Its voice made no sound. On an iPhone, also turn the volume up and silent mode off.</p></>}
           {(t?.error || s.error) && <p className="lv-err">{t?.error || s.error}</p>}
           {MIC_TEXT[s.voice] && <p className="lv-hint">{MIC_TEXT[s.voice]}</p>}
         </>
@@ -155,6 +159,7 @@ export default function LiveSharePanel({ full = false }: { full?: boolean }) {
         </div>
         {talkOff && <p className="lv-hint" style={{ marginTop: 8 }}>Talk back can't answer: ANTHROPIC_API_KEY is not set in Vercel. The rest works.</p>}
         <ul>
+          {phone && <li>On a phone, a plain question needs no name: “Can you see this?”</li>}
           <li>Headphones work best, so it doesn't hear itself.</li>
           <li>It looks at the last 30 seconds. Say “last 2 minutes” for more.</li>
           <li>You can move around the site while it runs. Reloading the page ends it.</li>

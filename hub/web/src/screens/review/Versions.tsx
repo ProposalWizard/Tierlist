@@ -17,22 +17,24 @@ export function PickVersion({ versions, value, onPick, more, children }: { versi
   return <Menu items={[...versions.map((x): MenuItem => ({ label: `Version ${x.n}${x.approved ? ", approved" : ""}`, note: [`${x.label ?? people.name(x.by)}, ${when.at(x.at)}`, x.note].filter(Boolean).join(". "), on: x.id === value, mark: <Thumb src={x.poster} title={`Version ${x.n}`} words={false} className={css.vthumb} />, onPick: () => onPick(x.id) })), rest.length > 0 && "line", ...rest]} button={(p) => <button type="button" className={css.vpick} {...p}>{children ?? <b>Version {v?.n}</b>}<ChevronDown aria-hidden /></button>} />;
 }
 
-export function Versions({ data, onUpload, onCompare }: { data: VideoData; onUpload: () => void; /** Not there on a phone, or with one version. */ onCompare?: () => void }) {
+export function Versions({ data, news, onUpload, onCompare }: { data: VideoData; /** A newer one has just come in, and the page says so. */ news: boolean; onUpload: () => void; /** Not there on a phone, or with one version. */ onCompare?: () => void }) {
   const room = useRoom(), { version: v, versions, video, open, phone } = room, { may } = useSpace(), me = useMe(), people = usePeople(), when = useWhen(), [noting, setNoting] = useState(false);
   const approve = useAct("version.approve", { says: `Version ${v.n} is approved.`, first: (see) => see("video.get", (d) => (d.video.id !== video.id ? d : { ...d, versions: d.versions.map((x) => (x.id === v.id ? { ...x, approved: true, approvedBy: me.person.id, approvedAt: Date.now() } : x)) })) });
-  const back = useAct("version.unapprove", { says: "The yes is taken back." }), remove = useAct("version.remove", { says: `Version ${v.n} is removed.` }), swap = useAct("post.version", { says: `The post now has version ${v.n}.` });
-  const newest = versions[0]!, best = versions.find((x) => x.approved), used = data.posts.filter((p) => p.version.id === v.id && p.state !== "cancelled"), waiting = v.approved && best?.id === v.id ? data.posts.filter((p) => (p.state === "draft" || p.state === "approved") && p.version.n < v.n) : [];
+  const back = useAct("version.unapprove", { says: "The yes is taken back." }), remove = useAct("version.remove", { says: `Version ${v.n} is removed.` }), swap = useAct("post.version", { says: (r) => `The post now has version ${v.n}${r.state === "approved" ? "" : " and waits for a yes"}.` });
+  const newest = versions[0]!, best = versions.find((x) => x.approved), used = data.posts.filter((p) => p.version.id === v.id && p.state !== "cancelled"), stuck = v.approved && best?.id === v.id ? data.posts.filter((p) => p.state === "approved" && p.version.n < v.n && !p.targets.some((t) => t.state === "done")) : [];
+  // What comes after watching: a yes, or a better version. A phone has room for the first; the other is in the menu there.
+  const old = v.id !== newest.id, next = !phone && may.edit && !old && (!v.approved || v.openNotes > 0), yes = !v.approved && may.approve && <Button go={!old} small={!phone} icon={Check} busy={approve.busy} onClick={() => void approve.run({ id: v.id })}>Approve{old && ` ${phone ? "v" : "version "}${v.n}`}</Button>;
   return (
     <section className={css.versions} aria-label="Version">
       <div className={css.vrow}>
         <PickVersion versions={versions} value={v.id} onPick={open} more={[may.edit && { label: "Upload a new version", icon: Upload, onPick: onUpload }, !!onCompare && { label: "Compare two versions", icon: Columns2, onPick: onCompare }]} />
         <span className={css.vend}>
-          {!v.approved && (may.approve ? <Button go small={!phone} icon={Check} busy={approve.busy} onClick={() => void approve.run({ id: v.id })}>Approve</Button> : <span className="dim s">Waiting for a yes</span>)}
+          {phone && yes}{!v.approved && !may.approve && <span className="dim s">Waiting for a yes</span>}
           <Menu end items={[
             { label: v.urls.length > 1 ? `Download ${v.urls.length} pictures` : "Download", icon: Download, onPick: () => void download(v.urls) },
             { label: "Copy a link to this version", icon: Link2, onPick: () => void copy(room.link({}), "Link copied.") },
             { label: "Copy its name", icon: TextCursorInput, onPick: () => void copyName(video, v.n) }, "line",
-            may.edit && { label: "Upload a new version", icon: Upload, onPick: onUpload }, !!onCompare && { label: "Compare two versions", icon: Columns2, onPick: onCompare },
+            may.edit && !next && { label: "Upload a new version", icon: Upload, onPick: onUpload }, !!onCompare && { label: "Compare two versions", icon: Columns2, onPick: onCompare },
             may.edit && { label: v.note ? "Change the note on it" : "Say what changed in it", icon: PenLine, onPick: () => setNoting(true) },
             may.approve && v.approved && { label: "Take back the yes", icon: Undo2, onPick: () => void back.run({ id: v.id }) },
             may.edit && !used.length && { label: "Remove this version", icon: Trash2, danger: true, onPick: () => void sure({ title: `Remove version ${v.n}?`, text: `The file${v.openNotes ? " and its notes are" : " is"} deleted for everyone.`, yes: "Remove it", danger: true }).then((y) => { if (y) void remove.run({ id: v.id }); }) },
@@ -42,8 +44,9 @@ export function Versions({ data, onUpload, onCompare }: { data: VideoData; onUpl
       <p className={css.vsub}><Who id={v.by} label={v.label} /><span className="dim">{when.at(v.at)}</span></p>
       {v.note && <p className={css.vnote}>{v.note}</p>}
       {v.approved && <p className={css.yes}><CircleCheck aria-hidden />Approved by {people.name(v.approvedBy)}, {when.at(v.approvedAt!)}</p>}
-      {v.id !== newest.id && <p className={cx(css.vsub, "dim")}>This is an older version. <Button text small onClick={() => open(newest.id)}>Watch version {newest.n}</Button></p>}
-      {may.edit && waiting.map((p) => <Notice key={p.id} tone="warn" action={<Button small busy={swap.busy} onClick={() => void swap.run({ id: p.id, versionId: v.id })}>Use version {v.n}</Button>}>The post{p.at ? ` for ${when.at(p.at)}` : ""} still has version {p.version.n}.</Notice>)}
+      {!phone && (yes || next) && <div className={css.next}>{yes}{next && <Button small icon={Upload} onClick={onUpload}>Upload version {newest.n + 1}</Button>}</div>}
+      {old && !news && <p className={cx(css.vsub, "dim")}>This is an older version. <Button text small onClick={() => open(newest.id)}>Watch version {newest.n}</Button></p>}
+      {/* A post without a yes moves to the newest approved version by itself. One with a yes keeps what the yes was for. */ may.edit && stuck.map((p) => <Notice key={p.id} tone="warn" action={<Button small busy={swap.busy} onClick={() => void swap.run({ id: p.id, versionId: v.id })}>Use version {v.n}</Button>}>The post{p.at ? ` for ${when.at(p.at)}` : ""} still has version {p.version.n}.</Notice>)}
       {noting && <WhatChanged v={v} onClose={() => setNoting(false)} />}
     </section>
   );

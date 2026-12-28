@@ -1,8 +1,8 @@
 {
  "id": "arc-the-testimonial",
- "title": "The testimonial",
+ "title": "The big cheque",
  "owner": "chairman",
- "summary": "Your last seasons. The club gives you a testimonial: a Sunday game, old team-mates, the money where you say. Your dad to kick it off, if you fetch him. The centre half who kicked you for ten years wants a game. A season on, a photo of where the money went.",
+ "summary": "The club wants to give you a testimonial. One Sunday, all your old lot, and one of them big cheques at the end. The chairman only wants to know who to make it out to, and if your dad charges. The centre half who kicked you for years is ringing to say he's free.",
  "size": "medium",
  "about": {
   "who": [
@@ -11,8 +11,8 @@
    "rival"
   ],
   "tone": [
-   "warm",
-   "proud"
+   "funny",
+   "warm"
   ]
  },
  "start": {
@@ -53,35 +53,45 @@
  "ends": [
   {
    "id": "the-food-bank-van",
-   "title": "The van",
-   "text": "Your testimonial bought the food bank a van with your name down both sides. You help unload it on Tuesdays."
+   "title": "Beans",
+   "text": "There's a van that goes round town with your name down the side, full of beans. The chairman's bought another big cheque."
   },
   {
    "id": "nets-at-the-rec",
-   "title": "Nets",
-   "text": "Your testimonial put new goals and nets on the pitch where you started."
+   "title": "Over the muddy bit",
+   "text": "There are nets up at the rec where you started. The big cheque's still in the goalmouth. You can't read who it's to any more."
   },
   {
    "id": "the-minibus",
-   "title": "The minibus",
-   "text": "Your testimonial bought the academy a minibus. You sat at the back of it once, with the old men."
+   "title": "The back window",
+   "text": "There's an academy minibus with a big cheque across the back window. It says who it's from, back to front."
   },
   {
    "id": "the-old-enemy",
-   "title": "The old enemy",
-   "text": "The centre half who kicked you for ten years and your testimonial: he played, or he didn't, and he remembers which."
+   "title": "A two-man job",
+   "text": "The man who kicked you for years carried one end of your cheque up the high street. He got the ball, he says."
+  },
+  {
+   "id": "did-it-yourself",
+   "title": "I could watch",
+   "text": "You carried a very big cheque up the high street on your own, in the wind. The man who kicked you for years says he could have watched."
   },
   {
    "id": "kept-it",
-   "title": "Kept it",
-   "text": "You kept the testimonial money. The club never said a word about it. The fans did."
+   "title": "Pay to",
+   "text": "You had a testimonial, and you kept the money. The big cheque's been wiped clean. You can still read your name on it if the light's right."
+  },
+  {
+   "id": "the-photo",
+   "title": "Never seen it",
+   "text": "You had a testimonial. There's a photo of you in the chairman's office, holding a big cheque you've never seen."
   }
  ],
  "promises": {
   "p-pickup": {
    "id": "p-pickup",
    "to": "dad",
-   "text": "Pick your dad up for the testimonial yourself",
+   "text": "Fetch your dad yourself, the morning of the testimonial",
    "due": {
     "weeks": [
      3,
@@ -95,10 +105,10 @@
      "kids"
     ]
    },
-   "dueText": "Testimonial morning, nine o'clock",
-   "remind": "Testimonial's coming. You said you'd fetch your dad.",
+   "dueText": "Testimonial Sunday, nine o'clock",
+   "remind": "Your dad's asking if it's nine or ten past.",
    "kept": {
-    "text": "You said you'd pick your dad up, and you were outside at ten to nine.",
+    "text": "He's told the neighbours you came yourself.",
     "npc": [
      {
       "slot": "dad",
@@ -108,7 +118,7 @@
     ]
    },
    "broken": {
-    "text": "You told your dad you'd pick him up for the testimonial.",
+    "text": "He gave the taxi driver a tip. He gave him a programme as well.",
     "npc": [
      {
       "slot": "dad",
@@ -128,11 +138,11 @@
  "beats": [
   {
    "id": "ts-1-office",
-   "title": "Ten years",
+   "title": "One word or two?",
    "n": 1,
    "event": {
     "id": "arc-ts-1-office",
-    "title": "Ten years",
+    "title": "One word or two?",
     "category": "club",
     "place": "compound:office",
     "size": "medium",
@@ -146,8 +156,8 @@
      ]
     },
     "setup": [
-     "{chairman.name}'s office, with the good biscuits out. There's a calendar on the desk with a Sunday in spring circled in red pen.",
-     "{if book('first-ball-at-the-rec')}On the wall behind him there's a photo from the rec: you, kicking the first ball on the new grass.{/if}"
+     "{chairman.name}'s office. There's a plate of biscuits out. They're the good ones, and he's counted them.",
+     "{if book('first-ball-at-the-rec')}There's a photo of you on the wall now, kicking off at the rec. You've got your eyes shut.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -155,72 +165,85 @@
       "n1": {
        "who": "chairman",
        "say": [
-        "\"Nobody's done what you've done here in my time. The club wants to give you a testimonial. A game, your old team-mates, a full ground if we're lucky. And the money goes where you say.\""
+        "\"Come in, come in. Between us, we're giving you a game. One Sunday. All your old lot. And then, right, we do one of them big cheques. You know. With the big writing.\" He gets a pen out. \"Who's it to?\""
        ],
        "replies": [
         {
          "id": "food",
-         "label": "\"The food bank. All of it.\"",
+         "label": "\"The food bank.\"",
          "tone": "kind",
          "goto": "n2",
          "var": {
           "cause": "food"
-         }
+         },
+         "set": [
+          "food"
+         ]
         },
         {
          "id": "rec",
-         "label": "\"The pitch where I started. It needs goals and nets.\"",
+         "label": "\"The rec, where I started.\"",
          "tone": "kind",
          "goto": "n2",
          "var": {
           "cause": "rec"
-         }
+         },
+         "set": [
+          "rec"
+         ]
         },
         {
          "id": "academy",
-         "label": "\"The academy. A minibus for the away games.\"",
+         "label": "\"The academy. They need a minibus.\"",
          "tone": "calm",
          "goto": "n2",
          "var": {
           "cause": "academy"
-         }
+         },
+         "set": [
+          "academy"
+         ]
         },
         {
          "id": "keep",
-         "label": "\"I'll keep it, if it's all the same.\"",
+         "label": "\"Can it not just be me?\"",
          "tone": "cold",
          "goto": "n2",
          "var": {
           "cause": "self"
-         }
+         },
+         "set": [
+          "self"
+         ]
         }
        ]
       },
       "n2": {
        "who": "chairman",
        "say": [
-        "{if arc.cause=='self'}He writes it down without looking up. \"It's yours to keep. Nobody'll say anything.\" Somebody will.{/if}{if !arc.cause=='self'}\"Good. I'll get the lad in marketing on it.\"{/if}",
-        "{if arc.cause=='food' && book('tuesday-mornings-with-mum')}\"Your mum'll want to run the gate, I imagine.\" {/if}\"One thing. Your dad. Will he kick it off?\""
+        "{if said:food}\"Food bank. Is that one word or two?\"{/if}{if said:rec}\"Rec. Has that got a W in it?\"{/if}{if said:academy}\"That's us. That's just me giving it to me.\" He writes it down anyway.{/if}",
+        "{if said:self}\"You?\" He puts the lid back on. \"No, you can. Course you can. It's just, everybody sees it.\"{/if}",
+        "{if book('tuesday-mornings-with-mum')}\"Your mum'll be wanting to do the gate, I suppose. Does she charge?\" {/if}\"Right. Who's kicking it off? I can't have anybody who charges.\""
        ],
        "replies": [
         {
          "id": "dad",
-         "label": "\"He will. I'll pick him up myself that morning.\"",
+         "label": "\"My dad. I'll fetch him myself.\"",
          "tone": "kind",
          "end": "dad",
          "promise": "p-pickup"
         },
         {
          "id": "ask",
-         "label": "\"I'll ask him. He hates a fuss.\"",
+         "label": "\"My dad might. He hates a fuss.\"",
          "tone": "honest",
          "end": "ask"
         },
         {
          "id": "noone",
-         "label": "\"No kick-offs. Just the game.\"",
+         "label": "\"Does it matter?\"",
          "tone": "cold",
-         "end": "ask"
+         "end": "noone"
         }
        ]
       }
@@ -228,11 +251,11 @@
      "ends": {
       "dad": [
        {
-        "text": "\"Lovely.\" He circles the Sunday again, harder. \"Nine o'clock at the ground, then. Both of you.\"",
+        "text": "He writes it down. YOUR DAD, he puts. NO CHARGE. Then he slides you one biscuit.",
         "npc": [
          {
           "slot": "chairman",
-          "bond": 6
+          "bond": 4
          },
          {
           "slot": "dad",
@@ -248,11 +271,35 @@
       ],
       "ask": [
        {
-        "text": "\"Fair enough.\" He puts the lid back on his pen. \"Let me know by Easter.\"",
+        "text": "\"Quick as you can,\" he says. \"It's to go to the printer's.\" Your dad says he doesn't want a fuss. Then he asks you what shoes.",
         "npc": [
          {
           "slot": "chairman",
-          "bond": 3
+          "bond": 2
+         },
+         {
+          "slot": "dad",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "dad": 0
+         }
+        }
+       }
+      ],
+      "noone": [
+       {
+        "text": "\"It does for the programme,\" he says. There's a gap in the programme. It says KICK-OFF BY, and then there's just some grass.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
+         },
+         {
+          "slot": "dad",
+          "bond": -2
          }
         ],
         "arc": {
@@ -281,11 +328,11 @@
      }
     ]
    },
-   "hint": "The chairman wants a word about May"
+   "hint": "The chairman's got the good biscuits out"
   },
   {
    "id": "ts-2-list",
-   "title": "The list",
+   "title": "He's free that Sunday",
    "after": {
     "beat": "ts-1-office",
     "weeks": [
@@ -296,7 +343,7 @@
    "n": 2,
    "event": {
     "id": "arc-ts-2-list",
-    "title": "The list",
+    "title": "He's free that Sunday",
     "category": "club",
     "place": "home:kitchen",
     "size": "medium",
@@ -310,18 +357,18 @@
      ]
     },
     "setup": [
-     "The kitchen table, a pad of paper, a list of every team-mate you've had who'd still pick up the phone. It's longer than you thought.",
-     "Your phone goes. It's {rival.name}, the centre half who kicked you for ten years. {if mem(rival,'shook-on-derby-day')}You shook on it after a derby once. You've shaken on it ever since.{/if}",
-     "\"Heard about your game. I want to play. Against you. One more go.\""
+     "You're doing the list at the kitchen table, everybody you've played with who'd still pick up. The phone goes, and it's {rival.short}. He kicked you for years.",
+     "{if mem(rival,'shook-on-derby-day')} He's shaken your hand once. He had to think about it.{/if}",
+     "\"All right? I'm not ringing about your game. I heard you've got a game. I'm just saying, I'm free that Sunday.\""
     ],
     "choices": [
      {
       "id": "yes",
-      "label": "\"You're in. Bring your shin pads.\"",
+      "label": "\"Bring your shin pads.\"",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "He laughs so loud you have to hold the phone away. \"I'll bring my good ones.\"",
+        "text": "\"They're in the car,\" he says.",
         "npc": [
          {
           "slot": "rival",
@@ -346,11 +393,11 @@
      },
      {
       "id": "no",
-      "label": "\"It's for my old team-mates, mate. Sorry.\"",
+      "label": "\"It's just old team-mates, mate.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "\"Course.\" A pause. \"Course it is.\" He rings off first, which he has never done.",
+        "text": "\"No, course,\" he says. \"Course. I've got a thing that Sunday anyway.\"",
         "npc": [
          {
           "slot": "rival",
@@ -375,15 +422,18 @@
      },
      {
       "id": "ignore",
-      "label": "Let it ring out. You'll text him.",
+      "label": "\"What, to watch?\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You don't text him. He finds out he's not on the team sheet from the programme, like everyone else.",
+        "text": "\"To watch, yeah,\" he says. \"Yeah. I could watch.\" A door goes, at his end. \"What's it cost?\"",
+        "effects": {
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "rival",
-          "bond": -10,
+          "bond": -6,
           "respect": -4
          }
         ],
@@ -396,7 +446,7 @@
         ],
         "arc": {
          "set": {
-          "rival": 0
+          "rival": 2
          }
         }
        }
@@ -419,11 +469,11 @@
      }
     ]
    },
-   "hint": "Write the list for your testimonial"
+   "hint": "You're doing the list for your testimonial"
   },
   {
    "id": "ts-3-walkout",
-   "title": "The walk-out",
+   "title": "Did you say nine?",
    "after": {
     "beat": "ts-2-list",
     "weeks": [
@@ -434,35 +484,152 @@
    "n": 3,
    "event": {
     "id": "arc-ts-3-walkout",
-    "title": "The walk-out",
+    "title": "Did you say nine?",
     "category": "club",
     "place": "stadium:tunnel",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "dad",
     "trigger": {
      "when": [
-      "walkout"
+      "arrive:training",
+      "home:evening"
      ]
     },
     "setup": [
-     "The tunnel, Sunday, half past two. Old team-mates in shirts that don't fit any more. {if arc.rival==1}{rival.short} in the away shirt, with his good shin pads, grinning.{/if}",
-     "{if arc.dad==1}Nine o'clock this morning you were meant to be at your dad's door.{/if}"
+     "{if !sameClub}You play for somebody else now. They're still doing it. They've done the programmes.{/if}",
+     "Testimonial Sunday. The tunnel's full of old team-mates in shirts that don't fit them any more. {if arc.rival==1}{rival.short}'s got his shin pads on already. He's stretching, and you can hear it.{/if}",
+     "{if arc.rival==2}{rival.short}'s in row A with a pie. He's brought his boot bag.{/if}",
+     "There's a woman from the telly with a microphone. She wants you in two minutes, live."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "dad",
-      "label": "Walk out holding your dad's arm.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     },
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.dad==1",
+      "then": "d1",
+      "else": "w1"
+     },
+     "nodes": {
+      "d1": {
+       "who": "dad",
+       "say": [
+        "Your phone goes. It's twenty past nine. \"I'm not rushing you, mate. I'm just stood at the window. Did you say nine?\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"I'm setting off now, Dad.\"",
+         "tone": "kind",
+         "goto": "f1"
+        },
+        {
+         "id": "taxi",
+         "label": "\"I'm sending you a taxi.\"",
+         "tone": "calm",
+         "goto": "t1"
+        }
+       ]
+      },
+      "f1": {
+       "who": "dad",
+       "say": [
+        "You've missed the telly. He's on the step in his suit. There's a panel gone out of next door's fence. \"I've been having a practice.\""
+       ],
+       "replies": [
+        {
+         "id": "in",
+         "label": "\"Get in, Dad.\"",
+         "tone": "kind",
+         "goto": "w1"
+        },
+        {
+         "id": "fence",
+         "label": "\"Which foot did that?\"",
+         "tone": "confident",
+         "goto": "w1"
+        }
+       ]
+      },
+      "t1": {
+       "who": "dad",
+       "say": [
+        "\"Right you are. No, that's sensible. Does he know where it is?\" The woman from the telly's counting you down on her fingers."
+       ],
+       "replies": [
+        {
+         "id": "knows",
+         "label": "\"He's a taxi driver, Dad.\"",
+         "tone": "calm",
+         "goto": "w2"
+        }
+       ]
+      },
+      "w1": {
+       "who": "dad",
+       "say": [
+        "He's in the tunnel in his suit. They're all stamping, up top. \"It's loud, is that. What do I do with my hands?\""
+       ],
+       "replies": [
+        {
+         "id": "arm",
+         "label": "\"Hold on to me.\"",
+         "tone": "kind",
+         "end": "dad"
+        },
+        {
+         "id": "seat",
+         "label": "\"Go and find your seat, Dad.\"",
+         "tone": "calm",
+         "end": "kids"
+        }
+       ]
+      },
+      "w2": {
+       "who": "dad",
+       "say": [
+        "He's come in at the wrong end and walked all the way round. He's holding the receipt. \"Nine pounds forty, that was. Right. What do I do now?\""
+       ],
+       "replies": [
+        {
+         "id": "arm",
+         "label": "\"Hold on to me.\"",
+         "tone": "kind",
+         "end": "taxi-dad"
+        },
+        {
+         "id": "seat",
+         "label": "\"Go and find your seat, Dad.\"",
+         "tone": "calm",
+         "end": "taxi-kids"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "dad": [
        {
-        "if": "arc.dad==1",
-        "text": "You picked him up at ten to nine. He's in his suit. He kicks it off and it goes eight yards and the ground roars like it's a goal.",
+        "text": "He kicks it off. It goes eight yards. The whole ground goes up like you've won something. He puts his hands in his pockets, and takes them out, and puts them back in.",
         "effects": {
          "fans": 6,
-         "reputation": 4
+         "reputation": 4,
+         "fame": -2
         },
         "npc": [
          {
@@ -484,17 +651,45 @@
         },
         "unlock": "cs-testimonial-walkout",
         "cutscene": "cs-testimonial-walkout"
-       },
+       }
+      ],
+      "kids": [
        {
-        "text": "You'd asked him. He said no fuss. He's in the tunnel anyway, in his suit, and he takes your arm without being asked.",
+        "text": "You walk out with twenty mascots. One of them kicks it off, and it's a better one than you'd have done. You can see your dad up in the stand. He's showing somebody your name in the programme.",
+        "effects": {
+         "fans": 6,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3
+         },
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "walk": "kids"
+         }
+        },
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-tunnel"
+       }
+      ],
+      "taxi-dad": [
+       {
+        "text": "He won't kick it off. \"No, you do it. You know where it goes.\" He walks out with you, though. He's still got the receipt in his hand on all the photos.",
         "effects": {
          "fans": 5,
-         "reputation": 3
+         "fame": 4
         },
         "npc": [
          {
           "slot": "dad",
-          "bond": 8
+          "bond": -2
          }
         ],
         "remember": [
@@ -510,46 +705,18 @@
          }
         },
         "unlock": "cs-testimonial-walkout",
+        "promiseBroken": [
+         "p-pickup"
+        ],
         "cutscene": "cs-testimonial-walkout"
        }
-      ]
-     },
-     {
-      "id": "kids",
-      "label": "Walk out with the kids from the cause.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "taxi-kids": [
        {
-        "text": "Twenty kids in mascot kits two sizes too big, and you in the middle. The photo's on the front of the local paper on Monday.",
+        "text": "You walk out with twenty mascots. There's a man stood up at the back of the stand, clapping before anyone's kicked it. It's your dad. He's in the wrong seat.",
         "effects": {
-         "fans": 6
-        },
-        "npc": [
-         {
-          "slot": "chairman",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "walk": "kids"
-         }
-        },
-        "unlock": "cs-testimonial-walkout",
-        "cutscene": "cs-tunnel"
-       }
-      ]
-     },
-     {
-      "id": "alone",
-      "label": "Walk out on your own.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.dad==1",
-        "text": "You slept in. Your dad got a taxi. He's in the stand, not the tunnel. The ground stands up anyway.",
-        "effects": {
-         "fans": 3
+         "fans": 6,
+         "fame": 6
         },
         "npc": [
          {
@@ -566,63 +733,35 @@
         ],
         "arc": {
          "set": {
-          "walk": "alone"
+          "walk": "kids"
          }
         },
         "unlock": "cs-testimonial-walkout",
         "promiseBroken": [
          "p-pickup"
         ],
-        "cutscene": "cs-quiet-moment"
-       },
-       {
-        "text": "On your own, the way you came in at sixteen. The ground stands up anyway.",
-        "effects": {
-         "fans": 4
-        },
-        "arc": {
-         "set": {
-          "walk": "alone"
-         }
-        },
-        "unlock": "cs-testimonial-walkout",
-        "cutscene": "cs-quiet-moment"
+        "cutscene": "cs-tunnel"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     },
-     {
-      "slot": "dad",
-      "pick": "dad"
-     },
-     {
-      "slot": "rival",
-      "pick": "rival"
-     }
-    ]
+    }
    },
-   "hint": "Your testimonial: the walk-out"
+   "hint": "It's testimonial Sunday"
   },
   {
    "id": "ts-4-cheque",
-   "title": "Where the money went",
+   "title": "It's wipe-clean",
    "after": {
     "beat": "ts-3-walkout",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     5,
+     12
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-ts-4-cheque",
-    "title": "Where the money went",
+    "title": "It's wipe-clean",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -636,85 +775,209 @@
      ]
     },
     "setup": [
-     "A season on. {chairman.short} sends a photo with no message, because the photo is the message.",
-     "{if arc.cause=='food'}The food bank's new van, white, with your name and your number down both sides.{/if}",
-     "{if arc.cause=='rec'}New goals at the rec, nets and all. Two kids are already hanging off the crossbar.{/if}",
-     "{if arc.cause=='academy'}The academy minibus, with your name on the back doors, parked outside a ground you've never heard of.{/if}",
-     "{if arc.cause=='self'}A photo of the empty pitch after the game, with all the litter. Nothing else.{/if}"
+     "\"between us have you still got the big cheque\" \"only its wipe clean\" \"weve got the raffle friday\"",
+     "{if arc.cause=='food'}You haven't. You left it at the food bank.{/if}{if arc.cause=='rec'}You haven't. You left it at the rec.{/if}{if arc.cause=='academy'}You haven't. It went off with the new minibus.{/if}",
+     "{if arc.cause=='self'}It's in your hall. It's five foot long, and it's made out to you.{/if}"
     ],
     "choices": [
      {
       "id": "visit",
-      "label": "Go and see it.",
+      "label": "Go and get it for him.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.cause=='food'",
-        "text": "You help unload a Tuesday delivery from the van with your name on. Somebody's mum cries. You pretend you've got tins to stack.",
+        "text": "They've got it across two trestles, with the beans on. You can't just take it. You're there till six, doing beans. There's a new van outside with your name down the side of it, and they've had it spelt right.",
         "effects": {
-         "fans": 6,
-         "reputation": 4
+         "fans": 5,
+         "reputation": 4,
+         "energy": -6
         },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 4
+          "bond": -1
          }
         ],
         "arc": {
          "end": "the-food-bank-van"
         },
         "book": "testimonial-played",
-        "give": "item-framed-shirt"
+        "give": "item-framed-shirt",
+        "giveWords": [
+         "Your testimonial shirt",
+         "The chairman's had it framed. He's left the price on the back."
+        ]
        },
        {
         "if": "arc.cause=='rec'",
-        "text": "You take a ball down. You're in goal for two hours. Your knees will tell you about it all week.",
+        "text": "The new nets are up. The cheque's in the goalmouth, over the muddy bit. \"You can't have it,\" says a girl in goalie gloves. \"You can go in goal, though.\" You're in goal for two hours.",
         "effects": {
          "fans": 5,
-         "reputation": 4
+         "reputation": 4,
+         "energy": -8
         },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 4
+          "bond": -1
          }
         ],
         "arc": {
          "end": "nets-at-the-rec"
         },
         "book": "testimonial-played",
-        "give": "item-framed-shirt"
+        "give": "item-framed-shirt",
+        "giveWords": [
+         "Your testimonial shirt",
+         "The chairman's had it framed. He's left the price on the back."
+        ]
        },
        {
         "if": "arc.cause=='academy'",
-        "text": "You ride on it to an under-15s away game. The kids make you sit at the back, where the old men sit.",
+        "text": "It's across the back window of the minibus. The under-fifteens won't give it you unless you come with them. You come with them. They lose, and they sing all the way home.",
         "effects": {
          "team": 4,
-         "reputation": 4
+         "reputation": 4,
+         "energy": -6
         },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 4
+          "bond": 2
          }
         ],
         "arc": {
          "end": "the-minibus"
         },
         "book": "testimonial-played",
-        "give": "item-framed-shirt"
+        "give": "item-framed-shirt",
+        "giveWords": [
+         "Your testimonial shirt",
+         "The chairman's had it framed. He's left the price on the back."
+        ]
        },
        {
-        "text": "There's nothing to go and see. You check your bank and feel worse.",
+        "text": "It won't go in the car. You carry it to the ground, right down the high street, on a Friday dinner time. It says your name on it, and then it says the amount.",
         "effects": {
-         "fans": -4,
-         "reputation": -3
+         "fans": -6,
+         "reputation": -4
         },
         "npc": [
          {
           "slot": "chairman",
-          "bond": -4,
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "kept-the-testimonial-money",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "kept-it"
+        },
+        "book": {
+         "tag": "testimonial-played",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "chairman",
+          "line": "\"Between us, you've not still got that big cheque, have you? We've got another raffle, look.\""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "rival",
+      "label": "Ring {rival.short}. It's a two-man job.",
+      "tone": "confident",
+      "requires": [
+       "!arc.cause=='self'"
+      ],
+      "outcomes": [
+       {
+        "if": "arc.rival==1",
+        "text": "He takes the front and you take the back. He's still going on about that tackle on the Sunday. \"I got the ball,\" he says, up the high street, over his shoulder. You've still got the bruise.",
+        "effects": {
+         "reputation": 3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "played-in-my-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-old-enemy"
+        },
+        "book": "testimonial-played",
+        "give": "item-framed-shirt",
+        "giveWords": [
+         "Your testimonial shirt",
+         "The chairman's had it framed. He's left the price on the back."
+        ]
+       },
+       {
+        "text": "\"I've got a thing Friday,\" he says. \"I could watch, if you like.\" You do it on your own. It's a windy day, and you nearly go in the river.",
+        "effects": {
+         "reputation": -2,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -2,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "left-out-of-the-testimonial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "did-it-yourself"
+        },
+        "book": {
+         "tag": "testimonial-played",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "\"never seen it\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.cause=='self'",
+        "text": "\"right\" he sends. \"only my wife can see it through your window\"",
+        "effects": {
+         "reputation": -3,
+         "fans": -3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -5,
           "respect": -4
          }
         ],
@@ -737,68 +1000,25 @@
            4
           ],
           "who": "chairman",
-          "line": "\"Your old shirt's still up in the boardroom, money or no money. Come and have a biscuit, {you.short}.\""
+          "line": "\"Between us, you've not still got that big cheque, have you? We've got another raffle, look.\""
          }
         }
-       }
-      ]
-     },
-     {
-      "id": "rival",
-      "label": "Ring {rival.short}.",
-      "tone": "honest",
-      "outcomes": [
-       {
-        "if": "arc.rival==1",
-        "text": "\"Heard about the van,\" he says. \"I'll give you that.\" You talk for forty minutes about one tackle neither of you remembers the same way.",
-        "effects": {
-         "reputation": 3
-        },
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "played-in-my-testimonial",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-old-enemy"
-        },
-        "book": "testimonial-played",
-        "give": "item-framed-shirt"
        },
        {
-        "text": "It rings out. He's not forgotten the team sheet. You leave a message you don't like the sound of.",
+        "text": "\"right\" he sends. Then: \"theres one on the front of the gazette with you holding it\"",
         "effects": {
-         "reputation": -2
+         "reputation": 2
         },
         "npc": [
          {
-          "slot": "rival",
-          "bond": -4,
-          "grudge": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "rival",
-          "tag": "left-out-of-the-testimonial",
-          "strength": 3
+          "slot": "chairman",
+          "bond": -3
          }
         ],
         "arc": {
-         "end": "the-old-enemy"
+         "end": "the-photo"
         },
-        "book": {
-         "tag": "testimonial-played",
-         "strength": 2
-        }
+        "book": "testimonial-played"
        }
       ]
      }
@@ -819,10 +1039,7 @@
      }
     ]
    },
-   "hint": "A season on, where the testimonial money went",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "The chairman wants the big cheque back"
   }
  ]
 }

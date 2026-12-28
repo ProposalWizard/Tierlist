@@ -18,6 +18,7 @@
 /* the picture behind a page: dark until it has decoded */
 .sty-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .5s ease-out; }
 .sty-pic[data-ready] { opacity: 1; }
+.sty-pic[data-now] { transition: none; }
 
 /* ── buttons ── */
 .sty-go { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 18px; border-radius: 10px; background: linear-gradient(180deg, #ffc64a, #f5a818 55%, #dd8d08); color: #1c1204;
@@ -82,14 +83,30 @@
 
 /* ── a scene ── */
 .sty-play { position: absolute; inset: 0; background: #05070a; }
+.sty-stage { position: absolute; inset: 0; overflow: hidden; }
+.sty-stage canvas { display: block; width: 100%; height: 100%; }
+.sty-play[data-3d="0"] .sty-stage { visibility: hidden; }
 .sty-black { position: absolute; inset: 0; z-index: 4; background: #030406; opacity: 0; pointer-events: none; transition: opacity .34s linear; }
 .sty-black[data-on="1"] { opacity: 1; }
+/* (under the score card the black goes at once: from the card to the place is a cut, never a dip) */
+.sty-black[data-cut="1"] { transition: none; }
+/* a place that takes a while: its still comes up out of the black, and melts into the place */
+.sty-veil { position: absolute; inset: 0; z-index: 4; pointer-events: none; animation: sty-veil .4s linear both; }
+.sty-veil .sty-pic { animation: sty-near 14s linear both; }
+.sty-veil[data-out="1"], .sty-play .sm-back[data-out="1"] { opacity: 0; transition: opacity .3s linear; pointer-events: none; }
+.sty-veil[data-out="1"], .sty-veil[data-first="1"] { animation: none; }
+@keyframes sty-veil { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sty-near { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .sty-veil .sty-pic { animation: none; } }
 .sty-tap { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; }
 /* the talk screen's name in this person's own colour, and in front of the black */
 .sty-play .tk { z-index: 8; }
 .sty-play .tk-bubble .tk-name { background: var(--sty-who, #ffd166); }
 .sty-play .tk-sub .tk-name { color: var(--sty-who, #ffd166); }
-.sty-card0 { position: absolute; z-index: 6; left: calc(18px + var(--sl)); bottom: calc(26px + var(--sb)); max-width: 80%; font-size: 17px; font-weight: 650; line-height: 1.3; color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 10px rgba(0, 0, 0, .85); pointer-events: none; opacity: 0; animation: sty-card0 2.5s linear .15s both; }
+.sty-card0 { position: absolute; z-index: 6; left: calc(16px + var(--sl)); top: calc(17px + var(--st)); max-width: 72%; font-size: 16px; font-weight: 650; line-height: 1.3; color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 10px rgba(0, 0, 0, .85); pointer-events: none; opacity: 0; animation: sty-card0 2.5s linear .15s both; }
+/* (it is up already while the place gets ready, and its time starts when the scene does) */
+.sty-card0[data-wait] { animation-delay: -.6s; }
+.sty-card0[data-wait="on"] { animation-play-state: paused; }
 @keyframes sty-card0 { 0% { opacity: 0; } 10% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
 .sty-pause { position: absolute; z-index: 9; right: calc(8px + var(--sr)); top: calc(6px + var(--st)); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: rgba(255, 255, 255, .82); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .9)); }
 .sty-hint { position: absolute; z-index: 9; left: 0; right: 0; bottom: calc(20px + var(--sb)); text-align: center; font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 6px #000, 0 0 2px #000; pointer-events: none; animation: sty-card0 5s linear .8s both; }
@@ -129,13 +146,6 @@
 .sty-found h2 { font-size: 34px; margin: 58px 4px 14px; }
 .sty-found .go { display: grid; gap: 10px; margin-top: 16px; }
 
-/* ── a match until the real one is in ── */
-.sty-match { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 20px; background: linear-gradient(180deg, #14351f, #0b1c12); }
-.sty-match > div { width: min(380px, 100%); display: grid; gap: 12px; text-align: center; }
-.sty-match h3 { font-size: 30px; }
-.sty-match p { font-size: 16.5px; line-height: 1.42; font-weight: 600; }
-.sty-match small { font-size: 13px; font-weight: 700; color: var(--dim); }
-.sty-match .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* ── a wide screen: a computer, a phone on its side ── */
 @media (min-aspect-ratio: 1/1) {
@@ -155,7 +165,7 @@
 }
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
   .sty-card .in b { font-size: 27px; } .sty-card .in small { font-size: 14.5px; }
-  .sty-card0 { font-size: 22px; left: 34px; bottom: 34px; }
+  .sty-card0 { font-size: 20px; left: 30px; top: 26px; }
   .sty-roll p { font-size: 23px; }
 }
 @media (min-aspect-ratio: 1/1) {
