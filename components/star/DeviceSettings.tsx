@@ -1,5 +1,5 @@
 "use client";
-import { useCamZoom, setCamZoom, useCamHeightTest, setCamHeightTest, ZOOM_MIN, ZOOM_MAX, HEIGHT_TEST_MIN, HEIGHT_TEST_MAX } from "@/lib/star/style3d/camZoom";
+import { useCamZoom, setCamZoom, useCamHeightTest, setCamHeightTest, ZOOM_HOME, ZOOM_MIN, ZOOM_MAX, HEIGHT_TEST_MIN, HEIGHT_TEST_MAX } from "@/lib/star/style3d/camZoom";
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
@@ -236,18 +236,21 @@ function AfterPassRow({ last }: { last: boolean }) {
   );
 }
 
-/** The 3D match camera: zoom, and (the team only) the height test. (Cut scenes: decided New, no row.) */
+/** The 3D match camera: how far off and how high, for every player (Harry, 28 Dec 2026: "changeable"). (Cut scenes: decided New, no row.) */
 function World3dGroup() {
-  const isAdmin = useIsAdmin();
   const zoom = useCamZoom();
   const camH = useCamHeightTest();
+  const moved = Math.abs(zoom - ZOOM_HOME) > 0.01 || camH !== 0;
   return (
     <>
-      <PrefRow label="3D match zoom" note="Closer or further out. On a phone, pinch with two fingers in the match. Players stay the same size: only the camera moves. All the way out shows the whole chance.">
-        <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.05} value={zoom} onChange={(e) => setCamZoom(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="3D match zoom" data-cam-zoom />
+      <PrefRow label="Camera distance" note="Left is closer, right is further out. In a match on a phone you can also pinch with two fingers. All the way out shows the whole chance.">
+        <input type="range" min={ZOOM_MIN} max={ZOOM_MAX} step={0.05} value={zoom} onChange={(e) => setCamZoom(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="Camera distance" data-cam-zoom />
       </PrefRow>
-      {isAdmin && <PrefRow label="3D camera height (test)" note={`Testing only. Raises or lowers the 3D match camera (${camH > 0 ? "+" : ""}${camH}°). Leave at 0.`}>
-        <input type="range" min={HEIGHT_TEST_MIN} max={HEIGHT_TEST_MAX} step={1} value={camH} onChange={(e) => setCamHeightTest(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="3D camera height (test)" data-cam-height-test />
+      <PrefRow label="Camera height" note="Left is lower, right looks down from higher up.">
+        <input type="range" min={HEIGHT_TEST_MIN} max={HEIGHT_TEST_MAX} step={1} value={camH} onChange={(e) => setCamHeightTest(Number(e.target.value))} className="w-[150px] shrink-0 accent-amber-400" aria-label="Camera height" data-cam-height-test />
+      </PrefRow>
+      {moved && <PrefRow label="Back to normal" note="The camera as the game sets it.">
+        <button type="button" onClick={() => { setCamZoom(ZOOM_HOME); setCamHeightTest(0); }} className="shrink-0 min-h-[44px] rounded-lg bg-white/10 px-4 text-sm font-bold text-white" data-cam-reset>Reset camera</button>
       </PrefRow>}
     </>
   );
@@ -302,7 +305,7 @@ export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: st
   }
   const groups: (ExtraGroup & { card?: boolean })[] = [
     { id: "match", title: "Match", sub: "2D or 3D, names, after you pass", count: 3, content: <MatchGroup />, card: true },
-    { id: "world", title: "3D match camera", sub: "Zoom", count: 1, content: <World3dGroup />, card: true },
+    { id: "world", title: "3D match camera", sub: "Distance and height", count: 2, content: <World3dGroup />, card: true },
     { id: "screens", title: "Screens", sub: "Old UI or New UI", count: 1, content: <ScreensGroup />, card: true },
     // card B2: the opening you unlocked, and how to unlock the rest
     { id: "opening", title: "Opening", sub: "What plays when you open the game", count: OPENINGS.length, content: <OpeningPicker />, card: true },

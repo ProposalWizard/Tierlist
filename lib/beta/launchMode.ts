@@ -107,6 +107,30 @@ export function placesLine(mode: LaunchMode, size: number): string {
   return `${n} ${n === 1 ? "place" : "places"} in the ${mode === "coming_soon" ? "first" : "next"} wave`;
 }
 
+/**
+ * WHICH PAGE THE HOME SHOWS while the game is locked (card A1, 28 Dec 2026:
+ * "all in A1 are good"). One row in site_settings for Coming soon and one for
+ * Closed beta, set on Admin → Launch. No row = today's page ("0").
+ * `slug` is the page's own address (/beta/tunnel, for one TikTok each) and
+ * `source` is what a join from it is filed under in beta_queue.
+ */
+export const LOCK_PAGES = [
+  { id: "1", name: "The tunnel", slug: "tunnel", source: "page-tunnel" },
+  { id: "2", name: "The trial letter", slug: "letter", source: "page-letter" },
+  { id: "3", name: "The trailer", slug: "trailer", source: "page-trailer" },
+  { id: "4", name: "One kick", slug: "kick", source: "page-kick" },
+] as const;
+export type LockPageId = (typeof LOCK_PAGES)[number]["id"];
+export type LockedMode = "coming_soon" | "closed_beta";
+export const LOCKED_MODES: LockedMode[] = ["coming_soon", "closed_beta"];
+export const LOCK_PAGE_KEYS: Record<LockedMode, string> = { coming_soon: "home_page_coming_soon", closed_beta: "home_page_closed_beta" };
+export type LockPageChoice = Record<LockedMode, LockPageId | null>;
+export const TODAYS_PAGES: LockPageChoice = { coming_soon: null, closed_beta: null };
+/** Anything → a page, or null for today's. */
+export function cleanLockPage(v: unknown): LockPageId | null {
+  return LOCK_PAGES.find((p) => p.id === v)?.id ?? null;
+}
+
 /** The words under a store's name on the home. */
 export function storeWords(mode: LaunchMode, hasLink: boolean): string {
   if (!hasLink) return "Coming soon";
