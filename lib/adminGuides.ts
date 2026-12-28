@@ -322,7 +322,7 @@ export const ADMIN_GUIDES = {
       ] },
       { group: "The pictures", items: [
         ["Ad landing pages", "Each landing page in a phone. The player types their own name (filled in with the ad's name to start). Its button makes a guest account, records which ad it came from, and starts that player's trial. Here the button does nothing."],
-        ["Save your career", "The four versions of the prompt: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
+        ["Save your career", "The golden card with one button, in four versions: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
         ["First club (custom start point)", "The club the trial's scout offers, for each ad, drawn with the real manager-talk screen. An ad with a start point (league-two-striker: League Two) always offers a club from that league; the others use the normal roll."],
       ] },
     ],

@@ -6,7 +6,7 @@ export function ProviderMark({ id }: { id: Provider }) {
 }
 
 /** Google's mark on its white disc. */
-function GoogleMark() {
+export function GoogleMark() {
   return (
     <span className="mm-google" aria-hidden>
       <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
