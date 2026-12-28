@@ -32,6 +32,7 @@ h2 b{color:var(--go);margin-right:8px}
 .side h3{margin:0 0 6px;font-size:18px}.side.sug h3{color:var(--go)}.side p{margin:0 0 10px;max-width:60ch}
 figure{margin:0}.shot{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--soft);overflow:hidden}
 .shot img{display:block;width:100%;min-height:160px;max-height:66vh;object-fit:contain}
+.pic video{display:block;width:100%;max-height:72vh;background:#000;object-fit:contain}
 .cap{font-size:14px;color:var(--dim);margin:6px 0 0!important}
 .facts{margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}.facts dt{color:var(--dim)}.facts dd{margin:0;max-width:60ch}@media(max-width:480px){.facts{grid-template-columns:1fr;gap:0}.facts dd{margin-bottom:8px}}
 @media(min-width:720px){.opts.three{grid-template-columns:repeat(3,1fr)}}
@@ -83,7 +84,7 @@ let big=null;const packs={};
 const pack=n=>packs[n]||(packs[n]=fetch('packs/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete packs[n];return{}}));
 function fill(i,c,src){i.dataset.p=src;i.removeAttribute('src');pack(c.pack).then(m=>{if(i.dataset.p!==src)return;if(m[src])i.src=m[src];else i.alt='The picture did not load. Reload the page to try again.'})}
 function showBig(w){const c=C[cur],src=w==='now'?c.nowPic:P2(c);if(!src)return;big=w;const i=$('#big img');i.alt=(w==='now'?c.nowNote:N2(c))||w;fill(i,c,src);$('#bNow').hidden=$('#bFix').hidden=!(c.nowPic&&P2(c));$('#bNow').textContent=DONE(c)?'Before':'Now';$('#bFix').textContent=c.realPic?'In the game now':'Suggested';$('#bNow').setAttribute('aria-pressed',w==='now');$('#bFix').setAttribute('aria-pressed',w==='fix');if(!$('#big').open)$('#big').showModal()}
-function pic(w,src,note,one){if(!src)return null;const im=el('img',{alt:note||''});fill(im,C[cur],src);return el('figure',{class:'pic'+(one?' one':'')},el('button',{class:'shot','aria-label':'Full screen: '+(note||w),onclick:()=>showBig(w)},im),el('figcaption',{class:'cap'},(w==='now'?(DONE(C[cur])?'Before. ':'Now. '):C[cur].realPic?'Real picture. ':'')+(note||'')))}
+function pic(w,src,note,one){if(!src)return null;const c=C[cur];if(c.clip&&(w==='fix'||one)){const v=el('video',{class:'shot',src:c.clip,controls:'',playsinline:'',loop:'',preload:'metadata','aria-label':'Recording: '+(note||c.title)});pack(c.pack).then(m=>{if(m[src])v.poster=m[src]});return el('figure',{class:'pic'+(one?' one':'')},v,el('figcaption',{class:'cap'},'Recording from the game. Tap to play, with sound.'))}const im=el('img',{alt:note||''});fill(im,C[cur],src);return el('figure',{class:'pic'+(one?' one':'')},el('button',{class:'shot','aria-label':'Full screen: '+(note||w),onclick:()=>showBig(w)},im),el('figcaption',{class:'cap'},(w==='now'?(DONE(C[cur])?'Before. ':'Now. '):C[cur].realPic?'Real picture. ':'')+(note||'')))}
 function side(cls,h,txt){return el('section',{class:'side '+cls},el('h3',{},h),el('p',{},txt))}
 function item(){const c=C[cur],a=ans[c.id]||{},g=G.find(x=>x.k===c.id[0]);
   const opt=(t,rec)=>el('button',{class:'opt','aria-pressed':String(a.pick===t),onclick:()=>{const off=(ans[c.id]||{}).pick===t;save(c.id,{pick:off?'':t});document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(!off&&b.dataset.t===t)))},'data-t':t},rec&&el('small',{},'Suggested'),t);

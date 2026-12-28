@@ -277,13 +277,18 @@ export interface ExtraGroup {
   content: React.ReactNode;
 }
 
+/** The group to have open the next time Settings is drawn: back from the barber lands on Your look, not at the top (card F7). */
+let openNext: string | null = null;
+export function openSettingsGroupNext(id: string) { openNext = id; }
+
 /**
  * The folded groups. One open at a time; opening one scrolls it to the top.
  * `inMatch`: the ⚙ sheet over a match shows only what matters mid-game (the
  * Match group, open), never the cut scenes, the UI or the career's own things.
  */
 export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: string; extra?: ExtraGroup[]; inMatch?: boolean }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => (inMatch ? null : openNext));
+  useEffect(() => { if (!inMatch) openNext = null; }, [inMatch]);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
   useEffect(() => {
     if (open) refs.current[open]?.scrollIntoView({ block: "start", behavior: "smooth" });

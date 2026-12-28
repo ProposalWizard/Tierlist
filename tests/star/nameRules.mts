@@ -9,10 +9,10 @@ import { ALL_NATIONALITIES, getFlagUrl } from "../../lib/nationalities";
 let bad = 0;
 const check = (ok: boolean, what: string) => { if (!ok) { bad++; console.log("  ✗", what); } };
 
-for (const n of ["Big Bollocks", "Dick Turner", "Sam Carter", "Whitler", "Fagan", "Cooney", "Spicer", "Nigel", "Nigeria", "The Nigerian", "Scunthorpe", "Paolo Negro", "Wogan", "Hennig Gerber", "Vegas Gaylord", "Van Dyke", "Lee Black", "Zoë O'Brien", "José", "", "Arse", "Jamie Hatewell"]) {
+for (const n of ["Big Bollocks", "Dick Turner", "Sam Carter", "Whitler", "Fagan", "Cooney", "Spicer", "Nigel", "Nigeria", "The Nigerian", "Scunthorpe", "Paolo Negro", "Wogan", "Hennig Gerber", "Vegas Gaylord", "Van Dyke", "Lee Black", "Zoë O'Brien", "José", "", "Arse", "Jamie Hatewell", "Dominig Gerard", "Nigg", "Niger Smith"]) {
   check(!hatefulName(n), `allowed: ${n}`);
 }
-for (const n of ["nigger", "N1gger", "n i g g e r", "Niiigggger", "Faggot", "f@ggot", "Paki", "Adolf Hitler", "Kill all Jews", "gas the jews", "White Power", "KKK", "Sieg Heil", "1488"]) {
+for (const n of ["nigger", "N1gger", "n i g g e r", "Niiigggger", "Faggot", "f@ggot", "Paki", "Adolf Hitler", "Kill all Jews", "gas the jews", "White Power", "KKK", "Sieg Heil", "1488", "xNiggerx", "Nigger9", "N\u0131gger"]) {
   check(hatefulName(n), `refused: ${n}`);
 }
 check(refusedName({ first: "Nig", last: "Ger" }) === "last" && refusedName({ first: "Nigg", last: "er" }) === "last", "a word split over both boxes");

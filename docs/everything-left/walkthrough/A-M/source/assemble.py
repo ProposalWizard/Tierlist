@@ -44,6 +44,7 @@ for f in sorted(glob.glob(P+'out/b[0-9][0-9].json')):
         v=built.get(c['id']); real=BB+'shots/'+c['id']+'.jpg'; sheet=BB+'shots/'+c['id']+'-sheet.jpg'; real=sheet if os.path.exists(sheet) else real
         c['realPic']=shrink(real,'real/'+c['id']+'.jpg') if os.path.exists(real) else None
         c['built']={k:(v.get(k).replace(' \u2014 ',', ').replace('\u2014',', ') if isinstance(v.get(k),str) else v.get(k)) for k in('status','what','differs','check','numbers','seen')} if v else None
+        cl=D+'clips/'+c['id']+'.mp4'; c['clip']='clips/'+c['id']+'.mp4' if os.path.exists(cl) else None
         cards[c['id']]=c
 out=[cards[i] for i in order if i in cards]; ks=sorted({c['id'][0] for c in out})
 json.dump({'groups':[{'k':k,'name':names[k]} for k in ks],'cards':out},open(D+'cards.json','w'),ensure_ascii=False,indent=0)
