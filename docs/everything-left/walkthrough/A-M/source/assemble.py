@@ -7,7 +7,7 @@ def extra(c):
     import shutil,subprocess
     P0='/tmp/claude-0/s/691146089621/scratchpad/plan/'; i=c['id']; os.makedirs(D+'clips',exist_ok=True)
     src=P0+'clips/'+i+'.mp4'; dst=D+'clips/'+i+'.mp4'
-    if os.path.exists(src): shutil.copyfile(src,dst)
+    if os.path.exists(src) and os.path.exists(src[:-4]+'.txt'): shutil.copyfile(src,dst)   # the .txt means its maker has looked at it
     c['clip']='clips/'+i+'.mp4' if os.path.exists(dst) else None
     if os.path.exists(P0+'clips/'+i+'.txt'): c['clipNote']=open(P0+'clips/'+i+'.txt').read().strip().rstrip('.')
     r=json.load(open(P0+'replies.json')) if os.path.exists(P0+'replies.json') else {}

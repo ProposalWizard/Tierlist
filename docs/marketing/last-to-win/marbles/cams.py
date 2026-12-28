@@ -11,7 +11,7 @@ if NUDGE:
 CROSS=next(i for i in range(n_-90,len(G)) if G[i].max()>K.LEN-12.5)/60 if False else FIRST
 RANK=[int(q) for q in np.argsort(-G[n_-1])];CAST=['ARSENAL','MAN CITY','LIVERPOOL','CHELSEA','BRIGHTON','MAN UNITED','SPURS','VILLA','LEEDS','NEWCASTLE','PALACE','HULL','BRENTFORD','BOURNEMOUTH','EVERTON','FOREST','FULHAM','COVENTRY','SUNDERLAND','IPSWICH'];NAME=[None]*20
 # who is which ball, run by run: the balls that lead get the clubs with the best known chants. Anyone left over fills the gaps.
-BALL={17:{18:'LIVERPOOL',14:'MAN UNITED',10:'ARSENAL',0:'CHELSEA',13:'SPURS',11:'MAN CITY',19:'NEWCASTLE',5:'EVERTON',15:'PALACE',16:'LEEDS',17:'VILLA'}}.get(seed)
+BALL={17:{18:'LIVERPOOL',14:'ARSENAL',10:'CHELSEA',0:'NEWCASTLE',13:'SPURS',11:'MAN CITY',19:'EVERTON',5:'PALACE',15:'VILLA',16:'LEEDS',17:'BRIGHTON',3:'MAN UNITED'}}.get(seed)      # Harry, 28 Dec 2026: no United in the top five in this one
 if BALL:
     _r=[c for c in CAST if c not in BALL.values()];CAST=[BALL[q] if q in BALL else _r.pop(0) for q in RANK]
 for k,q in enumerate(RANK): NAME[q]=CAST[k]
