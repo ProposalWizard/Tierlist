@@ -1118,7 +1118,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     for (const g of f.figures) {
       const b = bodies.get(g.sid);
       if (g.sid === "you" || !b?.init || (shot && g.team === "us")) continue;
-      const up = meets(bl, b, LEAP.reach, 0.75);
+      const up = meets(bl, b, LEAP.reach, 0.75, LEAP.near);
       if (up && up.z > 1.4 && up.z < LEAP.top) { reach.set(g.sid, { ...up, air: true }); continue; }
       const m = meets(bl, b, g.team === "us" ? 0.9 : 0.75, 0.75);
       if (m && m.z <= 1.4) low.push({ sid: g.sid, us: g.team === "us", ...m });
