@@ -48,9 +48,9 @@ export interface CrowdBudget {
   coarseM: number;
 }
 export const CROWD_BUDGET: Record<Quality3d, CrowdBudget> = {
-  low: { near: 10, variants: 4, cell: 48, newHeads: 0, women: ["w1", "w10"], kids: [], coarseM: 3 },
-  medium: { near: 18, variants: 6, cell: 56, newHeads: 1, women: ["w1", "w10", "w8"], kids: ["k1"], coarseM: 5 },
-  high: { near: 28, variants: 8, cell: 64, newHeads: 2, women: ["w1", "w2", "w10", "w8", "w7", "w14"], kids: ["k1"], coarseM: 7 },
+  low: { near: 10, variants: 4, cell: 48, newHeads: 0, women: ["w1"], kids: [], coarseM: 3 },
+  medium: { near: 18, variants: 6, cell: 56, newHeads: 1, women: ["w1"], kids: ["k1"], coarseM: 5 },
+  high: { near: 28, variants: 8, cell: 64, newHeads: 2, women: ["w1", "w2"], kids: ["k1"], coarseM: 7 },
 };
 
 export interface CrowdMember {
