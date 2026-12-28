@@ -112,7 +112,7 @@ const SWAP_IN_S = 1.2;
 const HIT_OUT_S = 0.35;
 /** Straight after the opening's own sound, which is far louder, the theme's quiet first bars come in lifted and settle
  *  to the menu's level as the tune arrives (times the level, seconds). Measured: without it the sound falls 20 dB. */
-const HAND_LIFT = 2.6, HAND_SETTLE_S = 7.5;
+const HAND_LIFT = 4.5, HAND_SETTLE_S = 7.5;
 let fadeEndAt = 0;
 /** A bed stays at least this long before the score can swap it (stops flip-flopping). */
 export const MIN_BED_S = 8;
@@ -237,7 +237,7 @@ const holds = new Set<string>();
 const scenes = new Map<string, { scene: MusicScene; at: number; priority: number }>();
 let muted = false;
 let master: GainNode | null = null;
-let playing: { id: CueId; src: AudioBufferSourceNode; gain: GainNode; since: number } | null = null;
+let playing: { id: CueId; src: AudioBufferSourceNode; gain: GainNode; since: number; vol: number } | null = null;
 let sting: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 const buffers = new Map<CueId, AudioBuffer | null | Promise<AudioBuffer | null>>();
 /** Unpacked, a track is about 10 to 20 MB: keep the last few only (the file itself stays in the browser's cache). */
@@ -294,6 +294,9 @@ function apply(): void {
   const vol = muted ? 0 : sceneVolume(scene);
   const since = playing ? ctx.currentTime - playing.since : 0;
   if (playing && playing.id === want) {
+    // already at (or on its way to) this level: leave its fade, or the theme's lifted entrance, alone
+    if (playing.vol === vol) return;
+    playing.vol = vol;
     const t = ctx.currentTime;
     playing.gain.gain.cancelScheduledValues(t); playing.gain.gain.setValueAtTime(playing.gain.gain.value, t);
     playing.gain.gain.linearRampToValueAtTime(vol, t + 0.6);
@@ -329,7 +332,7 @@ function apply(): void {
     if (hand > 0) { g.gain.linearRampToValueAtTime(vol * HAND_LIFT, t + 0.6); g.gain.exponentialRampToValueAtTime(Math.max(vol, 1e-4), t + HAND_SETTLE_S); }
     else g.gain.linearRampToValueAtTime(vol, t + (quick ? 0.03 : swap ? SWAP_IN_S : FADE_S));
     try { src.start(t, meta.loop ? meta.pre : 0); } catch { return; }
-    playing = { id, src, gain: g, since: t };
+    playing = { id, src, gain: g, since: t, vol };
   });
 }
 
