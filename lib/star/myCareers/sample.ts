@@ -20,6 +20,8 @@ const NOW = Date.UTC(2026, 11, 28, 18, 30);
 const DAY = 86_400_000;
 const back = (c: CareerState, week: number, season = c.season): CareerState => ({ ...c, week, season, fixtures: c.fixtures.map((f) => ({ ...f, played: f.week < week })) });
 
+const played = (c: CareerState, appearances: number, goals: number): CareerState => ({ ...c, careerStats: { ...c.careerStats, appearances, goals } });
+
 export interface SampleCareers {
   saves: () => SaveSlotSummary[];
   ways: CareersWays;
@@ -28,7 +30,7 @@ export interface SampleCareers {
 }
 
 export function sampleCareers(set: SampleSet): SampleCareers {
-  const legend = back(sampleMenuCareer("legend")!, 12), premier = back(sampleMenuCareer("premier")!, 1), non = back(sampleMenuCareer("nonleague")!, 3), champ = back(sampleMenuCareer("championship")!, 6);
+  const legend = back(sampleMenuCareer("legend")!, 12), premier = back(sampleMenuCareer("premier")!, 1), non = played(back(sampleMenuCareer("nonleague")!, 3), 9, 4), champ = played(back(sampleMenuCareer("championship")!, 6), 71, 28);
   const careers = new Map<number, CareerState>();
   careers.set(1, set === "first" || set === "guest" ? non : premier);
   if (set !== "first") { careers.set(2, set === "guest" ? champ : legend); if (set === "full" || set === "signal" || set === "clash") careers.set(3, set === "full" ? non : champ); }

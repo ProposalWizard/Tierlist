@@ -24,7 +24,7 @@ const Badge = ({ p, size }: { p: Place; size: number }) => {
 const Stars = ({ p }: { p: Place }) => (p.stars === null ? null : <i className="mc-stars" aria-label={`Level ${p.stars}`}>★{p.stars}</i>);
 
 /** The words and buttons of one career. The whole card is the button; the dots and the fix lie over it. */
-function Words({ p, q, cups, badge }: { p: Place; q: CareersLookProps; cups: number; badge: number }) {
+function Words({ p, q, cups, badge, play }: { p: Place; q: CareersLookProps; cups: number; badge: number; play?: boolean }) {
   const line = q.lines.get(p.slot);
   return (
     <div className="mc-words">
@@ -34,6 +34,7 @@ function Words({ p, q, cups, badge }: { p: Place; q: CareersLookProps; cups: num
       {cups > 0 && <Cups p={p} height={cups} most={4} />}
       {line && !q.replace && <State s={line} onFix={() => q.onFix(p)} />}
       {q.replace && <span className="mc-replace">Replace</span>}
+      {play && !q.replace && <span className="mc-gold mc-play" aria-hidden><span>Play</span></span>}
     </div>
   );
 }
@@ -82,7 +83,7 @@ export function Grounds(q: CareersLookProps) {
     <div className="mc-grounds">
       {q.cards.map((p) => (
         <Card key={p.slot} p={p} q={q}>
-          {p.kind === "career" ? <><GroundPicture p={p} wide={!wide} /><div className="mc-shade" aria-hidden /><Words p={p} q={q} cups={30} badge={26} /></> : <Other p={p} q={q} />}
+          {p.kind === "career" ? <><GroundPicture p={p} wide={!wide} /><div className="mc-shade" aria-hidden /><Words p={p} q={q} cups={30} badge={26} /></> : <>{p.kind === "new" && <div className="mc-park" aria-hidden />}<Other p={p} q={q} /></>}
         </Card>
       ))}
     </div>
@@ -114,7 +115,7 @@ export function Pegs(q: CareersLookProps) {
               {p.kind === "career" && <div className="mc-shelf"><Cups p={p} height={62} most={5} /></div>}
             </div>
             <div className="mc-shade" aria-hidden />
-            {p.kind === "career" ? <Words p={p} q={q} cups={0} badge={28} /> : <Other p={p} q={q} />}
+            {p.kind === "career" ? <Words p={p} q={q} cups={0} badge={28} play /> : <Other p={p} q={q} />}
           </Card>
         ))}
       </div>
@@ -131,7 +132,7 @@ export function Colours(q: CareersLookProps) {
     <div className="mc-posters">
       {order.map((p, i) => (
         <Card key={p.slot} p={p} q={q} className={i === 0 ? "mc-lead" : ""}>
-          {p.kind === "career" ? <><ColoursPicture p={p} /><div className="mc-shade" aria-hidden /><Words p={p} q={q} cups={i === 0 ? 44 : 0} badge={i === 0 ? 34 : 22} /></> : <Other p={p} q={q} />}
+          {p.kind === "career" ? <><ColoursPicture p={p} /><div className="mc-shade" aria-hidden /><Words p={p} q={q} cups={i === 0 ? 40 : 0} badge={i === 0 ? 30 : 22} play={i === 0} /></> : <>{p.kind === "new" && <div className="mc-park" aria-hidden />}<Other p={p} q={q} /></>}
         </Card>
       ))}
     </div>

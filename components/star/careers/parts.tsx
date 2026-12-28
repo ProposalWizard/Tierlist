@@ -120,6 +120,7 @@ export function TwoSides({ m, a, b, onKeep, onBoth, onLater, note, bare }: {
       <div className="mc-side-pic"><ColoursPicture p={v.place} /><b className="mc-side-where">{v.where}</b></div>
       <b className="mc-side-name">{v.place.name}</b>
       <small>{v.line}</small>
+      <small>{v.stats}</small>
       {v.when && <small className="mc-side-when">{v.when}</small>}
       <GoldButton small id={`keep-${which}`} onClick={() => onKeep(which)}>{m.main}</GoldButton>
     </div>

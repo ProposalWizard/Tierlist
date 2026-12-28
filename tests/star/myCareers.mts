@@ -24,7 +24,7 @@ const S = await import("../../lib/star/storage");
 const C = await import("../../lib/star/myCareers/cards");
 const M = await import("../../lib/star/myCareers/messages");
 const { realWays, problemReport } = await import("../../lib/star/myCareers/ways");
-const { MY_CAREERS_LOOK } = await import("../../lib/star/myCareers/look");
+const { MY_CAREERS_LOOK, CAREERS_TRY_KEY, careersLook } = await import("../../lib/star/myCareers/look");
 const { sampleMenuCareer } = await import("../../lib/star/menu/sampleCareers");
 const { sampleCareers, SAMPLE_SETS } = await import("../../lib/star/myCareers/sample");
 const legend = sampleMenuCareer("legend")!, champ = sampleMenuCareer("championship")!, non = sampleMenuCareer("nonleague")!;
@@ -162,11 +162,12 @@ console.log("try again");
 
 console.log("the switch, and the wiring");
 {
-  check(MY_CAREERS_LOOK === null, "the game keeps today's saves until Harry picks");
+  check(MY_CAREERS_LOOK === null && careersLook() === null, "the game keeps today's saves until Harry picks");
+  store.set(CAREERS_TRY_KEY, "pegs"); check(careersLook() === "pegs", "trying one in the game is for this device only"); store.set(CAREERS_TRY_KEY, "junk"); check(careersLook() === null, "and an unknown one is today's saves"); store.delete(CAREERS_TRY_KEY);
   const page = fs.readFileSync("app/star-dev/page.tsx", "utf8"), bars = fs.readFileSync("components/star/SaveBars.tsx", "utf8"), msgs = fs.readFileSync("components/star/careers/SaveMessages.tsx", "utf8");
-  check(/if \(MY_CAREERS_LOOK && careersOpen && !cloudLoading\)/.test(page) && /onCareers=\{MY_CAREERS_LOOK \?/.test(page), "the page opens only when a look is picked, and never while a career is loading");
+  check(/if \(myCareersLook && careersOpen && !cloudLoading\)/.test(page) && /onCareers=\{myCareersLook \?/.test(page), "the page opens only when a look is picked, and never while a career is loading");
   check(/onDelete=\{handleDeleteSave\}/.test(page) && /handleReplaceSave\(slot, wanted\)/.test(page), "delete and replace are the game's own, copy first");
-  check(/if \(MY_CAREERS_LOOK\) return <SaveMessages \/>/.test(bars) && /if \(inMatch\) return null;/.test(msgs), "the messages take over from the bars, and none shows during a match");
+  check(/if \(mine\) return <SaveMessages \/>/.test(bars) && /if \(inMatch\) return null;/.test(msgs), "the messages take over from the bars, and none shows during a match");
   for (const s of SAMPLE_SETS) { const x = sampleCareers(s.id); check(x.saves().length === 3 && !!x.ways, `test page: ${s.label}`); }
 }
 

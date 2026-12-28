@@ -77,7 +77,7 @@ export const askReplace = (name: string): Message => ({
   id: "replace", icon: "bin", title: `Replace ${name}?`, safe: "You can bring this career back for 30 days.", main: "Start new career", quiet: "Keep it",
 });
 export const askGoBack = (point: string): Message => ({
-  id: "go-back", icon: "back", title: `Go back to ${point}?`, safe: "Where you are now is kept, so you can change your mind.", main: "Go back", quiet: "Stay here",
+  id: "go-back", icon: "back", title: `Go back to ${point.replace(/^[^,]*/, (day) => day.replace(/ /g, "\u00a0"))}?`, safe: "Where you are now is kept, so you can change your mind.", main: "Go back", quiet: "Stay here",
 });
 
 /** Said when no copy could be kept: nothing was changed. */

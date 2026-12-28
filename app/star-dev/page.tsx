@@ -210,7 +210,7 @@ import { useMatchMark } from "@/lib/star/useMatchMark";
 import { keepCopyThen } from "@/lib/star/keepCopyThen";
 import { copyBeforeReplace, copyWays } from "@/lib/star/menu/replaceSave";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
-import { MY_CAREERS_LOOK } from "@/lib/star/myCareers/look";
+import { careersLook } from "@/lib/star/myCareers/look";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
@@ -902,7 +902,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   /** The Hall of Fame (HallOfFame.tsx): over whatever is underneath, the
    *  title or the end of a career. Back closes it. */
   const [hallOpen, setHallOpen] = useState(false);
-  /** My careers (card D1, components/star/careers/): only once MY_CAREERS_LOOK names a look. */
+  /** My careers (card D1, components/star/careers/): only once lib/star/myCareers/look.ts names a look. */
   const [careersOpen, setCareersOpen] = useState<null | "play" | "replace">(null);
   const [storyOpen, setStoryOpen] = useState(false);
   /** How many careers are in it, for the title's button. */
@@ -4026,7 +4026,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (saveClash) {
-    const Ask = MY_CAREERS_LOOK ? ClashAtLoad : SaveClashPrompt;
+    const Ask = careersLook() ? ClashAtLoad : SaveClashPrompt;
     return (
       <Ask
         scope={scopeRef.current}
@@ -4051,10 +4051,11 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
   }
 
-  if (MY_CAREERS_LOOK && careersOpen && !cloudLoading) {
+  const myCareersLook = careersLook();
+  if (myCareersLook && careersOpen && !cloudLoading) {
     return (
       <CareersPage
-        look={MY_CAREERS_LOOK}
+        look={myCareersLook}
         mode={careersOpen}
         scope={scopeRef.current}
         saves={listSaveSlots(scopeRef.current)}
@@ -4100,7 +4101,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onNewGameInSlot={cloudLoading ? () => {} : handleTitleNewGame}
         onLoadSlot={cloudLoading ? () => {} : handleTitleLoad}
         onDeleteSlot={cloudLoading ? () => {} : handleDeleteSave}
-        onCareers={MY_CAREERS_LOOK ? setCareersOpen : undefined}
+        onCareers={myCareersLook ? setCareersOpen : undefined}
         onReplaceSlot={cloudLoading ? async () => false : handleReplaceSave}
         onRestored={handleRestoredSave}
         onSavesChanged={() => bumpSaves(v => v + 1)}
@@ -5711,7 +5712,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
         onSwitchSave={handleSwitchSave}
-        onCareers={MY_CAREERS_LOOK ? () => setCareersOpen("play") : undefined}
+        onCareers={myCareersLook ? () => setCareersOpen("play") : undefined}
         onStartNewInSlot={handleStartNewInSlot}
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}

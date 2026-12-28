@@ -240,7 +240,7 @@ export default function MyCareers(q: MyCareersProps) {
         }} />
       )}
       {over && place && over.kind === "wont-open" && (
-        <SaveMessage m={{ ...wontOpen(firstNameOf(place.name) === "Your player" ? "" : place.name), ...(place.awayBroken ? { quiet: "Not now" } : {}) }} busy={busy} note={note}
+        <SaveMessage m={{ ...wontOpen(firstNameOf(place.name) === "Your player" ? "" : place.name), ...(place.awayBroken ? { quiet: "Not now" } : {}) }} busy={busy} note={note} onClose={shut}
           onQuiet={() => {
             if (place.awayBroken) { shut(); return; }
             if (!ways.moveAside(place.slot)) { setNote(NOT_CHANGED); return; }

@@ -13,3 +13,11 @@ export const CAREERS_LOOKS: { id: CareersLook; label: string }[] = [
 ];
 
 export const MY_CAREERS_LOOK: CareersLook | null = null;
+
+/** The team trying a look in the game itself, on this device only: set and cleared on /star-careers-dev, nowhere else. */
+export const CAREERS_TRY_KEY = "star-careers-try-v1";
+/** The look the game uses now; null = the saves it has today. Read in the browser (the server says null). */
+export function careersLook(): CareersLook | null {
+  if (MY_CAREERS_LOOK) return MY_CAREERS_LOOK;
+  try { const v = localStorage.getItem(CAREERS_TRY_KEY); return CAREERS_LOOKS.find((l) => l.id === v)?.id ?? null; } catch { return null; }
+}

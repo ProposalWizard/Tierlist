@@ -7,7 +7,7 @@
  *   ?bare=1&look=grounds|pegs|colours&set=full|two|first|guest|signal|broken|clash[&mode=replace]   one look, full screen
  *   ?bare=messages   every message, side by side
  */
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Btn, Label, Note, Pill } from "@/components/admin/broadcast/BroadcastPage";
@@ -15,7 +15,7 @@ import MyCareers from "@/components/star/careers/MyCareers";
 import SaveMessage from "@/components/star/careers/SaveMessage";
 import { TwoSides } from "@/components/star/careers/parts";
 import { pitchFont } from "@/components/star/ui/pitchFont";
-import { CAREERS_LOOKS, type CareersLook } from "@/lib/star/myCareers/look";
+import { CAREERS_LOOKS, CAREERS_TRY_KEY, careersLook, type CareersLook } from "@/lib/star/myCareers/look";
 import { askDelete, matchLeft, notSaving, otherDevice, putBack, twoVersions, wontOpen } from "@/lib/star/myCareers/messages";
 import { version } from "@/lib/star/myCareers/cards";
 import { SAMPLE_SETS, sampleCareers, type SampleSet } from "@/lib/star/myCareers/sample";
@@ -28,6 +28,9 @@ export default function CareersDevPage() {
 function CareersDev() {
   const q = useSearchParams();
   const [set, setSet] = useState<SampleSet>("full"), [replace, setReplace] = useState(false);
+  const [inGame, setInGame] = useState<CareersLook | null>(null);
+  useEffect(() => setInGame(careersLook()), []);
+  const tryIt = (l: CareersLook | null) => { try { if (l) localStorage.setItem(CAREERS_TRY_KEY, l); else localStorage.removeItem(CAREERS_TRY_KEY); } catch { /* not kept */ } setInGame(careersLook()); };
   if (q.get("bare") === "messages") return <Messages />;
   if (q.get("bare") === "1") return <Bare look={(q.get("look") ?? "grounds") as CareersLook} set={(q.get("set") ?? "full") as SampleSet} replace={q.get("mode") === "replace"} />;
   const url = (look: CareersLook) => `/star-careers-dev?${new URLSearchParams({ bare: "1", look, set, ...(replace && { mode: "replace" }) })}`;
@@ -42,7 +45,7 @@ function CareersDev() {
         <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
           {CAREERS_LOOKS.map((l) => (
             <div key={l.id}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}><b style={{ fontSize: 18 }}>{l.label}</b><Btn onClick={() => window.open(url(l.id), "_self")} title="This look full screen, on this device">Full screen</Btn></div>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}><b style={{ fontSize: 18 }}>{l.label}</b><Btn onClick={() => window.open(url(l.id), "_self")} title="This look full screen, on this device">Full screen</Btn><Pill on={inGame === l.id} onClick={() => tryIt(inGame === l.id ? null : l.id)}>In my game</Pill></div>
               <div style={{ width: 312, height: 675, overflow: "hidden", borderRadius: 26, background: "#000" }}>
                 <iframe key={url(l.id)} src={url(l.id)} title={l.label} style={{ width: 390, height: 844, border: 0, transform: "scale(.8)", transformOrigin: "0 0" }} />
               </div>
@@ -50,7 +53,7 @@ function CareersDev() {
           ))}
         </div>
         <div style={{ margin: "22px 0 8px" }}><Btn onClick={() => window.open("/star-careers-dev?bare=messages", "_self")} title="Every message about a save, side by side">See every message</Btn></div>
-        <Note>Made-up careers. Nothing here is saved, and your own careers are not touched.</Note>
+        <Note>Made-up careers here. &quot;In my game&quot; shows that look in the real game, with your own careers, on this device only. Tap it again to go back.</Note>
       </BroadcastPage>
       <PageGuide page="/star-careers-dev" corner="bottom-left" />
     </>
@@ -90,9 +93,11 @@ function Messages() {
   const list = [wontOpen("Theo Brennan"), full, putBack(["money"], 50_000), matchLeft(63, "Man City"), otherDevice({ device: "computer" }), askDelete("Theo Brennan")];
   return (
     <div className={pitchFont.variable} data-messages style={{ minHeight: "100vh", padding: 34, background: "#0a0603", color: "#fff", fontFamily: "system-ui, sans-serif" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 26, justifyContent: "center", alignItems: "flex-start", maxWidth: 1660, margin: "0 auto" }}>
+      <div style={{ display: "flex", gap: 26, flexWrap: "wrap", alignItems: "flex-start", justifyContent: "center" }}>
         <TwoSides bare m={twoVersions("Theo Brennan", true, false)} a={version(1, far, "This phone", now - 2 * 3600_000, now)} b={version(1, near, "Your computer", now - 26 * 3600_000, now)} onKeep={no} onLater={no} />
-        {list.map((m) => <SaveMessage key={m.id} bare m={m} onMain={no} onQuiet={no} />)}
+        <div style={{ flex: "1 1 360px", maxWidth: 1252, display: "flex", flexWrap: "wrap", gap: 26, justifyContent: "center" }}>
+          {list.map((m) => <SaveMessage key={m.id} bare m={m} onMain={no} onQuiet={no} />)}
+        </div>
       </div>
     </div>
   );

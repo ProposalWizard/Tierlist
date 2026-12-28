@@ -28,10 +28,12 @@ export function MessageIcon({ icon }: { icon: Message["icon"] }) {
   return <svg {...SVG}><circle cx="12" cy="12" r="9" /><path d="M12 7.600l4.200 3-1.600 4.900H9.400l-1.600-4.900zM12 3v4.600M16.200 10.600l4.500-1.300M14.600 15.500l2.700 3.800M9.400 15.500l-2.700 3.800M7.800 10.600L3.300 9.300" /></svg>;
 }
 
-export default function SaveMessage({ m, onMain, onQuiet, busy, note, children, wide, bare }: {
+export default function SaveMessage({ m, onMain, onQuiet, onClose, busy, note, children, wide, bare }: {
   m: Message;
   onMain: () => void;
   onQuiet?: () => void;
+  /** A cross in the corner, for a card whose quiet button does something else. */
+  onClose?: () => void;
   /** The button is working: its words while it does. */
   busy?: string | null;
   /** One more line, said after a tap. */
@@ -44,6 +46,7 @@ export default function SaveMessage({ m, onMain, onQuiet, busy, note, children, 
 }) {
   const card = (
     <div className="mc-msg" data-wide={wide ? "" : undefined} data-mc-message={m.id}>
+      {onClose && <button type="button" className="mc-x" aria-label="Close" data-mc-do="close" onClick={onClose}>✕</button>}
       <span className="mc-msg-icon"><MessageIcon icon={m.icon} /></span>
       <h2 className="mm-display">{m.title}</h2>
       <p>{m.safe}</p>

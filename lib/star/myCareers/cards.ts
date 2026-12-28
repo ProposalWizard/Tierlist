@@ -181,7 +181,7 @@ export function bringBack(rows: BackupRow[], now: number): BackupRow | null {
 
 // ── two versions of a career ───────────────────────────────────────────────
 
-export interface Version { where: string; place: Place; line: string; when: string }
+export interface Version { where: string; place: Place; line: string; stats: string; when: string }
 
 /** One side of "which one do you want to keep": where it was played, and how far it has got. */
 export function version(slot: number, c: CareerState, where: string, savedAt: number, now: number): Version {
@@ -189,6 +189,7 @@ export function version(slot: number, c: CareerState, where: string, savedAt: nu
   const played = c.careerStats?.appearances ?? s.matchesPlayed, goals = c.careerStats?.goals ?? 0;
   return {
     where, place: careerPlace(slot, c), when: savedAt > 0 ? whenWords(savedAt, now) : "",
-    line: `Season ${c.season} · ${played} ${played === 1 ? "game" : "games"} · ${goals} ${goals === 1 ? "goal" : "goals"}`,
+    line: `Season ${c.season}, week ${c.week}`,
+    stats: `${played} ${played === 1 ? "game" : "games"} · ${goals} ${goals === 1 ? "goal" : "goals"}`,
   };
 }

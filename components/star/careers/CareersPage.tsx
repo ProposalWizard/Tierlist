@@ -2,7 +2,7 @@
 
 /**
  * MY CAREERS INSIDE THE GAME: the page with the real saves behind it (app/star-dev/page.tsx opens it from Load, from New
- * career with every place taken, and from Settings). Only used once MY_CAREERS_LOOK names a look.
+ * career with every place taken, and from Settings). Only used once lib/star/myCareers/look.ts names a look.
  */
 import { useEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
