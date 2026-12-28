@@ -3101,7 +3101,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [career]);
 
   const handleSwitchSave = useCallback((slot: number) => {
-    if (slot === activeSlotRef.current) return;
+    // The save in play is already open. Nothing in play (it would not load at start-up): "Open" loads it.
+    if (slot === activeSlotRef.current && career) return;
     flushCloudSave();
     setActiveSlot(slot);
     loadCareerIntoState(slot);
