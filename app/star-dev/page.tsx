@@ -3919,14 +3919,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       ? { us: playedFixture.home !== false ? lastMatchStats.homeScore : lastMatchStats.awayScore,
           them: playedFixture.home !== false ? lastMatchStats.awayScore : lastMatchStats.homeScore }
       : null;
-    const practice = phase === "training" || phase.startsWith("trial");
-    const silent = !career || phase === "profile-setup" || phase === "match" || phase === "ballon-dor" || phase.startsWith("farewell-");
+    // (the main menu always has its own track, whatever screen the career will open on)
+    const practice = !titleOpen && (phase === "training" || phase.startsWith("trial"));
+    const silent = !signedIn || (!titleOpen && (phase === "match" || phase === "ballon-dor" || phase.startsWith("farewell-")));
     setMusicScene("page",
       silent ? { kind: "none" }
+        // creating your player, and the main menu with no save: the calm menu track (card B6)
+        : !career || phase === "profile-setup" ? { kind: "menu", lastWon: false }
         : practice ? { kind: "practice" }
         : (phase === "post-match" || phase === "media") && score ? { kind: "full-time", ...score }
         : { kind: "menu", lastWon: !!score && score.us > score.them });
-  }, [career, phase, lastMatchStats, playedFixture]);
+  }, [career, phase, lastMatchStats, playedFixture, signedIn, titleOpen]);
   useEffect(() => () => clearMusicScene("page"), []);
 
   // ---------- RENDER ----------

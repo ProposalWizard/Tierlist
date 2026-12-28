@@ -30,6 +30,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
 import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import MusicButton from "./MusicButton";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
@@ -150,6 +151,7 @@ export default function MainMenu(p: MainMenuProps) {
         <div className="mm-caps">Knowitball</div>
         <h1 className="mm-display">Road to the<span>Golden Ball</span></h1>
       </header>
+      <MusicButton />
 
       <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>
