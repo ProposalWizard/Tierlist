@@ -207,7 +207,9 @@ import { energyFactorFor, energyPerMinute, clampEnergy, tiredKickSkills, fatigue
 import { energyForecasts } from "@/lib/star/energyForecast";
 import { aerialOf } from "@/lib/star/aerial";
 import type { Playstyle } from "@/lib/star/types";
-import { penaltyReadFor, decidePenaltyRead, applyPenaltyRead, type PenaltyReadSettings } from "@/lib/star/penaltyKeeper";
+import { penaltyReadFor, decidePenaltyRead, applyPenaltyRead, type PastKick, type PenaltyReadSettings } from "@/lib/star/penaltyKeeper";
+import { keeperWent, kickStruck, rememberPenalties, studiedCard, studiedRead, type StudiedCard as StudiedCardData } from "@/lib/star/penaltyMemory";
+import StudiedCard from "./StudiedCard";
 import { setupKind, strikeKind, replayStrike, stepKind, enforceHardRules, type StrikeDecision } from "@/lib/star/kindRules";
 import { drawMatchGoal } from "@/lib/star/matchGoal";
 import { GoalRecorder } from "@/lib/star/goalClip/recorder";
@@ -1773,7 +1775,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // The keeper facing THIS kick: an automatic kick (a shootout, a
     // team-mate's penalty) names him; otherwise the match's.
     const facing = autoKickOf(sc)?.keeper?.strength ?? strengthRef.current;
-    opts.penalty = penaltyReadFor(facing, penaltyReadRef.current);
+    // M54: for a kick of yours in a real match he also knows your last five penalties.
+    opts.penalty = penaltyReadFor(facing, penaltyReadRef.current ?? (sc.kind === "penalty" && !autoKickOf(sc) && remembersPenalties() ? studiedRead(penMemoryNow()) : undefined));
     brainSetup(sc, seed, sc.keeperStrength, opts);
   };
   /** The strike rule in play for this ball (lib/star/kindRules), if any. */
@@ -2346,7 +2349,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // and the misses so far this match (handed out with the match's stats).
   const cheekyStrikeRef = useRef<CheekyKind | null>(null);
   const cheekyMissesRef = useRef<{ kind: CheekyKind; minute: number }[]>([]);
-  const cheekyStats = () => (cheekyMissesRef.current.length ? { cheekyMisses: [...cheekyMissesRef.current] } : {});
+  const cheekyStats = () => ({ ...(cheekyMissesRef.current.length ? { cheekyMisses: [...cheekyMissesRef.current] } : {}), ...(yourPensRef.current.length ? { penalties: [...yourPensRef.current] } : {}) });
+  // M54: the keeper remembers your penalties (lib/star/penaltyMemory.ts). Yours
+  // in this match, oldest first; the one just struck; the card after it.
+  const yourPensRef = useRef<PastKick[]>([]);
+  const penStruckRef = useRef<PastKick | null>(null);
+  const studiedHoldRef = useRef(0); // ms longer on the result, so the card can be read
+  const [studied, setStudied] = useState<StudiedCardData | null>(null);
+  /** A real match of the career: not a trial, a drill, a replay or a test picture. */
+  const remembersPenalties = () => !!careerRef.current && matchModeRef.current && !openOnRef.current && !replayOfRef.current && !penaltyReadRef.current;
+  const penMemoryNow = () => rememberPenalties(careerRef.current?.lastPenalties, yourPensRef.current);
 
   // ── Extra time / penalty shootout ──
   //
@@ -3236,11 +3248,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * play area it was recorded with, so it replays exactly.
    */
   function frameScenario(sc: Scenario, replay = false) {
-    // Wide chances: New (lib/star/wideChances.ts) — a tight angle, a cutback
-    // or a penalty is watched side-on, like a corner. The real match and plain
+    // Wide chances (matchView.ts turnWideChance): a tight angle or a cutback
+    // is watched side-on, like a corner. The real match and plain
     // EnginePlay only: a feature with its own scene keeps its picture, and a
     // goal replay keeps the facing it was recorded in.
-    if (newViewRef.current && !replay && !sceneRef.current) turnWideChance(sc, !hasRunup(sc.kind), canvasHW());
+    if (newViewRef.current && !replay && !sceneRef.current) turnWideChance(sc, !hasRunup(sc.kind));
     facingRef.current = sc.facing ?? "up";
     // A feature that asks for its own close camera keeps it (scene.ownFrame).
     if (!newViewRef.current || sceneRef.current?.ownFrame) {
@@ -8148,10 +8160,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     else window.setTimeout(run, ms);
   };
 
-  /** A chance served: is it a big moment? The banner, the crowd rising, the heartbeat. */
+  /** A chance served: is it a big moment? The crowd rising, the heartbeat. */
   const maybeBigMoment = () => {
     const sc = scenarioRef.current;
-    // Leo's 24 Oct update, "bigMoments": off = no big moments at all (the old match).
+    // On for every player since card M51 (LEO_LIVE): sound and slow motion only.
     const ok = leoUpdateOn("bigMoments") && matchModeRef.current && !replayOfRef.current && shootoutKickRef.current == null && !autoKickOf(sc)
       && (isBigMoment(matchMinuteRef.current, MATCH_DURATION, userScoreRef.current, oppScoreRef.current, goalInView(sc.kind))
         // development only (compiled out of the live site): a playtest can ask for one
@@ -8475,6 +8487,17 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (ch && !auto && (sc.kind === "penalty" || youShot) && isCheekyMiss(res)) {
         cheekyMissesRef.current.push({ kind: ch, minute: matchMinuteRef.current });
       }
+    }
+
+    // M54: one more penalty he remembers, and what he knew before it (told after, never before).
+    {
+      const struck = penStruckRef.current;
+      penStruckRef.current = null;
+      const card = struck && !auto
+        ? studiedCard(penMemoryNow(), struck, keeperWent(sc.keeper.startX, sc.keeper.x), kind === "goal" ? "goal" : res === "saved" || res === "caught" || res === "tipped" ? "saved" : "missed") : null;
+      if (struck && !auto) yourPensRef.current.push(struck);
+      setStudied(card);
+      studiedHoldRef.current = card && kind !== "goal" ? 1600 : 0;
     }
 
     // A live shootout kick (see loadShootoutKick) is NOT a chance in the
@@ -8826,7 +8849,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       shootoutKickRef.current = null;
       const scored = kind === "goal";
       const gen = sceneGenRef.current;
-      window.setTimeout(() => { if (sceneGenRef.current === gen) cb?.resolve(scored); }, 1400);
+      const hold = studiedHoldRef.current;
+      window.setTimeout(() => { if (sceneGenRef.current === gen) cb?.resolve(scored); }, 1400 + hold);
       return;
     }
 
@@ -8989,7 +9013,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // In career/match mode, enter simulation phase. In sandbox, go directly.
     if (matchModeRef.current) {
       if (celebRef.current) handOverCelebration(() => startSimulation());
-      else handOver(() => startSimulation(), keeperResultHoldMs());
+      else handOver(() => startSimulation(), keeperResultHoldMs() + studiedHoldRef.current);
     } else {
       // Sandbox mode: after 6 chances, show post-match
       if (attemptsRef.current >= 6) {
@@ -10417,6 +10441,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     goalEventsRef.current = [];
     oppGoalEventsRef.current = [];
     cheekyMissesRef.current = [];
+    yourPensRef.current = [];
     matchMinuteRef.current = 0;
     setMatchMinute(0);
     energyRef.current = careerRef.current?.energy ?? 100;
@@ -10794,7 +10819,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const canvas = canvasRef.current;
       if (ru && !ru.arrived && canvas) {
         // Watched straight on ("up"), sideways on the screen is sideways along
-        // the goal line. Watched side-on (Wide chances: New) the goal line runs
+        // the goal line. Watched side-on the goal line runs
         // down the screen: "right" has pitch x going down, "left" going up.
         const vp = viewportRef.current;
         const f = facingRef.current;
@@ -11199,6 +11224,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       applyPenaltyRead(scenarioRef.current, decision);
       if (pendingReplayRef.current) pendingReplayRef.current.penaltyRead = decision;
     }
+    penStruckRef.current = scenarioRef.current.kind === "penalty" && !auto && remembersPenalties()
+      ? kickStruck(ballRef.current, (scenarioRef.current.goal.x1 + scenarioRef.current.goal.x2) / 2) : null;
     // The run-up (penaltyRunup.ts) is over: the keeper's hop, if he took one,
     // was the brain's (brainRunUp) and rides into the strike above.
     runupRef.current = null;
@@ -11865,6 +11892,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             </div>
           );
         })()}
+        {studied && phase === "result" && <StudiedCard card={studied} />}
         {captainBox && (
           <div data-captain-coach className="pointer-events-none absolute inset-x-3 bottom-[52px] z-40 rounded-xl px-3 py-2.5 text-center text-[16px] font-black leading-snug text-white"
             style={{ background: "rgba(5,8,15,.88)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>

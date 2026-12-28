@@ -44,6 +44,7 @@ import { settleBets, betNewsLines } from "./competitionBetting";
 import { checkNewAchievements } from "./achievements";
 import { updatePersonalBests, plCareer } from "./records";
 import { computeStarRating, growthMultiplier } from "./rating";
+import { rememberPenalties } from "./penaltyMemory";
 import { NEW_CAREER_REPUTATION, changeReputation, cheekyMissReputation } from "./reputation";
 import { freshUnlocks } from "./unlocks";
 import { addFame, FAME_EVENTS, wearItems } from "./fame";
@@ -1268,6 +1269,9 @@ export function creditMatchResult(
   // appearances would hand it to a signing on his first day. Guarded like
   // every other appearance tally above.
   next.clubAppearances = (career.clubAppearances ?? 0) + (isInternational || alreadyPlayed ? 0 : 1);
+
+  // The keeper remembers your last five penalties (penaltyMemory.ts, card M54).
+  if (!alreadyPlayed && stats.penalties?.length) next.lastPenalties = rememberPenalties(career.lastPenalties, stats.penalties);
 
   // A missed "cheeky" kick — a penalty down the middle, or a chip — costs a
   // little reputation (reputation.ts, `cheekyMiss`; Harry, 27 Sep 2026).

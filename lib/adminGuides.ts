@@ -3283,6 +3283,7 @@ export const ADMIN_GUIDES = {
     buttons: [
       {
         items: [
+          ["Now against new", "The match's own sounds next to our sound files: kick, net, gloves, crowd, whistle and post. Tap Now, then New (both play equally loud), then Keep now or Use new. Copy my answers makes a list to paste to us. The match does not change until we swap the winners in."],
           ["Layout: One sound | All sounds", "Two ways to see the same sounds. One sound: the events down the left (a drop-down on a phone), one sound open at a time with a big picture. All sounds: every sound as a short row; tap its name or Edit to open it in the Edit sound panel (under the row on a phone). This device remembers your choice."],
           ["Events (left list, drop-down or top pills)", "Pick what you are listening to: pass, shot, first touch, keeper save, keeper catch, post/bar, net, block, header, whistle, goal roar, near miss. A ✓ means you have picked one for it. In All sounds the pills jump to that event."],
           ["Sound tabs (One sound)", "The sounds for that event. Tap one to open it. ✓ marks your pick, ★ your stars."],
