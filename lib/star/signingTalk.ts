@@ -249,6 +249,15 @@ export function wageFloorFor(club: string, division: CareerDivision): number {
   return weeklyWageFor(club, division, 0);
 }
 
+/**
+ * Said once, under the buttons, in your first wage talks (card H2). The first
+ * contract has no haggling (Mikey, 25 Oct 2026), so that is a summer window.
+ */
+export const WAGE_TALKS_TIP = {
+  title: "Your first wage talks",
+  text: "Clubs open low. Ask for a little more. Ask for far too much and they may leave.",
+};
+
 /** The agreed weekly wage, from whatever the negotiation closed at — or
  *  `null` when the talks broke down, which really does mean no deal. */
 export function agreedWeeklyWage(

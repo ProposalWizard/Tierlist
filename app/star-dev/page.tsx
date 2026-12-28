@@ -60,7 +60,7 @@ import {
   playYouthMatch, applyYouthWeek, readyForPromotion, promoteFromYouth,
   afterClubMatch, youthNotice, noticeTold, loanRecallOffer, endLoan,
 } from "@/lib/star/youth";
-import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor } from "@/lib/star/signingTalk";
+import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor, WAGE_TALKS_TIP } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
 import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
@@ -262,7 +262,7 @@ import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
 import TournamentScreen from "@/components/star/TournamentScreen";
 import { GAME_PATH } from "@/lib/star/gamePath";
-import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { MONEY_SIGN } from "@/lib/star/money";
 import { storyModeHere } from "@/lib/star/storyMode/flag";
 
 // ── Screens that download only when first opened (speed job D, 9 Oct 2026;
@@ -4192,9 +4192,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // records the real layout bug that hid it), but this screen is also
         // where a reload or a distracted tap can put you, and it used to name
         // only the player. The club and the reason are in the title now.
-        playerName={`${career.player.firstName} ${career.player.lastName} — terms with ${talking.club}`}
+        playerName={`${career.player.firstName} ${career.player.lastName}: terms with ${talking.club}`}
         marketValue={weeklyToSeason(talk.fairWeekly, talk.division)}
         counterpartLabel={talking.club}
+        counterpartRole="The club"
         initialState={talk.negotiation}
         onDone={(finalSeasonPrice) => {
           const weekly = agreedWeeklyWage(finalSeasonPrice, talk.club, talk.division);
@@ -4937,18 +4938,22 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <NegotiationScreen
         mode="selling"
-        playerName={`${career.player.firstName} ${career.player.lastName} — terms with ${talkOffer.club}`}
+        playerName={`${career.player.firstName} ${career.player.lastName}: terms with ${talkOffer.club}`}
         marketValue={talkOffer.wage}
         counterpartLabel={talkOffer.club}
+        counterpartRole="The club"
         kicker="Contract talks"
-        valueLabel="Their wage offer, per week"
-        valueIsTheirOffer
-        note={`Every number here is a weekly wage. You earn ${MONEY_SIGN}${formatMoneyPrecise(career.contract.wage)} now.`}
+        wageNow={career.contract.wage}
+        note="Every number here is a weekly wage."
+        // Once: a first contract has no haggling, so this is the first time (H2).
+        tip={hasSeen(career, "wage-talks-tip") ? undefined : WAGE_TALKS_TIP}
         onDone={(finalWeekly) => {
           const weekly = finalWeekly === null ? null : Math.max(wageFloorFor(talkOffer.club, talkDivision), Math.round(finalWeekly));
           setTalkOffer(null);
+          const told = markSeen(career, "wage-talks-tip");
+          setCareer(told);
           if (weekly === null) {
-            const after = markWalkedAway(career, "summer", talkOffer.club);
+            const after = markWalkedAway(told, "summer", talkOffer.club);
             setCareer(after);
             // Must leave and that was the last club: on to the clubs that will always sign you.
             if (mustMove(after)) openTransferWindowOrRoll(after, wonBallonDor);
@@ -5385,9 +5390,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <NegotiationScreen
         mode="selling"
-        playerName={`${o.brand} — weekly fee`}
+        playerName={`${o.brand}: weekly fee`}
         marketValue={Math.round(o.weekly * 1.2)}
         counterpartLabel={o.brand}
+        counterpartRole="The sponsor"
+        valueLabel="Their offer, a week"
+        valueIsTheirOffer
         initialState={{
           marketValue: Math.round(o.weekly * 1.2), mode: "selling", round: 0,
           yourPosition: Math.max(o.weekly + 1, Math.round(o.weekly * 1.25)), theirPosition: o.weekly,
