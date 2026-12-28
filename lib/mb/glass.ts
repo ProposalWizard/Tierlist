@@ -1,6 +1,6 @@
 /**
  * lib/mb/glass.ts — the last step of the picture: glow round bright things,
- * a soft far distance, richer colour and slightly dark corners. Also the sky's
+ * richer colour and slightly dark corners. Also the sky's
  * light (`skyLight`), which everything shiny reflects.
  */
 import * as THREE from "three";
@@ -10,19 +10,29 @@ const pass = (f: string, un: Record<string, THREE.IUniform>) => new THREE.Shader
 export class Glass {
   main: THREE.WebGLRenderTarget; private a: THREE.WebGLRenderTarget; private b: THREE.WebGLRenderTarget; private q = new FullScreenQuad(); private down; private blur; private end;
   constructor(private r: THREE.WebGLRenderer, samples = 4) {
-    const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }; this.main = new THREE.WebGLRenderTarget(4, 4, { ...o, samples }); this.main.depthTexture = new THREE.DepthTexture(4, 4); this.a = new THREE.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }); this.b = this.a.clone();
+    const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }; this.main = new THREE.WebGLRenderTarget(4, 4, { ...o, samples, resolveDepthBuffer: false }); /* nobody reads the depth afterwards, and carrying it out of the chip's own memory is slow on a phone */ this.a = new THREE.WebGLRenderTarget(4, 4, { ...o, depthBuffer: false }); this.b = this.a.clone();
     this.down = pass("uniform sampler2D t; uniform vec2 px; varying vec2 u; void main(){ vec3 c = (texture2D(t, u + px * vec2(-1.0,-1.0)).rgb + texture2D(t, u + px * vec2(1.0,-1.0)).rgb + texture2D(t, u + px * vec2(-1.0,1.0)).rgb + texture2D(t, u + px).rgb) * 0.25; gl_FragColor = vec4(min(c, vec3(8.0)), 1.0); }", { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.blur = pass("uniform sampler2D t; uniform vec2 d; varying vec2 u; void main(){ vec3 c = texture2D(t, u).rgb * 0.227; c += (texture2D(t, u + d * 1.385).rgb + texture2D(t, u - d * 1.385).rgb) * 0.316; c += (texture2D(t, u + d * 3.23).rgb + texture2D(t, u - d * 3.23).rgb) * 0.0702; gl_FragColor = vec4(c, 1.0); }", { t: { value: null }, d: { value: new THREE.Vector2() } });
-    this.end = pass("uniform sampler2D t; uniform sampler2D s; uniform sampler2D z; uniform vec2 nf; uniform float focus; varying vec2 u; void main(){ vec3 c = texture2D(t, u).rgb; vec3 b = texture2D(s, u).rgb; float d = texture2D(z, u).x; float e = nf.x * nf.y / (nf.y - d * (nf.y - nf.x)); float far = smoothstep(focus + 9.0, focus + 40.0, e); c = mix(c, b, far * 0.0); c += max(b - 1.1, 0.0) * 0.18; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(l), c, 1.06), 0.0); c = mix(c, c * c * 1.55, 0.0); vec2 q = u - 0.5; c *= 1.0 - dot(q, q) * 0.12; gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }", { t: { value: null }, s: { value: null }, z: { value: null }, nf: { value: new THREE.Vector2(1, 260) }, focus: { value: 40 } });
+    this.end = pass("uniform sampler2D t; uniform sampler2D s; varying vec2 u; void main(){ vec3 c = texture2D(t, u).rgb; vec3 b = texture2D(s, u).rgb; c += max(b - 1.1, 0.0) * 0.18; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(l), c, 1.06), 0.0); vec2 q = u - 0.5; c *= 1.0 - dot(q, q) * 0.12; gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }", { t: { value: null }, s: { value: null } });
   }
   size(w: number, h: number) { this.main.setSize(w, h); const k = 4, W = Math.max(2, Math.round(w / k)), H = Math.max(2, Math.round(h / k)); this.a.setSize(W, H); this.b.setSize(W, H); }
   private go(m: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget | null) { this.q.material = m; this.r.setRenderTarget(to); this.q.render(this.r); }
-  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, focus: number) {
+  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera) {
     const { a, b } = this; this.r.setRenderTarget(this.main); this.r.render(scene, cam); this.down.uniforms.t.value = this.main.texture; this.down.uniforms.px.value.set(1 / this.main.width, 1 / this.main.height); this.go(this.down, a);
     for (const w of [1, 2.2]) { this.blur.uniforms.t.value = a.texture; this.blur.uniforms.d.value.set(w / a.width, 0); this.go(this.blur, b); this.blur.uniforms.t.value = b.texture; this.blur.uniforms.d.value.set(0, w / a.height); this.go(this.blur, a); }
-    const e = this.end.uniforms; e.t.value = this.main.texture; e.s.value = a.texture; e.z.value = this.main.depthTexture; e.nf.value.set(cam.near, cam.far); e.focus.value = focus; this.go(this.end, null);
+    const e = this.end.uniforms; e.t.value = this.main.texture; e.s.value = a.texture; this.go(this.end, null);
   }
   dispose() { for (const t of [this.main, this.a, this.b]) t.dispose(); for (const m of [this.down, this.blur, this.end]) m.dispose(); this.q.dispose(); }
+}
+/** A picture in few colours and big pixels: drawn tiny, then every dot looked up in the colours of the look. */
+export class Few {
+  private to = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, type: THREE.HalfFloatType, samples: 4, resolveDepthBuffer: false }); private q = new FullScreenQuad(); private lut: THREE.DataTexture; private m;
+  constructor(private r: THREE.WebGLRenderer, colours: Uint8Array, flat: boolean) {
+    this.lut = new THREE.DataTexture(colours as Uint8Array<ArrayBuffer>, 1024, 32); this.lut.needsUpdate = true;
+    this.m = new THREE.ShaderMaterial({ vertexShader: V, depthTest: false, depthWrite: false, uniforms: { t: { value: this.to.texture }, l: { value: this.lut }, k: { value: (flat ? 26 : 9) * 0.33 / 255 } }, fragmentShader: "uniform sampler2D t; uniform sampler2D l; uniform float k; varying vec2 u; void main(){ gl_FragColor = vec4(texture2D(t, u).rgb, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n vec2 p = mod(floor(gl_FragCoord.xy), 2.0); vec3 c = floor(clamp(gl_FragColor.rgb + (mod(p.x * 2.0 + p.y * 3.0, 4.0) - 1.5) * k, 0.0, 1.0) * 31.875); gl_FragColor = vec4(texture2D(l, vec2((c.g * 32.0 + c.b + 0.5) / 1024.0, (c.r + 0.5) / 32.0)).rgb, 1.0); }" });
+  }
+  render(scene: THREE.Scene, cam: THREE.PerspectiveCamera, W: number, H: number) { if (this.to.width !== W || this.to.height !== H) this.to.setSize(W, H); this.r.setRenderTarget(this.to); this.r.render(scene, cam); this.r.setRenderTarget(null); this.q.material = this.m; this.q.render(this.r); }
+  dispose() { this.to.dispose(); this.lut.dispose(); this.m.dispose(); this.q.dispose(); }
 }
 /** Light from the whole sky, with a bright window where the sun is: what makes shells, berries and eyes shine. */
 export function skyLight(r: THREE.WebGLRenderer, top: string, mid: string, low: string, ground: string, sun: string) {

@@ -11,9 +11,14 @@ interface Pack { ready: boolean; tries: number; t: number; parts: Map<string, TH
 const packs = new Map<string, Pack>();
 /** Changes when the shapes are made again, so nobody keeps an old file. */ const MADE = 1;
 const V = 12;
-function fill(p: Pack, buf: ArrayBuffer) {
+/** Lets the page draw and listen, then carries on (a timer would wait at least 4 ms each time). */
+const breath = () => new Promise<void>((go) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); });
+/** Unpacks a file a few milliseconds at a time: in one go it held a phone up for a third of a second. */
+async function fill(p: Pack, buf: ArrayBuffer) {
+  let t0 = performance.now();
   const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))) as Record<string, number[]>, base = 4 + n;
   for (const k of Object.keys(head)) {
+    if (performance.now() - t0 > 5) { await breath(); t0 = performance.now(); }
     const [at, nv, ni, lx, ly, lz, sx, sy, sz] = head[k], a = new Uint8Array(buf, base + at, nv * V), pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), col = new Float32Array(nv * 3);
     // Saved column by column, each number as the step from the one before: that is what makes the file small.
     const q = [0, 0, 0, 0, 0, 0, 0, 0, 0]; for (let i = 0; i < nv; i++) { for (let j = 0; j < 3; j++) { q[j] = (q[j] + a[j * 2 * nv + i] + a[(j * 2 + 1) * nv + i] * 256) & 65535; q[3 + j] = (q[3 + j] + a[(6 + j) * nv + i]) & 255; q[6 + j] = (q[6 + j] + a[(9 + j) * nv + i]) & 255; nor[i * 4 + j] = (q[3 + j] << 24) >> 24; col[i * 3 + j] = LIN[q[6 + j]]; } pos[i * 3] = lx + (q[0] / 4095) * sx; pos[i * 3 + 1] = ly + (q[1] / 4095) * sy; pos[i * 3 + 2] = lz + (q[2] / 4095) * sz; }

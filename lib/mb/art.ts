@@ -36,14 +36,21 @@ let stocked = false;
 export function stock(low: boolean) {
   const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (stocked || typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return; stocked = true;
   const list = ["hearth", "roots", "shed", "flue", "plot"].flatMap((t) => [...LAYERS.map((f, i) => (low && i < 3 ? `${f}-s` : f)), ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f)));
-  const next = () => { if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { soon("bosses"); return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
+  const all = list.length; const next = () => { if (list.length === all) { soon("foes"); soon("bosses"); } if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) return; if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
 }
 
 /* ── fetching ── the cover stays up until every picture a place needs is here (view.ts asks). */
 const got = new Map<string, THREE.Texture>(); let waiting = 0, since = 0;
+/** Can this browser unpack a picture away from the page? (Older Safaris say yes and then turn it upside down or do it on the page anyway.) */
+const away = () => { if (typeof createImageBitmap !== "function") return false; const u = navigator.userAgent, s = /^((?!chrome|android|crios|fxios).)*safari/i.test(u) ? Number(/version\/(\d+)/i.exec(u)?.[1] ?? 0) : 99, i = Number(/ OS (\d+)_/.exec(u)?.[1] ?? 99), f = Number(/firefox\/(\d+)/i.exec(u)?.[1] ?? 99); return s >= 17 && i >= 17 && f >= 98; };
+/** Fetches and unpacks a picture without the page standing still for it: a big one took a phone 50 to 200 ms, right as you walked in. */
+async function hang(url: string, t: THREE.Texture) {
+  if (away()) try { const b = await (await fetch(url)).blob(); t.image = await createImageBitmap(b, { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }); t.flipY = false; t.needsUpdate = true; return; } catch { /* the plain way, then */ }
+  const i = new Image(); i.src = url; await i.decode(); t.image = i; t.needsUpdate = true;
+}
 export function pic(theme: string, f: string, wrap = false) {
   const k = file(theme, f); let t = got.get(k);
-  if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.TextureLoader().load(k, end, undefined, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = f === "lawn" || f === "soil" ? 4 : 1; /* only what lies flat needs more */ if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
+  if (!t) { waiting++; since = performance.now(); const end = () => { waiting--; }; t = new THREE.Texture(); hang(k, t).then(end, end); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = f === "lawn" || f === "soil" ? 4 : 1; /* only what lies flat needs more */ if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; got.set(k, t); }
   return t;
 }
 /** All here, or not worth waiting for any longer. */
