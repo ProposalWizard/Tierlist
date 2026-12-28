@@ -30,8 +30,12 @@ export const EYE = {
   /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it (`manFr` of the picture tall, between fovMin and fov0); then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
   fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 96, room: 3,
   fov: 98, fovAt: 76, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
-  /** Where the ball is in the picture as you hit it, share from the top: low on you, over your eyes. */
-  lowFr: 0.7, highFr: 0.33,
+  /** Where the ball is in the picture as you hit it, share from the top: low on you, at your head. */
+  lowFr: 0.55, highFr: 0.24, /** ...but never looking so far down that the goal goes out at the top: */ barFr: 0.25,
+  /** The rest of the way: grass, goal and men, not stands (Harry: "there's too much crowd in alot of these shots"): the far line of the pitch lies this far down the picture; you look up only as far as keeps a high ball this far from the top. */
+  landFr: 0.31, topFr: 0.17,
+  /** A header: you jump, and your eyes go up this much (m) by the time you hit it. */
+  jump: 0.45,
   /** The picture opens this long before the ball is struck (s). */
   preS: 0.6,
 };
@@ -99,8 +103,10 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
   const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan((goalFrom(a, s).half + EYE.end + EYE.room) * RAD) / aspect)) / RAD));
   const far = Math.hypot(a.from.x - eyeAt(a, s, 0).x, a.from.y - eyeAt(a, s, 0).y), near = Math.max(EYE.fovMin, Math.min(EYE.fov0, (2 * Math.atan(1.8 / (2 * far * EYE.manFr))) / RAD));
   const wide = EYE.fov + (fovAt - EYE.fov) * k, fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
-  const drop = a.at(a.D).z + ballR - EYE.up;
-  const at = Math.atan2(drop, EYE.back) + Math.atan((2 * (drop > -0.2 ? EYE.highFr : EYE.lowFr) - 1) * Math.tan((fov / 2) * RAD));
-  const pitch = 3 * RAD + (at - 3 * RAD) * k + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
-  return { pos: [q.x, EYE.up, q.y], look: [q.x + Math.sin(yaw) * c, EYE.up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn };
+  const zD = a.at(a.D).z + ballR, head = zD - EYE.up > -0.2, up = EYE.up + (head ? EYE.jump * smooth((a.t - 0.6 * a.D) / (0.4 * a.D)) : 0);
+  const half = Math.tan((fov / 2) * RAD), lift = (fr: number) => Math.atan((2 * fr - 1) * half); // (looking this far over a thing puts it `fr` down the picture)
+  const at = Math.max(lift(EYE.barFr), Math.atan2(zD - EYE.up - (head ? EYE.jump : 0), EYE.back) + lift(head ? EYE.highFr : EYE.lowFr)), land = lift(EYE.landFr);
+  const b = eyeBall(a), high = Math.atan2(b.z + ballR - up, Math.max(0.5, Math.hypot(b.x - q.x, b.y - q.y))) + lift(EYE.topFr), go = land + (at - land) * k;
+  const pitch = (go + high + Math.hypot(go - high, 0.05)) / 2 + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
+  return { pos: [q.x, up, q.y], look: [q.x + Math.sin(yaw) * c, up + Math.sin(pitch), q.y - Math.cos(yaw) * c], fov, yaw: turn };
 }

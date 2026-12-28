@@ -18,7 +18,15 @@ for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const leve
       for (let t = -EYE.preS; t <= p.durS + 0.08; t += DT) {
         const a: EyeBall = { t, D: p.durS, spot: { x, y }, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, calm, undefined, ASP), q = eyeBall(a);
         ok(Number.isFinite(v.pos[0] + v.pos[2] + v.look[1] + v.fov), id + ": real numbers");
-        ok(v.pos[1] === EYE.up, id + ": your eyes stay at your height");
+        // (28 Dec 2026: a header is hit at the top of your jump, so there your eyes go up, only up and only by EYE.jump)
+        ok(b.kind === "header" ? v.pos[1] >= EYE.up && v.pos[1] <= EYE.up + EYE.jump + 1e-9 && (t > p.durS * 0.6 || v.pos[1] === EYE.up) : v.pos[1] === EYE.up, id + ": your eyes are at your height, or your jump's");
+        { // up and down the picture (share from the top): the ball always in it, the far line of the pitch never low (stands), the bar in as you hit it
+          const pi = Math.asin(Math.max(-1, Math.min(1, v.look[1] - v.pos[1]))), hv = Math.tan((v.fov / 2) * RAD), fr = (d: number, h: number) => 0.5 - (0.5 * Math.tan(Math.atan2(h - v.pos[1], d) - pi)) / hv;
+          const bf = fr(Math.hypot(q.x - v.pos[0], q.y - v.pos[2]), q.z + 0.15);
+          ok(bf > 0.1 && bf < 0.8, id + `: the ball is in the picture, top to bottom (${bf.toFixed(2)})`);
+          ok(0.5 + (0.5 * Math.tan(pi)) / hv < 0.52, id + ": stands and sky never take more than half");
+          if (Math.abs(t - p.durS) < DT / 2) { ok(0.5 + (0.5 * Math.tan(pi)) / hv < 0.35, id + ": as you hit it, the grass starts a third of the way down at most"); ok(fr(v.pos[2], 2.44) > 0.04, id + ": the bar is in as you hit it"); }
+        }
         ok(Math.hypot(v.pos[0] - q.x, v.pos[2] - q.y) > 1.2, id + ": the ball never goes through you");
         const yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]) / RAD;
         if (last !== null) ok(Math.abs(wrap(yaw - last)) / DT <= (calm ? EYE.calmRate : EYE.rate) + 0.6, id + ": head turns no faster than it may");
