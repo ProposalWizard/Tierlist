@@ -17,6 +17,7 @@ import { teamShapesAt } from "../sim90";
 import { PITCH_W, HALF_LEN } from "../pitch";
 import { P, seedForShot } from "./shots";
 import type { RealShot, RealLead, XY } from "./types";
+import { surnameOf } from "@/lib/surname";
 
 export { ballAlong, LEAD_MAX_RUN, type LeadBallKey } from "../leadIn";
 
@@ -37,7 +38,7 @@ export interface LeadPlan {
 
 const passMs = (a: Vec2, b: Vec2) => Math.round(Math.min(1500, Math.max(450, Math.hypot(a.x - b.x, a.y - b.y) * 55)));
 const carryMs = (a: Vec2, b: Vec2) => Math.round(Math.min(1600, Math.max(250, Math.hypot(a.x - b.x, a.y - b.y) * 160)));
-const lastName = (n: string) => n.split(" ").slice(-1)[0];
+const lastName = (n: string) => surnameOf(n);
 
 export function leadinPlan(s: RealShot, lead: RealLead): LeadPlan {
   const shotAt = sbToPitch(s.ball);
@@ -158,7 +159,7 @@ export function leadinBallKeys(s: RealShot, lead: RealLead, end: Vec2): LeadBall
   return keys;
 }
 
-const lastNameOf = (n: string) => n.split(" ").slice(-1)[0];
+const lastNameOf = (n: string) => surnameOf(n);
 
 export type LeadTrack = LeadIn & {
   ballKeys: LeadBallKey[];

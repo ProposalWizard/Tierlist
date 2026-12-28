@@ -16,6 +16,7 @@ import { PEOPLE_CAP, PERSON_MEMORY_CAP } from "./types";
 import { scaledChange } from "../relationships";
 import { poolPerson, type PoolPerson } from "./pool";
 import { CLUB_NAME_BY_SLUG } from "./unlocks";
+import { surnameOf } from "@/lib/surname";
 
 // ── Who is who ──────────────────────────────────────────────────────────
 
@@ -206,9 +207,9 @@ export function personInfo(c: CareerState, id: string): PersonInfo | null {
       if (!p) {
         // He has left; his record (and name) stay while he has a strong memory.
         const n = c.life?.people[id]?.n;
-        return n ? { id, role, name: n, short: n.split(" ").slice(-1)[0] } : null;
+        return n ? { id, role, name: n, short: surnameOf(n) } : null;
       }
-      return { id, role, name: p.name, short: p.shortName || p.name.split(" ").slice(-1)[0], player: p };
+      return { id, role, name: p.name, short: p.shortName || surnameOf(p.name), player: p };
     }
     case "manager": {
       const n = c.manager?.name ?? "The gaffer";
