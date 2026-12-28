@@ -173,6 +173,7 @@ import { wearsOld } from "@/lib/star/screenLooks";
 import SkillsScreen, { TRAINING_ENERGY_COST } from "@/components/star/SkillsScreen";
 import { applyLevelResult, starsOf } from "@/lib/star/trainingLevels";
 import CanvasMatch from "@/components/star/CanvasMatch";
+import PcMatchLayout from "@/components/star/PcMatchLayout";
 // The loading screens (Harry, 27 Nov 2026: "must match the section you're going into"): components/star/loading.
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
@@ -4535,7 +4536,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
-        <div className="max-w-sm mx-auto">
+        <PcMatchLayout career={career}>
           <Match3DLayer wide tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
@@ -4571,7 +4572,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
               { target: "match-speed", text: "Tap here to speed the match up" },
             ]} onDone={() => setCareer(c => (c ? markSeen(c, "match-tour") : c))} />
           )}
-        </div>
+        </PcMatchLayout>
        </div>
       </PitchScope>
     );

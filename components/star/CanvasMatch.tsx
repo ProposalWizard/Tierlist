@@ -90,6 +90,7 @@ import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLO
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
 import SecondLegLine from "./SecondLegLine";
+import { PcMatchTap } from "@/lib/star/pcMatch";
 import { drawPullHint } from "@/lib/star/pullHint";
 import { firstLegOf, aggregateWords, firstLegScore } from "@/lib/star/secondLeg";
 import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
@@ -1067,6 +1068,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * READS: what was just drawn is handed over after the frame.
    */
   const frameObs = useContext(EngineFrameContext);
+  /** M3: the whole-pitch map beside the match on a computer (null on a phone). It only listens. */
+  const pcTap = useContext(PcMatchTap);
   const frameObsRef = useRef(frameObs);
   frameObsRef.current = frameObs;
   /** The screen holds the match (its Settings is open): see EngineFrameObserver.hold. */
@@ -1732,7 +1735,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /** See the `onChanceServed` / `neverHooked` props. Held in refs for the
    *  same reason `openOn` is — the loop reads them outside React's render. */
   const onChanceServedRef = useRef(onChanceServed);
-  onChanceServedRef.current = onChanceServed;
+  onChanceServedRef.current = pcTap
+    ? (i) => { pcTap.served(autoKickOf(i.scenario)?.side === "them" ? "them" : "us"); onChanceServed?.(i); }
+    : onChanceServed;
   const onChanceResolvedRef = useRef(onChanceResolved);
   onChanceResolvedRef.current = onChanceResolved;
   const penaltyReadRef = useRef(penaltyRead);
@@ -11426,6 +11431,15 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         seed: (career?.week ?? 0) * 7 + (career?.season ?? 0) }),
     };
   };
+  useEffect(() => {
+    if (!pcTap || !matchMode) return;
+    pcTap.read({
+      trace: radarTraceRef.current, minute: matchMinute, label: minuteLabel(matchMinute, ADDED, MATCH_DURATION),
+      stepMs: Math.round(MINUTE_TICK_MS / Math.max(1, speed)), feed: phase === "feed",
+      us: { short: shortClub(career?.player.club ?? "You"), colour: kitLabelOnDark(ourKit().shirt, ourKit().trim) },
+      them: { short: shortClub(fixture?.opponent ?? "Them"), colour: kitLabelOnDark(theirKit().shirt, theirKit().trim) },
+    });
+  });
   /** M55: the first leg behind this match, if it is a second leg. */
   const firstLeg = matchMode ? firstLegOf(career, fixture) : null;
   const passPct = stats.passes > 0 ? Math.round((stats.passesCompleted / stats.passes) * 100) : 0;
@@ -11982,7 +11996,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             homeTeam={homeTeam}
             userIsHome={fixture ? !!fixture.home : true}
             halfTime={pause?.halfTime ? halfTimeInfo() : undefined}
-            radar={radarLook === "new" && matchMode ? (
+            radar={radarLook === "new" && matchMode && !pcTap ? (
               <LiveRadar
                 trace={radarTraceRef.current}
                 minute={matchMinute}

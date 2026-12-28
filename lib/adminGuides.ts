@@ -3435,9 +3435,9 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. Playing here touches no career and no shared data."],
     inGame: [
-      "Nowhere yet: a test area. The career match is unchanged. Its own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
+      "The career match on a computer has this side-by-side view too, with the match on the left. This page stays a test area. The match's own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
     ],
-    dev: "app/star-pc-match-dev/{page,ElevenRadar}.tsx · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
+    dev: "app/star-pc-match-dev/page.tsx · components/star/ElevenRadar.tsx (the career match on a computer draws it too: components/star/PcMatchLayout.tsx, lib/star/pcMatch.ts) · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
   },
 
   "/star-sim90-dev": {

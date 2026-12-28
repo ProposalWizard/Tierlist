@@ -38,11 +38,12 @@
  * (engineView to2dClient), and a pull is still measured against its width, so a kick is exactly as hard. An upright
  * phone keeps its layout. Without 3D (2D chosen, or lost) the page is the column it always was.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
 import type { EngineView } from "@/lib/star/style3d/engineView";
 import { resolveStyle } from "@/lib/star/style3d/styles";
 import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
+import { PcMatchTap } from "@/lib/star/pcMatch";
 import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/matchView3d";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { SettingsGroups } from "./DeviceSettings";
@@ -216,7 +217,12 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     return () => clearTimeout(t);
   }, [on, status]);
 
+  // M3: the whole-pitch map beside the match on a computer reads the same frames.
+  const pcTap = useContext(PcMatchTap);
+  const pc = useRef(pcTap);
+  pc.current = pcTap;
   const onFrame = useCallback((f: EngineFrame) => {
+    pc.current?.onFrame(f);
     const v = ev.current;
     // a shot in the air (quick, and going at the goal): only that plays at SHOT_RATE, never a pass
     const b = f.ball;
@@ -324,6 +330,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightSlow, celebrate, pressSlow, hitStop]);
 
   const stage = wideWindow && on && status === "ready";
+  useEffect(() => { pcTap?.setCorner(stage); }, [pcTap, stage]);
   const rootEl = useRef<HTMLDivElement>(null);
   // the camera is set for the glass below the score line (STAGE_CSS --bar); in the corners the score leaves the top middle, where the goal is, free
   useEffect(() => {
