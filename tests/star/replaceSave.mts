@@ -30,6 +30,33 @@ const e = await run({ online: "Kai Mendes", cloud: theirs }); check(e.ok && e.ke
 const f = await run({ online: "Kai Mendes", cloud: null }); check(!f.ok, "the online one cannot be read: refused");
 const g = await run({}, null); check(g.ok && !g.kept, "a save that will not open has nothing to copy here (clearing moves it to Backups)");
 
+// ── the same steps against the game's real save storage: three real saves, the middle one replaced ──
+{
+  const store = new Map<string, string>();
+  let full = false;
+  const ls = {
+    getItem: (k: string) => store.get(k) ?? null, removeItem: (k: string) => { store.delete(k); }, key: (i: number) => [...store.keys()][i] ?? null,
+    setItem: (k: string, v: string) => { if (full) throw new Error("QuotaExceededError"); store.set(k, String(v)); }, get length() { return store.size; },
+  };
+  Object.assign(globalThis, { localStorage: ls, fetch: async () => { throw new Error("offline"); } });
+  const S = await import("../../lib/star/storage");
+  const { copyWays } = await import("../../lib/star/menu/replaceSave");
+  const { sampleMenuCareer } = await import("../../lib/star/menu/sampleCareers");
+  (["legend", "championship", "nonleague"] as const).forEach((id, i) => S.saveCareer(sampleMenuCareer(id)!, S.slotScope(S.ANON_SCOPE, i + 1)));
+  const names = () => S.listSaveSlots(S.ANON_SCOPE).map((x) => (x.empty ? "-" : x.playerName)).join("|");
+  const start = names();
+  check(start === "Leon Hartley|Kai Mendes|Danny Ashworth", `three saves in use (${start})`);
+  const old = S.peekSlotCareer(S.ANON_SCOPE, 2);
+  full = true;
+  check(!(await copyBeforeReplace(old, copyWays(S.ANON_SCOPE, 2))) && names() === start, "a full device: refused, all three saves still there");
+  full = false;
+  check(await copyBeforeReplace(old, copyWays(S.ANON_SCOPE, 2)), "room again: the copy is kept");
+  S.clearCareer(S.slotScope(S.ANON_SCOPE, 2));
+  check(names() === "Leon Hartley|-|Danny Ashworth", `only that save is cleared (${names()})`);
+  const back = S.listCareerBackups(S.ANON_SCOPE).filter((x) => x.slot === 2);
+  check(back.length === 1 && S.careerFromBackup(back[0])?.player.lastName === "Mendes", "and it opens again from Backups");
+}
+
 const page = fs.readFileSync("app/star-dev/page.tsx", "utf8");
 const h = page.slice(page.indexOf("const handleReplaceSave"), page.indexOf("const handleTitleLoad"));
 check(h.indexOf("copyBeforeReplace") > 0 && h.indexOf("copyBeforeReplace") < h.indexOf("clearCareer(") && /return false;/.test(h), "the game copies before it clears");
