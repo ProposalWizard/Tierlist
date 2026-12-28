@@ -125,28 +125,3 @@ export function TrialCaption({ line, prompt }: { line?: ReactNode; prompt?: Reac
     </>
   );
 }
-
-/**
- * The box a stage that draws its own picture (Take him on, Find the pass)
- * puts it in: the real match's width and its border, so it lines up exactly
- * with the stages that mount the match.
- */
-export function TrialPitchBox({ children, className = "", style, boxRef }: {
-  children: ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-  boxRef?: React.Ref<HTMLDivElement>;
-}) {
-  const w = useRealMatchWidth();
-  return (
-    <div style={{ width: w, maxWidth: "100%", margin: "0 auto" }}>
-      <div
-        ref={boxRef}
-        className={`relative w-full overflow-hidden rounded-xl ring-2 ring-emerald-800/80 shadow-2xl shadow-emerald-950/60 ${className}`}
-        style={style}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
