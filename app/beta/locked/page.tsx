@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import PublicHome from "@/components/home/PublicHome";
 import { parseMode, modeLocksGame } from "@/lib/beta/launchMode";
 import { getSiteSettings } from "@/lib/beta/launchModeServer";
+import LockPage from "@/components/home/lock/LockPage";
+import { pickLockLook } from "@/components/home/lock/looks";
 
 /**
  * The game's lock screen. middleware.ts shows this page, at the game's own
@@ -13,14 +15,19 @@ import { getSiteSettings } from "@/lib/beta/launchModeServer";
  * says coming soon, closed beta". So it IS the home page, in the locked mode's
  * words: the game, the app links, the queue, the other games.
  * ?mode=coming_soon | closed_beta picks the words (the middleware sets it).
+ * ?look=1..4 shows one of the four attempts at a better page (card A1, 28 Dec
+ * 2026: components/home/lock/looks.ts). Players get today's page until one is picked.
  */
 export const metadata: Metadata = {
   title: "Road to the Golden Ball: closed beta",
   robots: { index: false, follow: false },
 };
 
-export default async function BetaLocked({ searchParams }: { searchParams?: { mode?: string } }) {
+export default async function BetaLocked({ searchParams }: { searchParams?: { mode?: string; look?: string } }) {
   const asked = parseMode(searchParams?.mode);
   const { links, waveSize } = await getSiteSettings();
-  return <PublicHome look="d" v="2" mode={asked && modeLocksGame(asked) ? asked : "closed_beta"} links={links} waveSize={waveSize} />;
+  const mode = asked && modeLocksGame(asked) ? asked : "closed_beta";
+  const look = pickLockLook(searchParams?.look);
+  if (look) return <LockPage look={look} mode={mode} links={links} waveSize={waveSize} />;
+  return <PublicHome look="d" v="2" mode={mode} links={links} waveSize={waveSize} />;
 }

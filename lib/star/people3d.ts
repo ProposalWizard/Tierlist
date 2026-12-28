@@ -1105,6 +1105,7 @@ export function dressPerson3d(T: Three, p: Person3D, look: PersonLook) {
     u.uBootK.value.set(bl?.heel ? 1 : 0, bl?.flash ? 1 : 0, m.joints.LeftFoot?.[2] ?? 0, bl ? 1 : 0);
     if (bl) { u.uBoot2.value = lin(T, bl.sole); u.uBoot3.value = lin(T, bl.accent); u.uBoot4.value = lin(T, bl.studs); }
   }
+  if (u.uSmall) { u.uSmall.value.z = Math.abs(m.joints.LeftFoot?.[0] ?? 0.1); u.uSmall.value.w = m.joints.LeftFoot?.[2] ?? 0; } // (where the laces go, close up)
   u.uSleeve.value = on4(acc("arms")?.color);
   u.uTape.value = on4(acc("wrists")?.color);
   const gl = acc("hands");

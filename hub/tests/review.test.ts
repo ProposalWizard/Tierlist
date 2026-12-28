@@ -248,7 +248,7 @@ describe("versions and the library", () => {
   });
   it("a post says so when a newer version came in than the one it sends, and that version waits for a look again", () => {
     const { w, v } = ready(); w.upload(mikey, v.id); w.as(harry, "account.add", { platform: "practice", name: "Practice" }); const accounts = [{ accountId: w.as(harry, "accounts.list", {}).accounts[0]!.id }];
-    const p = w.as(harry, "post.prepare", { videoId: v.id, at: START + 8 * H, accounts }), now = () => w.as(harry, "post.get", { id: p.id }), review = () => w.as(harry, "today", {}).toReview.map((x) => x.latest!.n); expect(now().newer).toBeNull(); expect(review()).toEqual([1]);
+    const p = w.as(harry, "post.prepare", { videoId: v.id, at: START + 8 * H, accounts }), now = () => w.as(harry, "post.get", { id: p.id }), review = () => w.as(harry, "today", {}).toReview.map((x) => x.latest!.n); expect(now().newer).toBeNull(); expect(review()).toEqual([]);
     // Waiting for a yes: it moves along by itself once somebody approves the new one.
     w.clock.now += H; const two = w.upload(claude, v.id); expect(now()).toMatchObject({ version: { n: 1 }, newer: { id: two.id, n: 2, approved: false, takes: true, by: "u_mikey", via: "claude", label: "Mikey's Claude", at: w.clock.now } });
     w.as(harry, "version.approve", { id: two.id }); expect(now()).toMatchObject({ version: { n: 2 }, newer: null }); expect(review()).toEqual([]);

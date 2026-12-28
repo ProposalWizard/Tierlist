@@ -31,7 +31,7 @@ export interface FileRow {
 }
 /** What a file is for. When the upload finishes the hub puts it there by itself. */
 export type FileUse =
-  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number }
+  | { to: "version"; videoId: string; note?: string; group?: string; of?: number; index?: number; /** The number in its own name ("v3"). Used when nothing here has it or a higher one. */ n?: number; /** Finished: nobody has to look at it first, so it goes to Ready to upload. Otherwise a new cut goes to Edits. */ ready?: boolean }
   | { to: "poster"; versionId: string } | { to: "sheet"; versionId: string } | { to: "cover"; videoId: string } | { to: "swipe"; swipeId: string }
   | { to: "swipe-thumb"; swipeId: string } | { to: "swipe-sheet"; swipeId: string } | { to: "board"; boardId: string } | /** Something to cut from, not a version: it goes on the video's whiteboard. */ { to: "clip"; videoId: string; /** Words that lie under it on the whiteboard. */ note?: string } | { to: "doc"; docId: string } | { to: "account"; accountId: string } | { to: "loose" };
 
@@ -108,7 +108,7 @@ export interface SavedView { id: string; name: string; screen: string; data: Rec
 /* ---- what the screens get: rows with the joined-up parts ---- */
 export interface VersionView extends Version { urls: { id: string; url: string; type: string; name: string; bytes: number | null; download: string }[]; poster: string | null; sheet: string | null; approved: boolean; openNotes: number }
 export interface VideoCard extends Video {
-  poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null } | null;
+  poster: string | null; latest: { id: string; n: number; at: number; by: string; approved: boolean; seconds: number | null; /** Open notes on this very version. */ notes: number } | null;
   /** The newest approved version. This is what "the latest video" means. */
   approved: { id: string; n: number } | null;
   versions: number; openNotes: number; hasScript: boolean; /** At least one account has words of its own for it. */ ownWords?: boolean; examples: number; nextPostAt: number | null; postState: PostState | null; /** The post nextPostAt and postState talk about. */ postId: string | null; views: number | null; out: number;
