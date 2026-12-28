@@ -5227,7 +5227,7 @@
   "title": "Five-a-side test page",
   "verdict": "cut",
   "problem": "There are two five-a-side games. This older one runs its own copy of the match, so fixes to the real match can miss it.",
-  "now": "Players cannot reach it: it left the trial on 1 October and lives on a test page. One of its nine checks fails today: safe sideways passing lets in fewer goals than attacking (1.08 against 1.16).",
+  "now": "Players cannot reach it: it left the trial on 1 October and lives on a test page. One of its automatic checks fails today: safe sideways passing lets in fewer goals than attacking (1.09 against 1.18).",
   "nowPic": "now/M58.jpg",
   "nowNote": "The old version: its own pitch, test page only",
   "fix": "Delete the old game. Keep Wednesday Fives, the story game that already plays five-a-side on the real match. Keep the shared player drawings, which many screens use. You liked this page's computer layout: save a picture first.",
@@ -5248,7 +5248,7 @@
    "Leave both for now"
   ],
   "sure": "measured",
-  "proof": "Ran its nine checks (one failed) and opened both games on a phone-size screen.",
+  "proof": "Ran its automatic checks today (one failed) and opened both games on a phone-size screen.",
   "links": [
    "M60",
    "G6",
@@ -5310,29 +5310,30 @@
   "now": "Three of the four opened at phone size. In First to Three and Wednesday Fives the words cover the goal and keeper. In Head Tennis they cover the match's own instructions. All four are off, with the stories.",
   "nowPic": "now/M60.jpg",
   "nowNote": "Top of the screen: goal and keeper behind the words",
-  "fix": "Move the title and score to a bar at the bottom and show the intro line only before the first kick. Hold Head Tennis until headers return: Mikey took them out of matches. Swap the one header in the charity match.",
+  "fix": "Move the title and score to a bar at the bottom, and show the intro line only before the first kick. Headers came back on 25 December, so Head Tennis can stay. Rewrite its help line: it still describes the old header.",
   "fixPic": "fix/M60.jpg",
   "fixNote": "Same moment, goal and keeper clear",
   "fixKind": "screen mock",
   "plan": [
    "Move the title and score to the bottom in all of them",
-   "Play each one through once on a real phone",
-   "Hold Head Tennis; swap the charity match's header for another chance",
-   "Switch on together with the stories"
+   "Same tidy for Today's goal on Home, which uses the same frame",
+   "Rewrite Head Tennis's help line: hold, then let go",
+   "Play each one once on a real phone, then switch on with the stories"
   ],
   "size": "small",
-  "question": "Fix the layout and hold Head Tennis back until headers return?",
+  "question": "Move the score to the bottom, then keep all four games for the stories?",
   "options": [
-   "Yes, both",
-   "Fix the layout, keep Head Tennis in",
+   "Yes, fix the layout and keep all four",
+   "Fix it, but leave Head Tennis out",
    "Leave all four until stories go live"
   ],
   "sure": "seen",
-  "proof": "Opened First to Three, Wednesday Fives and Head Tennis at phone size. The charity match did not open in my one try.",
+  "proof": "Opened three of the four at phone size on 24 December. The charity match did not open. The header change is read, not played.",
   "links": [
    "M25",
    "M27",
-   "M58"
+   "M58",
+   "M68"
   ],
   "files": [
    "components/star/life/ModeFrame.tsx",
@@ -5372,6 +5373,206 @@
    "lib/star/scenarioCorrections.ts",
    "app/star-gallery-dev/page.tsx",
    "app/star-tuning-dev/page.tsx"
+  ]
+ },
+ {
+  "id": "M62",
+  "title": "Match test pages",
+  "verdict": "cut",
+  "problem": "The team has eleven match test pages. Every gameplay change has to reach all of them the same day, and some have already done their job.",
+  "now": "Eleven pages under Match tests. The stick dribble went into matches on 25 December, so its page is spare. The Oct 13 page only repeats switches that are also in Settings. Players never see any of these.",
+  "nowPic": "now/M62.jpg",
+  "nowNote": "The first eight of the eleven pages",
+  "fix": "Delete three now: Leo's Oct 13 update, Dribble on a stick, and Five-a-side (M58). Delete two more once their idea is in the game: PC match (M3) and Shootout habits (M54). Keep the other six.",
+  "fixPic": "fix/M62.jpg",
+  "fixNote": "The six that stay",
+  "fixKind": "screen mock",
+  "plan": [
+   "Ask Leo first: two of the five are his",
+   "Delete the three spare pages",
+   "Delete PC match and Shootout habits when M3 and M54 are in the game"
+  ],
+  "size": "small",
+  "question": "Cut the match test pages from eleven to six?",
+  "options": [
+   "Yes, three now and two later",
+   "Only delete Dribble on a stick",
+   "Keep all eleven"
+  ],
+  "sure": "reasoned",
+  "proof": "Counted the list in today's version and read what each page does. Did not play all eleven.",
+  "links": [
+   "M3",
+   "M29",
+   "M54",
+   "M58",
+   "M66"
+  ],
+  "files": [
+   "lib/adminRegistry.ts",
+   "app/star-update-dev/page.tsx",
+   "app/star-dribble-stick-dev/page.tsx",
+   "app/star-pc-match-dev/page.tsx",
+   "app/star-shootout-dev/page.tsx"
+  ]
+ },
+ {
+  "id": "M63",
+  "title": "Automatic checks that fail",
+  "verdict": "fix",
+  "problem": "Some of the game's automatic checks are always red. When red is normal, nobody notices the day it means a real bug for players.",
+  "now": "632 checks: 620 pass, 10 fail, 2 are too slow to finish. Only two failures could be a real fault: build-ups in big moments, and our own long-shot drawings. Five earlier failures pass now.",
+  "nowPic": "now/M63.jpg",
+  "nowNote": "Drawn from the counts",
+  "fix": "Look at the two possible faults first. Update the seven that look out of date or are for team tools. The five-a-side one goes with the old game (M58). Speed up the two slow ones. Then nothing goes live while one is red.",
+  "fixPic": "fix/M63.jpg",
+  "fixNote": "The order, and the new rule",
+  "fixKind": "drawing",
+  "plan": [
+   "Check the two possible faults by eye and fix them",
+   "Update the seven others",
+   "Shorten the two slow checks",
+   "Run every check before each go-live"
+  ],
+  "size": "medium",
+  "question": "Clear every failing check, then never go live with one red?",
+  "options": [
+   "Yes, clear them all and add the rule",
+   "Only look at the two possible faults",
+   "Leave them"
+  ],
+  "sure": "measured",
+  "proof": "Ran them all between 24 and 28 December. Today I re-ran only the failures and the new ones.",
+  "links": [
+   "M58"
+  ],
+  "files": [
+   "tests/star/fhr.mts",
+   "tests/star/longRangeRules.mts",
+   "tests/star/buildupLanding.mts",
+   "tests/star/realGoals.mts",
+   "tests/star/footballTwitter.mts",
+   "tests/star/teamBoard.mts",
+   "tests/star/teamRoomBots.mts",
+   "tests/star/adminMarketing.mts",
+   "tests/star/noStatsbomb.mts",
+   "tests/star/lifeArcs.mts",
+   "tests/star/nudgeSafeRange.mts"
+  ]
+ },
+ {
+  "id": "M66",
+  "title": "Match feel switch",
+  "verdict": "fix",
+  "problem": "Match feel is what makes a kick hit home: a tiny freeze, a flash, a thud. Players can switch it off in Settings, or lose it by tapping All old.",
+  "now": "On for everyone who has not touched it. The switch sits in Settings, Updates, Oct 13 gameplay update. Anyone who once tapped Old still plays without it.",
+  "nowPic": "now/M66.jpg",
+  "nowNote": "Match feel, last row, set to New",
+  "fix": "Make it simply the game: on for everybody, no switch. In October you asked to keep the switch; in November you ruled that single features get none. The other four rows in that box stay for now.",
+  "fixPic": "fix/M66.jpg",
+  "fixNote": "The same box without the Match feel row",
+  "fixKind": "screen mock",
+  "plan": [
+   "Remove the row and the old version",
+   "Phones set to Old get it too",
+   "Play one match and check a kick, a save and a goal"
+  ],
+  "size": "small",
+  "question": "Make Match feel permanent and remove its switch?",
+  "options": [
+   "Yes, permanent, no switch",
+   "Keep the switch, for the team only",
+   "Keep the switch for everyone"
+  ],
+  "sure": "reasoned",
+  "proof": "Saw the row in Settings and read today's version. How it feels needs your hand and ear, not mine.",
+  "links": [
+   "E4",
+   "M62"
+  ],
+  "files": [
+   "lib/star/matchFeel.ts",
+   "lib/star/lookRows.ts",
+   "components/star/UpdatesPanel.tsx",
+   "lib/star/oct13Update.ts",
+   "components/star/CanvasMatch.tsx"
+  ]
+ },
+ {
+  "id": "M67",
+  "title": "Real moments in your matches",
+  "verdict": "decide",
+  "problem": "Real moments gives you a chance copied from a real match, every player where he really stood. It is built but off, so players never get one.",
+  "now": "The highlights rebuild around it is already on for everyone. If you switched real moments on, a striker would get about 1 chance in 20, not the 1 in 10 Settings promises. This month's new chance mix halved it.",
+  "nowPic": "now/M67.jpg",
+  "nowNote": "Both switches. Since today only the team sees them",
+  "fix": "Put it back to 1 in 10, then play three matches with it on. If you like them, turn it on for everyone and delete both switches. It is a download of about 1.5 MB, so load it quietly in the background.",
+  "fixPic": "fix/M67.jpg",
+  "fixNote": "One of the real chances, played on our pitch",
+  "fixKind": "drawing",
+  "plan": [
+   "Set the share back to about 1 in 10",
+   "You play three matches and mark any bad ones",
+   "Turn it on for everyone",
+   "Delete both switches"
+  ],
+  "size": "small",
+  "question": "Turn real moments on for everyone, about 1 chance in 10?",
+  "options": [
+   "Yes, after I play three matches",
+   "Yes, straight away",
+   "No, drawn chances only"
+  ],
+  "sure": "measured",
+  "proof": "Ran 100 pretend matches per setting: 5 to 5.5% of a striker's open-play chances, 2 to 4% of a winger's.",
+  "links": [
+   "E4",
+   "M5"
+  ],
+  "files": [
+   "lib/star/fhr/realMomentHighlights.ts",
+   "lib/star/fhr/realMomentToggle.ts",
+   "lib/star/fhr/toggle.ts",
+   "components/star/FhrSwitchRow.tsx",
+   "components/star/RealMomentsRow.tsx"
+  ]
+ },
+ {
+  "id": "M68",
+  "title": "Daily real goal",
+  "verdict": "done",
+  "problem": "Would one real goal a day give players a reason to come back? You already said yes, and it is built. It goes out with the next go-live.",
+  "now": "Today's goal shows on Home after three matches. You watch a short film of it, then score it yourself. It pays one energy can a day and counts your streak. You asked for it on 24 December.",
+  "nowPic": "now/M68.jpg",
+  "nowNote": "Today's goal, on the right of your player on Home",
+  "fix": "Nothing to build. Two loose ends: the list of goals ends on 19 February and then starts again, so add more before then. And 411 real-goal levels still sit on a test page only the team can open.",
+  "fixPic": null,
+  "fixNote": null,
+  "fixKind": null,
+  "plan": [
+   "Add more goals to the list before 19 February",
+   "Tidy the title that runs under Watch again (with M60)",
+   "Only if you want them: give the 411 levels the game's look and a way in"
+  ],
+  "size": "small",
+  "question": "Leave the 411 real-goal levels on the test page for now?",
+  "options": [
+   "Yes, the daily goal is enough",
+   "No, give the levels to players too",
+   "Delete the levels"
+  ],
+  "sure": "seen",
+  "proof": "Today: saw it on Home, watched the film and opened the chance on a phone-size screen. I did not take the shot.",
+  "links": [
+   "M60",
+   "M67"
+  ],
+  "files": [
+   "components/star/DailyGoal.tsx",
+   "components/star/DailyGoalTile.tsx",
+   "lib/star/realGoalDaily.ts",
+   "app/star-real-goals-dev/page.tsx",
+   "lib/star/realGoalPaths.ts"
   ]
  }
 ]
