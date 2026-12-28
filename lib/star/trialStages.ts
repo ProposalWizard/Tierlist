@@ -462,8 +462,10 @@ export function penaltyRampFor(rep: number, reps: number): { keeperStrength: num
 // ── Through the gate (training's technique drill, 1 Oct 2026) ─────────────
 
 /** The first ball anybody ever strikes: close, wide and dead ahead, for
- *  everybody, whatever the trial rolled (card G4, 25 Dec 2026). */
-export const FIRST_GATE: TechniqueDrillConfig = { gateDistance: 13, gateWidth: 4.9, gateOffset: 0, maxHeight: 1.6 };
+ *  everybody, whatever the trial rolled (card G4, 25 Dec 2026). Any height
+ *  counts: a full pull struck dead centre is 1.8 m up at the cones, and on the
+ *  screen it plainly goes between them (training's 1.6 m called that a miss). */
+export const FIRST_GATE: TechniqueDrillConfig = { gateDistance: 13, gateWidth: 4.9, gateOffset: 0, maxHeight: 6 };
 
 /**
  * The gate for one rep after the first: training's own `techniqueDrill`, on the rung the

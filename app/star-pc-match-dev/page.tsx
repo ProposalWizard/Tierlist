@@ -36,7 +36,7 @@ import { loadPlaySettings } from "@/lib/star/playArea";
 import type { RadarTick } from "@/lib/star/hiddenMatch";
 import type { Scenario, ScenarioKind } from "@/lib/star/canvasEngine";
 import { autoKickOf } from "@/lib/star/penaltyTaking";
-import ElevenRadar, { MomentumBar, US, THEM, YOU_RING, toRadar, type ChancePicture, type RadarMan } from "./ElevenRadar";
+import ElevenRadar, { MomentumBar, US, THEM, YOU_RING, toRadar, type ChancePicture, type RadarMan } from "@/components/star/ElevenRadar";
 import "./pcmatch.css";
 
 /** The career's 3D camera angle (Match3DLayer's CAREER_3D_TILT). */

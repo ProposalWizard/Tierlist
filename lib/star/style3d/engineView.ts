@@ -821,6 +821,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   };
   /** The ball's middle ahead of his ankle bone at contact (his metres), so that the boot's own skin just touches it: measured off the skin, a 1.05 ball. */
   const BALL_AHEAD: Record<string, number> = { kick_r: 0.211, kick_l: 0.22, shot_r: 0.22, shot_low: 0.22, pass_inside: 0.172, pass_lofted: 0.248, chip: 0.25 };
+  /** ...and how much further ahead today's ball sits than that one (28 Dec 2026: it is bigger, so his boot stops sooner). */
+  const BALL_MORE = BALL_R * (SIZE3D.ball - 1.05);
   /** Pitch metres from his root to the ball at contact in `clip`, turned by `yaw`, at size `fs` (null: not calibrated). */
   const footToBall = (b: Body, clip: string, fs: number, yaw = b.yaw): { x: number; y: number } | null => {
     const f = b.footAt?.[clip];
@@ -829,7 +831,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const ci = info(clip);
     const ax = ci?.ball && ci.contactPoint ? (ci.ball[0] - ci.contactPoint[0]) * b.k : 0;
     const az = BALL_AHEAD[clip] !== undefined ? BALL_AHEAD[clip] * b.k : ci?.ball && ci.contactPoint ? (ci.ball[1] - ci.contactPoint[2]) * b.k : 0;
-    const lx = (f[0] + ax) * fs, lz = (f[1] + az) * fs;
+    const lx = (f[0] + ax) * fs, lz = (f[1] + az) * fs + BALL_MORE;
     // three: X = x - CX, Z = y; a turn of yaw about up
     return { x: lx * Math.cos(yaw) + lz * Math.sin(yaw), y: -lx * Math.sin(yaw) + lz * Math.cos(yaw) };
   };

@@ -33,7 +33,9 @@ export function audioContext(): AudioContext | null {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     setAmbientSession();
-    try { ctx = new AC(); } catch { return null; }
+    // the opening may have made it already, before any code had loaded (loading/introSound.ts): one context, shared
+    const w = window as unknown as { __kibAudio?: AudioContext };
+    try { ctx = w.__kibAudio ?? (w.__kibAudio = new AC()); } catch { return null; }
     // iOS unlocks audio only inside a touch: unlock on the first one, then stop listening.
     const unlock = () => {
       if (!ctx || ctx.state === "running") {

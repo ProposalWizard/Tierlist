@@ -152,7 +152,8 @@ export default function TrialPass({ trial, skills, onDone }: {
   const slots: SlotState[] = scores.map(q => (found(q) ? "scored" : "missed"));
 
   return (
-    <div className="w-full" data-trial-pass={phase} data-trial-pass-go={go}>
+    // data-pitch-fit: the frame's own 56 px (TrialFrame.tsx) and the credit's two lines under a real moment.
+    <div className="w-full" data-trial-pass={phase} data-trial-pass-go={go} data-pitch-fit="86">
       <TrialBoard
         title="You"
         left={<TrialSlots states={slots} total={REPS.vision} />}

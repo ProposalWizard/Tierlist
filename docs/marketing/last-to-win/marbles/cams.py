@@ -11,7 +11,7 @@ if NUDGE:
 CROSS=next(i for i in range(n_-90,len(G)) if G[i].max()>K.LEN-12.5)/60 if False else FIRST
 RANK=[int(q) for q in np.argsort(-G[n_-1])];CAST=['ARSENAL','MAN CITY','LIVERPOOL','CHELSEA','BRIGHTON','MAN UNITED','SPURS','VILLA','LEEDS','NEWCASTLE','PALACE','HULL','BRENTFORD','BOURNEMOUTH','EVERTON','FOREST','FULHAM','COVENTRY','SUNDERLAND','IPSWICH'];NAME=[None]*20
 # who is which ball, run by run: the balls that lead get the clubs with the best known chants. Anyone left over fills the gaps.
-BALL={17:{18:'LIVERPOOL',14:'MAN UNITED',10:'ARSENAL',0:'CHELSEA',13:'SPURS',11:'MAN CITY',19:'NEWCASTLE',5:'EVERTON',15:'PALACE',16:'LEEDS',17:'VILLA'}}.get(seed)
+BALL={17:{18:'LIVERPOOL',14:'ARSENAL',10:'CHELSEA',0:'NEWCASTLE',13:'SPURS',11:'MAN CITY',19:'EVERTON',5:'PALACE',15:'VILLA',16:'LEEDS',17:'BRIGHTON',3:'MAN UNITED'}}.get(seed)      # Harry, 28 Dec 2026: no United in the top five in this one
 if BALL:
     _r=[c for c in CAST if c not in BALL.values()];CAST=[BALL[q] if q in BALL else _r.pop(0) for q in RANK]
 for k,q in enumerate(RANK): NAME[q]=CAST[k]
@@ -39,6 +39,7 @@ def pt(s,out=0.,z=0.):
 # shots: from (second of the race), kind
 # shots by where the race is, not by the clock, so any run films itself: (metres down the track, kind)
 BYS=[(12,'front'),(46,'pegs'),(74,'chase'),(97,'side'),(117,'chase'),(138,'high'),(158,'front'),(172,'wall'),(196,'side'),(222,'half'),(243,'steps'),(267,'high'),(291,'chase'),(322,'front'),(342,'wall2'),(362,'chase'),(386,'high'),(410,'chase2'),(441,'goal')]
+if seed!=22: BYS=[(147,k) if a==138 else (a,'over') if a==196 else (a,k) for a,k in BYS]      # past the swinging ball's post before cutting; over the top where the track splits
 SHOTS=[(0,'grid')]
 for _s,_k in BYS:
     _t=float(np.argmax(FOC>=_s))/60
@@ -55,6 +56,7 @@ def camera(v):
     if kd=='front2': return pt(s+9.6,1.4,5.4),pt(s-4.8,0,.1),21,0
     if kd=='side': return pt(s+4.5,-11.5+1.5*e,8.4),pt(s-.8,0,.2),19,0
     if kd=='high': return pt(s-5.5,-9.0,14.5-2.0*e),pt(s+.8,0,0),20,0
+    if kd=='over': return pt(s-7.6+1.0*e,.2,10.2),pt(s+1.4,0,.2),20,0
     if kd=='pegs': return pt(s+8.5,-.6,8.4-1.0*e),pt(s-2.6,0,0),20,0
     if kd in('wall','wall2'):      # from beyond the free-kick wall, looking up at them coming through it
         W_=K.WALLS[0 if kd=='wall' else 1][0];k_=min(1,max(0,(s-W_-3)/10.));return pt(W_+7.8+10.5*k_,.9,3.0+1.2*k_),pt(max(W_-.4,s-3.0),0,.9),21,0
@@ -62,7 +64,7 @@ def camera(v):
     if kd=='half': return pt(K.HALF+10.0-1.8*e,-1.0,5.6-.8*e),pt(K.HALF-3.4,0,-.4),19,0
     g=Vector(K.C3[-1]);w=max(0,v-VEND);LX=float(K.at(K.LEN-4.9)[0]);M=marbles(t)[0]
     if t<TOPT:      # coming home: from under the crossbar, looking back up the last straight
-        k=min(1,max(0,(t-a)/(TOPT-a)));k=k*k*(3-2*k);return Vector((LX+.2,g.y-.4,g.z+6.6-.8*k)),Vector((LX-14+5.5*k,0,g.z+.3)),20,0
+        k=min(1,max(0,(t-a)/(TOPT-a)));k=k*k*(3-2*k);return Vector((LX+.2,g.y-.4,g.z+(6.6-.8*k if seed==22 else 4.9-.5*k))),Vector((LX-14+5.5*k,0,g.z+.3)),20,0
     win=M[RANK[0]];my=(win.y+M[RANK[1]].y)/2;top_=Vector((LX-1.9,my*.75,g.z+7.6)),Vector((LX-.55,my*.75,g.z))
     if w<=.55: return top_[0],top_[1],22,0      # straight down on the goal line, in slow motion
     q=min(1,(w-.55)/1.0);q=q*q*(3-2*q);B_=Vector((win.x-4.4,win.y-1.0,win.z+3.6));return top_[0].lerp(B_,q),top_[1].lerp(win+Vector((0,0,.5)),q),22+6*q,0
