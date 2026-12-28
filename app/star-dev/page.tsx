@@ -151,6 +151,7 @@ import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
 import ManagerChat from "@/components/star/ManagerChat";
+import { withLiveOpponents } from "@/lib/star/opponentStrength";
 import { signingNews, newsForMatch, rivalNews, caughtNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
 import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
@@ -2288,6 +2289,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // Keyed on the club list itself, so it re-runs exactly when the division
     // changes rather than on every state change.
   }, [career?.league?.map(t => t.name).join("|"), career?.leagueSquads?.length]);
+
+  // A club's strength in the cups and Europe is the one in the league table (lib/star/opponentStrength.ts):
+  // read again whenever the squads or the table change, and when an old save opens.
+  useEffect(() => { setCareer(c => (c ? withLiveOpponents(c) : c)); }, [career?.league, career?.leagueSquads, career?.externalSquads]);
 
   // ── Your own club's full roster, not just its best twenty-ish ──
   //
