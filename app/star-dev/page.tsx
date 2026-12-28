@@ -269,6 +269,7 @@ import { periodDue, decide, applyDecision, syncIntl } from "@/lib/star/intl/care
 import { WatchedScreen } from "@/components/star/IntlKit";
 import YouthNotice from "@/components/star/YouthNotice";
 import WatchedResult, { type WatchedMatch } from "@/components/star/WatchedResult";
+import { whyOut } from "@/lib/star/missedMatch";
 import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
 import TournamentScreen from "@/components/star/TournamentScreen";
@@ -1643,7 +1644,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // you — and the week costs you sharpness while the manager softens a little.
   const handleWatchFromStands = useCallback(() => {
     if (!career || !nextFixture) return;
-    const { career: next, newlyUnlocked } = simulateMissedFixture(career, nextFixture);
+    const { career: next, newlyUnlocked, goals } = simulateMissedFixture(career, nextFixture);
     toastAchievements(newlyUnlocked);
     toastRatingChange(starsNow(career), starsNow(next));
     setCareer(next);
@@ -1664,6 +1665,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         myTeam: played.kind === "international" ? nationOf(career) : career.player.club,
         competition: played.kind && played.kind !== "league" ? fixtureLabel(played) : leagueNameFor(divisionOf(career)),
         away: selectionFor(career).away,
+        goals,
+        why: whyOut(career),
       });
       setPhase("watched");
       return;

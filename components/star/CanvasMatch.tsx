@@ -1,5 +1,6 @@
 "use client";
 import { stageScene, type ScenePicture } from "@/lib/star/scenePicture";
+import type { DribbleDrill } from "@/lib/star/dribbleDrill";
 import { isSwitchedOff, playableKind } from "@/lib/star/switchedOffKinds";
 import { KIB_CANS } from "@/lib/star/shopData";
 import { giveAndGoChance } from "@/lib/star/giveAndGo";
@@ -400,8 +401,9 @@ interface Props {
    * passes and a sideways swipe knocks it past. Same men, tackle and passes.
    */
   dribbleControl?: "swipe" | "stick";
-  /** TEST PAGES ONLY: every chance the match hands you is a dribble run. */
-  dribbleOnly?: boolean;
+  /** TEST PAGES ONLY: every chance the match hands you is a dribble run.
+   *  A `DribbleDrill` (the trial) is one run at the men it names, then its `onDone`. */
+  dribbleOnly?: boolean | DribbleDrill;
   /**
    * TEST PAGES ONLY (/star-vfx-lab-dev, Leo 15 Oct 2026): the picture to draw
    * for each moment (a kick, a save, the net...) instead of Match feel's — a
@@ -1504,6 +1506,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   dribbleControlRef.current = dribbleControl ?? "stick";
   const dribbleOnlyRef = useRef(dribbleOnly);
   dribbleOnlyRef.current = dribbleOnly;
+  /** The drill the run is for, if any (read live: the match loop keeps old closures). */
+  const dribbleDrill = () => (typeof dribbleOnlyRef.current === "object" ? dribbleOnlyRef.current : null);
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const tdStickLook = useCallback(() => tdStickRef.current, []);
@@ -3244,11 +3248,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * play area it was recorded with, so it replays exactly.
    */
   function frameScenario(sc: Scenario, replay = false) {
-    // Wide chances: New (lib/star/wideChances.ts) — a tight angle, a cutback
-    // or a penalty is watched side-on, like a corner. The real match and plain
+    // Wide chances (matchView.ts turnWideChance): a tight angle or a cutback
+    // is watched side-on, like a corner. The real match and plain
     // EnginePlay only: a feature with its own scene keeps its picture, and a
     // goal replay keeps the facing it was recorded in.
-    if (newViewRef.current && !replay && !sceneRef.current) turnWideChance(sc, !hasRunup(sc.kind), canvasHW());
+    if (newViewRef.current && !replay && !sceneRef.current) turnWideChance(sc, !hasRunup(sc.kind));
     facingRef.current = sc.facing ?? "up";
     // A feature that asks for its own close camera keeps it (scene.ownFrame).
     if (!newViewRef.current || sceneRef.current?.ownFrame) {
@@ -9094,7 +9098,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    */
   // Dribble duels: Old, no toggle (12 Oct 2026). The duels run is on /star-dribble-dev.
   const rollDribbleRun = (rng: () => number): { waveSizes: number[]; seed: number; duels?: boolean } => (
-    { waveSizes: pickWaveSizes(rng, { minRounds: 3 }), seed: Math.floor(rng() * 1e9) }
+    dribbleDrill() ? { waveSizes: dribbleDrill()!.waveSizes, seed: dribbleDrill()!.seed }
+      : { waveSizes: pickWaveSizes(rng, { minRounds: 3 }), seed: Math.floor(rng() * 1e9) }
   );
 
   /**
@@ -9108,9 +9113,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const car = careerRef.current;
     const run = newFpRun({
       pace: fp.duels ? (car?.skills.pace ?? 60) : 100,
-      oppStrength: fp.duels ? Math.round(oppStrengthRef.current ?? 70) : 100,
+      oppStrength: dribbleDrill()?.oppStrength ?? (fp.duels ? Math.round(oppStrengthRef.current ?? 70) : 100),
       waveSizes: fp.waveSizes, roster: fpRosterRef.current, rng: mulberry32(fp.seed),
-      mates: Math.round(getTuning("dribble.mates")),
+      mates: dribbleDrill()?.mates ?? Math.round(getTuning("dribble.mates")),
       ...(fp.duels ? { duels: true, dribbling: car?.skills.technique ?? 55 } : {}),
     });
     if (dribbleControlRef.current === "stick") {
@@ -9213,6 +9218,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     };
     // Frozen on screen through the beat that follows (cleared by loadScenario).
     setPhase("result");
+    const drill = dribbleDrill();
+    if (drill) { drill.onDone(result); return; }
     finishFpDribble(result);
   };
 
@@ -10487,7 +10494,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   useEffect(() => {
     if (!dribbleOnlyRef.current) return;
     const gen = sceneGenRef.current;
-    const t = window.setTimeout(() => { if (sceneGenRef.current === gen && phaseRef.current === "aim") loadScenario(false); }, 300);
+    const t = window.setTimeout(() => { if (sceneGenRef.current === gen && phaseRef.current === "aim") loadScenario(false); }, dribbleDrill() ? 0 : 300);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -10812,7 +10819,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const canvas = canvasRef.current;
       if (ru && !ru.arrived && canvas) {
         // Watched straight on ("up"), sideways on the screen is sideways along
-        // the goal line. Watched side-on (Wide chances: New) the goal line runs
+        // the goal line. Watched side-on the goal line runs
         // down the screen: "right" has pitch x going down, "left" going up.
         const vp = viewportRef.current;
         const f = facingRef.current;
@@ -11782,7 +11789,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             ) : tdReady ? (
               <div className="absolute inset-x-0 top-[10%] flex flex-col items-center gap-1.5 px-6 text-center">
                 <span className="bg-emerald-500 px-6 py-3 text-base font-black uppercase tracking-widest text-emerald-950" style={{ boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,.92)" }}>{tdRef.current?.stick ? "Push to start" : "Tap to start"}</span>
-                <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white">
+                {!dribbleDrill() && <span className="bg-black/70 px-3 py-1.5 text-[12px] font-bold leading-snug text-white">
                   {tdRef.current?.stick
                     ? (pcKeys ? `W A S D: run with the ball. Space: knock it past him.${mechOpen("skillMoves") ? " E: step-over." : ""} Click a team-mate: pass.`
                       : `Left thumb: run. Small push jogs, full push sprints. Flick it sideways to knock it past him.${mechOpen("skillMoves") ? " Right side, swipe down: step-over." : ""} Tap a team-mate: pass.`)
@@ -11791,9 +11798,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                       ? "He backs off and shows you one way. Sell him a step-over or a dropped shoulder, then go the other way — or flick past him the moment he plants."
                       : "He backs off and shows you one way. Drop a shoulder, then go the other way — or flick past him the moment he plants.")
                     : "Drag to steer. Flick to burst past him."}
-                </span>
+                </span>}
               </div>
-            ) : tdRef.current?.stick ? null : (
+            ) : tdRef.current?.stick || dribbleDrill() ? null : (
               <div className="absolute inset-x-0 bottom-0 px-2 pb-2">
                 <p className="bg-black/70 px-3 py-2 text-center text-[12px] font-bold leading-snug text-white">
                   {tdRef.current?.duels
