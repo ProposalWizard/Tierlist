@@ -19,7 +19,7 @@ export const EYE = {
   up: 1.62, back: 1.8, run: 11,
   /** The ball comes in this far to the crosser's side of straight ahead (degrees), you having started this far round the other way. */
   side: 10, side0: -50,
-  /** Where your head ends: this far to the crosser's side of the goal's middle, as you see it from there; and on the way it is this far in front of the ball (under 0: behind it, so it has less far to go). */
+  /** Where your head ends: this far to the crosser's side of the goal's middle, as you see it from there; and on the way it is this far in front of the ball (under 0: behind it, so it has less far to go); 0 while the lens is close on him. */
   end: 0, ahead: -8,
   /** The fastest your head turns by itself (degrees a second), and with reduced motion. */
   rate: 60, calmRate: 36,
@@ -80,7 +80,7 @@ function headTurn(a: EyeBall, s: { g0: number; sg: number }, rate: number): (t: 
     const t = t0 + i * dt;
     if (i === N || t >= a.D - 0.03) { raw[i] = end; continue; }
     const b = a.at(eyeBallT(t, a.D)), q = eyeAt(a, s, t), be = wrap((Math.atan2(b.x - q.x, q.y - b.y) - s.g0) / RAD);
-    const d = be - s.sg * EYE.ahead - raw[i + 1];
+    const d = be - s.sg * EYE.ahead * smooth((t + 0.1) / (EYE.openTo * a.D + 0.1)) - raw[i + 1];
     raw[i] = raw[i + 1] + Math.sign(d) * Math.min(Math.abs(d), rate * dt);
   }
   const at = (g: number) => { if (g < 0) return raw[0] + (raw[0] - raw[1]) * -g; const h = Math.min(N, g), i = Math.min(N - 1, Math.floor(h)); return raw[i] + (raw[i + 1] - raw[i]) * (h - i); };
