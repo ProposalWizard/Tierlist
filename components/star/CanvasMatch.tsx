@@ -2258,6 +2258,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (captainBox) { captainBoxShown.current = true; return; }
     if (!captainBoxShown.current || phase === "aim") return;
     captainBoxShown.current = false;
+    // The match opens on "aim" for a moment before the commentary comes up. That is not a chance, and counting it
+    // meant nobody ever saw the box.
+    if (phase === "feed" || phase === "postmatch") return;
     setCoached((c) => {
       const next = { ...c, captain: true };
       try { localStorage.setItem("star-first-coached", JSON.stringify(next)); } catch { /* fine */ }
