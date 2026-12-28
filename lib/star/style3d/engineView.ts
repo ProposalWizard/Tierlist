@@ -51,6 +51,7 @@ import { careerBody, REAL_MEN, realHeight, standTall, touchShift, type Touch } f
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
+import { knownPerson } from "../people/known";
 import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
 import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { strideKey } from "../three3d/stride";
@@ -193,6 +194,8 @@ const numberFor = (sid: string): number => {
 };
 
 type Body = {
+  /** The real player he is (EngineFrameFigure.who); absent: a slot with nobody named in it. */
+  who?: string;
   p: Person3D; play: ClipPlayer; look: PersonLook;
   sid: string; as?: string; kitKey: string; faceUrl?: string; faceAsked?: boolean;
   x: number; y: number; vx: number; vy: number; yaw: number;
@@ -274,7 +277,7 @@ type Body = {
 /** The keeper's height against his team-mates (Harry, 13 Oct 2026: "a little bit taller"): 1.07 = about 13 cm on 1.8 m. */
 const KEEPER_TALL = 1.07;
 
-export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; /** How big the ground is and how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
+export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; /** How big the ground is and how wet the day (lib/star/matchGround.ts). */ place?: MatchPlace; /** Who is likely to be seen (squad ids, your team first): their bodies are made ready before the first chance. */ people?: readonly string[]; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
   const tier = o.tier ?? quality3dTier();
   const prof = TIER_PROFILES[tier];
@@ -779,9 +782,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((i) => [`def${i}`, `mate${i}`]),
     "run0", "run1", "run2", "run3"];
   // Style A match men (homeMen): each his own head, build, height, skin, hair and boots (lib/star/playerLook.ts)
-  const manLook = (sid: string) => playerLookFor({ id: sid, position: sid === "keeper" ? "GK" : undefined });
+  // …and he is the same man in every chance and on every other screen: his looks come from his squad id (`who`), not from the
+  // slot he fills in this chance (RUL-3D-030). A mode with no squads has only the slot.
+  const manLook = (sid: string, who = sid) => playerLookFor({ id: who, position: sid === "keeper" ? "GK" : undefined });
   const headOf = (sid: string): ToonHead | undefined => (toonOn ? storyMan(sid)?.head ?? (sid === "you" ? toonYou().head : homeMen ? manLook(sid).head : toonHeadFor(sid)) : undefined);
-  const spareQueue = LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
+  const spareQueue = toonOn && homeMen && !storyOn() && o.people?.length
+    ? [toonYou().head, ...o.people.slice(0, Math.max(6, SPARE_TARGET) - 1).map((id) => manLook("mate0", id).head)]
+    : LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
   for (let i = 0; i < 6 && spareQueue.length; i++) spares.push(buildShell(spareQueue.shift()));
   const topUpSpares = () => { if (spareQueue.length && built < SPARE_TARGET + 6) spares.push(buildShell(spareQueue.shift())); };
   /** Hold the hips over his spot: a clip's own travel (a step into a pass, a run-up) never walks him off where the 2D put him. */
@@ -847,9 +854,22 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     fig.kickFoot < 0 ? (b.play.has("kick_l") ? "kick_l" : null) : (b.play.has("kick_r") ? "kick_r" : null);
   /** Where the run-up clip is held while the strike screen waits: settled over the ball (kickPlay.ts). */
   const runHold = (clip: string) => Math.max(0.05, settledAt(clip, info(clip)?.contact ?? 1.37));
-  const makeBody = (sid: string, shirt: string, shorts: string): Body => {
-    const st = storyMan(sid);
-    const ml = st ?? (homeMen && sid !== "you" ? manLook(sid) : null);
+  /** Numbers for real players: one that suits his place in the team, his for the match, and never two the same in one shirt. */
+  const shirtNumbers = new Map<string, number>();
+  const numberOf = (sid: string, who?: string): number => {
+    if (!who || storyNumber(sid)) return numberFor(sid);
+    const side = /^(def|chase|td\d)/.test(sid) ? "them" : "us", key = `${side}:${who}`, had = shirtNumbers.get(key);
+    if (had) return had;
+    const pos = knownPerson(who)?.position ?? "", used = new Set([...Array.from(shirtNumbers).filter(([k]) => k.startsWith(side)).map(([, n]) => n), ...(side === "us" ? [1, 9] : [1])]);
+    const like = /CB$/.test(pos) ? [4, 5, 6, 15] : /^[LR]B$|WB$/.test(pos) ? (pos.startsWith("L") ? [3, 12, 23] : [2, 22, 24]) : /DM$/.test(pos) ? [6, 16, 4] : /^[LR][WM]$/.test(pos) ? [11, 7, 17, 21] : /ST$|CF$/.test(pos) ? [9, 19, 18, 20] : [8, 10, 14, 25];
+    let n = like.find((k) => !used.has(k)) ?? 2;
+    while (used.has(n)) n++;
+    shirtNumbers.set(key, n);
+    return n;
+  };
+  const makeBody = (sid: string, shirt: string, shorts: string, who?: string): Body => {
+    const st = storyMan(sid), me = who ?? sid;
+    const ml = st ?? (homeMen && sid !== "you" ? manLook(sid, me) : null);
     const tb = toonOn ? (sid === "you" && !st ? toonYou().body : ml ? ml.body : toonBodyFor(sid)) : undefined;
     const th = toonOn ? (sid === "you" && !st ? toonYou().head : ml ? ml.head : toonHeadFor(sid)) : undefined;
     const spare = bin(th).pop();
@@ -864,7 +884,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const look: PersonLook = {
       skin: toonOn ? (sid === "you" && !st ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
       hair: toonOn ? (sid === "you" && !st ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
-      kit: storyKit(shirt, shorts) ?? { shirt, trim: shorts }, number: st && !st.number ? null : numberTex(numberFor(sid)),
+      kit: storyKit(shirt, shorts) ?? { shirt, trim: shorts }, number: st && !st.number ? null : numberTex(numberOf(sid, who)),
       ...(st?.plain ? { suit: { coat: shirt, trousers: shorts, shirt: st.plain, tie: st.plain, shoes: st.boots } } : {}), // his own clothes (the cage, the garages)
       // his haircut and beard (bald, waves, cornrows, stubble, beard off: playerLook.ts → people/likeness.ts)
       ...(ml ? { hairCut: ml.hairCut, browDark: ml.browDark } : {}),
@@ -877,9 +897,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     plainHead(p, look.skin, look.hair ?? "#1b120c");
     // (a man of the story brings his own face; you and the squads have yours: toon/matchFace.ts)
     if (st) st.face?.(p);
-    else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
+    else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid === "you" ? sid : me, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
     if (homeMen && !oneBody) realHeight(p, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1);
-    if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(sid, ml as import("../playerLook").PlayerLook) : null; standTall(p, own, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
+    if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(me, ml as import("../playerLook").PlayerLook) : null; standTall(p, own, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
     relaxHands(THREE, p);
     if (!spare) giveRun(p);
     if (fb && !spare) addClips(THREE, p, fb as any);
@@ -900,12 +920,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };
   };
-  const bodyFor = (sid: string, shirt: string, shorts: string, face?: string): Body => {
+  let bodyFrame = 0;
+  const bodyFor = (sid: string, shirt: string, shorts: string, face?: string, who?: string): Body => {
     let b = bodies.get(sid);
+    // A real player keeps one body all match: when this chance puts somebody else in the slot, the man who was in it steps out
+    // (kept, unseen) and the one named comes in, wherever he was last. Only bodies nobody shows this frame are taken.
+    if (who && sid !== "you" && homeMen && !storyMan(sid) && b?.who !== who) {
+      const his = list.find((m) => m.who === who && m.seen !== bodyFrame);
+      if (b) { bodies.delete(sid); b.init = false; b.p.root.visible = false; }
+      if (his) { if (bodies.get(his.sid) === his) bodies.delete(his.sid); his.sid = sid; his.init = false; his.p.root.visible = true; bodies.set(sid, his); }
+      b = his;
+    }
     // story mode: "you" can be Marv for one kick and Jamie for the next. Each keeps his own body
     const as = sid === "you" ? storyMan(sid)?.key : undefined;
     if (as && b && b.as !== as) { bodies.delete(sid); bodies.set(`you:${b.as}`, b); b = bodies.get(`you:${as}`); if (b) { bodies.delete(`you:${as}`); bodies.set(sid, b); } }
-    if (!b) { b = makeBody(sid, shirt, shorts); b.as = as; bodies.set(sid, b); list.push(b); }
+    if (!b) { b = makeBody(sid, shirt, shorts, who); b.as = as; b.who = who; bodies.set(sid, b); list.push(b); }
     const key = `${shirt}|${shorts}`;
     if (b.kitKey !== key) { b.kitKey = key; b.look.kit = storyKit(shirt, shorts) ?? { shirt, trim: shorts }; dressPerson3d(THREE, b.p, b.look); }
     if (face && face !== b.faceUrl) {
@@ -1591,7 +1620,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const placeFigure = (fig: EngineFrameFigure, f: EngineFrame, dt: number, frameNo: number, at: { x: number; y: number }) => {
     // Faces: off. Photos fitted for a head seen face-on read as a pale mask from
     // this high camera (seen in the stills); at 60 px a plain head reads better.
-    const b = bodyFor(fig.sid, fig.shirt, fig.shorts, faces ? fig.face : undefined);
+    bodyFrame = frameNo;
+    const b = bodyFor(fig.sid, fig.shirt, fig.shorts, faces ? fig.face : undefined, fig.who);
     b.seen = frameNo;
     if (dt > 0) leans.putBack(b.p);
     b.tx = at.x; b.ty = at.y;
@@ -1727,7 +1757,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return `#${c.setHSL(hsl.h, 1, 0.56).getHexString()}`;
   };
   const placeKeeper = (k: NonNullable<EngineFrame["keeper"]>, f: EngineFrame, dt: number, frameNo: number) => {
-    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined);
+    const b = bodyFor("keeper", storyOn() ? k.shirt : neonKit(keeperShirt3d(k.shirt)), storyOn() ? k.shorts : neonKit(k.shorts), faces ? k.face : undefined, k.who);
     // never capped below full white by the Home light (its 0.95 cap keeps shorts from blooming; he can glow)
     const hu = (b.p.u as any).uHome?.value;
     if (hu && !sDraw) hu.z = 1.6;

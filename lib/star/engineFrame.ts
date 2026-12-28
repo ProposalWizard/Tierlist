@@ -34,6 +34,8 @@ export interface EngineFrameAct {
 export interface EngineFrameFigure {
   /** Who: "you", "follower", "run0", "mate1", "def2", "chase0"… (stable within a chance). */
   sid: string;
+  /** The real player he is (his squad id), when the match knows: his looks go with him from chance to chance and from screen to screen. */
+  who?: string;
   x: number;
   y: number;
   shirt: string;
@@ -83,6 +85,8 @@ export interface EngineFrameRun {
 }
 
 export interface EngineFrameKeeper {
+  /** The real keeper he is (his squad id), when the match knows. */
+  who?: string;
   x: number;
   y: number;
   /** Lean while patrolling (m, signed). */
@@ -108,7 +112,7 @@ export interface EngineFrameKeeper {
 /** The engine's keeper, as much of him as a frame needs. */
 export interface KeeperLike {
   x: number; y: number; dive: number; saveLunge: number; saveDir: number;
-  saveKind: SaveKind | null; idleT: number; who?: { face?: string } | null;
+  saveKind: SaveKind | null; idleT: number; who?: { id?: string; face?: string } | null;
 }
 
 /**
@@ -122,7 +126,7 @@ export function keeperFrame(
   act: EngineFrameAct | undefined, drawn: boolean,
 ): EngineFrameKeeper {
   return {
-    x: k.x, y: k.y, dive: k.dive, saveLunge: k.saveLunge, saveDir: k.saveDir, saveKind: k.saveKind,
+    ...(k.who?.id ? { who: k.who.id } : {}), x: k.x, y: k.y, dive: k.dive, saveLunge: k.saveLunge, saveDir: k.saveDir, saveKind: k.saveKind,
     idleT: k.idleT, shirt: kit.shirt, shorts: kit.trim, face: k.who?.face ?? face, act, drawn,
   };
 }

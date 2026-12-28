@@ -116,6 +116,7 @@ import { markGodMode, withGodMode } from "@/lib/star/godMode";
 import { moveToClub, squadPlayerFromHit, addToSquad, removeFromSquad, setDevStart, type PlayerSearchHit } from "@/lib/star/devTeam";
 import { computeSeasonAwardStats } from "@/lib/star/seasonAwards";
 import { fetchRealSquad, shouldUpgradeSquad, mergeSquadStats, refreshSquadPhotos, squadAfterFetch } from "@/lib/star/realSquad";
+import { knowPeople } from "@/lib/star/people/known";
 import { fetchLeagueSquads, mergeLeagueSquadStats, shouldUpgradeLeagueSquads, syncLeagueStrengthFromSquads, fetchFreeAgents, reconcileExternalSquads, isRealFetch, refreshLeagueSquadPhotos, relabelOutOfPosition, withoutPlayersElsewhere, addFullRoster } from "@/lib/star/leagueSquads";
 import { ageFetchedForCareer, ageOwnFetchedForCareer } from "@/lib/star/worldAgeing";
 import { hydrateSquads } from "@/lib/star/squadSaveCodec";
@@ -541,6 +542,11 @@ function cloudMarkOf(c: CareerState): string {
 
 function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersiveMode> }) {
   const [career, setCareer] = useState<CareerState | null>(null);
+  // Who is who, so a man has one face on every screen (lib/star/people/known.ts). Before anything below draws him.
+  useMemo(() => {
+    for (const s of career?.leagueSquads ?? []) knowPeople(s.players, s.club);
+    knowPeople(career?.squad, career?.player.club);
+  }, [career?.squad, career?.leagueSquads, career?.player.club]);
   // Fetch the other screens quietly once Home is up (lib/star/lazyScreen.ts).
   useEffect(() => preloadScreens([
     // The 3D phone's hand picture and the WebGL check first (two small pictures): the first Phone tap is instant (HousePhone.tsx).
@@ -4613,7 +4619,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
         <PcMatchLayout career={career}>
-          <Match3DLayer wide place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
+          <Match3DLayer wide people={(career.squad ?? []).filter(p => p.position !== "GK").slice(0, 14).map(p => p.id)} place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
             canCurve={canCurve}

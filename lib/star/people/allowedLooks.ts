@@ -15,6 +15,7 @@
  *
  * Pure: no three.js (the first screen loads it).
  */
+import { knownPerson, oneId } from "./known";
 import type { ToonBody, ToonHead } from "../style3d/toon/bodies";
 import type { HairTexture } from "../style3d/toon/hairStyles";
 import type { Heritage, HairId } from "./presets";
@@ -184,7 +185,9 @@ const BUILD = (pos = ""): [number, number, number] => /^(GK|KEEPER)$/.test(pos) 
  * His features never come apart: place → skin, hair texture and colour → a head that suits them. Between 21 and 38 his age does not
  * change which head he has.
  */
-export function wholeLook(w: Who): WholeLook {
+export function wholeLook(asked0: Who): WholeLook {
+  // (what the career knows of him fills in what this screen did not say)
+  const one = oneId(asked0.id), kn = knownPerson(one), w: Who = kn ? { ...asked0, id: one, nation: asked0.nation ?? kn.nation, age: asked0.age ?? kn.age, position: asked0.position ?? kn.position } : asked0;
   const id = w.id, age = w.age ?? Math.round(w.staff ? 34 + 30 * u01(id, "years") : 19 + 12 * u01(id, "years"));
   let mix = Object.entries(placesOf(w.nation)) as [Place, number][];
   if (w.skin !== undefined) {

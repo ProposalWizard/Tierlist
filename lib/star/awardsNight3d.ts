@@ -402,7 +402,7 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
   const modelOf = (id: string): PlayerModel => (id === "you" ? youModel : (["player", "player-buzz", "player-long"] as PlayerModel[])[Math.floor(guardRand(opts.seed, id.length * 31 + id.charCodeAt(0), 1) * 3)]);
   const models: PlayerModel[] = Array.from(new Set<PlayerModel>(winnerIds.map(modelOf)));
   if (models.length === 0) models.push("player");
-  const heads = toonHeadsFor(winnerIds.map((id) => (id === "you" ? { you: true } : { who: `awards-${id}` })));
+  const heads = toonHeadsFor(winnerIds.map((id) => (id === "you" ? { you: true } : { who: id })));
   const crestTex = new Map<string, THREE.Texture>();
   await Promise.all(Object.entries(opts.crests ?? {}).map(async ([id, url]) => {
     const tex = await loadCrestTexture(T, url);
@@ -436,7 +436,7 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
     const mine = id === "you";
     const p = makePerson3d(T, SkeletonUtils, bodyOf(modelOf(id)), anims, mine
       ? { outline, outlineNear, castShadow: prof.shadows, you: true }
-      : { outline, outlineNear, castShadow: prof.shadows, who: `awards-${id}` });
+      : { outline, outlineNear, castShadow: prof.shadows, who: id });
     const kit = opts.kits[id] ?? { shirt: "#e5e7eb", trim: "#111827" };
     if (mine) {
       dressPerson3d(T, p, {
