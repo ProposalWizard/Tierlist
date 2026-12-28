@@ -50,7 +50,7 @@ import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
-import { mssFlags, mssTestPage } from "@/lib/star/style3d/mss/flags";
+import { kick2d, mssFlags, mssKickBall, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
 import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { SetCard, SetToggle } from "./settingsKit";
@@ -198,9 +198,32 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   useEffect(() => {
     if (on && killRef.current && ev.current && statusRef.current === "ready" && !ev.current.holdsRenderer()) { rebuild(); return; }
     if (on && !killRef.current) build();
+    if (!on && kick2d.on && !killRef.current) { const t = window.setTimeout(build, 1500); return () => clearTimeout(t); }
+    mssKickBall.cut = !on && kick2d.on;
     ev.current?.setVisible(on && status !== "lost");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, status, build, boxN]);
+  // TRIAL (kick2d, test page only): in the 2D match the 3D shows only while you pick the spot on the ball
+  const [kick2dReady, setKick2dReady] = useState(false);
+  const onRef = useRef(on);
+  onRef.current = on;
+  const k2 = useRef<{ phase: string; up: boolean; drawn: EngineView | null }>({ phase: "", up: false, drawn: null });
+  const kickOnly = (v: EngineView, f: EngineFrame) => {
+    const k = k2.current, was = k.phase, still = f.kind !== "header" && f.kind !== "volley", show = f.phase === "contact" && still && mssKickBall.ball3d, t0 = performance.now();
+    k.phase = f.phase;
+    if (!v.holdsRenderer()) { setKick2dReady(false); if (k.up) { k.up = false; v.setVisible(false); } return; }
+    if (f.phase !== "contact") setKick2dReady(true); // never mid-screen: the picture you started on stays
+    // once for each 3D view, unseen: its pictures go to the phone's graphics now, not as the kick screen opens
+    const prep = k.drawn !== v && f.phase !== "contact", holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]");
+    if (show !== k.up && !prep) { k.up = show; v.setVisible(show); }
+    if (prep && holder) { holder.style.opacity = "0"; v.setVisible(true); }
+    if (show || prep || f.phase === "aim") v.frame(f); // (hidden, an aim is only noted: nothing is drawn)
+    if (prep) k.drawn = v;
+    if (prep && holder) { v.setVisible(false); holder.style.opacity = ""; }
+    if (show || prep) kick2d.log.push({ what: prep ? "prep" : was !== "contact" ? "first" : "kick", ms: performance.now() - t0 });
+  };
+  const kickOnlyRef = useRef(kickOnly);
+  kickOnlyRef.current = kickOnly;
   const checkAt = useRef(0);
   /** A shot is in the air (SHOT_RATE). */
   const shotNow = useRef(false);
@@ -229,6 +252,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     const b = f.ball;
     shotNow.current = f.phase === "flight" && !!b && (shotNow.current || (b.live && Math.hypot(b.vx, b.vy) > 14 && Math.min(b.y, 105 - b.y) < 38 && Math.abs(b.vy) > Math.abs(b.vx)));
     if (!v || statusRef.current === "lost") return;
+    if (!onRef.current) { if (kick2d.on && statusRef.current === "ready") { try { kickOnlyRef.current(v, f); } catch (e) { console.error("Kick screen in the 2D match: a frame failed", e); setKick2dReady(false); v.setVisible(false); } } return; }
     // once a second: still holding the renderer? (a 3D place left loading behind can take it) — build again, never a blank pitch
     const now = performance.now();
     if (now - checkAt.current > 1000) {
@@ -316,7 +340,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   // Looks only: the match steps the same ball through the same steps, on a slower clock. Whether you celebrate a goal
   // is the match's own choice (Settings); only the test page asks for it in a single chance.
   const mf = mssFlags();
-  const strike3d = on && status === "ready" && mf.kickScreen;
+  const strike3d = !on ? kick2d.on && kick2dReady && status === "ready" && mf.kickScreen : status === "ready" && mf.kickScreen;
   const flightSlow = on && status === "ready" && mf.flightSlow;
   const celebrate = on && status === "ready" && mssTestPage() && mf.celebCam;
   const hitStop = on && status === "ready" && mf.thump;

@@ -2604,6 +2604,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       prevPhase = f.phase;
       if (f.ball && (f.phase === "aim" || f.phase === "runup")) takerBall = f.air ? { ...f.air.spot } : { x: f.ball.x, y: f.ball.y };
       else if (f.phase !== "contact") takerBall = null;
+      if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } }; // (also while hidden: the 2D match shows the kick screen only)
       if (!visible) return;
       if (f.clubs) dressStands(f.clubs);
       gov.frame(performance.now());
@@ -2616,7 +2617,6 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
       // looking down your aim (the screen over it is see-through: ContactBall `see3d`)
       mssKick = false;
-      if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } };
       const kickBall = f.ball ?? (mssAim ? { x: mssAim.from.x, y: mssAim.from.y } : null); // the 2D hands no ball while the kick screen is up: it is where the aim began
       const still = f.kind !== "header" && f.kind !== "volley"; // a ball in the air keeps its own view below
       const low = kick.low = mssFlags().kickScreen && f.phase === "contact" && still && !!kickBall && mssKickBall.ball3d;
@@ -2638,7 +2638,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         kick.q.copy(mssCamObj.quaternion);
         mssCamObj.fov = v.fov; mssCamObj.aspect = camera.aspect; mssCamObj.updateProjectionMatrix(); mssCamObj.updateMatrixWorld();
         mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
-        kick.w = calm ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
+        kick.w = calm || mssKickBall.cut ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
       }
       // out again from the tap, so the kick itself is seen from the play distance
       // a ball that comes to you, from your own eyes (eyeView.ts): straight there, on the man who has it
