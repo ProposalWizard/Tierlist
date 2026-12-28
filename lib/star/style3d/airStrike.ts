@@ -45,10 +45,15 @@ export function airClipFor(kind: string, move: string | null | undefined, z: num
 export const airClipAt = (contact: number, left: number): number => Math.max(0, contact - AIR_HIT.lag - Math.max(0, left));
 /** ...and while the match holds the ball on his boot: `held` s to go of `total`. */
 export const airHitAt = (contact: number, held: number, total: number): number => { const u = total > 0.01 ? Math.max(0, Math.min(1, held / total)) : 0; return contact - AIR_HIT.lag * u * (2 - u); };
-/** Where his root goes for the hit (pitch m), facing `yaw` (0 = towards +y, + to his left), and how far he is lifted. `size`: his leg against AIR_LEG; `left`: off his left foot. */
-export function airStand(clip: AirClip, ball: { x: number; y: number; z: number }, yaw: number, size: number, left = false): { x: number; y: number; up: number } {
-  const m = AIR_MOVES[clip], [r, h, f] = m.ball, l = left ? -r : r, c = Math.cos(yaw), s = Math.sin(yaw);
-  return { x: ball.x - (l * c + f * s) * size, y: ball.y - (-l * s + f * c) * size, up: Math.max(-m.down * size, Math.min(m.up * size, ball.z - h * size - (m.ankle ? 0.35 * size : 0))) };
+/** Where his root goes for the hit (pitch m), facing `yaw` (0 = towards +y, + to his left), and how far he is lifted. `size`: his leg against AIR_LEG; `left`: off his left foot; `more`: the drawn ball's radius over the 11 cm these were measured with. */
+export function airStand(clip: AirClip, ball: { x: number; y: number; z: number }, yaw: number, size: number, left = false, more = 0): { x: number; y: number; up: number } {
+  const m = AIR_MOVES[clip], [r, h, f] = m.ball, l = (left ? -r : r) * size, a = f * size + (m.back ? -more : more), c = Math.cos(yaw), s = Math.sin(yaw);
+  return { x: ball.x - (l * c + a * s), y: ball.y - (-l * s + a * c), up: Math.max(-m.down * size, Math.min(m.up * size, ball.z - h * size - (m.ankle ? 0.35 * size : 0))) };
+}
+/** Where his ankle goes, from the ball's middle (m, his own directions): behind the ball, so that the boot stops at its skin. */
+export function airAnkle(clip: AirClip, size: number, left = false, more = 0): [number, number, number] {
+  const a = AIR_MOVES[clip].ankle ?? [0, 0, 0], d = Math.hypot(...a) || 1, k = size + more / d;
+  return [a[0] * k * (left ? -1 : 1), a[1] * k, a[2] * k];
 }
 /** How much of that lift he has, `t` s from the hit (before: below 0): up and down again, nothing with his feet on the grass. */
 export const airLift = (clip: AirClip, t: number): number => Math.max(0, 1 - (t / AIR_MOVES[clip].off) ** 2);

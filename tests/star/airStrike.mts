@@ -1,11 +1,13 @@
 // Your volley and header in 3D (lib/star/style3d/airStrike.ts): he is there on time, and his boot or his head is on the ball.
 import assert from "node:assert/strict";
-import { AIR_HIT, AIR_LEG, AIR_MOVES, airClipAt, airClipFor, airHitAt, airLift, airMeet, airStand, type AirClip } from "../../lib/star/style3d/airStrike";
+import { AIR_HIT, AIR_LEG, AIR_MOVES, airAnkle, airClipAt, airClipFor, airHitAt, airLift, airMeet, airStand, type AirClip } from "../../lib/star/style3d/airStrike";
 import { MIRROR, mirrorClip } from "../../lib/star/style3d/skillClips";
 import { addClips } from "../../lib/star/three3d/footballAnims";
 import { createLean } from "../../lib/star/style3d/boneLean";
 import { createReach } from "../../lib/star/style3d/reachPose";
+import { SIZE3D } from "../../lib/star/style3d/size3d";
 import { body, THREE } from "./runBody";
+const more = 0.11 * (SIZE3D.ball - 1);
 let n = 0; const ok = (name: string, f: () => void) => { f(); n++; console.log("  ok", name); };
 const all = Object.keys(AIR_MOVES) as AirClip[];
 ok("the move the match picked is the move he makes", () => {
@@ -30,18 +32,18 @@ for (const head of ["h1", "h4"]) {
   const worst: Record<string, number> = {}, near: Record<string, number> = {};
   for (const left of [false, true]) for (const [clip, zs] of [["volley", [0.5, 0.7, 0.9, 1.1, 1.2]], ["bicycle_kick", [1.4, 1.7, 2]], ["header_stand", [1.75, 2, 2.3]]] as [AirClip, number[]][]) for (const z of zs) for (const yaw of [0, 2.2]) {
     if (left && clip === "header_stand") continue;
-    const m = AIR_MOVES[clip], ball = { x: 3, y: 7, z }, to = airStand(clip, ball, yaw, size, left), S = left ? "Left" : "Right", sg = left ? -1 : 1;
+    const m = AIR_MOVES[clip], ball = { x: 3, y: 7, z }, to = airStand(clip, ball, yaw, size, left, more), S = left ? "Left" : "Right", sg = left ? -1 : 1;
     B.p.root.position.set(to.x, to.up, to.y); B.p.root.rotation.set(0, yaw, 0); leans.putBack(B.p);
     B.pose(clip + (left ? MIRROR : ""), B.info(clip).contact!);
-    if (m.ankle) { const dx = ball.x - to.x, dz = ball.y - to.y, c = Math.cos(yaw), q = Math.sin(yaw); reach.limb(B.p, `${S}UpLeg`, `${S}Leg`, `${S}Foot`, [dx * c - dz * q + m.ankle[0] * size * sg, z - to.up + m.ankle[1] * size, dx * q + dz * c + m.ankle[2] * size], [-0.35 * sg, 0.2, 1], 1); B.p.root.updateMatrixWorld(true); }
+    if (m.ankle) { const dx = ball.x - to.x, dz = ball.y - to.y, c = Math.cos(yaw), q = Math.sin(yaw); const k = airAnkle(clip, size, left, more); reach.limb(B.p, `${S}UpLeg`, `${S}Leg`, `${S}Foot`, [dx * c - dz * q + k[0], z - to.up + k[1], dx * q + dz * c + k[2]], [-0.35 * sg, 0.2, 1], 1); B.p.root.updateMatrixWorld(true); }
     const at = new THREE.Vector3(ball.x, ball.z, ball.y);
     const d = clip === "header_stand" ? B.at("Head").distanceTo(at) : Math.min(B.at(`${S}Foot`).distanceTo(at), B.at(`${S}ToeBase`).distanceTo(at));
     const key = `${clip}${left ? " left" : ""}`; worst[key] = Math.max(worst[key] ?? 0, d); near[key] = Math.min(near[key] ?? 9, d);
     leans.putBack(B.p);
   }
   console.log("   ", head, "leg", leg.toFixed(2), JSON.stringify(worst, (_, v) => (typeof v === "number" ? +v.toFixed(2) : v)));
-  // (the joint is about 3 cm under the boot's skin, the ball 11 cm across from its middle)
-  ok(`${head}: and not inside it`, () => { for (const [k, d] of Object.entries(near)) assert.ok(d > 0.12, `${k} ${d.toFixed(2)}`); });
-  ok(`${head}: his boot is on the ball`, () => { for (const [k, d] of Object.entries(worst)) assert.ok(d < (k.startsWith("header") ? 0.42 : 0.26), `${k} ${d.toFixed(2)}`); });
+  // (the joint is about 3 cm under the boot's skin, the ball 11 cm and `more` to its skin)
+  ok(`${head}: and not inside it`, () => { for (const [k, d] of Object.entries(near)) assert.ok(d > 0.12 + more, `${k} ${d.toFixed(2)}`); });
+  ok(`${head}: his boot is on the ball`, () => { for (const [k, d] of Object.entries(worst)) assert.ok(d < (k.startsWith("header") ? 0.42 : 0.26) + more, `${k} ${d.toFixed(2)}`); });
 }
 console.log(`airStrike: ${n} passed`);

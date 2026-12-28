@@ -70,7 +70,7 @@ import { followStep } from "./figureFollow";
 import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
 import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import { addRunClips, isOwnRun, runFacts, runInfoOf } from "./strideRun";
-import { AIR_HIT, AIR_LEG, AIR_MOVES, airClipAt, airClipFor, airHitAt, airLift, airMeet, airStand, type AirClip } from "./airStrike";
+import { AIR_HIT, AIR_LEG, AIR_MOVES, airAnkle, airClipAt, airClipFor, airHitAt, airLift, airMeet, airStand, type AirClip } from "./airStrike";
 import { createReach, glance, READY, readyPose, smooth as ease, SPREAD, spreadAt, spreadPose } from "./reachPose";
 import { lostStep, ON_BALL, touchLead, tripAt } from "./onTheBall";
 import { createLean } from "./boneLean";
@@ -1124,7 +1124,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   /** You, with a cross on its way to you: the volley or the header itself, on the match's clock (airStrike.ts). True while it has him. */
   const upForIt = (b: Body, f: EngineFrame, fig: EngineFrameFigure, dt: number): boolean => {
     const air = f.phase === "aim" ? f.air : null;
-    if (air && (f.kind === "volley" || f.kind === "header")) b.airWas = { kind: f.kind, ball: { x: air.spot.x, y: air.spot.y, z: (air.z ?? 1) + BALL_R } };
+    if (air && (f.kind === "volley" || f.kind === "header")) b.airWas = { kind: f.kind, ball: { x: air.spot.x, y: air.spot.y, z: (air.z ?? 1) + BALL_R * SIZE3D.ball } };
     else if (f.phase !== "flight" || chanceCut) { b.airWas = undefined; if (!b.air?.gone) b.air = undefined; }
     const was = b.airWas, struck = !!was && !air && f.phase === "flight";
     if (was && !b.air && (struck || (air && air.D - air.t <= AIR_HIT.lead && (was.kind === "volley" || air.move)))) {
@@ -1142,7 +1142,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (!m || m.gone) return false;
     const a = b.p.actions[m.name], cc = info(m.clip)?.contact ?? 0.5;
     if (!a || b.state !== `once:${m.name}`) { b.air = undefined; return false; }
-    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0 }; if (f.ball) m.ball = { x: f.ball.x, y: f.ball.y, z: f.ball.z + BALL_R }; }
+    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0 }; if (f.ball) m.ball = { x: f.ball.x, y: f.ball.y, z: f.ball.z + BALL_R * SIZE3D.ball }; }
     if (m.hit) {
       const held = fig.kickIn ?? 0;
       // the ball has gone: the rest of the move at its own pace
@@ -1628,7 +1628,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a cross to you: to the spot where his boot or his forehead is on the ball
     let airUp = 0;
     if (b.air && !b.air.gone) {
-      const m = b.air, cc = info(m.clip)?.contact ?? 0.5, t = b.p.actions[m.name].time, to = airStand(m.clip, m.ball, m.yaw, legOf(b) / AIR_LEG, m.left), e = ease((t - m.from) / Math.max(0.05, cc - AIR_HIT.lag * 0.5 - m.from));
+      const m = b.air, cc = info(m.clip)?.contact ?? 0.5, t = b.p.actions[m.name].time, to = airStand(m.clip, m.ball, m.yaw, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), e = ease((t - m.from) / Math.max(0.05, cc - AIR_HIT.lag * 0.5 - m.from));
       const nx = m.x + (to.x - m.x) * e, ny = m.y + (to.y - m.y) * e;
       b.vx = 0; b.vy = 0; b.x = nx; b.y = ny;
       airUp = to.up * airLift(m.clip, t - cc);
@@ -1645,9 +1645,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.p.root.scale.setScalar(fs);
     if (dt > 0 && b.air && !b.air.gone && AIR_MOVES[b.air.clip].ankle) {
       // the last of the way: his own boot onto the ball
-      const m = b.air, k = AIR_MOVES[m.clip].ankle!, z = legOf(b) / AIR_LEG, c = Math.cos(b.yaw), q = Math.sin(b.yaw), r = b.p.root.position, dx = m.ball.x - CX - r.x, dz = m.ball.y - r.z;
+      const m = b.air, k = airAnkle(m.clip, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), c = Math.cos(b.yaw), q = Math.sin(b.yaw), r = b.p.root.position, dx = m.ball.x - CX - r.x, dz = m.ball.y - r.z;
       const w = airMeet(b.p.actions[m.name].time - (info(m.clip)?.contact ?? 0.5));
-      if (w > 0) { b.p.root.updateMatrixWorld(true); const S = m.left ? "Left" : "Right", sg = m.left ? -1 : 1; reachFor.limb(b.p, `${S}UpLeg`, `${S}Leg`, `${S}Foot`, [dx * c - dz * q + k[0] * z * sg, m.ball.z - r.y + k[1] * z, dx * q + dz * c + k[2] * z], [-0.35 * sg, 0.2, 1], w); }
+      if (w > 0) { b.p.root.updateMatrixWorld(true); const S = m.left ? "Left" : "Right"; reachFor.limb(b.p, `${S}UpLeg`, `${S}Leg`, `${S}Foot`, [dx * c - dz * q + k[0], m.ball.z - r.y + k[1], dx * q + dz * c + k[2]], [m.left ? 0.35 : -0.35, 0.2, 1], w); }
     }
     b.p.root.visible = true;
   };
@@ -1742,7 +1742,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const q = b.spread, leg = legOf(b), w = ease(q.t / SPREAD.out) * (q.met === undefined ? 1 : 1 - ease((q.t - q.met - (q.holds > 0 ? 0.7 : SPREAD.hold)) / SPREAD.up)), c = Math.cos(b.yaw), n = Math.sin(b.yaw), step = (q.y - SPREAD.back * leg) * w; // a step out to it, or back from it
       b.p.root.position.x += step * n; b.p.root.position.z += step * c;
       const dx = q.x - step * n, dz = q.y - step * c; // the ball from where he is drawn, turned into his own frame
-      if (dt > 0) spreadPose(reachFor, b.p, w, [dx * c - dz * n, q.z + BALL_R, Math.max(dx * n + dz * c, 0.2 * leg)], ease(q.holds));
+      if (dt > 0) spreadPose(reachFor, b.p, w, [dx * c - dz * n, q.z + BALL_R * SIZE3D.ball, Math.max(dx * n + dz * c, 0.2 * leg)], ease(q.holds));
     }
     b.p.root.visible = true;
   };
@@ -2827,7 +2827,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = legOf(rb) / 0.756, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
           if (pace > 0.8) carry.u = ((((ra.time - (info(rb.state)?.plants?.R?.[0]?.[0] ?? 0)) / T + ON_BALL.early) % 1) + 1) % 1;
           carry.w = Math.min(1, carry.w + dt / ON_BALL.blend);
-          const e = carry.w * carry.w * (3 - 2 * carry.w), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k, x = -ON_BALL.across * k;
+          const e = carry.w * carry.w * (3 - 2 * carry.w), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k + BALL_MORE, x = -ON_BALL.across * k;
           v.x += (rb.x - CX + lead * q + x * c - v.x) * e; v.z += (rb.y + lead * c - x * q - v.z) * e;
         } else carry.w = 0;
         if (you?.kickIn !== undefined && fb0.z < 0.15) v.y = BALL_R * bs; // struck, but not gone yet: still on the grass under his boot
