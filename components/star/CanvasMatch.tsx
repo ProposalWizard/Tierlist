@@ -24,8 +24,9 @@ import type { RealGoalView } from "@/lib/star/realGoalView";
 import {
   newMatch, advanceUntilInvolved, advanceTo, resolveScenario, lateSubQuota, noteServedKind,
   type HiddenMatchState, type RadarTick, type HiddenMatchInputs, type ScenarioRequest, type ScenarioResult, type HiddenMatchEvent,
-  quietLine,
+  quietLine, showCard,
 } from "@/lib/star/hiddenMatch";
+import { BAD_FOUL_CARD, manInSlot, stillOn, type CardEvent } from "@/lib/star/cards";
 import { recentMatchLines, rememberMatchLines } from "@/lib/star/commentaryMemory";
 import { makeChance, pictureMemory } from "@/lib/star/chanceMaker";
 import { separateBodies } from "@/lib/star/spacing";
@@ -911,8 +912,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // included (speed pass, 12 Oct 2026). Same values: both are pure in
   // (career, fixture).
   const startingXI = useMemo(() => (career && fixture ? startingTeammateRoles(career, fixture) : null), [career, fixture]);
-  const onPitch = (squad: SquadPlayer[]): SquadPlayer[] =>
+  /** The side as it kicked off, without you. */
+  const kickedOff = (squad: SquadPlayer[]): SquadPlayer[] =>
     onPitchToday(fillMissingFromFullRoster(squad, startingXI, career ?? null), startingXI);
+  /** …less anybody sent off since (cards.ts). */
+  const onPitch = (squad: SquadPlayer[]): SquadPlayer[] => stillOn(kickedOff(squad), matchStateRef.current.bookings, "user");
   // The other lot's actual starting XI — see opponentStartingXI's own note.
   // Null (not an empty array) when there's nothing to scout, same as
   // `startingXI`, so the opponent-goal branch below can tell "nobody to
@@ -943,6 +947,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   // opponentStartingXI's own doc on why oppXI can be null (an international
   // fixture, or a side too thin to draw a sheet from) — the flat prop stays
   // the honest fallback for both.
+  /** Their eleven, less anybody sent off (cards.ts). */
+  const theirMenOn = () => oppXIForCast && stillOn(oppXIForCast, matchStateRef.current.bookings, "opponent");
   const realKeeperOverall = oppXIForCast?.find(p => p.isGK)?.overall;
   // The same real sheet, reshaped for the first-person dribble mode's own
   // roster (FirstPersonDribble.tsx) — genuinely defensive players first
@@ -997,14 +1003,27 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * An unnamed scorer in the graphic is honest; a goal with no line in it at
    * all reads as a mistake in the goal difference.
    */
+  /** A card with the man's own name on it (cards.ts), or his number when there is no sheet. */
+  const cardLine = (e: HiddenMatchEvent, kicked: SquadPlayer[]): SimEvent => {
+    const c = e.card!;
+    const name = c.side === "user" ? manInSlot(kicked, c.slot)?.shortName
+      : manInSlot((oppXI ?? []).map(p => ({ position: p.role, short: p.short })), c.slot)?.short;
+    return { minute: e.minute, text: attributeClub(name ? c.line.replaceAll("{man}", name) : e.text, e.isOpponent), isOpponent: e.isOpponent, card: c };
+  };
+
   const nameTeamGoals = (
-    raw: { minute: number; text: string; isGoal?: boolean; teammateGoal?: boolean; isOpponent?: boolean }[],
-    squad: SquadPlayer[],
+    raw: HiddenMatchEvent[],
+    /** The side as it kicked off (kickedOff). */
+    kicked: SquadPlayer[],
     rng: () => number,
     announce: boolean,
   ): SimEvent[] => {
-    const attackers = squad.filter(p => ["ST", "CAM", "LW", "RW", "CM"].includes(p.position));
+    const bookings = matchStateRef.current.bookings;
     return raw.flatMap((e): SimEvent[] => {
+      if (e.card) return [cardLine(e, kicked)];
+      // Nobody scores after his red card.
+      const squad = stillOn(kicked, bookings, "user", e.minute);
+      const attackers = squad.filter(p => ["ST", "CAM", "LW", "RW", "CM"].includes(p.position));
       if (!e.isGoal) return [{ minute: e.minute, text: attributeClub(e.text, e.isOpponent), isOpponent: e.isOpponent }];
 
       if (!e.teammateGoal) {
@@ -1022,7 +1041,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         if (oppXI === null) {
           return [{ minute: e.minute, text: `⚽ ${fixtureOpponentRef.current} score!`, isGoal: true, isOpponent: true }];
         }
-        const oppCandidates = oppXI.map(p => ({ id: p.id, name: p.name, shortName: p.short, position: p.role }));
+        const oppCandidates = stillOn(oppXI.map(p => ({ id: p.id, name: p.name, shortName: p.short, position: p.role })), bookings, "opponent", e.minute);
         const oppScorer = pickSquadScorer(oppCandidates, rng)
           ?? { id: "unnamed", name: "Team-mate", shortName: "Team-mate" };
         const oppAssister = oppScorer.id !== "unnamed" ? pickSquadAssist(oppCandidates, oppScorer.id, rng) : null;
@@ -1339,6 +1358,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     minute: number; text: string; isGoal?: boolean; isOpponent?: boolean;
     /** Overrides the isGoal-derived tone — an assist line is not itself a goal. */
     tone?: LogLine["tone"];
+    card?: CardEvent;
   }
 
   // ── The running commentary ──
@@ -3109,7 +3129,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     scenarioRef.current.conditions = conditionsRef.current;
     castScenario(scenarioRef.current, onPitch(careerRef.current?.squad ?? []));
     initDefenders(scenarioRef.current, rngRef.current);
-    castDefence(scenarioRef.current, oppXIForCast);
+    castDefence(scenarioRef.current, theirMenOn());
     realGoalRef.current?.dress?.(scenarioRef.current);
     dressAutoKeeper(scenarioRef.current);
     standBackForRunup(scenarioRef.current);
@@ -3155,12 +3175,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // `announce: false` — nothing here goes into the four-line ticker,
         // which does not exist yet at this point in the match; it all goes
         // straight into the permanent log below instead.
-        const named = nameTeamGoals(before, onPitch(careerRef.current?.squad ?? []), rng, false);
+        const named = nameTeamGoals(before, kickedOff(careerRef.current?.squad ?? []), rng, false);
         // Every goal stays in, even from before the last 14 lines: the
         // scoreboard counts goal lines in the log (displayScore), so a goal
         // trimmed off here vanished from it — a sub came on at 1-1 on the
         // board in a match the stats screen then called 2-1.
-        const early = named.slice(0, Math.max(0, named.length - 14)).filter(e => e.isGoal);
+        const early = named.slice(0, Math.max(0, named.length - 14)).filter(e => e.isGoal || (e.card && e.card.kind !== "yellow"));
         setLog([
           logLine("Kick Off", "period", 0),
           ...linesFrom([...early, ...named.slice(-14)]),
@@ -3746,6 +3766,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     pushLine(inBox ? "Brought down in the box — penalty!" : "Chopped down as he pulls back — free kick.");
     nudge(0.18, 0.14);
     playWhistle();
+    bookHim();
     const gen = sceneGenRef.current;
     if (mayTake(kind)) {
       setPieceNextRef.current = kind;
@@ -3758,6 +3779,20 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     } else {
       window.setTimeout(() => { if (sceneGenRef.current === gen) loadScenario(false); }, 1600);
     }
+  };
+  /** A man brings YOU down: now and then it is a card, read out and shown there and then. */
+  const bookHim = () => {
+    const st = matchStateRef.current;
+    if (!matchModeRef.current || farewell || !hiddenInputs().matchFlow) return;
+    // Its own seeded draw, so the match's counted stream is untouched.
+    const rng = mulberry32((seedRef.current ^ 0x0ca4d5) >>> 0);
+    if (rng() >= BAD_FOUL_CARD) return;
+    const e = showCard(st, "opponent", rng);
+    if (!e) return;
+    const named = cardLine(e, []);
+    setLog(l => [...l, ...linesFrom([{ ...named, minute: matchMinuteRef.current }], matchMinuteRef.current)]);
+    pushLine(named.text);
+    window.setTimeout(() => showAction(e.card!.kind === "yellow" ? "YELLOW CARD" : "RED CARD"), 700);
   };
   /** One frame of the committed aim: ordered runs, and the presser. */
   const stepCommitted = (dt: number) => {
@@ -9257,6 +9292,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       showAction("FOUL");
       pushLine("Brought down as he goes past him — free kick.");
       playWhistle();
+      bookHim();
       const gen = sceneGenRef.current;
       if (mayTake("free_kick")) {
         setPieceNextRef.current = "free_kick";
@@ -9451,7 +9487,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // identity — two goals in the same minute renamed the same line twice and
     // left the other anonymous, and a minute where BOTH sides scored could put
     // your striker's name on the opposition's goal.
-    const squad = onPitch(careerRef.current?.squad ?? []);
+    const squad = kickedOff(careerRef.current?.squad ?? []);
     // `announce: true` — these are happening now, live, so they belong in the
     // four-line ticker as well as in the permanent log.
     // Names come off their own seeded stream, not the match's: a re-run
@@ -9538,7 +9574,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // un-fixed in the mirror-image branch: the substitution that ends your
         // afternoon, rather than the one that starts it.
         const after = advanceTo(st, baseInputs, rng, matchCeilingRef.current);
-        events.push(...nameTeamGoals(after, onPitch(careerRef.current?.squad ?? []), rng, false));
+        events.push(...nameTeamGoals(after, kickedOff(careerRef.current?.squad ?? []), rng, false));
         userScoreRef.current = st.userScore;
         oppScoreRef.current = st.oppScore;
         step = { ...step, request: null, fullTime: true };
@@ -9765,7 +9801,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   };
   /** Their eleven, from the real team sheet when there is one. */
   const theirTakers = (): { outfield: PenaltyTaker[]; keeper: PenaltyTaker | null } => {
-    const xi = oppXIForCast ?? [];
+    const xi = theirMenOn() ?? [];
     const all: PenaltyTaker[] = xi.map((p) => ({
       id: p.id, name: p.name, shortName: p.shortName, face: p.face ?? fakeFaceFor(p.id),
       rating: takerRating({ overall: p.overall }), isGK: p.isGK,
@@ -9896,7 +9932,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // The rest of your side on the edge of the box — not the taker twice.
     castScenario(sc, onPitch(careerRef.current?.squad ?? []).filter((p) => p.id !== taker.id));
     initDefenders(sc, rng);
-    castDefence(sc, oppXIForCast);
+    castDefence(sc, theirMenOn());
     const kw = sc.keeper.who;
     const plan = planPenalty(taker.rating, mulberry32((seedRef.current ^ 0x7a11c) >>> 0));
     attachAutoKick(sc, {
@@ -10044,7 +10080,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       scenarioRef.current.conditions = conditionsRef.current;
       castScenario(scenarioRef.current, onPitch(careerRef.current?.squad ?? []));
       initDefenders(scenarioRef.current, rng);
-      castDefence(scenarioRef.current, oppXIForCast);
+      castDefence(scenarioRef.current, theirMenOn());
       stageScene(scenarioRef.current, sceneRef.current);
       realGoalRef.current?.dress?.(scenarioRef.current);
       // A feature's automatic kick (the Shootout on Infinite Highlights)
@@ -10291,7 +10327,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
     // ── And put real faces on the shirts marking you, where there's a real
     // sheet to draw them from ── see castDefence's own doc, lib/star/lineup.ts.
-    castDefence(scenarioRef.current, oppXIForCast);
+    castDefence(scenarioRef.current, theirMenOn());
 
     // The keeper brain: everyone is in place, so he can plan where to get set.
     setUpKeeper(scenarioRef.current, (seedRef.current ^ 0x4b7e) >>> 0);
@@ -11407,6 +11443,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
   const scenarioLabel = SCENARIO_LABEL[scenarioRef.current.kind];
 
+  // Sent off, as read out so far (like the score: off the lines shown, not the match's own state).
+  const sentOff = { user: log.filter(l => l.card && l.card !== "yellow" && !l.isOpponent).length, opp: log.filter(l => l.card && l.card !== "yellow" && l.isOpponent).length };
+  const menShown = (off: number) => off > 0 && (
+    <div data-ten-men className="shrink-0 rounded bg-red-600 px-1.5 py-1 text-center text-[11px] font-black leading-tight text-white">{11 - off} MEN</div>
+  );
+
   // Match-mode scoreboard (user's club vs opponent, mapped to home/away)
   const usName = realGoal?.us.name ?? career?.player.club ?? "You";
   const themName = realGoal?.them.name ?? fixture?.opponent ?? "";
@@ -11513,8 +11555,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           >
             {shortClub(homeTeam).toUpperCase()}
           </div>
+          {menShown(fixture!.home ? sentOff.user : sentOff.opp)}
           <div className="bg-white text-black font-black text-lg px-3 py-1 rounded shadow tabular-nums">{homeScore}</div>
           <div className="bg-white text-black font-black text-lg px-3 py-1 rounded shadow tabular-nums">{awayScore}</div>
+          {menShown(fixture!.home ? sentOff.opp : sentOff.user)}
           <div
             className="flex-1 rounded-r-lg border px-2 py-1.5 text-white font-black text-xs truncate text-right"
             style={{ backgroundColor: kitsRef.current.away.shirt, borderColor: kitsRef.current.away.trim, ...NAME_OUTLINE }}

@@ -187,7 +187,7 @@ export function MomentumStrip({ frames, us, them, fullTime }: { frames: RadarFra
 
 const ICON: Record<RadarEvent["kind"], string> = {
   "goal-us": "⚽", "goal-them": "⚽", "chance-us": "•", "chance-them": "•", quiet: "·",
-  highlight: "⭐", "highlight-goal": "⚽", "highlight-miss": "✕", injury: "🚑", "corner-us": "⚑", "corner-them": "⚑",
+  highlight: "⭐", "highlight-goal": "⚽", "highlight-miss": "✕", injury: "🚑", "corner-us": "⚑", "corner-them": "⚑", yellow: "🟨", red: "🟥",
 };
 
 export function RadarFeed({ frames, us, them, clubName, rows = 5 }: { frames: RadarFrame[]; us: RadarSide; them: RadarSide; clubName: string; rows?: number }) {
