@@ -108,6 +108,8 @@ function postProblems(c: Ctx, p: T.Post, v: T.Video, ver: T.Version, files: T.Fi
   if (v.archivedAt) out.push({ level: "stop", where: "video", text: "This video was put away. Bring it back first." });
   if (!files.length) out.push({ level: "stop", where: "video", text: "The file for this version is missing. Upload it again." });
   if (!ver.approvedAt) out.push({ level: "warn", where: "yes", text: `Version ${ver.n} hasn't been approved yet. Saying yes to this post approves it too.` });
+  // Every cover of ours has the title on it. Without one YouTube takes a frame out of the middle.
+  if (!v.coverId && p.kind !== "static" && ts.some((t) => t.account.platform === "youtube" && t.account.how !== "hand" && !["done", "cancelled"].includes(t.state))) out.push({ level: "warn", where: "video", text: "It has no cover, so YouTube picks a frame by itself." });
   if (missed) out.push({ level: "stop", where: "time", text: "The time has gone by. Pick a new one." });
   if (!ts.some((t) => t.state !== "cancelled")) out.push({ level: "stop", where: "account", text: "Pick at least one account." });
   // A chat can ask for "post it again" too, so whoever says yes still sees that it is a second time. After the yes only what nobody was asked about is left.

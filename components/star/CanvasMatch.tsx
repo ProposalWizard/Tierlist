@@ -12002,6 +12002,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         {phase === "contact" && aim && !powerStrike && (
           <ContactBall
             see3d={!!frameObsRef.current?.strike3d}
+            vision={visionRef.current}
             night={sceneRef.current?.night === true}
             power={aim.power}
             grades={shotsPro() && aimedAtGoal(scenarioRef.current, aim.dir)}

@@ -1,4 +1,4 @@
-/** What needs you, at the top of the plan: one line and one button each. Nothing shows when nothing needs you. */
+/** What needs you, at the top of the plan. What went wrong has a line of its own; what waits for a yes or a look has one line together, and its own page behind it. Nothing shows when nothing needs you. */
 import { CalendarX, CircleAlert, CircleCheck, Copy, Gauge, Hand, PlugZap, ScanEye, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
@@ -39,7 +39,7 @@ export function Needs({ room, small }: { room: number; /** On a phone. */ small:
 }
 
 /** The first thing that stops this from going out, in one short sentence. */
-const stopOf = (p: PostView) => [...p.problems, ...p.targets.flatMap((t) => t.problems)].find((x) => x.level === "stop")?.text.split(/(?<=[.!?])\s/)[0];
+export const stopOf = (p: PostView) => [...p.problems, ...p.targets.flatMap((t) => t.problems)].find((x) => x.level === "stop")?.text.split(/(?<=[.!?])\s/)[0];
 function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; own: boolean }, when: ReturnType<typeof useWhen>, small: boolean, open: { yes: (id: string) => void; jobs: () => void }): Line[] {
   const postTab = (id: string) => `/video/${id}?tab=post`, soon = Date.now() + DAY;
   // A booked post goes on sending the version it got its yes for, also when a newer one came in.
@@ -49,23 +49,26 @@ function linesOf(d: ResultOf<"today">, may: { edit: boolean; approve: boolean; o
     const stop = p.missed ? "Its time has gone by without a yes." : p.at == null ? "It needs a time first." : stopOf(p), more = stop ? (small ? stop : `can't go out yet. ${stop}`) : `${may.approve ? "needs your yes" : "is waiting for a yes"}. ${when.at(p.at!)}.${p.newer ? ` It has v${p.version.n}, and v${p.newer.n} is newer.` : ""}`;
     return { key: `y${p.id}`, icon: stop ? CircleAlert : CircleCheck, tone: p.missed ? "bad" : "warn", what: <Name v={p.video} />, more, soon: p.at != null && p.at < soon, act: may.approve && !stop ? <Button small onClick={() => open.yes(p.id)}>Approve</Button> : <ButtonLink small href={postTab(p.video.id)}>{stop ? "Fix it" : "Open"}</ButtonLink> };
   });
+  const low = (n: number | null | undefined) => (n == null ? undefined : `The first one is for ${inside(when.at(n))}.`), first = d.needYes.reduce<number | null>((x, p) => (p.at != null && !p.missed && (x == null || p.at < x) ? p.at : x), null);
+  const yeses = yes.length < 2 ? yes : [{ key: "yes", icon: CircleCheck, tone: "warn" as const, what: <b>{yes.length} posts {may.approve ? "need your yes" : "wait for a yes"}.</b>, more: low(first), soon: yes.some((l) => l.soon), act: <ButtonLink small href="/ready">See them</ButtonLink> }];
+  const looks = review.length < 2 ? review : [{ key: "look", icon: ScanEye, what: <b>{review.length} cuts to look at.</b>, soon: review.some((l) => l.soon), act: <ButtonLink small href="/edits">See them</ButtonLink> }];
   return [
     // It was stopped, and the platform still puts it out by itself, or did.
     ...(d.takeOff ?? []).map((x): Line => { const there = PLATFORM[x.account.platform].name, ahead = x.at != null && x.at > Date.now(), at = x.at == null ? "" : inside(when.at(x.at)); return { key: `o${x.id}`, icon: CircleAlert, tone: "bad", what: <Name v={x.video} />, more: small ? (ahead ? `${there} would still put it out ${at}.` : `may be out on ${there}, and should not be.`) : ahead ? `should not go out on ${x.account.name} any more, but ${there} still has it set for ${at}.` : `should not be out on ${x.account.name}, but it may be. The hub can't take it off.`, act: <ButtonLink small href={x.link ?? postTab(x.video.id)}>{x.link ? `Open ${there}` : "Open"}</ButtonLink> }; }),
     ...d.byHand.flatMap((p) => p.targets.filter((t) => t.state === "hand").map((t): Line => ({ key: `h${t.id}`, icon: Hand, tone: "bad", what: <Name v={p.video} />, more: `${small ? "by hand" : "goes up by hand"} on ${t.account.name}${p.at ? `, due ${inside(when.at(p.at))}` : ""}.`, act: <ButtonLink small href={`/calendar?hand=${t.id}`}>Post it</ButtonLink> }))),
     ...d.failed.map((p): Line => { const bad = p.targets.filter((t) => t.state === "failed"); return { key: `f${p.id}`, icon: CircleAlert, tone: "bad", what: <Name v={p.video} />, more: `did not post on ${bad.map((t) => t.account.name).join(" and ")}. ${bad[0]?.error ?? ""}`, act: <ButtonLink small href={postTab(p.video.id)}>Fix it</ButtonLink> }; }),
-    ...yes.filter((l) => l.soon), ...review.filter((l) => l.soon),
-    ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>{d.planned.length ? "Nothing is booked for today yet." : "Nothing is going out today."}</b>, more: d.planned.length === 1 ? `${d.planned[0]!.code} ${d.planned[0]!.title} is planned.` : d.planned.length ? `${d.planned.length} videos are planned.` : undefined, act: d.planned.length === 1 ? <ButtonLink small href={`/video/${d.planned[0]!.id}`}>Open</ButtonLink> : <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
+    ...yeses.filter((l) => l.soon), ...looks.filter((l) => l.soon),
+    ...(d.nothingToday ? [{ key: "none", icon: CalendarX, tone: "warn" as const, what: <b>{d.planned.length ? "Nothing is scheduled for today yet." : "Nothing is going out today."}</b>, more: d.planned.length === 1 ? `${d.planned[0]!.code} ${d.planned[0]!.title} is planned.` : d.planned.length ? `${d.planned.length} videos are planned.` : undefined, act: d.planned.length === 1 ? <ButtonLink small href={`/video/${d.planned[0]!.id}`}>Open</ButtonLink> : <ButtonLink small href="/calendar">Calendar</ButtonLink> }] : []),
     ...d.lost.map((a): Line => ({ key: `a${a.id}`, icon: PlugZap, tone: "bad", what: <b>{a.name}</b>, more: "has to be connected again.", act: <ButtonLink small href="/accounts">Connect</ButtonLink> })),
-    ...yes.filter((l) => !l.soon), ...review.filter((l) => !l.soon),
+    ...yeses.filter((l) => !l.soon), ...looks.filter((l) => !l.soon),
     ...(d.waitingForClaude ? [{ key: "jobs", icon: Sparkles, what: <b>{many(d.waitingForClaude, "job")} for Claude</b>, more: "on the list.", act: <Button small onClick={open.jobs}>See {d.waitingForClaude === 1 ? "it" : "them"}</Button> }] : []),
     ...(d.allowance != null && may.own ? [{ key: "allowance", icon: Gauge, tone: "warn" as const, what: <b>{Math.round(d.allowance * 100)}% of today's free allowance is used.</b>, more: "If it runs out, posts stop until midnight.", act: <ButtonLink small href="/settings?tab=space">Settings</ButtonLink> }] : []),
   ];
 }
 
 /* ------------------------------------------------ saying yes, with everything the yes covers in view */
-function Approve({ p, onYes, onClose }: { p: PostView; onYes: () => void; onClose: () => void }) {
-  const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? inside(when.at(r.at)) : "now"}.`, failed: setWhy, done: onClose });
+export function Approve({ p, onYes, onClose, onDone = onClose }: { p: PostView; onYes: () => void; onClose: () => void; /** The yes is given. */ onDone?: () => void }) {
+  const when = useWhen(), [why, setWhy] = useState<string | null>(null), act = useAct("post.approve", { says: (r) => `Approved. It goes out ${r.at ? inside(when.at(r.at)) : "now"}.`, failed: setWhy, done: onDone });
   const live = p.targets.filter((t) => t.state !== "cancelled"), same = new Map<string, typeof live>(); for (const t of live) { const k = JSON.stringify(t.text); same.set(k, [...(same.get(k) ?? []), t]); }
   const warns = [...new Set([...p.problems, ...live.flatMap((t) => t.problems)].filter((x) => x.level === "warn").map((x) => x.text))];
   return (

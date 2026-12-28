@@ -2,9 +2,10 @@
 import { ArrowLeft, ArrowRight, FileWarning, Film, FolderOpen, Plus, TriangleAlert, Upload as UploadIcon, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Point } from "react";
 import { inTurn, isPicture, three, versionsOf } from "../../../../shared/names";
+import { noFilm } from "../../../../shared/stand";
 import { clip } from "../../../../shared/time";
 import type { VideoCard } from "../../../../shared/types";
-import { Button, cx, Dialog, Err, IconButton, Input, KindPick, Wait } from "../../kit";
+import { Button, cx, Dialog, Err, IconButton, Input, KindPick, Seg, Wait } from "../../kit";
 import { change, useQ } from "../../lib/hub";
 import { useSpace } from "../../lib/me";
 import { glance } from "../../lib/frames";
@@ -15,7 +16,7 @@ import css from "./library.module.css";
 import { PickVideo } from "./PickVideo";
 import { freshOf, rowOf, settled, sortIn, tell, useless, type Row } from "./rows";
 
-export function Upload({ onClose, files, video }: { onClose: () => void; /** Files already dropped or picked. */ files?: File[]; /** The video they belong to, when that is known. */ video?: { id: string; code: string; title: string } }) {
+export function Upload({ onClose, files, video, ready }: { onClose: () => void; /** Files already dropped or picked. */ files?: File[]; /** The video they belong to, when that is known. */ video?: { id: string; code: string; title: string }; /** Opened from Ready to upload: what comes in there is finished, unless somebody says otherwise. */ ready?: boolean }) {
   const { id: space } = useSpace(), q = useQ("videos.list", {}), lib = useQ("library.list", {}), videos = useMemo(() => q.data ?? [], [q.data]), known = video?.id ?? null, there = !!q.data, all = useRef(videos); all.current = videos;
   const [rows, setRows] = useState<Row[]>([]), [reading, setReading] = useState(0), [nag, setNag] = useState(false), [busy, setBusy] = useState(false), body = useRef<HTMLDivElement>(null), line = useRef<Promise<unknown>>(Promise.resolve()), latest = useRef(rows); latest.current = rows;
   const add = useCallback((fs: File[]) => { if (!fs.length) return; setReading((n) => n + 1); line.current = line.current.then(async () => { const next = await sortIn(fs, latest.current, all.current, known); latest.current = next; setRows(next); }).finally(() => setReading((n) => n - 1)); }, [known]);
@@ -24,7 +25,7 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
   const over = useDrop(there ? add : null), pick = async () => add(await pickFiles()), set = (id: number, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const coming = useUploads(), get = (id: string | null) => videos.find((v) => v.id === id) ?? null, n = versionsOf(rows, (id) => (get(id)?.latest?.n ?? 0) + coming.filter((u) => u.videoId === id && !u.cut).length);
   const already = (r: Row) => (f: File) => lib.data?.find((x) => x.videoId === r.to && x.urls[0]?.name === f.name && x.urls[0].bytes === f.size)?.n ?? null, about = (r: Row) => tell(r, get(r.to), already(r));
-  const goes = rows.filter((r) => !useless(r)), open = goes.filter((r) => !settled(r) && !about(r).stop), stuck = goes.filter((r) => about(r).stop), total = goes.reduce((a, r) => a + r.files.length, 0);
+  const goes = rows.filter((r) => !useless(r)), /* A video that was finished without its film only gets its film now. */ [said, setSaid] = useState<boolean | null>(null), done = said ?? ready ?? (goes.length > 0 && goes.every((r) => { const v = get(r.to); return !!v && noFilm(v); })), open = goes.filter((r) => !settled(r) && !about(r).stop), stuck = goes.filter((r) => about(r).stop), total = goes.reduce((a, r) => a + r.files.length, 0);
   /** Two sets of pictures for one static are one set. */
   const join = (id: number, p: Partial<Row>) => setRows((rs) => { const next = rs.map((r) => (r.id === id ? { ...r, ...p, error: null } : r)), me = next.find((r) => r.id === id), other = me?.pics && me.to ? next.find((r) => r.id !== id && r.pics && r.to === me.to) : null; return other && me ? next.filter((r) => r.id !== id).map((r) => (r.id === other.id ? { ...r, files: [...r.files, ...me.files] } : r)) : next; });
   async function go() {
@@ -32,7 +33,7 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
     setBusy(true); const left = new Set(goes.map((r) => r.id));
     for (const r of inTurn(goes)) {
       const f = r.fresh, to = r.to ?? (await change(space, "video.create", { title: f!.title.trim(), kind: f!.kind, ...(f!.num ? { num: f!.num } : {}) }, { failed: (why, e) => set(r.id, e.code === "clash" && f!.num ? { error: `${why} This one gets the next free number instead.`, fresh: { ...f!, num: null } } : { error: why }) }))?.id; if (!to) continue;
-      const v = get(to); left.delete(r.id); void uploadFiles(space, r.files, { to: "version", videoId: to, ...(r.read.version ? { n: r.read.version } : {}) }, { note: r.note.trim() || undefined, name: v ? `${v.code} ${v.title}` : f?.title.trim() });
+      const v = get(to); left.delete(r.id); void uploadFiles(space, r.files, { to: "version", videoId: to, ...(r.read.version ? { n: r.read.version } : {}), ...(done ? { ready: true } : {}) }, { note: r.note.trim() || undefined, name: v ? `${v.code} ${v.title}` : f?.title.trim() });
     }
     setBusy(false); if (!left.size) onClose(); else setRows((rs) => rs.filter((r) => left.has(r.id)));
   }
@@ -42,6 +43,7 @@ export function Upload({ onClose, files, video }: { onClose: () => void; /** Fil
       foot={rows.length > 0 && <>{goes.length > 0 && <Button text icon={Plus} className={css.more} onClick={() => void pick()}>Add more</Button>}<Button className={css.cancel} onClick={onClose}>Cancel</Button>{goes.length > 0 ? <Button go submit icon={UploadIcon} busy={busy || reading > 0}>Upload{what && ` ${what}`}</Button> : <Button go submit icon={FolderOpen}>Choose files</Button>}</>}>
       <div ref={body} className={css.rows}>
         {!rows.length && !reading && there && <div className={cx(css.dropbox, over && css.over)}><UploadIcon aria-hidden /><p>Drop files here</p><Button go icon={FolderOpen} onClick={() => void pick()}>Choose files</Button><p className="dim s">Videos, or pictures for a static. The hub reads the names and works out which video each one is.</p></div>}
+        {goes.length > 0 && <div className={css.whereto}><Seg label="Is it finished?" value={done ? "ready" : "look"} onValue={(x) => setSaid(x === "ready")} options={[{ value: "look", label: "A cut to look at" }, { value: "ready", label: "Finished" }]} /><span className="dim s">{done ? "Goes to Ready to upload" : "Goes to Edits"}</span></div>}
         {open.length > 1 && <div className={css.all}><span>{open.length} files need an answer from you.</span><Button small icon={Plus} onClick={() => setRows((rs) => rs.map((r) => (open.some((x) => x.id === r.id) ? { ...r, fresh: freshOf(r, videos) } : r)))}>Make a new video for each of them</Button></div>}
         {rows.map((r) => <One key={r.id} r={r} v={get(r.to)} n={n.get(r.id) ?? 1} videos={videos} about={about(r)} nag={nag} fixed={!!known && r.to === known} set={(p) => join(r.id, p)} type={(p) => set(r.id, p)} remove={() => setRows((rs) => rs.filter((x) => x.id !== r.id))}
           split={() => setRows((rs) => rs.flatMap((x) => (x.id === r.id ? x.files.map((f) => rowOf([f], { ...x.look, name: f.name, type: typeOf(f), bytes: f.size }, videos, null)) : [x])))} />)}
