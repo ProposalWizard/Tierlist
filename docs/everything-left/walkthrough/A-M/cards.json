@@ -94,6 +94,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Doing now",
+"text": "Four new versions are being made, after looking at how other games announce a closed beta. You pick one here when they land."
+},
+"again": null,
 "pack": "p01"
 },
 {
@@ -123,6 +128,11 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"reply": {
+"state": "Closed",
+"text": "Road to the Golden Ball is the name."
+},
+"again": null,
 "pack": "p01"
 },
 {
@@ -155,6 +165,11 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"reply": {
+"state": "Closed for now",
+"text": "Added to the later list: check it all again when it is an app."
+},
+"again": null,
 "pack": "p01"
 },
 {
@@ -431,6 +446,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Doing now",
+"text": "Checking the real Apple, Google and Steam rules on forced sign-in, and making the iPhone, Android and computer versions of this screen."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -473,6 +493,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Doing now",
+"text": "Making the card cleaner, in the look of the golden sign-in screen."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -506,6 +531,11 @@
 "realPic": null,
 "built": null,
 "clip": null,
+"reply": {
+"state": "Parked",
+"text": "Parked. Later: a lot of custom ones, and versions for the app too."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -549,6 +579,11 @@
 "seen": false
 },
 "clip": null,
+"reply": {
+"state": "Doing now",
+"text": "Making sure nobody but admins and testers can ever see Test career."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -1080,6 +1115,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Doing now",
+"text": "You said the home screen is not good enough and should change with each career. Three new directions are being made. You pick one here when they land."
+},
+"again": null,
 "pack": "p04"
 },
 {
@@ -3329,7 +3369,7 @@
 "K20",
 "D10"
 ],
-"realPic": null,
+"realPic": "real/K17.jpg",
 "built": {
 "status": "already",
 "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh on Golden Ball night or in the summer window comes back to the same screen, not Home.",
@@ -3480,7 +3520,7 @@
 "K20",
 "L2"
 ],
-"realPic": null,
+"realPic": "real/K21.jpg",
 "built": {
 "status": "already",
 "what": "Leo's bug fixes went on for everyone on 25 Dec. A refresh on the awards, the Golden Ball, the clubs or the renewal comes back to it, so a renewal is never skipped.",
