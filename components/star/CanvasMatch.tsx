@@ -11913,7 +11913,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {/* M2: not while the build-up plays, when you cannot aim yet. */}
         {coachLines && ((phase === "aim" && !leadInOn) || phase === "contact") && airControlMode(scenarioRef.current.kind) === "screen" && (
-          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
+          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : frameObs?.strike3d && !isAirKind(scenarioRef.current.kind) ? "inset-x-3 bottom-2 mx-auto max-w-[420px] text-[13px] lg:text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
             {isAirKind(scenarioRef.current.kind) && airTapOn()

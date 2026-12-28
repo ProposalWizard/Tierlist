@@ -270,6 +270,8 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
   ]);
   const SK = SkU.default ?? SkU;
   if (lookMod && o.def.real) lookMod.preloadRealLook(THREE, o.tod ?? o.def.real, { play: true });
+  /** The light ring round the ball, asked for every frame (a view being taken down hands the ring back to the drills after this one began). */
+  let ringSet: ((on: boolean) => void) | null = null;
   if (o.def.real) void import("./real/ball").catch(() => null);
   // the goal frame: real size (SIZE3D.goal) with every camera, set before the stadium is built
   if (o.def.real && SIZE3D.goal !== 1) await import("./real/arena").then((m) => m.setArenaGoalScale(SIZE3D.goal)).catch(() => {});
@@ -691,7 +693,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // "Players in a 3D match: Style A" (toon/matchLook.ts): every man lit like the Home player, with an ink edge (toon/shader.ts HOME_LIGHT)
   const homeMen = toonOn && matchPlayersStyleLook() === "styleA";
   // ...and built like him: a bigger head and broader at this small size (a man is ~6% of the screen; HOME_MATCH_BUILD)
-  if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => setHBallLightRing(!homeMen)).catch(() => {});
+  if (o.def.real) void import("./real/ball").then(({ setHBallLightRing }) => { ringSet = setHBallLightRing; setHBallLightRing(!homeMen); }).catch(() => {});
   // The stadium's own light on every match man (toon/shader.ts MATCH_LIGHT; Harry, 25 Dec 2026: "why are the players
   // so BRIGHT"): one set of numbers shared by all the men, changed with the time of day and turned with the camera.
   const sDraw = storyDraw(); // story mode only: null in the real game
@@ -724,7 +726,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (hu) hu.x = homeMen ? 1 : 0;
     if (hu && homeMen) Object.assign(pu, matchU);
     // a small man reads cleanly (smallMen.ts): flat cel, a softer skin/hair picture, no kit weave at 35 px
-    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !sDraw ? 1 : 0, homeMen ? sDraw?.mapBias ?? SMALL_MEN.mapBias : 0, 0, 0);
+    if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !sDraw ? 1 : 0, homeMen ? sDraw?.mapBias ?? SMALL_MEN.mapBias : 0, pu.uSmall.value.z, pu.uSmall.value.w);
     if (sDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
     if (sDraw) (p.outline.material as any).color?.set(sDraw.ink);
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
@@ -2531,7 +2533,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         if (!kick.live) { kick.live = true; kick.t = 0; kick.big = 1; }
         if (!mssKickBall.hold || kick.t < KICK_CAM.inS) kick.t += dt; // (the slow push waits while a finger is on the ball)
         kick.out = 0; kick.foot = f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1;
-        const v = kickCam(kb, { x: kx, y: kz }, BALL_R * SIZE3D.ball, kick.foot, camera.aspect, kickNow(), calm ? 0 : Math.min(1, kick.t / KICK_CAM.pushS));
+        const v = kickCam(kb, { x: kx, y: kz }, BALL_R * SIZE3D.ball, kick.foot, camera.aspect, kickNow(), calm ? 0 : Math.min(1, kick.t / KICK_CAM.pushS),
+          { keeper: f.figures.find((g) => g.sid === "keeper") ?? f.keeper ?? null, others: f.figures.filter((g) => g.sid !== "you" && g.sid !== "keeper") });
         kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]); kick.fov = v.fov;
         mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
         kick.q.copy(mssCamObj.quaternion);
@@ -2709,6 +2712,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the ball
       const fb0 = f.ball;
       ball.visible = !!fb0;
+      ringSet?.(!homeMen && !kick.live);
       if (fb0) {
         // New camera: the ball at the men's own scale (0.22 m × the men's size: true proportions)
         const bs = SIZE3D.ball; // one size with every camera
@@ -2741,6 +2745,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         hball?.update(dt, { x: fb0.vx, y: fb0.vz, z: fb0.vy });
       }
       ballShadow.visible = !!fb0 && !h;
+      if (kick.live && kick.w > 0.3) {
+        // a man standing between the lens and the ball, or beside the lens, would fill the picture: he is not drawn for this view
+        const kb = f.ball ?? takerBall, reach = kb ? 0.7 * Math.hypot(kick.pos.x - (kb.x - CX), kick.pos.z - kb.y) : 0;
+        for (const b of list) if (b.sid !== "you" && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
+      }
       if (kick.low) {
         // where it lies, and as big as it is; under a held finger it comes up to the lens, so the spot is picked on a big ball
         const kb = kickBall!, r = BALL_R * SIZE3D.ball, H = Math.max(1, size.h - topBar), hd = mssKickBall.hold, q = container.getBoundingClientRect();

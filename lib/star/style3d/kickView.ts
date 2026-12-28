@@ -5,31 +5,32 @@
  * Looks only: the spot you pick, and what comes of it, are the match's own.
  * Written in plain numbers so tests/star/kickCam.mts can check every ball, screen and foot.
  */
+import { MAN_HEIGHT_M } from "./size3d";
 export const KICK_CAM = {
-  /** The ball, across: at most this share of the height and of the width. */
-  ballH: 0.155, ballW: 0.27,
-  /** Round from the line to the goal (or your aim) to his kicking side (degrees), give or take, and how far down it looks at the ball. */
-  az: 6, azRoom: 16, elev: 13,
-  /** The ball's middle, this far down the picture, and this far to the kicking side (share of half the width; minus: his side), give or take. */
-  ballFr: 0.685, ballNx: -0.1, ballNxRoom: 0.25,
-  /** The edge of him nearest the goal, waiting for the tap (his knees and up: his feet are under it): across (minus: his standing side) and along the aim from the ball (m); and the gap to the near post (degrees). */
-  edge: [[-0.08, -0.47], [-0.1, 0.03], [-0.24, -0.02]] as [number, number][], clear: 0.4,
-  /** His standing leg's far side, waiting: kept in the picture when the goal leaves room (across, along, m), and how much that matters (a degree out). */
-  leg: [-0.44, -0.02] as [number, number], legK: 0.12,
+  /** The ball, across: at most this share of the height and of the width (Harry, 28 Dec 2026: "far too zoomed in": all of him is in the picture, so the ball is small until a finger is on it). */
+  ballH: 0.08, ballW: 0.128,
+  /** ...or down to this share of that, when standing further off is what gets the goal in. */
+  shrink: 0.9,
+  /** Round from the line to the goal (or your aim) to his kicking side (degrees), give or take; and how far down it looks at the ball: from, to (up, it sees the goal over him). */
+  az: 6, azRoom: 18, elev: [11, 46] as [number, number],
+  /** The ball's middle, this far down the picture (tall screen, wide screen), and this far to the kicking side (share of half the width), give or take. */
+  ballFr: [0.735, 0.76] as [number, number], ballNx: 0.12, ballNxRoom: 0.4,
+  /** HIM, waiting: his edge nearest the goal, from the boot to the hair (across from the ball (minus: his standing side), along the aim, m; up, share of a man). None of it stands in front of the goal. */
+  edge: [[-0.08, -0.45, 0.05], [0.06, -0.12, 0.44], [0.02, -0.2, 0.61], [-0.12, -0.35, 0.8], [-0.2, -0.32, 1.02]] as [number, number, number][],
+  /** ...and the rest of him, which stays in the picture: hair, far elbow, far boot. */
+  body: [[-0.36, -0.35, 1.05], [-0.95, -0.35, 0.6], [-0.6, -0.1, 0]] as [number, number, number][],
   /** The lens: from, to (degrees), as wide as the goal needs. */
-  fov: 48, fovMax: 88,
-  /** The posts stand no nearer the side of the picture than this. */
+  fov: 46, fovMax: 84,
+  /** Posts and he stand no nearer the side of the picture than this. */
   goalIn: 0.95,
   /** A goal further off than this (m), or further round from the aim than this (degrees), is not what you are aiming at. */
   goalFar: 38, goalOff: 55,
-  /** Lowest the lens goes (m); in, out and the wait before it leaves (s); the push while you choose (share, over s). */
-  low: 0.3,
-  /** ...and never nearer the ball than this (m): he stands beside it, and a leg that close would fill the picture. */
-  minD: 1.5,
-  /** A screen wider than it is tall has room for all of him: from this far off (m), through a longer lens (degrees), so his head shows and the goal is bigger. */
-  wideD: 3.6, wideFov: 42,
+  /** Lowest the lens goes (m), and never nearer the ball than this (m). */
+  low: 0.3, minD: 1.9,
+  /** A screen wider than it is tall: from this far off (m), through a longer lens (degrees). */
+  wideD: 3.6, wideFov: 40,
   /** The ball under a finger that is held on it: this share of the width and of the height across (but at least and at most so many times larger), after this long, over this long (s). So a small ball is aimed at as finely as a big one. */
-  hold: [0.42, 0.27, 1.3, 3.6] as [number, number, number, number], holdAfterS: 0.12, holdS: 0.14,
+  hold: [0.33, 0.24, 1.3, 3.6] as [number, number, number, number], holdAfterS: 0.12, holdS: 0.14,
   /** The strike: the lens opens by this many degrees at full power and closes again over this long (s). */
   punch: 5, punchS: 0.3,
   inS: 0.35, outS: 0.85, stayS: 0.12, push: 0.06, pushS: 3,
@@ -37,49 +38,80 @@ export const KICK_CAM = {
 export type KickCam = typeof KICK_CAM;
 export interface KickPose { pos: [number, number, number]; look: [number, number, number]; fov: number; /** the ball across, share of the height */ ball: number; goal: boolean }
 type P2 = { x: number; y: number };
+/** The keeper, and the men who may stand in front of him (where they are as the view is picked). */
+export interface KickMen { keeper: P2 | null; others: P2[] }
 /**
  * `ball`, `dir`: pitch metres (the goal line at y 0). `r`: the drawn ball's radius. `foot`: +1 right, -1 left.
  * `near`: 0..1, how far the push has come. Positions come back as pitch x, up, pitch y.
  */
-export function kickCam(ball: P2, dir: P2, r: number, foot: number, aspect: number, K: KickCam = KICK_CAM, near = 0): KickPose {
+export function kickCam(ball: P2, dir: P2, r: number, foot: number, aspect: number, K: KickCam = KICK_CAM, near = 0, men?: KickMen): KickPose {
   // the view is picked once, and the push goes straight in along it: one move, never a hop to another view
   const key = [ball.x, ball.y, dir.x, dir.y, r, foot, aspect].join();
-  if (last?.key !== key || last.K !== K) last = { key, K, pose: solve(ball, dir, r, foot, aspect, K) };
+  if (last?.key !== key || last.K !== K) last = { key, K, pose: solve(ball, dir, r, foot, aspect, K, men) };
   const p = last.pose, grow = 1 + K.push * near;
   if (grow === 1) return p;
   const go = (at: number, to: number) => (to - at) * (1 - 1 / grow), dx = go(p.pos[0], ball.x), up = Math.max(K.low - p.pos[1], go(p.pos[1], r)), dy = go(p.pos[2], ball.y);
   return { ...p, pos: [p.pos[0] + dx, p.pos[1] + up, p.pos[2] + dy], look: [p.look[0] + dx, p.look[1] + up, p.look[2] + dy], ball: p.ball * grow };
 }
 let last: { key: string; K: KickCam; pose: KickPose } | null = null;
-function solve(ball: P2, dir: P2, r: number, foot: number, aspect: number, K: KickCam): KickPose {
+function solve(ball: P2, dir: P2, r: number, foot: number, aspect: number, K: KickCam, men?: KickMen): KickPose {
   const l = Math.hypot(dir.x, dir.y) || 1, fx = dir.x / l, fy = dir.y / l, side = foot < 0 ? -1 : 1;
   const RAD = Math.PI / 180, aim = Math.atan2(fx, -fy), wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
   const toGoal = Math.atan2(34 - ball.x, ball.y), gd = Math.hypot(34 - ball.x, ball.y), isGoal = gd < K.goalFar && Math.abs(wrap(toGoal - aim)) < K.goalOff * RAD;
   // at goal he looks at the goal, whichever corner you aim for; else the way you aim
-  const base = isGoal ? toGoal : aim, sh = Math.min(K.ballH, K.ballW * aspect);
-  // the edge of him nearest the goal: his standing leg and the foot behind the ball (metres from the ball, along and across the aim)
-  const edge = K.edge.map(([across, along]) => ({ x: ball.x + fx * along - fy * across * side, y: ball.y + fy * along + fx * across * side }));
-  const leg = { x: ball.x + fx * K.leg[1] - fy * K.leg[0] * side, y: ball.y + fy * K.leg[1] + fx * K.leg[0] * side };
-  const wide = Math.max(0, Math.min(1, (aspect - 1) / 0.4)), minD = K.minD + (K.wideD - K.minD) * wide, fov0 = K.fov + (K.wideFov - K.fov) * wide;
+  const base = isGoal ? toGoal : aim, sh0 = Math.min(K.ballH, K.ballW * aspect);
+  const wide = Math.max(0, Math.min(1, (aspect - 1) / 0.4)), mix = (a: number, b: number) => a + (b - a) * wide;
+  const minD = mix(K.minD, K.wideD), fov0 = mix(K.fov, K.wideFov), fr = mix(K.ballFr[0], K.ballFr[1]);
+  /** Points of him on the pitch: x, y, up. */
+  const at = ([across, along, up]: [number, number, number]) => [ball.x + fx * along - fy * across * side, ball.y + fy * along + fx * across * side, up * MAN_HEIGHT_M];
+  const edge = K.edge.flatMap((q, i) => i ? [0.25, 0.5, 0.75, 1].map((w) => at(q.map((v, k) => K.edge[i - 1][k] + (v - K.edge[i - 1][k]) * w) as [number, number, number])) : [at(q)]), body = K.body.map(at), keeper = isGoal ? men?.keeper : null;
   let best: KickPose | null = null, bestCost = Infinity;
-  for (let n = -5; n <= 5; n++) {
-    const az = base - side * (K.az + (K.azRoom * n) / 5) * RAD; // the way the camera looks at the ball: from his kicking side
-    for (let fov = fov0; fov <= K.fovMax; fov += 2) {
-      const tV = Math.tan((fov * RAD) / 2), tH = tV * aspect, d = Math.max(minD, r / (sh * tV)), e = Math.max(K.elev * RAD, Math.asin(Math.min(0.9, (K.low - r) / d)));
-      const cx = ball.x - Math.sin(az) * d * Math.cos(e), cy = ball.y + Math.cos(az) * d * Math.cos(e), cz = r + d * Math.sin(e);
-      const down = e - Math.atan((2 * K.ballFr - 1) * tV), half = Math.atan(tH * K.goalIn);
-      const posts = [30.34, 37.66].map((x) => wrap(Math.atan2(x - cx, cy) - az) * side); // from the ball's bearing, + to his kicking side
-      const him = Math.max(...edge.map((q) => wrap(Math.atan2(q.x - cx, cy - q.y) - az) * side));
-      const legAt = wrap(Math.atan2(leg.x - cx, cy - leg.y) - az) * side;
-      const hidden = isGoal ? Math.max(0, him + K.clear * RAD - Math.min(...posts)) : 0;
-      for (let m = -7; m <= 7; m++) { // the ball a little more to one side or the other: whichever keeps the goal in (past the usual room only when nothing else will)
-        const nx = K.ballNx + (K.ballNxRoom * m) / 4, t = -Math.atan(nx * tH);
-        const over = isGoal ? Math.max(0, ...posts.map((q) => Math.abs(q - t) - half)) : 0;
-        const cost = (over + hidden) * 100 + ((fov - fov0) / 26) * 0.7 + (Math.abs(n) / 5) * 0.5 + (Math.abs(m) / 4) * 0.6 + (Math.max(0, t - Math.atan(tH) - legAt) / RAD) * K.legK;
-        if (cost >= bestCost) continue;
-        bestCost = cost;
-        const yaw = az + side * t;
-        best = { pos: [cx, cz, cy], look: [cx + Math.sin(yaw) * 20 * Math.cos(down), cz - 20 * Math.sin(down), cy - Math.cos(yaw) * 20 * Math.cos(down)], fov, ball: r / (d * tV), goal: isGoal && over + hidden <= 1e-6 };
+  for (let n = -6; n <= 6; n++) {
+    const az = base - side * (K.az + (K.azRoom * n) / 6) * RAD; // the way the camera looks at the ball: from his kicking side
+    const sa = Math.sin(az), ca = Math.cos(az);
+    for (let u = 0; u <= 7; u++) {
+      const el = K.elev[0] + ((K.elev[1] - K.elev[0]) * u) / 7;
+      for (let z = 0; z <= 2; z++) for (let fov = fov0; fov <= K.fovMax; fov += 3) {
+        const sh = sh0 * (1 - ((1 - K.shrink) * z) / 2);
+        const tV = Math.tan((fov * RAD) / 2), tH = tV * aspect, d = Math.max(minD, r / (sh * tV)), e = Math.max(el * RAD, Math.asin(Math.min(0.9, (K.low - r) / d)));
+        const cx = ball.x - sa * d * Math.cos(e), cy = ball.y + ca * d * Math.cos(e), cz = r + d * Math.sin(e);
+        // him in front of the goal: from the lens past the edge of him on to the goal line, how much of the goal is behind him (m), and whether the keeper is
+        let cover = 0, blind = 0;
+        if (isGoal) {
+          const kx = keeper?.x ?? 34, ky = Math.max(0, keeper?.y ?? 0.8), post = side > 0 ? 30.34 : 37.66;
+          for (const [x, y, z] of edge) {
+            const t = cy / Math.max(0.2, cy - y), gx = cx + (x - cx) * t, gz = cz + (z - cz) * t;
+            if (gz < 0.05 || gz > 2.4) continue;
+            cover = Math.max(cover, Math.min(7.32, (gx - post) * side));
+            const kt = (cy - ky) / Math.max(0.2, cy - y);
+            blind = Math.max(blind, Math.min(1, ((cx + (x - cx) * kt - kx) * side + 0.75) / 0.6));
+          }
+        }
+        let hid = 0; // a man in front of the keeper
+        if (keeper) for (const m of men!.others) {
+          if (m.y <= keeper.y + 0.3 || m.y >= cy - 0.5) continue;
+          const t = (cy - keeper.y) / (cy - m.y); // (his shoulders, seen on the keeper's line)
+          hid = Math.max(hid, Math.max(0, 1 - Math.abs(cx + (m.x - cx) * t - keeper.x) / (0.35 + 0.3 * t)));
+        }
+        const down = e - Math.atan((2 * fr - 1) * tV), sd = Math.sin(down), cd = Math.cos(down);
+        const fixed = Math.max(0, cover) * 1.4 + Math.max(0, blind) * 4 + hid * 2.2 + (Math.max(0, fov - fov0) / 26) ** 1.5 * 2 + (Math.abs(n) / 6) * 0.5 + (u / 7) * 1 + z * 0.12;
+        if (fixed >= bestCost) continue;
+        for (let m = -6; m <= 6; m++) { // the ball a little more to one side or the other: whichever keeps the goal and him in
+          const nx = K.ballNx + (K.ballNxRoom * m) / 6, yaw = az - side * Math.atan(nx * tH), sy = Math.sin(yaw), cw = Math.cos(yaw);
+          /** How far out of the picture a spot is (share of half of it). */
+          const out = (x: number, y: number, z: number, lim: number) => {
+            const ax = x - cx, ay = cy - y, az2 = z - cz, f = ax * sy + ay * cw, dep = f * cd - az2 * sd;
+            if (dep < 0.1) return 3;
+            return Math.max(0, Math.abs(ax * cw - ay * sy) / (dep * tH) - lim) + Math.max(0, Math.abs(az2 * cd + f * sd) / (dep * tV) - 0.96);
+          };
+          let over = 0, him = 0;
+          if (isGoal) for (const x of [30.34, 37.66]) over += out(x, 0, 2.44, K.goalIn);
+          for (const [x, y, z] of body) him += out(x, y, z, K.goalIn);
+          const cost = fixed + over * 30 + him * 22 + (Math.abs(m) / 6) * 0.5;
+          if (cost >= bestCost) continue;
+          bestCost = cost;
+          best = { pos: [cx, cz, cy], look: [cx + sy * 20 * cd, cz - 20 * sd, cy - cw * 20 * cd], fov, ball: r / (d * tV), goal: isGoal && over < 0.02 && cover < 0.1 };
+        }
       }
     }
   }

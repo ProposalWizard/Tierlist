@@ -353,13 +353,15 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     >
       {/* On the 3D pitch: the words along the bottom, the power in the bottom corner on the ball's side (his body is on the other). */}
       {ball3d && <style>{`
+        .kick-words [data-lit],.kick-power span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 5px rgba(0,0,0,.85)!important}
+        .kick-words [data-kick-title]{-webkit-text-stroke:0}
         .kick-words{position:absolute;left:0;right:0;bottom:60px;padding:0 12px}
         .kick-words [data-kick-title]{font-size:clamp(20px,min(7.4vw,8vh),34px)!important}
         .kick-power{position:absolute;bottom:66px;right:10px}
         [data-foot="left"] .kick-power{right:auto;left:10px}
         @media (max-height:520px){.kick-words{bottom:50px;left:auto;right:64px;width:200px;padding:0}[data-foot="left"] .kick-words{right:auto;left:64px}.kick-power{bottom:52px}.kick-power [data-bar]{height:72px}}
         @media (min-height:521px) and (max-height:740px) and (max-width:899px){.kick-words{bottom:50px;padding-right:56px}[data-foot="left"] .kick-words{padding:0 12px 0 56px}.kick-words [data-lit]:not([data-air-hint]){display:inline-block;font-size:16px!important;margin:0 3px}}
-        @media (min-width:900px) and (min-height:521px){.kick-words{bottom:74px}.kick-power{right:28px;bottom:32px;gap:8px}[data-foot="left"] .kick-power{left:28px}.kick-power [data-bar]{height:190px;width:20px}.kick-power [data-num]{font-size:20px}.kick-power [data-cap]{font-size:13px}}
+        @media (min-width:900px) and (min-height:521px){.kick-words{bottom:74px}.kick-power{right:auto;left:-56px;bottom:70px;gap:8px}[data-foot="left"] .kick-power{left:auto;right:-56px}.kick-power [data-bar]{height:190px;width:20px}.kick-power [data-num]{font-size:20px}.kick-power [data-cap]{font-size:13px}}
       `}</style>}
       {timed && (
         <style>{`
