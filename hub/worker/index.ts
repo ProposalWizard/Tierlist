@@ -37,7 +37,7 @@ async function who(req: Request, env: Env, space: string | null): Promise<Reply<
 
 async function api(req: Request, env: Env, url: URL): Promise<Response> {
   const [, , area = "", id = "", verb = ""] = url.pathname.split("/"), dir = directory(env), t = sessionOf(req, env), keyed = area === "s" && !!keyOf(req);
-  if (area === "setup") return setup(req, env); if (area === "ping") return json({ value: "ok" });
+  if (area === "setup") return setup(req, env); if (area === "ping") return json({ value: "ok", version: env.VERSION });
   // Live updates come first: a browser can't send our usual headers with them, so the page's address is checked instead.
   if (area === "s" && verb === "live") { if (!ours(req, env)) return refuse("no", "Open this from the hub."); const w = await who(req, env, id); if (!w.ok) return answer(w); const h = new Headers(req.headers); h.set("x-hub-person", w.value.actor.personId); return spaceOf(env, w.value.space.id).fetch(new Request(req.url, { headers: h })); }
   if (req.method === "GET" && area === "me") { const m = t ? await dir.me(t) : null; return m ? json({ value: { person: m.person, spaces: m.spaces } }) : refuse("login", "You're signed out. Sign in again."); }

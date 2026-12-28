@@ -11,6 +11,7 @@ import { useHasApp } from "../lib/install";
 import { startLive } from "../lib/live";
 import { keep } from "../lib/look";
 import { useMe, useSpace, useWhen } from "../lib/me";
+import { takeNewer, watchVersion } from "../lib/newer";
 import { addDays, dayOf, weekStart } from "../../../shared/time";
 import { AppWindow } from "../screens/app/open";
 import { Find } from "./Find";
@@ -32,7 +33,7 @@ export function Shell() {
   // The first answer of every tab is fetched early, so a tap shows a full page at once.
   useEffect(() => { ready(); const t = setTimeout(() => { const from = weekStart(when.today); void warm(space.id, "videos.list", {}); void warm(space.id, "accounts.list", {}); void warm(space.id, "swipes.list", {}); void warm(space.id, "library.list", { edits: true }); void warm(space.id, "library.list", { stage: "ready", newest: true }); void warm(space.id, "library.list", {}); void warm(space.id, "calendar.range", { from, to: addDays(from, 6) }); }, 400); return () => clearTimeout(t); }, [space.id]); // eslint-disable-line
   useEffect(() => { const back = () => { popped.current = true; }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
-  useEffect(() => { if (popped.current) popped.current = false; else scrollTo(0, 0); }, [at]);
+  useEffect(() => { if (popped.current) popped.current = false; else scrollTo(0, 0); takeNewer(); }, [at]); useEffect(watchVersion, []);
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); setFind(true); } }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
 
   const tabPath = TABS.find((t) => at === t.path)?.path ?? "/plan", others = [...me.spaces].sort((a, b) => a.name.localeCompare(b.name));

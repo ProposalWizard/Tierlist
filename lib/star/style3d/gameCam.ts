@@ -414,7 +414,10 @@ export function solveGameCam(ch: CamChance, P = GAME_CAM): CamSpec {
     }
     if (k < best.k) best = { v, k };
   }
-  return spec(best.v);
+  const out = spec(best.v);
+  // a corner on a wide screen: you go to the side of the picture and the lens comes in, so the box is bigger and the stand behind the goal line is out of it (21% of the picture down to 8%)
+  if (ch.kind === "corner" && ch.W > ch.H) return { ...out, fov: Math.max(P.fov[0], out.fov * 0.8), nx: ch.ball.x < CX ? -P.ballNx : P.ballNx };
+  return out;
 }
 
 /** From one spec to another, share `u` of the way (the size by its log, the turn by the short way round). */
@@ -431,15 +434,26 @@ export function mixSpec(a: CamSpec, b: CamSpec, u: number): CamSpec {
  * back that the picture's bottom edge shows what is behind the stands.
  */
 export const PULL_BACK = {
-  /** The stand ahead starts no further down than this... */
-  crowd: 0.2,
-  /** ...for a camera at most this steep (degrees); after that the ball gives way up the glass, by at most this. */
-  elevMax: 45, lift: [0.06, 0.16] as [number, number],
+  /** The stand ahead starts this far down the picture, no further: a strip of crowd over the goal, the rest is pitch (Harry, 28 Dec 2026: "too much crowd in a lot of these shots"). */
+  crowd: 0.1,
+  /** First the camera looks down a little steeper, at most this (degrees); then the whole picture aims lower, so the ball comes up the glass, by at most `lift` (never past `ballMin` down it), */
+  elevMax: 34, lift: 0.24, ballMin: 0.46,
+  /** and the bar of the goal ahead stays at least this far down. */
+  bar: 0.07,
+  /** All of that is in by this zoom (camZoom.ts: 0 the closest the game's own camera goes, 1 the whole chance). */
+  full: 0.12,
+  /** A corner looks down this steeply (degrees): any flatter and the stand behind you fills the bottom of the picture. */
+  cornerElev: 40,
   /** Metres outside the ground the bottom of the picture may show. */
   out: 3,
+  /** A chance this near the goal (m) shows both posts before you strike: the picture steps back for them, to this zoom at most and never over `goalMul` times yours. */
+  goalNear: 27, goalZoom: 0.34, goalMul: 2,
 };
 export function pullBack(s: CamSpec, far: BcCamera, z: number, W: number, H: number, ground: CamGround = STADIUM_GROUND, playing = false, ball: BcPoint | null = null): Match2DCamera {
   const P = PULL_BACK;
+  // a corner is seen from outside the pitch: a step back shows the crowd behind you, so it steps back far less and looks down more
+  const corner = s.y < 3 && Math.abs(s.x - CX) > 28, inBy = smooth(z / P.full);
+  if (corner) z = Math.pow(z, 1.5);
   const reachOf = (x: number, y: number, fx: number, fy: number) => Math.max(1, Math.min(fx > 1e-6 ? (ground.x1 - x) / fx : fx < -1e-6 ? (ground.x0 - x) / fx : Infinity, fy < -1e-6 ? (ground.y0 - y) / fy : fy > 1e-6 ? (ground.y1 - y) / fy : Infinity));
   const spot = { x: s.x, y: s.y }, g = manOnGlass(far, W, H, spot), end = Math.max(0.008, Math.min(s.share, g.share));
   // the stand ahead: where a line from the ball, the way the camera looks, leaves the ground
@@ -456,8 +470,24 @@ export function pullBack(s: CamSpec, far: BcCamera, z: number, W: number, H: num
     if (starts(make(lo, s.fr)) <= P.crowd) hi = lo;
     else if (starts(make(hi, s.fr)) > P.crowd) lo = hi;
     else for (let n = 0; n < 8; n++) { const m = (lo + hi) / 2; if (starts(make(m, s.fr)) > P.crowd) lo = m; else hi = m; }
-    const e = from + (hi - from) * smooth(t / 0.3), c = make(e, s.fr), over = Math.max(0, starts(c) - P.crowd - 0.03);
-    return over > 0 ? make(e, s.fr - P.lift[playing ? 1 : 0] * (1 - Math.exp(-over / P.lift[playing ? 1 : 0])) * smooth(t / 0.3)) : c;
+    const barsOf = (c: BcCamera) => [CX - GOAL_W / 2, CX + GOAL_W / 2].map((x) => bcProject(c, W, H, { x, y: 0, z: GOAL_H })).filter((q) => q.depth > 1);
+    if (corner) {
+      const fr = Math.max(s.fr, 0.72), over = (e: number) => barsOf(make(e, fr)).some((q) => q.fr < P.bar);
+      let a = from, b = Math.max(from, P.cornerElev);
+      if (over(a)) b = a; else if (over(b)) for (let n = 0; n < 8; n++) { const m = (a + b) / 2; if (over(m)) b = m; else a = m; } else a = b;
+      return make(from + (a - from) * inBy, s.fr + (fr - s.fr) * inBy);
+    }
+    const e = from + (hi - from) * smooth(t / P.full), c = make(e, s.fr);
+    // aim lower: the stand's foot to `crowd`, as long as the bar of a goal ahead and the ball keep their room
+    const bars = barsOf(c);
+    const spare = Math.min(P.lift, s.fr - P.ballMin, starts(c) - P.crowd, ...bars.map((q) => q.fr - P.bar + 3 * Math.max(0, Math.abs(q.nx) - 1)));
+    if (spare <= 0) return c;
+    // never so low that the crowd behind you comes in at the bottom (a corner)
+    const full = make(e, s.fr - spare * smooth(t / P.full)), most = Math.max(P.out, outside(c));
+    if (outside(full) <= most) return full;
+    let a = 0, b = spare * smooth(t / P.full);
+    for (let n = 0; n < 7; n++) { const m = (a + b) / 2; if (outside(make(e, s.fr - m)) <= most) a = m; else b = m; }
+    return make(e, s.fr - a);
   };
   /** A ball in play near the edge of the glass takes the picture with it, softly. */
   const keep = (c: Match2DCamera): Match2DCamera => {
@@ -466,6 +496,11 @@ export function pullBack(s: CamSpec, far: BcCamera, z: number, W: number, H: num
     const dn = q.nx - soft(q.nx, -0.86, 0.86, 0.2), df = q.fr - soft(q.fr, 0.1, 0.86, 0.1), tan = Math.tan((c.fov * RAD) / 2) * q.depth, side = dn * tan * (W / H), up = (2 * df * tan) / Math.max(0.3, Math.sin(c.elev));
     return { ...c, tx: c.tx - c.az * side + -c.ax * up, tz: c.tz + c.ax * side + -c.az * up };
   };
+  if (!playing && Math.hypot(s.x - CX, s.y) < P.goalNear) {
+    const posts = (t: number) => { const k = at(t); return [CX - GOAL_W / 2, CX + GOAL_W / 2].every((x) => { const q = bcProject(k, W, H, { x, y: 0, z: 0 }); return q.depth > 1 && Math.abs(q.nx) < 0.97; }); };
+    const top = Math.max(z, Math.min(P.goalZoom, z * P.goalMul));
+    if (!posts(z) && posts(top)) { let a = z, b = top; for (let n = 0; n < 6; n++) { const m = (a + b) / 2; if (posts(m)) b = m; else a = m; } z = b; }
+  }
   const c = keep(at(z)), room = Math.max(P.out, outside(camFromSpec(s, W, H)));
   if (outside(c) <= room) return c;
   let lo = 0, hi = z;

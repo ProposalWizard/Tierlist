@@ -100,3 +100,11 @@ either in settings or with a toggle)". "in story mode we will abide by mini star
 
 **Open (Harry, 28 Dec 2026: "not sure on real time wait yet"):** whether running out of energy in story mode ever makes you wait in real
 time. Build the energy so it works without waiting, with one place to add a wait later. Do not decide it for him.
+
+## Faces: variety, race, hair, and the same person everywhere (Harry, 28 Dec 2026)
+On the first sheet after the ban: "yeah still not enough diversification/choices and races don't really match how they look sometimes - also
+lack of hair options / lack of hair physics - and also when it comes to cut scenes and walking around they always look different".
+1. A head is only worn by people it suits: features, hair and skin go together, from the nation. No head recoloured to every skin.
+2. At least 12 clearly different men and 6 women; no look on more than about 15% of a squad; the hidden barber cuts come back sculpted.
+3. Long hair moves (fringe, bun, ponytail, locs), near players only, nothing heavier.
+4. One person, one look: the same head, hair, skin, beard and body in the match, cut scenes, walking around, menus and shop.

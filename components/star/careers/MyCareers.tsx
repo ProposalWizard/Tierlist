@@ -48,7 +48,8 @@ export interface MyCareersProps {
   /** `career` is the save in `slot` now. */
   onRestored: (slot: number, career: CareerState) => void;
   onSavesChanged: () => void;
-  onSignIn?: () => void;
+  /** Leaves for Google; comes back with a line only when it could not start. */
+  onSignIn?: () => Promise<{ message: string } | void> | void;
   onClose: () => void;
   /** Playing on a guest account: kept where only this browser finds it, so to the player it is not saved yet. */
   guest?: boolean;
@@ -142,7 +143,7 @@ export default function MyCareers(q: MyCareersProps) {
   };
   const fix = (p: Place) => {
     const f = lines.get(p.slot)?.fix;
-    if (f === "sign-in") q.onSignIn?.();
+    if (f === "sign-in") void Promise.resolve(q.onSignIn?.()).then((r) => { if (r && live.current) say(r.message); });
     else if (f === "choose") void choose(p.slot);
     else if (f === "again" && p.career) {
       setTrying((t) => new Set(t).add(p.slot));
