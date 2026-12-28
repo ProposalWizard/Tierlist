@@ -2640,7 +2640,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const eye = ea ? { t: ea.t, D: ea.D, spot: ea.spot, from: ea.from, at: ea.at! } : null, eb = eye ? eyeBall(eye) : null;
       if (eye && eb) {
         if (!mssEye.on) kick.yaw = kick.pitch = 0;
-        const br = BALL_R * SIZE3D.ball, lk = mssKickBall.look, le = lk.hold ? 0 : 1 - Math.exp(-dt / LOOK.s);
+        const br = BALL_R * SIZE3D.ball;
+        const lk = mssKickBall.look, le = lk.hold ? 0 : 1 - Math.exp(-dt / LOOK.s);
         kick.yaw += (lk.yaw - kick.yaw) * le; kick.pitch += (lk.pitch - kick.pitch) * le;
         const v = eyeCam(eye, br, calm, { yaw: kick.yaw, pitch: kick.pitch }, camera.aspect);
         kick.live = true; kick.t = 0; kick.tapAt = 0; kick.w = 1; kick.fov = v.fov;
@@ -2894,7 +2895,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       if (eb) {
         const away = Math.max(0, -mssV.copy(ball.position).applyMatrix4(camera.matrixWorldInverse).z), H = Math.max(1, size.h - topBar), q = container.getBoundingClientRect();
-        mssEye.r = away > 0.1 ? ((BALL_R * SIZE3D.ball) / (away * Math.tan((camera.fov * Math.PI) / 360))) * H * 0.5 : 0;
+        const ballR3 = BALL_R * SIZE3D.ball;
+        mssEye.r = away > 0.1 ? (ballR3 / (away * Math.tan((camera.fov * Math.PI) / 360))) * H * 0.5 : 0;
         mssV.copy(ball.position).project(camera);
         mssEye.x = q.left + ((mssV.x + 1) / 2) * size.w; mssEye.y = q.top + ((1 - mssV.y) / 2) * size.h;
       }
