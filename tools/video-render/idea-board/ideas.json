@@ -186,6 +186,13 @@
  ],
  "made": [
   {
+   "title": "Where are they now? Bayern 2020",
+   "len": "14 s",
+   "video": "clips/b-now-bay20.mp4",
+   "thumb": "img/b-now-bay20.jpg",
+   "tag": "Where are they now?"
+  },
+  {
    "title": "Where are they now? Barcelona 2015",
    "len": "14 s",
    "video": "clips/b-now-bar15.mp4",
@@ -353,13 +360,6 @@
    "len": "9 s",
    "video": "clips/b-now-pots19.mp4",
    "thumb": "img/b-now-pots19.jpg",
-   "tag": "Where are they now?"
-  },
-  {
-   "title": "Where are they now? Bayern Munich 2020",
-   "len": "14 s",
-   "video": "clips/b-now-bay20.mp4",
-   "thumb": "img/b-now-bay20.jpg",
    "tag": "Where are they now?"
   },
   {
@@ -2873,7 +2873,8 @@
       "Real Madrid 2017",
       "Real Madrid 2016",
       "Real Madrid 2014",
-      "Barcelona 2015"
+      "Barcelona 2015",
+      "Bayern Munich 2020"
      ],
      "todo": [],
      "videos": [
@@ -2887,7 +2888,8 @@
       "clips/b-now-rm17.mp4",
       "clips/b-now-rm16.mp4",
       "clips/b-now-rm14.mp4",
-      "clips/b-now-bar15.mp4"
+      "clips/b-now-bar15.mp4",
+      "clips/b-now-bay20.mp4"
      ],
      "handoffs": [
       {
