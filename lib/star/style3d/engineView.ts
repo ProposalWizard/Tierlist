@@ -2769,6 +2769,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     worn = { look: h, clubs };
     h.setColours({ home: clubs.home.shirt, home2: clubs.home.trim, away: clubs.away.shirt, away2: clubs.away.trim });
   };
+  // the test tools' handles on window reach into this view: let go as it closes, or the whole view stays in memory until the next one
+  const handles = ["__cam3dOrbit", "__cam3dTilt", "__cam3dInput", "__ev3dProject"] as const, onWin = window as unknown as Record<string, unknown>;
+  const ours = handles.map((k) => onWin[k]);
   return {
     frame(f) {
       frameNo++;
@@ -3213,6 +3216,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     setTopBar(px) { topBar = Math.max(0, Math.min(px, 0.4 * (size.h || px * 3))); },
     dispose() {
       hToken++;
+      handles.forEach((k, i) => { if (k === "__ev3dProject" || onWin[k] === ours[i]) delete onWin[k]; });
+      onWin.__engineView3dBall = null; onWin.__engineView3dFrame = undefined;
       offPack();
       gov.dispose();
       hball?.dispose(); hball = null;

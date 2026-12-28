@@ -230,7 +230,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"], them: readonly string[] = []) => {
     const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
     if (!holder) return;
-    if (k.preparing !== v) { k.preparing = v; k.step = 0; k.next = 0; }
+    if (k.preparing !== v) { const W = (globalThis as unknown as { WeakRef?: new (o: object) => { deref(): object | undefined } }).WeakRef; if (W) kick2d.views.push(new W(v)); k.preparing = v; k.step = 0; k.next = 0; }
     if (performance.now() < k.next) return;
     const us = whoRef.current ?? [], n = k.step;
     const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [0, -1.1, 1.1][n] ?? 0, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
