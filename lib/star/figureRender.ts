@@ -1,41 +1,24 @@
-import type { Vec2, Viewport } from "../canvasEngine";
+import type { Vec2, Viewport } from "./canvasEngine";
 import {
   BALL_R, CX, PEN_SPOT_Y, ARC_R, CORNER_R,
   SIX_L, SIX_R, SIX_DEPTH, BOX_L, BOX_R, BOX_DEPTH,
-} from "../pitch";
-import { drawPlayerHead } from "../drawPlayerHead";
-import type { FaceStyle } from "../faceStyle";
-import type { FakeFaceStyle } from "../fakeFaceStyle";
-import type { MatchRules } from "./rules";
-import { FIVE_HALFWAY_Y } from "./geometry";
-import { figureSkin, type FigureSkin } from "../figureSkin";
-import { paintBody3d, drawSoftShadow, oneFootKickFeet, shapeHand } from "../figure3d";
+} from "./pitch";
+import { drawPlayerHead } from "./drawPlayerHead";
+import type { FaceStyle } from "./faceStyle";
+import type { FakeFaceStyle } from "./fakeFaceStyle";
+import type { MatchRules } from "./pitchShape";
+import { figureSkin, type FigureSkin } from "./figureSkin";
+import { paintBody3d, drawSoftShadow, oneFootKickFeet, shapeHand } from "./figure3d";
 
 /**
- * DRAWING A SMALL-SIDED MATCH.
+ * THE SHARED DRAWINGS: pitch, goal, net, figures, keeper, ball and aim arrow.
  *
- * Pitch, goals, net, figures and ball, for a game that fits in one frame.
+ * Every screen that draws a footballer reads him from here: the match, the
+ * trial, the training drills, Goalie Mode, the goal videos, the player card and
+ * the shop. Born with the old five-a-side game; that game was deleted (Harry,
+ * card M58, Dec 2026) and these drawings stayed, under their own name.
  *
- * ── Why this is its own renderer ──
- *
- * The match screen (`CanvasMatch.tsx`) is 4,500 lines and is the one component
- * in this game that must never break. Threading a "small-sided mode" through
- * it would mean every future match feature needing an "unless five-a-side"
- * guard, or silently breaking the trial. So this is a separate renderer, which
- * is this codebase's own settled answer — `CanvasMatchTest`, `TrialPenalty`
- * and `FirstPersonDribble` are all the same decision.
- *
- * ── The honest cost of that, stated ──
- *
- * It makes this the THIRD copy of "draw a pitch that looks like the real one".
- * That is a real maintenance cost: a change to how grass or a net looks now
- * has three homes. It is written as plain functions over a context rather than
- * baked into a component precisely so that, if a fourth ever wants it, the
- * extraction is a move rather than a rewrite.
- *
- * The markings are genuinely small-sided rather than a shrunken eleven-a-side
- * pitch: a halfway line with no centre circle worth drawing at this scale, and
- * a D-shaped area at each end instead of a six-yard and penalty box.
+ * Look only: nothing here moves a ball or decides a result.
  */
 
 const TC = {
@@ -123,78 +106,11 @@ export interface Projection {
 }
 
 /**
- * WHERE THE CAMERA IS, WHICH IS NOT WHERE THE ENGINE THINKS THE WORLD IS.
+ * MAKE THE SHOT FIT THE SCREEN, by containing rather than by panning.
  *
- * These have to be two different rectangles, and the reason is not cosmetic:
- * the engine treats `scenario.viewport` AS the world — a ball more than a
- * metre outside it is out of play, and nobody reacts to it out there. So the
- * viewport handed to the engine must stay the fixed, whole-pitch frame, or
- * panning it would drag the touchlines around with it and call a ball out
- * halfway up the pitch.
- *
- * The camera is purely what gets drawn. Nothing in the engine has ever seen
- * it, and nothing ever should.
- *
- * This is also, incidentally, the piece `rules.ts` names as the one unsolved
- * thing standing between this layer and a continuous eleven-a-side match.
- */
-export function cameraFor(
-  rules: MatchRules,
-  /** What to keep in shot — the ball. */
-  on: Vec2,
-  /** The canvas, in pixels. The camera takes its SHAPE from the screen it is
-   *  drawn on, which is the whole point: the frame is a fixed tall rectangle
-   *  and a phone is not. */
-  W: number, H: number,
-  /** Where the camera was last frame, so it eases rather than snaps. */
-  prev?: Viewport,
-  /** 0-1, how far toward the target this frame. */
-  ease = 0.1,
-): Viewport {
-  const full = rules.view;
-  const fullW = full.x2 - full.x1, fullH = full.y2 - full.y1;
-
-  // ── Full width, always ──
-  //
-  // Sideways is where a player needs to see everything at once: the far post,
-  // the man peeling off on the other flank. Lengthwise is where a real camera
-  // follows play, and where a phone has no room. So the camera shows the whole
-  // width of the frame and however much of its length the screen's shape
-  // allows, which on a frame that is already taller than the screen means it
-  // pans up and down and never sideways.
-  //
-  // On a screen at least as tall as the frame this returns the frame itself,
-  // so a five-a-side on a big display is byte-identical to no camera at all.
-  const h = Math.min(fullH, W > 0 ? (fullW * H) / W : fullH);
-
-  const cy = Math.max(full.y1 + h / 2, Math.min(full.y2 - h / 2, on.y));
-  const want: Viewport = {
-    x1: full.x1, x2: full.x2,
-    y1: cy - h / 2, y2: cy + h / 2,
-  };
-
-  if (!prev) return want;
-  // Only ease if it is the same shape of camera — a resize (or the first
-  // frame after one) should land, not slide.
-  if (Math.abs((prev.y2 - prev.y1) - h) > 0.01) return want;
-  const lerp = (a: number, b: number) => a + (b - a) * Math.max(0, Math.min(1, ease));
-  return {
-    x1: want.x1, x2: want.x2,
-    y1: lerp(prev.y1, want.y1), y2: lerp(prev.y2, want.y2),
-  };
-}
-
-/**
- * THE OTHER HALF OF THE SAME IDEA: make the SHOT fit the SCREEN, by containing
- * rather than by panning.
- *
- * `cameraFor` above is the right camera for continuous play: a fixed zoom that
- * follows the ball, because a tactics board that zoomed chance to chance would
- * read as the camera being erratic. It cannot be the camera for a dead ball.
  * A thirty-metre free kick and the goal mouth are forty metres apart; a phone
- * is not forty metres tall in any shape, so a fixed-height camera showing full
- * width either crops the goal or crops the ball, and a camera that panned
- * between them during a one-second flight would be seasick.
+ * is not forty metres tall in any shape, so a fixed-height camera either crops
+ * the goal or crops the ball.
  *
  * So: take the rectangle that genuinely has to be visible — the goal, the ball,
  * and the room behind the ball the drag pulls back into — and grow it, never
@@ -1342,5 +1258,3 @@ export function drawAim(
   ctx.strokeStyle = "rgba(124,45,18,0.6)";
   ctx.stroke();
 }
-
-export { TC as FIVE_COLOURS, FIVE_HALFWAY_Y };

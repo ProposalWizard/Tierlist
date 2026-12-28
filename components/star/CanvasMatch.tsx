@@ -150,7 +150,7 @@ import {
   figureRForHeight, MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT, MATCH_KEEPER_R_SHARE,
   ROLE_KIT,
   runPhase as sharedRunPhase, poseFor as sharedPoseFor, bodyPoseFor, type FigurePose, FIGURE_HEIGHT_R,
-} from "@/lib/star/fiveASide/render";
+} from "@/lib/star/figureRender";
 import {
   penaltyRunupOf, freeKickRunupOf, takerRunupFor, yourRunupFor, standBackFor, planRunup, runupPositionAt, runupPoseAt,
   RUNUP_MOTION, LEAF_RUNUP, type RunupId, type PenaltyRunupId, type FreeKickRunupId, type StyledRunup, type RunupPose,
@@ -322,7 +322,7 @@ const radarShort = (club: string) => {
 };
 
 // The figures' anatomy, their height and the keeper's lean cap all live in
-// lib/star/fiveASide/render.ts, which is the one place this game draws a
+// lib/star/figureRender.ts, which is the one place this game draws a
 // footballer — see MATCH_FIGURE_HEIGHT_R there for what they mean and why.
 
 interface Props {
@@ -675,7 +675,7 @@ const C = {
   // New view: thin lines read better a touch brighter.
   lineNew: "rgba(255,255,255,0.92)",
   // you/youRim/mate/mateRim/opp/oppRim/gk/gkRim: the shared ROLE_KIT
-  // (lib/star/fiveASide/render.ts) — one source now, not a fourth
+  // (lib/star/figureRender.ts) — one source now, not a fourth
   // independently-typed copy of the same numbers. See that constant's own
   // doc for why this mattered: the trial had quietly drifted off these.
   ...ROLE_KIT,
@@ -3008,8 +3008,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const wrap = wrapRef.current;
       if (!canvas || !wrap) return;
       const rect = wrap.getBoundingClientRect();
-      // Capped at 2, like every other canvas in the game (FiveASide,
-      // FirstPersonDribble, TrainingMinigame…). Most phones report 3 (some
+      // Capped at 2, like every other canvas in the game
+      // (FirstPersonDribble, TrainingMinigame…). Most phones report 3 (some
       // Androids 3.5); drawing the match at 3× paints 9 pixels for every 4
       // at 2×, 2.25× the work every frame, for a difference nobody can see
       // at arm's length. Everything here is drawn in proportion to
@@ -4337,7 +4337,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // tan smudge and a crowd in the box was unreadable.
       const shorts = opts.shorts ?? rim;
 
-      // Limb swing — the shared mapping (fiveASide/render.ts's own
+      // Limb swing — the shared mapping (figureRender.ts's own
       // bodyPoseFor), not a second local copy of it. Running scissors the
       // legs and counter-swings the arms; a kick throws one leg through and
       // the arms wide for balance; a man waiting for the ball opens his arms.
@@ -4393,7 +4393,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
     // Running phase, shared by everyone so the crowd of figures does not march
     // in lockstep — each is offset by its own position. Thin wrappers over
-    // fiveASide/render.ts's own shared runPhase/poseFor now, not a second
+    // figureRender.ts's own shared runPhase/poseFor now, not a second
     // copy of them — every call site below (`poseFor("id", x, y)`,
     // `runPhase(x)`) is unchanged.
     const now = performance.now() / 1000;

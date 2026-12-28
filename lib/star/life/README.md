@@ -215,7 +215,7 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `drive` | About a minute's drive (`drive.ts`): hold to drive, stop for red, ◀ ▶ round the parked van; `dials.passenger` talks only when you are stopped or slow (`dials.talk` picks his topics). Won = on time, no red, no bump; score = his lines. |
 | `karting` | Three laps against the squad (`lib/star/karting`, `components/star/life/KartRace.tsx`, full screen; `dials.laps`). The caller's slot is the squad's fastest. Won = first over the line; `activity.oppScore` = your place. |
 
-Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board, the sprint and the drive have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`, `StoryModes2.tsx`); karting is job N's 3D race. Every game fills the phone (`ModeFrame.tsx`: the score and the story's line laid over the picture). A
+Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board, the sprint and the drive have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`, `StoryModes2.tsx`); karting is job N's 3D race. Every game fills the phone (`ModeFrame.tsx`: on the pitch, Stop and the story's line above the picture and the score below it, never on it; in the others, laid over the picture). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
 double), `activity.won`, `activity.abandoned`; the checker wants a stop row, a fallback row
 and a doing-well row.

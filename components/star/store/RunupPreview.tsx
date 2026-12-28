@@ -12,7 +12,7 @@
  * animation loop of its own: the browser plays the keyframes.
  */
 import { useMemo } from "react";
-import { ROLE_KIT } from "@/lib/star/fiveASide/render";
+import { ROLE_KIT } from "@/lib/star/figureRender";
 import { runupPose, hasTrail, BALL_X, LOOP_SECONDS } from "@/lib/star/store/runupPreview";
 import type { AnimationId } from "@/lib/star/store/catalogue";
 
