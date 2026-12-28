@@ -225,7 +225,7 @@ import {
 } from "@/lib/star/penaltyRunup";
 import { revealOnScreen, pinnedTopHeight } from "@/lib/revealOnScreen";
 import {
-  matchView, frameForNewView, crossCutCamera, newViewCanvasHeight, engineFrameOf, turnWideChance,
+  matchView, frameForNewView, newViewCanvasHeight, engineFrameOf, turnWideChance,
   NEW_FIGURE_SCALE, NEW_BALL_SCALE, NEW_OUTFIELD_SHRINK, NEW_KEEPER_GROW, MATCH_VIEW_DEFAULT, figureGrow, figureShrinkFor,
   playZoom, playZoomOf, playZoomProbe, figureDivFor,
 } from "@/lib/star/matchView";
@@ -2760,7 +2760,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tiltSettingRef = useRef(0);
   /** The angle for this chance. Corners and byline crosses stay flat (Harry,
    *  3 Oct 2026: "I don't think the 20 degrees should apply to the
-   *  crosses/byline and corners") — they are watched side-on, then cut. */
+   *  crosses/byline and corners") — they are watched side-on. */
   const tiltForChance = (sc: Scenario | null | undefined): number =>
     sc && (sc.kind === "corner" || sc.kind === "byline_cross" || (sc.facing ?? "up") !== "up") ? 0 : tiltSettingRef.current;
   /** Tip the canvas to `deg` (0 = flat) for its current size. */
@@ -7678,21 +7678,23 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         }
       }
 
-      // ── The cut, on a cross ──
+      // ── The cut, on a cross (Classic view only) ──
+      //
+      // The match itself never cuts (M44, M30; Harry, 24 Dec 2026): a corner or
+      // a cross stays side-on until it is won, saved or out, like a cutback, so
+      // the men keep their size and you stay in the picture. Goals from a cross
+      // are unchanged (2,000 each way: 45.1% → 45.4%, corners 27.9% → 27.9%).
+      // Below is Classic, kept only for a test screen's override:
       //
       // A wide ball is watched from the side while it is in the air, because
       // that is the only view from which the box is a box rather than a line.
       // Once it has reached the area it cuts to the ordinary view — and it is a
       // CUT, not a pan: the camera does not move, it is replaced. The thing you
       // care about from here is who gets on the end of it.
-      if (ballRef.current && facingRef.current !== "up") {
+      if (!newViewRef.current && ballRef.current && facingRef.current !== "up") {
         const sc = scenarioRef.current;
         const at = sc.crossSwitchY ?? 0;
-        // New view: the up-the-pitch camera it cuts to is the zoomed-out one,
-        // and so is the play area that comes with it.
-        const view = sc.crossSwitchView && newViewRef.current
-          ? crossCutCamera(sc.crossSwitchView, canvasHW(), ballRef.current.pos, tiltDegRef.current)
-          : sc.crossSwitchView;
+        const view = sc.crossSwitchView;
         // Y alone used to be the whole test. A corner is struck from a few
         // metres off the touchline and has to travel fifteen to thirty
         // METRES sideways to reach the delivery frame's own width — and a
@@ -7714,8 +7716,6 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           viewportRef.current = { ...view };
           baseViewportRef.current = { ...view };
           playZoomRef.current = 1;
-          // The men keep the long-range size across the cut (FIGURES_AT_FULL_VIEW).
-          if (newViewRef.current) figShrinkRef.current = figShrinkBaseRef.current = figureShrinkFor(sc.kind, view.x2 - view.x1);
           // The engine reads the frame too — out of it is out of the game — so
           // the situation moves with the picture.
           sc.viewport = { ...view };
