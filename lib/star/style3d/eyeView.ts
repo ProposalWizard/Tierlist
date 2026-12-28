@@ -27,8 +27,8 @@ export const EYE = {
   turnOf: 1, turnS: 0.1,
   /** The ball slows over this long before it gets to you (s), down to this share of its pace. */
   slowS: 1.7, slowTo: 0.05,
-  /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it; then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
-  fov0: 46, openTo: 0.4, fovMax: 96, room: 3,
+  /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it (`manFr` of the picture tall, between fovMin and fov0); then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
+  fov0: 46, fovMin: 30, manFr: 0.1, openTo: 0.4, fovMax: 96, room: 3,
   fov: 98, fovAt: 76, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
   /** Where the ball is in the picture as you hit it, share from the top: low on you, over your eyes. */
   lowFr: 0.7, highFr: 0.33,
@@ -97,7 +97,8 @@ export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: num
   const s = setUp(a), q = eyeAt(a, s, a.t), turn = headTurn(a, s, calm ? EYE.calmRate : EYE.rate)(a.t);
   const k = smooth((a.t - 0.45 * a.D) / (0.55 * a.D)), open = smooth((a.t + 0.1) / (EYE.openTo * a.D + 0.1));
   const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan((goalFrom(a, s).half + EYE.end + EYE.room) * RAD) / aspect)) / RAD));
-  const wide = EYE.fov + (fovAt - EYE.fov) * k, fov = Math.min(EYE.fov0 + (wide - EYE.fov0) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
+  const far = Math.hypot(a.from.x - eyeAt(a, s, 0).x, a.from.y - eyeAt(a, s, 0).y), near = Math.max(EYE.fovMin, Math.min(EYE.fov0, (2 * Math.atan(1.8 / (2 * far * EYE.manFr))) / RAD));
+  const wide = EYE.fov + (fovAt - EYE.fov) * k, fov = Math.min(near + (wide - near) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
   const drop = a.at(a.D).z + ballR - EYE.up;
   const at = Math.atan2(drop, EYE.back) + Math.atan((2 * (drop > -0.2 ? EYE.highFr : EYE.lowFr) - 1) * Math.tan((fov / 2) * RAD));
   const pitch = 3 * RAD + (at - 3 * RAD) * k + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
