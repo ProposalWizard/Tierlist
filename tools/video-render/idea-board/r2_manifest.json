@@ -5026,5 +5026,17 @@
   "bytes": 407831,
   "sha256": "6dafcaf0582b768e",
   "ok": true
+ },
+ "board/b-plweek17.mp4": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/board/b-plweek17-4d0af9.mp4",
+  "bytes": 6055125,
+  "sha256": "381b6f6181a6a846",
+  "ok": true
+ },
+ "thumbnails/board/b-plweek17.jpg": {
+  "url": "https://pub-c0bd66381e92402d87532ea9ac0962b0.r2.dev/thumbnails/board/b-plweek17-a6c0a3.jpg",
+  "bytes": 413344,
+  "sha256": "d6cf92b06f5b4186",
+  "ok": true
  }
 }

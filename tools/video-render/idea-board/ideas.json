@@ -186,6 +186,14 @@
  ],
  "made": [
   {
+   "title": "Premier League matchweek 17: fixtures, results and the new table (26-27 December 2026)",
+   "len": "26 s",
+   "video": "clips/b-plweek17.mp4",
+   "thumb": "img/b-plweek17.jpg",
+   "poster": "img/b-plweek17.jpg",
+   "tag": "Matchweek: results to new table"
+  },
+  {
    "title": "Premier League table this season, week by week: every position (2026/27, up to 27 December)",
    "len": "21 s",
    "video": "clips/b-pltable2627.mp4",
@@ -2831,6 +2839,33 @@
   }
  ],
  "types": [
+  {
+   "name": "Matchweek: results to new table",
+   "line": "Ten fixture cards flip to their scores, then each result is applied to the table, game by game, until the new table is done",
+   "subs": [
+    {
+     "name": "Premier League",
+     "built": [
+      "2026/27 matchweek 17"
+     ],
+     "todo": [
+      "Matchweek 18, after 30 December",
+      "Other leagues"
+     ],
+     "videos": [
+      "clips/b-plweek17.mp4"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Matchweek, results to new table",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# Matchweek: results to new table\nSay: \"Make the matchweek video for the latest Premier League week.\" About 26 s.\n1. MATCHWEEK N: ten fixture cards with day and UK time. 2. THE RESULTS: each card flips to its score, the loser fades. 3. THE TABLE BEFORE. 4. GAME BY GAME: in the order the games were played, the result card sits on top, both clubs light up (green win, yellow draw, red loss), get their points and move. 1.5 s a game. 5. THE NEW TABLE with up and down arrows, ends 1.2 s after the last arrow.\nRules: results only from the official Premier League feed; all ten games must be finished or the script stops. Check the final table against a second source. No scores on the thumbnail.\nFiles: tools/video-render/batch/pl_table.py (fetch, week, sound_week, thumb_week) and tools/video-render/tally/plweek.html (season_ev.mjs and render2.mjs with HTML=plweek.html)."
+      }
+     ]
+    }
+   ]
+  },
   {
    "name": "League table, week by week",
    "line": "20 badges flow across the season, one matchweek at a time, each leaving a line; then they fly back into the full table",

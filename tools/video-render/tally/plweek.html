@@ -1,0 +1,65 @@
+<!doctype html><meta charset=utf-8>
+<style>
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mont;font-weight:900;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2)}
+@font-face{font-family:Mont;font-weight:800;src:url(../../video-factory/assets/montserrat-latin-ext-800-normal.woff2);unicode-range:U+100-24F}
+body{margin:0;background:#000}</style><canvas id=c width=1080 height=1920></canvas>
+<script>
+
+// One matchweek: ten fixture cards, each flips to its score, then last week's table takes the results one game at a time and becomes the new one. (Mikey, 28 Dec 2026)
+// data: batch/pl_table.py week -> {title,week,brand,teams,matches:[{h,a,hs,as_,g:[pts,pts],day,time}],states:[{order,s:[[p,pts,gd]]}] (0 = before, n = after game n),step,tail}
+const X=document.getElementById('c').getContext('2d'),W=1080,H=1920;let D,IM={},E={};
+const CT=392,CP=112,CH=98,RT=506,RP=51;       // cards: first centre, spacing, height · rows: first centre, spacing
+const load=s=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s});
+window.setup=async d=>{D=d;for(const w of[800,900])await document.fonts.load(w+' 40px Mont');d.teams.forEach((t,i)=>t.i=i);for(const t of d.teams){const i=await load(t.badge),c=document.createElement('canvas'),q=300/Math.max(i.width,i.height);c.width=c.height=320;c.getContext('2d').drawImage(i,160-i.width*q/2,160-i.height*q/2,i.width*q,i.height*q);IM[t.name]=trim(c)}IM.brand=await load(d.brand);
+ const n=d.matches.length;E.cards=[...Array(n).keys()].map(i=>.1+i*.07);E.flip0=2.3;E.flips=[...Array(n).keys()].map(i=>E.flip0+i*.42);E.swap=E.flips[n-1]+1.5;E.t0=E.swap+1.1;E.hits=[...Array(n).keys()].map(i=>E.t0+i*d.step+.42);
+ E.moves=d.matches.map((m,k)=>[m.h,m.a].reduce((s,t)=>s+Math.abs(d.states[k].order.indexOf(t)-d.states[k+1].order.indexOf(t)),0));E.end=E.t0+n*d.step+.1;E.arrows=[...Array(20).keys()].map(i=>E.end+.35+i*.045);E.dur=E.arrows[19]+.15+(d.tail||1.2)};
+function trim(c){const g=c.getContext('2d'),a=g.getImageData(0,0,320,320).data;let x0=320,x1=0,y0=320,y1=0;for(let y=0;y<320;y++)for(let x=0;x<320;x++)if(a[(y*320+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o}
+window.DUR=()=>E.dur;window.EVENTS=()=>E;
+const cl=x=>Math.max(0,Math.min(1,x)),ss=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)},back=x=>{x=cl(x)-1;return 1+2.4*x*x*x+1.4*x*x};
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function txt(s,x,y,z,al,o={}){X.save();X.font=`${o.w||800} ${z}px Mont`;X.letterSpacing=(o.ls||0)+'px';if(o.maxW){const m=X.measureText(s).width;if(m>o.maxW)X.font=`${o.w||800} ${z*o.maxW/m}px Mont`}
+ X.textAlign=al;X.textBaseline='middle';X.fillStyle=o.col||'#fff';X.globalAlpha=o.al??1;if(o.sh){X.shadowColor='rgba(0,0,0,.75)';X.shadowBlur=o.sh;X.shadowOffsetY=3}X.fillText(s,x,y);X.restore()}
+function bg(t){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#251878');g.addColorStop(1,'#5c4ba8');X.fillStyle=g;X.fillRect(0,0,W,H);
+ X.save();const r=X.createRadialGradient(W/2,420,50,W/2,420,900);r.addColorStop(0,'rgba(120,100,255,'+(.30+.08*Math.sin(t*3))+')');r.addColorStop(1,'rgba(120,100,255,0)');X.fillStyle=r;X.fillRect(0,0,W,H);
+ X.rotate(-.35);for(let i=0;i<16;i++){const x=((hash(i*3.3)*2400+t*(260+160*hash(i)))%2800)-700,y=hash(i*7.1)*2600-700;X.fillStyle='rgba(255,255,255,'+(.035+.05*hash(i*9))+')';X.fillRect(x,y,300+500*hash(i*5.5),5+10*hash(i*2.2))}X.restore()}
+
+
+function badge(t,x,y,z){const b=IM[t.name],q=z/Math.max(b.width,b.height);X.save();X.shadowColor='rgba(0,0,0,.5)';X.shadowBlur=9;X.shadowOffsetY=2;X.drawImage(b,x-b.width*q/2,y-b.height*q/2,b.width*q,b.height*q);X.restore()}
+// a match card; f = 0 fixture side, 1 result side, between = turning over
+function card(m,cx,cy,f,al,s=1){const w=W-128,h=CH,back=f>.5,sy=Math.max(.02,Math.abs(Math.cos(f*Math.PI))),A=D.teams[m.h],B=D.teams[m.a],dh=back&&m.hs<m.as_,da=back&&m.as_<m.hs;X.save();X.globalAlpha=al;X.translate(cx,cy);X.scale(s,s*sy);
+ rr(-w/2,-h/2,w,h,26);X.shadowColor='rgba(0,0,0,.35)';X.shadowBlur=14;X.fillStyle='rgba(26,15,86,.97)';X.fill();X.shadowBlur=0;X.save();X.clip();const e=back?.5:.32;
+ for(const[T,sx,dim]of[[A,-1,dh],[B,1,da]]){const g=X.createLinearGradient(sx*w/2,0,sx*60,0);g.addColorStop(0,T.color);g.addColorStop(1,T.color+'00');X.globalAlpha=al*(dim?.1:e);X.fillStyle=g;X.fillRect(sx<0?-w/2:0,-h/2,w/2,h)}X.restore();
+ if(sy<.99){X.globalAlpha=al*.35*(1-sy);X.fillStyle='#fff';rr(-w/2,-h/2,w,h,26);X.fill()}X.restore();
+ X.save();X.translate(cx,cy);X.scale(s,s*sy);
+ txt(A.name,-190,2,36,'right',{al:al*(dh?.5:1),sh:8,maxW:268});txt(B.name,190,2,36,'left',{al:al*(da?.5:1),sh:8,maxW:268});X.save();X.globalAlpha=al*(dh?.6:1);badge(A,-137,0,70);X.globalAlpha=al*(da?.6:1);badge(B,137,0,70);X.restore();
+ X.globalAlpha=al;if(back){rr(-84,-36,168,72,20);const g=X.createLinearGradient(0,-36,0,36);g.addColorStop(0,'#fff0a8');g.addColorStop(1,'#f0b32a');X.fillStyle=g;X.fill();txt(m.hs,-44,3,54,'center',{w:900,col:'#1d1259',al});txt('-',0,0,44,'center',{w:900,col:'#1d1259',al});txt(m.as_,44,3,54,'center',{w:900,col:'#1d1259',al})}
+ else{txt(m.day,0,-19,25,'center',{w:900,col:'#ffd65a',al});txt(m.time,0,16,36,'center',{w:900,al})}X.restore()}
+const RC={3:'70,230,150',1:'255,214,90',0:'255,80,100'};
+window.draw=t=>{bg(t);const n=D.matches.length,sw=ss((t-E.swap)/.6);
+ txt(D.title,W/2,178,54,'center',{sh:22,maxW:880});
+ const big=[['MATCHWEEK '+D.week,-1,E.flip0-.15],['THE RESULTS',E.flip0-.15,E.swap],['THE TABLE BEFORE',E.swap,E.t0],['GAME BY GAME',E.t0,E.end],['THE NEW TABLE',E.end,1e9]];
+ for(const[s,a,b]of big){const al=Math.min(a<0?1:cl((t-a)/.18),cl((b-t)/.12));if(al>0)txt(s,W/2,268,88,'center',{w:900,sh:26,maxW:880,al,col:a==E.end?'#ffe14d':'#fff'})}
+ if(sw<1)D.matches.forEach((m,i)=>{const k=back((t-E.cards[i]+.1)/.32),x=W/2+(1-k)*(i%2?500:-500),q=cl((t-E.flips[i]+.17)/.34);card(m,x-sw*1150,CT+i*CP,q,cl((t-E.cards[i]+.1)/.2),1+.04*Math.sin(Math.PI*q))});
+ if(sw<=0)return brand();
+ X.save();X.translate((1-sw)*1100,0);
+ rr(56,RT-38,W-112,19*RP+76,30);X.fillStyle='rgba(16,8,62,.60)';X.fill();X.save();X.clip();X.fillStyle='rgba(70,230,150,.12)';X.fillRect(56,RT-38,W-112,38+3.5*RP);X.fillStyle='rgba(255,70,90,.16)';X.fillRect(56,RT+16.5*RP,W-112,250);X.restore();
+ for(let i=1;i<=20;i++)txt(i,108,RT+(i-1)*RP+2,28,'center',{w:900,col:i<5?'#7df0b4':i>17?'#ff9aa5':'#fff'});
+ for(const[s,x]of[['P',640],['GD',745],['PTS',862]])txt(s,x,RT-56,26,'center',{w:900,al:.9,col:'#d9d0ff'});
+ // which game is being applied
+ const g=Math.floor((t-E.t0)/D.step),live=t>=E.t0&&g<n,lt=live?t-E.hits[g]:0,m=live?D.matches[g]:null,done=t<E.t0?0:g>=n?n:g+(lt>=0?1:0),st=D.states[done],pr=D.states[Math.max(0,done-1)],mv=live&&lt>=.16?ss((lt-.16)/.42):live&&lt>=0?0:1;
+ const rows=D.teams.map((T,i)=>({T,i,a:pr.order.indexOf(i),b:st.order.indexOf(i)}));rows.sort((p,q)=>{const z=r=>(m&&(r.i==m.h||r.i==m.a)?100:0)+r.a-r.b;return z(p)-z(q)});
+ for(const{T,i,a,b}of rows){const y=RT+(a+(b-a)*mv)*RP,s=st.s[i],mine=m&&(i==m.h||i==m.a),gp=mine?m.g[i==m.h?0:1]:0;
+  if(mine){const on=cl((lt+.42)/.15)*cl((D.step-.42-lt)/.12),c=lt<0?'255,255,255':RC[gp];X.save();rr(142,y-RP/2+1,W-112-142+46,RP-2,16);X.globalAlpha=on;X.fillStyle='#21146c';X.fill();X.fillStyle=`rgba(${c},${lt<0?.18:.42})`;X.fill();X.strokeStyle=`rgb(${c})`;X.lineWidth=3;X.stroke();X.restore()}
+  badge(T,178,y,42);txt(T.name,214,y+2,33,'left',{sh:7,maxW:360});const pk=mine&&lt>=0?Math.max(0,1-lt/.3):0;
+  txt(s[0],640,y+2,29,'center',{al:.85});txt((s[2]>0?'+':'')+s[2],745,y+2,29+6*pk,'center',{al:.9});txt(s[1],862,y+2,36+12*pk,'center',{w:900,col:'#ffe14d'});
+  if(mine&&lt>=0){const al=cl(lt/.1)*cl((D.step-.45-lt)/.12);txt('+'+gp,950,y+2,34+14*pk,'center',{w:900,al,col:`rgb(${RC[gp]})`,sh:8})}
+  if(t>E.end){const o=D.states[0].order.indexOf(i)-b,k=cl((t-E.arrows[b])/.15);if(k>0){const c=o>0?'#4be39a':o<0?'#ff6478':'#a79cd8';X.save();X.globalAlpha=k;X.fillStyle=c;X.translate(o?930:950,y);X.beginPath();if(o>0){X.moveTo(-13,9);X.lineTo(13,9);X.lineTo(0,-12)}else if(o<0){X.moveTo(-13,-9);X.lineTo(13,-9);X.lineTo(0,12)}else X.rect(-12,-3,24,6);X.fill();X.restore();if(o)txt(Math.abs(o),952,y+2,30,'left',{w:900,al:k,col:c})}}}
+ X.restore();
+ if(live){const p=back((t-E.t0-g*D.step)/.22),q=cl((E.t0+(g+1)*D.step-t)/.1);card(m,W/2,378,1,cl(p)*q,.86+.14*p)}
+ if(t>=E.swap+.4){const a=cl((t-E.swap-.4)/.2)*cl((E.t0-t)/.15);if(a>0)txt('AFTER '+(D.week-1)+' GAMES',W/2,378,46,'center',{w:900,col:'#ffd65a',al:a})}
+ if(t>E.end){txt('AFTER '+D.week+' GAMES',W/2,378,46,'center',{w:900,col:'#ffd65a',al:cl((t-E.end-.1)/.2)})}
+ brand()};
+function brand(){const b=IM.brand,h=78,bw=b.width*h/b.height;X.save();X.shadowColor='rgba(0,0,0,.45)';X.shadowBlur=14;X.drawImage(b,W/2-bw/2,1735-h/2,bw,h);X.restore()}
+</script>
