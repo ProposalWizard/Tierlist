@@ -68,6 +68,7 @@ import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
 import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
 import { renameHorse } from "@/lib/star/horse";
+import { spendGoalieGo } from "@/lib/star/goaliePay";
 import { addGardenXp, applyRide } from "@/lib/star/gardenLevels";
 import { driveToTrainingOn } from "@/lib/star/drive3d/careerFlag";
 import { getPostMatchReactionsEnabled } from "@/lib/star/postMatchPrefs";
@@ -3416,6 +3417,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (!career) return;
     setCareer(renameHorse(career, name));
   }, [career]);
+  const handleGoalieGo = useCallback(() => setCareer(c => c ? spendGoalieGo(c) : c), []);
 
   // Stake itself already left the casino's `bank` (see Casino.tsx's own
   // onSetBank call, which flows back into career.money on exit exactly like
@@ -5243,8 +5245,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onTime={clockLink.onTime}
         onMatch={() => { setCareer((c) => (c ? endCasinoVisit(c) : c)); clockLink.onMatch(); }}
         renderGame={(game, done) => game
-          ? <Casino hud={screenHud("casino")} bankStart={career.money} career={career} startGame={game} onExit={(bank) => { handleCasinoBank(bank); done(); }} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />
-          : <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />}
+          ? <Casino hud={screenHud("casino")} bankStart={career.money} career={career} startGame={game} onExit={(bank) => { handleCasinoBank(bank); done(); }} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />
+          : <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />}
       />
     );
   }
@@ -5343,7 +5345,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (phase === "casino-menu") {
-    return <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />;
+    return <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />;
   }
 
   if (phase === "investments") {

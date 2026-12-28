@@ -889,6 +889,8 @@ export interface CareerState {
   player: StarPlayer;
   /** Your last five penalties, oldest first: what keepers know about you (penaltyMemory.ts). Absent on an old save or before your first. */
   lastPenalties?: PastKick[];
+  /** The week ("season-week") whose one paid Goalie Mode go is used (goaliePay.ts). Absent = still there. */
+  goalieWeek?: string;
   /**
    * The trial this career opened with, while it is being played.
    *
