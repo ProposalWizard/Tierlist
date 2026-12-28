@@ -41,6 +41,7 @@ import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/l
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
 import { createClient } from "@/lib/supabase/client";
 import { PACKED_APP } from "@/lib/app/packed";
+import { appBackupOn } from "@/lib/app/signInState";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 // Guest accounts + ad landing pages (25 Oct 2026). All of it is off unless
 // NEXT_PUBLIC_GUEST_ACCOUNTS=on: see lib/guest/config.ts.
@@ -871,7 +872,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // this makes the list draw again (Mikey, 27 Nov 2026).
   const [, setSlotsTick] = useState(0);
   useEffect(() => {
-    if (!titleOpen || !signedIn || PACKED_APP) return;
+    if (!titleOpen || !signedIn || (PACKED_APP && !appBackupOn())) return;
     let dead = false;
     void syncSlotsFromCloud(scopeRef.current, activeSlotRef.current).then((r) => {
       if (!dead && (r.updated.length > 0 || r.clash.length > 0)) setSlotsTick((n) => n + 1);
@@ -3222,7 +3223,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (slot !== activeSlotRef.current) { loadFromMenu.current = true; handleSwitchSave(slot); return; }
     // The save you were last in: another device may have saved a newer version
     // since this page loaded. Ask the cloud, and load again only if it has.
-    if (PACKED_APP) return;
+    if (PACKED_APP && !appBackupOn()) return;
     void cloudIsAheadOfDevice(scopeRef.current, slot).then((ahead) => { if (ahead) void loadCareerIntoState(slot); });
   }, [handleSwitchSave, loadCareerIntoState]);
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
