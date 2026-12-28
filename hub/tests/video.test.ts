@@ -25,7 +25,7 @@ describe("the next step", () => {
     const one = w.upload(mikey, v.id); expect(next()).toEqual({ say: "Review version 1", part: "review", todo: true }); w.upload(mikey, v.id); expect(say()).toBe("[Review version 2]");
     // An older version with a yes is not the newest one.
     w.as(harry, "version.approve", { id: one.id }); expect(say()).toBe("[Review version 2]");
-    w.as(harry, "version.approve", { id: w.as(harry, "video.get", { id: v.id }).versions[0]!.id }); expect(next()).toEqual({ say: "Schedule it", part: "post", todo: true });
+    w.as(harry, "version.approve", { id: w.as(harry, "video.get", { id: v.id }).versions[0]!.id }); expect(next()).toEqual({ say: "Post it", part: "post", todo: true });
     const p = w.as(harry, "post.prepare", { videoId: v.id, day: "2026-12-29", time: "18:00", accounts: [{ accountId: yt.id }] }); expect(next()).toEqual({ say: "Say yes to the post", part: "post", todo: true });
     w.as(harry, "post.approve", { id: p.id }); expect(next()).toEqual({ say: "Goes out tomorrow, 18:00 to Knowit Ball", part: "post", todo: false }); expect(card()!.say).toBe("Goes out tomorrow, 18:00");
     w.in((c) => targetDone(c, targetsOf(c, p.id)[0]!, { externalId: "x1", link: "https://youtu.be/x1", at: c.now, source: "hub" })); expect(next()).toEqual({ say: "See the numbers", part: "post", todo: true }); expect(card()).toEqual(next());

@@ -1,5 +1,5 @@
 /** The frame of a profile: side bar on a computer, top and bottom bars on a phone. */
-import { Check, ChevronsUpDown, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, UserRound } from "lucide-react";
+import { Check, ChevronsUpDown, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, UserRound } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import { Link, Redirect, Route, Switch, useLocation } from "wouter";
 import { COLOURS } from "../../../shared/lists";
@@ -22,11 +22,13 @@ export const signOut = async () => { try { await call("/api/logout", {}, { quiet
 
 export function Shell() {
   const space = useSpace(), me = useMe(), when = useWhen(), [at, go] = useLocation(), [folded, setFolded] = useState(() => keep.get("folded") === "1"), [find, setFind] = useState(false), [fresh, setFresh] = useState(false), main = useRef<HTMLElement>(null), popped = useRef(false);
-  const today = useQ("today", {}), needs = today.data && space.may.edit ? today.data.needYes.length + today.data.failed.length + (today.data.takeOff?.length ?? 0) + today.data.byHand.length + today.data.lost.length : 0;
+  // A number in the menu is something that waits for a person, and it stands on the page where that is done.
+  const today = useQ("today", {}).data, waits: Record<string, [number, string]> = today ? { "/plan": [space.may.edit ? today.failed.length + (today.takeOff?.length ?? 0) + today.byHand.length + today.lost.length : 0, "to put right"], "/edits": [today.toReview.length, "to look at"], "/ready": [space.may.edit ? today.needYes.length : 0, "to say yes to"] } : {};
+  const count = (path: string) => { const [n, what] = waits[path] ?? [0, ""]; return n > 0 && <i title={`${n} ${what}`}>{n}</i>; };
 
   useEffect(() => startLive(space.id, (why) => { toast.bad(why === "put away" ? `${space.name} was put away.` : `You're no longer in ${space.name}.`); void cache.invalidateQueries({ queryKey: ["me"] }); }, () => dayOf(Date.now(), space.tz)), [space.id, space.name, space.tz]);
   // The first answer of every tab is fetched early, so a tap shows a full page at once.
-  useEffect(() => { ready(); const t = setTimeout(() => { const from = weekStart(when.today); void warm(space.id, "videos.list", {}); void warm(space.id, "accounts.list", {}); void warm(space.id, "swipes.list", {}); void warm(space.id, "library.list", {}); void warm(space.id, "calendar.range", { from, to: addDays(from, 6) }); }, 400); return () => clearTimeout(t); }, [space.id]); // eslint-disable-line
+  useEffect(() => { ready(); const t = setTimeout(() => { const from = weekStart(when.today); void warm(space.id, "videos.list", {}); void warm(space.id, "accounts.list", {}); void warm(space.id, "swipes.list", {}); void warm(space.id, "library.list", { edits: true }); void warm(space.id, "library.list", { stage: "ready", newest: true }); void warm(space.id, "library.list", {}); void warm(space.id, "calendar.range", { from, to: addDays(from, 6) }); }, 400); return () => clearTimeout(t); }, [space.id]); // eslint-disable-line
   useEffect(() => { const back = () => { popped.current = true; }; addEventListener("popstate", back); return () => removeEventListener("popstate", back); }, []);
   useEffect(() => { if (popped.current) popped.current = false; else scrollTo(0, 0); }, [at]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); setFind(true); } }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
@@ -39,14 +41,14 @@ export function Shell() {
     { label: "Sign out", icon: LogOut, onPick: () => void sure({ title: "Sign out?", yes: "Sign out" }).then((y) => { if (y) void signOut(); }) },
   ];
   const mark = <span className={css.mark} aria-hidden>{space.name[0]}</span>;
-  const count = needs > 0 && <i title={`${needs} thing${needs === 1 ? "" : "s"} need you`}>{needs}</i>;
+  const more = TABS.filter((t) => t.more), inMore = more.some((t) => isOn(t, at));
   return (
     <div className={cx(css.app, folded && css.folded)}>
       <a className={css.skip} href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to the page</a>
       <nav className={css.side} aria-label="Main">
         <Menu items={items} button={(p) => <button type="button" className={css.prof} title={folded ? space.name : undefined} aria-label={`Profile: ${space.name}. Change it`} {...p}>{mark}<span>{space.name}</span><ChevronsUpDown aria-hidden /></button>} />
         <button type="button" className={css.link} title={folded ? "Find anything" : undefined} onClick={() => setFind(true)}><Search aria-hidden /><span>Find</span></button>
-        {TABS.map((t) => <span key={t.path} style={{ display: "contents" }}>{t.low && <span className={css.gap} />}<Link href={t.path} className={css.link} title={folded ? t.label : undefined} aria-current={isOn(t, at) ? "page" : undefined}><t.icon aria-hidden /><span>{t.label}</span>{t.path === "/plan" && count}</Link></span>)}
+        {TABS.map((t) => <span key={t.path} style={{ display: "contents" }}>{t.low && <span className={css.gap} />}<Link href={t.path} className={css.link} title={folded ? t.label : undefined} aria-current={isOn(t, at) ? "page" : undefined}><t.icon aria-hidden /><span>{t.label}</span>{count(t.path)}</Link></span>)}
         <button type="button" className={css.link} title={folded ? "Open the menu" : undefined} onClick={() => { keep.set("folded", folded ? null : "1"); setFolded(!folded); }}>{folded ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}<span>Fold the menu</span></button>
       </nav>
       <header className={css.topbar}>
@@ -61,6 +63,8 @@ export function Shell() {
               <Route path="/video/:id"><PAGES.video /></Route>
               <Route path="/page/:id"><PAGES.doc /></Route>
               <Route path="/board/:id"><PAGES.board /></Route>
+              <Route path="/edits"><PAGES.edits /></Route>
+              <Route path="/ready"><PAGES.ready /></Route>
               <Route path="/swipe"><PAGES.swipe /></Route>
               <Route path="/calendar"><PAGES.calendar /></Route>
               <Route path="/library"><PAGES.library /></Route>
@@ -74,7 +78,10 @@ export function Shell() {
           </Suspense>
         </Boundary>
       </main>
-      <nav className={css.foot} aria-label="Main">{TABS.map((t) => <Link key={t.path} href={t.path} aria-current={isOn(t, at) ? "page" : undefined}><t.icon aria-hidden />{t.short ?? t.label}{t.path === "/plan" && count}</Link>)}</nav>
+      <nav className={css.foot} aria-label="Main">
+        {TABS.filter((t) => !t.more).map((t) => <Link key={t.path} href={t.path} aria-current={isOn(t, at) ? "page" : undefined}><t.icon aria-hidden />{t.short ?? t.label}{count(t.path)}</Link>)}
+        <Menu end items={more.map((t): MenuItem => ({ label: t.label, icon: t.icon, on: isOn(t, at), href: t.path }))} button={(p) => <button type="button" aria-current={inMore ? "page" : undefined} {...p}><Ellipsis aria-hidden />More</button>} />
+      </nav>
       <Tray />
       {find && <Find onClose={() => setFind(false)} />}
       {fresh && <NewProfile onClose={() => setFresh(false)} />}

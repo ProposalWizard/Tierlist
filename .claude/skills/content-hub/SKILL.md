@@ -18,13 +18,13 @@ Search the tool list for `save_video`.
 
 ## A video, from this chat
 1. **Look first.** `find` the idea: somebody may be on it already. `calendar` shows the gaps, `results` what works for us, `jobs` what somebody left for this Claude.
-2. **The number comes from the hub**, never from a file: `save_video` with the title, the format and the day gives it back. `docs/marketing/videos/short-codes.json` holds the ones up to short 217 and long 026 and is not added to any more.
-3. **Say what you are doing:** `save_video` with `working` ("making the pictures, going up tonight"). When you stop: `working: "none"`. It also ends by itself: after a day, with a new version, or once the post is booked.
+2. **The number comes from the hub**, never from a file: `save_video` with the title, the format and the day gives it back. `docs/marketing/videos/short-codes.json` is an old list: never take the next number from it.
+3. **Say what you are doing:** `save_video` with `working` ("making the pictures, going up tonight"). When you stop: `working: "none"`. It also ends by itself: after a day, with a new version, or once the post is scheduled.
 4. **Script:** `write`. The hub's copy is the one that counts. A `script.md` in the repo is a working copy.
-5. **Every cut is a new version of the same video:** `upload`. The file is called `<number> - <Title> - v<n>.mp4` (NAMING.md). A cloud chat can only send files once `hub.knowitball.workers.dev` stands under Allowed domains (cloud menu in the title bar, Edit, Network access). The tools work without that.
-6. **Notes:** read them with `notes`, fix the cut, upload it, then answer and tick off what is really fixed.
+5. **Every cut is a new version of the same video:** `upload`. It lands on the page **Edits**, where somebody watches it, writes notes at a moment or approves it. Checked it yourself and nothing is left to do? `upload` with `finished: true`: then it lands on **Ready to upload**. Give a short its cover too (`upload` with `for: "cover"`), or YouTube picks a frame by itself. The file is called `<number> - <Title> - v<n>.mp4` (NAMING.md). A cloud chat can only send files once `hub.knowitball.workers.dev` stands under Allowed domains (cloud menu in the title bar, Edit, Network access). The tools work without that.
+6. **Notes:** read them with `notes`, fix the cut, upload it, then answer and tick off what is really fixed. A note on a finished video sends it back to **Edits**.
 7. **The words:** before writing a caption, `open` "rules tiktok short" (or youtube, instagram, facebook, x; long): what that platform allows, and what worked for us. `save_video` with `words` keeps them with the video, also different ones for one platform.
-8. **Posting:** `prepare_post` takes those words. Show the person the words, the accounts and the time, and give the link. **Only a person says yes**, to exactly that.
+8. **Posting:** what is on **Ready to upload** can go out. `prepare_post` takes those words. Show the person the words, the accounts and the time, and give the link. **Only a person says yes**, to exactly that.
 9. **Posted by hand** (always so for the main Facebook profile): `mark_posted` with the link.
 
 **A TikTok, Reel or Short worth saving:** `save_example`, with what to copy from it. Not a list in the repo.

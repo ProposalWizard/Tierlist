@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronRight, Plus, type LucideIcon } from "lucide-react"
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { STAGE_NAMES, stageIndex } from "../../../../shared/lists";
+import { onShelf } from "../../../../shared/stand";
 import { isDay } from "../../../../shared/time";
 import type { Account, VideoCard } from "../../../../shared/types";
 import { Button, ButtonLink, ClockInput, DayInput, Dialog, Empty, Err, Field, Notice, PlatformMark, Thumb, Wait } from "../../kit";
@@ -19,15 +20,15 @@ const FEW = 4;
 export function DayWindow({ day, items, acts, onNew, onPlan, onClose }: { day: string; items: Item[]; acts: Acts; onNew: () => void; /** A video from the plan gets this day. */ onPlan: (v: VideoCard) => void; onClose: () => void }) {
   const when = useWhen(), { may } = useSpace(), [, go] = useLocation(), past = day < when.dayOf(acts.now), can = may.edit && !past, list = useQ("videos.list", {}, { on: can }), save = useAct("video.update"), [busy, setBusy] = useState<string | null>(null), [all, setAll] = useState(false);
   const free = (list.data ?? []).filter((v) => !v.postState && !v.out && v.stage !== "posted" && !items.some((i) => i.videoId === v.id)), byTitle = (a: VideoCard, b: VideoCard) => a.title.localeCompare(b.title);
-  // Finished and approved, but nobody has given it a time yet. Then what is in the plan without a day, the furthest along first.
-  const ready = free.filter((v) => v.approved).sort(byTitle), open = free.filter((v) => !v.approved && !v.planDate).sort((a, b) => stageIndex(b.stage) - stageIndex(a.stage) || byTitle(a, b));
+  // What stands on Ready to upload. Then what is in the plan without a day, the furthest along first.
+  const done = (v: VideoCard) => onShelf(v) || !!v.approved, ready = free.filter(done).sort(byTitle), open = free.filter((v) => !done(v) && !v.planDate).sort((a, b) => stageIndex(b.stage) - stageIndex(a.stage) || byTitle(a, b));
   const pick = async (v: VideoCard) => { setBusy(v.id); const r = v.planDate === day ? v : await save.run({ id: v.id, planDate: day, planTime: null }); setBusy(null); if (r) go(`/video/${v.id}?tab=post`); };
   const row = (v: VideoCard, say: string, Mark: LucideIcon, press: () => void) => <li key={v.id}><button type="button" disabled={busy !== null} onClick={press}><span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span><span><b>{v.title}</b><small>{say}</small></span><Mark aria-hidden /></button></li>;
   return (
     <Dialog title={when.day(day)} onClose={onClose} className={css.daywin} foot={<><Button onClick={onClose}>Close</Button>{can && <Button go icon={Plus} onClick={onNew}>Plan a new video</Button>}</>}>
       {items.length > 0 ? <div className={css.rows}>{items.map((i) => <Card key={i.key} item={i} look="row" acts={acts} />)}</div> : <p className="dim">{past ? "Nothing went out this day." : "Nothing on this day yet."}</p>}
       {can && !list.data && <Wait lines={2} />}
-      {ready.length > 0 && <section><h3>Approved, no time yet</h3><ul className={css.ready}>{ready.map((v) => row(v, v.planDate && v.planDate !== day ? `Planned for ${when.date(v.planDate)}` : `${v.code}, version ${v.approved!.n}`, ChevronRight, () => void pick(v)))}</ul></section>}
+      {ready.length > 0 && <section><h3>Ready to upload</h3><ul className={css.ready}>{ready.map((v) => row(v, v.planDate && v.planDate !== day ? `Planned for ${when.date(v.planDate)}` : `${v.code}, version ${(v.approved ?? v.latest!).n}`, ChevronRight, () => void pick(v)))}</ul></section>}
       {open.length > 0 && <section><h3>In the plan, no day yet</h3><ul className={css.ready}>{(all ? open : open.slice(0, FEW)).map((v) => row(v, `${v.code}, ${STAGE_NAMES[v.stage].toLowerCase()}`, Plus, () => onPlan(v)))}</ul>{open.length > FEW && !all && <Button text small onClick={() => setAll(true)}>Show all {open.length}</Button>}</section>}
     </Dialog>
   );
