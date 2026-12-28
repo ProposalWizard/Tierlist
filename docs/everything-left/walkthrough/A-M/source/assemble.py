@@ -3,6 +3,19 @@ from PIL import Image
 P='/tmp/claude-0/s/691146089621/scratchpad/plan/'; D='/home/user/Tierlist/docs/everything-left/walkthrough/A-M/'
 order=[i['id'] for i in json.load(open(P+'items.json'))]; names={i['id'][0]:i['group'] for i in json.load(open(P+'items.json'))}
 cards={}; bad=[]
+BB='/tmp/claude-0/s/691146089621/scratchpad/build/'; built={}
+for f in glob.glob(BB+'notes/*.json'):
+    for k,v in json.load(open(f)).items(): built[k]=v
+for l in open(BB+'landed.txt'):
+    h,t,m=l.strip().split(' ',2); ids,_,what=m.partition(':')
+    for k in re.findall(r'[A-M]\d+',ids):
+        if k not in built: built[k]={'status':'built','what':what.strip()+'.','differs':'Not double-checked yet; the full note follows.','commit':h,'seen':False}
+json.dump(built,open(D+'source/built.json','w'),ensure_ascii=False,indent=1)
+def shrink(src,out):
+    im=Image.open(src).convert('RGB'); os.makedirs(D+os.path.dirname(out),exist_ok=True)
+    if im.width<im.height and im.width>640: im=im.resize((640,round(im.height*640/im.width)),Image.LANCZOS)
+    elif im.width>1280: im=im.resize((1280,round(im.height*1280/im.width)),Image.LANCZOS)
+    im.save(D+out,quality=76,optimize=True); return out
 KEEP=('id','title','verdict','problem','now','nowPic','nowNote','fix','fixPic','fixNote','plan','size','question','options','sure','proof','links')
 import sys
 for f in sorted(glob.glob(P+'out/b[0-9][0-9].json')):
@@ -28,18 +41,21 @@ for f in sorted(glob.glob(P+'out/b[0-9][0-9].json')):
         for k in KEEP:
             if isinstance(c[k],str): c[k]=c[k].replace(' — ',', ').replace('—',', ')
         c['links']=re.findall(r'\b[A-M]\d+\b',' '.join(map(str,c['links'] or [])))
+        v=built.get(c['id']); real=BB+'shots/'+c['id']+'.jpg'; sheet=BB+'shots/'+c['id']+'-sheet.jpg'; real=sheet if os.path.exists(sheet) else real
+        c['realPic']=shrink(real,'real/'+c['id']+'.jpg') if os.path.exists(real) else None
+        c['built']={k:(v.get(k).replace(' \u2014 ',', ').replace('\u2014',', ') if isinstance(v.get(k),str) else v.get(k)) for k in('status','what','differs','check','numbers','seen')} if v else None
         cards[c['id']]=c
 out=[cards[i] for i in order if i in cards]; ks=sorted({c['id'][0] for c in out})
 json.dump({'groups':[{'k':k,'name':names[k]} for k in ks],'cards':out},open(D+'cards.json','w'),ensure_ascii=False,indent=0)
 import collections
 print(len(out),'cards',dict(collections.Counter(c['verdict'] for c in out)),'sure',dict(collections.Counter(c['sure'] for c in out)))
-print('now pics',sum(bool(c['nowPic']) for c in out),'fix pics',sum(bool(c['fixPic']) for c in out)); print('no fix pic but change wanted:',[c['id'] for c in out if not c['fixPic'] and c['verdict'] in('fix','build','decide')]); print('BAD',bad)
+print('now pics',sum(bool(c['nowPic']) for c in out),'fix pics',sum(bool(c['fixPic']) for c in out)); print('no fix pic but change wanted:',[c['id'] for c in out if not c['fixPic'] and c['verdict'] in('fix','build','decide')]); print('BAD',bad); print('no build note:',[c['id'] for c in out if not c['built'] and c['verdict'] not in('keep','done')]); print('status',dict(collections.Counter((c['built'] or {}).get('status') for c in out)),'real pics',sum(bool(c['realPic']) for c in out))
 
 import base64
 os.makedirs(D+'packs',exist_ok=True); pk={}
 for c in out:
     c['pack']='p%02d'%(order.index(c['id'])//8+1); m=pk.setdefault(c['pack'],{})
-    for v in(c['nowPic'],c['fixPic']):
+    for v in(c['nowPic'],c['realPic'] or c['fixPic']):
         if v: m[v]='data:image/jpeg;base64,'+base64.b64encode(open(D+v,'rb').read()).decode()
 for k,m in pk.items(): json.dump(m,open(D+f'packs/{k}.json','w'))
 json.dump({'groups':[{'k':k,'name':names[k]} for k in ks],'cards':out},open(D+'cards.json','w'),ensure_ascii=False,indent=0)

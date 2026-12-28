@@ -5,7 +5,7 @@
  * button; it asks "Sure?", keeps a copy in Backups, then goes straight to the new career. If no copy can be kept it
  * says so and nothing has changed (lib/star/menu/replaceSave.ts).
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SaveSlotSummary } from "@/lib/star/storage";
 import { REPLACE_REFUSED } from "@/lib/star/menu/replaceSave";
 import "./replaceSaves.css";
@@ -13,19 +13,22 @@ import "./replaceSaves.css";
 export default function ReplaceSaves({ saves, activeSlot, onReplace }: {
   saves: SaveSlotSummary[];
   activeSlot: number;
-  /** Keep a copy, clear the slot, open the new career. False: no copy, nothing changed. */
-  onReplace: (slot: number) => Promise<boolean>;
+  /** Keep a copy, clear the slot, open the new career. False: no copy, nothing changed. `wanted` turns false if this
+   *  list is closed while the copy is being kept: then nothing is cleared. */
+  onReplace: (slot: number, wanted: () => boolean) => Promise<boolean>;
 }) {
   const [armed, setArmed] = useState<number | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [refused, setRefused] = useState<number | null>(null);
+  const open = useRef(true);
+  useEffect(() => { open.current = true; return () => { open.current = false; }; }, []);
   const tap = (slot: number) => {
     if (busy !== null) return;
     setRefused(null);
     if (armed !== slot) { setArmed(slot); return; }
     setArmed(null);
     setBusy(slot);
-    void onReplace(slot).catch(() => false).then((ok) => { if (!ok) setRefused(slot); }).finally(() => setBusy(null));
+    void onReplace(slot, () => open.current).catch(() => false).then((ok) => { if (!ok) setRefused(slot); }).finally(() => setBusy(null));
   };
   return (
     <div className="rs-root">

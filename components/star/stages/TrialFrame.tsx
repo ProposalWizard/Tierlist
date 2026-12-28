@@ -1,6 +1,5 @@
 "use client";
 import type { HTMLAttributes, ReactNode } from "react";
-import { useRealMatchWidth } from "@/components/star/EnginePlay";
 
 /**
  * THE TRIAL'S ONE FRAME — every stage looks like the penalty shootout.
@@ -12,9 +11,8 @@ import { useRealMatchWidth } from "@/components/star/EnginePlay";
  *   - the dark-green page (`TrialPage`)
  *   - its own scoreboard strip above the pitch (`TrialBoard`, with a ✓ / ✗
  *     `TrialSlot` per attempt)
- *   - the pitch, full width — the real match's width (`TrialPitchBox` for the
- *     two stages that draw their own picture; the striking stages and the
- *     shootout mount the match, which already sizes itself)
+ *   - the pitch, full width — the real match's width: every
+ *     stage mounts the match, which already sizes itself
  *   - two lines under the pitch: what just happened, then what to do
  *     (`TrialCaption`)
  *

@@ -1,13 +1,14 @@
+import { readFileSync } from "node:fs";
 import {
   strikeFeel, squashAt, streakMetres, speedStretch, punchOffset, keeperSetHop, keeperDiveArc,
-  sanitizeFeelDials, DEFAULT_FEEL_DIALS, FEEL_DIAL_KEYS, FEEL_DIAL_INFO, MATCH_FEEL_DEFAULT, matchFeelLook,
+  sanitizeFeelDials, DEFAULT_FEEL_DIALS, FEEL_DIAL_KEYS, FEEL_DIAL_INFO,
   contactQuality, feelNoise,
 } from "../../lib/star/matchFeel";
 
 /**
- * MATCH FEEL (Settings → Match → Match feel: New | Old). Looks and sound only.
+ * MATCH FEEL, on every hit for everyone (no switch, card M66). Looks and sound only.
  *
- * What is pinned: Old is the default; every effect SCALES with how hard and
+ * What is pinned: no phone can be without it; every effect SCALES with how hard and
  * how cleanly the ball was hit (a soft touch gets a whisper, never the lot);
  * a scuff is a dull, short thing; every shape ends and comes to rest; zero
  * dials switch an effect off; stored junk is made safe.
@@ -15,8 +16,9 @@ import {
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
-check(MATCH_FEEL_DEFAULT === "new", "Match feel starts on New (Harry, 22 Oct 2026)");
-check(matchFeelLook() === "new", "a phone with nothing stored reads New (no localStorage here)");
+const feelSrc = readFileSync(new URL("../../lib/star/matchFeel.ts", import.meta.url), "utf8");
+const matchSrc = readFileSync(new URL("../../components/star/CanvasMatch.tsx", import.meta.url), "utf8");
+check(!/star-match-feel|matchFeelOn/.test(feelSrc + matchSrc), "an old switch on a phone can still turn Match feel off");
 
 // Scales with speed.
 const soft = strikeFeel(6, "clean"), mid = strikeFeel(17, "clean"), full = strikeFeel(30, "clean");
