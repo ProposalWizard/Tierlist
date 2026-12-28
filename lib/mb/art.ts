@@ -21,15 +21,16 @@ const PLACES: Partial<Record<string, { back: Strip[]; plants: [string, number][]
     back: [{ f: "far", z: -64, w: 98, h: 34.6, y: -12.5 }, { f: "mid", z: -36, w: 62, h: 23.6, y: -8 }, { f: "near", z: -20, w: 42, h: 13.5, y: -7.4, under: "#2c6b3c" }] },
   roots: { clouds: 0, plants: [["glowcaps", 3], ["goldcaps", 2], ["fern", 3], ["rocks", 1.5]], back: inside("#26306e", "#123f48", "#0f4a48") },
   shed: { clouds: 0, plants: [["pots", 2], ["candles", 2], ["crop", 2], ["yarn", 2]], back: inside("#40244e", "#6e3c3c", "#8a4a34") },
-  hearth: { clouds: 0, plants: [["logs", 2], ["candles", 2], ["kettle", 1.5], ["coals", 2]], back: inside("#4c2048", "#6e2c3a", "#7e3032") },
-  flue: { clouds: 0, plants: [["coals", 2], ["candles", 2], ["pipe", 2], ["rocks", 1.5]], back: inside("#221f52", "#3c3870", "#46407c") },
+  /* Ember Mountain (28 Dec 2026): hearth is out on the mountain, flue the crystal caves inside it (tools/mb/art/volcano.py) */
+  hearth: { clouds: 0, plants: [["flowers", 3], ["crystal", 2], ["columns", 2], ["bush", 2]], back: [{ f: "far", z: -64, w: 98, h: 34.6, y: -12.5 }, { f: "mid", z: -36, w: 62, h: 23.6, y: -8 }, { f: "near", z: -20, w: 42, h: 13.5, y: -7.4, under: "#43304c" }] },
+  flue: { clouds: 0, plants: [["pinks", 3], ["blues", 3], ["columns", 1.5], ["rocks", 2]], back: inside("#221f52", "#2c2760", "#36316c") },
 };
 /** The old places that wear a new one's pictures. */
 export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", pond: "plot", cave: "roots" };
 const place = (theme: string) => PLACES[SEEN_AS[theme] ?? theme];
 export const pictured = (theme: string) => !!place(theme);
 
-/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 1;
+/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 2;
 const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
 let stocked = false;
 /** Brings in the pictures of the other places quietly, one at a time, so walking into one never waits for the line. */
@@ -89,7 +90,10 @@ export function planted(world: THREE.Group, theme: string, at: { x: number; y: n
 }
 export function backdrop(world: THREE.Group, theme: string, lv: Level, low: boolean, dim: number) {
   const W = lv.w + 260, color = new THREE.Color(dim, dim, dim);
-  place(theme)!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; const solid = !i && !!c.over; /* a solid wall is painted last of the solid things: what the ground hides costs nothing */ s.hang(world, solid ? { map, color } : { map, color, ...cut }, solid ? 1 : -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = 1; world.add(m); } });
+  place(theme)!.back.forEach((c, i) => { const s = new Sheet(), a = -130, b = a + W; s.quad([[a, c.y, c.z], [b, c.y, c.z], [b, c.y + c.h, c.z], [a, c.y + c.h, c.z]], [[a / c.w, 0], [b / c.w, 0], [b / c.w, 1], [a / c.w, 1]]); const map = pic(theme, low ? `${c.f}-s` : c.f, true); map.wrapT = THREE.ClampToEdgeWrapping; const solid = !i && !!c.over; /* a solid wall is painted last of the solid things: what the ground hides costs nothing */ s.hang(world, solid ? { map, color } : { map, color, ...cut }, solid ? 1 : -9 + i * 2); for (const [k, y] of [[c.under, c.y - 29.9], [c.over, c.y + c.h + 29.9]] as const) if (k) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, 60), flat({ color: C(k).multiplyScalar(dim) })); m.position.set(a + W / 2, y, c.z - 0.1); m.renderOrder = 1; world.add(m); }
+    // A tall room has more floors: the same wall again, coming out of the dark of the one below.
+    if (solid) for (let y = c.y + c.h * 0.87; y < lv.h + 6; y += c.h * 0.87) { const g = new THREE.BufferGeometry(), q: number[] = [], u: number[] = [], k: number[] = [], sh = (a + y * 3.7) / c.w, row = (v0: number, v1: number, a0: number, a1: number) => { for (const [x, v, o] of [[a, v0, a0], [b, v0, a0], [b, v1, a1], [a, v0, a0], [b, v1, a1], [a, v1, a1]]) { q.push(x, y + v * c.h, c.z + 0.05); u.push((x - a) / c.w + sh, v); k.push(1, 1, 1, o); } }; row(0, 0.14, 0, 1); row(0.14, 1, 1, 1); g.setAttribute("position", new THREE.Float32BufferAttribute(q, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(k, 4)); const m = new THREE.Mesh(g, flat({ map, color, vertexColors: true, ...cut })); m.frustumCulled = false; m.renderOrder = -8; world.add(m); }
+  });
 }
 export const cloudPics = (theme: string, dim: number) => Array.from({ length: place(theme)!.clouds }, (_, i) => flat({ map: pic(theme, `cloud${i}`), color: new THREE.Color(dim * 0.8, dim * 0.84, dim * 0.9), ...cut }));
 
