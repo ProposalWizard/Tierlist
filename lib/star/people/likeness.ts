@@ -26,8 +26,9 @@
 import { SKIN_TONES } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { hashId, type ToonHead } from "../style3d/toon/bodies";
-import { toonHairFits, type ToonHair, type HairTexture } from "../style3d/toon/hairStyles";
-import { HEAD_BEARD, toonBrowDark, toonSkinHex } from "./paint"; // not from presets.ts: that brings the whole 3D people kit into the first screen
+import type { ToonHair, HairTexture } from "../style3d/toon/hairStyles";
+import { allowedLook } from "./allowedLooks";
+import { toonBrowDark, toonSkinHex } from "./paint"; // not from presets.ts: that brings the whole 3D people kit into the first screen
 import type { HairCut, HairId } from "./presets";
 
 export interface Likeness {
@@ -127,7 +128,7 @@ const CLOSE: readonly ToonHead[] = ["h3", "h7", "h8", "h9"];
 
 /** His look from the four words. */
 export function likenessLook(lk: Likeness, id: string, opts: LikenessOpts = {}): LikenessLook {
-  const M = !!opts.meshes;
+  const M = false;   // (no hairstyle is laid on a head any more: RUL-3D-026. The words still say which sculpted head is nearest)
   const u = (salt: string) => (hashId(`${id}#lk-${salt}`) % 10007) / 10007;
   const skinIndex = skinIndexOf(lk.skinTone);
   const hc = hairColourOf(lk.hairColour);
@@ -181,18 +182,13 @@ export function likenessLook(lk: Likeness, id: string, opts: LikenessOpts = {}):
     else if (beardy) { if (M && u("sb") < 0.5) mesh = "crew"; else head = "h6"; }
     else { const o = M ? (["h6", "h5", "crew", "crew", "h2"] as const) : (["h6", "h5", "h6", "h2"] as const); const c = pick(o, "short"); if (c === "crew") mesh = "crew"; else head = c; }
   }
-  if (mesh) head = close;
-  if (mesh && !toonHairFits(head)) { mesh = null; }
-  // the face: a beard only on a head with one modelled in (h3, h6 and the re-shapes); else heavy stubble
-  const hasBeard = !!HEAD_BEARD[head];
-  let beard: LikenessLook["beard"] = "none";
-  if (hasBeard) {
-    if (beardy) beard = "beard";
-    else { cut.beard = 1; if (want === "stubble") { cut.stubble = 0.8; beard = "stubble"; } else if (want === "moustache") { cut.stubble = 1; beard = "stubble"; } }
-  } else if (want !== "none") { cut.stubble = want === "stubble" ? 0.8 : 1; beard = "stubble"; }
+  // THE LIST (allowedLooks.ts, RUL-3D-026): the head those words point at when a man may have it, else the nearest one he may.
+  // Always a head as it was sculpted: no shaved scalp, no hairstyle laid on, and a beard only where one is part of the head.
+  void mesh;
+  const got = allowedLook({ id, head, texture, beard: beardy, dark: hc.id !== "fair" && hc.id !== "blond" && hc.id !== "ginger" && hc.id !== "chestnut", grey: hc.grey, age: 26 });
   return {
-    skin: toonSkinHex(skinIndex), skinIndex, hair: hc.hex, head, hairMesh: mesh, hairCut: cut,
-    browDark: toonBrowDark(hc.id, hc.grey), texture, beard,
+    skin: toonSkinHex(skinIndex), skinIndex, hair: hc.hex, head: got.head, hairMesh: null, hairCut: got.cut,
+    browDark: toonBrowDark(hc.id, hc.grey), texture, beard: got.beard ? "beard" : "none",
   };
 }
 

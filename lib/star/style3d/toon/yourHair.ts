@@ -12,6 +12,7 @@ import type { Person3D } from "../../people3d";
 import { subscribeToonYou, toonYou } from "./bodies";
 import { toonHairFits, type ToonHair } from "./hairStyles";
 import { addToonHair, loadToonHair, type ToonHairOn } from "./hair";
+import { allowedCut, isAllowedHead } from "../../people/allowedLooks";
 import { withMeshopt } from "../../three3d/meshopt";
 import { refreshYourBeard } from "./yourFace";
 import { hairGrownOf } from "./hairGrow";
@@ -46,7 +47,7 @@ export async function wearYourHair(T: any, p: Person3D, style: ToonHair | undefi
 
 /** Fetch a style before the man who wears it is made, so he has it from the first picture. */
 export async function readyHair(style: ToonHair | undefined, head: Parameters<typeof toonHairFits>[0]): Promise<void> {
-  if (style && toonHairFits(head)) await loadToonHair(await loader(), style, head as Parameters<typeof loadToonHair>[2]);
+  if (style && !isAllowedHead(head) && toonHairFits(head)) await loadToonHair(await loader(), style, head as Parameters<typeof loadToonHair>[2]);
 }
 
 /**
@@ -57,7 +58,7 @@ export async function wearHairOn(T: any, p: Person3D, style: ToonHair | null): P
   WANT.set(p, style ?? null);
   const had = ON.get(p);
   if (had && had.hair === style) { const g_ = hairGrownOf(p); if (g_) had.grow(g_.weeks, g_.coily); return had; }
-  if (!style || !p.toonHead || !toonHairFits(p.toonHead)) { had?.dispose(); ON.delete(p); return null; }
+  if (!style || !p.toonHead || isAllowedHead(p.toonHead) || !toonHairFits(p.toonHead)) { had?.dispose(); ON.delete(p); return null; }
   const g = await loadToonHair(await loader(), style, p.toonHead);
   // built again, put away, or another style asked for while it loaded
   if (!p.body.parent || WANT.get(p) !== style) return null;
@@ -88,7 +89,7 @@ export function registerYou(T: any, p: Person3D): void {
       while (top?.parent) top = top.parent;
       if (!top?.isScene) { LIVE.delete(e); continue; }
       if (!look || look.head !== e.p.toonHead) continue;
-      (e.p.u as any).uHairCut?.value.set(look.cut.scalp, look.cut.beard, look.cut.stubble, look.cut.pattern);
+      (e.p.u as any).uHairCut?.value.set(0, allowedCut(look.head, look.cut).beard, 0, 0);
       refreshYourBeard(e.T, e.p);
       void wearYourHair(e.T, e.p, look.mesh).catch(() => null);
     }

@@ -37,21 +37,21 @@ export function sampleMenuCareer(id: SampleMenuCareer): CareerState | null {
   if (id === "none") return null;
   if (id === "nonleague") {
     const c = make("Danny", "Ashworth", "Chester", NATIONAL_LEAGUE_NORTH_CLUBS, "national_league_north", 17,
-      { skinTone: "fair", hairColour: "fair", head3d: "h2", body3d: "c1", hair: "crew.s.1..", number: 19 });
+      { skinTone: "fair", hairColour: "fair", head3d: "h2", body3d: "c1", hair: "own.s.0..", number: 19 });
     return { ...c, season: 1, stars: 12 };
   }
   if (id === "championship") {
     const c = make("Kai", "Mendes", "Sheffield United", CHAMPIONSHIP_CLUBS, "championship", 20,
-      { skinTone: "deep", hairColour: "black", head3d: "h5", body3d: "c2", hair: "twists.k.0..", boot: { id: "speed-l2", baseId: "speed", level: 2, name: "NS-Flash" }, items: [{ id: "cap-l2", baseId: "cap", level: 2, name: "Cap" }], number: 11 });
+      { skinTone: "deep", hairColour: "black", head3d: "h1", body3d: "c2", hair: "own.k.0..", boot: { id: "speed-l2", baseId: "speed", level: 2, name: "NS-Flash" }, items: [{ id: "cap-l2", baseId: "cap", level: 2, name: "Cap" }], number: 11 });
     return { ...c, season: 3, stars: 38, trophies: [{ season: 2, competition: "FA Cup", club: "Sheffield United" }] };
   }
   if (id === "premier") {
     const c = make("Theo", "Brennan", "Newcastle United", PREMIER_LEAGUE_CLUBS, "premier", 22,
-      { skinTone: "light", hairColour: "brown", head3d: "h1", body3d: "c3", hair: "manBun.w.2..", boot: { id: "power-l3", baseId: "power", level: 3, name: "NS-Thunder" }, items: [{ id: "shades-l3", baseId: "shades", level: 3, name: "Sunglasses" }, { id: "silver-l2", baseId: "silver", level: 2, name: "Silver Chain" }], number: 7 });
+      { skinTone: "light", hairColour: "brown", head3d: "h4", body3d: "c3", hair: "own.w.0..", boot: { id: "power-l3", baseId: "power", level: 3, name: "NS-Thunder" }, items: [{ id: "shades-l3", baseId: "shades", level: 3, name: "Sunglasses" }, { id: "silver-l2", baseId: "silver", level: 2, name: "Silver Chain" }], number: 7 });
     return { ...c, season: 4, stars: 57, trophies: [{ season: 3, competition: "League Cup", club: "Newcastle United" }] };
   }
   const c = make("Leon", "Hartley", "Arsenal", PREMIER_LEAGUE_CLUBS, "premier", 26,
-    { skinTone: "brown", hairColour: "black", head3d: "h3", body3d: "c2", hair: "fade.c.2..", boot: { id: "elite-l5", baseId: "elite", level: 5, name: "NS-Elite" }, items: [{ id: "rolex-l4", baseId: "rolex", level: 4, name: "Diamond Rolex" }, { id: "diamond-l3", baseId: "diamond", level: 3, name: "Diamond Necklace" }], number: 10 });
+    { skinTone: "brown", hairColour: "black", head3d: "h1", body3d: "c2", hair: "own.c.0..", boot: { id: "elite-l5", baseId: "elite", level: 5, name: "NS-Elite" }, items: [{ id: "rolex-l4", baseId: "rolex", level: 4, name: "Diamond Rolex" }, { id: "diamond-l3", baseId: "diamond", level: 3, name: "Diamond Necklace" }], number: 10 });
   return {
     ...c, season: 8, stars: 91, ballonDorWins: 1,
     trophies: [

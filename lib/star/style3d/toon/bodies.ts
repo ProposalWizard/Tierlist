@@ -11,6 +11,7 @@
  */
 import { setPeopleWeek } from "../../people/grooming";
 import { SKIN_TONES, HAIR_COLOURS, type HairStyle } from "../../playerIdentity";
+import { allowedHead } from "../../people/allowedLooks";
 import type { BootLook } from "../../wearables";
 
 /**
@@ -37,9 +38,11 @@ export const TOON_BUILD_SCALE: Record<ToonBody, [number, number, number]> = {
  * managers, staff and presenters.
  */
 export type ToonHead = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "m1" | "m2" | "h7" | "h8" | "h9" | "m3";
-export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h3", "h4", "h5", "h6"];
-export const TOON_SUIT_HEADS: readonly ToonHead[] = ["m1", "m2"];
-export const TOON_HEADS: readonly ToonHead[] = [...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS];
+/** The heads anyone may have (people/allowedLooks.ts, RUL-3D-026): Buzz & beard (h3) and Grey & stubble (m1) are out. */
+export const TOON_PLAYER_HEADS: readonly ToonHead[] = ["h1", "h2", "h4", "h5", "h6"];
+export const TOON_SUIT_HEADS: readonly ToonHead[] = ["m2", "m3"];
+/** The first eight head files, in the order of makePerson3d's list (h3's place is also the women's: women3d.ts). */
+export const TOON_HEADS: readonly ToonHead[] = ["h1", "h2", "h3", "h4", "h5", "h6", "m1", "m2"];
 /**
  * NEW HEAD SHAPES (Harry, 20 Nov 2026: "try and model new head shapes and hair"): the Buzz & beard
  * head (h3) and the Fade & beard suit head (m2) re-shaped by tools/hair3d/reshape_heads.mjs, the face,
@@ -130,9 +133,13 @@ export function hashId(s: string): number {
 export function resolveToonBody(v: unknown): ToonBody {
   return (TOON_BODIES as readonly unknown[]).includes(v) ? (v as ToonBody) : "c1";
 }
-export function resolveToonHead(v: unknown): ToonHead {
-  return (TOON_PLAYER_HEADS as readonly unknown[]).includes(v) ? (v as ToonHead) : "h1";
+/** A saved head as it is worn now: one that is off the list is the nearest one on it, always the same one. */
+export function resolveToonHead(v: unknown, skin?: string): ToonHead {
+  if (!(TOON_ALL_HEADS as readonly unknown[]).includes(v) || toonHeadIsSuit(v as ToonHead)) return "h1";
+  return allowedHead(v as ToonHead, "you", toneOf(skin));
 }
+/** Which of the eight tones a skin id or colour is (unknown: 3, the middle). */
+const toneOf = (skin?: string): number => { const i = SKIN_TONES.findIndex((t) => t.id === skin || t.hex === skin); return i < 0 ? 3 : i; };
 
 /** The head the player maker starts on (a new player always picks one: card F2). */
 export const DEFAULT_TOON_HEAD: ToonHead = "h1";
@@ -143,8 +150,11 @@ export function hairStyleOfHead(h: ToonHead): HairStyle {
 
 /** Seeded head for anyone who isn't you: a player head, or a suit head for smart clothes. */
 export function toonHeadFor(id: string, suit = false): ToonHead {
-  const pool = suit ? TOON_SUIT_HEADS : TOON_PLAYER_HEADS;
-  return pool[hashId(`${id}#head`) % pool.length];
+  const tone = hashId(`${id}#skin`) % SKIN_TONES.length;
+  if (suit) return TOON_SUIT_HEADS[hashId(`${id}#head`) % TOON_SUIT_HEADS.length];
+  // (deep skin: the coily head. The others are straight hair: RUL-3D-010)
+  if (tone >= 6) return "h1";
+  return allowedHead((["h1", "h2", "h3", "h4", "h5", "h6"] as const)[hashId(`${id}#head`) % 6], id, tone);
 }
 
 /** Seeded body for anyone who isn't you. */
@@ -183,10 +193,10 @@ export function toonPickFor(id: string, suit = false): ToonPick {
   return { body: toonBodyFor(id), head: toonHeadFor(id, suit), skin: toonSkinFor(id), hair: suit ? toonGreyHairFor(id) : toonHairFor(id) };
 }
 
-/** Managers and staff: older, so greyer (mostly grey, some dark). */
+/** Managers and staff in a modelled suit: dark hair (their heads take no grey: people/allowedLooks.ts). */
 export function toonGreyHairFor(id: string): string {
   const r = hashId(`${id}#hair`) % 100;
-  return r < 55 ? "#9a9590" : r < 80 ? "#5b5550" : HAIR_COLOURS[0].hex;
+  return r < 55 ? HAIR_COLOURS[0].hex : r < 80 ? "#33261d" : "#46301f";
 }
 
 /** The spare-body bin a person belongs in (scenes that reuse bodies, engineView). */
@@ -198,9 +208,9 @@ export function toonKey(head: ToonHead, body: ToonBody): string { return `${head
  * and nudged by the old 3D hair style you picked (buzz → the buzz head, long →
  * the bun). Your skin tone and hair colour carry over as they are.
  */
-export function yourToonHead(p: { head3d?: unknown; firstName?: string; lastName?: string; startYear?: number; hairStyle?: string }): ToonHead {
-  if ((TOON_PLAYER_HEADS as readonly unknown[]).includes(p.head3d)) return p.head3d as ToonHead;
-  if (p.hairStyle === "buzz") return "h3";
+export function yourToonHead(p: { head3d?: unknown; firstName?: string; lastName?: string; startYear?: number; hairStyle?: string; skinTone?: string }): ToonHead {
+  if ((TOON_HEADS as readonly unknown[]).includes(p.head3d) && !toonHeadIsSuit(p.head3d as ToonHead)) return resolveToonHead(p.head3d, p.skinTone);
+  if (p.hairStyle === "buzz") return resolveToonHead("h3", p.skinTone);
   if (p.hairStyle === "long") return "h4";
   return toonHeadFor(`you:${p.firstName ?? ""} ${p.lastName ?? ""}#${p.startYear ?? 0}`);
 }
@@ -217,9 +227,9 @@ const youListeners = new Set<() => void>();
 /** The head you chose (Settings → Your look), under any barber's cut. */
 let yourOwnHead: ToonHead = you.head;
 /** The kit heads a barber's cut may be worn on (your own, or a close-cut one: barber.ts closeCutHeadFor). */
-const HAIR_LOOK_HEADS: readonly ToonHead[] = [...TOON_PLAYER_HEADS, "h7", "h8", "h9"];
+const HAIR_LOOK_HEADS: readonly ToonHead[] = TOON_PLAYER_HEADS;
 export function setToonYou(p: Partial<ToonPick>) {
-  const own = resolveToonHead(p.head ?? yourOwnHead);
+  const own = resolveToonHead(p.head ?? yourOwnHead, p.skin ?? you.skin);
   const hl = "hairLook" in p ? p.hairLook : you.hairLook;
   const hairLook = hl && HAIR_LOOK_HEADS.includes(hl.head) ? hl : undefined;
   if (hl?.week !== undefined) setPeopleWeek(hl.week);
