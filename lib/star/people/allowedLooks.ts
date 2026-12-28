@@ -86,17 +86,21 @@ export function allowedHair(head: ToonHead, hair: string | undefined, grey: numb
  * woman (w2), whose haircut is clean in grey. Kids: their own cut.
  */
 export type OwnHairId = "own" | "highPony" | "manBun" | "locsBun";
+export type OwnBodyId = "w1" | "w2" | "w3" | "k1" | "k2" | import("./women").NewWomanBody;
+/** (A new woman, w4 on: her hair is part of her head, in any colour that suits her: womenWho.ts.) */
+const NEW_ONE: { hair: readonly OwnHairId[]; dark: boolean } = { hair: ["own"], dark: false };
+export const ownBodyRule = (b: OwnBodyId) => (ALLOWED_OWN_BODIES as Record<string, typeof NEW_ONE>)[b] ?? NEW_ONE;
 export const ALLOWED_OWN_BODIES: Record<"w1" | "w2" | "w3" | "k1" | "k2", { hair: readonly OwnHairId[]; dark: boolean }> = {
-  w1: { hair: ["own", "highPony", "manBun", "locsBun"], dark: true },
+  w1: { hair: ["own", "highPony", "manBun"], dark: true },
   w2: { hair: ["own"], dark: false },
   w3: { hair: ["own"], dark: true },
   k1: { hair: ["own"], dark: true },
   k2: { hair: ["own"], dark: true },
 };
 /** The hairstyle asked for on this body when it is on the list, else the hair she was sculpted with. */
-export const allowedOwnHair = <H extends string>(body: keyof typeof ALLOWED_OWN_BODIES, hair: H): H | "own" => ((ALLOWED_OWN_BODIES[body].hair as readonly string[]).includes(hair) ? hair : "own");
+export const allowedOwnHair = <H extends string>(body: OwnBodyId, hair: H): H | "own" => ((ownBodyRule(body).hair as readonly string[]).includes(hair) ? hair : "own");
 /** Her hair's colour on this body: a light one is worn brown where the haircut's edge is painted dark. */
-export const allowedOwnColour = (body: keyof typeof ALLOWED_OWN_BODIES, hex: string): string => (!ALLOWED_OWN_BODIES[body].dark || lightness(hex) < 0.36 ? hex : "#5a3a22");
+export const allowedOwnColour = (body: OwnBodyId, hex: string): string => (!ownBodyRule(body).dark || lightness(hex) < 0.36 ? hex : "#5a3a22");
 
 export const isAllowedHead = (h: ToonHead): boolean => !!ALLOWED_HEADS[h] && !ALLOWED_HEADS[h]!.off;
 

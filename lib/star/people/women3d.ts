@@ -33,9 +33,11 @@ import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/sho
 import { WOMEN_FACE_LANDMARKS } from "./womenLandmarks";
 import { KIDS_FACE_LANDMARKS } from "./kidsLandmarks";
 import { allowedOwnHair } from "./allowedLooks";
-import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type WomanLookResult } from "./women";
+import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type NewWomanBody, type WomanLookResult } from "./women";
+import { markOwnHair, markOwnHairAgain, wearOwnHair, womanHairWeeks } from "./womenHair";
+import { WOMAN_WHO } from "./womenWho";
 import { KID_FILES, kidHairFile, isKidLook, type KidBody, type KidLookResult } from "./kids";
-import { applyArmFix, ARM_FIX } from "./armFix";
+import { applyArmFix, armBody, ARM_FIX } from "./armFix";
 import { CLIP_HOOKS } from "../three3d/footballAnims";
 
 // every clip file added to her (addClips: the football set's sit, hug, handshake …) gets her body's arm fix too
@@ -43,7 +45,7 @@ let hooked = false;
 function hookArmFix(): void {
   if (hooked) return;
   hooked = true;
-  CLIP_HOOKS.push((T, p, c) => { const m = String(p.meta.file); if (ARM_FIX[m]) applyArmFix(T, c, m); });
+  CLIP_HOOKS.push((T, p, c) => { const m = String(p.meta.file); if (ARM_FIX[armBody(m)]) applyArmFix(T, c, m); });
 }
 import { addWomanOverlays, keepWholeBody, type WomanOverlays } from "./womenWear";
 
@@ -66,7 +68,7 @@ export type OwnBody = WomanBody | KidBody;
 export type OwnLook = WomanLookResult | KidLookResult;
 export function ownBodyOf(look: OwnLook): { body: OwnBody; file: string; hairFile: string; hairLike: import("../style3d/toon/hairStyles").ToonHair; eyeScale: number } {
   if (isKidLook(look)) return { body: look.kid, file: KID_FILES[look.kid], hairFile: kidHairFile(allowedOwnHair(look.kid, look.kidHair), look.kid), hairLike: look.kidHair === "own" ? "crew" : look.kidHair, eyeScale: look.kid === "k1" ? 1.28 : 1.1 };
-  return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(allowedOwnHair(look.woman, look.womanHair), look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : 1.18 };
+  return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(allowedOwnHair(look.woman, look.womanHair), look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : WOMAN_WHO[look.woman as NewWomanBody]?.eye ?? 1.18 };
 }
 
 const files = new Map<string, Promise<GLTF>>();
@@ -163,12 +165,15 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   const lm = WOMEN_FACE_LANDMARKS[String(p.meta.file)] ?? KIDS_FACE_LANDMARKS[String(p.meta.file)];
   const tu = p.u as unknown as Record<string, { value: { set(...a: number[]): void } }>;
   if (lm && tu.uTfIrisA && tu.uTfIrisB) { tu.uTfIrisA.value.set(lm.iris[0][0], lm.iris[0][1], lm.iris[1][0], lm.iris[1][1]); tu.uTfIrisB.value.set(lm.iris[0][2], lm.iris[1][2]); }
+  const sculpted = markOwnHair(T, p);
   dressPerson3d(T, p, look.dress as unknown as PersonLook);
   keepWholeBody(p);
   dressCloth(T, p, look.cloth, look.id, { colours: look.clothColours, whiteBalance: opts.whiteBalance });
+  if (sculpted) markOwnHairAgain(T, p, sculpted);
   const faceMode = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wface")) || opts.face || "drawn";
   if (faceMode !== "painted") applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1, noMould: faceMode === "drawn-flat", eyeScale: own.eyeScale });
   const face = addToonFace(T, p);
+  const swing = sculpted ? wearOwnHair(T, p, isKidLook(look) ? 0 : womanHairWeeks(look)) : null;
   let hair: ToonHairOn | null = null;
   if (own.hairFile) try {
     const g = await loadWomanHair(loader, look);
@@ -181,7 +186,7 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   return {
     person: p, look, face, hair, wear,
     update(dt: number) {
-      hair?.update(dt);
+      hair?.update(dt); swing?.update(dt);
       // her arms clear of her own hips and thighs, after the clip has posed her (call after the mixer):
       // the clips are settled once against the men's bodies (tools/motionref/settle_clips.mts), and a woman's
       // hips are wider for her shoulders (v2: w1's hands 1.4 cm into her thighs in the idle, w2's 4.7 cm,

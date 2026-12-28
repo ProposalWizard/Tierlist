@@ -18,6 +18,8 @@
  * a high ponytail and the short set curls an older woman wears.
  */
 import { allowedOwnColour, allowedOwnHair, DARK_MAX_GREY } from "./allowedLooks";
+import { NEW_WOMEN } from "./newWomenFaces";
+import { WOMAN_WHO } from "./womenWho";
 import { SKIN_TONES, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { hashId, type ToonBody, type ToonHead } from "../style3d/toon/bodies";
@@ -28,17 +30,22 @@ import type { ToonHair, HairTexture } from "../style3d/toon/hairStyles";
 import type { ClothKind } from "../style3d/toon/clothes/outfits";
 import { HERITAGE, CUTS, toonSkinHex, toonBrowDark, type Heritage, type HairId, type PersonLookResult } from "./presets";
 
-export type WomanBody = "w1" | "w2" | "w3";
-export const WOMAN_BODIES: readonly WomanBody[] = ["w1", "w2", "w3"];
-export const WOMAN_BODY_LABEL: Record<WomanBody, string> = { w1: "Woman", w2: "Fuller, older", w3: "Girl" };
+export type NewWomanBody = "w4" | "w5" | "w6" | "w7" | "w8" | "w9" | "w10" | "w11" | "w12" | "w13" | "w14" | "w15" | "w16" | "w17";
+export type WomanBody = "w1" | "w2" | "w3" | NewWomanBody;
+/** The new women (28 Dec 2026, RUL-3D-034): a face and hair of their own on the first two women's bodies. */
+export const NEW_WOMAN_BODIES = Object.keys(NEW_WOMEN) as NewWomanBody[];
+export const WOMAN_BODIES: readonly WomanBody[] = ["w1", "w2", "w3", ...NEW_WOMAN_BODIES];
+const ofNew = <T,>(f: (id: NewWomanBody) => T) => Object.fromEntries(NEW_WOMAN_BODIES.map((b) => [b, f(b)])) as Record<NewWomanBody, T>;
+export const WOMAN_BODY_LABEL: Record<WomanBody, string> = { w1: "Woman", w2: "Fuller, older", w3: "Girl", ...ofNew((b) => WOMAN_WHO[b].label) };
 /** The file each body is drawn from (the file's model name is `toon-<body>`: faceFileLandmarks / womenLandmarks key). */
 export const WOMAN_FILES: Record<WomanBody, string> = {
   w1: "/star/women3d/toon-w1.glb",
   w2: "/star/women3d/toon-w2.glb",
   w3: "/star/women3d/toon-w3.glb",
+  ...ofNew((b) => `/star/women3d/toon-${b}.glb`),
 };
 /** Her height in the game, metres (measured off the built file). The men are 1.83. */
-export const WOMAN_HEIGHT: Record<WomanBody, number> = { w1: 1.670, w2: 1.641, w3: 1.515 };
+export const WOMAN_HEIGHT: Record<WomanBody, number> = { w1: 1.670, w2: 1.641, w3: 1.515, ...ofNew((b) => NEW_WOMEN[b].height) };
 /** Every woman's body is the Buzz & beard head re-shaped: its rig, picture, masks and face system are h3's. */
 export const WOMAN_BASE_HEAD: ToonHead = "h3";
 
@@ -104,15 +111,26 @@ export function womanRoleFor(lifeRole: string): WomanRole {
  *  the only one whose face is lined and whose hair is right in grey. Not on the darkest skins (`skin` 6, 7): her lips and eyes
  *  are painted for a lighter one, so there the woman's body keeps dark hair. */
 export const OLDER_WOMAN_FROM = 58;
-export function womanBodyFor(_id: string, age: number, skin = 3): WomanBody {
+const FACE_SHARE: Partial<Record<WomanBody, number>> = { w1: 0.5, w15: 0.55, w8: 0.8 };
+export function womanBodyFor(id: string, age: number, skin = 3, heritage?: Heritage, texture?: HairTexture, only?: readonly WomanBody[]): WomanBody {
   if (age < 13) return "w3";   // (a child's face: never on a woman, whatever her hair)
-  return age >= OLDER_WOMAN_FROM && skin <= 5 ? "w2" : "w1";
+  const old: WomanBody = age >= OLDER_WOMAN_FROM && skin <= 5 ? "w2" : "w1";
+  if (!heritage || !texture) return old;
+  // THE NEW WOMEN (28 Dec 2026, RUL-3D-034): of the faces that suit her family, hair and age, the one her id picks: always the same one.
+  // Her age counts as a stage of life (a girl to 19, grown, 58 on), not a number, so nobody's face changes from one season to the next.
+  const stage = age < 20 ? 0 : age < OLDER_WOMAN_FROM ? 1 : 2;
+  const can: WomanBody[] = NEW_WOMAN_BODIES.filter((b) => (!only || only.includes(b)) && WOMAN_WHO[b].stages.includes(stage) && WOMAN_WHO[b].heritages.includes(heritage) && WOMAN_WHO[b].textures.includes(texture));
+  // (the first three women: their hair is painted for a lighter skin and straighter hair, and they were everyone until now)
+  if (texture !== "coily" || !can.length) can.push(old);
+  // (some faces suit nearly everybody: they get fewer tickets, so no one face is on more than about 15% of women)
+  const ticket = (b: WomanBody) => Math.pow(unit(id, `face#${b}`), 1 / (FACE_SHARE[b] ?? 1));
+  return can.reduce((a, b) => (ticket(b) > ticket(a) ? b : a));
 }
 
 /** Hairstyles by texture and body (only what is on the list, people/allowedLooks.ts; only on a texture it suits: RUL-3D-010). */
 function hairsFor(tex: HairTexture, body: WomanBody): WomanHair[] {
   // (a style listed twice is picked twice as often)
-  const pool: WomanHair[] = ["highPony", "highPony", "manBun", "manBun", "locsBun", "locsBun", "own"];
+  const pool: WomanHair[] = ["highPony", "highPony", "manBun", "manBun", "own"];
   const ok = pool.filter((h) => allowedOwnHair(body, h) === h && WOMAN_HAIR_INFO[h].textures.includes(tex));
   return ok.length ? ok : ["own"];
 }
@@ -135,6 +153,8 @@ export interface WomanLookOptions {
   heritage?: Heritage;
   /** Clothes to wear instead of her role's pick. */
   outfit?: WomanOutfit;
+  /** Only these women's files (a crowd on a phone loads a few, not all of them). */
+  only?: readonly WomanBody[];
   /** Another try (castWomen uses it when two would match). */
   salt?: number;
 }
@@ -206,8 +226,9 @@ export function womanLook(id: string, role: WomanRole, opts: WomanLookOptions = 
   const skinTone: SkinTone = SKIN_TONES[skinIdx].id;
   const texture = pick(H.textures, unit(key, "wtex"));
   const hairId: HairId = pick(H.hair, unit(key, "whair"));
-  const body = womanBodyFor(id, age, skinIdx);
-  const grey = body !== "w2" ? (age >= 40 ? DARK_MAX_GREY * unit(key, "wgrey") : 0) : age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 40 ? 0.25 * unit(key, "wgrey") : 0;
+  const body = womanBodyFor(id, age, skinIdx, heritage, pick(H.textures, unit(id, "wtex")), opts.only);   // (from her id alone: `salt` never gives her another face)
+  const own = WOMAN_WHO[body as NewWomanBody];
+  const grey = own ? Math.min(own.grey, age >= 70 ? 0.92 : age >= 58 ? 0.6 + 0.3 * unit(id, "wgrey") : age >= 48 ? 0.4 * unit(id, "wgrey") : age >= 40 ? 0.15 * unit(id, "wgrey") : 0) : body !== "w2" ? (age >= 40 ? DARK_MAX_GREY * unit(key, "wgrey") : 0) : age >= 70 ? 0.92 : age >= 60 ? 0.6 + 0.3 * unit(key, "wgrey") : age >= 50 ? 0.15 + 0.35 * unit(key, "wgrey") : age >= 40 ? 0.25 * unit(key, "wgrey") : 0;
   const hairColour = allowedOwnColour(body, mixHex(MANAGER_HAIR_COLOURS[hairId], "#cfcfcf", grey));
   const womanHair = pick(hairsFor(texture, body), unit(key, "wstyle"));
   const outfitW = opts.outfit ?? pick(R.outfits, unit(key, "woutfit"));

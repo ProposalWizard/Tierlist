@@ -177,7 +177,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   { const sk = u.uSkinTone.value as THREE.Vector3, S = { r: sk.x, g: sk.y, b: sk.z }, hk = u.uHairK.value as THREE.Vector3;
     const h = apartFromSkin({ r: hk.x, g: hk.y, b: hk.z }, S, HAIR_GAP), b = apartFromSkin(new T.Color(f.brow), S, BROW_GAP - 18 * Math.max(0, f.temple !== undefined && f.age ? f.age - 0.76 : 0) / 0.5);
     u.uHairK.value = new T.Vector3(h.r, h.g, h.b); u.uFiBrowC.value = new T.Color(b.r, b.g, b.b);
-    const dark = /^toon-w/.test(String(p.meta.file ?? "")) ? Math.max(0, Math.min(1, (0.3 - (0.2126 * S.r + 0.7152 * S.g + 0.0722 * S.b)) / 0.12)) : 0;
+    const dark = /^toon-w[123]$/.test(String(p.meta.file ?? "")) ? Math.max(0, Math.min(1, (0.3 - (0.2126 * S.r + 0.7152 * S.g + 0.0722 * S.b)) / 0.12)) : 0;
     if (u.uFiSoft && u.uFiLip) { u.uFiSoft.value = dark; u.uFiLip.value = new T.Color(f.lip); } }
   { const fit = BEARD_FIT[p.toonHead]; u.uFiBeard.value.set(0, 0, 0, 0); u.uFiBeard3.value.set((fit?.ear ?? 0.045) - BEARD_AXIS, fit?.chin ?? lm.chinY, 0, 0); }
   if (f.young) YOUNG.add(p); else YOUNG.delete(p);

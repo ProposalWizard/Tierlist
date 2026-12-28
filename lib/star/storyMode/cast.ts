@@ -6,6 +6,7 @@
  */
 import type { ActorLook, CastMember, Role } from "../cutscene/types";
 import { presetLook, type PeoplePreset, type PersonLookResult } from "../people/presets";
+import { allowedOwnHair } from "../people/allowedLooks";
 import { WOMAN_HAIR_INFO, womanLook, type WomanHair, type WomanLookOptions, type WomanRole } from "../people/women";
 import type { FaceName } from "../life/talkFeel";
 import type { FaceId } from "../style3d/toon/faceId";
@@ -167,7 +168,8 @@ function personOf(id: string): PersonLookResult {
   let L: PersonLookResult;
   if ("woman" in p) {
     const W = womanLook(`story-${id}`, p.woman, p.opts);
-    L = { ...W, womanHair: p.hair, hairStyle: WOMAN_HAIR_INFO[p.hair].word, hairColour: p.colour, faceId: mended({ ...W.faceId, brow: p.colour }, p.face), dress: { ...W.dress, hair: p.colour } } as PersonLookResult;
+    const hair = allowedOwnHair(W.woman, p.hair);   // (a new woman's hair is part of her head: her own)
+    L = { ...W, womanHair: hair, hairStyle: WOMAN_HAIR_INFO[hair].word, hairColour: p.colour, faceId: mended({ ...W.faceId, brow: p.colour }, p.face), dress: { ...W.dress, hair: p.colour } } as PersonLookResult;
   } else {
     const full: PeoplePreset = { id: `story-${id}`, name: id, outfit: "casual", roles: ["staff"], grey: 0, cut: "as", coat: "navy", shirt: "white", tie: "open", ...p.man };
     const M = presetLook(full, `story-${id}`, "staff", { exact: true });
