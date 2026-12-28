@@ -230,8 +230,6 @@ export const NEW_VIEW_KIND_WIDTH_M: Record<ScenarioKind, number | "passers"> = {
   buildup: "passers",
   midfield_pass: "passers",
 };
-/** Where a cross is watched once it reaches the box (the cut to "up"). */
-export const NEW_VIEW_CROSS_CUT_WIDTH_M = 28;
 
 /** Build-up: never tighter than this across (the figures stay legible)… */
 const PASSERS_MIN_M = 22;
@@ -1217,13 +1215,6 @@ export function playAreaFor(sc: Scenario, cam: Viewport, engineFrame: Viewport):
   // Turned views put the goal at x = 0 ("right") or the far side ("left"): keep that edge too.
   if (f === "right") return { ...area, x1: engineFrame.x1 };
   return { ...area, x2: engineFrame.x2 };
-}
-
-/** The up-the-pitch camera a cross cuts to once it reaches the box. */
-export function crossCutCamera(engineView: Viewport, hw: number, ball: Vec2, tiltDeg = 0): Viewport {
-  const across = Math.min(NEW_VIEW_WIDTH_M, Math.max(NEW_VIEW_CROSS_CUT_WIDTH_M, engineView.x2 - engineView.x1 + 0.5));
-  const cam = newViewCamera(engineView, "up", hw, ball, across);
-  return fitCameraToTilt(cam, "up", hw, tiltDeg, [ball, { x: POST_L, y: 0 }, { x: POST_R, y: 0 }]);
 }
 
 /** How tall the new view's canvas is on a screen: the room left under what
