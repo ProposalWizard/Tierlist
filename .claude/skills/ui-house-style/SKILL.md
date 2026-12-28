@@ -1039,3 +1039,12 @@ some drills be fully first person, over the shoulder, wider."
 - "There's a lot of bugginess in the walking around ... you can't even click to move anymore." Every walk-around
   place has a tap, the stick and the keys, and a tap anywhere on the picture walks you that way (never nothing).
   Prove it with `node scripts/star-sandbox/tap-to-move.mjs`, and read the "taps that walked you" column.
+
+## The match's look: Big match (Harry, 28 Dec 2026)
+
+"nah I prefered b I think" (B of four pictures: today, The Rec, Big match, Storybook), after "I don't like the current texture pack".
+- Rich natural green with stripes you can just see. Never neon, never olive, never television static in the grass.
+- Bright afternoons with hard sun shadows; lamp-lit grass under a dark blue night. Never gloomy (RUL-3D-014), never over-bright men.
+- Boards are calm: navy, small white names. Nothing behind the goal may shout louder than the goal.
+- Big clubs get full stands. A small club's ground looks small.
+- The ball is small and matt, and nothing lies across its front on the kick screen ("way to big", "extremely glossy").

@@ -44,3 +44,4 @@ Write it under "Asks" below, with your chat's name, and push. The 3D chat reads 
 - "Game fixes N to Z" holds the other 15 celebrations until Harry decides the match height. After any size change the 3D chat
   checks Long slide and Big landing. Known weak spot: on the biggest bodies, hugging arms press up to 2 cm into team-mates.
 - "Golden Ball playtest": nothing open in 3D. It did not check a later-league match or the Golden Ball night: the 3D chat will.
+- 28 Dec, later: matches keep the original bodies and heads (RUL-3D-024), only 7% shorter (about 1.81 m), no black outline.

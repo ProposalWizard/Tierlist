@@ -14,6 +14,7 @@
 import type { TimeOfDay } from "./assets";
 import type { Turf } from "./pitch";
 import type { PlayGround } from "./playPitch";
+import { BIG_MATCH } from "./bigMatch";
 
 /**
  * The dark band's share of the light one, in light (not in screen brightness: the broadcast grade stretches it,
@@ -58,10 +59,14 @@ export function playGrass(a: string, b: string, stripes: number, dark: number, g
   return [lay(out), lay(lit)];
 }
 
-export interface PitchDials { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number; /** The match: both bands and the soil times this (lights.ts: the ground is never darker than NEAR). */ lift?: number }
+export interface PitchDials { grass: [string, string]; wet: number; blades?: number; stripes?: number; frost?: number; /** The match: both bands and the soil times this (lights.ts: the ground is never darker than NEAR). */ lift?: number; /** The Big match look: its own painted greens (bigMatch.ts). */ big?: boolean }
 /** Any pack's pitch dials → the same pack in the match. */
 export function playPitch(tod: TimeOfDay, lk: PitchDials): PitchDials & { turf: Turf } {
   const t = PLAY_TURF[tod], k = lk.lift ?? 1;
+  if (lk.big) {
+    const h = BIG_MATCH[tod], grass = h.paint.map((c) => toHex(toLin(c).map((x) => x * k) as V3)) as [string, string];
+    return { ...lk, grass, stripes: 1, blades: Math.max(0.4, (lk.blades ?? 1) * h.blades), turf: { ...t, bump: 0.5, mip: 1.15, fade: [0.03, 0.12], ground: { ...t.ground!, ...h.ground }, rich: h.rich, dirt: soilUnder(h.dirt, grass) } };
+  }
   const grass = playGrass(lk.grass[0], lk.grass[1], lk.stripes ?? 1, DARK[tod], GAIN[tod] * k, TINT[tod]);
   return { ...lk, grass, stripes: 1, blades: Math.max(0.6, (lk.blades ?? 1) * t.blades), turf: { ...t, dirt: soilUnder(t.dirt, grass) } };
 }
