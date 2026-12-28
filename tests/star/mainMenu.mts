@@ -17,6 +17,7 @@ import {
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer } from "../../lib/star/menu/sampleCareers";
 import { INTRO, introStage, nextIntroChange } from "../../lib/star/loading/intro";
 import { FIRST_LOAD_LOOK } from "../../lib/star/loading/pick";
+import { NAME_PX, fitName } from "../../components/star/menu/FitName";
 import { STAND_IN_MS, endMenuPlayerTry, mayMakeMenuPlayer, startMenuPlayerTry } from "../../lib/star/menu/menuPlayerTry";
 import { MENU_LIGHT, MENU_NO_SAVE, MENU_PLAYER_VERSION, footSpan, lowestOpaqueRow, menuHasPlayer, menuHeld, menuPose } from "../../lib/star/menu/menuPlayer";
 import { trophyShape, trophyMetal } from "../../lib/star/home3d/trophies";
@@ -102,6 +103,17 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/<MainMenu\b/.test(page) && !/<TitleScreen\b/.test(page), "the New UI's front door is the main menu");
   check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had");
   check(!fs.readdirSync(path.join(root, "components/star/legacy")).some((f) => f.endsWith(".tsx") && /star\/menu\//.test(read(path.join("components/star/legacy", f)))), "the Old UI is untouched");
+}
+
+// ── a long name on the Continue card is never cut off (card E2) ──
+{
+  const one = fitName(215, 2.4, 3.4, 6);
+  check(!one.two && one.px === NAME_PX.one, "a normal name: one line, the usual size");
+  const long = fitName(215, 9.4, 9.6, 19.3);
+  check(long.two && long.px <= NAME_PX.two && long.px * 9.6 <= 215, "two 20-letter names: two lines, both whole");
+  const small = fitName(145, 9.4, 9.6, 19.3);
+  check(small.two && small.px >= NAME_PX.min && small.px * 9.6 <= 145.01, "a 320 px phone: smaller letters, still whole");
+  check(/<FitName first=/.test(read("components/star/menu/MainMenu.tsx")), "the card uses it");
 }
 
 // ── the opening: the icon, then Tap to start; the tap is the one tap it adds ──

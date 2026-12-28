@@ -30,6 +30,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
 import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import FitName from "./FitName";
 import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
@@ -165,7 +166,7 @@ export default function MainMenu(p: MainMenuProps) {
                 {scene.club ? <ClubBadge club={scene.club} kit={theme ? { shirt: theme.shirt, trim: theme.trim } : undefined} size={40} /> : <BallMark />}
               </span>
               <span className="mm-who">
-                <span className="mm-name">{career.player.firstName} {career.player.lastName}</span>
+                <FitName first={career.player.firstName} last={career.player.lastName} />
                 <span className="mm-sub">{scene.club ? menuClubName(scene.club) : "On trial"} · {career.retired ? "Retired" : `Season ${career.season}`} · Age {career.player.age}</span>
               </span>
               <span className="mm-stars" aria-label={`${stars} stars`}>★{stars}</span>
