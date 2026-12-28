@@ -1531,8 +1531,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   const tdStickRef = useRef<{ id: number; cx: number; cy: number; fx: number; fy: number; vx: number; vy: number; hist: { vx: number; t: number }[] } | null>(null);
   const tdTapRef = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
   const tdStickLook = useCallback(() => tdStickRef.current, []);
-  /** A dead-centre hit knuckles: your matches only, like the power shot. */
-  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle");
+  /** A dead-centre hit knuckles: your matches only, like the power shot. Never a header or volley, where every well-timed one is dead centre. */
+  const knuckleShown = () => !!career && !openOn && !replayOf && mechOpen("knuckle") && !isAirKind(scenarioRef.current.kind);
   /** The key handler's way to the step-over and the flick's picture. */
   const tdStepOverRef = useRef<((run: FpRunState) => void) | null>(null);
   const showSkillRef = useRef<((dir: 1 | -1) => void) | null>(null);
@@ -2260,10 +2260,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     });
   }, [captainBox, phase]);
   const firstUseShown = useRef<string | null>(null);
+  const firstUseAt = useRef(0);
   useEffect(() => {
-    const was = firstUseShown.current;
+    const was = firstUseShown.current, long = performance.now() - firstUseAt.current > 800; // a blink nobody could read does not count
     firstUseShown.current = firstUse?.key ?? null;
-    if (was && was !== firstUse?.key) {
+    firstUseAt.current = performance.now();
+    if (was && was !== firstUse?.key && long) {
       setCoached((c) => {
         const next = { ...c, [was]: true };
         try { localStorage.setItem("star-first-coached", JSON.stringify(next)); } catch { /* fine */ }
@@ -3173,6 +3175,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         subFitnessRef.current = liveEnergyAt(st.minute);
         matchMinuteRef.current = st.minute;
         setMatchMinute(st.minute);
+        markMatchMinute(st.minute);
         // The hour you were not on for, read out rather than summarised — the
         // whole point of the commentary screen is that the match you are
         // walking into is one you watched.

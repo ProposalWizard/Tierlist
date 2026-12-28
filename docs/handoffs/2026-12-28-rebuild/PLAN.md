@@ -66,3 +66,8 @@ He already has Unreal and an Epic account (about 16 GB memory, a few hundred GB 
 ## No paid models or animations (Harry, 28 Dec 2026)
 
 "don't be looking at paid stuff , just do free models or create your own". Free means a licence that allows a commercial game, checked before use.
+
+## Scope, changed by Harry on 28 Dec 2026
+
+"I actually really like our current models so don't do a complete rebuild": the bodies and heads stay (RUL-3D-021). The work is
+sizes, and steadier cut scenes, faces, clothes and logic. Other chats: `SHARED_WITH_OTHER_CHATS.md`.
