@@ -30,7 +30,7 @@ import { injuryRiskFor, rollInjury } from "./careerFlow";
 
 export type RadarEventKind =
   | "goal-us" | "goal-them" | "chance-us" | "chance-them" | "quiet" | "highlight" | "highlight-goal" | "highlight-miss"
-  | "injury" | "corner-us" | "corner-them";
+  | "injury" | "corner-us" | "corner-them" | "yellow" | "red";
 
 export interface RadarEvent {
   minute: number;
@@ -293,6 +293,7 @@ function fromRequest(minute: number, r: ScenarioRequest): RadarHighlight {
 
 function classify(e: HiddenMatchEvent): RadarEvent {
   if (e.isGoal) return { minute: e.minute, kind: e.teammateGoal ? "goal-us" : "goal-them", text: e.text };
+  if (e.card) return { minute: e.minute, kind: e.card.kind === "yellow" ? "yellow" : "red", text: e.text, opp: e.isOpponent };
   // Match flow (Leo v0.15) marks its own shots and corners.
   if (e.corner) return { minute: e.minute, kind: e.isOpponent ? "corner-them" : "corner-us", text: e.text, opp: e.isOpponent };
   if (CHANCE_LINES.has(e.text) || e.shot) return { minute: e.minute, kind: e.isOpponent ? "chance-them" : "chance-us", text: e.text, opp: e.isOpponent };
