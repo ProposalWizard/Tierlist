@@ -107,7 +107,8 @@ function solo(clip: string, walk: boolean): () => CutsceneScript {
  * THE OPENING'S TROPHY LIFT (Harry, 28 Nov 2026, 12:47: "the intro/home screen intro should maybe match the vibe
  * of the app icon … the lifting of the trophy, celebrations and a cheer"): the hand-made trophy lift, in the gold
  * cup, at the warm end of the day, shot low against the crowd. Rendered to the opening's stills by
- * scripts/loading-stills/intro-trophy.mjs (public/star/loading/intro-trophy-*.webp); never played live.
+ * a script that is gone: painted pictures replaced them (28 Dec 2026, components/star/loading/TrophyMotion.tsx). Never
+ * played live.
  */
 function introTrophy(wide = false): CutsceneScript {
   const s = FIXTURES.trophy();
