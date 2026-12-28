@@ -3203,8 +3203,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (PACKED_APP) return;
     void cloudIsAheadOfDevice(scopeRef.current, slot).then((ahead) => { if (ahead) void loadCareerIntoState(slot); });
   }, [handleSwitchSave, loadCareerIntoState]);
-  // The title's Tutorial button (P64): a save on Home replays the pointer tour
-  // there; no save starts a new career, whose first Home runs the tutorial.
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
   // stuff"): while Home is open, fetch the garden and shop files when the
   // page is idle, so their loading cover is short. Skipped on Save-Data / 2G.
@@ -3216,11 +3214,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (phase !== "dashboard") return;
     for (const p of preloadKey.split(",")) if (p) preloadScene(p as PreloadPlace);
   }, [phase, preloadKey]);
-  const handleTitleTutorial = useCallback(() => {
-    if (!career) { handleTitleNewGame(activeSlotRef.current); return; }
-    setTitleOpen(false);
-    if (phase === "dashboard" && career.unlocks) { setHomePage(1); setHelpTour(HELP_TOURS.home); }
-  }, [career, phase, handleTitleNewGame]);
   const handleExitToTitle = useCallback(() => {
     if (settingsFromTitle) {
       setPhase(settingsFromTitle);
@@ -4045,7 +4038,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
-        onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
         showPlayArea={offlineDevPlayEnabled()}

@@ -116,6 +116,14 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/<FitName first=/.test(read("components/star/menu/MainMenu.tsx")), "the card uses it");
 }
 
+// ── How to play: one page, four short cards (card E6) ──
+{
+  const menu = read("components/star/menu/MainMenu.tsx"), how = read("components/star/menu/HowToPlay.tsx");
+  check(!/Tutorial</.test(menu) && />How to play</.test(menu) && /setSheet\("how"\)/.test(menu), "the menu link says How to play and opens it");
+  const texts = [...how.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]);
+  check(texts.length === 4 && texts.every((t) => t.length <= 72 && !/[\u2013\u2014]/.test(t)), "four cards, a line or two each");
+}
+
 // ── the opening: the icon, then Tap to start; the tap is the one tap it adds ──
 {
   check(FIRST_LOAD_LOOK === "icon", "the app icon's motion graphic is the opening");

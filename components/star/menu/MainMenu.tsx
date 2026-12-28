@@ -38,6 +38,7 @@ import "./mainMenu.css";
 /** The saves list (online slots, Backups) downloads only when Load is opened, and quietly once the menu is up. */
 const SaveSlotsPanel = lazyScreen(() => import("@/components/star/SaveSlotsPanel"));
 
+const HowToPlay = lazyScreen(() => import("./HowToPlay"));
 const ReplaceSaves = lazyScreen(() => import("./ReplaceSaves"));
 
 export interface MainMenuProps {
@@ -60,7 +61,6 @@ export interface MainMenuProps {
   onSettings?: () => void;
   /** Story mode ("Half Each", its own mode): a line of its own under Continue. */
   onStory?: () => void;
-  onTutorial?: () => void;
   onHallOfFame?: () => void;
   hallCount?: number;
   showPlayArea?: boolean;
@@ -84,12 +84,12 @@ export default function MainMenu(p: MainMenuProps) {
   const items = menuItems(!!career);
   // the open save is there but will not open: said here, never passed off as no save (card D7)
   const wontOpen = saves.find((s) => s.slot === activeSlot && s.wontOpen);
-  const [sheet, setSheet] = useState<null | "load" | "credits" | "full">(null);
+  const [sheet, setSheet] = useState<null | "load" | "credits" | "full" | "how">(null);
 
   // the saves list: fetched in the background once the menu is up, so Load opens at once
   useEffect(() => {
     if (!shown) return;
-    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); }, 1200);
+    const t = window.setTimeout(() => { void SaveSlotsPanel.preload().catch(() => {}); void ReplaceSaves.preload().catch(() => {}); void HowToPlay.preload().catch(() => {}); }, 1200);
     return () => clearTimeout(t);
   }, [shown]);
 
@@ -197,7 +197,7 @@ export default function MainMenu(p: MainMenuProps) {
         </div>
         <nav className="mm-links mm-rise" style={{ "--i": rest.length + 2 } as CSSProperties}>
           {p.onHallOfFame && <button type="button" onClick={p.onHallOfFame}>Hall of Fame{p.hallCount ? ` · ${p.hallCount}` : ""}</button>}
-          {p.onTutorial && <button type="button" onClick={p.onTutorial}>Tutorial</button>}
+          <button type="button" onClick={() => setSheet("how")}>How to play</button>
           <button type="button" onClick={() => setSheet("credits")}>Credits</button>
           {p.showPlayArea && <a href="/star-play-dev">Play Area</a>}
         </nav>
@@ -223,6 +223,7 @@ export default function MainMenu(p: MainMenuProps) {
           </div>
         </Sheet>
       )}
+      {sheet === "how" && <HowToPlay onClose={() => setSheet(null)} />}
       {sheet === "credits" && (
         <Sheet title="Credits" onClose={() => setSheet(null)}>
           <div className="mm-credits">

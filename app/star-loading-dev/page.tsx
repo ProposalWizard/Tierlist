@@ -175,7 +175,6 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         onReplaceSlot={async (s) => { say(`Replace save ${s}`)(); return true; }}
         onSettings={say("Settings")}
         onStory={say("Story mode")}
-        onTutorial={say("Tutorial")}
         onHallOfFame={say("Hall of Fame")}
         hallCount={id === "legend" ? 1 : 0}
         noSave={silhouette ? "silhouette" : undefined}
