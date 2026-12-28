@@ -4140,7 +4140,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       division: talking.division,
       clubStrength: talking.strength,
       playerFirstName: career.player.firstName,
-      scoutNouns: leoUpdateOn("bugFixes"),
       // Seeded off the trial, so re-opening this screen cannot re-roll a
       // better opening offer — the same anti-farming rule the offers
       // themselves are under.
@@ -4194,7 +4193,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       division: talking.division,
       clubStrength: talking.strength,
       playerFirstName: career.player.firstName,
-      scoutNouns: leoUpdateOn("bugFixes"),
       rng: mulberry32(career.trial.seed ^ 0x1a9b3),
     });
     return (

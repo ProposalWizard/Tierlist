@@ -32,7 +32,7 @@ for (let i = 0; i < 40; i++) {
   for (const inp of await page.locator("input[type=text]:visible, input:not([type]):visible").all()) {
     if (!(await inp.inputValue().catch(() => "x"))) await inp.fill(Math.random() < 0.5 ? "Sam" : "Tester").catch(() => {});
   }
-  if (!(await click(/(New game|New career|Start Career|Start|Continue|Take the trial|Let.s go|Begin)/i))) await page.mouse.click(W / 2, H / 2);
+  if (!(await click(/(New game|New career|Start Career|Start your trial|Start|Continue|Take the trial|Let.s go|Begin)/i))) await page.mouse.click(W / 2, H / 2);
 }
 await page.screenshot({ path: path.join(OUT, "before-skip.jpg"), type: "jpeg", quality: 60 });
 if (!(await page.locator("button", { hasText: /sim trial/i }).count())) { console.log("did not reach the trial"); await b.close(); process.exit(1); }

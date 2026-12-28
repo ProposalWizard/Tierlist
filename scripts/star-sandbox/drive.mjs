@@ -119,7 +119,7 @@ if (!has("--resume")) {
     const club = val("--club", "Arsenal");
     await clickText(new RegExp(club, "i"));
     await report("step-2-club");
-    await clickText(/Start Career/i);
+    await clickText(/Start Career|Start your trial/i);
     await pg.waitForTimeout(3000);
     await report("after-start");
   } else {

@@ -21,7 +21,6 @@ import type { HiddenMatchInputs, LateSub, MatchContext } from "./hiddenMatch";
 import type { CareerState, Fixture, Playstyle } from "./types";
 import { canTakeCorners } from "./cornerReach";
 import { matchTeamStrength } from "./matchday";
-import { oldMatchFlow } from "./gameplayVersion";
 import { storyCornersOpen } from "./setPieces";
 import { mechanicOpen, aerialIntroGame } from "./mechanics";
 
@@ -57,7 +56,8 @@ export interface MatchInputsSpec {
   /** Playstyle, team-mates, fans, your stats. Absent: a balanced playstyle
    *  and nothing else, so the gap still reads the way the real match reads it. */
   context?: MatchContext;
-  /** Settings → Look → Gameplay → Match flow. Absent: the player's setting. */
+  /** The livelier unseen match (hiddenMatch.ts MATCH FLOW). Absent: on, as every
+   *  real match is. false: the match from before, for the measuring tools only. */
   matchFlow?: boolean;
   /** false: a team-mate takes your corners whatever your kick (a new career
    *  before Technique and Vision 70, setPieces.ts). Absent: Mikey's corner rule. */
@@ -66,8 +66,8 @@ export interface MatchInputsSpec {
   mechanics?: HiddenMatchInputs["mechanics"];
 }
 
-/** Settings → Match flow, as every tool reads it (New = true). */
-export const matchFlowOn = (): boolean => !oldMatchFlow();
+/** The livelier match is the match, for everyone (Harry, card M4, Dec 2026). */
+export const matchFlowOn = (): boolean => true;
 
 /** The opposition's strength for a fixture: a little weaker away from home,
  *  a little stronger at theirs. The one rule the real match and "Sim this

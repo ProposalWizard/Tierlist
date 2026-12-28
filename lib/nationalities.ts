@@ -227,7 +227,7 @@ export function nationalityFlag(nationality: string | null | undefined): string 
   return "";
 }
 
-// flagcdn.com subdomain codes for UK subdivisions (can't use plain ISO for these)
+// Our file names for the UK's own nations (can't use plain ISO for these)
 const FLAGCDN_SUBDIVISIONS: Record<string, string> = {
   "England": "gb-eng",
   "Scotland": "gb-sct",
@@ -238,16 +238,18 @@ const FLAGCDN_SUBDIVISIONS_LC: Record<string, string> = Object.fromEntries(
   Object.entries(FLAGCDN_SUBDIVISIONS).map(([k, v]) => [canonNat(k), v])
 );
 
-// Returns a flagcdn.com image URL for a nationality string.
+// Returns the flag picture for a nationality string: our own file in public/flags
+// (card F1: they used to load from flagcdn.com, so they vanished when it was
+// blocked or slow). 260 flags, 60 x 45, from the free flag-icons set (public/flags/LICENSE.txt).
 // Handles full country names, UK subdivisions, and raw 2-letter ISO codes.
 export function getFlagUrl(nationality: string | null | undefined): string | null {
   if (!nationality) return null;
   const n = canonNat(nationality);
   const sub = FLAGCDN_SUBDIVISIONS_LC[n];
-  if (sub) return `https://flagcdn.com/20x15/${sub}.png`;
+  if (sub) return `/flags/${sub}.webp`;
   const iso = NATIONALITY_ISO_LC[n];
-  if (iso) return `https://flagcdn.com/20x15/${iso.toLowerCase()}.png`;
+  if (iso) return `/flags/${iso.toLowerCase()}.webp`;
   // Direct 2-letter ISO code (some DB rows store "SN", "FR" etc.)
-  if (n.length === 2) return `https://flagcdn.com/20x15/${n.toLowerCase()}.png`;
+  if (n.length === 2) return `/flags/${n.toLowerCase()}.webp`;
   return null;
 }

@@ -19,6 +19,7 @@ import TrialShootout from "./stages/TrialShootout";
 import TrialVision from "./stages/TrialVision";
 import { TeachCard } from "./stages/TrialPenalties";
 import { TrialBoard, TrialCaption, TrialPage, TrialPitchBox } from "./stages/TrialFrame";
+import { scoutCardLine } from "@/lib/star/signingTalk";
 import TrialTopBar from "./stages/TrialTopBar";
 import type { PenaltyRunupId, FreeKickRunupId } from "@/lib/star/runupStyles";
 
@@ -338,7 +339,7 @@ export default function TrialSequence({
             <div className="mt-4 text-[34px] font-black uppercase leading-[1.02] tracking-tight">
               A scout has<br />spotted you
             </div>
-            <div className="mt-3 text-[13px] font-bold text-white/90">Somebody was watching. He wants a word.</div>
+            <div className="mt-3 text-[13px] font-bold text-white/90">{scoutCardLine(trial)}</div>
             <div className="scout-tap mt-8 rounded-full bg-emerald-500 px-6 py-3 text-[12px] font-black uppercase tracking-widest text-white">Tap to carry on</div>
           </div>
           <style>{`@keyframes scoutIn{0%{opacity:0;transform:translateY(18px) scale(.94)}100%{opacity:1;transform:none}}@keyframes scoutTap{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}.scout-card{animation:scoutIn .55s cubic-bezier(.2,.9,.25,1) both}.scout-tap{animation:scoutTap 1.6s ease-in-out .8s infinite}@media (prefers-reduced-motion: reduce){.scout-card,.scout-tap{animation:none}}`}</style>

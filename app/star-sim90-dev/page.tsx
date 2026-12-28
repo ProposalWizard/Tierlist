@@ -36,7 +36,7 @@ import { LiveRadar } from "@/components/star/MatchRadar";
 import { startSim90, resolveSim90Chance, clockOf, FULL_T, type Sim90Live, type Sim90Event } from "@/lib/star/sim90";
 import { PREMIER_LEAGUE_CLUBS, CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { kitsFor, kitLabelOnDark } from "@/lib/star/kits";
-import { oldMatchFlow } from "@/lib/star/gameplayVersion";
+import { matchFlowOn } from "@/lib/star/matchInputs";
 import EnginePlay from "@/components/star/EnginePlay";
 import Match3DLayer from "@/components/star/Match3DLayer";
 import { SCENARIO_KINDS, type ScenarioKind, type Scenario } from "@/lib/star/canvasEngine";
@@ -165,7 +165,7 @@ export default function FullMatchPage() {
     setResumeIn(null);
     if (!namesReady) return;
     const id = window.setTimeout(() => {
-      setSim(startSim90({ ...setup, seed, matchFlow: !oldMatchFlow(), names: { home: homeNames, away: awayNames } }));
+      setSim(startSim90({ ...setup, seed, matchFlow: matchFlowOn(), names: { home: homeNames, away: awayNames } }));
       setT(0);
     }, 30);
     return () => window.clearTimeout(id);

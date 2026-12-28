@@ -43,9 +43,9 @@ await pg.waitForTimeout(8000);
 const inputs = pg.locator("input:visible");
 if (await inputs.count() >= 2) {
   await inputs.first().fill("Test"); await inputs.nth(1).fill("Runner");
-  for (const re of [/Next|Continue/i, /Arsenal/i, /Start Career/i]) { const b = pg.locator("button:visible").filter({ hasText: re }).first(); if (await b.count()) { await b.click().catch(() => {}); await pg.waitForTimeout(2500); } }
+  for (const re of [/Next|Continue/i, /Arsenal/i, /Start Career|Start your trial/i]) { const b = pg.locator("button:visible").filter({ hasText: re }).first(); if (await b.count()) { await b.click().catch(() => {}); await pg.waitForTimeout(2500); } }
 }
-const PRIORITY = [/^SIM WHOLE TRIAL/i, /Play Match|Kick Off|KICK OFF/i, /Team sheets/i, /^▶ *Play|^Play$/i, /TAP TO HEAR|Continue|Next|Accept|Sign|Start Career|Skip|Done|OK|Close|Let's go|Begin/i];
+const PRIORITY = [/^SIM WHOLE TRIAL/i, /Play Match|Kick Off|KICK OFF/i, /Team sheets/i, /^▶ *Play|^Play$/i, /TAP TO HEAR|Continue|Next|Accept|Sign|Start Career|Start your trial|Skip|Done|OK|Close|Let's go|Begin/i];
 // The career match (not the trial's own EnginePlay): a CanvasMatch given a career and a fixture.
 const careerMatch = () => pg.evaluate(() => {
   for (const cv of document.querySelectorAll("canvas")) {

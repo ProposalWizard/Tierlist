@@ -1,5 +1,5 @@
 import {
-  managerTalkFor, fairWageFor, trialistStrength, standingFor,
+  managerTalkFor, scoutCardLine, fairWageFor, trialistStrength, standingFor,
   weeklyToSeason, seasonToWeekly, seasonWeeks, agreedWeeklyWage, wageFloorFor, SCOUT_STAGE_NOUN,
   TRIALIST_STRENGTH_FLOOR, TRIALIST_STRENGTH_CEILING,
 } from "../../lib/star/signingTalk";
@@ -218,22 +218,38 @@ function trialAt(quality: number, seed = 4242) {
     });
     const talk = managerTalkFor({
       trial: t, club: clubsForDivision("league_two")[0], division: "league_two",
-      clubStrength: 55, playerFirstName: "Sam", rng: mulberry32(3), scoutNouns: true,
-    });
-    // Switch off (Leo's 24 Oct update): the old wording, drill titles and all.
-    const old = managerTalkFor({
-      trial: t, club: clubsForDivision("league_two")[0], division: "league_two",
       clubStrength: 55, playerFirstName: "Sam", rng: mulberry32(3),
     });
-    if (old.worst) check(old.lines.some(l => l.startsWith("The ") && l.includes("is nowhere near")), `switch off: the old "The …" wording (${old.worst})`);
     for (const line of talk.lines) {
       check(!/\bThe (through the gate|take him on|find the pass|free kicks|penalty shootout)\b/i.test(line),
         `scout line uses a drill title as a noun: "${line}"`);
     }
-    if (talk.worst) check(talk.lines.some(l => l.includes(`Your ${SCOUT_STAGE_NOUN[talk.worst!]} is nowhere near`)),
+    if (talk.worst) check(talk.lines.some(l => l.includes(`Your ${SCOUT_STAGE_NOUN[talk.worst!]} needs work`)),
       `the worst stage (${talk.worst}) is named as "Your ${SCOUT_STAGE_NOUN[talk.worst]}"`);
   }
 }
+
+// ── He talks about the winning penalty, and leaves a perfect trial alone (G12) ──
+{
+  const say = (q: number, fin?: boolean, shootout = q) => managerTalkFor({
+    trial: { ...TRIAL_STAGES.reduce((t, st) => recordStage(t, st, st === "shootout" ? shootout : q), startTrial(12)), finalPenScored: fin },
+    club: clubsForDivision("league_two")[0], division: "league_two", clubStrength: 55, playerFirstName: "Sam", rng: mulberry32(3),
+  }).lines.join(" ");
+  check(/took the winning penalty/.test(say(0.6, true)), "scored: he mentions the winning penalty");
+  check(/missed the winning penalty/.test(say(0.6, false)), "missed: he mentions it too");
+  check(!/winning penalty/.test(say(0.6)), "no last kick on record: he does not make one up");
+  for (let seed = 0; seed < 200; seed++) {
+    const t = { ...TRIAL_STAGES.reduce((acc, st) => recordStage(acc, st, 1), startTrial(seed)), finalPenScored: true };
+    const talk = managerTalkFor({ trial: t, club: clubsForDivision("league_two")[0], division: "league_two", clubStrength: 55, playerFirstName: "Sam", rng: mulberry32(3) });
+    check(talk.worst === null && !talk.lines.some(l => /needs work/.test(l)), `seed ${seed}: a perfect trial is not criticised`);
+  }
+  check(!/penalty taking needs work/.test(say(0.9, true, 1 / 3)), "he never praises your penalty and says it needs work");
+}
+
+// ── The closing card mentions the winning penalty, scored or missed (G7) ──
+check(scoutCardLine({ finalPenScored: true }) === "He saw that winner.", "scored: he saw it");
+check(/missed the winner/.test(scoutCardLine({ finalPenScored: false })), "missed: he says so, and still wants a word");
+check(!/winner/.test(scoutCardLine({})), "an old trial with no last kick on record claims nothing");
 
 if (problems.length) {
   console.log("FAIL");

@@ -149,8 +149,10 @@ const oldStrong = measure({ ...base, teamStrength: 88, oppStrength: 62, home: tr
 const oldWeak = measure({ ...base, teamStrength: 62, oppStrength: 88, home: false });
 console.log(`   strong: possession ${f(oldStrong.poss)} → ${f(strong.poss)}%, your chances ${f(oldStrong.chances)} → ${f(strong.chances)}`);
 console.log(`   weak:   possession ${f(oldWeak.poss)} → ${f(weak.poss)}%, your chances ${f(oldWeak.chances)} → ${f(weak.chances)}`);
-check(strong.poss >= 63 && strong.poss <= 74, `the much stronger side has ${f(strong.poss)}% of the ball (63-74)`);
-check(weak.poss >= 26 && weak.poss <= 37, `the much weaker side has ${f(weak.poss)}% of the ball (26-37)`);
+// Card M4 (Harry, Dec 2026): a much stronger side keeps about as much of the
+// ball as in the old match (was 72%), and still wins as often (flowBallEdge).
+check(strong.poss >= 62 && strong.poss <= 69, `the much stronger side has ${f(strong.poss)}% of the ball (62-69)`);
+check(weak.poss >= 31 && weak.poss <= 40, `the much weaker side has ${f(weak.poss)}% of the ball (31-40)`);
 check(strong.shots >= 20 && weak.shots >= 20, `shots stay football-like in a mismatch (${f(strong.shots)}, ${f(weak.shots)})`);
 // 25% (was 20%) since sim rebuild piece 4 (22 Oct 2026): with Match flow on,
 // your missed chance now ends like a team-mate's (a corner, or the second ball
