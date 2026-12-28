@@ -44,3 +44,14 @@ Status: ideas. Nothing here is built. Compare with what the match already does b
 - G, H, I, J tournaments/fcwc/2025/team-analyses/ (harry-kane..., fc-salzburg..., goalkeeping-near-post..., goalkeeping-making-close-range-saves)
 
 Not covered well: crosses and cutbacks.
+
+## What our match does today (read from the code, 28 Dec; not played)
+20 behaviours checked: 3 yes, 8 partly, 9 no. In a normal chance only the keeper moves before you kick.
+
+- **Already there:** keeper set before the shot and worse when caught moving; he goes for the second save; penalty keepers remember your last five.
+- **Picture only, with the movement builder:** the waiting runner's ready pose; the keeper's close-range spread save.
+- **Changes the match, waits for Harry's yes, one at a time with numbers before and after:**
+  1. Corner defenders attack the ball or go with their man once it is in the air (start spots stay as drawn). M
+  2. Keeper comes out on a heavy first touch in every one on one (the code exists in Live chances). M
+  3. Defenders follow runners after the kick. L, will make chances harder.
+- Leave alone: drawn start spots (the drawings decide), one man per side to a loose ball (Harry, 27 Sep), no offside flags in build-ups (Mikey, 26 Oct).
