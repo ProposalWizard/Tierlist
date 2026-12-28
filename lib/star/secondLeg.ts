@@ -20,9 +20,10 @@ export function firstLegOf(career: CareerState | null | undefined, f: Fixture | 
     const l = tie?.legs?.[0];
     return tie && l ? (tie.home === you ? { us: l.hs, them: l.as } : { us: l.as, them: l.hs }) : null;
   }
-  if (f.kind === "europe" && career.euroState?.competition === f.competition) {
-    const tie = currentTie(career.euroState);
-    if (!tie || tie.legs.length < 2 || currentLeg(career.euroState) !== 1) return null;
+  const euro = career.euroState;
+  if (f.kind === "europe" && euro && euro.competition === f.competition) {
+    const tie = currentTie(euro);
+    if (!tie || tie.legs.length < 2 || currentLeg(euro) !== 1) return null;
     const l = tie.legs[0];
     return l.us !== undefined && l.them !== undefined ? { us: l.us, them: l.them } : null;
   }
