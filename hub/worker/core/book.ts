@@ -253,7 +253,7 @@ export class Book {
 }
 const DUMMY = "s1.AAAAAAAAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 const COMMON = /^(password|qwerty|letmein|welcome|football|knowitball|iloveyou|abc123|admin|123)/i;
-const RESERVED = new Set(["api", "in", "m", "u", "mcp", "token", "authorize", "register", "connect", "hook", "save", "login", "signin", "settings", "new", "assets", "help", "me", "profile", "profiles", "sw", "manifest"]);
+const RESERVED = new Set(["api", "app", "in", "m", "u", "mcp", "token", "authorize", "register", "connect", "hook", "save", "login", "signin", "settings", "new", "assets", "help", "me", "profile", "profiles", "sw", "manifest"]);
 
 /* ------------------------------------------------ what a signed-in person can ask the address book */
 type BookDef<S extends z.ZodType, R> = { args: S; run: (b: Book, me: Me, a: z.output<S>) => R; /** The profiles whose open screens should hear about it. */ changes?: (r: R, a: z.output<S>) => string[]; /** Done before the change and kept even when the answer is no: counting wrong tries. */ first?: (b: Book, me: Me, a: z.output<S>) => void };

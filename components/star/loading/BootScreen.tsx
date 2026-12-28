@@ -28,7 +28,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
 import { OPENINGS, currentOpening, openingKit, openingScript } from "@/lib/star/loading/openings";
 import { introPictureUp, introSoundHere, introSoundScript, playIntroFlash } from "@/lib/star/loading/introSound";
-import { LiftMotion, RoarMotion, wake } from "./TrophyMotion";
+import { LiftMotion, RoarMotion, Title, wake } from "./TrophyMotion";
 import "./curtain.css";
 
 /** The opening everyone starts with (pick.ts FIRST_LOAD_LOOK); its pictures are the ones asked for first. */
@@ -105,10 +105,7 @@ export function IconMotion({ style }: { style?: CSSProperties }) {
       <div className="lc-im-conf">
         {CONFETTI.map(([x, d, dur, c, r], k) => <i key={k} className="lc-tr-conf" style={{ left: `${x}%`, "--d": `${d}s`, "--dur": `${dur}s`, "--r": `${r}deg`, background: c } as CSSProperties} />)}
       </div>
-      <div className="lc-im-word">
-        <div className="lc-caps">Knowitball</div>
-        <h1 className="lc-display">Road to the<span>Golden Ball</span></h1>
-      </div>
+      <Title />
       <div className="lc-im-burst" aria-hidden />
       <script dangerouslySetInnerHTML={{ __html: ICON_READY }} />
     </div>

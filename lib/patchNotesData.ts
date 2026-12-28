@@ -6065,7 +6065,7 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
       "publishedAt": "2026-10-21T09:16:00Z",
       "updatedAt": null,
       "artifactUrl": null,
-      "summary": "Research, 21 Oct. (1) Headers and volleys: headers are about 18 goals in 100, volleys 23; the real-highlights data already holds about 67 header-height and 102 volley-height shots the game never serves. (2) Navigation: keep the five-button bar; fix Back, one back button, the house icon, the bar on more screens, a cleaner Phone, doors for Transfers and Career. (3) Leo/Mikey audit: the 4,393 league goals reach only the Real Goals page; StatsBomb-derived numbers are still in the code. (4) Simulation plan: the live game still runs the Old unseen match (15.2 shots, no corners, 15% scored; real 23.6, 9.9, 10.4%); free Wyscout data replaces StatsBomb almost one for one. (5) Build-ups measured: +33 s a match On (111 → 144 s), 7% end offside with no chance, a 3D build-up stretches below 20 fps.",
+      "summary": "Research, 21 Oct. (1) Headers and volleys: headers are about 18 goals in 100, volleys 23; the real-highlights data already holds about 67 header-height and 102 volley-height shots the game never serves. (2) Navigation: keep the five-button bar; fix Back, one back button, the house icon, the bar on more screens, a cleaner Phone, doors for Transfers and Career. (3) Leo/Mikey audit: the 4,393 league goals reach only the Real Goals page; numbers from the old match data are still in the code. (4) Simulation plan: the live game still runs the Old unseen match (15.2 shots, no corners, 15% scored; real 23.6, 9.9, 10.4%); free Wyscout data replaces the old match data almost one for one. (5) Build-ups measured: +33 s a match On (111 → 144 s), 7% end offside with no chance, a 3D build-up stretches below 20 fps.",
       "stats": [
         {
           "value": "18 / 23",
@@ -6109,11 +6109,11 @@ export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
             },
             {
               "title": "What Leo's and Mikey's work reaches",
-              "detail": "Is the work on main wired into Harry's systems? Leo's 4,393 league goals reach the Real Goals page only: 0 can be served as highlights (one line excludes Wyscout), and none reach the radar or the simulation. 2,166 of them would fit the highlights. Mikey's pages are in the admin with eyes. Not asked, but found: several live numbers were tuned from StatsBomb data, which was deleted on 19 Oct for its licence; the numbers stayed."
+              "detail": "Is the work on main wired into Harry's systems? Leo's 4,393 league goals reach the Real Goals page only: 0 can be served as highlights (one line excludes Wyscout), and none reach the radar or the simulation. 2,166 of them would fit the highlights. Mikey's pages are in the admin with eyes. Not asked, but found: several live numbers were tuned from old match data, which was deleted on 19 Oct for its licence; the numbers stayed."
             },
             {
               "title": "The simulation rebuild plan",
-              "detail": "Harry: use the new highlights system and the 4,400 matches to massively improve the simulation and the radar, with licensed data only. The live game still runs the Old unseen match (Settings Match flow defaults to Old). Plan, not built. Free Wyscout and tracking data match StatsBomb's three biggest numbers almost exactly (striker on the ball 47/36/17% vs 49/31/20%; back line 0.66 vs 0.66; keeper saves 46/73/90% vs 53/77/90%). Order: get the data, then shots and corners, then fouls, cards and offsides, then roles, then make the radar the match."
+              "detail": "Harry: use the new highlights system and the 4,400 matches to massively improve the simulation and the radar, with licensed data only. The live game still runs the Old unseen match (Settings Match flow defaults to Old). Plan, not built. Free Wyscout and tracking data match the old match data's three biggest numbers almost exactly (striker on the ball 47/36/17% vs 49/31/20%; back line 0.66 vs 0.66; keeper saves 46/73/90% vs 53/77/90%). Order: get the data, then shots and corners, then fouls, cards and offsides, then roles, then make the radar the match."
             },
             {
               "title": "Build-ups measured",

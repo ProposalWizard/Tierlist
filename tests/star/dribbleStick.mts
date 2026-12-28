@@ -1,5 +1,5 @@
 /**
- * THE STICK on the top-down dribble run (prototype, /star-dribble-stick-dev).
+ * THE STICK on the top-down dribble run (first tried on its own page, in matches since 25 Dec 2026).
  *
  * Harry, 14 Oct 2026: "the other top-down dribbling we had, especially in 3D,
  * where you had the joystick and you were moving around with the ball."

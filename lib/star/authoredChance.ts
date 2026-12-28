@@ -110,14 +110,24 @@ function livePool(): MatchScenario[] {
 /** Every authored scenario of one chance kind, repo + live, de-duplicated by
  *  id with the live copy winning (it is the one that was saved most recently). */
 export function authoredPool(kind: string): MatchScenario[] {
-  const byId = new Map<string, MatchScenario>();
-  for (const s of Object.values(AUTHORED_SCENARIOS)) {
-    if (s.source?.kind === kind) byId.set(s.id, s);
-  }
-  for (const s of livePool()) {
-    if (s.source?.kind === kind) byId.set(s.id, s);
-  }
+  const own = committedOf(kind);
+  const live = livePool().filter((s) => s.source?.kind === kind);
+  if (!live.length) return own.slice();
+  const byId = new Map(own.map((s) => [s.id, s] as const));
+  for (const s of live) byId.set(s.id, s);
   return Array.from(byId.values()).sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** The committed drawings of one kind, by id. They never change while the game runs, and one
+ *  chance asks for them dozens of times, so they are sorted once (M63). */
+const committed = new Map<string, MatchScenario[]>();
+function committedOf(kind: string): MatchScenario[] {
+  let list = committed.get(kind);
+  if (!list) {
+    list = Object.values(AUTHORED_SCENARIOS).filter((s) => s.source?.kind === kind).sort((a, b) => a.id.localeCompare(b.id));
+    if (list.length) committed.set(kind, list);
+  }
+  return list;
 }
 
 /**
