@@ -508,6 +508,15 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
           </div>
         )}
 
+        {/* What the button does (card F6: a new player landed on a free kick with no warning).
+            It never says he can fail, because a club always signs him. */}
+        {lastScreen && (
+          <div data-next-trial className="mt-4 rounded-xl border border-amber-400/70 bg-black/35 px-3 py-2.5 text-center">
+            <div className="text-[11px] font-black uppercase tracking-[0.14em] text-amber-300">Next: your trial</div>
+            <div className="mt-0.5 text-[14px] font-black leading-snug text-white">Five tests. A scout is watching.<br />Your first club is waiting.</div>
+          </div>
+        )}
+
         {/* Back bottom-left, Continue bottom-right, at the bottom of the screen on EVERY step
             (Mikey, 11 Nov 2026: the buttons moved between steps). On the first step Back
             leaves to the main menu. */}
@@ -542,7 +551,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               onClick={submit}
               className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
             >
-              ✓ Start Career
+              Start your trial →
             </button>
           )}
         </div>
