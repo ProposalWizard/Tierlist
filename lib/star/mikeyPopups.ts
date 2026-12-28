@@ -19,7 +19,8 @@ export function popupTone(text: string): PopupTone {
   if (["PASS", "TOUCH ON", "BACK TO YOU", "BEAT HIM", "KNUCKLEBALL"].includes(text) || text.startsWith("⚡")) return "good";
   if (["INTERCEPTED", "BLOCKED", "CLOSED DOWN", "CHANCE GONE"].includes(text)) return "bad";
   if (text.startsWith("SAVED") || text === "CAUGHT" || text === "POST") return "save";
-  if (["OFFSIDE", "FOUL", "PENALTY"].includes(text)) return "ref";
+  if (["OFFSIDE", "FOUL", "PENALTY", "YELLOW CARD"].includes(text)) return "ref";
+  if (text === "RED CARD") return "bad";
   return "plain"; // WIDE, OVER, OUT OF PLAY, NOBODY THERE, CLEARED, LOOSE BALL, DEFLECTED, SCUFFED, MISSED…
 }
 

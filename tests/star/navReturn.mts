@@ -72,6 +72,14 @@ check(!settingsSpotOk({ phase: "youth" }, { club: true, youth: false }), "no lon
 check(!settingsSpotOk({ phase: "manager-talk" }, { club: true, youth: false }), "a signed player never returns to a trial screen");
 check(settingsSpotOk({ phase: "wage-talk" }, { club: false, youth: false }), "the first contract talk is still there to go back to");
 
+// Settings → Your look → the barber (card F7): Back from the chair is Settings, and Settings still knows its own way back
+let st = openFrom(openFrom([], { phase: "dashboard", nav: "home", homePage: 0 }, "settings"), { phase: "settings", nav: "home" }, "barber-3d");
+b = backFrom(st, "barber-3d");
+check(b.spot?.phase === "settings", "Back from the barber returns to Settings");
+st = b.rest;
+check(backFrom(st, "settings").spot?.homePage === 0, "and Settings' Back still returns to where the gear was pressed");
+check(backFrom([], "barber-3d").spot === null, "through the street's door the barber's Back is the street");
+
 if (problems.length) {
   console.log("FAIL");
   for (const p of problems) console.log(`  ✗ ${p}`);

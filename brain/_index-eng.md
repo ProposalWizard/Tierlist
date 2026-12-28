@@ -12,7 +12,8 @@ FACT-ENG-010 | Live chances (Leo, 31 Oct 2026): own switch kib-live-chances, off
 FACT-ENG-011 | Live chances first touch (Leo, 1 Nov 2026): a quick flick from the ring is ONE touch; the keeper rushes in one-on-ones and either smothers it or is beaten. | team,engine
 FACT-ENG-012 | Live chances: the player's stats set the skill (technique, pace, vision, power; liveDialsFor), and everyone moves (defenders close down/cover/chase the touch, team-mates carry on their runs). | team,engine
 FACT-ENG-013 | Match free kicks: a ball into the very top corner beats the keeper about 4 in 5 (FREE_KICK.corner, cornerness); was 11% against a 92 keeper. | engine
-FACT-ENG-014 | No copies of the match are left. The old five-a-side was deleted (card M58); Wednesday Fives is the only one, on the real match. | engine
+FACT-ENG-014 | The trial's Take him on is the match's own top-down dribble and its Find the pass is training's Pick the Pass; nothing in the trial has its own picture or loop any more. | engine
+FACT-ENG-015 | No copies of the match are left. The old five-a-side was deleted (card M58); Wednesday Fives is the only one, on the real match. | engine
 PRO-ENG-001 | After a match engine change: say so in the reply and patch notes, run the match tests and playtest before pushing. | engine,process,deploy,style
 RUL-ENG-001 | [SUPERSEDED] The match engine may change, with a warning: the engine-warn hook asks every time with a red notice. | engine
 RUL-ENG-002 | Every screen except the real match mounts EnginePlay; a feature never gets its own loop. | engine,rule

@@ -1,3 +1,4 @@
+import { notGuest } from "@/lib/guest/config";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default async function CreateTicTacToePage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = notGuest((await supabase.auth.getUser()).data.user);
 
   if (!user) {
     redirect("/auth?next=/tic-tac-toe/create");

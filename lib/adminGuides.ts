@@ -310,6 +310,11 @@ export const ADMIN_GUIDES = {
         ["Bot check (Turnstile)", "Whether the robot check before a new guest is set up. Not set up = guests are made without it."],
         ["You right now", "Signed out, a guest account, or a real account."],
       ] },
+      { group: "Ready to switch on?", items: [
+        ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
+        ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
+        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings, as they look with guest play on. Play now makes a real guest only while the switch is ON."],
+      ] },
       { group: "Try it for real", items: [
         ["Start a guest account", "Makes a REAL guest account in Supabase for this browser. Greyed out while the switch is OFF. Fails politely until Supabase's \"Allow anonymous sign-ins\" is on."],
         ["Save with Google", "Turns the guest account you are on into a real Google account (same account, nothing lost). Needs Supabase's \"Allow manual linking\" on."],
@@ -327,8 +332,9 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's sign-in screen gets a Play now — no sign-up button first.",
+      "Switch ON: the game's sign-in screen gets a gold Play now button first, with Sign in with Google under it. Settings → Saves has a Save with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
+      "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
       "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
@@ -338,7 +344,7 @@ export const ADMIN_GUIDES = {
       "Human check: a Cloudflare Turnstile site key in NEXT_PUBLIC_TURNSTILE_SITE_KEY (Vercel), and its secret key in Supabase → Authentication → Bot and abuse protection (Attack Protection) → Turnstile. Site key first, then the secret.",
       "supabase/migrations/guest_accounts.sql (PENDING, not run): keeps guests out of team, community and leaderboard tables, records campaigns, and tidies idle guests each night.",
     ],
-    dev: "app/star-guest-dev/page.tsx; switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
+    dev: "app/star-guest-dev/page.tsx, ReadyList.tsx (lib/guest/ready.ts, app/api/admin/guest-ready); switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
   "/star-saves-dev": {
     title: "Save messages",
@@ -349,6 +355,7 @@ export const ADMIN_GUIDES = {
         ["Show it", "The pop-up you get when the page was refreshed during a match."],
         ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
         ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
+        ["The phone app's sign-in card", "How Settings will look in the phone app once its optional Google sign-in is switched on: signed out, backed up, and signed out by itself. Built, off, and not tested on a real phone. The buttons do nothing here."],
       ] },
     ],
     saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],

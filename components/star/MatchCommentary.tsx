@@ -508,7 +508,19 @@ function Line({ l, userKit, oppKit, added = 0, regulation = 90 }: { l: LogLine; 
       <span className="min-w-6 shrink-0 rounded bg-black/70 px-0.5 py-0.5 text-center text-[10px] font-black tabular-nums text-white">
         {shownMinute}
       </span>
-      <span className="flex-1 text-[12px] leading-snug">{l.text}</span>
+      {l.card && <CardIcon kind={l.card} />}
+      <span className={`flex-1 text-[12px] leading-snug ${l.card && l.card !== "yellow" ? "font-black" : ""}`}>{l.text}</span>
     </div>
+  );
+}
+
+/** A yellow, a red, or (a second yellow) both. */
+function CardIcon({ kind }: { kind: NonNullable<LogLine["card"]> }) {
+  const one = (colour: string) => <span className="inline-block h-[15px] w-[11px] rounded-[2px]" style={{ background: colour, boxShadow: "0 0 0 1px rgba(0,0,0,.55)" }} />;
+  return (
+    <span aria-label={kind === "yellow" ? "Yellow card" : kind === "red" ? "Red card" : "Second yellow card, sent off"} data-card={kind} className="flex shrink-0 gap-[2px] self-center">
+      {kind !== "red" && one("#facc15")}
+      {kind !== "yellow" && one("#ef4444")}
+    </span>
   );
 }

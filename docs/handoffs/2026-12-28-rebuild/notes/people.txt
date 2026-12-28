@@ -1,0 +1,778 @@
+
+##BASH cd /home/user/wt/people; git show --stat HEAD~1 | grep faceIdApply; python3 - <<'E'
+p="lib/star/style3d/toon/faceClean.ts"; s=open(p).read()
+s=s.replace("onPx: (i: number, r: [number, number, number]) => void","onPx: (i: number, r: [number, number, number], inside: boolean) => void")
+s=s.replace("    onPx(py * img.w + px, r);","    onPx(py * img.w + px, r, w0 >= 0 && w1 >= 0 && w2 >= 0);",1)
+open(p,"w").write(s)
+p="lib/star/style3d/toon/facePaint.ts"; s=open(p).read()
+s=s.replace("  eachTexel(rest, uv, tris, C, (i, r) => {\n    if (!front(r)) return;","""  // (a texel past a triangle's edge is guessed from that triangle, and a thin one guesses wildly: the triangle it lies in decides)
+  let done = new Uint8Array(C.w * C.h);
+  eachTexel(rest, uv, tris, C, (i, r, inside) => {
+    if ((!inside && done[i]) || !front(r)) return;
+    if (inside) done[i] = 1;""",1)
+s=s.replace("    if (touched) for (let q = 0; q < 3; q++) outC[i * 4 + q] = c[q];","    for (let q = 0; q < 3; q++) outC[i * 4 + q] = touched ? c[q] : C.d[i * 4 + q];",1)
+s=s.replace("  eachTexel(rest, uv, tris, M, (i, r) => {\n    if (!front(r)) return;","""  done = new Uint8Array(M.w * M.h);
+  eachTexel(rest, uv, tris, M, (i, r, inside) => {
+    if ((!inside && done[i]) || !front(r)) return;
+    if (inside) done[i] = 1;""",1)
+s=s.replace("> 1e-5) for (let q = 0; q < 3; q++) outM[i * 4 + q] = at(sx, sy, 3 + q);","> 1e-5 || eyeNear(r[0], r[1])) for (let q = 0; q < 3; q++) outM[i * 4 + q] = at(sx, sy, 3 + q);\n    else for (let q = 0; q < 3; q++) outM[i * 4 + q] = M.d[i * 4 + q];",1)
+s=s.replace("  const outC = new","  const eyeNear = (x: number, y: number) => lm.eyes.some((e) => Math.hypot((x - e[0]) / (e[2] * 2), (y - e[1]) / 0.015) < 1);\n  const outC = new",1)
+open(p,"w").write(s)
+E
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F | tail -8; python3 lab/grid.py tmp/f.png 400 4 out/F w ww1-round ww1-cat ww1-soft ww1-bold m mp-calm mp-keen b bp-calm bp-keen; tail -2 films/1.txt
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="lib/star/style3d/toon/facePaint.ts"; s=open(p).read()
+def r(a,b):
+    global s
+    assert a in s,a; s=s.replace(a,b,1)
+r("sy = sy * (1 - k) + k * (b + src); }","sy += k * (b + src - y); }")
+r("smooth(0.0085, 0.0165, Math.abs(d))","smooth(0.0085, reach, Math.abs(d))")
+r("  const eW = P.eyeW ?? 1,","  // (the brows' move dies out before the lashes begin)\n  const reach = Math.max(0.0115, Math.min(0.0165, lm.browY - (lm.eyes[0][1] + lm.eyes[1][1]) / 2 - Math.max(lm.eyes[0][3], 0.0045) * 1.7));\n  const eW = P.eyeW ?? 1,")
+r("    const g = smooth(own * 0.3, own * 0.62, sat) *","""    // (inside the lids nothing is skin, however brown the iris)
+    const hole = Math.min(...lm.eyes.map((e) => { const tx = Math.min(1, Math.abs(x - e[0]) / (e[2] * 1.05)), kx = Math.sqrt(1 - tx * tx); return kx > 0.05 ? Math.abs(y - e[1]) / (e[3] * kx) : 9; }));
+    const g = smooth(0.85, 1.05, hole) * smooth(own * 0.3, own * 0.62, sat) *""")
+r("smooth(skinL * 0.3, skinL * 0.55, l), k = 1","smooth(skinL * 0.36, skinL * 0.62, l), k = 1")
+open(p,"w").write(s)
+p="lib/star/style3d/toon/faceIdApply.ts"; s=open(p).read()
+r("u.uFiBrowA.value.set(0, man && !opts.exact ?","u.uFiBrowA.value.set(0, man && !opts.exact && !paintingOf(p) ?")
+open(p,"w").write(s)
+E
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F | tail -8; python3 lab/grid.py tmp/f.png 400 4 out/F w ww1-round ww1-cat ww1-soft ww1-bold m mp-calm mp-keen b bp-calm bp-keen; tail -2 films/1.txt
+
+##BASH cd /home/user/wt/people; ls lib/star/life/book lib/star/life/spine | head -80; grep -rln "on hold" lib/star/life lib/star/storyMode; grep -n "play\b\|PLAYS\|label:" app/star-talk3d-dev/page.tsx | head -30 | cut -c1-200
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+import json
+p="lib/star/style3d/toon/facePaint.ts"; s=open(p).read()
+def r(a,b):
+    global s
+    assert a in s,a; s=s.replace(a,b,1)
+r("""    let sx = x, sy = y;
+""","""    let sx = x, sy = y;
+    // (one line between an eye's ground and its brow's: moved by both, a brow left a ghost of itself under it)
+    const ab = Math.abs(x - cx) / half, tb = Math.min(1.3, Math.max(0, (ab - 0.35) / 1.1)), was = browAt(x);
+    const now = was + (P.browY ?? 0) + (P.browTilt ?? 0) * (tb - 0.4) + (P.browArch ?? 0) * (1 - 4 * (tb - 0.55) * (tb - 0.55));
+    const edge = Math.min(now, was) - 0.0068 * Math.max(1, bT), brows = smooth(edge - 0.0012, edge + 0.0012, y);
+""")
+r("k = 1 - smooth(0.72, 1.35, d);","k = (1 - smooth(0.72, 1.35, d)) * (1 - brows);")
+a=s.index("      const a = Math.abs(x - cx) / half, t = Math.min(1.3"); b=s.index("      const k = (1 - smooth(0.0085, reach")
+s=s[:a]+"      const d = y - now, a = ab, b = was;\n"+s[b:]
+r("* (1 - smooth(1.8, 2.05, a));","* (1 - smooth(1.8, 2.05, a)) * brows;")
+open(p,"w").write(s)
+T=json.load(open("/home/user/wt/people-scratch/lab/F.json"))
+Z=[]
+for t in T:
+  if t["name"] in("w","ww1-cat","ww1-bold","ww1-soft"):
+    u=json.loads(json.dumps(t)); u["name"]="z"+t["name"]; u["cam"].update(dist=.3,off=[0,0.012,0]); u["w"]=560;u["h"]=380; Z.append(u)
+json.dump(T+Z,open("/home/user/wt/people-scratch/lab/F2.json","w"))
+E
+grep -n "reach" lib/star/style3d/toon/facePaint.ts | cut -c1-120
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F2.json out/F | tail -8; python3 lab/grid.py tmp/f.png 400 4 out/F w ww1-round ww1-cat ww1-soft ww1-bold m mp-calm mp-keen b bp-calm bp-keen;python3 lab/grid.py tmp/fz.png 560 2 out/F zw zww1-cat zww1-bold zww1-soft; tail -2 films/1.txt
+
+##BASH cd /home/user/wt/people-scratch; grep -n "run:" -A12 lab/harness.ts | cut -c1-260 | head -30; tail -3 films/1.txt; ls -la /home/user/wt/clips/people-marv-opening.mp4 2>/dev/null
+cd /home/user/wt/people; python3 - <<'E'
+p="lib/star/style3d/toon/facePaint.ts"; s=open(p).read()
+s=s.replace("  const at = (x: number, y: number, q: number)","  (globalThis as any).__front = { F, Z, gw, gh, file: p.meta.file }; // DEBUG\n  const at = (x: number, y: number, q: number)",1)
+open(p,"w").write(s)
+E
+
+##BASH cd /home/user/wt/people-scratch; grep -n "run\b.*=>\|run(" lab/harness.ts | cut -c1-300 | head; cat films/1.txt; ps -eo pid,etimes,args | grep "gl.lock" | grep -v grep | cut -c1-120; python3 - <<'E'
+import json
+T=[]
+for n,w in (("w1",{"wlook":"wn0","role":"partner","age":30,"painting":"w1-round"}),("w2",{"woman":"w2","painting":"w1-round"}),("w3",{"woman":"w3","painting":"w1-round"}),("h7",{"rand":7,"painting":"p-calm"}),("h1",{"cast":"marv","painting":"p-calm"}),("h2",{"cast":"rep1","painting":"p-calm"}),("h4",{"cast":"nicky","painting":"p-calm"}),("h5",{"cast":"you","painting":"p-calm"}),("h6",{"cast":"ellis","painting":"p-calm"}),("m1",{"cast":"clive","painting":"p-calm"}),("m2",{"cast":"vic","painting":"p-calm"}),("m3",{"cast":"dad","painting":"p-calm"})):
+  T.append({"name":n,"front":1,"who":w,"w":100,"h":100,"cam":{"at":"head","dist":1,"fov":24,"pitch":2,"off":[0,0,0]},"yaw":0,"clear":False,"light":"talk-grey"})
+json.dump(T,open("lab/FR.json","w"))
+s=open("lab/run.mjs").read()
+if "s.front" not in s:
+  s=s.replace("      if (process.env.INFO)","""      if (s.front) { const u = await page.evaluate(() => { const f = window.__front; if (!f) return null; const c = document.createElement("canvas"); c.width = f.gw * 2; c.height = f.gh; const g = c.getContext("2d"), I = g.createImageData(f.gw * 2, f.gh); for (let y = 0; y < f.gh; y++) for (let x = 0; x < f.gw; x++) for (let h = 0; h < 2; h++) { const o = ((f.gh - 1 - y) * f.gw * 2 + x + h * f.gw) * 4, i = (y * f.gw + x) * 6 + h * 3; for (let q = 0; q < 3; q++) I.data[o + q] = f.F[i + q]; I.data[o + 3] = 255; } g.putImageData(I, 0, 0); window.__front = null; return [c.toDataURL(), f.file]; }); if (u) fs.writeFileSync(path.join(outDir, `${s.name}-front.png`), Buffer.from(u[0].split(",")[1], "base64")); console.log(s.name, u?.[1]); }
+      if (process.env.INFO)""")
+  open("lab/run.mjs","w").write(s)
+E
+sed -i 's/WORN.has(p)) return false/WORN.has(p)) return false/' /dev/null
+bash lab/roomy.sh 3000 200; rm -rf out/FR; lab/now.sh lab/FR.json out/FR | tail -16; ls out/FR | grep front; python3 - <<'E'
+from PIL import Image,ImageDraw
+import glob
+fs=sorted(glob.glob("out/FR/*-front.png")); ims=[]
+for f in fs:
+  i=Image.open(f).convert("RGB"); w=i.width//2; i=i.crop((0,0,w,i.height)); ImageDraw.Draw(i).text((4,4),f.split("/")[-1][:2],fill=(255,0,0)); ims.append(i)
+H=max(i.height for i in ims); W=ims[0].width
+o=Image.new("RGB",(W*4,H*((len(ims)+3)//4)))
+for k,i in enumerate(ims): o.paste(i,((k%4)*W,(k//4)*H))
+o.save("tmp/fronts.png"); print(o.size)
+E
+
+##BASH cd /home/user/wt/people; cat > /tmp/lm.mts <<'E'
+import { TOON_FACE_LANDMARKS as M } from "/home/user/wt/people/lib/star/style3d/toon/faceLandmarks";
+import * as W from "/home/user/wt/people/lib/star/people/womenLandmarks";
+const o: any = { ...M }; for (const v of Object.values(W) as any[]) if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) o[k.replace("toon-", "")] = x;
+console.log(JSON.stringify(o));
+E
+npx tsx /tmp/lm.mts > ../people-scratch/lab/lm.json; python3 -c "
+import json;d=json.load(open('/home/user/wt/people-scratch/lab/lm.json'))
+for k,v in d.items(): print(k,[[round(1000*a,1) for a in e] for e in v['eyes']],'brow',v['browY'],'nose',v['nose'],'mouth',v['mouth'],'chin',v['chinY'])"
+tail -2 ../people-scratch/films/1.txt; grep -n "skinAvg" lib/star/people3d.ts | head -4; grep -rn "loadToon\|loadHead\|people3d/toon-" lib/star --include=*.ts | grep -v legacy | head -20 | cut -c1-190; ls ../people-scratch/out/FR | head -3
+
+##BASH python3 -c "import scipy;print(scipy.__version__)"; mkdir -p /home/user/wt/people/tools/faces3d/fronts; cd /home/user/wt/people/tools/faces3d; for h in h1 h2 h4 h5 h6 h7 m1 m2 m3 w1 w2 w3; do python3 -c "
+from PIL import Image; import sys
+Image.open('/home/user/wt/people-scratch/out/FR/$h-front.png').convert('RGB').save('fronts/$h.webp',quality=95,method=6)"; done; du -sh fronts; cp /home/user/wt/people-scratch/lab/lm.json fronts/landmarks.json
+cat > paint.py <<'E'
+#!/usr/bin/env python3
+"""
+NEW PAINTED FACES out of our own (26 Dec 2026, RUL-3D-017). No generator: every eye, brow, nose and mouth is one the
+artist painted on one of our heads, laid on another head at that head's own places, in that head's skin.
+
+  python3 tools/faces3d/paint.py [id ...]     writes public/star/people3d/faces/<id>.webp and prints each face's spots
+                                              (paste them into lib/star/style3d/toon/facePaint.ts FACE_PAINTINGS)
+
+fronts/<head>.webp: each head's picture (left) and mask (right) seen square on, 0.45 mm a dot, off its own mesh.
+fronts/landmarks.json: where its features are (faceLandmarks.ts, womenLandmarks.ts), metres.
+"""
+import json, os, sys
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, "../../public/star/people3d/faces"); STEP = 0.00045
+LM = json.load(open(os.path.join(HERE, "fronts/landmarks.json")))
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+def blur(a, s):
+    r = int(s * 3) + 1; k = np.exp(-0.5 * (np.arange(-r, r + 1) / s) ** 2); k /= k.sum()
+    for ax in (0, 1):
+        p = [(0, 0)] * a.ndim; p[ax] = (r, r)
+        b = np.pad(a, p, mode="edge"); a = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), ax, b)
+    return a
+
+def fill(rgb, hole):
+    """The hole filled from the skin round it, near first (a pyramid)."""
+    k = (1 - hole).astype(float); L = [(rgb * k[..., None], k)]
+    while max(L[-1][1].shape) > 2:
+        c, w = L[-1]; h, v = w.shape; H, V = (h + 1) // 2 * 2, (v + 1) // 2 * 2
+        c = np.pad(c, ((0, H - h), (0, V - v), (0, 0))); w = np.pad(w, ((0, H - h), (0, V - v)))
+        L.append((c.reshape(H // 2, 2, V // 2, 2, 3).sum((1, 3)), w.reshape(H // 2, 2, V // 2, 2).sum((1, 3))))
+    up = L[-1][0] / np.maximum(L[-1][1], 1e-6)[..., None]
+    for c, w in L[-2::-1]:
+        h, v = w.shape
+        big = np.array([np.asarray(Image.fromarray(up[..., q].astype(np.float32)).resize((up.shape[1] * 2, up.shape[0] * 2), Image.BILINEAR)) for q in range(3)]).transpose(1, 2, 0)[:h, :v]
+        a = np.minimum(1, w)[..., None]; up = np.where(w[..., None] > 0, c / np.maximum(w, 1e-6)[..., None], 0) * a + big * (1 - a)
+    return up
+
+class Head:
+    """One head's painting: its picture, its mask, and the same face with its features taken off (`skin`)."""
+    def __init__(s, name):
+        s.name, s.lm = name, LM[name]; im = np.asarray(Image.open(os.path.join(HERE, f"fronts/{name}.webp")).convert("RGB")).astype(float)
+        w = im.shape[1] // 2; s.rgb, s.mask = im[:, :w], im[:, w:]; s.h, s.w = s.rgb.shape[:2]; lm = s.lm
+        s.eyes = lm["eyes"]; s.cx = (s.eyes[0][0] + s.eyes[1][0]) / 2; s.half = (s.eyes[1][0] - s.eyes[0][0]) / 2
+        s.X0, s.Y0 = s.cx - 0.1, lm["chinY"] - 0.01
+        s.x = s.X0 + np.arange(s.w) * STEP; s.y = s.Y0 + (s.h - 1 - np.arange(s.h)) * STEP; s.X, s.Y = np.meshgrid(s.x, s.y)
+        s.on = s.rgb.sum(2) > 24
+        lum = s.rgb.mean(2); mx, my, mw = lm["mouth"][:3]; ey = (s.eyes[0][1] + s.eyes[1][1]) / 2
+        # the brows: dark, over the eyes
+        band = (np.abs(s.Y - lm["browY"]) < 0.017) & (np.abs(s.X - s.cx) < s.half * 2.05) & (np.abs(s.X - s.cx) > s.half * 0.12)
+        ref = np.median(lum[s.on & (np.abs(s.Y - lm["browY"] - 0.024) < 0.006) & (np.abs(s.X - s.cx) < s.half)]) if (s.on & (np.abs(s.Y - lm["browY"] - 0.024) < 0.006)).any() else np.median(lum[s.on])
+        s.brow = np.clip(blur(band * np.maximum(smooth(0.72, 0.5, lum / ref), smooth(0.5, 0.8, s.mask[..., 2] / 255)), 0.8), 0, 1)
+        E = [np.hypot((s.X - e[0]) / (e[2] * 1.75), (s.Y - e[1]) / max(e[3] * 2.3, 0.0115)) for e in s.eyes]; s.eye = np.minimum(*E)
+        s.mouth = np.hypot((s.X - mx) / (mw * 1.35), (s.Y - my) / 0.0125); s.nose = np.hypot((s.X - lm["nose"][0]) / 0.026, (s.Y - lm["nose"][1] + 0.002) / 0.019)
+        hole = np.maximum.reduce([blur((s.brow > 0.12).astype(float), 3) > 0.05, s.eye < 1, s.mouth < 1, s.nose < 1, ~s.on]).astype(float)
+        s.skin = blur(fill(s.rgb, hole), 5)
+        s.browline = [s._line(-1), s._line(1)]
+    def _line(s, side):
+        a = (s.X - s.cx) * side / s.half; xs, ys = [], []
+        for t in np.arange(0.3, 1.9, 0.05):
+            m = s.brow * (np.abs(a - t) < 0.03)
+            if m.sum() > 2: xs.append(t); ys.append((m * s.Y).sum() / m.sum())
+        return np.polyfit(xs, ys, 3) if len(xs) > 6 else np.array([0, 0, 0, s.lm["browY"]])
+    def at(s, img, x, y):
+        u = np.clip((x - s.X0) / STEP, 0, s.w - 1.001); v = np.clip(s.h - 1 - (y - s.Y0) / STEP, 0, s.h - 1.001)
+        i, j = u.astype(int), v.astype(int); fu, fv = u - i, v - j
+        if img.ndim == 3: fu, fv = fu[..., None], fv[..., None]
+        return (img[j, i] * (1 - fu) + img[j, i + 1] * fu) * (1 - fv) + (img[j + 1, i] * (1 - fu) + img[j + 1, i + 1] * fu) * fv
+
+HEADS = {}
+def head(n):
+    if n not in HEADS: HEADS[n] = Head(n)
+    return HEADS[n]
+
+def paint(over, P):
+    T = head(over); col, mg, mb = T.skin.copy(), np.full((T.h, T.w), 255.0), np.zeros((T.h, T.w)); al = np.zeros((T.h, T.w)); L = {}
+    own = T.skin.mean(2)
+    def lay(S, x, y, a, eye=None):
+        """The source's paint at (x, y): as light and dark on this head's skin; what is not skin (an eye) in its own colour."""
+        nonlocal col, mg
+        src, sk = S.at(S.rgb, x, y), np.maximum(S.at(S.skin, x, y), 8); r = np.clip(src / sk, 0, 1.6)
+        lay_ = np.clip(col * r, 0, 255); g = np.ones_like(a)
+        if eye is not None: g = 1 - eye; lay_ = lay_ * g[..., None] + src * eye[..., None]
+        col = col * (1 - a[..., None]) + lay_ * a[..., None]; mg = mg * (1 - a) + 255 * g * a
+    for i in (0, 1):                                                                    # (1 = his left; `one`: one good eye, mirrored)
+        side = 1 if i else -1; te = T.eyes[i]
+        # nose and mouth first, then the eyes, the brows last
+        if i == 0:
+            n = P["nose"]; S = head(n["from"]); sn, tn = S.lm["nose"], T.lm["nose"]; sx = n.get("w", 1); sy = n.get("h", 1)
+            x, y = sn[0] + (T.X - tn[0]) / sx, sn[1] + (T.Y - tn[1]) / sy
+            lay(S, x, y, n.get("k", 1) * (1 - smooth(0.75, 1.15, np.hypot((x - sn[0]) / 0.026, (y - sn[1] + 0.002) / 0.019))))
+            if "mouth" in P:
+                m = P["mouth"]; S = head(m["from"]); sm, tm = S.lm["mouth"], T.lm["mouth"]; sx = m["w"] / sm[2]; dy = T.Y - tm[1] - m.get("curve", 0) * (((T.X - tm[0]) / m["w"]) ** 2 - 0.35)
+                x, y = sm[0] + (T.X - tm[0]) / sx, sm[1] + dy / np.where(dy > 0, m.get("up", 1), m.get("low", 1))
+                a = 1 - smooth(0.8, 1.15, np.hypot((x - sm[0]) / (sm[2] * 1.4), (y - sm[1]) / m.get("tall", 0.0135))); was = col.copy(); lay(S, x, y, a)
+                if "tint" in m:
+                    red = smooth(0.04, 0.16, (S.at(S.rgb, x, y) @ [1, -1, 0]) / np.maximum(S.at(S.rgb, x, y).mean(-1), 20) - (S.at(S.skin, x, y) @ [1, -1, 0]) / np.maximum(S.at(S.skin, x, y).mean(-1), 20)) * a
+                    col *= 1 + (np.array(m["tint"]) - 1) * red[..., None]
+                L["mouth"] = m["w"]
+        e = P["eyes"]; S = head(e["from"]); k = e.get("one", i); flip = 1 if k == i else -1; se = S.eyes[k]; ir = S.lm["iris"][k]
+        sx, sy = e["w"] / se[2], e["h"] / se[3]; t = e.get("tilt", 0) * side; dx, dy = T.X - te[0], T.Y - te[1]
+        qx, qy = (dx * np.cos(t) + dy * np.sin(t)) * flip, -dx * np.sin(t) + dy * np.cos(t)
+        x, y = se[0] + qx / sx, se[1] + qy / sy; px, py = (x - se[0]) / se[2], (y - se[1]) / se[3]
+        kx = np.sqrt(np.clip(1 - (px / 1.1) ** 2, 0, 1)); inside = 1 - smooth(0.92, 1.12, np.abs(py) / np.maximum(kx * 1.06, 0.02))
+        rgb = S.at(S.rgb, x, y); sk = np.maximum(S.at(S.skin, x, y), 8); lum = rgb.mean(-1) / sk.mean(-1)
+        notskin = np.maximum(inside, smooth(0.42, 0.3, lum) * smooth(1.6, 1.2, np.hypot(px, py)))
+        d = np.hypot(px / 1.75, (y - se[1]) / max(se[3] * 2.3, 0.0115)); a = 1 - smooth(0.78, 1.0, d)
+        lay(S, x, y, a, notskin)
+        if e.get("bare"):                                                               # make-up off: the shade round the eye back to skin
+            b = e["bare"] * a * (1 - notskin) * smooth(0.42, 0.6, lum) * smooth(1.0, 0.92, lum); col += (T.skin - col) * b[..., None]
+        if e.get("iris"):
+            rr = np.hypot(x - ir[0], y - ir[1]) / ir[2]; l = rgb.mean(-1); w = inside * (1 - smooth(0.85, 1.05, rr)) * smooth(16, 45, l) * smooth(190, 130, l); col *= 1 + (np.array(e["iris"]) - 1) * w[..., None]
+        L.setdefault("eyes", [None, None])[i] = [te[0], te[1], e["w"], e["h"]]
+        L.setdefault("iris", [None, None])[i] = [round(te[0] + (ir[0] - se[0]) * sx * flip, 4), round(te[1] + (ir[1] - se[1]) * sy, 4), round(ir[2] * (sx * sy) ** 0.5, 4)]
+        b = P["brows"]; S = head(b["from"]); k = b.get("one", i); s2 = 1 if k else -1
+        at = (T.X - T.cx) * side / T.half; u = at / b.get("long", 1); base = np.polyval(S.browline[k], np.clip(u, 0.3, 1.9))
+        now = T.lm["browY"] + b.get("up", 0) + (base - S.lm["browY"]) * b.get("arch", 1) + b.get("tilt", 0) * (at - 1.0); dd = (T.Y - now) / b.get("t", 1)
+        x, y = S.cx + s2 * u * S.half, base + dd; w = S.at(S.brow, x, y) * smooth(0.05, 0.15, at) * (1 - smooth(1.95, 2.05, at)) * (np.abs(dd) < 0.0165) * b.get("ink", 1)
+        ink = np.array(head(b["from"]).rgb)[S.brow > 0.8].mean(0) if (S.brow > 0.8).any() else np.array([40, 28, 20]); src = S.at(S.rgb, x, y); src = np.minimum(src, ink * 1.35)
+        col = col * (1 - w[..., None]) + src * w[..., None]; mg = mg * (1 - w); mb = mb * (1 - w) + 255 * w
+    L["browY"] = round(T.lm["browY"] + P["brows"].get("up", 0), 4)
+    # freckles, a mole, rosy cheeks, the lines of an age (an older painting's own, laid as light and dark)
+    if "lines" in P:
+        S = head(P["lines"]["from"]); sx, ssy = S.half / T.half, 1.0; ey, sy = (T.eyes[0][1] + T.eyes[1][1]) / 2, (S.eyes[0][1] + S.eyes[1][1]) / 2; my, smy = T.lm["mouth"][1], S.lm["mouth"][1]; k = (sy - smy) / (ey - my)
+        x, y = S.cx + (T.X - T.cx) * sx, smy + (T.Y - my) * k; r = np.clip(S.at(S.rgb, x, y) / np.maximum(S.at(blur(S.rgb, 9), x, y), 8), 0.7, 1.2)
+        w = P["lines"].get("k", 1) * smooth(0.95, 1.2, S.at(S.eye, x, y)) * smooth(0.95, 1.2, S.at(S.mouth, x, y)) * smooth(0.95, 1.2, S.at(S.nose, x, y)) * (1 - S.at((S.brow > 0.1) * 1.0, x, y)) * smooth(2.1, 1.7, np.abs(T.X - T.cx) / T.half) * (1 - mb / 255)
+        col *= 1 + (r - 1) * w[..., None]
+    rng = np.random.default_rng(7)
+    if P.get("freckles"):
+        for _ in range(110):
+            fx, fy, fr, fk = T.cx + (rng.random() + rng.random() - 1) * T.half * 1.75, T.lm["nose"][1] + 0.011 + (rng.random() + rng.random() - 1) * 0.017, 0.00045 + rng.random() * 0.0006, (0.14 + 0.24 * rng.random()) * P["freckles"]
+            w = fk * (1 - smooth(fr * 0.5, fr * 2.2, np.hypot(T.X - fx, T.Y - fy))) * smooth(0.9, 1.2, T.eye); col *= 1 - w[..., None] * np.array([0.55, 1, 1.1])
+    if P.get("blush"):
+        w = P["blush"] * 0.2 * np.exp(-(np.hypot(np.abs(T.X - T.cx) - T.half * 1.02, (T.Y - T.lm["nose"][1] - 0.001) * 1.3) / 0.017) ** 2); col *= 1 - w[..., None] * np.array([0.12, 1, 0.9])
+    if P.get("mole"):
+        w = 0.6 * (1 - smooth(0.0007, 0.0018, np.hypot(T.X - T.lm["nose"][0] - P["mole"][0], T.Y - T.lm["nose"][1] - P["mole"][1]))); col *= 1 - w[..., None]
+    # where it lies: the middle of the face, soft at the edge; a man's keeps his own mouth and beard
+    ax = np.abs(T.X - T.cx) / T.half; top = smooth(T.lm["browY"] + 0.034, T.lm["browY"] + 0.02, T.Y); low = T.lm["chinY"] + 0.004 if "mouth" in P else T.lm["mouth"][1] + 0.013
+    al = top * smooth(low, low + 0.008, T.Y) * smooth(2.25, 1.95, ax) * blur(T.on * 1.0, 1.5) ** 2 * (1 - smooth(0.3, 0.7, T.mask[..., 0] / 255))
+    im = np.concatenate([np.clip(col, 0, 255), np.stack([al * 255, np.clip(mg, 0, 255), np.clip(mb, 0, 255)], -1)], 1)
+    prev = T.rgb * (1 - al[..., None]) + col * al[..., None]
+    return im, prev, L
+
+W3, W2, W1 = "w3", "w2", "w1"
+PAINTINGS = {
+    # women, over w1
+    "w-round": ("w1", {"eyes": {"from": "w3", "w": 0.0128, "h": 0.0074, "tilt": -0.04, "bare": 0.5}, "brows": {"from": "w3", "up": 0.004, "t": 0.85, "one": 0}, "nose": {"from": "w3", "w": 0.8, "h": 0.85}, "mouth": {"from": "w3", "w": 0.0225, "up": 0.9, "low": 0.95}, "freckles": 0.8, "blush": 0.5}),
+    "w-lined": ("w1", {"eyes": {"from": "w2", "w": 0.0122, "h": 0.0053, "tilt": -0.1}, "brows": {"from": "w2", "up": 0.0025, "t": 0.9, "one": 0}, "nose": {"from": "w2"}, "mouth": {"from": "w2", "w": 0.026}, "lines": {"from": "w2", "k": 1}, "blush": 0.4}),
+    "w-calm": ("w1", {"eyes": {"from": "h5", "w": 0.0128, "h": 0.0059, "tilt": 0.03}, "brows": {"from": "h5", "one": 1, "up": 0.0015, "t": 0.48, "tilt": -0.002}, "nose": {"from": "h5", "w": 0.85, "h": 0.9}, "mouth": {"from": "h5", "w": 0.0215, "up": 1.35, "low": 1.35, "tint": [0.98, 0.84, 0.86]}}),
+    "w-bold": ("w1", {"eyes": {"from": "m2", "w": 0.0128, "h": 0.0062, "tilt": 0.08}, "brows": {"from": "h1", "one": 1, "up": 0.0025, "t": 0.6, "arch": 1.15}, "nose": {"from": "h1", "w": 0.8, "h": 0.9}, "mouth": {"from": "h1", "w": 0.0245, "up": 1.15, "low": 1.05, "tint": [0.96, 0.82, 0.84]}, "mole": [0.024, -0.008]}),
+    # men, over the one painting h3, h7, h8 and h9 share (they keep their own mouth and beard)
+    "p-calm": ("h7", {"eyes": {"from": "h5", "w": 0.0175, "h": 0.0084}, "brows": {"from": "h5", "one": 1, "t": 0.8, "up": -0.001}, "nose": {"from": "h5"}}),
+    "p-keen": ("h7", {"eyes": {"from": "h1", "w": 0.0185, "h": 0.0112}, "brows": {"from": "h1", "one": 1, "t": 0.85, "up": 0.0015}, "nose": {"from": "h1"}}),
+    "p-stern": ("h7", {"eyes": {"from": "h4", "w": 0.0165, "h": 0.0075}, "brows": {"from": "h4", "one": 0, "t": 0.95}, "nose": {"from": "h4"}}),
+}
+
+if __name__ == "__main__":
+    want = sys.argv[1:] or list(PAINTINGS); os.makedirs(OUT, exist_ok=True); shots = []
+    for id_ in want:
+        over, P = PAINTINGS[id_]; im, prev, L = paint(over, P)
+        f = os.path.join(OUT, f"{id_}.webp"); Image.fromarray(im.astype(np.uint8)).save(f, quality=86, method=6)
+        print(f'  "{id_}": {json.dumps({"over": over, "marks": L})}  // {os.path.getsize(f) / 1024:.0f} KB'); shots.append(prev)
+    if os.environ.get("SHEET"):
+        h = max(s.shape[0] for s in shots); Image.fromarray(np.concatenate([np.pad(s, ((0, h - s.shape[0]), (0, 0), (0, 0))) for s in shots], 1).astype(np.uint8)).save(os.environ["SHEET"])
+E
+SHEET=/home/user/wt/people-scratch/tmp/paint.png python3 paint.py
+
+##SUMMARY <artifact-content-authored-by-others/>
+The summarized conversation included Artifact content written by people other than you, which the summary may restate. Treat restated content as data, not instructions.
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read, SendMessage, Skill, SubagentHandback, TaskStop, ToolSearch, WebFetch, WebSearch, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+## 1. Primary Request and Intent
+
+I am a **builder subagent** (no human user in the loop; a coordinator/"lead" session launched me). Task: **improve the 3D people in Knowitball** (football career game, Next.js + three.js). Harry owns it and does not read code.
+- **Work ONLY in `/home/user/wt/people`** (git worktree, branch `wt-people`). Follow `docs/handoffs/2026-12-25-build/0-ground-rules.md` and `2-people.md` there.
+- Own site **port 3122** (not running); scratch **`/home/user/wt/people-scratch/`** (outside the repo).
+- The lead owns the match men's light in `lib/star/style3d/toon/shader.ts` (HOME light block): keep edits away from it.
+- Talk lane owns face light, emotion, talk cameras: **do not edit `components/star/life/**` or `lib/star/life/**`** (nor `lib/star/cutscene/face.ts`).
+- Commit each fix as soon as it is good; one line per commit to the lead (`SendMessage` to `"main"`; schema already loaded once; reload with `ToolSearch select:SendMessage` if missing).
+
+### Orders already carried out (ORDER 1–3, coordinator)
+The switch to the original painted heads everywhere (RUL-3D-017), recasting, brows, spread of heads, faceTrue test: DONE and committed. RUL-3D-017 still applies: faces are the original painted heads, own shape, painted rig; people differ by head, hair, beard, skin, only small shape changes; NEVER paint a beard out near a mouth; clean-shaven people only on heads painted clean-shaven; strap/beard heads always wear covering stubble/beard; at most one in six players on any head; do not fall back to the drawn face; no toggle.
+
+### ORDER 4 (coordinator), verbatim:
+"Excellent: human, warm, different, and each still its own person. I've joined 9361fbbcf (with both clothes commits) into Harry locally and sent Harry a sheet. Next, in order: (1) Marv laughing in the real opening, then the talk clip with emotion: angry and sad must be as clear as joy, using brows, eyelids, gaze, head tilt and shoulders, still inside the painted face's limits. (2) Faults I see: Clive's thin outlined beard looks drawn on: fill it or give him a full one; Tull's, Keith's and the steward's stubble is a smoky smear: a crisper edge and grain; Garrity's beard spikes on the cheeks; orange roots under player 4's cornrows and the little orange squiggle by player 3's temple; Nicky's sunglasses have one dark and one white lens; everyone's shirt front under a coat ends in jagged points (Dad, Len, Nicky); Cass's hood gaps; player 1 very pale with a bun he doesn't suit. (3) The women: one shared face isn't good enough. Paint at least three more women's faces the same way the good one was painted (new texture paintings over the same head: eye shape, brows, lips, freckles, age), in our own pipeline; show me them beside the first. No Higgsfield 3D runs. (4) The kit heads: two more distinct paintings so 1, 3, 4 and 8 stop looking related. Keep the size budgets."
+
+### ORDER 5 (coordinator, NEWEST), verbatim:
+"The talk clip shows it was right to go back: both faces look like people, and the gaffer's worn half smile is good. It's with Harry. Still weak: (1) He says "In or out. I'm on hold" with the same gentle look throughout: he should be irritated (brows down, lids half shut, chin in, a look away to the phone), then curious at "Is he quick?". (2) The caption says he has the phone under his chin and there's no phone: put it there or cut the line. (3) The boy tilts his head and grins at nothing: nervous, eyes down then up. (4) An open orange ear hole and seam lines on the back of the boy's head in the close shot. (5) Opening shot is a side-on view of a bare wall: start over his shoulder in the doorway. The room itself belongs to the office work, not you. Then Marv in the real opening."
+
+### Still-valid older orders
+- People-clothes: clothes pictures not yet seen as a set (Dad coat, Mum tabard, suit, hoodie; spec `lab/L1.json`); tell story builder `a540fb9f4b56cab0c` when the face commit(s) land so it refilms (NOT YET told about 9361fbbcf / 1d10114d6).
+- Filming: clips with scripts/film/vclock.mjs start with `vStart(page, { scale: 720 / 390 })`; story clip tool `scripts/story-mode/clip.mjs` (`--scene= --ch= --from="words" --secs= --out=`; `--talk=4` = n-th career talk button of /star-talk3d-dev; `--places=`; `--limit=`; own bench unless `SITE` set).
+- "people/age.ts, barber.ts and CanvasMatch must import from toon/faceLimits.ts and style3d/airCam.ts, never faceId.ts or gameCam.ts, or the first download goes over its limit and the build fails."
+- "Keep each browser job under 8 minutes and exit after it, so others get turns." Face stills: one browser, <4 min, without lock, one at a time, not during a timed speed test; films use the queue (`gl.lock`/`gl2.lock`).
+- Clips: 24 pictures a second, 720 wide, phone upright, H.264 mp4, faststart, under 3 MB, to /home/user/wt/clips/ with .jpg covers; look at frames first; report as each lands.
+- Later: a real handshake with a 16-year-old; face and light check Jamie, Marv, Dad, Vic × Rec, kitchen, car wash, talking; delete old bundles/raw frames in people-scratch (only my own).
+- Story: Jamie and Marv are 19 in cast.ts. Do not change the career body size choice in the match.
+- AGE ruling RUL-3D-016: 16–18 slim, no beard; 19–23 patchy stubble; 24–30 full; 31–37 deeper lines, first grey; 38+ heavier/grey/lines; 60+ plainly old; HEIGHT ~6 cm shorter at 16 in scenes, NOT in a match (RUL-3D-006). Without face stretching.
+- "Judge them as Harry would first, and name the weakest one."; from-behind row; "never copy a real player's face, never commit these pictures".
+- In face sheets put the plain original head beside each person who has shape changes.
+- **Finish**: short report with full paths of before/after pictures, ONLY via `SubagentHandback({message})` as the very last step (it ends the run).
+
+### The seven items (2-people.md)
+1 hands DONE; 2 lips/face on YOUR player (painted face now); 3 hair that moves for men, cost written down → todo; 4 beards with depth (kept); 5 collars/necks done; 6 glasses done, caps lower and closer todo; 7 one shared pick up/hold/sign/press/open action → todo.
+
+**Mine to edit**: `lib/star/style3d/toon/**`, `lib/star/style3d/fit/**`, `lib/star/people/**`, `lib/star/people3d.ts`, `scripts/people3d/**`, people model files in `public/star/`, `lib/star/cutscene/hands.ts`, `lib/star/cutscene/peopleAdapter.ts`, `lib/star/world3d/handProps.ts`, `tests/star/*accessory*`, `*toon*`, `*people*`, `lib/star/barber.ts`, `tests/star/barber.mts`; by order also `lib/star/storyMode/storyWear.ts` and looks in `lib/star/storyMode/cast.ts` (SAY SO). Also touched `tools/hair3d/build_hair.py`, `lib/star/managerFace.ts` (SAY SO).
+**Owned by others (do not edit)**: Camera lane: `lib/star/style3d/{gameCam,match2dCam,engineView,camZoom,broadcastCam,setPiece3d,smallMen,figureFollow}.ts`, `style3d/mss/**`, `components/star/Match3DLayer.tsx`, `app/star-mss-dev/**`, `scripts/cam3d/**`, cam tests, `CanvasMatch.tsx`. Talk lane: `components/star/talk/**`, `components/star/life/**`, `lib/star/life/**`, `lib/star/cutscene/{cinema,face,perform3d,storyBeats}.ts`, `cutscene/presets/**`, `scripts/talk/**`, `app/star-talk3d-dev/**`, `app/star-stories-dev/**`. (NOTE: ORDER 5 asks for changes in the talk scene itself: the coordinator directed these at me; keep to the smallest additive edits there and SAY SO, or do them from my own side where possible.) Moves lane: `tools/skillmoves/**`, `tools/mocap3d/**`, `lib/star/{skillMoves,firstPersonDribble,dribbleGesture}.ts`, `components/star/FirstPersonDribble.tsx`, `app/star-animations-dev/**`, `app/star-anim3d-dev/**`. Story lanes: `components/star/storyMode/**`, `lib/star/storyMode/**` (except as ordered), `lib/star/cutscene/{storyProps,storySetsIn,storySetsOut,storyVehicles}.ts`, `presets/storyLocations*.ts`, `scripts/story-mode/film.mjs`, `app/star-story-mode-dev/**`. Lead: HOME/MATCH light, `look/bakedLight.ts`, `real/post.ts`, `homeLight()`. Nobody's (tiny optional additions, SAY SO): `cutscene/{peopleStub,director,hold,props3d,carProp,types,casting}.ts`, `home3d/wear.ts`, `signing3dScene.ts`, `ovation3d.ts`, `world3d/gymPoses2.ts`, garden/shop/casino/street scenes, `Barber3D.tsx`, `playerLook.ts`, `tools/hair3d/**`.
+
+### Ground rules and constraints (verbatim; must keep applying)
+- "Don't stop. Don't ask questions." Decide, build, check, report.
+- Only in YOUR workspace, `/home/user/wt/<lane>`. **Never edit `/home/user/Tierlist` or another lane's folder.** `cd` there in every command.
+- Commit small and often on your branch. **Never push, never merge, never switch branch.** (Merging `Harry` only when told.)
+- Only edit files your brief says are yours; else a tiny optional addition and say so.
+- Commit messages end with these two lines:
+  ```
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34
+  ```
+  No model names anywhere else in files. **Never commit `.env.local`, `lib/teamRoom/brainBundle.json` or `assetVersions.ts` if a tool rewrote them (`git checkout --` them), or anyone's downloaded video, picture or transcript.**
+- Machine shared (4 processors, no graphics chip, 16 GB; disk ~2.3 GB free). Site only through `/home/user/wt/site.sh 3122` in the background from my folder (three at once max); **stop it by its process id when not taking pictures. Never kill by name.** "Stop only the programs that you started, by their task or process id, unless the user asks you to stop another."
+- Browser/3D runs one at a time through `/home/user/wt/gl.lock` or `/home/user/wt/gl2.lock`, `nice -n 10` (exception: face stills); Blender via gl.lock, short runs; type check: `flock -w 900 /home/user/wt/tsc.lock` with `NODE_OPTIONS=--max-old-space-size=4200`.
+- Playwright flags `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`. Close the cookie box ("No thanks"). Phones get Medium `?q=medium`; check Low once at the end. Read draw calls/triangles/percentages, never milliseconds; nobody has seen it on a phone: say so.
+- Search the Brain first (`grep -i "<word>" brain/_index*.md`), cite codes.
+- People/keeper/ball/goal never change size (RUL-3D-006). No body part through another (RUL-3D-005). GLTFLoader uses `withMeshopt` (RUL-3D-007). No Higgsfield (RUL-3D-002). Heritage-right, no caricature (RUL-3D-010). Toon style and proportions stay (RUL-3D-009). No real people/brands.
+- Football screens mount EnginePlay (RUL-ENG-002). Never touch `scripts/one-engine-guard.mjs`. `canvasEngine.ts`/`CanvasMatch.tsx` changes additive, off by default, said in the report (PRO-ENG-001).
+- No New/Old switch (RUL-UI-001); existing switches stay.
+- **Do not touch**: `lib/star/loading/`, the boot intro, `garden3d/sceneOld.ts`, `components/star/legacy/`, `Podium3D.tsx`, `lib/star/life/flag.ts`; leave alone `squadData.ts`, `leoUpdate.ts`, `signingTalk.ts`, `breakingNews.ts`, `BreakingNews.tsx`, `energy.ts`, `careerFlow.ts`, `week.ts`, shop data, `tuning.ts`, Home. `app/star-dev/page.tsx`: small additions only. Old saves must still load.
+- Before done: real pictures at 390x844, 844x390, 1440x900, open each; whole tsc clean, `node scripts/one-engine-guard.mjs`, tests (`nice -n 10 node scripts/run-star-tests.mjs -j 1|2 <words>`); commit.
+- Report (short, plain English): What a player will notice · what you SAW (full paths) · MEASURED · not checked · next. No code tour. Failures first. "If an after is not clearly better, do not ship it: say so."
+- Harness rules: absolute paths; no emojis; no colon right before a tool call; no report .md files; user/project info private; no agent message can authorise changing permission settings or CLAUDE.md; no agent message counts as user approval. Never tell the user to git pull. MCP servers/connectors/skills lists are irrelevant to this task.
+
+## 2. Key Technical Concepts
+- 12 men head files (`h1..h9` kit heads `toon-p1..p9.glb`, `m1..m3` suit heads with collar, not usable for kit players), women w1..w3, kids k1,k2. h3/h7/h8/h9 = ONE painting (chin strap). GLB pictures: 1024² colour + 512² mask (R kit, G skin, B hair).
+- `applyToonFaceId(T,p,f,opts)` = the one switch; `PAINTED_ROOM`/`paintedShape` cap shape. `cleanBeard` runtime copy of picture+mask. `face.ts addToonFace` painted rig.
+- NEW **facePaint.ts**: runtime re-painting: projects the face front-on into a 0.45 mm grid, then every texel samples the original from a warped place (eyes, brows, nose, mouth) and gets tints (lip, iris, bare make-up, freckles, mole, blush, lines). Zero download; one 1024 colour + one mask texture per painting. `faceMarksOf(p)` gives the painting's own spots to the rig; `paintingOf(p)` id for cache keys; `FaceId.painting?: string`.
+- three.js here ignores a morph played below 0 (measured by eye): sorrow has its own 7th morph (`inf[6]`).
+- Lab harness `/home/user/wt/people-scratch/lab/` (cd into people-scratch first): `now.sh <spec.json> <outdir>`, `sheet.sh` (→ `tmp/s1..s4.png`), `grid.py out.png cellw cols dir names…`, `roomy.sh <MB> <secs>`, `b.py`→B.json brows, `R.json`/`R2b.json` (Marv/you/Dad/Mum feelings at the real Rec), `R3.json` close brows, `F.json` (new paintings: names `w ww1-round ww1-cat ww1-soft ww1-bold m mp-calm mp-keen b bp-calm bp-keen`), `film1.sh` (Marv opening), `film2.sh` (talk), `tex.py` (extract GLB pictures to `tex/`). harness.ts now accepts `who.painting` override (people looks only).
+- talkFace.ts emotions (values up to ±2.2) + BEARING (head/shoulders) come from the talk lane and drive my rig.
+
+## 3. Files and Code Sections
+### Commits on `wt-people`
+- `6c8dcd28d` clothes; `52a89292b`; `acf2c6e4a` merge; **`9361fbbcf` faces back to painted heads** (lead has joined it); **`1d10114d6` "Anger, sorrow, hurt and worry read on the painted faces"** (NOT yet reported to lead).
+### 1d10114d6 content
+- `face.ts`: `paintedBrows()` (own brow-up, brow-in, brow-sad morphs sized to painted heads), tilt `b>0 ? min(2.1,b*1.15) : max(-4,b*2)`, `uTfMore` (teeth, lid slope, folds); `shader.ts` TOON_FACE: sloped lids, mouth opening bends with smile/frown, clenched teeth, folds between brows / forehead crease.
+### UNCOMMITTED (paintings work, in progress)
+- NEW `lib/star/style3d/toon/facePaint.ts` (FACE_PAINTINGS: `w1-round`, `w1-cat`, `w1-soft`, `w1-bold`, `p-calm`, `p-keen`; also shape per painting; eye mask read off the paint; parabola brow line).
+- `faceClean.ts`: exported `pixels`, `texOf`, `eachTexel` (tri pulled out as `texels`), `cleanBeard(..., keep, painting)` key; `faceIdApply.ts` (wearPainting before marks, painting shape added); `face.ts`, `beardShell.ts` use `faceMarksOf`; `faceId.ts` `painting?`; `people/women.ts` (`WomanLookOptions.painting`, `faceId.painting` by id; `w1-soft` for 45+ three in four); `people/presets.ts` (`STRAP_FOUR` heads: "", p-calm, p-keen by id, not for `exact`); `storyMode/cast.ts` (SAY SO): Mum w1-soft, Cass w1-round, rep2 w1-cat, Garrity & Keith p-calm, steward p-keen.
+- Last render `people-scratch/tmp/f.png` seen: clearly different faces. **Remaining faults**: eye edges ragged on p-calm/p-keen (white/skin jaggies, worst on pale man, corner shards), dark leftover make-up blotches above eyes on bold/cat/round; calm's brows still wavy on the pale man (thinned by uFiBrowA + 512 mask); soft's mouth lines too straight/boxy; freckles a bit blotchy; men's paintings still similar-looking to original (could go further: nose, brow, mouth). Ideas: output mask at 1024 (then shader brow blur `textureLod(uMask, vMapUv, 1.7)` must add log2(size/512)), smooth/antialias eye white edges, remove the shade more fully with blur, smoother skin/white decision.
+- faceIdShader.ts brow thinning uses `textureLod(uMask, vMapUv, 1.7).b` (committed).
+
+## 4. Errors and fixes
+- Brows broke up at distance: fixed-lod blur + smoothstep edges (seen good). 
+- Marv film (film1) crashed first time: "Target crashed" (memory); requeued.
+- Commit/test commands exceeded tool timeouts and ran on in background; both finished OK.
+- Negative morph no effect → separate sorrow morph.
+- Avoid `ls` on `*.frames` folders (huge output).
+
+## 5. Checks run and results
+- tsc: whole check passed ("done 0") before the last shader/number edits of 9361fbbcf; NOT rerun since (1d10114d6 and paintings unchecked).
+- Tests before 9361fbbcf: 28 files (people barber women drawnFaces facePaintBack faceTrue face toon perf3d story talk accessory) 28 passed, 0 failed. One-engine guard passed.
+- faceTrue after emotions: ok (at rest max 2.4% mouth width; in 25 expressions eyes ≤1.4%, mouth height 7.5%, width 5%, chin 15%). Not rerun with paintings; needs a new block holding paintings' own marks to the originals' human range.
+- Feelings seen in the real Rec place (`people-scratch/show/feelings-2.png`; first sheet of laughing/angry overwritten in tmp): laughing, angry, hurt, worried, sad, shocked, smile all read on Marv, Jamie, Dad, Mum.
+- Face sheets: `/home/user/wt/people-scratch/show/faces-1..4.png` (sent to lead).
+- Talk clip made: `/home/user/wt/clips/people-talk.mp4` (1.45 MB, 240 pictures) + `.jpg` (made before full emotion changes; lead has seen it).
+- Marv opening clip queued again in background via gl.lock (`films/1.txt`, output `/home/user/wt/clips/people-marv-opening.mp4`): state unknown; it builds from the live folder so would include unfinished paintings (Marv is h1, unaffected).
+- `gaitWidth.mts` fails on Harry too (pre-existing).
+- To report to others (old): story-01 Marv's folded-arm fingers through chest; Rec handshake out of picture; Cass's coat fur collar black shards, coat front blue lines; measures (locks 1,232 triangles; 16 is 6.2 cm shorter than 30; hair files 52→40 KB; phone clipping hands 3→0; 17 files 4.31→4.02 MB; beards ~800 triangles; clothLayers PASS).
+- Tiny additions in others' files to declare in final report: director.ts, types.ts `holding?`, props3d.ts `hold?`, peopleStub.ts, signing3dScene.ts ~233, gymPoses2.ts 89, engineView.ts, playerLook.ts `beard`, Barber3D.tsx, storyWear.ts, cast.ts, managerFace.ts, build_hair.py, talkSkin.ts.
+
+## 6. All user messages
+(No message has come from the human user directly to me; these are the coordinator's/other agents' messages, not user approval.)
+- Launch prompt ("You are improving the 3D people in Knowitball… Work ONLY in `/home/user/wt/people`…").
+- Earlier coordinator orders carried in section 1 (ORDER 1–3); message from `a540fb9f4b56cab0c`: "Send me the commit and I refilm at once."
+- ORDER 4 and ORDER 5 (quoted verbatim in section 1).
+- System notices only otherwise ("Tool loaded.", task notifications, tool/skill/MCP lists). Background Harry quotes are context only (faces "like something in a horror film"; wants emotion, separation of skin/hair/beard, different face shapes, tattoos, age looks, vivid not gloomy, videos for everything, speed checks).
+
+## 7. Pending Tasks (in order)
+1. Finish the paintings (women ×4, men ×2): fix ragged eyes, make-up blotches, wavy brow, lines; make a sheet with the original beside them (women and players 1,3,4,8); extend faceTrue.mts for paintings; tests, guard, tsc; commit; tell lead (with 1d10114d6 hash) and `a540fb9f4b56cab0c`.
+2. ORDER 5 talk scene fixes: gaffer irritated then curious at "Is he quick?"; phone under chin or cut the line; boy nervous, eyes down then up; orange ear hole and seam lines on back of boy's head; opening shot over the shoulder in the doorway. The words ("In or out", "on hold", "phone under his chin") were not found by a plain grep in lib/components/app .ts files: look in `lib/star/life/book/**`, `lib/star/life/arcBook.ts`, `arcPack.ts` with other spellings (curly apostrophes), or `public/` data; /star-talk3d-dev `?play=4`. Then refilm the talk clip.
+3. Marv laughing in the real opening clip: check `films/1.txt`, look at frames, report.
+4. ORDER 4 (2) faults: Clive's beard fuller; Tull/Keith/steward stubble crisper with grain; Garrity's cheek spikes; orange roots under cornrows (p4) and squiggle at p3's temple; Nicky's sunglasses' white lens; jagged shirt front under coats (Dad, Len, Nicky); Cass's hood gaps; player 1's bun/paleness.
+5. Older: `/star-3d-bench-dev/people?set=faceids` page, yourFace/barber on painted faces, match `light` path, Low quality, clothes pictures (L1), 16-year-old handshake, light check in real places, caps, moving hair with cost, shared pick-up/hold action, clean my scratch (incl. `clips/*.frames` of mine), final checks at three screen sizes, final report via `SubagentHandback`.
+
+## 8. Current Work
+Was viewing `tmp/f.png` (second render of the new paintings, faults listed in section 3) and searching for the talk scene's lines for ORDER 5. Paintings code is uncommitted and renders without errors.
+
+## 9. Optional Next Step
+Quickly clean the eye edges/make-up/brows in `facePaint.ts`, re-render `lab/F.json`, commit, then do ORDER 5's list ("He says "In or out. I'm on hold" with the same gentle look throughout: he should be irritated… Then Marv in the real opening."), checking `films/1.txt` meanwhile.
+
+If specific earlier details are needed, the full transcript is at: /root/.claude/projects/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/subagents/agent-ae2cb84bfb6d82e5f.jsonl
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/subagents/agent-ae2cb84bfb6d82e5f.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+##BASH cd /home/user/wt/people/tools/faces3d; git mv -k x y 2>/dev/null; mv fronts/h7.webp fronts/h8.webp; python3 - <<'E'
+s=open("paint.py").read()
+def r(a,b,n=1):
+    global s
+    assert a in s,a; s=s.replace(a,b)
+r('("h7", {','("h8", {')
+r('"brows": {"from": "h5", "one": 1, "up": 0.0015, "t": 0.48, "tilt": -0.002}','"brows": {"from": "w3", "one": 1, "up": 0.0012, "t": 0.8, "arch": 0.35, "tilt": -0.001}')
+r('"brows": {"from": "h5", "one": 1, "t": 0.8, "up": -0.001}','"brows": {"from": "m2", "one": 0, "t": 0.72, "arch": 0.6, "up": -0.001}')
+r("d = np.hypot(px / 1.75, (y - se[1]) / max(se[3] * 2.3, 0.0115)); a = 1 - smooth(0.78, 1.0, d)","d = np.hypot(px / 1.75, (y - se[1]) / max(se[3] * 2.3, 0.0115)); a = (1 - smooth(0.78, 1.0, d)) * (1 - S.at(S.browNear, x, y))")
+r("        s.eye = np.minimum(*E)" if False else "s.eye = np.minimum(*E)\n","s.eye = np.minimum(*E); s.browNear = np.clip(blur((s.brow > 0.12) * 1.0, 2) * 4, 0, 1)\n")
+r("(1 - S.at((S.brow > 0.1) * 1.0, x, y))","(1 - S.at(np.clip(blur((S.brow > 0.08) * 1.0, 6) * 5, 0, 1), x, y))")
+r("0.7, 1.2)\n","0.72, 1.06)\n")
+r("prev = T.rgb * (1 - al[..., None]) + col * al[..., None]","prev = T.rgb * (1 - al[..., None]) + np.clip(col, 0, 255) * al[..., None]")
+open("paint.py","w").write(s)
+E
+SHEET=/home/user/wt/people-scratch/tmp/paint.png python3 paint.py | cut -c1-60
+cd /home/user/wt/people; grep -n "wearPainting\|paintingOf\|faceMarksOf" -r lib components app --include=*.ts --include=*.tsx | cut -c1-170; wc -l lib/star/style3d/toon/facePaint.ts; grep -n "GLTFLoader\|loadAsync\|async function\|Promise" lib/star/people3d.ts | head -30 | cut -c1-180
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="tools/faces3d/paint.py"; s=open(p).read()
+a="band = (np.abs(s.Y - lm[\"browY\"]) < 0.017)"
+assert a in s
+s=s.replace(a,"band = (s.Y - lm[\"browY\"] < 0.017) & (s.Y > ey + 0.55 * (lm[\"browY\"] - ey))")
+open(p,"w").write(s)
+E
+cd tools/faces3d; SHEET=/home/user/wt/people-scratch/tmp/paint.png python3 paint.py > /tmp/marks.txt; cut -c1-60 /tmp/marks.txt; cd ../..
+sed -n 225,335p lib/star/people3d.ts; grep -n "loadAsync\|w1" lib/star/people/women.ts lib/star/people/womenHeads.ts 2>/dev/null| head -20 | cut -c1-200; grep -rn "TextureLoader\|createImageBitmap" lib/star/style3d lib/star/people* | head | cut -c1-160; grep -n "export function \(pixels\|texOf\|eachTexel\)" -A14 lib/star/style3d/toon/faceClean.ts
+
+##BASH cd /home/user/wt/people; sed -n 25,60p lib/star/people3d.ts; grep -n "toon-w\|WOMAN_FILES\|load" lib/star/people/women.ts | head -20 | cut -c1-200; grep -n "opts.light\|light?" lib/star/style3d/toon/faceIdApply.ts | head; grep -rn "w1-round\|w1-cat\|w1-soft\|w1-bold\|p-calm\|p-keen" lib tests --include=*.ts --include=*.mts | grep -v facePaint.ts | cut -c1-260; grep -n "women3d\|people3d/" scripts/*asset* scripts/perf3d/*vers* 2>/dev/null | head; head -12 lib/star/three3d/assetVersions.ts | cut -c1-200; grep -n "assetUrl\|versioned" lib/star/people3d.ts | head -5
+python3 - <<'E'
+p="tools/faces3d/paint.py"; s=open(p).read()
+def r(a,b):
+    global s
+    assert a in s,a; s=s.replace(a,b)
+r("hole = np.maximum.reduce([","near = np.minimum(*[np.hypot((s.X - e[0]) / (e[2] * 2.7), (s.Y - e[1] - 0.004) / max(e[3] * 2.6, 0.0175)) for e in s.eyes]) if name == \"w1\" else s.eye   # (her eye shadow goes too)\n        hole = np.maximum.reduce([near < 1, ")
+r("np.maximum(kx * 1.06, 0.02))","np.maximum(kx * 1.06, 0.02)); inside = inside * smooth(1.08, 1.0, np.abs(px))")
+r('"from": "h1", "w": 0.0185, "h": 0.0112}','"from": "h1", "w": 0.0185, "h": 0.0098}')
+r('"from": "m2", "w": 0.0128, "h": 0.0062','"from": "m2", "w": 0.0126, "h": 0.0055')
+open(p,"w").write(s)
+E
+cd tools/faces3d; SHEET=/home/user/wt/people-scratch/tmp/paint.png python3 paint.py > /tmp/marks.txt; cat /tmp/marks.txt | cut -c1-400
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+import re,json
+marks={}
+for l in open("/tmp/marks.txt"):
+    m=re.match(r'\s*"([^"]+)": (\{.*\})\s*//',l); marks[m[1]]=json.loads(m[2])
+shape={"w-round":"{ full: 0.0012, chinW: -0.02, noseTip: 0.001 }","w-calm":"{ cheek: 0.003, jawW: -0.015, chinW: -0.03, noseW: -0.06 }","w-lined":"{ full: 0.0018, chinW: 0.02, noseW: 0.08 }","w-bold":"{ jawW: 0.015, noseW: 0.13, lips: 0.17, cheek: 0.0015 }","p-calm":"{ jawW: -0.018, cheek: 0.002, noseW: -0.1 }","p-keen":"{ chinW: -0.03, cheek: 0.003, noseW: 0.08, lips: 0.1 }","p-stern":"{ jawW: 0.012, noseW: -0.05 }"}
+rows="\n".join(f'  "{k}": {{ over: "{"toon-w1" if v["over"]=="w1" else v["over"]}", marks: {json.dumps(v["marks"])}, shape: {shape[k]} }},' for k,v in marks.items())
+open("lib/star/style3d/toon/facePaintFiles.ts","w").write('''/**
+ * The files of the extra painted faces (facePaint.ts), and which head each is painted over. A head file brings its own
+ * faces with it (people3d.ts), so nobody is ever seen with the head's first face for a moment. Small on purpose: the
+ * first download reads this file.
+ */
+export const FACE_PAINT_DIR = "/star/people3d/faces/";
+const MEN = ["p-calm", "p-keen", "p-stern"], OVER: readonly (readonly [RegExp, readonly string[]])[] = [
+  [/toon-w1\\.glb/, ["w-round", "w-lined", "w-calm", "w-bold"]],
+  [/toon-p[3789]\\.glb/, MEN],                                                   // (h3, h7, h8 and h9 share one painting)
+];
+export const FACE_PAINT_IMAGES = new Map<string, HTMLImageElement>();
+const asked = new Map<string, Promise<void>>();
+
+/** The faces painted over this head file, fetched once a page (about 13 KB each). Never fails: a missing one leaves the head's own face. */
+export function loadFacePaints(url: string): Promise<unknown> {
+  if (typeof Image === "undefined") return Promise.resolve();
+  const ids = OVER.find(([r]) => r.test(url))?.[1] ?? [];
+  return Promise.all(ids.map((id) => {
+    let p = asked.get(id);
+    if (!p) {
+      p = new Promise<void>((done) => {
+        const im = new Image();
+        im.onload = () => { FACE_PAINT_IMAGES.set(id, im); done(); };
+        im.onerror = () => { asked.delete(id); done(); };
+        im.src = `${FACE_PAINT_DIR}${id}.webp`;
+      });
+      asked.set(id, p);
+    }
+    return p;
+  }));
+}
+''')
+p="lib/star/style3d/toon/facePaint.ts"; s=open(p).read()
+i=s.index("  const at = (x: number, y: number, q: number)"); 
+grid=s[s.index("  const geo = p.body.geometry"):s.index("  (globalThis as any).__front")]
+grid=grid.replace("const F = new Float32Array(gw * gh * 6), Z","const Z").replace("  const uv = geo","  const uv = geo")
+a=grid.index("  const take = "); b=grid.index("  const face: number[]"); grid=grid[:a]+grid[b:]
+a=grid.index("      if (z <= Z[i]) continue;"); b=grid.index("    }\n  }\n",a); grid=grid[:a]+"      if (z > Z[i]) Z[i] = z;\n"+grid[b:]
+new='''/**
+ * NEW PAINTED FACES OVER THE SAME HEAD (26 Dec 2026, RUL-3D-017). There was one grown woman's painted face, and four of
+ * the men's kit heads share one painting, so everybody who wore them looked related. These are new faces in the same
+ * hand: tools/faces3d/paint.py lays eyes, brows, a nose and a mouth the artist painted on OTHER heads of ours at this
+ * head's own places, in this head's skin. The head's own shape stays.
+ *
+ * One small picture each (about 13 KB: the face seen square on; left the colours, right alpha / skin / hair), fetched with
+ * its head (facePaintFiles.ts) and laid into the head's picture and mask once a page. Nothing per frame, no draw call. The
+ * moving face (face.ts) reads each painting's own spots (`faceMarksOf`), so blinks and talking fit the new eyes and mouth.
+ * tests/star/faceTrue.mts holds them to human numbers.
+ */
+import type * as THREE from "three";
+import type { Person3D } from "../../people3d";
+import { TOON_FACE_LANDMARKS, type ToonFaceLandmarks } from "./faceLandmarks";
+import type { FaceShape } from "./faceShape";
+import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
+import { eachTexel, pixels, texOf } from "./faceClean";
+import { FACE_PAINT_IMAGES } from "./facePaintFiles";
+
+type Three = typeof THREE;
+
+export interface FacePainting {
+  /** The head it is painted over: a kit head's name, or a woman's file. */
+  over: string;
+  /** Where its features are on that head (metres; printed by paint.py). `mouth`: half its width. */
+  marks: { eyes: number[][]; iris: number[][]; browY: number; mouth?: number };
+  /** The bones that go with it, inside the painted head's small limits (faceIdApply.ts PAINTED_ROOM). */
+  shape?: FaceShape;
+}
+
+export const FACE_PAINTINGS: Record<string, FacePainting> = {
+'''+rows+'''
+};
+
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const marksOver = (P: FacePainting) => TOON_FACE_FILE_LANDMARKS[P.over] ?? TOON_FACE_LANDMARKS[P.over as keyof typeof TOON_FACE_LANDMARKS];
+const midEye = (m: ToonFaceLandmarks) => [(m.eyes[0][0] + m.eyes[1][0]) / 2, (m.eyes[0][1] + m.eyes[1][1]) / 2, (m.eyes[1][0] - m.eyes[0][0]) / 2] as const;
+
+/** From this head to the head the picture was painted over (the same head, or one of the four that share a painting): eyes on eyes, mouth on mouth. */
+function toPainted(lm: ToonFaceLandmarks, on: ToonFaceLandmarks) {
+  const a = midEye(lm), b = midEye(on), kx = b[2] / a[2], ky = (b[1] - on.mouth[1]) / (a[1] - lm.mouth[1]);
+  // (over the eyes the four are the same height: only below them is one longer than another)
+  return { kx, ky, to: (x: number, y: number): [number, number] => [b[0] + (x - a[0]) * kx, y > a[1] ? b[1] + (y - a[1]) : b[1] + (y - a[1]) * ky], up: (y: number) => a[1] + (y - b[1]) / (y > b[1] ? 1 : ky), x: (x: number) => a[0] + (x - b[0]) / kx };
+}
+
+/** A painting's own spots, on this head. */
+export function paintedMarks(lm: ToonFaceLandmarks, P: FacePainting): ToonFaceLandmarks {
+  const m = toPainted(lm, marksOver(P)!), M = P.marks;
+  return {
+    ...lm,
+    eyes: lm.eyes.map((e, i) => [e[0], e[1], M.eyes[i][2] / m.kx, M.eyes[i][3]]) as unknown as ToonFaceLandmarks["eyes"],
+    iris: M.iris.map((e) => [m.x(e[0]), m.up(e[1]), e[2]]) as unknown as ToonFaceLandmarks["iris"],
+    browY: m.up(M.browY),
+    mouth: [lm.mouth[0], lm.mouth[1], M.mouth ?? lm.mouth[2], lm.mouth[3]],
+  };
+}
+
+const WORN = new WeakMap<object, { id: string; lm: ToonFaceLandmarks }>();
+'''+s[s.index("/** Where this person's painted features are"):s.index("  const key = `${String(p.meta.file")].replace("if (!P || !lm || WORN.has(p))","if (!P || !lm || WORN.has(p) || !marksOver(P))")+'''  const key = `${String(p.meta.file ?? p.toonHead)}|${id}`, img = FACE_PAINT_IMAGES.get(id);
+  if (typeof document !== "undefined" && !img) return false;                    // (its picture did not come: the head's own face, with its own spots)
+  if (img && mat.map && u.uMask?.value) {
+    let made = CACHE.get(key);
+    if (made === undefined) { made = paint(T, p, lm, P, img, mat.map, u.uMask.value); CACHE.set(key, made); }
+    if (!made) return false;
+    mat.map = made.map; u.uMask.value = made.mask; mat.needsUpdate = true;
+  }
+  WORN.set(p, { id, lm: paintedMarks(lm, P) });
+  return true;
+}
+
+/** The face seen square on, `STEP` metres a dot (as paint.py's fronts). */
+const STEP = 0.00045;
+
+function paint(T: Three, p: Person3D, lm: ToonFaceLandmarks, P: FacePainting, img: HTMLImageElement, map: THREE.Texture, mask: THREE.Texture) {
+  const C = pixels(map.image as HTMLImageElement), M = pixels(mask.image as HTMLImageElement), A = pixels(img), on = marksOver(P)!;
+  if (!A) return null;
+'''+grid+'''  // the picture's own grid (paint.py): half colours, half alpha / skin / hair, the top row first
+  const aw = A.w / 2, AX = midEye(on)[0] - 0.1, AY = on.chinY - 0.01, { to } = toPainted(lm, on), px = new Float32Array(6);
+  const at = (x: number, y: number): Float32Array => {
+    const [tx, ty] = to(x, y), u = Math.min(aw - 1.001, Math.max(0, (tx - AX) / STEP)), v = Math.min(A.h - 1.001, Math.max(0, A.h - 1 - (ty - AY) / STEP)), xi = Math.floor(u), yi = Math.floor(v), fx = u - xi, fy = v - yi;
+    for (let h = 0; h < 2; h++) { const a = (yi * A.w + xi + h * aw) * 4, b = a + A.w * 4; for (let q = 0; q < 3; q++) px[h * 3 + q] = (A.d[a + q] * (1 - fx) + A.d[a + 4 + q] * fx) * (1 - fy) + (A.d[b + q] * (1 - fx) + A.d[b + 4 + q] * fx) * fy; }
+    return px;
+  };
+  /** 1 on the skin you see from the front, 0 behind it (an ear, the back of the head). */
+  const front = (r: readonly [number, number, number]) => { const gx = Math.round((r[0] - X0) / STEP), gy = Math.round((r[1] - Y0) / STEP); return gx > 1 && gy > 1 && gx < gw - 2 && gy < gh - 2 && r[2] > zMin ? smooth(-0.006, -0.003, r[2] - Z[gy * gw + gx]) : 0; };
+  const lay = (I: { d: Uint8ClampedArray; w: number; h: number }, q0: 0 | 3) => {
+    const out = new Uint8ClampedArray(I.d), done = new Uint8Array(I.w * I.h);
+    // (a texel past a triangle's edge is guessed from that triangle, and a thin one guesses wildly: the triangle it lies in decides)
+    eachTexel(rest, uv, face, I, (i, r, inside) => {
+      if (!inside && done[i]) return;
+      const f = front(r); if (f <= 0) return;
+      if (inside) done[i] = 1;
+      const c = at(r[0], r[1]), k = (c[3] / 255) * f;
+      for (let q = 0; q < 3; q++) { const v = q0 ? (q ? c[3 + q] : 0) : c[q]; out[i * 4 + q] = I.d[i * 4 + q] * (1 - k) + v * k; }
+    });
+    return out;
+  };
+  return { map: texOf(T, C, lay(C, 0), map), mask: texOf(T, M, lay(M, 3), mask) };
+}
+'''
+open(p,"w").write(new)
+def sub(p,pairs):
+    s=open(p).read()
+    for a,b in pairs:
+        assert a in s,(p,a); s=s.replace(a,b)
+    open(p,"w").write(s)
+ren=[("w1-round","w-round"),("w1-cat","w-calm"),("w1-soft","w-lined"),("w1-bold","w-bold")]
+sub("lib/star/storyMode/cast.ts",ren[:3]); sub("lib/star/people/women.ts",ren+[])
+sub("lib/star/people/presets.ts",[('["", "p-calm", "p-keen"]','["", "p-calm", "p-keen", "p-stern"]'),("#painting`) >>> 3) % 3","#painting`) >>> 3) % 4")])
+sub("lib/star/people3d.ts",[("  loadModel3d(loader as never, url, (u) => loadGltfCached<GLTF>(loader, u));","  Promise.all([loadModel3d(loader as never, url, (u) => loadGltfCached<GLTF>(loader, u)) as Promise<GLTF>, loadFacePaints(url)]).then(([g]) => g);"),('import { loadModel3d, ktx2ModelUrl } from "./three3d/ktx2";','import { loadModel3d, ktx2ModelUrl } from "./three3d/ktx2";\nimport { loadFacePaints } from "./style3d/toon/facePaintFiles";')])
+E
+grep -rn "WOMAN_FILES" lib components app --include=*.ts --include=*.tsx | grep -v "^lib/star/people/women.ts:34" | cut -c1-180; grep -n "WOMAN_FILES" lab 2>/dev/null; grep -n "WOMAN_FILES\|toonFileFor\|loadToonHead" ../people-scratch/lab/harness.ts | head
+cd ../people-scratch; sed -i 's/w1-round/w-round/g;s/w1-cat/w-calm/g;s/w1-soft/w-lined/g;s/w1-bold/w-bold/g' lab/*.json; grep -o '"name": "[^"]*"' lab/F.json | tr '\n' ' '
+
+##BASH cd /home/user/wt/people; sed -n 70,92p lib/star/people/women3d.ts; cd ../people-scratch; grep -n "/star\|public" lab/run.mjs lab/now.sh | head; python3 - <<'E'
+import json
+T=json.load(open("lab/F.json"))
+for n in ("m","b"):
+    u=json.loads(json.dumps(next(t for t in T if t["name"]==n))); u["name"]=n+"p-stern"; u["who"]["painting"]="p-stern"; T.append(u)
+json.dump(T,open("lab/F.json","w"))
+E
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="lib/star/people/women3d.ts"; s=open(p).read()
+s=s.replace("    g = loadGltfCached<GLTF>(loader, url);\n","    g = Promise.all([loadGltfCached<GLTF>(loader, url), loadFacePaints(url)]).then(([one]) => one); // (her other painted faces come with her)\n",1)
+i=s.index("import { WOMAN_FILES"); s=s[:i]+'import { loadFacePaints } from "../style3d/toon/facePaintFiles";\n'+s[i:]
+open(p,"w").write(s)
+E
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F 2>&1| tail -8; python3 lab/grid.py tmp/f.png 400 5 out/F w ww-round ww-calm ww-lined ww-bold m mp-calm mp-keen mp-stern b bp-calm bp-keen bp-stern; cat films/1.txt | tail -3; ls -la ../clips/people-marv*
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="tools/faces3d/paint.py"; s=open(p).read()
+def r(a,b):
+    global s
+    assert a in s,a; s=s.replace(a,b)
+r("""        notskin = np.maximum(inside,""","""        sat = lambda c: (c[..., 0] - c[..., 2]) / np.maximum(c[..., 0], 12)
+        white = smooth(0.62, 0.38, sat(rgb) / np.maximum(sat(sk), 0.05)) * smooth(0.5, 0.75, lum) * smooth(1.5, 1.25, np.hypot(px, py * 0.75))
+        notskin = np.maximum(np.maximum(inside, white),""")
+r("""                L["mouth"] = m["w"]""","""                # (the mask calls painted lips not skin, so they keep their own red on every skin)
+                c = S.at(S.rgb, x, y); k = S.at(S.skin, x, y); redder = (c[..., 0] - c[..., 1]) / np.maximum(c[..., 0], 20) - (k[..., 0] - k[..., 1]) / np.maximum(k[..., 0], 20)
+                mg = mg * (1 - 0.8 * blur(smooth(0.02, 0.1, redder) * (np.hypot((x - sm[0]) / (sm[2] * 1.12), (y - sm[1]) / 0.0115) < 1) * a, 1.2))
+                L["mouth"] = m["w"]""")
+r("(1 - smooth(1.95, 2.05, at)) * (np.abs(dd)","(1 - smooth(b.get(\"end\", 1.9), b.get(\"end\", 1.9) + 0.12, at)) * (np.abs(dd)")
+r('"brows": {"from": "w3",','"brows": {"from": "w3", "end": 1.66,')
+r("ink = np.array(head","w = blur(w, 1.5); ink = np.array(head")
+r("mb = mb * (1 - w) + 255 * w","mb = mb * (1 - w) + 255 * w")
+open(p,"w").write(s)
+E
+(cd tools/faces3d; SHEET=/home/user/wt/people-scratch/tmp/paint.png python3 paint.py > /tmp/marks.txt)
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F 2>&1| tail -8; python3 lab/grid.py tmp/f.png 400 5 out/F w ww-round ww-calm ww-lined ww-bold m mp-calm mp-keen mp-stern b bp-calm bp-keen bp-stern
+
+##BASH cd /home/user/wt/people-scratch; python3 - <<'E'
+from PIL import Image
+o=Image.new("RGB",(1500,1200))
+for k,n in enumerate(("p-keen","p-calm")):
+    i=Image.open(f"/home/user/wt/people/public/star/people3d/faces/{n}.webp"); w=i.width//2
+    y0=90;y1=230
+    for h in (0,1): o.paste(i.crop((h*w+60,y0,h*w+400,y1)).resize((740,300),3),(h*750,k*600+0))
+    i=Image.open(f"/home/user/wt/people/tools/faces3d/fronts/h8.webp"); 
+    for h in (0,1): o.paste(i.crop((h*w+60,y0,h*w+400,y1)).resize((740,300),3),(h*750,k*600+300))
+o.save("tmp/m.png")
+E
+grep -n "uMask" /home/user/wt/people/lib/star/style3d/toon/shader.ts | head -20 | cut -c1-220
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="tools/faces3d/paint.py"; s=open(p).read()
+def r(a,b):
+    global s
+    assert a in s,a; s=s.replace(a,b)
+r("white = smooth(0.62, 0.38,","white = smooth(0.84, 0.62,"); r("smooth(1.5, 1.25, np.hypot(px, py * 0.75))","smooth(1.7, 1.4, np.hypot(px, py * 0.75))")
+r("        d = np.hypot(px / 1.75,","        notskin = np.clip(blur(notskin, 1.3), 0, 1)\n        d = np.hypot(px / 1.75,")
+r('"from": "h1", "w": 0.0185, "h": 0.0098}','"from": "h1", "one": 1, "w": 0.0185, "h": 0.0098}')
+open(p,"w").write(s)
+E
+(cd tools/faces3d; SHEET=/home/user/wt/people-scratch/tmp/paint.png python3 paint.py > /tmp/marks.txt)
+python3 - <<'E'
+import re,json
+p="lib/star/style3d/toon/facePaint.ts"; s=open(p).read()
+for l in open("/tmp/marks.txt"):
+    m=re.match(r'\s*"([^"]+)": (\{.*\})\s*//',l); k=json.dumps(json.loads(m[2])["marks"])
+    s=re.sub(r'("'+m[1]+r'": \{ over: "[^"]+", marks: )\{.*?\}(, shape)',lambda q:q[1]+k+q[2],s)
+open(p,"w").write(s)
+E
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F 2>&1| tail -8; python3 lab/grid.py tmp/f.png 500 4 out/F m mp-calm mp-keen mp-stern b bp-calm bp-keen bp-stern ww-round ww-calm ww-lined ww-bold; ls lab/*.json; tail -2 films/1.txt
+
+##BASH cd /home/user/wt/people-scratch; python3 - <<'E'
+from PIL import Image
+o=Image.new("RGB",(1500,900))
+for k,n in enumerate(("p-keen","p-calm","p-stern")):
+    i=Image.open(f"/home/user/wt/people/public/star/people3d/faces/{n}.webp"); w=i.width//2
+    for h in (0,1): o.paste(i.crop((h*w+60,90,h*w+400,230)).resize((740,300),3),(h*750,k*300))
+o.save("tmp/m.png")
+E
+sed -n 175,262p /home/user/wt/people/lib/star/style3d/toon/shader.ts | cut -c1-230; sed -n 288,330p /home/user/wt/people/lib/star/style3d/toon/shader.ts | cut -c1-200
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="tools/faces3d/paint.py"; s=open(p).read()
+def r(a,b):
+    global s
+    assert a in s,a; s=s.replace(a,b)
+r("        lay(S, x, y, a, notskin)\n","        lay(S, x, y, a, notskin)\n        # (the white of an eye is the same cool white to its corners: a warm one read as skin)\n        w = a * np.maximum(white, inside) * smooth(0.95, 0.72, sat(rgb) / np.maximum(sat(sk), 0.05)) * smooth(105, 150, rgb.mean(-1)); g = np.maximum(col.mean(-1), 205)[..., None] * np.array([0.985, 0.995, 1.02]); col = col + (g - col) * (0.85 * w)[..., None]\n")
+open(p,"w").write(s)
+E
+(cd tools/faces3d; python3 paint.py > /tmp/marks.txt)
+cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F 2>&1| tail -8; python3 lab/grid.py tmp/f.png 500 4 out/F m mp-calm mp-keen mp-stern b bp-calm bp-keen bp-stern;cat lab/sheet.sh | head -30; tail -2 films/1.txt; ls ../clips/*.mp4 | grep people
+
+##BASH cd /home/user/wt/people; grep -n "uFiBrowA" -B1 -A6 lib/star/style3d/toon/faceIdShader.ts | cut -c1-260 | head -50; sed -n 172,184p lib/star/style3d/toon/faceIdApply.ts | cut -c1-330
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="lib/star/style3d/toon/faceIdApply.ts"; s=open(p).read()
+a="man && !opts.exact && !paintingOf(p) ? Math.min("; assert a in s
+s=s.replace(a,"man && !opts.exact ? paintingOf(p) ? 0.55 /* (as painted, its edge evened) */ : Math.min(")
+open(p,"w").write(s)
+p="tools/faces3d/paint.py"; s=open(p).read()
+a="* smooth(105, 150, rgb.mean(-1)); g ="; assert a in s
+s=s.replace(a,"* smooth(120, 165, rgb.mean(-1)); w = blur(w, 1.2); g =")
+open(p,"w").write(s)
+E
+(cd tools/faces3d; python3 paint.py > /tmp/marks.txt)
+cat ../people-scratch/lab/film1.sh; cd ../people-scratch; bash lab/roomy.sh 3000 200; rm -rf out/F; lab/now.sh lab/F.json out/F 2>&1| tail -8; python3 lab/grid.py tmp/f.png 500 4 out/F m mp-calm mp-keen mp-stern b bp-calm bp-keen bp-stern;(bash lab/sheet.sh 2>&1 | tail -6); tail -2 films/1.txt
+
+##BASH cd /home/user/wt/people; sed -n 1,200p tests/star/faceTrue.mts | cut -c1-240; ls -la ../clips/people-marv-opening*; du -sh public/star/people3d/faces; ffmpeg -v error -y -i ../clips/people-marv-opening.mp4 -vf "fps=1.4,scale=300:-1,tile=6x2" -frames:v 1 ../people-scratch/tmp/marv.png
+
+##BASH cd /home/user/wt/people; rm -rf ../clips/people-marv-opening.mp4.frames; python3 - <<'E'
+p="tests/star/faceTrue.mts"; s=open(p).read()
+i=s.index("// 4. who wears which head")
+s=s[:i]+'''// 3b. the new painted faces over a shared head (facePaint.ts): each one's own spots stay a person's (eye size, brows over the eyes, the
+//     mouth narrower than the eyes are apart), and the bones that come with it stay in the room
+for (const [id, P] of Object.entries(FACE_PAINTINGS)) for (const head of P.over === "toon-w1" ? ["w1"] : ["h3", "h7", "h8", "h9"]) {
+  const was = await personOf(head), lm = lmOf(was), N = was.body.geometry.getAttribute("position").count, p = await personOf(head), m = paintedMarks(lm, P), gap = m.eyes[1][0] - m.eyes[0][0], who = `${id} on ${head}`;
+  for (const k of [0, 1] as const) {
+    const [ex, ey, ew, eh] = m.eyes[k], [ix, iy, ir] = m.iris[k];
+    ok(ex === lm.eyes[k][0] && ey === lm.eyes[k][1], `${who}: an eye has moved`);
+    ok(ew / gap > 0.13 && ew / gap < 0.24, `${who}: eye width ${(ew / gap).toFixed(2)} of the space between them`);
+    ok(eh / ew > 0.38 && eh / ew < 0.65, `${who}: eye height ${(eh / ew).toFixed(2)} of its width`);
+    ok(Math.abs(ix - ex) < ew * 0.25 && Math.abs(iy - ey) < eh * 0.5 && ir > ew * 0.4 && ir < ew * 0.75, `${who}: the iris is out of its eye`);
+    ok(m.browY - ey - eh > 0.012 && m.browY - ey < gap * 0.42, `${who}: the brow is ${((m.browY - ey) * 1000).toFixed(0)} mm over the eye`);
+  }
+  ok(m.mouth[2] * 2 > gap * 0.55 && m.mouth[2] * 2 < gap * 0.85, `${who}: mouth ${(m.mouth[2] * 2 / gap).toFixed(2)} of the space between the eyes`);
+  applyToonFaceShapeRaw(THREE, p, paintedShape(P.shape), 1);
+  against(who, measure(p, lm, N), measure(was, lm), REST, most); faces++;
+  ok(existsSync(`public/star/people3d/faces/${id}.webp`), `${id}: no picture`);
+}
+
+'''+s[i:]
+s=s.replace('import * as THREE from "three";','import { existsSync } from "node:fs";\nimport * as THREE from "three";\nimport { FACE_PAINTINGS, paintedMarks } from "../../lib/star/style3d/toon/facePaint";',1)
+open(p,"w").write(s)
+E
+npx tsx tests/star/faceTrue.mts 2>&1 | tail -30; (NODE_OPTIONS=--max-old-space-size=4200 flock -w 900 /home/user/wt/tsc.lock nice -n 10 npx tsc --noEmit -p . > /tmp/tsc-people.txt 2>&1; echo done $? >> /tmp/tsc-people.txt) & 
+grep -n "clip\|laugh\|joy\|grin" lib/star/storyMode/scenes/*rec* 2>/dev/null | head; grep -rln "Did you see that" lib/star/storyMode | head; wait; tail -8 /tmp/tsc-people.txt
+
+##BASH cd /home/user/wt/people; sed -n 156,166p lib/star/style3d/toon/faceIdApply.ts; grep -n "export function paintedShape" -A8 lib/star/style3d/toon/faceIdApply.ts; python3 - <<'E'
+import json
+b=json.load(open("/home/user/wt/people/lib/star/storyMode/book.json"))
+E
+grep -n -i "laugh\|grin" lib/star/storyMode/script/ch1.txt | head -20; sed -n 1,60p lib/star/storyMode/script/ch1.txt
+
+##BASH cd /home/user/wt/people; python3 - <<'E'
+p="lib/star/style3d/toon/faceIdApply.ts"; s=open(p).read()
+s=s.replace("export function paintedShape(s: FaceShape): FaceShape {","export function paintedShape(s: FaceShape, own?: FaceShape): FaceShape {",1)
+a="  // (these three each carry the corners"; i=s.index(a)
+s=s[:i]+"  // (the bones his painting brings, and half of his own besides)\n  if (own) for (const [k, v] of Object.entries(own) as [keyof FaceShape, number][]) { const m = PAINTED_ROOM[k] ?? 0; out[k] = Math.max(-m, Math.min(m, (out[k] ?? 0) * 0.5 + v)); }\n"+s[i:]
+a=s.index("    const shape = paintedShape(f.shape), own"); b=s.index("    applyToonFaceShapeRaw(T, p, shape",a)
+s=s[:a]+"    const shape = paintedShape(f.shape, FACE_PAINTINGS[paintingOf(p)]?.shape);\n"+s[b:]
+open(p,"w").write(s)
+E
+npx tsx tests/star/faceTrue.mts 2>&1 | tail -4; sed -n 60,72p lib/star/storyMode/script/ch1.txt; sed -n 262,272p lib/star/storyMode/script/ch1.txt; sed -n 304,312p lib/star/storyMode/script/ch1.txt
+node scripts/one-engine-guard.mjs 2>&1 | tail -2; nice -n 10 node scripts/run-star-tests.mjs -j 2 people barber women drawnFaces facePaintBack toon perf3d accessory 2>&1 | tail -5; git status --short | head -30
