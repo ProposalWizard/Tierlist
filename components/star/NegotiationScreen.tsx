@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { niceMoneyStep, formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
 import {
-  startNegotiation, makeOffer, moodToFace,
+  startNegotiation, openingRng, makeOffer, moodToFace,
   type NegotiationMode, type NegotiationState, type CounterpartMood,
 } from "@/lib/star/negotiation";
 import { Burst, Glow, Pop, Shine, clubTheme } from "./ui";
@@ -174,7 +174,7 @@ const MOOD_LABEL: Record<CounterpartMood, string> = {
 };
 
 export default function NegotiationScreen({
-  mode, playerName, marketValue, counterpartLabel, initialState, onStepAway, onDone, onSettings, kicker, valueLabel, note, valueIsTheirOffer, counterpartRole, wageNow, tip,
+  mode, playerName, marketValue, counterpartLabel, initialState, openingKey, onStepAway, onDone, onSettings, kicker, valueLabel, note, valueIsTheirOffer, counterpartRole, wageNow, tip,
 }: {
   mode: NegotiationMode;
   playerName: string;
@@ -189,6 +189,8 @@ export default function NegotiationScreen({
    *  instead of opening a fresh one — the exact state as it was left,
    *  including the log and their current position. */
   initialState?: NegotiationState;
+  /** Which talks these are: opened twice, they open on the same offer. Without it the opening is a fresh roll. */
+  openingKey?: string;
   /** Requested directly, 14 Sep 2026: "you should be able to go back" to
    *  check other interested clubs mid-negotiation without losing this one —
    *  only offered while a real deal is still live (`state.status ===
@@ -230,7 +232,7 @@ export default function NegotiationScreen({
    *  numbers are a season's wages and what that is a week). */
   note?: string;
 }) {
-  const [state, setState] = useState<NegotiationState>(() => initialState ?? startNegotiation(marketValue, mode, Math.random));
+  const [state, setState] = useState<NegotiationState>(() => initialState ?? startNegotiation(marketValue, mode, openingKey ? openingRng(openingKey) : Math.random));
   // Your offer box starts at THEIR offer: you have not asked for anything
   // yet (Mikey, 19 Oct 2026: "it says I'm asking for 470, even though I
   // haven't offered anything yet").
