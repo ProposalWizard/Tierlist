@@ -77,8 +77,8 @@ export const COUNTDOWN_STEP_MS = 550;
  * So: nothing is held in this component that matters. A stage's result goes to
  * the career as soon as it exists, which means closing the app between stages
  * costs nothing, and closing it MID-stage costs you that stage's attempts and
- * nothing else. There is no lockout — re-opening simply makes what is left
- * quietly harder, which `difficultyFor` handles and this screen never mentions.
+ * nothing else. There is no lockout, and what is left is exactly as hard as it
+ * was (card G11): re-opening only draws new pictures for Find the pass.
  */
 
 export interface TrialSequenceProps {
@@ -220,7 +220,7 @@ export default function TrialSequence({
     <DevTrialPanel
       trial={trial}
       stage={stage}
-      onSkipStage={level => { if (stage) finishStage(stage, TRIAL_SIM_QUALITY[level]); }}
+      onSkipStage={level => { if (stage) finishStage(stage, TRIAL_SIM_QUALITY[level], stage === "shootout" ? TRIAL_SIM_QUALITY[level] >= 0.5 : undefined); }}
       onSimTrial={simAll}
     />
   );
@@ -241,7 +241,10 @@ export default function TrialSequence({
    * must not imply otherwise. They are here at all because a flavour event
    * nobody is ever shown is not flavour, it is dead data.
    */
-  const event = stage ? adversityOn(trial, stage) : null;
+  // The free kick is the same for everybody now (card G2), so an old save's
+  // "One more in the wall" would describe a wall that is not there.
+  const drawnEvent = stage ? adversityOn(trial, stage) : null;
+  const event = stage === "freeKicks" && !drawnEvent?.flavour ? null : drawnEvent;
   const eventBanner = event && (
     <div
       className={`mx-3 mb-1.5 rounded-xl border px-3 py-2 ${

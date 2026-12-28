@@ -69,7 +69,7 @@ export function Who({ id, label, none = "Nobody yet", bare }: { id: string | nul
   const says = label || p.name; return <span className={css.who} title={bare || label ? says : undefined}><Crest name={p.name} colour={p.colour} />{bare ? <span className="sr">{says}</span> : <span className="cut">{says}</span>}</span>;
 }
 
-export const STAGE_COLOUR: Record<Stage, string> = { idea: "light-dark(#8b948c, #8b948c)", script: "light-dark(#6a4bc4, #b9a3ff)", making: "light-dark(#c46a00, #ffb454)", review: "light-dark(#1f66d1, #7fb2ff)", scheduled: "light-dark(#0f8577, #5fd6c5)", posted: "light-dark(#1b7a45, #7bd39c)" };
+export const STAGE_COLOUR: Record<Stage, string> = { idea: "light-dark(#8b948c, #8b948c)", script: "light-dark(#6a4bc4, #b9a3ff)", making: "light-dark(#c46a00, #ffb454)", review: "light-dark(#1f66d1, #7fb2ff)", ready: "light-dark(#b0307c, #ff9ccf)", scheduled: "light-dark(#0f8577, #5fd6c5)", posted: "light-dark(#1b7a45, #7bd39c)" };
 export const StageMark = ({ stage }: { stage: Stage }) => <span className={css.stage} style={{ "--c": STAGE_COLOUR[stage] } as CSSProperties}>{STAGE_NAMES[stage]}</span>;
 export const KindMark = ({ kind }: { kind: Kind }) => { const K = KIND_ICON[kind]; return <span className={css.who}><K size={16} aria-hidden />{KIND_NAMES[kind]}</span>; };
 
