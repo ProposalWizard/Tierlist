@@ -36,6 +36,7 @@ import { allowedOwnHair } from "./allowedLooks";
 import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type NewWomanBody, type WomanLookResult } from "./women";
 import { NEW_WOMEN } from "./newWomenFaces";
 import { joinBody } from "./womenJoin";
+import { growHair, hairLength } from "../style3d/toon/hairGrow";
 import { markOwnHair, markOwnHairAgain, wearOwnHair, womanHairWeeks } from "./womenHair";
 import { WOMAN_WHO } from "./womenWho";
 import { KID_FILES, kidHairFile, isKidLook, type KidBody, type KidLookResult } from "./kids";
@@ -71,6 +72,14 @@ export type OwnLook = WomanLookResult | KidLookResult;
 export function ownBodyOf(look: OwnLook): { body: OwnBody; file: string; hairFile: string; hairLike: import("../style3d/toon/hairStyles").ToonHair; eyeScale: number } {
   if (isKidLook(look)) return { body: look.kid, file: KID_FILES[look.kid], hairFile: kidHairFile(allowedOwnHair(look.kid, look.kidHair), look.kid), hairLike: look.kidHair === "own" ? "crew" : look.kidHair, eyeScale: look.kid === "k1" ? 1.28 : 1.1 };
   return { body: look.woman, file: WOMAN_FILES[look.woman], hairFile: womanHairFile(allowedOwnHair(look.woman, look.womanHair), look.woman), hairLike: WOMAN_HAIR_INFO[look.womanHair].like, eyeScale: look.woman === "w3" ? 1.35 : WOMAN_WHO[look.woman as NewWomanBody]?.eye ?? 1.18 };
+}
+
+/** Hair tied up on top (a ponytail) as it grows: the tail gets longer, what is combed back stays where it is. */
+function lengthen(T: Three, hair: ToonHairOn, weeks: number): void {
+  const m = hair.mesh, a = m.geometry.getAttribute("aSwing"), pos = m.geometry.getAttribute("position"); if (!a) return;
+  const P = new Float32Array(pos.count * 3), L = hairLength(weeks) * 1.6;
+  for (let i = 0; i < pos.count; i++) P.set([pos.getX(i), pos.getY(i) - L * a.getX(i), pos.getZ(i)], i * 3);
+  m.geometry.setAttribute("position", new T.BufferAttribute(P, 3));
 }
 
 const files = new Map<string, Promise<GLTF>>();
@@ -179,9 +188,13 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   const face = addToonFace(T, p);
   const swing = sculpted ? wearOwnHair(T, p, isKidLook(look) ? 0 : womanHairWeeks(look)) : null;
   let hair: ToonHairOn | null = null;
+  // the first three women's painted hair grows as the men's does (hairGrow.ts); hair worn on top grows itself
+  const old = !sculpted && !isKidLook(look) ? womanHairWeeks(look) : 0;
+  if (old && !own.hairFile && lm) growHair(T, p, lm, Math.min(old, 7), 0.5);   // (0.5: out and down, without the men's loose locks, which cut notches in her fringe)
   if (own.hairFile) try {
     const g = await loadWomanHair(loader, look);
     hair = addToonHair(T, p, g, own.hairLike, { outline: opts.outline === 0 ? 0 : 0.0045, castShadow: opts.castShadow });
+    if (old && hair) lengthen(T, hair, old);
   } catch (e) { console.error("[women3d] hair", own.hairFile, e); }
   const wear = addWomanOverlays(T, p, look);
   const fileKey = `woman:${String(p.meta.file)}`;

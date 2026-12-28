@@ -74,7 +74,8 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 export const HAIR_WEEKS_TEST: { weeks: number | null } = { weeks: null };
 export function womanHairWeeks(look: WomanLookResult, week: number | null = peopleWeek()): number {
   if (HAIR_WEEKS_TEST.weeks !== null) return HAIR_WEEKS_TEST.weeks;
-  const W = WOMAN_WHO[look.woman as NewWomanBody]; if (!W || week === null) return 0;
-  const every = W.redo + (hash(`${look.id}#redo`) % 5) - 2;
+  // (the first three: short or combed back, trimmed every three to seven weeks, no longer than their heads can show; tied up on top, a tail is left to grow)
+  const redo = WOMAN_WHO[look.woman as NewWomanBody]?.redo ?? (look.womanHair === "own" ? 5 : 18); if (week === null) return 0;
+  const every = redo + (hash(`${look.id}#redo`) % 5) - 2;
   return (week + (hash(`${look.id}#phase`) % 97)) % Math.max(3, every);
 }
