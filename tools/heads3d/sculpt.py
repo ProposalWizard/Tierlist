@@ -280,15 +280,15 @@ def crown(h, low, high):
 def fade(h):
     """SHORT FADE: hair 9 mm deep on top, running down to nothing at the temple and over the ear, and a front edge that starts in the skin"""
     h.ear = .06; al, up = crown(h, .012, .098); a = h.at(al); y = h.P[:, 1] - h.eyeY; f = sm(.06, .09, h.P[:, 2])
-    deep = f * sm(.056, .092, y) + (1 - f) * sm(.055, .115, y); raise_(h, up * a * deep * (.0088 + .0034 * (noise(h.P, .0052, 31) - .5)))
+    deep = f * sm(.054, .112, y) + (1 - f) * sm(.055, .115, y); raise_(h, up * a * deep * (.0088 + .0075 * (noise(h.P, .0085, 31) - .5)))
     paint(h, al, .0042, .55)
 
 def slick(h):
     """SLICK BACK: combed straight back in four strands, the front lifted in one round roll, the sides short"""
-    h.ear = .05; al, up = crown(h, .006, .062); a = h.at(al); x, y, z = h.P[:, 0], h.P[:, 1] - h.eyeY, h.P[:, 2]; s = lambda x, z: (x + .006 - .10 * (x * (.13 - z)).clip(-.004, .004)) / .037
-    groove = lambda x, z: np.exp(-((s(x, z) - np.round(s(x, z) - .5) - .5) / .13) ** 2); f = sm(.05, .12, z); top = sm(.05, .095, y) * f + sm(.06, .10, y) * (1 - f)
-    raise_(h, up * a * top * (.0095 + .0125 * f) * (1 - .42 * groove(x, z) * sm(.075, .062, np.abs(x))))
-    p = np.nan_to_num(h.pos); paint(h, al, .0035, .45, groove(p[..., 0], p[..., 2]) * (p[..., 1] > h.eyeY + .062) * (np.abs(p[..., 0]) < .072), np.array([1, .35, .16]))
+    h.ear = .05; al, up = crown(h, .006, .062); a = h.at(al); x, y, z = h.P[:, 0], h.P[:, 1] - h.eyeY, h.P[:, 2]; s = lambda x, z: (x + .008) / (.046 - .06 * (.12 - z).clip(0, .16))
+    groove = lambda x, z: np.exp(-((s(x, z) - np.round(s(x, z) - .5) - .5) / .2) ** 2); f = sm(.05, .12, z); top = sm(.048, .104, y) * f + sm(.06, .10, y) * (1 - f)
+    raise_(h, up * a * top * (.0095 + .0125 * f) * (1 - .55 * groove(x, z) * sm(.08, .066, np.abs(x))))
+    p = np.nan_to_num(h.pos); paint(h, al, .0045, .6, .55 * groove(p[..., 0], p[..., 2]) * sm(.055, .075, p[..., 1] - h.eyeY) * sm(.08, .066, np.abs(p[..., 0])), np.array([1, .3, .12]))
 
 def paint(h, al, r, amt, dark=None, way=1.):
     """light and dark in the hair, so it is hair and not a cap: clumps of r metres (drawn out along `way`), and `dark` where a parting runs"""
@@ -369,7 +369,7 @@ LM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'la
 # (matchBody.ts STAND of each first head: how tall he stands, his head joint, from there to the crown)
 STAND = dict(h1=(1.9329, 1.6424, .2385, 1.83), h4=(1.9024, 1.6391, .2192, None), h2=(1.9094, 1.6338, .221, None), h5=(1.9199, 1.6531, .2171, None), h6=(1.901, 1.6467, .2062, None))
 # (and what the real clip showed the sum above to be out by, standing: tests/star/matchBody.mts holds it to 4 mm)
-MEASURED = dict(h10=.0046, h13=-.005, h16=.0058, h18=-.004, h19=.0035, h22=-.0083, h23=.004, h12=.0045, h14=-.0028, h15=.0069)
+MEASURED = dict(h10=.0046, h17=-.0067, h13=-.005, h16=.0058, h18=-.004, h19=.0035, h22=-.002, h23=.004, h12=.0045, h14=-.0028, h15=.0069)
 def table(look, h):
     """toon/newHeads.ts: what the game must know about a new head (its measured face, its ear and chin, how high its hair stands), one line each"""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../lib/star/style3d/toon/newHeads.ts'); old = dict(re.findall(r'^  (h\d+): (\{.*\}),$', open(f).read(), re.M)) if os.path.exists(f) else {}
