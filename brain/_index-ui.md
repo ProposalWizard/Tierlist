@@ -42,6 +42,9 @@ FACT-UI-039 | 2D match look is final: view New, framing Zoom, 20 degrees; corner
 FACT-UI-045 | Match feel (the freeze, flash, thud and buzz on a kick) is simply the match for everyone; its New/Old switch is gone and an old "Old" choice on a phone is ignored. | ui
 FACT-UI-046 | Match moves open one at a time in a new career (headers and volleys after game 3, steer Pace 60, sprint Pace 65, dribble after game 4); power shot (Power 60), Call for it (Vision 60), step-over (Technique 65) and knuckleball (Power 70, Technique 60) open at the stat in every career. | career,ui
 FACT-UI-060 | Every phone with a graphics chip, Low 3D quality too, makes the main menu picture of your 3D player once and keeps it; the drawn man (your skin, hair, drawn face) stands in after 6 s, and stays with no WebGL, on slow software drawing, or after two page deaths. | three-d,ui
+FACT-UI-061 | Main theme pick is Under the lights (card B6); we need to work on more custom music. | ui
+FACT-UI-062 | The launch name of the game is Road to the Golden Ball. | ui
+FACT-UI-063 | How play first works: a guest's careers stay in the browser and move into the account on sign-in, whatever it already holds; the golden card asks after the first win, the first season or Today's goal, once a session at most. | career,ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui
@@ -60,4 +63,4 @@ RUL-UI-015 | Stats (with Records, Achievements, Contract), Shop, Training and St
 RUL-UI-016 | Rest is automatic in the career: there is no Rest button or trip to bed, every gym session counts as rested, and nothing a player must remember to do should make the game longer. | career,rule,ui
 RUL-UI-017 | The daily goal lives on Home as a short film of the goal to score, never inside the match; score it in a real match that day and the day's reward is paid. | process,rule,ui
 RUL-UI-018 | Breaking News must not look AI-made: a sports front cover with one huge word on the stand and YOU, the same player as on Home, in front of it; no glows, no scan-lines, no round portrait of a stranger. | ui,rule
-RUL-UI-019 | Play first on the website: nobody has to sign in to play; signing in is offered with a reward, on Home at good moments, at most once a session, always with Later; the careers played before always come along. | career,ui
+RUL-UI-019 | Road to the Golden Ball is play first: sign-in is offered, never forced, and the game gives reasons to sign in once you are playing. | rule,ui

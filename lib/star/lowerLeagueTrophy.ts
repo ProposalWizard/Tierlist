@@ -1,6 +1,6 @@
 import type { CareerState } from "./types";
 import { divisionOf, inLowerLeagueTrophy, type CareerDivision } from "./calendar";
-import { membershipOf, estimateClubStrength } from "./promotion";
+import { membershipOf, ratingFor } from "./promotion";
 import { sortLeague } from "./season";
 import { openCupWithByes, roundNamesFor, type CupState } from "./cups";
 
@@ -80,8 +80,14 @@ export function lowerLeagueTrophyField(career: CareerState): string[] {
  */
 export function leagueOneOrder(career: CareerState): string[] {
   if (divisionOf(career) === "league_one") return sortLeague(career.league).map(t => t.name);
-  return [...membershipOf(career).leagueOne]
-    .sort((a, b) => estimateClubStrength(career, b) - estimateClubStrength(career, a));
+  return strongestFirst(career, membershipOf(career).leagueOne);
+}
+
+/** Each club rated once, not once per comparison (that was a tenth of the time a new career took). */
+function strongestFirst(career: CareerState, clubs: string[]): string[] {
+  const members = membershipOf(career);
+  const by = new Map(clubs.map(c => [c, ratingFor(career, c, members)] as const));
+  return [...clubs].sort((a, b) => by.get(b)! - by.get(a)!);
 }
 
 /** The byes: the top of `order` still in the field, topped up by strength. */
@@ -94,8 +100,7 @@ export function lowerLeagueTrophyByes(career: CareerState, field: string[], orde
     if (inField.has(c) && !byes.includes(c)) byes.push(c);
   }
   if (byes.length < count) {
-    const rest = field.filter(c => !byes.includes(c))
-      .sort((a, b) => estimateClubStrength(career, b) - estimateClubStrength(career, a));
+    const rest = strongestFirst(career, field.filter(c => !byes.includes(c)));
     byes.push(...rest.slice(0, count - byes.length));
   }
   return byes;

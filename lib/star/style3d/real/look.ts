@@ -38,7 +38,7 @@ import { tierLookNew } from "../../three3d/tierLook";
 import { lightReachOff } from "../../three3d/lightReach";
 import { safeCompileAsync } from "../../three3d/safeCompile";
 import type { TexturePack } from "../texturePack";
-import { BIG_MATCH, BIG_SHADOW, DEFAULT_PLACE, type MatchPlace } from "./bigMatch";
+import { BIG_KEPT, BIG_MATCH, BIG_SHADOW, DEFAULT_PLACE, type MatchPlace } from "./bigMatch";
 import { PACK_SPECS, packStadium, type PackSpec } from "./packSpecs";
 
 /** Each of the three extra floodlight banks, as a share of the night "sun" (the fourth bank). */
@@ -399,7 +399,11 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   /** The sky's own light is on the scene; until then (or without it) plain light stands in (lights.ts skyStandIn). */
   let skyLit = false;
   /** The pack's pitch; in the match, on the match's own turf (the flat packs have no blades to calm). */
-  const layPitch = (lk: PitchDials) => pitch.setLook(o.play && !flat ? playPitch(tod, lk) : lk);
+  const layPitch = (lk: PitchDials) => {
+    if (!o.play || flat) { pitch.setLook(lk); return; }
+    const p = playPitch(tod, lk);
+    pitch.setLook(bigLook && p.turf?.rich ? { ...p, turf: { ...p.turf, rich: { ...p.turf.rich, kept: BIG_KEPT[place.size] } } } : p);
+  };
   /** The dials onto the lights, the grass and the bake (cheap: also run when the tuner turns one). */
   const applyDials = () => {
     p = lookParams(tod);

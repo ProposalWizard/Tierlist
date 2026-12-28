@@ -2,7 +2,7 @@
 id: FACT-UI-063
 type: fact
 client: ui
-tags: [ui]
+tags: [career, ui]
 status: live
 date: 2026-12-28
 source: "lib/guest/bringIn.ts:1-30"

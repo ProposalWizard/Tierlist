@@ -2,7 +2,7 @@
 id: PRO-KIB-001
 type: process
 client: kib
-tags: [career, style]
+tags: [career, style, client-kib]
 status: live
 date: 2026-11-08
 source: "tools/video-render/twin/README.md:23-47"

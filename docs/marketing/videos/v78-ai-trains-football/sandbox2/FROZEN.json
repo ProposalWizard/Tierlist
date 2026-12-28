@@ -1,0 +1,26 @@
+{
+ "frozen": "2026-12-28 14:31 UTC",
+ "why": "Rules first, then nobody touches them. Both AIs get THE-PROMPT-2.txt word for word.",
+ "sha256": {
+  "../THE-PROMPT-2.txt": "db5f5532e2f6127757924064a1a3d24268f23f8564a07ae7e4b909c1b039a833",
+  "RULES.md": "69896efc7509174f3c1941763924989a1365bdaf3f697ec235f1a653b5e152aa",
+  "pitch.py": "b81d2294795b5e8c72804e0930fd9ab956940c964c4da4f15032f88ebd22338b",
+  "brain.py": "0d6b88d348140912569cc1860c89a99d44046633a5f3ce388f9ac966e7a6185f",
+  "train.py": "16044efe3ed7c1edf40c50f204d466d8d4f64b11848c2df37da458d42f5675b9",
+  "train_plan.py": "c72474a39f58c86efb3c133b6328bf67214c3090a953200ba70baa327dc7b4ba",
+  "play.py": "b353cc1c4b5e462a5412103cc1327b76c5da221de426169633704e732a23f841",
+  "check_learner.py": "6eb2fb7e90b70f3d5177ccde319aeabf0bb2d7b116e415b2939dd93c1fea2f0e",
+  "learners/example.py": "8e83d3eb17730baa9cf550d08be7181e684bfb90643e995cc359e66ff42e20eb"
+ },
+ "changed": [
+  {
+   "when": "2026-12-28 14:36 UTC",
+   "what": "The score: more lights = the final starts 1-0 up, instead of one goal per light. So a 5-0 in lights can not kill the final. No real entry existed yet, and neither AI had been asked.",
+   "files": [
+    "../THE-PROMPT-2.txt",
+    "RULES.md",
+    "play.py"
+   ]
+  }
+ ]
+}

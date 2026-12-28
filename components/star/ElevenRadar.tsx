@@ -5,7 +5,8 @@
  * Harry, 20 Oct 2026, on the five-a-side test area's radar: "a cool PC layout
  * — try it for the game … the way the ball's moving across the pitch is very
  * cool." This is that radar for the real match, in the same look as
- * app/star-fiveaside-dev/FiveRadar.tsx (green stripes, your goal on the left,
+ * the old five-a-side page (deleted, card M58; pictures in
+ * docs/plans/2026-12-28-five-a-side-layout) (green stripes, your goal on the left,
  * the area the ball is in lit in the colour of whoever has it).
  *
  * It shows two things, and only what the match really knows:

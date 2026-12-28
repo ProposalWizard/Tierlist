@@ -72,7 +72,7 @@ The hub keeps the name, the time and the person's own words. A yes counts for ex
 | I'm making the Messi short now, it goes up tonight | `save_video` | makes it or changes it, and its page says that you are on it |
 | Write the script with me | `write` | keeps it. If somebody changed it meanwhile, nothing is overwritten |
 | Read the notes and fix them | `notes` | the open ones with their moment. It answers and ticks them off |
-| Put this file up as the next version | `upload` | one line to run that sends the file straight to the hub |
+| Put this file up as the next version | `upload` | one line to run that sends the file straight to the hub. It waits on **Edits** for a look. "This one is finished" puts it straight on **Ready to upload** |
 | Save this TikTok, the opening is great | `save_example` | goes to the swipe file, with why it works |
 | Schedule it for 9 on all the main accounts | `prepare_post` | shows the exact words for every account and waits for your yes |
 | Make TikTok 8pm. Cancel it. Try it again | `change_post` | says what changed, and whether it needs a new yes |
@@ -85,7 +85,7 @@ The hub keeps the name, the time and the person's own words. A yes counts for ex
 It also understands:
 
 - **Other words on one platform.** "On TikTok call it 'Did he mean it?'" is kept with the video, and every post takes it there.
-- **Who is on what.** "I'm on the Messi one" shows on the video's page. "I've stopped" takes it away. It also ends by itself: after a day, when the post is booked, or when a new version comes in.
+- **Who is on what.** "I'm on the Messi one" shows on the video's page. "I've stopped" takes it away. It also ends by itself: after a day, when the post is scheduled, or when a new version comes in.
 - **All of them at once.** "Which notes are still open?" needs no video. "What did the game dev bot send, and was it used?" lists what somebody brought.
 - **Further ahead.** "What's planned until the end of January?" The calendar goes up to 62 days.
 - **Taking it back.** "Put that away", "bring it back", "open that job again".
