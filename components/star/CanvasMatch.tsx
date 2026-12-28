@@ -4628,7 +4628,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
                 : d.phase === "jockey" && d.show ? [{ x: d.x + d.show * 1.3, y: d.y + 0.3, dir: d.show, tell: null }] : []),
               rings: td.mates.map((m) => ({ x: m.x, y: m.y, color: PASS_RING[passBand(m.difficulty)] })),
               rate: phaseRef.current === "tdDribble" ? td.timeScale : 1,
-              ...(td.takeOn && td.phase === "clear" ? { through: true } : {}),
+              ...(td.takeOn ? { bare: true, through: td.phase === "clear" } : {}),
             },
           });
         } catch (e) {

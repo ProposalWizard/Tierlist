@@ -117,6 +117,7 @@ export function createSkillPlay(T: Three, root: THREE.Object3D, loader: { loadAs
     marks.visible = !!run;
     if (!run) return;
     const { y, x0, x1 } = run.line;
+    line.visible = !run.bare;
     line.position.set((x0 + x1) / 2 - CX, 0.015, y - 1.1);
     line.scale.set(Math.max(1, x1 - x0), 2.2, 1);
     heads.forEach((m, i) => {
