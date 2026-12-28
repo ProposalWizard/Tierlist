@@ -56,11 +56,11 @@ export default function MssDev() {
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
   // ?foot=left: kick with the left (a career uses the foot on the profile)
   useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);
-  // ?ball=cross (ballTypes.ts), &side=left: a ball that comes to you, hit from your own eyes. Play it on Volley or Header.
+  // ?ball=cross (ballTypes.ts), &side=left, &level=0 (bottom of the ladder) to 1 (top): a ball that comes to you, hit from your own eyes. Play it on Volley or Header.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), id = q.get("ball");
     if (!id) return;
-    setTestBall(id, q.get("side") === "left" ? -1 : 1); setTestAirControl("eyes");
+    setTestBall(id, q.get("side") === "left" ? -1 : 1, Number(q.get("level") ?? 0)); setTestAirControl("eyes");
     return () => { setTestBall(null); setTestAirControl(null); };
   }, []);
   // ?vision=99: how far you can turn your head on the kick screen

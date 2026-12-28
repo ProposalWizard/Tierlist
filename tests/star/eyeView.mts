@@ -8,28 +8,32 @@ let n = 0, bad = 0;
 const ok = (v: boolean, w: string) => { n++; if (!v) { bad++; if (bad < 12) console.log("  BAD", w); } };
 const RAD = Math.PI / 180, wrap = (a: number) => ((a + 540) % 360) - 180, ASP = 366 / 752, DT = 1 / 60;
 const lines: string[] = [];
-for (const b of BALL_TYPES) for (const side of [1, -1] as const) {
-  let gone = 0, longest = 0;
+for (const b of BALL_TYPES) for (const side of [1, -1] as const) for (const level of [0, 1]) {
+  let gone = 0, half = 0, goal = 0, deep = 0;
   for (const [x, y] of [[28, 9], [34, 9], [40, 13], [44.5, 10], [24, 12]]) {
-    const p = ballPath(b, { x, y }, side), id = `${b.id} ${side} (${x},${y})`;
+    const p = ballPath(b, { x, y }, side, level), id = `${b.id} ${side} level ${level} (${x},${y})`;
     ok(Math.hypot(p.at(p.durS).x - x, p.at(p.durS).y - y) < 1e-6, id + ": reaches you");
     for (const calm of [false, true]) {
       let last: number | null = null, out = 0;
       for (let t = -EYE.preS; t <= p.durS + 0.08; t += DT) {
-        const a: EyeBall = { t, D: p.durS, spot: { x, y }, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, calm), q = eyeBall(a);
+        const a: EyeBall = { t, D: p.durS, spot: { x, y }, from: p.at(0), at: p.at }, v = eyeCam(a, 0.15, calm, undefined, ASP), q = eyeBall(a);
         ok(Number.isFinite(v.pos[0] + v.pos[2] + v.look[1] + v.fov), id + ": real numbers");
         ok(v.pos[1] === EYE.up, id + ": your eyes stay at your height");
         ok(Math.hypot(v.pos[0] - q.x, v.pos[2] - q.y) > 1.2, id + ": the ball never goes through you");
         const yaw = Math.atan2(v.look[0] - v.pos[0], v.pos[2] - v.look[2]) / RAD;
         if (last !== null) ok(Math.abs(wrap(yaw - last)) / DT <= (calm ? EYE.calmRate : EYE.rate) + 0.6, id + ": head turns no faster than it may");
         last = yaw;
+        if (calm) continue;
         const across = (X: number, Y: number) => { const d = wrap(Math.atan2(X - v.pos[0], v.pos[2] - Y) / RAD - yaw); return Math.abs(d) > 85 ? 9 : Math.abs(Math.tan(d * RAD)) / (Math.tan((v.fov / 2) * RAD) * ASP); };
-        if (!calm) { if (across(q.x, q.y) > 1) { out += DT; ok(t < p.durS - 0.3, id + `: in the picture for the last 0.3 s (${(t - p.durS).toFixed(2)})`); } if (Math.abs(t - p.durS) < DT / 2) ok(across(34, 0) < 0.9, id + ": the goal is in the picture as you hit it"); }
+        const w = across(q.x, q.y);
+        if (w > 1) { out += DT; ok(t < p.durS - 0.35, id + `: in the picture for the last 0.35 s (${(t - p.durS).toFixed(2)})`); }
+        if (t > p.durS / 2) { half = Math.max(half, w); if (level === 0) ok(w <= 0.7, id + `: in the middle 70% from half way (${w.toFixed(2)})`); }
+        if (Math.abs(t - p.durS) < DT / 2) { const g = Math.max(across(30.34, 0), across(37.66, 0)); goal = Math.max(goal, g); if (level === 0) ok(g < 0.99, id + `: both posts in as you hit it (${g.toFixed(2)})`); }
       }
-      if (!calm) { gone += out / 5; longest = Math.max(longest, out); }
+      if (!calm) { gone = Math.max(gone, out); deep = Math.max(deep, p.durS); }
     }
   }
-  lines.push(`${b.name} ${side > 0 ? "right" : "left"}: ${ballPath(b, { x: 34, y: 10 }, side).durS.toFixed(2)} s, out of the picture ${gone.toFixed(2)} s (most ${longest.toFixed(2)})`);
+  lines.push(`${b.name}, ${side > 0 ? "right" : "left"}, ${level ? "top" : "bottom"}: ${ballPath(b, { x: 34, y: 10 }, side, level).durS.toFixed(2)} s, out of the picture ${gone.toFixed(2)} s at most, from half way within ${(half * 100).toFixed(0)}%, posts ${(goal * 100).toFixed(0)}%`);
 }
 // the drawn clock: 0 at 0, there at D, only ever forward
 for (const D of [0.6, 1, 1.5, 2.2]) { ok(Math.abs(eyeBallT(D, D) - D) < 1e-9 && eyeBallT(0, D) === 0, "clock ends"); let l = -1; for (let t = 0; t < D + 0.3; t += 0.01) { const u = eyeBallT(t, D); ok(u >= l && u - l < 0.05 || l < 0, "clock runs on"); l = u; } }

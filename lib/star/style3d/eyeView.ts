@@ -16,16 +16,19 @@ import { CX } from "../pitch";
 
 export const EYE = {
   /** Your eyes (m), how far off the ball they are as you hit it, and how much further back you start. */
-  up: 1.62, back: 1.8, run: 10,
+  up: 1.62, back: 1.8, run: 11,
   /** The ball comes in this far to the crosser's side of straight ahead (degrees), you having started this far round the other way. */
-  side: 15, side0: -40,
-  /** Where your head ends: this far to the crosser's side of the goal's middle; and on the way it is this far in front of the ball (under 0: behind it, so it has less far to go). */
-  end: 16, ahead: -8,
+  side: 10, side0: -50,
+  /** Where your head ends: this far to the crosser's side of the goal's middle, as you see it from there; and on the way it is this far in front of the ball (under 0: behind it, so it has less far to go). */
+  end: 0, ahead: -8,
   /** The fastest your head turns by itself (degrees a second), and with reduced motion. */
   rate: 60, calmRate: 36,
+  /** A ball too quick for that turn: your head stops short of the goal rather than lose the ball. It has this share of the ball's flight to turn in, and this much more (s). */
+  turnOf: 1, turnS: 0.1,
   /** The ball slows over this long before it gets to you (s), down to this share of its pace. */
-  slowS: 1.2, slowTo: 0.05,
-  /** How open the lens is while it comes and as it arrives (degrees, up and down the picture). */
+  slowS: 1.7, slowTo: 0.05,
+  /** The lens (degrees, up and down the picture): on the man who has the ball, close enough to see him hit it; then open while the ball comes; then as it arrives, opened further (never past fovMax) until both posts are in with `room` (degrees) to spare. */
+  fov0: 46, openTo: 0.4, fovMax: 96, room: 3,
   fov: 98, fovAt: 76, /** …and never wider than this across, so a wide screen does not stretch at its edges. */ across: 88,
   /** Where the ball is in the picture as you hit it, share from the top: low on you, over your eyes. */
   lowFr: 0.7, highFr: 0.33,
@@ -57,6 +60,11 @@ function setUp(a: EyeBall): { g0: number; sg: number } {
   const g0 = Math.atan2(CX - a.spot.x, a.spot.y), f = Math.atan2(a.from.x - a.spot.x, a.spot.y - a.from.y);
   return { g0, sg: Math.sign(Math.sin(f - g0)) || 1 };
 }
+/** From where you hit it: the goal's middle (degrees from `g0`) and half its width. */
+function goalFrom(a: EyeBall, s: { g0: number; sg: number }): { mid: number; half: number } {
+  const q = eyeAt(a, s, a.D), b = (x: number) => wrap((Math.atan2(x - q.x, q.y) - s.g0) / RAD), l = b(CX - 3.66), r = b(CX + 3.66);
+  return { mid: (l + r) / 2, half: Math.abs(r - l) / 2 };
+}
 function eyeAt(a: EyeBall, s: { g0: number; sg: number }, t: number): P2 {
   const k = smooth((t + EYE.preS) / (a.D + EYE.preS)), b = EYE.back + EYE.run * (1 - k), A = s.g0 + s.sg * (EYE.side + (EYE.side0 - EYE.side) * (1 - k)) * RAD;
   return { x: a.spot.x - Math.sin(A) * b, y: a.spot.y + Math.cos(A) * b };
@@ -65,10 +73,12 @@ function eyeAt(a: EyeBall, s: { g0: number; sg: number }, t: number): P2 {
 const N = 120, SOFT = 11;
 /** Your head's turn for the whole ball, worked back from the goal so that it never has to hurry. */
 function headTurn(a: EyeBall, s: { g0: number; sg: number }, rate: number): (t: number) => number {
-  const t0 = -EYE.preS, dt = (a.D + EYE.preS + 0.2) / N, raw: number[] = new Array(N + 1);
+  const q0 = eyeAt(a, s, 0), b0 = a.at(0), goal = goalFrom(a, s).mid + s.sg * EYE.end;
+  const short = s.sg * (wrap((Math.atan2(b0.x - q0.x, q0.y - b0.y) - s.g0) / RAD) - goal) - rate * (EYE.turnOf * a.D + EYE.turnS);
+  const t0 = -EYE.preS, end = goal + s.sg * Math.max(0, short), dt = (a.D + EYE.preS + 0.2) / N, raw: number[] = new Array(N + 1);
   for (let i = N; i >= 0; i--) {
     const t = t0 + i * dt;
-    if (i === N || t >= a.D - 0.03) { raw[i] = s.sg * EYE.end; continue; }
+    if (i === N || t >= a.D - 0.03) { raw[i] = end; continue; }
     const b = a.at(eyeBallT(t, a.D)), q = eyeAt(a, s, t), be = wrap((Math.atan2(b.x - q.x, q.y - b.y) - s.g0) / RAD);
     const d = be - s.sg * EYE.ahead - raw[i + 1];
     raw[i] = raw[i + 1] + Math.sign(d) * Math.min(Math.abs(d), rate * dt);
@@ -85,7 +95,9 @@ function headTurn(a: EyeBall, s: { g0: number; sg: number }, rate: number): (t: 
 /** Your eyes at this moment. `ballR`: the drawn ball's radius (its middle stands that much over the match's height). `look`: your own turn of the head on top (degrees, + = right and up). */
 export function eyeCam(a: EyeBall, ballR: number, calm = false, look: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 }, aspect = 0.49): EyeCam {
   const s = setUp(a), q = eyeAt(a, s, a.t), turn = headTurn(a, s, calm ? EYE.calmRate : EYE.rate)(a.t);
-  const k = smooth((a.t - 0.45 * a.D) / (0.55 * a.D)), fov = Math.min(EYE.fov + (EYE.fovAt - EYE.fov) * k, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
+  const k = smooth((a.t - 0.45 * a.D) / (0.55 * a.D)), open = smooth((a.t + 0.1) / (EYE.openTo * a.D + 0.1));
+  const fovAt = Math.max(EYE.fovAt, Math.min(EYE.fovMax, (2 * Math.atan(Math.tan((goalFrom(a, s).half + EYE.end + EYE.room) * RAD) / aspect)) / RAD));
+  const wide = EYE.fov + (fovAt - EYE.fov) * k, fov = Math.min(EYE.fov0 + (wide - EYE.fov0) * open, (2 * Math.atan(Math.tan((EYE.across / 2) * RAD) / aspect)) / RAD);
   const drop = a.at(a.D).z + ballR - EYE.up;
   const at = Math.atan2(drop, EYE.back) + Math.atan((2 * (drop > -0.2 ? EYE.highFr : EYE.lowFr) - 1) * Math.tan((fov / 2) * RAD));
   const pitch = 3 * RAD + (at - 3 * RAD) * k + look.pitch * RAD, yaw = s.g0 + (turn + look.yaw) * RAD, c = Math.cos(pitch);
