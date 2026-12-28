@@ -37,6 +37,8 @@ const SIDE_M = 0.8, HEAD_M = 1.8, FEET_M = 0.8;
 const SOFTER = [[0.4, 300, 0.5], [0.45, 250, 0.6], [0.5, 200, 0.65], [0.5, 200, 0.75], [0.5, 200, 0.85], [0.5, 200, 0.95], [0.5, 180, 1.05], [0.55, 150, 1.1], [0.6, 100, 1.1], [0.7, 80, 1.1], [0.9, 60, 1.1], [1.2, 30, 1.1]]
   .map(([smoothS, hold, letGoS]) => ({ smoothS, hold, letGoS }));
 const MAX_KICK = 52, GLIDE_W = 0.2, FIXED_W = 1e8;
+/** A called offside: how long the picture takes to come to rest at the end (s), and how firmly. */
+const REST_S = 0.7, REST_HOLD = 0.05;
 /** The same for the width. */
 const ZOOM = { smoothS: 0.35, hold: 100, letGoS: 0.5 };
 
@@ -59,8 +61,8 @@ export interface PassPlanIn {
 
 interface Want { p: Vec2; ball: boolean; slack: number }
 
-/** Solve (lam·D2'D2 + diag(w)) c = w·target: the smoothest path near its targets. */
-function smoothest(target: number[], w: number[], lam: number): number[] {
+/** Solve (lam·D2'D2 + diag(w)) c = w·target: the smoothest path near its targets; `still` (per sample) also holds it from moving on to the next one. */
+function smoothest(target: number[], w: number[], lam: number, still?: number[]): number[] {
   const m = target.length;
   const d0 = new Array<number>(m).fill(0), d1 = new Array<number>(m).fill(0), d2 = new Array<number>(m).fill(0);
   for (let i = 0; i < m; i++) d0[i] = w[i];
@@ -68,6 +70,7 @@ function smoothest(target: number[], w: number[], lam: number): number[] {
     d0[i] += lam; d0[i + 1] += 4 * lam; d0[i + 2] += lam;
     d1[i] -= 2 * lam; d1[i + 1] -= 2 * lam; d2[i] += lam;
   }
+  if (still) for (let i = 0; i + 1 < m; i++) { d0[i] += still[i]; d0[i + 1] += still[i]; d1[i] -= still[i]; }
   // LDL' of a five-diagonal matrix.
   const D = new Array<number>(m), a = new Array<number>(m).fill(0), b = new Array<number>(m).fill(0), y = new Array<number>(m);
   for (let i = 0; i < m; i++) {
@@ -125,6 +128,8 @@ export function aimAtThePass(o: PassPlanIn): { cx: number[]; cy: number[]; w: nu
     const len = land === null ? n + 1 : land + pad;
     const target: number[] = [], w: number[] = [];
     for (let i = 0; i < len; i++) { const fixed = land !== null && i >= land; target.push(fixed ? end : glide[i]); w.push(fixed ? FIXED_W : GLIDE_W); }
+    // A called offside lands on no chance, but its picture is the one kept: it comes to rest there.
+    const still = land === null ? glide.map((_, i) => lam * REST_HOLD * Math.max(0, 1 - ((n - i) * step) / REST_S) ** 3) : undefined;
     let c = target.slice();
     for (let it = 0; it < 14; it++) {
       const tg = target.slice(), ww = w.slice();
@@ -134,7 +139,7 @@ export function aimAtThePass(o: PassPlanIn): { cx: number[]; cy: number[]; w: nu
         const hold = firm * (land === null ? 1 : Math.min(1, (land - i) * step / letGoS) ** 2);
         tg[i] = (GLIDE_W * glide[i] + hold * e) / (GLIDE_W + hold); ww[i] = GLIDE_W + hold;
       }
-      c = smoothest(tg, ww, lam);
+      c = smoothest(tg, ww, lam, still);
     }
     return glide.map((_, i) => (land !== null && i >= land ? end : c[i]));
   };

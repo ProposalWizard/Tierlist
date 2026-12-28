@@ -335,8 +335,8 @@ export interface LiveRadarReading {
 }
 
 /**
- * A TEST PAGE READING THE LIVE RADAR (the PC match + radar page,
- * /star-pc-match-dev). The live radar is drawn inside the real match's
+ * A PAGE READING THE LIVE RADAR (the old PC match test page did; it went
+ * with card M62, and no page wraps the match in this today). The live radar is drawn inside the real match's
  * commentary from the unseen match's own minutes; a page that wants those
  * minutes for a bigger radar of its own wraps the match in this and is
  * handed exactly what the live radar was handed, every time it draws.

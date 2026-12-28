@@ -19,7 +19,7 @@ import { Player, shapeOf, WriteBar, type Screen } from "./Player";
 import css from "./review.module.css";
 import { draftOf, RoomProvider, setDraft, type NoteRow, type Room, type Tool } from "./room";
 import { Stills } from "./Stills";
-import { Versions } from "./Versions";
+import { Versions, Yes } from "./Versions";
 import { Write } from "./Write";
 const Upload = soon(() => import("../library/Upload").then((m) => ({ default: m.Upload })));
 
@@ -94,7 +94,7 @@ function Screening({ data, onUpload }: { data: VideoPart["data"]; onUpload: () =
   useIdle(room, !!full && !side && !tool);
 
   const value = useMemo<Room>(() => ({ video, versions, version, still, deck, notes, picked, pick, open, page, turn: setPage, tool, setTool, ink, setInk, start: begin, stop, writing, phone, link }), [video, versions, version, still, deck, notes, picked, pick, open, page, tool, ink, begin, stop, writing, phone, link]);
-  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <WriteBar onStart={begin} />, behind = came === newest.id && version.id !== newest.id;
+  const screen: Screen = { full: !!full, onFull, side, onSide: () => setSide((x) => !x) }, bar = phone && !writing && !full && <div className={css.answer}><WriteBar onStart={begin} /><Yes /></div>, behind = came === newest.id && version.id !== newest.id;
   return (
     <RoomProvider value={value}>
       <div style={writing ? { minHeight: held } : undefined}>

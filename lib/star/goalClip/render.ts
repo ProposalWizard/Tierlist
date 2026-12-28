@@ -25,7 +25,7 @@ import {
 } from "../sprites";
 import { outfieldSpriteClip, keeperDiveClipNew, sideOfDive } from "../sprite3dAnim";
 import type { SaveResult, BallActionKind, BallActionMode } from "../canvasEngine";
-import { drawFigureAt, figureRForHeight } from "../fiveASide/render";
+import { drawFigureAt, figureRForHeight } from "../figureRender";
 import { DEFAULT_FACE_STYLE } from "../faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "../fakeFaceStyle";
 import { frameAt, trackDuration, type GoalTrack, type FrameState } from "./track";

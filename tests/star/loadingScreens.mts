@@ -202,7 +202,8 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   // never a blink: the shortest it can ever be on the phone (a skip at 1 s, ready) is still over 2 s
   check(upFor(0, I.skipAfter) >= 2000, `shortest intro ${upFor(0, I.skipAfter)} ms`);
   const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
-  check(/lc-intro-crest/.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (crest, skip hint, last beat)");
+  // the crest went with the old trophy pictures (28 Dec 2026, card B2): every opening now has its own cup and a title that lands
+  check(/<LiftMotion /.test(boot) && /<RoarMotion /.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (the picture, skip hint, last beat)");
   check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
 }
 
@@ -216,6 +217,65 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   prepareTapCheer(); playTapCheer(); // no window: silent, never throws
   const page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
   check((page.match(/playTapCheer\(\)/g) ?? []).length === 2 && !/startIntroCheer/.test(page), "the tap and the keys both set it off, and nothing starts it before");
+}
+
+// ── THE OPENING'S SOUND (card B3; Harry, 28 Dec 2026: "no sound in the opening"): with the picture where the browser
+//    allows it, never late, never out of step, nothing downloaded where it is refused ──
+{
+  const vm = await import("node:vm");
+  const { INTRO_SOUND: I, introSoundUrl, introSoundScript } = await import("../../lib/star/loading/introSound");
+  const { OPENINGS } = await import("../../lib/star/loading/openings");
+  for (const o of OPENINGS) {
+    const f = path.join(root, "public", introSoundUrl(o.id));
+    check(fs.existsSync(f), `${introSoundUrl(o.id)} missing (scripts/loading-stills/intro-sound.py)`);
+    if (fs.existsSync(f)) check(fs.statSync(f).size < 80_000, `${o.name}'s sound is ${Math.round(fs.statSync(f).size / 1024)} KB`);
+  }
+  const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), css = fs.readFileSync(path.join(root, "components/star/loading/curtain.css"), "utf8");
+  // the hit is where the title lands: its punch starts at .95 s and hits its size 70 % of the way through 620 ms
+  check(/lc-im-punch 620ms [^;]* \.95s/.test(css) && Math.abs(0.95 + 0.62 * 0.7 - I.hit) < 0.05 && I.join < I.hit, "the hit lands with the title");
+  check(I.flash >= I.length && I.length <= 6, "the last beat's flash is its own piece of the file");
+
+  // the page's own script, in a pretend browser: what it plays, and when
+  const run = async (o: { state: "running" | "suspended"; store?: Record<string, string>; opening?: string; up: number; runsAt?: number }) => {
+    let now = 0; const asked: string[] = [], played: number[] = []; let made = 0, change: () => void = () => {};
+    const wait = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); };
+    class Ctx {
+      state = o.state; currentTime = 0; destination = {};
+      constructor() { made++; }
+      addEventListener(_: string, f: () => void) { change = f; }
+      createBufferSource() { return { buffer: null, connect() {}, start: (_w: number, from: number) => played.push(+from.toFixed(2)) }; }
+      createGain() { return { gain: { setValueAtTime() {}, linearRampToValueAtTime() {} }, connect() {} }; }
+      decodeAudioData(_d: unknown, ok: (b: unknown) => void) { ok({}); }
+    }
+    const win: Record<string, unknown> = { AudioContext: Ctx };
+    const el = { getAttribute: () => o.opening ?? "boot-icon-motion" };
+    vm.runInNewContext(introSoundScript, {
+      window: win, localStorage: { getItem: (k: string) => o.store?.[k] ?? null }, navigator: {}, document: { querySelector: () => el }, performance: { now: () => now },
+      fetch: (u: string) => { asked.push(u); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve({}) }); }, Promise,
+    });
+    await wait();
+    const events: [number, () => void][] = [[o.up, () => (win.__kibIntroUp as (() => void) | undefined)?.()]];
+    if (o.runsAt != null) events.push([o.runsAt, () => { (win.__kibAudio as Ctx).state = "running"; change(); }]);
+    for (const [t, f] of events.sort((a, b) => a[0] - b[0])) { now = t; f(); await wait(); }
+    return { made, asked, played };
+  };
+  const off = await run({ state: "running", store: { "star-sfx-on": "off" }, up: 300 });
+  check(off.made === 0 && !off.asked.length && !off.played.length, "Sound effects off: nothing at all");
+  const old = await run({ state: "running", store: { "star-ui-version": "old" }, up: 300 });
+  check(old.made === 0 && !old.played.length, "the Old UI stays silent");
+  const yes = await run({ state: "running", up: 300, opening: "boot-trophy-roar" });
+  check(yes.asked.join() === introSoundUrl("boot-trophy-roar") && yes.played.join() === "0", `allowed: its own track, from the start, with the picture (${yes.asked} ${yes.played})`);
+  const no = await run({ state: "suspended", up: 300 });
+  check(!no.asked.length && !no.played.length, "refused: silent, and nothing downloaded for it");
+  const mid = await run({ state: "suspended", up: 300, runsAt: 900 });
+  check(mid.played.join() === "0.6", `allowed 0.6 s in: it joins where the picture is (${mid.played})`);
+  const late = await run({ state: "suspended", up: 300, runsAt: 1500 });
+  check(!late.played.length && !late.asked.length, "allowed too late for the hit: it stays silent");
+  // the picture never waits for it, and only the opening on show calls it in
+  check(!/await|decodeAudio|introSound/.test(/const ICON_READY = `[^`]+`/.exec(boot)?.[0] ?? "await") && /getAttribute\("data-opening"\)==="boot-icon-motion"&&window\.__kibIntroUp/.test(boot), "the picture tells the sound, never the other way round");
+  // a silent opening: the tap brings the hit with the crowd; a heard one brings only the crowd
+  const cheer = fs.readFileSync(path.join(root, "lib/star/loading/introCheer.ts"), "utf8"), snd = fs.readFileSync(path.join(root, "lib/star/loading/introSound.ts"), "utf8");
+  check(/playTapHit\(running\)/.test(cheer) && /export function playTapHit[^{]*\{\s*if \(!hit \|\| introHeard\(\)\) return;/.test(snd), "the tap's hit only after a silent opening");
 }
 
 // ── THE APP ICON AS A MOTION GRAPHIC (boot-icon-motion; Harry, 28 Nov 2026, 13:25) ──
@@ -249,6 +309,8 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(/\.lc-im-dark \{[^}]*opacity: 1/.test(css) && /\.lc-im\[data-ready\] \.lc-im-dark \{[^}]*opacity: 0/.test(css), "dark until ready, then the dark lifts");
   check(/\.lc-im-word \{[^}]*opacity: 0/.test(css) && /\.lc-im\[data-ready\] \.lc-im-word \{[^}]*animation: lc-im-punch/.test(css), "the title punches in only once the picture is up");
   check(/\.lc-root\.lc-intro-finale \.lc-im-burst/.test(css), "its last beat is a gold flash");
+  // the title arrives once and stays: a shine that redrew the letters made it drop out for single frames (28 Dec 2026)
+  check(/<Title \/>/.test(boot) && !/background-position/.test(css.slice(css.indexOf(".lc-im-word {"), css.indexOf(".lc-im-burst {"))) && /@keyframes lc-mo-shine \{[^\n]*translate3d/.test(css), "the title's shine only slides, it never redraws the letters");
   // the game only fetches the chosen opening's pictures
   check(/BOOT_IMAGES = POOL\.flatMap\(firstLoadImages\)/.test(boot) && /IDS\.includes\(id\)/.test(boot), "only the chosen opening is drawn and preloaded");
 }

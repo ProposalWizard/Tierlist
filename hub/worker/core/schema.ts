@@ -120,4 +120,8 @@ CREATE INDEX published_link ON published (link) WHERE link IS NOT NULL;
   /* posts.again: what somebody was asked about when they ticked "post it again" (askedAbout in ./views.ts). */ `
 ALTER TABLE posts ADD COLUMN again TEXT;
 `,
+  /* 5: "ready" stands between review and scheduled since 28 December: Edits shows what somebody has to look at, Ready to upload what is finished. What was made before the hub is finished
+     (its film is still elsewhere), and so is a video whose newest cut has its yes. */ `
+UPDATE videos SET stage='ready' WHERE stage='review' AND (latestVersionId IS NULL OR approvedVersionId=latestVersionId);
+`,
 ];

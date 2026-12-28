@@ -354,47 +354,13 @@
 /* the picture opens up from the screen's own dark (no separate black layer: one drew as a black box in a corner before the page had its size) */
 .lc-root[data-intro] .lc-boot-v { animation: lc-intro-open 650ms ease-out 80ms both; }
 @keyframes lc-intro-open { from { opacity: 0; } to { opacity: 1; } }
-.lc-intro-crest { position: absolute; left: 50%; top: calc(6% + env(safe-area-inset-top)); width: 64px; height: 64px; margin-left: -32px; z-index: 6;
-  border-radius: 50%; background: radial-gradient(60% 55% at 40% 35%, #1f2a44, #0a0f1c); box-shadow: 0 0 0 2px #facc15, 0 0 0 5px rgba(250,204,21,.25), 0 10px 30px rgba(0,0,0,.6);
-  animation: lc-intro-drop 700ms cubic-bezier(.2,1.4,.4,1) 300ms both; }
-.lc-intro-crest img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; animation: lc-intro-roll 900ms cubic-bezier(.2,.9,.3,1) 450ms both; }
-@keyframes lc-intro-drop { from { opacity: 0; transform: translate3d(0,-40px,0) scale(.6); } to { opacity: 1; transform: none; } }
-@keyframes lc-intro-roll { from { opacity: 0; transform: translate3d(-70vw,0,0) rotate(-720deg); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
-.lc-root[data-intro] .lc-bt-word { animation: lc-intro-rise 900ms cubic-bezier(.2,.8,.2,1) 800ms backwards; }
-@keyframes lc-intro-rise { from { opacity: 0; transform: translate3d(0,26px,0) scale(.96); letter-spacing: .02em; } to { opacity: 1; transform: none; } }
-.lc-root[data-intro] .lc-bt-word h1 span { position: relative; overflow: hidden; display: block; }
-.lc-intro-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(105deg, transparent 10%, rgba(255,250,220,.85) 50%, transparent 90%); mix-blend-mode: overlay;
-  transform: translate3d(-120%,0,0); animation: lc-sheen 900ms ease-in-out 1300ms both; pointer-events: none; }
 .lc-intro-skip { position: absolute; left: 0; right: 0; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 32; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.62);
   opacity: 0; animation: lc-in 400ms ease-out 1000ms both; }
-.lc-intro-flash { position: absolute; left: 50%; top: calc(6% + 32px + env(safe-area-inset-top)); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 7; pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side, rgba(255,247,214,1), rgba(250,204,21,.55) 40%, transparent); }
-.lc-root.lc-intro-finale .lc-intro-flash { animation: lc-intro-flash 600ms ease-out both; }
-@keyframes lc-intro-flash { 0% { opacity: 0; transform: scale(1); } 25% { opacity: 1; transform: scale(30); } 100% { opacity: 0; transform: scale(90); } }
 .lc-root.lc-intro-finale .lc-bt-word, .lc-root.lc-intro-fade .lc-bt-word { transform: scale(1.06); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 .lc-root.lc-intro-finale .lc-intro-skip, .lc-root.lc-intro-fade .lc-intro-skip { visibility: hidden; }
 .lc-root.lc-intro-fade { opacity: 0; transition: opacity 450ms ease-in-out; pointer-events: none; }
 
-/* ── THE TROPHY LIFT OPENING (28 Nov 2026; components/star/loading/BootScreen.tsx) ──
-   Our own 3D lift, two stills: the first slowly pushing in, the second taking over at 1.7 s; a golden-hour
-   grade and a low sun over them; flashes popping in the stands; gold confetti falling; the title over the
-   bottom third. Transforms and opacity only. */
-.lc-tr { background: #2a1a0c; }
-.lc-tr-bg { position: absolute; inset: -4%; background-image: var(--tall); background-size: cover; background-position: center 38%; will-change: transform, opacity; }
-/* a computer, or anything wider than it is tall: the wide stills, where his head and the cup are over the title (card B2) */
-@media (min-aspect-ratio: 1/1) { .lc-tr-bg { background-image: var(--wide); background-position: center 30%; } }
-.lc-tr-bg.a { animation: lc-tr-push 4.2s cubic-bezier(.2,.6,.3,1) both; }
-.lc-tr-bg.b { opacity: 0; animation: lc-tr-push2 4.2s ease-out 1.7s both, lc-tr-in 700ms ease-out 1.7s both; }
-@keyframes lc-tr-push { from { transform: scale(1.12) translate3d(0, 2%, 0); } to { transform: scale(1.0); } }
-@keyframes lc-tr-push2 { from { transform: scale(1.06); } to { transform: scale(1.0) translate3d(0, -1%, 0); } }
-@keyframes lc-tr-in { from { opacity: 0; } to { opacity: 1; } }
-/* golden hour: warm over the sky, the light from low and to the right, the pitch kept green */
-.lc-tr-grade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
-  background: linear-gradient(180deg, rgba(255,150,40,.95) 0%, rgba(255,170,70,.75) 35%, rgba(255,200,120,.35) 60%, rgba(60,30,0,.25) 100%); }
-.lc-tr-sun { position: absolute; right: -25%; top: -12%; width: 110%; height: 70%; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(closest-side, rgba(255,214,140,.75), rgba(255,170,80,.28) 45%, transparent 75%); animation: lc-glow 3.2s ease-in-out infinite alternate; }
-.lc-tr-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 85% at 50% 42%, transparent 55%, rgba(20,8,0,.6) 100%),
-  linear-gradient(180deg, transparent 52%, rgba(16,8,2,.55) 74%, rgba(10,5,0,.85) 100%); }
+/* camera flashes and confetti, shared by every opening (the two you win: trophies.css) */
 .lc-tr-flash { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(closest-side, #fff, rgba(255,255,255,.55) 35%, transparent); mix-blend-mode: screen;
   animation: lc-tr-pop 2.6s ease-out var(--d) infinite; }
@@ -402,18 +368,6 @@
 .lc-tr-conf { position: absolute; top: -4%; width: 7px; height: 12px; border-radius: 1px; opacity: .95; pointer-events: none;
   animation: lc-tr-fall var(--dur) linear var(--d) infinite both; will-change: transform; }
 @keyframes lc-tr-fall { from { transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg); } to { transform: translate3d(-30px, 112vh, 0) rotate(var(--r)) rotateX(720deg); } }
-/* the title over the bottom third, gold, on the warm light */
-.lc-tr .lc-bt-word { top: auto; bottom: calc(15% + env(safe-area-inset-bottom)); }
-.lc-tr .lc-bt-word .lc-caps { color: #ffe7a8; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
-.lc-tr .lc-bt-word h1 { color: #fff; text-shadow: 0 4px 18px rgba(60,25,0,.8), 0 0 30px rgba(255,190,80,.35); }
-.lc-tr .lc-bt-word h1 span { color: #ffc93c; }
-/* the crest sits over the lift's sky; the skip hint under the title */
-.lc-root[data-opening^="boot-trophy"] .lc-intro-skip { bottom: calc(52px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
-/* the warm end of the day on our stills (their sky is a clear blue): the picture itself warmed, the sky to amber */
-.lc-tr-bg { filter: sepia(.6) saturate(1.55) hue-rotate(-5deg) brightness(1.04) contrast(1.06); }
-/* the trophy is the crest here: no crest disc over its sky; the last beat's gold flash bursts from the cup */
-.lc-root[data-opening^="boot-trophy"] .lc-intro-crest { display: none; }
-.lc-root[data-opening^="boot-trophy"] .lc-intro-flash { top: 44%; }
 
 /* ── THE APP ICON AS A MOTION GRAPHIC (boot-icon-motion; Harry, 28 Nov 2026, 13:25: "a motion graphic of the app
    logo, rather than a whole 3D rebuild"). Two pictures, 2D only: the icon (public/star/loading/intro-icon.webp) and
@@ -427,7 +381,7 @@
      finale    a gold flash from the cup, then the clean fade (lib/star/loading/intro.ts)
    Opacity and transforms, but for the title's shine (a small text box). */
 .lc-im { background: #000; }
-.lc-root[data-intro]:not([data-opening^="boot-trophy"]) { background: #000; } /* from black, not the loading screens' navy */
+.lc-root[data-intro] { background: #000; } /* from black, not the loading screens' navy */
 .lc-im-cam { position: absolute; inset: 0; overflow: hidden; }
 /* the picture is square: as big as the longer side, centred (a phone sees the middle, the cup) */
 .lc-im-stage { --s: max(100vw, 100vh); position: absolute; width: var(--s); height: var(--s); left: calc(50% - var(--s) / 2); top: calc(50% - var(--s) / 2); }
@@ -485,14 +439,20 @@
 .lc-im-word .lc-caps { color: #ffe7a8; letter-spacing: .34em; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
 .lc-im-word h1 { margin: 10px 0 0; font-size: clamp(46px, 15.5vw, 68px); line-height: .88; color: #fff; text-shadow: 0 4px 18px rgba(50,20,0,.85), 0 0 2px rgba(0,0,0,.4); }
 .lc-im-word h1 span { display: block; text-shadow: none; color: #ffc93c;
-  background: linear-gradient(100deg, transparent 0 40%, rgba(255,255,255,.95) 48%, rgba(255,255,255,.95) 50%, transparent 58% 100%) 120% 0 / 320% 100% no-repeat,
-    linear-gradient(180deg, #fff3bf 0%, #ffd24a 38%, #f0a91c 66%, #b8730c 100%);
+  background: linear-gradient(180deg, #fff3bf 0%, #ffd24a 38%, #f0a91c 66%, #b8730c 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 10px rgba(50,20,0,.8)); }
 .lc-im[data-ready] .lc-im-word { opacity: 1; animation: lc-im-punch 620ms cubic-bezier(.2,.9,.25,1) .95s backwards; }
 @keyframes lc-im-punch { 0% { opacity: 0; transform: scale(1.9); } 45% { opacity: 1; } 70% { transform: scale(.97); } 100% { opacity: 1; transform: none; } }
-.lc-im[data-ready] .lc-im-word h1 span { animation: lc-im-shine 4s ease-in-out 1.45s infinite; }
-@keyframes lc-im-shine { 0% { background-position: 120% 0, 0 0; } 28%, 100% { background-position: -20% 0, 0 0; } }
+/* the title's shine (TrophyMotion.tsx Title): the window slides one way and the white letters the other, so they stay put
+   and are drawn once. (It redrew them every frame until 28 Dec 2026, and the title dropped out for a frame here and there.) */
+.lc-im-word h1 span { position: relative; width: max-content; margin: 0 auto; }
+.lc-mo-shine { position: absolute; top: 0; bottom: 0; left: 0; width: 28%; overflow: hidden; opacity: .95; font-style: normal; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45% 55%, transparent); mask-image: linear-gradient(90deg, transparent, #000 45% 55%, transparent); transform: translate3d(-150%,0,0) skewX(-18deg); }
+.lc-mo-shine b { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: inherit; color: #fffbea; -webkit-text-fill-color: #fffbea; transform: skewX(18deg) translate3d(42%,0,0); }
+.lc-im[data-ready] .lc-mo-shine { animation: lc-mo-shine 4s linear 1.45s infinite; }
+.lc-im[data-ready] .lc-mo-shine b { animation: lc-mo-shine-in 4s linear 1.45s infinite; }
+@keyframes lc-mo-shine { 0% { transform: translate3d(-150%,0,0) skewX(-18deg); } 22%, 100% { transform: translate3d(450%,0,0) skewX(-18deg); } }
+@keyframes lc-mo-shine-in { 0% { transform: skewX(18deg) translate3d(42%,0,0); } 22%, 100% { transform: skewX(18deg) translate3d(-126%,0,0); } }
 /* the punch's own light: a gold glow behind the title as it lands */
 .lc-im-word::before { content: ""; position: absolute; left: 50%; top: 55%; width: 120%; height: 160%; transform: translate(-50%,-50%); z-index: -1; pointer-events: none; opacity: 0;
   background: radial-gradient(closest-side, rgba(255,200,80,.55), rgba(255,170,40,.18) 55%, transparent); }
@@ -502,11 +462,12 @@
 .lc-im-burst { position: absolute; left: 50%; top: 32%; width: 240vmax; height: 240vmax; margin: -120vmax 0 0 -120vmax; pointer-events: none; opacity: 0; z-index: 8; transform: scale(.15);
   background: radial-gradient(closest-side, rgba(255,250,228,1), rgba(255,214,110,.85) 22%, rgba(255,170,40,.35) 45%, transparent 70%); }
 .lc-root.lc-intro-finale .lc-im-burst { animation: lc-im-burst 600ms ease-out both; }
+/* and again on the "Tap to start" tap, with the crowd (card B3); straight from the last beat it is the same flash, still going */
+.lc-root.lc-intro-fade .lc-im-burst { animation: lc-im-burst 600ms ease-out both; }
 @keyframes lc-im-burst { 0% { opacity: 0; transform: scale(.15); } 35% { opacity: .95; transform: scale(.7); } 100% { opacity: 0; transform: scale(1); } }
 .lc-root.lc-intro-finale .lc-im-word, .lc-root.lc-intro-fade .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
-/* the cup is the crest here: no crest disc, no crest flash; the skip hint under the title */
-.lc-root[data-intro]:not([data-opening^="boot-trophy"]) .lc-intro-crest, .lc-root[data-intro]:not([data-opening^="boot-trophy"]) .lc-intro-flash { display: none; }
-.lc-root[data-intro]:not([data-opening^="boot-trophy"]) .lc-intro-skip { bottom: calc(46px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
+/* the skip hint under the title */
+.lc-root[data-intro] .lc-intro-skip { bottom: calc(46px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
 
 /* ── TAP TO START (28 Nov 2026, 14:05: "then click to get into the main menu"): after the last beat the final
    frame holds (everything in it keeps moving), the title stays at its last-beat size, and "Tap to start" breathes
@@ -525,7 +486,6 @@
 .lc-intro-start:focus-visible { outline: 1px solid rgba(255,214,120,.6); outline-offset: 2px; border-radius: 4px; }
 @keyframes lc-start-in { from { opacity: 0; transform: translate3d(-50%,10px,0); } to { opacity: 1; transform: translate3d(-50%,0,0); } }
 @keyframes lc-start-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.lc-root[data-opening^="boot-trophy"] .lc-intro-start { bottom: calc(40px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .lc-intro-start { animation: lc-start-in 1ms both; } }
 
 /* TAP OR CLICK (card B4): a mouse as the main way to point reads "Click to start" / "Click to skip"; a finger "Tap". */

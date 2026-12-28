@@ -17,13 +17,15 @@ Things you can say to it:
 
 ## 2. The way of a video
 
-Idea, script, making, review, scheduled, posted. A video moves along by itself when a file comes in, somebody says yes or a post goes out.
+Idea, script, making, review, ready, scheduled, posted. A video moves along by itself when a file comes in, somebody says yes or a post goes out. So it goes from page to page:
 
-- **Plan**: everything that is coming. The box on top shows what needs you.
-- **Swipe file**: videos by others that we can learn from.
+- **Plan**: ideas, and what is being made. The box on top shows what needs you.
+- **Edits**: every cut that waits for a look. Watch it, write a note at a moment, or press **Approve**. Then the next cut.
+- **Ready to upload**: finished videos, and nothing else. **Post it** gives one its words, its accounts and its time. On top stands what goes out next.
 - **Calendar**: what goes out when, and on which account.
-- **Library**: every file and every version.
 - **Results**: what to keep doing, what to rethink, what we haven't tried yet.
+- **Swipe file**: videos by others that we can learn from.
+- **Library**: every file and every version.
 - **Accounts**: which accounts post by themselves and which we post to by hand.
 
 ## 3. Nothing goes out without a yes

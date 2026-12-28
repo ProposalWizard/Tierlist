@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { frameOf, middleOf, readFilm, readParts, wayTo } from "../shared/film";
 import { aboutName, fit, inOrder, inTurn, noteFrom, readName, versionsOf, whichVideo, worries, wrongFile, type Candidate } from "../shared/names";
 import { fixList, markWords, readDrawing, thin } from "../shared/notes";
-import { layOut, rowsIn } from "../web/src/screens/library/list";
+import { layOut, linesOf, rowsIn } from "../web/src/screens/library/list";
 import { claude, harry, helper, mikey, START, viewer, world } from "./world";
 
 const H = 3600_000, box = { shapes: [{ k: "box", c: "red", p: [[0.1, 0.1], [0.3, 0.2]] }] };
@@ -215,10 +215,16 @@ describe("where the cards of the library go", () => {
     // 1080 wide: five columns of 200. The wide one, number 4, doesn't fit in the last place, so number 5 goes there.
     const l = layOut([false, false, false, false, true, false, false], 1080, o); expect(rowsOf(l)).toEqual([[0, 1, 2, 3, 5], [4, 6]]);
     expect(l.places[5]).toEqual({ row: 0, x: 880, w: 200 }); expect(l.places[4]).toEqual({ row: 1, x: 0, w: 420 }); expect(l.places[6]).toEqual({ row: 1, x: 440, w: 200 });
-    expect(l.tops).toEqual([0, 370]); expect(l.pics).toEqual([250, 250]); expect(l.high).toBe(720); expect(layOut([], 1080, o)).toEqual({ places: [], tops: [], pics: [], high: 0 });
+    expect(l.tops).toEqual([0, 370]); expect(l.pics).toEqual([250, 250]); expect(l.high).toBe(720); expect(l.unders).toEqual([100, 100]); expect(layOut([], 1080, o)).toEqual({ places: [], tops: [], pics: [], unders: [], high: 0 });
     for (const width of [300, 358, 700, 1140, 2000]) { const many = layOut(Array.from({ length: 500 }, (_, i) => i % 7 === 3), width, o); for (const p of many.places) { expect(p.x + p.w).toBeLessThanOrEqual(width + 0.01); expect(p.row).toBeLessThan(many.tops.length); } }
   });
   it("gives a wide one the whole width of a phone, in its own shape", () => { const l = layOut([false, false, true, false], 356, { ...o, gap: [12, 18] }); expect(rowsOf(l)).toEqual([[0, 1], [2], [3]]); expect(l.places[2]).toEqual({ row: 1, x: 0, w: 356 }); expect(l.pics[1]).toBeCloseTo(200.25); expect(l.pics[0]).toBeCloseTo(215); });
+  it("makes a row as high as its longest words, and no higher", () => {
+    // Two next to each other. Only the third card has a title of two lines, so only its row grows.
+    const seen: [number, number][] = [], l = layOut([false, false, false, false, false], 420, { ...o, under: (i, w) => { seen.push([i, w]); return i === 2 ? 120 : 98; } });
+    expect(rowsOf(l)).toEqual([[0, 1], [2, 3], [4]]); expect(l.unders).toEqual([98, 120, 98]); expect(l.tops).toEqual([0, 368, 758]); expect(l.high).toBe(1106); expect(seen).toEqual([0, 1, 2, 3, 4].map((i) => [i, 200]));
+  });
+  it("counts the lines of a title, rather one too many", () => { expect([linesOf("", 200), linesOf("Barcelona 2015", 200), linesOf("Barcelona 2015 Where Are They Now", 200), linesOf("x".repeat(400), 200), linesOf("x".repeat(400), 200, 9, 3), linesOf("anything", 0)]).toEqual([1, 1, 2, 2, 3, 2]); });
   it("knows which rows are near the screen", () => { const l = layOut(Array.from({ length: 50 }, () => false), 1080, o); expect(l.tops.length).toBe(10); expect(rowsIn(l, -500, 300)).toEqual([0, 0]); expect(rowsIn(l, 400, 1200)).toEqual([1, 3]); expect(rowsIn(l, 99999, 199999)).toEqual([9, 9]); expect(rowsIn(layOut([], 1080, o), 0, 900)).toEqual([0, 0]); });
 });
 
@@ -248,7 +254,7 @@ describe("versions and the library", () => {
   });
   it("a post says so when a newer version came in than the one it sends, and that version waits for a look again", () => {
     const { w, v } = ready(); w.upload(mikey, v.id); w.as(harry, "account.add", { platform: "practice", name: "Practice" }); const accounts = [{ accountId: w.as(harry, "accounts.list", {}).accounts[0]!.id }];
-    const p = w.as(harry, "post.prepare", { videoId: v.id, at: START + 8 * H, accounts }), now = () => w.as(harry, "post.get", { id: p.id }), review = () => w.as(harry, "today", {}).toReview.map((x) => x.latest!.n); expect(now().newer).toBeNull(); expect(review()).toEqual([1]);
+    const p = w.as(harry, "post.prepare", { videoId: v.id, at: START + 8 * H, accounts }), now = () => w.as(harry, "post.get", { id: p.id }), review = () => w.as(harry, "today", {}).toReview.map((x) => x.latest!.n); expect(now().newer).toBeNull(); expect(review()).toEqual([]);
     // Waiting for a yes: it moves along by itself once somebody approves the new one.
     w.clock.now += H; const two = w.upload(claude, v.id); expect(now()).toMatchObject({ version: { n: 1 }, newer: { id: two.id, n: 2, approved: false, takes: true, by: "u_mikey", via: "claude", label: "Mikey's Claude", at: w.clock.now } });
     w.as(harry, "version.approve", { id: two.id }); expect(now()).toMatchObject({ version: { n: 2 }, newer: null }); expect(review()).toEqual([]);

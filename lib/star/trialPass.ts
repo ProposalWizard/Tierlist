@@ -1,6 +1,8 @@
 import { mulberry32 } from "./season";
 import { REPS, visionSetup } from "./trialStages";
-import { passOf, visionCandidates, type VisionPicture } from "./visionRound";
+import { tiltFor } from "./cameraTilt";
+import { frameForNewView } from "./matchView";
+import { camToBox, passOf, visionCandidates, visionScenario, type VisionPicture } from "./visionRound";
 import type { TrialProgress } from "./trial";
 
 /**
@@ -14,6 +16,25 @@ const FIT = 20;
 const PICK_FROM = 10;
 /** How far away the furthest man in it is: how much pitch the picture has to show. */
 const spread = (p: VisionPicture) => Math.max(...p.options.map(m => Math.hypot(m.x - p.ball.x, m.y - p.ball.y)));
+/** Every man you may pick stands at least this far inside the pitch on a phone, or half of him is cut off (px). */
+export const EDGE_PX = 24;
+const PHONE = { W: 362, H: 622, tilt: 20 };
+const seenWhole = new Map<string, boolean>();
+/** Can you see all of every man on offer? Worked out with the match's own camera. */
+export function allOnScreen(p: VisionPicture): boolean {
+  const known = seenWhole.get(p.id);
+  if (known !== undefined) return known;
+  const { W, H, tilt } = PHONE;
+  const sc = visionScenario(p);
+  const viewport = frameForNewView(sc, H / W, false, tilt);
+  const cam = { viewport, facing: sc.facing ?? "up", tilt: tiltFor(tilt, W, H), W, H };
+  const ok = p.options.every(m => {
+    const q = camToBox(cam, m);
+    return q.x >= EDGE_PX && q.x <= W - EDGE_PX && q.y >= EDGE_PX * 1.5 && q.y <= H - 8;
+  });
+  seenWhole.set(p.id, ok);
+  return ok;
+}
 /** After this many re-openings the pictures may come round again. */
 const FRESH_FOR = 4;
 
@@ -33,7 +54,7 @@ export function trialPassPictures(trial: TrialProgress): VisionPicture[] {
     five = [];
     for (let go = 0; go < REPS.vision; go++) {
       const { ask } = visionSetup(trial, go);
-      const fresh = (real: boolean) => visionCandidates({ ...ask, real }).filter(p => !used.has(passOf(p)));
+      const fresh = (real: boolean) => visionCandidates({ ...ask, real }).filter(p => !used.has(passOf(p)) && allOnScreen(p));
       // The two-man drawings are few: once you have seen them all, a real two-man moment.
       const own = fresh(ask.real);
       const pool = (own.length ? own : fresh(!ask.real)).slice(0, FIT)

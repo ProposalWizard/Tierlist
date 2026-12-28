@@ -5,7 +5,7 @@
  *
  * Purely the artwork: nothing in the engine reads any of this.
  */
-import { MAX_KEEPER_LEAN } from "./fiveASide/render";
+import { MAX_KEEPER_LEAN } from "./figureRender";
 
 /**
  * Which save is being played (Keeper.saveKind). Set by the engine only after

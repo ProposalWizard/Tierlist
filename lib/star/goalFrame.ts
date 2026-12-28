@@ -33,7 +33,7 @@ import {
   type Scenario, type Viewport, type Vec2,
 } from "./canvasEngine";
 import { NET_DEPTH, GOAL_H, POST_L, POST_R, PITCH_W, BOX_L, BOX_R, BOX_DEPTH } from "./pitch";
-import { MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT } from "./fiveASide/render";
+import { MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT } from "./figureRender";
 
 /** The top of the goal as the match draws it: the back frame's bar, drawn at
  *  true height above the back of the net (CanvasMatch's goal block). */

@@ -90,6 +90,19 @@ function cleanRound(amount: number): number {
   return sign * Math.max(step, Math.round(a / step) * step);
 }
 
+/** The dice for one set of talks' opening offer: the same words give the same offer, so leaving
+ *  through Settings and coming back (card K20) is never a fresh roll at a better one. */
+export function openingRng(key: string): () => number {
+  let a = 2166136261;
+  for (let i = 0; i < key.length; i++) a = Math.imul(a ^ key.charCodeAt(i), 16777619) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /**
  * Open the negotiation. A seller (buying mode's counterpart) always anchors
  * above market value; a buyer (selling mode's counterpart) always anchors

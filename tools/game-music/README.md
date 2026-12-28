@@ -28,3 +28,23 @@ never be (copyright). The finished files are in `public/star/music/`.
 
 ## Where each plays in the game
 See the header of `lib/star/gameMusic.ts`.
+
+## Four directions for a main theme (Harry, 28 Dec 2026, card B6)
+"We need to work on more custom music." **Not in the game**: Harry picks a direction first, then the
+chosen one is wired in `lib/star/gameMusic.ts` and its file moves to `public/star/music/`.
+- `themekit.py`: the newer kit. Every section has its own place, tone, room and loudness next to the
+  tune; held notes speak on the beat; synths, drums and a guitar are written in it; the last stage
+  glues, limits (-1.5 dB true peak) and lands on -16 LUFS.
+- `themes.py A B C D A2`: A The walk out (stadium orchestra), B Cage nights (UK two-step), C Sunday
+  morning (guitar, upright piano, harmonica), D Under the lights (electronic), A2 the walk out twice:
+  one old piano for a new career, then everyone for Golden Ball night. `HOOK` is the tune to reuse.
+- `themes_check.py <wav>`: loudness, true peak, loop join, clicks, holes, tone balance against the
+  eleven, whether the written tune is really heard, tuning, timing, and a picture. A machine's check:
+  a person still has to listen.
+- `themes/`: the finished files, off. Loops carry half a second of themselves each side, like the
+  eleven; the loop lengths are in `themes/themes.json`.
+
+These need a second CC0 library beside VSCO 2 CE, the Versilian Community Sample Library:
+`git clone --depth 1 --filter=blob:none --no-checkout https://github.com/sgossner/VCSL vcsl`, then check out
+Knight upright piano, TX81Z FM Piano, Strumstick, Harmonica Special20-C Sustains, Pipe Organ, Claps, Hi-Hat Cymbal,
+Shaker Small and Glockenspiel. `VSCO_DIR`, `VCSL_DIR` and `CUES_OUT` say where things are.

@@ -650,8 +650,9 @@ function routeFor(sc: Scenario, moment: LeadMoment, r: Rng, frame: Viewport, tp:
     a.t1 = t;
   });
   let durS = t + FHR_TAIL_S;
-  // A regain may run a little longer: their spell is extra.
-  const maxS = rg ? tp.maxS + 0.5 * rg.spellS + 0.6 : tp.maxS;
+  // A regain may run a little longer: their spell is extra. Never past the longest there is, though: at a
+  // big moment it is told in fewer touches, or left out (M63: one ran 13.6 s in the 90th minute of a final).
+  const maxS = rg ? Math.min(tp.maxS + 0.5 * rg.spellS + 0.6, Math.max(tp.maxS, FHR_BIG_MAX_S)) : tp.maxS;
   // Too long: drop the earliest touches (and shift time back) — never the regain's own.
   while (!rg && durS > maxS && acts.length > 1) {
     const cut = acts[1].t0 - 0.3;

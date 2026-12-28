@@ -23,7 +23,7 @@
  * so no screen needs a new prop to follow it (and the one-engine guard's
  * "the real match passes X and EnginePlay does not" check has nothing new to
  * compare). A single draw call can still ask for a look outright with the
- * `skin` draw option (fiveASide/render.ts's FigureDrawOpts).
+ * `skin` draw option (figureRender.ts's FigureDrawOpts).
  */
 
 export type FigureSkin = "classic" | "3d";
