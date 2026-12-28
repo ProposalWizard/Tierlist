@@ -953,7 +953,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   /** The careers kept on this device with no account: a guest's, the phone app's, a developer's copy's. */
   const openDeviceCareers = async () => {
-    setSignedIn(true);
     scopeRef.current = ANON_SCOPE;
     const anonSlot = await openingSlot(ANON_SCOPE);
     activeSlotRef.current = anonSlot;
@@ -964,7 +963,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const playWithoutAccount = () => {
     startDeviceGuest();
     if (!guestCareersHere()) setTitleOpen(false);
-    void openDeviceCareers();
+    loadFromMenu.current = true; // the title picture stays up until it is ready: no loading screen in between
+    void openDeviceCareers().finally(() => setSignedIn(true));
   };
   /** What came into the account when a guest signed in (components/guest/AfterSignIn.tsx), and the menu's two ways back to signing in. */
   const [broughtIn, setBroughtIn] = useState<BroughtIn | null>(null);
@@ -1002,6 +1002,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         //
         // And on the website a guest who tapped Play now (lib/guest/deviceGuest.ts): the same, in this browser.
         if (PACKED_APP || offlineDevPlayEnabled() || deviceGuestHere()) {
+          setSignedIn(true);
           await openDeviceCareers();
           return;
         }
@@ -3231,6 +3232,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     pendingCloudSave.current = null;
     if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
     latestCareerRef.current = null;
+    setOffMatchAch(null); // the other career's pop-ups are not this one's
     setGlobalSettings(false);
     setActiveSlot(slot);
     void loadCareerIntoState(slot);
