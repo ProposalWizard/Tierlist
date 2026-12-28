@@ -98,7 +98,7 @@ export default function ManagerTalk({
         )}
         <div className="text-center">
           <div className="scout-kick inline-block rounded-full bg-amber-400/15 px-3 py-1 text-[11px] font-black uppercase tracking-[0.24em] text-amber-300 ring-1 ring-amber-300/40">
-            A scout has spotted you
+            You have an offer from
           </div>
         </div>
 
@@ -122,9 +122,7 @@ export default function ManagerTalk({
           className="scout-rise mt-4 flex w-full items-start gap-3 rounded-2xl p-3 text-left"
           style={{ animationDelay: "240ms", background: "linear-gradient(180deg, rgba(15,23,42,.82), rgba(5,7,13,.88))", boxShadow: `inset 0 0 0 1px ${glow}66, 0 12px 30px -12px rgba(0,0,0,.9)` }}
         >
-          <div className="shrink-0 overflow-hidden rounded-xl" style={{ background: `linear-gradient(180deg, ${glow}55, rgba(0,0,0,.4))`, boxShadow: `inset 0 0 0 1px ${glow}88` }}>
-            <ScoutFigure className="h-[84px] w-[72px]" />
-          </div>
+          <ScoutFigure close glow={glow} className="h-[92px] w-[80px] shrink-0" />
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: "#fcd34d" }}>
               {managerName}&apos;s scout

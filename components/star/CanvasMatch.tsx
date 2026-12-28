@@ -193,7 +193,7 @@ import {
 } from "@/lib/star/shotModel";
 import { shotPowerOn, contactFieldOn, feelPower, feelLift, struckAtGoal, fieldApplies } from "@/lib/star/shotFeel";
 import {
-  matchFeelOn, feelDials, strikeFeel, squashAt, streakMetres, speedStretch, punchOffset,
+  feelDials, strikeFeel, squashAt, streakMetres, speedStretch, punchOffset,
   keeperSetHop, keeperDiveArc, feelHaptic, HEADER_FEEL_FLOOR, type StrikeFeel,
 } from "@/lib/star/matchFeel";
 import { drawImpactBurst, drawDustPuff, drawSpeedStreak, drawGloveSpark, drawClang, drawNetBulge } from "@/lib/star/matchFeelDraw";
@@ -2229,7 +2229,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     try { return JSON.parse(localStorage.getItem("star-first-coached") ?? "{}") as Record<string, boolean>; } catch { return {}; }
   });
   const isStoryCareer = !!career?.unlocks?.story;
-  const firstUse: { key: string; text: string } | null = !isStoryCareer || coachFirstChance || coachFirstHeader ? null
+  // M35: the power shot and Call for it say so once in any career (an old save has no Home guide).
+  const newMove: Mechanic | null = !career || openOn || coachFirstChance ? null
+    : phase === "aim" && !leadInOn && powerShotShown() && !coached.powerShot ? "powerShot"
+    : phase === "flight" && callForItShown({ captain: !!career?.captain, oneTwo: mechOpen("oneTwo"), stickLive: runLive, layOffLive: false }) && !coached.oneTwo ? "oneTwo" : null;
+  const firstUse: { key: string; text: string } | null = newMove && (!isStoryCareer || !runLive || (coached.steer && (coached.sprint || !mechOpen("sprint")))) ? { key: newMove, text: mechanicDef(newMove).firstUse ?? "" }
+    : !isStoryCareer || coachFirstChance || coachFirstHeader ? null
     : scenarioRef.current?.kind === "volley" && (phase === "aim" || phase === "contact") && !coached.volley && airControlMode("volley") === "screen"
       ? { key: "volley", text: "A volley! Tap the ball as it drops, before the ring runs out. Its left side sends it right" }
     : runLive && mechOpen("steer") && !coached.steer ? { key: "steer", text: mechanicDef("steer").firstUse ?? "" }
@@ -2839,7 +2844,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /** A ball in the air leaves a few puffs of air behind it (Harry, 13 Oct 2026). Screen px, newest last. */
   const airPuffsRef = useRef<{ x: number; y: number; r: number; t: number }[]>([]);
   /**
-   * Match feel: New (lib/star/matchFeel.ts) — the juice on every hit. Looks
+   * Match feel (lib/star/matchFeel.ts) — the juice on every hit. Looks
    * and sound only: the freeze (`hitStop`) holds the whole loop for a few
    * frames, which only delays the flight; the ball is stepped exactly as
    * before once it lets go. Times are performance.now() seconds.
@@ -3865,6 +3870,16 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const a = actorAnimRef.current.get(sid);
       return a && a.scene === sc ? { kind: a.kind, mode: a.mode, save: a.save, start: a.start } : undefined;
     };
+    // A team-mate on the ball: who (his was the last action), and how long until he strikes it. Read only.
+    const striker = ((): { sid: string; strikesIn: number } | null => {
+      const b = ballRef.current;
+      if (!rec || !b || !(b.receiverControlT > 0) || (b.carryT ?? 0) > 0 || phaseRef.current !== "flight") return null;
+      let sid = "", at = -1;
+      actorAnimRef.current.forEach((a, k) => { if (a.scene === sc && a.start > at) { sid = k; at = a.start; } });
+      return sid && actorAnimRef.current.get(sid)?.kind === "touch" ? { sid, strikesIn: b.receiverControlT / (frameObsRef.current?.flightRate ?? 1) } : null;
+    })();
+    // Your strike is made and the picture still holds at the ball: how long until it goes. Read only.
+    const kickHeld = (): { kickIn?: number } => (rec && kickPoseRef.current >= KICK_POSE_S && feelRef.current.hitStop > 0 ? { kickIn: feelRef.current.hitStop } : {});
     // Pixels per metre. The viewport holds the canvas aspect exactly, so these
     // two agree — a metre is a metre whichever way it points, and circles stay
     // circles. In a turned frame the pitch axes have swapped places on the
@@ -3908,9 +3923,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       ox = Math.sin(sh.t * 73) * m;
       oy = Math.cos(sh.t * 57) * m * 0.7;
     }
-    // Match feel: New — the camera punch along the hit (lib/star/matchFeel.ts).
+    // Match feel: the camera punch along the hit (lib/star/matchFeel.ts).
     // The lab's own pictures (vfxOverride) replace Match feel's drawing.
-    const feelOn = matchFeelOn() && !vfxRef.current;
+    const feelOn = !vfxRef.current;
     const feelT = performance.now() / 1000;
     const feelSt = feelRef.current;
     /** A pitch direction as a unit screen direction. */
@@ -4217,7 +4232,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       } else if (opts.pose === "kick" && id === "you") {
         clip = "kick";
         t = Math.max(0, spriteKickStrikeT() - 0.12 + (KICK_POSE_S - kickPoseRef.current));
-        // Match feel: New — the leg drawn back through the wind-up, held at
+        // Match feel: the leg drawn back through the wind-up, held at
         // the contact while the picture freezes, then the follow-through.
         if (feelOn) {
           if (feelSt.windUp > 0 && feelSt.windUpTotal > 0) t = Math.max(0, spriteKickStrikeT() - 0.12 - 0.28 * (feelSt.windUp / feelSt.windUpTotal));
@@ -4274,6 +4289,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           kick: opts.pose === "kick", kickFoot: opts.kickFoot ?? 1, act: sid === "you" ? undefined : actOf(sid),
           star: opts.star, label: opts.label, face: opts.face?.src, drawn: true,
           ...(sid === "you" ? celebFrame() : {}),
+          ...(sid === "you" ? kickHeld() : {}), ...(striker?.sid === sid ? { strikesIn: striker.strikesIn } : {}),
         });
       }
       if (figureQueue) {
@@ -4386,7 +4402,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // How big each animation is, and which families are on (animDials.ts,
     // edited on /star-animations-dev). A family switched off is drawn Old.
     const animSet = animSettings();
-    // Match feel: New — team-mates' and defenders' moves drawn a size bigger
+    // Match feel: team-mates' and defenders' moves drawn a size bigger
     // so they read at phone size (the "Team-mate moves bigger" feel dial).
     const mateDials = feelOn ? { ...animSet.dials, exaggeration: animSet.dials.exaggeration * feelDials().mateBoost } : animSet.dials;
     // Animations: New with the 3D players: start fetching the New clips' atlas
@@ -5044,7 +5060,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         ctx.restore();
       }
     }
-    // Match feel: New — your own strike (drawn players): a wind-up, then the
+    // Match feel: your own strike (drawn players): a wind-up, then the
     // big follow-through from the Animations system, sized by how hard you
     // hit it. The 3D players get the same from their kick clip (spriteHint).
     let youFeelAnim: OutfieldAnimFrame | null = null;
@@ -5270,7 +5286,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (rec && !auto && !youShown && sceneRef.current?.you !== false) {
       rec.figures.push({
         sid: "you", x: tx, y: ty, shirt: ourKit().shirt, shorts: ourKit().trim, team: "us",
-        kick: kickPoseRef.current > 0, kickFoot: takerFoot, star: true, drawn: false,
+        kick: kickPoseRef.current > 0, kickFoot: takerFoot, star: true, drawn: false, ...kickHeld(),
         face: getFaceImage(careerRef.current?.player.portrait ?? DEFAULT_FAKE_FACE)?.src,
       });
     }
@@ -5348,7 +5364,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // His old drawn height was 2.482 KR against an outfielder's 2.509 r —
       // inside 1%, so one conversion does for both.
       const kr = figureRForHeight(KR * MATCH_FIGURE_HEIGHT_R);
-      // Match feel: New — he gets set and hops onto his toes as it is struck,
+      // Match feel: he gets set and hops onto his toes as it is struck,
       // and a dive has a flight: push off, airborne at full stretch, down on
       // the grass (lib/star/matchFeel.ts). Drawing only.
       let feelLiftPx = 0;
@@ -5649,7 +5665,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
     // --- Ball trail (fades along the flight; curl makes it sing) ---
     const trail = trailRef.current;
-    // Match feel: New — a speed streak instead of the dots: a tapered smear
+    // Match feel: a speed streak instead of the dots: a tapered smear
     // behind the ball whose length follows how fast it is going.
     const feelBall = ballRef.current;
     const feelSpeed = feelBall ? Math.hypot(feelBall.vel.x, feelBall.vel.y, feelBall.vz) : 0;
@@ -5738,7 +5754,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           ctx.fill();
         }
       }
-      // Match feel: New — the ball squashes at a hit and springs back, and
+      // Match feel: the ball squashes at a hit and springs back, and
       // stretches along its flight with speed. Drawing only.
       let feelXf = false;
       if (feelOn) {
@@ -5884,7 +5900,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (figureQueue) figureQueue.push({ py: toPx(ballAt.x, ballAt.y).py, draw: drawIt });
       else drawIt();
     }
-    // Match feel: New — the back of the net bulges round a goal and ripples
+    // Match feel: the back of the net bulges round a goal and ripples
     // out (under the ball, over the goal's mesh).
     // Off for now (Leo, 28 Oct 2026: "turn off the net effect thing around the ball
     // for a goal for now, it looks bad"). NET_BULGE_ON = true brings it back.
@@ -5963,7 +5979,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       drawContactFlash(ctx, f.px, f.py - Math.max(0, b.z) * heightScale * f.scale, R * 0.55 * f.scale * b.f.flashSize, b.f.flash, b.f.dust);
     }
 
-    // Match feel: New — the contact bursts, landing puffs, glove sparks and
+    // Match feel: the contact bursts, landing puffs, glove sparks and
     // woodwork clangs (lib/star/matchFeelDraw.ts). Over everything.
     if (feelOn && feelSt.fx.length) {
       const live: typeof feelSt.fx = [];
@@ -6328,7 +6344,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     shakeRef.current = { t: dur, dur, mag };
   };
 
-  // ── Match feel: New (lib/star/matchFeel.ts) ── looks and sound only.
+  // ── Match feel (lib/star/matchFeel.ts) ── looks and sound only.
   // Nothing below reads or writes the ball, the keeper or rngRef.
   const feelNow = () => performance.now() / 1000;
   const feelFx = (kind: "impact" | "dust" | "glove" | "clang", x: number, y: number, z: number, size: number, dur: number,
@@ -7521,7 +7537,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // Keeper catches, broadcast look: a short slow-motion as the ball reaches him (same fixed steps).
       if (keeperShowRef.current && keeperShowRef.current.sc === scenarioRef.current) dt *= keeperSlowRate(keeperShowRef.current, ballRef.current?.clock ?? 0, showClockRef.current);
 
-      // Match feel: New (lib/star/matchFeel.ts) — the picture holds at the
+      // Match feel (lib/star/matchFeel.ts) — the picture holds at the
       // contact (the wind-up, then the hit-stop). Nothing is stepped while it
       // holds: the flight starts, step for step the same, when it lets go.
       if (feelTick(dt)) { render(); rafRef.current = requestAnimationFrame(loop); return; }
@@ -7904,8 +7920,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
               // Goal videos: who touched it, when (it happened a moment ago,
               // in the ball's own clock).
               if (onGoalClipRef.current) goalRecRef.current?.event(a.kind, a.actor, { mode: a.mode, save: a.save }, Math.max(0, (bl.clock ?? 0) - a.t));
-              // Match feel: New — the ball into the keeper's gloves.
-              if (a.kind === "save" && a.actor === "keeper" && a.save && a.save !== "beaten" && a.at && matchFeelOn()) feelGlove(a.at, a.save);
+              // Match feel: the ball into the keeper's gloves.
+              if (a.kind === "save" && a.actor === "keeper" && a.save && a.save !== "beaten" && a.at) feelGlove(a.at, a.save);
               if (a.kind === "save" && a.actor === "keeper" && a.save) keeperShowContact(a.save, Math.max(0, (bl.clock ?? 0) - a.t));
               // The lab (vfxOverride): the same moments, the picked pictures.
               if (vfxRef.current && a.at) {
@@ -7951,7 +7967,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           playPost();
           playCrowdSwell("groan");
           if (vfxRef.current) { const pb = ballRef.current; vfxEmit("woodwork", pb.pos.x, pb.pos.y, pb.z, pb.vel.x, pb.vel.y, 0.8); }
-          if (matchFeelOn()) {
+          {
             const pb = ballRef.current, pp = feelRef.current.prev;
             feelClang(pb.pos.x, pb.pos.y, pb.z, pp ? Math.max(0.3, Math.min(1, (Math.hypot(pp.vx, pp.vy, pp.vz) - 5) / 20)) : 0.7);
           }
@@ -8047,12 +8063,12 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // Hitboxes & jumping (New): a man in the air when the move ended lands.
       if (phaseRef.current === "result" && hitboxesOn()) settleJumps(scenarioRef.current, dt);
 
-      // Match feel: New — watch the live ball land and get hit (looks only).
-      if (matchFeelOn() && (phaseRef.current === "flight" || phaseRef.current === "result")) feelWatchBall();
+      // Match feel: watch the live ball land and get hit (looks only).
+      if (phaseRef.current === "flight" || phaseRef.current === "result") feelWatchBall();
 
       // Cosmetic FX advance (pausing the rAF pauses everything together)
-      // Match feel: New — a harder strike holds its follow-through longer.
-      if (kickPoseRef.current > 0) kickPoseRef.current = Math.max(0, kickPoseRef.current - dt * (matchFeelOn() ? feelRef.current.followRate : 1));
+      // Match feel: a harder strike holds its follow-through longer.
+      if (kickPoseRef.current > 0) kickPoseRef.current = Math.max(0, kickPoseRef.current - dt * feelRef.current.followRate);
 
       // ── There is no camera ──
       //
@@ -8707,8 +8723,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // a pass in the big moment: the moment goes on to whoever gets it
     } else endBigMoment();
 
-    // Match feel: New — the net bulges on a goal, the woodwork clangs.
-    if (matchFeelOn()) feelOutcome(res, kind === "goal");
+    // Match feel: the net bulges on a goal, the woodwork clangs.
+    feelOutcome(res, kind === "goal");
     // The lab (vfxOverride): the net, the goal moment, the frame, a block, a near miss.
     if (vfxRef.current) {
       const b = ballRef.current;
@@ -11230,7 +11246,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const nowS = performance.now() / 1000;
       const from = crossBallNow(sc) ?? { x: bl.pos.x, y: bl.pos.y, z: bl.z };
       headerBeatRef.current = {
-        sc, e: 0, last: nowS, rise: matchFeelOn() ? HEADER_RISE_S : 0, late: tapped.late === true,
+        sc, e: 0, last: nowS, rise: HEADER_RISE_S, late: tapped.late === true,
         from: { x: sc.player.x, y: sc.player.y }, to: { x: bl.pos.x, y: bl.pos.y },
         ballFrom: from, metZ: bl.z,
       };
@@ -11382,11 +11398,11 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       pushLine(commentaryStrike(scenarioRef.current.kind, rngRef.current, targetName(scenarioRef.current)));
     }
     if (extras?.powerMult) showAction(`⚡ x${extras.powerMult.toFixed(2)}`);
-    // ── Match feel: New (lib/star/matchFeel.ts) ── read off the ball as it
+    // ── Match feel (lib/star/matchFeel.ts) ── read off the ball as it
     // left the boot (its real speed) and how cleanly it was hit; the ball is
     // only read here, never changed. A wind-up, then the contact lands (flash,
     // squash, punch, sound, buzz) and the picture holds a beat before the
-    // flight starts. Old: the plain kick sound, as before.
+    // flight starts.
     // The lab (vfxOverride): your kick, at the boot.
     if (vfxRef.current) {
       const bl = ballRef.current;
@@ -11394,7 +11410,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const ev: VfxEvent = scenarioRef.current.kind === "header" ? "header" : speed < 16 ? "pass" : "strike";
       vfxEmit(ev, bl.pos.x, bl.pos.y, bl.z, bl.vel.x, bl.vel.y, Math.min(1, speed / 27));
     }
-    if (matchFeelOn()) {
+    {
       const bl = ballRef.current;
       const D = feelDials();
       const speed = Math.hypot(bl.vel.x, bl.vel.y, bl.vz);
@@ -11414,8 +11430,6 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       fl.prev = null;
       fl.net = null;
       if (!(fl.hitStop > 0)) { fl.hitStop = 0; feelLandStrike(); }
-    } else {
-      playKick();
     }
     kickPoseRef.current = KICK_POSE_S;
   };
@@ -11946,7 +11960,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           </div>
         )}
         {firstUse && (
-          <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" || frameObs?.hide2D ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
+          <div data-first-use-coach={firstUse.key} className={`pointer-events-none absolute z-40 left-3 right-14 ${firstUse.key === "volley" || firstUse.key === "powerShot" || frameObs?.hide2D ? "bottom-[64px]" : "top-[12%]"} rounded-xl px-3 py-2 text-center text-[13px] font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {firstUse.text}
           </div>

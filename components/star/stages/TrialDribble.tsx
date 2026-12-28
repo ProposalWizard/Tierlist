@@ -16,6 +16,10 @@ import { TrialBoard, TrialCaption, TrialSlots } from "./TrialFrame";
  * front of you (`dribbleSetup`) and marks how it ended (`dribbleQuality`).
  */
 
+/** How you run with the ball in a match: the thumb stick, or the keys on a computer. */
+const HOW_THUMB = "Left thumb: run. Flick it sideways to knock it past him.";
+const HOW_KEYS = "W A S D: run. Space: knock it past him.";
+
 /** How long the end of the run stays on screen before the trial moves on. */
 const RESULT_HOLD_MS = 1400;
 
@@ -39,7 +43,11 @@ export default function TrialDribble({ trial, skills, onDone }: {
 
   // Read on mount, not in the initialiser: there is no `localStorage` in Next's server render.
   const [teach, setTeach] = useState(false);
-  useEffect(() => { setTeach(!teachSeen("dribbling")); }, []);
+  const [how, setHow] = useState(HOW_THUMB);
+  useEffect(() => {
+    setTeach(!teachSeen("dribbling"));
+    if (window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) setHow(HOW_KEYS);
+  }, []);
   const dismissTeach = useCallback(() => { markTeachSeen("dribbling"); setTeach(false); }, []);
 
   const line = !ended ? ""
@@ -61,13 +69,13 @@ export default function TrialDribble({ trial, skills, onDone }: {
         {teach && (
           <TeachCard
             headline="Get past all three men."
-            lines={["Drag to steer. Flick sideways to burst past him."]}
+            lines={[how]}
             gesture="flick"
             onDismiss={dismissTeach}
           />
         )}
       </div>
-      <TrialCaption line={line} prompt={ended || teach ? "" : "Drag to steer. Flick to burst past him."} />
+      <TrialCaption line={line} prompt={ended || teach ? "" : how} />
     </div>
   );
 }

@@ -4,10 +4,10 @@
  * feeding the real game's chances … how do we keep track of it, and how do we
  * edit it").
  *
- *   1. Off changes nothing: the switch is Off on a new phone, needs the
- *      rebuild On to count, and Off draws no random number.
- *   2. The share: about 1 in REAL_MOMENT_SHARE_IN of the open-play chances of a
- *      kind the real moments have is real, over whole matches through the real
+ *   1. On for everyone (card M67); needs the rebuild's build-ups, and forced
+ *      Off it draws no random number.
+ *   2. The share: about 1 in REAL_MOMENT_OF_ALL_IN of ALL open-play chances is
+ *      real, for a striker and a winger, over whole matches through the real
  *      unseen match and the real chance maker.
  *   3. The kind the match asked for is the kind served, and the picture is the
  *      real one (the real ball, the real keeper held where he stood).
@@ -20,11 +20,12 @@
  * Run: npx tsx tests/star/realMomentHighlights.mts
  */
 import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { forceFhrMode } from "../../lib/star/fhr/toggle";
 import { forceRealMomentsMode, realMomentsMode, realMomentsOn, REAL_MOMENTS_DEFAULT } from "../../lib/star/fhr/realMomentToggle";
 import {
   buildRealMomentPool, setRealMomentPool, serveRealMoment, realMomentIdOf, realMomentLeadIn, servable, inGameIds,
-  autoCheck, resetRealMomentMemory, REAL_MOMENT_SHARE, REAL_MOMENT_KINDS, type RealMomentPool,
+  autoCheck, resetRealMomentMemory, REAL_MOMENT_OF_ALL_IN, REAL_MOMENT_KINDS, type RealMomentPool,
 } from "../../lib/star/fhr/realMomentHighlights";
 import { setPicksOverlay, mergePicksFile, pickOf, cleanPicks } from "../../lib/star/realMoments/picks";
 import { peopleOf, type TrackedFile, type TrackFile, type RealShot } from "../../lib/star/realMoments";
@@ -38,6 +39,8 @@ import { DATA_CREDITS } from "../../lib/star/dataCredits";
 import { isAirKind, airWaitZ, type AirHeighted } from "../../lib/star/airDrawings";
 import type { ScenarioKind } from "../../lib/star/canvasEngine";
 
+/** The game's download must fit: the server refuses an answer over 4.5 MB, so the big files go out squeezed (app/api/star/real-moments). */
+const SERVER_MAX = 4.4e6;
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };
 const share = (n: number, of: number) => `${n}/${of} (${((100 * n) / Math.max(1, of)).toFixed(1)}%)`;
@@ -51,10 +54,18 @@ const clear = () => { forceFhrMode(null); forceRealMomentsMode(null); setPicksOv
 /** Count the random numbers a call draws. */
 const counting = (seed: number) => { const r = mulberry32(seed); let n = 0; return { rng: () => { n++; return r(); }, n: () => n }; };
 
+console.log("\n0. THE DOWNLOAD");
+{
+  const api = readFileSync("app/api/star/real-moments/route.ts", "utf8");
+  ok(/gzipSync/.test(api) && /content-encoding/.test(api), "the server squeezes the files itself");
+  const size = gzipSync(readFileSync("data/realmoments/tracks.json")).length;
+  ok(size < SERVER_MAX, `the build-ups go out as ${(size / 1e6).toFixed(1)} MB (the limit is 4.5)`);
+}
+
 console.log("\n1. OFF CHANGES NOTHING");
 {
   clear();
-  ok(REAL_MOMENTS_DEFAULT === "off" && realMomentsMode() === "off", "a new phone reads Off");
+  ok(REAL_MOMENTS_DEFAULT === "on" && realMomentsMode() === "on" && realMomentsOn(), "on for everyone (card M67)");
   forceFhrMode("off"); forceRealMomentsMode("on"); // the rebuild is On by default since 22 Oct 2026, so switch it Off here
   ok(!realMomentsOn(), "On does nothing while the Full highlights rebuild is Off");
   forceFhrMode("on");
@@ -69,20 +80,21 @@ console.log("\n1. OFF CHANGES NOTHING");
 }
 
 console.log("\n2. THE SHARE (whole matches, the real unseen match and the real chance maker)");
-const runMatches = (matches: number) => {
+const runMatches = (matches: number, position = "ST") => {
   const memory = new PictureMemory("rmh-test", false);
-  let open = 0, eligible = 0, real = 0, kindOk = 0, ballOk = 0, keeperOk = 0, keepers = 0, setPieceReal = 0;
+  let open = 0, eligible = 0, real = 0, kindOk = 0, ballOk = 0, keeperOk = 0, keepers = 0, setPieceReal = 0, most = 0;
   for (let m = 0; m < matches; m++) {
     const seed = 101 + m * 7919;
     const rng = mulberry32(seed), engineRng = mulberry32(seed ^ 0x5eed);
     const state = newMatch(rng);
     const selection = newSelectionMemory();
+    const before = real;
     for (;;) {
       const step = advanceUntilInvolved(state, RULER_INPUTS, rng, 90);
       if (!step.request) break;
       const req = step.request;
       if (!req.dribble) {
-        const made = makeChance({ source: { from: "request", request: req, position: "ST" }, rng: engineRng, memory, selection });
+        const made = makeChance({ source: { from: "request", request: req, position }, rng: engineRng, memory, selection });
         const setPiece = req.pattern === "set_piece";
         if (!setPiece) {
           open++;
@@ -103,8 +115,9 @@ const runMatches = (matches: number) => {
       }
       resolveScenario(state, standInResult(req.zone, rng));
     }
+    most = Math.max(most, real - before);
   }
-  return { open, eligible, real, kindOk, ballOk, keeperOk, keepers, setPieceReal };
+  return { open, eligible, real, kindOk, ballOk, keeperOk, keepers, setPieceReal, most };
 };
 const kindOfPool = (id: string): ScenarioKind | undefined => {
   for (const [k, list] of Array.from(pool.byKind.entries())) if (list.some((m) => m.id === id)) return k;
@@ -113,7 +126,7 @@ const kindOfPool = (id: string): ScenarioKind | undefined => {
 let r2: ReturnType<typeof runMatches>;
 {
   clear();
-  forceFhrMode("on");
+  forceFhrMode("on"); forceRealMomentsMode("off");
   const offRun = runMatches(30);
   ok(offRun.real === 0, `rebuild On, Real moment highlights Off: no real moment in 30 matches (${offRun.real})`);
   forceRealMomentsMode("on");
@@ -122,12 +135,12 @@ let r2: ReturnType<typeof runMatches>;
   ok(noPool.real === 0, `On but the moments not loaded yet: every chance is the game's own (${noPool.real})`);
   setRealMomentPool(pool);
   r2 = runMatches(120);
-  const frac = r2.real / Math.max(1, r2.eligible);
   console.log(`  ${r2.open} open-play chances, ${r2.eligible} of a real-moment kind, ${r2.real} real`);
-  ok(Math.abs(frac - REAL_MOMENT_SHARE) < 0.06, `about 1 in ${Math.round(1 / REAL_MOMENT_SHARE)} of the chances of those kinds is real: ${share(r2.real, r2.eligible)}`);
-  // 5% until Dec 2026: card M5 gives a striker the real mix (over half passes), so
-  // fewer of his chances are of a kind that has real moments. Still 1 in 6 of those.
-  ok(r2.real / Math.max(1, r2.open) > 0.03, `some of all open-play chances are real: ${share(r2.real, r2.open)}`);
+  // Card M67 (Dec 2026): 1 in 10 of ALL open-play chances, whatever the mix of kinds (it was 1 in 6 of the kinds real moments have).
+  ok(Math.abs(r2.real / Math.max(1, r2.open) - 1 / REAL_MOMENT_OF_ALL_IN) < 0.015, `about 1 in ${REAL_MOMENT_OF_ALL_IN} of all open-play chances is real, a striker: ${share(r2.real, r2.open)}`);
+  const wing = runMatches(60, "LW");
+  ok(Math.abs(wing.real / Math.max(1, wing.open) - 1 / REAL_MOMENT_OF_ALL_IN) < 0.02, `and a winger, who gets fewer shots: ${share(wing.real, wing.open)}`);
+  ok(r2.most <= 3 && wing.most <= 3, `never more than 3 in one match (${r2.most}, ${wing.most})`);
   ok(r2.setPieceReal === 0, `never a set piece (${r2.setPieceReal})`);
   clear();
 }

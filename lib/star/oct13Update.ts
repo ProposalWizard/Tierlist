@@ -9,7 +9,7 @@
 import { setLookRow, type LookRowId } from "./lookRows";
 
 /** The update's own parts. */
-export const OCT13_PARTS: LookRowId[] = ["shotPower", "contactField", "keeperFeel", "mateShots", "matchFeel"];
+export const OCT13_PARTS: LookRowId[] = ["shotPower", "contactField", "keeperFeel", "mateShots"];
 /** The v0.15 rows it was measured with (tests/star/gameplay13.mts): they ride along. */
 export const OCT13_WITH: LookRowId[] = ["shotsPro", "keeperPro", "ballPhysics"];
 export const OCT13_ALL: LookRowId[] = [...OCT13_PARTS, ...OCT13_WITH];

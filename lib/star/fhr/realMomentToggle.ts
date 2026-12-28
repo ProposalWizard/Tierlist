@@ -1,24 +1,19 @@
 /**
- * Settings → Full highlights rebuild → "Real moment highlights: Off | On"
- * (Harry, 20 Oct 2026: "inside the real highlights toggle, there's another
- * toggle that is real moment highlights").
+ * Real moment highlights: some open-play chances are a REAL moment instead of a
+ * drawn one, the ball and every man where they really stood, with the real
+ * seconds of play before it as the build-up (lib/star/fhr/realMomentHighlights.ts
+ * says how many, and which). Harry, 20 Oct 2026; on for everyone, with no
+ * switch, since card M67 (Dec 2026). An "Off" still stored on a phone is ignored.
  *
- * Shown only while the rebuild is On, and only counts then: Off (the default)
- * changes nothing. On: some open-play chances are a REAL moment instead of a
- * drawn one: the ball and every man where they really stood, with the real 4 s
- * of play before it as the build-up (lib/star/fhr/realMomentHighlights.ts says
- * how many, and which).
- *
- * A setting per phone, never in a save. `?realmoments=on|off` on any page
- * overrides it for that page only.
+ * To take them out of the game again: REAL_MOMENTS_DEFAULT = "off" below.
+ * Tests force a mode (forceRealMomentsMode); `?realmoments=on|off|every` in a
+ * page's address sets it for that page only. Nothing stores it.
  */
-import { useSyncExternalStore } from "react";
-import { fhrOn, onFhrMode } from "./toggle";
+import { fhrOn } from "./toggle";
 
 export type RealMomentsMode = "off" | "on";
 
-export const REAL_MOMENTS_KEY = "star-real-moment-highlights";
-export const REAL_MOMENTS_DEFAULT: RealMomentsMode = "off";
+export const REAL_MOMENTS_DEFAULT: RealMomentsMode = "on";
 
 export function parseRealMomentsMode(v: string | null | undefined): RealMomentsMode | null {
   return v === "on" || v === "off" ? v : null;
@@ -37,52 +32,21 @@ function urlOverride(): RealMomentsMode | null {
 
 /**
  * Testing only: `?realmoments=every` on the page makes EVERY open-play chance
- * of a real-moment kind a real one (instead of 1 in 4), so a tester sees one
- * at once. Never stored; the setting itself has only Off | On.
+ * of a real-moment kind a real one (instead of about 1 in 10 of all chances),
+ * so a tester sees one at once.
  */
 export const realMomentsEvery = () => urlValue() === "every";
 
-let cached: RealMomentsMode | null = null;
-const listeners = new Set<() => void>();
-// On globalThis like toggle.ts: tsx can load this file twice, and a test's switch must reach the game's copy.
+// On globalThis like toggle.ts: tsx can load this file twice, and a test's choice must reach the game's copy.
 const FORCED_KEY = "__starRealMomentsForced";
 const forced = (): RealMomentsMode | null => ((globalThis as Record<string, unknown>)[FORCED_KEY] as RealMomentsMode | null) ?? null;
 
-/** The switch's own value (whatever the rebuild switch says). */
-export function realMomentsMode(): RealMomentsMode {
-  const f = forced();
-  if (f) return f;
-  const u = urlOverride();
-  if (u) return u;
-  if (cached === null) {
-    let v: string | null = null;
-    try { v = typeof localStorage === "undefined" ? null : localStorage.getItem(REAL_MOMENTS_KEY); } catch { v = null; }
-    cached = parseRealMomentsMode(v) ?? REAL_MOMENTS_DEFAULT;
-  }
-  return cached;
-}
+export const realMomentsMode = (): RealMomentsMode => forced() ?? urlOverride() ?? REAL_MOMENTS_DEFAULT;
 
-/** True when real moments may be served: the rebuild is On AND this switch is On. */
+/** True when real moments may be served (they need the rebuild's build-ups). */
 export const realMomentsOn = () => fhrOn() && realMomentsMode() === "on";
 
-export function setRealMomentsMode(v: RealMomentsMode) {
-  try { localStorage.setItem(REAL_MOMENTS_KEY, v); } catch { /* in-memory still changes */ }
-  cached = v;
-  listeners.forEach((f) => f());
-}
-
-/** Tests and the test pages only: force a mode for this run (null clears it). */
+/** Tests and scripts only: force a mode for this run (null clears it). */
 export function forceRealMomentsMode(v: RealMomentsMode | null) {
   (globalThis as Record<string, unknown>)[FORCED_KEY] = v;
-  listeners.forEach((f) => f());
 }
-
-if (typeof window !== "undefined") {
-  window.addEventListener("storage", (e) => {
-    if (e.key === REAL_MOMENTS_KEY) { cached = null; listeners.forEach((f) => f()); }
-  });
-}
-// The rebuild switch decides whether this one counts, so anything showing it re-reads.
-onFhrMode(() => listeners.forEach((f) => f()));
-export const onRealMomentsMode = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
-export const useRealMomentsMode = () => useSyncExternalStore(onRealMomentsMode, realMomentsMode, () => REAL_MOMENTS_DEFAULT);
