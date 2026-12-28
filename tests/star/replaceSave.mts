@@ -60,6 +60,6 @@ const g = await run({}, null); check(g.ok && !g.kept, "a save that will not open
 const page = fs.readFileSync("app/star-dev/page.tsx", "utf8");
 const h = page.slice(page.indexOf("const handleReplaceSave"), page.indexOf("const handleTitleLoad"));
 check(h.indexOf("copyBeforeReplace") > 0 && h.indexOf("copyBeforeReplace") < h.indexOf("clearCareer(") && /return false;/.test(h), "the game copies before it clears");
-check(/onReplaceSlot=\{handleReplaceSave\}/.test(page), "the menu's Replace button does it");
+check(/onReplaceSlot=\{(cloudLoading \? async \(\) => false : )?handleReplaceSave\}/.test(page), "the menu's Replace button does it (never while a save is still loading)");
 if (bad) { console.error(`replaceSave: ${bad} bad`); process.exit(1); }
 console.log("replaceSave: ok");
