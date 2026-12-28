@@ -522,3 +522,7 @@
 @keyframes lc-start-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .lc-root:has(.lc-tr) .lc-intro-start { bottom: calc(40px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .lc-intro-start { animation: lc-start-in 1ms both; } }
+
+/* TAP OR CLICK (card B4): a mouse as the main way to point reads "Click to start" / "Click to skip"; a finger "Tap". */
+.lc-word-click { display: none; }
+@media (hover: hover) and (pointer: fine) { .lc-word-click { display: inline; } .lc-word-tap { display: none; } }
