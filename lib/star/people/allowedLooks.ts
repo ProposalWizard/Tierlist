@@ -24,6 +24,7 @@ import { MANAGER_HAIR_COLOURS } from "../managerFace";
 import { realLookOf } from "../realLooks";
 import { ageLook, greyAt } from "./age";
 import { toonBrowDark, toonSkinHex } from "./paint";
+import { FACES, faceSuits } from "./faces";
 import { PLACES, placesOf, type Place } from "./places";
 
 export interface AllowedHead {
@@ -52,14 +53,22 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h4: { beard: ["none"], textures: S, from: 19, to: 99, places: [...EURO, "latin", "middleEast", "southAsia"] },          // (a day's stubble is part of his picture: not a boy's)
   h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2, places: [...EURO, "eastAsia", "southEastAsia"] },
   h6: { beard: ["none", "own"], textures: S, from: 18, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
-  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 70, places: [...BLACK, "pacific", "northAfrica"] },   // (sculpted from the Curls: any colour, grey too)
-  h11: { off: true, beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
+  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 60, places: [...BLACK, "pacific", "northAfrica"] },
+  h11: { beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
   h12: { beard: ["none"], textures: ["coily"], from: 15, to: 45, places: BLACK },
-  h13: { off: true, beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
+  h13: { beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
   h14: { beard: ["none"], textures: ["curly", "wavy"], from: 0, to: 45, places: [...MED, "mixed", "southAsia", "pacific", "northEurope"] },
   h15: { beard: ["none", "own"], textures: S, from: 19, to: 60, places: [...MED, "northEurope", "southAsia"] },
+  // (28 Dec 2026, one of our own modelled hairstyles sunk into the head: tools/heads3d graft)
+  h16: { beard: ["none"], textures: ["coily"], from: 14, to: 40, places: BLACK },
+  h17: { beard: ["none"], textures: S, from: 16, to: 70, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
+  h18: { beard: ["none", "own"], textures: S, from: 20, to: 50, places: [...MED, "northEurope", "southAsia"] },
+  h19: { beard: ["none"], textures: ["coily"], from: 16, to: 45, places: BLACK },
+  h21: { off: true, beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
+  h22: { off: true, beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
+  h23: { beard: ["none", "own"], textures: C, from: 20, to: 50, places: [...BLACK, ...MED] },
   // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
-  m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
+  m2: { off: true, beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
   m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, suit: true },
 };
 /** The most grey the curls and the suit heads take: past it the haircut's edge shows as a line. */
@@ -172,12 +181,15 @@ export interface WholeLook {
   skinIndex: number; /** as painted */ skin: string;
   hairId: HairId; /** as drawn, any grey mixed in */ hair: string; grey: number; browDark: number;
   head: ToonHead; beard: boolean; cut: PlainCut; body: ToonBody;
+  /** His face's shape (faces.ts). */
+  face: string;
 }
 
 /** A real player's words (realLooks.ts) in this file's own: his hair's colour, its kind, and the heads with that haircut. */
 const REAL_HAIR: Record<string, HairId> = { black: "black", "dark-brown": "darkBrown", brown: "brown", "light-brown": "chestnut", blonde: "blond", "dyed-blonde": "blond", ginger: "ginger" };
 const REAL_HEADS: Record<string, readonly ToonHead[]> = {
-  afro: ["h11", "h1"], braids: ["h13", "h12"], "twists-or-dreads": ["h12", "h13"], "curly-short": ["h14", "h1", "h10"], long: ["h4", "h15"], "bun-or-ponytail": ["h4"], quiff: ["h2", "h15"], buzz: ["h10", "h6", "h1"],
+  afro: ["h11", "h1"], braids: ["h13", "h19"], "twists-or-dreads": ["h12", "h19", "h13"], "curly-short": ["h14", "h1", "h23"], long: ["h4", "h15", "h18"], "bun-or-ponytail": ["h4", "h18", "h19"], quiff: ["h2", "h15", "h17"], buzz: ["h10", "h6", "h1"],
+  short: ["h10", "h6", "h2", "h17", "h1", "h5", "h23"], bald: ["h22"], shaved: ["h22"],
 };
 function realTexture(style: string, skin: number, r: number): HairTexture {
   if (/afro|braid|twist/.test(style)) return "coily";
@@ -240,10 +252,12 @@ export function wholeLook(asked0: Who): WholeLook {
   const head = from.reduce((a, b) => (u01(id, `head-${b}`) > u01(id, `head-${a}`) ? b : a));
   const own = ALLOWED_HEADS[head]!.beard;
   const beard = own.length === 2 ? age >= BEARD_FROM_AGE && (w.beard ?? (grey > CROP_GREY_BEARD || u01(id, "beard") < 0.75)) : own[0] === "own";
+  // (his face: like the head, the highest of his own numbers, so nobody else changes when one joins the list. It does not follow his hair)
+  const face = FACES.filter((f) => faceSuits(f, place, age)).reduce((a, b) => (u01(id, `face-${b.id}`) > u01(id, `face-${a.id}`) ? b : a)).id;
   const hair = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", w.grey !== undefined ? grey : grey ** 1.7);
   return {
     id, place, heritage: P.heritage, texture, age, skinIndex, skin: toonSkinHex(skinIndex), hairId, hair: allowedHair(head, hair, 0).hair ?? hair, grey,
-    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "frame")),
+    browDark: toonBrowDark(hairId, grey), head, beard, cut: plainCut(head, beard), face, body: byWeight([["c1", BUILD(w.position)[0]], ["c2", BUILD(w.position)[1]], ["c3", BUILD(w.position)[2]]] as const, u01(id, "frame")),
   };
 }
 

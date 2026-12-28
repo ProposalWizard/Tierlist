@@ -11,7 +11,7 @@ import type { ToonHead } from "../style3d/toon/bodies";
 import type { HairId } from "./presets";
 
 /** Heads with a beard modelled in, and what it is. */
-export const HEAD_BEARD: Partial<Record<ToonHead, ManagerBeard>> = { h3: "short", h6: "short", m1: "short", m2: "full", h7: "short", h8: "short", h9: "short", h15: "short", m3: "full" };
+export const HEAD_BEARD: Partial<Record<ToonHead, ManagerBeard>> = { h3: "short", h6: "short", m1: "short", m2: "full", h7: "short", h8: "short", h9: "short", h15: "short", h18: "short", h22: "short", h23: "short", m3: "full" };
 
 /**
  * The skin a toon person is PAINTED in. The game's two lightest tones (Porcelain, Fair) drawn as they

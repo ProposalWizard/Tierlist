@@ -187,7 +187,7 @@ const hashOf = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h 
 const numberFor = (sid: string): number => {
   const story = storyNumber(sid);
   if (story) return story;
-  if (sid === "you") return 9;
+  if (sid === "you") return toonYou().number ?? 9;   // the number your club gave you, as in every other place
   if (sid === "keeper") return 1;
   if (sid === "follower") return 10;
   const n = Number(sid.replace(/\D+/g, "")) || 0;
@@ -754,7 +754,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (pu.uSmall?.value) pu.uSmall.value.set(homeMen && SMALL_MEN.flatCel && !manDraw ? 1 : 0, homeMen ? manDraw?.mapBias ?? SMALL_MEN.mapBias : 0, pu.uSmall.value.z, pu.uSmall.value.w);
     if (manDraw && pu.uKit2?.value) pu.uKit2.value.w = 1;
     if (manDraw) (p.outline.material as any).color?.set(manDraw.ink);
-    if (noInk) { p.outline.userData.off = true; p.outline.visible = false; }
+    if (noInk) { p.outline.userData.off = true; p.outline.visible = false; pu.uFill = { value: CAREER_MEN.fillM }; } // (no line: he is as full as the line made him)
     if (pu.uCloth?.value && homeMen && !SMALL_MEN.kitNoise) { pu.uCloth.value.x = 0; pu.uCloth.value.y = 0; }
   };
   /** A man who is small in the picture draws fewer triangles (world3d/farBodies.ts smallBodies; ?farbodies=0: never). */
@@ -865,7 +865,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (!who || storyNumber(sid)) return numberFor(sid);
     const side = /^(def|chase|td\d)/.test(sid) ? "them" : "us", key = `${side}:${who}`, had = shirtNumbers.get(key);
     if (had) return had;
-    const pos = knownPerson(who)?.position ?? "", used = new Set([...Array.from(shirtNumbers).filter(([k]) => k.startsWith(side)).map(([, n]) => n), ...(side === "us" ? [1, 9] : [1])]);
+    const pos = knownPerson(who)?.position ?? "", used = new Set([...Array.from(shirtNumbers).filter(([k]) => k.startsWith(side)).map(([, n]) => n), ...(side === "us" ? [1, numberFor("you")] : [1])]);
     const like = /CB$/.test(pos) ? [4, 5, 6, 15] : /^[LR]B$|WB$/.test(pos) ? (pos.startsWith("L") ? [3, 12, 23] : [2, 22, 24]) : /DM$/.test(pos) ? [6, 16, 4] : /^[LR][WM]$/.test(pos) ? [11, 7, 17, 21] : /ST$|CF$/.test(pos) ? [9, 19, 18, 20] : [8, 10, 14, 25];
     let n = like.find((k) => !used.has(k)) ?? 2;
     while (used.has(n)) n++;
