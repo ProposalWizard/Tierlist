@@ -2,9 +2,9 @@
 WHAT REAL PLAYERS LOOK LIKE -> lib/star/data/playerLooks.json (28 Dec 2026: Donnarumma, Raya and Gvardiol were drawn
 with dark skin, Guehi with light, because a player's skin and hair were picked at random from his id).
 
-Reads the two tables judged by eye from photos (docs/marketing/videos/*/data/likeness.json, their "_why" says how) and
-finds each man in this season's players (sofifa_players, READ ONLY, the public key), so the game can look him up by id.
-Nobody's looks come from his name: a man in neither table is left out, and the game draws him with the neutral look.
+Reads two tables judged by eye from photos (docs/marketing/videos/*/data/likeness.json, their "_why" says how), then
+portrait_judgments.txt beside this file for everyone else who has a portrait of his own (judged by eye too), and finds each man in this season's players (sofifa_players, READ ONLY, the public key), so the game can look him up by id.
+Nobody's looks come from his name: a man in none of them is left out, and the game draws him with the neutral look.
 
   python3 scripts/likeness/build_player_looks.py [--players saved_players.json]
 
@@ -73,7 +73,7 @@ for path in TABLES:
             n = norm(man)
             hit = [r for r in squad if r["n"] == n]
             if not hit and len(n) > 1:  # "G. Donnarumma"
-                hit = [r for r in squad if len(r["n"]) > 1 and r["n"][-1] == n[-1] and r["n"][0][0] == n[0][0] and (len(r["n"][0]) == 1 or len(n[0]) == 1 or r["n"][0] == n[0])]
+                hit = [r for r in squad if len(r["n"]) > 1 and r["n"][-1] == n[-1] and r["n"][0][0] == n[0][0] and (len(r["n"][0]) == 1 or len(n[0]) == 1 or r["n"][0][:3] == n[0][:3])]
             if not hit and len(n) > 1:  # "Gabriel Magalhães" / "Gabriel", "Murillo" / "Murillo Costa"
                 hit = [r for r in squad if set(r["n"]) < set(n) and len(r["n"][0]) > 2 or set(n) < set(r["n"])]
             if not hit and len(n) == 1:
@@ -88,9 +88,20 @@ for path in TABLES:
 out = {}
 for sid, (r, v) in sorted(looks.items(), key=lambda x: int(x[0])):
     out[sid] = [SKIN[v["skinTone"]], v["hairColour"], v["hairStyle"], v["facialHair"], " ".join(r["n"])]
-# small on purpose (it loads with the first screen): words once, then one line of numbers a man
+by_id = {r["sofifa_id"]: r for r in rows}
+HAIR = {"k": "black", "n": "dark-brown", "r": "light-brown", "y": "blonde", "g": "ginger"}
+CUT = {"s": "short", "c": "curly-short", "l": "long", "x": "twists-or-dreads", "b": "buzz", "q": "quiff"}
+for line in (pathlib.Path(__file__).parent / "portrait_judgments.txt").read_text().splitlines():
+    for sid, (skin, hair, cut) in [] if line.startswith("#") else [(w[:-3], w[-3:]) for w in line.split()]:
+        if sid in out or sid not in by_id:
+            continue
+        low = skin.lower()
+        # (thick hair on a fair or light man is drawn as his ordinary cut: the sheets were too small to call it curls)
+        out[sid] = [low, "dyed-blonde" if hair == "y" and low in "bd" else HAIR[hair], "short" if cut == "c" and low in "fl" else CUT[cut], "beard" if skin != low else "none", ""]
+out = dict(sorted(out.items(), key=lambda x: int(x[0])))
+# small on purpose (a phone downloads it): words once, then one line of numbers a man
 words = {k: sorted({x[i] for x in out.values()}) for i, k in ((1, "colour"), (2, "style"), (3, "beard"))}
-men = ";".join(f"{sid},{x[0]}{words['colour'].index(x[1]):x}{words['style'].index(x[2]):x}{words['beard'].index(x[3]):x},{x[4]}" for sid, x in out.items())
+men = ";".join(f"{sid},{x[0]}{words['colour'].index(x[1]):x}{words['style'].index(x[2]):x}{words['beard'].index(x[3]):x}" + (f",{x[4]}" if x[4] else "") for sid, x in out.items())
 (ROOT / "lib/star/data/playerLooks.json").write_text(json.dumps({"_": "Made by scripts/likeness/build_player_looks.py: do not edit by hand.", **words, "men": men}, ensure_ascii=False, separators=(",", ":")) + "\n")
 print(f"{len(out)} players ({found} entries matched), {len(missed)} not in this season's players:")
 print("; ".join(missed))
