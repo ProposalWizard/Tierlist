@@ -258,8 +258,8 @@ type Body = {
   jockey?: number; backing?: boolean;
   /** A team-mate about to go for your ball: how far into that pose, and for how long (reachPose.ts). */
   ready?: number; readyT?: number; leg?: number;
-  /** The keeper spreading himself: seconds into it, where the ball meets him (m from his middle, up), when it has, how much he holds it. */
-  spread?: { t: number; x: number; z: number; met?: number; holds: number }; struckAt?: { x: number; y: number }; spreadDone?: boolean;
+  /** The keeper spreading himself: seconds into it, where the ball meets him (m from his middle, in front, up), when it has, how much he holds it. */
+  spread?: { t: number; x: number; y: number; z: number; met?: number; holds: number }; struckAt?: { x: number; y: number }; spreadDone?: boolean;
   /** Seconds since he lost the ball at a run (onTheBall.ts). */
   trip?: number;
 };
@@ -1279,7 +1279,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (k.saveLunge === 0) b.spreadDone = undefined;
     if (!cut && !b.spread && !b.spreadDone && !b.dive && bl?.live && b.struckAt && k.saveLunge <= 0.04 && f.phase === "flight" && f.kind !== "penalty") {
       const m = spreadAt(bl, b, b.struckAt, legOf(b));
-      if (m) { b.spread = { t: 0, x: m.x, z: m.z, holds: 0 }; b.struckAt = undefined; b.splitT = undefined; }
+      if (m) { b.spread = { t: 0, x: m.x, y: SPREAD.front, z: m.z, holds: 0 }; b.struckAt = undefined; b.splitT = undefined; }
     }
     if (b.spread && dt > 0) {
       const q = b.spread; q.t += dt;
@@ -1287,7 +1287,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // it is where it is going to be: his boot or hand goes to the very spot
         const s = spreadAt(bl, b, { x: b.x, y: b.y }, legOf(b));
         if (s) { q.x += (s.x - q.x) * Math.min(1, dt * 20); q.z += (s.z - q.z) * Math.min(1, dt * 20); }
-        if (bl.y < b.y + 0.3 || !bl.live || k.saveLunge > 0 || q.t > 0.9) { q.met = q.t; if (k.saveLunge > 0 || !bl.live) { q.x = bl.x - b.x; q.z = bl.z; } }
+        if (bl.y < b.y + 0.3 || bl.vy > 0 || !bl.live || k.saveLunge > 0 || q.t > 0.9) { q.met = q.t; if (Math.hypot(bl.x - b.x, bl.y - b.y) < 1.2) { q.x = bl.x - b.x; q.y = Math.max(0.1, bl.y - b.y); q.z = bl.z; } }
       }
       if (f.keeperHolds) q.holds = Math.min(1, q.holds + dt / 0.18);
       if (q.met !== undefined && q.t - q.met > (f.keeperHolds ? 0.7 : SPREAD.hold) + SPREAD.up) { b.spread = undefined; b.spreadDone = true; }
@@ -1676,9 +1676,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.p.root.rotation.set(0, b.yaw, 0);
     b.p.root.scale.setScalar(keeperFig());
     if (b.spread) {
-      const q = b.spread, leg = legOf(b), w = ease(q.t / SPREAD.out) * (q.met === undefined ? 1 : 1 - ease((q.t - q.met - (q.holds > 0 ? 0.7 : SPREAD.hold)) / SPREAD.up)), c = Math.cos(b.yaw), n = Math.sin(b.yaw), back = SPREAD.back * leg * w;
-      b.p.root.position.x -= back * n; b.p.root.position.z -= back * c;
-      const dx = q.x + back * n, dz = back * c; // the ball from where he is drawn, turned into his own frame
+      const q = b.spread, leg = legOf(b), w = ease(q.t / SPREAD.out) * (q.met === undefined ? 1 : 1 - ease((q.t - q.met - (q.holds > 0 ? 0.7 : SPREAD.hold)) / SPREAD.up)), c = Math.cos(b.yaw), n = Math.sin(b.yaw), step = (q.y - SPREAD.back * leg) * w; // a step out to it, or back from it
+      b.p.root.position.x += step * n; b.p.root.position.z += step * c;
+      const dx = q.x - step * n, dz = q.y - step * c; // the ball from where he is drawn, turned into his own frame
       if (dt > 0) spreadPose(reachFor, b.p, w, [dx * c - dz * n, q.z + BALL_R, Math.max(dx * n + dz * c, 0.2 * leg)], ease(q.holds));
     }
     b.p.root.visible = true;

@@ -95,8 +95,10 @@ export function readyPose(R: Reach, p: Person3D, w: number, t: number, eyes: num
 export const SPREAD = {
   /** He is drawn this far behind the ball that meets him (of his leg), so that it meets his front. */
   back: 0.36,
+  /** The match stops the ball about this far in front of him (m): he steps out to it. */
+  front: 0.55,
   /** Struck from no further than this (m). */
-  from: 0, // (off until it has been watched in the match: 6)
+  from: 6.6,
   /** The ball must pass within this of his middle (of his leg's length), and below this (of his leg). */
   wide: 0.98, high: 1.75,
   /** Out to it, held after the ball has met him, and up again (s). */
@@ -105,7 +107,7 @@ export const SPREAD = {
 /** Does the ball meet him where a spread reaches, and where? Across him (+x of the pitch), up, and when. Null: it is not for a spread. */
 export function spreadAt(ball: { x: number; y: number; z: number; vx: number; vy: number; vz: number }, him: { x: number; y: number }, struck: { x: number; y: number }, leg: number, S = SPREAD): { x: number; z: number; t: number } | null {
   if (ball.vy >= -3 || Math.hypot(struck.x - him.x, struck.y - him.y) > S.from) return null;
-  const t = (him.y + 0.15 - ball.y) / ball.vy;
+  const t = (him.y + S.front - ball.y) / ball.vy;
   if (t < 0 || t > 0.6) return null;
   const x = ball.x + ball.vx * t - him.x, z = Math.max(0, ball.z + ball.vz * t - 4.9 * t * t);
   return Math.abs(x) <= S.wide * leg && z <= S.high * leg ? { x, z, t } : null;
