@@ -140,7 +140,8 @@ for (const role of ["player", "manager"] as const) {
   check(presets >= (role === "player" ? 35 : 15), `${role}: 100 ids used only ${presets} presets`);
   const skins = new Set(looks.map((l) => l.skinId));
   check(skins.size === 8, `${role}: 100 ids covered only ${skins.size} of 8 skin tones`);
-  const heads = new Set(looks.map((l) => l.head));
+  // (every head is somebody's: seventeen of them need more than 100 men to all turn up)
+  const heads = new Set(Array.from({ length: 400 }, (_, i) => personLook(`${role}-${i * 37 + 11}`, role, { club: "Arsenal" }).head));
   check(heads.size >= (role === "player" ? TOON_PLAYER_HEADS.length : 5), `${role}: only ${heads.size} heads`);
   console.log(`  ${role}: 100 ids → ${distinct} distinct looks, ${presets} presets, ${heads.size} heads, ${skins.size} skin tones`);
 }

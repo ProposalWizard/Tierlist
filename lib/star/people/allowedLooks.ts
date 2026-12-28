@@ -188,7 +188,8 @@ export interface WholeLook {
 /** A real player's words (realLooks.ts) in this file's own: his hair's colour, its kind, and the heads with that haircut. */
 const REAL_HAIR: Record<string, HairId> = { black: "black", "dark-brown": "darkBrown", brown: "brown", "light-brown": "chestnut", blonde: "blond", "dyed-blonde": "blond", ginger: "ginger" };
 const REAL_HEADS: Record<string, readonly ToonHead[]> = {
-  afro: ["h11", "h1"], braids: ["h13", "h12"], "twists-or-dreads": ["h12", "h13"], "curly-short": ["h14", "h1", "h10"], long: ["h4", "h15"], "bun-or-ponytail": ["h4"], quiff: ["h2", "h15"], buzz: ["h10", "h6", "h1"],
+  afro: ["h11", "h1"], braids: ["h13", "h19"], "twists-or-dreads": ["h12", "h19", "h13"], "curly-short": ["h14", "h1", "h23"], long: ["h4", "h15", "h18"], "bun-or-ponytail": ["h4", "h18", "h19"], quiff: ["h2", "h15", "h17"], buzz: ["h10", "h6", "h1"],
+  short: ["h10", "h6", "h2", "h17", "h1", "h5", "h23"], bald: ["h22"], shaved: ["h22"],
 };
 function realTexture(style: string, skin: number, r: number): HairTexture {
   if (/afro|braid|twist/.test(style)) return "coily";

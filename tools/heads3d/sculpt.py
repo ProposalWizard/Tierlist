@@ -325,7 +325,7 @@ LM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'la
 # (matchBody.ts STAND of each first head: how tall he stands, his head joint, from there to the crown)
 STAND = dict(h1=(1.9329, 1.6424, .2385, 1.83), h4=(1.9024, 1.6391, .2192, None), h2=(1.9094, 1.6338, .221, None), h5=(1.9199, 1.6531, .2171, None), h6=(1.901, 1.6467, .2062, None))
 # (and what the real clip showed the sum above to be out by, standing: tests/star/matchBody.mts holds it to 4 mm)
-MEASURED = dict(h12=.0045, h14=-.0028, h15=.0069)
+MEASURED = dict(h10=.0046, h13=-.005, h16=.0113, h18=-.004, h19=.0035, h22=-.0083, h23=.007, h12=.0045, h14=-.0028, h15=.0069)
 def table(look, h):
     """toon/newHeads.ts: what the game must know about a new head (its measured face, its ear and chin, how high its hair stands), one line each"""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../lib/star/style3d/toon/newHeads.ts'); old = dict(re.findall(r'^  (h\d+): (\{.*\}),$', open(f).read(), re.M)) if os.path.exists(f) else {}
