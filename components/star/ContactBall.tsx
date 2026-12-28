@@ -134,7 +134,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
       const root = area.closest<HTMLElement>("[data-contact-screen]");
       if (root) root.dataset.foot = foot < 0 ? "left" : "right";
     };
-    return () => { window.clearTimeout(id); mssKickBall.ball3d = false; mssKickBall.put = null; mssKickBall.tap = null; mssKickBall.hold = null; };
+    return () => { window.clearTimeout(id); mssKickBall.ball3d = false; mssKickBall.put = null; mssKickBall.pick = null; mssKickBall.tap = null; mssKickBall.hold = null; };
   }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -246,10 +246,11 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   const handleTap = (e: { clientX: number; clientY: number }) => {
     if (locked.current || !ballRef.current) return;
     const rect = ballRef.current.getBoundingClientRect();
-    const r = rect.width / 2;
+    const big = ball3d ? mssKickBall.pick : null; // on the 3D pitch: the ball at its grown size (spotAt)
+    const r = big ? big.r : rect.width / 2;
     if (!(r > 0)) return;
-    const dx = e.clientX - (rect.left + r);
-    const dy = e.clientY - (rect.top + r);
+    const dx = e.clientX - (big ? big.x : rect.left + r);
+    const dy = e.clientY - (big ? big.y : rect.top + r);
     let cx = dx / r; // +right
     let cy = dy / r; // +down (bottom of ball)
     const d = Math.hypot(cx, cy);
@@ -287,7 +288,8 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   const spotAt = (x: number, y: number) => {
     const q = ballRef.current?.getBoundingClientRect();
     if (!q || !(q.width > 0)) return null;
-    const cx = ((x - q.left) / q.width) * 2 - 1, cy = ((y - q.top) / q.height) * 2 - 1, d = Math.hypot(cx, cy);
+    const g = mssKickBall.pick;
+    const cx = g ? (x - g.x) / g.r : ((x - q.left) / q.width) * 2 - 1, cy = g ? (y - g.y) / g.r : ((y - q.top) / q.height) * 2 - 1, d = Math.hypot(cx, cy);
     return { cx: d > 1 ? cx / d : cx, cy: d > 1 ? cy / d : cy, d };
   };
   const down = (e: React.PointerEvent) => {

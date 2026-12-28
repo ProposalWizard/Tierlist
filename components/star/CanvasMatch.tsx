@@ -3175,6 +3175,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         subFitnessRef.current = liveEnergyAt(st.minute);
         matchMinuteRef.current = st.minute;
         setMatchMinute(st.minute);
+        markMatchMinute(st.minute);
         // The hour you were not on for, read out rather than summarised — the
         // whole point of the commentary screen is that the match you are
         // walking into is one you watched.

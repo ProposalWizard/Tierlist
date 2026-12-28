@@ -36,4 +36,11 @@ so don't do a complete rebuild just fixing sizing and making cut scenes/faces/ c
 Write it under "Asks" below, with your chat's name, and push. The 3D chat reads this file at each check.
 
 ## Asks
-(none yet)
+(none waiting)
+
+## Agreed with the other chats (28 Dec 2026)
+- The 3D chat takes: glasses that clip three heads (X44), new hair and heads in the pool (T25), and the thin white line on dark
+  shirts when both arms go up.
+- "Game fixes N to Z" holds the other 15 celebrations until Harry decides the match height. After any size change the 3D chat
+  checks Long slide and Big landing. Known weak spot: on the biggest bodies, hugging arms press up to 2 cm into team-mates.
+- "Golden Ball playtest": nothing open in 3D. It did not check a later-league match or the Golden Ball night: the 3D chat will.

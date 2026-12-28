@@ -70,6 +70,8 @@ export const mssKickBall = {
   ball3d: false,
   /** The 3D pitch says where it drew the ball: its middle and width (client px), and which foot he strikes with. */
   put: null as null | ((x: number, y: number, across: number, foot: number) => void),
+  /** Where a finger is measured: the ball as big as it grows, round where the small one lies (client px: middle, half its width). The grown ball is drawn beside his legs, not over them, so the finger does not cover it either. */
+  pick: null as null | { x: number; y: number; r: number },
   /** A finger is on the ball (client px, performance.now()): the ball grows under it, and nothing else moves. */
   hold: null as null | { x: number; y: number; at: number },
   /** It has been struck there (cx, cy as onContact has them); the ball leaves `leaveS` after `at`. The swing starts here. */
