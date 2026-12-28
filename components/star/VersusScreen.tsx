@@ -54,6 +54,8 @@ interface Props {
   competition: string;
   /** One more line under the header's top row: the first leg's score before a second leg (M55). */
   note?: string;
+  /** The day's weather and the home pitch (matchWeather.ts weatherWords), under the date. */
+  weather?: { sky: string; pitch: string };
   /** The whole division's results so far, to read recent form off. See recentForm. */
   results?: LeagueResult[];
   /** A real kit a majority owner has actually put in place via the
@@ -160,7 +162,7 @@ function scouted(s: TeamSheet): boolean {
   return s.xi.length >= 9;
 }
 
-export default function VersusScreen({ matchday, date, competition, note, results, clubKits, managers, onKickOff, onBack, pitchCorner, pitchCornerLeft, headerRight }: Props) {
+export default function VersusScreen({ matchday, date, weather, competition, note, results, clubKits, managers, onKickOff, onBack, pitchCorner, pitchCornerLeft, headerRight }: Props) {
   const { home, away } = matchday;
   const kits = kitsFor(home.club, away.club, clubKits?.[home.club], clubKits?.[away.club]);
   const [showSubs, setShowSubs] = useState(false);
@@ -246,9 +248,10 @@ export default function VersusScreen({ matchday, date, competition, note, result
               at most, never mid-name). */}
           {headerRight && <div data-header-right className="absolute right-2 top-2 z-10 flex gap-1">{headerRight}</div>}
           <div className={headerRight ? "px-[68px]" : "pl-[68px]"}>
-            <div className="relative mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-md border border-white/20 bg-white/[0.08] px-3 py-1 shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-              <BallIcon />
-              <div className="min-w-0 text-center text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
+            <div className={`relative mx-auto flex w-fit max-w-full items-center gap-1.5 rounded-md border border-white/20 bg-white/[0.08] ${headerRight ? "px-2" : "px-3"} py-1 shadow-[0_2px_8px_rgba(0,0,0,0.35)]`}>
+              {!headerRight && <BallIcon />}
+              {/* Tighter beside the corner buttons, so most titles stay on one line and nothing below moves. */}
+              <div className={`min-w-0 text-center text-[10px] font-black uppercase ${headerRight ? "tracking-[0.04em]" : "tracking-[0.18em]"} text-white/80`}>
                 <span className="whitespace-nowrap">{compHead}</span>
                 {compTail && <> <span className="whitespace-nowrap"><span className="text-white/30">·</span> <span className="text-amber-300">{compTail}</span></span></>}
               </div>
@@ -271,6 +274,12 @@ export default function VersusScreen({ matchday, date, competition, note, result
                 <div className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-white/75">
                   <CalendarIcon />
                   {date}
+                </div>
+              )}
+              {weather && (
+                <div data-lineup-weather className="mt-1 whitespace-nowrap text-center leading-tight text-white">
+                  <div className="text-[15px] font-black">{weather.sky}</div>
+                  <div className="text-[12px] font-bold">{weather.pitch}</div>
                 </div>
               )}
             </div>

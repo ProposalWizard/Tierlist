@@ -1,5 +1,6 @@
 "use client";
 import { resetTeamSwitchesOnce } from "@/lib/star/teamSwitches";
+import { preloadRealMoments } from "@/lib/star/fhr/preloadRealMoments";
 import { surelyNotAdmin } from "@/lib/useIsAdmin";
 import { protectedClipIds } from "@/lib/star/goalLog";
 import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
@@ -32,7 +33,7 @@ import { setMediaUpdate } from "@/lib/star/media/updateFlags";
 import type { GoalTrack } from "@/lib/star/goalClip/track";
 import {
   saveCareer, clearCareer, saveStarPhase, loadStarPhase, saveCareerToCloud,
-  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
+  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
   syncSlotsFromCloud, cloudIsAheadOfDevice,
   peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
@@ -41,7 +42,12 @@ import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/l
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
 import { createClient } from "@/lib/supabase/client";
 import { PACKED_APP } from "@/lib/app/packed";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { APP_SIGN_IN } from "@/lib/app/signInState";
+import { appWelcomeDue } from "@/lib/app/welcome";
+import { appPlace } from "@/lib/auth/signInPlaces";
+import { appBackupOn } from "@/lib/app/signInState";
+import { everyoneIsTeam, offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { openingSlot } from "@/lib/star/testCareerDoor";
 // Guest accounts + ad landing pages (25 Oct 2026). All of it is off unless
 // NEXT_PUBLIC_GUEST_ACCOUNTS=on: see lib/guest/config.ts.
 import { guestAccountsOn, isGuestUser } from "@/lib/guest/config";
@@ -62,11 +68,13 @@ import {
   playYouthMatch, applyYouthWeek, readyForPromotion, promoteFromYouth,
   afterClubMatch, youthNotice, noticeTold, loanRecallOffer, endLoan,
 } from "@/lib/star/youth";
-import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor } from "@/lib/star/signingTalk";
+import { withStandInSquads, swapInSquads, isStandIn } from "@/lib/star/standInSquads";
+import { managerTalkFor, agreedWeeklyWage, weeklyToSeason, wageFloorFor, WAGE_TALKS_TIP } from "@/lib/star/signingTalk";
 import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
 import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed, seasonReviewCareer, awardsBeforeRollover } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
 import { renameHorse } from "@/lib/star/horse";
+import { spendGoalieGo } from "@/lib/star/goaliePay";
 import { addGardenXp, applyRide } from "@/lib/star/gardenLevels";
 import { driveToTrainingOn } from "@/lib/star/drive3d/careerFlag";
 import { getPostMatchReactionsEnabled } from "@/lib/star/postMatchPrefs";
@@ -123,7 +131,7 @@ import { earnedBetween, addSeasonRecords, type EarnPop } from "@/lib/star/earnPo
 // The unlock chain a new career walks (Harry, 1 Oct 2026, P13-P40).
 import { nextPop, earlyDays, newThingDue, markNewThing, addAchCards, type Turn as PopTurn } from "@/lib/star/homeQueue";
 import { needsYou, barBadges, needsInput, homeWindowLine, type NeedId } from "@/lib/star/needsYou";
-import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, settingsSpotOk, shopPhaseFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
+import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, settingsSpotOk, underSettings, shopPhaseFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
 import { storyPersonLook } from "@/lib/star/storyPeople";
@@ -185,7 +193,10 @@ import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
 import CareerWait from "@/components/star/loading/CareerWait";
+import { goldenBalls } from "@/lib/star/menu/mainMenu";
 import { setCareerWait } from "@/lib/star/loading/careerWait";
+import { noteOpenings, openingNews, openingTold, pickOpening, useOpenings, type OpeningId } from "@/lib/star/loading/openings";
+import OpeningUnlocked from "@/components/star/OpeningUnlocked";
 import { programmeFor } from "@/lib/star/loading/programme";
 /** A lazy screen's waiting cover: its section's loading screen, from the tap (the place carries the same one on). */
 const loadingCover = (section: LoadSection) => () => <LoadingCurtain section={section} loading />;
@@ -265,11 +276,12 @@ import { periodDue, decide, applyDecision, syncIntl } from "@/lib/star/intl/care
 import { WatchedScreen } from "@/components/star/IntlKit";
 import YouthNotice from "@/components/star/YouthNotice";
 import WatchedResult, { type WatchedMatch } from "@/components/star/WatchedResult";
+import { whyOut } from "@/lib/star/missedMatch";
 import CallUpScreen from "@/components/star/CallUpScreen";
 import { tournamentDue, openTournament, applyTournament } from "@/lib/star/tournament";
 import TournamentScreen from "@/components/star/TournamentScreen";
 import { GAME_PATH } from "@/lib/star/gamePath";
-import { formatMoneyPrecise, MONEY_SIGN } from "@/lib/star/money";
+import { MONEY_SIGN } from "@/lib/star/money";
 import { storyModeHere } from "@/lib/star/storyMode/flag";
 
 // ── Screens that download only when first opened (speed job D, 9 Oct 2026;
@@ -860,13 +872,15 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * left it.
    */
   const [titleOpen, setTitleOpen] = useState(true);
+  /** The phone app's first screen (lib/app/welcome.ts): only in an app built with sign-in, on a phone with no career. */
+  const [appWelcome, setAppWelcome] = useState(APP_SIGN_IN);
   // What the account paid for, put into the career on Home (lib/star/gemShop.ts). Never behind the opening or the main menu.
   // The Load Game list shows this device's copies. Opening it brings every
   // other slot up to the cloud's version (storage.ts syncSlotsFromCloud), then
   // this makes the list draw again (Mikey, 27 Nov 2026).
   const [, setSlotsTick] = useState(0);
   useEffect(() => {
-    if (!titleOpen || !signedIn || PACKED_APP) return;
+    if (!titleOpen || !signedIn || (PACKED_APP && !appBackupOn())) return;
     let dead = false;
     void syncSlotsFromCloud(scopeRef.current, activeSlotRef.current).then((r) => {
       if (!dead && (r.updated.length > 0 || r.clash.length > 0)) setSlotsTick((n) => n + 1);
@@ -918,6 +932,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => {
     try { setHallEntries(loadHall(scopeRef.current).entries); } catch { setHallEntries([]); }
   }, [careerKey, hallCount, hallOpen, signedIn, activeSlot]);
+  // The openings this career, and the ones in the Hall of Fame, have unlocked (card B2, lib/star/loading/openings.ts).
+  const openings = useOpenings();
+  const trophiesWon = career?.trophies?.length ?? 0, goldenBallsWon = career ? goldenBalls(career) : 0;
+  useEffect(() => {
+    noteOpenings({ trophies: trophiesWon, goldenBalls: goldenBallsWon }, ...hallEntries.map((e) => ({ trophies: e.card.trophies, goldenBalls: e.card.ballonDors })));
+  }, [trophiesWon, goldenBallsWon, hallEntries]);
   // Left Settings some other way (switched save, a face editor's own exit):
   // its back button goes home again, not to the title.
   useEffect(() => {
@@ -955,7 +975,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         if (PACKED_APP || offlineDevPlayEnabled()) {
           setSignedIn(true);
           scopeRef.current = ANON_SCOPE;
-          const anonSlot = loadActiveSlot(ANON_SCOPE);
+          const anonSlot = await openingSlot(ANON_SCOPE);
           activeSlotRef.current = anonSlot;
           setActiveSlotState(anonSlot);
           await loadCareerIntoState(anonSlot);
@@ -975,7 +995,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         const { moved } = moveGuestSavesInto(user.id);
         if (moved.length) saveActiveSlot(user.id, moved[0]);
       }
-      const slot = loadActiveSlot(scopeRef.current);
+      const slot = await openingSlot(scopeRef.current);
       activeSlotRef.current = slot;
       setActiveSlotState(slot);
       await loadCareerIntoState(slot);
@@ -1131,11 +1151,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       // the career retires).
       // Talks in the SUMMER window go back to the window's list: the season
       // is over, so the dashboard would have no way on.
-      const summerDeal = phase === "transfer-request-talk";
-      const resumable = phase.startsWith("farewell-") ? "retirement" : summerDeal ? "season-transfer" : phase;
+      // Settings remembers the screen under it (K20, K21): a refresh in there
+      // must not lose the talks, the awards or a renewal.
+      const at = underSettings(navStack.current, phase, settingsFromTitle);
+      const summerDeal = at === "transfer-request-talk";
+      const resumable = at.startsWith("farewell-") ? "retirement" : summerDeal ? "season-transfer" : at;
       saveStarPhase(resumable, slotScope(scopeRef.current, activeSlotRef.current), contractOfferReason ?? undefined, wonBallonDor);
     }
-  }, [hydrated, phase, contractOfferReason, wonBallonDor]);
+  }, [hydrated, phase, contractOfferReason, wonBallonDor, settingsFromTitle]);
 
   // The fixture the post-match screen is reporting on. Held in state because
   // crediting the result marks it played, so re-deriving "first unplayed" would
@@ -1487,6 +1510,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   // test switches are for the team only: a player who changed one goes back to the normal setting, once (lib/star/teamSwitches.ts)
   useEffect(() => { void resetTeamSwitchesOnce(surelyNotAdmin); }, []);
+  // the real moments your matches use, fetched quietly once a career is open (lib/star/fhr/preloadRealMoments.ts)
+  const careerOpen = !!career;
+  useEffect(() => (careerOpen ? preloadRealMoments() : undefined), [careerOpen]);
 
   const handleSetPortrait = useCallback((portrait: string | undefined) => {
     setCareer(c => (c
@@ -1633,7 +1659,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // you — and the week costs you sharpness while the manager softens a little.
   const handleWatchFromStands = useCallback(() => {
     if (!career || !nextFixture) return;
-    const { career: next, newlyUnlocked } = simulateMissedFixture(career, nextFixture);
+    const { career: next, newlyUnlocked, goals } = simulateMissedFixture(career, nextFixture);
     toastAchievements(newlyUnlocked);
     toastRatingChange(starsNow(career), starsNow(next));
     setCareer(next);
@@ -1654,6 +1680,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         myTeam: played.kind === "international" ? nationOf(career) : career.player.club,
         competition: played.kind && played.kind !== "league" ? fixtureLabel(played) : leagueNameFor(divisionOf(career)),
         away: selectionFor(career).away,
+        goals,
+        why: whyOut(career),
       });
       setPhase("watched");
       return;
@@ -1750,7 +1778,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (!taker) return "free-agent";
     const wage = youthWage(taker.club, taker.division);
     const signed = attachClub(career, taker.club, taker.clubs, taker.division, wage);
-    setCareer({
+    // The whole league has teams at once, with no download (standInSquads.ts).
+    setCareer(withStandInSquads({
       ...signed,
       contract: {
         club: taker.club,
@@ -1766,16 +1795,13 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       },
       agreedTerms: undefined,
       placement: startYouthSpell(taker.club, taker.division, "trial"),
-    });
+    }));
     setActiveNav("home");
     fetchRealSquad(taker.club).then(squad => {
       setCareer(c => (c && c.player.club === taker.club ? { ...c, squad } : c));
     });
-    fetchLeagueSquads(taker.clubs).then(leagueSquads => {
-      setCareer(c => (c ? {
-        ...c, leagueSquads,
-        league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)),
-      } : c));
+    fetchLeagueSquads(taker.clubs).then(fresh => {
+      setCareer(c => (c ? swapInSquads(c, fresh) : c));
     });
     return "youth";
   }, [career, youthTaker]);
@@ -2241,20 +2267,17 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const have = new Set((career.leagueSquads ?? []).map(s => s.club));
     const missing = career.league.map(t => t.name).filter(n => !have.has(n));
     if (missing.length === 0) return;
-    let alive = true;
+    // Stand-ins now, so no team sheet waits for signal; the download swaps in when it lands.
+    setCareer(c => (c ? withStandInSquads(c) : c));
     fetchLeagueSquads(missing).then((fresh) => {
-      if (!alive) return;
       setCareer(c => {
         if (!c) return c;
-        const already = new Set((c.leagueSquads ?? []).map(s => s.club));
         // Nobody the career has already moved to another club comes back
         // with his day-one club too.
         const clean = withoutPlayersElsewhere(ageFetchedForCareer(c, fresh), [...(c.leagueSquads ?? []), ...(c.externalSquads ?? [])]);
-        const leagueSquads = [...(c.leagueSquads ?? []), ...clean.filter(s => !already.has(s.club))];
-        return { ...c, leagueSquads, league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)) };
+        return swapInSquads(c, clean);
       });
     });
-    return () => { alive = false; };
     // Keyed on the club list itself, so it re-runs exactly when the division
     // changes rather than on every state change.
   }, [career?.league?.map(t => t.name).join("|"), career?.leagueSquads?.length]);
@@ -2939,6 +2962,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             const leagueSquads = mergeLeagueSquadStats(ageFetchedForCareer(c, fresh), filled);
             return { ...c, leagueSquads, league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)) };
           }
+          // Closed before the download arrived: clubs still on stand-ins get their real players now.
+          const real = isRealFetch(fresh) ? ageFetchedForCareer(c, fresh).filter(s => s.players.some(p => !p.id.startsWith("gen:")) && filled.some(f => f.club === s.club && isStandIn(f))) : [];
+          if (real.length) return swapInSquads({ ...c, leagueSquads: filled }, real);
           return filled === c.leagueSquads ? c : { ...c, leagueSquads: filled };
         });
       });
@@ -3089,11 +3115,19 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, [career]);
 
   const handleSwitchSave = useCallback((slot: number) => {
-    if (slot === activeSlotRef.current) return;
+    // The save in play is already open. Nothing in play (it would not load at start-up): "Open" loads it.
+    if (slot === activeSlotRef.current && career) return;
     flushCloudSave();
     setActiveSlot(slot);
     loadCareerIntoState(slot);
-  }, [flushCloudSave, setActiveSlot, loadCareerIntoState]);
+  }, [career, flushCloudSave, setActiveSlot, loadCareerIntoState]);
+
+  /** The career on screen is being deleted: its waiting upload goes with it, or it would come back a minute later. */
+  const dropWaitingUpload = useCallback(() => {
+    pendingCloudSave.current = null;
+    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
+    latestCareerRef.current = null;
+  }, []);
 
   /**
    * Start a brand new career in an EMPTY slot — every other save, including
@@ -3131,6 +3165,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot === activeSlotRef.current) {
+        dropWaitingUpload();
         resetTransientState();
         setCareer(null);
         setPhase("profile-setup");
@@ -3143,7 +3178,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       }
       });
     });
-  }, [career, resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen, dropWaitingUpload]);
 
   /**
    * Settings → Saves → Backups restored a backup into `slot` (storage.ts
@@ -3185,25 +3220,23 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     handleStartNewInSlot(slot);
   }, [career, handleStartNewInSlot]);
   /** Main menu → New career with every save in use (card E3): a copy is kept first; no copy = false, nothing touched. */
-  const handleReplaceSave = useCallback(async (slot: number): Promise<boolean> => {
+  const handleReplaceSave = useCallback(async (slot: number, wanted: () => boolean = () => true): Promise<boolean> => {
     const scope = scopeRef.current;
     const old = slot === activeSlotRef.current && career ? career : peekSlotCareer(scope, slot);
-    if (!(await copyBeforeReplace(old, copyWays(scope, slot)))) return false;
+    if (!(await copyBeforeReplace(old, copyWays(scope, slot))) || !wanted()) return false; // the list was closed meanwhile: only a copy was made
     if (old?.retired && addToHall(scope, old).ok) void syncHall(scope);
     clearCareer(slotScope(scope, slot));
     if (!listSaveSlots(scope).find((s) => s.slot === slot)?.empty) return false; // it would not open, and could not be moved to Backups
     clearCareerFromCloud(slot);
     if (slot !== activeSlotRef.current) { setTitleOpen(false); handleStartNewInSlot(slot); return true; }
     // the career on screen: its waiting upload is dropped, never sent after its slot was cleared
-    pendingCloudSave.current = null;
-    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
-    latestCareerRef.current = null;
+    dropWaitingUpload();
     resetTransientState();
     setCareer(null);
     setPhase("profile-setup");
     setTitleOpen(false);
     return true;
-  }, [career, handleStartNewInSlot, resetTransientState]);
+  }, [career, handleStartNewInSlot, resetTransientState, dropWaitingUpload]);
   /** A save picked on the main menu is loading: the menu stays up under the wait (card B5). */
   const loadFromMenu = useRef(false);
   const handleTitleLoad = useCallback((slot: number) => {
@@ -3211,7 +3244,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (slot !== activeSlotRef.current) { loadFromMenu.current = true; handleSwitchSave(slot); return; }
     // The save you were last in: another device may have saved a newer version
     // since this page loaded. Ask the cloud, and load again only if it has.
-    if (PACKED_APP) return;
+    if (PACKED_APP && !appBackupOn()) return;
     void cloudIsAheadOfDevice(scopeRef.current, slot).then((ahead) => { if (ahead) void loadCareerIntoState(slot); });
   }, [handleSwitchSave, loadCareerIntoState]);
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
@@ -3231,12 +3264,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       setSettingsFromTitle(null);
     } else if (career && !hasClub(career)) {
       setPhase(clublessPhaseFor(career));
+    } else if (underSettings(navStack.current, phaseNow.current) === "transfer-request-talk" && goBackRemembered()) {
+      // Main menu from Settings in the summer talks: Continue is the talks again, not Home (K20).
     } else {
       setActiveNav("home");
       setPhase("dashboard");
     }
     setTitleOpen(true);
-  }, [settingsFromTitle, career]);
+  }, [settingsFromTitle, career, goBackRemembered]);
 
   const handleFullReset = useCallback(() => {
     // Kept as a backup first (Settings → Saves → Backups), never just lost.
@@ -3245,6 +3280,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
+      dropWaitingUpload();
       resetTransientState();
       setCareer(null);
       setPhase("profile-setup");
@@ -3253,7 +3289,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // A retired career is kept in the Hall of Fame, so nothing is lost.
     if (career?.retired) keepRetiredThen(activeSlotRef.current, reset);
     else void askConfirm("Delete this career and start over?", "Delete").then(ok => { if (ok) reset(); });
-  }, [career, resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen, dropWaitingUpload]);
 
   // Shop buys
   const handleBuyKib = useCallback((can: KibCan) => {
@@ -3409,6 +3445,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     if (!career) return;
     setCareer(renameHorse(career, name));
   }, [career]);
+  const handleGoalieGo = useCallback(() => setCareer(c => c ? spendGoalieGo(c) : c), []);
 
   // Stake itself already left the casino's `bank` (see Casino.tsx's own
   // onSetBank call, which flows back into career.money on exit exactly like
@@ -4000,6 +4037,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     );
   }
 
+  if (APP_SIGN_IN && appWelcome && titleOpen && !career && appWelcomeDue(listSaveSlots(scopeRef.current))) {
+    return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
+  }
+
   if (hallOpen) {
     return <HallOfFame account={scopeRef.current} onBack={() => setHallOpen(false)} />;
   }
@@ -4032,7 +4073,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
-        showPlayArea={offlineDevPlayEnabled()}
+        showPlayArea={everyoneIsTeam()}
       />
     );
   }
@@ -4107,18 +4148,16 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
             agreedTerms: undefined,
             ...(loan ? { placement: startLoanSpell(loan, signed.seasonStats.goals) } : null),
           };
-          setCareer(withDeal);
+          // The whole league has teams at once, with no download (standInSquads.ts).
+          setCareer(withStandInSquads(withDeal));
           setActiveNav("home");
           setPhase("trial-reward");
           // The real dressing room, now that there is one to fetch.
           fetchRealSquad(homeClub).then(squad => {
             setCareer(c => (c && c.player.club === homeClub ? { ...c, squad } : c));
           });
-          fetchLeagueSquads(clubs).then(leagueSquads => {
-            setCareer(c => (c ? {
-              ...c, leagueSquads,
-              league: syncLeagueStrengthFromSquads(c.league, leagueSquads, divisionOf(c)),
-            } : c));
+          fetchLeagueSquads(clubs).then(fresh => {
+            setCareer(c => (c ? swapInSquads(c, fresh) : c));
           });
   };
 
@@ -4198,9 +4237,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // records the real layout bug that hid it), but this screen is also
         // where a reload or a distracted tap can put you, and it used to name
         // only the player. The club and the reason are in the title now.
-        playerName={`${career.player.firstName} ${career.player.lastName} — terms with ${talking.club}`}
+        playerName={`${career.player.firstName} ${career.player.lastName}: terms with ${talking.club}`}
         marketValue={weeklyToSeason(talk.fairWeekly, talk.division)}
         counterpartLabel={talking.club}
+        counterpartRole="The club"
         initialState={talk.negotiation}
         onDone={(finalSeasonPrice) => {
           const weekly = agreedWeeklyWage(finalSeasonPrice, talk.club, talk.division);
@@ -4943,18 +4983,22 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <NegotiationScreen
         mode="selling"
-        playerName={`${career.player.firstName} ${career.player.lastName} — terms with ${talkOffer.club}`}
+        playerName={`${career.player.firstName} ${career.player.lastName}: terms with ${talkOffer.club}`}
         marketValue={talkOffer.wage}
         counterpartLabel={talkOffer.club}
+        counterpartRole="The club"
         kicker="Contract talks"
-        valueLabel="Their wage offer, per week"
-        valueIsTheirOffer
-        note={`Every number here is a weekly wage. You earn ${MONEY_SIGN}${formatMoneyPrecise(career.contract.wage)} now.`}
+        wageNow={career.contract.wage}
+        note="Every number here is a weekly wage."
+        // Once: a first contract has no haggling, so this is the first time (H2).
+        tip={hasSeen(career, "wage-talks-tip") ? undefined : WAGE_TALKS_TIP}
         onDone={(finalWeekly) => {
           const weekly = finalWeekly === null ? null : Math.max(wageFloorFor(talkOffer.club, talkDivision), Math.round(finalWeekly));
           setTalkOffer(null);
+          const told = markSeen(career, "wage-talks-tip");
+          setCareer(told);
           if (weekly === null) {
-            const after = markWalkedAway(career, "summer", talkOffer.club);
+            const after = markWalkedAway(told, "summer", talkOffer.club);
             setCareer(after);
             // Must leave and that was the last club: on to the clubs that will always sign you.
             if (mustMove(after)) openTransferWindowOrRoll(after, wonBallonDor);
@@ -5233,8 +5277,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onTime={clockLink.onTime}
         onMatch={() => { setCareer((c) => (c ? endCasinoVisit(c) : c)); clockLink.onMatch(); }}
         renderGame={(game, done) => game
-          ? <Casino hud={screenHud("casino")} bankStart={career.money} career={career} startGame={game} onExit={(bank) => { handleCasinoBank(bank); done(); }} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />
-          : <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />}
+          ? <Casino hud={screenHud("casino")} bankStart={career.money} career={career} startGame={game} onExit={(bank) => { handleCasinoBank(bank); done(); }} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />
+          : <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />}
       />
     );
   }
@@ -5261,7 +5305,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   if (phase === "barber-3d" && career) {
     // The barber's (lib/star/barber.ts): try styles on, pay, a cut; back out onto the street at its door.
-    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} backLabel={navBackFrom(navStack.current, "barber-3d").spot ? "Settings" : undefined} onBack={() => { if (goBackRemembered()) return; setStreetArrive("barber"); setPhase("street-3d"); }} />;
+    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} {...(navBackFrom(navStack.current, "barber-3d").spot ? { backLabel: "Settings", fromMenu: true } : {})} onBack={() => { if (goBackRemembered()) return; setStreetArrive("barber"); setPhase("street-3d"); }} />;
   }
 
   if (phase === "gym-3d") {
@@ -5333,7 +5377,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (phase === "casino-menu") {
-    return <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />;
+    return <Casino hud={screenHud("casino")} bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />;
   }
 
   if (phase === "investments") {
@@ -5391,9 +5435,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <NegotiationScreen
         mode="selling"
-        playerName={`${o.brand} — weekly fee`}
+        playerName={`${o.brand}: weekly fee`}
         marketValue={Math.round(o.weekly * 1.2)}
         counterpartLabel={o.brand}
+        counterpartRole="The sponsor"
+        valueLabel="Their offer, a week"
+        valueIsTheirOffer
         initialState={{
           marketValue: Math.round(o.weekly * 1.2), mode: "selling", round: 0,
           yourPosition: Math.max(o.weekly + 1, Math.round(o.weekly * 1.25)), theirPosition: o.weekly,
@@ -5855,7 +5902,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     star: waits && newStar !== null && String(newStar),
     potm: waits && potmWin && "potm",
     earned: waits && earnPops[0]?.id,
-    achievement: onHomePage && waits && !!offMatchAch?.items.length && "achievements",
+    achievement: waits && !!offMatchAch?.items.length && "achievements",
+    opening: onHomePage && waits && openingNews(openings),
     // The rest days' energy, after a match (P2-82, EnergyBackToast.tsx).
     energy: onHomePage && waits && energyBack !== null && energyBack > 0 && "energy",
     tour: waits && !helpTour && tour?.key,
@@ -6024,6 +6072,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         <AchievementPop key={earnPops[0].id} label={earnPops[0].label} unlocked={earnPops[0].unlocked} record={earnPops[0].kind === "record"} onClose={() => setEarnPops(q => q.slice(1))} onSeeAll={earnPops[0].kind === "achievement" ? seeAllAchievements : undefined} />
       )}
       {/* The rest days' energy, after a match (v0.24, P2-82). */}
+      {up === "opening" && turn && (
+        <OpeningUnlocked key={turn.id} id={turn.id as OpeningId} onUse={() => { pickOpening(turn.id as OpeningId); openingTold(turn.id as OpeningId); }} onClose={() => openingTold(turn.id as OpeningId)} />
+      )}
       {up === "energy" && energyBack !== null && (
         <EnergyBackToast amount={energyBack} onDone={() => setEnergyBack(null)} />
       )}
@@ -6044,8 +6095,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           </div>
         </button>
       )}
-      {/* On Home these wait their turn (K24); on Training or the Phone they show at once, as before. */}
-      {offMatchAch && offMatchAch.items.length > 0 && (onHomePage ? up === "achievement" : true) && (
+      {/* These wait their turn (K24): on Home, and on Training and the Phone, never on top of another card. */}
+      {up === "achievement" && offMatchAch && offMatchAch.items.length > 0 && (
         <AchievementToasts items={offMatchAch.items} star={offMatchAch.star} hold={3200} tapCloses onDone={() => setOffMatchAch(null)} />
       )}
       {ratingChange && (

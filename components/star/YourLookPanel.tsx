@@ -40,7 +40,7 @@ export default function YourLookPanel({ career, onChange, onBarber }: {
   const head = yourToonHead(player);
   const skin = resolveSkinTone(player.skinTone);
   const hair = player.hairColour ?? "brown";
-  const kit = kitsOf(player.club ?? "").home;
+  const kit = kitsOf(player.club ?? "", career.clubKits?.[player.club ?? ""]).home;
   const barbered = hairNow(career, head).cut !== "own";
   return (
     <div className="mt-2 space-y-3" data-your-look>
@@ -84,19 +84,21 @@ export default function YourLookPanel({ career, onChange, onBarber }: {
       </div>
       <div>
         <div className="mb-1 text-[11px] font-black uppercase tracking-wider text-white/80">Skin</div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-8 gap-1">
           {SKIN_TONES.map((t) => (
             <button key={t.id} type="button" aria-label={t.label} data-skin={t.id} onClick={() => onChange({ skinTone: t.id })}
-              className={`h-11 w-11 rounded-full border-2 ${t.id === skin ? "border-white" : "border-white/20"}`} style={{ background: t.hex }} />
+              className="grid h-11 place-items-center">
+              <span className={`h-9 w-9 max-w-full rounded-full border-2 ${t.id === skin ? "border-white" : "border-white/20"}`} style={{ background: t.hex }} />
+            </button>
           ))}
         </div>
       </div>
       <div>
         <div className="mb-1 text-[11px] font-black uppercase tracking-wider text-white/80">Hair colour</div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {HAIR_COLOURS.map((h) => (
             <button key={h.id} type="button" data-hair={h.id} onClick={() => onChange({ hairColour: h.id })}
-              className={`flex items-center min-h-[44px] gap-1.5 rounded-full border-2 px-3 py-1 text-[12px] font-bold text-white ${h.id === hair ? "border-white bg-white/15" : "border-white/20"}`}>
+              className={`flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border-2 px-1 py-1 text-[12px] font-bold text-white ${h.id === hair ? "border-white bg-white/15" : "border-white/20"}`}>
               <span className="inline-block h-4 w-4 rounded-full" style={{ background: h.hex }} />{h.label}
             </button>
           ))}

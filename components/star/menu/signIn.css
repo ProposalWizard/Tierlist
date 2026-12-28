@@ -7,4 +7,47 @@
 .mm-signin-error { margin: 14px 0 0; text-align: center; font-size: 14px; font-weight: 800; color: #ffd0c2; text-shadow: 0 1px 6px rgba(0,0,0,.95); }
 .mm-signin-email { display: block; width: max-content; margin: 6px auto 12px; padding: 14px 18px; font-size: 13px; font-weight: 800; color: #ffe2a0; text-decoration: underline; text-underline-offset: 3px; text-shadow: 0 1px 4px rgba(0,0,0,.95); }
 .mm-signin-email:focus-visible { outline: 2px solid #ffe39a; border-radius: 8px; }
-.mm-signin .mm-guest { margin-bottom: 14px; }
+/* the plain buttons under the gold one: Google once Play now is gold, Apple, and both in the phone apps */
+.mm-signin-others { display: grid; gap: 10px; margin-top: 18px; }
+.mm-signin .mm-signin-second { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 52px; border: 0; border-radius: 14px; cursor: pointer; font-size: 16px; font-weight: 800; color: #fff; background: rgba(20,10,4,.72); box-shadow: inset 0 0 0 1px rgba(255,226,160,.45); }
+.mm-signin-second:active { transform: scale(.985); }
+.mm-signin-second:disabled { opacity: .7; cursor: default; }
+.mm-signin-second:focus-visible { outline: 2px solid #ffe39a; outline-offset: 3px; }
+.mm-signin-second .mm-google { width: 28px; height: 28px; }
+.mm-apple { display: grid; place-items: center; width: 28px; height: 28px; margin-top: -3px; }
+/* the phone apps have no email line under the buttons, so the last one keeps clear of the bottom */
+.mm-signin:not([data-sign-in="web"]) .mm-menu { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+.mm-signin .mm-wide { display: none; }
+
+/* ── A COMPUTER (and a big tablet on its side): the title and the buttons on the left, the whole cup on the right ── */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .mm-signin .mm-wide { display: block; }
+  .mm-signin .mm-narrow { display: none; }
+  /* the same picture, blurred, carries the crowd's light under the words; the sharp one fades into it */
+  .mm-signin .mm-bg::before { content: ""; position: absolute; inset: -40px; background: url("/star/loading/intro-icon.webp") 0% 30% / 210% auto no-repeat; filter: blur(26px) saturate(1.1) brightness(.62); }
+  .mm-signin .mm-icon { --s: max(122vh, 82vw); left: calc(71% - var(--s) * .51); top: calc(var(--s) * -.035);
+    -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 30%); mask-image: linear-gradient(90deg, transparent 2%, #000 30%); }
+  /* the whole ball shows here, so its cut-out moves as one with the picture behind (no doubled edge) */
+  .mm-signin .mm-icon-near { transform: scale(1.07); animation-name: mm-drift; }
+  .mm-root.mm-signin .mm-shade { background: linear-gradient(90deg, rgba(8,4,0,.86) 0%, rgba(8,4,0,.74) 30%, rgba(8,4,0,.2) 52%, transparent 66%), linear-gradient(180deg, rgba(8,4,0,.35) 0%, transparent 22%, transparent 70%, rgba(5,3,2,.8) 100%); }
+  .mm-signin .mm-title { left: 7vw; right: auto; top: auto; bottom: 53%; text-align: left; }
+  .mm-signin .mm-title .mm-caps { font-size: 13px; }
+  .mm-signin .mm-title h1 { margin-top: 12px; font-size: clamp(58px, min(7.4vw, 13vh), 128px); }
+  .mm-signin .mm-menu { left: 7vw; right: auto; top: 50%; bottom: auto; width: max(min(430px, 38vw), 27vw); margin: 0; padding: 0; }
+  .mm-signin .mm-headline { font-size: 13px; margin-bottom: 14px; text-align: left; }
+  .mm-signin .mm-signin-free { text-align: left; font-size: 18px; }
+  .mm-signin .mm-signin-free small { font-size: 15px; }
+  .mm-signin .mm-signin-error { text-align: left; }
+  .mm-signin .mm-signin-email { margin: 10px 0 0 -18px; font-size: 14px; }
+  .mm-signin button { transition: filter 140ms ease-out; }
+  .mm-signin button:hover:not(:disabled) { filter: brightness(1.07); }
+  .mm-signin .mm-signin-second:hover:not(:disabled) { background: rgba(60,34,10,.86); filter: none; }
+}
+/* a short laptop window: everything a little higher and smaller */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) and (max-height: 700px) {
+  .mm-signin .mm-title { bottom: 60%; }
+  .mm-signin .mm-menu { top: 43%; }
+  .mm-signin .mm-signin-email { margin-top: 2px; }
+  .mm-signin .mm-signin-others { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .mm-signin .mm-signin-second { font-size: 14px; }
+}

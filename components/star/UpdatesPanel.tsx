@@ -41,8 +41,8 @@ const ALL_UPDATES: Update[] = [
   },
   {
     id: "oct13", title: "Oct 13 gameplay update", date: "13 Oct 2026",
-    sub: "Shot power, contact field, keeper feel, team-mate shots, match feel",
-    rows: ["shotPower", "contactField", "keeperFeel", "mateShots", "matchFeel"] as LookRowId[],
+    sub: "Shot power, contact field, keeper feel, team-mate shots",
+    rows: ["shotPower", "contactField", "keeperFeel", "mateShots"] as LookRowId[],
     with: ["shotsPro", "keeperPro", "ballPhysics"] as LookRowId[],
   },
   {
@@ -62,7 +62,6 @@ function rowNote(id: LookRowId, look: Record<LookRowId, string>): React.ReactNod
   const g = GAMEPLAY_SWITCHES[id as GameplaySwitch] as { newText?: string; oldText?: string } | undefined;
   if (g?.newText) return look[id] === "new" ? g.newText : g.oldText;
   if (id === "matchRadar") return "New: a live mini-pitch above the commentary between your chances. Old: the commentary on its own.";
-  if (id === "matchFeel") return "New: impact, hit-stop, sounds and keeper dives. Old: as before.";
   if (id === "ui") return "Old: the game as it was before v0.23, kept as a backup. Same save.";
   return undefined;
 }

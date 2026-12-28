@@ -5,7 +5,7 @@
  * the screen? … why aren't they just a set size? Yes, they may look bigger when
  * the camera comes in, but at least they will always actually be the same size."
  *
- * Every man, the keeper and the goal are drawn at REAL size (× 1), the ball at one fixed 1.6× (13 Oct 2026),
+ * Every man, the keeper and the goal are drawn at REAL size (× 1), the ball at one fixed 1.05× (25 Dec 2026),
  * on every 3D screen (the real match, Infinite Highlights / the Play Area, the
  * Match Lab, the drills, Free Roam, the anim test page) and with every camera
  * (New, Old, the set-piece camera, the broadcast camera). The only thing that
@@ -26,9 +26,10 @@ export const SIZE3D = Object.freeze({
   keeper: 1,
   /** The goal frame (posts, bar, net) (× real life). */
   goal: 1,
-  /** The ball (× its real 0.11 m radius). 1.6 since 13 Oct 2026 (Harry picked "C" from real / 1.6× / 2×: at real
-   *  size it is ~6 px on a phone and its black patches cannot show). Still ONE fixed size, every chance, every frame. */
-  ball: 1.6,
+  /** The ball (× its real 0.11 m radius). 1.05 since 25 Dec 2026 (Harry: "the ball is also way to big"; it was 1.6 from
+   *  13 Oct). Its black panels still show far away because each distance has its own painting (three3d/realBall.ts
+   *  FAR_PATCH). ONE fixed size, every chance, every frame. */
+  ball: 1.05,
 });
 
 /** A man's real height at scale 1, metres (the model's height; playerLook adds his own build on top). */

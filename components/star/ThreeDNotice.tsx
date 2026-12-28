@@ -77,7 +77,7 @@ export default function ThreeDNotice() {
     try { sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* fine */ }
   };
   const line = (
-    <div role="status" data-testid="three-d-notice" className={`td-line${place.menu ? "" : " td-home"}`} style={{ top: place.top, maxHeight: open ? Math.max(LINE_H, place.room) : undefined }}>
+    <div role="status" data-testid="three-d-notice" data-open={open ? "" : undefined} className={`td-line${place.menu ? "" : " td-home"}`} style={{ top: place.top, maxHeight: open ? Math.max(LINE_H, place.room) : undefined }}>
       <div className="td-box">
         <div className="td-row">
           <div className="td-words">
@@ -108,15 +108,18 @@ function findPlace(): Place | null {
     const buttons = menu.querySelector(".mm-menu")?.getBoundingClientRect();
     if (!title || !buttons) return null;
     const top = Math.round(title.bottom + 12);
-    return { menu, top, room: Math.round(buttons.top - top - 8) };
+    return { menu, top, room: Math.max(230, Math.round(buttons.top - top - 8)) }; // a very short phone: the open steps may reach over the card
   }
   if (uiVersion() === "old") return { menu: null, top: 8, room: Math.round(window.innerHeight * 0.6) }; // the frozen Old screens have no marked gap
-  if (document.querySelector('[aria-modal="true"]')) return null;
+  // a pop-up, the pointing hand's turn, or "+N energy" (EnergyBackToast.tsx, the same gap): it waits for them
+  if (document.querySelector('[aria-modal="true"], [data-energy-toast], [data-tour-overlay]')) return null;
   const league = document.querySelector("[data-home-league]")?.getBoundingClientRect();
   if (!league) return null;
   const goal = document.querySelector("[data-home-goal]")?.getBoundingClientRect();
   const player = document.querySelector('[data-tour="player"]')?.getBoundingClientRect();
-  const limit = Math.min(goal?.top ?? Infinity, player?.top ?? Infinity);
+  // the two small cards beside your player ("Score your first goal", Today's goal: DailyGoalTile.tsx) are never covered either
+  const cards = Array.from(document.querySelectorAll("[data-next-big], [data-daily-tile]")).map((e) => e.getBoundingClientRect().top);
+  const limit = Math.min(goal?.top ?? Infinity, player?.top ?? Infinity, ...cards);
   if (!Number.isFinite(limit) || limit - league.bottom < LINE_H + 8) return null; // no gap here: it waits for the main menu
   const top = Math.round(league.bottom + 4);
   return { menu: null, top, room: Math.round(window.innerHeight * 0.55) };

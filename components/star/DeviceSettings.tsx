@@ -14,13 +14,14 @@ import { SegTabs } from "./screenKit";
 import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
 import { livingWorldHere } from "@/lib/star/life/flag";
 import { setSimpleMode, useSimpleMode } from "@/lib/star/life/simpleMode";
+import { OPENINGS } from "@/lib/star/loading/openings";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
-import FhrSwitchRow from "./FhrSwitchRow";
 import { setAfterPassMode, useAfterPassMode } from "@/lib/star/afterPass";
 import LiveChancesSettings from "./LiveChancesSettings";
 import { useIsAdmin } from "@/lib/useIsAdmin";
 import DataCredits, { DATA_CREDIT_SOURCES } from "./DataCredits";
+import OpeningPicker from "./OpeningPicker";
 import DiscordButton from "@/components/DiscordButton";
 
 /**
@@ -130,7 +131,7 @@ export function QuickSwitches({ glow, fullscreen }: {
   const vibrationNow = useVibrationOn();
   const transitionsNow = useTransitionsOn();
   const simpleNow = useSimpleMode();
-  // Card E4: the test switches (Transition clips, Full highlights rebuild) are for the team only.
+  // Card E4: the test switch (Transition clips) is for the team only.
   const isAdmin = useIsAdmin();
   const simpleShown = livingWorldHere();
   const [skipLineup, setSkipLineupState] = useState(() => getSkipLineup());
@@ -153,9 +154,7 @@ export function QuickSwitches({ glow, fullscreen }: {
         </div>
       )}
       {/* Harry, 28 Nov 2026: tiny cut scenes between 3D places (lib/star/transitions). Off until he has seen them pass. */}
-      {isAdmin && <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} />}
-      {/* Harry, 20 Oct 2026: a toggle with a "?", on the first screen (also in the match's ⚙ and before kick-off). */}
-      {isAdmin && <div className="py-2.5"><FhrSwitchRow /></div>}
+      {isAdmin && <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} last />}
     </SetCard>
   );
 }
@@ -278,13 +277,18 @@ export interface ExtraGroup {
   content: React.ReactNode;
 }
 
+/** The group to have open the next time Settings is drawn: back from the barber lands on Your look, not at the top (card F7). */
+let openNext: string | null = null;
+export function openSettingsGroupNext(id: string) { openNext = id; }
+
 /**
  * The folded groups. One open at a time; opening one scrolls it to the top.
  * `inMatch`: the ⚙ sheet over a match shows only what matters mid-game (the
  * Match group, open), never the cut scenes, the UI or the career's own things.
  */
 export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: string; extra?: ExtraGroup[]; inMatch?: boolean }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(() => (inMatch ? null : openNext));
+  useEffect(() => { if (!inMatch) openNext = null; }, [inMatch]);
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
   useEffect(() => {
     if (open) refs.current[open]?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -300,6 +304,8 @@ export function SettingsGroups({ glow, extra = [], inMatch = false }: { glow: st
     { id: "match", title: "Match", sub: "2D or 3D, names, after you pass", count: 3, content: <MatchGroup />, card: true },
     { id: "world", title: "3D match camera", sub: "Zoom", count: 1, content: <World3dGroup />, card: true },
     { id: "screens", title: "Screens", sub: "Old UI or New UI", count: 1, content: <ScreensGroup />, card: true },
+    // card B2: the opening you unlocked, and how to unlock the rest
+    { id: "opening", title: "Opening", sub: "What plays when you open the game", count: OPENINGS.length, content: <OpeningPicker />, card: true },
     ...extra,
     // Harry, 20 Oct 2026: the free data's credit lines live in Settings (components/star/DataCredits.tsx).
     { id: "credits", title: "Data credits", sub: "Where the real football data comes from", count: DATA_CREDIT_SOURCES, content: <DataCredits />, card: true },

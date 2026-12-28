@@ -1660,6 +1660,12 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
     return { key: `extra${n}`, side: "extra", end: path[N], role: "CM", vmax: 8.5, path, pin };
   });
 
+  // Who hits each pass and who it is for (null: a carry), for the camera (passCamera.ts).
+  const passMenOf = (list: typeof acts) => list.map((a, k) => {
+    const j = spells.findIndex((s) => k >= s.first && k <= s.last);
+    return a.type === "pass" && owners[j] ? { from: owners[j], to: owners[j + 1] ?? "you" } : null;
+  });
+
   // ── FHR-3: the covering defender, in from off the screen ──
   // The build-up's own camera (the match plays it with leadInCamera, framed on
   // the ball and the pass) says where the screen is at each moment: he waits
@@ -1667,7 +1673,9 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
   // running. No way in that keeps him off the screen first: no cover.
   let cover: Person | null = null, coverEnter = 0;
   if (coverEnd) {
-    const cam = leadInCamera({ durS, ballAt, posAt: () => null, passStart: acts.map((a) => a.t0), passEnd: acts.map((a) => a.t1), camera: "glide" }, []);
+    const byKey = new Map([...people, ...extras].map((p) => [p.key, p] as const));
+    const posNow = (key: string, t: number): Vec2 | null => { const p = byKey.get(key); return p ? p.path[Math.min(p.path.length - 1, idx(t))] : null; };
+    const cam = leadInCamera({ durS, ballAt, posAt: posNow, passStart: acts.map((a) => a.t0), passEnd: acts.map((a) => a.t1), passMen: passMenOf(acts), camera: "glide" }, []);
     const frames: Viewport[] = [];
     for (let i = 0; i <= N; i++) frames.push(cam.at(tOf(i), frame));
     const offScreen = (p: Vec2, i: number, m = 1.5) => { const f = frames[clamp(i, 0, N)]; return p.x < f.x1 - m || p.x > f.x2 + m || p.y < f.y1 - m || p.y > f.y2 + m; };
@@ -1687,10 +1695,10 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
         for (let i = N - 1; i >= 0; i--) remaining[i] = remaining[i + 1] + (speedAt(tOf(i)) + speedAt(tOf(i + 1))) / 2 / HZ;
         const path = remaining.map((d) => ({ x: coverEnd.x + u.x * d, y: coverEnd.y + u.y * d }));
         if (path.some((q) => q.x < 0.5 || q.x > PITCH_W - 0.5 || q.y < 0.5 || q.y > LEN - 0.5)) continue;
-        // Off the screen until he starts his sprint (and a moment after), then in it.
+        // Off the screen until he starts his sprint, then in it.
         const i0 = Math.round(t0 * HZ);
         let hidden = true;
-        for (let i = 0; i <= Math.min(N, i0 + 3) && hidden; i++) hidden = offScreen(path[i], i);
+        for (let i = 0; i <= Math.min(N, i0) && hidden; i++) hidden = offScreen(path[i], i);
         if (!hidden) continue;
         let enter = -1;
         for (let i = i0; i <= N; i++) if (!offScreen(path[i], i, 0)) { enter = i; break; }
@@ -1958,6 +1966,7 @@ function attempt(sc: Scenario, moment: LeadMoment, seed: number, tryNo: number, 
     ...(oppx.length ? { extraOpps: oppx.length } : {}),
     passStart: shown.map((a) => a.t0),
     passEnd: shown.map((a) => a.t1),
+    passMen: passMenOf(shown),
     // One smooth camera move for the whole build-up (leadIn.ts glideCamera; Harry, 0.108h).
     camera: "glide" as const,
     skippable: true,

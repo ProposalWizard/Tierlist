@@ -6,7 +6,7 @@
  * and again when a career is shared by a link. The leaderboard keeps its own,
  * stricter list (legendBoard.ts), and so do the Fans FC shirts (lib/fansFc).
  *
- * Words are matched WHOLE, so real names that carry one inside are safe
+ * Words are matched WHOLE (but for the three in INSIDE), so real names that carry one inside are safe
  * (Whitler, Fagan, Cooney, Spicer), and so is Nigeria. Look-alike digits
  * ("n1..."), stretched letters and a word split over spaces or over the first
  * and last name all count. To add a word: one line in WORDS.
@@ -23,10 +23,12 @@ const WORDS = [
 ];
 const HATE = "(?:kill|gas|hate|fuck|lynch|death ?to) ?(?:all ?)?(?:the ?)?(?:jews?|muslims?|blacks?|gays?|asians?|arabs?|immigrants?|trans|women)";
 
-const plain = (s: string) => plainLetters(s.replace(/[!|]/g, "i"));
+const plain = (s: string) => plainLetters(s.replace(/[!|ı]/g, "i"));
 /** "coon" also catches "cooooon", never "con". */
 const stretchy = (w: string) => plain(w).replace(/(.)\1*/g, (run) => `${run[0]}{${run.length},}`);
 const WORD = new RegExp(`^(?:${WORDS.map(stretchy).join("|")})$`);
+/** These sit inside no real name, so letters stuck on either side do not save them ("xN...x"). Never add a word a surname can hold (Whitler). */
+const INSIDE = new RegExp(["nigger", "nigga", "faggot"].map(stretchy).join("|"));
 const HATE_IN = new RegExp(`(?:^| )${HATE}(?: |$)`);
 const NOT_LETTER = new RegExp("[^\\p{L}]+", "u");
 
@@ -34,7 +36,7 @@ const NOT_LETTER = new RegExp("[^\\p{L}]+", "u");
 export function hatefulName(text: string): boolean {
   const words = plain(text).split(NOT_LETTER).filter(Boolean);
   // each word, the whole thing with its spaces taken out, and the hate phrases
-  return words.some((w) => WORD.test(w)) || WORD.test(words.join("")) || HATE_IN.test(words.join(" "));
+  return words.some((w) => WORD.test(w) || INSIDE.test(w)) || WORD.test(words.join("")) || HATE_IN.test(words.join(" "));
 }
 
 export type NameField = "first" | "last" | "nickname";

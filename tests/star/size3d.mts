@@ -7,7 +7,7 @@
  * Fails if any man's, the keeper's, the ball's or the goal's scale on a 3D
  * screen depends on the camera, the screen, the camera setting, an address-bar
  * flag or the chance:
- *   1. SIZE3D is real size (1) for all four.
+ *   1. SIZE3D is real size (1) for men, keeper and goal, the ball one fixed 1.05.
  *   2. matchScale() (the scale the set-piece camera frames around) is SIZE3D,
  *      whatever the address bar says (?mscale=, ?fig=, ?man= no longer pick a size).
  *   3. Every camera solve (the 2D-frame camera, the set-piece camera, the
@@ -28,6 +28,7 @@ import { SCENARIO_KINDS } from "../../lib/star/canvasEngine";
 import { solveMatch2D, matchScale, MATCH2D, MATCH_SCALE_PICK } from "../../lib/star/style3d/match2dCam";
 import { solveGameCam, camFromSpec } from "../../lib/star/style3d/gameCam";
 import { solveBroadcast, actionPoints } from "../../lib/star/style3d/broadcastCam";
+import { BALL_SKIN, paintBall } from "../../lib/star/three3d/realBall";
 import { chanceFor } from "./match2dCam.mts";
 
 let fails = 0;
@@ -35,9 +36,17 @@ const ok = (c: boolean, m: string) => { if (!c) { fails++; console.error("  ✗ 
 const src = (p: string) => fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 
 // 1. the numbers
-ok(SIZE3D.man === 1 && SIZE3D.keeper === 1 && SIZE3D.ball === 1.6 && SIZE3D.goal === 1, `men, keeper and goal real size, ball one fixed 1.6x (Harry, 13 Oct 2026) (${JSON.stringify(SIZE3D)})`);
+ok(SIZE3D.man === 1 && SIZE3D.keeper === 1 && SIZE3D.ball === 1.05 && SIZE3D.goal === 1, `men, keeper and goal real size, ball one fixed 1.05x (Harry, 25 Dec 2026) (${JSON.stringify(SIZE3D)})`);
 ok(Object.isFrozen(SIZE3D), "SIZE3D cannot be changed at run time");
 ok(MAN_HEIGHT_M === 1.8, `a man at scale 1 is ${MAN_HEIGHT_M} m`);
+
+// 1b. the ball's black panels: true size close up, a little bigger in the pictures used far away, and never half the ball
+{
+  const dark = (W: number) => { const d = new Uint8ClampedArray(W * (W / 2) * 4); paintBall(d, W, W / 2); let on = 0, all = 0; for (let y = 0; y < W / 2; y++) { const w = Math.sin(((y + 0.5) / (W / 2)) * Math.PI); for (let x = 0; x < W; x++) { all += w; on += w * Math.min(1, Math.max(0, (246 - d[(y * W + x) * 4]) / 216)); } } return on / all; };
+  const near = dark(1024), far = dark(64);
+  ok(near > 0.2 && near < 0.33 && far > near + 0.06 && far < 0.45, `the ball is ${(near * 100).toFixed(0)}% dark close up, ${(far * 100).toFixed(0)}% at match distance`);
+  ok(BALL_SKIN.rough >= 0.85, `the ball is matt (roughness ${BALL_SKIN.rough})`);
+}
 
 // 2. no address-bar flag picks a size
 const g = globalThis as unknown as { window?: unknown };

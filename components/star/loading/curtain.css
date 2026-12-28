@@ -316,7 +316,10 @@
 
 /* ═════════════════════ THE FIRST LOAD (server-drawn: BootScreen.tsx) ═════════════════════ */
 .lc-boot-v { display: none; position: absolute; inset: 0; }
-.lc-boot-v[data-default] { display: block; } /* the game's default opening (pick.ts FIRST_LOAD_LOOK) if the pick script cannot run */
+.lc-boot-v[data-default] { display: block; } /* the opening everyone starts with, if nothing says otherwise */
+/* the one the player chose (card B2: lib/star/loading/openings.ts sets data-opening before anything is drawn) */
+.lc-root[data-opening^="boot-trophy"] .lc-boot-v[data-default] { display: none; }
+.lc-root[data-opening="boot-trophy-lift"] .lc-boot-v[data-v="boot-trophy-lift"], .lc-root[data-opening="boot-trophy-roar"] .lc-boot-v[data-v="boot-trophy-roar"] { display: block; }
 .lc-bt-bg { position: absolute; inset: 0; background-size: cover; background-position: center 60%; }
 .lc-bt-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,8,18,.85) 0%, rgba(4,8,18,.25) 40%, rgba(4,8,18,.15) 62%, rgba(4,8,18,.8) 100%); }
 .lc-bt-fl { position: absolute; top: 15%; width: 26vw; height: 26vw; margin-left: -13vw; border-radius: 50%; opacity: 0; will-change: opacity;
@@ -377,7 +380,9 @@
    grade and a low sun over them; flashes popping in the stands; gold confetti falling; the title over the
    bottom third. Transforms and opacity only. */
 .lc-tr { background: #2a1a0c; }
-.lc-tr-bg { position: absolute; inset: -4%; background-size: cover; background-position: center 38%; will-change: transform, opacity; }
+.lc-tr-bg { position: absolute; inset: -4%; background-image: var(--tall); background-size: cover; background-position: center 38%; will-change: transform, opacity; }
+/* a computer, or anything wider than it is tall: the wide stills, where his head and the cup are over the title (card B2) */
+@media (min-aspect-ratio: 1/1) { .lc-tr-bg { background-image: var(--wide); background-position: center 30%; } }
 .lc-tr-bg.a { animation: lc-tr-push 4.2s cubic-bezier(.2,.6,.3,1) both; }
 .lc-tr-bg.b { opacity: 0; animation: lc-tr-push2 4.2s ease-out 1.7s both, lc-tr-in 700ms ease-out 1.7s both; }
 @keyframes lc-tr-push { from { transform: scale(1.12) translate3d(0, 2%, 0); } to { transform: scale(1.0); } }
@@ -403,12 +408,12 @@
 .lc-tr .lc-bt-word h1 { color: #fff; text-shadow: 0 4px 18px rgba(60,25,0,.8), 0 0 30px rgba(255,190,80,.35); }
 .lc-tr .lc-bt-word h1 span { color: #ffc93c; }
 /* the crest sits over the lift's sky; the skip hint under the title */
-.lc-root:has(.lc-tr) .lc-intro-skip { bottom: calc(52px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
+.lc-root[data-opening^="boot-trophy"] .lc-intro-skip { bottom: calc(52px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
 /* the warm end of the day on our stills (their sky is a clear blue): the picture itself warmed, the sky to amber */
 .lc-tr-bg { filter: sepia(.6) saturate(1.55) hue-rotate(-5deg) brightness(1.04) contrast(1.06); }
 /* the trophy is the crest here: no crest disc over its sky; the last beat's gold flash bursts from the cup */
-.lc-root:has(.lc-tr) .lc-intro-crest { display: none; }
-.lc-root:has(.lc-tr) .lc-intro-flash { top: 44%; }
+.lc-root[data-opening^="boot-trophy"] .lc-intro-crest { display: none; }
+.lc-root[data-opening^="boot-trophy"] .lc-intro-flash { top: 44%; }
 
 /* ── THE APP ICON AS A MOTION GRAPHIC (boot-icon-motion; Harry, 28 Nov 2026, 13:25: "a motion graphic of the app
    logo, rather than a whole 3D rebuild"). Two pictures, 2D only: the icon (public/star/loading/intro-icon.webp) and
@@ -422,7 +427,7 @@
      finale    a gold flash from the cup, then the clean fade (lib/star/loading/intro.ts)
    Opacity and transforms, but for the title's shine (a small text box). */
 .lc-im { background: #000; }
-.lc-root:has(.lc-im) { background: #000; } /* from black, not the loading screens' navy */
+.lc-root[data-intro]:not([data-opening^="boot-trophy"]) { background: #000; } /* from black, not the loading screens' navy */
 .lc-im-cam { position: absolute; inset: 0; overflow: hidden; }
 /* the picture is square: as big as the longer side, centred (a phone sees the middle, the cup) */
 .lc-im-stage { --s: max(100vw, 100vh); position: absolute; width: var(--s); height: var(--s); left: calc(50% - var(--s) / 2); top: calc(50% - var(--s) / 2); }
@@ -500,8 +505,8 @@
 @keyframes lc-im-burst { 0% { opacity: 0; transform: scale(.15); } 35% { opacity: .95; transform: scale(.7); } 100% { opacity: 0; transform: scale(1); } }
 .lc-root.lc-intro-finale .lc-im-word, .lc-root.lc-intro-fade .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
 /* the cup is the crest here: no crest disc, no crest flash; the skip hint under the title */
-.lc-root:has(.lc-im) .lc-intro-crest, .lc-root:has(.lc-im) .lc-intro-flash { display: none; }
-.lc-root:has(.lc-im) .lc-intro-skip { bottom: calc(46px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
+.lc-root[data-intro]:not([data-opening^="boot-trophy"]) .lc-intro-crest, .lc-root[data-intro]:not([data-opening^="boot-trophy"]) .lc-intro-flash { display: none; }
+.lc-root[data-intro]:not([data-opening^="boot-trophy"]) .lc-intro-skip { bottom: calc(46px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
 
 /* ── TAP TO START (28 Nov 2026, 14:05: "then click to get into the main menu"): after the last beat the final
    frame holds (everything in it keeps moving), the title stays at its last-beat size, and "Tap to start" breathes
@@ -520,7 +525,7 @@
 .lc-intro-start:focus-visible { outline: 1px solid rgba(255,214,120,.6); outline-offset: 2px; border-radius: 4px; }
 @keyframes lc-start-in { from { opacity: 0; transform: translate3d(-50%,10px,0); } to { opacity: 1; transform: translate3d(-50%,0,0); } }
 @keyframes lc-start-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-.lc-root:has(.lc-tr) .lc-intro-start { bottom: calc(40px + env(safe-area-inset-bottom)); }
+.lc-root[data-opening^="boot-trophy"] .lc-intro-start { bottom: calc(40px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .lc-intro-start { animation: lc-start-in 1ms both; } }
 
 /* TAP OR CLICK (card B4): a mouse as the main way to point reads "Click to start" / "Click to skip"; a finger "Tap". */
@@ -535,6 +540,8 @@
 .lc-career-say { position: absolute; left: 0; right: 0; bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 33; display: flex; align-items: center; justify-content: center; gap: 14px;
   font: 900 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .26em; text-indent: .26em; text-transform: uppercase; white-space: nowrap;
   color: #fff4d0; text-shadow: 0 0 14px rgba(255,190,70,.75), 0 2px 6px rgba(0,0,0,.85); }
+.lc-career .lc-bt-slow { bottom: env(safe-area-inset-bottom); }
+.lc-career .lc-bt-slow a { display: inline-block; padding: 14px 8px; color: #ffe2a0; }
 .lc-career-say::before, .lc-career-say::after { content: ""; width: 26px; height: 1px; }
 .lc-career-say::before { background: linear-gradient(90deg, transparent, rgba(255,214,120,.85)); }
 .lc-career-say::after { background: linear-gradient(270deg, transparent, rgba(255,214,120,.85)); }

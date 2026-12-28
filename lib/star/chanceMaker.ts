@@ -694,11 +694,10 @@ export function makeChance(o: MakeChanceOptions): MadeChance {
   }
 
   // ── 1b. Real moment highlights (lib/star/fhr/realMomentHighlights.ts) ──
-  // Settings → Full highlights rebuild: On → Real moment highlights: On. Some
-  // OPEN-PLAY chances of a kind the real moments have are a real moment of that
+  // Some OPEN-PLAY chances of a kind the real moments have are a real moment of that
   // kind: the ball and every man where they really stood (its real build-up is
-  // leadInGen.ts careerBuildUp's). Off: serveRealMoment returns null at once and
-  // draws no random number, so nothing here changes.
+  // leadInGen.ts careerBuildUp's). Until they have loaded serveRealMoment returns
+  // null at once and draws no random number.
   if (src.from === "request" && !src.request.dribble && src.request.pattern !== "set_piece") {
     const real = serveRealMoment(kind, rng);
     if (real) {

@@ -25,7 +25,7 @@ const panel = (c: string) => ({
   boxShadow: `inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1.5px ${rgba(c, 0.6)}, 0 6px 14px -8px rgba(0,0,0,.8)`,
 });
 
-export function DailyGoalTile({ career, onOpen }: { career: CareerState; onOpen: () => void }) {
+export function DailyGoalTile({ career, onOpen, low = false }: { career: CareerState; onOpen: () => void; /** Under the transfer-window line (J1). */ low?: boolean }) {
   // The clock is read after mounting: the server's day may not be the phone's.
   const [today, setToday] = useState<ReturnType<typeof todaysGoal>>(null);
   const [still, setStill] = useState(true);
@@ -41,7 +41,7 @@ export function DailyGoalTile({ career, onOpen }: { career: CareerState; onOpen:
   const surname = card.player.split(" ").slice(-1)[0];
   return (
     <button type="button" data-daily-tile={done ? "done" : "open"} onClick={onOpen} aria-label={done ? "Today's goal: done" : `Today's goal: ${card.player}. Score it for an energy can`}
-      className="kib-press absolute right-0 top-1.5 z-20 w-[98px] overflow-hidden rounded-xl text-left text-white" style={panel(done ? "#94a3b8" : "#22c55e")}>
+      className={`kib-press absolute right-0 ${low ? "top-[38px]" : "top-1.5"} z-20 w-[98px] overflow-hidden rounded-xl text-left text-white`} style={panel(done ? "#94a3b8" : "#22c55e")}>
       <div className="px-2 pt-1.5 text-[11px] font-black leading-none">Today&apos;s goal</div>
       <GoalPicture end={card.end} colour="#4ade80" still={still || done} className="mt-1 block w-full" />
       <div className="px-2 pb-1.5 pt-1">
@@ -55,12 +55,12 @@ export function DailyGoalTile({ career, onOpen }: { career: CareerState; onOpen:
 }
 
 /** What you are close to, left of your player. */
-export function NextBigThing({ career, onOpen }: { career: CareerState; onOpen?: () => void }) {
+export function NextBigThing({ career, onOpen, low = false }: { career: CareerState; onOpen?: () => void; /** Under the transfer-window line (J1). */ low?: boolean }) {
   const next = useMemo(() => nextBigThing(career), [career]);
   if (!next) return null;
   const m = /^(\d+) (goals?|wins?) (.*)$/.exec(next.text);
   return (
-    <button type="button" data-next-big={next.id} onClick={onOpen} disabled={!onOpen} className="kib-press absolute left-0 top-1.5 z-20 w-[98px] rounded-xl px-2 py-1.5 text-left text-white" style={panel("#fbbf24")}>
+    <button type="button" data-next-big={next.id} onClick={onOpen} disabled={!onOpen} className={`kib-press absolute left-0 ${low ? "top-[38px]" : "top-1.5"} z-20 w-[98px] rounded-xl px-2 py-1.5 text-left text-white`} style={panel("#fbbf24")}>
       {m ? <>
         <div className="flex items-baseline gap-1"><span className="sk-num text-[30px] leading-none text-amber-300">{m[1]}</span><span className="text-[13px] font-black">{m[2]}</span></div>
         <div className="mt-0.5 text-[12px] font-bold leading-[15px]">{m[3]}</div>

@@ -12,7 +12,7 @@ import {
   judgeKick, judgeTap, tapPick, camToBox, aimedMan,
   type VisionPicture, type VisionVerdict,
 } from "@/lib/star/visionRound";
-import { REAL_CREDIT } from "@/lib/star/realMoments/types";
+import { VISION_SCENE, VisionClock, VisionCredit, VisionRings, visionRings, type VisionRing } from "./visionMarks";
 import { offlineDevPlayEnabled } from "@/lib/star/devMode";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
 import { ensureTrainingLevels } from "@/lib/star/trainingLevelStore";
@@ -635,7 +635,8 @@ function StrikeDrill({
         {brief && (
           // Bottom-left, on the grass (Mikey's phone test, 17 Nov 2026: at the top
           // it sat over the goal, then over "Where do you strike it?").
-          <div data-drill-brief className="pointer-events-none absolute bottom-2 left-2 z-30 rounded-md bg-black/55 px-2 py-1 text-[11px] font-black uppercase tracking-wide text-amber-200">
+          // Headers and volleys: above their own bar and words, which fill the bottom of the pitch.
+          <div data-drill-brief className={`pointer-events-none absolute ${kind === "aerial" ? "bottom-[172px]" : "bottom-2"} left-2 z-30 rounded-md bg-black/55 px-2 py-1 text-[11px] font-black uppercase tracking-wide text-amber-200`}>
             {brief}
           </div>
         )}
@@ -730,13 +731,6 @@ function GauntletDrill({ trainingLevel, onFinish, onExit, override }: { training
 
 type VisionPhase = "count" | "play" | "result";
 
-/** Where the match's pitch box sits inside our own box, for the overlays. */
-function boxOffset(pitch: HTMLDivElement | null, mine: HTMLDivElement | null): { x: number; y: number } {
-  if (!pitch || !mine) return { x: 0, y: 0 };
-  const a = pitch.getBoundingClientRect(), b = mine.getBoundingClientRect();
-  return { x: a.left + pitch.clientLeft - b.left, y: a.top + pitch.clientTop - b.top };
-}
-
 function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: { trainingLevel: number; skills: Skills; onFinish: (stars: number) => void; onExit?: () => void; override?: VisionLevel }) {
   const { results, attempt, done } = useTries(onFinish);
   const cfg: VisionLevel = override ?? levelConfig("vision", trainingLevel);
@@ -778,7 +772,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
   const [tapped, setTapped] = useState<number | null>(null);
   const [left, setLeft] = useState(1);
   const [hold, setHold] = useState(false);
-  const [rings, setRings] = useState<{ x: number; y: number; good: boolean }[]>([]);
+  const [rings, setRings] = useState<VisionRing[]>([]);
   const phaseRef = useRef<VisionPhase>("count");
   phaseRef.current = phase;
   const goAtRef = useRef(0);
@@ -830,15 +824,7 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
   const ringMen = useCallback((picked: number | null) => {
     const p = picRef.current, f = frameRef.current;
     if (!p || !f) return;
-    const off = boxOffset(pitchRef.current, mineRef.current);
-    const at = (i: number) => {
-      const fig = f.figures.find((g) => g.sid === `run${i}`);
-      const q = camToBox(f.cam, fig ? { x: fig.x, y: fig.y } : p.options[i]);
-      return { x: off.x + q.x, y: off.y + q.y };
-    };
-    const out = [{ ...at(p.best), good: true }];
-    if (picked !== null && picked !== p.best) out.push({ ...at(picked), good: false });
-    setRings(out);
+    setRings(visionRings(p, f, picked, pitchRef.current, mineRef.current));
   }, []);
 
   const finish = useCallback((v: VisionVerdict, picked: number | null) => {
@@ -992,27 +978,13 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
           </EngineFrameContext.Provider>
         ) : null}
         {/* The clock. */}
-        {phase === "play" && (
-          <div className="pointer-events-none absolute inset-x-2 top-2 z-30 h-1.5 overflow-hidden rounded-full bg-black/45">
-            <div className={`h-full rounded-full ${left > 0.4 ? "bg-emerald-400" : "bg-red-400"}`} style={{ width: `${left * 100}%` }} />
-          </div>
-        )}
+        {phase === "play" && <VisionClock left={left} />}
         {/* Tap levels: the pitch answers a tap, not a drag. Afterwards nothing on it takes a touch. */}
         {pic && ((phase === "play" && !cfg.kick) || phase === "result") && (
           <div className="absolute inset-0 z-20 touch-none" onPointerDown={tap} data-vision-tap />
         )}
         {/* The right man (green) and the wrong one you picked (red). */}
-        {phase === "result" && rings.map((g, i) => (
-          <div key={i} className="pointer-events-none absolute z-30" style={{ left: g.x, top: g.y }}>
-            <div className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%]"
-              style={{ width: 46, height: 20, border: `3px solid ${g.good ? "#34d399" : "#ef4444"}`, boxShadow: `0 0 14px ${g.good ? "#34d399" : "#ef4444"}` }} />
-            {/* A badge just above his head, so it reads as his and not as a mark on the pitch. */}
-            <div className="absolute flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full text-[12px] font-black leading-none text-white"
-              style={{ top: -44, background: g.good ? "#10b981" : "#ef4444", boxShadow: "0 1px 4px rgba(0,0,0,.6)" }}>
-              {g.good ? "✓" : "✗"}
-            </div>
-          </div>
-        ))}
+        {phase === "result" && <VisionRings rings={rings} />}
         {/* 3, 2, 1 — the picture stays hidden until GO. */}
         {pic && phase === "count" && (
           <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-gray-950">
@@ -1022,18 +994,10 @@ function VisionDrillView({ trainingLevel, skills, onFinish, onExit, override }: 
         )}
         {verdict && <Flash text={verdict.word} good={verdict.ok} />}
       </div>
-      {real && pic && (
-        <div className="mt-1 px-1 text-center text-[9.5px] leading-tight text-white/55" data-vision-credit>
-          {phase === "result" && pic.match ? `${pic.match}, ${pic.minute}'. ` : "A real moment. "}
-          {REAL_CREDIT[(pic.src ?? "dfl") as keyof typeof REAL_CREDIT] ?? ""}
-        </div>
-      )}
+      {real && pic && <VisionCredit pic={pic} told={phase === "result"} />}
     </Shell>
   );
 }
-
-/** The Vision picture on the match: everything on, but the drill says what happened (no GOAL / PASS / OFFSIDE text). */
-const VISION_SCENE: ScenePicture = { banners: false };
 
 // ═══════════════════════════════════════════════════════════════════════════
 
