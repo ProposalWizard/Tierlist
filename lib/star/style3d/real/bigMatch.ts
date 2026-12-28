@@ -16,10 +16,12 @@ import type { PlayGround } from "./playPitch";
 export type GroundSize = "small" | "mid" | "big";
 /** The place and the weather a match is played in (lib/star/matchGround.ts works it out from the fixture). */
 export interface MatchPlace { size: GroundSize; /** 0 dry, 1 pouring. */ rain: number }
+/** A big club has a groundsman: thin grass in front of goal. A little ground has mud. */
+export const BIG_KEPT: Record<GroundSize, number> = { big: 0.5, mid: 0.3, small: 0.14 };
 export const DEFAULT_PLACE: MatchPlace = { size: "big", rain: 0 };
 
 type V3 = [number, number, number];
-export interface RichTurf { /** Each blade's lit tip and shaded root, 0..1. */ blades: number; /** The lamps' pools, 0..1. */ pools: number; /** The sky that glints in standing water. */ sky: string }
+export interface RichTurf { /** Each blade's lit tip and shaded root, 0..1. */ blades: number; /** The lamps' pools, 0..1. */ pools: number; /** The sky that glints in standing water. */ sky: string; /** How well the grass is looked after, 0 (a mud patch in front of goal) to 1. */ kept?: number }
 interface Hour {
   /** The two mown greens (dark band, light band) and bare soil. */
   paint: [string, string]; dirt: string; /** The blades' own contrast, a share of the photo's. */ blades: number; ground: Partial<PlayGround>; rich: RichTurf;
@@ -31,7 +33,7 @@ interface Hour {
 }
 export const BIG_MATCH: Record<TimeOfDay, Hour> = {
   day: {
-    paint: ["#38592a", "#3d602d"], dirt: "#66503a", blades: 0.5, ground: { lay: 0.1, cross: 0.05, clump: 0.36, patch: 0.24, haze: 0.02, edge: 0.02, pool: 0.03 },
+    paint: ["#38592a", "#3d602d"], dirt: "#5c5244", blades: 0.5, ground: { lay: 0.1, cross: 0.05, clump: 0.36, patch: 0.24, haze: 0.02, edge: 0.02, pool: 0.03 },
     rich: { blades: 0.24, pools: 0, sky: "#9cc4e2" },
     sky: { top: "#2a6fc0", mid: "#6fb0e6", low: "#cfe6f4", photo: 0.35 }, wetSky: { top: "#6f8ba6", mid: "#9db4c6", low: "#cfdbe2" },
     crowd: { floor: [0.05, 0.05, 0.055], gain: [0.62, 0.6, 0.6], toe: 0.92 },

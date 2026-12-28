@@ -74,7 +74,7 @@ export function groundNoiseTexture(T: any, aniso: number): any {
 export const PLAY_HEAD = /* glsl */ `
 uniform sampler2D tPN;
 uniform vec4 uLay;     // lay, cross, clump, patch
-uniform vec4 uPool;    // edge, pool, haze, -
+uniform vec4 uPool;    // edge, pool, haze, how well the ground is kept (1 = no wear)
 uniform vec3 uPoolTint, uSky;
 uniform vec2 uSunXZ;
 uniform vec3 uRich;    // the Big match look: each blade seen, the lamps' pools, its own wet (all 0 in every other pack)
@@ -135,6 +135,7 @@ export const PLAY_MAP = /* glsl */ `
   wm += 0.5 * exp(-pow(q.x / 6.6, 2.0) - pow((q.y - 4.6) / 2.6, 2.0));
   wm += 0.6 * exp(-dot(q - vec2(0.0, 11.0), q - vec2(0.0, 11.0)) / 0.9);
   wm += 0.42 * exp(-pow(P.x / 3.4, 2.0) - pow((P.y - uL * 0.5) / 2.6, 2.0));
+  wm *= 1.0 - uPool.w;
   float rag = (nB.g - 0.5) * 0.62 + (nC.g - 0.5) * 0.5 + (nC.b - 0.5) * 0.22;
   float thin = smoothstep(0.16, 0.62, wm + rag * 0.7) * step(0.03, wm) * inPitch;
   gWear = smoothstep(0.46, 0.86, wm + rag) * step(0.1, wm) * inPitch;
@@ -144,7 +145,7 @@ export const PLAY_MAP = /* glsl */ `
   vec3 mud = uDirt * (0.75 + 0.5 * nC.r + 0.3 * (nC.b - 0.5) + clamp(gRelief * 2.2, -0.3, 0.35)) * (1.0 - 0.5 * stud);
   mud = mix(mud, mud * vec3(0.6, 0.57, 0.56), smoothstep(0.55, 0.8, nB.r));
   g *= 1.0 - 0.42 * stud * thin * (1.0 - gWear);
-  g = mix(g, mud, gWear * 0.94);
+  g = mix(g, mud * mix(1.0, 0.72, step(0.001, uRich.x)), gWear * 0.94);
 
   // blade detail: stretched round its middle, one even green far off, none on mud
   det = max(det + (det - vec3(1.0)) * (uBlades - 1.0), vec3(0.0));
