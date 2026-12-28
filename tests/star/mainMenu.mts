@@ -17,6 +17,7 @@ import {
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer } from "../../lib/star/menu/sampleCareers";
 import { INTRO, introStage, nextIntroChange } from "../../lib/star/loading/intro";
 import { FIRST_LOAD_LOOK } from "../../lib/star/loading/pick";
+import { STAND_IN_MS, endMenuPlayerTry, mayMakeMenuPlayer, startMenuPlayerTry } from "../../lib/star/menu/menuPlayerTry";
 import { MENU_LIGHT, MENU_NO_SAVE, MENU_PLAYER_VERSION, footSpan, lowestOpaqueRow, menuHasPlayer, menuHeld, menuPose } from "../../lib/star/menu/menuPlayer";
 import { trophyShape, trophyMetal } from "../../lib/star/home3d/trophies";
 import { trophyGrip, TROPHY_HEIGHT } from "../../lib/star/home3d/trophyGeo";
@@ -187,7 +188,18 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/menuPlayerFromMemory\(look\.key\)/.test(comp) && /getMenuPlayer\(look\.key\)/.test(comp), "memory, then the phone's database, before any 3D");
   check(/await import\("@\/lib\/star\/menu\/menuPlayerRender"\)/.test(comp) && !/^import[^\n]*menuPlayerRender/m.test(comp) && !/^import[^\n]*(three|director)/m.test(comp + menu), "no 3D in the menu's own download");
   check(/!need \|\| need !== look\.key \|\| !shown/.test(comp), "the picture is made only once the menu is on screen (never under the opening)");
-  check(/quality3dTier\(\) === "low"/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "lowest quality, or a failure: the drawn player, never a gap");
+  // card E1 (28 Dec 2026): Low quality makes your picture too; only a phone with no 3D keeps the drawn player
+  check(!/quality3dTier/.test(comp) && /!webglAvailable\(\)/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "every quality makes your picture; no 3D, or a failure: the drawn player, never a gap");
+  check(/setState\(\(s\) => s \?\? \{ kind: "drawn" \}\)/.test(comp) && STAND_IN_MS >= 3000 && STAND_IN_MS <= 10000, "a slow phone: the drawn player stands in until the picture is ready");
+  {
+    const store = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } };
+    check(mayMakeMenuPlayer("a"), "a first try is allowed");
+    startMenuPlayerTry("a"); check(mayMakeMenuPlayer("a"), "one page closed half way: tried again");
+    startMenuPlayerTry("a"); check(!mayMakeMenuPlayer("a") && mayMakeMenuPlayer("b"), "it died twice: the drawn player for that look, a new look is tried");
+    endMenuPlayerTry(); check(mayMakeMenuPlayer("a"), "a finished try leaves no mark");
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
   check(/cutout: \{ keep: \["you", "trophy"\] \}/.test(render) && /createDirector/.test(render), "one system: the cut-scene director, cut out");
   check(/drawCutout/.test(read("lib/star/cutscene/director.ts")), "the director draws a cut-out");
   check(/<MenuPlayer /.test(menu) && /<MenuSilhouette \/>/.test(menu), "the menu mounts the player (and the silhouette choice)");
