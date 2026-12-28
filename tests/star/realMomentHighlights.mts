@@ -4,8 +4,8 @@
  * feeding the real game's chances … how do we keep track of it, and how do we
  * edit it").
  *
- *   1. Off changes nothing: the switch is Off on a new phone, needs the
- *      rebuild On to count, and Off draws no random number.
+ *   1. On for everyone (card M67); needs the rebuild's build-ups, and forced
+ *      Off it draws no random number.
  *   2. The share: about 1 in REAL_MOMENT_OF_ALL_IN of ALL open-play chances is
  *      real, for a striker and a winger, over whole matches through the real
  *      unseen match and the real chance maker.
@@ -20,6 +20,7 @@
  * Run: npx tsx tests/star/realMomentHighlights.mts
  */
 import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { forceFhrMode } from "../../lib/star/fhr/toggle";
 import { forceRealMomentsMode, realMomentsMode, realMomentsOn, REAL_MOMENTS_DEFAULT } from "../../lib/star/fhr/realMomentToggle";
 import {
@@ -38,6 +39,8 @@ import { DATA_CREDITS } from "../../lib/star/dataCredits";
 import { isAirKind, airWaitZ, type AirHeighted } from "../../lib/star/airDrawings";
 import type { ScenarioKind } from "../../lib/star/canvasEngine";
 
+/** The game's download must fit: the server refuses an answer over 4.5 MB, so the big files go out squeezed (app/api/star/real-moments). */
+const SERVER_MAX = 4.4e6;
 let failed = 0;
 const ok = (c: boolean, what: string) => { if (!c) { failed++; console.error(`  FAIL ${what}`); } else console.log(`  ✓ ${what}`); };
 const share = (n: number, of: number) => `${n}/${of} (${((100 * n) / Math.max(1, of)).toFixed(1)}%)`;
@@ -51,10 +54,18 @@ const clear = () => { forceFhrMode(null); forceRealMomentsMode(null); setPicksOv
 /** Count the random numbers a call draws. */
 const counting = (seed: number) => { const r = mulberry32(seed); let n = 0; return { rng: () => { n++; return r(); }, n: () => n }; };
 
+console.log("\n0. THE DOWNLOAD");
+{
+  const api = readFileSync("app/api/star/real-moments/route.ts", "utf8");
+  ok(/gzipSync/.test(api) && /content-encoding/.test(api), "the server squeezes the files itself");
+  const size = gzipSync(readFileSync("data/realmoments/tracks.json")).length;
+  ok(size < SERVER_MAX, `the build-ups go out as ${(size / 1e6).toFixed(1)} MB (the limit is 4.5)`);
+}
+
 console.log("\n1. OFF CHANGES NOTHING");
 {
   clear();
-  ok(REAL_MOMENTS_DEFAULT === "off" && realMomentsMode() === "off", "a new phone reads Off");
+  ok(REAL_MOMENTS_DEFAULT === "on" && realMomentsMode() === "on" && realMomentsOn(), "on for everyone (card M67)");
   forceFhrMode("off"); forceRealMomentsMode("on"); // the rebuild is On by default since 22 Oct 2026, so switch it Off here
   ok(!realMomentsOn(), "On does nothing while the Full highlights rebuild is Off");
   forceFhrMode("on");
@@ -115,7 +126,7 @@ const kindOfPool = (id: string): ScenarioKind | undefined => {
 let r2: ReturnType<typeof runMatches>;
 {
   clear();
-  forceFhrMode("on");
+  forceFhrMode("on"); forceRealMomentsMode("off");
   const offRun = runMatches(30);
   ok(offRun.real === 0, `rebuild On, Real moment highlights Off: no real moment in 30 matches (${offRun.real})`);
   forceRealMomentsMode("on");

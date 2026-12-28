@@ -120,7 +120,7 @@ export function GamePicksPanel({ pool, sync, rev }: { pool: RealMomentPool | nul
           <div className="rm-count" data-in-game-count>
             {stats.inGame} real moments are in the game ({stats.byKind.map(([k, n]) => `${k === "volley" ? "Volley" : KIND_LABEL[k] ?? k} ${n}`).join(", ")});
             {" "}{stats.servable - stats.inGame} more fully real shots of those kinds are left out (set pieces, a failed check, or marked Don&apos;t use).
-            With Real moment highlights On, about 1 in {REAL_MOMENT_OF_ALL_IN} open-play chances is one of them.
+            In a match, about 1 in {REAL_MOMENT_OF_ALL_IN} open-play chances is one of them.
           </div>
           {sync?.migrationMissing && (
             <div className="rm-faults" data-picks-migration>

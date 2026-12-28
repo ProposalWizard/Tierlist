@@ -4,8 +4,7 @@
  * real game's chances … inside the real highlights toggle, there's another
  * toggle that is real moment highlights").
  *
- * How it works (Settings → Full highlights rebuild: On → Real moment
- * highlights: On, lib/star/fhr/realMomentToggle.ts):
+ * How it works (on for everyone since card M67, lib/star/fhr/realMomentToggle.ts):
  *
  *   1. The match asks for a chance as always (hiddenMatch → makeChance), and
  *      makeChance decides its kind as always (the radar's lane and weights).
@@ -24,7 +23,7 @@
  * SoccerTrack tracking) that passes `autoCheck`, minus the ones marked
  * "Don't use", plus the ones marked "Use in game" (lib/star/realMoments/picks.ts;
  * marked on the Real moments page). Nothing is served until the moments have
- * loaded (loadRealMomentPool, ~4 MB, only once the switch is On); until then
+ * loaded (loadRealMomentPool, ~1.5 MB, fetched quietly by preloadRealMoments.ts); until then
  * every chance is the game's own.
  *
  * Pure apart from loadRealMomentPool's fetch. Tests: tests/star/realMomentHighlights.mts.
@@ -200,14 +199,13 @@ export interface ServedRealMoment { sc: Scenario; id: string; moment: RealShot }
 /**
  * Maybe serve a real moment for an open-play chance of `kind` (makeChance
  * calls this once the kind is decided). Null: the game's own chance, as before.
- * Draws from `rng` only when the switch is On, the moments are loaded and the
- * kind has some, so with the switch Off nothing about the match changes.
+ * Draws from `rng` only when the moments are loaded and the kind has some.
  */
 export function serveRealMoment(kind: ScenarioKind, rng: () => number, opts: { force?: boolean } = {}): ServedRealMoment | null {
   if (!opts.force && !realMomentsOn()) return null;
   const pool = realMomentPool();
   if (!pool) {
-    // First chance with the switch On: start loading; this chance is the game's own.
+    // Not loaded yet: start loading; this chance is the game's own.
     void loadRealMomentPool();
     return null;
   }
