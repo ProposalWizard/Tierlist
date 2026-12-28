@@ -3,18 +3,16 @@ Rewritten 28 Dec 2026. Chapters go in from the final cut. Never name who wins a 
 Title research: `../title-research.md`. Discord ends every caption (RUL-KIB-009).
 
 ## Title
-**I Made ChatGPT Astra Play Football Against Claude Opus**
+**I Forced ChatGPT Astra to Play Football vs Claude Opus (it got ugly)**
 
-Test against it, if the channel has title testing:
-- I Made ChatGPT and Claude Play Football... It Went Badly (swap in what the finished film really shows)
-- ChatGPT Astra vs Claude Opus Learn Football From Scratch
+Harry, 28 Dec, on "I Made ChatGPT Astra Play Football Against Claude Opus": "with title I do like it but idk if it's inciting enough". "I forced ... (it was bad)" is Turing Games' shape (3.9M, 2.1M, 2.1M; a small channel got 16K with it). Harry's calmer one stays as the first thing to swap in if clicks are low.
 
 ## Thumbnail
 `.recordings/thumbs/v78-ai-trains-football/recommended-2/attempts/r1_logos-beside-vs.png`
 
 ## Description
 ```
-I made ChatGPT Astra play football against Claude Opus. Each AI wrote the brain for its own player, then the player had to learn the game by itself, over 226,000 attempts.
+I forced ChatGPT Astra to play football against Claude Opus. Each AI wrote the brain for its own player, then the player had to learn the game by itself, over 226,000 attempts.
 
 Claudio was built by Claude (Opus 5.6). Chad was built by ChatGPT (GPT-6.3 Astra). At the start neither of them knows what the ball is for. It goes from one against one to a crossbar challenge, three a side, a match with the lights off, five a side, and then a full 11 against 11.
 
