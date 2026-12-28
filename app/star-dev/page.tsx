@@ -4994,6 +4994,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         kicker="Contract talks"
         wageNow={career.contract.wage}
         note="Every number here is a weekly wage."
+        openingKey={`${career.trial?.seed ?? 0}|${career.season}|${talkOffer.club}`}
         // Once: a first contract has no haggling, so this is the first time (H2).
         tip={hasSeen(career, "wage-talks-tip") ? undefined : WAGE_TALKS_TIP}
         onDone={(finalWeekly) => {
