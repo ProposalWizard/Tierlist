@@ -225,6 +225,8 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
     (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } };
     check(mayMakeMenuPlayer("a"), "a first try is allowed");
     startMenuPlayerTry("a"); check(mayMakeMenuPlayer("a"), "one page closed half way: tried again");
+    startMenuPlayerTry("a"); check(mayMakeMenuPlayer("a"), "the menu opened again while it is being made: the same try, not a second one");
+    endMenuPlayerTry(); store.set("star-menu-player-try", JSON.stringify({ key: "a", n: 1 })); // the note a page that died left behind
     startMenuPlayerTry("a"); check(!mayMakeMenuPlayer("a") && mayMakeMenuPlayer("b"), "it died twice: the drawn player for that look, a new look is tried");
     endMenuPlayerTry(); check(mayMakeMenuPlayer("a"), "a finished try leaves no mark");
     delete (globalThis as { localStorage?: unknown }).localStorage;

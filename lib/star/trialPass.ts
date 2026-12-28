@@ -9,8 +9,11 @@ import type { TrialProgress } from "./trial";
  * so the same trial shows the same five.
  */
 
-/** Each go's picture is one of this many closest to what the go asks for. */
-const PICK_FROM = 8;
+/** Each go's picture is one of the PICK_FROM closest-in of the FIT ones that suit the go best (a wide one draws the men too small to read in a second). */
+const FIT = 20;
+const PICK_FROM = 10;
+/** How far away the furthest man in it is: how much pitch the picture has to show. */
+const spread = (p: VisionPicture) => Math.max(...p.options.map(m => Math.hypot(m.x - p.ball.x, m.y - p.ball.y)));
 /** After this many re-openings the pictures may come round again. */
 const FRESH_FOR = 4;
 
@@ -33,7 +36,8 @@ export function trialPassPictures(trial: TrialProgress): VisionPicture[] {
       const fresh = (real: boolean) => visionCandidates({ ...ask, real }).filter(p => !used.has(passOf(p)));
       // The two-man drawings are few: once you have seen them all, a real two-man moment.
       const own = fresh(ask.real);
-      const pool = (own.length ? own : fresh(!ask.real)).slice(0, PICK_FROM);
+      const pool = (own.length ? own : fresh(!ask.real)).slice(0, FIT)
+        .sort((a, b) => spread(a) - spread(b)).slice(0, PICK_FROM);
       const pic = pool[Math.floor(r() * pool.length)];
       if (!pic) continue;
       used.add(passOf(pic));

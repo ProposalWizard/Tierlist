@@ -218,9 +218,9 @@ export default function InfiniteMatch({ settings, onBack }: {
         <LiveChanceEditor scenario={current.scenario} minute={current.minute} onClose={() => setEditing(false)} />
       )}
 
-      {/* Full highlights rebuild (Harry, 20 Oct 2026): with it On, every chance
+      {/* Full highlights rebuild (Harry, 20 Oct 2026): every chance
           gets the career's build-up, from this match's own minute and score.
-          The dials are this page's only. Off: the match exactly as before. */}
+          The dials are this page's only. */}
       <div style={{ width: "100%", maxWidth: 460 }}>
         <FhrAdjustBar adjust={fhrBuild.adjust} set={fhrBuild.set} />
       </div>

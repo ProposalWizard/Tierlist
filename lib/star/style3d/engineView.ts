@@ -1372,9 +1372,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const bl = f.ball, far = bl ? Math.hypot(bl.x - b.x, bl.y - b.y) : 0;
     const m = b.feel = feelStep(b.feel ?? newFeel(), b.vx, b.vy, b.yaw, bl && far > 0.8 && far < 45 ? yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) : null, free ? 1 : 0, dt);
     const deg = 180 / Math.PI;
-    if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * deg); lean1(b.p, "Spine", [1, 0, 0], m.lean * 0.55 * deg); }
-    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * deg); lean1(b.p, "Spine", [0, 0, 1], -m.bank * 0.4 * deg); }
-    if (Math.abs(m.look) > 0.01) { lean1(b.p, "Spine2", [0, 1, 0], m.look * 0.2 * deg); lean1(b.p, "neck", [0, 1, 0], m.look * 0.35 * deg); lean1(b.p, "Head", [0, 1, 0], m.look * 0.45 * deg); }
+    if (Math.abs(m.lean) > 0.004) { lean1(b.p, "Hips", [1, 0, 0], m.lean * 0.45 * deg); lean1(b.p, "Spine02", [1, 0, 0], m.lean * 0.55 * deg); }
+    if (Math.abs(m.bank) > 0.004) { lean1(b.p, "Hips", [0, 0, 1], -m.bank * 0.6 * deg); lean1(b.p, "Spine02", [0, 0, 1], -m.bank * 0.4 * deg); }
+    if (Math.abs(m.look) > 0.01) { lean1(b.p, "Spine", [0, 1, 0], m.look * 0.2 * deg); lean1(b.p, "neck", [0, 1, 0], m.look * 0.35 * deg); lean1(b.p, "Head", [0, 1, 0], m.look * 0.45 * deg); }
   };
   /** Is he holding up a man on the ball? He faces it side on, showing him away from the middle of the goal: +1 opened to his left, -1 to his right. */
   const holdsUp = (b: Body, fig: EngineFrameFigure, f: EngineFrame, sp: number): number => {
@@ -1393,7 +1393,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (!m) { m = new Map(); for (const t of c.tracks) if (t.name.endsWith(".quaternion")) m.set(t.name.slice(0, -11), (t as any).createInterpolant()); turns.set(c, m); }
     return m;
   };
-  const SET_BONES = ["Spine", "Spine1", "Spine2", "neck", "Head", ...["Left", "Right"].flatMap((s) => ["Shoulder", "Arm", "ForeArm", "Hand"].map((n) => s + n))];
+  const SET_BONES = ["Spine02", "Spine01", "Spine", "neck", "Head", ...["Left", "Right"].flatMap((s) => ["Shoulder", "Arm", "ForeArm", "Hand"].map((n) => s + n))];
   const sq = new THREE.Quaternion();
   const LOOSE = fingersDeg(RELAXED_FINGERS_DEG), CURLED = fingersDeg(SETTLED_FINGERS);
   /**
@@ -1412,7 +1412,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (a.getEffectiveWeight() > 0.99) kick.forEach((it, n) => { b.p.bones[n]?.quaternion.fromArray(it.evaluate(a.time) as unknown as number[]); });
     for (const n of SET_BONES) { const it = stood.get(n), o = b.p.bones[n]; if (it && o) o.quaternion.slerp(sq.fromArray(it.evaluate(b.settleT) as unknown as number[]), w); }
     const now = waitingAt(b.waitT), eyes = (WAITING.down - WAITING.up * now.up) * w;
-    lean1(b.p, "Spine2", [1, 0, 0], -WAITING.chest * now.breath * w);
+    lean1(b.p, "Spine", [1, 0, 0], -WAITING.chest * now.breath * w);
     lean1(b.p, "neck", [1, 0, 0], eyes * 0.4); lean1(b.p, "Head", [1, 0, 0], eyes * 0.6);
     settledPose(THREE, b.p.bones, b.p.root, clip, w);
     lean1(b.p, "LeftArm", [0, 0, 1], WAITING.arms * now.breath * w); lean1(b.p, "RightArm", [0, 0, 1], -WAITING.arms * now.breath * w);

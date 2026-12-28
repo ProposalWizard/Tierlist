@@ -35,7 +35,7 @@ export function useStoryPerson(p?: { id: string; look: HeadshotLook } | null): s
 export default function StoryPerson({ url, name }: { url: string | undefined; name: string }) {
   return (
     // No pointer events: he is a picture, the card's button is the only thing to press.
-    <div data-story-person={url ? "ready" : "waiting"} className="pointer-events-none relative w-full min-h-0 flex-1" style={{ maxHeight: 290, marginBottom: -14 }}>
+    <div data-story-person={url ? "ready" : "waiting"} className="pointer-events-none relative w-full min-h-0 flex-1" style={{ maxHeight: 305, marginBottom: -14 }}>
       {url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={name} draggable={false} className="kit-rise absolute inset-0 h-full w-full select-none object-contain object-bottom drop-shadow-[0_8px_22px_rgba(0,0,0,.7)]" />

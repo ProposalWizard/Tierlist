@@ -301,7 +301,7 @@ export default function TrialSequence({
         >
           <ScoutBackdrop />
           <div className="scout-card relative flex flex-col items-center">
-            <ScoutFigure className="h-56 w-48" />
+            <ScoutFigure className="h-[290px] w-[230px]" />
             <div className="mt-4 text-[34px] font-black uppercase leading-[1.02] tracking-tight">
               A scout has<br />spotted you
             </div>

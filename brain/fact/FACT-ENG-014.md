@@ -12,4 +12,4 @@ Cards G5 and G6 (Harry's walkthrough, Dec 2026), after Leo's 1 Nov ruling that t
 
 Take him on: `components/star/stages/TrialDribble.tsx`, one run through `EngineFeature` with `dribbleOnly` as a `DribbleDrill` (lib/star/dribbleDrill.ts). Named differences: three men, one after another, at strength 40 (a match plays 100), and nobody to pass to (`TRIAL_RUN`, lib/star/trialStages.ts).
 
-Find the pass: `components/star/stages/TrialPass.tsx`, five of training's pictures (`VISION_PICTURE_LEVELS` 1, 2, 3, 3, 4) on Harry's clock (2.5 s to 0.5 s). `lib/star/trialPass.ts` picks them. What is drawn over the pitch is shared with training: `components/star/visionMarks.tsx`. Test: `tests/star/trialPass.mts`.
+Find the pass: `components/star/stages/TrialPass.tsx`, five of training's pictures (`VISION_PICTURE_LEVELS` 1, 2, 3, 3, 3) on Harry's clock (2.5 s to 0.5 s). `lib/star/trialPass.ts` picks them. What is drawn over the pitch is shared with training: `components/star/visionMarks.tsx`. Test: `tests/star/trialPass.mts`.

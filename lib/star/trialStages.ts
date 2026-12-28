@@ -641,7 +641,8 @@ export const EXTRA_MAN = 1;
 
 /** The trial's run, the same for everybody: three men one after another, and easier
  *  men than a match's 100 (card G5; the trial's one named difference, RUL-ENG-008).
- *  A steady flicker gets through about 65 runs in 100, and 50 against a match's men. */
+ *  On the thumb stick somebody who knocks it past each man as he goes in gets
+ *  through 85 to 100 runs in 100; only running straight at them, 13. */
 export const TRIAL_RUN = { waveSizes: [1, 1, 1], oppStrength: 40 };
 
 export function dribbleSetup(trial: TrialProgress): DribbleSetup {
@@ -711,11 +712,11 @@ export function visionWindowFor(rep: number): number {
 
 /**
  * Which of training's Pick the Pass levels each go's picture comes from (card
- * G6): the easiest first, two men and nothing to fool you, then a real moment
- * with three, and one man you must not pass to on the last go. The clock is
+ * G6): the easiest ones, two men first, then a real moment with three, and no
+ * man put there to fool you. What gets harder is the clock, and that is
  * Harry's (VISION_WINDOWS), never the level's.
  */
-export const VISION_PICTURE_LEVELS = [1, 2, 3, 3, 4];
+export const VISION_PICTURE_LEVELS = [1, 2, 3, 3, 3];
 
 export function visionSetup(trial: TrialProgress, rep: number): VisionSetup {
   const level = VISION_PICTURE_LEVELS[Math.max(0, Math.min(VISION_PICTURE_LEVELS.length - 1, Math.floor(rep)))];
