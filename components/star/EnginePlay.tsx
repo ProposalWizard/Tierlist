@@ -32,6 +32,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { revealOnScreen } from "@/lib/revealOnScreen";
 import CanvasMatch, { type CanvasMarker, type ChanceResolved } from "./CanvasMatch";
 import type { ScenePicture } from "@/lib/star/scenePicture";
+import type { DribbleDrill } from "@/lib/star/dribbleDrill";
 import type { VfxOverride } from "@/lib/star/vfxLab";
 import {
   buildTestCareer, withRealSquads, testConditions, conditionsLabel,
@@ -438,10 +439,13 @@ export default function EnginePlay({
  */
 export function EngineFeature({
   openOn, onChanceServed, onChanceResolved, skills, setPieceSkill, keeperStrength = 62,
-  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, pressure, canExtraTouch, fitParent = false,
+  penaltyRead, seed = 1, markers, onBallStep, scene, penaltyRunup, freeKickRunup, holdAt, career, fixture, dribbleOnly, pressure, canExtraTouch, fitParent = false,
 }: {
-  /** The picture for the next chance. Called again after every result. */
-  openOn: () => Scenario;
+  /** The picture for the next chance. Called again after every result.
+   *  Left out only by a dribble drill (`dribbleOnly`). */
+  openOn?: () => Scenario;
+  /** One run at the men it names, on the match's own top-down dribble (the trial's "Take him on"). */
+  dribbleOnly?: DribbleDrill;
   onChanceServed?: (info: { kind: ScenarioKind | "dribble"; minute: number; reason?: string; scenario?: Scenario }) => void;
   onChanceResolved?: (info: ChanceResolved) => void;
   skills: { power: number; technique: number };
@@ -505,6 +509,7 @@ export function EngineFeature({
         penaltyRunup={penaltyRunup}
         freeKickRunup={freeKickRunup}
         holdAt={holdAt}
+        dribbleOnly={dribbleOnly}
         dragReferenceHeightPx={dragReferenceHeightPx}
         pressure={pressure}
         canExtraTouch={canExtraTouch}
