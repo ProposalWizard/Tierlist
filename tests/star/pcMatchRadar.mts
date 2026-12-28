@@ -11,7 +11,7 @@
  *      real career match (only the test page wraps the match in them).
  */
 import { readFileSync } from "node:fs";
-import { toRadar, tickSpot, PITCH_L, PITCH_W } from "../../app/star-pc-match-dev/ElevenRadar";
+import { toRadar, tickSpot, PITCH_L, PITCH_W } from "../../components/star/ElevenRadar";
 import { playRadarMatch } from "../../lib/star/matchRadar";
 import type { HiddenMatchInputs } from "../../lib/star/hiddenMatch";
 
