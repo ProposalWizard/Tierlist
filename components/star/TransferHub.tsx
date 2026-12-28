@@ -303,7 +303,7 @@ export default function TransferHub({ career, interest, onNegotiate, onStay, rel
               </div>
               <p className="mt-2.5 rounded-lg bg-black/40 px-2.5 py-2 text-[14px] font-bold italic text-white">“{club.why}”</p>
               <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-                <Fact k="Contract" v={`${club.offer.seasons} seasons`} />
+                <Fact k="Contract" v={`${club.offer.seasons} ${club.offer.seasons === 1 ? "season" : "seasons"}`} />
                 <Fact k="Your club gets" v={`${MONEY_SIGN}${formatMoney(club.fee)}`} gold />
                 <Fact k="Your wage now" v={`${wageText(career.contract.wage)}/wk`} />
                 {club.moved
