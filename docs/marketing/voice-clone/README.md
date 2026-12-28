@@ -30,9 +30,41 @@ Cleaning: cut below 70 Hz, cut silences over 0.6 s, level to -18 LUFS, 44.1 kHz 
 **Total 18 Dec 2026: 30.3 min clean (101%).** The 18 Dec files were checked by ElevenLabs Scribe with speaker detection (1 speaker, no music) on a 60 s sample each.
 Why it sat at 5 min: takes were recorded for v31, v50 and v56 but never run through `add.py` (Harry, 18 Dec: *"how do we only have 5 mins?"*). **Rule: every new take Harry records goes through `add.py` the same day.**
 
+## Second bank, re-cut from full-quality originals (28 Dec 2026)
+In `.recordings/voice-bank2/` (never git): sound-only copies in `src/`, verified speech lists in `pick/`, tools in `tools/`. The first bank is untouched.
+
+| Source | Verified minutes of only Harry | Sound |
+|---|---|---|
+| Knowitball camera takes, Dec 2026 (7 recordings) | 36.6 | One consistent sound, 44-53 dB above the noise. **Core set** |
+| 2025 talking-to-camera shoots, lapel mic | 6.9 | 30 dB above the noise, another person nearby. Second tier |
+| 2025 talking-to-camera shoot, close mic | 2.6 | 65 dB above the noise, a different sound. Second tier |
+| 2025 talking-to-camera shoots, phone | 4.1 | Rooms and shops, short clips. Second tier |
+| WhatsApp voice note | 1.4 | Second tier |
+| **Total** | **51.6** | |
+
+- Each piece was matched against known Harry audio (his own pieces score about 0.9, a stranger 0.3). Anything unsure was dropped: other people, music, overlaps, off-camera chat.
+- Faults found in the first bank: one file was cut from a 16 kHz copy (nothing above 8 kHz), one 2.7 min file repeats part of another, and `add.py` levels and squeezes the pauses. For clones, cut from the original recording at a constant gain.
+- Not in yet: about 16 screen recordings on Google Drive ("Quota exceeded" on download) and anything only on Harry's computer.
+
+## What was measured (28 Dec 2026)
+Speaker match on lines neither clone was trained on. His real takes score 0.93 against each other, a stranger 0.34. "Measured" is not "sounds good": Harry's ear decides.
+
+| | Voice match | Pitch range (semitones) | Words a second |
+|---|---|---|---|
+| Harry, real | 0.93 | 12.3 | 3.6 |
+| Old clone, eleven_v4 | 0.85 | 17.4 | 3.0 |
+| Old clone, eleven_v4 + delivery note | 0.87 | 13.5 | 3.2 |
+| New clone G (16 min), eleven_v4 | 0.85 | 16.4 | 3.1 |
+| New clone G, eleven_v4 + delivery note | 0.86 | 13.8 | 3.3 |
+
+- **Use `eleven_v4`.** On two early lines the old clone scored 0.92 on v4, 0.74 on multilingual_v2 and 0.59 on v3. Those lines were in its training audio, so only the gap between models counts there.
+- **Start the text with `[flat, understated, quick]`**, stability 0.5, similarity 0.95. Without it v4 reads him too sing-song and too slowly.
+- More or different audio did not move the instant clone (2.9 min and 16 min score the same). The professional clone is the next real step, and eleven_v4 supports it.
+
 ## Clones made
 - 18 Dec 2026: Instant Voice Clone "Harry clone IVC v2 (30 min, 18 Dec)", voice id `ISo8kyWKQQ06muEuLa7A`, from all 7 bank files. Test: real vs clone on eleven_multilingual_v2 and eleven_v3. Waiting on Harry's ear.
 - 25 Dec 2026: Harry heard the 3D short 001 narration in the clone (`ISo8kyWKQQ06muEuLa7A`): *"for now my voice isn't good enough - soon though"*. The 3D shorts keep the stock narrator until the clone is better. "we could change to my ai voice at some point tho".
+- 28 Dec 2026: test clones A to G made ("Harry clone IVC v3 ..."). Best new one: G, `NCPfSStnNUHip7Uya6Vh`. About level with the old clone, so not the default (RUL-KIB-020). Professional clone and Harry's blind test wait for his new recordings.
 - Next: Professional Voice Clone from the same bank. Harry reads ElevenLabs' check line in their app himself.
 
 ## Keep improving it (Harry, 18 Dec 2026: "as we keep improving it aswell")
