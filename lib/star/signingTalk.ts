@@ -2,7 +2,7 @@ import type { CareerDivision } from "./calendar";
 import { matchweeksFor } from "./calendar";
 import { offerWageFor, offerStanding, weeklyWageFor } from "./economy";
 import { startNegotiation, type NegotiationState } from "./negotiation";
-import { STAGE_LABEL, trialStagesFor, trialScore, type TrialProgress, type TrialStage } from "./trial";
+import { trialStagesFor, trialScore, type TrialProgress, type TrialStage } from "./trial";
 
 /**
  * THE CONVERSATION BEFORE THE CONTRACT.
@@ -191,12 +191,9 @@ export function managerTalkFor(args: {
   clubStrength: number;
   playerFirstName: string;
   rng: () => number;
-  /** Leo's 24 Oct update, bug fixes (read by the caller): "Your first touch
-   *  is…" instead of the drill title ("The through the gate is…"). */
-  scoutNouns?: boolean;
 }): ManagerTalk {
   const { trial, club, division, clubStrength, playerFirstName, rng } = args;
-  const stageWord = (st: TrialStage) => args.scoutNouns ? `Your ${SCOUT_STAGE_NOUN[st]}` : `The ${STAGE_LABEL[st].toLowerCase()}`;
+  const stageWord = (st: TrialStage) => `Your ${SCOUT_STAGE_NOUN[st]}`;
   const score = trialScore(trial);
   const { best, worst } = bestAndWorst(trial);
 
@@ -207,7 +204,7 @@ export function managerTalkFor(args: {
   const openingWeekly = seasonToWeekly(negotiation.theirPosition, division);
 
   const opener = score >= 85
-    ? `${playerFirstName}. I have been doing this a long time and I do not say this often — that was the best afternoon anybody has had on that pitch this year.`
+    ? `${playerFirstName}. I have been doing this a long time and I do not say this often. That was the best afternoon anybody has had on that pitch this year.`
     : score >= 70
       ? `${playerFirstName}. Sit down. I liked what I saw, and I do not say that to be kind.`
       : score >= 50
@@ -216,12 +213,15 @@ export function managerTalkFor(args: {
 
   const onBest = best
     ? score >= 50
-      ? `${stageWord(best)} — that is the bit I keep thinking about.`
+      ? `${stageWord(best)}. That is the bit I keep thinking about.`
       : `${stageWord(best)} was the one thing that stood up.`
     : "";
 
   const onWorst = worst
-    ? `${stageWord(worst)} is nowhere near it yet. We would work on that every day.`
+    ? (trial.results[worst]?.score ?? 0) >= 70
+      // Even his worst was good: "nowhere near it" would be untrue.
+      ? `${stageWord(worst)} can still get better. We would work on that every day.`
+      : `${stageWord(worst)} is nowhere near it yet. We would work on that every day.`
     : "";
 
   const onClub = `We are ${club}. You would be training with us from Monday.`;
