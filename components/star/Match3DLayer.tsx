@@ -41,6 +41,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { EngineFrameContext, type EngineFrame, type EngineFrameObserver } from "@/lib/star/engineFrame";
 import type { MatchPlace } from "@/lib/star/style3d/real/bigMatch";
+import { realLooksReady } from "@/lib/star/realLooks";
 import type { EngineView } from "@/lib/star/style3d/engineView";
 import { resolveStyle } from "@/lib/star/style3d/styles";
 import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
@@ -169,7 +170,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       autoLeft.current--;
       rebuildRef.current?.();
     };
-    void import("@/lib/star/style3d/engineView").then(({ createEngineView }) =>
+    void Promise.all([import("@/lib/star/style3d/engineView"), realLooksReady()]).then(([{ createEngineView }]) =>
       createEngineView(holder, { def: resolveStyle("real", "play"), tod: todRef.current, tilt: CAREER_3D_TILT, canvas2d: b.canvas, ground: groundRef.current, place: placeRef.current, people: whoRef.current, onContextLost, onContextRestored }))
       .then((v) => {
         if (dead) { v.dispose(); return; }

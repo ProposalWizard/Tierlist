@@ -19,7 +19,7 @@ import NegotiationScreen from "./NegotiationScreen";
 import OwnedLineupEditor from "./OwnedLineupEditor";
 import type { NegotiationState } from "@/lib/star/negotiation";
 import { Burst, CountUp, FloatText, PressButton, clubTheme, useTrigger } from "./ui";
-import { Screen } from "./ui/Screen";
+import { Screen, STUCK_BAR } from "./ui/Screen";
 import BackButton from "./ui/BackButton";
 
 /**
@@ -136,7 +136,7 @@ export default function Investments(props: Props) {
 
   return (
     <Screen glow={theme.glow}>
-      {props.hud && <div className="sticky top-0 z-30 -mx-3 -mt-3 mb-2">{props.hud}</div>}
+      {props.hud && <div data-stuck-bar className="sticky top-0 z-30 -mx-3 -mt-3 mb-2" style={{ background: STUCK_BAR }}>{props.hud}</div>}
       <div className="w-full">
         <div className="flex items-center gap-2 mb-3">
           <BackButton onClick={props.onBack} />

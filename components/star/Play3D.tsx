@@ -51,6 +51,7 @@ import { ALL_DRILL_VIEWS } from "@/lib/star/three3d/drillView";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import Reload3dPill from "./Reload3d";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
+import { surnameOf } from "@/lib/surname";
 
 const SKINS = ["#8d5524", "#c68642", "#e0ac69", "#5c3a1e", "#f1c27d"];
 const HAIRS = ["#1b120c", "#2b1b10", "#4a2e1c", "#0f0b08"];
@@ -76,7 +77,7 @@ export interface Play3DResult extends GameResult { drill: string; /** A training
 function personOf(p: NonNullable<CareerState["squad"]>[number], i: number): Person3 {
   const ov = p.overall ?? 65;
   const sk: Skills3 = { overall: ov, pace: p.pace ?? ov, power: p.shooting ?? ov, technique: p.dribbling ?? ov, passing: p.passing, shooting: p.shooting, dribbling: p.dribbling, defending: p.defending, physical: p.physical };
-  return { id: p.id ?? `mate${i}`, name: p.name.split(" ").slice(-1)[0], skills: sk, photo: p.imageUrl ?? fakeFaceFor(p.id ?? `mate${i}`), position: p.position };
+  return { id: p.id ?? `mate${i}`, name: surnameOf(p.name), skills: sk, photo: p.imageUrl ?? fakeFaceFor(p.id ?? `mate${i}`), position: p.position };
 }
 
 /** Bib colours for a free-for-all (Wembley): every other side its own. */

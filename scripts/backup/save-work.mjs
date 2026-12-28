@@ -83,7 +83,7 @@ function save() {
       const tip = line(["rev-parse", `origin/${BRANCH}`], { cwd: root });
       const tmp = mkdtempSync(join(tmpdir(), "save-work-"));
       const env = { GIT_INDEX_FILE: join(tmp, "index") };
-      const said = [];
+      const said = [], failed = [];
       try {
         git(["read-tree", tip], { cwd: root, env });
         const put = (path, buf) => {
@@ -91,7 +91,10 @@ function save() {
           git(["update-index", "--add", "--cacheinfo", `100644,${id},${path}`], { cwd: root, env });
         };
         for (const dir of folders()) {
-          const s = snapshot(dir);
+          // One folder that cannot be read (28 Dec 2026: one half deleted) must not stop the others being saved. Its last copy stays.
+          let s;
+          try { s = snapshot(dir); }
+          catch (e) { failed.push(basename(dir)); said.push(`${basename(dir)}: NOT SAVED (${String(e.stderr || e.message).trim().slice(0, 120)}), its last copy is kept`); continue; }
           const file = `${MINE}${s.name}.work.gz`, about = `${MINE}${s.name}.json`;
           if (!s.files) git(["update-index", "--force-remove", file, about], { cwd: root, env });
           else {
@@ -107,7 +110,8 @@ function save() {
           catch (e) { if (go < 5) continue; throw e; }
         }
       } finally { rmSync(tmp, { recursive: true, force: true }); }
-      writeFileSync(LAST, JSON.stringify({ at: Date.now(), ok: true, said }));
+      writeFileSync(LAST, JSON.stringify({ at: Date.now(), ok: !failed.length, said, ...(failed.length ? { why: `not saved: ${failed.join(", ")}` } : {}) }));
+      if (failed.length) process.exitCode = 1;
       return console.log(said.join("\n") || "No builders' folders.");
     }
   } catch (e) {

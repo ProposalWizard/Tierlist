@@ -21,6 +21,7 @@ import type { HairTexture } from "../style3d/toon/hairStyles";
 import type { Heritage, HairId } from "./presets";
 import { SKIN_TONES } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
+import { realLookOf } from "../realLooks";
 import { ageLook, greyAt } from "./age";
 import { toonBrowDark, toonSkinHex } from "./paint";
 import { FACES, faceSuits } from "./faces";
@@ -184,6 +185,18 @@ export interface WholeLook {
   face: string;
 }
 
+/** A real player's words (realLooks.ts) in this file's own: his hair's colour, its kind, and the heads with that haircut. */
+const REAL_HAIR: Record<string, HairId> = { black: "black", "dark-brown": "darkBrown", brown: "brown", "light-brown": "chestnut", blonde: "blond", "dyed-blonde": "blond", ginger: "ginger" };
+const REAL_HEADS: Record<string, readonly ToonHead[]> = {
+  afro: ["h11", "h1"], braids: ["h13", "h12"], "twists-or-dreads": ["h12", "h13"], "curly-short": ["h14", "h1", "h10"], long: ["h4", "h15"], "bun-or-ponytail": ["h4"], quiff: ["h2", "h15"], buzz: ["h10", "h6", "h1"],
+};
+function realTexture(style: string, skin: number, r: number): HairTexture {
+  if (/afro|braid|twist/.test(style)) return "coily";
+  if (/curl/.test(style)) return skin >= 5 ? "coily" : "curly";
+  if (/quiff|bun|long/.test(style)) return skin >= 6 ? "coily" : skin >= 3 ? "wavy" : "straight";
+  return skin >= 6 ? "coily" : skin === 5 ? (r < 0.6 ? "coily" : "curly") : skin >= 3 && r < 0.5 ? "wavy" : "straight";
+}
+
 /** 0 … 1 from his id, well mixed (two questions about one man must not get answers that move together). */
 function u01(id: string, what: string): number {
   let h = pickOf(`${id}#${what}`, 4294967296);
@@ -208,8 +221,12 @@ const BUILD = (pos = ""): [number, number, number] => /^(GK|KEEPER)$/.test(pos) 
  */
 export function wholeLook(asked0: Who): WholeLook {
   // (what the career knows of him fills in what this screen did not say)
-  const one = oneId(asked0.id), kn = knownPerson(one), w: Who = kn ? { ...asked0, id: one, nation: asked0.nation ?? kn.nation, age: asked0.age ?? kn.age, position: asked0.position ?? kn.position } : asked0;
-  const id = w.id, age = w.age ?? Math.round(w.staff ? 34 + 30 * u01(id, "years") : 19 + 12 * u01(id, "years"));
+  const one = oneId(asked0.id), kn = knownPerson(one), w: Who = kn ? { ...asked0, id: one, nation: asked0.nation ?? kn.nation, age: asked0.age ?? kn.age, position: asked0.position ?? kn.position } : { ...asked0 };
+  // (a real player: his own skin, hair and beard, read from his photos; the same man by whichever of his ids a screen has.
+  // A bare short number is a place in a drill or a list, not a real man's)
+  const real = w.staff || /^\d{1,3}$/.test(w.id) ? null : realLookOf(w.id), num = real && /(?:^|_)(\d{2,})$/.exec(w.id)?.[1], RS = real && w.skin === undefined ? SKIN_TONES.findIndex((t) => t.id === real.skinTone) : -1;
+  if (real) { if (RS >= 0) w.skin = RS; w.hairId ??= REAL_HAIR[real.hairColour ?? ""] ?? "darkBrown"; w.beard ??= real.facialHair === "beard" || real.facialHair === "goatee"; }
+  const id = num ? `sf_${num}` : w.id, age = w.age ?? Math.round(w.staff ? 34 + 30 * u01(id, "years") : 19 + 12 * u01(id, "years"));
   let mix = Object.entries(placesOf(w.nation)) as [Place, number][];
   if (w.skin !== undefined) {
     // (his skin is known: only the places it is found in; if it is found in none, the nearest)
@@ -218,7 +235,7 @@ export function wholeLook(asked0: Who): WholeLook {
   }
   const place = byWeight(mix, u01(id, "place")), P = PLACES[place];
   const skinIndex = Math.min(SKIN_TONES.length - 1, Math.max(0, w.skin ?? byWeight(P.skin, u01(id, "tone"))));
-  const texture = byWeight(P.texture, u01(id, "texture")), hairId = w.hairId ?? byWeight(P.hair, u01(id, "colour"));
+  const texture = real ? realTexture(real.hairStyle ?? "short", skinIndex, u01(id, "texture")) : byWeight(P.texture, u01(id, "texture")), hairId = w.hairId ?? byWeight(P.hair, u01(id, "colour"));
   const dark = hairId === "black" || hairId === "darkBrown" || hairId === "brown", curls = texture === "curly" || texture === "coily";
   const asked = w.grey ?? (!w.staff && age < 39 ? 0 : greyAt(id, ageLook(id, age))),   // (a player is not grey: it would change his head)
     grey = w.grey === undefined && asked < 0.15 ? 0 : asked;
@@ -227,7 +244,9 @@ export function wholeLook(asked0: Who): WholeLook {
     return !r.off && r.textures.includes(texture) && (!r.places || r.places.includes(place)) && age >= r.from && age <= r.to && (!r.dark || dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!w.staff);
   });
   const beards = w.beard === undefined ? fits : fits.filter((h) => ALLOWED_HEADS[h]!.beard.includes(w.beard ? "own" : "none"));
-  const from = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
+  const all = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
+  // (a real man: the heads with his kind of haircut, when there is one)
+  const his = real ? REAL_HEADS[real.hairStyle ?? ""] : undefined, near = his ? all.filter((h) => his.includes(h)) : [], from = near.length ? near : all;
   // (each head has its own number for him and the highest wins, so a head that joins or leaves the list moves as few people as possible)
   const head = from.reduce((a, b) => (u01(id, `head-${b}`) > u01(id, `head-${a}`) ? b : a));
   const own = ALLOWED_HEADS[head]!.beard;

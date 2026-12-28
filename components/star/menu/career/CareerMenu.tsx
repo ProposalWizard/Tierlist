@@ -60,13 +60,13 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
   const goRef = useRef<HTMLButtonElement>(null);
   const newCareer = useCallback(() => {
     const slot = newCareerSlot(saves, activeSlot, !!career);
-    if (slot === null) setSheet("full");
+    if (slot === null) { if (p.onCareers) p.onCareers("replace"); else setSheet("full"); }
     else p.onNewGameInSlot(slot);
   }, [saves, activeSlot, career, p]);
 
   const go = (id: MenuItem) => {
     if (id === "continue") p.onContinue();
-    else if (id === "load") setSheet("load");
+    else if (id === "load") { if (p.onCareers) p.onCareers("play"); else setSheet("load"); }
     else if (id === "new") newCareer();
     else if (id === "story") p.onStory?.();
     else p.onSettings?.();
@@ -131,7 +131,7 @@ export default function CareerMenu(p: MainMenuProps & { look: CareerLook }) {
             )}
           </div>
         ) : wontOpen ? (
-          <button type="button" className="mm-note mm-wont-open" onClick={() => setSheet("load")} data-mm-wont-open={wontOpen.slot}>
+          <button type="button" className="mm-note mm-wont-open" onClick={() => go("load")} data-mm-wont-open={wontOpen.slot}>
             Save {wontOpen.slot} won&apos;t open. We&apos;ve kept a copy. Tap to see it.
           </button>
         ) : <p className="cm-first cm-in" style={{ "--i": 0 } as CSSProperties}>{FIRST[look]}</p>}

@@ -40,6 +40,7 @@ import { Burst, KitStyles } from "./ui";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import FacePic from "./FacePic";
 import { skinToneHex } from "@/lib/star/playerIdentity";
+import { surnameOf } from "@/lib/surname";
 
 const GOLD = "#fbbf24";
 /** The longest the 3D may take to load before the drawn stage takes over. */
@@ -379,7 +380,7 @@ function DrawnFinalist({ career, plan, f, t }: { career: CareerState; plan: Nigh
             </div>
           </div>
           <div className="mt-0.5 truncate text-[11px] font-black uppercase leading-tight" style={{ color: f.entry.isPlayer ? GOLD : "#fff", textShadow: "0 1px 2px #000" }}>
-            {f.entry.isPlayer ? "You" : f.entry.name.split(" ").slice(-1)[0]}
+            {f.entry.isPlayer ? "You" : surnameOf(f.entry.name)}
           </div>
         </div>
       )}

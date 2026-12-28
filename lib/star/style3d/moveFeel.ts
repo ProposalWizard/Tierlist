@@ -15,18 +15,22 @@ export const MOVE_FEEL = {
   read: 9, answer: 8,
   /** A change of pace no man can make (m/s2) is the picture's, not his. */
   real: 22,
-  /** His head follows the ball this far round (rad), not when it is further behind him than `behind`; how fast (1/s). */
-  lookMax: 1.05, behind: 2.1, lookRate: 6,
+  /**
+   * ALWAYS SOMEWHAT FACING THE BALL (Harry, 28 Dec 2026, RUL-3D-032). His legs go where he goes; past `open` (rad) his chest comes
+   * round after the ball, as far as `chest` at a jog and `chestFast` flat out, and his head the rest of the way, as far as `neck` off
+   * his chest. A ball nearly straight behind him (`behind`) he watches over the shoulder he is already looking over. How fast (1/s).
+   */
+  open: 0.6, chest: 0.7, chestFast: 0.4, neck: 1.2, behind: 2.6, lookRate: 6, chestRate: 5,
 };
-export interface Feel { vx: number; vy: number; ax: number; ay: number; lean: number; bank: number; look: number; on: boolean }
-export const newFeel = (): Feel => ({ vx: 0, vy: 0, ax: 0, ay: 0, lean: 0, bank: 0, look: 0, on: false });
+export interface Feel { vx: number; vy: number; ax: number; ay: number; lean: number; bank: number; look: number; chest: number; on: boolean }
+export const newFeel = (): Feel => ({ vx: 0, vy: 0, ax: 0, ay: 0, lean: 0, bank: 0, look: 0, chest: 0, on: false });
 const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
 const wrap = (d: number) => { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 /**
  * One picture on. `vx, vy`: his pace (pitch m/s); `yaw`: the way he faces (0 = +y, + to his left); `lookYaw`: where the ball is
  * (null: no ball to watch); `free`: 0 in a kick, a dive, a header (the clip has all of him), 1 otherwise.
- * `lean` + forward, `bank` + to his left, `look` + to his left (rad).
+ * `lean` + forward, `bank` + to his left, `chest` round from his hips and `look` round from his chest, + to his left (rad).
  */
 export function feelStep(m: Feel, vx: number, vy: number, yaw: number, lookYaw: number | null, free: number, dt: number): Feel {
   if (!(dt > 0)) return m;
@@ -37,8 +41,10 @@ export function feelStep(m: Feel, vx: number, vy: number, yaw: number, lookYaw: 
   const r = 1 - Math.exp(-dt * F.read), q = 1 - Math.exp(-dt * F.answer), s = Math.sin(yaw), c = Math.cos(yaw);
   const x = m.ax + (ax - m.ax) * r, y = m.ay + (ay - m.ay) * r;
   const lean = clamp(Math.atan((x * s + y * c) / 9.81) * F.lean, F.leanMax) * free, bank = clamp(Math.atan((x * c - y * s) / 9.81) * F.bank, F.bankMax) * free;
-  const d = lookYaw === null ? 0 : wrap(lookYaw - yaw), look = Math.abs(d) > F.behind ? 0 : clamp(d, F.lookMax) * free;
-  return { vx, vy, ax: x, ay: y, lean: m.lean + (lean - m.lean) * q, bank: m.bank + (bank - m.bank) * q, look: m.look + (look - m.look) * (1 - Math.exp(-dt * F.lookRate)), on: true };
+  const d = lookYaw === null ? 0 : wrap(lookYaw - yaw), over = m.look + m.chest;
+  const to = (Math.abs(d) > F.behind && over * d < 0 && Math.abs(over) > 0.3 ? -d : d) * free, fast = Math.max(0, Math.min(1, (Math.hypot(vx, vy) - 3.5) / 3.5));
+  const chest = clamp(Math.sign(to) * Math.max(0, Math.abs(to) - F.open), F.chest + (F.chestFast - F.chest) * fast), look = clamp(to - chest, F.neck);
+  return { vx, vy, ax: x, ay: y, lean: m.lean + (lean - m.lean) * q, bank: m.bank + (bank - m.bank) * q, look: m.look + (look - m.look) * (1 - Math.exp(-dt * F.lookRate)), chest: m.chest + (chest - m.chest) * (1 - Math.exp(-dt * F.chestRate)), on: true };
 }
 
 /** Crossfades (s): into a kick, a header or a tackle at once; off the mark quickly; from one run to the next over a stride. */
