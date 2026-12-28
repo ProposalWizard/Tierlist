@@ -96,7 +96,7 @@ import { drawPullHint } from "@/lib/star/pullHint";
 import { firstLegOf, aggregateWords, firstLegScore } from "@/lib/star/secondLeg";
 import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
 import type { ChanceEntry, ChanceOutcome } from "@/lib/star/chanceLog";
-import { GOAL_LINES, ASSIST_LINES } from "@/lib/star/commentaryExtra";
+import { GOAL_LINES, ASSIST_LINES, fillClub } from "@/lib/star/commentaryExtra";
 
 /** How close to the ball a drag has to start, as a fraction of the framed
  *  height (see onPointerDown). 0.10 until 3 Oct 2026, when Harry: "make the
