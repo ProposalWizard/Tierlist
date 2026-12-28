@@ -1,6 +1,6 @@
 /** Results: the numbers for every live post, read from the platforms or typed in, and what they say. */
 import { canRead } from "../../shared/account";
-import { KINDS, PLATFORM } from "../../shared/lists";
+import { KINDS, PLATFORM, STAGES } from "../../shared/lists";
 import { idFromLink, tubeStill } from "../../shared/link";
 import { sureVideo } from "../../shared/match";
 import { tidyEnd } from "../../shared/page";
@@ -187,7 +187,7 @@ export const resultRules = {
 
   /** Real content from before the hub, loaded once. Safe to run again: nothing is added twice. */
   load: action(z.object({
-    videos: z.array(z.object({ kind: z.enum(KINDS), num: z.number().int().min(1).optional(), key: z.string().max(80).optional(), title: zText(200), stage: z.enum(["idea", "script", "making", "review", "scheduled", "posted"]), who: z.string().nullable().optional(), hook: z.string().nullable().optional(), series: z.string().nullable().optional(), note: z.string().max(2000).nullable().optional(), planDate: zDay.nullable().optional(), planTime: z.string().nullable().optional(), at: z.number().int().optional(), script: z.string().optional(), words: zWords.optional() }).strict()).max(500).default([]),
+    videos: z.array(z.object({ kind: z.enum(KINDS), num: z.number().int().min(1).optional(), key: z.string().max(80).optional(), title: zText(200), stage: z.enum(STAGES), who: z.string().nullable().optional(), hook: z.string().nullable().optional(), series: z.string().nullable().optional(), note: z.string().max(2000).nullable().optional(), planDate: zDay.nullable().optional(), planTime: z.string().nullable().optional(), at: z.number().int().optional(), script: z.string().optional(), words: zWords.optional() }).strict()).max(500).default([]),
     swipes: z.array(z.object({ url: z.string(), title: z.string(), note: z.string().nullable().optional(), tags: z.array(z.string()).optional(), hook: z.string().nullable().optional(), author: z.string().max(120).nullable().optional(), views: z.number().int().min(0).nullable().optional(), seconds: z.number().min(0).nullable().optional(), read: z.object({ hook: z.string(), beats: z.array(z.string()), why: z.string(), copy: z.string(), sound: z.string().optional(), words: z.string().optional() }).strict().optional() }).strict()).max(300).default([]),
     /** What is out already. `video`: "short 075", or "key …" for one of the videos above that has no code yet. */
     published: z.array(z.object({ account: z.string(), link: z.string(), title: z.string(), kind: z.enum(KINDS), at: z.number().int(), video: z.string().optional(), views: z.number().int().min(0).optional() }).strict()).max(500).default([]),
