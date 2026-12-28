@@ -185,7 +185,10 @@ import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
 import CareerWait from "@/components/star/loading/CareerWait";
+import { goldenBalls } from "@/lib/star/menu/mainMenu";
 import { setCareerWait } from "@/lib/star/loading/careerWait";
+import { noteOpenings, openingNews, openingTold, pickOpening, useOpenings, type OpeningId } from "@/lib/star/loading/openings";
+import OpeningUnlocked from "@/components/star/OpeningUnlocked";
 import { programmeFor } from "@/lib/star/loading/programme";
 /** A lazy screen's waiting cover: its section's loading screen, from the tap (the place carries the same one on). */
 const loadingCover = (section: LoadSection) => () => <LoadingCurtain section={section} loading />;
@@ -918,6 +921,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => {
     try { setHallEntries(loadHall(scopeRef.current).entries); } catch { setHallEntries([]); }
   }, [careerKey, hallCount, hallOpen, signedIn, activeSlot]);
+  // The openings this career, and the ones in the Hall of Fame, have unlocked (card B2, lib/star/loading/openings.ts).
+  const openings = useOpenings();
+  const trophiesWon = career?.trophies?.length ?? 0, goldenBallsWon = career ? goldenBalls(career) : 0;
+  useEffect(() => {
+    noteOpenings({ trophies: trophiesWon, goldenBalls: goldenBallsWon }, ...hallEntries.map((e) => ({ trophies: e.card.trophies, goldenBalls: e.card.ballonDors })));
+  }, [trophiesWon, goldenBallsWon, hallEntries]);
   // Left Settings some other way (switched save, a face editor's own exit):
   // its back button goes home again, not to the title.
   useEffect(() => {
@@ -5860,6 +5869,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     potm: waits && potmWin && "potm",
     earned: waits && earnPops[0]?.id,
     achievement: onHomePage && waits && !!offMatchAch?.items.length && "achievements",
+    opening: onHomePage && waits && openingNews(openings),
     // The rest days' energy, after a match (P2-82, EnergyBackToast.tsx).
     energy: onHomePage && waits && energyBack !== null && energyBack > 0 && "energy",
     tour: waits && !helpTour && tour?.key,
@@ -6028,6 +6038,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         <AchievementPop key={earnPops[0].id} label={earnPops[0].label} unlocked={earnPops[0].unlocked} record={earnPops[0].kind === "record"} onClose={() => setEarnPops(q => q.slice(1))} onSeeAll={earnPops[0].kind === "achievement" ? seeAllAchievements : undefined} />
       )}
       {/* The rest days' energy, after a match (v0.24, P2-82). */}
+      {up === "opening" && turn && (
+        <OpeningUnlocked key={turn.id} id={turn.id as OpeningId} onUse={() => { pickOpening(turn.id as OpeningId); openingTold(turn.id as OpeningId); }} onClose={() => openingTold(turn.id as OpeningId)} />
+      )}
       {up === "energy" && energyBack !== null && (
         <EnergyBackToast amount={energyBack} onDone={() => setEnergyBack(null)} />
       )}

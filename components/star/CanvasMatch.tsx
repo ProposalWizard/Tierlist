@@ -23,7 +23,9 @@ import type { RealGoalView } from "@/lib/star/realGoalView";
 import {
   newMatch, advanceUntilInvolved, advanceTo, resolveScenario, lateSubQuota, noteServedKind,
   type HiddenMatchState, type RadarTick, type HiddenMatchInputs, type ScenarioRequest, type ScenarioResult, type HiddenMatchEvent,
+  quietLine,
 } from "@/lib/star/hiddenMatch";
+import { recentMatchLines, rememberMatchLines } from "@/lib/star/commentaryMemory";
 import { makeChance, pictureMemory } from "@/lib/star/chanceMaker";
 import { separateBodies } from "@/lib/star/spacing";
 import { newSelectionMemory } from "@/lib/star/scenarioSelect";
@@ -94,7 +96,7 @@ import { drawPullHint } from "@/lib/star/pullHint";
 import { firstLegOf, aggregateWords, firstLegScore } from "@/lib/star/secondLeg";
 import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
 import type { ChanceEntry, ChanceOutcome } from "@/lib/star/chanceLog";
-import { GOAL_LINES, ASSIST_LINES } from "@/lib/star/commentaryExtra";
+import { GOAL_LINES, ASSIST_LINES, fillClub } from "@/lib/star/commentaryExtra";
 
 /** How close to the ball a drag has to start, as a fraction of the framed
  *  height (see onPointerDown). 0.10 until 3 Oct 2026, when Harry: "make the
@@ -1212,6 +1214,14 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     return null;
   };
 
+  /** Commentary (card M14): no lines straight back from your last matches, and
+   *  none about the score in a tie over two legs, where it is not the whole story. */
+  const freshCommentary = (st: HiddenMatchState) => {
+    st.earlierLines ??= recentMatchLines();
+    const tie = fixture?.kind === "europe" && careerRef.current?.euroState ? euroCurrentTie(careerRef.current.euroState) : null;
+    st.plainLines = !!fixture?.leg || !!fixture?.intlKo?.firstLeg || (tie?.legs.length ?? 0) > 1;
+  };
+
   // --- Session / scoreline tracking ---
   /**
    * Bumped every time a new scenario or simulation pass actually starts
@@ -2021,42 +2031,6 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     return "saved";
   };
 
-  // Two banks, not one shared neutral set — reported directly, same as
-  // hiddenMatch.ts's QUIET lines: nothing here should read as about nobody.
-  // Attributed to whoever actually has the ball when this fires (SEE the
-  // call site's `st.possession` check), which this rare fallback path — a
-  // whole skipped batch producing no events at all — otherwise had no way
-  // to say.
-  // No line here may depend on the score ("fans restless" read at 5-0 up; sweep, 29 Oct 2026).
-  const SIM_COMMENTARY_USER = [
-    "{club} share the ball around patiently in midfield.",
-    "{club}'s defence holds firm under pressure.",
-    "{club}'s counter-attack breaks down in the final third.",
-    "A tidy passing move from {club} comes to nothing.",
-    "The ball is recycled patiently at the back for {club}.",
-    "A promising run down the wing for {club} is halted by a strong tackle.",
-    "{club}'s keeper comes out to claim a hopeful cross.",
-    "A long ball forward for {club} finds nobody — easily dealt with.",
-    "Neat footwork from {club} in the middle of the park creates some space.",
-    "A crunching challenge from {club} draws a free kick — nothing comes of it.",
-    "The tempo drops as {club} look to regroup.",
-    "A lovely piece of skill from {club} on the touchline, but the final ball lets them down.",
-  ];
-  const SIM_COMMENTARY_OPP = [
-    "They share the ball around patiently in midfield.",
-    "Their defence holds firm under pressure.",
-    "Their counter-attack breaks down in the final third.",
-    "A tidy passing move from them comes to nothing.",
-    "The ball is recycled patiently at the back for them.",
-    "A promising run down the wing for them is halted by a strong tackle.",
-    "Their keeper comes out to claim a hopeful cross.",
-    "A long ball forward for them finds nobody — easily dealt with.",
-    "Neat footwork from them in the middle of the park creates some space.",
-    "A crunching challenge from them draws a free kick — nothing comes of it.",
-    "The tempo drops as they look to regroup.",
-    "A lovely piece of skill from them on the touchline, but the final ball lets them down.",
-  ];
-
   // --- Sound: muted by default until primed by the first user gesture ---
   const [muted, setMuted] = useState(false);
   useEffect(() => {
@@ -2515,9 +2489,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /**
    * The ball reaching you — one line, once per chance, and it used to be the
    * exact same sentence every single time ("The move works its way to X."),
-   * which stood out precisely because everything AROUND it (QUIET_USER/OPP,
-   * SIM_COMMENTARY_USER/OPP) already had a real pool to draw from. `X` is
-   * always the OBJECT of these, never the subject — `playerLabel()` can read
+   * which stood out precisely because everything AROUND it (QUIET_USER/OPP)
+   * already had a real pool to draw from. `X` is always the OBJECT of these, never the subject — `playerLabel()` can read
    * "you" (the sandbox, with no career to name), and "you is picked out"
    * is not a sentence, so every line here is built to take that safely.
    */
@@ -2527,7 +2500,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       `The move works its way to ${you}.`,
       `It breaks for ${you}.`,
       `The ball is worked through to ${you}.`,
-      `It's picked out for ${you}.`,
+      `They've found ${you}.`,
       `The move reaches ${you}.`,
       `It comes to ${you}.`,
       `A gap opens up for ${you}.`,
@@ -2543,7 +2516,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * A real commentator never says "your team" — he names the side. Reported
    * directly, with "Your team have the better of this spell" as the example:
    * it reads as the game talking AT the player rather than describing the
-   * match. `QUIET_USER`/`SIM_COMMENTARY_USER` (below, and in hiddenMatch.ts)
+   * match. `QUIET_USER` (hiddenMatch.ts)
    * carry a `{club}` token instead of hardcoding "your"/"you"; this is the
    * one place that token gets resolved, so every line that flows through it
    * — whichever bank it came from — ends up naming the actual club. The
@@ -2555,7 +2528,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const club = isOpponent
       ? shortClub(fixtureOpponentRef.current)
       : careerRef.current ? shortClub(careerRef.current.player.club) : "Your Side";
-    return text.replaceAll("{club}", club);
+    return fillClub(text, club);
   };
 
   /**
@@ -3138,6 +3111,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         const rng = countedRng(seedRef.current, rngCallCountRef);
         rngRef.current = rng;
         const st = matchStateRef.current;
+        freshCommentary(st);
         // Play the match without you until the manager decides to send you
         // on: from the 50th minute, when the scoreline says so.
         const jitter = ((careerRef.current?.week ?? 0) * 37 + (careerRef.current?.season ?? 0) * 11) % 5;
@@ -9355,6 +9329,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     const st = matchStateRef.current;
     st.userScore = userScoreRef.current;
     st.oppScore = oppScoreRef.current;
+    freshCommentary(st);
     // The live radar reads every minute played from here on (read-only).
     st.radarTrace = radarTraceRef.current;
 
@@ -9414,7 +9389,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const scored = rng() < (handover === "penalty" ? 0.76 : 0.09);
       handedOver.push(scored
         ? { minute: st.minute, text: `⚽ Your side score the ${label}!`, isGoal: true, teammateGoal: true }
-        : { minute: st.minute, text: `A ${label} — someone else steps up, and it comes to nothing.`, isOpponent: false });
+        : { minute: st.minute, text: `Somebody else takes the ${label}. Nothing comes of it.`, isOpponent: false });
       resolveScenario(st, scored ? "goal" : "saved");
     }
     // Set pieces you do not take go to whoever does, and the match runs on.
@@ -9464,8 +9439,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // showing an empty panel.
     if (events.length === 0) {
       const isOpponent = st.possession !== "user";
-      const bank = isOpponent ? SIM_COMMENTARY_OPP : SIM_COMMENTARY_USER;
-      const text = bank[Math.floor(rng() * bank.length)];
+      const text = quietLine(st, rng);
       // This fallback fires AFTER nameTeamGoals already ran (only when it
       // produced nothing at all), so it never gets nameTeamGoals' own
       // {club} resolution for free — has to do it itself.
@@ -9587,6 +9561,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         // so moving them earlier changes nothing about what they do.
         const finalize = () => {
           setPause(null);
+          rememberMatchLines(matchStateRef.current.usedLines);
           const careerForStats = careerRef.current ?? FALLBACK_CAREER;
           const t = tallyRef.current;
           const stats: MatchStats = {

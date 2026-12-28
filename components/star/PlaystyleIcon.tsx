@@ -33,6 +33,19 @@ export const PLAYSTYLE_WORD: Record<Playstyle, string> = {
   attacking: "Attacking",
 };
 
+/** The word under each button, and what the chosen one does (card M64). Said
+ *  as the numbers say it: scripts/playstyle-measure.mts. */
+export const PLAYSTYLE_BUTTON: Record<Playstyle, string> = {
+  defensive: "Defend",
+  balanced: "Balanced",
+  attacking: "Attack",
+};
+export const PLAYSTYLE_EFFECT: Record<Playstyle, string> = {
+  defensive: "You play deeper. Fewer goals at both ends.",
+  balanced: "A bit of everything.",
+  attacking: "More chances in the box. You concede more.",
+};
+
 export default function PlaystyleIcon({ style, size = 32 }: {
   style: Playstyle;
   size?: number;

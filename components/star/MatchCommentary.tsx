@@ -8,7 +8,7 @@ import KibCanIcon from "./KibCanIcon";
 import { minuteLabel as labelFor } from "@/lib/star/addedTime";
 import type { EnergyForecast } from "@/lib/star/energyForecast";
 import EnergyModeIcon from "./EnergyModeIcon";
-import PlaystyleIcon, { PLAYSTYLE_GLOW, PLAYSTYLE_WORD } from "./PlaystyleIcon";
+import PlaystyleIcon, { PLAYSTYLE_BUTTON, PLAYSTYLE_EFFECT, PLAYSTYLE_GLOW, PLAYSTYLE_WORD } from "./PlaystyleIcon";
 import type { Playstyle } from "@/lib/star/types";
 // The kick-off beat (v0.24: the tunnel picture) lives in its own file.
 import KickOffCard from "./KickOffCard";
@@ -63,7 +63,7 @@ interface Props {
   energyEnds?: Record<EnergyMode, EnergyForecast>;
   /** M9: you have been taken off. The energy and playstyle buttons go grey. */
   off?: boolean;
-  /** v0.26: Defensive / Balanced / Attacking, floating just above the
+  /** v0.26: Defensive / Balanced / Attacking, named, just above the
    *  energy panel. Absent `onPlaystyle`: no playstyle buttons. */
   playstyle?: Playstyle;
   onPlaystyle?: (ps: Playstyle) => void;
@@ -189,7 +189,7 @@ export default function MatchCommentary({
           <HalfTimeCard info={halfTime} homeScore={homeScore} awayScore={awayScore} userIsHome={userIsHome}
             userColour={kitLabelOnDark(userKit.shirt, userKit.trim)} oppColour={kitLabelOnDark(oppKit.shirt, oppKit.trim)} />
         )}
-        {!interval && <div className={`flex min-h-full flex-col justify-start [&>div]:pr-16 ${onPlaystyle ? "pb-12" : ""}`}>
+        {!interval && <div className="flex min-h-full flex-col justify-start [&>div]:pr-16">
           {/* While the kick-off card shows, its "KICK OFF" title replaces the
               feed's own kick-off row, which read the same words twice (v0.24). */}
           {!(lines.length <= 1 && !oldUi) && lines.map(l => <Line key={l.id} l={l} userKit={userKit} oppKit={oppKit} added={added} regulation={regulation} />)}
@@ -235,56 +235,55 @@ export default function MatchCommentary({
         </button>
       )}
 
-      {/* The bottom stack: the half-time bar (when paused) and your energy.
-          `relative` so the playstyle icons can float just above it. */}
+      {/* The bottom stack: how you play, the half-time bar (when paused) and your energy. */}
       <div className="relative shrink-0">
-        {/* ── How you play (v0.26) ──
-            Harry, 3 Oct 2026: "make them floating icons above the energy."
-            No card behind them — they hover over the bottom-right of the
-            feed, just above the energy panel (and above the half-time bar
-            when it shows, so they never cover its buttons), and the
-            commentary scrolls behind them. The chosen one is full size with
-            a glow ring in its own colour; the other two sit smaller and dim.
-            Every button is a 44px tap target whatever size its picture is. */}
+        {/* ── How you play (v0.26; named, card M64) ──
+            The three pictures, a word under each, and on the left one line on
+            what the chosen one does: with no words nobody could tell. A strip
+            of its own between the commentary and the energy (and above the
+            half-time bar), so no line of commentary runs behind the words.
+            The chosen one is full size with a glow ring in its own colour. */}
         {onPlaystyle && (
-          <div
-            role="radiogroup"
-            aria-label="Playstyle"
-            data-tour="match-playstyle"
-            className="pointer-events-none absolute bottom-full right-2 z-20 mb-1.5 flex items-end gap-1"
-          >
-            {PLAYSTYLES.map(ps => {
-              const on = playstyle === ps;
-              const glow = PLAYSTYLE_GLOW[ps];
-              const px = on ? 42 : 32;
-              return (
-                <button
-                  key={ps}
-                  role="radio"
-                  aria-checked={on}
-                  aria-label={`${PLAYSTYLE_WORD[ps]} playstyle`}
-                  title={PLAYSTYLE_WORD[ps]}
-                  onClick={() => onPlaystyle(ps)}
-                  disabled={off}
-                  className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full transition active:scale-90 disabled:opacity-40 disabled:grayscale"
-                >
-                  <span
-                    className="grid place-items-center rounded-full transition-all duration-150"
-                    style={{
-                      width: px,
-                      height: px,
-                      opacity: on ? 1 : 0.55,
-                      boxShadow: on ? `0 0 0 2px rgba(${glow},0.85), 0 0 12px 2px rgba(${glow},0.55)` : "none",
-                      filter: on
-                        ? "drop-shadow(0 2px 4px rgba(0,0,0,0.6))"
-                        : "drop-shadow(0 2px 3px rgba(0,0,0,0.55)) saturate(0.6)",
-                    }}
+          <div className="flex items-center gap-2 bg-gray-950 px-3 pb-1 pt-1.5" data-playstyle-row>
+            <div className="min-w-0 flex-1" aria-live="polite">
+              <div className="text-[11px] font-black leading-tight" style={{ color: `rgb(${PLAYSTYLE_GLOW[playstyle]})` }}>{PLAYSTYLE_BUTTON[playstyle]}</div>
+              <div className="mt-0.5 text-[11px] font-bold leading-snug text-white">{PLAYSTYLE_EFFECT[playstyle]}</div>
+            </div>
+            <div role="radiogroup" aria-label="Playstyle" data-tour="match-playstyle" className="flex shrink-0 items-end">
+              {PLAYSTYLES.map(ps => {
+                const on = playstyle === ps;
+                const glow = PLAYSTYLE_GLOW[ps];
+                const px = on ? 40 : 30;
+                return (
+                  <button
+                    key={ps}
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={`${PLAYSTYLE_WORD[ps]} playstyle`}
+                    title={PLAYSTYLE_WORD[ps]}
+                    onClick={() => onPlaystyle(ps)}
+                    disabled={off}
+                    className="flex w-[60px] flex-col items-center justify-end gap-1 pt-0.5 transition active:scale-90 disabled:opacity-40 disabled:grayscale"
                   >
-                    <PlaystyleIcon style={ps} size={px} />
-                  </span>
-                </button>
-              );
-            })}
+                    <span
+                      className="grid place-items-center rounded-full transition-all duration-150"
+                      style={{
+                        width: px,
+                        height: px,
+                        opacity: on ? 1 : 0.6,
+                        boxShadow: on ? `0 0 0 2px rgba(${glow},0.85), 0 0 10px 1px rgba(${glow},0.5)` : "none",
+                        filter: on ? "none" : "saturate(0.6)",
+                      }}
+                    >
+                      <PlaystyleIcon style={ps} size={px} />
+                    </span>
+                    <span className={`text-[9px] font-black uppercase leading-none tracking-wider ${on ? "" : "text-white/70"}`} style={on ? { color: `rgb(${glow})` } : undefined}>
+                      {PLAYSTYLE_BUTTON[ps]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
         {/* ── Waiting on you ── */}

@@ -8,8 +8,8 @@
  * FIRST_LOAD_LOOK). Before that it was the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
  * app icon"): two ways in (lib/star/loading/pick.ts "first-load"). (The
  * floodlights, golden ball and sunset keepie-uppies openings it replaced keep
- * their styles in curtain.css.) A tiny script in the page picks one before it is drawn, never
- * the one shown last time.
+ * their styles in curtain.css.) A tiny script in the page shows the player's own choice before it
+ * is drawn: the icon, or a trophy lift he has unlocked (card B2, lib/star/loading/openings.ts).
  *
  * THE INTRO (Harry, 28 Nov 2026, 11:55: "the opening intro needs to be
  * better and have a set time past the loading time, I don't want a 0.3
@@ -21,27 +21,26 @@
  * A tap skips it after 1 s. app/star-dev/page.tsx's Boot runs the clock and
  * passes the stage.
  */
-import type { CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
-import { LOAD_MEMORY_KEY, LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
+import { LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
+import { OPENINGS, currentOpening, openingScript } from "@/lib/star/loading/openings";
 import "./curtain.css";
 
-/** The openings the game picks from (pick.ts FIRST_LOAD_LOOK: the trophy lift, or the app icon's motion graphic). */
+/** The opening everyone starts with (pick.ts FIRST_LOAD_LOOK); its pictures are the ones asked for first. */
 const POOL = firstLoadPool();
-const IDS = POOL.map((v) => v.id);
+/** Every opening a player can have (card B2, lib/star/loading/openings.ts): all are in the page, one is shown. */
+const IDS: string[] = OPENINGS.map((o) => o.id);
+const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-// Runs as the page is read, before it is drawn: picks this visit's opening
-// (never last time's), remembers it, and shows it by a style rule.
-const PICK = `(function(){try{var k=${JSON.stringify(LOAD_MEMORY_KEY)},ids=${JSON.stringify(IDS)},m={};try{m=JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){}
-var last=m["first-load"],pool=ids.filter(function(i){return i!==last});var id=pool[Math.floor(Math.random()*pool.length)]||ids[0];
-m["first-load"]=id;try{localStorage.setItem(k,JSON.stringify(m))}catch(e){}
-var s=document.createElement("style");s.id="kib-boot-pick";s.textContent='.lc-boot-v{display:none!important}.lc-boot-v[data-v="'+id+'"]{display:block!important}';document.head.appendChild(s);}catch(e){}})();`;
-
-/** The two ways in: the cup going up then the roar, or the roar then the cup (public/star/loading/intro-trophy-*.webp). */
+/** The two ways in: the cup going up then the roar, or the roar then the cup (public/star/loading/intro-trophy-*.webp).
+ *  Each still has a wide twin for a computer (-wide.webp), framed so his head and the cup clear the title: the CSS
+ *  picks (curtain.css .lc-tr-bg), so only the one on show is ever downloaded. */
 const TROPHY = [
-  { id: "boot-trophy-lift", a: "/star/loading/intro-trophy-1.webp", b: "/star/loading/intro-trophy-2.webp" },
-  { id: "boot-trophy-roar", a: "/star/loading/intro-trophy-2.webp", b: "/star/loading/intro-trophy-1.webp" },
+  { id: "boot-trophy-lift", a: "intro-trophy-1", b: "intro-trophy-2" },
+  { id: "boot-trophy-roar", a: "intro-trophy-2", b: "intro-trophy-1" },
 ];
+const trophyStill = (n: string) => ({ "--tall": `url(/star/loading/${n}.webp)`, "--wide": `url(/star/loading/${n}-wide.webp)` }) as CSSProperties;
 /** Camera flashes in the stands: [x %, y %, delay s]. */
 const FLASHES: [number, number, number][] = [[12, 47, 0.5], [83, 44, 0.9], [30, 50, 1.3], [66, 49, 1.7], [8, 52, 2.2], [90, 51, 2.6], [47, 46, 3.0], [22, 45, 3.5]];
 /** Confetti: [x %, delay s, fall s, colour, spin deg] (gold, white and a touch of red, as in the icon). */
@@ -139,18 +138,21 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
   const keep = (id: string) => (show ? show === id : IDS.includes(id));
   const images = show ? firstLoadImages(LOAD_VARIANTS["first-load"].find((v) => v.id === show) ?? POOL[0]) : BOOT_IMAGES;
   const on = (id: string): CSSProperties | undefined => (show === id ? { display: "block" } : undefined);
+  // drawn by the page itself (you came from another page, so no script ran): the same choice, before the first paint
+  const root = useRef<HTMLDivElement>(null);
+  useIso(() => { root.current?.setAttribute("data-opening", show ?? currentOpening()); }, [show]);
   return (
-    <div className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
-      {!show && <script dangerouslySetInnerHTML={{ __html: PICK }} />}
+    <div ref={root} className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
+      {!show && <script dangerouslySetInnerHTML={{ __html: openingScript }} />}
       {images.map((src) => <link key={src} rel="preload" as="image" href={src} />)}
       {/* THE TROPHY LIFT (Harry, 28 Nov 2026, 12:47: "match the vibe of the app icon … the lifting of the trophy,
           celebrations and a cheer"): our own 3D lift (stills from lib/star/cutscene/testScenes.ts "intro-trophy",
           scripts/loading-stills/intro-trophy.mjs), graded to golden hour, confetti, camera flashes in the crowd.
           Two ways in (the cup going up, or the roar first), never the same twice running. CSS only. */}
       {TROPHY.map((v) => keep(v.id) && (
-        <div key={v.id} className="lc-boot-v lc-tr" data-v={v.id} data-default={IDS[0] === v.id ? "" : undefined} style={on(v.id)}>
-          <div className="lc-tr-bg a" style={{ backgroundImage: `url(${v.a})` }} />
-          <div className="lc-tr-bg b" style={{ backgroundImage: `url(${v.b})` }} />
+        <div key={v.id} className="lc-boot-v lc-tr" data-v={v.id} style={on(v.id)}>
+          <div className="lc-tr-bg a" style={trophyStill(v.a)} />
+          <div className="lc-tr-bg b" style={trophyStill(v.b)} />
           <div className="lc-tr-grade" />
           <div className="lc-tr-sun" />
           {FLASHES.map(([x, y, d], k) => <i key={`f${k}`} className="lc-tr-flash" style={{ left: `${x}%`, top: `${y}%`, "--d": `${d}s` } as CSSProperties} />)}

@@ -77,7 +77,7 @@ export default function ThreeDNotice() {
     try { sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* fine */ }
   };
   const line = (
-    <div role="status" data-testid="three-d-notice" className={`td-line${place.menu ? "" : " td-home"}`} style={{ top: place.top, maxHeight: open ? Math.max(LINE_H, place.room) : undefined }}>
+    <div role="status" data-testid="three-d-notice" data-open={open ? "" : undefined} className={`td-line${place.menu ? "" : " td-home"}`} style={{ top: place.top, maxHeight: open ? Math.max(LINE_H, place.room) : undefined }}>
       <div className="td-box">
         <div className="td-row">
           <div className="td-words">
@@ -108,7 +108,7 @@ function findPlace(): Place | null {
     const buttons = menu.querySelector(".mm-menu")?.getBoundingClientRect();
     if (!title || !buttons) return null;
     const top = Math.round(title.bottom + 12);
-    return { menu, top, room: Math.round(buttons.top - top - 8) };
+    return { menu, top, room: Math.max(230, Math.round(buttons.top - top - 8)) }; // a very short phone: the open steps may reach over the card
   }
   if (uiVersion() === "old") return { menu: null, top: 8, room: Math.round(window.innerHeight * 0.6) }; // the frozen Old screens have no marked gap
   if (document.querySelector('[aria-modal="true"]')) return null;
