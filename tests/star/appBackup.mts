@@ -35,11 +35,13 @@ Object.defineProperty(globalThis, "navigator", { configurable: true, value: { ge
 type Row = { career: Record<string, unknown>; updated_at: string };
 const rows = new Map<string, Row>();
 const asked: string[] = [];
+let lastKeep = false; // the last request asked to outlive the page
 let clock = Date.now();
 const website = async (input: unknown, init: RequestInit = {}): Promise<Response> => {
   const url = new URL(String(input), "https://localhost");
   if (url.pathname === "/packed/index.json") return Response.json({ images: {}, routes: {}, supabase: {}, rosters: {} });
   if (!net.up) throw new TypeError("Failed to fetch");
+  lastKeep = !!init.keepalive;
   const h = new Headers(init.headers), who = /^Bearer login-(\w+)$/.exec(h.get("authorization") ?? "")?.[1];
   asked.push(`${init.method ?? "GET"} ${url.host}${url.pathname}${who ? ` as ${who}` : ""}`);
   if (url.pathname !== "/api/star/career") return Response.json({ on: false, backups: [] });
@@ -123,6 +125,10 @@ if (OFF) {
   net.up = true;
   await upload(1);
   check(rows.get("ann#1")?.career.money === 777, "signal back: the progress goes up");
+
+  put(1, { ...S.peekSlotCareer(A, 1)!, money: 778 } as CareerState);
+  await S.saveCareerToCloud(S.peekSlotCareer(A, 1)!, 1, { scope: S.slotScope(A, 1), leavingPage: true });
+  check(rows.get("ann#1")?.career.money === 778 && lastKeep, "putting the app away: the last save still goes, and is asked to outlive the page");
 
   // 4. A slow website never holds the start up.
   const real = website; let slow = true;
