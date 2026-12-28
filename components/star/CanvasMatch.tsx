@@ -8144,10 +8144,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     else window.setTimeout(run, ms);
   };
 
-  /** A chance served: is it a big moment? The banner, the crowd rising, the heartbeat. */
+  /** A chance served: is it a big moment? The crowd rising, the heartbeat. */
   const maybeBigMoment = () => {
     const sc = scenarioRef.current;
-    // Leo's 24 Oct update, "bigMoments": off = no big moments at all (the old match).
+    // On for every player since card M51 (LEO_LIVE): sound and slow motion only.
     const ok = leoUpdateOn("bigMoments") && matchModeRef.current && !replayOfRef.current && shootoutKickRef.current == null && !autoKickOf(sc)
       && (isBigMoment(matchMinuteRef.current, MATCH_DURATION, userScoreRef.current, oppScoreRef.current, goalInView(sc.kind))
         // development only (compiled out of the live site): a playtest can ask for one
