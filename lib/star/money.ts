@@ -76,6 +76,9 @@ export function niceMoneyStep(amount: number): number {
   if (a < 1_000) return 10;
   if (a < 2_500) return 25;
   if (a < 10_000) return 100;
+  // No jump at £10,000: £5,000 a press was half a £10.5k wage (card H2).
+  if (a < 25_000) return 500;
+  if (a < 50_000) return 1_000;
   if (a < 100_000) return 5_000;
   if (a < 1_000_000) return 25_000;
   if (a < 10_000_000) return 250_000;
