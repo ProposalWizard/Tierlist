@@ -11,6 +11,7 @@ import {
   MIN_SQUAD_NUMBER, MAX_SQUAD_NUMBER, clampSquadNumber,
 } from "@/lib/star/playerIdentity";
 import { DEFAULT_TOON_HEAD, TOON_HEAD_LABEL, hairStyleOfHead, type ToonHead } from "@/lib/star/style3d/toon/bodies";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import PortraitPicker from "./PortraitPicker";
 import HeadPicker from "./HeadPicker";
 
@@ -106,6 +107,10 @@ const DEFAULT_PREFERRED_NUMBER = 9;
  * inside of step 1 has a page turn.
  */
 type SetupPane = "who" | "style";
+
+/** The photo screen waits for the photo revamp (card F3): photo faces are off
+ *  (PHOTO_FACES), so set-up is two screens. All its code stays, for that day. */
+const ASK_PHOTO = PHOTO_FACES;
 
 export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
@@ -241,6 +246,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   };
 
   const flag = getFlagUrl(nationality);
+  const lastScreen = ASK_PHOTO ? step === 2 : pane === "style";
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-b from-emerald-900 to-emerald-950 text-white flex flex-col items-center py-3 px-3">
@@ -261,10 +267,9 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             {step === 1 ? (pane === "who" ? "Who are you?" : "Your style") : "Your photo"}
           </h1>
           <div className="mt-1 text-[11px] text-emerald-300 font-bold">
-            {/* Three screens, counted as three: details, style, photo. The
-                count used to follow `step` (1-2), so details and style both
-                read "Step 1 of 2" (playtest, 22 Oct 2026). */}
-            Step {step === 2 ? 3 : pane === "who" ? 1 : 2} of 3
+            {/* The screens that are really there, counted: details, style, and
+                the photo when it is asked for (cards F3, F4). */}
+            Step {step === 2 ? 3 : pane === "who" ? 1 : 2} of {ASK_PHOTO ? 3 : 2}
             {step === 1 && (
               <span className="text-emerald-400/70"> · {pane === "who" ? "your details" : "your style"}</span>
             )}
@@ -524,7 +529,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               Continue →
             </button>
           )}
-          {step === 1 && pane === "style" && (
+          {step === 1 && pane === "style" && !lastScreen && (
             <button
               onClick={() => setStep(2)}
               className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
@@ -532,7 +537,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               Continue →
             </button>
           )}
-          {step === 2 && (
+          {lastScreen && (
             <button
               onClick={submit}
               className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
