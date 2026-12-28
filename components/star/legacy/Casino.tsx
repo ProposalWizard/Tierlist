@@ -9,6 +9,7 @@ import { getTuning } from "@/lib/star/tuningStore";
 import { formatMoney } from "@/lib/star/money";
 import { horseRacePrize, horseUpkeep } from "@/lib/star/horse";
 import GoalieMode from "@/components/star/GoalieMode";
+import { goaliePaidLeft } from "@/lib/star/goaliePay";
 import {
   ScreenShell, WalletPill, PressButton, RiseIn, Glow, Shine, Pop, Burst, FloatText,
   ShakeX, LossFlash, WinCelebration, useTrigger, useCountUp, useClubTheme, rgba, tint,
@@ -38,6 +39,8 @@ interface Props {
   onBuyHorse: (horse: Horse, price: number) => void;
   onRenameHorse: (name: string) => void;
   onPlaceBet: (bet: Omit<CompetitionBet, "id">) => void;
+  /** Goalie Mode's one paid go this week has started (lib/star/goaliePay.ts). */
+  onGoalieGo?: () => void;
 }
 
 // Horses available for purchase (same as former HorseRacing.tsx STABLE).
@@ -97,7 +100,7 @@ function stepAtOrBelow(n: number): number {
 
 const BET_STORAGE_KEY = "star-casino-bet";
 
-export default function CasinoMenu({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRenameHorse, onPlaceBet }: Props) {
+export default function CasinoMenu({ bankStart, career, onExit, onHorseRace, onBuyHorse, onRenameHorse, onPlaceBet, onGoalieGo }: Props) {
   const [game, setGame] = useState<"menu" | "blackjack" | "roulette" | "slots" | "horses" | "bets" | "goalie">("menu");
   const [bank, setBank] = useState(bankStart);
   const [bet, setBet] = useState(BET_STEPS[0]);
@@ -170,10 +173,11 @@ export default function CasinoMenu({ bankStart, career, onExit, onHorseRace, onB
     return (
       <GoalieMode
         bank={bank}
-        bet={bet}
+        wage={career.contract.wage}
+        paidLeft={goaliePaidLeft(career)}
+        onPaidGo={onGoalieGo}
         onSetBank={setBank}
         onExit={() => setGame("menu")}
-        onChangeBet={changeBet}
       />
     );
   }

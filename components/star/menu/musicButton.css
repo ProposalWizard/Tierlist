@@ -1,0 +1,5 @@
+/* the main menu's music button (MusicButton.tsx): the menu's own bevelled tile, small, in the top corner */
+.mm-root .mm-music { position: absolute; z-index: 12; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 50px; height: 50px; gap: 3px; border-radius: 13px; }
+.mm-root .mm-music span { font-size: 10px; letter-spacing: .1em; }
+.mm-root .mm-music[aria-pressed="false"] svg { color: rgba(255,231,190,.8); }
+.mm-root .mm-music[aria-pressed="true"] span { color: #ffd24a; }

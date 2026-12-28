@@ -105,7 +105,7 @@ await wait(6000);
 const inputs = pg.locator("input");
 if (await inputs.count()) {
   await inputs.first().fill("Test"); await inputs.nth(1).fill("Striker");
-  await click(/Next|Continue/i); await click(/Arsenal/i); await click(/Start Career/i); await wait(3000);
+  await click(/Next|Continue/i); await click(/Arsenal/i); await click(/Start Career|Start your trial/i); await wait(3000);
 }
 // then whatever stands between here and the first chance of a match (the trial, the signing, news, the pre-match)
 let tick = 0;
@@ -116,7 +116,7 @@ const inMatch = await waitFor(async () => {
   const name = pg.locator("input:visible").first();
   if ((await name.count()) && !(await name.inputValue().catch(() => "x"))) { await name.fill("Test"); await pg.locator("input:visible").nth(1).fill("Striker"); }
   if (/TAP TO CONTINUE/i.test(await pg.locator("body").innerText().catch(() => ""))) { await pg.mouse.click(195, 420); return false; }
-  for (const re of [/Start Career/i, /SIM WHOLE TRIAL/i, /DEV: SKIP/i, /^LATER$/i, /Team sheets/i, /KICK OFF|Play Match|Start Match/i, /^\s*(▶\s*)?PLAY\s*$/i, /HEAR HIM|ACCEPT & SIGN|^SKIP$|Continue|Next|Got it|Let's go|Done|^OK$|CLOSE|→/i]) {
+  for (const re of [/Start Career|Start your trial/i, /SIM WHOLE TRIAL/i, /DEV: SKIP/i, /^LATER$/i, /Team sheets/i, /KICK OFF|Play Match|Start Match/i, /^\s*(▶\s*)?PLAY\s*$/i, /HEAR HIM|ACCEPT & SIGN|^SKIP$|Continue|Next|Got it|Let's go|Done|^OK$|CLOSE|→/i]) {
     if (await click(re, 300)) return false;
   }
   await pg.mouse.click(195, 300);

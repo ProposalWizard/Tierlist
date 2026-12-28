@@ -1,4 +1,5 @@
 "use client";
+import { notGuest } from "@/lib/guest/config";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { FORMATIONS } from "./formations";
@@ -76,7 +77,7 @@ export default function DraftSetupHero({ onStart, onCreateRoom, onJoinRoom, team
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data: { user } }) => setIsSignedIn(!!user));
+    supabase.auth.getUser().then(({ data: { user } }) => setIsSignedIn(!!notGuest(user)));
   }, []);
 
   const currentSettings = (): DraftSettings => ({

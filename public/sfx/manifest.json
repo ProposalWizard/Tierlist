@@ -1647,6 +1647,14 @@
       "kb": 91.1,
       "purpose": "Story mode: dad says it: strings, barely there",
       "prompt": "Made in code: tools/story-sound/make.py tune story-dad (public/sfx/STORY-LICENSE.txt)"
+    },
+    {
+      "name": "match-post",
+      "file": "/sfx/match-post.mp3",
+      "duration": 1.23,
+      "kb": 14.7,
+      "purpose": "Ball hits the post or bar (waiting on the Sound Lab, not in the match yet)",
+      "prompt": "Made in code: scripts/sfx/post.py (own work, CC0)."
     }
   ]
 }

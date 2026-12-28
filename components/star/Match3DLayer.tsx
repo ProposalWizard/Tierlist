@@ -47,7 +47,6 @@ import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/match
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
-import FhrSwitchRow from "./FhrSwitchRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
 import { mssFlags, mssTestPage } from "@/lib/star/style3d/mss/flags";
 import type { CamGround } from "@/lib/star/style3d/gameCam";
@@ -85,7 +84,6 @@ const STAGE_CSS = `
 [data-match-stage] [data-td-dribble] p{max-width:460px;margin-inline:auto}
 [data-match-stage] [data-contact-screen]{max-width:min(384px,calc((100vh - var(--bar)) * 1.02))}
 [data-match-stage] [data-match-feed]{max-width:480px;overflow:hidden;border-radius:14px 14px 0 0;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 0 0 100vmax rgba(3,8,14,.6)}
-[data-match-stage] [data-match-captain]{position:fixed;left:0;right:0;bottom:8px;z-index:10;width:min(440px,92vw);margin:0 auto;background:rgba(24,16,4,.78);pointer-events:none}
 [data-match-stage] [data-cam-lock]{top:calc(var(--bar) + 6px)!important}
 [data-match-stage] ${LINES}{text-wrap:balance}
 @media (min-width:800px),(orientation:landscape){
@@ -368,8 +366,6 @@ function MatchSettings({ onClose }: { onClose: () => void }) {
           <div className="text-[12px] font-bold text-white/85">The match is paused.</div>
           <SetCard tone={GLOW} className="px-3 py-1">
             <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const v = !sfxNow; setSfxOn(v); if (v) sfx("ui-confirm"); }} />
-            {/* Harry, 20 Oct 2026: "inside of a game, I can press settings … and turn on full highlights rebuild". From the next chance. */}
-            <div className="border-b border-white/10 py-2.5"><FhrSwitchRow /></div>
             <div className="py-2.5"><Quality3dRow when="Changes when you go back to the match." /></div>
           </SetCard>
           <SettingsGroups glow={GLOW} inMatch />

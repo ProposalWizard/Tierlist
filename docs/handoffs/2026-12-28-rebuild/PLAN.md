@@ -1,0 +1,78 @@
+# Plan: rebuild what was lost, and test Unreal / Unity (28 Dec 2026)
+
+Harry's words: RUL-3D-018, RUL-TEAM-038. The builders' notes, with their exact
+tuned numbers, are in `notes/`. Their code is mostly gone; the notes hold some of it.
+
+## Rebuild, in this order
+Every step: built on today's Harry branch, type check, its own tests, looked at in
+real pictures, pushed the same hour, then an old/new clip to Harry.
+
+1. **Ball, kick, run, standing** (`notes/movement.txt`, `notes/ball-looks-speed.txt`).
+   Ball SIZE3D 1.05, matt. The way in to each kick and tackle must show (it was cut:
+   side-foot 47%, slide tackle 35%). Own jog, run and sprint. Settled pose while aiming.
+   Still open when lost: the sprint's jerk line (115 against a limit of 60).
+2. **Kick camera 3** (`notes/kick-camera.txt`, KICK_CAM numbers are in full). Low, on the
+   kicking side, goal and keeper clear. Left foot and penalty spot still to fix.
+3. **Match look B, Big match** (Harry, 28 Dec 2026: "nah I prefered b I think"), vivid, not gloomy. Same or lower cost than today.
+4. **Skill moves on the new ball, touches, headers, tackles.**
+5. **Story rooms**: office, coats, phone, better face shots. No notes survive: rebuild from the review list.
+6. **Homes**: van, starter room, flat, house. No notes survive either.
+7. **Streets, map, towns** (`notes/streets-map.txt`).
+8. **Join-up**: all match tests, a full playtest, speed check, phone link.
+
+Steps 1 and 2 touch the same moment, so two builders share it as before: movement owns the
+body, camera owns the camera and the ball on the strike screen.
+Face acting waits for test A below: Unreal may replace that work.
+
+## Test A: one story scene (roadmap 1 and 2)
+The Rec opening. Same words, same camera, about 20 seconds.
+- A0: as it is in our game today.
+- A1: made in Unreal, played as a film.
+- A2: a person and movements made in Unreal, cleaned and shrunk in Blender, playing live in our game.
+Judge on Harry's phone: look, faces, wait before it plays, smoothness, hours it took.
+A2 must fit today's limits for people. Before A2 ships: read the MetaHuman terms.
+
+## Test B: one playable chance (roadmap 3)
+At the Rec: wait, aim, kick, keeper, goal. Same people and movements as test A.
+- B1 Unreal phone app, B2 Unity phone app, B0 our game. No menus, no career.
+- Unity also as a web page. Unreal's web version only if B1 looks clearly better.
+Judge: look, feel of the kick, app size, wait, heat and smoothness after 10 minutes, hours it took.
+**Go further only if** one wins clearly on look AND is as smooth as ours on an ordinary phone.
+Even then the next step is one full match, not the whole game.
+
+## Needs from Harry
+- A Windows PC with a good graphics card, with Claude running on it. The cloud computer has no graphics card.
+- A free Epic account and a free Unity account, made by Harry.
+- An Android phone is the easy test phone. An iPhone also needs a Mac and a paid Apple developer account.
+
+## Match camera distance (Harry, 28 Dec 2026)
+
+Shown the same chance at 1 close (today), 2 middle, 3 far (the old New Star Soccer view): "I think 2 and 1 is a good mix".
+
+- Aim from 2 (zoom 0.5). Ease in to about 0.4 as the ball is played, never closer (Harry, later the same day: "far too zoomed in", "still way too zoomed"). The kick camera shows all of him, at most half the picture's height.
+- Default for everyone, no switch. Pinch, wheel and the zoom slider stay.
+- The play fills the picture at 2 (no empty bottom third). The ball stays real size, with a clear ring.
+- Built by the camera builder, straight after kick camera 3.
+
+## The computer for tests A and B (28 Dec 2026)
+
+Harry has a MacBook with an M3 Pro. Epic's Mac page (read 28 Dec, not tried): M3 is the recommended chip, 16 GB memory
+the minimum, 32 GB recommended; Xcode 26.0 or 26.1.1, not 26.4. Nanite is beta on Mac and ray-traced Lumen experimental.
+MetaHuman Creator runs on Mac since 5.7 and MetaHuman Animator since 5.8. So test A needs no Windows PC.
+Still to learn: its memory and free space. A Mac also makes the iPhone build possible for test B.
+
+He already has Unreal and an Epic account (about 16 GB memory, a few hundred GB free). The message for a Claude chat on his Mac is `MAC_UNREAL_TEST.md` beside this file.
+
+## No paid models or animations (Harry, 28 Dec 2026)
+
+"don't be looking at paid stuff , just do free models or create your own". Free means a licence that allows a commercial game, checked before use.
+
+## Scope, changed by Harry on 28 Dec 2026
+
+"I actually really like our current models so don't do a complete rebuild": the bodies and heads stay (RUL-3D-021). The work is
+sizes, and steadier cut scenes, faces, clothes and logic. Other chats: `SHARED_WITH_OTHER_CHATS.md`.
+
+## Match players (decided 28 Dec 2026)
+Harry, from pictures: "Use size 3", "don't like the outline / how blocky players are", and on the no-outline picture "much better".
+Match players stand at real heights, about 1.81 m, on the slim body with smaller heads. No outline round a career's men,
+rounded shading and smooth edges. No switch. The keeper is about 1.85 to 1.93 m.

@@ -97,6 +97,24 @@ for (const [what, raw] of Object.entries(BAD)) {
   cloud = null;
 }
 
+// ── the ONLINE copy will not open: nothing here writes over it without a copy kept first ──
+{
+  store = new Map();
+  const old = { ...toSavedForm(make("Far")), version: 1 };
+  cloud = { career: { ...old, sync: { id: "r9-x" } }, updatedAt: "2026-12-20T10:00:00Z" };
+  const got = await S.reconcileCareerLoad("acc-online", 2);
+  check(got.kind === "career" && got.career === null, "nothing to open");
+  const kept = S.listCareerBackups("acc-online");
+  check(kept.length === 1 && kept[0].slot === 2 && kept[0].playerName === "Far Real" && kept[0].why === S.WHY_WONT_OPEN, "the online copy is in Backups here");
+  check(JSON.stringify(kept[0].career) === JSON.stringify(old), "…exactly as it was saved");
+  await S.reconcileCareerLoad("acc-online", 2);
+  check(S.listCareerBackups("acc-online").length === 1, "…once, not on every load");
+  cloud = { career: null, updatedAt: "2026-12-20T10:00:00Z" };
+  await S.reconcileCareerLoad("acc-online", 3);
+  check(S.listCareerBackups("acc-online").length === 1, "nothing online: nothing kept");
+  cloud = null;
+}
+
 // ── a full phone: moved, or left exactly where it was; never lost ──
 {
   store = new Map();

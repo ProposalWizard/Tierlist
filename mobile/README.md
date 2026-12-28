@@ -14,7 +14,7 @@ Plan and checklist (for Mikey): https://claude.ai/artifact/1SM2hTVXv7mbNgTKZxxbb
 | Pages | every `page.tsx` | only `app/page.app.tsx` + `app/layout.app.tsx` |
 | Server, API routes, middleware | yes | none (plain files) |
 | Players, badges, settings | the database, live | packed files (`/packed/`) |
-| Saves | phone + account | phone only |
+| Saves | phone + account | phone only (optional account copy built, off: see below) |
 | Casino | yes | hidden |
 
 - `next.config.mjs`: with `KIB_APP_BUILD=1` it returns a separate config
@@ -91,6 +91,41 @@ The app has no sign-in, so the only way to bring a career in is the save code
 code). The website hides it until the app is out: set `PHONE_APP_OUT` to `true`
 in `lib/star/moveSavesShown.ts`. It also shows by itself if play without
 Google sign-in is switched on. In the app it always shows.
+
+## Optional sign-in: built, OFF, not tested on a real phone (28 Dec 2026, card C4)
+
+The app is still "no sign-in" (Mikey, 5 Nov 2026). This is ready for when he
+agrees to change that. Off = the app is exactly as described above.
+
+**On:** the app still starts and plays with no signal and no account. Settings →
+Saves gets a card, "Back up your careers", with Sign in with Google. Signed in,
+the same careers also go to the player's account and show on the website; a new
+phone signs in and carries on. With no signal nothing waits and nothing warns:
+progress goes up when there is signal. Signing out leaves every career on the
+phone.
+
+How: `lib/app/signInState.ts` (the switch), `lib/app/backup.ts` (Google and the
+save requests), `components/app/AppBackupCard.tsx` (the card). The app sends to
+the website's own save routes, so all its save rules hold. The website accepts
+the app's login there (`lib/supabase/forRequest.ts`, `next.config.mjs` fromApp).
+Test: `npx tsx tests/star/appBackup.mts`.
+
+To switch it on, in this order:
+
+1. Mikey's yes.
+2. The website must be deployed with this code (its save routes take the app's login).
+3. Supabase → Authentication → URL Configuration → Redirect URLs: add
+   `uk.co.knowitball.game://signed-in`. Without it Google comes back to the
+   website, not the app.
+4. Build the app with `NEXT_PUBLIC_KIB_APP_SIGNIN=on` (in `.env.local`, or in
+   Codemagic's `knowitball` group AND its `printf ... > .env.local` line).
+   `npm install` in `mobile/` first: it adds `@capacitor/browser`.
+5. Test on a real Android phone and a real iPhone: sign in, see the same career
+   on the website, play in flight mode, come back online, sign out.
+
+Before the iPhone version goes to Apple with this on: Apple asks for a second
+private way to sign in next to Google (Sign in with Apple), and for a way to
+delete the account inside the app. Neither is built.
 
 ## Known limits (5 Nov 2026)
 

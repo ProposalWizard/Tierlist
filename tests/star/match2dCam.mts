@@ -37,7 +37,7 @@ export function chanceFor(kind: string, seed: number) {
   const rng = mulberry32(seed * 131 + kind.length * 7);
   const sc = buildScenario(kind as Scenario["kind"], rng, 40 + (seed * 7) % 55);
   initDefenders(sc, rng);
-  turnWideChance(sc, !hasRunup(sc.kind), H / W);
+  turnWideChance(sc, !hasRunup(sc.kind));
   const facing = sc.facing ?? "up";
   const tiltDeg = sc.kind === "corner" || sc.kind === "byline_cross" || facing !== "up" ? 0 : 20;
   const vp = frameForNewView(sc, H / W, false, tiltDeg);

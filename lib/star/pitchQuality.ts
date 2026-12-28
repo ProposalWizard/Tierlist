@@ -5,8 +5,8 @@
  * bounce and the ball stops dead at worst." Plan: "Premier League grounds are
  * perfect, a National League ground in a dry spell can be poor."
  *
- * Built but shown ONLY on /star-weather-dev for now (plan 4a). The career
- * match never reads it.
+ * In every career match since card M1 (matchWeather.ts); /star-weather-dev
+ * has the dials.
  *
  * Quality 0..1 (1 = a perfect Premier League surface), from:
  *  - the division: the money for groundsmen, undersoil heating and hybrid
