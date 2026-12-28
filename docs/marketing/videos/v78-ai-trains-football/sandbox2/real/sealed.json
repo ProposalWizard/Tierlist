@@ -7,6 +7,7 @@
  },
  "chatgpt.py": {
   "sha256": "f806fdc758d26f7a5bf4b21f9a49c5ffde47d99f2edb8ea6b1687d5db4a83a7b",
-  "sealed": "2026-12-28 14:51:30 UTC"
+  "sealed": "2026-12-28 14:51:30 UTC",
+  "by": "Harry's own ChatGPT app, GPT-6.3 Astra on High (Harry, 28 Dec 2026), given THE-PROMPT-2.txt"
  }
 }
