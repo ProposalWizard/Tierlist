@@ -1,4 +1,5 @@
 "use client";
+import { notGuest } from "@/lib/guest/config";
 import { usePreview } from "@/lib/siteLook/usePreview";
 import { useState, useEffect, type ComponentType } from "react";
 import Link from "next/link";
@@ -351,7 +352,8 @@ export default function DraftRecordsPage() {
 
   useEffect(() => {
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data: { user } }) => {
+    supabase.auth.getUser().then(({ data }) => {
+      const user = notGuest(data.user);
       setIsSignedIn(!!user);
       if (!user) setLoading(false);
     });

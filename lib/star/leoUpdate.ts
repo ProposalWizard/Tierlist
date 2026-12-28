@@ -56,6 +56,7 @@ export const LEO_LIVE: readonly LeoFeature[] = [
   "feedSpeed", // Harry, 25 Dec 2026
   "keeperCatch", // Harry, card M37: the Natural look only
   "weather", // Harry, card M1: it already moved the ball in secret
+  "bigMoments", // Harry, card M51: sound and slow motion only, no banner
 ];
 const isLive = (f: LeoFeature | undefined): boolean => f !== undefined && LEO_LIVE.includes(f);
 

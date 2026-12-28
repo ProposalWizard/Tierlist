@@ -15,6 +15,8 @@ import SaveBackupsView from "./SaveBackupsView";
 import TestCareerCard from "./TestCareerCard";
 import SaveWontOpen from "./SaveWontOpen";
 import SaveTimesLines from "./SaveTimesLines";
+import GuestSaveCard from "../guest/GuestSaveCard";
+import { guestAccountsOn } from "@/lib/guest/config";
 import { fetchAccountBackups, type AccountBackups } from "@/lib/star/accountBackups";
 
 /**
@@ -171,6 +173,9 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
           Playing from the Home Screen and from Safari keeps separate saves on this phone — sign in to see them all.
         </SetNote>
       )}
+
+      {/* A guest (lib/guest): "Save with Google", always here, not only at the pop-up's own moments. */}
+      {!PACKED_APP && guestAccountsOn() && <GuestSaveCard />}
 
       {accountScope && currentCareer && <SaveTimesLines accountScope={accountScope} slot={activeSlot} career={currentCareer} />}
 

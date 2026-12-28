@@ -47,6 +47,7 @@ import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, brandScandal } from "@/lib/star/sponsorDeals";
 import SponsorsScreen from "@/components/star/legacy/SponsorsScreen";
 import { renameHorse } from "@/lib/star/horse";
+import { spendGoalieGo } from "@/lib/star/goaliePay";
 import { getPostMatchReactionsEnabled } from "@/lib/star/postMatchPrefs";
 import { selectionFor } from "@/lib/star/selection";
 import { setPieceDuties } from "@/lib/star/setPieces";
@@ -2236,6 +2237,7 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
     if (!career) return;
     setCareer(renameHorse(career, name));
   }, [career]);
+  const handleGoalieGo = useCallback(() => setCareer(c => c ? spendGoalieGo(c) : c), []);
 
   // Stake itself already left the casino's `bank` (see Casino.tsx's own
   // onSetBank call, which flows back into career.money on exit exactly like
@@ -3386,7 +3388,7 @@ function StarDevInner({ immersive, Match }: { immersive: ReturnType<typeof useIm
   }
 
   if (phase === "casino-menu") {
-    return <Casino bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} />;
+    return <Casino bankStart={career.money} career={career} onExit={handleCasinoExit} onHorseRace={handleHorseRace} onBuyHorse={handleBuyHorse} onRenameHorse={handleRenameHorse} onPlaceBet={handlePlaceBet} onGoalieGo={handleGoalieGo} />;
   }
 
   if (phase === "investments") {
