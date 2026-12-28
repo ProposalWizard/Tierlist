@@ -255,6 +255,10 @@ type Body = {
 
 /** The keeper's height against his team-mates (Harry, 13 Oct 2026: "a little bit taller"): 1.07 = about 13 cm on 1.8 m. */
 const KEEPER_TALL = 1.07;
+/** REAL HEIGHTS in a match (Harry, 28 Dec 2026: "make sure sizing of players across the whole game is right"). The body files with
+ *  the match's build stood about 1.95 m and the keeper 2.23 m. All of a man is this much smaller: about 1.81 m, the keeper 1.93 m.
+ *  One fixed number (RUL-3D-006). ?men=right|old while Harry looks. */
+const REAL_MEN = 0.93, menRight = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("men") === "right";
 
 export async function createEngineView(container: HTMLElement, o: { def: StyleDef; tier?: Quality3d; tod?: TimeOfDay; faces?: boolean; tilt?: number; canvas2d?: HTMLCanvasElement; /** The game camera without a 2D canvas to play on (stills, measuring). */ gameCam?: boolean; /** What is round the pitch, for the camera (gameCam.ts CamGround): the stadium unless a park or a fenced court hands in its own. */ ground?: CamGround; onContextLost?: () => void; onContextRestored?: () => void }): Promise<EngineView> {
   const faces = !!o.faces;
@@ -824,7 +828,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (tb && homeMen) p.root.children[0]?.scale.multiply(oneBody ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
     // the keeper a little taller than his team (Harry, 13 Oct 2026). His own build, under the root, so his
     // root stays SIZE3D.keeper (size3d.ts): one fixed size, the same in every chance and every frame.
-    if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, KEEPER_TALL, 1.03));
+    if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, menRight ? 1 : KEEPER_TALL, 1.03));
     const look: PersonLook = {
       skin: toonOn ? (sid === "you" && !st ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
       hair: toonOn ? (sid === "you" && !st ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
@@ -843,6 +847,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (st) st.face?.(p);
     else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
     if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(sid, ml as import("../playerLook").PlayerLook) : null; standTall(p, own); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
+    if (menRight) p.root.children[0]?.scale.multiplyScalar(REAL_MEN);
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
     p.root.visible = true;
