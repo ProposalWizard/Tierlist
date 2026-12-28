@@ -53,7 +53,9 @@ In `.recordings/voice-bank2/` (never git): sound-only copies in `src/`, verified
 
 - Each piece was matched against known Harry audio (his own pieces score about 0.9, a stranger 0.3). Anything unsure was dropped: other people, music, overlaps, off-camera chat.
 - Faults found in the first bank: one file was cut from a 16 kHz copy (nothing above 8 kHz), one 2.7 min file repeats part of another, and `add.py` levels and squeezes the pauses. For clones, cut from the original recording at a constant gain.
-- Not in yet: about 16 screen recordings on Google Drive ("Quota exceeded" on download) and anything only on Harry's computer.
+- **Five screen recordings, sent by Harry on Frame.io, 28 Dec 2026:** 181 min long, **75.1 min verified as only him** (22.3 + 21.4 + 20.2 + 6.1 + 5.1). Clean enough (32-41 dB above the noise) but calm and low: 96-109 Hz, against about 130 Hz on camera. Adding 5 min of them to the clone made it worse (0.81 v 0.86), so they are banked, not used.
+- With them the bank holds **126.7 verified minutes**. The lists of verified pieces stay in `pick/`; the screen-recording sound itself was deleted here to save disk and is still on Frame.io.
+- Not in: the other Google Drive recordings ("Quota exceeded" on download) and anything only on Harry's computer.
 
 ## What was measured (28 Dec 2026)
 Speaker match on lines neither clone was trained on. His real takes score 0.93 against each other, a stranger 0.34. "Measured" is not "sounds good": Harry's ear decides.
@@ -73,8 +75,19 @@ Speaker match on lines neither clone was trained on. His real takes score 0.93 a
 ## Clones made
 - 18 Dec 2026: Instant Voice Clone "Harry clone IVC v2 (30 min, 18 Dec)", voice id `ISo8kyWKQQ06muEuLa7A`, from all 7 bank files. Test: real vs clone on eleven_multilingual_v2 and eleven_v3. Waiting on Harry's ear.
 - 25 Dec 2026: Harry heard the 3D short 001 narration in the clone (`ISo8kyWKQQ06muEuLa7A`): *"for now my voice isn't good enough - soon though"*. The 3D shorts keep the stock narrator until the clone is better. "we could change to my ai voice at some point tho".
-- 28 Dec 2026: test clones A to G made ("Harry clone IVC v3 ..."). Best new one: G, `NCPfSStnNUHip7Uya6Vh`. About level with the old clone, so not the default (RUL-KIB-020). Professional clone and Harry's blind test wait for his new recordings.
-- Next: Professional Voice Clone from the same bank. Harry reads ElevenLabs' check line in their app himself.
+- 28 Dec 2026: test clones A to G made ("Harry clone IVC v3 ..."). Best new one: G, `NCPfSStnNUHip7Uya6Vh`. **G is the default since Harry approved it the same day (RUL-KIB-023).** Never change, retrain or delete G.
+- 28 Dec 2026: H, G's kind of set plus 5 min of screen recording. Worse, not used.
+- 28 Dec 2026: **professional clone, a draft**: "Harry professional clone (28 Dec 2026)", `FlhoGOG0PeRCOdZHdfSy`, holding 33.1 min of on-camera takes only. Not verified, not trained. An extra: it replaces G only if Harry prefers it by ear.
+
+### What Harry does to switch the professional clone on
+1. Sign in to elevenlabs.io in a browser, open **Voices**, then **My Voices**.
+2. Find "Harry professional clone (28 Dec 2026)", marked as a draft, and click its **tick icon**.
+3. Allow the microphone. Use the same microphone and room as the camera takes, and the same talking-to-camera voice, not the calm screen-recording voice.
+4. Read each line on the screen **once**, then press **Stop**. Reading a line twice can fail the check.
+5. If it fails, wait 24 hours and try again, or write to support@elevenlabs.io.
+6. When it passes, training should start by itself. If Eleven v4 is not in progress, hover over the voice name and press the **plus** next to Eleven v4. It takes about 3 to 6 hours, sometimes a day.
+
+Only Harry may do this check, live. Never play a recording or a clone into it.
 
 ## Keep improving it (Harry, 18 Dec 2026: "as we keep improving it aswell")
 1. Every new take (facecam lines included) goes through `add.py` the same day.
