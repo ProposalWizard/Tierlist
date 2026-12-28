@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D rebuild and engine test</title>
+<meta name="claude:search" content="A plan page for a football game's 3D: the order for rebuilding lost work, two small tests of Unreal and Unity against the current game, and how work is now backed up. A roadmap drawing, numbered steps and short lists.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0b100e);--card:light-dark(#fff,#141d18);--line:light-dark(#d5e0da,#24332b);--ink:light-dark(#0e1613,#f2f7f4);--ink2:light-dark(#41574d,#a9bfb3);--green:light-dark(#0b7a43,#3ddc84);--amber:light-dark(#8a5c00,#f5b942);--band:#0c5b35}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.w{max-width:760px;margin:0 auto;padding:0 16px}header{background:var(--band);color:#fff;padding:36px 0 28px}
+h1{font-size:clamp(31px,8vw,44px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}header p{margin:0 0 20px;color:#d6f3e3}
+svg{display:block;width:100%;height:auto}h2{font-size:23px;line-height:1.15;margin:40px 0 8px}h3{font-size:17px;margin:20px 0 2px}p{margin:0 0 10px}
+.q{color:var(--ink2)}ol,ul{padding:0;margin:12px 0 0;list-style:none}li{padding:13px 0;border-top:1px solid var(--line)}li b{display:block}li span{color:var(--ink2);font-size:15px}
+ol{counter-reset:n}ol li{padding-left:44px;position:relative;counter-increment:n}ol li::before{content:counter(n);position:absolute;left:0;top:13px;width:28px;height:28px;border-radius:50%;background:var(--green);color:var(--bg);text-align:center;line-height:28px;font-weight:700;font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}.pass{color:var(--green);font-weight:600}.need{color:var(--amber);font-weight:600}footer{padding:40px 0 60px}
+</style></head><body>
+<header><div class="w"><h1>Rebuild what was lost, then test Unreal and Unity small</h1><p>The current game stays the one we ship until a test on your phone beats it.</p>
+<svg viewBox="0 0 360 206" role="img" aria-label="Three steps going up: workshop, films, full move" font-family="-apple-system,Segoe UI,Roboto,sans-serif">
+<g fill="#12804b"><rect x="0" y="136" width="116" height="70" rx="8"/><rect x="122" y="82" width="116" height="124" rx="8"/></g><rect x="244" y="22" width="116" height="184" rx="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>
+<g fill="#fff" font-size="15" font-weight="700"><text x="12" y="162">1 Workshop</text><text x="134" y="108">2 Films</text><text x="256" y="50">3 Full move</text></g>
+<g fill="#fff" font-size="13"><text x="12" y="181">Better people</text><text x="12" y="197">and movement</text><text x="134" y="128">Big story</text><text x="134" y="144">scenes as</text><text x="134" y="160">video</text><text x="256" y="70">Whole game</text><text x="256" y="86">in Unreal or</text><text x="256" y="102">Unity, only if</text><text x="256" y="118">it wins a test</text></g></svg></div></header>
+<main class="w">
+<h2>The rebuild</h2><p class="q">In the order you complained about it. Each step ends with an old and new video for you.</p>
+<ol><li><b>Ball, kick, run and standing still</b><span>The smaller matt ball, a real swing into every kick, longer strides, a natural stance while you aim.</span></li>
+<li><b>Kick camera</b><span>Low, beside the ball, with the goal and keeper always in view.</span></li>
+<li><b>Match look B, Big match</b><span>Your pick. Vivid by day, strong floodlights at night, and no heavier than today's.</span></li>
+<li><b>Skill moves, touches, headers, tackles</b><span>All fitted to the new ball.</span></li>
+<li><b>Story rooms</b><span>Office, coats, phone, and better shots of faces.</span></li>
+<li><b>Homes</b><span>Van, starter room, flat, house.</span></li>
+<li><b>Streets, map and towns</b><span>Then a full playtest, a speed check and a link for your phone.</span></li></ol>
+<p class="q" style="margin-top:14px">Detailed notes survived for steps 1 to 4 and 7. Story rooms and homes have to be worked out again. Face acting waits for test A, because Unreal may do it better.</p>
+<h2>Test A: one story scene</h2><p>The opening at the Rec, about 20 seconds, same words and same camera, shown three ways.</p>
+<div class="box"><h3 style="margin-top:0">Ours today</h3><p class="q">The one to beat.</p><h3>Unreal film</h3><p class="q">Made in Unreal and played as a video. Can't easily show your own player.</p><h3>Unreal people, live in our game</h3><p class="q">Made in Unreal, made lighter in Blender, then playing in our game with your own player and kit.</p></div>
+<h2>Test B: one chance you can play</h2><p>Wait, aim, kick, keeper, goal. Built three times: our game, Unreal and Unity, as phone apps. No menus and no career.</p>
+<div class="box"><p class="pass">It only goes further if</p><p>it clearly looks better to you, <b>and</b> it runs as smoothly as ours on an ordinary phone after 10 minutes.</p><p class="q" style="margin:0">We also note the app size, the wait to load and how long it took to make. The next step after a win is one full match, not the whole game.</p></div>
+<h2>Losing work again</h2>
+<ul><li><b>Copied to GitHub every 15 minutes</b><span>This happens by itself while anyone is building.</span></li><li><b>Finished pieces go to your branch within the hour</b><span>Nothing approved waits on one computer.</span></li><li><b>Tested by deleting a folder</b><span>It came back in 10 seconds. The limits: up to about 15 minutes of work, and any single file over 4 MB until it is pushed.</span></li></ul>
+<h2>What the tests need from you</h2>
+<ul><li><b>A Windows PC with a good graphics card</b><span>With Claude running on it. The cloud computer has no graphics card.</span></li><li><b>Free Epic and Unity accounts</b><span>You make these yourself.</span></li><li><b>An Android phone if you have one</b><span>An iPhone app also needs a Mac and a paid Apple developer account.</span></li></ul>
+</main><footer class="w q">28 December 2026. The rebuild needs nothing from you.</footer></body></html>

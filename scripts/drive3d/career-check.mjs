@@ -31,7 +31,7 @@ try {
   const inputs = pg.locator("input");
   if (await inputs.count()) {
     await inputs.first().fill("Test"); await inputs.nth(1).fill("Driver");
-    await click(/Next|Continue/i); await click(/Arsenal/i); await click(/Start Career/i);
+    await click(/Next|Continue/i); await click(/Arsenal/i); await click(/Start Career|Start your trial/i);
     await pg.waitForTimeout(4000);
   }
   // the trial: the dev panel's "Sim whole trial", then past whatever stands between a new career and Home

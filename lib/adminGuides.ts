@@ -310,6 +310,11 @@ export const ADMIN_GUIDES = {
         ["Bot check (Turnstile)", "Whether the robot check before a new guest is set up. Not set up = guests are made without it."],
         ["You right now", "Signed out, a guest account, or a real account."],
       ] },
+      { group: "Ready to switch on?", items: [
+        ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
+        ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
+        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings, as they look with guest play on. Play now makes a real guest only while the switch is ON."],
+      ] },
       { group: "Try it for real", items: [
         ["Start a guest account", "Makes a REAL guest account in Supabase for this browser. Greyed out while the switch is OFF. Fails politely until Supabase's \"Allow anonymous sign-ins\" is on."],
         ["Save with Google", "Turns the guest account you are on into a real Google account (same account, nothing lost). Needs Supabase's \"Allow manual linking\" on."],
@@ -327,8 +332,9 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's \"Sign in to play\" screen gets a Play now — no sign-up button first.",
+      "Switch ON: the game's sign-in screen gets a gold Play now button first, with Sign in with Google under it. Settings → Saves has a Save with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
+      "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
       "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
@@ -338,7 +344,7 @@ export const ADMIN_GUIDES = {
       "Human check: a Cloudflare Turnstile site key in NEXT_PUBLIC_TURNSTILE_SITE_KEY (Vercel), and its secret key in Supabase → Authentication → Bot and abuse protection (Attack Protection) → Turnstile. Site key first, then the secret.",
       "supabase/migrations/guest_accounts.sql (PENDING, not run): keeps guests out of team, community and leaderboard tables, records campaigns, and tidies idle guests each night.",
     ],
-    dev: "app/star-guest-dev/page.tsx; switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
+    dev: "app/star-guest-dev/page.tsx, ReadyList.tsx (lib/guest/ready.ts, app/api/admin/guest-ready); switch lib/guest/config.ts; start/upgrade lib/guest/start.ts, captcha.ts, moveSaves.ts, campaignCareer.ts; campaigns lib/campaigns.ts; landing app/campaign/[campaign] (middleware.ts rewrites /play/<slug>); prompt components/guest/GuestSavePrompt.tsx, GuestPlayButton.tsx; hooks in app/star-dev/page.tsx; app/auth/callback/route.ts (guest_link=taken); SQL supabase/migrations/guest_accounts.sql; plan docs/plans/2026-10-25/guest-accounts-plan.md.",
   },
   "/star-saves-dev": {
     title: "Save messages",
@@ -349,6 +355,7 @@ export const ADMIN_GUIDES = {
         ["Show it", "The pop-up you get when the page was refreshed during a match."],
         ["Backups", "Two made-up account copies. Restore says it can't get them, because they are not real."],
         ["Tell us", "On the save that won't open. This one is real: it sends the team a note."],
+        ["The phone app's sign-in card", "How Settings will look in the phone app once its optional Google sign-in is switched on: signed out, backed up, and signed out by itself. Built, off, and not tested on a real phone. The buttons do nothing here."],
       ] },
     ],
     saving: ["Three made-up things on this device while the page is open, gone when you leave. Never your own saves, never online."],
@@ -2986,9 +2993,9 @@ export const ADMIN_GUIDES = {
           ["A screen's name (under each section)", "Shows that screen full screen as a wait of the chosen length. The match ones show a real fixture of a made-up Arsenal career."],
           ["A first-load name", "Opens the game's first-load opening full screen and holds it (it is drawn by the server in the game, so it opens as its own page here). Use the browser's back to return."],
           ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
-          ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id."],
+          ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id. With first-load, v=auto plays the opening picked on this phone."],
           ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH the crowd's cheer (a tap is what lets a browser make a sound; Settings → Sound effects off = no cheer). v=boot-trophy-roar starts on the roar. Nothing is saved."],
-          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Which one the game plays is one line in lib/star/loading/pick.ts (FIRST_LOAD_LOOK: the icon since 28 Nov 2026, 14:05); the one marked (game) is the one playing."],
+          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Everyone starts with this one; the two trophy lifts are rewards a player unlocks (his first trophy, the Golden Ball) and picks in Settings, under Opening (lib/star/loading/openings.ts)."],
         ],
       },
       {
@@ -2996,6 +3003,10 @@ export const ADMIN_GUIDES = {
         items: [
           ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
           ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
+          ["Signed out", "The sign-in screen a signed-out player sees: the golden ball with one gold button. Careful: the button really goes to Google."],
+          ["Switching saves (3 s)", "The main menu where a save takes 3 seconds to come: press Load, then a save. The menu stays, then the golden ball says Loading your career."],
+          ["Openings to unlock", "The Opening picker from Settings, with two buttons that pretend you won a trophy or the Golden Ball. It changes the real choice on this phone."],
+          ["The music button (top right, on each menu)", "Turns the game's music on or off on this phone. The same switch as Settings, Game music."],
           ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
           ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
           ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
@@ -3275,6 +3286,7 @@ export const ADMIN_GUIDES = {
     buttons: [
       {
         items: [
+          ["Now against new", "The match's own sounds next to our sound files: kick, net, gloves, crowd, whistle and post. Tap Now, then New (both play equally loud), then Keep now or Use new. Copy my answers makes a list to paste to us. The match does not change until we swap the winners in."],
           ["Layout: One sound | All sounds", "Two ways to see the same sounds. One sound: the events down the left (a drop-down on a phone), one sound open at a time with a big picture. All sounds: every sound as a short row; tap its name or Edit to open it in the Edit sound panel (under the row on a phone). This device remembers your choice."],
           ["Events (left list, drop-down or top pills)", "Pick what you are listening to: pass, shot, first touch, keeper save, keeper catch, post/bar, net, block, header, whistle, goal roar, near miss. A ✓ means you have picked one for it. In All sounds the pills jump to that event."],
           ["Sound tabs (One sound)", "The sounds for that event. Tap one to open it. ✓ marks your pick, ★ your stars."],
@@ -3344,7 +3356,7 @@ export const ADMIN_GUIDES = {
           ["Momentum strip", "A bar a minute: up is you on top, down is them. ⚽ marks goals, ⭐ your highlights, 🚑 an injury."],
           ["🚑 Injury", "The unseen match doesn't injure anyone minute by minute. A career checks once, at full time, from the energy you finish on — the radar does the same check and shows it at 90' and on the full-time card."],
           ["Change (The match panel)", "Opens the settings: both clubs and how strong they are, home or away, your position, your energy at kick-off (for the injury check), and whether your highlights stop the clock."],
-          ["Real world (the Real world · many matches panel) · 100 / 200 / 500 · Measure", "Plays the real unseen match that many times with The match panel's settings, Match flow Old (what live players get today) and New, and puts shots, goals, shots that score, corners and possession beside real football (free Wyscout data, 1,941 matches: lib/star/sim/realTargets.json). Rows the match does not model yet (shots on target, blocks, saves, cards, offsides, headers) show the real number only. It reads; it changes nothing."],
+          ["Real world (the Real world · many matches panel) · 100 / 200 / 500 · Measure", "Plays the real unseen match that many times with The match panel's settings, the match before December 2026 (Old) and the match in the game (New), and puts shots, goals, shots that score, corners and possession beside real football (free Wyscout data, 1,941 matches: lib/star/sim/realTargets.json). Rows the match does not model yet (shots on target, blocks, saves, cards, offsides, headers) show the real number only. It reads; it changes nothing."],
           ["Fun targets (DRAFT, the Real world · many matches panel) · Run it", "Plays the real unseen match 200 times for each position (striker, winger, attacking mid, central mid) at an even game, +20 and −20. Each row shows ours against Harry's target, ✓ in range, ✗ out. The radar has no league input yet, so ours is checked against the National League and the Premier League side by side. A broken guardrail (shots a match 21–28, nobody over 36 season goals) is shown in red. Season goals are not judged: they show what share of chances your shooting would need to score."],
         ],
       },
@@ -3637,7 +3649,7 @@ export const ADMIN_GUIDES = {
         group: "The same views by address (add to the address)",
         items: [
           ["/star-dev/media-lab?trophies", "Shows the Trophy Cabinet filled with every trophy that has a picture, for judging the trophy art."],
-          ["/star-dev/media-lab?contact=float (or bounce, bobble, still)", "Shows the strike screen with the ball moving that way (float = header, bounce = volley, bobble = a ball at your feet). Tap the ball to try it; it starts again a moment later."],
+          ["/star-dev/media-lab?contact=float (or bounce, bobble, still)", "Shows the strike screen with the ball moving that way (float = header, bounce = volley, bobble = the old hopping ball, no longer in the game). Tap the ball to try it; it starts again a moment later."],
           ["/star-dev/media-lab?shopmock=A (or =B, =C, =D)", "Shop layout ideas, not the real shop: A swipe through one big item, B a dense grid, C the shop wall with shelves, D one item per screen like a video feed. Same items and prices, a sample ★1,000,000, and a pretend buy sheet. Nothing is bought or saved."],
           ["/star-dev/media-lab?shop=kib (or =boots, =lifestyle, =landing; add &look=old for the old shop)", "Shows the shop (new look unless &look=old) with a sample National League career and ★1,000,000. Buying works on the sample only — nothing is saved. Add &bar=B or &bar=C to see the other two places for the categories (A, a word strip under the header, is the game's). Add &democlips to put two made-up goals on this device, so the For You feed shows a highlights ad. Add &locks to keep the star-rating locks (most style items locked, as for a new player). &mark=none hides the trophy level badge; The Buy pill is white on Homes and red everywhere else (to compare); &buy=A or &buy=B shows one everywhere."],
           ["/star-dev/media-lab?training=vision&level=1", "Plays one training level with every skill at 40 (skill = pace, power, technique, vision or freeKick; level 1-30). Level 1 opens on its how-it-works card. Nothing is saved to a career."],

@@ -150,11 +150,28 @@ const nextConfig = {
       { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
     ];
 
+    // The phone app's page is not on this site, so its browser asks first whether it may send a
+    // career here (card C4, lib/app/backup.ts; the app's sign-in is off until Mikey agrees). Only
+    // the save routes, only from the app's own two addresses (Android, iPhone), and never with
+    // cookies: the player's login travels in the Authorization header (lib/supabase/forRequest.ts).
+    const fromApp = ["https://localhost", "capacitor://localhost"].flatMap((origin) => ["/api/star/career", "/api/star/career/:path*"].map((source) => ({
+      source,
+      has: [{ type: "header", key: "origin", value: origin }],
+      headers: [
+        { key: "Access-Control-Allow-Origin", value: origin },
+        { key: "Access-Control-Allow-Methods", value: "GET, POST, DELETE" },
+        { key: "Access-Control-Allow-Headers", value: "authorization, content-type, x-kib-body, x-star-slot-check" },
+        { key: "Access-Control-Max-Age", value: "86400" },
+        { key: "Vary", value: "Origin" },
+      ],
+    })));
+
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      ...fromApp,
       { source: "/star/:path*", headers: gameAssetCache },
       { source: "/sfx/:path*", headers: gameAssetCache },
       { source: "/models/:path*", headers: gameAssetCache },

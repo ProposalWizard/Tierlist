@@ -1,0 +1,46 @@
+# Plan: rebuild what was lost, and test Unreal / Unity (28 Dec 2026)
+
+Harry's words: RUL-3D-018, RUL-TEAM-038. The builders' notes, with their exact
+tuned numbers, are in `notes/`. Their code is mostly gone; the notes hold some of it.
+
+## Rebuild, in this order
+Every step: built on today's Harry branch, type check, its own tests, looked at in
+real pictures, pushed the same hour, then an old/new clip to Harry.
+
+1. **Ball, kick, run, standing** (`notes/movement.txt`, `notes/ball-looks-speed.txt`).
+   Ball SIZE3D 1.05, matt. The way in to each kick and tackle must show (it was cut:
+   side-foot 47%, slide tackle 35%). Own jog, run and sprint. Settled pose while aiming.
+   Still open when lost: the sprint's jerk line (115 against a limit of 60).
+2. **Kick camera 3** (`notes/kick-camera.txt`, KICK_CAM numbers are in full). Low, on the
+   kicking side, goal and keeper clear. Left foot and penalty spot still to fix.
+3. **Match look B, Big match** (Harry, 28 Dec 2026: "nah I prefered b I think"), vivid, not gloomy. Same or lower cost than today.
+4. **Skill moves on the new ball, touches, headers, tackles.**
+5. **Story rooms**: office, coats, phone, better face shots. No notes survive: rebuild from the review list.
+6. **Homes**: van, starter room, flat, house. No notes survive either.
+7. **Streets, map, towns** (`notes/streets-map.txt`).
+8. **Join-up**: all match tests, a full playtest, speed check, phone link.
+
+Steps 1 and 2 touch the same moment, so two builders share it as before: movement owns the
+body, camera owns the camera and the ball on the strike screen.
+Face acting waits for test A below: Unreal may replace that work.
+
+## Test A: one story scene (roadmap 1 and 2)
+The Rec opening. Same words, same camera, about 20 seconds.
+- A0: as it is in our game today.
+- A1: made in Unreal, played as a film.
+- A2: a person and movements made in Unreal, cleaned and shrunk in Blender, playing live in our game.
+Judge on Harry's phone: look, faces, wait before it plays, smoothness, hours it took.
+A2 must fit today's limits for people. Before A2 ships: read the MetaHuman terms.
+
+## Test B: one playable chance (roadmap 3)
+At the Rec: wait, aim, kick, keeper, goal. Same people and movements as test A.
+- B1 Unreal phone app, B2 Unity phone app, B0 our game. No menus, no career.
+- Unity also as a web page. Unreal's web version only if B1 looks clearly better.
+Judge: look, feel of the kick, app size, wait, heat and smoothness after 10 minutes, hours it took.
+**Go further only if** one wins clearly on look AND is as smooth as ours on an ordinary phone.
+Even then the next step is one full match, not the whole game.
+
+## Needs from Harry
+- A Windows PC with a good graphics card, with Claude running on it. The cloud computer has no graphics card.
+- A free Epic account and a free Unity account, made by Harry.
+- An Android phone is the easy test phone. An iPhone also needs a Mac and a paid Apple developer account.

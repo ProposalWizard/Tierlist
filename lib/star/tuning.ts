@@ -287,13 +287,23 @@ export const TUNABLES: TunableDef[] = [
   },
   {
     key: "context.defensiveConcede", category: "Match Context", label: "Defensive — opponent chance rate",
-    description: "On Defensive, the opponent's chances are multiplied by this (0.88 = 12% fewer).",
-    default: 0.88, min: 0.5, max: 1, step: 0.01,
+    description: "On Defensive, the opponent's chances are multiplied by this (0.76 = 24% fewer).",
+    default: 0.76, min: 0.5, max: 1, step: 0.01,
   },
   {
     key: "context.attackingConcede", category: "Match Context", label: "Attacking — opponent chance rate",
-    description: "On Attacking, the opponent's chances are multiplied by this (1.12 = 12% more).",
-    default: 1.12, min: 1, max: 1.5, step: 0.01,
+    description: "On Attacking, the opponent's chances are multiplied by this (1.35 = 35% more).",
+    default: 1.35, min: 1, max: 1.5, step: 0.01,
+  },
+  {
+    key: "context.defensiveForward", category: "Match Context", label: "Defensive — your side's own finishing",
+    description: "On Defensive, the goals your team-mates score without you are multiplied by this (fewer men forward).",
+    default: 0.65, min: 0.4, max: 1, step: 0.01,
+  },
+  {
+    key: "context.attackingForward", category: "Match Context", label: "Attacking — your side's own finishing",
+    description: "On Attacking, the goals your team-mates score without you are multiplied by this (more men forward).",
+    default: 1.2, min: 1, max: 1.8, step: 0.01,
   },
   {
     key: "context.defensiveDropRate", category: "Match Context", label: "Defensive — dropping deep for the ball",

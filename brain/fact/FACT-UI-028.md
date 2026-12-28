@@ -3,7 +3,8 @@ id: FACT-UI-028
 type: fact
 client: ui
 tags: [three-d, ui]
-status: live
+status: superseded
+superseded_by: FACT-UI-037
 date: 2026-11-30
 source: "components/star/ThreeDNotice.tsx:8-24"
 summary: The 3D notice checks 2.5 s after the game opens and every 2 minutes; it shows when the browser has no WebGL OR has fallen back to slow software drawing. Laptop-chip GPUs (AMD Radeon(TM) Graphics, Intel UHD/Iris) open on Medium, not High.

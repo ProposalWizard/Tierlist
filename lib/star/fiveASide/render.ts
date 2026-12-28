@@ -63,7 +63,7 @@ const TC = {
  * of exactly that: `CanvasMatch.tsx` and `trainingRender.ts` had each
  * independently hardcoded the identical you/mate/opp/gk values below — real
  * agreement, but by coincidence, not by a shared source — while the trial's
- * own `YOU_KIT`/`MATE_KIT`/`KIT`/`OPP` (TrialPenalties.tsx, TrialVision.tsx)
+ * own `YOU_KIT`/`MATE_KIT`/`KIT`/`OPP` (TrialPenalties.tsx and the old find-the-pass drawing)
  * had drifted to different colours entirely (near-white for you, light grey
  * for a team-mate, dark blue for an opponent — the same blue the real match
  * uses for a TEAM-MATE). One player in green, red for the opposition, gold
@@ -72,7 +72,7 @@ const TC = {
  * is teaching the wrong thing before the answer even matters.
  *
  * One export, every consumer (CanvasMatch.tsx, trainingRender.ts,
- * TrialPenalties.tsx, TrialVision.tsx) reads from here now instead of
+ * TrialPenalties.tsx) reads from here now instead of
  * keeping its own copy — a colour changed once reaches all four.
  */
 export const ROLE_KIT = {

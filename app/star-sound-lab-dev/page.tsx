@@ -32,11 +32,13 @@ import {
   renderRecipe, processFile, waveformColumns, spectrumBands, encodeWav, exportPicks, chosenFor,
   describeTweak, fullTweak, type Candidate, type LabNotes, type Tweak,
 } from "@/lib/star/sfxLab";
+import { compareSamples, type CompareChoice, type ComparePair } from "@/lib/star/sfxCompare";
+import CompareSounds from "./CompareSounds";
 
 const SR = 44100;
 const STORE = "star-sound-lab-v1";
-const LAYOUT_KEY = "star-sound-lab-layout";
-type Layout = "one" | "rows";
+const LAYOUT_KEY = "star-sound-lab-layout-2"; // 2: everyone lands on "Now against new" once (card M52)
+type Layout = "compare" | "one" | "rows";
 type SetNotes = (f: (n: LabNotes) => LabNotes) => void;
 
 function loadNotes(): LabNotes {
@@ -114,6 +116,15 @@ async function playCandidate(c: Candidate, tweak?: Partial<Tweak>) {
   if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
   const s = await samplesFor(c, tweak);
   if (s) playSamples(s);
+}
+
+/** One side of a "Now against new" pair. False when its file would not load. */
+async function playPair(pair: ComparePair, side: CompareChoice): Promise<boolean> {
+  const ctx = audioContext();
+  if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+  const s = await compareSamples(pair, side, SR, loadFile);
+  if (s) playSamples(s);
+  return !!s;
 }
 
 /** True on a phone-width screen. */
@@ -442,12 +453,12 @@ export default function SoundLabPage() {
   const [eventId, setEventId] = useState(LAB_EVENTS[0].id);
   const [exported, setExported] = useState<string | null>(null);
   const [seqMsg, setSeqMsg] = useState("");
-  const [layout, setLayoutRaw] = useState<Layout>("one");
+  const [layout, setLayoutRaw] = useState<Layout>("compare");
 
   useEffect(() => {
     setNotesRaw(loadNotes());
     try { const e = localStorage.getItem(`${STORE}-event`); if (e && LAB_EVENTS.some((x) => x.id === e)) setEventId(e); } catch { /* fine */ }
-    try { const l = localStorage.getItem(LAYOUT_KEY); if (l === "one" || l === "rows") setLayoutRaw(l); } catch { /* fine */ }
+    try { const l = localStorage.getItem(LAYOUT_KEY); if (l === "compare" || l === "one" || l === "rows") setLayoutRaw(l); } catch { /* fine */ }
   }, []);
   const setNotes = useCallback((f: (n: LabNotes) => LabNotes) => {
     setNotesRaw((n) => {
@@ -492,19 +503,21 @@ export default function SoundLabPage() {
     <BroadcastPage
       title="Sound Lab"
       sub="Hear, rate, pick and change each match sound, then export your picks."
-      actions={<span className="sl-count">{pickedCount} / {LAB_EVENTS.length} picked</span>}
+      actions={layout === "compare" ? undefined : <span className="sl-count">{pickedCount} / {LAB_EVENTS.length} picked</span>}
     >
       <div className="sl-switch">
         <Label>Layout</Label>
+        <Pill on={layout === "compare"} onClick={() => setLayout("compare")}>Now against new</Pill>
         <Pill on={layout === "one"} onClick={() => setLayout("one")}>One sound</Pill>
         <Pill on={layout === "rows"} onClick={() => setLayout("rows")}>All sounds</Pill>
       </div>
 
-      {layout === "one"
+      {layout === "compare" && <CompareSounds play={playPair} />}
+      {layout === "compare" ? null : layout === "one"
         ? <LayoutOne notes={notes} setNotes={setNotes} eventId={eventId} pickEvent={pickEvent} />
         : <LayoutRows notes={notes} setNotes={setNotes} eventId={eventId} pickEvent={pickEvent} />}
 
-      <PanelGrid min={360}>
+      {layout !== "compare" && <PanelGrid min={360}>
         <Panel title="Hear them together" note="your pick, or best rated, or the first">
           <div className="sl-seq">
             {SEQUENCES.map((s) => <Btn key={s.id} onClick={() => playSequence(s.id)}>▶ {s.label}</Btn>)}
@@ -519,7 +532,7 @@ export default function SoundLabPage() {
           </div>
           {exported && <textarea readOnly value={exported} rows={10} className="sl-input sl-export" />}
         </Panel>
-      </PanelGrid>
+      </PanelGrid>}
 
       <Note>Saved on this device only. Nothing here changes the game yet.</Note>
       <PageGuide page="/star-sound-lab-dev" />

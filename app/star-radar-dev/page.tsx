@@ -80,7 +80,7 @@ function side(club: string, strength: number, k: Kit): RadarSide {
 function inputsFor(s: Setup): HiddenMatchInputs {
   // ONE SET OF MATCH INPUTS (lib/star/matchInputs.ts), built as the real
   // match builds them: context, live penalties, Mikey's corner rule and
-  // Settings → Look → Gameplay → Match flow.
+  // Match flow.
   return matchInputsFor(simpleMatchSpec({
     teamStrength: s.usStrength, oppStrength: s.themStrength, home: s.home, skill: s.skill, position: s.position,
   }));

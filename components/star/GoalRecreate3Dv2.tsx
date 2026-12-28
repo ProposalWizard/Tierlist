@@ -8,8 +8,8 @@
  *   take "main":   build-up on the broadcast camera (high, side-on, panning with
  *                  the ball, so the assister and the pass are in it) → the Pro
  *                  Clubs camera behind the scorer → SWITCH ANGLE on the strike to
- *                  the goal-line camera (the 2D match's cross-cut rule,
- *                  lib/star/matchView.ts crossCutCamera: the delivery wide, the
+ *                  the goal-line camera (a cut on the strike:
+ *                  the delivery wide, the
  *                  finish from a new side) → a low hero shot on the celebration.
  *   take "replay": slow motion from high behind the goal, opening on the box
  *                  (never on grass), pushing in through the finish.

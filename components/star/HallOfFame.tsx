@@ -19,6 +19,7 @@ import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { seasonStartYear } from "@/lib/star/calendar";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { kitsOf } from "@/lib/star/kits";
+import HallEmpty from "./HallEmpty";
 import CareerOverview from "./CareerOverview";
 import { ShareLinkSheet, CompareFlow } from "./LegendShare";
 import LegendBoard from "./LegendBoard";
@@ -184,7 +185,8 @@ export function HallOfFameList({ entries, loading = false, note, onOpen, onBack,
         <div className="mt-3 space-y-2">
           {entries.map((e, k) => <RiseIn key={e.id} index={k + 2}><HallCardRow entry={e} onOpen={() => onOpen(e.id)} /></RiseIn>)}
           {/* Empty places are blacked out, not hidden (house rule). */}
-          {!loading && entries.length < 3 && Array.from({ length: 3 - entries.length }, (_, k) => (
+          {!loading && entries.length === 0 && <RiseIn index={2}><HallEmpty /></RiseIn>}
+          {!loading && entries.length > 0 && entries.length < 3 && Array.from({ length: 3 - entries.length }, (_, k) => (
             <div key={`empty-${k}`} className="flex h-[78px] items-center justify-center" style={{ background: "rgba(0,0,0,.55)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)" }}>
               {k === 0 && <span className="text-[12px] font-black uppercase tracking-wider text-white/45">Retire a career to fill this</span>}
             </div>
@@ -214,7 +216,7 @@ function HallCardRow({ entry, onOpen }: { entry: HallEntry; onOpen: () => void }
         <div className="min-w-0 flex-1">
           <div className="truncate text-[19px] uppercase leading-tight text-white sk-display">{c.name}</div>
           <div className="truncate text-[11px] font-black uppercase tracking-wide text-amber-200">{c.title}</div>
-          <div className="truncate text-[11px] font-bold text-white/75">{short(c.mainClub)} · {years(c.firstYear, c.seasons, calYears)} · {c.seasons} seasons</div>
+          <div className="truncate text-[11px] font-bold text-white/75">{short(c.mainClub)} · {years(c.firstYear, c.seasons, calYears)} · {c.seasons} {c.seasons === 1 ? "season" : "seasons"}</div>
         </div>
         <div className="shrink-0 text-right">
           <div className="sk-num text-[24px] leading-none tabular-nums text-white">{c.goals}</div>

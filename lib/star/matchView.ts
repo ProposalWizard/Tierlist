@@ -24,9 +24,6 @@
 import { useSyncExternalStore } from "react";
 import type { Facing, Scenario, ScenarioKind, Vec2, Viewport } from "./canvasEngine";
 import { goalInView, standOff, SCENARIO_KINDS, dragForFullPower } from "./canvasEngine";
-import { wideChances } from "./wideChances";
-/** Tests and measuring scripts: force Wide chances (re-exported so they set the copy this file reads). */
-export { setWideChancesOverride } from "./wideChances";
 import { PITCH_W, NET_DEPTH, POST_L, POST_R } from "./pitch";
 import { tiltFor, visibleOnScreen, canvasToScreen } from "./cameraTilt";
 import { chanceFraming } from "./chanceFraming";
@@ -230,8 +227,6 @@ export const NEW_VIEW_KIND_WIDTH_M: Record<ScenarioKind, number | "passers"> = {
   buildup: "passers",
   midfield_pass: "passers",
 };
-/** Where a cross is watched once it reaches the box (the cut to "up"). */
-export const NEW_VIEW_CROSS_CUT_WIDTH_M = 28;
 
 /** Build-up: never tighter than this across (the figures stay legible)… */
 const PASSERS_MIN_M = 22;
@@ -293,73 +288,6 @@ function passersCamera(pts: Vec2[], facing: Facing, hw: number): Viewport {
     y2 - y1 + 2 * PASSERS_SIDE_M, (x2 - x1 + 2 * PASSERS_END_M) / h));
   const down = across * h;
   return { x1: cx - down / 2, x2: cx + down / 2, y1: cy - across / 2, y2: cy + across / 2 };
-}
-
-/** Build-up, fitted (camera round 3): room either side of the outermost passer… */
-const PASSERS_FIT_SIDE_M = 2.5;
-/** …above the highest and below the lowest… */
-const PASSERS_FIT_END_M = 4;
-/** …and never tighter than this across. */
-const PASSERS_FIT_MIN_M = 16;
-/** A stray pass leaves the screen at most this far before it is out, at a side. */
-const PASSERS_FIT_OUT_M = 4;
-/** Widest it goes to keep a passer whole at a tilted corner (the tilt fit allows 1.45x). */
-const PASSERS_FIT_MAX_M = NEW_VIEW_WIDTH_M * 1.2;
-
-/**
- * The build-up camera fitted to the passers (camera round 3). passersCameraFor
- * below hangs the camera from the engine's out line and keeps it at least
- * the engine's width, so on a phone (twice as tall as wide) the passers sat
- * in a band across the middle with empty grass above and below: 43–53% of
- * the screen under the lowest man in the real match.
- *
- * Here the camera is the tightest frame at the canvas's shape that holds the
- * passers on the glass (2.5 m off a side, 4 m below the lowest), hung from
- * the engine's out line. The play area is untouched (playAreaFor keeps the
- * engine's frame), so nothing goes out sooner; a stray pass may leave a SIDE
- * of the screen up to PASSERS_FIT_OUT_M before it is out, never the top.
- * Used by Match camera New (12 Oct 2026), via frameForNewView.
- */
-/** Is anybody in the chance cut in half by an edge of camera `v` (up the pitch)? */
-function halfCut(sc: Scenario, v: Viewport, H: number, tiltDeg: number): boolean {
-  const t = tiltFor(tiltDeg, 1, H);
-  return bodiesOf(sc).some((p) => {
-    const c = fracOf(v, "up", p), g = canvasToScreen(t, c.sx, c.sy, 1, H);
-    const inside = Math.min(g.X, 1 - g.X, g.Y, H - g.Y);
-    return inside < WHOLLY_ON_EDGE && inside > -CLEARLY_OFF_EDGE;
-  });
-}
-
-export function passersFit(sc: Scenario, engine: Viewport, hw: number, tiltDeg = 0): Viewport {
-  const pts = passersOf(sc).filter(onThePitch);
-  const H = Math.max(NEW_VIEW_MIN_HW, hw);
-  const t = tiltFor(tiltDeg, 1, H);
-  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
-  const x1 = Math.min(...xs), x2 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
-  const cx = (x1 + x2) / 2;
-  // The play area's sides stay the engine's (2 m past a touchline at most):
-  // a stray pass may leave the screen at most PASSERS_FIT_OUT_M before it is out.
-  const ex1 = Math.max(engine.x1, -2), ex2 = Math.min(engine.x2, PITCH_W + 2);
-  let across = Math.max(PASSERS_FIT_MIN_M, x2 - x1 + 2 * PASSERS_FIT_SIDE_M, (y2 - y1 + 2 * PASSERS_FIT_END_M) / H,
-    ex2 - ex1 - 2 * PASSERS_FIT_OUT_M);
-  for (;; across += 0.25) {
-    const down = across * H;
-    let vx1 = cx - across / 2;
-    vx1 = Math.max(Math.min(x1 - PASSERS_FIT_SIDE_M, -EDGE_M), Math.min(Math.max(x2 + PASSERS_FIT_SIDE_M, PITCH_W + EDGE_M) - across, vx1));
-    vx1 = Math.max(ex2 - PASSERS_FIT_OUT_M - across, Math.min(ex1 + PASSERS_FIT_OUT_M, vx1));
-    // The top edge IS the engine's goal-side out line, as passersCameraFor's:
-    // above it an out line sits in the visible grass (the "ball stops" bug),
-    // below it a forward ball flies off the screen while still in play (both
-    // seen in playtest films, 3 Oct 2026). The bottom comes up to the passers.
-    if (engine.y1 + down < y2 + PASSERS_FIT_END_M && across < PASSERS_FIT_MAX_M) continue;
-    const top = engine.y1;
-    const v: Viewport = { x1: vx1, x2: vx1 + across, y1: top, y2: top + down };
-    const fits = pts.every((p) => {
-      const c = fracOf(v, "up", p), g = canvasToScreen(t, c.sx, c.sy, 1, H);
-      return Math.min(g.X, 1 - g.X, g.Y, H - g.Y) >= WHOLLY_ON_EDGE;
-    }) && !halfCut(sc, v, H, tiltDeg);
-    if (fits || across >= PASSERS_FIT_MAX_M) return v;
-  }
 }
 
 /**
@@ -424,15 +352,6 @@ export function newViewCamera(
   return { ...xs, y1, y2: y1 + across };
 }
 
-/** Camera round 3 (fitAction, tighter side-on and build-up cameras). */
-// Settings → Look → Gameplay → "Match camera: New | Old" (gameplayVersion.ts).
-// Read at each framing, so a flip takes effect on the next chance. Tests and
-// test pages may force it (null: follow the setting).
-let actionFitOverride: boolean | null = null;
-export function setActionFit(v: boolean | null): void { actionFitOverride = v; }
-// The action camera is off in the game until the rebuilt camera lands (Harry, 12 Oct 2026); a dev page can still force it.
-export function actionFitOn(): boolean { return actionFitOverride ?? false; }
-
 /** The scenario as CanvasMatch frames it: the engine's own frame, kept. */
 type Framed = Scenario & { engineFrame?: Viewport; playZoom?: number; wideChecked?: boolean };
 
@@ -452,29 +371,12 @@ export function engineFrameOf(sc: Scenario): Viewport {
 export function frameForNewView(sc: Scenario, hw: number, keepPlayArea = false, tiltDeg = 0): Viewport {
   const f = sc as Framed;
   if (!f.engineFrame) f.engineFrame = { ...sc.viewport };
-  // Framing V2 (Mikey's review, 13 Oct 2026), when switched on.
-  if (framingV2On() && !keepPlayArea) {
-    const v2 = framingV2Camera(sc, hw, tiltDeg);
-    if (v2) {
-      f.playZoom = 1;
-      sc.viewport = playAreaFor(sc, v2, f.engineFrame);
-      return v2;
-    }
-    if ((sc.facing ?? "up") === "up" && goalInView(sc.kind) && framingV2TurnsSideOn(sc)) {
-      sc.facing = sideOnFacing(sc);
-      if (hasRunupFree(sc.kind)) standOff(sc);
-      const side = sideOnCamera(sc, hw);
-      f.playZoom = 1;
-      sc.viewport = playAreaFor(sc, side, f.engineFrame);
-      return side;
-    }
-  }
   const facing = sc.facing ?? "up";
   const base = cameraFor(sc, f.engineFrame, hw);
   const today = fitCameraToTilt(base, facing, hw, tiltDeg, keyPointsOf(sc));
   let cam = today;
   f.playZoom = 1;
-  // A wide chance turned side-on (Wide chances: New): the men and the ball
+  // A wide chance turned side-on: the men and the ball
   // stay the size they are upright, as the Zoom keeps them — only the pitch
   // zooms. Upright the screen is the kind's width across; side-on, `across`.
   if (facing !== "up" && WIDE_TURN_KINDS.includes(sc.kind)) {
@@ -496,29 +398,6 @@ export function frameForNewView(sc: Scenario, hw: number, keepPlayArea = false, 
     // checks this room on the glass; this is the same rule for the zoom.
     const pull = { x: sc.ball.x, y: sc.ball.y + ZOOM_MIN_PULL_M };
     const zc = playZoom() === "z2max" ? z : fitCameraToTilt(z, facing, hw, tiltDeg, [...framedKeyPointsOf(sc), pull]);
-    if (playZoom() === "z2" && actionFitOn()) {
-      // Match camera: New (camera round 3). Every candidate camera is held to
-      // the one rule — the action wholly on the glass, nobody else cut in
-      // half by an edge (framingFaults) — and the tightest that keeps it wins.
-      const cands: Viewport[] = [today];
-      if (z !== base) cands.push(zc);
-      const fit = fitToPlay(base, sc, hw, tiltDeg);
-      if (fit) cands.push(fit);
-      const act = fitAction(base, sc, hw, tiltDeg);
-      if (act) cands.push(act);
-      // Tightest first. A camera a little wider than today is allowed only
-      // when nothing tighter keeps the action on screen (a man in the action
-      // that today's camera, which does not promise him, crops).
-      let bestK = 0;
-      for (const c of cands) {
-        const k = (today.x2 - today.x1) / (c.x2 - c.x1);
-        if (k <= bestK + 1e-9) continue;
-        if (framingFaults(sc, c, hw, tiltDeg).length) continue;
-        cam = c; bestK = k;
-      }
-      f.playZoom = bestK > 0 ? bestK : 1;
-      if (bestK === 0) cam = today;
-    } else {
     const k = (today.x2 - today.x1) / (zc.x2 - zc.x1);
     // Never wider than today (the tilt fit can pull a zoomed camera back past it).
     if (z !== base && k > 1.001) { cam = zc; f.playZoom = k; }
@@ -528,21 +407,6 @@ export function frameForNewView(sc: Scenario, hw: number, keepPlayArea = false, 
       const fit = fitToPlay(base, sc, hw, tiltDeg);
       const kf = fit ? (today.x2 - today.x1) / (fit.x2 - fit.x1) : 1;
       if (fit && kf > Math.max(1.001, f.playZoom ?? 1)) { cam = fit; f.playZoom = kf; }
-    }
-    }
-  }
-  // Build-up and midfield passes, Match camera New (camera round 3): the
-  // camera fitted to the passers (passersFit), when it is tighter and keeps
-  // the rule. The men stay today's size, as the Zoom keeps them.
-  if (playZoom() !== "off" && actionFitOn() && facing === "up" && acrossFor(sc.kind, f.engineFrame, "up") === "passers") {
-    const pf = passersFit(sc, f.engineFrame, hw, tiltDeg);
-    const k = (today.x2 - today.x1) / (pf.x2 - pf.x1);
-    // Tighter and keeping the rule; or the only one keeping it (today's can
-    // cut a passer at a tilted corner), within the widest camera.
-    const pfOk = !framingFaults(sc, pf, hw, tiltDeg).length;
-    if (pfOk && (k > 1.001 || (framingFaults(sc, today, hw, tiltDeg).length && k >= 1 / TILT_FIT_MAX - 1e-9))) {
-      cam = pf;
-      f.playZoom = playZoom() === "z1" ? 1 : k;
     }
   }
   // Headers: never framed tighter than AIR_MIN_ACROSS_M across (Harry, 25
@@ -557,18 +421,8 @@ export function frameForNewView(sc: Scenario, hw: number, keepPlayArea = false, 
     if (w > 0 && w < AIR_MIN_ACROSS_M) {
       const mid = (cam.x1 + cam.x2) / 2;
       // Held at the top (the goal stays where it was), wider either side, deeper below.
-      const at = (W: number, pan: number): Viewport => ({ x1: mid + pan - W / 2, x2: mid + pan + W / 2, y1: cam.y1, y2: cam.y1 + (h * W) / w });
-      let best = at(AIR_MIN_ACROSS_M, 0);
-      // Match camera: New keeps its rule (nobody cut in half by an edge): a
-      // little wider or panned until it holds, if it can.
-      if (actionFitOn() && framingFaults(sc, best, hw, tiltDeg).length) {
-        search: for (let W = AIR_MIN_ACROSS_M; W <= AIR_MIN_ACROSS_M + 8; W += 0.5) {
-          for (const pan of [0, -1, 1, -2, 2, -3, 3, -4, 4]) {
-            const c = at(W, pan);
-            if (!framingFaults(sc, c, hw, tiltDeg).length) { best = c; break search; }
-          }
-        }
-      }
+      const at = (W: number): Viewport => ({ x1: mid - W / 2, x2: mid + W / 2, y1: cam.y1, y2: cam.y1 + (h * W) / w });
+      const best = at(AIR_MIN_ACROSS_M);
       f.playZoom = (f.playZoom ?? 1) * (w / (best.x2 - best.x1));
       cam = best;
     }
@@ -851,97 +705,12 @@ export function fitToPlay(base: Viewport, sc: Scenario, hw: number, tiltDeg = 0)
   return null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// FRAME THE ACTION, NOT EVERYBODY (camera round 3, 11 Oct 2026)
-//
-// A phone's match canvas is about twice as tall as it is wide (366 × 744 px on
-// a 390 × 844 phone). fitToPlay keeps EVERY man on the glass, so one man
-// standing out wide — a defender 9 m off the ball and behind it, a team-mate
-// on the far wing — fixes the camera's width, and the height that comes with
-// that width is mostly empty grass. Measured in the real match (390 × 844,
-// 20°): a one-on-one 35% empty below the lowest man, a tight angle 54%, a
-// through ball 28%.
-//
-// Here the camera is fitted to the people who are part of the chance (the
-// ball, you, the keeper and goal, every team-mate near enough to pass to and
-// every defender near the ball, marking a team-mate or between the ball and
-// the goal). Anyone else is shown when he fits, and never cut in half by an
-// edge: he is either wholly on the screen or clearly off it.
-// ─────────────────────────────────────────────────────────────────────────────
-
-/** A defender this close to the ball is in the chance. */
-export const ACTION_BALL_M = 9;
-/** A team-mate this close to the ball is a pass you can see. */
-export const ACTION_MATE_M = 15;
-/** A defender this close to a team-mate in the chance is marking him. */
-const ACTION_MARK_M = 3.5;
-/** A defender goal-side of the ball, this far either side of the line from the ball to the posts. */
-const ACTION_LANE_M = 4;
-
-/** The people a goal-facing chance is about, and everybody else on the pitch. */
-export function actionOf(sc: Scenario): { must: Vec2[]; extra: Vec2[] } {
-  const ball = sc.ball;
-  const near = (p: Vec2, r: number) => Math.hypot(p.x - ball.x, p.y - ball.y) <= r;
-  const must: Vec2[] = [ball, sc.player];
-  const extra: Vec2[] = [];
-  // A penalty is the taker, the ball and the keeper: the others wait outside the box.
-  if (sc.kind === "penalty") {
-    for (const p of bodiesOf(sc)) if (p !== ball && p !== sc.player) extra.push(p);
-    return { must: must.filter(onThePitch), extra };
-  }
-  const mates: Vec2[] = [];
-  if (sc.runner) mates.push(sc.runner.pos);
-  for (const r of sc.secondaryRunners ?? []) mates.push(r.pos);
-  if (sc.follower && goalInView(sc.kind)) mates.push(sc.follower);
-  const decorative = sc.kind === "volley" || sc.kind === "header";
-  if (!decorative) mates.push(...sc.teammates);
-  const keptMates: Vec2[] = [];
-  for (const m of mates.filter(onThePitch)) {
-    // The man the pass is aimed at is always in the picture.
-    if ((sc.runner && m === sc.runner.pos) || near(m, ACTION_MATE_M)) { must.push(m); keptMates.push(m); } else extra.push(m);
-  }
-  const loX = Math.min(ball.x, POST_L) - ACTION_LANE_M, hiX = Math.max(ball.x, POST_R) + ACTION_LANE_M;
-  for (const d of sc.defenders.filter(onThePitch)) {
-    const inLane = d.y <= ball.y + 1.5 && d.x >= loX && d.x <= hiX;
-    const marking = keptMates.some((m) => Math.hypot(d.x - m.x, d.y - m.y) <= ACTION_MARK_M);
-    if (near(d, ACTION_BALL_M) || inLane || marking) must.push(d); else extra.push(d);
-  }
-  return { must: must.filter(onThePitch), extra };
+/** What a framed chance promises to show: everybody; a crowded chance promises
+ *  the crowd, the goal and the keeper (framedKeyPointsOf). */
+export function framingPromise(sc: Scenario): Vec2[] {
+  return framedKeyPointsOf(sc);
 }
 
-/**
- * What a framed chance promises to show (for tests and test pages):
- * `must` is always wholly on the screen; each of `extra` is wholly on it or
- * clearly off it, never cut in half by an edge. With the Match camera on New,
- * an up-the-pitch chance with the goal in view promises only its action
- * (actionOf) plus the keeper and posts; everything else promises everybody.
- */
-export function framingPromise(sc: Scenario): { must: Vec2[]; extra: Vec2[] } {
-  if (actionFitOn() && playZoom() === "z2" && (sc.facing ?? "up") === "up" && goalInView(sc.kind)) {
-    const { must, extra } = actionOf(sc);
-    const goal = [{ x: sc.keeper.x, y: sc.keeper.y }, { x: POST_L, y: 0 }, { x: POST_R, y: 0 }].filter(onThePitch);
-    return { must: [...must, ...goal], extra };
-  }
-  if (actionFitOn() && playZoom() !== "off" && (sc.facing ?? "up") === "up" && NEW_VIEW_KIND_WIDTH_M[sc.kind] === "passers") {
-    const must = passersOf(sc).filter(onThePitch);
-    return { must, extra: bodiesOf(sc).filter((p) => !must.includes(p)) };
-  }
-  // A crowded chance promises the crowd, the goal and the keeper (framedKeyPointsOf).
-  return { must: framedKeyPointsOf(sc), extra: [] };
-}
-
-/** A man's centre counts as wholly on the screen this far inside an edge (screen
- *  widths; a drawn figure is about 0.06 of a screen width across at any zoom,
- *  seen on the real screen)… */
-export const WHOLLY_ON_EDGE = 0.035;
-/** …and as clearly off it this far outside one. Between the two he is cut in half. */
-export const CLEARLY_OFF_EDGE = 0.04;
-
-/**
- * Check a framed chance against its promise (framingPromise): every `must`
- * on the screen as seen (tilt included), every `extra` wholly on or clearly
- * off. Returns what broke, in words; empty when the camera keeps its promise.
- */
 /** A full-power drag, as a share of the screen's width (the same pull the
  *  aim reads: tests/star/match2dCam.mts). */
 export const DRAG_ROOM_SHARE = dragForFullPower(0) * 1.6;
@@ -985,122 +754,31 @@ export function dragRoomCamera(cam: Viewport, sc: Scenario, hw: number, tiltDeg 
   return cam;
 }
 
+/** Check a framed chance against its promise (framingPromise), on the screen as
+ *  seen (tilt included). Returns who is off it, in words; empty when it holds. */
 export function framingFaults(sc: Scenario, cam: Viewport, hw: number, tiltDeg = 0): string[] {
-  const H = Math.max(NEW_VIEW_MIN_HW, hw);
-  const t = tiltFor(tiltDeg, 1, H);
+  const t = tiltFor(tiltDeg, 1, Math.max(NEW_VIEW_MIN_HW, hw));
   const facing = sc.facing ?? "up";
-  const out: string[] = [];
-  const { must, extra } = framingPromise(sc);
-  const at = (p: Vec2) => { const c = fracOf(cam, facing, p); return canvasToScreen(t, c.sx, c.sy, 1, H); };
-  // Under New the action is promised WHOLLY on (not just its centre).
-  const goalPts = [{ x: sc.keeper.x, y: sc.keeper.y }, { x: POST_L, y: 0 }, { x: POST_R, y: 0 }];
-  for (const p of must) {
-    const c = fracOf(cam, facing, p);
-    if (!visibleOnScreen(t, c.sx, c.sy)) { out.push(`(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) in the action is off the screen`); continue; }
-    if (actionFitOn() && facing === "up" && !goalPts.some((g) => g.x === p.x && g.y === p.y)) {
-      const g = at(p);
-      if (Math.min(g.X, 1 - g.X, g.Y, H - g.Y) < WHOLLY_ON_EDGE) out.push(`(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) in the action is cut by an edge`);
-    }
-  }
-  for (const p of extra) {
-    const g = at(p);
-    // In screen widths from each edge (negative = outside).
-    const inside = Math.min(g.X, 1 - g.X, g.Y, H - g.Y);
-    if (inside < WHOLLY_ON_EDGE && inside > -CLEARLY_OFF_EDGE) out.push(`(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) is cut in half by an edge`);
-  }
-  return out;
-}
-
-/** Grass kept below the lowest man in the action (he is wholly on the screen, with a strip under him). */
-export const ACTION_ROOM_M = 3.5;
-
-/**
- * The tightest camera, zooming about the top-centre as fitToPlay does, that
- * shows on the glass every man in `actionOf(sc).must` (0.9 m off a side, 1 m
- * off the top), the keeper and both posts, ZOOM_ROOM_M below the lowest of
- * them and ZOOM_MIN_PULL_M below the ball, and that cuts nobody else in half.
- * Among the pans that work it keeps the most of everybody else, then the one
- * that centres the action. Null when even the widest camera cannot.
- */
-export function fitAction(base: Viewport, sc: Scenario, hw: number, tiltDeg = 0): Viewport | null {
-  const spanX = base.x2 - base.x1, spanY = base.y2 - base.y1;
-  const H = Math.max(NEW_VIEW_MIN_HW, hw);
-  const t = tiltFor(tiltDeg, 1, H);
-  const { must, extra } = actionOf(sc);
-  const men = must.map((p) => fracOf(base, "up", p));
-  const others = extra.map((p) => fracOf(base, "up", p));
-  const goal = [{ x: sc.keeper.x, y: sc.keeper.y }, { x: POST_L, y: 0 }, { x: POST_R, y: 0 }].filter(onThePitch).map((p) => fracOf(base, "up", p));
-  const ball = fracOf(base, "up", sc.ball);
-  const low = men.reduce((a, b) => (b.sy > a.sy ? b : a), men[0]);
-  const roomF = ACTION_ROOM_M / spanY, pullF = ZOOM_MIN_PULL_M / spanY;
-  const gm = TILT_FIT_MARGIN;
-  // On the glass, in screen widths (x 0..1, y 0..H).
-  const glass = (sx: number, sy: number) => (t ? canvasToScreen(t, sx, sy, 1, H) : { X: sx, Y: sy * H });
-  const onGlass = (sx: number, sy: number, m: number): boolean => (t ? visibleOnScreen(t, sx, sy, m) : sx >= 0 && sx <= 1 && sy >= 0 && sy <= 1);
-  const allMen = [...men, ...others];
-  const midX = (Math.min(...men.map((b) => b.sx), ...goal.map((b) => b.sx)) + Math.max(...men.map((b) => b.sx), ...goal.map((b) => b.sx))) / 2;
-  for (let k = ZOOM_MAX; k >= 1 / TILT_FIT_MAX - 1e-9; k -= 0.01) {
-    const across = spanX / k, down = spanY / k;
-    if (low.sy * k + roomF * k > 1 + 1e-9) continue;
-    if (ball.sy * k + pullF * k > 1 + 1e-9) continue;
-    const mx = ZOOM_SIDE_M / across, my = ZOOM_TOP_M / down;
-    if (men.some((b) => b.sy * k < my)) continue;
-    let pLo = -Infinity, pHi = Infinity;
-    const need = (sx: number, m: number) => {
-      const a = 0.5 + (sx - 0.5) * k;
-      pLo = Math.max(pLo, m - a); pHi = Math.min(pHi, 1 - m - a);
-    };
-    men.forEach((b) => need(b.sx, mx));
-    goal.forEach((b) => need(b.sx, 0));
-    if (pLo > pHi + 1e-12) continue;
-    const sxAt = (sx: number, p: number) => 0.5 + (sx - 0.5) * k + p;
-    const x1At = (p: number) => base.x1 + (0.5 + (-0.5 - p) / k) * spanX;
-    const pMid = Math.max(pLo, Math.min(pHi, 0.5 - (0.5 + (midX - 0.5) * k)));
-    let best: { p: number; shown: number; off: number; edge: boolean } | null = null;
-    const steps = 40;
-    for (let i = 0; i <= steps; i++) {
-      const p = pHi > pLo ? pLo + ((pHi - pLo) * i) / steps : pLo;
-      const whole = (b: { sx: number; sy: number }) => { const g = glass(sxAt(b.sx, p), b.sy * k); return Math.min(g.X, 1 - g.X, g.Y, H - g.Y) >= WHOLLY_ON_EDGE; };
-      if (!men.every(whole)) continue;
-      if (!goal.every((b) => onGlass(sxAt(b.sx, p), b.sy * k, gm))) continue;
-      if (!onGlass(sxAt(low.sx, p), low.sy * k + roomF * k, 0)) continue;
-      if (!onGlass(sxAt(ball.sx, p), ball.sy * k + pullF * k, 0)) continue;
-      // Nobody half on: wholly inside, or clearly past an edge.
-      // The same test framingFaults applies (a figure is about 0.06 of a
-      // screen width across, whatever the zoom).
-      let shown = 0, half = false;
-      for (const b of allMen) {
-        const g = glass(sxAt(b.sx, p), b.sy * k);
-        const inside = Math.min(g.X, 1 - g.X, g.Y, H - g.Y);
-        if (inside >= WHOLLY_ON_EDGE) { shown++; continue; }
-        if (inside > -CLEARLY_OFF_EDGE) { half = true; break; }
-      }
-      if (half) continue;
-      // No more than EDGE_M of grass past a touchline, when that can be had.
-      const x1 = x1At(p), edge = x1 >= -EDGE_M - 1e-6 && x1 + spanX / k <= PITCH_W + EDGE_M + 1e-6;
-      const c = { p, shown, off: Math.abs(p - pMid), edge };
-      if (!best || (c.edge && !best.edge) || (c.edge === best.edge && (c.shown > best.shown || (c.shown === best.shown && c.off < best.off)))) best = c;
-    }
-    if (best) return zoomView(base, "up", k, best.p);
-  }
-  return null;
+  return framingPromise(sc).filter((p) => { const c = fracOf(cam, facing, p); return !visibleOnScreen(t, c.sx, c.sy); })
+    .map((p) => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) in the action is off the screen`);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// WIDE CHANCES SIDE-ON — Settings → Look → "Wide chances: New | Old"
-// (lib/star/wideChances.ts). Old by default.
+// WIDE CHANCES SIDE-ON (decided, no toggle: cutbacks Mikey, 26 Oct 2026;
+// tight angles M45, Harry, 24 Dec 2026). Penalties stay upright.
 //
-// A tight angle, a cutback and a penalty put their people in a strip about
-// 20–25 m wide near the goal line. Upright, a phone-shaped camera that wide is
-// about twice as tall, so even after fitToPlay the grass below the lowest man
-// was 58% / 50% / 55% of the screen (390 px phone, 20° tilt). Turned a quarter
-// turn — the camera corners and byline crosses already use — the strip's
-// width runs DOWN the tall screen, and the camera is fitted to the people.
-// Measured (150 a kind): grass below 58→23%, 50→21%, 55→24%; nobody cut off.
+// A tight angle and a cutback put their people in a strip about 20–25 m wide
+// near the goal line. Upright, a phone-shaped camera that wide is about twice
+// as tall, so half the screen under the lowest man was empty grass. Turned a
+// quarter turn — the camera corners and byline crosses already use — the
+// strip's width runs DOWN the tall screen, and the camera is fitted to the
+// people. Measured on the tight angles in 600 served chances, upright →
+// side-on: empty grass below 54% → 24%, somebody cut off 79% → 0%, a man
+// 25 → 30 px tall.
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** The kinds New turns side-on. */
-export const WIDE_TURN_KINDS: readonly ScenarioKind[] = ["tight_angle", "cutback", "penalty"];
+/** The kinds watched side-on (corners and byline crosses are built that way). */
+export const WIDE_TURN_KINDS: readonly ScenarioKind[] = ["tight_angle", "cutback"];
 /** Side-on: pitch behind the goal line (the net plus a little). */
 const SIDE_BEHIND_M = NET_DEPTH + 1.8;
 /** Side-on: grass past the deepest man, and past the outermost man up and down. */
@@ -1111,37 +789,24 @@ const SIDE_PULL_SHARE = 0.24;
 /** Side-on: never tighter than this across (pitch depth), never wider than the full zoom. */
 const SIDE_MIN_ACROSS_M = 16;
 
-/** Would New turn this chance side-on? (The setting is read by the caller.) */
+/** Is this chance turned side-on? */
 export function turnsSideOn(sc: Scenario): boolean {
   return WIDE_TURN_KINDS.includes(sc.kind) && (sc.facing ?? "up") === "up";
 }
 
 /**
- * Turn a freshly built wide chance side-on, when Wide chances is New. Turns
- * the scenario (its `facing`) and stands you beside the ball on the turned
- * screen (canvasEngine's own standOff), so the ball is not on your chest.
- * Call before the chance is framed; does nothing to a chance already turned,
- * to any other kind, or with the setting on Old. Returns whether it turned.
+ * Turn a freshly built wide chance side-on. Turns the scenario (its `facing`)
+ * and stands you beside the ball on the turned screen (canvasEngine's own
+ * standOff), so the ball is not on your chest. Call before the chance is
+ * framed; does nothing to a chance already turned or to any other kind.
+ * Returns whether it turned.
  */
-export function turnWideChance(sc: Scenario, restand = true, hw = NEW_VIEW_MAX_HW): boolean {
+export function turnWideChance(sc: Scenario, restand = true): boolean {
   const f = sc as Framed;
-  // Every cutback is watched side-on, whatever the Wide chances setting (Mikey,
-  // 26 Oct 2026: "it is quite uncomfortable to put your finger in that odd
-  // position"). Tight angles and penalties follow the setting.
-  const always = sc.kind === "cutback";
-  if ((wideChances() !== "new" && !always) || !turnsSideOn(sc) || f.wideChecked) return false;
+  if (!turnsSideOn(sc) || f.wideChecked) return false;
   // Decided once per chance: a resize re-frames it but never flips it.
   f.wideChecked = true;
-  // Turn only when side-on is the tighter picture. A cutback with runners
-  // arriving from 30 m out is deep as well as wide; side-on it needed a
-  // wider camera than upright (pitch above and below everyone), so it stays.
-  const upright = acrossFor(sc.kind, engineFrameOf(sc), "up");
-  const was = sc.facing;
   sc.facing = sideOnFacing(sc);
-  const cam = sideOnCamera(sc, hw);
-  if (!always && typeof upright === "number" && cam.y2 - cam.y1 > upright + 1e-6) { sc.facing = was; return false; }
-  // A penalty's taker already stands back for his run-up (pitch geometry,
-  // which reads the same side-on), so he is left where he is.
   if (restand) standOff(sc);
   return true;
 }
@@ -1219,13 +884,6 @@ export function playAreaFor(sc: Scenario, cam: Viewport, engineFrame: Viewport):
   return { ...area, x2: engineFrame.x2 };
 }
 
-/** The up-the-pitch camera a cross cuts to once it reaches the box. */
-export function crossCutCamera(engineView: Viewport, hw: number, ball: Vec2, tiltDeg = 0): Viewport {
-  const across = Math.min(NEW_VIEW_WIDTH_M, Math.max(NEW_VIEW_CROSS_CUT_WIDTH_M, engineView.x2 - engineView.x1 + 0.5));
-  const cam = newViewCamera(engineView, "up", hw, ball, across);
-  return fitCameraToTilt(cam, "up", hw, tiltDeg, [ball, { x: POST_L, y: 0 }, { x: POST_R, y: 0 }]);
-}
-
 /** How tall the new view's canvas is on a screen: the room left under what
  *  sits above it, between 5:8 and option D's 38 × 83, in CSS px. */
 export function newViewCanvasHeight(widthPx: number, roomPx: number): number {
@@ -1298,131 +956,3 @@ export function fitCameraToTilt(cam: Viewport, facing: Facing, hw: number, tiltD
   }
   return grow(TILT_FIT_MAX);
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// FRAMING V2 (Mikey's review, 13 Oct 2026) — behind a switch, off by default,
-// so today's game is untouched until it is judged (Developer tools → "New
-// framing", or ?framing=new on the test page).
-//
-//   "there is a huge gap below … that is just completely wasted space"
-//   "more space behind the goal instead of below … a bit more zoomed in"
-//   "the full goal has to be on the screen. That is a hard set rule"
-//   "every chance keeps the ball at least about a quarter of the screen in"
-//   "don't be afraid to just switch the camera angle … the side angle"
-//
-// Facing the goal: the top of the screen sits V2_BEHIND_M behind the goal
-// line; the camera is as tight as it can be (never under V2_MIN_ACROSS_M
-// across) while every man in the chance and the whole goal stay on it, and
-// the ball stays at least a quarter of the screen in from both sides and the
-// bottom. The men grow with the zoom. When no camera up to the widest fits a
-// ball out wide near the box, the chance turns side-on, as a corner is
-// watched; anything else keeps today's camera.
-// ─────────────────────────────────────────────────────────────────────────────
-const FRAMING_V2_KEY = "star-framing-v2";
-let framingV2Override: boolean | null = null;
-const framingV2Listeners = new Set<() => void>();
-export function setFramingV2Override(v: boolean | null): void { framingV2Override = v; framingV2Listeners.forEach((f) => f()); }
-export function framingV2On(): boolean {
-  if (framingV2Override !== null) return framingV2Override;
-  try { return typeof localStorage !== "undefined" && localStorage.getItem(FRAMING_V2_KEY) === "1"; } catch { return false; }
-}
-export function setFramingV2(v: boolean): void {
-  try { localStorage.setItem(FRAMING_V2_KEY, v ? "1" : "0"); } catch { /* in memory only */ }
-  framingV2Listeners.forEach((f) => f());
-}
-export function useFramingV2(): boolean {
-  return useSyncExternalStore(
-    (f) => { framingV2Listeners.add(f); return () => { framingV2Listeners.delete(f); }; },
-    framingV2On, () => false,
-  );
-}
-
-/** Least pitch above the goal line at the top of the screen (the whole net and a little). */
-export const V2_BEHIND_MIN_M = NET_DEPTH + 3;
-/** Most of the screen that may be above the goal line ("a little less behind the goal"). */
-export const V2_BEHIND_MAX_SHARE = 0.25;
-/** The tightest the camera goes, metres across. */
-export const V2_MIN_ACROSS_M = 22;
-/** The ball's room: this share of the screen from each side and the bottom. */
-export const V2_BALL_ROOM = 0.25;
-/** Room round everyone else, metres. */
-const V2_ROOM_M = 2;
-/** A defender this close to the ball, or to the line from it to goal, is in the action. */
-const V2_DEFENDER_NEAR_M = 14;
-/** Turn side-on rather than pull out when the ball is this far off centre… */
-const V2_WIDE_M = 11;
-/** …and no further than this from the goal line. */
-const V2_SIDE_MAX_Y = 30;
-
-/** Who the V2 camera must show: the action, not the men standing out wide
- *  for decoration (Mikey, 13 Oct 2026: the ball a quarter in "fixes the
- *  issue … with the camera pulling out a little rather than cutting him off"). */
-export function framingV2Points(sc: Scenario): Vec2[] {
-  const goalC = { x: (POST_L + POST_R) / 2, y: 0 };
-  const near = (d: Vec2) => Math.hypot(d.x - sc.ball.x, d.y - sc.ball.y) <= V2_DEFENDER_NEAR_M
-    || distToSegment(d, sc.ball, goalC) <= V2_DEFENDER_NEAR_M / 2;
-  const pts: Vec2[] = [sc.ball, sc.player, { x: sc.keeper.x, y: sc.keeper.y }, ...sc.defenders.filter(near)];
-  if (sc.runner) pts.push(sc.runner.pos);
-  for (const r of sc.secondaryRunners ?? []) pts.push(r.pos);
-  return [...pts.filter(onThePitch), { x: POST_L, y: -NET_DEPTH }, { x: POST_R, y: -NET_DEPTH }, { x: POST_L, y: 0 }, { x: POST_R, y: 0 }];
-}
-
-/**
- * The V2 camera for a chance facing the goal, or null when it cannot keep
- * the rules (the caller turns it side-on or keeps today's camera).
- */
-export function framingV2Camera(sc: Scenario, hw: number, tiltDeg = 0): Viewport | null {
-  if ((sc.facing ?? "up") !== "up" || !goalInView(sc.kind)) return null;
-  const H = Math.max(NEW_VIEW_MIN_HW, hw);
-  const pts = framingV2Points(sc);
-  const minX = Math.min(...pts.map((p) => p.x)) - V2_ROOM_M, maxX = Math.max(...pts.map((p) => p.x)) + V2_ROOM_M;
-  const maxY = Math.max(...pts.map((p) => p.y)) + V2_ROOM_M;
-  const ball = sc.ball;
-  const r = V2_BALL_ROOM;
-  for (let across = V2_MIN_ACROSS_M; across <= NEW_VIEW_WIDTH_M + 1e-9; across += 0.5) {
-    const down = across * H;
-    // Across: everyone in, the ball in the middle half, at most EDGE_M off the pitch.
-    const lo = Math.max(maxX - across, ball.x - (1 - r) * across, -EDGE_M);
-    const hi = Math.min(minX, ball.x - r * across, PITCH_W + EDGE_M - across);
-    if (lo > hi + 1e-9) continue;
-    const want = ((POST_L + POST_R) / 2 + ball.x) / 2 - across / 2;
-    const x1 = Math.max(lo, Math.min(hi, want));
-    // Down: the bottom just under the action (the ball at least a quarter up
-    // from it), the rest of the screen above it — behind the goal, up to a
-    // quarter. The tilt stretches the bottom of the picture, so the ball's
-    // room is raised step by step until it holds on the GLASS.
-    for (let room = r; room <= 0.5 + 1e-9; room += 0.05) {
-      const y2 = Math.max(maxY, ball.y + room * down);
-      let y1 = Math.min(-V2_BEHIND_MIN_M, y2 - down);
-      y1 = Math.max(y1, -Math.max(V2_BEHIND_MIN_M, V2_BEHIND_MAX_SHARE * down));
-      if (y1 + down < maxY) continue;
-      // Tipped back, the near corners crop: pull back only if something must be seen.
-      const cam = fitCameraToTilt({ x1, x2: x1 + across, y1, y2: y1 + down }, "up", hw, tiltDeg, pts);
-      if (v2OnGlass(cam, hw, tiltDeg, ball, pts)) return cam;
-    }
-  }
-  return null;
-}
-
-/** The ball at least V2_BALL_ROOM from both sides and the bottom of the
- *  screen, and every point in `pts` on it, once the picture is tipped back. */
-function v2OnGlass(cam: Viewport, hw: number, tiltDeg: number, ball: Vec2, pts: Vec2[]): boolean {
-  const t = tiltFor(tiltDeg, 100, 100 * Math.max(NEW_VIEW_MIN_HW, hw));
-  const glass = (p: Vec2) => {
-    const f = fracOf(cam, "up", p);
-    if (!t) return { gx: f.sx, gy: f.sy };
-    const g = canvasToScreen(t, f.sx, f.sy, t.W, t.H);
-    return { gx: g.X / t.W, gy: g.Y / t.H };
-  };
-  const b = glass(ball);
-  if (b.gx < V2_BALL_ROOM || b.gx > 1 - V2_BALL_ROOM || b.gy > 1 - V2_BALL_ROOM) return false;
-  return pts.every((p) => { const g = glass(p); return g.gx >= 0.02 && g.gx <= 0.98 && g.gy >= 0.01 && g.gy <= 0.97; });
-}
-
-/** Should a V2 chance that does not fit be turned side-on? (A ball out wide, near the box.) */
-export function framingV2TurnsSideOn(sc: Scenario): boolean {
-  return Math.abs(sc.ball.x - (POST_L + POST_R) / 2) >= V2_WIDE_M && sc.ball.y <= V2_SIDE_MAX_Y;
-}
-
-/** A penalty's taker stands back for his run-up already; anyone else is stood beside the ball. */
-function hasRunupFree(kind: ScenarioKind): boolean { return kind !== "penalty" && kind !== "free_kick"; }

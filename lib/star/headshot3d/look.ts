@@ -18,6 +18,7 @@
  */
 import { playerLookFor } from "../playerLook";
 import type { ToonBody, ToonHead, ToonPick } from "../style3d/toon/bodies";
+import type { ToonHair } from "../style3d/toon/hairStyles";
 
 /** Bump this when the camera, light, pose or expression change: every kept picture is then made again. */
 export const HEADSHOT_VERSION = 2; // 2: the even skin paint (toon/shader.ts TOON_SKIN_PAINT, 23 Oct 2026)
@@ -84,6 +85,8 @@ export const CARD_SHOT_VERSION = 1;
 /** "talk": the card's framing again, bigger, for the person behind a story card (StoryPerson.tsx, I3). */
 export type HeadshotFrame = "head" | "card" | "talk";
 export const TALK_PX = 580;
+/** Room above the head bone for "talk": the tallest hair (the chairman's) with air over it. */
+export const TALK_OVER_HEAD = 0.33;
 
 export interface HeadshotKit { shirt: string; trim: string; shorts?: string }
 
@@ -100,6 +103,8 @@ export interface HeadshotLook {
   cut?: string;
   /** How much darker than the hair his brows are (playerLook.ts browDark). */
   browDark?: number;
+  /** YOU at the barber's (lib/star/barber.ts): the modelled hairstyle you had put in, worn on the close-cut head. */
+  mesh?: ToonHair;
   /** A man in a suit (the gaffer): how grey his hair is, 0..1. */
   grey?: number;
 }
@@ -122,16 +127,23 @@ const hex = (c: string) => c.trim().toLowerCase();
 export function headshotLookFor(w: HeadshotWho, youPick?: ToonPick): HeadshotLook {
   const kit = { shirt: hex(w.kit.shirt), trim: hex(w.kit.trim), shorts: hex(w.kit.shorts ?? w.kit.trim) };
   if (w.you && youPick) {
-    return { head: youPick.head, body: youPick.body, skin: hex(youPick.skin), hair: hex(youPick.hair), ...kit };
+    return { head: youPick.head, body: youPick.body, skin: hex(youPick.skin), hair: hex(youPick.hair), ...kit, ...yourCut(youPick) };
   }
   const l = playerLookFor({ id: w.id, position: w.position, skin: w.skin });
   const c = l.hairCut;
   return { head: l.head, body: l.body, skin: hex(l.skin), hair: hex(l.hair), ...kit, cut: [c.scalp, c.beard, c.stubble, c.pattern ?? 0].join(","), browDark: l.browDark };
 }
 
+/** Your barber's cut and beard this week, so a new cut makes a new picture. Nothing for a head as it was modelled: that picture is as before. */
+function yourCut(y: ToonPick): { cut?: string; mesh?: ToonHair } {
+  const l = y.hairLook, c = l?.cut;
+  if (!l || !c || !(l.mesh || c.scalp || c.beard || c.stubble || c.pattern)) return {};
+  return { cut: [c.scalp, c.beard, c.stubble, c.pattern].join(","), ...(l.mesh ? { mesh: l.mesh } : {}) };
+}
+
 /** The key his picture is kept under (memory and this device's database): version, his id and his look. */
 export function headshotKey(id: string, look: HeadshotLook, frame: HeadshotFrame = "head"): string {
-  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : [])].join("|");
+  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : []), ...(look.mesh ? [`m${look.mesh}`] : [])].join("|");
 }
 
 /** The id a card uses for a man it only knows by name and club (the PotM rule: `${club}|${name}`). */

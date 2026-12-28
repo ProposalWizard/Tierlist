@@ -25,7 +25,7 @@ import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Person3D } from "../people3d";
 import type { ToonFaceRig } from "../style3d/toon/face";
 import type { ToonHead } from "../style3d/toon/bodies";
-import { HEADSHOT_PX, HEADSHOT_SHOT, HEADSHOT_LIGHT, CARD_SHOT, TALK_PX, headshotKey, type HeadshotLook, type HeadshotFrame } from "./look";
+import { HEADSHOT_PX, HEADSHOT_SHOT, HEADSHOT_LIGHT, CARD_SHOT, TALK_PX, TALK_OVER_HEAD, headshotKey, type HeadshotLook, type HeadshotFrame } from "./look";
 import { getHeadshot, putHeadshot, headshotFromMemory } from "./store";
 import { safeCompileAsync } from "../three3d/safeCompile";
 
@@ -271,6 +271,9 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
     ...(look.grey !== undefined ? { grey: look.grey } : {}),
     ...(look.cut ? { hairCut: ((c) => ({ scalp: c[0], beard: c[1], stubble: c[2], pattern: c[3] }))(look.cut.split(",").map(Number)), browDark: look.browDark ?? 0 } : {}),
   });
+  // your barber's hairstyle on (or off again: one man per head, his hair changes hands), before the draw
+  const { wearHairOn, yourHairOf } = await import("../style3d/toon/yourHair");
+  if (look.mesh || yourHairOf(p)) await wearHairOn(T, p, look.mesh ?? null);
   p.root.updateMatrixWorld(true);
   // the camera: the same lens, distance and angle every time, aimed at his head (he is never resized)
   const head = new T.Vector3();
@@ -282,7 +285,7 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
     // head to waist: the same lens, stood back until crown and waistband both fit (measured off his bones)
     const hips = new T.Vector3();
     (p.bones.Hips ?? p.root).getWorldPosition(hips);
-    const top = head.y + CARD_SHOT.overHead, bottom = hips.y - CARD_SHOT.underHips;
+    const top = head.y + (frame === "talk" ? TALK_OVER_HEAD : CARD_SHOT.overHead), bottom = hips.y - CARD_SHOT.underHips;
     const midY = (top + bottom) / 2, midX = (head.x + hips.x) / 2, midZ = (head.z + hips.z) / 2;
     const dist = (top - bottom) / 2 / Math.tan((S.fov * Math.PI) / 360);
     cam.position.set(midX, midY + S.camUp, midZ + dist);

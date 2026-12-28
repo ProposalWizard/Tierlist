@@ -6,8 +6,8 @@ FACT-UI-003 | Chances: the team's drawn chances only, everywhere; the New chance
 FACT-UI-004 | [SUPERSEDED] Chance mix: the basic even mix; the Kane drawings were deleted with the StatsBomb data (19 Oct 2026). | ui
 FACT-UI-005 | [SUPERSEDED] Animations: New; Clearances: always on; Keepers New/Old row kept, default New. | ui
 FACT-UI-006 | Dribble: top-down in every match with team-mates to pass to; the first-person duel is on /star-dribble-dev only. | admin,team,ui
-FACT-UI-007 | Match camera (action fit): Old until the rebuilt camera lands. | ui
-FACT-UI-008 | 2D match: match view New, chance framing Zoom, wide chances Old, camera angle 20 degrees, 2D players Style A, ball New. | ui
+FACT-UI-007 | [SUPERSEDED] Match camera (action fit): Old until the rebuilt camera lands. | ui
+FACT-UI-008 | [SUPERSEDED] 2D match: match view New, chance framing Zoom, wide chances Old, camera angle 20 degrees, 2D players Style A, ball New. | ui
 FACT-UI-009 | Your player is shown on EVERY chance (Mikey, 20 Oct), moved clear of the ball; still to be re-agreed with Harry. | team,ui
 FACT-UI-010 | Shot spread cone: drawn in the test area only (lib/star/testArea.ts). | ui
 FACT-UI-011 | 3D world decided: garden New, house New, 3D look H, shop player New, motion Mocap, signing 3D, drill controls Auto. | three-d,ui,economy
@@ -27,8 +27,8 @@ FACT-UI-024 | The New look preview: an admin-only switch (Admin → New look, or
 FACT-UI-025 | Behind the New look switch (usePreview): Daily Draft (same spins for all by UK date, first-season points ranked by /api/draft/daily via draft_runs.event_key "daily:<date>:", first per player), Draft spot ratings + best spot, Tic Tac Toe today-first + streak + Share, Ten-A-Ball topics + bests + Share; Rankings run past the pause for the tester (middleware.ts). | ui,career
 FACT-UI-026 | PL Draft (New look switch): every draft is Ranked (full era, 3 re-spins, ratings shown) for one of three Hall of Fame boards (Normal, Prime, Chemistry with Normal ratings) or Custom (history only); FIFA-style Chemistry (lib/draft/chemistry.ts, up to +3 each, ~6-10 pts a season at 33); the Chemistry board needs supabase/migrations/draft_records_chemistry.sql run (PENDING). | ui,career,data
 FACT-UI-027 | [SUPERSEDED] When the browser gives the page no WebGL, the game says so once per visit (bottom notice with the fix steps) instead of silently showing the flat garden, shop and house. | economy,ui
-FACT-UI-028 | The 3D notice checks 2.5 s after the game opens and every 2 minutes; it shows when the browser has no WebGL OR has fallen back to slow software drawing. Laptop-chip GPUs (AMD Radeon(TM) Graphics, Intel UHD/Iris) open on Medium, not High. | three-d,ui
-FACT-UI-029 | When the browser draws 3D the slow software way, the garden, casino, 3D phone and the 3D player on Home/title show their flat drawn versions; automated browsers keep 3D (?soft3d=flat tests it, ?soft3d=3d overrides). The 3D notice sits above the cookie box. | three-d,economy,ui
+FACT-UI-028 | [SUPERSEDED] The 3D notice checks 2.5 s after the game opens and every 2 minutes; it shows when the browser has no WebGL OR has fallen back to slow software drawing. Laptop-chip GPUs (AMD Radeon(TM) Graphics, Intel UHD/Iris) open on Medium, not High. | three-d,ui
+FACT-UI-029 | [SUPERSEDED] When the browser draws 3D the slow software way, the garden, casino, 3D phone and the 3D player on Home/title show their flat drawn versions; automated browsers keep 3D (?soft3d=flat tests it, ?soft3d=3d overrides). The 3D notice sits above the cookie box. | three-d,economy,ui
 FACT-UI-030 | The career game's glass skin has no live blur at all: every backdrop-filter was removed and one rule turns it off for everything under .star-skin-glass, inline styles too; panels keep their dark tint over the already-blurred stadium picture. | career,ui
 FACT-UI-031 | Keepers: the New keeper is the only keeper; both Keepers New/Old rows are gone and the old keeper is deleted. Animations New, clearances always on. | ui
 FACT-UI-032 | Chance mix: a striker gets the real mix (about 52 deep, 26 mid-range, 12 close, 10 headers and volleys in 100); wingers and midfielders have their own; play style tilts it. | ui
@@ -36,6 +36,9 @@ FACT-UI-033 | Rows that stay: full screen, sound, 3D quality, skip the line-up, 
 FACT-UI-034 | 30 new chance drawings (9 cutbacks, 7 crosses, 8 through balls, 6 corners) are in the game but not yet picked by Harry; one line per set in NEW_DRAWINGS takes it out. | ui
 FACT-UI-035 | Gems for real money are built but off: a Gems tab in the Store, Stripe checkout and webhook, refunds and the Golden Pass; they switch on only once two Stripe keys are in Vercel and star_gems_shop.sql has run; no rewarded adverts are built. | economy,ui
 FACT-UI-036 | Every career has an invented rival you chase in goals and the Golden Ball vote; if you win a major trophy and outscore him that season, you always finish above him in the vote. | career,ui
+FACT-UI-037 | The 3D notice is one small line under the main menu title (or in the gap on Home), with How to fix and a cross; steps are worded for iPhone, Android or computer. It checks 2.5 s after the game opens and every 2 minutes; on other screens it waits. | three-d,ui
+FACT-UI-038 | Every phone, Low 3D quality and slow software drawing too, makes the main menu picture of your 3D player once and keeps it; the drawn man stands in after 6 s, and stays only with no WebGL or after two page deaths. The garden, casino, 3D phone and Home player are still flat on software drawing. | three-d,economy,ui
+FACT-UI-039 | 2D match look is final: view New, framing Zoom, 20 degrees; corners, crosses, cutbacks and tight angles stay side-on to the end; penalties upright; one match camera. | ui
 RUL-UI-001 | [SUPERSEDED] Decide, don't toggle: a new look or gameplay change is built as THE game, with no new New/Old row in Settings. | ui
 RUL-UI-002 | Unfinished work lives on a test page (a /star-*-dev page), not behind a switch in the real game. | ui,admin
 RUL-UI-003 | Existing switches stay until someone decides each one; never delete one unasked. | rule,ui

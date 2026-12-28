@@ -9,7 +9,6 @@ import type { CareerState, GoalReplay } from "@/lib/star/types";
 import type { SkipTarget } from "@/lib/star/devSkip";
 import type { SaveSlotSummary } from "@/lib/star/storage";
 import { devInfoOn, setDevInfo } from "@/lib/star/matchDayPrefs";
-import { useFramingV2, setFramingV2 } from "@/lib/star/matchView";
 import { useAirborne, setAirborne } from "@/lib/star/airborneChance";
 import { openLagTest } from "@/lib/star/lagSession";
 import { PHOTO_FACES } from "@/lib/star/faceStyle";
@@ -81,6 +80,8 @@ interface Props {
   onSetPortrait: (portrait: string | undefined) => void;
   /** Settings → Your look: your 3D player's body, skin tone and hair colour (Style A). */
   onSetLook3d?: (look: Partial<Pick<CareerState["player"], "body3d" | "head3d" | "skinTone" | "hairColour">>) => void;
+  /** Settings → Your look → the barber (absent: not open to you yet). */
+  onOpenBarber?: () => void;
   onWatchReplay: (replay: GoalReplay) => void;
   onSaveReplay: (index: number, replay: GoalReplay) => void;
   onDeleteSavedReplay: (id: string) => void;
@@ -124,7 +125,7 @@ const DEV = "#f59e0b";
 export default function SettingsScreen({
   career, onBack, onExitToTitle, onSkip, onAddMoney, onAddCoins,
   onSetCaptain, onSetReputation, onSetFame, onMaxSkills, onUnlockTraining, onSetHappiness, onSwitchClub, devTeam,
-  onSetPortrait, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
+  onSetPortrait, onOpenBarber, onSetLook3d, onWatchReplay, onSaveReplay, onDeleteSavedReplay,
   onRefreshPhotos, onOpenFaceEditor, onOpenFakeFaceEditor, saves, activeSlot, onSwitchSave, onStartNewInSlot, onDeleteSave, moveSaves, onRestoredSave, onSavesChanged,
   immersiveActive, onToggleImmersive, fullscreenSupport = "native", onSetPenaltyRunup, onSetFreeKickRunup, onExitCareer, hud,
 }: Props) {
@@ -142,7 +143,6 @@ export default function SettingsScreen({
   const showUpdates = tab === "updates";
   // Developer info on screen (v0.15 item 24): the sub's planned minute and ladder.
   const [devInfo, setDevInfoState] = useState<boolean>(() => devInfoOn());
-  const framingV2 = useFramingV2();
   const airborne = useAirborne();
   const flipDevInfo = () => { const next = !devInfo; setDevInfoState(next); setDevInfo(next); };
 
@@ -171,8 +171,8 @@ export default function SettingsScreen({
       {onSetLook3d && (
         <SetCard tone={glow}>
           <SetHead>Your look</SetHead>
-          <SetNote>How you look in every 3D scene (Player style: New).</SetNote>
-          <YourLookPanel player={career.player} onChange={onSetLook3d} />
+          <SetNote>How you look everywhere in the game.</SetNote>
+          <YourLookPanel career={career} onChange={onSetLook3d} onBarber={onOpenBarber} />
         </SetCard>
       )}
 
@@ -368,20 +368,8 @@ export default function SettingsScreen({
         <SetCard tone={DEV} strength={0.18}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[11px] font-black text-white">New framing (test)</div>
-              <SetNote className="mt-0.5">Chances zoom in with the whole goal in view and the ball a quarter in from the edges; wide chances near the box turn side-on. Off = today&apos;s camera.</SetNote>
-            </div>
-            <Switch on={framingV2} onClick={() => setFramingV2(!framingV2)} label="New framing (test)" />
-          </div>
-        </SetCard>
-      </RiseIn>
-
-      <RiseIn index={next()}>
-        <SetCard tone={DEV} strength={0.18}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
               <div className="text-[11px] font-black text-white">Headers &amp; volleys (test)</div>
-              <SetNote className="mt-0.5">About 1 close chance in 10 arrives in the air (a header), 1 in 8 bouncing (a volley). The strike screen shows it off the ground with a shadow, and the shot starts from that height. No more random bobbles. Off = today.</SetNote>
+              <SetNote className="mt-0.5">About 1 close chance in 10 arrives in the air (a header), 1 in 8 bouncing (a volley). The strike screen shows it off the ground with a shadow, and the shot starts from that height. Off = today.</SetNote>
             </div>
             <Switch on={airborne} onClick={() => setAirborne(!airborne)} label="Headers and volleys (test)" />
           </div>
