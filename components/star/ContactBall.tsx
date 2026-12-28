@@ -105,13 +105,37 @@ const AIR_VERDICT_MS = 300;
 /** How far out from the ball's centre a touch still strikes it, in ball
  *  radii: the ball plus a margin reaching the countdown ring (1.14). */
 export const STRIKE_ZONE_R = 1.18;
+/** The same on the 3D pitch, where the ball is as small as it lies there: a finger may land this far out. Which spot is
+ *  struck is settled after that, on the ball grown under the finger. */
+export const KICK_ZONE_R = 1.6;
 
 // Phase 2 — pick where on the ball to strike.
 export default function ContactBall({ see3d = false, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
   const ballRef = useRef<HTMLDivElement>(null);
-  // Mini Soccer Star: a still ball on the see-through screen is drawn as the real 3D ball model (the picture stays, invisible, as the tap zone)
+  // A still ball on the see-through screen is the match's own 3D ball where it lies; this one stays, unseen, as the tap zone and follows it.
   const ball3d = see3d && motion === "still";
-  useEffect(() => { mssKickBall.ball3d = ball3d; mssKickBall.el = ballRef.current; return () => { mssKickBall.ball3d = false; mssKickBall.el = null; }; }, [ball3d]);
+  /** The 3D pitch has not drawn the ball for a second (a lost picture): the flat one shows, so there is always a ball to strike. */
+  const [flat, setFlat] = useState(false);
+  useEffect(() => {
+    if (!ball3d) return;
+    mssKickBall.ball3d = true; mssKickBall.tap = null; mssKickBall.hold = null;
+    let last = "", seen = false;
+    const id = window.setTimeout(() => { if (!seen) setFlat(true); }, 1000);
+    mssKickBall.put = (x, y, across, foot) => {
+      const el = ballRef.current, area = areaRef.current;
+      if (!el || !area || !(across > 0)) return;
+      if (!seen) { seen = true; setFlat(false); }
+      const q = area.getBoundingClientRect(), k = q.width / Math.max(1, area.clientWidth) || 1, w = across / k; // (this layer is lifted: its own px)
+      const at = `${((x - q.left) / k - w / 2).toFixed(1)},${((y - q.top) / k - w / 2).toFixed(1)},${w.toFixed(1)},${foot}`;
+      if (at === last) return;
+      last = at;
+      const [l, t] = at.split(",");
+      el.style.left = `${l}px`; el.style.top = `${t}px`; el.style.bottom = "auto"; el.style.width = `${w.toFixed(1)}px`;
+      const root = area.closest<HTMLElement>("[data-contact-screen]");
+      if (root) root.dataset.foot = foot < 0 ? "left" : "right";
+    };
+    return () => { window.clearTimeout(id); mssKickBall.ball3d = false; mssKickBall.put = null; mssKickBall.tap = null; mssKickBall.hold = null; };
+  }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef(0);
@@ -186,6 +210,8 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     let fire = 0;
     const id = window.setTimeout(() => {
       if (locked.current) return;
+      letGoRef.current(); // time is up with a finger on the ball: struck there
+      if (locked.current) return;
       locked.current = true;
       setTimedOut(true);
       fire = window.setTimeout(() => {
@@ -217,7 +243,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
    * ball): a touch in the margin strikes the edge of the ball it is nearest.
    * Inside the ball, cx/cy are exactly what they always were.
    */
-  const handleTap = (e: React.PointerEvent) => {
+  const handleTap = (e: { clientX: number; clientY: number }) => {
     if (locked.current || !ballRef.current) return;
     const rect = ballRef.current.getBoundingClientRect();
     const r = rect.width / 2;
@@ -227,11 +253,11 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     let cx = dx / r; // +right
     let cy = dy / r; // +down (bottom of ball)
     const d = Math.hypot(cx, cy);
-    if (d > STRIKE_ZONE_R) return; // well off the ball — ignore
+    if (d > (ball3d ? KICK_ZONE_R : STRIKE_ZONE_R)) return; // well off the ball — ignore
     if (d > 1) { cx /= d; cy /= d; } // the margin: the edge of the ball
 
     locked.current = true;
-    setSpark({ left: r + cx * r, top: r + cy * r });
+    setSpark({ left: 50 + cx * 50, top: 50 + cy * 50 });
     const air = motion === "float" || motion === "bounce";
     const lift = liftRef.current;
     if (air) {
@@ -247,8 +273,51 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
       if (g.label) setGraded({ label: g.label, good: g.grade === "clean" || g.grade === "knuckle" || g.label === "CURLER" });
     }
     // A graded strike holds a beat longer so the verdict can be read.
-    setTimeout(() => onContact(air ? { cx, cy, lift } : { cx, cy }), air ? AIR_VERDICT_MS : grades ? 420 : 200);
+    const waitMs = air ? AIR_VERDICT_MS : grades ? 420 : 200;
+    if (ball3d) mssKickBall.tap = { cx, cy, at: performance.now(), leaveS: waitMs / 1000 };
+    setTimeout(() => onContact(air ? { cx, cy, lift } : { cx, cy }), waitMs);
   };
+
+  /**
+   * On the 3D pitch a tap is press and let go. A quick one strikes where it lands. Held, the ball grows under the finger
+   * (kickView.ts KICK_CAM.hold), the finger slides to the exact spot, and letting go strikes there.
+   */
+  const finger = useRef<{ id: number; x: number; y: number } | null>(null);
+  const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
+  const spotAt = (x: number, y: number) => {
+    const q = ballRef.current?.getBoundingClientRect();
+    if (!q || !(q.width > 0)) return null;
+    const cx = ((x - q.left) / q.width) * 2 - 1, cy = ((y - q.top) / q.height) * 2 - 1, d = Math.hypot(cx, cy);
+    return { cx: d > 1 ? cx / d : cx, cy: d > 1 ? cy / d : cy, d };
+  };
+  const down = (e: React.PointerEvent) => {
+    if (!ball3d) { handleTap(e); return; }
+    if (locked.current || finger.current) return;
+    const s = spotAt(e.clientX, e.clientY);
+    if (!s || s.d > KICK_ZONE_R) return;
+    finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
+    mssKickBall.hold = { x: e.clientX, y: e.clientY, at: performance.now() };
+    setSpot({ x: 50 + s.cx * 50, y: 50 + s.cy * 50 });
+  };
+  const move = (e: React.PointerEvent) => {
+    const g = finger.current;
+    if (!g || g.id !== e.pointerId) return;
+    g.x = e.clientX; g.y = e.clientY;
+    const s = spotAt(g.x, g.y);
+    if (s) setSpot({ x: 50 + s.cx * 50, y: 50 + s.cy * 50 });
+  };
+  /** Let go: struck there. Slid right off the ball: taken back, nothing is struck. */
+  const letGo = () => {
+    const g = finger.current;
+    if (!g) return;
+    finger.current = null;
+    setSpot(null);
+    handleTap({ clientX: g.x, clientY: g.y });
+    mssKickBall.hold = null;
+  };
+  const letGoRef = useRef(letGo);
+  letGoRef.current = letGo;
 
   const jump = motion === "float" && ballZ !== undefined && aerial !== undefined ? headerJump(ballZ, aerial) : null;
   const powerPct = Math.round(power * 100);
@@ -267,7 +336,10 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
     <div
       data-contact-screen
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
-      onPointerDown={handleTap}
+      onPointerDown={down}
+      onPointerMove={ball3d ? move : undefined}
+      onPointerUp={ball3d ? (e) => { if (finger.current?.id === e.pointerId) letGo(); } : undefined}
+      onPointerCancel={ball3d ? (e) => { if (finger.current?.id === e.pointerId) { finger.current = null; setSpot(null); mssKickBall.hold = null; } } : undefined}
       style={{
         background: see3d ? "transparent" : night
           ? "radial-gradient(ellipse 70% 45% at 78% 4%, rgba(255,214,140,.32), rgba(255,214,140,0) 70%), linear-gradient(to bottom, #050a16 0%, #14203a 100%)"
@@ -279,6 +351,16 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         transform: "translateZ(400px)",
       }}
     >
+      {/* On the 3D pitch: the words along the bottom, the power in the bottom corner on the ball's side (his body is on the other). */}
+      {ball3d && <style>{`
+        .kick-words{position:absolute;left:0;right:0;bottom:60px;padding:0 12px}
+        .kick-words [data-kick-title]{font-size:clamp(20px,min(7.4vw,8vh),34px)!important}
+        .kick-power{position:absolute;bottom:66px;right:10px}
+        [data-foot="left"] .kick-power{right:auto;left:10px}
+        @media (max-height:520px){.kick-words{bottom:50px;left:auto;right:64px;width:200px;padding:0}[data-foot="left"] .kick-words{right:auto;left:64px}.kick-power{bottom:52px}.kick-power [data-bar]{height:72px}}
+        @media (min-height:521px) and (max-height:740px) and (max-width:899px){.kick-words{bottom:50px;padding-right:56px}[data-foot="left"] .kick-words{padding:0 12px 0 56px}.kick-words [data-lit]:not([data-air-hint]){display:inline-block;font-size:16px!important;margin:0 3px}}
+        @media (min-width:900px) and (min-height:521px){.kick-words{bottom:74px}.kick-power{right:28px;bottom:32px;gap:8px}[data-foot="left"] .kick-power{left:28px}.kick-power [data-bar]{height:190px;width:20px}.kick-power [data-num]{font-size:20px}.kick-power [data-cap]{font-size:13px}}
+      `}</style>}
       {timed && (
         <style>{`
           @keyframes kibCountRing { from { stroke-dashoffset: 0; stroke: #fde047; } 60% { stroke: #fb923c; } to { stroke-dashoffset: 100; stroke: #ef4444; } }
@@ -296,14 +378,18 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
           reconsider his run-up halfway through it. */}
 
       {/* Header */}
-      <div className="relative z-40 pt-3 px-3 text-center pointer-events-none">
+      <div data-kick-words={ball3d ? "" : undefined} className={ball3d ? "kick-words z-40 text-center pointer-events-none" : "relative z-40 pt-3 px-3 text-center pointer-events-none"}
+        style={ball3d ? { opacity: spot || spark ? 0 : 1, transition: "opacity 0.12s" } : undefined}>
         <div
+          data-lit
           className="text-white/90 font-black text-[13px] tracking-wide uppercase leading-none"
           style={{ textShadow: "0 2px 4px rgba(0,0,0,0.8)" }}
         >
           Where do you
         </div>
         <div
+          data-lit
+          data-kick-title
           className="font-black uppercase leading-[0.95] mt-0.5"
           style={{
             fontSize: "clamp(28px, 9vw, 40px)",
@@ -384,14 +470,26 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         </div>
       )}
 
+      {/* How it came off, on the 3D pitch: where the words were, never over the goal. */}
+      {ball3d && spark && graded && (
+        <div
+          data-contact-grade={graded.label}
+          className={`kib-pop absolute left-1/2 -translate-x-1/2 bottom-[74px] z-40 whitespace-nowrap rounded-lg px-3 py-1 text-lg font-black italic tracking-wider pointer-events-none select-none ${
+            graded.good ? "bg-emerald-500/90 text-white" : "bg-red-600/90 text-white"}`}
+          style={{ textShadow: "0 2px 4px rgba(0,0,0,0.6)" }}
+        >
+          {graded.label}
+        </div>
+      )}
+
       {/* Power — a vertical bar on the side rather than competing with the
           header's own copy for room, and out of the way of the ball's own
           tap target. */}
-      <div className="absolute right-2.5 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-1.5 pointer-events-none">
-        <span className="text-white text-[9px] font-black uppercase tracking-[0.15em]" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}>
+      <div className={ball3d ? "kick-power z-40 flex flex-col items-center gap-1.5 pointer-events-none" : "absolute right-2.5 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-1.5 pointer-events-none"}>
+        <span data-cap className="text-white text-[9px] font-black uppercase tracking-[0.15em]" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}>
           Power
         </span>
-        <div className="relative h-28 w-3 rounded-full bg-black/50 border border-white/10 overflow-hidden">
+        <div data-bar className="relative h-28 w-3 rounded-full bg-black/50 border border-white/10 overflow-hidden">
           <div
             className="absolute bottom-0 left-0 right-0 rounded-full transition-[height] duration-100"
             style={{
@@ -401,7 +499,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
             }}
           />
         </div>
-        <span className="text-white font-black text-xs tabular-nums" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}>
+        <span data-num className="text-white font-black text-xs tabular-nums" style={{ textShadow: "0 1px 3px rgba(0,0,0,0.8)" }}>
           {powerPct}%
         </span>
       </div>
@@ -424,7 +522,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
       {/* The ball — sitting ON the grass. It used to float in the middle of the
           sky with the turf a long way below it, which reads as a ball in the
           air, and this screen is you standing over a ball at your feet. */}
-      <div ref={areaRef} className="relative z-30 flex-1 flex items-end justify-center pb-[10%]">
+      <div ref={areaRef} className={ball3d ? "absolute inset-0 z-30" : "relative z-30 flex-1 flex items-end justify-center pb-[10%]"}>
         {/* A ball in the air (header/volley): its shadow on the grass below it. */}
         {(motion === "float" || motion === "bounce") && <div
           ref={shadowRef}
@@ -438,15 +536,15 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
             background: "radial-gradient(ellipse, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 72%)",
           }}
         />}
-        <div ref={moverRef} className="flex w-full items-end justify-center" style={{ willChange: motion === "still" ? undefined : "transform" }}>
+        <div ref={moverRef} className={ball3d ? "" : "flex w-full items-end justify-center"} style={{ willChange: motion === "still" ? undefined : "transform" }}>
         <div
           ref={ballRef}
-          className="relative cursor-pointer"
-          style={{ width: motion === "still" ? "56%" : "40%", aspectRatio: "1 / 1", touchAction: "none" }}
+          className={ball3d ? "absolute cursor-pointer" : "relative cursor-pointer"}
+          style={{ ...(ball3d ? { left: "22%", bottom: "10%" } : {}), width: motion === "still" ? "56%" : "40%", aspectRatio: "1 / 1", touchAction: "none" }}
         >
           {/* A grounding shadow — without it the ball reads as pasted onto the
               grass rather than resting on it. */}
-          {(motion === "still" || motion === "bobble") && <div
+          {(motion === "still" || motion === "bobble") && (!ball3d || flat) && <div
             className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
             style={{
               bottom: "-9%",
@@ -472,7 +570,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
             alt=""
             draggable={false}
             className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"
-            style={ball3d ? { opacity: 0 } : undefined}
+            style={ball3d && !flat ? { opacity: 0 } : undefined}
           />
 
           {/* B10: a ball in the air — the middle of it, where a header or a
@@ -503,7 +601,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
           {/* Contact field guide (Oct 13): height lines that fade out toward
               the sides, and a curl mark at each edge. One faint layer. */}
           {field && (
-            <svg data-contact-field className="absolute inset-0 pointer-events-none" viewBox="-1 -1 2 2" aria-hidden="true">
+            <svg data-contact-field className="absolute inset-0 pointer-events-none" style={ball3d ? { opacity: spot ? 1 : 0, transition: "opacity 0.12s" } : undefined} viewBox="-1 -1 2 2" aria-hidden="true">
               <defs>
                 <linearGradient id="kibFieldFade" x1="0" x2="1" y1="0" y2="0">
                   <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -547,15 +645,18 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
             </svg>
           )}
 
+          {spot && !spark && (
+            <div data-kick-spot className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-black/70 bg-yellow-300 pointer-events-none" style={{ left: `${spot.x}%`, top: `${spot.y}%` }} />
+          )}
           {spark && (
             <div
               className="absolute -translate-x-1/2 -translate-y-1/2 text-2xl pointer-events-none select-none"
-              style={{ left: spark.left, top: spark.top }}
+              style={{ left: `${spark.left}%`, top: `${spark.top}%` }}
             >
               ⚡
             </div>
           )}
-          {spark && graded && (
+          {!ball3d && spark && graded && (
             <div
               data-contact-grade={graded.label}
               className={`kib-pop absolute left-1/2 -translate-x-1/2 -top-[22%] whitespace-nowrap rounded-lg px-3 py-1 text-lg font-black italic tracking-wider pointer-events-none select-none ${
