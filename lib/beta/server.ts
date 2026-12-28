@@ -7,6 +7,7 @@
  * throws for a missing table: it answers { ready: false } and the pages say
  * "opens soon".
  */
+import { LOCK_PAGES } from "./launchMode";
 import { createServiceClient } from "@/lib/supabase/service";
 import {
   BETA_CODE_LENGTH, DEFAULT_WAVE_SIZE, REF_CODE_LENGTH, REFERRAL_BONUS, foundingFlags, joinedAtFor, newCode,
@@ -208,12 +209,14 @@ export interface AdminSummary {
   founding: number;
   optIn: number;
   emailList: number | null;
+  /** Joins by the page they came from (beta_queue.source): the home, /beta, each closed beta page. */
+  pages: { source: string; joined: number }[];
   waves: { wave: number; size: number; invited: number; opened_at: string }[];
   next: { email: string | null; joined_at: string; bonus: number }[];
 }
 
 export async function adminSummary(): Promise<AdminSummary> {
-  const empty: AdminSummary = { ready: false, queued: 0, invited: 0, founding: 0, optIn: 0, emailList: null, waves: [], next: [] };
+  const empty: AdminSummary = { ready: false, queued: 0, invited: 0, founding: 0, optIn: 0, emailList: null, pages: [], waves: [], next: [] };
   try {
     const svc = createServiceClient();
     const count = (col: string, val: string | boolean) =>
@@ -225,6 +228,7 @@ export async function adminSummary(): Promise<AdminSummary> {
     const opt = await count("marketing_opt_in", true);
     const el = await svc.from("beta_signups").select("id", { count: "exact", head: true });
     const { data: waves } = await svc.from("beta_waves").select("wave, size, invited, opened_at").order("wave", { ascending: false }).limit(50);
+    const pages = await Promise.all(["home", "beta", ...LOCK_PAGES.map((p) => p.source)].map(async (source) => ({ source, joined: (await count("source", source)).count ?? 0 })));
     // The next ten in line, so the admin sees who a wave would let in.
     const rows = await queuedRows(svc);
     const nextIds = orderQueue(rows).slice(0, 10).map((r) => r.user_id);
@@ -236,7 +240,7 @@ export async function adminSummary(): Promise<AdminSummary> {
     }
     return {
       ready: true, queued: q.count ?? 0, invited: inv.count ?? 0, founding: fnd.count ?? 0, optIn: opt.count ?? 0,
-      emailList: el.error ? null : el.count ?? 0,
+      emailList: el.error ? null : el.count ?? 0, pages,
       waves: (waves ?? []) as AdminSummary["waves"], next,
     };
   } catch {

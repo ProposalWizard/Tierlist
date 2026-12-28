@@ -582,17 +582,21 @@
   "seen": true,
   "picture": true
  },
- "B4": {
+ "B2": {
   "status": "built",
-  "what": "On a computer the opening now says Click to start and Click to skip. Phones and tablets still say Tap.",
-  "differs": null,
-  "check": "Open the game on a computer, wait for the last frame",
+  "what": "Everyone starts with Icon. Your first trophy unlocks Trophy lift, the Golden Ball unlocks Trophy roar. Home tells you once, and Settings has an Opening picker. On a computer the player's head and cup now show.",
+  "differs": "A set player in red, not your own; the cup covers part of his face. Unlocks belong to the device, not the save.",
+  "check": "Settings, Opening. Or the Loading screens test page, Openings to unlock",
   "numbers": null,
   "files": [
+   "lib/star/loading/openings.ts",
+   "components/star/OpeningPicker.tsx",
+   "components/star/OpeningUnlocked.tsx",
    "components/star/loading/BootScreen.tsx",
-   "components/star/loading/curtain.css"
+   "public/star/loading/intro-trophy-1-wide.webp",
+   "app/star-loading-dev/page.tsx"
   ],
-  "commit": "ee192ce44",
+  "commit": "cebe7e1ed, f99481c4f, 50929eb45",
   "seen": true,
   "picture": true
  },
@@ -609,6 +613,20 @@
   "commit": "c9e01844c",
   "seen": false,
   "picture": false
+ },
+ "B4": {
+  "status": "built",
+  "what": "On a computer the opening now says Click to start and Click to skip. Phones and tablets still say Tap.",
+  "differs": null,
+  "check": "Open the game on a computer, wait for the last frame",
+  "numbers": null,
+  "files": [
+   "components/star/loading/BootScreen.tsx",
+   "components/star/loading/curtain.css"
+  ],
+  "commit": "ee192ce44",
+  "seen": true,
+  "picture": true
  },
  "B6": {
   "status": "partly",
@@ -636,24 +654,6 @@
    "lib/star/loading/careerWait.ts"
   ],
   "commit": "135bf92ae, cbe76e88d",
-  "seen": true,
-  "picture": true
- },
- "B2": {
-  "status": "built",
-  "what": "Everyone starts with Icon. Your first trophy unlocks Trophy lift, the Golden Ball unlocks Trophy roar. Home tells you once, and Settings has an Opening picker. On a computer the player's head and cup now show.",
-  "differs": "A set player in red, not your own; the cup covers part of his face. Unlocks belong to the device, not the save.",
-  "check": "Settings, Opening. Or the Loading screens test page, Openings to unlock",
-  "numbers": null,
-  "files": [
-   "lib/star/loading/openings.ts",
-   "components/star/OpeningPicker.tsx",
-   "components/star/OpeningUnlocked.tsx",
-   "components/star/loading/BootScreen.tsx",
-   "public/star/loading/intro-trophy-1-wide.webp",
-   "app/star-loading-dev/page.tsx"
-  ],
-  "commit": "cebe7e1ed, f99481c4f, 50929eb45",
   "seen": true,
   "picture": true
  },

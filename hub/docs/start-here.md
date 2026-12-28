@@ -2,6 +2,8 @@
 
 Every video lives here, from the first idea to its numbers. You, the others and every Claude see the same thing at the same moment.
 
+Want it as an app, with its own icon? Press **Get the app**: at the bottom of the menu on a computer, behind **More** on a phone.
+
 ## 1. Connect your Claude (once, 2 minutes)
 
 Open **Settings**, then **Claude and other chats**, and follow the steps there. After that it works in the Claude app on your phone too.

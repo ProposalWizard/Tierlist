@@ -1,0 +1,38 @@
+/* The hub as an app: this phone or computer on the left, the other one on the right. On a phone one under the other. */
+.both { display: grid; grid-template-columns: 1fr 1fr; }
+.both section { display: grid; gap: 14px; align-content: start; justify-items: start; padding-right: 32px; }
+.both section + section { border-left: 1px solid var(--line); padding: 0 0 0 32px; }
+.both h3 { display: flex; align-items: center; gap: 9px; font: 700 19px/1.2 var(--head); }
+.both h3 svg { width: 21px; height: 21px; color: var(--dim); }
+.code, .icon { width: 196px; height: 196px; border-radius: 12px; border: 1px solid var(--line); }
+.icon { display: grid; place-items: center; background: var(--soft); }
+.icon img { border-radius: 21px; }
+.done { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.done svg { width: 21px; height: 21px; flex: none; color: var(--good); }
+/* No room for both beside each other: the button goes under the address, whole. */
+.address { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 100%; padding: 6px 6px 6px 12px; border-radius: var(--r); background: var(--soft); }
+.address code { flex: none; max-width: 100%; overflow-wrap: anywhere; font: 500 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.steps { counter-reset: step; display: grid; gap: 14px; }
+.steps li { counter-increment: step; position: relative; padding-left: 40px; min-height: 28px; display: block; line-height: 1.6; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; background: var(--wash); color: var(--act); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
+.steps li svg { display: inline-block; width: 20px; height: 20px; vertical-align: -4px; }
+.steps li small { display: block; font-size: 15px; color: var(--dim); }
+.steps li small svg { vertical-align: -6px; }
+
+/* The page of its own */
+:global(html):has(.page) { scrollbar-gutter: auto; background: var(--tint); }
+.page { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--tint); }
+.card { width: min(100%, 720px); background: var(--raise); border-radius: 16px; padding: 28px; display: grid; gap: 26px; }
+.card header { display: flex; align-items: center; gap: 14px; }
+.card header img { display: none; border-radius: 13px; }
+.card h1 { font-size: 28px; }
+.card footer { border-top: 1px solid var(--line); padding-top: 18px; }
+
+@media (max-width: 860px) {
+  .both { grid-template-columns: 1fr; }
+  .both section { padding: 0; }
+  .both section + section { border-left: 0; border-top: 1px solid var(--line); padding: 22px 0 0; margin-top: 24px; }
+  .both section > button { width: 100%; }
+  .card { padding: 24px 20px; }
+  .card header img { display: block; }
+}

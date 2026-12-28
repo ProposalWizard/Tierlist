@@ -6,10 +6,12 @@
  * /api/admin/beta (admins only, service key).
  */
 import { useCallback, useEffect, useState } from "react";
+import { LOCK_PAGES } from "@/lib/beta/launchMode";
 import BetaCodesPanel, { type CodeRow } from "./BetaCodesPanel";
 
 interface Summary {
   ready: boolean; queued: number; invited: number; founding: number; optIn: number; emailList: number | null;
+  pages?: { source: string; joined: number }[];
   waves: { wave: number; size: number; invited: number; opened_at: string }[];
   next: { email: string | null; joined_at: string; bonus: number }[];
   codesReady?: boolean; codes?: CodeRow[];
@@ -61,6 +63,17 @@ export default function BetaQueuePanel() {
           ))}
         </dl>
         {s?.emailList != null && <p className="mt-2 text-xs font-semibold">Email list (older sign-ups, no account yet): {s.emailList}. They keep their early place when they sign in with the same email.</p>}
+
+        {!!s?.pages?.length && (
+          <>
+            <h3 className="mt-5 text-sm font-black">Joined from</h3>
+            <dl className="mt-1 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:grid-cols-6" data-joined-from>
+              {s.pages.map((p) => (
+                <div key={p.source} className="rounded-xl border border-gray-400/50 p-3"><dt className="text-xs font-bold">{p.source === "home" ? "Today's page" : p.source === "beta" ? "/beta" : LOCK_PAGES.find((x) => x.source === p.source)?.name ?? p.source}</dt><dd className="text-xl font-black">{p.joined}</dd></div>
+              ))}
+            </dl>
+          </>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <label className="text-sm font-bold" htmlFor="wave-size">Wave size</label>

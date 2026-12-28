@@ -10,7 +10,7 @@
  *
  * Google (and Apple, once switched on) go straight to their own page, the way /auth does. Accounts made with an email
  * keep their way in: "Sign in with email" opens /auth.
- * `guest`: guest play's own button (components/guest/GuestPlayButton.tsx), only while guest play is switched on.
+ * `guest`: Play now (components/guest/GuestPlayButton.tsx). Nobody has to sign in first (Harry, 28 Dec 2026).
  */
 import { useEffect, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -21,12 +21,14 @@ import { IconBackdrop } from "./IconBackdrop";
 import { ProviderMark } from "./SignInMarks";
 import "./signIn.css";
 
-export default function SignInScreen({ next, guest, place = "web", onPlay, preview }: {
+export default function SignInScreen({ next, guest, place = "web", onPlay, back, preview }: {
   next: string;
   guest?: ReactNode;
   place?: SignInPlace;
-  /** The phone apps' Play now. */
+  /** The phone apps' Play now, and the quiet way past with `back`. */
   onPlay?: () => void;
+  /** An account has careers in this browser, or a guest opened this from the game (lib/auth/signInPlaces.ts). */
+  back?: "account-here" | "from-game";
   /** The test page only: draw it with a switch on or off, whatever this build says. */
   preview?: { apple?: boolean };
 }) {
@@ -35,7 +37,7 @@ export default function SignInScreen({ next, guest, place = "web", onPlay, previ
   const [error, setError] = useState<string | null>(null);
   const inApp = place !== "web";
   // In an app this screen is only drawn while the app's own sign-in is built in (app/star-dev/page.tsx).
-  const plan = signInPlan(place, { guest: !!guest, apple: preview?.apple ?? appleSignInOn(), appSignIn: true });
+  const plan = signInPlan(place, { guest: !!guest, apple: preview?.apple ?? appleSignInOn(), appSignIn: true, back });
 
   useEffect(() => {
     if (!inApp) return;
@@ -95,6 +97,7 @@ export default function SignInScreen({ next, guest, place = "web", onPlay, previ
             ))}
           </div>
         )}
+        {plan.past && onPlay && <button type="button" className="mm-signin-past" onClick={onPlay} data-play-without>{plan.past}</button>}
         {plan.email && <a className="mm-signin-email" href={`/auth?next=${encodeURIComponent(next)}`}>Sign in with email</a>}
       </div>
     </main>

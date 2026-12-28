@@ -54,17 +54,19 @@ const store = new Map<string, string>();
 };
 const { makeInitialCareer, makeIdentity } = await import("../../lib/star/careerFlow");
 const { saveCareer, slotScope, listSaveSlots } = await import("../../lib/star/storage");
-const { rememberGuestForMove, moveGuestSavesInto } = await import("../../lib/guest/moveSaves");
+const { rememberGuestForMove } = await import("../../lib/guest/moveSaves");
+const { bringGuestCareersIn } = await import("../../lib/guest/bringIn"); // every case of it: tests/star/guestBringIn.mts
+const moveGuestSavesInto = (who: string) => bringGuestCareersIn(who, async () => ({ check: "ok", slots: [] }));
 void makeIdentity;
 const career = (firstName: string) => makeInitialCareer({ firstName, lastName: "Test", age: 18, position: "ST", club: "Arsenal", nationality: "England" } as never, ["Arsenal", "Chelsea", "Liverpool", "Man City"]);
 const names = (who: string) => listSaveSlots(who).map((s) => (s.empty ? "-" : s.playerName?.split(" ")[0])).join();
 saveCareer(career("Guesty"), slotScope("guest-1", 1));
 saveCareer(career("Older"), slotScope("real-1", 1));
 rememberGuestForMove("guest-1");
-check(moveGuestSavesInto("real-1").moved.join() === "2" && names("real-1") === "Older,Guesty,-", `the guest's career goes in a free slot (${names("real-1")})`);
-check(moveGuestSavesInto("real-1").moved.length === 0, "once only");
+check((await moveGuestSavesInto("real-1")).moved.join() === "2" && names("real-1") === "Older,Guesty,-", `the guest's career goes in a free slot (${names("real-1")})`);
+check((await moveGuestSavesInto("real-1")).moved.length === 0, "once only");
 rememberGuestForMove("guest-1");
-check(moveGuestSavesInto("guest-1").moved.length === 0 && moveGuestSavesInto("real-2").moved.length === 0 && names("real-2") === "-,-,-", "a guest who became a real account: the next person here gets nothing of his");
+check((await moveGuestSavesInto("guest-1")).moved.length === 0 && (await moveGuestSavesInto("real-2")).moved.length === 0 && names("real-2") === "-,-,-", "a guest who became a real account: the next person here gets nothing of his");
 
 if (problems.length) { console.error("FAIL"); for (const x of problems) console.error("  ✗ " + x); process.exit(1); }
 console.log("PASS — guest play is ready to switch on, and stays shut out of everything but his own career");

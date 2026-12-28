@@ -4,6 +4,7 @@
  * GET  → { mode, dbMode, envMode, migrationMissing, links, players }
  * POST { mode }  → { ok, mode }   (live | coming_soon | closed_beta | open_beta)
  * POST { links: { appStore?, steam? } } → { ok, links }   (https only; "" clears one)
+ * POST { page: { mode, id } } → { ok, pages }   (which page the home shows in Coming soon / Closed beta; "0" = today's)
  * POST { waveSize } → { ok, waveSize }   (places in the next wave, 1 to 500; the home shows it)
  *
  * `players` (Harry, 5 Dec 2026: "super simple to track how many people are
@@ -22,7 +23,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isAdmin } from "@/lib/admin";
-import { APP_LINK_KEYS, DEFAULT_NEXT_WAVE, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, parseMode, resolveMode, type AppLinkId, type AppLinks } from "@/lib/beta/launchMode";
+import { APP_LINK_KEYS, DEFAULT_NEXT_WAVE, LOCKED_MODES, LOCK_PAGE_KEYS, TODAYS_PAGES, cleanLockPage, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, parseMode, resolveMode, type AppLinkId, type AppLinks, type LockPageChoice } from "@/lib/beta/launchMode";
 import { forgetLaunchMode, LAUNCH_MODE_TAG } from "@/lib/beta/launchModeServer";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,15 @@ async function readWaveSize(svc: Svc): Promise<number> {
   return data ? cleanWaveSize((data as { value: string }).value) : DEFAULT_NEXT_WAVE;
 }
 
+async function readPages(svc: Svc): Promise<LockPageChoice> {
+  const pages: LockPageChoice = { ...TODAYS_PAGES };
+  const { data } = await svc.from("site_settings").select("key, value").in("key", Object.values(LOCK_PAGE_KEYS));
+  for (const row of (data ?? []) as { key: string; value: string }[]) {
+    for (const m of LOCKED_MODES) if (row.key === LOCK_PAGE_KEYS[m]) pages[m] = cleanLockPage(row.value);
+  }
+  return pages;
+}
+
 export interface PlayerCounts { now: number | null; day: number | null; week: number | null; saves: number | null }
 
 /** Counts of cloud saves by when they were last written. null = couldn't count. */
@@ -80,14 +90,14 @@ async function playerCounts(svc: Svc): Promise<PlayerCounts> {
 export async function GET() {
   if (!(await adminId())) return NextResponse.json({ error: "Admins only" }, { status: 403 });
   const envMode = parseMode(process.env.NEXT_PUBLIC_LAUNCH_MODE);
-  const none = { links: NO_APP_LINKS, waveSize: DEFAULT_NEXT_WAVE, players: { now: null, day: null, week: null, saves: null } as PlayerCounts };
+  const none = { links: NO_APP_LINKS, waveSize: DEFAULT_NEXT_WAVE, pages: TODAYS_PAGES, players: { now: null, day: null, week: null, saves: null } as PlayerCounts };
   try {
     const svc = createServiceClient();
     const players = await playerCounts(svc);
     const { data, error } = await svc.from("site_settings").select("value, updated_at").eq("key", "launch_mode").maybeSingle();
     if (error) return NextResponse.json({ mode: resolveMode(null, envMode), dbMode: null, envMode, migrationMissing: isMissing(error), updatedAt: null, ...none, players });
     const dbMode = parseMode(data?.value);
-    return NextResponse.json({ mode: resolveMode(dbMode, envMode), dbMode, envMode, migrationMissing: false, updatedAt: data?.updated_at ?? null, links: await readLinks(svc), waveSize: await readWaveSize(svc), players });
+    return NextResponse.json({ mode: resolveMode(dbMode, envMode), dbMode, envMode, migrationMissing: false, updatedAt: data?.updated_at ?? null, links: await readLinks(svc), waveSize: await readWaveSize(svc), pages: await readPages(svc), players });
   } catch {
     return NextResponse.json({ mode: resolveMode(null, envMode), dbMode: null, envMode, migrationMissing: true, updatedAt: null, ...none });
   }
@@ -96,7 +106,20 @@ export async function GET() {
 export async function POST(request: Request) {
   const uid = await adminId();
   if (!uid) return NextResponse.json({ error: "Admins only" }, { status: 403 });
-  const body = (await request.json().catch(() => ({}))) as { mode?: unknown; links?: unknown; waveSize?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { mode?: unknown; links?: unknown; waveSize?: unknown; page?: { mode?: unknown; id?: unknown } };
+
+  if (body.page && typeof body.page === "object") {
+    const m = LOCKED_MODES.find((x) => x === body.page!.mode), id = cleanLockPage(body.page.id);
+    if (!m || (!id && body.page.id !== "0")) return NextResponse.json({ error: "Pick one of the pages." }, { status: 400 });
+    const svc = createServiceClient();
+    const { error } = id
+      ? await svc.from("site_settings").upsert({ key: LOCK_PAGE_KEYS[m], value: id, updated_at: new Date().toISOString(), updated_by: uid }, { onConflict: "key" })
+      : await svc.from("site_settings").delete().eq("key", LOCK_PAGE_KEYS[m]);
+    if (error) return NextResponse.json({ error: isMissing(error) ? NOT_READY : error.message }, { status: isMissing(error) ? 503 : 500 });
+    forgetLaunchMode();
+    try { revalidateTag(LAUNCH_MODE_TAG); revalidatePath("/"); } catch { /* clears itself within a minute */ }
+    return NextResponse.json({ ok: true, pages: await readPages(svc) });
+  }
 
   if (body.waveSize !== undefined) {
     const n = Math.floor(Number(body.waveSize));
