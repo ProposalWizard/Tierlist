@@ -202,7 +202,8 @@ export default function AirControlLab({ mode, getFrame, onHold, onStrike, vision
           )}
           {/* Your own eyes: the ring closes on the ball itself, wherever it is. */}
           {mode === "eyes" && mssEye.on && mssEye.r > 0 && (() => {
-            const x = mssEye.x - (R?.left ?? 0), y = mssEye.y - (R?.top ?? 0), r = mssEye.r, left = Math.min(1.3, Math.max(0, -dtNow));
+            const W0 = R?.width || 390, H0 = R?.height || 700; // (out of the picture for a moment: the ring waits at the edge it is behind)
+            const x = Math.max(26, Math.min(W0 - 26, mssEye.x - (R?.left ?? 0))), y = Math.max(26, Math.min(H0 - 26, mssEye.y - (R?.top ?? 0))), r = mssEye.r, left = Math.min(1.3, Math.max(0, -dtNow));
             return (
               <>
                 {!hit && f.t > 0 && <circle data-eyes-ring cx={x} cy={y} r={r * 1.12 + 3 + left * 95} fill="none" stroke={inSweet ? "#4ade80" : "#fde047"} strokeWidth={inSweet ? 7 : 4.5} opacity={dtNow > W ? 0.3 : Math.min(0.95, 0.35 + f.t * 2)} />}

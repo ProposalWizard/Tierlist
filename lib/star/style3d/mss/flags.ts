@@ -80,11 +80,8 @@ export const mssKickBall = {
   cut: false,
 };
 
-/**
- * TRIAL (test page only, /star-mss-dev?kick2d=1): the 2D match with the real kick screen. The 3D pitch loads quietly
- * behind the 2D match, is drawn once, unseen, when it is ready, and shows only while you pick the spot (Match3DLayer).
- */
-export const kick2d = { on: false, log: [] as { what: string; ms: number }[] };
+/** The 2D match's kick screen (lib/star/kick2d.ts). `on`: the test page (/star-mss-dev?kick2d=1), which has no commentary to load in. `log`: what drawing it cost (ms), and in which part of the match. */
+export const kick2d = { on: false, log: [] as { what: string; at: string; ms: number }[] };
 /** A ball that comes to you, seen by you (eyeView.ts): where the 3D pitch drew it this frame (its middle and radius, client px). `on`: that view is up. */
 export const mssEye = { on: false, x: 0, y: 0, r: 0 };
-if (typeof window !== "undefined") (window as unknown as { __eyeBall?: () => typeof mssEye }).__eyeBall = () => mssEye; // (measuring)
+if (typeof window !== "undefined") { const w = window as unknown as { __eyeBall?: () => typeof mssEye; __kick2d?: unknown }; w.__eyeBall = () => mssEye; w.__kick2d = kick2d.log; } // (measuring)

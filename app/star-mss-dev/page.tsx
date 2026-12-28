@@ -56,10 +56,10 @@ export default function MssDev() {
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
   // ?foot=left: kick with the left (a career uses the foot on the profile)
   useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);
-  // ?kick2d=1: the 2D match with the real kick screen (a trial, mss/flags.ts kick2d)
+  // ?kick2d=1: the 2D match with the real kick screen (lib/star/kick2d.ts)
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("kick2d") !== "1") return;
-    kick2d.on = true; (window as unknown as { __kick2d?: unknown }).__kick2d = kick2d.log; setMatchView3d("off");
+    kick2d.on = true; setMatchView3d("off");
     return () => { kick2d.on = false; };
   }, []);
   // ?ball=cross (ballTypes.ts), &side=left, &level=0 (bottom of the ladder) to 1 (top): a ball that comes to you, hit from your own eyes. Play it on Volley or Header.

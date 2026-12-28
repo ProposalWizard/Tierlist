@@ -47,6 +47,7 @@ import type { TimeOfDay } from "@/lib/star/style3d/real/assets";
 import { PcMatchTap } from "@/lib/star/pcMatch";
 import { useMatchView3d, setMatchView3d, match3dButtons } from "@/lib/star/matchView3d";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
+import { kick2dAllowed, thisLine } from "@/lib/star/kick2d";
 import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
@@ -158,12 +159,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     const onContextLost = () => {
       if (dead) return;
       lost = true;
+      if (!onRef.current) k2.current.over = true;
       console.warn("Career match 3D: the phone took the 3D away (context lost) — showing 2D");
       ev.current?.setVisible(false);
       setStatus("lost");
     };
     const onContextRestored = () => {
-      if (dead || autoLeft.current <= 0) return;
+      if (dead || !onRef.current || autoLeft.current <= 0) return; // (in the 2D match it stays with the painted kick screen)
       autoLeft.current--;
       rebuildRef.current?.();
     };
@@ -198,29 +200,52 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   useEffect(() => {
     if (on && killRef.current && ev.current && statusRef.current === "ready" && !ev.current.holdsRenderer()) { rebuild(); return; }
     if (on && !killRef.current) build();
-    if (!on && kick2d.on && !killRef.current) { const t = window.setTimeout(build, 1500); return () => clearTimeout(t); }
-    mssKickBall.cut = !on && kick2d.on;
+    mssKickBall.cut = !on;
     ev.current?.setVisible(on && status !== "lost");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, status, build, boxN]);
-  // TRIAL (kick2d, test page only): in the 2D match the 3D shows only while you pick the spot on the ball
+  // ── THE 2D MATCH'S KICK SCREEN (lib/star/kick2d.ts): the 3D shows only while you pick the spot on the ball ──
   const [kick2dReady, setKick2dReady] = useState(false);
   const onRef = useRef(on);
   onRef.current = on;
-  const k2 = useRef<{ phase: string; up: boolean; drawn: EngineView | null }>({ phase: "", up: false, drawn: null });
+  const k2 = useRef<{ up: boolean; drawn: EngineView | null; over: boolean }>({ up: false, drawn: null, over: false });
+  /** It failed: the painted kick screen for the rest of this match. */
+  const kick2dFailed = useCallback((why: string, e?: unknown) => {
+    console.warn("Kick screen in the 2D match: the painted one from here,", why, e ?? "");
+    k2.current.over = true; k2.current.up = false;
+    try { ev.current?.setVisible(false); } catch { /* it is gone */ }
+    setKick2dReady(false);
+  }, []);
+  /** Drawn once, unseen, while the commentary is up: its pictures go to the phone's graphics then, not as the kick screen opens. */
+  const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"]) => {
+    const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]");
+    if (!holder) return;
+    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 14 };
+    holder.style.opacity = "0"; v.setVisible(true);
+    v.frame({ t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height }, ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, keeper: null, figures: [], aim: null, ring: null, goalSide: null, goalInView: true, clubs });
+    v.setVisible(false); holder.style.opacity = "";
+    k2.current.drawn = v;
+    kick2d.log.push({ what: "prep", at: "commentary", ms: performance.now() - t0 });
+    setKick2dReady(true);
+  };
+  const quiet = (clubs: EngineFrame["clubs"]) => {
+    const k = k2.current, v = ev.current;
+    if (onRef.current || k.over) return;
+    if (!killRef.current) { if (kick2dAllowed(quality3dTier(), thisLine())) build(); else k.over = true; return; }
+    if (v && statusRef.current === "ready" && k.drawn !== v) { try { kick2dPrep(v, clubs); } catch (e) { kick2dFailed("its first picture failed", e); } }
+  };
+  const quietRef = useRef(quiet);
+  quietRef.current = quiet;
   const kickOnly = (v: EngineView, f: EngineFrame) => {
-    const k = k2.current, was = k.phase, still = f.kind !== "header" && f.kind !== "volley", show = f.phase === "contact" && still && mssKickBall.ball3d, t0 = performance.now();
-    k.phase = f.phase;
-    if (!v.holdsRenderer()) { setKick2dReady(false); if (k.up) { k.up = false; v.setVisible(false); } return; }
-    if (f.phase !== "contact") setKick2dReady(true); // never mid-screen: the picture you started on stays
-    // once for each 3D view, unseen: its pictures go to the phone's graphics now, not as the kick screen opens
-    const prep = k.drawn !== v && f.phase !== "contact", holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]");
-    if (show !== k.up && !prep) { k.up = show; v.setVisible(show); }
-    if (prep && holder) { holder.style.opacity = "0"; v.setVisible(true); }
-    if (show || prep || f.phase === "aim") v.frame(f); // (hidden, an aim is only noted: nothing is drawn)
-    if (prep) k.drawn = v;
-    if (prep && holder) { v.setVisible(false); holder.style.opacity = ""; }
-    if (show || prep) kick2d.log.push({ what: prep ? "prep" : was !== "contact" ? "first" : "kick", ms: performance.now() - t0 });
+    const k = k2.current;
+    if (f.phase === "postmatch") { killRef.current?.(); killRef.current = null; k.over = true; setKick2dReady(false); setStatus("idle"); return; } // the match is over: its memory goes back
+    if (k.over || (k.drawn !== v && !kick2d.on)) return;
+    if (!v.holdsRenderer()) { kick2dFailed("another 3D place took the renderer"); return; }
+    if (k.drawn !== v) { if (f.phase !== "contact") kick2dPrep(v, f.clubs); return; } // (the test page has no commentary)
+    const show = f.phase === "contact" && mssKickBall.ball3d, t0 = performance.now(), first = show && !k.up;
+    if (show !== k.up) { k.up = show; v.setVisible(show); }
+    if (show || f.phase === "aim") v.frame(f); // (hidden, an aim is only noted: nothing is drawn)
+    if (show) kick2d.log.push({ what: first ? "first" : "kick", at: f.phase, ms: performance.now() - t0 });
   };
   const kickOnlyRef = useRef(kickOnly);
   kickOnlyRef.current = kickOnly;
@@ -251,8 +276,12 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     // a shot in the air (quick, and going at the goal): only that plays at SHOT_RATE, never a pass
     const b = f.ball;
     shotNow.current = f.phase === "flight" && !!b && (shotNow.current || (b.live && Math.hypot(b.vx, b.vy) > 14 && Math.min(b.y, 105 - b.y) < 38 && Math.abs(b.vy) > Math.abs(b.vx)));
+    if (!onRef.current && kick2d.on && !killRef.current && !k2.current.over) build(); // (test page)
     if (!v || statusRef.current === "lost") return;
-    if (!onRef.current) { if (kick2d.on && statusRef.current === "ready") { try { kickOnlyRef.current(v, f); } catch (e) { console.error("Kick screen in the 2D match: a frame failed", e); setKick2dReady(false); v.setVisible(false); } } return; }
+    if (!onRef.current) {
+      if (statusRef.current === "ready") { try { kickOnlyRef.current(v, f); } catch (e) { kick2dFailed("a frame failed", e); } }
+      return;
+    }
     // once a second: still holding the renderer? (a 3D place left loading behind can take it) — build again, never a blank pitch
     const now = performance.now();
     if (now - checkAt.current > 1000) {
@@ -340,13 +369,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   // Looks only: the match steps the same ball through the same steps, on a slower clock. Whether you celebrate a goal
   // is the match's own choice (Settings); only the test page asks for it in a single chance.
   const mf = mssFlags();
-  const strike3d = !on ? kick2d.on && kick2dReady && status === "ready" && mf.kickScreen : status === "ready" && mf.kickScreen;
+  const strike3d = !on ? kick2dReady && status === "ready" && mf.kickScreen : status === "ready" && mf.kickScreen;
   const flightSlow = on && status === "ready" && mf.flightSlow;
   const celebrate = on && status === "ready" && mssTestPage() && mf.celebCam;
   const hitStop = on && status === "ready" && mf.thump;
   const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
-    hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
+    hide2D: on && status === "ready", attach, onFrame, onQuiet: (c) => quietRef.current(c), hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
     strike3d, celebrate, pressSlow, hitStop,
     project: (x, y, z) => ev.current?.project(x, y, z) ?? null,

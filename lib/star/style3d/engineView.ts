@@ -2953,7 +2953,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       cross.visible = !!f.landing;
       cross.children[1].visible = true;
       const rb = f.phase === "aim" && fb0 && fb0.z < 0.3 ? fb0 : null; // (not on the strike screen: the only thing to tap there is the ball at the bottom)
-      if (!f.landing && gameCam && rb && !f.leadIn) {
+      if (!f.landing && gameCam && rb && !f.leadIn && !mssEye.on) {
         // from this far back the ball is small and stays its real size: a ring round it finds it for you, the same size on the glass at any distance
         const px = tmpV.set(rb.x - CX, 0, rb.y).applyMatrix4(camera.matrixWorldInverse).z * -Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, size.h / 2);
         cross.visible = true; cross.children[1].visible = false;

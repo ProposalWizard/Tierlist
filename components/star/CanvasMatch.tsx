@@ -4691,7 +4691,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     // doesn't ever show". It was visible at all because the panel's own backdrop
     // was `bg-gray-950/92`, and 92 is not on Tailwind's opacity scale — the class
     // was silently dropped and the overlay had no background whatsoever.
-    if (phaseRef.current === "feed") return;
+    if (phaseRef.current === "feed") { try { frameObsRef.current?.onQuiet?.(kitsRef.current); } catch (e) { console.error("onQuiet", e); } return; }
 
     // The poacher. He used to be drawn ABOVE the run, which meant a dribble —
     // built with no team-mates in it on purpose, because the question it asks is
@@ -12007,7 +12007,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {phase === "contact" && aim && !powerStrike && (
           <ContactBall
-            see3d={!!frameObsRef.current?.strike3d}
+            // (in the 2D match only a still ball has it: lib/star/kick2d.ts)
+            see3d={!!frameObsRef.current?.strike3d && (!!frameObsRef.current.hide2D || strikeMotion(scenarioRef.current.kind, seedRef.current) === "still")}
             vision={visionRef.current}
             night={sceneRef.current?.night === true}
             power={aim.power}
