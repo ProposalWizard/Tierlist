@@ -53,7 +53,7 @@ export default function TrialDribble({ trial, skills, onDone }: {
   const line = !ended ? ""
     : ended.cleared ? "Past the lot of them!"
       : ended.beaten > 0 ? `You beat ${ended.beaten} of ${setup.defenders}, then lost it.`
-        : "He takes it off you.";
+        : "Stopped before you got past him.";
 
   return (
     <div className="w-full" data-trial-dribble>
@@ -68,7 +68,7 @@ export default function TrialDribble({ trial, skills, onDone }: {
         <EngineFeature skills={skills} seed={trial.seed} dribbleOnly={drill} />
         {teach && (
           <TeachCard
-            headline="Get past all three men."
+            headline={`Get past all ${setup.defenders === 3 ? "three" : setup.defenders} men.`}
             lines={[how]}
             gesture="flick"
             onDismiss={dismissTeach}
