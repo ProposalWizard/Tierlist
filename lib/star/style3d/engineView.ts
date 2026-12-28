@@ -262,7 +262,7 @@ type Body = {
   /** A team-mate about to go for your ball: how far into that pose, and for how long (reachPose.ts). */
   ready?: number; readyT?: number; leg?: number;
   /** You, up for a cross (airStrike.ts): the move, where you were as it began, the ball you hit, and how long the match holds it on you. */
-  air?: { clip: AirClip; name: string; left: boolean; x: number; y: number; from: number; ball: { x: number; y: number; z: number }; yaw: number; hit?: { total: number; t: number }; gone?: boolean }; airWas?: { kind: string; ball: { x: number; y: number; z: number } };
+  air?: { clip: AirClip; name: string; left: boolean; x: number; y: number; from: number; ball: { x: number; y: number; z: number }; yaw: number; hit?: { total: number; t: number; from: number }; gone?: boolean }; airWas?: { kind: string; ball: { x: number; y: number; z: number } };
   /** The keeper spreading himself: seconds into it, where the ball meets him (m from his middle, in front, up), when it has, how much he holds it. */
   spread?: { t: number; x: number; y: number; z: number; met?: number; holds: number }; struckAt?: { x: number; y: number }; spreadDone?: boolean;
   /** Seconds since he lost the ball at a run (onTheBall.ts). */
@@ -1142,12 +1142,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (!m || m.gone) return false;
     const a = b.p.actions[m.name], cc = info(m.clip)?.contact ?? 0.5;
     if (!a || b.state !== `once:${m.name}`) { b.air = undefined; return false; }
-    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0 }; if (f.ball) m.ball = { x: f.ball.x, y: f.ball.y, z: f.ball.z + BALL_R * SIZE3D.ball }; }
+    if (struck && !m.hit) { m.hit = { total: fig.kickIn ?? 0, t: 0, from: a.time }; if (f.ball) m.ball = { x: f.ball.x, y: f.ball.y, z: f.ball.z + BALL_R * SIZE3D.ball }; }
     if (m.hit) {
       const held = fig.kickIn ?? 0;
       // the ball has gone: the rest of the move at its own pace
       if (held <= 0) { a.time = Math.max(a.time, cc); a.timeScale = 1; m.hit.t += dt; if (a.time > cc + AIR_MOVES[m.clip].off + 0.1) m.gone = true; }
-      else { a.time = airHitAt(cc, held, m.hit.total); a.timeScale = 0; }
+      else { a.time = airHitAt(cc, held, m.hit.total, m.hit.from); a.timeScale = 0; }
     } else if (air) { a.time = Math.max(a.time, airClipAt(cc, air.D - air.t)); a.timeScale = 0; }
     b.yaw += wrapPi(m.yaw - b.yaw) * Math.min(1, dt * 12);
     b.kicking = fig.kick; b.settle = 0;
@@ -1628,7 +1628,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a cross to you: to the spot where his boot or his forehead is on the ball
     let airUp = 0;
     if (b.air && !b.air.gone) {
-      const m = b.air, cc = info(m.clip)?.contact ?? 0.5, t = b.p.actions[m.name].time, to = airStand(m.clip, m.ball, m.yaw, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), e = ease((t - m.from) / Math.max(0.05, cc - AIR_HIT.lag * 0.5 - m.from));
+      const m = b.air, cc = info(m.clip)?.contact ?? 0.5, t = b.p.actions[m.name].time, to = airStand(m.clip, m.ball, m.yaw, legOf(b) / AIR_LEG, m.left, BALL_R * (SIZE3D.ball - 1)), e = ease((t - m.from) / Math.max(0.05, cc - AIR_HIT.lag - m.from));
       const nx = m.x + (to.x - m.x) * e, ny = m.y + (to.y - m.y) * e;
       b.vx = 0; b.vy = 0; b.x = nx; b.y = ny;
       airUp = to.up * airLift(m.clip, t - cc);

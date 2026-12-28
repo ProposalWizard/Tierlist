@@ -30,8 +30,8 @@ export const AIR_MOVES: Record<AirClip, AirMove> = {
 export const AIR_HIT = {
   /** He starts into it at most this long before the ball gets there (s). */
   lead: 0.5,
-  /** The last of the swing is kept for the moment the match holds the ball still on his boot (s of the clip). */
-  lag: 0.12,
+  /** On time, he is this short of the hit as the ball gets to him (s of the clip): the match's freeze is then on the contact itself. */
+  lag: 0.03,
   /** The leg is brought onto the ball over this long before the hit, and let go after (s of the clip). */
   meet: 0.13, leave: 0.1,
 };
@@ -43,8 +43,8 @@ export function airClipFor(kind: string, move: string | null | undefined, z: num
 }
 /** Where in the clip he is with the ball `left` s away from him. Late on it: he waits just short of the hit. */
 export const airClipAt = (contact: number, left: number): number => Math.max(0, contact - AIR_HIT.lag - Math.max(0, left));
-/** ...and while the match holds the ball on his boot: `held` s to go of `total`. */
-export const airHitAt = (contact: number, held: number, total: number): number => { const u = total > 0.01 ? Math.max(0, Math.min(1, held / total)) : 0; return contact - AIR_HIT.lag * u * (2 - u); };
+/** ...and while the match holds the ball on his boot: `held` s to go of `total`, from where he was in it (`from`). At once at the ball, then he leans on it. */
+export const airHitAt = (contact: number, held: number, total: number, from = contact - AIR_HIT.lag): number => { const u = total > 0.01 ? Math.max(0, Math.min(1, held / total)) : 0; return contact - Math.max(0, contact - from) * u * u * u; };
 /** Where his root goes for the hit (pitch m), facing `yaw` (0 = towards +y, + to his left), and how far he is lifted. `size`: his leg against AIR_LEG; `left`: off his left foot; `more`: the drawn ball's radius over the 11 cm these were measured with. */
 export function airStand(clip: AirClip, ball: { x: number; y: number; z: number }, yaw: number, size: number, left = false, more = 0): { x: number; y: number; up: number } {
   const m = AIR_MOVES[clip], [r, h, f] = m.ball, l = (left ? -r : r) * size, a = f * size + (m.back ? -more : more), c = Math.cos(yaw), s = Math.sin(yaw);
