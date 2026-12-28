@@ -31,18 +31,18 @@ const row = <V extends string>(
   label: string, newValue: V, oldValue: V, standard: V, get: () => V, set: (v: V) => void,
 ): LookRow => ({ label, newValue, oldValue, standard, get, set: (v) => set(v as V) });
 
-const gp = (label: string, s: "keeperPro" | "shotsPro" | "ballPhysics" | "matchFlow"
+const gp = (label: string, s: "keeperPro" | "shotsPro" | "ballPhysics"
   | "shotPower" | "contactField" | "keeperFeel" | "mateShots" | "hitboxes") =>
   row(label, "new", "old", defaultVersion(s), () => gameplayVersion(s), (v) => setGameplayVersion(s, v));
 
 /** Every New | Old row left in Settings, keyed by a short id. */
 export const LOOK_ROWS = {
   // Keepers and Keeper realism left this list (Harry, card M36): the new keeper is the only one.
+  // Match flow left it too (Harry, card M4): the livelier match is the match.
   // The v0.15 gameplay round, still being tested (Old by default).
   keeperPro: gp("Keeper pro", "keeperPro"),
   shotsPro: gp("Shots", "shotsPro"),
   ballPhysics: gp("Ball physics", "ballPhysics"),
-  matchFlow: gp("Match flow", "matchFlow"),
   // The Oct 13 gameplay update, still being tested (Old by default).
   shotPower: gp("Shot power", "shotPower"),
   contactField: gp("Contact field", "contactField"),

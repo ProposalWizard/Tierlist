@@ -905,6 +905,21 @@ export function benchConversion(zone: Zone): number {
 
 /** Who wins a loose ball, tilted by quality (old: TURNOVER_EDGE 0.3). */
 export const FLOW_TURNOVER_EDGE = 0.3;
+/**
+ * A MUCH STRONGER SIDE DOESN'T KEEP THE BALL FOR EVER (card M4, Harry, Dec 2026).
+ * Up to FLOW_BALL_KNEE the gap counts in full; past it only FLOW_BALL_OVER of
+ * it does. Measured (2,000 matches, 88 v 62 at home): 72.3% of the ball before
+ * this, about 66% with it, as the old match had (real top v bottom: 62%).
+ */
+export const FLOW_BALL_KNEE = 0.4;
+export const FLOW_BALL_OVER = 0.45;
+export const flowBallEdge = (e: number) => {
+  const a = Math.abs(e);
+  return a <= FLOW_BALL_KNEE ? e : Math.sign(e) * (FLOW_BALL_KNEE + (a - FLOW_BALL_KNEE) * FLOW_BALL_OVER);
+};
+/** ...and does more with it instead: the better side turns more of its attacks
+ *  into chances (old: 0.1), so it still wins as often and you see as many. */
+export const FLOW_CHANCE_EDGE = 0.35;
 /** Score effects from kick-off: the share of the late chase in force at 0'. */
 export const FLOW_EARLY_CHASE = 0.4;
 /** More happens late: chance rates × (FLOW_LATE_FROM + FLOW_LATE_SPAN × minute/90). */
@@ -991,7 +1006,7 @@ function flowCorner(state: HiddenMatchState, attacker: Side, rng: () => number, 
 /** Match flow: a move is over. A missed one may be recycled — the attackers
  *  win the second ball and go again from a zone further out. */
 function flowEndOfMove(state: HiddenMatchState, scored: boolean, attacker: Side, edge: number, rng: () => number) {
-  const own = attacker === "user" ? edge : -edge;
+  const own = flowBallEdge(attacker === "user" ? edge : -edge);
   if (!scored && rng() < Math.max(0.05, Math.min(0.6, FLOW_RECYCLE + FLOW_RECYCLE_EDGE * own))) {
     state.possession = attacker;
     state.zone = shift(state.zone, attacker === "user" ? -1 : 1);
@@ -1165,6 +1180,8 @@ function tickMinute(
       || (behindBy === 0 && !!inputs.home && inputs.teamStrength > inputs.oppStrength));
 
   const edge = clamp1(quality + home + chase + (lateCharge ? FERGIE_EDGE : 0));
+  // Match flow: how far that tilts who has the ball (M4: a big gap counts less).
+  const ballEdge = flow ? flowBallEdge(edge) : edge;
   if (lateCharge && !state.chargeAnnounced) {
     state.chargeAnnounced = true;
     events.push({ minute: state.minute, text: "{club} have sent everybody up. Even the keeper's asking.", isOpponent: false });
@@ -1172,7 +1189,7 @@ function tickMinute(
 
   // ── Possession ──
   if (rng() < TURNOVER) {
-    const userWins = rng() < 0.5 + edge * (flow ? FLOW_TURNOVER_EDGE : TURNOVER_EDGE) + state.momentum * 0.1 + contextRegain(state, inputs, quality);
+    const userWins = rng() < 0.5 + ballEdge * (flow ? FLOW_TURNOVER_EDGE : TURNOVER_EDGE) + state.momentum * 0.1 + contextRegain(state, inputs, flow ? flowBallEdge(quality) : quality);
     const next: Side = userWins ? "user" : "opponent";
     if (next !== state.possession) {
       state.possession = next;
@@ -1216,7 +1233,7 @@ function tickMinute(
   const danger = attackerDanger.includes(state.zone);
   if (danger) {
     const rate = (inBox ? CHANCE_BOX : CHANCE_DEEP)
-      * (1 + (userHasIt ? edge : -edge) * 0.1)
+      * (1 + (userHasIt ? edge : -edge) * (flow ? FLOW_CHANCE_EDGE : 0.1))
       * (1 + Math.max(0, userHasIt ? state.momentum : -state.momentum) * 0.2)
       * (lateCharge ? (userHasIt ? FERGIE_CHANCES : FERGIE_EXPOSED) : 1)
       // Playstyle: dropping deep, your side concedes a little less; staying

@@ -32,7 +32,7 @@ export function cardFileName(name: string): string {
 export function cardShareText(o: CareerOverviewData): string {
   const t = o.totals;
   const bits = [
-    `${o.seasonsPlayed} seasons`,
+    `${o.seasonsPlayed} ${o.seasonsPlayed === 1 ? "season" : "seasons"}`,
     `${t.goals} goals`,
     ...(t.trophies > 0 ? [t.trophies === 1 ? "1 trophy" : `${t.trophies} trophies`] : []),
     ...(t.ballonDors > 0 ? [`${t.ballonDors}× Golden Ball`] : []),
