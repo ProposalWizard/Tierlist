@@ -49,7 +49,7 @@ export function notSaving(f: SaveFailure, device: DeviceKind, name: string): Mes
   return {
     id: "full", icon: "full", title: why,
     safe: `${name} is safe up to the last save. ${f.reason === "quota" ? "Free some space before you play on." : "What you play now would be lost."}`,
-    main: "Try again", quiet: "Not now",
+    main: "OK",
   };
 }
 
@@ -59,7 +59,7 @@ export function putBack(corrected: string[], money: number): Message {
 }
 
 export const matchLeft = (minute: number, opponent: string): Message => ({
-  id: "match", icon: "ball", title: `${opponent} is not finished`,
+  id: "match", icon: "ball", title: `${opponent} match not finished`,
   safe: `${leftWords(minute)} Everything before it is saved.`, main: "Kick off again", quiet: "Not now",
 });
 

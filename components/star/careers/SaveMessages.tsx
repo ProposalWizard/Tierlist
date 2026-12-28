@@ -16,10 +16,11 @@ import { mustChoose, notSaving, otherDevice, putBack, type Message } from "@/lib
 import { sendReport } from "@/lib/star/tellUs";
 import SaveMessage from "./SaveMessage";
 
-/** "Choose" for two careers in one place opens My careers (app/star-dev/page.tsx listens). */
-export const OPEN_CAREERS = "star-open-my-careers";
 /** "Not now" comes back in ten minutes, or after the next match. */
 const LATER_MS = 10 * 60_000;
+
+/** Opening the game again is what asks which one to keep. */
+const reload = () => { try { window.location.reload(); } catch { /* stays */ } };
 
 export default function SaveMessages() {
   const [stale, setStale] = useState<StaleSave | null>(null);
@@ -50,11 +51,11 @@ export default function SaveMessages() {
   }, [later, inMatch]);
 
   if (inMatch) return null;
-  if (stale && !later) return <SaveMessage m={mustChoose(true)} onMain={() => { try { window.location.reload(); } catch { /* stays */ } }} onQuiet={() => setLater(true)} />;
+  if (stale && !later) return <SaveMessage m={mustChoose(true)} onMain={reload} onQuiet={() => setLater(true)} />;
   if (failure && failure.id !== doneId && !(failure.reason === "cloud" && signalSaid) && !(failure.reason === "slot-taken" && later)) {
     const m = notSaving(failure, thisDeviceKind(), "Your career");
     const shut = () => { if (failure.reason === "cloud") setSignalSaid(true); if (failure.reason === "slot-taken") setLater(true); else setDoneId(failure.id); };
-    return <SaveMessage m={m} onQuiet={shut} onMain={() => { shut(); if (failure.reason === "slot-taken" || m.main === "Try again") window.dispatchEvent(new CustomEvent(OPEN_CAREERS)); }} />;
+    return <SaveMessage m={m} onQuiet={shut} onMain={failure.reason === "slot-taken" ? reload : shut} />;
   }
   if (corrected) return (
     <SaveMessage m={told ? { ...corrected, quiet: undefined } : corrected} note={told} onMain={() => setCorrected(null)}

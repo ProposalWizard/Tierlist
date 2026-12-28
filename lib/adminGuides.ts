@@ -2953,7 +2953,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing on this page is saved or sent. Only In my game is remembered, on this device."],
     inGame: ["Nowhere yet, except on a device where In my game is on. Everyone else keeps the saves the game has until one of these is picked."],
-    dev: "components/star/careers/ · lib/star/myCareers/ (look.ts holds the one switch, MY_CAREERS_LOOK) · public/star/careers/ (made with Higgsfield, 28 Dec 2026) · ?bare=1&look=grounds|pegs|colours&set=…[&mode=replace], ?bare=messages for stills.",
+    dev: "components/star/careers/ · lib/star/myCareers/ (look.ts holds the one switch, MY_CAREERS_LOOK) · public/star/careers/ (made with Higgsfield, 28 Dec 2026) · ?bare=1&look=grounds|pegs|colours&set=…[&mode=replace][&from=menu], ?bare=messages for stills.",
   },
 
   "/star-menu-dev": {
