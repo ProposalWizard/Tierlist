@@ -8,7 +8,7 @@
 import { MAN_HEIGHT_M } from "./size3d";
 export const KICK_CAM = {
   /** The ball, across: at most this share of the height and of the width (Harry, 28 Dec 2026: "far too zoomed in": all of him is in the picture, so the ball is small until a finger is on it). */
-  ballH: 0.08, ballW: 0.128,
+  ballH: 0.08, ballW: 0.118,
   /** ...or down to this share of that, when standing further off is what gets the goal in. */
   shrink: 0.9,
   /** Round from the line to the goal (or your aim) to his kicking side (degrees), give or take; and how far down it looks at the ball: from, to (up, it sees the goal over him). */
@@ -18,7 +18,7 @@ export const KICK_CAM = {
   /** HIM, waiting: his edge nearest the goal, from the boot to the hair (across from the ball (minus: his standing side), along the aim, m; up, share of a man). None of it stands in front of the goal. */
   edge: [[-0.08, -0.45, 0.05], [0.06, -0.12, 0.44], [0.02, -0.2, 0.61], [-0.12, -0.35, 0.8], [-0.2, -0.32, 1.02]] as [number, number, number][],
   /** ...and the rest of him, which stays in the picture: hair, far elbow, far boot. */
-  body: [[-0.36, -0.35, 1.05], [-0.95, -0.35, 0.6], [-0.6, -0.1, 0]] as [number, number, number][],
+  body: [[-0.36, -0.35, 1.05], [-1.08, -0.35, 0.62], [-0.6, -0.1, 0]] as [number, number, number][],
   /** The lens: from, to (degrees), as wide as the goal needs. */
   fov: 46, fovMax: 84,
   /** Posts and he stand no nearer the side of the picture than this. */
@@ -92,6 +92,13 @@ function solve(ball: P2, dir: P2, r: number, foot: number, aspect: number, K: Ki
           if (m.y <= keeper.y + 0.3 || m.y >= cy - 0.5) continue;
           const t = (cy - keeper.y) / (cy - m.y); // (his shoulders, seen on the keeper's line)
           hid = Math.max(hid, Math.max(0, 1 - Math.abs(cx + (m.x - cx) * t - keeper.x) / (0.35 + 0.3 * t)));
+        }
+        // a man just past him, his body run into yours in the picture: a little further round and both read
+        if (men) for (const m of men.others) {
+          const ay = ball.y - fy * 0.3 - fx * 0.35 * side, ax = ball.x - fx * 0.3 + fy * 0.35 * side, dy = cy - ay, along = (m.x - cx) * sa + (cy - m.y) * ca, mine = (ax - cx) * sa + dy * ca;
+          if (along < mine + 0.2 || along > mine + 6) continue;
+          const sideOf = (x: number, y: number, far: number) => ((x - cx) * ca - (cy - y) * sa) / far;
+          hid = Math.max(hid, 0.6 * Math.max(0, 1 - Math.abs(sideOf(m.x, m.y, along) - sideOf(ax, ay, mine)) * mine / 0.8));
         }
         const down = e - Math.atan((2 * fr - 1) * tV), sd = Math.sin(down), cd = Math.cos(down);
         const fixed = Math.max(0, cover) * 1.4 + Math.max(0, blind) * 4 + hid * 2.2 + (Math.max(0, fov - fov0) / 26) ** 1.5 * 2 + (Math.abs(n) / 6) * 0.5 + (u / 7) * 1 + z * 0.12;

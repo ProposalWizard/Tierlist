@@ -25,7 +25,7 @@
 import { CX, GOAL_H, GOAL_W } from "../pitch";
 import { AIR } from "./airCam";
 import { bcProject, type BcCamera, type BcPoint } from "./broadcastCam";
-import { BOWL, bowlSpot, screenShare, SET_PIECE_CAM, type Match2DCamera, type SpotOf } from "./match2dCam";
+import { BOWL, bowlSpot, groundUnder, screenShare, SET_PIECE_CAM, type Match2DCamera, type SpotOf } from "./match2dCam";
 import { clearStance, shotTarget, stanceFor } from "./setPiece3d";
 import { MAN_HEIGHT_M, SIZE3D } from "./size3d";
 
@@ -422,6 +422,46 @@ export function mixSpec(a: CamSpec, b: CamSpec, u: number): CamSpec {
   const L = (p: number, q: number) => p + (q - p) * u;
   let d = b.yaw - a.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
   return { x: L(a.x, b.x), y: L(a.y, b.y), yaw: a.yaw + d * u, elevDeg: L(a.elevDeg, b.elevDeg), fov: L(a.fov, b.fov), share: Math.exp(L(Math.log(a.share), Math.log(b.share))), nx: L(a.nx, b.nx), fr: L(a.fr, b.fr) };
+}
+
+/**
+ * FURTHER BACK (camZoom.ts: ZOOM_HOME while you aim, a little less as the ball is played). `z` 0 is `s` itself, 1 the size
+ * of the whole scenario (`far`, match2dCam.ts). The play still fills the picture: the ball keeps its place on the glass, the
+ * camera looks down a little steeper so the stand starts near the top and not half way down, and it never goes so far
+ * back that the picture's bottom edge shows what is behind the stands.
+ */
+export const PULL_BACK = {
+  /** The stand ahead starts no further down than this... */
+  crowd: 0.2,
+  /** ...for a camera at most this steep (degrees); after that the ball gives way up the glass, by at most this. */
+  elevMax: 45, lift: [0.06, 0.16] as [number, number],
+  /** Metres outside the ground the bottom of the picture may show. */
+  out: 3,
+};
+export function pullBack(s: CamSpec, far: BcCamera, z: number, W: number, H: number, ground: CamGround = STADIUM_GROUND, playing = false): Match2DCamera {
+  const P = PULL_BACK, spot = { x: s.x, y: s.y }, g = manOnGlass(far, W, H, spot), end = Math.max(0.008, Math.min(s.share, g.share));
+  // the stand ahead: where a line from the ball, the way the camera looks, leaves the ground
+  const fx = Math.sin(s.yaw), fy = -Math.cos(s.yaw);
+  const reach = Math.max(1, Math.min(fx > 1e-6 ? (ground.x1 - s.x) / fx : fx < -1e-6 ? (ground.x0 - s.x) / fx : Infinity, fy < -1e-6 ? (ground.y0 - s.y) / fy : fy > 1e-6 ? (ground.y1 - s.y) / fy : Infinity));
+  const edge = { x: s.x + fx * reach, y: s.y + fy * reach };
+  const outside = (c: BcCamera) => { let o = 0; for (const nx of [-0.9, 0, 0.9]) { const q = groundUnder(c, W, H, nx, -1); o = q ? Math.max(o, ground.x0 - q.x, q.x - ground.x1, ground.y0 - q.y, q.y - ground.y1) : 99; } return o; };
+  const at = (t: number): Match2DCamera => {
+    const share = 1 / (1 / s.share + (1 / end - 1 / s.share) * t), fov = s.fov + (far.fov - s.fov) * t, nx = s.nx + (clamp(g.nx, -0.5, 0.5) - s.nx) * t;
+    const make = (elevDeg: number, fr: number) => camFromSpec({ ...s, share, fov, nx, elevDeg, fr }, W, H);
+    const starts = (c: BcCamera) => { const q = bcProject(c, W, H, edge); return q.depth > 1 ? q.fr : -1; };
+    const from = s.elevDeg + (Math.max(s.elevDeg, (far.elev / RAD)) - s.elevDeg) * t * 0.5, top = Math.max(from, P.elevMax);
+    let lo = from, hi = top;
+    if (starts(make(lo, s.fr)) <= P.crowd) hi = lo;
+    else if (starts(make(hi, s.fr)) > P.crowd) lo = hi;
+    else for (let n = 0; n < 8; n++) { const m = (lo + hi) / 2; if (starts(make(m, s.fr)) > P.crowd) lo = m; else hi = m; }
+    const e = from + (hi - from) * smooth(t / 0.3), c = make(e, s.fr), over = Math.max(0, starts(c) - P.crowd - 0.03);
+    return over > 0 ? make(e, s.fr - P.lift[playing ? 1 : 0] * (1 - Math.exp(-over / P.lift[playing ? 1 : 0])) * smooth(t / 0.3)) : c;
+  };
+  const c = at(z), room = Math.max(P.out, outside(camFromSpec(s, W, H)));
+  if (outside(c) <= room) return c;
+  let lo = 0, hi = z;
+  for (let n = 0; n < 7; n++) { const m = (lo + hi) / 2; if (outside(at(m)) <= room) lo = m; else hi = m; }
+  return at(lo);
 }
 
 // ── fingers and edges: what is under a press, and who is off the screen ────────────────────────

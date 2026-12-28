@@ -76,8 +76,8 @@ import { bcPose } from "./broadcastCam";
 import { SIZE3D } from "./size3d";
 import { worldPack, onTexturePack } from "./texturePack";
 import { SMALL_MEN } from "./smallMen";
-import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera } from "./camZoom";
-import { toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
+import { camZoom, setCamZoom, camHeightTest, zoomCamera, lerpCamera, freshCamera, ZOOM_PLAY, ZOOM_GOAL, ZOOM_EASE_S } from "./camZoom";
+import { pullBack, toGlass, GameDirector, STADIUM_GROUND, closingMen, groundSpot, camFromSpec, pickMan, edgeMark, grassToward, passMen, type CamGround, type PickMan } from "./gameCam";
 import { solveMatch2D, groundUnder, leanFor, MATCH2D, matchScale, SET_PIECE_CAM, keepDragRoom, wideFromSide, ORBIT, clampOrbit, limitOrbit, orbitMaxFor, orbitCamera, centreShare, frameTurned, solveTurnFit, easeFit, type TurnFit, showsGoal, grabsBall, BALL_GRAB, overheadClipAlong, overStand, TILT, clampTilt, tiltCamera, type Match2DCamera } from "./match2dCam";
 import { shotTarget, stanceFor, clearStance, approachSFor, runClipTime, runBlend } from "./setPiece3d";
 import { hasRunup } from "../penaltyRunup";
@@ -1787,6 +1787,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let camCut = false;
   /** The camera this frame was drawn with. */
   let camNow: Match2DCamera | null = null;
+  /** How much of the chosen distance the camera is at now (1 aiming, ZOOM_PLAY playing), on a soft spring. */
+  const zoomIn = { k: 1, v: 0, t: -1 };
   const m2 = { key: "", pick: null as { elevDeg: number; fov: number } | null, aimBall: null as { x: number; y: number } | null };
   /** The camera swipe (match2dCam.ts ORBIT): degrees turned round the ball now, where it is heading, a finger on it. */
   /** The turned camera's framing, eased frame to frame (match2dCam.ts solveTurnFit / easeFit). */
@@ -1837,7 +1839,16 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const key = `${f.kind}|${facing}|${tilt ? tilt.deg : 0}|${Math.round(W2)}|${Math.round(H2)}`;
     // a full-power drag is a length on the glass that follows from the 2D canvas's own width, whatever the picture's
     const dragPx = SET_PIECE_CAM.dragRoomW * W2, S = W === W2 ? SET_PIECE_CAM : { ...SET_PIECE_CAM, dragRoomW: dragPx / W };
-    const zoom = f.run ? 0 : camZoom(); // your dribble run has its own view (gameCam.ts RUN_CAM): no zoom, no turning
+    // your dribble run has its own view (gameCam.ts RUN_CAM): no zoom, no turning
+    let zoom = f.run ? 0 : camZoom();
+    if (gameCam && zoom > 0) {
+      // further back to look and aim, in a little as the ball is played, and still while a finger is on the picture (camZoom.ts)
+      const to = f.phase === "aim" || f.leadIn ? 1 : f.goalSide === "us" ? ZOOM_GOAL : ZOOM_PLAY, zdt = Math.max(0, Math.min(0.1, f.t - zoomIn.t));
+      if (zoomIn.t < 0 || camCut || f.run) { zoomIn.k = to; zoomIn.v = 0; }
+      else if (touch.id === -1 && !pinch.on) { const om = 2 / ZOOM_EASE_S, x = om * zdt, e = Math.exp(-x), d = zoomIn.k - to, n = (zoomIn.v + om * d) * zdt; zoomIn.v = (zoomIn.v - om * n) * e; zoomIn.k = to + (d + n) * e; }
+      zoomIn.t = f.t;
+      zoom *= zoomIn.k;
+    }
     let def: Match2DCamera | null = null;
     if (gameCam) {
       // while the build-up plays, the chance's own camera is worked out from where the CHANCE has everybody
@@ -1865,7 +1876,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // ZOOM (camZoom.ts; pinch, the Settings slider, the mouse wheel): 0 = the game camera, 1 = the whole
     // scenario, -1 = closest. It only moves the camera; it keeps between chances.
     const far = gameCam && zoom > 0 ? wideFromSide(fr2, { ax: def.ax, az: def.az, elevDeg: MATCH2D.prefElev, fov: 32 }, MATCH2D, { W, H }) : def;
-    const cz = zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
+    const cz = gameCam && zoom > 0 && director.now ? pullBack(director.now, far, zoom, W, H, ground, f.phase === "flight" || f.phase === "result") : zoom > 0 ? lerpCamera(def, far, zoom) : zoomCamera(def, far, zoom);
     const elevDeg = cz.elevDeg + camHeightTest() - (gameCam ? sDraw?.tilt ?? 0 : 0); // the camera-height test slider (0 in the game)
     const c0 = { ...cz, elevDeg, elev: (elevDeg * Math.PI) / 180 };
     const cKept = m2.aimBall && zoom !== 0 && !f.leadIn ? keepDragRoom(c0, m2.aimBall, W, H, S) : c0;
@@ -2805,6 +2816,13 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (mssDraws() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
+      cross.children[1].visible = true;
+      if (!f.landing && gameCam && fb0 && !f.leadIn && f.phase === "aim" && fb0.z < 0.3) {
+        // from this far back the ball is small and stays its real size: a ring round it finds it for you, the same size on the glass at any distance
+        const px = tmpV.set(fb0.x - CX, 0, fb0.y).applyMatrix4(camera.matrixWorldInverse).z * -Math.tan((camera.fov * Math.PI) / 360) / Math.max(1, size.h / 2);
+        cross.visible = true; cross.children[1].visible = false;
+        cross.position.set(fb0.x - CX, 0.02, fb0.y); cross.scale.setScalar(Math.max(0.6, (13 * px) / 0.45));
+      }
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
       // the crowd goes up for a goal
       if (f.goalSide === "us" && !cheered) { cheered = true; h?.cheer(1); } else if (!f.goalSide) cheered = false;
@@ -2829,7 +2847,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         };
         for (const b of list) if (b.p.root.visible) feet(b.p.root.position.x, b.p.root.position.z, 0);
         if (fb0) feet(fb0.x - CX, fb0.y, 0);
-        (window as unknown as { __engineView3dFrame?: unknown }).__engineView3dFrame = { emptyBelow: on ? 1 - low : 1, onScreen: on, offScreen: off, kind: f.kind, phase: f.phase, ballTo2d: fb0 ? to2dClient(fb0) : null, orders: f.orders ?? null, mates: matesOnGlass(f), aim: f.aim };
+        (window as unknown as { __engineView3dFrame?: unknown }).__engineView3dFrame = { you: (() => { const y = bodies.get("you"); if (!y?.p.root.visible) return null; const o = y.p.root.position, a = tmpV.set(o.x, 0, o.z).project(camera).y, b = tmpV.set(o.x, 1.8, o.z).project(camera).y; return +((b - a) / 2).toFixed(3); })(), emptyBelow: on ? 1 - low : 1, onScreen: on, offScreen: off, kind: f.kind, phase: f.phase, ballTo2d: fb0 ? to2dClient(fb0) : null, orders: f.orders ?? null, mates: matesOnGlass(f), aim: f.aim };
       }
       // frame-stepped filming (lib/star/virtualClock.ts) draws only the frames it films
       if ((window as unknown as { __view3dSkipDraw?: boolean }).__view3dSkipDraw) { leanAll(); return; }
