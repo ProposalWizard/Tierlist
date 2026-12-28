@@ -4,7 +4,7 @@ player.glb, player-buzz.glb, player-long.glb, manager.glb, anims.glb
   The approved 3D characters (Oct 2026), generated with Higgsfield for
   Knowitball and made small by scripts/people3d/build_people3d.py.
 
-toon-p1.glb .. toon-p6.glb, toon-mgr.glb, toon-mgr2.glb (+ toon-h1..h6.webp, the Settings pictures)
+toon-p1.glb .. toon-p6.glb, toon-mgr.glb (and toon-mgr2.glb, retired: tools/heads3d/retired) (+ toon-h1..h6.webp, the Settings pictures)
   "Style A" people (9 Oct 2026): six footballers and two managers in suits.
   Concept pictures made with Higgsfield's image model and turned into 3D
   with Higgsfield (Tripo H3.1 image to 3D) for Knowitball, rigged to the

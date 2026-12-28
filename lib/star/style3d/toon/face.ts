@@ -135,7 +135,7 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
     u.uTfSmile.value = Math.max(-1, Math.min(1, f.smile * 1.2));
     u.uTfMouth.value.w = Math.min(1, Math.max(0, f.gape));
     // the upper lid heavier with a frown or a sad face (lid < 1); a smile lifts the lower lid
-    u.uTfGaze.value.set(state.gaze[0], state.gaze[1], Math.min(1, Math.max(0, 1 + (f.lid - 1) * 0.6)), Math.min(0.6, f.lidLow * 0.5 + f.cheek * 0.2));
+    u.uTfGaze.value.set(state.gaze[0], state.gaze[1], Math.min(1, Math.max(0, (1 + (f.lid - 1) * 0.6) * ((p as Person3D & { lidRest?: number }).lidRest ?? 1))), Math.min(0.6, f.lidLow * 0.5 + f.cheek * 0.2));
   };
   push();
   const rig: ToonFaceRig = {

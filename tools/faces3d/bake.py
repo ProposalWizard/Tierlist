@@ -16,7 +16,7 @@ import io, json, os, struct, subprocess, sys
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); PUB = os.path.join(HERE, "../../public/star"); STEP = 0.00045
-FILES = {**{f"h{i}": f"people3d/toon-p{i}.glb" for i in range(1, 10)}, "m1": "people3d/toon-mgr.glb", "m2": "people3d/toon-mgr2.glb", "m3": "people3d/toon-mgr3.glb", **{f"w{i}": f"women3d/toon-w{i}.glb" for i in (1, 2, 3)}}
+FILES = {**{f"h{i}": f"people3d/toon-p{i}.glb" for i in range(1, 10)}, "m1": "people3d/toon-mgr.glb", "m2": "../../tools/heads3d/retired/toon-mgr2.glb", "m3": "../../tools/heads3d/retired/toon-mgr3.glb", **{f"w{i}": f"women3d/toon-w{i}.glb" for i in (1, 2, 3)}}
 LM = json.load(open(os.path.join(HERE, "fronts/landmarks.json")))
 
 def glb(path):

@@ -53,7 +53,7 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h4: { beard: ["none"], textures: S, from: 19, to: 99, places: [...EURO, "latin", "middleEast", "southAsia"] },          // (a day's stubble is part of his picture: not a boy's)
   h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2, places: [...EURO, "eastAsia", "southEastAsia"] },
   h6: { beard: ["none", "own"], textures: S, from: 18, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia", "southEastAsia"] },
-  h10: { off: true, beard: ["none"], textures: C, from: 0, to: 60, places: [...BLACK, "pacific", "northAfrica"] },
+  h10: { beard: ["none"], textures: C, from: 0, to: 60, places: [...BLACK, "pacific", "northAfrica"] },
   h11: { beard: ["none"], textures: ["coily"], from: 0, to: 80, places: BLACK },
   h12: { beard: ["none"], textures: ["coily"], from: 15, to: 45, places: BLACK },
   h13: { beard: ["none"], textures: ["coily"], from: 15, to: 40, places: BLACK },
@@ -67,9 +67,6 @@ export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
   h21: { beard: ["none"], textures: S, from: 39, to: 99, places: [...MED, "northEurope", "southAsia", "eastAsia"] },
   h22: { beard: ["none", "own"], textures: ["straight", "wavy", "curly", "coily"], from: 21, to: 99 },
   h23: { beard: ["none", "own"], textures: C, from: 20, to: 50, places: [...BLACK, ...MED] },
-  // (sculpted by tools/heads3d, 28 Dec 2026: a short natural crop, faded sides, a beard with a soft edge; good in any colour, grey too)
-  m2: { off: true, beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, suit: true },
-  m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, suit: true },
 };
 /** The most grey the curls and the suit heads take: past it the haircut's edge shows as a line. */
 export const DARK_MAX_GREY = 0.1;
@@ -149,14 +146,14 @@ export function allowedLook(a: LookAsked): LookGiven {
   const all = (Object.keys(ALLOWED_HEADS) as ToonHead[]).filter(fits);
   // a man with a beard keeps one where there is one to give him; so does a clean-shaven man his clean face
   const near = all.filter((h) => give(h).beard === want);
-  const from = near.length ? near : all.length ? all : [(a.age <= ALLOWED_HEADS.h1!.to ? (a.texture === "curly" || coily ? "h1" : "h2") : coily && a.suit ? "m3" : coily ? "h1" : "h6") as ToonHead];
+  const from = near.length ? near : all.length ? all : [(a.age <= ALLOWED_HEADS.h1!.to ? (a.texture === "curly" || coily ? "h1" : "h2") : coily && a.suit ? "h22" : coily ? "h1" : "h6") as ToonHead];
   return give(from[pickOf(`${a.id}#allowed`, from.length)]);
 }
 
 /** A head on its own (a saved choice, a scene that names one): itself, or the nearest one on the list for this skin (0 … 7). */
 export function allowedHead(head: ToonHead, id = "", skin = 3): ToonHead {
   if (isAllowedHead(head)) return head;
-  if (head.startsWith("m")) return "m3";
+  if (head.startsWith("m")) return "h22";
   return skin >= 5 ? "h1" : head === "h3" ? "h6" : (["h6", "h2", "h4"] as const)[pickOf(`${id}#head-allowed`, 3)];
 }
 
@@ -209,7 +206,7 @@ function byWeight<T>(a: readonly (readonly [T, number])[], r: number): T {
   for (const [v, w] of a) { x -= w; if (x < 0) return v; }
   return a[a.length - 1][0];
 }
-const mixHex = (a: string, b: string, t: number) => "#" + [1, 3, 5].map((i) => { const p = parseInt(a.slice(i, i + 2), 16); return Math.round(p + (parseInt(b.slice(i, i + 2), 16) - p) * t).toString(16).padStart(2, "0"); }).join("");
+export const mixHex = (a: string, b: string, t: number) => "#" + [1, 3, 5].map((i) => { const p = parseInt(a.slice(i, i + 2), 16); return Math.round(p + (parseInt(b.slice(i, i + 2), 16) - p) * t).toString(16).padStart(2, "0"); }).join("");
 /** [Slim, Strong, Tall] by position: keepers and centre-backs tall, holding midfielders strong, wingers slim. */
 const BUILD = (pos = ""): [number, number, number] => /^(GK|KEEPER)$/.test(pos) ? [1, 2, 6] : /^(L|R)?CB$|^SW$/.test(pos) ? [1, 3, 5] : /DM$/.test(pos) ? [1, 6, 2] : /^(L|R)?(W?B|FB)$|^C?AM$/.test(pos) ? [4, 2, 1] : /^(L|R)(W|M)$|^W$/.test(pos) ? [6, 1, 1] : /^(ST|CF|LS|RS|LF|RF)$/.test(pos) ? [2, 3, 3] : [1, 1, 1];
 
@@ -245,7 +242,7 @@ export function wholeLook(asked0: Who): WholeLook {
     return !r.off && r.textures.includes(texture) && (!r.places || r.places.includes(place)) && age >= r.from && age <= r.to && (!r.dark || dark) && grey <= (r.maxGrey ?? 1) && (!r.suit || !!w.staff);
   });
   const beards = w.beard === undefined ? fits : fits.filter((h) => ALLOWED_HEADS[h]!.beard.includes(w.beard ? "own" : "none"));
-  const all = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "m3" : "h1") : "h6") as ToonHead];
+  const all = beards.length ? beards : fits.length ? fits : [(curls ? (w.staff ? "h22" : "h1") : "h6") as ToonHead];
   // (a real man: the heads with his kind of haircut, when there is one)
   const his = real ? REAL_HEADS[real.hairStyle ?? ""] : undefined, near = his ? all.filter((h) => his.includes(h)) : [], from = near.length ? near : all;
   // (each head has its own number for him and the highest wins, so a head that joins or leaves the list moves as few people as possible)

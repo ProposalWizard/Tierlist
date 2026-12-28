@@ -167,7 +167,7 @@ import { careerScene } from "@/lib/star/musicMoments";
 import { getTuning } from "@/lib/star/tuningStore";
 import { starsNow, starStatus, matchStarPoints, withStars, starGain, starTitle } from "@/lib/star/starPoints";
 import { clubTheme } from "@/components/star/ui";
-import { POSITION_NAMES, matchdayFor } from "@/lib/star/teamsheet";
+import { POSITION_NAMES, matchdayFor, opponentStartingXI } from "@/lib/star/teamsheet";
 import DashboardShell, { type NavTab } from "@/components/star/DashboardShell";
 import DashboardStats from "@/components/star/DashboardStats";
 // Swipe home screens — Stats · Home · Training (v0.15 item 34).
@@ -4667,7 +4667,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
         <PcMatchLayout career={career}>
-          <Match3DLayer wide people={(career.squad ?? []).filter(p => p.position !== "GK").slice(0, 14).map(p => p.id)} place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
+          <Match3DLayer wide people={(career.squad ?? []).filter(p => p.position !== "GK").slice(0, 14).map(p => p.id)} rivals={() => (opponentStartingXI(intlMatchCareer ?? career, nextFixture) ?? []).map(p => p.id)} place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
             canCurve={canCurve}

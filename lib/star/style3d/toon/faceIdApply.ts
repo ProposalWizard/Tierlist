@@ -25,7 +25,7 @@ import { TOON_PAINTED_BEARD, wearOwnBeard } from "./faceClean";
 import { BEARD_STYLES, type FaceId } from "./faceId";
 import { NEW_HEADS } from "./newHeads";
 import { faceById } from "../../people/faces";
-import { wearMould } from "./mould";
+import { wearMould, facePull } from "./mould";
 import { growBeard } from "./beardGrow";
 import { BEARD_AXIS, BEARD_FIT, wearBeard } from "./beardShell";
 import type { FaceShape } from "./faceShape";
@@ -166,7 +166,10 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   const u = p.u as Record<string, { value: any }>; // eslint-disable-line @typescript-eslint/no-explicit-any
   if (!lm || !u.uFiLm1) return false;
   const man = /^[hm]\d/.test(p.toonHead) && !/^toon-[wk]\d/.test(String(p.meta.file ?? "")), bald = (u.uHairCut?.value.x ?? 0) >= 0.85;
-  if (man) wearMould(T, p, opts.exact ? undefined : f.mould);   // (his face's shape, before anything else is put on it)
+  if (man) wearMould(T, p, opts.exact ? undefined : f.mould, facePull(f.ageLook?.looks));   // (his face's shape, before anything else is put on it)
+  (p as Person3D & { lidRest?: number }).lidRest = man && !opts.exact ? 1 - 0.2 * facePull(f.ageLook?.looks) : 1;   // (an older man's upper lids rest lower: face.ts)
+  // (dressPerson3d judges eyes by his hair's colour, and grey hair read as fair: a brown-eyed man's eyes turned blue with age)
+  if (man && !opts.exact && f.age > 0.4 && /brown/i.test(f.irisName) && u.uIrisBrown) u.uIrisBrown.value = 1;
   setAgeBody(p, f.ageLook?.body ?? null);
   if (f.noBun && !opts.exact) dropBun(T, p, lm);
   if (!opts.noMould && !opts.light && !opts.exact) {

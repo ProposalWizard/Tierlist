@@ -53,7 +53,7 @@ import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
 import { knownPerson } from "../people/known";
 import { storyDraw, storyHeads, storyKit, storyMan, storyNumber, storyOn } from "../storyMode/match/people"; // story mode only: null in the real game
-import { TOON_PLAYER_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
+import { TOON_PLAYER_HEADS, TOON_ALL_HEADS, toonBodyFor, toonHeadFor, toonHairFor, toonSkinFor, toonYou, type ToonHead } from "./toon/bodies";
 import { strideKey } from "../three3d/stride";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { createSkillPlay } from "./skillPlay";
@@ -199,6 +199,8 @@ type Body = {
   /** The real player he is (EngineFrameFigure.who); absent: a slot with nobody named in it. */
   who?: string;
   p: Person3D; play: ClipPlayer; look: PersonLook;
+  /** His own head, while it is on its way (`fetchHead`). */
+  headDue?: ToonHead;
   sid: string; as?: string; kitKey: string; faceUrl?: string; faceAsked?: boolean;
   x: number; y: number; vx: number; vy: number; yaw: number;
   state: string; onceLeft: number; lastAct: number; kicking: boolean;
@@ -303,8 +305,12 @@ export async function createEngineView(container: HTMLElement, o: { def: StyleDe
   const body = people3dLook();
   // Settings → Look → "Players in a 3D match" (toon/matchLook.ts): realistic players by default; Style A stays in cut scenes
   const mStyle = matchPlayerStyle();
+  // ONLY THE HEADS ITS MEN WEAR (28 Dec 2026): yours and those of the men named in `people` (both squads). It was every head there is,
+  // 2.7 MB at sixteen of them. A man nobody named (a mode that does not say who plays keeps them all) has his fetched when he appears.
+  const named = mStyle === "new" && matchPlayersStyleLook() === "styleA" && !storyOn() && o.people?.length ? o.people : null;
+  const headsIn: ToonHead[] = named ? Array.from(new Set([toonYou().head, ...named.map((id) => playerLookFor({ id }).head)])) : [...TOON_PLAYER_HEADS, ...(storyOn() ? storyHeads() : [])];
   const [model, animG, fb] = await Promise.all([
-    loadPeople3d(loader, "player", body, storyOn() ? [...TOON_PLAYER_HEADS, ...storyHeads()] : TOON_PLAYER_HEADS, mStyle), loadPeople3d(loader, "anims", body), // a match has no suits: the six player heads only
+    loadPeople3d(loader, "player", body, headsIn, mStyle), loadPeople3d(loader, "anims", body),
     loadAnims3d(loader, "football").catch(() => null),
   ]);
   // the men's own faces and hairlines (toon/matchFace.ts); on Low they keep the head file's
@@ -763,7 +769,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const spares = { push: (p: Person3D) => bin(p.toonHead).push(p), pop: () => Array.from(spareBins.values()).find((l) => l.length)?.pop() };
   let built = 0;
   const buildShell = (th?: ToonHead) => {
-    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? TOON_PLAYER_HEADS[built % TOON_PLAYER_HEADS.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
+    const p = makePerson3d(THREE, SK, model, animG, { outline: prof.outlines && !noInk ? 0.005 : 0, outlinePx: menOutlinePx > 0 ? menOutlinePx : undefined, castShadow: prof.shadows, toonHead: toonOn ? (th ?? headsIn[built % headsIn.length]) : undefined, toonBody: toonOn ? "c1" : undefined, toonLook: homeLook });
     giveRun(p); if (fb) addClips(THREE, p, fb as any);
     homeLight(p);
     cullWhole(THREE, p.root); // off-screen men are not drawn (three3d/cullPeople.ts)
@@ -791,7 +797,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const manLook = (sid: string, who = sid) => playerLookFor({ id: who, position: sid === "keeper" ? "GK" : undefined });
   const headOf = (sid: string): ToonHead | undefined => (toonOn ? storyMan(sid)?.head ?? (sid === "you" ? toonYou().head : homeMen ? manLook(sid).head : toonHeadFor(sid)) : undefined);
   const spareQueue = toonOn && homeMen && !storyOn() && o.people?.length
-    ? [toonYou().head, ...o.people.slice(0, Math.max(6, SPARE_TARGET) - 1).map((id) => manLook("mate0", id).head)]
+    ? [toonYou().head, ...o.people.slice(0, 14).map((id) => manLook("mate0", id).head)]
     : LIKELY_SIDS.slice(0, Math.max(6, SPARE_TARGET)).map(headOf);
   for (let i = 0; i < 6 && spareQueue.length; i++) spares.push(buildShell(spareQueue.shift()));
   const topUpSpares = () => { if (spareQueue.length && built < SPARE_TARGET + 6) spares.push(buildShell(spareQueue.shift())); };
@@ -924,6 +930,21 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const k = fbHipsY > 0 ? hipsRest / fbHipsY : 1;
     return { p, play, look, sid, kitKey: `${shirt}|${shorts}`, x: 0, y: 0, vx: 0, vy: 0, yaw: 0, state: mo ? first : "idle", onceLeft: 0, lastAct: -1, kicking: false, seen: 0, init: false, k, idleOff, rate, turnReady: 0, footAt };
   };
+  /** A man whose head was not fetched: he plays in one that was, for the moment it takes, and is then made again in his own. */
+  const lateHeads = new Set<ToonHead>();
+  const fetchHead = (b: Body, h: ToonHead) => {
+    b.headDue = h;
+    if (lateHeads.has(h)) return;
+    lateHeads.add(h);
+    const at = TOON_ALL_HEADS.indexOf(h), set = (model as unknown as { toonBodies: unknown[] }).toonBodies;
+    loadPeople3d(loader, "player", body, [h], mStyle).then((g) => {
+      set[at] = (g as unknown as { toonBodies: unknown[] }).toonBodies[at];
+      for (const m of list.filter((x) => x.headDue === h)) {
+        m.p.root.visible = false; root.remove(m.p.root); list.splice(list.indexOf(m), 1);
+        if (bodies.get(m.sid) === m) bodies.delete(m.sid);
+      }
+    }).catch((e) => { lateHeads.delete(h); console.warn("[match] a head did not load", h, e); });
+  };
   let bodyFrame = 0;
   const bodyFor = (sid: string, shirt: string, shorts: string, face?: string, who?: string): Body => {
     let b = bodies.get(sid);
@@ -938,7 +959,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // story mode: "you" can be Marv for one kick and Jamie for the next. Each keeps his own body
     const as = sid === "you" ? storyMan(sid)?.key : undefined;
     if (as && b && b.as !== as) { bodies.delete(sid); bodies.set(`you:${b.as}`, b); b = bodies.get(`you:${as}`); if (b) { bodies.delete(`you:${as}`); bodies.set(sid, b); } }
-    if (!b) { b = makeBody(sid, shirt, shorts, who); b.as = as; b.who = who; bodies.set(sid, b); list.push(b); }
+    if (!b) { b = makeBody(sid, shirt, shorts, who); b.as = as; b.who = who; bodies.set(sid, b); list.push(b);
+      if (named && sid !== "you") { const h = manLook(sid, who).head; if (b.p.toonHead && b.p.toonHead !== h) fetchHead(b, h); } }
     const key = `${shirt}|${shorts}`;
     if (b.kitKey !== key) { b.kitKey = key; b.look.kit = storyKit(shirt, shorts) ?? { shirt, trim: shorts }; dressPerson3d(THREE, b.p, b.look); }
     if (face && face !== b.faceUrl) {

@@ -14,7 +14,6 @@ import { buildMessages } from "../../lib/star/phoneUnread";
 import { setPieceTalkDue } from "../../lib/star/setPieceTalk";
 import { setPieceDuties } from "../../lib/star/setPieces";
 import { storyPersonLook } from "../../lib/star/storyPeople";
-import { toonHeadIsSuit } from "../../lib/star/style3d/toon/bodies";
 import { fixtureWeekday } from "../../lib/star/calendar";
 import type { CareerState, StarPlayer } from "../../lib/star/types";
 
@@ -57,9 +56,9 @@ check(!homeHides({ ...c, unlocks: undefined }).stats && !homeHides({ ...c, unloc
   const day = fixtureWeekday(c.player.startYear, c.season, f.week, f.kind, "national_league_north");
   check(beatText(c, "boots", day).line.startsWith(`First game on ${day}?`) && beatText(c, "boots").line.startsWith("First game coming up?"), `he names the day (${day})`);
   check(storyPersonLook(c, "mate").id === storyMate(c)!.id, "the team-mate has the same face as on his card");
-  const suits = (["gaffer", "chairman", "agent"] as const).map((w) => storyPersonLook(c, w).look.head);
-  check(suits.every(toonHeadIsSuit) && suits[0] !== suits[1], "the gaffer and the chairman wear suits and are two different men");
-  check(!toonHeadIsSuit(storyPersonLook(c, "physio").look.head), "the physio is in kit");
+  const suits = (["gaffer", "chairman", "agent"] as const).map((w) => storyPersonLook(c, w).look);
+  check(suits.every((l) => !!l.suit) && new Set(suits.map((l) => l.head)).size === 3, `the gaffer, the chairman and the agent wear suits and are three different men (${suits.map((l) => l.head)})`);
+  check(!storyPersonLook(c, "physio").look.suit, "the physio is in kit");
   check(!beatText(c, "candeal").person && !beatText(c, "starpass").person, "the club shop and the Star Pass are not people");
 }
 check(lockHint(c, "shop") === "After your third game", "Shop lock line says game 3");

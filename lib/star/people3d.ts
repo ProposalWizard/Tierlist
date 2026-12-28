@@ -52,8 +52,9 @@ import { toonProportions, warpToonBody, type ToonPropId } from "./style3d/toon/p
 import { SMALL_INK } from "./style3d/smallMen";
 import { PHOTO_FACES } from "./faceStyle";
 import { wearOwnBeard } from "./style3d/toon/faceClean";
-import { wearMould } from "./style3d/toon/mould";
+import { wearMould, facePull } from "./style3d/toon/mould";
 import { brownEyes, allowedCut, allowedHair, allowedHead, wholeLook, type WholeLook } from "./people/allowedLooks";
+import { yourSquadIds } from "./people/known";
 import { kitPatternFor, KIT_PATTERN_CODE, type KitPattern } from "./style3d/toon/kitPattern";
 import type { ToonHair } from "./style3d/toon/hairStyles";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, RELAXED_FINGERS_DEG } from "./three3d/runPosture";
@@ -325,6 +326,8 @@ export function loadPeople3d(loader: { loadAsync(url: string): Promise<unknown>;
  * from memory instead of the network and the unpacker. The exact calls the
  * scenes make, so they hit this page's cache. Speed job B, 9 Oct 2026.
  */
+/** The heads worth having before anybody asks: yours and your first ten team-mates' (every head there is came to 2.9 MB). */
+const earlyHeads = (): ToonHead[] => Array.from(new Set([toonYou().head, ...yourSquadIds().slice(0, 10).map((id) => allowedHead(toonHeadFor(id)))]));
 /** The files loadPeople3d(…, "player") and (…, "anims") fetch under the current Settings (for the early download). */
 export function people3dFiles(): string[] {
   // the packed twin where the scenes will ask for it (three3d/ktx2.ts)
@@ -337,7 +340,7 @@ function people3dPlainFiles(): string[] {
   const anims = (body === "new" ? ONEBODY_FILES : PEOPLE3D_FILES).anims;
   const plain = body === "new" && humanBodyLook() === "human" ? HUMAN3D_FILE : (body === "new" ? ONEBODY_FILES : PEOPLE3D_FILES).player;
   // the 3D match draws realistic players (toon/matchLook.ts) while the rest of the game is Style A: fetch both
-  if (playerStyleLook() === "new") return [...[...TOON_PLAYER_HEADS, ...TOON_SUIT_HEADS].map((h) => toonFileFor(h)), ...(matchPlayerStyle() === "old" ? [plain] : []), anims];
+  if (playerStyleLook() === "new") return [...earlyHeads().map((h) => toonFileFor(h)), ...(matchPlayerStyle() === "old" ? [plain] : []), anims];
   return [plain, anims];
 }
 let warming: Promise<void> | null = null;
@@ -350,7 +353,7 @@ export function warmPeople3d(): Promise<void> {
       const loader = await withMeshopt(new GLTFLoader());
       const body = people3dLook();
       await loadPeople3d(loader, "anims", body);
-      await loadPeople3d(loader, "player", body);
+      await loadPeople3d(loader, "player", body, earlyHeads());
     })().catch((e) => { warming = null; console.warn("3D people warm-up skipped", e); });
   }
   return warming;
@@ -874,7 +877,7 @@ export function makePerson3d(
     }
   }
   const person: Person3D = { ...(whole ? { whole } : {}), root, body, outline, bones, mixer, actions, meta, u, hand, base, rest, hipsRest, unit, fingers, toon, toonHead, toonKey: toon && toonHead ? toonKey(toonHead, toon) : undefined, you: !!opts.you, prop: prop?.id, stance };
-  if (whole) wearMould(T, person, whole.face);
+  if (whole) wearMould(T, person, whole.face, facePull(whole.age));
   if (toonHead && fingers) {
     // Style A: relaxed hands from the start (the clips never move a finger); poseClips keeps them
     const relaxed = fingersDeg(RELAXED_FINGERS_DEG);

@@ -272,7 +272,7 @@ if (fs.existsSync(new URL("../../lib/star/style3d/fit/hairMatch.ts", import.meta
   const { hairFitsScalp, hairMatchOf } = await import("../../lib/star/style3d/fit/hairMatch");
   const { TOON_HAIR_BASE, TOON_HAIR_LIFT } = await import("../../lib/star/style3d/toon/hairStyles");
   const { TOON_FILES } = await import("../../lib/star/style3d/toon/bodies");
-  const SCALP_FILE: Record<string, string> = { h3: "toon-p3", m2: "toon-mgr2" };
+  const SCALP_FILE: Record<string, string> = { h3: "toon-p3" };
   const fileOf = (h: string) => TOON_FILES[h as keyof typeof TOON_FILES].split("/").pop()!.replace(".glb", "");
   const lines: string[] = [];
   for (const [head, scalp] of Object.entries(TOON_HAIR_BASE)) {

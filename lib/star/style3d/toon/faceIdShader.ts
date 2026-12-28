@@ -170,9 +170,13 @@ export const FI_DRAW = /* glsl */ `
       float fxl = mix(0.023, fiMw0 + 0.009, ty);
       // (soft both ways and let go before the mouth: a hard outer edge drew a box round the lips of every man past forty five)
       float fold = fiBell(fiAx - fxl, 0.0042) * smoothstep(0.0, 0.3, ty) * (1.0 - smoothstep(0.45, 0.85, ty));
-      col *= fiWarm(1.0 - 0.15 * fold * min(uFiMarks.y, 1.0) * fiSk);
+      float deep = clamp((uFiMarks.y - 0.6) / 0.6, 0.0, 1.0);
+      col *= fiWarm(1.0 - (0.15 * min(uFiMarks.y, 1.0) + 0.12 * deep) * fold * fiSk);
+      // (past fifty: a short soft line down from the mouth's corner)
+      float mari = fiBell(fiAx - fiMw0 - 0.004 - 0.1 * (fiMouthY - r.y), 0.0032) * (1.0 - smoothstep(fiMouthY - 0.005, fiMouthY + 0.001, r.y)) * smoothstep(fiMouthY - 0.02, fiMouthY - 0.008, r.y);
+      col *= fiWarm(1.0 - 0.1 * mari * deep * fiSk);
       float bag = fiBell(fiAx - uFiLm1.y, uFiEye.x * 0.8) * fiBell(r.y - (fiEyeY - uFiEye.z - 0.0062), 0.003);
-      col *= fiWarm(1.0 - 0.24 * bag * uFiMarks.y * fiSk);
+      col *= fiWarm(1.0 - (0.24 + 0.1 * clamp((uFiMarks.y - 0.6) / 0.6, 0.0, 1.0)) * bag * uFiMarks.y * fiSk);
       vec2 cf = vec2(abs(fiX) - uFiLm1.y - uFiEye.x * 1.12, r.y - fiEyeY);
       float cl_ = length(cf), ca = atan(cf.y, max(cf.x, 1e-4)), cw = abs(fract(ca / 0.42 + 0.5) - 0.5) * 0.42 * cl_;
       float crow = (1.0 - smoothstep(0.0003, 0.0012, cw)) * step(abs(ca), 0.72) * step(0.0, cf.x) * smoothstep(0.003, 0.006, cl_) * (1.0 - smoothstep(0.009, 0.014, cl_));

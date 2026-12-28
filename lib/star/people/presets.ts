@@ -96,14 +96,14 @@ export const CUTS = {
 export type CutId = keyof typeof CUTS;
 
 /** Heads whose hair sits close to the skull: the only ones that may go bald or shaved. */
-export const CLOSE_CUT_HEADS: readonly ToonHead[] = ["h3", "h6", "m2", "h7", "h8", "h9", "m3"];
+export const CLOSE_CUT_HEADS: readonly ToonHead[] = ["h3", "h6", "h7", "h8", "h9"];
 /** Heads whose close cut may carry a pattern (waves, cornrows): the tight crops. */
-export const PATTERN_HEADS: readonly ToonHead[] = ["h3", "m2", "h7", "h8", "h9", "m3"];
+export const PATTERN_HEADS: readonly ToonHead[] = ["h3", "h7", "h8", "h9"];
 
 /**
  * Which hair textures a head and cut suit. The modelled hair decides: Curls (h1) is a curly or
  * coily top; Quiff, Bun, Fringe, the crop with a side part (h6) and the swept grey (m1) are
- * straight or wavy hair; the close buzz with a line-up (h3) and the fade (m2) suit every texture;
+ * straight or wavy hair; the close buzz with a line-up (h3) suits every texture;
  * bald suits everyone; waves and cornrows are coily (waves also curly) hair.
  */
 export function styleTextures(head: ToonHead, cut: HairCut, hairMesh?: ToonHair): readonly HairTexture[] {
@@ -170,20 +170,20 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
   S("mgr-continental", "Continental", MS, "suit", "latin", "wavy", "h2", "c1", 3, "black", 0.3, "clean", 48, "slate", "black", "black"),
   S("mgr-professor", "Professor", MS, "suit", "mena", "wavy", "h6", "c1", 3, "black", 0.6, "as", 58, "tan", "cream", "green", "charcoal"),
   S("mgr-fade-beard", "Fade & Beard", MS, "suit", "black", "coily", "h23", "c2", 6, "black", 0.05, "as", 44, "navy", "white", "club"),
-  S("mgr-bald-beard", "Close Crop & Beard", MS, "suit", "black", "coily", "m3", "c2", 5, "black", 0.1, "as", 50, "black", "white", "gold"),
+  S("mgr-bald-beard", "Close Crop & Beard", MS, "suit", "black", "coily", "h22", "c2", 5, "black", 0.1, "as", 50, "black", "white", "gold"),
   S("mgr-bald-clean", "Brushed-up Gaffer", MS, "suit", "white", "straight", "h2", "c3", 0, "brown", 0.5, "clean", 52, "charcoal", "paleBlue", "navy"),
   S("mgr-shaved-stubble", "Fade & Full Beard", MS, "suit", "mena", "wavy", "h6", "c1", 3, "darkBrown", 0.05, "as", 46, "blue", "white", "maroon"),
   S("mgr-young-coach", "Young Coach", MS, "suit", "white", "wavy", "h6", "c1", 2, "brown", 0.05, "as", 38, "slate", "white", "club"),
-  S("mgr-grey-fade", "Lined & Bearded", MS, "suit", "black", "coily", "m3", "c3", 7, "black", 0.08, "as", 62, "grey", "white", "black"),
+  S("mgr-grey-fade", "Lined & Bearded", MS, "suit", "black", "coily", "h22", "c3", 7, "black", 0.08, "as", 62, "grey", "white", "black"),
   S("mgr-waves", "Low Crop & Beard", MS, "suit", "black", "coily", "h11", "c2", 6, "black", 0, "as", 41, "navy", "paleBlue", "silver"),
-  S("mgr-bald-stubble", "Old Defender", MS, "suit", "white", "straight", "m3", "c2", 1, "brown", 0.1, "as", 52, "black", "white", "black"),
+  S("mgr-bald-stubble", "Old Defender", MS, "suit", "white", "straight", "h21", "c2", 1, "brown", 0.1, "as", 52, "black", "white", "black"),
   S("trk-young-boss", "Young Boss", MS, "tracksuit", "white", "straight", "h2", "c3", 0, "brown", 0.15, "as", 37, "club", "trim", "club", "black"),
   S("smt-coach-fringe", "Head Coach", MS, "smart", "eastAsian", "straight", "h5", "c1", 2, "black", 0.3, "as", 46, "navy", "white", "open", "charcoal"),
   S("mgr-chairman", "Chairman", ["staff"], "suit", "white", "straight", "h6", "c2", 0, "fair", 0.95, "clean", 68, "black", "white", "club"),
   S("mgr-director", "Director of Football", MS, "suit", "mixed", "curly", "h1", "c3", 4, "black", 0.4, "as", 50, "navy", "paleBlue", "silver"),
   S("mgr-club-doctor", "Club Doctor", ["staff"], "suit", "southAsian", "straight", "h4", "c1", 4, "black", 0.6, "clean", 59, "grey", "white", "navy"),
   // tracksuits on the kit heads (the suit mode's long sleeves and trousers), in the club's colours
-  S("trk-boss", "Tracksuit Boss", MS, "tracksuit", "black", "coily", "m3", "c2", 5, "black", 0.08, "as", 45, "club", "trim", "club", "black"),
+  S("trk-boss", "Tracksuit Boss", MS, "tracksuit", "black", "coily", "h10", "c2", 5, "black", 0.08, "as", 45, "club", "trim", "club", "black"),
   S("trk-touchline", "Touchline Coach", MS, "tracksuit", "white", "wavy", "h6", "c3", 1, "brown", 0.4, "clean", 42, "club", "trim", "club", "black"),
   S("trk-keeper-coach", "Goalkeeping Coach", MS, "tracksuit", "latin", "wavy", "h6", "c2", 3, "darkBrown", 0.2, "as", 40, "charcoal", "grey", "open", "black"),
   S("trk-physio", "Physio", ["staff"], "tracksuit", "eastAsian", "straight", "h5", "c1", 2, "black", 0.05, "as", 33, "club", "trim", "club", "navy"),
@@ -195,7 +195,7 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
   S("smt-scout", "Chief Scout", ["staff"], "smart", "southAsian", "wavy", "h4", "c1", 3, "black", 0.35, "as", 47, "green", "cream", "open", "tan"),
   S("smt-presenter", "Presenter", ["staff", "journalist"], "suit", "black", "coily", "h1", "c1", 6, "black", 0.1, "as", 40, "navy", "white", "navy"),
   S("smt-analyst", "Analyst", ["staff"], "smart", "white", "straight", "h2", "c1", 1, "fair", 0, "as", 31, "grey", "paleBlue", "open", "navy"),
-  S("smt-owner", "Owner", ["staff"], "suit", "mena", "wavy", "m3", "c2", 2, "black", 0.1, "as", 57, "burgundy", "white", "gold", "black"),
+  S("smt-owner", "Owner", ["staff"], "suit", "mena", "wavy", "h17", "c2", 2, "black", 0.1, "as", 57, "burgundy", "white", "gold", "black"),
   // agents and the press
   S("agt-super", "Super-agent", ["agent"], "smart", "mixed", "curly", "h1", "c2", 4, "black", 0.15, "as", 42, "black", "white", "open"),
   S("agt-slick", "Slick Agent", ["agent"], "smart", "white", "straight", "h2", "c1", 1, "blond", 0, "as", 36, "navy", "black", "open"),
@@ -212,10 +212,10 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
   S("fan-ultra", "Ultra", ["fan"], "casual", "white", "wavy", "h6", "c2", 2, "black", 0, "as", 27, "black", "black", "club", "black"),
   // (more managers, coaches, agents, press and fans)
   S("mgr-veteran-gaffer", "Veteran Gaffer", MS, "suit", "white", "straight", "h6", "c2", 1, "fair", 0.9, "clean", 66, "charcoal", "white", "maroon"),
-  S("mgr-elder-statesman", "Elder Statesman", MS, "suit", "black", "coily", "m3", "c3", 6, "black", 0.1, "as", 67, "navy", "white", "gold"),
+  S("mgr-elder-statesman", "Elder Statesman", MS, "suit", "black", "coily", "h11", "c3", 6, "black", 0.1, "as", 67, "navy", "white", "gold"),
   S("mgr-weathered-boss", "Weathered Boss", MS, "suit", "white", "wavy", "h4", "c2", 2, "darkBrown", 0.6, "clean", 60, "black", "white", "silver"),
   S("trk-locs-coach", "Locs Coach", MS, "tracksuit", "black", "coily", "h12", "c2", 6, "black", 0.15, "as", 43, "club", "trim", "club", "black"),
-  S("mgr-locs-boss", "Fade & Charcoal", MS, "suit", "black", "coily", "m3", "c3", 7, "black", 0.08, "as", 49, "charcoal", "white", "club"),
+  S("mgr-locs-boss", "Fade & Charcoal", MS, "suit", "black", "coily", "h10", "c3", 7, "black", 0.08, "as", 49, "charcoal", "white", "club"),
   S("trk-first-team-coach", "First-team Coach", MS, "tracksuit", "black", "coily", "h23", "c2", 5, "black", 0.05, "as", 39, "club", "trim", "club", "black"),
   S("mgr-receding-gaffer", "Grey Crop & Beard", MS, "suit", "latin", "wavy", "h6", "c2", 3, "black", 0.45, "as", 53, "slate", "paleBlue", "navy"),
   S("smt-data-analyst", "Data Analyst", ["staff"], "smart", "mixed", "coily", "h1", "c1", 4, "darkBrown", 0, "as", 29, "grey", "white", "open", "navy"),
@@ -237,7 +237,7 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
 const PLAYER_VARIANTS: readonly [ToonHead, CutId, string][] = [
   ["h1", "as", "Curls"], ["h2", "as", "Quiff"], ["h4", "as", "Swept Back"], ["h5", "as", "Fringe"], ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"],
   ["h12", "as", "Short Locs"], ["h14", "as", "Curly Top"], ["h15", "as", "Long & Beard"], ["h15", "clean", "Long & Swept"],
-  ["h11", "as", "Afro"], ["h13", "as", "Braids"], ["h16", "as", "High Top"], ["h17", "as", "Slick Back"], ["h18", "as", "Man Bun & Beard"], ["h18", "clean", "Man Bun"],
+  ["h10", "as", "Short Fade"], ["h11", "as", "Afro"], ["h13", "as", "Braids"], ["h16", "as", "High Top"], ["h17", "as", "Slick Back"], ["h18", "as", "Man Bun & Beard"], ["h18", "clean", "Man Bun"],
   ["h22", "as", "Shaved & Beard"], ["h22", "clean", "Shaved"],
   ["h19", "as", "Tied Locs"], ["h23", "as", "Curls & Beard"], ["h23", "clean", "Tight Curls"],
 ];
