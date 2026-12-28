@@ -22,6 +22,7 @@ PRO-TEAM-009 | Before shipping a patch note, run scripts/patch-notes/squeeze-med
 RUL-3D-018 | "The 3D roadmap: Unreal with Blender as the workshop for people and movement, Unreal films for fixed story scenes, and a full Unreal or Unity game as the final destination, decided by a small test." | three-d,process,team
 RUL-3D-019 | "3D match camera distance: aim from the middle view so you see the whole chance, then move in close as the ball is played; no switch." | three-d,team
 RUL-3D-020 | "No paid 3D models or animations: use free ones whose licence allows a commercial game, or make our own. Do not look at or suggest paid packs." | three-d,ui,team
+RUL-3D-021 | "Keep the current 3D models: no complete rebuild. Fix sizes, and make cut scenes, faces, clothes and logic steadier. The shared plan for every chat is SHARED_WITH_OTHER_CHATS.md." | three-d,process,team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team
