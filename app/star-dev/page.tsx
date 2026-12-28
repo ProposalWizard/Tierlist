@@ -33,7 +33,7 @@ import { setMediaUpdate } from "@/lib/star/media/updateFlags";
 import type { GoalTrack } from "@/lib/star/goalClip/track";
 import {
   saveCareer, clearCareer, saveStarPhase, loadStarPhase, saveCareerToCloud,
-  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
+  clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
   syncSlotsFromCloud, cloudIsAheadOfDevice,
   peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
@@ -42,8 +42,12 @@ import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/l
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
 import { createClient } from "@/lib/supabase/client";
 import { PACKED_APP } from "@/lib/app/packed";
+import { APP_SIGN_IN } from "@/lib/app/signInState";
+import { appWelcomeDue } from "@/lib/app/welcome";
+import { appPlace } from "@/lib/auth/signInPlaces";
 import { appBackupOn } from "@/lib/app/signInState";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { everyoneIsTeam, offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { openingSlot } from "@/lib/star/testCareerDoor";
 // Guest accounts + ad landing pages (25 Oct 2026). All of it is off unless
 // NEXT_PUBLIC_GUEST_ACCOUNTS=on: see lib/guest/config.ts.
 import { guestAccountsOn, isGuestUser } from "@/lib/guest/config";
@@ -867,6 +871,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
    * left it.
    */
   const [titleOpen, setTitleOpen] = useState(true);
+  /** The phone app's first screen (lib/app/welcome.ts): only in an app built with sign-in, on a phone with no career. */
+  const [appWelcome, setAppWelcome] = useState(APP_SIGN_IN);
   // What the account paid for, put into the career on Home (lib/star/gemShop.ts). Never behind the opening or the main menu.
   // The Load Game list shows this device's copies. Opening it brings every
   // other slot up to the cloud's version (storage.ts syncSlotsFromCloud), then
@@ -968,7 +974,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         if (PACKED_APP || offlineDevPlayEnabled()) {
           setSignedIn(true);
           scopeRef.current = ANON_SCOPE;
-          const anonSlot = loadActiveSlot(ANON_SCOPE);
+          const anonSlot = await openingSlot(ANON_SCOPE);
           activeSlotRef.current = anonSlot;
           setActiveSlotState(anonSlot);
           await loadCareerIntoState(anonSlot);
@@ -988,7 +994,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         const { moved } = moveGuestSavesInto(user.id);
         if (moved.length) saveActiveSlot(user.id, moved[0]);
       }
-      const slot = loadActiveSlot(scopeRef.current);
+      const slot = await openingSlot(scopeRef.current);
       activeSlotRef.current = slot;
       setActiveSlotState(slot);
       await loadCareerIntoState(slot);
@@ -4030,6 +4036,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     );
   }
 
+  if (APP_SIGN_IN && appWelcome && titleOpen && !career && appWelcomeDue(listSaveSlots(scopeRef.current))) {
+    return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
+  }
+
   if (hallOpen) {
     return <HallOfFame account={scopeRef.current} onBack={() => setHallOpen(false)} />;
   }
@@ -4062,7 +4072,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onStory={storyModeHere() ? () => setStoryOpen(true) : undefined}
         onHallOfFame={() => setHallOpen(true)}
         hallCount={hallCount}
-        showPlayArea={offlineDevPlayEnabled()}
+        showPlayArea={everyoneIsTeam()}
       />
     );
   }
