@@ -3,6 +3,7 @@
  *
  *   cd mobile && npm run www            (after `npm run pack`)
  *   node mobile/scripts/build-www.mjs --skip-build   (reuse the last app build)
+ *   node mobile/scripts/build-www.mjs --test         (with the robots' helpers on; never for a real upload)
  *
  * 1. Builds the game alone as plain files (KIB_APP_BUILD=1, next.config.mjs:
  *    only `*.app.tsx` pages, no server) into .next-app/.
@@ -20,6 +21,8 @@ const MOBILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(MOBILE, "..");
 const BUILT = path.join(ROOT, ".next-app");
 const WWW = path.join(MOBILE, "www");
+// The test helpers go in only when asked for by name: a flag left in .env.local must never reach a player's phone (28 Dec 2026).
+const TEST = process.argv.includes("--test");
 const PACKED = path.join(MOBILE, "packed");
 
 // Website-only files in public/: never read by the game (checked 5 Nov 2026).
@@ -44,7 +47,7 @@ if (!process.argv.includes("--skip-build")) {
   fs.rmSync(PARKED, { recursive: true, force: true });
   if (fs.existsSync(SITE)) fs.renameSync(SITE, PARKED);
   try {
-    execSync("npx next build", { cwd: ROOT, stdio: "inherit", env: { ...process.env, KIB_APP_BUILD: "1" } });
+    execSync("npx next build", { cwd: ROOT, stdio: "inherit", env: { ...process.env, KIB_APP_BUILD: "1", NEXT_PUBLIC_STAR_OFFLINE_DEV: TEST ? "1" : "0" } });
   } finally {
     fs.rmSync(SITE, { recursive: true, force: true });
     if (fs.existsSync(PARKED)) fs.renameSync(PARKED, SITE);

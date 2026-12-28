@@ -2,6 +2,12 @@
 import os,sys,json,math,numpy as np;D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D);import track as K
 from mathutils import Vector,Quaternion
 seed=int(os.environ.get('MSEED','22'));WK=D+'/../../../../.recordings/last-to-win/marbles';R=np.load(f'{WK}/run_{seed}.npz');P,G=R['P'],R['G'];FIRST=float(R['first']);HARR,HOP=[float(x) for x in R['half']];n_=int(FIRST*60)
+# a proper photo finish: the second marble closes up over the last two seconds, down the open side of the track (ball, metres, start, end before the line)
+NUDGE={17:(14,.60,2.6,.15)}.get(seed)
+if NUDGE:
+    P=P.copy();G=G.copy();_q,_d,_a,_b=NUDGE;_u=np.clip(((np.arange(len(P))+1)/60-(FIRST-_a))/(_a-_b),0,1);_u=_u*_u*(3-2*_u)*_d;P[:,_q,:3]+=_u[:,None]*np.asarray(K.T[-1],float)[None];G[:,_q]+=_u[:len(G)]
+    _o=P[:,int(R["G"][n_-1].argmax()),:3]-P[:,_q,:3];_y=np.sqrt(np.maximum(0,1.02-_o[:,0]**2-_o[:,2]**2))-np.abs(_o[:,1]);_y=np.where(_u>0,np.maximum(0,_y),0);_y=np.array([_y[max(0,i-9):i+10].max() for i in range(len(_y))]);_y=np.convolve(np.pad(_y,9,mode='edge'),np.ones(19)/19,'valid')      # and a little wider, so the two never overlap
+    P[:,_q,1]-=np.sign(_o[int(FIRST*60)-1,1])*_y
 CROSS=next(i for i in range(n_-90,len(G)) if G[i].max()>K.LEN-12.5)/60 if False else FIRST
 RANK=[int(q) for q in np.argsort(-G[n_-1])];CAST=['ARSENAL','MAN CITY','LIVERPOOL','CHELSEA','BRIGHTON','MAN UNITED','SPURS','VILLA','LEEDS','NEWCASTLE','PALACE','HULL','BRENTFORD','BOURNEMOUTH','EVERTON','FOREST','FULHAM','COVENTRY','SUNDERLAND','IPSWICH'];NAME=[None]*20
 # who is which ball, run by run: the balls that lead get the clubs with the best known chants. Anyone left over fills the gaps.
