@@ -34,6 +34,8 @@ export type BeardStyle = "none" | "stubble" | "heavyStubble" | "boxed" | "full" 
 
 /** One person's face. Lengths in metres on the head (rest pose); shares 0..1 unless said. */
 export interface FaceId {
+  /** His face's shape (people/faces.ts), bent into the head file; left out: the file's own. */
+  mould?: string;
   // ── eyes (12) ──
   eyeShape: EyeShape;
   /** Half the opening's width; how far it opens above and below its centre line. */
@@ -285,6 +287,8 @@ export function lipOn(skin: string, own = 0): string {
 }
 
 export interface FaceIdContext {
+  /** Which of people/faces.ts he has (`wholeLook` knows). */
+  mould?: string;
   /** His skin as painted (sRGB hex) and his hair colour (with its grey). */
   skin: string;
   hair: string;
@@ -432,7 +436,7 @@ function ownFace(id: string, heritage: string, ctx: FaceIdContext): FaceId {
     freckles, age: 0, blush: light > 0.45 ? clamp(0.25 + 0.35 * j("blush"), [0, 0.7]) : clamp(0.1 + 0.15 * j("blush"), [0, 0.3]),
     mole: moleOn ? 1 : 0, moleX: [0.034, -0.03, 0.022, -0.04][moleSpot] + 0.004 * j("molex"), moleY: [0.03, 0.012, -0.022, 0.045][moleSpot] + 0.003 * j("moley"),
     ...beardFor(id, ctx.beard, u),
-    faceType, faceBuild, shape,
+    faceType, faceBuild, shape, ...(ctx.mould ? { mould: ctx.mould } : {}),
   };
 }
 

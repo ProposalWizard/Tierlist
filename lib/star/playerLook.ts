@@ -62,6 +62,8 @@ export interface PlayerLook {
   browDark: number;
   /** What he wears on his chin (likeness.ts). */
   beard?: "none" | "stubble" | "beard";
+  /** His face's shape (people/faces.ts). */
+  face?: string;
 }
 
 /** A squad position ("LW", "RB", "GK" …) as one of the eight roles. */
@@ -106,5 +108,5 @@ export function playerLookFor(p: PlayerLookInput): PlayerLook {
   const { head, hair, browDark } = l ?? w, { body } = w, skin = p.skin && l ? p.skin : (l ?? w).skin;
   const hairCut: HairCut = l?.hairCut ?? w.cut, beard = l?.beard ?? (w.beard ? "beard" as const : "none" as const);
   const boots = BOOTS[hashId(`${p.id}#boots`) % BOOTS.length];
-  return { head, body, height, skin, hair, boots, flair, hairCut, browDark, beard };
+  return { head, body, height, skin, hair, boots, flair, hairCut, browDark, beard, face: w.face };
 }

@@ -32,6 +32,7 @@
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
 import { ageLook, greyAt } from "./age";
+import { faceForId } from "./faces";
 import { ALLOWED_HEADS, allowedHair, allowedLook, wholeLook, type WholeLook } from "./allowedLooks";
 import { groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
@@ -236,6 +237,8 @@ export const STAFF_PRESETS: readonly PeoplePreset[] = [
 const PLAYER_VARIANTS: readonly [ToonHead, CutId, string][] = [
   ["h1", "as", "Curls"], ["h2", "as", "Quiff"], ["h4", "as", "Swept Back"], ["h5", "as", "Fringe"], ["h6", "as", "Crop & Beard"], ["h6", "clean", "Crop"],
   ["h12", "as", "Short Locs"], ["h14", "as", "Curly Top"], ["h15", "as", "Long & Beard"], ["h15", "clean", "Long & Swept"],
+  ["h10", "as", "Fade"], ["h11", "as", "Afro"], ["h13", "as", "Braids"], ["h16", "as", "High Top"], ["h17", "as", "Slick Back"], ["h18", "as", "Man Bun & Beard"], ["h18", "clean", "Man Bun"],
+  ["h19", "as", "Tied Locs"], ["h22", "as", "Shaved & Beard"], ["h23", "as", "Curls & Beard"], ["h23", "clean", "Tight Curls"],
 ];
 const BUILD_WORD: Record<ToonBody, string> = { c1: "Slim", c2: "Strong", c3: "Tall" };
 const EXTRAS: readonly PlayerExtra[] = ["none", "sleeves", "none", "tape", "none", "headband", "none", "snood", "sleevesTape", "none", "tape", "none"];
@@ -417,7 +420,7 @@ export function personLook(id: string, role: PersonRole, opts: PersonLookOptions
  * One preset worn by one person (personLook's second half). `exact`: the preset as written, with
  * none of the per-person touches (the contact sheet's labelled cards).
  */
-export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, opts: PersonLookOptions & { exact?: boolean; who?: WholeLook } = {}): PersonLookResult {
+export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, opts: PersonLookOptions & { exact?: boolean; who?: WholeLook; mould?: string } = {}): PersonLookResult {
   const known = opts.known, who = opts.who;
   const exact = !!opts.exact;
 
@@ -485,7 +488,7 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
 
   const beard = beardOf(head, cut);
   const faceId = faceIdFor(exact ? preset.id : id, heritage, {
-    skin: toonSkinHex(skinIdx), hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard, faceType: fc.face, faceK: fc.k, role,
+    skin: toonSkinHex(skinIdx), hair: hairColour, hairBase: MANAGER_HAIR_COLOURS[hairId], hairId, age, beard, faceType: fc.face, faceK: fc.k, role, mould: opts.mould ?? who?.face ?? faceForId(exact ? preset.id : id, heritage, age),
   });
 
   // his hair's own kind, and how far it and his beard have grown this week (grooming.ts; a labelled card, a story's cast: as written)
