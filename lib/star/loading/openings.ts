@@ -30,8 +30,8 @@ export interface Opening {
 }
 export const OPENINGS: readonly Opening[] = [
   { id: "boot-icon-motion", name: "Icon", how: "Everyone starts with this one.", still: "/star/loading/intro-icon.webp" },
-  { id: "boot-trophy-lift", name: "Trophy lift", how: "Win your first trophy to unlock.", won: "You have won your first trophy.", still: "/star/loading/intro-trophy-1.webp" },
-  { id: "boot-trophy-roar", name: "Trophy roar", how: "Win the Golden Ball to unlock.", won: "You have won the Golden Ball.", still: "/star/loading/intro-trophy-2.webp" },
+  { id: "boot-trophy-lift", name: "Trophy lift", how: "Win your first trophy to unlock.", won: "You have won your first trophy.", still: "/star/loading/intro-lift-card.webp" },
+  { id: "boot-trophy-roar", name: "Trophy roar", how: "Win the Golden Ball to unlock.", won: "You have won the Golden Ball.", still: "/star/loading/intro-roar-card.webp" },
 ];
 export const FIRST_OPENING: OpeningId = "boot-icon-motion";
 const isOpening = (v: unknown): v is OpeningId => OPENINGS.some((o) => o.id === v);
@@ -74,9 +74,24 @@ export function withEarned(s: OpeningState, ids: OpeningId[]): OpeningState {
 /** Earned but not yet told, the first one won first. */
 export const openingNews = (s: OpeningState): OpeningId | null => s.got.find((id) => !s.told.includes(id)) ?? null;
 
-/** Run as the page is read (BootScreen): marks the opening that plays on the screen's own element, before it is drawn. */
+/** Your club's shirt, for the shirt and the ribbons of the two you win: kept beside the choice, because the opening
+ *  plays before the save is read. */
+export const OPENING_KIT_KEY = "kib-opening-kit";
+const HEX = /^#[0-9a-f]{6}$/i;
+/** null: the pictures' own white. */
+export function openingKit(): string | null {
+  try { const k = localStorage.getItem(OPENING_KIT_KEY); return k && HEX.test(k) ? k : null; } catch { return null; }
+}
+export function noteOpeningKit(shirt: string | null | undefined): void {
+  if (!shirt || !HEX.test(shirt) || shirt === openingKit()) return;
+  try { localStorage.setItem(OPENING_KIT_KEY, shirt); } catch { /* white next time */ }
+}
+
+/** Run as the page is read (BootScreen): marks the opening that plays, and your club's colour, on the screen's own element,
+ *  before it is drawn. */
 export const openingScript = `(function(){try{var r=document.currentScript.parentNode,s={};try{s=JSON.parse(localStorage.getItem(${JSON.stringify(OPENING_KEY)})||"{}")||{}}catch(e){}
-var ids=${JSON.stringify(OPENINGS.map((o) => o.id))},f=ids[0],p=ids.indexOf(s.pick)>0&&Array.isArray(s.got)&&s.got.indexOf(s.pick)>=0?s.pick:f;r.setAttribute("data-opening",p);}catch(e){}})();`;
+var ids=${JSON.stringify(OPENINGS.map((o) => o.id))},f=ids[0],p=ids.indexOf(s.pick)>0&&Array.isArray(s.got)&&s.got.indexOf(s.pick)>=0?s.pick:f;r.setAttribute("data-opening",p);
+var k=localStorage.getItem(${JSON.stringify(OPENING_KIT_KEY)});if(k&&/^#[0-9a-f]{6}$/i.test(k))r.style.setProperty("--kit",k)}catch(e){}})();`;
 
 // --- this device's copy -----------------------------------------------------
 let state: OpeningState | null = null;

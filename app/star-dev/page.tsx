@@ -182,6 +182,7 @@ import { wearsOld } from "@/lib/star/screenLooks";
 import SkillsScreen, { TRAINING_ENERGY_COST } from "@/components/star/SkillsScreen";
 import { applyLevelResult, starsOf } from "@/lib/star/trainingLevels";
 import CanvasMatch from "@/components/star/CanvasMatch";
+import PcMatchLayout from "@/components/star/PcMatchLayout";
 // The loading screens (Harry, 27 Nov 2026: "must match the section you're going into"): components/star/loading.
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
@@ -195,7 +196,7 @@ import { curtainUp } from "@/lib/star/loading/state";
 import CareerWait from "@/components/star/loading/CareerWait";
 import { goldenBalls } from "@/lib/star/menu/mainMenu";
 import { setCareerWait } from "@/lib/star/loading/careerWait";
-import { noteOpenings, openingNews, openingTold, pickOpening, useOpenings, type OpeningId } from "@/lib/star/loading/openings";
+import { noteOpeningKit, noteOpenings, openingNews, openingTold, pickOpening, useOpenings, type OpeningId } from "@/lib/star/loading/openings";
 import OpeningUnlocked from "@/components/star/OpeningUnlocked";
 import { programmeFor } from "@/lib/star/loading/programme";
 /** A lazy screen's waiting cover: its section's loading screen, from the tap (the place carries the same one on). */
@@ -938,6 +939,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => {
     noteOpenings({ trophies: trophiesWon, goldenBalls: goldenBallsWon }, ...hallEntries.map((e) => ({ trophies: e.card.trophies, goldenBalls: e.card.ballonDors })));
   }, [trophiesWon, goldenBallsWon, hallEntries]);
+  const homeShirt = career?.player.club ? clubTheme(career.player.club, career).shirt : null;
+  useEffect(() => noteOpeningKit(homeShirt), [homeShirt]);
   // Left Settings some other way (switched save, a face editor's own exit):
   // its back button goes home again, not to the title.
   useEffect(() => {
@@ -4577,7 +4580,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <PitchScope>
        <div className="min-h-screen sk-shell bg-gray-950 text-white py-4 px-3">
-        <div className="max-w-sm mx-auto">
+        <PcMatchLayout career={career}>
           <Match3DLayer wide place={matchPlace(career, nextFixture, conditionsNow)} tod={matchTodFor(career.season, nextFixture.week, career.homeCity)} hold={matchTourOn}>
           <CanvasMatch
             skills={{ power: effectivePower, technique: effectiveTechnique }}
@@ -4613,7 +4616,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
               { target: "match-speed", text: "Tap here to speed the match up" },
             ]} onDone={() => setCareer(c => (c ? markSeen(c, "match-tour") : c))} />
           )}
-        </div>
+        </PcMatchLayout>
        </div>
       </PitchScope>
     );

@@ -2992,7 +2992,7 @@ export const ADMIN_GUIDES = {
           ["A first-load name", "Opens the game's first-load opening full screen and holds it (it is drawn by the server in the game, so it opens as its own page here). Use the browser's back to return."],
           ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
           ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id. With first-load, v=auto plays the opening picked on this phone."],
-          ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH the crowd's cheer (a tap is what lets a browser make a sound; Settings → Sound effects off = no cheer). v=boot-trophy-roar starts on the roar. Nothing is saved."],
+          ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH its sound (a tap is what lets a browser make a sound; Settings → Sound effects off = no sound). v=boot-trophy-roar and v=boot-icon-motion are the other two. Nothing is saved."],
           ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Everyone starts with this one; the two trophy lifts are rewards a player unlocks (his first trophy, the Golden Ball) and picks in Settings, under Opening (lib/star/loading/openings.ts)."],
         ],
       },
@@ -3446,9 +3446,9 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. Playing here touches no career and no shared data."],
     inGame: [
-      "Nowhere yet: a test area. The career match is unchanged. Its own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
+      "The career match on a computer has this side-by-side view too, with the match on the left. This page stays a test area. The match's own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
     ],
-    dev: "app/star-pc-match-dev/{page,ElevenRadar}.tsx · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
+    dev: "app/star-pc-match-dev/page.tsx · components/star/ElevenRadar.tsx (the career match on a computer draws it too: components/star/PcMatchLayout.tsx, lib/star/pcMatch.ts) · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
   },
 
   "/star-sim90-dev": {
