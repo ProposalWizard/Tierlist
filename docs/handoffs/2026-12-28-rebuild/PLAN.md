@@ -108,3 +108,10 @@ lack of hair options / lack of hair physics - and also when it comes to cut scen
 2. At least 12 clearly different men and 6 women; no look on more than about 15% of a squad; the hidden barber cuts come back sculpted.
 3. Long hair moves (fringe, bun, ponytail, locs), near players only, nothing heavier.
 4. One person, one look: the same head, hair, skin, beard and body in the match, cut scenes, walking around, menus and shop.
+
+## Match camera: Score! Hero and Mini Soccer Star; the 2D keeps the NSS look (Harry, 28 Dec 2026)
+"camera still isn't right - think score hero and mini soccer stars - the 2d will still be nss vibes (with the new ball kick tech still)".
+Read off both games' store pictures and one play-through (by eye): the man on the ball is 12 to 20% of the picture's height, seen from
+behind, looking at the goal; the crowd is 0 to 30%. Ours now: 13% (was 8), ball 73% down, goal half the width on a long shot, crowd 14%.
+A long lens for shots, a middle one for passes, a short one for corners. gameCam.ts GAME_CAM, PULL_BACK; camZoom.ts ZOOM_HOME.
+The 2D match keeps its view from above and gets the new kick screen (full ball, goal behind).
