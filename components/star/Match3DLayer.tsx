@@ -217,7 +217,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     setKick2dReady(false);
   }, []);
   /** Put away: 3D quality went to Low, or the match is over. Its memory goes back; the painted kick screen takes over at once. */
-  const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
+  const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.preparing = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
   /**
    * Drawn unseen while the commentary is up, one picture a call: from the kick screen to the goal, then turned each way,
    * with men and a keeper in them, so everything goes to the phone's graphics then and nothing is left for when it opens.
