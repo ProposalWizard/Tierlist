@@ -4,7 +4,7 @@ import kib,bpy,track as K;from kib import *;from mathutils import Matrix
 A=sys.argv[sys.argv.index('--')+1:];seed=int(A[0]);O=dict(a.split('=',1) for a in A[1:]);WK=REPO+'/.recordings/last-to-win/marbles';TX=WK+'/tex/';SURF=REPO+'/.recordings/shorts3d/surf/'
 from cams import *            # NAME (who is which marble), the clock and the camera: shared with comp.py
 w=int(O.get('size',720));start(w,w*16//9,int(O.get('sm',6)));S=bpy.context.scene;S.eevee.use_ssr=False;S.eevee.gtao_distance=1.2;S.camera.data.clip_end=600;S.eevee.shadow_cascade_size='2048'
-sky('#1b2f6b','#070b22',1.15)
+sky('#ffb27c','#3a3f96',.80)      # sunset, so the second race does not look like the first
 P3=lambda s,x=0,z=0:Vector(K.at(s,x,z))
 def uvball(r,m,loc=(0,0,0),n=32):   # a ball that carries its picture
     V=[];F=[];U=[];nu,nv=n,n//2
@@ -28,7 +28,7 @@ D_=bpy.data
 # ---------------- the track: five stretches, five colours, bright lit edges
 SEC=[(0,95,'#19c8ff'),(95,190,'#8a5bff'),(190,262,'#ff4fa3'),(262,345,'#ff8a1f'),(345,K.LEN+9,'#ffd23a')]
 def sec(s): return next(i for i,(a,b,c) in enumerate(SEC) if s<b)
-V,F,m=K.shell();fl=mat('#e2e9f8',.36,spec=.5,key='floor');fl2=mat('#bfcbe8',.36,spec=.5,key='floor2');ck=mat('#10131f',.35,key='ck');wall=[mat(c,.30,glow=.10,spec=.5,key='w'+c) for a,b,c in SEC];M=[fl,fl2,ck]+wall;mi=[]
+V,F,m=K.shell();fl=mat('#e2e9f8',.55,spec=.3,key='floor');fl2=mat('#bfcbe8',.55,spec=.3,key='floor2');ck=mat('#10131f',.35,key='ck');wall=[mat(c,.30,glow=.10,spec=.5,key='w'+c) for a,b,c in SEC];M=[fl,fl2,ck]+wall;mi=[]
 for i in range(K.N-1):
     s=i*.5
     for j in range(m-1):
@@ -77,11 +77,27 @@ for t in(38,142,218,322):
     o=D_.objects.new('fl',None);S.collection.objects.link(o)
     for q in g: q.parent=o
     o.location=(x,y,85);o.rotation_euler=(0,math.radians(18),math.radians(R_))
-light('SUN',(60,-50,120),(0,0,20),2.6,'#fff3dc',angle=.02);light('SUN',(-70,60,80),(0,0,10),1.0,'#86a8ff',shadow=False)
+light('SUN',(80,-60,74),(0,0,20),2.9,'#ffeed8',angle=.02);light('SUN',(-70,60,80),(0,0,10),.75,'#b9b4ff',shadow=False)
 su=[o for o in S.objects if o.type=='LIGHT' and o.data.type=='SUN'][0].data;su.shadow_cascade_max_distance=95
 # ---------------- what stands in the way
 fb=mat(tex=TX+'football.png',rough=.35,spec=.5,key='fb');base=mat('#f4f6fb',.4,key='pb')
 for i,(s,x) in enumerate(K.PEG): p=P3(s,x,.55);o=uvball(.62,fb,p,28);o.rotation_euler=(i,i*1.7,i*.6);u=K.fr(s)[3];cyl(.42,.18,base,p-Vector(u)*.52,seg=20)
+BU=[];bt=mat('#ff3b6b',.25,glow=.55,spec=.8,key='bump');bw=mat('#ffffff',.25,spec=.7,key='bw')
+for i,(s,x) in enumerate(K.BUMP):      # pinball bumpers, a football on top; they jump when somebody hits them
+    _,t,r,u,_w=K.fr(s);o=D_.objects.new('bu',None);S.collection.objects.link(o);g=[cyl(.72,1.0,bt,(0,0,-.25),seg=28),cyl(.80,.16,bw,(0,0,.30),seg=28),cyl(.80,.16,bw,(0,0,-.55),seg=28),uvball(.50,fb,(0,0,.72),24)]
+    for q in g: q.parent=o
+    o.location=P3(s,x,.75);o.rotation_mode='QUATERNION';o.rotation_quaternion=Matrix((r,t,u)).transposed().to_quaternion();BU.append((o,Vector(o.location)))
+PN=[];rp=mat('#f3f5ff',.6,key='rope')
+for i,(s,A_,w_,ph) in enumerate(K.PEND):      # giant footballs swinging on ropes from a beam
+    _,t,r,u,wd=K.fr(s);wd=wd+1.3;pm=mat('#e9edf8',.4,key='gp');a_,b_=P3(s,-wd,.2),P3(s,wd,.2);Z_=Vector((0,0,1));H=8.2
+    for p in(a_,b_): cyl(.18,H,pm,p+Z_*(H/2),seg=10)
+    tube([tuple(a_+Z_*H),tuple(b_+Z_*H)],.22,pm,res=4);o=uvball(1.05,fb,(0,0,-50),40);rr_=[cyl(.045,1.,rp,(0,0,-50),seg=8) for _ in(0,1)];PN.append((o,rr_,(a_+b_)/2+Z_*H,s,A_,w_,ph,Vector(b_-a_).normalized()))
+DM=[];dc=[mat('#ffd21f',.45,glow=.12,key='dm0'),mat('#2f6bff',.45,glow=.12,key='dm1')];dk_=mat('#141a30',.5,key='dmk')
+for w_,(s,n) in enumerate(K.WALLS):      # the free-kick wall: training dummies
+    for k in range(n):
+        o=D_.objects.new('du',None);S.collection.objects.link(o);m_=dc[w_%2];g=[box((.62,.30,.95),m_,(0,0,.02),bev=.12) if True else 0,box((.86,.26,.30),m_,(0,0,.36),bev=.10),sph(.22,m_,(0,0,.78),seg=14),box((.50,.26,.42),m_,(0,0,-.60),bev=.08),box((.74,.34,.10),dk_,(0,0,-.90),bev=.03)]
+        for q in g: q.parent=o
+        o.rotation_mode='QUATERNION';DM.append(o)
 SP=[];rd=mat('#ff2d4a',.35,glow=.25,key='rd');wh=mat('#fbfcff',.35,key='wh');gd=mat('#ffc23a',.22,.6,glow=.25,spec=.9,key='gold')
 for s,x,l,sp in K.SPIN:
     g=[]
@@ -111,7 +127,7 @@ def gantry(s,word,c,w_=None):
     f=min(1.45,L_*1.55/max(4,len(word)))
     for sd in(0,180): words3d(word,f,flat(c,1.6),mid+Vector((math.sin(math.radians(rz+sd)),-math.cos(math.radians(rz+sd)),0))*.18-U_*f*.36,rot=(90,0,rz+sd),depth=0)
     GO.append([o for o in S.objects if o not in b4])
-gantry(6.4,'KICK OFF','#ffffff');gantry(K.HALF+.6,'HALF TIME','#ffd23a');gantry(120,'MATCHDAY 10','#c9b6ff');gantry(300,'MATCHDAY 30','#ffd2a6');gantry(385,'TITLE RACE','#fff0b0')
+gantry(6.4,'KICK OFF','#ffffff');gantry(K.HALF+.6,'HALF TIME','#ffd23a');gantry(112,'MATCHDAY 10','#c9b6ff');gantry(300,'MATCHDAY 30','#ffd2a6');gantry(385,'TITLE RACE','#fff0b0')
 def stripes(w_,h,n=9):
     g=[box((w_*2/n,.18,h),mat('#ffd23a',.4,glow=.2,key='sy') if q%2 else mat('#12141f',.4,key='sk'),(-w_+(q+.5)*w_*2/n,0,h/2)) for q in range(n)];o=D_.objects.new('gate',None);S.collection.objects.link(o)
     for q in g: q.parent=o
@@ -131,7 +147,7 @@ for q in range(20):
 CF=[];cr_=random.Random(8)
 for q in range(170): o=box((.17,.03,.11),flat(cr_.choice(('#ff3b4e','#ffffff','#ffd23a','#e30613','#ffffff')),1.),(0,0,-60));CF.append((o,cr_.uniform(-7,7),cr_.uniform(-7,5),cr_.uniform(5,17),cr_.uniform(1.6,3.4),cr_.uniform(0,6)))
 key_=light('AREA',(0,0,-90),(0,0,-95),260,'#ffffff',9,shadow=False);key_.rotation_mode='QUATERNION'
-out_=O.get('out',WK+'/frames');os.makedirs(out_,exist_ok=True);PRJ={}
+FRD='frames'+('' if seed==22 else f'_{seed}');out_=O.get('out',WK+'/'+FRD);os.makedirs(out_,exist_ok=True);PRJ={}
 from bpy_extras.object_utils import world_to_camera_view as wv
 def frame(f):
     v=f/30;t=rt(v);pos,rot_=marbles(t);sk=gant.shot(v)
@@ -141,6 +157,16 @@ def frame(f):
     for o,M_,sp in SP: o.rotation_quaternion=M_@Quaternion((0,0,1),sp*t)
     for o,p,u,tp in GT: o.location=p-u*2.2*ease(rng(t,tp-.02,tp+.14))
     CP.rotation_euler=(0,0,t*1.1)
+    for o,rr_,top_,s_,A_,w_,ph,ax in PN:
+        x=math.sin(t*w_+ph);c=P3(s_,A_*x,1.12+.45*x*x);o.location=c;o.rotation_euler=(0,x*.6,t*.4)
+        for sd,q in zip((-1,1),rr_): a=top_+ax*(sd*.8+A_*x*.25);d=c+Vector((0,0,.95))+ax*sd*.25-a;q.location=a+d/2;q.scale=(1,1,d.length);q.rotation_mode='QUATERNION';q.rotation_quaternion=d.to_track_quat('Z','Y')
+    for o,p in BU:
+        h=0.
+        for j in range(9):
+            pq=lerp(P[:,:,:3],t-j/60);h=max(h,(1-j/9)*float((np.linalg.norm(pq-np.array(p),axis=1)<1.42).any()))
+        o.scale=(1+.22*h,1+.22*h,1-.10*h)
+    dq,dr=dummies(t)
+    for o,c,q in zip(DM,dq,dr): o.location=c;o.rotation_quaternion=q
     far_=rt(v)<48;[setattr(o,'hide_render',far_) for o in kobs]
     x=K.KAMP*math.sin(t*2.1);dx=math.cos(t*2.1);p=P3(K.KEEP,x,.02);_,tv,rv,uv_,_w=K.fr(K.KEEP);fc=math.degrees(math.atan2(tv[1],tv[0]))
     if not far_: kp.at(p.x,p.y,fc-180+0,p.z).pose('idle' if v<VEND-.1 else 'slump_walk',t*1.2,inplace=True,lean=10);kp.feel('angry' if v<VEND else 'shock')
@@ -159,13 +185,13 @@ if __name__=='__main__':
             frame(int(VEND*30));t=FIRST;pos,ro=marbles(t)
             for q,o in enumerate(MB): o.location=pos[q];o.rotation_quaternion=ro[q]
             c=S.camera;_,t_,r_,u_,_w=K.fr(K.LEN-4.9);g=(pos[RANK[0]]+pos[RANK[1]])/2;c.data.type='ORTHO';c.data.ortho_scale=6.2;c.data.dof.use_dof=False;c.location=Vector((float(K.at(K.LEN-4.9)[0])-.25,g.y,g.z+4.6));c.rotation_mode='QUATERNION';c.rotation_quaternion=Matrix((Vector((0,-1,0)),Vector((1,0,0)),Vector((0,0,1)))).transposed().to_quaternion()
-            bpy.context.view_layer.update();json.dump({NAME[q]:[wv(S,c,MB[q].location).x*1080,(1-wv(S,c,MB[q].location).y)*1920,K.R/6.2*1920] for q in RANK[:4]},open(WK+'/photo.json','w'));shoot(WK+'/photo.jpg');print('PHOTO')
+            bpy.context.view_layer.update();_ln=wv(S,c,P3(K.LEN-4.9,0,.12));json.dump({'line':(1-_ln.y)*1920,**{NAME[q]:[wv(S,c,MB[q].location).x*1080,(1-wv(S,c,MB[q].location).y)*1920,K.R/6.2*1920] for q in RANK[:4]}},open(WK+'/'+FRD+'/photo.json','w'));shoot(WK+'/'+FRD+'/photo.jpg');print('PHOTO')
         if 'c' in O['photo']:
             c=S.camera;c.data.type='PERSP';frame(int(9*30));s0=196.;_,t_,r_,u_,_w=K.fr(s0);t_,r_,u_=Vector(t_),Vector(r_),Vector(u_);cp=P3(s0+6.6,-.1,2.3);tg=P3(s0-1.6,0,1.35)
             for q,o in enumerate(MB): o.location=(0,0,-80)
             for n_,ds,x_,rz in(('ARSENAL',1.9,-.78,.10),('MAN CITY',1.5,.62,-.25),('LIVERPOOL',.15,-1.5,.3),('MAN UNITED',-.05,-.10,-.15),('CHELSEA',.0,1.45,.2),('SPURS',-1.5,-.95,0),('NEWCASTLE',-1.5,.55,.2),('VILLA',-1.6,1.9,0),('LEEDS',-2.9,-.2,.2),('EVERTON',-2.8,1.1,0),('PALACE',-2.8,-1.6,0),('BRIGHTON',-4.2,.6,0),('FULHAM',-4.3,-.8,0)):
                 o=MB[NAME.index(n_)];o.location=P3(s0+ds,x_,.56);d_=(cp-o.location).normalized();y_=Vector((0,0,1)).cross(d_).normalized();z_=d_.cross(y_);o.rotation_quaternion=Matrix((d_,y_,z_)).transposed().to_quaternion()@Quaternion((1,0,0),rz)
-            cam(cp,tg,22,f=9,focus=P3(s0+1.6,0,.5));key_.location=cp+Vector((0,0,5));key_.rotation_quaternion=(tg-key_.location).to_track_quat('-Z','Y');shoot(WK+'/cover_raw.jpg');print('COVER')
+            cam(cp,tg,22,f=9,focus=P3(s0+1.6,0,.5));key_.location=cp+Vector((0,0,5));key_.rotation_quaternion=(tg-key_.location).to_track_quat('-Z','Y');shoot(WK+'/'+FRD+'/cover_raw.jpg');print('COVER')
         sys.exit()
     import time;a=[int(x) for x in O['frames'].split(':')] if ':' in O.get('frames','') else None;L_=range(*a) if a else [int(x) for x in O['frames'].split(',') if x];t0=time.time()
     for f in L_:
