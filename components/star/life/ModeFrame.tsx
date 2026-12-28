@@ -10,9 +10,10 @@
  * picture, never stacked above and below it. Nothing scrolls.
  *
  *  - A 3D game or a drawn game (the gym, the sprint, karting, the drive) fills the whole frame.
- *  - A game on the real match engine keeps the real match's canvas size (the drag is read against it:
- *    one-engine skill, engineProfile.ts), sat at the bottom of the screen; the room above and round it
- *    is the place it happens in (`backdrop`), so the screen is one picture edge to edge.
+ *  - A game on the real match engine (`engine`) covers NOTHING of the pitch (Harry's walkthrough, card
+ *    M60, Dec 2026: "the title and score sit on top of the goal"). Stop and the intro are a strip above
+ *    the pitch, the title and the score a bar below it, and the match fits its own height between them
+ *    (data-pitch-fit, read by CanvasMatch). Its width, which the drag is read against, stays the match's.
  *
  * Look only: nothing here reads or changes the ball, a kick or a result.
  */
@@ -52,12 +53,13 @@ export interface ModeFrameProps {
   onStop: () => void;
   allowDice?: boolean;
   onDice?: () => void;
-  /** The story's line and the energy it costs, under the title. */
+  /** The story's line and the energy it costs, under the title. An engine game passes it only before
+   *  the first kick. */
   line?: string;
   energy?: number;
   /** A scoreboard or count, laid over the top of the picture, under the title. */
   board?: ReactNode;
-  /** The game's picture. `engine`: the match canvas, sat at the bottom at its own size. */
+  /** The game's picture. `engine`: the match canvas, between the strip above and the bar below. */
   children?: ReactNode;
   engine?: boolean;
   /** Laid over the bottom of the picture (a hint, a button row). */
@@ -69,22 +71,22 @@ export interface ModeFrameProps {
   style?: CSSProperties;
 }
 
+/** The strip above an engine game's pitch and the bar below it, in px (the phone's own edges come on top). */
+const STRIP_H = 48;
+const BAR_H = 64;
+
 export default function ModeFrame(p: ModeFrameProps) {
+  if (p.engine) return <EngineFrame {...p} />;
   return (
     <div className="dd" data-activity={p.activity} data-mode-stage={p.place}
       style={{ position: "fixed", inset: 0, zIndex: 70, overflow: "hidden", background: PLACE_BACKDROP[p.place], color: "#fff", touchAction: "none", ...p.style }}>
-      {/* the picture: edge to edge, or the match's canvas sat at the bottom */}
-      <div style={p.engine
-        ? { position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center" }
-        : { position: "absolute", inset: 0 }}>
-        {p.children}
-      </div>
+      {/* the picture: edge to edge */}
+      <div style={{ position: "absolute", inset: 0 }}>{p.children}</div>
       {/* the title, Stop, the story's line and the score, laid over the top */}
       <div data-mode-hud style={{ position: "absolute", left: 0, right: 0, top: 0, zIndex: 40, padding: "max(10px, env(safe-area-inset-top)) 12px 18px", background: "linear-gradient(180deg, rgba(3,7,12,.78) 0%, rgba(3,7,12,.5) 65%, rgba(3,7,12,0) 100%)", pointerEvents: "none" }}>
         <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
           <div style={{ display: "flex", gap: 6, pointerEvents: "auto" }}>
-            {p.canStop && <button type="button" className="dd-ghost" style={{ height: 34, padding: "0 12px", fontSize: 12, borderRadius: 999, background: "rgba(0,0,0,.45)" }} onClick={p.onStop} data-stop>✕ Stop</button>}
-            {p.allowDice && p.canStop && <button type="button" className="dd-ghost" style={{ height: 34, padding: "0 10px", fontSize: 11, borderRadius: 999, background: "rgba(0,0,0,.45)" }} onClick={p.onDice} data-dice>🎲 Roll</button>}
+            <StopAndRoll {...p} h={34} />
           </div>
           <div style={{ textAlign: "right", textShadow: "0 2px 6px rgba(0,0,0,.6)" }}>
             <div className="dd-anton" style={{ fontSize: 21, lineHeight: 1, letterSpacing: ".02em", textTransform: "uppercase" }}>{p.title}</div>
@@ -99,14 +101,67 @@ export default function ModeFrame(p: ModeFrameProps) {
         )}
         {p.board && <div style={{ marginTop: 8 }}>{p.board}</div>}
       </div>
-      {p.flash && !p.result && (
-        <div className="dd-anton" data-mode-flash style={{ position: "absolute", left: 0, right: 0, top: "38%", zIndex: 45, textAlign: "center", fontSize: 34, color: p.flash.good === undefined ? "#fff" : p.flash.good ? "#86efac" : "#fca5a5", textShadow: "0 3px 12px rgba(0,0,0,.8)", pointerEvents: "none" }}>{p.flash.text}</div>
-      )}
+      <Flash {...p} />
       {p.foot && !p.result && <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 40, padding: "0 12px max(12px, env(safe-area-inset-bottom))" }}>{p.foot}</div>}
-      {p.result && (
-        <div style={{ position: "absolute", inset: 0, zIndex: 50, background: "rgba(3,7,12,.55)", display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}>{p.result}</div>
-      )}
+      <Result {...p} />
     </div>
+  );
+}
+
+/** A game on the real match engine: strip, pitch, bar. Nothing lies over the goal. */
+function EngineFrame(p: ModeFrameProps) {
+  return (
+    <div className="dd" data-activity={p.activity} data-mode-stage={p.place}
+      style={{ position: "fixed", inset: 0, zIndex: 70, overflow: "hidden", display: "flex", flexDirection: "column", background: PLACE_BACKDROP[p.place], color: "#fff", touchAction: "none", ...p.style }}>
+      <div data-mode-strip style={{ flex: "none", minHeight: STRIP_H, display: "flex", alignItems: "center", gap: 10, padding: "max(2px, env(safe-area-inset-top)) 12px 2px" }}>
+        <div style={{ display: "flex", gap: 6, flex: "none" }}><StopAndRoll {...p} h={44} /></div>
+        {(p.line || p.energy) && !p.result && (
+          <div data-mode-line style={{ flex: 1, minWidth: 0, fontSize: 12.5, lineHeight: 1.25, fontWeight: 700, padding: "5px 10px", borderRadius: 10, background: "rgba(3,7,12,.72)" }}>
+            {p.line}{p.energy ? <span style={{ color: "#ff8a80", fontWeight: 900, whiteSpace: "nowrap" }}> Energy {p.energy}</span> : null}
+          </div>
+        )}
+      </div>
+      {/* the match fits its own height into what is left (CanvasMatch reads the mark) */}
+      <div data-pitch-fit={BAR_H + 6} style={{ flex: 1, minHeight: 0, overflow: "hidden", display: "flex", flexDirection: "column", alignItems: "center" }}>
+        {p.children}
+      </div>
+      <Flash {...p} />
+      <div data-mode-hud style={{ flex: "none", position: "relative", zIndex: 40, padding: "0 12px max(6px, env(safe-area-inset-bottom))" }}>
+        {p.foot && !p.result && <div style={{ marginBottom: 6 }}>{p.foot}</div>}
+        <div style={{ minHeight: BAR_H - 6, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "6px 12px", borderRadius: 14, background: "rgba(3,14,12,.92)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.14)" }}>
+          <div style={{ minWidth: 0 }}>
+            <div className="dd-anton" style={{ fontSize: 20, lineHeight: 1.05, letterSpacing: ".02em", textTransform: "uppercase" }}>{p.title}</div>
+            <div className="dd-kick" style={{ color: "#f5b942", marginTop: 3, letterSpacing: ".1em" }}>{p.sub}</div>
+          </div>
+          {p.board && <div style={{ flex: "none" }}>{p.board}</div>}
+        </div>
+      </div>
+      <Result {...p} />
+    </div>
+  );
+}
+
+function StopAndRoll(p: ModeFrameProps & { h: number }) {
+  const pill: CSSProperties = { height: p.h, borderRadius: 999, background: "rgba(0,0,0,.45)" };
+  return (
+    <>
+      {p.canStop && <button type="button" className="dd-ghost" style={{ ...pill, padding: "0 12px", fontSize: 12 }} onClick={p.onStop} data-stop>✕ Stop</button>}
+      {p.allowDice && p.canStop && <button type="button" className="dd-ghost" style={{ ...pill, padding: "0 10px", fontSize: 11 }} onClick={p.onDice} data-dice>🎲 Roll</button>}
+    </>
+  );
+}
+
+function Flash(p: ModeFrameProps) {
+  if (!p.flash || p.result) return null;
+  return (
+    <div className="dd-anton" data-mode-flash style={{ position: "absolute", left: 0, right: 0, top: "38%", zIndex: 45, textAlign: "center", fontSize: 34, color: p.flash.good === undefined ? "#fff" : p.flash.good ? "#86efac" : "#fca5a5", textShadow: "0 3px 12px rgba(0,0,0,.8)", pointerEvents: "none" }}>{p.flash.text}</div>
+  );
+}
+
+function Result(p: ModeFrameProps) {
+  if (!p.result) return null;
+  return (
+    <div style={{ position: "absolute", inset: 0, zIndex: 50, background: "rgba(3,7,12,.55)", display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}>{p.result}</div>
   );
 }
 

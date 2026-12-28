@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { drawFigureAt, FIGURE_HEIGHT_R } from "@/lib/star/fiveASide/render";
+import { drawFigureAt, FIGURE_HEIGHT_R } from "@/lib/star/figureRender";
 import { DEFAULT_FACE_STYLE } from "@/lib/star/faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "@/lib/star/fakeFaceStyle";
 

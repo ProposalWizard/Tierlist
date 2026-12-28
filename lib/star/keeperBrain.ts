@@ -661,7 +661,7 @@ export function brainRunUp(sc: Scenario, dt: number, runT: number, aimX: number)
     const pen = st.opts.penalty ?? penaltyReadFor(st.ab.rating);
     const aimedSide = Math.abs(aimX - k.x) < 0.5 ? (st.rng() < 0.5 ? -1 : 1) : Math.sign(aimX - k.x);
     // sideWithHabit = the old `rng() < readChance ? aimed : other` when there
-    // is no shootout habit (penaltyKeeper.ts; /star-shootout-dev only).
+    // is no shootout habit (penaltyKeeper.ts).
     st.hopSide = sideWithHabit(aimedSide, pen.readChance, st.rng(), pen.habit);
     st.hopFromX = k.x;
     st.setTarget = { x: k.x + st.hopSide * KEEPER_BRAIN.hopM, y: k.y };

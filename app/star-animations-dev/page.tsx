@@ -28,7 +28,7 @@ import {
   ANIM_FAMILIES, DIAL_INFO, DIAL_KEYS, FIRST_VERSION_DIALS, DEFAULT_ANIM_DIALS,
   type AnimSettings,
 } from "@/lib/star/animDials";
-import { FIGURE_HEIGHT_R } from "@/lib/star/fiveASide/render";
+import { FIGURE_HEIGHT_R } from "@/lib/star/figureRender";
 import type { FigureSkin } from "@/lib/star/figureSkin";
 import Sprite3dSheet from "@/components/star/Sprite3dSheet";
 import FeelPreview from "@/components/star/FeelPreview";

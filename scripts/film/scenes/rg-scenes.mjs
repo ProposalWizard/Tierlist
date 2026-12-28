@@ -1,6 +1,6 @@
 // Real Goals + shootout keeper clips (chat 5, 23 Oct 2026). Needs a built server
 // (`next start`, NEXT_PUBLIC_STAR_OFFLINE_DEV=1) on FILM_BASE (default :3300).
-//   node scripts/film/scenes/rg-scenes.mjs rg-home rg-paths rg-banger-play rg-daily rg-fixer shootout-keeper
+//   node scripts/film/scenes/rg-scenes.mjs rg-home rg-paths rg-banger-play rg-daily rg-fixer
 import { readFileSync } from "node:fs";
 import { film, swipe, tap, strike, BASE } from "./rg-lib.mjs";
 
@@ -164,38 +164,6 @@ const scenes = {
     await p.waitForSelector("[data-playing] canvas", { timeout: 60000 });
     await p.evaluate(() => window.scrollTo(0, 0));
     f.keep(); await p.waitForTimeout(2500);
-    await f.done();
-  },
-
-  async "shootout-keeper"() {
-    const f = await film("shootout-keeper", { touch: false }); // the penalty drag needs a mouse, not touch emulation
-    const p = f.page;
-    await p.goto(`${BASE}/star-shootout-dev`);
-    await p.waitForSelector("canvas", { timeout: 90000 }); await p.waitForTimeout(2500);
-    await p.evaluate(() => window.scrollTo(0, 0));
-    await f.start(); f.keep(); await p.waitForTimeout(1200);
-    let kicks = 0, guard = 0;
-    while (kicks < 4 && guard++ < 14) {
-      await p.waitForFunction(() => /Another shootout|Next: You/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
-      const again = p.getByText("Another shootout");
-      if (await again.count()) { await again.click(); f.cut(); await p.waitForSelector("canvas"); await p.waitForTimeout(2500); f.keep(); }
-      // Wait until it is your kick (the strip says "Next: You").
-      f.cut();
-      await p.waitForFunction(() => (/Next: You/.test(document.body.innerText) && !!document.querySelector("canvas")) || /Another shootout/.test(document.body.innerText), null, { timeout: 60000 }).catch(() => {});
-      if (await p.getByText("Another shootout").count()) continue;
-      await p.evaluate(() => { const c = document.querySelector("canvas"); if (c) window.scrollBy(0, c.getBoundingClientRect().top - 40); });
-      f.keep();
-      await p.waitForTimeout(500);
-      if (!(await strike(p, -70, 115, 0.1))) { console.log("no strike, retry"); continue; }
-      await p.waitForTimeout(2000);
-      await p.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
-      await p.waitForTimeout(1100);
-      // Count from the page's own list of your kicks.
-      kicks = await p.evaluate(() => (document.body.innerText.match(/\d+ [←→↑] (Left|Right|Middle)/g) ?? []).length);
-      if (kicks === 4) await f.still();
-      console.log(`kick ${kicks}:`, (await p.locator("body").innerText()).replace(/\s+/g, " ").match(/(\d of your \d kicks[^R]*|\d kick →[^R]*)Reading you \d+%/)?.[0]);
-    }
-    await p.waitForTimeout(800);
     await f.done();
   },
 };

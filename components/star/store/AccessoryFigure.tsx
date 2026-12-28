@@ -12,7 +12,7 @@
  * animation loop.
  */
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { drawFigureAt, FEET_Y, ROLE_KIT, type BodyPose } from "@/lib/star/fiveASide/render";
+import { drawFigureAt, FEET_Y, ROLE_KIT, type BodyPose } from "@/lib/star/figureRender";
 import { DEFAULT_FACE_STYLE } from "@/lib/star/faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "@/lib/star/fakeFaceStyle";
 import { DEFAULT_FAKE_FACE } from "@/lib/star/fakeFaces";
@@ -20,7 +20,7 @@ import type { AccessoryItem, Celebration } from "@/lib/star/store/catalogue";
 import { signatureText, type SignatureWho } from "@/lib/star/signatureBoots";
 
 // ── The anatomy, in units of r from the figure's local origin. These mirror
-// paintBody in lib/star/fiveASide/render.ts (not exported there); the
+// paintBody in lib/star/figureRender.ts (not exported there); the
 // accessories only need to land on the same shoulders, hands and feet.
 const SHOULDER_Y = -1.0;
 const NECK_Y = -1.1;

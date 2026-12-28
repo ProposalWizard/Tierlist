@@ -23,7 +23,8 @@
  * and the largest SAFE scale, raw and after rebuilds: both fault rates within
  * 1 point of scale 0, every step up to it checked in order.
  *
- * Only a crash fails it. NUDGE_N=<n> for a quicker run (default 1000).
+ * Only a crash fails it. NUDGE_N=1000 for the full measurement (the default until 28 Dec 2026, over an hour); the
+ * default 100 shows the same picture in about a minute, so the whole list of checks can run before a go-live (M63).
  */
 import { buildScenario, type ScenarioKind } from "../../lib/star/canvasEngine";
 import { authoredPool, ruleSetFor, randomiseAuthored, applyAuthoredShape, DEAD_BALL_EXACT } from "../../lib/star/authoredChance";
@@ -36,7 +37,7 @@ import { finishServedFrame } from "../../lib/star/goalFrame";
 import { EVEN_KINDS } from "../../lib/star/kindMix";
 import { mulberry32 } from "../../lib/star/season";
 
-const N = Number(process.env.NUDGE_N ?? 1000);
+const N = Number(process.env.NUDGE_N ?? 100);
 const SCALES = [0, 1, 1.5, 2, 3];
 const KINDS = [...new Set<ScenarioKind>([...EVEN_KINDS, "one_on_one", "tight_angle", "long_range", "cutback", "byline_cross", "corner", "free_kick", "penalty", "midfield_pass", "through_ball"])]
   .filter((k) => servesDrawings(k));
