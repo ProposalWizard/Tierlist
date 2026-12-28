@@ -19,7 +19,7 @@ import "@/components/star/ui/flat.css";
  * nothing about the ball, the keeper or the result is decided here, and nothing
  * is saved. A miss serves the next one; a goal goes back to the page.
  */
-const SETTINGS: PlaySettings = { ...DEFAULT_PLAY_SETTINGS, power: 80, technique: 85, weather: "clear", realKeeper: false, keeperStrength: 60, pressure: "off" };
+const SETTINGS: PlaySettings = { ...DEFAULT_PLAY_SETTINGS, power: 80, technique: 85, weather: "clear", realKeeper: false, keeperStrength: 45, pressure: "off" };
 
 export default function KickGame({ onEnd }: { onEnd: (goal: boolean, tries: number) => void }) {
   const [tries, setTries] = useState(0);
