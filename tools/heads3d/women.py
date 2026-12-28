@@ -8,6 +8,7 @@ one small picture (`repack`: the head at full size, the clothes small, they are 
 
   python3 tools/heads3d/women.py LOOK DUMPS OUT      DUMPS/toon-p1 … toon-w2 (dump_head.mjs); then pack_woman.mjs.  women.sh does it all
 """
+from PIL import ImageFilter
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sculpt import *
@@ -85,6 +86,8 @@ def _bare(h, high, nape, full):
     lp = h.lipmask() & (m[..., 2] < .5); m[..., 1] = np.where(lp, .80, m[..., 1]); fl = h.fleshy() & (m[..., 2] < .5); m[..., 1] = np.where(fl, 1 - m[..., 2], m[..., 1]); h.mask = m
     L = (h.col @ LUM) / h.ls; red = (h.col[..., 0] + 1e-4) / (h.col[..., 1] + 1e-4) > 1.25 * h.skin[0] / h.skin[1]; odd = fl & (red | (L < .5) & ~((ax < .034) & (z > .1)))
     h.col = np.where((on & ~keep)[..., None], skin * (1 - (h.roots + .45 * (n2[..., None] - .5)) * al[..., None]), h.col); h.col = np.where(odd[..., None], h.skin * np.clip(L, .7, 1.1)[..., None], h.col); h.al = al; h.brows = brows
+    # the ring of shade where her old collar met her neck, all round the back of it
+    nk = on & (y < h.lm['chinY'] + .010) & (z < h.ear + .02) & (al < .05); h.col[nk] = h.skin * .97; h.mask[nk] = [0, 1, 0]
 def flat_ears(h, k):
     """ears under the hair lie close"""
     a = np.abs(h.P[:, 0]); w = np.exp(-(((h.P[:, 2] - (h.ear - .022)) / .036) ** 4 + ((h.P[:, 1] - (h.eyeY - .013)) / .055) ** 4)); h.P[:, 0] = np.sign(h.P[:, 0]) * (a + w * (np.minimum(a, k) - a))
@@ -339,7 +342,7 @@ def onto(h, body, size, cut, dumps, out, name, fwd=0., **ex):
     if ex.pop('cover', 0): sc = (hP - off) / k; dd = sc - h.c0; th = inside(h, sc, **h.kw); lw = ex.pop('low', 0); dead = (th > .026) & (sc[:, 1] > h.eyeY + .03) | (lw > 0) & (sc[:, 2] < h.ear - .035) & (sc[:, 1] > h.eyeY - lw); hI = hI[~dead[hI].all(1)]; u = np.unique(hI); mm = np.zeros(len(hP), int); mm[u] = np.arange(len(u)); hI = mm[hI]; hP, hUV, hJ, hWt = hP[u], hUV[u], hJ[u], hWt[u]; print('under the hair:', int(dead.sum()), 'points left out')
     ex.pop('low', 0)
     # one picture: the head's pieces at full size, the body's small, the hair's little pictures
-    S = h.S; hc, hm = h.col, h.mask; gain = h.skin / np.array(bm['skinAvg']); bh = bmask[..., 2] > .15; bmask[bh] = [0, 1, 0]; bc = np.where((bmask[..., 1] > .4)[..., None], bcol * gain, bcol); bc[bh] = h.skin; near_cut = None
+    S = h.S; hc, hm = h.col, h.mask; gain = h.skin / np.array(bm['skinAvg']); bh = np.asarray(Image.fromarray(((bmask[..., 2] > .10) * 255).astype('u1')).filter(ImageFilter.MaxFilter(11))) > 0; bh &= bmask[..., 0] < .3; bmask[bh] = [0, 1, 0]; bc = np.where((bmask[..., 1] > .4)[..., None], bcol * gain, bcol); bc[bh] = h.skin; near_cut = None
     col, mask, uvs = repack([(hP, hUV, hI, hc, hm, ex.pop('res', 1.)), (bP, bUV, bI, bc, bmask, .22)], [picture(p) for p in dict.fromkeys(p for p, _ in H['uv'])], h.skin, ex.pop('atlas', (576, 576)))
     names = list(dict.fromkeys(p for p, _ in H['uv'])); huv = np.vstack([uvs[2][names.index(p)][0] + (.035 + .93 * np.clip(u, 0, 1)) * uvs[2][names.index(p)][1] for p, u in H['uv']])
     P = np.vstack([hP, bP, HP]); UV = np.vstack([uvs[0], uvs[1], huv]); J = np.vstack([hJ, bJ, HJ]); W = np.vstack([hWt, bW, HW]); W[W < .02] = 0; W /= W.sum(1)[:, None]; I = np.vstack([hI, bI + len(hP), H['I'] + len(hP) + len(bP)])
