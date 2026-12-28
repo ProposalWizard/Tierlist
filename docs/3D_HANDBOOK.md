@@ -1575,7 +1575,7 @@ down, men about 20 px tall, no goal, no faces, no crowd. Numbers from other game
 - **The ground fits the club**: `lib/star/matchGround.ts` takes the home club's own number of places (`facilitiesFor`): under
   8,000 small (steps, one little stand, houses and trees), under 26,000 one full tier, else the two-tier bowl. `Match3DLayer
   place={{ size, rain }}`. Nothing passed = the bowl, dry. Test page: `/star-mss-dev?ground=small|mid&tod=day|golden|night`.
-- **Rain** in the fixture reaches the 3D pitch through the same `place` (it never did before): soaked grass, a sheen, dark puddles.
+- **Rain** in the fixture reaches the 3D pitch through the same `place` (it never did before): soaked grass and small soft wet patches (no blue pools, no milky sheen).
 - The baked light is the bowl's: a smaller ground runs without it (`lights.ts`).
 - The one ball: `three3d/realBall.ts` + `real/ball.ts`, size `size3d.ts` 1.05. Its black edge is a share of the ball AS SEEN;
   its shadow is off with the lens close. The kick screen (`ContactBall.tsx`) draws no shadow of its own over a 3D ball.

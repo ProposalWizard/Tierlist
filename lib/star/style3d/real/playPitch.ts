@@ -78,7 +78,6 @@ uniform vec4 uPool;    // edge, pool, haze, -
 uniform vec3 uPoolTint, uSky;
 uniform vec2 uSunXZ;
 uniform vec3 uRich;    // the Big match look: each blade seen, the lamps' pools, its own wet (all 0 in every other pack)
-uniform vec3 uDark;    // what a puddle shows low down: the stands
 float gRelief = 0.0;
 float gPud = 0.0;
 float gSoak = 0.0;
@@ -168,15 +167,14 @@ export const PLAY_MAP = /* glsl */ `
   vec2 l1 = (vec2(abs(P.x), q.y) - vec2(13.0, 9.0)) / vec2(17.0, 13.0), l2 = (vec2(abs(P.x), q.y) - vec2(13.0, 36.0)) / vec2(17.0, 14.0);
   col *= 1.0 + uRich.y * (exp(-dot(l1, l1)) + exp(-dot(l2, l2)) - 0.6);
 
-  // the Big match look's rain: a sheen that grows towards the far end, and dark water in the hollows that mirrors
+  // the Big match look's rain: soaked grass, darker still in many small shallow hollows with a soft edge, and only a faint
+  // grey glint of sky where the water stands (28 Dec 2026: one big blue pool and a white sheen read as a mistake)
   gSoak = uRich.z * smoothstep(0.3, 0.9, uWet);
   if (gSoak > 0.0) {
-    float hollow = nB.r * 0.55 + nA.g * 0.3 + nB.b * 0.15 + gWear * 0.06 + (nC.r - 0.5) * 0.05;
-    gPud = gSoak * smoothstep(0.7, 0.722, hollow) * inPitch * (1.0 - gPaint * 0.8);
-    col *= 1.0 - gSoak * (0.18 + 0.24 * smoothstep(0.58, 0.67, hollow));
-    float flatly = pow(1.0 - up, 1.6), line = 0.24 + (nB.g - 0.5) * 0.14 + (nC.g - 0.5) * 0.06;
-    col = mix(col, uSky * vec3(0.24, 0.22, 0.2) * (0.8 + 0.4 * nC.b), gSoak * 0.18 * flatly * (1.0 - gPaint * 0.6));
-    col = mix(col, mix(uDark, uSky * vec3(0.3, 0.26, 0.24), smoothstep(line - 0.05, line + 0.12, up)), gPud * (0.35 + 0.35 * flatly));
+    float hollow = nB.b * 0.6 + nB.r * 0.22 + nA.g * 0.18 + (nC.r - 0.5) * 0.08 + gWear * 0.05;
+    gPud = gSoak * smoothstep(0.6, 0.76, hollow) * inPitch * (1.0 - gPaint * 0.8);
+    col *= 1.0 - gSoak * (0.18 + 0.2 * smoothstep(0.54, 0.76, hollow));
+    col = mix(col, vec3(dot(uSky, vec3(0.3333))) * vec3(0.17, 0.19, 0.2), gPud * 0.4 * pow(1.0 - up, 1.6));
   }
 
   // wet: soaked darker, the sky in the hollows, most where it is looked at flat
@@ -196,13 +194,10 @@ float roughnessFactor = mix(0.98, 0.92, gStripe);
 roughnessFactor = mix(roughnessFactor, 0.78, gPaint * 0.6);
 roughnessFactor = mix(roughnessFactor, 1.0, gWear * 0.6);
 roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, uWet);
-roughnessFactor = mix(roughnessFactor, 0.62, gSoak * (1.0 - gWear * 0.4));
-roughnessFactor = mix(roughnessFactor, 0.36, gPud);
 `;
-/** How much the wet grass and the puddles shine (a line inside pitch.ts FRAG_SPEC). */
+/** How little the wet grass shines (a line inside pitch.ts FRAG_SPEC). */
 export const PLAY_SHEEN = /* glsl */ `
-  sk *= 1.0 - 0.6 * gSoak; // (smoother grass throws the low sun back as a white wash: a sheen, not a glare)
-  sk = mix(sk, 0.05, gPud);
+  sk *= 1.0 - 0.94 * gSoak; // (seen flat, wet grass threw the low sun and the lamps back as a milky wash over a corner)
 `;
 export const PLAY_NORMAL = /* glsl */ `
 {

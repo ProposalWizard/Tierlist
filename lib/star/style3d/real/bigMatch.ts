@@ -5,7 +5,7 @@
  *   - rich natural grass: a lit tip and a shaded root on every blade, mown bands you can just see, never lime or neon
  *   - a bright afternoon with hard-edged sun shadows; lamp pools under a deep blue sky at night
  *   - calm navy boards with small white names, pale concrete steps, a full crowd in the two clubs' colours
- *   - rain: a sheen over the grass and dark water in the hollows that mirrors the sky
+ *   - rain: soaked, darker grass with small shallow wet patches; no pools, no white sheen
  *   - the ground fits the club: a full two-tier bowl, one full tier all round, or a few steps, one little stand, houses
  *     and trees behind (matchGround.ts picks it from the ground's own number of places)
  * Same light, grass and boards at every size, so a small ground is this look too, only small.
@@ -19,7 +19,7 @@ export interface MatchPlace { size: GroundSize; /** 0 dry, 1 pouring. */ rain: n
 export const DEFAULT_PLACE: MatchPlace = { size: "big", rain: 0 };
 
 type V3 = [number, number, number];
-export interface RichTurf { /** Each blade's lit tip and shaded root, 0..1. */ blades: number; /** The lamps' pools, 0..1. */ pools: number; /** What wet grass and a puddle mirror: the stands low down, the sky over them. */ dark: string; sky: string }
+export interface RichTurf { /** Each blade's lit tip and shaded root, 0..1. */ blades: number; /** The lamps' pools, 0..1. */ pools: number; /** The sky that glints in standing water. */ sky: string }
 interface Hour {
   /** The two mown greens (dark band, light band) and bare soil. */
   paint: [string, string]; dirt: string; /** The blades' own contrast, a share of the photo's. */ blades: number; ground: Partial<PlayGround>; rich: RichTurf;
@@ -32,19 +32,19 @@ interface Hour {
 export const BIG_MATCH: Record<TimeOfDay, Hour> = {
   day: {
     paint: ["#38592a", "#3d602d"], dirt: "#66503a", blades: 0.5, ground: { lay: 0.1, cross: 0.05, clump: 0.36, patch: 0.24, haze: 0.02, edge: 0.02, pool: 0.03 },
-    rich: { blades: 0.24, pools: 0, dark: "#2a3a4c", sky: "#9cc4e2" },
+    rich: { blades: 0.24, pools: 0, sky: "#9cc4e2" },
     sky: { top: "#2a6fc0", mid: "#6fb0e6", low: "#cfe6f4", photo: 0.35 }, wetSky: { top: "#6f8ba6", mid: "#9db4c6", low: "#cfdbe2" },
     crowd: { floor: [0.05, 0.05, 0.055], gain: [0.62, 0.6, 0.6], toe: 0.92 },
   },
   golden: {
     paint: ["#3d6a36", "#41703a"], dirt: "#5f5642", blades: 0.48, ground: { lay: 0.1, cross: 0.05, clump: 0.36, patch: 0.24, haze: 0.02, edge: 0.04, pool: 0.12, poolTint: [1.3, 1, 0.75] },
-    rich: { blades: 0.24, pools: 0.08, dark: "#3a3040", sky: "#e6b48a" },
+    rich: { blades: 0.24, pools: 0.08, sky: "#e6b48a" },
     sky: { top: "#3f6fb4", mid: "#e7a876", low: "#ffd9a0", photo: 0.3 }, wetSky: { top: "#6d7f9c", mid: "#c49a80", low: "#e6c09a" },
     crowd: { floor: [0, 0, 0], gain: [0.23, 0.21, 0.185], toe: 0.42 },
   },
   night: {
     paint: ["#627663", "#687c67"], dirt: "#6d5a40", blades: 0.42, ground: { lay: 0.1, cross: 0.05, clump: 0.32, patch: 0.24, haze: 0.02, edge: 0.05, pool: 0.08, poolTint: [0.95, 1, 1.05] },
-    rich: { blades: 0.2, pools: 0.42, dark: "#101a2c", sky: "#5f86c8" },
+    rich: { blades: 0.2, pools: 0.42, sky: "#5f86c8" },
     sky: { top: "#10182c", mid: "#1d2c48", low: "#3a4f72", photo: 0 }, wetSky: { top: "#121a2c", mid: "#1f2c42", low: "#3a4a64" },
     crowd: { floor: [0, 0, 0], gain: [0.165, 0.16, 0.17], toe: 0.42 },
   },

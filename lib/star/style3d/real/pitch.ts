@@ -250,7 +250,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
     ...(play ? {
       tPN: { value: noise }, uLay: { value: new T.Vector4(0.3, 0.12, 1, 0.4) }, uPool: { value: new T.Vector4(0, 0, 0.2, 0) },
       uPoolTint: { value: new T.Vector3(1, 1, 1) }, uSky: { value: new T.Color("#9fb0bd") }, uSunXZ: { value: new T.Vector2(-0.7, -0.7) },
-      uRich: { value: new T.Vector3(0, 0, 0) }, uDark: { value: new T.Color("#2c3a30") },
+      uRich: { value: new T.Vector3(0, 0, 0) },
     } : {}),
   };
   // dev builds: a look can be turned live while pictures are taken (never on the live site)
@@ -268,7 +268,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${play ? PLAY_NORMAL : FRAG_NORMAL}`)
       .replace("#include <lights_fragment_end>", play ? FRAG_SPEC.replace("  reflectedLight.directSpecular *= sk;", `${PLAY_SHEEN}  reflectedLight.directSpecular *= sk;`) : FRAG_SPEC);
   };
-  mat.customProgramCacheKey = () => (o.flat ? "h-pitch-v3-flat" : play ? "h-pitch-play-v2" : "h-pitch-v3");
+  mat.customProgramCacheKey = () => (o.flat ? "h-pitch-v3-flat" : play ? "h-pitch-play-v3" : "h-pitch-v3");
   if (o.flat) mat.defines = { ...(mat.defines ?? {}), H_FLAT: "" };
   const mesh = new T.Mesh(new T.PlaneGeometry(w, l), mat);
   mesh.rotation.x = -Math.PI / 2;
@@ -289,7 +289,7 @@ export function buildRealPitch(T: any, maps: GrassMaps, o: { w?: number; l?: num
         u.uFade.value.set(t.fade[0], t.fade[1]); u.uDirt.value.set(t.dirt);
         const k = t.ground;
         if (k && play) { u.uLay.value.set(k.lay, k.cross, k.clump, k.patch); u.uPool.value.set(k.edge, k.pool, k.haze, 0); u.uPoolTint.value.set(...k.poolTint); }
-        if (play) { const q = t.rich; u.uRich.value.set(q?.blades ?? 0, q?.pools ?? 0, q ? 1 : 0); if (q) { u.uDark.value.set(q.dark); u.uSky.value.set(q.sky); } }
+        if (play) { const q = t.rich; u.uRich.value.set(q?.blades ?? 0, q?.pools ?? 0, q ? 1 : 0); if (q) { u.uSky.value.set(q.sky); } }
       }
       if (play && lk.sun) { const h = Math.hypot(lk.sun[0], lk.sun[2]) || 1; u.uSunXZ.value.set(lk.sun[0] / h, lk.sun[2] / h); }
       if (play && lk.sky) u.uSky.value.set(lk.sky);
