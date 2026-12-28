@@ -57,3 +57,5 @@ Before building: read any pennant or shirt number to confirm which match the pho
 - Prompts: say the old crest and sponsor are gone (`helpers/fp.py`), and describe the old kit of THAT man (the goalkeeper's is not the team's). Compare every edit with the real shirt photo before joining: PSG kept a Barcelona crest, the yellow Ajax goalkeeper shirt came out orange.
 - Before the edits: `helpers/cl.py` wipes the old crest (and sponsor) out of `in/<name>.png`; without it klein kept Barcelona's crest on PSG and Deportivo shirts. After them: `helpers/pair.py` shows before, edit and real shirt side by side.
 - Small faces (Bayern 2020, about 35 px): the enlarger bends eyes. `helpers/plainface.py <team> .75` brings the plain photo back over the faces; run it before `swap.py prep`.
+- Wrong crest on an edit that is right otherwise: do not run klein again (4 minutes, may fail again). `helpers/crest.py` rubs it out with the shirt's own stripes and puts the real crest from the shirt photo on (Barcelona 2022: Adama, Ferran).
+- Thumbnail: `make.py` now rounds the stair steps off the cut-out; add the man in front (`men`) when leaving him out cuts a hole in the man behind.
