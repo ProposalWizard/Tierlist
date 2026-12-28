@@ -209,6 +209,17 @@ def even(h, k, times=12, amt=.6):
     for _ in range(times): A = np.stack([np.bincount(E[:, 0], Q[E[:, 1], q], n) for q in range(3)], 1) / np.maximum(cnt, 1); Q += (A - Q) * (amt * w)[:, None]
     h.P = Q[ids]
 
+def dome(h, k, to=1., times=60, back=.131):
+    """A REAL CROWN: where k is 1 his skin lies exactly on a skull (the size of the first Buzz head's: 154 mm over the eyes, 205 wide), and is
+    only ever smoothed ALONG it. (Smoothed freely, a crown of few triangles is pulled up into a point.)"""
+    ids = weld(h.P); n = ids.max() + 1; E = ids[np.vstack([h.I[:, [0, 1]], h.I[:, [1, 2]], h.I[:, [2, 0]]])]; E = np.unique(np.vstack([E, E[:, ::-1]]), axis=0); E = E[E[:, 0] != E[:, 1]]
+    Q = np.zeros((n, 3)); Q[ids] = h.P; w = np.zeros(n); np.maximum.at(w, ids, k); cnt = np.maximum(np.bincount(E[:, 0], minlength=n), 1)[:, None]; c = np.array([0, h.eyeY + .045, .037])
+    for i in range(times + 1):
+        if i: Q += (np.stack([np.bincount(E[:, 0], Q[E[:, 1], q], n) for q in range(3)], 1) / cnt - Q) * (.6 * w)[:, None]
+        v = Q - c; r = ((np.abs(v) / np.stack([np.full(n, .1035), np.full(n, .110), np.where(v[:, 2] < 0, back, .119)], 1)) ** 2.25).sum(1) ** (1 / 2.25); Q = c + v * (1 + w * (to / np.maximum(r, .2) - 1))[:, None]
+    h.P = Q[ids]; f = np.cross(h.P[h.I[:, 1]] - h.P[h.I[:, 0]], h.P[h.I[:, 2]] - h.P[h.I[:, 0]]); m = h.P[h.I].mean(1) - c; on = w[ids][h.I].min(1) > .9
+    print('dome: %d faces, %d turned inside out, %.1f%% of its area' % (on.sum(), ((f * m).sum(1)[on] < 0).sum(), 100 * np.linalg.norm(f[on & ((f * m).sum(1) < 0)], axis=1).sum() / np.linalg.norm(f[on], axis=1).sum()))
+
 def stump(h, to=1.):
     """the Bun's foot: the hole his knot stood on is filled out to the skull"""
     if h.base != 'h4': return
@@ -244,16 +255,17 @@ def jaw(h, wide=0., nose=0., cheek=0., chin=0., lips=0., brow=0., noseLen=0., no
 
 def fit(name, low=0., high=.04, grown=True, beard=False, **kw):
     """a look made of one of our own hairstyles sunk in (graft); his face is moulded in the game (style3d/toon/mould.ts), not here"""
-    def f(h): h.ear = .06 if h.base in ('h6', 'm2') else .05; al, v = close(h, low, high, grown, beard); scalp(h, al, v, .985 if kw.get('only') else 1., rough=0); kw.get('only') and even(h, np.maximum(v, sm(h.eyeY + .08, h.eyeY + .1, h.P[:, 1])) * sm(h.eyeY + .04, h.eyeY + .06, h.P[:, 1]) * sm(.03, .06, h.P[:, 2])); graft(h, al, v, name, **kw)
+    def f(h): h.ear = .06 if h.base in ('h6', 'm2') else .05; al, v = close(h, low, high, grown, beard); dome(h, np.maximum(v, sm(h.eyeY + .08, h.eyeY + .1, h.P[:, 1])) * sm(h.eyeY + .045, h.eyeY + .072, h.P[:, 1]), .985 if kw.get('only') else 1.); graft(h, al, v, name, **kw)
     return f
 
 def bald(beard):
     """SHAVED HEAD: his hair pressed right down to a real skull and painted as skin, with the shadow of the hair that would grow there"""
     def f(h):
-        h.ear = .06; al, v = close(h, .0, .04, True, beard); c, d, r = skull(h); up = np.maximum(v, sm(h.eyeY + .08, h.eyeY + .10, h.P[:, 1])) * sm(h.eyeY + .03, h.eyeY + .055, h.P[:, 1])
-        h.P = c + d * np.where(r > .975, 1 + up * (.975 / r - 1), 1)[:, None]; even(h, np.maximum(up, sm(h.eyeY + .04, h.eyeY + .06, h.P[:, 1])), 45, .7)
+        h.ear = .06; al, v = close(h, .0, .04, True, beard); c, d, r = skull(h); lo = np.interp(h.P[:, 2], [-.05, -.01, .02, .075, .11], [-.055, -.03, .022, .030, .055]); up = sm(h.eyeY + lo, h.eyeY + lo + .03, h.P[:, 1])   # (by height alone: where his old hair's ragged edge was the skull was ragged)
+        dome(h, np.maximum(up, sm(h.eyeY + .055, h.eyeY + .08, h.P[:, 1])), .985); even(h, np.where(up > .01, 1 - up, 0) * .8, 10, .5)
         y, z = h.pos[..., 1], h.pos[..., 2]; top = h.on & ((y > h.eyeY + .012) & ~((y < h.lm['browY'] + .02) & (z > .08) & (np.abs(h.pos[..., 0]) < .079)) | (z < h.ear - .03) & (y > h.eyeY - .08))
         a = h.mask[..., 2] * .13 * top; h.mask[..., 2] = np.where(top, a, h.mask[..., 2]); h.mask[..., 1] = np.where(top, 1 - a, h.mask[..., 1])
+        ax_ = np.abs(np.nan_to_num(h.pos[..., 0])); top |= h.on & (ax_ > .083) & (z > h.ear - .012) & (y > h.eyeY - .035) & (y < h.eyeY + .05); h.mask[..., 2] = np.where(top & (y < h.eyeY + .05) & (z > h.ear - .012), 0, h.mask[..., 2]); h.mask[..., 1] = np.where(top, 1 - h.mask[..., 2], h.mask[..., 1])   # (no stump of a sideburn, no end of a painted brow)
         h.col = np.where(top[..., None], h.skin * (.97 + .05 * noise(np.nan_to_num(h.pos), .02, 4))[..., None], h.col)
     return f
 
@@ -280,7 +292,7 @@ def h14(h):
 
 def h15(h):
     """LONG HAIR: swept back off the face, to the collar; the Crop's face, clean, a leaner jaw"""
-    h.ear = .06; al, v = close(h, -.012, .02, True, beard=True); scalp(h, al, v); w = Grow(h, 13); v = np.concatenate([v, np.ones(plug(h, al, w))]); R = w.rng
+    h.ear = .06; al, v = close(h, -.012, .02, True); scalp(h, al, v); w = Grow(h, 13); v = np.concatenate([v, np.ones(plug(h, al, w))]); R = w.rng
     rt = np.vstack([w.roots((v > .5) & (h.P[:, 1] > h.eyeY + .05) & (h.P[:, 2] > .08), .024), w.roots((v > .55) & (h.P[:, 1] > h.eyeY + .012) & (h.P[:, 2] < .075), .049)])
     for p in rt:
         f = sm(.04, .13, p[2]); side = np.sign(p[0]) if abs(p[0]) > .012 else R.choice([-1, 1]); top = sm(.05, .13, p[1] - h.eyeY); r = .0165 + .003 * R.random()
@@ -296,7 +308,7 @@ def radius(surf, c0, V, soft=.004):
     for a in range(0, len(V), 800): k = np.exp((np.clip(V[a:a + 800] @ d.T, -1, 1) - 1) / soft); s = k.sum(1); out[a:a + 800] = np.where(s > 1e-9, (k @ r) / np.maximum(s, 1e-12), .1)
     return out
 
-def graft(h, al, v, name, sink=.0035, k=1., light=(.25, .95), edge=.012, seed=31, keep=None, cut=None, only=False):
+def graft(h, al, v, name, sink=.0035, k=1., light=(.25, .95), edge=.012, seed=31, keep=None, cut=None, only=False, fray=0.):
     """A HAIRSTYLE WE ALREADY OWN SUNK INTO HIS HEAD: bent from the skull it was modelled on to his, let into the scalp so that no edge of it
     stands off, joined to his mesh, and the skin round it painted from hair to skin over about a centimetre (his real hairline)."""
     w = Grow(h, seed); w.v = np.concatenate([v, np.ones(plug(h, al, w))]); P, I, S = PIECES[name + '_P'].astype(float), PIECES[name + '_I'].astype(int), PIECES[name + '_S'] / 255.
@@ -305,6 +317,13 @@ def graft(h, al, v, name, sink=.0035, k=1., light=(.25, .95), edge=.012, seed=31
     r3, rh = radius(old, a3, U), radius(w.surf, a, U); up = r - r3; Q = a + V * (rh + up * k - sink * sm(.012, .004, up) - .0012)[:, None]
     if cut is not None: Q = cut(Q)
     if keep is not None: ok = keep(Q); I = I[ok[I].all(1)]
+    wid = weld(Q); lab = np.arange(wid.max() + 1)
+    for _ in range(60):   # (pieces that touch nothing: a curl hanging in the air beside the ear goes)
+        b = lab.copy(); q_ = lab[wid[I]].min(1); [np.minimum.at(b, wid[I[:, k]], q_) for k in range(3)]
+        if (b == lab).all(): break
+        lab = b
+    lb = lab[wid]; low_ = np.full(len(lab), 9.); np.minimum.at(low_, lb, up); cx_ = np.full(len(lab), 9.); np.minimum.at(cx_, lb, np.abs(Q[:, 0])); cy_ = np.full(len(lab), -9.); np.maximum.at(cy_, lb, Q[:, 1]); l_ = lb[I[:, 0]]; I = I[(low_[l_] < .003) | (cx_[l_] < .088) | (cy_[l_] > h.eyeY + .10)]
+    if fray: f_ = sm(.055, .09, Q[:, 2]) * sm(h.eyeY + .125, h.eyeY + .075, Q[:, 1]); Q = Q + np.stack([0 * f_, f_ * fray * (noise(Q * [1, .3, .3], .017, 41) - .62) , f_ * fray * .55 * (noise(Q * [1, .3, .3], .011, 42) - .5)], 1)
     used = np.unique(I); m = np.zeros(len(Q), int); m[used] = np.arange(len(used)); Q, up, S, I = Q[used], up[used], S[used], m[I]
     n = noise(Q, .007, seed); lo, hi = np.percentile(up, [5, 95]); L = light[0] + (light[1] - light[0]) * (.55 * ((up - lo) / (hi - lo + 1e-6)).clip(0, 1) + .45 * n)
     w.add(Q, w.uv(S, L), I); w.done()
@@ -318,14 +337,14 @@ def graft(h, al, v, name, sink=.0035, k=1., light=(.25, .95), edge=.012, seed=31
     if only: k = up_ & (al2 < .4); h.col[t[k, 0], t[k, 1]] = h.skin * (.97 + .05 * noise(p[k], .02, 4))[:, None]
     return w
 
-LOOKS = dict(m2=m2, h12=h12, h14=h14, h15=h15, h10=fit('crew', .03, .075, False), h11=fit('afro'), h13=fit('braids'), h16=fit('highTop', .02, .06), h17=fit('slickBack', .01, .05), h18=fit('manBun', -.01, .03, beard=True, sink=.0055), h19=fit('locsBun', .02, .06),
-    h21=fit('receding', .0, .04, only=True, edge=.016), h22=bald(True), h23=fit('curlyTop', .02, .06, beard=True))
+LOOKS = dict(m2=m2, h12=h12, h14=h14, h15=h15, h10=fit('crew', .03, .075, False, fray=.008), h11=fit('afro', fray=.022), h13=fit('braids'), h16=fit('highTop', .02, .06, fray=.012), h17=fit('slickBack', .01, .05, fray=.022), h18=fit('manBun', -.01, .03, sink=.0055), h19=fit('locsBun', .02, .06),
+    h21=fit('receding', .0, .04, only=True, edge=.016), h22=bald(False), h23=fit('curlyTop', .02, .06))
 BASE = dict(m2='m2', h10='h6', h11='h1', h12='h6', h13='h2', h14='h2', h15='h6', h16='h6', h17='h2', h18='h6', h19='h4', h21='h2', h22='h6', h23='h6')
 LM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'landmarks.json')))
 # (matchBody.ts STAND of each first head: how tall he stands, his head joint, from there to the crown)
 STAND = dict(h1=(1.9329, 1.6424, .2385, 1.83), h4=(1.9024, 1.6391, .2192, None), h2=(1.9094, 1.6338, .221, None), h5=(1.9199, 1.6531, .2171, None), h6=(1.901, 1.6467, .2062, None))
 # (and what the real clip showed the sum above to be out by, standing: tests/star/matchBody.mts holds it to 4 mm)
-MEASURED = dict(h10=.0046, h13=-.005, h16=.0113, h18=-.004, h19=.0035, h22=-.0083, h23=.007, h12=.0045, h14=-.0028, h15=.0069)
+MEASURED = dict(h10=.0046, h13=-.005, h16=.0058, h18=-.004, h19=.0035, h22=-.0083, h23=.004, h12=.0045, h14=-.0028, h15=.0069)
 def table(look, h):
     """toon/newHeads.ts: what the game must know about a new head (its measured face, its ear and chin, how high its hair stands), one line each"""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../lib/star/style3d/toon/newHeads.ts'); old = dict(re.findall(r'^  (h\d+): (\{.*\}),$', open(f).read(), re.M)) if os.path.exists(f) else {}

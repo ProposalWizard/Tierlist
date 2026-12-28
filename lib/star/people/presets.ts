@@ -34,7 +34,7 @@
 import { ageLook, greyAt } from "./age";
 import { faceForId } from "./faces";
 import { ALLOWED_HEADS, allowedHair, allowedLook, wholeLook, type WholeLook } from "./allowedLooks";
-import { groomOf, peopleWeek } from "./grooming";
+import { beardThisWeek, groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
 import { hashId, type ToonBody, type ToonHead } from "../style3d/toon/bodies";
@@ -502,6 +502,8 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
   if (!exact && !known && wk !== null) {
     const g = groomOf(id, wk, role);
     faceId.hairWeeks = g.hairWeeks;
+    // (his beard is longer every week until he trims it; a clean-shaven man may have a day or two on him, never a boy)
+    if (faceId.beardStyle !== "none" || (age >= 20 && !faceId.young)) Object.assign(faceId, beardThisWeek(faceId, g));
   }
 
   return {

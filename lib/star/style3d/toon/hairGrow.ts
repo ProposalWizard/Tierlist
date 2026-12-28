@@ -52,6 +52,19 @@ function move(out: number[], x: number, y: number, z: number, nx: number, ny: nu
   if (z > headZ + 0.05 && y > floor) out[1] = Math.max(out[1], floor + long * (1 - coily) * (0.004 + 0.02 * lump(a * 1.7 + 0.4, 0)));
 }
 
+/**
+ * LOCS, BRAIDS AND LONG HAIR GET LONGER, NOT LUMPIER (RUL-3D-034, 28 Dec 2026): what hangs is drawn out downwards from where it starts to
+ * where it ends (metres over the eyes), and the hair on the head itself only lifts a little at the roots.
+ */
+export const HANGS: Partial<Record<string, { from: number; to: number; lift: number }>> = {
+  h12: { from: 0.10, to: 0.0, lift: 0.12 }, h13: { from: 0.02, to: -0.12, lift: 0.1 }, h15: { from: 0.05, to: -0.10, lift: 0.22 }, h19: { from: 0.04, to: -0.03, lift: 0.14 }, h4: { from: 0.03, to: -0.08, lift: 0.25 }, h18: { from: -0.4, to: -0.5, lift: 0.14 },
+};
+function hang(out: number[], x: number, y: number, z: number, nx: number, ny: number, nz: number, L: number, w: number, H: { from: number; to: number; lift: number }, eyeY: number, headZ: number) {
+  const t = 1 - smooth(eyeY + H.to, eyeY + H.from, y), behind = 1 - smooth(headZ - 0.03, headZ + 0.09, z), uneven = 0.85 + 0.3 * Math.abs(Math.sin(Math.atan2(x, z - headZ) * 7));
+  const d = L * 1.9 * t * uneven * (H.from > 0.08 ? 0.45 : behind), push = L * H.lift * (1 - 0.6 * t);
+  out[0] = x + nx * push * w; out[1] = y + (ny * push - d) * w; out[2] = z + (nz * push - 0.35 * d * behind) * w;   // (off his back, not into it)
+}
+
 const HAIR_AT = new Map<string, Float32Array>();
 /** How much hair each point of this head carries, read from the head's own picture. */
 function hairAt(p: Person3D, lm: ToonFaceLandmarks, n: number): Float32Array | null {
@@ -75,7 +88,7 @@ function hairAt(p: Person3D, lm: ToonFaceLandmarks, n: number): Float32Array | n
   const W = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const y = rest.getY(i), z = rest.getZ(i);
-    if (y < lm.mouth[1] - 0.02) continue;
+    if (y < lm.mouth[1] - 0.02 && !(HANGS[p.toonHead ?? ""] && z < 0.0)) continue;   // (locs and braids hang past his collar)
     if (y < lm.browY + 0.02 && z > ear + 0.03) continue;                                                     // the face, the brows, the beard
     if (y < eyeY + 0.004 && z > ear - 0.02) continue;
     if (Math.hypot((z - (ear - 0.022)) / 0.031, (y - (eyeY - 0.014)) / 0.043) < 0.95) continue;               // the ear
@@ -108,11 +121,11 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
     geo.setAttribute("position", new T.BufferAttribute(f, 3)); geo.setAttribute("normal", new T.BufferAttribute(fn, 3));
     keep = { n, pos, nor, weeks: 0 };
     // (loose locks: on hair long enough for them, and on yours, which the barber changes while you watch; coily hair has none)
-    if (coily < 0.5 && !beard && (p.you || L > LOCKS_FROM[0]) && /^[hm]\d/.test(p.toonHead ?? "")) { keep.locks = all; roomForLocks(T, geo); }
+    if (coily < 0.5 && !beard && !HANGS[p.toonHead ?? ""] && (p.you || L > LOCKS_FROM[0]) && /^[hm]\d/.test(p.toonHead ?? "")) { keep.locks = all; roomForLocks(T, geo); }
   }
   // points that share a place move as one
   const at = new Int32Array(n).fill(-1), key = new Map<string, number>(), id: number[] = [], w: number[] = [], N: number[] = [];
-  const low = lm.mouth[1] - 0.05;
+  const H = HANGS[p.toonHead ?? ""], eyeY = (lm.eyes[0][1] + lm.eyes[1][1]) / 2, low = lm.mouth[1] - (H ? 0.3 : 0.05);
   for (let i = 0; i < n; i++) {
     const x = keep.pos[i * 3], y = keep.pos[i * 3 + 1], z = keep.pos[i * 3 + 2];
     if (y < low) continue;
@@ -136,7 +149,7 @@ export function growHair(T: Three, p: Person3D, lm: ToonFaceLandmarks, weeks: nu
   const P = new Float32Array(m * 3), out = [0, 0, 0];
   for (let v = 0; v < m; v++) {
     const i = id[v] * 3, x = keep.pos[i], y = keep.pos[i + 1], z = keep.pos[i + 2], l = Math.hypot(N[v * 3], N[v * 3 + 1], N[v * 3 + 2]) || 1;
-    if (w2[v] > 0 && L > 0) { move(out, x, y, z, N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l, L, coily, w2[v], headZ, floor); P.set(out, v * 3); } else P.set([x, y, z], v * 3);
+    if (w2[v] > 0 && L > 0) { if (H) hang(out, x, y, z, N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l, L, w[v], H, eyeY, headZ); else move(out, x, y, z, N[v * 3] / l, N[v * 3 + 1] / l, N[v * 3 + 2] / l, L, coily, w2[v], headZ, floor); P.set(out, v * 3); } else P.set([x, y, z], v * 3);
   }
   const F = new Float64Array(m * 3);
   for (let t = 0; t < tris.length; t += 3) {

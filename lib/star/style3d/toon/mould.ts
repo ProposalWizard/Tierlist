@@ -18,8 +18,8 @@ type V = [number, number, number];
 const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** How each file's own painted mouth sits: the corners brought level first, so a face's own smile starts from a calm one. */
 /** … and how wide open its painted eyes are: two of the files stare on a grown man. */
-const CALM: Partial<Record<string, number>> = { h1: 0.94, h11: 0.94, h2: 0.9, h13: 0.9, h14: 0.92, h17: 0.9, h21: 0.88 };
-const LEVEL: Partial<Record<string, number>> = { h1: -0.0026, h2: -0.0042, h5: -0.0026, h11: -0.0026, h13: -0.0042, h14: -0.0042, h17: -0.0042, h21: -0.0042 };
+const CALM: Partial<Record<string, number>> = { h1: 0.94, h11: 0.94, h2: 0.9, h13: 0.9, h14: 0.92, h17: 0.9, h21: 0.88, m2: 0.86, m3: 0.86 };
+const LEVEL: Partial<Record<string, number>> = { h1: -0.0032, h2: -0.0062, h5: -0.0034, h11: -0.0032, h13: -0.006, h14: -0.0062, h17: -0.0062, h21: -0.006, m2: -0.005, m3: -0.005 };
 
 /** Where a point of the head goes. `ear`: the ear's middle (z); `low`: the shirt's neck. */
 export function mouldPoint(p: V, m: FaceMould, lm: ToonFaceLandmarks, ear: number, low: number, level = 0, calm = 1): V {
