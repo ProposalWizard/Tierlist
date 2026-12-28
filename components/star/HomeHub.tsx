@@ -672,7 +672,7 @@ function BootsLine({ career }: { career: CareerState }) {
   );
 }
 
-function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, onDaily, onLeague, needs, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
+function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, onDaily, onLeague, needs, windowLine, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
   const [skin] = useFigureSkin();
   const style = useAvatarStyle();
   const look = skin === "classic" ? "A1" : style;
@@ -701,9 +701,10 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
         <div data-tour="player" data-home-player className="relative z-10 shrink-0" style={{ width: figW }}>
           <HomePlayer career={career} width={figW} height={figH} where="home" look={look} kitShirt={kitShirt} kitTrim={kitTrim} glow={glow} celebrate={celebrate} />
         </div>
-        {/* What you are close to on his left (an urgent chip has that corner first), today's goal on his right. */}
-        {!urgentOnly(needs) && <NextBigThing career={career} onOpen={onLeague} />}
-        {onDaily && <DailyGoalTile career={career} onOpen={onDaily} />}
+        {/* What you are close to on his left (an urgent chip has that corner first), today's goal on his right.
+            Under the transfer-window line when it shows (J1). */}
+        {!urgentOnly(needs) && <NextBigThing career={career} onOpen={onLeague} low={!!windowLine} />}
+        {onDaily && <DailyGoalTile career={career} onOpen={onDaily} low={!!windowLine} />}
       </div>
       <BootsLine career={career} />
       {/* Until you get your first can the row is just grass (I2): the space stays, so he never moves. */}
