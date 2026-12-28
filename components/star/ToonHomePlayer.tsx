@@ -160,6 +160,9 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
           renderer.setSize(width + 2 * px, height + py);
           if (on) cam.setViewOffset(width, height, -px, -py, width + 2 * px, height + py); else cam.clearViewOffset();
           Object.assign(renderer.domElement.style, { position: "absolute", left: `${-px}px`, top: `${-py}px`, maxWidth: "none" });
+          // His raised hands go in front of the tiles either side of him; a tap on a tile still gets through.
+          const him = renderer.domElement.closest<HTMLElement>("[data-home-player]");
+          if (him) { him.style.zIndex = on ? "25" : ""; him.style.pointerEvents = on ? "none" : ""; }
         };
         const drawAt = (now: number) => {
           if (tr0.want && !tr0.cheer) {

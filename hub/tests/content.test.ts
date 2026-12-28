@@ -11,6 +11,11 @@ describe("what moves in", () => {
     const titles = all.videos.map((v) => `${v.kind} ${v.title}`); expect(titles.filter((t, i) => titles.indexOf(t) !== i)).toEqual([]); const free = all.videos.findIndex((v) => !v.num); if (free >= 0) expect(all.videos.slice(free).every((v) => !v.num)).toBe(true);
     expect(all.videos.filter((v) => /\((out since|was |working name)/i.test(v.title))).toEqual([]);
   });
+  it("takes a new version of a numbered short for that short, and marks what is out as posted", () => {
+    // Short 219 was drawn four times, as episodes 53 to 56 of the 3D shorts.
+    expect(all.videos.filter((v) => /^shorts3d:05[3-6]$/.test(v.key ?? "")).map((v) => v.title)).toEqual([]); expect(all.videos.filter((v) => v.kind === "short" && v.num === 219).length).toBe(1);
+    const out = new Set(all.published.map((p) => p.video).filter(Boolean)); expect(out.size).toBeGreaterThan(45); expect(all.videos.filter((v) => out.has(v.num ? `${v.kind} ${String(v.num).padStart(3, "0")}` : `key ${v.key}`) || (v.num && out.has(`${v.kind} ${v.num}`))).filter((v) => v.stage !== "posted").map((v) => v.title)).toEqual([]);
+  });
   it("fills an empty hub, gives the next free number after the last one, and adds nothing the second time", () => {
     const w = world(), put = () => w.hub("load", { by: "Harry", accounts: all.accounts, videos: all.videos, published: all.published, swipes: all.swipes, pages: all.pages } as never) as { videos: number; published: number }; const first = put(); expect(first.videos).toBe(all.videos.length); expect(put()).toEqual({ videos: 0, swipes: 0, published: 0, pages: 0, accounts: 0 });
     const top = Math.max(...w.as(harry, "videos.list", {}).filter((v) => v.kind === "short").map((v) => v.num)); expect(w.as(harry, "video.create", { title: "The next one", kind: "short" }).num).toBe(top + 1);
