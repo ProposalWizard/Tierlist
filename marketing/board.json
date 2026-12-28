@@ -1830,8 +1830,8 @@
   "title": "v77 · ChatGPT vs Claude Make Football Manager 27",
   "stage": "script",
   "owner": "Claude",
-  "updated": "2026-12-25T05:06:00Z",
-  "postOn": "2026-12-29",
+  "updated": "2026-12-28T17:02:00Z",
+  "postOn": null,
   "line": "Both AIs get the same prompt and two hours. The mission in both games: save Man United, bottom at Christmas. Eight challenges, then three judges play them blind.",
   "script": "docs/marketing/videos/v77-gpt-vs-claude-fm27/kit/FILM.md",
   "cover": null,
@@ -1842,17 +1842,18 @@
    "2026-12-25 Harry: FM27 instead of FC 27. Mission: save Man United from relegation. Both AIs on High.",
    "2026-12-25 Opening prompt written and given to Harry. Kit, teleprompter and timer ready.",
    "2026-12-25 Breakdown of the 8:54 FIFA 27 one: challenge eight now hides behind a padlock. A private rehearsal of the Claude side is running to test the prompt.",
-   "2026-12-25 Date in the new plan: 2026-12-29 (moves if a job on Harry's list moves)"
+   "2026-12-25 Date in the new plan: 2026-12-29 (moves if a job on Harry's list moves)",
+   "2026-12-28 Not filmed yet, so Tuesday 29 is off. New day to set."
   ]
  },
  {
   "id": "v78-ai-trains-football",
-  "title": "v78 · I Made ChatGPT Play Football Against Claude",
+  "title": "v78 · I Made ChatGPT Astra Play Football Against Claude Opus",
   "stage": "making",
   "owner": "Claude",
-  "updated": "2026-12-25T12:43:05Z",
-  "postOn": "2026-12-31",
-  "line": "No voice. Each AI coaches a team that starts knowing nothing and practises tens of thousands of games, then a best of five.",
+  "updated": "2026-12-28T17:02:00Z",
+  "postOn": "2026-12-28",
+  "line": "Claude and ChatGPT each build a player that starts knowing nothing. 226,000 attempts each, six rounds, up to 11 against 11.",
   "script": "docs/marketing/videos/v78-ai-trains-football/",
   "cover": null,
   "video": null,
@@ -1862,7 +1863,8 @@
    "2026-12-25 Harry: \"i MADE chat gpt play football against claude is a banger\".",
    "2026-12-25 Test pitch works: 3 v 3, both test teams learning (from 0.04 to 3 goals a game). Real coaches still to come: one from ChatGPT, one from a fresh Claude.",
    "2026-12-25 Date in the new plan: 2026-12-31 (moves if a job on Harry's list moves)",
-   "2026-12-25 Whole test cut (7:23) and a 30 s short done with stand-in teams. Waiting for ChatGPT's robot team."
+   "2026-12-25 Whole test cut (7:23) and a 30 s short done with stand-in teams. Waiting for ChatGPT's robot team.",
+   "2026-12-28 Real training: rounds 1 to 5 played, final training now. Going up tonight."
   ]
  },
  {
