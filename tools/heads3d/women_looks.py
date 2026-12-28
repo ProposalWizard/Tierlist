@@ -21,7 +21,7 @@ def locs(s, h): plaited(s, h, ((.014, 8), (.046, 7), (.070, 5)), .0098, .27, 'lo
 
 def long_loose(s, h):
     """long, straight, a parting just off the middle, down her back"""
-    s.sheet(half(s.part(.010, .132, -.05)), m=76, n=15, inner=4, thick=.014, lift=lambda a, t: .3 + .7 * sm(0, .2, t), hem=lambda a: -np.interp(np.abs(a), [1.0, 1.35, 1.8, 2.4, 3.2], [.17, .22, .27, .31, .33]), open=1.2, groove=.0048, clumps=21, wide=.004, turnIn=.004, behind=.085)
+    s.sheet(half(s.part(.010, .132, -.05)), m=76, n=15, inner=4, thick=.014, lift=lambda a, t: .3 + .7 * sm(0, .2, t), hem=lambda a: -np.interp(np.abs(a), [1.0, 1.3, 1.6, 2.0, 2.4, 3.2], [.165, .185, .19, .235, .29, .32]), open=1.2, groove=.0048, clumps=21, wide=.004, turnIn=.004, behind=.085, even=True)
 def grey_bob(s, h):
     """a bob to the jaw, parted at the side, the ends turned under"""
     s.sheet(half(s.part(-.030, .124, -.05)), m=74, n=13, inner=4, thick=.018, lift=lambda a, t: .35 + .65 * sm(0, .22, t), hem=lambda a: -np.interp(np.abs(a), [.95, 1.3, 1.8, 3.2], [.118, .135, .138, .120]), open=1.1, groove=.0040, comb=.0020, clumps=17, wide=.004, turnIn=.036)
@@ -35,7 +35,7 @@ def curls(s, h):
     s.sheet(half(s.part(-.012, .126, -.045)), m=66, n=18, inner=4, thick=.034, lift=lambda a, t: .30 + .70 * sm(0, .3, t), hem=lambda a: -np.interp(np.abs(a), [1.05, 1.5, 2.0, 3.2], [.125, .165, .175, .165]), open=1.2, groove=.011, clumps=17, pic='curl', rep=6, wide=.030, turnIn=.010, rough=.004, knob=.0085, skirt=1.6, wave=lambda a, T, f, D: D * (.0065 * np.sin(T * 105 + 17 * a * .5 * np.pi) * sm(.05, .12, T))[:, None])
 def ponytail(s, h):
     """combed back tight, tied high at the crown, a full tail to her shoulder blades"""
-    t = np.array([0, .098, -.075]); s.sheet(pole(*t), m=96, n=10, thick=.0100, lift=lambda a, t: 1 - .55 * sm(.55, 1, t), groove=.0010, comb=.0030, clumps=13, inner=1, edge=.055, grow=.15)
+    t = np.array([0, .098, -.075]); s.sheet(pole(*t), m=96, n=10, thick=.0072, lift=lambda a, t: 1 - .62 * sm(.35, .95, t), groove=.0012, comb=.0016, clumps=13, inner=1, edge=.016, tuck=.0012, grow=.15); s.wisps(((1.02, .105, .010), (1.22, .070, .006), (-1.04, .115, .011), (-1.26, .065, .006)), r=.0052)
     c = s.on(t[None], .004)[0]; o = nz(np.array([0, .55, -1.])); P = [c - o * .006, c + o * .018, c + o * .040 + [0, .004, 0]]; v = nz(np.array([0, .15, -1.])); p = P[-1]
     for i in range(9): v = nz(v * .52 + np.array([0, -1., -.02]) * .48); p = s.clear(p + v * .034, .030); P.append(p)
     P = np.array(P); k0 = np.linspace(0, 1, len(P))
@@ -64,15 +64,16 @@ def low_bun(s, h):
 def plaits(s, h):
     """a centre parting and two plaits, forward over her shoulders"""
     s.drawn([(k, (k * .062, -.055, -.062)) for k in (-1, 1)], -124, m=48, thick=.0085, fat=.0, comb=.0030, groove=.0008)
+    s.wisps(((1.06, .095, .008), (1.27, .060, .005), (-1.05, .085, .008), (-1.27, .062, .005)))
     for side in (-1, 1):
         root = s.on(np.array([[side * .062, -.055, -.062]]), .004)[0]; P = [root, root + [side * .012, -.016, .000]]; p = P[-1]
-        for i in range(11): p = s.clear(p + np.array([side * (.005 if i < 3 else -.003), -.026, .013 if i < 5 else .003]), .020); P.append(p)
+        for i in range(11): p = s.clear(p + np.array([side * (.005 if i < 3 else -.003), -.026, .013 if i < 5 else .003]), .034); P.append(p)
         P = np.array(P); k0 = np.linspace(0, 1, len(P)); k = np.linspace(0, 1, 22); P = np.stack([np.interp(k, k0, P[:, c]) for c in range(3)], 1); s.tube(P, .0205 * np.interp(k, [0, .1, .8, .88, .92, 1], [.75, 1, .78, .5, .7, .25]) * (.86 + .22 * np.abs(np.sin(np.arange(22) * np.pi / 3 + .5))), 7, 'braid', loose=sm(.1, 1, k), flat=.85)
 
 def crop(s, h):
     """short, swept up and across from the front, soft at the sides, close at the nape"""
-    w = lambda a, T, f, D: np.stack([.012 * np.exp(-(a / 1.1) ** 2) * sm(.03, .13, T), 0 * T, 0 * T], 1)
-    s.sheet(pole(-.030, .118, .012), m=88, n=14, thick=.023, lift=lambda a, t: .45 + .55 * sm(0, .25, t), groove=.0055, comb=.0016, clumps=19, inner=1, edge=.034, rough=.0022, wave=w, grow=1., fade=(-.03, .075))
+    fr = lambda a: np.exp(-((a - .1) / .75) ** 2); w = lambda a, T, f, D: np.stack([.016 * fr(a) * sm(.03, .13, T), .020 * fr(a) * np.sin(np.pi * np.clip(T / T[-1], 0, 1)) ** .8, .004 * fr(a) * sm(.3, .9, T / T[-1])], 1)
+    s.sheet(pole(-.034, .112, -.030), m=88, n=14, thick=.021, lift=lambda a, t: (.45 + .55 * sm(0, .25, t)) * (1 - .80 * np.exp(-((abs(a) - 1.45) / .75) ** 2) * sm(.22, .7, t)) * (1 - .35 * np.exp(-(a / .8) ** 2) * sm(.8, 1, t)), groove=.0075, comb=.0016, clumps=19, inner=1, edge=.028, tuck=.0020, rough=.0014, wave=w, grow=1., fade=(-.03, .060))
 
 def pixie(s, h):
     """a soft pixie: a swept fringe, longer pieces in front of the ears and down the nape"""
@@ -87,18 +88,18 @@ def natural(s, h):
 LOOKS = {
     # the players
     'w4': dict(face='h1', body='w1', size=1.06, seed=4, ears=.074, hair=box_braids, on=dict(res=.9), shape=dict(slim=.10, wide=-.004, chin=-.003, nose=.0015, noseLen=-.003, lips=.002, lipH=1.05, eyeH=.95, eyeW=1.04, brow=-.002, cheek=.002, tilt=.0016, smile=.0012, forehead=.003), paint=dict(brow=(.0028, .007, .0), lipK=.4, lip=(.92, .66, .68))),
-    'w5': dict(face='h5', body='w1', size=1.03, seed=5, ears=.074, on=dict(cover=1, low=.03), hair=long_loose, shape=dict(slim=.07, wide=-.002, nose=-.0015, noseLen=-.002, lips=.002, lipH=1.3, mouthW=.92, eyeW=1.05, eyeH=.98, brow=-.002, tilt=.0022, bridge=-.003, cheekFat=.003), paint=dict(brow=(.0024, .0045, .0005), lipK=.45)),
+    'w5': dict(face='h5', body='w1', size=1.03, seed=5, ears=.074, on=dict(px=.010, cover=1, low=.03), hair=long_loose, shape=dict(slim=.07, wide=-.002, nose=-.0015, noseLen=-.002, lips=.002, lipH=1.3, mouthW=.92, eyeW=1.05, eyeH=.98, brow=-.002, tilt=.0022, bridge=-.003, cheekFat=.003), paint=dict(brow=(.0024, .0045, .0005), lipK=.45)),
     'w6': dict(face='w1', body='w1', size=1.06, seed=6, hair=puff, on=dict(cover=1), shape=dict(wide=.003, nose=.0030, noseLen=-.003, lips=.003, lipH=1.25, eyeH=1.12, eyeW=1.08, cheekFat=.004, chin=-.003, jawUp=.002, forehead=.004), paint=dict(brow=(.0030, .006, .001), lipK=.45, lip=(.95, .68, .70))),
-    'w7': dict(face='h2', body='w1', size=1.03, seed=7, hair=ponytail, on=dict(cover=1), shape=dict(slim=.12, wide=-.005, chin=.001, nose=-.003, noseLen=-.004, lips=.0015, lipH=1.25, eyeH=1.02, eyeW=1.03, brow=-.003, tilt=.0014, bridge=.001), paint=dict(brow=(.0023, .006, .001), lipK=.45, freckles=.8)),
-    'w8': dict(face='h4', body='w1', size=1.05, seed=8, ears=.074, on=dict(cover=1, low=.03), hair=curls, shape=dict(slim=.10, wide=-.002, chin=-.004, nose=.001, noseLen=-.003, lips=.003, lipH=1.4, eyeH=1.15, eyeW=1.08, brow=-.003, cheek=.003, tilt=.0010), paint=dict(brow=(.0031, .006, .0015), lipK=.5, lip=(1., .72, .74))),
-    'w9': dict(face='h6', body='w1', size=1.02, seed=9, hair=plaits, on=dict(res=.9), shape=dict(slim=.15, wide=-.002, chin=-.006, nose=-.0015, noseLen=-.004, lips=.002, lipH=1.35, eyeH=1.10, eyeW=1.08, brow=-.003, cheek=.002, cheekFat=.004, tilt=.0012), paint=dict(brow=(.0028, .005, .0005), lipK=.45)),
+    'w7': dict(face='h2', body='w1', size=1.03, seed=7, line=dict(burn=0), hair=ponytail, on=dict(cover=1), shape=dict(slim=.12, wide=-.005, chin=.001, nose=-.003, noseLen=-.004, lips=.0015, lipH=1.25, eyeH=1.02, eyeW=1.03, brow=-.003, tilt=.0014, bridge=.001), paint=dict(brow=(.0023, .006, .001), lipK=.45, freckles=.8)),
+    'w8': dict(face='h4', body='w1', size=1.05, seed=8, ears=.074, on=dict(px=-.012, cover=1, low=.03), hair=curls, shape=dict(slim=.10, wide=-.002, chin=-.004, nose=.001, noseLen=-.003, lips=.003, lipH=1.4, eyeH=1.15, eyeW=1.08, brow=-.003, cheek=.003, tilt=.0010), paint=dict(brow=(.0031, .006, .0015), lipK=.5, lip=(1., .72, .74))),
+    'w9': dict(face='h6', body='w1', size=1.02, seed=9, line=dict(burn=0), hair=plaits, on=dict(res=.9), shape=dict(slim=.15, wide=-.002, chin=-.006, nose=-.0015, noseLen=-.004, lips=.002, lipH=1.35, eyeH=1.10, eyeW=1.08, brow=-.003, cheek=.002, cheekFat=.004, tilt=.0012), paint=dict(brow=(.0028, .005, .0005), lipK=.45)),
     # managers and coaches
     'w10': dict(face='h1', body='w1', size=1.05, seed=10, hair=rows, on=dict(res=.85), shape=dict(slim=.05, wide=.002, chin=.004, nose=.0005, noseLen=.003, lips=.001, lipH=1.0, eyeH=.84, eyeW=1.0, brow=-.001, cheek=.003, tilt=.0004, bridge=.003, cheekFat=-.003), paint=dict(brow=(.0024, .008, .002), lipK=.45, lip=(.95, .60, .64))),
-    'w11': dict(face='w1', body='w1', size=1.07, seed=11, ears=.074, on=dict(cover=1, low=.03), hair=wavy_bob, shape=dict(wide=-.002, chin=.004, nose=-.0005, noseLen=.004, lips=.001, lipH=1.1, eyeH=1.0, brow=.001, bridge=.004, cheekFat=-.002), paint=dict(brow=(.0034, .005, .0), lipK=.5, lip=(1., .66, .68))),
+    'w11': dict(face='w1', body='w1', size=1.07, seed=11, ears=.074, on=dict(px=.026, cover=1, low=.03), hair=wavy_bob, shape=dict(wide=-.002, chin=.004, nose=-.0005, noseLen=.004, lips=.001, lipH=1.1, eyeH=1.0, brow=.001, bridge=.004, cheekFat=-.002), paint=dict(brow=(.0034, .005, .0), lipK=.5, lip=(1., .66, .68))),
     'w12': dict(face='w2', body='w2', size=1.0, seed=12, hair=crop, on=dict(cover=1), shape=dict(slim=.03, chin=.002, nose=-.001, noseLen=.002, lipH=.85, eyeH=1.12, brow=-.001, cheekFat=-.003), paint=dict(brow=(.0022, .004, .001), lipK=.2, lash=.0008)),
     # staff
-    'w13': dict(face='h6', body='w2', size=1.0, seed=13, ears=.074, on=dict(cover=1, low=.03), hair=grey_bob, shape=dict(slim=.08, wide=-.004, chin=.001, nose=.0020, noseLen=.003, bridge=.004, lips=.0015, lipH=1.25, eyeH=1.12, eyeW=1.04, brow=-.004, cheek=.002, cheekFat=.002), paint=dict(brow=(.0022, .006, .001), lipK=.45)),
-    'w14': dict(face='h2', body='w1', size=1.06, seed=14, hair=low_bun, shape=dict(slim=.08, wide=.000, chin=-.004, nose=.0005, noseLen=.001, lips=.003, lipH=1.35, mouthW=.95, eyeH=.96, eyeW=1.10, brow=-.002, tilt=.0018, bridge=.004, cheekFat=.003), paint=dict(brow=(.0034, .006, -.001), lash=.0014, lipK=.5, lip=(.95, .66, .68))),
+    'w13': dict(face='h6', body='w2', size=1.0, seed=13, ears=.074, on=dict(px=-.030, cover=1, low=.03), hair=grey_bob, shape=dict(slim=.08, wide=-.004, chin=.001, nose=.0020, noseLen=.003, bridge=.004, lips=.0015, lipH=1.25, eyeH=1.12, eyeW=1.04, brow=-.004, cheek=.002, cheekFat=.002), paint=dict(brow=(.0022, .006, .001), lipK=.45)),
+    'w14': dict(face='h2', body='w1', size=1.06, seed=14, hair=low_bun, on=dict(atlas=(576, 640)), shape=dict(slim=.08, wide=.000, chin=-.004, nose=.0005, noseLen=.001, lips=.003, lipH=1.35, mouthW=.95, eyeH=.96, eyeW=1.10, brow=-.002, tilt=.0018, bridge=.004, cheekFat=.003), paint=dict(brow=(.0034, .006, -.001), lash=.0014, lipK=.5, lip=(.95, .66, .68))),
     'w15': dict(face='h4', body='w1', size=1.03, seed=15, hair=pixie, on=dict(cover=1), shape=dict(slim=.22, wide=-.006, chin=-.005, nose=-.0025, noseLen=-.001, lips=.002, lipH=1.45, cheek=.004, eyeH=1.0, eyeW=1.02, brow=-.002, tilt=.0022, bridge=.001, cheekFat=.002), paint=dict(brow=(.0024, .007, .002), lash=.0014, lipK=.65, lip=(1., .60, .62))),
     'w16': dict(face='h5', body='w1', size=1.04, seed=16, ears=.074, hair=locs, on=dict(res=.85), shape=dict(slim=.02, wide=.004, chin=.001, nose=.0050, noseLen=.001, lips=.004, lipH=1.45, mouthW=1.06, eyeW=1.02, eyeH=1.08, brow=-.001, cheek=.003, cheekFat=.001, tilt=.0004, bridge=.001), paint=dict(brow=(.0030, .008, .001), lipK=.45, lip=(.92, .60, .64))),
     'w17': dict(face='h2', body='w2', size=1.0, seed=17, hair=natural, on=dict(cover=1), shape=dict(slim=.05, wide=.002, chin=-.003, nose=.0045, noseLen=-.001, lips=.004, lipH=1.35, eyeH=.88, eyeW=1.02, brow=-.002, cheek=.003, cheekFat=.004), paint=dict(brow=(.0026, .006, .001), lipK=.4, lip=(.92, .66, .68))),

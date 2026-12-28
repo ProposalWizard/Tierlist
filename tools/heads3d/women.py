@@ -8,7 +8,7 @@ one small picture (`repack`: the head at full size, the clothes small, they are 
 
   python3 tools/heads3d/women.py LOOK DUMPS OUT      DUMPS/toon-p1 … toon-w2 (dump_head.mjs); then pack_woman.mjs.  women.sh does it all
 """
-from PIL import ImageFilter
+from PIL import ImageDraw, ImageFilter
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sculpt import *
@@ -56,8 +56,8 @@ def inside(h, p, **k):
     return np.minimum(_in(h, p, **k), p[..., 1] - (h.lm['browY'] + .017) + 3 * np.maximum(0, h.ear + .030 - p[..., 2]))
 def _in(h, p, **k): return p[..., 1] - line(h, p[..., 2], **k) + sm(.075, .10, p[..., 2]) * (.020 * np.clip(np.abs(p[..., 0]) / .062, 0, 1.2) ** 2.4 - .008)
 
-def bare(h, high=0., nape=0., full=1.):
-    h.lkw = dict(high=high, nape=nape); _bare(h, high, nape, full)
+def bare(h, high=0., nape=0., full=1., burn=1):
+    h.burn = burn; h.lkw = dict(high=high, nape=nape); _bare(h, high, nape, full)
 def _bare(h, high, nape, full):
     """the old haircut off: its paint cleaned to skin, its shape pressed to the skull; then her own hairline painted, soft and uneven, on the skin"""
     a, keep, brows = matte(h); on = h.on; p = np.nan_to_num(h.pos); x, y, z = p[..., 0], p[..., 1], p[..., 2]; ax = np.abs(x)
@@ -80,6 +80,7 @@ def _bare(h, high, nape, full):
     F = inside(h, p, high=high, nape=nape); n1, n2 = noise(p, .0035, 1), noise(p * [1, .22, 1], .0013, 2)
     al = sm(-.008, .008, F + .006 * (n1 - .5) + .018 * (n2 - .5)) * on * full; al[keep] = 0
     al[(z > h.ear + .03) & (y < h.lm['browY'] + .02)] = 0
+    if not h.burn: al = al * np.maximum(sm(h.eyeY + .040, h.eyeY + .056, y), sm(h.ear + .002, h.ear - .012, z))   # (nothing painted in front of her ears: strands fall there)
     L_ = (h.col @ LUM) / h.ls; m = h.mask.copy(); hd = on & ~keep & ~cloth(h) & (y > h.ex['kit']['collarY'] + .002); m[..., 2] = np.where(hd, al, m[..., 2]); m[..., 1] = np.where(hd, 1 - al, m[..., 1]); m[..., 0] = np.where(hd, 0, m[..., 0])
     ear = on & (np.hypot((z - (h.ear - .022)) / .0285, (y - (h.eyeY - .013)) / .0395) < 1) & (ax > .066) | on & (np.hypot((z - (h.ear - .022)) / .037, (y - (h.eyeY - .013)) / .050) < 1) & (ax > .079); m[..., 2] = np.where(ear, 0, m[..., 2]); m[..., 1] = np.where(ear, 1, m[..., 1])
     low_ = on & (z < h.ear - .01) & (F < -.007) & ~cloth(h) & ((m[..., 2] > .02) | (L_ < .75)); m[low_] = [0, 1, 0]; skin = np.where(low_[..., None], h.skin * .95, skin); al[low_] = 0
@@ -87,7 +88,7 @@ def _bare(h, high, nape, full):
     L = (h.col @ LUM) / h.ls; red = (h.col[..., 0] + 1e-4) / (h.col[..., 1] + 1e-4) > 1.25 * h.skin[0] / h.skin[1]; odd = fl & (red | (L < .5) & ~((ax < .034) & (z > .1)))
     h.col = np.where((on & ~keep)[..., None], skin * (1 - (h.roots + .45 * (n2[..., None] - .5)) * al[..., None]), h.col); h.col = np.where(odd[..., None], h.skin * np.clip(L, .7, 1.1)[..., None], h.col); h.al = al; h.brows = brows
     # the ring of shade where her old collar met her neck, all round the back of it
-    nk = on & (y < h.lm['chinY'] + .010) & (z < h.ear + .02) & (al < .05); h.col[nk] = h.skin * .97; h.mask[nk] = [0, 1, 0]
+    nk = on & (y < h.lm['chinY'] + .030) & (z < h.ear + .02) & (al < .12) & (y > h.ex['kit']['collarY'] - .03) | on & (y < h.lm['chinY'] - .004) & (y > h.ex['kit']['collarY'] - .02) & (h.mask[..., 1] < .8) & (al < .12); h.col[nk] = h.skin * .97; h.mask[nk] = [0, 1, 0]
 def flat_ears(h, k):
     """ears under the hair lie close"""
     a = np.abs(h.P[:, 0]); w = np.exp(-(((h.P[:, 2] - (h.ear - .022)) / .036) ** 4 + ((h.P[:, 1] - (h.eyeY - .013)) / .055) ** 4)); h.P[:, 0] = np.sign(h.P[:, 0]) * (a + w * (np.minimum(a, k) - a))
@@ -151,9 +152,9 @@ class Hair:
         s.hit, s.hn = np.vstack([s.surf, h.bodyP]), np.vstack([s.sn, h.bodyN])   # (what hair may not go into: her head and neck, and her shoulders in their clothes)
     def clear(s, p, gap):
         for _ in range(4):
-            k = ((s.hit - p) ** 2).sum(1).argmin(); a = (p - s.hit[k]) @ s.hn[k]
+            e = ((s.hit - p) ** 2).sum(1); near = np.argpartition(e, 10)[:10]; g = np.exp(-(e[near] - e[near].min()) / .012 ** 2); g /= g.sum(); at_ = g @ s.hit[near]; hn = g @ s.hn[near]; hn /= np.linalg.norm(hn) + 1e-9; a = (p - at_) @ hn
             if a >= gap or a < -.06: break
-            p = p + s.hn[k] * (gap - a)
+            p = p + hn * (gap - a)
         return p
     def r(s, V): return radius(s.surf, s.c0, V)
     def on(s, V, up=0.): V = V / np.linalg.norm(V, axis=-1, keepdims=True); return s.c0 + V * (s.r(V.reshape(-1, 3)).reshape(V.shape[:-1]) + up)[..., None]
@@ -174,7 +175,7 @@ class Hair:
             t = np.asarray(t, float); w = sm(0, .16, t)[..., None]; return norm_(v0 * (1 - w) + g_(t) * w)
         def g_(t): z = z0 + (z1 - z0) * np.asarray(t, float); y = .115 - .02 * np.abs(z) / .1; v = np.stack([np.broadcast_to(x, z.shape), y, z], -1); return v / np.linalg.norm(v, axis=-1, keepdims=True)
         return f
-    def sheet(s, start, m=88, n=13, thick=.012, lift=None, hem=None, groove=.0016, clumps=17, wave=None, pic='strand', skirt=None, open=None, wide=0., tuck=.0035, turnIn=0., behind=0., grow=0., fade=None, roll=2.2, rough=0., knob=0., comb=0., edge=.018, loose0=.0, flat_top=0., rep=None, inner=6, puff=None):
+    def sheet(s, start, m=88, n=13, thick=.012, lift=None, hem=None, groove=.0016, clumps=17, wave=None, pic='strand', skirt=None, open=None, wide=0., tuck=.0035, turnIn=0., behind=0., grow=0., fade=None, roll=2.2, rough=0., knob=0., comb=0., edge=.018, loose0=.0, flat_top=0., rep=None, inner=6, puff=None, even=False):
         """start(a) the direction each lock starts from, a its bearing (0 forward, ±pi the back). hem(a) how far below her eyes it ends, or nan: at her hairline"""
         h = s.h; A = (np.arange(m) + .5) / m * 2 * np.pi - np.pi; e = h.eyeY; hemv = np.full(m, np.nan) if hem is None else hem(A); P = np.zeros((m, n + inner, 3)); ND = np.zeros((m, n + inner, 4)); Lo = np.zeros((m, n + inner)); V = np.zeros((m, n + inner)); R = s.R
         ph = R.random(6) * 6.28; cl = clumps; ga = np.ones(m); ga = (np.abs(np.sin(A * cl / 2 + .9 * np.sin(A * 3 + ph[0]) + .5 * np.sin(A * 7 + ph[1]))) ** .7)   # 0 in a groove, 1 on a lock
@@ -209,6 +210,11 @@ class Hair:
             else: lo = np.zeros(n); P[j, n:] = q[-1] - D[-1] * .003; V[j, n:] = 1
             if not hang: ND[j, :n, :3] = D; ND[j, :n, 3] = .9 * sm(edge * 1.5, edge * .3, sl[-1] - T); ND[j, n:, :3] = D[-1]; ND[j, n:, 3] = 1
             P[j, :n] = q; Lo[j, :n] = lo; V[j, :n] = T / sl[-1]
+        # locks that lie side by side go the same way round her shoulder: one pushed far from both its neighbours comes back between them
+        if even:
+            gap = np.array([open is not None and j == m // 2 - 1 for j in range(m)])
+            for _ in range(24):
+                av = (np.roll(P, 1, 0) + np.roll(P, -1, 0)) / 2; dv = np.linalg.norm(P - av, axis=2); k_ = sm(.006, .014, dv) * (Lo > .02); k_[gap] = 0; k_[np.roll(gap, 1)] = 0; P = P + (av - P) * (.6 * k_)[..., None]
         N = n + inner; rep = rep or max(2, m // 11); u = np.abs(((A + np.pi) / (2 * np.pi) * rep * 2) % 2 - 1); uv = np.stack([np.repeat(u[:, None], N, 1), V], -1)
         F = s.grid(m, N)
         if open is not None: jj = F // N; F = F[~((jj.min(1) == m // 2 - 1) & (jj.max(1) == m // 2))]
@@ -248,6 +254,12 @@ class Hair:
         if rough: P = c + (P - c) * (1 + rough * (noise(P, r * .40, 7) + .9 * noise(P, r * .19, 8) - .95))[:, None]
         if knob: i_, j_ = np.divmod(np.arange(m * n), n); P = P + norm_(P - c) * (knob * (((i_ + j_) % 2) * .9 + .7 * s.R.random(m * n) - .8) * np.clip(np.sin(j_ / (n - 1) * np.pi) * 1.6, .1, 1))[:, None]
         s.add(P, uv.reshape(-1, 2), s.grid(m, n)[:, ::-1], loose, grow, pic)
+    def wisps(s, at, r=.0042):
+        """a few loose strands from her hairline: (bearing, how long, how far out it bows)"""
+        h = s.h
+        for a, L, out in at:
+            ph = np.linspace(.15, 1.5, 90); V = np.stack([np.sin(a) * np.sin(ph), np.cos(ph), np.cos(a) * np.sin(ph)], 1); F = inside(h, s.on(V), **s.kw); k = np.where(F > .006)[0][-1]; root = s.on(V[max(k - 9, 0)][None], .003)[0]; edge = s.on(V[k][None], .006)[0]; o = V[k] * [1, 0, 1]; o /= np.linalg.norm(o)
+            t = np.linspace(0, 1, 10)[1:, None]; P = edge + np.array([0, -L, 0]) * t + o * out * np.sin(t * np.pi * .8) + np.array([0, 0, .012]) * np.sin(t * np.pi) * (1 if abs(a) > .9 else 0); P = np.array([s.clear(p, .0045) for p in P]); P = np.vstack([root, edge, P]); q = np.linspace(0, 1, len(P)); s.tube(P, r * np.interp(q, [0, .12, .5, 1], [.35, 1, .85, .15]), 5, 'strand', loose=sm(.15, 1, q), flat=.5, phase=0.)
     def fall(s, root, bear, length, up, steps=9, bow=.004, drop=.03, behind=0.):
         """a braid or a lock from its root: over her head towards a bearing, lying on it, then straight down"""
         hemm = True; v = (root - s.c0) / np.linalg.norm(root - s.c0); a = bear; far = np.array([np.sin(a), -.55 - (.4 if hemm else 2.4) * sm(1.4, 2.4, abs(a)), np.cos(a)]); far /= np.linalg.norm(far); ts = np.linspace(0, 1, 40); om = np.arccos(np.clip(v @ far, -1, 1)); W = (np.sin((1 - ts) * om)[:, None] * v + np.sin(ts * om)[:, None] * far) / np.sin(om); Q = s.on(W); k = np.where(Q[:, 1] < s.h.eyeY + drop)[0]; k = k[0] if len(k) else 39; k = max(k, 1)
@@ -324,29 +336,44 @@ def nape(P, L, collar, back=None):
     return P
 def onto(h, body, size, cut, dumps, out, name, fwd=0., **ex):
     """the finished head, scaled, set on the body's neck at the height `cut`; one mesh, one small picture"""
-    B = load(f'{dumps}/toon-{body}-thin'); bm = B['meta']['extras']; bcol = lin(np.array(Image.open(f'{dumps}/toon-{body}/color.png').convert('RGB')).astype(float)); bmask = np.array(Image.open(f'{dumps}/toon-{body}/mask.png').convert('RGB').resize(bcol.shape[:2], Image.BILINEAR)).astype(float) / 255
-    B['P'] = nape(B['P'], WLM[body], bm['kit']['collarY'], dict(w2=-.050).get(body)); lm, L0 = h.newlm, WLM[body]; k = size * (L0['eyes'][0][1] - L0['chinY']) / CHIN; hp = h.P[:h.nskin] * k; c0 = hp[:, 1]
+    B = load(f'{dumps}/toon-{body}'); bm = B['meta']['extras']; bcol = lin(np.array(Image.open(f'{dumps}/toon-{body}/color.png').convert('RGB')).astype(float)); bmask = np.array(Image.open(f'{dumps}/toon-{body}/mask.png').convert('RGB').resize(bcol.shape[:2], Image.BILINEAR)).astype(float) / 255
+    P0 = B['P']; B['P'] = nape(P0, WLM[body], bm['kit']['collarY'], dict(w2=-.050).get(body)); lm, L0 = h.newlm, WLM[body]; k = size * (L0['eyes'][0][1] - L0['chinY']) / CHIN; hp = h.P[:h.nskin] * k; c0 = hp[:, 1]
     # her chin where the body's own was; the neck's middle on the neck's middle
     dy = L0['chinY'] - lm['chinY'] * k + ex.pop('up', 0.); hp = hp + [0, dy, 0]; ya = cut
     _, _, zb = ring(B['P'], B['I'], ya); _, _, zh = ring(hp, h.I0, ya); dz = zb - zh + fwd; hp[:, 2] += dz; off = np.array([0, dy, dz]); lv = lambda P: P[:, 1] - ya - lift_back(P, zb)
     T, rb, _ = ring(B['P'], B['I'], ya, zb=zb); z1 = _; T, rh, z2 = ring(hp, h.I0, ya, zb=zb)
+    # the body stays in its own file, every triangle that is wholly hers below the neck (lib/star/people/womenJoin.ts joins them); only the ring at the cut is made here
+    own = (lv(B['P'])[B['I']] < -.001).all(1) & (np.abs(B['P'] - P0).max(1)[B['I']] < 1e-6).all(1); fl = np.flatnonzero(np.diff(np.r_[False, own, False])); runs = np.diff(np.r_[0, fl, len(own)] if fl[-1] != len(own) else np.r_[0, fl]).tolist()
     # the skin: cut, its rim brought to the body's own neck and tucked a hair's breadth inside it
-    hP, (hUV,), hI = attr_clip(hp, [h.UV[:h.nskin]], h.I0, lv(hp) + .005, True); bP, (bUV, bJ, bW, bN), bI = attr_clip(B['P'], [B['UV'], B['J'], B['W'], B['N']], B['I'], lv(B['P']), False)
-    l = lv(hP); a = np.arctan2(hP[:, 0], hP[:, 2] - z2); rat = np.interp(a, T, rb, period=2 * np.pi) / np.interp(a, T, rh, period=2 * np.pi); w = sm(.042, .004, l) * sm(1.4, 1.12, np.hypot(hP[:, 0], hP[:, 2] - z2) / np.interp(a, T, rh, period=2 * np.pi)); f = 1 + (rat - 1) * w - .02 * sm(.0, -.004, l); hP[:, 0] *= f; hP[:, 2] = z2 + (z1 - z2) * w + (hP[:, 2] - z2) * f
+    hP, (hUV,), hI = attr_clip(hp, [h.UV[:h.nskin]], h.I0, lv(hp) + .012, True); bP, (bUV, bJ, bW, bN), bI = attr_clip(B['P'], [B['UV'], B['J'], B['W'], B['N']], B['I'][~own], lv(B['P']), False)
+    l = lv(hP); a = np.arctan2(hP[:, 0], hP[:, 2] - z2); rat = np.interp(a, T, rb, period=2 * np.pi) / np.interp(a, T, rh, period=2 * np.pi); w = sm(.042, .004, l) * sm(1.4, 1.12, np.hypot(hP[:, 0], hP[:, 2] - z2) / np.interp(a, T, rh, period=2 * np.pi)); f = 1 + (rat - 1) * w + 0 * l; hP[:, 0] *= f; hP[:, 2] = z2 + (z1 - z2) * w + (hP[:, 2] - z2) * f
+    # the last two centimetres lie on the body's own neck, tendons and all, not on its average roundness
+    bz = np.hypot(B['P'][:, 0], B['P'][:, 2] - z1); nb_ = (np.abs(lv(B['P'])) < .040) & (np.abs(B['P'][:, 0]) < .11); bq = np.stack([np.arctan2(B['P'][nb_, 0], B['P'][nb_, 2] - z1) * .065, lv(B['P'])[nb_]], 1); br = bz[nb_]; l = lv(hP)
+    for i in np.flatnonzero(l < .026):
+        ai = np.arctan2(hP[i, 0], hP[i, 2] - z1); d = np.stack([(bq[:, 0] - ai * .065 + .065 * np.pi) % (.13 * np.pi) - .065 * np.pi, bq[:, 1] - l[i]], 1); e = (d ** 2).sum(1); g = np.exp(-e / (2 * .0032 ** 2)) + 1e-9 * np.exp(-e / (2 * .02 ** 2)); A_ = np.column_stack([np.ones(len(d)), d]); sw_ = A_ * g[:, None]; want = np.linalg.solve(A_.T @ sw_ + np.eye(3) * [0, 1e-7 * g.sum(), 1e-7 * g.sum()], sw_.T @ br)[0]; r0 = np.hypot(hP[i, 0], hP[i, 2] - z1)
+        if r0 > want * 1.5: continue
+        w_ = sm(.026, .006, l[i]); q_ = 1 + (want * (1 - .02 * sm(-.0005, -.005, l[i])) / r0 - 1) * w_; hP[i, 0] *= q_; hP[i, 2] = z1 + (hP[i, 2] - z1) * q_
     # weights: the head's own, and down the neck the body's
     j = B['meta']['joints'].index('Head'); near = np.array([((B['P'] - p) ** 2).sum(1).argmin() for p in hP]); hw = sm(.040, .008, l); hJ = B['J'][near].copy(); hWt = B['W'][near].astype(float).copy(); isH = hJ == j; hWt = hWt * hw[:, None]; got = isH.any(1)
     for i in range(len(hP)):
         s = 1 - hWt[i].sum(); q = np.where(hJ[i] == j)[0]; q = q[0] if len(q) else hWt[i].argmin(); hJ[i, q] = j; hWt[i, q] += s
     # the hair
     H = h.hair; HP = H['P'] * k + off; nH = len(HP); HJ = np.zeros((nH, 4), hJ.dtype); HJ[:, 0] = j; HW = np.zeros((nH, 4)); HW[:, 0] = 1
-    if ex.pop('cover', 0): sc = (hP - off) / k; dd = sc - h.c0; th = inside(h, sc, **h.kw); lw = ex.pop('low', 0); dead = (th > .026) & (sc[:, 1] > h.eyeY + .03) | (lw > 0) & (sc[:, 2] < h.ear - .035) & (sc[:, 1] > h.eyeY - lw); hI = hI[~dead[hI].all(1)]; u = np.unique(hI); mm = np.zeros(len(hP), int); mm[u] = np.arange(len(u)); hI = mm[hI]; hP, hUV, hJ, hWt = hP[u], hUV[u], hJ[u], hWt[u]; print('under the hair:', int(dead.sum()), 'points left out')
-    ex.pop('low', 0)
+    if ex.pop('cover', 0): sc = (hP - off) / k; dd = sc - h.c0; th = inside(h, sc, **h.kw); lw = ex.pop('low', 0); px = ex.pop('px', None); dead = (th > .026) & (sc[:, 1] > h.eyeY + .03) | (lw > 0) & (sc[:, 2] < h.ear - .035) & (sc[:, 1] > h.eyeY - lw); dead &= True if px is None else np.abs(sc[:, 0] - px) > .016; hI = hI[~dead[hI].all(1)]; u = np.unique(hI); mm = np.zeros(len(hP), int); mm[u] = np.arange(len(u)); hI = mm[hI]; hP, hUV, hJ, hWt = hP[u], hUV[u], hJ[u], hWt[u]; print('under the hair:', int(dead.sum()), 'points left out')
+    ex.pop('low', 0); ex.pop('px', 0)
     # one picture: the head's pieces at full size, the body's small, the hair's little pictures
-    S = h.S; hc, hm = h.col, h.mask; gain = h.skin / np.array(bm['skinAvg']); bh = np.asarray(Image.fromarray(((bmask[..., 2] > .10) * 255).astype('u1')).filter(ImageFilter.MaxFilter(11))) > 0; bh &= bmask[..., 0] < .3; bmask[bh] = [0, 1, 0]; bc = np.where((bmask[..., 1] > .4)[..., None], bcol * gain, bcol); bc[bh] = h.skin; near_cut = None
-    col, mask, uvs = repack([(hP, hUV, hI, hc, hm, ex.pop('res', 1.)), (bP, bUV, bI, bc, bmask, .22)], [picture(p) for p in dict.fromkeys(p for p, _ in H['uv'])], h.skin, ex.pop('atlas', (576, 576)))
+    S = h.S; hc, hm = h.col, h.mask; gain = h.skin / np.array(bm['skinAvg']); bh = np.asarray(Image.fromarray(((bmask[..., 2] > .10) * 255).astype('u1')).filter(ImageFilter.MaxFilter(11))) > 0; bh &= bmask[..., 0] < .3; bmask[bh] = [0, 1, 0]; bc = np.where((bmask[..., 1] > .4)[..., None], bcol * gain, bcol); bc[bh] = h.skin
+    # only the part of the body's picture that the kept body and its ring use: the old head's paint must not bleed into her neck
+    uS = bc.shape[0]; du = Image.new('L', (uS, uS)); dr = ImageDraw.Draw(du)
+    for q in (B['UV'][B['I'][own]], bUV[bI]):
+        for t in q * uS: dr.polygon([tuple(p) for p in t], fill=255)
+    du = np.asarray(du.filter(ImageFilter.MaxFilter(7))) > 0; bc[~du] = h.skin; bmask[~du] = [0, 1, 0]
+    sq = np.array([[0, 0], [1, 0], [0, 1], [1, 1.]]); sI = np.vstack([[[0, 1, 2], [1, 3, 2]], np.stack([np.zeros(len(bP), int), np.ones(len(bP), int), 4 + np.arange(len(bP))], 1)])   # (the body's whole picture, one square of hers)
+    col, mask, uvs = repack([(hP, hUV, hI, hc, hm, ex.pop('res', 1.)), (np.zeros((4 + len(bP), 3)), np.vstack([sq, bUV]), sI, bc, bmask, ex.pop('small', .25))], [picture(p) for p in dict.fromkeys(p for p, _ in H['uv'])], h.skin, ex.pop('atlas', (576, 576)))
     names = list(dict.fromkeys(p for p, _ in H['uv'])); huv = np.vstack([uvs[2][names.index(p)][0] + (.035 + .93 * np.clip(u, 0, 1)) * uvs[2][names.index(p)][1] for p, u in H['uv']])
-    P = np.vstack([hP, bP, HP]); UV = np.vstack([uvs[0], uvs[1], huv]); J = np.vstack([hJ, bJ, HJ]); W = np.vstack([hWt, bW, HW]); W[W < .02] = 0; W /= W.sum(1)[:, None]; I = np.vstack([hI, bI + len(hP), H['I'] + len(hP) + len(bP)])
+    P = np.vstack([hP, bP, HP]); join = dict(body=body, tris=len(B['I']), runs=runs, uv=[round(float(v), 6) for v in (*uvs[1][0], *(uvs[1][3] - uvs[1][0]))]); UV = np.vstack([uvs[0], uvs[1][4:], huv]); J = np.vstack([hJ, bJ, HJ]); W = np.vstack([hWt, bW, HW]); W[W < .02] = 0; W /= W.sum(1)[:, None]; I = np.vstack([hI, bI + len(hP), H['I'] + len(hP) + len(bP)])
     ids = weld(P); N = normals(P, I, ids); hd_ = H['nd']; hi = slice(len(hP) + len(bP), None); N[hi] = norm_(N[hi] * (1 - hd_[:, 3:]) + hd_[:, :3] * hd_[:, 3:] + 1e-9); fq = (P[:len(hP)] - off) / k; by = h.newlm['browY']; fw = (sm(by + .008, by + .022, fq[:, 1]) * sm(.045, .07, fq[:, 2]) * (sm(.085, .07, np.abs(fq[:, 0]))))[:, None]; fd = norm_((fq - [0, h.eyeY + .02, .02]) / np.array([.085, .125, .125]) ** 2); N[:len(hP)] = norm_(N[:len(hP)] * (1 - fw) + fd * fw); nb = np.zeros((len(P), 3)); nb[len(hP):len(hP) + len(bP)] = bN; wb = np.zeros(len(P)); wb[len(hP):len(hP) + len(bP)] = 1; far = lv(P) < -.02; N = np.where(((wb > 0) & far)[:, None], nb, N)
+    N[len(hP):len(hP) + len(bP)] = bN
     # across the join the two share one facing
     nr = np.where(np.abs(lv(P)) < .012)[0]; nr = nr[nr < len(hP) + len(bP)]; bn = B['N'][[((B['P'] - P[i]) ** 2).sum(1).argmin() for i in nr]]; t = sm(.012, .002, np.abs(lv(P)[nr]))[:, None]; N[nr] = N[nr] * (1 - t) + bn * t; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     os.makedirs(out, exist_ok=True); sw = np.zeros((len(P), 2)); sw[len(hP) + len(bP):] = np.stack([H['sw'][:, 0], .1 + .9 * H['sw'][:, 1]], 1)   # (the second: 0 not hair, .1 hair that stays where it is, .55 grows out, 1 grows down)
@@ -355,8 +382,8 @@ def onto(h, body, size, cut, dumps, out, name, fwd=0., **ex):
     Y = lambda v: round(float(v * k + dy), 4); Z = lambda v: round(float(v * k + dz), 4); r4 = lambda v: round(float(v), 4)
     new = dict(eyes=[[r4(e[0] * k), Y(e[1]), r4(e[2] * k), r4(e[3] * k)] for e in lm['eyes']], iris=[[r4(e[0] * k), Y(e[1]), r4(e[2] * k)] for e in lm['iris']], eyeZ=Z(lm['eyeZ']), browY=Y(lm['browY']), nose=[r4(lm['nose'][0] * k), Y(lm['nose'][1]), Z(lm['nose'][2])], mouth=[r4(lm['mouth'][0] * k), Y(lm['mouth'][1]), r4(lm['mouth'][2] * k), Z(lm['mouth'][3])], chinY=Y(lm['chinY']), colors=lm['colors'])
     hf = h.ex['face']; face = dict(chinY=Y(hf['chinY']), eyeY=Y(hf['eyeY']), browY=Y(hf['browY']), frontZ=Z(hf['frontZ'])); top = float(P[:, 1].max())
-    json.dump(dict(softHair=1, face=face, skinAvg=h.ex['skinAvg'], hairAvg=h.ex['hairAvg'], woman=dict(id=name, base=h.face0, body=body, height=round(top, 3)), **ex), open(out + '/extras.json', 'w'))
-    json.dump(dict(id=name, face0=h.face0, body=body, height=round(top, 3), ear=Z(h.ear), lid=LID.get(name, 1), face=new), open(out + '/look.json', 'w')); print(name, len(I), 'triangles', len(P), 'points, stands', round(top, 3))
+    json.dump(dict(softHair=1, join=join, face=face, skinAvg=h.ex['skinAvg'], hairAvg=h.ex['hairAvg'], woman=dict(id=name, base=h.face0, body=body, height=round(top, 3)), **ex), open(out + '/extras.json', 'w'))
+    json.dump(dict(id=name, face0=h.face0, body=body, height=round(top, 3), ear=Z(h.ear), lid=LID.get(name, 1), face=new), open(out + '/look.json', 'w')); print(name, len(I) + int(own.sum()), 'triangles, her own', len(I), len(P), 'points, stands', round(top, 3))
 
 def islands(UV, I):
     f = np.arange(len(UV))
@@ -406,15 +433,15 @@ def fill_any(c, k):
 from women_looks import LOOKS as WOMEN   # (who they are: her face, her hair, her body)
 def shoulders(h, w, dumps):
     """her body's neck and shoulders where they will be under this head, clothes and all"""
-    b = w['body']; B = load(f'{dumps}/toon-{b}-thin'); lm, L0 = h.newlm, WLM[b]; k = w.get('size', 1.) * (L0['eyes'][0][1] - L0['chinY']) / CHIN; dy = L0['chinY'] - lm['chinY'] * k + w.get('on', {}).get('up', 0.); ya = w.get('cut', CUT[b])
+    b = w['body']; B = load(f'{dumps}/toon-{b}'); lm, L0 = h.newlm, WLM[b]; k = w.get('size', 1.) * (L0['eyes'][0][1] - L0['chinY']) / CHIN; dy = L0['chinY'] - lm['chinY'] * k + w.get('on', {}).get('up', 0.); ya = w.get('cut', CUT[b])
     _, _, zb = ring(B['P'], B['I'], ya); _, _, zh = ring(h.P * k + [0, dy, 0], h.I0, ya); dz = zb - zh + w.get('on', {}).get('fwd', 0.); j = B['meta']['joints']; arm = np.array([bool(re.search('Arm|Hand|Finger|Thumb|Index|Middle|Ring|Pinky', n)) and not n.endswith('Arm') for n in j]); q = (B['P'][:, 1] < ya) & (B['P'][:, 1] > ya - .40) & ~arm[B['J'][:, 0]] & (np.abs(B['P'][:, 0]) < .22)
     h.bodyP = (B['P'][q] + B['N'][q] * .012 * sm(ya, ya - .03, B['P'][q][:, 1])[:, None] - [0, dy, dz]) / k; h.bodyN = B['N'][q]
-ROOTS = dict(w7=.34)   # how light the fine hair at her hairline is painted (fair hair: nearly her hair's own shade)
+ROOTS = dict(w7=.16)   # how light the fine hair at her hairline is painted (fair hair: nearly her hair's own shade)
 LID = dict(w4=.82, w7=.93, w10=.82, w14=.88, w16=.88, w17=.80)   # how far down her upper lid sits at rest (1: as painted), so it meets the iris
 CUT = dict(w1=1.418, w2=1.40)
 def make(name, dumps, out):
     w = WOMEN[name]; h = head(w['face'], dumps); h.roots = ROOTS.get(name, .30); h.nskin = len(h.P); h.I0 = h.I.copy()
     bare(h, **w.get('line', {})); soften(h, w.get('soft', 1. if h.face0 in ('h4', 'h6') else .45)); h.N = normals(h.P, h.I, weld(h.P)); shape(h, **w['shape']); h.N = normals(h.P, h.I, weld(h.P)); paint(h, **w.get('paint', {}))
     if 'ears' in w: flat_ears(h, w['ears'])
-    shoulders(h, w, dumps); s = Hair(h, w.get('seed', 1), **w.get('line', {})); w['hair'](s, h); s.done(); onto(h, w['body'], w.get('size', 1.), w.get('cut', CUT[w['body']]), dumps, out, name, **w.get('on', {}))
+    shoulders(h, w, dumps); s = Hair(h, w.get('seed', 1), **h.lkw); w['hair'](s, h); s.done(); onto(h, w['body'], w.get('size', 1.), w.get('cut', CUT[w['body']]), dumps, out, name, **w.get('on', {}))
 if __name__ == '__main__': make(*sys.argv[1:4])

@@ -2,7 +2,7 @@
 # New women, start to finish: women.sh SCRATCH TOOLS [LOOK ...]   (SCRATCH/w holds the dumps; TOOLS a folder with @gltf-transform, meshoptimizer, sharp)
 # makes public/star/women3d/toon-LOOK.glb and lib/star/people/newWomenFaces.ts (where each one's face is)
 set -e; S=$1; T=$2; shift 2; cd "$(dirname "$0")/../.."; H=tools/heads3d
-for b in w1 w2; do [ -d $S/w/toon-$b-thin ] || node $H/thin_body.mjs $S/w/toon-$b $S/w/toon-$b-thin ${THIN:-8000} --tools=$T; done
+# (the dumps: tools/hair3d/dump_head.mjs, of the body files as they are in public/: a head remembers which of their triangles stay)
 for l in "$@"; do (python3 $H/women.py $l $S/w $S/o_$l && b=$(python3 -c "import json;print(json.load(open('$S/o_$l/look.json'))['body'])") && node $H/pack_woman.mjs public/star/women3d/toon-$b.glb $S/o_$l public/star/women3d/toon-$l.glb --tools=$T | grep KB) & [ $(jobs -r | wc -l) -lt 2 ] || wait -n; done; wait
 python3 - $S <<'P'
 import json, re, sys, os

@@ -72,6 +72,16 @@ for (const body of WOMAN_BODIES) {
   const h = WOMAN_HEIGHT[body];
   ok(h > 1.45 && h < 1.75 && h < 1.83, `${body}: height ${h} m (a real woman's or girl's, under the men's 1.83: RUL-3D-006)`);
 }
+// a new woman is her head and hair on the first women's whole body (womenJoin.ts, RUL-3D-035): her file fits the body file as it is now
+const glb = (f: string) => { const b = fs.readFileSync(path.join(ROOT, "public", f)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
+const tris = (j: ReturnType<typeof glb>) => j.accessors[j.meshes[0].primitives[0].indices].count / 3;
+for (const body of WOMAN_BODIES) {
+  const j = glb(WOMAN_FILES[body]), join = j.scenes[0].extras.join; if (["w1", "w2", "w3"].includes(body)) { ok(!join, `${body}: her own whole body`); continue; }
+  ok(join && join.tris === tris(glb(WOMAN_FILES[join.body as "w1"])), `${body}: made for the body file ${join?.body} as it is now (else run tools/heads3d/women.sh again)`);
+  const kept = join.runs.reduce((a: number, n: number, k: number) => a + (k % 2 ? n : 0), 0);
+  ok(kept > join.tris * 0.6, `${body}: ${kept} of the body's ${join.tris} triangles, none thinned`);
+  ok(j.meshes[0].primitives[0].attributes.TEXCOORD_1 !== undefined, `${body}: her hair is marked, so it grows and swings`);
+}
 // (and nothing on the phone's bill that nobody may wear)
 for (const f of fs.readdirSync(path.join(ROOT, "public/star/women3d/hair"))) ok(worn.has(`/star/women3d/hair/${f}`), `${f}: a hair file nobody wears`);
 // the hair builds: nothing into her head

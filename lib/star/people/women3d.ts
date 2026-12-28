@@ -34,6 +34,8 @@ import { WOMEN_FACE_LANDMARKS } from "./womenLandmarks";
 import { KIDS_FACE_LANDMARKS } from "./kidsLandmarks";
 import { allowedOwnHair } from "./allowedLooks";
 import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type NewWomanBody, type WomanLookResult } from "./women";
+import { NEW_WOMEN } from "./newWomenFaces";
+import { joinBody } from "./womenJoin";
 import { markOwnHair, markOwnHairAgain, wearOwnHair, womanHairWeeks } from "./womenHair";
 import { WOMAN_WHO } from "./womenWho";
 import { KID_FILES, kidHairFile, isKidLook, type KidBody, type KidLookResult } from "./kids";
@@ -77,7 +79,9 @@ export function loadWoman3d(loader: Loader, body: OwnBody): Promise<GLTF> {
   const url = (KID_FILES as Record<string, string>)[body] ?? WOMAN_FILES[body as WomanBody];
   let g = files.get(url);
   if (!g) {
-    g = loadGltfCached<GLTF>(loader, url);
+    const base = NEW_WOMEN[body]?.body;
+    // (a new woman: her head and hair, joined to the body they were made for)
+    g = base ? Promise.all([loadGltfCached<GLTF>(loader, url), loadGltfCached<GLTF>(loader, WOMAN_FILES[base]), import("three")]).then(([h, b, T]) => joinBody(T, h, b)) : loadGltfCached<GLTF>(loader, url);
     g.catch(() => files.delete(url));
     files.set(url, g);
   }
@@ -200,7 +204,7 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
 /** The files a scene with these women will fetch (an early download list). */
 export function womenFiles(looks: readonly OwnLook[]): string[] {
   const out = new Set<string>();
-  for (const l of looks) { const o = ownBodyOf(l); out.add(o.file); if (o.hairFile) out.add(o.hairFile); }
+  for (const l of looks) { const o = ownBodyOf(l); out.add(o.file); const base = NEW_WOMEN[o.body]?.body; if (base) out.add(WOMAN_FILES[base]); if (o.hairFile) out.add(o.hairFile); }
   return Array.from(out);
 }
 
