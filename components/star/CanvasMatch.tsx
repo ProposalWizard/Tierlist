@@ -11758,7 +11758,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             (the dim part past the line is energy you no longer have); drains as
             you sprint, refills as you ease off. B14b: in the first corner of the
             pitch clear of the goal, the ball and every man (lib/star/barSpot.ts). */}
-        {stamUi && mechOpen("sprint") && !leadInOn && phase !== "feed" && phase !== "postmatch" && (runLive || (phase === "tdDribble" && !!tdRef.current?.legs) || ((phase === "aim" || phase === "result") && goalInView(scenarioRef.current.kind) && acceptsCaptainOrders(scenarioRef.current.kind))) && (
+        {stamUi && mechOpen("sprint") && !leadInOn && !(coachLines && phase === "aim") && phase !== "feed" && phase !== "postmatch" && (runLive || (phase === "tdDribble" && !!tdRef.current?.legs) || ((phase === "aim" || phase === "result") && goalInView(scenarioRef.current.kind) && acceptsCaptainOrders(scenarioRef.current.kind))) && (
           <div
             data-stamina={stamUi.v.toFixed(2)}
             data-stamina-cap={stamUi.cap.toFixed(2)}
@@ -11819,9 +11819,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {/* ⚡ Power shot (lib/star/shotModel.ts, from Power 60). Arms the next
             shot at goal; bottom right, clear of the stamina bar (barSpot.ts
-            keeps out of that corner while it is up). Its own pointer-events-auto so
+            keeps out of that corner while it is up). Not under a first-match help line (M2). Its own pointer-events-auto so
             a tap never starts an aim-drag underneath. */}
-        {powerShotShown() && phase === "aim" && !leadInOn && !windingUp && (
+        {powerShotShown() && phase === "aim" && !leadInOn && !windingUp && !coachLines && (
           <button
             onClick={() => setPowerArmed((v) => !v)}
             data-power-shot={powerArmed ? "on" : "off"}
