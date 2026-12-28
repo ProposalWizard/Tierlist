@@ -177,7 +177,7 @@ import BootScreen from "@/components/star/loading/BootScreen";
 import { transitionsOn } from "@/lib/star/transitions/flag";
 import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
 import { openIntroGate } from "@/lib/star/loading/introGate";
-import { startIntroCheer } from "@/lib/star/loading/introCheer";
+import { playTapCheer, prepareTapCheer } from "@/lib/star/loading/introCheer";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
@@ -6208,7 +6208,7 @@ function Boot({ ui }: { ui: string | null }) {
   useEffect(() => { if (stage === "fading" || stage === "gone") openIntroGate(); }, [stage]);
   useEffect(() => {
     if (stage !== "tap") return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); setClock((c) => (c.startedAt == null ? { ...c, startedAt: performance.now() } : c)); } };
+    const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); setClock((c) => (c.startedAt == null ? { ...c, startedAt: performance.now() } : c)); playTapCheer(); } };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [stage]);
@@ -6230,15 +6230,13 @@ function Boot({ ui }: { ui: string | null }) {
     return () => clearTimeout(id);
   }, [clock]);
   const up = stage !== "gone";
-  // the crowd's cheer under the trophy lift, when the phone may make a sound (lib/star/loading/introCheer.ts)
-  const cheer = useRef<(() => void) | null>(null);
-  useEffect(() => { if (!bootOver) cheer.current = startIntroCheer(); return () => cheer.current?.(); }, []);
-  useEffect(() => { if (stage === "fading" || stage === "gone") cheer.current?.(); }, [stage]);
+  // the crowd's cheer starts on the "Tap to start" tap (card B3, lib/star/loading/introCheer.ts): fetched just before it
+  useEffect(() => { if (clock.holdForTap && (stage === "finale" || stage === "tap")) prepareTapCheer(); }, [stage, clock.holdForTap]);
   // while it is up (its fade too), tips wait (lib/star/loading/state.ts)
   useEffect(() => (up ? curtainUp() : undefined), [up]);
   const tap = () => {
     const now = performance.now();
-    if (stage === "tap") { setClock((c) => (c.startedAt == null ? { ...c, startedAt: now } : c)); return; }
+    if (stage === "tap") { setClock((c) => (c.startedAt == null ? { ...c, startedAt: now } : c)); playTapCheer(); return; }
     if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c));
   };
   return up ? <BootScreen stage={stage} onTap={tap} /> : null;
