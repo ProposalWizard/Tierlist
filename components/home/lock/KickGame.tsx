@@ -19,7 +19,7 @@ import "@/components/star/ui/flat.css";
  * nothing about the ball, the keeper or the result is decided here, and nothing
  * is saved. A miss serves the next one; a goal goes back to the page.
  */
-const SETTINGS: PlaySettings = { ...DEFAULT_PLAY_SETTINGS, power: 80, technique: 85, weather: "clear", realKeeper: false, keeperStrength: 45, pressure: "off" };
+const SETTINGS: PlaySettings = { ...DEFAULT_PLAY_SETTINGS, power: 80, technique: 85, weather: "clear", realKeeper: false, keeperStrength: 35, pressure: "off" };
 
 export default function KickGame({ onEnd }: { onEnd: (goal: boolean, tries: number) => void }) {
   const [tries, setTries] = useState(0);
@@ -44,7 +44,7 @@ export default function KickGame({ onEnd }: { onEnd: (goal: boolean, tries: numb
   return createPortal(
     <div className={`kk-game star-root ${pitchFont.variable}`} role="dialog" aria-modal aria-label="Take one kick">
       <ModeFrame activity="one-kick" place="ground" title={tries ? "Go again" : "One kick"} sub="Score, then join the queue" canStop onStop={() => onEnd(false, tries)} engine>
-        <Match3DLayer><EnginePlay bare inGame seed={7} settings={SETTINGS} openOn={openOn} onChanceResolved={onResolved} /></Match3DLayer>
+        <Match3DLayer><EnginePlay bare inGame seed={seed} settings={SETTINGS} openOn={openOn} onChanceResolved={onResolved} /></Match3DLayer>
       </ModeFrame>
     </div>,
     document.body,
