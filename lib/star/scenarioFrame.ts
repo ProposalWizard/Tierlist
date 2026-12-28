@@ -8,7 +8,7 @@
  * with the game and the disagreement would be invisible.
  *
  * Nothing here changes game behaviour — it only READS `buildScenario`'s output
- * and the shared `fiveASide/render.ts` primitives.
+ * and the shared `figureRender.ts` primitives.
  */
 
 import {
@@ -19,7 +19,7 @@ import {
   type Identity,
 } from "./canvasEngine";
 import { CX } from "./pitch";
-import { ELEVEN_A_SIDE_ATTACK, type MatchRules } from "./fiveASide/rules";
+import { ELEVEN_A_SIDE_ATTACK, type MatchRules } from "./pitchShape";
 import {
   projectionFor,
   drawPitch,
@@ -31,7 +31,7 @@ import {
   MATCH_KEEPER_SCALE,
   type Projection,
   type FigureLook,
-} from "./fiveASide/render";
+} from "./figureRender";
 import { offsideLineOf } from "./baseScenario";
 import { drawMatchGoal } from "./matchGoal";
 import { DEFAULT_FACE_STYLE } from "./faceStyle";

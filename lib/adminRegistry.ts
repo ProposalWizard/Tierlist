@@ -162,23 +162,18 @@ export const ADMIN_PAGES: AdminPage[] = [
   // need its whole own page"). The switch is in Settings; the page stays as a test area (Ruler /
   // Build-ups tabs), reached from the Play Area.
   P("/star-play-dev", "Play Area", "Play chances or a full match with every dial to hand", "rbd", "chances", "Harry", "live", "repo", "team"),
-  P("/star-update-dev", "Leo's Oct 13 update", "Leo's Oct 13 gameplay update, Old or New", "rbd", "match", "Leo", "live", "browser", "team"),
   P("/star-sim90-dev", "Full match", "Full simulated 90 minutes", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-radar-dev", "Match radar", "Unseen match, minute by minute", "rbd", "match", "Harry", "live", "none", "team"),
-  P("/star-fiveaside-dev", "Five-a-side", "Five-a-side chances, a full match with a radar, and 500 matches' numbers", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-live-chances-dev", "Live chances", "The last pass keeps coming: time your strike on the run; dials for the window and slow motion", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-mss-dev", "Mini Soccer Star look", "The real match in 3D with a swerve trail and a goal moment, tried one switch at a time", "rbd", "match", "Mikey", "live", "none", "team"),
   P("/star-story-match-dev", "Story matches", "The seventeen short matches of the story mode, each kick on the real match in 3D", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-weather-dev", "Weather and pitch", "Wind, rain and each club's pitch change the ball: pick them, see the path, play it", "rbd", "match", "Leo", "live", "none", "team"),
-  P("/star-pc-match-dev", "PC match + radar", "The real match with the whole pitch from above beside it, in 2D or 3D", "rbd", "match", "Harry", "live", "none", "team"),
   // "/star-dribble-dev" (First-person dribble): taken off the list (Harry, 19 Oct 2026: "remove as an admin page").
-  P("/star-dribble-stick-dev", "Dribble on a stick", "Dribble steered by a stick", "rbd", "match", "Harry", "live", "none", "team"),
   P("/star-vfx-lab-dev", "Visual effects lab", "Pick and edit the effect for each match moment", "rbd", "players", "Leo", "live", "browser", "team"),
   P("/star-sound-lab-dev", "Sound lab", "Hear, edit, rate match sounds", "rbd", "sound", "Leo", "live", "browser", "team"),
   P("/star-real-moments-dev", "Real moments", "Real positions (DFL, SkillCorner, Wyscout), playable", "rbd", "data", "Mikey", "live", "none", "admin"),
   P("/star-real-shots-dev", "Real shots", "WC 2018 / Euro 2016 + tracked shots, playable", "rbd", "data", "Harry", "live", "none", "admin"),
   P("/star-real-goals-dev", "Real Goals", "Recreate real goals: WC/Euro, 5 league paths, Worldies, Bangers, daily goal", "rbd", "data", "Leo", "live", "browser", "admin"),
-  P("/star-shootout-dev", "Shootout habits", "A penalty shootout where the keeper learns where you put your kicks", "rbd", "match", "Leo", "live", "none", "team"),
   P("/star-intl-dev", "International world", "Call-ups, national managers and every international competition", "rbd", "data", "Mikey", "live", "none", "team"),
   P("/star-tournament-dev", "Tournaments", "Draw and play a whole Euros or World Cup in seconds", "rbd", "data", "Leo", "live", "none", "team"),
   P("/lineups", "Team sheets", "Every club's XI, bench, manager", "rbd", "data", "Harry", "live", "shared", "admin"),
@@ -340,15 +335,15 @@ export function relatedFor(path: string): { label: string; pages: AdminPage[] } 
  */
 export const TEST_PAGES = new Set<string>([
   "/gaffers", "/mb", "/unsaveable", "/read-the-game", "/mind-the-window",
-  "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-update-dev", "/star-dribble-stick-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
+  "/star-aerials-dev", "/star-goal-clips-dev", "/star-goals-gallery-dev", "/star-vfx-lab-dev", "/star-sound-lab-dev",
   "/star-real-moments-dev", "/star-real-shots-dev", "/star-real-goals-dev", "/star-intl-dev", "/star-tournament-dev",
   "/star-3d-area-dev", "/star-3d-area-dev/signing", "/star-3d-area-dev/office", "/star-shop3d-dev", "/star-garden3d-dev", "/star-garden-levels-dev",
   "/star-home3d-dev", "/star-training3d-dev", "/star-anim3d-dev", "/star-people-dev", "/star-sprites-dev",
   "/star-shop-dev", "/star-phone3d-dev", "/star-free-roam-dev", "/star-free-roam-dev/remote",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
+  "/star-animations-dev", "/star-weather-dev", "/star-live-chances-dev", "/star-mss-dev", "/star-story-match-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
+  "/star-animations-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev", "/star-story-mode-dev",
   "/star-celebrations-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);

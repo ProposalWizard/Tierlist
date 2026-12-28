@@ -84,3 +84,8 @@ and story; the slim body is out. Real height, no black outline and smooth edges 
 "the main focus is faces, hair, animations, those while moving, clothes, environments and lag now - also animations in game /
 vfx in game". Order of builders: faces and hair; movement (run, kick, touches, reactions, faces and hair while moving);
 clothes; environments; effects in the match; lag measured with every one of them.
+
+## People who must never appear (Harry, 28 Dec 2026)
+Shown a bald man with a painted beard and a man with laid-on hair stepped at the temple: "there should NEVER be people like this".
+Cause: the close-cut heads (h3, h7, h8, h9) worn bald, with separate hair on top, or with a painted strand beard. The original heads,
+with hair and beard sculpted in, are the standard. One list of allowed looks, a test that walks everyone, then new sculpted looks one by one.

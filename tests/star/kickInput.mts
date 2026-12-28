@@ -15,24 +15,25 @@
  *     CanvasMatch's formula, retype REF from it and this test says whether
  *     kickInput.ts still matches.
  *
- *  2. FIVE-A-SIDE POWER, before and after. The same pixel length dragged
- *     sideways and up the screen, on the five-a-side's 5:6 canvas.
+ *  2. POWER ON A SQUARER CANVAS, before and after. The same pixel length
+ *     dragged sideways and up the screen, on a 5:6 canvas (the shape the old
+ *     five-a-side used; that game was deleted in card M58, the shared drag is
+ *     still used by every other screen).
  *
- *  3. FIVE-A-SIDE ARROW, before and after. The angle between the arrow as
- *     drawn and the ball as launched, through the real engine's `launch` on a
- *     real five-a-side picture and the real camera.
+ *  3. ARROW ON A SQUARER CANVAS, before and after. The angle between the arrow
+ *     as drawn and the ball as launched, through the real engine's `launch` on
+ *     a real one-on-one and the real camera.
  */
 import {
-  clamp, dragForFullPower, VIEW_ASPECT, launch, initDefenders, setOffsideRuleEnabled,
+  clamp, dragForFullPower, VIEW_ASPECT, buildScenario, launch, initDefenders, setOffsideRuleEnabled,
   type Vec2, type Viewport,
 } from "../../lib/star/canvasEngine";
 import {
   MIN_PULL, MIN_POWER, screenPull, powerFromDrag, aimFromDrag, screenToPitch, pitchToScreen,
   type KickFacing,
 } from "../../lib/star/kickInput";
-import { buildPassage, kickOffWorld } from "../../lib/star/fiveASide/passage";
-import { FIVE_A_SIDE } from "../../lib/star/fiveASide/rules";
-import { cameraFor, projectionFor } from "../../lib/star/fiveASide/render";
+import { ELEVEN_A_SIDE_ATTACK } from "../../lib/star/pitchShape";
+import { cameraContaining, projectionFor } from "../../lib/star/figureRender";
 import { mulberry32 } from "../../lib/star/season";
 
 const problems: string[] = [];
@@ -125,12 +126,12 @@ const REF = {
   console.log(`  parity: ${compared} drags across up/right/left, ${kicks} kicks + ${noKick} non-kicks — identical to CanvasMatch`);
 }
 
-// ── 2. FIVE-A-SIDE POWER, BEFORE AND AFTER ──────────────────────────────
+// ── 2. POWER ON A 5:6 CANVAS, BEFORE AND AFTER ──────────────────────────────
 //
-// The five-a-side canvas is `aspect-[5/6]`. 390 × 468 is a phone at full width.
+// 390 × 468 is a 5:6 canvas at a phone's full width.
 {
   const W = 390, H = 468;
-  const cam = cameraFor(FIVE_A_SIDE, { x: 34, y: 20 }, W, H);
+  const cam = cameraContaining({ x1: 21, x2: 47, y1: 4, y2: 35 }, W, H);
   const skill = 70;
   // The same thumb movement, in pixels. 30, not 40: with the v0.15 drag
   // (25% shorter, item 21) a 40 px sideways pull already reaches full power
@@ -138,7 +139,7 @@ const REF = {
   const px = 30;
   const full = dragForFullPower(skill);
 
-  // BEFORE — FiveASide.tsx's old pointerMove: hypot(Δx/W, Δy/H).
+  // BEFORE — the old five-a-side's pointerMove: hypot(Δx/W, Δy/H).
   const oldPower = (dx: number, dy: number) => Math.min(1, Math.hypot(dx / W, dy / H) / full);
   // AFTER — kickInput with the canvas's own shape.
   const newPower = (dx: number, dy: number) => {
@@ -150,7 +151,7 @@ const REF = {
   const bS = oldPower(px, 0), bU = oldPower(0, px);
   const aS = newPower(px, 0), aU = newPower(0, px);
   const change = (aS - bS) / bS;
-  console.log(`  five-a-side ${W}×${H}, ${px}px drag, power ${skill}:`);
+  console.log(`  canvas ${W}×${H}, ${px}px drag, power ${skill}:`);
   console.log(`    before  sideways ${(bS * 100).toFixed(1)}%  up ${(bU * 100).toFixed(1)}%  (sideways ×${(bS / bU).toFixed(3)})`);
   console.log(`    after   sideways ${(aS * 100).toFixed(1)}%  up ${(aU * 100).toFixed(1)}%  (sideways ×${(aS / aU).toFixed(3)})`);
   console.log(`    sideways change: ${(change * 100).toFixed(1)}%`);
@@ -160,9 +161,9 @@ const REF = {
   check(change < -0.15 && change > -0.2, `sideways should be ~17-20% weaker, was ${(change * 100).toFixed(1)}%`);
 }
 
-// ── 3. FIVE-A-SIDE ARROW vs THE BALL, BEFORE AND AFTER ──────────────────
+// ── 3. ARROW vs THE BALL ON A 5:6 CANVAS, BEFORE AND AFTER ──────────────────
 //
-// A real passage, the real camera, the real `launch`. The arrow's on-screen
+// A real one-on-one, the real camera, the real `launch`. The arrow's on-screen
 // heading is compared with the launched ball's on-screen heading. `drawAim`
 // draws from ball to ball + dir·len through the projection, so its heading is
 // atan2(dir.y·sy, dir.x·sx).
@@ -179,14 +180,11 @@ const REF = {
   };
   for (let s = 0; s < seeds; s++) {
     const rng = mulberry32(9000 + s);
-    const sc = buildPassage(kickOffWorld(true), { keeperStrength: 60, rng });
-    sc.goal = { ...FIVE_A_SIDE.goal };
-    sc.crossbar = FIVE_A_SIDE.crossbar;
-    sc.viewport = { ...FIVE_A_SIDE.view };
+    const sc = buildScenario("one_on_one", rng);
     initDefenders(sc, rng);
-    const cam = cameraFor(FIVE_A_SIDE, sc.ball, W, H);
+    const cam = cameraContaining(sc.viewport, W, H);
     // projectionFor's own per-axis scale — what drawAim projects through.
-    const proj = projectionFor(FIVE_A_SIDE, W, H, cam);
+    const proj = projectionFor(ELEVEN_A_SIDE_ATTACK, W, H, cam);
     const sxScale = proj.px(1) - proj.px(0), syScale = proj.py(1) - proj.py(0);
 
     // A diagonal-ish drag back from the thumb-down point, in screen fractions.
@@ -216,7 +214,7 @@ const REF = {
     newMax = Math.max(newMax, dNew); newSum += dNew;
     n++;
   }
-  console.log(`  arrow vs ball on screen, ${n} real five-a-side strikes (technique 99, centre contact):`);
+  console.log(`  arrow vs ball on screen, ${n} real one-on-one strikes (technique 99, centre contact):`);
   console.log(`    before  mean ${(oldSum / n).toFixed(2)}°  worst ${oldMax.toFixed(2)}°`);
   console.log(`    after   mean ${(newSum / n).toFixed(2)}°  worst ${newMax.toFixed(2)}°`);
   check(n > 300, `too few strikes measured (${n})`);
@@ -228,7 +226,7 @@ const REF = {
     "after the fix, any arrow/ball gap must be the engine's own launch scatter, nothing of the arrow's");
 }
 
-// ── Five-a-side reads the drag against the match's pitch height ────────────
+// ── A shorter canvas reads the drag against the match's pitch height ───────
 // Harry, 24 Sep 2026, question 11 "A": its pitch is shorter on a phone, so
 // the same finger movement must be scaled by (own height / match height).
 {
@@ -238,9 +236,9 @@ const REF = {
   const scaled = screenPull(drag, ball, vp, "up", VIEW_ASPECT, 468 / 585.6);
   check(Math.abs(scaled - full * (468 / 585.6)) < 1e-12, "heightScale scales the pull exactly");
   check(screenPull(drag, ball, vp, "up", VIEW_ASPECT, 1) === full, "heightScale 1 changes nothing");
-  // 60px up a 468px five-a-side pitch = 60px up a 585.6px match pitch.
-  const fiveA = 60 / 468 * (468 / 585.6), match = 60 / 585.6;
-  check(Math.abs(fiveA - match) < 1e-12, "the same 60px drag is the same pull in both");
+  // 60px up a 468px pitch = 60px up a 585.6px match pitch.
+  const short = 60 / 468 * (468 / 585.6), match = 60 / 585.6;
+  check(Math.abs(short - match) < 1e-12, "the same 60px drag is the same pull in both");
 }
 
 if (problems.length) {

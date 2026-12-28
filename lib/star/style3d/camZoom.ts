@@ -2,6 +2,10 @@
  * THE 3D MATCH CAMERA'S ZOOM (Harry, 12 Oct 2026): pinch on a phone, a Settings slider and
  * the mouse wheel on a PC. Sizes never change: zoom only moves the camera.
  *
+ * THE DISTANCE (Harry, 28 Dec 2026: "2 and 1 is a good mix", then twice "way too zoomed"): it starts at ZOOM_HOME, half
+ * way out, while you look and aim; it eases in a little when you let go (ZOOM_PLAY of it) and stays there through the
+ * strike and the result. A pinch, the wheel or the slider moves the whole of that, in or out.
+ *
  * `zoom` runs from -1 (closest) through 0 (the game camera, gameCam.ts) to 1 (the whole
  * scenario the 2D draws for that chance, seen from the camera's own side). It KEEPS between chances (and is remembered
  * on this device), so the Settings slider and a pinch are one setting.
@@ -13,22 +17,28 @@
 import { useSyncExternalStore } from "react";
 
 export const ZOOM_MIN = -1, ZOOM_MAX = 1;
+/** Where it starts for everyone; what is left of it once the ball is played, and on the net after your side's goal; and how long it takes to ease from one to the other (s). */
+export const ZOOM_HOME = 0.5, ZOOM_PLAY = 0.76, ZOOM_GOAL = 0.45, ZOOM_EASE_S = 0.45;
 export const HEIGHT_TEST_MIN = -20, HEIGHT_TEST_MAX = 20;
 const KZ = "star-3d-cam-zoom", KH = "star-3d-cam-height-test";
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0));
-const read = (k: string): number => { try { return typeof localStorage === "undefined" ? 0 : Number(localStorage.getItem(k) ?? 0) || 0; } catch { return 0; } };
+const read = (k: string, none = 0): number => { try { const v = typeof localStorage === "undefined" ? null : localStorage.getItem(k); return v === null || !Number.isFinite(Number(v)) ? none : Number(v); } catch { return none; } };
 /**
  * The camera was built again on 25 Dec 2026 (gameCam.ts): a zoom, a lock or a test height saved for the old
  * far-off one means nothing to it (a pinch in on the map would put this one in your player's back). Dropped once.
+ * Version 3 (28 Dec 2026): it starts further back. A zoom somebody chose is kept; a saved 0 was only the old start.
  */
-const CAM_VERSION = "2", KV = "star-3d-cam-v", KLOCK = "star-cam3d-lock";
+const CAM_VERSION = "3", KV = "star-3d-cam-v", KLOCK = "star-cam3d-lock";
 let fresh = false;
 export function freshCamera(): void {
   if (fresh) return;
   fresh = true;
   try {
-    if (typeof localStorage === "undefined" || localStorage.getItem(KV) === CAM_VERSION) return;
-    for (const k of [KZ, KH, KLOCK]) localStorage.removeItem(k);
+    if (typeof localStorage === "undefined") return;
+    const was = localStorage.getItem(KV);
+    if (was === CAM_VERSION) return;
+    if (was === "2") { if (Math.abs(read(KZ)) < 0.02) localStorage.removeItem(KZ); }
+    else for (const k of [KZ, KH, KLOCK]) localStorage.removeItem(k);
     localStorage.setItem(KV, CAM_VERSION);
   } catch { /* private window: nothing saved, nothing to drop */ }
 }
@@ -36,7 +46,7 @@ const state = { zoom: NaN, height: NaN };
 const listeners = new Set<() => void>();
 const ping = () => listeners.forEach((f) => f());
 
-export function camZoom(): number { freshCamera(); if (Number.isNaN(state.zoom)) state.zoom = clamp(read(KZ), ZOOM_MIN, ZOOM_MAX); return state.zoom; }
+export function camZoom(): number { freshCamera(); if (Number.isNaN(state.zoom)) state.zoom = clamp(read(KZ, ZOOM_HOME), ZOOM_MIN, ZOOM_MAX); return state.zoom; }
 export function setCamZoom(v: number): void {
   state.zoom = clamp(v, ZOOM_MIN, ZOOM_MAX);
   try { localStorage.setItem(KZ, state.zoom.toFixed(3)); } catch { /* in-memory still changes */ }
@@ -49,7 +59,7 @@ export function setCamHeightTest(v: number): void {
   ping();
 }
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
-export const useCamZoom = () => useSyncExternalStore(subscribe, camZoom, () => 0);
+export const useCamZoom = () => useSyncExternalStore(subscribe, camZoom, () => ZOOM_HOME);
 export const useCamHeightTest = () => useSyncExternalStore(subscribe, camHeightTest, () => 0);
 
 /** Between two cameras at share `t` (0..1): spot, distance, angle, lens and turn (by the shorter way round). */

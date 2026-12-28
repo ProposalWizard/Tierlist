@@ -8,6 +8,7 @@ import { guard, oops, type Actor, type Def, type z } from "../../core/kit";
 import { KIND_NAMES, PLATFORM, STAGE_NAMES, whoDid, type Kind, type Platform } from "../../../shared/lists";
 import type { JOB_WORDS } from "../../../shared/jobs";
 import { ago, clockOf, dayOf, daysBetween, midWhen, niceDay, short, soonWhen } from "../../../shared/time";
+import { hasWords } from "../../../shared/stand";
 import type * as T from "../../../shared/types";
 
 /** Where to send a file that a chat asked to upload. */
@@ -116,12 +117,12 @@ export const otherDay = (d: Desk, v: T.VideoCard): string | null => (v.planDate 
 export function videoLine(d: Desk, v: T.VideoCard, most = 60): string {
   const at = v.nextPostAt && v.postState !== "done" ? d.when(v.nextPostAt) : null, draft = v.postState === "draft", failed = v.postState === "failed" || v.postState === "part";
   const when = at ? (draft ? `post for ${at} needs a yes` : `${failed ? "post of" : "booked for"} ${at}`) : draft ? "its post has no time yet" : v.planDate && v.stage !== "posted" ? `planned ${planOf(d, v)}` : null;
-  const state = draft ? null : failed ? "did not go out everywhere" : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
+  const state = draft ? null : failed ? "did not go out everywhere" : v.stage === "ready" ? (v.latest ? `v${v.latest.n}` : "its film is not in the hub yet") : v.latest && !v.latest.approved && v.stage !== "posted" ? `v${v.latest.n} needs a yes` : null;
   return dots(called(v, most), v.archivedAt && "put away", STAGE_NAMES[v.stage].toLowerCase(), v.who && d.name(v.who), when, state, v.openNotes > 0 && v.stage !== "posted" && n(v.openNotes, "open note"), v.out > 0 && `out on ${v.out}${v.views != null ? `, ${views(v.views)}` : ""}`, v.id);
 }
 /** What a planned video has and what it still misses, so nobody has to open five of them to know: "has a script, no video or words yet". With a video there, its script is no question any more. */
 export function lacks(v: T.VideoCard): string {
-  const words = !!v.ownWords || Object.values(v.words ?? {}).some((x) => !!x?.length), yes = (...xs: (string | false | null)[]) => xs.filter((x): x is string => !!x), has = yes(v.latest ? `v${v.latest.n} (${v.latest.approved ? "approved" : "needs a yes"})` : v.hasScript && "a script", words && "words");
+  const words = hasWords(v), yes = (...xs: (string | false | null)[]) => xs.filter((x): x is string => !!x), has = yes(v.latest ? `v${v.latest.n}${v.latest.approved ? " (approved)" : v.stage === "ready" ? "" : " (needs a yes)"}` : v.hasScript && "a script", words && "words");
   const no = yes(!v.latest && !v.hasScript && v.kind !== "static" && "script", !v.latest && (v.kind === "static" ? "picture" : "video"), !words && "words", !!v.latest && !v.postState && "post"); return yes(has.length > 0 && `has ${list(has)}`, no.length > 0 && `no ${either(no)} yet`, v.postState === "draft" && "its post has no time yet").join(", ");
 }
 /** One name, however it was typed. */

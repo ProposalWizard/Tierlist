@@ -150,7 +150,7 @@ import {
   figureRForHeight, MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT, MATCH_KEEPER_R_SHARE,
   ROLE_KIT,
   runPhase as sharedRunPhase, poseFor as sharedPoseFor, bodyPoseFor, type FigurePose, FIGURE_HEIGHT_R,
-} from "@/lib/star/fiveASide/render";
+} from "@/lib/star/figureRender";
 import {
   penaltyRunupOf, freeKickRunupOf, takerRunupFor, yourRunupFor, standBackFor, planRunup, runupPositionAt, runupPoseAt,
   RUNUP_MOTION, LEAF_RUNUP, type RunupId, type PenaltyRunupId, type FreeKickRunupId, type StyledRunup, type RunupPose,
@@ -322,7 +322,7 @@ const radarShort = (club: string) => {
 };
 
 // The figures' anatomy, their height and the keeper's lean cap all live in
-// lib/star/fiveASide/render.ts, which is the one place this game draws a
+// lib/star/figureRender.ts, which is the one place this game draws a
 // footballer — see MATCH_FIGURE_HEIGHT_R there for what they mean and why.
 
 interface Props {
@@ -396,7 +396,7 @@ interface Props {
    */
   leadIn?: (sc: Scenario, moment?: LeadMoment) => LeadIn | null;
   /**
-   * TEST PAGES ONLY (/star-dribble-stick-dev): how you move on the top-down
+   * NOT IN MATCHES (the trial and tests): how you move on the top-down
    * dribble run. "swipe" (absent) = the game's own, unchanged. "stick" = a
    * floating stick under the left thumb steers your speed and way
    * (firstPersonDribble.ts "THE STICK"); on the right a tap on a team-mate
@@ -675,7 +675,7 @@ const C = {
   // New view: thin lines read better a touch brighter.
   lineNew: "rgba(255,255,255,0.92)",
   // you/youRim/mate/mateRim/opp/oppRim/gk/gkRim: the shared ROLE_KIT
-  // (lib/star/fiveASide/render.ts) — one source now, not a fourth
+  // (lib/star/figureRender.ts) — one source now, not a fourth
   // independently-typed copy of the same numbers. See that constant's own
   // doc for why this mattered: the trial had quietly drifted off these.
   ...ROLE_KIT,
@@ -2258,6 +2258,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
     if (captainBox) { captainBoxShown.current = true; return; }
     if (!captainBoxShown.current || phase === "aim") return;
     captainBoxShown.current = false;
+    // The match opens on "aim" for a moment before the commentary comes up. That is not a chance, and counting it
+    // meant nobody ever saw the box.
+    if (phase === "feed" || phase === "postmatch") return;
     setCoached((c) => {
       const next = { ...c, captain: true };
       try { localStorage.setItem("star-first-coached", JSON.stringify(next)); } catch { /* fine */ }
@@ -3008,8 +3011,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       const wrap = wrapRef.current;
       if (!canvas || !wrap) return;
       const rect = wrap.getBoundingClientRect();
-      // Capped at 2, like every other canvas in the game (FiveASide,
-      // FirstPersonDribble, TrainingMinigame…). Most phones report 3 (some
+      // Capped at 2, like every other canvas in the game
+      // (FirstPersonDribble, TrainingMinigame…). Most phones report 3 (some
       // Androids 3.5); drawing the match at 3× paints 9 pixels for every 4
       // at 2×, 2.25× the work every frame, for a difference nobody can see
       // at arm's length. Everything here is drawn in proportion to
@@ -4337,7 +4340,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // tan smudge and a crowd in the box was unreadable.
       const shorts = opts.shorts ?? rim;
 
-      // Limb swing — the shared mapping (fiveASide/render.ts's own
+      // Limb swing — the shared mapping (figureRender.ts's own
       // bodyPoseFor), not a second local copy of it. Running scissors the
       // legs and counter-swings the arms; a kick throws one leg through and
       // the arms wide for balance; a man waiting for the ball opens his arms.
@@ -4393,7 +4396,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
 
     // Running phase, shared by everyone so the crowd of figures does not march
     // in lockstep — each is offset by its own position. Thin wrappers over
-    // fiveASide/render.ts's own shared runPhase/poseFor now, not a second
+    // figureRender.ts's own shared runPhase/poseFor now, not a second
     // copy of them — every call site below (`poseFor("id", x, y)`,
     // `runPhase(x)`) is unchanged.
     const now = performance.now() / 1000;
@@ -11758,7 +11761,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             (the dim part past the line is energy you no longer have); drains as
             you sprint, refills as you ease off. B14b: in the first corner of the
             pitch clear of the goal, the ball and every man (lib/star/barSpot.ts). */}
-        {stamUi && mechOpen("sprint") && !leadInOn && phase !== "feed" && phase !== "postmatch" && (runLive || (phase === "tdDribble" && !!tdRef.current?.legs) || ((phase === "aim" || phase === "result") && goalInView(scenarioRef.current.kind) && acceptsCaptainOrders(scenarioRef.current.kind))) && (
+        {stamUi && mechOpen("sprint") && !leadInOn && !(coachLines && phase === "aim") && phase !== "feed" && phase !== "postmatch" && (runLive || (phase === "tdDribble" && !!tdRef.current?.legs) || ((phase === "aim" || phase === "result") && goalInView(scenarioRef.current.kind) && acceptsCaptainOrders(scenarioRef.current.kind))) && (
           <div
             data-stamina={stamUi.v.toFixed(2)}
             data-stamina-cap={stamUi.cap.toFixed(2)}
@@ -11819,9 +11822,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {/* ⚡ Power shot (lib/star/shotModel.ts, from Power 60). Arms the next
             shot at goal; bottom right, clear of the stamina bar (barSpot.ts
-            keeps out of that corner while it is up). Its own pointer-events-auto so
+            keeps out of that corner while it is up). Not under a first-match help line (M2). Its own pointer-events-auto so
             a tap never starts an aim-drag underneath. */}
-        {powerShotShown() && phase === "aim" && !leadInOn && !windingUp && (
+        {powerShotShown() && phase === "aim" && !leadInOn && !windingUp && !coachLines && (
           <button
             onClick={() => setPowerArmed((v) => !v)}
             data-power-shot={powerArmed ? "on" : "off"}
@@ -11935,7 +11938,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {/* M2: not while the build-up plays, when you cannot aim yet. */}
         {coachLines && ((phase === "aim" && !leadInOn) || phase === "contact") && airControlMode(scenarioRef.current.kind) === "screen" && (
-          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
+          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : frameObs?.strike3d && !isAirKind(scenarioRef.current.kind) ? "inset-x-3 bottom-2 mx-auto max-w-[420px] text-[13px] lg:text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
             {isAirKind(scenarioRef.current.kind) && airTapOn()

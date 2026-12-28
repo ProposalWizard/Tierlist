@@ -50,3 +50,4 @@ default | fact:team | team
 default | fact:kib | client-kib
 default | ruling:kib | client-kib
 default | reference:kib | client-kib
+default | process:kib | client-kib
