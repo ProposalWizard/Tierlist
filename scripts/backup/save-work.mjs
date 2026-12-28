@@ -11,12 +11,12 @@
  *   node scripts/backup/save-work.mjs restore <name>   rebuild a lost folder from its copy
  *   node scripts/backup/save-work.mjs hook             called after each tool use; saves when 15 minutes have passed
  *
- * A copy is one small file on the branch: saved-work/<name>.patch.gz (plus a
+ * A copy is one small file on the branch: saved-work/<name>.work.gz (plus a
  * .json saying what it is). It goes away by itself once the work is on the branch.
  * Nothing in anyone's folder is touched, and the copy is never forced over others' work.
  */
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
@@ -51,20 +51,24 @@ function snapshot(dir) {
   try {
     const env = { GIT_INDEX_FILE: join(tmp, "index") };
     const base = line(["merge-base", "HEAD", `origin/${BRANCH}`], { cwd: dir });
-    git(["read-tree", "HEAD"], { cwd: dir, env });
+    // Start from the folder's own list, which knows what has not changed. An empty
+    // list made git read all 3 GB of the project again: minutes, not seconds.
+    copyFileSync(line(["rev-parse", "--path-format=absolute", "--git-path", "index"], { cwd: dir }), env.GIT_INDEX_FILE);
     git(["add", "-A", "--", "."], { cwd: dir, env });
     const tree = line(["write-tree"], { cwd: dir, env });
     const names = git(["diff", "--name-only", "-z", "--diff-filter=d", base, tree, "--", ".", ...NEVER], { cwd: dir }).toString().split("\0").filter(Boolean);
     const big = names.filter((n) => { try { return statSync(join(dir, n)).size > BIG; } catch { return false; } });
     // Files already the same on the branch are finished; leave them out.
     const patch = git(["diff", "--binary", "--full-index", base, tree, "--", ".", ...NEVER, ...big.map((b) => `:(exclude,literal)${b}`)], { cwd: dir });
-    const waiting = names.filter((n) => {
-      const at = (t) => { try { return line(["rev-parse", "-q", "--verify", `${t}:${n}`], { cwd: dir }); } catch { return ""; } };
-      return at(tree) !== at(`origin/${BRANCH}`);
-    });
+    const differs = new Set(git(["diff", "--name-only", "-z", tree, `origin/${BRANCH}`], { cwd: dir }).toString().split("\0"));
+    const waiting = names.filter((n) => differs.has(n));
     const gone = git(["diff", "--name-only", "-z", "--diff-filter=D", base, tree, "--", ".", ...NEVER], { cwd: dir }).toString().split("\0").filter(Boolean)
-      .filter((n) => { try { git(["cat-file", "-e", `origin/${BRANCH}:${n}`], { cwd: dir }); return true; } catch { return false; } });
-    return { name: basename(dir), base, patch, files: waiting.length + gone.length, big };
+      .filter((n) => differs.has(n));
+    // The files as they were before the work: with these a new computer needs no old history to put it back.
+    const olds = [...new Set(git(["diff", "--raw", "--no-abbrev", base, tree, "--", ".", ...NEVER, ...big.map((b) => `:(exclude,literal)${b}`)], { cwd: dir })
+      .toString().split("\n").map((l) => l.split(" ")[2]).filter((id) => id && !/^0+$/.test(id)))];
+    const before = olds.map((id) => git(["cat-file", "blob", id], { cwd: dir }).toString("base64"));
+    return { name: basename(dir), base, patch, before, files: waiting.length + gone.length, big };
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
@@ -88,10 +92,10 @@ function save() {
         };
         for (const dir of folders()) {
           const s = snapshot(dir);
-          const file = `${MINE}${s.name}.patch.gz`, about = `${MINE}${s.name}.json`;
+          const file = `${MINE}${s.name}.work.gz`, about = `${MINE}${s.name}.json`;
           if (!s.files) git(["update-index", "--force-remove", file, about], { cwd: root, env });
           else {
-            put(file, gzipSync(s.patch, { level: 9 }));
+            put(file, gzipSync(JSON.stringify({ patch: s.patch.toString("base64"), before: s.before }), { level: 9 }));
             put(about, JSON.stringify({ name: s.name, base: s.base, files: s.files, tooBig: s.big }, null, 2) + "\n");
           }
           said.push(`${s.name}: ${s.files ? `${s.files} files copied` : "nothing waiting"}${s.big.length ? ` · TOO BIG, push these for real: ${s.big.join(", ")}` : ""}`);
@@ -115,12 +119,19 @@ function save() {
 function restore(name) {
   git(["fetch", "-q", "origin", BRANCH], { cwd: root });
   const about = JSON.parse(git(["show", `origin/${BRANCH}:${MINE}${name}.json`], { cwd: root }));
-  const patch = gunzipSync(git(["show", `origin/${BRANCH}:${MINE}${name}.patch.gz`], { cwd: root }));
+  const { patch, before } = JSON.parse(gunzipSync(git(["show", `origin/${BRANCH}:${MINE}${name}.work.gz`], { cwd: root })));
   const dir = join(WT, name);
   if (existsSync(dir)) throw new Error(`${dir} is already there; not touching it.`);
   git(["worktree", "prune"], { cwd: root });
-  git(["worktree", "add", "-q", "--detach", dir, about.base], { cwd: root });
-  git(["apply", "--binary", "--whitespace=nowarn", "-"], { cwd: dir, input: patch });
+  for (const b of before) git(["hash-object", "-w", "--stdin"], { cwd: root, input: Buffer.from(b, "base64") });
+  git(["worktree", "add", "-q", "--detach", dir, `origin/${BRANCH}`], { cwd: root });
+  // Put it on top of today's branch. Where somebody changed the same lines since, both versions are left marked.
+  try { git(["apply", "--3way", "--binary", "--whitespace=nowarn", "-"], { cwd: dir, input: Buffer.from(patch, "base64") }); }
+  catch (e) {
+    const clash = line(["diff", "--name-only", "--diff-filter=U"], { cwd: dir });
+    if (!clash) throw e;
+    console.log(`Changed by others too, sort these by hand:\n${clash}`);
+  }
   console.log(`Back in ${dir}: ${about.files} files.${about.tooBig.length ? ` Missing (too big): ${about.tooBig.join(", ")}` : ""}`);
 }
 
