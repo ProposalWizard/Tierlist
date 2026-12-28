@@ -20,7 +20,7 @@ export interface AllowedHead {
   /** The beards it may show: "none" (none was modelled, or it comes off whole), "own" (the one in the model). */
   beard: readonly ("none" | "own")[];
   textures: readonly HairTexture[];
-  /** Only worn at these ages (soft at the top: see allowedLook). */
+  /** Only worn at these ages: the Curls, the Quiff and the Fringe are young faces, whatever lines are drawn on them. */
   from: number; to: number;
   /** Dark hair only, and hardly any grey: the edge of the haircut is painted dark in the file. */
   dark?: true;
@@ -32,10 +32,10 @@ export interface AllowedHead {
 const S: readonly HairTexture[] = ["straight", "wavy"], C: readonly HairTexture[] = ["curly", "coily"];
 /** Out, judged by eye on 28 Dec 2026: h3 h7 h8 h9 (a cap of hair over a strap), m1 (a scrap of moustache, a step at the temple). */
 export const ALLOWED_HEADS: Partial<Record<ToonHead, AllowedHead>> = {
-  h1: { beard: ["none"], textures: C, from: 0, to: 99, maxGrey: 0.1 },
-  h2: { beard: ["none"], textures: S, from: 0, to: 99 },
+  h1: { beard: ["none"], textures: C, from: 0, to: 42, maxGrey: 0.1 },
+  h2: { beard: ["none"], textures: S, from: 0, to: 42 },
   h4: { beard: ["none"], textures: S, from: 19, to: 99 },          // (a day's stubble is part of his picture: not a boy's)
-  h5: { beard: ["none"], textures: S, from: 0, to: 50, maxGrey: 0.2 },
+  h5: { beard: ["none"], textures: S, from: 0, to: 38, maxGrey: 0.2 },
   h6: { beard: ["none", "own"], textures: S, from: 18, to: 99 },
   m2: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 24, to: 60, dark: true, maxGrey: 0.1, suit: true },
   m3: { beard: ["own"], textures: ["straight", "wavy", "curly", "coily"], from: 45, to: 99, dark: true, maxGrey: 0.1, suit: true },
@@ -119,7 +119,7 @@ export function allowedLook(a: LookAsked): LookGiven {
   const all = (Object.keys(ALLOWED_HEADS) as ToonHead[]).filter(fits);
   // a man with a beard keeps one where there is one to give him; so does a clean-shaven man his clean face
   const near = all.filter((h) => give(h).beard === want);
-  const from = near.length ? near : all.length ? all : [(a.texture === "curly" || coily ? "h1" : "h2") as ToonHead];
+  const from = near.length ? near : all.length ? all : [(a.age <= ALLOWED_HEADS.h1!.to ? (a.texture === "curly" || coily ? "h1" : "h2") : coily && a.suit ? "m3" : coily ? "h1" : "h6") as ToonHead];
   return give(from[pickOf(`${a.id}#allowed`, from.length)]);
 }
 

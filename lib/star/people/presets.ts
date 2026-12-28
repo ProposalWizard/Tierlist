@@ -32,7 +32,7 @@
  * Known managers (managerFace.ts KNOWN) keep their broad strokes: bald stays bald, a beard stays.
  */
 import { ageLook, greyAt } from "./age";
-import { allowedLook } from "./allowedLooks";
+import { allowedHair, allowedLook } from "./allowedLooks";
 import { groomOf, peopleWeek } from "./grooming";
 import { SKIN_TONES, type HairStyle, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS, type ManagerBeard, type ManagerLook } from "../managerFace";
@@ -450,7 +450,8 @@ export function presetLook(preset: PeoplePreset, id: string, role: PersonRole, o
     dark: hairId === "black" || hairId === "darkBrown" || hairId === "brown", grey: greyAsked, age, suit: preset.outfit !== "kit",
   });
   const head = fit.head, grey = fit.grey;
-  const hairColour = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", opts.age !== undefined && !known ? grey ** 1.7 : grey);
+  const mixed = mixHex(MANAGER_HAIR_COLOURS[hairId], "#c3c7cd", opts.age !== undefined && !known ? grey ** 1.7 : grey);
+  const hairColour = allowedHair(head, mixed, 0).hair ?? mixed;
   const cut: HairCut = { ...fit.cut };
   // his face: one of his heritage's face types, the same for the same id (the preset's own on a labelled card)
   const fc = exact ? { face: faceFor(preset.id, preset.heritage).face, k: 1 } : faceFor(id, preset.heritage);
