@@ -1,4 +1,6 @@
 "use client";
+import { resetTeamSwitchesOnce } from "@/lib/star/teamSwitches";
+import { surelyNotAdmin } from "@/lib/useIsAdmin";
 import { protectedClipIds } from "@/lib/star/goalLog";
 import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
 import { publishFavourites, unpublishFavourites } from "@/lib/star/favouriteGoalsStore";
@@ -125,7 +127,7 @@ import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, setting
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
 import { storyPersonLook } from "@/lib/star/storyPeople";
-import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP, gardenGiftDue, giveGarden, casinoShut } from "@/lib/star/unlocks";
+import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP, gardenGiftDue, giveGarden, casinoShut, appLock } from "@/lib/star/unlocks";
 import { gardenGiftText } from "@/lib/star/gardenGift";
 import { applyGameGain } from "@/lib/star/relationshipGame";
 import { mechanicGuideDue, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
@@ -1481,6 +1483,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // an old save (or a new career): its hair and beard start growing from now, looking exactly as before
   const hairUnstarted = !!career && !career.hair;
   useEffect(() => { if (hairUnstarted) setCareer(c => (c && !c.hair ? withHairStarted(c, yourToonHead(c.player)) : c)); }, [hairUnstarted]);
+
+  // test switches are for the team only: a player who changed one goes back to the normal setting, once (lib/star/teamSwitches.ts)
+  useEffect(() => { void resetTeamSwitchesOnce(surelyNotAdmin); }, []);
 
   const handleSetPortrait = useCallback((portrait: string | undefined) => {
     setCareer(c => (c
@@ -5255,7 +5260,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   if (phase === "barber-3d" && career) {
     // The barber's (lib/star/barber.ts): try styles on, pay, a cut; back out onto the street at its door.
-    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} onBack={() => { setStreetArrive("barber"); setPhase("street-3d"); }} />;
+    return <Barber3D career={career} onCareer={(c) => setCareer(c)} {...clockLink} backLabel={navBackFrom(navStack.current, "barber-3d").spot ? "Settings" : undefined} onBack={() => { if (goBackRemembered()) return; setStreetArrive("barber"); setPhase("street-3d"); }} />;
   }
 
   if (phase === "gym-3d") {
@@ -5610,6 +5615,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         }}
         onSetPortrait={handleSetPortrait}
         onSetLook3d={handleSetLook3d}
+        onOpenBarber={career && hasClub(career) && !appLock(career, "garden") ? () => { pushFrom({ phase: "settings", nav: activeNav }, "barber-3d"); setPhase("barber-3d"); } : undefined}
         onWatchReplay={handleWatchReplay}
         onSaveReplay={handleSaveReplay}
         onDeleteSavedReplay={handleDeleteSavedReplay}
