@@ -215,6 +215,7 @@ import { useMatchMark } from "@/lib/star/useMatchMark";
 import { keepCopyThen } from "@/lib/star/keepCopyThen";
 import { copyBeforeReplace, copyWays } from "@/lib/star/menu/replaceSave";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
+import { careersLook } from "@/lib/star/myCareers/look";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
 // THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
@@ -297,6 +298,8 @@ import { storyModeHere } from "@/lib/star/storyMode/flag";
 const PhoneHome = lazyScreen(() => import("@/components/star/PhoneHome")); // the phone and its apps: the first one fetched once Home is up
 const LegacyStarDevPage = lazyScreen(() => import("@/components/star/legacy/LegacyStarDevPage"));
 const GoalClipViewer = lazyScreen(() => import("@/components/star/GoalClipViewer"));
+const CareersPage = lazyScreen(() => import("@/components/star/careers/CareersPage"));
+const ClashAtLoad = lazyScreen(() => import("@/components/star/careers/MyCareers").then((m) => ({ default: m.ClashAtLoad })));
 const AfterSignIn = lazyScreen(() => import("@/components/guest/AfterSignIn"));
 const HallOfFame = lazyScreen(() => import("@/components/star/HallOfFame"));
 /** Story mode ("Half Each"): its own mode with its own save; opened from the main menu, it never touches a career. */
@@ -909,6 +912,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   /** The Hall of Fame (HallOfFame.tsx): over whatever is underneath, the
    *  title or the end of a career. Back closes it. */
   const [hallOpen, setHallOpen] = useState(false);
+  /** My careers (card D1, components/star/careers/): only once lib/star/myCareers/look.ts names a look. */
+  const [careersOpen, setCareersOpen] = useState<null | "play" | "replace">(null);
   const [storyOpen, setStoryOpen] = useState(false);
   /** How many careers are in it, for the title's button. */
   const [hallCount, setHallCount] = useState(0);
@@ -4043,8 +4048,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
 
   if (saveClash) {
+    const Ask = careersLook() ? ClashAtLoad : SaveClashPrompt;
     return (
-      <SaveClashPrompt
+      <Ask
+        scope={scopeRef.current}
         clash={saveClash}
         onKeep={(keep, other) => {
           const clash = saveClash;
@@ -4064,6 +4071,32 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   if (APP_SIGN_IN && appWelcome && titleOpen && !career && appWelcomeDue(listSaveSlots(scopeRef.current))) {
     return <SignInScreen next={GAME_PATH} place={appPlace()} onPlay={() => setAppWelcome(false)} />;
+  }
+
+  const myCareersLook = careersLook();
+  if (myCareersLook && careersOpen && !cloudLoading) {
+    return (
+      <CareersPage
+        look={myCareersLook}
+        mode={careersOpen}
+        scope={scopeRef.current}
+        saves={listSaveSlots(scopeRef.current)}
+        activeSlot={activeSlot}
+        currentCareer={career}
+        onPlay={(slot, opened) => {
+          setCareersOpen(null);
+          if (titleOpen) { if (opened) setTitleOpen(false); else handleTitleLoad(slot); }
+          else if (slot !== activeSlot || !career) handleSwitchSave(slot);
+          else if (!opened) { if (settingsFromTitle) { handleExitToTitle(); setTitleOpen(false); } else handleBackFromSettings(); }
+        }}
+        onNew={(slot) => { setCareersOpen(null); handleTitleNewGame(slot); }}
+        onDelete={handleDeleteSave}
+        onReplace={(slot, wanted) => handleReplaceSave(slot, wanted).then((ok) => { if (ok) setCareersOpen(null); return ok; })}
+        onRestored={handleRestoredSave}
+        onSavesChanged={() => bumpSaves(v => v + 1)}
+        onClose={() => setCareersOpen(null)}
+      />
+    );
   }
 
   if (hallOpen) {
@@ -4094,6 +4127,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onNewGameInSlot={cloudLoading ? () => {} : handleTitleNewGame}
         onLoadSlot={cloudLoading ? () => {} : handleTitleLoad}
         onDeleteSlot={cloudLoading ? () => {} : handleDeleteSave}
+        onCareers={myCareersLook ? setCareersOpen : undefined}
         onReplaceSlot={cloudLoading ? async () => false : handleReplaceSave}
         onRestored={handleRestoredSave}
         onSavesChanged={() => bumpSaves(v => v + 1)}
@@ -5719,6 +5753,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
         onSwitchSave={handleSwitchSave}
+        onCareers={myCareersLook ? () => setCareersOpen("play") : undefined}
         onStartNewInSlot={handleStartNewInSlot}
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
