@@ -71,3 +71,8 @@ He already has Unreal and an Epic account (about 16 GB memory, a few hundred GB 
 
 "I actually really like our current models so don't do a complete rebuild": the bodies and heads stay (RUL-3D-021). The work is
 sizes, and steadier cut scenes, faces, clothes and logic. Other chats: `SHARED_WITH_OTHER_CHATS.md`.
+
+## Match players (decided 28 Dec 2026)
+Harry, from pictures: "Use size 3", "don't like the outline / how blocky players are", and on the no-outline picture "much better".
+Match players stand at real heights, about 1.81 m, on the slim body with smaller heads. No outline round a career's men,
+rounded shading and smooth edges. No switch. The keeper is about 1.85 to 1.93 m.

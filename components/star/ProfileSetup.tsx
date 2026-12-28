@@ -420,19 +420,20 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             </div>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Your head</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">
+                {/* said in the heading, so picking a beard never pushes the button off the screen */}
+                Your head{/beard/i.test(TOON_HEAD_LABEL[head]) && <span className="normal-case tracking-normal text-white/80"> · you are 16, the beard grows in from 18</span>}
+              </div>
               <HeadPicker value={head} onPick={setHead} tone="setup" />
-              {/beard/i.test(TOON_HEAD_LABEL[head]) && (
-                <div className="mt-1 text-center text-[11px] font-bold text-white/75">You start at 16. The beard grows in from about 18.</div>
-              )}
-              <div className="mt-2 grid grid-cols-4 gap-2">
+              <div className="mt-2 text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Hair colour</div>
+              <div className="grid grid-cols-4 gap-2">
                 {HAIR_COLOURS.map((h) => (
                   <button
                     key={h.id}
                     onClick={() => setHairColour(h.id)}
                     aria-label={h.label}
                     title={h.label}
-                    className={`h-9 rounded-lg border-2 transition ${
+                    className={`h-11 rounded-lg border-2 transition ${
                       hairColour === h.id ? "border-white ring-2 ring-emerald-300" : "border-black/30"}`}
                     style={{ background: h.hex }}
                   />
@@ -441,7 +442,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             </div>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred foot</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred foot<span className="normal-case tracking-normal text-white/80"> · you can&apos;t change this later</span></div>
               <div className="grid grid-cols-2 gap-2">
                 {(["left", "right"] as const).map((f) => (
                   <button
@@ -454,13 +455,10 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                   </button>
                 ))}
               </div>
-              <div className="mt-1 text-center text-[10px] font-bold text-white/60">
-                You can&apos;t change this later.
-              </div>
             </div>
 
             <div className="mt-3">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred squad number</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred squad number<span className="normal-case tracking-normal text-white/80"> · yours once you earn it</span></div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => bumpNumber(-1)}
@@ -479,9 +477,6 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 >
                   +
                 </button>
-              </div>
-              <div className="mt-1 text-center text-[10px] font-bold text-white/60">
-                The club gives you a number. You earn this one.
               </div>
             </div>
           </div>
@@ -526,7 +521,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         {/* What the button does (card F6: a new player landed on a free kick with no warning).
             It never says he can fail, because a club always signs him. */}
         {lastScreen && (
-          <div data-next-trial className="mt-4 rounded-xl border border-amber-400/70 bg-black/35 px-3 py-2.5 text-center">
+          <div data-next-trial className="mt-3 rounded-xl border border-amber-400/70 bg-black/35 px-3 py-2.5 text-center">
             <div className="text-[11px] font-black uppercase tracking-[0.14em] text-amber-300">Next: your trial</div>
             <div className="mt-0.5 text-[14px] font-black leading-snug text-white">Five tests. A scout is watching.<br />Your first club is waiting.</div>
           </div>
@@ -535,7 +530,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         {/* Back bottom-left, Continue bottom-right, at the bottom of the screen on EVERY step
             (Mikey, 11 Nov 2026: the buttons moved between steps). On the first step Back
             leaves to the main menu. */}
-        <div className="mt-auto flex gap-3 pt-4">
+        <div className="mt-auto flex gap-3 pt-3">
           {(step === 2 || pane === "style" || onMainMenu) ? (
             <button
               onClick={() => (step === 2 ? setStep(1) : pane === "style" ? setPane("who") : onMainMenu?.())}
