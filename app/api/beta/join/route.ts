@@ -10,10 +10,11 @@ import { NextResponse } from "next/server";
 import { overLimit, slowDown, LIMITS } from "@/lib/rateLimit";
 import { joinQueue } from "@/lib/beta/server";
 import { whoIsAsking } from "@/lib/beta/who";
+import { LOCK_PAGES } from "@/lib/beta/launchMode";
 
 export const dynamic = "force-dynamic";
 
-const SOURCES = ["beta", "home", "discord", "tiktok", "instagram", "youtube", "invite"];
+const SOURCES = ["beta", "home", "discord", "tiktok", "instagram", "youtube", "invite", ...LOCK_PAGES.map((p) => p.source as string)];
 
 export async function POST(request: Request) {
   const who = await whoIsAsking();

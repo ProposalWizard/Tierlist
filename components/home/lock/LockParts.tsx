@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DISCORD_INVITE } from "@/lib/discord";
-import { modeWord, type LockProps } from "./words";
+import { modeWord, queueLine, type LockProps } from "./words";
 import { placesLine } from "@/lib/beta/launchMode";
 import BetaQueue from "../BetaQueue";
 import AdminPlayButton from "../AdminPlayButton";
@@ -29,30 +29,36 @@ export function TopLine() {
   );
 }
 
-/** The sign-up, exactly as today's page has it (BetaQueue), with the number of places above it. */
-export function Join({ mode, waveSize, places = true, children }: LockProps & { places?: boolean; children?: ReactNode }) {
+/** The game's name with the launch word over it: the same lettering on all four pages. */
+export function Title({ mode, children }: { mode: LockProps["mode"]; children?: ReactNode }) {
+  return (
+    <div className="lk-title">
+      <span className="lk-chip">{modeWord(mode)}</span>
+      {children}
+      <h1 id="lk-title">Road to the <em>Golden Ball</em></h1>
+    </div>
+  );
+}
+
+/** The sign-up (BetaQueue, as on today's page) with the number of places above it and one short line below. */
+export function Join({ mode, waveSize, source, back, places = true, children }: LockProps & { places?: boolean; children?: ReactNode }) {
   return (
     <div className="lk-join" data-hero="beta">
-      {places && (
-        <p className="lk-places" data-places={waveSize}>
-          <b>{placesLine(mode, waveSize)}</b>
-          <span>{mode === "coming_soon" ? "The first in the queue play first." : "Players get in by wave, in queue order."}</span>
-        </p>
-      )}
       {children}
-      <div className="lk-queue"><BetaQueue source="home" gameHref={MAIN_GAME.href} /></div>
+      {places && <p className="lk-places" data-places={waveSize}><b>{placesLine(mode, waveSize)}</b></p>}
+      <div className="lk-queue"><BetaQueue source={source} back={back} line={queueLine(mode)} gameHref={MAIN_GAME.href} /></div>
       <AdminPlayButton href={MAIN_GAME.href} />
     </div>
   );
 }
 
 /** Below the first screen, the same facts on every look: how it works, the real game, the other games. */
-export function Below({ mode, links, look, title = "How you get in", shots = true }: LockProps & { look: LockLook; title?: string; shots?: boolean }) {
+export function Below({ mode, links, look, shots = true, test }: LockProps & { look: LockLook; shots?: boolean; test?: boolean }) {
   const stores = STORE_LINKS.filter((s) => links[s.id]);
   return (
     <main className="lk-below">
       <section className="lk-sec" aria-labelledby="lk-how">
-        <h2 id="lk-how" className="lk-h2">{title}</h2>
+        <h2 id="lk-how" className="lk-h2">How you get in</h2>
         <ol className="lk-steps">
           <li><b>Join the queue</b><span>Your place is kept on your account.</span></li>
           <li><b>Move up</b><span>Every friend who joins through your link moves you up 10 places.</span></li>
@@ -101,13 +107,13 @@ export function Below({ mode, links, look, title = "How you get in", shots = tru
       <footer className="lk-foot">
         <a href="mailto:knowitballcontact@gmail.com">knowitballcontact@gmail.com</a>
         <span><Link href="/legal">Privacy and Terms</Link><Link href="/credits">Credits</Link></span>
-        <nav className="lk-test" aria-label="Test page">
+        {test && <nav className="lk-test" aria-label="Test page">
           Test page:
           {[...LOCK_LOOKS, { id: "0", name: "Today" }].map((l) => (
             <a key={l.id} href={`/beta/locked?look=${l.id}&mode=${mode}`} aria-current={l.id === look ? "page" : undefined}>{l.name}</a>
           ))}
           <a href={`/beta/locked?look=${look}&mode=${mode === "coming_soon" ? "closed_beta" : "coming_soon"}`}>Show {mode === "coming_soon" ? "closed beta" : "coming soon"} words</a>
-        </nav>
+        </nav>}
       </footer>
     </main>
   );
@@ -119,5 +125,3 @@ const SHOTS = [
   { src: "/home/site/game-goal.webp", w: 378, h: 674, line: "Score. Celebrate.", alt: "A goal celebration in the game" },
   { src: "/home/site/game-home.webp", w: 390, h: 844, line: "Run your career", alt: "The game's home screen before the next match" },
 ];
-
-export const Chip = ({ mode }: { mode: LockProps["mode"] }) => <span className="lk-chip">{modeWord(mode)}</span>;
