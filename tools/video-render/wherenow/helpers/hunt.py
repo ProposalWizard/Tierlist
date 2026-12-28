@@ -3,16 +3,24 @@ import os;os.dup2(os.open("/dev/null",1),2)
 import re,html,sys,urllib.request,urllib.parse,cv2,numpy as np,hashlib,os,threading
 from concurrent.futures import ThreadPoolExecutor as T
 tag=sys.argv[1];UA={'User-Agent':'KitLookup/1.0','Accept':'*/*'};G=lambda u,t=18:urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=t).read()
-loc=threading.local()
+import time;SL=threading.Lock();loc=threading.local()
 def pics(u):
-    try:s=G(u).decode('utf8','ignore').replace('\\/','/').replace('\\u002F','/')
+    try:
+        if 'sport.sky.it' in u:      # goes slowly: one page at a time, one second try
+            with SL:
+                time.sleep(3);r=G(u)
+                if b'<title>Error' in r:time.sleep(5);r=G(u)
+                if b'<title>Error' in r:print('PAGE',u[:90],'ERROR PAGE');return []
+        else:r=G(u)
+        s=r.decode('utf8','ignore').replace('\\/','/').replace('\\u002F','/')
     except Exception as e:print('PAGE',u[:90],str(e)[:50]);return []
     L=set()
     for m in re.findall(r'https?://[^\s"\'<>\\)]+?\.(?:jpe?g|webp|png)(?:\?[^\s"\'<>\\)]*)?',s,re.I)+re.findall(r'(?:src|data-src|content|href)="([^"]+?\.(?:jpe?g|webp|png)[^"]*)"',s,re.I)+re.findall(r'(https?://[^\s"\'<>\\)]+?(?:photo-resources|media|image)[^\s"\'<>\\)]+)',s):
         m=html.unescape(m).split(' ')[0];m=urllib.parse.urljoin(u,m)
         if re.search(r'logo|icon|sprite|avatar|\.js|\.css|\.svg|badge|flag',m,re.I):continue
+        if 'sport.sky.it' in m:m=m.split('?')[0]
         L.add(m)
-    print('PAGE',u[:90],len(L));return [(x,u) for x in L][:160]
+    print('PAGE',u[:90],len(L),flush=True);return [(x,u) for x in L][:160]
 def big(u):   # ask for the large version where the site allows a plain width change
     o=[u]
     if 'futurecdn' in u:o.insert(0,re.sub(r'-\d+-\d+(?=\.jpg)','',u))

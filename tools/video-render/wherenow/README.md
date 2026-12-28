@@ -49,3 +49,9 @@ Before building: read any pennant or shirt number to confirm which match the pho
 
 **Dortmund 2013 lessons:** hooped socks need `sockshade:0.02` (plain colour, no old hoops); `fade` (px) melts the edit's bottom edge into an arm that runs on below it; look at every man's mask before joining (a missing shirt mask moves his badge onto his chin and spoils the thumbnail).
 **Video Board limit:** 256 MiB in all. Preview clips: `-crf 36 -preset veryslow -ac 1 -b:a 32k` is 31% smaller and looks the same; the full-quality files are on R2.
+
+## Remakes, 28 Dec 2026: what helped
+- Photo hunting: `helpers/sitemap.py out.txt <sitemap urls>` lists a site's pages, `helpers/hunt.py <tag> <urls>` keeps pictures with nine or more faces of one size, `helpers/csn.py out.jpg <tags>` shows them on one sheet. Sky Sport Italia's "fotoracconto" pages of Champions League finals show both line-ups (Barcelona 2015, Barcelona 2011, Bayern 2020). It answers with an "Error" page when asked fast: one page every 3 seconds.
+- `helpers/esr2.py <folder> <width>` enlarges a small photo; 738 px wide was enough for Barcelona 2015.
+- `helpers/fixmask.py` + `fix.json`: hand repairs when legs or dark shirts get the wrong outline; `helpers/mz.py` shows the photo beside the outlines with a ruler.
+- Prompts: say the old crest and sponsor are gone (`helpers/fp.py`), and describe the old kit of THAT man (the goalkeeper's is not the team's). Compare every edit with the real shirt photo before joining: PSG kept a Barcelona crest, the yellow Ajax goalkeeper shirt came out orange.

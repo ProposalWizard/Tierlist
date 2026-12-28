@@ -2949,6 +2949,14 @@
       "clips/b-now-rm17.mp4",
       "clips/b-now-rm16.mp4",
       "clips/b-now-rm14.mp4"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Where are they now? (one team)",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# Where are they now? (one team)\nTHE RULE THAT COMES FIRST: a club or country = ONE REAL LINE-UP PHOTO. The camera slides across it and every man changes into today's shirt. Never cards. No usable photo = do not make it, do not change the format; tell Mikey which team and where you looked. Read this before every video of this type, also in the middle of a big batch.\nBenchmarks: Chelsea 2021, Arsenal 2019, Dortmund 2013.\nBefore building\n1. Photo: the eleven posing before kick-off, every face and shirt clear, 700 px wide or more, no agency watermark. Check the eleven against the match line-up (shirt numbers, pennant, scorers).\n2. Today's club for every man, checked on the day. Today's real shirt, not a made-up one. Retired men keep the old shirt and get the boots badge.\nThe video (about 14 s)\n3. Opens on players, not on empty background. The camera moves from the first frame, left to right. Title only at the start.\n4. Players change left to right on the right side of the screen (about 65% across), one every 1.12 s, with one soft bell each, rising. No music, no whoosh. The new club's badge pops up on his chest.\n5. Each change touches one man only. Faces, hair, hands and pose stay from the photo.\n6. Ends 1.2 s after the last change.\nCheck before sending: no old crest or old sponsor left on a new shirt, right shirt colour next to the real shirt photo, socks and boots where legs overlap, nothing outside his own outline moved.\nFiles: tools/video-render/wherenow/README.md (all steps). Send the video in chat and replace it on the board.\nCards are ONLY for award lists that never stood in one photo (Kopa Trophy, young player and best player nominees)."
+      }
      ]
     },
     {
@@ -2959,14 +2967,24 @@
       "clips/b-now-sp25.mp4",
       "clips/b-now-ata24.mp4",
       "clips/b-now-se23.mp4",
-      "clips/b-now-ef22.mp4"
+      "clips/b-now-ef22.mp4",
+      "clips/b-now-mu17.mp4"
      ],
      "built": [
       "Aston Villa 2026",
       "Tottenham 2025",
       "Atalanta 2024",
       "Sevilla 2023",
-      "Eintracht Frankfurt 2022"
+      "Eintracht Frankfurt 2022",
+      "Man United 2017"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Where are they now? (one team)",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# Where are they now? (one team)\nTHE RULE THAT COMES FIRST: a club or country = ONE REAL LINE-UP PHOTO. The camera slides across it and every man changes into today's shirt. Never cards. No usable photo = do not make it, do not change the format; tell Mikey which team and where you looked. Read this before every video of this type, also in the middle of a big batch.\nBenchmarks: Chelsea 2021, Arsenal 2019, Dortmund 2013.\nBefore building\n1. Photo: the eleven posing before kick-off, every face and shirt clear, 700 px wide or more, no agency watermark. Check the eleven against the match line-up (shirt numbers, pennant, scorers).\n2. Today's club for every man, checked on the day. Today's real shirt, not a made-up one. Retired men keep the old shirt and get the boots badge.\nThe video (about 14 s)\n3. Opens on players, not on empty background. The camera moves from the first frame, left to right. Title only at the start.\n4. Players change left to right on the right side of the screen (about 65% across), one every 1.12 s, with one soft bell each, rising. No music, no whoosh. The new club's badge pops up on his chest.\n5. Each change touches one man only. Faces, hair, hands and pose stay from the photo.\n6. Ends 1.2 s after the last change.\nCheck before sending: no old crest or old sponsor left on a new shirt, right shirt colour next to the real shirt photo, socks and boots where legs overlap, nothing outside his own outline moved.\nFiles: tools/video-render/wherenow/README.md (all steps). Send the video in chat and replace it on the board.\nCards are ONLY for award lists that never stood in one photo (Kopa Trophy, young player and best player nominees)."
+      }
      ]
     },
     {
@@ -2981,6 +2999,14 @@
       "Argentina 2022",
       "France 2018",
       "Croatia 2018"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Where are they now? (one team)",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# Where are they now? (one team)\nTHE RULE THAT COMES FIRST: a club or country = ONE REAL LINE-UP PHOTO. The camera slides across it and every man changes into today's shirt. Never cards. No usable photo = do not make it, do not change the format; tell Mikey which team and where you looked. Read this before every video of this type, also in the middle of a big batch.\nBenchmarks: Chelsea 2021, Arsenal 2019, Dortmund 2013.\nBefore building\n1. Photo: the eleven posing before kick-off, every face and shirt clear, 700 px wide or more, no agency watermark. Check the eleven against the match line-up (shirt numbers, pennant, scorers).\n2. Today's club for every man, checked on the day. Today's real shirt, not a made-up one. Retired men keep the old shirt and get the boots badge.\nThe video (about 14 s)\n3. Opens on players, not on empty background. The camera moves from the first frame, left to right. Title only at the start.\n4. Players change left to right on the right side of the screen (about 65% across), one every 1.12 s, with one soft bell each, rising. No music, no whoosh. The new club's badge pops up on his chest.\n5. Each change touches one man only. Faces, hair, hands and pose stay from the photo.\n6. Ends 1.2 s after the last change.\nCheck before sending: no old crest or old sponsor left on a new shirt, right shirt colour next to the real shirt photo, socks and boots where legs overlap, nothing outside his own outline moved.\nFiles: tools/video-render/wherenow/README.md (all steps). Send the video in chat and replace it on the board.\nCards are ONLY for award lists that never stood in one photo (Kopa Trophy, young player and best player nominees)."
+      }
      ]
     },
     {
@@ -2994,7 +3020,9 @@
       "clips/b-now-aj19.mp4",
       "clips/b-now-ju19.mp4",
       "clips/b-now-mc19.mp4",
-      "clips/b-now-rbl18.mp4"
+      "clips/b-now-rbl18.mp4",
+      "clips/b-now-ars19.mp4",
+      "clips/b-now-bvb13.mp4"
      ],
      "built": [
       "Crystal Palace 2026",
@@ -3004,7 +3032,69 @@
       "Ajax 2019",
       "Juventus 2019",
       "Man City 2019",
-      "RB Leipzig 2018"
+      "RB Leipzig 2018",
+      "Arsenal 2019",
+      "Dortmund 2013"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Where are they now? (one team)",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# Where are they now? (one team)\nTHE RULE THAT COMES FIRST: a club or country = ONE REAL LINE-UP PHOTO. The camera slides across it and every man changes into today's shirt. Never cards. No usable photo = do not make it, do not change the format; tell Mikey which team and where you looked. Read this before every video of this type, also in the middle of a big batch.\nBenchmarks: Chelsea 2021, Arsenal 2019, Dortmund 2013.\nBefore building\n1. Photo: the eleven posing before kick-off, every face and shirt clear, 700 px wide or more, no agency watermark. Check the eleven against the match line-up (shirt numbers, pennant, scorers).\n2. Today's club for every man, checked on the day. Today's real shirt, not a made-up one. Retired men keep the old shirt and get the boots badge.\nThe video (about 14 s)\n3. Opens on players, not on empty background. The camera moves from the first frame, left to right. Title only at the start.\n4. Players change left to right on the right side of the screen (about 65% across), one every 1.12 s, with one soft bell each, rising. No music, no whoosh. The new club's badge pops up on his chest.\n5. Each change touches one man only. Faces, hair, hands and pose stay from the photo.\n6. Ends 1.2 s after the last change.\nCheck before sending: no old crest or old sponsor left on a new shirt, right shirt colour next to the real shirt photo, socks and boots where legs overlap, nothing outside his own outline moved.\nFiles: tools/video-render/wherenow/README.md (all steps). Send the video in chat and replace it on the board.\nCards are ONLY for award lists that never stood in one photo (Kopa Trophy, young player and best player nominees)."
+      }
+     ]
+    },
+    {
+     "name": "Award nominees (cards)",
+     "built": [
+      "Kopa Trophy 2024",
+      "Kopa Trophy 2023",
+      "Kopa Trophy 2022",
+      "Kopa Trophy 2021",
+      "Kopa Trophy 2019",
+      "Kopa Trophy 2018",
+      "Premier League young player nominees 2025",
+      "Premier League young player nominees 2024",
+      "Premier League young player nominees 2023",
+      "Premier League young player nominees 2022",
+      "Premier League young player nominees 2021",
+      "Premier League young player nominees 2020",
+      "Premier League best player nominees 2023",
+      "Premier League best player nominees 2022",
+      "Premier League best player nominees 2021",
+      "Premier League best player nominees 2020",
+      "Premier League best player nominees 2019",
+      "Premier League Player Of The Season"
+     ],
+     "todo": [],
+     "videos": [
+      "clips/b-now-kopa24.mp4",
+      "clips/b-now-kopa23.mp4",
+      "clips/b-now-kopa22.mp4",
+      "clips/b-now-kopa21.mp4",
+      "clips/b-now-kopa19.mp4",
+      "clips/b-now-kopa18.mp4",
+      "clips/b-now-plyp25.mp4",
+      "clips/b-now-plyp24.mp4",
+      "clips/b-now-plyp23.mp4",
+      "clips/b-now-plyp22.mp4",
+      "clips/b-now-plyp21.mp4",
+      "clips/b-now-plyp20.mp4",
+      "clips/b-now-pots23.mp4",
+      "clips/b-now-pots22.mp4",
+      "clips/b-now-pots21.mp4",
+      "clips/b-now-pots20.mp4",
+      "clips/b-now-pots19.mp4",
+      "clips/b-pots.mp4"
+     ],
+     "handoffs": [
+      {
+       "name": "Handoff prompt: Where are they now? (award nominees)",
+       "status": "Written 28 Dec 2026",
+       "shots": [],
+       "text": "# Where are they now? (award nominees)\nOnly for lists of players who never stood in one photo: Kopa Trophy, young player and best player nominees. NEVER for a team; a team always uses its real line-up photo.\nSliding cards: a black-and-white portrait on the old club's colour turns over to a colour portrait at today's club. Same timing and bells as the line-up videos.\nFiles: tools/video-render/wherenow/cards.py and helpers/cards/."
+      }
      ]
     }
    ]
