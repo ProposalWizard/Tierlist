@@ -1689,6 +1689,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (animFix && b.sid !== "keeper") {
       if (b.state.startsWith("once:") || b.state.startsWith("wind:") || b.state.startsWith("shot1:") || b.state.startsWith("celeb:")) b.pinUntil = nowT + 0.4;
       if (b.pinUntil !== undefined && nowT < b.pinUntil) pinHips(b.p);
+      else if (b.unturn) pinHips(b.p); // a step round fading out: he stays on his spot (its own travel carried him off it, up to 1.75 m, and back)
     }
     if (mo && dt > 0) weigh(b, f, dt);
     if (mo && dt > 0) waitsToGo(b, fig, f, dt, sp);
