@@ -188,6 +188,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-garden3d-dev", "3D garden", "Walk round the 3D garden", "rbd", "places3d", "Mikey", "live", "none", "team"),
   P("/star-garden-levels-dev", "Garden levels", "The garden at levels 1-5: stable, riding field, race track, ride your horse", "rbd", "places3d", "Harry", "live", "browser", "team"),
   P("/star-home3d-dev", "3D house", "Walk round the 3D house", "rbd", "places3d", "Harry", "live", "none", "team"),
+  P("/star-menu-dev", "Main menu choices", "Three looks for a main menu that grows with your career", "rbd", "places3d", "Harry", "live", "none", "team"),
   P("/star-loading-dev", "Loading screens", "Every loading screen, by the section you're going into", "rbd", "places3d", "Harry", "live", "none", "team"),
   P("/star-street-dev", "Shopping street", "Walk the high street: the 3D shop, the car showroom, the boutique, the barber", "rbd", "places3d", "Harry", "live", "none", "team"),
   P("/star-drive3d-dev", "The drive", "Garden gate → your car → the lane → the compound: the barrier, your bay, a call on the dash; the way back's fork", "rbd", "places3d", "Harry", "live", "none", "team"),

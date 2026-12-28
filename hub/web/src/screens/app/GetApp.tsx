@@ -4,7 +4,7 @@
  */
 import { CircleCheck, Ellipsis, EllipsisVertical, Laptop, Share, Smartphone, SquarePlus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Button, ButtonLink, CopyButton, Dialog } from "../../kit";
+import { Breaks, Button, ButtonLink, CopyButton, Dialog } from "../../kit";
 import { inApp, install, useHasApp, useInApp } from "../../lib/install";
 import { useTitle } from "../../lib/title";
 import { Code } from "./code";
@@ -12,7 +12,7 @@ import { deviceNow, type Device } from "./way";
 import css from "./app.module.css";
 
 const address = () => `${location.origin}/app`;
-const Address = () => <span className={css.address}><code>{address().replace(/^https?:\/\//, "")}</code><CopyButton text={address()} small /></span>;
+const Address = () => <span className={css.address}><code><Breaks text={address().replace(/^https?:\/\//, "")} /></code><CopyButton text={address()} small /></span>;
 const Steps = ({ children }: { children: ReactNode }) => <ol className={css.steps}>{children}</ol>;
 
 /** What to press, for a browser that has no window for it. */
