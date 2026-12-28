@@ -12,7 +12,12 @@ pk=f'{WK}/run_{SEED}.pkl'
 if not os.path.exists(pk): pickle.dump(C.run(SEED),open(pk,'wb'))
 RUN=pickle.load(open(pk,'rb'));P,F,EV,FIRST,ORD=RUN['P'],RUN['F'],RUN['ev'],RUN['first'],RUN['order'];V0,V1=RUN['var']
 TE=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];CAST=['MAN UNITED','PALACE'];LATE=['CHELSEA','SPURS','ARSENAL','LIVERPOOL','MAN CITY','LEEDS'];rg=random.Random(SEED);rest=[t['name'] for t in TE if t['name'] not in CAST+LATE];rg.shuffle(LATE);rg.shuffle(rest);RK=CAST+LATE+rest;NAME=[None]*20
-for k,b in enumerate(ORD): NAME[b]=RK[k]
+CM={int(k):v for k,v in json.load(open(D+f'/cast_{SEED}.json')).items()} if os.path.exists(D+f'/cast_{SEED}.json') else {}
+if CM: _l=[n for n in RK if n not in CM.values()];NAME=[CM.get(b) or _l.pop(0) for b in range(20)]
+else:
+    for k,b in enumerate(ORD): NAME[b]=RK[k]
+import cast,songs
+SPELL=[(a,b,NAME[c]) for a,b,c in cast.spells(RUN)]
 IMG={t['name']:AS+t['img'] for t in TE}
 # ---- time: slow motion for the last metre, then the card
 SL0,SL1,SR=FIRST-.95,FIRST+.12,.38;CARD=3.3
@@ -20,6 +25,7 @@ def rt(v): return v if v<SL0 else SL0+(v-SL0)*SR if v<SL0+(SL1-SL0)/SR else SL1+
 def vt(t): return t if t<SL0 else SL0+(t-SL0)/SR if t<SL1 else SL0+(SL1-SL0)/SR+(t-SL1)
 VF=vt(FIRST);TOTAL=VF+CARD;NF=int(TOTAL*FPS)
 # ---- colours of the five zones, top of the table to the bottom
+_e=F[int(FIRST*60)][0];_g=(_e[ORD[0]][1]-_e[ORD[1]][1])/(2*C.R);SAFE='HALF A BADGE' if _g<.75 else 'ONE BADGE' if _g<1.4 else 'TWO BADGES' if _g<2.4 else f'{_g:.0f} BADGES'
 ZC=[((92,62,6),(176,124,16),(255,214,84)),((10,26,66),(22,60,132),(96,170,255)),((10,44,38),(20,92,70),(110,240,170)),((26,20,54),(60,46,120),(190,160,255)),((52,8,14),(128,16,28),(255,92,92))]
 def zc(y,k):
     for q,(a,b,n) in enumerate(C.ZONES):
@@ -87,7 +93,7 @@ def setup():
     rows=[];ph=[]
     for n_ in range(len(F)): rows.append(sorted(range(20),key=lambda q:-F[n_][0][q][1])[:3])
     G['rows']=rows
-C_OPEN=.75
+C_OPEN=.75;HE_=8.5
 def txt(t,f,fill,bg=None,pad=(28,12),rad=20,stroke=0,sf=(8,8,16,255)):
     w=int(f.getlength(t))+2*pad[0];a,d_=f.getmetrics();h=int((a+d_)*.92)+2*pad[1];im=Image.new('RGBA',(w+20,h+24));d=ImageDraw.Draw(im)
     if bg: d.rounded_rectangle([10,14,w+10,h+14],rad,fill=(0,0,0,110));im=im.filter(ImageFilter.GaussianBlur(5));d=ImageDraw.Draw(im);d.rounded_rectangle([10,8,w+10,h+8],rad,fill=bg)
@@ -173,16 +179,21 @@ def frame(k):
     if v<VF+.45 and v>HE+.2:
         yb=290;aa=min(1,(v-HE-.2)/.3)*(1 if v<VF else 1-(v-VF)/.45);lt=cached('lt',lambda:txt('GOING DOWN',AN(30),(255,255,255,255),stroke=3));put(f,lt,62-10,yb-14,aa)
         for r_,q in enumerate(top): put(f,cached(('row',r_,q),lambda r_=r_,q=q:row(r_,q)),62,yb+44+r_*66,aa)
+    sp=next((q for q in SPELL if q[0]<=t<q[1]),None)      # what they are singing: whoever is lowest gets their own song
+    if sp and v<VF and songs.label(sp[2]):
+        b_=min(1,(v-vt(sp[0]))/.14);pu=1+.035*max(0,math.sin((v-vt(sp[0]))*2*math.pi/max(.3,songs.beat(sp[2])*2)));p_=cached(('song',sp[2]),lambda:song(sp[2]));hd=v<HE_+.2;put(f,p_,540-p_[1].shape[1]/2 if hd else 52,(418 if hd else 540)+14*(1-b_)**2-4*(pu-1)*60,b_)
     lg=cached('lg',logo);put(f,lg,540-lg[1].shape[1]/2,1560)
     w=v-VF
     if w>=0:   # down
         if w<.35: f=cv2.addWeighted(f,1-.75*(1-w/.35),np.full_like(f,255),.75*(1-w/.35),0)
         if w>.45:
             u=min(1,(w-.45)/.3);e=1-(1-u)**3;f=cv2.addWeighted(f,1-.80*e,np.full_like(f,(22,6,40)),.80*e,0);z=1+.12*math.exp(-(w-.45)*7)*math.cos((w-.45)*20);s=int(430*(.6+.4*e)*z);b=cached('big',lambda:spr(badge(CAST[0],430)));b=tuple(cv2.resize(q,(s,s),interpolation=cv2.INTER_AREA).reshape(s,s,-1) for q in b);g=cached('gl',lambda:glow());put(f,g,0,860-540,e);put(f,b,540-s/2,860-s/2,e)
-            for q,(tx,y,fn,cl,bg,dl) in enumerate(((CAST[0],520,AN(150),(255,255,255,255),None,.55),('RELEGATED',1160,AN(120),(255,255,255,255),(214,24,40,255),.75),(f'{CAST[1]} SAFE BY HALF A BADGE',1318,PX(38),(20,22,34,255),(255,255,255,255),1.25),('WHO GOES DOWN WITH THEM?',1412,PX(38),(20,22,34,255),(255,212,70,255),1.8))):
+            for q,(tx,y,fn,cl,bg,dl) in enumerate(((CAST[0],520,AN(150),(255,255,255,255),None,.55),('RELEGATED',1160,AN(120),(255,255,255,255),(214,24,40,255),.75),(f'{CAST[1]} SAFE BY {SAFE}',1318,PX(38),(20,22,34,255),(255,255,255,255),1.25),('WHO GOES DOWN WITH THEM?',1412,PX(38),(20,22,34,255),(255,212,70,255),1.8))):
                 if w>dl: h=min(1,(w-dl)/.2);s_=cached(('end',q),lambda:txt(tx,fn,cl,bg,pad=(34,8)));put(f,s_,540-s_[1].shape[1]/2,y-s_[1].shape[0]/2+18*(1-h)**2,h)
     return f
 def glow(): im=Image.new('RGBA',(1080,1080));ImageDraw.Draw(im).ellipse([230,230,850,850],fill=(255,40,60,170));return spr(im.filter(ImageFilter.GaussianBlur(90)))
+def song(n):
+    t=songs.label(n);f=PX(36);w=int(f.getlength(t))+170;im=Image.new('RGBA',(w+20,92));d=ImageDraw.Draw(im);d.rounded_rectangle([10,8,w+10,80],36,fill=(255,255,255,250));im.alpha_composite(badge(n,58),(20,15));d.text((92,44),t,font=f,fill=(16,18,34,255),anchor='lm');e=ImageFont.truetype('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf',109);g=Image.new('RGBA',(136,128));ImageDraw.Draw(g).text((0,0),'🎵',font=e,embedded_color=True);im.alpha_composite(g.resize((50,48),Image.LANCZOS),(w-54,20));return spr(im)
 def logo(): sys.path.insert(0,REPO+'/docs/marketing/statics');import kit2;im=Image.new('RGBA',(X,Y));kit2.brand_big(im,cx=X//2,y=900,icon=54,size=31);return spr(im.crop(im.getbbox()))
 def part(a):
     i,k0,k1=a;p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{X}x{Y}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-threads','1',f'{WK}/part{i:02d}.mp4'],stdin=subprocess.PIPE)

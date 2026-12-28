@@ -9,9 +9,14 @@ def put(o,x,t,g=1.,pan=0.):
     x=x if x.ndim==2 else np.stack([x,x],1);i=I(t)
     if i<0 or i>=len(o): return
     x=x[:len(o)-i];o[i:i+len(x)]+=x*g*np.array([1-max(0,pan)*.6,1+min(0,pan)*.6])
-mu=load(W+'/music_drop.mp3');BAR=60/129.2*4;v0,v1,vf=Q.vt(Q.V0),Q.vt(Q.V1),Q.VF
-def cut(a,b,t,fi=.01,fo=.01): x=mu[I(a):I(b)].copy();n=I(fi);x[:n]*=np.linspace(0,1,n)[:,None];n=I(fo);x[-n:]*=np.linspace(1,0,n)[:,None];put(M,x,t)
-J=2*BAR;c=12*BAR+.0;cut(0,c+.02,0);cut(c-J,c-J+(v0-c),c,.02,.02);g=30.0;d=vf-v1;c2=min(d,5*BAR);cut(g,g+c2+.02,v1);d>c2 and cut(g+c2-J,g+d-J,v1+c2,.02,.02)
+import songs as Z
+v0,v1,vf=Q.vt(Q.V0),Q.vt(Q.V1),Q.VF
+for a,b,n in Q.SPELL:      # the song of whoever is lowest, from its first note, until somebody takes over
+    x0,x1=Q.vt(a),min(vf,Q.vt(b))
+    if x1-x0>.15:
+        if Z.has(n): put(M,Z.chant(n,x1-x0),x0)
+        else: put(M,Z.tune(n,x1-x0),x0);put(M,Z.drum(Z.beat(n)*(2 if Z.beat(n)<.25 else 1),x1-x0),x0,.9)
+g_=np.ones(len(M));t_=np.arange(len(M))/SR;g_*=1-.93*np.clip((t_-v0)/.05,0,1)*np.clip((v1-t_)/.05,0,1)*(t_>v0)*(t_<v1);M*=g_[:,None]
 ex=lambda x,k:np.exp(-x*k)
 def note(m,d=.45): x=tt(d);f=440*2**((m-69)/12);return (np.sin(2*np.pi*f*x)*ex(x,10)+.28*np.sin(2*np.pi*4*f*x)*ex(x,30)+.1*np.sin(2*np.pi*9.2*f*x)*ex(x,60))*np.minimum(1,x/.002)
 def boing(m): x=tt(.38);f=440*2**((m-69)/12)*(1+.35*np.minimum(1,x/.12));p=2*np.pi*np.cumsum(f)/SR;return (np.sin(p)+.4*np.sin(2*p))*ex(x,9)*np.minimum(1,x/.003)
@@ -34,15 +39,15 @@ for t,k,b,j in Q.EV:
     elif k=='boot': put(E,kick,v,(.12+.45*a)*near,pan)
     elif k=='bump': put(E,boing(PEN[(b*3)%5]),v,(.10+.20*a)*near,pan)
     elif k=='goal': put(E,note(88,.5)+.5*note(95,.5),v,.14*near,pan);put(E,clack(),v,.12*near,pan)
-    elif k=='whistle': put(E,whistle(.55),v,.20);[put(E,clack(),v+.7+q*.4,.30) for q in range(4)]
+    elif k=='whistle': put(E,whistle(.40),v,.20);None
     elif k=='open': put(E,whistle(.14),v-.02,.20);put(E,slam,v,.5)
 put(E,slam,Q.vt(.75)-.02,.35)
 for q in range(40):   # a heartbeat for the last two
     t=Q.FIRST-5.4+q*.45;v=Q.vt(t)
     if v<vf-.05: put(E,thud(52,.35),v,.42)
-put(E,slam,vf,1.);put(E,thud(44,1.4),vf,1.1);[put(E,note(m-12,1.3),vf+.55+i*.2,.42) for i,m in enumerate((72,71,70,69,64))];put(E,thud(40,1.2),vf+1.42,.8)
-M*=.62;st=(I(vf),I(vf+.03));M[st[0]:st[1]]*=np.linspace(1,0,st[1]-st[0])[:,None];M[st[1]:]=0
-e=np.abs(E[:len(M)]).max(1);e=np.convolve(e[::48],np.ones(80)/80,'same');M*=(1-.35*np.clip(np.interp(np.arange(len(M)),np.arange(len(e))*48,e)*5,0,1))[:,None]
+put(E,slam,vf,1.);put(E,thud(44,1.4),vf,1.1);put(E,Z.chant('DOWN',Q.TOTAL-vf-.45),vf+.42,1.)      # everybody else to the team that finished first at the bottom
+M*=1.32;st=(I(vf),I(vf+.03));M[st[0]:st[1]]*=np.linspace(1,0,st[1]-st[0])[:,None];M[st[1]:]=0
+e=np.abs(E[:len(M)]).max(1);e=np.convolve(e[::48],np.ones(80)/80,'same');M*=(1-.18*np.clip(np.interp(np.arange(len(M)),np.arange(len(e))*48,e)*5,0,1))[:,None]
 o=(M[:N]+E[:N]*1.25);sys.path.insert(0,Q.REPO+'/tools/shorts3d')
 from scipy.ndimage import maximum_filter1d as mx,uniform_filter1d as av
 def lufs(a):
