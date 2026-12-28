@@ -1,0 +1,118 @@
+{
+ "id": "premier-league-relegated-newyear",
+ "competition": "Premier League",
+ "bucket": "Relegation",
+ "theme": "ny-storm",
+ "mode": "drop",
+ "title": [
+  "LAST TO STAY",
+  "GOES DOWN IN 2027"
+ ],
+ "end_pill": "20TH · RELEGATED!",
+ "teams": [
+  {
+   "name": "BOURNEMOUTH",
+   "img": "badges/349.png"
+  },
+  {
+   "name": "ARSENAL",
+   "img": "badges/359.png"
+  },
+  {
+   "name": "VILLA",
+   "img": "badges/362.png"
+  },
+  {
+   "name": "BRENTFORD",
+   "img": "badges/337.png"
+  },
+  {
+   "name": "BRIGHTON",
+   "img": "badges/331.png"
+  },
+  {
+   "name": "CHELSEA",
+   "img": "badges/363.png"
+  },
+  {
+   "name": "COVENTRY",
+   "img": "badges/388.png"
+  },
+  {
+   "name": "PALACE",
+   "img": "badges/384.png"
+  },
+  {
+   "name": "EVERTON",
+   "img": "badges/368.png"
+  },
+  {
+   "name": "FULHAM",
+   "img": "badges/370.png"
+  },
+  {
+   "name": "HULL",
+   "img": "badges/306.png"
+  },
+  {
+   "name": "IPSWICH",
+   "img": "badges/373.png"
+  },
+  {
+   "name": "LEEDS",
+   "img": "badges/357.png"
+  },
+  {
+   "name": "LIVERPOOL",
+   "img": "badges/364.png"
+  },
+  {
+   "name": "MAN CITY",
+   "img": "badges/382.png"
+  },
+  {
+   "name": "MAN UNITED",
+   "img": "badges/360.png"
+  },
+  {
+   "name": "NEWCASTLE",
+   "img": "badges/361.png"
+  },
+  {
+   "name": "FOREST",
+   "img": "badges/393.png"
+  },
+  {
+   "name": "SUNDERLAND",
+   "img": "badges/366.png"
+  },
+  {
+   "name": "SPURS",
+   "img": "badges/367.png"
+  }
+ ],
+ "last": [
+  "SPURS",
+  "ARSENAL",
+  "CHELSEA"
+ ],
+ "late": [
+  "MAN UNITED",
+  "LIVERPOOL",
+  "MAN CITY",
+  "PALACE"
+ ],
+ "cover_title": [
+  "LAST TO STAY",
+  "GOES DOWN"
+ ],
+ "cover_pill": "20 CLUBS  ·  1 LOSER",
+ "cover_question": "WHO'S GOING DOWN IN 2027?",
+ "caption": "Every Premier League club in one ring at midnight. Get out and you're safe. The last club left is relegated in 2027. Which three are going down for you? #PremierLeague #Relegation #NewYear",
+ "skin": "newyear",
+ "end_question": "WHO GOES DOWN WITH THEM?",
+ "short": "Premier League Relegation 2027",
+ "clock": 94,
+ "seed": 4435,
+ "scene": "storm"
+}
