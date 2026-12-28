@@ -64,7 +64,7 @@ def camera(v):
     if kd=='half': return pt(K.HALF+10.0-1.8*e,-1.0,5.6-.8*e),pt(K.HALF-3.4,0,-.4),19,0
     g=Vector(K.C3[-1]);w=max(0,v-VEND);LX=float(K.at(K.LEN-4.9)[0]);M=marbles(t)[0]
     if t<TOPT:      # coming home: from under the crossbar, looking back up the last straight
-        k=min(1,max(0,(t-a)/(TOPT-a)));k=k*k*(3-2*k);return Vector((LX+.2,g.y-.4,g.z+6.6-.8*k)),Vector((LX-14+5.5*k,0,g.z+.3)),20,0
+        k=min(1,max(0,(t-a)/(TOPT-a)));k=k*k*(3-2*k);return Vector((LX+.2,g.y-.4,g.z+(6.6-.8*k if seed==22 else 4.9-.5*k))),Vector((LX-14+5.5*k,0,g.z+.3)),20,0
     win=M[RANK[0]];my=(win.y+M[RANK[1]].y)/2;top_=Vector((LX-1.9,my*.75,g.z+7.6)),Vector((LX-.55,my*.75,g.z))
     if w<=.55: return top_[0],top_[1],22,0      # straight down on the goal line, in slow motion
     q=min(1,(w-.55)/1.0);q=q*q*(3-2*q);B_=Vector((win.x-4.4,win.y-1.0,win.z+3.6));return top_[0].lerp(B_,q),top_[1].lerp(win+Vector((0,0,.5)),q),22+6*q,0
