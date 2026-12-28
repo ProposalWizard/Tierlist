@@ -11,8 +11,10 @@ import { leagueNameFor, divisionOf } from "./calendar";
 
 type Fix = Pick<Fixture, "round" | "competition" | "kind" | "home">;
 
-/** A cup final or a play-off final (a semi-final or quarter-final is not one). */
-export const isFinal = (f: Pick<Fixture, "round"> | null | undefined): boolean => f?.round === "Final" || f?.round === "Play-Off Final";
+/** A cup final or a play-off final. Not a semi-final, and not the season's first game (the Community Shield and the Super
+ *  Cup are one match, called "Final" too). */
+export const isFinal = (f: Pick<Fixture, "round" | "competition"> | null | undefined): boolean =>
+  (f?.round === "Final" || f?.round === "Play-Off Final") && !/Shield|Super Cup/.test(f.competition ?? "");
 
 /** Did the match just played put a trophy in your cabinet? */
 export const cupWon = (career: CareerState, f: Fix | null): boolean =>
@@ -32,7 +34,7 @@ export interface Where {
   played: Fix | null;
   score: { home: number; away: number } | null;
   /** The next match. */
-  next: Pick<Fixture, "round"> | null | undefined;
+  next: Pick<Fixture, "round" | "competition"> | null | undefined;
 }
 
 export function careerScene({ signedIn, titleOpen, career, phase, played, score, next }: Where): MusicScene {

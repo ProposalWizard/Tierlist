@@ -112,7 +112,7 @@ check(/setMusicScene\("page", careerScene\(/.test(read("app/star-dev/page.tsx"))
   check(["training", "skills", "gym-3d", "trial-stages"].every((p) => cue(p) === "14-training"), "training and the trial");
   check(["shop-3d", "shop-boots", "store"].every((p) => cue(p) === "15-shop") && cue("garden") === "16-garden" && cue("home-3d") === "16-garden" && cue("casino-slots") === "17-casino", "shop, garden, casino");
   check(cue("pre-match", { next: { round: "Semi-Final" } }) === "21-matchday" && cue("pre-match", { next: { round: "Final" } }) === "22-cup-final", "team sheets");
-  check(isFinal({ round: "Play-Off Final" }) && !isFinal({ round: "Quarter-Final" }) && !isFinal(null), "what a final is");
+  check(isFinal({ round: "Play-Off Final" }) && !isFinal({ round: "Quarter-Final" }) && !isFinal({ round: "Final", competition: "Community Shield" }) && !isFinal(null), "what a final is");
   check(cue("transfer-signing") === "18-signing" && cue("trial-reward") === "18-signing", "signing day");
   const cup = { round: "Final", competition: "FA Cup", kind: "cup", home: false }, score = { home: 0, away: 1 };
   check(cue("post-match", { played: cup, score, career: career({ trophies: [{ season: 3, competition: "FA Cup", club }] }) }) === "20-trophy", "you won the cup");
