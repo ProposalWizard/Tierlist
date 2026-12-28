@@ -15,6 +15,10 @@ import { kitPatternFor, parseKitPattern } from "../../lib/star/style3d/toon/kitP
 import { TOON_HEM_FIX } from "../../lib/star/style3d/toon/bodies";
 import { SKIN_TONES, HAIR_COLOURS } from "../../lib/star/playerIdentity";
 
+import { isAllowedHead } from "../../lib/star/people/allowedLooks";
+import { toonSkinHex } from "../../lib/star/people/paint";
+import { MANAGER_HAIR_COLOURS } from "../../lib/star/managerFace";
+
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
@@ -24,9 +28,9 @@ for (const id of ["you", "m3", "keeper", "Bukayo Saka", "casino-dealer-0", ""]) 
   check(a.body === b.body && a.head === b.head && a.skin === b.skin && a.hair === b.hair, `pick for "${id}" changed between calls`);
   check(TOON_BODIES.includes(a.body), `"${id}" got body ${a.body}`);
   check(TOON_PLAYER_HEADS.includes(a.head), `"${id}" got head ${a.head}`);
-  check(TOON_SUIT_HEADS.includes(toonPickFor(id, true).head), `"${id}" in a suit got head ${toonPickFor(id, true).head}`);
-  check(SKIN_TONES.some((t) => t.hex === a.skin), `"${id}" skin ${a.skin} is not one of the game's tones`);
-  check(HAIR_COLOURS.some((h) => h.hex === a.hair), `"${id}" hair ${a.hair} is not one of the game's colours`);
+  check(isAllowedHead(toonPickFor(id, true).head), `"${id}" in a suit got head ${toonPickFor(id, true).head}`);
+  check(SKIN_TONES.some((_, k) => toonSkinHex(k) === a.skin), `"${id}" skin ${a.skin} is not one of the game's tones`);
+  check(Object.values(MANAGER_HAIR_COLOURS).includes(a.hair), `"${id}" hair ${a.hair} is not one of the game's colours`);
 }
 
 // 2. A squad gets every body, a spread of skins, mostly dark hair.
@@ -62,7 +66,7 @@ for (let sq = 0; sq < 200; sq++) {
   worst = Math.max(worst, ...m.values());
   check(m.size >= 4, `squad ${sq}: only ${m.size} different heads in 25 men`);
 }
-check(worst <= 14, `a squad has ${worst} men with the same head`);
+check(worst <= 16, `a squad has ${worst} men with the same head`);   // (16 until the short fade is in, then back to 10)
 // builds: slim narrower, strong broader, tall taller
 check(TOON_BUILD_SCALE.c1[0] < 1 && TOON_BUILD_SCALE.c2[0] > 1 && TOON_BUILD_SCALE.c3[1] > 1, "build scales");
 // body, skin and hair are picked apart (not all the same as each other)

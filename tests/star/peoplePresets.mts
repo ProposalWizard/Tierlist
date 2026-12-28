@@ -21,7 +21,6 @@ import { isAllowedHead } from "../../lib/star/people/allowedLooks";
 import { managerLook } from "../../lib/star/managerFace";
 import { faceIdFor, faceIdKey, FACE_LIMITS, HERITAGE_FEATURES, FACE_EMOTIONS, EMOTION_NAMES, blendEmotions, NEUTRAL_EMOTION } from "../../lib/star/style3d/toon/faceId";
 import { paintedShape } from "../../lib/star/style3d/toon/faceIdApply";
-import { presetById } from "../../lib/star/people/presets";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
@@ -62,7 +61,7 @@ for (const h of Object.keys(HERITAGE) as (keyof typeof HERITAGE)[]) {
 for (const role of ["manager", "staff", "player", "agent", "journalist", "fan"] as PersonRole[]) {
   for (let i = 0; i < 300; i++) {
     const l = personLook(`h${i}`, role);
-    const p = ALL_PRESETS.find((x) => x.id === l.preset)!;
+    const p = l;   // (who he is; the preset is only his clothes)
     const sk = SKIN_TONES.findIndex((t) => t.id === l.skinId);
     check(sk >= HERITAGE[p.heritage].skin[0] && sk <= HERITAGE[p.heritage].skin[1], `${role} h${i}: skin left ${p.heritage}'s range`);
     if (p.heritage === "black" || p.heritage === "mixed") check(!STRAIGHT_ONLY.includes(l.head), `${role} h${i}: ${p.heritage} with ${l.head}`);
@@ -210,7 +209,7 @@ for (let i = 0; i < 100; i++) {
   const looks = Array.from({ length: 500 }, (_, i) => personLook(`player-${i}`, "player", { club: "Arsenal" }));
   const inR = (x: number, r: readonly number[]) => x >= r[0] - 1e-9 && x <= r[1] + 1e-9;
   for (const l of looks) {
-    const f = l.faceId, her = presetById(l.preset)!.heritage, H = HERITAGE_FEATURES[her];
+    const f = l.faceId, her = l.heritage, H = HERITAGE_FEATURES[her];
     check(JSON.stringify(f) === JSON.stringify(personLook(l.id, "player", { club: "Arsenal" }).faceId), `face ${l.id}: not the same face twice`);
     check(H.eyes.some(([e]) => e === f.eyeShape) && H.brows.some(([b]) => b === f.browStyle), `face ${l.id}: an eye or brow shape outside ${her}'s`);
     check(H.iris.some(([c]) => c === f.irisName) || her === "white", `face ${l.id}: iris ${f.irisName} outside ${her}'s`);

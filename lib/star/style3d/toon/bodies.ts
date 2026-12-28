@@ -11,7 +11,7 @@
  */
 import { setPeopleWeek } from "../../people/grooming";
 import { SKIN_TONES, HAIR_COLOURS, type HairStyle } from "../../playerIdentity";
-import { allowedHead } from "../../people/allowedLooks";
+import { allowedHead, wholeLook } from "../../people/allowedLooks";
 import type { BootLook } from "../../wearables";
 
 /**
@@ -148,10 +148,13 @@ export function hairStyleOfHead(h: ToonHead): HairStyle {
   return h === "h3" || h === "h6" ? "buzz" : h === "h4" ? "long" : "short";
 }
 
-/** Seeded head for anyone who isn't you: a player head, or a suit head for smart clothes. */
+/** His head (people/allowedLooks.ts wholeLook: the same man in every picker). `suit`: he is not a player; a kit head in smart clothes gets a suit (people3d.ts). */
 export function toonHeadFor(id: string, suit = false): ToonHead {
+  return wholeLook({ id, staff: suit }).head;
+}
+/** YOUR head when an old save has none: as it was picked before `wholeLook`, so nobody's own face changes. */
+function yourSeededHead(id: string): ToonHead {
   const tone = hashId(`${id}#skin`) % SKIN_TONES.length;
-  if (suit) return TOON_SUIT_HEADS[hashId(`${id}#head`) % TOON_SUIT_HEADS.length];
   // (deep skin: the coily head. The others are straight hair: RUL-3D-010)
   if (tone >= 6) return "h1";
   return allowedHead((["h1", "h2", "h3", "h4", "h5", "h6"] as const)[hashId(`${id}#head`) % 6], id, tone);
@@ -159,19 +162,17 @@ export function toonHeadFor(id: string, suit = false): ToonHead {
 
 /** Seeded body for anyone who isn't you. */
 export function toonBodyFor(id: string): ToonBody {
-  return TOON_BODIES[hashId(`${id}#body`) % TOON_BODIES.length];
+  return wholeLook({ id }).body;
 }
 
-/** Seeded skin (one of the game's own eight tones). */
+/** Seeded skin (one of the game's own eight tones, as painted). */
 export function toonSkinFor(id: string): string {
-  return SKIN_TONES[hashId(`${id}#skin`) % SKIN_TONES.length].hex;
+  return wholeLook({ id }).skin;
 }
 
 /** Seeded hair: mostly dark, sometimes brown, fair or blond (as a squad is). */
 export function toonHairFor(id: string): string {
-  const r = hashId(`${id}#hair`) % 100;
-  const id_ = r < 50 ? "black" : r < 80 ? "brown" : r < 92 ? "fair" : "blond";
-  return HAIR_COLOURS.find((h) => h.id === id_)!.hex;
+  return wholeLook({ id }).hair;
 }
 
 /**
@@ -193,10 +194,9 @@ export function toonPickFor(id: string, suit = false): ToonPick {
   return { body: toonBodyFor(id), head: toonHeadFor(id, suit), skin: toonSkinFor(id), hair: suit ? toonGreyHairFor(id) : toonHairFor(id) };
 }
 
-/** Managers and staff in a modelled suit: dark hair (their heads take no grey: people/allowedLooks.ts). */
+/** Managers and staff: his own hair, grey when he is old enough. */
 export function toonGreyHairFor(id: string): string {
-  const r = hashId(`${id}#hair`) % 100;
-  return r < 55 ? HAIR_COLOURS[0].hex : r < 80 ? "#33261d" : "#46301f";
+  return wholeLook({ id, staff: true }).hair;
 }
 
 /** The spare-body bin a person belongs in (scenes that reuse bodies, engineView). */
@@ -212,11 +212,11 @@ export function yourToonHead(p: { head3d?: unknown; firstName?: string; lastName
   if ((TOON_HEADS as readonly unknown[]).includes(p.head3d) && !toonHeadIsSuit(p.head3d as ToonHead)) return resolveToonHead(p.head3d, p.skinTone);
   if (p.hairStyle === "buzz") return resolveToonHead("h3", p.skinTone);
   if (p.hairStyle === "long") return "h4";
-  return toonHeadFor(`you:${p.firstName ?? ""} ${p.lastName ?? ""}#${p.startYear ?? 0}`);
+  return yourSeededHead(`you:${p.firstName ?? ""} ${p.lastName ?? ""}#${p.startYear ?? 0}`);
 }
 export function yourToonBody(p: { body3d?: unknown; firstName?: string; lastName?: string; startYear?: number }): ToonBody {
   if ((TOON_BODIES as readonly unknown[]).includes(p.body3d)) return p.body3d as ToonBody;
-  return toonBodyFor(`you:${p.firstName ?? ""} ${p.lastName ?? ""}#${p.startYear ?? 0}`);
+  return TOON_BODIES[hashId(`you:${p.firstName ?? ""} ${p.lastName ?? ""}#${p.startYear ?? 0}#body`) % TOON_BODIES.length];
 }
 
 // ── You ─────────────────────────────────────────────────────────────────
