@@ -57,7 +57,7 @@ import { mulberry32 } from "@/lib/star/season";
 import { newChancesOn } from "@/lib/star/newChances";
 import { stepPlayOn, carryFrom, carryOnLeadIn, MAX_LAY_OFFS, steerPlayOn, callForIt, callForItShown, runAfterWanted, startPlayOnRun, sprintPlayOn, type PlayOn, type CarryFrom } from "@/lib/star/playOn";
 import { pickBarCorner, type BarCorner, type Box as BarBox } from "@/lib/star/barSpot";
-import { panToKeep, followStep, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
+import { runCamWant, followRun, widenToHold, easeCam, BACK_EASE_S } from "@/lib/star/runCamera";
 import { newLegs, takeEnergySpent, setLegsEnergy, barCap, moveKeyOf, keysScreenDir, noKeys, KEY_PUSH, type MoveKeys, type Legs } from "@/lib/star/legs";
 import { afterPassStickOn } from "@/lib/star/afterPass";
 import { mechanicOpen, mechanicDef, type Mechanic } from "@/lib/star/mechanics";
@@ -8046,9 +8046,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // bearings and, twice, the thing you were aiming at.
       // ── B14b: the one exception, your run (lib/star/runCamera.ts) ──
       // Harry, 21 Oct 2026: follow the run, never jump. While your pass plays
-      // on, the chance's own camera pans (never zooms) just enough to keep you
-      // — and a ball played back to you — in the picture, inside the chance's
-      // play area. When the ball comes back, a widen (only if you, the ball and
+      // on, the chance's own camera pans just enough to keep you, the ball and
+      // the goal in the picture, inside the chance's play area (widening a
+      // little only when all three cannot fit; M30). When the ball comes back, a widen (only if you, the ball and
       // the goal would not all fit) eases in over BACK_EASE_S, the men kept
       // their size. Everything else keeps the frame exactly as set.
       {
@@ -8080,10 +8080,10 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           camEaseRef.current = { from: { ...baseViewportRef.current }, to: airCamRef.current.base, t: 0, zoom0: playZoomRef.current };
           airCamRef.current = null;
         } else if (nvOk && playOnRef.current && phaseRef.current === "flight") {
-          const sc = scenarioRef.current, po = playOnRef.current, b = ballRef.current;
-          const pts = [sc.player, ...(po.layOffLive && b ? [b.pos] : [])];
-          const want = panToKeep(baseViewportRef.current, pts, sc.viewport);
-          baseViewportRef.current = followStep(baseViewportRef.current, want, dt);
+          // M30: you, the ball and the goal, in the same picture you passed from.
+          const sc = scenarioRef.current, b = ballRef.current;
+          const want = runCamWant(baseViewportRef.current, { you: sc.player, ball: b, area: sc.viewport, tiltDeg: tiltDegRef.current, turned: facingRef.current !== "up" });
+          baseViewportRef.current = followRun(baseViewportRef.current, want, dt);
         }
       }
       viewportRef.current = baseViewportRef.current;
