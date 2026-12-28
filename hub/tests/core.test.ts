@@ -167,4 +167,11 @@ describe("today and results", () => {
     const { w } = ready(); const old = { by: "Harry", videos: [{ kind: "short" as const, num: 40, title: "Old one", stage: "posted" as const }], swipes: [{ url: "https://www.tiktok.com/@a/video/1234567890", title: "R1" }], accounts: [{ group: "Roblox", platform: "youtube" as const, name: "Roblox studio" }], published: [{ account: "Knowit Ball", link: "https://www.facebook.com/reel/5", title: "Old one", kind: "short" as const, at: START - 1000, video: "short 40" }], pages: [] };
     expect(w.hub("load", old)).toEqual({ videos: 1, swipes: 1, published: 1, pages: 0, accounts: 1 }); expect(w.hub("load", old)).toEqual({ videos: 0, swipes: 0, published: 0, pages: 0, accounts: 0 }); expect(w.as(harry, "video.create", { title: "Next" }).code).toBe("041");
   });
+  it("marks a video as posted when old content says that its post is out, also when the hub had found that post by itself", () => {
+    const { w } = ready(), load = (published: object[]) => w.hub("load", { by: "Harry", videos: [{ kind: "short", num: 93, title: "Arsenal 2019 Where Are They Now", stage: "review" }, { kind: "short", num: 94, title: "Arsenal 2021 Where Are They Now", stage: "review" }], published } as never) as { videos: number; published: number }; load([]);
+    const page = w.as(harry, "accounts.list", {}).accounts.find((a) => a.name === "Knowit Ball")!, post = { account: "Knowit Ball", kind: "short", at: START - 1000 }, stages = () => w.as(harry, "videos.list", {}).filter((v) => v.num > 90).map((v) => `${v.code} ${v.stage}`).sort(); expect(stages()).toEqual(["093 review", "094 review"]);
+    w.hub("sync.save", { accountId: page.id, posts: [{ externalId: "931", link: "https://www.facebook.com/reel/931", title: "The best squad ever?", at: START - 1000 }] }); expect(stages()).toEqual(["093 review", "094 review"]);
+    const said = [{ ...post, link: "https://www.facebook.com/reel/931", title: "The best squad ever?", video: "short 093" }]; expect(load(said).published).toBe(1); expect(stages()).toEqual(["093 posted", "094 review"]); expect(load(said)).toMatchObject({ videos: 0, published: 0 });
+    expect(load([{ ...post, link: "https://www.facebook.com/reel/941", title: "Another one", video: "short 094" }]).published).toBe(1); expect(stages()).toEqual(["093 posted", "094 posted"]);
+  });
 });
