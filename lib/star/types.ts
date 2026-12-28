@@ -1127,6 +1127,8 @@ export interface CareerState {
    *  dashboard's own KIB Cans card — a second lever on top of Rest/Skip to
    *  Match Day, not a replacement for either. */
   kibCans: { basic: number; premium: number; elite: number };
+  /** The welcome gift for signing in was put in this career (lib/guest/bringIn.ts). Absent: never. */
+  signInGift?: boolean;
   /**
    * A boot ability bought with a Premium (curve) or Elite (Touch Mode) KIB can,
    * waiting for the next match you actually play. Cleared the moment that

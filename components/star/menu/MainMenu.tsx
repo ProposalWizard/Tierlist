@@ -64,6 +64,10 @@ export interface MainMenuProps {
   onSettings?: () => void;
   /** Story mode ("Half Each", its own mode): a line of its own under Continue. */
   onStory?: () => void;
+  /** Playing without an account: the way to sign in, among the links. */
+  onSignIn?: () => void;
+  /** A career played before signing in has no save yet (components/guest/AfterSignIn.tsx): his name, and the way back to it. */
+  waitingCareer?: { name: string; onOpen: () => void } | null;
   onHallOfFame?: () => void;
   hallCount?: number;
   showPlayArea?: boolean;
@@ -167,6 +171,11 @@ export default function MainMenu(p: MainMenuProps) {
             Save {wontOpen.slot} won&apos;t open. We&apos;ve kept a copy. Tap to see it.
           </button>
         )}
+        {p.waitingCareer && (
+          <button type="button" className="mm-note mm-wont-open" onClick={p.waitingCareer.onOpen} data-mm-waiting>
+            {p.waitingCareer.name} needs a save. Tap to pick one.
+          </button>
+        )}
         {primary.id === "continue" && career ? (
           <button type="button" className="mm-continue mm-rise" style={{ "--i": 0 } as CSSProperties} onClick={() => go("continue")} data-mm-item="continue" autoFocus>
             <span className="mm-card">
@@ -200,6 +209,7 @@ export default function MainMenu(p: MainMenuProps) {
           ))}
         </div>
         <nav className="mm-links mm-rise" style={{ "--i": rest.length + 2 } as CSSProperties}>
+          {p.onSignIn && <button type="button" onClick={p.onSignIn} data-mm-sign-in>Sign in</button>}
           {p.onHallOfFame && <button type="button" onClick={p.onHallOfFame}>Hall of Fame{p.hallCount ? ` · ${p.hallCount}` : ""}</button>}
           <button type="button" onClick={() => setSheet("how")}>How to play</button>
           <button type="button" onClick={() => setSheet("credits")}>Credits</button>

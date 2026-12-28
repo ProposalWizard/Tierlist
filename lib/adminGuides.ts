@@ -303,17 +303,19 @@ export const ADMIN_GUIDES = {
   },
   "/star-guest-dev": {
     title: "Guest accounts",
-    what: "Playing Road to the Golden Ball without signing in. A guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
+    what: "Playing Road to the Golden Ball without signing in. Play first (ON): anybody plays at once, the career stays in their browser, and signing in moves it into their account. Guest accounts (OFF) are the older way: a guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
     buttons: [
       { group: "The switch", items: [
-        ["ON / OFF", "Whether this build has guest accounts. OFF = the live site works exactly as before: no Play now button, the /play/ pages are not found, no prompt."],
+        ["Play first ON / OFF", "Whether players may start without signing in. Off again: NEXT_PUBLIC_PLAY_FIRST=off in Vercel."],
+        ["Guest accounts ON / OFF", "Whether this build also makes a hidden account for each guest. OFF = the /play/ pages are not found; play first still works."],
         ["Bot check (Turnstile)", "Whether the robot check before a new guest is set up. Not set up = guests are made without it."],
         ["You right now", "Signed out, a guest account, or a real account."],
       ] },
       { group: "Ready to switch on?", items: [
         ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
         ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
-        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings, as they look with guest play on. Play now makes a real guest only while the switch is ON."],
+        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
         ["Start a guest account", "Makes a REAL guest account in Supabase for this browser. Greyed out while the switch is OFF. Fails politely until Supabase's \"Allow anonymous sign-ins\" is on."],
@@ -322,7 +324,7 @@ export const ADMIN_GUIDES = {
       ] },
       { group: "The pictures", items: [
         ["Ad landing pages", "Each landing page in a phone. The player types their own name (filled in with the ad's name to start). Its button makes a guest account, records which ad it came from, and starts that player's trial. Here the button does nothing."],
-        ["Save your career", "The golden card with one button, in four versions: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
+        ["Save your career", "The golden card with one button and one reward, in four versions: after the first win, after the first season, after Today's goal, and when the Google account is already taken. Here the buttons do nothing."],
         ["First club (custom start point)", "The club the trial's scout offers, for each ad, drawn with the real manager-talk screen. An ad with a start point (league-two-striker: League Two) always offers a club from that league; the others use the normal roll."],
       ] },
     ],
@@ -332,10 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's sign-in screen gets a gold Play now button first, with Sign in with Google under it. Settings → Saves has a Save with Google card at any time.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
-      "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
+      "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [

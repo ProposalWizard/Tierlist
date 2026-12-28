@@ -60,3 +60,4 @@ RUL-UI-015 | Stats (with Records, Achievements, Contract), Shop, Training and St
 RUL-UI-016 | Rest is automatic in the career: there is no Rest button or trip to bed, every gym session counts as rested, and nothing a player must remember to do should make the game longer. | career,rule,ui
 RUL-UI-017 | The daily goal lives on Home as a short film of the goal to score, never inside the match; score it in a real match that day and the day's reward is paid. | process,rule,ui
 RUL-UI-018 | Breaking News must not look AI-made: a sports front cover with one huge word on the stand and YOU, the same player as on Home, in front of it; no glows, no scan-lines, no round portrait of a stranger. | ui,rule
+RUL-UI-019 | Play first on the website: nobody has to sign in to play; signing in is offered with a reward, on Home at good moments, at most once a session, always with Later; the careers played before always come along. | career,ui
