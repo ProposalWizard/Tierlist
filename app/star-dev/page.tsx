@@ -1537,12 +1537,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }, []);
   // Every 3D scene builds YOUR player from this (lib/star/style3d/toon/bodies.ts).
   const yourHead3d = career ? yourToonHead(career.player) : undefined, yourBody3d = career ? yourToonBody(career.player) : undefined, yourSkin3d = career?.player.skinTone, yourHair3d = career?.player.hairColour;
-  const yourShirtName = career?.player.nickname ?? career?.player.lastName;
+  const yourShirtName = career?.player.nickname ?? career?.player.lastName, yourShirtNumber = career?.squadNumber;
   // your shop boots on your feet in every 3D place that dresses you in a kit (lib/star/wearables.ts)
   const yourBootId = career?.currentBoot?.id, yourBootLevel = career?.currentBoot?.level;
   useEffect(() => {
-    setToonYou({ body: yourBody3d, head: yourHead3d, skin: skinToneHex(yourSkin3d), hair: hairColourHex(yourHair3d), name: yourShirtName, boots: bootLookOf(yourBootId ? { id: yourBootId, level: yourBootLevel } : null) });
-  }, [yourBody3d, yourHead3d, yourSkin3d, yourHair3d, yourShirtName, yourBootId, yourBootLevel]);
+    setToonYou({ body: yourBody3d, head: yourHead3d, skin: skinToneHex(yourSkin3d), hair: hairColourHex(yourHair3d), name: yourShirtName, number: yourShirtNumber, boots: bootLookOf(yourBootId ? { id: yourBootId, level: yourBootLevel } : null) });
+  }, [yourBody3d, yourHead3d, yourSkin3d, yourHair3d, yourShirtName, yourShirtNumber, yourBootId, yourBootLevel]);
   // your barber's cut and the beard grown this week (lib/star/barber.ts), on your 3D player everywhere
   const yourHairLook = career && yourHead3d ? yourHairLook3d(career, yourHead3d) : undefined;
   const yourHairKey = yourHairLook ? hairLookKey(yourHairLook) : "";

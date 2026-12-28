@@ -209,7 +209,7 @@ export interface YourHairLook {
   /** Your age this season (people/age.ts). */
   age?: number;
 }
-export interface ToonPick { body: ToonBody; head: ToonHead; skin: string; hair: string; /** your surname, on the back of your Style A shirt */ name?: string; /** your shop boots (wearables.ts bootLookOf(career.currentBoot)); absent = the plain pair */ boots?: BootLook; /** your barber's cut (the head above is then the one it is worn on) */ hairLook?: YourHairLook }
+export interface ToonPick { body: ToonBody; head: ToonHead; skin: string; hair: string; /** your surname, on the back of your Style A shirt */ name?: string; /** your squad number: the match wears the one your club gave you */ number?: number; /** your shop boots (wearables.ts bootLookOf(career.currentBoot)); absent = the plain pair */ boots?: BootLook; /** your barber's cut (the head above is then the one it is worn on) */ hairLook?: YourHairLook }
 export function toonPickFor(id: string, suit = false): ToonPick {
   return { body: toonBodyFor(id), head: toonHeadFor(id, suit), skin: toonSkinFor(id), hair: suit ? toonGreyHairFor(id) : toonHairFor(id) };
 }
@@ -256,7 +256,7 @@ export function setToonYou(p: Partial<ToonPick>) {
   const next = { ...you, ...p, body: resolveToonBody(p.body ?? you.body), head: hairLook?.head ?? own, hairLook };
   const same = (a?: YourHairLook, b?: YourHairLook) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   yourOwnHead = own;
-  if (next.body === you.body && next.head === you.head && next.skin === you.skin && next.hair === you.hair && next.name === you.name && JSON.stringify(next.boots ?? null) === JSON.stringify(you.boots ?? null) && same(next.hairLook, you.hairLook)) return;
+  if (next.body === you.body && next.head === you.head && next.skin === you.skin && next.hair === you.hair && next.name === you.name && next.number === you.number && JSON.stringify(next.boots ?? null) === JSON.stringify(you.boots ?? null) && same(next.hairLook, you.hairLook)) return;
   you = next;
   youListeners.forEach((f) => f());
 }
