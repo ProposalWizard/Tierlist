@@ -41,7 +41,7 @@ export const WALL_NEAR = 0.2, WALL_LATE = 0.2, WALL_KICK = 0.45;
 export const GRAB = 1.5;
 export const LIVES = 5, DROPS_A_LIFE = 50, START_HEARTS = 1;
 const down = (p: Player) => p.off || p.out > 0 || p.drift || p.gone || p.away;
-export interface Leaf { x: number; y: number; vx: number; t: number; mine: boolean; /** a hot seed bounces along the ground */ hot?: boolean; vy?: number }
+export interface Leaf { x: number; y: number; vx: number; t: number; mine: boolean; /** a hot seed bounces along the ground */ hot?: boolean; vy?: number; /** a step ago, and the true place while a picture is drawn (World.between) */ ox?: number; oy?: number; nx?: number; ny?: number }
 export type Fx = { e: "jump" | "wall" | "land" | "slam" | "bounce" | "hurt" | "out" | "back" | "throw" | "drop" | "seed" | "pot" | "stomp" | "power" | "heart" | "lamp" | "goal" | "boss" | "bossdead" | "spring" | "friend" | "thud" | "grab" | "toss" | "bump" | "pop" | "life" | "gone" | "quake" | "twirl" | "puff" | "hop" | "chime" | "allin" | "both" | "skid" | "splash" | "stroke" | "slide" | "squash" | "grow" | "shrink" | "fly" | "crack" | "plate" | "tide" | "burn" | "fizz"; x: number; y: number; id?: number; v?: number };
 export const MAX_HEARTS = 2;
 
@@ -131,7 +131,7 @@ const SOLID = new Set(["#", "o", "K", "L", "H", "J", "P", "C", "B", "F", "W", "x
 export const isPot = (c: string) => c === "o" || c in POT;
 export type Air = "open" | "water" | "high" | "rain" | "storm" | "fire" | "cave";
 /** Something out of a pot: it pops up (or down, if the pot was slammed), slides along, drops off ledges and turns at walls. Each has its own way of moving. */
-export interface Roll { x: number; y: number; vx: number; vy: number; ground: boolean; /** the clock it has been worked out to */ at: number; /** when it came out */ t0: number }
+export interface Roll { x: number; y: number; vx: number; vy: number; ground: boolean; /** the clock it has been worked out to */ at: number; /** when it came out */ t0: number; /** as with Leaf */ ox?: number; oy?: number; nx?: number; ny?: number }
 const ROLL: Record<Item, { v: number; g: number; hop: number }> = { heart: { v: 2.9, g: 34, hop: 0 }, chilli: { v: 3, g: 34, hop: 6.5 }, wing: { v: 1.9, g: 9, hop: 3.2 }, clover: { v: 4, g: 34, hop: 8 }, pebble: { v: 3.4, g: 40, hop: 0 }, kite: { v: 1.9, g: 9, hop: 0 }, sling: { v: 2.6, g: 34, hop: 0 }, hopper: { v: 2.8, g: 34, hop: 9 } };
 export interface Rush { n: number; t0: number; got: Set<number>; done: boolean }
 
@@ -238,7 +238,22 @@ export class World {
   takeNews() { const n = this.news; this.news = []; return n; } takeFx() { const f = this.fx; this.fx = []; return f; }
 
   /** Run `dt` real seconds. `rate` nudges the clock to match the friend's. */
-  run(dt: number, input: (i: number) => Input, rate = 1) { this.clock += Math.min(dt, 0.1); while (this.clock >= STEP) { this.clock -= STEP; this.step(input, STEP * rate); } }
+  run(dt: number, input: (i: number) => Input, rate = 1) { this.clock += Math.min(dt, 0.1); while (this.clock >= STEP) { this.clock -= STEP; if (this.clock < STEP) this.note(); this.step(input, STEP * rate); } }
+  /* ── between two steps ── The rules move in steps of 1/120 s and a picture comes whenever the screen wants one, so nearly every
+   * picture falls between two steps. Drawing the last step made you go an uneven distance from picture to picture: 27 to 45%
+   * uneven at 60, 90 and 144 pictures a second, 0 to 2% now (tools/mb/judder.mjs). */
+  private wasT = 0; private was = new Float64Array(SEATS * 2).fill(NaN); private now = new Float64Array(SEATS * 2 + 1);
+  private note() { this.wasT = this.t; for (const p of this.p) { this.was[p.id * 2] = p.x; this.was[p.id * 2 + 1] = p.y; } for (const l of this.leaves) { l.ox = l.x; l.oy = l.y; } for (const r of Array.from(this.rolling.values())) { r.ox = r.x; r.oy = r.y; } }
+  /** Puts everything where it is at the moment of this picture. Always followed by `exact()`. */
+  between() {
+    const k = Math.max(0, Math.min(1, this.clock / STEP)), N = this.now; N[SEATS * 2] = this.t; if (this.t - this.wasT < 0.05 && this.t > this.wasT) this.t = this.wasT + (this.t - this.wasT) * k;
+    const mid = (a: number | undefined, b: number) => (a === undefined || !(Math.abs(b - a) < 0.9) ? b : a + (b - a) * k);
+    for (const p of this.p) { const i = p.id * 2; N[i] = p.x; N[i + 1] = p.y; if (this.mine.includes(p.id)) { const x = mid(this.was[i], p.x), y = Math.abs(p.x - x) < 0.9 && Math.abs(p.x - this.was[i]) < 0.9 ? mid(this.was[i + 1], p.y) : p.y; p.x = x; p.y = y; } }
+    for (const p of this.p) if (p.up && !this.mine.includes(p.id) && this.mine.includes(p.by as Seat)) { const c = p.by * 2; p.x += this.p[p.by].x - N[c]; p.y += this.p[p.by].y - N[c + 1]; }
+    for (const l of this.leaves) { l.nx = l.x; l.ny = l.y; l.x = mid(l.ox, l.x); l.y = mid(l.oy, l.y); } for (const r of Array.from(this.rolling.values())) { r.nx = r.x; r.ny = r.y; r.x = mid(r.ox, r.x); r.y = mid(r.oy, r.y); }
+  }
+  /** Back to what the rules know. */
+  exact() { const N = this.now; this.t = N[SEATS * 2]; for (const p of this.p) { p.x = N[p.id * 2]; p.y = N[p.id * 2 + 1]; } for (const l of this.leaves) if (l.nx !== undefined) { l.x = l.nx; l.y = l.ny!; } for (const r of Array.from(this.rolling.values())) if (r.nx !== undefined) { r.x = r.nx; r.y = r.ny!; } }
   step(input: (i: number) => Input, adv = STEP) {
     const t0 = this.t; this.t += adv; for (const q of this.p) { q.puffT = q.drift ? q.puffT + STEP : 0; if (!this.mine.includes(q.id)) { q.swim = this.wet(q.x, q.y + 0.5); q.slope = q.ground ? this.surf(q.x, q.y)?.up ?? 0 : 0; } }
     for (const i of this.mine) if (this.p[i]) this.move(this.p[i], this.won || this.p[i].rang ? REST : input(i), t0);
