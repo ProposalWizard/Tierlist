@@ -29,7 +29,7 @@
  * Pure apart from loadRealMomentPool's fetch. Tests: tests/star/realMomentHighlights.mts.
  */
 import type { Scenario, ScenarioKind } from "../canvasEngine";
-import type { LeadIn, LeadMoment } from "../leadIn";
+import { leadInEntities, type LeadIn, type LeadMoment } from "../leadIn";
 import { isFullyReal, type RealShot, type RealTrack, type TrackedFile, type TrackFile, type TrackedMoment } from "../realMoments/types";
 import { peopleOf, playKindForShot, scenarioForShot, frameHoldsShot, airKindOf } from "../realMoments/shots";
 import { trackLeadIn } from "../realMoments/track";
@@ -247,7 +247,21 @@ export function realMomentLeadIn(sc: Scenario, moment?: LeadMoment): LeadIn | nu
   const tr = realMomentPool()?.tracks[id];
   if (!tr) return null;
   const lead = trackLeadIn(tr, sc);
-  return { ...lastSecondsOf(lead, REAL_MOMENT_LEAD_S), skippable: true };
+  // The same smooth camera as every other build-up (leadIn.ts "glide"), told who passes to whom: the TV camera
+  // lost the ball off the glass for over 0.3 s in 9% of these (tests/star/realMomentHighlights.mts).
+  return { ...lastSecondsOf({ ...lead, camera: "glide" as const, passMen: passMenIn(lead, sc) }, REAL_MOMENT_LEAD_S), skippable: true };
+}
+
+/** Who hits each real pass and who it is for: our man nearest the ball as it is hit, and as it arrives (null: nobody within 3 m, or the same man). */
+function passMenIn(lead: LeadIn, sc: Scenario): NonNullable<LeadIn["passMen"]> {
+  const keys = [...leadInEntities(sc).filter((e) => e.key === "you" || e.side === "mate").map((e) => e.key), ...Array.from({ length: lead.extraMates ?? 0 }, (_, i) => `extra${i}`)];
+  const near = (t: number) => {
+    const b = lead.ballAt(t);
+    let best: string | null = null, bd = 3;
+    for (const k of keys) { const p = lead.posAt(k, t); const d = p ? Math.hypot(p.x - b.x, p.y - b.y) : Infinity; if (d < bd) { bd = d; best = k; } }
+    return best;
+  };
+  return (lead.passStart ?? []).map((t0, i) => { const from = near(t0), to = near((lead.passEnd ?? [])[i] ?? t0); return from && to && from !== to ? { from, to } : null; });
 }
 
 /**
