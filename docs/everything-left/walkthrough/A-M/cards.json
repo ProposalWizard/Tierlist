@@ -95,10 +95,58 @@
 },
 "clip": null,
 "reply": {
-"state": "Doing now",
-"text": "Four new versions are being made, after looking at how other games announce a closed beta. You pick one here when they land."
+"state": "Four new ones to pick from",
+"text": "All four are working pages, for a phone and a computer, in closed beta and coming soon wording. The sign-up works the same as today. Nothing has changed on the live site. Pick one below, or mix them in your note."
 },
-"again": null,
+"again": "2026-12-28T12:20:00.000Z",
+"choices": {
+"ask": "Which of these four should people from TikTok land on?",
+"list": [
+{
+"name": "The tunnel",
+"line": "You stand behind a locked gate with a full ground glowing through it. Join and the gate opens a little; get in and it opens wide.",
+"pics": [
+"choices/A1/tunnel-phone.jpg",
+"choices/A1/tunnel-soon.jpg",
+"choices/A1/tunnel-in.jpg"
+],
+"clip": "choices/A1/tunnel.mp4",
+"pc": "choices/A1/tunnel-pc.jpg"
+},
+{
+"name": "The trial letter",
+"line": "A letter on the kitchen table invites you to a trial. The number of places is ringed in pen, and signing up is signing it.",
+"pics": [
+"choices/A1/letter-phone.jpg",
+"choices/A1/letter-soon.jpg",
+"choices/A1/letter-in.jpg"
+],
+"clip": null,
+"pc": "choices/A1/letter-pc.jpg"
+},
+{
+"name": "The trailer",
+"line": "A film poster, then real scenes from the game, played like the stories people just came from. Tap to skip.",
+"pics": [
+"choices/A1/trailer-phone.jpg",
+"choices/A1/trailer-soon.jpg"
+],
+"clip": null,
+"pc": "choices/A1/trailer-pc.jpg"
+},
+{
+"name": "One kick",
+"line": "The ball on the spot is a button. Take one real penalty in the real game, score, then join the queue.",
+"pics": [
+"choices/A1/kick-phone.jpg",
+"choices/A1/kick-soon.jpg"
+],
+"clip": null,
+"pc": "choices/A1/kick-pc.jpg"
+}
+],
+"note": "My pick is One kick: nobody else lets you play before you sign up. If the game should stay fully shut, The tunnel. Films of the last three are still being made."
+},
 "pack": "p01"
 },
 {
@@ -202,6 +250,12 @@
 "realPic": null,
 "built": null,
 "clip": "clips/B1.mp4",
+"clipNote": "The opening from the first frame, tap to start, the main menu",
+"reply": {
+"state": "Kept",
+"text": "Staying as it is. The video now plays at true speed."
+},
+"again": null,
 "pack": "p01"
 },
 {
@@ -246,6 +300,11 @@
 },
 "clip": "clips/B2.mp4",
 "clipNote": "First Trophy lift, then Trophy roar: the two openings you win",
+"reply": {
+"state": "Doing now",
+"text": "Rebuilding both trophy openings to match the quality of the first one. A new video will replace this one."
+},
+"again": null,
 "pack": "p01"
 },
 {
@@ -288,6 +347,12 @@
 "seen": false
 },
 "clip": "clips/B3.mp4",
+"clipNote": "Sound on: the crowd cheers the moment you tap",
+"reply": {
+"state": "Doing now",
+"text": "Making a real opening sound that follows the picture. Until then it is silent up to the tap, then the crowd cheers."
+},
+"again": null,
 "pack": "p01"
 },
 {
@@ -327,6 +392,7 @@
 "seen": true
 },
 "clip": "clips/B4.mp4",
+"clipNote": "On a computer it says Click to start, not Tap",
 "pack": "p01"
 },
 {
@@ -366,7 +432,8 @@
 "numbers": "Real game, 6 second load: menu stays 0.9 s, then the golden ball until the save is in",
 "seen": true
 },
-"clip": null,
+"clip": "clips/B5.mp4",
+"clipNote": "Pick another save: menu stays, then the golden ball loads it",
 "pack": "p01"
 },
 {
@@ -406,7 +473,13 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/B6.mp4",
+"clipNote": "Tap the button top right: the music starts (sound on)",
+"reply": {
+"state": "Doing now",
+"text": "Writing a main theme in four different styles for you to play here and pick from, plus a list of the places in the game with no music."
+},
+"again": null,
 "pack": "p02"
 },
 {
@@ -448,10 +521,34 @@
 },
 "clip": null,
 "reply": {
-"state": "Answered, pictures coming",
-"text": "Should sign-in be forced? No. Let people play first, then ask them to save.\niPhone app: Apple does not let us force it, because the game works without an account. If we offer Google we must also offer Apple's own button.\nAndroid app: we may force it, but Google's checkers then need a login from us.\nWebsite and computer: our choice.\nBoth app stores also want a Delete my account button. We don't have one yet: it is the biggest missing piece.\nBuilt: this screen now has its own version for a computer, the iPhone app and the Android app. Forced sign-in on the website has not changed. Pictures are coming."
+"state": "Answered. One choice for you",
+"text": "Should sign-in be forced? No. Let people play first, then ask them to save.\niPhone app: Apple does not let us force it, because the game works without an account. If we offer Google we must also offer Apple's own button.\nAndroid app: we may force it, but Google's checkers then need a login from us.\nWebsite and computer: our choice.\nBoth app stores also want a Delete my account button. We don't have one yet: it is the biggest missing piece.\nBuilt: this screen now has its own version for a computer, the iPhone app and the Android app. Forced sign-in on the website has not changed. The pictures are below."
 },
-"again": null,
+"again": "2026-12-28T12:05:00.000Z",
+"choices": {
+"ask": "Should people be able to play before signing in?",
+"list": [
+{
+"name": "Play first",
+"line": "One tap and they are playing. Signing in only saves their career. More people start, and it is the only answer Apple accepts on iPhone.",
+"pics": [
+"choices/C1/a-phone.jpg"
+],
+"clip": null,
+"pc": "choices/C1/a-pc.jpg"
+},
+{
+"name": "Sign in first",
+"line": "How the website works today. Every career is saved online from the start, but some people leave at this screen.",
+"pics": [
+"choices/C1/b-phone.jpg"
+],
+"clip": null,
+"pc": "choices/C1/b-pc.jpg"
+}
+],
+"note": "I recommend Play first. This only decides the website; the phone apps already play without an account. Not finished: delete account, the iPhone's Apple button (needs a developer account) and a real guest sign-in test."
+},
 "pack": "p02"
 },
 {
@@ -484,7 +581,7 @@
 "C1",
 "C3"
 ],
-"realPic": null,
+"realPic": "real/C2.jpg",
 "built": {
 "status": "built",
 "what": "Guest play is ready and off. Once on: a gold Play now button, Google under it, Save with Google always in Settings, and a switch-on list on the test page saying what is done and what is left.",
@@ -496,7 +593,7 @@
 "clip": null,
 "reply": {
 "state": "Changed",
-"text": "The Save your career card is now gold like the sign-in screen, with fewer words and one button. A new picture is coming."
+"text": "The Save your career card is now gold like the sign-in screen, with one line and one button."
 },
 "again": null,
 "pack": "p02"
@@ -570,7 +667,7 @@
 "D2",
 "D9"
 ],
-"realPic": null,
+"realPic": "real/C4.jpg",
 "built": {
 "status": "built",
 "what": "The phone app can offer Back up your careers with Google in Settings. It still starts and plays with no signal and no account. Signed in, the same careers show on the website. Off.",
@@ -582,7 +679,7 @@
 "clip": null,
 "reply": {
 "state": "Changed",
-"text": "Test career now opens for admins only, and the phone app never shows a team button."
+"text": "The picture came from our own test copy, where everybody counts as an admin, so real players did not see Test career. One real gap is now closed: a phone that had once opened it could keep opening it. Now only an admin can."
 },
 "again": null,
 "pack": "p02"
@@ -996,7 +1093,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/D10.mp4",
+"clipNote": "Refresh in a match: it says so, Kick off again starts it",
 "pack": "p03"
 },
 {
@@ -1200,7 +1298,8 @@
 "numbers": "After replacing: one backup, the other two careers untouched, also after a refresh.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/E3.mp4",
+"clipNote": "Three saves full: tap Replace, then Sure?, and a new career starts",
 "pack": "p04"
 },
 {
@@ -1241,7 +1340,8 @@
 "numbers": "5 test switches shown to players before, 0 now",
 "seen": true
 },
-"clip": null,
+"clip": "clips/E4.mp4",
+"clipNote": "Match now holds After you pass; the test switches are gone",
 "pack": "p04"
 },
 {
@@ -1281,7 +1381,8 @@
 "numbers": "30 careers scroll to the end.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/E5.mp4",
+"clipNote": "Hall of Fame with nobody in it yet: one golden display",
 "pack": "p04"
 },
 {
@@ -1320,7 +1421,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/E6.mp4",
+"clipNote": "How to play: one page, four cards, one Got it button",
 "pack": "p04"
 },
 {
@@ -1358,7 +1460,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/E7.mp4",
+"clipNote": "Credits: a line each, then See every credit opens the list",
 "pack": "p04"
 },
 {
@@ -1398,7 +1501,8 @@
 "numbers": "With the steps open it still ends over 200 px above Continue on a 390 px phone.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/E8.mp4",
+"clipNote": "The 3D line, How to fix opens the steps, the cross hides it",
 "pack": "p05"
 },
 {
@@ -1437,7 +1541,8 @@
 "numbers": "211 of 211 flags load from the game",
 "seen": true
 },
-"clip": null,
+"clip": "clips/F1.mp4",
+"clipNote": "Type a hate name: red line, Continue goes grey. Real name: fine",
 "pack": "p05"
 },
 {
@@ -1476,7 +1581,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/F2.mp4",
+"clipNote": "Tap a head: the six real 3D heads, what you tap you get",
 "pack": "p05"
 },
 {
@@ -1556,7 +1662,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/F4.mp4",
+"clipNote": "The counter reads Step 1 of 2, then Step 2 of 2",
 "pack": "p05"
 },
 {
@@ -1635,7 +1742,8 @@
 "numbers": "Screen height on an 844 px phone: 935 at first, 856 after the first build (about 876 with a beard), 839 now",
 "seen": true
 },
-"clip": null,
+"clip": "clips/F6.mp4",
+"clipNote": "It says what comes next, then Start your trial opens drill one",
 "pack": "p05"
 },
 {
@@ -1717,7 +1825,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/G1.mp4",
+"clipNote": "Main menu leaves the trial, Continue lands on the same drill",
 "pack": "p06"
 },
 {
@@ -1831,7 +1940,8 @@
 "numbers": "In the trial I looked at: 13 m out, 4.9 m gap",
 "seen": true
 },
-"clip": null,
+"clip": "clips/G4.mp4",
+"clipNote": "Drill one is the cones: drag back, strike, through the gate",
 "pack": "p06"
 },
 {
@@ -2161,7 +2271,8 @@
 "numbers": null,
 "seen": false
 },
-"clip": null,
+"clip": "clips/G12.mp4",
+"clipNote": "Tap: he mentions the winning penalty, then your first touch",
 "pack": "p07"
 },
 {
@@ -2271,7 +2382,8 @@
 "numbers": null,
 "seen": false
 },
-"clip": null,
+"clip": "clips/H1.mp4",
+"clipNote": "His last lines, then the offer: £35, everyone starts on this",
 "pack": "p07"
 },
 {
@@ -2502,7 +2614,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/I3.mp4",
+"clipNote": "The team-mate stands behind the card and offers his old boots",
 "pack": "p08"
 },
 {
@@ -3236,7 +3349,8 @@
 "numbers": null,
 "seen": false
 },
-"clip": null,
+"clip": "clips/K10.mp4",
+"clipNote": "Leaving the trial goes through the game's own main menu",
 "pack": "p10"
 },
 {
@@ -3949,7 +4063,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M3.mp4",
+"clipNote": "Test page only: match left, whole pitch right. Not in the game yet",
 "pack": "p13"
 },
 {
@@ -4397,7 +4512,8 @@
 ],
 "realPic": null,
 "built": null,
-"clip": null,
+"clip": "clips/M15.mp4",
+"clipNote": "One-on-one: aim near a post, not at the keeper",
 "pack": "p14"
 },
 {
@@ -4678,7 +4794,8 @@
 "numbers": "Corner drawings 9 to 15. Same drawing twice within five corners: 0. Look alike to the eye: 78 in 100",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M22.mp4",
+"clipNote": "Your corner: swing it into the box, he scores",
 "pack": "p15"
 },
 {
@@ -4911,7 +5028,8 @@
 "numbers": null,
 "seen": true
 },
-"clip": null,
+"clip": "clips/M28.mp4",
+"clipNote": "Aerial is back in Training: the same header control as the match",
 "pack": "p16"
 },
 {
@@ -5613,7 +5731,8 @@
 "numbers": "7 sounds to answer, your header stays",
 "seen": false
 },
-"clip": null,
+"clip": "clips/M52.mp4",
+"clipNote": "Sound on: Now, then New, for the hard kick and net",
 "pack": "p18"
 },
 {
@@ -5757,7 +5876,8 @@
 "numbers": null,
 "seen": false
 },
-"clip": null,
+"clip": "clips/M56.mp4",
+"clipNote": "Your mark out of ten, and what made it",
 "pack": "p19"
 },
 {
@@ -5869,7 +5989,8 @@
 "numbers": "Before: stakes to £2bn, no limit, a sharp player got £10 per £1. Now: at best 1.2 weeks of wages a week",
 "seen": false
 },
-"clip": null,
+"clip": "clips/M59.mp4",
+"clipNote": "One paid go a week: stake and top prize shown. Then save",
 "pack": "p19"
 },
 {
@@ -6055,7 +6176,8 @@
 "numbers": "5,000 matches a style, even sides. Chances near goal, Defend / Balanced / Attack: 1.44 / 1.77 / 2.04 before, 1.24 / 1.75 / 2.20 now. Goals let in: 1.14 / 1.29 / 1.38 before, 1.01 / 1.30 / 1.57 now. Points a match 1.77 / 1.73 / 1.67. Defend is best against much stronger sides, Balanced when you are stronger.",
 "seen": true
 },
-"clip": null,
+"clip": "clips/M64.mp4",
+"clipNote": "Defend, Balanced, Attack: one line says what each does",
 "pack": "p20"
 },
 {
