@@ -1,5 +1,4 @@
 /** Poses laid over a clip (lib/star/style3d/reachPose.ts): nothing builds up, the runner stays on his spot, the spreading keeper meets the ball. */
-import { readFileSync } from "node:fs";
 import { body, THREE } from "./runBody";
 import { createReach, glance, READY, readyPose, SPREAD, spreadAt, spreadPose } from "../../lib/star/style3d/reachPose";
 let bad = 0;
@@ -12,9 +11,6 @@ let far = 0; // ten seconds on a clip that is held: the bones are never written 
 for (let i = 0; i < 600; i++) { R.undo(B.p); far = Math.max(far, off(still, all())); R.lean(B.p, "Head", [0, 1, 0], 30); readyPose(R, B.p, 0.7, i / 60, 0.5); spreadPose(R, B.p, 0.6, [0.5, 0.2, 0.27], 0); }
 ok(Object.values(B.p.bones).every((b) => Math.abs(b.quaternion.length() - 1) < 0.01), "after 600 pictures on a held clip every bone is still its own size");
 R.undo(B.p); ok(far < 1e-9 && off(still, all()) < 1e-9, "and the clip's own pose comes back exactly");
-// every turn laid over a clip in the match goes through the same put-back
-const src = readFileSync("lib/star/style3d/engineView.ts", "utf8"), lean = src.slice(src.indexOf("const lean1 = "), src.indexOf("const lean1 = ") + 900);
-ok(lean.includes("reachFor.keep(p, bone)") && (src.match(/reachFor\.undo\(b\.p\)/g) ?? []).length === 2, "the match's own leans are put back too, for every man and the keeper");
 
 B.pose("idle", 0.3); const f0 = ["LeftFoot", "RightFoot"].map((n) => R.at(B.p, n));
 let move = 0, low = 9;

@@ -6,6 +6,7 @@ Reads JSON on stdin: {"title": "...", "pictures": [{"name", "note", "ball": {x,y
 (goal at the top), writes the sheet to the path given.
 
   npx tsx scripts/chances/drawings.mts cutback | python3 scripts/chances/sheet.py out.jpg
+  ... out.jpg --pick   for the person who picks: two across, cut to the players, names only
 
 White with a gold ring = you, blue = team-mate, red = them, yellow = keeper,
 black dot = ball. The red dashed line is the offside line.
@@ -17,6 +18,8 @@ S = 11            # pixels a metre
 W, D = 68, 40     # metres shown across, and out from the goal line
 CX = 34.0
 COLS = 3
+PICK = "--pick" in sys.argv
+NAMES = {"cutback": "Cutbacks", "byline_cross": "Crosses", "through_ball": "Through balls", "corner": "Corners"}
 
 def font(n):
     for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",):
@@ -49,17 +52,24 @@ def picture(p, n):
         if q.get("label") == "GK": col = "#ffe04a"
         x, y = P(q["x"], q["y"])
         d.ellipse([x - r, y - r, x + r, y + r], fill=col, outline=ring, width=3 if q["side"] == "you" else 1)
-        if q.get("label"): d.text((x + 10, y - 7), q["label"][:6], font=f, fill="white")
+        if q.get("label") and (not PICK or q["label"] in ("GK", "YOU")):
+            d.text((x + 10 if x < (W - 8) * S else x - 42, y - 7), q["label"][:6], font=f, fill="white")
     x, y = P(p["ball"]["x"], p["ball"]["y"])
     d.ellipse([x - 5, y - 5, x + 5, y + 5], fill="black", outline="white", width=1)
     d.rectangle([0, 0, 46, 34], fill="black")
     d.text((8, 5), str(n), font=font(22), fill="white")
-    d.text((54, 4), p.get("name", "")[:70], font=font(15), fill="white")
-    d.text((54, 24), p.get("note", "")[:100], font=font(12), fill="#cfe8d2")
+    d.text((54, 5 if PICK else 4), p.get("name", "")[:70], font=font(20 if PICK else 15), fill="white")
+    if not PICK: d.text((54, 24), p.get("note", "")[:100], font=font(12), fill="#cfe8d2")
     return im
 
 def main():
+    global D, COLS
     data = json.load(sys.stdin); out = sys.argv[1]
+    if PICK:
+        COLS = 2
+        D = int(max(q["y"] for p in data["pictures"] for q in p["players"])) + 3
+        kind, _, which = data.get("title", "").partition(": ")
+        data["title"] = f"{NAMES.get(kind, kind)}: {len(data['pictures'])} {which} drawings. White = you, blue = your side, red = them, dashed = offside line"
     ims = [picture(p, i + 1) for i, p in enumerate(data["pictures"])]
     w, h = ims[0].size; g = 8; rows = -(-len(ims) // COLS)
     sheet = Image.new("RGB", (COLS * (w + g) + g, rows * (h + g) + g + 40), "#111")

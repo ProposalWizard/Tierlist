@@ -15,10 +15,10 @@ export const ON_BALL = {
   push: 0.35,
   /** The touch comes this much of a stride before the boot lands; the ball is taken up, and let go, over this long (s). */
   early: 0.045, blend: 0.18,
-  /** Losing it: how much of his pace goes on, the pace he stumbles on with (m/s), nearest he passes (m), and how soon he stops after (1/s). */
-  keep: 0.72, out: 2.9, clear: 1, stop: 4,
+  /** Losing it: how much of his pace goes on, the pace he stumbles on with (m/s), nearest he passes (m), and how soon he stops after (1/s). Under 2 m in all: a phone held upright shows little more to the side. */
+  keep: 0.62, out: 1.3, clear: 0.9, stop: 5,
   /** The stumble (s), and how long from the one pace to the other. */
-  trip: 0.8, ease: 0.45,
+  trip: 0.7, ease: 0.35,
 };
 type K = typeof ON_BALL;
 
