@@ -24,11 +24,11 @@ export async function page(req: Request, env: Env, url: URL, t: string | null, c
   const r = await env.ASSETS.fetch(req); if (req.method !== "GET" || r.status !== 200 || !(r.headers.get("content-type") ?? "").startsWith("text/html")) return r;
   const html = await r.text(), at = html.indexOf(ROOT), head = html.indexOf("</head>"), h = new Headers(r.headers); if (at < 0 || head < 0) return new Response(html, { headers: h });
   for (const n of ["etag", "content-length", "last-modified"]) h.delete(n); h.set("cache-control", "private, no-store");
-  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>(), w = writable.getWriter(), say = (s: string) => w.write(enc.encode(s)), [, handle = "", what = ""] = url.pathname.split("/");
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>(), w = writable.getWriter(), say = (s: string) => w.write(enc.encode(s)), [, handle = "", what = ""] = url.pathname.split("/"), /** Pages outside a profile. */ alone = handle === "save" || handle === "app" ? handle : null, /** Open to anybody, so there is nobody to look up. */ open = handle === "in" || handle === "app";
   ctx.waitUntil((async () => {
     try {
-      const first = say(html.slice(0, head) + (handle && handle !== "in" && handle !== "save" ? files(env, what, url.searchParams.get("tab")) : handle === "save" ? files(env, "save", null) : "") + html.slice(head, at));
-      const s = handle === "in" ? null : await start(env, url, t).catch((e) => { console.error("page", String(e)); return null; }); await first; await say((s ? `<script type="application/json" id="start">${s}</script>\n` : "") + html.slice(at));
+      const first = say(html.slice(0, head) + (alone ? files(env, alone, null) : handle && !open ? files(env, what, url.searchParams.get("tab")) : "") + html.slice(head, at));
+      const s = open ? null : await start(env, url, t).catch((e) => { console.error("page", String(e)); return null; }); await first; await say((s ? `<script type="application/json" id="start">${s}</script>\n` : "") + html.slice(at));
     } catch { /* the browser went away */ } finally { await w.close().catch(() => {}); }
   })());
   return new Response(readable, { headers: h });

@@ -7,7 +7,7 @@ import { cameraTilt, screenToCanvas, tiltFor } from "./cameraTilt";
 import {
   drawFigure, drawKeeper, drawBall as drawSharedBall, drawAim, ROLE_KIT, MATCH_KEEPER_R_SHARE, sameSizeScale, type Projection,
   type BodyPose,
-} from "./fiveASide/render";
+} from "./figureRender";
 import { DEFAULT_FACE_STYLE } from "./faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "./fakeFaceStyle";
 
@@ -46,7 +46,7 @@ const C = {
   pitch: "#1f9006",
   line: "rgba(255,255,250,0.85)",
   lineFaint: "rgba(255,255,250,0.5)",
-  // you/youRim/opp/oppRim/gk/gkRim: the shared ROLE_KIT (fiveASide/render.ts)
+  // you/youRim/opp/oppRim/gk/gkRim: the shared ROLE_KIT (figureRender.ts)
   // — these already matched the real match's own values exactly, but by
   // coincidence (an independent copy), not by a shared source. Now genuinely
   // one place.
@@ -268,7 +268,7 @@ export function renderTrainingScene(canvas: HTMLCanvasElement, opts: TrainingSce
   //
   // This used to be a fourth hand-drawn copy of the same man: a rounded-
   // rectangle shirt with no shoulders, stroked lines for limbs and no boots.
-  // It now calls the ONE figure `lib/star/fiveASide/render.ts` owns — the
+  // It now calls the ONE figure `lib/star/figureRender.ts` owns — the
   // anatomy the trial's screens were rebuilt onto — so a drill and a trial
   // stage draw the same footballer rather than two that drift apart. That
   // file's `Projection` is exactly the `{px, py, unit, W, H}` this renderer
@@ -411,7 +411,7 @@ export function renderTrainingScene(canvas: HTMLCanvasElement, opts: TrainingSce
     }
   }
 
-  // ── The aim arrow — the ONE shared `drawAim` (fiveASide/render.ts) ──
+  // ── The aim arrow — the ONE shared `drawAim` (figureRender.ts) ──
   //
   // Used to be a third independent copy of this arrow, still drawn at the
   // old, pre-fix 0.11 length (`AIM_ARROW_LENGTH` was corrected to 0.132 in

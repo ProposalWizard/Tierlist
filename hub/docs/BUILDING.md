@@ -48,9 +48,11 @@ node scripts/dev.mjs --port 5190 --data mine --pretend  # also starts pretend Yo
 
 ### Pages
 
-Inside a profile (links are written without the profile: `<Link href="/plan">`): `/plan`, `/video/:id?tab=script|board|review|post`,
+Inside a profile (links are written without the profile: `<Link href="/plan">`): `/plan`, `/edits`, `/ready`, `/video/:id?tab=script|board|review|post`,
 `/page/:id`, `/board/:id`, `/swipe?open=<id>`, `/swipe?view=partners`, `/calendar`, `/library`, `/results?post=<id>`, `/accounts`,
 `/settings?tab=you`. Outside: `/save?title=&text=&url=`, `/in/<token>`. A link out of the profile starts with `~/`.
+
+**Which videos stand on Plan, Edits and Ready to upload** is one small file, `shared/stand.ts`. The numbers in the menu, the pages and every chat count with it (`tests/stand.test.ts`). A list page calls `keepList` (`web/src/lib/back.ts`), so Back on a video returns to it.
 
 **A new page, or a new question a page starts with:** add its first questions to `worker/core/first.ts` (the same names and arguments the screen asks with, else it asks again) and its file to the table `PAGE` in `scripts/carry.mjs`. Without that it still works, only slower. `node scripts/speed.mjs <site> <password file>` shows every page's time.
 
@@ -78,6 +80,10 @@ await save.run({ id, title });                                    // null when i
 - Filters: `useFilters` + `FilterBar` (kit/filters.tsx) keep filters in the address and give saved views for free.
 - Anything Claude could do for the person: `<ForClaude kind video job more/>`.
 - A page sets its own name with `useTitle("…")`.
+- The hub as an app: `screens/app/` (`way.ts` says how it goes on this phone or computer, `GetApp.tsx` is the window and the open page `/app`,
+  `code.tsx` draws the picture for a camera), `lib/install.ts` (`inApp`, `useHasApp`, `install`). The app file is `web/public/manifest.webmanifest`;
+  what a long press on the icon offers goes through `/?to=<page>`, because the profile is only known on the device. Another way in: `AppButton`.
+  Try a real install with a full Chromium and its `PWA.install` command; no test here can open an iPhone's Share menu.
 
 ## Adding a rule (server)
 

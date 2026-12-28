@@ -41,7 +41,7 @@ export type KeeperStart = "centre" | "set" | "drawn";
 export let KSTART: KeeperStart = (process.env.KSTART as KeeperStart) || "set";
 export function setKeeperStart(v: KeeperStart) { KSTART = v; }
 
-/** The rows the Oct 13 update test page flips together (oct13Update.ts OCT13_ALL, gameplay ones). */
+/** The Oct 13 update's gameplay rows (Settings → Updates), flipped together. */
 export const OCT13_GAMEPLAY = ["shotPower", "contactField", "keeperFeel", "mateShots", "shotsPro", "keeperPro", "ballPhysics"];
 
 /** "live" = every switch on its default; "oct13" = the Oct 13 update on. Extra keys override. */

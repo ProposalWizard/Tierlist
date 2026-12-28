@@ -25,7 +25,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
-import { drawFigureAt, drawBall, bodyPoseFor, FIGURE_HEIGHT_R } from "@/lib/star/fiveASide/render";
+import { drawFigureAt, drawBall, bodyPoseFor, FIGURE_HEIGHT_R } from "@/lib/star/figureRender";
 import { kitsOf } from "@/lib/star/kits";
 import { skinToneHex } from "@/lib/star/playerIdentity";
 import { loadFaceStyle } from "@/lib/star/faceStyle";

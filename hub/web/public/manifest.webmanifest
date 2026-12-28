@@ -16,6 +16,9 @@
   ],
   "share_target": { "action": "/save", "method": "GET", "enctype": "application/x-www-form-urlencoded", "params": { "title": "title", "text": "text", "url": "url" } },
   "shortcuts": [
+    { "name": "Ready to upload", "url": "/?to=ready" },
+    { "name": "Edits", "url": "/?to=edits" },
+    { "name": "Calendar", "url": "/?to=calendar" },
     { "name": "Save an example", "url": "/save" }
   ]
 }

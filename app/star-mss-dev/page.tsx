@@ -27,7 +27,7 @@ import { setActiveFoot } from "@/lib/star/kickFoot";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
-import { setMssFlags } from "@/lib/star/style3d/mss/flags";
+import { mssKickBall, setMssFlags } from "@/lib/star/style3d/mss/flags";
 import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } from "@/lib/star/matchView3d";
 
 const copy = (sc: Scenario): Scenario => JSON.parse(JSON.stringify(sc));
@@ -54,6 +54,8 @@ export default function MssDev() {
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
   // ?foot=left: kick with the left (a career uses the foot on the profile)
   useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);
+  // ?vision=99: how far you can turn your head on the kick screen
+  useEffect(() => { const v = Number(new URLSearchParams(window.location.search).get("vision")); mssKickBall.vision = v > 0 ? v : null; return () => { mssKickBall.vision = null; }; }, []);
   const [trail, setTrail] = useState(true);
   const [goal, setGoal] = useState(true);
   const [celebCam, setCelebCam] = useState(true);

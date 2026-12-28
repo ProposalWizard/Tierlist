@@ -39,7 +39,7 @@ import { acquireRenderer, disposeObject3D, flushReleased, holdsRenderer, warmUp 
 import { Governor, governedPixelRatio } from "../three3d/governor";
 import { installShadowCache } from "../three3d/shadowCache";
 import { cullWhole } from "../three3d/cullPeople";
-import { kickCam, KICK_CAM } from "./kickView";
+import { kickCam, lookRound, KICK_CAM, LOOK } from "./kickView";
 import { smallBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { makeRealBall } from "../three3d/realBall";
@@ -527,7 +527,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
   /** THE KICK CAMERA (kickView.ts): one take, down to the ball where it lies and out after it. `w`: how far in (0..1). `big`: the ball under a held finger, times its size. */
-  const kick = { live: false, low: false, t: 0, tapAt: 0, w: 0, at: new THREE.Vector3(), pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
+  const kick = { live: false, low: false, t: 0, tapAt: 0, w: 0, yaw: 0, pitch: 0, at: new THREE.Vector3(), /** Where the ball is on the glass in that view (-1 … 1). */ on: new THREE.Vector2(), pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
   let mssGone = false; // the ball has really left your foot this kick
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3(), kickFrom = new THREE.Vector2(), kickTo = new THREE.Vector2();
@@ -2731,14 +2731,19 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (low) {
         // just the ball, the goal (or where it is going) behind it; its box follows it, below
         const kb = kickBall!, kx = mssAim ? mssAim.to.x - mssAim.from.x : CX - kb.x, kz = mssAim ? mssAim.to.y - mssAim.from.y : -kb.y;
-        if (!kick.live) { kick.live = true; kick.t = 0; kick.tapAt = 0; }
+        if (!kick.live) { kick.live = true; kick.t = 0; kick.tapAt = 0; kick.yaw = kick.pitch = 0; }
         kick.t += dt; kick.tapAt = mssKickBall.tap?.at ?? 0;
         const br = BALL_R * SIZE3D.ball;
-        const v = kickCam(kb, { x: kx, y: kz }, br, camera.aspect);
+        // your head, where the finger asks it to be; it stands still while you pick the spot, and from the tap
+        const lk = mssKickBall.look, le = lk.hold || kick.tapAt ? 0 : 1 - Math.exp(-dt / LOOK.s);
+        kick.yaw += (lk.yaw - kick.yaw) * le; kick.pitch += (lk.pitch - kick.pitch) * le;
+        const v = lookRound(kickCam(kb, { x: kx, y: kz }, br, camera.aspect), kb, kick.yaw, kick.pitch, camera.aspect);
         kick.at.set(kb.x - CX, br, kb.y);
         kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]); kick.fov = v.fov;
         mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
         kick.q.copy(mssCamObj.quaternion);
+        mssCamObj.fov = v.fov; mssCamObj.aspect = camera.aspect; mssCamObj.updateProjectionMatrix(); mssCamObj.updateMatrixWorld();
+        mssV.copy(kick.at).project(mssCamObj); kick.on.set(mssV.x, mssV.y);
         kick.w = calm ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
       }
       // out again from the tap, so the kick itself is seen from the play distance
@@ -2753,7 +2758,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         camera.position.lerp(kick.pos, kw); camera.quaternion.slerp(kick.q, kw);
         camera.fov += (kick.fov - camera.fov) * kw; camera.near = 0.05; camera.far = 700;
         if (kw < 1) {
-          kickFrom.lerp(kickTo.set(0, 1 - 2 * KICK_CAM.ballFr), kw);
+          kickFrom.lerp(kickTo.copy(kick.on), kw);
           const t = Math.tan((camera.fov * Math.PI) / 360);
           for (let n = 0; n < 2; n++) { seen(kickTo); camera.rotateX(Math.atan(kickTo.y * t) - Math.atan(kickFrom.y * t)); camera.rotateY(Math.atan(kickFrom.x * t * camera.aspect) - Math.atan(kickTo.x * t * camera.aspect)); }
         }
@@ -2904,7 +2909,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const own = Array.isArray(m) ? undefined : m?.userData?.solidOwn;
           if (own) { own.uSolidBase.value = b.p.root.position.y; own.uSolidScale.value = b.p.root.scale.x || 1; }
           // the foot shades: one instanced draw for every man (9 Oct 2026: was a draw each)
-          if (solidOn && b.p.root.visible && nFeet < FEET_MAX) {
+          if (solidOn && b.p.root.visible && nFeet < FEET_MAX && !(b.sid === "you" && kick.live && kick.w > 0.4)) { // (you are not in the kick screen: nor are your boots' shades)
             const sc = b.p.root.scale.x || 1;
             footE.set(-Math.PI / 2, 0, -b.yaw);
             footP.set(b.p.root.position.x, 0.02, b.p.root.position.z); footS.set(0.52 * sc, 0.4 * sc, 1);
