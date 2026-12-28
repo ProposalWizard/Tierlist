@@ -352,7 +352,10 @@ ${FI_CANVAS}
     float tnMx = max(c.r, max(c.g, c.b));
     float tnSat = (tnMx - min(c.r, min(c.g, c.b))) / max(tnMx, 1e-4);
     float tnLike = clamp(1.0 - kit - skin - hairM, 0.0, 1.0) * head * smoothstep(0.3, 0.5, tnL) * smoothstep(0.2, 0.35, tnSat);
-    tnLike *= 1.0 - tnIris;
+    // (nor the whites round it: a warm corner of one took the skin's tone, in patches, 28 Dec 2026)
+    vec2 tnE1 = (r.xy - uTfIrisA.xy) * vec2(0.45, 0.8), tnE2 = (r.xy - uTfIrisA.zw) * vec2(0.45, 0.8);
+    float tnEye = max(uTfIrisB.x > 0.0 ? 1.0 - smoothstep(1.0, 1.2, length(tnE1) / uTfIrisB.x) : 0.0, uTfIrisB.y > 0.0 ? 1.0 - smoothstep(1.0, 1.2, length(tnE2) / uTfIrisB.y) : 0.0) * step(uFaceF.w - 0.08, r.z);
+    tnLike *= 1.0 - max(tnIris, tnEye);
     col = mix(col, tnSkinOf(c), tnLike);
     tnSkin = max(tnSkin, tnLike);
   }
