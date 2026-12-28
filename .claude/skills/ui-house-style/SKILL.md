@@ -41,6 +41,21 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — Mo and Barry: boss fights, endings and dangers you can see (Mikey)
+- **"Either I can damage him or I can't."** Touching a boss always means one thing, and you can see which: weak spot
+  open = a hit, else it hurts. Never a harmless bounce that does nothing.
+- **"More like a zone, like a battle zone, which you enter. Where you can't escape from and you respawn in there."**
+  Every boss room shuts behind you and has no safe ledge.
+- **"I wanted more of a cutscene rather than me actually being able to do anything."** A story moment is a real
+  animation: controls off, film bars, everybody in it, one clear beat after another.
+- **A boss's health bar is good, but "it's not like designed in a really nice way".** His face, his name, one shaped
+  bar; no plain box.
+- **"Some of these obstacles are quite hard to see … because they just match the color so much."** What hurts has a
+  light line round it; what only decorates is darker and duller than what you play on.
+- **A big thing that falls leaves the picture.** "It should fall down into the depths where you never see it."
+- **Concept pictures first, then he picks** (12 versions of one place), then it is built to match. No spending without
+  a yes.
+
 ### 28 Dec 2026 — Mo and Barry: saved worlds, and a cover that covers (Mikey)
 - **"Is it possible to have saved worlds? … save profiles of characters … he could join and select his character."**
   Play opens the list of worlds; a world shows its characters as rows with face, coat, lives and continues; the friend

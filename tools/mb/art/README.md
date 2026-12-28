@@ -16,7 +16,7 @@ Sculpted in code as one skin (no joined-up shapes), with its colours, shade and 
 
 - `body.py`: the tools (soft joins, hair, faces, cloth, packing).
 - `volcano.py`: the pictures of World 2, Ember Mountain (`hearth` = outside, `flue` = the crystal caves).
-- `castle.py`: the stamps, the grindstone, the cage and the gang of Potting Shed Castle. `ember.py`: World 2's creatures and map plants.
+- `castle.py`: the stamps, the grindstone, the cage and the gang of Potting Shed Castle; `castle.py <out>/crown crown` makes Lord Pilfer's crown (its own file, `crown.bin`). `ember.py`: World 2's creatures and map plants.
 - `heroes.py`, `foes.py`, `bosses.py`: Mo and Barry, the enemies, the bosses.
 - `heroes2.py`: Pip (acorn) and Dilly (daffodil), about 13 seconds. They wear the same coats as Mo and Barry. Their small faces: `tools/mb/icons.mjs`.
 - `things.py`: items, water drops, lamps, the bell, springs, lifts, swings, everything you touch.
