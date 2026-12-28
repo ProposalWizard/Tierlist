@@ -10,9 +10,9 @@
  *   1. The match asks for a chance as always (hiddenMatch → makeChance), and
  *      makeChance decides its kind as always (the radar's lane and weights).
  *   2. For an OPEN-PLAY chance (never a set piece, a dribble or a move carrying
- *      on), if the kind is one the real moments have (REAL_MOMENT_KINDS),
- *      1 in REAL_MOMENT_SHARE_IN of them is a REAL moment of that kind instead
- *      of a drawing: the ball and every man inside the camera where they really
+ *      on), if the kind is one the real moments have (REAL_MOMENT_KINDS), it can
+ *      be a REAL moment of that kind instead of a drawing, so that 1 in
+ *      REAL_MOMENT_OF_ALL_IN of all open-play chances is one: the ball and every man inside the camera where they really
  *      stood, the real keeper held where he stood (serveRealMoment, here,
  *      called by lib/star/chanceMaker.ts).
  *   3. Its build-up is the real 4 s before the shot: everyone runs where he
@@ -44,21 +44,20 @@ import { realMomentsOn, realMomentsEvery } from "./realMomentToggle";
 // ─────────────────────────────────────────────────────────────────────────
 
 /**
- * 1 in this many open-play chances of a kind the real moments have is a real moment.
+ * 1 in this many of ALL open-play chances is a real moment.
  *
- * 22 Oct 2026 (Harry: "leaning too much towards real highlights when the
- * toggle is on"): 4 -> 6. It shipped (20 Oct) as 1 in 4 of three kinds (one-on-
- * ones, tight angles, long shots), which was about 1 in 10 of ALL open-play
- * chances (measured, 150 matches each, striker and winger, Match flow Old and
- * New: 8.1-9.4% of served chances). The headers round (21 Oct) added headers and
- * volleys to the kinds without moving this dial, and the share went to 12-16%
- * (about 1 in 7). 1 in 6 of five kinds puts it back at about 1 in 10 of all
- * open-play chances. Measure: scripts/star-sandbox/highlights-measure.mts.
+ * It used to be a dial on the kinds real moments have (1 in 4, then 1 in 6 of
+ * them), so every change to the chance mix moved the share: 8-9% on 20 Oct,
+ * 12-16% a day later, 4-6% by Dec 2026. Harry's card M67: back to about 1 in 10,
+ * for every position. So the share is now kept by itself: each open-play chance
+ * adds a tenth of a real moment to what is owed, a chance of a kind that has
+ * real moments pays it with that likelihood, and one served takes a whole one
+ * off. Over a few matches that is 1 in 10 whatever the mix is.
+ * Measure: MODE=serve npx tsx scripts/star-sandbox/highlights-measure.mts.
  */
-export const REAL_MOMENT_SHARE_IN = 6;
-export const REAL_MOMENT_SHARE = 1 / REAL_MOMENT_SHARE_IN;
-/** About 1 in this many of ALL open-play chances is a real moment (what the screens say; measured, not a dial). */
 export const REAL_MOMENT_OF_ALL_IN = 10;
+/** The most that can be owed: a long run without a kind that has real moments must not end in a row of them. */
+export const REAL_MOMENT_OWED_MAX = 1.5;
 
 /**
  * The kinds a real moment can stand in for (the kind the match asked for must
@@ -190,8 +189,11 @@ export const realMomentIdOf = (sc: Scenario): string | undefined => SERVED.get(s
 
 const RECENT_KEY = "__starRealMomentRecent";
 function recent(): string[] { return ((g[RECENT_KEY] as string[] | undefined) ??= []); }
+/** How many real moments the open-play chances so far are owed (REAL_MOMENT_OF_ALL_IN). On globalThis like the pool. */
+const OWED_KEY = "__starRealMomentOwed";
+const owed = (): number => (g[OWED_KEY] as number | undefined) ?? 0;
 /** Tests: forget what was served. */
-export function resetRealMomentMemory() { g[RECENT_KEY] = []; }
+export function resetRealMomentMemory() { g[RECENT_KEY] = []; g[OWED_KEY] = 0; }
 
 export interface ServedRealMoment { sc: Scenario; id: string; moment: RealShot }
 
@@ -209,9 +211,10 @@ export function serveRealMoment(kind: ScenarioKind, rng: () => number, opts: { f
     void loadRealMomentPool();
     return null;
   }
+  if (!opts.force) g[OWED_KEY] = Math.min(REAL_MOMENT_OWED_MAX, owed() + 1 / REAL_MOMENT_OF_ALL_IN);
   const all = servable(pool, kind);
   if (!all.length) return null;
-  if (!opts.force && rng() >= (realMomentsEvery() ? 1 : REAL_MOMENT_SHARE)) return null;
+  if (!opts.force && rng() >= (realMomentsEvery() ? 1 : owed())) return null;
   const seen = new Set(recent());
   const fresh = all.filter((m) => !seen.has(m.id));
   const from = fresh.length ? fresh : all;
@@ -222,6 +225,7 @@ export function serveRealMoment(kind: ScenarioKind, rng: () => number, opts: { f
     const sc = scenarioForShot(m, { wideFrame: true });
     if (!frameHoldsShot(m, sc.viewport) && t < 3) continue;
     SERVED.set(sc, m.id);
+    if (!opts.force) g[OWED_KEY] = owed() - 1;
     // For the test drivers (scripts/realmoments/match-stills.mjs): which real moment was served last.
     g.__starLastRealMoment = { id: m.id, kind, src: m.src, at: Date.now() };
     const r = recent();
