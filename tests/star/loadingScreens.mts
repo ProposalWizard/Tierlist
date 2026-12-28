@@ -202,7 +202,8 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   // never a blink: the shortest it can ever be on the phone (a skip at 1 s, ready) is still over 2 s
   check(upFor(0, I.skipAfter) >= 2000, `shortest intro ${upFor(0, I.skipAfter)} ms`);
   const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
-  check(/lc-intro-crest/.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (crest, skip hint, last beat)");
+  // the crest went with the old trophy pictures (28 Dec 2026, card B2): every opening now has its own cup and a title that lands
+  check(/<LiftMotion /.test(boot) && /<RoarMotion /.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (the picture, skip hint, last beat)");
   check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
 }
 

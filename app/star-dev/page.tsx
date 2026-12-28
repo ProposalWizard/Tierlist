@@ -194,7 +194,7 @@ import { curtainUp } from "@/lib/star/loading/state";
 import CareerWait from "@/components/star/loading/CareerWait";
 import { goldenBalls } from "@/lib/star/menu/mainMenu";
 import { setCareerWait } from "@/lib/star/loading/careerWait";
-import { noteOpenings, openingNews, openingTold, pickOpening, useOpenings, type OpeningId } from "@/lib/star/loading/openings";
+import { noteOpeningKit, noteOpenings, openingNews, openingTold, pickOpening, useOpenings, type OpeningId } from "@/lib/star/loading/openings";
 import OpeningUnlocked from "@/components/star/OpeningUnlocked";
 import { programmeFor } from "@/lib/star/loading/programme";
 /** A lazy screen's waiting cover: its section's loading screen, from the tap (the place carries the same one on). */
@@ -937,6 +937,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => {
     noteOpenings({ trophies: trophiesWon, goldenBalls: goldenBallsWon }, ...hallEntries.map((e) => ({ trophies: e.card.trophies, goldenBalls: e.card.ballonDors })));
   }, [trophiesWon, goldenBallsWon, hallEntries]);
+  const homeShirt = career?.player.club ? clubTheme(career.player.club, career).shirt : null;
+  useEffect(() => noteOpeningKit(homeShirt), [homeShirt]);
   // Left Settings some other way (switched save, a face editor's own exit):
   // its back button goes home again, not to the title.
   useEffect(() => {
