@@ -33,6 +33,8 @@ RUL-3D-028 | "Kick screens change with the ball (still, rolling, bouncing, high,
 RUL-3D-029 | "Match camera default: a little closer and lower than the half-way-out one, and every player can change distance and height in Settings. Story mode follows Mini Soccer Star much more (energy, career moments); the career keeps its own rules." | ui,career,team
 RUL-3D-030 | "Faces: many more looks, each head only on people it suits (features, hair and skin from the nation), sculpted hair options, long hair that moves, and one person looks the same in every match, cut scene, walk and menu." | ui,team
 RUL-3D-031 | "The 3D match camera is framed like Score! Hero and Mini Soccer Star: behind you, low, long lens, goal big, a strip of crowd. The 2D match keeps the NSS view from above, with the new kick screen." | three-d,team
+RUL-3D-032 | "Every player always somewhat faces the ball: chest within 60 degrees when not running elsewhere, head towards it; not while shielding, turning or celebrating." | team
+RUL-3D-033 | "Dribbling is built again, one dribble for the match and training: seen from behind you, read a man and beat him with a flick, 4 to 8 seconds, ends in a shot, cross, pass or foul. Harry plays it on the test page before the match gets it." | ui,team
 RUL-TEAM-001 | [SUPERSEDED] Deploy only when told: commit and push to the Harry branch freely, merge to main only when Harry says push. | team,rule,deploy
 RUL-TEAM-002 | [SUPERSEDED] Every deploy comes with patch notes; Harry decides each time whether to push now or see patch notes first. | process,deploy,team
 RUL-TEAM-003 | Progress updates every 5 minutes on every task, with % and time left on every bar and the token/weekly usage block. | process,team
