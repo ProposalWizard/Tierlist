@@ -23,6 +23,7 @@ import type { Scenario } from "@/lib/star/canvasEngine";
 import { loadPlaySettings, sanitizePlaySettings } from "@/lib/star/playArea";
 import MssOverlay, { MATCH_CHANCES, type ChanceMark } from "./MssOverlay";
 import { resetMssHud } from "@/lib/star/style3d/mss/hud";
+import { setActiveFoot } from "@/lib/star/kickFoot";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { fhrBuildUpFor } from "@/lib/star/fhr/buildUp";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
@@ -49,6 +50,8 @@ export default function MssDev() {
   /** The picture fills the window (a computer, a tablet, a phone on its side), as in a real match. */
   const [full, setFull] = useState(false);
   useEffect(() => { if (wideAsked()) { setFull(true); setAsGame(true); } }, []);
+  // ?foot=left: kick with the left (a career uses the foot on the profile)
+  useEffect(() => { setActiveFoot(new URLSearchParams(window.location.search).get("foot") === "left" ? "left" : undefined); return () => setActiveFoot(undefined); }, []);
   const [trail, setTrail] = useState(true);
   const [goal, setGoal] = useState(true);
   const [celebCam, setCelebCam] = useState(true);
