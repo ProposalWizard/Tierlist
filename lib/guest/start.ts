@@ -1,6 +1,6 @@
 /**
  * lib/guest/start.ts — making a guest, and turning a guest into a real account.
- * Browser only. Everything here does nothing unless guestAccountsOn().
+ * Browser only. Guest ACCOUNTS: everything about them does nothing unless guestAccountsOn().
  *
  * startGuest: signInAnonymously() makes a hidden Supabase account. The
  *   campaign and UTM words go into the account's own details (user metadata),
@@ -17,7 +17,11 @@
  *   Supabase refuses the link (identity_already_exists). /auth/callback sends
  *   them back to the game with ?guest_link=taken, and the prompt offers
  *   signInToExistingAccount: sign in to the old account and bring this guest's
- *   careers along (moveGuestSavesInto, lib/guest/moveSaves.ts).
+ *   careers along (lib/guest/bringIn.ts).
+ *
+ * signInFromDevice: the same button for a guest who has no account at all (play
+ *   first, lib/guest/deviceGuest.ts): an ordinary Google sign-in, and the careers
+ *   move in when the game opens again.
  */
 
 import { createClient } from "@/lib/supabase/client";
@@ -134,4 +138,14 @@ export function noteUpgradeFinished(user: { id: string; is_anonymous?: boolean }
     ph.identify(user.id, { is_guest: false });
     ph.capture("guest_upgraded");
   }).catch(() => {});
+}
+
+/** A guest on this device taps "Save with Google". Leaves the page; returns only when it could not start. */
+export async function signInFromDevice(next = GAME_PATH, where = "prompt"): Promise<{ ok: false; message: string } | void> {
+  track("guest_upgrade_clicked", { where, on_device: true });
+  try {
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "google", options: { redirectTo: callbackUrl(next) } });
+    if (!error) return;
+  } catch { /* said below */ }
+  return { ok: false, message: "Couldn't open Google. Try again." };
 }

@@ -1992,6 +1992,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const saveLock = () => { try { localStorage.setItem(LOCK_KEY, JSON.stringify(camLock)); } catch { /* private mode */ } };
   if (camLock.on) { orbit.target = orbit.deg = camLock.deg; orbit.tiltTarget = orbit.tilt = camLock.tilt; }
   (window as unknown as { __cam3dTilt?: (deg: number) => void }).__cam3dTilt = (deg: number) => { orbit.tiltTarget = clampTilt(deg); orbit.tilt = orbit.tiltTarget; }; // dev/test: stills of a tilted view
+  /** The stand on your side of a corner is cut this far outside the touchline, m (its front wall stands at 6). */
+  const CORNER_CUT_M = 5.9;
   /** The one absolute size (size3d.ts), which the set-piece camera frames around: never per chance. */
   const mScale = matchScale();
   /**
@@ -2141,7 +2143,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         arenaClip.constant += (cap - arenaClip.constant) * Math.min(1, orbit.centre);
       }
       const over = overStand(c, spotOf);
-      if (over) seatClip.constant = 1e6;
+      // a corner is taken with the camera over the stand behind you: that stand is not drawn (Harry, 28 Dec 2026: "too much crowd"), everything
+      // on the pitch's side of its front is. A turned camera keeps its seats, as before.
+      const cornerSide = gameCam && over && f.kind === "corner" && !orbit.deg && !orbit.tilt && m2.aimBall ? Math.sign(m2.aimBall.x - CX) : 0;
+      if (cornerSide) { seatClip.normal.set(-cornerSide, 0, 0); seatClip.constant = CX + CORNER_CUT_M; arenaClip.copy(seatClip); }
+      else if (over) seatClip.constant = 1e6;
       // ...and its crowd, which faces the pitch, is seen from behind: drawn both sides while it is
       // (kept while it is in this scene: looking for it by name walked every part of every man, every frame)
       let up = crowdSeen; while (up && up !== scene) up = up.parent;

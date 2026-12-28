@@ -9,8 +9,9 @@
 .icon img { border-radius: 21px; }
 .done { display: flex; align-items: center; gap: 9px; font-weight: 600; }
 .done svg { width: 21px; height: 21px; flex: none; color: var(--good); }
-.address { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 5px 5px 12px; border-radius: var(--r); background: var(--soft); }
-.address code { min-width: 0; overflow-wrap: anywhere; font: 500 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+/* No room for both beside each other: the button goes under the address, whole. */
+.address { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; max-width: 100%; padding: 6px 6px 6px 12px; border-radius: var(--r); background: var(--soft); }
+.address code { flex: none; max-width: 100%; overflow-wrap: anywhere; font: 500 15px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .steps { counter-reset: step; display: grid; gap: 14px; }
 .steps li { counter-increment: step; position: relative; padding-left: 40px; min-height: 28px; display: block; line-height: 1.6; }
 .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; background: var(--wash); color: var(--act); font-weight: 700; font-size: 15px; display: grid; place-items: center; }

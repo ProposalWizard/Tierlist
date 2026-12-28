@@ -23,3 +23,20 @@
 .gs-link + .gs-link { margin-top: 0; }
 .mm-root .gs-link:focus-visible { outline: 2px solid #ffe39a; border-radius: 10px; }
 @media (min-width: 640px) { .mm-root.gs-root { align-items: center; padding-bottom: 24px; } }
+/* the one reward on the card */
+.gs-reward { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: -4px 4px 18px; padding: 5px 18px 5px 12px; border-radius: 14px; color: #ffe7a8;
+  background: linear-gradient(180deg, rgba(255,214,120,.2), rgba(255,190,60,.07)); box-shadow: inset 0 0 0 1px rgba(255,214,120,.5), inset 0 1px 0 rgba(255,240,200,.2); }
+.gs-reward b { font-size: 17px; font-weight: 900; white-space: nowrap; }
+.gs-xp { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; font-style: normal; font-size: 12px; font-weight: 900; color: #3a2000;
+  background: radial-gradient(circle at 35% 28%, #fff6cf, #ffd24a 45%, #c8830f); box-shadow: inset 0 0 0 2px rgba(120,66,0,.35), 0 2px 6px rgba(0,0,0,.45); }
+.gs-line b { color: #fff; }
+/* "Your saves are full": the menu's own sheet over whatever is under it */
+.mm-root.gs-full { z-index: 91; background: none; pointer-events: auto; }
+/* what a login or a season paid, on Home */
+.gs-toast { position: fixed; z-index: 60; left: 50%; bottom: calc(212px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 9px; width: max-content; max-width: calc(100vw - 24px); padding: 7px 16px 7px 8px; border-radius: 999px;
+  color: #fff; background: linear-gradient(180deg, #2c1a0b, #150c05); box-shadow: inset 0 0 0 1.5px #e2ad42, 0 12px 28px -8px #000; pointer-events: none; animation: gs-toast 4200ms cubic-bezier(.2,.8,.2,1) both; }
+.gs-toast b { font-size: 14px; font-weight: 900; color: #ffe08a; white-space: nowrap; }
+.gs-toast span { font-size: 12px; font-weight: 800; white-space: nowrap; }
+.gs-toast .gs-xp { width: 28px; height: 28px; font-size: 10.5px; }
+@keyframes gs-toast { 0% { transform: translate(-50%, -16px); opacity: 0; } 8%, 92% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -10px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gs-toast { animation: none; transform: translate(-50%, 0); } }

@@ -256,7 +256,7 @@ function CharityMode({ career, live, activity, onDone, allowDice, onDice, fill }
   const finish = (abandoned: boolean) => onDone({ score: us, tens: us * 10, won: !abandoned && won, abandoned, oppScore: them });
 
   return (
-    <ModeFrame activity="testimonial-match" place="ground" engine title={fill(activity.name)} sub={`${minutes} minutes · your chances`}
+    <ModeFrame activity="testimonial-match" place="ground" engine title={fill(activity.name)} sub={`${minutes} minutes`}
       canStop={activity.canAbandon && !over} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
       line={n === 0 && activity.intro ? fill(activity.intro) : undefined} energy={n === 0 ? activity.cost?.energy : undefined}
       board={<ScoreBoard left={`${ours} (C)`} right={theirs} a={us} b={them} note={over ? "FT" : `${now}'`} />}
@@ -309,7 +309,7 @@ function FivesMode({ career, live, activity, onDone, allowDice, onDice, fill }: 
   const finish = (abandoned: boolean) => onDone({ score: us, tens: us * 10, won: !abandoned && won, abandoned, oppScore: them });
 
   return (
-    <ModeFrame activity="five-a-side" place="cage" engine title={fill(activity.name)} sub={`5 a side · two halves`}
+    <ModeFrame activity="five-a-side" place="cage" engine title={fill(activity.name)} sub="5 a side"
       canStop={activity.canAbandon && !over} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
       line={n === 0 && activity.intro ? fill(activity.intro) : undefined} energy={n === 0 ? activity.cost?.energy : undefined}
       board={<ScoreBoard left={ourName} right={theirName} a={us} b={them} note={over ? "FT" : `${half === 0 ? "1st" : "2nd"} half · ${(n % per) + 1}/${per}`} />}

@@ -478,61 +478,10 @@
 "clip": "clips/B6.mp4",
 "clipNote": "Tap the button top right: the music starts (sound on)",
 "reply": {
-"state": "Four themes to pick from",
-"text": "Turn your sound on and play them below. All original.\nPlaces with no music of their own today, most wanted first: main theme, signing day, trophy lift, matchday build-up, cup final, Golden Ball night, promotion and relegation, retirement, shop and casino.\nFive short finished pieces (signing, trophy, walk-out, press, farewell) already exist but play only on our test pages. I can put those in the game too."
+"state": "Picked: Under the lights",
+"text": "It is going in now as the main theme, on the menu and when you create a player. The same tune then comes back for signing day, matchday, cup finals, lifting a trophy, Golden Ball night, promotion, relegation and retirement, with calmer versions for everyday screens. A film with sound will go here when it is ready."
 },
-"again": "2026-12-28T12:46:00.000Z",
-"choices": {
-"ask": "Which one sounds like our game?",
-"list": [
-{
-"name": "The walk out",
-"line": "Big stadium orchestra. The tune climbs three times, higher each time, then trumpets take it. My favourite: it works tiny or huge.",
-"pics": [
-"choices/B6/a-phone.jpg"
-],
-"clip": "choices/B6/a.mp4",
-"pc": null
-},
-{
-"name": "Cage nights",
-"line": "UK street sound: skipping garage drums, deep bass, warm keys and a short bouncing tune. The youngest and coolest of the four.",
-"pics": [
-"choices/B6/b-phone.jpg"
-],
-"clip": "choices/B6/b.mp4",
-"pc": null
-},
-{
-"name": "Sunday morning",
-"line": "Picked strings, an old piano and a harmonica. Muddy boots and where it all began. The warmest and calmest one.",
-"pics": [
-"choices/B6/c-phone.jpg"
-],
-"clip": "choices/B6/c.mp4",
-"pc": null
-},
-{
-"name": "Under the lights",
-"line": "Driving electronic with a pounding beat and big bright synths. The most energy, closest to a night out.",
-"pics": [
-"choices/B6/d-phone.jpg"
-],
-"clip": "choices/B6/d.mp4",
-"pc": null
-},
-{
-"name": "The walk out, twice",
-"line": "Not a fifth choice: the first tune again, alone on an old piano for a new career, then everyone on Golden Ball night.",
-"pics": [
-"choices/B6/e-phone.jpg"
-],
-"clip": "choices/B6/e.mp4",
-"pc": null
-}
-],
-"note": "I recommend The walk out: the last clip shows its tune growing with your career. Nobody has listened yet, I only measured them, so trust your ears. A paid music service might sound more polished, about 7 Higgsfield credits a try, but bringing one tune back in every moment is harder there. Nothing in the game has changed."
-},
+"again": null,
 "pack": "p02"
 },
 {
@@ -753,8 +702,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Being redesigned",
-"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
 },
 "again": null,
 "pack": "p02"
@@ -800,8 +749,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Being redesigned",
-"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
 },
 "again": null,
 "pack": "p02"
@@ -846,8 +795,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Being redesigned",
-"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
 },
 "again": null,
 "pack": "p02"
@@ -892,8 +841,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Being redesigned",
-"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
 },
 "again": null,
 "pack": "p03"
@@ -938,8 +887,8 @@
 },
 "clip": null,
 "reply": {
-"state": "Being redesigned",
-"text": "You said saves are confusing and look bad. All of it is becoming one screen, My careers: three big cards with your player, club and season. One tap plays. One small line says Saved. Delete and earlier saves sit behind a small menu, and every rare warning gets one simple design. New looks to pick from will show on card D1. What is below is the old look."
+"state": "Kept, new look coming",
+"text": "You said keep it, and also that saves look bad and confuse. So everything underneath stays as it is, and the screens and words are being redesigned into one screen, My careers: three big cards with your player, club and season, and one small line that says Saved. The looks to pick from will show on card D1. What is below is the old look."
 },
 "again": null,
 "pack": "p03"
@@ -5872,7 +5821,7 @@
 "links": [
 "M52"
 ],
-"realPic": null,
+"realPic": "real/M51.jpg",
 "built": {
 "status": "built",
 "what": "From 85 minutes, level or one down, your chance now has a heartbeat and rising crowd, slow motion if it is going in, a huge roar and the commentator's late call, for every player. No banner.",
@@ -6108,7 +6057,7 @@
 "seen": false
 },
 "clip": "clips/M57.mp4",
-"clipNote": "Test page: your goal, recorded, plays back as real match video",
+"clipNote": "Sound on: your goal as recorded, then the replays",
 "pack": "p19"
 },
 {

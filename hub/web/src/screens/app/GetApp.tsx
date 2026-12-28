@@ -3,16 +3,16 @@
  * without signing in: an app on an iPhone starts with a sign-in of its own, so nobody has to do that twice.
  */
 import { CircleCheck, Ellipsis, EllipsisVertical, Laptop, Share, Smartphone, SquarePlus } from "lucide-react";
-import { useState, type ReactNode } from "react";
-import { Button, ButtonLink, CopyButton, Dialog } from "../../kit";
-import { inApp, install, useHasApp } from "../../lib/install";
+import { useEffect, useState, type ReactNode } from "react";
+import { Breaks, Button, ButtonLink, CopyButton, Dialog } from "../../kit";
+import { inApp, install, useHasApp, useInApp } from "../../lib/install";
 import { useTitle } from "../../lib/title";
 import { Code } from "./code";
 import { deviceNow, type Device } from "./way";
 import css from "./app.module.css";
 
 const address = () => `${location.origin}/app`;
-const Address = () => <span className={css.address}><code>{address().replace(/^https?:\/\//, "")}</code><CopyButton text={address()} small /></span>;
+const Address = () => <span className={css.address}><code><Breaks text={address().replace(/^https?:\/\//, "")} /></code><CopyButton text={address()} small /></span>;
 const Steps = ({ children }: { children: ReactNode }) => <ol className={css.steps}>{children}</ol>;
 
 /** What to press, for a browser that has no window for it. */
@@ -28,9 +28,9 @@ const PLACE: Record<Device["system"], string> = { iPhone: "It's on your home scr
 
 /** On the phone or computer in your hand. */
 function Here({ d }: { d: Device }) {
-  const has = useHasApp(), [hand, setHand] = useState(false), [busy, setBusy] = useState(false), it = d.on === "computer" ? "computer" : "phone";
+  const has = useHasApp(), inside = useInApp(), [hand, setHand] = useState(false), [busy, setBusy] = useState(false), it = d.on === "computer" ? "computer" : "phone";
   const go = async () => { setBusy(true); const r = await install().catch(() => "hand" as const); setBusy(false); setHand(r === "hand"); };
-  if (inApp()) return <p className={css.done}><CircleCheck aria-hidden />You're in it.</p>;
+  if (inside) return <p className={css.done}><CircleCheck aria-hidden />You're in it.</p>;
   if (d.way === "other") return <><p>Open this page in <b>{d.on === "iphone" ? "Safari" : d.on === "android" ? "Chrome" : "Chrome or Edge"}</b>.</p><Address /></>;
   if (d.way === "hand") return <><ByHand d={d} />{d.on === "iphone" && <p>Then open it from your home screen and sign in there once.</p>}</>;
   return (
@@ -52,9 +52,16 @@ function Both() {
 }
 
 /** The window inside the hub. */
-export function GetApp({ onClose }: { onClose: () => void }) { return <Dialog wide title="Get the app" onClose={onClose}><Both /></Dialog>; }
+export function GetApp({ onClose }: { onClose: () => void }) {
+  const app = useInApp(), [was] = useState(inApp);
+  // Installed from here, and the browser carried this window over into the app: then this is done.
+  useEffect(() => { if (app && !was) onClose(); }, [app, was, onClose]);
+  return <Dialog wide title="Get the app" onClose={onClose}><Both /></Dialog>;
+}
 /** The page at /app, for anybody with the address. */
 export default function AppPage() {
-  useTitle("Get the app");
+  useTitle("Get the app"); const app = useInApp();
+  // In the app itself there is nothing left to get: on to the hub.
+  useEffect(() => { if (app) location.replace("/"); }, [app]);
   return <main className={css.page}><div className={css.card}><header><img src="/icon.svg" alt="" width={56} height={56} /><h1>Get the app</h1></header><Both /><footer><ButtonLink href="/">Open it in the browser</ButtonLink></footer></div></main>;
 }

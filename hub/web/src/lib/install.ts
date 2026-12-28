@@ -6,9 +6,12 @@ import { useSyncExternalStore } from "react";
 import { keep } from "./look";
 interface Offer extends Event { prompt: () => Promise<{ outcome?: string } | undefined>; userChoice?: Promise<{ outcome: string }> }
 let offer: Offer | null = null; const ears = new Set<() => void>(), hear = (f: () => void) => (ears.add(f), () => ears.delete(f)), has = (yes: boolean) => { keep.set("app", yes ? "1" : null); ears.forEach((f) => f()); };
+const own = matchMedia("(display-mode: standalone)");
 /** This is the app: the hub in a window of its own. */
-export const inApp = () => matchMedia("(display-mode: standalone)").matches || !!(navigator as { standalone?: boolean }).standalone;
-if (inApp()) has(true);
+export const inApp = () => own.matches || !!(navigator as { standalone?: boolean }).standalone;
+/** The same, and it notices when the browser moves this very page into the app's window: Chrome and Edge do that right after installing. */
+export const useInApp = () => useSyncExternalStore((f) => (own.addEventListener("change", f), () => own.removeEventListener("change", f)), inApp);
+if (inApp()) has(true); own.addEventListener("change", () => { if (inApp()) has(true); });
 // A browser only offers what isn't there. So somebody who took the app off gets the button back.
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e as Offer; has(false); });
 addEventListener("appinstalled", () => { offer = null; has(true); });

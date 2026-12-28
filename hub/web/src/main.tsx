@@ -8,6 +8,7 @@ import { startPush } from "./lib/push";
 import { readStart, start } from "./lib/start";
 import { App } from "./shell/App";
 import { first } from "./shell/screens";
+document.documentElement.dataset.hub = ""; // the files are here (web/public/again.js)
 readStart();
 const draw = () => createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
 // The page's own file travels beside this one (worker/page.ts). A moment's patience saves the waiting lines, which stay for at least 0.3 seconds once they are shown.
