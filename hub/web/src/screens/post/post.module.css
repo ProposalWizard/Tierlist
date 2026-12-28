@@ -135,6 +135,8 @@ dialog .editor { margin-left: 0; }
   .all { padding-top: 16px; }
   .do { position: fixed; inset: auto 0 calc(60px + env(safe-area-inset-bottom)); z-index: 15; padding: 9px 16px; background: var(--bg); border-top: 1px solid var(--line); }
   .do:has(> :nth-child(2)) { grid-template-columns: 1fr auto; align-items: center; }
+  /* In a window there is no menu below it. */
+  :global(dialog) .do { bottom: 0; padding-bottom: calc(9px + env(safe-area-inset-bottom)); }
   .editor { margin-left: 0; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .peek { margin-left: 0; }
   .acc > .stopline, .acc > .warnline, .acc > .changed { margin-left: 0; }

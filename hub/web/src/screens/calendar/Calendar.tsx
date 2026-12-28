@@ -2,6 +2,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "wouter";
+import { keepList } from "../../lib/back";
 import type { Slot } from "../../../../shared/post";
 import { isDay, niceDay } from "../../../../shared/time";
 import type { Account, PostView } from "../../../../shared/types";
@@ -33,6 +34,7 @@ export default function Calendar() {
   useTitle("Calendar");
   const space = useSpace(), when = useWhen(), now = useNow(), today = when.dayOf(now), people = usePeople(), all = useAccounts(), tight = useTight(), [search, setSearch] = useSearchParams(), [win, setWin] = useState<Win>(null);
   const fl = useFilters({ view: "week", day: "", kind: "", who: "", acc: "" }, ["view", "day"]), view: View = fl.f.view === "month" ? "month" : "week", day = isDay(fl.f.day) ? fl.f.day : today, { from, to } = spanOf(view, day), q = useQ("calendar.range", { from, to }, { keep: true });
+  useEffect(() => keepList("/calendar"), [search]);
   const first = all.groups[0]?.id, acc = fl.f.acc ? fl.f.acc.split(",") : null, everything = useMemo(() => (q.data ? itemsOf(q.data, all.accounts, first, when.tz, today) : []), [q.data, all.accounts, first, when.tz, today]);
   const items = useMemo(() => everything.filter((i) => fits(i, { kind: fl.f.kind, who: fl.f.who, acc })), [everything, fl.f.kind, fl.f.who, fl.f.acc]), days = useMemo(() => daysIn(from, to), [from, to]), by = useMemo(() => { const m = new Map<string, Item[]>(); for (const i of items) { const l = m.get(i.day); if (l) l.push(i); else m.set(i.day, [i]); } return m; }, [items]);
   // The weeks and months on both sides are fetched early, so a press on the arrows shows them at once.

@@ -176,7 +176,7 @@ function Ready({ data, draft, onSent, onClose, saved, accounts, groups }: { data
           {v.kind === "static" ? <span className={css.pic} data-kind={v.kind}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></span> : <button type="button" className={css.pic} data-kind={v.kind} tabIndex={-1} aria-hidden onClick={() => setWin("cover")}><Thumb src={v.poster} title={v.title} kind={v.kind} words={false} /></button>}
           <div>
             <VersionPick data={data} of={ver} />
-            {v.kind !== "static" && <Button text small className={css.link} onClick={() => setWin("cover")}>Change the cover</Button>}
+            {v.kind !== "static" && <Button text small className={css.link} onClick={() => setWin("cover")}>{v.coverId ? "Change the cover" : "Add a cover"}</Button>}
           </div>
         </div>
         {missed && !gone && !now && <p className={css.warn}>It missed its time, {low(when.at(draft.at!))}. This is the next good one.</p>}
