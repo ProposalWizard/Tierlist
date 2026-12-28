@@ -129,7 +129,8 @@ class Film:
                 for e in sorted(got, key=lambda e: e[0]):
                     x = max(pos, e[0] - 100); fast(pos, x); lead = (e[0] - x) / 30; nm = HERO[e[2] >= 11]; seen[e[1], e[2]] = k = seen.get((e[1], e[2]), 0) + 1
                     w = 'Off the *bar*!' if e[1] == 'bar' else f'{nm} saves it!' if k == 1 else f'{nm} *again*!' if k == 2 else None
-                    s.add(tag, f, x, e[0] + 45, lead + 1.5, [dict(t0=round(lead + .1, 2), t1=round(lead + 1.45, 2), text=w, on=None)] if w else [], dict(push=dict(at=round(max(0, lead - 1.4), 2), len=1., amt=.3)) | o, **q); pos = e[0] + 45
+                    close = e[1] == 'saved' and k == 1; more = 75 if close else 45      # his first save is close up, so everyone sees who he has come as
+                    s.add(tag, f, x, e[0] + more, lead + more / 30, [dict(t0=round(lead + .1, 2), t1=round(lead + more / 30 - .05, 2), text=w, on=None)] if w else [], dict(push=dict(at=round(max(0, lead - .9), 2), len=.8, amt=.72, k=e[2]) if close else dict(at=round(max(0, lead - 1.4), 2), len=1., amt=.3)) | o, **q); pos = e[0] + more
             if h == 0: s.banner(tag, f, 'THE FINAL', o, **q); s.add(tag, f, 0, 9 * 30, 9., says['open'], hero, **q); pos = 270
             else: s.add(tag, f, 0, 75, 2.5, says.get('half', []), hero, **q); pos = 75
             for e in goals:

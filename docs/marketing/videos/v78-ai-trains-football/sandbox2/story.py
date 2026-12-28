@@ -104,7 +104,10 @@ def final():
     f.jump('11v11_g1200', '11v11_g1800', 2.4, [])
     m = [q for a, b, q in f.look('11v11_g1800', 32)[1] if (a, b) == (False, 9)][0]; k = next(e for e in m['events'] if e[1] == 'goal' and abs(e[0] - 1974) < 9)      # three passes, then the goal
     f.add('11v11_g1800', m, k[0] - 200, k[0] + 1, 9.6, [y('One.', 2.2, 3.4), y('Two.', 5.0, 6.0), y('Three passes. *Goal.*', 7.4)], dict(push=dict(at=7.0, len=.8, amt=.6, k=k[3]['by'])), goal=k[0], who=0, own=False)
-    f.jump('11v11_g1800', t, 3.0, [y('*226,000 attempts* each. This is the last one.', .1)])
+    f.jump('11v11_g1800', '11v11_g4200', 2.4, [])
+    m = [q for a, b, q in f.look('11v11_g4200', 32)[1] if (a, b) == (True, 1)][0]; k = next(e for e in m['events'] if e[1] == 'goal' and abs(e[0] - 3564) < 9); print('last second:', [(e[0], e[2]) for e in m['events'] if e[1] == 'goal'], len(m['frames']))
+    f.add('11v11_g4200', m, k[0] - 225, k[0] + 1, 10.6, [y('1 - 1. *Nine seconds* left.', .2, 2.4), y(f'+{G}+, with *one second* left.', 8.1)], dict(push=dict(at=7.7, len=.8, amt=.6, k=k[3]['by'])), goal=k[0], who=1, own=False)
+    f.jump('11v11_g4200', t, 3.0, [y('*226,000 attempts* each. This is the last one.', .1)])
     lead = int(r['head_start'][1] > r['head_start'][0]); n = [f.lights.count(0), f.lights.count(1)]
     f.add(t, lineup({0: (0, -1.25), 11: (0, 1.25), 'ball': (-1.2, 0), **back}), 0, 290, 9.4, [y('226,000 attempts.', .4, 1.9), y('They have started *dressing the part*.', 2.0, 5.2), y(f'{N[lead]} won more points, {max(n)} - {min(n)}. So he starts *1 - 0 up*.', 5.4)], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='THE FINAL', clock=0, noscore=1))
     f.final(r, FILM('11v11'), dict(open=[y(f'{C} or {G}? *Say it now.*', 1.2, 5.5)], goals=GOALS, half=[y('Half time. They swap *ends*.', .1)], end=[y(END, 2.2)]), o=star)
