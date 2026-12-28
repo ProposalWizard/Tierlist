@@ -34,6 +34,7 @@ import { PHOTO_FACES } from "@/lib/star/faceStyle";
 import { skinToneHex } from "@/lib/star/playerIdentity";
 import { kitsOf } from "@/lib/star/kits";
 import DrawnHeadChip from "./DrawnHeadChip";
+import Headshot3D from "./Headshot3D";
 import RewardReveal from "./RewardReveal";
 import RewardPreview from "./RewardPreview";
 import { SignatureContext } from "./store/AccessoryFigure";
@@ -215,10 +216,11 @@ export default function StarRatingSheet({ career, onClose, onCareer, bar }: {
           {/* You. */}
           <div className="absolute z-10 -translate-x-1/2 translate-y-1/2" style={{ left: RAIL_X, bottom: hereY }}>
             <div className="h-[38px] w-[38px] overflow-hidden bg-gray-900" style={{ borderRadius: 4, boxShadow: "0 0 0 2px #fde047, 0 0 14px rgba(253,224,71,.8)" }}>
-              {/* Photo faces are off (PHOTO_FACES): your drawn head, in your club's shirt. */}
+              {/* Photo faces are off (PHOTO_FACES): the real you, as on Stats and in Settings (card F3); the drawn head, a stranger with its own hair, only until that picture is ready. */}
               {PHOTO_FACES
                 ? <img src={face} alt="You" className="h-full w-full object-cover" draggable={false} />
-                : <DrawnHeadChip id="you" shirt={kit.shirt} shorts={kit.trim} trim={kit.trim} size={38} skin={skinToneHex(career.player.skinTone)} />}
+                : <Headshot3D id="you" you kit={kit} size={38} zoom={1.25} style={{ backgroundColor: kit.shirt }}
+                    fallback={<DrawnHeadChip id="you" shirt={kit.shirt} shorts={kit.trim} trim={kit.trim} size={38} skin={skinToneHex(career.player.skinTone)} />} />}
             </div>
           </div>
         </div>
