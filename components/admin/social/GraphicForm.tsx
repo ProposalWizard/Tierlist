@@ -8,6 +8,7 @@ import type { GraphicRow, GraphicSpec, GotmEntry, PotmNominee, TotwSlot } from "
 import type { SynthGoal as SynthGoalLike } from "@/lib/star/goalClip/synth";
 import { Check, Field, Num, RowsEditor, Select, Text } from "./kit";
 import { listClips, type ClipListing } from "@/lib/star/goalClip/store";
+import { surnameOf } from "@/lib/surname";
 
 const lines = (s: string) => s.split(/\n|,/).map(x => x.trim()).filter(Boolean);
 const KINDS = ["run_in", "header", "long_range", "tap_in", "penalty"] as const;
@@ -33,12 +34,12 @@ function Rows({ rows, onChange }: { rows: GraphicRow[]; onChange: (r: GraphicRow
 export function SynthEditor({ goals, onChange }: { goals: SynthGoalLike[]; onChange: (g: SynthGoalLike[]) => void }) {
   return (
     <RowsEditor<SynthGoalLike> rows={goals} onChange={onChange} addLabel="+ Add a made-up goal"
-      blank={() => ({ home: goals[0]?.home ?? "Home", away: goals[0]?.away ?? "Away", scorer: goals[0]?.scorer ?? "Scorer", scorerShort: (goals[0]?.scorer ?? "Scorer").split(" ").slice(-1)[0], scorerHome: true, minute: 70, seed: `g${Date.now() % 100000}` })}
+      blank={() => ({ home: goals[0]?.home ?? "Home", away: goals[0]?.away ?? "Away", scorer: goals[0]?.scorer ?? "Scorer", scorerShort: surnameOf(goals[0]?.scorer ?? "Scorer"), scorerHome: true, minute: 70, seed: `g${Date.now() % 100000}` })}
       render={(g, set) => (
         <div className="ss-grid3" style={{ padding: 8, border: "1px solid var(--bc-line)", borderRadius: 6 }}>
           <Field label="Home"><Text value={g.home} onChange={home => set({ ...g, home })} /></Field>
           <Field label="Away"><Text value={g.away} onChange={away => set({ ...g, away })} /></Field>
-          <Field label="Scorer"><Text value={g.scorer} onChange={scorer => set({ ...g, scorer, scorerShort: scorer.split(" ").slice(-1)[0] })} /></Field>
+          <Field label="Scorer"><Text value={g.scorer} onChange={scorer => set({ ...g, scorer, scorerShort: surnameOf(scorer) })} /></Field>
           <Field label="Scored for"><Select value={g.scorerHome ? "home" : "away"} onChange={v => set({ ...g, scorerHome: v === "home" })} options={[{ value: "home", label: "Home side" }, { value: "away", label: "Away side" }]} /></Field>
           <Field label="Minute"><Num value={g.minute} min={1} max={120} onChange={minute => set({ ...g, minute })} /></Field>
           <Field label="Kind of goal"><Select value={g.kind ?? ""} onChange={k => set({ ...g, kind: (k || undefined) as SynthGoalLike["kind"] })} options={[{ value: "", label: "Random" }, ...KINDS.map(k => ({ value: k, label: k.replace("_", " ") }))]} /></Field>
@@ -238,7 +239,7 @@ export default function GraphicForm({ spec, onChange }: { spec: GraphicSpec; onC
           <RowsEditor<GotmEntry> rows={s.entries} blank={() => ({ scorer: "Player", scorerShort: "Player", club: "Club", isYou: false, detail: "20-yard curler", quality: 70 })}
             onChange={entries => onChange({ ...s, entries, fanVotes: entries.map((_, i) => s.fanVotes[i] ?? 20) })}
             render={(e, set, i) => (<>
-              <span style={{ flex: 3 }}><Text value={e.scorer} onChange={scorer => set({ ...e, scorer, scorerShort: scorer.split(" ").slice(-1)[0] })} /></span>
+              <span style={{ flex: 3 }}><Text value={e.scorer} onChange={scorer => set({ ...e, scorer, scorerShort: surnameOf(scorer) })} /></span>
               <span style={{ flex: 2 }}><Text value={e.club} onChange={club => set({ ...e, club })} /></span>
               <span style={{ flex: 3 }}><Text value={e.detail} onChange={detail => set({ ...e, detail })} /></span>
               <span title="Fans' votes"><Num value={s.fanVotes[i] ?? 0} min={0} onChange={v => onChange({ ...s, fanVotes: s.entries.map((_, k) => (k === i ? v : s.fanVotes[k] ?? 0)) })} /></span>

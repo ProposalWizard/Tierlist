@@ -10,6 +10,7 @@
  * row "Pop-up pack: Classic | Broadcast" and the Classic words are gone; an old
  * phone's stored "star-mikey-popups" value is ignored (Brain FACT-UI-017).
  */
+import { surnameOf } from "../surname";
 
 /** What kind of moment a word is: picks the strip's colour and its icon. */
 export type PopupTone = "good" | "bad" | "save" | "ref" | "plain" | "goal";
@@ -34,6 +35,5 @@ export function popupMs(text: string): number {
 /** A name as a TV graphic shows it: the surname, or the one name he goes by. */
 export function popupName(full: string | undefined): string | undefined {
   if (!full) return undefined;
-  const parts = full.trim().split(/\s+/);
-  return parts.length > 1 ? parts[parts.length - 1] : parts[0];
+  return surnameOf(full);
 }
