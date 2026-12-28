@@ -46,7 +46,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, poseFingers, fin
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle, matchPlayersStyleLook } from "./toon/matchLook";
 import { HOME_MATCH_BUILD, MATCH_LIGHT } from "./toon/shader";
-import { careerBody, REAL_MEN, standTall, touchShift, type Touch } from "./matchBody";
+import { careerBody, REAL_MEN, realHeight, standTall, touchShift, type Touch } from "./matchBody";
 import { playerLookFor } from "../playerLook";
 import { activeFoot } from "../kickFoot";
 import { joyCam } from "../storyMode/match/joy";
@@ -689,11 +689,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const sDraw = storyDraw(); // story mode only: null in the real game
   // (built like the talking scenes' man: his own head and shoulders. The bones, and so his feet and reach, are the same)
   // (a career match: the same body once Harry has said yes; matchBody.ts keeps his height and every touch of the ball)
-  const oneBody = homeMen && (!!sDraw || careerBody());
+  const oneBody = homeMen && careerBody(); // the slim body: a test address only (RUL-3D-024: one set of models, career and story)
   const homeLook = homeMen && !oneBody ? HOME_MATCH_BUILD.look : undefined;
   const edgeOff = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("edge") === "0"; // speed tests only
   // a career's men have no line round them (Harry, 28 Dec 2026: "don't like the outline"); the story's keep their thin soft one
-  const manDraw = sDraw ?? (oneBody ? CAREER_MEN : null), noInk = homeMen && manDraw?.outlinePx === 0;
+  const manDraw = sDraw ?? (homeMen ? CAREER_MEN : null), noInk = homeMen && manDraw?.outlinePx === 0;
   const menOutlinePx = homeMen ? manDraw?.outlinePx ?? SMALL_MEN.outlinePx : 0;
   const matchU = {
     uHomeSky: { value: new THREE.Vector3() }, uHomeGnd: { value: new THREE.Vector3() }, uHomeSunC: { value: new THREE.Vector3() },
@@ -766,7 +766,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (r0) { p.bones.Hips.position.x = r0.x; p.bones.Hips.position.z = r0.z; }
   };
   /** His legs against the size the clips were measured at (a career's men are real-sized): his steps keep up with the grass. */
-  const legs = oneBody ? REAL_MEN : 1;
+  const legs = homeMen ? REAL_MEN : 1;
   const touchV = new THREE.Vector3();
   /** matchBody.ts: moved so that his glove, foot or head is where it has always been when it meets the ball (scene metres). `placed`: his foot is on the ball already. */
   const touchFor = (b: Body, dt: number, placed = false): import("three").Vector3 => {
@@ -834,7 +834,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     if (tb && homeMen) p.root.children[0]?.scale.multiply(oneBody ? new THREE.Vector3(1, 1, 1) : new THREE.Vector3(...HOME_MATCH_BUILD.across)).multiply(new THREE.Vector3(1, ml?.height ?? 1, 1));
     // the keeper a little taller than his team (Harry, 13 Oct 2026). His own build, under the root, so his
     // root stays SIZE3D.keeper (size3d.ts): one fixed size, the same in every chance and every frame.
-    if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, oneBody ? 1 : KEEPER_TALL, 1.03));
+    if (sid === "keeper" && (tb || !spare)) p.root.children[0]?.scale.multiply(new THREE.Vector3(1.03, homeMen ? 1 : KEEPER_TALL, 1.03));
     const look: PersonLook = {
       skin: toonOn ? (sid === "you" && !st ? toonYou().skin : ml ? ml.skin : toonSkinFor(sid)) : SKINS[hashOf(sid) % SKINS.length],
       hair: toonOn ? (sid === "you" && !st ? toonYou().hair : ml ? ml.hair : toonHairFor(sid)) : "#1b120c",
@@ -852,6 +852,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // (a man of the story brings his own face; you and the squads have yours: toon/matchFace.ts)
     if (st) st.face?.(p);
     else if (homeMen) { try { manFaces?.faceOnMatchMan(THREE, p, sid, ml as import("../playerLook").PlayerLook | null, tier === "high" ? 1 : 0.5); } catch (e) { console.warn("[match face]", e); } }
+    if (homeMen && !oneBody) realHeight(p, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1);
     if (oneBody) { const own = !st && sid !== "you" && ml && manFaces ? manFaces.matchFaceId(sid, ml as import("../playerLook").PlayerLook) : null; standTall(p, own, REAL_MEN, sid === "keeper" ? KEEPER_TALL : 1); if (own && !sDraw) manFaces?.inkMatchMan(THREE, p, own); }
     relaxHands(THREE, p);
     if (fb && !spare) addClips(THREE, p, fb as any);
@@ -1515,7 +1516,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     // a full-power strike: a little hop off the standing foot as the leg follows through
     const hopT = mo && b.kickStyle?.hop && b.kickT !== undefined ? b.kickT : -1;
     const hop = hopT >= 0 && hopT < 0.32 ? b.kickStyle!.hop * Math.sin((hopT / 0.32) * Math.PI) * b.k * fs : 0;
-    const sh = oneBody ? touchFor(b, dt, fig.sid === "you" && !!b.footAt?.[b.state.slice(5)]) : null;
+    const sh = homeMen ? touchFor(b, dt, fig.sid === "you" && !!b.footAt?.[b.state.slice(5)]) : null;
     // up for a header: off the ground so his head gets to the ball, over to it a little, and down again (moveFeel.ts)
     const lp3 = b.leap ? leapAt(b.leap, b.state === "once:header_stand" ? b.p.actions.header_stand.time - (info("header_stand")?.contact ?? 0.5) : 9) : null;
     if (b.leap && !lp3) b.leap = undefined;
@@ -1605,7 +1606,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.play.update(dt);
     b.p.mixer.update(dt);
     }
-    const sh = oneBody ? touchFor(b, dt) : null;
+    const sh = homeMen ? touchFor(b, dt) : null;
     b.p.root.position.set(b.x - CX + (sh?.x ?? 0), lift + (sh?.y ?? 0), b.y + (sh?.z ?? 0));
     b.p.root.rotation.set(0, b.yaw, 0);
     b.p.root.scale.setScalar(keeperFig());
