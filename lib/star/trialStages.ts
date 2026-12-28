@@ -610,7 +610,7 @@ export function freeKickSetup(trial: TrialProgress, rep: number): FreeKickSetup 
 // ── 3. Taking a man on ──────────────────────────────────────────────────
 
 export interface DribbleSetup {
-  /** 0-100, fed straight to the first-person run. */
+  /** 0-100, how good the men in front of you are. */
   oppStrength: number;
   /**
    * The waves, and therefore exactly how many men you face.
@@ -628,9 +628,8 @@ export interface DribbleSetup {
 }
 
 /**
- * Deliberately thin, because the dribbling stage reuses the first-person run
- * UNMODIFIED. Everything about how it plays is already built and already
- * tuned; all a trial has to decide is who you are running at.
+ * Deliberately thin: the run is the match's own (stages/TrialDribble.tsx), so
+ * all a trial has to decide is who you are running at.
  */
 /** What the two running-at-men events are worth, on the same principle: the
  *  ladder runs 35-95, so +15 is a quarter of it, and one extra body in a run
@@ -638,28 +637,15 @@ export interface DribbleSetup {
 export const QUICK_FEET_BONUS = 15;
 export const EXTRA_MAN = 1;
 
+/** The trial's run, the same for everybody: three men one after another, and easier
+ *  men than a match's 100 (card G5; the trial's one named difference, RUL-ENG-008).
+ *  A steady flicker gets through about 65 runs in 100, and 50 against a match's men. */
+export const TRIAL_RUN = { waveSizes: [1, 1, 1], oppStrength: 40 };
+
 export function dribbleSetup(trial: TrialProgress): DribbleSetup {
-  const d = difficultyFor(trial, "dribbling");
   const ev = adversityOn(trial, "dribbling");
-  // Two or three waves, widening with the difficulty, capped at the run's own
-  // ceiling of ten — a real match has eleven men and one of them is in goal.
-  //
-  // v0.23: shorter. This was two to four waves of one to four men (usually
-  // seven or so men on a median day) — about the length of the free kicks and
-  // the gate put together. Harry, reviewing that trial: "this is too long,
-  // isn't it?" and "it's just a tutorial on how to play the game". A median day
-  // is now two waves and three men; the hardest is three waves and seven.
-  const waves = d >= 0.7 ? 3 : 2;
-  const sizes: number[] = [];
-  let total = 0;
-  for (let i = 0; i < waves; i++) {
-    const want = Math.max(1, Math.round(1 + d * 1.2 + (i === waves - 1 ? 1 : 0)));
-    const room = Math.max(0, 10 - total);
-    const take = Math.min(want, room);
-    if (take <= 0) break;
-    sizes.push(take);
-    total += take;
-  }
+  const sizes = [...TRIAL_RUN.waveSizes];
+  let total = sizes.reduce((a, b) => a + b, 0);
   // "An extra body… thrown into the last wave" — literally that, and only if
   // the run's own ten-man ceiling still has room for him. Pushed onto the LAST
   // wave on purpose: it is already the biggest one, and the stage should get
@@ -669,7 +655,7 @@ export function dribbleSetup(trial: TrialProgress): DribbleSetup {
     total += EXTRA_MAN;
   }
   return {
-    oppStrength: Math.min(100, 35 + d * 60 + (ev?.id === "quick-feet" ? QUICK_FEET_BONUS : 0)),
+    oppStrength: Math.min(100, TRIAL_RUN.oppStrength + (ev?.id === "quick-feet" ? QUICK_FEET_BONUS : 0)),
     waveSizes: sizes,
     defenders: total,
   };

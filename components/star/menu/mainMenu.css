@@ -203,6 +203,7 @@
 .mm-wont-open { display: block; width: 100%; min-height: 44px; text-align: center; background: rgba(70,40,0,.82); }
 .mm-saves { user-select: text; -webkit-user-select: text; }
 
+@media (max-width: 350px) { .mm-tile span { letter-spacing: .05em; } }
 @media (max-height: 700px) {
   .mm-root { --mm-menu-h: 280px; }
   .mm-title { top: calc(18px + env(safe-area-inset-top)); }

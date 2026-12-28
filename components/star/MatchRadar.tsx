@@ -187,7 +187,7 @@ export function MomentumStrip({ frames, us, them, fullTime }: { frames: RadarFra
 
 const ICON: Record<RadarEvent["kind"], string> = {
   "goal-us": "⚽", "goal-them": "⚽", "chance-us": "•", "chance-them": "•", quiet: "·",
-  highlight: "⭐", "highlight-goal": "⚽", "highlight-miss": "✕", injury: "🚑", "corner-us": "⚑", "corner-them": "⚑",
+  highlight: "⭐", "highlight-goal": "⚽", "highlight-miss": "✕", injury: "🚑", "corner-us": "⚑", "corner-them": "⚑", yellow: "🟨", red: "🟥",
 };
 
 export function RadarFeed({ frames, us, them, clubName, rows = 5 }: { frames: RadarFrame[]; us: RadarSide; them: RadarSide; clubName: string; rows?: number }) {
@@ -208,7 +208,7 @@ export function RadarFeed({ frames, us, them, clubName, rows = 5 }: { frames: Ra
             <span style={{ fontSize: 11, fontWeight: 900, color: "#94a3b8", fontVariantNumeric: "tabular-nums" }}>{e.minute}&apos;</span>
             <span style={{ fontSize: 11 }}>{ICON[e.kind]}</span>
             <span style={{ fontSize: 12, fontWeight: big ? 900 : 700, color: "#f1f5f9", lineHeight: 1.35 }}>
-              {e.text.replace(/\{club\}/g, clubName)}
+              {e.text.replace(/\{club\}/g, e.opp ? them.short : clubName)}
             </span>
           </div>
         );

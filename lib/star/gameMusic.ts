@@ -12,7 +12,9 @@
  * Made by tools/game-music/ (read its README).
  *
  * Where each plays (`sceneCue`, `matchCue`, pure, tests/star/gameMusic.mts):
- *   home screens    08 lobby; 03 winning after a win
+ *   home screens    08 lobby; 03 winning after a win (the main menu too, and
+ *                   its own on/off button: components/star/menu/MusicButton.tsx)
+ *   new player      08 lobby, while you create him
  *   training/trial  02 working it out
  *   in a match      02 level · 10 ahead · 07 one behind · 05 two+ behind
  *                   09 level in the last 15 · 11 final boss: a knockout,

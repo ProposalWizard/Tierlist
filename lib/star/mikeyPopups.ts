@@ -18,9 +18,10 @@ export function popupTone(text: string): PopupTone {
   if (text === "GOAL" || text === "SCORED") return "goal";
   if (["PASS", "TOUCH ON", "BACK TO YOU", "BEAT HIM", "KNUCKLEBALL"].includes(text) || text.startsWith("⚡")) return "good";
   if (["INTERCEPTED", "BLOCKED", "CLOSED DOWN", "CHANCE GONE"].includes(text)) return "bad";
-  if (text.startsWith("SAVED") || text === "POST") return "save";
-  if (["OFFSIDE", "FOUL", "PENALTY"].includes(text)) return "ref";
-  return "plain"; // WIDE, OVER, OUT OF PLAY, NOBODY THERE, MISCUED, DEFLECTED, SCUFFED, MISSED…
+  if (text.startsWith("SAVED") || text === "CAUGHT" || text === "POST") return "save";
+  if (["OFFSIDE", "FOUL", "PENALTY", "YELLOW CARD"].includes(text)) return "ref";
+  if (text === "RED CARD") return "bad";
+  return "plain"; // WIDE, OVER, OUT OF PLAY, NOBODY THERE, CLEARED, LOOSE BALL, DEFLECTED, SCUFFED, MISSED…
 }
 
 /** How long each pop-up is up (ms): the same as today's pop-ups, so seven goals never mean seven long waits. */

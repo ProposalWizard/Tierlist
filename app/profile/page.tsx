@@ -5,6 +5,7 @@
  * created tierlists (with views + delete), saved tierlists, liked tierlists.
  */
 
+import { notGuest } from "@/lib/guest/config";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = notGuest((await supabase.auth.getUser()).data.user);
   if (!user) redirect("/auth?next=/profile");
 
   // Upsert profile row on first visit

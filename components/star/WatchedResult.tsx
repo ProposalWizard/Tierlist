@@ -6,12 +6,12 @@
  * same screens a played match goes on to (page.tsx `continueAfterMatch`: the
  * cup results, the draw, a contract offer) and Home.
  *
- * `children` sits under the score, for more about the match: scorers, why you
- * were out, the way back (card L3).
+ * Under the score, card L3: who scored, why you were out and the way back
+ * (lib/star/missedMatch.ts).
  */
-import type React from "react";
 import type { CareerState, Fixture } from "@/lib/star/types";
-import { shortClub } from "@/lib/star/media/grammar";
+import type { MissedGoals, WhyOut } from "@/lib/star/missedMatch";
+import { shortClub, surname } from "@/lib/star/media/grammar";
 import ClubBadge from "./ClubBadge";
 import { ClubCard, PressButton, RiseIn, clubTheme } from "./ui";
 import { Kicker, Screen } from "./ui/Screen";
@@ -20,12 +20,15 @@ export interface WatchedMatch {
   fixture: Fixture; myTeam: string; competition: string;
   /** You were away with your country, not in the stands. */
   away?: boolean;
+  goals?: MissedGoals;
+  /** Read before the match was counted (whyOut). */
+  why?: WhyOut | null;
 }
 
 const glowFor = (club: string, career: CareerState) => clubTheme(club, career).glow;
 
-export default function WatchedResult({ career, match, onContinue, children }: {
-  career: CareerState; match: WatchedMatch; onContinue: () => void; children?: React.ReactNode;
+export default function WatchedResult({ career, match, onContinue }: {
+  career: CareerState; match: WatchedMatch; onContinue: () => void;
 }) {
   const { fixture: f, myTeam } = match;
   const home = f.home ? myTeam : f.opponent, away = f.home ? f.opponent : myTeam;
@@ -34,6 +37,9 @@ export default function WatchedResult({ career, match, onContinue, children }: {
   const [word, tone] = us > them ? ["Win", "#6ee7b7"] : us < them ? ["Defeat", "#fca5a5"] : ["Draw", "#fde68a"];
   // Through, out, or a first leg: said by the tie itself, so penalties read right.
   const tie = f.kind && f.kind !== "league" ? career.knockoutMessage : null;
+  const ours = (match.goals?.goalEvents ?? []).map((g) => ({ minute: g.minute, name: g.scorer }));
+  const theirs = (match.goals?.oppGoalEvents ?? []).map((g) => ({ minute: g.minute, name: g.scorer }));
+  const [homeGoals, awayGoals] = f.home ? [ours, theirs] : [theirs, ours];
   const side = (club: string) => (
     <div className="flex min-w-0 flex-col items-center gap-2">
       <ClubBadge club={club} size={56} />
@@ -59,14 +65,40 @@ export default function WatchedResult({ career, match, onContinue, children }: {
               </div>
               {side(away)}
             </div>
+            {homeGoals.length + awayGoals.length > 0 && (
+              <div className="mt-3 grid grid-cols-2 gap-4 border-t border-white/10 pt-2.5" data-watched-scorers>
+                <Scorers goals={homeGoals} right={false} />
+                <Scorers goals={awayGoals} right />
+              </div>
+            )}
             {tie && <div className="mt-3 border-t border-white/10 pt-2.5 text-center text-[13px] font-bold text-white" data-watched-tie>{tie}</div>}
           </ClubCard>
         </RiseIn>
-        {children}
-        <RiseIn index={2}>
+        {match.why && (
+          <RiseIn index={2}>
+            <div data-watched-why className="space-y-2 bg-black/55 p-4 text-[14px] font-bold leading-snug text-white" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+              <p><span className="font-black text-amber-300">Why you were out: </span>{match.why.why}</p>
+              {match.why.back && <p><span className="font-black text-amber-300">Way back: </span>{match.why.back}</p>}
+            </div>
+          </RiseIn>
+        )}
+        <RiseIn index={3}>
           <PressButton variant="primary" size="lg" pulse onClick={onContinue} className="w-full">Continue</PressButton>
         </RiseIn>
       </div>
     </Screen>
+  );
+}
+
+/** One side's goals: a man once, with all his minutes. */
+function Scorers({ goals, right }: { goals: { minute: number; name: string }[]; right: boolean }) {
+  const men = new Map<string, number[]>();
+  for (const g of goals) men.set(g.name, [...(men.get(g.name) ?? []), g.minute]);
+  return (
+    <ul className={`min-w-0 space-y-0.5 text-[13px] font-bold leading-snug text-white ${right ? "text-right" : ""}`}>
+      {Array.from(men).map(([name, at]) => (
+        <li key={name}>{surname(name)} <span className="tabular-nums text-white/75">{at.map((m) => `${m}'`).join(", ")}</span></li>
+      ))}
+    </ul>
   );
 }

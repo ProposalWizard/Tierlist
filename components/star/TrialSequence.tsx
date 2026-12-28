@@ -1,24 +1,20 @@
 "use client";
 import { ScoutBackdrop, ScoutFigure } from "./ScoutArt";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   STAGE_LABEL, nextStage, recordStage, beginStage, noteReload, trialScore,
   trialComplete, adversityOn, trialStagesFor,
   type TrialProgress, type TrialStage,
 } from "@/lib/star/trial";
-import {
-  dribbleSetup, dribbleQuality, attemptSeed, teachSeen, markTeachSeen,
-} from "@/lib/star/trialStages";
 import { simRemaining, TRIAL_SIM_QUALITY, type TrialSimLevel } from "@/lib/star/trialDev";
 import DevTrialPanel from "./DevTrialPanel";
 import { useIsTester } from "@/lib/useIsAdmin";
-import FirstPersonDribble from "./FirstPersonDribble";
 import TrialFreeKicks from "./stages/TrialFreeKicks";
 import TrialTechnique from "./stages/TrialTechnique";
 import TrialShootout from "./stages/TrialShootout";
+import TrialDribble from "./stages/TrialDribble";
 import TrialVision from "./stages/TrialVision";
-import { TeachCard } from "./stages/TrialPenalties";
-import { TrialBoard, TrialCaption, TrialPage, TrialPitchBox } from "./stages/TrialFrame";
+import { TrialPage } from "./stages/TrialFrame";
 import { scoutCardLine } from "@/lib/star/signingTalk";
 import TrialTopBar from "./stages/TrialTopBar";
 import type { PenaltyRunupId, FreeKickRunupId } from "@/lib/star/runupStyles";
@@ -100,8 +96,6 @@ export interface TrialSequenceProps {
   /** Open Settings; its back button comes back to this drill. */
   onSettings: () => void;
   playerName: string;
-  /** Pace is here because the dribbling stage is entirely about it — see the
-   *  note at its call site. */
   skills?: { power: number; technique: number; pace: number };
   /** Your penalty and free-kick run-ups (lib/star/runupStyles.ts) — looks only. */
   penaltyRunup?: PenaltyRunupId;
@@ -231,34 +225,6 @@ export default function TrialSequence({
     />
   );
 
-  const dribble = useMemo(() => dribbleSetup(trial), [trial]);
-
-  /**
-   * ── THE ONE DRILL THAT TAUGHT NOTHING ──
-   *
-   * `TEACHABLE_DRILLS` has always listed four, and only three of them ever
-   * showed a card: penalties and free kicks through `StrikeStage`, finding
-   * the pass through its own overlay. Taking a man on had a single 10 px grey
-   * line along the bottom of the run — which is the size of thing you put a
-   * reminder in, and this is a gesture that appears NOWHERE else in the
-   * trial. Everything before it is a drag; this one is taps and a flick.
-   *
-   * So it gets the same card as the other three, with the flick glyph, and
-   * remembers being dismissed under the `"dribbling"` key that was already
-   * sitting there unused.
-   *
-   * Read from storage on mount, not in the initialiser: `window` does not
-   * exist during Next's server render of this client component, and a first
-   * client render that disagreed with the server's HTML is its own bug. The
-   * same reasoning the other three stages' own notes give.
-   */
-  const [dribbleTeachDone, setDribbleTeachDone] = useState(false);
-  useEffect(() => { if (teachSeen("dribbling")) setDribbleTeachDone(true); }, []);
-  const dismissDribbleTeach = useCallback(() => {
-    markTeachSeen("dribbling");
-    setDribbleTeachDone(true);
-  }, []);
-
   /**
    * ── SAY WHAT WENT AGAINST YOU, ON THE STAGE IT LANDED ON ──
    *
@@ -363,64 +329,12 @@ export default function TrialSequence({
 
   if (!stage) return null;
 
-  // ── Taking a man on — the existing first-person run ────────────────────
+  // ── Taking a man on — the match's own dribble, from above (card G5) ────
   if (stage === "dribbling") {
     return shell(
       <>
         {eventBanner}
-        {/* `pace` is RUNNING SPEED — the run's own header says so. `waveSizes`
-            is passed so the men you are scored against are the men actually on
-            the screen. `attemptSeed` rather than `trial.seed`, like the vision
-            and penalty stages: reproducible while you play it, and a resume
-            gets new waves at the bumped difficulty. `embedded` needs a box, and
-            this is the same shape the striking stages use.
-            Your figure IS drawn again (Harry, 2 Oct 2026: "I'm now invisible,
-            which in this game mode I think isn't great. It should probably be
-            a visible player for that"), and the camera is the calm one ("the
-            changing of the camera angle is a bit crazy" — see CALM_CAMERA in
-            FirstPersonDribble.tsx; the real match keeps its own). */}
-        {/* The scoreboard strip, in the shootout's style. The live wave
-            count stays on the run itself (FirstPersonDribble's own counter). */}
-        <TrialBoard
-          title="You"
-          centreLabel={STAGE_LABEL.dribbling}
-          centreValue={`${dribble.waveSizes.length} waves`}
-          footer={`${dribble.waveSizes.reduce((a, b) => a + b, 0)} men to get past`}
-        />
-        <TrialPitchBox className="aspect-[5/8]">
-          <FirstPersonDribble
-            embedded
-            calmCamera
-            // Blue like you are in every other trial stage (Harry, 2 Oct 2026).
-            kits={{ you: { shirt: "#2563eb", shorts: "#f8fafc" } }}
-            seed={attemptSeed(trial)}
-            pace={skills.pace}
-            oppStrength={dribble.oppStrength}
-            waveSizes={dribble.waveSizes}
-            // The hint lives under the pitch now (TrialCaption below).
-            hideHint
-            // Nobody moves while the card is up. After the card, the run waits
-            // for its own "Tap to start".
-            hold={!dribbleTeachDone}
-            onComplete={(res: { cleared: boolean; beaten: number }) =>
-              finishStage("dribbling", dribbleQuality(res, dribble))}
-          />
-
-          {!dribbleTeachDone && (
-            <TeachCard
-              gesture="flick"
-              headline="Get past them."
-              lines={[
-                "Tap the left or right of the screen to touch the ball that way.",
-                "Flick to burst past him — time it as he commits, not before.",
-              ]}
-              onDismiss={dismissDribbleTeach}
-            />
-          )}
-        </TrialPitchBox>
-        {/* What to do, under the pitch like every other stage — so the run's
-            own hint line is kept off the pitch. */}
-        <TrialCaption prompt={dribbleTeachDone ? "Tap left or right to touch the ball. Flick to burst past him." : ""} />
+        <TrialDribble trial={trial} skills={skills} onDone={q => finishStage("dribbling", q)} />
       </>,
     );
   }

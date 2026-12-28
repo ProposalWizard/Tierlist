@@ -93,7 +93,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: true }], 1, false) === 2, "the open save will not open: New career in an empty slot, never over it");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: false }], 1, false) === null, "…and none empty: asks (null)");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: false }], 1, true) === null, "all full: asks (null), never overwrites");
-  const menu = read("components/star/menu/MainMenu.tsx");
+  const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx");
   check(/if \(id === "continue"\) p\.onContinue\(\)/.test(menu), "Continue is one call (one tap into the game)");
   check(/e\.key !== "Escape"/.test(menu) && /if \(sheet\) setSheet\(null\)/.test(menu) && /aria-label="Close"/.test(menu), "Escape and ✕ close a sheet; nothing traps");
   check(/lazyScreen\(\(\) => import\("@\/components\/star\/SaveSlotsPanel"\)\)/.test(menu), "the saves list is not in the first download");
@@ -101,7 +101,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/data-ready/.test(menu) && /\.decode\(\)/.test(menu), "pictures dark until decoded");
   const page = read("app/star-dev/page.tsx");
   check(/<MainMenu\b/.test(page) && !/<TitleScreen\b/.test(page), "the New UI's front door is the main menu");
-  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had");
+  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{cloudLoading \? \(\) => \{\} : handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{cloudLoading \? \(\) => \{\} : handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had (held still while a save loads, card B5)");
   check(!fs.readdirSync(path.join(root, "components/star/legacy")).some((f) => f.endsWith(".tsx") && /star\/menu\//.test(read(path.join("components/star/legacy", f)))), "the Old UI is untouched");
 }
 
@@ -140,6 +140,15 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/if \(stage === "tap"\) \{ setClock/.test(page) && /e\.key === "Enter" \|\| e\.key === " " \|\| e\.key === "Escape"/.test(page), "a tap, Enter, Space or Escape starts");
   check(/openIntroGate\(\)/.test(page), "the fade opens the menu's gate (its entrance plays where it can be seen)");
   check(/data-intro-start/.test(boot) && /\.lc-intro-fade \{[^}]*pointer-events: none/.test(css), "Tap to start is drawn; the fading opening lets taps through to the menu at once");
+  check(/<PressTo what="start" \/>/.test(boot) && /<PressTo what="skip" \/>/.test(boot) && /\(hover: hover\) and \(pointer: fine\) \{ \.lc-word-click \{ display: inline; \}/.test(css), "a computer with a mouse reads Click to start, a phone Tap to start (card B4)");
+}
+
+// ── signed out: the title picture is the sign-in screen (card C1) ──
+{
+  const page = read("app/star-dev/page.tsx"), signIn = read("components/star/menu/SignInScreen.tsx");
+  check(/if \(!signedIn\) \{[^}]*<SignInScreen next=\{GAME_PATH\} guest=\{guestAccountsOn\(\) \? <GuestPlayButton \/> : undefined\} \/>/.test(page), "a signed-out player gets the title picture; guest play's button only while it is on");
+  check(/<IconBackdrop \/>/.test(signIn) && /provider: "google"/.test(signIn) && /\/auth\/callback\?next=/.test(signIn), "one gold Google button on the golden ball, back into the game after");
+  check(/\/auth\?next=/.test(signIn), "an account made with an email can still sign in");
 }
 
 // ── size: no new pictures in the JS, nothing heavy in the menu ──
