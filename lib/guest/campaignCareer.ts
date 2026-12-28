@@ -22,6 +22,7 @@ import { STAR_FIFA_YEAR } from "@/lib/star/edition";
 import {
   DEFAULT_SKIN_TONE, DEFAULT_FOOT, DEFAULT_HAIR_STYLE, DEFAULT_HAIR_COLOUR, clampSquadNumber,
 } from "@/lib/star/playerIdentity";
+import { refusedName } from "@/lib/star/nameRules";
 import { campaignFor, cleanPlayerName, type Campaign } from "@/lib/campaigns";
 
 const PENDING_KEY = "kib-campaign-start-v1";
@@ -59,12 +60,12 @@ export function campaignDivision(c: Campaign): CareerDivision {
 
 /**
  * The campaign with the player's own name in it. A locked campaign, or a
- * blank name, keeps the campaign's own name.
+ * blank or refused name (lib/star/nameRules.ts), keeps the campaign's own name.
  */
 export function withPlayerName(c: Campaign, name?: { firstName: string; lastName: string } | null): Campaign {
   if (c.lockName || !name) return c;
   const clean = cleanPlayerName(name.firstName, name.lastName);
-  return clean ? { ...c, player: { ...c.player, ...clean } } : c;
+  return clean && !refusedName({ first: clean.firstName, last: clean.lastName }) ? { ...c, player: { ...c.player, ...clean } } : c;
 }
 
 /** The landing page's note: "start this campaign's career when the game opens", with the typed name. */

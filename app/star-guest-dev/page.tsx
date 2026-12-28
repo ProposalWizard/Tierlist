@@ -54,7 +54,7 @@ function firstClubTalk(c: Campaign, seed = SAMPLE_SEED) {
   const offer = scoutedOfferForTrial(trial);
   const talk = managerTalkFor({
     trial, club: offer.club, division: offer.division, clubStrength: offer.strength,
-    playerFirstName: c.player.firstName, rng: mulberry32(seed ^ 0x1a9b3), scoutNouns: true,
+    playerFirstName: c.player.firstName, rng: mulberry32(seed ^ 0x1a9b3),
   });
   return { offer, talk };
 }

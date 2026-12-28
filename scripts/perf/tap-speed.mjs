@@ -160,7 +160,7 @@ for (let rep = 0; rep < REPS; rep++) {
       const ins = pg.locator("input:visible");
       if (await ins.count() >= 2) { await ins.first().fill("Speed"); await ins.nth(1).fill("Test"); }
       const txt = (await pg.locator("button:visible").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-      const st = txt.find((t) => /Start (my |your )?career|Begin|Sign (for|the contract)|Let.s go/i.test(t));
+      const st = txt.find((t) => /Start (my |your )?(career|trial)|Begin|Sign (for|the contract)|Let.s go/i.test(t));
       if (st) { startBtn = btnText(pg, new RegExp("^" + st.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$")); break; }
       const ars = txt.find((t) => /^Arsenal/i.test(t));
       if (ars && i > 0) await btnText(pg, /^Arsenal/i).click().catch(() => {});
