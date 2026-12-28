@@ -261,6 +261,21 @@ function shadowBodyOff(): boolean {
  * (the time of day changed a light's colour only: not needed; a still thing
  * was rebuilt in place: call it).
  */
+/**
+ * Free the shadow pictures of these lights: the kept ones and three's own. A place that closes must call it (governThree
+ * and perf.ts release do): they are bound to the light, not to a mesh, so nothing else frees them. Until 25 Dec 2026
+ * nothing did, and every place left up to 48 MB behind.
+ */
+export function freeShadows(renderer: unknown, lights: Iterable<any>): void {
+  const kept = (renderer as any)?.__shadowCache as Installed | undefined;
+  for (const l of Array.from(lights)) {
+    if (!l?.shadow) continue;
+    kept?.forget(l);
+    l.shadow.map?.dispose(); l.shadow.map = null;
+    l.shadow.mapPass?.dispose(); l.shadow.mapPass = null;
+  }
+}
+
 export function installShadowCache(T: Three, renderer: THREE.WebGLRenderer): Installed {
   const r: any = renderer;
   if (r.__shadowCache) return r.__shadowCache;

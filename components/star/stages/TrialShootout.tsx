@@ -233,7 +233,7 @@ export default function TrialShootout({
   const trialStats = trialInvisibleStats();
   // Who is stepping up, and how he runs up (Harry: "you could explain players
   // have different run-ups for each one").
-  const stepsUp = taker ? `${taker.shortName} steps up — ${runupName(takerPenaltyRunup(taker.id))}.` : "";
+  const stepsUp = taker ? `${taker.shortName} steps up: ${runupName(takerPenaltyRunup(taker.id))}.` : "";
 
   return (
     <div className="w-full">
@@ -261,17 +261,16 @@ export default function TrialShootout({
         />}
         {showTeach && (
           <TeachCard
-            headline="Three kicks each. Yours is the last one."
+            headline="Your kick wins it."
             lines={[
-              "Two team-mates take our first two kicks. Every taker has his own run-up.",
-              "Your kick wins it: drag back from the ball, let go, then tap the ball before the ring runs out.",
+              "You go last. Same as the free kick: drag back, let go, tap the ball in time.",
             ]}
             onDismiss={dismissTeach}
           />
         )}
       </div>
       {/* What just happened, then who is up next. */}
-      <TrialCaption line={line} prompt={rig.over ? "" : yours ? "The winning penalty — it's all on you." : stepsUp} />
+      <TrialCaption line={line} prompt={rig.over ? "" : yours ? "Score this and you win. No, it's you. Go on." : stepsUp} />
     </div>
   );
 }

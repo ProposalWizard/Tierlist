@@ -171,6 +171,16 @@ export function displayOverall(starRating: number): number {
   return Math.max(1, Math.min(100, Math.round(getTuning("rating.displayBase") + starRating * getTuning("rating.displayScale"))));
 }
 
+/**
+ * ONE SKILL, AS EVERY SCREEN PRINTS IT: on the same scale as the overall, so a
+ * card's six numbers add up to the big one (Harry's playtest, 25 Dec 2026: the
+ * card said 59 with every skill at 40 to 42). Display only: the saved skill,
+ * the match and the training ladder keep the real 0-100 number.
+ */
+export function shownSkill(skill: number): number {
+  return displayOverall(skill / getTuning("rating.divisor"));
+}
+
 // ── Growing (and aging) at a realistic rate ─────────────────────────────────
 
 /**

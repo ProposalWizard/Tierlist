@@ -58,16 +58,31 @@ export const canTake = (f: File) => /^(video|image)\//.test(typeOf(f));
 export const choose = (many = false) => new Promise<File[]>((ok) => { const i = document.createElement("input"); i.type = "file"; i.accept = FILES; i.multiple = many; i.onchange = () => ok([...(i.files ?? [])].filter(canTake)); i.oncancel = () => ok([]); i.click(); });
 /** What a file says about itself: its length, and whether it is a short, a long video or a picture. */
 export async function readFile(f: File): Promise<Facts & { kind: Kind | null; name: string }> { const type = typeOf(f), x = await factsOf(f, type); return { ...x, kind: type.startsWith("image/") ? "static" : mostlyTall(x), name: f.name.replace(/\.[a-z0-9]{2,5}$/i, "").replace(/[_]+/g, " ").trim() || "Saved file" }; }
-/** Sends a video or picture for an example, then the frames Claude reads. Carries on while people move around the site. */
-export async function sendFile(space: string, swipeId: string, f: File) {
-  const type = typeOf(f), sent = uploadFile(space, f, { to: "swipe", swipeId }); if (!type.startsWith("video/")) return sent;
-  try { const s = await shotsOf(f); await uploadFile(space, s.poster, { to: "swipe-thumb", swipeId }, { name: "picture.jpg", quiet: true }); await uploadFile(space, s.sheet, { to: "swipe-sheet", swipeId }, { name: "frames.jpg", quiet: true }); } catch (e) { console.warn("frames", swipeId, e); } return sent;
+/** A small copy of a saved picture: quick to show on the wall, and light enough for a chat, which pays for every bit of a picture it looks at. */
+async function smallCopy(src: Blob | string): Promise<Blob> {
+  const p = await createImageBitmap(typeof src === "string" ? await (await fetch(src)).blob() : src), k = Math.min(1, 1000 / p.width, 2000 / p.height), c = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(p.width * k)), height: Math.max(1, Math.round(p.height * k)) }), g = c.getContext("2d")!;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(p, 0, 0, c.width, c.height); p.close(); return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("No picture came out."))), "image/jpeg", 0.84));
 }
-/** Makes the frames of a video we already have but nobody has made them for. Once per visit, quietly. */
+/** What Claude looks at: the frames of a video, or a small copy of a picture. `after`: only once this is safely in the hub. */
+async function eyes(space: string, swipeId: string, src: Blob | string, video: boolean, poster: boolean, after?: Promise<unknown>) {
+  try {
+    const s = video ? await shotsOf(src) : { poster: null, sheet: await smallCopy(src) }; if (after && !(await after)) return;
+    if (s.poster && poster) await uploadFile(space, s.poster, { to: "swipe-thumb", swipeId }, { name: "picture.jpg", quiet: true });
+    await uploadFile(space, s.sheet, { to: "swipe-sheet", swipeId }, { name: video ? "frames.jpg" : "small.jpg", quiet: true });
+  } catch (e) { console.warn("frames", swipeId, e); }
+}
 const made = new Set<string>();
+/**
+ * Sends a video or picture for an example, and what Claude looks at. Carries on while people move around the site.
+ * `again`: it takes the place of another file. The hub drops the old frames when the new file lands, so the new ones wait for that.
+ */
+export async function sendFile(space: string, swipeId: string, f: File, again = false) {
+  const sent = uploadFile(space, f, { to: "swipe", swipeId }); made.add(swipeId); await eyes(space, swipeId, f, typeOf(f).startsWith("video/"), true, again ? sent : undefined); return sent;
+}
+/** The same for a file we already have but nobody has made it for. Once per visit, quietly. */
 export async function framesOf(space: string, s: SwipeView) {
-  if (made.has(s.id) || s.sheet || !s.file || !s.file.type.startsWith("video/")) return; made.add(s.id);
-  try { const x = await shotsOf(s.file.url); if (!s.thumb) await uploadFile(space, x.poster, { to: "swipe-thumb", swipeId: s.id }, { name: "picture.jpg", quiet: true }); await uploadFile(space, x.sheet, { to: "swipe-sheet", swipeId: s.id }, { name: "frames.jpg", quiet: true }); } catch (e) { console.warn("frames", s.id, e); }
+  if (made.has(s.id) || s.sheet || !s.file || !/^(video|image)\//.test(s.file.type)) return; made.add(s.id);
+  await eyes(space, s.id, s.file.url, s.file.type.startsWith("video/"), !s.thumb);
 }
 /** Words that could not be saved, by box. They wait here, are back in the box when it opens again, and go by themselves when the connection returns. */
 const held = new Map<string, { words: string; go: () => Promise<unknown> }>();

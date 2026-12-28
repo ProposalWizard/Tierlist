@@ -24,13 +24,12 @@ import "@/components/star/ui/pitchLook.css";
 import "@/components/star/ui/flat.css";
 import "@/components/star/ui/glassLook.css";
 import { StoryScreen, useStory } from "@/components/star/life/StoryPlayer";
-import { makeInitialCareer } from "@/lib/star/careerFlow";
-import { NATIONAL_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import { mulberry32 } from "@/lib/star/season";
-import { autoPlay } from "@/lib/star/life/sim";
-import { arcById, beatOf } from "@/lib/star/life/arcBook";
-import type { CareerState, StarPlayer } from "@/lib/star/types";
+import { arcById, ARCS, beatOf } from "@/lib/star/life/arcBook";
+import { setFor } from "@/lib/star/life/talk3d";
+import type { CareerState } from "@/lib/star/types";
 import type { FactOverride } from "@/lib/star/life/facts";
+import { sampleCareer } from "./sample";
 
 /** What the page plays: a beat, or a beat and then the next one (the phone leading to a meeting). */
 const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string; cut?: boolean; /** where you are when the phone goes (job P) */ at?: string }[] = [
@@ -52,14 +51,6 @@ const PLAYS: { label: string; arc: string; beat: string; then?: string; note: st
   { label: "📰 A post on the feed", arc: "arc-the-nemesis", beat: "nem-4", note: "The feed app: the post, then his message under it." },
   { label: "📞 A call, in the car", arc: "arc-unsettled", beat: "agl-3-summer", at: "driving", note: "It rings in your hand in the car; answer and you are on speaker, the talk as a transcript." },
 ];
-
-function sample(): CareerState {
-  const player = { firstName: "Sam", lastName: "Carter", age: 22, skinTone: "light", club: NATIONAL_LEAGUE_CLUBS[2], clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as StarPlayer;
-  const c = makeInitialCareer(player, [...NATIONAL_LEAGUE_CLUBS], "national_league");
-  const squad = c.squad.map((p, i) => ({ ...p, age: p.age ?? [17, 29, 24, 31, 21, 26, 18, 33, 23, 27, 20, 25, 19, 30, 22, 28, 32, 24, 26, 21][i % 20], overall: p.overall ?? 58 + ((i * 7) % 20) }));
-  const base = { ...c, squad, season: 3, week: 12, fame: 42, energy: 70, clubAppearances: 48, relationships: { ...c.relationships, boss: 58, team: 61, fans: 55 } };
-  return autoPlay(base, 30, mulberry32(20261128));
-}
 
 export default function Talk3dDevPage() {
   const [career, setCareer] = useState<CareerState | null>(null);
@@ -85,14 +76,27 @@ export default function Talk3dDevPage() {
 
   const openRef = useRef(story.act.openAt); openRef.current = story.act.openAt;
   useEffect(() => {
-    const c = sample();
+    const c = sampleCareer();
     setCareer(c);
     const q = new URLSearchParams(window.location.search);
     setShot(q.get("shot") === "1");
     const n = q.get("play"), arc = q.get("arc"), beat = q.get("beat");
     if (n !== null) setTimeout(() => play(Number(n), c), 0);
     else if (arc && beat) setTimeout(() => story.act.openAt(arc, beat, c), 0);
-    (window as unknown as { __talkTest?: unknown }).__talkTest = { open: (a: string, b: string) => openRef.current(a, b, c) };
+    (window as unknown as { __talkTest?: unknown }).__talkTest = {
+      open: (a: string, b: string) => openRef.current(a, b, c),
+      /** One face to face beat for every set the director has (the one with the longest words), for the checker. */
+      places: () => {
+        const best = new Map<string, { set: string; arc: string; beat: string; place: string; n: number }>();
+        for (const arc of ARCS) for (const b of arc.beats) {
+          const set = b.stage === "3d" ? setFor(b.event.place) : null;
+          if (!set) continue;
+          const n = JSON.stringify(b.event).length, had = best.get(set.location);
+          if (!had || n > had.n) best.set(set.location, { set: set.location, arc: arc.id, beat: b.id, place: b.event.place, n });
+        }
+        return Array.from(best.values());
+      },
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -2,7 +2,7 @@
  "id": "arc-she-grows-up",
  "title": "The girl from the sign",
  "owner": "kidfan",
- "summary": "The young fan who held up a sign for you is older now and plays herself. She has a trial, she wants ten balls with you on pitch three, she nearly packs it in, and years on she's walking out at the same ground in her own shirt.",
+ "summary": "The kid who used to hold up a sign for you plays on the left wing now. She'd like to know if you're busy a week on Sunday. There's parking.",
  "size": "big",
  "about": {
   "who": [
@@ -36,7 +36,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "The envelopes stopped coming. You still look for {kidfan.short}'s name on the team sheets.",
+    "text": "She's not by the car park any more. You couldn't say when that stopped.",
     "npc": [
      {
       "slot": "kidfan",
@@ -70,31 +70,33 @@
   "path": "none",
   "best": 0,
   "trial": 0,
-  "quit": 0
+  "quit": 0,
+  "how": "none",
+  "boots": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "her-shirt",
-   "title": "Her own shirt",
-   "text": "The girl who held up a sign for you walked out at your ground in her own shirt. You were in the stand."
+   "title": "Her own name",
+   "text": "The girl from the sign plays on the left for the first team now. Last week a kid by the tunnel was holding one up for her. They'd spelt her name wrong."
   },
   {
    "id": "she-stopped",
-   "title": "She stopped",
-   "text": "The girl who held up a sign for you played for a few years and then stopped. She still comes to every game."
+   "title": "Off the sign",
+   "text": "You hear about her now and then, off one of the coaches. He says she's got a lot to say about right backs."
   },
   {
    "id": "the-ticket",
-   "title": "The ticket",
-   "text": "The girl from the sign made it. She sent you a ticket, and you couldn't go."
+   "title": "Row C",
+   "text": "There's a ticket for row C on the side of your fridge. Nobody's torn the end off it."
   }
  ],
  "promises": {
   "p-her-trial": {
    "id": "p-her-trial",
    "to": "kidfan",
-   "text": "Watch {kidfan.short}'s trial for the girls' academy",
+   "text": "Sunday after next, pitch three: {kidfan.short}'s trial",
    "due": {
     "weeks": [
      1,
@@ -104,13 +106,15 @@
    "keptBy": {
     "beat": "sgu-2",
     "ends": [
-     "go"
+     "word",
+     "play",
+     "left"
     ]
    },
    "dueText": "A Sunday morning, two weeks away",
-   "remind": "\"It's Sunday. Pitch three. Mum says you won't come. You will, won't you?\"",
+   "remind": "\"It's Sunday. Pitch three. There's parking.\"",
    "kept": {
-    "text": "You said you'd come to her trial, and you were there.",
+    "text": "Her mum had a pound on you not coming. {kidfan.short}'s got it in her sock.",
     "npc": [
      {
       "slot": "kidfan",
@@ -119,7 +123,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd watch her trial.",
+    "text": "She's told everybody you got stuck in traffic.",
     "npc": [
      {
       "slot": "kidfan",
@@ -148,13 +152,15 @@
    "keptBy": {
     "beat": "sgu-2",
     "ends": [
-     "go"
+     "word",
+     "play",
+     "left"
     ]
    },
    "dueText": "A Sunday morning, two weeks away",
-   "remind": "\"It's Sunday. Pitch three. Only if you can.\"",
+   "remind": "\"It's Sunday. You said you'd try.\"",
    "kept": {
-    "text": "You said you'd try. She didn't expect you, and you came.",
+    "text": "Her mum had a pound on you not coming. {kidfan.short}'s got it in her sock.",
     "npc": [
      {
       "slot": "kidfan",
@@ -164,7 +170,7 @@
     ]
    },
    "broken": {
-    "text": "\"You said you'd try.\"",
+    "text": "\"He only said try,\" she's telling her mum.",
     "npc": [
      {
       "slot": "kidfan",
@@ -185,12 +191,12 @@
  "beats": [
   {
    "id": "sgu-1",
-   "title": "Older now",
+   "title": "There's parking",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgu-1",
-    "title": "Older now",
+    "title": "There's parking",
     "category": "fans",
     "place": "stadium:car-park",
     "size": "big",
@@ -204,10 +210,9 @@
      ]
     },
     "setup": [
-     "By the car park gate there's a girl in your shirt, taller than you remember, holding a ball instead of a sign. It's {kidfan.name}.",
-     "{if mem(kidfan,'gave-her-the-birthday-shirt')}She's wearing the shirt you gave her for her birthday. It fits now.{/if}",
-     "{if mem(kidfan,'walked-past-her-sign')}You walked past her sign once. She's come back anyway.{/if}",
-     "{if mem(kidfan,'remembered-her')}She knows you'll remember her. You do.{/if}"
+     "There's a girl by the car park gate with a ball under her arm. Last time it was a sign. It's {kidfan.name}.",
+     "{if mem(kidfan,'gave-her-the-birthday-shirt')}She's got the birthday shirt on. It fits now.{/if}",
+     "{if mem(kidfan,'remembered-her')}You got her name right once. She's told everybody.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -215,28 +220,27 @@
       "k1": {
        "who": "kidfan",
        "say": [
-        "\"I play now. Left wing. I've got a trial for the girls' academy, Sunday after next. Would you come? You don't have to say anything. Just stand there.\""
+        "{if mem(kidfan,'walked-past-her-sign')}\"You didn't see the sign that time,\" she says. \"It was quite a small sign.\"{/if}",
+        "\"I play now. Are you busy Sunday? Not this Sunday. The one after. There's parking.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll be there.\"",
-         "tone": "kind",
-         "end": "yes",
-         "promise": "p-her-trial"
+         "id": "why",
+         "label": "\"Sunday? What for?\"",
+         "tone": "calm",
+         "goto": "k2"
         },
         {
-         "id": "wing",
-         "label": "\"Left wing? Show me your left foot.\"",
+         "id": "parking",
+         "label": "\"Parking for what?\"",
          "tone": "confident",
          "goto": "k2"
         },
         {
          "id": "busy",
-         "label": "\"I'll try. Sundays are hard.\"",
-         "tone": "honest",
-         "end": "maybe",
-         "promise": "p-her-try"
+         "label": "\"I'm always busy Sundays.\"",
+         "tone": "cold",
+         "goto": "k3"
         },
         {
          "id": "quiet",
@@ -249,19 +253,69 @@
       "k2": {
        "who": "kidfan",
        "say": [
-        "She does twenty keepy-ups on her left foot in her school shoes, and then flicks it to you."
+        "\"It's a trial. For the girls' academy. You don't have to talk to me or anything. You can stand by the bins.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Sunday after next. I'll be there.\"",
+         "label": "\"I'll stand by the bins.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-her-trial"
         },
         {
          "id": "busy",
-         "label": "\"Good feet. I'll try and come.\"",
+         "label": "\"I'll try.\"",
+         "tone": "calm",
+         "end": "maybe",
+         "promise": "p-her-try"
+        },
+        {
+         "id": "foot",
+         "label": "\"Which foot are you?\"",
+         "tone": "confident",
+         "goto": "k4"
+        }
+       ]
+      },
+      "k3": {
+       "who": "kidfan",
+       "say": [
+        "\"No, that's fine,\" she says, very fast. \"It's only a trial. It's only the girls' academy.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"What time?\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-her-trial"
+        },
+        {
+         "id": "busy",
+         "label": "\"I'll see what I can do.\"",
+         "tone": "calm",
+         "end": "maybe",
+         "promise": "p-her-try"
+        }
+       ]
+      },
+      "k4": {
+       "who": "kidfan",
+       "say": [
+        "She does twenty on her left, in her school shoes. The last one nearly has your wing mirror. \"Sorry,\" she says. \"That's my good one.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Sunday. Go on. By the bins.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-her-trial"
+        },
+        {
+         "id": "busy",
+         "label": "\"I'll try.\"",
          "tone": "calm",
          "end": "maybe",
          "promise": "p-her-try"
@@ -272,7 +326,7 @@
      "ends": {
       "yes": [
        {
-        "text": "She doesn't scream. She nods very hard and walks off and then runs.",
+        "text": "She nods a lot. She walks off, quite normally, as far as the corner. Then you can hear her running.",
         "npc": [
          {
           "slot": "kidfan",
@@ -295,7 +349,7 @@
       ],
       "maybe": [
        {
-        "text": "\"Okay.\" She's heard try before.",
+        "text": "\"Okay,\" she says. \"My dad says that.\"",
         "npc": [
          {
           "slot": "kidfan",
@@ -324,11 +378,11 @@
      }
     ]
    },
-   "hint": "The young fan from the sign"
+   "hint": "A girl with a ball under her arm"
   },
   {
    "id": "sgu-2",
-   "title": "The trial",
+   "title": "Loads of parking",
    "stage": "3d",
    "after": {
     "beat": "sgu-1",
@@ -340,13 +394,13 @@
    "n": 2,
    "event": {
     "id": "arc-sgu-2",
-    "title": "The trial",
+    "title": "Loads of parking",
     "category": "fans",
     "place": "compound:pitch-3",
     "size": "big",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
@@ -355,28 +409,112 @@
      ]
     },
     "setup": [
-     "Sunday, half nine, pitch three at the academy. Forty girls in bibs and a lot of parents with flasks. {kidfan.short} is warming up and keeps looking at the car park."
+     "Sunday, twenty-five to ten, pitch three. It's raining. You're still in the car with the wipers going."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go and stand by the fence.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": "s0",
+     "nodes": {
+      "s0": {
+       "who": "kidfan",
+       "say": [
+        "Forty girls in bibs are warming up. {kidfan.short} isn't. She's by the fence, looking at cars."
+       ],
+       "replies": [
+        {
+         "id": "out",
+         "label": "Get out.",
+         "tone": "kind",
+         "goto": "s1"
+        },
+        {
+         "id": "horn",
+         "label": "Beep the horn.",
+         "tone": "confident",
+         "goto": "s0b"
+        },
+        {
+         "id": "home",
+         "label": "Drive home.",
+         "tone": "cold",
+         "end": "home"
+        }
+       ]
+      },
+      "s0b": {
+       "who": "kidfan",
+       "say": [
+        "All forty of them look round. {kidfan.short} looks at the floor."
+       ],
+       "replies": [
+        {
+         "id": "out",
+         "label": "Get out.",
+         "tone": "kind",
+         "goto": "s1"
+        },
+        {
+         "id": "home",
+         "label": "Reverse out.",
+         "tone": "reckless",
+         "end": "home"
+        }
+       ]
+      },
+      "s1": {
+       "who": "kidfan",
+       "say": [
+        "She comes over to do her boot up. It's done up. \"They've put me right back,\" she says. \"I'm not right back.\""
+       ],
+       "replies": [
+        {
+         "id": "word",
+         "label": "\"Want me to have a word?\"",
+         "tone": "kind",
+         "end": "word"
+        },
+        {
+         "id": "play",
+         "label": "\"Well, be a good right back.\"",
+         "tone": "calm",
+         "end": "play"
+        },
+        {
+         "id": "left",
+         "label": "\"Go left when he's not looking.\"",
+         "tone": "reckless",
+         "end": "left"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "word": [
        {
-        "text": "You stand by the fence with your hood up. She sees you in the first minute. She scores twice with her left and makes the academy.",
+        "text": "{coach.short} listens to you with his hands in his pockets. He moves her to the left. She scores, and she's in. In the car park two of the mums have stopped talking to hers.",
         "effects": {
-         "fans": 2
+         "reputation": -2
         },
         "npc": [
          {
           "slot": "kidfan",
-          "respect": 6,
-          "bond": 12
+          "bond": 10,
+          "respect": 2
          },
          {
           "slot": "coach",
-          "respect": 2
+          "respect": -4
          }
         ],
         "remember": [
@@ -388,79 +526,123 @@
         ],
         "arc": {
          "set": {
-          "trial": 1
+          "trial": 1,
+          "how": "word"
          }
         }
        }
-      ]
-     },
-     {
-      "id": "lie",
-      "label": "Stay in bed.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "play": [
        {
-        "text": "You stay in bed. She has a good game and a bad one. She makes the academy by one place. Nobody tells you until Wednesday.",
+        "text": "She takes every throw-in like she's sending it back to the shop. They keep her. The letter says RIGHT BACK, in capitals.",
         "npc": [
          {
           "slot": "kidfan",
-          "bond": -6
+          "bond": 4,
+          "respect": 8
+         },
+         {
+          "slot": "coach",
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-to-my-trial",
+          "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "trial": 0
+          "trial": 1,
+          "how": "play"
+         }
+        }
+       }
+      ],
+      "left": [
+       {
+        "text": "She's a right back for four minutes. After that she's wherever she likes. {coach.short} shouts at her till she scores. Then he writes something down.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "coach",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-to-my-trial",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "trial": 1,
+          "how": "left"
+         }
+        }
+       }
+      ],
+      "home": [
+       {
+        "text": "On Wednesday there's a note under your wiper. GOT IN. Under that, a lot smaller: saw your car.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "drove-off-from-my-trial",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "trial": 0,
+          "how": "none"
          }
         },
         "promiseBroken": [
          "p-her-trial",
          "p-her-try"
-        ],
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "stayed-in-bed-for-my-trial",
-          "strength": 2
-         }
         ]
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "Her trial for the girls' academy"
+   "hint": "Sunday. You're in the car"
   },
   {
    "id": "sgu-3",
-   "title": "Ten balls on pitch three",
+   "title": "Pitch three, Thursday",
    "stage": "screen",
    "gameScreen": "game",
    "after": {
-    "beat": "sgu-1",
-    "seasons": [
-     1,
-     1
+    "beat": "sgu-2",
+    "weeks": [
+     12,
+     24
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-sgu-3",
-    "title": "Ten balls on pitch three",
+    "title": "Pitch three, Thursday",
     "category": "fans",
     "place": "compound:pitch-3",
     "size": "big",
-    "rarity": "callback",
+    "rarity": "follow-up",
     "template": "talk-scene",
     "screen": "telltale",
     "speaker": "kidfan",
@@ -470,8 +652,7 @@
      ]
     },
     "setup": [
-     "A season on. The girls' academy trains on pitch three after you on Thursdays. {kidfan.short} is waiting by the bag of balls when you come off.",
-     "{if arc.trial==0}She's polite. She calls you by your surname now.{/if}"
+     "Thursday. The girls have got pitch three after you. {kidfan.short}'s sat on the ball bag, so nobody can put it away."
     ],
     "talk": {
      "start": "t1",
@@ -479,25 +660,129 @@
       "t1": {
        "who": "kidfan",
        "say": [
-        "\"Ten balls. I'll call them. If you get more than seven I'll stop asking you for your boots.\""
+        "{if !arc.trial>=1}\"All right, {you.short},\" she says. It used to be your first name.{/if}",
+        "{if arc.how=='word'}\"Everybody says I only got in 'cause of you.\"{/if}",
+        "{if arc.how=='play'}\"I'm still right back,\" she says. \"That's your fault.\"{/if}",
+        "{if arc.how=='left'}\"I've had three warnings,\" she says. \"For positioning.\"{/if}",
+        "\"Ten balls. I shout, you hit. Get seven and I'll stop asking for your boots.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Call them, then.\"",
+         "label": "\"Go on, then.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
-         "id": "easy",
-         "label": "\"Go easy on me.\"",
+         "id": "boots",
+         "label": "\"You've never asked for my boots.\"",
+         "tone": "calm",
+         "goto": "t2"
+        },
+        {
+         "id": "tired",
+         "label": "\"I've just done two hours.\"",
+         "tone": "humble",
+         "goto": "t3"
+        }
+       ]
+      },
+      "c-good": {
+       "who": "kidfan",
+       "say": [
+        "\"{activity.tens}.\" She thinks about it. \"I'm still asking.\""
+       ],
+       "replies": [
+        {
+         "id": "size",
+         "label": "\"What size are you?\"",
+         "tone": "kind",
+         "end": "boots"
+        },
+        {
+         "id": "done",
+         "label": "\"When I've finished with them.\"",
+         "tone": "confident",
+         "end": "good"
+        }
+       ]
+      },
+      "c-poor": {
+       "who": "kidfan",
+       "say": [
+        "\"{activity.tens},\" she says. \"I got eighty last week.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Go on, then. Show me.\"",
+         "tone": "humble",
+         "end": "poor"
+        },
+        {
+         "id": "count",
+         "label": "\"Who was counting?\"",
+         "tone": "confident",
+         "end": "poor"
+        }
+       ]
+      },
+      "c-stop": {
+       "who": "kidfan",
+       "say": [
+        "\"You can't just stop. We're not allowed to stop.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"I'm {you.age}.\"",
+         "tone": "honest",
+         "end": "poor"
+        },
+        {
+         "id": "tell",
+         "label": "\"Don't tell anyone.\"",
+         "tone": "kind",
+         "end": "poor"
+        }
+       ]
+      },
+      "t2": {
+       "who": "kidfan",
+       "say": [
+        "\"I was about to.\" She's put the first one down."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Call it, then.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "eight",
+         "label": "\"Make it eight.\"",
+         "tone": "reckless",
+         "goto": "play"
+        }
+       ]
+      },
+      "t3": {
+       "who": "kidfan",
+       "say": [
+        "\"I've just done double maths.\" She gets up off the bag."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Fair enough. Ten.\"",
          "tone": "humble",
          "goto": "play"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "bath",
+         "label": "\"Ten. Then I'm having a bath.\"",
+         "tone": "calm",
          "goto": "play"
         }
        ]
@@ -506,18 +791,18 @@
        "activity": {
         "mode": "challenge",
         "name": "{kidfan.short}'s ten",
-        "intro": "Pitch three, Thursday. Ten balls, and she calls every one.",
+        "intro": "Pitch three, Thursday. Ten balls. She shouts, you hit.",
         "dials": {
          "rounds": [
           {
            "kind": "call-it",
            "balls": 3,
-           "line": "\"I say the corner, you hit it. Like the coaches do.\""
+           "line": "\"I shout the corner, you hit it. Don't look at me.\""
           },
           {
            "kind": "props",
            "balls": 2,
-           "line": "\"Tyre. Then the bucket. We use a bucket too.\""
+           "line": "\"Tyre. Then the bucket.\""
           },
           {
            "kind": "crossbar",
@@ -534,14 +819,14 @@
           },
           {
            "kind": "double",
-           "line": "\"Last one. Double or nothing. I always do double or nothing.\""
+           "line": "\"Last one. Double or nothing. It's always double or nothing.\""
           }
          ],
          "lines": {
           "hit": "\"Fine.\"",
           "wide": "\"I'd have scored that.\"",
-          "streak3": "\"Okay. You're okay.\"",
-          "wrong": "\"Other corner. I said the other corner.\"",
+          "streak3": "\"Okay. That's annoying.\"",
+          "wrong": "\"Other corner. I said the OTHER corner.\"",
           "double:miss": "\"Ha.\""
          }
         },
@@ -563,7 +848,7 @@
           "\"Seventy.\"",
           "\"Eighty.\"",
           "\"Ninety.\"",
-          "\"And a hundred. I want your boots anyway.\""
+          "\"A hundred. Can I still have the boots?\""
          ]
         }
        },
@@ -581,59 +866,17 @@
          "c-poor"
         ]
        ]
-      },
-      "c-good": {
-       "who": "kidfan",
-       "say": [
-        "\"{activity.tens}.\" She thinks about it. \"I'm still asking for your boots.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"You can have them when I'm done.\"",
-         "tone": "kind",
-         "end": "good"
-        }
-       ]
-      },
-      "c-poor": {
-       "who": "kidfan",
-       "say": [
-        "\"{activity.tens}. I got eighty last week.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Show me, then.\"",
-         "tone": "humble",
-         "end": "poor"
-        }
-       ]
-      },
-      "c-stop": {
-       "who": "kidfan",
-       "say": [
-        "\"You can't stop. We don't stop.\""
-       ],
-       "replies": [
-        {
-         "id": "ok",
-         "label": "\"Fair.\"",
-         "tone": "humble",
-         "end": "poor"
-        }
-       ]
       }
      },
      "ends": {
       "good": [
        {
-        "text": "She writes your score on her hand. On Monday she's done the same drill nine times and beaten it.",
+        "text": "On Monday there's a bib on your peg with a number on it in felt tip. It's one more than yours.",
         "npc": [
          {
           "slot": "kidfan",
-          "respect": 6,
-          "bond": 8
+          "bond": 8,
+          "respect": 6
          }
         ],
         "remember": [
@@ -652,17 +895,45 @@
       ],
       "poor": [
        {
-        "text": "She shows you. She gets eighty. She doesn't say anything, she just picks up the cones.",
+        "text": "She shows you. She gets eighty. She doesn't say anything. She just starts picking the balls up.",
         "npc": [
          {
           "slot": "kidfan",
-          "respect": 2,
-          "bond": 6
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
          "set": {
           "best": "activity.tens"
+         }
+        }
+       }
+      ],
+      "boots": [
+       {
+        "text": "She's a four. You're a nine. She takes them anyway, one on each hand. You drive home in your socks.",
+        "effects": {
+         "matchFitness": -2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 12,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "did-ten-balls-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "best": "activity.tens",
+          "boots": 1
          }
         }
        }
@@ -680,13 +951,19 @@
       "slot": "coach",
       "pick": "coach"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "setupSwap": "Thursday. Her academy's over at your new place for a friendly. {kidfan.short}'s sat on your ball bag, so nobody can put it away."
+     }
     ]
    },
-   "hint": "A season on, she wants ten balls with you"
+   "hint": "She's sat on the ball bag"
   },
   {
    "id": "sgu-4",
-   "title": "The text",
+   "title": "Anyway",
    "stage": "phone",
    "after": {
     "beat": "sgu-1",
@@ -698,7 +975,7 @@
    "n": 4,
    "event": {
     "id": "arc-sgu-4",
-    "title": "The text",
+    "title": "Anyway",
     "category": "fans",
     "place": "home:sofa",
     "size": "big",
@@ -712,7 +989,7 @@
      ]
     },
     "setup": [
-     "A text from a number you don't know. \"It's me. Got your number off my coach. I've been released from the academy. I think I'm going to stop. Sorry. I just wanted to tell you.\""
+     "Your phone goes. It's a number you've never seen."
     ],
     "talk": {
      "start": "x1",
@@ -720,52 +997,60 @@
       "x1": {
        "who": "kidfan",
        "say": [
-        "Three dots for a long time. Then: \"Was I any good? Be honest.\""
+        "\"its {kidfan.short}\" \"got your number off my coach dont tell him\" \"anyway they let me go\"",
+        "{if arc.how=='word'}\"one of the mums said it was only cos of you anyway\"{/if}",
+        "\"was i any good\" \"you can say no\""
        ],
        "replies": [
         {
          "id": "good",
-         "label": "\"You were good. You still are. One club said no.\"",
+         "label": "\"You still are\"",
          "tone": "honest",
          "goto": "x2",
          "told": "still-good"
         },
         {
          "id": "me",
-         "label": "\"I got released at fifteen. Did I ever tell you?\"",
+         "label": "\"They let me go at 15\"",
          "tone": "kind",
          "goto": "x2",
          "told": "released-at-15"
         },
         {
          "id": "ok",
-         "label": "\"Do what makes you happy.\"",
+         "label": "\"Do what makes you happy\"",
          "tone": "calm",
          "end": "stop"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Put the phone down.",
          "silent": true,
-         "end": "stop"
+         "end": "stop",
+         "set": [
+          "quiet"
+         ]
         }
        ]
       },
       "x2": {
        "who": "kidfan",
        "say": [
-        "\"Really?\""
+        "\"really\" \"or are you just saying that\""
        ],
        "replies": [
         {
          "id": "trial",
-         "label": "\"There's an open trial at a club down the road in May. Go.\"",
+         "label": "\"Open trials Tuesday. Ill drive you\"",
          "tone": "brave",
-         "end": "go"
+         "end": "go",
+         "set": [
+          "drive"
+         ]
         },
         {
          "id": "rest",
-         "label": "\"Really. Have a rest, then decide.\"",
+         "label": "\"Have a week off. Then ring me\"",
          "tone": "kind",
          "end": "go"
         }
@@ -775,12 +1060,38 @@
      "ends": {
       "go": [
        {
-        "text": "\"Okay.\" Two days later her coach rings the club down the road. You never find out what he said.",
+        "if": "said:drive",
+        "text": "Tuesday, half five. She's at the bottom of her road with her boots already on. She doesn't say one word on the way there. On the way back you can't get her to stop.",
+        "effects": {
+         "energy": -8
+        },
         "npc": [
          {
           "slot": "kidfan",
-          "respect": 4,
-          "bond": 10
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "talked-me-out-of-stopping",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "quit": 0
+         }
+        }
+       },
+       {
+        "text": "\"ok\" \"a week\" Eight days later your phone goes. \"got in\" \"theyve got floodlights\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 4
          }
         ],
         "remember": [
@@ -799,7 +1110,22 @@
       ],
       "stop": [
        {
-        "text": "\"Okay. Thanks.\" She stops. You see her at the next home game in the stand, in your shirt, with her mates.",
+        "if": "said:quiet",
+        "text": "An hour later it says \"ok\". Next home game she's in the stand with her mates, in your shirt. She's shouting at the left winger.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "quit": 1
+         }
+        }
+       },
+       {
+        "text": "\"ok\" \"thanks\" Next home game she's in the stand with her mates, in your shirt. She's shouting at the left winger.",
         "npc": [
          {
           "slot": "kidfan",
@@ -828,11 +1154,11 @@
      }
     ]
    },
-   "hint": "A season on, she's had enough"
+   "hint": "A number you've never seen"
   },
   {
    "id": "sgu-5",
-   "title": "Her own shirt",
+   "title": "Row C",
    "stage": "phone",
    "after": {
     "beat": "sgu-1",
@@ -844,13 +1170,13 @@
    "n": 5,
    "event": {
     "id": "arc-sgu-5",
-    "title": "Her own shirt",
+    "title": "Row C",
     "category": "fans",
     "place": "compound:reception",
     "size": "big",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
@@ -859,28 +1185,92 @@
      ]
     },
     "setup": [
-     "Years on. An envelope at the training ground with your name on it in handwriting you know.",
-     "{if arc.quit==0}It's a ticket. Women's team, first-team debut, at your ground, Sunday at two. \"Left wing. You're in row C. I'm not doing you a sign.\"{/if}",
-     "{if arc.quit==1}It's a card from {kidfan.short}. She's at university now, studying physio. \"I still come to every game.\"{/if}"
+     "There's an envelope for you at reception. You know the writing. It used to be on a sign."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go to the game.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "kidfan",
+      "pick": "kidfan"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.quit==1",
+      "then": "u1",
+      "else": "v1"
+     },
+     "nodes": {
+      "v1": {
+       "who": "kidfan",
+       "say": [
+        "It's a ticket. Women's first team, Sunday, two o'clock, row C. On the back she's put THERE'S PARKING."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Go.",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "box",
+         "label": "Ask the club for a box instead.",
+         "tone": "confident",
+         "end": "box"
+        },
+        {
+         "id": "miss",
+         "label": "\"Can't do Sunday. Good luck\"",
+         "tone": "honest",
+         "end": "miss"
+        }
+       ]
+      },
+      "u1": {
+       "who": "kidfan",
+       "say": [
+        "It's a card. \"I'm at uni now. I'm doing physio. We've got a skeleton.\" There's a photo of it. It's got your shirt on."
+       ],
+       "replies": [
+        {
+         "id": "foot",
+         "label": "\"Is he any good on the left?\"",
+         "tone": "confident",
+         "end": "card",
+         "set": [
+          "foot"
+         ]
+        },
+        {
+         "id": "peg",
+         "label": "Stick it on your peg.",
+         "tone": "kind",
+         "end": "card"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
        {
-        "if": "arc.quit==0",
-        "text": "Row C. She walks out at your ground in her own shirt with her name on it, and she looks for you in the stand, and finds you. She scores. She points at row C.",
+        "if": "arc.boots==1",
+        "text": "There's a carrier bag on your seat. It's your old boots. There's a note down the left one: STILL TOO BIG. When you look up she's out there, with her own name on her back.",
         "effects": {
-         "fans": 4,
-         "reputation": 3
+         "fans": 2,
+         "reputation": 3,
+         "energy": -4
         },
         "npc": [
          {
           "slot": "kidfan",
-          "respect": 6,
-          "bond": 12
+          "bond": 12,
+          "respect": 6
          }
         ],
         "remember": [
@@ -896,7 +1286,88 @@
         "cutscene": "cs-tunnel"
        },
        {
-        "text": "You write back. She sends a picture of a plastic skeleton with your shirt on it.",
+        "text": "She comes out last, with her own name on her back. She looks along row C till she gets to you. Then she looks at her socks.",
+        "effects": {
+         "fans": 2,
+         "reputation": 3,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-to-my-debut",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "her-shirt"
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ],
+      "box": [
+       {
+        "text": "It's got a carpet and a man with prawns. She comes out and looks all the way along row C. She does it twice.",
+        "effects": {
+         "fame": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "end": "the-ticket"
+        },
+        "cutscene": "cs-quiet-moment",
+        "snub": "kidfan"
+       }
+      ],
+      "miss": [
+       {
+        "text": "On Sunday night she sends you a photo, taken from the pitch. It's row C. There's one empty seat in it.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-ticket"
+        },
+        "cutscene": "cs-sofa-text",
+        "snub": "kidfan"
+       }
+      ],
+      "card": [
+       {
+        "if": "said:foot",
+        "text": "She writes back. \"hes better than you in the air\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "end": "she-stopped"
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "text": "One of the lads wants to know who it is. You tell him it's the new signing.",
+        "effects": {
+         "team": 1
+        },
         "npc": [
          {
           "slot": "kidfan",
@@ -906,60 +1377,13 @@
         "arc": {
          "end": "she-stopped"
         },
-        "cutscene": "cs-tunnel"
-       }
-      ]
-     },
-     {
-      "id": "miss",
-      "label": "You've got a game. Send her a text.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.quit==0",
-        "text": "You send a text at five to two. She scores at twenty past and sends a photo of row C, empty, with a thumbs up.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "the-ticket"
-        },
-        "snub": "kidfan",
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "You send a text. She sends back a photo of her, at the stadium, in the stand.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "she-stopped"
-        },
-        "snub": "kidfan",
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-dressing-room"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "Years on, the girl from the sign"
+   "hint": "There's an envelope at reception"
   }
  ]
 }

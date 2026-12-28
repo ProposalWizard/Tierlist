@@ -130,7 +130,7 @@
   ]
  },
  "s2": {
-  "total": 40.57,
+  "total": 40.45,
   "voice": "guide",
   "on": {
    "L1": 0.0,
@@ -140,14 +140,14 @@
    "L5": 17.93,
    "L6": 23.4,
    "L7": 27.08,
-   "L8": 32.71,
-   "L9": 36.67
+   "L8": 32.59,
+   "L9": 36.54
   },
   "sounds": [
    [
     "match-crowd",
     0,
-    "the room cheers his name, as in the game"
+    "a cheer. Ours: the old screen was silent"
    ],
    [
     "match-crowd",

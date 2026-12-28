@@ -1,8 +1,8 @@
 {
  "id": "arc-the-lucky-scarf",
- "title": "The scarf",
+ "title": "Don't let anybody wash it",
  "owner": "fan",
- "summary": "The old man with the season ticket by the tunnel gives you his scarf. Weeks later he tells you about 1971. A season later he isn't in his seat, and after that his grandson is.",
+ "summary": "The old man who sits by the tunnel wants you to have his scarf. He's had it since 1971. You can't really tell what colour it is. It's lucky, he says, and whatever you do, don't let anybody wash it.",
  "size": "small",
  "about": {
   "who": [
@@ -28,7 +28,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "The scarf stayed in your drawer. You never did find out who {fan.short} meant it for.",
+    "text": "There's nobody in the seat by the tunnel now. The club sells it by the game.",
     "npc": [
      {
       "slot": "fan",
@@ -56,37 +56,36 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-empty-seat-by-the-tunnel",
-   "title": "The seat by the tunnel",
-   "text": "He gave you his scarf. When he died, you put it on his seat."
+   "title": "You did look",
+   "text": "You did look at the label, in the end. It's the other lot's. It's still in your bag. You've not said anything to anybody."
   },
   {
    "id": "just-a-scarf",
-   "title": "Just a scarf",
-   "text": "He gave you his scarf and you put it in a drawer. His son asked about it once."
+   "title": "The other lot's",
+   "text": "It was the other lot's, that scarf. His wife told the lady in the pie shop. He'd sat in with us for fifty years with it round his neck."
   },
   {
    "id": "the-boy-has-it",
-   "title": "The boy has it",
-   "text": "You gave the old man's 1971 scarf to his grandson. The boy sits in the seat by the tunnel now, and he wears it in June."
+   "title": "You can't tell anybody",
+   "text": "He's told you, and his teacher, and the whole of his swimming class. It's still not been washed."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "scf-1-scarf",
-   "title": "Since 1971",
+   "title": "1971",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-scf-1-scarf",
-    "title": "Since 1971",
+    "title": "1971",
     "category": "fans",
     "place": "stadium:tunnel",
     "size": "small",
@@ -103,7 +102,7 @@
      ]
     },
     "setup": [
-     "{fan.name} has had the seat by the tunnel since before your dad was born. After the game he leans over the rail and holds out a scarf so faded you can barely see the colours."
+     "You've had a bad one. {fan.name}'s had the seat by the tunnel since before your dad was born. He's leaning over the rail, and he's got something on the end of his arm. It might be a scarf."
     ],
     "talk": {
      "start": "f1",
@@ -111,7 +110,7 @@
       "f1": {
        "who": "fan",
        "say": [
-        "\"I've had this since 1971. It's been lucky for every good player we've had. You're not one yet, but you might be. Take it.\""
+        "\"Here. Come here. Look. 1971, that. It's lucky.\" You can't really tell what colour it is. \"You need it more than I do, after that.\""
        ],
        "replies": [
         {
@@ -137,7 +136,7 @@
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Put your hand out.",
          "silent": true,
          "end": "took-quiet"
         }
@@ -146,7 +145,33 @@
       "f2": {
        "who": "fan",
        "say": [
-        "\"Don't be soft. My wife's been trying to bin it for fifty years. Take it before she wins.\""
+        "He leans right over. \"That's just it. She keeps trying to wash it. My wife. I had to get it out of the machine on Thursday. With my arm.\""
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take it.",
+         "tone": "kind",
+         "end": "took"
+        },
+        {
+         "id": "what",
+         "label": "\"What's wrong with washing it?\"",
+         "tone": "honest",
+         "goto": "f3"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not hiding your scarf, mate.\"",
+         "tone": "calm",
+         "end": "refused"
+        }
+       ]
+      },
+      "f3": {
+       "who": "fan",
+       "say": [
+        "\"It can't be washed.\" He pushes it at you. \"It just can't, all right? Come on, take it. She's only in the toilet.\""
        ],
        "replies": [
         {
@@ -157,7 +182,7 @@
         },
         {
          "id": "no",
-         "label": "\"Keep it, honestly. It's yours.\"",
+         "label": "\"I'm not hiding your scarf, mate.\"",
          "tone": "calm",
          "end": "refused"
         }
@@ -167,7 +192,7 @@
      "ends": {
       "took": [
        {
-        "text": "It smells of cigarettes and pies. You score the next week and point at the seat by the tunnel. He stands up, which he doesn't do.",
+        "text": "It smells of pies, and a shed. When you look back he's going up the steps two at a time. You've never seen him do that.",
         "effects": {
          "fans": 2
         },
@@ -194,7 +219,7 @@
       ],
       "took-quiet": [
        {
-        "text": "You take it and nod. He sits back down, pleased.",
+        "text": "It smells of pies, and a shed. \"You never got it off me,\" he says.",
         "npc": [
          {
           "slot": "fan",
@@ -218,7 +243,7 @@
       ],
       "refused": [
        {
-        "text": "\"Suit yourself.\" He wears it himself, and gives you a nod every week anyway.",
+        "text": "He puts it down the front of his coat, and does all the buttons up. \"What?\" he says, to somebody behind him.",
         "npc": [
          {
           "slot": "fan",
@@ -244,12 +269,12 @@
      }
     ]
    },
-   "hint": "The old man by the tunnel wants a word"
+   "hint": "The old man by the tunnel's got something for you"
   },
   {
    "id": "scf-1b-1971",
-   "title": "1971",
-   "stage": "phone",
+   "title": "Where is it?",
+   "stage": "3d",
    "after": {
     "beat": "scf-1-scarf",
     "weeks": [
@@ -259,9 +284,9 @@
    },
    "event": {
     "id": "arc-scf-1b-1971",
-    "title": "1971",
+    "title": "Where is it?",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -273,7 +298,9 @@
       "after-match"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{fan.short}'s at the rail. He's been there a while."
+    ],
     "talk": {
      "start": {
       "if": "arc.path=='took'",
@@ -284,54 +311,121 @@
       "t1": {
        "who": "fan",
        "say": [
-        "{fan.short} is at the rail before kick-off. \"Did you wear it, then? Don't lie. My wife says you'll have put it in a drawer.\""
+        "\"Where is it? Has anybody washed it?\""
        ],
        "replies": [
         {
-         "id": "wore",
-         "label": "\"On the bus, every away game.\"",
-         "tone": "honest",
-         "end": "wore"
-        },
-        {
          "id": "bag",
-         "label": "\"It's in my kit bag. Every game.\"",
+         "label": "\"It's in my bag. It's fine.\"",
          "tone": "kind",
-         "end": "bag"
+         "goto": "t2"
         },
         {
          "id": "drawer",
-         "label": "\"It's in a drawer.\"",
+         "label": "\"It's in a drawer, somewhere.\"",
          "tone": "honest",
-         "end": "drawer"
+         "goto": "t2"
+        },
+        {
+         "id": "mum",
+         "label": "\"My mum said she'd give it a go.\"",
+         "tone": "reckless",
+         "goto": "t3"
+        }
+       ]
+      },
+      "t2": {
+       "who": "fan",
+       "say": [
+        "\"Right. Good. She's had the whole house out. I've said I lost it.\" He holds on to the rail. \"She said, how can you lose it, you've had it on since 1971.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why can't it be washed?\"",
+         "tone": "calm",
+         "end": "why"
+        },
+        {
+         "id": "safe",
+         "label": "\"Nobody's washing it.\"",
+         "tone": "kind",
+         "end": "bag"
+        }
+       ]
+      },
+      "t3": {
+       "who": "fan",
+       "say": [
+        "He has to sit down. \"She what?\""
+       ],
+       "replies": [
+        {
+         "id": "joke",
+         "label": "\"I'm joking. It's in my bag.\"",
+         "tone": "kind",
+         "end": "wore"
         }
        ]
       },
       "r1": {
        "who": "fan",
        "say": [
-        "{fan.short} holds out a photo instead. A cup run, 1971, a crowd on a terrace. \"That's me, third from the left. That's the scarf new.\""
+        "His arm's in a bandage. It's round the scarf, underneath. He's got it all wound up in there. \"She's changed the lock on the shed. You couldn't just have it for a week?\""
        ],
        "replies": [
         {
-         "id": "keep",
-         "label": "\"Can I keep this?\"",
+         "id": "week",
+         "label": "\"Go on, then. A week.\"",
          "tone": "kind",
          "end": "photo"
         },
         {
-         "id": "son",
-         "label": "\"You should give it to your son.\"",
-         "tone": "calm",
+         "id": "tell",
+         "label": "\"Just tell her, whatever it is.\"",
+         "tone": "honest",
          "end": "son"
         }
        ]
       }
      },
      "ends": {
+      "why": [
+       {
+        "text": "The tannoy goes. \"I can't hear you,\" he says.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "why"
+         }
+        }
+       }
+      ],
+      "bag": [
+       {
+        "text": "He gives you a mint for it. It's got a bit of the scarf on.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "bag"
+         }
+        }
+       }
+      ],
       "wore": [
        {
-        "text": "\"Good lad.\" He tells you about the cup run of 1971, the whole thing, and you're nearly late out.",
+        "text": "It takes him a good minute. \"That's not funny,\" he says. Then he can't stop laughing. The people behind have to give him some water.",
         "npc": [
          {
           "slot": "fan",
@@ -350,48 +444,12 @@
          "set": {
           "mid": "wore"
          }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "bag": [
-       {
-        "text": "He nods. \"Kit bag's all right. Kit bag's proper.\"",
-        "npc": [
-         {
-          "slot": "fan",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "bag"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "drawer": [
-       {
-        "text": "He laughs until he coughs. \"She was right. Get it out of the drawer.\"",
-        "npc": [
-         {
-          "slot": "fan",
-          "bond": 2,
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "drawer"
-         }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ],
       "photo": [
        {
-        "text": "\"Keep it. I've got the scarf. You've got the proof.\"",
+        "text": "He unwinds it, and it takes some doing. There's a lady sat behind him with a sandwich, watching the pair of you. \"Evening, love,\" he says to her. It's his wife.",
         "npc": [
          {
           "slot": "fan",
@@ -400,14 +458,28 @@
         ],
         "arc": {
          "set": {
-          "mid": "photo"
+          "mid": "week",
+          "path": "took"
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "took-my-scarf",
+          "strength": 3
+         }
+        ]
        }
       ],
       "son": [
        {
-        "text": "\"He's got enough of my rubbish.\" He gives it to you anyway.",
+        "text": "\"I'd sooner tell her I'd killed somebody,\" he says.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 1
+         }
+        ],
         "arc": {
          "set": {
           "mid": "photo"
@@ -426,23 +498,23 @@
      }
     ]
    },
-   "hint": "The old man by the tunnel is waiting"
+   "hint": "The old man by the tunnel's been waiting for you"
   },
   {
    "id": "scf-2-seat",
-   "title": "The seat by the tunnel",
+   "title": "Our scarf",
    "stage": "3d",
    "after": {
     "beat": "scf-1-scarf",
     "seasons": [
      1,
-     2
+     1
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-scf-2-seat",
-    "title": "The seat by the tunnel",
+    "title": "Our scarf",
     "category": "fans",
     "place": "stadium:tunnel",
     "size": "small",
@@ -456,20 +528,19 @@
      ]
     },
     "setup": [
-     "A season on. The seat by the tunnel is empty, with a bunch of flowers on it. {fan.short} died on Tuesday. A man about your dad's age is in the next seat. He's {fan.short}'s son."
+     "There's a bunch of flowers on the seat by the tunnel. {fan.short} died on the Tuesday.",
+     "{if arc.path=='took'}His wife's in the next one, with an empty carrier bag on her knee. \"You've got our scarf. He thought I didn't know.\"{/if}",
+     "{if !arc.path=='took'}His wife's in the next one, with a carrier bag on her knee. It's the scarf. \"He said you wouldn't have it. He said, ask him again.\"{/if}"
     ],
     "choices": [
      {
       "id": "scarf",
-      "label": "{if arc.path=='took'}Put the scarf on his seat before kick-off.{/if}{if !arc.path=='took'}Go over and shake his son's hand.{/if}",
+      "label": "{if arc.path=='took'}\"It's in my bag. D'you want it?\"{/if}{if !arc.path=='took'}\"Go on. Give it here.\"{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='took'",
-        "text": "His son puts his hand on it and leaves it there for the whole first half. The stand claps in the seventy-first minute.",
-        "effects": {
-         "fans": 3
-        },
+        "text": "She holds it up to her face, and then she holds it a long way away. \"Right,\" she says. She puts it in the carrier bag, and ties a knot in it.",
         "npc": [
          {
           "slot": "fan",
@@ -485,86 +556,96 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3,
-          "mark": false
+          "strength": 1
          }
         ],
-        "arc": {
-         "end": "the-empty-seat-by-the-tunnel",
-         "set": {
-          "ended": "the-empty-seat-by-the-tunnel"
-         },
-         "next": "scf-3-grandson",
-         "afterWeeks": [
-          40,
-          60
-         ]
+        "effects": {
+         "fans": 2
         },
-        "book": "scarf-in-the-kit-bag"
+        "arc": {
+         "set": {
+          "mid": "hers"
+         }
+        }
        },
        {
-        "text": "\"He said you were all right,\" his son says. \"From him that was a lot.\"",
+        "text": "She gives it you. She keeps hold of the other end. \"Don't let anybody wash it,\" she says. \"I know. I know.\"",
         "npc": [
          {
           "slot": "fan",
-          "bond": 4
+          "bond": 8
          }
         ],
-        "arc": {
-         "end": "just-a-scarf",
-         "set": {
-          "ended": "just-a-scarf"
-         },
-         "next": "scf-3-grandson",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
         "remember": [
          {
           "slot": "fan",
+          "tag": "took-my-scarf",
+          "strength": 3
+         },
+         {
+          "slot": "fan",
           "tag": "passed-away",
-          "strength": 3,
-          "mark": false
+          "strength": 1
          }
         ],
-        "book": {
-         "tag": "third-from-the-left",
-         "strength": 2
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "set": {
+          "mid": "mine"
+         }
         }
        }
       ]
      },
      {
       "id": "play",
-      "label": "Play the game.",
+      "label": "{if arc.path=='took'}\"What scarf?\"{/if}{if !arc.path=='took'}\"No, you have it. It's yours.\"{/if}",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "{if arc.path=='took'}The scarf is in your kit bag. You touch it before you go out, and you don't tell anyone.{/if}{if !arc.path=='took'}You look at the seat once, on the way out.{/if}",
-        "arc": {
-         "end": "just-a-scarf",
-         "set": {
-          "ended": "just-a-scarf"
-         },
-         "next": "scf-3-grandson",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
+        "if": "arc.path=='took'",
+        "text": "\"No,\" she says. \"He said you'd say that.\" She puts the carrier bag back in her handbag.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
         "remember": [
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3,
-          "mark": false
+          "strength": 1
          }
         ],
-        "book": {
-         "tag": "third-from-the-left",
-         "strength": 2
+        "arc": {
+         "set": {
+          "mid": "mine"
+         }
+        }
+       },
+       {
+        "text": "She holds it up, and she finds the stain. \"Sixty degrees,\" she says.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "passed-away",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "hers"
+         }
         }
        }
       ]
@@ -576,27 +657,34 @@
       "slot": "fan",
       "pick": "fan"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "away:pitch",
+      "setupSwap": "You've called in at your old ground, on the way to the game. There's a bunch of flowers on the seat by the tunnel. {fan.short} died on the Tuesday."
+     }
     ]
    },
-   "hint": "A season on, the seat by the tunnel"
+   "hint": "There's somebody next to the old man's seat"
   },
   {
    "id": "scf-3-grandson",
-   "title": "The grandson",
+   "title": "He's not supposed to say",
    "stage": "3d",
    "after": {
     "beat": "scf-2-seat",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-scf-3-grandson",
-    "title": "The grandson",
+    "title": "He's not supposed to say",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -608,17 +696,18 @@
      ]
     },
     "setup": [
-     "Another season. A boy of eight is in the seat by the tunnel, next to {fan.short}'s son. He's got his grandad's eyebrows and a programme he's holding like a shield."
+     "There's a lad of about eight in the seat by the tunnel. He's got the old man's eyebrows. {if arc.mid=='hers'}He's got the scarf on. It's been washed. It's come up lovely. It's the other lot's.{/if}",
+     "{if arc.mid=='hers'}\"Nan says he got the wrong one. She says he knew.\"{/if}{if !arc.mid=='hers'}He's not looking at you. \"I'm not allowed to ask you about the scarf.\"{/if}"
     ],
     "choices": [
      {
       "id": "give",
-      "label": "{if arc.path=='took'}Bring the scarf and give it to the boy.{/if}{if !arc.path=='took'}Give the boy the photo from 1971.{/if}",
+      "label": "{if arc.mid=='hers'}\"It suits you.\"{/if}{if !arc.mid=='hers'}Get it out of your bag.{/if}",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='took'",
-        "text": "The boy puts it on straight away. It goes round his neck three times. His dad has to look at the pitch for a while.",
+        "if": "!arc.mid=='hers'",
+        "text": "It goes round his neck three times. He waits till his nan's not looking. \"It's the other lot's,\" he says. \"Grandad got the wrong one. You can't tell ANYBODY.\"",
         "effects": {
          "fans": 3
         },
@@ -640,7 +729,7 @@
         }
        },
        {
-        "text": "The boy looks at it for ages. \"Which one's Grandad?\" Third from the left.",
+        "text": "\"It smells of flowers,\" he says. He's not pleased.",
         "npc": [
          {
           "slot": "fan",
@@ -651,28 +740,26 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3,
-          "mark": false
+          "strength": 1
          }
         ],
         "arc": {
          "end": "just-a-scarf"
         },
-        "book": {
-         "tag": "third-from-the-left",
-         "strength": 2
+        "effects": {
+         "fans": 1
         }
        }
       ]
      },
      {
       "id": "keep",
-      "label": "Keep it, and nod to the boy.",
+      "label": "{if arc.mid=='hers'}\"Don't let the stewards see it.\"{/if}{if !arc.mid=='hers'}\"Who said that?\"{/if}",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='took'",
-        "text": "The scarf stays in your kit bag. Every game you touch it on the way out, and the boy watches you do it.",
+        "if": "!arc.mid=='hers'",
+        "text": "He looks at his nan. He looks at your bag. \"You know you can't wash it?\" he says. He won't say why. He goes bright red.",
         "effects": {
          "fans": 3
         },
@@ -682,46 +769,38 @@
           "bond": 6
          }
         ],
-        "remember": [
-         {
-          "slot": "fan",
-          "tag": "took-my-scarf",
-          "strength": 3
-         },
-         {
-          "slot": "fan",
-          "tag": "passed-away",
-          "strength": 3,
-          "mark": false
-         }
-        ],
         "arc": {
          "end": "the-empty-seat-by-the-tunnel"
         },
-        "book": "scarf-in-the-kit-bag"
+        "book": "scarf-in-the-kit-bag",
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "passed-away",
+          "strength": 1
+         }
+        ]
        },
        {
-        "text": "The boy nods back, very seriously, the way his grandad did.",
+        "text": "He has it inside out in about two seconds. You can still read it.",
         "npc": [
          {
           "slot": "fan",
-          "bond": 4
+          "bond": 3
          }
         ],
         "remember": [
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3,
-          "mark": false
+          "strength": 1
          }
         ],
         "arc": {
          "end": "just-a-scarf"
         },
-        "book": {
-         "tag": "third-from-the-left",
-         "strength": 2
+        "effects": {
+         "fans": 1
         }
        }
       ]
@@ -733,9 +812,16 @@
       "slot": "fan",
       "pick": "fan"
      }
+    ],
+    "variants": [
+     {
+      "if": "!sameClub",
+      "place": "away:pitch",
+      "setupSwap": "Your old ground. There's a lad of about eight in the seat by the tunnel. He's got the old man's eyebrows. {if arc.mid=='hers'}He's got the scarf on. It's been washed. It's come up lovely. It's the other lot's.{/if}"
+     }
     ]
    },
-   "hint": "Someone new in the seat by the tunnel"
+   "hint": "Somebody's in the seat by the tunnel"
   }
  ]
 }

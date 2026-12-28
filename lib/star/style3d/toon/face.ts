@@ -21,7 +21,7 @@ import type { Person3D } from "../../people3d";
 import { buildFaceShapes, blendExpressions, NEUTRAL_FACE, type FaceLandmarks, type FaceParams, type ExpressionName } from "../../cutscene/face";
 import { TOON_FACE_LANDMARKS, type ToonFaceLandmarks } from "./faceLandmarks";
 import { TOON_FACE_FILE_LANDMARKS } from "./faceFileLandmarks";
-import { hasToonFaceId } from "./faceIdApply";
+import { wearYourFace } from "./yourFace";
 import type { FaceEmotion } from "./faceId";
 
 type Three = typeof import("three");
@@ -63,7 +63,7 @@ export const TOON_EXPRESSIONS: Record<string, Partial<Record<ExpressionName, num
   determined: { determined: 1 }, focused: { determined: 0.6 }, tense: { determined: 0.5, surprised: 0.15 },
   sad: { disappointed: 0.8, emotional: 0.3 }, crying: { emotional: 1 }, angry: { determined: 1, roar: 0.3 },
   shocked: { surprised: 1 }, disappointed: { disappointed: 1 }, smirk: { smile: 0.55 }, talking: { talk: 1 },
-  shout: { roar: 1 }, "eyes-closed": {}, joy: { joy: 1 }, roar: { roar: 1 }, surprised: { surprised: 1 },
+  shout: { roar: 1 }, whoop: { whoop: 1 }, bellow: { bellow: 1 }, "eyes-closed": {}, joy: { joy: 1 }, roar: { roar: 1 }, surprised: { surprised: 1 },
   emotional: { emotional: 1 }, effort: { effort: 1 }, talk: { talk: 1 },
 };
 
@@ -76,6 +76,8 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   // a body file being judged (bodies.ts TOON_BODY_SETS) has its own face; else the head's
   const lm = TOON_FACE_FILE_LANDMARKS[p.meta.file ?? ""] ?? (p.toonHead ? TOON_FACE_LANDMARKS[p.toonHead] : undefined);
   if (!lm || !p.u.uTfOn || !TOON_FACE_ON.on) return null;
+  // YOU: your own hair, beard and age first (yourFace.ts)
+  if (p.you) wearYourFace(T, p);
   const body = p.body;
   const shared = body.geometry;
   const geo = shared.clone();
@@ -93,41 +95,29 @@ export function addToonFace(T: Three, p: Person3D): ToonFaceRig | null {
   u.uTfMouth.value.set(lm.mouth[0], lm.mouth[1], lm.mouth[2], 0);
   // the head's own paint, made linear like the picture the shader reads
   u.uTfWhite.value = new T.Color(lm.colors.white);
-  u.uTfLidC.value = new T.Color(lm.colors.lid);
+  // (a woman's eyes are made up: a bare lid in the middle of the shadow round them was a pale disc when she blinked)
+  u.uTfLidC.value = new T.Color(lm.colors.lid).multiplyScalar(/^toon-w/.test(String(p.meta.file ?? "")) ? 0.5 : 1);
   u.uTfLash.value = new T.Color(lm.colors.lash);
 
   const state: ToonFaceState = { face: { ...NEUTRAL_FACE }, blink: 0, gaze: [0, 0], talk: 0 };
-  // a drawn face (a FaceId, faceIdApply.ts): the shader draws the brows, lids and mouth from the numbers;
-  // the shapes only carry the skin with them (cheeks up in a smile, the jaw down as the mouth opens)
-  const drawn = hasToonFaceId(p);
   const push = () => {
     const f = state.face;
     const inf = body.morphTargetInfluences!;
     const pos = (x: number) => Math.max(0, x);
     const open = Math.min(1, f.open + state.talk * 0.75);
-    if (drawn) {
-      inf[0] = Math.min(1, pos(f.smile) * 0.3 + f.cheek * 0.35);
-      inf[1] = pos(-f.smile) * 0.25;
-      inf[2] = open * 0.7;
-      inf[3] = f.browUp * 0.25;
-      inf[4] = Math.max(f.browAngry, f.browSad * 0.25) * 0.3;
-      inf[5] = 0;
-      u.uTfOn.value.set(1, Math.min(1, Math.max(0, state.blink)), open, f.wide);
-      u.uFiExA.value.set(f.lid, Math.min(1, f.lidLow + f.cheek * 0.2), state.gaze[0], state.gaze[1]);
-      u.uFiExB.value.set(f.browUp, f.browSad, f.browAngry, f.browAsym ?? 0);
-      u.uFiExC.value.set(f.smile, open, f.wide, f.smirk ?? 0);
-      u.uFiExD.value.set(f.teeth, f.press * (1 - Math.min(1, state.talk)), f.tear, Math.min(1, Math.max(0, state.blink)));
-      return;
-    }
-    inf[0] = Math.min(1, pos(f.smile) * 0.9 + f.cheek * 0.35);
-    inf[1] = pos(-f.smile) * 0.9;
-    // no jaw shape: the opening is drawn over the lips (TOON_FACE), where the jaw shape would carry
-    // the drawing down off the lips with the chin
-    inf[2] = 0;
-    inf[3] = f.browUp;
-    inf[4] = Math.max(f.browAngry, f.browSad * 0.25);
+    // (past 1 on purpose: the shapes are sized for a face with drawn features; a painted one has to move more to read the same)
+    inf[0] = Math.min(2.1, pos(f.smile) * 1.9 + f.cheek * 0.4) * (1 - 0.6 * Math.min(1, f.gape));
+    inf[1] = pos(-f.smile) * 2;
+    // the chin drops a little with the opening (TOON_FACE draws it over the lips, with the lower lip again under it);
+    // a roar (gape) drops it all the way
+    inf[2] = Math.max(f.gape * 1.5, open * 0.55);
+    inf[3] = f.browUp * 1.7 + f.browSad * 0.7;
+    // (brows drawn in and down by the nose; the other way, up in the middle, when he is sad)
+    inf[4] = f.browAngry > 0 ? Math.min(4.6, f.browAngry * 4.2) : -3.2 * f.browSad;
     inf[5] = f.press * (1 - Math.min(1, state.talk));
     u.uTfOn.value.set(1, Math.min(1, Math.max(0, state.blink)), open, f.wide);
+    u.uTfSmile.value = Math.max(-1, Math.min(1, f.smile * 1.2));
+    u.uTfMouth.value.w = Math.min(1, Math.max(0, f.gape));
     // the upper lid heavier with a frown or a sad face (lid < 1); a smile lifts the lower lid
     u.uTfGaze.value.set(state.gaze[0], state.gaze[1], Math.min(1, Math.max(0, 1 + (f.lid - 1) * 0.6)), Math.min(0.6, f.lidLow * 0.5 + f.cheek * 0.2));
   };

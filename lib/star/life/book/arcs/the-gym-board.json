@@ -1,8 +1,8 @@
 {
  "id": "arc-the-gym-board",
- "title": "The board",
+ "title": "Your back went",
  "owner": "hard",
- "summary": "There's a whiteboard in the gym with the club records on it, and one man's name is on four of them. He says nobody has touched his bench in three seasons. A season on, he's leaving, and the board stays.",
+ "summary": "There's a whiteboard in the gym with the club records on it. There's four of them, and they've all got the same name next to them. He set them. He timed them as well. You can have a go, if you want. He's got the stopwatch.",
  "size": "small",
  "about": {
   "who": [
@@ -35,32 +35,33 @@
   }
  ],
  "vars": {
-  "path": "none"
+  "path": "none",
+  "lift": "plank"
  },
  "clocks": [],
  "ends": [
   {
    "id": "on-the-board",
-   "title": "On the board",
-   "text": "Your name is on the gym board, above his."
+   "title": "Bin bags",
+   "text": "It's up in his kitchen. BENCH, SQUAT, ROW, PLANK. Underneath it says MILK, BREAD, BIN BAGS, and that's somebody else's writing."
   },
   {
    "id": "his-board",
-   "title": "His board",
-   "text": "His name is still on the gym board, and he still points at it."
+   "title": "Scroll down",
+   "text": "The screen's up now. It does everybody in order, and you've got to go a long way down for {hard.short}. He still does his own. He does it in the corner, with the stopwatch, and he shouts them out."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "gym-1",
-   "title": "The board",
+   "title": "Three years",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-gym-1",
-    "title": "The board",
+    "title": "Three years",
     "category": "squad",
     "place": "compound:gym",
     "size": "small",
@@ -77,7 +78,7 @@
      ]
     },
     "setup": [
-     "The gym whiteboard: BENCH, SQUAT, ROW, PLANK. {hard.short}'s name is next to all four in blue marker. He's sitting under it, eating a banana, watching you read it."
+     "The whiteboard in the gym. BENCH. SQUAT. ROW. PLANK. It says {hard.short} next to all of them, in blue pen. He's sat underneath it, with a stopwatch round his neck."
     ],
     "talk": {
      "start": "g1",
@@ -85,31 +86,63 @@
       "g1": {
        "who": "hard",
        "say": [
-        "\"Three seasons. Nobody's touched the plank. You want a go? I'll spot you. I'll spot you properly, and all.\""
+        "\"Three years, that's been up there,\" he says. \"Nobody's been near it.\" The pen's on a bit of string. The string's tied to his shorts."
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"The plank. Now.\"",
+         "label": "\"Go on, then. The plank.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
          "id": "bench",
-         "label": "\"The bench.\"",
+         "label": "\"I'll have a go at the bench.\"",
          "tone": "reckless",
-         "goto": "play"
+         "goto": "play",
+         "var": {
+          "lift": "bench"
+         }
+        },
+        {
+         "id": "who",
+         "label": "\"Who did the timing?\"",
+         "tone": "honest",
+         "goto": "g2"
         },
         {
          "id": "no",
-         "label": "\"I'm here for the bike.\"",
+         "label": "\"I'm only here for the bike.\"",
          "tone": "calm",
          "end": "no"
+        }
+       ]
+      },
+      "g2": {
+       "who": "hard",
+       "say": [
+        "\"Well, me,\" he says. \"It's my stopwatch.\" He's got up. He's stretching his arms out, and it's not him that's having a go."
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Right. The plank.\"",
+         "tone": "confident",
+         "goto": "play"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "bench",
+         "label": "\"Right. The bench.\"",
+         "tone": "reckless",
+         "goto": "play",
+         "var": {
+          "lift": "bench"
+         }
+        },
+        {
+         "id": "no2",
+         "label": "\"I'll stick to the bike.\"",
+         "tone": "calm",
          "end": "no"
         }
        ]
@@ -117,8 +150,8 @@
       "play": {
        "activity": {
         "mode": "gym",
-        "name": "The gym board",
-        "intro": "A record on the gym board, with him watching.",
+        "name": "The board",
+        "intro": "One go at his record. He's got the stopwatch.",
         "dials": {},
         "score": "what the game reports",
         "canAbandon": true,
@@ -145,27 +178,65 @@
       "c-good": {
        "who": "hard",
        "say": [
-        "He looks at the clock, then at the board. He wipes his own name off with his thumb. \"Go on, then. Write it.\""
+        "He looks at the stopwatch. He gives it a shake, and he looks at it again. \"Your back went,\" he says. \"Right at the end, that. I'll have to give you a draw.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "Write your name.",
+         "id": "never",
+         "label": "\"It never went.\"",
+         "tone": "fiery",
+         "goto": "c-good2"
+        },
+        {
+         "id": "pen",
+         "label": "\"Give us the pen.\"",
          "tone": "confident",
          "end": "won"
+        },
+        {
+         "id": "draw",
+         "label": "\"A draw, then.\"",
+         "tone": "kind",
+         "end": "draw"
+        }
+       ]
+      },
+      "c-good2": {
+       "who": "hard",
+       "say": [
+        "\"It WENT,\" he says. \"I was stood here. I saw it go.\" He shows you, on himself. He does it four times. It's a different bit of his back every time."
+       ],
+       "replies": [
+        {
+         "id": "pen2",
+         "label": "Get hold of the string.",
+         "tone": "confident",
+         "end": "won"
+        },
+        {
+         "id": "draw2",
+         "label": "\"All right. A draw.\"",
+         "tone": "humble",
+         "end": "draw"
         }
        ]
       },
       "c-poor": {
        "who": "hard",
        "say": [
-        "\"Not even close.\" He finishes his banana."
+        "He's got you sat up before you know about it. He's got his arm round you. \"That was GOOD, that,\" he says. \"Honestly. D'you want some water? I'll get you some water.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Next season.\"",
+         "id": "close",
+         "label": "\"Was I close?\"",
          "tone": "humble",
+         "end": "lost"
+        },
+        {
+         "id": "again",
+         "label": "\"I'm going again.\"",
+         "tone": "fiery",
          "end": "lost"
         }
        ]
@@ -173,14 +244,20 @@
       "c-stop": {
        "who": "hard",
        "say": [
-        "\"Pulled up. Happens.\""
+        "\"Cramp,\" he says. He's got hold of your leg, and he's smiling at it. \"It'll be cramp. It looks like cramp.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Next season.\"",
-         "tone": "humble",
-         "end": "lost"
+         "id": "not",
+         "label": "\"It's not cramp.\"",
+         "tone": "honest",
+         "end": "stopped"
+        },
+        {
+         "id": "yes",
+         "label": "\"Yeah. Cramp.\"",
+         "tone": "lie",
+         "end": "stopped"
         }
        ]
       }
@@ -188,13 +265,14 @@
      "ends": {
       "won": [
        {
-        "text": "Your name in blue marker next to one of the four. He takes a photo of it for his records.",
+        "text": "He won't untie it. So you've got to put your name up there with him on the other end, stood a foot away from you, looking at the ceiling. \"Terrible writing,\" he says.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "hard",
+          "bond": -3,
           "respect": 6
          }
         ],
@@ -212,9 +290,26 @@
         }
        }
       ],
+      "draw": [
+       {
+        "text": "He puts you in underneath him, in brackets. He takes his time over it. \"See, I'd have WANTED that, if it was me,\" he says. By dinner time it's a draw that he let you have.",
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 8,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "draw"
+         }
+        }
+       }
+      ],
       "lost": [
        {
-        "text": "He makes you write your number under his, smaller.",
+        "text": "He doesn't say. He's ever so nice about it. He puts your name up, right at the bottom, next to the number for the man who does the drinks machine. \"There,\" he says. \"You're on it now.\"",
         "npc": [
          {
           "slot": "hard",
@@ -228,9 +323,25 @@
         }
        }
       ],
+      "stopped": [
+       {
+        "text": "It goes up on the board. It's got your name, and then it says CRAMP. He's put the date.",
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "cramp"
+         }
+        }
+       }
+      ],
       "no": [
        {
-        "text": "\"Bike's good,\" he says. It isn't a compliment.",
+        "text": "\"Bike's free,\" he says. You do twenty minutes on it. He comes over at the end, and he bends down, and he has a look at the plug. \"That's not even on, that,\" he says.",
         "npc": [
          {
           "slot": "hard",
@@ -257,25 +368,25 @@
      }
     ]
    },
-   "hint": "The gym record board"
+   "hint": "There's a board up in the gym"
   },
   {
    "id": "gym-2",
-   "title": "His last day",
+   "title": "It does its own counting",
    "stage": "3d",
    "after": {
     "beat": "gym-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-gym-2",
-    "title": "His last day",
+    "title": "It does its own counting",
     "category": "squad",
-    "place": "compound:gym",
+    "place": "compound:car-park",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -287,79 +398,9 @@
      ]
     },
     "setup": [
-     "A season on. {hard.short} is leaving in the summer. He's in the gym with the marker in his hand, looking at the board.",
-     "{if arc.path=='won'}Your name is still on it.{/if}"
+     "Ten to seven, the training ground car park. {if !sameClub}It's your old one. You left your trainers. {/if}There's a whiteboard coming along behind the cars, all by itself. BENCH. SQUAT. ROW. PLANK. It's got trainers on."
     ],
-    "choices": [
-     {
-      "id": "leave",
-      "label": "\"Leave it how it is.\"",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='won'",
-        "text": "He leaves it. He writes \"BEAT THIS\" under your name and goes.",
-        "npc": [
-         {
-          "slot": "hard",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "on-the-board"
-        },
-        "cutscene": "cs-drive-past"
-       },
-       {
-        "text": "He leaves it. His name stays on all four, and the new lads read it every morning.",
-        "npc": [
-         {
-          "slot": "hard",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "his-board"
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ]
-     },
-     {
-      "id": "wipe",
-      "label": "\"Wipe it clean for the new lot.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='won'",
-        "text": "He wipes everything except your line.",
-        "npc": [
-         {
-          "slot": "hard",
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "on-the-board"
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "He wipes everything off except his plank.",
-        "npc": [
-         {
-          "slot": "hard",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "his-board"
-        },
-        "cutscene": "cs-handshake"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -367,9 +408,157 @@
       "pick": "squad",
       "order": "best"
      }
-    ]
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "hard",
+       "say": [
+        "\"You've not seen me,\" says the whiteboard."
+       ],
+       "replies": [
+        {
+         "id": "morning",
+         "label": "\"Morning, {hard.short}.\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "where",
+         "label": "\"Where are you off with that?\"",
+         "tone": "honest",
+         "goto": "p2"
+        },
+        {
+         "id": "walk",
+         "label": "Keep walking.",
+         "tone": "cold",
+         "end": "walk"
+        }
+       ]
+      },
+      "p2": {
+       "who": "hard",
+       "say": [
+        "He puts it down. He's pouring with sweat. \"They're getting a SCREEN,\" he says. \"For the gym. It does its own COUNTING.\" He tries the board in the back of his car. He tries it the other way up.",
+        "{if arc.path=='won'}\"You can have your name off it,\" he says. \"If that's what you're bothered about.\"{/if}",
+        "{if arc.path=='draw'}\"You're ON it, look,\" he says. \"In the brackets.\"{/if}{if arc.path=='lost'}\"You're ON it, look,\" he says. \"By the drinks machine.\"{/if}{if arc.path=='cramp'}\"You're ON it, look,\" he says. \"CRAMP.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "lift",
+         "label": "Get hold of the other end.",
+         "tone": "kind",
+         "end": "carry"
+        },
+        {
+         "id": "been",
+         "label": "\"Have you had a go on the screen?\"",
+         "tone": "honest",
+         "goto": "p3"
+        },
+        {
+         "id": "back",
+         "label": "\"Put it back, mate.\"",
+         "tone": "cold",
+         "end": "back"
+        }
+       ]
+      },
+      "p3": {
+       "who": "hard",
+       "say": [
+        "He has a good look round the car park. \"Once,\" he says. \"It said SEVEN.\" He tries the board on the roof. It comes down the other side."
+       ],
+       "replies": [
+        {
+         "id": "seven",
+         "label": "\"Seven's really good.\"",
+         "tone": "lie",
+         "end": "seven"
+        },
+        {
+         "id": "lift2",
+         "label": "Get hold of the other end.",
+         "tone": "kind",
+         "end": "carry"
+        },
+        {
+         "id": "back2",
+         "label": "\"Seven WHAT?\"",
+         "tone": "honest",
+         "end": "back"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "carry": [
+       {
+        "text": "It won't go in yours either, so you walk it to his. It's a mile and a half. You've got the front end. A woman at the bus stop reads it all the way along as it goes past. They've started without you when you get back.",
+        "effects": {
+         "energy": -5,
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 12,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "on-the-board"
+        }
+       }
+      ],
+      "walk": [
+       {
+        "text": "You keep walking. Behind you, it's having a go at getting in a car. There's a bang. Then there's somebody saying sorry to a car.",
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "on-the-board"
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "He picks it up and he carries it back in again. He's had it up against his chest all this way, and some of it's come off on him. TAUQS, it says. He goes in for his breakfast like that.",
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "end": "his-board"
+        }
+       }
+      ],
+      "seven": [
+       {
+        "text": "\"Is it?\" he says. He stands there. Then he picks the board up, and it goes back in, trainers first. When you get to the gym he's having another go on the screen. SIX, it says.",
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "his-board"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the gym board"
+   "hint": "Somebody's in before you"
   }
  ]
 }

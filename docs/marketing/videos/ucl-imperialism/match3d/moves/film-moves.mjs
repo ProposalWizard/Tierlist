@@ -118,11 +118,18 @@ if (info.missing.length) console.log("clips missing on the body (shown as idle):
 await page.waitForTimeout(+flag("settle", "4000"));
 console.log(`ready in ${((Date.now() - T0) / 1000).toFixed(0)} s`);
 const A0 = +flag("from", "0"), A1 = Math.min(track.frames.length, +flag("to", String(track.frames.length))), every = +flag("every", "1");
+// --slow-every=2: in a replay (slow motion) only every second picture is drawn, and the edit holds each one for two (25 Dec 2026)
+const slow = +flag("slow-every", "1"), skipSlow = []; if (slow > 1) { let k = 0, was = ""; track.frames.forEach((f, i) => { const seg = String(f.label ?? "").split(" ")[0]; k = seg === was ? k + 1 : 0; was = seg; skipSlow[i] = seg.startsWith("replay") && k % slow !== 0; }); }
 const t1 = Date.now();
-let n = 0;
+let n = 0, last = -1;
+const cutBetween = (a, b) => { if (a < 0) return true; for (let k = a + 1; k <= b; k++) { const p = track.frames[k - 1], q = track.frames[k]; if (p.label !== q.label) return true; const u = p.cam3, v = q.cam3; if (u && v && Math.hypot(...[0, 1, 2].map((i) => u.pos[i] - v.pos[i])) > 1.2) return true; } return false; };
 for (let i = A0; i < A1; i++) {
   const f = `${out}/f${String(i).padStart(4, "0")}.jpg`;
-  if ((i - A0) % every || fs.existsSync(f)) continue;
+  if ((i - A0) % every || skipSlow[i] || fs.existsSync(f)) continue;
+  // IMP_WARM=1: the very first picture has no shadows yet (30% brighter) and the first one after a camera cut has a dark stand, both for
+  // exactly one picture (MEASURED, 25 Dec 2026): that picture is drawn twice and the first one is thrown away
+  if (process.env.IMP_WARM === "1" && cutBetween(last, i)) await page.evaluate((i) => window.__moves.frame(i), i);
+  last = i;
   await page.evaluate((i) => window.__moves.frame(i), i);
   await page.screenshot({ path: f, type: "jpeg", quality: 90, timeout: 240000 });
   n++;

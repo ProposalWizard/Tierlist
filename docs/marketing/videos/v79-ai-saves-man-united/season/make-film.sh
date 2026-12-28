@@ -19,6 +19,7 @@ OUT=/home/user/Tierlist/.recordings/v79-ai-saves-man-united; D="$OUT/season/$MOD
 T0=$(date +%s); LAST=$T0; step() { local n; n=$(date +%s); [ -n "${NAME:-}" ] && echo "   $NAME took $(( (n-LAST)/60 )) min $(( (n-LAST)%60 )) s" | tee -a "$D/times.txt"; LAST=$n; NAME="$1"; [ -n "$1" ] && echo "$(date -u +%H:%M:%S)  $1"; return 0; }
 [ "$(df --output=avail -k / | tail -1)" -gt 500000 ] || { echo "STOP: less than 500 MB of disk is free."; exit 1; }
 : > "$D/times.txt"
+[ -d "$OUT/tools3d" ] || bash film/tools3d.sh   # our own copy of the 3D tools is not in git: put it back if this machine does not have it
 
 step "the seasons"
 if [ "$MODE" = real ]; then

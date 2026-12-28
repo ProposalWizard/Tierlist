@@ -9,8 +9,8 @@
  * account, which only works once Supabase's "Allow anonymous sign-ins" is on.
  * Plan: docs/plans/2026-10-25/guest-accounts-plan.md.
  *
- * ?shot=landing:<slug> or ?shot=prompt:<variant> draws one screen alone, full
- * size, for screenshots.
+ * ?shot=landing:<slug>, ?shot=prompt:<variant> or ?shot=signin draws one screen
+ * alone, full size, for screenshots.
  */
 
 import { useEffect, useState } from "react";
@@ -29,6 +29,10 @@ import { GuestSaveSheet, type GuestSaveVariant } from "@/components/guest/GuestS
 import { guestAccountsOn, isGuestUser, turnstileSiteKey } from "@/lib/guest/config";
 import { startGuest, upgradeGuestWithGoogle } from "@/lib/guest/start";
 import { createClient } from "@/lib/supabase/client";
+import ReadyList from "./ReadyList";
+import SignInScreen from "@/components/star/menu/SignInScreen";
+import GuestPlayButton from "@/components/guest/GuestPlayButton";
+import BackupCard from "@/components/star/BackupCard";
 
 const VARIANTS: { key: GuestSaveVariant; name: string }[] = [
   { key: "first-match", name: "After the first match" },
@@ -54,7 +58,7 @@ function firstClubTalk(c: Campaign, seed = SAMPLE_SEED) {
   const offer = scoutedOfferForTrial(trial);
   const talk = managerTalkFor({
     trial, club: offer.club, division: offer.division, clubStrength: offer.strength,
-    playerFirstName: c.player.firstName, rng: mulberry32(seed ^ 0x1a9b3), scoutNouns: true,
+    playerFirstName: c.player.firstName, rng: mulberry32(seed ^ 0x1a9b3),
   });
   return { offer, talk };
 }
@@ -115,6 +119,9 @@ export default function StarGuestDevPage() {
     if (c) return <FirstClub campaign={c} />;
   }
 
+  if (shot === "signin") return <SignInScreen next="/star-guest-dev" guest={<GuestPlayButton />} />;
+  if (shot === "settings") return <div className="min-h-screen bg-gray-900 p-4"><BackupCard title="Save your careers" note="You're playing as a guest. Clear this browser and they're gone. Free, one tap." button="Save with Google" onPress={noop} /></div>;
+
   const tryGuest = async () => {
     setResult("Starting…");
     const r = await startGuest({ campaign: "test-page", landing: "/star-guest-dev" });
@@ -133,7 +140,7 @@ export default function StarGuestDevPage() {
           <Label>Guest accounts on this build</Label>
           <p className="text-2xl font-black">{guestAccountsOn() ? "ON" : "OFF"}</p>
           <Note>{guestAccountsOn()
-            ? "Players see Play now on the game's sign-in screen, the /play/ pages work, and guests get the Save your career prompt."
+            ? "Once the game is open, players see Play now on the game's sign-in screen, the /play/ pages work, and guests get the Save your career prompt."
             : "Nothing guest-related shows on the site. Everything below is a preview only."}</Note>
           <Label>Bot check (Turnstile)</Label>
           <p className="font-bold">{turnstileSiteKey() ? "Set up" : "Not set up"}</p>
@@ -153,6 +160,15 @@ export default function StarGuestDevPage() {
           </div>
         </Panel>
       </PanelGrid>
+
+      <ReadyList />
+
+      <Panel title="The signed-out screen, and Settings" note="with guest play on">
+        <div className="flex flex-wrap gap-2">
+          <Btn href="/star-guest-dev?shot=signin">Play now screen</Btn>
+          <Btn href="/star-guest-dev?shot=settings">Settings card</Btn>
+        </div>
+      </Panel>
 
       <Panel title="Ad landing pages" note="lib/campaigns.ts">
         <div className="flex flex-wrap gap-4">

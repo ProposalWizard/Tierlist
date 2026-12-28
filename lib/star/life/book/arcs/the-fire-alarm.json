@@ -1,8 +1,8 @@
 {
  "id": "arc-the-fire-alarm",
- "title": "Three in the morning",
+ "title": "It's a panini press",
  "owner": "roomie",
- "summary": "Three in the morning before an away game and the hotel fire alarm goes off. Twenty-two footballers in a car park in towels. It was your room-mate and his toastie maker. A season on, the same hotel.",
+ "summary": "Three in the morning, and you're all out in the hotel car park, in towels. Your room-mate's left his phone behind, and his wallet, and his shoes. He's saved one thing. It's still hot. The gaffer's coming down the line, and he's smelling people.",
  "size": "small",
  "about": {
   "who": [
@@ -40,27 +40,27 @@
  "ends": [
   {
    "id": "took-the-blame",
-   "title": "Took the blame",
-   "text": "You took the blame for the toastie maker. The hotel has a sign about it now."
+   "title": "Two slices",
+   "text": "There's a sign up in that hotel, with your name on it. You've had bread under your door twice since."
   },
   {
    "id": "he-owned-up",
-   "title": "He owned up",
-   "text": "Your room-mate set off a hotel fire alarm with a toastie maker, and he owned up to it."
+   "title": "Laundry",
+   "text": "He had to pay the hotel himself. He's put it down as laundry."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fal-1",
-   "title": "The car park",
+   "title": "Cheese",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fal-1",
-    "title": "The car park",
+    "title": "Cheese",
     "category": "squad",
-    "place": "away:hotel",
+    "place": "away:car-park",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,20 +72,63 @@
      ]
     },
     "setup": [
-     "Three in the morning, the night before an away game. The hotel fire alarm. Twenty-two of you in the car park in towels and one dressing gown. {roomie.short} is next to you, and you both know the toastie maker is in your room."
+     "Three in the morning, the night before a game. The fire alarm's gone, and you're all out in the hotel car park, in towels."
     ],
     "talk": {
      "start": "f1",
      "nodes": {
       "f1": {
+       "who": "roomie",
+       "say": [
+        "{roomie.short}'s left his phone behind, and his wallet, and his shoes. He's got something under his towel. \"Don't knock it,\" he says. \"It's still hot.\""
+       ],
+       "replies": [
+        {
+         "id": "saved",
+         "label": "\"You SAVED it?\"",
+         "tone": "honest",
+         "goto": "f2",
+         "set": [
+          "saved"
+         ]
+        },
+        {
+         "id": "toast",
+         "label": "\"Is that the toastie maker?\"",
+         "tone": "calm",
+         "goto": "f2"
+        }
+       ]
+      },
+      "f2": {
+       "who": "roomie",
+       "say": [
+        "\"It's a PANINI press,\" he says. {if said:saved}\"It was forty quid.\"{/if} The gaffer's coming down the line, in his pyjamas and his big coat. He's smelling people."
+       ],
+       "replies": [
+        {
+         "id": "shoes",
+         "label": "\"You left your SHOES.\"",
+         "tone": "honest",
+         "goto": "f3"
+        },
+        {
+         "id": "still",
+         "label": "\"Right. Just stand still.\"",
+         "tone": "calm",
+         "goto": "f3"
+        }
+       ]
+      },
+      "f3": {
        "who": "manager",
        "say": [
-        "The gaffer is walking along the line with his coat over his pyjamas. \"Somebody had something in their room. I'll find out. Tell me now and it's cheaper.\""
+        "He gets to you. He has a smell. \"Cheese,\" he says."
        ],
        "replies": [
         {
          "id": "me",
-         "label": "\"It was me, gaffer.\"",
+         "label": "\"Yeah. That's me, gaffer.\"",
          "tone": "brave",
          "end": "me"
         },
@@ -97,14 +140,8 @@
         },
         {
          "id": "nothing",
-         "label": "\"No idea.\"",
+         "label": "\"It's my aftershave.\"",
          "tone": "lie",
-         "end": "nothing"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
          "end": "nothing"
         }
        ]
@@ -113,19 +150,16 @@
      "ends": {
       "me": [
        {
-        "text": "\"Fined. Bed.\" {roomie.short} doesn't say anything on the way up. In the morning there's a toastie on your bed with a note: \"Owe you.\"",
+        "text": "\"Fined,\" he says. \"Bed.\" {roomie.short} doesn't say a word, all the way up. There's half a toastie on your pillow in the morning. He's had the middle out of it.",
         "effects": {
          "boss": -1,
-         "team": 2
+         "moneyWeeks": -0.2
         },
         "npc": [
          {
           "slot": "roomie",
-          "bond": 12
-         },
-         {
-          "slot": "manager",
-          "respect": 2
+          "bond": 10,
+          "respect": 3
          }
         ],
         "remember": [
@@ -139,20 +173,17 @@
          "set": {
           "path": "me"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "look": [
        {
-        "text": "{roomie.short} puts his hand up. \"Mine.\" The gaffer fines him, and everybody calls him Toastie for a year.",
-        "effects": {
-         "team": 1
-        },
+        "text": "{roomie.short} drops it. It goes on his foot. He's a lot louder than the alarm was. \"Found it,\" says the gaffer.",
         "npc": [
          {
           "slot": "roomie",
-          "bond": -2
+          "bond": -3,
+          "grudge": 3
          },
          {
           "slot": "manager",
@@ -163,32 +194,30 @@
          "set": {
           "path": "him"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "nothing": [
        {
-        "text": "The fire brigade finds it in four minutes. The gaffer fines the whole room, both of you, double.",
+        "text": "\"Is it?\" says the gaffer. He has another smell. \"Run round the car park till it wears off.\" That's the pair of you. It wears off at about half past four.",
         "effects": {
-         "boss": -2
+         "energy": -8
         },
         "npc": [
          {
           "slot": "roomie",
-          "bond": 4
+          "bond": 5
          },
          {
           "slot": "manager",
-          "respect": -2
+          "respect": -1
          }
         ],
         "arc": {
          "set": {
           "path": "both"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      }
@@ -207,114 +236,39 @@
      }
     ]
    },
-   "hint": "The hotel fire alarm"
+   "hint": "The hotel fire alarm's gone off"
   },
   {
    "id": "fal-2",
-   "title": "The same hotel",
+   "title": "I'm only checking the rooms",
    "stage": "3d",
    "after": {
     "beat": "fal-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fal-2",
-    "title": "The same hotel",
+    "title": "I'm only checking the rooms",
     "category": "squad",
     "place": "away:hotel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
-    "speaker": "roomie",
+    "screen": "telltale",
+    "speaker": "manager",
     "trigger": {
      "when": [
       "home:evening"
      ]
     },
     "setup": [
-     "A season on. The same hotel, the same away trip. There's a laminated sign in reception now: NO TOASTIE MAKERS. Somebody has drawn a face on it that looks a lot like {roomie.short}.",
-     "{if arc.path=='me'}The receptionist recognises you.{/if}"
+     "Another hotel, the night before another game. It's gone eleven. There's a knock. It's the gaffer, in his pyjamas."
     ],
-    "choices": [
-     {
-      "id": "laugh",
-      "label": "Take a photo of the sign.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='me'",
-        "text": "You post it. {roomie.short} comments \"no comment\". The gaffer likes it, which nobody can explain.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "took-the-blame"
-        }
-       },
-       {
-        "text": "You post it. {roomie.short} comments \"it was a panini\".",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "he-owned-up"
-        }
-       }
-      ]
-     },
-     {
-      "id": "bag",
-      "label": "Check {roomie.short}'s bag.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.path=='me'",
-        "text": "There's a toastie maker in it. Of course there is. You put it in the hotel safe.",
-        "effects": {
-         "team": 1
-        },
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "took-the-blame"
-        }
-       },
-       {
-        "text": "There's a panini press in it. He says it's different. You make him leave it in the coach.",
-        "npc": [
-         {
-          "slot": "roomie",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "he-owned-up"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -326,9 +280,196 @@
       "slot": "manager",
       "pick": "manager"
      }
-    ]
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "manager",
+       "say": [
+        "\"I'm only checking the rooms,\" he says. He's got two slices of bread."
+       ],
+       "replies": [
+        {
+         "id": "bread",
+         "label": "\"What's the bread for?\"",
+         "tone": "honest",
+         "goto": "g2",
+         "set": [
+          "bread"
+         ]
+        },
+        {
+         "id": "in",
+         "label": "\"Oh. Come in, gaffer.\"",
+         "tone": "kind",
+         "goto": "g2"
+        }
+       ]
+      },
+      "g2": {
+       "who": "manager",
+       "say": [
+        "{if said:bread}\"What bread?\" he says.{/if} He looks in the wardrobe. He looks under the beds.",
+        "{if !sameClub}\"Your last place told me about you,\" he says.{/if}{if sameClub && arc.path=='both'}He has a smell of you, on the way past. {/if}{if sameClub}\"That thing,\" he says.{/if}",
+        "\"You've not still got it, have you?\"{if sameClub && roomie.goals>=0} There's a voice from the bathroom. \"It's a PANINI press.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "cheese",
+         "label": "\"D'you want cheese in it?\"",
+         "tone": "kind",
+         "goto": "g3"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not allowed it, gaffer.\"",
+         "tone": "cold",
+         "end": "press"
+        }
+       ]
+      },
+      "g3": {
+       "who": "manager",
+       "say": [
+        "Ten past one. The car park. It's raining, and you're all in towels. The gaffer's right down at the far end of the line. He's not smelling anybody. The hotel man wants to know whose it was."
+       ],
+       "replies": [
+        {
+         "id": "mine",
+         "label": "\"Sorry. It was mine.\"",
+         "tone": "kind",
+         "end": "mine"
+        },
+        {
+         "id": "him",
+         "label": "Look at the gaffer.",
+         "tone": "honest",
+         "end": "him"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "mine": [
+       {
+        "if": "sameClub && roomie.goals>=0",
+        "text": "You've got to pay for a curtain. The gaffer's looking straight in front of him. He's got butter on his chin.",
+        "effects": {
+         "moneyWeeks": -0.5,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "roomie",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-the-cheese-was-his",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "took-the-blame"
+        }
+       },
+       {
+        "text": "You've got to pay for a curtain. The gaffer's looking straight in front of him. He's got butter on his chin.",
+        "effects": {
+         "moneyWeeks": -0.5,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-the-cheese-was-his",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "took-the-blame"
+        }
+       }
+      ],
+      "him": [
+       {
+        "if": "sameClub && roomie.goals>=0",
+        "text": "\"All RIGHT,\" says the gaffer. He puts his hand up. Nobody knows where to look. \"Fined,\" says {roomie.short}. \"Bed.\"",
+        "effects": {
+         "team": 3,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -3,
+          "grudge": 3
+         },
+         {
+          "slot": "roomie",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "he-owned-up"
+        }
+       },
+       {
+        "text": "\"All RIGHT,\" says the gaffer. He puts his hand up. Nobody knows where to look. \"Fined,\" says somebody at the back. \"Bed.\"",
+        "effects": {
+         "team": 3,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "end": "he-owned-up"
+        }
+       }
+      ],
+      "press": [
+       {
+        "text": "\"Good,\" he says. \"Good. I was only checking.\" He takes his bread away with him. The alarm goes at ten to one. He'd had a go in the trouser press.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "end": "he-owned-up"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the same hotel"
+   "hint": "There's a knock at the hotel door"
   }
  ]
 }

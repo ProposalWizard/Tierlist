@@ -271,6 +271,9 @@ async function shoot(r: Rig, look: HeadshotLook, frame: HeadshotFrame = "head", 
     ...(look.grey !== undefined ? { grey: look.grey } : {}),
     ...(look.cut ? { hairCut: ((c) => ({ scalp: c[0], beard: c[1], stubble: c[2], pattern: c[3] }))(look.cut.split(",").map(Number)), browDark: look.browDark ?? 0 } : {}),
   });
+  // your barber's hairstyle on (or off again: one man per head, his hair changes hands), before the draw
+  const { wearHairOn, yourHairOf } = await import("../style3d/toon/yourHair");
+  if (look.mesh || yourHairOf(p)) await wearHairOn(T, p, look.mesh ?? null);
   p.root.updateMatrixWorld(true);
   // the camera: the same lens, distance and angle every time, aimed at his head (he is never resized)
   const head = new T.Vector3();

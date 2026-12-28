@@ -1,8 +1,8 @@
 {
  "id": "arc-the-penalty-taker",
- "title": "The penalty",
+ "title": "The garage door",
  "owner": "striker",
- "summary": "You win a penalty and the team's top scorer takes the ball off you. The coach settles it on the training ground: ten each, him in goal. The next real one. A season on, whose name is on the board.",
+ "summary": "A team-mate shows you a photo of his nan's garage door. There's a dent in it from when he was six. He'd like you to know that, before anybody wins a penalty. The coach goes in goal to settle it, ten each. Then the door turns up at training.",
  "size": "medium",
  "about": {
   "who": [
@@ -50,33 +50,32 @@
  "ends": [
   {
    "id": "your-penalties",
-   "title": "Your penalties",
-   "text": "You won the penalties off the top scorer, in front of everyone, on a Thursday. He still says he let you."
+   "title": "Yours",
+   "text": "If you ask him, they're yours. He's told his nan it's only till you get bored."
   },
   {
    "id": "his-penalties",
-   "title": "His penalties",
-   "text": "The top scorer kept the penalties. He's scored most of them. You still think about the one he took off you."
+   "title": "His",
+   "text": "They're his. The door's back up at his nan's. She's had the dent taken out."
   },
   {
    "id": "shared",
-   "title": "Shared",
-   "text": "You and the top scorer take a penalty each, in turn. The gaffer thinks it's mad. It works."
+   "title": "Turns",
+   "text": "His nan keeps a list of whose go it is. It's in chalk, on the garage door. It's been his go for a month."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "ptk-1-ball",
-   "title": "The ball",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "The dent",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ptk-1-ball",
-    "title": "The ball",
+    "title": "The dent",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "stadium:dressing-room",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -88,7 +87,7 @@
      ]
     },
     "setup": [
-     "You won the penalty. You were about to put it down when {striker.name} took the ball out of your hands. He scored, just, off the keeper's glove."
+     "Everybody else has gone for a shower. {striker.short} sits down next to you and gets his phone out."
     ],
     "talk": {
      "start": "s1",
@@ -96,24 +95,50 @@
       "s1": {
        "who": "striker",
        "say": [
-        "In the dressing room, still in his boots. \"I'm on them. I've always been on them. Don't take it personal.\""
+        "\"Look at that.\" It's a photo of a garage door. \"See the dent? Bottom corner. I was six.\""
+       ],
+       "replies": [
+        {
+         "id": "pens",
+         "label": "\"Is this about the pens?\"",
+         "tone": "honest",
+         "goto": "s2"
+        },
+        {
+         "id": "nice",
+         "label": "\"Nice garage.\"",
+         "tone": "calm",
+         "goto": "s2"
+        },
+        {
+         "id": "back",
+         "label": "Give him his phone back.",
+         "silent": true,
+         "goto": "s2"
+        }
+       ]
+      },
+      "s2": {
+       "who": "striker",
+       "say": [
+        "\"It's my nan's. It's not about anything.\" He makes the dent bigger with two fingers. \"I'm only saying. I've been on them since then. So when we get one, you'd just, you know. Give us the ball.\""
        ],
        "replies": [
         {
          "id": "fine",
-         "label": "\"Fine. Your call.\"",
+         "label": "\"Course. They're yours.\"",
          "tone": "calm",
          "end": "fine"
         },
         {
          "id": "mine",
-         "label": "\"I won it. It was mine.\"",
+         "label": "\"Not if I've won it.\"",
          "tone": "fiery",
          "end": "mine"
         },
         {
          "id": "share",
-         "label": "\"Let the coach decide.\"",
+         "label": "\"Let {coach.short} sort it.\"",
          "tone": "honest",
          "end": "coach"
         }
@@ -123,25 +148,23 @@
      "ends": {
       "fine": [
        {
-        "text": "\"Good lad.\" He pats your head, which you don't like.",
+        "text": "\"Good lad.\" He pats you on the head. He shows the garage to two more people on his way out.",
         "npc": [
          {
           "slot": "striker",
-          "bond": 2,
-          "grudge": 2
+          "bond": 4
          }
         ],
         "arc": {
          "set": {
           "path": "fine"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "mine": [
        {
-        "text": "\"Was it?\" The dressing room goes quiet. The coach, at the door, writes something down.",
+        "text": "\"Right. No, right. Fair enough.\" He's told half the showers by the time you've found your socks.",
         "effects": {
          "team": -2
         },
@@ -157,19 +180,17 @@
          "set": {
           "path": "mine"
          }
-        },
-        "cutscene": "cs-doorstep"
+        }
        }
       ],
       "coach": [
        {
-        "text": "\"Fine. He'll pick me.\" He's very sure.",
+        "text": "\"Fine by me. He loves me.\" He goes to find him, in a towel. You can hear him down the corridor, doing the dent again.",
         "arc": {
          "set": {
           "path": "coach"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -191,7 +212,7 @@
      }
     ]
    },
-   "hint": "A penalty, and a row"
+   "hint": "A team-mate has a photo to show you"
   },
   {
    "id": "ptk-2-shootout",
@@ -210,7 +231,7 @@
     "id": "arc-ptk-2-shootout",
     "title": "Ten each",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -221,25 +242,28 @@
       "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{coach.short}'s in goal on pitch one in his reading glasses. The whole squad's sat on the bank with crisps. {striker.short}'s got his boots off already.",
+     "{if arc.path=='fine'}He's telling people you said he could have them.{/if}{if arc.path=='mine'}Somebody's running a book on it.{/if}"
+    ],
     "talk": {
      "start": "c1",
      "nodes": {
       "c1": {
        "who": "coach",
        "say": [
-        "{coach.name} has two bags of balls and the whole squad watching from the touchline. \"Ten each. Me in goal. Most wins the penalties. He's done his. He got five.\""
+        "\"Ten each. He's been. He got five.\" There's a shout off the bank that it was windy. The corner flag's not moving. \"Most gets them, and I don't want to hear about it again.\""
        ],
        "replies": [
         {
          "id": "go",
          "label": "\"Five. Right.\"",
-         "tone": "brave",
+         "tone": "confident",
          "goto": "play"
         },
         {
          "id": "no",
-         "label": "\"Let him have them.\"",
+         "label": "\"He can have them.\"",
          "tone": "humble",
          "end": "gave"
         }
@@ -249,40 +273,40 @@
        "activity": {
         "mode": "challenge",
         "name": "Five to beat",
-        "intro": "Ten balls, the coach in goal, the squad on the touchline. He got five.",
+        "intro": "Ten balls. The coach in goal. {striker.short} got five.",
         "dials": {
          "rounds": [
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Penalty spot. Me in goal. He got five, remember.\""
+           "line": "\"Penalty spot. Mind the glasses.\""
           },
           {
            "kind": "corners",
            "balls": 3,
-           "line": "\"Corners. No excuses.\""
+           "line": "\"Corners now. Not at me. Corners.\""
           },
           {
            "kind": "call-it",
            "balls": 2,
-           "line": "\"The lads will shout. Ignore them.\""
+           "line": "\"They're going to shout. Let them shout.\""
           },
           {
            "kind": "far",
            "balls": 1,
-           "line": "\"From the edge. One for luck.\""
+           "line": "\"Edge of the box. I said mind the glasses.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Twenty or ten off.\""
+           "line": "\"Last one. Then I'm having my dinner.\""
           }
          ],
          "keeperSlot": "coach",
          "lines": {
-          "keeper:saved": "\"Saved. Five to beat.\"",
-          "hit": "\"In.\"",
-          "streak3": "\"The touchline's gone quiet.\"",
-          "double:hit": "\"Count them up.\""
+          "keeper:saved": "\"Saved. Sorry, son.\"",
+          "hit": "\"Yep.\"",
+          "streak3": "\"They've stopped eating.\"",
+          "double:hit": "\"Who's counting? Somebody count.\""
          }
         },
         "score": "balls that count (0-10)",
@@ -329,7 +353,7 @@
       "c-won": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. That's more than five.\" The touchline goes up. {striker.short} walks off to the gym without a word."
+        "\"{activity.score}.\" He's looking for his glasses. \"That's more than five.\" The whole bank's looking at {striker.short}. He's doing a boot up."
        ],
        "replies": [
         {
@@ -340,7 +364,7 @@
         },
         {
          "id": "share",
-         "label": "\"We'll share them.\"",
+         "label": "\"We could take turns.\"",
          "tone": "kind",
          "end": "tie"
         }
@@ -349,12 +373,12 @@
       "c-tie": {
        "who": "coach",
        "say": [
-        "\"Five. Five each.\" He looks at both of you. \"Then you take turns. Don't look at me like that.\""
+        "\"Five.\" He counts it again on his gloves. \"Five and five. No. I'm not stopping here till it's dark. Take turns.\""
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Turns.\"",
+         "label": "\"Turns. Fine.\"",
          "tone": "calm",
          "end": "tie"
         }
@@ -363,12 +387,12 @@
       "c-lost": {
        "who": "coach",
        "say": [
-        "\"{activity.score}. He got five.\" {striker.short} does a little dance on the touchline."
+        "\"{activity.score}. He got five.\" {striker.short}'s already ringing his nan."
        ],
        "replies": [
         {
          "id": "ok",
-         "label": "\"Fair. They're his.\"",
+         "label": "\"Tell her well done.\"",
          "tone": "humble",
          "end": "lost"
         }
@@ -377,7 +401,7 @@
       "c-stop": {
        "who": "coach",
        "say": [
-        "You stop. \"Then they're his.\""
+        "\"Is that it? That's it. He's stopping.\" He starts picking the balls up. You help him pick the balls up. It goes on for ages."
        ],
        "replies": [
         {
@@ -392,7 +416,8 @@
      "ends": {
       "won": [
        {
-        "text": "They're yours. {striker.short} doesn't speak to you till Wednesday. On Wednesday he says, \"Don't miss.\"",
+        "if": "arc.path=='fine'",
+        "text": "They're yours. {striker.short} doesn't talk to you till Wednesday. You'd said he could have them. On Wednesday he sends you the garage door. No words. Just the door.",
         "effects": {
          "team": -1
         },
@@ -404,7 +429,31 @@
          },
          {
           "slot": "striker",
-          "bond": -2,
+          "bond": -8,
+          "respect": 4,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "shootout": 2
+         }
+        }
+       },
+       {
+        "text": "They're yours. {striker.short} doesn't talk to you till Wednesday. On Wednesday he sends you the garage door. No words. Just the door.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2,
+          "respect": 4
+         },
+         {
+          "slot": "striker",
+          "bond": -4,
           "respect": 4,
           "grudge": 4
          }
@@ -418,7 +467,7 @@
       ],
       "tie": [
        {
-        "text": "Turns. The gaffer, when he hears, says it's the daftest thing he's ever heard, and then says fine.",
+        "text": "The gaffer says it's the daftest thing he's ever heard. Then he says fine. Then he says who's first, and nobody's thought of that.",
         "effects": {
          "team": 2
         },
@@ -439,7 +488,7 @@
       ],
       "lost": [
        {
-        "text": "They're his. He buys you a coffee, which you'd rather he hadn't.",
+        "text": "They're his. He brings you a coffee every morning for a week. He puts sugar in it. You don't have sugar.",
         "npc": [
          {
           "slot": "striker",
@@ -456,7 +505,10 @@
       ],
       "gave": [
        {
-        "text": "\"Thanks.\" He means it. The squad on the touchline go back in, a bit disappointed.",
+        "text": "There's a groan off the bank. Somebody had a tenner on you. \"Ta,\" says {striker.short}. He's already got the ball.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "striker",
@@ -490,25 +542,24 @@
      }
     ]
    },
-   "hint": "The coach is settling it"
+   "hint": "{coach.short} is going to settle it"
   },
   {
    "id": "ptk-3-real",
-   "title": "The next one",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "The noise",
+   "stage": "3d",
    "after": {
     "beat": "ptk-2-shootout",
     "weeks": [
-     1,
-     4
+     3,
+     8
     ]
    },
    "event": {
     "id": "arc-ptk-3-real",
-    "title": "The next one",
+    "title": "The noise",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -516,121 +567,14 @@
     "speaker": "striker",
     "trigger": {
      "when": [
-      "after-match"
+      "arrive:training"
      ]
     },
     "setup": [
-     "Next penalty, a real one, sixtieth minute. {if arc.shootout==2}It's yours.{/if}{if arc.shootout==1}It's your turn.{/if}{if arc.shootout==0}It's his. He looks at you anyway.{/if}"
+     "{if !sameClub}You don't play here any more. You only came back for your charger.{/if}",
+     "There's a garage door on pitch two, propped up in the goal. {striker.short}'s hitting penalties at it. It makes a terrible noise."
     ],
-    "choices": [
-     {
-      "id": "take",
-      "label": "Take it.",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.shootout==2",
-        "chance": 0.75,
-        "text": "Bottom corner. {striker.short} is the second one to you. He says \"lucky\" in your ear.",
-        "effects": {
-         "fans": 3
-        },
-        "arc": {
-         "set": {
-          "real": "scored"
-         }
-        }
-       },
-       {
-        "if": "arc.shootout==1",
-        "chance": 0.75,
-        "text": "Bottom corner. On the bench the coach holds up one finger: that was the tie-break. They're yours now. {striker.short} says \"lucky\" in your ear.",
-        "effects": {
-         "fans": 3
-        },
-        "arc": {
-         "set": {
-          "real": "scored",
-          "shootout": 2
-         }
-        }
-       },
-       {
-        "if": "arc.shootout>=1",
-        "text": "Saved. {striker.short} doesn't say anything, which is kind of him, and you notice.",
-        "effects": {
-         "fans": -1
-        },
-        "arc": {
-         "set": {
-          "real": "missed"
-         }
-        }
-       },
-       {
-        "text": "You pick it up. He takes it off you again, in front of everyone. He scores.",
-        "effects": {
-         "team": -2
-        },
-        "npc": [
-         {
-          "slot": "striker",
-          "bond": -2,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "real": "his"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "give",
-      "label": "Hand it to him.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.shootout>=1",
-        "text": "You hand it to him. He looks at you like you've done something strange. He scores. \"Next one's yours,\" he says. It is.",
-        "effects": {
-         "team": 3
-        },
-        "npc": [
-         {
-          "slot": "striker",
-          "bond": 6,
-          "respect": 4,
-          "grudge": -4
-         }
-        ],
-        "arc": {
-         "set": {
-          "real": "shared"
-         }
-        }
-       },
-       {
-        "text": "He scores, and points at you on the way back to halfway.",
-        "npc": [
-         {
-          "slot": "striker",
-          "bond": 2,
-          "respect": 2,
-          "grudge": -2
-         }
-        ],
-        "arc": {
-         "set": {
-          "real": "his"
-         }
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -645,68 +589,348 @@
       "slot": "coach",
       "pick": "coach"
      }
-    ]
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "striker",
+       "say": [
+        "\"She's got an electric one now. She said I could have it.\" Bang. It goes nowhere near the dent. \"You can hear it from the main road, somebody said.\"",
+        "{if arc.shootout==2}\"I'm not after them back. I'm just keeping my hand in.\"{/if}{if arc.shootout==1}\"Whose go is it? Is it me? I think it's me.\"{/if}{if arc.shootout==0}\"That's seventeen I've missed. Don't tell anyone it's seventeen.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"Do you want them back?\"",
+         "tone": "kind",
+         "end": "back",
+         "requires": [
+          "arc.shootout==2"
+         ]
+        },
+        {
+         "id": "hands",
+         "label": "\"Keep your hand in, then.\"",
+         "tone": "cold",
+         "end": "kept",
+         "requires": [
+          "arc.shootout==2"
+         ]
+        },
+        {
+         "id": "you",
+         "label": "\"It's you. You go.\"",
+         "tone": "kind",
+         "end": "you",
+         "requires": [
+          "arc.shootout==1"
+         ]
+        },
+        {
+         "id": "me",
+         "label": "\"It's me.\"",
+         "tone": "confident",
+         "end": "me",
+         "requires": [
+          "arc.shootout==1"
+         ]
+        },
+        {
+         "id": "lean",
+         "label": "\"You're leaning back.\"",
+         "tone": "honest",
+         "end": "lean",
+         "requires": [
+          "arc.shootout==0"
+         ]
+        },
+        {
+         "id": "eleven",
+         "label": "\"Seventeen? I'll have them, then.\"",
+         "tone": "brave",
+         "end": "swap",
+         "requires": [
+          "arc.shootout==0"
+         ]
+        },
+        {
+         "id": "go",
+         "label": "\"Let's have a go.\"",
+         "tone": "calm",
+         "end": "go"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "back": [
+       {
+        "text": "\"No. No, you won them.\" Bang. \"Yeah, all right.\" He's rung his nan before you've got to your car.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 8,
+          "respect": 2,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "shootout": 0,
+          "real": "gave"
+         }
+        }
+       }
+      ],
+      "kept": [
+       {
+        "text": "Bang. You can still hear it when you're in the canteen. Everybody can. Nobody says anything, and then somebody says, \"Is that him?\"",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -3,
+          "respect": 2,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "real": "kept"
+         }
+        }
+       }
+      ],
+      "you": [
+       {
+        "text": "\"Is it? I thought it was you.\" He looks quite worried about it.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "real": "his-go"
+         }
+        }
+       }
+      ],
+      "me": [
+       {
+        "text": "\"Is it? I thought it was me.\" He rings his nan to ask her.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -1,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "real": "my-go"
+         }
+        }
+       }
+      ],
+      "lean": [
+       {
+        "text": "He hits the next one dead on the dent, and the one after that. \"Don't tell anyone about the leaning, either,\" he says.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "real": "helped"
+         }
+        }
+       }
+      ],
+      "swap": [
+       {
+        "text": "\"I said don't tell anyone.\" He picks the ball up and puts it under his arm. \"Turns,\" he says. \"And you never heard seventeen.\"",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -4,
+          "respect": 4,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "shootout": 1,
+          "real": "pushed"
+         }
+        }
+       }
+      ],
+      "go": [
+       {
+        "text": "You hit it so hard it falls over. You can't get it back up between you. It takes four of the lads and the groundsman, and he wants to know who said it could go there.",
+        "effects": {
+         "energy": -2,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "real": "fell"
+         }
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "The next penalty"
+   "hint": "There's a garage door on pitch two",
+   "n": 3
   },
   {
    "id": "ptk-4-board",
-   "title": "The board",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "Mind the kerb",
+   "stage": "3d",
    "after": {
-    "beat": "ptk-2-shootout",
-    "seasons": [
-     1,
-     1
+    "beat": "ptk-3-real",
+    "weeks": [
+     2,
+     6
     ]
    },
-   "n": 3,
+   "n": 4,
    "event": {
     "id": "arc-ptk-4-board",
-    "title": "The board",
+    "title": "Mind the kerb",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "compound:car-park",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
     "screen": "card",
-    "speaker": "coach",
+    "speaker": "striker",
     "trigger": {
      "when": [
       "arrive:training"
      ]
     },
     "setup": [
-     "A season on. The coach keeps a board of penalties in the gym: every one this season, who took it, in or out."
+     "You've got one end of the garage door. {striker.short}'s got the other. His nan wants it back. The electric one's stuck, and she can't get her car out.{if !sameClub} You don't play for them now. You've told him that.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "look",
-      "label": "Look at the board.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.real=='shared' || arc.shootout==1",
-        "text": "Two columns, your name and his, taking turns all the way down. {striker.short} has drawn a little crown next to his best one. You've drawn one next to yours.",
-        "effects": {
-         "team": 2
+      "slot": "striker",
+      "pick": "squad",
+      "where": [
+       "!samePosition"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": "d1",
+     "nodes": {
+      "d1": {
+       "who": "striker",
+       "say": [
+        "{if arc.shootout==2}\"Left a bit. I'm not being funny, but when you've had enough of them. The pens. You'd say, wouldn't you? Mind the kerb.\"{/if}",
+        "{if arc.shootout==1}\"Left a bit. So is it me on Saturday? I've lost count. I think it's me. Mind the kerb.\"{/if}",
+        "{if arc.shootout==0}\"Left a bit. I'd have let you have one, you know. If you'd asked. You never asked. Mind the kerb.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "say",
+         "label": "\"You'd be the first to know.\"",
+         "tone": "calm",
+         "end": "mine",
+         "requires": [
+          "arc.shootout==2"
+         ]
         },
-        "arc": {
-         "end": "shared"
+        {
+         "id": "have",
+         "label": "\"Have them. Have them back.\"",
+         "tone": "kind",
+         "end": "his",
+         "requires": [
+          "arc.shootout==2"
+         ]
+        },
+        {
+         "id": "youturn",
+         "label": "\"It's you Saturday.\"",
+         "tone": "kind",
+         "end": "turns",
+         "requires": [
+          "arc.shootout==1"
+         ]
+        },
+        {
+         "id": "meturn",
+         "label": "\"No, it's me. It's always me.\"",
+         "tone": "fiery",
+         "end": "grab",
+         "requires": [
+          "arc.shootout==1"
+         ]
+        },
+        {
+         "id": "ask",
+         "label": "\"I'm asking.\"",
+         "tone": "honest",
+         "end": "asked",
+         "requires": [
+          "arc.shootout==0"
+         ]
+        },
+        {
+         "id": "keep",
+         "label": "\"They're yours. Is this heavy?\"",
+         "tone": "calm",
+         "end": "his",
+         "requires": [
+          "arc.shootout==0"
+         ]
+        },
+        {
+         "id": "drop",
+         "label": "Put your end down.",
+         "tone": "cold",
+         "end": "drop"
         }
-       },
+       ]
+      }
+     },
+     "ends": {
+      "mine": [
        {
-        "if": "arc.shootout==2",
-        "text": "Your name, eleven times, nine of them in. {striker.short}'s name isn't on it once. He's written \"LET HIM\" at the bottom in marker.",
+        "text": "\"Yeah. No, course.\" He walks into the kerb. It takes you twenty minutes to get it on the roof of his car, and there's a new dent in it, and that one's yours.",
         "effects": {
-         "team": 2
+         "energy": -3
         },
         "npc": [
          {
           "slot": "striker",
-          "respect": 4,
-          "grudge": 2
+          "bond": 4,
+          "respect": 2
          }
         ],
         "remember": [
@@ -719,40 +943,75 @@
         "arc": {
          "end": "your-penalties"
         }
-       },
+       }
+      ],
+      "his": [
        {
-        "text": "His name, twelve times. Ten in. You count them twice. You think about the one he took off you.",
+        "if": "arc.shootout==2",
+        "text": "He stops dead. You don't, so you get the edge of it in the chest. \"Do you mean it?\" he says. He says it again when it's on the roof.",
+        "effects": {
+         "energy": -3
+        },
         "npc": [
          {
           "slot": "striker",
-          "respect": 2
-         },
+          "bond": 8,
+          "respect": 4,
+          "grudge": -6
+         }
+        ],
+        "arc": {
+         "end": "his-penalties"
+        }
+       },
+       {
+        "text": "\"It's mostly the handle.\" You do the whole car park like that, a yard at a time. He tells you about the dent. You ask him how old he was.",
+        "effects": {
+         "energy": -3
+        },
+        "npc": [
          {
-          "slot": "coach",
-          "respect": -1
+          "slot": "striker",
+          "bond": 4,
+          "respect": 2
          }
         ],
         "arc": {
          "end": "his-penalties"
         }
        }
-      ]
-     },
-     {
-      "id": "skip",
-      "label": "Don't look.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "turns": [
        {
-        "if": "arc.shootout==2",
-        "text": "You don't need to look. You know it's yours.",
+        "text": "\"Is it?\" He gets the ball in the car as well, in case it is. His nan rings while you're tying the door on. She says it's you.",
         "effects": {
-         "team": 1
+         "energy": -3,
+         "team": 2
         },
         "npc": [
          {
           "slot": "striker",
-          "respect": 4
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "shared"
+        }
+       }
+      ],
+      "grab": [
+       {
+        "text": "He stops. The door's between you, so you can't see his face. \"It's not always you,\" says the door.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -4,
+          "respect": 2,
+          "grudge": 4
          }
         ],
         "remember": [
@@ -765,56 +1024,94 @@
         "arc": {
          "end": "your-penalties"
         }
-       },
+       }
+      ],
+      "asked": [
        {
-        "if": "arc.shootout==1",
-        "text": "He tells you anyway: \"We're level. Again.\"",
+        "text": "He walks about ten yards. \"What, now?\" he says. \"All right. Turns.\" He walks another ten yards. \"I'm going first, though.\"",
         "effects": {
-         "team": 3
+         "energy": -3,
+         "team": 2
         },
         "npc": [
          {
           "slot": "striker",
           "bond": 4,
-          "respect": 2
+          "respect": 4,
+          "grudge": -2
          }
         ],
         "arc": {
          "end": "shared"
         }
-       },
+       }
+      ],
+      "drop": [
        {
-        "text": "You don't need to look. It's his.",
+        "if": "arc.shootout==2",
+        "text": "You leave him in the middle of the car park holding up a garage door. He can't put it down and he can't get it in the car. You see him out of the canteen window.{if sameClub} You're still the one on the pens.{/if}",
+        "effects": {
+         "team": -2
+        },
         "npc": [
          {
           "slot": "striker",
-          "respect": 2
+          "bond": -8,
+          "grudge": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "took-the-penalties-off-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "your-penalties"
+        },
+        "snub": "striker"
+       },
+       {
+        "if": "arc.shootout==1",
+        "text": "You leave him in the middle of the car park holding up a garage door. He can't put it down and he can't get it in the car. He tells the gaffer you don't want your turn.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -8,
+          "grudge": 8
          }
         ],
         "arc": {
          "end": "his-penalties"
-        }
+        },
+        "snub": "striker"
+       },
+       {
+        "text": "You leave him in the middle of the car park holding up a garage door. He can't put it down and he can't get it in the car. You can see him out of the canteen window.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -8,
+          "grudge": 8
+         }
+        ],
+        "arc": {
+         "end": "his-penalties"
+        },
+        "snub": "striker"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "striker",
-      "pick": "squad",
-      "where": [
-       "!samePosition"
-      ],
-      "order": "best"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the penalty board"
+   "hint": "The garage door is going home"
   }
  ]
 }

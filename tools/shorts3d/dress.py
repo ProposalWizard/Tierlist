@@ -59,18 +59,18 @@ def words(t,h,font=ANTON,sp=0):
         i=i.crop((0,0,int(x)+2,i.size[1]))
     else: d.text((4-x0,4-y0),t,255,font=f)
     return np.asarray(i,np.float32)/255.
-def look(b,skin=None,hair=None,shirt='#c8102e',trim=None,shorts='#ffffff',socks=None,boots='#161616',pattern=None,second='#ffffff',sleeves=None,number=None,name=None,ink='#ffffff',chest='KNOWITBALL',chest_ink=None,front=True,face=None,bald=False,collar=True,suit=None,long=False,stubble=0,tag='',roll=False,tunic=None,bare=False,legs=None,gloves=None):
-    os.makedirs(OUT,exist_ok=True);key=hashlib.md5(json.dumps([b,skin,hair,shirt,trim,shorts,socks,boots,pattern,second,sleeves,number,name,ink,chest,chest_ink,front,face,bald,collar,suit,long,stubble,roll,tunic,bare,N,'v12']+([legs,gloves] if legs or gloves else []),sort_keys=True).encode()).hexdigest()[:12];o=OUT+f'{b}_{key}.png'
+def look(b,skin=None,hair=None,shirt='#c8102e',trim=None,shorts='#ffffff',socks=None,boots='#161616',pattern=None,second='#ffffff',sleeves=None,number=None,name=None,ink='#ffffff',chest='KNOWITBALL',chest_ink=None,front=True,face=None,bald=False,collar=True,suit=None,long=False,stubble=0,tag='',roll=False,tunic=None,bare=False,legs=None,gloves=None,real=None):
+    os.makedirs(OUT,exist_ok=True);key=hashlib.md5(json.dumps([b,skin,hair,shirt,trim,shorts,socks,boots,pattern,second,sleeves,number,name,ink,chest,chest_ink,front,face,bald,collar,suit,long,stubble,roll,tunic,bare,N,'v12']+([legs,gloves] if legs or gloves else [])+([real,'r5'] if real else []),sort_keys=True).encode()).hexdigest()[:12];o=OUT+f'{b}_{key}.png'
     if os.path.exists(o): return o
     if face:   # only the face changes: repaint its texels on the finished outfit
-        import faces;a=dict(skin=skin,hair=hair,shirt=shirt,trim=trim,shorts=shorts,socks=socks,boots=boots,pattern=pattern,second=second,sleeves=sleeves,number=number,name=name,ink=ink,chest=chest,chest_ink=chest_ink,front=front,bald=bald,collar=collar,suit=suit,long=long,stubble=stubble,roll=roll,tunic=tunic,bare=bare,legs=legs,gloves=gloves);im=cv2.imread(look(b,**a));B=body(b);F=B['meta']['face'];p=B['pos'];k=(p[...,1]>F['chinY']-.01)&(p[...,1]<F['browY']+.06)&(p[...,2]>F['frontZ']-.13)&(B['nor'][...,2]>0)
-        S=dict(pos=p[k],nor=B['nor'][k],mask=B['mask'][k],meta=B['meta']);v=faces.paint(lin(im[k][:,::-1]/255.).astype(np.float32),S,face,hexc(skin) if skin else np.array(B['meta']['skinAvg']),hexc(hair) if hair else np.array(B['meta']['hairAvg']));im[k]=(srgb(v)*255+.5).astype(np.uint8)[:,::-1];cv2.imwrite(o,im,[cv2.IMWRITE_PNG_COMPRESSION,1]);return o
+        import faces;a=dict(skin=skin,hair=hair,shirt=shirt,trim=trim,shorts=shorts,socks=socks,boots=boots,pattern=pattern,second=second,sleeves=sleeves,number=number,name=name,ink=ink,chest=chest,chest_ink=chest_ink,front=front,bald=bald,collar=collar,suit=suit,long=long,stubble=stubble,roll=roll,tunic=tunic,bare=bare,legs=legs,gloves=gloves,real=real);im=cv2.imread(look(b,**a));B=body(b);F=B['meta']['face'];p=B['pos'];k=(p[...,1]>F['chinY']-.01)&(p[...,1]<F['browY']+.06)&(p[...,2]>F['frontZ']-.13)&(B['nor'][...,2]>0)
+        S=dict(pos=p[k],nor=B['nor'][k],mask=B['mask'][k],meta=B['meta']);v=faces.paint(lin(im[k][:,::-1]/255.).astype(np.float32),S,face,hexc(skin) if skin else np.array(B['meta']['skinAvg']),hexc(hair) if hair else np.array(B['meta']['hairAvg']),real);im[k]=(srgb(v)*255+.5).astype(np.uint8)[:,::-1];cv2.imwrite(o,im,[cv2.IMWRITE_PNG_COMPRESSION,1]);return o
     B=body(b);c=B['tex'].copy();M=B['mask'];p=B['pos'];n=B['nor'];x,y,z=p[...,0],p[...,1],p[...,2];K=dict(B['meta'].get('kit',{}));K['hemY']={'toon-p2':.925,'toon-p5':.915}.get(b,K.get('hemY',.9));F=B['meta'].get('face',{});L=(c*[.2126,.7152,.0722]).sum(-1)
     kit,sk,hr=[M[...,q].copy() for q in range(3)];cy=K.get('collarY',1.5);head=y>cy+.03;tot=kit+sk+hr;k=~head&(tot>.05)&(tot<1);kit[k]/=tot[k];sk[k]/=tot[k];hr[k]/=tot[k]
     red=(c[...,0]>5*c[...,1])&(c[...,0]>4*c[...,2])&(c[...,0]>.06)&~head;kit[red]=1;sk[red]=0;kit[(tot<=.05)&~head&(abs(x)<.3)]=1;jaw=(kit>.05)&(y>cy-.015)&(head|((n[...,1]<-.2)&(z>.03)));sk[jaw]=np.minimum(1,sk[jaw]+kit[jaw]*(1-hr[jaw]));kit[jaw]=0;kit[head]=0
     PALE=(sk>.15)&((c.max(-1)-c.min(-1))/(c.max(-1)+1e-6)<.3)&(L>.3)&~head&(y>.2) if b.startswith('toon-k') else None   # the kids' white shorts panels were marked as skin
     if PALE is not None: kit[PALE]=1;sk[PALE]=0
-    arm=B['arm']>.5;trim=trim or shirt;socks=socks or shirt;out=c.copy()
+    hr0=hr.copy();arm=B['arm']>.5;trim=trim or shirt;socks=socks or shirt;out=c.copy()
     eyeY,front_z=F.get('eyeY',1.65),F.get('frontZ',.19);eye=(abs(y-eyeY)<.021)&(abs(x)<.075)&(z>front_z-.075)&(n[...,2]>.2)
     def put(m,col): m=np.clip(m,0,1)[...,None];out[:]=out*(1-m)+col*m
     if skin is not None:
@@ -128,6 +128,7 @@ def look(b,skin=None,hair=None,shirt='#c8102e',trim=None,shorts='#ffffff',socks=
             if front and not chest: stamp(str(number),0,cy-.2,.12,False,ink)
         if name: stamp(name.upper(),0,cy-.095,.042,True,ink,sp=14)
         if chest: stamp(chest,0,cy-.2,.036,False,chest_ink or ink,sp=8)
+    if real: import realkit;out=realkit.paint(real,out,B,hr0,hexc(skin),words,f)
     Image.fromarray((srgb(out)*255+.5).astype(np.uint8)).save(o,compress_level=1);return o
 if __name__=='__main__':
     import time;t=time.time();print(look('toon-p2',skin='#eec095',hair='#8a3b16',shirt='#c8102e',shorts='#ffffff',number=1,name='KEEPER'),round(time.time()-t,1))

@@ -2,7 +2,7 @@
  "id": "arc-tickets-for-the-street",
  "title": "Fourteen tickets",
  "owner": "mum",
- "summary": "Your mum wants fourteen tickets for the street. Weeks later the street wants to come every week, or the corner shop man is in hospital. A season on there's something in the stand, and a season after that the corner shop man is back.",
+ "summary": "Your mum only wants two tickets. And one for your auntie. And number four, and her with the dog. It's fourteen, and the man from the corner shop's bought a drum. Then he falls off a stool putting your picture up, and he's on ward six with it.",
  "size": "small",
  "about": {
   "who": [
@@ -34,25 +34,24 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-banner",
-   "title": "The banner",
-   "text": "Fourteen people from your mum's street came to watch you, and now there's a bedsheet banner with your name on it at every home game."
+   "title": "The bedsheet",
+   "text": "It's never been washed. They still haven't got the end of your name on."
   },
   {
    "id": "just-mum",
-   "title": "Just Mum",
-   "text": "You got two tickets, not fourteen. Mum still comes. The street watches on the telly."
+   "title": "Two seats",
+   "text": "There's two seats. It's not always your dad in the other one."
   },
   {
    "id": "the-corner-shop-man",
    "title": "Bed six",
-   "text": "You visited the man from the corner shop in hospital. He got better, and he shouts your first name from the corner of the stand every home game."
+   "text": "Your picture's back up in the shop. He got somebody else to go on the stool."
   }
  ],
  "promises": {},
@@ -78,7 +77,7 @@
      ]
     },
     "setup": [
-     "Mum, on the phone, with a list."
+     "Your mum rings. She's got a list. You can hear her turning it over."
     ],
     "talk": {
      "start": "m1",
@@ -86,47 +85,32 @@
       "m1": {
        "who": "mum",
        "say": [
-        "\"So that's me, your dad, your auntie, the couple at number four, the lady at number nine and her lad, the man from the corner shop… fourteen. Is fourteen all right?\""
+        "\"Can you get us some tickets? It's only me and your dad.\" She turns it over. \"And your auntie. And number four. And her with the dog.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Fourteen. I'll sort it.\"",
-         "tone": "kind",
-         "end": "fourteen",
-         "cost": {
-          "moneyWeeks": 1
-         }
+         "id": "many",
+         "label": "\"How many's that?\"",
+         "tone": "calm",
+         "goto": "m2"
         },
         {
          "id": "haggle",
-         "label": "\"Mum, I get two free.\"",
+         "label": "\"I get two, Mum.\"",
          "tone": "honest",
-         "goto": "m2"
-        },
-        {
-         "id": "no",
-         "label": "\"Mum. No.\"",
-         "tone": "cold",
-         "end": "two"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "m2"
+         "goto": "m3"
         }
        ]
       },
       "m2": {
        "who": "mum",
        "say": [
-        "\"Two. Right. Well, I'll tell the corner shop man, he'll understand. He's already bought a scarf.\""
+        "\"Fourteen,\" she says. \"Him from the corner shop's bought a drum.\""
        ],
        "replies": [
         {
-         "id": "fine",
-         "label": "\"Fine. Fourteen. I'll pay for them.\"",
+         "id": "yes",
+         "label": "\"Fourteen. Go on.\"",
          "tone": "kind",
          "end": "fourteen",
          "cost": {
@@ -134,8 +118,86 @@
          }
         },
         {
+         "id": "play",
+         "label": "\"Can he play it?\"",
+         "tone": "honest",
+         "goto": "m4"
+        },
+        {
+         "id": "no",
+         "label": "\"I can do two, Mum.\"",
+         "tone": "calm",
+         "end": "two"
+        }
+       ]
+      },
+      "m3": {
+       "who": "mum",
+       "say": [
+        "\"Two. Right. No, that's fine.\" She's crossing them out. \"I'll have to tell him from the corner shop, that's all.\""
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"Tell him what?\"",
+         "tone": "kind",
+         "goto": "m5"
+        },
+        {
          "id": "two",
-         "label": "\"You and Dad, then.\"",
+         "label": "\"Just you and Dad.\"",
+         "tone": "calm",
+         "end": "two"
+        }
+       ]
+      },
+      "m5": {
+       "who": "mum",
+       "say": [
+        "\"That he's not coming.\" She's stopped crossing out. \"He's bought a drum. It's only fourteen, with him.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Fourteen. Go on, then.\"",
+         "tone": "kind",
+         "end": "fourteen",
+         "cost": {
+          "moneyWeeks": 1
+         }
+        },
+        {
+         "id": "play",
+         "label": "\"Can he play it?\"",
+         "tone": "honest",
+         "goto": "m4"
+        },
+        {
+         "id": "no",
+         "label": "\"He can take it back, Mum.\"",
+         "tone": "calm",
+         "end": "two"
+        }
+       ]
+      },
+      "m4": {
+       "who": "mum",
+       "say": [
+        "\"No,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on, then. Fourteen.\"",
+         "tone": "kind",
+         "end": "fourteen",
+         "cost": {
+          "moneyWeeks": 1
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"Just you and Dad, Mum.\"",
          "tone": "calm",
          "end": "two"
         }
@@ -145,9 +207,10 @@
      "ends": {
       "fourteen": [
        {
-        "text": "They sit together in the corner of the stand, all in new scarves. When you score, the man from the corner shop falls over the seat in front.",
+        "text": "They're all in the corner, in scarves. You can hear the drum in the dressing room. It isn't in time with anything. \"Does anybody know that man?\" says the gaffer.",
         "effects": {
-         "fans": 2
+         "fans": 2,
+         "boss": -1
         },
         "npc": [
          {
@@ -172,11 +235,11 @@
       ],
       "two": [
        {
-        "text": "Mum and Dad come. Mum tells you the corner shop man watched it in the pub and cried.",
+        "text": "She rings you back after. He's taken the drum back to the shop. They'd only give him a voucher.",
         "npc": [
          {
           "slot": "mum",
-          "bond": -2
+          "bond": -3
          }
         ],
         "remember": [
@@ -204,12 +267,12 @@
      }
     ]
    },
-   "hint": "Mum needs tickets",
+   "hint": "Mum's after some tickets",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "tix-1b-street",
-   "title": "The street",
+   "title": "Bed six",
    "stage": "phone",
    "after": {
     "beat": "tix-1-call",
@@ -220,7 +283,7 @@
    },
    "event": {
     "id": "arc-tix-1b-street",
-    "title": "The street",
+    "title": "Bed six",
     "category": "family",
     "place": "home:sofa",
     "size": "small",
@@ -233,67 +296,85 @@
       "home:evening"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Your mum rings. She's already got her coat on."
+    ],
     "talk": {
-     "start": {
-      "if": "arc.path=='street'",
-      "then": "s1",
-      "else": "t1"
-     },
+     "start": "h1",
      "nodes": {
-      "s1": {
+      "h1": {
        "who": "mum",
        "say": [
-        "\"They want to come every home game now. They'll pay, mind. Number four's started a kitty. The corner shop man has bought a drum.\""
+        "\"Him from the corner shop's in the infirmary. It's only his hip. He fell off a stool.\" She can't find her other glove. \"He was putting your picture up.\""
        ],
        "replies": [
         {
-         "id": "block",
-         "label": "\"I'll get them a block of season tickets.\"",
+         "id": "pic",
+         "label": "\"What picture?\"",
+         "tone": "honest",
+         "goto": "h2"
+        },
+        {
+         "id": "ok",
+         "label": "\"Is he all right?\"",
          "tone": "kind",
-         "end": "block"
-        },
-        {
-         "id": "month",
-         "label": "\"Once a month. I'll sort that.\"",
-         "tone": "calm",
-         "end": "month"
-        },
-        {
-         "id": "one",
-         "label": "\"Mum, that was a one-off.\"",
-         "tone": "cold",
-         "end": "one"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "month"
+         "goto": "h3"
         }
        ]
       },
-      "t1": {
+      "h2": {
        "who": "mum",
        "say": [
-        "\"The corner shop man's poorly. His heart. He's on the ward at the infirmary and he keeps asking how you got on Saturday.\""
+        "\"You with your mouth open,\" she says. \"It's a big one.\" She's found the glove. It's the same hand. \"I said I'd pop in. It's two buses.\""
        ],
        "replies": [
         {
          "id": "visit",
-         "label": "\"I'll go and see him.\"",
+         "label": "\"Which ward?\"",
          "tone": "kind",
-         "end": "visit"
+         "end": "visit",
+         "cost": {
+          "weekAction": 1
+         }
         },
         {
          "id": "shirt",
-         "label": "\"I'll send him a signed shirt.\"",
+         "label": "\"D'you want a shirt for him?\"",
          "tone": "calm",
          "end": "shirt"
         },
         {
          "id": "no",
-         "label": "\"Mum, I don't really know him.\"",
+         "label": "\"I don't really know him, Mum.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "h3": {
+       "who": "mum",
+       "say": [
+        "\"He's asking all the nurses how you got on. They've had to look it up.\" {if arc.path=='street'}She stops. \"He's got the drum in there with him.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "visit",
+         "label": "\"Which ward?\"",
+         "tone": "kind",
+         "end": "visit",
+         "cost": {
+          "weekAction": 1
+         }
+        },
+        {
+         "id": "shirt",
+         "label": "\"D'you want a shirt for him?\"",
+         "tone": "calm",
+         "end": "shirt"
+        },
+        {
+         "id": "no",
+         "label": "\"I don't really know him, Mum.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -301,76 +382,9 @@
       }
      },
      "ends": {
-      "block": [
-       {
-        "text": "Fourteen season tickets in a row. Mum laminates the list of who sits where.",
-        "effects": {
-         "moneyWeeks": -1,
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "got-the-street-season-tickets",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "block"
-         }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ],
-      "month": [
-       {
-        "text": "Once a month. Number four makes a rota and sticks it in the corner shop window.",
-        "effects": {
-         "fans": 1
-        },
-        "arc": {
-         "set": {
-          "mid": "month"
-         }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "one": [
-       {
-        "text": "\"I'll tell them.\" She doesn't tell them. She buys two tickets a month out of her own money and takes turns.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": -3,
-          "grudge": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "said-the-street-was-a-one-off",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "mid": "one"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
       "visit": [
        {
-        "text": "He's in bed six with a tube in his arm and the match on a radio. He calls you \"the boy\" to every nurse who comes past.",
+        "text": "He's in bed six. The picture's in there as well, with a crack in the glass. He tells everybody who comes past that it's you. He tells the man with the teas twice.",
         "effects": {
          "fans": 1
         },
@@ -397,7 +411,13 @@
       ],
       "shirt": [
        {
-        "text": "Mum takes it in. He hangs it on the drip stand. A nurse sends you a photo.",
+        "text": "Your mum takes it in. He's had it on for three days, over his pyjamas. He won't let them wash it.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
         "arc": {
          "set": {
           "mid": "shirt"
@@ -407,7 +427,7 @@
       ],
       "no": [
        {
-        "text": "\"No, I suppose you don't.\" She goes in on her own with grapes.",
+        "text": "\"No,\" she says. \"No, you don't.\" She goes on her own. It's two buses there and two buses back.",
         "npc": [
          {
           "slot": "mum",
@@ -415,19 +435,19 @@
           "grudge": 2
          }
         ],
-        "arc": {
-         "set": {
-          "mid": "no"
-         }
-        },
-        "snub": "mum",
         "remember": [
          {
           "slot": "mum",
           "tag": "wouldnt-see-the-corner-shop-man",
           "strength": 2
          }
-        ]
+        ],
+        "arc": {
+         "set": {
+          "mid": "no"
+         }
+        },
+        "snub": "mum"
        }
       ]
      }
@@ -441,23 +461,23 @@
      }
     ]
    },
-   "hint": "Mum's on the phone about the street"
+   "hint": "It's about the man from the corner shop"
   },
   {
    "id": "tix-2-banner",
-   "title": "A bedsheet",
+   "title": "They've run out of sheet",
    "stage": "3d",
    "after": {
-    "beat": "tix-1-call",
-    "seasons": [
-     1,
-     1
+    "beat": "tix-1b-street",
+    "weeks": [
+     6,
+     11
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-tix-2-banner",
-    "title": "A bedsheet",
+    "title": "They've run out of sheet",
     "category": "family",
     "place": "stadium:pitch",
     "size": "small",
@@ -467,181 +487,33 @@
     "speaker": "mum",
     "trigger": {
      "when": [
-      "walkout",
-      "after-match"
+      "walkout"
      ]
     },
     "setup": [
-     "{if arc.path=='street'}As you walk out, there's a bedsheet hanging off the front of the stand in the corner. Your name is painted on it in gloss, and fourteen people are holding it up.{/if}",
-     "{if arc.path=='two'}Mum's in her usual seat. Next to her there's a gap, and on the gap there's a carrier bag with a home-made cake in it, for you.{/if}"
+     "{if arc.path=='street'}You're coming out. There's a bedsheet hanging off the corner of the stand, with your name on it in gloss paint. They've run out of sheet before the end. There's about nineteen of them behind it now, and one drum.{/if}",
+     "{if arc.path=='two'}You're coming out. Your mum's in her seat. Your dad isn't in his. It's the man from the corner shop, on two sticks. He's spent the voucher on a trumpet.{/if}",
+     "{if arc.mid=='visit'}\"BED SIX!\" somebody's shouting. \"BED SIX!\"{/if}",
+     "{if arc.mid=='shirt'}Him from the corner shop's got your shirt on, over his coat.{/if}",
+     "{if mem(mum,'wouldnt-see-the-corner-shop-man')}Him from the corner shop gives you a wave. Your mum doesn't.{/if}"
     ],
     "choices": [
      {
       "id": "wave",
-      "label": "Wave at them.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='street'",
-        "text": "The corner of the stand goes mad. The bedsheet stays up all season, getting greyer.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "end": "the-banner",
-         "set": {
-          "ended": "the-banner"
-         },
-         "next": "tix-3-shop",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "bedsheet-banner",
-         "strength": 2
-        }
-       },
-       {
-        "text": "She waves back with the carrier bag.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "just-mum",
-         "set": {
-          "ended": "just-mum"
-         },
-         "next": "tix-3-shop",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "score",
-      "label": "Get your head down and play.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='street'",
-        "text": "You score in the second half, and run to the bedsheet. Mum's on the local news that night.",
-        "effects": {
-         "fans": 2
-        },
-        "arc": {
-         "end": "the-banner",
-         "set": {
-          "ended": "the-banner"
-         },
-         "next": "tix-3-shop",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "bedsheet-banner",
-         "strength": 2
-        }
-       },
-       {
-        "text": "You eat the cake on the bus home.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "end": "just-mum",
-         "set": {
-          "ended": "just-mum"
-         },
-         "next": "tix-3-shop",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "mum",
-      "pick": "mum"
-     }
-    ]
-   },
-   "hint": "A season on, something in the stand"
-  },
-  {
-   "id": "tix-3-shop",
-   "title": "The corner shop",
-   "stage": "3d",
-   "after": {
-    "beat": "tix-2-banner",
-    "seasons": [
-     1,
-     1
-    ]
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-tix-3-shop",
-    "title": "The corner shop",
-    "category": "family",
-    "place": "training:corridor",
-    "size": "small",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "mum",
-    "trigger": {
-     "when": [
-      "walkout",
-      "after-match"
-     ]
-    },
-    "setup": [
-     "Another season. You're warming up when somebody shouts your first name from the corner of the stand, the way only people from home do.",
-     "{if arc.mid=='visit'}It's the man from the corner shop. He's thinner, and he's holding a sign: \"BED SIX SAYS HELLO.\"{/if}",
-     "{if arc.mid=='block'}It's the whole block of fourteen, with a new banner, a proper printed one. The bedsheet's in the corner shop window.{/if}",
-     "{if mem(mum,'wouldnt-see-the-corner-shop-man')}It's the man from the corner shop, thinner. He waves at you anyway. Mum doesn't.{/if}"
-    ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Go over at the end.",
+      "label": "Go over.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.mid=='visit'",
-        "text": "He grips your hand over the barrier and won't let go. \"Bed six,\" he says. \"Bed six.\" Mum, next to him, has to sit down.",
+        "text": "He gets hold of your hand and he won't let go. \"Bed six,\" he tells the steward. They've lined up without you. You can hear the gaffer from there.",
         "effects": {
-         "fans": 3
+         "fans": 3,
+         "boss": -3
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 4
+          "bond": 5
          }
         ],
         "remember": [
@@ -657,10 +529,17 @@
        },
        {
         "if": "arc.path=='street'",
-        "text": "The corner of the stand sings your name to the tune they made up on the coach. It's not a good tune. It's yours.",
+        "text": "Your mum's shouting something. You can't hear her for the drum. She shouts it again. \"I THINK I'VE LEFT THE IRON ON!\" You can hear the gaffer from there as well.",
         "effects": {
-         "fans": 2
+         "fans": 3,
+         "boss": -2
         },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 5
+         }
+        ],
         "arc": {
          "end": "the-banner"
         },
@@ -670,18 +549,15 @@
         }
        },
        {
-        "text": "Mum's there, with a new carrier bag and a new cake.",
+        "text": "\"I think I've left the iron on,\" says your mum. He plays you something. Nobody knows what it is. You can hear the gaffer from there.",
+        "effects": {
+         "fans": 2,
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "mum",
           "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "only-got-two-tickets",
-          "strength": 1
          }
         ],
         "arc": {
@@ -691,28 +567,21 @@
       ]
      },
      {
-      "id": "play",
-      "label": "Wave, and get on with the warm-up.",
+      "id": "score",
+      "label": "Give them a thumbs up and get on.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='street'",
-        "text": "They don't mind. The banner goes up when you score, and down when you don't.",
+        "text": "It goes the whole ninety minutes, the drum. The other lot's captain asks the referee about it.",
         "effects": {
-         "fans": 3
+         "fans": 1,
+         "boss": 1
         },
         "npc": [
          {
           "slot": "mum",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "got-tickets-for-the-whole-street",
-          "strength": 3
+          "bond": 2
          }
         ],
         "arc": {
@@ -724,11 +593,14 @@
         }
        },
        {
-        "text": "You wave. Mum waves back. It's enough.",
+        "text": "You get a thumbs up back, and about eight notes of something. Your mum rings before you've got your boots off. \"You were a long way off,\" she says.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 4
+          "bond": 1
          }
         ],
         "arc": {
@@ -746,7 +618,7 @@
      }
     ]
    },
-   "hint": "Somebody from the street is back"
+   "hint": "There's something hanging off the stand"
   }
  ]
 }

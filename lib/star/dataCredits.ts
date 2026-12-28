@@ -92,6 +92,16 @@ export const DATA_CREDITS: readonly DataCredit[] = [
     licenceFile: "scripts/nation-kits/README.md",
   },
   {
+    id: "wikidata-players", source: "Wikidata", licence: "CC0 1.0", use: "facts",
+    line: "Unsaveable's players, clubs, caps, birth years and heights: Wikidata, CC0 1.0. How well known a player is: Wikimedia page views, CC0 1.0.",
+    licenceFile: "tools/unsaveable/README.md",
+  },
+  {
+    id: "wikipedia-players", source: "Wikipedia", licence: "CC BY-SA 4.0", use: "facts",
+    line: "Unsaveable's lists of who played for each club and country, and who won what, are read from English Wikipedia's player lists (Wikipedia contributors, CC BY-SA 4.0). Changes made.",
+    licenceFile: "tools/unsaveable/README.md",
+  },
+  {
     id: "ballondor", source: "ballondor.com", licence: "facts only", use: "facts",
     line: "Ballon d'Or winners and rankings, 1956–2025: facts collected from ballondor.com.",
     licenceFile: "data/ballondor/README.md",
@@ -167,10 +177,33 @@ export const DATA_CREDITS: readonly DataCredit[] = [
     licenceFile: "public/star/banners/LICENSE-LuckiestGuy.txt",
   },
   {
+    id: "font-archivo", source: "The Archivo Project Authors", licence: "SIL OFL 1.1", use: "fonts",
+    line: "Archivo, © The Archivo Project Authors, SIL Open Font License 1.1.",
+    licenceFile: "public/unsaveable/fonts/LICENSE.txt",
+  },
+  {
+    id: "font-sofia-sans", source: "The Sofia Sans Project Authors", licence: "SIL OFL 1.1", use: "fonts",
+    line: "Sofia Sans Extra Condensed, © The Sofia Sans Project Authors, SIL Open Font License 1.1.",
+    licenceFile: "public/unsaveable/fonts/LICENSE.txt",
+  },
+  {
     id: "font-cinzel", source: "Natanael Gama", licence: "SIL OFL 1.1", use: "fonts",
     line: "Cinzel by Natanael Gama, SIL Open Font License 1.1.",
     licenceFile: "app/layout.tsx",
   },
+];
+
+/**
+ * The main menu's short version (card E7, 28 Dec 2026): one line each, under the makers' names, with the full list a tap
+ * away. `ids` are the entries above each line stands for (tests/star/dataCredits.mts checks they exist).
+ */
+export const SHORT_CREDITS: readonly { label: string; words: string; ids: readonly string[] }[] = [
+  { label: "Music", words: "Our own tunes, played on VS Chamber Orchestra samples", ids: ["vsco2ce"] },
+  { label: "Voices", words: "Kokoro and Chatterbox", ids: ["kokoro", "chatterbox"] },
+  { label: "3D models", words: "Quaternius, Kenney, MakeHuman", ids: ["quaternius", "kenney", "makehuman"] },
+  { label: "Movement", words: "Carnegie Mellon motion capture", ids: ["cmu-mocap"] },
+  { label: "Streets", words: "© OpenStreetMap contributors", ids: ["openstreetmap"] },
+  { label: "Football data", words: "Wyscout, DFL, SkillCorner", ids: ["wyscout-patterns", "dfl-patterns", "skillcorner-patterns"] },
 ];
 
 /** The groups, in the order Settings and /credits show them. */

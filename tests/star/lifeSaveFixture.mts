@@ -43,7 +43,17 @@ const BOOK = await import("../../lib/star/life/arcBook.ts");
 const FILE = new URL("./fixtures/lifeSaves-2026-11-27.json", import.meta.url);
 let fails = 0;
 const check = (ok: boolean, msg: string) => { if (!ok) { fails++; console.log("FAIL", msg); } else if (process.env.V) console.log("ok  ", msg); };
-const hash = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16);
+// 24 Dec 2026: the invented squads lost their famous names (squadData.ts). The fixture was recorded
+// with the old list, so everything is compared with the old names put back.
+const OLD_NAME: Record<string, string> = {
+  Rayan: "Riyad", Killian: "Kylian", Vitor: "Vinicius", Rodrigo: "Rodrygo", Solano: "Suarez", Mendoza: "Mbappe", Kovac: "Kovacic",
+  Petrov: "Perisic", Marlow: "Modric", Hartmann: "Muller", Weber: "Werner", Stanton: "Sterling", Saleh: "Salah", Fonseca: "Firmino",
+  Mbaye: "Mane", Carvalho: "Cancelo", Osei: "Zaha", Watson: "Watkins", Tully: "Toney",
+  // Dec 2026, card L2: the last ones that could still spell a real star.
+  Duarte: "Dias", Sanogo: "Konate", Heredia: "Hernandez", Bento: "Bernardo", Davi: "Diogo", Flavio: "Fabio", Wilkes: "Wilson", Sylla: "Toure", Savin: "Savic",
+};
+const NEW_WORDS = new RegExp(`\\b(${Object.keys(OLD_NAME).join("|")})\\b`, "g");
+const hash = (x: unknown) => createHash("sha256").update((JSON.stringify(x) ?? "").replace(NEW_WORDS, (w) => OLD_NAME[w])).digest("hex").slice(0, 16);
 
 interface Saved { player: StarPlayer; season: number; week: number; skills: Record<string, number>; life: unknown }
 

@@ -105,7 +105,8 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
     check(fk.wall >= lastWall, "…with more men in the wall");
     check(fk.keeperStrength >= lastKeeper, "…and a better keeper");
     check(vi.window <= lastWindow, "a harder trial gives you less time to find the pass");
-    check(dr.oppStrength > 0 && dr.defenders > 0, "somebody is always between you and the line");
+    check(dr.oppStrength > 0 && dr.oppStrength < 100 && dr.waveSizes.join() === "1,1,1",
+      "the run is three men, one after another, easier than a match's 100, on every trial");
     lastDist = fk.distance; lastWall = fk.wall; lastKeeper = fk.keeperStrength; lastWindow = vi.window;
   }
 }
@@ -273,7 +274,7 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
   // Dribbling: beating men is most of it, getting through is the rest.
   const setup = dribbleSetup(startTrial(1));
   const none = dribbleQuality({ cleared: false, beaten: 0 }, setup);
-  const some = dribbleQuality({ cleared: false, beaten: Math.ceil(setup.defenders / 2) }, setup);
+  const some = dribbleQuality({ cleared: false, beaten: Math.floor(setup.defenders / 2) }, setup);
   const allButOne = dribbleQuality({ cleared: false, beaten: setup.defenders - 1 }, setup);
   const through = dribbleQuality({ cleared: true, beaten: setup.defenders }, setup);
   check(none === 0, "beating nobody and not getting through is worth nothing");

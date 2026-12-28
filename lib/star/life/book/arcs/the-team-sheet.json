@@ -2,7 +2,7 @@
  "id": "arc-the-team-sheet",
  "title": "Dropped",
  "owner": "coach",
- "summary": "You're dropped. How you take it in the gaffer's office, the reserves on a Tuesday night, and then the coach gives you two games to score. A season on, a young lad gets dropped, and comes to you.",
+ "summary": "The gaffer does his team in magnets. Yours is on the floor.",
  "size": "medium",
  "about": {
   "who": [
@@ -35,36 +35,45 @@
   {
    "slot": "coach",
    "pick": "coach"
+  },
+  {
+   "slot": "kid",
+   "pick": "squad",
+   "where": [
+    "age<=21"
+   ],
+   "order": "youngest"
   }
  ],
  "vars": {
   "path": "none",
   "tuesday": "none",
-  "back": "none"
+  "back": "none",
+  "bold": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "back-in-the-side",
-   "title": "Back in",
-   "text": "You were dropped, and you scored your way back in within two games. You've never been dropped since, and you still check the team sheet twice."
+   "title": "Taped on",
+   "text": "The gaffer's got a new board. He moved the magnets over himself. Yours has got more tape on it than anybody's."
   },
   {
    "id": "the-bench",
    "title": "The bench",
-   "text": "You were dropped and you didn't get back in. You learned a lot about the bench that season. Most of it you keep to yourself."
+   "text": "You know that bench. You know which end the draught comes from, and who brings sweets."
   },
   {
    "id": "told-the-kid",
-   "title": "Told the kid",
-   "text": "You were dropped once. When a young lad got dropped, a season on, you were the one he came to, and you told him about a Tuesday night in the rain."
+   "title": "Take a coat",
+   "text": "There's a coat on the back seat of the young lad's car. There always is now. You've never seen him wear it."
   }
  ],
  "promises": {
   "p-get-it-back": {
    "id": "p-get-it-back",
    "to": "manager",
-   "text": "Win your place back for {manager.short}",
+   "text": "Get your magnet back on the board",
    "due": {
     "beat": "tsh-4b-miss"
    },
@@ -72,12 +81,13 @@
     "beat": "tsh-4-back",
     "ends": [
      "thanks",
-     "nothing"
+     "nothing",
+     "tape"
     ]
    },
    "dueText": "Within the next few games",
    "kept": {
-    "text": "You said you'd get it back, and you did. He remembers that sort of thing.",
+    "text": "You said you'd get it back. He's never mentioned it. He's stopped you twice this week to talk about roundabouts.",
     "effects": {
      "boss": 2
     },
@@ -97,7 +107,7 @@
     ]
    },
    "broken": {
-    "text": "\"You said you'd get it back.\" He leaves it there.",
+    "text": "\"Any time you like,\" says the gaffer, going past.",
     "npc": [
      {
       "slot": "manager",
@@ -117,13 +127,13 @@
  "beats": [
   {
    "id": "tsh-1-dropped",
-   "title": "Dropped",
+   "title": "Magnets",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "n": 1,
    "event": {
     "id": "arc-tsh-1-dropped",
-    "title": "Dropped",
+    "title": "Magnets",
     "category": "career",
     "place": "training:corridor",
     "size": "medium",
@@ -145,43 +155,43 @@
      "nodes": {
       "g1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "{manager.name} doesn't make you sit down. \"You're not starting Saturday. You've been off it for a month and you know you have. That's all. Door's open.\""
+        "\"Did you get stuck at the roundabout?\" he says. He's got the team up on the board, in magnets. There's one on the floor. It's got your name on it."
        ],
        "replies": [
         {
          "id": "humble",
-         "label": "\"Fair. I'll get it back.\"",
+         "label": "\"I'll get it back.\"",
          "tone": "humble",
          "end": "humble",
          "promise": "p-get-it-back"
         },
         {
          "id": "calm",
-         "label": "\"What do you need to see?\"",
+         "label": "\"What do I need to do?\"",
          "tone": "calm",
          "end": "calm"
         },
         {
          "id": "confident",
-         "label": "\"You'll need me by the second half.\"",
+         "label": "\"You've dropped one.\"",
          "tone": "confident",
          "end": "confident"
         },
         {
          "id": "fiery",
-         "label": "\"You're making a mistake.\"",
+         "label": "\"Who's that in my place?\"",
          "tone": "fiery",
          "end": "fiery"
         }
-       ]
+       ],
+       "screen": "dial"
       }
      },
      "ends": {
       "humble": [
        {
-        "text": "He nods. \"Good. Tuesday, the reserves. Play.\"",
+        "text": "\"Good,\" he says. He puts it in his drawer. \"Reserves, Tuesday. Take a coat.\"",
         "effects": {
          "boss": 2
         },
@@ -205,10 +215,16 @@
       ],
       "calm": [
        {
-        "text": "\"Running. Your first touch. Ask the coach.\" He's already looking at his laptop.",
+        "text": "\"Run,\" he says. He's moving a left back. \"Reserves, Tuesday. Shut the door on your way.\"",
         "effects": {
          "boss": 1
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "path": "calm"
@@ -222,7 +238,7 @@
       ],
       "confident": [
        {
-        "text": "\"Then be ready by the second half.\" You're not used, Saturday.",
+        "text": "\"I know,\" he says. He leaves it where it is.",
         "effects": {
          "boss": -1
         },
@@ -239,7 +255,7 @@
       ],
       "fiery": [
        {
-        "text": "\"I make a lot of them. This isn't one.\" The door closes harder than it needs to.",
+        "text": "\"It's a magnet,\" he says. \"Sit down.\" You don't sit down. They hear the door in the canteen.",
         "effects": {
          "boss": -3
         },
@@ -287,7 +303,7 @@
   },
   {
    "id": "tsh-2-tuesday",
-   "title": "Tuesday night",
+   "title": "Forty people and a dog",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -299,13 +315,13 @@
    },
    "event": {
     "id": "arc-tsh-2-tuesday",
-    "title": "Tuesday night",
+    "title": "Forty people and a dog",
     "category": "career",
-    "place": "training:corridor",
+    "place": "compound:pitch-1",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -313,16 +329,86 @@
      ]
     },
     "setup": [
-     "Tuesday night, the reserves, a non-league ground with forty people in it and rain coming sideways. Half your team are seventeen. {coach.name} is in the stand in a hat."
+     "Tuesday night, the reserves. Forty people and a dog. It's coming down sideways. Half your team are seventeen, and one of them's asked you for a photo."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "lead",
-      "label": "Play like it's a cup final. Shout at everyone.",
-      "tone": "brave",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "coach",
+       "say": [
+        "Half time. {coach.short}'s come down with a cup of soup. He isn't sharing it. \"You cold?\" he says. \"You look cold.\""
+       ],
+       "replies": [
+        {
+         "id": "lead",
+         "label": "\"Give me ten minutes.\"",
+         "tone": "brave",
+         "end": "led"
+        },
+        {
+         "id": "fine",
+         "label": "\"I'm all right.\"",
+         "tone": "calm",
+         "end": "fine"
+        },
+        {
+         "id": "who",
+         "label": "\"Is he here?\"",
+         "tone": "honest",
+         "goto": "c2"
+        },
+        {
+         "id": "sulk",
+         "label": "\"It's the reserves.\"",
+         "tone": "cold",
+         "end": "sulk"
+        }
+       ]
+      },
+      "c2": {
+       "who": "coach",
+       "say": [
+        "\"Who?\" says {coach.short}. He blows on his soup. \"Their bench want to know if you're injured.\""
+       ],
+       "replies": [
+        {
+         "id": "lead",
+         "label": "\"Give me ten minutes.\"",
+         "tone": "brave",
+         "end": "led"
+        },
+        {
+         "id": "fine",
+         "label": "\"Tell them no.\"",
+         "tone": "calm",
+         "end": "fine"
+        },
+        {
+         "id": "sulk",
+         "label": "\"Tell them yeah.\"",
+         "tone": "lie",
+         "end": "sulk"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "led": [
        {
-        "text": "You run more than anyone. You talk the kids through it. You score from a header off your face. The coach writes something down.",
+        "text": "At the end there's three lads sat in the centre circle who can't get up, and one of them's you. {coach.short}'s trying to write something down. His pen won't work in the rain.",
         "effects": {
          "team": 2,
          "energy": -6
@@ -348,31 +434,27 @@
         },
         "cutscene": "cs-handshake"
        }
-      ]
-     },
-     {
-      "id": "quiet",
-      "label": "Do your job. Nothing more.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "fine": [
        {
-        "text": "You're fine. You're fine for ninety minutes. The coach writes nothing down.",
+        "text": "You're fine. You're fine for another forty-five minutes. When you look up he's gone, to beat the traffic.",
         "arc": {
          "set": {
           "tuesday": "fine"
          }
         },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -1
+         }
+        ],
         "cutscene": "cs-drive-past"
        }
-      ]
-     },
-     {
-      "id": "sulk",
-      "label": "Go through the motions.",
-      "tone": "cold",
-      "outcomes": [
+      ],
+      "sulk": [
        {
-        "text": "A seventeen-year-old runs past you twice. You can feel the hat in the stand watching.",
+        "text": "A lad of seventeen goes past you twice. The second time he says sorry.",
         "effects": {
          "team": -1
         },
@@ -388,29 +470,17 @@
          "set": {
           "tuesday": "sulked"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "The reserves, on Tuesday"
+   "hint": "The reserves, on Tuesday night"
   },
   {
    "id": "tsh-3-three",
-   "title": "Three games",
+   "title": "One of them was about parking",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -423,13 +493,13 @@
    "n": 2,
    "event": {
     "id": "arc-tsh-3-three",
-    "title": "Three games",
+    "title": "One of them was about parking",
     "category": "career",
-    "place": "training:corridor",
+    "place": "compound:pitch-1",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -437,16 +507,91 @@
      ]
     },
     "setup": [
-     "{coach.short} catches you after training. {if arc.tuesday=='led'}\"Tuesday was good. Everyone saw.\"{/if}{if arc.tuesday=='sulked'}\"Tuesday. We need to talk about Tuesday.\"{/if}"
+     "{coach.short}'s picking up cones. He's going all the way round you to get to one."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "ask",
-      "label": "\"How do I get back in?\"",
-      "tone": "humble",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "coach",
+       "say": [
+        "{if arc.tuesday=='led'}\"That Tuesday,\" he says. \"It might have come up.\"{/if}",
+        "{if arc.tuesday=='sulked'}\"That Tuesday,\" he says. He picks up a cone.{/if}",
+        "{if arc.tuesday=='fine'}\"I went a bit early, that Tuesday,\" he says. \"Did I miss anything?\"{/if}",
+        "{if arc.tuesday=='none'}\"You all right?\" he says. He says it to a cone.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "said",
+         "label": "\"What's he said?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "how",
+         "label": "\"How do I get back in?\"",
+         "tone": "humble",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c2": {
+       "who": "coach",
+       "say": [
+        "\"He's said your name twice this week,\" he says. \"One of them was about parking.\""
+       ],
+       "replies": [
+        {
+         "id": "other",
+         "label": "\"What was the other one?\"",
+         "tone": "confident",
+         "goto": "c3"
+        },
+        {
+         "id": "how",
+         "label": "\"How do I get back in?\"",
+         "tone": "humble",
+         "goto": "c3"
+        }
+       ]
+      },
+      "c3": {
+       "who": "coach",
+       "say": [
+        "\"Well. Score. One of the next two.\" He looks round. \"I'll put your name on the sheet, and we'll see if he notices.\""
+       ],
+       "replies": [
+        {
+         "id": "two",
+         "label": "\"Two games. Right.\"",
+         "tone": "calm",
+         "end": "ask"
+        },
+        {
+         "id": "one",
+         "label": "\"I only need one.\"",
+         "tone": "reckless",
+         "end": "one"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ask": [
        {
-        "text": "\"Two games. Off the bench, whatever you get. Score, and I'll tell him you're ready. I'll be watching.\"",
+        "text": "\"You didn't get that off me,\" he tells the cone.",
         "npc": [
          {
           "slot": "coach",
@@ -463,33 +608,71 @@
          "met": "lastGoals>=1",
          "onMet": "tsh-4-back",
          "onMiss": "tsh-4b-miss",
-         "why": "From {coach.short}: score and he'll tell the gaffer you're ready."
+         "why": "From {coach.short}: score, and he'll put your name on the sheet and see if anybody notices."
         }
        }
-      ]
-     },
-     {
-      "id": "wait",
-      "label": "\"I'll wait for my chance.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "one": [
        {
-        "text": "\"Waiting's not a plan, son. Two games. Score, and I'll put a word in.\"",
+        "text": "\"I said two.\" He gets his pen out. He writes a 1 on a cone, and looks at it, and puts it on top of the pile.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "bold": 1
+         }
+        },
         "objective": {
          "id": "tsh-obj",
-         "text": "Score in one of the next two games",
+         "text": "Score in your next game",
          "window": {
-          "matches": 2
+          "matches": 1
          },
          "met": "lastGoals>=1",
          "onMet": "tsh-4-back",
          "onMiss": "tsh-4b-miss",
-         "why": "From {coach.short}: score and he'll tell the gaffer you're ready."
+         "why": "You told {coach.short} you only needed one."
         }
        }
       ]
      }
+    }
+   },
+   "hint": "{coach.short}'s picking up cones"
+  },
+  {
+   "id": "tsh-4-back",
+   "title": "Back on the board",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
+   "after": {
+    "objective": "tsh-obj"
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-tsh-4-back",
+    "title": "Back on the board",
+    "category": "career",
+    "place": "training:corridor",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The sheet's up, and you're on it. The gaffer's door's open. Your magnet's back on the board."
     ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -500,45 +683,42 @@
       "slot": "coach",
       "pick": "coach"
      }
-    ]
-   },
-   "hint": "The coach has something to say"
-  },
-  {
-   "id": "tsh-4-back",
-   "title": "Back in",
-   "stage": "screen",
-   "gameScreen": "team-sheet",
-   "after": {
-    "objective": "tsh-obj"
-   },
-   "n": 3,
-   "event": {
-    "id": "arc-tsh-4-back",
-    "title": "Back in",
-    "category": "career",
-    "place": "training:corridor",
-    "size": "medium",
-    "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "coach",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "The team sheet goes up on the dressing room door. Your name's on it, eleventh, in the gaffer's capitals. {coach.short} walks past you without looking and taps the door twice."
     ],
-    "choices": [
-     {
-      "id": "thanks",
-      "label": "Go and thank the coach.",
-      "tone": "kind",
-      "outcomes": [
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "coach",
+       "say": [
+        "{coach.short} walks past you. He taps the sheet twice and doesn't stop."
+       ],
+       "replies": [
+        {
+         "id": "thanks",
+         "label": "\"Cheers for that.\"",
+         "tone": "kind",
+         "end": "thanks"
+        },
+        {
+         "id": "tape",
+         "label": "Go and look at the magnet.",
+         "tone": "confident",
+         "end": "tape"
+        },
+        {
+         "id": "nothing",
+         "label": "Get changed.",
+         "silent": true,
+         "end": "nothing"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "thanks": [
        {
-        "text": "\"Don't thank me. Thank Tuesday.\" He's smiling at the floor.",
+        "if": "arc.tuesday=='led'",
+        "text": "\"Nothing to do with me.\" He's got a new pen. It's one of them that writes underwater.",
         "effects": {
          "boss": 2
         },
@@ -558,19 +738,111 @@
          "as": "start",
          "matches": 1
         }
-       }
-      ]
-     },
-     {
-      "id": "nothing",
-      "label": "Say nothing. Get changed.",
-      "tone": "calm",
-      "outcomes": [
+       },
        {
-        "text": "You get changed. The gaffer comes in and says, \"Welcome back,\" to nobody in particular.",
+        "if": "arc.tuesday=='sulked'",
+        "text": "\"What for?\" he says. You can't think of anything.",
         "effects": {
          "boss": 2
         },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "back"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
+        }
+       },
+       {
+        "text": "\"What for?\" he says. \"I went early.\"",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 3,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "back"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
+        }
+       }
+      ],
+      "tape": [
+       {
+        "text": "It's got tape on the back of it. \"What are you doing in here?\" says the gaffer.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "back"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
+        }
+       }
+      ],
+      "nothing": [
+       {
+        "if": "arc.bold==1",
+        "text": "There's a cone on your peg. It's got a 1 on it.",
+        "effects": {
+         "boss": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "back"
+         }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
+        }
+       },
+       {
+        "text": "\"Did you get stuck at the roundabout?\" says the gaffer, on his way past.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 2
+         }
+        ],
         "arc": {
          "set": {
           "back": "back"
@@ -583,24 +855,13 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "The team sheet goes up"
+   "hint": "The team sheet's up"
   },
   {
    "id": "tsh-4b-miss",
-   "title": "Still out",
+   "title": "It's a good bench",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
@@ -608,13 +869,13 @@
    },
    "event": {
     "id": "arc-tsh-4b-miss",
-    "title": "Still out",
+    "title": "It's a good bench",
     "category": "career",
     "place": "training:corridor",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -622,90 +883,9 @@
      ]
     },
     "setup": [
-     "Two games, no goal. The team sheet goes up. You're not on it. {coach.short} puts a hand on your shoulder and doesn't say anything."
+     "The sheet's up. {coach.short}'s stood next to you, reading it. He reads it all the way down, and he wrote it."
     ],
-    "choices": [
-     {
-      "id": "again",
-      "label": "\"I'll go again.\"",
-      "tone": "brave",
-      "outcomes": [
-       {
-        "text": "\"I know you will.\" You're on the bench for a month. You run on Tuesdays anyway. {manager.short} reads the sheet out without looking at you. \"You said you'd get it back.\"",
-        "arc": {
-         "set": {
-          "back": "bench"
-         }
-        },
-        "if": "promise(p-get-it-back)",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "said-hed-get-it-back",
-          "strength": 2
-         }
-        ],
-        "promiseBroken": [
-         "p-get-it-back"
-        ]
-       },
-       {
-        "text": "\"I know you will.\" You're on the bench for a month. You run on Tuesdays anyway.",
-        "arc": {
-         "set": {
-          "back": "bench"
-         }
-        }
-       }
-      ]
-     },
-     {
-      "id": "quiet",
-      "label": "Nod.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "You nod. You learn a lot about the bench. {manager.short} catches your eye across the room. \"You said you'd get it back.\" He leaves it there.",
-        "arc": {
-         "set": {
-          "back": "bench"
-         }
-        },
-        "if": "promise(p-get-it-back)",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "said-hed-get-it-back",
-          "strength": 2
-         }
-        ],
-        "promiseBroken": [
-         "p-get-it-back"
-        ]
-       },
-       {
-        "text": "You nod. You learn a lot about the bench.",
-        "arc": {
-         "set": {
-          "back": "bench"
-         }
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
@@ -716,32 +896,141 @@
       "slot": "coach",
       "pick": "coach"
      }
-    ]
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "coach",
+       "say": [
+        "\"It's a good bench, that,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "tuesday",
+         "label": "\"Is it Tuesday again, then?\"",
+         "tone": "humble",
+         "end": "again"
+        },
+        {
+         "id": "heat",
+         "label": "\"Is it heated?\"",
+         "tone": "confident",
+         "end": "heat"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "again": [
+       {
+        "text": "Tuesday. Forty people and the same dog. It's pleased to see you.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "bench"
+         }
+        },
+        "promiseBroken": [
+         "p-get-it-back"
+        ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ],
+      "heat": [
+       {
+        "text": "\"Not your end,\" he says.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "bench"
+         }
+        },
+        "promiseBroken": [
+         "p-get-it-back"
+        ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "He pats you on the shoulder. He does it a bit too long. You've got your bag in that hand, and it's heavy.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "bench"
+         }
+        },
+        "promiseBroken": [
+         "p-get-it-back"
+        ],
+        "pick": {
+         "as": "bench",
+         "matches": 1
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "The team sheet goes up"
+   "hint": "The team sheet's up"
   },
   {
    "id": "tsh-5-kid",
-   "title": "The kid",
+   "title": "Indicating",
    "stage": "screen",
    "gameScreen": "team-sheet",
    "after": {
     "beat": "tsh-3-three",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     20
     ]
    },
    "n": 4,
    "event": {
     "id": "arc-tsh-5-kid",
-    "title": "The kid",
+    "title": "Indicating",
     "category": "career",
-    "place": "training:corridor",
+    "place": "compound:car-park",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "coach",
     "trigger": {
      "when": [
@@ -750,17 +1039,131 @@
      ]
     },
     "setup": [
-     "A season on. A twenty-year-old gets dropped for the first time. He's sitting in his car in the car park looking at nothing. {coach.short} nods at the car, then at you."
+     "{kid.name}'s sat in his car in the car park. The sheet went up an hour ago. He's not on it. He's had his indicator on the whole time."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go and knock on his window.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=21"
+      ],
+      "order": "youngest"
+     }
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "coach",
+       "say": [
+        "{coach.short} looks at the car. Then he looks at you. \"I've got cones to do,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "knock",
+         "label": "Knock on the window.",
+         "tone": "kind",
+         "goto": "k1"
+        },
+        {
+         "id": "you",
+         "label": "\"You go. You're the coach.\"",
+         "tone": "confident",
+         "goto": "c2"
+        },
+        {
+         "id": "leave",
+         "label": "\"He'll work it out.\"",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      },
+      "c2": {
+       "who": "coach",
+       "say": [
+        "He goes. He's back in about ten seconds. \"He says he's fine,\" he says. The indicator's still going."
+       ],
+       "replies": [
+        {
+         "id": "knock",
+         "label": "Knock on the window.",
+         "tone": "kind",
+         "goto": "k1"
+        },
+        {
+         "id": "leave",
+         "label": "\"He's fine, then.\"",
+         "tone": "calm",
+         "end": "leave"
+        }
+       ]
+      },
+      "k1": {
+       "who": "kid",
+       "say": [
+        "The window comes down about an inch. \"I'm fine,\" says {kid.short}. \"I'm just waiting for somebody.\""
+       ],
+       "replies": [
+        {
+         "id": "ind",
+         "label": "\"You're indicating.\"",
+         "tone": "confident",
+         "goto": "k2"
+        },
+        {
+         "id": "who",
+         "label": "\"Who are you waiting for?\"",
+         "tone": "kind",
+         "goto": "k2",
+         "set": [
+          "who"
+         ]
+        },
+        {
+         "id": "coat",
+         "label": "\"Reserves, Tuesday. Take a coat.\"",
+         "tone": "honest",
+         "end": "told"
+        }
+       ]
+      },
+      "k2": {
+       "who": "kid",
+       "say": [
+        "{if said:who}\"Er.\" He looks at the passenger seat. He turns the indicator off. The wipers come on.{/if}{if !said:who}\"Oh. Yeah.\" He turns it off. The wipers come on.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "coat",
+         "label": "\"Reserves, Tuesday. Take a coat.\"",
+         "tone": "honest",
+         "end": "told"
+        },
+        {
+         "id": "shift",
+         "label": "\"Budge up.\"",
+         "tone": "kind",
+         "end": "sit"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "told": [
        {
-        "if": "arc.tuesday=='led'",
-        "text": "You tell him about a Tuesday night in the rain, and a header off your face. He laughs. Tuesday, he runs more than anyone.",
+        "text": "Tuesday night, the reserves. He's brought a coat. He's brought two. He thought you might be coming.",
         "effects": {
          "team": 3
         },
@@ -768,6 +1171,11 @@
          {
           "slot": "coach",
           "bond": 4,
+          "respect": 4
+         },
+         {
+          "slot": "kid",
+          "bond": 8,
           "respect": 4
          }
         ],
@@ -780,65 +1188,58 @@
         ],
         "arc": {
          "end": "told-the-kid"
-        }
-       },
+        },
+        "cutscene": "cs-car-park"
+       }
+      ],
+      "sit": [
        {
-        "if": "arc.back=='back'",
-        "text": "You tell him two games, that's all it took you. He nods. He doesn't quite believe you.",
+        "text": "You get in. Neither of you says anything for twenty minutes. \"Chips?\" he says. That's it. That's the whole conversation.",
         "effects": {
-         "team": 3
+         "team": 3,
+         "energy": -2
         },
         "npc": [
          {
           "slot": "coach",
           "bond": 2,
           "respect": 4
-         }
-        ],
-        "remember": [
+         },
          {
-          "slot": "coach",
-          "tag": "scored-my-way-back-in",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "back-in-the-side"
-        }
-       },
-       {
-        "text": "You tell him it's not the end. You'd know. He listens, politely.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "coach",
+          "slot": "kid",
+          "bond": 10,
           "respect": 2
          }
         ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "sent-me-to-the-dropped-kid",
+          "strength": 3
+         }
+        ],
         "arc": {
-         "end": "the-bench"
-        }
+         "end": "told-the-kid"
+        },
+        "cutscene": "cs-car-park"
        }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "\"He'll work it out.\"",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "leave": [
        {
         "if": "arc.back=='back'",
-        "text": "He does, in the end. So did you.",
+        "text": "He's still indicating when you drive past him.",
         "effects": {
-         "team": 3
+         "team": 1
         },
         "npc": [
          {
           "slot": "coach",
           "bond": 2,
-          "respect": 4
+          "respect": 2
+         },
+         {
+          "slot": "kid",
+          "bond": -3
          }
         ],
         "remember": [
@@ -850,39 +1251,34 @@
         ],
         "arc": {
          "end": "back-in-the-side"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
-        "text": "He sits there twenty minutes. You remember that car park.",
+        "text": "He's still indicating when you drive past him.",
         "effects": {
-         "team": 2
+         "team": -1
         },
         "npc": [
          {
           "slot": "coach",
-          "bond": 2
+          "bond": -2
+         },
+         {
+          "slot": "kid",
+          "bond": -4
          }
         ],
         "arc": {
          "end": "the-bench"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "manager",
-      "pick": "manager"
-     },
-     {
-      "slot": "coach",
-      "pick": "coach"
-     }
-    ]
+    }
    },
-   "hint": "A season on, someone else is dropped"
+   "hint": "There's a lad sat in his car"
   }
  ]
 }

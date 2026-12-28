@@ -176,7 +176,8 @@ function signature(list: Served[]): string {
  *  Checked: with NEW_DRAWINGS (authoredScenarios.ts) all false, ad59104d again. */
 /*  Re-measured 25 Dec 2026 (was 239:f37bad7e): headers (M25) and volleys (M26)
  *  switched back on. Checked: with both off, f37bad7e again. */
-const OLD_SIGNATURE = "239:110d2c5a";
+/*  Then 239:38f07369 with the new corners (card M22): NEW_DRAWINGS.M22 off, 110d2c5a again. */
+const OLD_SIGNATURE = "239:38f07369";
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "  —  ");
 function stats(list: Served[]) {

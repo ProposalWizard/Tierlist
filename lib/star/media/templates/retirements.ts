@@ -20,9 +20,9 @@ const RW = ["regen-watch"];
 export const RETIREMENT_TEMPLATES: Template[] = [
   // ── Your own team-mate hangs them up ──────────────────────────────────────
   { id: "tr-club-thanks", archetype: "club", events: TR,
-    body: "Thank you, {player}. 💙 After a wonderful career, our {role} retires at {age}. You will always be one of us." , weight: 3 },
+    body: "Thank you, {player}. 👏 Our {role} retires at {age}. His peg is staying where it is." , weight: 3 },
   { id: "tr-club-thanks-goals", archetype: "club", events: TR,
-    body: "{goalsWithUs} goal{goalsWithUs|plural} in our colours, and memories for a lifetime. Enjoy retirement, {player}. 👏", weight: 3 },
+    body: "{goalsWithUs} goal{goalsWithUs|plural} in our colours. He'll tell you about every one of them. Enjoy retirement, {player}. 👏", weight: 3 },
   { id: "tr-club-plain", archetype: "club", events: TR,
     body: "{player} has announced his retirement from professional football at {age}. Everyone at {club} wishes him the very best.", weight: 2 },
   { id: "tr-club-short", archetype: "club", events: TR,
@@ -43,7 +43,7 @@ export const RETIREMENT_TEMPLATES: Template[] = [
     body: "{player} hangs up his boots. {club}'s {role}, {age} years old.", weight: 1 },
 
   { id: "tr-fan-legend", archetype: "fan", events: TR,
-    body: "{short} retiring?? gonna miss that man. legend of this club 💙", weight: 2 },
+    body: "{short} retiring?? gonna miss that man. legend of this club 😭", weight: 2 },
   { id: "tr-fan-thanks", archetype: "fan", events: TR,
     body: "thank you {player} for everything. what a servant", weight: 2 },
   { id: "tr-fan-goals", archetype: "fan", events: TR,
@@ -97,7 +97,7 @@ export const RETIREMENT_TEMPLATES: Template[] = [
   { id: "lr-fan-5", archetype: "fan", events: LR,
     body: "one of the best {role}s of his generation. {player} 🫡", weight: 1 },
   { id: "lr-fan-6", archetype: "fan", events: LR,
-    body: "{player} done. football feels older today", weight: 1 },
+    body: "{player} done. i remember his debut. i need a lie down", weight: 1 },
 
   { id: "lr-self", archetype: "teammate", events: LR,
     body: "respect to {short}. one of the toughest i've come up against 🫡", weight: 2 },
@@ -115,7 +115,7 @@ export const RETIREMENT_TEMPLATES: Template[] = [
   { id: "rw-league", archetype: "league", events: RW,
     body: "One to watch this season: {club}'s {age}-year-old {role} {player}. 👀", weight: 2 },
   { id: "rw-league-2", archetype: "league", events: RW,
-    body: "{player} ({club}, {age}) — a name you'll hear a lot of. 👀", weight: 2 },
+    body: "{player} ({club}, {age}). You'll be hearing that one a lot. 👀", weight: 2 },
 
   { id: "rw-stats", archetype: "stats", events: RW,
     body: "One to watch: {player}, {age}, {club}. {tier} potential, says every scout who has seen him.", weight: 3 },
@@ -143,7 +143,7 @@ export const RETIREMENT_TEMPLATES: Template[] = [
   { id: "rw-fan-2", archetype: "fan", events: RW,
     body: "who's seen this {player} kid?? {age} and already in the squad", weight: 2 },
   { id: "rw-fan-3", archetype: "fan", events: RW,
-    body: "if {short} isn't starting by christmas i'm writing to the club", weight: 2 },
+    body: "if {short} isn't starting soon i'm writing to the club", weight: 2 },
   { id: "rw-fan-4", archetype: "fan", events: RW,
     body: "{player}. remember the name 🌟", weight: 2 },
   { id: "rw-fan-5", archetype: "fan", events: RW,

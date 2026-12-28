@@ -7,7 +7,6 @@
 import { makeInitialCareer } from "../../lib/star/careerFlow";
 import { PREMIER_LEAGUE_CLUBS } from "../../lib/star/clubs";
 import { rest } from "../../lib/star/week";
-import { sleepNight } from "../../lib/star/home3d/sleep";
 import { loadCareerFromStoredForm } from "../../lib/star/storage";
 import { absOf, clockOf, passTime, sleepClock, leaveAt, timeToLeave, nextMatchInfo, hhmm, gapKey, todayList, clockSubline, WAKE_AT, WEEK_THING_MINS, DAY_MINS, LEAVE_BEFORE_KICKOFF } from "../../lib/star/life/clock";
 import { LiveClock } from "../../lib/star/life/liveClock";
@@ -51,9 +50,7 @@ check(clockOf(slept2).d === 1 && clockOf(slept2).m === WAKE_AT, "asleep after mi
 let sl = base;
 for (let i = 0; i < 40; i++) sl = sleepClock(sl);
 check(absOf(clockOf(sl)) === leaveAt(base), "forty nights in a row never sleep past the match");
-// the night with Rest: the clock is read from before Rest (Rest's half day is not added to the night)
-const night = sleepClock(eve, sleepNight(eve).career);
-check(clockOf(night).m === WAKE_AT && clockOf(night).d === 1 && night.energy > eve.energy, "the night with Rest: 07:00 next day and the energy");
+check(slept.energy === eve.energy && slept.weekActions === eve.weekActions, "a night passes time only: rest is automatic (25 Dec 2026)");
 
 // ── the week's 3 things cost half a day each ──
 const r1 = rest(base);

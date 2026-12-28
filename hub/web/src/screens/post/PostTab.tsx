@@ -26,7 +26,7 @@ export default function PostTab({ data }: VideoPart) {
       )}
       {!posts.length && !also.length && !may.edit && <Empty>Nothing is set for this video yet.</Empty>}
       {may.edit && <div className="row">{!writing && <Button icon={Plus} onClick={() => setFresh(true)}>{out ? "Post it again" : "Post it to more accounts"}</Button>}{accounts.length > 0 && <Button text small className={writing ? css.link : css.also} onClick={() => setLog(true)}>Already posted it somewhere?</Button>}</div>}
-      {log && <LogWindow video={data.video} onClose={() => setLog(false)} />}
+      {log && <LogWindow video={data.video} out={data.published} onClose={() => setLog(false)} />}
       {numbers && <PostNumbers id={numbers} onClose={() => setNumbers(null)} />}
     </div>
   );

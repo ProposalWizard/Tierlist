@@ -5,7 +5,7 @@
  *
  * What it cannot show: playing skill (a person in the real match), relationship games, shop, cans,
  * casino, horse, story beats, youth spells, loans, transfer haggling (it takes the first wage offered),
- * and it never spends a penny, so `money` = everything earned.
+ * and it never spends a penny (only the "keen" one buys cans), so `money` = everything earned.
  *
  * Squads are the real ones when .env.local reaches Supabase (read only, public data, cached in the
  * OS temp folder); otherwise the game's invented squads.
@@ -21,7 +21,8 @@ import { simulateOwnMatch } from "../../lib/star/simMatch";
 import { selectionFor } from "../../lib/star/selection";
 import { setPieceDuties } from "../../lib/star/setPieces";
 import { CAPTAIN_RULE } from "../../lib/star/recognition";
-import { canAct, projectedEnergy, rest, trainingLeft, spendTrainingSession } from "../../lib/star/week";
+import { projectedEnergy, trainingLeft, spendTrainingSession } from "../../lib/star/week";
+import { KIB_CANS, kibCanPrice } from "../../lib/star/shopData";
 import { applyLevelResult, starsOf } from "../../lib/star/trainingLevels";
 import { computeStarRating, displayOverall } from "../../lib/star/rating";
 import { periodDue, decide, applyDecision, syncIntl } from "../../lib/star/intl/career";
@@ -84,8 +85,9 @@ export interface Profile {
   sessions: 1 | 2;
   /** biggest = goes to the best club that asks; up = only a higher division; stay = never. */
   moves: "biggest" | "up" | "stay";
-  /** Spends the week's three things on Rest, so there is energy for more training (Everything Left O25). */
-  rests?: boolean;
+  /** Buys a Basic can whenever he has no energy left for a session (rest is automatic since 24 Dec 2026, RUL-UI-016,
+   *  so a can is the only way to train more). What he pays comes off his money. */
+  cans?: boolean;
 }
 // Every new career is placed in National League North or South on ★35 a week
 // (scoutedPlacement.ts), so all three start there; they differ in training and moves.
@@ -95,8 +97,8 @@ export const PROFILES: Profile[] = [
   { name: "lower", division: "national_league_north", clubIndex: 11, drillStars: 1, sessions: 1, moves: "stay" },
   // As good as "star", but never leaves his first club: what does staying pay? (Everything Left N4)
   { name: "loyal", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "stay" },
-  // As good as "star", and rests with everything the week gives him: the quickest climb there is without cans.
-  { name: "keen", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", rests: true },
+  // As good as "star", and buys a can whenever he is too tired to train: the quickest climb there is.
+  { name: "keen", division: "national_league_north", clubIndex: 2, drillStars: 3, sessions: 2, moves: "biggest", cans: true },
 ];
 
 export interface SeasonRow {
@@ -107,16 +109,20 @@ export interface SeasonRow {
 export interface Run {
   career: CareerState; rows: SeasonRow[];
   firstCallUp: number | null; firstIntlStart: number | null; firstCaptain: number | null;
-  captainFails: Record<string, number>; sessions: number; maxed: Record<string, number>;
+  captainFails: Record<string, number>; sessions: number; /** Money spent on cans ("keen" only). */ cans?: number; maxed: Record<string, number>;
 }
 
 const ENERGY = getTuning("energy.trainingCost");
 const TRAINED: (keyof Skills)[] = ["pace", "power", "technique", "vision", "freeKick"];
 
-function train(c: CareerState, p: Profile, used: { n: number }): CareerState {
+function train(c: CareerState, p: Profile, used: { n: number; cans?: number }): CareerState {
   let done = 2 - trainingLeft(c);
-  while (p.rests && canAct(c) && c.energy < 100) c = rest(c);
-  while (trainingLeft(c) > 0 && done < p.sessions && c.energy - ENERGY >= 55) {
+  while (trainingLeft(c) > 0 && done < p.sessions) {
+    if (p.cans && c.energy - ENERGY < 55) {
+      const can = KIB_CANS[0], price = kibCanPrice(can, c.contract.wage);
+      if (c.money >= price) { c = { ...c, money: c.money - price, energy: Math.min(100, c.energy + can.restore) }; used.cans = (used.cans ?? 0) + price; }
+    }
+    if (c.energy - ENERGY < 55) break;
     const pick = [...TRAINED].sort((a, b) => c.skills[a] - c.skills[b])[0];
     const stars = starsOf(c, pick);
     const todo = stars.findIndex((s) => s < p.drillStars);
@@ -150,7 +156,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
   // The first contract as the trial writes it today.
   c = await squads({ ...c, contract: { ...c.contract, wage: FIRST_CONTRACT_WAGE, goalBonus: goalBonusFor(FIRST_CONTRACT_WAGE), assistBonus: assistBonusFor(FIRST_CONTRACT_WAGE), seasonsRemaining: 2 } });
   const run: Run = { career: c, rows: [], firstCallUp: null, firstIntlStart: null, firstCaptain: null, captainFails: { team: 0, boss: 0, stars: 0, apps: 0 }, sessions: 0, maxed: {} };
-  const used = { n: 0 };
+  const used: { n: number; cans?: number } = { n: 0 };
   for (let s = 1; s <= seasons; s++) {
     let g = 0, played = 0, sponsorPaid = 0;
     while (g++ < 300) {
@@ -232,7 +238,7 @@ export async function robot(p: Profile, seed: number, seasons = 20, nation = "En
     onSeason?.(c, s);
   }
   run.career = c;
-  run.sessions = used.n;
+  run.sessions = used.n; run.cans = used.cans ?? 0;
   return run;
 }
 

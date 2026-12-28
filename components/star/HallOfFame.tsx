@@ -19,8 +19,10 @@ import { CLUB_SHORT_NAMES } from "@/lib/star/clubs";
 import { seasonStartYear } from "@/lib/star/calendar";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
 import { kitsOf } from "@/lib/star/kits";
+import HallEmpty from "./HallEmpty";
 import CareerOverview from "./CareerOverview";
 import { ShareLinkSheet, CompareFlow } from "./LegendShare";
+import LegendBoard from "./LegendBoard";
 import ClubBadge from "./ClubBadge";
 import TrophyImage from "./TrophyImage";
 import { BestGoalsSheet } from "./CareerGoalsGallery";
@@ -55,6 +57,8 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
   /** Share link open for the career being looked at; the compare screen. */
   const [linkOpen, setLinkOpen] = useState(false);
   const [comparing, setComparing] = useState<{ start?: string } | null>(null);
+  /** The leaderboard of everyone's retired careers (24 Dec 2026). */
+  const [board, setBoard] = useState(false);
   /** The career's best 10 goals, over its overview (Leo, 22 Oct 2026). */
   const [goalsOpen, setGoalsOpen] = useState(false);
   // Best goals: Leo's 24 Oct update only (lib/star/leoUpdate.ts).
@@ -76,6 +80,7 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
   if (comparing) {
     return <CompareFlow mine={entries ?? []} start={comparing.start} onClose={() => { setComparing(null); window.scrollTo({ top: 0 }); }} />;
   }
+  if (board) return <LegendBoard mine={entries ?? []} onBack={() => { setBoard(false); window.scrollTo({ top: 0 }); }} />;
   const opened = open ? entries?.find(e => e.id === open) : undefined;
   if (opened) {
     return (
@@ -116,12 +121,13 @@ export default function HallOfFame({ account, onBack, backLabel = "Back" }: {
       onBack={onBack}
       backLabel={backLabel}
       onCompare={() => { setComparing({}); window.scrollTo({ top: 0 }); }}
+      onBoard={() => { setBoard(true); window.scrollTo({ top: 0 }); }}
     />
   );
 }
 
 /** The list itself: no storage, no network. */
-export function HallOfFameList({ entries, loading = false, note, onOpen, onBack, backLabel = "Back", onCompare }: {
+export function HallOfFameList({ entries, loading = false, note, onOpen, onBack, backLabel = "Back", onCompare, onBoard }: {
   entries: HallEntry[];
   loading?: boolean;
   /** One line under the title when the Hall is not in the account yet. */
@@ -131,6 +137,8 @@ export function HallOfFameList({ entries, loading = false, note, onOpen, onBack,
   backLabel?: string;
   /** Compare with a friend (their code). */
   onCompare?: () => void;
+  /** The leaderboard. */
+  onBoard?: () => void;
 }) {
   const goals = entries.reduce((n, e) => n + e.card.goals, 0);
   const trophies = entries.reduce((n, e) => n + e.card.trophies, 0);
@@ -143,6 +151,7 @@ export function HallOfFameList({ entries, loading = false, note, onOpen, onBack,
       bottomBar={(
         <BottomBar>
           <BarButton icon="‹" label={backLabel} onClick={onBack} />
+          {onBoard && <BarButton icon="🏅" label="Leaderboard" onClick={onBoard} />}
           {onCompare && <BarButton icon="⚖️" label="Compare" onClick={onCompare} />}
         </BottomBar>
       )}
@@ -176,7 +185,8 @@ export function HallOfFameList({ entries, loading = false, note, onOpen, onBack,
         <div className="mt-3 space-y-2">
           {entries.map((e, k) => <RiseIn key={e.id} index={k + 2}><HallCardRow entry={e} onOpen={() => onOpen(e.id)} /></RiseIn>)}
           {/* Empty places are blacked out, not hidden (house rule). */}
-          {!loading && entries.length < 3 && Array.from({ length: 3 - entries.length }, (_, k) => (
+          {!loading && entries.length === 0 && <RiseIn index={2}><HallEmpty /></RiseIn>}
+          {!loading && entries.length > 0 && entries.length < 3 && Array.from({ length: 3 - entries.length }, (_, k) => (
             <div key={`empty-${k}`} className="flex h-[78px] items-center justify-center" style={{ background: "rgba(0,0,0,.55)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.06)" }}>
               {k === 0 && <span className="text-[12px] font-black uppercase tracking-wider text-white/45">Retire a career to fill this</span>}
             </div>
@@ -206,7 +216,7 @@ function HallCardRow({ entry, onOpen }: { entry: HallEntry; onOpen: () => void }
         <div className="min-w-0 flex-1">
           <div className="truncate text-[19px] uppercase leading-tight text-white sk-display">{c.name}</div>
           <div className="truncate text-[11px] font-black uppercase tracking-wide text-amber-200">{c.title}</div>
-          <div className="truncate text-[11px] font-bold text-white/75">{short(c.mainClub)} · {years(c.firstYear, c.seasons, calYears)} · {c.seasons} seasons</div>
+          <div className="truncate text-[11px] font-bold text-white/75">{short(c.mainClub)} · {years(c.firstYear, c.seasons, calYears)} · {c.seasons} {c.seasons === 1 ? "season" : "seasons"}</div>
         </div>
         <div className="shrink-0 text-right">
           <div className="sk-num text-[24px] leading-none tabular-nums text-white">{c.goals}</div>

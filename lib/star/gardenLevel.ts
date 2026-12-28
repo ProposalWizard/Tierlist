@@ -29,6 +29,9 @@ const HOME_TIERS: Record<string, [GardenTier, GardenTier, GardenTier, GardenTier
   "house-1": [1, 1, 2, 2, 3],
   "house-2": [3, 3, 4, 4, 4],
   estate: [2, 3, 3, 4, 4],
+  // (25 Dec 2026: the villa and the island were missing, so their owners got the smallest garden)
+  villa: [2, 2, 3, 3, 3],
+  island: [3, 4, 4, 4, 4],
 };
 
 /** An item's shop level. One bought before levels existed has none stored:

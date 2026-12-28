@@ -18,7 +18,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 import { guestAccountsOn } from "@/lib/guest/config";
 import { campaignFor } from "@/lib/campaigns";
 import { RANKINGS_PAUSED, isRankingsPath } from "@/lib/rankingsPaused";
-import { gameLockFor, LOCK_PATH } from "@/lib/beta/gate";
+import { adPageLock, gameLockFor, LOCK_PATH } from "@/lib/beta/gate";
 
 const SKIP_USERNAME_PREFIXES = [
   "/setup-username",
@@ -58,6 +58,8 @@ export async function middleware(request: NextRequest) {
     if (m && campaignFor(m[1])) {
       const url = request.nextUrl.clone();
       url.pathname = `/campaign/${m[1]}`;
+      const shut = await adPageLock(); // coming soon / closed beta: the lock page, not a career nobody may play
+      if (shut) { url.pathname = LOCK_PATH; url.search = `?mode=${shut}`; }
       const rewritten = NextResponse.rewrite(url);
       response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
       return rewritten;
@@ -151,6 +153,9 @@ export const config = {
     // are, and a login cookie refreshed on their answer would stop Vercel's
     // CDN keeping it (they are the same for every player). The club list and
     // the season rewards joined them on 26 Nov 2026, for the same reason.
-    "/((?!_next/static|_next/image|favicon.ico|star/|sfx/|models/|api/star/league-squads|api/draft/roster|api/draft/clubs|api/season-rewards|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // Also skips the daily games' own files (25 Dec 2026): player lists, fonts
+    // and moments under /unsaveable/, /read-the-game/ and /mind-the-window/. Their pages have no
+    // slash after the name, so they are still checked.
+    "/((?!_next/static|_next/image|favicon.ico|star/|sfx/|models/|unsaveable/|read-the-game/|mind-the-window/|api/star/league-squads|api/draft/roster|api/draft/clubs|api/season-rewards|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

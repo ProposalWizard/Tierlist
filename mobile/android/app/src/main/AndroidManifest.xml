@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Back from Google sign-in: uk.co.knowitball.game://signed-in (lib/app/backup.ts). Unused while sign-in is off. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/custom_url_scheme" android:host="signed-in" />
+            </intent-filter>
+
         </activity>
 
         <provider

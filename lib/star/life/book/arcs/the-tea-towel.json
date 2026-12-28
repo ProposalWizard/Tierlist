@@ -1,8 +1,8 @@
 {
  "id": "arc-the-tea-towel",
- "title": "The tea towel",
+ "title": "Third along",
  "owner": "legend",
- "summary": "The club legend played two European nights the city never forgot. On his kitchen wall is a tea towel printed with that team. The team photo is taken on the river steps every year, and he always comes to watch. Your first European season, he takes it down off the wall and lends it to you.",
+ "summary": "The club legend's on a tea towel. All eleven of them are, from the year they went all the way. They missed a letter out of his name. He'd like you to come round on Sunday and have a look at it, if you're not busy.",
  "size": "big",
  "about": {
   "who": [
@@ -15,14 +15,15 @@
   ]
  },
  "start": {
-  "chance": 0.04,
+  "chance": 0.08,
   "careers": 0.03,
   "tier": "legendary",
   "stage": "established",
   "when": [
    "club:nottingham-forest",
    "europe",
-   "age>=20"
+   "age>=20",
+   "phase:opening-day || phase:autumn"
   ]
  },
  "shape": {
@@ -36,24 +37,25 @@
  ],
  "vars": {
   "kitchen": 0,
-  "night": "none"
+  "night": "none",
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "back-on-the-wall",
-   "title": "Back on the wall",
-   "text": "The tea towel went to a European night in your bag and came back to the old man's kitchen wall, unwashed, as ordered."
+   "title": "Over the cooker",
+   "text": "It's back up over the cooker. The square fits. Nobody's allowed to wash it."
   },
   {
    "id": "two-tea-towels",
    "title": "Two tea towels",
-   "text": "There are two tea towels on the old man's kitchen wall now. His team, and yours."
+   "text": "There's two up there now. There's four hundred and ninety-nine in your garage."
   },
   {
    "id": "in-your-kitchen",
    "title": "In your kitchen",
-   "text": "The old man made you keep his tea towel. It hangs in your kitchen, and nobody is allowed to dry a cup with it."
+   "text": "It's up in your kitchen. You nearly used it on a pan last week."
   }
  ],
  "promises": {
@@ -70,13 +72,15 @@
    "keptBy": {
     "beat": "tt-2-kitchen",
     "ends": [
-     "go"
+     "spelt",
+     "who",
+     "same"
     ]
    },
-   "dueText": "Sunday, four o'clock, his house",
-   "remind": "\"Sunday at four. My wife's doing a crumble. {legend.signoff}\"",
+   "dueText": "Sunday, four o'clock",
+   "remind": "\"Sunday at four. She's bought a ham. {legend.signoff}\"",
    "kept": {
-    "text": "You said you'd go round for tea, and you did.",
+    "text": "\"She said you had two lots,\" he says. \"She's told everybody.\"",
     "npc": [
      {
       "slot": "legend",
@@ -93,7 +97,7 @@
     ]
    },
    "broken": {
-    "text": "You told {legend.short} you'd come round on Sunday.",
+    "text": "\"We had it cold,\" he says. \"It was better cold.\"",
     "npc": [
      {
       "slot": "legend",
@@ -113,12 +117,12 @@
  "beats": [
   {
    "id": "tt-1-steps",
-   "title": "The river steps",
+   "title": "Team photo",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tt-1-steps",
-    "title": "The river steps",
+    "title": "Team photo",
     "category": "legend",
     "place": "town:river-steps",
     "size": "big",
@@ -132,7 +136,7 @@
      ]
     },
     "setup": [
-     "Team photo day. The whole squad on the stone steps down to the river, tallest at the back. {legend.name} is on the towpath in a flat cap, watching, the way he does every year."
+     "Team photo, on the steps down to the river. {legend.short}'s on the towpath with a bag of shopping. The photographer keeps asking him to move."
     ],
     "talk": {
      "start": "t1",
@@ -140,26 +144,27 @@
       "t1": {
        "who": "legend",
        "say": [
-        "\"Europe this year. First time for most of this lot.{if book('touched-the-stub')} You've been before, I hear. Some old fella's ticket in your sock.{/if}\"",
-        "\"Come round Sunday for your tea. There's something on my kitchen wall you should see.\""
+        "\"Don't mind me. I'm only getting the bus.\" There's no bus goes down here.",
+        "{if book('touched-the-stub')}\"I heard about that ticket. In a sock, was it?\"{/if}",
+        "\"Are you busy Sunday? Only she's made too much. She will have done. She always does.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Sunday. I'll be there.\"",
+         "label": "\"What time Sunday?\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-kitchen"
         },
         {
          "id": "what",
-         "label": "\"What's on the wall?\"",
-         "tone": "calm",
+         "label": "\"What's on Sunday?\"",
+         "tone": "honest",
          "goto": "t2"
         },
         {
          "id": "no",
-         "label": "\"Can't Sunday. Recovery day.\"",
+         "label": "\"Sorry, I'm flat out on Sunday.\"",
          "tone": "calm",
          "end": "no"
         }
@@ -168,19 +173,19 @@
       "t2": {
        "who": "legend",
        "say": [
-        "\"A tea towel. Don't laugh. Our team, printed on it, from the year we went all the way. My wife won't let anyone dry up with it.\""
+        "\"Nothing. No, nothing's on. There's a tea towel.\" He puts his shopping in his other hand. \"It's got us all on it, from that year. You'll think it's daft. She won't have it used.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll come and see it Sunday.\"",
+         "id": "yes2",
+         "label": "\"Go on, then. Sunday.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-kitchen"
         },
         {
-         "id": "no",
-         "label": "\"Bring it to training. I'm flat out.\"",
+         "id": "no2",
+         "label": "\"Bring it in one day.\"",
          "tone": "calm",
          "end": "no"
         }
@@ -190,20 +195,24 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Four o'clock. She'll do a crumble.\" He waves at the photographer to hurry up.",
+        "text": "\"Four o'clock. Don't bring anything.\" He's on the photo, in the end. He's behind the goalkeeper with a bag of shopping.",
         "npc": [
          {
           "slot": "legend",
           "bond": 5
          }
         ],
-        "unlock": "cs-legend-handshake",
-        "cutscene": "cs-handshake"
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        },
+        "unlock": "cs-legend-handshake"
        }
       ],
       "no": [
        {
-        "text": "\"Right.\" He watches the rest of the photo with his hands in his pockets. You're on the end of the back row, half out of it.",
+        "text": "\"No, no. You'll be shattered.\" He picks his shopping up. On the photo you can see him right at the edge, going.",
         "npc": [
          {
           "slot": "legend",
@@ -217,8 +226,12 @@
           "strength": 2
          }
         ],
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        },
         "unlock": "cs-legend-handshake",
-        "cutscene": "cs-drive-past",
         "snub": "legend"
        }
       ]
@@ -233,11 +246,11 @@
      }
     ]
    },
-   "hint": "The team photo is on the river steps"
+   "hint": "They're doing the team photo down by the river"
   },
   {
    "id": "tt-2-kitchen",
-   "title": "The kitchen wall",
+   "title": "Four o'clock",
    "stage": "3d",
    "after": {
     "beat": "tt-1-steps",
@@ -248,7 +261,7 @@
    },
    "event": {
     "id": "arc-tt-2-kitchen",
-    "title": "The kitchen wall",
+    "title": "Four o'clock",
     "category": "legend",
     "place": "home:legends-kitchen",
     "size": "small",
@@ -262,76 +275,162 @@
      ]
     },
     "setup": [
-     "Sunday. A semi with a tidy hedge. His wife opens the door before you knock. On the kitchen wall, in a clip frame, a tea towel: eleven men in a row, a trophy, a date."
+     "Sunday, half past three. You're on the sofa and you've only just got comfortable."
     ],
-    "choices": [
-     {
-      "id": "go",
-      "label": "Sit down and have the crumble.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "text": "He names every man on the tea towel and what they do now. Two are gone. He says those names slower. Then he takes it off the wall.",
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 3
-         }
-        ],
-        "arc": {
-         "set": {
-          "kitchen": 1
-         }
-        },
-        "cutscene": "cs-doorstep"
-       }
-      ]
-     },
-     {
-      "id": "cancel",
-      "label": "Text: stuck at the club, sorry.",
-      "tone": "lie",
-      "outcomes": [
-       {
-        "text": "His wife covers the crumble in foil. He eats it on Tuesday and tells her it was better cold.",
-        "effects": {
-         "team": -1
-        },
-        "promiseBroken": [
-         "p-kitchen"
-        ],
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "legend",
       "pick": "legend"
      }
-    ]
+    ],
+    "talk": {
+     "start": "g0",
+     "nodes": {
+      "g0": {
+       "who": "legend",
+       "say": [
+        "He lives the other side of the river. He's sent you a map. He's drawn it himself, and he's put the church on it, and the chip shop, and he's forgotten the house."
+       ],
+       "replies": [
+        {
+         "id": "coat",
+         "label": "Get your coat.",
+         "tone": "kind",
+         "goto": "g1"
+        },
+        {
+         "id": "cancel",
+         "label": "\"stuck at the club sorry\"",
+         "tone": "lie",
+         "end": "cancel"
+        }
+       ]
+      },
+      "g1": {
+       "who": "legend",
+       "say": [
+        "It's up over the cooker in a frame. Eleven men in a row on a tea towel, and the year. His wife's done enough ham for all of them. \"That's me,\" he says. \"Third along.\" They've missed a letter out of his name."
+       ],
+       "replies": [
+        {
+         "id": "spelt",
+         "label": "\"They've spelt you wrong.\"",
+         "tone": "honest",
+         "end": "spelt"
+        },
+        {
+         "id": "who",
+         "label": "\"Who's that one?\"",
+         "tone": "kind",
+         "end": "who"
+        },
+        {
+         "id": "same",
+         "label": "\"You've not changed.\"",
+         "tone": "lie",
+         "end": "same"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "spelt": [
+       {
+        "text": "\"Have they?\" He gets his glasses. It's been up there forty-odd years. \"Well, I never.\" His wife's looking at the ceiling. On your way out he gives you it in a carrier bag. \"It could do with an airing.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "kitchen": 1
+         }
+        }
+       }
+      ],
+      "who": [
+       {
+        "text": "He does eight of them. One's got a pub. One's got a new hip. \"And them two,\" he says, and he has some more tea. On your way out he gives you it in a carrier bag. \"It could do with an airing.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "kitchen": 1
+         }
+        }
+       }
+      ],
+      "same": [
+       {
+        "text": "\"He had hair,\" says his wife. You get another slice of ham for that. On your way out he gives you it in a carrier bag. \"It could do with an airing,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "kitchen": 1
+         }
+        }
+       }
+      ],
+      "cancel": [
+       {
+        "text": "\"no problem at all\" Then there's one from a number you've not got. \"hes had a shirt and tie on since two love dont worry about it\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -7
+         }
+        ],
+        "promiseBroken": [
+         "p-kitchen"
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-came-round",
+          "strength": 3
+         }
+        ]
+       }
+      ]
+     }
+    }
    },
-   "hint": "Sunday, four o'clock, his house"
+   "hint": "Sunday, four o'clock, his house",
+   "requires": [
+    "arc.path=='yes'"
+   ]
   },
   {
    "id": "tt-3-night",
-   "title": "The European night",
+   "title": "Orange juice",
    "stage": "3d",
    "n": 2,
    "after": {
     "beat": "tt-1-steps",
     "weeks": [
-     1,
-     10
+     2,
+     5
     ]
    },
    "event": {
     "id": "arc-tt-3-night",
-    "title": "The European night",
+    "title": "Orange juice",
     "category": "legend",
-    "place": "away:dressing-room",
+    "place": "away:coach",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -339,27 +438,43 @@
     "speaker": "legend",
     "trigger": {
      "when": [
-      "after-match"
-     ],
-     "requires": [
-      "europe"
+      "arrive:training",
+      "home:evening"
      ]
     },
     "setup": [
-     "{if arc.kitchen==1}A European night. In your bag, folded in a carrier bag: a tea towel from a kitchen wall. \"Bring it back. Don't wash it.\"{/if}",
-     "{if arc.kitchen==0}A European night. {legend.short} came to training on Friday with a carrier bag and left it on your peg. A tea towel.{/if}"
+     "{if arc.kitchen==0}There was a carrier bag on your peg on Friday. There's a tea towel in it, ironed. There's a note. \"It'd like a run out.\"{/if}",
+     "The coach from the airport, abroad. Somebody's dropped a whole carton of orange juice, and it's coming down the aisle. Everybody's shouting for a cloth. You've got a carrier bag on your knee."
     ],
     "choices": [
      {
+      "id": "bag",
+      "label": "Sit on the bag.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "The kit man uses his own scarf. He's seen the carrier bag. He looks at you all the way to the hotel.",
+        "effects": {
+         "team": -1
+        },
+        "arc": {
+         "set": {
+          "night": "bag"
+         }
+        },
+        "book": "borrowed-tea-towel"
+       }
+      ]
+     },
+     {
       "id": "hang",
-      "label": "Hang it on your peg in the dressing room.",
+      "label": "Hold it up. Show them what it is.",
       "tone": "confident",
       "outcomes": [
        {
-        "text": "The lads take the mickey for ten minutes and then stop, because one of them reads the date on it out loud. Nobody touches it after that.",
+        "text": "It goes all the way up the coach and all the way back. They hold it by the corners. \"Is that him with the shopping?\" \"They've spelt him wrong,\" says the goalkeeper. Nobody's looking at the juice. It gets everybody's bags.",
         "effects": {
-         "team": 6,
-         "fans": 3
+         "team": 5
         },
         "npc": [
          {
@@ -375,40 +490,19 @@
         "book": {
          "tag": "borrowed-tea-towel",
          "strength": 3
-        },
-        "cutscene": "cs-dressing-room"
-       }
-      ]
-     },
-     {
-      "id": "bag",
-      "label": "Keep it folded in your bag.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "It stays in the bag. You touch the bag before kick-off like a lad checking for his keys.",
-        "effects": {
-         "team": 2
-        },
-        "arc": {
-         "set": {
-          "night": "bag"
-         }
-        },
-        "book": "borrowed-tea-towel",
-        "cutscene": "cs-tunnel"
+        }
        }
       ]
      },
      {
       "id": "wipe",
-      "label": "Use it to wipe your boots. It's a tea towel.",
-      "tone": "confident",
+      "label": "\"It's only a tea towel.\"",
+      "tone": "reckless",
       "outcomes": [
        {
-        "text": "You wipe one boot before you remember whose it is. There's a black mark across the left-back now. You'll have to tell him.",
+        "text": "It works, to be fair. You get a round of applause. There's a big orange patch on it now. It goes from the left back to about the third man along.",
         "effects": {
-         "team": 1
+         "team": 3
         },
         "npc": [
          {
@@ -433,28 +527,28 @@
      }
     ]
    },
-   "hint": "A European night, a tea towel in your bag"
+   "hint": "Abroad, on the coach"
   },
   {
    "id": "tt-4-wall",
-   "title": "Back on the wall",
+   "title": "A square on the wall",
    "stage": "phone",
    "n": 3,
    "after": {
-    "beat": "tt-1-steps",
-    "seasons": [
-     1,
-     2
+    "beat": "tt-3-night",
+    "weeks": [
+     6,
+     14
     ]
    },
    "event": {
     "id": "arc-tt-4-wall",
-    "title": "Back on the wall",
+    "title": "A square on the wall",
     "category": "legend",
-    "place": "home:legends-kitchen",
+    "place": "home",
     "size": "big",
     "rarity": "callback",
-    "template": "talk-scene",
+    "template": "phone-call",
     "screen": "card",
     "speaker": "legend",
     "trigger": {
@@ -463,20 +557,79 @@
      ]
     },
     "setup": [
-     "A season on. {legend.short} rings. \"I've a space on my wall that's been empty a year. I'm not complaining. I'm just saying.\"",
-     "{if arc.night=='boots'}You still haven't told him about the boot mark on the left-back.{/if}{if mem(legend,'never-came-round')} He's never seen you in his kitchen.{/if}"
+     "{legend.short} rings."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "return",
-      "label": "Take it back round, unwashed.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ],
+    "talk": {
+     "start": "r1",
+     "nodes": {
+      "r1": {
+       "who": "legend",
+       "say": [
+        "\"I'm not after it. I'm only saying, there's a square on the wall where it was. It's a different colour.\"",
+        "{if arc.path=='no'}\"You'd not know. You've not been.\"{/if}{if mem(legend,'never-came-round')}\"We've only just got to the end of that ham.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "bring",
+         "label": "\"Are you in now?\"",
+         "tone": "kind",
+         "end": "bring"
+        },
+        {
+         "id": "new",
+         "label": "\"I've had one done of us.\"",
+         "tone": "brave",
+         "end": "new",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "keep",
+         "label": "\"Can I hang on to it?\"",
+         "tone": "humble",
+         "end": "keep"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "bring": [
        {
-        "if": "arc.night=='hung' || arc.night=='bag'",
-        "text": "It goes back in the clip frame. He stands back and looks at it. \"It's been to Europe twice now.\" His wife puts the kettle on and the crumble's already in.",
+        "if": "arc.night=='boots'",
+        "text": "You hold it up. It's orange as far as the third man along. He gets his glasses. \"Well,\" he says. \"You can't see the spelling now.\"",
         "effects": {
-         "fans": 4,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "brought-my-tea-towel-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "back-on-the-wall"
+        }
+       },
+       {
+        "text": "He puts it back up himself, stood on a chair, with his wife holding the chair. \"Has it been washed?\" she says. \"No,\" you both say.",
+        "effects": {
+         "fans": 3,
          "reputation": 3
         },
         "npc": [
@@ -505,47 +658,17 @@
            3
           ],
           "who": "legend",
-          "line": "\"Wife dusted the tea towel today. Said it smelt of a dressing room. {legend.signoff}\""
+          "line": "\"She's dusted the tea towel. She says it smells of coach. {legend.signoff}\""
          }
-        },
-        "cutscene": "cs-doorstep"
-       },
-       {
-        "text": "You confess about the boot mark. He looks at it for a long while, then laughs till his wife comes in. \"That's the best thing that's happened to it.\" Back on the wall, mark and all.",
-        "effects": {
-         "fans": 3
-        },
-        "npc": [
-         {
-          "slot": "legend",
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "brought-my-tea-towel-back",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "back-on-the-wall"
-        },
-        "cutscene": "cs-doorstep"
+        }
        }
-      ]
-     },
-     {
-      "id": "new",
-      "label": "Take it back with a new one: your team on it.",
-      "tone": "brave",
-      "outcomes": [
+      ],
+      "new": [
        {
-        "text": "You had one printed: this season's squad, in a row, the date on it. He hangs it next to his. Two tea towels. He makes you stand between them for a photo.",
+        "text": "This season's lot, all in a row, with the year. He puts it up next to his, and he reads along it with his finger. \"They've spelt you wrong,\" he says. You had to buy five hundred.",
         "effects": {
-         "fans": 6,
-         "reputation": 4,
-         "moneyWeeks": -0.2
+         "fans": 4,
+         "reputation": 4
         },
         "npc": [
          {
@@ -565,25 +688,16 @@
          "end": "two-tea-towels"
         },
         "book": "borrowed-tea-towel",
-        "unlock": "legends-lounge",
-        "cutscene": "cs-hand-over"
+        "unlock": "legends-lounge"
        }
-      ]
-     },
-     {
-      "id": "keep",
-      "label": "\"Can I keep it a bit longer?\"",
-      "tone": "humble",
-      "outcomes": [
+      ],
+      "keep": [
        {
-        "text": "Long silence. \"Keep it. It's done its time on my wall. Hang it in yours. Nobody dries up with it, mind.\"",
-        "effects": {
-         "fans": 2
-        },
+        "text": "\"Course you can. No, course.\" You can hear his wife. \"What did he say?\" You can hear him shut the door.",
         "npc": [
          {
           "slot": "legend",
-          "bond": 6
+          "bond": -3
          }
         ],
         "remember": [
@@ -600,16 +714,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "legend",
-      "pick": "legend"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the old man wants his tea towel"
+   "hint": "The old man is on the phone"
   }
  ]
 }

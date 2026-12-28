@@ -286,7 +286,16 @@ LIVE.rule = (stage, d) => {
 };
 // the wheel spins over the map, slows, lands; NEXT UP comes in when it stops
 const WHEEL_STOP = 0.62;   // the share of the segment the wheel turns for (animatic.mjs cuts its two parts here)
+// the wheel is one drawing, and turning the disc inside it drew all of it again every frame, two big blurs included. The disc
+// and what lies over it get a sheet each: the disc turns as one picture, the rest stands still
+function discSheet(W) {
+  const g = W.querySelector("svg .wrot"), sv = g?.closest("svg");
+  if (sv) { const all = [...sv.children], sheet = els => { const c = sv.cloneNode(false); c.append(...els); return c; }, front = sheet(all.slice(all.indexOf(g) + 1)), o = g.style.transformOrigin;
+    g.classList.remove("wrot"); g.removeAttribute("style"); const disc = sheet([g]); disc.classList.add("wrot"); disc.style.transformOrigin = o; sv.after(disc, front); }
+  W.querySelectorAll(".wrot,.wrot-b").forEach(el => { el.style.willChange = "transform"; });
+}
 LIVE.wheel = (stage, d) => {
+  if (d.group?.length > 1) return wheelGroup(stage, d);
   const lit = !d.noLand && d.lit !== false;   // turning: every slice and every land the same. Stopped (its own part of the segment, same clock): the winner's slice and land light up
   let hud = [];
   if (!d.overMap) { const M = mapCam(stage, { ...d.snap, lit: lit ? "att" : "none" }, { hud: "game" }); hud = M.hud; drift(M.cam, d.dur, 30, 1.05); }
@@ -294,12 +303,7 @@ LIVE.wheel = (stage, d) => {
   html(stage, `<div class="fill" style="background:radial-gradient(ellipse 60% 75% at 34% 50%,rgba(3,12,60,.55),rgba(3,12,60,.15))"></div>`);
   const W = html(stage, `<div class="fill"></div>`);
   wheelU(W, "B2", { noBg: true, unlit: !lit });
-  // the wheel is one drawing, and turning the disc inside it drew all of it again every frame, two big blurs included. The disc
-  // and what lies over it get a sheet each: the disc turns as one picture, the rest stands still
-  { const g = W.querySelector("svg .wrot"), sv = g?.closest("svg");
-    if (sv) { const all = [...sv.children], sheet = els => { const c = sv.cloneNode(false); c.append(...els); return c; }, front = sheet(all.slice(all.indexOf(g) + 1)), o = g.style.transformOrigin;
-      g.classList.remove("wrot"); g.removeAttribute("style"); const disc = sheet([g]); disc.classList.add("wrot"); disc.style.transformOrigin = o; sv.after(disc, front); }
-    W.querySelectorAll(".wrot,.wrot-b").forEach(el => { el.style.willChange = "transform"; }); }
+  discSheet(W);
   [...W.children].filter(el => /left:1300px;top:858px|left:36px;top:28px/.test(el.getAttribute("style") || "")).forEach(el => el.remove());
   if (hasEras()) hud.filter(el => el.isConnected).forEach(el => stage.appendChild(el));   // the count stays clear of the shade under the wheel
   const land = d.noLand ? 1 : d.stop ?? WHEEL_STOP, T = d.dur * 1000;
@@ -327,6 +331,95 @@ LIVE.arrow = (stage, d) => {
     [d.snap.fromLand, d.snap.targetLand].forEach((id, j) => { const b = cam.querySelector(`div[data-l="${id}"]`); if (b) ani(b, [{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], { duration: 500, delay: j ? 900 : 100 }); });
     push(cam, d.dur, (f.x + t.x) / 2, (f.y + t.y) / 2, 1.22, 0.45, 0.92); }
   if (d.tip) { [...stage.children].filter(el => /left:36px;top:846px/.test(el.getAttribute("style") || "")).forEach(el => el.remove()); pill(stage, d.tip.head, d.tip.body, 0.5); }   // a rule, the first time it applies (the empires list makes room)
+};
+// ---------------------------------------------------------------- two or three games on one card (video/uneven.mjs)
+// a side on two lines: its club, then PAST or PRESENT in its own colour (a war without the two: its name)
+const sideName = (id, sz, al = "center", w = 540) => { const e = eraOf(id), c = e ? NM(id).slice(0, -e.length - 1) : NM(id);
+  return `<div style="text-align:${al};white-space:nowrap;line-height:1.02;font-family:U"><div style="font-weight:900;font-size:${fitPx(c, sz, w, 900, 1)}px;letter-spacing:1px">${c}</div>${e ? `<div style="font-weight:800;font-size:${Math.round(sz * 0.62)}px;letter-spacing:4px;margin-top:4px;color:${e === "PAST" ? GOLD : UC.cyan}">${e}</div>` : ""}</div>`; };
+const PLATE = (t, bg = "#fff", sz = 34) => `<span style="font-weight:900;font-size:${sz}px;line-height:1.15;color:${UC.deep};background:${bg};border-radius:6px;padding:0 ${Math.round(sz * 0.36)}px;white-space:nowrap">${t}</span>`;
+// the wheel stops at each attacker of the card in turn; each one drops into the list on the right
+function wheelGroup(stage, d) {
+  const M = mapCam(stage, { ...d.snap, lit: "none" }, { hud: "game" }), n = d.group.length, T = d.dur, U1 = T / (0.55 + 0.72 * n), at = d.group.map((_, i) => (0.62 + 0.72 * i) * U1); drift(M.cam, T, 30, 1.05);
+  html(stage, `<div class="fill" style="background:radial-gradient(ellipse 60% 75% at 34% 50%,rgba(3,12,60,.55),rgba(3,12,60,.15))"></div>`);
+  const W = html(stage, `<div class="fill"></div>`); wheelU(W, "B2", { noBg: true, unlit: true }); discSheet(W);
+  [...W.children].filter(el => /left:1300px;top:858px|left:36px;top:28px|left:1200px|left:1210px/.test(el.getAttribute("style") || "")).forEach(el => el.remove());
+  M.hud.filter(el => el.isConnected).forEach(el => stage.appendChild(el));
+  const g = wheelGeo(650, 548, 440), k = d.group.map(id => g.ids.indexOf(id)), kf = [{ transform: "rotate(-1080deg)", offset: 0, easing: EOC }]; let r = 0;
+  at.forEach((t, i) => { if (i) { const hop = ((((k[i - 1] - k[i]) * g.step) % 360) + 360) % 360; r += hop < 60 ? hop + 360 : hop; } kf.push({ transform: `rotate(${r}deg)`, offset: t / T, easing: "linear" }, { transform: `rotate(${r}deg)`, offset: Math.min(1, (t + (i < n - 1 ? 0.2 * U1 : 9)) / T), easing: EIO }); });
+  W.querySelectorAll(".wrot,.wrot-b").forEach(el => ani(el, kf, { duration: T * 1000, easing: "linear" }));
+  d.group.forEach((id, i) => pop(html(stage, uPanel(`left:1216px;top:${(n === 2 ? 200 : 150) + i * (n === 2 ? 200 : 176)}px;width:650px;height:160px;justify-content:flex-start;padding:0 30px`, `${bdg(id, 128)}${sideName(id, 58, "left", 425)}`, { gap: 30 })), at[i] - 0.03, 260, 0.5));
+}
+// the map of a card: each attack jumps from its own land to the next one, one after the other
+function arcArrow(cam, f, t, at) {
+  const L = Math.hypot(t.x - f.x, t.y - f.y) || 1, c = { x: (f.x + t.x) / 2 + (t.y - f.y) * 0.18, y: (f.y + t.y) / 2 - Math.max(70, L * 0.42) }, u = (a, b, r) => { const q = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: a.x + ((b.x - a.x) / q) * r, y: a.y + ((b.y - a.y) / q) * r }; };
+  const s = u(f, c, 34), e = u(t, c, 74), h = u(t, c, 34), A = Math.atan2(h.y - e.y, h.x - e.x), w = a => `${(e.x + Math.cos(A + a) * 34).toFixed(1)} ${(e.y + Math.sin(A + a) * 34).toFixed(1)}`, D = `M${s.x.toFixed(1)} ${s.y.toFixed(1)}Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`;
+  const sv = html(cam, `<svg class="fill" width="1920" height="1080" style="overflow:visible"><path class="ln" d="${D}" fill="none" stroke="${UC.deep}" stroke-width="30" stroke-linecap="round"/><path class="ln" d="${D}" fill="none" stroke="${GOLD}" stroke-width="18" stroke-linecap="round"/><path class="hd" d="M${w(Math.PI / 2)}L${h.x.toFixed(1)} ${h.y.toFixed(1)}L${w(-Math.PI / 2)}Z" fill="${GOLD}" stroke="${UC.deep}" stroke-width="7" stroke-linejoin="round" style="paint-order:stroke"/></svg>`);
+  sv.querySelectorAll(".ln").forEach(p => { const n = p.getTotalLength() + 40; p.style.strokeDasharray = `${n} ${n}`; ani(p, [{ strokeDashoffset: `${n}px`, opacity: 0 }, { opacity: 1, offset: 0.05 }, { strokeDashoffset: "0px", opacity: 1 }], { duration: 300, delay: at * 1000, easing: EOC }); });
+  ani(sv.querySelector(".hd"), [{ opacity: 0 }, { opacity: 1 }], { duration: 90, delay: at * 1000 + 230 });
+}
+LIVE.arrows = (stage, d) => {
+  const { cam, pos } = mapCam(stage, d.snap, { hud: "game" }), n = d.pairs.length, T = d.dur; drift(cam, T, 26, 1.06);
+  d.pairs.forEach((p, i) => { const f = pos(p.from), t = pos(p.to), at = 0.12 + i * Math.min(0.75, (T - 0.7) / n); if (!f || !t) return; arcArrow(cam, f, t, at + 0.08);
+    [p.from, p.to].forEach((id, j) => { const b = cam.querySelector(`div[data-l="${id}"]`); if (b) ani(b, [{ transform: "scale(1)" }, { transform: "scale(1.25)", offset: 0.4 }, { transform: "scale(1.08)" }], { duration: 420, delay: (at + j * 0.26) * 1000 }); }); });
+  if (d.tip) pill(stage, d.tip.head, d.tip.body, 0.5);
+};
+// GAME 12 / GAMES 5-7 and the two counts in one line over a card
+const eraHead = (stage, head, ids) => { if (!hasEras()) return topLine(stage, `${head} &nbsp;·&nbsp; ${ids.length} CLUBS LEFT`);
+  const [p, q] = eraLeft(ids), n = (w, v, c) => `<span style="color:${c}">${w}</span> <span style="font-weight:900;font-size:56px;letter-spacing:0;color:#fff">${v}</span>`;
+  html(stage, `<div class="abs" data-hud="score" style="left:0;top:14px;width:1920px;height:76px;line-height:76px;text-align:center;font-family:U;font-weight:800;font-size:40px;letter-spacing:4px;white-space:nowrap;color:#dfe9ff;text-shadow:0 4px 12px rgba(2,4,28,.8)">${head}<span style="margin:0 20px">·</span>${n("PAST", p, GOLD)}<span style="margin:0 20px">·</span>${n("PRESENT", q, UC.cyan)}</div>`); };
+const glows = (a, b) => `<div class="abs" style="left:-160px;top:-200px;width:760px;height:560px;background:radial-gradient(closest-side,${rgba(COL(a), 0.6)},transparent)"></div><div class="abs" style="right:-160px;top:-200px;width:760px;height:560px;background:radial-gradient(closest-side,${rgba(COL(b), 0.45)},transparent)"></div>`;
+LIVE.gcard = (stage, d) => {
+  const n = d.rows.length, h = n === 2 ? 214 : 178, y0 = n === 2 ? 150 : 112, gap = n === 2 ? 26 : 14;
+  const { content } = flat(stage, d, c => { useScene(d.snap); stad(c, 0.4); eraHead(c, `GAMES ${d.head}`, d.snap.left || d.snap.alive);
+    d.rows.forEach((r, i) => html(c, `<div class="abs row" style="left:110px;top:${y0 + i * (h + gap)}px;width:1700px;height:${h}px;${glassU}">${glows(r.att, r.def)}<div style="position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:30px">
+      <div style="width:540px">${sideName(r.att, 66, "right")}</div>${bdg(r.att, h - 36)}<span style="font-weight:900;font-style:italic;font-size:${h * 0.52}px;line-height:1;width:100px;text-align:center;${FRINGE}">V</span>${bdg(r.def, h - 36)}<div style="width:540px">${sideName(r.def, 66, "left")}</div></div>${prismLine(4)}</div>`)); });
+  const rows = content.filter(el => el.classList.contains("row")); stagger(content.filter(el => !rows.includes(el)), 0.02, 0.05);
+  rows.forEach((el, i) => slideIn(el, 0.05 + i * Math.min(0.3, d.dur * 0.12), i % 2 ? 500 : -500, 0, 300));
+};
+// the result and the steal on one card. The final score is there from the first frame; then OUT slams on, the count drops, and
+// the man who is taken comes with a row of badges: every side he has had, the new one last and lit
+const wayRow = (way, sz) => { const w = way.length > 8 ? [way[0], null, ...way.slice(-6)] : way;
+  return `<div style="display:flex;align-items:center;gap:${Math.round(sz * 0.14)}px">${w.map((id, i) => `${i ? `<svg width="${sz * 0.3}" height="${sz * 0.4}" viewBox="0 0 30 40"><path d="M5 4L25 20L5 36" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></svg>` : ""}${id == null ? `<span style="font-weight:900;font-size:${sz * 0.6}px">…</span>` : i === w.length - 1
+    ? `<span class="new" style="display:inline-flex;border-radius:18px;padding:${Math.round(sz * 0.07)}px;background:rgba(255,216,74,.24);box-shadow:0 0 0 4px ${GOLD},0 0 30px rgba(255,216,74,.7)">${bdg(id, sz * 1.12)}</span>` : bdg(id, sz * 0.94)}`).join("")}</div>`; };
+function countSteps(stage, steps) {   // steps = [[seconds, [past, present]], ...], the first one from the start
+  const box = stage.querySelector('[data-hud="count"]'); if (!box) return;
+  [...box.querySelectorAll(".era")].forEach((el, i) => { const n = el.querySelector(".n"), v = t => { let x = steps[0][1][i]; for (const [a, c] of steps) if (t >= a) x = c[i]; return String(x); }; n.textContent = v(0); el.style.opacity = 1;
+    TICKS.push(Object.assign(t => { const x = v(t); if (n.textContent !== x) n.textContent = x; }, { until: steps.at(-1)[0] + 0.1 }));
+    steps.slice(1).forEach(([a, c], j) => { const was = steps[j][1][i]; if (c[i] === was) return; const hit = c[i] < was ? "#ff5b74" : "#4dff9a";
+      ani(n, [{ transform: "scale(1)", color: "#ffffff" }, { transform: "scale(1.42)", color: hit, offset: 0.25 }, { transform: "scale(1.2)", color: hit, offset: 0.6 }, { transform: "scale(1)", color: "#ffffff" }], { duration: 620, delay: (a - 0.04) * 1000, easing: "ease-out", fill: "none" }); }); });
+}
+LIVE.verdict = (stage, d) => {
+  const n = d.rows.length, T = d.dur, one = n === 1, step = one ? 0 : Math.min(0.85, (T - 1.5) / n), sc = r => `${r.score[0]}-${r.score[1]}`, off = (r, id) => (r.winner === id ? "" : "opacity:.42;filter:grayscale(1)");
+  const stamp = (sz, x, y) => `<div class="out abs" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(-8deg);font-weight:900;font-size:${sz}px;line-height:1.1;letter-spacing:3px;color:#fff;background:#ff2b4a;border:${Math.max(3, Math.round(sz / 14))}px solid #fff;border-radius:10px;padding:0 ${Math.round(sz * 0.2)}px;box-shadow:0 10px 26px rgba(0,0,0,.5)">OUT</div>`;
+  const side = (r, id, bz) => `<div style="position:relative;width:${bz}px;height:${bz}px;flex-shrink:0"><div style="${off(r, id)}">${bdg(id, bz)}</div>${r.out === id ? stamp(bz * 0.36, bz / 2, bz * 0.52) : ""}</div>`;
+  const man = (s, f, b) => `<div class="st"><div style="display:flex;align-items:center;gap:${Math.round(f * 0.28)}px;white-space:nowrap;margin-bottom:${Math.round(f * 0.2)}px"><span class="who" style="font-weight:900;font-size:${f}px;line-height:1">${surn(s.name)}</span>${PLATE(s.ovr, "#fff", Math.round(f * 0.6))}<span style="${capS};font-size:${Math.round(f * 0.42)}px;letter-spacing:2px;color:#fff">${s.pos}</span></div>${wayRow(s.way, b)}</div>`;
+  const last = r => (r.out != null ? null : r.back ? `${NM(r.winner)} ARE BACK` : `${NM(r.winner)} HOLD ON`);
+  const { content } = flat(stage, d, c => { useScene(d.snap); bgU(c, "B2");
+    html(c, uPanel("left:62px;top:24px;width:430px;height:96px", `<span style="font-weight:800;font-size:${String(d.head).length > 2 ? 40 : 46}px;letter-spacing:3px;white-space:nowrap">GAME${one ? "" : "S"} ${d.head}</span>`));
+    html(c, hasEras() ? countBox(d.was).replace("left:1344px", "left:1318px") : uPanel("left:1568px;top:28px;width:290px;height:88px", `<span class="n" style="font-weight:800;font-size:56px">${d.was.length}</span><span style="${capS};font-size:19px;letter-spacing:4px;line-height:1.15">Clubs<br>left</span>`)).dataset.hud = "count";
+    if (one) { const r = d.rows[0], two = r.steals.length > 1;
+      html(c, `<div class="abs row" style="left:70px;top:142px;width:1780px;height:${r.steals.length ? 268 : 360}px;${glassU}">${glows(r.att, r.def)}<div style="position:relative;height:100%;display:flex;align-items:center;justify-content:center;gap:26px">
+        <div style="width:400px;${off(r, r.att)}">${sideName(r.att, 58, "right", 396)}</div>${side(r, r.att, 206)}<div style="min-width:330px;text-align:center"><div class="sc" style="font-weight:900;font-size:150px;line-height:1;white-space:nowrap;${FRINGE}">${sc(r)}</div>${r.pens ? `<div style="font-weight:800;font-size:34px;letter-spacing:2px;color:${GOLD};margin-top:4px;white-space:nowrap">${r.pens[0]}-${r.pens[1]} ON PENALTIES</div>` : r.goals ? `<div style="font-weight:700;font-size:28px;line-height:1.14;margin:6px auto 0;max-width:430px;text-wrap:balance">${r.goals}</div>` : ""}</div>${side(r, r.def, 206)}<div style="width:400px;${off(r, r.def)}">${sideName(r.def, 58, "left", 396)}</div></div>${prismLine(5)}</div>`);
+      if (r.steals.length) html(c, `<div class="abs row2" style="left:70px;top:430px;width:1780px;height:248px;${glassU};border-left:12px solid ${GOLD};display:flex;align-items:center;gap:${two ? 50 : 56}px;padding:0 40px"><div style="text-align:center;flex-shrink:0"><div style="font-weight:900;font-size:46px;letter-spacing:4px;color:${UC.deep};background:${GOLD};border-radius:8px;padding:4px 20px;transform:rotate(-4deg)">STOLEN</div></div>${r.steals.map(s => man(s, two ? 50 : 74, two ? 66 : 100)).join(`<span style="width:2px;height:170px;background:rgba(200,215,255,.35)"></span>`)}</div>`);
+      const l = r.out != null ? `${NM(r.out)} ARE <span style="color:#ff5b74">OUT</span>` : last(r);
+      if (!d.tip) html(c, `<div class="abs line" style="left:70px;top:${r.steals.length ? 716 : 540}px;width:1240px;font-weight:900;font-size:56px;letter-spacing:2px;white-space:nowrap">${l}</div>`);
+    } else d.rows.forEach((r, i) => { const h = n === 2 ? 226 : 172, y = (n === 2 ? 160 : 140) + i * (h + (n === 2 ? 26 : 12)), b = n === 2 ? 142 : 116;
+      html(c, `<div class="abs row" style="left:62px;top:${y}px;width:1796px;height:${h}px;${glassU}">${glows(r.att, r.def)}<div style="position:relative;height:100%;display:flex;align-items:center;gap:18px;padding:0 26px">
+        <div style="width:244px;${off(r, r.att)}">${sideName(r.att, 38, "right", 242)}</div>${side(r, r.att, b)}<div style="width:190px;text-align:center"><div class="sc" style="font-weight:900;font-size:${n === 2 ? 100 : 84}px;line-height:1;white-space:nowrap;${FRINGE}">${sc(r)}</div>${r.pens ? `<div style="font-weight:800;font-size:25px;color:${GOLD};margin-top:4px;white-space:nowrap">${r.pens[0]}-${r.pens[1]} PENS</div>` : ""}</div>${side(r, r.def, b)}<div style="width:244px;${off(r, r.def)}">${sideName(r.def, 38, "left", 242)}</div>
+        <span style="width:2px;height:${h - 44}px;background:rgba(200,215,255,.35);margin:0 8px;flex-shrink:0"></span>
+        <div style="display:flex;align-items:center;gap:26px;min-width:0">${r.steals.length ? r.steals.map(s => man(s, r.steals.length > 1 ? 36 : n === 2 ? 58 : 48, r.steals.length > 1 ? 46 : n === 2 ? 76 : 62)).join("") : `<span style="font-weight:900;font-size:44px">${last(r) || ""}</span>`}</div></div>${prismLine(4)}</div>`); }); });
+  // a long name or many sides: the taken men's half shrinks until it fits its panel
+  stage.querySelectorAll(".row,.row2").forEach(p => { const st = [...p.querySelectorAll(".st")]; if (!st.length) return; const box = st[0].parentElement, end = () => Math.max(...st.map(e => e.getBoundingClientRect().right)), lim = p.getBoundingClientRect().right - 26 * (window.OUTK || 1); for (let z = 1; z > 0.5 && end() > lim; z -= 0.04) st.forEach(e => { e.style.zoom = z.toFixed(2); }); void box; });
+  const rows = content.filter(el => el.classList.contains("row"));
+  stagger(content.filter(el => !el.matches(".row,.row2,.line")), 0, 0.03, 0);
+  const steps = [[-1, d.was]]; const slam = (el, at) => ani(el, [{ opacity: 0, scale: "2.6" }, { opacity: 1, scale: "1" }], { duration: 220, delay: at * 1000, easing: "cubic-bezier(.5,0,.75,0)" });
+  rows.forEach((el, i) => { const at = 0.02 + i * step; if (i) slideIn(el, at, 0, 60, 260); el.querySelectorAll(".out").forEach(o => slam(o, at + 0.42)); steps.push([at + 0.6, d.after[i]]);
+    el.querySelectorAll(".st").forEach((x, j) => { ani(x, [{ opacity: 0, transform: "translateX(90px)" }, { opacity: 1, transform: "translateX(0px)" }], { duration: 240, delay: (at + 0.62 + j * 0.12) * 1000 }); const b = x.querySelector(".new"); if (b) pop(b, at + 0.86 + j * 0.12, 300, 0.1); }); });
+  content.filter(el => el.matches(".row2")).forEach(el => { slideIn(el, 0.66, 0, 70, 260); el.querySelectorAll(".new").forEach((b, j) => pop(b, 0.98 + j * 0.14, 320, 0.1)); });
+  content.filter(el => el.matches(".line")).forEach(el => slideIn(el, 0.5, -60, 0, 260));
+  if (hasEras()) countSteps(stage, steps.map(([t, ids]) => [t, eraLeft(ids)]));
+  else { const nEl = stage.querySelector('[data-hud="count"] .n'); TICKS.push(Object.assign(t => { let x = d.was.length; for (const [a, ids] of steps) if (t >= a) x = ids.length; if (nEl.textContent !== String(x)) nEl.textContent = x; }, { until: steps.at(-1)[0] + 0.1 })); }
+  if (d.tip) pill(stage, d.tip.head, d.tip.body, 0.9);
 };
 // the capture: the winner's colour floods the lands border by border, the badge slides into each new land
 LIVE.after = (stage, d) => {
@@ -463,6 +556,7 @@ LIVE.call = (stage, d) => {
   const kids = [...rig.children];
   if (kids[0]) slow(ani(kids[0], [{ transform: "scale(1)" }, { transform: "scale(1.06)" }], { duration: d.dur * 1000, easing: "linear" }));
   if (d.label) kids.forEach(el => { const s = el.querySelector("div"); if (s && /^(REACT|YOUR CALL)$/.test(s.textContent)) s.textContent = d.label; });
+  if (d.label === "OUTRO") { const ring = [...stage.querySelectorAll("div")].filter(el => el.style.borderRadius === "50%" && el.style.width === "180px"); if (!ring.length) throw new Error("outro: no countdown ring found"); ring.forEach(el => el.remove()); }   // no countdown here: the ring stood empty for 40 seconds
   kids.slice(1).forEach((el, i) => { const st = el.getAttribute("style") || "";
     if (/top:96px/.test(st)) ani(el, [{ opacity: 0, transform: "scale(2)" }, { opacity: 1, transform: "scale(1)" }], { duration: 300, delay: 150, easing: "cubic-bezier(.5,0,.75,0)" });
     else if (/top:830px/.test(st)) slideIn(el, 0.4, 0, 80);

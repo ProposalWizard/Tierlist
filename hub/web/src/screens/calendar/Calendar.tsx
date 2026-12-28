@@ -70,11 +70,11 @@ export default function Calendar() {
         <div className={css.steps}><IconButton icon={ChevronLeft} bare={false} label={view === "week" ? "The week before" : "The month before"} onClick={() => go(-1)} /><Button disabled={here} onClick={() => fl.set({ day: "" })}>Today</Button><IconButton icon={ChevronRight} bare={false} label={view === "week" ? "The week after" : "The month after"} onClick={() => go(1)} /></div>
         <Seg label="How much to show" value={view} onValue={(v) => fl.set({ view: v })} options={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }]} />
       </Top>
-      <FilterBar of={fl} views="calendar" items={[
+      <div className={css.sift} data-none={fl.n ? undefined : ""}><FilterBar of={fl} views="calendar" items={[
         { label: "Format", key: "kind", show: <KindPick empty="Any format" value={(fl.f.kind || null) as never} onValue={(v) => fl.set({ kind: v ?? "" })} /> },
         { label: "Person", key: "who", show: <PersonPick empty="Anyone" value={fl.f.who || null} onValue={(v) => fl.set({ who: v ?? "" })} /> },
         { label: "Accounts", key: "acc", show: tight ? <AccountToggles practice value={acc} onValue={(v) => fl.set({ acc: v?.join() ?? "" })} /> : <AccountsButton value={acc} onValue={(v) => fl.set({ acc: v?.join() ?? "" })} /> },
-      ]} />
+      ]} /></div>
       <Answer of={q} wait={<Wait lines={8} />}>{(r) => <>
         {loose.length > 0 && <Loose items={loose} acts={acts} most={tight ? 1 : 4} />}
         {tight ? <List {...same} view={view} month={day.slice(0, 7)} /> : view === "week" ? <Week {...same} over={over?.day ?? null} carried={carried} accounts={all.accounts} /> : <Month {...same} over={over?.day ?? null} month={day.slice(0, 7)} />}

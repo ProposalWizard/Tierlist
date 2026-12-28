@@ -11,6 +11,7 @@ import { noteRules } from "./notes";
 import { postRules } from "./posts";
 import { pushRules } from "./push";
 import { resultRules } from "./results";
+import { cardsOff, cardsReady } from "./cards";
 import { MIGRATIONS } from "./schema";
 import { askRules, partnerRules, settingRules } from "./settings";
 import { swipeRules } from "./swipes";
@@ -77,9 +78,12 @@ function sendOn(c: Ctx) {
 export function migrate(db: Db) {
   db.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID");
   const at = Number(db.all<{ value: string }>("SELECT value FROM meta WHERE key='schema'")[0]?.value ?? 0);
+  // The cards' triggers go first: a step may take away a column they look at.
+  if (at < MIGRATIONS.length) cardsOff(db);
   for (let i = at; i < MIGRATIONS.length; i++) db.tx(() => {
     for (const s of MIGRATIONS[i]!.split(/;\s*\n/)) if (s.trim()) db.run(s);
     db.run("INSERT INTO meta (key,value) VALUES ('schema',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", String(i + 1));
     if (i === 0) firstLists(new Ctx(db, { personId: "hub", name: "The hub", via: "system", role: "owner", canApprove: false, label: null, only: null }, { now: () => Date.now(), site: "", link: () => "" }));
   });
+  cardsReady(db);
 }

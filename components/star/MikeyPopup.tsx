@@ -165,7 +165,7 @@ const TONE: Record<PopupTone, { tab: string; edge: string; word: string }> = {
 function Icon({ text, tone }: { text: string; tone: PopupTone }) {
   const s = { fill: "none", stroke: "#0b1020", strokeWidth: 2.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   if (text === "OFFSIDE") return (<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M6 21V3" {...s} /><path d="M6 4h11l-3 4 3 4H6" fill="#0b1020" stroke="#0b1020" strokeWidth={2} strokeLinejoin="round" /></svg>);
-  if (text === "FOUL" || text === "PENALTY") return (<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="7" y="3.5" width="10" height="15" rx="1.6" transform="rotate(12 12 11)" fill="#0b1020" /></svg>);
+  if (text === "FOUL" || text === "PENALTY" || text.endsWith(" CARD")) return (<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="7" y="3.5" width="10" height="15" rx="1.6" transform="rotate(12 12 11)" fill="#0b1020" /></svg>);
   if (tone === "good") return (<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 12h14M13 6l6 6-6 6" {...s} /></svg>);
   if (tone === "bad") return (<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M6 6l12 12M18 6L6 18" {...s} /></svg>);
   if (tone === "save") return (<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M8 12V6.5a1.5 1.5 0 013 0V11m0-5a1.5 1.5 0 013 0v5m0-3.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L5 14.5a1.5 1.5 0 012.5-1.6L8 13.5" {...s} strokeWidth={2.1} /></svg>);

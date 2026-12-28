@@ -37,7 +37,7 @@ function Examples({ tabs }: { tabs: React.ReactNode }) {
       {tabs}
       <Answer of={q} lines={8}>{() => !all.length && !away ? <Empty title="Nothing saved yet" action={may.edit && <Button go icon={Plus} onClick={() => setAdding({})}>Save an example</Button>}>See a video you wish we had made? Paste its link here.</Empty> : (
         <>
-          <FilterBar of={fl} search="Search the swipe file" views="swipe" items={[
+          <FilterBar of={fl} search="Search examples" views="swipe" items={[
             { label: "Platform", key: "platform", show: pick("platform", "Any platform", platforms) },
             { label: "Tag", key: "tag", show: pick("tag", "Any tag", plain(choicesIn(all, (s) => s.tags ?? []))) },
             { label: "Read by Claude", key: "read", show: <Pick aria-label="Read by Claude" empty="Read or not" value={fl.f.read || null} onValue={(v) => fl.set({ read: v ?? "" })} options={[{ value: "no", label: "Not read yet" }, { value: "yes", label: "Read" }]} /> },

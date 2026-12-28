@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { around, boardText, dropTo, holds, inOrder, layOut, mergeWords, near, noteHeight, numbered, placeIn, type Rect } from "../shared/board";
 import type { BoardItem } from "../shared/types";
-import { boxed, curve, freeSpot, snap, thin } from "../web/src/screens/boards/geo";
+import { along, boxed, curve, freeSpot, snap, thin, wordsAt, wordsWide } from "../web/src/screens/boards/geo";
 import { Store, wordsOf, type Wire } from "../web/src/screens/boards/store";
 import type { Actor } from "../worker/core/kit";
 import { claude, harry, mikey, viewer, world } from "./world";
@@ -84,6 +84,28 @@ describe("two people in one note", () => {
 
 describe("the rules", () => {
   const ready = () => { const w = world(), v = w.as(harry, "video.create", { title: "Where are they now" }), b = w.as(harry, "board.open", { videoId: v.id }); return { w, v, b }; };
+  it("a chat draws notes and arrows in one go, with names it makes up", () => {
+    const { w, b } = ready(), out = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { fromId: "a", toId: "b", text: "then" } }, { id: "a", kind: "note", data: { text: "Hook" } }, { id: "b", kind: "note", x: 400, data: { text: "Payoff" } }, { id: "b", data: { colour: "green" } }] });
+    const [arrow, a, z] = out; expect(arrow!.data).toMatchObject({ fromId: a!.id, toId: z!.id }); expect(new Set(out.map((i) => i.id)).size).toBe(3); expect(a!.id.length).toBeGreaterThan(5); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(3);
+    expect(w.as(harry, "board.read", { boardId: b.id }).text).toMatch(/Hook[\s\S]*Payoff[\s\S]*then/);
+    // The same short names again are new things, not the first ones.
+    w.as(harry, "board.put", { boardId: b.id, items: [{ id: "a", kind: "note", y: 300, data: { text: "Another" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(4);
+    expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { fromId: a!.id, toId: "nowhere99" } }] })).toThrow(/only join things on this whiteboard/); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(4);
+    // An arrow drawn by hand has points as well: it stays, loose at that end.
+    w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "arrow", data: { from: [0, 0], to: [90, 0], fromId: a!.id, toId: "nowhere99" } }] }); expect(w.as(harry, "board.get", { id: b.id }).items).toHaveLength(5);
+  });
+  it("the site's search finds a whiteboard by its name, or by words on it and where they are", () => {
+    const { w, v, b } = ready(), own = w.as(harry, "board.create", { title: "Summer ideas" }), look = (q: string) => w.as(viewer, "find", { q }).boards; w.clock.now += 1000;
+    const [low, high, , link] = w.as(harry, "board.put", { boardId: own.id, items: [{ kind: "note", y: 400, data: { text: "The keeper, again" } }, { kind: "note", y: 0, data: { text: `${"Long before that ".repeat(9)}the KEEPER\ncomes out ${"and so on ".repeat(30)}` } }, { kind: "note", y: 0, x: 900, data: { text: "Another one" } }, { kind: "link", y: 700, data: { url: "https://example.com/a", title: "Zlatan’s own words", text: "Read this first" } }] }); w.clock.now += 1000;
+    w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "Ask the keeper" } }] });
+    // Last changed first; the highest note that says it; the words round it on one line.
+    const both = look("Keeper"); expect(both.map((x) => [x.id, x.title, x.videoId, x.code])).toEqual([[b.id, v.title, v.id, v.code], [own.id, "Summer ideas", null, null]]); expect(both[0]!.words).toBe("Ask the keeper"); expect(both[1]!.thing).toBe(high!.id); expect(both[1]!.words).toMatch(/^… .*that the KEEPER comes out and so on .* …$/); expect(both[1]!.words!.length).toBeLessThan(150);
+    expect(look("zlatan")).toMatchObject([{ id: own.id, thing: link!.id, words: "Zlatan’s own words" }]);
+    // By its name there is no note to go to. A video is found by its own name, so its whiteboard isn't said twice. Two letters look at names only.
+    expect(look("summer")).toMatchObject([{ id: own.id, thing: null, words: null }]); expect(look("where are they")).toEqual([]); expect(look("su")).toHaveLength(1); expect(look("ke")).toEqual([]); expect(look("100%")).toEqual([]);
+    // What was taken off, and what was put away, isn't found.
+    w.as(harry, "board.take", { boardId: own.id, ids: [high!.id] }); w.clock.now += 61_000; expect(look("keeper").find((x) => x.id === own.id)!.thing).toBe(low!.id); w.as(harry, "board.archive", { id: own.id, on: true }); expect(look("keeper").map((x) => x.id)).toEqual([b.id]);
+  });
   it("answers with only what changed, and what went, since a moment", () => {
     const { w, b } = ready(), [a, c] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "a" } }, { kind: "note", x: 300, data: { text: "c" } }] }), first = w.as(mikey, "board.get", { id: b.id }); expect(first.items).toHaveLength(2);
     w.clock.now += 1000; w.as(harry, "board.put", { boardId: b.id, items: [{ id: a!.id, x: 9 }] }); w.as(harry, "board.take", { boardId: b.id, ids: [c!.id] });
@@ -120,6 +142,8 @@ describe("the rules", () => {
     const { w, b } = ready(), other = w.as(harry, "board.create", { title: "Other" }), [i] = w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note" }] });
     expect(() => w.as(harry, "board.put", { boardId: other.id, items: [{ id: i!.id, x: 1 }] })).toThrow("That thing is on another whiteboard."); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ kind: "note", data: { text: "x".repeat(70_000) } }] })).toThrow("too big"); expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ x: 1 }] })).toThrow("what kind");
     const more = (k: string) => w.as(claude, "board.put", { boardId: b.id, items: [{ id: i!.id, data: { [k]: "x".repeat(40_000) } }] }); more("text"); expect(() => more("hint")).toThrow("too big"); // Bit by bit it gets just as big.
+    // Two people's words put together do too.
+    expect(() => w.as(harry, "board.put", { boardId: b.id, items: [{ id: i!.id, was: "", data: { text: "y".repeat(30_000) } }] })).toThrow("too big"); expect(String(w.as(harry, "board.get", { id: b.id }).items.find((x) => x.id === i!.id)!.data.text)).toBe("x".repeat(40_000));
     for (let k = 0; k < 9; k++) w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) }); expect(() => w.as(harry, "board.put", { boardId: b.id, items: Array.from({ length: 300 }, () => ({ kind: "note" as const })) })).toThrow("This whiteboard is full");
     expect(() => w.as(harry, "board.get", { id: "nope" })).toThrow("That whiteboard is gone.");
   });
@@ -166,6 +190,11 @@ describe("the whiteboard on the screen", () => {
     const n = put("note", { text: "A", colour: "blue", tall: null }, { w: 1, h: 0 }); expect(n).toMatchObject({ w: 40, h: 20, data: { text: "A", colour: "blue" } }); expect(n.data).not.toHaveProperty("tall"); expect(() => put("note", {}, { w: -5 })).toThrow("too small"); put("arrow", { fromId: n.id, toId: n.id });
     expect(w.as(claude, "board.put", { boardId: b.id, items: [{ id: n.id, data: { colour: null } }] })[0]!.data).toEqual({ text: "A" }); expect(() => w.as(claude, "board.put", { boardId: b.id, items: [{ id: n.id, kind: "box" }] })).toThrow("can't become another kind");
     const l = put("link", { url: "https://example.com/a" }); expect(() => w.as(claude, "board.put", { boardId: b.id, items: [{ id: l.id, data: { url: null } }] })).toThrow("A link needs its address"); expect(w.as(claude, "board.read", { boardId: b.id }).text).toContain("1. Note: A");
+  });
+  it("many links in one go: a link that is known here gets its name at once, and the whiteboard is read once, not once for every link", () => {
+    const w = world(), b = w.as(mikey, "board.create", { title: "Links" }), link = (n: number) => ({ kind: "link" as const, data: { url: `https://example.com/${n}` } }), put = (items: ReturnType<typeof link>[]) => w.as(mikey, "board.put", { boardId: b.id, items }), [first] = put([link(1)]); w.in((c) => linkFound(c, first!.id, "https://example.com/1", { title: "The first" })); w.db.run("DELETE FROM jobs");
+    let reads = 0; const all = w.db.all; w.db.all = (sql, ...a) => { if (/json_extract\(data,'\$\.url'\)/.test(sql)) reads++; return all(sql, ...a); }; const now = put([link(1), ...Array.from({ length: 40 }, (_, i) => link(i + 2)), link(1)]); w.db.all = all;
+    expect(reads).toBe(1); expect([now[0], now.at(-1)].map((t) => t!.data.found)).toEqual([{ title: "The first" }, { title: "The first" }]); expect(w.jobs().filter((j) => j.kind === "board.look")).toHaveLength(40);
   });
   it("undo still takes a link off after the hub has looked it up, and its name comes back with it", async () => {
     const { join, run, one, w, b } = desk(), h = join(harry), m = join(mikey); await run(); const id = h.s.act(() => h.s.add({ kind: "link", x: 0, y: 0, w: 280, h: 76, data: { url: "https://example.com/story" } })); await run(); expect(w.jobs().filter((j) => j.kind === "board.look").map((j) => j.key)).toEqual([id]);
@@ -216,6 +245,11 @@ describe("lines and lining up", () => {
     const flat = curve({ r: r(0, 0), tied: true }, { r: r(400, 0), tied: true }).p; expect(flat[0]).toEqual({ x: 206, y: 50 }); expect(flat[3]).toEqual({ x: 394, y: 50 }); expect(flat[1].y).toBe(50);
     const down = curve({ r: r(0, 0), tied: true }, { r: r(50, 400), tied: true }).p; expect(down[0]).toEqual({ x: 100, y: 106 }); expect(down[3]).toEqual({ x: 150, y: 394 }); const back = curve({ r: r(400, 0), tied: true }, { r: r(0, 0), tied: true }).p; expect(back[0].x).toBe(394); expect(back[3].x).toBe(206);
     for (const p of curve({ r: r(0, 0, 0, 0), tied: false }, { r: r(0, 0, 0, 0), tied: false }).p) expect(Number.isFinite(p.x)).toBe(true);
+  });
+  it("puts words on the line of an arrow, and beside it when it is too short for them", () => {
+    const note = (x: number, y: number) => ({ r: r(x, y, 200, 80), tied: true }), far = curve(note(0, 0), note(700, 0)), near = curve(note(0, 0), note(280, 0)), down = curve(note(0, 0), note(0, 140));
+    expect(wordsAt(far, 80, 24)).toEqual(along(far, 0.5)); const over = wordsAt(near, 60, 24), m = along(near, 0.5); expect(over.x).toBeCloseTo(m.x); expect(over.y + 12).toBeLessThan(m.y - 3);
+    const side = wordsAt(down, 60, 24), n = along(down, 0.5); expect(side.y).toBeCloseTo(n.y); expect(side.x - 30).toBeGreaterThan(n.x + 4); expect(wordsWide(near)).toBeLessThan(100); expect(wordsWide(far)).toBe(220); expect(wordsWide(down)).toBe(220);
   });
   it("lines up edges and middles, and keeps the same space as the neighbours", () => {
     expect(snap(r(303, 4), [r(0, 0)], 6)).toMatchObject({ dy: -4 }); expect(snap(r(303, 40), [r(0, 0)], 6)).toMatchObject({ dx: 0, dy: 0, guides: [] }); const e = snap(r(497, 3), [r(0, 0), r(250, 0)], 6); expect(e).toMatchObject({ dx: 3, dy: -3 }); expect(e.guides.filter((g) => g.gap)).toHaveLength(2);

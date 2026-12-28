@@ -1,8 +1,8 @@
 {
  "id": "arc-the-swan",
- "title": "The swan",
+ "title": "Good evening",
  "owner": "host",
- "summary": "A European night in Milan. In the restaurant over the road from the hotel, their old centre half folds napkins into swans, one for the visitors' captain. He'll teach you, if you want. Seasons on, a photo of his till.",
+ "summary": "Milan's old centre half goes round the hotel folding the napkins. He speaks very good English. An English number nine taught him it, in 1983, for ninety minutes, and he's been saying it to his customers ever since. He thinks it's 'good evening'. It isn't 'good evening'.",
  "size": "medium",
  "about": {
   "who": [
@@ -10,8 +10,8 @@
    "mum"
   ],
   "tone": [
-   "warm",
-   "funny"
+   "funny",
+   "sad"
   ]
  },
  "start": {
@@ -46,25 +46,35 @@
  "ends": [
   {
    "id": "the-paper-swan",
-   "title": "The paper swan",
-   "text": "Your paper swan, bad neck and all, sits on a restaurant till in Milan next to his."
+   "title": "Have you eaten?",
+   "text": "He says all nine to everybody who comes in. The Germans think it's what you say."
   },
   {
    "id": "the-shop-swan",
-   "title": "The sticker",
-   "text": "You posted a shop-bought swan to Milan. He circled the sticker in red pen. He forgave you."
+   "title": "A table for how many?",
+   "text": "His English is very good now. He's got plenty of tables."
   },
   {
    "id": "no-swan",
-   "title": "Just his",
-   "text": "You never quite sent a swan to Milan. His is on the till on its own."
+   "title": "You big donkey",
+   "text": "He's still saying it. The bishop comes in on Fridays."
+  },
+  {
+   "id": "closed",
+   "title": "NO FILM",
+   "text": "It's had two million now. He never says it to anybody."
+  },
+  {
+   "id": "pointing",
+   "title": "A chair and a fork",
+   "text": "He points at the chair. He points at the fork. The English think he's being rude."
   }
  ],
  "promises": {
   "p-swan": {
    "id": "p-swan",
    "to": "host",
-   "text": "Post {host.short} a swan you folded yourself",
+   "text": "Send {host.short} some proper things to say, for his till",
    "due": {
     "weeks": [
      1,
@@ -80,7 +90,7 @@
    },
    "dueText": "This month",
    "kept": {
-    "text": "You said you'd post him a swan this month, and it went.",
+    "text": "It got to Milan. He's put it on the till.",
     "npc": [
      {
       "slot": "host",
@@ -90,7 +100,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd post a swan to Milan.",
+    "text": "There's still nothing on the till. He's left a space for it.",
     "npc": [
      {
       "slot": "host",
@@ -111,13 +121,13 @@
  "beats": [
   {
    "id": "sw-1-napkin",
-   "title": "One swan",
+   "title": "Good evening",
    "n": 1,
    "event": {
     "id": "arc-sw-1-napkin",
-    "title": "One swan",
+    "title": "Good evening",
     "category": "club",
-    "place": "town:cafe",
+    "place": "hotel:restaurant",
     "size": "medium",
     "rarity": "common",
     "template": "talk-scene",
@@ -129,8 +139,7 @@
      ]
     },
     "setup": [
-     "The night before the tie, a few of you get out of the hotel and cross to the little restaurant opposite. A man at the corner table is folding a paper napkin with very quick hands.",
-     "When he's done it's a swan. He gets up and puts it on your plate."
+     "The night before Milan. Both lots are in the same hotel, and nobody's owning up to booking it. There's an old man in a Milan tie going round the tables, folding all the napkins. He puts a paper swan on your plate."
     ],
     "talk": {
      "start": "n1",
@@ -138,47 +147,107 @@
       "n1": {
        "who": "host",
        "say": [
-        "\"{host.name}. Centre half, twelve years. I marked your club's number nine in 1996. He did not score. He did not like me. One swan for the visitors' captain. Your captain is on the phone, so. You.\""
+        "\"{host.name},\" he says. \"Centre half. I marked the English, twelve years.\" He shakes your hand. \"Get your hands off me, you big donkey.\""
        ],
        "replies": [
         {
-         "id": "how",
-         "label": "\"Show me how you do that.\"",
-         "tone": "humble",
-         "goto": "teach"
+         "id": "what",
+         "label": "\"You what?\"",
+         "tone": "honest",
+         "goto": "n2"
         },
         {
-         "id": "pocket",
-         "label": "Put it carefully in your pocket.",
+         "id": "know",
+         "label": "\"D'you know what that means?\"",
          "tone": "calm",
-         "end": "pocket"
-        },
-        {
-         "id": "no",
-         "label": "\"Bit old for paper birds, me.\"",
-         "tone": "cold",
-         "end": "refused"
+         "goto": "n2"
         }
        ]
       },
-      "teach": {
+      "n2": {
        "who": "host",
        "say": [
-        "\"Corner to corner. Then again. Then the neck, which is everything.\" Your first one looks like a duck that has been in a fight. The waiter laughs. {host.short} doesn't."
+        "\"It is 'good evening',\" he says. \"A number nine, he taught me. In 1983. He says it to me the whole match. Very polite man.\" He does the next napkin. \"I have a restaurant. I say it to all the English.\""
        ],
        "replies": [
         {
-         "id": "learn",
-         "label": "\"I'll get it right. I'll post you a proper one this month.\"",
-         "tone": "confident",
+         "id": "say",
+         "label": "\"What do they say?\"",
+         "tone": "honest",
+         "goto": "n3"
+        },
+        {
+         "id": "tell",
+         "label": "\"It isn't 'good evening', mate.\"",
+         "tone": "honest",
+         "goto": "n4"
+        }
+       ]
+      },
+      "n3": {
+       "who": "host",
+       "say": [
+        "\"They laugh. They come back. They bring their friends.\" He's ever so pleased. \"They are very happy people, the English.\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"Get your hands off me, you big donkey.\"",
+         "tone": "kind",
+         "end": "pocket"
+        },
+        {
+         "id": "film",
+         "label": "\"Can you say it again? For my phone?\"",
+         "tone": "cold",
+         "end": "film"
+        },
+        {
+         "id": "tell",
+         "label": "\"It isn't 'good evening'.\"",
+         "tone": "honest",
+         "goto": "n4"
+        }
+       ]
+      },
+      "n4": {
+       "who": "host",
+       "say": [
+        "He sits down. He's still got a napkin in his hand. \"What is it?\" he says."
+       ],
+       "replies": [
+        {
+         "id": "tell",
+         "label": "Tell him what it is.",
+         "tone": "honest",
+         "goto": "n5"
+        },
+        {
+         "id": "lie",
+         "label": "\"It's more for friends, that's all.\"",
+         "tone": "lie",
+         "end": "pocket"
+        }
+       ]
+      },
+      "n5": {
+       "who": "host",
+       "say": [
+        "He doesn't say anything for a bit. \"I said it to a bishop,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "post",
+         "label": "\"I'll send you some proper ones.\"",
+         "tone": "kind",
          "end": "learn",
          "promise": "p-swan"
         },
         {
-         "id": "stick",
-         "label": "\"I'll stick to football.\"",
-         "tone": "honest",
-         "end": "pocket"
+         "id": "laugh",
+         "label": "\"Did he laugh?\"",
+         "tone": "calm",
+         "end": "told"
         }
        ]
       }
@@ -186,11 +255,11 @@
      "ends": {
       "learn": [
        {
-        "text": "\"This month.\" He writes the restaurant's address on a napkin, then folds that one into a swan as well.",
+        "text": "\"For the till,\" he says. \"I will put them on the till.\" He writes his address on the swan. He has to unfold it first.",
         "npc": [
          {
           "slot": "host",
-          "bond": 8,
+          "bond": 6,
           "respect": 4
          }
         ],
@@ -209,13 +278,34 @@
         "unlock": "europe-night-hotel"
        }
       ],
-      "pocket": [
+      "told": [
        {
-        "text": "It rides home in your coat pocket and comes out with only one bent wing.",
+        "text": "\"A lot,\" he says. He goes back round the tables. He does all of them. He doesn't say good evening to anybody.",
         "npc": [
          {
           "slot": "host",
-          "bond": 4
+          "bond": -2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "swan": "told"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ],
+      "pocket": [
+       {
+        "text": "He shakes your hand again. Then he does your whole table. He says good evening to every one of them. Two of the lads have to go and stand in the corridor.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
          }
         ],
         "arc": {
@@ -226,26 +316,23 @@
         "unlock": "europe-night-hotel"
        }
       ],
-      "refused": [
+      "film": [
        {
-        "text": "He takes the swan back off your plate and gives it to the waiter, who puts it on the till. It's still there when you leave.",
+        "text": "It's had four hundred thousand by breakfast. He's very pleased. He asks you if that's a lot.",
+        "effects": {
+         "fame": 3,
+         "fans": 3
+        },
         "npc": [
          {
           "slot": "host",
-          "bond": -6,
-          "respect": -4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "host",
-          "tag": "too-old-for-my-swan",
-          "strength": 3
+          "bond": 2,
+          "respect": -2
          }
         ],
         "arc": {
          "set": {
-          "swan": "refused"
+          "swan": "filmed"
          }
         },
         "unlock": "europe-night-hotel"
@@ -267,11 +354,11 @@
      }
     ]
    },
-   "hint": "A man folds napkins in the restaurant over the road"
+   "hint": "There's an old man folding the napkins"
   },
   {
    "id": "sw-2-kitchen",
-   "title": "Your mum's kitchen",
+   "title": "Your mum's got a pen",
    "after": {
     "beat": "sw-1-napkin",
     "weeks": [
@@ -282,7 +369,7 @@
    "n": 2,
    "event": {
     "id": "arc-sw-2-kitchen",
-    "title": "Your mum's kitchen",
+    "title": "Your mum's got a pen",
     "category": "family",
     "place": "home:mums-kitchen",
     "size": "medium",
@@ -296,22 +383,25 @@
      ]
     },
     "setup": [
-     "Sunday tea at your mum's. {if arc.swan=='kept'}The swan from Milan is on her windowsill. She moved it there the minute you showed her.{/if}{if !arc.swan=='kept'}You tell her about the man in the restaurant and the napkins.{/if}",
-     "\"Your nan used to do those at Christmas,\" she says. She gets a packet of napkins out of the drawer."
+     "{if arc.swan=='learning'}Sunday tea at your mum's. There's a napkin on the table with an address in Milan on it. You can still see where the neck was. \"Right,\" she says. \"What does he need?\"{/if}",
+     "{if arc.swan=='filmed'}Sunday tea at your mum's. She's got the video up on her phone. She isn't laughing. \"That's somebody's dad,\" she says.{/if}",
+     "{if arc.swan=='told'}Sunday tea at your mum's. The swan's on the windowsill. \"So you told him,\" she says, \"and then you just LEFT him there?\"{/if}",
+     "{if !arc.swan=='learning' && !arc.swan=='filmed' && !arc.swan=='told'}Sunday tea at your mum's. The swan's on the windowsill. \"And you let him carry on?\" she says. \"Saying THAT?\"{/if}",
+     "She's found a pen. \"'Have you eaten,'\" she says. \"Put that one down. He'll want that one.\""
     ],
     "choices": [
      {
       "id": "fold",
-      "label": "Fold with her till one comes out right.",
+      "label": "Write down what she says.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.swan=='learning'",
-        "text": "Napkin nineteen is a swan. Your mum says the neck's wrong. You post it to Milan anyway, in a jiffy bag with a lot of tissue.",
+        "if": "arc.swan=='filmed'",
+        "text": "There's nine by the end. Number nine's \"Take that coat off, you won't feel the benefit.\" You've put SORRY at the top. She makes you put it at the bottom as well. You fold him a swan to go in with it, and it hasn't got a neck.",
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 5
          },
          {
           "slot": "host",
@@ -329,20 +419,21 @@
          "set": {
           "sent": 1
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        },
        {
-        "if": "!arc.swan=='refused'",
-        "text": "Your mum gets one first, on napkin six. She's unbearable for the rest of the night. You post her best one to Milan, from both of you.",
+        "text": "There's nine by the end. Number nine's \"Take that coat off, you won't feel the benefit.\" You fold him a swan to go in with it. It hasn't got a neck.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "mum",
-          "bond": 6
+          "bond": 5
          },
          {
           "slot": "host",
-          "bond": 3
+          "bond": 4
          }
         ],
         "remember": [
@@ -356,44 +447,26 @@
          "set": {
           "sent": 1
          }
-        },
-        "cutscene": "cs-hand-over"
-       },
-       {
-        "text": "Your mum gets one first, on napkin six. She's unbearable for the rest of the night.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "mum",
-          "tag": "folded-swans-with-me",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "sent": 0
-         }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      },
      {
       "id": "buy",
-      "label": "Buy a paper swan off the market. Post that.",
-      "tone": "lie",
+      "label": "Do him a proper one, on the computer.",
+      "tone": "calm",
       "outcomes": [
        {
-        "text": "The one on the market is perfect. It has a little gold sticker under the tail. You don't notice the sticker.",
+        "text": "\"Good evening, sir. Good evening, madam. A table for how many?\" You print it out and it goes in the post. Your mum has a look at it first. \"Well, it's very NICE,\" she says.",
         "npc": [
          {
           "slot": "mum",
-          "respect": -2
+          "bond": -1
+         },
+         {
+          "slot": "host",
+          "bond": 2,
+          "respect": 2
          }
         ],
         "arc": {
@@ -407,12 +480,12 @@
      },
      {
       "id": "not",
-      "label": "\"Not tonight, Mum.\"",
+      "label": "\"He'll be all right, Mum.\"",
       "tone": "cold",
       "outcomes": [
        {
         "if": "arc.swan=='learning'",
-        "text": "She puts the napkins back in the drawer. You never post anything to Milan.",
+        "text": "She puts the pen back in the drawer. She leaves the napkin out, where you can see it. It's there every time you go round.",
         "npc": [
          {
           "slot": "mum",
@@ -420,7 +493,8 @@
          },
          {
           "slot": "host",
-          "bond": -4
+          "bond": -6,
+          "respect": -4
          }
         ],
         "arc": {
@@ -431,14 +505,21 @@
         "promiseBroken": [
          "p-swan"
         ],
-        "cutscene": "cs-quiet-moment"
+        "cutscene": "cs-quiet-moment",
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "promised-me-a-swan",
+          "strength": 3
+         }
+        ]
        },
        {
-        "text": "She folds one on her own after you've gone. You find it on the windowsill next week.",
+        "text": "She puts the pen back in the drawer. She does you your tea. It's the small plate.",
         "npc": [
          {
           "slot": "mum",
-          "bond": -1
+          "bond": -2
          }
         ],
         "arc": {
@@ -464,22 +545,22 @@
      }
     ]
    },
-   "hint": "Your mum wants to know about the swan"
+   "hint": "Your mum wants to know what he said to you"
   },
   {
    "id": "sw-3-till",
-   "title": "The till",
+   "title": "His till",
    "after": {
     "beat": "sw-2-kitchen",
-    "seasons": [
-     1,
-     3
+    "weeks": [
+     9,
+     18
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-sw-3-till",
-    "title": "The till",
+    "title": "His till",
     "category": "club",
     "place": "home",
     "size": "medium",
@@ -493,23 +574,28 @@
      ]
     },
     "setup": [
-     "A photo from Milan, printed and posted, of the till in the restaurant across from the hotel.",
-     "{if arc.sent==1}Your swan is on the till, with the bad neck, next to a card: the visitors' captain, his own work.{/if}",
-     "{if arc.sent==2}A swan with a gold sticker under the tail is on the till. Someone has circled the sticker in red pen.{/if}",
-     "{if arc.sent==0 || arc.sent==3}His swan is on the till. Just his.{/if}",
-     "{if book('the-sandwich-on-the-menu')}You think of the café at home with a sandwich named after you, and their till.{/if}"
+     "There's a photo in the post, from Milan. It's the till in his restaurant.",
+     "{if arc.sent==1}HAVE YOU EATEN, it says, in gold. He's had all nine of them done. Your swan's on the top of it, with no neck.{/if}{if arc.sent==2}GOOD EVENING, SIR, it says, in gold. There's nobody in the picture.{/if}",
+     "{if !arc.sent==1 && !arc.sent==2 && arc.swan=='filmed'}There's a sign on it, in red pen. NO FILM. There aren't any swans.{/if}",
+     "{if arc.sent==3}There's a drawing of a chair on it, and a drawing of a fork. He's drawn them himself. There's a space next to them.{/if}",
+     "{if arc.sent==0 && arc.swan=='told'}There's a drawing of a chair on it, and a drawing of a fork. He's drawn them himself.{/if}",
+     "{if arc.sent==0 && !arc.swan=='told' && !arc.swan=='filmed'}There's a queue behind him, right out of the door. They're all English. They've all got their phones out.{/if}",
+     "{if book('the-sandwich-on-the-menu')}There's something on the back. \"I hear you are a sandwich,\" it says.{/if}"
     ],
     "choices": [
      {
       "id": "fold",
-      "label": "Fold one back, and post it.",
+      "label": "Fly out there for your tea.",
       "tone": "kind",
+      "cost": {
+       "weekAction": 1
+      },
       "outcomes": [
        {
         "if": "arc.sent==1",
-        "text": "You fold one in four goes now. He sends a photo of the two swans side by side, his and yours, on the till.",
+        "text": "\"Have you eaten?\" he says, at the door. \"Take that coat off, you won't feel the benefit.\" He's got a whole table of Germans sat there with their coats off.",
         "effects": {
-         "reputation": 4
+         "reputation": 3
         },
         "npc": [
          {
@@ -536,21 +622,21 @@
            3
           ],
           "who": "host",
-          "line": "\"Two swans on my till. The waiter says they are married now. {host.signoff}\""
+          "line": "\"An English man cried on Tuesday. I only asked him if he has eaten. {host.signoff}\""
          }
         }
        },
        {
         "if": "arc.sent==2",
-        "text": "You fold one yourself this time, badly, and write \"sorry about the sticker\". He writes back: \"This one is better.\"",
+        "text": "\"Good evening, sir,\" he says. \"A table for how many?\" It's perfect. There's you, and there's a man with a newspaper.",
         "effects": {
          "reputation": 2
         },
         "npc": [
          {
           "slot": "host",
-          "bond": 6,
-          "respect": 2
+          "bond": 5,
+          "respect": 3
          }
         ],
         "remember": [
@@ -562,46 +648,90 @@
         ],
         "arc": {
          "end": "the-shop-swan"
-        },
-        "book": {
-         "tag": "folded-a-swan",
-         "strength": 2
         }
        },
        {
-        "text": "Your swan's neck is all wrong. You post it anyway. He doesn't reply, but the photo on their website a month later has two swans on the till.",
+        "if": "arc.swan=='filmed'",
+        "text": "He sees you through the glass. He turns the sign round. CLOSED. It's ten past eight.",
         "effects": {
-         "reputation": 2
+         "reputation": -1
         },
         "npc": [
          {
           "slot": "host",
-          "bond": 4
+          "bond": -4,
+          "respect": -6
          }
         ],
         "remember": [
          {
           "slot": "host",
-          "tag": "sent-a-swan-at-last",
+          "tag": "came-back-with-his-phone",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "closed"
+        }
+       },
+       {
+        "if": "arc.sent==0 && !arc.swan=='told' && !arc.swan=='filmed'",
+        "text": "\"Get your hands off me, you big donkey!\" You can hear it from the street. There's a bishop in the corner, wiping his eyes.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "came-for-his-tea",
           "strength": 2
          }
         ],
         "arc": {
          "end": "no-swan"
         }
+       },
+       {
+        "text": "He sees it's you. He points at the chair. Then he points at the fork.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-a-swan",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "pointing"
+        }
        }
       ]
      },
      {
       "id": "mum",
-      "label": "Show your mum the photo.",
+      "label": "Show your mum.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.sent==1",
-        "text": "\"That's ours,\" she says. \"Napkin nineteen.\" She has the photo on the fridge by the weekend.",
+        "text": "\"Those are MINE,\" she says. She reads you all nine. She shows it to the man who's come about the meter.",
         "effects": {
-         "reputation": 3
+         "reputation": 1
         },
         "npc": [
          {
@@ -610,7 +740,7 @@
          },
          {
           "slot": "host",
-          "bond": 6
+          "bond": 3
          }
         ],
         "remember": [
@@ -627,18 +757,15 @@
        },
        {
         "if": "arc.sent==2",
-        "text": "Your mum sees the red circle round the sticker before you do. She laughs until she has to sit down.",
-        "effects": {
-         "reputation": -2
-        },
+        "text": "\"It's very nice,\" she says. She puts it back in the envelope. \"It doesn't look very busy.\"",
         "npc": [
          {
           "slot": "mum",
-          "bond": 3
+          "bond": -1
          },
          {
           "slot": "host",
-          "respect": -4
+          "bond": 2
          }
         ],
         "remember": [
@@ -653,15 +780,49 @@
         }
        },
        {
-        "text": "\"He's still waiting for one, you know,\" says your mum, who doesn't know him at all and is right.",
+        "if": "arc.swan=='filmed'",
+        "text": "\"Well,\" she says. She gives you it back. She doesn't put the kettle on.",
         "npc": [
          {
           "slot": "mum",
-          "respect": -2
+          "bond": -3
          },
          {
           "slot": "host",
-          "bond": -3
+          "bond": -3,
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "end": "closed"
+        }
+       },
+       {
+        "if": "arc.sent==0 && !arc.swan=='told' && !arc.swan=='filmed'",
+        "text": "She has a good look at the queue. \"They've not come for the food,\" she says.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "no-swan"
+        }
+       },
+       {
+        "text": "\"What's the chair for?\" says your mum. You tell her. She goes and gets the pen out again.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -1
+         },
+         {
+          "slot": "host",
+          "bond": -2
          }
         ],
         "remember": [
@@ -672,7 +833,7 @@
          }
         ],
         "arc": {
-         "end": "no-swan"
+         "end": "pointing"
         }
        }
       ]
@@ -691,10 +852,7 @@
      }
     ]
    },
-   "hint": "Seasons later, a photo from Milan",
-   "look": {
-    "chip": "Seasons later"
-   }
+   "hint": "Something's come from Milan"
   }
  ]
 }

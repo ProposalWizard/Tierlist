@@ -25,6 +25,8 @@ export const nameFor = (link: string) => { const s = siteOf(link); if (s === "we
 export const isShortLink = (link: string) => { try { const u = new URL(link), h = host(u), p = u.pathname; return /^(vm|vt)\.tiktok\.com$|^(t\.co|fb\.watch|fb\.me|bit\.ly|lnkd\.in|pin\.it|tinyurl\.com|goo\.gl|ow\.ly|buff\.ly)$/.test(h) || (under(h, "tiktok.com") && /^\/t\//.test(p)) || ((under(h, "facebook.com") || under(h, "instagram.com")) && /^\/share\//.test(p)); } catch { return false; } };
 
 const word = (s: string | null | undefined, re = /^[\w-]{3,}$/) => (s && re.test(s) ? s : null);
+/** The still YouTube has of a video. A short's is upright (268 by 480); the usual one puts it in the middle of a wide picture, between two dark sides. */
+export const tubeStill = (id: string, short: boolean) => `https://i.ytimg.com/vi/${id}/${short ? "frame0" : "mqdefault"}.jpg`;
 /** The platform's own number for a post, read from its web link. */
 export function idFromLink(link: string): string | null {
   try {

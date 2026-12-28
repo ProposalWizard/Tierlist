@@ -64,14 +64,27 @@ export function roleOf(position: string | undefined): Role | null {
   }
 }
 
-/** Defensive already has more passes to give in the even deck; against a mix that
- *  is over half deep the same tilt hardly shows, so the deep kinds lean harder. */
-const DEFENSIVE_DEEP = 1.8;
+/**
+ * The tilt on top of the even deck's, so a style shows inside one match (card
+ * M64, Dec 2026: "too small to notice"). Defensive: you are on the ball deep,
+ * mostly to keep it, and hardly ever in the box. Attacking: the box. Measured
+ * with scripts/playstyle-measure.mts (striker, even sides): chances near goal a
+ * match 1.4 / 1.8 / 2.0 before, about 1.1 / 1.8 / 2.3 with it.
+ */
+const STYLE_TILT: Record<string, Mix> = {
+  defensive: { midfield_pass: 2.4, buildup: 2.4, through_ball: 1.2, one_on_one: 0.45, tight_angle: 0.45, cutback: 0.8, header: 0.6, volley: 0.6 },
+  attacking: { one_on_one: 1.8, tight_angle: 1.7, cutback: 1.2, header: 1.3, volley: 1.3 },
+};
 const DEEP: ReadonlySet<ScenarioKind> = new Set<ScenarioKind>(["midfield_pass", "buildup", "through_ball"]);
+
+/** Never the same kind twice running takes a little off the common kinds, which are
+ *  the deep ones; this puts it back, so a striker comes out at the 53 in 100 meant. */
+const DEEP_LIFT = 1.3;
 
 /** Your play style's tilt on a kind: the even deck's copies against Balanced. */
 export function styleTilt(style: string | undefined, kind: ScenarioKind): number {
-  if (style === "defensive" && DEEP.has(kind)) return DEFENSIVE_DEEP;
+  const own = style ? STYLE_TILT[style]?.[kind] : undefined;
+  if (own !== undefined) return own;
   const s = (style && DECK_STYLE[style]) || {}, b = DECK_STYLE.balanced;
   return (s[kind] ?? 2) / (b[kind] ?? 2);
 }
@@ -80,7 +93,7 @@ export function styleTilt(style: string | undefined, kind: ScenarioKind): number
 export function roleWeights(role: Role, style?: string, exclude: readonly ScenarioKind[] = []): [ScenarioKind, number][] {
   return (Object.entries(ROLE_MIX[role]) as [ScenarioKind, number][])
     .filter(([k]) => !isSwitchedOff(k) && !exclude.includes(k))
-    .map(([k, w]): [ScenarioKind, number] => [k, w * styleTilt(style, k)])
+    .map(([k, w]): [ScenarioKind, number] => [k, w * styleTilt(style, k) * (DEEP.has(k) ? DEEP_LIFT : 1)])
     .filter(([, w]) => w > 0);
 }
 

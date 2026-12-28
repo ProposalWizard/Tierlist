@@ -8,6 +8,7 @@
  * Its parts: liveEye (looks at the screen), liveEar (hears), liveTalkBrowser
  * (answers out loud), liveVoice (the voice and the sounds).
  */
+import type { AwayNote } from "@/lib/liveShare";
 import {
   FRAME_EVERY_MS, HEARTBEAT_MS, JOB_WORDS, KEEP_FRAMES, KEEP_NOTES, MAX_LIVE_MS, PASS_HEADER, SAY_FILE,
   addLine, cleanSays, framesToDrop, jobViews, livePath, newLiveCode,
@@ -17,7 +18,7 @@ import { tidyNames } from "@/lib/liveTalk";
 import { makeTalker, type RingPicture, type TalkStatus } from "@/lib/liveTalkBrowser";
 import { makeEye, steadyClock } from "@/lib/liveEye";
 import { makeEar, speechCtor, type Voice } from "@/lib/liveEar";
-import { canSpeak, wakeSound } from "@/lib/liveVoice";
+import { canSpeak, onPhone, wakeSound } from "@/lib/liveVoice";
 
 /** Pictures kept in this browser for Talk back: about the last 5 minutes. */
 const RING_MS = 5 * 60_000;
@@ -49,12 +50,16 @@ export interface LiveStatus {
   /** A Claude chat is watching: when it last said something (its clock), else null. */
   chatAt: number | null;
   jobs: JobView[];
+  /** No picture is coming from the screen right now. */
+  blind: boolean;
 }
 
 export interface LiveShareHandle {
   stop: () => Promise<void>;
   type: (text: string) => void;
   setTalk: (on: boolean) => void;
+  /** From a tap: let the voice through, and say the last answer again. */
+  hearMe: () => void;
 }
 
 export function canLiveShare(): boolean {
@@ -95,8 +100,8 @@ export async function startLiveShare(opts: {
   let pass: string | null = null, says: SayNote[] = [], saidUpTo = 0;
   const s: LiveStatus = {
     code, key: null, who: opts.who, startedAt, endsAt, frames: 0, lines: [], hearing: "", voice: "off", error: null, over: false, base: null,
-    talk: { state: opts.talkOn && canSpeak() ? "ready" : "off", reply: "", by: "claude", question: "", error: null, firstWordMs: null },
-    canTalk: canSpeak(), chatAt: null, jobs: [],
+    talk: { state: opts.talkOn && canSpeak() ? "ready" : "off", reply: "", by: "claude", question: "", error: null, firstWordMs: null, mute: false },
+    canTalk: canSpeak(), chatAt: null, jobs: [], blind: false,
   };
   const emit = () => opts.onStatus({ ...s, lines: [...s.lines] });
 
@@ -104,6 +109,17 @@ export async function startLiveShare(opts: {
   let recent: FrameNote[] = [], ring: RingPicture[] = [];
   let linesDirty = false, hearingSent = "", busy = false, again = false;
   const keepers = new Set<number>();
+  /** Every time our page was left for another app or tab, and what still worked meanwhile. */
+  const away: AwayNote[] = [];
+  let gone: AwayNote | null = null;
+  const onLeave = () => {
+    const at = Date.now() - startedAt;
+    if (document.hidden && !gone) { gone = { from: at, to: null, beats: 0, pictures: 0, words: 0, spoke: 0 }; away.push(gone); if (away.length > 20) away.shift(); }
+    else if (!document.hidden && gone) { gone.to = at; gone = null; void tick(true); }
+  };
+  document.addEventListener("visibilitychange", onLeave);
+  track.addEventListener("mute", () => { s.blind = true; emit(); });
+  track.addEventListener("unmute", () => { s.blind = false; emit(); });
   /** The sharp picture that goes with a job: sent as the next picture, and the line points at it. */
   let jobPicture: { line: LiveLine; blob: Blob } | null = null;
 
@@ -117,7 +133,7 @@ export async function startLiveShare(opts: {
   };
 
   const talker = makeTalker({
-    code, name: opts.who, startedAt, on: opts.talkOn && canSpeak(), eye, clock, endpoint,
+    code, name: opts.who, startedAt, on: opts.talkOn && canSpeak(), free: onPhone(), eye, clock, endpoint,
     ring: () => ring, lines: () => s.lines, pass: () => pass, page: opts.page, jobs: () => jobsText(s.jobs, s.chatAt != null),
     write: (text, by) => { if (write(text, by)) emit(); },
     answered: (text, job, ms, picture) => {
@@ -129,7 +145,7 @@ export async function startLiveShare(opts: {
       }
       emit();
     },
-    onStatus: (t) => { s.talk = t; emit(); },
+    onStatus: (t) => { if (gone && t.state === "speaking" && s.talk.state !== "speaking") gone.spoke++; s.talk = t; emit(); },
   });
 
   // ── Hearing ──
@@ -137,6 +153,7 @@ export async function startLiveShare(opts: {
     after: clock.after,
     onState: (v, problem) => { s.voice = v; s.error = problem; emit(); },
     onWords: (text, final, from) => {
+      if (gone && final) gone.words++;
       talker.hear(text, final, from);
       s.hearing = final || talker.isMine() ? "" : tidyNames(text);
       emit();
@@ -172,7 +189,7 @@ export async function startLiveShare(opts: {
   const stateFor = (stoppedAt: number | null, n = lastFrame, at = lastFrameAt): Partial<LiveState> => ({
     who: opts.who, startedAt, endsAt, stoppedAt, lastFrame: n, lastFrameAt: at,
     firstFrame: n ? Math.max(1, n - KEEP_FRAMES + 1) : 0, recent,
-    voice: s.voice, hearing: s.hearing, lines: s.lines.length, page: opts.page(),
+    voice: s.voice, hearing: s.hearing, lines: s.lines.length, page: opts.page(), away,
   });
 
   /** Once a second, and at once (`now`) when a job was asked for. */
@@ -204,6 +221,7 @@ export async function startLiveShare(opts: {
       if (drop.length) lookedUpTo = lastFrame - KEEP_FRAMES + 1;
       if (seen) {
         lastFrame = n; lastFrameAt = seen.at; s.frames = n;
+        if (gone) gone.pictures++;
         if (job) { keepers.add(n); if (jobPicture === job) jobPicture = null; }
         else {
           eye.kept();
@@ -244,6 +262,7 @@ export async function startLiveShare(opts: {
     talker.close(); ear?.stop(); ring = [];
     // Wait for a send in flight, then say it has ended.
     for (let i = 0; i < 40 && busy; i++) await new Promise((r) => setTimeout(r, 100));
+    document.removeEventListener("visibilitychange", onLeave);
     clock.close(); eye.close();
     stream.getTracks().forEach((t) => t.stop());
     const form = new FormData();
@@ -256,7 +275,7 @@ export async function startLiveShare(opts: {
 
   // The browser's own "Stop sharing" bar ends it too.
   track.addEventListener("ended", () => { void stop(); });
-  clock.every(FRAME_EVERY_MS, () => { void tick(); void readSays(); });
+  clock.every(FRAME_EVERY_MS, () => { if (gone) gone.beats++; void tick(); void readSays(); });
   clock.every(PASS_EVERY_MS, () => { void getPass(); });
   emit();
   await getPass();
@@ -265,6 +284,7 @@ export async function startLiveShare(opts: {
     stop,
     type: (text) => { if (!s.over && text.trim()) { talker.typed(text.trim()); void tick(true); } },
     setTalk: (on) => talker.setOn(on && s.canTalk),
+    hearMe: () => talker.hearMe(),
   };
 }
 

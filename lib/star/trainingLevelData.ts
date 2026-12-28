@@ -1,6 +1,6 @@
 import type { Skills } from "./types";
 import { LADDER_LEVELS, TRAINING_LEVELS, levelDifficulty, levelForSkill, levelSeed, setOfLevel } from "./trainingLevels";
-import { techniqueDrill, freeKickDrill, paceDrill, powerDrillForLevel } from "./trainingDrills";
+import { techniqueDrill, paceDrill, powerDrillForLevel } from "./trainingDrills";
 import TABLE_JSON from "./data/trainingLevels.json";
 import { CX, PITCH_W } from "./pitch";
 import { mulberry32 } from "./season";
@@ -351,14 +351,14 @@ export function defaultLevel<S extends TrainingSkill>(skill: S, level: number): 
       pass: 0.25,
     } satisfies TechniqueLevel;
   } else if (skill === "freeKick") {
-    const c = freeKickDrill(d, 0);
-    const c20 = freeKickDrill(at20, 0);
+    // Its own climb since 25 Dec 2026 (it used to be the trial's ladder, joined at 40: level 1 was already 21.6 m and
+    // three men, and with the keeper of the day nothing went in). From close in with two men to far out with six.
+    const k = (n - 1) / (TRAINING_LEVELS - 1);
     row = {
-      distance: t > 0 ? lerp(c20.distance, 31, t) : c.distance,
-      offset: t > 0 ? lerp(c20.offset, -8.5, t) : c.offset,
-      // 4 at 20, then one more man every few levels, up to 6.
-      wall: t > 0 ? Math.round(lerp(c20.wall, 6, t)) : c.wall,
-      keeperStrength: t > 0 ? lerp(c20.keeperStrength, 96, t) : c.keeperStrength,
+      distance: lerp(17, 30, k),
+      offset: lerp(-1.5, -8.5, k),
+      wall: Math.round(lerp(2, 6, k)),
+      keeperStrength: lerp(62, 96, k),
       pass: n >= 28 ? lerp(0.6, 0.7, (n - 28) / 2) : 0.5,
     } satisfies FreeKickLevel;
   } else if (skill === "pace") {
@@ -583,8 +583,8 @@ function mixedRow<S extends TrainingSkill>(skill: S, at: number, edits: Record<s
   return out;
 }
 
-/** Levels whose own picture came out harder than the ones round it (scripts/training/pass-rate.mts): they play this one. */
-export const OTHER_PICTURE: Readonly<Record<string, number>> = { "power:31": 5 };
+/** Levels whose own picture came out harder than the ones round it (scripts/training/pass-rate.mts; Power 83 had no kick that passed): they play this one. */
+export const OTHER_PICTURE: Readonly<Record<string, number>> = { "power:31": 5, "power:83": 1 };
 
 export function setLevelRow<S extends TrainingSkill>(skill: S, level: number, edits: Record<string, unknown> = overlay): LevelBySkill[S] {
   const n = Math.max(TRAINING_LEVELS + 1, Math.min(LADDER_LEVELS, Math.round(level)));

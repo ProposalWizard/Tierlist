@@ -34,7 +34,7 @@ await pg.waitForTimeout(4000);
 const inputs = pg.locator("input");
 if (await inputs.count()) {
   await inputs.first().fill("Radar"); await inputs.nth(1).fill("Test");
-  await click(/Next|Continue/i); await click(/Arsenal/i); await click(/Start Career/i); await pg.waitForTimeout(3000);
+  await click(/Next|Continue/i); await click(/Arsenal/i); await click(/Start Career|Start your trial/i); await pg.waitForTimeout(3000);
 }
 console.log("buttons:", (await btns()).slice(0, 14).join(" | "));
 // Get to a match: through any trial / intro screens.

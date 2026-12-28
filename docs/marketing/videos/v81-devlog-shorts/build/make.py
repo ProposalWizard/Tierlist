@@ -19,7 +19,7 @@ from look import _poly
 from scenes import SCENES, UI
 
 REC = voice.REC; FOOT = f"{REC}/footage"; TMP = "/dev/shm/v81r"; SR = 48000; SFX = ROOT + "public/sfx/"
-GUIDE = {"s1": "v3", "s2": "v2", "s3": "v2"}   # the newest file with the guide voice, one per short. Harry's own voice takes the next free number after it. 
+GUIDE = {"s1": "v3", "s2": "v3", "s3": "v2"}   # the newest file with the guide voice, one per short. Harry's own voice takes the next free number after it. 
 
 
 def unpack(clips):
@@ -47,7 +47,7 @@ def frame(sc, T, cfg, t):
     line = [i for i in T.on if T.on[i] <= t + 1e-6][-1]; sc.seen, sc.boxes, sc.under, sc.cap_wide, sc.words, sc.cap_at = None, [], None, False, [], 0; fr = sc.draw(line, t); box = list(sc.boxes); r = next(r for r in T.rows if r["id"] == line)
     if line == "L9": return fr
     if r["cap"]:
-        k = max(j for j, a in enumerate(T.part[line]) if a <= t + 1e-6); u = t - T.part[line][k]; cp = caption(r["cap"].split("|")[k], sc.cap_size.get((line, k), 74)); y = sc.cap_at or sc.cap_y - 46 * float(sc.cap_wide); box.append((502 - cp.w / 2 + 34, y - cp.h / 2 + 34, 502 + cp.w / 2 - 34, y + cp.h / 2 - 34, "the caption")); paste(fr, cp, 502, y, 0.88 + 0.12 * pop(u / 0.16) if t > 0.05 else 1, 1 if t < 0.05 else out(u / 0.07), "c")
+        k = max(j for j, a in enumerate(T.part[line]) if a <= t + 1e-6); u = t - T.part[line][k]; cp = caption(r["cap"].split("|")[k], sc.cap_size.get((line, k), 74)); y = max(sc.cap_at or sc.cap_y - 46 * float(sc.cap_wide), 352 + cp.h / 2 - 34); box.append((502 - cp.w / 2 + 34, y - cp.h / 2 + 34, 502 + cp.w / 2 - 34, y + cp.h / 2 - 34, "the caption")); paste(fr, cp, 502, y, 0.88 + 0.12 * pop(u / 0.16) if t > 0.05 else 1, 1 if t < 0.05 else out(u / 0.07), "c")
     kick = 1 + 0.16 * (1 - out((t - T.on["L2"]) / 0.45)) if t >= T.on["L2"] else 1
     chip = day_chip(cfg["day"]); paste(fr, chip, 64 - 16 + chip.w * (kick - 1) * 0, 286 - 16, kick); box.append((64, 286, 64 + chip.w - 32, 286 + chip.h - 32, "the day chip")); sc.wrong = clash(sc, box)
     return fr

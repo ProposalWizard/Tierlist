@@ -23,6 +23,14 @@ const HALF_W = 7.32 / 2;
  *  0.4 s up to a run): the top speed anyone may run here (a hair under a human sprint), how fast he speeds up and
  *  slows down (m/s²). check.mjs checkMotion fails anything over 9.5 m/s or a jump. */
 const APPROACH = process.env.APPROACH === "1";
+/** IMP_DIVE=1 (25 Dec 2026): the keeper dives towards the ball. On this pitch a man who faces out (+y) has his left at +x, not at −x, so the
+ *  old choice sent him past the ball's line before the kick (outside the post, SEEN) and then diving back at it. Off unless asked for:
+ *  films already made with the old moves stay as they are. toward = the way in x, facing out from goal unless back = true */
+const diveFix = () => process.env.IMP_DIVE === "1";
+/** IMP_FOUL=1 (25 Dec 2026): the man who was fouled stays down until he gets up (he stood, walked and lay down again), and a second yellow and
+ *  the red after it come quicker, so both fit in a clip of five seconds (the clip ended on the yellow: a red card nobody saw) */
+const foulFix = () => process.env.IMP_FOUL === "1";
+const diveSide = (toward, back = false) => ((toward < 0) !== (diveFix() !== back) ? "left" : "right");
 export const RUN = { top: 8.6, acc: 8, stop: 10 };
 /** How far a man can get in T s from a standing start (a little under RUN, for turns and the ball): the plan uses it
  *  to start men where their first job can be reached. */
@@ -691,7 +699,7 @@ function keeperDive(M, k, R, tc, o = {}) {
   const side = R.x < kp.x ? 1 : -1; // facing +y, his left is −x: a dive to −x is "dive_left"
   const z = R.z;
   const h = z < 0.55 ? "_low" : z > 1.4 ? "_high" : "";
-  const clip = `dive_${side > 0 ? "left" : "right"}${h}`;
+  const clip = `dive_${diveFix() ? diveSide(-side) : side > 0 ? "left" : "right"}${h}`;
   const c = contactOf(clip);
   const facing = o.facing ?? Math.PI / 2 + clamp((M.shotFrom ? ang(sub(M.shotFrom, V(R.x, R.y))) - Math.PI / 2 : 0), -0.6, 0.6);
   const off = toWorld(c.p, facing);
@@ -822,7 +830,7 @@ function goalMoment(M) {
     M.ballSeg(M.t0, tc, () => ({ ...S, z: BALL_R }));
     M.beat(M.t0 + 0.3, "whistle", "ref");
   } else {
-    const bu = buildUp(M, scorer, S, bz, s.buildUp ?? "through_ball", clamp(s.passes ?? 3, 2, 5), side, M.t0);
+    const bu = buildUp(M, scorer, S, bz, s.buildUp ?? "through_ball", clamp(s.passes ?? 3, 2, s.long ?? 5), side, M.t0);
     tc = bu.tc;
   }
   // the strike
@@ -902,7 +910,7 @@ function howlerMoment(M) {
   if (f === "fumble_cross") {
     // the cross, the keeper comes for it and drops it, the striker turns it in
     const C = V(CX + side * 1.2, 4.2), Cz = contactOf("high_claim").p[2] + 0.1;
-    const bu = buildUp(M, scorer, C, Cz, "cross", clamp(s.passes ?? 3, 2, 4), side, M.t0);
+    const bu = buildUp(M, scorer, C, Cz, "cross", clamp(s.passes ?? 3, 2, s.long ?? 4), side, M.t0);
     const tc = bu.tc;
     const a = M.act(k, { clip: "high_claim", ball: { ...C, z: Cz }, tc, dir: Math.PI / 2, from: 0.1 });
     M.wayAt(k, a.t0, a.bodyAt(a.t0), 1.6);
@@ -930,7 +938,7 @@ function howlerMoment(M) {
   // a shot from 18-24 m, straight at him
   const S = V(CX + side * r.range(3, 7), r.range(18, 24));
   const st = finishStyle(f === "through_legs" ? "placed" : "power", left);
-  const bu = buildUp(M, scorer, S, BALL_R, s.buildUp ?? "lay_off", clamp(s.passes ?? 3, 2, 4), side, M.t0);
+  const bu = buildUp(M, scorer, S, BALL_R, s.buildUp ?? "lay_off", clamp(s.passes ?? 3, 2, s.long ?? 4), side, M.t0);
   const tc = bu.tc;
   M.shotFrom = S;
   if (f === "through_legs") {
@@ -969,7 +977,7 @@ function howlerMoment(M) {
     M.beat(tC, "save", k, { move: "spill" });
     // too late, he dives back at it
     const kp = a.bodyAt(a.t1);
-    const dive = side > 0 ? "dive_left_low" : "dive_right_low";
+    const dive = diveFix() ? `dive_${diveSide(side, true)}_low` : side > 0 ? "dive_left_low" : "dive_right_low";
     M.act(k, { clip: dive, root: sub(kp, toWorld(jointsAt(dive, 0)[J.Hips], -Math.PI / 2)), facing: -Math.PI / 2, t0: Math.max(a.t1 - 0.2, tC + 0.6), fadeIn: 0.15 });
     const tg = tC + 0.45 + T2;
     intoNet(M, tg, Gp, { x: 0, y: -3, z: 0 });
@@ -1022,7 +1030,8 @@ function shootoutMoment(M) {
     M.team("def").filter((m) => !m.keeper).forEach((m) => { const p = M.posAtPlan(m, tS); M.act(m, { clip: M.r.pick(["celebrate_jump", "celebrate_pump", "celebrate_roar"]), root: p, facing: -Math.PI / 2 + M.r.range(-0.3, 0.3), t0: tS + M.r.range(0.4, 0.9), hold: true, fadeIn: 0.3 }); });
     M.team("att").filter((m) => !m.keeper && m !== taker).forEach((m) => { const p = M.posAtPlan(m, tS); if (M.r() < 0.6) M.act(m, { clip: "dejected", root: p, facing: -Math.PI / 2, t0: tS + M.r.range(0.4, 1.0), hold: true, fadeIn: 0.3 }); });
   } else {
-    keeperDive(M, k, { x: CX - dirSide * 2.6, y: 0.6, z: 0.8 }, tc + 0.3);
+    // spec.guess: he guesses right and is still beaten, a hand short of it; else he goes the other way
+    if (s.guess) keeperDive(M, k, { x: Gp.x, y: 0.5, z: Gp.z }, tc + T - 0.04, { short: r.range(0.45, 0.8) }); else keeperDive(M, k, { x: CX - dirSide * 2.6, y: 0.6, z: 0.8 }, tc + 0.3);
     M.ballSeg(tc, tc + T, (t) => fl(t - tc));
     intoNet(M, tc + T, Gp, { x: 0, y: -st.speed * 0.8, z: 0 });
     M.beat(tc + T, "goal", taker);
@@ -1051,7 +1060,7 @@ function ownGoalMoment(M) {
   target.busy = true;
   const P = f === "header_into_own_net" ? V(CX + side * r.range(0.5, 2.5), r.range(6, 9)) : f === "back_pass_miss" ? V(CX + side * r.range(3, 8), r.range(22, 28)) : V(CX + side * r.range(1, 3), r.range(3, 5.5));
   const z = f === "header_into_own_net" ? contactOf("header_stand").p[2] : f === "back_pass_miss" ? BALL_R : r.range(0.3, 0.6);
-  const bu = buildUp(M, target, P, z, f === "back_pass_miss" ? "through_ball" : "low_cross", clamp(s.passes ?? 3, 2, 4), side, M.t0);
+  const bu = buildUp(M, target, P, z, f === "back_pass_miss" ? "through_ball" : "low_cross", clamp(s.passes ?? 3, 2, s.long ?? 4), side, M.t0);
   const tc = bu.tc;
   // the striker attacks the ball, a yard short
   M.wayAt(target, tc - 0.05, add(P, V(side * 1.5, 1.4)), 2.5);
@@ -1093,7 +1102,7 @@ function palmIn(M) {
   shooter.busy = true;
   const S = finishSpot(M, "power", side);
   const st = finishStyle("power", false);
-  const bu = buildUp(M, shooter, S, BALL_R, s.buildUp ?? "through_ball", clamp(s.passes ?? 3, 2, 4), side, M.t0);
+  const bu = buildUp(M, shooter, S, BALL_R, s.buildUp ?? "through_ball", clamp(s.passes ?? 3, 2, s.long ?? 4), side, M.t0);
   const tc = bu.tc;
   const wide = { x: CX + -Math.sign(S.x - CX || 1) * (HALF_W + 0.9), y: 0, z: 0.9 };
   const T = dist(S, wide) / st.speed;
@@ -1127,7 +1136,7 @@ function chanceMoment(M) {
   const st = finishStyle(fin, left);
   const S = type === "openGoalMiss" ? V(CX + side * r.range(1, 3), r.range(4, 6)) : finishSpot(M, fin, side);
   const bz = st.inAir ?? BALL_R;
-  const bu = buildUp(M, shooter, S, bz, type === "openGoalMiss" ? "cutback" : s.buildUp ?? r.pick(["through_ball", "cutback", "one_two"]), clamp(s.passes ?? 3, 2, 5), side, M.t0);
+  const bu = buildUp(M, shooter, S, bz, type === "openGoalMiss" ? "cutback" : s.buildUp ?? r.pick(["through_ball", "cutback", "one_two"]), clamp(s.passes ?? 3, 2, s.long ?? 5), side, M.t0);
   const tc = bu.tc;
   const k = M.keeperOf("def");
   let Gp, after = null, kind = "miss";
@@ -1182,7 +1191,7 @@ function chanceMoment(M) {
       const T2 = dist(P2, R2) / 16, g2 = flight({ ...P2, z: BALL_R }, R2, T2);
       M.ballSeg(t2, t2 + T2, (t) => g2(t - t2));
       const kp = M.posAtPlan(k, tS + 0.7);
-      const dv = R2.x < kp.x ? "dive_left_low" : "dive_right_low";
+      const dv = diveFix() ? `dive_${diveSide(R2.x - kp.x)}_low` : R2.x < kp.x ? "dive_left_low" : "dive_right_low";
       const c = contactOf(dv);
       M.act(k, { clip: dv, root: sub(V(R2.x, R2.y), toWorld(c.p, Math.PI / 2)), facing: Math.PI / 2, t0: t2 + T2 - c.t, from: 0, fadeIn: 0.1 });
       const away2 = { x: R2.x, y: 9, z: BALL_R }, g3 = flight(R2, away2, 0.8);
@@ -1266,7 +1275,7 @@ function redMoment(M, o = {}) {
   villain.busy = true;
   // he breaks into space 25-30 m out, the ball runs ahead of him
   const B = V(CX + side * r.range(2, 8), r.range(24, 30));
-  const bu = buildUp(M, victim, B, BALL_R, "through_ball", clamp(s.passes ?? 3, 2, 4), side, M.t0);
+  const bu = buildUp(M, victim, B, BALL_R, "through_ball", clamp(s.passes ?? 3, 2, s.long ?? 4), side, M.t0);
   const t1 = bu.tc;
   const run = norm(sub(V(CX, 0), B));
   // he takes it on: three more strides with it, then the tackle comes in from the side
@@ -1286,7 +1295,7 @@ function redMoment(M, o = {}) {
   const fr = roll(C, loose, 1.2);
   M.ballSeg(tF - 0.05, tF + 1.2, (t) => fr(t - tF + 0.05));
   const fallAt = add(C, mul(run, 0.95));
-  const fall = M.act(victim, { clip: "header_diving", root: sub(fallAt, toWorld(jointsAt("header_diving", 0.12)[J.Hips], ang(run))), facing: ang(run), t0: tF + 0.02, from: 0.12, hold: !!o.injury, fadeIn: 0.08 });
+  const fall = M.act(victim, { clip: "header_diving", root: sub(fallAt, toWorld(jointsAt("header_diving", 0.12)[J.Hips], ang(run))), facing: ang(run), t0: tF + 0.02, from: 0.12, hold: !!o.injury || foulFix(), fadeIn: 0.08 });
   if (o.injury) return injuryAfter(M, { victim, villain, fall, run, tF, f, C });
   M.act(victim, { clip: "get_up_side", root: fall.bodyAt(fall.t1), facing: ang(run) + Math.PI / 2, t0: fall.t1 + 1.6, from: 0, fadeIn: 0.4, rate: 0.9 });
   M.beat(tF, "foul", villain, { to: victim.id, move: f });
@@ -1296,7 +1305,7 @@ function redMoment(M, o = {}) {
   const ref = M.byId.ref;
   const vEnd = a.bodyAt(a.t1);
   const refAt = add(vEnd, mul(norm(V(-side, 0.8)), 2.6));
-  const tR = tF + 2.6;
+  const quick = foulFix() && f === "second_yellow" && o.colour !== "yellow", tR = tF + (quick ? 1.7 : 2.6);
   M.wayAt(ref, tR, refAt, 3);
   M.beat(tF + 0.15, "whistle", ref);
   // the villain gets up and stands (the slide clip gets him up), turns to the ref
@@ -1308,7 +1317,7 @@ function redMoment(M, o = {}) {
     M.beat(tR + 0.15 + 0.55, "card", villain, { colour: "yellow", ref: ref.id });
   } else if (f === "second_yellow") {
     // the second yellow, then the red
-    const y = M.act(ref, { clip: "show_card", root: refAt, facing: ang(sub(vEnd, refAt)), t0: tR + 0.15, card: "yellow", fadeIn: 0.25, to: 1.5 });
+    const y = M.act(ref, { clip: "show_card", root: refAt, facing: ang(sub(vEnd, refAt)), t0: tR + 0.15, card: "yellow", fadeIn: 0.25, to: quick ? 1.05 : 1.5 });
     M.beat(tR + 0.7, "card", villain, { colour: "yellow", ref: ref.id });
     card = M.act(ref, { clip: "show_card", root: refAt, facing: ang(sub(vEnd, refAt)), t0: y.t1 - 0.1, card: "red", fadeIn: 0.15 });
     M.beat(card.t0 + 0.55, "card", villain, { colour: "red", ref: ref.id, second: true });

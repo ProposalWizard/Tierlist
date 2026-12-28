@@ -1,8 +1,8 @@
 {
  "id": "arc-the-sons-team",
- "title": "The son's team",
+ "title": "Regards",
  "owner": "chairman",
- "summary": "The chairman's son, the one you told the truth to or didn't, manages a Sunday side now. He asks you to come and talk to his players about what it takes. His dad wants to come too.",
+ "summary": "The chairman's got you by the elbow. Has his lad asked you? His lad's texting you while he says it. He's got a Sunday side now, and he wants ten minutes. don't tell my dad, it says. Then it says what time.",
  "size": "small",
  "about": {
   "who": [
@@ -33,46 +33,47 @@
   }
  ],
  "vars": {
-  "path": "none",
-  "mid": "none"
+  "path": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "what-it-takes",
-   "title": "What it takes",
-   "text": "You talked to the chairman's son's Sunday side. His dad stood at the back and clapped longest."
+   "title": "Good luck tomorrow",
+   "text": "{chairman.short} does the line every Sunday. He's still not given them one. His lad gets a text off him on a Saturday night. GOOD LUCK TOMORROW, it says. REGARDS."
   },
   {
    "id": "the-old-favour",
-   "title": "The old favour",
-   "text": "You went to the chairman's son's Sunday side. He told his players you once lied to him, and that you were right to be sorry."
+   "title": "In the middle",
+   "text": "They've both got your number. \"can you tell him its 10.30\", says one of them. CAN YOU TELL HIM I KNOW, says the other one. REGARDS."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "sst-1-ask",
-   "title": "His Sunday side",
-   "stage": "phone",
+   "title": "Has he asked you?",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sst-1-ask",
-    "title": "His Sunday side",
+    "title": "Has he asked you?",
     "category": "life",
-    "place": "home",
+    "place": "compound:corridor",
     "size": "small",
     "rarity": "common",
-    "template": "text-thread",
+    "template": "talk-scene",
     "screen": "telltale",
     "speaker": "chairman",
     "trigger": {
      "when": [
-      "home:evening"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A text from the chairman's son. He's twenty-six, a physio in the week, and he runs a Sunday side called the Fox. \"Would you talk to my lads before the cup? Ten minutes. Dad wants to come. Sorry.\""
+     "{chairman.short}'s got you by the elbow in the corridor. Your phone goes. It's his lad.",
+     "\"got a sunday side now\", it says. \"would you talk to them. ten mins\".",
+     "{if ended(arc-the-chairmans-son:the-favour)}\"dont say nearly\".{/if}{if ended(arc-the-chairmans-son:the-truth)}\"be horrible like you were about me\".{/if}{if ended(arc-the-chairmans-son:nobody-said)}\"say SOMETHING this time\".{/if}"
     ],
     "talk": {
      "start": "a",
@@ -80,31 +81,53 @@
       "a": {
        "who": "chairman",
        "say": [
-        "{if ended(arc-the-chairmans-son:the-truth)}You told him at nineteen he wasn't good enough. He's thanked you every year since.{/if}{if ended(arc-the-chairmans-son:the-favour)}You told his dad he was nearly there. He wasn't.{/if}",
-        "{if told(arc-the-chairmans-son:wont-make-it)}A second text, from his dad: \"You said he wouldn't make it. You were right. Come anyway.\"{/if}",
-        "{if told(arc-the-chairmans-son:nearly-there)}A second text, from his dad: \"Nearly there, you told me. Come and see where he got to.\"{/if}",
-        "{if told(arc-the-chairmans-son:walked-past)}A second text, from his dad: \"You walked past my car that night. Don't walk past this.\"{/if}"
+        "\"Look, between us,\" says {chairman.short}. \"Has he asked you?\" He's looking at your phone. It goes again. \"dont tell my dad\", it says."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"Asked me what?\"",
+         "tone": "lie",
+         "goto": "b"
+        },
+        {
+         "id": "not",
+         "label": "\"He says not to tell you.\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "phone",
+         "label": "Give him the phone.",
+         "tone": "kind",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "chairman",
+       "say": [
+        "{if said:what}\"Well, he's got a side. On Sundays,\" he says. \"He's not told me.\"{/if}{if said:not}\"No. No, course. I'd only be in the way,\" he says.{/if}",
+        "{if said:phone}He holds it a long way off, and then he gives you it back. \"Oh, well. I'd only be in the way,\" he says.{/if}",
+        "\"Anyway, I only asked because he's had my cones.\" Your phone goes again. \"its 10.30 at the rec\", it says. \"if he asks\"."
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Ten minutes. I'll bring a ball.\"",
+         "label": "\"It's half ten, at the rec.\"",
          "tone": "kind",
          "end": "go"
         },
         {
-         "id": "sorry",
-         "label": "\"I'll come. And I owe you a sorry.\"",
+         "id": "ring",
+         "label": "\"Why don't you ring him?\"",
          "tone": "honest",
-         "requires": [
-          "ended(arc-the-chairmans-son:the-favour)"
-         ],
          "end": "sorry"
         },
         {
-         "id": "no",
-         "label": "\"I can't, mate. Good luck in the cup.\"",
-         "tone": "calm",
+         "id": "out",
+         "label": "\"I'm staying out of it.\"",
+         "tone": "cold",
          "end": "no"
         }
        ]
@@ -113,45 +136,49 @@
      "ends": {
       "go": [
        {
-        "text": "A pub function room, sixteen lads in tracksuits, the chairman at the back with a half. You talk for twenty minutes.",
+        "text": "There's ten of them, and one's in jeans. You do your ten minutes. {chairman.short}'s come. He's stood behind a tree, so his lad can't see him. It's not a very wide tree.",
+        "effects": {
+         "energy": -5,
+         "fans": 1
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 5
+          "bond": 6
          }
         ],
         "arc": {
          "set": {
           "path": "go"
          }
-        },
-        "cutscene": "cs-pub-corner"
+        }
        }
       ],
       "sorry": [
        {
-        "text": "You say sorry in front of his lads. He laughs and says he'd have done the same. His dad has to go outside.",
+        "text": "He gets his phone out there and then. He does it with one finger. It takes him all the way to the car park. HELLO, it says. REGARDS.",
+        "effects": {
+         "boss": -1
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 8
+          "bond": 2,
+          "respect": 5
          }
         ],
         "arc": {
          "set": {
-          "path": "sorry"
+          "path": "ring"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "no": [
        {
-        "text": "He says no problem. They lose in the cup, four-three.",
-        "arc": {
-         "set": {
-          "path": "no"
-         }
+        "text": "Half ten on the Sunday, you're in bed. There's a text. \"no worries\", it says. Then there's another one. \"is he with you\".",
+        "effects": {
+         "energy": 4
         },
         "npc": [
          {
@@ -159,8 +186,12 @@
           "bond": -3
          }
         ],
-        "snub": "chairman",
-        "cutscene": "cs-sofa-text"
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        },
+        "snub": "chairman"
        }
       ]
      }
@@ -174,30 +205,29 @@
      }
     ]
    },
-   "hint": "The chairman's son wants you at his Sunday side",
-   "cutscene": "cs-sofa-text"
+   "hint": "{chairman.short}'s waiting for you by the door"
   },
   {
    "id": "sst-2-later",
-   "title": "The cup",
-   "stage": "phone",
+   "title": "Can you tell him?",
+   "stage": "3d",
    "after": {
     "beat": "sst-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     3,
+     7
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-sst-2-later",
-    "title": "The cup",
+    "title": "Can you tell him?",
     "category": "life",
-    "place": "home",
+    "place": "town:rec",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "chairman",
     "trigger": {
      "when": [
@@ -205,23 +235,114 @@
      ]
     },
     "setup": [
-     "A season on. The Fox are in the county Sunday cup final, and there's a photo of you on the wall of their function room.",
-     "{if arc.path=='no'}They lost the cup the year you said you couldn't come. Nobody mentions it.{/if}"
+     "Sunday, the rec. {if !arc.path=='no'}{chairman.short}'s doing the line, in his good coat. He's not given his lad's side a thing all morning.{/if}{if arc.path=='no'}{chairman.short}'s car's across the gate, and he's sat in it.{/if}",
+     "{if !arc.path=='no'}\"Can you tell him that was ours?\" shouts his lad. He's about six feet away from his dad.{/if}{if arc.path=='no'}He's been every week. He's not got out yet. Your phone goes. \"can you tell him hes blocking the gate\".{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "go",
-      "label": "Go to the final.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='no'",
+      "then": "g",
+      "else": "l"
+     },
+     "nodes": {
+      "l": {
+       "who": "chairman",
+       "say": [
+        "\"Well, you can tell him it came off his own man,\" says {chairman.short}."
+       ],
+       "replies": [
+        {
+         "id": "relay",
+         "label": "\"He says it came off you.\"",
+         "tone": "kind",
+         "end": "relay"
+        },
+        {
+         "id": "there",
+         "label": "\"He's stood there. Tell him.\"",
+         "tone": "honest",
+         "end": "there"
+        },
+        {
+         "id": "ours",
+         "label": "\"Oh, come on. It was ours.\"",
+         "tone": "brave",
+         "end": "ours"
+        }
+       ]
+      },
+      "g": {
+       "who": "chairman",
+       "say": [
+        "\"Oh, hello. Is he winning?\" says {chairman.short}. You can see the whole pitch from there. He's got the window down about an inch."
+       ],
+       "replies": [
+        {
+         "id": "gate",
+         "label": "\"He says you're blocking the gate.\"",
+         "tone": "honest",
+         "end": "gate"
+        },
+        {
+         "id": "stand",
+         "label": "\"Come and stand with us.\"",
+         "tone": "kind",
+         "end": "stand"
+        },
+        {
+         "id": "leave",
+         "label": "Leave them to it.",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "relay": [
        {
-        "if": "arc.path=='go'",
-        "text": "They win on penalties. The son lifts the cup and points at his dad in the crowd.",
+        "text": "\"Tell him he wants his eyes testing,\" says his lad. You tell him. \"Tell him I did this for the county,\" says {chairman.short}. You tell him that. You're there till dinnertime.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 6,
-          "respect": 4
+          "bond": 7
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "talked-to-my-sons-team",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-old-favour"
+        }
+       }
+      ],
+      "there": [
+       {
+        "text": "They both look at you. \"It was ours, Dad,\" says his lad. \"It was never yours,\" says {chairman.short}. They're still at it when everybody's gone home. They've got one end of the goal each.",
+        "effects": {
+         "boss": -1,
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3,
+          "respect": 6
          }
         ],
         "remember": [
@@ -234,53 +355,93 @@
         "arc": {
          "end": "what-it-takes"
         }
-       },
+       }
+      ],
+      "ours": [
        {
-        "text": "They win on penalties. In the bar he tells his lads the story of the lie, and you buy a round for it.",
+        "text": "\"Right. I'm taking your name,\" says {chairman.short}. He gets a little book out. He has to ask you what it is.",
+        "effects": {
+         "boss": -2,
+         "fans": 2
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 4,
-          "grudge": -2
+          "bond": -3,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "chairman",
           "tag": "talked-to-my-sons-team",
-          "strength": 2
+          "strength": 3
          }
         ],
         "arc": {
          "end": "the-old-favour"
         }
        }
-      ]
-     },
-     {
-      "id": "text",
-      "label": "Text good luck.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "gate": [
        {
-        "if": "!arc.path=='sorry'",
-        "text": "\"Cheers. Dad says you're a gentleman.\"",
+        "text": "\"What? Did he say that?\" He's got the door open. \"What did he say? What were his words?\" He goes over to find out. He's still blocking the gate.",
+        "effects": {
+         "reputation": 1
+        },
         "npc": [
          {
           "slot": "chairman",
-          "respect": 4
+          "bond": 7,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "talked-to-my-sons-team",
+          "strength": 3
          }
         ],
         "arc": {
          "end": "what-it-takes"
         }
-       },
+       }
+      ],
+      "stand": [
        {
-        "text": "\"Cheers. Still owe you that round.\"",
+        "text": "\"No, no, I'm not stopping,\" he says. He stops till the end. When his lad looks over, he puts the window up.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 2
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "talked-to-my-sons-team",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-old-favour"
+        }
+       }
+      ],
+      "leave": [
+       {
+        "text": "You get a text at dinnertime. \"has he gone\", it says. Then there's another one. \"you can tell him we won\".",
+        "effects": {
+         "energy": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
          }
         ],
         "arc": {
@@ -289,16 +450,9 @@
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the Fox"
+   "hint": "There's a match on at the rec"
   }
  ]
 }

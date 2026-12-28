@@ -84,8 +84,8 @@ export function boardText(items: readonly BoardItem[], names: Names = {}): strin
   const lines = all.map(({ n, depth, item }) => { const pad = "   ".repeat(depth), head = `${pad}${n}. `; return head + line(item, names).split(/\r?\n/).map((s) => s.trimEnd()).filter((s, k) => k === 0 || s.trim()).join(`\n${pad}   `); });
   const reach = (p: BoardItem) => ({ x: p.x - 24, y: p.y - 24, w: p.w + 48, h: p.h + 48 }), at = (x: number, y: number) => things.find((p) => p.kind !== "box" && near(reach(p), { x, y, w: 0, h: 0 })) ?? [...things].reverse().find((p) => near(reach(p), { x, y, w: 0, h: 0 }));
   const joins = live.filter((i) => i.kind === "arrow").flatMap((i) => {
-    const d = i.data as unknown as BoardData["arrow"]; if (!Array.isArray(d.from) || !Array.isArray(d.to)) return [];
-    const a = things.find((t) => t.id === d.fromId) ?? at(i.x + d.from[0], i.y + d.from[1]), b = things.find((t) => t.id === d.toId) ?? at(i.x + d.to[0], i.y + d.to[1]), says = d.text?.replace(/\s+/g, " ").trim(), say = says ? ` (${says})` : "";
+    // An arrow drawn by hand has points. One from a chat may only say what it joins.
+    const d = i.data as unknown as Partial<BoardData["arrow"]>, end = (id: string | undefined, p: unknown) => (id ? things.find((t) => t.id === id) : undefined) ?? (Array.isArray(p) ? at(i.x + Number(p[0]), i.y + Number(p[1])) : undefined), a = end(d.fromId, d.from), b = end(d.toId, d.to), says = d.text?.replace(/\s+/g, " ").trim(), say = says ? ` (${says})` : "";
     if (a && b && a !== b) return [{ k: num.get(a.id)! * 1e4 + num.get(b.id)!, s: `${num.get(a.id)} → ${num.get(b.id)}${say}` }];
     return says && (a ?? b) ? [{ k: num.get((a ?? b)!.id)! * 1e4, s: b && a !== b ? `→ ${num.get(b.id)}${say}` : `${num.get(a!.id)} →${say}` }] : says ? [{ k: 1e9, s: `An arrow that says: ${says}` }] : [];
   }).sort((p, q) => p.k - q.k).map((j) => j.s);

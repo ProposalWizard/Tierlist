@@ -1,8 +1,9 @@
 /** How to save from a phone's share menu or from any page on a computer. Each is set up once. */
-import { Download, KeyRound } from "lucide-react";
+import { Download, KeyRound, Smartphone } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button, ButtonLink, CopyButton, Dialog, Seg } from "../../kit";
 import { changeBook } from "../../lib/hub";
+import { useInstall } from "../../lib/install";
 import { useMe, useSpace } from "../../lib/me";
 import css from "./from.module.css";
 
@@ -38,11 +39,11 @@ function IPhone() {
   );
 }
 function Android() {
-  const app = matchMedia("(display-mode: standalone)").matches;
+  const app = matchMedia("(display-mode: standalone)").matches, install = useInstall();
   return (
     <>
       <p>{app ? "You have the app already." : "Put this site on your phone once."} Then it's <b>Share</b>, <b>Content hub</b> in TikTok, YouTube or any app.</p>
-      {app ? null : <Steps>
+      {app ? null : install && here() === "android" ? <Button icon={Smartphone} onClick={() => void install()}>Put it on this phone</Button> : <Steps>
         <li>Open this site in <b>Chrome</b> on your phone.<Line text={location.origin} /></li>
         <li>Tap <b>⋮</b>, then <b>Add to Home screen</b>, then <b>Install</b>.</li>
       </Steps>}

@@ -1,0 +1,729 @@
+
+##BASH cd /home/user/wt/outdoors
+grep -n "drawDistance" -r lib/star/neighbourhood/*.ts lib/star/drive3d/scene.ts | cut -c1-220; grep -n "Fog(" lib/star/drive3d/scene.ts; grep -n "FOG =" lib/star/drive3d/scene.ts; sed -n 418,440p lib/star/neighbourhood/build.ts | cut -c1-420; grep -n "high-street" lib/star/drive3d/roadside.ts | head -4 | cut -c1-200; grep -n "folk\b.*high\|people(" lib/star/drive3d/roadside.ts | head | cut -c1-200; sed -n 698,703p lib/star/drive3d/scene.ts | cut -c1-600
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+cat > $O/edit7.py <<'E'
+import os,re
+os.chdir('/home/user/wt/outdoors')
+def ed(p,rs):
+    s=open(p).read()
+    for a,b in rs:
+        assert s.count(a)==1,(p,s.count(a),a[:90]); s=s.replace(a,b)
+    open(p,'w').write(s)
+# 1 lamps: the arm reaches over the road
+p='lib/star/drive3d/upkeep.ts'; s=open(p).read()
+i=s.index('export function lampPost('); j=s.index('\n}',i); f=s[i:j]
+n=f.count('lp.h + Math.PI / 2'); assert n==5,n
+f=f.replace('lp.h + Math.PI / 2','lp.h')
+f=f.replace('  box(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h, post);','  box(0.98, 0.1, 0.1, arm.x, 5.15, arm.z, lp.h, post); // the arm reaches over the road, from the pole to the lamp')
+s=s[:i]+f+s[j:]; open(p,'w').write(s)
+# 2+3 ground
+p='lib/star/drive3d/streetGround.ts'; s=open(p).read()
+a=s.index("  for (let z = o.z0 + 2; z < o.z1; z += 5.5"); b=s.index("  const tx = new T.DataTexture(",a)
+s=s[:a]+'''  // the sun is out: a few are left, small, most of them in the gutters
+  for (let z = o.z0 + 4; z < o.z1; z += 10 + r() * 9) {
+    const s = r() < 0.5 ? 1 : -1, n = 1 + Math.floor(r() * 2.4);
+    if (r() < 0.4 + 0.45 * L.wet) for (let i = 0; i < n; i++) pool(o.x + s * (3.05 - r() * 0.5), z + i * 1.3, 0.5 + r() * 0.4, 0.9 + r() * 0.9, 0.95);
+    if (r() < 0.3 * L.wet) { const px = o.x + (r() - 0.5) * 4; for (let i = 0; i < 2; i++) pool(px + (r() - 0.5) * 0.8, z + 4 + r() * 1.2, 0.5 + r() * 0.5, 0.6 + r() * 0.8, 0.92); }
+    if (r() < 0.4 * L.wet) pool(o.x - s * (3.9 + r() * 1.4), z + r() * 3, 0.35 + r() * 0.3, 0.4 + r() * 0.5, 0.88);
+  }
+  // and one your own wheels go through as you pull away
+  pool(o.x + 2.5, o.z0 + 26 + 17, 0.75, 1.5, 1); pool(o.x + 2.1, o.z0 + 26 + 18.4, 0.6, 0.9, 0.9);
+  // what the water holds: the fronts of your own street, both sides, 9 m high (front() paints each as it is built)
+  const FW = o.low ? 1024 : 2048, FH = FW / 8, fc = document.createElement("canvas"); fc.width = FW; fc.height = FH; const fg = fc.getContext("2d")!;
+  const front: StreetGround["front"] = (z, side, w, d, holes) => {
+    const X = (v: number) => (v - o.z0) / D * FW, row = side > 0 ? FH / 2 : FH, Y = (y: number) => row - y / 9 * (FH / 2), box = (a: number, b: number, y0: number, y1: number, col: string) => { fg.fillStyle = col; fg.fillRect(X(Math.min(z + side * a, z + side * b)), Y(y1), Math.abs(b - a) / D * FW, Y(y0) - Y(y1)); };
+    box(-4.4, 4.4, 5.1, 7.6, L.roofs); box(-4.25, 0, 0, 5.2, w[0]); box(0, 4.25, 0, 5.2, w[1]); box(-0.5, 0.5, 6.8, 8.8, w[1]);
+    for (const h of [...holes.low, ...holes.high]) { box(h.x - h.w / 2 - 0.12, h.x + h.w / 2 + 0.12, h.y - h.h / 2 - 0.12, h.y + h.h / 2 + 0.12, L.trim); box(h.x - h.w / 2, h.x + h.w / 2, h.y - h.h / 2, h.y + h.h / 2, "#27435c"); }
+    holes.doors.forEach((h, k) => box(h.x - h.w / 2, h.x + h.w / 2, 0.1, 2.4, d[k % d.length]));
+  };
+  const ft = new T.CanvasTexture(fc); ft.colorSpace = T.SRGBColorSpace; ft.flipY = false; ft.generateMipmaps = false; ft.minFilter = T.LinearFilter;
+'''+s[b:]
+def r1(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)
+r1("  /** A tree's shade: a trunk and a broken crown. */","  /** A house of your street, for the water to hold: its middle along the road, its side (+1 left), its two walls, its doors, its holes (homeStreet.ts FRONTS). */\n  front: (z: number, side: number, walls: [string, string], doors: string[], holes: Fronts) => void;\n  /** A tree's shade: a trunk and a broken crown. */")
+r1('import { sunFrom, type TownLook } from "./townLook";','import { sunFrom, type TownLook } from "./townLook";\nimport type { Fronts } from "./homeStreet";')
+r1("car: { w: number; l: number; h: number } | null; low: boolean }","car: { w: number; l: number; h: number; /** false: a real shadow falls on High, only the dark under it is drawn here */ sun: boolean }; low: boolean }")
+r1("hsCarS: { value: o.car ? new T.Vector4(o.car.w / 2, o.car.l / 2, kx * o.car.h, kz * o.car.h) : new T.Vector4(-9, -9, 1, 0) },","hsCarS: { value: new T.Vector4(o.car.w / 2, o.car.l / 2, kx * o.car.h, kz * o.car.h) }, hsFront: { value: ft },")
+r1("    shadow, tree,\n","    shadow, tree, front,\n")
+r1("for (let s = s0; s < s1; s += 7 + r() * 6) {","for (let s = s0; s < s1; s += 11 + r() * 9) {")
+r1("for (let i = 0; i < 3; i++) { const p = at(s + i * 1.5, e * (3.15 - r() * 0.7)); pool(p.x, p.z, 0.6 + r() * 0.6, 1.3 + r() * 1.3, 0.95, p.h); }","for (let i = 0; i < 2; i++) { const p = at(s + i * 1.4, e * (3.05 - r() * 0.5)); pool(p.x, p.z, 0.5 + r() * 0.4, 0.9 + r() * 0.8, 0.95, p.h); }")
+r1("for (let i = 0; i < 3; i++) { const p = at(s + 2.5 + r() * 1.5, off + (r() - 0.5) * 1.3); pool(p.x, p.z, 0.6 + r() * 0.8, 0.8 + r() * 1.3, 0.9, p.h); }","for (let i = 0; i < 2; i++) { const p = at(s + 2.5 + r() * 1.5, off + (r() - 0.5) * 0.8); pool(p.x, p.z, 0.5 + r() * 0.5, 0.6 + r() * 0.8, 0.92, p.h); }")
+r1("uniform sampler2D hsMap, hsCloud;","uniform sampler2D hsMap, hsCloud, hsFront;")
+a=s.index("    vec2 cp = hsW.xz - hsCar.xy; float along"); b=s.index("    // the tracks your tyres carried out of it",a)
+s=s[:a]+'''    vec2 cp = hsW.xz - hsCar.xy, cu = vec2(cp.x * hsCar.w - cp.y * hsCar.z, cp.x * hsCar.z + cp.y * hsCar.w);
+    float along = clamp(dot(cp, hsCarS.zw) / dot(hsCarS.zw, hsCarS.zw), 0.0, 1.0); cp -= hsCarS.zw * along;
+    vec2 cl = abs(vec2(cp.x * hsCar.w - cp.y * hsCar.z, cp.x * hsCar.z + cp.y * hsCar.w)) - hsCarS.xy + 0.45;
+    float cs = (1.0 - smoothstep(0.38, 0.5, length(max(cl, 0.0)))) * step(-0.5, hsW.y) * ${o.car.sun ? "1.0" : "0.0"};
+    float shade = max(smoothstep(0.36, 0.62, m.r), cs);
+    outgoingLight *= mix(vec3(1.0), ${k.puddles ? "mix(hsShade * 1.3, vec3(1.0), 0.3)" : "min(vec3(0.7), hsShade * 2.1)"}, shade);
+    // where no light gets at all: right under the car, and blackest where each tyre stands
+    vec2 ub = max(abs(cu) - hsCarS.xy + 0.35, 0.0), ty = (abs(cu) - vec2(0.76, 1.3)) / vec2(0.2, 0.34);
+    outgoingLight *= (1.0 - 0.62 * (1.0 - smoothstep(0.05, 0.42, length(ub)))) * (1.0 - 0.7 * (1.0 - smoothstep(0.35, 1.0, length(ty))));
+    float mid = texture2D(hsCloud, hsW.xz * 0.23).g + texture2D(hsCloud, hsW.xz * 0.071).r - 0.75, fine = texture2D(hsCloud, hsW.xz * 0.83).r - 0.4;
+    // the water's edge is hard and broken: it lies where the road is lowest (the way the garden's water lies, garden3d/recGround.ts)
+    float wl = m.g + mid * 0.26 + fine * 0.16, wet = smoothstep(0.5, 0.56, wl) * step(0.02, m.g) * ${k.puddles.toFixed(2)}, damp = smoothstep(0.05, 0.45, m.g + mid * 0.5);
+    vec3 v = normalize(cameraPosition - hsW); float graze = 1.0 - max(v.y, 0.0);
+    outgoingLight *= 1.0 - (0.2 * damp + 0.26 * smoothstep(0.38, 0.5, wl) * step(0.02, m.g)) * (1.0 - wet) * (1.0 - 0.65 * shade);
+'''+s[b:]
+a=s.index("      vec3 s = hsSky(d), sk = s;"); b=s.index("      outgoingLight = mix(outgoingLight, sk, sheen",a)
+s=s[:a]+'''      vec3 s = hsSky(d), sk = s;
+      float hz = max(length(d.xz), 0.001), el = d.y / hz;
+      if (hsStreet.w > hsStreet.z) {
+        // your street: the very house this look off the water meets, its own walls, windows and door
+        float side = sign(d.x), t = (hsStreet.y - (hsW.x - hsStreet.x) * side) / max(abs(d.x), 0.02), hy = t * d.y, u = (hsW.z + t * d.z - hsBox.y) * hsBox.w;
+        vec4 h = texture2D(hsFront, vec2(clamp(u, 0.0, 1.0), (side > 0.0 ? 0.5 : 1.0) - clamp(hy / 9.0, 0.004, 0.996) * 0.5));
+        // (the side with the sun behind it is darker; far ones go into the haze)
+        s = mix(s, mix(h.rgb * (side * hsSun.x < 0.0 ? 0.95 : 0.62), hsLow, 0.1 + 0.5 * smoothstep(25.0, 90.0, t)), h.a * step(hy, 8.96) * step(0.0, u) * step(u, 1.0));
+      } else {
+        // elsewhere: roofs and walls all round, low down
+        float a = atan(d.z, d.x), sky = 0.2 + 0.05 * sin(a * 9.0) + 0.04 * sin(a * 23.0 + 1.0);
+        s = mix(s, mix(mix(hsWall, hsRoof, smoothstep(sky * 0.55, sky * 0.6, el)) * 0.62, hsLow, 0.22), 1.0 - smoothstep(sky, sky + 0.012, el));
+      }
+      float away = smoothstep(14.0, 40.0, length(cameraPosition - hsW));
+      s = mix(s, mix(hsLow, hsMid, 0.6) * 0.6, away * 0.6); sk = mix(sk, outgoingLight * 1.12, away * 0.7);
+      // dark road under it; it shines hard at a low look and hardly at all straight down
+      float fr = 0.07 + 0.93 * pow(graze, 3.6);
+      outgoingLight = mix(outgoingLight, mix(outgoingLight * 0.34, s * (0.92 - 0.12 * shade), 0.46 + 0.5 * fr), wet);
+'''+s[b:]
+r1("street-ground9-","street-ground10-")
+r1("- 0.4) / 0.25)); };","- 0.42) / 0.22)); };") if "- 0.4) / 0.25)); };" in s else r1("/ 255 - 0.4) / 0.25))","/ 255 - 0.42) / 0.22))")
+r1("dispose() { for (const s of sheets) s.tx?.dispose(); },","dispose() { ft.dispose(); for (const s of sheets) s.tx?.dispose(); },")
+r1("      tx.dispose(); u.hsMap.value = sheets[0].tx;","      ft.needsUpdate = true; tx.dispose(); u.hsMap.value = sheets[0].tx;")
+# 4 stones: road only
+r1("    // your car: a box pushed along the light, soft at its edge\n","""${k.road ? `    // the tarmac's own stones, sharp right up to the camera (they even out by themselves far off)
+    { vec3 gr = texture2D(hsGrit, hsW.xz * 0.62).rgb; outgoingLight *= 0.5 + gr.r * 0.62 + 0.36 * texture2D(hsGrit, hsW.zx * 0.27 + 0.3).r; }
+` : ""}    // your car: a box pushed along the light, soft at its edge
+""")
+r1("hsFront: { value: ft },","hsFront: { value: ft }, hsGrit: { value: grit },")
+r1("hsCloud, hsFront;","hsCloud, hsFront, hsGrit;")
+r1('  const tx = new T.DataTexture(new Uint8Array(4), 1, 1, T.RGFormat);','  const grit = new T.CanvasTexture(gritCanvas(o.low ? 256 : 512)); grit.wrapS = grit.wrapT = T.RepeatWrapping; grit.anisotropy = o.low ? 2 : 8;\n  const tx = new T.DataTexture(new Uint8Array(4), 1, 1, T.RGFormat);')
+r1("dispose() { ft.dispose();","dispose() { ft.dispose(); grit.dispose();")
+r1("export function streetGround(","""/** Tarmac close up: grey stones of every size pressed into black, a few pale ones (1.6 m, repeats). */
+function gritCanvas(S: number): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d")!, r = rand(77), k = S / 512;
+  g.fillStyle = "#4c4c4c"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 5200; i++) {
+    const x = r() * S, y = r() * S, q = (1.6 + r() * r() * 5) * k, a = r() * 3, e = 0.6 + r() * 0.4, l = r() < 0.05 ? 225 : 95 + r() * 85;
+    for (const ox of x < 9 * k ? [0, S] : x > S - 9 * k ? [0, -S] : [0]) for (const oy of y < 9 * k ? [0, S] : y > S - 9 * k ? [0, -S] : [0]) {
+      g.fillStyle = "rgba(24,24,24,0.7)"; g.beginPath(); g.ellipse(x + ox + 0.8 * k, y + oy + k, q, q * e, a, 0, 7); g.fill();
+      g.fillStyle = `rgb(${l},${l},${l})`; g.beginPath(); g.ellipse(x + ox, y + oy, q * 0.86, q * e * 0.86, a, 0, 7); g.fill();
+    }
+  }
+  return c;
+}
+
+export function streetGround(""")
+open(p,'w').write(s)
+# scene
+ed('lib/star/drive3d/scene.ts',[
+("car: realShadow ? null : { w: 1.85, l: DRIVE_CARS[opts.car].length, h: 1.15 }, low:","car: { w: 1.85, l: DRIVE_CARS[opts.car].length, h: 1.15, sun: !realShadow }, low:"),
+("        else homes.house(p.x, p.z, ry, mapHouses.length / 3, { mine:","        else homes.house(p.x, p.z, ry, mapHouses.length / 3, { mine:"),
+("        wetGround?.shadow({ x: p.x, z: p.z, hx: HOUSE_W / 2,","        { const i = mapHouses.length / 3, sd = opts.mapSeed ?? 1, W = TOWN.walls, q = (k: number) => TOWN.doors[(i * 3 + k + sd) % TOWN.doors.length]; wetGround?.front(p.z, side, [W[(i * 7 + sd) % W.length], W[(i * 7 + sd + (TOWN.id === \"harbour\" ? 3 : 0)) % W.length]], isShop ? [\"#1f7a45\"] : [q(0), q(1)], FRONTS[TOWN.house]); }\n        wetGround?.shadow({ x: p.x, z: p.z, hx: HOUSE_W / 2,"),
+("blob.renderOrder = 2;\n  scene.add(blob);","blob.renderOrder = 2;\n  if (!wetGround) scene.add(blob); // (the ground itself is dark under your car: ./streetGround.ts)"),
+("  const roadCv = asphaltCanvas();\n  const roadT = tex(roadCv); roadT.wrapT = THREE.RepeatWrapping;","  const roadCv = asphaltCanvas(tier === \"low\");\n  const roadT = tex(roadCv); roadT.wrapT = THREE.RepeatWrapping; roadT.repeat.y = 0.5; // 16 m of road"),
+("const back = (fc ? (tall ? 6.4 : 7.6) : 6.4) + c.v * 0.07 + stopZoom * 3.2, up = (fc ? (tall ? 1.78 : 2.2) : tall ? 1.8 : 2.1)","const back = (fc ? (tall ? 7.7 : 7.6) : tall ? 7.7 : 6.4) + c.v * 0.05 + stopZoom * 3.2, up = (tall ? 1.85 : fc ? 2.2 : 2.1)"),
+("      // on an upright phone the picture is wider and lower: houses, gardens and people down both sides, less road\n","      // on an upright phone it looks down the road, not up at the sky: roofs near the top, the street filling the rest\n"),
+("tall ? 1.0 : 1.0, carP.z","tall ? -0.6 : 0.35, carP.z"),
+("fov = (tall ? 65 : 54) + Math.min(10, c.v * 0.45);","fov = (tall ? 57 : 54) + Math.min(10, c.v * 0.4);"),
+("          lampPost(propBox, UPS, lampRnd, lp, arm, side);","          lampPost(propBox, UPS, lampRnd, lp, arm, side);\n          // a gutter drain across from it: an iron frame and its slots\n          { const dr = offsetAt(R, s + 9, side * (ROAD_HALF - 0.27)); propBox(0.42, 0.03, 0.5, dr.x, 0.005, dr.z, dr.h, \"#3a3d41\"); for (let k = 0; k < 4; k++) { const q = offsetAt(R, s + 8.82 + k * 0.12, side * (ROAD_HALF - 0.27)); propBox(0.32, 0.03, 0.05, q.x, 0.012, q.z, q.h, \"#0b0c0d\"); } }"),
+])
+p='lib/star/drive3d/scene.ts'; s=open(p).read()
+a=s.index("function asphaltCanvas(): HTMLCanvasElement {"); b=s.index("function hedgeBox(",a)
+s=s[:a]+'''/** 16 m of road (the tarmac's stones are laid over it by ./streetGround.ts): patches of wear, tar run into its cracks, an old trench, tired paint. */
+function asphaltCanvas(low = false): HTMLCanvasElement {
+  const K = low ? 1 : 2, c = document.createElement("canvas"); c.width = 256 * K; c.height = 1024 * K;
+  const g = c.getContext("2d")!; g.scale(K, K);
+  g.fillStyle = "#6a6c70"; g.fillRect(0, 0, 256, 1024);
+  let s = 5; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const soft = (x: number, y: number, a: number, b: number, col: string) => { for (const o of [-1024, 0, 1024]) { g.save(); g.translate(x, y + o); g.scale(a, b); const l = g.createRadialGradient(0, 0, 0, 0, 0, 1); l.addColorStop(0, col); l.addColorStop(1, col.replace(/[\\d.]+\\)$/, "0)")); g.fillStyle = l; g.fillRect(-1, -1, 2, 2); g.restore(); } };
+  for (let i = 0; i < 60; i++) soft(r() * 256, r() * 1024, 14 + r() * 34, 30 + r() * 90, r() < 0.5 ? "rgba(40,42,48,0.16)" : "rgba(168,164,152,0.13)");
+  // tyre wear down each lane, oil down the middle of it
+  for (const x of [62, 96, 160, 194]) { const gr = g.createLinearGradient(x - 13, 0, x + 13, 0); gr.addColorStop(0, "rgba(28,29,33,0)"); gr.addColorStop(0.5, "rgba(28,29,33,0.2)"); gr.addColorStop(1, "rgba(28,29,33,0)"); g.fillStyle = gr; g.fillRect(x - 13, 0, 26, 1024); }
+  for (let i = 0; i < 9; i++) soft(r() < 0.5 ? 78 : 178, r() * 1024, 3 + r() * 4, 8 + r() * 14, "rgba(18,18,20,0.34)");
+  // an old trench, filled in darker
+  g.fillStyle = "rgba(46,47,51,0.85)"; g.fillRect(148, 560, 44, 150); g.strokeStyle = "rgba(20,20,22,0.9)"; g.lineWidth = 1.6; g.strokeRect(148, 560, 44, 150);
+  // the paint, worn off where wheels cross it
+  const wear = (x: number, y: number, w: number, h: number, k: number) => { g.fillStyle = "#eceadf"; g.fillRect(x, y, w, h); for (let i = 0; i < w * h * k; i++) { g.fillStyle = `rgba(106,108,112,${0.5 + r() * 0.5})`; const q = 0.5 + r() * 1.4; g.fillRect(x + r() * w - q / 2, y + r() * h, q, q * (1 + r() * 2)); } };
+  wear(28, 0, 5, 1024, 0.16); wear(223, 0, 5, 1024, 0.16);   // edge lines
+  for (let y = 24; y < 1024; y += 256) wear(125, y, 6, 128, 0.22); // centre dashes
+  // tar poured along the joints and cracks: thin, black, wandering
+  const tar = (x: number, y: number, dx: number, dy: number, n: number, w: number) => { for (const o of [-1024, 0, 1024]) { let s2 = Math.floor(x * 31 + y * 7) + 3; const q = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647 - 0.5; }; g.strokeStyle = "rgba(17,17,19,0.92)"; g.lineWidth = w; g.lineJoin = "round"; g.beginPath(); let a = x, b = y + o; g.moveTo(a, b); for (let i = 0; i < n; i++) { a += dx + q() * (Math.abs(dy) > 5 ? 6 : 3); b += dy + q() * 9; g.lineTo(a, b); } g.stroke(); } };
+  tar(110, 40, 0.4, 22, 17, 1.7); tar(108, 418, -5, 3, 13, 1.5); tar(134, 610, 8, 4, 11, 1.6); tar(46, 730, 1.6, 20, 11, 1.4); tar(206, 160, -1.2, 19, 12, 1.5); tar(170, 860, -7, -2, 14, 1.5);
+  // the clean column at the far left (u 0..0.08): plain asphalt for junctions and the car park
+  g.fillStyle = "#6a6c70"; g.fillRect(0, 0, 20, 1024);
+  return c;
+}
+
+'''+s[b:]
+open(p,'w').write(s)
+# weight: belly off the car, one real person at a time away from home, trees the phone can't see
+ed('lib/star/drive3d/rig.ts',[
+("  const box = new T.Box3().setFromObject(tilt);\n","""  const box = new T.Box3().setFromObject(tilt);
+  // the belly: nobody ever sees it, and it was a tenth of the car
+  if (o.hub) tilt.traverse((m: any) => {
+    if (!m.isMesh || m.userData.belly || m.material?.name === "plate" || wheels.some((w) => { let q = m; while (q) { if (q === w.node) return true; q = q.parent; } return false; })) return;
+    m.updateWorldMatrix(true, false); const g = m.geometry, p = g.attributes.position, n = g.index ? g.index.count : p.count, at = (i: number) => (g.index ? g.index.getX(i) : i), A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), keep: number[] = [];
+    for (let i = 0; i < n; i += 3) {
+      const a = at(i), b = at(i + 1), c = at(i + 2); A.fromBufferAttribute(p, a).applyMatrix4(m.matrixWorld); B.fromBufferAttribute(p, b).applyMatrix4(m.matrixWorld); C.fromBufferAttribute(p, c).applyMatrix4(m.matrixWorld);
+      const top = Math.max(A.y, B.y, C.y); B.sub(A); C.sub(A); B.cross(C); if (top < 0.42 && B.y < -0.5 * B.length()) continue; keep.push(a, b, c);
+    }
+    if (keep.length < n) { const g2 = g.clone(); g2.setIndex(keep); m.geometry = g2; } m.userData.belly = true;
+  });
+"""),
+])
+ed('lib/star/drive3d/streetPeople.ts',[("near.length = Math.min(near.length, B.most);","near.length = Math.min(near.length, o.tier === \"medium\" && near[0]?.m.life !== o.lives[0] ? 1 : B.most); // (the shops' street has more in it already)")])
+ed('lib/star/neighbourhood/build.ts',[("Math.max(1, camera.aspect ?? 1)) + 0.24","Math.max(0.62, camera.aspect ?? 1)) + 0.24")])
+# map
+p='lib/star/drive3d/map3d.ts'; s=open(p).read()
+for a,b in [("new T.SphereGeometry(1, 9, 6)","new T.SphereGeometry(1, 7, 4)"),("/ 2 / 520))","/ 2 / 400))"),("5 * PUFFS.length)","4 * PUFFS.length)"),("for (let i = 0; i < 5; i++) {\n      const a = i * 1.257","for (let i = 0; i < 4; i++) {\n      const a = i * 1.571")]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open(p,'w').write(s)
+E
+python3 $O/edit7.py; grep -n "homeStreet\"" lib/star/drive3d/scene.ts
+sed -i 's/import { HomeStreet,/import { FRONTS, HomeStreet,/' lib/star/drive3d/scene.ts; grep -n "homeStreet\"" lib/star/drive3d/scene.ts
+NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json; grep -n "trees ??" -A3 lib/star/drive3d/map3d.ts; grep -n "\.repeat\b\|clone()" lib/star/drive3d/scene.ts | grep -i road
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sed -i 's/import { FRONTS, HomeStreet, FRONTS,/import { HomeStreet, FRONTS,/' lib/star/drive3d/scene.ts
+cat > $O/edit8.py <<'E'
+p='/home/user/wt/outdoors/lib/star/drive3d/streetGround.ts'; s=open(p).read()
+for a,b in [
+("only the dark under it is drawn here */ sun: boolean }; low","only the dark under it is drawn here */ sun: boolean } | null; low"),
+("new T.Vector4(o.car.w / 2, o.car.l / 2, kx * o.car.h, kz * o.car.h) }, hsFront","o.car ? new T.Vector4(o.car.w / 2, o.car.l / 2, kx * o.car.h, kz * o.car.h) : new T.Vector4(-9, -9, 1, 0) }, hsFront"),
+('${o.car.sun ? "1.0" : "0.0"}','${o.car?.sun ? "1.0" : "0.0"}'),
+("    vec2 ub = max(","    ${o.car ? `vec2 ub = max("),
+("length(ty))));\n","length(ty))));` : \"\"}\n"),
+("  pool(o.x + 2.5, o.z0 + 26 + 17,","  if (o.car) pool(o.x + 2.5, o.z0 + 26 + 17,"),
+("0.75, 1.5, 1); pool(o.x + 2.1,","0.75, 1.5, 1); if (o.car) pool(o.x + 2.1,"),
+('const front: StreetGround["front"] = (z, side, w, d, holes) => {','let fronts = 0;\n  const front: StreetGround["front"] = (z, side, w, d, holes) => {\n    fronts++;'),
+("best.street ? o.z1 - 12 : -1e6","best.street && fronts ? o.z1 - 12 : -1e6"),
+("      ft.needsUpdate = true; tx.dispose();","      if (!fronts) u.hsStreet.value.w = -1e6;\n      ft.needsUpdate = true; tx.dispose();"),
+]:
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+open(p,'w').write(s)
+E
+python3 $O/edit8.py
+grep -n "hsStreet" lib/star/drive3d/streetGround.ts | cut -c1-200
+NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json
+for t in drive freeDrive townLook driveArrival tapWalk; do npx tsx tests/star/$t.mts > $O/t.txt 2>&1 && echo ok $t || tail -5 $O/t.txt; done
+cat > $O/p7.py <<'E'
+import json
+O='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c'
+U='/star-drive3d-dev?film=1&clean=1&call=none&event=none&free=%s&q=%s&area=%s&mapseed=%d&upkeep=%d'
+r={'js':'try{window.__drive.rings(false)}catch(e){}','wait':.1}
+def v(n,f,a,s,u,size=[390,844],q='medium',drawn=0): return {'name':n,'size':size,'url':U%(f,q,a,s,u),'steps':[r,dict({'wait':.4,'shot':'-car'},**({'drawn':1} if drawn else {}))]}
+def m(n,a,s): return {'name':n,'size':[390,844],'map':1,'url':'/star-drive3d-dev?free=home&unlocks=all&call=none&event=none&q=medium&area=%s&mapseed=%d'%(a,s)}
+go={'js':'window.__drive.free.car.v=9','wait':1.2,'shot':'-go'}
+har=v('har','home','city-suburb',5,2,drawn=1); har['steps'].append(go)
+json.dump([har,v('low','home','city-suburb',5,2,q='low'),v('wide','home','city-suburb',5,2,[1440,900]),v('stone','home','lower-league-town',1,1),v('leafyh','highstreet','leafy-suburb',5,3),v('market','highstreet','lower-league-town',1,1,drawn=1),v('ground','ground','lower-league-town',1,1),m('map-har','city-suburb',5)],open(O+'/k7.json','w'))
+json.dump([v('stone','home','lower-league-town',1,1),v('market','highstreet','lower-league-town',1,1),v('ground','ground','lower-league-town',1,1),m('map-stone','lower-league-town',1)],open(O+'/kb4.json','w'))
+E
+python3 $O/p7.py
+cat > $O/stills.sh <<E
+cd /home/user/wt/outdoors
+node $O/shoot.mjs $O/k7 $O/k7.json > $O/k7.log 2>&1
+echo end >> $O/k7.log
+[ -f $O/kb4.ok ] || { cd $O/old; ROOT=$O/old node $O/shoot.mjs $O/kb4 $O/kb4.json > $O/kb4.log 2>&1; touch $O/kb4.ok; }
+echo end > $O/stills.done
+E
+setsid nohup flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/stills.sh > $O/go.log 2>&1 &
+sleep 1; pgrep -af "wt/gl.lock" | wc -l
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 57); do [ -f $O/stills.done ] && break; sleep 10; done; cut -c1-900 $O/k7.log; cut -c1-160 $O/kb4.log; pgrep -af "wt/gl.lock" | cut -c1-120
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 50); do [ -f $O/stills.done ] && break; sleep 10; done; ls $O/stills.done; grep -v drawn $O/k7.log | cut -c1-200; cut -c1-160 $O/kb4.log; pgrep -af "wt/gl.lock" | cut -c1-110
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c; cd $O
+python3 sheet.py s7.jpg 600 3 k7/har-car.png k7/har-go.png k7/stone-car.png
+python3 sheet.py s8.jpg 480 4 k7/leafyh-car.png k7/market-car.png k7/ground-car.png k7/low-car.png; uptime
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+grep -B1 "market-car" $O/k7.log | cut -c1-1500
+grep -n "roadTint" lib/star/drive3d/*.ts | cut -c1-260; grep -n -i "patch\|pothole" lib/star/drive3d/upkeep.ts | cut -c1-240 | head -30; grep -n "dressStreets(" -A12 lib/star/drive3d/scene.ts | cut -c1-300; grep -n "placeLife" -A3 lib/star/drive3d/streetLife.ts | cut -c1-200 | head; grep -n '"high"' lib/star/drive3d/streetLife.ts | cut -c1-500
+
+##BASH cd /home/user/wt/outdoors
+grep -n "woods" lib/star/neighbourhood/build.ts | cut -c1-260; grep -n "free-guide" -B4 -A10 lib/star/drive3d/scene.ts | cut -c1-240 | head -40; grep -n "setDrawRange" lib/star/drive3d/*.ts | cut -c1-200
+grep -n "const back = opts.leg" -A2 lib/star/drive3d/scene.ts | cut -c1-240; grep -n "ry\b.*0.0[0-9]*\|roadY\|y0 = 0.0" lib/star/neighbourhood/build.ts | head -8 | cut -c1-200
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+cat > $O/edit9.py <<'E'
+import os
+os.chdir('/home/user/wt/outdoors')
+def ed(p,rs):
+    s=open(p).read()
+    for a,b in rs:
+        assert s.count(a)==1,(p,s.count(a),a[:90]); s=s.replace(a,b)
+    open(p,'w').write(s)
+D='lib/star/drive3d/'
+ed('lib/star/neighbourhood/build.ts',[
+("const woods: { g: any;","const woods: { mesh: any; g: any;"),
+("woods.push({ g: tm.geometry,","woods.push({ mesh: tm, g: tm.geometry,"),
+("w.g.setDrawRange(0, n);","w.g.setDrawRange(0, n); w.mesh.visible = n > 0; // (nothing to draw still costs a draw)"),
+])
+ed(D+'scene.ts',[
+('guide.name = "free-guide"; scene.add(guide);','guide.name = "free-guide"; guide.visible = false; scene.add(guide);'),
+("guide.geometry.setDrawRange(0, n * 6); A.needsUpdate = true;","guide.geometry.setDrawRange(0, n * 6); A.needsUpdate = true; if (!n) guide.visible = false;"),
+("-ROAD_HALF, ROAD_HALF, 0.0, () => [0.15, 0.85]));\n  if (opts.leg","-ROAD_HALF, ROAD_HALF, 0.03, () => [0.15, 0.85])); // (over the map's own road there)\n  if (opts.leg"),
+('{ const dr = offsetAt(R, s + 9,','if (tier !== "low") { const dr = offsetAt(R, s + 9,'),
+("for (let k = 0; k < 4; k++) { const q = offsetAt(R, s + 8.82 + k * 0.12,","for (let k = 0; k < 3; k++) { const q = offsetAt(R, s + 8.85 + k * 0.15,"),
+("for (let i = 0; i < w * h * k; i++) { g.fillStyle = `rgba(106,108,112,${0.5 + r() * 0.5})`; const q = 0.5 + r() * 1.4; g.fillRect(x + r() * w - q / 2, y + r() * h, q, q * (1 + r() * 2)); }","for (let i = 0; i < w * h * k; i++) { g.fillStyle = `rgba(106,108,112,${0.2 + r() * 0.45})`; const q = 0.4 + r() * 0.9; g.beginPath(); g.ellipse(x + r() * w, y + r() * h, q, q * (0.6 + r()), r() * 3, 0, 7); g.fill(); }"),
+("i < 9; i++) soft(r() < 0.5 ? 78 : 178, r() * 1024, 3 + r() * 4, 8 + r() * 14, \"rgba(18,18,20,0.34)\")","i < 5; i++) soft(r() < 0.5 ? 78 : 178, r() * 1024, 2 + r() * 3, 9 + r() * 14, \"rgba(18,18,20,0.2)\")"),
+])
+ed(D+'upkeep.ts',[('roadTint: "#8f9197"','roadTint: "#c6c9cf"')])
+ed(D+'streetGround.ts',[
+("hsW.xz * 0.62).rgb","hsW.xz * 1.05).rgb"),("hsW.zx * 0.27 + 0.3)","hsW.zx * 0.43 + 0.3)"),
+("outgoingLight *= 0.5 + gr.r * 0.62 + 0.36 *","outgoingLight *= 0.4 + gr.r * 0.78 + 0.4 *"),
+("(1.0 - 0.62 * (1.0 - smoothstep(0.05, 0.42, length(ub)))) * (1.0 - 0.7 *","(1.0 - 0.72 * (1.0 - smoothstep(0.1, 0.5, length(ub)))) * (1.0 - 0.8 *"),
+("vec2(0.76, 1.3)) / vec2(0.2, 0.34)","vec2(0.76, 1.3)) / vec2(0.26, 0.5)"),
+("sheen * (1.0 - wet) * (1.0 - 0.5 * shade)","sheen * (1.0 - wet) * (1.0 - 0.92 * shade)"),
+("s * (0.92 - 0.12 * shade)","s * (0.92 - 0.22 * shade)"),
+("sky = 0.2 + 0.05 *","sky = 0.3 + 0.05 *"),
+("street-ground10-","street-ground11-"),
+])
+ed(D+'rig.ts',[
+("  const box = new T.Box3().setFromObject(tilt);\n  // the belly: nobody ever sees it, and it was a tenth of the car\n","  const box = new T.Box3().setFromObject(tilt);\n  // the belly, short of the bumpers' lips: nobody ever sees it, and it was a tenth of the car\n"),
+("if (top < 0.42 && B.y < -0.5 * B.length()) continue;","if (top < 0.42 && B.y < -0.5 * B.length() && Math.max(Math.abs(A.z), Math.abs(p.getZ(b)), Math.abs(p.getZ(c))) < inner) continue;"),
+("  if (o.hub) tilt.traverse((m: any) => {\n    if (!m.isMesh || m.userData.belly","  const inner = Math.min(box.max.z, -box.min.z) - 0.55;\n  if (o.hub) tilt.traverse((m: any) => {\n    if (!m.isMesh || m.userData.belly"),
+# wheels' hidden inner faces
+("      if (far > 1.03 * R || (far > 0.6 * R && Math.min(X[a], X[b], X[c]) < lo - 0.03)) continue;\n","""      if (far > 1.03 * R || (far > 0.6 * R && Math.min(X[a], X[b], X[c]) < lo - 0.03)) continue;
+      // the inner side's own lumps, facing the other wheel: the plain inner wall below closes it
+      if (far < 0.93 * R && Math.max(X[a], X[b], X[c]) < mid) {
+        const y1 = YZ[b * 2] - YZ[a * 2], z1 = YZ[b * 2 + 1] - YZ[a * 2 + 1], y2 = YZ[c * 2] - YZ[a * 2], z2 = YZ[c * 2 + 1] - YZ[a * 2 + 1];
+        if ((y1 * z2 - z1 * y2) * side < 0) continue;
+      }
+"""),
+("D[i] = Math.hypot(v.y, v.z);\n","D[i] = Math.hypot(v.y, v.z); YZ[i * 2] = v.y; YZ[i * 2 + 1] = v.z;\n"),
+("const X = new Float32Array(n), D = new Float32Array(n), tread","const X = new Float32Array(n), D = new Float32Array(n), YZ = new Float32Array(n * 2), tread"),
+("join(ring(x0, rI, -1), ring(x0, rO, -1)); }\n    else {","join(ring(x0, 0.02, -1), ring(x0, rO, -1)); }\n    else {"),
+("join(ring(x0, rO, 1), ring(x0, rI, 1)); }","join(ring(x0, rO, 1), ring(x0, 0.02, 1)); }"),
+])
+E
+python3 $O/edit9.py; sed -n 868,878p lib/star/drive3d/scene.ts | cut -c1-200; grep -n "guide.visible" lib/star/drive3d/scene.ts | cut -c1-160
+NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json
+python3 - <<E
+import json
+O='$O'; k=json.load(open(O+'/k7.json')); d={x['name']:x for x in k}; ms=dict(d['map-har']); ms['name']='map-stone'; ms['url']=ms['url'].replace('city-suburb&mapseed=5','lower-league-town&mapseed=1')
+json.dump([d[n] for n in ('har','stone','leafyh','market','low')]+[d['map-har'],ms,d['wide'],d['ground']],open(O+'/k7.json','w'))
+E
+mv $O/k7.log $O/k7a.log; mv $O/stills.done $O/stills.was 2>/dev/null
+sed -i 's/^\[ -f/[ -f/' $O/stills.sh
+setsid nohup flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/stills.sh > $O/go.log 2>&1 &
+sleep 1; pgrep -af "wt/gl.lock" | wc -l
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 56); do [ -f $O/stills.done ] && break; sleep 10; done; ls $O/stills.done; grep -v drawn $O/k7.log | cut -c1-160 | head -40; cut -c1-160 $O/kb4.log | head -20
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sed -i 's/if (!n) guide.visible = false;/guide.visible = n > 0;/' lib/star/drive3d/scene.ts; grep -n "guide\b.*visible\|guide?" lib/star/drive3d/scene.ts | cut -c1-200
+grep -B1 "ground-car\|market-car\|low-car" $O/k7.log | cut -c1-1500
+grep -n "icoG =\|cyl(" lib/star/drive3d/map3d.ts | cut -c1-240; sed -n 120,136p lib/star/drive3d/map3d.ts | cut -c1-260; grep -n "class Bin" -A6 lib/star/drive3d/map3d.ts | cut -c1-200; grep -n "tr.length\|trees" lib/star/drive3d/scene.ts | grep -i map | cut -c1-200
+cd $O; python3 sheet.py s7.jpg 600 3 k7/har-car.png k7/har-go.png k7/stone-car.png; python3 sheet.py s8.jpg 480 4 k7/leafyh-car.png k7/market-car.png k7/map-stone.png k7/low-car.png
+
+##SUMMARY This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read, Skill, SubagentHandback, TaskStop, ToolSearch, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+## 1. Primary Request and Intent
+
+I am a **builder sub-agent** launched by a lead agent ("the coordinator") on Knowitball, a football game (three.js; owner Harry, not a coder, wants "movie-level"). Lane 9c: outdoor places. Report at the very end through `SubagentHandback({message: <full report>})` (it ends the run; plain text is not delivered; do not also SendMessage).
+
+### NEWEST ORDER from the coordinator (verbatim) – IN PROGRESS, nothing edited yet
+"The new street drive is colourful, busy and moves well; it's with Harry. Fix: (1) every street lamp's head floats beside its pole: the arm between them is missing or too thin to draw. (2) Puddles are flat grey blobs with fuzzy dark rims: use the garden's puddle (sharp irregular edge, real sky and house reflections; ask a7d870ef1e0f99ed9 for the file name), smaller and fewer on a sunny day. (3) The car barely sits on the road: a darker contact shadow under the tyres and one clear sun shadow that matches the poles'. (4) The road by the camera is soft and smeared: sharper stones, tar lines, drain covers, worn paint. (5) The top third is empty sky on a phone: tilt or lower the camera so the road and houses fill it. Then send the before/after of the map, streets and towns in one sheet with draws and triangles old and new (never heavier than the old one), and the hash. No close-ups of people until the original painted faces are joined (RUL-3D-017). In locked jobs use flock -o, and never leave a server holding a lock. Address this before completing your current task."
+
+### Previous order (done, see section 5)
+Six points on street-drive (puddle look/splash/tracks, tyres, camera lag, blank end wall, parked cars, oncoming traffic) + "Send me: draws and triangles of this street now against the old one, the before/after picture pair I asked for, and the commit. Then the map and the town streets with the same treatment."
+
+### Clip spec (verbatim)
+"street-drive.mp4, 8 s, driving down your street past the corner shop, with a neighbour, a parked car, kids and a ball in it, newest people and the standing fix (d9601ae52). 24 pictures a second, frame by frame with a frozen clock (scripts/film/vclock.mjs), 720 wide, phone upright, Medium quality, H.264 mp4, faststart, under 3 MB, no dev bars. Files: /home/user/wt/clips/street-drive.mp4 and .jpg." Also: "start vclock with vStart(page, { scale: 720 / 390 })… Keep it under 3 MB" (my film.mjs records at deviceScaleFactor 1.847 = 720 wide natively with the drive's own frozen clock; say so). Only one of my jobs in the queue at a time.
+
+### JOB LIST still in force (coordinator, verbatim)
+"1. Weight: every view at or under its own "before", Low and the leafy suburb first. … smallBodies in lib/star/world3d/farBodies.ts: use it for the people in the street. … 2. Life in the pictures: … two or three things per street, different per town. 3. Puddles far off … 4. Then the high streets (3 to 4 now), the lane by the ground (2), the training ground outside (4) and the map's own houses. Each with its town's stone, sky and landmark. The shopping street last. 5. The cabin camera, a bike and the most run-down street, looked at once. Same rules: sheet before/after for each group to me, start sites with /home/user/wt/site.sh, one browser through gl.lock, commit often, disk is at 94% so delete your own old pictures and .next when idle. Stay with DRIVE_IN_GAME=false."
+
+### Earlier job text that still applies (verbatim essentials)
+"Workspace: /home/user/wt/outdoors (branch wt-outdoors, newest Harry). Port 3131. Code: lib/star/drive3d/ (drive, map, on foot), lib/star/towns/, lib/star/street3d/, lib/star/world3d/compound*. Test pages: /star-drive3d-dev, /star-free-roam-dev, /star-street-dev, /star-world3d-dev." Brief: docs/handoffs/2026-12-25-build/9-every-career-place.md, ruling RUL-3D-015. "Reuse your story kit … rather than building twice. Vivid by default (RUL-3D-014), sun after rain." "Two different towns must look different at first sight… far things must be cheap, and nothing may pop in near the car. No heavier than now; files under star/drive3d stay inside 3,950 KB. Steering, routes, calls, parking, events and saves must not change, and driving stays switched off in careers (DRIVE_IN_GAME)." "(no change to how the car drives; Driving stays off in careers)".
+Rules for everybody: "(1) start your site only with /home/user/wt/site.sh <port>, in the background, from your own folder: only three may run at once; stop it whenever you are not taking pictures. (2) One browser at a time through gl.lock. (3) The type check goes through tsc.lock with --max-old-space-size=4200. (4) Commit at every working step. (5) Delete what you no longer need: 6 GB of disk for everybody."
+
+### Standing look bar
+"would this pass as a small animated film with a football game in it?" Real, slightly shabby, British. Phone upright first (390x844), then 844x390, 1440x900. Near/middle/far filled; floor never plain; somebody doing something; vivid, no burnt whites, no fog; soft shadow under everything; no heavier than before (say draws, triangles, downloads; Low still works); nothing a player can do changes. Straight in place of the old look, no switch (RUL-UI-001). Picture sheets: before on top, after underneath.
+
+### Security / process constraints (verbatim, must stay in force)
+- "Only in YOUR workspace, `/home/user/wt/<lane>` … Never edit `/home/user/Tierlist` or another lane's folder." Mine is `/home/user/wt/outdoors`, branch `wt-outdoors`. `cd` there in every command.
+- "Commit small and often on your branch. **Never push, never merge, never switch branch.** The lead merges." (Exceptions the lead ordered: merging origin/Harry into mine, done earlier.)
+- "Only edit files your brief says are yours. Need a change in somebody else's file? Write it in your report, or add a tiny optional prop if there is no other way, and say so."
+- Commit messages end with:
+  ```
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34
+  ```
+  "No model names anywhere else in files. Never commit `.env.local`, `lib/teamRoom/brainBundle.json` or `assetVersions.ts` if a tool rewrote them (`git checkout --` them), or anyone's downloaded video, picture or transcript."
+- Shared machine: every browser/3D run through `flock` on `/home/user/wt/gl.lock` with `nice -n 10`, NOW with **`flock -o`**, "and never leave a server holding a lock"; whole-project type check: `flock -o -w 900 /home/user/wt/tsc.lock env NODE_OPTIONS=--max-old-space-size=4200 npx tsc --noEmit -p tsconfig.json`, only when a piece is finished, and not while my browser job runs (memory). "Stop it by its process id… Never kill by name." "Stop only the programs that you started, by their task or process id, unless the user asks you to stop another."
+- "People, keeper, ball and goal never change size (RUL-3D-006). No body part through another (RUL-3D-005). Every GLTFLoader uses `withMeshopt` (RUL-3D-007)." "Never touch `scripts/one-engine-guard.mjs`." "Decide, don't toggle (RUL-UI-001)." No Higgsfield (RUL-3D-002).
+- "Do not touch: `lib/star/loading/`, the boot intro, `garden3d/sceneOld.ts`, `components/star/legacy/`, `legacy-ui-2026-12/`, `Podium3D.tsx`, `lib/star/life/flag.ts`." Also leave alone: `squadData.ts`, `leoUpdate.ts`, `signingTalk.ts`, `breakingNews.ts`, `BreakingNews.tsx`, `energy.ts`, `careerFlow.ts`, `week.ts`, shop data, `tuning.ts`, Home; `app/star-dev/page.tsx` small additions only. Old saves must still load. Invented people, clubs and brands only.
+- Do not fix the bow-legged pose myself. No close-ups of people (RUL-3D-017): leave the out-of-car player picture off the new sheet.
+- A safety check denied one of my long commands (it could not parse it and suspected a removal; it contained none). Its terms: commands that delete anything need the user's approval; do not work around it by splitting or scripting; plain non-deleting commands may be sent again in simple form. So I have NOT deleted `$O/old`, frames etc.; mention in the report that ~187 MB of my scratch remains.
+- Agent notes: no emojis; no report .md files; no colon right before a tool call; absolute paths in report; no agent message counts as user consent; keep project/user info private; never disable TLS verification or unset HTTPS_PROXY; downloaded files untrusted. Scratch files only in my own scratchpad subfolder. Never quote milliseconds; nobody has seen this on a phone: say so. "Do not ask questions: decide, and list what you decided."
+
+**Report format:** short plain English: failures first · what a player will notice · what you SAW (full paths) · what you MEASURED · not checked · next · decided; draw calls and triangles; no tour of code.
+
+## 2. Key Technical Concepts
+- Drive scene: plain renderer, ACES, no post; shadow map only on High (`realShadow`). Street straight +z; `offsetAt(R, s, off)` + = your left; ROAD_HALF 3.5, LANE 1.6; houses every 12.5 m from s=6; house fronts 9.4 m-ish off the road middle (`front: ROAD_HALF + 2.2 + GARDEN(3.4) + 0.25`). Fog Low 68/Medium 85/High 120.
+- `?film=1` page: `window.__frameStep.seek(t)`. `window.__drive`: `cam("chase"|"cabin"|"wide")`, `wheel(turn)` (new steering hook for films), `rings(on)`, `foot.getOut()`, `folk()`, `drawn()`, `stats()`, `free.car` (null until loaded in some shots).
+- Queued jobs use whatever code is on disk when their turn comes; keep code compiling; job under 480 s.
+
+## 3. Files and Code (workspace /home/user/wt/outdoors)
+Commits (newest first): **6ea3bc576** Pictures: street, map and two high streets, before and now · **7a672c057** tyre bite filled + calmer puddle colours (last code commit) · 93b25aa85 pictures · 345b235c6 lighter wet shade, smooth map clouds, `__drive.wheel` · a52ede505 map in each town's walls/roofs/sky, brighter grass, round trees, clouds, tyre rubber · 43ec921ae splash, tracks, passer car, camera give, bunting, better parked cars · 2075da190 (six shop ktx2 cars remade) · 9f9fe08c9 merge of origin/Harry. Working tree clean. Nothing uncommitted.
+
+Findings for the newest order (nothing edited yet):
+- **Lamps**: `lib/star/drive3d/upkeep.ts` `lampPost(...)`: arm and head boxes use `lp.h + Math.PI / 2`, so they lie ALONG the road (seen end-on). Fix: use `lp.h` for arm, lantern/head (all three in "new" branch, two in the plain branch), so arm spans pole→head (arm centre 0.45 m from pole, head 0.3 m further toward the road via `arm.x - Math.cos(lp.h)*side*0.3`); maybe thicker (0.1–0.12). neighbourhood/build.ts lamps are right.
+- **Garden's puddle** = `lib/star/garden3d/recGround.ts` + `recPaint.ts` on origin/Harry (also in /home/user/wt/places). Recipe: `lvl = map.g + mid*0.34 + fine*0.1` (noise at w*0.23 and w*0.61, each −0.5); sharp edge `smoothstep(0.5, 0.57, lvl) * step(0.02, map.g)`; damp rim `1 - 0.3*smoothstep(0.36,0.5,lvl)*(1-pud)`; ground under water ×0.34; mirror `fr = 0.07 + 0.93*pow(1-ct, 3.6)`, `shine = still*(0.46+0.54*fr)`, sky ×0.92, building reflected via real ray hit at a picture strip, mixed 60% toward grey-corrected colour ("red brick in a puddle read as a rust stain").
+- **Plan for `lib/star/drive3d/streetGround.ts`** (key currently `street-ground9-`, bump): use that recipe; replace fake wall colour with a strip picture of the street's real fronts (2 rows, one per side, ~2048x256, Low 1024x128, 9 m high, z mapped to the street; walls, windows, doors, roof to 7.7 m from TownLook/FRONTS); reflection side = `sign(d.x)`, `t = (front - (W.x-S.x)*side)/|d.x|`, `hy = t*d.y` (drop the 0.62 fudge); house wall colour formula in `homeStreet.ts`: `wall = L.walls[(i*7+seed)%n]`, second half of a terrace in harbour `L.walls[(i*7+seed+3)%n]`, doors `L.doors[(i*3+k+seed)%n]`; house local +x is +z on side>0, −z on side<0. Fewer and smaller pools (step ~10+10r, a .45–.85, b .8–1.6; same in `place()`), one guaranteed pool in the left wheel path about home.z+14 so the clip shows a splash; adjust `deep()` threshold to about (wet−0.45)/0.2.
+- **Contact/sun shadow**: in same shader add car-local contact (box under the car ×~0.45, tyre ellipses at ±0.72, ±1.3 ×~0.3) before the push along the sun; sun shadow edge as crisp as the poles' (`smoothstep(0.35,0.65,m.r)`, car 0.30→0.42), shade lift 0.46→~0.3 with a brighter road base so the leafy street isn't near-black; car sizes must be passed on High too (contact yes, painted sun shadow no); then hide the car's `blob` mesh (scene.ts ~715/930) = one draw fewer.
+- **Road**: `asphaltCanvas()` in scene.ts (~1266) is 256x512 per 8 m: make 512x2048 (Low 256x1024) over 16 m via `roadT.repeat.y = 0.5`, wandering tar lines/cracks/patch, worn paint (specks), 2 m dashes with gaps, keep the clean column u 0–0.08; add a sharp stone detail picture sampled in world space (~1.6 m tile, stones 2–5 cm) in the road skin (`road: true` flag); gutter drain covers as `propBox` slatted boxes at `ROAD_HALF-0.28` in the street house loop.
+- **Camera** (scene.ts ~986–999, upright `tall`): now back 6.4, up 1.78, look y 1.0, fov 65. Plan: fov ~57, back ~7.9, up ~1.8–1.85, look y ≈ −0.67 so the horizon sits about 32% from the top, car about 63% wide, houses/road fill.
+- **Weight**: your car's belly = 1,677 triangles (normal y < −0.5 and all points below 0.42 m) never visible from above: drop them in `rig.ts` (body only, after creasing). `streetPeople.ts` `REAL.medium` most: 2 → use 1 on the shop street (nearest life not lives[0]) saves ~6k and 4–6 draws; hair (`ToonHair` 3,738 / 2,184) is not thinned with distance: was checking `world3d/farBodies.ts` `farBodies(... headCells)` and why hair stays full (reading `streetPeople.ts` lines 28–130 and farBodies lines 200+). Map: `map3d.ts` clouds are 30 SphereGeometry(1,9,6) puffs → fewer/coarser (e.g. 3 clouds × 5 puffs, SphereGeometry(7,4)), tree cap `520` → ~430, and one draw to save (e.g. put clouds in an existing vertex-colour mesh) to be ≤ 59 draws / 9,524 triangles.
+- Not-strictly-mine files to name in report: houseLook/ground.ts (`lean`), cutscene/storyOutKit.ts (`Bag.pieces`), storyOutStreet.ts (`cat` exported), neighbourhood/textures.ts and build.ts (`thin()`), home3d and shop3d car files, cutscene/carProp.ts and world3d/testScene.ts (pass `hub`), tools/cars/dump_glb.mjs, debadge.py. assetVersions.ts not changed.
+
+### Scratchpad `O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c`
+`go.sh` = the one job (cd; `film.mjs x "<url>" 192 > film.log`; echo done; `shoot.mjs $O/k6 $O/k6.json > k6.log`; then `cd $O/old; ROOT=$O/old node shoot.mjs $O/kb3 $O/kb3.json > kb3.log; echo end >> kb3.log`); rewrite its last lines per job (pattern in p6.py). Launch: `setsid nohup flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/go.sh > $O/go.log 2>&1 &`; wait on `^end` in the last log (use a NEW log name each time; stale contact sheets/logs misled me once). `shoot.mjs` item formats: `{name,size,url,steps:[{js,wait,shot,drawn}]}`; `map:1` opens the 3D map; `drawn:1` does not work with ROOT=old. No need for site.sh (they bundle themselves). `sheet.py out.jpg W cols files…`; `ba.py out.webp W "label|before|after|numbers before|numbers after" …`; `cnt.py`; type check drive only: `NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json`. `$O/old` = old code (d7683e632) for true befores. True before pictures: `$O/kb/{har-car,har-foot,land-car,wide-car,map-har}.png`, `$O/kb2/{low-car,leafyh-car}.png`, `$O/before/{market-high-car,suburb-high…}.png`. Afters: `$O/k3,k4,k5,k6`. Clip URL: `/star-drive3d-dev?film=1&clean=1&call=none&event=none&free=home&q=medium&area=city-suburb&mapseed=5&upkeep=2`; other views `free=highstreet&area=leafy-suburb&mapseed=5&upkeep=3`, `free=highstreet&area=lower-league-town&mapseed=1&upkeep=1`, `free=ground&area=lower-league-town&mapseed=1&upkeep=1`, `&bike=1`.
+Encode: `ffmpeg -v error -y -framerate 24 -i $O/fr/%04d.jpg -vf scale=720:1558 -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -movflags +faststart /home/user/wt/clips/street-drive.mp4` (2.46 MB at crf 22).
+Sheets in `/home/user/wt/outdoors/docs/research/pictures/2026-12-25-outdoors/`: 5-street-now-upright.webp, 6-street-now-wide.webp, 7-town-high-streets-upright.webp (plus 1–4 older).
+
+## 4. Errors and fixes
+- Safety check denied one over-long heredoc command: resent as script files + simple commands.
+- Film crashed: `free.drive is not a function` → added `__drive.wheel`.
+- Job "Target crashed" on every page incl. old code: memory, my full type check and others' ran at once; rerun alone worked.
+- Pale band/faceted patch once per wheel turn = a missing bite of tread: `wholeTyre` in rig.ts now fills it with a turned copy of the good tread.
+- Teal/yellow blotches in puddles: colours toned down.
+- Map clouds jagged → smooth instanced spheres.
+- First encode 3.25 MB → crf 22.
+- `ground` shot failed reading `free.car` null when setting speed; removed that step.
+- Background encode task said "failed" only because a last `du .next` found no folder.
+
+## 5. Checks run and results
+- After commit 7a672c057: full type check exit 0; one-engine guard exit 0; tests ok: compound, compoundRooms, drive, driveArrival, driveEvents, driveSound, freeDrive, mapMissions, oneEngine, street3d, tapWalk, tapWalkSpeed, townLook, townRoads, towns. public/star/drive3d 3,760 KB (limit 3,950). DRIVE_IN_GAME = false.
+- SEEN: tyres whole in 56 sampled frames; splash, wet tracks, oncoming car, sway; map in sky with town colours (harbour, stone); two high streets, gasworks street, ground lane, bike start (camera sits behind your parked car at the start), Low, wide 1440x900, landscape.
+- Draws/triangles old → now (Medium 390x844 unless said): your street car 55/82,503 → 53/79,643; foot 37/81,433 → 40/80,110; landscape 56/86,378 → 53/79,819; 1440x900 56/86,378 → 53/79,555; Low street 40/23,376 → 33/24,875 (triangles over); leafy high street 43/66,040 → 42/68,458 (over); lower-league high street 39/59,823 → 45/70,320 (OVER); map 59/9,524 → 60/12,842 (OVER); gasworks street 55/81,304, high street wide 46/77,789, ground lane 31/47,185, bike 32/71,137 (no true before; ground "last" 34/54,723); compound 47/56,484 → 45/53,999. End of film 36/63,541.
+- Not checked: any real phone.
+
+## 6. All user messages
+(All come from the lead agent; none is user consent.)
+1. Original task, done. 2. 3d-building skill text, summary continuations. 3. "Commit, carry on with the cage, garages…", done. 4. Colour-pass, done. 5. Container restart, done. 6. Image-size notes. 7. Two-spots, done. 8. NEW JOB 9c outdoor places. 9. Machine restart with new rules. 10. Five-step list (quoted). 11. Merge Harry/new people (done). 12. Only street-drive.mp4 in queue (quoted). 13. Six street-drive fixes (done). 14. Restart/merge/one job (done). 15. Sharper clip note, vStart scale 720/390 (quoted). 16. Six-point next pass, then map and town streets (done). 17. An image-size note. 18. Newest order, five fixes + one sheet + hash (quoted at top). 19. Summary requests.
+
+## 7. Pending Tasks
+1. Do the five fixes (lamps, garden puddle with real house fronts, contact + sun shadow, sharper road, camera).
+2. Bring every view to or under its old weight: lower-league high street, leafy high street, Low street, map, foot draws, (belly removal, one detailed person on the shop street, thinner hair, fewer map clouds/trees, no blob draw).
+3. Drive-only type check, tests (drive, freeDrive, townLook, oneEngine), commit.
+4. One queued job with `flock -o` (film 192 frames + stills: your street, landscape/wide, Low, two or three high streets/town streets, ground lane, map harbour and stone); look at it; fix; re-encode clip (<3 MB) and .jpg.
+5. ONE sheet: before/after of the map, streets and towns with old and new draws and triangles, no close-ups of people; into docs/research/pictures/2026-12-25-outdoors/; commit.
+6. Full type check through tsc.lock, guard, tests; final report through SubagentHandback with sheet path, clip path, numbers, commit hash, leftovers (scratch not deleted), DRIVE_IN_GAME stays false.
+
+## 8. Current Work
+Was reading `streetPeople.ts` and `world3d/farBodies.ts` to see why walkers' hair is not thinned with distance, having already diagnosed the lamps, read the garden's puddle recipe, the road picture, the camera and counted the car's hidden belly triangles. No edits for the newest order have been made; no job of mine is queued or running.
+
+## 9. Optional Next Step
+Write the edits planned in section 3 as one edit script (upkeep.ts, streetGround.ts, scene.ts, rig.ts, streetPeople.ts, map3d.ts), type check, test, commit, then queue the job with `flock -o`, per: "Fix: (1) every street lamp's head floats beside its pole … (5) The top third is empty sky on a phone … Then send the before/after of the map, streets and towns in one sheet with draws and triangles old and new (never heavier than the old one), and the hash."
+
+If specific details from before compaction are needed, the full transcript is at: /root/.claude/projects/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/subagents/agent-a9666367f845606c3.jsonl
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/subagents/agent-a9666367f845606c3.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+grep -n "wetGround" lib/star/drive3d/scene.ts | cut -c1-260
+grep -n 'name = "' lib/star/drive3d/*.ts lib/star/street3d/*.ts | cut -c1-200
+grep -n "skin(" lib/star/drive3d/streetGround.ts | cut -c1-240
+grep -n "town-skyline" -B6 lib/star/drive3d/*.ts | cut -c1-240
+grep -n "scene.fog\|fogMesh\|\.visible = " lib/star/drive3d/scene.ts | cut -c1-200
+sed -n 205,252p lib/star/drive3d/map3d.ts | cut -c1-280; grep -n "scene.add(" lib/star/drive3d/map3d.ts | cut -c1-200
+grep -n "map-har\|map-stone" -B2 $O/k7.log | cut -c1-1200
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sed -n 147,200p lib/star/drive3d/map3d.ts | cut -c1-330; grep -n "clouds" lib/star/drive3d/map3d.ts | cut -c1-220
+sed -n 132,143p lib/star/drive3d/streetGround.ts | cut -c1-260; grep -n "outgoingLight" lib/star/drive3d/streetGround.ts | head -5 | cut -c1-200
+sed -n 128,150p lib/star/drive3d/townSky.ts | cut -c1-220
+grep -n "castShadow\|shadowMap" lib/star/drive3d/scene.ts | head -20 | cut -c1-160
+sed -n 782,792p lib/star/drive3d/scene.ts | cut -c1-200; grep -n "ground" $O/k7.json | head -2 | cut -c1-100
+python3 - <<E
+s=open('$O/shoot.mjs').read(); i=s.find('drawn'); print(s[i-300:i+900])
+E
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+grep -n "renderer.render(" lib/star/drive3d/scene.ts | cut -c1-200; grep -n "nb?.update\|nb.update" lib/star/drive3d/scene.ts | cut -c1-200
+sed -n 134,141p lib/star/drive3d/map3d.ts | cut -c1-300; grep -n "\bsh\b" lib/star/drive3d/map3d.ts | cut -c1-160
+cat > lib/star/drive3d/inView.ts <<'E'
+/**
+ * Draws only the stretch of a street that is in the picture.
+ *
+ * A whole street is one mesh (one draw), so all of it was sent every frame: the houses behind you and the ones
+ * past the haze too. Here its triangles are put in order along the street, in 8 m lengths, and each frame only the
+ * run from the first length in the picture to the last is drawn. Still one draw, nothing is taken away.
+ */
+export type InView = { update(camera: any): void; meshes: number };
+
+const STEP = 8;
+
+/** `reach`: how far the haze lets you see. Give it only meshes that never move. */
+export function inView(T: any, meshes: any[], reach: number): InView {
+  const kept: { mesh: any; boxes: any[]; from: number[]; to: number[]; was: string }[] = [];
+  const v = new T.Vector3(), used = new Set<any>();
+  for (const mesh of meshes) {
+    const g = mesh.geometry, p = g?.attributes?.position;
+    if (!p || used.has(g) || mesh.isInstancedMesh || mesh.isSkinnedMesh || Array.isArray(mesh.material) || mesh.material.transparent || g.groups.length > 1 || g.drawRange.start !== 0 || g.drawRange.count !== Infinity) continue;
+    const n = g.index ? g.index.count : p.count; if (n < 600) continue;
+    used.add(g); mesh.updateWorldMatrix(true, false);
+    const at = (i: number) => (g.index ? g.index.getX(i) : i), W = new Float32Array(p.count * 3), all = new T.Box3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld); v.toArray(W, i * 3); all.expandByPoint(v); }
+    const ax = all.max.x - all.min.x > all.max.z - all.min.z ? 0 : 2, lo = ax ? all.min.z : all.min.x, long = (ax ? all.max.z : all.max.x) - lo;
+    if (long < STEP * 3) continue;
+    const N = Math.ceil(long / STEP) || 1, bins: number[][] = Array.from({ length: N }, () => []), boxes = bins.map(() => new T.Box3());
+    for (let i = 0; i < n; i += 3) {
+      const a = at(i), b = at(i + 1), c = at(i + 2), k = Math.min(N - 1, Math.max(0, Math.floor(((W[a * 3 + ax] + W[b * 3 + ax] + W[c * 3 + ax]) / 3 - lo) / STEP)));
+      bins[k].push(a, b, c); for (const q of [a, b, c]) boxes[k].expandByPoint(v.fromArray(W, q * 3));
+    }
+    const list = p.count > 65535 ? new Uint32Array(n) : new Uint16Array(n), from: number[] = [], to: number[] = []; let o = 0;
+    for (const b of bins) { from.push(o); list.set(b, o); o += b.length; to.push(o); }
+    g.setIndex(new T.BufferAttribute(list, 1));
+    kept.push({ mesh, boxes, from, to, was: "" });
+  }
+  const M = new T.Matrix4(), F = new T.Frustum();
+  return {
+    meshes: kept.length,
+    update(camera: any) {
+      camera.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      for (const k of kept) {
+        let a = -1, b = -1;
+        for (let i = 0; i < k.boxes.length; i++) if (k.to[i] > k.from[i] && k.boxes[i].distanceToPoint(camera.position) < reach && F.intersectsBox(k.boxes[i])) { if (a < 0) a = i; b = i; }
+        const now = `${a} ${b}`; if (now === k.was) continue; k.was = now;
+        k.mesh.visible = a >= 0; if (a >= 0) k.mesh.geometry.setDrawRange(k.from[a], k.to[b] - k.from[a]);
+      }
+    },
+  };
+}
+E
+cat > $O/edit10.py <<'E'
+import os
+os.chdir('/home/user/wt/outdoors')
+def ed(p,rs):
+    s=open(p).read()
+    for a,b in rs:
+        assert s.count(a)==1,(p,s.count(a),a[:90]); s=s.replace(a,b)
+    open(p,'w').write(s)
+D='lib/star/drive3d/'
+ed(D+'streetGround.ts',[
+('` : ""}    // your car: a box pushed along the light','` : k.stones ? `    // the map\'s own road is a soft picture: the same stones, on what is grey and not on the grass
+    { float gy = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), gl = gy - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); vec3 gr = texture2D(hsGrit, hsW.xz * 1.05).rgb; outgoingLight *= mix(1.0, 0.4 + gr.r * 0.78 + 0.4 * texture2D(hsGrit, hsW.zx * 0.43 + 0.3).r, 1.0 - smoothstep(0.12, 0.3, gl / max(gy, 0.01))); }
+` : ""}    // your car: a box pushed along the light'),
+("street-ground11-","street-ground12-"),
+])
+ed(D+'scene.ts',[
+("wetGround.skin(o.material, { puddles: 0, film: 0 }); } } });","wetGround.skin(o.material, { puddles: 0, film: 0, stones: true }); } } });"),
+])
+ed(D+'map3d.ts',[
+("new T.IcosahedronGeometry(1, 0);","capless(new T.IcosahedronGeometry(1, 0), -0.7);"),
+("ry: number, foot = 1) {\n      tmpM","ry: number, foot = 1, from = 0, to = 0) {\n      tmpM"),
+("for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(tmpM); const q","for (let i = 0; i < P.count; i++) { if (i >= from && i < to) continue; v.fromBufferAttribute(P, i).applyMatrix4(tmpM); const q"),
+("    /** A drum, a cone,","    /** A house's walls: no floor, and no lid when a roof covers it (the map has hundreds). */\n    walls(x: number, y: number, z: number, w: number, h: number, d: number, col: string, ry: number, foot: number, lid: boolean) { this.put(boxG, col, x, y + h / 2, z, w, h, d, ry, foot, lid ? 18 : 12, 24); }\n    /** A drum, a cone,"),
+("new T.CylinderGeometry(rTop / rBot, 1, 1, n).toNonIndexed()","new T.CylinderGeometry(rTop / rBot, 1, 1, n, 1, rTop === 0).toNonIndexed()"),
+("      bin.box(X, 0, Z, w, h, d, wall, ang, 0.72);\n      if (lv >= 3 || Math.min(w, d) > 16) bin","      const flat = lv >= 3 || Math.min(w, d) > 16;\n      bin.walls(X, 0, Z, w, h, d, wall, ang, 0.72, flat);\n      if (flat) bin"),
+])
+E
+python3 $O/edit10.py; grep -n "film: number\|road?: " lib/star/drive3d/streetGround.ts | cut -c1-200; grep -n "customProgramCacheKey" lib/star/drive3d/streetGround.ts | cut -c1-200
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+cat > $O/fix10.py <<'E'
+O='/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c'
+s=open(O+'/edit10.py').read()
+a=s.index("('` : \"\"}    // your car"); b=s.index('("street-ground11-"')
+new='''("""` : ""}    // your car: a box pushed along the light""", """` : k.stones ? `    // the map's own road is a soft picture: the same stones, on what is grey and not on the grass
+    { float gy = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), gl = gy - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); vec3 gr = texture2D(hsGrit, hsW.xz * 1.05).rgb; outgoingLight *= mix(1.0, 0.4 + gr.r * 0.78 + 0.4 * texture2D(hsGrit, hsW.zx * 0.43 + 0.3).r, 1.0 - smoothstep(0.12, 0.3, gl / max(gy, 0.01))); }
+` : ""}    // your car: a box pushed along the light"""),
+("film: number; road?: boolean }) => any;","film: number; road?: boolean; /** stones laid over what is grey in it */ stones?: boolean }) => any;"),
+("-${k.puddles}-${k.film}`","-${k.puddles}-${k.film}-${k.stones ? 1 : 0}`"),
+'''
+s=s[:a]+new+s[b:]
+s=s.replace('''puddles: 0, film: 0, stones: true }); } } });"),''','''puddles: 0, film: 0, stones: true }); } } });"),
+("  wetGround?.bake();\\n","  wetGround?.bake();\\n\\n  // only the stretch of street in the picture is drawn (not with real shadows: a house behind you still throws one)\\n  const seenOnly = realShadow ? null : (() => { scene.updateMatrixWorld(true); const list: any[] = []; scene.traverse((o: any) => { if (o.isMesh && o.frustumCulled && !/tree|free-/.test(o.name) && (o.parent === scene || /^(walls|roofs|hedges|ground)$/.test(o.name))) list.push(o); }); return inView(THREE, list, FOG + 6); })();\\n"),
+("    nb?.update(camera);","    nb?.update(camera); seenOnly?.update(camera);"),
+('import { HomeStreet, FRONTS,','import { inView } from "./inView";\\nimport { HomeStreet, FRONTS,'),''')
+s=s.replace("ed(D+'map3d.ts',[",'''ed(D+'map3d.ts',[
+("""    // the shadow it throws on nothing: it floats
+    const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+    const sg = sc.getContext("2d")!; const gr = sg.createRadialGradient(64, 64, 20, 64, 64, 64);
+    gr.addColorStop(0, "rgba(16,50,92,.5)"); gr.addColorStop(1, "rgba(16,50,92,0)"); sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128);
+    const sh = new T.Mesh(new T.PlaneGeometry(BW * 1.5, BD * 1.5), new T.MeshBasicMaterial({ map: tex(sc), transparent: true, depthWrite: false, toneMapped: false }));
+    sh.rotation.x = -Math.PI / 2; sh.position.set(cx0, -TH - long * 0.09, cz0); scene.add(sh);
+""",""),
+("  const boxG = new T.BoxGeometry(1, 1, 1).toNonIndexed(),","""  /** A shape without the faces that look straight down: the map is only ever seen from above. */
+  const capless = (g: any, y: number) => { const p = g.toNonIndexed ? (g.index ? g.toNonIndexed() : g).attributes.position : null, keep: number[] = [], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); for (let i = 0; i < p.count; i += 3) { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2); const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(); if (n.y > y) keep.push(...a.toArray(), ...b.toArray(), ...c.toArray()); } const o = new T.BufferGeometry(); o.setAttribute("position", new T.Float32BufferAttribute(keep, 3)); return o; };
+  const boxG = new T.BoxGeometry(1, 1, 1).toNonIndexed(),"""),''')
+open(O+'/edit10.py','w').write(s)
+E
+python3 $O/fix10.py && python3 $O/edit10.py && NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json
+python3 - <<E
+import json
+O='$O'; k=json.load(open(O+'/k7.json')); d={x['name']:x for x in k}
+for n in ('ground','low','stone'):
+  for st in d[n]['steps']:
+    if 'shot' in st: st['drawn']=1
+json.dump([d[n] for n in ('map-har','map-stone','ground','low','market','stone','har','leafyh','wide')],open(O+'/k8.json','w'))
+E
+cat > $O/stills.sh <<E
+cd /home/user/wt/outdoors
+node $O/shoot.mjs $O/k8 $O/k8.json > $O/k8.log 2>&1
+echo end > $O/k8.done
+E
+setsid nohup flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/stills.sh > $O/go.log 2>&1 &
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sleep 5; for i in $(seq 1 45); do [ -f $O/k8.done ] && break; sleep 10; done; cut -c1-1300 $O/k8.log
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sed -n 55,70p lib/star/drive3d/rig.ts | cut -c1-260
+cat > $O/edit11.py <<'E'
+import os
+os.chdir('/home/user/wt/outdoors')
+p='lib/star/drive3d/map3d.ts'; s=open(p).read()
+for a,b in [
+("ry: number, foot = 1, from = 0, to = 0) {","ry: number, foot = 1, from = 0, to = 0) { // (from, to: corners left out)"),
+("this.put(boxG, col, x, y + h / 2, z, w, h, d, ry, foot); }","this.put(boxG, col, x, y + h / 2, z, w, h, d, ry, foot, 18, 24); }"),
+("A box standing on y (`foot`","A box standing on y, no underside: the map is only seen from above (`foot`"),
+("new T.SphereGeometry(1, 7, 4)","new T.SphereGeometry(1, 7, 3)"),
+]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open(p,'w').write(s)
+E
+python3 $O/edit11.py; O2=$O; python3 $O/sheet.py $O/s7.jpg 600 3 $O/k8/har-car.png $O/k8/har-go.png $O/k8/stone-car.png; python3 $O/sheet.py $O/s8.jpg 480 4 $O/k8/leafyh-car.png $O/k8/ground-car.png $O/k8/map-har.png $O/k8/low-car.png; python3 $O/sheet.py $O/s9.jpg 1440 1 $O/k8/wide-car.png
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+grep -n "sheen" lib/star/drive3d/streetGround.ts | cut -c1-260
+cat > $O/edit12.py <<'E'
+import os
+os.chdir('/home/user/wt/outdoors')
+def ed(p,rs):
+    s=open(p).read()
+    for a,b in rs:
+        assert s.count(a)==1,(p,s.count(a),a[:90]); s=s.replace(a,b)
+    open(p,'w').write(s)
+D='lib/star/drive3d/'
+ed(D+'rig.ts',[('liner.name = "arch-liner"; liner.frustumCulled = false;','liner.name = "arch-liner";')])
+ed(D+'scene.ts',[("tall ? -0.6 : 0.35, carP.z","tall ? -0.95 : 0.35, carP.z")])
+ed(D+'streetGround.ts',[
+("mix(hsShade * 1.3, vec3(1.0), 0.3)","mix(hsShade * 1.3, vec3(1.0), 0.38)"),
+("      outgoingLight = mix(outgoingLight, sk, sheen","      sk = mix(vec3(dot(sk, vec3(0.3, 0.55, 0.15))), sk, 0.4); // a damp road shines grey, not blue\n      outgoingLight = mix(outgoingLight, sk, sheen"),
+("street-ground12-","street-ground13-"),
+])
+E
+python3 $O/edit12.py; NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json
+for t in drive freeDrive townLook townRoads oneEngine mapMissions driveEvents street3d; do npx tsx tests/star/$t.mts > $O/t.txt 2>&1 && echo ok $t || { echo BAD $t; tail -5 $O/t.txt; }; done
+git add lib && git commit -qm "Streets: lamps joined to their poles, hard-edged puddles that hold the real fronts, dark under the tyres, stones and tar in the road, camera tilted to the street; only the street in the picture is drawn
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01EW1dWGqs9qnxenb5AdJP34"; git status --short | head; git log --oneline -1
+U=$(grep -o '/star-drive3d-dev?film=1[^"]*' $O/go.sh | head -1); echo "$U"; ls $O/fr | wc -l
+cat > $O/film.sh <<E
+cd /home/user/wt/outdoors
+node $O/film.mjs x "$U" 192 > $O/film.log 2>&1
+echo end > $O/film9.done
+E
+sed -e "s#/k8 #/k9 #; s#k8.json#k8.json#; s#k8.log#k9.log#; s#k8.done#k9.done#" $O/stills.sh > $O/stills9.sh; cat $O/stills9.sh
+setsid nohup flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/film.sh > $O/go.log 2>&1 &
+sleep 1
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 56); do [ -f $O/film9.done ] && break; sleep 10; done; tail -4 $O/film.log | cut -c1-300; ls $O/film9.done
+setsid nohup flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/stills9.sh > $O/go2.log 2>&1 &
+sleep 1
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 56); do [ -f $O/k9.done ] && break; sleep 10; done; grep -v drawn $O/k9.log | cut -c1-200
+cd $O; ls fr | tail -1; python3 sheet.py s10.jpg 330 6 fr/0024.jpg fr/0056.jpg fr/0080.jpg fr/0112.jpg fr/0144.jpg fr/0185.jpg
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+npx tsx tests/star/oneEngine.mts > $O/oe.txt 2>&1; echo exit $?; grep -v "^ok\|✓" $O/oe.txt | tail -15 | cut -c1-300
+ls -la $O/k9.log $O/k9.done 2>&1 | cut -c1-200; pgrep -af "gl.lock" | cut -c1-140; free -m | sed -n 2p
+cd $O; python3 - <<'E'
+from PIL import Image
+ims=[Image.open(f'fr/{i:04d}.jpg') for i in (106,110,112,114,118)]
+w,h=ims[0].size; o=Image.new('RGB',(5*400,400))
+for k,i in enumerate(ims): o.paste(i.crop((w//2-300,h-600,w//2+300,h)).resize((400,400)),(k*400,0))
+o.save('s11.jpg')
+E
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+python3 - <<'E'
+p='/home/user/wt/outdoors/lib/star/drive3d/streetGround.ts'; s=open(p).read()
+for a,b in [
+("outgoingLight * 0.34, s * (0.92 - 0.22 * shade), 0.46 + 0.5 * fr)","outgoingLight * 0.4, mix(vec3(dot(s, vec3(0.3, 0.55, 0.15))), s, 0.45 + 0.55 * min(1.0, fr * 3.0)) * (0.92 - 0.22 * shade), min(0.96, 0.2 + 1.25 * fr))"),
+("street-ground13-","street-ground14-")]:
+    assert s.count(a)==1,a; s=s.replace(a,b)
+open(p,'w').write(s)
+E
+NODE_OPTIONS=--max-old-space-size=2500 npx tsc -p $O/tsc.json; ls $O/k9.log 2>&1 | tail -1
+mv $O/film9.done $O/film9.was
+setsid nohup bash -c "while [ ! -f $O/k9.done ]; do sleep 5; done; exec flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/film.sh" > $O/go.log 2>&1 &
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 45); do [ -f $O/k9.done ] && break; sleep 10; done; grep -v drawn $O/k9.log | cut -c1-200
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 57); do [ -f $O/film9.done ] && break; sleep 10; done; ls $O/*9.done; grep -v drawn $O/k9.log | cut -c1-200; tail -2 $O/film.log | cut -c1-200
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sed -i 's/new T.SphereGeometry(1, 7, 3)/new T.SphereGeometry(1, 6, 3)/; s/, \[1.6, -0.25, 0, 0.42\]\];/];/' lib/star/drive3d/map3d.ts; git diff --stat; grep -n "const PUFFS" lib/star/drive3d/map3d.ts | cut -c1-200
+python3 -c "
+import json
+k=json.load(open('$O/k8.json')); json.dump([x for x in k if x['name'].startswith('map')],open('$O/k10.json','w'))"
+cat > $O/stills10.sh <<E
+cd /home/user/wt/outdoors
+node $O/shoot.mjs $O/k10 $O/k10.json > $O/k10.log 2>&1
+echo end > $O/k10.done
+E
+setsid nohup bash -c "while [ ! -f $O/film9.done ]; do sleep 5; done; exec flock -o -w 14000 /home/user/wt/gl.lock nice -n 10 timeout 475 bash $O/stills10.sh" > $O/go2.log 2>&1 &
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c; cd $O
+python3 sheet.py s7.jpg 480 4 k9/har-car.png k9/har-go.png k9/leafyh-car.png k9/market-car.png; cat ba.py | head -40; ls kb kb2 kb4 before | head -60
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+sed -i 's/roadTint: "#c6c9cf"/roadTint: "#f6f7fa"/' lib/star/drive3d/upkeep.ts
+[ -f $O/k10.log ] && echo ALREADY STARTED
+python3 -c "
+import json
+k=json.load(open('$O/k8.json')); json.dump([x for x in k if x['name'].startswith('map') or x['name']=='leafyh'],open('$O/k10.json','w'))"
+for i in $(seq 1 55); do [ -f $O/k10.done ] && break; sleep 10; done; grep -v drawn $O/k10.log | cut -c1-200; tail -1 $O/film.log | cut -c1-200
+
+##BASH O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+for i in $(seq 1 57); do [ -f $O/k10.done ] && break; sleep 10; done; grep -v drawn $O/k10.log | cut -c1-200; tail -1 $O/film.log | cut -c1-200; ls $O/*.done; pgrep -af "gl.lock" | cut -c1-120
+
+##BASH cd /home/user/wt/outdoors
+O=/tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/outdoors9c
+ffmpeg -v error -y -framerate 24 -i $O/fr/%04d.jpg -vf scale=720:1558 -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart /home/user/wt/clips/street-drive.mp4
+cp $O/fr/0080.jpg /home/user/wt/clips/street-drive.jpg; ls -l /home/user/wt/clips/street-drive.*; ffprobe -v error -show_entries stream=width,height,nb_frames,duration -of csv /home/user/wt/clips/street-drive.mp4
+D=docs/research/pictures/2026-12-25-outdoors
+python3 $O/ba.py $D/8-map-streets-towns-before-and-now.webp 340 "Harbour: your street|$O/kb/har-car.png|$O/k9/har-car.png|55 draws, 82,503 triangles|43 draws, 68,724 triangles" "Stone town: your street|$O/kb4/stone-car.png|$O/k9/stone-car.png|55 draws, 82,880|45 draws, 67,223" "Stone town: shops|$O/kb4/market-car.png|$O/k9/market-car.png|39 draws, 59,823|33 draws, 47,071" "Leafy suburb: shops|$O/kb2/leafyh-car.png|$O/k10/leafyh-car.png|43 draws, 66,040|33 draws, 45,409" "Lane by the ground|$O/kb4/ground-car.png|$O/k9/ground-car.png|25 draws, 41,017|25 draws, 33,501" "Low quality phone|$O/kb2/low-car.png|$O/k9/low-car.png|40 draws, 23,376|27 draws, 20,438" "Harbour map|$O/kb/map-har.png|$O/k10/map-har.png|59 draws, 9,524|59 draws, 9,143" "Stone town map|$O/kb4/map-stone.png|$O/k10/map-stone.png|59 draws, 8,842|59 draws, 8,786"
+python3 -c "
+from PIL import Image
+Image.open('$D/8-map-streets-towns-before-and-now.webp').save('$O/s12.png')"
+cd $O; python3 sheet.py s13.jpg 330 6 fr/0040.jpg fr/0074.jpg fr/0090.jpg fr/0106.jpg fr/0130.jpg fr/0170.jpg; cd /home/user/wt/outdoors
+flock -o -w 500 /home/user/wt/tsc.lock env NODE_OPTIONS=--max-old-space-size=4200 npx tsc --noEmit -p tsconfig.json; echo tsc $?
+node scripts/one-engine-guard.mjs > $O/g.txt 2>&1; echo guard $?

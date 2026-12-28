@@ -23,7 +23,7 @@
 .go { color: var(--act); }
 .warnline { font-size: 14px; color: var(--dim); }
 .newer { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 8px 8px 8px 14px; background: var(--soft); border-radius: var(--r2); }
-.newer > span { flex: 1; min-width: 200px; }
+.newer > p { flex: 1; min-width: 200px; }
 .changed { color: var(--warn); font-weight: 500; }
 .stopline { font-size: 14px; }
 .start { justify-self: start; }

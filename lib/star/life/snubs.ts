@@ -16,7 +16,7 @@ import type { ArcOutcome, LifeState } from "./types";
 
 export const SNUB_TAG = "turned-me-down";
 export const SNUB_TWICE_TAG = "turned-me-down-twice";
-const TWICE_LINE = "That's twice you've said no to {slot.short}. There won't be a third ask.";
+const TWICE_LINE = "That's twice you've said no to {slot.short}. You won't be asked again.";
 
 /** The outcome with the snub's cost added (unchanged when it has no `snub`). */
 export function withSnub(o: ArcOutcome, life: LifeState, cast: Record<string, string>): ArcOutcome {

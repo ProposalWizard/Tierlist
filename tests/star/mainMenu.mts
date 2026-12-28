@@ -17,6 +17,8 @@ import {
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer } from "../../lib/star/menu/sampleCareers";
 import { INTRO, introStage, nextIntroChange } from "../../lib/star/loading/intro";
 import { FIRST_LOAD_LOOK } from "../../lib/star/loading/pick";
+import { NAME_PX, fitName } from "../../components/star/menu/FitName";
+import { STAND_IN_MS, endMenuPlayerTry, mayMakeMenuPlayer, startMenuPlayerTry } from "../../lib/star/menu/menuPlayerTry";
 import { MENU_LIGHT, MENU_NO_SAVE, MENU_PLAYER_VERSION, footSpan, lowestOpaqueRow, menuHasPlayer, menuHeld, menuPose } from "../../lib/star/menu/menuPlayer";
 import { trophyShape, trophyMetal } from "../../lib/star/home3d/trophies";
 import { trophyGrip, TROPHY_HEIGHT } from "../../lib/star/home3d/trophyGeo";
@@ -91,7 +93,7 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: true }], 1, false) === 2, "the open save will not open: New career in an empty slot, never over it");
   check(newCareerSlot([{ slot: 1, empty: false, wontOpen: true }, { slot: 2, empty: false }], 1, false) === null, "…and none empty: asks (null)");
   check(newCareerSlot([{ slot: 1, empty: false }, { slot: 2, empty: false }], 1, true) === null, "all full: asks (null), never overwrites");
-  const menu = read("components/star/menu/MainMenu.tsx");
+  const menu = read("components/star/menu/MainMenu.tsx") + read("components/star/menu/IconBackdrop.tsx");
   check(/if \(id === "continue"\) p\.onContinue\(\)/.test(menu), "Continue is one call (one tap into the game)");
   check(/e\.key !== "Escape"/.test(menu) && /if \(sheet\) setSheet\(null\)/.test(menu) && /aria-label="Close"/.test(menu), "Escape and ✕ close a sheet; nothing traps");
   check(/lazyScreen\(\(\) => import\("@\/components\/star\/SaveSlotsPanel"\)\)/.test(menu), "the saves list is not in the first download");
@@ -99,8 +101,27 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/data-ready/.test(menu) && /\.decode\(\)/.test(menu), "pictures dark until decoded");
   const page = read("app/star-dev/page.tsx");
   check(/<MainMenu\b/.test(page) && !/<TitleScreen\b/.test(page), "the New UI's front door is the main menu");
-  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had");
+  check(/onContinue=\{\(\) => setTitleOpen\(false\)\}/.test(page) && /onLoadSlot=\{cloudLoading \? \(\) => \{\} : handleTitleLoad\}/.test(page) && /onNewGameInSlot=\{cloudLoading \? \(\) => \{\} : handleTitleNewGame\}/.test(page), "the menu uses the handlers the title already had (held still while a save loads, card B5)");
   check(!fs.readdirSync(path.join(root, "components/star/legacy")).some((f) => f.endsWith(".tsx") && /star\/menu\//.test(read(path.join("components/star/legacy", f)))), "the Old UI is untouched");
+}
+
+// ── a long name on the Continue card is never cut off (card E2) ──
+{
+  const one = fitName(215, 2.4, 3.4, 6);
+  check(!one.two && one.px === NAME_PX.one, "a normal name: one line, the usual size");
+  const long = fitName(215, 9.4, 9.6, 19.3);
+  check(long.two && long.px <= NAME_PX.two && long.px * 9.6 <= 215, "two 20-letter names: two lines, both whole");
+  const small = fitName(145, 9.4, 9.6, 19.3);
+  check(small.two && small.px >= NAME_PX.min && small.px * 9.6 <= 145.01, "a 320 px phone: smaller letters, still whole");
+  check(/<FitName first=/.test(read("components/star/menu/MainMenu.tsx")), "the card uses it");
+}
+
+// ── How to play: one page, four short cards (card E6) ──
+{
+  const menu = read("components/star/menu/MainMenu.tsx"), how = read("components/star/menu/HowToPlay.tsx");
+  check(!/Tutorial</.test(menu) && />How to play</.test(menu) && /setSheet\("how"\)/.test(menu), "the menu link says How to play and opens it");
+  const texts = [...how.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]);
+  check(texts.length === 4 && texts.every((t) => t.length <= 72 && !/[\u2013\u2014]/.test(t)), "four cards, a line or two each");
 }
 
 // ── the opening: the icon, then Tap to start; the tap is the one tap it adds ──
@@ -119,6 +140,15 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/if \(stage === "tap"\) \{ setClock/.test(page) && /e\.key === "Enter" \|\| e\.key === " " \|\| e\.key === "Escape"/.test(page), "a tap, Enter, Space or Escape starts");
   check(/openIntroGate\(\)/.test(page), "the fade opens the menu's gate (its entrance plays where it can be seen)");
   check(/data-intro-start/.test(boot) && /\.lc-intro-fade \{[^}]*pointer-events: none/.test(css), "Tap to start is drawn; the fading opening lets taps through to the menu at once");
+  check(/<PressTo what="start" \/>/.test(boot) && /<PressTo what="skip" \/>/.test(boot) && /\(hover: hover\) and \(pointer: fine\) \{ \.lc-word-click \{ display: inline; \}/.test(css), "a computer with a mouse reads Click to start, a phone Tap to start (card B4)");
+}
+
+// ── signed out: the title picture is the sign-in screen (card C1) ──
+{
+  const page = read("app/star-dev/page.tsx"), signIn = read("components/star/menu/SignInScreen.tsx");
+  check(/if \(!signedIn\) \{[^}]*<SignInScreen next=\{GAME_PATH\} guest=\{guestAccountsOn\(\) \? <GuestPlayButton \/> : undefined\} \/>/.test(page), "a signed-out player gets the title picture; guest play's button only while it is on");
+  check(/<IconBackdrop \/>/.test(signIn) && /provider: "google"/.test(signIn) && /\/auth\/callback\?next=/.test(signIn), "one gold Google button on the golden ball, back into the game after");
+  check(/\/auth\?next=/.test(signIn), "an account made with an email can still sign in");
 }
 
 // ── size: no new pictures in the JS, nothing heavy in the menu ──
@@ -187,7 +217,18 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
   check(/menuPlayerFromMemory\(look\.key\)/.test(comp) && /getMenuPlayer\(look\.key\)/.test(comp), "memory, then the phone's database, before any 3D");
   check(/await import\("@\/lib\/star\/menu\/menuPlayerRender"\)/.test(comp) && !/^import[^\n]*menuPlayerRender/m.test(comp) && !/^import[^\n]*(three|director)/m.test(comp + menu), "no 3D in the menu's own download");
   check(/!need \|\| need !== look\.key \|\| !shown/.test(comp), "the picture is made only once the menu is on screen (never under the opening)");
-  check(/quality3dTier\(\) === "low"/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "lowest quality, or a failure: the drawn player, never a gap");
+  // card E1 (28 Dec 2026): Low quality makes your picture too; only a phone with no 3D keeps the drawn player
+  check(!/quality3dTier/.test(comp) && /!webglAvailable\(\)/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "every quality makes your picture; no 3D, or a failure: the drawn player, never a gap");
+  check(/setState\(\(s\) => s \?\? \{ kind: "drawn" \}\)/.test(comp) && STAND_IN_MS >= 3000 && STAND_IN_MS <= 10000, "a slow phone: the drawn player stands in until the picture is ready");
+  {
+    const store = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } };
+    check(mayMakeMenuPlayer("a"), "a first try is allowed");
+    startMenuPlayerTry("a"); check(mayMakeMenuPlayer("a"), "one page closed half way: tried again");
+    startMenuPlayerTry("a"); check(!mayMakeMenuPlayer("a") && mayMakeMenuPlayer("b"), "it died twice: the drawn player for that look, a new look is tried");
+    endMenuPlayerTry(); check(mayMakeMenuPlayer("a"), "a finished try leaves no mark");
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
   check(/cutout: \{ keep: \["you", "trophy"\] \}/.test(render) && /createDirector/.test(render), "one system: the cut-scene director, cut out");
   check(/drawCutout/.test(read("lib/star/cutscene/director.ts")), "the director draws a cut-out");
   check(/<MenuPlayer /.test(menu) && /<MenuSilhouette \/>/.test(menu), "the menu mounts the player (and the silhouette choice)");

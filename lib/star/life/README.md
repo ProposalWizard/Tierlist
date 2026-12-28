@@ -394,6 +394,8 @@ dropped, spaces as dashes (`Manchester United` → `manchester-united`, `Brighto
 | `everClub:<slug>` | `everClub:leeds-united` | you have played for them, any season (or now) |
 | `opponent:<slug>` | `europe && opponent:real-madrid` | your last or next match is against them |
 | `derby` | `derby && club:everton` | your last or next match is a derby |
+| `lastDerby` | `lastDerby && lastWon` | the match you have just played was a derby ("you've just beaten them") |
+| `nextDerby` | `nextDerby` | your next match is a derby (derby week, tickets, "Saturday") |
 | `clubTop26` | `clubTop26 && clubApps<=10` | you are at one of the 26 hook clubs (`unlocks.ts TOP26`) |
 | `seasonsAtClub` | `seasonsAtClub>=3` | this is your Nth season in a row at the club (1 = your first) |
 

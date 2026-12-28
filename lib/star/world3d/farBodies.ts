@@ -26,11 +26,14 @@ export function clusterTriangles(
   uvCells = 20,
   /** Filled with each kept corner's own (original) vertex, alongside the returned stand-in vertices. */
   origOut?: number[],
+  /** A vertex's own cube (a finer one for the head, say); undefined = `cell`. */
+  cellAt?: (i: number) => number,
 ): number[] {
   const rep = new Int32Array(pos.count);
   const seen = new Map<string, number>();
   for (let i = 0; i < pos.count; i++) {
-    const k = `${Math.floor(pos.getX(i) / cell)},${Math.floor(pos.getY(i) / cell)},${Math.floor(pos.getZ(i) / cell)},${bone ? bone(i) : 0}${uv ? `,${Math.floor(uv.getX(i) * uvCells)},${Math.floor(uv.getY(i) * uvCells)}` : ""}`;
+    const c = cellAt?.(i) ?? cell;
+    const k = `${Math.floor(pos.getX(i) / c)},${Math.floor(pos.getY(i) / c)},${Math.floor(pos.getZ(i) / c)},${bone ? bone(i) : 0}${c !== cell ? "f" : ""}${uv ? `,${Math.floor(uv.getX(i) * uvCells)},${Math.floor(uv.getY(i) * uvCells)}` : ""}`;
     const r = seen.get(k);
     if (r === undefined) { seen.set(k, i); rep[i] = i; } else rep[i] = r;
   }
@@ -68,31 +71,61 @@ function mainBone(g: any): ((i: number) => number) | undefined {
   };
 }
 
-const prepared = new WeakMap<any, { full: number; far: number } | null>();
+/** The head's bones of a skinned mesh: the bone called Head and everything that hangs off it. */
+function headBones(m: any): Set<number> {
+  const out = new Set<number>();
+  (m.skeleton?.bones ?? []).forEach((b: any, i: number) => { for (let q = b; q; q = q.parent) if (/head$/i.test(q.name ?? "")) { out.add(i); break; } });
+  return out;
+}
 
-/** Give a geometry its coarse range (once per geometry, shared by every clone). */
-function prepare(T: any, g: any, cellOfHeight: number): { full: number; far: number } | null {
-  if (prepared.has(g)) return prepared.get(g)!;
-  const pos = g.attributes.position;
-  if (!pos || pos.count < 300) { prepared.set(g, null); return null; }
+/** full: how much of the index is the whole body; far: how much is the coarse one, starting at `at`. */
+interface Ranges { full: number; far: number; at: number; /** How fine the coarse one is (smallBodies). */ cells: number }
+const prepared = new WeakMap<any, Ranges | null>();
+/** The same, for people who keep a proper head (farBodies headCells). */
+const preparedHead = new WeakMap<any, Ranges | null>();
+/** A geometry as it came: its own vertices and index, before any coarse range was put on the end. */
+const asLoaded = new WeakMap<any, { verts: number; index: number }>();
+
+/** Give a geometry its coarse range (once per geometry, shared by every clone). `head`: which bones are the
+ *  head's, and its own finer cube (the body's height / cells). */
+function prepare(T: any, g: any, cellOfHeight: number, head?: { bones: ReadonlySet<number>; cells: number }): Ranges | null {
+  const store = head ? preparedHead : prepared;
+  if (store.has(g)) return store.get(g)!;
+  const r = makeRange(T, g, cellOfHeight, head);
+  store.set(g, r);
+  return r;
+}
+
+function makeRange(T: any, g: any, cellOfHeight: number, head?: { bones: ReadonlySet<number>; cells: number }): Ranges | null {
+  const whole = g.attributes.position;
+  if (!whole || whole.count < 300) return null;
+  const own = asLoaded.get(g) ?? { verts: whole.count, index: g.index ? g.index.count : whole.count };
+  asLoaded.set(g, own);
+  // only the body as it came: a coarse range made earlier is behind it in the same buffers
+  const pos = own.verts === whole.count ? whole : { count: own.verts, getX: (i: number) => whole.getX(i), getY: (i: number) => whole.getY(i), getZ: (i: number) => whole.getZ(i) };
   if (!g.boundingBox) g.computeBoundingBox();
   const bb = g.boundingBox;
   const h = Math.max(bb.max.y - bb.min.y, bb.max.x - bb.min.x, bb.max.z - bb.min.z) || 1;
-  const idx = g.index ? (g.index.array as ArrayLike<number>) : null;
-  const fullCount = idx ? idx.length : pos.count;
+  const had = g.index ? (g.index.array as ArrayLike<number>) : null;
+  const idx = had && own.index < had.length ? Array.prototype.slice.call(had, 0, own.index) : had;
+  const fullCount = own.index;
   // Each coarse corner is a NEW vertex: the stand-in's place, normal and skin, but its OWN texture point. With
   // index-only clustering a corner took the stand-in's texture point too, and the kit (painted into the body's
   // picture) smeared: green and dark blotches on far shirts (28 Nov). Island seams still never merge (uv key).
   const orig: number[] = [];
   const cell = h / cellOfHeight;
+  const bone = mainBone(g);
+  const fine = h / (head?.cells ?? cellOfHeight);
+  const cellAt = head && bone ? (i: number) => (head.bones.has(bone(i)) ? fine : cell) : undefined;
   // no texture key any more (each corner keeps its own texture point); the bone key keeps limbs apart
-  const far = clusterTriangles(pos, idx, cell, mainBone(g), undefined, 20, orig);
-  if (far.length > fullCount * 0.7) { prepared.set(g, null); return null; } // not worth a second range
+  const far = clusterTriangles(pos, idx, cell, bone, undefined, 20, orig, cellAt);
+  if (far.length > fullCount * 0.7) return null; // not worth a second range
   const names = Object.keys(g.attributes);
   const morph = g.morphAttributes ?? {};
   const all0 = [...names.map((k) => g.attributes[k]), ...(Object.values(morph).flat() as any[])];
-  if (all0.some((x: any) => x.isInterleavedBufferAttribute)) { console.warn("farBodies: interleaved, skipped"); prepared.set(g, null); return null; }
-  const n0 = pos.count, m = far.length;
+  if (all0.some((x: any) => x.isInterleavedBufferAttribute)) { console.warn("farBodies: interleaved, skipped"); return null; }
+  // n0: where the new corners start (after everything already in the buffers)
+  const n0 = whole.count, m = far.length;
   /** A copy of `a` with the m new corners on the end (texture points from each corner's own vertex). */
   const grow = (a: any, own: boolean) => {
     const sz = a.itemSize;
@@ -110,21 +143,20 @@ function prepare(T: any, g: any, cellOfHeight: number): { full: number; far: num
   // showed the grass and the inside of the body through the shirt: "green and dark blotches", 28 Nov)
   {
     const sum = new Map<string, [number, number, number, number]>();
-    const key = (i: number) => `${Math.floor(pos.getX(i) / cell)},${Math.floor(pos.getY(i) / cell)},${Math.floor(pos.getZ(i) / cell)}`;
-    for (let i = 0; i < n0; i++) { const k = key(i); const e = sum.get(k) ?? [0, 0, 0, 0]; e[0] += pos.getX(i); e[1] += pos.getY(i); e[2] += pos.getZ(i); e[3]++; sum.set(k, e); }
+    const key = (i: number) => { const c = cellAt?.(i) ?? cell; return `${Math.floor(pos.getX(i) / c)},${Math.floor(pos.getY(i) / c)},${Math.floor(pos.getZ(i) / c)}${c !== cell ? "f" : ""}`; };
+    for (let i = 0; i < pos.count; i++) { const k = key(i); const e = sum.get(k) ?? [0, 0, 0, 0]; e[0] += pos.getX(i); e[1] += pos.getY(i); e[2] += pos.getZ(i); e[3]++; sum.set(k, e); }
     const P = g.attributes.position;
     for (let j = 0; j < m; j++) { const e = sum.get(key(far[j]))!; P.setXYZ(n0 + j, e[0] / e[3], e[1] / e[3], e[2] / e[3]); }
     P.needsUpdate = true;
   }
   for (const k of Object.keys(morph)) morph[k] = morph[k].map((x: any) => grow(x, false));
-  const all = new Uint32Array(fullCount + m);
-  if (idx) all.set(idx as any, 0); else for (let i = 0; i < fullCount; i++) all[i] = i;
-  for (let j = 0; j < m; j++) all[fullCount + j] = n0 + j;
+  const at = had ? had.length : fullCount;
+  const all = new Uint32Array(at + m);
+  if (had) all.set(had as any, 0); else for (let i = 0; i < fullCount; i++) all[i] = i;
+  for (let j = 0; j < m; j++) all[at + j] = n0 + j;
   g.setIndex(new T.BufferAttribute(all, 1));
   g.setDrawRange(0, fullCount);
-  const r = { full: fullCount, far: far.length };
-  prepared.set(g, r);
-  return r;
+  return { full: fullCount, far: far.length, at, cells: cellOfHeight };
 }
 
 export interface FarBodies {
@@ -135,20 +167,48 @@ export interface FarBodies {
 }
 
 /**
+ * The same coarse triangles chosen by how TALL he is in the picture, not by metres (the 3D match, 25 Dec 2026: ten men
+ * and their ink lines were 295,000 of a 364,000-triangle picture, most of them a thumbnail high). `under`: a man shorter
+ * than this many drawn pixels is drawn coarse. His own geometry is put back after each draw (other scenes share it).
+ */
+export function smallBodies(T: any, root: any, o: { under: number; cellOfHeight: number; tall?: number }) {
+  if (farBodiesOff()) return;
+  const at = new T.Vector3(), eye = new T.Vector3(), px = new T.Vector2();
+  root.traverse((m: any) => {
+    if (!m.isSkinnedMesh || m.userData.smallBody) return;
+    const r = prepare(T, m.geometry, o.cellOfHeight);
+    if (!r || r.cells < o.cellOfHeight) return; // (a crowd's much coarser body was made first: he stays whole)
+    m.userData.smallBody = true;
+    const g = m.geometry, before = m.onBeforeRender, after = m.onAfterRender;
+    m.onBeforeRender = function (this: any, ...a: any[]) {
+      const cam = a[2], d = at.setFromMatrixPosition(m.matrixWorld).distanceTo(eye.setFromMatrixPosition(cam.matrixWorld));
+      const target = a[0].getRenderTarget(), high = target ? target.height : a[0].getDrawingBufferSize(px).y;
+      if (((o.tall ?? 1.85) * cam.projectionMatrix.elements[5] * high) / (2 * Math.max(0.1, d)) < o.under) g.setDrawRange(r.at, r.far);
+      else g.setDrawRange(0, r.full);
+      return before?.apply(this, a);
+    };
+    m.onAfterRender = function (this: any, ...a: any[]) { g.setDrawRange(0, r.full); return after?.apply(this, a); };
+  });
+}
+
+/**
  * Hook every mesh of each root (the skinned body, its cloth, its hair). `far`: metres from the camera
  * beyond which a person draws the coarse range. `cellOfHeight`: the cube is the mesh's height / this.
+ * `headCells`: the head has its own finer cube (the mesh's height / this), so a far man still has a face
+ * (a football crowd a camera comes close to: +1,000 triangles a man instead of +13,000).
  */
-export function farBodies(T: any, roots: { root: any; where: () => [number, number] }[], o: { far: number; cellOfHeight?: number }): FarBodies {
-  const people = roots.map((r) => ({ ...r, isFar: false, meshes: [] as { m: any; r: { full: number; far: number } }[] }));
+export function farBodies(T: any, roots: { root: any; where: () => [number, number] }[], o: { far: number; cellOfHeight?: number; headCells?: number }): FarBodies {
+  const people = roots.map((r) => ({ ...r, isFar: false, meshes: [] as { m: any; r: Ranges }[] }));
   let full = 0, farT = 0, meshes = 0;
   if (!farBodiesOff()) for (const p of people) {
     p.root.traverse((m: any) => {
       if (!m.isMesh || !m.geometry?.attributes?.position) return;
-      const r = prepare(T, m.geometry, o.cellOfHeight ?? 46);
+      const bones = o.headCells ? headBones(m) : null;
+      const r = prepare(T, m.geometry, o.cellOfHeight ?? 46, bones?.size ? { bones, cells: o.headCells! } : undefined);
       if (!r) return;
       p.meshes.push({ m, r });
       meshes++; full += r.full / 3; farT += r.far / 3;
-      const set = () => { const g = m.geometry; if (p.isFar) g.setDrawRange(r.full, r.far); else g.setDrawRange(0, r.full); };
+      const set = () => { const g = m.geometry; if (p.isFar) g.setDrawRange(r.at, r.far); else g.setDrawRange(0, r.full); };
       const prevB = m.onBeforeRender, prevS = m.onBeforeShadow;
       m.onBeforeRender = function (...a: any[]) { set(); return prevB?.apply(this, a); };
       m.onBeforeShadow = function (...a: any[]) { set(); return prevS?.apply(this, a); };

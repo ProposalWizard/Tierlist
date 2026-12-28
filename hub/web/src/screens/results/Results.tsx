@@ -1,7 +1,7 @@
 /** What works. The finding is the headline; under it the big numbers, what to keep and rethink, and every post behind them. All of it obeys the filters. */
 import { ArrowDown, ArrowUp, Keyboard, Link2, Tags, Unplug } from "lucide-react";
 import { memo, useDeferredValue, useEffect, useMemo, useState, type ReactNode } from "react";
-import { accountName, listOf, posts, question, says } from "../../../../shared/reading";
+import { accountName, listOf, posts, question, says, sidesOf } from "../../../../shared/reading";
 import { LENGTHS, timesShort, type Dim, type Finding, type Idea } from "../../../../shared/results";
 import { Answer, Button, ButtonLink, ChoicePick, DayInput, Dialog, Empty, FilterBar, KindPick, PersonPick, Pick, SavedViews, Seg, Top, useFilters, Wait } from "../../kit";
 import { keepList } from "../../lib/back";
@@ -34,7 +34,7 @@ export default function Results() {
   useTitle("Results"); const fl = useFilters(START, QUIET), { f } = fl, { q, g, sc, r } = useSeen(f), { may } = useSpace(), narrow = useNarrow(), [heap, setHeap] = useState<Heap | null>(null), [start, setStart] = useState<Start | null>(null), [job, setJob] = useState<Job>("");
   useEffect(() => keepList("/results"));
   const open = useSame((id: string) => fl.set({ post: id })), s = useMemo<Seen | null>(() => (g && sc && r ? { g, sc, r, open } : null), [g, sc, r, open]), low = useDeferredValue(s);
-  const a = sideOf(f.rows, "hook"), b0 = sideOf(f.cols, "kind"), b = b0 === a ? (a === "kind" ? "hook" : "kind") : b0;
+  const [a, b] = sidesOf(g?.rows ?? [], sideOf(f.rows), sideOf(f.cols));
   const set = useSame(fl.set), planIt = useSame((i: Idea) => setStart({ kind: i.kind, hook: i.hook, series: i.series, audience: i.audience })), plan = may.edit ? planIt : undefined;
   const pileOf = useSame((x: Finding) => s && setHeap({ title: says(s.g, x), ids: x.rows, finding: x, start: startOf(x) })), show = useSame((title: string, ids: string[]) => setHeap({ title, ids })), sides = useSame((x: Dim, y: Dim) => fl.set({ rows: x, cols: y }));
   const account = useSame((id: string) => low && setHeap({ title: accountName(low.g, id), ids: low.r.rows.filter((x) => x.accountId === id).map((x) => x.id), account: id })), ask = useSame(() => (s ? question(s.g, s.sc, s.r, [a, b]) : ""));

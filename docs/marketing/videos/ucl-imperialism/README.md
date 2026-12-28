@@ -1,5 +1,29 @@
 # Champions League 2026/27 Imperialism
 
+**Before any 3D filming, turn these on (all are off unless asked for, found on 25 Dec 2026 on the Premier League war):**
+
+```
+export IMP_DIVE=1 IMP_WARM=1 IMP_FOUL=1 IMP_REF=1
+```
+- `IMP_DIVE=1`: the keeper dives the way the ball goes. Without it left and right are swapped: he runs past the ball's line, sometimes outside
+  the post, and then dives back through the ball (`match3d/moves/generate.mjs`). It also lets him guess right on one of three scored penalties of a shootout.
+- `IMP_WARM=1`: no flash. The first picture of a clip has no shadows yet (30% brighter) and the first one after a camera cut has a dark stand,
+  each for one picture. With this on, that picture is drawn twice and the first is thrown away (`match3d/moves/film-moves.mjs`).
+- `IMP_FOUL=1`: a red card clip shows the red card, the fouled man stays down, and the referee is seen at the VAR screen.
+- `IMP_REF=1`: the referee is never in the colour of a team or of the keeper at that end.
+- **Joining pictures into a clip: never with a list of times** (`-f concat` with `duration 0.0333`). ffmpeg rounds those to 25 a second, so one
+  picture in six is shown twice and another is lost: a stutter all the way through. `inRow()` in `video/batch3d.mjs` puts one numbered file per
+  frame in a folder and reads them with `-framerate 30`. It is always on. A new script must do the same, or send the pictures straight in
+  (`-f image2pipe -framerate 30`).
+- **Advertising boards** go dark and striped from about 40 m away. In your own build of the 3D page change `translate(0,0,.091)` to
+  `translate(0,0,.13)` after bundling, as `pl-past-present-imperialism/video/build-look3d.mjs` does. Do not change the game's file (`lib/star/style3d/real/arena.ts`).
+- **Fair men's faces** (blond, ginger, dyed blond, light brown): without a fix they have yellow brows and yellow eye rims, and from a few metres
+  away no eyes at all. The game paints everything its mask calls hair flat in the hair colour, and the line round the eyes is hair in that mask.
+  In your own build paint again after `hairM *= 1.0 - eyeRing;`: the block `dark` in `pl-past-present-imperialism/video/build-look3d.mjs`, copied as
+  it is. Do not change the game's file (`lib/star/style3d/toon/shader.ts`). Clips that are already filmed: `node batch3d.mjs <seed> --faces=40` throws
+  away only those from before the new page where such a face is over 40 pixels high at 1080p, `--faces=0` only counts them.
+- Clips filmed before 25 Dec 2026 have all of these faults: film them again, do not mix old and new.
+
 36 real league-phase clubs on one map. A wheel picks the attacker, an arrow picks the target,
 one match decides it, the winner takes the land and steals a player. Last club standing wins.
 

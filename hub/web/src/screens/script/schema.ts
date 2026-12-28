@@ -31,14 +31,14 @@ const Code = Mark.create({
   addKeyboardShortcuts() { return { "Mod-e": () => this.editor.commands.toggleMark("code") }; },
 });
 
-/** Only web addresses, email addresses and things in the hub can be linked to. */
+/** Only web addresses, email addresses and things in the hub can be linked to. Any other address somebody saved stays in the text as it is written, but it never becomes a link. */
 export const mayLink = (href: string) => isWeb(href) || !!readAddress(href);
 const Link = Mark.create({
   name: "link", inclusive: false, priority: 1000,
   addAttributes: () => ({ href: { default: null }, title: { default: null }, picture: { default: false, rendered: false } }),
   parseHTML: () => [{ tag: "a[href]", getAttrs: (el) => (mayLink(el.getAttribute("href")!.trim()) ? null : false) }],
   // Nothing happens by itself when it is pressed while writing: the editor shows where it goes and offers to open it.
-  renderHTML: ({ HTMLAttributes }) => ["a", mergeAttributes(HTMLAttributes, { rel: "noreferrer nofollow" }), 0],
+  renderHTML: ({ mark, HTMLAttributes }) => (mayLink(String(mark.attrs.href)) ? ["a", mergeAttributes(HTMLAttributes, { rel: "noreferrer nofollow" }), 0] : ["span", 0]),
 });
 
 /** An example, one of our videos, a whiteboard, a page or a file, on its own line. Its name is what a Claude reads. */

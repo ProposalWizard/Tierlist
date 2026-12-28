@@ -2,7 +2,7 @@
  "id": "arc-the-haircut",
  "title": "Same haircut",
  "owner": "kid",
- "summary": "The youngest lad turns up with your haircut, exactly. Weeks later he scores his first goal and does your celebration. Next season he's got a new look, and later someone at his new club has copied him.",
+ "summary": "The youngest lad walks in with your haircut. It's just a haircut, he says. He didn't show anybody a photo. He asked for it a bit thicker at the front.",
  "size": "small",
  "about": {
   "who": [
@@ -14,11 +14,13 @@
   ]
  },
  "start": {
-  "chance": 0.0093,
+  "chance": 0.0115,
   "tier": "common",
   "stage": "veteran",
   "when": [
-   "age>=29"
+   "age>=29",
+   "!phase:run-in",
+   "!phase:over"
   ]
  },
  "shape": {
@@ -45,29 +47,29 @@
   {
    "id": "the-twins",
    "title": "The twins",
-   "text": "He copied your haircut, you took it as a compliment, and the lads still call you the twins."
+   "text": "They still call you the twins. Last week somebody asked if you were his dad."
   },
   {
    "id": "his-own-look",
    "title": "His own look",
-   "text": "You laughed at him in front of everyone. He's had his own look ever since."
+   "text": "There's only two people with that haircut now. The other one's nine."
   },
   {
    "id": "passed-on",
    "title": "Passed on",
-   "text": "The kid who copied your haircut has a kid copying his now. He told him it looked better on him, because you told him that."
+   "text": "There's a lad of nine with his haircut, and {kid.short} told him it looks better on him. He's told everybody he thought of that himself."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "hcut-1-cut",
-   "title": "Monday morning",
+   "title": "Just a haircut",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hcut-1-cut",
-    "title": "Monday morning",
+    "title": "Just a haircut",
     "category": "teammates",
     "place": "compound:changing-room",
     "size": "small",
@@ -81,7 +83,7 @@
      ]
     },
     "setup": [
-     "{kid.name} walks into the dressing room with your haircut. Exactly yours, down to the line shaved in on the left. The room goes quiet for one second and then it goes up."
+     "The whole dressing room's gone quiet. {kid.short}'s just walked in with your haircut. It's your exact haircut, with the line and everything."
     ],
     "talk": {
      "start": "h1",
@@ -89,30 +91,31 @@
       "h1": {
        "who": "kid",
        "say": [
-        "He's gone red to the ears. \"It's a coincidence. My barber just does this one.\""
+        "\"What?\" he says. He's gone red. \"It's just a haircut. He does this one for loads of people. I didn't show him a photo or anything.\""
        ],
        "replies": [
+        {
+         "id": "photo",
+         "label": "\"Did you show him a photo?\"",
+         "tone": "calm",
+         "goto": "h2"
+        },
         {
          "id": "praise",
          "label": "\"Looks better on you.\"",
          "tone": "kind",
-         "end": "praised"
-        },
-        {
-         "id": "joke",
-         "label": "\"My barber charges extra for that line, you know.\"",
-         "tone": "confident",
-         "end": "joked"
+         "end": "praised",
+         "told": "better-on-you"
         },
         {
          "id": "mock",
          "label": "\"Do you want my boots as well?\"",
          "tone": "cold",
-         "goto": "h2"
+         "goto": "h3"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Get your phone out.",
          "silent": true,
          "end": "nothing"
         }
@@ -121,18 +124,45 @@
       "h2": {
        "who": "kid",
        "say": [
-        "The room laughs harder. He's looking at the floor."
+        "\"…Only a small one. He had to zoom in. He said did I want it thin at the front as well, like yours.\" The room goes up. \"I said no. I said normal.\""
+       ],
+       "replies": [
+        {
+         "id": "praise2",
+         "label": "\"Looks better on you, then.\"",
+         "tone": "kind",
+         "end": "praised",
+         "told": "better-on-you"
+        },
+        {
+         "id": "thin",
+         "label": "\"Thin at the front?\"",
+         "tone": "humble",
+         "end": "joked"
+        },
+        {
+         "id": "more2",
+         "label": "\"Get him a bib. He's me on Saturday.\"",
+         "tone": "cold",
+         "end": "mocked"
+        }
+       ]
+      },
+      "h3": {
+       "who": "kid",
+       "say": [
+        "\"No, I'm all right for boots.\" Somebody throws him a pair. They're yours. He's stood there holding them."
        ],
        "replies": [
         {
          "id": "back",
-         "label": "\"I'm joking. It's a good cut.\"",
+         "label": "\"Give them here. It's a good cut.\"",
          "tone": "kind",
          "end": "joked"
         },
         {
          "id": "more",
-         "label": "\"Next week he'll be wearing my aftershave.\"",
+         "label": "\"He'll want my car next.\"",
          "tone": "cold",
          "end": "mocked"
         }
@@ -142,7 +172,7 @@
      "ends": {
       "praised": [
        {
-        "text": "He sits a bit taller for the rest of the day.",
+        "text": "\"D'you think?\" He looks at himself in the back of a spoon all the way through dinner.",
         "npc": [
          {
           "slot": "kid",
@@ -166,7 +196,7 @@
       ],
       "joked": [
        {
-        "text": "He laughs with everyone else. By lunch they're calling you two the twins.",
+        "text": "They're calling you the twins by dinner. Somebody's taken one of the pair of you from behind. You can tell which one's you. It's the one you can see the lights through.",
         "effects": {
          "team": 2
         },
@@ -193,9 +223,9 @@
       ],
       "mocked": [
        {
-        "text": "He wears a beanie for the rest of the week, indoors.",
+        "text": "The room goes up again. He laughs as well. The next day he's got a hat on, and the day after that. It's boiling in there.",
         "effects": {
-         "team": -1
+         "team": 1
         },
         "npc": [
          {
@@ -221,10 +251,11 @@
       ],
       "nothing": [
        {
-        "text": "Somebody puts a photo of the two of you side by side in the group chat.",
+        "text": "It's in the group chat before he's sat down. The two of you, side by side. He's the first one to put a thumb on it.",
         "npc": [
          {
-          "slot": "kid"
+          "slot": "kid",
+          "bond": 2
          }
         ],
         "arc": {
@@ -249,12 +280,12 @@
      }
     ]
    },
-   "hint": "The kid has a new haircut",
+   "hint": "The kid has had his hair done",
    "cutscene": "cs-dressing-room"
   },
   {
    "id": "hcut-1b-goal",
-   "title": "His first goal",
+   "title": "The finger",
    "stage": "3d",
    "after": {
     "beat": "hcut-1-cut",
@@ -265,9 +296,9 @@
    },
    "event": {
     "id": "arc-hcut-1b-goal",
-    "title": "His first goal",
+    "title": "The finger",
     "category": "teammates",
-    "place": "training:corridor",
+    "place": "training:pitch",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -275,23 +306,24 @@
     "speaker": "kid",
     "trigger": {
      "when": [
-      "after-match"
+      "arrive:training"
      ]
     },
     "setup": [
-     "{kid.name} comes off the bench and scores his first goal for the club, a scuffed one off his shin. Then he does your celebration, exactly, down to the finger at the end.",
-     "{if arc.path=='mean'}He does it facing you. You can't tell if it's a compliment.{/if}"
+     "Five-a-side, last thing. {kid.short} gets one in off his shin, and he does your celebration. All of it. He does the finger.",
+     "{if arc.path=='mean'}He does it right in front of you. He's got his hat on.{/if}",
+     "\"What?\" he says. \"It's just what came out.\""
     ],
     "choices": [
      {
       "id": "with",
-      "label": "Run over and do it with him.",
+      "label": "Do it with him.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "You both do it in front of the away end. It's on the club's channel by the time you're in the shower, and his mum sends him forty hearts.",
+        "text": "The two of you, side by side, in bibs. Your knee clicks on the finger bit. \"Does it always do that?\" he says. Everybody heard it.",
         "effects": {
-         "team": 2
+         "team": 1
         },
         "npc": [
          {
@@ -312,31 +344,33 @@
          "set": {
           "mid": "together"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      },
      {
-      "id": "clap",
-      "label": "Clap him from halfway.",
-      "tone": "calm",
+      "id": "fix",
+      "label": "\"The finger's wrong.\"",
+      "tone": "honest",
       "outcomes": [
        {
-        "text": "He looks over for you after. You clap again. He seems to think that'll do.",
+        "text": "You show him the finger. He does it again. You show him again. You look round, and everybody's gone in, and the gaffer's stood at his window with a cup of tea.",
+        "effects": {
+         "boss": -2
+        },
         "npc": [
          {
           "slot": "kid",
-          "bond": 2,
-          "respect": 2
+          "bond": 6,
+          "respect": 4,
+          "grudge": -2
          }
         ],
         "arc": {
          "set": {
           "mid": "clap"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      },
@@ -346,11 +380,12 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You say it with a smile in the dressing room. He laughs. He doesn't do it again.",
+        "text": "\"Yeah. No, course.\" He gets another one ten minutes later. He just stands there. He doesn't know what to do with his arms.",
         "npc": [
          {
           "slot": "kid",
           "bond": -4,
+          "respect": 1,
           "grudge": 4
          }
         ],
@@ -365,8 +400,7 @@
          "set": {
           "mid": "own"
          }
-        },
-        "cutscene": "cs-park-walk"
+        }
        }
       ]
      }
@@ -383,23 +417,23 @@
      }
     ]
    },
-   "hint": "The kid might get his chance"
+   "hint": "Five-a-side, and the kid's scored"
   },
   {
    "id": "hcut-2-new",
-   "title": "A new look",
+   "title": "Quarter past four",
    "stage": "3d",
    "after": {
     "beat": "hcut-1-cut",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     14
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-hcut-2-new",
-    "title": "A new look",
+    "title": "Quarter past four",
     "category": "teammates",
     "place": "compound:changing-room",
     "size": "small",
@@ -413,25 +447,106 @@
      ]
     },
     "setup": [
-     "{if arc.path=='nice'}{kid.short} comes in with bleached hair. He goes straight to your peg. \"Don't. I know. You first next time, though?\"{/if}",
-     "{if arc.path=='mean'}{kid.short} has grown his hair long and tied it back. He walks past your peg without looking.{/if}"
+     "{if !sameClub && arc.path=='nice'}It's a new club, and a new peg. {kid.short}'s still found it.{/if}{if !sameClub && arc.path=='mean'}You're back at your old place, handing your tracksuit in.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "matching",
-      "label": "{if arc.path=='nice'}\"Book us both in.\"{/if}{if arc.path=='mean'}\"It suits you, that.\"{/if}",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.path=='mean'",
+      "then": "m1",
+      "else": "n1"
+     },
+     "nodes": {
+      "n1": {
+       "who": "kid",
+       "say": [
+        "{kid.short} comes in with his hair gone white. He comes straight over to your peg. \"Don't say anything. I'm back in at four for the ends. He's got a quarter past.\" He doesn't go away. \"I'm only saying he's got a quarter past.\""
+       ],
+       "replies": [
+        {
+         "id": "matching",
+         "label": "\"Quarter past?\"",
+         "tone": "kind",
+         "end": "white"
+        },
+        {
+         "id": "old",
+         "label": "\"I'm too old for a quarter past.\"",
+         "tone": "calm",
+         "end": "old"
+        },
+        {
+         "id": "ends",
+         "label": "\"What's he doing to the ends?\"",
+         "tone": "calm",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "kid",
+       "say": [
+        "\"Dunno. He just said ends.\" He's picking at your name on the peg. \"It only hurts for about an hour.\""
+       ],
+       "replies": [
+        {
+         "id": "matching2",
+         "label": "\"Go on, then. Quarter past.\"",
+         "tone": "reckless",
+         "end": "white"
+        },
+        {
+         "id": "old2",
+         "label": "\"An hour? No.\"",
+         "tone": "honest",
+         "end": "old"
+        }
+       ]
+      },
+      "m1": {
+       "who": "kid",
+       "say": [
+        "{kid.short}'s had it all off, right down to the skin. \"It's just easier,\" he says. Nobody's asked him."
+       ],
+       "replies": [
+        {
+         "id": "suits",
+         "label": "\"Suits you.\"",
+         "tone": "kind",
+         "end": "suits"
+        },
+        {
+         "id": "nowt",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "nowt"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "white": [
        {
-        "if": "arc.path=='nice'",
-        "text": "You both turn up bleached on the Monday. The gaffer looks at the pair of you and goes back into his office.",
+        "if": "!sameClub",
+        "text": "You come out white, the pair of you. \"It's the twins,\" says the barber. {kid.short}'s only got to drive home. You've got the team photo at your new place in the morning.",
         "effects": {
-         "team": 3
+         "fans": 1
         },
         "npc": [
          {
           "slot": "kid",
-          "bond": 6,
+          "bond": 8,
           "respect": 2
          }
         ],
@@ -443,15 +558,9 @@
          }
         ],
         "arc": {
-         "end": "the-twins",
          "set": {
           "ended": "the-twins"
-         },
-         "next": "hcut-3-passed",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         }
         },
         "book": {
          "tag": "matching-hair",
@@ -459,7 +568,56 @@
         }
        },
        {
-        "text": "He stops. \"Cheers.\" It's the first thing he's said to you in a year.",
+        "text": "You come in white, the pair of you. \"It's the twins,\" says somebody. The gaffer goes back in his office and you hear the key. His grows out in a month. Yours is still there at your cousin's wedding.",
+        "effects": {
+         "team": 2,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "got-matching-hair",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "the-twins"
+         }
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
+        }
+       }
+      ],
+      "old": [
+       {
+        "text": "\"Yeah, no, I said that. I said to him, he'll be too old.\" He means it nicely. He goes on his own.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2,
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "his-own-look"
+         }
+        }
+       }
+      ],
+      "suits": [
+       {
+        "text": "He stops. He puts his hand on the top of his head, to check. \"It's freezing,\" he says.",
         "npc": [
          {
           "slot": "kid",
@@ -469,100 +627,48 @@
          }
         ],
         "arc": {
-         "end": "his-own-look",
          "set": {
           "ended": "his-own-look"
-         },
-         "next": "hcut-3-passed",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         }
         }
        }
-      ]
-     },
-     {
-      "id": "nothing",
-      "label": "Say nothing.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "nowt": [
        {
-        "if": "arc.path=='nice'",
-        "text": "{if arc.path=='nice'}He bleaches it on his own and you get it done the week after anyway.{/if}",
+        "text": "He sits down at the far end. There's a line round the back of his neck where the hair used to be.",
         "npc": [
          {
           "slot": "kid",
-          "bond": 2
+          "bond": -2
          }
         ],
         "arc": {
-         "end": "the-twins",
-         "set": {
-          "ended": "the-twins"
-         },
-         "next": "hcut-3-passed",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        },
-        "book": {
-         "tag": "matching-hair",
-         "strength": 2
-        }
-       },
-       {
-        "text": "He sits at the other end of the dressing room, where he's sat all season.",
-        "npc": [
-         {
-          "slot": "kid"
-         }
-        ],
-        "arc": {
-         "end": "his-own-look",
          "set": {
           "ended": "his-own-look"
-         },
-         "next": "hcut-3-passed",
-         "afterWeeks": [
-          40,
-          60
-         ]
+         }
         }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kid",
-      "pick": "squad",
-      "where": [
-       "age<=20"
-      ],
-      "order": "youngest"
-     }
-    ]
+    }
    },
-   "hint": "Next season, he's got a new look"
+   "hint": "The kid's been back to the barber's"
   },
   {
    "id": "hcut-3-passed",
-   "title": "Passed on",
+   "title": "A small lad with his dad",
    "stage": "phone",
    "after": {
     "beat": "hcut-2-new",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     10
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-hcut-3-passed",
-    "title": "Passed on",
+    "title": "A small lad with his dad",
     "category": "teammates",
     "place": "home:sofa",
     "size": "small",
@@ -576,17 +682,22 @@
      ]
     },
     "setup": [
-     "{kid.short} has moved on to a bigger club. He sends you a photo from their dressing room: a sixteen-year-old with his haircut, exactly, down to the line shaved in on the left."
+     "{kid.short} texts you a photo. It's the car park, and a lad of about nine, holding his dad's hand.",
+     "{if arc.path=='nice'}The lad's hair's been done white. The dad doesn't look happy.{/if}{if arc.path=='mean'}The lad's got no hair at all. The dad doesn't look happy.{/if}",
+     "\"look\"",
+     "\"LOOK\"",
+     "\"hes got my hair\"",
+     "\"what do i say to him\""
     ],
     "choices": [
      {
       "id": "tell",
-      "label": "\"Tell him it looks better on him.\"",
+      "label": "\"say it looks better on him\"",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='nice'",
-        "text": "He sends back: \"Already did. Told him who told me.\" The sixteen-year-old is grinning behind him in the next photo.",
+        "if": "told(better-on-you)",
+        "text": "\"thats what you said to me\" Then nothing for ten minutes. Then another photo. The lad's looking at himself in {kid.short}'s wing mirror.",
         "npc": [
          {
           "slot": "kid",
@@ -606,13 +717,40 @@
         }
        },
        {
-        "text": "He reads it and doesn't answer for an hour. Then: \"You never said that to me.\"",
+        "if": "arc.ended=='the-twins'",
+        "text": "\"ooh thats good\" Then another photo. The lad's looking at himself in {kid.short}'s wing mirror.",
         "npc": [
          {
           "slot": "kid",
-          "bond": 6,
-          "respect": 2,
-          "grudge": -6
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-twins"
+        }
+       },
+       {
+        "if": "arc.path=='nice'",
+        "text": "\"ooh thats good\" Then another photo. The lad's looking at himself in {kid.short}'s wing mirror.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "his-own-look"
+        }
+       },
+       {
+        "text": "It says he's typing. It says it for ages. \"yeah ok\" he puts. Then \"you never said that to me\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2,
+          "grudge": -4
          }
         ],
         "arc": {
@@ -623,15 +761,12 @@
      },
      {
       "id": "laugh",
-      "label": "Send a laughing face.",
+      "label": "\"its just a haircut\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='nice'",
-        "text": "He sends one back, then a photo of the two of you bleached, from the old days.",
-        "effects": {
-         "team": 3
-        },
+        "if": "arc.path=='nice' && arc.ended=='the-twins'",
+        "text": "\"thats what I said\" Then a photo of him and the lad, both of them white, both of them doing the finger. The dad's not in that one.",
         "npc": [
          {
           "slot": "kid",
@@ -639,27 +774,30 @@
           "respect": 2
          }
         ],
-        "remember": [
-         {
-          "slot": "kid",
-          "tag": "got-matching-hair",
-          "strength": 2
-         }
-        ],
         "arc": {
          "end": "the-twins"
-        },
-        "book": {
-         "tag": "matching-hair",
-         "strength": 2
         }
        },
        {
-        "text": "A thumbs up. That's all.",
+        "if": "arc.path=='nice'",
+        "text": "\"thats what I said\" Then \"nobody believed me either\"",
         "npc": [
          {
           "slot": "kid",
-          "bond": 2
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "his-own-look"
+        }
+       },
+       {
+        "text": "Two blue ticks. That's all you get.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
          }
         ],
         "arc": {
@@ -681,7 +819,7 @@
      }
     ]
    },
-   "hint": "A photo from the kid"
+   "hint": "The kid has sent you a photo"
   }
  ]
 }

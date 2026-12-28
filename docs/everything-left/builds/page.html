@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All builds so far</title>
+<meta name="claude:search" content="Every build from the Knowitball Everything Left list, N to Z, as picture tiles. Tap a tile for the before and after picture or clip, answer one question, and move to the next. Answers can be copied into the chat.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0b100e);--card:light-dark(#fff,#141d18);--card2:light-dark(#e6eee9,#1d2b24);--line:light-dark(#d3ded8,#2a3b32);--ink:light-dark(#0e1613,#f2f7f4);--ink2:light-dark(#40564c,#a9bfb3);--green:light-dark(#0b7a43,#3ddc84);--amber:light-dark(#8a5c00,#f5b942)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 70px}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.05;letter-spacing:-.025em;margin:32px 0 8px}
+.sub,h2+p{color:var(--ink2);margin:0 0 14px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.nums b{display:block;font-size:32px;line-height:1.05}.nums span{font-size:13.5px;line-height:1.25;display:block;color:var(--ink2);margin-top:4px}
+h2{font-size:22px;line-height:1.2;margin:38px 0 4px}
+button,textarea{font:inherit;color:inherit}
+.big,.ans button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-weight:700;padding:0 14px;cursor:pointer}
+.big{width:100%}.go{background:var(--green);color:var(--bg);border-color:transparent}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 0 10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.tile i{width:100%;aspect-ratio:4/3;background:var(--card2) center/cover;border-bottom:1px solid var(--line)}
+.tile b{padding:9px 10px 2px;font-size:15px;line-height:1.3}.tile span{padding:0 10px;margin-top:auto;font-size:13.5px;color:var(--ink2)}.tile span.a{color:var(--green);font-weight:700}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(96vw,600px);height:94dvh;max-height:94dvh;overflow:hidden}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#000c}
+.top{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}.top span{flex:1;color:var(--ink2);font-size:14px}.top button{width:44px;height:44px;border:0;border-radius:10px;background:var(--card2);font-size:20px;cursor:pointer}
+.mid{flex:1;overflow-y:auto;padding:16px}.mid h3{margin:0 0 6px;font-size:22px;line-height:1.2}.mid p{margin:0 0 12px}
+.mid img,.mid video{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}.mid video{max-height:68dvh;background:#000}
+figure{margin:0 0 14px}figcaption{font-size:14px;color:var(--ink2);margin-top:5px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.one{max-width:320px;margin:auto}
+.k{font-size:14px;color:var(--ink2)}
+.bot{border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom))}.bot p{margin:0 0 8px;font-weight:700}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ans button{line-height:1.2}.ans button[aria-pressed=true]{background:var(--green);color:var(--bg)}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px;font-size:16px;min-height:76px}label{display:block;font-weight:700;margin-bottom:5px}
+#said{margin-top:8px}
+</style></head><body><div class="wrap">
+<h1>All builds so far</h1>
+<p class="sub">The N to Z half of the list, up to 25 December. All of it is on the Harry branch. None of it is live.</p>
+<div class="nums" id="nums"></div>
+<button class="big go" id="start"></button>
+<h2>Need your answer</h2><p>Tap one to see it. Each has one question.</p><div class="tiles" id="items"></div>
+<button class="big go" id="copy" style="margin-top:14px">Copy my answers</button><div id="said" role="status"></div>
+<h2>Fixed, nothing needed</h2><p>Faults that are gone. Tap for before and after.</p><div class="tiles" id="fixed"></div>
+<h2>Switched on because you said yes</h2><p>The faster feed, and the pack of small bug fixes (W26).</p><div class="tiles" id="on"></div>
+</div>
+<dialog id="dlg" aria-label="One build"><div class="top"><span id="pos"></span><button id="shut" aria-label="Close">✕</button></div><div class="mid" id="mid"></div><div class="bot" id="bot"></div></dialog>
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const L={items:D.items,fixed:D.fixed,on:D.on};let S={};try{S=JSON.parse(localStorage.getItem('kib-builds')||'{}')}catch{}
+const save=()=>{try{localStorage.setItem('kib-builds',JSON.stringify(S))}catch{}},done=()=>D.items.filter(i=>S[i.id]?.a).length;
+const paint=()=>{const n=done(),t=D.items.length;$('nums').innerHTML=[[t-n,'need your answer'],[D.fixed.length,'fixed, nothing needed'],[2,'switched on for you']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+$('start').textContent=n===0?'Go through them one by one':n<t?`Carry on (${n} of ${t} answered)`:'All answered. Look again';
+for(const g in L)$(g).innerHTML=L[g].map((x,i)=>`<button class="tile" data-g="${g}" data-i="${i}"><i style="background-image:url(img/${e(x.i)})${x.pos?`;background-position:center ${x.pos}`:''}"></i><b>${e(x.t)}</b><span class="${S[x.id]?.a?'a':''}">${x.id}${S[x.id]?.a?' · '+e(S[x.id].a):''}</span></button>`).join('')};
+let G,N;const fig=(s,c)=>`<figure>${s}${c?`<figcaption>${e(c)}</figcaption>`:''}</figure>`,img=(p,c,t)=>fig(`<img src="img/${e(p)}" alt="${e(t)}">`,c);
+const media=x=>x.m?x.m.map(m=>m.v?fig(`<video controls playsinline preload="none" poster="img/${e(m.v)}.jpg" src="clips/${e(m.v)}.mp4"></video>`,m.c):img(m.p,'',x.t)).join(''):x.b?`<div class="pair">${img(x.b,'Before',x.t)}${img(x.a,'After',x.t)}</div>`:`<div class="one">${img(x.a,'Now',x.t)}</div>`;
+const bot=()=>{const x=L[G][N],last=N===L[G].length-1,nx=`<button class="big${x.q?'':' go'}" id="next" style="margin-top:8px">${last?'Finish':'Next'}</button>`;$('bot').innerHTML=(x.q?`<p>${e(x.q)}</p><div class="ans">${[x.y,x.n].map(a=>`<button data-a="${e(a)}" aria-pressed="${S[x.id]?.a===a}">${e(a)}</button>`).join('')}</div>`:'')+nx};
+const show=(g,n)=>{G=g;N=n;const x=L[g][n];$('pos').textContent=`${x.id} · ${n+1} of ${L[g].length}`;$('mid').innerHTML=`<h3>${e(x.t)}</h3><p>${e(x.s)}</p>${media(x)}<p class="k">How it was checked: ${e(x.k)}</p>${x.q?`<label for="note">Anything to change?</label><textarea id="note" placeholder="Optional"></textarea>`:''}`;if(x.q)$('note').value=S[x.id]?.n||'';bot();if(!$('dlg').open)$('dlg').showModal();$('mid').scrollTop=0};
+document.querySelector('.wrap').addEventListener('click',v=>{const b=v.target.closest('.tile');if(b)show(b.dataset.g,+b.dataset.i)});
+$('start').addEventListener('click',()=>show('items',Math.max(0,D.items.findIndex(i=>!S[i.id]?.a))));
+$('mid').addEventListener('input',v=>{if(v.target.id==='note'){const k=L[G][N].id;S[k]={...S[k],n:v.target.value};save()}});
+$('bot').addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const k=L[G][N].id;if(b.dataset.a){S[k]={...S[k],a:S[k]?.a===b.dataset.a?'':b.dataset.a};save();paint();bot()}else N<L[G].length-1?show(G,N+1):$('dlg').close()});
+$('shut').addEventListener('click',()=>$('dlg').close());$('dlg').addEventListener('close',()=>{$('mid').innerHTML='';paint()});
+$('copy').addEventListener('click',async()=>{const t=D.items.filter(i=>S[i.id]?.a||S[i.id]?.n).map(i=>`${i.id} ${i.t}: ${S[i.id].a||'no answer'}${S[i.id].n?'. '+S[i.id].n:''}`).join('\n');if(!t){$('said').textContent='No answers yet.';return}try{await navigator.clipboard.writeText('My answers\n'+t);$('said').textContent='Copied. Paste it into the chat.'}catch{$('said').innerHTML='<textarea aria-label="Your answers"></textarea>';$('said').firstChild.value=t;$('said').firstChild.select()}});
+paint();
+}</script></body></html>

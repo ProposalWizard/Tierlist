@@ -120,7 +120,7 @@ export interface CaughtConsequence {
   suspensionWeeks: number;
 }
 
-function consequenceFor(act: CorruptAct, amountInvolved: number): CaughtConsequence {
+export function consequenceFor(act: CorruptAct, amountInvolved: number): CaughtConsequence {
   // The cap is a whole top-flight SEASON'S income (38 weeks) — the most
   // money the game can take off you in one go without simply ending the
   // career, and derived off the ladder rather than left as the ★100,000,000

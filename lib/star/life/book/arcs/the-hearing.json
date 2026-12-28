@@ -1,8 +1,8 @@
 {
  "id": "arc-the-hearing",
- "title": "The hearing",
+ "title": "Was that on?",
  "owner": "manager",
- "summary": "The fixer who texted you is in front of the league. They want you as a witness, in a room in London with a long table, and his lawyer is going to say you were in on it. The gaffer will drive you.",
+ "summary": "The man from the texts has got himself a lawyer, and you've got to go to London and say it all again. There's a long table and a microphone. The gaffer's driving you down. He wants to know if you've been to the toilet.",
  "size": "medium",
  "about": {
   "who": [
@@ -43,13 +43,13 @@
  "ends": [
   {
    "id": "the-truth-told",
-   "title": "The truth told",
-   "text": "You gave evidence at the fixer's hearing and his lawyer couldn't move you. He got eight years."
+   "title": "The witness was clear",
+   "text": "They could hear you in the end. He got eight years."
   },
   {
    "id": "the-bad-day",
-   "title": "The bad day",
-   "text": "You gave evidence at the fixer's hearing and his lawyer made a mess of you. He got four years, and the papers asked about you for a month."
+   "title": "The Wednesday",
+   "text": "He got four years. You still go over it, in the bath. It was the Wednesday."
   }
  ],
  "promises": {},
@@ -76,7 +76,9 @@
      ]
     },
     "setup": [
-     "A room in London with a long table and water jugs nobody touches. The man who texted you is at the far end in a suit that doesn't fit him. His lawyer smiles at you like you're old friends."
+     "It's a room in London with a long table and a microphone. The man from the texts is at the far end, in a suit that's too big for him. He does you a little wave.",
+     "{if told(arc-unknown-number:sent-gaffer)}His lawyer's got a lovely voice. \"So you kept it. Well, now. Why would anybody KEEP it?\"{/if}",
+     "{if told(arc-unknown-number:to-gaffer-late)}His lawyer's got a lovely voice. \"So you got rid of the first one. Well, now. Why would anybody get RID of it?\"{/if}"
     ],
     "talk": {
      "start": "a",
@@ -84,28 +86,46 @@
       "a": {
        "who": "manager",
        "say": [
-        "The gaffer drove you down at five. In the corridor he says, \"Just say what happened. Slow. He wants you to rush.\"",
-        "The lawyer: \"You kept the number live for three weeks. Why would an innocent man do that?\"",
-        "{if told(arc-unknown-number:sent-gaffer)}\"You sent me that text the night it came. Tell them that.\"{/if}{if told(arc-unknown-number:to-gaffer-late)}\"You brought me the lot in the end. Tell them that, slow.\"{/if}"
+        "The gaffer's sat behind you. He's not meant to talk. \"Right. Go slow. He wants you to go quick. Have you been to the toilet?\""
+       ],
+       "replies": [
+        {
+         "id": "been",
+         "label": "\"Yeah. I went at the services.\"",
+         "tone": "calm",
+         "goto": "b"
+        },
+        {
+         "id": "wave",
+         "label": "\"Look. He's WAVING at me.\"",
+         "tone": "honest",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "manager",
+       "say": [
+        "You do the whole thing, right from the start. It takes four minutes. Nobody's writing anything down. \"It's not ON,\" the gaffer says. \"The microphone. It's not been on. Oh, for God's sake. You'll have to do it again.\""
        ],
        "replies": [
         {
          "id": "slow",
-         "label": "Answer slowly, every date.",
+         "label": "Do it again, slower.",
          "tone": "calm",
          "end": "slow",
          "told": "slow-dates"
         },
         {
          "id": "angry",
-         "label": "\"Because the league asked me to.\"",
+         "label": "Do it again, a lot louder.",
          "tone": "fiery",
          "end": "angry",
          "told": "league-asked"
         },
         {
          "id": "rush",
-         "label": "Answer fast, to get it over.",
+         "label": "Do it again, quick.",
          "tone": "reckless",
          "end": "rush",
          "told": "rushed"
@@ -116,9 +136,10 @@
      "ends": {
       "slow": [
        {
-        "text": "Forty minutes. The lawyer gets nothing. The gaffer buys you a pasty at the services and doesn't say a word all the way home, in a good way.",
+        "text": "It takes an hour. \"And then what did you do?\" says the lawyer. \"I had my tea,\" you say. He goes through his papers, and he sits down. The gaffer gets you a pasty on the way home.",
         "effects": {
-         "reputation": 3
+         "reputation": 3,
+         "energy": -6
         },
         "npc": [
          {
@@ -131,13 +152,12 @@
          "set": {
           "path": "slow"
          }
-        },
-        "cutscene": "cs-quiet-moment"
+        }
        }
       ],
       "angry": [
        {
-        "text": "It's true, and it's on the record, and the papers lead with you shouting.",
+        "text": "It's on now. It's very on. They can hear you in the café over the road. HE SAID HIYA, it says, on the front of the paper.",
         "effects": {
          "reputation": 1,
          "fame": 2
@@ -152,13 +172,12 @@
          "set": {
           "path": "angry"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "rush": [
        {
-        "text": "You get two dates wrong. The lawyer is very polite about it. You feel sick on the train.",
+        "text": "\"So that was the Tuesday,\" says the lawyer. \"No, the Wednesday,\" you say. \"Only you've just said the Tuesday.\" He's ever so nice about it. He gets you a glass of water.",
         "effects": {
          "reputation": -2
         },
@@ -172,8 +191,7 @@
          "set": {
           "path": "rush"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ]
      }
@@ -191,11 +209,11 @@
      }
     ]
    },
-   "hint": "The league want you as a witness"
+   "hint": "You're off to London, first thing"
   },
   {
    "id": "hrg-2-verdict",
-   "title": "The verdict",
+   "title": "Page nineteen",
    "stage": "phone",
    "after": {
     "beat": "hrg-1-room",
@@ -207,7 +225,7 @@
    "n": 2,
    "event": {
     "id": "arc-hrg-2-verdict",
-    "title": "The verdict",
+    "title": "Page nineteen",
     "category": "media",
     "place": "home",
     "size": "small",
@@ -221,10 +239,7 @@
      ]
     },
     "setup": [
-     "A season on. The league's verdict is on every phone in the dressing room.",
-     "{if told(slow-dates)}{manager.short} catches your eye: \"Slow, you were. Every date.\"{/if}",
-     "{if told(league-asked)}{manager.short} catches your eye: \"You told them the league asked you. It's on the record.\"{/if}",
-     "{if told(rushed)}{manager.short} catches your eye: \"Whatever it says, you turned up.\"{/if}"
+     "It's taken them a year. It's on everybody's phone at once, in the dressing room. It's a hundred and four pages."
     ],
     "choices": [
      {
@@ -233,8 +248,8 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='slow' || arc.path=='angry'",
-        "text": "Eight years. Your evidence is in paragraph four, and nobody could move it.",
+        "if": "arc.path=='slow'",
+        "text": "He's not to go near a football ground for eight years. You're on page nineteen. THE WITNESS WAS CLEAR, it says.",
         "npc": [
          {
           "slot": "manager",
@@ -257,7 +272,31 @@
         }
        },
        {
-        "text": "Four years. Paragraph four says a witness was \"confused\". You read it six times.",
+        "if": "arc.path=='angry'",
+        "text": "He's not to go near a football ground for eight years. You're on page nineteen. THE WITNESS WAS VERY CLEAR, it says.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "respect": 4
+         }
+        ],
+        "effects": {
+         "reputation": 2
+        },
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "stood-up-at-the-hearing",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-truth-told"
+        }
+       },
+       {
+        "text": "He's not to go near a football ground for four years. They'd wanted eight. You're on page nineteen. THE WITNESS WAS HELPFUL, it says, ABOUT SOME OF THE DAYS.",
         "effects": {
          "reputation": -2
         },
@@ -282,12 +321,12 @@
      },
      {
       "id": "dont",
-      "label": "Don't read it. Train.",
+      "label": "Put your phone in your boot.",
       "tone": "humble",
       "outcomes": [
        {
-        "if": "arc.path=='slow'",
-        "text": "The gaffer reads it for you and says, \"Eight. Good lad.\"",
+        "if": "arc.path=='slow' || arc.path=='angry'",
+        "text": "Somebody reads it out in the showers. \"EIGHT,\" they're all going. When you come out they do you a little wave, the whole lot of them.",
         "npc": [
          {
           "slot": "manager",
@@ -299,7 +338,7 @@
         }
        },
        {
-        "text": "The lads tell you it was four, and don't look at you while they do.",
+        "text": "Nobody says anything to you. You get your phone out in the end, in the toilets. It's four.",
         "effects": {
          "team": -2
         },
@@ -329,7 +368,7 @@
      }
     ]
    },
-   "hint": "A season on, the verdict"
+   "hint": "It's taken them a year"
   }
  ]
 }

@@ -75,7 +75,7 @@ function fromPool(p: Pool, reg: Register, rng: () => number): string {
 const GOAL_COUNT: Record<number, Pool> = {
   1: {
     any: ["a goal", "one", "the goal"],
-    formal: ["a goal", "the only goal of his afternoon"],
+    formal: ["a goal", "one goal"],
     raw: ["a goal", "one"],
   },
   2: {
@@ -90,8 +90,8 @@ const GOAL_COUNT: Record<number, Pool> = {
     casual: ["a hat-trick", "the matchball", "three"],
     raw: ["a HAT-TRICK", "three", "the matchball"],
   },
-  4: { any: ["four", "four goals", "an unthinkable four"] },
-  5: { any: ["five", "FIVE", "five goals in one afternoon"] },
+  4: { any: ["four", "four goals", "four of them"] },
+  5: { any: ["five", "FIVE", "five goals in one game"] },
 };
 
 const LATE: Pool = {

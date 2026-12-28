@@ -1,8 +1,8 @@
 {
  "id": "arc-free-kick-duty",
- "title": "Who takes them",
+ "title": "That's six",
  "owner": "capt",
- "summary": "The captain takes every free kick and hasn't scored one in two seasons. He offers you a contest after training: put six of ten past him from the edge of the box and the free kicks are yours. You play it. A season on, there's a free kick in the last minute.",
+ "summary": "The captain's been on the free kicks for two years. He's never got one. Put six out of ten past him, he says, and they're yours. He's in goal, and he's diving the wrong way. He's doing the counting as well. You'd think he wanted you to win.",
  "size": "small",
  "about": {
   "who": [
@@ -32,7 +32,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{capt.short} kept the free kicks to the end of his time here. He never once asked you to stand over one.",
+    "text": "{capt.short}'s still out there most nights. He says he's only putting the mannequins away. He's never asked you for a hand.",
     "npc": [
      {
       "slot": "capt",
@@ -69,27 +69,32 @@
  "clocks": [],
  "ends": [
   {
+   "id": "he-got-one",
+   "title": "You slipped",
+   "text": "{capt.short}'s lad saw him get one. He's told his whole class. He says the goalie was rubbish."
+  },
+  {
    "id": "your-free-kicks",
-   "title": "Your free kicks",
-   "text": "You won the free kicks off the captain, and you scored the one that mattered."
+   "title": "Good save",
+   "text": "The free kicks are yours. {capt.short}'s lad wants to be a goalie. He's got your name on his coat."
   },
   {
    "id": "his-free-kicks",
-   "title": "His free kicks",
-   "text": "The captain kept the free kicks. You still think you'd have scored that one."
+   "title": "Only putting them away",
+   "text": "{capt.short}'s out on pitch two most nights. He's only putting the mannequins away. It takes him till dark."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "fkb-1-contest",
-   "title": "Five each",
+   "title": "Oh no",
    "stage": "screen",
    "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-fkb-1-contest",
-    "title": "Five each",
+    "title": "Oh no",
     "category": "training",
     "place": "compound:pitch-1",
     "size": "small",
@@ -106,7 +111,7 @@
      ]
     },
     "setup": [
-     "{capt.name} has set up a wall of mannequins on the edge of the box. He's taken every free kick for two seasons and scored none."
+     "{capt.name}'s got the mannequins out, on the edge of the box. He's in goal. He's got somebody else's gloves on."
     ],
     "talk": {
      "start": "f1",
@@ -114,31 +119,45 @@
       "f1": {
        "who": "capt",
        "say": [
-        "\"The lads say you should be on them. Fine. Ten balls, me in goal. Six past me and they're yours till Christmas.\""
+        "\"Right. The lads say you should be on them. The free kicks. Well, fine. I'm not bothered.\" He's banging the gloves together. \"Ten balls. Get six, and they're yours.\""
        ],
        "replies": [
         {
          "id": "go",
-         "label": "\"Get in goal, then.\"",
+         "label": "\"Right. Watch yourself.\"",
          "tone": "confident",
          "goto": "play"
         },
         {
-         "id": "share",
-         "label": "\"How about we share them?\"",
-         "tone": "humble",
-         "end": "shared"
+         "id": "how",
+         "label": "\"How many have you got?\"",
+         "tone": "honest",
+         "goto": "f2"
         },
         {
          "id": "no",
-         "label": "\"They're yours, skip.\"",
+         "label": "\"You keep them, skip.\"",
          "tone": "calm",
          "end": "his"
+        }
+       ]
+      },
+      "f2": {
+       "who": "capt",
+       "say": [
+        "\"What, this year?\" He looks at the crossbar. \"What, ever?\" He looks at it again. \"It's not about that.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Six, was it?\"",
+         "tone": "confident",
+         "goto": "play"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "no",
+         "label": "\"You keep them, skip.\"",
+         "tone": "kind",
          "end": "his"
         }
        ]
@@ -147,42 +166,42 @@
        "activity": {
         "mode": "challenge",
         "name": "{capt.short}'s free kicks",
-        "intro": "Ten balls from the edge of the box. Six that count and the free kicks are yours.",
+        "intro": "Ten balls from the edge of the box. Six, and the free kicks are yours. He's doing the counting.",
         "dials": {
          "rounds": [
           {
            "kind": "far",
            "balls": 2,
            "name": "Over the wall",
-           "line": "\"From twenty yards, low. The wall jumps, so go under it.\""
+           "line": "\"Have a go from there. There's no pressure.\""
           },
           {
            "kind": "corners",
            "balls": 2,
-           "line": "\"Either corner. Pick one and mean it.\""
+           "line": "\"Either corner. I'd go that one, if I was you.\""
           },
           {
            "kind": "keeper",
            "balls": 3,
-           "line": "\"Me in goal now. I've saved better than you.\""
+           "line": "\"Right, I'm really trying now.\""
           },
           {
            "kind": "crossbar",
            "balls": 1,
-           "line": "\"Bar. Just to show off.\""
+           "line": "\"Hit the bar and I'll give you it.\""
           },
           {
            "kind": "double",
-           "line": "\"Last one. Twenty if it goes in, ten off if it doesn't.\""
+           "line": "\"Last one. This one's worth two. I've just decided.\""
           }
          ],
          "keeperSlot": "capt",
          "lines": {
-          "keeper:saved": "\"Not past {name}. Not today.\"",
-          "keeper:hit": "\"Lucky.\"",
-          "hit": "\"Fine. That one counts.\"",
-          "over": "\"That's going in row Z, that.\"",
-          "streak3": "\"Right, now I'm worried.\""
+          "keeper:saved": "\"Sorry. Sorry. It just hit me.\"",
+          "keeper:hit": "\"Oh no. Right past me.\"",
+          "hit": "\"That's in. I'm having that.\"",
+          "over": "\"That was the wind.\"",
+          "streak3": "\"Oh dear. Oh dear, oh dear.\""
          }
         },
         "score": "balls that count (0-10); six wins the free kicks",
@@ -196,14 +215,14 @@
          "lines": [
           "\"One.\"",
           "\"Two.\"",
-          "\"Three, and don't get cocky.\"",
+          "\"Three. This is awful.\"",
           "\"Four.\"",
-          "\"Five. One more.\"",
-          "\"Six. Oh no.\"",
-          "\"Seven.\"",
-          "\"Eight.\"",
-          "\"Nine.\"",
-          "\"Ten. Fine. They're yours.\""
+          "\"Five. Ooh.\"",
+          "\"Six. Oh, what a shame.\"",
+          "\"Seven. All right.\"",
+          "\"Eight. I said six.\"",
+          "\"Nine. Look, they're yours.\"",
+          "\"Ten. Come on.\""
          ]
         }
        },
@@ -225,13 +244,19 @@
       "p-won": {
        "who": "capt",
        "say": [
-        "\"{activity.score} past me.\" He picks up a mannequin and carries it off like it's injured. \"They're yours. Don't miss.\""
+        "\"That's {activity.score}.\" He's got the gloves off already. \"Well, that's that. I gave it everything, there.\""
        ],
        "replies": [
         {
+         "id": "dive",
+         "label": "\"You dived the wrong way.\"",
+         "tone": "confident",
+         "end": "slipped"
+        },
+        {
          "id": "ok",
-         "label": "\"I'll try not to.\"",
-         "tone": "humble",
+         "label": "\"Unlucky, skip.\"",
+         "tone": "kind",
          "end": "won"
         }
        ]
@@ -239,13 +264,19 @@
       "p-lost": {
        "who": "capt",
        "say": [
-        "\"{activity.score}. You needed six. Told them.\""
+        "\"That's six,\" he says. It's {activity.score}. He's got the gloves off already."
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"Fair. They're yours.\"",
-         "tone": "humble",
+         "id": "six",
+         "label": "\"Six. Yeah.\"",
+         "tone": "lie",
+         "end": "gift"
+        },
+        {
+         "id": "count",
+         "label": "\"That was {activity.score}, skip.\"",
+         "tone": "honest",
          "end": "lost"
         }
        ]
@@ -253,12 +284,18 @@
       "p-stop": {
        "who": "capt",
        "say": [
-        "\"Walking off? Then they're mine.\""
+        "\"Where are you going? No, come back. You're nearly there.\""
        ],
        "replies": [
         {
-         "id": "ok",
-         "label": "\"They're yours.\"",
+         "id": "many",
+         "label": "\"How many's that?\"",
+         "tone": "honest",
+         "end": "gift"
+        },
+        {
+         "id": "no",
+         "label": "\"They're yours, skip.\"",
          "tone": "calm",
          "end": "lost"
         }
@@ -268,15 +305,69 @@
      "ends": {
       "won": [
        {
-        "text": "You hit the bar with your first one on Saturday. The second one goes in.",
+        "text": "\"It was the wind,\" he's telling them, in the dressing room. \"Nothing I could do.\" Somebody asks him what wind. He's got his feet up. You've never seen him with his feet up.",
         "effects": {
          "team": 1
         },
         "npc": [
          {
           "slot": "capt",
-          "bond": 2,
+          "bond": 4,
           "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "won-the-free-kicks-off-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "you"
+         }
+        }
+       }
+      ],
+      "slipped": [
+       {
+        "text": "\"I slipped,\" he says. You ask him if he slipped every time. \"Well, it's wet,\" he says. It's not rained since the weekend. He gives you the ball, and he keeps hold of it a bit when you take it.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 1,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "won-the-free-kicks-off-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "you"
+         }
+        }
+       }
+      ],
+      "gift": [
+       {
+        "text": "\"Six,\" he says, in front of the whole dressing room. \"Nothing I could do.\" Nobody asks him how many it really was. He's asleep on the coach on Friday before it's out of the gate.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 4,
+          "respect": 4
          }
         ],
         "remember": [
@@ -295,12 +386,12 @@
       ],
       "lost": [
        {
-        "text": "He keeps them. He scores one the next month and looks at you.",
+        "text": "\"Was it?\" he says. \"Oh.\" He puts the gloves down. He puts a ball on the edge of the box, and he has a long look at the wall. He gets the end man in the face.",
         "npc": [
          {
           "slot": "capt",
-          "bond": 4,
-          "respect": 4
+          "bond": 2,
+          "respect": 5
          }
         ],
         "arc": {
@@ -310,36 +401,17 @@
         }
        }
       ],
-      "shared": [
-       {
-        "text": "\"Left side's yours, right side's mine.\" It works better than either of you expected.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "capt",
-          "bond": 6,
-          "respect": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "you"
-         }
-        }
-       }
-      ],
       "his": [
        {
-        "text": "He nods and keeps them. The lads groan.",
+        "text": "\"Right,\" he says. \"Good. No, good.\" He's still got the gloves on. He's still got them on at dinner.",
         "effects": {
          "team": -1
         },
         "npc": [
          {
           "slot": "capt",
-          "bond": 2
+          "bond": 2,
+          "respect": 3
          }
         ],
         "arc": {
@@ -364,13 +436,12 @@
      }
     ]
    },
-   "hint": "The captain wants to settle something"
+   "hint": "The captain's in goal"
   },
   {
    "id": "fkb-1d-deep",
-   "title": "The wall",
-   "stage": "screen",
-   "gameScreen": "tactics",
+   "title": "Only putting them away",
+   "stage": "3d",
    "after": {
     "beat": "fkb-1-contest",
     "weeks": [
@@ -380,9 +451,9 @@
    },
    "event": {
     "id": "arc-fkb-1d-deep",
-    "title": "The wall",
+    "title": "Only putting them away",
     "category": "training",
-    "place": "club:pitch-two",
+    "place": "compound:pitch-2",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -394,7 +465,8 @@
      ]
     },
     "setup": [
-     "After training {capt.name} is dragging the mannequins back out. \"I'm not taking them any more,\" he says, or \"I'm still taking them,\" depending on the week, \"but I want to learn the wall. Stand in it.\""
+     "{if !sameClub}You've gone back for your leaving card. {capt.short}'s the only one who's not signed it.{/if}",
+     "It's getting dark, and {capt.short}'s out on pitch two. \"I'm only putting these away,\" he says. He's not. There's a ball on the edge of the box, and one of the mannequins has got the gaffer's hat on."
     ],
     "talk": {
      "start": "a",
@@ -402,24 +474,44 @@
       "a": {
        "who": "capt",
        "say": [
-        "He gives you a mannequin's spot. \"Tell me where you'd put it, if you were the keeper.\""
+        "\"If you were in goal,\" he says. \"And I was stood here. Where wouldn't you want it?\""
        ],
        "replies": [
         {
          "id": "teach",
-         "label": "Show him where you'd put it.",
+         "label": "\"Under the wall. They always jump.\"",
          "tone": "kind",
-         "end": "teach"
+         "goto": "b"
         },
         {
          "id": "tease",
-         "label": "\"Over the top. Like always.\"",
+         "label": "\"Over the wall, skip. That's the idea.\"",
          "tone": "reckless",
          "end": "tease"
         },
         {
          "id": "leave",
-         "label": "\"I've a physio slot. Another day.\"",
+         "label": "\"I've got to get off.\"",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      },
+      "b": {
+       "who": "capt",
+       "say": [
+        "He goes and pushes one of the mannequins. \"They don't jump, though, do they?\" he says. \"They're plastic.\" He looks at you."
+       ],
+       "replies": [
+        {
+         "id": "jump",
+         "label": "Get in the wall.",
+         "tone": "kind",
+         "end": "teach"
+        },
+        {
+         "id": "no",
+         "label": "\"I've just had my tea, skip.\"",
          "tone": "calm",
          "end": "leave"
         }
@@ -429,12 +521,16 @@
      "ends": {
       "teach": [
        {
-        "text": "Half an hour. He scores four into the corner you showed him and goes very quiet, then shakes your hand.",
+        "text": "You get in the wall, and you jump. He gets you on the shin. He gets you on the knee. He gets you somewhere else. The ninth one goes under. \"Again,\" he says.",
+        "effects": {
+         "energy": -6,
+         "matchFitness": -2
+        },
         "npc": [
          {
           "slot": "capt",
-          "bond": 5,
-          "respect": 4
+          "bond": 6,
+          "respect": 5
          }
         ],
         "remember": [
@@ -448,16 +544,19 @@
          "set": {
           "deep": "teach"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "tease": [
        {
-        "text": "He skies the next three and throws the ball at you.",
+        "text": "\"Oh, right, is that what it is?\" he says. He puts the next one on the roof of the gym. He makes you go up and get it.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "capt",
+          "bond": -1,
           "grudge": 3
          }
         ],
@@ -465,26 +564,24 @@
          "set": {
           "deep": "tease"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "leave": [
        {
-        "text": "He nods and takes them on his own till it's dark.",
+        "text": "\"Yeah, no, you get off,\" he says. \"I'm only putting them away.\" They turn the lights out at six. You can still hear it from the car park. Thud. Nothing. Thud.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "deep": "leave"
          }
         },
-        "snub": "capt",
-        "npc": [
-         {
-          "slot": "capt",
-          "bond": -2
-         }
-        ],
-        "cutscene": "cs-physio-room"
+        "snub": "capt"
        }
       ]
      }
@@ -502,26 +599,25 @@
      }
     ]
    },
-   "hint": "The captain wants your help with the wall"
+   "hint": "There's somebody out on pitch two"
   },
   {
    "id": "fkb-2-last",
-   "title": "The last minute",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "He's eight",
+   "stage": "3d",
    "after": {
-    "beat": "fkb-1-contest",
-    "seasons": [
-     1,
-     1
+    "beat": "fkb-1d-deep",
+    "weeks": [
+     6,
+     16
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-fkb-2-last",
-    "title": "The last minute",
+    "title": "He's eight",
     "category": "match",
-    "place": "stadium:pitch",
+    "place": "compound:pitch-1",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -529,31 +625,86 @@
     "speaker": "capt",
     "trigger": {
      "when": [
-      "after-match"
+      "arrive:training"
      ]
     },
     "setup": [
-     "A season on. Ninety-third minute, a free kick on the edge of the box, one-one.",
-     "{if arc.deep=='teach'}He's been practising your corner. You can tell by the way he looks at it.{/if}",
-     "{if arc.deep=='tease'}He hasn't forgiven you for \"over the top\".{/if}"
+     "{if !sameClub || !capt.goals>=0}{capt.short}'s asked you over. He wouldn't say what for.{/if}",
+     "There's a little lad sat behind the goal in a big coat, with a carton of juice. He's got the captain's ears.",
+     "{capt.short}'s put a ball down on the edge of the box. \"He's eight,\" he says. \"He's never seen me get one.\" He gives you the gloves."
     ],
     "choices": [
      {
-      "id": "take",
-      "label": "Pick the ball up.",
-      "tone": "confident",
+      "id": "slip",
+      "label": "Dive the wrong way.",
+      "tone": "kind",
       "outcomes": [
        {
-        "if": "arc.path=='you'",
-        "text": "It's yours, so you take it, and it goes in off the underside of the bar. {capt.short} gets to you first.",
+        "if": "arc.deep=='teach'",
+        "text": "You don't need to. It goes under the wall, right where you showed him, and it's in. The lad was doing his straw. \"Do it again, Dad,\" says the lad. It takes him another nine, and you have to slip for that one.",
         "effects": {
-         "fans": 3
+         "team": 2,
+         "energy": -3
         },
         "npc": [
          {
           "slot": "capt",
-          "bond": 6,
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "slipped-for-my-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-got-one"
+        }
+       },
+       {
+        "text": "It goes in off your foot. The lad's run on. He's got him round the knees. {capt.short}'s looking at you over the top of his head. \"You slipped,\" he says.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 10,
           "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "slipped-for-my-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "he-got-one"
+        }
+       }
+      ]
+     },
+     {
+      "id": "save",
+      "label": "Stand there and see.",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "if": "arc.path=='you'",
+        "text": "It hits you. You didn't even mean it to. \"Good save!\" says the lad. He wants you to sign his coat. {capt.short} has to hold it flat for you.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -4,
+          "respect": 3
          }
         ],
         "arc": {
@@ -561,30 +712,15 @@
         }
        },
        {
-        "text": "{capt.short} takes the ball off you. It's his. He hits the wall.",
+        "text": "He gets the end man in the face. \"Unlucky, Dad,\" says the lad. He gets the same man seven times. It's nearly dark when they go in. The lad's carrying the ball for him.",
+        "effects": {
+         "team": -1
+        },
         "npc": [
          {
           "slot": "capt",
-          "grudge": 2
-         }
-        ],
-        "arc": {
-         "end": "his-free-kicks"
-        }
-       }
-      ]
-     },
-     {
-      "id": "leave",
-      "label": "Let him take it.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "text": "He hits the wall, and the ball rolls back to their keeper.",
-        "npc": [
-         {
-          "slot": "capt",
-          "bond": 2
+          "bond": -3,
+          "respect": 2
          }
         ],
         "arc": {
@@ -606,7 +742,7 @@
      }
     ]
    },
-   "hint": "A season on, a free kick at the end"
+   "hint": "There's a little lad behind the goal"
   }
  ]
 }

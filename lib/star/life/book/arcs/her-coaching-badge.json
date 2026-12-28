@@ -1,8 +1,8 @@
 {
  "id": "arc-her-coaching-badge",
- "title": "Her coaching badge",
+ "title": "Are you though",
  "owner": "kidfan",
- "summary": "The girl who held up a sign for you is a pro now, and she's doing her coaching badge. For the practical she needs a senior player to run a session for her under-fourteens. She asks you.",
+ "summary": "Are you busy Thursday? Don't worry if you are. Are you though? It's her coaching badge, and there's a man coming with a clipboard, and he doesn't smile. She's got a plan. It's seventeen pages. Page four just says cones.",
  "size": "small",
  "about": {
   "who": [
@@ -44,24 +44,29 @@
  "ends": [
   {
    "id": "her-session",
-   "title": "Her session",
-   "text": "You ran a session for the girl from the sign while she did her coaching badge. She passed. She still uses your drill."
+   "title": "Good use of cones",
+   "text": "She's got an actual badge. She's sewn it on her coat herself. It's upside down."
   },
   {
    "id": "the-wrong-drill",
-   "title": "The wrong drill",
-   "text": "You ran your drill, not hers, and she failed the practical. She passed the next year without you."
+   "title": "Whose session was it?",
+   "text": "She did it again without you. She passed. You found out off the man with the clipboard."
+  },
+  {
+   "id": "no-session",
+   "title": "Unable to assess",
+   "text": "She had to wait a year for another man with a clipboard. She doesn't text you on a Thursday."
   }
  ],
  "promises": {
   "p-her-session": {
    "id": "p-her-session",
    "to": "kidfan",
-   "text": "Run {kidfan.short}'s under-fourteens for her badge on Thursday",
+   "text": "Do the session for {kidfan.short}'s coaching badge on Thursday",
    "due": {
     "weeks": [
-     1,
-     4
+     0,
+     3
     ]
    },
    "keptBy": {
@@ -70,10 +75,10 @@
      "run"
     ]
    },
-   "dueText": "Thursday, an hour, the school field",
-   "remind": "\"Thursday. Six o'clock. The assessor's called Brian and he doesn't smile.\"",
+   "dueText": "Thursday, six o'clock, the school field",
+   "remind": "\"its thursday\" \"its six\" \"he doesnt smile\"",
    "kept": {
-    "text": "You turned up for her badge, cones and all.",
+    "text": "You turned up. You were the cone man.",
     "npc": [
      {
       "slot": "kidfan",
@@ -90,7 +95,7 @@
     ]
    },
    "broken": {
-    "text": "\"Twenty kids and an assessor, and me on my own. Cheers.\"",
+    "text": "\"fourteen girls and a man with a clipboard\" \"and me\"",
     "npc": [
      {
       "slot": "kidfan",
@@ -112,27 +117,26 @@
  "beats": [
   {
    "id": "hcb-1-ask",
-   "title": "The practical",
+   "title": "Are you busy Thursday",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-hcb-1-ask",
-    "title": "The practical",
+    "title": "Are you busy Thursday",
     "category": "life",
-    "place": "town:rec",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "common",
-    "template": "talk-scene",
+    "template": "text-thread",
     "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "A text from {kidfan.name}. She's twenty-two, she plays on Sundays in the top division, and she's on her coaching badge. \"I need a senior pro for the practical. Under-fourteens, Thursday, an hour. You owe me ten balls from years ago.\""
+     "It's {kidfan.name}. It says she's typing. It's been saying it for ten minutes."
     ],
     "talk": {
      "start": "a",
@@ -140,28 +144,53 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"You run it, I watch, the assessor watches me watching you. It's weird. Say yes.\"",
-        "{if told(arc-she-grows-up:still-good)}\"You told me I was still good, once. It's written on my boot bag.\"{/if}",
-        "{if told(arc-she-grows-up:released-at-15)}\"You told me you got released at fifteen. I tell my under-fourteens that.\"{/if}"
+        "\"are you busy thursday\"",
+        "\"dont worry if you are\"",
+        "\"are you though\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What's Thursday?\"",
+         "tone": "calm",
+         "goto": "a2"
+        },
+        {
+         "id": "dep",
+         "label": "\"Depends\"",
+         "tone": "confident",
+         "goto": "a2"
+        }
+       ]
+      },
+      "a2": {
+       "who": "kidfan",
+       "say": [
+        "\"its my coaching badge\"",
+        "\"theres a man coming with a clipboard\"",
+        "\"i need somebody proper to do it with the under 14s\"",
+        "\"the lad i had has done his hamstring\"",
+        "{if told(arc-she-grows-up:still-good)}\"you said i was still good that time\"{/if}",
+        "{if told(arc-she-grows-up:released-at-15)}\"i told the girls they let you go at 15\" \"they were made up\"{/if}"
        ],
        "replies": [
         {
          "id": "hers",
-         "label": "\"Yes. But we do your session, not mine.\"",
+         "label": "\"Right. Send us your plan\"",
          "tone": "humble",
          "end": "hers",
          "told": "her-session"
         },
         {
          "id": "mine",
-         "label": "\"Yes. I'll bring my best drill.\"",
+         "label": "\"Oh, I've got a drill for that\"",
          "tone": "confident",
          "end": "mine",
          "told": "best-drill"
         },
         {
          "id": "no",
-         "label": "\"I can't Thursdays.\"",
+         "label": "\"Can't do Thursdays, sorry\"",
          "tone": "cold",
          "end": "no",
          "told": "cant-thursdays"
@@ -172,7 +201,7 @@
      "ends": {
       "hers": [
        {
-        "text": "She sends you her plan at midnight with a note: \"Don't improvise.\"",
+        "text": "It comes at midnight. It's seventeen pages. Page four just says CONES.",
         "npc": [
          {
           "slot": "kidfan",
@@ -180,14 +209,14 @@
          }
         ],
         "arc": {
-         "set": {
-          "path": "hers"
-         },
          "next": "hcb-1b-thursday",
          "afterWeeks": [
-          1,
-          2
-         ]
+          0,
+          1
+         ],
+         "set": {
+          "path": "hers"
+         }
         },
         "promise": "p-her-session",
         "cutscene": "cs-handshake"
@@ -195,7 +224,7 @@
       ],
       "mine": [
        {
-        "text": "\"Fine,\" she sends. \"Bring cones.\"",
+        "text": "\"ok\" \"whats the drill\" \"never mind\" \"ok\"",
         "npc": [
          {
           "slot": "kidfan",
@@ -203,14 +232,14 @@
          }
         ],
         "arc": {
-         "set": {
-          "path": "mine"
-         },
          "next": "hcb-1b-thursday",
          "afterWeeks": [
-          1,
-          2
-         ]
+          0,
+          1
+         ],
+         "set": {
+          "path": "mine"
+         }
         },
         "promise": "p-her-session",
         "cutscene": "cs-drive-past"
@@ -218,7 +247,16 @@
       ],
       "no": [
        {
-        "text": "She asks the coach instead. He does it in a tracksuit from 1998.",
+        "text": "She gets {coach.short} to do it. He turns up in a tracksuit from 1998. He's shouting at the man with the clipboard by ten past.",
+        "effects": {
+         "energy": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3
+         }
+        ],
         "arc": {
          "set": {
           "path": "no"
@@ -243,18 +281,18 @@
      }
     ]
    },
-   "hint": "The girl from the sign needs you for her coaching badge"
+   "hint": "It's her. She's typing"
   },
   {
    "id": "hcb-1b-thursday",
-   "title": "Thursday, the school field",
+   "title": "He's early",
    "stage": "phone",
-   "hint": "Her coaching badge session, an hour on Thursday",
+   "hint": "Thursday, ten to six",
    "event": {
     "id": "arc-hcb-1b-thursday",
-    "title": "Thursday, the school field",
+    "title": "He's early",
     "category": "life",
-    "place": "training",
+    "place": "training:car-park",
     "size": "small",
     "rarity": "follow-up",
     "template": "text-thread",
@@ -262,7 +300,6 @@
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "arrive:training",
       "home:evening"
      ]
     },
@@ -277,21 +314,25 @@
      }
     ],
     "setup": [
-     "Thursday, ten to six. Twenty under-fourteens on the school field, and a man with a clipboard standing next to {kidfan.short}. Training's run over and your phone says you'll be twenty minutes late if you leave now."
+     "Thursday, ten to six. Training's run over. \"hes here\" \"hes early\" \"oh god hes got a chair\""
     ],
     "choices": [
      {
       "id": "run",
-      "label": "Drive straight there in your training kit.",
+      "label": "Go in your kit.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='mine'",
-        "text": "You run your drill. The kids love it. The assessor writes a lot, and {kidfan.short} watches you with her arms folded.",
+        "text": "You do your drill. The girls love it. The man's got his pen out. \"Whose session is this?\" he says. Nobody says anything.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "kidfan",
-          "bond": 3
+          "bond": 1,
+          "respect": 2
          }
         ],
         "arc": {
@@ -301,7 +342,10 @@
         }
        },
        {
-        "text": "You do her session, word for word, cones where she drew them. The man with the clipboard nods at her twice.",
+        "text": "You do page one to page seventeen. You put the cones where she's drawn them. One of the girls wants to know if you're the cone man.",
+        "effects": {
+         "energy": -6
+        },
         "npc": [
          {
           "slot": "kidfan",
@@ -319,11 +363,14 @@
      },
      {
       "id": "skip",
-      "label": "Text her that training's run late.",
+      "label": "\"Sorry, still at training\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "She does it on her own, twenty kids and one bag of balls. Her reply is a thumbs up and nothing else.",
+        "text": "\"ok\" She's got fourteen girls and nobody to do it with. The man with the clipboard looks at his watch. Then he folds his chair up.",
+        "effects": {
+         "energy": 4
+        },
         "npc": [
          {
           "slot": "kidfan",
@@ -333,13 +380,12 @@
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "left-me-with-twenty-kids",
+          "tag": "left-me-with-fourteen-girls",
           "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "path": "no",
           "mid": "skipped"
          }
         },
@@ -355,21 +401,21 @@
   },
   {
    "id": "hcb-2-result",
-   "title": "The result",
+   "title": "Its come",
    "stage": "phone",
    "after": {
     "beat": "hcb-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     4,
+     9
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-hcb-2-result",
-    "title": "The result",
+    "title": "Its come",
     "category": "life",
-    "place": "home",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "callback",
     "template": "text-thread",
@@ -381,78 +427,39 @@
      ]
     },
     "setup": [
-     "A season on. Her results came this morning. She's sent a photo of the letter.",
-     "{if arc.mid=='skipped'}She's put the letter in front of a photo of the school field.{/if}"
+     "\"its come\"",
+     "\"im not opening it\""
     ],
     "choices": [
      {
       "id": "ring",
-      "label": "Ring her.",
+      "label": "Go round there.",
       "tone": "kind",
       "outcomes": [
        {
-        "if": "!arc.path=='mine'",
-        "text": "She passed. She's running her own under-fourteens now, with your drill and her own name for it.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 5
-         }
-        ],
-        "arc": {
-         "end": "her-session"
-        }
-       },
-       {
-        "text": "She failed the practical. \"You improvised.\" She passed next year without you, and tells everyone why.",
+        "if": "arc.mid=='skipped'",
+        "text": "She makes you open it, on the step. It says UNABLE TO ASSESS. She reads it twice. She looks at you. \"I'll see you later,\" she says.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "kidfan",
           "bond": -3,
+          "respect": -2,
           "grudge": 4
          }
         ],
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "ran-the-wrong-drill-at-my-badge",
-          "strength": 2
-         }
-        ],
         "arc": {
-         "end": "the-wrong-drill"
-        }
-       }
-      ]
-     },
-     {
-      "id": "text",
-      "label": "\"Well? Don't make me ring.\"",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='hers' || arc.path=='no'",
-        "text": "\"PASSED.\" All in capitals.",
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 5,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "kidfan",
-          "tag": "ran-my-badge-session",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "her-session"
+         "end": "no-session"
         }
        },
        {
-        "text": "\"Failed. Your drill.\" Then a laughing face, a long time later.",
+        "if": "arc.path=='mine'",
+        "text": "She makes you open it, on the step. It says to do it again. It says WHOSE SESSION WAS IT. \"It's a fair question,\" she says. She puts it back in the envelope.",
+        "effects": {
+         "energy": -4
+        },
         "npc": [
          {
           "slot": "kidfan",
@@ -470,6 +477,107 @@
         "arc": {
          "end": "the-wrong-drill"
         }
+       },
+       {
+        "if": "arc.mid=='ran'",
+        "text": "She makes you open it, on the step. \"GOOD USE OF CONES,\" it says. She's halfway down the road before you can give it her back.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "her-session"
+        }
+       },
+       {
+        "text": "She makes you open it, on the step. She's passed. It says {coach.short}'s not allowed back.",
+        "effects": {
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "her-session"
+        }
+       }
+      ]
+     },
+     {
+      "id": "text",
+      "label": "\"Open it\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.mid=='skipped'",
+        "text": "\"it says unable to assess\" \"thats you\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4,
+          "respect": -2,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "no-session"
+        }
+       },
+       {
+        "if": "arc.path=='mine'",
+        "text": "\"it says do it again\" \"it says whose session was it\" There's nothing after that.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "ran-the-wrong-drill-at-my-badge",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-wrong-drill"
+        }
+       },
+       {
+        "if": "arc.mid=='ran'",
+        "text": "\"PASSED\" \"it says good use of cones\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "her-session"
+        }
+       },
+       {
+        "text": "\"PASSED\" \"it says {coach.short}s not allowed back\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "her-session"
+        }
        }
       ]
      }
@@ -486,7 +594,7 @@
      }
     ]
    },
-   "hint": "Her coaching badge result"
+   "hint": "It's her. She's sent a photo of an envelope"
   }
  ]
 }

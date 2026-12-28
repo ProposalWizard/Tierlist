@@ -14,7 +14,7 @@
  * opening picture before its first frame (see CanvasMatch: "The opening
  * scenario is built before this component mounts" → frameScenario):
  *   1. standBackForRunup — a penalty's or free kick's taker stands back;
- *   2. turnWideChance — only when Wide chances is New (decided Old today);
+ *   2. turnWideChance — a tight angle or a cutback turns side-on;
  *   3. the angle for this chance (corners, crosses and anything turned: flat);
  *   4. frameForNewView with that canvas shape and angle.
  * Nothing here is new framing: every function is the match's own, imported.
@@ -79,7 +79,7 @@ export function matchStill(sc0: Scenario, hw: number, tiltSetting = matchView() 
   let tilt = 0;
   if (newView) {
     // 2–4. frameScenario's new-view branch.
-    turnWideChance(sc, !hasRunup(sc.kind), hw);
+    turnWideChance(sc, !hasRunup(sc.kind));
     tilt = tiltForChance(sc, tiltSetting);
     const was = sc.facing ?? "up";
     const cam = frameForNewView(sc, hw, false, tilt);

@@ -64,6 +64,11 @@ describe("what changed", () => {
       if (side(got, "removed").replace(/\s+/g, "") !== said(b)) expect({ i, a, b, got }).toBe("the new version"); if (side(got, "added").replace(/\s+/g, "") !== said(a)) expect({ i, a, b, got }).toBe("the old version");
     }
   });
+  it("never makes a live link of an address that isn't a web address, and keeps the words as they were written", () => {
+    const drawn = (href: string) => { const text = `See [go](${href})`, p = page(text), m = p.doc.firstChild!.lastChild!.marks[0]; expect(p.k.text(p.doc)).toBe(text); return m && (m.type.spec.toDOM!(m, true) as readonly unknown[]); };
+    for (const bad of ["javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,hello", "//elsewhere.com", "/knowitball/settings", "vbscript:x", "file:///etc/hosts", "hub:nowhere/x"]) expect(drawn(bad), bad).toEqual(["span", 0]);
+    for (const good of ["https://bbc.co.uk", "HTTP://bbc.co.uk/a?b=c", "mailto:a@example.com", "hub:swipe/w1234"]) expect(drawn(good)?.[0], good).toBe("a");
+  });
   it("marks only the words that are different", () => {
     const got = compare("# Hook\n\nWho is still there?\n\n- one\n- two", "# Hook\n\nWho of them is still there?\n\n- one\n- two\n- three\n\nThe end.");
     expect(got[1]!.content).toEqual([{ type: "text", text: "Who " }, { type: "text", marks: [{ type: "added" }], text: "of them " }, { type: "text", text: "is still there?" }]);

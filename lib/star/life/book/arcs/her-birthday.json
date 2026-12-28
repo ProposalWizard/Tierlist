@@ -1,8 +1,8 @@
 {
  "id": "arc-her-birthday",
- "title": "Table for two at eight",
+ "title": "They all sang",
  "owner": "partner",
- "summary": "You stayed out on the training pitch and forgot your partner's birthday dinner. Weeks later she wants you at her work do, the night before a game. A year on it's her birthday again, and the year after that it's yours.",
+ "summary": "You get in at quarter to ten. {partner.short}'s on the sofa in a nice dress, with her shoes off and a slice of cake on her knee. She'd like to know how training was.",
  "size": "small",
  "about": {
   "who": [
@@ -40,32 +40,32 @@
  "ends": [
   {
    "id": "never-again",
-   "title": "Never again",
-   "text": "You forgot her birthday once. You've never been late since, and she still teases you about it."
+   "title": "She tells you seven",
+   "text": "She books it for eight now, and she tells you seven. You've not been late. You've been early twice, and they sang."
   },
   {
    "id": "the-same-again",
-   "title": "The same again",
-   "text": "You forgot it again. She stopped booking tables."
+   "title": "Requests",
+   "text": "She still has the table by the window, on her birthday. The man with the guitar sits down with her now. He does requests."
   },
   {
    "id": "the-wall",
    "title": "The wall",
-   "text": "You forgot her birthday once and ate chips on a wall to make up for it. It's your table now, both birthdays, with a candle the chip shop keeps behind the counter."
+   "text": "It's the wall now, for hers and for yours. The man in the chip shop keeps a candle behind the counter. He's been told not to sing."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bday-1-late",
-   "title": "Quarter to ten",
+   "title": "How was training?",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bday-1-late",
-    "title": "Quarter to ten",
+    "title": "How was training?",
     "category": "family",
-    "place": "home",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -80,7 +80,7 @@
      ]
     },
     "setup": [
-     "You get in at quarter to ten. {partner.short} is on the sofa in a dress, with her shoes off. You remember the restaurant exactly as you see the shoes."
+     "You get in at quarter to ten. {partner.short}'s on the sofa in a nice dress, with her shoes off. She's got a slice of cake on her knee, in a box."
     ],
     "talk": {
      "start": "b1",
@@ -88,72 +88,111 @@
       "b1": {
        "who": "partner",
        "say": [
-        "\"I sat there till nine. The waiter brought me a free dessert because he felt sorry for me.\""
+        "\"How was training?\" she says."
        ],
        "replies": [
         {
-         "id": "sorry",
-         "label": "\"I'm so sorry. I've got no excuse.\"",
+         "id": "out",
+         "label": "\"Good, yeah. Are you going out?\"",
+         "tone": "calm",
+         "goto": "b2",
+         "set": [
+          "out"
+         ]
+        },
+        {
+         "id": "nice",
+         "label": "\"You look nice.\"",
+         "tone": "kind",
+         "goto": "b2",
+         "set": [
+          "nice"
+         ]
+        },
+        {
+         "id": "cake",
+         "label": "\"Whose is the cake?\"",
+         "tone": "confident",
+         "goto": "b2",
+         "set": [
+          "cake"
+         ]
+        },
+        {
+         "id": "what",
+         "label": "\"What've I done?\"",
          "tone": "honest",
-         "goto": "b2"
-        },
-        {
-         "id": "excuse",
-         "label": "\"Training ran over.\"",
-         "tone": "lie",
-         "goto": "b-excuse"
-        },
-        {
-         "id": "fix",
-         "label": "\"Get your shoes on. We'll go now.\"",
-         "tone": "brave",
-         "goto": "b2"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "b-excuse"
-        }
-       ]
-      },
-      "b-excuse": {
-       "who": "partner",
-       "say": [
-        "\"Training finishes at one. You've been on pitch two again, haven't you?\""
-       ],
-       "replies": [
-        {
-         "id": "truth",
-         "label": "\"Yeah. I forgot. I'm sorry.\"",
-         "tone": "honest",
-         "goto": "b2"
-        },
-        {
-         "id": "dig",
-         "label": "\"I'm trying to get better at my job.\"",
-         "tone": "fiery",
-         "end": "argued"
+         "goto": "b2",
+         "set": [
+          "done"
+         ]
         }
        ]
       },
       "b2": {
        "who": "partner",
        "say": [
-        "She looks at you for a long time. \"It's still my birthday for two hours and fifteen minutes.\""
+        "{if said:out}\"I've been,\" she says.{/if}{if said:nice}\"Do I?\" she says.{/if}{if said:cake}\"Mine,\" she says.{/if}{if said:done}\"Nothing,\" she says. \"No, honestly. You've not done anything.\"{/if}",
+        "\"Yeah, I had the table by the window. It came with a candle in it, and then they all sang. There was a man with a guitar.\""
        ],
        "replies": [
         {
-         "id": "chips",
-         "label": "\"Chip shop. My treat. You can keep the dress on.\"",
+         "id": "shoes",
+         "label": "\"Right. Get your shoes on.\"",
+         "tone": "brave",
+         "end": "chips"
+        },
+        {
+         "id": "over",
+         "label": "\"Training ran over.\"",
+         "tone": "lie",
+         "goto": "b3"
+        },
+        {
+         "id": "tomorrow",
+         "label": "\"What about tomorrow?\"",
+         "tone": "calm",
+         "end": "tomorrow"
+        }
+       ]
+      },
+      "b3": {
+       "who": "partner",
+       "say": [
+        "\"What, till quarter to ten?\" she says. She's looking at your knees. They're green."
+       ],
+       "replies": [
+        {
+         "id": "pitch",
+         "label": "\"I was on pitch two. I forgot.\"",
+         "tone": "honest",
+         "goto": "b4"
+        },
+        {
+         "id": "work",
+         "label": "\"It's work, though.\"",
+         "tone": "cold",
+         "end": "argued"
+        }
+       ]
+      },
+      "b4": {
+       "who": "partner",
+       "say": [
+        "\"Yeah, I know you did,\" she says. She has a look at the clock. \"It's my birthday for another two hours and ten minutes.\""
+       ],
+       "replies": [
+        {
+         "id": "shoes",
+         "label": "\"Come on. Get your shoes on.\"",
          "tone": "kind",
          "end": "chips"
         },
         {
-         "id": "next",
-         "label": "\"Let me book somewhere better for tomorrow.\"",
-         "tone": "calm",
-         "end": "tomorrow"
+         "id": "bed",
+         "label": "\"I'm shattered. Sorry.\"",
+         "tone": "humble",
+         "end": "argued"
         }
        ]
       }
@@ -161,7 +200,7 @@
      "ends": {
       "chips": [
        {
-        "text": "You eat chips on a wall outside the chip shop at eleven o'clock. She says it's the best birthday dinner she's had, and gets ketchup on the dress.",
+        "text": "You have chips on the wall outside the chip shop, at eleven o'clock. She gets ketchup down the dress. \"Nobody sang,\" she says. She says it twice.",
         "npc": [
          {
           "slot": "partner",
@@ -185,7 +224,7 @@
       ],
       "tomorrow": [
        {
-        "text": "Tomorrow is fine. The waiter recognises her and asks if she got stood up again.",
+        "text": "It's the same table, and it's the same waiter. He has a look at you, and he has a look at her. \"Is this HIM?\" he says. He goes to get his guitar.",
         "npc": [
          {
           "slot": "partner",
@@ -208,7 +247,7 @@
       ],
       "argued": [
        {
-        "text": "She goes to bed. You sleep on the sofa next to her shoes.",
+        "text": "\"Fine,\" she says. She goes up. You have the sofa. You find the candle at about three in the morning, with your back.",
         "npc": [
          {
           "slot": "partner",
@@ -242,11 +281,11 @@
      }
     ]
    },
-   "hint": "Something's wrong at home"
+   "hint": "She's got a nice dress on"
   },
   {
    "id": "bday-1b-workdo",
-   "title": "Her work do",
+   "title": "Mind him",
    "stage": "3d",
    "after": {
     "beat": "bday-1-late",
@@ -257,9 +296,9 @@
    },
    "event": {
     "id": "arc-bday-1b-workdo",
-    "title": "Her work do",
+    "title": "Mind him",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:hall",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -273,31 +312,56 @@
       "hasPartner"
      ]
     },
-    "setup": [],
+    "setup": [
+     "{partner.short}'s doing her eyes in the hall mirror. It's Friday, and it's her work do."
+    ],
     "talk": {
-     "start": "b1",
+     "start": "w1",
      "nodes": {
-      "b1": {
+      "w1": {
        "who": "partner",
        "say": [
-        "{partner.short} is doing her eyeliner in the hall mirror. \"My work do's Friday. Everyone's bringing someone. They all think I made you up.\" Friday is the night before a game."
+        "\"Look, it's fine,\" she says. \"You've got your Friday thing. Bed by ten.\" She does the other eye. \"They think I've made you up, that's all.\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who does?\"",
+         "tone": "calm",
+         "goto": "w2"
+        },
+        {
+         "id": "photo",
+         "label": "\"Show them a photo.\"",
+         "tone": "confident",
+         "goto": "w2",
+         "set": [
+          "photo"
+         ]
+        }
+       ]
+      },
+      "w2": {
+       "who": "partner",
+       "say": [
+        "{if said:photo}\"I did,\" she says. \"Yeah, that made it worse.\"{/if}{if !said:photo}\"Everybody,\" she says.{/if} She's looking for the lid. \"Stuart in accounts pulls a chair out for you, at dinner time. 'Mind him,' he goes.\""
        ],
        "replies": [
         {
          "id": "eleven",
-         "label": "\"I'll come. Home by eleven.\"",
+         "label": "\"I can do till eleven.\"",
          "tone": "calm",
          "end": "came"
         },
         {
-         "id": "stay",
-         "label": "\"I'll come, and I'll stay till the end.\"",
+         "id": "shirt",
+         "label": "\"Right. Where's my good shirt?\"",
          "tone": "kind",
          "end": "stayed"
         },
         {
-         "id": "no",
-         "label": "\"Not the night before a game.\"",
+         "id": "friday",
+         "label": "\"It's Friday, though.\"",
          "tone": "cold",
          "end": "no"
         }
@@ -307,7 +371,10 @@
      "ends": {
       "came": [
        {
-        "text": "You meet eleven people whose names you forget at once. At ten to eleven she walks you to the taxi herself. \"They believe me now.\"",
+        "text": "There's a chair pulled out, with nobody in it. \"Mind him,\" Stuart's saying. Then he looks up. He's still got hold of it when you go, at ten to eleven.",
+        "effects": {
+         "energy": -2
+        },
         "npc": [
          {
           "slot": "partner",
@@ -332,8 +399,9 @@
       ],
       "stayed": [
        {
-        "text": "You stay till the end and dance with her boss. You're flat on Saturday and you don't care much.",
+        "text": "Stuart wants a photo with you. Then he wants one with you and the chair. It's one in the morning, and you've got his tie on.",
         "effects": {
+         "boss": -1,
          "energy": -8
         },
         "npc": [
@@ -355,12 +423,12 @@
           "mid": "stayed"
          }
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-pub-corner"
        }
       ],
       "no": [
        {
-        "text": "\"Course not.\" She goes on her own and comes back at one and doesn't tell you anything about it, which is how you know.",
+        "text": "She goes on her own. There's a photo up by midnight. They're all in it. They've put a hat on the chair.",
         "npc": [
          {
           "slot": "partner",
@@ -380,8 +448,8 @@
           "mid": "no"
          }
         },
-        "snub": "partner",
-        "cutscene": "cs-park-walk"
+        "cutscene": "cs-sofa-text",
+        "snub": "partner"
        }
       ]
      }
@@ -395,11 +463,11 @@
      }
     ]
    },
-   "hint": "Your partner has a night out planned"
+   "hint": "Her work do's on Friday"
   },
   {
    "id": "bday-2-again",
-   "title": "Her birthday",
+   "title": "Don't do anything",
    "stage": "3d",
    "after": {
     "beat": "bday-1-late",
@@ -411,9 +479,9 @@
    "n": 2,
    "event": {
     "id": "arc-bday-2-again",
-    "title": "Her birthday",
+    "title": "Don't do anything",
     "category": "family",
-    "place": "home",
+    "place": "home:kitchen",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
@@ -429,18 +497,86 @@
      ]
     },
     "setup": [
-     "A year on. It's her birthday again, and training has finished early."
+     "It's her birthday again. \"Don't do anything,\" she said, on the Monday. She said it again last night. \"I mean it,\" she said.",
+     "{if arc.mid=='came' || arc.mid=='stayed'}There's a card from Stuart in accounts. It's to her, and you, and the chair.{/if}"
     ],
     "choices": [
      {
-      "id": "home",
-      "label": "Go straight home with flowers.",
+      "id": "chips",
+      "label": "\"Come on. Get your shoes on.\"",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "{if arc.path=='saved'}You've booked the chip shop. You've rung ahead. They've put a candle in the chips.{/if}{if !arc.path=='saved'}You're home at two. She looks at the clock and then at you and laughs.{/if}",
+        "text": "She's already got them on. You've stuck a candle in her chips. It goes out in the vinegar. \"Nobody sing,\" she says.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "remembered-my-birthday",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "the-wall"
+         },
+         "next": "bday-3-yours",
+         "afterWeeks": [
+          8,
+          20
+         ],
+         "end": "the-wall"
+        }
+       }
+      ]
+     },
+     {
+      "id": "table",
+      "label": "Book the table by the window.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.mid=='no'",
+        "text": "The waiter pulls a chair out for you. \"Mind him,\" she says. Then they all come out and sing. It goes on for quite a while.",
         "effects": {
-         "energy": 2
+         "moneyWeeks": -0.2
+        },
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 7,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "remembered-my-birthday",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "never-again"
+         },
+         "next": "bday-3-yours",
+         "afterWeeks": [
+          8,
+          20
+         ],
+         "end": "never-again"
+        }
+       },
+       {
+        "text": "The waiter sees you through the window. \"HE'S COME,\" he shouts, into the kitchen. They all come out. She's got the menu over her face.",
+        "effects": {
+         "moneyWeeks": -0.2
         },
         "npc": [
          {
@@ -457,26 +593,54 @@
          }
         ],
         "arc": {
-         "end": "never-again",
          "set": {
           "ended": "never-again"
          },
          "next": "bday-3-yours",
          "afterWeeks": [
-          40,
-          60
-         ]
+          8,
+          20
+         ],
+         "end": "never-again"
+        }
+       }
+      ]
+     },
+     {
+      "id": "nothing",
+      "label": "Don't do anything.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"You've not done anything,\" she says. \"You said not to,\" you say. \"I know what I SAID,\" she says. She has the table by the window, with her sister.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "ended": "the-same-again"
+         },
+         "next": "bday-3-yours",
+         "afterWeeks": [
+          8,
+          20
+         ],
+         "end": "the-same-again"
         }
        }
       ]
      },
      {
       "id": "pitch",
-      "label": "Do half an hour on pitch two first.",
+      "label": "Half an hour on pitch two first.",
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "Half an hour turns into two. Your phone has nine missed calls on it.",
+        "text": "You get in at quarter to ten. The dress is on the back of the door. There's a cake box in the bin, and it's empty.",
         "npc": [
          {
           "slot": "partner",
@@ -493,15 +657,15 @@
          }
         ],
         "arc": {
-         "end": "the-same-again",
          "set": {
           "ended": "the-same-again"
          },
          "next": "bday-3-yours",
          "afterWeeks": [
-          40,
-          60
-         ]
+          8,
+          20
+         ],
+         "end": "the-same-again"
         }
        }
       ]
@@ -515,29 +679,29 @@
      }
     ]
    },
-   "hint": "A year on, her birthday again"
+   "hint": "It's her birthday, and she doesn't want a fuss"
   },
   {
    "id": "bday-3-yours",
-   "title": "Your birthday",
+   "title": "Whose birthday?",
    "stage": "3d",
    "after": {
     "beat": "bday-2-again",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     20
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-bday-3-yours",
-    "title": "Your birthday",
+    "title": "Whose birthday?",
     "category": "family",
-    "place": "training:corridor",
+    "place": "home:sofa",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "partner",
     "trigger": {
      "when": [
@@ -548,76 +712,155 @@
      ]
     },
     "setup": [
-     "A year on again, and this time it's your birthday. {partner.short} has said to keep the evening free and not to ask. She drives. She parks outside the chip shop."
+     "You get in at quarter to ten. {partner.short}'s on the sofa in a nice dress, with her shoes off. She's got a slice of cake on her knee, in a box."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "wall",
-      "label": "Sit on the wall.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='saved' || arc.mid=='stayed'",
-        "text": "There's a candle in your chips. The man behind the counter has kept one for you since her birthday. \"Your table,\" she says, patting the wall.",
-        "npc": [
-         {
-          "slot": "partner",
-          "bond": 8
-         }
-        ],
-        "remember": [
-         {
-          "slot": "partner",
-          "tag": "made-the-wall-our-table",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-wall"
-        }
-       },
-       {
-        "text": "It's nice. It's chips on a wall. She watches you eat them like she's waiting for something.",
-        "npc": [
-         {
-          "slot": "partner",
-          "bond": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "partner",
-          "tag": "birthday-chips-on-a-wall",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "end": "never-again"
-        }
-       }
-      ]
+      "slot": "partner",
+      "pick": "partner"
+     }
+    ],
+    "variants": [
+     {
+      "if": "arc.ended=='the-wall'",
+      "place": "town:street",
+      "setupSwap": "It's your birthday. She's told you half past nine, at the wall. There's somebody sat on it already. He's got a guitar with him."
+     }
+    ],
+    "talk": {
+     "start": {
+      "if": "arc.ended=='the-wall'",
+      "then": "w1",
+      "else": "y1"
      },
-     {
-      "id": "nice",
-      "label": "\"Can we go somewhere nice instead?\"",
-      "tone": "cold",
-      "outcomes": [
-       {
-        "if": "arc.mid=='no'",
-        "text": "She drives you to a restaurant without a word. You're home by nine. She sleeps facing the wall.",
-        "npc": [
-         {
-          "slot": "partner",
-          "bond": -6,
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "end": "the-same-again"
+     "nodes": {
+      "y1": {
+       "who": "partner",
+       "say": [
+        "\"How was training?\" she says."
+       ],
+       "replies": [
+        {
+         "id": "not",
+         "label": "\"It's not your birthday.\"",
+         "tone": "honest",
+         "goto": "y2",
+         "set": [
+          "not"
+         ]
+        },
+        {
+         "id": "done",
+         "label": "\"What've I done?\"",
+         "tone": "humble",
+         "goto": "y2",
+         "set": [
+          "done"
+         ]
+        },
+        {
+         "id": "sing",
+         "label": "\"Did they sing?\"",
+         "tone": "confident",
+         "goto": "y2",
+         "set": [
+          "sing"
+         ]
         }
-       },
+       ]
+      },
+      "y2": {
+       "who": "partner",
+       "say": [
+        "{if said:not}\"No,\" she says. \"It's yours.\"{/if}{if said:done}\"Nothing,\" she says. \"It's your birthday.\"{/if}{if said:sing}\"Yeah, they sang YOURS,\" she says. \"It's your birthday. I was sat there on my own.\"{/if}",
+        "\"He'd learnt your name specially. He put it in the middle, with a twiddly bit.\""
+       ],
+       "replies": [
+        {
+         "id": "shoes",
+         "label": "\"Right. Get your shoes on.\"",
+         "tone": "kind",
+         "end": "shoes"
+        },
+        {
+         "id": "cake",
+         "label": "Have a bit of the cake.",
+         "tone": "calm",
+         "end": "cake"
+        },
+        {
+         "id": "bed",
+         "label": "\"I'm shattered.\"",
+         "tone": "cold",
+         "end": "bed"
+        }
+       ]
+      },
+      "w1": {
+       "who": "partner",
+       "say": [
+        "\"Don't look at him,\" she says. \"It's his night off. Just walk past.\""
+       ],
+       "replies": [
+        {
+         "id": "hello",
+         "label": "\"Evening.\"",
+         "tone": "kind",
+         "goto": "w2",
+         "set": [
+          "hello"
+         ]
+        },
+        {
+         "id": "who",
+         "label": "\"Did you tell him?\"",
+         "tone": "confident",
+         "goto": "w2",
+         "set": [
+          "who"
+         ]
+        },
+        {
+         "id": "walk",
+         "label": "Walk past.",
+         "tone": "calm",
+         "goto": "w2"
+        }
+       ]
+      },
+      "w2": {
+       "who": "partner",
+       "say": [
+        "{if said:hello}\"I said DON'T,\" she says.{/if}{if said:who}\"I've not said a WORD,\" she says.{/if}{if !said:hello && !said:who}You get as far as the bus stop.{/if} \"Is it his birthday?\" he shouts."
+       ],
+       "replies": [
+        {
+         "id": "chip",
+         "label": "\"D'you want a chip?\"",
+         "tone": "kind",
+         "end": "chip"
+        },
+        {
+         "id": "song",
+         "label": "\"Yeah. Go on, then.\"",
+         "tone": "brave",
+         "end": "song"
+        },
+        {
+         "id": "car",
+         "label": "\"We'll have them in the car.\"",
+         "tone": "cold",
+         "end": "car"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "chip": [
        {
-        "text": "She laughs. \"This is nice.\" You eat the chips. She's right.",
+        "text": "He has eleven. He doesn't sing. He can't stand it, he says, to be honest. It's the only one they ever ask for.",
         "npc": [
          {
           "slot": "partner",
@@ -633,21 +876,151 @@
          }
         ],
         "arc": {
+         "end": "the-wall"
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ],
+      "song": [
+       {
+        "text": "He does all of it. He does your name in the middle, with a twiddly bit. The whole queue comes out to listen, with their chips. She's put her coat over her head.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "made-the-wall-our-table",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-wall"
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ],
+      "car": [
+       {
+        "text": "You have them in the car, with the windows up. You can still hear him. The car smells of vinegar for a month.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "made-the-wall-our-table",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-wall"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "shoes": [
+       {
+        "if": "arc.ended=='the-same-again'",
+        "text": "\"They're off,\" she says. She gives you the box. It did have your name on it, the cake. She's left you the last letter.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "birthday-chips-on-a-wall",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "the-same-again"
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "text": "You have chips on the wall, at eleven o'clock. There's a candle in yours. It goes out in the vinegar. \"Nobody sing,\" she says.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "made-the-wall-our-table",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-wall"
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ],
+      "cake": [
+       {
+        "if": "arc.ended=='the-same-again'",
+        "text": "It did have your name on it. She's had most of that. You get the last letter.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "end": "the-same-again"
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "It did have your name on it. She's had most of that. You get the last letter.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 5
+         }
+        ],
+        "arc": {
          "end": "never-again"
-        }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "bed": [
+       {
+        "text": "\"Fine,\" she says. She turns the telly up. In the morning there's a candle in your shoe.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "the-same-again"
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "partner",
-      "pick": "partner"
-     }
-    ]
+    }
    },
-   "hint": "Another birthday, and it's yours"
+   "hint": "There's a candle in something"
   }
  ]
 }

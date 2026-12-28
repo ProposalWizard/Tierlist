@@ -3,6 +3,8 @@ export type Val = string | number | null;
 export type Row = Record<string, Val>;
 export interface Db {
   all<T = Row>(sql: string, ...args: Val[]): T[];
+  /** The same, one row at a time, for a list that may be longer than fits in memory. Ask nothing else until it is through. */
+  each<T = Row>(sql: string, row: (r: T) => void, ...args: Val[]): void;
   run(sql: string, ...args: Val[]): void;
   /** All or nothing. If the function throws, nothing in it happened. */
   tx<T>(fn: () => T): T;

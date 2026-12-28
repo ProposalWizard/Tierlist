@@ -1,8 +1,8 @@
 {
  "id": "arc-the-pundit-offer",
- "title": "The sofa",
+ "title": "The thing with your hands",
  "owner": "agent",
- "summary": "Your last seasons. The Saturday night programme wants you for a screen test: Sunday, seven, suit, no trainers. On the sofa next to you, the club's old legend. In your ear, a producer who wants you to slag off the youngest lad in your team. A season on, the chair.",
+ "summary": "The Saturday night programme wants to have a look at you, for when you pack in playing. Sunday, seven o'clock, in a suit. Your agent says it'll be fine as long as you don't do the thing with your hands. He won't say what it is.",
  "size": "medium",
  "about": {
   "who": [
@@ -52,25 +52,25 @@
  "ends": [
   {
    "id": "the-chair",
-   "title": "The chair",
-   "text": "You took a pundit's chair for when you stop. You talk about the run, not the miss."
+   "title": "The hands",
+   "text": "There's a place on the sofa for when you stop. Kids do the thing with your hands at you in the street. You've asked them what it is. They do it again, slower."
   },
   {
    "id": "the-nan-line",
-   "title": "The nan line",
-   "text": "You took the pundit's chair on the back of one cruel line about a team-mate. It follows you round."
+   "title": "Two yards",
+   "text": "They had your nan on. They gave her the same chance, from two yards. She's eighty-six, and she's got a hip. She scored."
   },
   {
    "id": "stayed-away",
-   "title": "The cones",
-   "text": "You turned the telly down twice and went back to the cones."
+   "title": "What's he doing?",
+   "text": "You're out on Monday, putting the cones down. \"What's he doing with his hands?\" somebody says."
   }
  ],
  "promises": {
   "p-studio": {
    "id": "p-studio",
    "to": "agent",
-   "text": "Be at the studio for the screen test, Sunday at seven, in a suit",
+   "text": "Be at the studio on Sunday at seven, in a suit",
    "due": {
     "weeks": [
      0,
@@ -81,12 +81,13 @@
     "beat": "po-2-studio",
     "ends": [
      "kind",
-     "harsh"
+     "harsh",
+     "ill"
     ]
    },
    "dueText": "Sunday, seven sharp",
    "kept": {
-    "text": "You said Sunday at seven in a suit, and you were there in a suit.",
+    "text": "You said you'd be at the studio on Sunday, in a suit, and you were.",
     "npc": [
      {
       "slot": "agent",
@@ -96,7 +97,7 @@
     ]
    },
    "broken": {
-    "text": "You told your agent you'd do the screen test.",
+    "text": "You told your agent you'd be at the studio on Sunday.",
     "npc": [
      {
       "slot": "agent",
@@ -117,11 +118,11 @@
  "beats": [
   {
    "id": "po-1-offer",
-   "title": "The screen test",
+   "title": "The thing",
    "n": 1,
    "event": {
     "id": "arc-po-1-offer",
-    "title": "The screen test",
+    "title": "The thing",
     "category": "club",
     "place": "home:sofa",
     "size": "medium",
@@ -135,8 +136,8 @@
      ]
     },
     "setup": [
-     "{agent.name} rings at nine at night, which means money or trouble.",
-     "{if book('his-last-notes')}On the shelf behind the telly are the old legend's last commentary notes, in his biro. He said you turned twice. He'd have something to say about this.{/if}"
+     "{agent.name}'s ringing. He's at a children's party. There's a man doing balloons.",
+     "{if book('his-last-notes')}The old boy's commentary notes are up on the shelf behind the telly. He's put HANDS on the back of one, and he's underlined it.{/if}"
     ],
     "talk": {
      "start": "n1",
@@ -144,27 +145,54 @@
       "n1": {
        "who": "agent",
        "say": [
-        "\"The Saturday night programme wants you for a screen test. Studio, Sunday, seven sharp. Suit, no trainers. If they like you, there's a chair for when you stop. Good chair. Proper money for sitting down.\""
+        "\"Superstar! Telly. The Saturday night one, on the sofa, for when you pack in. They want a look at you. Sunday, seven o'clock, suit, no trainers. And look, don't do the thing with your hands.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Sunday, seven. I'll be there in a suit.\"",
+         "label": "\"Sunday, seven. Suit.\"",
          "tone": "confident",
          "end": "yes",
          "promise": "p-studio"
         },
         {
          "id": "think",
-         "label": "\"I'm still playing. Ask me when I've stopped.\"",
+         "label": "\"I'm still playing, you know.\"",
          "tone": "honest",
          "end": "later"
         },
         {
          "id": "no",
-         "label": "\"I'm not sitting on a sofa slagging lads off.\"",
+         "label": "\"I'm not sitting there slagging lads off.\"",
          "tone": "fiery",
          "end": "no"
+        },
+        {
+         "id": "hands",
+         "label": "\"What thing with my hands?\"",
+         "tone": "calm",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "agent",
+       "say": [
+        "\"You know. The THING.\" There's a bang, and somebody starts crying. \"Just sit on them. Honestly, you'll be fine. Is that a yes?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on. Sunday, seven.\"",
+         "tone": "confident",
+         "end": "yes",
+         "promise": "p-studio"
+        },
+        {
+         "id": "think",
+         "label": "\"I'm still playing, you know.\"",
+         "tone": "honest",
+         "end": "later"
         }
        ]
       }
@@ -172,7 +200,7 @@
      "ends": {
       "yes": [
        {
-        "text": "\"Lovely.\" You can hear him smiling. \"Don't do the thing with your hands.\" You didn't know you had a thing with your hands.",
+        "text": "\"Lovely,\" he says. \"SUIT.\" You look at your hands. They're not doing anything.",
         "npc": [
          {
           "slot": "agent",
@@ -188,7 +216,7 @@
       ],
       "later": [
        {
-        "text": "\"They don't ask twice, mate.\" They do, it turns out, but he doesn't know that yet.",
+        "text": "\"They don't ask twice, champ,\" he says. Something goes bang. \"It's only a giraffe,\" he's telling somebody. \"He'll do you another giraffe.\"",
         "npc": [
          {
           "slot": "agent",
@@ -204,7 +232,7 @@
       ],
       "no": [
        {
-        "text": "\"Your call.\" He's quiet for a second. \"It's not all slagging lads off. Some of it's being right.\"",
+        "text": "\"No, you're right. You're right,\" he says. \"Who wants to get paid for sitting down?\" Somebody behind him says they do.",
         "npc": [
          {
           "slot": "agent",
@@ -246,12 +274,11 @@
      }
     ]
    },
-   "hint": "Your agent has a call from the telly",
-   "cutscene": "cs-drive-call"
+   "hint": "Your agent's on, and there's a lot of screaming"
   },
   {
    "id": "po-2-studio",
-   "title": "The studio",
+   "title": "From here up",
    "after": {
     "beat": "po-1-offer",
     "weeks": [
@@ -270,13 +297,13 @@
    },
    "event": {
     "id": "arc-po-2-studio",
-    "title": "The studio",
+    "title": "From here up",
     "category": "media",
     "place": "town:studio",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "legend",
     "trigger": {
      "when": [
@@ -284,19 +311,79 @@
      ]
     },
     "setup": [
-     "{if arc.path=='yes'}A studio on an industrial estate, colder than a dressing room. They put make-up on you. Next to you on the sofa, already miked up, is {legend.name}.{/if}",
-     "{if !arc.path=='yes'}You watch the Saturday programme at home. {legend.name} is on the sofa. They show a clip of {lad.name}, your youngest team-mate, missing a sitter.{/if}",
-     "The producer in your ear: \"Lad's had a shocker. Give us something on him.\""
+     "The studio's on an industrial estate, next to a carpet place. They've put make-up on you. {legend.name}'s next to you on the sofa, in a jacket, a shirt, a tie, and shorts."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "kind",
-      "label": "Say what he did right before what he did wrong.",
-      "tone": "kind",
-      "outcomes": [
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "\"They only do you from here up,\" he says. He isn't moving his lips. \"What's that you're doing with your hands?\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What? Nothing. What am I doing?\"",
+         "tone": "honest",
+         "goto": "b"
+        },
+        {
+         "id": "sit",
+         "label": "Sit on them.",
+         "tone": "calm",
+         "goto": "b"
+        }
+       ]
+      },
+      "b": {
+       "who": "legend",
+       "say": [
+        "The red light comes on. It's a clip off somebody's phone. It's {lad.name}, in training, missing one from two yards. There's a voice in your ear, and it wants you to have a go at him. \"Go on,\" {legend.short} says. \"Say something.\""
+       ],
+       "replies": [
+        {
+         "id": "kind",
+         "label": "\"It's a great run, though.\"",
+         "tone": "kind",
+         "end": "kind"
+        },
+        {
+         "id": "harsh",
+         "label": "\"My nan would've scored that.\"",
+         "tone": "reckless",
+         "end": "harsh"
+        },
+        {
+         "id": "ill",
+         "label": "Say nothing.",
+         "silent": true,
+         "end": "ill"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "kind": [
        {
-        "if": "arc.path=='yes'",
-        "text": "You talk about his run, not the miss. {legend.short} nods along. The producer goes quiet in your ear, which is bad. {lad.short} texts you a thumbs up at midnight, which is good.",
+        "text": "You do four minutes on the run. The voice in your ear's gone very quiet. {legend.short}'s nodding. He's got his eyes shut.",
         "effects": {
          "reputation": 4,
          "team": 3
@@ -312,7 +399,7 @@
          },
          {
           "slot": "agent",
-          "bond": 2
+          "bond": -2
          }
         ],
         "remember": [
@@ -326,37 +413,12 @@
          "set": {
           "spin": "kind"
          }
-        },
-        "cutscene": "cs-handshake"
-       },
-       {
-        "text": "You text {lad.short} instead: his run was right. He sends back a thumbs up at midnight.",
-        "effects": {
-         "team": 2
-        },
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "spin": "kind"
-         }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
-      ]
-     },
-     {
-      "id": "harsh",
-      "label": "Give them what they want. Good telly.",
-      "tone": "reckless",
-      "outcomes": [
+      ],
+      "harsh": [
        {
-        "if": "arc.path=='yes'",
-        "text": "\"That's a miss my nan would score.\" The producer laughs in your ear. It's everywhere by Monday. So is {lad.short}'s face when he hears it.",
+        "text": "The voice in your ear laughs. It's everywhere by Monday. {lad.short} doesn't sit with you at dinner. Your nan's rung, as well. \"I've got a HIP,\" she says.",
         "effects": {
          "fame": 6,
          "team": -6
@@ -383,102 +445,54 @@
          "set": {
           "spin": "harsh"
          }
-        },
-        "cutscene": "cs-drive-call"
-       },
+        }
+       }
+      ],
+      "ill": [
        {
-        "text": "You say it out loud to the telly. Nobody hears. Except your mate on the group chat, who screenshots it.",
+        "text": "You don't say anything. Your hands do, though. It goes on for a while. \"What was THAT?\" somebody says, behind the lights. {legend.short}'s got his tie in his mouth.",
         "effects": {
-         "team": -2
+         "fame": 3
         },
         "npc": [
          {
-          "slot": "lad",
-          "bond": -3
-         }
-        ],
-        "arc": {
-         "set": {
-          "spin": "harsh"
-         }
-        },
-        "cutscene": "cs-sofa-text"
-       }
-      ]
-     },
-     {
-      "id": "ill",
-      "label": "Text the producer you're ill. Stay home.",
-      "tone": "lie",
-      "outcomes": [
-       {
-        "if": "arc.path=='yes'",
-        "text": "You watch from the sofa. They put someone else on. He's fine. He's not you. {agent.short} doesn't ring for a week.",
-        "npc": [
+          "slot": "legend",
+          "bond": 4
+         },
          {
           "slot": "agent",
-          "bond": -8,
-          "respect": -4
+          "bond": -2
+         },
+         {
+          "slot": "lad",
+          "bond": 3
          }
         ],
         "remember": [
          {
-          "slot": "agent",
-          "tag": "bottled-the-screen-test",
-          "strength": 3
+          "slot": "legend",
+          "tag": "saw-the-hands",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "spin": "none",
-          "path": "bottled"
+          "spin": "hands"
          }
-        },
-        "promiseBroken": [
-         "p-studio"
-        ],
-        "cutscene": "cs-sofa-text"
-       },
-       {
-        "text": "You turn it off before the clip. Some things you don't need to see.",
-        "npc": [
-         {
-          "slot": "lad",
-          "bond": 1
-         }
-        ],
-        "arc": {
-         "set": {
-          "spin": "none"
-         }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "agent",
-      "pick": "agent"
-     },
-     {
-      "slot": "legend",
-      "pick": "legend"
-     },
-     {
-      "slot": "lad",
-      "pick": "squad",
-      "order": "youngest"
-     }
-    ]
+    }
    },
-   "hint": "Sunday night, the studio"
+   "hint": "It's Sunday, and you've got a suit on",
+   "requires": [
+    "arc.path=='yes'"
+   ]
   },
   {
    "id": "po-3-chair",
-   "title": "The chair",
+   "title": "For when you pack in",
    "after": {
     "beat": "po-1-offer",
     "seasons": [
@@ -489,7 +503,7 @@
    "n": 3,
    "event": {
     "id": "arc-po-3-chair",
-    "title": "The chair",
+    "title": "For when you pack in",
     "category": "club",
     "place": "home:sofa",
     "size": "medium",
@@ -503,59 +517,22 @@
      ]
     },
     "setup": [
-     "A season on. {agent.short} again, nine at night.",
-     "{if arc.spin=='kind'}\"They want you. They said you were the only one who talked about his run. Viewers wrote in. Real letters.\"{/if}",
-     "{if arc.spin=='harsh'}\"They want you. The nan line. They want more of the nan line.\"{/if}",
-     "{if arc.spin=='none'}\"They've asked again. I said I'd ask. I'm asking.\"{/if}"
+     "It's {agent.short} on the phone. He's up a ladder. You can hear him going up it.",
+     "{if arc.spin=='kind'}\"They want you, champ. For when you pack in. Some old girl's written in about that run. She's drawn it.\"{/if}",
+     "{if arc.spin=='harsh'}\"They want you, champ. For when you pack in. They want your nan as well.\"{/if}",
+     "{if arc.spin=='hands'}\"They want you, champ. For when you pack in. They want the hands.\"{/if}",
+     "{if arc.spin=='none' && arc.path=='yes'}\"That telly thing, champ. You never turned UP. And they've only gone and asked again.\"{/if}",
+     "{if arc.spin=='none' && !arc.path=='yes'}\"That telly thing, champ. They've had six people on that sofa. They've asked again.\"{/if}"
     ],
     "choices": [
      {
       "id": "take",
-      "label": "Take the chair, for when you stop.",
+      "label": "\"Go on, then. When I've packed in.\"",
       "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.spin=='kind'",
-        "text": "You sign for a chair. {legend.short} sends a card: \"Talk about the run. Always the run.\"",
-        "effects": {
-         "fame": 6,
-         "reputation": 6
-        },
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 8
-         },
-         {
-          "slot": "legend",
-          "bond": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "legend",
-          "tag": "sat-next-to-me-on-the-sofa",
-          "strength": 3
-         }
-        ],
-        "arc": {
-         "end": "the-chair"
-        },
-        "book": {
-         "tag": "pundit-chair",
-         "echo": {
-          "seasons": [
-           1,
-           2
-          ],
-          "who": "legend",
-          "line": "\"Saw you on Saturday. You talked about the run. Good lad. {legend.signoff}\""
-         }
-        }
-       },
-       {
         "if": "arc.spin=='harsh'",
-        "text": "You sign. The nan line follows you round for years. {lad.short} turns the telly off when you come on. You hear about it.",
+        "text": "\"Lovely,\" he says. \"Is she free Saturdays?\" {lad.short} hears about it before you've put your phone down. He's put a photo of an empty goal in the group chat.",
         "effects": {
          "fame": 8,
          "team": -3
@@ -586,7 +563,8 @@
         }
        },
        {
-        "text": "Second chances on telly are rare. You take it. You're stiff on the first night and fine by the third.",
+        "if": "arc.spin=='none'",
+        "text": "\"Lovely,\" he says. \"Suit, no trainers. And don't do the thing with your hands.\" You ask him what it is. He says he's losing you. He says it's the ladder.",
         "effects": {
          "fame": 4,
          "reputation": 2
@@ -604,16 +582,56 @@
          "tag": "pundit-chair",
          "strength": 2
         }
+       },
+       {
+        "text": "\"Lovely,\" he says. \"There's a bit in the contract about your hands.\" Two days later there's a parcel off {legend.short}. It's a pair of shorts.",
+        "effects": {
+         "fame": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 8
+         },
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-next-to-me-on-the-sofa",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-chair"
+        },
+        "book": {
+         "tag": "pundit-chair",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "legend",
+          "line": "\"They're keeping your place on the sofa. I've been putting my feet on it. {legend.signoff}\""
+         }
+        }
        }
       ]
      },
      {
       "id": "no",
-      "label": "\"No. I'll do it on a training pitch.\"",
+      "label": "\"No. I'm all right.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "{agent.short} sighs a long sigh that costs him money. \"Your call.\" It is. You go back to the cones.",
+        "if": "arc.path=='yes'",
+        "text": "\"No, you're right,\" he says. \"You're right.\" He comes down the ladder, one step at a time.",
         "effects": {
          "reputation": 3
         },
@@ -631,7 +649,33 @@
          {
           "slot": "agent",
           "tag": "turned-down-the-chair",
-          "strength": 3
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "stayed-away"
+        }
+       },
+       {
+        "text": "\"No, you're right,\" he says. \"You're right.\" He comes down the ladder, one step at a time.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -6
+         },
+         {
+          "slot": "lad",
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "agent",
+          "tag": "turned-down-the-chair",
+          "strength": 2
          }
         ],
         "arc": {
@@ -646,7 +690,7 @@
            4
           ],
           "who": "agent",
-          "line": "\"Whoever got your chair says 'at the end of the day' four times an hour. You'd have been better. Offer's always there, {you.short}.\""
+          "line": "\"They've got a goalie on that sofa now, champ. He never moves his hands at all. It's horrible.\""
          }
         }
        }
@@ -670,10 +714,7 @@
      }
     ]
    },
-   "hint": "A season on, the telly rings again",
-   "look": {
-    "chip": "A season on"
-   }
+   "hint": "Your agent's on. He sounds high up"
   }
  ]
 }

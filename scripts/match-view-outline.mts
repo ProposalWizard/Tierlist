@@ -15,7 +15,7 @@ import {
   launch, SCENARIO_KINDS, type Outcome, type ScenarioKind, type Scenario,
 } from "../lib/star/canvasEngine";
 import { POST_L, POST_R } from "../lib/star/pitch";
-import { frameForNewView, crossCutCamera, NEW_VIEW_MAX_HW } from "../lib/star/matchView";
+import { frameForNewView, NEW_VIEW_MAX_HW } from "../lib/star/matchView";
 
 function mulberry32(a: number) {
   return function () {
@@ -57,9 +57,9 @@ function play(kind: ScenarioKind, seed: number, newView: boolean): Outcome | "no
   let turned = (sc.facing ?? "up") !== "up";
   let out: Outcome | null = null;
   for (let i = 0; i < 2000 && !out; i++) {
-    // The cut on a cross, as CanvasMatch does it.
-    if (turned && sc.crossSwitchView && ball.pos.y < (sc.crossSwitchY ?? 0)) {
-      const view = newView ? crossCutCamera(sc.crossSwitchView, HW, ball.pos) : sc.crossSwitchView;
+    // The cut on a cross: Classic only (the new view stays side-on, M44).
+    if (!newView && turned && sc.crossSwitchView && ball.pos.y < (sc.crossSwitchY ?? 0)) {
+      const view = sc.crossSwitchView;
       if (ball.pos.x > view.x1 - 1 && ball.pos.x < view.x2 + 1) { sc.viewport = { ...view }; turned = false; }
     }
     stepDefenders(sc, DT, ball.pos, false, ball);

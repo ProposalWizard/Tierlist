@@ -177,7 +177,7 @@ export default function MatchdayScreen(p: Props) {
               <div className="kib-rise" style={rise(1)}>
                 {intl ? (
                   <div className="rounded-2xl p-4 text-center text-[12px] font-bold text-white/70" style={cardStyle(glow)}>
-                    No scout report for an international — {short(nextFixture.opponent)} are a nation, not a squad on file.
+                    No scout report for an international. Nobody at the club has a file on {short(nextFixture.opponent)}.
                   </div>
                 ) : (
                   <Opposition career={career} fixture={nextFixture} />
@@ -301,7 +301,7 @@ function Hero({ career, fixture, mine }: { career: CareerState; fixture: Fixture
   return (
     <div
       className="relative overflow-hidden rounded-2xl"
-      title={fixture.derby ? "The one that counts. Everything is worth more today." : undefined}
+      title={fixture.derby ? "It's the derby. Everything's worth more today." : undefined}
       style={{
         backgroundImage: `radial-gradient(70% 120% at 0% 60%, ${rgba(hg, 0.5)} 0%, transparent 62%), radial-gradient(70% 120% at 100% 60%, ${rgba(ag, 0.5)} 0%, transparent 62%), linear-gradient(180deg, rgba(6,10,20,.55), rgba(6,10,20,.8)), url(${photo})`,
         backgroundSize: "cover",

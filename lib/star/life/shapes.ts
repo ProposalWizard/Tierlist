@@ -95,7 +95,7 @@ export function midSceneFrom(arc: LifeArc | undefined, beatId: string): number |
 
 const MATCH_FACTS = /\b(lastLost|lastWon|lastGoals|lastRating)\b/;
 const DAY_MOMENTS = ["walkout", "season-end"];
-const BIG_DAYS = /\bjust\((first-call-up|call-up|trophy[a-z:-]*|promoted|relegated|birthday|star-level|new-club)\)|\binTournament\b|\bderby\b|\bopponent:[a-z0-9-]+/;
+const BIG_DAYS = /\bjust\((first-call-up|call-up|trophy[a-z:-]*|promoted|relegated|birthday|star-level|new-club)\)|\binTournament\b|\b(?:derby|lastDerby|nextDerby)\b|\bopponent:[a-z0-9-]+/;
 
 /** Everything a shape needs to be true of its story. */
 export function shapeProblems(arc: LifeArc): string[] {

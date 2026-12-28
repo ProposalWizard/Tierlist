@@ -1,8 +1,8 @@
 {
  "id": "arc-the-other-agent",
- "title": "A better offer",
+ "title": "I'm at home",
  "owner": "agent",
- "summary": "A flash agent you've never met wants to represent you and has a car outside to prove it. You promise yourself, and your agent, you'll hear him out first. A season on, one of them is still yours.",
+ "summary": "There's a man in the car park who wants to be your agent. He's got a white car, and he's got sunglasses on, and it's dark. Your phone goes. It's the agent you've already got. He's at home, he says. He just wondered who that was.",
  "size": "medium",
  "about": {
   "who": [
@@ -31,10 +31,6 @@
   {
    "slot": "agent",
    "pick": "agent"
-  },
-  {
-   "slot": "mum",
-   "pick": "mum"
   }
  ],
  "vars": {
@@ -45,20 +41,20 @@
  "ends": [
   {
    "id": "stuck-with-him",
-   "title": "Stuck with him",
-   "text": "A flash agent tried to take you off your agent. You told your agent first, and he's still yours."
+   "title": "Fancy that",
+   "text": "A man in sunglasses wanted to be your agent. You've still got {agent.short}. He never comes to the games. He's always at home. He smells of onions."
   },
   {
    "id": "signed-the-other",
-   "title": "The other one",
-   "text": "You left your agent for a flash one. He rings you on your birthday anyway."
+   "title": "Clause nine",
+   "text": "You signed for a man in sunglasses, and you bought him a car. You're out of it now. {agent.short} sees the car about. It's got heated seats, he says."
   }
  ],
  "promises": {
   "p-tell-agent": {
    "id": "p-tell-agent",
    "to": "agent",
-   "text": "Talk to {agent.short} before you sign anything with anyone else",
+   "text": "Ring {agent.short} before you sign anything",
    "due": {
     "weeks": [
      1,
@@ -68,12 +64,13 @@
    "keptBy": {
     "beat": "oag-2",
     "ends": [
-     "tell"
+     "tell",
+     "leave"
     ]
    },
-   "dueText": "Before the meeting at the hotel",
+   "dueText": "Before Thursday, at the hotel",
    "kept": {
-    "text": "You said you'd talk to him first, and you did.",
+    "text": "You didn't sign anything. He knows. He won't say how he knows.",
     "npc": [
      {
       "slot": "agent",
@@ -83,7 +80,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd talk to him first.",
+    "text": "You signed something. He found out the same way he finds everything out.",
     "npc": [
      {
       "slot": "agent",
@@ -103,12 +100,12 @@
  "beats": [
   {
    "id": "oag-1",
-   "title": "The car outside",
+   "title": "He's only asking",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-oag-1",
-    "title": "The car outside",
+    "title": "He's only asking",
     "category": "agent",
     "place": "stadium:car-park",
     "size": "medium",
@@ -125,7 +122,8 @@
      ]
     },
     "setup": [
-     "There's a white car with tinted windows outside the players' entrance and a man in sunglasses leaning on it. He's an agent. He represents two lads you've heard of, and he wants you."
+     "There's a man leaning on a white car. He's got sunglasses on, and it's dark. He wants to be your agent. He gives you his card. It's just a photo of him, in the sunglasses.",
+     "\"Thursday, eight o'clock,\" says the man. \"The big hotel.\" Then your phone goes."
     ],
     "talk": {
      "start": "a1",
@@ -133,52 +131,52 @@
       "a1": {
        "who": "agent",
        "say": [
-        "Your phone goes as you're looking at him. It's {agent.name}. \"I've heard. Whatever he says, ring me before you sign anything. Will you do that?\""
+        "\"Right, who's that?\" says {agent.name}. \"No, I'm at home, mate. I'm only asking.\" There's a man selling hot dogs, over by the gate. You can hear him down the phone as well."
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll ring you first. Promise.\"",
+         "id": "who",
+         "label": "\"Where are you?\"",
          "tone": "honest",
+         "goto": "a2"
+        },
+        {
+         "id": "yes",
+         "label": "\"I'll ring you before I sign anything.\"",
+         "tone": "kind",
          "end": "yes",
          "promise": "p-tell-agent"
         },
         {
          "id": "hear",
-         "label": "\"I'm going to hear him out.\"",
+         "label": "\"Just some bloke. He seems nice.\"",
          "tone": "confident",
          "end": "hear"
         },
         {
-         "id": "who",
-         "label": "\"How did you even hear?\"",
-         "tone": "honest",
-         "goto": "a2"
-        },
-        {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Hold the phone up to the hot dogs.",
          "silent": true,
-         "end": "hear"
+         "goto": "a2"
         }
        ]
       },
       "a2": {
        "who": "agent",
        "say": [
-        "\"He's been telling people since Tuesday. That's how he works. Ring me first.\""
+        "\"Well, I'm in bed,\" he says. \"HOT DOGS,\" says a voice. \"It's the telly,\" he says. \"Has he said Thursday? They always say Thursday.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I will.\"",
-         "tone": "honest",
+         "label": "\"I'll ring you before I sign anything.\"",
+         "tone": "kind",
          "end": "yes",
          "promise": "p-tell-agent"
         },
         {
          "id": "hear",
-         "label": "\"I'll see.\"",
+         "label": "\"I might just see what he says.\"",
          "tone": "calm",
          "end": "hear"
         }
@@ -188,7 +186,7 @@
      "ends": {
       "yes": [
        {
-        "text": "The man in sunglasses gives you a card with only a phone number on it and says the Grand Hotel, Thursday, eight.",
+        "text": "\"I'm not worried,\" he says. \"I'm in bed.\" A car goes past you with its lights off. It's got his number plate.",
         "npc": [
          {
           "slot": "agent",
@@ -204,11 +202,12 @@
       ],
       "hear": [
        {
-        "text": "The man in sunglasses gives you a card and says the Grand Hotel, Thursday, eight. {agent.short} goes quiet on the phone.",
+        "text": "\"No, you should,\" he says. \"You should. No, definitely.\" It's gone very quiet, down the phone. You can still hear the onions.",
         "npc": [
          {
           "slot": "agent",
-          "bond": -4
+          "bond": -3,
+          "grudge": 2
          }
         ],
         "arc": {
@@ -226,18 +225,14 @@
      {
       "slot": "agent",
       "pick": "agent"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
      }
     ]
    },
-   "hint": "Another agent wants you"
+   "hint": "There's a man in the car park"
   },
   {
    "id": "oag-2",
-   "title": "Thursday at eight",
+   "title": "Have the soup",
    "stage": "screen",
    "gameScreen": "contract",
    "after": {
@@ -250,9 +245,9 @@
    "n": 2,
    "event": {
     "id": "arc-oag-2",
-    "title": "Thursday at eight",
+    "title": "Have the soup",
     "category": "agent",
-    "place": "town:hotel-bar",
+    "place": "away:hotel",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -264,7 +259,8 @@
      ]
     },
     "setup": [
-     "Thursday, the Grand Hotel bar, ten to eight. The man in sunglasses is in a booth with a contract already printed and a pen on top of it."
+     "Thursday, eight o'clock, the big hotel. He's got a contract out, and a pen on top of it. He's put salt in his tea. \"More money,\" says the man. \"Better boots. All you do is sign it.\"",
+     "There's somebody on the next table with a menu up in front of his face. He's had it up for twenty minutes."
     ],
     "talk": {
      "start": "h1",
@@ -272,25 +268,25 @@
       "h1": {
        "who": "agent",
        "say": [
-        "\"More money, better boots, a move in the summer. Sign it tonight and I'll ring your old fella myself. Save you the bother.\""
+        "\"Have the soup,\" says the menu."
        ],
        "replies": [
         {
          "id": "tell",
-         "label": "Step outside and ring {agent.short} first.",
+         "label": "\"Is that you?\"",
          "tone": "honest",
          "end": "tell"
         },
         {
-         "id": "leave",
-         "label": "\"I'm alright, thanks.\"",
-         "tone": "calm",
-         "end": "leave"
+         "id": "quiet",
+         "label": "Have the soup.",
+         "silent": true,
+         "end": "tell"
         },
         {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "leave",
+         "label": "\"I'm all right for agents, thanks.\"",
+         "tone": "calm",
          "end": "leave"
         },
         {
@@ -305,10 +301,7 @@
      "ends": {
       "tell": [
        {
-        "text": "{agent.short} drives over and sits down in the booth without being asked. The other man leaves in nine minutes. Your agent orders a lime and soda and doesn't say I told you so.",
-        "effects": {
-         "moneyWeeks": 1
-        },
+        "text": "\"Is that who?\" says {agent.short}. The menu comes down. \"Oh,\" he says. \"Fancy that.\" He brings his chair over, and he sits in between you, and he orders for three. The man in the sunglasses gets up to go. He goes in a cupboard.",
         "npc": [
          {
           "slot": "agent",
@@ -327,21 +320,36 @@
          "set": {
           "loyal": 1
          }
-        },
-        "cutscene": "cs-handshake"
+        }
+       }
+      ],
+      "leave": [
+       {
+        "text": "\"Is it the glasses?\" says the man. It's a bit the glasses. {agent.short} catches you up in the car park. He's got the menu with him. \"I was only passing,\" he says. \"D'you want a lift?\"",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "loyal": 1
+         }
+        }
        }
       ],
       "sign": [
        {
-        "text": "You sign. He takes a photo of you signing and posts it before you're back at the car. {agent.short} sees it on his phone in bed.",
+        "text": "The menu goes down. {agent.short}'s got soup on his tie. He gets his coat. He pays for the soup, and he says goodnight to the waiter, and he holds the door open for a woman with a pram.",
         "effects": {
-         "moneyWeeks": 2,
+         "moneyWeeks": 4,
          "reputation": -2
         },
         "npc": [
          {
           "slot": "agent",
-          "bond": -16,
+          "bond": -14,
           "grudge": 10
          }
         ],
@@ -353,25 +361,7 @@
         },
         "promiseBroken": [
          "p-tell-agent"
-        ],
-        "cutscene": "cs-park-walk"
-       }
-      ],
-      "leave": [
-       {
-        "text": "You leave him the bill. In the car park you ring {agent.short}, who is somehow already in the car park.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "set": {
-          "loyal": 1
-         }
-        },
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -382,36 +372,32 @@
      {
       "slot": "agent",
       "pick": "agent"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
      }
     ]
    },
-   "hint": "The meeting at the hotel"
+   "hint": "It's Thursday, eight o'clock"
   },
   {
    "id": "oag-3",
-   "title": "Your birthday",
-   "stage": "phone",
+   "title": "Better boots",
+   "stage": "3d",
    "after": {
-    "beat": "oag-1",
-    "seasons": [
-     1,
-     1
+    "beat": "oag-2",
+    "weeks": [
+     3,
+     8
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-oag-3",
-    "title": "Your birthday",
+    "title": "Better boots",
     "category": "agent",
-    "place": "home:sofa",
+    "place": "home:door",
     "size": "medium",
     "rarity": "callback",
-    "template": "phone-call",
-    "screen": "card",
+    "template": "talk-scene",
+    "screen": "telltale",
     "speaker": "agent",
     "trigger": {
      "when": [
@@ -419,94 +405,247 @@
      ]
     },
     "setup": [
-     "A season on, your birthday.",
-     "{if arc.path=='signed'}The flash agent has sent a text with a cake emoji. He's got eleven players now and calls you by your surname. Your old agent rings at nine and sings.{/if}",
-     "{if !arc.path=='signed'}{agent.short} rings at nine and sings, badly, the whole song.{/if}"
+     "It's {agent.short}, on your step, with a box. He's got sunglasses on. It's half past eight at night. He's just walked into your door."
     ],
-    "choices": [
-     {
-      "id": "thank",
-      "label": "Thank him.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "!arc.path=='signed'",
-        "text": "\"Thirty-four years I've done this,\" he says. \"You're the best one.\" You don't believe him, and it's nice to hear.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "end": "stuck-with-him"
-        }
-       },
-       {
-        "text": "\"Any time,\" he says. \"You know where I am.\"",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 4,
-          "grudge": -4
-         }
-        ],
-        "arc": {
-         "end": "signed-the-other"
-        }
-       }
-      ]
-     },
-     {
-      "id": "mum",
-      "label": "Put him on to your mum.",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "!arc.path=='signed'",
-        "text": "He sings it again for her. She joins in.",
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": 4
-         },
-         {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "stuck-with-him"
-        }
-       },
-       {
-        "text": "Your mum tells him he should never have been dropped. He agrees.",
-        "npc": [
-         {
-          "slot": "mum",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "end": "signed-the-other"
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "agent",
       "pick": "agent"
-     },
-     {
-      "slot": "mum",
-      "pick": "mum"
      }
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "agent",
+       "say": [
+        "\"Right. Better boots,\" he says. \"I got you some. You only had to say, mate.\" He gives the box to your coat. \"They're the same as his. They're better than his.\" They're a seven. You're a nine."
+       ],
+       "replies": [
+        {
+         "id": "size",
+         "label": "\"They're a seven.\"",
+         "tone": "honest",
+         "end": "size"
+        },
+        {
+         "id": "lovely",
+         "label": "\"They're lovely.\"",
+         "tone": "kind",
+         "end": "lovely"
+        },
+        {
+         "id": "glasses",
+         "label": "\"Can you see me?\"",
+         "tone": "confident",
+         "goto": "b2"
+        }
+       ]
+      },
+      "b2": {
+       "who": "agent",
+       "say": [
+        "\"Course I can,\" he says. He's still talking to your coat."
+       ],
+       "replies": [
+        {
+         "id": "size",
+         "label": "\"They're a seven.\"",
+         "tone": "honest",
+         "end": "size"
+        },
+        {
+         "id": "lovely",
+         "label": "\"They're lovely.\"",
+         "tone": "kind",
+         "end": "lovely"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lovely": [
+       {
+        "text": "\"Get them on, then,\" he says. You do him a lap of the kitchen. \"Look at that,\" he says, to the fridge. You're in the bath till ten, with your feet out over the end.",
+        "effects": {
+         "energy": -4,
+         "matchFitness": -3
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 10
+         }
+        ],
+        "arc": {
+         "end": "stuck-with-him"
+        }
+       }
+      ],
+      "size": [
+       {
+        "text": "He takes the glasses off, and he reads the box. \"I've always had you down as a seven,\" he says. He's gone quiet. He's looking at your slippers. He got you them. You've got the backs trodden down.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "stuck-with-him"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "Somebody's walked into your door",
+   "requires": [
+    "arc.loyal==1"
+   ]
+  },
+  {
+   "id": "oag-3b-back",
+   "title": "There's a back",
+   "stage": "phone",
+   "after": {
+    "beat": "oag-2",
+    "weeks": [
+     3,
+     8
     ]
    },
-   "hint": "A season on, your agent"
+   "n": 3,
+   "event": {
+    "id": "oag-3b-back",
+    "title": "There's a back",
+    "category": "agent",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "dial",
+    "speaker": "agent",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The man in the sunglasses isn't picking up. He's not picked up for a fortnight. Your phone goes. It's {agent.short}."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     }
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "agent",
+       "say": [
+        "\"I'm not your agent,\" he says. \"I know I'm not. I'm at home. I was only reading your contract. Did you turn it over?\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"There's a back?\"",
+         "tone": "honest",
+         "goto": "c2"
+        },
+        {
+         "id": "how",
+         "label": "\"How have you got my contract?\"",
+         "tone": "calm",
+         "goto": "c2",
+         "set": [
+          "how"
+         ]
+        }
+       ]
+      },
+      "c2": {
+       "who": "agent",
+       "say": [
+        "{if said:how}\"It was on the table,\" he says. \"I had soup.\"{/if}{if !said:how}\"There's a back,\" he says.{/if} \"Clause nine. You've bought him a car. Is it white?\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"Can you get me out of it?\"",
+         "tone": "humble",
+         "end": "help"
+        },
+        {
+         "id": "mine",
+         "label": "\"I can sort it out myself.\"",
+         "tone": "cold",
+         "end": "mine"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "help": [
+       {
+        "text": "\"I'm not your agent,\" he says. \"Get the kettle on.\" There's a knock at the door. He's been sat outside in the car. It takes him till two in the morning, and it costs you what the boots were worth.",
+        "effects": {
+         "moneyWeeks": -2
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 10,
+          "grudge": -10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "agent",
+          "tag": "got-me-back-off-the-other-one",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "signed-the-other"
+        }
+       }
+      ],
+      "mine": [
+       {
+        "text": "\"Right you are,\" he says. He doesn't put the phone down. You don't, either. An engine starts. \"It's got heated seats,\" he says.",
+        "effects": {
+         "moneyWeeks": -4
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 3,
+          "grudge": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "mine"
+         },
+         "end": "signed-the-other"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "hint": "It's your agent. The old one",
+   "requires": [
+    "arc.path=='signed'"
+   ]
   }
  ]
 }

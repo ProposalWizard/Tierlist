@@ -359,7 +359,7 @@ export function settlePlayOffFixture(
       state: { ...state, semis: [{ ...yours, legs }, state.semis[1]] },
       fixtures: [],
       result: "through",
-      message: `First leg done: ${hs}-${as}. It is settled at the second.`,
+      message: `First leg done: ${hs}-${as}. It's all on the second one.`,
     };
   }
 

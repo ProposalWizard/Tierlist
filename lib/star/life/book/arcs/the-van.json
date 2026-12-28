@@ -1,8 +1,8 @@
 {
  "id": "arc-the-van",
- "title": "The van",
+ "title": "Anybody with a van",
  "owner": "pal",
- "summary": "Your old school friend wants to start his own business and needs a van. He asks you for the money. Lend it, give it, or say no. Weeks later the first payment is due, and a season on you find out what he did with it.",
+ "summary": "Your old mate from school's in the café with a ladder. He came on the bus. He wants to know if you know anybody with a van.",
  "size": "medium",
  "about": {
   "who": [
@@ -28,7 +28,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "You don't hear much from {pal.short} after that. Somebody saw the van in another town.",
+    "text": "You don't hear much off {pal.short} now. His nan says he's busy. She says her gutters are lovely.",
     "npc": [
      {
       "slot": "pal",
@@ -63,30 +63,30 @@
  "ends": [
   {
    "id": "his-name-on-the-van",
-   "title": "His name on the van",
-   "text": "You lent him the money and he built something with it. His van has your squad number on the back doors."
+   "title": "Gutters",
+   "text": "There's two vans now, and a lad. He still comes round to yours on the bus. He says it's quicker."
   },
   {
    "id": "the-money-went",
-   "title": "The money went",
-   "text": "The money went, and so did he, mostly."
+   "title": "Round the corner",
+   "text": "You see the van now and then. It's usually just turned off."
   },
   {
    "id": "no-loan",
-   "title": "No loan",
-   "text": "You said no to the van. He got the money off his uncle, and you still see him at Christmas."
+   "title": "A lot smaller",
+   "text": "There's a van. It's got his uncle's name down the side of it. His is underneath, a lot smaller."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "van-1-ask",
-   "title": "A business plan",
+   "title": "It went as a child",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-van-1-ask",
-    "title": "A business plan",
+    "title": "It went as a child",
     "category": "family",
     "place": "town:cafe",
     "size": "medium",
@@ -100,7 +100,7 @@
      ]
     },
     "setup": [
-     "{pal.name} has asked to meet in the café you used to go to after school. He's brought a folder with a business plan in it, which you've never known him do."
+     "The café you used to go in after school. {pal.name}'s in the corner with a ladder. He came on the bus."
     ],
     "talk": {
      "start": "v1",
@@ -108,70 +108,100 @@
       "v1": {
        "who": "pal",
        "say": [
-        "\"Garden landscaping. I've got three jobs lined up and no van. The bank said no. I need three weeks of what you earn. I'll pay it back monthly, with interest if you want.\""
+        "\"D'you know anybody with a van?\" he says."
        ],
        "replies": [
         {
-         "id": "lend",
-         "label": "\"I'll lend it. Pay me back when you can.\"",
-         "tone": "kind",
+         "id": "ladder",
+         "label": "\"What's the ladder for?\"",
+         "tone": "calm",
          "goto": "v2",
-         "cost": {
-          "moneyWeeks": 2
-         }
+         "set": [
+          "ladder"
+         ]
         },
         {
-         "id": "plan",
-         "label": "\"Show me the plan, then.\"",
-         "tone": "honest",
-         "goto": "v-plan"
-        },
-        {
-         "id": "no",
-         "label": "\"I don't lend money to mates. It never ends well.\"",
-         "tone": "honest",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "v-plan"
-        }
-       ]
-      },
-      "v-plan": {
-       "who": "pal",
-       "say": [
-        "He talks you through it page by page. It's better than you expected, which you don't say."
-       ],
-       "replies": [
-        {
-         "id": "lend",
-         "label": "\"All right. I'm in.\"",
-         "tone": "brave",
+         "id": "bus",
+         "label": "\"How did you get that on the bus?\"",
+         "tone": "confident",
          "goto": "v2",
-         "cost": {
-          "moneyWeeks": 2
-         }
+         "set": [
+          "bus"
+         ]
         },
         {
-         "id": "no",
-         "label": "\"It's good. It's still a no.\"",
-         "tone": "cold",
-         "end": "no-after-plan"
+         "id": "who",
+         "label": "\"Why, who wants one?\"",
+         "tone": "honest",
+         "goto": "v2",
+         "set": [
+          "who"
+         ]
         }
        ]
       },
       "v2": {
        "who": "pal",
        "say": [
-        "\"First payment on the first of the month. I'll set it up tonight. You'll see.\""
+        "{if said:ladder}\"Gutters. I do gutters now. I've got three. One's my nan's.\"{/if}{if said:bus}\"I had to pay for it. It went as a child.\"{/if}{if said:who}\"Nobody,\" he says. \"Just, if you hear of one.\"{/if}",
+        "He moves the sugar. \"Only, there's a feller selling one. It's about two weeks of you.\""
+       ],
+       "replies": [
+        {
+         "id": "have",
+         "label": "\"Have it. Pay me back.\"",
+         "tone": "kind",
+         "goto": "v3",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "look",
+         "label": "\"What's it like?\"",
+         "tone": "calm",
+         "goto": "v-plan"
+        },
+        {
+         "id": "no",
+         "label": "\"I don't lend to mates.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "v-plan": {
+       "who": "pal",
+       "say": [
+        "He's got a photo. It says JELLIED EELS down the side. \"That comes off,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "have",
+         "label": "\"Have it. Pay me back.\"",
+         "tone": "kind",
+         "goto": "v3",
+         "cost": {
+          "moneyWeeks": 2
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not buying an eel van.\"",
+         "tone": "honest",
+         "end": "no-after-plan"
+        }
+       ]
+      },
+      "v3": {
+       "who": "pal",
+       "say": [
+        "\"First of the month,\" he says. \"Every month. Honestly. You can set your watch by it.\""
        ],
        "replies": [
         {
          "id": "trust",
-         "label": "\"I know.\"",
+         "label": "\"Yeah, I know.\"",
          "tone": "calm",
          "end": "lent",
          "told": "i-know"
@@ -189,7 +219,7 @@
      "ends": {
       "lent": [
        {
-        "text": "He shakes your hand across the table and knocks the sugar over.",
+        "text": "He shakes your hand for quite a long time. He goes. Then he comes back for the ladder.",
         "npc": [
          {
           "slot": "pal",
@@ -208,12 +238,13 @@
          "set": {
           "lent": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
        {
-        "text": "\"Fair.\" He pays for the coffees, which he can't really afford.",
+        "text": "\"No, no. Course,\" he says. He pays for the teas, mostly in ten pences. The ladder gets stuck in the door.",
         "npc": [
          {
           "slot": "pal",
@@ -232,6 +263,7 @@
         "arc": {
          "end": "no-loan"
         },
+        "cutscene": "cs-drive-past",
         "book": {
          "tag": "no-loan-for-the-van",
          "strength": 2,
@@ -241,14 +273,14 @@
            4
           ],
           "who": "pal",
-          "line": "\"Uncle's paid back, van's paid off, got a lad working for me now. Coffees are on me next time, {you.short}.\""
+          "line": "\"paid my uncle off\" \"its my name on the big bit now\" \"anyway teas are on me next time\""
          }
         }
        }
       ],
       "no-after-plan": [
        {
-        "text": "He puts the folder away slowly.",
+        "text": "He has another look at the photo. \"It's got a heater,\" he says. Then he puts it back in his pocket, and gets the ladder.",
         "npc": [
          {
           "slot": "pal",
@@ -266,6 +298,7 @@
         "arc": {
          "end": "no-loan"
         },
+        "cutscene": "cs-drive-past",
         "book": {
          "tag": "no-loan-for-the-van",
          "strength": 2,
@@ -275,7 +308,7 @@
            4
           ],
           "who": "pal",
-          "line": "\"Uncle's paid back, van's paid off, got a lad working for me now. Coffees are on me next time, {you.short}.\""
+          "line": "\"paid my uncle off\" \"its my name on the big bit now\" \"anyway teas are on me next time\""
          }
         }
        }
@@ -291,11 +324,11 @@
      }
     ]
    },
-   "hint": "Your old school friend wants a word"
+   "hint": "Your old mate's in the café with a ladder"
   },
   {
    "id": "van-1d-deep",
-   "title": "The paint job",
+   "title": "Which one",
    "stage": "phone",
    "after": {
     "beat": "van-1-ask",
@@ -306,7 +339,7 @@
    },
    "event": {
     "id": "arc-van-1d-deep",
-    "title": "The paint job",
+    "title": "Which one",
     "category": "family",
     "place": "home",
     "size": "small",
@@ -320,7 +353,7 @@
      ]
     },
     "setup": [
-     "{pal.short} sends three photos of the same white van with three different paint jobs mocked up on a laptop. One of them has your squad number on the side, very big."
+     "Three photos off {pal.short}. It's the van. In one it's got your squad number on it, as big as the door. In one it's by the handle, about as big as a stamp. In one it's green."
     ],
     "talk": {
      "start": "a",
@@ -328,25 +361,25 @@
       "a": {
        "who": "pal",
        "say": [
-        "\"Be honest. Too much?\""
+        "\"right\" \"which one\""
        ],
        "replies": [
         {
          "id": "number",
-         "label": "\"The one with the number. Obviously.\"",
+         "label": "\"big one\"",
          "tone": "confident",
          "end": "number"
         },
         {
          "id": "plain",
-         "label": "\"The plain one. It's your van.\"",
+         "label": "\"little one, its your van\"",
          "tone": "kind",
          "end": "plain"
         },
         {
-         "id": "busy",
-         "label": "Send a thumbs up.",
-         "tone": "calm",
+         "id": "green",
+         "label": "\"not the green\"",
+         "tone": "honest",
          "end": "busy"
         }
        ]
@@ -355,7 +388,7 @@
      "ends": {
       "number": [
        {
-        "text": "He has it done on the Friday. It's even bigger in real life.",
+        "text": "\"yesss\" \"i got them to do the back doors as well\" \"and the roof\"",
         "npc": [
          {
           "slot": "pal",
@@ -379,7 +412,7 @@
       ],
       "plain": [
        {
-        "text": "He goes for the plain one and puts your number on the back door, small, where only you'd look.",
+        "text": "\"yeah no youre right\" \"classy\" \"its on the back doors\" \"you can still see the eels a bit\"",
         "npc": [
          {
           "slot": "pal",
@@ -391,18 +424,24 @@
           "deep": "plain"
          }
         },
-        "cutscene": "cs-doorstep"
+        "cutscene": "cs-sofa-text"
        }
       ],
       "busy": [
        {
-        "text": "He picks the green one, which you hate.",
+        "text": "\"yeah no\" \"its just ive had it done\" \"its very green\"",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -1
+         }
+        ],
         "arc": {
          "set": {
           "deep": "busy"
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -416,12 +455,12 @@
      }
     ]
    },
-   "hint": "Your mate wants your say on the van"
+   "hint": "Three photos of a van"
   },
   {
    "id": "van-2-first",
-   "title": "The first of the month",
-   "stage": "phone",
+   "title": "The fourth of the month",
+   "stage": "3d",
    "after": {
     "beat": "van-1-ask",
     "weeks": [
@@ -431,13 +470,13 @@
    },
    "event": {
     "id": "arc-van-2-first",
-    "title": "The first of the month",
+    "title": "The fourth of the month",
     "category": "family",
-    "place": "home",
+    "place": "town:chip-shop",
     "size": "small",
     "rarity": "follow-up",
-    "template": "text-thread",
-    "screen": "card",
+    "template": "talk-scene",
+    "screen": "telltale",
     "speaker": "pal",
     "trigger": {
      "when": [
@@ -448,59 +487,106 @@
      ]
     },
     "setup": [
-     "The first of the month. Your banking app pings."
+     "It's the fourth, and there's nothing come in. His van's outside the chip shop, with nobody in it. Then it moves.",
+     "You have a look through the window. {pal.short}'s lying across the seats."
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "check",
-      "label": "Check it.",
-      "tone": "calm",
-      "outcomes": [
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "pal",
+       "say": [
+        "\"I've dropped something,\" he says. He doesn't get up."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What have you dropped?\"",
+         "tone": "calm",
+         "goto": "p2"
+        },
+        {
+         "id": "money",
+         "label": "\"Where's my money?\"",
+         "tone": "cold",
+         "end": "asked"
+        },
+        {
+         "id": "rush",
+         "label": "\"There's no rush, you know.\"",
+         "tone": "kind",
+         "end": "rush"
+        },
+        {
+         "id": "chips",
+         "label": "Get your chips.",
+         "silent": true,
+         "end": "left"
+        }
+       ]
+      },
+      "p2": {
+       "who": "pal",
+       "say": [
+        "\"My keys,\" he says. The engine's running."
+       ],
+       "replies": [
+        {
+         "id": "money",
+         "label": "\"It's the fourth.\"",
+         "tone": "honest",
+         "end": "asked"
+        },
+        {
+         "id": "budge",
+         "label": "\"Budge up.\"",
+         "tone": "kind",
+         "end": "budge"
+        },
+        {
+         "id": "rush",
+         "label": "\"There's no rush, you know.\"",
+         "tone": "calm",
+         "end": "rush"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "asked": [
        {
-        "chance": 0.6,
-        "text": "The first payment is there, to the penny, with a note: \"VAN 1 OF 12\".",
+        "text": "It's on your step in the morning, in a plant pot, and it's all in coins. It takes you and a woman at the bank forty minutes.",
         "npc": [
          {
           "slot": "pal",
-          "bond": 4,
-          "respect": 4
+          "bond": -5,
+          "respect": 4,
+          "grudge": 3
          }
         ],
         "arc": {
          "set": {
           "paid": 1
          }
-        }
-       },
-       {
-        "chance": 0.4,
-        "text": "It's not there. A text comes an hour later: \"Next week, promise. Two jobs paid late.\"",
-        "npc": [
-         {
-          "slot": "pal",
-          "respect": -4
-         }
-        ],
-        "arc": {
-         "set": {
-          "paid": 0
-         }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
-      ]
-     },
-     {
-      "id": "ring",
-      "label": "Ring him to say you don't need it back yet.",
-      "tone": "kind",
-      "outcomes": [
+      ],
+      "rush": [
        {
-        "text": "\"You're mad.\" He pays it anyway, two days late.",
+        "text": "It's there on the Monday. VAN 1 OF 12, it says. SORRY.",
         "npc": [
          {
           "slot": "pal",
-          "bond": 6,
-          "respect": 2
+          "bond": 6
          }
         ],
         "remember": [
@@ -516,22 +602,58 @@
          }
         }
        }
+      ],
+      "budge": [
+       {
+        "text": "It's warm in there, and it smells of eels. He's got two gutters on before dark. You hold the ladder. He pays you out of that, and he keeps back enough for chips.",
+        "effects": {
+         "energy": -5
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 12,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "held-my-ladder",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "paid": 1
+         }
+        }
+       }
+      ],
+      "left": [
+       {
+        "text": "When you come out, the van's gone. Nothing comes in on the first of the next one, either.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "paid": 0
+         }
+        }
+       }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "pal",
-      "pick": "pal"
-     }
-    ]
+    }
    },
-   "hint": "His first payment is due"
+   "hint": "There's nothing come in"
   },
   {
    "id": "van-3-later",
-   "title": "The van",
+   "title": "At the lights",
    "stage": "3d",
    "after": {
     "beat": "van-1-ask",
@@ -543,7 +665,7 @@
    "n": 2,
    "event": {
     "id": "arc-van-3-later",
-    "title": "The van",
+    "title": "At the lights",
     "category": "family",
     "place": "town:street",
     "size": "medium",
@@ -558,20 +680,19 @@
      ]
     },
     "setup": [
-     "{if arc.paid==1}You're stopped at the lights and there's a van in front of you with {pal.short}'s name on the side, and your squad number painted small on the back doors.{/if}",
-     "{if !arc.paid==1}You haven't heard from {pal.short} in months. His mum tells your mum he's gone to work abroad.{/if}",
-     "{if arc.deep=='number'}You still have his three paint jobs on your phone. You picked the one with your number on it.{/if}",
-     "{if arc.deep=='plain'}You still have his three paint jobs on your phone. You told him to pick the plain one.{/if}"
+     "You're at the lights, and that's {pal.short}'s van in front.",
+     "{if arc.deep=='number'}It's got your number on the back doors, and on the roof.{/if}{if arc.deep=='plain'}It's got your number on the back doors, like a stamp.{/if}",
+     "{if arc.deep=='busy'}It's very green. It's got your number on the back doors, in yellow.{/if}",
+     "{if arc.paid==1}An arm comes out of the window. \"TWELVE OF TWELVE!\" he's shouting.{/if}{if !arc.paid==1}He's looking straight ahead. He's got both hands on the wheel, and his ears have gone red.{/if}"
     ],
     "choices": [
      {
       "id": "beep",
-      "label": "{if arc.paid==1}Beep the horn.{/if}{if !arc.paid==1}Text him.{/if}",
-      "tone": "kind",
+      "label": "Beep.",
       "outcomes": [
        {
         "if": "arc.paid==1",
-        "text": "He leans out of the window, sees it's you and does a lap of the roundabout for no reason. He's paid you back every penny.",
+        "text": "He goes three times round the roundabout, beeping. You go round after him. There's a police car behind you, and he has to go round as well.",
         "effects": {
          "fans": 1
         },
@@ -592,33 +713,81 @@
         "arc": {
          "end": "his-name-on-the-van"
         },
-        "book": {
-         "tag": "number-on-the-van",
-         "strength": 2
-        }
+        "cutscene": "cs-drive-past",
+        "book": "number-on-the-van"
        },
        {
-        "text": "The message shows as delivered. A week later it still hasn't been read.",
+        "text": "He goes through on red.",
         "npc": [
          {
           "slot": "pal",
+          "bond": -4,
           "grudge": 2
          }
         ],
         "arc": {
          "end": "the-money-went"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
-      ]
+      ],
+      "tone": "confident"
      },
      {
       "id": "leave",
-      "label": "Leave it.",
-      "tone": "calm",
+      "label": "Look at your phone.",
       "outcomes": [
        {
         "if": "arc.paid==1",
-        "text": "He doesn't see you. You smile at the number on the back doors all the way home.",
+        "text": "He waves in his mirror the whole way down the high street. You can see his teeth.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "his-van-has-my-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-name-on-the-van"
+        },
+        "cutscene": "cs-drive-past",
+        "book": "number-on-the-van"
+       },
+       {
+        "text": "It goes green. He stalls it. He still doesn't look round.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "the-money-went"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ],
+      "tone": "calm"
+     },
+     {
+      "id": "light",
+      "label": "\"You've got a light out!\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.paid==1",
+        "text": "He gets out to have a look. So does the feller behind. \"There's nothing wrong with that,\" says {pal.short}. He gives your number a wipe with his sleeve.",
         "effects": {
          "fans": 1
         },
@@ -639,23 +808,28 @@
         "arc": {
          "end": "his-name-on-the-van"
         },
-        "book": {
-         "tag": "number-on-the-van",
-         "strength": 2
-        }
+        "book": "number-on-the-van"
        },
        {
-        "text": "You leave it. You've still got his folder in a drawer somewhere.",
+        "text": "He gets out to have a look. You both stand there. There's nothing wrong with it. \"I've got it here, y'know,\" he says. \"All of it.\" It's in the glovebox, in a sock.",
         "npc": [
          {
           "slot": "pal",
-          "grudge": 2,
-          "bond": -2
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "his-van-has-my-number",
+          "strength": 2
          }
         ],
         "arc": {
-         "end": "the-money-went"
-        }
+         "end": "his-name-on-the-van"
+        },
+        "book": "number-on-the-van"
        }
       ]
      }
@@ -668,7 +842,7 @@
      }
     ]
    },
-   "hint": "A season on, you'll see what he did with it"
+   "hint": "You know that van"
   }
  ]
 }

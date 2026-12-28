@@ -72,16 +72,17 @@ export function PostedWindow({ post: p, targetId, onClose }: { post: PostView; t
 }
 
 /** "Already posted it somewhere?": keeps the calendar and the numbers true for posts made without the hub. */
-export function LogWindow({ video: v, onClose }: { video: { id: string; title: string; kind: VideoData["video"]["kind"] }; onClose: () => void }) {
-  const when = useWhen(), all = useAccounts(), [acc, setAcc] = useState<string | null>(null), [link, setLink] = useState(""), [day, setDay] = useState<string | null>(when.today), [clock, setClock] = useState<string | null>(null), [why, setWhy] = useState<string | null>(null);
+export function LogWindow({ video: v, out, onClose }: { video: { id: string; title: string; kind: VideoData["video"]["kind"] }; out: VideoData["published"]; onClose: () => void }) {
+  const when = useWhen(), all = useAccounts(), [acc, setAcc] = useState<string | null>(null), [link, setLink] = useState(""), [day, setDay] = useState<string | null>(when.today), [clock, setClock] = useState<string | null>(null), [again, setAgain] = useState(false), [why, setWhy] = useState<string | null>(null), there = out.filter((p) => p.accountId === acc).sort((x, y) => y.at - x.at)[0];
   const log = useAct("post.log", { failed: setWhy, done: () => { toast("Written down"); onClose(); } }), opts = all.groups.flatMap((g) => g.accounts.filter((a) => a.platform !== "practice").map((a) => ({ value: a.id, label: `${a.name} (${PLATFORM[a.platform].name})`, group: all.groups.length > 1 ? g.name : undefined })));
   const go = () => {
     const url = link.trim() ? linkOf(link) : undefined; if (!acc) { setWhy("Pick the account."); return; } if (url === null) { setWhy("That isn't a link. Copy it from the post itself."); return; }
-    const at = day && (day !== when.today || clock) ? when.moment(day, clock ?? "12:00") : undefined; if (at && at > Date.now() + 60_000) { setWhy("That time hasn't happened yet."); return; } void log.run({ videoId: v.id, accountId: acc, link: url, at });
+    const at = day && (day !== when.today || clock) ? when.moment(day, clock ?? "12:00") : undefined; if (at && at > Date.now() + 60_000) { setWhy("That time hasn't happened yet."); return; } void log.run({ videoId: v.id, accountId: acc, link: url, at, ...(there && again ? { again } : {}) });
   };
   return (
     <Dialog title="Already posted it?" onClose={onClose} onSubmit={go} foot={<><Button onClick={onClose}>Close</Button><Button go submit busy={log.busy}>Write it down</Button></>}>
-      <Field label="Where"><Pick value={acc} options={opts} onValue={(x) => { setAcc(x); setWhy(null); }} /></Field>
+      <Field label="Where"><Pick value={acc} options={opts} onValue={(x) => { setAcc(x); setAgain(false); setWhy(null); }} /></Field>
+      {there && <Check checked={again} onChecked={(x) => { setAgain(x); setWhy(null); }}>It went up a second time. The first was {when.at(there.at)}</Check>}
       <Field label="Link (you can leave it out)"><Input type="url" inputMode="url" placeholder="https://" value={link} onValue={(x) => { setLink(x); setWhy(null); }} /></Field>
       <div className={css.dayclock}><Field label="Day"><DayInput value={day} max={when.today} onValue={setDay} /></Field><Field label="Time, if you know it"><ClockInput value={clock} onValue={setClock} /></Field></div>
       {why && <Err>{why}</Err>}

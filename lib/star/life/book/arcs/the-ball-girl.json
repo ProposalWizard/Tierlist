@@ -1,8 +1,8 @@
 {
  "id": "arc-the-ball-girl",
- "title": "The ball girl",
+ "title": "One elephant and a half",
  "owner": "kidfan",
- "summary": "A ball girl throws you the ball quickly for a throw-in and you score from it. Their gaffer has a go at her on the touchline, and she's in tears. A season on, she's a bit taller and still holding a ball.",
+ "summary": "Their gaffer's had a shout at one of the ball girls, and she's sat in the tunnel on the bag of balls. She's not been crying. She's got a cold. She'd like you to know how quick she was. She's counted it, in elephants.",
  "size": "small",
  "about": {
   "who": [
@@ -39,28 +39,37 @@
  "ends": [
   {
    "id": "quick-hands",
-   "title": "Quick hands",
-   "text": "A ball girl gave you a quick throw and got told off for it. You went over. She's a ball girl every week now, and quick about it."
+   "title": "One and a half",
+   "text": "She's still the quickest on that side. She does it for the other lot as well. They run for it, she says."
   },
   {
    "id": "just-a-throw",
-   "title": "Just a throw",
-   "text": "A ball girl threw you a quick one, you scored, and you never knew what happened to her after."
+   "title": "Everybody else",
+   "text": "She does everybody's in elephants. She doesn't count yours."
+  },
+  {
+   "id": "nine-elephants",
+   "title": "You said nine",
+   "text": "She does nine elephants for you every time, win or lose. You've asked her twice now. She shows you her hand."
+  },
+  {
+   "id": "four-each",
+   "title": "Four each",
+   "text": "Everybody gets four elephants, your lot and theirs. She tells people it was your idea."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "bbo-1-throw",
-   "title": "The throw",
-   "stage": "screen",
-   "gameScreen": "match",
+   "title": "A cold",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bbo-1-throw",
-    "title": "The throw",
+    "title": "A cold",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "common",
     "template": "talk-scene",
@@ -72,8 +81,8 @@
      ]
     },
     "setup": [
-     "Seventy-ninth minute. A ball girl, about eleven, gets you the ball quick for a throw. You take it fast, and you score from it. Their gaffer goes over and shouts at her in front of everyone. At full time she's crying on her stool.",
-     "{if mem(kidfan,'gave-her-the-birthday-shirt')}Under the bib she's wearing your shirt, the one you gave her on her birthday.{/if}"
+     "The game's done. {kidfan.short}'s sat in the tunnel on the bag of balls, in a ball girl's bib. Their gaffer had a shout at her on the touchline. The whole stand heard it.",
+     "{if mem(kidfan,'gave-her-the-birthday-shirt')}She's got your shirt on under the bib.{/if}"
     ],
     "talk": {
      "start": "b1",
@@ -81,36 +90,152 @@
       "b1": {
        "who": "kidfan",
        "say": [
-        "{kidfan.name} is wiping her face on her bib. She sees you coming and sits up straight, like she's in trouble again."
+        "\"I've not been crying, all right?\" she says. \"I've got a cold.\" She wipes her nose on the bib. \"I got you one in one elephant and a half. The boys take four.\""
        ],
        "replies": [
         {
          "id": "boots",
-         "label": "Give her your boots.",
-         "tone": "kind",
-         "end": "boots"
+         "label": "\"What did he say to you?\"",
+         "tone": "calm",
+         "goto": "b2"
         },
         {
          "id": "word",
-         "label": "\"Best throw I've had all season.\"",
+         "label": "\"That's quick, that.\"",
          "tone": "kind",
-         "end": "word"
+         "goto": "b2"
+        },
+        {
+         "id": "nine",
+         "label": "\"When we're winning, do nine.\"",
+         "tone": "reckless",
+         "end": "nine"
         },
         {
          "id": "tunnel",
-         "label": "Go down the tunnel.",
-         "tone": "calm",
+         "label": "Go and get changed.",
+         "tone": "cold",
          "end": "tunnel"
+        }
+       ]
+      },
+      "b2": {
+       "who": "kidfan",
+       "say": [
+        "\"He said it's cheating,\" she says. \"He said I've got to do it the same for both.\" She has a sniff. \"Have I?\""
+       ],
+       "replies": [
+        {
+         "id": "nah",
+         "label": "\"Nah. Course you haven't.\"",
+         "tone": "lie",
+         "end": "word"
+        },
+        {
+         "id": "well",
+         "label": "\"Well, yeah. You have, really.\"",
+         "tone": "honest",
+         "end": "well"
+        },
+        {
+         "id": "him",
+         "label": "Go and have a word with him.",
+         "tone": "fiery",
+         "end": "him"
         }
        ]
       }
      },
      "ends": {
-      "boots": [
+      "word": [
        {
-        "text": "She takes them like they're hot. Her mum, in the front row, has her hand over her mouth.",
+        "text": "\"Good,\" she says. She picks the bag up. It's bigger than she is. She does the door in about nine elephants.",
         "effects": {
-         "fans": 3
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 7
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "quick"
+         }
+        }
+       }
+      ],
+      "tunnel": [
+       {
+        "text": "She's still there when you come out. Everybody's going round her with their bags.",
+        "arc": {
+         "set": {
+          "path": "tunnel"
+         }
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -3
+         }
+        ]
+       }
+      ],
+      "nine": [
+       {
+        "text": "\"What? Nine ELEPHANTS?\" she says. She gets a pen out of her sock, and she writes it on her hand.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "told-her-to-do-nine",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "slow"
+         }
+        }
+       }
+      ],
+      "well": [
+       {
+        "text": "\"Oh,\" she says. \"Right.\" She gives you your water bottle back, very slowly. She counts it out loud. It's four.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "told-her-both-the-same",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "fair"
+         }
+        }
+       }
+      ],
+      "him": [
+       {
+        "text": "He's on their coach with his dinner on his knee. You shout at him through the window. He can't hear you, so you do it again. It's on somebody's phone by the time you get back. \"You were ninety-one elephants,\" she says.",
+        "effects": {
+         "reputation": -3,
+         "boss": -2,
+         "fans": 2
         },
         "npc": [
          {
@@ -121,42 +246,13 @@
         "remember": [
          {
           "slot": "kidfan",
-          "tag": "gave-me-his-boots-after-the-throw",
+          "tag": "shouted-at-their-gaffer-for-me",
           "strength": 3
          }
         ],
         "arc": {
          "set": {
-          "path": "kind"
-         }
-        }
-       }
-      ],
-      "word": [
-       {
-        "text": "She nods very hard. You fist-bump her. The crying stops.",
-        "effects": {
-         "fans": 2
-        },
-        "npc": [
-         {
-          "slot": "kidfan",
-          "bond": 6
-         }
-        ],
-        "arc": {
-         "set": {
-          "path": "kind"
-         }
-        }
-       }
-      ],
-      "tunnel": [
-       {
-        "text": "You go in. In the dressing room someone says the ball girl's still out there.",
-        "arc": {
-         "set": {
-          "path": "tunnel"
+          "path": "quick"
          }
         }
        }
@@ -172,22 +268,22 @@
      }
     ]
    },
-   "hint": "A ball girl has had a bad night"
+   "hint": "One of the ball girls is still in the tunnel"
   },
   {
    "id": "bbo-1d-deep",
-   "title": "The letter from her school",
+   "title": "A letter from a school",
    "stage": "phone",
    "after": {
     "beat": "bbo-1-throw",
     "weeks": [
      3,
-     10
+     9
     ]
    },
    "event": {
     "id": "arc-bbo-1d-deep",
-    "title": "The letter from her school",
+    "title": "A letter from a school",
     "category": "fans",
     "place": "home",
     "size": "small",
@@ -201,7 +297,7 @@
      ]
     },
     "setup": [
-     "A letter from a primary school two towns away. The ball girl's class wants to know if a throw-in is a skill or luck. They've drawn pictures."
+     "There's a letter, on school paper. It's off {kidfan.short}'s teacher."
     ],
     "talk": {
      "start": "a",
@@ -209,24 +305,27 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "One picture is of the girl with a very long arm."
+        "{if arc.path=='slow'}\"We had the relay on Friday,\" it says. \"She was winning, so she walked. She says you told her. Please could you tell her something else?\"{/if}",
+        "{if arc.path=='tunnel'}\"The class have all written to you,\" it says. They have. {kidfan.short}'s is to the keeper.{/if}",
+        "{if arc.path=='quick'}\"We had the relay on Friday,\" it says. \"She's very quick with the stick. She'd let go of it before the next girl was there. She says you like it quick.\"{/if}",
+        "{if arc.path=='fair'}\"She played for the school on Friday,\" it says. \"She passed it to both teams. She says you told her it's got to be the same for both. Please could you ring me?\"{/if}"
        ],
        "replies": [
         {
          "id": "visit",
-         "label": "Go and do an assembly about throw-ins.",
+         "label": "Go in and see them.",
          "tone": "kind",
          "end": "visit"
         },
         {
          "id": "write",
-         "label": "Write back: \"Skill.\"",
+         "label": "Write back.",
          "tone": "calm",
          "end": "write"
         },
         {
          "id": "bin",
-         "label": "Too busy.",
+         "label": "Leave it on the side.",
          "tone": "cold",
          "end": "bin"
         }
@@ -236,7 +335,8 @@
      "ends": {
       "visit": [
        {
-        "text": "Thirty kids throw beanbags at you in a hall. She throws hers quickest.",
+        "if": "arc.path=='slow' || arc.path=='fair'",
+        "text": "You tell the whole class it's only for throw-ins. A boy puts his hand up. \"What about corners?\" he says.",
         "npc": [
          {
           "slot": "kidfan",
@@ -255,12 +355,64 @@
           "deep": "visit"
          }
         },
-        "cutscene": "cs-sofa-text"
+        "effects": {
+         "energy": -6
+        }
+       },
+       {
+        "if": "arc.path=='quick'",
+        "text": "You show them how to wait for the next one. It takes all afternoon. She's stood at the front with the stick. She's not blinked.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-to-my-school",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "visit"
+         }
+        },
+        "effects": {
+         "energy": -6
+        }
+       },
+       {
+        "text": "You do an hour with the beanbags. She's timing the others. She doesn't time yours.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-to-my-school",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "visit"
+         }
+        },
+        "effects": {
+         "energy": -6
+        }
        }
       ],
       "write": [
        {
-        "text": "The teacher puts your letter up in the corridor.",
+        "if": "arc.path=='slow' || arc.path=='fair'",
+        "text": "\"Only throw-ins,\" you put. You get one back in felt tip. \"What about dinner?\" it says.",
         "npc": [
          {
           "slot": "kidfan",
@@ -271,20 +423,47 @@
          "set": {
           "deep": "write"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
+       },
+       {
+        "if": "arc.path=='quick'",
+        "text": "\"Wait for the next girl,\" you put. You get one back in felt tip. \"How many elephants?\" it says.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "write"
+         }
+        }
+       },
+       {
+        "text": "{if sameClub}You give the keeper his. He reads it out at dinner.{/if}{if !sameClub}You post the keeper his, to your old place. He rings up and reads it out.{/if} It's two sides.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "write"
+         }
+        }
        }
       ],
       "bin": [
        {
-        "text": "You let it go, and get on with your day.",
+        "text": "There's another one on the Friday. It's from the head.",
         "arc": {
          "set": {
           "deep": "bin"
          }
         },
-        "snub": "kidfan",
-        "cutscene": "cs-drive-past"
+        "snub": "kidfan"
        }
       ]
      }
@@ -298,58 +477,162 @@
      }
     ]
    },
-   "hint": "The ball girl's school has written"
+   "hint": "There's a letter from a teacher"
   },
   {
    "id": "bbo-2-again",
-   "title": "Quick hands",
+   "title": "The bag of balls",
    "stage": "3d",
    "after": {
-    "beat": "bbo-1-throw",
-    "seasons": [
-     1,
-     1
+    "beat": "bbo-1d-deep",
+    "weeks": [
+     8,
+     24
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-bbo-2-again",
-    "title": "Quick hands",
+    "title": "The bag of balls",
     "category": "fans",
-    "place": "training:corridor",
+    "place": "stadium:tunnel",
     "size": "small",
     "rarity": "callback",
     "template": "talk-scene",
-    "screen": "card",
+    "screen": "telltale",
     "speaker": "kidfan",
     "trigger": {
      "when": [
-      "walkout",
       "after-match"
      ]
     },
     "setup": [
-     "A season on, the same ground. The same ball girl, taller, on the same stool by the corner flag.",
-     "{if arc.deep=='visit'}She still talks about the beanbags.{/if}"
+     "The game's done. {kidfan.short}'s in the tunnel again, sat on the bag of balls.",
+     "{if !sameClub}You've got a new club. She does the balls here as well, it turns out. She's got both bibs on.{/if}",
+     "{if arc.path=='slow' && lastLost}You lost. She brought you every throw in nine elephants. You could hear her doing it.{/if}{if arc.path=='slow' && !lastLost}She did you every throw in nine elephants. You could hear her doing it.{/if}"
     ],
-    "choices": [
+    "choices": [],
+    "callbacks": [],
+    "cast": [
      {
-      "id": "nod",
-      "label": "Give her a nod as you go past.",
-      "tone": "kind",
-      "outcomes": [
-       {
-        "if": "arc.path=='kind'",
-        "text": "She nods back. In the second half she throws you the ball before it's even stopped. Their gaffer glares. She doesn't care.",
-        "effects": {
-         "fans": 2
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ],
+    "talk": {
+     "start": "n",
+     "nodes": {
+      "n": {
+       "who": "kidfan",
+       "say": [
+        "{if arc.path=='quick'}\"I was one and a half all day,\" she says. \"I did theirs in one.\"{/if}{if arc.path=='slow'}\"I did nine,\" she says. She holds her hand up. It's still on there.{/if}",
+        "{if arc.path=='fair'}\"Four for you, four for them,\" she says. \"Their gaffer said thank you.\"{/if}{if arc.path=='tunnel'}\"I did everybody,\" she says. She's got them all on the back of her hand. The keeper's on there. You're not.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why's theirs quicker?\"",
+         "tone": "calm",
+         "requires": [
+          "arc.path=='quick'"
+         ],
+         "end": "why"
         },
+        {
+         "id": "stop",
+         "label": "\"You can stop doing nine now.\"",
+         "tone": "honest",
+         "requires": [
+          "arc.path=='slow'"
+         ],
+         "end": "stop"
+        },
+        {
+         "id": "bit",
+         "label": "\"You could do us in three.\"",
+         "tone": "reckless",
+         "requires": [
+          "arc.path=='fair'"
+         ],
+         "end": "three"
+        },
+        {
+         "id": "mine",
+         "label": "\"How many was mine?\"",
+         "tone": "calm",
+         "requires": [
+          "arc.path=='tunnel'"
+         ],
+         "end": "mine"
+        },
+        {
+         "id": "bag",
+         "label": "Take one end of the bag.",
+         "tone": "kind",
+         "end": "bag"
+        },
+        {
+         "id": "home",
+         "label": "\"How's your cold?\"",
+         "tone": "calm",
+         "end": "cold"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "why": [
+       {
+        "text": "\"Well, they run for it,\" she says.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "quick-hands"
         }
-       },
+       }
+      ],
+      "stop": [
        {
-        "text": "She doesn't look up. She gives you the ball slowly all night.",
+        "text": "\"Yeah, but you said nine,\" she says. She shows you the hand again.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "nine-elephants"
+        }
+       }
+      ],
+      "three": [
+       {
+        "text": "\"Erm,\" she says. She has a very long think about it. \"No.\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -2,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "four-each"
+        }
+       }
+      ],
+      "mine": [
+       {
+        "text": "\"I don't count yours,\" she says.",
         "npc": [
          {
           "slot": "kidfan",
@@ -360,18 +643,27 @@
          "end": "just-a-throw"
         }
        }
-      ]
-     },
-     {
-      "id": "focus",
-      "label": "Keep your eyes on the game.",
-      "tone": "calm",
-      "outcomes": [
+      ],
+      "bag": [
        {
-        "if": "arc.path=='kind'",
-        "text": "You don't see her. At full time she shouts your name. She's got your boots on, two sizes too big.",
+        "if": "arc.path=='tunnel'",
+        "text": "\"I can do it,\" she says. She can. She has to stop twice.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "end": "just-a-throw"
+        }
+       },
+       {
+        "if": "arc.path=='slow'",
+        "text": "It's two flights, and a door you've to do backwards. \"You're slow,\" she says.",
         "effects": {
-         "fans": 2
+         "energy": -3,
+         "fans": 1
         },
         "npc": [
          {
@@ -379,19 +671,48 @@
           "bond": 6
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "nine-elephants"
+        }
+       },
+       {
+        "if": "arc.path=='fair'",
+        "text": "It's two flights, and a door you've to do backwards. \"You're slow,\" she says.",
+        "effects": {
+         "energy": -3,
+         "fans": 1
+        },
+        "npc": [
          {
           "slot": "kidfan",
-          "tag": "gave-me-his-boots-after-the-throw",
-          "strength": 3
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "four-each"
+        }
+       },
+       {
+        "text": "It's two flights, and a door you've to do backwards. \"You're slow,\" she says.",
+        "effects": {
+         "energy": -3,
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
          }
         ],
         "arc": {
          "end": "quick-hands"
         }
-       },
+       }
+      ],
+      "cold": [
        {
-        "text": "You don't see her. You don't think about the throw.",
+        "if": "arc.path=='tunnel'",
+        "text": "\"I've not had a cold,\" she says.",
         "npc": [
          {
           "slot": "kidfan",
@@ -401,19 +722,50 @@
         "arc": {
          "end": "just-a-throw"
         }
+       },
+       {
+        "if": "arc.path=='slow'",
+        "text": "\"I never had a cold,\" she says. \"I was crying.\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "nine-elephants"
+        }
+       },
+       {
+        "if": "arc.path=='fair'",
+        "text": "\"I never had a cold,\" she says. \"I was crying.\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "four-each"
+        }
+       },
+       {
+        "text": "\"I never had a cold,\" she says. \"I was crying.\"",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "quick-hands"
+        }
        }
       ]
      }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "kidfan",
-      "pick": "kidfan"
-     }
-    ]
+    }
    },
-   "hint": "A season on, the same ground"
+   "hint": "She's in the tunnel again"
   }
  ]
 }

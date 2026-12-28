@@ -1,3 +1,5 @@
+> **FRAMING REPLACED 25 Dec 2026 (RUL-KIB-022).** Do not film or post from this. Facts and builds still hold; the plan is `docs/marketing/videos/DEVLOG-SERIES.md`.
+
 # The next eleven devlog shorts (scripts, 25 Dec 2026)
 Same shape as the first three: the broken thing, frozen with a red ring, why it broke, the same shot fixed, one number, one question. 95 to 120 words each, so 35 to 45 seconds, like the first three. If one runs over 45 seconds, cut the second to last line. Numbers are from our own patch notes; the note is beside each one. `{DAY}` = days since 25 July (25 July is day 1).
 **This file is the words.** How to film each "before", with the exact line of code, is in `kit/next-ten.md` (it also has six more ideas).

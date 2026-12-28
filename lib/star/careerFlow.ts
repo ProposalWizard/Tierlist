@@ -12,7 +12,8 @@ import { featsAfterMatch } from "./feats";
 import { brandsAfterMatch, brandsAfterSeason, sponsorPayFor } from "./sponsorDeals";
 import { withStars, ledgerAfterMatch, ledgerOf } from "./starPoints";
 import { computeBallonDorShortlist } from "./ballonDor";
-import type { CareerState, StarPlayer, Skills, Boot, Fixture, MatchStats, CupRun, Trophy, SeasonHistoryRow, LeagueSquad } from "./types";
+import { closeRivalSeason, rivalForSeason } from "./goldenRival";
+import type { CareerState, StarPlayer, Skills, Boot, Fixture, MatchStats, CupRun, Trophy, SeasonHistoryRow, LeagueSquad, GoalEvent } from "./types";
 import {
   buildLeague, buildFixtures, playLeagueWeek, updateLeagueWithUserResult, sortLeague, mulberry32,
   simulateFixtureScore,
@@ -43,10 +44,11 @@ import { settleBets, betNewsLines } from "./competitionBetting";
 import { checkNewAchievements } from "./achievements";
 import { updatePersonalBests, plCareer } from "./records";
 import { computeStarRating, growthMultiplier } from "./rating";
+import { rememberPenalties } from "./penaltyMemory";
 import { NEW_CAREER_REPUTATION, changeReputation, cheekyMissReputation } from "./reputation";
 import { freshUnlocks } from "./unlocks";
-import { addFame, FAME_EVENTS, wearItems, isWornOut } from "./fame";
-import { restDaysBetween, dailyRecovery, energyFactorFor, clampEnergy, ENERGY_FULL_MATCH_MEDIUM } from "./energy";
+import { addFame, FAME_EVENTS, wearItems } from "./fame";
+import { restDaysBetween, dailyRecovery, homeRest, energyFactorFor, clampEnergy, ENERGY_FULL_MATCH_MEDIUM } from "./energy";
 import { seasonStanding } from "./seasonStanding";
 import { considerRecommendations, payPresidentWages } from "./clubPowers";
 import { creditStadiumRevenue, facilitiesFor, progressStadiumBuilds } from "./facilities";
@@ -79,8 +81,10 @@ import {
 import { kitsOf } from "./kits";
 import { surname } from "./media/grammar";
 import { pickAfterMatch, pickAfterMissed } from "./managerMoments";
+import { missedMatchGoals, type MissedGoals } from "./missedMatch";
 import { MONEY_SIGN } from "./money";
 import { mechanicDef } from "./mechanics";
+import { paidRecoveryPerDay } from "./gemShop";
 import { lateEnergyBack, recoveryScale, resilienceInjuryScale } from "./gym/effect";
 
 export const SPONSOR_CATEGORIES = [
@@ -696,7 +700,6 @@ export function restRecoveryAfter(career: CareerState, settled: Fixture, fixture
   const from = fixtureTimestamp(career.player.startYear, career.season, settled.week, settled.kind, division);
   const to = fixtureTimestamp(career.player.startYear, career.season, next.week, next.kind, division);
   const days = restDaysBetween(from, to);
-  const ownsProperty = (career.ownedItems ?? []).some(i => i.category === "property" && !isWornOut(i));
   const tier = career.player.club ? facilitiesFor(career, career.player.club).trainingGroundTier : 1;
   // The story's first week (Mikey, 24 Oct 2026): before game 2 the rest days
   // fill you right up, so no "low energy, use a can" comes before the physio
@@ -704,7 +707,7 @@ export function restRecoveryAfter(career: CareerState, settled: Fixture, fixture
   if (career.unlocks?.story && !career.unlocks.seen.includes("beat-can") && (career.careerStats?.appearances ?? 0) < 1) return 100;
   // Happiness decides how well you recover (relationships.ts, Mikey 4 Oct 2026).
   // The gym's Resilience (gym/effect.ts, behind its flag: x1 while it is off).
-  return days * dailyRecovery(ownsProperty, tier) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
+  return days * (dailyRecovery(homeRest(career.ownedItems), tier) + paidRecoveryPerDay()) * happinessEnergyFactor(happinessOf(career)) * recoveryScale(career);
 }
 
 export function creditMatchResult(
@@ -921,27 +924,7 @@ export function creditMatchResult(
   // Guarded on `alreadyPlayed` the same way `accrue` is — a replay must not
   // double a team-mate's goal/assist tally either.
   const goalEvents = alreadyPlayed ? [] : (stats.goalEvents ?? []);
-  const updatedSquad = (career.squad ?? []).map(p => {
-    // An international is played by the national squad (international.ts),
-    // not your club team-mates: a goal by a man of the same name is not a
-    // club goal.
-    if (kind === "international") return p;
-    const scored = goalEvents.filter(e => !e.isUserGoal && e.scorer === p.name).length;
-    const assisted = goalEvents.filter(e => e.assist === p.name).length;
-    if (scored === 0 && assisted === 0) return p;
-    return {
-      ...p,
-      seasonGoals: p.seasonGoals + scored,
-      seasonAssists: p.seasonAssists + assisted,
-      careerGoals: p.careerGoals + scored,
-      careerAssists: p.careerAssists + assisted,
-      // …and the league-only subset. The Golden Boot and the Assist King are
-      // league competitions; a hat-trick in the FA Cup does not count towards
-      // either and never has. The club record above counts everything.
-      leagueGoals: (p.leagueGoals ?? p.seasonGoals) + (kind === "league" ? scored : 0),
-      leagueAssists: (p.leagueAssists ?? p.seasonAssists) + (kind === "league" ? assisted : 0),
-    };
-  });
+  const updatedSquad = creditTeammates(career.squad ?? [], goalEvents, kind);
 
   // A knockout tie settles the run: through, out, or a trophy — and winning it
   // puts the next round on the calendar, which is the only way a knockout can
@@ -1286,6 +1269,9 @@ export function creditMatchResult(
   // appearances would hand it to a signing on his first day. Guarded like
   // every other appearance tally above.
   next.clubAppearances = (career.clubAppearances ?? 0) + (isInternational || alreadyPlayed ? 0 : 1);
+
+  // The keeper remembers your last five penalties (penaltyMemory.ts, card M54).
+  if (!alreadyPlayed && stats.penalties?.length) next.lastPenalties = rememberPenalties(career.lastPenalties, stats.penalties);
 
   // A missed "cheeky" kick — a penalty down the middle, or a chip — costs a
   // little reputation (reputation.ts, `cheekyMiss`; Harry, 27 Sep 2026).
@@ -1764,6 +1750,7 @@ export function closeFinalSeason(career: CareerState, userWonBallonDor: boolean)
   return {
     ...career,
     ballonDorWins: career.ballonDorWins + (userWonBallonDor ? 1 : 0),
+    goldenRival: closeRivalSeason(career, userWonBallonDor, shortlist.entries[0]?.name),
     awards: honours.length > 0
       ? [...(career.awards ?? []), ...honours.map(h => ({ ...h, division: divisionOf(career) }))]
       : career.awards,
@@ -2180,6 +2167,10 @@ export function advanceSeason(
     next.managerNews = null;
   }
 
+  // The rival for the Golden Ball: last season written down, this one started.
+  next.goldenRival = closeRivalSeason(career, userWonBallonDor, shortlist.entries[0]?.name);
+  next.goldenRival = rivalForSeason(next);
+
   // Seeded after the rest of the state is in place, because what you are in
   // depends on the season number, the qualification just computed and whether
   // the national side is picking you.
@@ -2240,6 +2231,31 @@ function applyAchievements(next: CareerState): { career: CareerState; newlyUnloc
   return { career: { ...next, achievements: [...next.achievements, ...newlyUnlocked] }, newlyUnlocked };
 }
 
+/** Your team-mates' goals and assists from one match, on their season tallies. */
+function creditTeammates(squad: CareerState["squad"], goalEvents: GoalEvent[], kind: NonNullable<Fixture["kind"]>): CareerState["squad"] {
+  return squad.map(p => {
+    // An international is played by the national squad (international.ts),
+    // not your club team-mates: a goal by a man of the same name is not a
+    // club goal.
+    if (kind === "international") return p;
+    const scored = goalEvents.filter(e => !e.isUserGoal && e.scorer === p.name).length;
+    const assisted = goalEvents.filter(e => e.assist === p.name).length;
+    if (scored === 0 && assisted === 0) return p;
+    return {
+      ...p,
+      seasonGoals: p.seasonGoals + scored,
+      seasonAssists: p.seasonAssists + assisted,
+      careerGoals: p.careerGoals + scored,
+      careerAssists: p.careerAssists + assisted,
+      // …and the league-only subset. The Golden Boot and the Assist King are
+      // league competitions; a hat-trick in the FA Cup does not count towards
+      // either and never has. The club record above counts everything.
+      leagueGoals: (p.leagueGoals ?? p.seasonGoals) + (kind === "league" ? scored : 0),
+      leagueAssists: (p.leagueAssists ?? p.seasonAssists) + (kind === "league" ? assisted : 0),
+    };
+  });
+}
+
 /**
  * A week the player was not in the squad for.
  *
@@ -2252,7 +2268,7 @@ function applyAchievements(next: CareerState): { career: CareerState; newlyUnloc
 export function simulateMissedFixture(
   career: CareerState,
   fixture: Fixture,
-): { career: CareerState; newlyUnlocked: string[]; homeScore: number; awayScore: number } {
+): { career: CareerState; newlyUnlocked: string[]; homeScore: number; awayScore: number; goals?: MissedGoals } {
   // ── Has this one already been simulated? ──
   //
   // The same class of bug creditMatchResult's own `alreadyPlayed` guard
@@ -2293,6 +2309,15 @@ export function simulateMissedFixture(
   const userScore = watched ? watched.us : fixture.home ? score.home : score.away;
   const oppScore = watched ? watched.them : fixture.home ? score.away : score.home;
 
+  // Who scored them (missedMatch.ts): the same named goals a played match
+  // hands on, so the tables, the scorers' lists and the card all agree.
+  const goals = missedMatchGoals(career, fixture, userScore, oppScore);
+  const yours = goals.goalEvents.map(e => ({ m: e.minute, s: surname(e.scorer), ...(e.assist ? { a: surname(e.assist) } : {}) }));
+  const oppGoals = goals.oppGoalEvents.map(e => ({
+    id: e.scorerId, m: e.minute, s: surname(e.scorer),
+    ...(e.assistId ? { assistId: e.assistId } : {}), ...(e.assist ? { a: surname(e.assist) } : {}),
+  }));
+
   let league = career.league;
   let weekResults = career.results ?? [];
   let leagueSquads = career.leagueSquads;
@@ -2302,7 +2327,7 @@ export function simulateMissedFixture(
     const squads = (career.leagueSquads ?? []).map(sq => ({ ...sq, players: sq.players.map(p => ({ ...p })) }));
     const round = playLeagueWeek(league, fixture.week, {
       club: career.player.club, opponent: fixture.opponent, home: fixture.home,
-      scored: userScore, conceded: oppScore,
+      scored: userScore, conceded: oppScore, goals: yours, oppGoals,
     }, rng, squads, faRules, otherGamesRng(career.season, fixture.week));
     league = round.league;
     leagueSquads = squads;
@@ -2352,11 +2377,10 @@ export function simulateMissedFixture(
   let euroState = career.euroState;
   let externalSquads = career.externalSquads;
   if (euroState) {
-    // Nobody watched this one live, so there are no real goal events to hand
-    // in — every one of the matchday's eighteen games, yours included, gets
-    // named the same weighted-roll way (see simulateEuroMatchday).
+    // Yours carries the goals named above; the matchday's other games are
+    // named the usual weighted-roll way (see simulateEuroMatchday).
     const euroSquads = (career.externalSquads ?? []).map(sq => ({ ...sq, players: sq.players.map(p => ({ ...p })) }));
-    const settled = settleEuro(career, fixture, userScore, oppScore, euroSquads);
+    const settled = settleEuro(career, fixture, userScore, oppScore, euroSquads, yours.length ? yours : undefined, oppGoals.length ? oppGoals : undefined);
     if (settled) {
       euroState = settled.state;
       externalSquads = euroSquads;
@@ -2405,6 +2429,7 @@ export function simulateMissedFixture(
     league,
     results: weekResults,
     leagueSquads,
+    squad: creditTeammates(career.squad ?? [], goals.goalEvents, kind),
     externalSquads,
     world,
     fixtures: [...fixtures, ...extraFixtures],
@@ -2501,6 +2526,6 @@ export function simulateMissedFixture(
   // in person.
   return {
     career: withStars({ ...withAchievements, starRating: computeStarRating(withAchievements) }),
-    newlyUnlocked, homeScore: userScore, awayScore: oppScore,
+    newlyUnlocked, homeScore: userScore, awayScore: oppScore, goals,
   };
 }

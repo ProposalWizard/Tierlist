@@ -23,48 +23,23 @@ import type { Person3D } from "../../people3d";
 import { envFor, grassMaps, hTexture, preloadHdr, SKY_SCALE, type TimeOfDay } from "./assets";
 import { TODS, PERSON_ROUGH, PERSON_ENV, type TodLook } from "./tod";
 import { buildRealPitch, type RealPitch } from "./pitch";
-import { PLAY_TURF, playPitch, type PitchDials } from "./playGrass";
-import { buildArena, type Arena, type ArenaColours } from "./arena";
+import { matchGrade, matchLights, skyStandIn } from "./lights";
+export { LOW_PITCH } from "./lights";
+import { playPitch, type PitchDials } from "./playGrass";
+import { buildArena, PLAY_VIEW, type Arena, type ArenaColours } from "./arena";
+import { storyGround, type StoryArena } from "../../storyMode/match/ground";
 import { makeHPost, type HPost } from "./post";
-import { gradeSlot } from "./toneGrade";
 import { currentGovernor, type GovRung } from "../../three3d/governor";
 import { dressHBall, type HBall } from "./ball";
 import { bakedLightNow, type BakedLight } from "../../look/bakedLight";
-import { lookLut, lookParams, lookTuneHook, lookVersion, tuneGrass, type LookParams } from "../../look/params";
+import { lookLut, lookParams, lookTuneHook, lookVersion, type LookParams } from "../../look/params";
 import { shadowCacheOff } from "../../three3d/shadowCache";
 import { tierLookNew } from "../../three3d/tierLook";
 import { lightReachOff } from "../../three3d/lightReach";
 import { safeCompileAsync } from "../../three3d/safeCompile";
 import type { TexturePack } from "../texturePack";
-import { PACK_SPECS, packGrade, packGrass, packStadium, type PackSpec } from "./packSpecs";
+import { PACK_SPECS, packStadium, type PackSpec } from "./packSpecs";
 
-/** Low's pitch under 3D quality look New, round 2 (see applyDials). */
-export const GRASS_LOW_RGB: [number, number, number] = [0.82, 0.92, 0.82], GRASS_LOW_STRIPES = 1.25;
-/**
- * Round 3 (12 Oct 2026): one pitch colour per time of day, matched to High's grass on the stills
- * (round 2's one scale left Low's day grass darker and less green than High's, golden and night too warm).
- */
-export interface LowPitch {
-  /** The grass colour, × High's. */
-  rgb: [number, number, number];
-  /** The mown stripes, × High's. */
-  stripes: number;
-  /**
-   * The stands' baked sun shadow raised to this power: Low has no live shadow map, so the bake's shadow
-   * is deepened the way High's live map darkens it a second time. One pow in the shader, no read, no draw.
-   * Day keeps 1: its baked shadow over the goal end is already deep (the box reads near black).
-   */
-  shadePow: number;
-}
-export const LOW_PITCH: Record<TimeOfDay, LowPitch> = {
-  day: { rgb: [0.6, 1.03, 0.95], stripes: 1.25, shadePow: 1 },
-  golden: { rgb: [0.55, 0.95, 0.55], stripes: 1.5, shadePow: 2.6 },
-  night: { rgb: [0.6, 0.9, 0.6], stripes: 1.9, shadePow: 1 },
-};
-const scaleHex = (hex: string, k: [number, number, number]) => {
-  const n = parseInt(hex.slice(1), 16), c = (x: number) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0");
-  return `#${c(((n >> 16) & 255) * k[0])}${c(((n >> 8) & 255) * k[1])}${c((n & 255) * k[2])}`;
-};
 /** Each of the three extra floodlight banks, as a share of the night "sun" (the fourth bank). */
 const FLOOD_BANK = 1.0;
 
@@ -102,6 +77,8 @@ export interface RealLookOptions {
   arena?: boolean;
   lines?: boolean;
   colours?: ArenaColours;
+  /** The near goal stays its own object, so it can change size (play3d/tricks.ts). */
+  looseGoal?: boolean;
   /** play3d's ball group, to dress. */
   ball?: any;
   /**
@@ -141,23 +118,6 @@ export interface RealLookOptions {
   play?: boolean;
 }
 
-/** Bright's grass: the look's own two mown shades, much lighter and a little fresher. */
-const brightGrass = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-  const c = (x: number) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0");
-  return `#${c(r * 0.95 + 6)}${c(g * 1.32 + 22)}${c(b * 1.05 + 6)}`;
-};
-/** How much an afternoon match's picture is lifted (see the grade in render). */
-const DAY_LIFT = 1.3;
-/** Light's grass (Harry, 13 Oct 2026: "inbetween the current and the bright one with dirt"): half way to Bright's. */
-const lightGrass = (hex: string) => {
-  const a = parseInt(hex.slice(1), 16), b = parseInt(brightGrass(hex).slice(1), 16);
-  const m = (sh: number) => Math.round((((a >> sh) & 255) + ((b >> sh) & 255)) / 2);
-  return `#${((m(16) << 16) | (m(8) << 8) | m(0)).toString(16).padStart(6, "0")}`;
-};
-/** Cartoon's grass: two flat greens, like the drawn 2D pitch. */
-const CARTOON_GRASS: [string, string] = ["#4aa83c", "#58b949"];
 /** A 3-band light ramp for the cartoon stadium (the Style A men's hard bands). */
 function toonRamp(T: any) {
   const d = new Uint8Array([120, 120, 120, 255, 200, 200, 200, 255, 255, 255, 255, 255]);
@@ -235,10 +195,10 @@ if (uKit > 0.5) diffuseColor.rgb *= mix(0.74, 1.0, step(uFaceF.x - 0.04, vRest.y
  * grade — while the people's files load, instead of after them. Everything
  * it starts is cached, so createRealLook picks the same promises up.
  */
-export function preloadRealLook(T: any, tod: TimeOfDay, o: { arena?: boolean } = {}) {
+export function preloadRealLook(T: any, tod: TimeOfDay, o: { arena?: boolean; play?: boolean } = {}) {
   const ok = (p: Promise<unknown>) => { p.catch(() => {}); };
   ok(grassMaps(T));
-  if (o.arena !== false) { ok(hTexture(T, "crowd.webp")); ok(hTexture(T, "led.webp")); ok(import("three/examples/jsm/utils/BufferGeometryUtils.js")); }
+  if (o.arena !== false) { if (!o.play) ok(hTexture(T, "crowd.webp")); ok(hTexture(T, "led.webp")); ok(import("three/examples/jsm/utils/BufferGeometryUtils.js")); }
   ok(hTexture(T, `sky-${tod}.webp`, { repeat: false }));
   ok(preloadHdr(T, tod));
   ok(lookLut(T, tod));
@@ -249,10 +209,13 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   const root = new T.Group();
   root.name = "h-look";
   scene.add(root);
-  const withArena = o.arena !== false;
+  /** A story match's own place instead of the stadium (storyMode/match/ground.ts); null in the real game. */
+  const born = performance.now();
+  const own = o.arena === false ? null : storyGround();
+  const withArena = o.arena !== false && !own;
   const [maps, crowdTex, ledTex, bgu] = await Promise.all([
     grassMaps(T),
-    withArena ? hTexture(T, "crowd.webp") : Promise.resolve(null),
+    withArena && !o.play ? hTexture(T, "crowd.webp") : Promise.resolve(null), // the match draws its own crowd (playCrowd.ts)
     withArena ? hTexture(T, "led.webp") : Promise.resolve(null),
     withArena ? import("three/examples/jsm/utils/BufferGeometryUtils.js").catch(() => null) : Promise.resolve(null),
   ]);
@@ -260,14 +223,15 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   /** One of the eight data packs (packSpecs.ts), or null for the first four. */
   const spec: PackSpec | null = (PACK_SPECS as Record<string, PackSpec>)[pack] ?? null;
   let tod: TimeOfDay = spec?.tod ?? o.tod;
-  let look: TodLook = TODS[tod];
+  const todLook = (t: TimeOfDay): TodLook => (own ? own.light(TODS[t]) : TODS[t]);
+  let look: TodLook = todLook(tod);
   let p: LookParams = lookParams(tod);
   let seenVersion = lookVersion();
   let lut: any = null;
   let baked: BakedLight | null = null;
   let dead = false;
   let rungSeen: GovRung | null = null;
-  const cartoon = pack === "cartoon", bright = pack === "bright", light = pack === "light";
+  const cartoon = pack === "cartoon", bright = pack === "bright";
   /** The flat cel world: Cartoon, and any data pack that asks for it (Pastel). */
   const flat = cartoon || !!spec?.flat;
   /** Cartoon and Bright: no cast shadows at all (Harry: "the shadow does not help at all"). */
@@ -283,7 +247,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   root.add(sky);
 
   // ── lights ──
-  const hemi = new T.HemisphereLight("#ffffff", "#444444", 0.3);
+  const hemi = new T.HemisphereLight("#ffffff", "#444444", o.play ? 2.4 : 0.3); // (the match: lit from the first picture, before the sky's light is down)
   const sun = new T.DirectionalLight("#ffffff", 3);
   root.add(hemi, sun, sun.target);
   if (prof.shadows && !noCast) {
@@ -317,7 +281,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   root.add(rim, rim.target);
 
   // ── pitch, stadium, ball ──
-  const pitch: RealPitch = buildRealPitch(T, maps, { lines: o.lines !== false, stripes: o.lines !== false, w: withArena ? 104 : 600, l: withArena ? 141 : 600, flat });
+  const pitch: RealPitch = buildRealPitch(T, maps, { lines: o.lines !== false, stripes: o.lines !== false, w: withArena ? 104 : 600, l: withArena ? 141 : 600, flat, play: o.play && withArena });
   root.add(pitch.mesh);
   // 3D quality look New (12 Oct 2026): the pitch, crowd and boards filtered at 8x on Medium, 4x on Low.
   // Sharp mown stripes and lines at a slant for a texture fetch, not a higher pixel ratio. Round 2: set
@@ -327,16 +291,23 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     const an = Math.min(tier === "low" && !o.sharp ? 4 : 8, renderer.capabilities?.getMaxAnisotropy?.() ?? 4);
     for (const t of [maps.col, maps.nrm, maps.orh, crowdTex, ledTex]) if (t && t.anisotropy < an) { t.anisotropy = an; t.needsUpdate = true; }
   }
-  const arena: Arena | null = withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
+  // A MATCH is built in short steps: the page gets a turn between the grass, the ground, the light and the men. All of it
+  // used to run as one block, and the card or picture shown meanwhile stood still for seconds (lag, 25 Dec 2026).
+  // Only in the first 3 s: the match waits 4 s for this look (engineView H_WAIT_MS) before it opens on the plain one, and a
+  // slow phone must not get there because of these turns. The drills and test pages build as before.
+  const turn = (): Promise<unknown> | void => { if (o.play && performance.now() - born < 3000) return new Promise((r) => setTimeout(r, 0)); };
+  await turn();
+  const arena: Arena | null = own ? await own.build({ T, renderer, scene, tier, hide: [sky, pitch.mesh] }) : withArena ? buildArena(T, tier, { crowd: crowdTex, led: ledTex }, { colours: o.colours, looseGoal: o.looseGoal, merge: (bgu as any)?.mergeGeometries, play: o.play }) : null;
   if (arena) root.add(arena.group);
+  await turn();
   if (arena && o.vivid) arena.setVivid?.(true);
   // the crowd keeps a neutral, lifted shade under the baked light (lib/star/look/bakedLight.ts)
   arena?.group.traverse((x: any) => { if (x.name === "h-crowd" && x.material) x.material.userData.bakeNeutral = true; });
   // Texture pack Cartoon: the stadium in flat cel bands, its own colours, no photo textures. The crowd
   // and the nets keep their own shaders (the crowd's kit colours and cheering, the nets' see-through mesh).
   const toonMats: any[] = [];
-  const toonGrad = flat && arena ? toonRamp(T) : null;
-  if (flat && arena) {
+  const toonGrad = flat && arena && !own ? toonRamp(T) : null;
+  if (flat && arena && !own) {
     const swap = new Map<any, any>();
     const toon = (m: any) => {
       if (!m || !m.isMeshStandardMaterial || m.onBeforeCompile !== T.Material.prototype.onBeforeCompile) return m;
@@ -354,7 +325,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     });
   }
   // a data pack's stadium tint (packSpecs.ts): the stand, roof and board colours, not the crowd or the nets
-  if (spec?.stadium && arena) {
+  if (spec?.stadium && arena && !own) {
     const seen = new Set<any>();
     arena.group.traverse((x: any) => {
       if (!x.isMesh || x.name === "h-crowd") return;
@@ -367,7 +338,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     });
   }
   // a far ring of trees and roofs for the training patch (no stadium)
-  if (!withArena) {
+  if (!withArena && !own) {
     const hedge = new T.Mesh(new T.CylinderGeometry(150, 150, 9, 64, 1, true), new T.MeshStandardMaterial({ color: "#2b4a24", roughness: 1, side: T.BackSide }));
     hedge.position.set(0, 4.5, 30); root.add(hedge);
   }
@@ -381,13 +352,13 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
     g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   })();
-  const csMat = new T.MeshBasicMaterial({ map: csTex, transparent: true, depthWrite: false, opacity: 0.6 });
+  const csMat = new T.MeshBasicMaterial({ map: csTex, transparent: true, depthWrite: false, opacity: own ? 0.95 : 0.6 });
   const csGeo = new T.PlaneGeometry(1, 1);
   csGeo.rotateX(-Math.PI / 2);
   // one draw for every contact shadow (9 Oct 2026: was one draw a man, 22 in a match)
   const CS_MAX = 40;
   const csInst = new T.InstancedMesh(csGeo, csMat, CS_MAX);
-  csInst.renderOrder = 1; csInst.count = 0; csInst.frustumCulled = false;
+  csInst.renderOrder = own ? 6 : 1; csInst.count = 0; csInst.frustumCulled = false;
   root.add(csInst);
   // (3D quality look New) where the men cast no live shadow (Low, the emergency rungs), each also gets a
   // short, faint soft shadow along the sun beside the round one under his feet. Round 2 (12 Oct 2026): its
@@ -409,85 +380,53 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
   blindCam.position.set(0, -500, 0); blindCam.lookAt(0, -1000, 0);
   const prevEnv = scene.environment, prevFog = scene.fog, prevBg = scene.background;
   let envToken = 0;
+  /** The sky's own light is on the scene; until then (or without it) plain light stands in (lights.ts skyStandIn). */
+  let skyLit = false;
   /** The pack's pitch; in the match, on the match's own turf (the flat packs have no blades to calm). */
   const layPitch = (lk: PitchDials) => pitch.setLook(o.play && !flat ? playPitch(tod, lk) : lk);
   /** The dials onto the lights, the grass and the bake (cheap: also run when the tuner turns one). */
   const applyDials = () => {
     p = lookParams(tod);
-    sun.intensity = look.sunIntensity * p.sun;
-    // a high afternoon sun throws short, soft shadows: lighter than golden hour's long ones
-    (sun.shadow as any).intensity = tod === "day" ? 0.45 : 0.7;
+    // the numbers themselves are matchLights (lights.ts: no three.js, so a test can hold the pitch's brightness)
+    const d = matchLights({ tod, look, p, pack, play: !!o.play && withArena, low: tier === "low" && freshTier });
+    sun.intensity = d.sun; (sun.shadow as any).intensity = d.cast;
     for (const f of floods) f.intensity = look.floods ? sun.intensity * FLOOD_BANK : 0;
     // a bank at nothing (by day) leaves the lighting altogether: same picture, three fewer lights for every pixel
     for (const f of floods) f.visible = f.intensity > 0 || lightReachOff();
-    hemi.intensity = look.hemi.intensity * p.hemi;
-    scene.environmentIntensity = look.env * p.env;
-    // 3D quality look New, round 2: Low has no sun shadow map, so its pitch reads brighter and flatter than
-    // High's under the same grade (measured on the stills: red 79 vs 57, green 99 vs 85). A darker, less warm
-    // grass colour and stronger mown stripes: colour numbers only, nothing more drawn or read.
-    const lowG = tier === "low" && freshTier;
-    const lp = LOW_PITCH[tod] ?? { rgb: GRASS_LOW_RGB, stripes: GRASS_LOW_STRIPES, shadePow: 1 };
-    const gr = (h: string) => (lowG ? scaleHex(tuneGrass(h, p), lp.rgb) : tuneGrass(h, p));
-    if (spec) {
-      // a data pack (packSpecs.ts): the same dials, its own numbers
-      hemi.intensity *= spec.hemi;
-      scene.environmentIntensity *= spec.env;
-      sun.intensity *= spec.sun ?? 1;
-      (sun.shadow as any).intensity *= Math.min(1, spec.cast);
-      const gs: [string, string] = spec.flatGrass ?? (spec.grass ? [packGrass(gr(look.grass[0]), spec.grass), packGrass(gr(look.grass[1]), spec.grass)] : [gr(look.grass[0]), gr(look.grass[1])]);
-      layPitch({ grass: gs, wet: look.wet * spec.wet + (spec.wetAdd ?? 0), blades: flat ? 1 : p.blades * (spec.blades ?? 1), stripes: flat ? 1 : p.stripes * (spec.stripes ?? 1), frost: spec.frost ?? 0 });
-      if (spec.bake) baked?.setStrength({ ao: p.ao * spec.bake.ao, shade: p.shade * spec.bake.shade * (tod === "day" ? 0.3 : 1), bounce: p.bounce, shadePow: 1 });
-    } else if (pack === "real") {
-      layPitch({ grass: [gr(look.grass[0]), gr(look.grass[1])], wet: look.wet, blades: p.blades, stripes: p.stripes * (lowG ? lp.stripes : 1) });
-      // shadows a touch lighter (Harry, 13 Oct 2026: "lighten up the goal line, the shadows are a bit heavy"):
-      // the stands' baked shade over the goal end at 35% (8% in an afternoon match: no stand shadow on a high sun), and a little more open-sky fill in the shade
-      hemi.intensity *= 1.12;
-      baked?.setStrength({ ao: p.ao * 0.85, shade: p.shade * (tod === "day" ? 0.08 : 0.35), bounce: p.bounce, shadePow: lowG ? lp.shadePow : 1 });
-    } else if (light) {
-      // Light: half way to Bright, but the sun's shadows, the wear and the dirt all stay
-      hemi.intensity *= 1.35;
-      scene.environmentIntensity *= 1.12;
-      layPitch({ grass: [lightGrass(gr(look.grass[0])), lightGrass(gr(look.grass[1]))], wet: look.wet * 0.75, blades: p.blades, stripes: p.stripes });
-      baked?.setStrength({ ao: p.ao * 0.6, shade: p.shade * (tod === "day" ? 0.05 : 0.3), bounce: p.bounce, shadePow: 1 });
-    } else if (bright) {
-      // much lighter grass, more open-sky light, and no baked stand shadow over the pitch
-      hemi.intensity *= 1.7;
-      scene.environmentIntensity *= 1.3;
-      layPitch({ grass: [brightGrass(tuneGrass(look.grass[0], p)), brightGrass(tuneGrass(look.grass[1], p))], wet: look.wet * 0.5, blades: p.blades, stripes: p.stripes });
-      baked?.setStrength({ ao: p.ao * 0.35, shade: 0, bounce: p.bounce, shadePow: 1 });
-    } else {
-      // cartoon: flat greens, even light from the sky (no bake)
-      hemi.intensity *= 2.2;
-      scene.environmentIntensity *= 0.7;
-      layPitch({ grass: CARTOON_GRASS, wet: 0, blades: 1, stripes: 1 });
-    }
+    hemi.intensity = d.hemi + (skyLit ? 0 : skyStandIn(tod, d.env, look.hemi.sky)); scene.environmentIntensity = d.env;
+    layPitch(d.pitch);
+    if (d.bake) baked?.setStrength(d.bake);
     baked?.setLight(sun.color, sun.intensity);
   };
   const applyTod = async () => {
-    look = TODS[tod];
+    look = todLook(tod);
     const tk = ++envToken;
     sun.color.set(spec?.sunColor ?? look.sunColor); sun.intensity = look.sunIntensity;
     hemi.color.set(look.hemi.sky); hemi.groundColor.set(look.hemi.ground); hemi.intensity = look.hemi.intensity;
     scene.fog = spec?.fog ? new T.Fog(spec.fog.color, spec.fog.near, spec.fog.far) : new T.Fog(look.fog.color, look.fog.near, look.fog.far);
     scene.background = null;
     su.sunDir.value.set(...look.sunDir).normalize(); su.sunCol.value.set(look.sunColor); su.sunDisc.value = look.sunDisc;
-    su.gain.value = look.sky * (spec?.sky ?? 1); su.scale.value = SKY_SCALE[tod];
+    su.gain.value = look.sky * (spec?.sky ?? 1) * (o.play ? PLAY_VIEW.sky[tod] : 1); su.scale.value = SKY_SCALE[tod];
     su.below.value.set(look.fog.color).multiplyScalar(0.4);
     for (const f of floods) { f.castShadow = prof.shadows && !noCast && look.floods && rungSeen?.shadows === "full"; }
     if (pack === "real") pitch.setLook({ grass: look.grass, wet: look.wet });
-    arena?.setNight(look.floods);
+    arena?.setNight(look.floods, tod);
     hball?.setNight(look.floods);
     renderer.toneMappingExposure = look.exposure;
     void baked?.setTod(tod);
-    const [env, skyTex, lt] = await Promise.all([envFor(T, renderer, tod), hTexture(T, `sky-${tod}.webp`, { repeat: false }), lookLut(T, tod)]);
+    skyLit = !!scene.environment && scene.environment !== prevEnv;
+    applyDials();
+    // (a light or a sky that will not download is not the end of the 3D: the stand-in light stays)
+    const [env, skyTex, lt] = await Promise.all([envFor(T, renderer, tod).catch(() => null), hTexture(T, `sky-${tod}.webp`, { repeat: false }).catch(() => null), lookLut(T, tod)]);
     if (tk !== envToken) return;
-    skyTex.wrapS = T.RepeatWrapping; skyTex.needsUpdate = true;
-    su.tSky.value = skyTex;
-    scene.environment = env;
+    if (skyTex) { skyTex.wrapS = T.RepeatWrapping; skyTex.needsUpdate = true; su.tSky.value = skyTex; }
+    scene.environment = env ?? prevEnv; skyLit = !!env;
     lut = lt;
     applyDials();
   };
+  await turn();
   await applyTod();
+  await turn();
   // the stadium's baked light (the training patch has no stadium to bake)
   if (withArena && !flat) {
     // Patched NOW, its pictures arriving in the background (lag pass 3, 9 Oct 2026): patched
@@ -575,7 +514,9 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         const r = c.p.root;
         if (!(r.visible && c.p.body.visible !== false) || ci >= CS_MAX) continue;
         const s = r.scale.x || 1;
-        csP.set(r.position.x, 0.015, r.position.z + 0.04 * s); csS.set(0.75 * s, 1, 0.75 * s);
+        // (a story match: under his hips, where he is drawn; the clip can stand him beside his spot)
+        if (own) { c.p.bones.Hips.getWorldPosition(csP); csP.y = 0.03; } else csP.set(r.position.x, 0.015, r.position.z + 0.04 * s);
+        csS.set((own ? 1.05 : 0.75) * s, 1, (own ? 0.9 : 0.75) * s);
         csInst.setMatrixAt(ci++, csM.compose(csP, csQ, csS));
       }
       csInst.count = ci;
@@ -598,6 +539,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       }
       if (sunInst.count !== si || si) { sunInst.count = si; sunInst.instanceMatrix.needsUpdate = true; }
       arena?.update(dt, ball);
+      if (own) (arena as StoryArena).camera?.(camera, dt); // the kick-off card's low wide shot
       if (hball && ball) hball.update(dt, { x: ball.vx, y: ball.vz, z: ball.vy });
     },
     async compile(sc, camera) {
@@ -632,7 +574,10 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         const blind = !!(renderer as any).__shadowCache && !shadowCacheOff();
         blindCam.layers.set(blind ? BLIND_LAYER : 0);
         blindCam.userData.shadowLayers = blind ? camera.layers.mask : undefined;
-        for (const l of [sun, ...floods]) { if (blind) l.layers.enable(BLIND_LAYER); else l.layers.disable(BLIND_LAYER); }
+        // Every light, also those that cast nothing: a draw that sees fewer lights than the picture made three
+        // work out the shader of every material again, every frame (25 Dec 2026).
+        const seen = (x: any) => { if (x.isLight) { if (blind) x.layers.enable(BLIND_LAYER); else x.layers.disable(BLIND_LAYER); } };
+        for (const g of sc.children) { seen(g); for (const x of g.children) seen(x); }
         renderer.setRenderTarget(shadowOnly);
         renderer.render(sc, blindCam);
         renderer.setRenderTarget(null);
@@ -642,25 +587,11 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         renderer.shadowMap.needsUpdate = false;
       }
       if (lookVersion() !== seenVersion) { seenVersion = lookVersion(); applyDials(); }
-      const g0 = {
-        // an afternoon match (now a career match's most common light, style3d/matchTod.ts) read a third darker than
-        // golden hour on the stills: lifted to sit level with it
-        exposure: look.exposure * p.exposure * (tod === "day" ? DAY_LIFT : 1), bloom: look.bloom * p.bloom, bloomThresh: look.bloomThresh,
-        contrast: look.contrast * p.contrast, sat: look.sat * p.sat, tint: look.tint, lift: look.lift,
-        vignette: look.vignette * p.vignette, lut, lutAmt: p.lut, sharpen: p.sharpen * (o.play && !flat ? PLAY_TURF[tod].sharpen : 1), slot: gradeSlot("stadium", tod),
-      };
-      // the goal end sits at the top of the screen, where the vignette is darkest: a lighter vignette in Real and Light
+      const g0 = { ...matchGrade({ tod, look, p, pack, play: !!o.play }), lut };
       const cleanG = (g: typeof g0) => (o.clean ? { ...g, bloom: g.bloom * 0.12, bloomThresh: Math.max(g.bloomThresh, 1.8), contrast: 1 + (g.contrast - 1) * 0.4, sat: g.sat * 0.94, vignette: g.vignette * 0.3, lutAmt: g.lutAmt * 0.5 } : g);
       // vivid: richer colour (kits, grass, crowd), a firmer contrast curve, darks held down, little bloom or vignette
       const vividG = (g: typeof g0) => (o.vivid ? { ...g, exposure: g.exposure * 1.06, sat: g.sat * 1.3, contrast: Math.max(1.1, 1 + (g.contrast - 1) * 1.25), bloom: g.bloom * 0.5, vignette: g.vignette * 0.4, lift: g.lift.map((v) => v * 0.6) as [number, number, number], lutAmt: g.lutAmt * 0.7 } : g);
-      post.render(sc, camera, vividG(cleanG(spec ? packGrade(g0, spec.grade)
-        : pack === "real" ? { ...g0, vignette: g0.vignette * 0.5 }
-        // Bright: a lighter picture, the darks lifted, a touch less contrast and vignette
-        // Light: half of Bright's lift
-        : light ? { ...g0, exposure: g0.exposure * 1.025, contrast: 1 + (g0.contrast - 1) * 0.88, tint: g0.tint.map((t) => 1 + (t - 1) * 0.7) as [number, number, number], lift: [g0.lift[0] + 0.005, g0.lift[1] + 0.006, g0.lift[2] + 0.006] as [number, number, number], vignette: g0.vignette * 0.45 }
-        : bright ? { ...g0, exposure: g0.exposure * 1.05, contrast: 1 + (g0.contrast - 1) * 0.75, tint: g0.tint.map((t) => 1 + (t - 1) * 0.4) as [number, number, number], lift: [g0.lift[0] + 0.01, g0.lift[1] + 0.012, g0.lift[2] + 0.012] as [number, number, number], vignette: g0.vignette * 0.4 }
-        // Cartoon: no broadcast grade (no colour LUT, curve, tint or vignette); clean bright colours
-        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 })));
+      post.render(sc, camera, vividG(cleanG(g0)));
       renderer.shadowMap.autoUpdate = true;
       // dev builds: the look-tuner re-draws this same frame after turning a dial
       if (!last) {

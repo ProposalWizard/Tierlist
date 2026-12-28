@@ -2,3 +2,6 @@ match-header.mp3 — Knowitball's own work, made in code (numpy maths, no sample
 no recordings) by scripts/sfx/header.py on 22 Oct 2026. Released under CC0 1.0
 (public domain dedication): https://creativecommons.org/publicdomain/zero/1.0/
 No outside source is used, so it needs no entry in lib/star/dataCredits.ts.
+
+match-post.mp3 — the same: Knowitball's own work, made in code by
+scripts/sfx/post.py on 28 Dec 2026, no samples, CC0 1.0.

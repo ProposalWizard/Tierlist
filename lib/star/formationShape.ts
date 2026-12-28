@@ -309,12 +309,12 @@ export function scoutTacticsFor(
       ? "You're the favourites, so expect them to sit deeper and more compact than usual."
       : favourite === "them"
       ? "They're the stronger side, so expect them to push their line up and come at you."
-      : "An even contest — expect them to hold their shape and pick their moments.";
+      : "Not much in it. Expect them to hold their shape and pick their moments.";
 
   const summary =
     `${opponentClub} line up ${formation.name} (a ${backLine}), ${playstyle.name.toLowerCase()}: `
     + `${playstyle.blurb}. ${frame}`
-    + (playstyle.counters ? " Watch the counter — keep men back when you commit forward." : "");
+    + (playstyle.counters ? " Watch the counter. Keep men back when you go forward." : "");
 
   return {
     formationName: formation.name,

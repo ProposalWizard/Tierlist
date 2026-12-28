@@ -16,7 +16,7 @@ import { APP_STORE, appLock, LOCK_HINT, FEATURE_INFO, stepsFor, phoneStepLine, p
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import type { BeatText } from "@/lib/star/story";
 import { Burst, PressButton } from "./ui";
-import StylePicture from "./StylePicture";
+import { onePic } from "@/lib/star/shopPicsLook";
 import StoryPerson, { useStoryPerson } from "./StoryPerson";
 import type { HeadshotLook } from "@/lib/star/headshot3d/look";
 import { ffTimeout } from "./ui/fastForward";
@@ -88,7 +88,8 @@ export function AchievementPop({ label, unlocked, onClose, onSeeAll, phone = fal
           <span className="kib-ach-ring absolute inset-6 rounded-full ring-4 ring-amber-300/70" />
           <Burst trigger={1} colors={["#60a5fa", "#a78bfa", "#fde047", "#ffffff"]} count={44} round />
           <div className="kib-ach-star absolute inset-0" style={{ filter: "drop-shadow(0 0 18px rgba(96,165,250,.8))" }}>
-            <StylePicture base="phone" level={1} className="h-full w-full" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={onePic("phone")} alt="" className="h-full w-full object-contain" />
           </div>
         </div>
       ) : (

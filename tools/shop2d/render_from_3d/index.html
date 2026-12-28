@@ -8,6 +8,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { MAKE } from "./made.js"; // the things with no model, built from shapes
 
 const W = 1440, H = 1080;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -65,18 +66,18 @@ async function load(url) { if (!cache.has(url)) cache.set(url, loader.loadAsync(
 window.render = async (s) => {
   const scene = new THREE.Scene();
   scene.environment = envTex; scene.environmentIntensity = s.env ?? 0.9;
-  const root = await load(s.url);
+  const root = s.make ? await MAKE[s.make]() : await load(s.url);
   root.traverse((o) => {
     if (!o.isMesh) return;
-    o.castShadow = true; o.receiveShadow = false;
+    o.castShadow = !(s.make && (Array.isArray(o.material) ? o.material[0] : o.material).transparent); o.receiveShadow = !!s.make;
     o.material = (Array.isArray(o.material) ? o.material[0] : o.material).clone();
     const m = o.material;
     if (m.map) m.map.anisotropy = 8;
     if (s.crease && o.geometry) o.geometry = toCreasedNormals(o.geometry, (38 * Math.PI) / 180);
     if (s.tone) m.color.multiplyScalar(s.tone);
     if (s.tint) m.color.copy(new THREE.Color("#ffffff").lerp(new THREE.Color(s.tint), s.tintK ?? 0.85));
-    if (m.clearcoat > 0) m.clearcoatRoughness = Math.max(m.clearcoatRoughness ?? 0, 0.28);
-    if (m.roughness < 0.24) m.roughness = 0.24;
+    if (m.clearcoat > 0 && !m.userData.keepGloss) m.clearcoatRoughness = Math.max(m.clearcoatRoughness ?? 0, 0.28);
+    if (m.roughness < 0.24 && !m.userData.keepGloss) m.roughness = 0.24;
     if (s.paint) paintSwap(m, s.paint);
   });
   // stand it up: long side along x for cars/boots, on the floor, centred

@@ -11,10 +11,11 @@
 import { useEffect, useState } from "react";
 import { installOffline } from "@/lib/app/offline";
 import { installNative } from "@/lib/app/native";
+import { installAppSignIn } from "@/lib/app/backup";
 
 export default function AppBoot({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
-  useEffect(() => { installNative(); installOffline().finally(() => setReady(true)); }, []);
+  useEffect(() => { installNative(); installOffline().finally(() => { installAppSignIn(); setReady(true); }); }, []);
   if (!ready) return <div style={{ minHeight: "100vh", background: "#0b100e" }} />;
   return <>{children}</>;
 }

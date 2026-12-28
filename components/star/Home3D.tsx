@@ -32,14 +32,14 @@ import { ownedWearables, accessoryLook, BODY_SLOTS, type BodySlot } from "@/lib/
 import { kitsOf } from "@/lib/star/kits";
 import { trophyArt } from "@/lib/star/trophyArt";
 import { levelName } from "@/lib/star/lifestyleLevels";
-import { baseIdOf } from "@/lib/star/shopData";
+import { baseIdOf, isOneOfEach, isPassGift } from "@/lib/star/shopData";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { quality3dTier, parseQuality3d } from "@/lib/star/three3d/quality";
 import { people3dLook, fallBackToOldPeople } from "@/lib/star/look3d";
 import { useApprovedEdit } from "@/lib/star/sceneEdits/useApproved";
 import type { WalkSceneEdit } from "@/lib/star/sceneEdits/walkEdit";
 import { Stick, pill, round } from "./Shop3D";
-import { sleepNight } from "@/lib/star/home3d/sleep";
+import { sleepText } from "@/lib/star/home3d/sleep";
 import { setGymReturnRoom, takeGymReturnRoom } from "@/lib/star/home3d/houseBack";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -83,7 +83,7 @@ export interface Home3DProps {
   houseCam?: "A" | "B" | "C" | "D";
   /** Test page: force the living house on or off (things you use, team-mates round; homes.ts LIVING_TIERS). Absent: the game's own choice per tier. */
   living?: boolean;
-  /** A night in your bed (lib/star/home3d/sleep.ts): the career does `sleepNight` (the week's Rest, once per gap between matches). Absent: the night passes in the house only. */
+  /** A night in your bed (lib/star/home3d/sleep.ts): the clock goes to the next morning (rest days give energy back by themselves). Absent: the night passes in the house only. */
   onSleep?: () => void;
   /** The career clock (lib/star/life/clock.ts): game minutes that passed here, to add to the career. Absent (a test page): the clock ticks on screen only. */
   onTime?: (mins: number) => void;
@@ -113,8 +113,8 @@ const SLOT_LABEL: Record<BodySlot, string> = { wrist: "Wrist", neck: "Neck", eye
  */
 export function homeSceneData(career: CareerState, tier: HomeTier, house: HouseLook | undefined, choice: OutfitChoice, living?: boolean): HomeData {
   const room = roomPreset(tier);
-  const rooms = roomsFor(tier, house ?? houseLook(), livingOn(tier, living));
   const stuff = homeStuffOf(career);
+  const rooms = roomsFor(tier, house ?? houseLook(), livingOn(tier, living), stuff);
   return {
     tier,
     kits: kitsOf(career.player.club),
@@ -190,7 +190,8 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
   const kits = kitsOf(career.player.club);
   const slots = useMemo(() => cabinetSlots(career, cabinetSize(tier)), [career, tier]);
   const alive = livingOn(tier, living) && (house ?? houseLook()) === "new";
-  const rooms = useMemo(() => roomsFor(tier, house ?? houseLook(), alive), [tier, house, alive]);
+  const jet = useMemo(() => homeStuffOf(career).jet, [career]);
+  const rooms = useMemo(() => roomsFor(tier, house ?? houseLook(), alive, { jet }), [tier, house, alive, jet]);
   // who is coming round today, for the clock's Today list
   const liveDay = Math.floor(live.abs / 1440);
   const todayVisits = useMemo(() => (alive ? visitsToday(career, liveDay) : []), [alive, career, liveDay]);
@@ -275,7 +276,7 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
           isDead: () => dead,
           ...(pov ? { pov: true } : {}),
           ...(houseCam && houseCam !== "D" ? { houseCam } : {}),
-          ...(alive ? { living: { ...livingFor(career), onSleep: () => { const r = sleepNight(careerRef.current); sleepRef.current?.(); return sleepRef.current ? r.text : "A good night."; }, clock: () => liveRef.current.now(), tick: (dt: number) => liveRef.current.tick(dt),
+          ...(alive ? { living: { ...livingFor(career), onSleep: () => { const text = sleepText(careerRef.current); sleepRef.current?.(); return sleepRef.current ? text : "A good night."; }, clock: () => liveRef.current.now(), tick: (dt: number) => liveRef.current.tick(dt),
             // who is in the house each day (lib/star/life/dayPlan.ts); a test page can force one (?visit=mate|chef|quiet)
             visits: visitsFn(q.get("visit"), liveRef.current.now(), rooms, tier),
             // the home gym's kit: "Start a workout" leaves for the gym of this level (the live clock's minutes sent first)
@@ -534,12 +535,13 @@ export default function Home3D({ career, onBack, backLabel = "Home", onDoor, onO
                             <div style={{ fontSize: 12, fontWeight: 900 }}>None</div>
                           </button>
                           {mine.map((w) => {
-                            const l = accessoryLook(w.baseId, w.level);
+                            const l = accessoryLook(w.baseId, w.level, w.id);
                             return (
                               <button key={w.id} onClick={() => set(w.id)} style={{ ...tile, ...(onId === w.id ? tileOn : null) }} data-extra={w.id}>
                                 <span style={{ width: 22, height: 22, borderRadius: 999, background: `radial-gradient(circle at 35% 30%, #fff8, transparent 45%), ${l?.main ?? "#888"}`, border: `3px solid ${l?.second ?? "#666"}` }} />
                                 <div style={{ fontSize: 12, fontWeight: 900, lineHeight: 1.15 }}>{w.label}</div>
-                                <div style={{ fontSize: 11, fontWeight: 800, color: MUTED }}>Level {w.level}</div>
+                                {/* (only a thing from when the shop sold five levels of each still has one) */}
+                                {!isOneOfEach(w) && !isPassGift(w) && <div style={{ fontSize: 11, fontWeight: 800, color: MUTED }}>Level {w.level}</div>}
                               </button>
                             );
                           })}

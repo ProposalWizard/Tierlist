@@ -7,9 +7,8 @@
  * (`clubPitch`), and a dry spell at the ends of the season. Internationals
  * are played on a national stadium's perfect pitch.
  *
- * Only read when Leo's update and its "weather" part are on (app/star-dev/page.tsx
- * and LineupIntro check at the call site). Off: the match gets `conditionsFor`,
- * exactly as before.
+ * On for every player since card M1 (LEO_LIVE, lib/star/leoUpdate.ts): the wind
+ * and the rain always moved the ball, and now the line-up and the match say so.
  */
 import type { CareerState, Fixture } from "./types";
 import type { Conditions } from "./weather";
@@ -33,6 +32,15 @@ export function matchConditions(career: Pick<CareerState, "season" | "homeCity" 
 }
 
 const WORD: Record<WeatherDials["weather"], string> = { clear: "Clear", wind: "Windy", rain: "Rain", heavy: "Heavy rain" };
+
+/** The same two facts apart, for the line-up: "💨 Windy 12 m/s" big, "Perfect pitch" under it. */
+export function weatherWords(d: WeatherDials): { sky: string; pitch: string } {
+  const [sky, ...rest] = weatherLine(d).split(" · ");
+  const pitch = rest.join(" · ");
+  const windy = d.weather === "wind" || (d.windSpeed > 0 && d.weather === "clear");
+  const icon = windy ? "💨" : d.weather === "clear" ? "☀️" : "🌧️";
+  return { sky: `${icon} ${sky}`, pitch: pitch.charAt(0).toUpperCase() + pitch.slice(1) };
+}
 
 /** The pre-match line, short enough for the team sheet's date line:
  *  "Rain · poor, wet pitch", "Windy 12 m/s · perfect pitch". The wind's

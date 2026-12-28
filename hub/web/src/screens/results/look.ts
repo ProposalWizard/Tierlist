@@ -6,7 +6,7 @@ import { DIMS, LENGTHS, scores, spanOf, type Dim, type Look, type Score, type Sp
 import { useQ, type ResultOf } from "../../lib/hub";
 import { idsOf } from "./names";
 
-export const START = { accounts: "", when: "28", from: "", to: "", platform: "", kind: "", hook: "", series: "", audience: "", who: "", length: "", q: "", rows: "hook", cols: "kind", sort: "", post: "" };
+export const START = { accounts: "", when: "28", from: "", to: "", platform: "", kind: "", hook: "", series: "", audience: "", who: "", length: "", q: "", rows: "", cols: "", sort: "", post: "" };
 export type F = typeof START;
 /** Kept in the address and in saved views, but not filters: Clear leaves them alone. */
 export const QUIET = ["q", "rows", "cols", "sort", "post"] as const;
@@ -18,7 +18,7 @@ export interface Seen { g: Data; sc: Map<string, Score>; r: Reading; /** Opens o
 const oneOf = (s: string, all: readonly string[]) => (all.includes(s) ? s : null);
 const lookOf = (g: Given, f: F): Look => ({ accounts: idsOf(g, f), platform: oneOf(f.platform, Object.keys(PLATFORM)), kind: oneOf(f.kind, KINDS), hook: f.hook || null, series: f.series || null, audience: f.audience || null, who: f.who || null, length: oneOf(f.length, LENGTHS) });
 export const spanFor = (f: Pick<F, "when" | "from" | "to">, now: number, tz: string): Span => spanOf(f.when === "own" ? { from: f.from || null, to: f.to || null } : f.when === "all" ? "all" : Math.min(3650, Math.max(1, Math.round(Number(f.when)))) || 28, now, tz);
-export const sideOf = (s: string, or: Dim): Dim => (DIMS.includes(s as Dim) ? (s as Dim) : or);
+export const sideOf = (s: string): Dim | null => (DIMS.includes(s as Dim) ? (s as Dim) : null);
 
 export function useSeen(f: F) {
   const q = useQ("results.data", {}, { keep: true }), g = q.data, key = JSON.stringify([f.accounts, f.when, f.from, f.to, f.platform, f.kind, f.hook, f.series, f.audience, f.who, f.length]);

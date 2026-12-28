@@ -1,16 +1,16 @@
 {
  "id": "arc-chairmans-dinner",
- "title": "The top table",
+ "title": "Beef or fish",
  "owner": "chairman",
- "summary": "The chairman wants you at the top table of a dinner with a man who might buy the club, and he wants you to say the club is in great shape. You know the wages were late last month. What you say at the dinner, and what happens to the club after, is yours to carry.",
+ "summary": "There's a dinner on Friday and a man coming who's in tyres. {chairman.short} wants you next to him, and he wants everybody to be happy. There's a man on the kids' pitch with a tape measure, and that's the drains. Beef or fish?",
  "size": "medium",
  "about": {
   "who": [
    "chairman"
   ],
   "tone": [
-   "tense",
-   "awkward"
+   "awkward",
+   "funny"
   ]
  },
  "start": {
@@ -31,34 +31,35 @@
   {
    "slot": "chairman",
    "pick": "chairman"
-  },
-  {
-   "slot": "manager",
-   "pick": "manager"
   }
  ],
  "vars": {
   "said": "none",
-  "deep": "none"
+  "saw": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-club-was-sold",
-   "title": "Sold",
-   "text": "The man bought the club on the strength of a dinner you sat at. Half the staff were gone by Christmas."
+   "title": "Tyres",
+   "text": "You said nobody used it. They do a free check, if you're ever passing."
+  },
+  {
+   "id": "nobody-told-him",
+   "title": "Sixty kids",
+   "text": "The man in tyres has got grandkids. He'd have liked to know, he says."
   },
   {
    "id": "you-told-the-truth",
-   "title": "You told the truth",
-   "text": "You said the wages were late, to the wrong man at the wrong table, and it might have saved the club."
+   "title": "Every Sunday",
+   "text": "They kick it over the fence about twice a week. It's always your car."
   }
  ],
  "promises": {
   "p-right-things": {
    "id": "p-right-things",
    "to": "chairman",
-   "text": "Say the right things at {chairman.short}'s dinner",
+   "text": "Say everybody's happy at {chairman.short}'s dinner",
    "due": {
     "weeks": [
      0,
@@ -73,7 +74,7 @@
    },
    "dueText": "Friday night",
    "kept": {
-    "text": "You said the right things, like he asked.",
+    "text": "He's told the whole office what you said. He does your voice.",
     "npc": [
      {
       "slot": "chairman",
@@ -83,7 +84,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd say the right things.",
+    "text": "\"Everybody's happy,\" he says. \"That was it. That was all you had to say.\"",
     "npc": [
      {
       "slot": "chairman",
@@ -121,7 +122,7 @@
    },
    "dueText": "Friday night",
    "kept": {
-    "text": "You turned up in a suit, like you said you would.",
+    "text": "You turned up. You wore a tie.",
     "npc": [
      {
       "slot": "chairman",
@@ -130,7 +131,7 @@
     ]
    },
    "broken": {
-    "text": "\"There was a card with your name on it, son. Next to his.\"",
+    "text": "He'd done you a little card with your name on it. The man in tyres sat next to it all night.",
     "npc": [
      {
       "slot": "chairman",
@@ -153,12 +154,12 @@
  "beats": [
   {
    "id": "chd-1-ask",
-   "title": "The top table",
+   "title": "Beef or fish",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chd-1-ask",
-    "title": "The top table",
+    "title": "Beef or fish",
     "category": "club",
     "place": "stadium:directors-box",
     "size": "medium",
@@ -175,7 +176,7 @@
      ]
     },
     "setup": [
-     "{chairman.name} has asked to see you in the directors' lounge, which has carpet and a fish tank. He's never spoken to you before except to say well done."
+     "The directors' lounge, up behind the stand. {chairman.name}'s got his back right up against the window. He's got a form."
     ],
     "talk": {
      "start": "c1",
@@ -183,74 +184,109 @@
       "c1": {
        "who": "chairman",
        "say": [
-        "\"There's a dinner on Friday. A gentleman who's interested in investing. I'd like you at the top table, being the face of the club. Tell him how happy everybody is.\""
+        "\"Between us,\" he says, \"there's a dinner Friday. There's a man coming.\" He clicks his pen. \"Beef or fish?\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"I'll be there, Mr Chairman.\"",
-         "tone": "humble",
+         "id": "man",
+         "label": "\"What man?\"",
+         "tone": "calm",
          "goto": "c2"
         },
         {
-         "id": "wages",
-         "label": "\"The wages were late last month. People aren't happy.\"",
+         "id": "out",
+         "label": "\"Who's that out there?\"",
          "tone": "honest",
-         "goto": "c-wages"
+         "goto": "c3",
+         "var": {
+          "saw": "yes"
+         }
         },
         {
          "id": "no",
-         "label": "\"I'm a footballer, not a salesman.\"",
+         "label": "\"I'm all right, thanks.\"",
          "tone": "cold",
          "end": "refused"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "c2"
         }
        ]
       },
       "c2": {
        "who": "chairman",
        "say": [
-        "\"Good lad. He'll ask about the training ground and the youth set-up. Say good things. It's important for everybody's jobs, yours included.\""
+        "\"He's in tyres. He's got nine of them.\" Click. \"You'd be next to him. He might ask you something, and you'd say, well, everybody's happy. Beef or fish?\""
        ],
        "replies": [
         {
-         "id": "promise",
-         "label": "\"I'll say the right things.\"",
+         "id": "beef",
+         "label": "\"Beef. Everybody's happy.\"",
          "tone": "calm",
          "end": "agreed",
          "promise": "p-right-things"
         },
         {
-         "id": "honest",
-         "label": "\"I'll be honest with him.\"",
+         "id": "happy",
+         "label": "\"IS everybody happy?\"",
          "tone": "honest",
-         "end": "honest-warning"
+         "goto": "c4"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm busy Friday.\"",
+         "tone": "cold",
+         "end": "refused"
         }
        ]
       },
-      "c-wages": {
+      "c3": {
        "who": "chairman",
        "say": [
-        "He stops smiling. \"That was a bank issue, sorted in two days. Which is exactly why we need investment. Will you come?\""
+        "\"Where?\" He moves along a bit, so he's in front of it. There's a man on the kids' pitch with a tape measure. \"Oh, him. That's the drains.\""
        ],
        "replies": [
         {
-         "id": "come",
-         "label": "\"I'll come. I won't lie for you, though.\"",
+         "id": "man",
+         "label": "\"And who's coming Friday?\"",
+         "tone": "calm",
+         "goto": "c2"
+        },
+        {
+         "id": "drains",
+         "label": "\"It's not, though, is it?\"",
+         "tone": "honest",
+         "goto": "c4"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not that hungry.\"",
+         "tone": "cold",
+         "end": "refused"
+        }
+       ]
+      },
+      "c4": {
+       "who": "chairman",
+       "say": [
+        "He has a look at the door. \"The canteen got paid on the ninth. Look, that was the bank.\" Click. Click. \"That was mostly the bank.\" He holds the form out. \"Beef or fish?\""
+       ],
+       "replies": [
+        {
+         "id": "beef",
+         "label": "\"Beef. Everybody's happy.\"",
+         "tone": "calm",
+         "end": "agreed",
+         "promise": "p-right-things"
+        },
+        {
+         "id": "fish",
+         "label": "\"Fish. If he asks me, I'm telling him.\"",
          "tone": "brave",
          "end": "honest-warning"
         },
         {
-         "id": "fine",
-         "label": "\"Fine. I'll say the right things.\"",
-         "tone": "calm",
-         "end": "agreed",
-         "promise": "p-right-things"
+         "id": "no",
+         "label": "\"Leave me out of it.\"",
+         "tone": "cold",
+         "end": "refused"
         }
        ]
       }
@@ -258,19 +294,12 @@
      "ends": {
       "agreed": [
        {
-        "text": "He shakes your hand with both of his. \"I knew you were one of us.\"",
+        "text": "He ticks it. He puts his thumb up to somebody outside. Then he sees you looking, and he scratches his ear with it.",
         "npc": [
          {
           "slot": "chairman",
           "bond": 6,
           "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "chairman",
-          "tag": "agreed-to-the-top-table",
-          "strength": 2
          }
         ],
         "arc": {
@@ -283,7 +312,7 @@
       ],
       "honest-warning": [
        {
-        "text": "\"Just be yourself,\" he says, and you can see he means the opposite.",
+        "text": "He ticks it. \"Just be yourself,\" he says. He gives it some thought. \"Not all of it.\"",
         "npc": [
          {
           "slot": "chairman",
@@ -301,7 +330,7 @@
       ],
       "refused": [
        {
-        "text": "\"I see.\" The next week your parking space has been moved to the far end of the car park.",
+        "text": "\"I'll put maybe.\" There's a massive picture of you in reception. On Monday it's the mascot.",
         "effects": {
          "boss": -1
         },
@@ -311,13 +340,6 @@
           "bond": -6,
           "respect": -2,
           "grudge": 6
-         }
-        ],
-        "remember": [
-         {
-          "slot": "chairman",
-          "tag": "wouldnt-sit-at-his-table",
-          "strength": 2
          }
         ],
         "arc": {
@@ -339,143 +361,11 @@
      }
     ]
    },
-   "hint": "The chairman has a favour to ask"
-  },
-  {
-   "id": "chd-1d-deep",
-   "title": "The gaffer's office",
-   "stage": "3d",
-   "after": {
-    "beat": "chd-2-dinner",
-    "weeks": [
-     2,
-     6
-    ]
-   },
-   "event": {
-    "id": "arc-chd-1d-deep",
-    "title": "The gaffer's office",
-    "category": "club",
-    "place": "club:office",
-    "size": "small",
-    "rarity": "common",
-    "template": "talk-scene",
-    "screen": "telltale",
-    "speaker": "manager",
-    "trigger": {
-     "when": [
-      "arrive:training"
-     ]
-    },
-    "setup": [
-     "{manager.name} closes his office door behind you. He's got the seating plan from the dinner on his desk, and somebody has drawn a circle round your name."
-    ],
-    "talk": {
-     "start": "a",
-     "nodes": {
-      "a": {
-       "who": "manager",
-       "say": [
-        "\"The chairman's telling people you sold the club for him. Did you?\""
-       ],
-       "replies": [
-        {
-         "id": "truth",
-         "label": "Tell him exactly what you said.",
-         "tone": "honest",
-         "end": "truth"
-        },
-        {
-         "id": "chair",
-         "label": "\"Ask the chairman.\"",
-         "tone": "cold",
-         "end": "chair"
-        },
-        {
-         "id": "joke",
-         "label": "\"I had the fish. That's all I remember.\"",
-         "tone": "confident",
-         "end": "joke"
-        }
-       ]
-      }
-     },
-     "ends": {
-      "truth": [
-       {
-        "text": "He listens to the whole thing and then says, \"Right,\" and opens his door. He's warmer at training all week.",
-        "npc": [
-         {
-          "slot": "manager",
-          "respect": 5
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "told-me-about-the-dinner",
-          "strength": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "truth"
-         }
-        }
-       }
-      ],
-      "chair": [
-       {
-        "text": "\"I did,\" he says. \"I'm asking you.\" He picks a different penalty taker on Saturday.",
-        "npc": [
-         {
-          "slot": "manager",
-          "grudge": 4
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "chair"
-         }
-        }
-       }
-      ],
-      "joke": [
-       {
-        "text": "He nearly laughs. \"Get out.\"",
-        "npc": [
-         {
-          "slot": "manager",
-          "bond": 2
-         }
-        ],
-        "arc": {
-         "set": {
-          "deep": "joke"
-         }
-        }
-       }
-      ]
-     }
-    },
-    "choices": [],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "chairman",
-      "pick": "chairman"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
-     }
-    ]
-   },
-   "hint": "The gaffer heard about the dinner"
+   "hint": "The chairman's got a form"
   },
   {
    "id": "chd-2-dinner",
-   "title": "Friday night",
+   "title": "It's chicken",
    "stage": "3d",
    "after": {
     "beat": "chd-1-ask",
@@ -486,7 +376,7 @@
    },
    "event": {
     "id": "arc-chd-2-dinner",
-    "title": "Friday night",
+    "title": "It's chicken",
     "category": "club",
     "place": "stadium:directors-box",
     "size": "medium",
@@ -503,17 +393,18 @@
      ]
     },
     "setup": [
-     "A hotel ballroom with the club crest on every napkin. The man interested in buying the club is on your left. He's been asking the waiter about the wine for ten minutes.",
-     "He turns to you. \"So, honestly. How's it going behind the scenes?\""
+     "{if !sameClub}You've left since. You'd already ticked it, though.{/if}",
+     "The top table, Friday night. The man in tyres is on your left. He hasn't taken his coat off. Your dinner comes. It's chicken.",
+     "\"That bit of grass round the back,\" he says. \"Does anybody use it?\" {chairman.short}'s stopped chewing."
     ],
     "choices": [
      {
       "id": "sell",
-      "label": "\"Best club I've been at. Everyone's happy.\"",
-      "tone": "confident",
+      "label": "\"Not really, no.\"",
+      "tone": "lie",
       "outcomes": [
        {
-        "text": "He nods and writes something on his napkin. {chairman.short} winks at you across the table.",
+        "text": "\"Lovely.\" He writes it on his hand. {chairman.short} sends his pudding down to you. It comes all the way along the table, hand to hand.",
         "effects": {
          "boss": 2
         },
@@ -527,7 +418,7 @@
         "remember": [
          {
           "slot": "chairman",
-          "tag": "said-the-right-things",
+          "tag": "said-nobody-used-it",
           "strength": 3
          }
         ],
@@ -542,26 +433,27 @@
      },
      {
       "id": "truth",
-      "label": "\"The wages were late last month. People are worried.\"",
+      "label": "\"Every Sunday. There's about sixty of them.\"",
       "tone": "honest",
       "outcomes": [
        {
-        "text": "He puts his fork down. {chairman.short} goes a colour you haven't seen on a person before.",
+        "text": "\"Sixty what?\" he says. \"Kids?\" He puts his fork down. {chairman.short}'s holding a bread roll. He holds it for the rest of the night.",
         "effects": {
-         "reputation": 3
+         "reputation": 3,
+         "boss": -2
         },
         "npc": [
          {
           "slot": "chairman",
-          "bond": -12,
+          "bond": -10,
           "respect": -4,
-          "grudge": 14
+          "grudge": 10
          }
         ],
         "remember": [
          {
           "slot": "chairman",
-          "tag": "told-the-buyer-about-the-wages",
+          "tag": "told-him-about-the-kids",
           "strength": 3
          }
         ],
@@ -579,15 +471,17 @@
      },
      {
       "id": "dodge",
-      "label": "\"Ask the chairman, I just play.\"",
-      "tone": "calm",
+      "label": "\"What d'you want it for?\"",
+      "tone": "brave",
       "outcomes": [
        {
-        "text": "He laughs. He asks the chairman, who talks for twenty minutes.",
+        "text": "\"Parking,\" he says. {chairman.short} laughs. He goes on laughing for ages. Nobody's said anything funny.",
         "npc": [
          {
           "slot": "chairman",
-          "bond": -2
+          "bond": -6,
+          "grudge": 2,
+          "respect": -4
          }
         ],
         "arc": {
@@ -598,19 +492,27 @@
         "promiseBroken": [
          "p-right-things"
         ],
-        "cutscene": "cs-park-walk"
+        "cutscene": "cs-park-walk",
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "said-hed-say-the-right-things",
+          "strength": 2
+         }
+        ]
        }
       ]
      },
      {
       "id": "skip",
-      "label": "Text him you're not well and stay in.",
+      "label": "Text him you've got a bad stomach.",
       "tone": "lie",
       "outcomes": [
        {
-        "text": "You watch the dinner on the club's page from your sofa. There's a card with your name on it in the photos, next to an empty chair.",
+        "text": "There's a photo of it on the club's page. The man in tyres is sat next to a little card with your name on. He's got your dinner as well as his.",
         "effects": {
-         "boss": -1
+         "boss": -1,
+         "energy": 4
         },
         "npc": [
          {
@@ -627,12 +529,12 @@
           "strength": 3
          }
         ],
-        "snub": "chairman",
         "arc": {
          "set": {
           "said": "no"
          }
         },
+        "snub": "chairman",
         "promiseBroken": [
          "p-top-table",
          "p-right-things"
@@ -649,28 +551,28 @@
      }
     ]
    },
-   "hint": "The dinner is on Friday",
+   "hint": "Friday, the top table",
    "look": {
     "chip": "Friday"
    }
   },
   {
    "id": "chd-3-after",
-   "title": "New owners",
+   "title": "Sunday, on his own",
    "stage": "3d",
    "after": {
     "beat": "chd-1-ask",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     7,
+     11
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-chd-3-after",
-    "title": "New owners",
+    "title": "Sunday, on his own",
     "category": "club",
-    "place": "compound:corridor",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -679,35 +581,35 @@
     "variants": [
      {
       "if": "!sameClub",
-      "template": "text-thread",
-      "place": "home",
-      "setupSwap": "You read about your old club on your phone."
+      "place": "stadium:pitch",
+      "setupSwap": "Your old ground, on a Sunday. You've come back for a box of boots. {chairman.name}'s stood round the back, on his own."
      }
     ],
     "trigger": {
      "when": [
+      "home:evening",
       "arrive:training"
      ]
     },
     "setup": [
-     "{if arc.said=='sold'}The sale went through in the summer. This morning six people from the office, the canteen and the academy have been let go.{/if}",
-     "{if !arc.said=='sold'}The sale fell through in the summer. {chairman.short} is still in charge, and the wages have been on time all year.{/if}",
-     "{if arc.deep=='truth'}The gaffer still mentions the seating plan.{/if}",
-     "{if arc.deep=='chair'}The gaffer never asked you about the dinner again.{/if}",
-     "{if mem(chairman,'left-an-empty-seat-at-the-top-table')}{chairman.short} still nods at you in the corridor. He doesn't stop.{/if}"
+     "Sunday, round the back of the stand. {chairman.name}'s stood there on his own.",
+     "{if arc.said=='truth'}There's about sixty kids on the grass.{/if}{if !arc.said=='truth'}There's a fence round the kids' pitch, with a sign on it. TYRES, it says. COMING SOON.{/if}",
+     "{if mem(chairman,'left-an-empty-seat-at-the-top-table')}There's a little card sticking out of his top pocket. It's got your name on it.{/if}",
+     "{if arc.said=='truth'}\"Between us, nobody got paid till the eleventh,\" he says. A ball comes over. He picks it up. He doesn't really know how to hold it.{/if}",
+     "{if !arc.said=='truth'}\"They all got paid on the first,\" he says. \"The FIRST. The canteen, everybody.\" He reads the sign again. \"The kids are in a sports hall, Mondays. It's very dry.\"{/if}"
     ],
     "choices": [
      {
       "id": "speak",
-      "label": "Say something about it in your next interview.",
+      "label": "Ring the paper about it.",
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.said=='sold'",
-        "text": "It goes everywhere. The new owner's office stops replying to the paper.",
+        "if": "arc.said=='truth'",
+        "text": "Page nine. PAID ON THE ELEVENTH. The month after, they're all paid on the first. He still says hello to you. He's stopped saying \"between us\".",
         "effects": {
-         "fans": 6,
-         "boss": -3
+         "fans": 3,
+         "team": 2
         },
         "npc": [
          {
@@ -716,11 +618,21 @@
           "grudge": 4
          }
         ],
-        "remember": [
+        "arc": {
+         "end": "you-told-the-truth"
+        }
+       },
+       {
+        "if": "arc.said=='sold'",
+        "text": "Page nine, with a photo of the sign. Next Sunday it's mums and dads all along the fence, with whistles, and he has to go out to them. He's stopped saying \"between us\".",
+        "effects": {
+         "fans": 5
+        },
+        "npc": [
          {
           "slot": "chairman",
-          "tag": "spoke-out-after-the-sale",
-          "strength": 2
+          "bond": -4,
+          "grudge": 4
          }
         ],
         "arc": {
@@ -728,56 +640,162 @@
         }
        },
        {
-        "text": "You thank the staff who stayed. {chairman.short} sends you a bottle of something with a short note.",
+        "text": "Page nine, with a photo of the sign. Next Sunday it's mums and dads all along the fence, with whistles, and he has to go out to them. He's stopped saying \"between us\".",
         "effects": {
-         "fans": 4
+         "fans": 5
         },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 6,
-          "respect": 4
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "end": "nobody-told-him"
+        }
+       }
+      ]
+     },
+     {
+      "id": "pay",
+      "label": "\"How much are you short?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.said=='truth'",
+        "text": "\"Oh, I couldn't,\" he says. He's got it written down. It's on the back of a menu, under BEEF. They all get paid on the Monday. He tells everybody it was the bank.",
+        "effects": {
+         "moneyWeeks": -2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 8,
+          "respect": 6
          }
         ],
         "arc": {
          "end": "you-told-the-truth"
+        }
+       },
+       {
+        "if": "arc.said=='sold'",
+        "text": "\"Sorry. The hall want it up front.\" So you pay it. You go and look, one Monday. Sixty kids, one ball, and two more stuck up in the lights.",
+        "effects": {
+         "moneyWeeks": -1,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-club-was-sold"
+        }
+       },
+       {
+        "text": "\"Sorry. The hall want it up front.\" So you pay it. You go and look, one Monday. Sixty kids, one ball, and two more stuck up in the lights.",
+        "effects": {
+         "moneyWeeks": -1,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "nobody-told-him"
         }
        }
       ]
      },
      {
       "id": "keep",
-      "label": "Keep your head down.",
+      "label": "\"Right. See you, then.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.said=='sold'",
-        "text": "You keep your head down. The canteen is a vending machine by October.",
+        "if": "arc.said=='truth'",
+        "text": "He's still holding the ball when you get to the car. A little lad has to go up and ask him for it.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "you-told-the-truth"
+        }
+       },
+       {
+        "if": "arc.saw=='yes' && arc.said=='sold'",
+        "text": "\"It WAS the drains, as well,\" he shouts. You're nearly at the car.",
         "effects": {
-         "team": -3
+         "fans": -1
         },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-club-was-sold"
         }
        },
        {
-        "text": "You keep your head down, and the club stays as it is.",
+        "if": "arc.said=='sold'",
+        "text": "\"They were nice kids,\" he shouts. \"Noisy.\" You're nearly at the car.",
+        "effects": {
+         "fans": -1
+        },
         "npc": [
          {
           "slot": "chairman",
-          "bond": 2,
-          "respect": 2
-         }
-        ],
-        "remember": [
-         {
-          "slot": "chairman",
-          "tag": "told-the-buyer-about-the-wages",
-          "strength": 2
+          "bond": 2
          }
         ],
         "arc": {
-         "end": "you-told-the-truth"
+         "end": "the-club-was-sold"
+        }
+       },
+       {
+        "if": "arc.saw=='yes'",
+        "text": "\"It WAS the drains, as well,\" he shouts. You're nearly at the car.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "nobody-told-him"
+        }
+       },
+       {
+        "text": "\"They were nice kids,\" he shouts. \"Noisy.\" You're nearly at the car.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "nobody-told-him"
         }
        }
       ]
@@ -788,14 +806,10 @@
      {
       "slot": "chairman",
       "pick": "chairman"
-     },
-     {
-      "slot": "manager",
-      "pick": "manager"
      }
     ]
    },
-   "hint": "Next season the club's future is decided"
+   "hint": "Something's going on behind the stand"
   }
  ]
 }

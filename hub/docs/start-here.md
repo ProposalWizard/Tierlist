@@ -43,3 +43,7 @@ The number belongs to the video for good. Shorts, long videos and statics each c
 ## 6. Save a video you like
 
 Open **Swipe file** and press **Save from any page**. It shows how to set up your phone or your computer, once. After that, saving is one tap. Then say to Claude: "Read the new examples in the swipe file."
+
+## 7. Something the others shouldn't see yet
+
+Keep it in your own profile (switch at the top left): only you can open that one. Did a name or a text land in the shared profile by mistake? Change it there, then take the old words out for good: a video has **Delete the old names and dates** at the end of its **History**, a page or script has **Delete the older versions** in its **Older versions**. Only an owner sees those two.

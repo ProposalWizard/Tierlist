@@ -11,8 +11,9 @@
  */
 import { addDays, dayOf, momentOf, niceDay } from "../../../shared/time";
 import type * as T from "../../../shared/types";
-import { Lost, Plain, type Step, type Syncing } from "../platform";
+import { Lost, Plain, forLog, type Step, type Syncing } from "../platform";
 import { API, Google, REPORTS, Trouble, type Ask, type Login } from "./google";
+import { turnedUp, underWay } from "./once";
 import { isShort, linkTo, secondsOf, type Video } from "./youtube";
 
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR, LA = "America/Los_Angeles";
@@ -31,7 +32,7 @@ export async function numbers(s: Syncing): Promise<void | { place: Step }> {
   const r = new Reading(s), p = s.place as Place | null; if (!p) return r.newest(); if (p.do === "pages") return r.pages(p); if (p.do === "left") return r.left(p);
   // The views are in by now. When only the statistics fail, that is a note on the account and not the end of it.
   try { return p.do === "stats" ? await r.stats(p.fans) : p.do === "details" ? await r.details(p.ids, p.then ?? []) : await r.early(p.ids); }
-  catch (x) { if (x instanceof Lost) throw x; r.keep({ stats: s.e.now - 18 * HOUR, note: x instanceof Trouble && !(x.retry && x.reason !== "accessNotConfigured") ? x.message : r.memo.note }); if (!(x instanceof Plain)) console.warn("statistics", x instanceof Error ? `${x.name}: ${x.message}` : String(x)); r.save({ done: true, note: r.note }); }
+  catch (x) { if (x instanceof Lost) throw x; r.keep({ stats: s.e.now - 18 * HOUR, note: x instanceof Trouble && !(x.retry && x.reason !== "accessNotConfigured") ? x.message : r.memo.note }); if (!(x instanceof Plain)) console.warn("statistics", forLog(x)); r.save({ done: true, note: r.note }); }
 }
 
 class Reading {
@@ -65,10 +66,10 @@ class Reading {
   private async videos(ids: string[]): Promise<Video[]> { return ids.length ? ((await this.yt.call<{ items?: Video[] }>("GET", `${API}/videos`, { q: { part: "snippet,status,contentDetails,statistics,player", id: ids.join(","), maxHeight: 1000 } })).items ?? []).filter((v) => v.id && v.snippet && v.status) : []; }
   /** Public videos are posts of this account, whoever put them up. One that isn't public only counts when the hub knows it already. */
   private rows(l: Video[]): Post[] {
-    const known = new Set(this.known);
-    return l.filter((v) => known.has(v.id) || (v.status.privacyStatus === "public" && v.snippet.liveBroadcastContent !== "upcoming")).map((v): Post => {
+    const known = new Set(this.known), busy = new Set(underWay(this.e, this.a).map((t) => t.step!.id)), out = (v: Video) => v.status.privacyStatus === "public" && v.snippet.liveBroadcastContent !== "upcoming"; turnedUp(this.e, this.a, (s) => (l.some((v) => v.id === s.id && out(v)) ? {} : null));
+    return l.filter((v) => known.has(v.id) || (out(v) && !busy.has(v.id))).map((v): Post => {
       const seconds = secondsOf(v.contentDetails?.duration), short = isShort(v) ?? (seconds != null && seconds <= 60), t = v.snippet.thumbnails, at = Date.parse(v.snippet.publishedAt), n = v.statistics;
-      return { externalId: v.id, link: linkTo(v.id, short), kind: short ? "short" : "long", title: v.snippet.title, caption: v.snippet.description?.slice(0, 10_000), thumb: t?.medium?.url ?? t?.default?.url ?? null, seconds, ...(Number.isNaN(at) ? {} : { at }), ...(n ? { numbers: { views: count(n.viewCount), likes: count(n.likeCount), comments: count(n.commentCount) } } : {}) };
+      return { externalId: v.id, link: linkTo(v.id, short), kind: short ? "short" : "long", title: v.snippet.title, caption: v.snippet.description?.slice(0, 10_000), thumb: (short ? t?.medium?.url?.replace(/\/mqdefault(?=[^/]*$)/, "/frame0") : t?.medium?.url) ?? t?.default?.url ?? null, seconds, ...(Number.isNaN(at) ? {} : { at }), ...(n ? { numbers: { views: count(n.viewCount), likes: count(n.likeCount), comments: count(n.commentCount) } } : {}) };
     });
   }
   /** 1 unit. The newest 100 of the whole channel. Never a reason to stop: the numbers matter more. */

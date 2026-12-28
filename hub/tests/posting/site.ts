@@ -2,6 +2,7 @@
  * The hub in a box, for tests: the real profile object with its real clock and rules, on a database in memory, with storage and time
  * that only move when the test says so. It can be stopped in the middle of anything and started again, like Cloudflare does.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { DatabaseSync, type StatementSync } from "node:sqlite";
 import { vi } from "vitest";
 import { HUB, type Actor } from "../../worker/core/kit";
@@ -18,7 +19,7 @@ vi.mock("../../worker/engine/platforms", async () => ({ adapterFor: (await impor
 // Names of rows come from the same dice as everything else, so one seed is always exactly the same run.
 vi.mock("node:crypto", async (real) => { const all = await real<typeof import("node:crypto")>(); return { ...all, randomBytes: (n: number) => (seeded.next ? Buffer.from(Array.from({ length: n }, () => Math.floor(seeded.next!() * 256))) : all.randomBytes(n)) }; });
 Object.assign(globalThis, { WebSocketRequestResponsePair: class {} });
-const { Space } = await import("../../worker/space"), { newId } = await import("../../worker/core/kit");
+const { Space } = await import("../../worker/space"), { newId } = await import("../../worker/core/kit"), { pack } = await import("../../worker/core/copies");
 
 /**
  * Every moment with every mishap is too much for every day: it takes many minutes. So an ordinary run takes one slice in seven, another one each day,
@@ -28,6 +29,8 @@ const WEEK = 7, word = process.env.SWEEP ?? "", full = word === "full", slice = 
 export const SWEEP = { full, name: full ? "everything" : `slice ${slice + 1} of ${WEEK}`, /** Is number n for today? */ has: (n: number) => full || n % WEEK === slice, /** So many made-up runs a day, never the same ones in one week. */ seeds: (each: number) => Array.from({ length: full ? each * WEEK : each }, (_, i) => 1 + (full ? 0 : slice * each) + i) };
 
 const SEC = 1000, MIN = 60_000, turn = setImmediate, SECRET = "only-for-the-tests-0123456789-0123456789";
+/** Which start of which site is running right now. What it was still waiting for never happens once it is off: a hub that is gone can't look for work any more, and must not save the day in a test. */
+const mine = new AsyncLocalStorage<() => boolean>();
 export type Dice = ReturnType<typeof dice>;
 /** The same number always gives the same run. */
 export function dice(seed: number) {
@@ -69,9 +72,11 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
   seeded.next = d.r; swap(Date, "now", () => time.now); swap(console, "warn", (...a: unknown[]) => { log.push(`${new Date(time.now).toISOString().slice(5, 19)}   ! ${a.join(" ")}`); });
   swap(console, "error", (...a: unknown[]) => { judge.wrong.push(`the hub broke: ${a.join(" ")}`); });
   swap(AbortSignal, "timeout", (ms: number) => { const c = new AbortController(); time.at(time.now + ms, () => c.abort(new DOMException("timed out", "TimeoutError"))); return c.signal; });
-  const timers = new Map<number, object>(); let t = 0; swap(globalThis, "setTimeout", (run: () => void, ms = 0) => { const id = ++t; timers.set(id, time.at(time.now + ms, () => { timers.delete(id); run(); })); return id; }); swap(globalThis, "clearTimeout", (id: number) => { time.not(timers.get(id)); timers.delete(id); });
+  const timers = new Map<number, object>(); let t = 0; swap(globalThis, "setTimeout", (run: () => void, ms = 0) => { const id = ++t, on = mine.getStore(); timers.set(id, time.at(time.now + ms, () => { timers.delete(id); if (!on || on()) run(); })); return id; }); swap(globalThis, "clearTimeout", (id: number) => { time.not(timers.get(id)); timers.delete(id); });
   swap(globalThis, "fetch", (url: string, init: RequestInit) => {
-    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down; judge.leaves(a); const f = w.fate(a, site), whose = "box" in a ? judge.boxes.get(a.box)?.thing.account : "thing" in a ? a.thing.account : undefined;
+    const site = w.sites.get(new URL(url).pathname.slice(1))!, life = site.life, a = JSON.parse(String(init.body)) as Ask, here = () => site.life === life && !site.down, was = judge.wrong.length; judge.leaves(a);
+    // Somebody may be saying yes this very instant: the clock wakes at once, and the test only writes the yes down when the hub has answered. So before the judge complains, he looks once more in the same instant.
+    if (judge.wrong.length > was) { judge.wrong.length = was; time.at(time.now, () => judge.leaves(a)); } const f = w.fate(a, site), whose = "box" in a ? judge.boxes.get(a.box)?.thing.account : "thing" in a ? a.thing.account : undefined;
     if (f.says || f.deaf || f.done == null || f.answer == null || f.answer > 10 * SEC) w.trouble.push({ site: site.id, account: whose ?? null, from: time.now, to: time.now + Math.max(MIN, f.answer ?? 0) });
     log.push(`${new Date(time.now).toISOString().slice(5, 19)}     ${site.id} ${a.do} ${"box" in a ? a.box : "key" in a ? a.key : ""} -> done ${f.done}, answer ${f.answer}${f.says ? ` ${f.says}` : ""}${f.deaf ? " deaf" : ""}`);
     return new Promise((ok, bad) => {
@@ -86,7 +91,7 @@ export function world(start: number, o: { seed?: number; fate?: World["fate"]; s
 /** One profile on the server. */
 export class Site {
   readonly db = new DatabaseSync(":memory:"); private readonly made = new Map<string, StatementSync>(); private deep = 0; readonly files = new Map<string, Uint8Array>();
-  space!: InstanceType<typeof Space>; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>(); readonly used = { read: 0, wrote: 0 };
+  space!: InstanceType<typeof Space>; private other: InstanceType<typeof Space> | null = null; alarm: number | null = null; ringing = 0; private rings = 0; life = 0; down = false; private cron = 0; readonly rights = new Map<string, boolean>(); readonly used = { read: 0, wrote: 0 }; tz = "Europe/London";
   constructor(readonly w: World, readonly id: string, readonly people: Actor[]) {
     w.sites.set(id, this); for (const p of people) this.rights.set(p.personId, p.canApprove);
     // An account that isn't connected can't be reached either. Then a timer keeps running, and only people can stop it.
@@ -95,32 +100,41 @@ export class Site {
   /* ---- Cloudflare's side */
   private sql(sql: string, a: (string | number | null)[]) { let s = this.made.get(sql); if (!s) this.made.set(sql, (s = this.db.prepare(sql))); return s.all(...a); }
   private storage = {
-    sql: { exec: (sql: string, ...a: (string | number | null)[]) => { const rows = this.sql(sql, a); return { toArray: () => rows, rowsRead: rows.length, rowsWritten: /^\s*(insert|update|delete)/i.test(sql) ? 1 : 0 }; } },
+    sql: { exec: (sql: string, ...a: (string | number | null)[]) => { const rows = this.sql(sql, a); return { toArray: () => rows, [Symbol.iterator]: () => rows[Symbol.iterator](), rowsRead: rows.length, rowsWritten: /^\s*(insert|update|delete)/i.test(sql) ? 1 : 0 }; } },
     transactionSync: <R,>(fn: () => R): R => { const n = `s${this.deep++}`; this.db.exec(`SAVEPOINT ${n}`); try { const r = fn(); this.db.exec(`RELEASE ${n}`); return r; } catch (e) { this.db.exec(`ROLLBACK TO ${n}`); this.db.exec(`RELEASE ${n}`); throw e; } finally { this.deep--; } },
     getAlarm: async () => this.alarm, setAlarm: async (at: number) => { this.setAlarm(at); }, deleteAlarm: async () => { this.alarm = null; },
   };
   private setAlarm(at: number) { this.alarm = at; this.w.time.at(at, () => { if (this.alarm === at) this.ring(); }); }
-  /** The address book, that adds up what the whole hub used today. */
+  /** Does the quarter-hour call come? */
+  quarter = true;
+  /** The address book: it adds up what the whole hub used today. Nobody has a phone there, and there are no app keys. */
   private book = { idFromName: () => "directory", get: () => ({ phonesOf: async () => [], appSealed: async () => null, tally: async (m: { read: number; wrote: number }) => { this.used.read += m.read; this.used.wrote += m.wrote; return { day: new Date(this.w.time.now).toISOString().slice(0, 10), ...this.used, days: [] }; } }) };
   private bucket = {
-    put: async (k: string, b: Uint8Array) => { this.files.set(k, b); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
+    put: async (k: string, b: Uint8Array) => { this.files.set(k, b); if (k.startsWith("backups/")) this.w.judge.copied(k); return {}; }, get: async (k: string) => { const b = this.files.get(k); return b ? { arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) } : null; },
     list: async (o: { prefix: string }) => ({ objects: [...this.files.keys()].filter((k) => k.startsWith(o.prefix)).map((key) => ({ key })) }), delete: async (k: string) => { this.files.delete(k); }, head: async () => null,
   };
   /** The clock goes off. Only one can run at a time, and Cloudflare stops it after 15 minutes. */
   ring() {
-    if (this.down || this.ringing) return; this.alarm = null; const mine = (this.ringing = ++this.rings), life = this.life, still = () => this.life === life && this.ringing === mine;
-    void this.space.alarm().catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
+    if (this.down) return; const life = this.life, on = () => this.life === life && !this.down; if (this.other) void mine.run(on, () => this.other!.alarm()).catch(() => undefined); if (this.ringing) return; this.alarm = null; const n = (this.ringing = ++this.rings), still = () => this.life === life && this.ringing === n;
+    void mine.run(on, () => this.space.alarm()).catch(() => { if (still()) this.setAlarm(this.w.time.now + 2 * SEC); }).finally(() => { if (!still()) return; this.ringing = 0; if (this.alarm != null && this.alarm <= this.w.time.now) this.ring(); });
     this.w.time.at(this.w.time.now + 15 * MIN, () => { if (still()) { this.stop(); this.start(); } });
   }
+  private made1() { return new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [this.screen] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never); }
+  /** One open screen, and which areas it was told about. */
+  readonly heard = new Set<string>(); private screen = { send: (m: string) => { for (const a of (JSON.parse(m) as { changed: string[] }).changed) this.heard.add(a); }, close() {} };
+  /** A second copy of the profile wakes up on the same storage while the first is still busy. Both clocks run from here on, until the site stops. Cloudflare promises that this can't do any harm, but nothing should depend on it. */
+  twin() { this.other = this.made1(); }
   /** Everything in memory is gone, half-done requests too. What was written down stays. */
-  stop() { this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
+  stop() { this.other = null; this.life++; this.down = true; this.w.trouble.push({ site: this.id, account: null, from: this.w.time.now, to: Infinity }); }
   start(again = true) {
-    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = new Space({ storage: this.storage, setWebSocketAutoResponse() {}, blockConcurrencyWhile: (fn: () => Promise<void>) => fn(), getWebSockets: () => [] } as never, { SITE: "https://hub.test", HUB_SECRET: SECRET, MEDIA: this.bucket, DIRECTORY: this.book } as never);
+    for (const x of this.w.trouble) if (x.site === this.id && x.to === Infinity) x.to = this.w.time.now + MIN; const rang = this.ringing; this.ringing = 0; this.life++; this.down = false; this.space = this.made1();
     // A clock that was stopped in the middle goes off again. When even that is lost, the quarter-hour call finds the work.
     if (rang && again) this.setAlarm(this.w.time.now + 2 * SEC); else if (this.alarm != null && this.alarm <= this.w.time.now) this.setAlarm(this.w.time.now);
-    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
+    if (!this.cron) { this.cron = 1; const tick = () => { if (!this.down && this.quarter) void this.space.wake(); this.w.time.at(this.w.time.now + 15 * MIN, tick); }; this.w.time.at(this.w.time.now + 15 * MIN, tick); }
   }
   get engine() { return (this.space as unknown as { engine: Engine }).engine; }
+  /** Tonight's copy, made right now. */
+  copy(day: string) { const k = `backups/${this.id}/${day}.json.gz`; this.files.set(k, pack(this.engine.db)); this.w.judge.copied(k); }
   /** Gives its memory back. A test that plays hundreds of scenes would otherwise hold on to hundreds of databases. */
   close() { this.life++; this.down = true; this.made.clear(); this.files.clear(); this.db.close(); }
 
@@ -129,7 +143,7 @@ export class Site {
   async ask<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<Reply<ResultOf<N>>> { return (await this.space.run(this.who(a), name, args)) as Reply<ResultOf<N>>; }
   async must<N extends RuleName>(a: Actor, name: N, args: ArgsOf<N>): Promise<ResultOf<N>> { const r = await this.ask(a, name, args); if (!r.ok) throw new Error(`${name}: ${r.message}`); return r.value; }
   rows<R>(sql: string, ...a: (string | number | null)[]) { return this.sql(sql, a) as R[]; }
-  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: "Europe/London" }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
+  sheet() { return { space: { id: this.id, handle: this.id, name: this.id, colour: "#14432a", tz: this.tz }, people: this.people.map((p) => ({ id: p.personId, name: p.name, colour: "#1f7a4a", role: p.role, canApprove: !!this.rights.get(p.personId) })) }; }
   async open() {
     this.start(); await this.w.time.still(); await this.must(HUB, "people.set", this.sheet());
     // Counts every change of state, so "one failure, one message" can be checked. The name keeps it out of the copies.
@@ -148,6 +162,6 @@ export class Site {
 /** What is on the screen, as the judge writes it down. */
 export function seen(p: T.PostView): Seen {
   const key = (u: string | null) => (u ? new URL(u).pathname.slice(3).split("/").map(decodeURIComponent).join("/") : null);
-  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: p.repeatOk, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
+  return { post: p.id, video: p.video.id, files: p.files.map((f) => key(f.url)!), cover: key(p.video.poster), at: p.at ?? 0, again: false, to: Object.fromEntries(p.targets.filter((t) => t.state !== "cancelled").map((t) => [t.accountId, { title: t.text.title, text: t.text.text, options: JSON.stringify(t.options ?? {}) }])) };
 }
 export { HUB, SEC, MIN };

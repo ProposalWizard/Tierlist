@@ -21,7 +21,7 @@ import type { Award } from "./recognition";
 import { makeInitialCareer } from "./careerFlow";
 import { mulberry32 } from "./season";
 import { ACHIEVEMENTS } from "./achievements";
-import { LIFESTYLE_ALL_LEVELS } from "./shopData";
+import { SHOP_ITEMS } from "./shopData";
 import { testimonialFor } from "./retirement";
 import { generateSquad, clubNameSeed } from "./squadData";
 import { bestMatesOf } from "./careerRecords";
@@ -366,7 +366,7 @@ export function previewCareer(shape: PreviewShape, seed = 1, opts: { upTo?: numb
 
   const mostGoals = [...archive].sort((a, b) => b.goals - a.goals)[0];
   const mostAssists = [...archive].sort((a, b) => b.assists - a.assists)[0];
-  const ownedItems: OwnedItem[] = spec.items.map(([b, level]) => LIFESTYLE_ALL_LEVELS.find(it => (it.baseId ?? it.id) === b && (it.level ?? 3) === level))
+  const ownedItems: OwnedItem[] = spec.items.map(([b]) => SHOP_ITEMS.find(it => it.baseId === b))
     .filter((x): x is OwnedItem => !!x);
   const deals: BrandDeal[] = spec.sponsors.map(([brand, category, color], i) => ({
     id: `preview-${i}`, brand, category, color, weekly: 2000 + i * 900, seasonsLeft: 1, seasonsTotal: 3,

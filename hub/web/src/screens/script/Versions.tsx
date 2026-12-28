@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { read } from "../../../../shared/markdown";
 import type { Doc, DocRev } from "../../../../shared/types";
-import { Answer, Button, Check, cx, Dialog, toast, Who } from "../../kit";
+import { Answer, Button, Check, cx, Dialog, sure, toast, Who } from "../../kit";
 import { Blocks, pageLook } from "../../kit/md";
 import { change, useAct, useQ } from "../../lib/hub";
 import { usePeople, useSpace, useWhen } from "../../lib/me";
@@ -28,8 +28,10 @@ function useBy() { const { name } = usePeople(); return (r: Pick<DocRev, "by" | 
 export function Versions({ doc, title, onClose }: { doc: Pick<Doc, "id" | "body" | "changedAt" | "changedBy" | "changedVia" | "changedLabel">; title: string; onClose: () => void }) {
   const space = useSpace(), when = useWhen(), by = useBy(), phone = usePhone(), q = useQ("doc.history", { id: doc.id }), [at, setAt] = useState<string | null>(phone ? null : "now"), [marked, setMarked] = useState(true);
   const back = useAct("doc.restore", { done: () => { onClose(); toast("That version is back.", { label: "Undo", go: () => void change(space.id, "doc.save", { id: doc.id, body: doc.body, keep: true }) }); } });
+  // For words that should never have been here: emptying a page alone would leave them in this list.
+  const forget = useAct("doc.forget", { done: () => { setAt(phone ? null : "now"); toast("The older versions are gone."); } }), drop = async () => { if (await sure({ title: "Delete all older versions?", text: "Only the page as it is now stays. You can't get them back.", yes: "Delete them", danger: true })) void forget.run({ id: doc.id }); };
   const row = (id: string, r: Pick<DocRev, "by" | "via" | "label" | "at">, now?: boolean) => <li key={id}><button type="button" aria-current={at === id || undefined} onClick={() => setAt(id)}><span className={css.says}><b>{now ? "Now" : when.at(r.at)}</b><span className={css.meta}><Who id={r.by} label={by(r)} />{now && <span>{when.ago(r.at)}</span>}</span></span></button></li>;
-  const list = <Answer of={q} lines={4}>{(l) => <><ul className={cx(css.list, css.revs)} aria-label="Versions">{row("now", { by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel ?? null, at: doc.changedAt }, true)}{l.map((r) => row(r.id, r))}</ul>{!l.length && <p className="s dim">Older versions show here once it has been changed.</p>}</>}</Answer>;
+  const list = <Answer of={q} lines={4}>{(l) => <><ul className={cx(css.list, css.revs)} aria-label="Versions">{row("now", { by: doc.changedBy, via: doc.changedVia, label: doc.changedLabel ?? null, at: doc.changedAt }, true)}{l.map((r) => row(r.id, r))}</ul>{!l.length ? <p className="s dim">Older versions show here once it has been changed.</p> : space.may.own && <Button text small busy={forget.busy} onClick={() => void drop()}>Delete the older versions</Button>}</>}</Answer>;
   return (
     <Dialog wide className={css.versions} title={title} onClose={onClose} foot={at && at !== "now" && space.may.edit ? <Button go busy={back.busy} onClick={() => void back.run({ id: doc.id, revId: at })}>Bring this one back</Button> : undefined}>
       {phone ? (at ? <><Button bare small icon={ArrowLeft} onClick={() => setAt(null)}>All versions</Button><One id={doc.id} at={at} marked={marked} onMarked={setMarked} /></> : list) : <div className={css.sides}><div>{list}</div><div>{at && <One id={doc.id} at={at} marked={marked} onMarked={setMarked} />}</div></div>}

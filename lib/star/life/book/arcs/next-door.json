@@ -1,8 +1,8 @@
 {
  "id": "arc-next-door",
- "title": "Next door",
+ "title": "Eight seconds",
  "owner": "neighbour",
- "summary": "Your neighbour knocks to complain about your car across her drive and the music on a Saturday night. Promise to keep it down and the next win party tests it. A season on, she's either your biggest fan or the source for a tabloid story.",
+ "summary": "Your telly's eight seconds in front of next door's. So when it goes in, you all shout, and then it goes in on hers. She's at the door in her dressing gown about it. She doesn't like football. That second one was offside.",
  "size": "medium",
  "about": {
   "who": [
@@ -45,13 +45,13 @@
  "ends": [
   {
    "id": "biggest-fan",
-   "title": "Her biggest fan",
-   "text": "The neighbour who knocked on your door now has a season ticket and makes you lemon cake."
+   "title": "Eight seconds",
+   "text": "When it goes in you don't shout. You wait for her."
   },
   {
    "id": "the-source",
-   "title": "The source",
-   "text": "A neighbour told the papers about your parties. You know which one."
+   "title": "The diagram",
+   "text": "It's been in the paper, the diagram. It's to scale."
   }
  ],
  "promises": {
@@ -74,7 +74,7 @@
    },
    "dueText": "The next time you've got people round",
    "kept": {
-    "text": "You said you'd keep it down, and you did.",
+    "text": "You kept it down. There's a jam jar on your step. It's one of yours. She's rinsed it.",
     "npc": [
      {
       "slot": "neighbour",
@@ -84,7 +84,7 @@
     ]
    },
    "broken": {
-    "text": "You told her it wouldn't happen again.",
+    "text": "\"'We'll keep it down,' he said.\" She's telling the postman.",
     "npc": [
      {
       "slot": "neighbour",
@@ -105,12 +105,12 @@
  "beats": [
   {
    "id": "nbr-1-door",
-   "title": "The knock",
+   "title": "Eight seconds",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nbr-1-door",
-    "title": "The knock",
+    "title": "Eight seconds",
     "category": "home",
     "place": "home",
     "size": "medium",
@@ -124,7 +124,7 @@
      ]
     },
     "setup": [
-     "It's {neighbour.name} from next door, in her dressing gown, holding a bin bag of somebody's cans from your garden."
+     "It's {neighbour.name}, from next door. She's in her dressing gown, and she's got a bin bag."
     ],
     "talk": {
      "start": "d1",
@@ -132,75 +132,77 @@
       "d1": {
        "who": "neighbour",
        "say": [
-        "\"Your car's been across my drive three mornings this week. And on Saturday the music went on till half two. I've got a hip appointment on Monday.\""
+        "\"You're eight seconds in front,\" she says."
        ],
        "replies": [
         {
-         "id": "sorry",
-         "label": "\"I'm sorry. It won't happen again.\"",
-         "tone": "humble",
-         "goto": "d2",
-         "promise": "p-quiet"
-        },
-        {
-         "id": "ticket",
-         "label": "\"Can I get you tickets for Saturday to make up for it?\"",
-         "tone": "kind",
-         "goto": "d-ticket"
-        },
-        {
-         "id": "mine",
-         "label": "\"It's my house. I'll play music if I want.\"",
-         "tone": "cold",
-         "end": "row"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
+         "id": "what",
+         "label": "\"You what?\"",
+         "tone": "honest",
          "goto": "d2"
-        }
-       ]
-      },
-      "d-ticket": {
-       "who": "neighbour",
-       "say": [
-        "\"I don't like football.\" She looks at you. \"My late husband did. He had a season ticket for forty years.\""
-       ],
-       "replies": [
-        {
-         "id": "two",
-         "label": "\"Then come, for him. And I'll keep it down.\"",
-         "tone": "kind",
-         "end": "made-up",
-         "promise": "p-quiet"
         },
         {
-         "id": "ok",
-         "label": "\"Fair enough. I'll keep it down.\"",
+         "id": "car",
+         "label": "\"Is this about the car?\"",
          "tone": "calm",
-         "end": "sorted",
-         "promise": "p-quiet"
+         "goto": "d2",
+         "set": [
+          "car"
+         ]
         }
        ]
       },
       "d2": {
        "who": "neighbour",
        "say": [
-        "\"I've heard that before, from the last people.\""
+        "{if said:car}\"I'll come to the car.\" {/if}\"Tuesday. You had the football on. You all shouted, and THEN it went in. On mine.\" She stops. \"I don't like football,\" she says."
        ],
        "replies": [
         {
-         "id": "mean",
-         "label": "\"I mean it.\"",
-         "tone": "honest",
-         "end": "sorted"
+         "id": "on",
+         "label": "\"You had it on, though.\"",
+         "tone": "confident",
+         "goto": "d3"
         },
         {
-         "id": "shrug",
-         "label": "\"Well, I'm not the last people.\"",
-         "tone": "confident",
-         "end": "sorted"
+         "id": "sorry",
+         "label": "\"Sorry. We'll keep it down.\"",
+         "tone": "humble",
+         "end": "sorted",
+         "promise": "p-quiet"
+        },
+        {
+         "id": "mine",
+         "label": "\"It's my house.\"",
+         "tone": "cold",
+         "end": "row"
+        }
+       ]
+      },
+      "d3": {
+       "who": "neighbour",
+       "say": [
+        "\"I have it on for the noise.\" She gives you the bin bag. It's your cans, out of her garden. She's rinsed them. \"That second one was offside,\" she says."
+       ],
+       "replies": [
+        {
+         "id": "come",
+         "label": "\"D'you want to come in and see it again?\"",
+         "tone": "kind",
+         "end": "made-up"
+        },
+        {
+         "id": "sorry",
+         "label": "\"Sorry. We'll keep it down.\"",
+         "tone": "calm",
+         "end": "sorted",
+         "promise": "p-quiet"
+        },
+        {
+         "id": "mine",
+         "label": "\"It's my house.\"",
+         "tone": "cold",
+         "end": "row"
         }
        ]
       }
@@ -208,21 +210,21 @@
      "ends": {
       "made-up": [
        {
-        "text": "She takes the bin bag back with her, which you don't understand. She comes to the game on Saturday in her husband's scarf.",
+        "text": "\"I couldn't,\" she says. \"I'm in my dressing gown.\" She's gone ten minutes. She comes back with a cardigan on over it. She doesn't leave till one.",
         "effects": {
-         "fans": 1
+         "energy": -6
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 12,
-          "respect": 6
+          "bond": 10,
+          "respect": 4
          }
         ],
         "remember": [
          {
           "slot": "neighbour",
-          "tag": "gave-me-his-season-ticket-seat",
+          "tag": "had-me-in-for-the-football",
           "strength": 3
          }
         ],
@@ -235,7 +237,7 @@
       ],
       "sorted": [
        {
-        "text": "\"We'll see.\" She leaves the bin bag on your step.",
+        "text": "\"We'll see,\" she says. She goes home by way of your car. She walks all the way round it.",
         "npc": [
          {
           "slot": "neighbour",
@@ -259,7 +261,10 @@
       ],
       "row": [
        {
-        "text": "\"Right.\" Her door closes harder than it needs to. The next day there's a note on your windscreen about the drive, with a diagram.",
+        "text": "Her door doesn't slam. It clicks. In the morning there's a note on your windscreen, about the drive. There's a diagram.",
+        "effects": {
+         "energy": 2
+        },
         "npc": [
          {
           "slot": "neighbour",
@@ -293,23 +298,23 @@
      }
     ]
    },
-   "hint": "Someone's at the door",
+   "hint": "Somebody's at the door",
    "cutscene": "cs-doorstep"
   },
   {
    "id": "nbr-1d-deep",
-   "title": "The bins",
+   "title": "Bin day",
    "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "weeks": [
-     3,
+     4,
      8
     ]
    },
    "event": {
     "id": "arc-nbr-1d-deep",
-    "title": "The bins",
+    "title": "Bin day",
     "category": "home",
     "place": "home:street",
     "size": "small",
@@ -323,34 +328,112 @@
      ]
     },
     "setup": [
-     "Bin day. {neighbour.name} is on the pavement in her slippers with your recycling box. \"There's a pizza box in here with your face on it. On the box. Somebody's going through your bins.\""
+     "Bin day."
     ],
     "talk": {
-     "start": "a",
+     "start": {
+      "if": "arc.peace=='war'",
+      "then": "w1",
+      "else": "a"
+     },
      "nodes": {
       "a": {
        "who": "neighbour",
        "say": [
-        "She lowers her voice. \"A man in a car's been parked opposite since six.\""
+        "{neighbour.name}'s on the pavement in her slippers, holding a bin lid up. \"Don't look,\" she says. \"Blue car. He's had your pizza boxes.\""
+       ],
+       "replies": [
+        {
+         "id": "which",
+         "label": "\"Which blue car?\"",
+         "tone": "calm",
+         "goto": "a2"
+        },
+        {
+         "id": "go",
+         "label": "Go and knock on his window.",
+         "tone": "fiery",
+         "end": "go"
+        }
+       ]
+      },
+      "a2": {
+       "who": "neighbour",
+       "say": [
+        "\"I SAID don't look.\" She holds the lid a bit higher. \"He's from the paper. He's offered me two hundred pound to say what you're like.\""
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What did you say?\"",
+         "tone": "honest",
+         "goto": "a3"
+        },
+        {
+         "id": "shrug",
+         "label": "\"Take it. I would.\"",
+         "tone": "confident",
+         "end": "shrug"
+        }
+       ]
+      },
+      "a3": {
+       "who": "neighbour",
+       "say": [
+        "\"I said you don't rinse your cans.\""
        ],
        "replies": [
         {
          "id": "thank",
-         "label": "\"Thanks. Would you keep an eye out?\"",
+         "label": "\"That's all you said?\"",
          "tone": "kind",
          "end": "thank"
         },
         {
          "id": "go",
-         "label": "Go and knock on the car window.",
+         "label": "Go and knock on his window.",
          "tone": "fiery",
          "end": "go"
+        }
+       ]
+      },
+      "w1": {
+       "who": "neighbour",
+       "say": [
+        "{neighbour.name}'s leaning in at the window of a blue car. There's a man in it, writing something down. She sees you. She carries on."
+       ],
+       "replies": [
+        {
+         "id": "what",
+         "label": "\"What are you telling him?\"",
+         "tone": "calm",
+         "goto": "w2"
         },
         {
-         "id": "shrug",
-         "label": "\"It's part of it. Don't worry.\"",
-         "tone": "calm",
-         "end": "shrug"
+         "id": "go",
+         "label": "Go and knock on the other window.",
+         "tone": "fiery",
+         "end": "go-war"
+        }
+       ]
+      },
+      "w2": {
+       "who": "neighbour",
+       "say": [
+        "\"Just about your car,\" she says. \"He wanted to see the diagram.\""
+       ],
+       "replies": [
+        {
+         "id": "move",
+         "label": "Go and move the car.",
+         "tone": "humble",
+         "end": "moved"
+        },
+        {
+         "id": "pay",
+         "label": "\"How much is he giving you?\"",
+         "tone": "cold",
+         "end": "pay"
         }
        ]
       }
@@ -358,17 +441,18 @@
      "ends": {
       "thank": [
        {
-        "text": "She takes it very seriously. She writes down every number plate for a month, in a notebook.",
+        "text": "\"I said they were very nice bins,\" she says. She stands there with the lid till he's gone. It's an hour and ten minutes.",
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 6
+          "bond": 6,
+          "respect": 2
          }
         ],
         "remember": [
          {
           "slot": "neighbour",
-          "tag": "asked-me-to-keep-watch",
+          "tag": "asked-me-what-i-said",
           "strength": 2
          }
         ],
@@ -381,11 +465,16 @@
       ],
       "go": [
        {
-        "text": "He drives off before you get there. She claps from her gate.",
+        "text": "He's gone before you get there. He's left your pizza box in the road. She's clapping, with the lid.",
         "npc": [
          {
           "slot": "neighbour",
           "bond": 3
+         },
+         {
+          "slot": "tabloid",
+          "bond": -3,
+          "grudge": 3
          }
         ],
         "arc": {
@@ -397,16 +486,86 @@
       ],
       "shrug": [
        {
-        "text": "She doesn't like that answer, and she goes in.",
+        "text": "She doesn't take it. She puts the lid back on the bin, and she goes in. She doesn't say night.",
         "npc": [
          {
           "slot": "neighbour",
+          "bond": -2,
           "grudge": 2
          }
         ],
         "arc": {
          "set": {
           "deep": "shrug"
+         }
+        }
+       }
+      ],
+      "go-war": [
+       {
+        "text": "He drives off. She's still leaning on where the car was.",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -2,
+          "grudge": 2
+         },
+         {
+          "slot": "tabloid",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "go"
+         }
+        }
+       }
+      ],
+      "moved": [
+       {
+        "text": "She watches you do it. She does the hand signals. \"Left a bit,\" she says. When you look round he's gone, and so's the diagram.",
+        "effects": {
+         "energy": -2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 6,
+          "respect": 4,
+          "grudge": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "moved-his-car",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "moved",
+          "peace": "uneasy"
+         }
+        }
+       }
+      ],
+      "pay": [
+       {
+        "text": "\"Nothing,\" she says. She looks at the man. \"SHOULD he be?\"",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -3,
+          "respect": -2,
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "pay"
          }
         }
        }
@@ -426,11 +585,11 @@
      }
     ]
    },
-   "hint": "Your neighbour has a problem with the bins"
+   "hint": "She's out on the pavement in her slippers"
   },
   {
    "id": "nbr-2-party",
-   "title": "After the win",
+   "title": "It goes in",
    "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
@@ -441,7 +600,7 @@
    },
    "event": {
     "id": "arc-nbr-2-party",
-    "title": "After the win",
+    "title": "It goes in",
     "category": "home",
     "place": "home",
     "size": "medium",
@@ -458,16 +617,19 @@
      ]
     },
     "setup": [
-     "You won, and four of the lads want to come back to yours. It's eleven o'clock already."
+     "Eleven o'clock. You've won, and there's four of the lads in your kitchen. The highlights are on in a minute."
     ],
     "choices": [
      {
       "id": "quiet",
-      "label": "Have them round, music low, everyone gone by one.",
+      "label": "\"Put it on. Sound down.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "text": "You turn it down twice yourself. At ten to one you see her landing light go off.",
+        "text": "It goes in, and nobody says a word. You all look at the wall. You count it. On eight, somebody on the other side goes \"GET IN!\"",
+        "effects": {
+         "team": 2
+        },
         "npc": [
          {
           "slot": "neighbour",
@@ -488,20 +650,22 @@
      },
      {
       "id": "big",
-      "label": "Have them round, music up.",
+      "label": "\"Put it on. Loud.\"",
       "tone": "reckless",
       "outcomes": [
        {
-        "text": "Three in the morning. The police come at quarter past, very politely. They're fans.",
+        "text": "It goes in, and you all go up. \"Oh, for God's SAKE,\" says the wall. The police are round at three. They want to know if you've recorded it. In the morning there's a note on your car, with a diagram.",
         "effects": {
-         "reputation": -3
+         "reputation": -3,
+         "team": 4,
+         "energy": -6
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": -12,
+          "bond": -10,
           "respect": -6,
-          "grudge": 12
+          "grudge": 10
          }
         ],
         "remember": [
@@ -525,11 +689,15 @@
      },
      {
       "id": "town",
-      "label": "Go into town instead.",
-      "tone": "calm",
+      "label": "\"Come on. We'll watch it in town.\"",
+      "tone": "confident",
       "outcomes": [
        {
-        "text": "You stay out till two and park on your own drive.",
+        "text": "You get in at two. Her landing light's on. It goes off when your key's in the door.",
+        "effects": {
+         "team": 3,
+         "energy": -10
+        },
         "npc": [
          {
           "slot": "neighbour",
@@ -549,23 +717,23 @@
      }
     ]
    },
-   "hint": "A win, and your mates want to come round"
+   "hint": "You've won, and they want to come back to yours"
   },
   {
    "id": "nbr-3-later",
-   "title": "A season on",
+   "title": "On the step",
    "stage": "3d",
    "after": {
-    "beat": "nbr-1-door",
-    "seasons": [
-     1,
-     1
+    "beat": "nbr-1d-deep",
+    "weeks": [
+     5,
+     12
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-nbr-3-later",
-    "title": "A season on",
+    "title": "On the step",
     "category": "home",
     "place": "home",
     "size": "medium",
@@ -579,10 +747,8 @@
      ]
     },
     "setup": [
-     "{if !arc.peace=='war'}There's a lemon cake on your doorstep with a note: \"For Saturday. Score one for my husband.\"{/if}",
-     "{if arc.peace=='war'}The {tabloid.outlet} has a story: \"PARTY HOUSE HELL, SAYS STAR'S NEIGHBOUR.\" There's a photo of your drive.{/if}",
-     "{if arc.deep=='thank'}She still has the notebook of number plates.{/if}",
-     "{if arc.deep=='shrug'}She's been funny since the bins.{/if}"
+     "{if !arc.peace=='war'}There's a lemon cake on your step. There's a note with it. \"Your number four wants to stand up. I don't watch it.\"{/if}",
+     "{if arc.peace=='war'}You're in the {tabloid.outlet}. PARTY HOUSE HELL, it says. They've printed the diagram.{/if}"
     ],
     "choices": [
      {
@@ -592,9 +758,10 @@
       "outcomes": [
        {
         "if": "!arc.peace=='war'",
-        "text": "She asks you in for tea. Her husband's season ticket is in a frame on the wall, and she's renewed it in her own name.",
+        "text": "She's got it on already. There's a season ticket on her fridge. It's this year's. \"Oh, I don't GO,\" she says. \"It was his. I only renew it.\"",
         "effects": {
-         "fans": 2
+         "fans": 1,
+         "energy": -4
         },
         "npc": [
          {
@@ -619,11 +786,11 @@
         }
        },
        {
-        "text": "She opens the door with the chain on. \"I didn't say half of that,\" she says. \"But I said some of it.\"",
+        "text": "She's got the chain on. \"I never said HELL,\" she says. \"I said it was a bit much.\" She's got the football on, behind her.",
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 2,
+          "bond": 3,
           "respect": 2,
           "grudge": -4
          }
@@ -636,27 +803,20 @@
      },
      {
       "id": "leave",
-      "label": "Leave it.",
+      "label": "{if !arc.peace=='war'}Eat it stood up in the kitchen.{/if}{if arc.peace=='war'}Move the car.{/if}",
       "tone": "calm",
       "outcomes": [
        {
         "if": "!arc.peace=='war'",
-        "text": "You eat the cake, all of it, standing up in the kitchen.",
+        "text": "You've had about half of it. There's a bang on the wall. \"IT'S STARTED!\"",
         "effects": {
-         "fans": 2
+         "fans": 1
         },
         "npc": [
          {
           "slot": "neighbour",
-          "bond": 8,
-          "respect": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "neighbour",
-          "tag": "tea-with-the-neighbour",
-          "strength": 3
+          "bond": 6,
+          "respect": 2
          }
         ],
         "arc": {
@@ -668,10 +828,16 @@
         }
        },
        {
-        "text": "You put the house on the market in the summer.",
+        "text": "You move it right up the road. In the morning she's put her wheelie bins where it was. All three of them.",
         "effects": {
          "fans": -2
         },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": -1
+         }
+        ],
         "arc": {
          "end": "the-source"
         }
@@ -691,7 +857,7 @@
      }
     ]
    },
-   "hint": "A season on, your neighbour"
+   "hint": "Something from next door"
   }
  ]
 }

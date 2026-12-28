@@ -1,0 +1,17 @@
+# marble skins (club colours, the badge on six sides so one is always facing you), a football skin, floor arrows
+import json,os,numpy as np
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+D=os.path.dirname(os.path.abspath(__file__));REPO=os.path.abspath(D+'/../../../..');WK=REPO+'/.recordings/last-to-win/marbles';AS=REPO+'/.recordings/last-to-win/assets/';os.makedirs(WK+'/tex',exist_ok=True)
+COL={'ARSENAL':('#e30613','#ffffff'),'VILLA':('#7a003c','#95bfe5'),'BOURNEMOUTH':('#d71920','#111111'),'BRENTFORD':('#e30613','#ffffff'),'BRIGHTON':('#0057b8','#ffffff'),'CHELSEA':('#034694','#ffffff'),'COVENTRY':('#59b8ec','#ffffff'),'PALACE':('#1b458f','#c4122e'),'EVERTON':('#003399','#ffffff'),'FULHAM':('#f4f4f4','#111111'),'HULL':('#f5971d','#111111'),'IPSWICH':('#1d4fa3','#ffffff'),'LEEDS':('#ffffff','#ffcd00'),'LIVERPOOL':('#c8102e','#00b2a9'),'MAN CITY':('#6cabdd','#ffffff'),'MAN UNITED':('#da020e','#ffe500'),'NEWCASTLE':('#161616','#ffffff'),'FOREST':('#dd0000','#ffffff'),'SUNDERLAND':('#eb172b','#ffffff'),'SPURS':('#f7f7fb','#132257')}
+rgb=lambda h:np.array([int(h[i:i+2],16) for i in(1,3,5)],float)
+def dirs(w,h): u=(np.arange(w)+.5)/w*2*np.pi-np.pi;v=np.pi/2-(np.arange(h)+.5)/h*np.pi;U,V=np.meshgrid(u,v);return np.stack([np.cos(V)*np.cos(U),np.cos(V)*np.sin(U),np.sin(V)],-1)
+def marble(n,img,w=1024):
+    d=dirs(w,w//2);A,B=[rgb(c) for c in COL.get(n,('#888888','#ffffff'))];S=np.sin(d[...,2]*7+2.2*np.sin(d[...,0]*3+1)+1.6*np.cos(d[...,1]*4));k=np.clip(S*5+.5-2.2,0,1)[...,None];o=A*(1-k)+B*k   # glass-marble swirls in the club's colours
+    b=Image.open(img).convert('RGBA');b=b.crop(b.getchannel('A').getbbox());q=512;s=int(q*.70);r=s/max(b.size);b=b.resize((int(b.width*r),int(b.height*r)),Image.LANCZOS);t=Image.new('RGBA',(q,q));dr=ImageDraw.Draw(t);dr.ellipse([6,6,q-6,q-6],fill=(18,22,40,255));dr.ellipse([20,20,q-20,q-20],fill=(255,255,255,255));t.alpha_composite(b,((q-b.width)//2,(q-b.height)//2));t=np.asarray(t,float);R=.66
+    for f,x,y in(((1,0,0),(0,1,0),(0,0,1)),((-1,0,0),(0,-1,0),(0,0,1)),((0,1,0),(-1,0,0),(0,0,1)),((0,-1,0),(1,0,0),(0,0,1)),((0,0,1),(0,1,0),(-1,0,0)),((0,0,-1),(0,1,0),(1,0,0))):
+        c=d@np.array(f,float);X=d@np.array(x,float);Y=d@np.array(y,float);a=np.arccos(np.clip(c,-1,1));m=a<R;rr=np.where(np.hypot(X,Y)>1e-6,a/np.maximum(np.hypot(X,Y),1e-6),1)/R;px=np.clip(((X*rr)*.5+.5)*(q-1),0,q-1).astype(int);py=np.clip((.5-(Y*rr)*.5)*(q-1),0,q-1).astype(int);z=t[py,px];al=(z[...,3:]/255)*m[...,None];o=o*(1-al)+z[...,:3]*al
+    Image.fromarray(o.clip(0,255).astype(np.uint8)).resize((w,w//2)).save(f'{WK}/tex/{n.replace(" ","_")}.png')
+def football(w=512):
+    d=dirs(w,w//2);p=(1+5**.5)/2;I=np.array([(0,a,b*p) for a in(-1,1) for b in(-1,1)]+[(a,b*p,0) for a in(-1,1) for b in(-1,1)]+[(b*p,0,a) for a in(-1,1) for b in(-1,1)])/np.hypot(1,p);H=np.array([I[a]+I[b]+I[c] for a in range(12) for b in range(a) for c in range(b) if I[a]@I[b]>.4 and I[b]@I[c]>.4 and I[a]@I[c]>.4]);H/=np.linalg.norm(H,axis=1)[:,None];P=np.sort(d@I.T,-1)[...,-1];Q=np.sort(d@H.T,-1);pen=P-Q[...,-1]*.985>.005;seam=np.minimum(np.abs(Q[...,-1]-Q[...,-2]),np.abs(P-Q[...,-1]*.985-.005))<.012;o=np.where(pen[...,None],[26,30,44],np.where(seam[...,None],[150,156,170],[246,248,252])).astype(np.uint8);Image.fromarray(o).save(WK+'/tex/football.png')
+if __name__=='__main__':
+    T=json.load(open(D+'/../configs/premier-league-relegated-christmas.json'))['teams'];[marble(t['name'],AS+t['img']) for t in T];football();print('skins',len(T),[t['name'] for t in T if t['name'] not in COL])

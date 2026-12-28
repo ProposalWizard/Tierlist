@@ -2,7 +2,7 @@
  "id": "arc-the-centre-spot",
  "title": "The centre spot",
  "owner": "legend",
- "summary": "The old ground is a housing estate now, and its centre spot is in a woman's front garden, marked with a ring of white stones. Every spring the club captain digs a spade of earth from it. The club legend tells you she's selling up, and the new owners want to pave it for a car.",
+ "summary": "The old ground's a housing estate now, and the centre spot's in a woman's front garden. There's a gnome stood on it called Trevor. The captain digs a spade out of it every year. She's selling up, and they want it for a car.",
  "size": "big",
  "about": {
   "who": [
@@ -34,7 +34,7 @@
    ],
    "waitSeasons": 2,
    "else": {
-    "text": "{legend.short} didn't ring about the spring. You heard from the groundsman that number fourteen had sold.",
+    "text": "{legend.short} did the spade without you. You found out from the groundsman. \"Did he not say?\" said the groundsman.",
     "npc": [
      {
       "slot": "legend",
@@ -62,31 +62,32 @@
  ],
  "vars": {
   "tea": 0,
-  "dug": "none"
+  "dug": "none",
+  "asked": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-spot-moved",
-   "title": "The spot moved",
-   "text": "The old centre spot is in the middle of the training pitch now, turf and all. Every spring the captain digs his spade of earth from yours."
+   "title": "Trevor",
+   "text": "The old centre spot's in the middle of pitch one, and so's Trevor. The gaffer moves him for set pieces. Somebody always moves him back."
   },
   {
    "id": "a-bucket-of-earth",
-   "title": "A bucket of earth",
-   "text": "A bucket of earth from the old centre spot sits in a case at the club. The garden is a driveway now."
+   "title": "In the corridor",
+   "text": "There's a bucket of earth in a glass case in the corridor, with a gnome in it. New signings always ask. It takes twenty minutes."
   },
   {
    "id": "paved",
-   "title": "Paved",
-   "text": "The old centre spot is under a driveway. The legend drives past it the long way round."
+   "title": "They've got a bigger car",
+   "text": "There's a car on the centre spot at number fourteen. {legend.short} goes and has a look at it on a Saturday, about three o'clock."
   }
  ],
  "promises": {
   "p-garden": {
    "id": "p-garden",
    "to": "legend",
-   "text": "Go back to the woman at number fourteen for tea on Saturday",
+   "text": "Have a cup of tea at number fourteen",
    "due": {
     "weeks": [
      0,
@@ -99,9 +100,9 @@
      "go"
     ]
    },
-   "dueText": "Saturday, eleven, number fourteen",
+   "dueText": "Saturday, eleven",
    "kept": {
-    "text": "You said you'd go back for tea at number fourteen, and you did.",
+    "text": "You said eleven on Saturday, at number fourteen. You had two cups.",
     "npc": [
      {
       "slot": "legend",
@@ -118,7 +119,7 @@
     ]
    },
    "broken": {
-    "text": "You told the woman at number fourteen you'd come for tea.",
+    "text": "You said eleven on Saturday, at number fourteen. She'd got two cups out.",
     "npc": [
      {
       "slot": "legend",
@@ -139,12 +140,12 @@
  "beats": [
   {
    "id": "spot-1-estate",
-   "title": "The estate",
+   "title": "Number fourteen",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-spot-1-estate",
-    "title": "The estate",
+    "title": "Number fourteen",
     "category": "legend",
     "place": "town:estate",
     "size": "big",
@@ -158,7 +159,8 @@
      ]
     },
     "setup": [
-     "{legend.name} picks you up after training in an old estate car with mud on the pedals, on purpose. He drives you to a housing estate. Number fourteen has a ring of white stones in the middle of its front lawn."
+     "{legend.name} drives you out to a housing estate. There's a spade in the back, and he won't say what it's for. He stops outside number fourteen and turns the engine off.",
+     "There's a ring of white stones in the middle of the front lawn. There's a gnome stood in it."
     ],
     "talk": {
      "start": "c1",
@@ -166,25 +168,29 @@
       "c1": {
        "who": "legend",
        "say": [
-        "\"Centre spot. The old ground. I kicked off on that spot two hundred times.{if book('derby-winner')} You scored against that lot down the road. I'd have dug you a spade for that alone.{/if}\"",
-        "\"Every spring the captain digs a spade from it. She's selling. The new lot want a drive.\""
+        "\"That's the centre spot,\" he says. \"That's the old ground, that. Two hundred times I kicked off there.\" He's looking at the gnome. \"That's Trevor.\"",
+        "{if book('derby-winner')}\"You got one against that lot down the road. She'll have seen that. She'll say she didn't.\"{/if}",
+        "\"Captain gets a spade out of it, every year. Always has. Anyway, she's selling up. They want it for a car.\" He hasn't taken his belt off. \"You knock.\""
        ],
        "replies": [
         {
          "id": "knock",
-         "label": "\"Let's knock on.\"",
+         "label": "Go and knock.",
          "tone": "brave",
          "goto": "c2"
         },
         {
          "id": "buy",
-         "label": "\"What do you want me to do, buy her house?\"",
+         "label": "\"Why can't you knock?\"",
          "tone": "confident",
-         "goto": "c2"
+         "goto": "c2",
+         "var": {
+          "asked": 1
+         }
         },
         {
          "id": "leave",
-         "label": "\"It's a garden now. Let it go.\"",
+         "label": "\"It's a garden now, mate. Drive on.\"",
          "tone": "cold",
          "end": "leave"
         }
@@ -193,19 +199,21 @@
       "c2": {
        "who": "legend",
        "say": [
-        "The door opens before you knock. A woman of about eighty in a pinny. \"I know who you are. Both of you. Come back Saturday, I'll do a pot. I want to hear about it properly before I go.\""
+        "{if arc.asked==1}\"I moved Trevor,\" he says. \"Once. She saw.\"{/if}",
+        "She's got the door open before you get to it. She's about eighty. \"Yeah, I know who you are,\" she says. She looks past you at the car. \"I know who HE is. Is he stopping in there?\" He's stopping in there.",
+        "\"Right. Saturday, eleven. I'm not doing it on the step.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Saturday. We'll be here.\"",
+         "label": "\"Eleven. Right.\"",
          "tone": "kind",
          "end": "yes",
          "promise": "p-garden"
         },
         {
          "id": "no",
-         "label": "\"I can't Saturday, sorry.\"",
+         "label": "\"I can't do Saturday.\"",
          "tone": "calm",
          "end": "no"
         }
@@ -215,7 +223,7 @@
      "ends": {
       "leave": [
        {
-        "text": "He doesn't argue. He drives you back with the radio on. At the lights he says, \"It was never a garden.\"",
+        "text": "He doesn't start the car. A bloke comes out of number twelve with his bins. \"Morning, {legend.short},\" he says. \"All right?\" {legend.short} starts the car.",
         "npc": [
          {
           "slot": "legend",
@@ -235,20 +243,19 @@
       ],
       "yes": [
        {
-        "text": "\"Eleven,\" she says. \"Wipe your feet. Not you,\" to {legend.short}, \"you never do.\"",
+        "text": "\"D'you take sugar?\" she says. \"He takes four.\" She shuts the door. {legend.short}'s right down in his seat, doing something to the radio.",
         "npc": [
          {
           "slot": "legend",
           "bond": 6
          }
         ],
-        "unlock": "old-boot-room",
-        "cutscene": "cs-doorstep"
+        "unlock": "old-boot-room"
        }
       ],
       "no": [
        {
-        "text": "She says another time. {legend.short} goes back on his own on Saturday and tells you she asked after you.",
+        "text": "\"No,\" she says. \"They never can.\" She has another look at the car. \"Tell him I've counted the stones.\"",
         "npc": [
          {
           "slot": "legend",
@@ -276,11 +283,11 @@
      }
     ]
    },
-   "hint": "The legend wants to show you something"
+   "hint": "{legend.short}'s got a spade in the back"
   },
   {
    "id": "spot-2-tea",
-   "title": "Number fourteen",
+   "title": "Two cups",
    "stage": "3d",
    "after": {
     "beat": "spot-1-estate",
@@ -291,7 +298,7 @@
    },
    "event": {
     "id": "arc-spot-2-tea",
-    "title": "Number fourteen",
+    "title": "Two cups",
     "category": "legend",
     "place": "home:neighbours",
     "size": "small",
@@ -305,16 +312,16 @@
      ]
     },
     "setup": [
-     "Saturday, eleven. Number fourteen. A pot of tea, a plate of biscuits on a doily, and a front window that looks straight at the centre spot."
+     "Saturday, eleven. There are two cups out. {legend.short}'s in the car. He can come in when he's said sorry, she says, and not before."
     ],
     "choices": [
      {
       "id": "go",
-      "label": "Sit by the window and listen.",
+      "label": "Sit down and have the tea.",
       "tone": "kind",
       "outcomes": [
        {
-        "text": "Forty years she's lived on the centre spot. Her husband cut the grass round the stones with scissors. \"If you want it,\" she says, \"take it. Better you than a car.\"",
+        "text": "You get the lawn, from the window. Thirty-four years of it. Her husband did round the stones with nail scissors. \"What was his name?\" you say. \"Trevor,\" she says. \"Take it. But he goes where it goes.\"",
         "npc": [
          {
           "slot": "legend",
@@ -325,25 +332,37 @@
          "set": {
           "tea": 1
          }
-        },
-        "cutscene": "cs-doorstep"
+        }
        }
       ]
      },
      {
       "id": "skip",
-      "label": "Send flowers instead. You're busy.",
+      "label": "Ring up. Something's come up.",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "The flowers get there. You don't. {legend.short} drinks two cups to make up for it.",
+        "text": "{legend.short} has to go in on his own. \"She made me say sorry,\" he tells you on the Monday. \"To HIM. To his face.\" He means the gnome.",
         "effects": {
          "team": -1
         },
         "promiseBroken": [
          "p-garden"
         ],
-        "cutscene": "cs-drive-past"
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -7,
+          "respect": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-her-up",
+          "strength": 3
+         }
+        ]
        }
       ]
      }
@@ -356,11 +375,14 @@
      }
     ]
    },
-   "hint": "Saturday, eleven, number fourteen"
+   "hint": "Saturday, eleven, number fourteen",
+   "requires": [
+    "promise(p-garden)"
+   ]
   },
   {
    "id": "spot-3-dig",
-   "title": "The spade",
+   "title": "Mind his feet",
    "stage": "3d",
    "n": 2,
    "after": {
@@ -372,7 +394,7 @@
    },
    "event": {
     "id": "arc-spot-3-dig",
-    "title": "The spade",
+    "title": "Mind his feet",
     "category": "legend",
     "place": "town:estate",
     "size": "big",
@@ -386,19 +408,21 @@
      ]
     },
     "setup": [
-     "{legend.short} turns up with a spade, a turf cutter and the groundsman's trailer.{if arc.tea==1} She's said yes, he says. She's watching from the window.{/if}{if arc.tea==0} He's asked her himself. She said yes, for him.{/if}"
+     "There's a SOLD sign up at number fourteen. {legend.short}'s outside with a spade, a turf cutter and the groundsman's trailer.",
+     "{if arc.tea==1}She's at the window with her arms folded. \"Mind his FEET!\" she shouts, through the glass.{/if}{if arc.tea==0}\"She said yes,\" he says. \"I had to ask Trevor.\"{/if}"
     ],
     "choices": [
      {
       "id": "lift",
-      "label": "Lift the whole spot. Turf, stones and all.",
+      "label": "Take the lot.",
       "tone": "brave",
       "outcomes": [
        {
-        "text": "Two hours. A square yard of turf, the white stones in a bucket. It rides to the training ground in the trailer with you sat next to it, holding it steady.",
+        "text": "It takes two hours and both your backs. A square yard of lawn, sixteen white stones and a gnome. You ride back in the trailer, holding Trevor. People wave.",
         "effects": {
          "fans": 6,
-         "team": 3
+         "team": 3,
+         "energy": -10
         },
         "npc": [
          {
@@ -421,14 +445,11 @@
      },
      {
       "id": "spade",
-      "label": "One spade of earth, the old way.",
+      "label": "\"Just do the one spade.\"",
       "tone": "calm",
-      "cost": {
-       "weekAction": 1
-      },
       "outcomes": [
        {
-        "text": "One spade, into a bucket. {legend.short} holds the bucket like it's a trophy. \"That'll do for the museum,\" he says, and doesn't mean it.",
+        "text": "One spade, into a bucket, and she stands Trevor in the top of it herself. {legend.short} puts it on the front seat and does the belt up. You have to go in the back.",
         "effects": {
          "fans": 3
         },
@@ -449,11 +470,11 @@
      },
      {
       "id": "leave",
-      "label": "Leave it. It's her garden.",
+      "label": "\"It's her garden. Leave it.\"",
       "tone": "cold",
       "outcomes": [
        {
-        "text": "He puts the spade back in the boot. The trailer goes back empty.",
+        "text": "\"It's not,\" he says. \"It's theirs on Friday.\" He puts the spade back in the car. She brings two teas out. They stand one each side of Trevor and drink them.",
         "effects": {
          "team": -1
         },
@@ -480,23 +501,23 @@
      }
     ]
    },
-   "hint": "The legend has a spade in his boot"
+   "hint": "{legend.short}'s borrowed a trailer"
   },
   {
    "id": "spot-4-spring",
-   "title": "Spring",
+   "title": "One spade",
    "stage": "3d",
    "n": 3,
    "after": {
     "beat": "spot-1-estate",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     10,
+     16
     ]
    },
    "event": {
     "id": "arc-spot-4-spring",
-    "title": "Spring",
+    "title": "One spade",
     "category": "legend",
     "place": "compound:pitch-1",
     "size": "big",
@@ -510,17 +531,20 @@
      ]
     },
     "setup": [
-     "A season on. Spring. The squad is out on pitch one first thing, and {legend.short} is there with mud on his shoes, on purpose, and the old spade."
+     "{if !sameClub}You don't play here now. {legend.short} rang you up to come. He said Trevor asked.{/if}",
+     "Everybody's out on pitch one, first thing, in a ring. {legend.short}'s got the spade.",
+     "{if arc.dug=='turf'}There's a square of different grass in the middle, with sixteen stones round it. Trevor's stood in it.{/if}{if arc.dug=='spade'}There's a bucket on the centre spot. There's a gnome in it.{/if}",
+     "{if arc.dug=='none'}There's nothing in the middle. It's a pitch.{/if}"
     ],
     "choices": [
      {
       "id": "dig",
-      "label": "Watch the captain dig.",
+      "label": "{if arc.dug=='none'}Stand at the back.{/if}{if !arc.dug=='none'}Hold Trevor.{/if}",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.dug=='turf'",
-        "text": "The captain digs a spade of earth from the middle of pitch one, from the old centre spot, white stones round it. {legend.short} watches the spade go in and has to look at the sky.",
+        "text": "One spade comes out, and it goes back in. That's all it is. \"Turn him round,\" says {legend.short}. \"He can't see.\" You turn Trevor round.",
         "effects": {
          "fans": 6,
          "reputation": 5
@@ -551,14 +575,14 @@
            3
           ],
           "who": "legend",
-          "line": "\"Walked on the spot this morning. Still green. Still ours. {legend.signoff}\""
+          "line": "\"Somebody's put a scarf on Trevor. It's the wrong colours. {legend.signoff}\""
          }
         },
         "unlock": "museum-case"
        },
        {
         "if": "arc.dug=='spade'",
-        "text": "The captain digs from the bucket instead, which is daft, but everyone claps. The bucket goes in a glass case in the corridor with a little card.",
+        "text": "One spade comes out of a bucket, and goes back in the bucket. It takes about four seconds. You get Trevor stood up in it again, and everybody claps.",
         "effects": {
          "fans": 4
         },
@@ -581,7 +605,7 @@
         "unlock": "museum-case"
        },
        {
-        "text": "The captain digs a spade from the middle of pitch one, any old spot. {legend.short} watches, then drives home the long way, past number fourteen's new drive.",
+        "text": "One spade comes out of pitch one, and goes back in. \"That's just a pitch,\" says {legend.short}. He goes home past number fourteen. It's not on his way.",
         "effects": {
          "team": -2
         },
@@ -610,7 +634,7 @@
            4
           ],
           "who": "legend",
-          "line": "\"Drove past number fourteen today. Somebody's put one white stone by the new drive. Thought of you. {legend.signoff}\""
+          "line": "\"Went past fourteen. They've got a bigger car. {legend.signoff}\""
          }
         }
        }
@@ -618,12 +642,12 @@
      },
      {
       "id": "you",
-      "label": "\"Let me dig it this year.\"",
+      "label": "Get hold of the spade.",
       "tone": "brave",
       "outcomes": [
        {
-        "if": "arc.dug=='turf' || arc.dug=='spade'",
-        "text": "You dig it. The earth is heavier than it looks. {legend.short} takes the spade off you after and wipes it with his hanky, which is the most he's ever cleaned anything.",
+        "if": "arc.dug=='turf'",
+        "text": "It's heavier than it looks. One spade out, one spade in. {legend.short} gets down on his knees, which takes a while, and moves Trevor an inch to the left.",
         "effects": {
          "fans": 5,
          "team": 3
@@ -646,11 +670,36 @@
          "end": "the-spot-moved"
         },
         "book": "centre-spot-earth",
-        "unlock": "museum-case",
-        "cutscene": "cs-handshake"
+        "unlock": "museum-case"
        },
        {
-        "text": "You dig a spade from pitch one. It's just a pitch. {legend.short} says it's a nice thought, and it is, and it isn't the same.",
+        "if": "arc.dug=='spade'",
+        "text": "You get one spade out, and the bucket's empty. Everybody comes and has a look in the bucket. You put it back.",
+        "effects": {
+         "fans": 4,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-a-bucket-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "a-bucket-of-earth"
+        },
+        "unlock": "museum-case"
+       },
+       {
+        "text": "You dig a hole in pitch one. \"Ta,\" says {legend.short}. The groundsman wants to know if you're going to leave it like that.",
         "effects": {
          "team": 1
         },
@@ -670,7 +719,6 @@
         "arc": {
          "end": "paved"
         },
-        "cutscene": "cs-handshake",
         "book": {
          "tag": "paved-centre-spot",
          "strength": 2,
@@ -680,7 +728,7 @@
            4
           ],
           "who": "legend",
-          "line": "\"Drove past number fourteen today. Somebody's put one white stone by the new drive. Thought of you. {legend.signoff}\""
+          "line": "\"Went past fourteen. They've got a bigger car. {legend.signoff}\""
          }
         }
        }
@@ -695,7 +743,7 @@
      }
     ]
    },
-   "hint": "A season on, the captain's spade"
+   "hint": "Everybody's out on pitch one, in a ring"
   }
  ]
 }

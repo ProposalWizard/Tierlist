@@ -3,6 +3,7 @@ import ObjectivesToast from "@/components/ObjectivesToast";
 import { MAIN_GAME, MORE_GAMES, type HomeLook } from "./games";
 import { STORE_LINKS } from "./storeLinks";
 import TileArt from "./TileArt";
+import TeamGames from "./TeamGames";
 import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
@@ -10,6 +11,7 @@ import AdminPlayButton from "./AdminPlayButton";
 import BetaQueue from "./BetaQueue";
 import { DEFAULT_NEXT_WAVE, NO_APP_LINKS, heroButton, modeLocksGame, placesLine, storeWords, type AppLinks, type LaunchMode } from "@/lib/beta/launchMode";
 import { DISCORD_INVITE } from "@/lib/discord";
+import { guestAccountsOn } from "@/lib/guest/config";
 import "./home.css";
 
 /**
@@ -39,7 +41,7 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
   // The launch switch (lib/beta/launchMode.ts, Harry 28 Nov 2026): in Coming
   // soon and Closed beta the big button goes to /beta, and the beta box shows
   // on phones too (home.css, .kh-beta-on). Live and Open beta: as before.
-  const hero = heroButton(mode, MAIN_GAME.href);
+  const hero = heroButton(mode, MAIN_GAME.href, guestAccountsOn());
   const locks = modeLocksGame(mode);
   // Open beta (Harry, 5 Dec 2026): the beta box is "very clear on the homepage
   // straight away", on phones too. An app link shows Get the game on phones.
@@ -116,8 +118,8 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
           {betaOn && (
             <section className="kh-beta" aria-labelledby="kh-beta-title">
               <h2 id="kh-beta-title" className="kh-h2">Join the open beta</h2>
-              <p className="kh-sub">It&apos;s open to everyone and free. Sign in with Google and you&apos;re playing.</p>
-              <p style={{ margin: "0 0 12px" }}><Link href={MAIN_GAME.href} className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false} data-open-beta>Sign in and play →</Link></p>
+              <p className="kh-sub">It&apos;s open to everyone and free. {guestAccountsOn() ? <>No sign-up: one tap and you&apos;re playing.</> : <>Sign in with Google and you&apos;re playing.</>}</p>
+              <p style={{ margin: "0 0 12px" }}><Link href={MAIN_GAME.href} className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false} data-open-beta>{guestAccountsOn() ? "Play now" : "Sign in and play"} →</Link></p>
               <p className="kh-sub">Or leave your email for news:</p>
               <BetaSignup />
             </section>
@@ -152,6 +154,7 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
               </li>
             ))}
           </ul>
+          <TeamGames />
         </section>
 
         {/* 5. Contact */}
@@ -225,6 +228,7 @@ export function AllGames({ paused = false }: { paused?: boolean } = {}) {
             </li>
           ))}
         </ul>
+        {!paused && <TeamGames />}
       </main>
     </div>
   );

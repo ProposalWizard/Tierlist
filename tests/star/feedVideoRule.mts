@@ -79,7 +79,7 @@ for (const seed of [4242, 77, 2026]) {
     if (p.thread?.length) threads++;
     if (p.quote?.graphic) quotesWithVideo++;
     // 4. Old bugs.
-    if (p.eventId === "manager-in" && /AXED|sacked|leaves|clearing his desk|lose his job|lost that dressing room/i.test(p.text)) fail(`seed ${seed}: arriving manager treated as sacked: ${show(p)}`);
+    if (p.eventId === "manager-in" && /AXED|sacked|leaves|has left|clearing his desk|lose his job|lost that dressing room/i.test(p.text)) fail(`seed ${seed}: arriving manager treated as sacked: ${show(p)}`);
     if (p.graphic?.type === "poll") {
       const v = p.graphic.votes, sum = Math.max(1, v.reduce((a, b) => a + b, 0));
       const pct = v.reduce((a, b) => a + Math.round((b / sum) * 100), 0);

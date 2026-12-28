@@ -245,8 +245,8 @@ export const TUNABLES: TunableDef[] = [
   },
   {
     key: "energy.restDayEnergy", category: "Energy", label: "Energy per rest day",
-    description: "Energy back for every day between matches (Sat to Sat = 6 days, Sat to Wed = 3).",
-    default: 8, min: 0, max: 50, step: 0.5,
+    description: "Energy back for every day between matches (Sat to Sat = 6 days, Sat to Wed = 3). The one way rest works: nothing to press, no bed to go to (Harry, 24 Dec 2026). Was 8 plus a once-a-gap 10 in bed.",
+    default: 10, min: 0, max: 50, step: 0.5,
   },
   {
     key: "energy.propertyDayEnergy", category: "Energy", label: "Owning a property — per rest day",
@@ -287,13 +287,23 @@ export const TUNABLES: TunableDef[] = [
   },
   {
     key: "context.defensiveConcede", category: "Match Context", label: "Defensive — opponent chance rate",
-    description: "On Defensive, the opponent's chances are multiplied by this (0.88 = 12% fewer).",
-    default: 0.88, min: 0.5, max: 1, step: 0.01,
+    description: "On Defensive, the opponent's chances are multiplied by this (0.76 = 24% fewer).",
+    default: 0.76, min: 0.5, max: 1, step: 0.01,
   },
   {
     key: "context.attackingConcede", category: "Match Context", label: "Attacking — opponent chance rate",
-    description: "On Attacking, the opponent's chances are multiplied by this (1.12 = 12% more).",
-    default: 1.12, min: 1, max: 1.5, step: 0.01,
+    description: "On Attacking, the opponent's chances are multiplied by this (1.35 = 35% more).",
+    default: 1.35, min: 1, max: 1.5, step: 0.01,
+  },
+  {
+    key: "context.defensiveForward", category: "Match Context", label: "Defensive — your side's own finishing",
+    description: "On Defensive, the goals your team-mates score without you are multiplied by this (fewer men forward).",
+    default: 0.65, min: 0.4, max: 1, step: 0.01,
+  },
+  {
+    key: "context.attackingForward", category: "Match Context", label: "Attacking — your side's own finishing",
+    description: "On Attacking, the goals your team-mates score without you are multiplied by this (more men forward).",
+    default: 1.2, min: 1, max: 1.8, step: 0.01,
   },
   {
     key: "context.defensiveDropRate", category: "Match Context", label: "Defensive — dropping deep for the ball",
@@ -772,6 +782,11 @@ export const TUNABLES: TunableDef[] = [
     default: 4.5, min: 1, max: 8, step: 0.1,
   },
   {
+    key: "betting.topLeagueStrengthExponent", category: "Betting", label: "Premier League/Championship odds — strength exponent",
+    description: "How much shorter the best sides' price is than the rest in the top two divisions. Set from 178 played-out seasons (25 Dec 2026): at 4.5 the favourite paid back about £2.80 for every £1 staked.",
+    default: 12, min: 1, max: 20, step: 0.5,
+  },
+  {
     key: "betting.strengthBaseline", category: "Betting", label: "Competition odds — strength baseline",
     description: "Strength at or below this is treated as having no real chance of winning at all — the zero point the exponent above measures every club's real gap from.",
     default: 50, min: 0, max: 70, step: 1,
@@ -789,7 +804,7 @@ export const TUNABLES: TunableDef[] = [
   {
     key: "betting.cupStrengthExponent", category: "Betting", label: "FA Cup/League Cup odds — strength exponent",
     description: "Reported directly: winning the FA Cup or League Cup only takes 6-7 straight knockout wins, a real, much shorter and more upset-prone ask than winning a 38-game league season needing ~28+ wins — so a weaker side's real chance of lifting a domestic cup is genuinely much better than its chance of winning the league, and the odds should say so. A flatter exponent than the league's keeps the same favourite on top while giving every underdog a noticeably shorter, more realistic price.",
-    default: 2.2, min: 1, max: 6, step: 0.1,
+    default: 7, min: 1, max: 12, step: 0.1,
   },
   {
     key: "betting.cupMaxOdds", category: "Betting", label: "FA Cup/League Cup odds — longest price offered",

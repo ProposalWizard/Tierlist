@@ -39,6 +39,10 @@ import { hasDrawnFlag } from "@/lib/star/nationFlags";
 import { nationKits } from "@/lib/star/international";
 import { nationFor } from "@/lib/star/intl/nations";
 import KibCanIcon from "./KibCanIcon";
+import { lazyScreen } from "@/lib/star/lazyScreen";
+// Loaded once Home is on screen, not in the game's first download (the size guard: its goal list is about 7 KB packed).
+const DailyGoalTile = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.DailyGoalTile })));
+const NextBigThing = lazyScreen(() => import("./DailyGoalTile").then((m) => ({ default: m.NextBigThing })));
 import { brandsOf } from "@/lib/star/sponsorDeals";
 import { isOpen } from "@/lib/star/unlocks";
 import { homeHides } from "@/lib/star/story";
@@ -88,6 +92,8 @@ interface Props {
    *  no door on purpose, so Home says when the summer window comes. Only in
    *  the season's last four weeks (J1, 25 Dec 2026); null the rest of the year. */
   windowLine?: string | null;
+  /** Today's goal (DailyGoalTile.tsx): opens the film and your go. */
+  onDaily?: () => void;
   /** A pop-up is over Home: he celebrates your win once it has gone, not behind it. */
   busy?: boolean;
 }
@@ -666,7 +672,7 @@ function BootsLine({ career }: { career: CareerState }) {
   );
 }
 
-function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
+function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyCan, onDaily, onLeague, needs, hallChase, busy }: Props & { glow: string; kitShirt: string; kitTrim: string; figW: number; figH: number }) {
   const [skin] = useFigureSkin();
   const style = useAvatarStyle();
   const look = skin === "classic" ? "A1" : style;
@@ -695,11 +701,9 @@ function HeroNew({ career, kitShirt, kitTrim, glow, figW, figH, onUseCan, onBuyC
         <div data-tour="player" data-home-player className="relative z-10 shrink-0" style={{ width: figW }}>
           <HomePlayer career={career} width={figW} height={figH} where="home" look={look} kitShirt={kitShirt} kitTrim={kitTrim} glow={glow} celebrate={celebrate} />
         </div>
-        {hallChase && (
-          <div data-hall-chase className="absolute right-0 top-1 z-10 flex max-w-[44%] items-start gap-1 px-1.5 py-1 text-[10px] font-black leading-tight text-amber-200" style={{ background: "rgba(5,8,15,.6)", boxShadow: "inset 0 0 0 1px rgba(251,191,36,.45)", borderRadius: 4, textShadow: "0 1px 2px rgba(0,0,0,.8)" }}>
-            <span aria-hidden>🏛️</span><span>{hallChase}</span>
-          </div>
-        )}
+        {/* What you are close to on his left (an urgent chip has that corner first), today's goal on his right. */}
+        {!urgentOnly(needs) && <NextBigThing career={career} onOpen={onLeague} />}
+        {onDaily && <DailyGoalTile career={career} onOpen={onDaily} />}
       </div>
       <BootsLine career={career} />
       {/* Until you get your first can the row is just grass (I2): the space stays, so he never moves. */}

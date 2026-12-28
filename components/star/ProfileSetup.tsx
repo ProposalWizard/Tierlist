@@ -7,10 +7,14 @@ import { ALL_NATIONALITIES, getFlagUrl } from "@/lib/nationalities";
 import {
   SKIN_TONES, DEFAULT_SKIN_TONE, type SkinTone,
   DEFAULT_FOOT, type PreferredFoot,
-  HAIR_STYLES, HAIR_COLOURS, DEFAULT_HAIR_STYLE, DEFAULT_HAIR_COLOUR, type HairStyle, type HairColour,
+  HAIR_COLOURS, DEFAULT_HAIR_COLOUR, type HairColour,
   MIN_SQUAD_NUMBER, MAX_SQUAD_NUMBER, clampSquadNumber,
 } from "@/lib/star/playerIdentity";
+import { DEFAULT_TOON_HEAD, TOON_HEAD_LABEL, hairStyleOfHead, type ToonHead } from "@/lib/star/style3d/toon/bodies";
+import { PHOTO_FACES } from "@/lib/star/faceStyle";
+import { NAME_REFUSED, refusedName, type NameField } from "@/lib/star/nameRules";
 import PortraitPicker from "./PortraitPicker";
+import HeadPicker from "./HeadPicker";
 
 interface Props {
   onComplete: (player: StarPlayer, clubs: string[], division: CareerDivision) => void;
@@ -105,6 +109,14 @@ const DEFAULT_PREFERRED_NUMBER = 9;
  */
 type SetupPane = "who" | "style";
 
+/** The photo screen waits for the photo revamp (card F3): photo faces are off
+ *  (PHOTO_FACES), so set-up is two screens. All its code stays, for that day. */
+const ASK_PHOTO = PHOTO_FACES;
+
+function NameRefused() {
+  return <div role="alert" data-name-refused className="mt-2 rounded-lg bg-red-950/70 px-3 py-2 text-center text-[13px] font-bold text-red-100">{NAME_REFUSED}</div>;
+}
+
 export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   const [step, setStep] = useState<1 | 2>(1);
   const [pane, setPane] = useState<SetupPane>("who");
@@ -113,7 +125,8 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
   const [nickname, setNickname] = useState("");
   const [skin, setSkin] = useState<SkinTone>(DEFAULT_SKIN_TONE);
   const [foot, setFoot] = useState<PreferredFoot>(DEFAULT_FOOT);
-  const [hairStyle, setHairStyle] = useState<HairStyle>(DEFAULT_HAIR_STYLE);
+  // The real 3D head, not a hair word (card F2: Shaved used to give a quiff).
+  const [head, setHead] = useState<ToonHead>(DEFAULT_TOON_HEAD);
   const [hairColour, setHairColour] = useState<HairColour>(DEFAULT_HAIR_COLOUR);
   const [preferredNumber, setPreferredNumber] = useState(DEFAULT_PREFERRED_NUMBER);
   const [nationality, setNationality] = useState("England");
@@ -172,7 +185,11 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
       selected.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
   }, [nationalityOpen]);
 
-  const canProceedWho = firstName.trim().length > 0 && lastName.trim().length > 0 && !nationalityOpen;
+  // Slurs and hate only (card F1); a cheeky name is fine.
+  const refused = refusedName({ first: firstName, last: lastName, nickname });
+  const canProceedWho = firstName.trim().length > 0 && lastName.trim().length > 0 && !nationalityOpen && !refused;
+
+  const ring = (f: NameField) => (refused === f ? "ring-4 ring-red-400" : "");
 
   const chooseNationality = (n: string) => {
     setNationality(n);
@@ -210,7 +227,9 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         startYear: STAR_FIFA_YEAR,
         preferredNumber,
         preferredFoot: foot,
-        hairStyle,
+        head3d: head,
+        // the old drawn figures still read a hair word: the one nearest the head
+        hairStyle: hairStyleOfHead(head),
         hairColour,
         // Omitted rather than stored empty, so "has no nickname" is one state
         // and not two — `displayName` only has to check truthiness.
@@ -235,7 +254,11 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
     );
   };
 
+  // each screen starts at its top (Continue sits low, so the next one opened scrolled down)
+  useEffect(() => { window.scrollTo(0, 0); }, [pane, step]);
+
   const flag = getFlagUrl(nationality);
+  const lastScreen = ASK_PHOTO ? step === 2 : pane === "style";
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-b from-emerald-900 to-emerald-950 text-white flex flex-col items-center py-3 px-3">
@@ -256,10 +279,9 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
             {step === 1 ? (pane === "who" ? "Who are you?" : "Your style") : "Your photo"}
           </h1>
           <div className="mt-1 text-[11px] text-emerald-300 font-bold">
-            {/* Three screens, counted as three: details, style, photo. The
-                count used to follow `step` (1-2), so details and style both
-                read "Step 1 of 2" (playtest, 22 Oct 2026). */}
-            Step {step === 2 ? 3 : pane === "who" ? 1 : 2} of 3
+            {/* The screens that are really there, counted: details, style, and
+                the photo when it is asked for (cards F3, F4). */}
+            Step {step === 2 ? 3 : pane === "who" ? 1 : 2} of {ASK_PHOTO ? 3 : 2}
             {step === 1 && (
               <span className="text-emerald-400/70"> · {pane === "who" ? "your details" : "your style"}</span>
             )}
@@ -277,7 +299,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 <input
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none"
+                  className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none ${ring("first")}`}
                   maxLength={20}
                 />
               </label>
@@ -286,11 +308,13 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 <input
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
-                  className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none"
+                  className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none ${ring("last")}`}
                   maxLength={20}
                 />
               </label>
             </div>
+
+            {(refused === "first" || refused === "last") && <NameRefused />}
 
             <label className="block mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1 text-center">
@@ -300,9 +324,10 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 placeholder="What the fans call you"
-                className="w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/40"
+                className={`w-full bg-white text-black text-center font-bold py-2.5 rounded-lg outline-none placeholder:font-normal placeholder:text-black/40 ${ring("nickname")}`}
                 maxLength={20}
               />
+              {refused === "nickname" && <NameRefused />}
               <div className="mt-1 text-center text-[10px] font-bold text-white/60">
                 Used instead of your name on the team sheet and in commentary.
               </div>
@@ -374,10 +399,10 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
         )}
 
         {step === 1 && pane === "style" && (
-          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-4 shadow-xl">
+          <div className="bg-gradient-to-b from-emerald-800 to-emerald-900 border border-emerald-600 rounded-2xl p-3 shadow-xl">
             <div>
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Skin tone</div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-8 gap-1.5">
                 {SKIN_TONES.map((t) => (
                   <button
                     key={t.id}
@@ -394,20 +419,12 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               </div>
             </div>
 
-            <div className="mt-4">
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Hair</div>
-              <div className="grid grid-cols-4 gap-2">
-                {HAIR_STYLES.map((h) => (
-                  <button
-                    key={h.id}
-                    onClick={() => setHairStyle(h.id)}
-                    className={`rounded-xl py-2.5 text-[12px] font-black uppercase tracking-wide transition ${
-                      hairStyle === h.id ? "bg-emerald-500 text-white ring-2 ring-emerald-300" : "bg-gray-800 text-white/70 hover:bg-gray-700"}`}
-                  >
-                    {h.label}
-                  </button>
-                ))}
-              </div>
+            <div className="mt-3">
+              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Your head</div>
+              <HeadPicker value={head} onPick={setHead} tone="setup" />
+              {/beard/i.test(TOON_HEAD_LABEL[head]) && (
+                <div className="mt-1 text-center text-[11px] font-bold text-white/75">You start at 16. The beard grows in from about 18.</div>
+              )}
               <div className="mt-2 grid grid-cols-4 gap-2">
                 {HAIR_COLOURS.map((h) => (
                   <button
@@ -423,7 +440,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred foot</div>
               <div className="grid grid-cols-2 gap-2">
                 {(["left", "right"] as const).map((f) => (
@@ -438,11 +455,11 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 ))}
               </div>
               <div className="mt-1 text-center text-[10px] font-bold text-white/60">
-                Permanent — you can&apos;t change this later.
+                You can&apos;t change this later.
               </div>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-3">
               <div className="text-[10px] font-black uppercase tracking-wider text-emerald-300 mb-1.5 text-center">Preferred squad number</div>
               <div className="flex items-center gap-2">
                 <button
@@ -464,7 +481,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
                 </button>
               </div>
               <div className="mt-1 text-center text-[10px] font-bold text-white/60">
-                A preference, not a promise — you&apos;ll wear what the club gives you until you&apos;ve earned it.
+                The club gives you a number. You earn this one.
               </div>
             </div>
           </div>
@@ -506,6 +523,15 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
           </div>
         )}
 
+        {/* What the button does (card F6: a new player landed on a free kick with no warning).
+            It never says he can fail, because a club always signs him. */}
+        {lastScreen && (
+          <div data-next-trial className="mt-4 rounded-xl border border-amber-400/70 bg-black/35 px-3 py-2.5 text-center">
+            <div className="text-[11px] font-black uppercase tracking-[0.14em] text-amber-300">Next: your trial</div>
+            <div className="mt-0.5 text-[14px] font-black leading-snug text-white">Five tests. A scout is watching.<br />Your first club is waiting.</div>
+          </div>
+        )}
+
         {/* Back bottom-left, Continue bottom-right, at the bottom of the screen on EVERY step
             (Mikey, 11 Nov 2026: the buttons moved between steps). On the first step Back
             leaves to the main menu. */}
@@ -527,7 +553,7 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               Continue →
             </button>
           )}
-          {step === 1 && pane === "style" && (
+          {step === 1 && pane === "style" && !lastScreen && (
             <button
               onClick={() => setStep(2)}
               className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
@@ -535,12 +561,12 @@ export default function ProfileSetup({ onComplete, onMainMenu }: Props) {
               Continue →
             </button>
           )}
-          {step === 2 && (
+          {lastScreen && (
             <button
               onClick={submit}
               className="flex-1 py-3 bg-emerald-500 hover:bg-emerald-400 rounded-xl font-black transition"
             >
-              ✓ Start Career
+              Start your trial →
             </button>
           )}
         </div>

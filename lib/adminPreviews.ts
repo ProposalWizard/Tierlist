@@ -8,6 +8,7 @@ export const ADMIN_PREVIEW: Record<string, string> = {
   "/star-retirement-dev": "/admin/previews/star-retirement-dev.webp",
   "/star-relgames-dev": "/admin/previews/star-relgames-dev.webp",
   "/star-goal-clips-dev": "/admin/previews/star-goal-clips-dev.webp",
+  "/star-celebrations-dev": "/admin/previews/star-celebrations-dev.webp",
   "/star-dev/media-lab": "/admin/previews/star-dev-media-lab.webp",
   "/star-training-dev": "/admin/previews/star-training-dev.webp",
   "/star-gallery-dev": "/admin/previews/star-gallery-dev.webp",

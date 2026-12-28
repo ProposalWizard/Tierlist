@@ -9,7 +9,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { bare, bubblePath, FACE_CLEAR, placeBubble, readSeconds, splitPages, tightWidth, wrapLines, type HeadOnStage } from "../../components/star/talk/talkText";
-import { answerWords, cutLines, type Piece } from "../../components/star/talk/talkLines";
+import { answerWords, CALLED, cutLines, type Piece } from "../../components/star/talk/talkLines";
 
 let fails = 0;
 const check = (ok: boolean, msg: string) => { if (!ok) { fails++; if (fails < 25) console.log("FAIL", msg); } else if (process.env.V) console.log("ok  ", msg); };
@@ -63,6 +63,23 @@ cut('You say: "Not tonight." He nods.', "you: Not tonight. | tell: He nods.");
 cut('"No worries." He asks the left back.', "say: No worries. | tell: He asks the left back.");
 cut('The sign on the door says: "BACK AT TWO"', 'tell: The sign on the door says: "BACK AT TWO"');
 cut("Nobody speaks for a while.", "tell: Nobody speaks for a while.");
+// somebody who is not in the picture says it: it stays with his name, never in the bubble of the man you talk to
+cut('"Is that him?" says an old man. "It is."', 'tell: "Is that him?" says an old man. "It is."');
+cut('"Is that him?" says an old man. Den looks round. "It is."', 'tell: "Is that him?" says an old man. Den looks round. | say: It is.');
+cut('"I hear he\'s on standby," says the woman behind the glass.', 'tell: "I hear he\'s on standby," says the woman behind the glass.');
+cut('"He\'s keen!" somebody shouts, and the whole room goes.', 'tell: "He\'s keen!" somebody shouts, and the whole room goes.');
+cut('"You\'ve got a TOP HALF," says one of them.', 'tell: "You\'ve got a TOP HALF," says one of them.');
+cut('"Well, he wouldn\'t say," says Mum. She doesn\'t put the phone down.', 'tell: "Well, he wouldn\'t say," says Mum. She doesn\'t put the phone down.');
+cut('An old man in a flat cap shouts, "Get rid!" "Ignore him," says Den.', 'tell: An old man in a flat cap shouts, "Get rid!" | say: Ignore him.');
+cut('"He\'s got a GAME," the man tells them.', 'tell: "He\'s got a GAME," the man tells them.');
+cut('"No," she says.', 'tell: "No," she says.', { names: ["Den"], she: false });
+cut('"Right," says the kit man, going past. "Other one."', "say: Right. Other one.");
+// somebody else does something, and then there are words: they are his, "he says" or not, until the man you talk to is back
+cut('The young lad looks at you. "Ta," he says. "Really." Den turns round. "Go on."', 'tell: The young lad looks at you. "Ta," he says. "Really." Den turns round. | say: Go on.');
+cut('Your mum\'s got the biscuits open. "Who\'s this one?"', 'tell: Your mum\'s got the biscuits open. "Who\'s this one?"');
+cut('Your mum\'s got the biscuits open. "Not now," he says.', "tell: Your mum's got the biscuits open. | say: Not now.");
+cut('Somebody asks him. "Nowhere," he says.', "tell: Somebody asks him. | say: Nowhere.");
+cut('Sandra puts her head round. "One more minute."', 'tell: Sandra puts her head round. "One more minute."', { names: ["Den"], others: ["Sandra"] });
 cut('"TEN OUT OF TEN" goes in the window.', 'tell: "TEN OUT OF TEN" goes in the window.');
 check(cutLines('"All right," he says, nodding.', den)[0]?.how === "nodding", "how he says it is kept for the body");
 const a = answerWords('"Go on then, feed me a hundred."');
@@ -71,7 +88,7 @@ const b = answerWords("Walk off.");
 check(b.said === null && b.does === "Walk off.", "an answer without quotes is done");
 
 // 5 ── the whole book
-const dir = "lib/star/life/book/arcs", fill = (s: string) => s.replace(/\{if [^}]+\}/g, "").replace(/\{else\}/g, " ").replace(/\{\/if\}/g, "").replace(/\{[a-z0-9]+\.name\}/gi, "Den Marsh").replace(/\{[^}]+\}/g, "Den");
+const dir = process.env.BOOK ?? "lib/star/life/book/arcs", fill = (s: string) => s.replace(/\{if [^}]+\}/g, "").replace(/\{else\}/g, " ").replace(/\{\/if\}/g, "").replace(/\{[a-z0-9]+\.name\}/gi, "Den Marsh").replace(/\{[^}]+\}/g, "Den");
 let texts = 0;
 const one = (t: string) => {
   texts++;
@@ -97,6 +114,48 @@ const walk = (o: unknown): void => {
   }
 };
 for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) walk(JSON.parse(readFileSync(`${dir}/${f}`, "utf8")));
+// 6 ── whose words: every quote in the book with "says somebody" by it goes to the right place. Everybody has his own name here
+//      (slot kitman = "Kitman"), and the one you talk to is the node's `who`. (BOOK=<folder> reads another copy of the book.)
+type Any = Record<string, any>;
+const V6 = "(?:says|said|asks|shouts|whispers|mutters|calls|yells|adds|replies|answers|tells (?:you|them|him|her))";
+const by6 = { of: 0, his: 0, others: 0, wrong: 0 }, wrong6: string[] = [];
+const nameOf = (slot: string) => `Zed${slot.replace(/[^a-z]/gi, "").toLowerCase()}`;
+const whose = (raw: string, slot: string, pick: string, at: string) => {
+  const t = raw.replace(/\{if [^}]+\}|\{\/if\}|\{else\}/g, " ").replace(/\{([a-z0-9]+)\.(?:name|short)\}/gi, (_, s) => nameOf(s)).replace(/\{[^}]+\}/g, "Seven").replace(/\s+/g, " ").trim();
+  const names = [nameOf(slot), `the ${slot}`, ...(CALLED[pick] ?? CALLED[slot] ?? [])], p = cutLines(t, { names, others: [...new Set(t.match(/Zed[a-z]+/g) ?? [])].filter((x) => x !== nameOf(slot)) });
+  if (process.env.DUMP) p.forEach((x, i) => { if (x.kind === "tell" && /"/.test(x.text)) console.log(`DUMP [${slot}] ${x.text.slice(0, 200)}`); });
+  const flat6 = (x: string) => ` ${x.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `, mine = flat6(p.filter((x) => x.kind === "say").map((x) => x.text).join(" "));
+  for (const m of t.matchAll(/"([^"]+)"/g)) {
+    const after = t.slice(m.index! + m[0].length), before = t.slice(0, m.index!);
+    // (counted from the front: is this really an opening mark?)
+    if ((before.match(/"/g) ?? []).length % 2) continue;
+    const a = new RegExp(`^,? (?:${V6} ([^.,!?"]+)|([a-z][^.,!?"]*?|Zed[a-z]+) ${V6}(?=[.,!?]| (?:to|into|from|through|at|again)\\b|$))`).exec(after), b = a ? null : new RegExp(`(?:^|[.!?"] )([^.!?"]+?) ${V6}[^.!?"]{0,30}[,:] $`).exec(before);
+    const who = (a?.[1] ?? a?.[2] ?? b?.[1])?.trim();
+    if (!who || /^(?:he|she|they) /i.test(who) || /\b(?:he|she|they|you|it|I)$/i.test(who) || /^(?:to|into|it|so|that|again|nothing|on|in|over|through) ?/.test(who)) continue;
+    const his = names.some((n) => who.toLowerCase().startsWith(n.toLowerCase()) || who.endsWith(` ${n}`)), shown = flat6(m[1]);
+    // (the same words twice in one text, "No," from both of them, cannot be told apart here)
+    if (flat6(t).split(shown).length > 2) continue;
+    by6.of++; by6[his ? "his" : "others"]++;
+    if (mine.includes(shown) !== his && !(his && p.some((x) => x.kind === "tell" && x.text.includes(m[1])) && !mine)) { by6.wrong++; wrong6.push(`${at} [${slot}] ${his ? "his words are not in his bubble" : `"${who}" is not in the picture`}: ${before.slice(-40)}${m[0]}${after.slice(0, 50)}`); }
+  }
+};
+const joinT = (v: unknown) => (Array.isArray(v) ? v : [v]).filter((x): x is string => typeof x === "string");
+for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+  const j = JSON.parse(readFileSync(`${dir}/${f}`, "utf8")) as Any;
+  for (const arc of (Array.isArray(j) ? j : [j]) as Any[]) for (const beat of (arc.beats ?? []) as Any[]) {
+    const e = beat.event as Any, pickOf = (s: string) => ([...(e.cast ?? []), ...(arc.cast ?? [])].find((x: Any) => x.slot === s)?.pick ?? s) as string;
+    const read = (o: unknown, slot: string): void => {
+      if (!o || typeof o !== "object") return;
+      if (Array.isArray(o)) { o.forEach((x) => read(x, slot)); return; }
+      const w = typeof (o as Any).who === "string" ? (o as Any).who : slot;
+      for (const [k, v] of Object.entries(o as Any)) if (["setup", "say", "outcome", "text"].includes(k) && joinT(v).length) joinT(v).forEach((t) => whose(t, w, pickOf(w), `${f}/${beat.id}`)); else read(v, w);
+    };
+    read(e, e.speaker ?? "");
+  }
+}
+if (process.env.V || by6.wrong) console.log(wrong6.slice(0, Number(process.env.N ?? 12)).join("\n"));
+console.log(`whose words: ${by6.of} quotes with a name by them, ${by6.his} said by the one you talk to, ${by6.others} by somebody who is not in the picture, ${by6.wrong} in the wrong place`);
+check(by6.wrong <= 0, `quotes in the wrong place: ${by6.wrong}`);
 check(texts > 3000, `the whole book was read (${texts} texts)`);
 
 console.log(fails ? `${fails} failed` : `talk words ok: ${spots} bubble places, ${texts} texts of the book`);

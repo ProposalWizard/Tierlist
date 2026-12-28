@@ -177,15 +177,15 @@ export function roomInfo(c: CareerState): RoomInfo {
   const greet = s.m < 12 * 60 ? "Morning" : s.m < 18 * 60 ? "Afternoon" : "Evening";
   let desk: string[], screen: RoomInfo["screen"];
   if (!nx) {
-    desk = [`${greet}. No more matches this season.`, "Enjoy the break. You've earned it."];
-    screen = { title: "SEASON OVER", lines: ["No more fixtures", "See you in pre-season"] };
+    desk = [`${greet}. No more matches this season.`, "Go home. I'm doing the carpets."];
+    screen = { title: "SEASON OVER", lines: ["No more fixtures", "See you next season"] };
   } else {
     const ha = nx.f.home ? "at home" : "away";
     const when = shortDate(dateOf(c, nx.day));
     const ko = hhmm(nx.ko);
     const daysTo = nx.day - s.d;
     const leaveDay = Math.floor(nx.leave / DAY_MINS);
-    const leave = now >= nx.leave ? "The coach is outside. It's time to go."
+    const leave = now >= nx.leave ? "The coach is outside. They're all on it. Go on."
       : leaveDay === s.d ? `You leave at ${hhmm(nx.leave)} today, so don't wander off.`
       : leaveDay === s.d + 1 ? `You leave tomorrow at ${hhmm(nx.leave)}.`
       : `You leave on ${shortDate(dateOf(c, leaveDay))} at ${hhmm(nx.leave)}.`;

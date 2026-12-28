@@ -34,7 +34,7 @@ function Page({ groups, accounts }: ResultOf<"accounts.list">) {
   const waiting = accounts.filter((a) => a.state !== "ok").map((a) => a.platform), told = useRef(false), was = useRef<View | null>(null), empty = !accounts.length && groups.length < 2;
   // Someone else put it away while you had it open, or the link is an old one: say so, don't just close.
   useEffect(() => { if (one) was.current = one; else if (open) { toast(was.current?.id === open ? `Someone just put ${was.current.name} away` : "That account isn't here any more"); shut(); } }, [open, one]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const a = accounts.find((x) => x.id === back.fresh[0]); if (!a || told.current) return; told.current = true; toast(back.fresh.length > 1 ? `${back.fresh.length} accounts connected` : `${a.name} is connected`); document.getElementById(`account-${a.id}`)?.scrollIntoView({ block: "center" }); }, [back.fresh, accounts]);
+  useEffect(() => { const a = accounts.find((x) => x.id === back.fresh[0]); if (!a || told.current) return; told.current = true; toast(back.fresh.length > 1 ? `${back.fresh.length} accounts connected` : `${a.name} is connected${a.handle ? ` as ${a.handle}` : ""}`); document.getElementById(`account-${a.id}`)?.scrollIntoView({ block: "center" }); }, [back.fresh, accounts]);
   return (
     <>
       <Top title="Accounts">{may.edit && <><Button onClick={() => setNaming("new")}>New group</Button>{!empty && <Button go icon={Plus} onClick={() => setAdd({})}>Add an account</Button>}</>}</Top>

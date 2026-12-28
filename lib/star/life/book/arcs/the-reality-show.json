@@ -2,7 +2,7 @@
  "id": "arc-the-reality-show",
  "title": "Eight weeks in a villa",
  "owner": "agent",
- "summary": "Your agent has been offered a lot of money for you to go on a reality show in the summer. Pre-season, the gaffer has seen it, or the agent finds you something smaller. A season on it's repeated, and a season after that they want you for the all-stars series.",
+ "summary": "Your agent rings from a treadmill. Eight weeks in a villa, in the summer, on the telly, and he's sort of said yes. There's a hammock. The gaffer didn't watch it. His daughter had it on, and he was in the room.",
  "size": "small",
  "about": {
   "who": [
@@ -40,37 +40,46 @@
  ],
  "vars": {
   "path": "none",
-  "mid": "none",
-  "ended": "none"
+  "mid": "none"
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-villa",
    "title": "The villa",
-   "text": "You did the reality show. People still shout your catchphrase at you in the street."
+   "text": "People still shout it at you out of vans. \"WHO MOVED IT?\""
   },
   {
    "id": "kept-it-football",
-   "title": "Kept it football",
-   "text": "You said no to the villa. Your agent still mentions the money."
+   "title": "In bed by twenty past ten",
+   "text": "You never did the villa. You know who moved the hammock, though."
   },
   {
    "id": "the-good-summer",
-   "title": "One more summer",
-   "text": "You went back to the villa for the all-stars, with the gaffer's blessing, and came back fitter than you left."
+   "title": "It's in his diary",
+   "text": "Two weeks in the summer. It's in the gaffer's diary. TWINS, it says."
+  },
+  {
+   "id": "one-night",
+   "title": "One night",
+   "text": "You fell in a pool, on the telly, for money. Your mum's kept it."
+  },
+  {
+   "id": "one-summer",
+   "title": "One summer",
+   "text": "You didn't go back. The gaffer watched it anyway. He was in the room."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "tvs-1-offer",
-   "title": "The villa",
+   "title": "He's sort of said yes",
    "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tvs-1-offer",
-    "title": "The villa",
+    "title": "He's sort of said yes",
     "category": "agent",
     "place": "home",
     "size": "small",
@@ -87,7 +96,7 @@
      ]
     },
     "setup": [
-     "{agent.name} rings, very excited, which is never good."
+     "{agent.name} rings. He's on a treadmill."
     ],
     "talk": {
      "start": "t1",
@@ -95,51 +104,79 @@
       "t1": {
        "who": "agent",
        "say": [
-        "\"A reality show. Summer, eight weeks in a villa, cameras everywhere. They'll pay six weeks of your wages. You'd miss two weeks of pre-season, tops.\""
+        "\"Big man! Look. Eight weeks, in a villa. Cameras, sunshine.\" He's puffing. \"You'd not have to do anything. You'd just be in a hammock.\""
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"Sign me up.\"",
-         "tone": "reckless",
-         "end": "yes"
-        },
-        {
-         "id": "gaffer",
-         "label": "\"The gaffer will kill me.\"",
+         "id": "telly",
+         "label": "\"What, on the telly?\"",
          "tone": "honest",
          "goto": "t2"
         },
         {
-         "id": "no",
-         "label": "\"No. I'm a footballer.\"",
-         "tone": "calm",
-         "end": "no"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "goto": "t2"
+         "id": "money",
+         "label": "\"What's the money?\"",
+         "tone": "confident",
+         "goto": "t3"
         }
        ]
       },
       "t2": {
        "who": "agent",
        "say": [
-        "\"The gaffer doesn't need to know till it airs.\""
+        "\"Yeah, in the summer! You're not DOING anything in the summer.\" The treadmill's speeding up. \"You'd miss a bit of running, first couple of weeks back. Come on. Nobody likes the running.\""
+       ],
+       "replies": [
+        {
+         "id": "gaffer",
+         "label": "\"What's the gaffer say?\"",
+         "tone": "honest",
+         "goto": "t4"
+        },
+        {
+         "id": "money",
+         "label": "\"What's the money?\"",
+         "tone": "confident",
+         "goto": "t3"
+        }
+       ]
+      },
+      "t3": {
+       "who": "agent",
+       "say": [
+        "\"Oh, it's a very good number. It's got a comma in it.\" He can hardly talk. \"Hang on. It might have two. I've not got my glasses on.\""
+       ],
+       "replies": [
+        {
+         "id": "gaffer",
+         "label": "\"What's the gaffer say?\"",
+         "tone": "honest",
+         "goto": "t4"
+        },
+        {
+         "id": "yes",
+         "label": "\"Go on, then.\"",
+         "tone": "reckless",
+         "end": "yes"
+        }
+       ]
+      },
+      "t4": {
+       "who": "agent",
+       "say": [
+        "The treadmill stops. \"Right. So, the thing is,\" he says. \"I've sort of said yes.\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Fine. Do it.\"",
+         "label": "\"Go on, then. Eight weeks.\"",
          "tone": "reckless",
          "end": "yes"
         },
         {
          "id": "no",
-         "label": "\"He does. No.\"",
-         "tone": "honest",
+         "label": "\"Well, sort of say no.\"",
+         "tone": "calm",
          "end": "no"
         }
        ]
@@ -148,29 +185,14 @@
      "ends": {
       "yes": [
        {
-        "text": "You spend the summer in a villa arguing about a hammock. You're back in pre-season a fortnight late and very brown.",
+        "text": "\"Good. Because they've done the hammock.\" He sends you a picture. It's got your number on it.",
         "effects": {
-         "moneyWeeks": 2,
-         "fame": 3,
-         "boss": -3,
-         "matchFitness": -6
+         "fame": 1
         },
         "npc": [
          {
           "slot": "agent",
-          "bond": 8
-         },
-         {
-          "slot": "manager",
-          "respect": -4,
-          "grudge": 4
-         }
-        ],
-        "remember": [
-         {
-          "slot": "manager",
-          "tag": "went-on-the-reality-show",
-          "strength": 2
+          "bond": 6
          }
         ],
         "arc": {
@@ -182,7 +204,10 @@
       ],
       "no": [
        {
-        "text": "\"Your loss. Literally.\" He sends you the figure in a text anyway.",
+        "text": "\"They've done the HAMMOCK,\" he says. He sends you a picture. It's got your number on it. He sends you the money as well. It has got a comma in it.",
+        "effects": {
+         "boss": 1
+        },
         "npc": [
          {
           "slot": "agent",
@@ -211,14 +236,13 @@
      }
     ]
    },
-   "hint": "Your agent has an offer",
+   "hint": "Your agent's on a treadmill",
    "cutscene": "cs-drive-call"
   },
   {
    "id": "tvs-1b-preseason",
-   "title": "Pre-season",
-   "stage": "screen",
-   "gameScreen": "contract",
+   "title": "His daughter had it on",
+   "stage": "3d",
    "after": {
     "beat": "tvs-1-offer",
     "weeks": [
@@ -228,9 +252,9 @@
    },
    "event": {
     "id": "arc-tvs-1b-preseason",
-    "title": "Pre-season",
+    "title": "His daughter had it on",
     "category": "agent",
-    "place": "training:corridor",
+    "place": "club:office",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -238,90 +262,102 @@
     "speaker": "manager",
     "trigger": {
      "when": [
-      "arrive:training",
-      "home:evening"
+      "arrive:training"
      ]
     },
-    "setup": [],
+    "setup": [
+     "Eight weeks in a villa. You're back a fortnight late, and you've gone the colour of a sideboard. There's a tablet on the gaffer's desk. It's stopped on you, in a hat, crying at a hammock."
+    ],
     "talk": {
-     "start": {
-      "if": "arc.path=='villa'",
-      "then": "v1",
-      "else": "n1"
-     },
+     "start": "v1",
      "nodes": {
       "v1": {
        "who": "manager",
-       "screen": "dial",
        "say": [
-        "{manager.name} has the tablet on his desk. It's paused on you in the villa, in a hat, crying about a hammock. \"I found out from my daughter.\""
+        "\"What's this?\" he says. \"My daughter had it on.\""
        ],
        "replies": [
         {
          "id": "sorry",
-         "label": "\"I'm sorry, gaffer. I'll be the fittest lad here by August.\"",
+         "label": "\"Yeah. Sorry, gaffer. I should've asked.\"",
          "tone": "humble",
-         "end": "sorry"
+         "goto": "v2",
+         "var": {
+          "mid": "sorry"
+         }
         },
         {
          "id": "calm",
-         "label": "\"It was eight weeks. I'm back now.\"",
+         "label": "\"It was only eight weeks.\"",
          "tone": "calm",
-         "end": "calm"
+         "goto": "v2",
+         "var": {
+          "mid": "calm"
+         }
         },
         {
          "id": "blame",
-         "label": "\"My agent said you'd been told.\"",
-         "tone": "confident",
-         "end": "blame"
+         "label": "\"My agent said he'd told you.\"",
+         "tone": "lie",
+         "goto": "v2",
+         "var": {
+          "mid": "blamed"
+         }
         },
         {
          "id": "fiery",
          "label": "\"It's my summer, gaffer.\"",
          "tone": "fiery",
-         "end": "fiery"
+         "goto": "v2",
+         "var": {
+          "mid": "fiery"
+         }
         }
-       ]
+       ],
+       "screen": "dial"
       },
-      "n1": {
-       "who": "agent",
+      "v2": {
+       "who": "manager",
        "say": [
-        "{agent.name} again. \"Fine. No villa. One night, then. A quiz show, Saturday teatime, celebrities against brainy people. Half a week's wages for an hour.\""
+        "{if arc.mid=='sorry'}\"Yeah. Well. Two weeks with the under-eighteens. Seven o'clock.\"{/if}",
+        "{if arc.mid=='calm'}\"Right. Under-eighteens. Seven o'clock. Two weeks.\"{/if}",
+        "{if arc.mid=='fiery'}\"And it's my team.\" He writes a seven on a bit of paper. \"Under-eighteens.\"{/if}",
+        "{if arc.mid=='blamed'}He rings him up, on speaker. \"I'm going into a tunnel,\" says {agent.short}. You can all hear the treadmill. \"Under-eighteens,\" says the gaffer. \"Seven o'clock.\"{/if}",
+        "He turns the tablet over, on its face. You're nearly at the door. \"Who moved the hammock?\" he says."
        ],
        "replies": [
         {
-         "id": "yes",
-         "label": "\"One hour. Go on.\"",
+         "id": "twins",
+         "label": "\"It was the twins.\"",
+         "tone": "honest",
+         "end": "twins"
+        },
+        {
+         "id": "room",
+         "label": "\"I thought your daughter had it on.\"",
          "tone": "confident",
-         "end": "quiz"
-        },
-        {
-         "id": "no",
-         "label": "\"I said I'm a footballer.\"",
-         "tone": "calm",
-         "end": "kept"
-        },
-        {
-         "id": "quiet",
-         "label": "Say nothing.",
-         "silent": true,
-         "end": "kept"
+         "end": "room"
         }
        ]
       }
      },
      "ends": {
-      "sorry": [
+      "twins": [
        {
-        "text": "He makes you do the bleep test on your own, twice. You do it. He writes something in his notebook and doesn't say what.",
+        "if": "arc.mid=='sorry'",
+        "text": "\"I KNEW it was the twins,\" he says.",
         "effects": {
-         "boss": 2,
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
+         "boss": 1,
          "energy": -6
         },
         "npc": [
          {
           "slot": "manager",
-          "respect": 4
+          "bond": 3,
+          "respect": 3
          }
         ],
         "remember": [
@@ -335,31 +371,23 @@
          "set": {
           "mid": "sorry"
          }
-        },
-        "cutscene": "cs-handshake"
-       }
-      ],
-      "calm": [
+        }
+       },
        {
-        "text": "\"Eight weeks I didn't have you.\" He lets it go, mostly.",
+        "if": "arc.mid=='blamed'",
+        "text": "\"I KNEW it was the twins,\" he says.",
         "effects": {
-         "boss": -1
-        },
-        "arc": {
-         "set": {
-          "mid": "calm"
-         }
-        },
-        "cutscene": "cs-drive-past"
-       }
-      ],
-      "blame": [
-       {
-        "text": "He rings your agent on speaker, in front of you. Your agent says he's in a tunnel and hangs up.",
-        "effects": {
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
          "boss": -2
         },
         "npc": [
+         {
+          "slot": "manager",
+          "bond": 1,
+          "respect": -2
+         },
          {
           "slot": "agent",
           "bond": -4,
@@ -378,16 +406,25 @@
          "set": {
           "mid": "blamed"
          }
-        },
-        "cutscene": "cs-park-walk"
-       }
-      ],
-      "fiery": [
+        }
+       },
        {
-        "text": "\"And it's my pre-season.\" You're on the bench for the first two games.",
+        "if": "arc.mid=='fiery'",
+        "text": "\"I KNEW it was the twins,\" he says.",
         "effects": {
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
          "boss": -3
         },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 1,
+          "respect": -2,
+          "grudge": 4
+         }
+        ],
         "remember": [
          {
           "slot": "manager",
@@ -400,42 +437,153 @@
           "mid": "fiery"
          }
         }
-       }
-      ],
-      "quiz": [
+       },
        {
-        "text": "You know who wrote the national anthem and nothing about rivers. The brainy people win by forty points. Your mum records it.",
+        "text": "\"I KNEW it was the twins,\" he says.",
         "effects": {
-         "fame": 1,
-         "moneyWeeks": 0.5
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
+         "boss": -1
         },
-        "arc": {
-         "set": {
-          "mid": "quiz"
-         }
-        }
-       }
-      ],
-      "kept": [
-       {
-        "text": "\"Footballer. Right.\" He sends a sad face and the fee in words, so you can see all the noughts.",
         "npc": [
          {
-          "slot": "agent",
-          "bond": -2,
-          "respect": 2
+          "slot": "manager",
+          "bond": 1,
+          "respect": -1
          }
         ],
         "remember": [
          {
-          "slot": "agent",
-          "tag": "turned-down-the-quiz-show",
-          "strength": 1
+          "slot": "manager",
+          "tag": "went-on-the-reality-show",
+          "strength": 2
          }
         ],
         "arc": {
          "set": {
-          "mid": "kept"
+          "mid": "calm"
+         }
+        }
+       }
+      ],
+      "room": [
+       {
+        "if": "arc.mid=='sorry'",
+        "text": "\"It was ON,\" he says. \"I was in the room.\" At dinner there's a note by your plate. WAS IT THE TWINS.",
+        "effects": {
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
+         "boss": 1,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "came-back-from-the-villa-and-ran",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "sorry"
+         }
+        }
+       },
+       {
+        "if": "arc.mid=='blamed'",
+        "text": "\"It was ON,\" he says. \"I was in the room.\" At dinner there's a note by your plate. WAS IT THE TWINS.",
+        "effects": {
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -1
+         },
+         {
+          "slot": "agent",
+          "bond": -4,
+          "respect": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "blamed-the-agent-for-the-villa",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "blamed"
+         }
+        }
+       },
+       {
+        "if": "arc.mid=='fiery'",
+        "text": "\"It was ON,\" he says. \"I was in the room.\" At dinner there's a note by your plate. WAS IT THE TWINS.",
+        "effects": {
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -1,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-the-villa-summer-was-mine",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "fiery"
+         }
+        }
+       },
+       {
+        "text": "\"It was ON,\" he says. \"I was in the room.\" At dinner there's a note by your plate. WAS IT THE TWINS.",
+        "effects": {
+         "fame": 3,
+         "moneyWeeks": 2,
+         "matchFitness": -6,
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager"
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "went-on-the-reality-show",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "calm"
          }
         }
        }
@@ -455,29 +603,32 @@
      }
     ]
    },
-   "hint": "Somebody wants a word about the summer"
+   "hint": "The gaffer's got something on his tablet",
+   "requires": [
+    "!thisSeason",
+    "arc.path=='villa'"
+   ]
   },
   {
    "id": "tvs-2-repeat",
-   "title": "The repeat",
+   "title": "That's your hammock",
    "stage": "phone",
    "after": {
     "beat": "tvs-1-offer",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     2,
+     6
     ]
    },
    "n": 2,
    "event": {
     "id": "arc-tvs-2-repeat",
-    "title": "The repeat",
+    "title": "That's your hammock",
     "category": "agent",
     "place": "home",
     "size": "small",
     "rarity": "callback",
-    "template": "talk-scene",
-    "screen": "card",
+    "template": "text-thread",
     "speaker": "agent",
     "trigger": {
      "when": [
@@ -485,128 +636,151 @@
      ]
     },
     "setup": [
-     "{if arc.path=='villa'}A season on. The show is being repeated. The dressing room watches your hammock argument on the coach to an away game, twice.{/if}",
-     "{if arc.path=='no'}A season on. The show is back, and the man who took your place in the villa is now more famous than you.{/if}"
+     "The villa's on the telly. There's a weatherman in your hammock. {agent.name}'s been texting you since the adverts."
     ],
-    "choices": [
-     {
-      "id": "own",
-      "label": "{if arc.path=='villa'}Do the catchphrase for them.{/if}{if arc.path=='no'}Watch it with the lads.{/if}",
-      "tone": "confident",
-      "outcomes": [
-       {
-        "if": "arc.path=='villa'",
-        "text": "The coach goes up. Somebody prints it on a T-shirt.",
-        "effects": {
-         "team": 2,
-         "fame": 1
-        },
-        "arc": {
-         "end": "the-villa",
-         "set": {
-          "ended": "the-villa"
-         },
-         "next": "tvs-3-allstars",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "He's got a clothing line now, and a podcast about the hammock.",
-        "effects": {
-         "boss": 2
-        },
-        "npc": [
-         {
-          "slot": "agent",
-          "bond": -2
-         }
-        ],
-        "arc": {
-         "end": "kept-it-football",
-         "set": {
-          "ended": "kept-it-football"
-         },
-         "next": "tvs-3-allstars",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     },
-     {
-      "id": "hide",
-      "label": "{if arc.path=='villa'}Put your hood up.{/if}{if arc.path=='no'}Turn it off.{/if}",
-      "tone": "calm",
-      "outcomes": [
-       {
-        "if": "arc.path=='villa'",
-        "text": "They do the catchphrase for you.",
-        "effects": {
-         "team": 2,
-         "fame": 1
-        },
-        "arc": {
-         "end": "the-villa",
-         "set": {
-          "ended": "the-villa"
-         },
-         "next": "tvs-3-allstars",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       },
-       {
-        "text": "You turn it off and go to bed at ten.",
-        "effects": {
-         "boss": 2
-        },
-        "arc": {
-         "end": "kept-it-football",
-         "set": {
-          "ended": "kept-it-football"
-         },
-         "next": "tvs-3-allstars",
-         "afterWeeks": [
-          40,
-          60
-         ]
-        }
-       }
-      ]
-     }
-    ],
+    "choices": [],
     "callbacks": [],
     "cast": [
      {
       "slot": "agent",
       "pick": "agent"
      }
-    ]
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "agent",
+       "say": [
+        "\"are you watching\"",
+        "\"mate thats YOUR hammock\"",
+        "\"hes got his own hats now\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who moved it?\"",
+         "tone": "honest",
+         "goto": "w2"
+        },
+        {
+         "id": "bed",
+         "label": "\"No, I'm asleep\"",
+         "tone": "calm",
+         "goto": "w3"
+        }
+       ]
+      },
+      "w2": {
+       "who": "agent",
+       "say": [
+        "\"so you ARE watching\"",
+        "\"it was the twins\"",
+        "\"look they want a footballer for one night\"",
+        "\"you'd only have to fall in the pool\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"One night\"",
+         "tone": "confident",
+         "end": "own"
+        },
+        {
+         "id": "no",
+         "label": "\"No\"",
+         "tone": "calm",
+         "end": "hide"
+        }
+       ]
+      },
+      "w3": {
+       "who": "agent",
+       "say": [
+        "\"yeah so is he\"",
+        "\"oh hang on\"",
+        "\"somebodys moved it\""
+       ],
+       "replies": [
+        {
+         "id": "who",
+         "label": "\"Who?\"",
+         "tone": "honest",
+         "goto": "w2"
+        },
+        {
+         "id": "night",
+         "label": "\"Night, {agent.short}\"",
+         "tone": "calm",
+         "end": "hide"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "own": [
+       {
+        "text": "You fall in the pool. It's the bit they show. In the morning somebody's left a rubber ring on your peg.",
+        "effects": {
+         "fame": 3,
+         "moneyWeeks": 0.5,
+         "boss": -2,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "one-night"
+        }
+       }
+      ],
+      "hide": [
+       {
+        "text": "You put your phone in a drawer. You watch the rest of it. You're in bed for twenty past ten.",
+        "effects": {
+         "boss": 2,
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "kept-it-football"
+        }
+       }
+      ]
+     }
+    }
    },
-   "hint": "A season on, the show is back on telly"
+   "hint": "The villa's on the telly",
+   "requires": [
+    "!thisSeason",
+    "arc.path=='no'"
+   ]
   },
   {
    "id": "tvs-3-allstars",
-   "title": "The all-stars",
+   "title": "The twins are doing it",
    "stage": "phone",
    "after": {
-    "beat": "tvs-2-repeat",
-    "seasons": [
-     1,
-     1
+    "beat": "tvs-1b-preseason",
+    "weeks": [
+     5,
+     12
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-tvs-3-allstars",
-    "title": "The all-stars",
+    "title": "The twins are doing it",
     "category": "agent",
     "place": "home:sofa",
     "size": "small",
@@ -616,92 +790,86 @@
     "speaker": "agent",
     "trigger": {
      "when": [
-      "home:evening",
-      "arrive:training"
+      "home:evening"
      ]
     },
     "setup": [
-     "{if arc.path=='villa'}{agent.name} rings. \"The all-stars series. Everyone from the old villas, one summer, twice the money. They asked for you by name. And the hammock.\"{/if}",
-     "{if !arc.path=='villa'}{agent.name} rings. \"The lad who took your place in the villa is doing the all-stars. They want a footballer for one night, keepy-up by the pool.\"{/if}",
-     "{if arc.mid=='sorry'}Last time you ran the bleep test twice to make it up to the gaffer.{/if}{if arc.mid=='blamed'}Last time the gaffer rang him on speaker.{/if}"
+     "{agent.name} rings, from the treadmill.",
+     "\"Big man! They want you back. The all-stars, two weeks in the summer. The twins are doing it.\" He's puffing. \"Look, I've not said anything. I've sort of said maybe.\""
     ],
     "choices": [
      {
       "id": "ask",
-      "label": "Ask the gaffer before you say anything.",
+      "label": "\"I'll have to ask the gaffer.\"",
       "tone": "humble",
       "outcomes": [
        {
-        "if": "arc.mid=='sorry'",
-        "text": "{manager.short} reads the dates. \"Four weeks, not eight. And you do the bleep test on day one.\" You go. You come back fit.",
+        "if": "arc.mid=='fiery' || arc.mid=='blamed'",
+        "text": "\"No,\" says the gaffer. He goes back to his papers. You're nearly at the door. \"Are the twins doing it?\"",
         "effects": {
-         "fame": 2,
-         "moneyWeeks": 2
+         "boss": 2
         },
         "npc": [
          {
           "slot": "manager",
-          "bond": 4,
-          "respect": 4
+          "respect": 2
+         },
+         {
+          "slot": "agent",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "one-summer"
+        }
+       },
+       {
+        "text": "\"Are the twins doing it?\" says the gaffer. He gets his diary out. He writes it in, both weeks, in capitals.",
+        "effects": {
+         "boss": 1,
+         "fame": 2,
+         "moneyWeeks": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "respect": 3
+         },
+         {
+          "slot": "agent",
+          "bond": 3
          }
         ],
         "arc": {
          "end": "the-good-summer"
-        }
-       },
-       {
-        "if": "arc.path=='villa'",
-        "text": "\"You're asking me this time?\" He says no. You don't go, and the hammock gets a new man.",
-        "effects": {
-         "boss": 2
-        },
-        "arc": {
-         "end": "kept-it-football"
-        }
-       },
-       {
-        "text": "\"One night by a pool? Go. Don't fall in.\" You fall in. It's the most watched bit of the series.",
-        "effects": {
-         "fame": 2
-        },
-        "arc": {
-         "end": "the-villa"
         }
        }
       ]
      },
      {
       "id": "no",
-      "label": "\"Tell them no. For good this time.\"",
+      "label": "\"Sort of say no.\"",
       "tone": "calm",
       "outcomes": [
        {
-        "if": "arc.path=='villa'",
-        "text": "\"For good,\" he says, like he's writing it down. They still repeat the first one every summer.",
+        "text": "\"They'll be gutted,\" he says. \"The twins cried.\" The treadmill stops. \"I'll tell you who I could ring,\" he says. \"That weatherman.\"",
         "effects": {
-         "team": 1,
-         "fame": 2
+         "boss": 1,
+         "team": 1
         },
         "npc": [
          {
+          "slot": "agent",
+          "bond": -2
+         },
+         {
           "slot": "manager",
-          "respect": -2
+          "respect": 2
          }
         ],
         "arc": {
          "end": "the-villa"
-        }
-       },
-       {
-        "text": "He sighs down the phone. \"You're the only client I've got who costs me money by being sensible.\"",
-        "npc": [
-         {
-          "slot": "agent",
-          "respect": 4
-         }
-        ],
-        "arc": {
-         "end": "kept-it-football"
         }
        }
       ]
@@ -719,7 +887,10 @@
      }
     ]
    },
-   "hint": "The villa people haven't finished with you"
+   "hint": "Your agent's back on the treadmill",
+   "requires": [
+    "arc.path=='villa'"
+   ]
   }
  ]
 }

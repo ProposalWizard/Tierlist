@@ -1,8 +1,8 @@
 {
  "id": "arc-the-superfan",
- "title": "The tattoo",
+ "title": "It's the nose",
  "owner": "fan",
- "summary": "The season ticket by the tunnel has had your face tattooed on his calf. He wants you to see it. He'll be at every away game. You promise to come to his sixtieth. A season on, it's his birthday.",
+ "summary": "{fan.short} from the season tickets has had your face done on his calf. It looks like your mum. He's sixty, Saturday week, and he'd like you to come. He's not told anybody, he says.",
  "size": "medium",
  "about": {
   "who": [
@@ -36,26 +36,27 @@
  ],
  "vars": {
   "path": "none",
-  "went": 0
+  "went": 0,
+  "nose": 0
  },
  "clocks": [],
  "ends": [
   {
    "id": "the-sixtieth",
-   "title": "His sixtieth",
-   "text": "A fan had your face tattooed on his leg, and you went to his sixtieth."
+   "title": "Who's the other fella?",
+   "text": "There's a photo of the two of you up behind the bar at the social club. It's you, and him, and the leg. People ask him who the other fella is."
   },
   {
    "id": "the-calf",
-   "title": "On his calf",
-   "text": "Your face is on a man's calf. You've seen it once."
+   "title": "Ears next",
+   "text": "Your face is on a man's calf. It was your mum, and then it was your dad. He's having the ears done next."
   }
  ],
  "promises": {
   "p-sixtieth": {
    "id": "p-sixtieth",
    "to": "fan",
-   "text": "Go to {fan.short}'s sixtieth at the social club",
+   "text": "Go to {fan.short}'s sixtieth, for ten minutes",
    "due": {
     "weeks": [
      1,
@@ -68,10 +69,10 @@
      "go"
     ]
    },
-   "dueText": "The Saturday night after next",
-   "remind": "\"Saturday. Social club. Eight. There's a buffet.\"",
+   "dueText": "Saturday week, the social club",
+   "remind": "\"Saturday. Social club. Eight o'clock. There's a buffet.\"",
    "kept": {
-    "text": "You said you'd go to his sixtieth.",
+    "text": "You said ten minutes. They had to ask you to go home.",
     "npc": [
      {
       "slot": "fan",
@@ -80,7 +81,7 @@
     ]
    },
    "broken": {
-    "text": "You said you'd go to his sixtieth.",
+    "text": "You said ten minutes. There was a banner.",
     "npc": [
      {
       "slot": "fan",
@@ -100,7 +101,7 @@
   "p-sixtieth-try": {
    "id": "p-sixtieth-try",
    "to": "fan",
-   "text": "Try to get to {fan.short}'s sixtieth",
+   "text": "Try and get to {fan.short}'s sixtieth",
    "due": {
     "weeks": [
      1,
@@ -113,9 +114,9 @@
      "go"
     ]
    },
-   "dueText": "The Saturday night after next",
+   "dueText": "Saturday week, the social club",
    "kept": {
-    "text": "You said you'd try, and you walked in. He'd told nobody, in case.",
+    "text": "You said you'd try, and you went in. He'd told everybody you would.",
     "npc": [
      {
       "slot": "fan",
@@ -125,7 +126,7 @@
     ]
    },
    "broken": {
-    "text": "\"Said you'd try. I kept a chair.\"",
+    "text": "\"He said he'd try,\" he told them. There was a banner.",
     "npc": [
      {
       "slot": "fan",
@@ -146,12 +147,12 @@
  "beats": [
   {
    "id": "fan-1",
-   "title": "His calf",
+   "title": "Four hours",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fan-1",
-    "title": "His calf",
+    "title": "Four hours",
     "category": "fans",
     "place": "stadium:car-park",
     "size": "medium",
@@ -168,7 +169,7 @@
      ]
     },
     "setup": [
-     "{fan.name}, the season ticket by the tunnel, is waiting by the players' car park with his trouser leg rolled up. Your face is on his calf, in colour. It looks a bit like you."
+     "{fan.name}'s waiting by the players' cars with one trouser leg rolled up. It's your face, on his calf, in colour. It looks like your mum."
     ],
     "talk": {
      "start": "t1",
@@ -176,20 +177,20 @@
       "t1": {
        "who": "fan",
        "say": [
-        "\"Four hours. I went to the man who did the badge on my back. Do you like it? Be honest.\""
+        "\"Four hours, that took,\" he says. \"I had to lie on my front.\" He turns his foot, so you get the light on it. \"Go on. Be honest.\""
        ],
        "replies": [
         {
          "id": "love",
-         "label": "\"I love it.\"",
+         "label": "\"It's brilliant.\"",
          "tone": "kind",
          "goto": "t2"
         },
         {
          "id": "honest",
-         "label": "\"It's got my nose wrong.\"",
+         "label": "\"Is that my nose?\"",
          "tone": "honest",
-         "goto": "t2"
+         "goto": "t3"
         },
         {
          "id": "why",
@@ -199,7 +200,7 @@
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Have a proper look at it.",
          "silent": true,
          "goto": "t2"
         }
@@ -208,12 +209,12 @@
       "t2": {
        "who": "fan",
        "say": [
-        "\"I'm sixty the Saturday after next. Social club. Would you come? Ten minutes. I'll tell no one.\""
+        "\"Anyway. I'm sixty, Saturday week,\" he says. \"Social club. You'd not have to stop long. I've not told anybody.\" There's a woman sat in his car with the window down. \"Oh, he's told everybody,\" she says."
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"I'll come. I promise.\"",
+         "label": "\"I'll come. Ten minutes.\"",
          "tone": "kind",
          "end": "promised",
          "promise": "p-sixtieth"
@@ -226,12 +227,35 @@
          "promise": "p-sixtieth-try"
         }
        ]
+      },
+      "t3": {
+       "who": "fan",
+       "say": [
+        "\"You what? What's wrong with it?\" he says. He looks at you, and he looks at the leg, and he looks at you. \"He had a photo,\" he says."
+       ],
+       "replies": [
+        {
+         "id": "fine",
+         "label": "\"Nothing. It's a good nose.\"",
+         "tone": "kind",
+         "goto": "t2"
+        },
+        {
+         "id": "not",
+         "label": "\"It's not mine, though.\"",
+         "tone": "honest",
+         "goto": "t2",
+         "var": {
+          "nose": 1
+         }
+        }
+       ]
       }
      },
      "ends": {
       "promised": [
        {
-        "text": "He's told forty people by Sunday. The social club orders more sausage rolls.",
+        "text": "\"Ten minutes!\" he tells the woman in the car. He holds all his fingers up, to show her.",
         "effects": {
          "fans": 2
         },
@@ -257,7 +281,7 @@
       ],
       "maybe": [
        {
-        "text": "\"Course.\" He rolls his trouser leg back down.",
+        "text": "\"He's going to try,\" he tells the woman in the car. \"You said that about the bathroom,\" she says.",
         "npc": [
          {
           "slot": "fan",
@@ -273,7 +297,7 @@
       ],
       "why": [
        {
-        "text": "\"Because you're mine,\" he says, and rolls his trouser leg down, and goes home.",
+        "text": "\"Why what?\" he says. He rolls his trouser leg down. It gets stuck on your chin, and he has to have another go.",
         "npc": [
          {
           "slot": "fan",
@@ -305,11 +329,11 @@
      }
     ]
    },
-   "hint": "A fan wants to show you something"
+   "hint": "A fan's got his trouser leg rolled up"
   },
   {
    "id": "fan-2",
-   "title": "The social club",
+   "title": "Ten minutes",
    "stage": "3d",
    "after": {
     "beat": "fan-1",
@@ -321,7 +345,7 @@
    "n": 2,
    "event": {
     "id": "arc-fan-2",
-    "title": "The social club",
+    "title": "Ten minutes",
     "category": "fans",
     "place": "town:social-club",
     "size": "medium",
@@ -334,11 +358,11 @@
       "home:evening"
      ],
      "requires": [
-      "promise(p-sixtieth)"
+      "promise(p-sixtieth) || promise(p-sixtieth-try)"
      ]
     },
     "setup": [
-     "Saturday night. The social club has a banner with your face on it, copied from his calf. You can see the car park from your car."
+     "Saturday night. There's a banner up outside the social club, with your face on it. They've done it off the leg, so it's your mum again. You've been sat in the car park for ten minutes."
     ],
     "choices": [
      {
@@ -347,10 +371,11 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "The room goes silent and then very loud. You stay an hour, not ten minutes. His wife cries. He shows his calf to you again, next to your actual face, for a photo.",
+        "text": "It goes dead quiet, and then it goes very loud. He gets his leg up on a chair, next to your face, and a hundred people look at you, and then at the leg. \"It's the nose,\" says somebody. You're still there when they put the lights on.",
         "effects": {
          "fans": 4,
-         "fame": 1
+         "fame": 1,
+         "energy": -8
         },
         "npc": [
          {
@@ -380,7 +405,7 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "You drive home. On Monday there's a slice of birthday cake in clingfilm on your car windscreen with no note.",
+        "text": "On Monday there's a slice of cake on your windscreen, in cling film. It's got one of your ears on it.",
         "effects": {
          "fans": -1
         },
@@ -419,25 +444,25 @@
      }
     ]
    },
-   "hint": "His sixtieth at the social club"
+   "hint": "Saturday night, the social club"
   },
   {
    "id": "fan-3",
-   "title": "The away end",
-   "stage": "phone",
+   "title": "He's had it done again",
+   "stage": "3d",
    "after": {
     "beat": "fan-1",
-    "seasons": [
-     1,
-     1
+    "weeks": [
+     8,
+     14
     ]
    },
    "n": 3,
    "event": {
     "id": "arc-fan-3",
-    "title": "The away end",
+    "title": "He's had it done again",
     "category": "fans",
-    "place": "away:stadium",
+    "place": "stadium:pitch",
     "size": "medium",
     "rarity": "callback",
     "template": "talk-scene",
@@ -449,18 +474,18 @@
      ]
     },
     "setup": [
-     "A season on. A long away trip on a Tuesday, three hundred in the away end. He's at the front, trouser leg rolled up in the rain.",
-     "{if arc.went==1}The photo from his sixtieth is his profile picture.{/if}"
+     "{if !sameClub}You've got a new club. {fan.short}'s come all this way.{/if}",
+     "The whistle's gone. {fan.short}'s down at the front with his leg up on the wall. He's had the nose done again. It's bigger.{if arc.nose==1} \"BETTER?\" he shouts.{/if}"
     ],
     "choices": [
      {
       "id": "clap",
-      "label": "Go over and clap him.",
+      "label": "Go over and have a look.",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.went==1",
-        "text": "He holds his calf up to the fence. You hold your face next to it for the photographers.",
+        "text": "It looks like your dad now. \"Yeah, he says it'll settle,\" says {fan.short}. The whole row's got their phones out. They want you to put your face next to it.",
         "effects": {
          "fans": 3
         },
@@ -472,11 +497,10 @@
         ],
         "arc": {
          "end": "the-sixtieth"
-        },
-        "cutscene": "cs-handshake"
+        }
        },
        {
-        "text": "He claps back. It's still your face on his calf.",
+        "text": "It looks like your dad now. \"Well, we had a do,\" says {fan.short}. \"For my sixtieth. There was a banner.\" He rolls his trouser leg down.",
         "effects": {
          "fans": 1
         },
@@ -488,19 +512,18 @@
         ],
         "arc": {
          "end": "the-calf"
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      },
      {
       "id": "tunnel",
-      "label": "Head straight down the tunnel.",
+      "label": "Wave, and keep walking.",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.went==1",
-        "text": "He waves at your back.",
+        "text": "He waves the leg. It takes two of them to hold him up.",
         "effects": {
          "fans": 3
         },
@@ -519,11 +542,10 @@
         ],
         "arc": {
          "end": "the-sixtieth"
-        },
-        "cutscene": "cs-tunnel"
+        }
        },
        {
-        "text": "He rolls his trouser leg down.",
+        "text": "He's still got it up on the wall when they turn the lights off.",
         "npc": [
          {
           "slot": "fan",
@@ -532,8 +554,7 @@
         ],
         "arc": {
          "end": "the-calf"
-        },
-        "cutscene": "cs-tunnel"
+        }
        }
       ]
      }
@@ -546,7 +567,7 @@
      }
     ]
    },
-   "hint": "A season on, the fan"
+   "hint": "{fan.short}'s got his leg up on the wall"
   }
  ]
 }

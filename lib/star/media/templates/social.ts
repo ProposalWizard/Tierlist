@@ -48,7 +48,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   {
     id: "fan-hattrick", archetype: "fan", events: ["hat-trick", "four-goals", "five-goals"],
     requires: ["short"],
-    body: "{short|caps}!!!! get in!!! best in the league and its not close",
+    body: "{short|caps}!!!! get in!!! best in the league. fight me",
     weight: 4,
   },
   {
@@ -58,7 +58,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   },
   {
     id: "fan-screamer", archetype: "fan", events: ["screamer", "special-goal"],
-    body: "have you SEEN that goal. rewind it. again. again",
+    body: "have you SEEN that goal. have you though. ring your dad",
     weight: 3,
   },
   {
@@ -85,7 +85,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   },
   {
     id: "fan-comeback", archetype: "fan", events: ["comeback"], requires: ["deficit"],
-    body: "{deficit} down at half time and we won. this club will kill me",
+    body: "{deficit} down. {deficit} DOWN. and we won. this club will kill me",
     weight: 3,
   },
   {
@@ -116,7 +116,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   },
   {
     id: "fan-relegated-4", archetype: "fan", events: ["relegated"], frames: ["lament"],
-    body: "still here. still going. always will be 💔",
+    body: "renewed my season ticket. dont ask me why 💔",
     weight: 3,
   },
   {
@@ -131,7 +131,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   },
   {
     id: "fan-debut", archetype: "fan", events: ["debut", "club-debut"],
-    body: "remember the name. absolutely remember the name",
+    body: "who is THIS. who is this lad. why has nobody told me",
   },
   {
     id: "fan-milestone", archetype: "fan", tags: ["milestone"], requires: ["milestone"],
@@ -292,7 +292,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   },
   {
     id: "self-goal-video", archetype: "teammate", tags: ["goal"], subject: "you", requires: ["short"],
-    body: "what a finish brother 🎥🔥",
+    body: "had to post this one 🎥🔥",
     graphic: "goalVideo", weight: 2,
   },
   {
@@ -362,13 +362,23 @@ export const SOCIAL_TEMPLATES: Template[] = [
   },
   {
     id: "meme-collapse", archetype: "meme", events: ["collapse", "hammered"], frames: ["joke"],
-    body: "nobody:\n{club} at 2-0 up:",
+    body: "nobody:\n{club} defending:",
     weight: 2,
   },
   {
     id: "meme-manager", archetype: "meme", tags: ["manager"], frames: ["joke"],
     body: "{manager} clearing his desk like:",
     graphic: "thumbnail",
+  },
+  {
+    id: "meme-hooked", archetype: "meme", events: ["hooked"], subject: "you", requires: ["short"],
+    body: "{short} on the bench like 🧍",
+    weight: 3,
+  },
+  {
+    id: "meme-hooked-2", archetype: "meme", events: ["hooked"], subject: "you", requires: ["short"],
+    body: "{short} seeing his own number go up:\n\n🙂\n😐\n😑",
+    weight: 3,
   },
   {
     id: "meme-generic", archetype: "meme", frames: ["joke", "mock"],
@@ -379,7 +389,7 @@ export const SOCIAL_TEMPLATES: Template[] = [
   // ── The kids ─────────────────────────────────────────────────────────────
   {
     id: "fan-wonderkid", archetype: "fan", events: ["wonderkid-hype"], requires: ["player"],
-    body: "everyone needs to see this {player} kid at {club} play, remember the name",
+    body: "been telling everyone about this {player} kid at {club}. nobody listens to me",
     weight: 2,
   },
 ];

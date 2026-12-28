@@ -21,3 +21,4 @@ RUL-ENG-005 | The real match (app/star-dev/page.tsx) is the only screen that mou
 RUL-ENG-006 | Shared mechanics, not a shared picture: a mode keeps the real ball and picks what is on the pitch with scene. | engine
 RUL-ENG-007 | The match engine may change; the engine-warn hook warns Claude and never stops to ask the person (Mikey, 25 Oct 2026). | engine,team,rule
 RUL-ENG-008 | Every gameplay change must reach every test page, training and the trial the same day; only a marked, named difficulty may differ (trial/training free-kick keeper). | ui,rule,engine
+RUL-ENG-009 | Casino Goalie Mode keeps its own ball (you are the keeper, which the match engine does not offer) and has one paid go a week, the stake a tenth of your weekly wage, at best about 1.2 weeks' wages. | engine,economy

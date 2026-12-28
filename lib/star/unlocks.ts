@@ -50,7 +50,7 @@ import { PACKED_APP } from "../app/packed";
  * A save part-way through the v0.24 order (no `gameFirst`) keeps that order.
  */
 import type { CareerState, CareerUnlocks } from "./types";
-import { LIFESTYLE_ITEMS, LIFESTYLE_ALL_LEVELS } from "./shopData";
+import { SHOP_ITEMS } from "./shopData";
 import { storyLockHint } from "./story";
 import { MONEY_SIGN } from "./money";
 
@@ -362,8 +362,7 @@ export function stepsFor(c: Pick<CareerState, "unlocks">): FirstStep[] {
 
 /** What your first phone costs in the shop. */
 export function phonePrice(): number {
-  const lv = LIFESTYLE_ALL_LEVELS.filter((i) => (i.baseId ?? i.id) === "phone").sort((a, b) => (a.level ?? 0) - (b.level ?? 0))[0];
-  return lv?.price ?? LIFESTYLE_ITEMS.find((i) => i.id === "phone")?.price ?? 0;
+  return SHOP_ITEMS.find((i) => i.baseId === "phone")?.price ?? 0;
 }
 
 /** How much more money the first phone needs (0 = you can buy it now). */
@@ -442,7 +441,7 @@ export function styleUnlockStar(base: string, lifestyleValue: number = valueOf(b
 }
 
 function valueOf(base: string): number {
-  return LIFESTYLE_ITEMS.find((i) => i.id === base)?.lifestyleValue ?? 0;
+  return SHOP_ITEMS.find((i) => i.baseId === base)?.lifestyleValue ?? 0;
 }
 
 /** The star rating needed for this item, or null when it is open. */

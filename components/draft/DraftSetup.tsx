@@ -1,4 +1,5 @@
 "use client";
+import { notGuest } from "@/lib/guest/config";
 import { usePreview } from "@/lib/siteLook/usePreview";
 import { customReasons, isRanked } from "@/lib/draft/ranked";
 import { useState, useEffect, useRef, type ReactNode } from "react";
@@ -202,7 +203,7 @@ export default function DraftSetup({ onStart, onCreateRoom, onJoinRoom, teamName
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(({ data: { user } }) => {
-      setIsSignedIn(!!user);
+      setIsSignedIn(!!notGuest(user));
     });
   }, []);
 

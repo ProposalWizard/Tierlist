@@ -18,7 +18,7 @@ Harry: *"those devlog shorts look nothing like the game"*. The first cuts put an
 
 **Short 1.** MEASURED: that version puts a team-mate in the line in 34.3% of its long shots (137 of 400), the note says 34.4%. In the chances its own match dealt it was 59.7%. Today: 0 of 1,499. Nobody was placed by hand.
 
-**Short 2.** `real_squads.mts.txt` fetches the squads from that version's own server, `real_season.mts.txt` plays whole careers with that version's own code. Run both inside the copy. MEASURED: Khusanov, for Man City, won the Golden Boot in 63 of 2,098 seasons, never in the first four. The one on film is career 66, season 6, my club Hull City: the first one found where he has exactly 24, the number in our note. My own player's results in it are made up by the script, everybody else's are the game's. No photos go in: the faces are that version's own stand-ins.
+**Short 2.** `real_squads.mts.txt` fetches the squads from that version's own server, `real_season.mts.txt` plays whole careers with that version's own code. Run both inside the copy. MEASURED: Khusanov, for Man City, won the Golden Boot in 63 of 2,098 seasons, never in the first four. The one on film is career 66, season 6, my club Hull City: picked by us because he has exactly 24, the number in our note. At least seven of the 63 were on 24; this is the one that came earliest in a career. My own player's results in it are made up by the script, everybody else's are the game's. **We took the faces out.** That version put its own invented faces on this screen. They look like photos, so "That's Khusanov" sat beside a stranger. Every man now has the game's own grey silhouette. Nothing else on that screen was changed.
 ```
 npx tsx real_season.mts 0 66 1 out.json 6
 ```

@@ -22,156 +22,152 @@ function withExtra(base: Record<string, string[]>, extra: Record<string, string[
 // --- The situation, narrated as it's presented (aim phase) ---
 const BUILDUP: Record<ScenarioKind, string[]> = {
   one_on_one: [
-    "Clean through! It's just you and the keeper now.",
-    "The last defender's beaten — one on one!",
-    "Through on goal — this is a big chance.",
+    "He's through! He's through on goal!",
+    "Only the keeper. Only the keeper to beat.",
+    "Oh, he's in here. He is in.",
   ],
   tight_angle: [
-    "Squeezed to the byline — needs a precise finish here.",
-    "Tight angle out on the touchline — can he find the corner?",
-    "Not much of an angle to work with.",
+    "There's no angle there. There's nothing on.",
+    "He's gone wide. Has he gone too wide?",
+    "Tight, this. Very tight.",
   ],
   long_range: [
-    "Nobody closing him down — he fancies his chance from distance.",
-    "Room to shoot from way out.",
-    "Sees the keeper off his line and thinks about it from long range.",
+    "Nobody's gone to him. Somebody's got to go to him.",
+    "That's a long way out. He's thinking about it.",
+    "He won't shoot from there. Will he?",
   ],
   volley: [
-    "The ball's whipped in — get up and meet it first time!",
-    "Here comes a cross — first-time effort on!",
-    "Flashed across the box — volley chance!",
+    "Here's the ball in, and he's on his own there!",
+    "It's coming to him. Don't take a touch...",
+    "Up it goes. He's under it...",
   ],
   header: [
-    "In the mixer! Rises highest for the header.",
-    "The delivery's in — attacks it with his head.",
-    "Great ball into the box — header on target?",
+    "In it comes. He's up...",
+    "Good ball. That is a good ball.",
+    "Can he get his head on it?",
   ],
   cutback: [
-    "Bursts to the byline — looking to cut it back into the box.",
-    "Gets to the line — a team-mate is arriving in the middle.",
-    "Byline reached — pulls it back across the six-yard box.",
+    "He's got to the line. He's got to the line!",
+    "Pull it back. There's somebody there...",
+    "The defenders are all going the wrong way.",
   ],
   byline_cross: [
-    "Out wide by the corner flag — about to whip one in.",
-    "Reaches the byline — delivery incoming.",
-    "Down the line and to the byline — crossing position.",
+    "Plenty of time out there. Plenty of time.",
+    "He's got a yard on him. He'll cross this.",
+    "Out by the corner flag. What's in the middle?",
   ],
   through_ball: [
-    "Spots the run in behind — can he thread it through?",
-    "The defense is stepping up — a ball over the top could be lethal.",
-    "Eyes are up, looking to split the back line.",
+    "There's a gap there. That's a big gap.",
+    "Somebody's gone. Has he seen it?",
+    "They're ever so high, that back line.",
   ],
   midfield_pass: [
-    "Keeping it simple, recycling possession.",
-    "No rush here — just needs to find a team-mate.",
-    "Patient build-up play in midfield.",
+    "Nobody near him. No rush.",
+    "He has a look. And another look.",
+    "Bit of a lull, this.",
   ],
   penalty: [
-    "Penalty! Steps up to the spot — everything on this.",
-    "It's a penalty kick! The stadium holds its breath.",
-    "Points to the spot — a chance to make it count from twelve yards.",
+    "Penalty. He's got the ball. He's not giving it to anybody.",
+    "Twelve yards. I can't watch.",
+    "He's put it down. He's moved it. He's put it down again.",
   ],
   free_kick: [
-    "Free kick in a dangerous position — the wall is set.",
-    "Lines up the free kick — can he bend it over the wall?",
-    "A set-piece opportunity — this is in his range.",
+    "Nice distance, this. Nice distance for him.",
+    "Somebody in that wall doesn't fancy it.",
+    "That's not ten yards. That's never ten yards.",
   ],
   corner: [
-    "Corner kick — the delivery is everything here.",
-    "Swinging in a corner — bodies in the box.",
-    "Corner from the flag — who wants it most?",
+    "Corner. Up come the big lads.",
+    "Somebody's got hold of somebody in there.",
+    "What have they worked on, then?",
   ],
   buildup: [
-    "Deep in midfield — needs to find the right pass here.",
-    "On the ball with options ahead — can he pick the right one?",
-    "Building from the back — time to play through the lines.",
+    "Deep, this. Long way to go.",
+    "He's got it. What's on?",
+    "Nobody's moving for him. Somebody move.",
   ],
 };
 
 // --- The moment the ball is struck ---
 const STRIKE: Record<ScenarioKind, string[]> = {
-  one_on_one: ["He goes for it!", "Strikes it first time!", "Here's the finish..."],
-  tight_angle: ["Goes near post!", "Tries to squeeze it in!", "Attempts the finish from the tightest of angles!"],
-  long_range: ["He lets fly!", "Unleashes a strike from distance!", "Hits it clean from way out!"],
-  volley: ["Connects! What a strike on the volley!", "Meets it flush!", "Gets his whole body into it!"],
-  header: ["Powers a header goalward!", "Glances it on!", "Gets up well and heads it!"],
-  cutback: ["Slides the ball back across goal!", "Cuts it back into the danger area!", "Squares it into the box!"],
-  byline_cross: ["Whips the cross in!", "Delivers it into the box!", "Floats one in from the byline!"],
-  through_ball: ["Plays it through!", "Threads the pass into the gap!", "Slips it through the lines!"],
-  midfield_pass: ["Rolls it across.", "Finds his team-mate.", "Plays it simple and safe."],
-  penalty: ["Steps up and strikes it!", "Hits it hard and low!", "Goes for the corner!"],
-  free_kick: ["Bends it over the wall!", "Strikes it with venom!", "Curls one toward the top corner!"],
-  corner: ["Whips the corner in!", "Delivers it right into the danger zone!", "A teasing delivery from the flag!"],
-  buildup: ["Plays it forward!", "Tries to thread it through!", "Sprays it out wide!"],
+  one_on_one: ["He shoots!", "Go on...", "Here he goes..."],
+  tight_angle: ["He's shot from there!", "From there?!", "He's had a go..."],
+  long_range: ["He's hit it. He's hit that!", "From miles out...", "He's having a go..."],
+  volley: ["First time!", "He swings at it!", "On the volley..."],
+  header: ["Heads it!", "He's got there first!", "Gets his head to it..."],
+  cutback: ["Pulls it back...", "Across the goal...", "Plays it in low..."],
+  byline_cross: ["In it goes...", "Swings it in...", "Puts it in there..."],
+  through_ball: ["Slides it through...", "Through the gap...", "Plays it in behind!"],
+  midfield_pass: ["Moves it on.", "Gives it.", "Plays it square."],
+  penalty: ["Up he comes...", "He hits it...", "Here we go..."],
+  free_kick: ["Up and over...", "Gets it up...", "He's hit that!"],
+  corner: ["In it comes...", "Swings it in...", "Into the crowd..."],
+  buildup: ["Goes forward with it...", "Looks for one...", "Tries it..."],
 };
 
 // --- A teammate controls the pass you've just delivered ---
 const RECEIVED = [
-  "gets there and takes a touch to set it up...",
-  "controls it in one motion...",
-  "brings it down under pressure...",
-  "takes a touch to shift it onto his favoured foot...",
+  "has got it...",
+  "takes a touch...",
+  "brings it down...",
+  "is in here...",
 ];
 
 // --- The teammate strikes it themselves ---
 const RECEIVER_SHOT = [
-  "doesn't need a second invitation!",
-  "goes for goal!",
-  "takes it on first time!",
-  "picks his spot and swings a leg at it!",
+  "shoots!",
+  "hits it!",
+  "has a go!",
+  "goes himself!",
 ];
 
 // --- Final outcome, flavored for whoever took the shot ---
 const RESULT_SELF: Partial<Record<Outcome, string[]>> = {
-  goal: ["GOAL! What a finish!", "IT'S IN! Brilliant strike!", "GOALLL! He's done it!"],
-  rebound: ["He follows it in — GOAL from the rebound!", "Pounces on the loose ball — GOAL!"],
-  saved: ["Saved! Big stop from the keeper.", "The keeper says no!", "Denied by a fine save!"],
-  caught: ["Comfortable take for the keeper.", "Gathered safely by the keeper."],
-  tipped: ["Tipped away! Great reactions from the keeper.", "Pushed clear — not to be beaten there."],
-  over: ["Blazes it over the bar!", "Drags it high and wide of the target!"],
-  post: ["Off the woodwork! So close!", "Cannons back off the post!"],
-  wide: ["Wide of the mark!", "Just can't find the target."],
-  blocked: ["Blocked! A defender gets across in time.", "Charged down before it can trouble the keeper."],
-  tackled: ["Cut out! A defender reads it and steps in.", "Intercepted — the defence saw that coming."],
-  out: ["Runs out of play.", "That one's gone out."],
-  short: ["Doesn't have the legs on it.", "Comes up just short."],
-  offside: ["The flag is up — offside!", "Offside! The linesman's flag is raised.", "Caught offside — the run was timed too early."],
-  touchOn: ["Takes it away from trouble — and he's straight onto it!", "A touch into space, and he's still got it!", "Rolls it clear of danger and picks it back up!"],
+  goal: ["GOAL! Oh, what a goal! What a goal!", "IT'S IN! It's in! He's scored!", "YES! He's done it! He has done it!"],
+  rebound: ["It comes back to him... GOAL!", "It's loose... GOAL! He's followed it in!"],
+  saved: ["Saved! Good save. Really good save.", "Oh, the keeper's got to it!", "How's he kept that out?"],
+  caught: ["Straight at him.", "Easy for the keeper, that."],
+  tipped: ["Fingertips! Just. Just fingertips!", "Oh, he's got a hand to that!"],
+  over: ["Over. Oh, he's leaned back.", "High. Very high."],
+  post: ["OFF THE POST! Off the post!", "Oh! It's hit the woodwork!"],
+  wide: ["Wide. He thought that was in.", "Past the post. Oh, dear me."],
+  blocked: ["Blocked! Somebody's got in the way.", "Straight into a body."],
+  tackled: ["Cut out. Somebody's read that.", "And it's gone. They've nicked it."],
+  out: ["That's gone out.", "Out of play."],
+  short: ["Nothing on it. Nothing on that at all.", "It's stopped. It's actually stopped."],
+  offside: ["Flag's up. Offside.", "Hang on... yep. There's the flag.", "Offside. He's gone early."],
+  touchOn: ["Touch. And he's still got it.", "Knocks it on, and he's after it!", "Nudges it away from them. Still his!"],
 };
 
 const RESULT_TEAMMATE_TEMPLATES: Partial<Record<Outcome, string[]>> = {
-  goal: [
-    "GOAL! {role} makes no mistake — that's an assist for you!",
-    "IT'S THERE! {role} finishes it off — quality from you to set that up!",
-    "GOALLL! {role} buries it!",
-  ],
-  rebound: ["{role} follows in the rebound — GOAL! Still your assist in the build-up!"],
-  saved: ["Great save! {role}'s effort is kept out.", "The keeper denies {role}!"],
-  caught: ["Comfortable take — {role}'s shot was straight at the keeper."],
-  tipped: ["Tipped over! {role} almost got the finish he deserved."],
-  over: ["{role} blazes it over — that chance has gone begging."],
-  post: ["Off the post! {role} will be gutted with that."],
-  wide: ["{role} drags it wide — so close to rewarding your pass."],
-  blocked: ["Blocked! A defender recovers just in time to deny {role}."],
-  tackled: ["Taken off {role} before he can get his shot away."],
-  offside: ["The flag is up — {role} had gone too early.", "Offside against {role}. The ball was perfect; the run was not."],
-  out: ["{role}'s effort balloons out of play."],
-  short: ["{role} can't quite get enough on it."],
+  goal: ["GOAL! {role}! {role}! And look who gave it him!", "IT'S IN! {role}! What a ball that was, though!", "{role}! GOAL! That's a lovely goal, that is."],
+  rebound: ["It's loose... {role}! GOAL! He's followed it in!"],
+  saved: ["Saved! {role} thought he'd scored.", "{role}... no! Kept out!"],
+  caught: ["Straight at the keeper from {role}."],
+  tipped: ["Fingertips! That was in from {role}!"],
+  over: ["{role}'s put it over. Oh, {role}."],
+  post: ["OFF THE POST! {role}! Off the post!"],
+  wide: ["{role}'s missed! He's missed it!"],
+  blocked: ["Blocked! {role} took a second too long."],
+  tackled: ["{role}... taken off him!"],
+  offside: ["Flag. {role}'s gone too early.", "Offside, {role}. Good ball, too."],
+  out: ["{role} puts it out of play."],
+  short: ["{role}'s scuffed it. Oh, he's scuffed it."],
 };
 
 const RESULT_PASS_FAIL: Partial<Record<Outcome, string[]>> = {
-  wide: ["Overhit — nobody could get on the end of that.", "Runs away from everyone — too much on it."],
-  short: ["Under-hit — cut out before it reaches anyone.", "Doesn't have the legs to find him."],
-  blocked: ["Charged down on its way through.", "A defender throws himself in front of it."],
-  tackled: ["Cut out! A defender reads it well.", "Intercepted before it can find its man."],
-  out: ["Runs out of play — possession lost.", "Overhit and out of play."],
-  saved: ["Claimed by the keeper before it can find its man."],
-  caught: ["The keeper comes to collect it first."],
-  tipped: ["The keeper gets there first and knocks it clear."],
+  wide: ["Overhit. Nobody's getting that.", "He's overhit it. Way too much on that."],
+  short: ["Under-hit. Cut out.", "Never reaches anyone, that."],
+  blocked: ["Cut out. Somebody's stuck a leg in.", "Blocked. Cut out before it got going."],
+  tackled: ["Intercepted. The defender's read that.", "Cut out. We all saw where that was going."],
+  out: ["Overhit, and that's out of play.", "Straight out of play. Oh dear."],
+  saved: ["The keeper's out, and he's got it before it can find anyone."],
+  caught: ["Cut out by the keeper. Nice and early."],
+  tipped: ["The keeper's got a fist on it. Cut out."],
 };
 
 const RESULT_PASS_OK: Partial<Record<Outcome, string[]>> = {
-  delivered: ["Picks him out perfectly — nice bit of play.", "Finds his team-mate — simple and effective."],
+  delivered: ["Lovely ball. That's a lovely ball.", "Found him. Simple."],
 };
 
 /**
@@ -189,54 +185,54 @@ const RESULT_PASS_OK: Partial<Record<Outcome, string[]>> = {
  */
 const BUILDUP_NAMED: Partial<Record<ScenarioKind, string[]>> = {
   volley: [
-    "{name} whips it across — get up and meet it first time!",
-    "Here comes the ball from {name} — first-time effort on!",
-    "{name} flashes it across the box — volley chance!",
+    "{name} crosses it. He's on his own there!",
+    "In from {name}... it's coming to him...",
+    "Here's {name}'s ball in. First time, go on!",
   ],
   header: [
-    "{name} floats it in — rise and meet it.",
-    "The delivery is in from {name} — attack it with your head.",
-    "Great ball from {name} — header on target?",
+    "{name}'s put that in. He's up...",
+    "Good ball, {name}. That's a good ball.",
+    "{name} crosses... who's getting that?",
   ],
   cutback: [
-    "Bursts to the byline — {name} is arriving in the middle.",
-    "Gets to the line, and {name} has found the space behind them.",
-    "Byline reached — {name} is screaming for it across the six-yard box.",
+    "{name}'s there. {name}'s in the middle!",
+    "He's at the line. Find {name}. Find him!",
+    "{name}'s lost his marker. Has he seen him?",
   ],
   byline_cross: [
-    "Out by the corner flag — {name} is attacking the far post.",
-    "Reaches the byline, {name} peeling off his marker.",
-    "Down the line and to the byline — {name} is the target.",
+    "{name}'s pulled off his man in there.",
+    "{name}'s waiting for it. Just put it in.",
+    "He's looking for {name}. He's always looking for {name}.",
   ],
   through_ball: [
-    "{name} is making the run in behind — can you thread it through?",
-    "The defence is stepping up and {name} is away — a ball over the top could be lethal.",
-    "Eyes up: {name} has split the back line with his run.",
+    "{name}'s gone. {name}'s gone!",
+    "There's the run from {name}. Has he seen it?",
+    "{name}'s on the shoulder. Is he on? He's on.",
   ],
   midfield_pass: [
-    "{name} shows for it — keep it simple.",
-    "No rush here — {name} is the free man.",
-    "Patient build-up, and {name} has come short.",
+    "{name}'s come short for it.",
+    "Nobody on {name}. Nobody near him.",
+    "{name} wants it. He's been wanting it for ages.",
   ],
   corner: [
-    "Corner kick — {name} is the one to find.",
-    "Swinging one in, and {name} is attacking it.",
-    "Corner from the flag — {name} wants it most.",
+    "{name}'s gone up for this one.",
+    "Who's got {name}? Somebody pick up {name}.",
+    "{name}'s having his shirt pulled in there.",
   ],
   buildup: [
-    "Deep in midfield — {name} has pulled off the front.",
-    "On the ball, and {name} is the pass that breaks the line.",
-    "Building from the back — {name} is showing between the lines.",
+    "{name}'s free. He's totally free.",
+    "{name}'s found himself a bit of room.",
+    "He could give it {name}. He should give it {name}.",
   ],
 };
 
 const STRIKE_NAMED: Partial<Record<ScenarioKind, string[]>> = {
-  cutback: ["Cuts it back for {name}!", "Pulls it back into {name}!", "Squares it for {name}!"],
-  byline_cross: ["Whips it in towards {name}!", "Delivers it onto {name}!", "Hangs one up for {name}!"],
-  through_ball: ["Threads it through for {name}!", "Slips {name} in behind!", "Splits them open for {name}!"],
-  midfield_pass: ["Rolls it into {name}.", "Finds {name}.", "Plays it simple, into {name}."],
-  corner: ["Swings it in towards {name}!", "Picks out {name} in the crowd!", "A teasing delivery onto {name}!"],
-  buildup: ["Picks out {name}!", "Plays it forward into {name}!", "Threads it up to {name}!"],
+  cutback: ["Pulls it back... {name}!", "Back to {name}!", "{name}'s there for it..."],
+  byline_cross: ["In towards {name}...", "Up for {name}...", "That's meant for {name}..."],
+  through_ball: ["Through for {name}!", "Slides it... {name}...", "Go on, {name}. Run!"],
+  midfield_pass: ["Into {name}.", "{name}.", "Gives it {name}."],
+  corner: ["In towards {name}...", "{name}'s up for it...", "Looking for {name}..."],
+  buildup: ["Up to {name}...", "Looks for {name}...", "{name}, if it gets there..."],
 };
 
 withExtra(BUILDUP as Record<string, string[]>, EXTRA_BUILDUP);
@@ -287,18 +283,18 @@ export function commentaryResult(
   opts: { chain: boolean; receiverReached: boolean; roleLabel?: string; isPass?: boolean },
 ): string {
   if (opts.chain && !opts.receiverReached) {
-    const pool = RESULT_PASS_FAIL[outcome] ?? RESULT_SELF[outcome] ?? ["The move breaks down."];
+    const pool = RESULT_PASS_FAIL[outcome] ?? RESULT_SELF[outcome] ?? ["And it comes to nothing."];
     return pick(pool, rng);
   }
   if (opts.chain && opts.receiverReached) {
-    const template = pick(RESULT_TEAMMATE_TEMPLATES[outcome] ?? ["The chance goes begging for {role}."], rng);
+    const template = pick(RESULT_TEAMMATE_TEMPLATES[outcome] ?? ["{role}'s chance, that. Gone."], rng);
     return startSentences(template.replace(/\{role\}/g, opts.roleLabel ?? "your team-mate"));
   }
   if (outcome === "delivered") {
     return pick(RESULT_PASS_OK.delivered!, rng);
   }
   if (opts.isPass) {
-    return pick(RESULT_PASS_FAIL[outcome] ?? RESULT_SELF[outcome] ?? ["The move breaks down."], rng);
+    return pick(RESULT_PASS_FAIL[outcome] ?? RESULT_SELF[outcome] ?? ["And it comes to nothing."], rng);
   }
-  return pick(RESULT_SELF[outcome] ?? ["Play continues."], rng);
+  return pick(RESULT_SELF[outcome] ?? ["On we go."], rng);
 }

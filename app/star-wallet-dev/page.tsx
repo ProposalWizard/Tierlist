@@ -23,8 +23,17 @@ import "./gems.css";
 import { useWallet } from "@/lib/star/useWallet";
 import { useIsAdmin } from "@/lib/useIsAdmin";
 import {
-  buyPaidItem, buyProblem, canAfford, loadWallet, newIdemKey, owns, type PaidItem,
+  buyPaidItem, buyProblem, canAfford, loadWallet, newIdemKey, owns, type PaidItem, type WalletSnapshot,
 } from "@/lib/star/wallet";
+import { GemsTabView } from "@/components/star/store/GemsTab";
+
+/** The Gems tab with pretend gems and the shop's starting prices (supabase/migrations/star_gems_shop.sql). */
+const PREVIEW: WalletSnapshot = {
+  status: "ok", gems: 480, owned: ["recovery-ice-bath"],
+  catalogue: ([["recovery-ice-bath", "Ice bath", 350], ["recovery-physio", "Own physio", 350], ["recovery-sleep-coach", "Sleep coach", 350], ["golden-pass", "Golden Pass", 600],
+    ["look-sprint", "The Sprint", 120], ["look-arc", "The Arc", 200], ["look-fk-power-stance", "Power Stance", 200], ["look-fk-calm-curl", "The Calm Curl", 200],
+    ["look-celeb-roar", "Roar", 120], ["look-celeb-knee-slide", "Knee Slide", 200]] as const).map(([id, name, price]) => ({ id, name, price, kind: "look" })),
+};
 
 /** The one example paid item (seeded by the migration). */
 const EXAMPLE_ITEM = "test-golden-boots";
@@ -209,6 +218,12 @@ export default function WalletTestPage() {
           </div>
         ))}
       </div>
+
+      <Panel title="The Gems tab" note="how the Store looks once payments are on; nothing here buys anything">
+        <div className="star-root mx-auto w-full max-w-[390px] p-4" style={{ background: "#0a1120" }}>
+          <GemsTabView w={PREVIEW} note="" busy="" celebrations onPay={() => {}} onBuy={() => {}} />
+        </div>
+      </Panel>
 
       <Panel title="Try to cheat" note="this browser vs the server">
         <p className="gm-line">Writes 99,999 gems and the boots into this browser, the way someone with dev tools would, then asks the server again.</p>

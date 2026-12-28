@@ -52,32 +52,52 @@ with real money.
 Changing a price: update `gem_price`. Anyone who saw the old price and taps Buy
 is told the price changed and charged nothing.
 
-## Where real payments plug in
+## How a payment works (Stripe, 25 Dec 2026)
 
-`app/api/star/wallet/webhook/route.ts`. Today it refuses everything, so the
-only source of gems is the admin test button. When a provider is chosen
-(Apple, Google or Stripe), that route must:
+1. **Store → Gems** (`components/star/store/GemsTab.tsx`). The tab is not
+   shown until the Stripe key is in Vercel and the shop's items are in the
+   database. Four packs, priced on the server (`lib/star/gemPacks.ts`).
+2. Tapping a pack asks `app/api/star/gems/checkout/route.ts` for a payment
+   page. The page is Stripe's own: no card details ever touch our site. The
+   account is attached there, by the server.
+3. Stripe tells `app/api/star/wallet/webhook/route.ts` when it is paid. The
+   route checks Stripe's signature (`lib/star/stripePay.ts`), then calls
+   `grant_gems` with `stripe:<payment id>` as the key, so a repeated message
+   adds nothing. It answers 200 only once the gems are written.
+4. **Refunds** are made in the Stripe dashboard. Stripe tells the same route,
+   which calls `revoke_gems(purchase key)`: the gems go, and if they were
+   already spent, the newest things bought with them go too. The balance
+   never goes below 0.
+5. With a Stripe TEST key only admins can see the tab or get gems.
 
-1. Prove the message came from the store (Stripe signature; Apple's signed
-   JWS; Google's Pub/Sub token plus a Play Developer API lookup).
-2. Take the account from what we attached when the purchase started, never
-   from the message body.
-3. Map the store's product id to gems on the server ("gems_500" → 500).
-4. Call `grant_gems(user, amount, 'purchase', '<provider>:<transaction id>')`
-   with the service key. The transaction id as the key means a repeated
-   message adds nothing.
-5. Answer 200 only after the grant is written.
+What gems buy is in `lib/star/gemShop.ts`: three recovery helpers (+1 energy
+per rest day each), the Golden Pass (a can every 5 star levels, three looks),
+and looks. Never sell unlimited energy, match results or a ready-made star.
+`lib/star/usePaidThings.ts` puts what is owned into the career on Home.
 
-Still to write with the provider: refunds (`revoke_gems`, a negative `refund`
-ledger row), the "buy gems" screen, the product-id → gems table, and the
-provider's secret in Vercel.
+**To switch it on, in this order:**
+
+1. Run `supabase/migrations/star_wallet.sql` (if never run), then
+   `supabase/migrations/star_gems_shop.sql`. The second also fixes a bug:
+   before it, every spend was refused by the database.
+2. In Vercel, add `STRIPE_SECRET_KEY` (a test key first) and
+   `STRIPE_WEBHOOK_SECRET`. Never in git, never in chat.
+3. In Stripe, add the webhook address
+   `https://knowitball.co.uk/api/star/wallet/webhook` with the events
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `charge.refunded` and `charge.dispute.created`.
+4. As an admin, buy a pack with Stripe's test card, spend some, refund it.
+5. Add a gems and refunds section to the legal page, then swap in the live key.
+
+Not tried against the real Stripe yet: the signature check has only been
+tested with messages we signed ourselves (`tests/star/gemShop.mts`).
 
 ## Before real money: Coins
 
 The test store's **Coins** (`career.coins`, `lib/star/store/`) are in the save,
 so they can be faked today. Before Coins are ever sold for real money, either
 replace them with gems or move them into these tables. Do not sell Coins as
-they are.
+they are. (Once the Gems tab is on, Coins are hidden from anyone who has none.)
 
 ## Casino money (8 Oct 2026)
 

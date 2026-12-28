@@ -2,7 +2,7 @@
  "id": "arc-the-long-read",
  "title": "Six thousand words",
  "owner": "broadsheet",
- "summary": "The broadsheet writer wants a long interview about where you came from. Weeks later he sends you the draft, and there's a line in it about your dad. A season on the piece wins a prize, or it doesn't exist, and after that the writer wants your dad.",
+ "summary": "A broadsheet writer wants the bits nobody's asked about. What did your dad do? He sends you the draft, and there's a line in it your dad doesn't know you told him.",
  "size": "small",
  "about": {
   "who": [
@@ -47,30 +47,30 @@
  "ends": [
   {
    "id": "the-piece",
-   "title": "The piece",
-   "text": "You told a writer the truth about where you came from. Your dad has it framed."
+   "title": "The overtime boots",
+   "text": "You told a writer about the overtime. Your dad keeps it in the glovebox, in with the MOT."
   },
   {
    "id": "the-stock-answers",
-   "title": "Stock answers",
-   "text": "You gave him the usual. He wrote six hundred words instead of six thousand."
+   "title": "The gaffer believed in me",
+   "text": "Six hundred words. Your dad's kept it. Most of it's the advert for the conservatories."
   },
   {
    "id": "dads-own-words",
-   "title": "His own piece",
-   "text": "You told a writer where you came from, and later he wrote about your dad's last night shift. Your dad has both pieces framed, his on top."
+   "title": "The wrong gate",
+   "text": "He's got them both in the glovebox, yours and his. His is on top. He tells everybody it's the wrong gate."
   }
  ],
  "promises": {},
  "beats": [
   {
    "id": "lrd-1-ask",
-   "title": "The long read",
+   "title": "The sugar",
    "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lrd-1-ask",
-    "title": "The long read",
+    "title": "The sugar",
     "category": "press",
     "place": "town:cafe",
     "size": "small",
@@ -88,7 +88,7 @@
      ]
     },
     "setup": [
-     "{broadsheet.name} from the {broadsheet.outlet} has bought you a coffee and put his phone on the table to record. He's read everything ever written about you."
+     "{broadsheet.name} from the {broadsheet.outlet} has bought you a coffee and put his phone in the middle of the table, recording. He's moved the sugar so it can hear you."
     ],
     "talk": {
      "start": "l1",
@@ -96,30 +96,30 @@
       "l1": {
        "who": "broadsheet",
        "say": [
-        "\"Not football. I want the estate, your dad working nights, the academy letter. The bits nobody's asked about.\""
+        "\"Not the football,\" he says. \"I've got the football. What did your dad do?\""
        ],
        "replies": [
         {
          "id": "open",
-         "label": "Tell him about your dad working nights.",
+         "label": "\"He was on nights. At the depot.\"",
          "tone": "honest",
          "goto": "l2"
         },
         {
          "id": "usual",
-         "label": "\"Hard work, a great family, the gaffer believed in me.\"",
+         "label": "\"Hard work. Great family. The gaffer believed in me.\"",
          "tone": "calm",
          "end": "usual"
         },
         {
          "id": "off",
-         "label": "\"I don't talk about my family.\"",
+         "label": "\"I don't do family.\"",
          "tone": "cold",
          "end": "usual"
         },
         {
          "id": "quiet",
-         "label": "Say nothing.",
+         "label": "Stir your coffee.",
          "silent": true,
          "goto": "l2"
         }
@@ -128,18 +128,18 @@
       "l2": {
        "who": "broadsheet",
        "say": [
-        "He doesn't write anything. He just lets you talk. After an hour he says, \"Can I use the bit about the boots he bought you with his overtime?\""
+        "He doesn't write anything down. An hour later your coffee's got a skin on it. \"So he got your first boots out of his overtime,\" he says. \"Can I use that?\""
        ],
        "replies": [
         {
          "id": "yes",
-         "label": "\"Use it.\"",
+         "label": "\"Yeah. Go on.\"",
          "tone": "brave",
          "end": "open"
         },
         {
          "id": "ask",
-         "label": "\"Let me ask him first.\"",
+         "label": "\"I'd better ask him.\"",
          "tone": "kind",
          "end": "asked"
         }
@@ -149,7 +149,7 @@
      "ends": {
       "open": [
        {
-        "text": "Six thousand words on a Saturday. Your dad reads it four times and doesn't ring you, and then he rings you.",
+        "text": "\"I'll send it you before it goes in,\" he says. He gets up to pay and he leaves the phone on the table. It's still recording.",
         "effects": {
          "fans": 3,
          "reputation": 3
@@ -182,7 +182,7 @@
       ],
       "asked": [
        {
-        "text": "You ring your dad from the café toilet. He's quiet for a while. \"Go on, then.\"",
+        "text": "You ring your dad from the café toilet, with the hand dryer going. \"Which boots?\" he says. Then he says, \"Go on, then.\"",
         "effects": {
          "fans": 3,
          "reputation": 3
@@ -215,7 +215,7 @@
       ],
       "usual": [
        {
-        "text": "He writes it down, politely, and switches the phone off after twenty minutes.",
+        "text": "He writes it all down. After twenty minutes he turns the phone off and gets a bun for the train.",
         "npc": [
          {
           "slot": "broadsheet",
@@ -245,11 +245,11 @@
      }
     ]
    },
-   "hint": "A writer wants a proper interview"
+   "hint": "A writer's bought you a coffee"
   },
   {
    "id": "lrd-1b-draft",
-   "title": "The draft",
+   "title": "Halfway down",
    "stage": "phone",
    "after": {
     "beat": "lrd-1-ask",
@@ -260,7 +260,7 @@
    },
    "event": {
     "id": "arc-lrd-1b-draft",
-    "title": "The draft",
+    "title": "Halfway down",
     "category": "press",
     "place": "home:sofa",
     "size": "small",
@@ -284,24 +284,24 @@
       "o1": {
        "who": "broadsheet",
        "say": [
-        "{broadsheet.short} sends the draft. It's good. Halfway down there's a line about your dad being laid off at the depot the year you signed. You told him that. Your dad doesn't know you did."
+        "{broadsheet.short} sends you the draft. It's good. Halfway down it says the depot laid your dad off the year you signed, and he was out two years before they had him back. You told him that. Your dad doesn't know you did."
        ],
        "replies": [
         {
          "id": "read",
-         "label": "Ring Dad and read it to him.",
+         "label": "Ring Dad and read it him.",
          "tone": "honest",
          "end": "read"
         },
         {
          "id": "cut",
-         "label": "Ask him to take the line out.",
+         "label": "\"can you take the depot bit out\"",
          "tone": "kind",
          "end": "cut"
         },
         {
          "id": "leave",
-         "label": "Leave it in. It's true.",
+         "label": "\"looks good\"",
          "tone": "cold",
          "end": "kept"
         }
@@ -310,18 +310,20 @@
       "u1": {
        "who": "broadsheet",
        "say": [
-        "\"Last chance before I file. One true thing. Anything. I've got six hundred words and they're all 'the gaffer believed in me'.\""
+        "\"filing tonight\"",
+        "\"ive got 600 words and its all the gaffer believed in me\"",
+        "\"give me one thing\""
        ],
        "replies": [
         {
          "id": "boots",
-         "label": "\"My dad bought my first boots with his overtime.\"",
+         "label": "\"my dad got my first boots out of his overtime\"",
          "tone": "honest",
          "end": "one"
         },
         {
          "id": "no",
-         "label": "\"That's all there is.\"",
+         "label": "\"thats all there is\"",
          "tone": "calm",
          "end": "no"
         }
@@ -331,7 +333,7 @@
      "ends": {
       "read": [
        {
-        "text": "He's quiet for so long you think he's gone. \"Leave it in,\" he says. \"It's what happened.\" Then he asks you to read the whole thing again.",
+        "text": "A car door goes. He's gone and sat in the car with the phone. \"Read us that bit again,\" he says. You read it again. \"It was twenty-two months,\" he says. \"Not two years. Tell him that.\"",
         "npc": [
          {
           "slot": "dad",
@@ -350,13 +352,12 @@
          "set": {
           "mid": "read"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "cut": [
        {
-        "text": "{broadsheet.short} takes it out without a word. Your dad never knows it was there.",
+        "text": "\"done\" puts {broadsheet.short}. Then: \"it was the best line in it\" Your dad never knows it was there.",
         "npc": [
          {
           "slot": "broadsheet",
@@ -379,12 +380,12 @@
           "mid": "cut"
          }
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-sofa-text"
        }
       ],
       "kept": [
        {
-        "text": "Your dad reads it on the Saturday. He rings on the Sunday and talks about the weather for ten minutes, then about the depot for one.",
+        "text": "It goes in on the Saturday. Your dad rings on the Sunday, and he does the weather for ten minutes. \"I saw that,\" he says. \"It was twenty-two months, that's all.\"",
         "npc": [
          {
           "slot": "dad",
@@ -404,13 +405,12 @@
          "set": {
           "mid": "kept"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "one": [
        {
-        "text": "\"Thank you.\" He moves it to the top. It's still six hundred words, but they're better ones.",
+        "text": "\"thank you\" he puts. It goes in at the top. Your dad rings on the Saturday morning. \"They were size fours,\" he says.",
         "npc": [
          {
           "slot": "broadsheet",
@@ -427,7 +427,7 @@
       ],
       "no": [
        {
-        "text": "\"Fair enough.\" He files at midnight.",
+        "text": "\"ok\" he puts. It's on page eleven, next to an advert for conservatories.",
         "arc": {
          "set": {
           "mid": "no"
@@ -450,11 +450,11 @@
      }
     ]
    },
-   "hint": "The writer has sent you something"
+   "hint": "{broadsheet.short}'s sent you something to read"
   },
   {
    "id": "lrd-2-prize",
-   "title": "The prize",
+   "title": "The good suit",
    "stage": "phone",
    "after": {
     "beat": "lrd-1-ask",
@@ -466,7 +466,7 @@
    "n": 2,
    "event": {
     "id": "arc-lrd-2-prize",
-    "title": "The prize",
+    "title": "The good suit",
     "category": "press",
     "place": "home",
     "size": "small",
@@ -480,18 +480,18 @@
      ]
     },
     "setup": [
-     "{if arc.path=='open'}A season on. {broadsheet.short} texts: the piece about you has won sports feature of the year. He wants you and your dad at the dinner.{/if}",
-     "{if arc.path=='usual'}A season on. {broadsheet.short} has written a long piece about a team-mate of yours instead. Everyone's talking about it.{/if}"
+     "{if arc.path=='open'}{broadsheet.short}'s piece about you has won a prize. There's a dinner, and he's got a table. \"bring your dad\"{/if}",
+     "{if arc.path=='usual'}{broadsheet.short}'s done six thousand words on one of the other lads. It's going round the dressing room. There's a bit about his nan.{/if}"
     ],
     "choices": [
      {
       "id": "go",
-      "label": "{if arc.path=='open'}Take your dad to the dinner.{/if}{if arc.path=='usual'}Read it.{/if}",
+      "label": "{if arc.path=='open'}Take your dad.{/if}{if arc.path=='usual'}Read it.{/if}",
       "tone": "kind",
       "outcomes": [
        {
         "if": "arc.path=='open'",
-        "text": "Your dad wears a suit for the first time since your nan's funeral. He tells the man from the next table about the overtime.",
+        "text": "He gets his suit out. It's the one for funerals. By the pudding he's telling the whole table about the overtime, and nobody's eating the pudding.",
         "npc": [
          {
           "slot": "dad",
@@ -517,7 +517,7 @@
         }
        },
        {
-        "text": "It's very good. You read it twice.",
+        "text": "It's very good. You read it twice. You get to the bit about his nan, and you turn your phone over.",
         "npc": [
          {
           "slot": "broadsheet",
@@ -540,12 +540,12 @@
      },
      {
       "id": "skip",
-      "label": "Leave it.",
+      "label": "{if arc.path=='open'}\"cant make it sorry\"{/if}{if arc.path=='usual'}Leave it.{/if}",
       "tone": "calm",
       "outcomes": [
        {
         "if": "arc.path=='open'",
-        "text": "Your dad goes on his own and brings you back the menu.",
+        "text": "Your dad goes on his own. He brings you the menu, and a bread roll.",
         "npc": [
          {
           "slot": "dad",
@@ -566,7 +566,7 @@
         "snub": "broadsheet"
        },
        {
-        "text": "You leave it.",
+        "text": "You don't read it. You hear most of it at dinner. Somebody's doing his nan.",
         "npc": [
          {
           "slot": "broadsheet",
@@ -600,11 +600,11 @@
      }
     ]
    },
-   "hint": "A season on, the writer gets in touch"
+   "hint": "{broadsheet.short}'s been in touch"
   },
   {
    "id": "lrd-3-nightshift",
-   "title": "The last night shift",
+   "title": "Six in the morning",
    "stage": "phone",
    "after": {
     "beat": "lrd-2-prize",
@@ -616,7 +616,7 @@
    "n": 3,
    "event": {
     "id": "arc-lrd-3-nightshift",
-    "title": "The last night shift",
+    "title": "Six in the morning",
     "category": "press",
     "place": "home:sofa",
     "size": "small",
@@ -630,7 +630,7 @@
      ]
     },
     "setup": [
-     "{dad.short} is doing his last night shift before he retires. {broadsheet.short} rings: \"I'd like to write about him. Just him. Would he mind?\""
+     "It's {dad.short}'s last night shift before he retires. {broadsheet.short} rings. \"I'd like to do something on him,\" he says. \"Just him. Would he mind, d'you think?\""
     ],
     "choices": [
      {
@@ -640,7 +640,7 @@
       "outcomes": [
        {
         "if": "arc.mid=='read' || arc.mid=='cut'",
-        "text": "Dad says yes before you've finished asking. The piece runs on a Saturday with a photo of him at the depot gate at six in the morning. He has both pieces framed, his on top.",
+        "text": "\"What does he want to know?\" says Dad. He's got quite a lot ready. It runs on a Saturday, with a photo of him at the depot at six in the morning, squinting. He says it's the wrong gate.",
         "effects": {
          "reputation": 2
         },
@@ -664,7 +664,7 @@
        },
        {
         "if": "arc.path=='open'",
-        "text": "\"Once was enough,\" Dad says, kindly. {broadsheet.short} understands.",
+        "text": "\"No, he's had his go,\" says Dad. He says it nicely. You ring {broadsheet.short} back, and you try and say it nicely as well.",
         "npc": [
          {
           "slot": "dad",
@@ -682,7 +682,7 @@
         }
        },
        {
-        "text": "Dad says no. {broadsheet.short} says he thought he might. \"Your piece was short,\" he says. \"I think that's where you get it.\"",
+        "text": "\"Me?\" says Dad. \"What would I say?\" You ring {broadsheet.short} back. \"Well, that's more than I got out of you,\" he says.",
         "npc": [
          {
           "slot": "dad",
@@ -706,7 +706,7 @@
       "outcomes": [
        {
         "if": "arc.path=='open'",
-        "text": "You pick him up at six from the gate. He's got a cake from the lads in a carrier bag.",
+        "text": "You're outside the gate at six. He comes out with a carrier bag and half a cake. \"You didn't come on the bypass, did you?\" he says.",
         "npc": [
          {
           "slot": "dad",
@@ -726,7 +726,7 @@
         }
        },
        {
-        "text": "You pick him up at six. He doesn't say much. Neither do you.",
+        "text": "You're outside the gate at six. He comes out with a carrier bag and half a cake. He does the roadworks till you're nearly home, and then he does nothing.",
         "npc": [
          {
           "slot": "dad",
@@ -752,7 +752,7 @@
      }
     ]
    },
-   "hint": "Your dad has a big night"
+   "hint": "It's your dad's last night on nights"
   }
  ]
 }

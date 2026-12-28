@@ -41,6 +41,37 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 25 Dec 2026 — the story's score card: the real place behind it (Harry)
+- **"b but make it better."** Picked the score card over holding a frozen picture between a story scene and its
+  match. The card is a still of that very place, full screen, moving in slowly; the names, score and minute sit low
+  left, team colours only as a thin edge; no big colour blocks, no loading ring. On the way back it shows only if the
+  score changed, and the number turns over.
+- (inferred, from the pictures) On a wide screen the words keep to the bottom left corner: at 844x390 the first
+  version covered the players.
+
+### 25 Dec 2026 — game thumbnails: Roblox energy, our style (Harry)
+- **"Create amazing thumbnails for all current games on there other than golden ball, think roblox developer thumbnails
+  but our style."** One huge hero in a big moment, wide lens, strong depth, rich light, readable at 110 px; realistic
+  football 3D, never flat icons. Each game its own colour and shape. Files: `public/home/thumbs/`, made by `tools/thumbnails/`.
+- **"Put the 3 new games on the site."** Team-only games show as a "Team only" row under the public tiles
+  (`components/home/TeamGames.tsx`), seen by the team and testers only, until he opens one to everyone.
+
+### 25 Dec 2026 — THE look for the new site games: Unsaveable's night match (Harry)
+- **"Unsaveable looks realllllyyyy cool."** Said of the redesign the same day the first look was thrown out. This is the
+  bar for every new Knowitball game: a real place rendered in 3D (a floodlit goal, a real net, a real keeper), a TV
+  score strip with slanted ends, one lime colour for the main button and your score, very few words, big plain type
+  (Sofia Sans Extra Condensed for names and labels, Archivo Expanded for numbers and buttons).
+- (measured) Pictures: 0.4 MB for the whole game, 11 files. All 512 label sizes (256 labels, top and side) fit at five
+  phone sizes: words are sized by the real width of their letters (`lib/unsaveable/fit.ts`), never by letter count.
+- Built from: `components/unsaveable/`, render sources `tools/unsaveable/look/`. The daily football IQ game uses the same look.
+
+### 25 Dec 2026 — Onion Bag's first look: thrown out (Harry)
+- **"Hate the look completely redesign it."** Said of the first Onion Bag pictures: a cartoon greengrocer's stall,
+  vegetable keepers with faces, an onion for a ball, paper price labels, a striped awning, a wooden counter, thick
+  black outlines. All of it goes; the rules and the players stay.
+- (inferred) No mascots and no joke theme for a Knowitball game. Start from real football (a goal, a net, floodlights,
+  TV graphics). For a new game, show two or three looks of the same screen BEFORE building one all the way.
+
 ### 25 Dec 2026 — Live share sits on the Admin home (Harry)
 - **"put LiveShare onto the main admin section without having to go back in there myself."** The Live share
   panel is the first thing on the Admin home (components/admin/live/LiveSharePanel.tsx): one line of words,
@@ -49,6 +80,17 @@ Newest first. Each is something that was actually said.
 - (inferred) A share keeps going between pages, like a recording. It uses the recorder's pill, the one pill
   style; the two sit one above the other. Above it, for 6 seconds, what Claude just said. The bubble is as
   wide as a phone allows (358 of 390 px measured; it was 208 before).
+
+### 24 Dec 2026 — the playtest report: rest, the daily goal, the story screens (Harry)
+- **"Rest should be automatic - let's not confuse players/ make things long when they don't need to be."**
+  No Rest button, no trip to bed: you are always rested (RUL-UI-016). A step the player must remember
+  that only makes the game longer goes.
+- **The daily goal: "should be on the home screen not in the actual game - like a video showing what goal
+  they need to score".** A small moving tile on Home opens the film; score it in a real match that day for
+  the reward (RUL-UI-017).
+- **Career-over screen: "this could look less ai". Breaking News: "this page needs a complete revamp".**
+  Print looks (a front page, a cover), no rays, glow rings, gold shimmer or scan-lines, your own player
+  instead of a stranger's face (RUL-UI-018).
 
 ### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
 - **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.

@@ -13,7 +13,7 @@ import {
   eatLunch, lunchStatus, lunchToday, lunchGymLift, waitForLunch, lunchMates, lunchChat, longLunch, tableBlocked, hallOf,
   PLATES, PLATE_EFFECT, LUNCH_FROM, LUNCH_UNTIL, EAT_MINS, LONG_LUNCH_MINS,
 } from "../../lib/star/life/lunch";
-import { doExercise, gymExercise, fuelMult, newGym, takeProtein, gapOf, FUEL_CEILING, MACHINE_POINTS } from "../../lib/star/gym/progress";
+import { doExercise, gymExercise, fuelMult, newGym, takeProtein, gapOf, FUEL_CEILING, MACHINE_POINTS, PER_GAP_MAX } from "../../lib/star/gym/progress";
 import { loadCareerFromStoredForm } from "../../lib/star/storage";
 import type { CareerState, StarPlayer } from "../../lib/star/types";
 
@@ -88,7 +88,8 @@ check(pts({}) === MACHINE_POINTS && pts({ plate: 1.1 }) === Math.round(MACHINE_P
 const prot = eatLunch(atLunch, "protein").career;
 const gNone = gymExercise({ ...atLunch, gym: { ...newGym(), last: gap } }, { kind: "bench", quality: 1 }, "off");
 const gProt = gymExercise({ ...prot, gym: { ...newGym(), last: gap } }, { kind: "bench", quality: 1 }, "off");
-check(gProt.out.gained === Math.round(gNone.out.gained * 1.1), `career gym: plain ${gNone.out.gained}, after protein ${gProt.out.gained}`);
+// Rest is automatic (24 Dec 2026), so every session has the sleep lift too; the gap's cap (PER_GAP_MAX) can stop the protein short.
+check(gProt.out.gained > gNone.out.gained && gProt.out.gained === Math.min(PER_GAP_MAX, Math.round(gNone.out.gained * 1.1)), `career gym: plain ${gNone.out.gained}, after protein ${gProt.out.gained} (cap ${PER_GAP_MAX})`);
 
 // ── next session only: tomorrow it is gone ──
 const tomorrow = sleepClock(prot);

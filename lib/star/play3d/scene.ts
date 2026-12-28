@@ -15,6 +15,7 @@ import { installAssetVersions } from "../three3d/assetUrl";
 import { makeRealBall } from "../three3d/realBall";
 import { CX, GOAL_H, GOAL_W, PEN_SPOT_Y, HALF_LEN } from "./constants";
 import type { World } from "./world";
+import { NORMAL, type Tricks } from "./tricks";
 import type { P3, Act3 } from "./player";
 import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, toonHeadsFor, type Person3D, type FacePic, type PlayerModel, type PersonLook } from "../people3d";
 import { people3dLook } from "../look3d";
@@ -169,6 +170,8 @@ export async function createPlay3DScene(
     area: "drills", lighting: "day", quality: tier, wide: true, govern: false,
     own: { fog: { color: "#e3d3b6", near: 70, far: 220 }, reason: "3D drills: a half pitch, the goal 30 to 50 m from the camera, so the haze starts at 70 m, not the garden's 30 m (the hedge and trees went milky)" },
   });
+  /** The goal and net, in one piece on its line, so a trick can size it (./tricks.ts). */
+  let goalG: any = null;
   const { renderer, release, isOwner } = area ?? acquireRenderer(THREE, container, opts.sharp ? { ...prof, maxPixelRatio: SHARP_PIXEL_RATIO[tier] } : prof);
   // the phone took the 3D away (audit P2): say so, so the drill rebuilds its picture (the drill itself lives on in the World)
   let lostOnce = false;
@@ -231,14 +234,16 @@ export async function createPlay3DScene(
     ring.rotation.x = -Math.PI / 2; ring.rotation.z = Math.PI; ring.position.set(0, 0.012, HALF_LEN); root.add(ring);
 
     // the goal and net
+    goalG = new THREE.Group();
+    root.add(goalG);
     const frameMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.35 });
     const R = 0.06, HW = GOAL_W / 2, D = 1.9;
     for (const sx of [-1, 1]) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(R, R, GOAL_H + R, 14), frameMat);
-      post.position.set(sx * HW, (GOAL_H + R) / 2, 0); post.castShadow = true; root.add(post);
+      post.position.set(sx * HW, (GOAL_H + R) / 2, 0); post.castShadow = true; goalG.add(post);
     }
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(R, R, GOAL_W + 2 * R, 14), frameMat);
-    bar.rotation.z = Math.PI / 2; bar.position.set(0, GOAL_H, 0); bar.castShadow = true; root.add(bar);
+    bar.rotation.z = Math.PI / 2; bar.position.set(0, GOAL_H, 0); bar.castShadow = true; goalG.add(bar);
     const pts: number[] = [];
     const seg = (a: number[], b: number[]) => pts.push(...a, ...b);
     const G = 0.25;
@@ -250,7 +255,7 @@ export async function createPlay3DScene(
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
-    root.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55 })));
+    goalG.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.55 })));
   } else {
     // two cones either side of where you stand: a training patch
     const coneMat = new THREE.MeshStandardMaterial({ color: "#ff7a1a", roughness: 0.6 });
@@ -320,19 +325,31 @@ export async function createPlay3DScene(
     aimRing.scale.setScalar(1 + 0.08 * Math.sin(aimT * 6));
   };
   let lastBall = new THREE.Vector3(...P(world.ball.x, world.ball.y, world.ball.z));
+  /** The sizes on screen now, on their way to World.tricks' (a quarter of a second, so nothing jumps). null = no tricks. */
+  let seen: Tricks | null = null;
+  let lead = 0, leadDir = 0;
   const placeBall = () => {
+    const big = seen?.ballSize ?? 1;
     const b = world.ball;
     const v = new THREE.Vector3(...P(b.x, b.y, b.z));
     const d = v.distanceTo(lastBall);
     if (d > 1e-4 && d < 3) {
       const axis = new THREE.Vector3().subVectors(v, lastBall).cross(new THREE.Vector3(0, 1, 0)).normalize().negate();
-      if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, d / 0.11);
+      if (axis.lengthSq() > 0) ball.rotateOnWorldAxis(axis, d / (0.11 * big));
     }
     lastBall = v;
     ball.position.copy(v);
+    if (seen) {
+      ball.scale.setScalar(big); ball.position.y += 0.11 * (big - 1);
+      // a big ball at his feet sits out in front of him, never through his legs
+      const at = world.get(world.owner ?? ""), want = at ? Math.max(0, 0.11 * (big - 1) + 0.1 * Math.min(1, big - 1)) : 0;
+      lead += (want - lead) * 0.2;
+      if (at) leadDir = at.facing;
+      ball.position.x += Math.cos(leadDir) * lead; ball.position.z += Math.sin(leadDir) * lead;
+    }
     shadow.position.set(v.x, 0.008, v.z);
     const k = Math.max(0.35, 1 - v.y / 4);
-    shadow.scale.setScalar(k);
+    shadow.scale.setScalar(k * big);
     shadow.material.opacity = 0.32 * k;
   };
 
@@ -681,6 +698,24 @@ export async function createPlay3DScene(
     if (!w.active && w.sideline && head && w.act === "slump" && w.actT >= 2.2 && sp < 0.15) head.rotateX(0.35);
   };
 
+  /** Changes made while it is played: the sizes you see (World does the football). Not one line of it runs without them. */
+  const sizes = new Map<unknown, { plain: any; set: any }>();
+  const showTricks = (dt: number) => {
+    const t = world.tricks;
+    if (!t) return;
+    const s: Tricks = seen ??= { ...NORMAL }, ease = Math.min(1, dt * 14);
+    for (const n of ["goalWidth", "goalHeight", "ballSize", "size", "keeperSize"] as const) s[n] = Math.abs(t[n] - s[n]) < 0.004 ? t[n] : s[n] + (t[n] - s[n]) * ease;
+    (goalG ??= scene.getObjectByName("h-goal-near") ?? null)?.scale.set(s.goalWidth, s.goalHeight, 1);
+    for (const b of bodies) {
+      if (!b.who.human && !b.who.keeper) continue;
+      // his own scale can be set again after this began (look H widens everyone once it has loaded): start from that one
+      const sc = b.p.root.scale, k = b.who.keeper ? s.keeperSize : s.size;
+      let was = sizes.get(b);
+      if (!was || sc.x !== was.set.x || sc.y !== was.set.y) sizes.set(b, was = { plain: sc.clone(), set: sc.clone() });
+      sc.copy(was.plain).multiplyScalar(k); was.set.copy(sc);
+    }
+  };
+
   // ── Camera ──
   let heading = -Math.PI / 2;
   /** This frame's seconds, for the chase camera's turn (set in tick). */
@@ -773,6 +808,7 @@ export async function createPlay3DScene(
   const tick = (dt: number, draw: boolean) => {
     const prevBall = { x: world.ball.x, y: world.ball.y, z: world.ball.z };
     world.advance(dt);
+    showTricks(dt);
     for (const b of bodies) animate(b, dt, prevBall);
     placeBall();
     syncMarkers();

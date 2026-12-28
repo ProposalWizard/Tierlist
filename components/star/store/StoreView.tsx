@@ -25,7 +25,7 @@
  * Every rule lives in lib/star/store/*.ts.
  */
 import type React from "react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import RunupPreview from "@/components/star/store/RunupPreview";
 import AccessoryFigure from "@/components/star/store/AccessoryFigure";
@@ -53,7 +53,7 @@ import {
 } from "@/lib/star/store/coins";
 import { MONEY_SIGN, formatMoney } from "@/lib/star/money";
 
-export type StoreTab = "daily" | "animations" | "accessories" | "boosts" | "coins";
+export type StoreTab = "daily" | "animations" | "accessories" | "boosts" | "coins" | "gems";
 const TABS: { id: StoreTab; label: string }[] = [
   { id: "daily", label: "Daily" },
   { id: "animations", label: "Animations" },
@@ -61,6 +61,7 @@ const TABS: { id: StoreTab; label: string }[] = [
   // Test area only: in the career boots are bought and levelled in Shop → Boots, so this tab only sent you there.
   { id: "boosts", label: "Boots" },
   { id: "coins", label: "Coins" },
+  { id: "gems", label: "Gems" },
 ];
 
 export interface StoreActionResult { ok: boolean; reason?: string }
@@ -96,6 +97,8 @@ export interface StoreViewProps {
   onUse?: (id: string) => StoreActionResult;
   onPack: (id: string) => StoreActionResult;
   onSwap: (coins: number) => StoreActionResult;
+  /** The Gems tab (GemsTab.tsx), once gems are on sale: it takes the place of the Coins tab. */
+  gems?: ReactNode;
   /** Opens on this tab. */
   initialTab?: StoreTab;
   /** The colour the store is lit with — your club's in the career
@@ -124,7 +127,7 @@ function CoinIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 /** The store's card look: glass lit from one corner, a highlight along the
  *  top, a soft drop — the home cards' look in the store's colours. */
-function cardLook(color: string, strength = 0.26): React.CSSProperties {
+export function cardLook(color: string, strength = 0.26): React.CSSProperties {
   return {
     background: `radial-gradient(110% 90% at 0% 0%, ${rgba(color, strength)} 0%, transparent 60%), var(--sk-card, linear-gradient(180deg, rgba(31,41,55,.9), rgba(12,17,28,.96)))`,
     boxShadow: `inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px ${rgba(color, 0.28)}, 0 10px 22px -12px rgba(0,0,0,.85)`,
@@ -185,7 +188,7 @@ function StoreRender({ src, className = "", alt = "", fallback }: { src: string;
 }
 
 /** The picture for any item, at a given size. */
-function ItemArt({ item, size, equippedWear, tryOn = true }: { item: StoreItem; size: number; equippedWear?: AccessoryItem[]; tryOn?: boolean }) {
+export function ItemArt({ item, size, equippedWear, tryOn = true }: { item: StoreItem; size: number; equippedWear?: AccessoryItem[]; tryOn?: boolean }) {
   if (item.kind === "animation") {
     return <RunupPreview style={item.id} className="block rounded-xl" />;
   }
@@ -254,10 +257,17 @@ function ItemArt({ item, size, equippedWear, tryOn = true }: { item: StoreItem; 
 
 /** The store: the League look, or its frozen original when lib/star/screenLooks.ts says "old". */
 export default function StoreView(p: StoreViewProps) {
-  return wearsOld("store") ? <StoreViewOld {...p} /> : <StoreViewNew {...p} />;
+  return wearsOld("store") ? <StoreViewOld {...p} initialTab={p.initialTab === "gems" ? "coins" : p.initialTab} /> : <StoreViewNew {...p} />;
 }
 
+/** False once gems are on sale and you hold no Coins: then nothing is priced in Coins. */
+const CoinsShown = createContext(true);
+
 function StoreViewNew(p: StoreViewProps) {
+  return <CoinsShown.Provider value={!p.gems || p.state.coins > 0}><StoreScreen {...p} /></CoinsShown.Provider>;
+}
+
+function StoreScreen(p: StoreViewProps) {
   const { state, ctx, dateKey, now, dayOffset = 0, testArea = false, hide, glow = "#8b5cf6" } = p;
   const starsDelta = useDelta(state.stars);
   const coinsDelta = useDelta(state.coins);
@@ -324,7 +334,7 @@ function StoreViewNew(p: StoreViewProps) {
             <div className="absolute right-4 top-1/2 mt-0.5 flex -translate-y-1/2 items-center gap-1.5">
               {/* In the career your money is in the top bar already; the test area has no top bar, so its wallet stays. */}
               {!p.hud && <WalletPill value={state.stars} format={formatMoney} spent={starsDelta.n} spentText={`${starsDelta.text.slice(0, 1)}${MONEY_SIGN}${starsDelta.text.slice(1)}`} spentColor={starsDelta.up ? "#6ee7b7" : "#fca5a5"} />}
-              <WalletPill
+              {(!p.gems || state.coins > 0) && <WalletPill
                 value={state.coins}
                 format={(v) => `${n(v)} +`}
                 icon={<CoinIcon className="h-4 w-4" />}
@@ -332,7 +342,7 @@ function StoreViewNew(p: StoreViewProps) {
                 spentText={coinsDelta.text}
                 spentColor={coinsDelta.up ? "#6ee7b7" : "#fcd34d"}
                 onClick={() => setTab("coins")}
-              />
+              />}
             </div>
           </div>
 
@@ -340,7 +350,7 @@ function StoreViewNew(p: StoreViewProps) {
 
           {/* ── Tabs ── */}
           <div className="px-4 pb-2">
-            <SegTabs small tight value={tab} onChange={setTab} tabs={TABS.filter((t) => testArea || t.id !== "boosts").map((t) => [t.id, t.label] as const)} />
+            <SegTabs small tight value={tab} onChange={setTab} tabs={TABS.filter((t) => (testArea || t.id !== "boosts") && (t.id === "gems" ? !!p.gems : t.id !== "coins" || !p.gems || state.coins > 0)).map((t) => [t.id, t.label] as const)} />
           </div>
         </div>
 
@@ -428,6 +438,8 @@ function StoreViewNew(p: StoreViewProps) {
             </>
           )}
 
+          {tab === "gems" && p.gems}
+
           {tab === "coins" && (
             <CoinsTab state={state} wage={ctx.weeklyWage} value={value} packs={p.packs}
               onPack={(id) => { const r = p.onPack(id); setToast({ text: r.ok ? "Coins added — test, nothing charged" : r.reason ?? "", ok: r.ok }); }}
@@ -469,14 +481,14 @@ function SectionNote({ left, right, warn = false }: { left: string; right: strin
 
 function PriceLine({ item, state, ctx, dateKey }: { item: StoreItem; state: StoreState; ctx: PriceContext; dateKey: string }) {
   const { price, full, percentOff } = priceNow(item, ctx, state, dateKey);
+  const coins = useContext(CoinsShown);
   if (price.stars === 0) return <span className="text-[12px] font-black text-emerald-300">Free</span>;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-black">
       <Stars v={price.stars} />
-      <span className="text-slate-600">·</span>
-      <Coins v={price.coins} className="text-amber-100" />
+      {coins && <><span className="text-slate-600">·</span><Coins v={price.coins} className="text-amber-100" /></>}
       {percentOff > 0 && (
-        <span className="w-full text-[10px] font-bold text-slate-500 line-through"><Stars v={full.stars} /> · {n(full.coins)}</span>
+        <span className="w-full text-[10px] font-bold text-slate-500 line-through"><Stars v={full.stars} />{coins && <> · {n(full.coins)}</>}</span>
       )}
     </div>
   );
@@ -699,6 +711,7 @@ function DetailSheet({ item, state, ctx, dateKey, equippedWear, accessoriesNote,
   const bootLine = item.kind === "boot" ? bootStatus?.(item.id) ?? null : null;
   const rar = rarityOf(item);
   const { price, full, percentOff } = priceNow(item, ctx, state, dateKey);
+  const coins = useContext(CoinsShown);
   const owned = owns(state, item.id);
   const consumable = isConsumable(item);
   const p2w = isPayToWin(item);
@@ -745,7 +758,7 @@ function DetailSheet({ item, state, ctx, dateKey, equippedWear, accessoriesNote,
         <div className="mt-4 grid gap-2">
           {(!owned || consumable) && price.stars > 0 && (
             <>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={`grid gap-2 ${coins ? "grid-cols-2" : ""}`}>
                 <PressButton variant="gold" size="none" onClick={() => onBuy(item.id, "stars")} disabled={state.stars < price.stars}
                   style={state.stars < price.stars ? { opacity: 0.35, filter: "grayscale(0.6)" } : undefined}
                   className="relative overflow-hidden rounded-2xl py-3 text-[15px] font-black text-slate-900 disabled:opacity-35">
@@ -753,19 +766,19 @@ function DetailSheet({ item, state, ctx, dateKey, equippedWear, accessoriesNote,
                   <Stars v={price.stars} className="[&>span]:text-slate-900" />
                   {percentOff > 0 && <div className="text-[10px] font-bold line-through opacity-60">{MONEY_SIGN}{n(full.stars)}</div>}
                 </PressButton>
-                <PressButton variant="accent" accent="#f59e0b" size="none" onClick={() => onBuy(item.id, "coins")} disabled={state.coins < price.coins}
+                {coins && <PressButton variant="accent" accent="#f59e0b" size="none" onClick={() => onBuy(item.id, "coins")} disabled={state.coins < price.coins}
                   className="rounded-2xl py-3 text-[15px] font-black text-amber-950 disabled:opacity-35">
                   <span className="inline-flex items-center justify-center gap-1"><CoinIcon className="h-4 w-4" />{n(price.coins)}</span>
                   {percentOff > 0 && <div className="text-[10px] font-bold line-through opacity-60">{n(full.coins)}</div>}
-                </PressButton>
+                </PressButton>}
               </div>
               {state.stars < price.stars && state.coins < price.coins && (
                 <div className="rounded-xl bg-rose-500/15 px-3 py-2 text-center text-[12px] font-black text-rose-200">
-                  Not enough yet: you need {MONEY_SIGN}{n(price.stars - state.stars)} more, or {n(price.coins - state.coins)} more Coins
+                  Not enough yet: you need {MONEY_SIGN}{n(price.stars - state.stars)} more{coins && `, or ${n(price.coins - state.coins)} more Coins`}
                 </div>
               )}
               <div className="text-center text-[11px] font-semibold text-slate-500">
-                About {price.weeks < 1 ? price.weeks.toFixed(1) : Math.round(price.weeks * 10) / 10} week{price.weeks === 1 ? "" : "s"} of your wages either way
+                About {price.weeks < 1 ? price.weeks.toFixed(1) : Math.round(price.weeks * 10) / 10} week{price.weeks === 1 ? "" : "s"} of your wages{coins ? " either way" : ""}
               </div>
             </>
           )}

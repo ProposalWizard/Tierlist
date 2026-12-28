@@ -1,5 +1,5 @@
 import type { Scenario, Vec2, Contact, KickSkills } from "./canvasEngine";
-import type { PenaltyReadDecision } from "./penaltyKeeper";
+import type { PastKick, PenaltyReadDecision } from "./penaltyKeeper";
 import type { PenaltyRunupId, FreeKickRunupId } from "./runupStyles";
 
 /**
@@ -611,6 +611,8 @@ export interface MatchStats {
    *  chip — see lib/star/penaltyRunup.ts. Each costs a little reputation
    *  (reputation.ts, `cheekyMiss`). Absent when there were none. */
   cheekyMisses?: { kind: "penalty-middle" | "chip"; minute: number }[];
+  /** Your penalties in this match, shootout included, oldest first (penaltyMemory.ts). Absent when none. */
+  penalties?: PastKick[];
   /** Item 24 (v0.15): the rating before a cameo is pulled toward 6.5 — what
    *  the shirt is judged on. Equal to `rating` for a full ninety. */
   rawRating?: number;
@@ -885,6 +887,10 @@ export interface CareerUnlocks {
 export interface CareerState {
   version: 2;
   player: StarPlayer;
+  /** Your last five penalties, oldest first: what keepers know about you (penaltyMemory.ts). Absent on an old save or before your first. */
+  lastPenalties?: PastKick[];
+  /** The week ("season-week") whose one paid Goalie Mode go is used (goaliePay.ts). Absent = still there. */
+  goalieWeek?: string;
   /**
    * The trial this career opened with, while it is being played.
    *
@@ -1159,11 +1165,12 @@ export interface CareerState {
   ownedAnimations?: string[];
   /** Star Pass levels whose reward has been claimed (lib/star/starPassClaim.ts). */
   starPassClaimed?: number[];
-  /** Collectible reward cards you own (rewardCatalogue.ts ids: a car, a ball,
-   *  sunglasses …), kept in the Locker. Run-ups and accessories you win go
+  /** Star Pass cards you have claimed that are balls or things (rewardCatalogue.ts ids: a ball, a car,
+   *  a watch …), kept in the Locker. A card that is a thing also puts the thing itself into
+   *  `ownedItems` (lib/star/passThings.ts handOver). Run-ups and accessories you win go
    *  into ownedAnimations / ownedAccessories instead. */
   ownedRewards?: string[];
-  /** Collectible slot → the card used there (one sunglasses, one ball …). */
+  /** Slot → the card used there. Only "ball" today: the match ball you play with (lib/star/ballDesign.ts). */
   equippedRewards?: Record<string, string>;
   // ── The Store (lib/star/store/career.ts, 28 Sep 2026). All optional:
   //    an older save reads as none of each (storage.ts backfills coins). ──
@@ -1375,6 +1382,12 @@ export interface CareerState {
   transfers?: { season: number; from: string; to: string; fee: number; /** The wage at the club left (see TransferRecord, transfers.ts). */ fromWage?: number; window?: "january"; transferFee?: number }[];
   /** Hung up. The career is over and only the legacy screen remains. */
   retired?: boolean;
+  /** The last day (UTC, "2026-12-24") today's goal on Home paid its can (dailyGoal.ts). */
+  dailyGoalDay?: string;
+  /** The star level the Golden Pass has paid its cans up to (lib/star/gemShop.ts). Who owns the pass is never in the save. */
+  goldenPassPaid?: number;
+  /** The invented forward who chases the Golden Ball with you, from your first Premier League season (goldenRival.ts). */
+  goldenRival?: import("./goldenRival").GoldenRival;
   /** How the board saw last season. Shown on the dashboard. */
   lastSeasonJudgement?: { score: number; bossChange: number; headline: string; detail: string };
   /**
