@@ -154,6 +154,7 @@ import { ACHIEVEMENTS } from "@/lib/star/achievements";
 import EnergyBackToast from "@/components/star/EnergyBackToast";
 import PointerTour from "@/components/star/PointerTour";
 import ManagerChat from "@/components/star/ManagerChat";
+import { withLiveOpponents } from "@/lib/star/opponentStrength";
 import { signingNews, newsForMatch, rivalNews, caughtNews, type BreakingNews as News } from "@/lib/star/breakingNews";
 import { setPieceTalkDue, markSetPieceTold } from "@/lib/star/setPieceTalk";
 import { welcomeTour, LEAGUE_TOUR, leagueTour, FIRST_GAME_TOUR, shopTour, HELP_TOURS, TRAINING_TOUR, LEVEL_TOUR, ONE_MORE_DRILL_TOUR, bossTour, BOSS_MEETING_TOUR, relationsTour, PHONE_TOUR, REACTIONS_TOUR, stepTour, trainingDayTour, STORY_SHOP_TOUR, type HelpScreen, type TourStep } from "@/lib/star/tours";
@@ -356,7 +357,9 @@ const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
 // What the account paid for: loaded just after the first screen (size guard).
 const PaidThings = lazyScreen(() => import("@/components/star/PaidThings"));
 // Only when a story arrives: not in the first download (size guard).
-const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"));
+// (While it downloads its own dark page covers Home: after a signing, Home used to show for a moment first.)
+const NewsCover = () => <div aria-hidden data-news-cover className="fixed inset-0 z-[92] bg-[#070b12]" />;
+const BreakingNews = lazyScreen(() => import("@/components/star/BreakingNews"), { fallback: () => <NewsCover /> });
 const DailyGoal = lazyScreen(() => import("@/components/star/DailyGoal"), { fallback: loadingCover("training") });
 const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"), { fallback: loadingCover("garden") });
 const Home3D = lazyScreen(() => import("@/components/star/Home3D"), { fallback: loadingCover("house") });
@@ -753,6 +756,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // One pop-up at a time on Home (lib/star/homeQueue.ts, J6 + K24): the one that is up now.
   const popTurnRef = useRef<PopTurn | null>(null);
   useEffect(() => () => { popTurnRef.current = null; }, [phase]);
+  // A signing ends in Breaking News over Home: fetched while you sign, so it is there at once.
+  useEffect(() => { if (phase === "trial-reward" || phase === "loan-brief") BreakingNews.preload().catch(() => {}); }, [phase]);
   /** The dugout news is only a banner here (no 3D): nothing waits for it. */
   const [dugoutPlain, setDugoutPlain] = useState(false);
   /** A match was left half way (MatchNotFinished.tsx tells us; null = not looked yet). */
@@ -959,7 +964,6 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   /** The careers kept on this device with no account: a guest's, the phone app's, a developer's copy's. */
   const openDeviceCareers = async () => {
-    setSignedIn(true);
     scopeRef.current = ANON_SCOPE;
     const anonSlot = await openingSlot(ANON_SCOPE);
     activeSlotRef.current = anonSlot;
@@ -970,7 +974,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const playWithoutAccount = () => {
     startDeviceGuest();
     if (!guestCareersHere()) setTitleOpen(false);
-    void openDeviceCareers();
+    loadFromMenu.current = true; // the title picture stays up until it is ready: no loading screen in between
+    void openDeviceCareers().finally(() => setSignedIn(true));
   };
   /** What came into the account when a guest signed in (components/guest/AfterSignIn.tsx), and the menu's two ways back to signing in. */
   const [broughtIn, setBroughtIn] = useState<BroughtIn | null>(null);
@@ -1008,6 +1013,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         //
         // And on the website a guest who tapped Play now (lib/guest/deviceGuest.ts): the same, in this browser.
         if (PACKED_APP || offlineDevPlayEnabled() || deviceGuestHere()) {
+          setSignedIn(true);
           await openDeviceCareers();
           return;
         }
@@ -2312,6 +2318,10 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // changes rather than on every state change.
   }, [career?.league?.map(t => t.name).join("|"), career?.leagueSquads?.length]);
 
+  // A club's strength in the cups and Europe is the one in the league table (lib/star/opponentStrength.ts):
+  // read again whenever the squads or the table change, and when an old save opens.
+  useEffect(() => { setCareer(c => (c ? withLiveOpponents(c) : c)); }, [career?.league, career?.leagueSquads, career?.externalSquads]);
+
   // ── Your own club's full roster, not just its best twenty-ish ──
   //
   // Every entry in career.leagueSquads — the fetch above included — is built
@@ -3237,6 +3247,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     pendingCloudSave.current = null;
     if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
     latestCareerRef.current = null;
+    setOffMatchAch(null); // the other career's pop-ups are not this one's
     setGlobalSettings(false);
     setActiveSlot(slot);
     void loadCareerIntoState(slot);
@@ -4802,7 +4813,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         starBefore={lastStarChange?.from}
         starAfter={lastStarChange?.to ?? starsNow(career)}
         rel={lastRelChange ?? undefined}
-        bootsWornOut={bootsJustWoreOut}
+        bootsWornOut={bootsJustWoreOut && isOpen(career, "shop")}
         star={lastMatchStar ?? undefined}
         // v0.24 (P2-84): the achievements pop up by themselves, no Next
         // button — AchievementToasts below, not PostMatch's own card.
@@ -6094,6 +6105,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           tour at a time, in order, pointing at the real screen. ── */}
       {tour && (up === "help" || up === "tour") && <PointerTour forced={!!career?.unlocks?.story} key={tour.key} steps={tour.steps} skippable={tour.skippable} onDone={tour.onDone} />}
       <PaidThings career={career} setCareer={setCareer} atHome={hydrated && !titleOpen && phase === "dashboard"} say={showLock} />
+      {onHomePage && early && matchLeft === null && newsQueue.length > 0 && <NewsCover />}
       {up === "news" && newsQueue.length > 0 && (
         <BreakingNews key={newsQueue[0].headline} news={newsQueue[0]} career={career} onClose={() => setNewsQueue(q => q.slice(1))} />
       )}

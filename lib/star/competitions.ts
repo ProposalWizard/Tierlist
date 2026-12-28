@@ -10,6 +10,7 @@ import { openLowerLeagueTrophy } from "./lowerLeagueTrophy";
 import { membershipOf } from "./promotion";
 import { mulberry32, sortLeague } from "./season";
 import { ratedTeams } from "./world";
+import { clubStrengthNow } from "./opponentStrength";
 import { SEASON_ONE_HOLDERS } from "./world/holders";
 import {
   PRE_SEASON_WEEK, EURO_LEAGUE_PHASE_WEEKS,
@@ -17,7 +18,7 @@ import {
   type CareerDivision, type CupSlot,
 } from "./calendar";
 import {
-  openEuro, poolFor, knockoutSlots, simulateEuroMatchday, sortEuro, leaguePhaseComplete, drawTie,
+  openEuro, knockoutSlots, simulateEuroMatchday, sortEuro, leaguePhaseComplete, drawTie,
   currentTie, currentLeg, settleTie, nextRound, firstRound, crownEurope, phaseVerdict, simulate as simulateEuroScore,
   type EuroState, type EuroTie,
 } from "./euro";
@@ -126,17 +127,8 @@ export function seedPreSeason(career: CareerState): Fixture[] {
   const rng = mulberry32(career.season * 3301 + career.league.length);
   const fixtures: Fixture[] = [];
   const club = career.player.club;
-  // Community Shield opponents are always domestic. A Super Cup opponent can
-  // be too now — a Premier League club can win the OTHER European
-  // competition from you — so this checks the league before either European
-  // pool, rather than assuming it must be one of the thirty-five fixed names.
-  const strengthOf = (name: string) => {
-    const inLeague = career.league.find(t => t.name === name);
-    if (inLeague) return inLeague.strength;
-    const inEurope = [...poolFor("Champions League"), ...poolFor("Europa League")]
-      .find(c => c.name === name);
-    return Math.round(inEurope?.strength ?? cupStrength(name, ratedTeams(career)));
-  };
+  // The same number the league table and the other cups read (opponentStrength.ts).
+  const strengthOf = (name: string) => clubStrengthNow(career, name);
 
   // ── Community Shield: champions v FA Cup holders ──
   //

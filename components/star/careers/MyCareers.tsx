@@ -197,15 +197,15 @@ export default function MyCareers(q: MyCareersProps) {
   const now = ways.now();
 
   return (
-    <div className={`mm-root mc-root ${pitchFont.variable}`} data-look={q.look} data-mc-replace={replace ? "" : undefined}>
-      <header className="mc-head">
-        <button type="button" className="mc-back" onClick={q.onClose} aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 4.500L7.500 12l7.500 7.500" /></svg></button>
+    <div className={`mm-root yc-root ${pitchFont.variable}`} data-look={q.look} data-yc-replace={replace ? "" : undefined}>
+      <header className="yc-head">
+        <button type="button" className="yc-back" onClick={q.onClose} aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 4.500L7.500 12l7.500 7.500" /></svg></button>
         <h1 className="mm-display">{replace ? <>All three are taken<small>Pick one to replace</small></> : "My careers"}</h1>
       </header>
       <Look {...look} />
-      {q.foot && <div className="mc-foot">{q.foot}</div>}
+      {q.foot && <div className="yc-foot">{q.foot}</div>}
 
-      {said && <div className="mc-said" role="status"><span>{said.words}</span>{said.undo && <button type="button" data-mc-undo onClick={said.undo}>Undo</button>}</div>}
+      {said && <div className="yc-said" role="status"><span>{said.words}</span>{said.undo && <button type="button" data-yc-undo onClick={said.undo}>Undo</button>}</div>}
 
       {over && place && over.kind === "menu" && (
         <DotsMenu name={place.name || "This career"} line={placeLine(place)} earlier={rowsOf(place.slot).length > 0}
@@ -276,7 +276,7 @@ export function Clash({ clash, device, now, note, onKeep, onLater }: { clash: Sa
 export function ClashAtLoad({ scope, clash, onKeep, onLater }: { scope: string; clash: SaveClash; onKeep: (side: "local" | "cloud", other: "spare" | "backup") => void; onLater: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   return (
-    <div className={`mm-root mc-root ${pitchFont.variable}`}>
+    <div className={`mm-root yc-root ${pitchFont.variable}`}>
       <Clash clash={clash} device={thisDeviceKind()} now={Date.now()} note={note} onLater={onLater}
         onKeep={(side, other) => { if (other === "backup" && !keepOther(scope, clash, side)) { setNote(NOT_CHANGED); return; } onKeep(side, other); }} />
     </div>

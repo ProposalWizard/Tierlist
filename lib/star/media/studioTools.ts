@@ -26,6 +26,7 @@ import { divisionOf, leagueNameFor } from "../calendar";
 import { fameOf } from "../fame";
 import { describeGoal, fanVotes, goalQuality, synthKindFor, userWeightFor } from "./detect/goalOfMonth";
 import { MONTH_NAMES, monthOfCareer } from "../potm";
+import { surnameOf } from "@/lib/surname";
 
 // ── Small things ────────────────────────────────────────────────────────────
 
@@ -346,7 +347,7 @@ export function defaultGraphic(type: GraphicKind, c: CareerState): GraphicSpec {
     case "hatTrick": return { type, name: you, minutes: [12, 44, 81] };
     case "transfer": return { type, player: you, from: club, to: table.find(t => t.name !== club)?.name ?? "Somewhere", fee: "£40m" };
     case "trophy": return { type, competition: leagueOf(c), club, season: c.season };
-    case "poll": return { type, question: `Man of the match v ${shortClub(opp)}?`, options: [c.player.lastName, ...mates.slice(0, 2).map(m => m.name.split(" ").slice(-1)[0])], votes: [62, 25, 13] };
+    case "poll": return { type, question: `Man of the match v ${shortClub(opp)}?`, options: [c.player.lastName, ...mates.slice(0, 2).map(m => surnameOf(m.name))], votes: [62, 25, 13] };
     case "potmNominees": return { type, month: MONTH_NAMES[monthOfCareer(c, c.week)] ?? "August", league: leagueOf(c), nominees: [{ name: you, club, goals: 5, assists: 2, isYou: true, number: c.squadNumber ?? 9, id: "you" }, ...table.filter(t => t.name !== club).slice(0, 5).map((t, k) => ({ name: `${t.name.split(" ")[0]} striker`, club: t.name, goals: 4 - (k % 3), assists: k % 2, isYou: false }))] };
     case "potmWinner": return { type, month: MONTH_NAMES[monthOfCareer(c, c.week)] ?? "August", firstName: c.player.firstName, lastName: c.player.lastName, club, goals: 6, assists: 2, isYou: true, number: c.squadNumber ?? 9 };
     case "goalVideo": return { type, title: `${c.player.lastName.toUpperCase()} | GOAL`, clips: [], synth: [madeUpGoal(c, { seed: `studio-${c.season}-${c.week}` })] };
@@ -363,7 +364,7 @@ export function madeUpGoal(c: CareerState, o: { seed: string; kind?: "run_in" | 
   const scorer = o.scorer ?? youName(c);
   return {
     home: youHome ? c.player.club : opponent, away: youHome ? opponent : c.player.club,
-    scorer, scorerShort: scorer.split(" ").slice(-1)[0], scorerHome: youHome,
+    scorer, scorerShort: surnameOf(scorer), scorerHome: youHome,
     minute: o.minute ?? 67, scoreAfter: (youHome ? [1, 0] : [0, 1]) as [number, number],
     competition: leagueOf(c), season: c.season, week: c.week, seed: o.seed, ...(o.kind ? { kind: o.kind } : {}),
   };
@@ -397,7 +398,7 @@ export function gotmEntriesFromLog(c: CareerState, n = 3): GotmEntry[] {
 /** A rival's goal for a poll, made up. */
 export function rivalEntry(name: string, club: string, detail: string, quality: number, seed: string): GotmEntry {
   return {
-    scorer: name, scorerShort: name.split(" ").slice(-1)[0], club, isYou: false, detail, quality,
+    scorer: name, scorerShort: surnameOf(name), club, isYou: false, detail, quality,
     synth: { home: club, away: "Opponents", scorerHome: true, minute: 55, seed, kind: "long_range" },
   };
 }
