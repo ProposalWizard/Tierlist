@@ -76,7 +76,7 @@ import { createReach, glance, READY, readyPose, smooth as ease, SPREAD, spreadAt
 import { lostStep, ON_BALL, touchLead, tripAt } from "./onTheBall";
 import { createLean } from "./boneLean";
 import { SETTLED_FINGERS, settledPose, WAITING, waitingAt } from "./kickStance";
-import { BLEND, blendFor, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
+import { BLEND, blendFor, facesNow, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
 import { kickStyleFor, type KickStyle } from "./kickStyle";
 import { TODS, PERSON_ROUGH, PERSON_ENV } from "./real/tod";
 import { bcPose } from "./broadcastCam";
@@ -1680,14 +1680,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     else if (fig.shields) want = yawOf(Math.atan2(fig.shields.y - b.y, fig.shields.x - b.x)); // your body between him and the ball: side on, away from him
     else if (fig.tell && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)); // the man you are taking on: square to the ball, going back on his heels
     else if (b.jockey && bl) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x)) + b.jockey * JOCKEY_OPEN;
-    else if (sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7)) want = yawOf(Math.atan2(b.vy, b.vx));
-    else if (fig.sid === "you" && f.aim) want = yawOf(Math.atan2(f.aim.to.y - f.aim.from.y, f.aim.to.x - f.aim.from.x));
-    else if (fig.sid === "you" && f.phase === "aim" && bl && animFix && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.6) {
-      // the stance: looking down his run at the ball (a penalty, a free kick, a corner, open play)
-      want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
-    }
-    else if (fig.sid === "you" && (f.phase === "aim" || f.phase === "runup")) want = yawOf(Math.atan2(0 - b.y, CX - b.x));
-    else if (bl && Math.hypot(bl.x - b.x, bl.y - b.y) > 0.4) want = yawOf(Math.atan2(bl.y - b.y, bl.x - b.x));
+    else want = facesNow({ you: fig.sid === "you", x: b.x, y: b.y, vx: b.vx, vy: b.vy, runs: sp > (smooth() ? (LOCO.has(b.state) ? 0.5 : 0.9) : 0.7), ball: bl, aim: f.aim, phase: f.phase, goalX: CX, stance: animFix });
     if (fresh && mo && want !== null) { b.yaw = want; b.turn = undefined; b.unturn = undefined; }
     if (cr?.on) { b.vx *= 0.8; b.vy *= 0.8; b.play.update(dt); b.p.mixer.update(dt); }
     else if (mo) moveMocap(b, fig, f, dt, sp, want);
