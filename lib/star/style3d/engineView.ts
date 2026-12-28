@@ -511,15 +511,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   let kickIn = 0; // 0..1: how far down to the ball the camera has come for it
   /** THE KICK CAMERA (kickView.ts): one take, down to the ball where it lies and out after it. `w`: how far in (0..1). `big`: the ball under a held finger, times its size. */
-  const kick = { live: false, low: false, t: 0, out: 0, w: 0, foot: 1, full: false, pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
-  /** dev: a filming tool tries other numbers through window.__kickCam. */
-  let kickTry: { of: unknown; K: typeof KICK_CAM } | null = null;
-  const kickNow = () => {
-    const of = (window as unknown as { __kickCam?: Partial<typeof KICK_CAM> }).__kickCam;
-    if (!of) return KICK_CAM;
-    if (kickTry?.of !== of) kickTry = { of, K: { ...KICK_CAM, ...of } };
-    return kickTry.K;
-  };
+  const kick = { live: false, low: false, t: 0, tapAt: 0, w: 0, pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 48 };
   let mssGone = false; // the ball has really left your foot this kick
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
@@ -2533,7 +2525,6 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // the kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
       // looking down your aim (the screen over it is see-through: ContactBall `see3d`)
       mssKick = false;
-      kick.full = mssKickBall.full = !!kickNow().full;
       if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } };
       const kickBall = f.ball ?? (mssAim ? { x: mssAim.from.x, y: mssAim.from.y } : null); // the 2D hands no ball while the kick screen is up: it is where the aim began
       const still = f.kind !== "header" && f.kind !== "volley"; // a ball in the air keeps its own view below
@@ -2541,30 +2532,24 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       /** Struck, but the match still holds the ball on its spot for a beat: the boot meets it when this ends (s). */
       const heldFor = (f.figures.find((g) => g.sid === "you") as { kickIn?: number } | undefined)?.kickIn ?? 0;
       if (low) {
-        // one take: down in behind and beside him, the ball where it lies (its box follows it, below)
+        // just the ball, the goal (or where it is going) behind it; its box follows it, below
         const kb = kickBall!, kx = mssAim ? mssAim.to.x - mssAim.from.x : CX - kb.x, kz = mssAim ? mssAim.to.y - mssAim.from.y : -kb.y;
-        if (!kick.live) { kick.live = true; kick.t = 0; }
-        kick.t += dt;
-        kick.out = 0; kick.foot = f.figures.find((g) => g.sid === "you")?.kickFoot ?? 1;
-        const v = kickCam(kb, { x: kx, y: kz }, BALL_R * SIZE3D.ball, kick.foot, camera.aspect, kickNow(), calm ? 0 : Math.min(1, kick.t / KICK_CAM.pushS),
-          { keeper: f.figures.find((g) => g.sid === "keeper") ?? f.keeper ?? null, others: f.figures.filter((g) => g.sid !== "you" && g.sid !== "keeper") });
+        if (!kick.live) { kick.live = true; kick.t = 0; kick.tapAt = 0; }
+        kick.t += dt; kick.tapAt = mssKickBall.tap?.at ?? 0;
+        const v = kickCam(kb, { x: kx, y: kz }, BALL_R * SIZE3D.ball, camera.aspect);
         kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]); kick.fov = v.fov;
         mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
         kick.q.copy(mssCamObj.quaternion);
-        kick.w = kickNow().off ? 0 : calm ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
-        // just the ball: out again from the tap, so the kick itself is seen from the play distance
-        if (kick.full && mssKickBall.tap) kick.w = calm ? 0 : 1 - Math.min(1, Math.max(0, performance.now() - mssKickBall.tap.at) / 1000 / KICK_CAM.fullOut);
-      } else if (kick.live) {
-        // ...and out after the ball in the same take
-        if (heldFor <= 0) kick.out += dt;
-        kick.w = camCut || calm || kickNow().off || kick.full || (f.phase !== "flight" && f.phase !== "result") ? 0 : 1 - Math.max(0, Math.min(1, (kick.out - KICK_CAM.stayS) / KICK_CAM.outS));
-        if (kick.w <= 0) kick.live = false;
+        kick.w = calm ? 1 : Math.min(1, kick.t / KICK_CAM.inS);
       }
+      // out again from the tap, so the kick itself is seen from the play distance
+      if (kick.live && !low && !kick.tapAt) kick.tapAt = performance.now(); // (your time ran out: nothing was tapped)
+      if (kick.live && (kick.tapAt || !low)) kick.w = calm || camCut || !kick.tapAt ? 0 : Math.max(0, 1 - Math.max(0, performance.now() - kick.tapAt) / 1000 / KICK_CAM.outS);
+      if (!low && kick.w <= 0) kick.live = false;
       if (kick.live) {
         const kw = kick.w * kick.w * (3 - 2 * kick.w);
         camera.position.lerp(kick.pos, kw); camera.quaternion.slerp(kick.q, kw);
-        const pu = kick.out > 0 && !calm ? Math.max(0, 1 - kick.out / KICK_CAM.punchS) : 0; // the strike opens the lens for a moment
-        camera.fov += (kick.fov - camera.fov) * kw + KICK_CAM.punch * mssShakeP * pu * pu; camera.near = 0.05; camera.far = 700;
+        camera.fov += (kick.fov - camera.fov) * kw; camera.near = 0.05; camera.far = 700;
         camera.updateProjectionMatrix(); camera.updateMatrixWorld();
         arenaClip.constant = 1e6; seatClip.constant = 1e6;
         lean *= 1 - kw;
@@ -2763,7 +2748,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (kick.live && kick.w > 0.3) {
         // a man standing between the lens and the ball, or beside the lens, would fill the picture: he is not drawn for this view
         const kb = f.ball ?? takerBall, reach = kb ? 0.7 * Math.hypot(kick.pos.x - (kb.x - CX), kick.pos.z - kb.y) : 0;
-        for (const b of list) if ((kick.full && b.sid === "you") || b.sid !== "you" && Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
+        for (const b of list) if (b.sid === "you" || Math.hypot(b.p.root.position.x - camera.position.x, b.p.root.position.z - camera.position.z) < reach) b.p.root.visible = false;
       }
       if (kick.low) {
         // where it lies, and as big as it is, always: the spot is picked on the ball at the bottom of the screen (ContactBall)
@@ -2772,20 +2757,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         ballV.set(kb.x - CX, BALL_R * SIZE3D.ball, kb.y);
         ball.position.copy(ballV); lastBall.copy(ballV);
         ballShadow.visible = !h; ballShadow.position.set(ballV.x, 0.01, ballV.z);
-        if (kick.full) {
-          camera.updateMatrixWorld(); mssV.copy(ballV).applyMatrix4(camera.matrixWorldInverse);
-          const H = Math.max(1, size.h - topBar), away = Math.max(0.1, -mssV.z), q = container.getBoundingClientRect();
-          const across = ((BALL_R * SIZE3D.ball) / (away * Math.tan((camera.fov * Math.PI) / 360))) * H;
-          mssV.copy(ballV).project(camera);
-          mssKickBall.put?.(q.left + ((mssV.x + 1) / 2) * size.w, q.top + ((1 - mssV.y) / 2) * size.h, across);
-        }
+        camera.updateMatrixWorld(); mssV.copy(ballV).applyMatrix4(camera.matrixWorldInverse);
+        const H = Math.max(1, size.h - topBar), away = Math.max(0.1, -mssV.z), q = container.getBoundingClientRect();
+        const across = ((BALL_R * SIZE3D.ball) / (away * Math.tan((camera.fov * Math.PI) / 360))) * H;
+        mssV.copy(ballV).project(camera);
+        mssKickBall.put?.(q.left + ((mssV.x + 1) / 2) * size.w, q.top + ((1 - mssV.y) / 2) * size.h, across);
         hball?.update(dt, { x: 0, y: 0, z: 0 });
       }
       if (mssKick) { // a ball in the air: the kick screen draws the ball itself, and neither it nor you stand in the lens
         ball.visible = false; ballShadow.visible = false;
         const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
       }
-      ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.full && kick.w > 0.4); }); // (no ink line round a ball this near)
+      ball.traverse((m: any) => { if (m.isMesh && m.material?.side === THREE.BackSide) m.visible = !(kick.live && kick.w > 0.4); }); // (no ink line round a ball this near)
       for (const b of list) b.shown = b.p.root.visible;
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.

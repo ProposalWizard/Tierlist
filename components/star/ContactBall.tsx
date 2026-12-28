@@ -109,21 +109,19 @@ export const STRIKE_ZONE_R = 1.18;
 // Phase 2 — pick where on the ball to strike.
 export default function ContactBall({ see3d = false, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
   const ballRef = useRef<HTMLDivElement>(null);
-  // A still ball on the see-through screen: the 3D pitch draws the match's own ball where it lies, and this one is where you tap.
+  // A still ball on the see-through screen is the match's own 3D ball, seen up close (kickView.ts); this one is not drawn, it is where you tap and follows it.
   const ball3d = see3d && motion === "still";
-  /** Just the ball (kickView.ts): the pitch's own ball fills the screen, and it is the one you tap. */
-  const [full] = useState(() => ball3d && mssKickBall.full);
   useEffect(() => {
     if (!ball3d) return;
     mssKickBall.ball3d = true; mssKickBall.tap = null;
-    if (full) mssKickBall.put = (x, y, across) => {
+    mssKickBall.put = (x, y, across) => {
       const el = ballRef.current, area = areaRef.current;
       if (!el || !area || !(across > 0)) return;
       const q = area.getBoundingClientRect(), k = q.width / Math.max(1, area.clientWidth) || 1, w = across / k; // (this layer is lifted: its own px)
       el.style.left = `${((x - q.left) / k - w / 2).toFixed(1)}px`; el.style.top = `${((y - q.top) / k - w / 2).toFixed(1)}px`; el.style.width = `${w.toFixed(1)}px`;
     };
     return () => { mssKickBall.ball3d = false; mssKickBall.put = null; mssKickBall.tap = null; };
-  }, [ball3d, full]);
+  }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef(0);
@@ -321,7 +319,7 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
   return (
     <div
       data-contact-screen
-      data-dial={ball3d ? (full ? "full" : "") : undefined}
+      data-dial={ball3d ? "" : undefined}
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={down}
       onPointerMove={ball3d ? move : undefined}
@@ -338,22 +336,20 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         transform: "translateZ(400px)",
       }}
     >
-      {/* On the 3D pitch (Harry, 28 Dec 2026): the ball on the grass keeps its real size. The one you tap is this one, on the empty
-          grass under him, there from the start: words above it, power beside it. Bottom middle on a phone, bottom right on a wide screen. */}
+      {/* On the 3D pitch (Harry, 28 Dec 2026): just the ball, the goal behind it. Words under it, power beside it. */}
       {ball3d && <style>{`
-        [data-contact-screen][data-dial]{max-width:none!important;--d:clamp(84px,26vw,112px);--b:58px;--x:50%}
-        .kick-dial{position:absolute;left:var(--x);bottom:var(--b);width:var(--d);margin-left:calc(var(--d) / -2)}
-        .kick-words{position:absolute;left:var(--x);width:260px;margin-left:-130px;bottom:calc(var(--b) + var(--d) + 9px);white-space:nowrap}
-        .kick-words [data-lit]{display:inline-block;margin:0 3px;font-size:15px!important;line-height:1!important}
+        [data-contact-screen][data-dial]{max-width:none!important}
+        .kick-ball{position:absolute;left:50%;top:50%;width:0}
+        .kick-words{position:absolute;left:0;right:0;bottom:78px;white-space:nowrap}
+        .kick-words [data-lit]{display:inline-block;margin:0 3px;font-size:16px!important;line-height:1!important}
         .kick-words [data-lit],.kick-power span{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 0 3px rgba(0,0,0,.9),0 2px 5px rgba(0,0,0,.85)!important}
-        .kick-grade{left:var(--x);translate:-50% 0;bottom:calc(var(--b) + var(--d) + 8px)}
-        .kick-power{position:absolute;left:calc(var(--x) + var(--d) / 2 + 18px);bottom:var(--b);height:var(--d)}
+        .kick-grade{left:50%;translate:-50% 0;bottom:74px}
+        .kick-power{position:absolute;right:14px;bottom:66px;height:110px}
         .kick-power [data-bar]{height:auto;flex:1}
-        [data-dial="full"] .kick-dial{left:50%;top:50%;bottom:auto;margin:0;width:0}[data-dial="full"] :is(.kick-dial-pic,.kick-dial-sh){opacity:0}
-        [data-dial="full"] .kick-words{bottom:78px}[data-dial="full"] .kick-words [data-lit]{font-size:16px!important}[data-dial="full"] .kick-power{left:auto;right:14px;bottom:66px;height:110px}
-        @media (max-width:899px) and (max-height:740px){[data-contact-screen][data-dial]{--d:84px;--b:54px}}
-        @media (max-height:520px){[data-contact-screen][data-dial]{--d:92px;--b:50px;--x:calc(100% - 128px)}}
-        @media (min-width:900px) and (min-height:521px){[data-contact-screen][data-dial]{--d:150px;--b:76px;--x:calc(100% - 170px)}.kick-words [data-lit]{font-size:20px!important}.kick-power [data-bar]{width:16px}.kick-power [data-num]{font-size:16px}.kick-power [data-cap]{font-size:11px}}
+        @media (max-width:899px) and (max-height:740px){.kick-words{bottom:62px}.kick-power{height:92px}}
+        @media (min-width:900px),(max-height:520px){.kick-power{right:auto;left:calc(50% + 28vh)}}
+        @media (max-height:520px){.kick-words{left:auto;right:calc(50% + 24vh);bottom:64px}.kick-power{bottom:56px;height:96px}}
+        @media (min-width:900px) and (min-height:521px){.kick-words{bottom:86px}.kick-words [data-lit]{font-size:21px!important}.kick-power{bottom:120px;height:200px}.kick-power [data-bar]{width:16px}.kick-power [data-num]{font-size:16px}.kick-power [data-cap]{font-size:11px}}
       `}</style>}
       {timed && (
         <style>{`
@@ -533,13 +529,13 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
         <div ref={moverRef} className={ball3d ? "" : "flex w-full items-end justify-center"} style={{ willChange: motion === "still" ? undefined : "transform" }}>
         <div
           ref={ballRef}
-          className={ball3d ? "kick-dial cursor-pointer" : "relative cursor-pointer"}
+          className={ball3d ? "kick-ball cursor-pointer" : "relative cursor-pointer"}
           style={{ ...(ball3d ? {} : { width: motion === "still" ? "56%" : "40%" }), aspectRatio: "1 / 1", touchAction: "none" }}
         >
           {/* A grounding shadow — without it the ball reads as pasted onto the
               grass rather than resting on it. */}
-          {(motion === "still" || motion === "bobble") && <div
-            className="kick-dial-sh absolute left-1/2 -translate-x-1/2 pointer-events-none"
+          {(motion === "still" || motion === "bobble") && !ball3d && <div
+            className="absolute left-1/2 -translate-x-1/2 pointer-events-none"
             style={{
               bottom: "-9%",
               width: "78%",
@@ -556,19 +552,16 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
               a CSS drop-shadow filter on the picture, which iOS Safari can
               draw as a see-through box round a moving or layered picture. */}
           <div
-            className="kick-dial-sh absolute inset-0 rounded-full pointer-events-none"
-            style={{ boxShadow: ball3d ? "0 5px 10px rgba(0,0,0,0.35)" : "0 10px 14px rgba(0,0,0,0.55)" }}
+            className="absolute inset-0 rounded-full pointer-events-none"
+            style={{ boxShadow: ball3d ? "none" : "0 10px 14px rgba(0,0,0,0.55)" }}
           />
-          {/* (on the 3D pitch without the picture's own thick black edge) */}
-          <div className={ball3d ? "kick-dial-pic absolute inset-0 overflow-hidden rounded-full" : "relative h-full w-full"}>
-            <img
-              src={ballPicture()}
-              alt=""
-              draggable={false}
-              className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"
-              style={ball3d ? { transform: "scale(1.075)" } : undefined}
-            />
-          </div>
+          <img
+            src={ballPicture()}
+            alt=""
+            draggable={false}
+            className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"
+            style={ball3d ? { opacity: 0 } : undefined}
+          />
 
           {/* B10: a ball in the air — the middle of it, where a header or a
               volley is struck clean (airCentreR either side: bigger with a

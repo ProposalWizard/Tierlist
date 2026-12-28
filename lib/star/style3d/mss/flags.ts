@@ -62,14 +62,13 @@ export const mssDraws = (): boolean => flags.trail || flags.goal || flags.weathe
 
 /**
  * What the kick screen (ContactBall) and the 3D pitch under it tell each other. The screen's still ball is the match's
- * own 3D ball where it lies (kickView.ts); you tap the screen's own ball under it. Shared here, not in the observer,
+ * own 3D ball where it lies (kickView.ts); that is the ball you tap. Shared here, not in the observer,
  * because only the screen knows whether its ball is the still one.
  */
 export const mssKickBall = {
   /** The kick screen is up with a still ball: the 3D pitch draws it, and the camera comes down to it. */
   ball3d: false,
-  /** Just the ball (kickView.ts KICK_CAM.full): the ball on the pitch is the one you tap, and the pitch says where it drew it (middle and width, client px). */
-  full: false,
+  /** The pitch says where it drew the ball (its middle and width, client px): the box you tap follows it. */
   put: null as null | ((x: number, y: number, across: number) => void),
   /** It has been struck there (cx, cy as onContact has them); the ball leaves `leaveS` after `at`. The swing starts here. */
   tap: null as null | { cx: number; cy: number; at: number; leaveS: number },
