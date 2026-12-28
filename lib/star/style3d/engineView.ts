@@ -2536,7 +2536,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const kb = kickBall!, kx = mssAim ? mssAim.to.x - mssAim.from.x : CX - kb.x, kz = mssAim ? mssAim.to.y - mssAim.from.y : -kb.y;
         if (!kick.live) { kick.live = true; kick.t = 0; kick.tapAt = 0; }
         kick.t += dt; kick.tapAt = mssKickBall.tap?.at ?? 0;
-        const v = kickCam(kb, { x: kx, y: kz }, BALL_R * SIZE3D.ball, camera.aspect);
+        const br = BALL_R * SIZE3D.ball;
+        const v = kickCam(kb, { x: kx, y: kz }, br, camera.aspect);
         kick.pos.set(v.pos[0] - CX, v.pos[1], v.pos[2]); kick.fov = v.fov;
         mssCamObj.position.copy(kick.pos); mssCamObj.up.set(0, 1, 0); mssCamObj.lookAt(v.look[0] - CX, v.look[1], v.look[2]);
         kick.q.copy(mssCamObj.quaternion);
@@ -2761,7 +2762,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         ballShadow.visible = !h; ballShadow.position.set(ballV.x, 0.01, ballV.z);
         camera.updateMatrixWorld(); mssV.copy(ballV).applyMatrix4(camera.matrixWorldInverse);
         const H = Math.max(1, size.h - topBar), away = Math.max(0.1, -mssV.z), q = container.getBoundingClientRect();
-        const across = ((BALL_R * SIZE3D.ball) / (away * Math.tan((camera.fov * Math.PI) / 360))) * H;
+        const across = (ballV.y / (away * Math.tan((camera.fov * Math.PI) / 360))) * H;
         mssV.copy(ballV).project(camera);
         mssKickBall.put?.(q.left + ((mssV.x + 1) / 2) * size.w, q.top + ((1 - mssV.y) / 2) * size.h, across);
         hball?.update(dt, { x: 0, y: 0, z: 0 });
