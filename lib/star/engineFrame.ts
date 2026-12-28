@@ -43,6 +43,10 @@ export interface EngineFrameFigure {
   kick: boolean;
   /** +1 right foot, −1 left. */
   kickFoot: number;
+  /** Your strike is made but the picture still waits at the ball (matchFeel.ts): seconds until it really goes. Absent once it has gone. For a 3D view's swing; the match does not read it. */
+  kickIn?: number;
+  /** A team-mate with the ball at his feet, about to strike it: seconds until he does. For a 3D view. */
+  strikesIn?: number;
   act?: EngineFrameAct;
   star?: boolean;
   label?: string;

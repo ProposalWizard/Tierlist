@@ -54,7 +54,7 @@ export interface MainMenuProps {
   onLoadSlot: (slot: number) => void;
   onDeleteSlot: (slot: number) => void;
   /** New career with every save in use: keep a copy, clear this slot, open the new career. False: nothing changed. */
-  onReplaceSlot: (slot: number) => Promise<boolean>;
+  onReplaceSlot: (slot: number, wanted?: () => boolean) => Promise<boolean>;
   /** A backup restored from Load → Backups (page.tsx handleRestoredSave). */
   onRestored?: (slot: number, career: CareerState, closed: boolean) => void;
   /** A slot changed on this device: read the saves again (SaveSlotsPanel). */

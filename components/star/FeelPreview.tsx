@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef } from "react";
 import {
-  useMatchFeelLook, setMatchFeelLook, useFeelDials, setFeelDial, resetFeelDials,
+  useFeelDials, setFeelDial, resetFeelDials,
   FEEL_DIAL_INFO, FEEL_DIAL_KEYS, DEFAULT_FEEL_DIALS, strikeFeel, squashAt, streakMetres, speedStretch,
   keeperSetHop, keeperDiveArc, feelHaptic, type FeelDials,
 } from "@/lib/star/matchFeel";
@@ -144,20 +144,15 @@ const SCENES: { id: Scene; label: string }[] = [
 ];
 
 export default function FeelPreview({ pill, card }: { pill: (on: boolean) => React.CSSProperties; card: React.CSSProperties }) {
-  const look = useMatchFeelLook();
   const D = useFeelDials();
   const test = (fn: () => void) => { primeMatchSound(); fn(); };
   return (
     <div id="feel" style={{ ...card, display: "grid", gap: 10 }} data-feel-card>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <div style={{ fontWeight: 900, fontSize: 14 }}>Match feel</div>
-        <div style={{ display: "flex", gap: 6 }}>
-          <button style={pill(look === "new")} onClick={() => setMatchFeelLook("new")} data-feel="new">New</button>
-          <button style={pill(look === "old")} onClick={() => setMatchFeelLook("old")} data-feel="old">Old</button>
-        </div>
       </div>
       <div style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>
-        The same switch as Match feel on the Oct 13 update page (/star-update-dev). Looks and sound only. Each picture: soft · medium · full power, 0.6× speed.
+        How every match feels, for everyone. Looks and sound only; the sliders change this phone. Each picture: soft · medium · full power, 0.6× speed.
       </div>
       {SCENES.map((sc) => (
         <div key={sc.id} style={{ display: "grid", gap: 4 }}>

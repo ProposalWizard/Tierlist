@@ -15,6 +15,7 @@ import SaveBar from "@/components/star/SaveBar";
 import SaveTimesLines from "@/components/star/SaveTimesLines";
 import SaveSlotsPanel from "@/components/star/SaveSlotsPanel";
 import { AppBackupView } from "@/components/app/AppBackupCard";
+import { SetCard } from "@/components/star/settingsKit";
 import MatchNotFinished from "@/components/star/MatchNotFinished";
 import { correctedWords, failureWords, otherDeviceWords, twoVersionsWords, type BarWords } from "@/lib/star/saveBarWords";
 import type { SaveFailure, SaveTimes } from "@/lib/star/storage";
@@ -125,11 +126,11 @@ export default function SaveMessagesPage() {
         </Panel>
 
         <Panel title="The phone app's sign-in card (off: not in any app yet)">
-          <div style={{ display: "grid", gap: 6 }}>
+          <SetCard tone="#3b82f6">
             <AppBackupView account={null} onSignIn={() => {}} onSignOut={() => {}} />
             <AppBackupView account={{ id: "x", email: "alex@example.com" }} onSignIn={() => {}} onSignOut={() => {}} />
             <AppBackupView account={{ id: "x", email: null, expired: true }} onSignIn={() => {}} onSignOut={() => {}} />
-          </div>
+          </SetCard>
         </Panel>
       </div>
       <PageGuide page="/star-saves-dev" corner="bottom-left" />

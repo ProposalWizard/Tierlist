@@ -27,8 +27,6 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { BroadcastPage, Panel, PanelGrid, Btn, Pill, Label, Note } from "@/components/admin/broadcast/BroadcastPage";
 import PageGuide from "@/components/admin/PageGuide";
-import { useFhrMode } from "@/lib/star/fhr/toggle";
-import { setLookRow } from "@/lib/star/lookRows";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { measureRuler, PLAN_REFERENCE, REACT_MOVE_M, REACT_EARLY_S, type Ruler } from "@/lib/star/fhr/ruler";
 import snap from "@/lib/star/fhr/reactSnapshot.json";
@@ -42,7 +40,6 @@ const kindName = (k: string) => k.replace(/_/g, " ");
 type Tab = "ruler" | "buildups";
 
 export default function FhrDev() {
-  const fhr = useFhrMode();
   const [tab, setTab] = useState<Tab>("ruler");
   const [n, setN] = useState(200);
   const [busy, setBusy] = useState(false);
@@ -78,12 +75,8 @@ export default function FhrDev() {
         <Pill on={tab === "buildups"} onClick={() => setTab("buildups")}>Build-ups</Pill>
       </div>
 
-      <Panel title="The switch" note="also in Settings, the match's ⚙ and before kick-off">
-        <div className="fhr-switch">
-          <Pill on={fhr === "off"} onClick={() => setLookRow("fhr", "off")}>Off</Pill>
-          <Pill on={fhr === "on"} onClick={() => setLookRow("fhr", "on")}>On</Pill>
-        </div>
-        <Note>Off: the game as it is today. On: Chances turns New; every open-play chance starts with a generated build-up (longer late in a close final), players are still moving when the chance is yours, a defender sometimes sprints in from off the screen, and about half of free kicks and penalties show the foul first. Stored on this phone only.</Note>
+      <Panel title="What it is" note="on for everyone, no switch">
+        <Note>Chances follow the match; every open-play chance starts with a generated build-up (longer late in a close final), players are still moving when the chance is yours, a defender sometimes sprints in from off the screen, and about half of free kicks and penalties show the foul first. The tables below still measure the match before it (Off) beside today's (On).</Note>
         <div className="fhr-switch">
           <Btn href="/star-highlights-dev">Infinite Highlights →</Btn>
           <Btn href="/star-play-dev">Play Area →</Btn>
@@ -91,7 +84,7 @@ export default function FhrDev() {
       </Panel>
 
       {tab === "buildups" ? (
-        <Panel title="A generated build-up" note="the real match plays it · with the switch On, every open-play chance gets one">
+        <Panel title="A generated build-up" note="the real match plays it · every open-play chance gets one">
           <BuildUpPanel />
         </Panel>
       ) : (
@@ -107,7 +100,7 @@ export default function FhrDev() {
             </Panel>
           </PanelGrid>
 
-          <Panel title="The ruler" note="Off = today">
+          <Panel title="The ruler" note="Off = before the rebuild">
             {!res ? <Note>Measuring…</Note> : (
               <div className="fhr-scroll">
                 <table className="fhr-table" data-fhr-ruler>

@@ -64,4 +64,7 @@ export const mssDraws = (): boolean => flags.trail || flags.goal || flags.weathe
  * The kick screen's ball is a real 3D model (set by ContactBall while it hides its own picture).
  * A shared flag, not an observer field, because only the screen knows whether its ball is the still one.
  */
-export const mssKickBall = { ball3d: false, /** The screen's own ball (the box a tap is measured on): the 3D ball is drawn exactly there. */ el: null as HTMLElement | null };
+export const mssKickBall = {
+  /** He has picked his spot: where on the ball (-1..1), when (performance.now()), and how long until the strike screen hands the kick to the match (s). Set by the screen, read by your swing (engineView.ts). */
+  tap: null as { cx: number; cy: number; at: number; leaveS: number } | null,
+  ball3d: false, /** The screen's own ball (the box a tap is measured on): the 3D ball is drawn exactly there. */ el: null as HTMLElement | null };

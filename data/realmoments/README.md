@@ -46,9 +46,9 @@ penalties 477 / 658 = 0.725. Weights are in `wyscout_shots.json` `meta.xg_model`
 Harry: "try the real moments feeding the real game's chances … how do we keep
 track of it, and how do we edit it in the future?"
 
-**The switch.** Settings → Harry changes → Full highlights rebuild: On (test)
-→ **Real moment highlights: Off | On** (shown only while the rebuild is On;
-Off by default; per phone). Off: the game is exactly as before.
+**No switch.** On for everyone since card M67 (Dec 2026). To take them out again:
+`REAL_MOMENTS_DEFAULT = "off"` in `lib/star/fhr/realMomentToggle.ts`. About 1.5 MB,
+fetched quietly once a career is open (`lib/star/fhr/preloadRealMoments.ts`).
 
 **How a real moment gets into a match.**
 
@@ -56,8 +56,9 @@ Off by default; per phone). Off: the game is exactly as before.
    as always (`lib/star/chanceMaker.ts`).
 2. If it is an OPEN-PLAY chance (never a set piece, a dribble or a move
    carrying on) of a kind the real moments have — one-on-one, tight angle or
-   long range — then 1 in 4 of them (`REAL_MOMENT_SHARE_IN`,
-   `lib/star/fhr/realMomentHighlights.ts`) is a real moment of THAT kind,
+   long range — then it may be a real moment, so that
+   about 1 in 10 of ALL open-play chances is one (`REAL_MOMENT_OF_ALL_IN`,
+   `lib/star/fhr/realMomentHighlights.ts`): a real moment of THAT kind,
    picked at random from the ones allowed, never one of the last 40 served.
 3. Its build-up is the real 4 seconds before the shot: everyone runs where he
    really ran, then the chance is yours, exactly where they stood
@@ -91,7 +92,7 @@ the page says which). Press **Commit marks to the game** to write it into
 **Use in game** lets it in even if a check left it out (it must still be a
 fully real shot of a kind the game serves).
 
-**To see one at once while testing:** add `?fhr=on&realmoments=every` to the
+**To see one at once while testing:** add `?realmoments=every` to the
 page address (the career's /star-dev, or the Play Area's Infinite Match):
 every open-play chance of those kinds is then a real one. Never stored.
 
@@ -99,7 +100,7 @@ every open-play chance of those kinds is then a real one. Never stored.
 hand; mark it Don't use instead. To change WHICH moments exist (more matches,
 a fix to how shots are found), change the extractor and re-run it (below):
 ids are stable, so marks keep pointing at the same moment. To change how many
-are served, change `REAL_MOMENT_SHARE_IN`; which kinds, `REAL_MOMENT_KINDS`;
+are served, change `REAL_MOMENT_OF_ALL_IN`; which kinds, `REAL_MOMENT_KINDS`;
 the checks, `autoCheck` (all in `lib/star/fhr/realMomentHighlights.ts`).
 Tests: `tests/star/realMomentHighlights.mts`.
 
