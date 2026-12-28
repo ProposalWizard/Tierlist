@@ -13,12 +13,12 @@ def one():
     f.add('1v1_g0', m, 285, 1730, 2.6, [y('Any second now.', .1)], speed=round(1445 / 30 / 2.6, 3), ff=1)
     f.add('1v1_g0', m, 1730, 1800, 4.4, [y('Nobody wins? *The floor opens.*', 2.0)], goal=1800, who=-1, drop=[0, 1], length=60)
     m, e = f.find('1v1_g0', 'keeps it', lambda e, q: 195 < e[2] < 1200); p = e[5]['p']; a = e[2] - 195
-    f.add('1v1_g0', m, a, a + 354, 11.8, [y('They get *76,000 games* to work it out.', .1, 2.7), y('They will get good. Then they will get *sneaky*.', 2.8, 6), y(f'{N[p]} +found it!+', 6.7, 9.2, p), y('And now?', 9.4, None, p)], dict(push=dict(at=6.5, len=1.2, amt=.35)))
+    f.add('1v1_g0', m, a, a + 354, 11.8, [y('They get *226,000 attempts* to work it out.', .1, 2.7), y('They will get good. Then they will get *sneaky*.', 2.8, 6), y(f'{N[p]} +found it!+', 6.7, 9.2, p), y('And now?', 9.4, None, p)], dict(push=dict(at=6.5, len=1.2, amt=.35)))
     m, e = f.find('1v1_g0', 'own goal'); b = e[5]['by']
     f.goal('1v1_g0', m, e, 5, 2.6, [y(f'Go on, {N[b]}. Go on!', .4, 4.7, b), y('~Wrong goal.~', 5.4)])
     f.jump('1v1_g0', '1v1_g50', 4.6, [y('Each AI wrote how its own player learns.', .1), y('The rest they learn *alone*.', 2.4)])
     m, e = f.find('1v1_g50', 'goal', lambda e, q: e[5]['since'] > 8 and e[5]['stole'] > 20); t = e[5]['team']
-    f.goal('1v1_g50', m, e, 5, 2.7, [y('Attempt 109.', .2, 2.6), y(f'+{N[t]} scores!+ In the right one!', 5.2)])
+    f.goal('1v1_g50', m, e, 5, 2.7, [y('Attempt 109.', .2, 2.6), y(f'+{N[t]} scores!+ In the right one!', 5.2, x=600, y=470)])
     f.jump('1v1_g50', '1v1_g600', 2.8, [y('Let one in, and *the floor opens*.', .1)], via=['1v1_g200', '1v1_g400'])
     m, e = f.find('1v1_g600', 'goal', lambda e, q: e[5]['team'] == 1 and e[5]['since'] < 5)
     f.goal('1v1_g600', m, e, 4.0, 2.4, [y(f'{G} learns *faster*.', .3, 3.8, 1), y('Ball. Goal. *Four seconds.*', 4.2)])
@@ -27,7 +27,7 @@ def one():
     m, e = f.find('1v1_g3000', 'goal', lambda e, q: e[5]['team'] == 0 and 1.5 < e[5]['stole'] < 5 and e[5]['since'] > 5); k = min(6, e[5]['since'] - .2)
     f.goal('1v1_g3000', m, e, k, 2.6, [y(f'Then {C} finds +a trick+.', .3, k - e[5]['stole'] - .1, 0), y('He takes it *off* him!', k - e[5]['stole'] + .1, None, 0)])
     f.jump('1v1_g3000', '1v1_final', 4.6, [y('20,000 attempts.', .1), y(f'{C} is behind in *every single test*.', 1.9)], via=['1v1_g4000', '1v1_g7000', '1v1_g10000', '1v1_g15000', '1v1_g18000'])
-    r = RES['1v1']; f.meeting('1v1', r, FILM('1v1'), 0, {1: [y('Two.', .2)], 3: [y(f'{C}? *Four - nil?*', .2)], 'end': [y(f'{r["score"][0]} - {r["score"][1]}. First point to +{N[r["won"]]}+.', .4), y('They have never *kicked* a ball.', 2.6)]}, show=[0, 1, 3, 12], start=[y('Now one match that *counts*.', .2, 3.3)])
+    r = RES['1v1']; f.meeting('1v1', r, FILM('1v1'), 0, {1: [y('Two.', .2)], 3: [y(f'{C}? *Four - nil?*', .2)], 'end': [y(f'{max(r["score"])} - {min(r["score"])}. {f.lead("1v1", r["won"])}', .4), y('They have never *kicked* a ball.', 2.6)]}, show=[0, 1, 3, 12])
 
 
 def bar():
@@ -36,18 +36,19 @@ def bar():
     a, b = f.kicks('bar_g0', 0, sp), f.kicks('bar_g0', 1, sp); walk = [k for k in a if k[0]['frames'][:-45, 6].max() < .1 and 70 < k[3] < 100][0]; wild = max((k for k in b if k[0]['frames'][k[3], 4] > 19.5), key=lambda k: k[0]['frames'][k[3], 6])
     L = walk[3]; f.add('bar_g0', walk[0], 0, L + 3, L / 30 + 2.1, [y('No. You have to *kick* it.', L / 30 - .3)], dict(cam='half'), joy=False, board=dict(share=[0, 0]) | Z)
     L = wild[3] + 6; f.add('bar_g0', wild[0], 0, L, L / 30 + 2.1, [y('That is not even *close*.', L / 30 + .1)], dict(cam='half'), joy=False, board=dict(share=[0, 0]) | Z)
-    f.jump('bar_g0', 'bar_g15000', 2.6, [y(f"{D['bar_g15000']['games']:,} kicks later", .1)], via=[q for q in ('bar_g1500', 'bar_g4500') if q in D], film=f.kicks('bar_g15000', 0, sp)[0][0])
+    f.jump('bar_g0', 'bar_g15000', 3.6, [y(f"{D['bar_g15000']['games']:,} kicks later", .1)], via=[q for q in ('bar_g1500', 'bar_g4500') if q in D], film=f.kicks('bar_g15000', 0, sp)[0][0])
     for t in (0, 1):
         k = [k for k in f.kicks('bar_g15000', t, sp) if k[1]][0]; h = k[3] / 30; f.add('bar_g15000', k[0], 0, k[3] + 25, h + 2.4, [y(f'+{C} hits it!+' if t == 0 else f'+So does {G}!+', h + .5)], dict(cam='half', push=dict(at=round(h - .5, 2), len=.8, amt=.3), shake=round(h, 2)), bar=k[3], joy=True, board=Z)
-    f.jump('bar_g15000', 'bar_final', 2.4, via=['bar_g30000', 'bar_g75000'], film=f.kicks('bar_final', 1, sp)[0][0])
-    q = RES['bar']; F = FILM('bar'); sc = [0, 0]
+    f.jump('bar_g15000', 'bar_final', 3.2, [y('150,000 kicks. Each.', .6)], via=['bar_g30000', 'bar_g75000'], film=f.kicks('bar_final', 1, sp)[0][0])
+    q = RES['bar']; F = FILM('bar'); sc = [0, 0]; PT = 'FOR A POINT'
     for n in range(q['kicks']):
         for t in (0, 1):
             fr0, end = F[t]; fr = fr0[:end[n] * 6 + 1, n]; hit = q['hits'][t][n]; k3 = int(np.argmin(np.hypot(np.abs(fr[:, 4]) - 20, fr[:, 6] - 2.44))) if hit else int(np.argmax(np.abs(fr[:, 4]))); K = dict(stage='bar', k=1, solo=t, teams=[dict(name=x) for x in N], swap=False, score=[0, 0], events=[], frames=np.concatenate([fr, np.repeat(fr[-1:], 45, 0)]))
             before = list(sc); sc[t] += hit; first = n == 0 and t == 0; last = n == q['kicks'] - 1 and t == 1; a = 0 if first or last else max(0, k3 - 32)
             if not (hit or n < 1 or n >= 9): continue
-            w = (k3 - a) / 30; f.add('bar_final', K, a, k3 + 12, w + (1.6 if last else 1.0 if hit else .6), [y('This one counts: *ten kicks each*.', .1)] if first else [y(f'Last kick. *{sc[0]} - {before[1]}.*', .15, w)] if last else [], dict(cam='half') | (dict(shake=round(w, 2)) if hit else {}), board=dict(fix=before, fix2=list(sc), fixT=round(w, 2), clock=0, share=None, n=None, word=f'KICK {n + 1} OF 10' if n < 10 else 'SUDDEN DEATH'), **(dict(bar=k3, joy=True) if hit else {}))
-    w = q['won']; f.lights[1] = w; g = f.seg[-1]; g['secs'] = round(g['secs'] + 3.8, 3); g['hud']['board'] |= dict(lights2=list(f.lights), lightsT=round(g['secs'] - 3.8, 2)); g['says'] = g['says'] + [y(f'{max(sc)} - {min(sc)}. Second point to +{N[w]}+.', g['secs'] - 3.9, g['secs'] - 1.9), y('They have never had a *team-mate*.', g['secs'] - 1.8, g['secs'])]
+            if first: f.banner('bar_final', K, o=dict(cam='half'), board=dict(fix=[0, 0], clock=0, share=None, n=None, point=PT, sub='KICK 1 OF 10'))
+            w = (k3 - a) / 30; f.add('bar_final', K, a, k3 + 12, w + (1.6 if last else 1.0 if hit else .6), [y('*Ten kicks each.*', .1)] if first else [y(f'Last kick. *{sc[0]} - {before[1]}.*', .15, w)] if last else [], dict(cam='half') | (dict(shake=round(w, 2)) if hit else {}), board=dict(fix=before, fix2=list(sc), fixT=round(w, 2), clock=0, share=None, n=None, point=PT, sub=f'KICK {n + 1} OF 10' if n < 10 else 'NEXT ONE WINS'), **(dict(bar=k3, joy=True) if hit else {}))
+    w = q['won']; f.lights[1] = w; g = f.seg[-1]; g['secs'] = round(g['secs'] + 3.8, 3); g['hud']['board'] |= dict(lights2=list(f.lights), lightsT=round(g['secs'] - 3.8, 2)); g['says'] = g['says'] + [y(f'{max(sc)} - {min(sc)}. {f.lead("bar", w)}', g['secs'] - 3.9, g['secs'] - 1.9), y('They have never had a *team-mate*.', g['secs'] - 1.8, g['secs'])]
 
 
 def three():
@@ -64,18 +65,14 @@ def three():
     f.jump('3v3_g4800', '3v3_g8400', 2.0)
     m, e = f.find('3v3_g8400', 'goal', far(1, 21)); f.goal('3v3_g8400', m, e, 3.4, 2.4, [y(f'So did {G}.', 3.6)])
     m, e = f.find('3v3_g12000', 'goal', far(1, 21)); f.goal('3v3_g12000', m, e, 2.6, 2.6, [y('Enjoy it while it *lasts*.', 2.8)])
-    f.jump('3v3_g12000', '3v3_final', 2.8, [y('24,000 matches. This one counts.', .1)], via=['3v3_g18000'])
-    r = RES['3v3']; f.meeting('3v3', r, FILM('3v3'), 2, {3: [y('Four - nil. But this time it is *Chad*.', .1)], 4: [y('One.', .2)], 7: [y('Three.', .2)], 8: [y('*One more!*', .2)], 'end': [y(f'{r["score"][0]} - {r["score"][1]}. Third point to +{N[r["won"]]}+.', .5)]}, show=[0, 3, 4, 7, 8], last=4)
-    m = f.look('3v3_final')[1][3][2]; f.add('3v3_final', m, 200, 440, 8, [y('Good. Now something *mean*.', .3, 2.6), y('From now on, they only see *this far*.', 2.8, 5.8), y('Lights out.', 6.0)], dict(sight=2.8, dim=6.0), board=dict(share=None, n=None, word=''))
+    f.jump('3v3_g12000', '3v3_final', 2.8, [y('24,000 games of practice.', .1)], via=['3v3_g18000'])
+    r = RES['3v3']; f.meeting('3v3', r, FILM('3v3'), 2, {3: [y('Four - nil. But this time it is *Chad*.', .1)], 4: [y('One.', .2)], 7: [y('Three.', .2)], 8: [y('*One more!*', .2)], 'end': [y(f'{max(r["score"])} - {min(r["score"])}. {f.lead("3v3", r["won"])}', .5)]}, show=[0, 3, 4, 7, 8], last=4, near=(4, 7, 8))
+    m = f.look('3v3_final')[1][3][2]; f.add('3v3_final', m, 200, 326, 4.2, [y('From now on, they only see *this far*.', .2, 2.5), y('Lights out.', 2.6)], dict(sight=.2, dim=2.6), board=dict(share=None, n=None, word=''))
 
 
 def dark():
-    m, e = f.find('dark_g0', 'nobody', lambda e, q: 150 < e[2] < 420 and e[1] > 40); a = max(0, e[2] - 60)
-    f.add('dark_g0', m, a, a + 180, 6, [y('Where did it *go*?', 2.8)])
-    f.jump('dark_g0', 'dark_g800', 2.6, via=['dark_g80', 'dark_g240', 'dark_g480'])
-    m, e = f.find('dark_g800', 'goal', lambda e, q: e[5]['team'] == 0 and e[5]['from_m'] > 18 and e[2] > 200); f.goal('dark_g800', m, e, 4.4, 2.8, [y('They see *six metres*.', .2, 4.3), y(f'That was *{e[5]["from_m"]:.0f}*.', 4.7)])
-    f.jump('dark_g800', 'dark_final', 2.8, [y('8,000 matches in the dark.', .1)], via=['dark_g1600', 'dark_g2800', 'dark_g4000', 'dark_g6000'])
-    r = RES['dark']; f.meeting('dark', r, FILM('dark'), 3, {0: [y('*Already?*', .2)], 'end': [y(f'{max(r["score"])} - {min(r["score"])}. Fourth point to +{N[r["won"]]}+.', .4), y('They have never had a *goalkeeper*.', 2.6)]}, last=3.5, start=[y('This one counts.', .2, 2.3)], extra=[(2.8, 8.5, [y(f'{C} 3 shoots. Into the *dark*.', 1.5, 4), y('Has anybody *seen* it?', 4.1)], None), (28, 31, [y('*Anybody?*', .3)], None)])
+    m, e = f.find('dark_g800', 'goal', lambda e, q: e[5]['team'] == 0 and e[5]['from_m'] > 18 and e[2] > 200); f.goal('dark_g800', m, e, 3.2, 2.4, [y('They see *six metres*.', .1, 3.1), y(f'He scored from *{e[5]["from_m"]:.0f} metres*.', 3.4)])
+    r = RES['dark']; f.meeting('dark', r, FILM('dark'), 3, {0: [y('*Already?*', .2)], 'end': [y(f'{max(r["score"])} - {min(r["score"])}. {f.lead("dark", r["won"])}', .4), y('They have never had a *goalkeeper*.', 2.6)]}, last=1.2, extra=[(3.4, 6.4, [y('Has anybody *seen* it?', 1.3)], None)])
 
 
 def five():
@@ -84,6 +81,10 @@ def five():
     f.jump('5v5_g0', '5v5_g1200', 2.8, via=['5v5_g120', '5v5_g240', '5v5_g720'])
     shot = lambda t, d: (lambda e, q: (e[5]['p'] == (5 if t else 0)) and 60 < e[2] < 1700 and any(x[1] == 'shot' and 0 < e[2] - x[0] < 60 for x in q['events']))
     m, e = f.find('5v5_g1200', 'save', shot(1, 20)); f.add('5v5_g1200', m, e[2] - 75, e[2] + 60, 4.5, [y('No more free goals.', .3, 2.4), y(f'{G} saves it!', 2.7)], dict(push=dict(at=1.3, len=1.1, amt=.42, k=5)))
+    f.jump('5v5_g1200', '5v5_g6000', 3.4, [y(f'And look who is *winning*.', .9)], via=['5v5_g1800', '5v5_g2400', '5v5_g4200'])
+    m, e = f.find('5v5_g6000', 'own goal', lambda e, q: e[5]['by'] == 5 and e[2] > 150); f.goal('5v5_g6000', m, e, 4.6, 2.9, [y(f'How is {C} winning?', .3, 3.4), y('Oh. *That* is how.', 4.9)])
+    f.jump('5v5_g6000', '5v5_final', 2.8, [y('12,000 games of practice.', .1)], via=['5v5_g9000', '5v5_g10800'])
+    r = RES['5v5']; f.meeting('5v5', r, FILM('5v5'), 4, {0: [y(f'+{G}\'s team scores.+', .2)], 1: [y(f'*{G}.* That is your *own goal*.', .2)], 'end': [y(f'{max(r["score"])} - {min(r["score"])}. {f.lead("5v5", r["won"])}', .5), y('They have never had *this much room*.', 2.7)]}, show=[0, 1], last=5, cel=2.4, extra=[(60.1, 1.5, 'NEXT GOAL WINS', None), (60.1, 63.4, [y('One each. *Next goal wins.*', .1)], None)], near=(0,), face=(1,))
 
 
 def lineup(at):
@@ -96,9 +97,12 @@ def lineup(at):
 def final():
     r = RES['11v11']; t = '11v11_final'; w = r['won']; star = dict(star=1)
     back = {k: (3.4 + 1.9 * ((k % 11 - 1) // 5), (-1 if k < 11 else 1) * (1.6 + 1.75 * ((k % 11 - 1) % 5))) for k in range(22) if k % 11}
-    f.jump('11v11_g3600', t, 3.0, [y('*76,000 games* each. This is the last one.', .1)])
-    f.add(t, lineup({0: (0, -1.25), 11: (0, 1.25), 'ball': (-1.2, 0), **back}), 0, 200, 6.4, [y('76,000 games.', .5, 2.2), y('They have started *dressing the part*.', 2.3)], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='THE FINAL', clock=0, noscore=1))
-    lead = int(r['head_start'][1] > r['head_start'][0]); f.final(r, FILM('11v11'), dict(open=[y(f'More points starts *1 - 0 up*. That is {N[lead]}.', .3, 3.6), y(f'{C} or {G}? *Say it now.*', 3.9, 7.4)], goals=GOALS, half=[y('Half time. They swap *ends*.', .1)], end=[y(END, 2.2)]), o=star)
+    m = f.look('11v11_g0', games=8)[1][2][2]; f.add('11v11_g0', m, 0, 225, 7.5, [y('*Eleven* of each. Still one brain.', 2.0, 4.8), y(f'Find {C}. Find {G}.', 4.9)], dict(fly={'from': '5v5', 'secs': 2.6}, copy=dict(n=5, at=2.7)), prev='5v5')
+    m, e = f.find('11v11_g0', 'nobody', lambda e, q: 200 < e[2] < 2600, games=8); f.add('11v11_g0', m, e[2], e[2] + 150, 5, [y('*Twenty-two* players.', .3, 2.2), y('Nobody wants to fetch it.', 2.3)], dict(push=dict(at=.6, len=1.6, amt=.3)))
+    f.jump('11v11_g3600', t, 3.0, [y('*226,000 attempts* each. This is the last one.', .1)])
+    lead = int(r['head_start'][1] > r['head_start'][0]); n = [f.lights.count(0), f.lights.count(1)]
+    f.add(t, lineup({0: (0, -1.25), 11: (0, 1.25), 'ball': (-1.2, 0), **back}), 0, 290, 9.4, [y('226,000 attempts.', .4, 1.9), y('They have started *dressing the part*.', 2.0, 5.2), y(f'{N[lead]} won more points, {max(n)} - {min(n)}. So he starts *1 - 0 up*.', 5.4)], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='THE FINAL', clock=0, noscore=1))
+    f.final(r, FILM('11v11'), dict(open=[y(f'{C} or {G}? *Say it now.*', 1.2, 5.5)], goals=GOALS, half=[y('Half time. They swap *ends*.', .1)], end=[y(END, 2.2)]), o=star)
     f.add(t, lineup({11 * w: (0, -2.3), 'ball': (-.6, -.9)}), 0, 300, 9.5, [], dict(cam='line', pose='line', **star), board=dict(share=None, n=None, word='', clock=0, noscore=1))['hud'].update(hero=None, room=0)
 GOALS, END = [], 'Same again tomorrow?'
 ROOMS = dict(one=one, bar=bar, three=three, dark=dark, five=five, final=final)

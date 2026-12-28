@@ -50,8 +50,12 @@ def trap(): n = int(.22 * SR); u = np.arange(n) / SR; return (np.sin(2 * np.pi *
 def bong(): n = int(1.3 * SR); u = np.arange(n) / SR; return np.repeat(sum(a * np.sin(2 * np.pi * f * u) * np.exp(-u * d) for f, a, d in ((410, .5, 3), (1080, .35, 5), (2210, .2, 8), (3650, .1, 12)))[:, None], 2, 1).astype(np.float32)
 
 
+def point():
+    n = int(1.45 * SR); u = np.arange(n) / SR; hit = np.sin(2 * np.pi * (95 * np.exp(-u * 9) + 42) * u) * np.exp(-u * 4.5); br = sum(np.sign(np.sin(2 * np.pi * f * u)) * .16 for f in (146.8, 220, 293.7)) * np.minimum(1, u / .02) * np.exp(-np.maximum(0, u - .35) * 5); return np.repeat(((np.convolve(br, np.ones(24) / 24, 'same') + .9 * hit) / 1.4)[:, None], 2, 1).astype(np.float32)
+
+
 for t_ in (0, 1): S |= {f'happy{t_}': happy(t_), f'hello{t_}': hello(t_), f'uhoh{t_}': uhoh(t_), f'fall{t_}': fall(t_)}
-S |= dict(trap=trap(), bong=bong())
+S |= dict(trap=trap(), bong=bong(), point=point()); hush = np.ones(N, np.float32)
 bed = band(N, 520, .8); tt = np.arange(N) / SR; bed *= (.8 + .2 * np.sin(tt * .5) * np.sin(tt * .17 + 1))[:, None]
 level = np.zeros(N, np.float32); t = 0.; M = {}; LEVEL = {'1v1': .002, 'bar': .006, '3v3': .012, 'dark': .008, '5v5': .018, '11v11': .028}; CHEER = {'1v1': 0, 'bar': .16, '3v3': .3, 'dark': .26, '5v5': .42, '11v11': .85}
 
@@ -64,6 +68,8 @@ def losers(s, g):
 
 for s in seg:
     a, b = int(t * SR), int((t + s['secs']) * SR); st = s['stage']; level[a:b] = LEVEL[st]; m = M.setdefault(s['match'], json.loads((D / f"{s['match']}.json").read_text())); F = m['frames']; B = 4 * m['k'] * (1 if m.get('solo') is not None else 2); sp = s.get('speed', 1); goal = s.get('goal'); end = goal if goal is not None else s['to']; hud = s['hud']['board']
+    if s.get('banner'):                                # everything stops: one sound, used for nothing else
+        level[a:b] = 0; hush[a:b] = 0; put(S['whistle-full'], t + .02, .4) if s['banner'].startswith('NEXT') else put(S['point'], t + .02, .5); t += s['secs']; continue
     if s.get('ff'):
         level[a:b] *= .4; put(whoosh(min(1.4, s['secs'])), t, .1); C = hud.get('count')
         for q in np.arange(C[0][0], C[-1][0], .075) if C else (): put(S['ui-tap'], t + q, .1 + .06 * (q / s['secs']))
@@ -87,9 +93,9 @@ for s in seg:
         put(S['whistle-full' if whistle or s.get('who') == -1 else 'goal-net'], g, .32 if whistle or s.get('who') == -1 else .45)
         if CHEER[st]: put(S['crowd-groan' if s.get('own') else 'crowd-cheer-stadium'], g + .05, CHEER[st])
         if s.get('who', -1) >= 0 and not s.get('own'): put(S[f"happy{s['who']}"], g + .3, .08)
-        if s.get('drop') != []: losers(s, g)
+        if s.get('drop') != []: losers(s, g + s['o'].get('hold', 0))
         i = int(g * SR); duck[i:i + int(1.8 * SR)] = .55
-    if hud.get('lightsT') is not None: put(S['level-up'], t + hud['lightsT'], .3)
+    if hud.get('lightsT') is not None: put(whoosh(.8), t + hud['lightsT'], .16); put(S['level-up'], t + hud['lightsT'] + .8, .4)
     for z in s.get('sfx', []): put(S[z[0]], t + z[1], z[2])
     t += s['secs']
 
@@ -98,7 +104,7 @@ def smooth(x, k):
     c = np.concatenate([[0], np.cumsum(x, dtype=np.float64)]); i = np.arange(N); a, b = np.maximum(0, i - k // 2), np.minimum(N, i + k // 2); return ((c[b] - c[a]) / (b - a)).astype(np.float32)
 
 
-level = smooth(level, SR // 2); duck = smooth(duck, SR // 3)
+level = smooth(level, SR // 2); duck = smooth(duck, SR // 3) * smooth(hush, SR // 12)
 mix += bed * level[:, None]; mus = np.zeros((N, 2), np.float32)
 for name, a, b, g in E['music']:                       # name, from, to (seconds), loudness
     if name in ('', None): continue
