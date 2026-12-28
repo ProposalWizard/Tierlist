@@ -8,7 +8,7 @@ import {
 } from "@/lib/star/goalieMode";
 import { cameraFor, project, type FpCamera } from "@/lib/star/firstPersonView";
 import { GOAL_W, GOAL_H, NET_DEPTH } from "@/lib/star/pitch";
-import { drawFigureAt, drawKeeperAt, BALL_MIN_R, type FigureLook, type BodyPose } from "@/lib/star/fiveASide/render";
+import { drawFigureAt, drawKeeperAt, BALL_MIN_R, type FigureLook, type BodyPose } from "@/lib/star/figureRender";
 import { DEFAULT_FACE_STYLE } from "@/lib/star/faceStyle";
 import { DEFAULT_FAKE_FACE_STYLE } from "@/lib/star/fakeFaceStyle";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
@@ -164,7 +164,7 @@ function clamp(v: number, lo: number, hi: number): number {
 const CAM_Y = 6.8;
 const CAM_EYE = 1.85;
 
-const FIGURE_R_M = 1.05; // metres — matches fiveASide/render.ts's own FIGURE_R
+const FIGURE_R_M = 1.05; // metres — matches figureRender.ts's own FIGURE_R
 const KEEPER_KIT: FigureLook = { shirt: "#eab308", shorts: "#111827", trim: "#111827", skin: "#c68642" };
 const STRIKER_KIT: FigureLook = { shirt: "#dc2626", shorts: "#ffffff", trim: "#ffffff", skin: "#c68642" };
 /** Your own outfield teammates — decorative defenders AND the free-kick
@@ -180,7 +180,7 @@ function buildCamera(w: number, h: number): FpCamera {
 }
 
 /**
- * `KeeperPose.dive` is documented (fiveASide/render.ts) as "his right, your
+ * `KeeperPose.dive` is documented (figureRender.ts) as "his right, your
  * left" for -1 — written for a camera FACING the keeper. Ours sits BEHIND
  * him looking the same way he does, so that framing doesn't apply here;
  * worked out instead from the actual rotation `drawFigureAt` applies
@@ -1076,7 +1076,7 @@ function drawBallAt(ctx: CanvasRenderingContext2D, cam: FpCamera, x: number, y: 
   const ball = project(cam, x, y, z);
   if (!ground || !ball) return;
   // Drawn at 2.6x true size with a real floor, not literal scale — the
-  // exact same "findable, not to-scale" convention fiveASide/render.ts's
+  // exact same "findable, not to-scale" convention figureRender.ts's
   // own drawBall uses (see that file's header: a to-scale ball at any real
   // camera distance is a smudge, and the one thing the whole screen is
   // about can't be one).

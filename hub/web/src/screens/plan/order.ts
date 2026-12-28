@@ -1,6 +1,7 @@
 /** How the plan is put in order: the day a video counts for, what the filters let through, sorting, groups, and what folds away. Pure. */
 import { KIND_NAMES, POST_STATE_NAMES, STAGES, STAGE_NAMES, stageIndex, type Stage } from "../../../../shared/lists";
 import { likeness } from "../../../../shared/match";
+import { onPlan } from "../../../../shared/stand";
 import { addDays, clockOf, dayOf, niceDay, weekStart } from "../../../../shared/time";
 import type { VideoCard } from "../../../../shared/types";
 import { short } from "../../lib/words";
@@ -62,10 +63,12 @@ export interface Want { q: string; stage: string; kind: string; who: string; hoo
 export const plain = (s: string) => s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const text = new WeakMap<VideoCard, string>();
 const wordsOf = (v: VideoCard) => { let t = text.get(v); if (t === undefined) text.set(v, (t = plain([v.code, v.title, v.series, v.hook, v.note].filter(Boolean).join(" ")))); return t; };
+/** Instead of a stage: what is still being made. The rest has its own pages: Edits, Ready to upload, Calendar, Results. */
+export const MADE = "being made";
 /** `scripts`: videos whose script has the words in it, found by the hub a moment later. */
 export function fits(r: Row, w: Want, scripts?: ReadonlySet<string> | null): boolean {
   const { v } = r;
-  if ((w.stage && v.stage !== w.stage) || (w.kind && v.kind !== w.kind) || (w.hook && v.hook !== w.hook) || (w.series && v.series !== w.series) || (w.audience && v.audience !== w.audience)) return false;
+  if ((w.stage === MADE ? !onPlan(v) : w.stage && v.stage !== w.stage) || (w.kind && v.kind !== w.kind) || (w.hook && v.hook !== w.hook) || (w.series && v.series !== w.series) || (w.audience && v.audience !== w.audience)) return false;
   if (w.who && (w.who === NOBODY ? v.who !== null : v.who !== w.who)) return false;
   if ((w.from && (!r.day || r.day < w.from)) || (w.to && (!r.day || r.day > w.to))) return false;
   const q = plain(w.q).trim(); if (!q) return true;
@@ -106,7 +109,7 @@ export function signOf(v: VideoCard): Sign | null {
   if (v.stage === "posted") return v.views != null ? { text: `${short(v.views)} views` } : null;
   if (p === "draft") return { text: POST_STATE_NAMES.draft, tone: "warn" };
   if (p === "sending") return { text: POST_STATE_NAMES.sending, tone: "good" };
-  if (v.latest && !v.latest.approved) return { text: `v${v.latest.n} to review`, tone: "warn" };
+  if (v.latest && !v.latest.approved && v.stage !== "ready") return { text: `v${v.latest.n} to review`, tone: "warn" };
   return v.approved ? { text: `v${v.approved.n} approved`, tone: "good" } : null;
 }
 /** The number in "no. 7", "part 2", "#3" or at the end. The next one in a series is not the same video. */

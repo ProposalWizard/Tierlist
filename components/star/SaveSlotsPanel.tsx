@@ -16,7 +16,7 @@ import TestCareerCard from "./TestCareerCard";
 import SaveWontOpen from "./SaveWontOpen";
 import SaveTimesLines from "./SaveTimesLines";
 import GuestSaveCard from "../guest/GuestSaveCard";
-import { guestAccountsOn } from "@/lib/guest/config";
+import { noSignUpNeeded } from "@/lib/guest/config";
 import AppBackupCard from "../app/AppBackupCard";
 import { APP_SIGN_IN, appBackupOn } from "@/lib/app/signInState";
 import { fetchAccountBackups, type AccountBackups } from "@/lib/star/accountBackups";
@@ -177,7 +177,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
       )}
 
       {/* A guest (lib/guest): "Save with Google", always here, not only at the pop-up's own moments. */}
-      {!PACKED_APP && guestAccountsOn() && <GuestSaveCard />}
+      {!PACKED_APP && noSignUpNeeded() && <GuestSaveCard scope={accountScope} />}
       {/* The phone app's optional sign-in (card C4): off until Mikey agrees, lib/app/signInState.ts. */}
       {APP_SIGN_IN && <AppBackupCard />}
 

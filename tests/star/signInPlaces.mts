@@ -29,9 +29,23 @@ for (const [place, guest, apple, appSignIn] of all) {
   if (place === "iphone-app" && shown.includes("google")) check(p.others[0] === "apple", `${where}: Google only with Apple, and Apple first`);
   check(!/[\u2013\u2014]/.test(p.line + p.small + (p.smallWide ?? "")), `${where}: no dashes`);
 }
-const today = signInPlan("web", { guest: false, apple: false, appSignIn: false });
-check(today.gold === "google" && today.others.length === 0 && today.email, "the website today: Google, and email under it. Sign in first, as before");
-check(signInPlan("web", { guest: true, apple: false, appSignIn: false }).gold === "play", "guest play on: Play now first");
+const first = signInPlan("web", { guest: false, apple: false, appSignIn: false });
+check(first.gold === "google" && first.others.length === 0 && first.email, "play first switched off: Google, and email under it");
+const today = signInPlan("web", { guest: true, apple: false, appSignIn: false });
+check(today.gold === "play" && today.others.join() === "google" && today.email, "the website today (Harry, 28 Dec 2026: the option without forcing it): Play now, then Google and email");
+for (const back of ["account-here", "from-game"] as const) {
+  const p = signInPlan("web", { guest: true, apple: false, appSignIn: false, back });
+  check(p.gold === "google" && !!p.past && p.email && !/[\u2013\u2014]/.test(p.line + p.small + p.past), `${back}: sign in first, and always a way past it`);
+}
+{
+  const C = await import("../../lib/guest/config");
+  const off = (v?: string) => { if (v === undefined) delete process.env.NEXT_PUBLIC_PLAY_FIRST; else process.env.NEXT_PUBLIC_PLAY_FIRST = v; };
+  off(); check(C.playFirstOn() && C.noSignUpNeeded(), "play first is the default");
+  off("off"); check(!C.playFirstOn() && !C.noSignUpNeeded(), "and one word takes it back"); off();
+  // who may reach the game at all is decided before this screen, by the launch switch, and knows nothing of play first
+  for (const f of ["middleware.ts", "lib/beta/gate.ts"]) check(!/playFirst|deviceGuest|noSignUpNeeded/.test(read(f)), `${f}: the beta gate does not know about play first`);
+  check(/if \(!playFirstOn\(\) \|\| PACKED_APP\) return false;/.test(read("lib/guest/deviceGuest.ts")), "the phone apps keep their own way (Mikey)");
+}
 check(appProviders("iphone-app", false).length === 0 && appProviders("android-app", false).join() === "google", "the backup card in Settings follows the same rule");
 
 check(!appleSignInOn(), "Sign in with Apple is off");

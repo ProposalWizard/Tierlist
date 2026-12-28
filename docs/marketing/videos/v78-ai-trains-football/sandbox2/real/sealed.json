@@ -1,0 +1,8 @@
+{
+ "claude.py": {
+  "sha256": "95e17816e9cdb923702ca67badd30ff81a472f282885336ea75e4722e651a119",
+  "sealed": "2026-12-28 14:39 UTC",
+  "by": "a fresh Claude helper that was given THE-PROMPT-2.txt and nothing else, effort High",
+  "note": "The file itself goes on GitHub after ChatGPT's answer is in, so neither side can read the other's."
+ }
+}

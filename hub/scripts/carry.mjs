@@ -10,7 +10,9 @@ const walk = (d, at = "") => readdirSync(join(d, at), { withFileTypes: true }).f
 const headRules = (t) => { const out = []; for (const l of t.split("\n")) { if (/^\S/.test(l) && !l.startsWith("#")) out.push([new RegExp(`^${l.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`), {}]); else if (l.trim() && out.length) { const i = l.indexOf(":"); out.at(-1)[1][l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim(); } } return out; };
 
 /** The page's word in the address, and where that page is written. "video:review" is a part of the video page. */
-const PAGE = { plan: "plan/Plan", swipe: "swipe/Swipe", calendar: "calendar/Calendar", library: "library/Library", results: "results/Results", accounts: "accounts/Accounts", settings: "settings/Settings", page: "script/PageScreen", board: "boards/BoardScreen", save: "save/Save", video: "video/Video", "video:script": "script/ScriptTab", "video:board": "boards/VideoBoard", "video:review": "review/Review", "video:post": "post/PostTab" };
+const PAGE = { plan: "plan/Plan", edits: "edits/Edits", ready: "ready/Ready", swipe: "swipe/Swipe", calendar: "calendar/Calendar", library: "library/Library", results: "results/Results", accounts: "accounts/Accounts", settings: "settings/Settings", page: "script/PageScreen", board: "boards/BoardScreen", save: "save/Save", app: "app/GetApp", video: "video/Video", "video:script": "script/ScriptTab", "video:board": "boards/VideoBoard", "video:review": "review/Review", "video:post": "post/PostTab" };
+/** The name of the main file. It changes with everything in it, so it says which version this is. */
+const version = (from) => Object.values(JSON.parse(readFileSync(join(from, ".vite/manifest.json"), "utf8"))).find((x) => x.isEntry).file.split("/").at(-1);
 /** For each page the files it needs besides the ones every page needs, so the server can name them in the page itself (worker/page.ts) and the browser fetches them all at once. */
 function pages(from) {
   const all = JSON.parse(readFileSync(join(from, ".vite/manifest.json"), "utf8")), entry = Object.values(all).find((x) => x.isEntry), need = (k, seen = new Set()) => { const x = all[k]; if (!x || seen.has(k)) return seen; seen.add(k); for (const i of x.imports ?? []) need(i, seen); return seen; };
@@ -39,8 +41,8 @@ function site(req) {
   if (req.headers.get("if-none-match")?.replaceAll("W/", "").split(/\\s*,\\s*/).includes(f[1].etag)) return new Response(null, { status: 304, headers: f[1] });
   return new Response(req.method === "HEAD" ? null : f[0], { headers: f[1] });
 }
-const PAGES = ${JSON.stringify(pages(from))};
-export default { ...app, fetch: (req, env, ctx) => app.fetch(req, { ...env, PAGES, ASSETS: { fetch: site } }, ctx) };
+const PAGES = ${JSON.stringify(pages(from))}, VERSION = ${JSON.stringify(version(from))};
+export default { ...app, fetch: (req, env, ctx) => app.fetch(req, { ...env, PAGES, VERSION, ASSETS: { fetch: site } }, ctx) };
 `);
   const c = join(to, "wrangler.json"), conf = JSON.parse(readFileSync(c, "utf8")); delete conf.assets; conf.main = "main.js"; conf.no_bundle = true; conf.rules = [{ type: "ESModule", globs: ["**/*.js", "**/*.mjs"] }, { type: "Data", globs: ["**/*.bin"] }]; writeFileSync(c, JSON.stringify(conf));
   return files.length;

@@ -2,7 +2,7 @@
 import { Check, GripVertical } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { Button, CopyButton, cx, Field, Input, Notice, TextBox, toast } from "../../kit";
+import { Breaks, Button, CopyButton, cx, Field, Input, Notice, TextBox, toast } from "../../kit";
 import css from "./bits.module.css";
 
 /* ------------------------------------------------ "Saved" */
@@ -29,7 +29,7 @@ export function Part({ title, sub, action, children, small }: { title: ReactNode
 export const News = ({ tone, action, children }: { tone?: "good" | "warn" | "bad"; action?: ReactNode; children: ReactNode }) => <Notice tone={tone}><div className={css.news}><div>{children}</div>{action}</div></Notice>;
 
 /** Words to paste somewhere else: all of them in view, with a Copy button. */
-export const CopyLine = ({ label, text, says, go }: { label?: ReactNode; text: string; says: string; go?: boolean }) => <div className={css.copy}>{label && <p>{label}</p>}<div><code>{text}</code><CopyButton go={go} text={text} says={says} /></div></div>;
+export const CopyLine = ({ label, text, says, go }: { label?: ReactNode; text: string; says: string; go?: boolean }) => <div className={css.copy}>{label && <p>{label}</p>}<div><code><Breaks text={text} /></code><CopyButton go={go} text={text} says={says} /></div></div>;
 
 /* ------------------------------------------------ a field that saves itself */
 interface Auto { label: ReactNode; help?: ReactNode; value: string; /** Saves it. Gives back why it didn't work, or null. */ onSave: (v: string) => Promise<string | null>; /** Wrong before it is even sent? Say why. */ check?: (v: string) => string | null; /** A box for longer words. */ area?: boolean; maxLength?: number; placeholder?: string; inputMode?: ComponentProps<"input">["inputMode"]; disabled?: boolean; className?: string; autoFocus?: boolean }

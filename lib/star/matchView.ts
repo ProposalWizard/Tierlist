@@ -27,7 +27,7 @@ import { goalInView, standOff, SCENARIO_KINDS, dragForFullPower } from "./canvas
 import { PITCH_W, NET_DEPTH, POST_L, POST_R } from "./pitch";
 import { tiltFor, visibleOnScreen, canvasToScreen } from "./cameraTilt";
 import { chanceFraming } from "./chanceFraming";
-import { MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT } from "./fiveASide/render";
+import { MATCH_FIGURE_HEIGHT_R, MATCH_FIGURE_R_MULT } from "./figureRender";
 
 export type MatchView = "new" | "classic";
 

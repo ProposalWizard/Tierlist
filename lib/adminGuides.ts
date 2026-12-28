@@ -303,17 +303,19 @@ export const ADMIN_GUIDES = {
   },
   "/star-guest-dev": {
     title: "Guest accounts",
-    what: "Playing Road to the Golden Ball without signing in. A guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
+    what: "Playing Road to the Golden Ball without signing in. Play first (ON): anybody plays at once, the career stays in their browser, and signing in moves it into their account. Guest accounts (OFF) are the older way: a guest gets a hidden account that saves like a real one; later, Save with Google keeps the same account so nothing is lost. Also the ad landing pages at /play/… that drop a player straight into a ready-made career. This page shows every screen at phone size.",
     buttons: [
       { group: "The switch", items: [
-        ["ON / OFF", "Whether this build has guest accounts. OFF = the live site works exactly as before: no Play now button, the /play/ pages are not found, no prompt."],
+        ["Play first ON / OFF", "Whether players may start without signing in. Off again: NEXT_PUBLIC_PLAY_FIRST=off in Vercel."],
+        ["Guest accounts ON / OFF", "Whether this build also makes a hidden account for each guest. OFF = the /play/ pages are not found; play first still works."],
         ["Bot check (Turnstile)", "Whether the robot check before a new guest is set up. Not set up = guests are made without it."],
         ["You right now", "Signed out, a guest account, or a real account."],
       ] },
       { group: "Ready to switch on?", items: [
         ["The list", "Every step before guest play can open, in order, with today's answer: Done, To do, or Check by hand where the site can't see the setting. It only reads. It changes nothing."],
         ["Guests so far", "How many guest accounts were made and how many saved with Google. Shows once the database step has run."],
-        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings, as they look with guest play on. Play now makes a real guest only while the switch is ON."],
+        ["Play now screen · Settings card", "The game's signed-out screen and the Save with Google card in Settings. Play now makes a real guest account only while Guest accounts is ON."],
+        ["Career saved · XP line on Home", "The card on the main menu right after a guest signs in, and the small line on Home when Knowitball XP is paid. Samples: nothing is given."],
       ] },
       { group: "Try it for real", items: [
         ["Start a guest account", "Makes a REAL guest account in Supabase for this browser. Greyed out while the switch is OFF. Fails politely until Supabase's \"Allow anonymous sign-ins\" is on."],
@@ -322,7 +324,7 @@ export const ADMIN_GUIDES = {
       ] },
       { group: "The pictures", items: [
         ["Ad landing pages", "Each landing page in a phone. The player types their own name (filled in with the ad's name to start). Its button makes a guest account, records which ad it came from, and starts that player's trial. Here the button does nothing."],
-        ["Save your career", "The golden card with one button, in four versions: after the first match, after the first season, the daily one from day 7, and when the Google account is already taken. Here the buttons do nothing."],
+        ["Save your career", "The golden card with one button and one reward, in four versions: after the first win, after the first season, after Today's goal, and when the Google account is already taken. Here the buttons do nothing."],
         ["First club (custom start point)", "The club the trial's scout offers, for each ad, drawn with the real manager-talk screen. An ad with a start point (league-two-striker: League Two) always offers a club from that league; the others use the normal roll."],
       ] },
     ],
@@ -332,10 +334,11 @@ export const ADMIN_GUIDES = {
       "Which ad a guest came from is saved on the account itself and, once guest_accounts.sql is run, in the account_campaigns table.",
     ],
     inGame: [
-      "Switch ON: the game's sign-in screen gets a gold Play now button first, with Sign in with Google under it. Settings → Saves has a Save with Google card at any time.",
+      "Play first ON: the game's sign-in screen has a gold Play now button first, with Sign in with Google under it. A browser with an account's saves on it shows Google first and a quiet Play without signing in. Settings → Saves has a Save with Google card at any time.",
       "The /play/<name> pages are the links to put in TikTok and Instagram ads.",
       "While the launch switch says Coming soon or Closed beta, the game and the ad pages show the lock page to guests, even with guest play on. It opens by itself with the open beta.",
-      "Guests see Save your career after their first match and after their first season, on the home screens only. From day 7 of the guest account it shows once a day until they save with Google.",
+      "Guests see Save your career on Home only, at most once a session: after the first win (once), after the first season (once), and after Today's goal (once a week at most).",
+      "Signing in: every career they played comes along, the one being played stays open, 2 energy cans once per account, and the Knowitball XP earned so far. All 3 saves full: they pick one to put away, and it stays in Backups.",
       "A guest counts as signed out everywhere else: no tierlist making, no username, no buying in the shop, no XP, objectives, draft records or tic-tac-toe scores.",
     ],
     needs: [
@@ -807,7 +810,7 @@ export const ADMIN_GUIDES = {
         ["The gym board", "The gym's plank (or the bench press, if you said \"The bench.\") against his record on the whiteboard: 26 s braced, or 8 reps with 6 lowered slowly. Press and hold anywhere on the dark pad (or Space). Beat it and your name goes on the board."],
         ["Keep-ups", "The 3D kickabout: tap as the ball drops to your foot; you step under it yourself. One go, up to a hundred. Her count is rolled and shown at the end; beat it to win."],
         ["Forty metres", "A sprint race on your legs. Press on GO (before it is a false start), then hold to sprint, let go to run. Your sprint bar can never be fuller than your energy, so a tired man fades."],
-        ["▶ First to three / Over the physio bed / Captain for the day / Can you give us a lift? / Wednesday fives", "Job D2's six stories: starts each at its first beat, like the row above. Every game fills the screen; the score, Stop and the story's line sit over the picture."],
+        ["▶ First to three / Over the physio bed / Captain for the day / Can you give us a lift? / Wednesday fives", "Job D2's six stories: starts each at its first beat, like the row above. Every game fills the screen. In the ones on the pitch, Stop and the story's line sit above the picture and the score below it, so nothing covers the play."],
         ["The 1v1", "First to three against the club legend on the training pitch. Your goes are one-on-ones on the real match engine (him the one defender, a keeper). His goes are rolled against your pace and power and shown in words."],
         ["Head tennis", "First to eleven over the physio bed in the dressing room. Each header is the match engine's own header (no keeper, no goal). Clear the bed and keep it inside the posts' width: he heads it back about six times in ten, less near a corner."],
         ["The charity match", "Forty minutes at the ground: four of your chances on the real match engine, the rest of the game rolled. The score counts your side's goals."],
@@ -1187,31 +1190,6 @@ export const ADMIN_GUIDES = {
     saving: ["Nothing. The list is part of the code: a new write-up is one line in the list file, added by Claude."],
     inGame: ["Nowhere. It is for the team."],
     dev: "app/admin/research/page.tsx · lib/research.ts (RESEARCH: one line per write-up; topic, date, by) · registered in lib/adminRegistry.ts (group research, Studio)",
-  },
-  "/star-shootout-dev": {
-    title: "Shootout habits",
-    what: "A penalty shootout on the real match where the keeper remembers where you put your earlier kicks and leans that way. Mix it up or get read. A test: the real game is unchanged.",
-    buttons: [
-      { group: "Top panel", items: [
-        ["Keeper reads habits: On / Off", "On: the keeper facing your kicks leans towards where most of your kicks went. Off: he reads only the kick in front of him, as in the real game. Your kicks are still listed either way."],
-        ["Reset", "Starts a brand-new shootout and forgets every kick you have taken."],
-        ["The bar (← Left · Middle · Right →)", "Which way he leans and how hard. Green = barely, amber = a fair bit, red = he is reading you. He needs 2 of your kicks before he leans, and a mixed-up taker is never read."],
-        ["Reading you N%", "How strongly he leans: 100% = the most he ever leans (then on 6 kicks in 10 he goes your usual way whatever your body says)."],
-        ["Your kicks", "Every kick you have taken since the last Reset: left, middle or right as YOU look at the goal, and low or high (under or over about halfway up the goal, where it crossed the line or met the keeper)."],
-      ] },
-      { group: "The shootout", items: [
-        ["Drag the ball", "Takes your penalty, exactly as in a match. On this page you take every kick for your side, so he gets enough kicks to read; the other side's kicks are taken for them."],
-        ["Another shootout", "After a shootout ends: a new one. He still remembers your kicks; only Reset forgets them."],
-      ] },
-      { group: "Page", items: [
-        ["Eye (bottom right)", "This guide."],
-        ["← (top left)", "Back to the Match tests group page."],
-      ] },
-    ],
-    saving: ["Nothing. Your kicks and the switch live on this screen only and are gone when you leave or press Reset."],
-    inGame: ["Nowhere yet: a test. Real shootouts keep today's keeper, who reads only the current kick."],
-    needs: ["Real squads need the normal Supabase connection; without it both sides are made-up players (the kicks still work)."],
-    dev: "app/star-shootout-dev/page.tsx · components/star/ShootoutPlay.tsx (`readsHabits`, `onHabits`) · components/star/EnginePlay.tsx (`penaltyRead` passed through) · lib/star/penaltyKeeper.ts (`readKickHabits`, `KICK_HABITS`, `habit`, `sideWithHabit`) · lib/star/keeperBrain.ts (the run-up hop uses `sideWithHabit`) · tests/star/penaltyKeeperHabits.mts",
   },
   "/star-aerials-dev": {
     title: "Headers and volleys",
@@ -1880,9 +1858,8 @@ export const ADMIN_GUIDES = {
         group: "Home",
         items: [
           ["11-a-side", "The chance types from real matches (one-on-one, corner, free kick…)."],
-          ["5-a-side", "The five-a-side shapes. Review only: you can drag and mark them, but not save them."],
           ["Tuning & Commit", "Everything saved but not yet in the game, and any rules proposed from Tune corrections."],
-          ["Number on each tile", "11-a-side: how many chance types. 5-a-side: how many shapes. Tuning & Commit: how many things are waiting."],
+          ["Number on each tile", "11-a-side: how many chance types. Tuning & Commit: how many things are waiting."],
           ["Red dot (top right)", "Saving or committing is switched off. Tap it to read why."],
           ["\"… saved, not committed\" bar", "A shortcut to Tuning & Commit when something is waiting."],
         ],
@@ -2688,33 +2665,6 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. It is for the team: this is the real movement our cut scenes and animations are being rebuilt to match."],
     dev: "app/admin/motion-refs/page.tsx · lib/motionRefs.ts (MOTION_REFS: one line per clip; shared with later tools) · files in public/admin/motion-refs/: hq/<scene>.mp4 + .jpg (Nano Banana Pro 4K picture, then Seedance 2.5 video, 480p), r1/<scene>.mp4 (GPT Image 2.5 picture, then Kling 3.0 video), game/ (stills of our game), ours/<scene>.mp4 (OUR clip: drop a file with the scene's name here, e.g. ours/handshake.mp4, and the Ours slot plays it) · registered in lib/adminRegistry.ts (group players, admins only).",
   },
-  "/star-update-dev": {
-    title: "Oct 13 update",
-    what: "The whole Oct 13 gameplay update behind one Old | New switch: shot power, the contact field (strike the side of the ball to curl it low), keepers, team-mates shooting, and match feel. Each part also has its own row.",
-    buttons: [
-      { group: "Top", items: [
-        ["← (top left)", "Back to the Match tests group page."],
-      ] },
-      { group: "The whole update", items: [
-        ["New / Old", "Flips every part at once, on this phone. New also plays in your real career matches on this phone. Starts on Old."],
-        ["Play your career → / Play Area →", "Opens the real game or the Play Area to try it."],
-      ] },
-      { group: "Each part", items: [
-        ["New / Old on each row", "One part on its own. If they don't all match, the big switch shows Mixed. The last three rows are v0.15 parts the update was measured with; they also sit in Settings → Match (New in v0.15)."],
-      ] },
-      { group: "Match feel", items: [
-        ["The feel card", "The Match feel pictures, sounds and sliders, the same as on the Animations page."],
-      ] },
-    ],
-    saving: [
-      "This phone only, instantly. Nobody else's game changes.",
-    ],
-    inGame: [
-      "Every real match on this phone plays the parts set to New.",
-      "There is no row for this in Settings: the switch lives here until the update is decided (Harry, 12 Oct 2026).",
-    ],
-    dev: "app/star-update-dev/page.tsx · lib/star/oct13Update.ts (the switch) · rows in lib/star/lookRows.ts · physics in lib/star/shotFeel.ts, keeperBrain.ts, canvasEngine.ts (KEEPER_FEEL, MATE_CARRY) · feel in lib/star/matchFeel.ts · tests/star/gameplay13.mts, matchFeel.mts.",
-  },
   "/star-animations-dev": {
     title: "2D Animations",
     what: "Every New player animation (keeper saves, touches, shots, passes, headers, blocks, clearances) looping next to how the Old game drew that moment, with the dials and switches that size them.",
@@ -2977,6 +2927,25 @@ export const ADMIN_GUIDES = {
       "A phone or browser that runs 3D (WebGL). If it can't, the page says so and the normal shop still works. A slow phone drops to fewer pixels and no shadows on its own. Standing still it draws 30 times a second; walking, every frame at fewer pixels.",
     ],
     dev: "components/star/Shop3D.tsx (the screen, shared with the game's phase \"shop-3d\") · app/star-shop3d-dev/page.tsx · lib/star/shop3d/{scene,catalogue,kit,textures}.ts · public/star/shop3d/items/*.glb (boots + cars, Draco) made by tools/shop3d/export_items.py from tools/blender-shop/scripts/{boot,car,cars}.py · public/star/shop3d/draco/ (three's decoder) · the footballer: the new player (lib/star/people3d.ts, public/star/people3d/) by default, or the old character.glb + anims.glb (tools/shop3d/build_assets.py) when Settings → Look → \"3D shop player\" is Old (?player=old here) · three.js is the site's own package, loaded only when the shop opens",
+  },
+
+  "/star-menu-dev": {
+    title: "Main menu choices",
+    what: "Three looks for a main menu that grows with your career, to pick one from: You (your player from behind, your name and number on his back), The ball (an old football that turns to gold) and Your name (chalk on a wall, up to lights over the stadium).",
+    buttons: [
+      {
+        items: [
+          ["No save yet / On trial / Non-league / Football League / Premier League / Golden Ball", "Where the career is. All three menus change with it. These are made-up players at real clubs."],
+          ["My save here", "Shows the menus for the career you last played on this device: your club, name, number, skin tone, hair, level and trophies."],
+          ["His own club", "Puts the player at another club, to see its kit colours and pattern."],
+          ["His own skin tone / His own hair / His own hair colour", "Changes how the player looks from behind. It shows in You only."],
+          ["Full screen", "Opens that one menu full screen on this device. Its buttons only say what they would do. Use the browser's back to return."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved. My save here only reads your career."],
+    inGame: ["Nowhere yet. The game keeps the menu it has until one of these is picked."],
+    dev: "components/star/menu/career/{CareerMenu,Air}.tsx · lib/star/menu/career/{look,paint}.ts, frames.json (where everything is in each picture) · public/star/menu/{you,ball,name}/ (made with Higgsfield, 28 Dec 2026) · takes MainMenu.tsx's own props. ?bare=1&look=you|ball|name&menu=none|trial|nonleague|championship|premier|legend|mine[&club=&skin=&hair=&hairColour=&name=&number=] for stills.",
   },
 
   "/star-loading-dev": {
@@ -3367,89 +3336,6 @@ export const ADMIN_GUIDES = {
     dev: "app/star-radar-dev/page.tsx · components/star/MatchRadar.tsx · lib/star/matchRadar.ts (calls tick/resolveScenario in lib/star/hiddenMatch.ts) · Fun targets: components/star/FunTargetsReport.tsx, lib/star/funTargets.ts (the table), lib/star/funTargetsMeasure.ts, tests/star/funTargets.mts · Real world: components/star/RealWorldTable.tsx, lib/star/sim/realTargets.json (scripts/opendata/reduce_resource.py; credits in lib/star/dataCredits.ts)",
   },
 
-  "/star-fiveaside-dev": {
-    title: "Five-a-side",
-    what: "The five-a-side game on its own, in three tabs: play its chances one at a time, play a whole match with a radar beside it, and see what 500 simulated matches add up to. Every kick is the five-a-side screen the trial uses.",
-    buttons: [
-      {
-        items: [
-          ["Scenarios | Full match | Data", "The three tabs. This device remembers the last one you were on."],
-          ["Settings: Opposition Easy | Even | Hard", "How good the other side is (Scenarios and Full match; beside the pitch, under it on a phone). Changing it starts the chance or the match again."],
-          ["Settings: Your skill 40 | 70 | 100", "Your power and technique for every kick you take. Changing it starts again."],
-        ],
-      },
-      {
-        group: "Scenarios",
-        items: [
-          ["Yours | Team-mate's | Theirs", "Which way to play the picture. Yours: the ball is at your feet. Team-mate's: the same picture with a team-mate on the ball; you watch him. Theirs: the same picture turned round; they shoot at your goal and you get one tap."],
-          ["◀ Prev / Next ▶ (◀ / ▶ on a phone)", "The ten five-a-side chance pictures (the same ten as the Scenario gallery's Five-a-side tab). This bar stays pinned at the top while you scroll, and shows how the last roll ended."],
-          ["The pitch", "Your ball: tap a team-mate to pass, or drag back from the ball to shoot. Their ball: tap a man to throw a body at the shot, or tap the goal to send your keeper. The chance stops once it is over."],
-          ["↻ Again (↻ on a phone)", "The same picture with the next roll of the dice (Roll 2, 3…). Turns yellow once a roll has ended."],
-          ["This chance", "What to do, how the last roll ended, and your own goals here since you opened the page."],
-          ["The bot, 200 tries", "How often this picture goes in when the bot plays it, from the Data tab's numbers (at Even, skill 70). Roll 1 on screen uses the same dice as the bot's try 1, but the screen's timing can still make it end differently."],
-        ],
-      },
-      {
-        group: "Full match",
-        items: [
-          ["Kick off", "Starts the match (45 minutes). Between your touches the match plays itself; your touches, your team-mates' chances near goal and theirs are played through the real kicks."],
-          ["↻ New match / ↻ Play another", "A different match (a new roll), from kick-off."],
-          ["Match radar", "The match from above: your goal on the left, theirs on the right. Blue dots are your side (you are ringed in yellow), orange are theirs, the white dot is the ball. The lit area is where the ball is, in the colour of whoever has it."],
-          ["This match", "Chances so far for you, your team-mates and them, and how each ended, newest first. Team-mates' goals the match rolls between chances show on the score only."],
-          ["Time on the ball (screen time)", "Who had the ball for how long on screen. Not the match's own count: the flow between chances is played fast."],
-          ["Full time", "The score, your goals and touches, and the trial score this match would have earned."],
-        ],
-      },
-      {
-        group: "Data",
-        items: [
-          ["What looks broken", "Checks on the 500 matches: every match finishes, no kick freezes, nobody leaves the pitch, both sides score, the goals add up, a pass in the last third can become a shot, every chance picture can be scored. A ✗ is something to look at."],
-          ["The numbers tiles", "Goals a match, results, shots, your side's share of the ball, and your touches a match."],
-          ["Goals in a match / Who scores / Chance kinds / How chances end", "What the 500 matches add up to. Hover a bar for its number."],
-          ["Each scenario, 200 tries", "Every chance picture played 200 times each way. Tap a cell to open that scenario in the Scenarios tab."],
-          ["The ball / Harder opposition", "Each side's share of the ball and its longest spell on it; and the same bot against Easy and Hard sides."],
-          ["How the bot plays", "The bot's rules: it stands in for your thumb in every number on this tab."],
-        ],
-      },
-    ],
-    saving: [
-      "Nothing is saved. Playing here touches no career and no shared data. Leaving the page forgets your scenario tries; only the tab you were on is remembered, in this browser.",
-      "The Data tab's numbers are a file in the code, made by a script and committed like any other change. They only change when someone re-makes them.",
-    ],
-    inGame: [
-      "The trial's five-a-side stage plays this same screen. Nothing here changes it: the test area only starts it, stops it after one chance, and reads what happened.",
-    ],
-    dev: "app/star-fiveaside-dev/{page,FiveRadar}.tsx · components/star/FiveASide.tsx (test-only props autoStart, stopAfterChance, onChance, onFrame) · lib/star/fiveASide/scenarios.ts (shared with the gallery) · numbers: npx tsx scripts/fiveaside-data/run.mts → lib/star/fiveASide/simData.json (lib/star/fiveASide/simSummary.ts) · tests/star/fiveASideData.mts",
-  },
-
-  "/star-pc-match-dev": {
-    title: "PC match + radar",
-    what: "The real eleven-a-side match on the left and the whole pitch from above on the right, the five-a-side test area's layout tried on the real game. On a phone the radar folds under the match.",
-    buttons: [
-      {
-        items: [
-          ["↻ New match / ↻ Play another", "A different match (the next seed), from kick-off."],
-          ["View: 2D | 3D", "The match screen's picture. 3D is the career's Match view 3D picture, switched on this page only: it does not change your Settings. On a slow computer 3D can take a while to build; the 2D match plays until it is ready."],
-          ["Club and dials: Play Area ›", "Who you play for, your position and the other dials come from the Play Area's settings on this device, read when the match starts. Only its match length is not used: here it is always ninety minutes."],
-          ["The match", "The real match, exactly as in a career: commentary between your chances, then you play each chance. Ninety minutes, then Full time with ↻ Play another."],
-        ],
-      },
-      {
-        group: "Radar",
-        items: [
-          ["Between chances", "The match nobody sees, minute by minute: the lit area is where the ball is, in the colour of whoever has it (blue your side, orange them). It moves as the commentary clock moves. GOAL!, SHOT, CORNER and YOUR CHANCE flash on the minute they happen. There are no players here: the unseen match has none."],
-          ["During a chance", "Every man on the match screen and the ball, where the match has just drawn them, with the ball's trail. You are ringed in yellow, keepers have a white edge. The dashed box is the part of the pitch the match screen shows."],
-          ["The bar under the radar", "Momentum, one bar a minute (up for your side, down for them), with each side's share of the ball at the ends."],
-          ["This match", "Goals, shots and corners from the unseen match, and every chance you were handed with how it ended, newest first."],
-        ],
-      },
-    ],
-    saving: ["Nothing is saved. Playing here touches no career and no shared data."],
-    inGame: [
-      "The career match on a computer has this side-by-side view too, with the match on the left. This page stays a test area. The match's own small radar at the top of the commentary (Settings → Match radar) is left out on this page, so there is only one radar here.",
-    ],
-    dev: "app/star-pc-match-dev/page.tsx · components/star/ElevenRadar.tsx (the career match on a computer draws it too: components/star/PcMatchLayout.tsx, lib/star/pcMatch.ts) · reads only: EnginePlay's onChanceServed / onChanceResolved / onComplete, EngineFrameContext (lib/star/engineFrame.ts) during chances, and the live radar's minutes through LiveRadarTap (components/star/MatchRadar.tsx) between chances; MatchRadarLookOverride (lib/star/matchRadarLook.ts) turns the live radar on for this mount only · 3D: lib/star/style3d/engineView.ts, as components/star/Match3DLayer.tsx builds it",
-  },
 
   "/star-sim90-dev": {
     title: "Full match",
@@ -3687,22 +3573,6 @@ export const ADMIN_GUIDES = {
     dev: "app/star-dribble-dev/page.tsx · components/star/{FirstPersonDribble,FirstPersonRoam}.tsx",
   },
 
-  "/star-dribble-stick-dev": {
-    title: "Dribble on the stick (test)",
-    what: "The real match, where every chance you get is a dribble run. The game's thumb stick against the old swipe.",
-    buttons: [
-      {
-        items: [
-          ["Stick / Swipe", "How you move on the run. Stick: a stick under your left thumb sets your speed and direction, on your own legs and stamina bar (the game's way). Swipe: the old way. Each press starts a new match."],
-          ["The stick (left half)", "Put your thumb down anywhere on the left. A small push jogs, a full push sprints and drains the stamina bar. Let go and you stop. A fast flick sideways knocks the ball past a man. On a computer: W A S D, Shift sprints, Space knocks it past."],
-          ["Right half", "Tap a team-mate to pass to him. A fast sideways swipe knocks the ball past a man."],
-        ],
-      },
-    ],
-    saving: ["Nothing is saved. It is a test match: no career, nothing counted."],
-    inGame: ["The stick is in the game: every run with the ball in a match (since 25 Dec 2026). The swipe is only here."],
-    dev: "app/star-dribble-stick-dev/page.tsx · lib/star/firstPersonDribble.ts (THE STICK) · components/star/CanvasMatch.tsx (dribbleControl, dribbleOnly) · tests/star/dribbleStick.mts",
-  },
 
   "/mb": {
     title: "Moss & Bramble",
