@@ -115,7 +115,7 @@ function shed() {
   a = m.gap(6); m.roof(a, a + 6, 37).arc(a, 28, 6, 1); a = m.land(9, 25); m.roof(a, a + 9, 36).lamp(a + 3).row(a + 6, 28, "W");
   // Down through the rafters, on boards that give way.
   a = m.gap(26); m.roof(a, a + 26, 36).row(a + 1, 23, "cccc").swing(a + 7, 32, 7.4, 2.8).row(a + 8, 21, "ccc").foe("spider", a + 12, a + 12, 30, { amp: 5 }).row(a + 13, 18, "cccc").swing(a + 18, 27, 7.4, 2.8, 0.4).row(a + 19, 15, "ccc").arc(a + 9, 24, 3, 1).row(a + 23, 11, "ccc"); a = m.land(14, 6); m.roof(a, a + 14, 20).stamp(a + 3, 6, 1, 5, 3, 7).lamp(a + 9).row(a + 11, 9, "%B").row(a + 11, 9, "FBF");
-  a = m.land(2, 6); m.roof(a, a + 2, 12).box(a, 6, 2, 6, "E"); a = m.land(28, 3); m.roof(a, a + 28, 17); m.boss = { shut: true, a, b: a + 28, y: 3, hops: false, kind: "magpie", hp: 9, name: "Lord Pilfer" }; const g = m.land(2, 3); m.roof(g, g + 2, 13).box(g, 3, 2, 10, "G"); a = m.land(24, 3); m.roof(a, a + 24, 21).row(a + 2, 5, "cc").row(a + 5, 7, "cc").row(a + 8, 9, "cc").swing(a + 6, 18, 7, 2.8).bell(a + 14); m.extra = { air: "cave" }; return m.done(23, "Potting Shed Castle", "shed");
+  a = m.land(2, 6); m.roof(a, a + 2, 12).box(a, 6, 2, 6, "E"); a = m.land(28, 3); m.roof(a, a + 28, 17).row(a + 9, 6, "===").row(a + 16, 6, "==="); m.boss = { shut: true, a, b: a + 28, y: 3, hops: false, kind: "magpie", hp: 9, name: "Lord Pilfer" }; const g = m.land(2, 3); m.roof(g, g + 2, 13).box(g, 3, 2, 10, "G"); a = m.land(24, 3); m.roof(a, a + 24, 21).row(a + 2, 5, "cc").row(a + 5, 7, "cc").row(a + 8, 9, "cc").swing(a + 6, 18, 7, 2.8).bell(a + 14); m.extra = { air: "cave" }; return m.done(23, "Potting Shed Castle", "shed");
 }
 
 /* ── World 2: Ember Mountain ── */

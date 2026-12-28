@@ -8,14 +8,15 @@
 import { WORLDS } from "./worlds";
 import type { Power } from "./sim";
 export type Stone = "home" | "place" | "castle" | "gift" | "pairs" | "on";
-export interface Node { x: number; z: number; kind: Stone; /** the place's number in LEVELS */ lv?: number; /** where its landmark stands, from the stop */ ox: number; oz: number }
+export interface Node { x: number; z: number; kind: Stone; /** the place's number in LEVELS */ lv?: number; /** where its landmark stands, from the stop */ ox: number; oz: number; /** a little smaller, where there is little room */ os?: number }
 /** From stop to stop; the third number is how far the path bows out to one side. */
 export interface MapDef { nodes: Node[]; edges: [number, number, number][]; /** the stream (or the embers) the paths cross on bridges */ stream: [number, number][] }
-const N = (x: number, z: number, kind: Stone, lv: number | undefined, ox: number, oz: number): Node => ({ x, z, kind, lv, ox, oz });
+/** The landmarks stand where they neither touch a path nor hide one from the camera (Mikey, 28 Dec 2026: "it's covering the pathway … and you can walk through it"): moved one? node tools/mb/cover.mjs says what is in the way. */
+const N = (x: number, z: number, kind: Stone, lv: number | undefined, ox: number, oz: number, os = 1): Node => ({ x, z, kind, lv, ox, oz, os });
 export const MAPS: MapDef[] = [
-  { nodes: [N(0, 12, "home", undefined, -0.2, -4.4), N(10.5, 13.6, "place", 16, 3.8, -2.4), N(15, 3.8, "place", 17, 0.2, -4.4), N(4, 2.4, "gift", undefined, -0.2, -4.2), N(27, 5, "place", 18, -0.2, -4.4), N(30, 15.4, "place", 19, 2.4, -5.0), N(38.5, 4.6, "place", 20, 2.8, -3.4), N(42.5, 15.2, "place", 21, 3.0, -3.4), N(54, 13.4, "pairs", undefined, -0.2, -4.2), N(41, -7, "place", 22, -0.2, -4.4), N(27.5, -9, "castle", 23, 0, -6.2), N(11, -8.6, "on", undefined, -0.2, -4.4)],
+  { nodes: [N(0, 12, "home", undefined, -0.2, -4.8), N(10.5, 13.6, "place", 16, 4.6, -1.6), N(15, 3.8, "place", 17, 0.2, -5.6), N(4, 2.4, "gift", undefined, -0.2, -4.8), N(27, 5, "place", 18, -0.2, -4.4), N(30, 15.4, "place", 19, 5.5, -4.2), N(38.5, 4.6, "place", 20, 4.2, -2.4), N(42.5, 15.2, "place", 21, 3, -3.6), N(54, 13.4, "pairs", undefined, -0.2, -4.5), N(41, -7, "place", 22, 0.2, -4.5), N(27.5, -9, "castle", 23, 0, -6.2), N(11, -8.6, "on", undefined, -0.2, -4.4)],
     edges: [[0, 1, 1.6], [1, 2, -2], [2, 3, 1.5], [2, 4, -1.6], [4, 5, 1.6], [4, 6, 1.7], [5, 7, -1.7], [6, 7, 1.7], [7, 8, 1.6], [6, 9, -1.8], [9, 10, 1.5], [10, 11, -1.6]], stream: [[17, -34], [20.5, -20], [18.6, -10], [21.6, -2], [20.4, 6], [22.6, 14], [20, 22], [22, 40]] },
-  { nodes: [N(0, 12, "home", undefined, -0.2, -4.4), N(9.6, 13.8, "place", 24, -0.2, -4.4), N(20, 12.6, "place", 25, -5, -5.2), N(17.6, 2.4, "place", 26, -0.2, -4.4), N(33, 14.2, "place", 27, 4.4, -5.4), N(32.6, 3, "place", 28, 2.6, -3.6), N(45, 12.6, "gift", undefined, -0.2, -4.2), N(6, 3.2, "pairs", undefined, -0.2, -4.2), N(33.4, -8, "place", 29, -0.2, -4.4), N(19.4, -9.4, "place", 30, -0.2, -4.4), N(5, -9, "castle", 31, 0, -6.2)],
+  { nodes: [N(0, 12, "home", undefined, -0.2, -4.4), N(9.6, 13.8, "place", 24, 0.2, -4.9), N(20, 12.6, "place", 25, -5.8, -4.4, 0.92), N(17.6, 2.4, "place", 26, -0.2, -4.8), N(33, 14.2, "place", 27, 5.5, -4.8, 0.85), N(32.6, 3, "place", 28, 4.2, -2.8), N(45, 12.6, "gift", undefined, -0.2, -4.8), N(6, 3.2, "pairs", undefined, -0.2, -4.5), N(33.4, -8, "place", 29, -0.2, -4.4), N(19.4, -9.4, "place", 30, -0.2, -4.4), N(5, -9, "castle", 31, 0, -7.6)],
     edges: [[0, 1, 1.5], [1, 2, -1.6], [2, 3, -1.6], [2, 4, 1.7], [3, 5, -1.6], [4, 5, 1.6], [4, 6, -1.6], [3, 7, 1.5], [5, 8, -1.6], [8, 9, 1.6], [9, 10, -1.5]], stream: [[24, -34], [27.6, -20], [25.4, -9], [27.4, 0], [25, 7], [26.4, 14], [28.4, 22], [26, 40]] },
 ];
 /** One shared world: everything you and one friend have done together. */

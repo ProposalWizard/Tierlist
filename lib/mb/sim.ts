@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot } from "./pilfer";
+import type { Now } from "./thumbs"; import type { Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit): tall with a power; a suit picked up when small takes you straight there (Mikey, 28 Dec 2026). Each hit takes you down one stage.
@@ -99,11 +99,17 @@ export const MUD_EVERY = 2.6;
 export function mudAt(f: Foe, t: number): { x: number; y: number } | null { const u = (((t / MUD_EVERY + f.phase) % 1) + 1) % 1 * MUD_EVERY; if (u > 1.9) return null; return { x: f.a + f.face * (0.5 + 4.6 * u), y: f.y + 0.7 + 7.5 * u - 6.2 * u * u }; }
 export function liftAt(l: Lift, t: number) { if (l.r) { const a = (t / l.every + l.phase) * 6.283185; return { x: l.x + Math.cos(a) * l.r - l.n / 2, y: l.y + Math.sin(a) * l.r }; } const s = (1 - Math.cos((t / l.every + l.phase) * 6.283185)) / 2; return { x: l.x + l.dx * s, y: l.y + l.dy * s }; }
 
-export interface BossState { hp: number; t0: number; side: 1 | -1 }
+export interface BossState { hp: number; t0: number; side: 1 | -1; /** where he was when he was hit: he tumbles from there back into his fight */ x?: number; y?: number }
+/** Seconds he tumbles after a hit: he cannot be hit again and does nobody any harm. */ export const KNOCK = 0.85;
+/** These two can be jumped on at any moment (Mikey, 28 Dec 2026: "you should be able to jump on his head to attack him basically at any point"). */ export const anytime = (lv: Level) => !!lv.boss?.shut;
 export const BOSS_HP = 4; export const hpOf = (lv: Level) => lv.boss?.hp ?? BOSS_HP;
 export const BOSS_W = 1.5, BOSS_H = 2.1;
-/** The beetle king: shakes, charges across, then sits dazed. */
 export function bossAt(lv: Level, b: BossState, t: number) {
+  const o = bossWay(lv, b, t), d = t - b.t0; if (b.x === undefined || b.y === undefined || d >= KNOCK || !b.hp) return o;
+  const u = soft(Math.max(0, d) / KNOCK); return { x: b.x + (o.x - b.x) * u, y: b.y + (o.y - b.y) * u + Math.sin(u * Math.PI) * 1.6, mode: "spin" as const, dir: o.dir };
+}
+/** The beetle king: shakes, charges across, then sits dazed. */
+function bossWay(lv: Level, b: BossState, t: number) {
   const A = lv.boss!, d0 = Math.max(0, t - b.t0), mid = (A.a + A.b) / 2, full = hpOf(lv), mad = full - b.hp; if (A.kind === "magpie") return pilferAt(A, b, t);
   if (A.kind === "carp") { // waits under the water, leaps for a bank, flops about, leaps back in
     const cyc = 6.4 - mad * 0.5, wait = 1.9 - mad * 0.25, n = Math.floor(d0 / cyc), v = d0 - n * cyc, to = ((n % 2 ? 1 : -1) * b.side) as 1 | -1, bank = to < 0 ? A.a + 2.6 : A.b - 2.6, low = A.y - 3.4, leap = 1.15, flop = cyc - wait - leap * 2;
@@ -177,16 +183,21 @@ export class World {
   get scene() { const b = this.boss, e = b && b.hp === 0 && this.lv.boss?.kind === "magpie" ? this.t - b.t0 : -1; return e >= 0 && e <= END ? e : -1; }
   /** Where you come back to while the fight is on: inside, on the side he is not. */
   private inside(A: NonNullable<Level["boss"]>) { return { x: bossAt(this.lv, this.boss!, this.t).x > (A.a + A.b) / 2 ? A.a + 4.2 : A.b - 4.2, y: A.y }; }
-  private struck = new Set<number>(); private posed = new Set<number>();
+  private struck = new Map<number, { x: number; y: number; e: number }>(); private posed = new Set<number>();
+  /** From the blast on, every phone acts out everybody itself: the film is the same everywhere, and news from the others would be late (duo.ts leaves them alone). */
+  acting(i: number) { return this.scene >= 0 && this.struck.has(i); }
   /** The getaway, for the players of this phone: they stop, are blasted through the air by the gang, and lie there until it is over. */
   private play(p: Player, e: number) {
     const A = this.lv.boss!, i = p.id; if (p.gone || p.away || (p.out > 0 && !p.lives)) return;
-    if (!this.posed.has(i)) { this.posed.add(i); if (p.out > 0 || p.drift) { p.out = 0; p.x = A.a + 3 + i * 1.8; p.y = A.y; p.vx = p.vy = 0; } p.drift = p.up = p.carry = p.duck = p.slide = p.whirl = p.glide = false; p.by = p.load = -1; p.slam = p.buf = p.lock = p.inv = p.twirl = p.dizzy = 0; p.held = p.ranHeld = p.spinHeld = true; }
-    const o = pilferEnd(A, this.boss!, this.t); if (!this.struck.has(i)) { p.face = o.x > p.x ? 1 : -1; if (e > BLAST && (o.front < p.x + 0.9 || e > BLAST + 1.25)) { this.struck.add(i); p.vy = 17.5; p.vx = Math.max(-20, Math.min(6, (A.a + 2.2 + i * 1.75 - p.x) / 0.87)); p.ground = false; p.lift = -1; p.lock = 3; this.say("slam", p.x, p.y + 0.5, p.id); this.say("hurt", p.x, p.y + 0.6, p.id); } }
-    else { p.face = 1; if (!p.ground) p.vx = Math.max(-20, Math.min(20, (A.a + 2.2 + i * 1.75 - p.x) * 4)); /* everybody to a spot of their own */ else { p.lock = 0; p.vx *= Math.max(0, 1 - 9 * STEP); } }
+    const own = this.mine.includes(i); if (own && !this.posed.has(i)) { this.posed.add(i); if (p.out > 0 || p.drift) { p.out = 0; p.x = A.a + 3 + i * 1.8; p.y = A.y; p.vx = p.vy = 0; } p.drift = p.up = p.carry = p.duck = p.slide = p.whirl = p.glide = false; p.by = p.load = -1; p.slam = p.buf = p.lock = p.inv = p.twirl = p.dizzy = 0; p.held = p.ranHeld = p.spinHeld = true; }
+    const o = pilferEnd(A, this.boss!, this.t), hit = this.struck.get(i); if (!hit) {
+      if (blastAt(o, p.x)) { this.struck.set(i, { x: p.x, y: p.y, e }); this.say("slam", p.x, p.y + 0.5, p.id); if (own) this.say("hurt", p.x, p.y + 0.6, p.id); p.lift = -1; return; } if (!own) return;
+      const go = huddle(A, i) - p.x; if (e > 0.35 && e < ALARM && Math.abs(go) > 0.06) { p.vx = Math.sign(go) * Math.min(8.4, Math.abs(go) * 7); p.face = go > 0 ? 1 : -1; } else { p.vx = p.ground ? 0 : p.vx * 0.98; p.face = 1; } p.lock = 0.1; return; }
+    // Through the air on a curve of its own, slower than anything in play, and one bounce.
+    const to = bedOf(A, i), u = Math.min(1, (e - hit.e) / FLIGHT), v = (e - hit.e - FLIGHT) / 0.34; p.face = 1; p.lock = 1; if (v >= 1) { p.x = to; p.vx = 0; if (!own) { p.y = A.y; p.vy = 0; p.ground = true; } return; } const x = p.x, y = p.y; p.x = hit.x + (to + 0.7 - hit.x) * u - (v > 0 ? 0.7 * v : 0); p.y = v > 0 ? A.y + Math.sin(v * Math.PI) * 0.5 : hit.y + (A.y - hit.y) * u + 4 * u * (1 - u) * 4.6; p.vx = (p.x - x) / STEP; p.vy = (p.y - y) / STEP; p.ground = false;
   }
-  /** Keeps everybody in the battle zone, and fetches whoever is still outside when the gate falls. */
-  private keepIn(A: NonNullable<Level["boss"]>) { for (const i of this.mine) { const p = this.p[i], lo = A.a + HW + 0.02, hi = A.b - HW - 0.02; if (!p || p.off || p.gone || p.away || p.out > 0 || p.up || (p.x >= lo && p.x <= hi)) continue; if (p.drift || (p.y < A.y + 3 && p.x > lo - 1 && p.x < hi + 1)) { p.x = Math.max(lo, Math.min(hi, p.x)); if (p.vx * (p.x - (A.a + A.b) / 2) > 0) p.vx = 0; } else { if (p.carry) this.letGo(p, false); const s = this.inside(A); p.x = s.x - i * 0.9; p.y = s.y; p.vx = p.vy = 0; p.ground = true; p.slam = 0; p.lift = -1; p.inv = 2; p.held = true; this.say("back", p.x, p.y, p.id); } } }
+  /** The two gates are plain walls: you can lean on them, slide down them and jump off them (Mikey, 28 Dec 2026: "they should just become regular walls"). Only somebody who is really outside, or in the gateway when the gate falls, is put inside. */
+  private keepIn(A: NonNullable<Level["boss"]>) { for (const i of this.mine) { const p = this.p[i], lo = A.a + HW, hi = A.b - HW; if (!p || p.off || p.gone || p.away || p.out > 0 || p.up || (p.x > lo - 0.02 && p.x < hi + 0.02)) continue; if (p.drift || (p.x > lo - 0.9 && p.x < hi + 0.9)) { p.x = Math.max(lo, Math.min(hi, p.x)); if (p.vx * (p.x - (A.a + A.b) / 2) > 0) p.vx = 0; } else { if (p.carry) this.letGo(p, false); const s = this.inside(A); p.x = s.x - i * 0.9; p.y = s.y; p.vx = p.vy = 0; p.ground = true; p.slam = 0; p.lift = -1; p.inv = 2; p.held = true; this.say("back", p.x, p.y, p.id); } } }
   /** Where the grindstone is, if it is about. */
   roller(i: number) { const s = this.rolls[i]; return s.n ? rollerAt(this.lv.rollers![i], this.t - s.t0) : null; }
   /** What the air is like here, for the sound of a voice. */
@@ -208,7 +219,7 @@ export class World {
   /** Something happened, here or on the other phone. Safe to repeat. */
   mark(m: string, by?: number): boolean {
     const k = m[0];
-    if (k === "b") { const [hp, t0, side] = m.slice(1).split("@").map(Number); if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1 }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || this.lv.boss!.kind === "magpie" ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
+    if (k === "b") { const [hp, t0, side, x, y] = m.slice(1).split("@").map(Number), B = this.lv.boss; if (!(hp >= 0) || !Number.isFinite(t0) || (this.boss && hp >= this.boss.hp)) return false; const was = this.boss; this.boss = { hp, t0, side: side < 0 ? -1 : 1, ...(B && Number.isFinite(x) && Number.isFinite(y) ? { x: Math.max(B.a, Math.min(B.b, x)), y: Math.max(B.y - 4, Math.min(B.y + 12, y)) } : {}) }; if (was) { const q = bossAt(this.lv, was, this.t); this.say(hp || this.lv.boss!.kind === "magpie" ? "boss" : "bossdead", q.x, q.y + 1); } else this.say("thud", this.lv.boss!.b - 2, this.lv.boss!.y); this.news.push(m); return true; }
     if (k === "x") { if (this.said.has(m)) return false; this.said.add(m); this.meet(m); this.news.push(m); return true; }
     if (k === "k") { const [a, c, e] = m.slice(1).split(",").map(Number), id = `${a},${c}`; if (this.lv.g[c]?.[a] !== "c" || !Number.isFinite(e) || e / 100 < (this.crumbs.get(id) ?? -99) + CRUMB_BACK - 0.5) return false; this.crumbs.set(id, e / 100); this.say("crack", a + 0.5, c + 1); this.news.push(m); return true; }
     if (k === "t") { const [a, e] = m.slice(1).split(",").map(Number), q = this.lv.plates?.[a]; if (!q || !Number.isFinite(e) || e / 100 < this.plateAt[a] + 0.8) return false; this.plateAt[a] = e / 100; this.say("plate", q.x + 0.5, q.y); this.news.push(m); return true; }
@@ -267,7 +278,7 @@ export class World {
   private restart() { for (const d of this.tides) d.t0 = -99; for (const d of this.rolls) d.t0 = -99; if (this.replay) return; const s = this.lampSpot(); for (const i of this.mine) { const p = this.p[i]; if (!p) continue; if (p.gone) { p.gone = false; p.lives = LIVES; } p.out = 0; p.drift = p.up = p.carry = p.duck = false; p.load = p.by = -1; p.x = s.x - i * 0.9; p.y = s.y; if (!this.free(p.x, p.y + 0.02) || !this.under(p.x, p.y)) p.x = s.x; p.vx = p.vy = 0; p.ground = true; p.inv = 2; p.held = true; p.slam = 0; p.hearts = START_HEARTS; this.say("back", p.x, p.y, p.id); } }
 
   /** Everything so far, for a friend who has just come (back) in. */
-  all() { return [...Array.from(this.marks), ...Array.from(this.crumbs, ([k, t]) => `k${k},${Math.round(t * 100)}`), ...this.plateAt.map((t, i) => (t > -99 ? `t${i},${Math.round(t * 100)}` : "")).filter(Boolean), ...this.tides.map((d, i) => (d.n ? `h${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...this.rolls.map((d, i) => (d.n ? `w${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...(this.boss ? [`b${this.boss.hp}@${this.boss.t0}@${this.boss.side}`] : [])]; }
+  all() { return [...Array.from(this.marks), ...Array.from(this.crumbs, ([k, t]) => `k${k},${Math.round(t * 100)}`), ...this.plateAt.map((t, i) => (t > -99 ? `t${i},${Math.round(t * 100)}` : "")).filter(Boolean), ...this.tides.map((d, i) => (d.n ? `h${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...this.rolls.map((d, i) => (d.n ? `w${i},${d.n},${Math.round(d.t0 * 100)}` : "")).filter(Boolean), ...(this.boss ? [`b${this.boss.hp}@${this.boss.t0}@${this.boss.side}${this.boss.x !== undefined && this.boss.y !== undefined ? `@${this.boss.x.toFixed(2)}@${this.boss.y.toFixed(2)}` : ""}`] : [])]; }
   takeNews() { const n = this.news; this.news = []; return n; } takeFx() { const f = this.fx; this.fx = []; return f; }
 
   /** Run `dt` real seconds. `rate` nudges the clock to match the friend's. */
@@ -281,7 +292,7 @@ export class World {
   between() {
     const k = Math.max(0, Math.min(1, this.clock / STEP)), N = this.now; N[SEATS * 2] = this.t; if (this.t - this.wasT < 0.05 && this.t > this.wasT) this.t = this.wasT + (this.t - this.wasT) * k;
     const mid = (a: number | undefined, b: number) => (a === undefined || !(Math.abs(b - a) < 0.9) ? b : a + (b - a) * k);
-    for (const p of this.p) { const i = p.id * 2; N[i] = p.x; N[i + 1] = p.y; if (this.mine.includes(p.id)) { const x = mid(this.was[i], p.x), y = Math.abs(p.x - x) < 0.9 && Math.abs(p.x - this.was[i]) < 0.9 ? mid(this.was[i + 1], p.y) : p.y; p.x = x; p.y = y; } }
+    for (const p of this.p) { const i = p.id * 2; N[i] = p.x; N[i + 1] = p.y; if (this.mine.includes(p.id) || this.acting(p.id)) { const x = mid(this.was[i], p.x), y = Math.abs(p.x - x) < 0.9 && Math.abs(p.x - this.was[i]) < 0.9 ? mid(this.was[i + 1], p.y) : p.y; p.x = x; p.y = y; } }
     for (const p of this.p) if (p.up && !this.mine.includes(p.id) && this.mine.includes(p.by as Seat)) { const c = p.by * 2; p.x += this.p[p.by].x - N[c]; p.y += this.p[p.by].y - N[c + 1]; }
     for (const l of this.leaves) { l.nx = l.x; l.ny = l.y; l.x = mid(l.ox, l.x); l.y = mid(l.oy, l.y); } for (const r of Array.from(this.rolling.values())) { r.nx = r.x; r.ny = r.y; r.x = mid(r.ox, r.x); r.y = mid(r.oy, r.y); }
   }
@@ -289,7 +300,7 @@ export class World {
   exact() { const N = this.now; this.t = N[SEATS * 2]; for (const p of this.p) { p.x = N[p.id * 2]; p.y = N[p.id * 2 + 1]; } for (const l of this.leaves) if (l.nx !== undefined) { l.x = l.nx; l.y = l.ny!; } for (const r of Array.from(this.rolling.values())) if (r.nx !== undefined) { r.x = r.nx; r.y = r.ny!; } }
   step(input: (i: number) => Input, adv = STEP) {
     const t0 = this.t; this.t += adv; for (const q of this.p) { q.puffT = q.drift ? q.puffT + STEP : 0; if (!this.mine.includes(q.id)) { q.swim = this.wet(q.x, q.y + 0.5); q.slope = q.ground ? this.surf(q.x, q.y)?.up ?? 0 : 0; } }
-    const e = this.scene; for (const i of this.mine) if (this.p[i]) { if (e >= 0) this.play(this.p[i], e); this.move(this.p[i], e >= 0 ? HELD : this.won || this.p[i].rang ? REST : input(i), t0); } if (this.zone) this.keepIn(this.zone);
+    const e = this.scene; for (const i of this.mine) if (this.p[i]) { if (e >= 0) this.play(this.p[i], e); this.move(this.p[i], e >= 0 ? HELD : this.won || this.p[i].rang ? REST : input(i), t0); } if (e >= 0) for (const q of this.p) if (!q.off && !this.mine.includes(q.id)) this.play(q, e); if (this.zone) this.keepIn(this.zone);
     this.roll();
     if (this.ring && !this.won) { const slow = this.p.some((q) => !q.off && !q.rang && !q.gone && !q.away && !q.out); if (this.t - this.ring > (slow ? RING_WAIT : 0.6)) this.won = this.t; }
     for (const l of this.leaves) { l.t += STEP; l.x += l.vx * STEP; l.vx *= 1 - 0.5 * STEP; if (l.hot) { l.vy = l.vy! - 34 * STEP; l.y += l.vy * STEP; if (l.vy < 0 && (this.solid(Math.floor(l.x), Math.floor(l.y - 0.18)) || (this.surf(l.x, l.y)?.h ?? -9) > l.y - 0.18)) l.vy = 9; } const hit = this.solid(Math.floor(l.x), Math.floor(l.y)); if (hit) { if (l.hot) { this.say("fizz", l.x, l.y); if (l.mine && this.tile(Math.floor(l.x), Math.floor(l.y)) === "x") this.mark(`p${Math.floor(l.x)},${Math.floor(l.y)}`); } l.t = 9; } if (l.mine) this.leafHits(l); } this.leaves = this.leaves.filter((l) => l.t < 1.3);
@@ -298,10 +309,11 @@ export class World {
   }
   leaf(x: number, y: number, face: number, mine: boolean, hot = false) { this.leaves.push({ x: x + face * 0.4, y: y + (hot ? 0.9 : 0.6), vx: face * (hot ? 13 : 15), t: 0, mine, hot, vy: hot ? 1 : 0 }); }
   private leafHits(l: Leaf) {
-    for (let i = 0; i < this.lv.foes.length; i++) { const f = this.lv.foes[i]; if (Math.abs(f.a - l.x) > 30 || this.deadAt.has(i)) continue; const q = foeAt(f, this.t); if (Math.abs(q.x - l.x) < 0.6 && l.y > q.y - 0.1 && l.y < q.y + 1.1 && !q.hide) { l.t = 9; if (f.kind === "spud" || f.kind === "spark") this.say("fizz", l.x, l.y); else this.mark("f" + i); return; } } if (l.hot && this.boss && this.boss.hp > 0) { const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - l.x) < BOSS_W && l.y > q.y && l.y < q.y + BOSS_H + 0.3) { l.t = 9; if (q.mode === "dazed") this.hitBoss(q.x); else this.say("fizz", l.x, l.y); } }
+    for (let i = 0; i < this.lv.foes.length; i++) { const f = this.lv.foes[i]; if (Math.abs(f.a - l.x) > 30 || this.deadAt.has(i)) continue; const q = foeAt(f, this.t); if (Math.abs(q.x - l.x) < 0.6 && l.y > q.y - 0.1 && l.y < q.y + 1.1 && !q.hide) { l.t = 9; if (f.kind === "spud" || f.kind === "spark") this.say("fizz", l.x, l.y); else this.mark("f" + i); return; } } if (l.hot && this.boss && this.boss.hp > 0) { const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - l.x) < BOSS_W && l.y > q.y && l.y < q.y + BOSS_H + 0.3) { l.t = 9; if (this.soft) this.hitBoss(q.x); else this.say("fizz", l.x, l.y); } }
   }
 
-  private hitBoss(x: number) { this.mark(`b${this.boss!.hp - 1}@${this.t.toFixed(2)}@${x > (this.lv.boss!.a + this.lv.boss!.b) / 2 ? 1 : -1}`); }
+  /** Can he be hurt now? */ get soft() { const b = this.boss; return !!b && b.hp > 0 && (anytime(this.lv) ? this.t - b.t0 > KNOCK || b.hp === hpOf(this.lv) : bossAt(this.lv, b, this.t).mode === "dazed"); }
+  private hitBoss(x: number) { const q = bossAt(this.lv, this.boss!, this.t); this.mark(`b${this.boss!.hp - 1}@${this.t.toFixed(2)}@${x > (this.lv.boss!.a + this.lv.boss!.b) / 2 ? 1 : -1}${anytime(this.lv) ? `@${q.x.toFixed(2)}@${q.y.toFixed(2)}` : ""}`); }
   /** The bean: you shoot up a stage. If the roof is low you stay ducked until there is room. */
   private grow(p: Player) { p.hearts = 2; if (!this.free(p.x, p.y, TALL2)) p.duck = true; this.say("grow", p.x, p.y + 0.8, p.id); }
   private lampSpot() { if (this.zone) return this.inside(this.zone); const l = this.lamp >= 0 ? this.lv.lamps[this.lamp] : null; return l ? { x: l.x, y: l.y } : { x: this.lv.start.x, y: this.lv.start.y }; }
@@ -457,9 +469,9 @@ export class World {
       if (u && u.up > 0.7 && Math.abs(u.x - p.x) < 1.15 && p.vy < 0 && !p.ground && p.y < u.y + 0.8) { p.vy = 20; p.slam = 0; p.held = true; this.say("spring", u.x, u.y, p.id); this.hitBoss((A.a + A.b) / 2 + (partOf(b.hp - 1) === 3 ? p.x - (A.a + A.b) / 2 : 0)); } }
     if (this.boss && this.boss.hp > 0) {
       const q = bossAt(this.lv, this.boss, this.t); if (Math.abs(q.x - p.x) < BOSS_W * 0.8 && p.y < q.y + BOSS_H && p.y + T > q.y) {
-        if (p.vy < 0 && p.y > q.y + BOSS_H * 0.5 && !p.swim) { // Either it hurts him or it does not (Mikey, 28 Dec 2026): you are always thrown off to the side, so nobody can keep bouncing on a head, and Pilfer's spiked lid is on whenever he is not dazed.
-          const A = this.lv.boss!, mid = (A.a + A.b) / 2, s = Math.min(q.x - A.a, A.b - q.x) < 5 ? (q.x < mid ? 1 : -1) : p.x < q.x ? -1 : 1; p.vy = q.mode === "dazed" ? 15 : 12; p.vx = s * 8.5; p.lock = 0.35; p.ground = false; p.whirl = p.whirl && q.mode !== "dazed"; if (p.slam < 0) p.slam = 0;
-          if (q.mode === "dazed") { p.inv = Math.max(p.inv, 0.9); this.hitBoss(q.x); } else { this.say("bounce", p.x, p.y, p.id); if (A.kind === "magpie" && q.mode !== "spin" && !p.whirl) this.hurt(p, p.x - s); } } else if (q.mode !== "spin" && q.mode !== "dazed") this.hurt(p, q.x);
+        const any = anytime(this.lv), head = !p.ground && (any ? p.vy < 2 && p.y > q.y + BOSS_H * 0.42 : p.vy < 0 && p.y > q.y + BOSS_H * 0.5); if (any && p.ground && p.y > q.y + BOSS_H * 0.6) { /* he goes by under the ledge you stand on */ } else if (head && !p.swim) { // You are always thrown off to the side, so nobody can keep bouncing on a head (Mikey, 28 Dec 2026). The two of the castles are hurt by every jump on the head but for the moment they are still tumbling from the last one.
+          const A = this.lv.boss!, mid = (A.a + A.b) / 2, s = any /* he tumbles to the near end, you to the middle */ || Math.min(q.x - A.a, A.b - q.x) < 5 ? (q.x < mid ? 1 : -1) : p.x < q.x ? -1 : 1; const hit = this.soft; p.vy = hit ? 15 : 12; p.vx = s * 8.5; p.lock = 0.35; p.ground = false; p.whirl = p.whirl && !hit; if (p.slam < 0) p.slam = 0;
+          if (hit) { p.inv = Math.max(p.inv, 0.9); this.hitBoss(q.x); } else this.say("bounce", p.x, p.y, p.id); } else if (q.mode !== "spin" && q.mode !== "dazed") this.hurt(p, q.x);
       }
       for (const o of bossShots(this.lv, this.boss, this.t)) if (Math.abs(o.x - p.x) < (o.k === 1 ? 0.72 : 0.66) && o.y + (o.k === 2 ? 0.2 : 0.35) > p.y && o.y - 0.35 < p.y + T) { if (o.k === 1 && p.vy < 1 && !p.ground && p.y > o.y - 0.15) { p.vy = p.held ? 17.5 : 12; this.say("bounce", p.x, p.y, p.id); } else this.hurt(p, o.x); }
     }

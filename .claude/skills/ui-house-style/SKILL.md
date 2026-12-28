@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Dec 2026 — Mo and Barry: a fight you can win clean, an ending that is a film, a map with clear paths (Mikey, second playtest)
+- **"You should be able to jump on his head to attack him basically at any point."** A boss's head is always open to a jump, and it never costs you a life. ~~Only when he is dazed.~~ Give the arena things to jump from (two ledges). Prove it can be done without losing a life: the test player was touched 6 times a fight, now 2, best 0.
+- **"They should just become regular walls so you're barricaded in."** A shut gate is a wall you can hang on and jump off. Never move the player because they touched it.
+- **"A little bit longer and more of a proper like animation rather than just the game kind of movement."** An ending is a short film (8 to 18 seconds): its own camera shots with cuts and close-ups, people who act (cheer, get a fright, reach out, shake their heads), a sound on every beat. Never the game's own jumps and the game's own camera. (`shotAt` in `lib/mb/pilfer.ts`)
+- **"It's covering the pathway … and you can walk through it."** On a map nothing stands on a path, and nothing in front hides one from the camera. Check with `node tools/mb/cover.mjs`.
+- **"The music does keep cutting in and out … it like gets reset by opening an item."** Music never stops, dips or starts again for a sound, a voice or a pop-up. Check with `node tools/mb/tune.mjs` (0 silences).
+
 ### 28 Dec 2026 — Mo and Barry: boss fights, endings and dangers you can see (Mikey)
 - **"Either I can damage him or I can't."** Touching a boss always means one thing, and you can see which: weak spot
   open = a hit, else it hurts. Never a harmless bounce that does nothing.

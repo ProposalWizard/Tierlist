@@ -3,7 +3,8 @@ id: FACT-KIB-039
 type: fact
 client: kib
 tags: [engine, ui, team, rule, client-kib]
-status: live
+status: superseded
+superseded_by: FACT-KIB-040
 date: 2026-12-28
 source: "tools/mb/README.md:1-23"
 summary: Mo and Barry (/mb, team and testers only) is Leo's platformer for one to four players, online by room code; an original game, own rules in lib/mb, never the match engine. Four characters (Mo, Barry, Pip, Dilly), one of each per saved world, one bag for the team, kept on the account, seven looks, swipes instead of buttons, two worlds: The Kitchen Garden and Ember Mountain.
