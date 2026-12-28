@@ -11,8 +11,8 @@
  *   1 a person needs you    the dugout news, the last warning or being
  *                           dropped (youth.ts), the armband, set pieces
  *   2 something you earned  unlocked by you, a star rating, Player of the
- *                           Month, an achievement or a record, then the short
- *                           "+N energy" line
+ *                           Month, an achievement or a record, a new opening
+ *                           (loading/openings.ts), then the short "+N energy" line
  *   3 something new opened  a pointer, a story card, a new part of the game, a
  *                           new move. ONE A WEEK: the next waits a week
  *   4 news                  breaking news
@@ -35,14 +35,14 @@ import { gamesPlayed } from "./unlocks";
 export type HomePop =
   | "help" | "match"
   | "dugout" | "youth" | "captain" | "setpiece"
-  | "chain" | "star" | "potm" | "earned" | "achievement" | "energy"
+  | "chain" | "star" | "potm" | "earned" | "achievement" | "opening" | "energy"
   | "tour" | "beat" | "garden" | "opened" | "mechanic"
   | "news";
 
 export const POP_ORDER: readonly HomePop[] = [
   "help", "match",
   "dugout", "youth", "captain", "setpiece",
-  "chain", "star", "potm", "earned", "achievement", "energy",
+  "chain", "star", "potm", "earned", "achievement", "opening", "energy",
   "tour", "beat", "garden", "opened", "mechanic",
   "news",
 ];
@@ -50,7 +50,7 @@ export const POP_ORDER: readonly HomePop[] = [
 export const EARLY_ORDER: readonly HomePop[] = [
   "help", "match",
   "dugout", "youth", "captain",
-  "chain", "star", "news", "potm", "earned", "achievement", "opened", "energy",
+  "chain", "star", "news", "potm", "earned", "achievement", "opening", "opened", "energy",
   "tour", "beat", "garden", "mechanic", "setpiece",
 ];
 

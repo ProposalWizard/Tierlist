@@ -206,6 +206,18 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
 }
 
+// ── THE CHEER ON THE TAP (card B3): up while the opening fades, gone about 2 s into the menu, once ──
+{
+  const { TAP_CHEER: C, tapCheerLevel, playTapCheer, prepareTapCheer } = await import("../../lib/star/loading/introCheer");
+  const { INTRO: I } = await import("../../lib/star/loading/intro");
+  check(tapCheerLevel(0) === 0 && tapCheerLevel(C.up) === C.peak && C.up * 1000 <= I.fade, "the crowd is at its loudest as the fade ends");
+  check(tapCheerLevel(1.7) < C.peak && tapCheerLevel(C.up + C.hold + C.away) === 0 && tapCheerLevel(9) === 0, "then it dies away over the menu");
+  let prev = C.peak; for (let t = C.up + C.hold; t < 4; t += 0.05) { const v = tapCheerLevel(t); check(v <= prev + 1e-9 && v >= 0, `the cheer rises again at ${t.toFixed(2)} s`); prev = v; }
+  prepareTapCheer(); playTapCheer(); // no window: silent, never throws
+  const page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
+  check((page.match(/playTapCheer\(\)/g) ?? []).length === 2 && !/startIntroCheer/.test(page), "the tap and the keys both set it off, and nothing starts it before");
+}
+
 // ── THE APP ICON AS A MOTION GRAPHIC (boot-icon-motion; Harry, 28 Nov 2026, 13:25) ──
 {
   const { FIRST_LOAD_LOOK, firstLoadPool, firstLoadImages } = await import("../../lib/star/loading/pick");

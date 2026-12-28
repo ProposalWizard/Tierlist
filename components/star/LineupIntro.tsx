@@ -27,6 +27,7 @@ import type { CareerState, Fixture } from "@/lib/star/types";
 import { useSfxOn, setSfxOn, sfx } from "@/lib/star/sfx";
 import { SetCard, SetToggle } from "./settingsKit";
 import FhrSwitchRow from "./FhrSwitchRow";
+import { useIsAdmin } from "@/lib/useIsAdmin";
 import type { SelectionVerdict } from "@/lib/star/selection";
 import { MIN_ENERGY_TO_START, MIN_ENERGY_TO_SUB, selectionFor } from "@/lib/star/selection";
 import type { Role } from "@/lib/star/formations";
@@ -39,6 +40,8 @@ import { matchdayFor } from "@/lib/star/teamsheet";
 import { internationalCareer } from "@/lib/star/international";
 import { fixtureDateLabel, divisionOf, leagueNameFor } from "@/lib/star/calendar";
 import VersusScreen from "./VersusScreen";
+import { firstLegOf, firstLegScore } from "@/lib/star/secondLeg";
+import { shortClub } from "@/lib/star/media/grammar";
 import KibCanIcon from "./KibCanIcon";
 import { PressButton, SquareBar, KitStyles, levelColors, useClubTheme } from "./ui";
 import dynamic from "next/dynamic";
@@ -46,7 +49,7 @@ import { useBossRoomLook } from "@/lib/star/look3d";
 import { benchMomentFor } from "@/lib/star/managerMoments";
 import { ManagerSays } from "./ManagerMoments";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
-import { matchDials, weatherLine } from "@/lib/star/matchWeather";
+import { matchDials, weatherWords } from "@/lib/star/matchWeather";
 import { MONEY_SIGN } from "@/lib/star/money";
 import { isBan } from "@/lib/star/injurySwitch";
 
@@ -116,6 +119,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [career.player.club, nextFixture, preMatchSelection?.status, playAs, intlCareer],
   );
+  /** M55: before a second leg, the first leg's score under the competition. */
+  const firstLeg = firstLegOf(career, nextFixture);
   const teamsReady = !!matchday && (matchday.home.yours ? matchday.home : matchday.away).xi.length >= 9;
   // "Skip the line-up" in Settings (v0.23.1, P30/P75): straight into the match.
   const skipIt = useRef(typeof window !== "undefined" && getSkipLineup());
@@ -222,7 +227,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         <button
           onClick={() => { went.current = true; onSimMatch(); }}
           aria-label="Sim this match"
-          className="kib-press grid h-8 w-8 place-items-center text-[15px] font-black text-sky-100"
+          className="kib-press relative grid h-8 w-8 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] place-items-center text-[15px] font-black text-sky-100"
           style={{ background: "rgba(3,7,18,.82)", borderRadius: 2, boxShadow: "inset 0 0 0 1px rgba(125,211,252,.55)" }}
         >⏩</button>
       )}
@@ -230,7 +235,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         data-prematch-settings
         onClick={() => { setSettingsOpen(true); setHeld(true); }}
         aria-label="Settings"
-        className="kib-press grid h-8 w-8 place-items-center text-white"
+        className="kib-press relative grid h-8 w-8 before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] place-items-center text-white"
         style={{ background: "rgba(3,7,18,.82)", borderRadius: 2, boxShadow: "inset 0 0 0 1px rgba(255,255,255,.45)" }}
       >
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -295,10 +300,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         {settingsOpen && <PreMatchSettings glow={glow} onClose={() => setSettingsOpen(false)} />}
         <VersusScreen
           matchday={matchday}
-          date={weatherOn
-            // Leo's update, "weather": the day's weather and the home pitch on the date line.
-            ? `${fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))} · ${weatherLine(matchDials(career, nextFixture))}`
-            : fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))}
+          weather={weatherOn ? weatherWords(matchDials(career, nextFixture)) : undefined}
+          date={fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))}
           results={career.results}
           clubKits={(intlCareer ?? career).clubKits}
           managers={fixesOn && career.manager ? { [career.player.club]: career.manager.name } : undefined}
@@ -307,6 +310,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
               ? `${leagueNameFor(divisionOf(career))} · Matchday ${nextFixture.week}`
               : `${nextFixture.competition}${nextFixture.round ? ` · ${nextFixture.round}` : ""}`
           }
+          note={firstLeg ? `First leg: ${shortClub(matchday.home.club)} ${firstLegScore(firstLeg, nextFixture.home)} ${shortClub(matchday.away.club)}` : undefined}
           onKickOff={go}
           onBack={onBack}
           pitchCorner={playAsPicker}
@@ -396,6 +400,7 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
  * reach the line-up (it kicks off on a tap anywhere else).
  */
 function PreMatchSettings({ glow, onClose }: { glow: string; onClose: () => void }) {
+  const isAdmin = useIsAdmin(); // the test switch is for the team only (card E4)
   const sfxNow = useSfxOn();
   return createPortal(
     <div
@@ -413,7 +418,7 @@ function PreMatchSettings({ glow, onClose }: { glow: string; onClose: () => void
         <div className="mx-auto max-w-md space-y-2">
           <SetCard tone={glow} className="px-3 py-1">
             <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const v = !sfxNow; setSfxOn(v); if (v) sfx("ui-confirm"); }} />
-            <div className="py-2.5"><FhrSwitchRow /></div>
+            {isAdmin && <div className="py-2.5"><FhrSwitchRow /></div>}
           </SetCard>
           <div className="text-[12px] font-bold text-white">More in Settings on the home screen.</div>
         </div>

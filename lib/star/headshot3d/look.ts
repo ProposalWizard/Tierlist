@@ -100,6 +100,8 @@ export interface HeadshotLook {
   cut?: string;
   /** How much darker than the hair his brows are (playerLook.ts browDark). */
   browDark?: number;
+  /** YOU at the barber's (lib/star/barber.ts): your cut, how far it has grown, your beard, your age and your own head. Absent: just the head you chose. */
+  you?: string;
   /** A man in a suit (the gaffer): how grey his hair is, 0..1. */
   grey?: number;
 }
@@ -118,20 +120,27 @@ export interface HeadshotWho {
 
 const hex = (c: string) => c.trim().toLowerCase();
 
-/** His look for the picture. `youPick` is your look (toonYou()) — passed in so this stays pure. */
-export function headshotLookFor(w: HeadshotWho, youPick?: ToonPick): HeadshotLook {
+/** His look for the picture. `youPick` is your look (toonYou()) and `ownHead` the head you chose (yourOwnToonHead()) — passed in so this stays pure. */
+export function headshotLookFor(w: HeadshotWho, youPick?: ToonPick, ownHead?: ToonHead): HeadshotLook {
   const kit = { shirt: hex(w.kit.shirt), trim: hex(w.kit.trim), shorts: hex(w.kit.shorts ?? w.kit.trim) };
   if (w.you && youPick) {
-    return { head: youPick.head, body: youPick.body, skin: hex(youPick.skin), hair: hex(youPick.hair), ...kit };
+    return { head: youPick.head, body: youPick.body, skin: hex(youPick.skin), hair: hex(youPick.hair), ...kit, ...yourCutKey(youPick, ownHead) };
   }
   const l = playerLookFor({ id: w.id, position: w.position, skin: w.skin });
   const c = l.hairCut;
   return { head: l.head, body: l.body, skin: hex(l.skin), hair: hex(l.hair), ...kit, cut: [c.scalp, c.beard, c.stubble, c.pattern ?? 0].join(","), browDark: l.browDark };
 }
 
+/** Your barber's cut as one word, so a new cut (or a few weeks' growth) makes a new picture. The career's week is left out: it changes nobody's look here. */
+function yourCutKey(y: ToonPick, ownHead?: ToonHead): { you?: string } {
+  const l = y.hairLook;
+  if (!l) return {};
+  return { you: [ownHead ?? y.head, l.mesh ?? "", l.cut.scalp, l.cut.beard, l.cut.stubble, l.cut.pattern, l.hairWeeks ?? 0, l.beardWeeks ?? 0, l.coily ?? 0, l.age ?? ""].join(",") };
+}
+
 /** The key his picture is kept under (memory and this device's database): version, his id and his look. */
 export function headshotKey(id: string, look: HeadshotLook, frame: HeadshotFrame = "head"): string {
-  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : [])].join("|");
+  return [frame === "head" ? `hs${HEADSHOT_VERSION}` : `hs${HEADSHOT_VERSION}${frame === "talk" ? "t" : "c"}${CARD_SHOT_VERSION}`, id, look.head, look.body, look.skin, look.hair, look.shirt, look.trim, look.shorts, ...(look.cut ? [look.cut, look.browDark ?? 0] : []), ...(look.grey !== undefined ? [`g${look.grey}`] : []), ...(look.you ? [`y${look.you}`] : [])].join("|");
 }
 
 /** The id a card uses for a man it only knows by name and club (the PotM rule: `${club}|${name}`). */

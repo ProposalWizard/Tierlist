@@ -27,6 +27,8 @@ import { nextFixtureFor } from "@/lib/star/competitions";
 import { kitsOf } from "@/lib/star/kits";
 import type { StarPlayer } from "@/lib/star/types";
 import MainMenu from "@/components/star/menu/MainMenu";
+import SignInScreen from "@/components/star/menu/SignInScreen";
+import { openIntroGate } from "@/lib/star/loading/introGate";
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer, sampleMenuSaves, type SampleMenuCareer } from "@/lib/star/menu/sampleCareers";
 
 const SECTIONS = Object.keys(LOAD_VARIANTS) as LoadSection[];
@@ -71,6 +73,7 @@ function LoadingDev() {
   if (bare) {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
+    if (q.get("signin")) return <SignInOnly />;
     if (q.get("menu")) return <MenuOnly id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
     if (section === "first-load") return <BootOnly id={v} film={q.get("film") === "1"} />;
     return <>
@@ -96,6 +99,7 @@ function LoadingDev() {
             {SAMPLE_MENU_CAREERS.map((m) => (
               <Btn key={m.id} onClick={() => window.open(`/star-loading-dev?bare=1&menu=${m.id}`, "_self")} title="The main menu for this made-up career, full screen">{m.label}</Btn>
             ))}
+            <Btn onClick={() => window.open("/star-loading-dev?bare=1&signin=1", "_self")} title="What a signed-out player sees. The button really opens Google">Signed out</Btn>
           </div>
         </div>
         {SECTIONS.map((section) => (
@@ -145,6 +149,12 @@ function BootOnly({ id, film }: { id?: string; film?: boolean }) {
   );
 }
 
+/** The sign-in screen (card C1), as a signed-out player sees it. */
+function SignInOnly() {
+  useEffect(() => { openIntroGate(); }, []);
+  return <SignInScreen next="/star-dev" />;
+}
+
 /**
  * The main menu (components/star/menu/MainMenu.tsx) for a made-up career (lib/star/menu/sampleCareers.ts),
  * full screen. Every button works but goes nowhere (nothing is saved); Load opens the real saves list with a
@@ -172,9 +182,9 @@ function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: stri
         onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
         onLoadSlot={(s) => say(`Load save ${s}`)()}
         onDeleteSlot={(s) => say(`Delete save ${s}`)()}
+        onReplaceSlot={async (s) => { say(`Replace save ${s}`)(); return true; }}
         onSettings={say("Settings")}
         onStory={say("Story mode")}
-        onTutorial={say("Tutorial")}
         onHallOfFame={say("Hall of Fame")}
         hallCount={id === "legend" ? 1 : 0}
         noSave={silhouette ? "silhouette" : undefined}

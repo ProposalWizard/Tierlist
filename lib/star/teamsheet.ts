@@ -92,7 +92,7 @@ export { formationForClub } from "./clubFormation";
  * straight through to `loadLineup(club)`, byte-identical to before this
  * field existed.
  */
-function resolveLineupFor(career: CareerState, club: string): SavedLineup | null {
+export function resolveLineupFor(career: CareerState, club: string): SavedLineup | null {
   return career.ownedLineups?.[club] ?? loadLineup(club);
 }
 

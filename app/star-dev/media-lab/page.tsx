@@ -14,6 +14,7 @@ import PortraitPicker from "@/components/star/PortraitPicker";
 import PotmWinModal from "@/components/star/PotmWinModal";
 import VersusScreen from "@/components/star/VersusScreen";
 import PositionPicker from "@/components/star/PositionPicker";
+import { energyForecasts } from "@/lib/star/energyForecast";
 import MatchCommentary from "@/components/star/MatchCommentary";
 import { line as logLine } from "@/lib/star/matchLog";
 import { kitsFor } from "@/lib/star/kits";
@@ -421,6 +422,7 @@ export default function MediaLab() {
               energy={72}
               energyMode={labMode}
               onEnergyMode={setLabMode}
+              energyEnds={energyForecasts(72, 68)}
               playstyle={labStyle}
               onPlaystyle={setLabStyle}
             />

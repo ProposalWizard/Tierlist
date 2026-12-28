@@ -39,7 +39,7 @@ function standIn(zone: Zone, rng: () => number): ScenarioResult {
 
 // ── 1. Old is the old match ─────────────────────────────────────────────────
 // FNV-1a over every event, request and score of 300 matches in 3 matchups.
-function fingerprint(extra: Partial<HiddenMatchInputs>): string {
+function fingerprint(extra: Partial<HiddenMatchInputs>, words = true): string {
   let h = 0x811c9dc5;
   const feed = (str: string) => { for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } };
   const sets: HiddenMatchInputs[] = [
@@ -54,7 +54,7 @@ function fingerprint(extra: Partial<HiddenMatchInputs>): string {
       const st = newMatch(rng);
       while (st.minute < 94) {
         const { events, request } = tick(st, inputs, rng);
-        feed(JSON.stringify(events));
+        feed(JSON.stringify(words ? events : events.map((e) => ({ ...e, text: "" }))));
         if (request) { feed(JSON.stringify({ ...request, regain: undefined, deal: undefined })); resolveScenario(st, standIn(request.zone, rng)); }
         feed(`${st.minute}:${st.userScore}-${st.oppScore}:${st.zone}:${st.possession}:${st.momentum.toFixed(6)}`);
       }
@@ -74,10 +74,17 @@ function fingerprint(extra: Partial<HiddenMatchInputs>): string {
 // 25 Dec 2026: the commentary was rewritten (HOW_PEOPLE_TALK.md), and the
 // lines are part of this fingerprint (was 64861bcd). Checked with every word
 // blanked out: 7a84191b before and after, so the match itself did not move.
-const OLD_FINGERPRINT = "c1085470";
+// 28 Dec 2026 (card M64): the third matchup plays on Defensive, whose effect
+// was made about twice as strong (was c1085470). With that matchup on Balanced
+// the fingerprint is the same before and after, so nothing else moved.
+// 28 Dec 2026 (card M14): new commentary lines (was cd5a8f6f). The words are
+// checked out of the way first by WORDLESS below.
+const OLD_FINGERPRINT = "93483891";
+const WORDLESS = "bd2fa338";
 console.log("\n== Old is exactly the old match");
 check(fingerprint({}) === OLD_FINGERPRINT, `no matchFlow: fingerprint ${fingerprint({})} = ${OLD_FINGERPRINT}`);
 check(fingerprint({ matchFlow: false }) === OLD_FINGERPRINT, "matchFlow: false is the same");
+check(fingerprint({}, false) === WORDLESS, `with every word blanked out: ${fingerprint({}, false)} = ${WORDLESS}`);
 check(fingerprint({ matchFlow: true }) !== OLD_FINGERPRINT, "matchFlow: true is a different match");
 
 // ── 2. New against the real numbers ─────────────────────────────────────────
@@ -149,8 +156,10 @@ const oldStrong = measure({ ...base, teamStrength: 88, oppStrength: 62, home: tr
 const oldWeak = measure({ ...base, teamStrength: 62, oppStrength: 88, home: false });
 console.log(`   strong: possession ${f(oldStrong.poss)} → ${f(strong.poss)}%, your chances ${f(oldStrong.chances)} → ${f(strong.chances)}`);
 console.log(`   weak:   possession ${f(oldWeak.poss)} → ${f(weak.poss)}%, your chances ${f(oldWeak.chances)} → ${f(weak.chances)}`);
-check(strong.poss >= 63 && strong.poss <= 74, `the much stronger side has ${f(strong.poss)}% of the ball (63-74)`);
-check(weak.poss >= 26 && weak.poss <= 37, `the much weaker side has ${f(weak.poss)}% of the ball (26-37)`);
+// Card M4 (Harry, Dec 2026): a much stronger side keeps about as much of the
+// ball as in the old match (was 72%), and still wins as often (flowBallEdge).
+check(strong.poss >= 62 && strong.poss <= 69, `the much stronger side has ${f(strong.poss)}% of the ball (62-69)`);
+check(weak.poss >= 31 && weak.poss <= 40, `the much weaker side has ${f(weak.poss)}% of the ball (31-40)`);
 check(strong.shots >= 20 && weak.shots >= 20, `shots stay football-like in a mismatch (${f(strong.shots)}, ${f(weak.shots)})`);
 // 25% (was 20%) since sim rebuild piece 4 (22 Oct 2026): with Match flow on,
 // your missed chance now ends like a team-mate's (a corner, or the second ball
