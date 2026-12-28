@@ -49,7 +49,7 @@ Even then the next step is one full match, not the whole game.
 
 Shown the same chance at 1 close (today), 2 middle, 3 far (the old New Star Soccer view): "I think 2 and 1 is a good mix".
 
-- Aim from 2 (zoom 0.5). Ease in to 1 (zoom 0) as the ball is played, then the kick camera takes the strike.
+- Aim from 2 (zoom 0.5). Ease in to about 0.4 as the ball is played, never closer (Harry, later the same day: "far too zoomed in", "still way too zoomed"). The kick camera shows all of him, at most half the picture's height.
 - Default for everyone, no switch. Pinch, wheel and the zoom slider stay.
 - The play fills the picture at 2 (no empty bottom third). The ball stays real size, with a clear ring.
 - Built by the camera builder, straight after kick camera 3.
