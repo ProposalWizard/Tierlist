@@ -5,10 +5,9 @@
  * pitch, like a bad lower-league stadium, means less bounce and the ball stops
  * dead at worst."
  *
- * TEST PAGE ONLY for now (plan 4a): /star-weather-dev builds these conditions.
- * The real game's `conditionsFor` (weather.ts) never sets the new fields, and
- * every hook below does nothing when its field is absent, so the career match
- * plays exactly as before (tests/star/weatherFingerprint.mts proves it).
+ * In every career match since card M1 (matchWeather.ts sets the fields). Every
+ * hook below does nothing when its field is absent, so `conditionsFor` alone
+ * plays as it always did (tests/star/weatherFingerprint.mts proves it).
  *
  * The three new things, all in metres and seconds like the engine:
  *

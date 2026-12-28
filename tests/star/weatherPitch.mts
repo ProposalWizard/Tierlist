@@ -7,7 +7,7 @@
 import { buildConditions, CLEAR_DIALS, flyBall, measure, STRIKES, windVector, type WeatherDials } from "../../lib/star/weatherLab";
 import { clubPitch, pitchLabel, groundFor } from "../../lib/star/pitchQuality";
 import { windAtHeight } from "../../lib/star/pitchWeather";
-import { matchConditions, matchDials, weatherLine } from "../../lib/star/matchWeather";
+import { matchConditions, matchDials, weatherLine, weatherWords } from "../../lib/star/matchWeather";
 import { conditionsFor } from "../../lib/star/weather";
 import { PREMIER_LEAGUE_CLUBS, NATIONAL_LEAGUE_NORTH_CLUBS, STEP3_NORTH_CLUBS, LEAGUE_ONE_CLUBS } from "../../lib/star/clubs";
 
@@ -119,6 +119,8 @@ for (const mode of ["old", "new"] as const) {
   check(conditionsFor(2, 5, "Leeds").drawn === undefined, "today's conditions never do (switch off: nothing drawn)");
   const line = weatherLine({ weather: "rain", windSpeed: 0, windTo: 0, pitch: 0.45, ground: "wet" });
   check(line === "Rain · poor, wet pitch", `the pre-match line reads "${line}"`);
+  const ww = weatherWords({ weather: "rain", windSpeed: 0, windTo: 0, pitch: 0.45, ground: "wet" });
+  check(ww.sky.endsWith("Rain") && /^[A-Z].* pitch$/.test(ww.pitch), `the line-up says them apart: ${ww.sky} / ${ww.pitch}`);
   const wl = weatherLine({ weather: "wind", windSpeed: 12, windTo: 90, pitch: 1, ground: "normal" });
   check(wl === "Windy 12 m/s · perfect pitch", `and in wind "${wl}"`);
 }

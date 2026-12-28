@@ -54,6 +54,8 @@ interface Props {
   competition: string;
   /** One more line under the header's top row: the first leg's score before a second leg (M55). */
   note?: string;
+  /** The day's weather and the home pitch (matchWeather.ts weatherWords), under the date. */
+  weather?: { sky: string; pitch: string };
   /** The whole division's results so far, to read recent form off. See recentForm. */
   results?: LeagueResult[];
   /** A real kit a majority owner has actually put in place via the
@@ -160,7 +162,7 @@ function scouted(s: TeamSheet): boolean {
   return s.xi.length >= 9;
 }
 
-export default function VersusScreen({ matchday, date, competition, note, results, clubKits, managers, onKickOff, onBack, pitchCorner, pitchCornerLeft, headerRight }: Props) {
+export default function VersusScreen({ matchday, date, weather, competition, note, results, clubKits, managers, onKickOff, onBack, pitchCorner, pitchCornerLeft, headerRight }: Props) {
   const { home, away } = matchday;
   const kits = kitsFor(home.club, away.club, clubKits?.[home.club], clubKits?.[away.club]);
   const [showSubs, setShowSubs] = useState(false);
@@ -272,6 +274,12 @@ export default function VersusScreen({ matchday, date, competition, note, result
                 <div className="flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-white/75">
                   <CalendarIcon />
                   {date}
+                </div>
+              )}
+              {weather && (
+                <div data-lineup-weather className="mt-1 whitespace-nowrap text-center leading-tight text-white">
+                  <div className="text-[15px] font-black">{weather.sky}</div>
+                  <div className="text-[12px] font-bold">{weather.pitch}</div>
                 </div>
               )}
             </div>

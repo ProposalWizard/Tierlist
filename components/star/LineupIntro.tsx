@@ -49,7 +49,7 @@ import { useBossRoomLook } from "@/lib/star/look3d";
 import { benchMomentFor } from "@/lib/star/managerMoments";
 import { ManagerSays } from "./ManagerMoments";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
-import { matchDials, weatherLine } from "@/lib/star/matchWeather";
+import { matchDials, weatherWords } from "@/lib/star/matchWeather";
 import { MONEY_SIGN } from "@/lib/star/money";
 import { isBan } from "@/lib/star/injurySwitch";
 
@@ -300,10 +300,8 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
         {settingsOpen && <PreMatchSettings glow={glow} onClose={() => setSettingsOpen(false)} />}
         <VersusScreen
           matchday={matchday}
-          date={weatherOn
-            // Leo's update, "weather": the day's weather and the home pitch on the date line.
-            ? `${fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))} · ${weatherLine(matchDials(career, nextFixture))}`
-            : fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))}
+          weather={weatherOn ? weatherWords(matchDials(career, nextFixture)) : undefined}
+          date={fixtureDateLabel(career.player.startYear, career.season, nextFixture.week, nextFixture.kind, divisionOf(career))}
           results={career.results}
           clubKits={(intlCareer ?? career).clubKits}
           managers={fixesOn && career.manager ? { [career.player.club]: career.manager.name } : undefined}
