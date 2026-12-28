@@ -118,7 +118,7 @@ function findPlace(): Place | null {
   const goal = document.querySelector("[data-home-goal]")?.getBoundingClientRect();
   const player = document.querySelector('[data-tour="player"]')?.getBoundingClientRect();
   // the two small cards beside your player ("Score your first goal", Today's goal: DailyGoalTile.tsx) are never covered either
-  const cards = [...document.querySelectorAll("[data-next-big], [data-daily-tile]")].map((e) => e.getBoundingClientRect().top);
+  const cards = Array.from(document.querySelectorAll("[data-next-big], [data-daily-tile]")).map((e) => e.getBoundingClientRect().top);
   const limit = Math.min(goal?.top ?? Infinity, player?.top ?? Infinity, ...cards);
   if (!Number.isFinite(limit) || limit - league.bottom < LINE_H + 8) return null; // no gap here: it waits for the main menu
   const top = Math.round(league.bottom + 4);
