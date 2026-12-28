@@ -19,7 +19,7 @@ const WANT: Record<string, { step: number; knee: number; ankle: number; air: num
 for (const head of TOON_PLAYER_HEADS.slice(0, 3)) {
   const B = await body(head as string, (p) => addRunClips(THREE as never, p, String(head)));
   for (const n of Object.keys(GAITS)) {
-    const k0 = B.p.root.scale.z, own = runInfoOf(B.p, n)!, inf = { ...own, speed: own.speed * k0 }, d = inf.duration, N = Math.round(d * 60), w = WANT[n], leg = B.at("LeftUpLeg").distanceTo(B.at("LeftLeg")) + B.at("LeftLeg").distanceTo(B.at("LeftFoot"));
+    const k0 = B.p.root.scale.z * B.p.root.children[0].scale.z, own = runInfoOf(B.p, n)!, inf = { ...own, speed: own.speed * k0 }, d = inf.duration, N = Math.round(d * 60), w = WANT[n], leg = B.at("LeftUpLeg").distanceTo(B.at("LeftLeg")) + B.at("LeftLeg").distanceTo(B.at("LeftFoot"));
     const J = ["LeftFoot", "RightFoot", "LeftLeg", "LeftHand", "RightHand", "Head", "Hips"], path: Record<string, InstanceType<typeof THREE.Vector3>[]> = {};
     let knee = 0, ankle = 0, air = 0, lean = 0, slide = 0, hip = [9, -9], hands = -9; let was: InstanceType<typeof THREE.Vector3> | null = null;
     const step = (inf.speed * d) / 2;

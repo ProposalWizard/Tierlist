@@ -69,6 +69,7 @@ import { followStep } from "./figureFollow";
 import { KICK_PLAY, landTime, outStep, SETTLED, settledAt, settledSwing, swingFrom, swingTime, waitFor, type OutStep } from "./kickPlay";
 import { RELAXED_FINGERS_DEG } from "../three3d/runPosture";
 import { addRunClips, isOwnRun, runFacts, runInfoOf } from "./strideRun";
+import { createReach, glance, READY, readyPose, smooth as ease, SPREAD, spreadAt, spreadPose } from "./reachPose";
 import { lostStep, ON_BALL, touchLead, tripAt } from "./onTheBall";
 import { SETTLED_FINGERS, settledPose, WAITING, waitingAt } from "./kickStance";
 import { BLEND, blendFor, feelStep, JOCKEY, leadFor, leapAt, leapTo, LEAP, meets, newFeel, RUSH, TOUCH_THEN, WAY_IN, wayIn, type Feel, type Leap } from "./moveFeel";
@@ -254,6 +255,10 @@ type Body = {
   leap?: Leap;
   /** Holding up a man on the ball: which side he opens (+1 left, -1 right, 0 not); going backwards. */
   jockey?: number; backing?: boolean;
+  /** A team-mate about to go for your ball: how far into that pose, and for how long (reachPose.ts). */
+  ready?: number; readyT?: number; leg?: number;
+  /** The keeper spreading himself: seconds into it, where the ball meets him (m from his middle, up), when it has, how much he holds it. */
+  spread?: { t: number; x: number; z: number; met?: number; holds: number }; struckAt?: { x: number; y: number }; spreadDone?: boolean;
   /** Seconds since he lost the ball at a run (onTheBall.ts). */
   trip?: number;
 };
@@ -1243,7 +1248,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     }
     // a stride as long as his drawn legs: the feet stay where they land
     const mine = ownRun && isOwnRun(b.state) ? runInfoOf(b.p, b.state) : undefined; // his own legs' pace
-    const cs = info(b.state)?.speed, pace = mine ? sp / (mine.speed * b.p.root.scale.z) : typeof cs === "number" && cs > 0 ? u / cs : 0;
+    const cs = info(b.state)?.speed, pace = mine ? sp / (mine.speed * b.p.root.scale.z * b.p.root.children[0].scale.z) : typeof cs === "number" && cs > 0 ? u / cs : 0;
     if (LOCO.has(b.state) && pace > 0) b.p.actions[b.state].timeScale = Math.max(0.5, Math.min(1.6, pace)) * (b.jockey && b.backing ? -1 : 1);
     b.play.update(dt);
     b.p.mixer.update(dt);
@@ -1259,7 +1264,25 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const bsp = bl && bl.live ? Math.hypot(bl.vx, bl.vy, bl.vz) : 0;
     const near = !!bl && Math.hypot(bl.x - CX, bl.y) < 40;
     if (!cut && b.lastBallSp !== undefined && bsp - b.lastBallSp > MO.splitJump && near && !b.dive) b.splitT = 0;
+    if (bl && b.lastBallSp !== undefined && bsp - b.lastBallSp > MO.splitJump) b.struckAt = { x: bl.x, y: bl.y };
     b.lastBallSp = bsp;
+    // struck close in, and it will pass within his reach: he spreads himself (reachPose.ts) instead of going down
+    if (k.saveLunge === 0) b.spreadDone = undefined;
+    if (!cut && !b.spread && !b.spreadDone && !b.dive && bl?.live && b.struckAt && k.saveLunge <= 0.04 && f.phase === "flight" && f.kind !== "penalty") {
+      const m = spreadAt(bl, b, b.struckAt, legOf(b));
+      if (m) { b.spread = { t: 0, x: m.x, z: m.z, holds: 0 }; b.struckAt = undefined; b.splitT = undefined; }
+    }
+    if (b.spread && dt > 0) {
+      const q = b.spread; q.t += dt;
+      if (q.met === undefined && bl) {
+        // it is where it is going to be: his boot or hand goes to the very spot
+        const s = spreadAt(bl, b, { x: b.x, y: b.y }, legOf(b));
+        if (s) { q.x += (s.x - q.x) * Math.min(1, dt * 20); q.z += (s.z - q.z) * Math.min(1, dt * 20); }
+        if (bl.y < b.y + 0.3 || !bl.live || k.saveLunge > 0 || q.t > 0.9) { q.met = q.t; if (k.saveLunge > 0 || !bl.live) { q.x = bl.x - b.x; q.z = bl.z; } }
+      }
+      if (f.keeperHolds) q.holds = Math.min(1, q.holds + dt / 0.18);
+      if (q.met !== undefined && q.t - q.met > (f.keeperHolds ? 0.7 : SPREAD.hold) + SPREAD.up) { b.spread = undefined; b.spreadDone = true; }
+    }
     if (b.splitT !== undefined) { b.splitT += dt; if (b.splitT > MO.splitS) b.splitT = undefined; }
     // how ready: relaxed with play far away, set as it comes near, on his toes when it is struck or in the air near the box
     const dBall = bl ? Math.hypot(bl.x - CX, bl.y) : 99;
@@ -1274,8 +1297,11 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       : 0;
     turnTo(b, faceYaw, dt, b.dive ? 14 : 5);
     if (cut && b.state.startsWith("dive:")) { b.state = ""; startLoopM(b, "ready_shuffle", 0); }
-    const diving = k.saveLunge > 0.04 && k.saveDir !== 0;
-    if (diving || b.dive) {
+    const diving = k.saveLunge > 0.04 && k.saveDir !== 0 && !b.spread && !b.spreadDone;
+    if (b.spread) {
+      startLoopM(b, "ready_shuffle", 0.15);
+      if (b.state === "ready_shuffle") b.p.actions.ready_shuffle.timeScale = 0.3;
+    } else if (diving || b.dive) {
       // facing out (+y), his left is +x. Low, high or middle, as the 2D save is.
       const side = k.saveDir > 0 ? "left" : "right";
       const kindClip = k.saveKind === "low" ? `dive_${side}_low` : k.saveKind === "high" || k.saveKind === "fingertip" ? `dive_${side}_high` : `dive_${side}`;
@@ -1352,15 +1378,24 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     return lift;
   };
 
-  const lq = new THREE.Quaternion(), lp = new THREE.Quaternion(), la = new THREE.Vector3();
-  /** turnBoneInBody without working every matrix out again: only the turns between his root and the bone (every man, every frame). */
-  const lean1 = (p: Person3D, name: string, axis: readonly [number, number, number], deg: number) => {
-    const bone = p.bones[name];
-    if (!bone?.parent) return;
-    lp.identity();
-    for (let o: import("three").Object3D | null = bone.parent; o && o !== p.root; o = o.parent) lp.premultiply(o.quaternion);
-    lq.setFromAxisAngle(la.fromArray(axis), (deg * Math.PI) / 180).multiply(lp);
-    bone.quaternion.premultiply(lq.premultiply(lp.invert()));
+  const reachFor = createReach(THREE, leans);
+  /** His hip to his ankle as he is drawn (m), at the size he is now. */
+  const legOf = (b: Body): number => {
+    const r = b.p.root, i = r.children[0];
+    b.leg ??= (() => { const at = (n: string) => b.p.bones[n].getWorldPosition(new THREE.Vector3()); r.updateMatrixWorld(true); return (at("LeftUpLeg").distanceTo(at("LeftLeg")) + at("LeftLeg").distanceTo(at("LeftFoot"))) / (r.scale.y * i.scale.y); })();
+    return b.leg * r.scale.y * i.scale.y;
+  };
+  /**
+   * A team-mate waiting for your ball into the space: knees bent, on his toes, a look at you and one at where he will run.
+   * His feet stay where the match has him; he goes when it says so.
+   */
+  const waitsToGo = (b: Body, fig: EngineFrameFigure, f: EngineFrame, dt: number, sp: number) => {
+    const on = f.kind === "through_ball" && /^(run\d|follower)/.test(fig.sid) && (f.phase === "aim" || f.phase === "contact") && sp < 0.4 && b.state === "idle" && !b.turn && !fig.strikesIn;
+    b.ready = Math.max(0, Math.min(1, (b.ready ?? 0) + (on ? dt / READY.into : -dt / READY.away)));
+    b.readyT = b.ready > 0 ? (b.readyT ?? (fig.sid.charCodeAt(fig.sid.length - 1) % 3) * 0.7) + dt : undefined;
+    if (b.ready <= 0 || !f.ball) return;
+    const you = wrapPi(yawOf(Math.atan2(f.ball.y - b.y, f.ball.x - b.x)) - b.yaw), space = wrapPi(yawOf(Math.atan2(-b.y, (CX - b.x) * 0.35)) - b.yaw), g = glance(b.readyT ?? 0);
+    readyPose(reachFor, b.p, ease(b.ready), b.readyT ?? 0, you + wrapPi(space - you) * g);
   };
   /** His weight on top of the clip (moveFeel.ts): lean, bank, and his eyes on the ball. Only turns bones the clip has just posed. */
   const weigh = (b: Body, f: EngineFrame, dt: number) => {
@@ -1509,6 +1544,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (b.pinUntil !== undefined && nowT < b.pinUntil) pinHips(b.p);
     }
     if (mo && dt > 0) weigh(b, f, dt);
+    if (mo) waitsToGo(b, fig, f, dt, sp);
     if (mo && dt > 0 && b.strike) settle(b, b.strike.clip, dt, f.phase === "contact" && !b.swing, f.phase === "contact" ? 1 : fig.kickIn === undefined ? 0 : fig.kickIn - dt); else if (!b.strike) b.settle = 0;
     // Mocap, a left-foot kick: kick_l's ball sits further on than shot_r's, so he stands back by the difference
     // (not when you are stood off the calibrated foot: that already accounts for it)
@@ -1564,8 +1600,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.tx = k.x; b.ty = k.y;
     const jump = Math.hypot(k.x - b.x, k.y - b.y);
     const cut = !b.init || jump > 4 || chanceCut;
+    if (cut) { b.spread = undefined; b.spreadDone = undefined; b.struckAt = undefined; }
     if (cut) { b.x = k.x; b.y = k.y; b.vx = 0; b.vy = 0; b.init = true; b.dive = undefined; b.lastBallSp = undefined; b.splitT = undefined; }
-    else if (mo && dt > 0 && !(k.saveLunge > 0.04 || b.dive)) {
+    else if (b.spread) { b.vx = 0; b.vy = 0; } // planted: he goes after the ball when he is up again
+    else if (mo && dt > 0 && !((k.saveLunge > 0.04 && !b.spreadDone) || b.dive)) {
       // Motion: Mocap — a spring onto the 2D spot: he gets going and pulls up like a man,
       // never a fixed-pace slide that stops dead (and never more than a few cm behind).
       // stiffer as he goes faster, so he is never more than ~0.3 m behind (a scramble after a spill)
@@ -1626,6 +1664,12 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     b.p.root.position.set(b.x - CX + (sh?.x ?? 0), lift + (sh?.y ?? 0), b.y + (sh?.z ?? 0));
     b.p.root.rotation.set(0, b.yaw, 0);
     b.p.root.scale.setScalar(keeperFig());
+    if (b.spread) {
+      const q = b.spread, leg = legOf(b), w = ease(q.t / SPREAD.out) * (q.met === undefined ? 1 : 1 - ease((q.t - q.met - (q.holds > 0 ? 0.7 : SPREAD.hold)) / SPREAD.up)), c = Math.cos(b.yaw), n = Math.sin(b.yaw), back = SPREAD.back * leg * w;
+      b.p.root.position.x -= back * n; b.p.root.position.z -= back * c;
+      const dx = q.x + back * n, dz = back * c; // the ball from where he is drawn, turned into his own frame
+      spreadPose(reachFor, b.p, w, [dx * c - dz * n, q.z + BALL_R, Math.max(dx * n + dz * c, 0.2 * leg)], ease(q.holds));
+    }
     b.p.root.visible = true;
   };
 
@@ -2706,7 +2750,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const rb = f.phase === "tdDribble" && ownRun ? bodies.get("you") : undefined, ra = rb && LOCO.has(rb.state) ? rb.p.actions[rb.state] : undefined;
         if (rb && ra && Math.hypot(rb.x - fb0.x, rb.y - fb0.y) < 3) {
           // your run: a touch every stride (onTheBall.ts), off the right boot
-          const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = rb.p.root.scale.z, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
+          const T = clipDur(rb, rb.state), pace = Math.hypot(rb.vx, rb.vy), k = legOf(rb) / 0.756, c = Math.cos(rb.yaw), q = Math.sin(rb.yaw);
           if (pace > 0.8) carry.u = ((((ra.time - (info(rb.state)?.plants?.R?.[0]?.[0] ?? 0)) / T + ON_BALL.early) % 1) + 1) % 1;
           carry.w = Math.min(1, carry.w + dt / ON_BALL.blend);
           const e = carry.w * carry.w * (3 - 2 * carry.w), lead = touchLead(carry.u, pace / k, T / Math.max(0.5, ra.timeScale)) * k, x = -ON_BALL.across * k;

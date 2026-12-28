@@ -205,7 +205,7 @@ export function addRunClips(T: T3, p: Person3D, key: string): void {
     // his body is drawn wider or taller than its bones: the run is worked out on the bones, and stretches with him
     const wide = inner.scale.clone(); inner.scale.setScalar(1); inner.updateMatrixWorld(true);
     set = {};
-    for (const n of Object.keys(GAITS)) { const r = runClip(T, inner, p.bones, p.rest, n); if (r) { r.info.speed *= wide.z; set[n] = r; } }
+    for (const n of Object.keys(GAITS)) { const r = runClip(T, inner, p.bones, p.rest, n); if (r) set[n] = r; }
     inner.scale.copy(wide);
     p.root.position.copy(at); p.root.quaternion.copy(ro); p.root.scale.copy(sc); par?.add(p.root); p.root.updateMatrixWorld(true);
     made.set(key, set);
@@ -216,5 +216,5 @@ export function addRunClips(T: T3, p: Person3D, key: string): void {
     const a = p.mixer.clipAction(r.clip); a.play(); a.setEffectiveWeight(0); p.actions[n] = a;
   }
 }
-/** His own: `speed` is the pace its strides are made for, with his root at size 1 (m/s). */
+/** His own: `speed` is the pace its strides are made for on his bare bones: times his sizes along the way he runs (root and body, z), read as they are now. */
 export const runInfoOf = (p: object, name: string): RunInfo | undefined => whose.get(p)?.[name]?.info;
