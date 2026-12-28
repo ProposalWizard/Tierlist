@@ -41,7 +41,7 @@ export default function Trailer(p: LockProps) {
           <video key={`${s.id}-${size}`} ref={video} className="tr-pic" muted playsInline autoPlay preload="auto" aria-label={`From the game: ${s.when}, ${s.line}`}
             onTimeUpdate={(e) => setDone(e.currentTarget.currentTime / (e.currentTarget.duration || 1))} onEnded={() => go(1)}>
             <source src={`/home/lock/${s.id}-${size}.mp4`} type="video/mp4" />
-            <source src={`/home/lock/${s.id}-${size}.webm`} type="video/webm" />
+            
           </video>
         )}
         <button type="button" className="tr-tap" aria-label="Previous scene" onClick={() => go(-1)} />

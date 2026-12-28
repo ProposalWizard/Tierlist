@@ -22,8 +22,8 @@ export default function Letter(p: LockProps) {
         <div className="lt-post">
           <div className="lt-envelope" aria-hidden><i /></div>
           <article className="lt-paper">
-            <span className="lt-stamp" aria-hidden>{modeWord(p.mode)}</span>
-            <p className="lt-kicker">{modeWord(p.mode)} <span>Trial invitation</span></p>
+            <span className="lt-stamp">{modeWord(p.mode)}</span>
+            <p className="lt-kicker">Trial invitation</p>
             <h1 id="lk-title">Road to the Golden Ball</h1>
             <p className="lt-dear">Dear player,</p>
             <p className="lt-body">
