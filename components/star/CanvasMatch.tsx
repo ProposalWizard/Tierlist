@@ -94,6 +94,7 @@ import { hookCheck, subComesOnNow, SUB_OFF_ENERGY, SUB_TIRED_FROM, HOOK_LEGS_FLO
 import { replacementFor, subWords, tiredWarning, type SubBoardInfo } from "@/lib/star/subBoard";
 import SubBoard from "./SubBoard";
 import SecondLegLine from "./SecondLegLine";
+import { PcMatchTap } from "@/lib/star/pcMatch";
 import { drawPullHint } from "@/lib/star/pullHint";
 import { firstLegOf, aggregateWords, firstLegScore } from "@/lib/star/secondLeg";
 import { firstHalfStats, managerHalfTimeLine } from "@/lib/star/halfTime";
@@ -1092,6 +1093,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
    * READS: what was just drawn is handed over after the frame.
    */
   const frameObs = useContext(EngineFrameContext);
+  /** M3: the whole-pitch map beside the match on a computer (null on a phone). It only listens. */
+  const pcTap = useContext(PcMatchTap);
   const frameObsRef = useRef(frameObs);
   frameObsRef.current = frameObs;
   /** The screen holds the match (its Settings is open): see EngineFrameObserver.hold. */
@@ -1768,7 +1771,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
   /** See the `onChanceServed` / `neverHooked` props. Held in refs for the
    *  same reason `openOn` is — the loop reads them outside React's render. */
   const onChanceServedRef = useRef(onChanceServed);
-  onChanceServedRef.current = onChanceServed;
+  onChanceServedRef.current = pcTap
+    ? (i) => { pcTap.served(autoKickOf(i.scenario)?.side === "them" ? "them" : "us"); onChanceServed?.(i); }
+    : onChanceServed;
   const onChanceResolvedRef = useRef(onChanceResolved);
   onChanceResolvedRef.current = onChanceResolved;
   const penaltyReadRef = useRef(penaltyRead);
@@ -11496,6 +11501,15 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         seed: (career?.week ?? 0) * 7 + (career?.season ?? 0) }),
     };
   };
+  useEffect(() => {
+    if (!pcTap || !matchMode) return;
+    pcTap.read({
+      trace: radarTraceRef.current, minute: matchMinute, label: minuteLabel(matchMinute, ADDED, MATCH_DURATION),
+      stepMs: Math.round(MINUTE_TICK_MS / Math.max(1, speed)), feed: phase === "feed",
+      us: { short: shortClub(career?.player.club ?? "You"), colour: kitLabelOnDark(ourKit().shirt, ourKit().trim) },
+      them: { short: shortClub(fixture?.opponent ?? "Them"), colour: kitLabelOnDark(theirKit().shirt, theirKit().trim) },
+    });
+  });
   /** M55: the first leg behind this match, if it is a second leg. */
   const firstLeg = matchMode ? firstLegOf(career, fixture) : null;
   const passPct = stats.passes > 0 ? Math.round((stats.passesCompleted / stats.passes) * 100) : 0;
@@ -11921,7 +11935,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {/* M2: not while the build-up plays, when you cannot aim yet. */}
         {coachLines && ((phase === "aim" && !leadInOn) || phase === "contact") && airControlMode(scenarioRef.current.kind) === "screen" && (
-          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
+          <div data-first-chance-coach className={`pointer-events-none absolute z-40 ${phase === "aim" ? "inset-x-3 bottom-3 text-[16px]" : frameObs?.strike3d && !isAirKind(scenarioRef.current.kind) ? "inset-x-3 bottom-2 mx-auto max-w-[420px] text-[13px] lg:text-[16px]" : "left-3 right-14 top-[40%] text-[13px]"} rounded-xl px-3 py-2.5 text-center font-black leading-snug text-white`}
             style={{ background: "rgba(5,8,15,.82)", boxShadow: "inset 0 0 0 2px #fde047, 0 8px 20px -8px rgba(0,0,0,.9)" }}>
             {/* A header or volley has no arrow to drag (airTap.ts): say what happens instead. */}
             {isAirKind(scenarioRef.current.kind) && airTapOn()
@@ -12055,7 +12069,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
             homeTeam={homeTeam}
             userIsHome={fixture ? !!fixture.home : true}
             halfTime={pause?.halfTime ? halfTimeInfo() : undefined}
-            radar={radarLook === "new" && matchMode ? (
+            radar={radarLook === "new" && matchMode && !pcTap ? (
               <LiveRadar
                 trace={radarTraceRef.current}
                 minute={matchMinute}
