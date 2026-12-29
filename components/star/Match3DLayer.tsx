@@ -223,7 +223,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.preparing = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
   /**
    * Drawn unseen while the commentary is up, a small piece at a time with a rest after each, so the page never waits long:
-   * from the kick screen to the goal, then turned each way, then the match's own men, one a time (a man is made once, for
+   * the kick screen turned each way, then to the goal with the keeper in it, then the match's own men, one a time (a man is made once, for
    * the whole match). So everything has gone to the phone's graphics by then and nothing is left for when it opens. Good to
    * use after the first men; the rest follow in this commentary or the next.
    */
@@ -234,7 +234,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     if (performance.now() < k.next) return;
     const us = whoRef.current ?? [], n = k.step, i = n - 3, who = i < 0 ? null : i % 2 ? them[i >> 1] : us[i >> 1], last = 3 + 2 * Math.max(us.length, them.length), good = Math.min(last, 11);
     if (i >= 0 && !who && n < last) { k.step++; if (k.step === good) { k.drawn = v; setKick2dReady(true); } return; }
-    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [0, -1.1, 1.1][n] ?? 0, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
+    const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [-1.1, 1.1, 0][n] ?? 0 /* (straight on last: the men come into that view) */, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
     const man = (sid: string, x: number, y: number, ours: boolean, who?: string): EngineFrame["figures"][number] => { const c = ours ? clubs?.home : clubs?.away; return { sid, ...(who ? { who } : {}), x, y, shirt: c?.shirt ?? "#cc2222", shorts: c?.trim ?? "#ffffff", team: ours ? "us" : "them", kick: false, kickFoot: 1, drawn: true }; };
     const f: EngineFrame = {
       t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height },
@@ -255,7 +255,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       void job.catch(() => {}).then(() => { if (k.preparing === v) k.next = performance.now() + 60; });
       return;
     }
-    unseen("draw", () => { if (n === 2) v.frame(f); v.frame(at); }); // (you are only seen before the camera comes down to your eyes)
+    unseen("draw", () => v.frame(at));
     k.step = n + 1;
     if (k.step === good || k.step === last) { k.drawn = v; setKick2dReady(true); }
     if (k.step >= last) k.next = Infinity;
