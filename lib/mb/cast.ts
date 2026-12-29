@@ -44,10 +44,10 @@ export function hero(id: Hero): Body {
 /* ── the garden's bugs ── */
 export interface Bug { g: THREE.Group; body: THREE.Object3D; parts: THREE.Object3D[]; mats: THREE.Material[]; turn: number }
 /** The same eye for every creature: white, a dark middle, a glint, and a brow that makes them cross. */
-const F = (n: string) => sculpted("foes", n), EMBER = new Set(["dozer", "burr", "moth", "wasp", "toad", "spider", "cinder", "spud"]);
+const F = (n: string) => sculpted("foes", n), EMBER = new Set(["dozer", "burr", "moth", "wasp", "toad", "spider", "cinder", "spud"]), SEA = new Set(["dozer", "chick", "moth", "wasp", "burr", "pill"]);
 /** `fiery`: Ember Mountain has its own creatures. They move the same way, so only the shapes are different (tools/mb/art/ember.py). */
-export function bugMesh(kind: string, fiery = false, gear = ""): Bug {
-  const file = kind === "spud" && gear ? gear : kind === "goon" ? "castle" : fiery && EMBER.has(kind) ? "ember" : "foes";
+export function bugMesh(kind: string, fiery = false, gear = "", coast = false): Bug {
+  const file = kind === "spud" && gear ? gear : kind === "goon" ? "castle" : fiery && EMBER.has(kind) ? "ember" : coast && SEA.has(kind) ? "sea" : "foes";
   const g = new THREE.Group(), body = new THREE.Group(), mats: THREE.Material[] = [], parts: THREE.Object3D[] = []; g.add(body);
   const mk = (o: Parameters<typeof clay>[0]) => { const m = clay(o); mats.push(m); return m; }, skin = mk(SOFT), wet = mk(WET), shiny = mk({ ...SOFT, roughness: 0.16, envMapIntensity: 1.1 });
   const S = (n: string, m: THREE.Material = skin, shade = true) => { const o = new THREE.Mesh(sculpted(file, `${kind}.${n}`), m); o.castShadow = shade; return o; }, hang = (o: THREE.Object3D, x = 0, y = 0, z = 0) => { const q = new THREE.Group(); q.position.set(x, y, z); q.add(o); g.add(q); parts.push(q); return q; };
