@@ -827,6 +827,28 @@ const RUN_ROW = (rows: { label: string; value: string }[]) =>
   check(dupText === 0, `no two posts with the same words in a match (${dupText})`);
 }
 
+// ── Praise needs something to praise (29 Dec 2026) ──
+// An assist off the bench is tagged "goal" with goals: 0, and the club posted
+// "Sam Carter. 0 goals. Take a bow, number 9."
+{
+  const cameo = (goals: number, assists: number) => ({
+    id: "impact-sub", tags: ["goal", "assist", "positive"], subject: { kind: "you" },
+    facts: { player: "Sam Carter", short: "Carter", number: 9, club: "Arsenal", goals, assists, minutes: 20, seasonTotal: 0 },
+  }) as unknown as FootballEvent;
+  const lines = (goals: number, assists: number) => {
+    const ids = new Set<string>();
+    for (const a of ["club", "stats", "broadsheet", "tabloid", "fan"] as Archetype[]) for (let i = 0; i < 200; i++) {
+      const t = chooseTemplate(cameo(goals, assists), a, undefined as never, emptyMemory(), mulberry32(i + 1), false, new Set());
+      if (t) ids.add(t.id);
+    }
+    return ids;
+  };
+  const praise = ["club-goal-plain", "st-goals", "bs-goal"], none = lines(0, 1), one = lines(1, 0);
+  check(!praise.some(p => none.has(p)), `no goals, but praised for them: ${praise.filter(p => none.has(p)).join(", ")}`);
+  check(praise.every(p => one.has(p)), `a goal is still praised (missing ${praise.filter(p => !one.has(p)).join(", ")})`);
+  check(none.has("club-goal-assist") && !one.has("club-goal-assist"), "the assist line is for an assist");
+}
+
 if (problems.length) {
   console.log("FAIL");
   for (const p of problems) console.log("  ✗ " + p);
