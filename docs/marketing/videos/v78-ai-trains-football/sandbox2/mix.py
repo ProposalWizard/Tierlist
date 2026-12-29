@@ -55,7 +55,14 @@ def point():
 
 
 for t_ in (0, 1): S |= {f'happy{t_}': happy(t_), f'hello{t_}': hello(t_), f'uhoh{t_}': uhoh(t_), f'fall{t_}': fall(t_)}
-S |= dict(trap=trap(), bong=bong(), point=point()); hush = np.ones(N, np.float32)
+def land():
+    """the arrow lands on the ball: a bump and a bright two-note ping"""
+    n = int(.7 * SR); u = np.arange(n) / SR; v = np.maximum(0, u - .07); return np.repeat((np.sin(2 * np.pi * (170 * np.exp(-u * 16) + 60) * u) * np.exp(-u * 15) + .5 * np.sin(2 * np.pi * 988 * u) * np.exp(-u * 14) + .5 * np.sin(2 * np.pi * 1319 * v) * np.exp(-v * 7) * (u > .07))[:, None], 2, 1).astype(np.float32)
+def boom():
+    n = int(1.6 * SR); u = np.arange(n) / SR; return (np.sin(2 * np.pi * (110 * np.exp(-u * 11) + 38) * u)[:, None] * np.exp(-u * 3.4)[:, None] * 1.1 + .35 * band(n, 2200, .9) * np.exp(-u * 26)[:, None] + .16 * band(n, 500, .8) * np.exp(-u * 5)[:, None]).astype(np.float32)
+def riser(): n = int(1.1 * SR); u = np.linspace(0, 1, n)[:, None]; return (band(n, 1600, .8) * u ** 3 * .5 + np.sin(2 * np.pi * np.cumsum(180 * 4 ** u[:, 0]) / SR)[:, None] * u ** 2 * .3).astype(np.float32)
+def thud(): n = int(.5 * SR); u = np.arange(n) / SR; return (np.sin(2 * np.pi * (140 * np.exp(-u * 20) + 48) * u)[:, None] * np.exp(-u * 9)[:, None] + .3 * band(n, 3000, .6) * np.exp(-u * 50)[:, None]).astype(np.float32)
+S |= dict(trap=trap(), bong=bong(), point=point(), land=land(), boom=boom(), riser=riser(), thud=thud()); hush = np.ones(N, np.float32)
 bed = band(N, 520, .8); tt = np.arange(N) / SR; bed *= (.8 + .2 * np.sin(tt * .5) * np.sin(tt * .17 + 1))[:, None]
 level = np.zeros(N, np.float32); t = 0.; M = {}; LEVEL = {'1v1': .002, 'bar': .006, '3v3': .012, 'dark': .008, '5v5': .018, '11v11': .028}; CHEER = {'1v1': 0, 'bar': .16, '3v3': .3, 'dark': .26, '5v5': .42, '11v11': .85}
 
@@ -106,9 +113,9 @@ def smooth(x, k):
 
 level = smooth(level, SR // 2); duck = smooth(duck, SR // 3) * smooth(hush, SR // 12)
 mix += bed * level[:, None]; mus = np.zeros((N, 2), np.float32)
-for name, a, b, g in E['music']:                       # name, from, to (seconds), loudness
+for name, a, b, g, *off in E['music']:                       # name, from, to (seconds), loudness
     if name in ('', None): continue
-    m = snd(f'star/music/{name}.mp3'); b = min(b, total); n = int((b - a) * SR); xf = SR * 2; out = np.zeros((n + len(m), 2), np.float32); r = np.linspace(0, 1, xf, dtype=np.float32)[:, None]; j = 0; first = True
+    m = snd(f'star/music/{name}.mp3'); m = m[int(off[0] * SR):] if off else m; b = min(b, total); n = int((b - a) * SR); xf = SR * 2; out = np.zeros((n + len(m), 2), np.float32); r = np.linspace(0, 1, xf, dtype=np.float32)[:, None]; j = 0; first = True
     while j < n:
         q = m.copy(); q[-xf:] *= r[::-1]
         if not first: q[:xf] *= r
