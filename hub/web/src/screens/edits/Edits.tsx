@@ -19,6 +19,7 @@ import { soon } from "../video/soon";
 import lib from "../library/library.module.css";
 import shelf from "../ready/ready.module.css";
 import css from "./edits.module.css";
+import { Kids, KIDS } from "./Kids";
 import { waitingOf, type Cut } from "./list";
 import { endRound, useCuts } from "./walk";
 
@@ -41,6 +42,8 @@ function Page() {
   const word = f.q.trim().toLowerCase(), fits = (v: VideoCard) => (!f.kind || v.kind === f.kind) && (!word || `${v.code} ${v.title}`.toLowerCase().includes(word)), rows = (cuts ?? []).filter((c) => fits(c.v)).map((c) => ({ ...c, id: c.r.id }));
   /** Pulled in from the plan, with no cut yet. */
   const waiting = useMemo(() => waitingOf(cards.data ?? NONE), [cards.data]), wait = waiting.filter(fits), total = (cuts?.length ?? 0) + waiting.length;
+  /** The shorts of each YouTube video, and the number of the one a short goes with. */
+  const kids = useMemo(() => { const m = new Map<string, VideoCard[]>(); for (const v of cards.data ?? NONE as VideoCard[]) if (v.partOf && !v.archivedAt) (m.get(v.partOf) ?? m.set(v.partOf, []).get(v.partOf)!).push(v); for (const l of m.values()) l.sort((a, b) => a.num - b.num); return m; }, [cards.data]), codes = useMemo(() => new Map((cards.data ?? NONE as VideoCard[]).filter((v) => kids.has(v.id)).map((v) => [v.id, v.code])), [cards.data, kids]);
   const drop = (v: VideoCard) => { edits.set(v, { stage: "making" }); toast(`${nameOf(v)} is back in the plan.`, { label: "Undo", go: () => edits.set({ ...v, stage: "making" }, { stage: "review" }) }); };
   /** When it is for. A cut that came in after the yes says what goes out in the meantime. */
   const due = useCallback((c: Cut): { say: string; warn: boolean } | null => {
@@ -48,7 +51,7 @@ function Page() {
     if (v.nextPostAt != null && v.postState) return { say: v.postState === "draft" ? `For ${low(when.at(v.nextPostAt))}` : `An older one goes out ${low(when.at(v.nextPostAt))}`, warn: v.nextPostAt < soon };
     return v.planDate ? { say: `${v.planDate < when.today ? "Was for" : "For"} ${low(when.day(v.planDate))}`, warn: v.planDate <= when.today } : null;
   }, [when]);
-  const under = useCallback((c: Cut, w: number) => 9 + 21 * linesOf(`${c.v.code} ${c.v.title}`, w, 9, narrow ? 3 : 2) + 27 + 22 * linesOf([`Version ${c.r.n}`, c.v.latest!.notes && many(c.v.latest!.notes, "note"), due(c)?.say].filter(Boolean).join("   "), w, 7.4), [due, narrow]);
+  const under = useCallback((c: Cut, w: number) => 9 + 21 * linesOf(`${c.v.code} ${c.v.title}`, w, 9, narrow ? 3 : 2) + 27 + 22 * linesOf([`Version ${c.r.n}`, c.v.latest!.notes && many(c.v.latest!.notes, "note"), due(c)?.say, c.v.partOf && codes.has(c.v.partOf) && "Short of 000"].filter(Boolean).join("   "), w, 7.4) + (kids.has(c.v.id) ? KIDS : 0), [due, narrow, kids, codes]);
   const below = useCallback((v: VideoCard, w: number) => 9 + 21 * linesOf(`${v.code} ${v.title}`, w, 9, narrow ? 3 : 2) + 24 + 8 + 42, [narrow]);
   const both = <><Button icon={ListPlus} onClick={() => setPull(true)}>Pull in</Button><Button go icon={UploadIcon} onClick={() => void pick()}>Add a cut</Button></>;
   return (
@@ -64,7 +67,8 @@ function Page() {
             <Wall rows={l} wide={wide} under={under} narrow={narrow}>{(c, at) => { const d = due(c), { v, r } = c; return (
               <FilmCard key={r.id} id={r.id} at={at} v={v} file={r} href={`/video/${v.id}?tab=review`} label={`${v.code} ${v.title}, version ${r.n}${v.latest!.notes ? `, ${many(v.latest!.notes, "note")}` : ""}`}>
                 <span className={lib.by}><Who id={r.by} label={r.label} /><span>{when.dayOf(r.at) === when.today ? when.clock(r.at) : when.day(when.dayOf(r.at))}</span></span>
-                <span className={css.about}><span>Version {r.n}</span>{v.latest!.notes > 0 && <b className={css.warn}>{many(v.latest!.notes, "note")}</b>}{d && <span className={cx(d.warn && css.warn)}>{d.say}</span>}</span>
+                <span className={css.about}><span>Version {r.n}</span>{v.latest!.notes > 0 && <b className={css.warn}>{many(v.latest!.notes, "note")}</b>}{d && <span className={cx(d.warn && css.warn)}>{d.say}</span>}{v.partOf && codes.has(v.partOf) && <span>Short of {codes.get(v.partOf)}</span>}</span>
+                {kids.has(v.id) && <Kids of={v} all={kids.get(v.id)!} w={at.w} />}
               </FilmCard>); }}</Wall>
           </section>); })}
           {wait.length > 0 && <section className={css.group} aria-label="No cut yet">

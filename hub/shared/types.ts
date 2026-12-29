@@ -13,7 +13,7 @@ export interface Video {
   id: string; kind: Kind; num: number; code: string; title: string; stage: Stage; who: string | null;
   hook: string | null; series: string | null; audience: string | null; note: string | null;
   planDate: string | null; planTime: string | null; planAccounts: string[] | null; words: Words | null;
-  approvedVersionId: string | null; latestVersionId: string | null; coverId: string | null; swipeId: string | null;
+  approvedVersionId: string | null; latestVersionId: string | null; coverId: string | null; swipeId: string | null; /** The long video this short or static belongs to. */ partOf: string | null;
   by: string; via: Via; /** The chat or bot that put it on the plan. */ label?: string | null; at: number; changedAt: number; stageAt: number; archivedAt: number | null;
 }
 export interface Version {

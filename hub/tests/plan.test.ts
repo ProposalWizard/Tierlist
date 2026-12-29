@@ -100,7 +100,7 @@ describe("finding and the notebook", () => {
 const TODAY = "2026-12-28", NOW = Date.parse("2026-12-28T10:00:00Z"), TZ = "Europe/London";
 let n = 0;
 const card = (title: string, o: Partial<VideoCard> = {}): VideoCard => ({
-  id: `v${++n}`, kind: "short", num: n, code: String(n).padStart(3, "0"), title, stage: "idea", who: null, hook: null, series: null, audience: null, note: null, planDate: null, planTime: null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null,
+  id: `v${++n}`, kind: "short", num: n, code: String(n).padStart(3, "0"), title, stage: "idea", who: null, hook: null, series: null, audience: null, note: null, planDate: null, planTime: null, planAccounts: null, words: null, approvedVersionId: null, latestVersionId: null, coverId: null, swipeId: null, partOf: null,
   by: "u_harry", via: "site", at: NOW - DAY + n, changedAt: NOW, stageAt: NOW - DAY, archivedAt: null, poster: null, latest: null, approved: null, versions: 0, openNotes: 0, hasScript: false, examples: 0, nextPostAt: null, postState: null, postId: null, views: null, out: 0, outAt: null, ...o,
 });
 const row = (v: VideoCard) => rowOf(v, TZ, TODAY, NOW), NONE: Want = { q: "", stage: "", kind: "", who: "", hook: "", series: "", audience: "", from: "", to: "" };

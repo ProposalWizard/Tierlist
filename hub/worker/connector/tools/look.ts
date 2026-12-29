@@ -107,7 +107,7 @@ const ME = /^(me|i|myself)$/i, ANYBODY = /^(any(one|body)|every(one|body)|all)$/
 export const rowLine = (d: Desk, r: NotebookRow): string => dots(r.id, r.type === "script" ? "script" : quote(r.title, 60), r.video && `for ${r.video.code} ${quote(r.video.title, 50)}`, r.type === "board" ? n(r.things, "thing") : null, r.start && quote(r.start, 80), `${d.by(r)}, ${d.ago(r.at)}`);
 export const find = tool({
   name: "find", title: "Find", uses: [],
-  about: "Lists or searches our videos, saved examples (the swipe file) and everything else, one line each. For \"what's in review?\", \"what is Mikey making?\", \"what did Game-dev send, and was it used?\".",
+  about: "Lists or searches our videos, saved examples (the swipe file) and everything else, one line each. For \"what's in review?\", \"what did Game-dev send, and was it used?\".",
   args: z.strictObject({
     what: z.enum(WHAT).optional(), search: z.string().optional().describe("Words in a title, number, series, note, script or page"), stage: z.enum(STAGES).optional(), kind: zKind,
     who: z.string().optional().describe("Who makes it: a name or \"me\""), by: z.string().optional().describe("Who added it, newest first: a name, a bot, \"me\", \"anyone\""),
@@ -240,8 +240,9 @@ function openOut(d: Desk, id: string): string {
 const history = (d: Desk, docId: string): string => { const h = d.ask("doc.history", { id: docId }); return part("Older versions (open one to read it):", h.map((r) => dots(r.id, `rev ${r.rev}`, d.by(r), d.when(r.at), n(r.letters, "letter"))), 15) ?? "There are no older versions of its text yet."; };
 
 function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
+  const all = v.kind === "long" || v.partOf ? d.ask("videos.list", {}) : [], mum = v.partOf ? all.find((x) => x.id === v.partOf) : undefined, kids = v.kind === "long" ? all.filter((x) => x.partOf === v.id).sort((a, b) => a.num - b.num) : [];
   const g = d.ask("video.get", { id: v.id }), script = g.docs.find((x) => x.kind === "script"), pages = g.docs.filter((x) => x.kind === "page"), exs = g.examples.length ? d.ask("swipe.many", { ids: g.examples.slice(0, 40) }) : [], posts = g.posts.filter((p) => p.state !== "cancelled" && p.state !== "done"), score = scoresOf(d, g.published), outs = (most: number) => part("Out:", g.published.map((p) => outLine(d, p, { score: score.get(p.id) })), most);
-  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), v.working && `Working on it: ${doing(d, v)}`, v.note && !ps.includes("note") && `Note: ${v.note.length > 340 ? `${quoteLines(v.note, 300)} (all ${n(v.note.length, "letter")}: part note)` : quoteLines(v.note, 340)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
+  const head = [called(v, 200), dots(STAGE_NAMES[v.stage].toLowerCase(), v.who ? d.name(v.who) : "nobody has it yet", v.archivedAt && "put away", v.planDate && v.stage !== "posted" && `planned ${planOf(d, v)}${otherDay(d, v) ? `, but ${otherDay(d, v)}` : v.postState ? "" : " (not booked)"}`, v.hook && `${line(v.hook, 40)} hook`, v.series && `series ${line(v.series, 60)}`, v.audience && `for ${line(v.audience, 40)}`), mum && `Belongs to ${called(mum, 100)}, ${mum.id}`, v.working && `Working on it: ${doing(d, v)}`, v.note && !ps.includes("note") && `Note: ${v.note.length > 340 ? `${quoteLines(v.note, 300)} (all ${n(v.note.length, "letter")}: part note)` : quoteLines(v.note, 340)}`, `${v.id}, ${d.url(`video/${v.id}`)}`].filter(Boolean).join("\n");
   if (!ps.length) {
     const w = v.words ?? {}, doc = script ? d.ask("doc.get", { videoId: v.id }) : null, mine = ownWords(d, v.id), had = [w.title && "title", w.caption && `caption of ${n(w.caption.length, "letter")}`, w.hashtags?.length && n(w.hashtags.length, "hashtag"), w.firstComment && "first comment", w.link && "link", w.tags?.length && "search tags"].filter(Boolean) as string[];
     return parts(head, [
@@ -250,7 +251,7 @@ function openVideo(d: Desk, v: T.VideoCard, ps: Part[], from: number): string {
       `Whiteboard (part whiteboard): ${g.boards[0] ? `${g.boards[0].id}, changed ${d.ago(g.boards[0].changedAt)}` : "none yet"}`, pages.length > 0 && `Pages: ${pages.map((p) => `${p.id} ${quote(p.title, 60)}`).join(", ")}`,
       `Open notes (part notes): ${v.openNotes}`,
     ].filter(Boolean).join("\n"), part("Versions (part versions):", versionLines(d, v, g.versions.slice(0, 1)).concat(g.versions.length > 1 ? [`and ${n(g.versions.length - 1, "older one")}${v.approved && v.approved.id !== g.versions[0]!.id ? `. Version ${v.approved.n} is the approved one` : ""}`] : [])) ?? "No version uploaded yet.",
-    part("Posts (part posts):", posts.map((p) => postLine(d, p)), 6), outs(8), part("Examples it learns from (part examples):", exs.map(exampleLine), 6));
+    part("Its shorts:", kids.map((k) => videoLine(d, k)), 8), part("Posts (part posts):", posts.map((p) => postLine(d, p)), 6), outs(8), part("Examples it learns from (part examples):", exs.map(exampleLine), 6));
   }
   const want = PARTS.filter((p): p is Exclude<Part, "script"> => ps.includes(p) && p !== "script"), made: [string, string][] = want.map((p) => [p, one(p)]);
   // The script goes last: its text is given as it is, so nothing of ours should come after it.
@@ -316,7 +317,7 @@ const SURE: Record<string, string> = { ours: "our rule", official: "platform rul
 const DIMS = ["hook", "series", "audience", "kind", "platform", "account", "who", "day", "time", "length"] as const;
 export const results = tool({
   name: "results", title: "Results", uses: [],
-  about: "The posts of a period, most views first, and what works against each account's own normal: what to keep, rethink or try, best and weakest posts, followers. For \"what's working?\", \"how did last week go?\", \"what should we make next?\".",
+  about: "The posts of a period, most views first, and what works against each account's own normal: what to keep, rethink or try, best and weakest posts, followers. For \"what's working?\", \"what should we make next?\".",
   args: z.strictObject({
     days: z.number().int().min(1).max(730).optional().describe("Default 28. 730: all time"), from: z.string().optional().describe("Or a first day, or \"last week\""), to: z.string().optional().describe("and a last day"), accounts: z.array(z.string()).optional().describe("Names, platforms or groups"), kind: zKind, who: z.string().optional(),
     hook: z.string().optional(), series: z.string().optional(), audience: z.string().optional(), search: z.string().optional(), compare: z.array(z.enum(DIMS)).max(2).optional().describe("Only a table of one or two of these"), short: z.boolean().optional().describe("Just what matters"),
