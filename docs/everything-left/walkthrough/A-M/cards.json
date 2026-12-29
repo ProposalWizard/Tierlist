@@ -1458,6 +1458,11 @@
 },
 "clip": "clips/E4.mp4",
 "clipNote": "Match now holds After you pass; the test switches are gone",
+"reply": {
+"state": "Part of the new Settings",
+"text": "Players no longer see the team's test switches in the new Settings. They move to a Team tools page that only we see. Pick the look on card C4."
+},
+"again": null,
 "pack": "p04"
 },
 {
@@ -5508,6 +5513,11 @@
 "seen": true
 },
 "clip": null,
+"reply": {
+"state": "Part of the new Settings",
+"text": "The keeper's New or Old choice moves to the Team tools page, so players cannot change how hard the keeper is. This comes in with the new Settings on card C4."
+},
+"again": null,
 "pack": "p17"
 },
 {
