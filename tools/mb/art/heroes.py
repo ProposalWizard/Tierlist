@@ -16,10 +16,12 @@ def face(n, iris, skin_, skin2, brow, er, mouth_=1.0):
     m = mouth_; sculpt(f"{n}.smile", join(path([(-0.012, 0.03 * m, -0.09 * m), (0.008, -0.012 * m, -0.055 * m), (0.014, -0.028 * m, 0), (0.008, -0.012 * m, 0.055 * m), (-0.012, 0.03 * m, 0.09 * m)], (0.011, 0.014, 0.015, 0.014, 0.011)), egg((-0.012, 0.034 * m, 0.094 * m), 0.018), egg((-0.012, 0.034 * m, -0.094 * m), 0.018), k=0.02), (-0.05, -0.07, -0.14), (0.06, 0.09, 0.14), "#3a1630", 500, 60, 0)
     # The open mouth: a dark hollow with a lip, a tongue and one row of teeth.
     sculpt(f"{n}.open", egg((-0.012, -0.01, 0), (0.03, 0.095, 0.1)), (-0.06, -0.13, -0.13), (0.06, 0.12, 0.13), "#4a0f2c", 260, 40, 0); sculpt(f"{n}.open", cut(egg((0.0, -0.062, 0), (0.026, 0.05, 0.066)), box((0, -0.2, 0), (0.2, 0.09, 0.2), 0.001)), (-0.05, -0.13, -0.1), (0.05, 0.02, 0.1), shade("#e8506e", "#ff93a4", -0.1, -0.02), 260, 40, 0); sculpt(f"{n}.open", box((0.006, 0.062, 0), (0.014, 0.016, 0.062), 0.011), (-0.04, 0.02, -0.1), (0.05, 0.1, 0.1), "#ffffff", 200, 40, 0)
-def boot(n, hip, sk, c1, c2, sole, cuff):
-    y = -hip; f = join(egg((0.075, y + 0.075, 0), (0.135, 0.085, 0.098)), egg((-0.035, y + 0.09, 0), (0.09, 0.09, 0.085)), rod((-0.01, y + 0.1, 0), (-0.005, y + 0.2, 0), 0.082, 0.078), k=0.07); s = join(box((0.045, y + 0.018, 0), (0.168, 0.03, 0.105), 0.03), box((-0.06, y + 0.012, 0), (0.06, 0.035, 0.09), 0.025), k=0.02); c = ring((-0.005, y + 0.2, 0), 0.07, 0.034, wave=lambda a, q: 0.12 * np.sin(a * 5)); st = path([(0.1, y + 0.165, -0.05), (0.115, y + 0.17, 0), (0.1, y + 0.165, 0.05)], (0.012, 0.014, 0.012)); st2 = path([(0.055, y + 0.19, -0.06), (0.065, y + 0.195, 0), (0.055, y + 0.19, 0.06)], (0.012, 0.014, 0.012))
-    allf = lambda p: np.minimum(np.minimum(f(p), s(p)), c(p)); lo, hi = (-0.17, y - 0.04, -0.14), (0.25, y + 0.27, 0.14)
-    sculpt(f"{n}.leg", rod((0, 0.03, 0), (0, y + 0.17, 0), 0.062, 0.058), (-0.1, y + 0.1, -0.1), (0.1, 0.12, 0.1), sk, 260, 48, 1, around=allf); sculpt(f"{n}.leg", f, lo, hi, shade(c1, c2, y + 0.02, y + 0.2), 900, 72, 1, around=allf); sculpt(f"{n}.leg", s, lo, hi, sole, 500, 72, 1, around=allf); sculpt(f"{n}.leg", c, lo, hi, cuff, 500, 72, 1, around=allf); sculpt(f"{n}.leg", lambda p: np.minimum(st(p), st2(p)), lo, hi, cuff, 260, 84, 0)
+def boot(n, hip, tr, c1, c2, sole, cuff, K=1.2):
+    """A trouser leg and a big boot. Long enough, thick enough and dark enough to be read in a run from across the room (Mikey, 29 Dec 2026)."""
+    y = -hip; q = lambda f: (lambda p: K * f((p - A(0, y, 0)) / K)); up = lambda *a: join(*a, k=0.07)
+    f = q(up(egg((0.075, 0.098, 0), (0.135, 0.085, 0.09)), egg((-0.035, 0.105, 0), (0.09, 0.09, 0.08)), rod((-0.01, 0.09, 0), (-0.005, 0.15, 0), 0.08, 0.076))); s = q(join(box((0.045, 0.018, 0), (0.168, 0.03, 0.096), 0.03), box((-0.06, 0.012, 0), (0.06, 0.035, 0.084), 0.025), k=0.02)); c = q(ring((-0.005, 0.155, 0), 0.068, 0.03, wave=lambda a, r: 0.12 * np.sin(a * 5))); st = q(path([(0.1, 0.15, -0.045), (0.12, 0.155, 0), (0.1, 0.15, 0.045)], (0.013, 0.016, 0.013)))
+    leg = rod((0, 0.05, 0), (0, y + 0.2 * K, 0), 0.118, 0.092); allf = lambda p: np.minimum(np.minimum(f(p), s(p)), np.minimum(c(p), leg(p))); lo, hi = (-0.24, y - 0.05, -0.18), (0.34, 0.2, 0.18)
+    sculpt(f"{n}.leg", leg, lo, hi, lambda p, m: mix(tr[0], tr[1], np.clip(0.45 + 0.5 * m[:, 2] + 0.3 * m[:, 1] + 0.25 * m[:, 0], 0, 1)), 420, 72, 0.9, around=allf); sculpt(f"{n}.leg", f, lo, hi, shade(c1, c2, y + 0.02, y + 0.2 * K), 900, 72, 1, around=allf); sculpt(f"{n}.leg", s, lo, hi, sole, 500, 72, 1, around=allf); sculpt(f"{n}.leg", c, lo, hi, cuff, 500, 72, 1, around=allf); sculpt(f"{n}.leg", st, lo, hi, cuff, 200, 84, 0)
 def arms(n, sk1, sk2, g1, g2):
     sculpt(f"{n}.arm", join(egg((0, -0.005, 0), 0.077), rod((0, 0, 0), (0, -0.19, 0), 0.07, 0.056), k=0.05), (-0.13, -0.29, -0.13), (0.13, 0.13, 0.13), sk2, 500, 60, 0.7)
     for w, s in (("L", 1), ("R", -1)):
@@ -61,7 +63,7 @@ def shared():
 def mo():
     R = (0.455, 0.415, 0.435); body = join(egg((0, 0.02, 0), R), egg((0.0, -0.13, 0), (0.45, 0.3, 0.44)), mirror(egg((0.3, -0.12, 0.2), (0.13, 0.1, 0.13))), k=0.12); body = bump(join(body, egg((0.472, 0.0, 0), (0.052, 0.042, 0.056)), k=0.05), lambda p: 0.006 * fuzz(p, 2.2, 3)); vein = lambda p: np.abs(p[:, 1] * 0.94 + p[:, 0] * 0.24 + 0.035 * np.sin(p[:, 2] * 9 + 1) + 0.02 * fuzz(p, 5, 2) + 0.06)
     def col(p, n):
-        c = mix("#f7bd8c", "#fff0d8", smooth(-0.3, 0.2, p[:, 1] + 0.12 * p[:, 0])); c = mix(c, mix("#2f8a2c", "#86d84a", smooth(-0.42, -0.18, p[:, 1])), smooth(-0.232, -0.244, p[:, 1]))
+        c = mix("#f7bd8c", "#fff0d8", smooth(-0.3, 0.2, p[:, 1] + 0.12 * p[:, 0])); c = mix(c, mix("#143a9c", "#3f7cf0", smooth(-0.46, -0.24, p[:, 1])), smooth(-0.2, -0.212, p[:, 1]))
         for s in (-1, 1): c = mix(c, "#ff9c8a", 0.72 * smooth(0.115, 0.03, np.hypot(p[:, 1] + 0.065, (np.arctan2(p[:, 2], p[:, 0]) - s * 0.79) * 0.42)))
         return mix(c, "#ffb09a", 0.55 * smooth(0.065, 0.03, np.linalg.norm(p - A(0.48, 0.0, 0), axis=1)))
     r = np.random.RandomState(2); H = (0.445, 0.41, 0.425); L = [egg((-0.02, 0.1, 0), (0.45, 0.345, 0.44))]
@@ -73,12 +75,12 @@ def mo():
     sculpt("mo.hair", hair, (-0.66, -0.2, -0.64), (0.62, 0.62, 0.64), lambda p, n: mix(mix("#2a9a2c", "#86e03c", np.clip(0.42 + 0.5 * n[:, 1] + 0.35 * smooth(0.0, 0.5, p[:, 1]) - 0.1, 0, 1)), "#e2ff7a", 0.55 * smooth(0.5, 1.0, n[:, 1] * 0.8 + 0.3 * smooth(0.42, 0.55, np.linalg.norm(p, axis=1)))), 7000, 150, 1.15, 0.07, body, "#1a5a2a")
     for i, l in enumerate((0.3, 0.44, 0.34)): sculpt(f"mo.tuft{i}", blade((0, -0.03, 0), (0, 1, 0), l, 0.12, 0.05, (1, 0, 0.35 * (i - 1)), 0.22, 0.35), (-0.18, -0.06, -0.16), (0.18, l + 0.05, 0.16), lambda p, n: mix("#4ab836", "#c2f556", smooth(0, l, p[:, 1])), 700, 90, 0.5)
     scarf("mo", -0.27, 0.43, 0.05, "#e2560e", "#ffa53a", (-0.17, -0.26, 0.45)); tails("mo", "#e2560e", "#ffa53a")
-    face("mo", ("#0a6b5c", "#5ff0b0"), "#ffd9b4", "#ffeed6", "#1f7a34", (0.062, 0.182, 0.137)); boot("mo", 0.2, "#5ab83c", "#8a4a22", "#d08444", "#5a3018", "#8ad84a"); arms("mo", "#f2bd90", "#ffe0bc", "#ffd0a0", "#fff0dc"); wear("mo", 0.44, -0.25, 0.36, True)
+    face("mo", ("#0a6b5c", "#5ff0b0"), "#ffd9b4", "#ffeed6", "#1f7a34", (0.062, 0.182, 0.137)); boot("mo", 0.44, ("#143a9c", "#3f7cf0"), "#8a3a14", "#e07a30", "#fff0d8", "#ffd27a"); arms("mo", "#f2bd90", "#ffe0bc", "#ffd0a0", "#fff0dc"); wear("mo", 0.44, -0.25, 0.36, True)
 def ba():
     pr = [(0, -0.375), (0.13, -0.37), (0.25, -0.31), (0.335, -0.16), (0.352, 0.02), (0.325, 0.2), (0.25, 0.38), (0.15, 0.5), (0.06, 0.555), (0, 0.56)]; ang = lambda p: np.arctan2(p[:, 2], p[:, 0]); rib = lambda p: np.abs(np.cos(ang(p) * 4 + PI / 2)) ** 7 * smooth(0.2, 0.75, np.abs(ang(p))) * smooth(0.02, 0.15, np.hypot(p[:, 0], p[:, 2]))
     body = join(bump(turned(pr), lambda p: -0.008 * rib(p)), mirror(egg((0.24, 0.06, 0.15), (0.09, 0.08, 0.09))), egg((0.356, 0.15, 0), (0.042, 0.036, 0.046)), k=0.07)
     def col(p, n):
-        c = mix("#ee6fb4", "#ffd0ea", smooth(-0.3, 0.42, p[:, 1])); c = mix(c, "#e05aa4", 0.4 * rib(p)); c = mix(c, "#fff0fa", 0.6 * smooth(0.06, 0.26, p[:, 0]) * smooth(0.27, 0.12, np.abs(p[:, 2])) * smooth(-0.12, 0.1, p[:, 1]) * smooth(0.48, 0.34, p[:, 1])); c = mix(c, mix("#7a24b0", "#b55ae6", smooth(-0.38, -0.1, p[:, 1])), smooth(-0.108, -0.12, p[:, 1]))
+        c = mix("#ee6fb4", "#ffd0ea", smooth(-0.3, 0.42, p[:, 1])); c = mix(c, "#e05aa4", 0.4 * rib(p)); c = mix(c, "#fff0fa", 0.6 * smooth(0.06, 0.26, p[:, 0]) * smooth(0.27, 0.12, np.abs(p[:, 2])) * smooth(-0.12, 0.1, p[:, 1]) * smooth(0.48, 0.34, p[:, 1])); c = mix(c, mix("#3f1490", "#8a44ec", smooth(-0.38, -0.1, p[:, 1])), smooth(-0.108, -0.12, p[:, 1]))
         for s in (-1, 1): c = mix(c, "#ff6fa4", 0.75 * smooth(0.09, 0.025, np.hypot(p[:, 1] - 0.09, (ang(p) - s * 0.98) * 0.3)))
         return mix(c, "#ff8ac0", 0.5 * smooth(0.055, 0.025, np.linalg.norm(p - A(0.366, 0.15, 0), axis=1)))
     sculpt("ba.body", body, (-0.42, -0.45, -0.42), (0.46, 0.62, 0.42), col, 6000, 110, 0.9)
@@ -90,5 +92,5 @@ def ba():
     for i in range(6): a = i * PI / 3 + 0.3; sculpt("ba.berry", blade((0, 0.0, 0), (math.cos(a), 0.12, math.sin(a)), 0.25, 0.06, 0.018, curl=0.45), (-0.28, -0.16, -0.28), (0.28, 0.1, 0.28), shade("#2f8a34", "#a4e84f", -0.1, 0.06), 260, 80, 0.4)
     sculpt("ba.leaf", blade((0, -0.02, 0), (0, 1, 0), 0.4, 0.125, 0.026, (1, 0, 0), 0.45, 0.3), (-0.25, -0.06, -0.2), (0.12, 0.44, 0.2), lambda p, n: mix("#23893a", "#b8f25a", smooth(0, 0.4, p[:, 1])), 900, 90, 0.5)
     scarf("ba", -0.125, 0.34, 0.052, "#0f8f88", "#6af0d0", (-0.12, -0.115, 0.355)); tails("ba", "#0f8f88", "#6af0d0")
-    face("ba", ("#7a1f6a", "#ff8ad0"), "#ffb4dc", "#ffd6ee", "#8a2a8a", (0.055, 0.17, 0.122), 0.9); boot("ba", 0.29, "#ffaad8", "#d0407a", "#ff86b4", "#8a2050", "#ffd0ea"); arms("ba", "#f088c4", "#ffc2e4", "#ffa6d4", "#ffe2f4"); wear("ba", 0.34, -0.15, 0.44, False)
+    face("ba", ("#7a1f6a", "#ff8ad0"), "#ffb4dc", "#ffd6ee", "#8a2a8a", (0.055, 0.17, 0.122), 0.9); boot("ba", 0.52, ("#3f1490", "#8a44ec"), "#c8145a", "#ff5a94", "#fff0f8", "#ffd0ea", 1.12); arms("ba", "#f088c4", "#ffc2e4", "#ffa6d4", "#ffe2f4"); wear("ba", 0.34, -0.15, 0.44, False)
 if __name__ == "__main__": together(sys.argv[1], [mo, ba, shared])

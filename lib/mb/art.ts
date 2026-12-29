@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { carved, soon } from "./sculpt";
 import { C, SWAY, U, rnd } from "./clay";
 import type { Level } from "./levels";
-import type { Look } from "./view";
+import type { Look } from "./view"; import { SLOPE } from "./sim";
 
 type Strip = { f: string; z: number; w: number; h: number; y: number; /** what carries on below it, and above it */ under?: string; over?: string; /** hung again the other way round, so its ends always meet */ flip?: boolean };
 /** A room: a wall that fades into the dark above, what stands and hangs in front of it, and what is close by. */
@@ -45,7 +45,7 @@ export const SEEN_AS: Record<string, string> = { meadow: "plot", tree: "plot", p
 const place = (theme: string) => PLACES[SEEN_AS[theme] ?? theme];
 export const pictured = (theme: string) => !!place(theme);
 
-/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 4;
+/** Goes up when a picture is made again, so nobody keeps an old one. */ const MADE = 5;
 const LAYERS = ["far", "mid", "near", "soil", "lawn", "side", "trim", "cap"], file = (theme: string, f: string) => `/mb/art/${SAME.has(f) ? "plot" : SEEN_AS[theme] ?? theme}/${f}.webp?v=${MADE}`;
 /** The looks of each world, in order: outside, then the rooms under it. */
 export const WORLD_LOOKS: string[][] = [["plot", "roots", "shed"], ["hearth", "flue"], ["sands", "reef"], ["snow", "ice"], ["fair", "tent"], ["brass", "pipes"], ["cake", "truffle"], ["dragon", "keep"]];
@@ -54,7 +54,7 @@ const stocked = new Set<string>(); let list: string[] = [], busy = false;
 export function stock(low: boolean, world = 0) {
   const c = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection; if (typeof window === "undefined" || c?.saveData || /2g/.test(c?.effectiveType ?? "")) return;
   for (const t of [...(WORLD_LOOKS[world] ?? []), ...(WORLD_LOOKS[world + 1] ?? [])]) if (!stocked.has(t)) { stocked.add(t); list.push(...[...LAYERS.map((f, i) => (low && i < 3 ? `${f}-s` : f)), ...PLACES[t]!.plants.map((q) => q[0])].map((f) => file(t, f))); }
-  if (busy || !list.length) return; busy = true; let first = true; const next = () => { if (first) { first = false; soon("foes"); soon("bosses"); for (const w of [world, world + 1]) if (w > 1 && w < 8) { soon(`gear${w + 1}`); soon(`ride${w + 1}`); } } if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { busy = false; return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
+  if (busy || !list.length) return; busy = true; let first = true; const next = () => { if (first) { first = false; soon("foes"); soon("bosses"); for (const w of [world, world + 1]) if (w > 1 && w < 8) { soon(`gear${w + 1}`); soon(`ride${w + 1}`); if (w === 2) soon("sea"); } } if (waiting) return void setTimeout(next, 1500); const u = list.shift(); if (!u) { busy = false; return; } if (got.has(u)) return next(); fetch(u, { priority: "low" } as RequestInit).then((r) => r.blob()).catch(() => 0).then(() => setTimeout(next, 120)); }; setTimeout(next, 4000);
 }
 
 /* ── fetching ── the cover stays up until every picture a place needs is here (view.ts asks). */
@@ -120,10 +120,36 @@ export const blockPaint = (theme: string, f: string) => flat({ map: pic(theme, f
 /** The pots: one picture, whose clay takes the colour of what is inside. */
 export function jarPaint(theme: string) { const m = flat({ map: pic(theme, "jar"), ...cut, alphaTest: 0.02, side: THREE.DoubleSide }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", "float hiJ = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)), loJ = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float clayJ = smoothstep(0.35, 0.62, (hiJ - loJ) / max(hiJ, 0.001));\n#ifdef USE_COLOR\n diffuseColor.rgb = mix(diffuseColor.rgb, vColor * hiJ * 1.12, clayJ);\n#endif\n#ifdef USE_INSTANCING_COLOR\n diffuseColor.rgb = mix(diffuseColor.rgb, vColor * hiJ * 1.12, clayJ);\n#endif"); }; m.customProgramCacheKey = () => "jar"; return m; }
 export const jarShape = () => new THREE.PlaneGeometry(1.06, 1.06).translate(0, 0.51, 0.1);
-/** The plank path: the picture in front, boards going back. */
-export function shelves(world: THREE.Group, theme: string, l: { x: number; y: number; n: number }[], dim: number) {
-  const f = new Sheet(), t = new Sheet(); for (const s of l) { f.quad([[s.x, s.y + 0.46, 0.98], [s.x + s.n, s.y + 0.46, 0.98], [s.x + s.n, s.y + 1.06, 0.98], [s.x, s.y + 1.06, 0.98]], [[0, 0], [s.n, 0], [s.n, 1], [0, 1]]); for (let i = 0; i < s.n * 4; i++) { const a = s.x + i / 4 + 0.008, b = a + 0.234, k = 0.96 + rnd(i * 3 + s.x) * 0.2; t.quad([[a, s.y + 0.99, 0.96], [b, s.y + 0.99, 0.96], [b, s.y + 0.99, -0.95], [a, s.y + 0.99, -0.95]], [[0.05, 0.8], [0.2, 0.8], [0.2, 0.9], [0.05, 0.9]], [k, k, k * 0.8, k * 0.8]); } }
-  const color = new THREE.Color(dim, dim, dim), map = pic(theme, "shelf", true); const m = t.hang(world, { map, color, side: THREE.DoubleSide }); if (m) m.castShadow = true; f.hang(world, { map, color, ...cut }, 1);
+/**
+ * What you jump up on and drop down from (Mikey, 29 Dec 2026: "fewer thin planks", land in layers as Mario has it). A ledge with
+ * ground under it is the top of a hill standing behind the path: you walk in front of its face and jump up onto its lawn. Over a
+ * drop it is a tall stem with a wide cap. Only a short one, or one that would cover half the picture, is still a shelf.
+ */
+export function shelves(world: THREE.Group, theme: string, l: { x: number; y: number; n: number }[], dim: number, lv: Level) {
+  const f = new Sheet(), t = new Sheet(), color = new THREE.Color(dim, dim, dim), at = (x: number, y: number) => lv.g[y]?.[x] ?? " ", solid = (c: string) => c === "#" || !!SLOPE[c];
+  const face = [0, 1, 2].map(() => new Sheet()), side = new Sheet(), lawn = new Sheet(), turf = new Sheet(), caps = new Sheet(), K = 0.6;
+  for (const s of l) {
+    let foot = -1; for (let x = s.x; x < s.x + s.n; x++) { let y = s.y - 1; while (y >= 0 && !solid(at(x, y))) y--; foot = Math.max(foot, y); } const deep = foot < 0, tall = s.y - foot, wet = lv.waters.some((w) => s.x + s.n > w.x && s.x < w.x + w.w && s.y < w.y + w.h);
+    if (s.n < 2 || (!deep && (tall > 13 || tall < 1)) || (wet && s.y < 6)) { f.quad([[s.x, s.y + 0.46, 0.98], [s.x + s.n, s.y + 0.46, 0.98], [s.x + s.n, s.y + 1.06, 0.98], [s.x, s.y + 1.06, 0.98]], [[0, 0], [s.n, 0], [s.n, 1], [0, 1]]); for (let i = 0; i < s.n * 4; i++) { const a = s.x + i / 4 + 0.008, b = a + 0.234, k = 0.96 + rnd(i * 3 + s.x) * 0.2; t.quad([[a, s.y + 0.99, 0.96], [b, s.y + 0.99, 0.96], [b, s.y + 0.99, -0.95], [a, s.y + 0.99, -0.95]], [[0.05, 0.8], [0.2, 0.8], [0.2, 0.9], [0.05, 0.9]], [k, k, k * 0.8, k * 0.8]); } continue; }
+    const top = s.y + 1, x0 = s.x, x1 = s.x + s.n, mid = (x0 + x1) / 2, half = deep ? Math.max(0.55, s.n * 0.24) : s.n / 2 - 0.3, a = mid - half, b = mid + half, y0 = deep ? -9 : Math.max(-9, foot - 1), z = -1.12 - Math.min(9, deep ? 4 : tall) * 0.05, layer = deep ? 2 : tall < 4 ? 0 : 1;
+    // the face, a little darker under the cap and out towards its edges, so it is round and it is behind you
+    const rows = [y0, top - 2.2, top - 0.2], cols = [a, a + half * 0.35, b - half * 0.35, b], shade = (x: number, y: number) => (x === a || x === b ? 0.84 : 1) * (y > top - 1 ? 0.74 : 1) * (y === y0 ? 0.8 : 1); for (let r = 0; r < 2; r++) if (rows[r + 1] > rows[r]) for (let c = 0; c < 3; c++) { const q = [[cols[c], rows[r]], [cols[c + 1], rows[r]], [cols[c + 1], rows[r + 1]], [cols[c], rows[r + 1]]]; face[layer].quad(q.map(([x, y]) => [x, y, z]), q.map(([x, y]) => [x / 4 + layer * 0.37, y / 4 + layer * 0.21]), q.map(([x, y]) => shade(x, y))); }
+    for (const e of [1, -1] as const) { const x = e > 0 ? a : b, v0 = y0 / 4, v1 = (top - 0.2) / 4; const q = [[x - 0.5, y0, z + 0.01], [x + 0.5, y0, z + 0.01], [x + 0.5, top - 0.2, z + 0.01], [x - 0.5, top - 0.2, z + 0.01]]; side.quad(q, e > 0 ? [[0, v0], [1, v0], [1, v1], [0, v1]] : [[1, v0], [0, v0], [0, v1], [1, v1]], 0.85); }
+    lawn.quad([[x0, top, 0.9], [x1, top, 0.9], [x1, top, -1.6], [x0, top, -1.6]], [[x0 / 8, 0], [x1 / 8, 0], [x1 / 8, 0.5], [x0 / 8, 0.5]], [1.1, 1.1, 0.82, 0.82]);
+    turf.quad([[x0, top - 1.25 * K, 0.94], [x1, top - 1.25 * K, 0.94], [x1, top + 0.55 * K, 0.94], [x0, top + 0.55 * K, 0.94]], [[x0 / (16 * K), 0], [x1 / (16 * K), 0], [x1 / (16 * K), 1], [x0 / (16 * K), 1]]);
+    for (const e of [1, -1]) { const x = e > 0 ? x0 : x1, p = x - 0.75 * K * e, q = x + 1.05 * K * e, c = [[p, top - 1.25 * K, 0.96], [q, top - 1.25 * K, 0.96], [q, top + 0.55 * K, 0.96], [p, top + 0.55 * K, 0.96]], u = [[0, 0], [1, 0], [1, 1], [0, 1]]; caps.quad(e > 0 ? c : [c[1], c[0], c[3], c[2]], e > 0 ? u : [u[1], u[0], u[3], u[2]]); }
+  }
+  const map = pic(theme, "shelf", true), m = t.hang(world, { map, color, side: THREE.DoubleSide }); if (m) m.castShadow = true; f.hang(world, { map, color, ...cut }, 1);
+  const soil = pic(theme, "soil", true); face.forEach((q, i) => q.hang(world, { map: soil, color: color.clone().multiply(new THREE.Color(...(BEHIND[SEEN_AS[theme] ?? theme] ?? [1.2, 1.2, 1.2]))).multiplyScalar([0.94, 0.98, 0.9][i]), side: THREE.DoubleSide })); side.hang(world, { map: pic(theme, "side", true), color: color.clone().multiply(new THREE.Color(...(BEHIND[SEEN_AS[theme] ?? theme] ?? [1.2, 1.2, 1.2]))), ...cut, side: THREE.DoubleSide }, 0);
+  lawn.hang(world, { map: pic(theme, "lawn", true), color, side: THREE.DoubleSide }); turf.hang(world, { map: pic(theme, "trim", true), color, ...cut }, 2); caps.hang(world, { map: pic(theme, "cap"), color, ...cut, side: THREE.DoubleSide }, 3);
+}
+/** Hills behind the path are paler than the path, as far things are. */
+const BEHIND: Record<string, [number, number, number]> = { plot: [1.03, 1.3, 3.6], roots: [1.28, 1.3, 1.35], shed: [1.08, 1.32, 1.5], hearth: [1.75, 1.35, 1.2], flue: [1.7, 1.6, 1.2], sands: [1.04, 1.16, 1.45], snow: [1.08, 1.06, 1.03], ice: [1.4, 1.2, 1.1], brass: [1.2, 1.25, 1.3], pipes: [1.35, 1.35, 1.4], cake: [1.08, 1.12, 1.15], truffle: [1.3, 1.3, 1.3], fair: [1.15, 1.2, 1.2], tent: [1.2, 1.25, 1.3], dragon: [1.5, 1.35, 1.25], keep: [1.5, 1.45, 1.3] };
+/** A cave has a round roof: the rock hangs lower at the ends of a long flat one and near its middle, wherever nobody can reach it. */
+export function vaults(world: THREE.Group, theme: string, lv: Level, dim: number, Z: number) {
+  const at = (x: number, y: number) => lv.g[y]?.[x] ?? " ", s = new Sheet(), lip = new Sheet(), under = (x: number) => { let y = lv.h - 1; if (at(x, y) !== "#") return -1; while (y > 0 && at(x, y) === "#") y--; return y + 1; }, room = (x: number, y: number) => { let n = 0; while (n < 9 && " d".includes(at(x, y - 1 - n))) n++; return n; };
+  for (let x = 0; x < lv.w; ) { const y = under(x); if (y < 3) { x++; continue; } let e = x; while (e < lv.w && under(e) === y) e++; const n = e - x, spare = Math.min(...Array.from({ length: n }, (_, i) => room(x + i, y))); if (n >= 5 && spare >= 7) { const big = Math.min(1.7, (spare - 5.5) * 0.7), low = (q: number) => { const u = (q - x) / n; return big * (Math.pow(Math.abs(2 * u - 1), 2.4) + 0.22 * Math.max(0, Math.sin(u * 6.283 * Math.max(1, Math.round(n / 7))))); }; for (let q = x; q < e; q += 0.5) { const a = y - low(q), b = y - low(q + 0.5); s.quad([[q, a, Z], [q + 0.5, b, Z], [q + 0.5, y + 0.02, Z], [q, y + 0.02, Z]], [[q / 4, a / 4], [(q + 0.5) / 4, b / 4], [(q + 0.5) / 4, y / 4], [q / 4, y / 4]], 0.7); lip.quad([[q, a, Z], [q + 0.5, b, Z], [q + 0.5, b, -Z], [q, a, -Z]], [[q / 4, 0], [(q + 0.5) / 4, 0], [(q + 0.5) / 4, 1], [q / 4, 1]], [0.55, 0.55, 0.3, 0.3]); } } x = e; }
+  const color = new THREE.Color(dim, dim, dim), map = pic(theme, "soil", true); s.hang(world, { map, color, side: THREE.DoubleSide }); lip.hang(world, { map, color, side: THREE.DoubleSide });
 }
 /** How dark the day is: pictures carry their own light, so they are turned down by hand. */
 export const dimmed = (lv: Level, L: Look) => (void L, lv.dark ? 0.3 : lv.storm ? 0.62 : 1);
