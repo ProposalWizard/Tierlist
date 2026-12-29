@@ -47,18 +47,27 @@ function hides(cam: P, ball: P, man: { x: number; y: number }) {
   return z < 1.8 && Math.hypot(cam.x + dx * s - man.x, cam.y + dy * s - man.y) < 0.3;
 }
 
+/** The diving keeper, stretched out: is he between the camera and the ball? (body 0.9 m behind his middle to his hands 1.6 m in front) */
+function keeperHides(cam: P, b: P, k: { x: number; y: number }, d: { t0: number; side: number; up: number; travel: number }, t: number) {
+  if (b.y >= k.y) return false;
+  const pr = Math.max(0, Math.min(1, (t - d.t0) / 0.35)), kx = k.x + d.side * d.travel * (1 - (1 - pr) ** 2);
+  const s = (cam.y - k.y) / (cam.y - b.y), x = cam.x + (b.x - cam.x) * s, z = cam.z + (b.z - cam.z) * s;
+  const u = (x - kx) * d.side, off = Math.abs(z - (0.35 + 2 * d.up * pr));
+  return (u > -0.9 && u < 1.1 && off < 0.32) || (u >= 1.1 && u < 1.6 && off < 0.15);
+}
+
 const SHAPES = [{ name: "phone", aspect: 390 / 844, top: 0.11, foot: 0.8 }, { name: "computer", aspect: 1280 / 800, top: 0.1, foot: 0.82 }];
-const lost: string[] = [], line: string[] = [], keeper: string[] = [], behind: string[] = [];
+const lost: string[] = [], line: string[] = [], keeper: string[] = [], behind: string[] = [], through: string[] = [];
 let n = 0;
 for (const id of DAILY_LIST) {
   const g = goalsIn(files[id]?.file).find((q) => q.id === id);
   if (!g) { failed++; console.error("  FAIL no goal " + id); continue; }
   n++;
-  const plan = planGoal(filmOfGoal(g).goals[0], { seed: 1 });
+  const plan = planGoal(filmOfGoal(g).goals[0], { seed: 1, clearOfKeeper: true });
   const C = cutsOf(plan, plan.actors.some((a) => a.id === "assist"));
   for (const s of SHAPES) {
     const inside = (q: { x: number; y: number } | null, m = 0.03) => !!q && q.x > m && q.x < 1 - m && q.y > s.top && q.y < s.foot;
-    let hid = 0;
+    let hid = 0, kept = 0;
     for (let t = C.toLine; t <= plan.tGoal + 0.3; t += 1 / 60) {
       const b = plan.ball(t), cam = goalCam(plan.shotFrom, plan.target.x, b, s.aspect < 0.8);
       const q = onGlass(cam, s.aspect, b);
@@ -69,10 +78,12 @@ for (const id of DAILY_LIST) {
         const p = pathAt(a.path, t);
         if (a.keeper && a.dive) p.x += a.dive.side * a.dive.travel;
         if (!a.keeper && hides(cam.pos, b, p)) hid++;
+        if (a.keeper && a.dive && keeperHides(cam.pos, b, pathAt(a.path, t), a.dive, t)) kept++;
         if (a.keeper) { const k = onGlass(cam, s.aspect, { ...p, z: 1 }); if (!inside(k, 0.04)) keeper.push(`${id} ${s.name} ${k?.x.toFixed(2)},${k?.y.toFixed(2)}`); }
       }
     }
     if (hid > 4) behind.push(`${id} ${s.name} ${hid} frames`);
+    if (kept > 0) through.push(`${id} ${s.name} ${kept} frames`);
   }
 }
 const say = (l: string[]) => (l.length ? `: ${l.length}, ${l.slice(0, 6).join(" | ")}` : "");
@@ -81,4 +92,5 @@ ok(line.length === 0, `the ball is in the picture as it crosses the line${say(li
 ok(lost.length === 0, `…and from the strike to the net${say(lost)}`);
 ok(keeper.length === 0, `the keeper is in the picture as it goes in${say(keeper)}`);
 ok(behind.length === 0, `nobody stands in front of the ball as it goes in${say(behind)}`);
+ok(through.length === 0, `the ball does not go in through the keeper${say(through)}`);
 if (failed) process.exit(1);

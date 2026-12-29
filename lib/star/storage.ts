@@ -339,7 +339,7 @@ export function isSignedInScope(scope: string): boolean {
 
 /**
  * Writes the save on this device. Returns false when it could not — and,
- * unlike before, says so: see SaveFailure and SaveFailedBanner. The saved-at
+ * unlike before, says so: see SaveFailure and careers/SaveMessages.tsx. The saved-at
  * stamp is only moved on success, so a failed write can never make an old
  * local copy look newer than the cloud.
  */
@@ -763,7 +763,7 @@ function dropUploads(scope: string): void {
  * the same way loading slot 1 always has. An "Empty" card here is a day-one
  * hint, never a claim that nothing exists anywhere for that slot.
  *
- * Since 28 Nov 2026 the Saves panel also asks the server (fetchOnlineSlots)
+ * Since 28 Nov 2026 the careers page also asks the server (fetchOnlineSlots)
  * and merges the two (lib/star/onlineSlots.ts mergeSaveCards), so a slot
  * made on another device shows as "On another device · Open", not "Empty".
  */
@@ -1015,7 +1015,7 @@ function forgetSent(rec: SyncRecord, sent: SyncedVersion | null): SyncRecord {
 
 /**
  * The server refused an upload because the cloud copy had moved on (HTTP 409,
- * app/api/star/career/route.ts). Shown by components/star/StaleSaveBanner.tsx.
+ * app/api/star/career/route.ts). Shown by components/star/careers/SaveMessages.tsx.
  */
 export interface StaleSave { slot: number; at: number }
 let staleSave: StaleSave | null = null;
@@ -1116,7 +1116,7 @@ export async function saveCareerToCloud(
         // The cloud copy moved on since this device last saw it (another device
         // saved): the server kept it. Hold this save's uploads so nothing here
         // can push the other copy aside, forget the refused upload, and say so
-        // (StaleSaveBanner). Reloading the game asks which progress to keep.
+        // (SaveMessages). Reloading the game asks which progress to keep.
         saveSyncRecord(opts.scope, forgetSent(loadSyncRecord(opts.scope), sent));
         heldScopes.add(opts.scope);
         setStaleSave({ slot, at: Date.now() });
@@ -1150,7 +1150,7 @@ export async function saveCareerToCloud(
 // ── A failed upload says so, and tries again (Harry, 28 Nov 2026) ───────────
 //
 // Uploads used to fail silently. Now a failed one puts up "Couldn't save
-// online — will retry" (SaveFailedBanner) and is sent again after 20 s, then
+// online — will retry" (SaveMessages) and is sent again after 20 s, then
 // 40 s, 80 s ... up to 5 minutes apart, until one gets through. A newer
 // upload of the same save replaces the one waiting. The save on this device
 // is never touched by any of this.
@@ -1402,7 +1402,7 @@ export type RestoreResult =
   | { ok: false; why: string };
 
 /**
- * SAVES → BACKUPS → "Restore this" (components/star/SaveBackupsView.tsx).
+ * SAVES → BACKUPS → "Restore this" (components/star/careers/MyCareers.tsx).
  *   1. The save in that slot now (`current`: the career on screen, for the
  *      slot being played; else what this device has stored) is kept as a
  *      backup first. If it cannot be kept, nothing changes.
@@ -1630,8 +1630,8 @@ function saveSyncRecord(scope: string, rec: SyncRecord): void {
 }
 
 // "This career was saved on your phone a few minutes ago" — published here,
-// shown by components/star/OtherDeviceBanner.tsx (mounted in the star-dev
-// layout, like SaveFailedBanner), so page.tsx only has to load the career.
+// shown by components/star/careers/SaveMessages.tsx (mounted in the star-dev
+// layout, like every save message), so page.tsx only has to load the career.
 let otherDevice: OtherDeviceWarning | null = null;
 const otherDeviceListeners = new Set<(w: OtherDeviceWarning | null) => void>();
 export function getOtherDeviceWarning(): OtherDeviceWarning | null { return otherDevice; }

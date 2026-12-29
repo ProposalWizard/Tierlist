@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 /**
  * GET /api/star/career/slots — which save slots this account holds online.
  *
- * The Saves list (components/star/SaveSlotsPanel.tsx) asks this so a slot
+ * The careers page (components/star/careers/MyCareers.tsx) asks this so a slot
  * made on another device shows as a real card, never "Empty". Headline only
  * (slot, player, club, season, when, which device): never the whole save,
  * which stays behind GET /api/star/career?slot=N for when the player opens it.

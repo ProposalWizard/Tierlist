@@ -13,7 +13,7 @@
  * Never throws. No table, no keys, a slow database → NEXT_PUBLIC_LAUNCH_MODE,
  * then "live".
  */
-import { APP_LINK_KEYS, LOCK_PAGE_KEYS, TODAYS_PAGES, cleanLockPage, DEFAULT_NEXT_WAVE, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, resolveMode, type AppLinks, type LaunchMode, type LockPageChoice } from "./launchMode";
+import { APP_LINK_KEYS, LOCK_PAGE_KEYS, PICKED_PAGES, cleanLockPage, DEFAULT_NEXT_WAVE, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, resolveMode, type AppLinks, type LaunchMode, type LockPageChoice } from "./launchMode";
 
 export const LAUNCH_MODE_TAG = "launch-mode";
 const TTL_MS = 60_000;
@@ -33,7 +33,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   let db: unknown = null;
   const links: AppLinks = { ...NO_APP_LINKS };
   let waveSize = DEFAULT_NEXT_WAVE;
-  const pages: LockPageChoice = { ...TODAYS_PAGES };
+  const pages: LockPageChoice = { ...PICKED_PAGES };
   if (url && key) {
     try {
       const keys = ["launch_mode", WAVE_SIZE_KEY, ...Object.values(APP_LINK_KEYS), ...Object.values(LOCK_PAGE_KEYS)].join(",");
