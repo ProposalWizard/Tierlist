@@ -1,11 +1,11 @@
-# Playtest of Worlds 1, 2 and Golden Beach, against the reference recording (30 Dec 2026)
+# Playtest of Worlds 1, 2 and Golden Beach, against the reference recording (29 Dec 2026)
 
 A robot played all 17 places start to bell with the normal controls, creatures on, no cheats, and its runs were watched in the real game. A clumsy robot (late, sometimes wrong) showed where people may die. Not judged: feel in the hand, sound, a real phone.
 
 Works: every place and both bosses can be finished; no errors; 17 to 33 s at full speed (castle 66 s with film).
 
 To do, most important first:
-1. Every place opens its own way. 43 of the 64 start with nearly the same row of pots; places 17, 18, 20 and 25 share the first hill too.
+1. Every place opens its own way. In 44 of the 64 the first row of pots stands in one of just three spots; places 17, 18, 20 and 25 share the first hill too.
 2. More going on: about 1 creature in the picture (reference: usually 2 to 4, by eye). Empty for longest: 24 (73% of the way), 29, 31, 28. The last third of 17, 18, 20, 28 and 33 brings nothing new.
 3. Each idea must be needed: 22 (water) can be done dry; 20 (climb) mostly runs right.
 4. Land in layers: ground you can pass in front of, tunnels, curved cave roofs. Now it is square blocks and thin planks.
