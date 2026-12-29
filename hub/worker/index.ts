@@ -7,6 +7,7 @@ import { answer, got, json, refuse, sorry, type Reply } from "./lib/reply";
 import { same } from "./lib/secret";
 import { openUpload, serveMedia, takeUpload } from "./media";
 import { page } from "./page";
+import { sharePage } from "./share";
 import { connect } from "./connect/index";
 import { connector } from "./connector/index";
 import { readBody } from "./connector/signin";
@@ -84,7 +85,7 @@ export default {
   async fetch(req, env, ctx): Promise<Response> {
     const url = new URL(req.url), p = url.pathname;
     try {
-      if (p.startsWith("/api/")) return await api(req, env, url); if (p.startsWith("/m/")) return await serveMedia(req, env, url); if (p.startsWith("/u/")) return await takeUpload(req, env, url);
+      if (p.startsWith("/api/")) return await api(req, env, url); if (p.startsWith("/m/")) return await serveMedia(req, env, url); if (p.startsWith("/v/")) return await sharePage(req, env, url); if (p.startsWith("/u/")) return await takeUpload(req, env, url);
       if (p.startsWith("/connect/") || p.startsWith("/hook/")) return await connect(req, env, url, { session: sessionOf(req, env), ours: ours(req, env) });
       if (p === "/mcp" || p.startsWith("/.well-known/") || p === "/authorize" || p === "/token" || p === "/register") return await connector(req, env, url, { session: sessionOf(req, env), ours: ours(req, env), ctx });
       return await page(req, env, url, sessionOf(req, env), ctx);
