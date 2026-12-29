@@ -2,7 +2,7 @@
  * lib/mb/shows.ts — worlds 5 and 6: the Night Carnival and the Steam Works (Mikey, 29 Dec 2026). One idea a place: shown where
  * it cannot hurt, used, then turned round. The landmark beside each stop on the map shows the same idea.
  */
-import { Make, type Level } from "./make"; import { open } from "./openers";
+import { rollercoaster, machine } from "./moments"; import { Make, type Level } from "./make"; import { open } from "./openers";
 import { crawl, shaft } from "./worlds";
 
 /* ── World 5: the Night Carnival ── */
@@ -47,12 +47,6 @@ function cannons() {
   b = m.land(26, 4); m.spud(b + 2, b + 24, -1, 3, 7).row(b + 3, 7, "=====").row(b + 10, 8, "======").row(b + 18, 7, "=====").foe("chick", b + 11, b + 14, 9).row(b + 12, 12, "===").seed(b + 13, 13).put(b + 10, 9, "S").row(b + 5, 4, "d").row(b + 16, 4, "d"); a = m.land(8, 7); m.lamp(a + 3).row(a + 5, 10, "K"); b = m.rise(14); a = m.land(9); m.spud(b + 1, a + 6, -1, 3, 6.5).row(b + 5, 12, "===").row(b + 10, 15, "===");
   m.gap(5); a = m.land(12, 12); m.box(a + 2, 8, 8, 3, " ").row(a + 3, 11, "xx").seed(a + 8, 8).foe("burr", a + 6, a + 10, 12); b = m.rise(6); a = m.land(10); m.spud(b, a + 7, 1, 3, 7.5).lamp(a + 9); a = m.gap(12); m.row(a + 1, 7, "ccc").row(a + 6, 9, "ccc").foe("moth", a + 3, a + 9, 13); m.land(4, 9); b = m.rise(4); a = m.land(28); m.spud(b, a + 6, 1, 1, 6).put(a + 9, 4, "S").row(a + 11, 11, "==").bell(a + 15); return m.done(53, "Cannon Row", "fair");
 }
-/** 7 — the roller coaster: steep hills, and cars that do not stop. */
-function coaster() {
-  const m = new Make(42); open(m, "twin", "slant", { h: 4 }); let a = 0; m.rise(12); a = m.land(7); m.row(a + 1, 15, "o%o"); m.hill(4, true); a = m.land(5); m.row(a - 6, 8, "d d d"); m.hill(10); a = m.land(4); m.gap(7); m.arc(a + 4, 13, 7, 2); a = m.land(8, 9); m.lamp(a + 2).foe("chick", a + 4, a + 7, 9); a = m.gap(24); m.lift(a + 1, 9, 4, 15, 8, 6).swing(a + 9, 25, 7, 3).row(a + 12, 21, "===").seed(a + 13, 23).lift(a + 7, 16, 2, 0, 5, 4); a = m.land(8, 17); m.foe("burr", a + 2, a + 6, 17);
-  m.hill(6, true); a = m.land(4); m.hill(14); a = m.land(4); m.hill(5, true); a = m.land(4); m.gap(6); m.arc(a + 4, 9, 6, 2).row(a + 6, 14, "===").seed(a + 7, 15); a = m.land(9, 6); m.lamp(a + 3).row(a + 5, 9, "%C%"); a = m.gap(28); m.lift(a + 1, 6, 3, 9, 7, 5).lift(a + 14, 14, 3, 0, 7, 5, 0.3).lift(a + 19, 20, 3, 6, -7, 6).foe("moth", a + 10, a + 17, 23).arc(a + 5, 15, 5, 1); a = m.land(8, 14); m.foe("dozer", a + 2, a + 6, 14); let b = m.rise(22); a = m.land(8); m.spud(b + 1, a + 5, -1, 2, 7).lamp(a + 7);
-  b = m.hill(10, true); a = m.land(6); m.gap(6); a = m.land(12, 9); m.box(a + 2, 5, 8, 3, " ").row(a + 3, 8, "xx").seed(a + 8, 5).foe("chick", a + 6, a + 10, 9); a = m.gap(16); m.lift(a + 1, 9, 3, 9, 0, 4.4).swing(a + 8, 21, 7.4, 2.8); a = m.land(6, 9); m.rise(4); a = m.land(26); m.lift(a + 4, 5, 3, 5, 6, 5).bell(a + 14); return m.done(54, "The Roller Coaster", "fair");
-}
 /** 8 — the Ringmaster's Tent, and the Paper Queen. */
 function ringmaster() {
   const m = new Make(42); open(m, "crates", "row", { roof: 14 }); let a = 0; let b = m.land(22, 3); m.roof(b, b + 22, 16).spud(b + 2, b + 20, -1, 2, 6).row(b + 4, 6, "====").row(b + 12, 7, "====").foe("chick", b + 12, b + 15, 8); a = m.gap(16); m.roof(a, a + 16, 20).plate(a - 2, 3, 7, [[a + 1, 4, 3], [a + 6, 6, 3], [a + 11, 8, 4], [a + 5, 12, 3]]).put(a + 7, 7, "S").seed(a + 6, 14).swing(a + 4, 19, 5, 3); a = m.land(8, 8); m.roof(a, a + 8, 22).lamp(a + 3).row(a + 5, 11, "F");
@@ -87,13 +81,6 @@ function clockwork() {
   a = m.land(32, 6); m.roof(a, a + 32, 54).box(a, 17, 2, 37).box(a + 30, 6, 2, 34).row(a + 4, 8, "===").wheel(a + 11, 12, 4.2, 4, 3, 13).row(a + 18, 16, "====").foe("burr", a + 18, a + 21, 17).wheel(a + 24, 21, 4, 4, 3, -13).row(a + 13, 23, "=====").swing(a + 15, 33, 6, 3).row(a + 3, 20, "====").seed(a + 4, 21).row(a + 8, 21, "cc").wheel(a + 7, 28, 4, 4, 3, 12).row(a + 13, 32, "====").put(a + 15, 36, "F").wheel(a + 22, 35, 4, 4, 3, -12).row(a + 27, 39, "===").foe("moth", a + 10, a + 19, 38).row(a + 12, 41, "====").seed(a + 13, 42).swing(a + 17, 50, 6, 2.8); a = m.land(9, 40); m.roof(a, a + 9, 52).lamp(a + 3).row(a + 5, 43, "%W%");
   a = m.gap(26); m.roof(a, a + 26, 54).wheel(a + 6, 38, 4, 4, 2, 11).swing(a + 12, 50, 7, 2.8).wheel(a + 17, 35, 4, 4, 2, -11).foe("moth", a + 10, a + 20, 43).row(a + 10, 28, "====").seed(a + 11, 29).put(a + 13, 29, "S").row(a + 22, 32, "==="); a = m.land(8, 30); m.roof(a, a + 8, 44).foe("dozer", a + 2, a + 6, 30); a = m.land(28, 24); m.roof(a, a + 28, 42).wheel(a + 8, 29, 3.4, 4, 2, 10).bell(a + 15); m.extra = { air: "cave" }; return m.done(59, "The Clockwork Tower", "pipes");
 }
-/** 5 — hammer hall: they come down in time. Listen, then go. */
-function hammers() {
-  const m = new Make(30); open(m, "dip", "row", { roof: 14 }); let a = 0; a = m.land(28, 3); m.roof(a, a + 28, 15).stamp(a + 4, 3, 4, 6, 4, 7).row(a + 8, 3, "d").row(a + 14, 3, "d").row(a + 20, 3, "d"); a = m.land(7, 5); m.roof(a, a + 7, 16).lamp(a + 2).row(a + 4, 8, "F");
-  // Ride them: on top of a hammer when it goes up.
-  a = m.land(24, 5); m.roof(a, a + 24, 26).stamp(a + 4, 5, 1, 5, 3.6, 7).stamp(a + 11, 5, 1, 5, 3.6, 7).row(a + 8, 14, "===").row(a + 15, 14, "=====").seed(a + 17, 15).box(a + 20, 5, 4, 5).foe("chick", a + 15, a + 18, 5); a = m.land(8, 10); m.roof(a, a + 8, 24).foe("burr", a + 3, a + 6, 10); a = m.gap(24); m.roof(a, a + 24, 26).row(a + 1, 10, "=====").stamp(a + 2, 11, 1, 5, 2.8, 6).row(a + 9, 12, "=====").stamp(a + 10, 13, 1, 5, 2.8, 6).row(a + 17, 10, "=====").stamp(a + 18, 11, 1, 5, 2.8, 6).row(a + 9, 6, "====").seed(a + 10, 7).put(a + 12, 7, "S"); a = m.land(9, 9); m.roof(a, a + 9, 22).lamp(a + 3).row(a + 5, 12, "%K%");
-  crawl(m, 10, { roof: 24, pots: "o%o", foe: "chick" }); a = m.land(30, 6); m.roof(a, a + 30, 20).row(a, 5, "<".repeat(28)).stamp(a + 4, 6, 4, 6, 3, 7).row(a + 8, 6, "d").row(a + 20, 6, "d"); a = m.land(12, 9); m.roof(a, a + 12, 22).box(a + 2, 5, 9, 3, " ").row(a + 3, 8, "xx").seed(a + 9, 5).stamp(a + 6, 5, 1, 5, 3, 3, 2).foe("burr", a + 6, a + 10, 9); m.gap(5); m.roof(a + 12, a + 17, 24); a = m.land(28, 7); m.roof(a, a + 28, 26).stamp(a + 5, 7, 1, 5, 3.2, 6, 3).row(a + 3, 13, "==").row(a + 9, 14, "==").bell(a + 14); m.extra = { air: "cave" }; return m.done(60, "Hammer Hall", "pipes");
-}
 /** 6 — the boiler is rising: three tanks, each filling faster. */
 function boiler() {
   const m = new Make(48); open(m, "steps", "single", { roof: 14 }); let a = 0; a = m.land(20, 3); m.roof(a, a + 20, 30).box(a + 18, 3, 2, 12).row(a + 2, 6, "=====").row(a + 9, 9, "=====").row(a + 3, 12, "=====").row(a + 11, 14, "=======").row(a, 16, "===").seed(a + 1, 17).tide(a, 3, 18, 10, 16, { x: a + 4, y: 6, w: 14, h: 4 }); a = m.land(9, 15); m.roof(a, a + 9, 28).lamp(a + 3).foe("chick", a + 5, a + 8, 15);
@@ -114,4 +101,4 @@ function greatboiler() {
   a = m.gap(28); m.roof(a, a + 28, 40).lift(a + 1, 26, 3, 6, 0, 5).stamp(a + 12, 26, 1, 5, 3, 7).row(a + 11, 25, "=====").wheel(a + 21, 24, 4, 4, 2, 11).foe("moth", a + 14, a + 24, 32).row(a + 13, 18, "===").seed(a + 14, 19).put(a + 13, 19, "S"); a = m.land(9, 21); m.roof(a, a + 9, 34).lamp(a + 3).row(a + 5, 24, "%W%"); a = m.land(2, 21); m.roof(a, a + 2, 27).box(a, 21, 2, 6, "E");
   a = m.land(30, 16); m.roof(a, a + 30, 34).row(a + 6, 19, "===").row(a + 21, 19, "===").jet("burn", a + 14, 16, 2, 5, 5, 0.3); m.boss = { shut: true, a, b: a + 30, y: 16, hops: false, kind: "teapot", hp: 7, name: "The Great Kettle" }; const g = m.land(2, 16); m.roof(g, g + 2, 30).box(g, 16, 2, 14, "G"); a = m.land(28, 16); m.roof(a, a + 28, 36).jet("lift", a + 6, 16, 2, 10, 4, 0.55).row(a + 10, 22, "==").bell(a + 15); m.extra = { air: "cave" }; return m.done(63, "The Great Boiler", "pipes");
 }
-export const SHOWS = (): Level[] => [lanterns(), bigwheel(), bigtop(), dodgems(), mirrors(), cannons(), coaster(), ringmaster(), copperyard(), longbelt(), pipes(), clockwork(), hammers(), boiler(), craneyard(), greatboiler()];
+export const SHOWS = (): Level[] => [lanterns(), bigwheel(), bigtop(), dodgems(), mirrors(), cannons(), rollercoaster(), ringmaster(), copperyard(), longbelt(), pipes(), clockwork(), machine(), boiler(), craneyard(), greatboiler()];

@@ -3,7 +3,7 @@
  * obviously the same level of detail as World 1 and 2"). One idea a place: shown where it cannot hurt, used, then turned
  * round. The landmark beside each stop on the map (tools/mb/art/mapbits.py) shows the same idea.
  */
-import { Make, type Level } from "./make"; import { open } from "./openers";
+import { turtle, avalanche } from "./moments"; import { Make, type Level } from "./make"; import { open } from "./openers";
 import { crawl, shaft } from "./worlds";
 
 /* ── World 3: the Sunny Isles ── */
@@ -14,13 +14,6 @@ function beach() {
   a = m.gap(27); m.row(a + 3, 3, "===").put(a + 4, 4, "S").arc(a + 5, 11, 5, 1).row(a + 10, 5, "===").put(a + 11, 6, "S").row(a + 10, 14, "===").seed(a + 11, 16).arc(a + 12, 13, 5, 1).row(a + 17, 6, "===").put(a + 18, 7, "S").arc(a + 19, 14, 5, 1).foe("moth", a + 13, a + 17, 9); a = m.land(6, 6); m.rise(10); a = m.land(8); m.row(a + 2, 13, "%F%").foe("chick", a + 3, a + 7, 10); m.rise(4); a = m.land(10); m.foe("dozer", a + 2, a + 7, 4).lamp(a + 8);
   // Seed 3: slam the crates; a spring waits below to throw you back out.
   a = m.land(13, 9); m.box(a + 2, 4, 9, 4, " ").row(a + 3, 8, "xx").seed(a + 9, 4).put(a + 5, 4, "S").row(a + 5, 8, "xx").foe("dozer", a + 8, a + 11, 9); m.gap(6); a = m.land(4, 6); m.put(a + 1, 6, "S"); m.gap(6); a = m.land(7, 14); m.foe("chick", a + 2, a + 5, 14).row(a + 2, 17, "ooo"); m.rise(8); m.land(4); m.gap(5); a = m.land(26, 5); m.foe("dozer", a + 2, a + 6, 5).put(a + 9, 5, "S").row(a + 11, 12, "==").bell(a + 15); return m.done(32, "Golden Beach", "sands");
-}
-/** 2 — rafts that ride the waves, and planks that sink under you. */
-function palmhop() {
-  const m = new Make(26); open(m, "slide", "wide", { h: 4 }); let a = 0; a = m.gap(12); m.lift(a + 1, 3, 4, 6, 0, 6).arc(a + 2, 6, 8, 1); a = m.land(10, 4); m.foe("chick", a + 3, a + 8, 4).row(a + 4, 7, "%o%"); a = m.gap(16); m.row(a + 1, 4, "ccc").row(a + 6, 5, "ccc").row(a + 11, 6, "ccc").foe("fin", a + 4, a + 11, 0).row(a + 7, 11, "===").seed(a + 8, 12).put(a + 12, 7, "S"); a = m.land(8, 6); m.lamp(a + 2).foe("burr", a + 5, a + 7, 6);
-  a = m.gap(24); m.lift(a + 1, 4, 3, 0, 5, 4).lift(a + 6, 9, 3, 0, -5, 4).lift(a + 11, 4, 3, 0, 5, 4, 0.25).lift(a + 16, 5, 3, 5, 0, 5).arc(a + 3, 12, 12, 1).foe("moth", a + 8, a + 16, 12); m.rise(9); a = m.land(9); m.row(a + 2, 12, "%W%").foe("dozer", a + 3, a + 7, 9); m.rise(4); a = m.land(5); m.lamp(a + 2);
-  // The long crossing. Seed 2 rides an old raft under the others.
-  a = m.gap(34); m.lift(a + 1, 4, 3, 7, 0, 6).row(a + 13, 5, "ccc").foe("toad", a + 14, a + 14, 6).row(a + 18, 7, "ccc").row(a + 23, 9, "ccc").lift(a + 27, 9, 3, 3, 0, 4).row(a + 17, 2, "===").seed(a + 18, 3).put(a + 17, 3, "S").arc(a + 14, 10, 10, 1); a = m.land(7, 9); m.foe("chick", a + 1, a + 5, 9); a = m.gap(12); m.row(a + 1, 11, "cc").row(a + 5, 13, "cc").row(a + 9, 15, "===").seed(a + 10, 17).lift(a + 5, 6, 3, 4, 0, 5); a = m.land(8, 5); m.foe("burr", a + 3, a + 6, 5).lamp(a + 1); m.gap(5); a = m.land(24, 5); m.lift(a + 5, 6, 3, 0, 6, 5).bell(a + 11); return m.done(33, "Palm Hop", "sands");
 }
 /** 3 — the reef: a maze of blue rock under the water. */
 function coral() {
@@ -95,13 +88,6 @@ function cablecar() {
   // Down the mountain: hop from car to car.
   a = m.gap(32); m.lift(a + 1, 23, 3, 6, -3, 5).lift(a + 11, 19, 3, 0, 6, 5).lift(a + 16, 22, 3, 6, -6, 6).swing(a + 13, 34, 7, 3).row(a + 26, 17, "===").row(a + 17, 27, "===").seed(a + 18, 28).foe("moth", a + 18, a + 26, 24); a = m.land(8, 15); m.foe("dozer", a + 2, a + 6, 15); let b = m.hill(8); a = m.land(5); m.foe("chick", b + 6, a + 3, 8); m.gap(5); a = m.land(26, 8); m.lift(a + 4, 9, 3, 5, 6, 6).bell(a + 14); m.extra = { air: "high" }; return m.done(43, "Cable Cars", "snow");
 }
-/** 5 — the great snowball: it is right behind you. */
-function snowball() {
-  const m = new Make(30); open(m, "planks", "wide"); let a = 0; m.rise(7); a = m.land(9); m.lamp(a + 3); const run = (h: number, spd: number, f: () => void) => { const s = m.land(12, h), r = s + 3; f(); m.gap(4); const e = m.land(8, h); m.roller(r - 0.5, h, e + 7.6, spd, { x: r + 5, y: h, w: 6, h: 9 }); return e; };
-  let e = run(7, 6.6, () => { m.gap(3); let q = m.land(14, 7); m.arc(q - 3, 10, 3, 1).row(q + 4, 7, "ddd").row(q + 9, 7, "d"); m.gap(4); q = m.land(12, 7); m.arc(q - 4, 10, 4, 1).put(q + 3, 7, "S").row(q + 4, 14, "===").seed(q + 5, 15); }); m.gap(5); a = m.land(9, 5); m.lamp(a + 3).row(a + 5, 8, "%F%").foe("dozer", a + 5, a + 8, 5); void e;
-  m.rise(11); a = m.land(8); m.foe("burr", a + 3, a + 6, 11).row(a + 2, 14, "ooo"); m.hill(4); m.land(6); a = m.gap(12); m.row(a + 1, 4, "ccc").row(a + 6, 5, "ccc").foe("moth", a + 2, a + 9, 9); a = m.land(8, 5); m.lamp(a + 3);
-  e = run(5, 7.4, () => { m.gap(3); let q = m.land(9, 5); m.arc(q + 2, 7, 4, 1); m.gap(3); q = m.land(16, 5); m.row(q + 4, 5, "x").row(q + 4, 6, "x").row(q + 7, 5, "ddd").row(q + 11, 5, "x"); m.gap(4); q = m.land(11, 5); m.put(q + 2, 5, "S").row(q + 4, 13, "===").seed(q + 5, 14); }); m.gap(6); m.arc(e + 8, 8, 6, 1); a = m.land(12, 7); m.box(a + 2, 3, 8, 3, " ").row(a + 3, 6, "xx").seed(a + 8, 3).foe("chick", a + 6, a + 10, 7); m.rise(4); a = m.land(26); m.foe("dozer", a + 1, a + 5, 4).put(a + 8, 4, "S").row(a + 10, 11, "==").bell(a + 14); return m.done(44, "The Great Snowball", "snow");
-}
 /** 6 — the crystal slide: steep ice, and warm air to lift you out of it. */
 function crystal() {
   const m = new Make(38); open(m, "bank", "row", { h: 16, roof: 27 }); let a = 0; let b = m.hill(6, true); a = m.land(14); m.roof(b, a + 14, 28).row(b + 2, 18, "d d d").jet("lift", a + 9, 6, 3, 11, 4, 0.7).row(a + 10, 12, "d").row(a + 10, 14, "d"); a = m.land(9, 15); m.roof(a, a + 9, 27).foe("chick", a + 3, a + 7, 15); b = m.hill(5, true); a = m.land(4); m.gap(7); m.roof(b, a + 11, 28).arc(a + 4, 8, 7, 2); a = m.land(9, 6); m.roof(a, a + 9, 24).lamp(a + 3).row(a + 6, 9, "W");
@@ -123,4 +109,4 @@ function frostpalace() {
   const r = m.land(12, 25); m.gap(3); let q = m.land(12, 25); m.arc(q - 3, 28, 3, 1).row(q + 6, 25, "ddd"); m.gap(4); q = m.land(13, 25); m.arc(q - 4, 28, 4, 1).put(q + 2, 25, "S").row(q + 4, 32, "===").seed(q + 5, 33); m.gap(4); q = m.land(8, 25); m.roof(r + 5, q + 8, 37); m.roller(r + 2.5, 25, q + 7.6, 7.4, { x: r + 7, y: 25, w: 6, h: 8 }); a = m.gap(6); m.roof(a, a + 6, 37).arc(a, 28, 6, 1); a = m.land(9, 22); m.roof(a, a + 9, 34).lamp(a + 3).row(a + 5, 25, "%W%");
   a = m.land(2, 22); m.roof(a, a + 2, 28).box(a, 22, 2, 6, "E"); a = m.land(28, 18); m.roof(a, a + 28, 33).row(a + 6, 21, "===").row(a + 19, 21, "===").row(a + 12, 23, "===="); m.boss = { shut: true, a, b: a + 28, y: 18, hops: true, hp: 6, name: "King Slush", kind: "slush" }; const g = m.land(2, 18); m.roof(g, g + 2, 30).box(g, 18, 2, 12, "G"); a = m.land(26, 18); m.roof(a, a + 26, 36).stamp(a + 5, 18, 1, 5, 3.2, 6, 3).row(a + 3, 24, "==").row(a + 9, 25, "==").bell(a + 13); m.extra = { air: "cave" }; return m.done(47, "The Frost Palace", "ice");
 }
-export const ISLES = (): Level[] => [beach(), palmhop(), coral(), cliffs(), ship(), mill(), lighthouse(), shell(), snowfall(), lake(), icicles(), cablecar(), snowball(), crystal(), blizzard(), frostpalace()];
+export const ISLES = (): Level[] => [beach(), turtle(), coral(), cliffs(), ship(), mill(), lighthouse(), shell(), snowfall(), lake(), icicles(), cablecar(), avalanche(), crystal(), blizzard(), frostpalace()];
