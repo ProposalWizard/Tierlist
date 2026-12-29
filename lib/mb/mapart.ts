@@ -5,8 +5,8 @@
  */
 import * as THREE from "three";
 import { bossMesh, lantern } from "./cast";
-import { C, fade, noise, outline, paint, rnd } from "./clay";
-import { MAPS } from "./map";
+import { C, clay, fade, noise, outline, paint, rnd } from "./clay";
+import { MAPS } from "./map"; import { sculpted } from "./sculpt";
 import { CROP, pod, puff } from "./mapplants";
 import { block, cut, Heap, leaf, set, stem, taper, turned, wob, type Stuff, type V } from "./shape";
 export type Mats = Record<Stuff, THREE.Material>;
@@ -90,5 +90,6 @@ export function hut(m: Mats, pairs: boolean): Landmark { // an upturned flowerpo
 }
 export function teapot(m: Mats): Landmark { const k = bossMesh("teapot"), g = new THREE.Group(); k.g.scale.setScalar(0.62); k.g.position.set(0, 1.4, 0); k.g.rotation.y = -0.6; outline(k.g, 0.03); g.add(k.g); const h = new Heap(); h.add("wood", set(turned([[0, 0.32], [1.3, 0.34], [1.46, 0.26], [1.5, 0.08], [1.4, 0], [0, 0]], 30), [0, 0, 0]), WOOD); done(h, m, g); return { g, tick: (t) => { k.parts[1].rotation.x = t * 5; k.b.position.y = Math.sin(t * 1.6) * 0.18; } }; }
 /** The landmark of a stop in the garden (Ember Mountain's are in mapfire.ts). */
-export function landmark(i: number, m: Mats): Landmark { const n = MAPS[0].nodes[i]; return n.kind === "gift" || n.kind === "pairs" ? hut(m, n.kind === "pairs") : n.kind === "on" ? teapot(m) : n.kind === "home" ? boot(m) : [peas, sprinkler, burrow, beanpole, scarecrow, butt, compost, shed][n.lv! - 16](m); }
+/** The cloud that takes you to World 3. */ function cloud(): Landmark { const g = new THREE.Group(), q = new THREE.Group(); for (const n of ["cloud", "cloud.eyes"]) { const o = new THREE.Mesh(sculpted("props", n), clay({ roughness: 0.9, rim: 0.4 })); o.castShadow = true; q.add(o); } q.position.set(-1.9, 2.6, 0); g.add(q); outline(q, 0.034); return { g, tick: (t) => { q.position.y = 2.6 + Math.sin(t * 1.4) * 0.25; } }; }
+export function landmark(i: number, m: Mats): Landmark { const n = MAPS[0].nodes[i]; return n.kind === "gift" || n.kind === "pairs" ? hut(m, n.kind === "pairs") : n.kind === "cloud" ? cloud() : n.kind === "on" ? teapot(m) : n.kind === "home" ? boot(m) : [peas, sprinkler, burrow, beanpole, scarecrow, butt, compost, shed][n.lv! - 16](m); }
 export { lantern, pot };

@@ -92,7 +92,7 @@ export function beanpole(): Level {
 function dip(m: Make, x: number, n = 2, deep = 2) { for (let i = 0; i < n; i++) { let y = 0; while (y < m.H && m.g[y][x + i] === "#") y++; if (m.g[y][x + i] !== " ") y++; for (let j = y - 1; j >= y - deep; j--) m.g[j][x + i] = " "; } }
 /** Rolls things from a to b as if the dips were not there. `bounce`: it comes down in great hops. */
 function volley(m: Make, a: number, b: number, k: number, speed: number, dips: number[], bounce = false) {
-  const from = m.foes.length; m.spud(a, b, -1, k, speed); for (const f of m.foes.slice(from)) { const ys = f.ys!.slice(); for (const d of dips) { const i = Math.round((d - a - 0.6) * 4), j = Math.round((d + 2 - a - 0.1) * 4); if (i > 0 && j < ys.length) for (let q = i; q <= j; q++) ys[q] = f.ys![i - 1] + ((f.ys![j + 1] - f.ys![i - 1]) * (q - i + 1)) / (j - i + 2); } f.ys = ys; if (bounce) { f.amp = 3; f.phase = (f.phase + 0.5) % 1; } }
+  const from = m.foes.length; m.spud(a, b, -1, k, speed); for (const f of m.foes.slice(from)) { const ys = f.ys!.slice(); for (const d of dips) { let wide = 2; while (wide < 9 && m.ground(d + wide) < m.ground(d - 1) - 1.5) wide++; const i = Math.round((d - a - 0.6) * 4), j = Math.round((d + wide - a - 0.1) * 4); if (i > 0 && j < ys.length) for (let q = i; q <= j; q++) ys[q] = f.ys![i - 1] + ((f.ys![j + 1] - f.ys![i - 1]) * (q - i + 1)) / (j - i + 2); } f.ys = ys; if (bounce) { f.amp = 3; f.phase = (f.phase + 0.5) % 1; } }
 }
 /** 5 — potatoes roll at you; then the biggest one of all rolls after you. */
 export function hill(): Level {
@@ -102,7 +102,7 @@ export function hill(): Level {
   // Harder: two at a time, one rolling and one in great hops.
   b = m.rise(17); a = m.land(14); const d1 = b + 7, d2 = a + 4; dip(m, d1); dip(m, d2); volley(m, b + 1, a + 12, 2, 5, [d1, d2]); m.row(a + 1, 21, "===").seed(a + 2, 22); a = m.land(9); m.lamp(a + 5).row(a + 2, 20, "%F%");
   // The secret: this dip has no bottom. Duck in as one goes over and follow the tunnel: seed 2.
-  b = m.rise(27); a = m.land(16); dip(m, a + 6, 2, 2); m.box(a + 6, 21, 2, 6, " ").box(a + 1, 21, 5, 2, " ").seed(a + 2, 21).row(a + 4, 21, "d").put(a + 7, 21, "S"); volley(m, b + 1, a + 14, 1, 6, [a + 6]); volley(m, b + 1, a + 14, 1, 4.4, [a + 6], true); a = m.land(8); m.lamp(a + 4);
+  b = m.rise(27); a = m.land(16); dip(m, a + 6, 2, 2); volley(m, b + 1, a + 14, 1, 6, [a + 6]); volley(m, b + 1, a + 14, 1, 4.4, [a + 6], true); m.box(a + 6, 21, 2, 6, " ").box(a + 1, 21, 5, 2, " ").seed(a + 2, 21).row(a + 4, 21, "d").put(a + 7, 21, "S"); a = m.land(8); m.lamp(a + 4);
   m.top = 27; pals(m);
   // The surprise: it was never the small ones you had to worry about. Run.
   a = m.land(14, 27); m.row(a + 3, 30, "d d d"); const from = a; b = m.rise(20); m.trail(b, m.at); a = m.land(6); m.gap(4); m.arc(a + 6, 23, 4, 1); a = m.land(8, 20); m.row(a + 3, 23, "ddd"); b = steep(m, 14); a = m.land(7); m.gap(5); m.arc(a + 7, 17, 5, 1); a = m.land(6, 14); m.box(a + 3, 14, 2, 2); b = m.rise(8); m.trail(b, m.at); a = m.land(9); m.box(a + 4, 8, 2, 2); m.row(a + 1, 14, "===").seed(a + 2, 15); m.gap(4); m.land(4, 8); steep(m, 4); a = m.land(8, 4); const to = m.at; m.boulder(from + 1, to - 0.5, 7, { x: from + 8, y: 24, w: 5, h: 8 });

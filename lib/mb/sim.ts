@@ -10,7 +10,7 @@
  * HAPPENS (a drop collected, a pot broken, an enemy squashed) is one short word,
  * a "mark". Marks can arrive twice or late and nothing goes wrong.
  */
-import type { Now } from "./thumbs"; import type { Chase, Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
+import type { Now } from "./thumbs"; import type { Chase, Level, Foe, Jet, Lift, Roller, Stamp, Swing } from "./make"; import { fell, settle, BLAST, END, partOf, pilferAt, pilferButton, pilferEnd, pilferShots, type Shot, ALARM, bedOf, blastAt, FLIGHT, huddle } from "./pilfer";
 
 export const STEP = 1 / 120, HW = 0.33, TALL = 1.12, REACH_W = 0.5;
 /** Stage 1: small, one hit and you are out. Stage 2 (a bean): tall. Stage 3 (a suit): tall with a power; a suit picked up when small takes you straight there (Mikey, 28 Dec 2026). Each hit takes you down one stage.
@@ -203,9 +203,11 @@ export class World {
   snap() { return { pl: [...this.plateAt], td: this.tides.map((d) => ({ ...d })), rl: this.rolls.map((d) => ({ ...d })), pu: [...this.pullAt], ch: [...this.chips], ri: this.rides.map((d) => ({ ...d })), ru: this.runs.map((d) => ({ ...d })), sp: Array.from(this.spots), sh: Array.from(this.shown) }; }
   put(s: ReturnType<World["snap"]>) { this.plateAt = [...s.pl]; this.tides = s.td.map((d) => ({ ...d })); this.rolls = s.rl.map((d) => ({ ...d })); this.pullAt = [...s.pu]; this.chips = [...s.ch]; this.rides = s.ri.map((d) => ({ ...d })); this.runs = s.ru.map((d) => ({ ...d })); this.spots = new Map(s.sp); this.shown = new Set(s.sh); this.sync(); }
   /** Has it been set off? */ pulled(i?: number) { return i !== undefined && this.pullAt[i] >= 0 && this.t >= this.pullAt[i]; }
+  /** Has the boss pulled the floor away? */ fell() { const A = this.lv.boss; return !A || fell(A, this.boss, this.t); }
+  /** The rest of the fight is played in the room below. */ private floorAt() { const A = this.lv.boss; if (A) settle(A, this.boss); }
   /** Everything a pull works follows from when it was pulled. */
   private sync() {
-    const L = this.lv; if (L.lifts.length) L.lifts.forEach((l, i) => { if (l.path) l.t0 = this.rides[i].n ? this.rides[i].t0 : 1e9; else if (l.pull !== undefined) l.t0 = this.pullAt[l.pull] >= 0 ? this.pullAt[l.pull] : 1e9; }); for (const d of L.doors ?? []) if (d.tide !== undefined && L.tides?.[d.tide] && !this.shown.has(d.tide) && this.tide(d.tide) > L.tides![d.tide].y + d.at! + 2) this.shown.add(d.tide); if (!L.pulls?.length) return;
+    const L = this.lv; this.floorAt(); if (L.lifts.length) L.lifts.forEach((l, i) => { if (l.path) l.t0 = this.rides[i].n ? this.rides[i].t0 : 1e9; else if (l.pull !== undefined) l.t0 = this.pullAt[l.pull] >= 0 ? this.pullAt[l.pull] : 1e9; }); for (const d of L.doors ?? []) if (d.tide !== undefined && L.tides?.[d.tide] && !this.shown.has(d.tide) && this.tide(d.tide) > L.tides![d.tide].y + d.at! + 2) this.shown.add(d.tide); if (!L.pulls?.length) return;
     const at = (i: number) => (this.pullAt[i] >= 0 ? this.pullAt[i] : 1e9); for (const j of L.jets ?? []) if (j.pull !== undefined) j.t0 = at(j.pull); for (const s of L.stamps ?? []) if (s.pull !== undefined) s.t0 = at(s.pull);
     L.waters.forEach((v, i) => { const d = v.drain; if (d) { const u = Math.max(0, Math.min(1, (this.t - at(d.pull) - 0.5) / d.secs)), k = u * u * (3 - 2 * u); v.h = this.deepest[i] + (d.to - this.deepest[i]) * k; } });
   }
@@ -223,7 +225,7 @@ export class World {
   get here() { return this.p.filter((q) => !q.off); }
   /** The nearest friend who is up and about. */
   pal(p: Player): Player | undefined { let best: Player | undefined, bd = 1e9; for (const q of this.p) if (q !== p && !down(q)) { const d = Math.abs(q.x - p.x) + Math.abs(q.y - p.y); if (d < bd) { bd = d; best = q; } } return best; }
-  tile(tx: number, ty: number): string { if (tx < 0 || tx >= this.lv.w) return "#"; if (ty < 0 || ty >= this.lv.h) return " "; const c = this.lv.g[ty][tx]; if (c === " " || c === "#") return c; if ((isPot(c) || c === "x") && this.marks.has(`p${tx},${ty}`)) return " "; if (c === "G" && this.beaten) return " "; if (c === "E") return this.zone ? c : " "; if (c === "c") { const d = this.t - (this.crumbs.get(`${tx},${ty}`) ?? -99); return d > CRUMB && d < CRUMB_BACK ? " " : c; } if (c === "Q") return (this.lv.doors ?? []).some((d) => (d.tide === undefined ? this.pulled(d.pull) : this.tide(d.tide) > (this.lv.tides?.[d.tide]?.y ?? 0) + d.at! || this.shown.has(d.tide)) && d.tiles.some(([a, b]) => a === tx && b === ty)) ? " " : c; if (c === "q") return (this.lv.plates ?? []).some((q, i) => this.plate(i) > 0 && q.tiles.some(([a, b]) => a === tx && b === ty)) ? c : " "; return c; }
+  tile(tx: number, ty: number): string { if (tx < 0 || tx >= this.lv.w) return "#"; if (ty < 0 || ty >= this.lv.h) return " "; const c = this.lv.g[ty][tx]; if (c === " " || c === "#") return c; if ((isPot(c) || c === "x") && this.marks.has(`p${tx},${ty}`)) return " "; if (c === "G" && this.beaten) return " "; if (c === "E") return this.zone ? c : " "; if (c === "c") { const d = this.t - (this.crumbs.get(`${tx},${ty}`) ?? -99); return d > CRUMB && d < CRUMB_BACK ? " " : c; } if (c === "D") return this.fell() ? " " : "="; if (c === "Q") return (this.lv.doors ?? []).some((d) => (d.fell ? this.fell() : d.tide === undefined ? this.pulled(d.pull) : this.tide(d.tide) > (this.lv.tides?.[d.tide]?.y ?? 0) + d.at! || this.shown.has(d.tide)) && d.tiles.some(([a, b]) => a === tx && b === ty)) ? " " : c; if (c === "q") return (this.lv.plates ?? []).some((q, i) => this.plate(i) > 0 && q.tiles.some(([a, b]) => a === tx && b === ty)) ? c : " "; return c; }
   /** The height of the slope under a spot, if there is one. */
   surf(x: number, y: number): { h: number; up: -1 | 1 } | null { const tx = Math.floor(x), t0 = Math.floor(y + 0.5); for (let ty = t0; ty >= t0 - 1; ty--) { const s = SLOPE[this.tile(tx, ty)]; if (s) return { h: ty + s[0] + (s[1] - s[0]) * (x - tx), up: s[1] > s[0] ? 1 : -1 }; } return null; }
   /** Seconds left on a button's bridge. */

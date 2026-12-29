@@ -1,5 +1,5 @@
 /** Round 12 (Mikey, 29 Dec 2026, "do it all"): the new pieces of the eight-worlds plan, each tried by hand in the real places. npx tsx tests/mb/round12.mts */
-import assert from "node:assert/strict";
+import { finish, goBack, join, MAPS, newTrip, openPath, tidyTrip, type Trip } from "../../lib/mb/map"; import assert from "node:assert/strict";
 import { LEVELS } from "../../lib/mb/levels"; import { Make } from "../../lib/mb/make"; import { liftAt, World, type Input } from "../../lib/mb/sim";
 const K = (o: Partial<Input>): Input => ({ x: 0, jump: false, run: false, down: false, spin: false, ...o });
 const go = (w: World, s: number, k: (i: number) => Partial<Input>, each?: () => void) => { for (let i = 0; i < s * 120; i++) { w.step(() => K(k(i / 120))); each?.(); } };
@@ -19,3 +19,7 @@ const flat = (f?: (m: Make) => void, seats = [0]) => { const m = new Make(30); m
 for (const lv of LEVELS.slice(16, 23)) { assert.ok(lv.duets.length || lv.pulls?.some((q) => q.look === "stone"), lv.name); assert.ok(lv.pulls!.some((q) => q.look === "stone"), lv.name); }
 assert.deepEqual(LEVELS.slice(16, 24).map((l) => !!l.sly), [false, false, true, true, false, false, false, false]);
 console.log("mb round 12: ok");
+// The castle's secret (29 Dec 2026): slam through the loose bricks behind the first pot, run through the drain, and the spring brings you up past the pairs.
+{ const lv = LEVELS[23], X = lv.g[5].indexOf("x"), S = lv.g[2].indexOf("S"), v = new World({ ...lv, foes: [], stamps: [] }, [0], 1), p = v.p[0]; Object.assign(p, { x: X + 0.8, y: 12, vx: 0, vy: 0, ground: false }); for (let i = 0; i < 240; i++) v.step(() => ({ ...REST, down: i > 4 && i < 40 })); assert.ok(p.y < 5, `into the drain, not at ${p.y}`); let up = 0; for (let i = 0; i < 1400 && !up; i++) { v.step(() => ({ ...REST, x: p.x < S + 0.3 ? 1 : 0 })); if (p.x > S - 1.5 && p.y > 5.9 && p.ground) up = p.x; } assert.ok(up > S - 2, "up past the pairs"); }
+// Secret ways on the map: shut and unknown until the second bell, open after it, and the cloud goes to World 3 with World 2 still to play.
+{ let t = finish(finish(newTrip(), 18, 0), 19, 0); const cloud = MAPS[0].nodes.findIndex((n) => n.kind === "cloud"); assert.ok(!openPath(t, 0, 4, 9) && !openPath(t, 0, 5, cloud)); t = finish(t, 18, 0, true); assert.ok(openPath(t, 0, 4, 9) && openPath(t, 0, 9, 4) && !openPath(t, 0, 5, cloud)); t = finish(t, 19, 0, true); assert.ok(openPath(t, 0, 5, cloud)); assert.deepEqual(goBack({ ...t, world: 2 }), { world: 0, at: cloud }); assert.deepEqual(join(t, newTrip()).sly, t.sly); assert.deepEqual(tidyTrip(JSON.parse(JSON.stringify(t))).sly, t.sly); const old = { ...newTrip() } as Partial<Trip>; delete old.sly; assert.deepEqual(tidyTrip(old).sly, [0, 0]); }

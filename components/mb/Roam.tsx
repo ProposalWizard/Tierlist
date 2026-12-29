@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import type { Engine, Mode } from "@/lib/mb/engine";
 import { LEVELS } from "@/lib/mb/levels";
-import { hutUsed, MAPS, type Trip } from "@/lib/mb/map";  import { WORLDS } from "@/lib/mb/worlds";
+import { goBack, hutUsed, MAPS, type Trip } from "@/lib/mb/map";  import { WORLDS } from "@/lib/mb/worlds";
 import type { Hero } from "@/lib/mb/who";
 import { Face, Icon, Seed } from "./art";
 type K = { u: string; d: string; l: string; r: string; go: string[]; say: string };
 const ONE: K = { u: "KeyW", d: "KeyS", l: "KeyA", r: "KeyD", go: ["Space", "KeyE"], say: "E" }, TWO: K = { u: "ArrowUp", d: "ArrowDown", l: "ArrowLeft", r: "ArrowRight", go: ["Enter", "Period"], say: "Enter" };
 export const Key = ({ children }: { children: ReactNode }) => <kbd className="mb-k">{children}</kbd>;
 /** What a stop is called and what you do there. No verb = nothing to do. */
-export function about(t: Trip, i: number): { name: string; verb: string; lv?: number } { const n = MAPS[t.world].nodes[i]; if (n.lv !== undefined) return { name: LEVELS[n.lv].name, verb: "Go in", lv: n.lv }; if (n.kind === "gift") return { name: "Pilfer's Gate", verb: hutUsed(t, t.world, i) ? "" : "Play" }; if (n.kind === "pairs") return { name: "Pilfer's Gate", verb: hutUsed(t, t.world, i) ? "" : "Play" }; if (n.kind === "on") return { name: `To ${WORLDS[t.world + 1].name}`, verb: "Travel" }; return t.world ? { name: `Back to ${WORLDS[t.world - 1].name}`, verb: "Travel" } : { name: "Home", verb: "" }; }
+export function about(t: Trip, i: number): { name: string; verb: string; lv?: number } { const n = MAPS[t.world].nodes[i]; if (n.lv !== undefined) return { name: LEVELS[n.lv].name, verb: "Go in", lv: n.lv }; if (n.kind === "gift") return { name: "Pilfer's Gate", verb: hutUsed(t, t.world, i) ? "" : "Play" }; if (n.kind === "pairs") return { name: "Pilfer's Gate", verb: hutUsed(t, t.world, i) ? "" : "Play" }; if (n.kind === "on") return { name: `To ${WORLDS[t.world + 1].name}`, verb: "Travel" }; if (n.kind === "cloud") return { name: `Up and away to ${WORLDS[2].name}`, verb: "Fly" }; return t.world ? { name: `Back to ${WORLDS[goBack(t).world].name}`, verb: "Travel" } : { name: "Home", verb: "" }; }
 export default function Roam({ engine, mode, me, trip, names, faces, big, still, others, leads, onEnter }: { engine: Engine; mode: Mode; me: number; trip: Trip; /** by seat */ names: string[]; faces: Hero[]; /** a computer: say the keys */ big: boolean; /** a menu is up */ still: boolean; /** the friends who are on the map too, by seat */ others: number[]; /** we say when to go in */ leads: boolean; onEnter: (stop: number) => void }) {
   const mine = mode === "local" ? [0, 1] : mode === "net" ? [me] : [0], [at, setAt] = useState<number[]>(mine.map(() => -1)), [, again] = useState(0), [moved, setMoved] = useState(false), pins = useRef(new Map<number, HTMLDivElement>()), from = useRef<{ id: number; x: number; y: number; far: boolean } | null>(null), thumb = useRef({ x: 0, z: 0 }), knob = useRef<HTMLDivElement>(null), gone = useRef(false);
   const friend = mode !== "net" || others.length > 0, now = useRef({ still, trip, friend, others, leads, onEnter, moved, at }); now.current = { still, trip, friend, others, leads, onEnter, moved, at };

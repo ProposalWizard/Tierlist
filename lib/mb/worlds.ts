@@ -41,22 +41,28 @@ export function shaft(m: Make, up: number, o: Extra = {}) {
 /* ── World 1: the Kitchen Garden ── */
 /* Places 1 to 7 are in kitchen.ts. */
 /**
- * 8 — Lord Pilfer's castle in the potting shed. Its own ideas, used nowhere else in World 1 (Mikey, 28 Dec 2026: "almost
- * identical to the previous level … more creative and a little bit more challenging"): the pots that slam, the clock
- * tower with its turning wheels, the garden roller that comes after you, the rafters, then him.
+ * 8 — Lord Pilfer's castle in the potting shed: he is always one step ahead (Mikey, 29 Dec 2026: "Do it all", the World 1
+ * plan). You see him steal the key at the start and he stays just in front of you all the way (peek). The pots that slam:
+ * one to look at, then pairs, then the clock tower and the garden roller. The surprise is in the fight: when he is nearly
+ * beaten he pulls a chain, the floor goes, and it is finished in the cellar. Secret: the loose bricks behind the first pot.
  */
 function shed() {
-  const m = new Make(44); open(m, "steps", "slant", { roof: 14 }); let a = 0;
-  // The slamming pots: one to look at, then two together. Seed 1: bounce on top of one, up to the shelf.
-  a = m.land(11, 3); m.roof(a, a + 11, 17).stamp(a + 4, 3, 1, 5, 3.4, 7).row(a + 1, 3, "d").row(a + 9, 3, "d"); a = m.land(25, 3); m.roof(a, a + 25, 23).stamp(a + 3, 3, 1, 5, 3.4, 7).stamp(a + 11, 3, 2, 6, 3.4, 7).row(a + 7, 3, "ddd").row(a + 15, 3, "d").row(a + 6, 12, "=====").seed(a + 7, 13).foe("chick", a + 21, a + 23, 3).row(a + 21, 6, "%F%");
-  // The clock tower: up on the wheels, past the weights.
-  a = m.land(30, 3); m.roof(a, a + 30, 42).box(a, 14, 2, 28).box(a + 28, 3, 2, 22).lamp(a + 2).row(a + 4, 5, "===").wheel(a + 11, 9, 4.2, 4, 3, 12).arc(a + 8, 15, 6, 1).row(a + 17, 13, "====").swing(a + 19, 24, 6.6, 3).wheel(a + 23, 18, 4.2, 4, 3, -12).row(a + 13, 21, "=====").foe("moth", a + 9, a + 18, 24).row(a + 5, 23, "====").row(a + 2, 26, "===").seed(a + 3, 27).swing(a + 9, 34, 7, 2.8).row(a + 11, 24, "===").row(a + 16, 25, "===").swing(a + 21, 35, 7, 2.8, 0.5).row(a + 20, 25, "===").row(a + 24, 25, "====").row(a + 17, 30, "d d d");
+  const m = new Make(44); open(m, "steps", "slant", { h: 6, roof: 17 }); let a = 0; const peek: [number, number][] = [[12, m.ground(12)]];
+  // Learn it: one slamming pot, and time to look. Seed 1: bounce on top of one, up to the shelf. Behind it, loose bricks: slam through into the old drain, which comes out past the pairs.
+  a = m.land(12, 6); m.roof(a, a + 12, 20).stamp(a + 4, 6, 1, 5, 3.4, 7).row(a + 1, 6, "d"); const drain = a + 8;
+  // Harder: in pairs, with no floor to rest on between.
+  a = m.land(27, 6); m.roof(a, a + 27, 26).stamp(a + 2, 6, 2, 3.4, 3.2, 7).stamp(a + 12, 6, 2, 3.4, 2.9, 7).row(a + 9, 6, "ddd").row(a + 19, 6, "d").row(a + 6, 15, "=====").seed(a + 7, 16).row(a + 19, 9, "%F%");
+  m.hollow(drain, 2, a + 25 - drain, 3).row(drain + 1, 5, "xx").row(a + 22, 5, "==").put(a + 23, 2, "S").row(drain + 4, 2, "d d d d d d").row(drain + 17, 4, "W").arc(a + 14, 2, 4, 0); peek.push([a + 21, 6]);
+  // The clock tower: up on the wheel, past the weights.
+  a = m.land(30, 6); m.roof(a, a + 30, 35).box(a, 17, 2, 18).box(a + 28, 6, 2, 13).lamp(a + 2).row(a + 4, 8, "===").wheel(a + 11, 12, 4.2, 4, 3, 12).arc(a + 8, 18, 6, 1).row(a + 17, 16, "=====").swing(a + 20, 27, 6.6, 3).row(a + 23, 18, "===").row(a + 13, 19, "===").foe("moth", a + 9, a + 18, 23).row(a + 6, 21, "====").row(a + 2, 24, "===").seed(a + 3, 25).swing(a + 10, 32, 7, 2.8).row(a + 17, 19, "d d d"); peek.push([a + 28, 19]);
   // The garden roller: run. It cannot stop at the pit.
-  a = m.land(13, 25); m.roof(a, a + 13, 36).box(a + 4, 36, 5, 8, " ").lamp(a + 2); const r = a + 4; m.gap(3); a = m.land(12, 25); m.arc(a - 3, 28, 3, 1).row(a + 5, 25, "d d d"); m.gap(4); a = m.land(9, 25); m.arc(a - 4, 28, 4, 1).put(a + 2, 25, "S").row(a + 3, 31, "===").seed(a + 4, 32).row(a + 4, 25, "ddd"); m.gap(3); a = m.land(12, 25); m.arc(a + 4, 27, 5, 1); m.gap(4); a = m.land(7, 25); m.roof(r + 9, a + 7, 37); m.roller(r + 2.5, 25, a + 6.6, 7.6, { x: r + 7, y: 25, w: 8, h: 8 });
-  a = m.gap(6); m.roof(a, a + 6, 37).arc(a, 28, 6, 1); a = m.land(9, 25); m.roof(a, a + 9, 36).lamp(a + 3).row(a + 6, 28, "W");
+  a = m.land(13, 19); m.roof(a, a + 13, 30).box(a + 4, 30, 5, 8, " ").lamp(a + 2); const r = a + 4; m.gap(3); a = m.land(12, 19); m.arc(a - 3, 22, 3, 1).row(a + 5, 19, "d d d"); m.gap(4); a = m.land(9, 19); m.arc(a - 4, 22, 4, 1).put(a + 2, 19, "S").row(a + 3, 25, "===").seed(a + 4, 26).row(a + 4, 19, "ddd"); m.gap(3); a = m.land(12, 19); m.arc(a + 4, 21, 5, 1); m.gap(4); a = m.land(7, 19); m.roof(r + 9, a + 7, 31); m.roller(r + 2.5, 19, a + 6.6, 7.6, { x: r + 7, y: 19, w: 8, h: 8 });
+  a = m.gap(6); m.roof(a, a + 6, 31).arc(a, 22, 6, 1); a = m.land(9, 19); m.roof(a, a + 9, 30).lamp(a + 3).row(a + 5, 22, "W"); peek.push([a + 7, 19]);
   // Down through the rafters, on boards that give way.
-  a = m.gap(26); m.roof(a, a + 26, 36).row(a + 1, 23, "cccc").swing(a + 7, 32, 7.4, 2.8).row(a + 8, 21, "ccc").foe("spider", a + 12, a + 12, 30, { amp: 5 }).row(a + 13, 18, "cccc").swing(a + 18, 27, 7.4, 2.8, 0.4).row(a + 19, 15, "ccc").arc(a + 9, 24, 3, 1).row(a + 23, 11, "ccc"); a = m.land(14, 6); m.roof(a, a + 14, 20).stamp(a + 3, 6, 1, 5, 3, 7).lamp(a + 9).row(a + 11, 9, "%B").row(a + 11, 9, "FBF");
-  a = m.land(2, 6); m.roof(a, a + 2, 12).box(a, 6, 2, 6, "E"); a = m.land(28, 3); m.roof(a, a + 28, 17).row(a + 9, 6, "===").row(a + 16, 6, "==="); m.boss = { shut: true, a, b: a + 28, y: 3, hops: false, kind: "magpie", hp: 9, name: "Lord Pilfer" }; const g = m.land(2, 3); m.roof(g, g + 2, 13).box(g, 3, 2, 10, "G"); a = m.land(24, 3); m.roof(a, a + 24, 21).row(a + 2, 5, "cc").row(a + 5, 7, "cc").row(a + 8, 9, "cc").swing(a + 6, 18, 7, 2.8).bell(a + 14); m.extra = { air: "cave" }; return m.done(23, "Potting Shed Castle", "shed");
+  a = m.gap(18); m.roof(a, a + 18, 30).row(a + 1, 17, "cccc").swing(a + 7, 27, 7.4, 2.8).row(a + 7, 16, "ccc").foe("spider", a + 10, a + 10, 25, { amp: 5 }).row(a + 12, 15, "cccc").arc(a + 8, 19, 3, 1); a = m.land(14, 13); m.roof(a, a + 14, 27).stamp(a + 3, 13, 1, 5, 3, 7).lamp(a + 9).row(a + 11, 16, "FBF"); peek.push([a + 12, 13]);
+  // The fight, in two rooms: nine tiles down when he pulls the chain.
+  a = m.land(2, 13); m.roof(a, a + 2, 19).box(a, 13, 2, 6, "E"); a = m.land(28, 3); m.roof(a, a + 28, 26).row(a + 9, 6, "===").row(a + 16, 6, "===").trapdoor(a, 12, 28, [[a + 9, 15, 3], [a + 16, 15, 3]]); m.boss = { shut: true, a, b: a + 28, y: 12, drop: 9, hops: false, kind: "magpie", hp: 9, name: "Lord Pilfer" };
+  const g = m.land(2, 3); m.roof(g, g + 2, 11).box(g, 3, 2, 8, "G"); a = m.land(24, 3); m.roof(a, a + 24, 21).row(a + 2, 5, "cc").row(a + 5, 7, "cc").row(a + 8, 9, "cc").swing(a + 6, 18, 7, 2.8).bell(a + 14); m.extra = { air: "cave", peek }; return m.done(23, "Potting Shed Castle", "shed");
 }
 
 /* ── World 2: Ember Mountain ── */
