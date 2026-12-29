@@ -174,6 +174,19 @@ function has(e: FootballEvent, keys?: string[]): boolean {
 }
 
 /**
+ * Praise needs something to praise. A cameo with one assist is tagged "goal"
+ * and carries `goals: 0`, which read "Sam Carter. 0 goals. Take a bow, number
+ * 9." A line about ONE match that names your goals (or assists) needs one. A
+ * line about a run (it requires `matches`), or one that mocks a bad afternoon
+ * (`rating`), may say none: that is the story.
+ */
+function somethingToPraise(e: FootballEvent, t: Template): boolean {
+  const asks = t.requires ?? [];
+  if (asks.includes("matches") || asks.includes("rating")) return true;
+  return !(["goals", "assists"] as const).some((k) => asks.includes(k) && Number(e.facts[k]) === 0);
+}
+
+/**
  * Pick the line.
  *
  * The fallback chain is the thing that stops a missing combination being a
@@ -231,6 +244,7 @@ function chooseFrom(
 
   const usable = pool.filter(t =>
     has(event, t.requires)
+    && somethingToPraise(event, t)
     && slotsFilled(event, wantThread && t.threadBody ? t.threadBody : t.body)
     && !(t.excludes ?? []).some(k => event.facts[k] !== undefined)
     && (!t.frames || frame === undefined || t.frames.includes(frame))

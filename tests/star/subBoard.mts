@@ -1,5 +1,6 @@
 import { mateNumber, pickReplacement, subWords, tiredWarning } from "../../lib/star/subBoard";
-import { hookCheck, HOOK_LEGS_FLOOR } from "../../lib/star/selection";
+import { readFileSync } from "node:fs";
+import { hookCheck, HOOK_LEGS_FLOOR, SUB_TIRED_FROM, TIRED_WARNING_FROM } from "../../lib/star/selection";
 
 /** The board when you are taken off (M9): the man, the number and the reason. */
 let bad = 0;
@@ -26,6 +27,10 @@ let above = 0, below = 0;
 for (let i = 0; i < 4000; i++) { const r = Math.random; const a = { minute: 80, startMinute: 0, liveRating: 7, scoreDiff: 0, rng: r };
   if (hookCheck({ ...a, liveEnergy: HOOK_LEGS_FLOOR }).hooked) above++; if (hookCheck({ ...a, liveEnergy: 5 }).hooked) below++; }
 check(above === 0 && below > 0, `risk starts under ${HOOK_LEGS_FLOOR} (${above} at it, ${below} at 5)`);
+
+// One warning for everybody at 25 (card M9): a substitute used to hear nothing until 10.
+check(TIRED_WARNING_FROM === 25 && TIRED_WARNING_FROM >= HOOK_LEGS_FLOOR && TIRED_WARNING_FROM >= SUB_TIRED_FROM, "the warning comes at 25, before anyone can be taken off for his legs");
+check(/tiredWarning\(TIRED_WARNING_FROM,/.test(readFileSync("components/star/CanvasMatch.tsx", "utf8")), "the match warns at that number");
 
 if (bad) process.exit(1);
 console.log("PASS sub board");
