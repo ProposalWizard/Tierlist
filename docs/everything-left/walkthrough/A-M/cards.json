@@ -95,8 +95,8 @@
 },
 "clip": null,
 "reply": {
-"state": "You picked The trailer. New versions below",
-"text": "All four have been refined since you answered, so please look again.\nThe trailer: only real moments from the game now, no words over faces.\nOne kick: this is the real match, not a copy, so it changes whenever the match changes. A goal now gets its own big screen, and a miss says Go again.\nMy plan from your note: The trailer in Coming soon and One kick in Closed beta. Say if you want it the other way round.\nNothing has changed on the live site."
+"state": "Set: The trailer and One kick",
+"text": "The trailer is now the Coming soon page, and One kick is the Closed beta page. The live site is still open to everyone, so nobody sees them yet. You can swap them any time on the Launch admin page.\nOne kick up to date: it runs the real match, not a copy, so it changes whenever the match changes.\nThe trailer: only real moments from the game, no words over faces.\nAll four were refined after you answered, so please look again."
 },
 "again": "2026-12-29T20:15:00.000Z",
 "choices": {
@@ -482,8 +482,8 @@
 "clip": "clips/B6.mp4",
 "clipNote": "Sound on. Your pick, Under the lights: opening to menu, signing, team sheets, a trophy, Golden Ball night. Real game, but the music is turned up here",
 "reply": {
-"state": "In the game now: is this the one?",
-"text": "You picked Under the lights, then changed this card to Change it, so I am not sure which you meant. The film below is new: the real game with your pick in it. If it is wrong, say what in the note: a different tune, or this one but calmer, faster or bigger.\nMusic is off until a player turns it on in Settings. Should it be on for everybody?"
+"state": "What should change?",
+"text": "You pressed Change it, but when you did, this card still had the old film. The film below is new: Under the lights, in the real game.\nIf it is still wrong, write what in the note: a different tune, or this one but calmer, faster or bigger.\nMusic is off until a player turns it on in Settings. Should it be on for everybody?"
 },
 "again": "2026-12-29T20:15:00.000Z",
 "pack": "p02"
@@ -529,7 +529,7 @@
 "clipNote": "Play now, no sign-up. A real first match is won, and the card comes up on Home: +2 energy cans for signing in. After Google the same career carries on. Google's own page is left out, and the sign-in is a pretend one on our test copy. No sound",
 "reply": {
 "state": "Yes, you can play without signing in",
-"text": "On the website, Play now is the big gold button and needs no account. Sign in with Google is the small button under it, for people who want it.\nAfter a first win, a first season or Today's goal, one card offers sign-in, at most once a session and always with Later.\nWhy sign in: the career is saved and works on any device, 2 energy cans, the Knowitball XP earned so far moves over, and 150 XP a day.\nNeeds your yes: every signed-in player starts getting the 150 XP a day when this goes live.\nThe sign-in in the film is a pretend one."
+"text": "On the website, Play now is the big gold button and needs no account. Sign in with Google is the small button under it, for people who want it.\nAfter a first win, a first season or Today's goal, one card offers sign-in, at most once a session and always with Later.\nWhy sign in: the career is saved and works on any device, 2 energy cans, the Knowitball XP earned so far moves over, and 150 XP a day.\nYou said yes to the 150 XP a day. It starts for every signed-in player when this goes live.\nThe sign-in in the film is a pretend one."
 },
 "again": "2026-12-29T20:20:00.000Z",
 "pack": "p02"
@@ -707,44 +707,10 @@
 },
 "clip": null,
 "reply": {
-"state": "Three new looks to pick from",
-"text": "You said saves are confusing and look bad. This is the redesign: one screen called My careers. One tap plays. One small line says Saved. Everything else is behind the three dots. The last picture shows every rare message in one simple design.\nWhat you said to keep still works underneath. The game keeps the old saves screen until you pick."
+"state": "Picked: being built",
+"text": "You picked this look, with your real 3D character as he is in that save, and a new name. The painted player is being swapped for your own: his face, his hair, his kit, his age. A film from the game will go here, with four names to choose from."
 },
-"again": "2026-12-29T20:15:00.000Z",
-"choices": {
-"ask": "Which My careers screen?",
-"list": [
-{
-"name": "Your grounds",
-"line": "All three careers on one screen, each player in his own ground, from a small ground to the Golden Ball. Matches the You main menu.",
-"pics": [
-"choices/D1/a-phone.jpg"
-],
-"clip": "choices/D1/a.mp4",
-"pc": "choices/D1/a-pc.jpg"
-},
-{
-"name": "Dressing room",
-"line": "One career at a time: his shirt on its peg, trophies on the shelf. The room gets smarter as he climbs. Swipe for the next.",
-"pics": [
-"choices/D1/b-phone.jpg"
-],
-"clip": "choices/D1/b.mp4",
-"pc": "choices/D1/b-pc.jpg"
-},
-{
-"name": "Club colours",
-"line": "Bright cards in each club's own colours. The career you play now is the big one, the other two sit under it.",
-"pics": [
-"choices/D1/c-phone.jpg",
-"choices/D1/messages.jpg"
-],
-"clip": "choices/D1/c.mp4",
-"pc": "choices/D1/c-pc.jpg"
-}
-],
-"note": "I'd pick Your grounds: every career is on one screen, one tap plays it, and it matches the new main menu. The three dots, earlier saves and the messages are the same in all three. The wide picture under Club colours shows the rare messages. The game still has today's saves until you pick."
-},
+"again": null,
 "pack": "p02"
 },
 {
@@ -788,8 +754,8 @@
 },
 "clip": null,
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "You will not see this any more",
+"text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
 "pack": "p02"
@@ -834,8 +800,8 @@
 },
 "clip": null,
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "You will not see this any more",
+"text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
 "pack": "p02"
@@ -880,8 +846,8 @@
 },
 "clip": null,
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "Kept. Same step as D8",
+"text": "You said Keep it. When there are two versions of a career, the one you do not choose is kept as a backup. Today that is only on your device. Keeping it online too needs the new table on card D8."
 },
 "again": null,
 "pack": "p03"
@@ -926,8 +892,8 @@
 },
 "clip": null,
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "You will not see this any more",
+"text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
 "pack": "p03"
@@ -972,10 +938,10 @@
 },
 "clip": null,
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "In plain words",
+"text": "Your game is kept in two places: on this phone, and online if you are signed in. That is all saving is.\nThe problem was: you can have three careers. If you had played without signing in, that one career could show up in all three places, so an empty save looked taken.\nNow it only shows up once. You will never see any of this. On the new screen you just see your careers, each with a small line that says Saved.\nNothing to decide here: press Keep it."
 },
-"again": null,
+"again": "2026-12-29T20:45:00.000Z",
 "pack": "p03"
 },
 {
@@ -1020,10 +986,10 @@
 "clip": "clips/D7.mp4",
 "clipNote": "Broken save: Move to Backups, tap again, the slot is free",
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "Your answer did not save",
+"text": "I could not find an answer from you here, so please press one again.\nIn plain words: if a career is broken and will not open, the game used to say Empty, and you could start a new one on top of it. Now it says the career will not open, and keeps a copy.\nPlayers will almost never see this. I suggest Keep it."
 },
-"again": null,
+"again": "2026-12-29T20:50:00.000Z",
 "pack": "p03"
 },
 {
@@ -1067,8 +1033,8 @@
 "clip": "clips/D8.mp4",
 "clipNote": "Delete asks once more. The career then sits in Backups",
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "Kept. One step needs your yes",
+"text": "You said Keep it. A deleted career can be brought back, but today only on the phone or computer that deleted it.\nTo bring it back on any device, one new table has to be added to the live database. It keeps the last 5 copies of each save for 30 days. It does not change anyone's career, and it can be undone.\nCard D4 needs the same table."
 },
 "again": null,
 "pack": "p03"
@@ -1113,8 +1079,8 @@
 },
 "clip": null,
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "You will not see this any more",
+"text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
 "pack": "p03"
@@ -1160,8 +1126,8 @@
 "clip": "clips/D10.mp4",
 "clipNote": "Refresh in a match: it says so, Kick off again starts it",
 "reply": {
-"state": "New look is on card D1",
-"text": "Saves are redesigned as one screen, My careers. Pick a look on card D1 and it goes into the game. What is below is the old look; what it does stays the same."
+"state": "You will not see this any more",
+"text": "This is about how saving works underneath. It stays, because it keeps careers safe. What players see is the new saves screen on card D1. What is below is the old look.\nNothing to decide here."
 },
 "again": null,
 "pack": "p03"
