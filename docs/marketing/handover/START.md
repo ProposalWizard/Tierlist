@@ -30,7 +30,7 @@ https://raw.githubusercontent.com/ProposalWizard/Tierlist/Harry/docs/marketing/h
 Long 017 (ChatGPT vs Claude football) and long 008 (Bellingham) are being finished by Harry's other Claude chat; their notes are on their hub pages.
 
 ## Shorts and statics
-[Shorts hand-over](https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/handover/shorts.md)
+[Shorts hand-over](https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/handover/shorts.md) · [The website: what is left to build](https://github.com/ProposalWizard/Tierlist/blob/Harry/docs/marketing/handover/hub.md)
 
 ## The hub (the one place for every video)
 https://hub.knowitball.workers.dev — plan, edits with notes, ready to upload, calendar, posting, numbers. It runs on Harry's own Cloudflare; its code is in `hub/`.
