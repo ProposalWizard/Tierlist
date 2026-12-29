@@ -42,15 +42,15 @@ export function sprinkler(): Level {
   // Learn: one slow jet, one wall.
   a = m.land(9, 3); m.jet("lift", a + 4, 3, 3, 8, 5, 0.8).row(a + 4, 8, "ddd"); a = m.land(12, 9); m.foe("dozer", a + 3, a + 9, 9).row(a + 5, 12, "o%o"); a = m.land(10, 3); m.foe("chick", a + 4, a + 8, 3); a = m.land(6, 3); m.jet("lift", a + 2, 3, 3, 9, 4.4, 0.7); a = m.land(10, 11); m.lamp(a + 3);
   // Harder: wait for your moment. Seed 1 hangs over the second one.
-  a = m.gap(26); m.row(a + 1, 7, "=====").jet("lift", a + 2, 8, 2, 7, 4, 0.62).row(a + 10, 9, "=====").jet("lift", a + 11, 10, 2, 8, 4, 0.62, 0.4).row(a + 19, 11, "=====").jet("lift", a + 20, 12, 2, 7, 4, 0.62, 0.75).arc(a + 5, 14, 5, 1).arc(a + 14, 17, 5, 1).row(a + 12, 22, "===").seed(a + 13, 23); a = m.land(12, 13); m.foe("burr", a + 3, a + 6, 13).lamp(a + 9, 13);
+  a = m.gap(26); m.row(a + 1, 7, "=====").jet("lift", a + 2, 8, 2, 8, 4, 0.62).row(a + 7, 9, "========").jet("lift", a + 11, 10, 2, 8, 4, 0.62, 0.4).row(a + 17, 11, "=========").jet("lift", a + 20, 12, 2, 7, 4, 0.62, 0.75).arc(a + 5, 14, 5, 1).arc(a + 14, 17, 5, 1).row(a + 12, 22, "===").seed(a + 13, 23); a = m.land(12, 13); m.foe("burr", a + 3, a + 6, 13).lamp(a + 9, 13);
   // The surprise: this one never stops.
   pals(m); a = m.land(12, 13); m.jet("lift", a + 5, 13, 3, 24, 4, 2); for (let y = 17; y < 36; y += 3) m.put(a + 6, y, "d");
   // Up here it is all cloud. (Seed 2 is back over your shoulder.)
-  m.row(a - 5, 37, "=======").seed(a - 4, 38).row(a + 9, 36, "======").row(a + 10, 37, "d d d"); m.lamp(a + 12, 37); a = m.gap(50); m.row(a + 3, 36, "===").row(a + 5, 38, "=====").foe("moth", a + 2, a + 9, 41).jet("lift", a + 12, 32, 2, 8, 4, 0.62).row(a + 11, 31, "====").row(a + 17, 38, "======").row(a + 18, 39, "%W%").row(a + 26, 36, "====").jet("lift", a + 27, 37, 2, 6, 3.8, 0.62, 0.5).row(a + 33, 41, "=====").foe("wasp", a + 31, a + 39, 47, { amp: 2.4 }).lamp(a + 35, 42).row(a + 41, 39, "====");
+  m.row(a - 5, 37, "=======").seed(a - 4, 38).row(a + 9, 36, "======").row(a + 10, 37, "d d d"); m.lamp(a + 12, 37); a = m.gap(50); m.row(a + 3, 36, "===").row(a + 5, 38, "=====").foe("moth", a + 2, a + 9, 41).jet("lift", a + 12, 32, 2, 8, 4, 0.62).row(a + 11, 31, "====").row(a + 15, 38, "========").row(a + 18, 39, "%W%").row(a + 26, 36, "====").jet("lift", a + 27, 37, 2, 8, 3.8, 0.62, 0.5).row(a + 32, 41, "========").foe("wasp", a + 31, a + 39, 47, { amp: 2.4 }).lamp(a + 35, 42).row(a + 41, 39, "====");
   // The secret: stay on this one past the top of the picture. Seed 3, on a path nobody can see from below.
   m.jet("lift", a + 46, 27, 2, 21, 4.6, 0.7).row(a + 45, 26, "====").row(a + 38, 48, "=====").row(a + 38, 49, "ddd").seed(a + 41, 49);
   // Finish: from jet to jet, all the way down.
-  a = m.gap(28); m.row(a + 4, 20, "=====").jet("lift", a + 5, 21, 2, 7, 4, 0.62, 0.3).arc(a + 9, 24, 5, 1).row(a + 13, 14, "=====").jet("lift", a + 14, 15, 2, 7, 4, 0.62, 0.6).arc(a + 18, 17, 5, 1).row(a + 22, 8, "=====").jet("lift", a + 23, 9, 2, 6, 4, 0.62); a = m.land(26, 4); m.jet("lift", a + 3, 4, 2, 9, 4, 0.6).bell(a + 9); m.extra = { sky: 33 }; return m.done(17, "The Sprinkler", "plot");
+  a = m.gap(28); m.row(a + 4, 20, "=====").jet("lift", a + 5, 21, 2, 7, 4, 0.62, 0.3).arc(a + 9, 24, 5, 1).row(a + 11, 14, "=======").jet("lift", a + 14, 15, 2, 7, 4, 0.62, 0.6).arc(a + 18, 17, 5, 1).row(a + 20, 8, "=======").jet("lift", a + 23, 9, 2, 6, 4, 0.62); a = m.land(26, 4); m.jet("lift", a + 3, 4, 2, 9, 4, 0.6).bell(a + 9); m.extra = { sky: 33 }; return m.done(17, "The Sprinkler", "plot");
 }
 
 /** 3 — the floor falls away, and under it there is a whole cave you did not know about. */
@@ -63,7 +63,7 @@ export function under(): Level {
   // The surprise: the biggest floor of all, and no other side to run to.
   a = m.gap(18); cap(18, 34); m.row(a, 23, "c".repeat(18)).row(a + 3, 24, "d d d d d d"); const drop = a; m.land(9, 40); m.at -= 9;
   m.box(drop - 34, 0, 34, 3).box(drop - 20, 3, 20, 7, " "); // the cave runs back under where you came from: the dark gap, and the second bell
-  for (let x = drop; x < drop + 18; x++) m.box(x, 0, 1, 3); m.arc(drop + 2, 6, 14, 2); m.sly = { x: drop - 15.5, y: 3 }; m.hollows.push({ x: drop - 20, y: 3, w: 14, h: 7 }); m.row(drop - 5, 3, "d d");
+  for (let x = drop; x < drop + 18; x++) m.box(x, 0, 1, 3); m.arc(drop + 2, 6, 14, 2); m.sly = { x: drop - 15.5, y: 3 }; m.hollows.push({ x: drop - 20, y: 3, w: 14, h: 7 }); m.row(drop - 5, 3, "d d"); m.box(drop - 30, 10, 22, 3).row(drop - 30, 13, "^".repeat(20)); // its roof, with thorns on: nobody drops in by accident
   a = m.at; for (let x = a; x < a + 9; x++) { m.box(x, 0, 1, 40); m.box(x, 3, 1, 7, " "); } m.at = a + 9; m.top = 3; m.lamp(a + 3, 3);
   const R = 17; a = m.gap(14); cap(14, R); m.row(a, 2, "cccc").row(a + 5, 4, "ccc").row(a + 9, 6, "cccc").row(a + 5, 9, "ccc").row(a, 11, "===").seed(a + 1, 12).foe("moth", a + 2, a + 10, 10); a = m.land(12, 5); cap(12, R); m.foe("toad", a + 9, a + 9, 5); a = m.gap(16); cap(16, R + 1); m.row(a, 4, "ccc").row(a + 5, 5, "cc").row(a + 9, 6, "cc").row(a + 13, 5, "ccc").foe("spider", a + 6, a + 6, 15, { amp: 6 }).foe("spider", a + 10, a + 10, 15, { amp: 6 }); a = m.land(10, 6); cap(10, R); m.lamp(a + 2, 6);
   m.top = 6; a = m.land(19, 6); cap(19, 34); m.at -= 19; pals(m);

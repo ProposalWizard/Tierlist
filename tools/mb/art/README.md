@@ -26,6 +26,7 @@ Sculpted in code as one skin (no joined-up shapes), with its colours, shade and 
 - `things.py`: items, water drops, lamps, the bell, springs, lifts, swings, everything you touch.
 - `crops.py`: the trees and plants of the map.
 - `mapbits.py`: landmarks, plants and stones of the maps of worlds 3 to 8. `bosses2.py`: King Slush and Sir Sprinkle.
+- `props.py`: levers, plugs, lids, great stones, the cart, the turtle, the coaster, the dragon and the great mouth.
 - `gear.py`: slammers, rolling things, carts and swings of worlds 3 to 8 (`gear3` to `gear8`). `ride.py`: their rafts, crumbling
   ledges, gates and wheels (`ride3` to `ride8`). `friends.py`: the pads for two and the crown.
 
