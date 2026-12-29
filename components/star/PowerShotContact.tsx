@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { POWER_SHOT_PERFECT_S, POWER_SHOT_SLOW_S, powerShotQuality } from "@/lib/star/shotModel";
+import { POWER_SHOT_PERFECT_S, powerShotQuality } from "@/lib/star/shotModel";
+import { ballPicture } from "@/lib/star/ballDesign";
 
 /**
  * SANDBOX PROTOTYPE (Leo, 5 Oct 2026) — the power shot's strike screen, used
@@ -83,9 +84,9 @@ export default function PowerShotContact({ power, onStrike }: Props) {
         <div className="text-white text-[11px] font-bold mt-1">Tap the green circle the moment it shows</div>
       </div>
 
-      <div ref={ballRef} className="relative rounded-full" style={{ width: "62%", aspectRatio: "1 / 1",
-        background: "radial-gradient(circle at 35% 30%, #ffffff 0%, #e5e7eb 55%, #9ca3af 100%)",
-        boxShadow: "0 10px 30px rgba(0,0,0,0.6)" }}>
+      <div ref={ballRef} className="relative rounded-full" style={{ width: "62%", aspectRatio: "1 / 1", boxShadow: "0 10px 30px rgba(0,0,0,0.6)" }}>
+        {/* The normal strike screen's ball (ContactBall). */}
+        <img src={ballPicture()} alt="" draggable={false} className="h-full w-full rounded-full object-cover select-none pointer-events-none" />
         {shown && (
           <div
             className="absolute rounded-full"
@@ -106,9 +107,8 @@ export default function PowerShotContact({ power, onStrike }: Props) {
       </div>
 
       <div className="absolute bottom-4 inset-x-0 text-center pointer-events-none">
-        <div className="text-white text-[11px] font-black uppercase tracking-widest">
-          Aim power {Math.round(power * 100)}% · perfect within {Math.round(POWER_SHOT_PERFECT_S * 1000)} ms · no bonus after {Math.round(POWER_SHOT_SLOW_S * 1000)} ms
-        </div>
+        <div className="text-white text-[13px] font-black">You aimed at {Math.round(power * 100)}% power.</div>
+        <div className="text-white text-[13px] font-bold">Tap fast and it goes even harder. Too slow, no extra.</div>
       </div>
 
       {verdict && (
