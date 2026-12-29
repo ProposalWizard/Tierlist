@@ -1866,6 +1866,35 @@
 },
 "clip": "clips/F7.mp4",
 "clipNote": "New cut: straight into the chair, then back with the new hair",
+"reply": {
+"state": "Fixed: missing haircut pictures",
+"text": "Ten of the 15 haircuts showed a broken picture in Settings. All 15 have one now."
+},
+"again": null,
+"choices": {
+"ask": "Which pictures for the haircuts?",
+"list": [
+{
+"name": "All 15 from the real 3D heads",
+"line": "In the game now. Plainer, but each one is the head you actually get.",
+"pics": [
+"choices/F7/real.jpg"
+],
+"clip": null,
+"pc": null
+},
+{
+"name": "The old painted five",
+"line": "Prettier, but not what you get (there is no ginger hair in the game), and the other ten would not match.",
+"pics": [
+"choices/F7/painted.jpg"
+],
+"clip": null,
+"pc": null
+}
+],
+"note": "I'd keep the real ones: all 15 match. Ten of these were missing and showed as broken pictures."
+},
 "pack": "p05"
 },
 {
