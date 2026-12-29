@@ -34,7 +34,7 @@ export const AREAS_OF: Record<QueryName, readonly (Area | `~${Area}`)[]> = {
   find: ["~videos", "~swipes", "~docs", "~partners", "~boards"],
   "hooks.list": ["settings"],
   "id.find": ["videos", "notes", "files", "posts", "docs"],
-  "share.look": ["videos", "files"],
+  "share.look": ["videos", "files", "notes"],
   "library.list": ["files", "~videos", "~notes"],
   "added.list": ["videos", "files", "notes", "posts", "results", "numbers", "swipes", "pages", "docs", "boards", "partners", "people"],
   "link.find": ["swipes", "results", "accounts"],
