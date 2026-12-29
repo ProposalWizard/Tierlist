@@ -44,12 +44,12 @@ const OWN: Record<OwnRow, (c: RowCtx) => ReactNode> = {
     </div>
   )),
   careers: (c) => {
-    if (!c.onCareers && !c.slots?.careers) return null;
+    if (!c.onCareers) return null;
     const p = c.career ? careerPlace(0, c.career) : null;
     return (
       <div className="kst-mine" data-set="careers">
         {p && <GroundPicture p={p} wide />}
-        <button type="button" className="kst-tap" aria-label="Your careers" onClick={() => (c.onCareers ? c.onCareers() : c.open("careers"))} />
+        <button type="button" className="kst-tap" aria-label="Your careers" onClick={c.onCareers} />
         <div className="kst-mine-w"><b className="mm-display">Your careers</b>{p && <span>{p.name}</span>}{p && <small>{placeLine(p)}</small>}{c.line && c.account.kind !== "phone" && <State s={c.account.kind === "out" ? { ...c.line, fix: null } : c.line} onFix={() => c.onFix?.()} />}</div>
         <Chevron />
       </div>

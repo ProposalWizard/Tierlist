@@ -3,7 +3,7 @@
 /**
  * THE NEW SETTINGS WITH THE REAL GAME BEHIND THEM: who is signed in, whether this career is saved, signing in and out.
  * SettingsScreen (in a career) and GlobalSettingsScreen (from the main menu) open it once lib/star/settings/look.ts names
- * a look. Nothing about how a save is kept lives here: it asks My careers' own functions (lib/star/myCareers/ways.ts).
+ * a look. Nothing about how a save is kept lives here: it asks the careers page's own functions (lib/star/myCareers/ways.ts).
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
@@ -26,12 +26,10 @@ import type { PageId } from "@/lib/star/settings/pages";
 /** Back from the barber's chair lands on Your player, not at the top (card F7). */
 let openNext: PageId | null = null;
 
-export default function SettingsInGame({ slot, scope = ANON_SCOPE, savesPanel, onImported, team, you, ...p }: Pick<SettingsProps, "look" | "place" | "career" | "fullscreen" | "onBack" | "onMainMenu" | "onExit" | "onCareers" | "you"> & {
+export default function SettingsInGame({ slot, scope = ANON_SCOPE, onImported, team, you, ...p }: Pick<SettingsProps, "look" | "place" | "career" | "fullscreen" | "onBack" | "onMainMenu" | "onExit" | "onCareers" | "you"> & {
   slot: number;
   /** Whose saves. */
   scope?: string;
-  /** Today's Saves panel, until My careers (card D1) is picked. */
-  savesPanel?: ReactNode;
   onImported?: (openSlot: number) => void;
   team?: ReactNode;
 }) {
@@ -87,7 +85,7 @@ export default function SettingsInGame({ slot, scope = ANON_SCOPE, savesPanel, o
       onReport={(words) => (career ? sendReport(problemReport(words, fullName(career), placeLine(careerPlace(slot, career)), slot)) : sendReport(`Road to the Golden Ball, Settings: ${words}`.slice(0, 500)))}
       you={you && { ...you, onBarber: you.onBarber && (() => { openNext = "you"; you.onBarber!(); }) }}
       slots={{
-        careers: savesPanel, team,
+        team,
         appAccount: APP_SIGN_IN ? <AppBackupCard /> : undefined,
         code: onImported && moveSavesShown() ? <MoveSavesPanel scope={scope} onImported={onImported} glow="#a46d17" /> : undefined,
       }} />

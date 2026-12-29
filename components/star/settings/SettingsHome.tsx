@@ -23,6 +23,7 @@ import { kitDesign } from "@/lib/star/menu/career/look";
 import { pitchFont } from "../ui/pitchFont";
 import { lazyScreen } from "@/lib/star/lazyScreen";
 import { GroundPicture } from "../careers/pictures";
+import YouPicture from "../YouPicture";
 import { ColoursPicture, PegPicture } from "./lookPictures";
 import { ProblemCard } from "../careers/parts";
 import SaveMessage from "../careers/SaveMessage";
@@ -56,14 +57,14 @@ export interface SettingsProps {
   onSignIn?: () => void;
   /** Resolves with words when it could not (then nothing happened). */
   onSignOut?: (evenSo: boolean) => Promise<string | null>;
-  /** My careers (card D1), once it is the way the game shows saves. */
+  /** Choose your career (card D1): the one place saves live. */
   onCareers?: () => void;
   onMainMenu?: () => void;
   onExit?: () => void;
   onReport?: (words: string) => Promise<boolean>;
   you?: { onLook: (l: YourLook) => void; onBarber?: () => void; onPenaltyRunup?: (id: PenaltyRunupId) => void; onFreeKickRunup?: (id: FreeKickRunupId) => void };
   /** Pieces the game already has, put on a page of their own. */
-  slots?: { careers?: ReactNode; code?: ReactNode; team?: ReactNode; appAccount?: ReactNode };
+  slots?: { code?: ReactNode; team?: ReactNode; appAccount?: ReactNode };
   words?: { packed: boolean; guests: boolean };
   /** The test page only: the whole Delete my account flow, with nothing behind it. */
   tryDelete?: boolean;
@@ -207,7 +208,7 @@ function Backdrop({ look, career, wide }: { look: SettingsLook; career: CareerSt
   const p = career ? careerPlace(0, career) : null;
   return (
     <div className="kst-back" aria-hidden>
-      {!p ? <span className="kst-park" /> : look === "ground" ? <GroundPicture p={p} wide={wide} full /> : <ColoursPicture p={p} />}
+      {!p ? <span className="kst-park" /> : look === "ground" ? <YouPicture className="yc-pic" career={career} painted={<GroundPicture p={p} wide={wide} full />} /> : <ColoursPicture p={p} />}
       <i className="kst-shade" />
     </div>
   );
@@ -230,7 +231,6 @@ function Page({ page, c, onBack }: { page: PageId; c: RowCtx; onBack: () => void
   if (page === "packs") return <Packs />;
   if (page === "openings") return <div className="kst-old mm-saves"><OpeningPicker /></div>;
   if (page === "credits") return <div className="kst-old mm-saves"><DataCredits /></div>;
-  if (page === "careers") return <div className="kst-old mm-saves">{c.slots?.careers}</div>;
   if (page === "code") return <div className="kst-old mm-saves">{c.slots?.code}</div>;
   if (page === "team") return <div className="kst-team mm-saves">{c.slots?.team}</div>;
   if (page === "delete") return <DeleteAccount careers={c.career ? careerPlace(0, c.career).name : null} onKeep={onBack} />;

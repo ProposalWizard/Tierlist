@@ -2941,7 +2941,7 @@ export const ADMIN_GUIDES = {
 
   "/star-settings-dev": {
     title: "Settings choices",
-    what: "One new Settings page in three looks, to pick one from: Your ground (you from behind at your ground), Picture tiles (a photograph for every group) and Club colours (your shirt's colours fill the screen). Same groups, buttons and words in all three.",
+    what: "One new Settings page in three looks, to pick one from: Your ground (your own 3D player at his ground, filling the screen), Picture tiles (a photograph for every group) and Club colours (your player on your club's colours). Same groups, buttons and words in all three.",
     buttons: [
       {
         items: [

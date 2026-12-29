@@ -43,7 +43,7 @@ Newest first. Each is something that was actually said.
 
 ### 29 Dec 2026 — Settings: account and saves first, one screen, no test switches (Harry)
 - **"Feel like saves should have it's own setting section with account settings (settings needs a complete overhaul
-  anyway)."** Account and saves is the first and biggest thing in Settings: who you are, My careers, sign out.
+  anyway)."** Account and saves is the first and biggest thing in Settings: who you are, your careers, sign out.
 - (inferred, waiting for his pick of three looks) The first page fits one phone screen (360x640 too) and never
   scrolls: account, four one-tap switches (sound, music, vibration, full screen), four groups (Match, Graphics, Your
   player, Help). A group opens its own page; Back puts you where you were. One switch, one gold button, one quiet button.
@@ -53,6 +53,7 @@ Newest first. Each is something that was actually said.
   rows kept, 11 test switches moved to Team tools, none deleted. (FACT-UI-064, `/star-settings-dev`)
 - (seen, my own fault) `justify-content: flex-end` on a page that can be taller than the screen hides its top for good:
   push it down with a top margin of `auto`.
+
 ### 29 Dec 2026 — the careers page: your own 3D player on every save (Harry)
 - **"your grounds but change the name and make it so it's your 3d character at that time in the save".** Where a career
   is shown, show HIM: the real 3D player of that save (face, hair, age, kit, number), facing us, in front of the ground
