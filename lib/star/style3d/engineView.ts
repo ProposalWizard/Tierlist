@@ -111,6 +111,8 @@ export interface EngineView {
   setVisible(on: boolean): void;
   /** The top strip of the picture (px) that the score lies over (Match3DLayer `wide`): the camera is set for the glass below it, and the picture runs on behind it. */
   setTopBar(px: number): void;
+  /** Everything it draws with is built (its look and shaders): before this, a first picture builds them all at once, on the page. */
+  settled(): boolean;
   /** Still holds the one shared renderer, its canvas in this view (false: another 3D place took it; rebuild). */
   holdsRenderer(): boolean;
   /** Where a spot on the pitch (metres, z up) is on the glass now, client px. Null: behind the camera. */
@@ -469,7 +471,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let hTod: TimeOfDay | null = o.tod ?? null;
   let hToken = 0;
   /** Look H made and its shaders built (restyle). */
-  let hReady: Promise<unknown> | null = null;
+  let hReady: Promise<unknown> | null = null, hDone = false;
   let visible = true;
   /**
    * Test pages only: ?animfix=0 draws the match as it was before the 12 Oct 2026 fixes (men resized
@@ -1922,6 +1924,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     kit.apply(def);
     if (stadium) { root.remove(stadium.group); stadium = null; }
     const tk = ++hToken;
+    hDone = !def.real || !!h;
     const all = list.map((b) => b.p);
     if (def.real) {
       kit.setActive(false);
@@ -1943,7 +1946,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           (window as unknown as { __engineView3dReady?: boolean }).__engineView3dReady = true;
           return warm;
         })
-        .catch((e) => console.error("look H failed to load", e));
+        .catch((e) => console.error("look H failed to load", e))
+        .finally(() => { if (tk === hToken) hDone = true; });
       return;
     }
     if (h) { h.dispose(); h = null; ballShadow.visible = true; }
@@ -3208,6 +3212,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       const r = container.getBoundingClientRect(), v = tmpV.set(x - CX, z, y).project(camera);
       return v.z > 1 ? null : { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
     },
+    settled: () => hDone,
     setVisible(on) {
       // the 2D | 3D switch mid-gesture: a pinch or a camera swipe ends here (a drag already handed to
       // the 2D game is left to finish, so a pull-back in progress still kicks)

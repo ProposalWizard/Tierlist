@@ -11,3 +11,24 @@ export function kick2dAllowed(tier: "low" | "medium" | "high", line?: { saveData
 }
 /** This phone's line, where the browser says (Safari does not). */
 export const thisLine = () => (typeof navigator === "undefined" ? null : (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection ?? null);
+
+/**
+ * At the team sheets: the 3D kick screen's code and pictures are fetched and unpacked while you read them, so it is built
+ * soon after kick-off and the first chance has it. Nothing is drawn. Returns the stop (you left before it began).
+ */
+export function warmKick2d(tod: import("./style3d/real/assets").TimeOfDay): () => void {
+  let off = false;
+  const go = () => {
+    void (async () => {
+      const { quality3dTier } = await import("./three3d/quality");
+      if (off || !kick2dAllowed(quality3dTier(), thisLine())) return;
+      const [three, look, people] = await Promise.all([import("three"), import("./style3d/real/look"), import("./people3d"), import("./style3d/engineView")]);
+      if (off) return;
+      look.preloadRealLook(three, tod, { play: true });
+      await people.warmPeople3d();
+    })().catch(() => { /* the match loads it itself */ });
+  };
+  const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number };
+  const t = window.setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(go, { timeout: 1500 }) : go()), 400);
+  return () => { off = true; clearTimeout(t); };
+}

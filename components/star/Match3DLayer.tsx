@@ -222,32 +222,33 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
   /** Put away: 3D quality went to Low, or the match is over. Its memory goes back; the painted kick screen takes over at once. */
   const kick2dAway = useCallback(() => { killRef.current?.(); killRef.current = null; k2.current.up = false; k2.current.drawn = null; k2.current.preparing = null; k2.current.step = 0; setKick2dReady(false); setStatus("idle"); }, []);
   /**
-   * Drawn unseen while the commentary is up, one picture a call: from the kick screen to the goal, then turned each way,
-   * with a keeper and the match's own men in them, two new ones a time (a man is made once, for the whole match), so
-   * everything goes to the phone's graphics then and nothing is left for when it opens. Good to use after the first three;
-   * the rest of the men follow in this commentary or the next.
+   * Drawn unseen while the commentary is up, a small piece at a time with a rest after each, so the page never waits long:
+   * from the kick screen to the goal, then turned each way, then the match's own men, one a time (a man is made once, for
+   * the whole match). So everything has gone to the phone's graphics by then and nothing is left for when it opens. Good to
+   * use after the first men; the rest follow in this commentary or the next.
    */
   const kick2dPrep = (v: EngineView, clubs: EngineFrame["clubs"], them: readonly string[] = []) => {
     const holder = box.current?.canvas.parentElement?.querySelector<HTMLElement>("[data-real3d]"), k = k2.current;
     if (!holder) return;
     if (k.preparing !== v) { const W = (globalThis as unknown as { WeakRef?: new (o: object) => { deref(): object | undefined } }).WeakRef; if (W) kick2d.views.push(new W(v)); k.preparing = v; k.step = 0; k.next = 0; }
     if (performance.now() < k.next) return;
-    const us = whoRef.current ?? [], n = k.step;
+    const us = whoRef.current ?? [], n = k.step, i = n - 3, who = i < 0 ? null : i % 2 ? them[i >> 1] : us[i >> 1], last = 3 + 2 * Math.max(us.length, them.length), good = Math.min(last, 11);
+    if (i >= 0 && !who && n < last) { k.step++; if (k.step === good) { k.drawn = v; setKick2dReady(true); } return; }
     const r = holder.getBoundingClientRect(), t0 = performance.now(), p = { x: 34, y: 24 }, turn = [0, -1.1, 1.1][n] ?? 0, to = { x: p.x + 20 * Math.sin(turn), y: p.y - 20 * Math.cos(turn) };
     const man = (sid: string, x: number, y: number, ours: boolean, who?: string): EngineFrame["figures"][number] => { const c = ours ? clubs?.home : clubs?.away; return { sid, ...(who ? { who } : {}), x, y, shirt: c?.shirt ?? "#cc2222", shorts: c?.trim ?? "#ffffff", team: ours ? "us" : "them", kick: false, kickFoot: 1, drawn: true }; };
     const f: EngineFrame = {
       t: t0 / 1000, phase: "aim", kind: "one_on_one", cam: { viewport: { x1: 23, x2: 45, y1: -1, y2: 22 * (r.height / Math.max(1, r.width)) - 1 }, facing: "up", tilt: null, W: r.width, H: r.height },
       ball: { ...p, z: 0, vx: 0, vy: 0, vz: 0, live: false, inNet: false }, landing: null, ring: null, goalSide: null, goalInView: true, clubs, aim: { from: p, to, power: 0.6 },
       keeper: { x: 34, y: 1, dive: 0, saveLunge: 0, saveDir: 0, saveKind: null, idleT: 0, shirt: "#facc15", shorts: "#facc15", drawn: true },
-      figures: [man(`mate${n % 10}`, p.x + 9 * Math.sin(turn) - 2, p.y - 9 * Math.cos(turn), true, us[n]), man(`def${n % 10}`, p.x + 10 * Math.sin(turn) + 2, p.y - 10 * Math.cos(turn), false, them[n])],
+      figures: who ? [man(`${i % 2 ? "def" : "mate"}${(i >> 1) % 10}`, p.x, p.y - 9, i % 2 === 0, who)] : [],
     };
     const was = mssKickBall.ball3d;
     holder.style.opacity = "0"; v.setVisible(true); mssKickBall.ball3d = true;
-    try { v.frame(f); v.frame({ ...f, phase: "contact" }); v.frame({ ...f, phase: "contact", t: f.t + 1 }); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; }
+    try { if (n < 3) v.frame(f); v.frame({ ...f, phase: "contact", t: f.t + 1 }); } finally { mssKickBall.ball3d = was; v.setVisible(false); holder.style.opacity = ""; }
     kick2d.log.push({ what: `prep ${n + 1}`, at: "commentary", ms: performance.now() - t0 });
-    k.step = n + 1; k.next = performance.now() + 120;
-    if (k.step === 3) { k.drawn = v; setKick2dReady(true); }
-    if (k.step >= Math.max(3, us.length, them.length)) k.next = Infinity;
+    k.step = n + 1; k.next = performance.now() + Math.max(60, performance.now() - t0);
+    if (k.step === good || k.step === last) { k.drawn = v; setKick2dReady(true); }
+    if (k.step >= last) k.next = Infinity;
   };
   const quiet = (clubs: EngineFrame["clubs"], them?: readonly string[]) => {
     const k = k2.current, v = ev.current;
@@ -259,7 +260,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
       if (kick2dAllowed(quality3dTier(), thisLine())) build();
       return;
     }
-    if (v && statusRef.current === "ready" && v.holdsRenderer()) { try { kick2dPrep(v, clubs, them); } catch (e) { kick2dFailed("its first picture failed", e); } }
+    if (v && statusRef.current === "ready" && v.holdsRenderer() && v.settled()) { try { kick2dPrep(v, clubs, them); } catch (e) { kick2dFailed("its first picture failed", e); } }
   };
   const quietRef = useRef(quiet);
   quietRef.current = quiet;
@@ -268,7 +269,7 @@ export default function Match3DLayer({ children, tod = "golden", hold = false, g
     if (f.phase === "postmatch") { kick2dAway(); k.over = true; return; } // the match is over
     if (k.over || (k.drawn !== v && !kick2d.on)) return;
     if (!v.holdsRenderer()) { kick2dFailed("another 3D place took the renderer"); return; }
-    if (k.drawn !== v) { if (f.phase !== "contact") kick2dPrep(v, f.clubs); return; } // (the test page has no commentary)
+    if (k.drawn !== v) { if (f.phase !== "contact" && v.settled()) kick2dPrep(v, f.clubs); return; } // (the test page has no commentary)
     const show = f.phase === "contact" && mssKickBall.ball3d, t0 = performance.now(), first = show && !k.up;
     if (show !== k.up) { k.up = show; v.setVisible(show); }
     if (show || f.phase === "aim") v.frame(f); // (hidden, an aim is only noted: nothing is drawn)
